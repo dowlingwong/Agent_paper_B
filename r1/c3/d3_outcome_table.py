@@ -38,7 +38,7 @@ from r1.c3.accounting import replicate_entries, table_ended_on
 
 SUMMARY_SCHEMA = "r1_d3_campaign_summary/v1"
 AUDIT_ROW_SCHEMA = "r1_d3_audit_row/v1"
-# Step (8): R1-D3-PREDECL-R5 carries forward the reviewed screening record at bf4e0083.
+# Step (8): R1-D3-PREDECL-R6 carries forward the reviewed screening record at bf4e0083.
 PREDECLARATION_PATH = "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261128_R6.md"
 PREDECLARATION_SHA256 = "a3026628b0fce2a05e862323d3572d4b08f008a234b5196dee75013069e02227"
 SUMMARY_KEYS = frozenset({"schema", "stage", "arm", "node", "instance_seed", "repetition", "status", "gpu_model",
