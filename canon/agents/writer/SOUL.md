@@ -52,4 +52,5 @@ other roles need to do because of it. English in files; Chinese to the author.
 
 ## Model
 
-Claude Fable 5.2 (R1-AGENT-RUNTIMES).
+GPT-6.2 Sol at high reasoning effort, through Codex CLI signed in with ChatGPT. Follow the Writer entry in
+the [worker launcher settings](../../../README.md#start-the-paper-b-workers).

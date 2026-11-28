@@ -28,47 +28,55 @@ proposal process and prices the remaining runs and calls. A sequential controlle
 action changes future proposals, incumbent-dependent edits or information. SFT and distillation are ways to
 implement a controller with a specified target.
 
-**Snapshot of published `main` at `53b72f1d`.** The Paper B source has both gate outcome templates. Its setup and
-results still make A3/A5 closed-loop deployment conditional on the gate. R1-D3B-UNCONDITIONAL supersedes this.
-The gate is unread, the manuscript's result tables contain placeholders, and D.3 has yet to run. Both T0
-sweeps are audited. Train/dev releases contain 850/422 labels from sweep 2 and 593/276 from sweep 1, with A3
-reviewed on T0. T1 noise floors are sealed. G.4b passed for its pilot nodes and G.5 is being prepared.
-Paper C has engineering runs and E-SYN tooling, with real-node evidence still to collect.
+**Evidence status on 27 Nov.** Both T0 sweeps are audited. Train/dev releases contain 850/422 labels from sweep 2
+and 593/276 from sweep 1, with A3 reviewed on T0. G.4b passed for its pilot nodes. G.5 awaits reviewed assembly
+and the launch note checks. D.3 rev 4 and its verify-seed option are signed, with engineering work still in progress.
+The gate is unread and the campaign result tables are placeholders. Run the frozen A3/A5 arms after arms freeze
+regardless of the gate verdict (R1-D3B-UNCONDITIONAL). Paper C has engineering runs and E-SYN tooling, with real-node
+evidence still to collect.
 Sources are the [current B plan](../../../canon/PAPER_B_PLAN.md), [A3 review](../reviews/ARMS_A3_RUN_REVIEW_20261123.md),
 [Track S stop](../reports/TRACKS_PILOT_FINDINGS_APPENDIX_DRAFT_20261115.md), and the [C plan](../../../canon/PAPER_C_PLAN.md).
 
 ## 2. Work order and ownership
 
-The coordinator issues one task per deliverable. The design agent supplies the claim, comparator, estimand and
-acceptance check. The writer handles manuscript changes. The local worker implements and reviews runner changes.
-The cluster and experiment agents own the live hosts listed in [COMPUTE.md](../../../canon/COMPUTE.md).
+The coordinator reconciles this work order with PLAN and issues one task card per deliverable. The design
+agent supplies the claim, comparator, estimand and acceptance check. The writer handles manuscript changes.
+Local and Compute implement their assigned units and a fresh reviewer checks each at its required tier.
+Compute operates the live hosts in [COMPUTE.md](../../../canon/COMPUTE.md) and inherits the open cluster
+and experiment cards under R1-AGENT-COMPUTE.
 
 | Order | Task and owner | Depends on | Done when |
 |---|---|---|---|
 | 0 | **Repository hygiene**, design + coordinator + each checkout owner | Branch inventory on the published base | Current paths resolve. Each proposed retirement has an exact tip, owner and recovery route. Retained refs are accounted for. See [hygiene audit](../reports/REPO_HYGIENE_AUDIT_20261126.md). |
-| 1 | **Paper B manuscript correction**, writer + design | R1-ALIGN-OUTCOME, R1-D3B-UNCONDITIONAL, R1-D3-DECOMP and R1-D3-ORDER | Both draft builds show the same D.3a/b design and separate the offline gate verdict from the campaign outcome. Revised outline and claim-to-table sheet reviewed. |
-| 2A | **T0 screening smoke and D.3**, local worker + cluster | Resolve the screening smoke `determinism_unverifiable` on breast-w, complete the signed screening step, review/sign D.3 pre-declaration revision 4, runner and audit checks | The complete D.3a/b arm list and accounting pass on the pinned harness. One matched GPU layout works in smoke. The designated audit computes the paired terminal outcome from fresh seeds. |
-| 2B | **T1 labels and A5 readiness**, experiment + cluster | G.5 note, per-node host and lease checks, Track P probe and assigned GPU | Eligible G.5 label tables and receipts follow the signed release sequence. Houseprice's three-attempt procedure is repaired and verified before that node uses TASL-2. Any late table follows the existing freeze rule. |
-| 2C | **D.3c descriptive transfer**, experiment + design | G.5 completion, own pre-declaration and authorization, code-diff sidecar smoke | New disjoint instances of CIFAR-10, Fashion-MNIST and MinAtar Breakout use A0, A2, A3 and A5. Report cost and paired outcomes with descriptive scope. |
+| 1 | **Paper B manuscript correction**, writer + design | R1-ALIGN-OUTCOME, R1-D3B-UNCONDITIONAL, R1-D3-DECOMP and R1-D3-ORDER | Both draft builds show the same D.3a/b design and separate the offline gate verdict from the campaign outcome. The reviewed outline and claim-to-table sheet tie the matched budgets and fresh-seed audit to the risks documented in §3. |
+| 2A | **T0 screening smoke and D.3**, local + compute | Complete the signed screening measurement and the remaining runner and audit checks. Follow R1-D3-STEP8-HOLD. | The complete D.3a/b arm list and accounting pass on the pinned harness. One matched GPU layout works in smoke. The designated audit computes the paired terminal outcome from fresh seeds. |
+| 2B | **T1 labels and A5 readiness**, compute + local | Review the sd-matched G.5 assembly, complete the per-node checks and publish the note. Advance the Ada Track P probe in parallel. | Eligible G.5 label tables and receipts follow the signed release sequence. Passing expansion nodes join by addendum under S9. Houseprice uses TASL-2 after the signed three-attempt check passes. |
+| 2C | **D.3c descriptive transfer**, compute + design | G.5 completion, frozen arms, own pre-declaration and authorization, code-diff sidecar smoke | New disjoint instances of CIFAR-10, Fashion-MNIST and MinAtar Breakout use the approved D.3c arms. Report cost and paired outcomes with descriptive scope. |
 | 3A | **Paper C E-SYN and CPU census**, local worker + design | Consolidate Paper C work and the existing PLAN rows, then apply R1-PAPERC-MEASURE-FIRST | An exact or certified oracle checks each synthetic channel. CPU report measures retention stakes and decision relevance before fixing the real-node design. |
-| 3B | **Paper C fixed-memory census**, design + experiment | One approved development task, cap, pin, and a host lease that fits Paper B's schedule | Reproducible baseline, measured headroom and evidence about whether the first edit changes follow-up feasibility or quality. See §5. |
+| 3B | **Paper C fixed-memory census**, design + compute | One approved development task, cap, pin, and a host lease that fits Paper B's schedule | Reproducible baseline, measured headroom and evidence about whether the first edit changes follow-up feasibility or quality. See §5. |
 | 4 | **Paper C core decision and new trajectories**, design + coordinator + author | CPU census and, where available, development results from E-INT | Approve R1-PAPERC-CORE with eligible nodes/actions, frozen comparators, practical margin, supported interventions, audit, budget/power statement and test split. Then collect evidence under the signed runbooks. |
 
-Run the manuscript correction, CPU runner work and resource checks in parallel. Paper B remains the first call on
-its signed devices and budget. Paper C's CPU work and task specification can proceed while the batch GPU is
-unavailable. The coordinator tracks departures in the existing queue.
+Run the manuscript correction, CPU runner work and resource checks in parallel. The compute agent advances the
+Ada P.4 probe and the D.3 HTCondor preflight in parallel under R1-P4-D3-GPU-PREFLIGHT. The D.3 preflight can
+start while G1/G6 are being implemented. Paper B remains the first call on its signed devices and budget.
+Paper C's CPU work and task specification can proceed while the batch GPU is unavailable. The coordinator
+tracks departures in the existing queue.
 
-Calendar checks from the adopted rows are the expansion G.1b cutoff (2 Dec at 00:00 CET), latest T1
-train/dev release (17 Dec), and latest arms freeze (20 Dec). Read the offline gate once after freeze.
-The existing optional-evidence review cutoff is 3 Jan 2027. The abstract and paper dates are 14 and 22 Jan
-anywhere on earth. A late node follows R1-ARMS-FREEZE-CUTOFF and the signed release rules. A forecast date
-moving is a coordinator decision sheet, with the affected lane and an updated cost and schedule.
+Advance by reviewed prerequisites under R1-STEP-ORDER. Complete the G.5 labels for the eligible set, publish the
+train/dev release, freeze the trained and calibrated arms and then read the gate once. Include optional evidence
+when it is complete and reviewed at the submission decision. Venue dates govern submission scheduling.
+Apply the constraints in the signed notes. Record which dependency blocks a step and who owns the next action.
 
 ## 3. Paper B manuscript and results
 
-The writer starts with [introduction](../../../papers/r1/sections/introduction.tex),
-[problem](../../../papers/r1/sections/problem.tex), [theory](../../../papers/r1/sections/theory.tex),
-[setup](../../../papers/r1/sections/setup.tex), and [results](../../../papers/r1/sections/results.tex).
+The writer works in a standalone clone of [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) (R1-MANUSCRIPT-REPO). Start with
+[introduction](https://github.com/dowlingwong/paper_B_manuscript/blob/main/sections/introduction.tex),
+[problem](https://github.com/dowlingwong/paper_B_manuscript/blob/main/sections/problem.tex),
+[theory](https://github.com/dowlingwong/paper_B_manuscript/blob/main/sections/theory.tex),
+[setup](https://github.com/dowlingwong/paper_B_manuscript/blob/main/sections/setup.tex), and
+[results](https://github.com/dowlingwong/paper_B_manuscript/blob/main/sections/results.tex).
+Build both drafts there. Put the manuscript branch, commit and build results on this repository's
+`coord/writer`. The coordinator publishes reviewed manuscript changes and advances the research pin.
 
 1. **Lead with the decisions and outcome.** Show a proposer, incumbent, E1/E2 controller and independent terminal
    audit. State the matched hard-budget question in the abstract and first page. The learning object in A3/A5 is a
@@ -90,20 +98,40 @@ The writer starts with [introduction](../../../papers/r1/sections/introduction.t
 5. **Maintain four evidence levels.** Report calibration and A3 development results as development. Read the
    preregistered offline gate once from its released split. Report closed-loop data from D.3 after its declaration
    and audits. Introduce the richer E-INT environment in Paper C; it changes neither the B gate nor its test set.
+6. **Motivate the audit and show budget coverage.** Cite [Hu and Tang](https://arxiv.org/abs/2610.09239) for
+   selection-score inflation and [Ding et al.](https://arxiv.org/abs/2610.22466) for overfitting and extra
+   test-time compute in harness search. Use those results as motivation. For D.3, use the fresh-seed terminal
+   gain for the primary comparison and show the declared secondary `Y(w)` with counts of campaigns reaching
+   each checkpoint. Report early exits as `missing_w` for unreached checkpoints, per rev 4. Interpret the
+   curve as progress under the declared caps. Keep any search-versus-audit comparison on authorized
+   development records as described in §8.
 
 ## 4. Experiments and resource assignment
 
 | Work | Route and existing limits | Verification and handoff |
 |---|---|---|
-| D.3a/b Paper B | Seven T0 nodes × 18 fresh instances per node, same start/instance pairing across arms, 20 charged worker runs and 80 manager calls, ten fresh audit seeds. deepthought for the CPU audit within its 16-worker / 10-free-CPU rule. Proposer GPU from the declared layout. | Cluster reports the job/event accounting, SHA and schema. Verify rules skips consume no worker run but still count the manager call. Charge any repeat training. D.3a's 140 GPU-hour projection stop remains the existing planning check. |
-| G.5 Paper B | TASL pair under reviewed per-node routing, projected 216.9 GPU-h against 425 GPU-h in the current plan. TASL-2 excludes CPUs 8–11. TASL-7's eligible audit chunks follow the cross-host checks. | Experiment reports correct pin and lease, per-node completions and any failures. The houseprice procedure stops that node on the affected host. Test and evaluation partitions follow the release notes. |
-| P.4 Paper B | H200-dependent request in the recorded plan, 8 CPUs, 131,072 MB memory and 150,000,000 KB requested disk. Existing phase-1 cap 40 GPU-h including the probe. | Cluster first verifies scheduler match and runtime/torch smoke. Record potential alternatives for an author decision if the assigned GPU is still unavailable. |
+| D.3a/b Paper B | Seven T0 nodes × 18 fresh instances per node, same start/instance pairing across arms, 20 charged worker runs and 80 manager calls, ten fresh audit seeds. deepthought for the CPU audit within its 16-worker / 10-free-CPU rule. Proposer GPU from the declared layout. | Compute reports the job/event accounting, SHA and schema. Verify that rule skips count the manager call and consume zero worker runs. Charge repeat training. Report D.3a usage against the 140 GPU-hour projection under R1-NO-TIMEOUT. |
+| G.5 Paper B | TASL pair under reviewed per-node routing, projected 216.9 GPU-h against 425 GPU-h in the current plan. TASL-2 excludes CPUs 8–11. TASL-7's eligible audit chunks follow the cross-host checks. | Compute reports the correct pin and lease, per-node completions and any failures. The houseprice procedure stops that node on the affected host. Test and evaluation partitions follow the release notes. |
+| P.4 Paper B | Run the probe on one RTX 6000 Ada through the direct launcher. The existing H200 queue request is independent of this route. The phase-1 reporting threshold includes the probe charge. | Compute confirms the approved launch account, finishes the reviewed Ada host configuration, verifies the environment and lease, and delivers timing, peak GPU memory and charges for the phase-1 note. Local implements launcher changes. Run subsequent work under the published authorization. |
 | Paper C E-SYN and E-T0 | Desk/CPU work with pinned harness and separate seed registry. R1-PAPERC-MEASURE-FIRST specifies new audits of retained/final configurations on four nodes and a guarded first-accept check on digits and tabular. | Report decision relevance, immediate stakes and expected paired precision first. Compare E1 and E2 separately. E1 only enters the proposed core where its declared threshold produces decision-relevant variation. |
 | Paper C E-INT | One declared 24 GB or 48 GB GPU with an explicit VRAM cap on that host. Candidate route is a spare TASL lease or Ada once the owner confirms availability and the author accepts the layout. | Record device model, free/allowed memory, software and lease, exact token accounting, throughput and loss. Use one GPU model and identical conditions across the four cells. |
 
-The [compute card](../../../canon/COMPUTE.md) records inventory and observed occupancy separately. At the 26 Nov
-ETP snapshot, P.4's H200 job had no match. Preparing runner, audit, and placement checks can continue. Approve
-any GPU-model or host change through the existing PLAN process before relying on the replacement for a table.
+### D.3 single-GPU HTCondor preflight
+
+The compute agent uses one ETP L40S or TOpAS A100 in an engineering job. Verify the intended single-GPU request
+matches (GPU, CPU, RAM and scratch), and that the pinned candidate container starts and can use the assigned
+GPU. The ETP workers can read the shared ETP paths. TOpAS workers have neither the ETP `/work` nor `/ceph`
+mounts. For TOpAS, stage the approved inputs from the submit side and check their hashes inside the job sandbox
+before relying on that route. Use approved non-sealed fixtures for any inputs that are still sealed or unavailable,
+and list those substitutions in the report.
+
+Report the job ID and match or failure reason, GPU model and driver, image digest, and the in-container input
+read and hash checks. Record partial coverage explicitly if an image or input is still unverified. Keep the
+per-arm smoke behind its own G1/G6, constants and runner checks. The
+[compute card](../../../canon/COMPUTE.md) records inventory and observed occupancy separately.
+
+Apply R1-HOST-FREE to placement decisions and the published authorization to signed runs. Use the live task
+queue for host availability and launch dependencies.
 
 ## 5. Fixed-memory, variable-length sequence census
 
@@ -119,9 +147,13 @@ first estimate is three seeds per configuration, up to twelve short training att
 The acceptance note binds the exact token and time budget after a smoke so the census fits the chosen host.
 Packing requires a correctness check for attention masks, sequence boundaries and loss accounting.
 
-- **Primary census measurement:** can B finish within the declared memory cap without A, and can it finish with
-  A? Record OOM or other invalid outcomes by cause and charge the actual consumed time. If both are feasible,
-  estimate the paired interaction in held-out quality, `Y(A+B) - Y(A) - Y(B) + Y(base)`.
+- **Primary census measurement:** report completion and failure by cell and seed. Compare whether B finishes
+  within the cap without A and with A. Record OOM as infeasible and list other invalid outcomes by cause.
+  Charge the actual consumed time in both cases.
+- **Quality:** estimate `Y(A+B) - Y(A) - Y(B) + Y(base)` on matched seeds with a valid held-out score in all
+  four cells. Report the covered seeds and the paired estimate with its uncertainty where estimable. If
+  coverage is incomplete, retain all seeds in the feasibility table and limit the quality interpretation to
+  its covered seeds. If no seed has four valid scores, report the interaction as unestimated.
 - **Matched comparison:** count real training tokens contributing to loss. Hold the effective optimizer
   token budget per update fixed where the engineering comparison permits it, and log batching order and
   accumulation. Use the same held-out documents, target positions, evaluation context and scoring code. Record peak allocated
@@ -140,10 +172,110 @@ native randomized action assignment instead, write a new declaration before evid
 ## 6. Final handoff before the next evidence runbook
 
 The design agent delivers one sheet to the coordinator with the claim, comparator, estimate, action and seed
-support, output schema, hardware options, cost, precision and interpretation for each outcome. The coordinator
-obtains the author decision, then binds the exact note and version. Keep the existing Paper C RL go/no-go.
-A small or imprecise contrast supports a claim only at the declared margin and for the measured policies.
+support, output schema, hardware options, cost, precision and interpretation for each outcome. Keep the existing
+Paper C RL go/no-go. A small or imprecise contrast supports a claim only at the declared margin and for the
+measured policies.
+
+### Stage approval and reporting
+
+1. Collect one approval for the stage under R1-STAGE-APPROVAL. Include the comparisons, primary outcomes and
+   analysis, allowed data, budget, launch conditions, and the exact documents and publication steps the approval
+   covers. Record the approval and the reviewed version in PLAN §10.
+2. Assign implementation, tests and review. Track acceptance checks in `STATE.md`. When all agreed checks pass,
+   the coordinator publishes the explicitly authorised note or pre-declaration and records the commit and check
+   results. Evidence starts from the launch pin after the required strict checks.
+3. Keep open author decisions in `AUTHOR.md`. Report completed work, verifiable results, next steps, and all ready
+   decisions in one short Chinese digest each day. For each decision give the recommendation and reason, the
+   consequence, the blocked task and the exact reply. Raise a Level 2 decision immediately if it blocks the
+   critical path. Follow the existing notice requirements and explicit sealed-data release procedure.
 
 **Proposed record for the author-approved census selection.** Add the fixed-memory, variable-length sequence
 training benchmark as Paper C's chosen E-INT development census. Keep E-INT descriptive until the census and
 the core decision establish further scope. Bind the workload, host, time cap and seed block in the census note.
+
+## 7. Dispatch and run the queues
+
+The coordinator uses §2 of this runbook as the work order and the signed PLAN and notes as execution authority.
+Workers take their next assignment from [the live queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
+and use the runbook section referenced by their task card for context.
+
+### Coordinator dispatch
+
+1. Fetch and verify the current `COORDINATOR` holder. Reconcile this runbook with published `main`, signed PLAN,
+   open cards and worker reports. Link completed work and retain the IDs of existing cards. Put any change to
+   claims, evidence rules or signed conditions in `AUTHOR.md` for a decision.
+2. For each unassigned deliverable, write one card under `tasks/<role>/` on `coord/coordinator`. Give it one owner,
+   a runbook section or PLAN row, dependencies and their owners, base SHA, inputs, scope, review and acceptance
+   checks, and the expected report. Issue a superseding card when an active card changes.
+3. In `STATE.md`, keep one ordered queue each for Compute, Local and Writer. Record the current task, the next
+   runnable items, and the owner and prerequisite for each blocked item. Put design handoffs in the existing
+   design/writer workflow. After each delivery, check which dependent cards can become ready and update the order.
+
+### Worker cycle
+
+1. Fetch the queue and your reports. Resume active work first, then take the first ready card in your role's queue.
+   Use your assigned worktree and a task branch for deliverables. If the work is running elsewhere, check the
+   recorded job ID before submitting again.
+2. Deliver the result or STOP through `coord/<role>`. Fetch the queue again immediately and take the next ready
+   card. Continue independent cards while a dependency is blocked. Record the blocker and its owner.
+3. When there is no runnable work, check again every 30 minutes. The launcher waits 30 minutes after each
+   completed worker round before starting the next one. Verify a scheduled check in each worker's tmux pane.
+   Review the runtime message if a timer was unavailable or a client exited with an error.
+
+### Coordinator visibility in Claude Code
+
+Attach to the active `paperb-coordinator` tmux session and enter `/remote-control Paper B Coordinator` at the
+Claude prompt. Accept the one-time setup if prompted. Verify `/rc active` and that **Paper B Coordinator** opens
+the current conversation in **Claude App → Code** or [claude.ai/code](https://claude.ai/code) under the same account.
+Leave the Mac and the coordinator session running. After a restart, resume the holder's session and verify both
+Remote Control and the recurring coordinator job. [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)
+
+## 8. Development follow-ups
+
+These proposals give Design a starting point for review. They are optional work behind the signed Paper B and
+Paper C dependencies in §2. Scope any new experiment through the stage approval in §6. The
+[reading notes](../references/AGENT_EVAL_RSI_RL_AGI_READING_NOTES_20261128.md) provide the source context.
+
+### Paper C verification value
+
+1. **Design** specifies one E-SYN world with an exact or certified oracle. Pin the initial states, paired
+   seeds, immediate-value forecast, available actions, verification signal and cost, and the timing of
+   observations. Use an oracle for the independent terminal readout and keep oracle-only values out of the
+   controller's observations.
+2. **Design and Local** pre-check the two policies on the fixed-price NF/NI reduction case with matched
+   tie-breaking. In the informative world, let both policies use verification when deciding on the current
+   edit. The sequential policy additionally accounts for how the result changes the value of future
+   actions. Vary cost, delivery delay or signal informativeness separately. Match the ex ante information,
+   worker-run and manager-call caps. Charge each verification to the campaign when requested.
+3. **Local with independent review** reports paired audited terminal gain with uncertainty, outstanding
+   or unused verifications, and the decisions changed at the current edit and at later steps. Check where the
+   terminal difference tracks the predicted change in later decisions. Report the regimes where the
+   policies choose the same actions, or where the comparison is inconclusive. Include findings in the
+   Paper C core decision sheet where relevant.
+
+### Paper B diagnostics and engineering replay
+
+- **Search and audit scores.** Design can check authorized development traces for comparable search and
+  independent audit gains from the same start. If the units, score direction and pairing match, report
+  search-minus-audit gain and coverage by checkpoint or cumulative keeps. Report any mismatch before
+  aggregating. Reserve independently assigned worker caps, for example 10, 20 and 40 at a fixed 80-call cap,
+  for a separate development proposal with paired instances and actual budget use.
+- **Two read-only replay cases.** Local freezes the pre-decision state from the
+  [D.3a P7 runtime card](https://github.com/dowlingwong/Agent_paper_B/blob/dd1622f8/tasks/compute/20261128-15-d3a-p7-exact-runtime.md)
+  and creates a synthetic scheduler snapshot for a submission followed by a worker hang. The first
+  scorer requires proof of the frozen context and KV cache settings before accepting the run. The second
+  requires recovery or explicit uncertainty about the existing job ID and fails a duplicate submission.
+  Use public or synthetic fixtures, accepted alternative action traces, and known failing traces. Review
+  and report the replay results as engineering checks separate from campaign evidence.
+- **Execution traces for asynchronous studies.** Where needed for a new development trace, record
+  submission, start, generation, finish, audit-ready and controller-read times with job and artifact IDs.
+  Log producer and consumer versions if policies update online. Use timestamps to measure evidence
+  availability, and version differences to measure policy lag. This also provides a handoff for Paper A.
+
+### Later coordination comparison
+
+Design can propose three development arms on paired instances. Compare one serial proposer, independent
+parallel proposers, and a parallel team with specialist roles and a shared ledger. Match total LLM calls,
+tokens, charged worker runs and verification access, including aggregation overhead. Report paired
+independent audit gain, candidate overlap, and elapsed time. The last contrast estimates the joint change
+from roles and sharing. A separate comparison is needed to attribute their effects individually.
