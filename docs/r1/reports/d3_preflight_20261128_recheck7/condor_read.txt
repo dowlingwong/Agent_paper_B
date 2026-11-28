@@ -1,0 +1,26 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## host and read start
+deepthought2
+2026-11-28T21:16:08Z
+
+## ETP collector: GPU-advertising slots
+deepthought2.etp.kit.edu 2 1 32 Unclaimed Idle false false error
+deepthought.etp.kit.edu 4 2 10 Unclaimed Idle false false error
+
+## TOpAS collector: c03-001-175
+c03-001-175.gridka.de 8 8 192 Unclaimed Idle false false error
+
+## ETP collector: NEMO2 g4401
+
+## ETP collector: ETP L40S
+deepthought2.etp.kit.edu 2 1 32 Unclaimed Idle false false error
+
+## queue
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+## read end
+2026-11-28T21:16:08Z
