@@ -1,0 +1,41 @@
+{
+ "actual": {
+  "interpreter": "/home/dowling/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/bin/python3.11",
+  "interpreter_sha256": "ff9b2ac4362b81c68622ffb1730f7138eb269177d9846399c521a44c5daffb0e",
+  "packages": {
+   "numpy": "2.4.4",
+   "pandas": "3.0.3",
+   "scikit-learn": "1.8.0",
+   "scipy": "1.17.1"
+  },
+  "python": "/home/dowling/r1_tracks/venv/bin/python",
+  "pythonpath_audit_shim": "/home/dowling/r1_tracks/work/d3p7_20261128/pydeps_audit",
+  "shim_tree_sha256": "1737028cdd5868c30d331e6f80133e5ec3b1c76f3d4f95df9de960d67370ef07"
+ },
+ "checks": {
+  "interpreter_path": true,
+  "interpreter_sha256": true,
+  "packages": true,
+  "python_path": true,
+  "shim_tree_sha256": true
+ },
+ "expected": {
+  "interpreter": "/home/dowling/.local/share/uv/python/cpython-3.11.17-linux-x86_64-gnu/bin/python3.11",
+  "interpreter_sha256": "ff9b2ac4362b81c68622ffb1730f7138eb269177d9846399c521a44c5daffb0e",
+  "packages": {
+   "numpy": "2.4.4",
+   "pandas": "3.0.3",
+   "scikit-learn": "1.8.0",
+   "scipy": "1.17.1"
+  },
+  "python": "/home/dowling/r1_tracks/venv/bin/python",
+  "python_version": "3.11.17",
+  "pythonpath_audit_shim": "/home/dowling/r1_tracks/work/d3p7_20261128/pydeps_audit",
+  "shim_tree_sha256": "1737028cdd5868c30d331e6f80133e5ec3b1c76f3d4f95df9de960d67370ef07"
+ },
+ "manifest": "/home/dowling/r1_tracks/work/d3a_prod_rev6_20261129/docs/r1/reports/d3a_production_rev6_20261129/manifest.json",
+ "manifest_sha256": "8ddc723dc4616fd867b05994d77ff398e7df07c6dfc1256163e6810e673ce257",
+ "ok": true,
+ "schema": "r1_d3_environment_pin/v1",
+ "utc": "2026-11-28T23:39:27Z"
+}

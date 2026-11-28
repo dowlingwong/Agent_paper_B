@@ -1,0 +1,4 @@
+bash -n production_driver.sh
+rc=0
+bash -n scope_affinity_check.sh
+rc=0

@@ -1,0 +1,3 @@
+$ check_records.py --repo-root /home/dowling/r1_tracks/work/d3a_prod_rev6_20261129/repo
+PASS: manifest 8ddc723dc4616fd867b05994d77ff398e7df07c6dfc1256163e6810e673ce257; 49 records; exemplar 3c588d9bd9c74b5cf350745b758d04b4f94e11ce550f584624b79dd1ad6bcbd9
+rc=0

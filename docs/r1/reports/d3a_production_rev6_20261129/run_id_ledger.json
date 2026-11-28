@@ -1,0 +1,15 @@
+{
+ "allocated_utc": "2026-11-28T19:30:00Z",
+ "checks": {
+  "active_jobs": "No D.3a chunk job exists. The only TASL-2 job at this review is the G.5 mlab_cifar10 campaigns-wave2 run (tmux g5-w2-mlab-cifar10-20261128); it holds CPUs 0-7 and the GPU, not this run's CPUs 16-31.",
+  "host_directories": "No path matching *d3a-prod-20261128* exists under /home/dowling/r1_tracks/work before this record; no campaign output directory for this run id exists.",
+  "records": "No report, record or branch on origin/main, origin/coord/compute or origin/coord/local marks this run id as used; R1-D3A-RUNID-HOLD keeps it unused until the signed D.3a note."
+ },
+ "manifest_sha256": "8ddc723dc4616fd867b05994d77ff398e7df07c6dfc1256163e6810e673ce257",
+ "purpose": "D.3a revision 6 production engineering records: seven nodes x seven arms x repetition 0, one run id for the stage; no chunk has started.",
+ "revalidated_utc": "2026-11-28T23:41:00Z",
+ "run_id": "d3a-prod-20261128-a",
+ "schema": "r1_d3_production_run_id_ledger/v1",
+ "state": "allocated_unused",
+ "used_by": []
+}
