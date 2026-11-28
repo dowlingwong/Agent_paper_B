@@ -22,6 +22,20 @@ Report the offline gate and both D.3 contrast families whatever they show. The d
 made; that is Paper C. Wording rules: the learned object is a forecaster, the policy is a derived rule, the term "RL"
 is not used (R1-BX-D9).
 
+### Selection bias and budget accounting
+
+Repeated selection on noisy feedback can inflate the search score of the final incumbent. Extra test-time
+compute can also account for part of an apparent improvement. In the manuscript, connect these mechanisms to
+the independent terminal audit and matched worker-run and LLM-call caps. Cite the primary empirical studies
+[The Winner's Curse in LLM Self-Improvement Loops](https://arxiv.org/abs/2610.09239) and
+[Harness-Delta Attribution](https://arxiv.org/abs/2610.22466).
+
+Use the signed D.3 secondary curve `Y(w)` to describe audited progress at 5, 10, 15 and 20 charged runs under
+the deployed caps. Report how many campaigns reached each checkpoint and apply the declared missingness rule.
+A separate development experiment with independently assigned run caps would estimate how changing the cap
+affects decisions and terminal gain. The [runbook's follow-up designs](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#8-development-follow-ups)
+record this option and a search-versus-audit diagnostic.
+
 ### What this evidence establishes for Paper C
 
 The exact reduction in C2 gives Paper C its one-step reference. D.3 tests the value of deploying one-step

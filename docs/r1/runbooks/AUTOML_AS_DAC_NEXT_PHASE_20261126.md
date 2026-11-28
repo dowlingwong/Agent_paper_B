@@ -48,7 +48,7 @@ and experiment cards under R1-AGENT-COMPUTE.
 | Order | Task and owner | Depends on | Done when |
 |---|---|---|---|
 | 0 | **Repository hygiene**, design + coordinator + each checkout owner | Branch inventory on the published base | Current paths resolve. Each proposed retirement has an exact tip, owner and recovery route. Retained refs are accounted for. See [hygiene audit](../reports/REPO_HYGIENE_AUDIT_20261126.md). |
-| 1 | **Paper B manuscript correction**, writer + design | R1-ALIGN-OUTCOME, R1-D3B-UNCONDITIONAL, R1-D3-DECOMP and R1-D3-ORDER | Both draft builds show the same D.3a/b design and separate the offline gate verdict from the campaign outcome. Revised outline and claim-to-table sheet reviewed. |
+| 1 | **Paper B manuscript correction**, writer + design | R1-ALIGN-OUTCOME, R1-D3B-UNCONDITIONAL, R1-D3-DECOMP and R1-D3-ORDER | Both draft builds show the same D.3a/b design and separate the offline gate verdict from the campaign outcome. The reviewed outline and claim-to-table sheet tie the matched budgets and fresh-seed audit to the risks documented in §3. |
 | 2A | **T0 screening smoke and D.3**, local + compute | Complete the signed screening measurement and the remaining runner and audit checks. Follow R1-D3-STEP8-HOLD. | The complete D.3a/b arm list and accounting pass on the pinned harness. One matched GPU layout works in smoke. The designated audit computes the paired terminal outcome from fresh seeds. |
 | 2B | **T1 labels and A5 readiness**, compute + local | Review the sd-matched G.5 assembly, complete the per-node checks and publish the note. Advance the Ada Track P probe in parallel. | Eligible G.5 label tables and receipts follow the signed release sequence. Passing expansion nodes join by addendum under S9. Houseprice uses TASL-2 after the signed three-attempt check passes. |
 | 2C | **D.3c descriptive transfer**, compute + design | G.5 completion, frozen arms, own pre-declaration and authorization, code-diff sidecar smoke | New disjoint instances of CIFAR-10, Fashion-MNIST and MinAtar Breakout use the approved D.3c arms. Report cost and paired outcomes with descriptive scope. |
@@ -98,6 +98,14 @@ Build both drafts there. Put the manuscript branch, commit and build results on 
 5. **Maintain four evidence levels.** Report calibration and A3 development results as development. Read the
    preregistered offline gate once from its released split. Report closed-loop data from D.3 after its declaration
    and audits. Introduce the richer E-INT environment in Paper C; it changes neither the B gate nor its test set.
+6. **Motivate the audit and show budget coverage.** Cite [Hu and Tang](https://arxiv.org/abs/2610.09239) for
+   selection-score inflation and [Ding et al.](https://arxiv.org/abs/2610.22466) for overfitting and extra
+   test-time compute in harness search. Use those results as motivation. For D.3, use the fresh-seed terminal
+   gain for the primary comparison. At each secondary `Y(w)` checkpoint, report the mean over campaigns
+   that reached it and the count, by arm and node. Record unreached checkpoints as `missing_w` under
+   [the frozen pre-declaration, §7.5](../authorizations/D3_PREDECLARATION_DRAFT_20261128_R5.md#75-secondary-outcomes-r1-d3-outcomes2-descriptive-no-p-value-no-verdict).
+   Interpret the curve as progress under the declared caps. Use authorized development records for the
+   search-versus-audit comparison in §8.
 
 ## 4. Experiments and resource assignment
 
@@ -140,9 +148,14 @@ first estimate is three seeds per configuration, up to twelve short training att
 The acceptance note binds the exact token and time budget after a smoke so the census fits the chosen host.
 Packing requires a correctness check for attention masks, sequence boundaries and loss accounting.
 
-- **Primary census measurement:** can B finish within the declared memory cap without A, and can it finish with
-  A? Record OOM or other invalid outcomes by cause and charge the actual consumed time. If both are feasible,
-  estimate the paired interaction in held-out quality, `Y(A+B) - Y(A) - Y(B) + Y(base)`.
+- **Primary census measurement:** report completion and failure by cell and seed. Compare whether B finishes
+  within the cap without A and with A. Record OOM as infeasible and list other invalid outcomes by cause.
+  Charge the actual consumed time in both cases.
+- **Quality:** estimate `Y(A+B) - Y(A) - Y(B) + Y(base)` on matched seeds with a valid held-out score in all
+  four cells, using negative held-out cross-entropy for `Y`. Report the covered seeds and the paired
+  estimate with its uncertainty where estimable. If coverage is incomplete, retain all seeds in the
+  feasibility table and limit the quality interpretation to its covered seeds. If no seed has four valid
+  scores, report the interaction as unestimated.
 - **Matched comparison:** count real training tokens contributing to loss. Hold the effective optimizer
   token budget per update fixed where the engineering comparison permits it, and log batching order and
   accumulation. Use the same held-out documents, target positions, evaluation context and scoring code. Record peak allocated
@@ -218,3 +231,53 @@ Claude prompt. Accept the one-time setup if prompted. Verify `/rc active` and th
 the current conversation in **Claude App → Code** or [claude.ai/code](https://claude.ai/code) under the same account.
 Leave the Mac and the coordinator session running. After a restart, resume the holder's session and verify both
 Remote Control and the recurring coordinator job. [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)
+
+## 8. Development follow-ups
+
+These proposals give Design a starting point for review. They are optional work behind the signed Paper B and
+Paper C dependencies in §2. Scope any new experiment through the stage approval in §6. The two studies
+cited in §3 give the context for the Paper B diagnostics.
+
+### Paper C verification value
+
+1. **Design** specifies one E-SYN world with an exact or certified oracle. Pin the initial states, paired
+   seeds, immediate-value forecast, available actions, verification signal and cost, and the timing of
+   observations. Use an oracle for the independent terminal readout and keep oracle-only values out of the
+   controller's observations.
+2. **Design and Local** pre-check the two policies on the fixed-price NF/NI reduction case with matched
+   tie-breaking. In the informative world, let both policies use verification when deciding on the current
+   edit. The sequential policy additionally accounts for how the result changes the value of future
+   actions. Vary cost, delivery delay or signal informativeness separately. Match the ex ante information,
+   worker-run and manager-call caps. Charge each verification to the campaign when requested.
+3. **Local with independent review** reports paired audited terminal gain with uncertainty, outstanding
+   or unused verifications, and the decisions changed at the current edit and at later steps. Check where the
+   terminal difference tracks the predicted change in later decisions. Report the regimes where the
+   policies choose the same actions, or where the comparison is inconclusive. Include findings in the
+   Paper C core decision sheet where relevant.
+
+### Paper B diagnostics and engineering replay
+
+- **Search and audit scores.** Design can check authorized development traces for comparable search and
+  independent audit gains from the same start. If the units, score direction and pairing match, report
+  search-minus-audit gain and coverage by checkpoint or cumulative keeps. Report any mismatch before
+  aggregating. Reserve independently assigned worker caps, for example 10, 20 and 40 at a fixed 80-call cap,
+  for a separate development proposal with paired instances and actual budget use.
+- **Two read-only replay cases.** Local freezes the pre-decision state from the
+  [D.3a P7 runtime card](https://github.com/dowlingwong/Agent_paper_B/blob/f2bde6cbc8fdfe12d321f21523cd8f01cc60ab52/tasks/compute/20261128-15-d3a-p7-exact-runtime.md)
+  and creates a synthetic scheduler snapshot for a submission followed by a worker hang. The first
+  scorer requires proof of the frozen context and KV cache settings before accepting the run. The second
+  requires recovery or explicit uncertainty about the existing job ID and fails a duplicate submission.
+  Use public or synthetic fixtures, accepted alternative action traces, and known failing traces. Review
+  and report the replay results as engineering checks separate from campaign evidence.
+- **Execution traces for asynchronous studies.** Where needed for a new development trace, record
+  submission, start, generation, finish, audit-ready and controller-read times with job and artifact IDs.
+  Log producer and consumer versions if policies update online. Use timestamps to measure evidence
+  availability, and version differences to measure policy lag. This also provides a handoff for Paper A.
+
+### Later coordination comparison
+
+Design can propose three development arms on paired instances. Compare one serial proposer, independent
+parallel proposers, and a parallel team with specialist roles and a shared ledger. Match total LLM calls,
+tokens, charged worker runs and verification access, including aggregation overhead. Report paired
+independent audit gain, candidate overlap, and elapsed time. The last contrast estimates the joint change
+from roles and sharing. A separate comparison is needed to attribute their effects individually.
