@@ -90,6 +90,7 @@ receipt = {
     "data_manifest_sha256": batches.MANIFEST_SHA256,
     "env_freeze_sha256": hashlib.sha256((stage / "env-freeze.txt").read_bytes()).hexdigest(),
     "initial_weights_sha256_by_seed": weights,
+    "python_sha256": hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),
     "validation_target_sha256": validation.hexdigest(),
     "torch": str(torch.__version__),
     "torch_cuda": torch.version.cuda,
@@ -117,7 +118,10 @@ supported path under the signed plan. The smoke note and receipt stay in the rec
 
 Compute checks the job ledger and any live attempt IDs before submission. Under the
 canonical GPU lease, confirm the card is empty, record its UUID and driver, and expose
-only that GPU. Re-check `binding-receipt.json` in the same runtime before the attempt.
+only that GPU. Use that recorded UUID across the smoke and matched census attempts.
+Before the GPU lease is taken, rerun the staging block above in the candidate launch
+runtime with `EINT_STAGE` set to a new directory. Give that directory to the attempt
+block as `EINT_VERIFY_STAGE`. The recomputed receipt must match the reviewed one.
 Set `EINT_SPEC` to the exact authorized spec, `EINT_STAGE` to the verified host binding
 receipt directory and `EINT_LOG` to a fresh receipt directory outside the code
 checkout. Set `EINT_GPU_UUID`, `EINT_CELL` and
@@ -131,6 +135,7 @@ git fetch origin refs/heads/main:refs/remotes/origin/main
 test "$(git rev-parse HEAD)" = fc4a504d87ed6d6b5c5f0d04a510046e6a50251a
 test -z "$(git status --porcelain)"
 mkdir "${EINT_LOG:?}"
+cmp "$EINT_STAGE/binding-receipt.json" "${EINT_VERIFY_STAGE:?}/binding-receipt.json"
 "$EINT_PYTHON" -m pip freeze > "$EINT_LOG/env-freeze.txt"
 "$EINT_PYTHON" -B - "$EINT_SPEC" "$EINT_STAGE" "$EINT_LOG" "$EINT_CELL" "$EINT_SEED" <<'PY'
 import hashlib
@@ -156,6 +161,8 @@ require(spec["runtime_receipt_sha256"] == hashlib.sha256(raw_receipt).hexdigest(
         "E-INT host binding receipt differs from the spec")
 require(sha(log / "env-freeze.txt") == receipt["env_freeze_sha256"],
         "E-INT environment differs from the host binding receipt")
+require(sha(Path(sys.executable).resolve()) == receipt["python_sha256"],
+        "E-INT interpreter differs from the host binding receipt")
 require(spec["data"]["validation_target_sha256"] == receipt["validation_target_sha256"]
         and re.fullmatch(r"[0-9a-f]{64}", receipt["validation_target_sha256"]),
         "E-INT validation targets are unbound")
@@ -188,9 +195,12 @@ done
 wait "$child" || rc=$?
 printf '%s\n' "$rc" > "$EINT_LOG/exit-code.txt"
 date -u +%FT%TZ > "$EINT_LOG/finished-utc.txt"
+sensor_rc=0
 nvidia-smi -i "$EINT_GPU_UUID" --query-compute-apps=used_memory \
-  --format=csv,noheader,nounits > "$EINT_LOG/after.txt"
+  --format=csv,noheader,nounits > "$EINT_LOG/after.txt" 2> "$EINT_LOG/after-errors.txt" || sensor_rc=$?
+printf '%s\n' "$sensor_rc" > "$EINT_LOG/after-exit-code.txt"
 (cd "$EINT_LOG" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+if [ "$rc" -eq 0 ]; then rc=$sensor_rc; fi
 exit "$rc"
 ```
 
