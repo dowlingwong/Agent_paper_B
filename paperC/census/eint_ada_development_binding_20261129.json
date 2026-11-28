@@ -1,0 +1,97 @@
+{
+  "schema": "paperc_eint_ada_spec/v1",
+  "paper_commit": "fc4a504d87ed6d6b5c5f0d04a510046e6a50251a",
+  "model": {
+    "source": "paperC/src/paperc/eint_census.py",
+    "source_sha256": "ea55dae94685982396f6e1bf6e686e29f5b3fa2901100e727eceda946735f722",
+    "checkpoint": null,
+    "initial_weights_sha256_by_seed": {
+      "61005": null,
+      "61006": null,
+      "61007": null
+    }
+  },
+  "data": {
+    "revision": "915333b4f8b8684f39aeaafea600fea6f43fb703",
+    "manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
+    "loader_sha256": "621fe4c3d11acb30beae3c4827b3c1b96126bdb8dc03b73e9d100861fbaa82e1",
+    "validation_target_sha256": null
+  },
+  "runtime_receipt_sha256": null,
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "allocator_cap_bytes": 19327352832,
+  "targets_per_update": 8192,
+  "validation_context": 512,
+  "validation_targets": 65536,
+  "cells": {
+    "baseline": {
+      "context": 512,
+      "packed": false
+    },
+    "A": {
+      "context": 512,
+      "packed": true
+    },
+    "B": {
+      "context": 2048,
+      "packed": false
+    },
+    "A+B": {
+      "context": 2048,
+      "packed": true
+    }
+  },
+  "phase": "development",
+  "updates": 128,
+  "training_targets": 1048576,
+  "attempts": [
+    [
+      "baseline",
+      61005
+    ],
+    [
+      "A",
+      61005
+    ],
+    [
+      "B",
+      61005
+    ],
+    [
+      "A+B",
+      61005
+    ],
+    [
+      "baseline",
+      61006
+    ],
+    [
+      "A",
+      61006
+    ],
+    [
+      "B",
+      61006
+    ],
+    [
+      "A+B",
+      61006
+    ],
+    [
+      "baseline",
+      61007
+    ],
+    [
+      "A",
+      61007
+    ],
+    [
+      "B",
+      61007
+    ],
+    [
+      "A+B",
+      61007
+    ]
+  ]
+}
