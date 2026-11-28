@@ -1,0 +1,2 @@
+2026-11-28T23:39:39Z environment_check_start python=/usr/bin/python3 shim=/home/dowling/r1_tracks/work/d3p7_20261128/pydeps_audit
+2026-11-28T23:39:39Z STOP environment_pin rc=89 record=/home/dowling/r1_tracks/work/d3a_prod_rev6_20261129/driver_env_refusal/environment_check.json

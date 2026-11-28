@@ -187,7 +187,8 @@ the run ID unused and no chunk started.
 ## 9. Rows (g) acknowledged
 
 Placement is free within the rows; no request was edited to get a slot; no wall-clock limit decided
-anything; no sealed, test or label value was read; no other user's process was touched. The only
-compute running during this record's checks was the G.5 `mlab_cifar10` campaign wave, which holds
-CPUs 0–7 and the GPU; the CPU 16–31 affinity checks used the canonical CPU lease and took no GPU
-lease.
+anything; no sealed, test or label value was read; no other user's process was touched. Five
+orphaned `fake_llama.py` endpoint-guard test servers from earlier runs, each pinned to CPUs 16–31,
+were stopped and recorded in `captures/orphan_cleanup.txt`; the G.5 `mlab_cifar10` campaign wave
+held CPUs 0–7 and the GPU, and the CPU 16–31 affinity checks used the canonical CPU lease and took
+no GPU lease.

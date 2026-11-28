@@ -1,0 +1,3 @@
+2026-11-28T23:39:38Z environment_check_start python=/home/dowling/r1_tracks/venv/bin/python shim=/home/dowling/r1_tracks/work/d3p7_20261128/pydeps_audit
+2026-11-28T23:39:39Z environment_check_pass
+2026-11-28T23:39:39Z environment_only_run stop=before-lease
