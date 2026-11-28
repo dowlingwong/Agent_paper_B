@@ -68,7 +68,7 @@ def _design(stage="D.3a", arms=None):
 
 @pytest.fixture
 def pre():
-    return REPO / "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261128_R5.md"
+    return REPO / "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261128_R6.md"
 
 
 def _note(tmp_path, a6):
@@ -98,11 +98,11 @@ def test_full_d3a_table_is_accepted_by_the_pinned_analysis_and_written_once(tmp_
 
 @pytest.mark.parametrize("stage", D3.STAGES)
 def test_each_stage_refuses_changed_predeclaration_bytes(tmp_path, pre, stage):
-    old = REPO / "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261122.md"
+    old = REPO / "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261128_R5.md"
     changed = tmp_path / pre.name
     changed.write_bytes(pre.read_bytes() + b"\n")
     for wrong in (changed, old):
-        with pytest.raises(T.OutcomeTableError, match="sha256 differs from frozen revision 5"):
+        with pytest.raises(T.OutcomeTableError, match="sha256 differs from frozen revision 6"):
             T.build_table(stage, [], [], predeclaration_path=wrong)
 
 
@@ -111,7 +111,7 @@ def test_write_refuses_a_table_with_a_changed_predeclaration_hash(tmp_path, pre)
     table = T.build_table("D.3a", sums, auds, predeclaration_path=pre)
     table["predeclaration_sha256"] = "0" * 64
     out = tmp_path / "table.json"
-    with pytest.raises(T.OutcomeTableError, match="sha256 differs from frozen revision 5"):
+    with pytest.raises(T.OutcomeTableError, match="sha256 differs from frozen revision 6"):
         T.write_table(table, out)
     assert not out.exists()
 
@@ -243,9 +243,9 @@ def test_hpo_ref_rows(pre):
     assert table["predeclaration_sha256"] == digest
     assert HPO.build_table(table["rows"], predeclaration_sha256=digest,
                            sigma_node=table["sigma_node"])["predeclaration_sha256"] == digest
-    old = REPO / "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261122.md"
+    old = REPO / "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261128_R5.md"
     for wrong in ("0" * 64, hashlib.sha256(old.read_bytes()).hexdigest()):
-        with pytest.raises(HPO.HpoRefError, match="sha256 differs from frozen revision 5"):
+        with pytest.raises(HPO.HpoRefError, match="sha256 differs from frozen revision 6"):
             HPO.build_table(table["rows"], predeclaration_sha256=wrong, sigma_node=table["sigma_node"])
     r0 = next(r for r in table["rows"] if r["campaign_id"] == _cid_of(s0))
     assert r0["ended_on"] == "proposal_cap" and r0["gpu_model"] is None and r0["memory_mode"] == "not_applicable"
