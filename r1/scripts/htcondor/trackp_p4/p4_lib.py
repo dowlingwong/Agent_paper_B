@@ -999,7 +999,7 @@ def trackp(clone: Path, job_dir: Path, args: list, sh=_sh, *, harness: Path | No
 
 def data_argv(clone: Path, job_dir: Path, ins: dict, *, synthetic: bool = False) -> list:
     run = job_dir / "out" / ("sft_data_synthetic" if synthetic else "sft_data")
-    argv = ["sft-data", "--table", ins["table_dir"], "--table-pin", TABLE_PIN,
+    argv = ["sft-data", "--p4-phase1", "--table", ins["table_dir"], "--table-pin", TABLE_PIN,
             "--sweep", str(clone / SWEEP_INDEX), "--paper-root", str(clone),
             "--classification", str(clone / CLASSIFICATION),
             "--labels", "synthetic" if synthetic else str(Path(ins["partition_dir"]) / "label_block.traindev.jsonl"),

@@ -65,7 +65,8 @@ def run(a, *, replay_inputs=None, tokenizers=None, build=None) -> dict:
     rows, _ = SD.load_table(a.table, (manifest.get("table") or {}).get("sha256") or {})
     source = SD.SyntheticLabelSource(rows, seed=int((manifest.get("labels") or {}).get("seed", a.seed)))
     inputs = replay_inputs if replay_inputs is not None else \
-        D.sweep_replay_inputs(a.sweep, paper_root=a.paper_root, classification=a.classification)
+        D.sweep_replay_inputs(a.sweep, paper_root=a.paper_root, classification=a.classification,
+                              p4_plan_additions=True)
     prompts, replay = TE.replay_test_prompts(inputs, tokenizers=tokenizers or S.pool_tokenizers(), data_dir=a.data,
                                              table_dir=a.table, label_source=source)
     stage_s = Path(a.run) / "stage_s"

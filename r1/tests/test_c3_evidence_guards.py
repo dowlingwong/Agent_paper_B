@@ -83,7 +83,7 @@ def classification_fixture(tmp_path):
 
 
 def test_evidence_classification_requires_bound_authority_and_unchanged_files(tmp_path, monkeypatch):
-    monkeypatch.setattr(dataset, '_verify_published', lambda *args: None)
+    monkeypatch.setattr(dataset, '_verify_published', lambda *args, **kwargs: None)
     monkeypatch.setattr(dataset, '_verify_original_blobs', lambda *args: None)
     index, sidecar, data = classification_fixture(tmp_path)
     assert dataset.evidence_classification(index, tmp_path, sidecar)['label'] == 'EVIDENCE'
@@ -93,7 +93,7 @@ def test_evidence_classification_requires_bound_authority_and_unchanged_files(tm
 
 
 def test_evidence_classification_rejects_unapproved_or_unsafe_mapping(tmp_path, monkeypatch):
-    monkeypatch.setattr(dataset, '_verify_published', lambda *args: None)
+    monkeypatch.setattr(dataset, '_verify_published', lambda *args, **kwargs: None)
     monkeypatch.setattr(dataset, '_verify_original_blobs', lambda *args: None)
     index, sidecar, data = classification_fixture(tmp_path)
     (tmp_path / 'docs/r1/PLAN.md').write_text('| R1-SWEEP1-CLASSIFY | EVIDENCE |\n')
@@ -206,6 +206,52 @@ def test_published_authority_rejects_unpublished_changes(tmp_path, monkeypatch):
     monkeypatch.setattr(dataset.subprocess, 'check_output', fake)
     with pytest.raises(ValueError, match='published'):
         dataset._verify_published(tmp_path, ['authority'])
+
+
+@pytest.mark.parametrize('prefix, middle, suffix', [(b'before\n', b'', b''), (b'', b'inserted\n', b'after\n')])
+def test_classification_allows_plan_additions_only_on_p4(tmp_path, monkeypatch, prefix, middle, suffix):
+    index, sidecar, data = classification_fixture(tmp_path)
+    plan_rel = 'docs/r1/PLAN.md'
+    plan_path = tmp_path / plan_rel
+    plan_path.write_bytes(plan_path.read_bytes() + b'second line\n')
+    pinned = plan_path.read_bytes()
+    first, second = pinned.splitlines(keepends=True)
+    published = {rel: (tmp_path / rel).read_bytes() for rel in
+                 (plan_rel, data['authorization']['path'], data['index']['path'], str(sidecar.relative_to(tmp_path)))}
+    published[plan_rel] = prefix + first + middle + second + suffix
+
+    def git(cmd, **kwargs):
+        if cmd[3] == 'ls-remote':
+            return b'main refs/heads/main\n'
+        if cmd[3] == 'rev-parse':
+            return b'main\n'
+        if cmd[4] == f'HEAD:{plan_rel}':
+            return pinned
+        return published[cmd[4].removeprefix('main:')]
+
+    monkeypatch.setattr(dataset.subprocess, 'check_output', git)
+    monkeypatch.setattr(dataset, '_verify_original_blobs', lambda *args: None)
+    with pytest.raises(ValueError, match='differs from evidence authority: docs/r1/PLAN.md'):
+        dataset.evidence_classification(index, tmp_path, sidecar)
+    assert dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True) == data
+
+    for rel in published.keys() - {plan_rel}:
+        original = published[rel]
+        published[rel] += b'\n'
+        with pytest.raises(ValueError, match=f'differs from evidence authority: {rel}'):
+            dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True)
+        published[rel] = original
+
+    for altered in (published[plan_rel].replace(second, b''), pinned.replace(second, b'changed\n'),
+                    pinned.replace(b'\n', b'\r\n'), second + first):
+        published[plan_rel] = altered
+        with pytest.raises(ValueError, match='removed or changed a pinned P.4 PLAN line'):
+            dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True)
+
+    published[plan_rel] = pinned
+    plan_path.write_bytes(first)
+    with pytest.raises(ValueError, match='working copy differs from the P.4 checkout pin'):
+        dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True)
 
 
 def test_first_worker_failure_stops_new_dispatch_and_preserves_stop(tmp_path, monkeypatch):
