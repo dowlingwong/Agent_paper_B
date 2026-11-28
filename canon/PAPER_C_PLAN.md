@@ -71,6 +71,25 @@ VRAM cap. The [next-phase runbook](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_
 specifies the four-cell comparison, fixed loss-bearing token count, independent evaluation, and reporting.
 Keep E-INT descriptive. The workload, host, launch limits and seed block are fixed in its execution note.
 
+Report feasibility, held-out quality and resource use separately. If B fails for memory and A+B fits under
+the same cap, that paired result shows that A made B reachable on those seeds. Estimate the quality
+interaction where all four cells have comparable outcomes. Carry the paired coverage with the estimate.
+
+### Development proposal for the value of verification
+
+Use E-SYN to test whether spending a worker run on a verification can improve later decisions enough to pay
+for itself. Compare the budget-aware one-step reference, which may value how verification changes the current
+keep decision, with a sequential controller that also values what the result reveals about remaining actions.
+Give both the same forecast, verification and other actions, observation model, and run and call caps. Charge
+verification to the campaign and use a separate terminal oracle.
+
+Start with the existing fixed-price reduction case as a check. Then use an exact or certified world in which
+a verification can reveal information shared by later candidates. Vary its cost, delay or informativeness one
+at a time. A useful prediction is where information changes later choices and raises paired terminal gain at
+the tested budget. This is a development design for Q2/Q5. Results can inform the core decision sheet where
+available. Follow the existing relevance and go/no-go rows for any real-node or RL follow-up.
+[Runbook design and checks](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#paper-c-verification-value)
+
 ## 4. Data and training
 
 - **Reuse Paper B for immediate outcomes.** The two audited T0 sweeps support immediate forecasts, audit-based
