@@ -30,8 +30,10 @@ worker runs (16.67%, below 18.53%). Revision 7 §2 binds the direct route on Ada
 engineering manifest, all 49 chunk records and ledger use `d3a-eng-rev7-ada-20261129-a`. They
 prove the route and still cite frozen revision 6 for their pre-declaration pin. Preserve that
 record set. Before P9, bind the production manifest and dependent chunk records to frozen
-revision 7 and the exact launch checkout. Keep the production run ID unset under
-R1-D3A-RUNID-HOLD until the author signs P9. P10/P11 run at the coordinator-named launch SHA.
+revision 7 and the exact launch checkout. The [revision 7 desk binding](../reports/d3a_launch_binding_20261129/README.md)
+records the rebound manifest and 49 engineering records at the coordinator-named
+paper commit. P10/P11 passed there. Keep the production run ID unset under R1-D3A-RUNID-HOLD
+until the author signs P9. The Ada launch volume and deployment checks remain open.
 [Ada P7](../reports/d3a_ada_20261129/ENVIRONMENT.md) ·
 [Ada engineering route record](../reports/d3a_production_ada_20261129/D3A_ENGINEERING_ADA_20261129.md)
 
@@ -68,7 +70,7 @@ model_gguf_sha256: 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501
 llama_server_sha256: 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609
 server: -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} q8_0 K/V; cache_prompt false on every call
 harness_commit: 9bb416805175149eb87b71f28d77530572aa4bce
-paper_commit: <pending: exact launch commit after the runtime binding is verified>
+paper_commit: 421559da246170f3dcc53a815f5151b58821d6fb
 gpu_model: NVIDIA RTX 6000 Ada Generation for each of the seven nodes (R1-HOST-FREE (2)(c))
 layout_chunks: 49 (one chunk per node and arm at one repetition)
 layout_request_walltime_s: none (direct route)
@@ -86,8 +88,8 @@ P6: PASS — frozen rev 7 harness pin above, sweep-2 defaults comparison and R1-
 P7: PASS — reviewed Ada P7 at 5fecf08a, 14/14 engineering campaigns, 46/276 = 16.67% against the 18.53% stage STOP in frozen rev 7 §10
 P8: PASS — deepthought host preparation, e1 basis, clean shared harness pin and co-tenancy load check ACCEPTED at b70cfa01; recheck the audit conditions at runtime
 P9: PENDING — the author's signature of this note
-P10: PENDING — the separate reviewed verify-seed disjointness check of the pre-declaration §4.1 (outside `r1/c3/d3_analysis.py`; its result entered in the pre-declaration before its review) re-run at the launch commit with the same verdict
-P11: PENDING — `r1/c3/d3_analysis.py` at the launch commit has the sha256 of the pre-declaration's §14, and `r1/tests/test_d3_analysis.py` passes there (recorded output)
+P10: PASS — the separate §4.1 verify-seed disjointness checker passed for all 160 seeds (20010–20801) at paper_commit 421559da; see Exact launch checks below
+P11: PASS — the analysis script and tests at paper_commit 421559da match frozen rev 7 §14; 53 synthetic tests and 18 subtests passed; see Exact launch checks below
 ```
 
 ## Scope and pins
@@ -177,20 +179,28 @@ The [engineering manifest](../reports/d3a_production_ada_20261129/manifest.json)
 `17a3fabe688fe932fd426e385afd2f24042be39ab5e01320a565508e0db9a9dc`, and the
 [exemplar](../reports/d3a_production_ada_20261129/launch_A0_digits_mlp_r0.json) has SHA-256
 `e6831bbdc249ec62ae3c11e7642664e3c71359ca35f860f079dca9c4e916e103`. These bind the
-reviewed route only. Check the production manifest and every dependent record against rev 7
-and the coordinator-named checkout before P9. Record at least 1 GiB free on the exact Ada
+reviewed historical route. The [revision 7 manifest](../reports/d3a_launch_binding_20261129/manifest.json)
+has SHA-256 `2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577`.
+All 49 engineering records bind that digest and the exact paper commit. The
+[53-entry route seal](../reports/d3a_launch_binding_20261129/ROUTE_SHA256SUMS) has
+SHA-256 `835417a2b870a199b0359df028aad34da15cc88e03f281ef0a5526f7918f6022`.
+Record at least 1 GiB free on the exact Ada
 launch volume against the existing 32 MiB design floor. Verify the pinned endpoint and
 GPU UUID against the lease held over the full server and chunk lifetime.
 
 ### Exact launch checks
 
-On the coordinator-named launch commit, run `python -B -m r1.c3.d3_verify_namespaces` and
-record the PASS for 160 verify seeds, 20010–20801. The checker SHA-256 is
-`62a13172b028b315c92719da5fed184f0bbaa23739d44971259fcc07d9f9f6d2`.
-For P11, confirm the analysis SHA-256 in the key block and the analysis test SHA-256
-`704b599d17fa7241e75324f4a179cf09aae5ec280fcdda4f39dc7746c43f5229`, then run
-`python -B -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3_analysis.py`.
-Record the exact SHA, both checks and their review before P9.
+The [P10/P11 transcript](../reports/d3a_launch_binding_20261129/P10_P11.txt) records both
+checks at the clean checkout of `421559da246170f3dcc53a815f5151b58821d6fb`.
+The P10 checker SHA-256 is `62a13172b028b315c92719da5fed184f0bbaa23739d44971259fcc07d9f9f6d2`.
+For P11, the analysis script matches the key block and frozen rev 7 §14. The tests'
+SHA-256 is `704b599d17fa7241e75324f4a179cf09aae5ec280fcdda4f39dc7746c43f5229`.
+Any replacement launch commit requires both checks and a reviewed binding for that commit.
+
+The published-authority STOP below applies to the eventual launch. The signed note will
+be published after this paper commit. At P9 the coordinator needs an explicit disposition
+for making the exact launch checkout's authority files match published main, then Compute
+verifies those bytes before launch.
 
 ## Boundaries and STOPs
 
