@@ -1,0 +1,294 @@
+{
+  "paired_trajectories": 320,
+  "scope": "synthetic development",
+  "settings": [
+    {
+      "accuracy": "1/2",
+      "all_decisions_agree": 32,
+      "changed_decisions": {
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_objective": {
+        "one_step": "1/4",
+        "sequential": "1/4"
+      },
+      "mean_paired_gain_difference": "0",
+      "name": "nf-ni-price-1-16",
+      "paired_gain_difference_counts": {
+        "0": 32
+      },
+      "paired_seeds": 32,
+      "run_cap": 4,
+      "run_price": "1/16",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "1/2",
+      "all_decisions_agree": 32,
+      "changed_decisions": {
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "1/4",
+        "sequential": "1/4"
+      },
+      "mean_objective": {
+        "one_step": "1/8",
+        "sequential": "1/8"
+      },
+      "mean_paired_gain_difference": "0",
+      "name": "nf-ni-price-1-8",
+      "paired_gain_difference_counts": {
+        "0": 32
+      },
+      "paired_seeds": 32,
+      "run_cap": 4,
+      "run_price": "1/8",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "3/4",
+      "all_decisions_agree": 0,
+      "changed_decisions": {
+        "C": 32,
+        "D": 16,
+        "E": 16
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "9/16"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "9/16"
+      },
+      "mean_paired_gain_difference": "3/16",
+      "name": "informative",
+      "paired_gain_difference_counts": {
+        "-9/8": 4,
+        "0": 16,
+        "7/8": 12
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "3/4",
+      "all_decisions_agree": 32,
+      "changed_decisions": {
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_paired_gain_difference": "0",
+      "name": "cost-2",
+      "paired_gain_difference_counts": {
+        "0": 32
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 2
+    },
+    {
+      "accuracy": "3/4",
+      "all_decisions_agree": 0,
+      "changed_decisions": {
+        "C": 32,
+        "D": 32,
+        "E": 16
+      },
+      "delivery": "before_target",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "1/2"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "1/2"
+      },
+      "mean_paired_gain_difference": "1/8",
+      "name": "delay-before-target",
+      "paired_gain_difference_counts": {
+        "-1/8": 16,
+        "-9/8": 4,
+        "7/8": 12
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "3/4",
+      "all_decisions_agree": 32,
+      "changed_decisions": {
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "delivery": "after_target",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_paired_gain_difference": "0",
+      "name": "delay-after-target",
+      "paired_gain_difference_counts": {
+        "0": 32
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "1/2",
+      "all_decisions_agree": 32,
+      "changed_decisions": {
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_paired_gain_difference": "0",
+      "name": "accuracy-1-2",
+      "paired_gain_difference_counts": {
+        "0": 32
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "9/16",
+      "all_decisions_agree": 32,
+      "changed_decisions": {
+        "C": 0,
+        "D": 0,
+        "E": 0
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "3/8"
+      },
+      "mean_paired_gain_difference": "0",
+      "name": "accuracy-9-16",
+      "paired_gain_difference_counts": {
+        "0": 32
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "5/8",
+      "all_decisions_agree": 0,
+      "changed_decisions": {
+        "C": 32,
+        "D": 16,
+        "E": 16
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "7/16"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "7/16"
+      },
+      "mean_paired_gain_difference": "1/16",
+      "name": "accuracy-5-8",
+      "paired_gain_difference_counts": {
+        "-9/8": 6,
+        "0": 16,
+        "7/8": 10
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 1
+    },
+    {
+      "accuracy": "1",
+      "all_decisions_agree": 0,
+      "changed_decisions": {
+        "C": 32,
+        "D": 16,
+        "E": 16
+      },
+      "delivery": "before_safe",
+      "manager_call_cap": 3,
+      "mean_gain": {
+        "one_step": "3/8",
+        "sequential": "13/16"
+      },
+      "mean_objective": {
+        "one_step": "3/8",
+        "sequential": "13/16"
+      },
+      "mean_paired_gain_difference": "7/16",
+      "name": "accuracy-1",
+      "paired_gain_difference_counts": {
+        "0": 16,
+        "7/8": 16
+      },
+      "paired_seeds": 32,
+      "run_cap": 3,
+      "run_price": "0",
+      "verification_cost": 1
+    }
+  ],
+  "uncertainty": "exact finite enumeration"
+}
