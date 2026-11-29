@@ -1,0 +1,4 @@
+confirm-baseline
+confirm-A
+confirm-B
+confirm-A+B

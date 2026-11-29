@@ -1,0 +1,16 @@
+shape-c512-p0-r1
+shape-c512-p0-r2
+shape-c512-p1-r1
+shape-c512-p1-r2
+shape-c1024-p0-r1
+shape-c1024-p0-r2
+shape-c1024-p1-r1
+shape-c1024-p1-r2
+shape-c1536-p0-r1
+shape-c1536-p0-r2
+shape-c1536-p1-r1
+shape-c1536-p1-r2
+shape-c2048-p0-r1
+shape-c2048-p0-r2
+shape-c2048-p1-r1
+shape-c2048-p1-r2

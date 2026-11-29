@@ -1,0 +1,91 @@
+{
+  "allocator_cap_bytes": 19327352832,
+  "binding_receipt_sha256": "8979a730636a5b638e24fa576eac9917c382b94b06a1f06da48112fd0197f6dc",
+  "brief_sha256": "41e6b39f6151ee4133c7155d3a5fa07b87d0f2e4e53529d8446b2b9018672925",
+  "context": 1536,
+  "cuda_version": "12.4",
+  "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
+  "driver_sha256": "2f99d33075edff3e78bdf1dcb56741dd85df5c00cdd69b35227e86b0ead40ad1",
+  "env_freeze_sha256": "796189c0e91e5779171d789a0ec731c41bb21dc28509a8f8201e3b8ecab1d25f",
+  "exit_code": 0,
+  "finished_utc": "2026-11-29T19:37:31Z",
+  "gpu": {
+    "cap_fraction": 0.380564513319216,
+    "driver_version": "545.23.08",
+    "memory_total_bytes": 50786009088,
+    "name": "NVIDIA RTX 6000 Ada Generation",
+    "torch_name": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154"
+  },
+  "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+  "init_peak_allocated_bytes": 29442048,
+  "init_peak_reserved_bytes": 41943040,
+  "initial_weights_sha256": "ba04806d41bfdb8b183d0de1a1b96596da04702214d082b1ffd327f527046cdb",
+  "kind": "sweep",
+  "lease": {
+    "acquired_utc": "2026-11-29T19:36:28Z",
+    "gpu_index": 2,
+    "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+    "host": "ucrtasl",
+    "lock": "/data1/zli538/r1_locks/gpu2.lock"
+  },
+  "packed": false,
+  "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
+  "python_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+  "repeat": 1,
+  "schema": "paperc_eint_shape/v1",
+  "seed": 61005,
+  "source_sha256": {
+    "eint_batches": "621fe4c3d11acb30beae3c4827b3c1b96126bdb8dc03b73e9d100861fbaa82e1",
+    "eint_census": "f244f690fa1908d00ef236fb19a4fe55418639a8fc75bb0538e774d45b2dd980"
+  },
+  "started_utc": "2026-11-29T19:37:26Z",
+  "status": "complete",
+  "steps": [
+    {
+      "loss_tokens": 8192,
+      "max_rows": 4,
+      "microbatches": 5,
+      "peak_allocated_bytes": 2009056256,
+      "peak_reserved_bytes": 2260729856,
+      "rows_per_microbatch": [
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "target_sha256": "94fbf4a67e26d0aab71cd89629506d866315455ae45a2f01ab1e4bac2df43ad8",
+      "training_seconds": 0.6782519891858101,
+      "update": 1
+    },
+    {
+      "loss_tokens": 8192,
+      "max_rows": 4,
+      "microbatches": 5,
+      "peak_allocated_bytes": 2067940352,
+      "peak_reserved_bytes": 2468347904,
+      "rows_per_microbatch": [
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "target_sha256": "8e39a9dcda9211de43a64086ed348b09e45a49a5cccedc320fdf5b3716120461",
+      "training_seconds": 0.16729789786040783,
+      "update": 2
+    }
+  ],
+  "tag": "shape-c1536-p0-r1",
+  "targets_per_update": 8192,
+  "task": "compute/20261129-19",
+  "torch_version": "2.6.0+cu124",
+  "trained_tokens": 16384,
+  "training_seconds": 0.8455498870462179,
+  "updates": 2,
+  "validation_target_sha256": "64dc14a04b64760a7a1ae07e2b774bd32a2390381405af094953ae36295fc379",
+  "wall_seconds": 4.359276533126831,
+  "whole_process_peak_allocated_bytes": 2067940352,
+  "whole_process_peak_reserved_bytes": 2468347904
+}
