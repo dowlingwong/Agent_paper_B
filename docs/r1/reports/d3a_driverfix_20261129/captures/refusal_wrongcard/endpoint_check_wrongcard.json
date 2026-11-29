@@ -1,0 +1,28 @@
+{
+ "checks": [
+  {
+   "detail": "compute_app_uuid: the server PID must compute on the manifest GPU UUID",
+   "expected": null,
+   "name": "guard",
+   "observed": null,
+   "ok": false
+  }
+ ],
+ "expected": {
+  "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+  "lease_path": "/data1/zli538/r1_locks/gpu7.lock",
+  "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "n_ctx": 32768,
+  "n_slots": 1
+ },
+ "failed": "guard",
+ "host": "127.0.0.1",
+ "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+ "observed_sha256": "97d0ca2746ffbd9176c60376f1e26ae787eeb273c722d19baa3c4811e8aae9d9",
+ "ok": false,
+ "port": 8095,
+ "reason": "compute_app_uuid: the server PID must compute on the manifest GPU UUID",
+ "schema": "r1_d3_endpoint_check/v1",
+ "server_pid": 1885882,
+ "utc": "2026-11-29T18:02:05Z"
+}

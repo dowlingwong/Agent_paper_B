@@ -1,0 +1,31 @@
+eng_id=d3a-eng-driverfix-20261129-a
+started_utc=2026-11-29T18:01:49Z
+host=ucrtasl
+user=zli538
+driver=/data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/record/production_driver.sh
+driver_sha256=025051551371da01c7335b9873a7b1563b0de95456bf588a2772c82e64cc0402
+manifest_sha256=2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577
+gpu7_lease_free=yes
+gpu6_lease_free=yes
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 8 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 9236 MiB, 99 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %
+--- compute apps ---
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1459490, 1532 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1459487, 1532 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1459493, 1532 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1459484, 1532 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1463838, 745 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1463832, 745 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1463835, 745 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1463840, 745 MiB
+--- our pre-existing p4/d3/eint processes ---
+1885068 bash -c BASE=/data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129; cd $BASE && tmux new-session -d -s d3a-driverfix-20261129-a "bash $BASE/proof_20261129.sh > $BASE/proof.out 2>&1"; sleep 2; tmux ls | grep d3a-driverfix; echo "---pane---"; tmux list-panes -t d3a-driverfix-20261129-a -F "#{pane_pid} #{pane_current_command}"
+1885071 tmux new-session -d -s d3a-driverfix-20261129-a bash /data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/proof_20261129.sh > /data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/proof.out 2>&1
+1885072 bash -c bash /data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/proof_20261129.sh > /data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/proof.out 2>&1
+1885075 bash /data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/proof_20261129.sh
