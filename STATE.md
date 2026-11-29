@@ -1,4 +1,4 @@
-# State — 29 Nov 2026, 02:00 CET, `main` at `d1e2f841`
+# State — 29 Nov 2026, 02:15 CET, `main` at `d1e2f841`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -115,3 +115,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 **Mac checkout (resolved 28 Nov):** the four approved documents are published (R1-MAC-WORKFLOW-APPROVAL, `15fe05b0`); earlier: uncommitted edits to `README.md`, `canon/README.md`, `canon/agents/coordinator/SOUL.md` and the runbook (§7
 "Dispatch and run the queues"). The coordinator follows that §7 at the author's request. It is not on `main`.
+
+**Cards from the published plan/runbook edits (`fc4a504d`), 29 Nov 02:15:** Writer `writer/20261129-01` (audit motivation with arXiv 2610.09239 / 2610.22466, D.3 `Y(w)` shells, claim-to-table). Local: `local/20261129-04` (D.3 `Y(w)` output check, folded into Unit B), `local/20261129-05` (E-INT §5 reporting into the spec), `local/20261129-06` (Paper C verification-value design steps 1–2, development, optional), `local/20261129-07` (two read-only replay cases). **Parked (need a Design agent or the author):** the search-versus-audit diagnostic on development traces, the independent-cap development proposal, execution-trace logging for async studies, the coordination comparison (runbook §8). **Local order:** `local/20261129-03` Unit B (+04) → Unit A → `-05` (after the E-INT staging receipt) → `-06` → `-07`.
