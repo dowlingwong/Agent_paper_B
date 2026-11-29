@@ -1,0 +1,7 @@
+utc=2026-11-29T00:52:23Z
+receipt=/data1/zli538/paperb_p4_20261129/runs/p4-labelfree-20261129-a/release/sweep1/traindev/RECEIPT.json
+f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1  /data1/zli538/paperb_p4_20261129/runs/p4-labelfree-20261129-a/release/sweep1/traindev/RECEIPT.json
+inputs.label_block_sha256=cdae9c3f16d08d7db6309590384db9c390598947a58fea80f5c5c2e250cf9aca
+inputs.proposals_sha256=b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4
+integrity.check=audit.verify_evidence_completion
+integrity.pass=True

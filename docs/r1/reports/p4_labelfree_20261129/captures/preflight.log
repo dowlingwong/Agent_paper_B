@@ -1,0 +1,2 @@
+PASS: label-free P.4 preflight; fixed code 67292ac46a7d21a0bcd5a9434b344c5d27ea2531; main 67292ac46a7d21a0bcd5a9434b344c5d27ea2531; clone 0b46595418bb21dc0e8e5b234b30f2a84ac5082c; table d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5; staging 24 weight files; authority PU+refusal PASS
+PREFLIGHT_EXIT=0

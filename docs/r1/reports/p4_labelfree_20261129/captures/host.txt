@@ -1,0 +1,22 @@
+utc=2026-11-29T00:47:00Z
+host=ucrtasl
+user=zli538
+--- gpu ---
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 545.23.08, 8.9
+--- compute apps ---
+none
+--- job dir ---
+total 56
+drwxrwxr-x  9 zli538 zli538  4096 Nov 28 16:45 .
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 16:41 ..
+drwx------ 16 zli538 zli538  4096 Nov 28 16:41 autoresearch_harness
+drwx------  4 zli538 zli538  4096 Nov 28 16:44 hf
+drwx------  4 zli538 zli538  4096 Nov 28 16:42 models
+drwx------ 16 zli538 zli538  4096 Nov 28 16:41 paper
+-rw-------  1 zli538 zli538 13331 Nov 28 16:45 preflight_record.json
+drwx------  3 zli538 zli538  4096 Nov 28 16:41 release
+drwx------ 16 zli538 zli538  4096 Nov 28 16:41 scratch_mutated
+-rw-------  1 zli538 zli538    88 Nov 28 16:45 SHA256SUMS
+drwx------  2 zli538 zli538  4096 Nov 28 16:41 table
+--- record sha ---
+7e1798210b3092f23d256c62136745985850ac8e76821aee51de711f7cf605ae  /data1/zli538/paperb_p4_20261129/runs/p4-labelfree-20261129-a/preflight_record.json
