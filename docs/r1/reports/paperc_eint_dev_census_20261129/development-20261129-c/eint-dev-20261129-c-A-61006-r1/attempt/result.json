@@ -1,0 +1,23 @@
+{
+  "allocator_cap_bytes": 19327352832,
+  "cell": "A",
+  "cuda_version": "12.4",
+  "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
+  "peak_allocated_bytes": 587908096,
+  "peak_reserved_bytes": 648019968,
+  "phase": "development",
+  "planned_train_tokens": 1048576,
+  "seed": 61006,
+  "spec_sha256": "7f334422e1c2664caa602003116337c14059fd1b6d129ee03c2336b98f58f871",
+  "status": "complete",
+  "target_sha256": "732151fd4688125fa5383d76e5849c5c06066d3bcd2a8ecc98d25654cbeb2990",
+  "torch_version": "2.6.0+cu124",
+  "trained_tokens": 1048576,
+  "training_seconds": 21.969527911394835,
+  "validation_loss": 19.740402802824974,
+  "validation_target_sha256": "64dc14a04b64760a7a1ae07e2b774bd32a2390381405af094953ae36295fc379",
+  "validation_tokens": 65536,
+  "wall_seconds": 25.47704286966473
+}
