@@ -23,5 +23,5 @@ task: local/20261127-20
 approved: false
 paper_commit: fc4a504d87ed6d6b5c5f0d04a510046e6a50251a
 spec_sha256: 7b984fe2c28dde2dbfab1a6df9b86f19c92bd1393fa993e7b4438d5af12f0ea2
-review: PENDING
+review: 2fe76523e715cc855cbb65851c5c0e1297650025da866d050e35c9b1c4595b9b
 ```
