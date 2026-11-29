@@ -1335,14 +1335,19 @@ def test_p4_data_invocation_selects_plan_policy_before_labels(tmp_path, monkeypa
            "label_freeze": {"path": "docs/r1/authorizations/freeze_fixture.md"}}
     argv = L.data_argv(clone, job, ins, synthetic=synthetic, phase1=True)
 
-    def before_labels(*args, p4_plan_additions, **kwargs):
-        raise TP.R.TrackPStop(f"replay fixture: p4_plan_additions={p4_plan_additions}")
+    calls = []
+
+    def before_labels(*args, p4_plan_additions, p4_label_freeze, **kwargs):
+        calls.append((p4_plan_additions, p4_label_freeze))
+        raise TP.R.TrackPStop("replay fixture")
 
     monkeypatch.setattr(D, "sweep_replay_inputs", before_labels)
     assert TP.main(argv) == 2
-    assert "replay fixture: p4_plan_additions=True" in capsys.readouterr().err
+    assert "replay fixture" in capsys.readouterr().err
+    assert calls[-1] == (True, None if synthetic else str(clone / ins["label_freeze"]["path"]))
     assert TP.main(L.data_argv(clone, job, ins, synthetic=synthetic)) == 2
-    assert "replay fixture: p4_plan_additions=False" in capsys.readouterr().err
+    assert "replay fixture" in capsys.readouterr().err
+    assert calls[-1] == (False, None)
     argv[argv.index("--label-sweep") + 1] = "sweep2"
     assert TP.main(argv) == 2
     assert "needs the classified sweep1_v3 table" in capsys.readouterr().err

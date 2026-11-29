@@ -216,30 +216,40 @@ def test_classification_allows_plan_additions_only_on_p4(tmp_path, monkeypatch, 
     plan_path.write_bytes(plan_path.read_bytes() + b'second line\n')
     pinned = plan_path.read_bytes()
     first, second = pinned.splitlines(keepends=True)
-    published = {rel: (tmp_path / rel).read_bytes() for rel in
-                 (plan_rel, data['authorization']['path'], data['index']['path'], str(sidecar.relative_to(tmp_path)))}
+    freeze = plan_path.with_name('label-freeze.md')
+    freeze.write_bytes(b'signed freeze\n')
+    published = {rel: (tmp_path / rel).read_bytes() for rel in (
+        plan_rel, data['authorization']['path'], data['index']['path'],
+        str(sidecar.relative_to(tmp_path)), str(freeze.relative_to(tmp_path)),
+    )}
     published[plan_rel] = prefix + first + middle + second + suffix
+    main = 'a' * 40
 
     def git(cmd, **kwargs):
         if cmd[3] == 'ls-remote':
-            return b'main refs/heads/main\n'
+            return f'{main}\trefs/heads/main\n'.encode()
         if cmd[3] == 'rev-parse':
-            return b'main\n'
-        if cmd[4] == f'HEAD:{plan_rel}':
-            return pinned
-        return published[cmd[4].removeprefix('main:')]
+            return f'{main}\n'.encode()
+        if cmd[3] == 'fetch':
+            assert cmd[-2:] == ['origin', main]
+            return b''
+        if cmd[4].startswith('HEAD:'):
+            rel = cmd[4].removeprefix('HEAD:')
+            return pinned if rel == plan_rel else (tmp_path / rel).read_bytes()
+        return published[cmd[4].removeprefix(f'{main}:')]
 
     monkeypatch.setattr(dataset.subprocess, 'check_output', git)
     monkeypatch.setattr(dataset, '_verify_original_blobs', lambda *args: None)
     with pytest.raises(ValueError, match='differs from evidence authority: docs/r1/PLAN.md'):
         dataset.evidence_classification(index, tmp_path, sidecar)
-    assert dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True) == data
+    assert dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True,
+                                           p4_label_freeze=freeze) == data
 
     for rel in published.keys() - {plan_rel}:
         original = published[rel]
         published[rel] += b'\n'
         with pytest.raises(ValueError, match=f'differs from evidence authority: {rel}'):
-            dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True)
+            dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True, p4_label_freeze=freeze)
         published[rel] = original
 
     for altered in (published[plan_rel].replace(second, b''), pinned.replace(second, b'changed\n'),
@@ -252,6 +262,61 @@ def test_classification_allows_plan_additions_only_on_p4(tmp_path, monkeypatch, 
     plan_path.write_bytes(first)
     with pytest.raises(ValueError, match='working copy differs from the P.4 checkout pin'):
         dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True)
+
+
+def test_p4_authority_fetches_each_moved_main_from_an_older_clone(tmp_path):
+    publisher, clone = tmp_path / 'publisher', tmp_path / 'clone'
+    plan, freeze, index, sidecar = paths = [
+        'docs/r1/PLAN.md', 'freeze.md', 'index.json', 'classification.json',
+    ]
+    pinned = {plan: b'heading\npinned row\n', **dict.fromkeys(paths[1:], b'authority\n')}
+
+    def git(root, *args):
+        return subprocess.check_output(['git', '-C', str(root), *args]).strip()
+
+    def publish():
+        git(publisher, 'add', '.')
+        git(publisher, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+            '-c', 'commit.gpgsign=false', 'commit', '-qm', 'publish')
+        return git(publisher, 'rev-parse', 'HEAD')
+
+    publisher.mkdir()
+    git(publisher, 'init', '-qb', 'main')
+    (publisher / plan).parent.mkdir(parents=True)
+    for path, content in pinned.items():
+        (publisher / path).write_bytes(content)
+    initial = publish()
+    git(tmp_path, 'clone', '-q', '--no-local', str(publisher), str(clone))
+    dataset._verify_published(clone, paths, p4_plan_additions=True)
+    (publisher / plan).write_bytes(pinned[plan] + b'additional row\n')
+    added = publish()
+    with pytest.raises(subprocess.CalledProcessError):
+        git(clone, 'cat-file', '-e', added.decode())
+    dataset._verify_published(clone, paths, p4_plan_additions=True)
+    assert git(clone, 'cat-file', '-t', added.decode()) == b'commit'
+    assert git(clone, 'rev-parse', 'HEAD', 'origin/main').splitlines() == [initial, initial]
+    assert not (clone / '.git' / 'FETCH_HEAD').exists()
+    with pytest.raises(ValueError, match='stale'):
+        dataset._verify_published(clone, paths)
+
+    for path in (plan, freeze, index, sidecar):
+        permitted = (publisher / path).read_bytes()
+        (publisher / path).write_bytes(b'changed\n')
+        publish()
+        with pytest.raises(ValueError, match=r'pinned P\.4 PLAN line|differs from evidence authority'):
+            dataset._verify_published(clone, paths, p4_plan_additions=True)
+        (publisher / path).write_bytes(permitted)
+        publish()
+
+    (publisher / freeze).write_bytes(b'replaced freeze\n')
+    publish()
+    (clone / freeze).write_bytes(b'replaced freeze\n')
+    with pytest.raises(ValueError, match='differs from the P.4 checkout pin: freeze.md'):
+        dataset._verify_published(clone, paths, p4_plan_additions=True)
+
+    git(clone, 'remote', 'set-url', 'origin', str(tmp_path / 'unreachable'))
+    with pytest.raises(ValueError, match='could not fetch published origin/main'):
+        dataset._verify_published(clone, paths, p4_plan_additions=True)
 
 
 def test_first_worker_failure_stops_new_dispatch_and_preserves_stop(tmp_path, monkeypatch):

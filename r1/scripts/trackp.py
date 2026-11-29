@@ -333,7 +333,8 @@ def cmd_sft_data(args, cfg) -> dict:
     # the sweep first: its resolution carries the R1-BX-D8 check for a sweep-2 index; then the table (guarded), then
     # the labels, bound to the same index and classification
     inputs = D.sweep_replay_inputs(args.sweep, paper_root=args.paper_root, classification=args.classification,
-                                   p4_plan_additions=args.p4_phase1)
+                                   p4_plan_additions=args.p4_phase1,
+                                   p4_label_freeze=args.label_freeze if args.p4_phase1 else None)
     index_sha = D._sha256(Path(inputs["index_path"]))
     class_sha = D._sha256(Path(args.classification)) if args.classification else None
     rows, files = SD.load_table(args.table, pins)
