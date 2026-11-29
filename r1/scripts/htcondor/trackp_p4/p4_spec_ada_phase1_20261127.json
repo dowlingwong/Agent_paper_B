@@ -6,7 +6,7 @@
  "comment": "Ada-only P.4 phase 1, ENGINEERING_ONLY. The reviewed signed authorization and P1\u2013P8 still gate launch.",
  "paper": {
   "repo": "https://github.com/dowlingwong/Agent_paper_B.git",
-  "commit": "0b46595418bb21dc0e8e5b234b30f2a84ac5082c"
+  "commit": "67292ac46a7d21a0bcd5a9434b344c5d27ea2531"
  },
  "harness_commit": "897d83c8efa364ec2fdd37288241cc42e01d7274",
  "image": {
