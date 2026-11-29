@@ -1794,6 +1794,12 @@ preregistration, the gate code and every signed note are unchanged.
 |---|---|
 | R1-D3-PREDECL-R6 | **The author signs D.3 pre-declaration revision 6** (28 Nov 2026, in the coordinator session: "签 D.3 rev 6"; the diff against frozen revision 5 presented in `AUTHOR.md` on `coord/coordinator` @ `9c9607f3`). `docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261128_R6.md` (draft sha256 `f4114d37…`, tier-E re-check ACCEPTED, `docs/r1/reviews/D3_PREDECL_R6_REVIEW_20261128.md`) is frozen in this commit with `frozen: true`, `approved: true`, the signature and the freeze time; its only substantive change from revision 5 is R1-D3-REV6's campaign environment on the recorded TASL-2 direct route (and the matching §7.2 disclosure and §10 STOP). Revision 5 (`700d93ca…`) stays as the record. Step (8) is redone on the frozen revision 6 digest: the D.3a authorization note and the D.3a, D.3b and HPO-REF §8 header builders bind it; the screening result under R1-D3-STEP8-HOLD and the P7 PASS at 18.53 % carry over. |
 
+### 28 November 2026 (i) — Compute agent client (author)
+
+| ID | Decision |
+|---|---|
+| R1-COMPUTE-DSH | **Use DeepSeek Harness headless for Compute** (author, 28 Nov 2026, in Codex chat). The Mac launcher uses `dsh` by default with DeepSeek Flash on the `deepseek-official` route. Switch the local worker at an idle boundary. On restart, reconcile the journal and remote job records before taking ready work. R1-AGENT-COMPUTE governs task ownership and placement. |
+
 ### 29 November 2026 (a) — P.4 data-authority check fix; D.3a run ID (author)
 
 | ID | Decision |
