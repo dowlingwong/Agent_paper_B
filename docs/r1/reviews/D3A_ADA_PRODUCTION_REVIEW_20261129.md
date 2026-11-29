@@ -1,20 +1,20 @@
 # Independent review — D.3a Ada production records under an engineering run id
 
-**Verdict: NOT ACCEPTED.**
+**Verdict: ACCEPTED WITH MINORS.**
 
-The computational content is correct and reproduces: the manifest digest, all 49 launch-record
-digests, the matrix, the exemplar, every pinned file at `3eae683e`, every route value, and the
-deterministic renderer all check out. The record cannot be accepted as delivered, however, because
-its own hash seals do not verify and the document cites four `driver_env_*.status.log` evidence
-files that are not in the commit. The record also carries four stale, non-Ada captures copied
-byte-for-byte from the revision-6 TASL record, and the root seal does not bind
-`captures/SHA256SUMS` at all. These are record-integrity defects, not wording nits; the same
-gitignored-log seal failure was a blocker (B1) in the accepted revision-6 review.
+Final verdict at `fd42e42c`. The computational content is correct and reproduces at both tips: the
+manifest digest, all 49 launch-record digests, the matrix, the exemplar, every pinned file at
+`3eae683e`, every route value, and the deterministic renderer all check out. The first pass at
+`b8a8eca4` was **NOT ACCEPTED** because both hash seals failed on four gitignored `.log` files, the
+record carried four stale non-Ada revision-6 captures, and the root seal did not bind
+`captures/SHA256SUMS`. All three material defects are fixed at `fd42e42c` (recheck below); two
+minor residuals remain (M4 and M5).
 
 | Item | Value |
 |---|---|
 | Task | `compute/20261129-06` item 3, under PLAN **R1-D3A-ADA** |
-| Reviewed branch / tip | `origin/compute-d3a-ada-prod-20261129` @ `b8a8eca4` |
+| First-pass tip | `origin/compute-d3a-ada-prod-20261129` @ `b8a8eca4` |
+| Recheck tip | `origin/compute-d3a-ada-prod-20261129` @ `fd42e42c8360d5b68167354f790ef98c537179d2` |
 | Base | `origin/main` `3eae683e8f27132ad965dc2c21ef04dd729a4392` |
 | Record | `docs/r1/reports/d3a_production_ada_20261129/` (83 tracked files) |
 | Review branch | `compute-d3a-ada-prod-review-20261129`, created at `b8a8eca4` |
@@ -25,6 +25,105 @@ The reviewed commit is a single docs-only child of `3eae683e`: `git diff --name-
 `git diff --name-only 3eae683e..b8a8eca4 -- r1/` returns 0 files. `r1/c3/d3/endpoint_guard.py` at
 `3eae683e` hashes to `a1ef4184ad680bf37d5d2b1632b18b50e7706811da18266930b933423129ed92`, as the
 document states, and the branch changes no code.
+
+## Recheck at `fd42e42c` — B1–B3 fixed; final verdict ACCEPTED WITH MINORS
+
+`origin/compute-d3a-ada-prod-20261129` was re-fetched at
+`fd42e42c8360d5b68167354f790ef98c537179d2` (parent `b8a8eca4`, docs-only: 15 files, all inside the
+record directory). This section supersedes the first-pass verdict; the first-pass text below is
+retained for history. The data sections below were computed at `b8a8eca4` and re-checked at
+`fd42e42c` with identical hashes.
+
+| First-pass finding | Status at `fd42e42c` | Evidence |
+|---|---|---|
+| B1 — seals fail / four logs absent | **Fixed** | both seals exit 0; four logs tracked; logs show rc 0 / rc 89 before lease |
+| B2 — stale non-Ada rev6 captures | **Fixed** | the four files are absent from the `fd42e42c` tree |
+| B3 — root seal unbound / unsealed files | **Fixed** | root line 21 binds `./captures/SHA256SUMS`; 82 root entries, 22 capture entries |
+| M1 — failing `packages.txt` | **Fixed** | now a passing shimmed query with a command header |
+| M2 — recheck timestamp | **Fixed** | document now says `2026-11-29T03:20:21Z`, matching the JSON and the log |
+| M3 — pytest provenance | **Fixed** | both captures carry `utc`, `host`, `repo`, `head`, `cmd` |
+| M4 — run-dir capture | **Partially fixed** | self-match is gone, but the capture is header-only (see remaining minors) |
+| M5 — driver-only bypass claim | **Partially fixed** | the document sentence is replaced; the driver header comment still has it |
+| M6 — `python_version` | Info, unchanged | path+sha still pin the interpreter |
+
+### Seals and tracked evidence
+
+```
+$ cd docs/r1/reports/d3a_production_ada_20261129
+$ sha256sum -c SHA256SUMS
+(all 82 lines OK; exit 0)
+$ (cd captures && sha256sum -c SHA256SUMS)
+(all 22 lines OK; exit 0)
+
+$ grep -n './captures/SHA256SUMS' SHA256SUMS
+21:e2b3307d5047acba165f49ea0bad5abba28e41226c3caf3e5969e735dc964362  ./captures/SHA256SUMS
+
+$ git ls-files docs/r1/reports/d3a_production_ada_20261129/captures | grep -E 'driver_env_.*status\.log'
+captures/driver_env_pass.status.log
+captures/driver_env_recheck.status.log
+captures/driver_env_refusal_python.status.log
+captures/driver_env_refusal_shim.status.log
+
+$ git ls-tree -r --name-only fd42e42c -- docs/r1/reports/d3a_production_ada_20261129 \
+  | grep -E 'driver_env_pass\.environment_check|driver_env_refusal\.environment_check|environment_check_refusal\.json|orphan_cleanup'
+(no output)
+```
+
+The four logs are force-added despite `.gitignore:3 *.log`; `git cat-file -e fd42e42c:...` confirms
+they are in the commit, not just the working tree.
+
+### Log content and consistency
+
+- `driver_env_pass.status.log`: `2026-11-29T03:14:48Z environment_check_start …` /
+  `2026-11-29T03:14:52Z environment_check_pass` / `2026-11-29T03:14:52Z environment_only_run
+  stop=before-lease`. Matches `environment_check_pass.json` (`utc: 2026-11-29T03:14:48Z`, all five
+  checks true) and the driver's env-only path (exit 0 before any lease).
+- `driver_env_recheck.status.log`: start `03:20:21Z`, pass `03:20:23Z`, stop before lease. Matches
+  `environment_check_recheck.json` (`utc: 03:20:21Z`) and the corrected document timestamp.
+- `driver_env_refusal_python.status.log`: start `03:15:00Z`, `STOP environment_pin rc=89`.
+- `driver_env_refusal_shim.status.log`: start `03:15:00Z`, `STOP environment_pin rc=89`.
+  Both refusals stop before the lease; the corresponding JSONs are `ok: false` with
+  `python_path`/`interpreter_*` false and `shim_tree_sha256` false respectively.
+
+### Data and hygiene unchanged
+
+Re-run at `fd42e42c`:
+
+```
+manifest 3278871ba30666eea4b5bb2de068f19df4f1bc1c86b349dcd6be29e7335cc051
+matrix   17a3fabe688fe932fd426e385afd2f24042be39ab5e01320a565508e0db9a9dc (49 rows, 49 unique)
+ledger   d9cb573baef194a92af97419f26d273c14c70d2783c8268cd0be995d5e57321f
+exemplar e6831bbdc249ec62ae3c11e7642664e3c71359ca35f860f079dca9c4e916e103
+record issues: [] ; exemplar == A0 record: True
+reserved production id: absent ; AppleDouble/pycache/pyc: none
+```
+
+The four tracked logs add four files and the four stale captures remove four, so the record remains
+83 files; the root seal grows from 81 to 82 entries because `./captures/SHA256SUMS` is now bound.
+
+### New capture consistency
+
+- `packages.txt` now has `utc`, `host=ucrtasl`, and a `cmd:` header with
+  `PYTHONPATH=…/pydeps_audit_ada …/venv/bin/python`, then `langchain-openai 1.7.3`, numpy 2.4.4,
+  pandas 3.0.3, scikit-learn 1.8.0, scipy 1.17.1. This agrees with §1 of the document (four audit
+  pins plus the separately listed proposer client).
+- `pytest_endpoint_guard.txt` and `pytest_focused_d3.txt` now record `utc`, `host=ucrtasl`,
+  `repo=…/d3a_prod_ada_20261129/repo`, `head=3eae683e8f27132ad965dc2c21ef04dd729a4392`, and the
+  exact pytest command; the counts remain `23 passed in 0.60s` and `97 passed in 3.75s`. The
+  commands name exactly the five test files the document lists.
+- `active_jobs_recheck.txt` no longer self-matches. It is, however, header-only: it shows
+  `run-dir pattern search:` and `campaign_chunk python processes (comm filter, self-match avoided):`
+  with no `find`/`pgrep` command line and no output. See M4 below.
+
+### Document changes
+
+The only prose changes are the M5 replacement, the corrected recheck timestamp, the seal-binding
+sentence, and the pytest-table parentheticals. The seal-binding sentence ("The root `SHA256SUMS`
+binds `captures/SHA256SUMS` …") is true at this tip (line 21). The manifest-pin sentence ("changing
+the driver's manifest path would not change the bytes those records bind, and the chunk checks the
+manifest digest again") is also true: `campaign_chunk.main` re-checks the manifest against the
+launch record's `manifest.sha256`. I found no new unsupported claim. The driver header comment
+still overstates the bypass property (M5 residual).
 
 ## Scope confirmation — PASS
 
@@ -146,10 +245,10 @@ cmp chunk_matrix.json: identical; cmp launch_A0_digits_mlp_r0.json: identical
 No heavy dependency was needed. This reproduces `captures/render_records.txt` (which records
 `IDENTICAL` before/after).
 
-### 5. Record hygiene — PASS for the committed tree, but see the seals below
+### 5. Record hygiene — PASS at both tips
 
 ```
-$ git ls-tree -r --name-only HEAD -- docs/r1/reports/d3a_production_ada_20261129 \
+$ git ls-tree -r --name-only fd42e42c -- docs/r1/reports/d3a_production_ada_20261129 \
   | grep -E '(^|/)\._|__pycache__|\.pyc$'
 (none)
 $ grep -rn -a "d3a-prod-20261128-a" .
@@ -189,7 +288,10 @@ repetition, instance_seeds, manifest_sha256, gpu_model}`, one `{"attempt_id": "a
 "current"}` attempt, a run id matching `[A-Za-z0-9][A-Za-z0-9_.-]*`, 18 distinct seeds in
 6201–6218, and `W=20`, `llm_cap=80`. The records satisfy those checks.
 
-## Defects
+## First-pass defects at `b8a8eca4` (history; B1–B3 fixed at `fd42e42c`)
+
+The headings below record the first pass. At `fd42e42c`, B1–B3 are fixed and M1–M3 are fixed; M4
+and M5 are partially fixed (see the recheck and remaining-minors sections).
 
 ### B1 — BLOCKER: both `SHA256SUMS` seals fail; four cited driver status logs are absent
 
@@ -363,37 +465,52 @@ version check. The five recorded checks (`python_path`, `interpreter_path`, `int
 | Ada environment PASS (`ok: true`) | `environment_check_pass.json`, `environment_check_recheck.json` | Yes (both JSON `ok: true`, Ada pins) |
 | Shim refusal, `shim_tree_sha256: false` | `environment_check_refusal_shim.json` | Yes |
 | Python refusal, path and sha false | `environment_check_refusal_python.json` | Yes |
-| Driver PASS, `exit 0` | `driver_env_pass.status.log` (cited) | **No — file absent** |
-| Driver refusal, `exit 89` before lease | `driver_env_refusal_*.status.log` (cited) | **No — files absent** |
-| Fresh re-check at `03:20:23Z` | `environment_check_recheck.json` | Content yes; time is `03:20:21Z` |
-| 23 endpoint-guard tests | `pytest_endpoint_guard.txt` | Count yes; provenance not recorded |
-| 97 focused D.3 tests | `pytest_focused_d3.txt` | Count yes; provenance not recorded |
+| Driver PASS, `exit 0` | `driver_env_pass.status.log` (tracked) | **Yes at `fd42e42c`** (log shows pass and env-only stop before lease) |
+| Driver refusal, `exit 89` before lease | `driver_env_refusal_*.status.log` (tracked) | **Yes at `fd42e42c`** (both logs show `rc=89`) |
+| Fresh re-check at `03:20:21Z` | `environment_check_recheck.json` | Yes at `fd42e42c` (JSON `utc: 03:20:21Z`, log start `03:20:21Z`) |
+| 23 endpoint-guard tests | `pytest_endpoint_guard.txt` | Count yes; provenance now recorded at `fd42e42c` |
+| 97 focused D.3 tests | `pytest_focused_d3.txt` | Count yes; provenance now recorded at `fd42e42c` |
 | Parent/child CPUs 64–79, 20 GiB cgroup | `scope_affinity_check.txt` | Yes (`parent_memory_max=21474836480`, both `64-79`) |
 | `check_records.py` PASS, 49 records | `check_records.txt` | Yes (captured PASS; not re-executed here) |
-| No D.3a engineering path/process | `active_jobs_recheck.txt` | Path-id search yes; `remote_dir` absence not covered; `pgrep` self-matches |
+| No D.3a engineering path/process | `active_jobs_recheck.txt` | Self-match gone at `fd42e42c`; capture is header-only (M4 residual) |
 | No `observed.json`, no chunk/campaign | record file inventory | Yes |
 | Endpoint guard code unchanged `a1ef4184…` | `git show 3eae683e:r1/c3/d3/endpoint_guard.py` | Yes |
 | Pinned files `a3026628…` etc. | `git show 3eae683e:…` | Yes, all six |
-| `packages.txt` four packages | `packages.txt` | **No — capture shows `ModuleNotFoundError: numpy`**; PASS is in `environment_check_pass.json` |
+| `packages.txt` four packages | `packages.txt` | **Yes at `fd42e42c`** — passing shimmed query with header |
 
-## What must change
+## What must change (first-pass list; status at `fd42e42c`)
 
-1. **B1:** force-add the four `captures/driver_env_*.status.log` files (or replace them with
-   non-`.log` exit-code captures), fix the §3 table to point only to committed files, and regenerate
-   both `SHA256SUMS` so `sha256sum -c` exits 0 from the record root and from `captures/`.
-2. **B2:** remove the four stale revision-6 TASL captures from the Ada record, or move and label
-   them as rev6 references; never leave `driver_env_pass.environment_check.json` (a non-Ada PASS)
-   under a name that the prose associates with this record's driver PASS.
-3. **B3:** add `./captures/SHA256SUMS` to the root seal and include (or remove) every present capture
-   in the inner seal, then re-seal root.
-4. **Minors:** annotate or replace `packages.txt`; correct the `03:20:23Z` timestamp; add
-   command/host headers to the pytest captures; add a `runs/` directory check to
-   `active_jobs_recheck.txt`; narrow the "edit only the driver" claim (or verify the manifest digest
-   before the lease); optionally check `python_version` in `environment_pin.py`.
+1. **B1 — done at `fd42e42c`.** The four logs are force-added and both seals verify (82 root / 22
+   capture lines, exit 0).
+2. **B2 — done at `fd42e42c`.** The four stale revision-6 TASL captures are absent from the commit
+   tree.
+3. **B3 — done at `fd42e42c`.** The root seal binds `./captures/SHA256SUMS` (line 21); every
+   present capture is in the inner seal.
+4. **Minors — M1–M3 fixed; M4/M5 partial.** `packages.txt`, the recheck timestamp, and the pytest
+   provenance are fixed. M4 (header-only run-dir capture) and M5 (driver header comment) remain,
+   plus the optional `packages.txt` `<versions>` nit; see below.
 
 The computational deliverable itself does not need rebuilding: the manifest, 49 records, matrix,
-ledger, exemplar, pinned files and renderer are correct. The record must be re-sealed and cleaned
-before it can be accepted.
+ledger, exemplar, pinned files and renderer are correct and unchanged at `fd42e42c`.
+
+## Remaining minors at `fd42e42c` (non-blocking)
+
+**M4 residual — `active_jobs_recheck.txt` is header-only.** The capture no longer self-matches and
+its headings name the route run-dir and `campaign_chunk` process checks, but it does not show the
+`find`/`pgrep` command, the searched path, or an explicit empty result. The document's "no such run
+directory exists yet" therefore still rests on an unshown command. Add the exact commands and their
+(empty) output, or record them in the document.
+
+**M5 residual — the driver header comment still has the overstatement.**
+`production_driver.sh:12` still says "No assertion can be bypassed by editing the driver alone: the
+expected values come from the manifest, whose sha256 every launch record pins." The document
+sentence was correctly replaced, but `D3A_ENV_PIN` and `MANIFEST` remain driver variables and the
+manifest digest is checked inside `campaign_chunk`, after the lease. Change the comment to the
+document's manifest-pin wording, or move the manifest-pin check before the lease.
+
+**N1 (optional) — `packages.txt` command elides the code.** The header says `-c <versions>` rather
+than the exact one-liner; recording the exact `-c` text would make the capture reproducible. This
+is cosmetic; the listed versions and the shimmed command are consistent with the PASS JSON.
 
 ## What I could not verify
 
@@ -412,9 +529,10 @@ before it can be accepted.
 
 ## Disposition
 
-**NOT ACCEPTED.** B1 is a blocker: the record's own seals fail `sha256sum -c`, and four evidence
-files cited by the document are absent from the commit. B2 and B3 are majors: stale non-Ada rev6
-evidence is committed in the Ada record, and the root seal does not bind the captures seal. The core
-computations (manifest, 49 records, matrix, pinned files, route values, renderer) are correct and
-reproducible; once the evidence set, the stale files and both seals are fixed, the record can be
-re-reviewed quickly without recomputing the data.
+**ACCEPTED WITH MINORS.** At `fd42e42c` the material defects are gone: both seals verify
+(82 root / 22 capture lines, exit 0), the four cited status logs are tracked and show rc 0 / rc 89
+before the lease, the four stale rev6 captures are removed, and the root seal binds
+`captures/SHA256SUMS`. The manifest, 49 records, matrix, ledger, exemplar, pinned files, route
+values and renderer are unchanged and correct. M4 (header-only run-dir capture) and M5 (driver
+header comment) are non-blocking residuals; M6 is informational. No record rebuild is required for
+the minors.
