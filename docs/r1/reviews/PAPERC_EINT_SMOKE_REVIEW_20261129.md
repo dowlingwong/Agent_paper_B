@@ -4,21 +4,29 @@ Fresh independent reviewer; did not write the record.
 
 - **Task:** `compute/20261129-10`, under R1-PAPERC-EINT-CENSUS.
 - **Base:** `origin/main` `29d28e77ff89752407b24fe7071442316915545b`.
-- **Reviewed tip:** `compute-eint-smoke-20261129` `30dc9cf6b6edf23d32e9df832d9168e6daf135b3`.
+- **Reviewed tip:** `compute-eint-smoke-20261129` `bf3a3695492fef21b7050fd554a3df68ea74da5a`
+  (re-review of the original tip `30dc9cf6b6edf23d32e9df832d9168e6daf135b3`).
 - **Review branch:** `compute-eint-smoke-review-20261129`, created in its own worktree from
-  `origin/main` after `git fetch origin`. The record branch was not modified or pushed.
+  `origin/main` after `git fetch origin`. The record branch was not modified or pushed by this
+  reviewer.
 - **Method:** read-only. The committed bytes were the primary object. The live Ada receipts were
-  inspected with `ssh ada_server` only to establish whether the committed defect was a data defect.
-  No GPU job was started and no sealed, test or evaluation data was read.
+  inspected with `ssh ada_server` only to establish whether committed gaps were data gaps. No GPU
+  job was started and no sealed, test or evaluation data was read.
 
-## Verdict: NOT ACCEPTED
+## Verdict: ACCEPTED WITH MINORS
 
-The substantive runtime result is plausible and the live receipts verify, but the committed record
-is incomplete: both committed repeat directories omit the `attempt/updates.jsonl` file that their
-own `SHA256SUMS` lists, so `sha256sum -c SHA256SUMS` exits 1 in both. The committed record also omits
-the `attempts.jsonl` attempt ledger and the wrapper log that `RECORD.md` says accompany the receipts.
-The live Ada copies contain those missing files and hash-verify, so the fix is to commit the missing
-bytes; no GPU work needs repeating.
+Two fresh baseline repeats at seed 61005 on one empty RTX 6000 Ada card are complete, finite,
+repeatable on validation loss, bound to the authorized spec and target digests, within token counts
+and the 18 GiB cap, with empty pre/post process queries, zero exit codes and runner PIDs in the
+samples. The published authority and spec hashes, including the review hash, match `origin/main` at
+`29d28e77`.
+
+The original tip `30dc9cf6` was **NOT ACCEPTED** because both committed receipt directories omitted
+`attempt/updates.jsonl`, which their `SHA256SUMS` lists (so `sha256sum -c SHA256SUMS` exited 1), and
+because the committed record omitted the `attempts.jsonl` ledger and wrapper log it cites. At
+`bf3a3695` the four ignored files are force-added, both committed receipt directories now pass
+`sha256sum -c SHA256SUMS`, and the two original blocking items are cleared. The only remaining item
+is a non-blocking timestamp-table minor described below.
 
 ## Authority and spec (published `origin/main` at `29d28e77`)
 
@@ -35,14 +43,13 @@ bytes; no GPU work needs repeating.
 | `allocator_cap_bytes` | `19327352832` | same | PASS |
 | Spec source / loader pins | match the pinned code | `eint_census.py` `ea55dae9…` and `eint_batches.py` `621fe4c3…` match the bytes at `fc4a504d` and on `main` | PASS |
 
-## Committed receipt directories
+## Committed receipt directories (tip `bf3a3695`)
 
-`docs/r1/reports/paperc_eint_smoke_20261129/smoke-20261129-a/repeat-{1,2}/` at tip `30dc9cf6`.
+`docs/r1/reports/paperc_eint_smoke_20261129/smoke-20261129-a/repeat-{1,2}/`.
 
 | Check | Repeat 1 | Repeat 2 | Outcome |
 |---|---|---|---|
-| `sha256sum -c SHA256SUMS` | 16 OK, 1 FAILED, exit 1 | 16 OK, 1 FAILED, exit 1 | **FAIL** |
-| Missing file listed by `SHA256SUMS` | `./attempt/updates.jsonl` | `./attempt/updates.jsonl` | **FAIL** |
+| `sha256sum -c SHA256SUMS` | 17 OK, exit 0 | 17 OK, exit 0 | PASS |
 | `status` / finite `validation_loss` | `complete`, `159.71804189682007` | `complete`, `159.71804189682007` | PASS |
 | Identical validation loss across repeats | — | same value | PASS |
 | `target_sha256` | `94fbf4a6…43ad8` | same | PASS |
@@ -56,10 +63,27 @@ bytes; no GPU work needs repeating.
 | `env-freeze.txt` sha256 | `796189c0…d25f`; byte-identical to published staging freeze | same | PASS |
 | `result.json` sha256 | `e2f14c9b…89768` (matches RECORD and `SHA256SUMS`) | `6a6a49c8…4906e` (matches RECORD and `SHA256SUMS`) | PASS |
 | Results differ only in timing fields | `training_seconds`, `wall_seconds` only | — | PASS |
+| `attempt/updates.jsonl` | present, `{"loss_tokens": 8192, "trained_tokens": 8192}`, sha256 `3575c7c6…d8205` | same sha256 and content | PASS |
 
-The missing `attempt/updates.jsonl` is the per-update ledger the binding says to keep with the
-receipt; each `SHA256SUMS` carries its expected hash `3575c7c6…d8205`, but the file is absent from
-the commit. `.gitignore:49` (`*.jsonl`) explains the omission; the file was never force-added.
+## Re-review at `bf3a3695` (fix verification)
+
+- The commit parent is `30dc9cf6`; the diff between the two tips is exactly four additions and no
+  modification or deletion: `attempts.jsonl`, `eint-smoke-20261129-a.out`, and
+  `smoke-20261129-a/repeat-{1,2}/attempt/updates.jsonl`.
+- The merge base with `origin/main` is still `29d28e77`; 39 files differ from base, all under
+  `docs/r1/reports/paperc_eint_smoke_20261129/`, with no code changes. `git diff --check` is clean.
+- Both committed receipt directories now run `sha256sum -c SHA256SUMS` to completion with exit 0 and
+  17/17 `OK`, including `attempt/updates.jsonl`.
+- Each added `updates.jsonl` hashes to `3575c7c65abb00db4b404ff5ea506c946810c5fa65558936ff7902e6c94d8205`,
+  exactly the value already listed in the committed `SHA256SUMS`.
+- The added `attempts.jsonl` has four records matching the live ledger previously read from the Ada
+  work root: both repeats `started` at `06:03:49Z`/`06:04:17Z` and `finished` at
+  `06:04:17Z`/`06:04:49Z` with `exit_code: 0` (sha256 `670a6035…3a8bf17`).
+- The added `eint-smoke-20261129-a.out` matches the live wrapper output previously read
+  (`EINT_SMOKE_START 06:03:48Z`, lease `gpu7` acquired, both repeats `rc=0`,
+  `EINT_SMOKE_END rc=0 06:04:49Z`; sha256 `a2db9894…c56580a`).
+- All other record bytes, including `RECORD.md` and the 34 originally committed receipt files, are
+  unchanged from `30dc9cf6`; the checks above still hold.
 
 ## Record claims
 
@@ -67,52 +91,37 @@ the commit. `.gitignore:49` (`*.jsonl`) explains the omission; the file was neve
   result hashes and timing values. PASS.
 - The published staging receipt (`8979a730…f6dc`) matches `RECORD.md`; on the host the fresh
   `stage-20261129-b` receipt and `env-freeze.txt` are `cmp`-identical to `stage-20261129-a`. PASS.
-- The lease claim is consistent with the wrapper log and ledger: `06:03:48Z`–`06:04:49Z` = 61 s,
+- The lease claim is consistent with the wrapper output and ledger: `06:03:48Z`–`06:04:49Z` = 61 s,
   two attempts with `rc=0`. PASS.
-- RECORD says the receipt carries `attempt/{result.json,spec.json,updates.jsonl}` and that
-  `attempts.jsonl` and the wrapper log are beside the receipts. **False as committed:** none of
-  `attempt/updates.jsonl`, `attempts.jsonl` or the wrapper log is in the record branch.
-- Minor: the attempts table's start/finish values (`06:03:49`/`06:04:17` and `06:04:17`/`06:04:49`)
-  are the wrapper/ledger start and end; the receipt `started-utc.txt` values are `06:03:51Z` and
-  `06:04:19Z` (sensor setup happens between). The table matches the ledger; not blocking.
+- `RECORD.md` says the receipt carries `attempt/{result.json,spec.json,updates.jsonl}` and that
+  `attempts.jsonl` and the wrapper log accompany it. This is now true of the committed record at
+  `bf3a3695`.
 
 ## Live Ada cross-check (read-only)
 
-- Every receipt file that exists in the commit is byte-identical to the live file under
-  `/data1/zli538/paperc_eint_20261129/smoke-20261129-a/`; the only extra live file is
-  `attempt/updates.jsonl`.
-- Live `sha256sum -c SHA256SUMS` exits 0 in both repeat directories, including
-  `attempt/updates.jsonl` (sha256 `3575c7c6…d8205`), confirming the committed checksum lines are
-  correct and only the bytes are missing.
-- Live `/data1/zli538/paperc_eint_20261129/attempts.jsonl` has four records for the two repeats
-  (`started`, then `finished` with `exit_code: 0`); live
-  `logs/eint-smoke-20261129-a.log` shows the lease and `rc=0` for both.
-- The live staging `stage-20261129-a` and `stage-20261129-b` binding receipts are identical.
+- Before the fix, every receipt file then committed was byte-identical to the live file under
+  `/data1/zli538/paperc_eint_20261129/smoke-20261129-a/`; the only extra live file was
+  `attempt/updates.jsonl`. Live `sha256sum -c SHA256SUMS` already passed in both repeat
+  directories, so the original failure was an omission in the commit, not altered data.
+- Live `/data1/zli538/paperc_eint_20261129/attempts.jsonl` and
+  `logs/eint-smoke-20261129-a.out` are the sources now committed at the record root.
 
-## Scope
+## Minor (non-blocking)
 
-The tip diff against base is 35 files, all under
-`docs/r1/reports/paperc_eint_smoke_20261129/`; there are no code changes, and `git diff --check`
-is clean.
+- The attempts table in `RECORD.md` lists start/finish `06:03:49`/`06:04:17` and
+  `06:04:17`/`06:04:49`, which are the wrapper/ledger start and end, while the receipt
+  `started-utc.txt` values are `06:03:51Z` and `06:04:19Z` (sensor setup runs between). The table is
+  consistent with the ledger, the 20.7476 s / 21.6627 s wall times match the result files, and no
+  PASS condition depends on it.
 
-## Blocking items
+## Scope and constraints
 
-1. **Missing committed `attempt/updates.jsonl` in both repeat directories.** Both `SHA256SUMS`
-   list it, so `sha256sum -c SHA256SUMS` fails in each (16 OK / 1 FAILED, exit 1). This violates the
-   binding's requirement to keep per-update counts with the receipts and the record's own claim of a
-   complete receipt.
-2. **The committed record omits `attempts.jsonl` and the wrapper log** that `RECORD.md` says
-   accompany the receipts. The only copies are on the Ada work root, outside the record, so the
-   committed record is not self-contained or auditable on its own.
+The record tip diff against base is 39 files, all under
+`docs/r1/reports/paperc_eint_smoke_20261129/`; there are no code changes. No GPU job was started;
+the review did not read sealed, test or evaluation data and did not modify the record branch.
 
-Remediation: force-add the two `attempt/updates.jsonl` files (live sha256 `3575c7c6…d8205`, already
-listed in `SHA256SUMS`) and the `attempts.jsonl` ledger plus wrapper log (or add a `.gitignore`
-negation), re-commit, and re-run `sha256sum -c SHA256SUMS`. No GPU work needs to be repeated; the
-live bytes hash-verify.
+## Review history
 
-## Minors
-
-- Receipt `started-utc.txt` is 2 s later than the wrapper/lease start used in the RECORD table
-  (sensor setup); the ledger supports the table, and this does not affect any PASS condition.
-- `RECORD.md` reports repeat 2's runner observation as "runner observed" rather than the numeric PID;
-  `runner-pid.txt` (PID `2032969`) and the `runner` samples supply the value.
+- `30dc9cf6` — **NOT ACCEPTED**: committed `attempt/updates.jsonl` missing from both repeat dirs
+  (`sha256sum -c SHA256SUMS` failed), and `attempts.jsonl` / wrapper log absent from the record.
+- `bf3a3695` — force-adds exactly those bytes; blockers cleared. **ACCEPTED WITH MINORS**.
