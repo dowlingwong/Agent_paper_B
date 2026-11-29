@@ -1,0 +1,9 @@
+EINT_SMOKE_START 2026-11-29T06:03:48Z
+EINT_LEASE gpu7 acquired 2026-11-29T06:03:48Z
+=== card before
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB
+=== eint-smoke-20261129-a-repeat1 start 2026-11-29T06:03:49Z
+=== eint-smoke-20261129-a-repeat1 rc=0 2026-11-29T06:04:17Z
+=== eint-smoke-20261129-a-repeat2 start 2026-11-29T06:04:17Z
+=== eint-smoke-20261129-a-repeat2 rc=0 2026-11-29T06:04:49Z
+EINT_SMOKE_END rc=0 2026-11-29T06:04:49Z
