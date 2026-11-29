@@ -85,7 +85,8 @@ retry ledger repeats it in `chunk.manifest_sha256`.
 
 `chunk_matrix.json` (sha256 `31320baf…`) has 49 unique `(node, arm)` rows, one seed list, the
 engineering run id, the unset production field, one manifest digest and one `launch_record` path and
-digest per row. `render_records.py` regenerates the records and matrix deterministically from
+digest per row. The records' `remote_dir` is the accepted driver's unchanged work root
+(`d3a_prod_20261128`); it is not the reserved run id and no run directory exists there. `render_records.py` regenerates the records and matrix deterministically from
 `manifest.json`; `captures/render_records.txt` shows byte-identical hashes before and after a
 regeneration.
 
@@ -170,7 +171,7 @@ the `722b2e31..HEAD` diff and re-runs these commands.
 | `production_driver.sh` | `abe0d23ffcdf6e54d9e7fdd7ef45fb1623f9a0735430068057d6f6a6e18baa80` |
 | `environment_pin.py` | `74718dc1ebe3f51b945c2dd4eee780a52835564893b61a3e053a826f0f61fd7d` |
 | `scope_affinity_check.sh` | `93b4afc9462a0423b7b3d5d6a845b5d105d203462b18b3e6f46bfe15bd6643c7` |
-| `check_records.py` | `8d4ef7608a0dedcfa9527d324b41bb9f887d8551dab0be7c745057a0abf40702` |
+| `check_records.py` | `1782fcccee37b1a2bded71a02e140ab28ef3ffd275cb2cfc8f6ff7aacb1902f1` |
 | `render_records.py` | `e3ddd7b5a5bc36d04ae108b4c85030075e4b8d52c0068c3698eea3e643213c97` |
 | Rev 6 pre-declaration | `a3026628b0fce2a05e862323d3572d4b08f008a234b5196dee75013069e02227` |
 | `endpoint_guard.py` | `a1ef4184ad680bf37d5d2b1632b18b50e7706811da18266930b933423129ed92` |

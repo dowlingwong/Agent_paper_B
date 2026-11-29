@@ -1,0 +1,4 @@
+utc=2026-11-29T00:31:00Z
+cmd: /home/dowling/r1_tracks/venv/bin/python environment_pin.py --manifest manifest.json --python /home/dowling/r1_tracks/venv/bin/python --shim /home/dowling/r1_tracks/work/d3p7_20261128/pydeps_audit --out captures/environment_check_recheck.json
+PASS: the TASL-2 direct environment matches the signed rev6 pins
+rc=0

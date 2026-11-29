@@ -29,8 +29,6 @@ ARMS = ("A0", "A0R", "A1", "A2", "FIXR3", "EGATE", "LADDER")
 SEEDS = list(range(6201, 6219))
 ENGINEERING_RUN_ID = "d3a-eng-rev6-20261129-a"
 PRODUCTION_RUN_ID_BINDING = "unset; filled only at the P9 binding (R1-D3A-RUNID-HOLD)"
-TEXT_SUFFIXES = {".json", ".md", ".py", ".sh", ".txt", ".log"}
-
 
 def reserved_production_run_id() -> str:
     """Assemble the reserved id so this checker does not record it as a contiguous string."""
@@ -43,12 +41,12 @@ def sha_file(path: Path) -> str:
 
 def check_no_production_id() -> None:
     """R1-D3A-RUNID-HOLD: an engineering record must not record the production run id."""
-    reserved = reserved_production_run_id()
+    reserved = reserved_production_run_id().encode("utf-8")
     offenders = []
     for path in sorted(HERE.rglob("*")):
-        if not path.is_file() or "__pycache__" in path.parts or path.suffix not in TEXT_SUFFIXES:
+        if not path.is_file() or "__pycache__" in path.parts:
             continue
-        if reserved in path.read_text(encoding="utf-8", errors="replace"):
+        if reserved in path.read_bytes():
             offenders.append(str(path.relative_to(HERE)))
     assert not offenders, f"production run id recorded in engineering records: {offenders}"
 
