@@ -224,6 +224,12 @@ and use the runbook section referenced by their task card for context.
    completed worker round before starting the next one. Verify a scheduled check in each worker's tmux pane.
    Review the runtime message if a timer was unavailable or a client exited with an error.
 
+Compute runs through DeepSeek Harness (R1-COMPUTE-DSH). On restart, the local supervisor runs a read-only
+recovery round against the journal and remote records before handing DSH the normal queue.
+The Mac launcher selects Homebrew Node and enables the DSH credential store for headless Compute. Use
+`python3 tools/start_workers.py --check-compute` to verify the provider with a single read-only prompt after a
+credential or client change. See the [worker startup guide](../../../README.md#start-the-paper-b-workers).
+
 ### Coordinator visibility in Claude Code
 
 Attach to the active `paperb-coordinator` tmux session and enter `/remote-control Paper B Coordinator` at the
