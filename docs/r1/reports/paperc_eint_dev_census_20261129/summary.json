@@ -1,4 +1,13 @@
 {
+  "all_attempt_totals": {
+    "census_lease_seconds": 559.0,
+    "census_training_seconds": 457.18437178619206,
+    "census_wall_seconds": 491.5538343274966,
+    "lease_gpu_hours": 0.19194444444444445,
+    "lease_seconds": 691.0,
+    "training_seconds": 548.6968144280836,
+    "wall_seconds": 623.5538343274966
+  },
   "allocator_cap_bytes": 19327352832,
   "attempts": [
     {
@@ -8,6 +17,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:02:13Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 100.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 587908096,
       "peak_reserved_bytes": 648019968,
@@ -32,6 +42,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:02:37Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 24.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 587908096,
       "peak_reserved_bytes": 648019968,
@@ -56,6 +67,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:03:15Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 38.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 3106407424,
       "peak_reserved_bytes": 3296722944,
@@ -80,6 +92,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:03:49Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 34.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 3076965376,
       "peak_reserved_bytes": 3296722944,
@@ -104,6 +117,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:04:25Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 36.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 587908096,
       "peak_reserved_bytes": 648019968,
@@ -128,6 +142,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:04:56Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 31.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 587908096,
       "peak_reserved_bytes": 648019968,
@@ -152,6 +167,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:05:39Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 43.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 3106407424,
       "peak_reserved_bytes": 3296722944,
@@ -176,6 +192,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:07:04Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 85.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 3076965376,
       "peak_reserved_bytes": 3296722944,
@@ -200,6 +217,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:07:25Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 21.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 587908096,
       "peak_reserved_bytes": 648019968,
@@ -224,6 +242,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:07:52Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 27.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 587908096,
       "peak_reserved_bytes": 648019968,
@@ -248,6 +267,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:08:35Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 43.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 3106407424,
       "peak_reserved_bytes": 3296722944,
@@ -272,6 +292,7 @@
       "data_manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
       "finished_utc": "2026-11-29T10:09:52Z",
       "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+      "lease_seconds": 77.0,
       "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
       "peak_allocated_bytes": 3076965376,
       "peak_reserved_bytes": 3296722944,
@@ -294,6 +315,105 @@
   "failed_attempts": 0,
   "gpu_model": "NVIDIA RTX 6000 Ada Generation",
   "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+  "infrastructure_losses": {
+    "a": {
+      "cause": "not preserved; each exit 1 with an empty attempt directory and no receipt after the four seed-61005 cells; the wrapper log records only rc=1",
+      "completed_cells": [
+        {
+          "attempt": "eint-dev-20261129-a-A+B-61005",
+          "cell": "A+B",
+          "lease_seconds": 41.0,
+          "seed": 61005,
+          "training_seconds": 32.016358053311706,
+          "validation_loss": 20.395161122083664,
+          "wall_seconds": 34.414813220500946
+        },
+        {
+          "attempt": "eint-dev-20261129-a-A-61005",
+          "cell": "A",
+          "lease_seconds": 21.0,
+          "seed": 61005,
+          "training_seconds": 14.267240770161152,
+          "validation_loss": 20.386493667960167,
+          "wall_seconds": 15.23692312464118
+        },
+        {
+          "attempt": "eint-dev-20261129-a-baseline-61005",
+          "cell": "baseline",
+          "lease_seconds": 23.0,
+          "seed": 61005,
+          "training_seconds": 16.134185587987304,
+          "validation_loss": 20.38709370791912,
+          "wall_seconds": 17.206030991859734
+        },
+        {
+          "attempt": "eint-dev-20261129-a-B-61005",
+          "cell": "B",
+          "lease_seconds": 37.0,
+          "seed": 61005,
+          "training_seconds": 29.094658230431378,
+          "validation_loss": 20.39613312482834,
+          "wall_seconds": 31.65279806032777
+        }
+      ],
+      "completed_training_seconds": 91.51244264189154,
+      "completed_wall_seconds": 98.51056539732963,
+      "directory": "development-20261129-a",
+      "evidence": "development-20261129-a/attempts.jsonl, logs/eint-dev-20261129-a.log, and the twelve attempt directories",
+      "failed_attempts": [
+        {
+          "attempt": "eint-dev-20261129-a-A-61007",
+          "lease_seconds": 1.0
+        },
+        {
+          "attempt": "eint-dev-20261129-a-A-61006",
+          "lease_seconds": 2.0
+        },
+        {
+          "attempt": "eint-dev-20261129-a-B-61007",
+          "lease_seconds": 1.0
+        },
+        {
+          "attempt": "eint-dev-20261129-a-baseline-61007",
+          "lease_seconds": 1.0
+        },
+        {
+          "attempt": "eint-dev-20261129-a-B-61006",
+          "lease_seconds": 1.0
+        },
+        {
+          "attempt": "eint-dev-20261129-a-baseline-61006",
+          "lease_seconds": 1.0
+        },
+        {
+          "attempt": "eint-dev-20261129-a-A+B-61006",
+          "lease_seconds": 1.0
+        },
+        {
+          "attempt": "eint-dev-20261129-a-A+B-61007",
+          "lease_seconds": 1.0
+        }
+      ],
+      "failed_count": 8,
+      "failed_seeds": [
+        61006,
+        61007
+      ],
+      "lease": "gpu4",
+      "lease_finished_utc": "2026-11-29T09:51:51Z",
+      "lease_seconds": 131.0,
+      "lease_started_utc": "2026-11-29T09:49:40Z"
+    },
+    "b": {
+      "acquired_utc": "2026-11-29T09:57:30Z",
+      "evidence": "logs/eint-dev-20261129-b.log",
+      "lease": "gpu6",
+      "lease_seconds": 1.0,
+      "reason": "card not empty: pid 3349036, 13750 MiB",
+      "refused": true,
+      "wall_seconds": 1.0
+    }
+  },
   "interaction_by_seed": {
     "61005": 0.0003719627857208252,
     "61006": 0.00010566413402557373,
@@ -312,6 +432,7 @@
   "phase": "development",
   "planned_attempts": 12,
   "receipt_sha256sums_verified": 12,
+  "scope": "twelve -c census attempts for cell outcomes; all-attempt charges include infrastructure losses",
   "spec": "paperC/census/eint_ada_development_rebound_20261129.json",
   "spec_sha256": "7f334422e1c2664caa602003116337c14059fd1b6d129ee03c2336b98f58f871",
   "task": "compute/20261129-14",
