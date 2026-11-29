@@ -286,15 +286,27 @@ def main() -> int:
 
         saved = SD.load_table
         SD.load_table = label_boundary
+        saved_env = {key: os.environ.get(key) for key in
+                     ("AR_HARNESS_ROOT", "HF_HOME", "HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE",
+                      "PYTHONDONTWRITEBYTECODE", "PYTORCH_CUDA_ALLOC_CONF")}
+        saved_cwd = os.getcwd()
         stderr = io.StringIO()
         stdout = io.StringIO()
         try:
+            os.environ.update(p4_lib.offline_env(job, harness))
+            os.chdir(job)
             with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(stdout):
                 rc = trackp_mod.main(argv)
         except SystemExit as exc:
             rc = exc.code if isinstance(exc.code, int) else 2
         finally:
             SD.load_table = saved
+            os.chdir(saved_cwd)
+            for key, value in saved_env.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
         text = stderr.getvalue()
         return {
             "route": route,
