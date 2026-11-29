@@ -74,8 +74,8 @@ The four pinned files hash exactly as revision 6 records:
 `p7/make_observed.py` builds `observed.json` from the live card only after the lease is held.
 `p7/run_p7_ada.sh` starts the frozen server under the card lease and runs the seven rule arms on
 `openml_climate` at seeds 6301 and 6302, then applies the accepted worker-gate classifier with the
-revision 6 limit of 18.53 %. The result, its captures and the independent review are reported
-separately; this section records the setup only.
+revision 6 limit of 18.53 %. The result, its captures and the independent review are recorded in
+§6.
 
 ## 5. P7 attempt log
 
@@ -87,3 +87,58 @@ separately; this section records the setup only.
   same venv (the four audited package versions are unchanged), lease `gpu7` at
   `2026-11-29T02:08:35Z`, server ready `02:08:41Z`. Seed 6301 finished rc 0 at `02:25:33Z`; seed
   6302 started. The P7 result and worker gate are reported separately.
+
+## 6. P7 result — worker gate PASS on the RTX 6000 Ada
+
+The exact revision 6 runtime on Ada completed both replicate seeds. The worker gate passes at
+16.6667 % against the stage STOP of 18.53 %.
+
+| Item | Value |
+|---|---|
+| Run | `d3a-p7-ada-20261129-b`, `openml_climate`, seven rule arms, seeds 6301 and 6302 |
+| Lease / card | `gpu7.lock`; card 7, `GPU-3719bd35-06de-4674-7c7a-e56136fed589`, RTX 6000 Ada 49,140 MiB, driver 545.23.08 |
+| Server | `llama-server` build `0.7.0-dev (build 11669, commit 620d2225c)`, exact frozen argv `-c 32768 -ngl 999 -np 1 --jinja`, thinking off, q8_0 K/V, `cache_prompt` false (`result/server_argv.txt` sha256 `f90b9110…`) |
+| Start / end | server ready `2026-11-29T02:08:41Z`; seed 6301 rc 0 `02:25:33Z`; seed 6302 rc 0 `02:40:54Z` |
+| Campaigns | 14/14 `complete`, 276 trials, 230 successful, 46 failed, 15 skips, 0 runtime errors, 0 unadmitted errors |
+| Failures | all 46 `invalid_config`; 0 `runtime_error`, 0 precheck |
+| **Worker gate** | **PASS**: 46/276 = **16.6667 %** ≤ 18.53 % (`result/worker_gate.json` sha256 `bac3ccbb…`) |
+| Harness-only sensitivity | 46/200 = 23.00 % > 18.53 % (sensitivity only, as declared) |
+| Peak GPU memory | 21,697 MiB used; 26,735 MiB free observed (`result/gpu_samples.csv` sha256 `78c7fa88…`) |
+| GPU time | 32 min 13 s server span (about 0.54 GPU-h) |
+| Exit | `worker_gate_rc=0`, `done` (`result/status.log` sha256 `ec6c912b…`) |
+
+Per-arm totals over the two seeds (campaign wall seconds, successes/trials, skips):
+
+| Arm | Wall s | Success | Failures | Skips | LLM calls |
+|---|---|---|---|---|---|
+| A0 | 337.0 | 29/40 | 11 | 0 | 40 |
+| A0R | 355.3 | 29/40 | 11 | 4 | 44 |
+| A1 | 312.2 | 30/40 | 10 | 1 | 41 |
+| A2 | 372.8 | 29/40 | 11 | 10 | 50 |
+| FIXR3 | 132.3 | 36/36 | 0 | 0 | 14 |
+| EGATE | 114.3 | 40/40 | 0 | 0 | 6 |
+| LADDER | 300.3 | 37/40 | 3 | 0 | 40 |
+
+The result is stored under `p7/result/` with these sha256 values:
+
+| File | sha256 |
+|---|---|
+| `worker_gate.json` | `bac3ccbb655ccc2e82a1a658f294d6d142ea703b8960f3aa636390f3017a9ee9` |
+| `worker_gate.stdout` | `daa6da58cbe4e543b9b4f1261a85609e8d1b7ab53aacb609db3b333d90d24d74` |
+| `manifest.json` | `e7ddc274b5353fc38ce1dfc413da8ef7f542dadfb3ff3fb221530d5cd77a09dd` |
+| `observed.json` | `c38dede48b91abcddcb89d29720a4a7ee6c00d60934db7884103c82b111d5cba` |
+| `run-b.log` | `b5ab55b977fcb677475e56b7cafe0f5ee83cb598c3c4dc50b3dfca3167df9e88` |
+| `run-s6301.log` | `54a357edf32e11614a751421e10e76ebe612ce42215359610d4f04e726004315` |
+| `run-s6302.log` | `c000ebc594e8cf9eef4a87d1320159e1b84009651599dd150cb73e75677e2cde` |
+| `run.status` | `ec6c912b3f39a162b548bc0a50a4910558e029e18fd6bc0fa9bc60a5536a5bea` |
+| `gpu_samples.csv` | `78c7fa88f6aa8a26731d58977daf4643c4520073d4a6977a0aed6e6704b68e35` |
+| `server_argv.txt` | `f90b91107717e6953d0d748f8e04e8bd9e72d7a71fb7fe6285d0ffb5bf72b1a4` |
+
+Run copies on Ada match the branch assets `run_p7_ada.sh` sha256 `8d3343af…`, `worker_gate.py`
+`a154c774…`, `make_manifest.py` `695bf3a3…`, `make_observed.py` `ffdc616a…`; the generated
+`manifest.json` and `observed.json` are the only files that differ, by construction. No campaign,
+chunk, label, test or evaluation value was read: this is an engineering worker-gate smoke on
+`openml_climate` seeds 6301 and 6302 only.
+
+**Decided alone:** recorded the P7 result on the same environment branch and kept the raw captures
+under `p7/result/`; the independent review is recorded separately on a review branch.
