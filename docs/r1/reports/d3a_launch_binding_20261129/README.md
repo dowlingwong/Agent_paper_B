@@ -9,8 +9,7 @@ records this pin and the P10/P11 verdicts. P9 is pending.
 
 [P10/P11 transcript](P10_P11.txt) records the clean checkout, named commands, hashes and
 outputs. P10 returned PASS for 160 seeds spanning 20010–20801. The analysis script and tests
-matched frozen rev 7 §14. P11 returned 53 passed, including 18 passing subtests counted
-separately by pytest.
+matched frozen rev 7 §14. P11 passed 53 tests and 18 subtests.
 
 ## Ada route records
 
