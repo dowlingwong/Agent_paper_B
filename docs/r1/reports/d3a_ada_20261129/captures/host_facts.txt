@@ -1,0 +1,10 @@
+utc=2026-11-29T03:17:29Z
+hostname=ucrtasl
+uid=1008 user=zli538
+nproc=96
+               total        used        free      shared  buff/cache   available
+Mem:             503         102           8          10         393         386
+Swap:             17           8           9
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       7.0T  4.9T  1.8T  74% /data1
+/dev/md0p3      1.8T  1.6T   76G  96% /
