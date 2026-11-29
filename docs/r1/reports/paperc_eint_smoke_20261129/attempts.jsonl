@@ -1,0 +1,4 @@
+{"attempt":"eint-smoke-20261129-a-repeat1","cell":"baseline","seed":61005,"gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","status":"started","started_utc":"2026-11-29T06:03:49Z"}
+{"attempt":"eint-smoke-20261129-a-repeat1","cell":"baseline","seed":61005,"gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","status":"finished","exit_code":0,"finished_utc":"2026-11-29T06:04:17Z"}
+{"attempt":"eint-smoke-20261129-a-repeat2","cell":"baseline","seed":61005,"gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","status":"started","started_utc":"2026-11-29T06:04:17Z"}
+{"attempt":"eint-smoke-20261129-a-repeat2","cell":"baseline","seed":61005,"gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","status":"finished","exit_code":0,"finished_utc":"2026-11-29T06:04:49Z"}
