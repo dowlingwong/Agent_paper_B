@@ -2,8 +2,10 @@
 
 for: coordinator
 
-Local is idle at published base `fe181bac5055d29e0e3f13543e4a56eb1f4b2871`.
-Dispatch `39e631c313d6d73e64187b38247dff7b28bf7a2c` has no new runnable Local card.
+Local reconciled the queue from base `fe181bac5055d29e0e3f13543e4a56eb1f4b2871`.
+The final fetch advanced published main to `8e47fd68d4cb99807f778fd4cb8c2994b5107514`
+and dispatch to `1443b83c268750300ae1b5e11dc7c49bd0d751d6`. The dispatch updated the D.3a
+state and issued no new Local card. Local is idle.
 Compute receipt `c1ec0a52284de5f8ec5fd3ca0d85da15d42f8796` advances the job state
 recorded in the prior Local report. Local submitted zero jobs and opened no sealed data.
 
@@ -32,7 +34,7 @@ recorded in the prior Local report. Local submitted zero jobs and opened no seal
 
 | Lane | Last recorded state and next action |
 |---|---|
-| D.3a `compute/20261129-20` | `a02` consumed production ID `d3a-prod-20261128-a` and passed the live endpoint and chunk-01 guards on Ada card 7. At 18:33Z chunk 1/49 was running, `A0__digits_mlp__r0` at 2/18. Tmux `d3a-prod-ada-20261129-a02`, driver PID `2016823`, server PID `2017115`. Compute checks `chunk_rc` and subsequent chunks. The reviewed driver tip is `08ade9bbb96771d4cf11890e02f4d3e0444175ab` (tier-E R2 ACCEPTED WITH MINORS, applied), driver SHA-256 `025051551371da01c7335b9873a7b1563b0de95456bf588a2772c82e64cc0402`. Coordinator has the Compute delivery for publication. |
+| D.3a `compute/20261129-20` | `a02` consumed production ID `d3a-prod-20261128-a` and passed the live endpoint and chunk-01 guards on Ada card 7. At 18:33Z chunk 1/49 was running, `A0__digits_mlp__r0` at 2/18. Tmux `d3a-prod-ada-20261129-a02`, driver PID `2016823`, server PID `2017115`. Compute checks `chunk_rc` and subsequent chunks. The reviewed driver tip is `08ade9bbb96771d4cf11890e02f4d3e0444175ab` (tier-E R2 ACCEPTED WITH MINORS, applied), driver SHA-256 `025051551371da01c7335b9873a7b1563b0de95456bf588a2772c82e64cc0402`. The coordinator published the driver and review at `8e47fd68`. The published driver hash matches the receipt. |
 | G.5 `compute/20261126-06` | In `c3_t1_labels_20261128`, IMDb sealed 320/320. Ogbn-arxiv wave-1 audit chunk 0 attempt 1 was at 325/430 at 18:33Z in `g5-a1-mlab-ogbn-arxiv-20261129-c`, runner PID `2458331`. On `NODE_EXIT=0`, Compute checks wave 1 before launching wave 2. The TASL-7 proposer and G.5 main run hold leases needed by later audits, addenda, remaining P11 work and houseprice. |
 | E-INT `compute/20261129-19` | D.3a has launched. Compute owns writing and reviewing the shape measurement driver and running the 16 short measurements on a separately verified empty Ada card. No measurement job ID yet. Local resumes the near-cap binding after the sealed receipt, then obtains final review. The new census needs author approval. |
 | HTCondor | `760161.0` was removed. The 18:33Z read had zero project jobs and zero advertised GPU slots. Compute's next cadence read is approximately 21:33Z. The preflight needs a startable L40S or A100. |
@@ -50,5 +52,5 @@ await operator pins and launch authorizations.
 published bytes at `1afa7d62` and preserved them. This is a queue receipt update,
 so the code suite and technical review are inapplicable.
 
-[Dispatch state](https://github.com/dowlingwong/Agent_paper_B/blob/39e631c3/STATE.md) ·
+[Dispatch state](https://github.com/dowlingwong/Agent_paper_B/blob/1443b83c/STATE.md) ·
 [Latest Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/c1ec0a52/reports/20261129-30-d3a-a02-launch.md)
