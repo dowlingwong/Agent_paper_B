@@ -1,0 +1,25 @@
+harness=/data1/zli538/paperb_d3a_20261129/repo/harness
+R1-CACHEPROMPT-FALSE (31 Oct 2026) providers.py:
+
+# Placeholder key for local OpenAI-compatible servers that need none (llama-server
+# without ``--api-key``): the OpenAI client refuses to start without some key.
+LOCAL_NO_KEY = "sk-no-key-required"
+
+# R1-CACHEPROMPT-FALSE (31 Oct 2026): ``cache_prompt`` is sent explicitly on every llama-server
+# request. The default is ``False`` because llama-server's prompt cache otherwise reuses the slot's KV
+# prefix from the previous request, so identical (prompt, seed) calls are not bit-identical. Set
+# ``LLAMACPP_CACHE_PROMPT=true`` to opt back into the server default.
+LLAMACPP_CACHE_PROMPT_ENV = "LLAMACPP_CACHE_PROMPT"
+
+
+def llamacpp_cache_prompt() -> bool:
+    """The ``cache_prompt`` value for the llamacpp provider (default ``False``)."""
+    raw = os.environ.get(LLAMACPP_CACHE_PROMPT_ENV, "").strip().lower()
+    if raw in {"", "0", "false", "no", "off"}:
+        return False
+    if raw in {"1", "true", "yes", "on"}:
+        return True
+    raise ValueError(f"{LLAMACPP_CACHE_PROMPT_ENV} must be a boolean (true/false), got {raw!r}")
+
+---resolved value---
+llamacpp_cache_prompt() = False

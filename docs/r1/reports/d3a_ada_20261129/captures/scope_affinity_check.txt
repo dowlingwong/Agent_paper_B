@@ -1,0 +1,7 @@
+parent_pid=1013781
+parent_cgroup=/user.slice/user-1008.slice/user@1008.service/app.slice/run-r2177bc84c18344ea885419027331ead1.scope
+parent_memory_max=21474836480
+parent_cpus=64-79
+child_pid=1013782
+child_cgroup=/user.slice/user-1008.slice/user@1008.service/app.slice/run-r2177bc84c18344ea885419027331ead1.scope
+child_cpus=64-79

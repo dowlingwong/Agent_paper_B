@@ -1,0 +1,76 @@
+utc=2026-11-29T03:16:47Z
+host=ucrtasl
+our processes (pid etimes comm):
+   4131 5031636 systemd
+   4183 5031636 (sd-pam)
+   4390 5031636 code-tunnel
+   4400 5031636 pipewire
+   4405 5031636 pipewire-media-
+   4595 5031636 dbus-daemon
+   6212 5031634 xdg-document-po
+   6222 5031634 xdg-permission-
+1570784 4833096 xfconfd
+3063633 4756193 user-session-he
+3482470 4743531 at-spi-bus-laun
+3483072 4743529 codex
+2511848 4432922 codex <defunct>
+ 171427 2319657 bash
+ 171429 2319657 python
+3875439 2278822 python3
+2642174 2146013 python3
+2642175 2146013 python3
+2642255 2146010 bash
+1412545 2084234 bash
+1412554 2084234 python
+3921668 2062246 bash
+3930991 2062185 bash
+3930992 2062185 python3
+ 804466 1963737 bash
+d3a/p4/campaign matching:
+608893 tmux new-session -d -s d3a-p7-ada-20261129-b bash /data1/zli538/paperb_d3a_20261129/work/p7_20261129/run_p7_ada.sh > /data1/zli538/paperb_d3a_20261129/work/p7_20261129/run-b.log 2>&1
+699270 /data1/zli538/paperb_p4_20261127/venv/bin/python p4_direct.py launch --stage /data1/zli538/paperb_p4_20261129/stage/ada-3 --arm kev-0.8b --gpu 2
+699282 /bin/bash p4_job.sh p4_spec.json kev-0.8b ada_rtx6000
+699283 /bin/bash p4_job.sh p4_spec.json kev-0.8b ada_rtx6000
+699285 tee -a p4_run.log
+699290 /data1/zli538/paperb_p4_20261127/venv/bin/python -B ./p4_lib.py job p4_spec.json --arm kev-0.8b --host-class ada_rtx6000
+1013589 /data1/zli538/paperb_p4_20261127/venv/bin/python -B /data1/zli538/paperb_p4_20261127/jobs/trackp-p4-p1-20261122-a/kev-0.8b/20261129T022312Z-699270-a13cfd/paper/r1/scripts/trackp.py --config /data1/zli538/paperb_p4_20261127/jobs/trackp-p4-p1-20261122-a/kev-0.8b/20261129T022312Z-699270-a13cfd/paper/r1/scripts/configs/trackp_ada_v1.json sft-dev --data /data1/zli538/paperb_p4_20261127/jobs/trackp-p4-p1-20261122-a/kev-0.8b/20261129T022312Z-699270-a13cfd/out/lc_data/n500 --base kev-0.8b --lr 1e-05 --seed 1 --run-dir /data1/zli538/paperb_p4_20261127/jobs/trackp-p4-p1-20261122-a/kev-0.8b/20261129T022312Z-699270-a13cfd/out/runs/lr1e-05_s1_n500
+1013947 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014151 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014152 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014154 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014156 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014158 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014161 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014162 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014164 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014167 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014169 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014171 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+1014173 /data1/zli538/paperb_p4_20261127/venv/bin/python /data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py --workers=32 --parent=1013589 --read-fd=47 --write-fd=50
+gpu:
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 26568 MiB, 21865 MiB
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 27054 MiB, 21378 MiB
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 25941 MiB, 22491 MiB
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 21657 MiB, 26775 MiB
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 24996 MiB, 23436 MiB
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 445 MiB, 47987 MiB
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 48427 MiB
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 48427 MiB
+compute apps:
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 804197, 8658 MiB
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 804199, 8656 MiB
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 804198, 8656 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 180143, 8658 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 180141, 8658 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 180142, 8658 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1013589, 25928 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 3670106, 21624 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 891967, 3016 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 891632, 7026 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 891971, 7024 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 891560, 3014 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 890111, 1534 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 891959, 892 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 890107, 1534 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 891384, 892 MiB
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 1003511, 432 MiB

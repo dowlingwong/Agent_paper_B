@@ -1,0 +1,8 @@
+2026-11-29T02:07:19Z lease_taken /data1/zli538/r1_locks/gpu7.lock
+{"gpu_index": "7", "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589", "memory_free": 48427}
+2026-11-29T02:07:20Z observed_ok
+2026-11-29T02:07:20Z server_started pid=602774
+2026-11-29T02:07:28Z server_ready=1
+2026-11-29T02:07:28Z smoke_start seed=6301 rid=d3a-p7-ada-20261129-a
+2026-11-29T02:07:29Z smoke_end seed=6301 rc=1
+2026-11-29T02:07:29Z STOP smoke seed=6301 rc=1

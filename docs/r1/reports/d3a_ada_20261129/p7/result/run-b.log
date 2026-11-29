@@ -1,0 +1,11 @@
+2026-11-29T02:08:35Z lease_taken /data1/zli538/r1_locks/gpu7.lock
+2026-11-29T02:08:35Z observed_ok
+2026-11-29T02:08:35Z server_started pid=608916
+2026-11-29T02:08:41Z server_ready=1
+2026-11-29T02:08:41Z smoke_start seed=6301 rid=d3a-p7-ada-20261129-a
+2026-11-29T02:25:33Z smoke_end seed=6301 rc=0
+2026-11-29T02:25:33Z smoke_start seed=6302 rid=d3a-p7-ada-20261129-b
+2026-11-29T02:40:54Z smoke_end seed=6302 rc=0
+2026-11-29T02:40:54Z smoke_all_complete
+2026-11-29T02:40:54Z worker_gate_rc=0
+2026-11-29T02:40:54Z done
