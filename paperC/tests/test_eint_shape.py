@@ -3,14 +3,23 @@ import pytest
 from paperc import eint_shape as S
 
 
-def receipt(peak, *, digest="a" * 64, status="complete"):
+def receipt(peak, *, digest="a" * 64, status="complete", gpu="GPU-test", paper=S.EXPECTED_PAPER_COMMIT):
     return {
+        "kind": "sweep",
+        "paper_commit": paper,
+        "seed": S.SEED,
+        "updates": 2,
+        "targets_per_update": S.TARGETS_PER_UPDATE,
+        "allocator_cap_bytes": S.CAP_18GIB,
+        "gpu_uuid": gpu,
         "status": status,
         "trained_tokens": 2 * S.TARGETS_PER_UPDATE,
         "whole_process_peak_reserved_bytes": peak,
         "steps": [
-            {"loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest},
-            {"loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest},
+            {"loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest,
+             "peak_reserved_bytes": peak},
+            {"loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest,
+             "peak_reserved_bytes": peak},
         ],
     }
 
@@ -30,6 +39,12 @@ def sweep(*, packed_2048=1100, unpacked_2048=2000, digest="a" * 64, fixed=None):
     return receipts
 
 
+def set_peak(receipt, peak):
+    receipt["whole_process_peak_reserved_bytes"] = peak
+    for step in receipt["steps"]:
+        step["peak_reserved_bytes"] = peak
+
+
 def test_round_up_64mib_and_prior_fallback():
     assert S.round_up_64mib(1) == 64 * S.MIB
     assert S.round_up_64mib(64 * S.MIB) == 64 * S.MIB
@@ -37,30 +52,53 @@ def test_round_up_64mib_and_prior_fallback():
     assert S.near_cap_bytes(3_296_722_944) == 3_489_660_928
 
 
-def test_differential_candidate_selects_2048_and_near_cap():
+def test_differential_candidate_is_the_common_cap():
     selected = S.select_shape(sweep())
     assert selected["b_context"] == 2048
     assert selected["differential_criterion"] is True
     assert selected["differential_cap_bytes"] == 1216 * S.MIB
     assert selected["near_cap_bytes"] == 2112 * S.MIB
-    assert selected["common_cap_bytes"] == 2112 * S.MIB
-    assert selected["near_cap_ok"] is True
+    assert selected["common_cap_bytes"] == 1216 * S.MIB
+    assert "differential" in selected["common_cap_basis"]
 
 
-def test_no_separation_falls_back_to_2048():
+def test_no_separation_falls_back_to_near_cap():
     selected = S.select_shape(sweep(packed_2048=2000, unpacked_2048=2000))
     assert selected["b_context"] == 2048
     assert selected["differential_criterion"] is False
     assert selected["differential_cap_bytes"] is None
     assert selected["common_cap_bytes"] == 2112 * S.MIB
+    assert "near-cap" in selected["common_cap_basis"]
+
+
+def test_1536_is_used_when_2048_does_not_separate():
+    receipts = sweep(packed_2048=2000, unpacked_2048=2000)
+    for repeat in (1, 2):
+        receipts[(1536, True, repeat)] = receipt(1100 * S.MIB)
+        receipts[(1536, False, repeat)] = receipt(2000 * S.MIB)
+    selected = S.select_shape(receipts)
+    assert selected["b_context"] == 1536
+    assert selected["differential_criterion"] is True
+    assert selected["common_cap_bytes"] == 1216 * S.MIB
 
 
 def test_near_cap_requires_each_unpacked_peak_at_90_percent():
     receipts = sweep(unpacked_2048=2000)
-    receipts[(2048, False, 2)]["whole_process_peak_reserved_bytes"] = 1899 * S.MIB
+    set_peak(receipts[(2048, False, 2)], 1899 * S.MIB)
     selected = S.select_shape(receipts)
     assert selected["near_cap_bytes"] == 2112 * S.MIB
     assert selected["near_cap_90_percent_held"] is False
+    assert selected["near_cap_ok"] is False
+    # A valid differential cap remains the common cap even when the near-cap fails.
+    assert selected["differential_criterion"] is True
+    assert selected["common_cap_bytes"] == 1216 * S.MIB
+
+
+def test_no_differential_and_failed_near_cap_has_no_common_cap():
+    receipts = sweep(packed_2048=2000, unpacked_2048=2000)
+    set_peak(receipts[(2048, False, 2)], 1899 * S.MIB)
+    selected = S.select_shape(receipts)
+    assert selected["differential_criterion"] is False
     assert selected["near_cap_ok"] is False
     assert selected["common_cap_bytes"] is None
 
@@ -83,4 +121,18 @@ def test_incomplete_receipt_is_refused():
     receipts = sweep()
     receipts[(2048, True, 1)] = receipt(1100 * S.MIB, status="out_of_memory")
     with pytest.raises(ValueError, match="not complete"):
+        S.select_shape(receipts)
+
+
+def test_wrong_paper_commit_is_refused():
+    receipts = sweep()
+    receipts[(2048, True, 1)] = receipt(1100 * S.MIB, paper="0" * 40)
+    with pytest.raises(ValueError, match="pinned paper commit"):
+        S.select_shape(receipts)
+
+
+def test_receipts_from_different_gpus_are_refused():
+    receipts = sweep()
+    receipts[(2048, True, 1)] = receipt(1100 * S.MIB, gpu="GPU-other")
+    with pytest.raises(ValueError, match="different GPU UUIDs"):
         S.select_shape(receipts)

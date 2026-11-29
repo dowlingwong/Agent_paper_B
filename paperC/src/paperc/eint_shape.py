@@ -38,8 +38,18 @@ def _check_receipts(receipts: dict[tuple[int, bool, int], dict]) -> None:
         missing = sorted(expected - set(receipts))
         extra = sorted(set(receipts) - expected)
         raise ValueError(f"sweep receipts differ from the 16 required shapes; missing={missing} extra={extra}")
-    digests = {}
+    digests, gpu_uuids = {}, set()
     for key, receipt in receipts.items():
+        if receipt.get("kind") != "sweep":
+            raise ValueError(f"{key}: receipt is not a sweep attempt")
+        if receipt.get("paper_commit") != EXPECTED_PAPER_COMMIT:
+            raise ValueError(f"{key}: receipt is not from the pinned paper commit")
+        if int(receipt.get("seed", -1)) != SEED:
+            raise ValueError(f"{key}: receipt used the wrong seed")
+        if int(receipt.get("updates", -1)) != 2 or int(receipt.get("targets_per_update", -1)) != TARGETS_PER_UPDATE:
+            raise ValueError(f"{key}: receipt did not record two 8,192-target updates")
+        if int(receipt.get("allocator_cap_bytes", 0)) != CAP_18GIB:
+            raise ValueError(f"{key}: receipt was not measured under the 18 GiB cap")
         if receipt.get("status") != "complete":
             raise ValueError(f"{key}: sweep receipt is not complete")
         if int(receipt.get("trained_tokens", -1)) != 2 * TARGETS_PER_UPDATE:
@@ -47,6 +57,7 @@ def _check_receipts(receipts: dict[tuple[int, bool, int], dict]) -> None:
         steps = receipt.get("steps")
         if not isinstance(steps, list) or len(steps) != 2:
             raise ValueError(f"{key}: sweep receipt lacks two update records")
+        step_peaks = []
         for index, step in enumerate(steps, 1):
             if int(step.get("loss_tokens", -1)) != TARGETS_PER_UPDATE:
                 raise ValueError(f"{key}: update {index} did not use 8,192 targets")
@@ -56,12 +67,19 @@ def _check_receipts(receipts: dict[tuple[int, bool, int], dict]) -> None:
             if not isinstance(digest, str) or len(digest) != 64:
                 raise ValueError(f"{key}: update {index} has no ordered target digest")
             digests.setdefault(index, set()).add(digest)
+            step_peaks.append(int(step.get("peak_reserved_bytes", 0)))
         peak = int(receipt.get("whole_process_peak_reserved_bytes", 0))
-        if peak <= 0:
-            raise ValueError(f"{key}: sweep receipt has no reserved peak")
+        if peak <= 0 or peak < max(step_peaks):
+            raise ValueError(f"{key}: sweep receipt has no consistent reserved peak")
+        gpu = receipt.get("gpu_uuid")
+        if not isinstance(gpu, str) or not gpu.startswith("GPU-"):
+            raise ValueError(f"{key}: sweep receipt has no GPU UUID")
+        gpu_uuids.add(gpu)
     for index, values in digests.items():
         if len(values) != 1:
             raise ValueError(f"update {index} target digest differs across contexts or packing flags")
+    if len(gpu_uuids) != 1:
+        raise ValueError("sweep receipts were measured on different GPU UUIDs")
 
 
 def select_shape(receipts: dict[tuple[int, bool, int], dict]) -> dict:
@@ -109,6 +127,15 @@ def select_shape(receipts: dict[tuple[int, bool, int], dict]) -> dict:
     near_cap_held = all(peak * 10 >= calibration * 9 for peak in unpacked_b)
     near_cap_ok = bool(fits and near_cap_held)
 
+    # The differential cap is the primary test.  The near-cap is the fallback only when no
+    # context produced a separating cap, as the brief says.
+    if differential_cap is not None:
+        common_cap, basis = differential_cap, "differential cap below the smaller unpacked-B peak"
+    elif near_cap_ok:
+        common_cap, basis = calibration, "near-cap fallback (no context separated)"
+    else:
+        common_cap, basis = None, "no valid common cap (no differential, near-cap conditions failed)"
+
     return {
         "baseline_peaks_bytes": baseline,
         "b_context": selected_context,
@@ -119,6 +146,6 @@ def select_shape(receipts: dict[tuple[int, bool, int], dict]) -> dict:
         "near_cap_fits_baselines_and_packed": fits,
         "near_cap_90_percent_held": near_cap_held,
         "near_cap_ok": near_cap_ok,
-        "common_cap_bytes": calibration if near_cap_ok else None,
-        "common_cap_basis": "near-cap 1.05 x larger unpacked-B peak, rounded to 64 MiB",
+        "common_cap_bytes": common_cap,
+        "common_cap_basis": basis,
     }

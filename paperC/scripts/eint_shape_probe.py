@@ -28,6 +28,7 @@ SEED = 61005
 TARGETS_PER_UPDATE = 8192
 EXPECTED_PAPER_COMMIT = "18cd410597822759d8e029eb9eec6be353d35549"
 SWEEP_CONTEXTS = (512, 1024, 1536, 2048)
+CAP_18GIB = 19_327_352_832
 
 
 def sha256_file(path: Path) -> str:
@@ -66,9 +67,13 @@ def run(args: argparse.Namespace) -> int:
     data = Path(args.data).resolve()
     out = Path(args.out).resolve()
     if out.exists():
-        print(f"STOP: output directory already exists: {out}", file=sys.stderr)
-        return 2
-    out.mkdir(parents=True)
+        allowed = {"foreign-before.txt", "foreign-before-errors.txt", "env-freeze.txt"}
+        present = {entry.name for entry in out.iterdir()}
+        if (out / "result.json").exists() or present - allowed:
+            print(f"STOP: output directory is not a fresh attempt: {out}", file=sys.stderr)
+            return 2
+    else:
+        out.mkdir(parents=True)
     started = time.time()
     result = {
         "schema": "paperc_eint_shape/v1",
@@ -97,11 +102,11 @@ def run(args: argparse.Namespace) -> int:
         "exit_code": 4,
     }
     (out / "eint_shape_probe.py").write_bytes(Path(__file__).resolve().read_bytes())
-    lease_path = os.environ.get("EINT_LEASE_JSON", "")
-    if lease_path:
-        result["lease"] = json.loads(Path(lease_path).read_text())
 
     try:
+        lease_path = os.environ.get("EINT_LEASE_JSON", "")
+        if lease_path:
+            result["lease"] = json.loads(Path(lease_path).read_text())
         head = git(paper, "rev-parse", "HEAD")
         if head != EXPECTED_PAPER_COMMIT:
             raise ValueError(f"paper checkout is {head}, not {EXPECTED_PAPER_COMMIT}")
@@ -109,12 +114,32 @@ def run(args: argparse.Namespace) -> int:
             raise ValueError("paper checkout is dirty")
         if Path(C.__file__).resolve().parents[3] != paper or Path(E.__file__).resolve().parents[3] != paper:
             raise ValueError("running modules did not come from the pinned paper checkout")
-        brief = Path(args.brief) if args.brief else paper / "paperC/docs/PAPERC_EINT_DESIGN_CHECK_20261129.md"
+        brief = Path(args.brief).resolve()
         if not brief.is_file():
             raise ValueError("the reviewed E-INT design brief is absent")
         result["paper_commit"] = head
         result["brief_sha256"] = sha256_file(brief)
         (out / "BRIEF.md").write_bytes(brief.read_bytes())
+        binding_path = Path(args.binding_receipt).resolve()
+        binding = json.loads(binding_path.read_text())
+        result["binding_receipt_sha256"] = sha256_file(binding_path)
+        result["python_sha256"] = sha256_file(Path(sys.executable).resolve())
+        freeze = out / "env-freeze.txt"
+        result["env_freeze_sha256"] = sha256_file(freeze) if freeze.is_file() else None
+        result["torch_version"] = str(torch.__version__)
+        result["cuda_version"] = torch.version.cuda
+        result["validation_target_sha256"] = binding.get("validation_target_sha256")
+        result["initial_weights_sha256"] = (binding.get("initial_weights_sha256_by_seed") or {}).get(str(SEED))
+        if binding.get("data_manifest_sha256") != E.MANIFEST_SHA256:
+            raise ValueError("the staging receipt binds another data manifest")
+        if binding.get("python_sha256") != result["python_sha256"]:
+            raise ValueError("the interpreter differs from the staging receipt")
+        if result["env_freeze_sha256"] != binding.get("env_freeze_sha256"):
+            raise ValueError("the environment freeze differs from the staging receipt")
+        if binding.get("torch") != str(torch.__version__) or binding.get("torch_cuda") != torch.version.cuda:
+            raise ValueError("the torch runtime differs from the staging receipt")
+        if args.kind == "sweep" and int(args.cap_bytes) != CAP_18GIB:
+            raise ValueError("the sweep must use the 18 GiB allocator setting")
         result["source_sha256"] = {"eint_census": sha256_file(Path(C.__file__).resolve()),
                                    "eint_batches": sha256_file(Path(E.__file__).resolve())}
 
@@ -194,6 +219,11 @@ def run(args: argparse.Namespace) -> int:
         result["exit_code"] = 0
         return 0
     except torch.OutOfMemoryError as exc:
+        peaks = [int(step["peak_reserved_bytes"]) for step in result["steps"]]
+        allocated = [int(step["peak_allocated_bytes"]) for step in result["steps"]]
+        if result.get("init_peak_reserved_bytes") is not None:
+            result["whole_process_peak_reserved_bytes"] = max([result["init_peak_reserved_bytes"], *peaks])
+            result["whole_process_peak_allocated_bytes"] = max([result["init_peak_allocated_bytes"], *allocated])
         result.update(status="out_of_memory", failure="OutOfMemoryError", exit_code=3,
                       failure_message=str(exc)[:500])
         return 3
@@ -204,6 +234,12 @@ def run(args: argparse.Namespace) -> int:
     finally:
         result["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         result["wall_seconds"] = time.time() - started
+        if "whole_process_peak_reserved_bytes" not in result and result["steps"]:
+            peaks = [int(step["peak_reserved_bytes"]) for step in result["steps"]]
+            allocated = [int(step["peak_allocated_bytes"]) for step in result["steps"]]
+            if result.get("init_peak_reserved_bytes") is not None:
+                result["whole_process_peak_reserved_bytes"] = max([result["init_peak_reserved_bytes"], *peaks])
+                result["whole_process_peak_allocated_bytes"] = max([result["init_peak_allocated_bytes"], *allocated])
         (out / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
 
 
@@ -218,7 +254,8 @@ def main(argv=None) -> int:
     parser.add_argument("--gpu-uuid", required=True)
     parser.add_argument("--kind", choices=("sweep", "confirm"), required=True)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--brief", type=Path)
+    parser.add_argument("--brief", type=Path, required=True)
+    parser.add_argument("--binding-receipt", type=Path, required=True)
     parser.add_argument("--repeat", type=int, default=0)
     return run(parser.parse_args(argv))
 

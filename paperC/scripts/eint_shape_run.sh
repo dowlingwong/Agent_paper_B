@@ -3,17 +3,20 @@
 # One fresh Python process per shape, one canonical per-card lease for the whole sweep,
 # a sampled device-process record and a SHA256SUMS seal in every attempt directory.
 #
-#   eint_shape_run.sh sweep   <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> [<brief>]
-#   eint_shape_run.sh confirm <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> <b-context> [<brief>]
+#   eint_shape_run.sh sweep   <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> <brief> <binding-receipt>
+#   eint_shape_run.sh confirm <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> <b-context> <brief> <binding-receipt>
 set -uo pipefail
 KIND=${1:-}; PAPER=${2:-}; DATA=${3:-}; OUTROOT=${4:-}; GPU_INDEX=${5:-}; GPU_UUID=${6:-}
-CAP=${7:-}; PYTHON=${8:-}; B_CONTEXT=${9:-}; BRIEF=${10:-}
-[ "$KIND" = sweep ] && BRIEF=${9:-}
+CAP=${7:-}; PYTHON=${8:-}
+if [ "$KIND" = sweep ]; then BRIEF=${9:-}; BINDING=${10:-}; B_CONTEXT=; else B_CONTEXT=${9:-}; BRIEF=${10:-}; BINDING=${11:-}; fi
 case "$KIND" in sweep|confirm) ;; *) echo "usage: $0 sweep|confirm <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> [b-context]" >&2; exit 2 ;; esac
 [ -n "$PAPER" ] && [ -n "$DATA" ] && [ -n "$OUTROOT" ] && [ -n "$GPU_INDEX" ] && [ -n "$GPU_UUID" ] && [ -n "$CAP" ] && [ -n "$PYTHON" ] || {
   echo "STOP: missing argument" >&2; exit 2; }
 [ "$KIND" = confirm ] && { [ -n "$B_CONTEXT" ] || { echo "STOP: confirm needs the selected context" >&2; exit 2; }; }
+[ -n "$BRIEF" ] && [ -f "$BRIEF" ] || { echo "STOP: the reviewed design brief is required" >&2; exit 2; }
+[ -n "$BINDING" ] && [ -f "$BINDING" ] || { echo "STOP: the rendered staging receipt is required" >&2; exit 2; }
 [ -x "$PYTHON" ] || { echo "STOP: interpreter is not executable: $PYTHON" >&2; exit 2; }
+[ "$KIND" = sweep ] && [ "$CAP" = 19327352832 ] || [ "$KIND" = confirm ] || { echo "STOP: the sweep uses the 18 GiB allocator setting" >&2; exit 2; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 DRIVER="$HERE/eint_shape_probe.py"
 [ -f "$DRIVER" ] || { echo "STOP: driver is absent" >&2; exit 2; }
@@ -28,6 +31,10 @@ flock -n 9 || { echo "STOP: the canonical GPU lease is held: $LOCK" >&2; exit 2;
 nvidia-smi -i "$GPU_UUID" --query-gpu=uuid,name,driver_version,memory.total --format=csv,noheader \
   > "$OUTROOT/gpu.txt" 2>&1 || { echo "STOP: the leased UUID is not visible" >&2; exit 2; }
 grep -q "$GPU_UUID" "$OUTROOT/gpu.txt" || { echo "STOP: nvidia-smi does not report the leased UUID" >&2; exit 2; }
+INDEX_UUID=$(nvidia-smi -i "$GPU_INDEX" --query-gpu=uuid --format=csv,noheader | tr -d ' ')
+[ "$INDEX_UUID" = "$GPU_UUID" ] || { echo "STOP: index $GPU_INDEX is $INDEX_UUID, not $GPU_UUID" >&2; exit 2; }
+TOTAL_MIB=$(nvidia-smi -i "$GPU_UUID" --query-gpu=memory.total --format=csv,noheader,nounits | tr -d ' ')
+[ $((CAP / 1048576)) -le "$TOTAL_MIB" ] || { echo "STOP: the cap exceeds the card memory" >&2; exit 2; }
 
 empty_card() {
   local tag=$1 dir=$2
@@ -42,11 +49,11 @@ empty_card() {
 
 run_one() {
   local tag=$1 context=$2 packed=$3 repeat=$4 dir="$OUTROOT/$1" pid sampler rc
-  local -a extra=()
-  [ -n "$BRIEF" ] && extra=(--brief "$BRIEF")
+  local -a extra=(--brief "$BRIEF" --binding-receipt "$BINDING")
   mkdir "$dir" || return 3
   empty_card "$tag" "$dir" || return 2
-  CUDA_VISIBLE_DEVICES="$GPU_UUID" PYTHONPATH="$PAPER/paperC/src" EINT_LEASE_JSON="$OUTROOT/lease.json" \
+  "$PYTHON" -m pip freeze > "$dir/env-freeze.txt" 2> "$dir/env-freeze-errors.txt" || return 3
+  CUDA_VISIBLE_DEVICES="$GPU_UUID" PYTHONPATH="$PAPER:$PAPER/paperC/src" EINT_LEASE_JSON="$OUTROOT/lease.json" \
     "$PYTHON" -B "$DRIVER" --paper "$PAPER" --data "$DATA" --out "$dir" --context "$context" \
     --packed "$packed" --cap-bytes "$CAP" --gpu-uuid "$GPU_UUID" --kind "$KIND" --tag "$tag" --repeat "$repeat" \
     "${extra[@]}" > "$dir/stdout.txt" 2> "$dir/stderr.txt" &
@@ -59,6 +66,9 @@ run_one() {
         2>> "$dir/process-memory-errors.txt" \
         | awk -F, -v pid="$pid" '{ gsub(/ /, "", $1); print ($1 == pid ? "runner" : "other") "," $2 }' \
         >> "$dir/process-memory.txt" || true
+      printf '%s %s\n' "$(date -u +%FT%TZ)" \
+        "$(nvidia-smi -i "$GPU_UUID" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')" \
+        >> "$dir/device-memory.txt" || true
       sleep 1
     done
   ) &
@@ -69,7 +79,8 @@ run_one() {
   date -u +%FT%TZ > "$dir/finished-utc.txt"
   nvidia-smi -i "$GPU_UUID" --query-compute-apps=pid,used_memory --format=csv,noheader,nounits \
     > "$dir/after.txt" 2> "$dir/after-errors.txt"
-  (cd "$dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  (cd "$dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) \
+    || { echo "STOP: attempt seal failed in $dir" >&2; return 5; }
   return "$rc"
 }
 
@@ -93,5 +104,6 @@ for item in $cases; do
   fi
 done
 date -u +%FT%TZ > "$OUTROOT/lease-released-utc.txt"
-(cd "$OUTROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+(cd "$OUTROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) \
+  || { echo "STOP: top-level seal failed" >&2; exit 5; }
 exit "$FAILED"

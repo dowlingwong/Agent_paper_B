@@ -25,6 +25,8 @@ def main() -> int:
     receipts, summary = {}, {}
     for result_path in sorted(args.root.glob("*/result.json")):
         receipt = json.loads(result_path.read_text())
+        if receipt.get("kind") != "sweep":
+            continue
         key = (int(receipt["context"]), bool(receipt["packed"]), int(receipt["repeat"]))
         if key in receipts:
             raise SystemExit(f"duplicate shape receipt for {key}")
@@ -34,6 +36,9 @@ def main() -> int:
             "peak_reserved_bytes": receipt.get("whole_process_peak_reserved_bytes"),
             "result_sha256": sha256_file(result_path),
         }
+    commits = {receipt.get("paper_commit") for receipt in receipts.values()}
+    if commits != {S.EXPECTED_PAPER_COMMIT}:
+        raise SystemExit(f"receipts do not all come from {S.EXPECTED_PAPER_COMMIT}: {sorted(commits)}")
     selection = S.select_shape(receipts)
     payload = {"schema": "paperc_eint_shape_selection/v1", "task": "compute/20261129-19",
                "paper_commit": S.EXPECTED_PAPER_COMMIT, "selection": selection, "receipts": summary}
