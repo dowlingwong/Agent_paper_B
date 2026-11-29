@@ -97,8 +97,8 @@
   "reporting": {
     "feasibility": {
       "table": "Report completion or failure for every planned cell and seed, including missing attempts.",
-      "cap_comparison": "Compare B without A (B) with B after applying A (A+B) within the same allocator cap on matched seeds.",
-      "out_of_memory": "Record allocator OOM as infeasible under the cap.",
+      "cap_comparison": "On matched seeds, compare whether B finishes within the cap without A (B) and with A (A+B).",
+      "out_of_memory": "Record OOM (runner status out_of_memory) as infeasible under the cap.",
       "other_invalid": "List other invalid outcomes by cause. Record infrastructure losses separately from cell outcomes and repeat the affected matched attempt in a fresh directory under the same bindings.",
       "cost": "Charge actual consumed wall time and lease-held GPU-seconds for every attempt, including OOM, other invalid attempts and infrastructure losses."
     },
