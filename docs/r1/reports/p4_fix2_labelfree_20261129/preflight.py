@@ -341,9 +341,11 @@ def main() -> int:
     if push.returncode:
         raise SystemExit(f"STOP: cannot seed publisher: {push.stderr.strip()[:300]}")
     pub_work = job / "publisher_work"
-    clone_pub = sh(["git", "clone", "--quiet", str(pub), str(pub_work)])
+    clone_pub = sh(["git", "clone", "--quiet", "-b", "main", str(pub), str(pub_work)])
     if clone_pub.returncode:
         raise SystemExit(f"STOP: cannot clone publisher: {clone_pub.stderr.strip()[:300]}")
+    if not (pub_work / "docs/r1/PLAN.md").is_file():
+        raise SystemExit("STOP: publisher worktree has no PLAN.md")
     for key, value in (("user.email", "preflight@r1.invalid"), ("user.name", "P4 preflight")):
         git_pub(pub_work, "config", key, value)
     git_pub(clone, "remote", "set-url", "origin", str(pub))
