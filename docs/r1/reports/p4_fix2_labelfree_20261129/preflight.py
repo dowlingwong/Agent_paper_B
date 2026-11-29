@@ -73,8 +73,22 @@ def git_pub(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return sh(["git", "-C", str(repo), *args])
 
 
-def publisher_commit(pub_work: Path, message: str, mutate) -> str:
-    """Apply ``mutate`` to the publisher worktree, commit, push main, and return the new commit."""
+def publisher_commit(pub_work: Path, message: str, mutate, from_commit: str | None = None) -> str:
+    """Apply ``mutate`` to the publisher worktree, commit, push main, and return the new commit.
+
+    ``from_commit`` rewinds the *local synthetic* publisher (both the worktree and the bare
+    fixture's main ref) to that commit first, so each refusal case branches from the same
+    additions-only base and the fixture push stays fast-forward.  This is not a force push to
+    the real repository: the fixture is a bare repository inside the job directory.
+    """
+    if from_commit is not None:
+        bare = pub_work.parent / "publisher.git"
+        reset_work = git_pub(pub_work, "reset", "--quiet", "--hard", from_commit)
+        reset_bare = sh(["git", "-C", str(bare), "update-ref", "refs/heads/main", from_commit])
+        for name, res in (("worktree", reset_work), ("bare ref", reset_bare)):
+            if res.returncode:
+                raise SystemExit(f"STOP: publisher fixture reset of {name} failed: "
+                                 f"{res.stderr.strip()[:300]}")
     mutate(pub_work)
     add = git_pub(pub_work, "add", "-A")
     if add.returncode:
@@ -358,11 +372,10 @@ def main() -> int:
                           lambda w: flip_authority_byte(w, p4_lib.CLASSIFICATION))
     record["authority_cases"].append(authority_case("changed_classification", "synthetic", m3))
 
-    git_pub(pub_work, "reset", "--quiet", "--hard", m2)
-    m4 = publisher_commit(pub_work, "preflight: delete a pinned PLAN line", delete_plan_line)
+    m4 = publisher_commit(pub_work, "preflight: delete a pinned PLAN line", delete_plan_line,
+                          from_commit=m2)
     record["authority_cases"].append(authority_case("deleted_plan_line", "synthetic", m4))
 
-    git_pub(pub_work, "reset", "--quiet", "--hard", m2)
     m5 = publisher_commit(pub_work, "preflight: change the signed freeze record",
                           lambda w: flip_authority_byte(w, freeze["path"]))
     record["authority_cases"].append(authority_case("changed_freeze_record", "synthetic", m5))
