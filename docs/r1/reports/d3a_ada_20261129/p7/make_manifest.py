@@ -78,13 +78,13 @@ def main() -> int:
         "data_cache_root": str(ROOT / "work" / "data_cache"),
         "route": {
             "host": "ucrtasl",
-            "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+            "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
             "gpu_model": "NVIDIA RTX 6000 Ada Generation",
             "driver": "545.23.08",
             "launcher": "direct-ssh-tmux",
             "cpu_affinity": "64-79",
             "cpu_lease_path": "/data1/zli538/r1_locks/cpus-64-79.lock",
-            "gpu_lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+            "gpu_lease_path": "/data1/zli538/r1_locks/gpu7.lock",
             "required_memory_mib": 22000,
             "scope": "systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0",
             "environment": {

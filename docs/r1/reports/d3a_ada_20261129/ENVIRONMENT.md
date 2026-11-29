@@ -13,8 +13,10 @@ STOP are unchanged from revision 6.
 | Item | Value |
 |---|---|
 | Host | `ucrtasl`, user `zli538` (uid 1008), 96 logical CPUs, 503 GiB RAM, `/data1` 1.9 TB free |
-| GPU | card 2, `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`, **NVIDIA RTX 6000 Ada Generation**, 49,140 MiB, driver 545.23.08, empty at setup |
-| Card lease | `/data1/zli538/r1_locks/gpu2.lock` (canonical per-card lease); P.4 keeps first call on its own card |
+| GPU (setup) | card 2, `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`, **NVIDIA RTX 6000 Ada Generation**, 49,140 MiB, driver 545.23.08, empty at setup |
+| Card lease (setup) | `/data1/zli538/r1_locks/gpu2.lock` (canonical per-card lease) |
+| GPU (P7 run) | card 7, `GPU-3719bd35-06de-4674-7c7a-e56136fed589`, same model, memory and driver, empty at P7 start |
+| Card lease (P7 run) | `/data1/zli538/r1_locks/gpu7.lock`; P.4 has first call on Ada (R1-D3A-ADA (4)) and held card 2, so P7 moved to card 7 under the same per-card lease |
 | CPU set | `64-79`; lease `/data1/zli538/r1_locks/cpus-64-79.lock` |
 | Scope | `systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0` |
 | Work root | `/data1/zli538/paperb_d3a_20261129` |
@@ -23,6 +25,7 @@ STOP are unchanged from revision 6.
 | Interpreter | `/data1/zli538/paperb_d3a_20261129/venv/bin/python`, Python 3.11.12, resolved `/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11`, sha256 `89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a` |
 | Audit shim | `/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada`, tree sha256 `b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804` |
 | Pinned packages | numpy 2.4.4, pandas 3.0.3, scikit-learn 1.8.0, scipy 1.17.1 (imported through the shim) |
+| Proposer client | `langchain-openai` 1.7.3, required by the harness proposer client; absence was the first P7 attempt's infrastructure failure (see §5) |
 | GGUF | `google_gemma-4-31B-it-Q4_K_M.gguf`, source `bartowski/google_gemma-4-31B-it-GGUF` revision `619aca7589c72be65dd968de8602ad23d68b5c14`; sha256 in `captures/pins.txt` |
 | llama-server | `/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server`, `0.7.0-dev (build 11669, commit 620d2225c)`, staged from the reviewed TASL-2 build; Ada installation hash and upstream hash in `captures/pins.txt` |
 | Server argv | the reviewed revision 6 argv, only paths moved: `-m <GGUF> --host 127.0.0.1 --port 8095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui` |
@@ -73,3 +76,14 @@ The four pinned files hash exactly as revision 6 records:
 `openml_climate` at seeds 6301 and 6302, then applies the accepted worker-gate classifier with the
 revision 6 limit of 18.53 %. The result, its captures and the independent review are reported
 separately; this section records the setup only.
+
+## 5. P7 attempt log
+
+- **Attempt 1** (`d3a-p7-ada-20261129-a`): lease `gpu7` at `2026-11-29T02:07:19Z`, server ready
+  `02:07:28Z`, stopped at the first proposer call (`02:07:29Z`) with
+  `ImportError: langchain-openai is required for OpenAI-compatible providers`. No worker run and
+  no training happened; the attempt's outputs are kept under `p7_20261129/attempt-1-env-failure/`.
+- **Attempt 2** (`d3a-p7-ada-20261129-b`): after provisioning `langchain-openai` 1.7.3 into the
+  same venv (the four audited package versions are unchanged), lease `gpu7` at
+  `2026-11-29T02:08:35Z`, server ready `02:08:41Z`. Seed 6301 finished rc 0 at `02:25:33Z`; seed
+  6302 started. The P7 result and worker gate are reported separately.

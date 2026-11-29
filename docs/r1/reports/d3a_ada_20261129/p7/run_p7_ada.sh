@@ -17,8 +17,9 @@ BIN="$ROOT/opt/llama.cpp/build/bin/llama-server"
 MODEL="$ROOT/models/google_gemma-4-31B-it-Q4_K_M.gguf"
 CPUS=64-79
 PORT=8095
-GPU_UUID=GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
-LEASE=/data1/zli538/r1_locks/gpu2.lock
+GPU_UUID=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+GPU_INDEX=7
+LEASE=/data1/zli538/r1_locks/gpu7.lock
 MANIFEST="$P7/manifest.json"
 OBSERVED="$P7/observed.json"
 SCOPE="systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0"
@@ -75,7 +76,7 @@ printf "%q " "${SERVER_ARGV[@]}" > "$P7/server_argv.txt"; echo >> "$P7/server_ar
 ) & SAM=$!
 
 # Frozen server settings: read from the reviewed route argv, not re-typed here.
-taskset -c "$CPUS" "${SERVER_ARGV[@]}" > "$P7/server.log" 2>&1 &
+CUDA_VISIBLE_DEVICES="$GPU_INDEX" taskset -c "$CPUS" "${SERVER_ARGV[@]}" > "$P7/server.log" 2>&1 &
 SPID=$!
 echo "$SPID" > "$P7/server.pid"
 status "server_started pid=$SPID"
@@ -99,6 +100,8 @@ export PYTHONPATH="$SHIM"
 export AR_HARNESS_ROOT="$HARNESS"
 export PATH="$VENV/bin:$PATH"
 unset LLAMACPP_BASE_URL
+# The proposer server owns the leased card; the campaign workers are CPU-only.
+export CUDA_VISIBLE_DEVICES=""
 
 for s in 6301 6302; do
   if [ "$s" = 6301 ]; then rid=d3a-p7-ada-20261129-a; else rid=d3a-p7-ada-20261129-b; fi
