@@ -1,5 +1,5 @@
 **Revision 7 draft (29 Nov 2026). Prepared with Codex for task `local/20261129-09`.
-Author signature and freeze pending.**
+Signed by the author (R1-D3-PREDECL-R7, 29 Nov 2026) and frozen.**
 
 # D.3 closed loop on T0 — pre-declaration of both stages (D.3a rule arms, D.3b learned arms) — DRAFT, revision 7
 
@@ -903,12 +903,12 @@ into the script before signing, and §9/§14 then re-pin its sha256.
 ## 14. Key block
 
 ```
-frozen: false
-signed_by: pending author signature
-frozen_utc: pending
+frozen: true
+signed_by: the author, R1-D3-PREDECL-R7 (29 Nov 2026, "签 D.3 rev 7"); tier-E review ACCEPTED in docs/r1/reviews/D3_PREDECL_R7_REVIEW_20261129.md author signature
+frozen_utc: 2026-11-29T09:07:39Z
 implements: R1-D3-MIN, R1-MINSUB-CHOICES (4), R1-D3-CHOICES (2), R1-D3B-UNCONDITIONAL, R1-D3-DECOMP, R1-D3-OUTCOMES2, R1-D3-HPO-REF, R1-D3-ORDER, R1-HOST-FREE (2)(c), R1-CARD-SHARE (3), R1-NO-TIMEOUT, R1-STEP-ORDER, R1-D3-REV5, R1-D3-REV6, R1-D3A-ADA
 revision: 7 (29 Nov 2026, over frozen revision 6)
-approved: false
+approved: true
 d3_nodes: digits_mlp, openml_breast_w, openml_climate, openml_credit_approval, openml_ionosphere, openml_sonar, tabular_mlp
 memory_mode: append_only_summary
 W: 20
