@@ -1,0 +1,6 @@
+bash -n production_driver.sh
+rc=0
+bash -n scope_affinity_check.sh
+rc=0
+py_compile render_records.py check_records.py environment_pin.py
+rc=0

@@ -1,0 +1,4 @@
+utc=2026-11-29T03:20:09Z
+cmd: /data1/zli538/paperb_d3a_20261129/venv/bin/python -B check_records.py --repo-root /data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129/repo
+PASS: manifest 3278871ba30666eea4b5bb2de068f19df4f1bc1c86b349dcd6be29e7335cc051; engineering run id d3a-eng-rev7-ada-20261129-a; 49 records; production run id unset; exemplar e6831bbdc249ec62ae3c11e7642664e3c71359ca35f860f079dca9c4e916e103
+rc=0

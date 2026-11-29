@@ -1,0 +1,36 @@
+{
+ "actual": {
+  "interpreter": "/usr/bin/python3.10",
+  "interpreter_sha256": "06dbd62e710b9db111c59f99e1173ed57aadbf20b1f694b551975e00834344d7",
+  "packages": {},
+  "python": "/usr/bin/python3",
+  "pythonpath_audit_shim": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+  "shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804"
+ },
+ "checks": {
+  "interpreter_path": false,
+  "interpreter_sha256": false,
+  "python_path": false,
+  "shim_tree_sha256": true
+ },
+ "expected": {
+  "interpreter": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
+  "interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+  "packages": {
+   "numpy": "2.4.4",
+   "pandas": "3.0.3",
+   "scikit-learn": "1.8.0",
+   "scipy": "1.17.1"
+  },
+  "python": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+  "python_version": "3.11.12",
+  "pythonpath_audit_shim": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+  "shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804"
+ },
+ "manifest": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129/record/manifest.json",
+ "manifest_sha256": "3278871ba30666eea4b5bb2de068f19df4f1bc1c86b349dcd6be29e7335cc051",
+ "ok": false,
+ "refusal": "STOP: signed environment pin mismatch: python_path, interpreter_path, interpreter_sha256",
+ "schema": "r1_d3_environment_pin/v1",
+ "utc": "2026-11-29T03:15:01Z"
+}

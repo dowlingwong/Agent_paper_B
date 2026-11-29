@@ -1,0 +1,17 @@
+{
+ "allocated_utc": "2026-11-29T03:20:00Z",
+ "checks": {
+  "active_jobs": "No D.3a engineering chunk or campaign exists. The G.5 mlab_imdb audits-wave1 chunk holds TASL-2 CPUs 0-7 and the GPU; this record uses Ada CPUs 64-79 and card 7.",
+  "host_directories": "No path matching *d3a-eng-rev7-ada-20261129* exists on Ada before this record; no campaign output directory for the engineering run id exists. The reserved production run id is not recorded in an engineering record (R1-D3A-RUNID-HOLD).",
+  "records": "No report, record or branch on origin/main, origin/coord/compute or origin/coord/local marks the engineering run id as used. The production run id is not recorded here; it is a field filled only at the P9 binding."
+ },
+ "engineering_run_id": "d3a-eng-rev7-ada-20261129-a",
+ "manifest_sha256": "3278871ba30666eea4b5bb2de068f19df4f1bc1c86b349dcd6be29e7335cc051",
+ "production_run_id": null,
+ "production_run_id_binding": "unset; filled only at the P9 binding (R1-D3A-RUNID-HOLD)",
+ "purpose": "D.3a revision 7 Ada route pre-P9 engineering records: seven nodes x seven arms x repetition 0, one engineering run id for the validation; no chunk has started and the production run id is unset.",
+ "revalidated_utc": "2026-11-29T03:20:00Z",
+ "schema": "r1_d3_production_run_id_ledger/v2",
+ "state": "engineering_unused",
+ "used_by": []
+}
