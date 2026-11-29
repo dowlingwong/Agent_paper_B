@@ -19,7 +19,10 @@ from torch.nn import functional as F
 from paperc import eint_batches as E
 from r1.c3 import audit
 
-AUTHORIZATION = "docs/r1/authorizations/paperc_eint_census_20261127.md"
+AUTHORIZATIONS = {
+    "smoke": "docs/r1/authorizations/paperc_eint_census_20261127.md",
+    "development": "docs/r1/authorizations/paperc_eint_census_dev_20261129.md",
+}
 CELLS = {"baseline": (512, False), "A": (512, True), "B": (2048, False), "A+B": (2048, True)}
 SEEDS = (61005, 61006, 61007)
 TARGETS_PER_UPDATE = 8192
@@ -76,7 +79,7 @@ def train_update(model, optimizer, segments, device, *, context, packed, max_row
     return observed
 
 
-def _launch_note(root: Path, spec_bytes: bytes) -> dict:
+def _launch_note(root: Path, spec_bytes: bytes) -> tuple[dict, dict]:
     def git(*args):
         return subprocess.check_output(["git", "-C", str(root), *args], text=True, timeout=30).strip()
 
@@ -84,7 +87,12 @@ def _launch_note(root: Path, spec_bytes: bytes) -> dict:
     if (Path(__file__).resolve().parents[3] != root or Path(E.__file__).resolve().parents[3] != root
             or Path(audit.__file__).resolve().parents[2] != root):
         raise ValueError("running modules did not come from the pinned paper checkout")
-    note = audit._key_block(audit._published_bytes(root, AUTHORIZATION).decode())
+    spec = json.loads(spec_bytes)
+    phase = spec.get("phase") if isinstance(spec, dict) else None
+    if not isinstance(phase, str) or phase not in AUTHORIZATIONS:
+        raise ValueError("unknown E-INT phase")
+    note_path = AUTHORIZATIONS[phase]
+    note = audit._key_block(audit._published_bytes(root, note_path).decode())
     head = git("rev-parse", "HEAD")
     expected = {"approved": "true", "paper_commit": head,
                 "spec_sha256": hashlib.sha256(spec_bytes).hexdigest(), "task": "local/20261127-20"}
@@ -93,14 +101,13 @@ def _launch_note(root: Path, spec_bytes: bytes) -> dict:
     git("merge-base", "--is-ancestor", head, "origin/main")
     if git("status", "--porcelain"):
         raise ValueError("dirty E-INT launch checkout")
-    return note
+    return note, spec
 
 
 def run(root: Path, data: Path, out: Path, spec_bytes: bytes, cell: str, seed: int) -> None:
-    note = _launch_note(root, spec_bytes)
-    spec = json.loads(spec_bytes)
-    if cell not in CELLS or seed not in SEEDS or spec["phase"] not in ("smoke", "development"):
-        raise ValueError("cell, seed or phase is outside E-INT development")
+    note, spec = _launch_note(root, spec_bytes)
+    if cell not in CELLS or seed not in SEEDS:
+        raise ValueError("cell or seed is outside E-INT development")
     if [cell, seed] not in spec["attempts"]:
         raise ValueError("cell and seed are outside the authorized attempts")
     if torch.cuda.device_count() != 1 or torch.cuda.get_device_name(0) != spec["gpu_model"]:
