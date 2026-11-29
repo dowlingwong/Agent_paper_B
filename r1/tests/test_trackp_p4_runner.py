@@ -1311,7 +1311,7 @@ def test_the_job_argument_lists_parse_with_the_real_cli(monkeypatch, tmp_path):
     clone, job = tmp_path / "paper", tmp_path / "job"
     ins = {"table_dir": str(job / "table"), "partition_dir": str(job / "release/sweep1/traindev"),
            "label_freeze": {"path": "docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20991231.md"}}
-    lists = [L.data_argv(clone, job, ins), L.data_argv(clone, job, ins, synthetic=True),
+    lists = [L.data_argv(clone, job, ins, phase1=True), L.data_argv(clone, job, ins, synthetic=True, phase1=True),
              L.sft_dev_argv("kev-0.8b", job / "d", 3e-5, 1, job / "r"),
              L.sft_dev_argv("kev-0.8b", job / "d", L.LR_GRID[0], 0, job / "t", extra=("--steps", "2", "--eval-every", "1")),
              L.select_argv([job / "a", job / "b"], job / "sel")]
@@ -1320,7 +1320,32 @@ def test_the_job_argument_lists_parse_with_the_real_cli(monkeypatch, tmp_path):
             TP.main(["--config", str(ROOT / L.HOST_CONFIG), *argv])
         ns = e.value.args[0]
         assert ns.cmd == argv[0] and ns.run_dir == argv[argv.index("--run-dir") + 1]
+        if ns.cmd == "sft-data":
+            assert ns.p4_phase1
     assert e.value.args[0].runs == [str(job / "a"), str(job / "b")]
+
+
+@pytest.mark.parametrize("synthetic", [False, True])
+def test_p4_data_invocation_selects_plan_policy_before_labels(tmp_path, monkeypatch, capsys, synthetic):
+    from r1.c3 import dataset as D
+    from r1.scripts import trackp as TP
+
+    clone, job = tmp_path / "paper", tmp_path / "job"
+    ins = {"table_dir": str(job / "table"), "partition_dir": str(job / "release/sweep1/traindev"),
+           "label_freeze": {"path": "docs/r1/authorizations/freeze_fixture.md"}}
+    argv = L.data_argv(clone, job, ins, synthetic=synthetic, phase1=True)
+
+    def before_labels(*args, p4_plan_additions, **kwargs):
+        raise TP.R.TrackPStop(f"replay fixture: p4_plan_additions={p4_plan_additions}")
+
+    monkeypatch.setattr(D, "sweep_replay_inputs", before_labels)
+    assert TP.main(argv) == 2
+    assert "replay fixture: p4_plan_additions=True" in capsys.readouterr().err
+    assert TP.main(L.data_argv(clone, job, ins, synthetic=synthetic)) == 2
+    assert "replay fixture: p4_plan_additions=False" in capsys.readouterr().err
+    argv[argv.index("--label-sweep") + 1] = "sweep2"
+    assert TP.main(argv) == 2
+    assert "needs the classified sweep1_v3 table" in capsys.readouterr().err
 
 
 def test_run_protocol_is_checked_per_run(data_dir, tmp_path):
@@ -2167,7 +2192,7 @@ def probe_world(sweep, tmp_path, monkeypatch):
         calls.append(args)
         a = {args[k]: args[k + 1] for k in range(1, len(args) - 1) if str(args[k]).startswith("--")}
         if args[0] == "sft-data":
-            assert a["--labels"] == "synthetic" and "--label-freeze" not in args
+            assert a["--labels"] == "synthetic" and "--label-freeze" not in args and "--p4-phase1" not in args
             out = Path(a["--run-dir"]) / "data"
             src = SD.SyntheticLabelSource(sweep["rows"], shift_z=1.5)
             SD.build_sft_data(sweep["rows"], src, _prompts(sweep), out,
