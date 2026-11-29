@@ -1,0 +1,14 @@
+{
+  "schema": "r1_d3_endpoint_stop/v1",
+  "utc": "2026-11-29T17:17:21Z",
+  "stage": "endpoint_identity",
+  "check": "ready",
+  "rc": 90,
+  "server_pid": 1671758,
+  "host": "127.0.0.1",
+  "port": 8095,
+  "manifest": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/manifest.json",
+  "observed": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/observed.json",
+  "check_record": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/driver_launch_20261129/endpoint_check_ready.json",
+  "detail": "endpoint identity check failed; see endpoint_check_ready.json and guard.log"
+}

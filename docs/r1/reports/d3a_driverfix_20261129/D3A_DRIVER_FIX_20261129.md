@@ -1,9 +1,9 @@
 # D.3a production driver: card binding fix and live proof (ENGINEERING_ONLY)
 
 **Task `compute/20261129-20` item 1.** Base `origin/main` `fe181bac5055d29e0e3f13543e4a56eb1f4b2871`.
-Deliverable branch `compute-20261129-20-d3a-driverfix`. Engineering id
-`d3a-eng-driverfix-20261129-a`; the production run id `d3a-prod-20261128-a` is **not**
-recorded or consumed by this unit.
+Deliverable branch `compute-20261129-20-d3a-driverfix`. Engineering ids
+`d3a-eng-driverfix-20261129-a` (first proof) and `d3a-eng-driverfix-20261129-b` (supplement);
+the production run id `d3a-prod-20261128-a` is **not** recorded or consumed by this unit.
 
 No campaign, chunk, audit, label or evaluation value was read. The only server started here
 is the 31B proposer on an empty Ada card for the endpoint proof; it was stopped after each
@@ -11,17 +11,19 @@ case.
 
 ## Result
 
-The a01 STOP is reproduced and fixed. The reviewed driver derived no card, so the inherited
+The a01 STOP is diagnosed and fixed. The reviewed driver derived no card, so the inherited
 empty `CUDA_VISIBLE_DEVICES` made `llama-server` fall back to the CPU and the endpoint guard
 correctly refused at `compute_app_pid`. The fixed driver derives the index from the canonical
 `gpu<N>.lock`, cross-checks the manifest `route.gpu_uuid` against `nvidia-smi` for that index,
 and exports `CUDA_VISIBLE_DEVICES` for the probe, the server and the chunk. On an empty Ada
-card 7 the whole driver path then passed the endpoint guard with a live server on that card;
-the two refusal cases stopped before any campaign.
+card 7 the whole driver path then passed the endpoint guard with a live server on that card,
+including a repeat with an explicitly empty inherited `CUDA_VISIBLE_DEVICES`; the two refusal
+cases stopped before any campaign.
 
 | Case | Result | Key capture |
 |---|---|---|
 | Success: driver, live server on card 7, `RUN_CHUNK=0` | **PASS**, driver rc 0; all 13 endpoint checks true | `captures/success/` |
+| Success with an explicitly empty inherited `CUDA_VISIBLE_DEVICES` | **PASS**, driver rc 0; server on card 7 | `captures/success_empty_cvd/` |
 | Refusal: lease names card 6, manifest names card 7 | **PASS (refused)**, driver rc **87** before any lease or server | `captures/refusal_uuid/` |
 | Refusal: live server on card 6 under the card-7 lease and manifest | **PASS (refused)**, guard rc **90** at `compute_app_uuid` | `captures/refusal_wrongcard/` |
 
@@ -39,6 +41,10 @@ on the CPU: `server.log` shows `llama threadpool init, n_threads = 48`, no `ggml
 device line, and the server reached `/props` in about 8 s. `nvidia-smi
 --query-compute-apps` therefore listed no server PID, so the guard stopped at
 `compute_app_pid` (rc 90) before the chunk module was imported. The run id was not consumed.
+Byte copies of that scene are committed at `captures/a01/` (`server.log` sha256
+`1c47255411d53f5ae24425bff74a7662287548b6b7044dba3ad3e3609db12d74`, `launch.status`
+`6c54524b7adba7f5029cdd794c401c03c5ae3b8c717c9f0cfc65906275afd804`, with their own
+`SHA256SUMS`), so the CPU-fallback evidence is in this record rather than only on the host.
 
 ## 2. The fix
 
@@ -56,6 +62,12 @@ the new `bind_gpu_lease` block after the manifest CPU-affinity check and before
 - It fails closed with **rc 87** and `gpu_binding.json` (`ok: false`, with `reason`) before
   any lease, environment check or server when the lease name carries no index, the manifest
   UUID is unreadable, or the UUIDs differ.
+
+The block deliberately does not duplicate the endpoint guard's `lease_path` equality check.
+Two different lease files for the same card (for example a `D3A_GPU_LEASE` copy of
+`gpu7.lock`) pass this block and are then refused by the guard at rc 90 before any chunk;
+the guard is the single authority for the lease inode and its card UUID. This is recorded as
+a known minor, not relaxed: nothing can start a chunk on a card the guard has not proved.
 
 The success `gpu_binding.json` sha256
 `662ca6ef4bfbfe0762a24a7025b0c2eb6452f9caee61f8ecda8f930078f3d1d8`:
@@ -90,6 +102,16 @@ compute_app_pid, compute_app_uuid, lease_card_uuid   all true
 `ced04eca12dba80265476a366da048f10475b7c5dae4c201f5436a55b23c160e`; `ok: true`,
 `failed: null`. The driver then skipped the chunk by design and released the leases
 (`driver_rc 0`).
+
+**Repeat with the exact a01 condition.** The success path was run again under
+`d3a-eng-driverfix-20261129-b` with `CUDA_VISIBLE_DEVICES` explicitly exported as the empty
+string (`supplement_preconditions.txt` records `inherit_cuda_visible_devices=<unset>` before
+the export and `exported_empty_cuda_visible_devices=` after it). The driver derived index 7,
+the live server (pid `1935952`) passed all 13 endpoint checks, and `driver_rc` was 0:
+`captures/success_empty_cvd/endpoint_check_ready.json` sha256
+`8529cc2f1b2c5c0aaa0c9437e3988ed14341d961cb1aa88e9dfa41c8496613df`,
+`gpu_binding.json` sha256 `3c5f78591b31dfb8bb97154864976751c84ee9ac4cce4c671bc83675d6173e66`.
+This is the M3 proof that an empty inherited value cannot reach the server.
 
 ### 3.2 Refusal — lease/manifest UUID mismatch
 

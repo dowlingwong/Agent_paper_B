@@ -1,0 +1,128 @@
+{
+ "checks": [
+  {
+   "detail": "the driver's lease path must be the manifest route lease",
+   "expected": "/data1/zli538/r1_locks/gpu7.lock",
+   "name": "lease_path",
+   "observed": "/data1/zli538/r1_locks/gpu7.lock",
+   "ok": true
+  },
+  {
+   "detail": "the pre-server probe must have observed the manifest GPU",
+   "expected": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "name": "observed_uuid",
+   "observed": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "ok": true
+  },
+  {
+   "detail": "the pre-server probe must record the canonical lease",
+   "expected": {
+    "lease": true,
+    "lease_path": "/data1/zli538/r1_locks/gpu7.lock"
+   },
+   "name": "observed_lease",
+   "observed": {
+    "lease": true,
+    "lease_path": "/data1/zli538/r1_locks/gpu7.lock"
+   },
+   "ok": true
+  },
+  {
+   "detail": "the PID the driver started must be alive",
+   "expected": true,
+   "name": "server_alive",
+   "observed": 1935952,
+   "ok": true
+  },
+  {
+   "detail": "the guard must inherit the wrapper's canonical GPU lease",
+   "expected": "/data1/zli538/r1_locks/gpu7.lock",
+   "name": "guard_lease_fd",
+   "observed": "fd 9",
+   "ok": true
+  },
+  {
+   "detail": "the server process must hold the canonical GPU lease",
+   "expected": "/data1/zli538/r1_locks/gpu7.lock",
+   "name": "server_lease_fd",
+   "observed": 1935952,
+   "ok": true
+  },
+  {
+   "detail": "the endpoint port must be served by exactly the started server PID",
+   "expected": [
+    1935952
+   ],
+   "name": "listener_pid",
+   "observed": [
+    1935952
+   ],
+   "ok": true
+  },
+  {
+   "detail": "/props model_path must equal the manifest server argv model",
+   "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "name": "props_model",
+   "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "ok": true
+  },
+  {
+   "detail": "/props n_ctx must equal the manifest server argv context",
+   "expected": 32768,
+   "name": "props_n_ctx",
+   "observed": 32768,
+   "ok": true
+  },
+  {
+   "detail": "/props total_slots must equal the manifest server argv slot count",
+   "expected": 1,
+   "name": "props_slots",
+   "observed": 1,
+   "ok": true
+  },
+  {
+   "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+   "expected": 1,
+   "name": "compute_app_pid",
+   "observed": [
+    {
+     "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+     "pid": 1935952,
+     "used_memory": "21660"
+    }
+   ],
+   "ok": true
+  },
+  {
+   "detail": "the server PID must compute on the manifest GPU UUID",
+   "expected": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "name": "compute_app_uuid",
+   "observed": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "ok": true
+  },
+  {
+   "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+   "expected": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "name": "lease_card_uuid",
+   "observed": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "ok": true
+  }
+ ],
+ "expected": {
+  "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+  "lease_path": "/data1/zli538/r1_locks/gpu7.lock",
+  "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "n_ctx": 32768,
+  "n_slots": 1
+ },
+ "failed": null,
+ "host": "127.0.0.1",
+ "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+ "observed_sha256": "1206a93534fe471af7b16e40ccb04e2faab0d16e1bb95946898e70141ccd47ed",
+ "ok": true,
+ "port": 8095,
+ "reason": null,
+ "schema": "r1_d3_endpoint_check/v1",
+ "server_pid": 1935952,
+ "utc": "2026-11-29T18:12:48Z"
+}
