@@ -317,7 +317,7 @@
   "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
   "infrastructure_losses": {
     "a": {
-      "cause": "not preserved; each exit 1 with an empty attempt directory and no receipt after the four seed-61005 cells; the wrapper log records only rc=1",
+      "cause": "card occupied: each of the eight exit-1 attempts left a non-empty before.txt (2328-14316 MiB), so the card-emptiness guard stopped the launch; the wrapper log records only rc=1 and the occupying PID is not preserved",
       "completed_cells": [
         {
           "attempt": "eint-dev-20261129-a-A+B-61005",

@@ -89,15 +89,16 @@ infrastructure losses. Two earlier losses are charged here and kept out of the `
 
 | Loss | Lease | Interval (UTC) | Attempts | Wall / lease | Outcome and cause |
 |---|---|---|---|---|---|
-| `development-20261129-a` | gpu4 | 09:49:40 – 09:51:51 | 12 (4 complete, 8 exit 1) | 98.511 s result wall / **131 s lease** | Four seed-61005 cells completed (their `validation_loss` values reproduce `-c` exactly); then eight attempts at seeds 61006 and 61007 each exited 1 with an empty attempt directory and no receipt. The wrapper log records only `rc=1`; the cause is not preserved. |
-| `development-20261129-b` | gpu6 | acquired 09:57:30 | 0 | ~1 s / **~1 s lease** | Refused before starting: `EINT_STOP card not empty: 3349036, 13750` (another process held card 6). No training. |
+| `development-20261129-a` | gpu4 | 09:49:40 – 09:51:51 | 12 (4 complete, 8 exit 1) | 98.511 s result wall / **131 s lease** | Four seed-61005 cells completed (their `validation_loss` values reproduce `-c` exactly); then eight attempts at seeds 61006 and 61007 each exited 1 with no receipt. Each directory carries `before.txt`, `env-freeze.txt` and `gpu.txt`; `before.txt` is non-empty (`2328`–`14316` MiB, i.e. the card was occupied), so the card-emptiness guard stopped the launch. The wrapper log records only `rc=1`; the occupying PID is not preserved. |
+| `development-20261129-b` | gpu6 | acquired 09:57:30 | 0 | ~1 s (estimate, second-resolution log) / **~1 s lease (estimate)** | Refused before starting: `EINT_STOP card not empty: 3349036, 13750` (another process held card 6). No training. |
 
 All-attempt charge: **691 s lease (0.1919 GPU-h)**, 623.554 s wall and 548.697 s training.
 The twelve `-c` census cells account for 559 s lease, 491.554 s wall and 457.184 s training of
 that total; the `-a` component of the all-attempt wall is its 131 s session (the four completed
 cells plus the eight failed starts) and `-b` adds ~1 s. The `-a` and `-b` ledgers and wrapper logs
 are reproduced in `development-20261129-a/attempts.jsonl` and `logs/`; the eight `-a` failure
-directories carry only `before.txt`, `env-freeze.txt` and `gpu.txt`.
+directories carry `before.txt`, `env-freeze.txt` and `gpu.txt`, and `before.txt` shows the card was
+occupied.
 
 ## Quality readout (descriptive)
 
@@ -149,8 +150,9 @@ limit decided any check.
 - The twelve `-c` attempts took only `gpu7.lock`; the `-a` loss took `gpu4.lock` and the `-b` loss
   took `gpu6.lock`. No other user's process or file was touched.
 - No `main` push, no force push, no deletion. The `-c` raw files and the `-a`/`-b` ledgers/logs are
-  reproduced on this branch; the eight empty `-a` failure directories contain only the three
-  pre-run files, and their cause was not preserved.
+  reproduced on this branch; the eight `-a` failure directories contain the three pre-run files,
+  and `before.txt` (`2328`–`14316` MiB) shows the card was occupied, so the emptiness guard stopped
+  the launch; the occupying PID is not preserved.
 
 ## Decided alone
 
