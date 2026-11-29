@@ -1,7 +1,7 @@
-# host capture, attempt f, 2026-11-29T13:46:20Z
+# host capture, attempt g, 2026-11-29T13:53:58Z
 hostname: ucrtasl
 uid: 1008
-gpu_index: 4
-gpu_uuid: GPU-379470db-a02e-893a-57a0-71b119173890
-job_dir: /data1/zli538/paperb_p4_20261129/runs/p4-fix2-labelfree-20261129-f
+gpu_index: 2
+gpu_uuid: GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
+job_dir: /data1/zli538/paperb_p4_20261129/runs/p4-fix2-labelfree-20261129-g
 fixed_code: 421559da246170f3dcc53a815f5151b58821d6fb

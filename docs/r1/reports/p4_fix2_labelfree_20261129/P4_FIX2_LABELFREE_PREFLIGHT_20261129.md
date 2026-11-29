@@ -7,14 +7,15 @@
   `paper.commit` of the Ada phase-1 spec at `421559da`).
 - **Deliverable branch:** `compute/20261129-15-p4-fix2-preflight`.
 - **Label:** `ENGINEERING_ONLY`. **Result: PASS.** No label, test, evaluation or SFT artefact was
-  read; no training or SFT step ran. Wall clock 240.2 s.
+  read; no training or SFT step ran. Wall clock 228.7 s.
 
 ## What was demonstrated
 
 The production `trackp.py sft-data` entry point was run on Ada from the fixed code, with
 `r1.c3.train.sft_data.load_table` replaced in-process by a sentinel, so every call stops at the
 published-authority guard and *before* the table or label file is opened. Both production argument
-forms were exercised (the real sweep-1 train/dev route and the synthetic route).
+forms were exercised (the real sweep-1 train/dev route and the synthetic route). Each case also
+asserts the **reason** for the outcome, not only that it did or did not reach the label boundary.
 
 The clone keeps its clone-time tracking ref (`origin/main` = `3c77d2d2…`). The driver then builds a
 **local synthetic publisher** from that clone, moves its `main`, and points the clone's `origin` at
@@ -24,24 +25,24 @@ it. This reproduces "published `main` moved after the clone" without writing the
 |---|---|---|---|
 | `published_main_at_call` | synthetic | `3c77d2d2…` (unchanged) | **PASS** to the label boundary |
 | `published_main_at_call_real_route` | real | `3c77d2d2…` | **PASS** |
-| `main_moved_additions_only` | synthetic | `bb1981d8…` (PLAN line appended) | **PASS** |
-| `main_moved_additions_only_real_route` | real | `bb1981d8…` | **PASS** |
-| `changed_classification` | synthetic | `45005a8b…` (one byte flipped) | **REFUSED** |
-| `deleted_plan_line` | synthetic | `36635cf5…` (a pinned PLAN line deleted) | **REFUSED** |
-| `changed_freeze_record` | synthetic | `089b45eb…` (signed freeze byte flipped) | **REFUSED** |
-| `unreachable_origin` | synthetic | fetch fails | **REFUSED** |
+| `main_moved_additions_only` | synthetic | `8b16ca08…` (PLAN line appended) | **PASS** |
+| `main_moved_additions_only_real_route` | real | `8b16ca08…` | **PASS** |
+| `changed_classification` | synthetic | `c519c732…` (one byte flipped) | **REFUSED**: `differs from evidence authority: results/r1/evidence/C3_sweep_classification_20261028.json` |
+| `deleted_plan_line` | synthetic | `d4c94a2a…` (a pinned PLAN line deleted) | **REFUSED**: `removed or changed a pinned P.4 PLAN line: docs/r1/PLAN.md` |
+| `changed_freeze_record` | synthetic | `aada0007…` (signed freeze byte flipped) | **REFUSED**: `differs from evidence authority: docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20261124.md` |
+| `unreachable_origin` | synthetic | fetch fails | **REFUSED**: `P.4 could not fetch published origin/main` |
 
 The stale-clone property held: the clone's tracking ref stayed `3c77d2d2…` in all eight calls while
-the publisher's `main` advanced to `bb1981d8…`. The additions-only PLAN growth was accepted from
-that stale tracking ref (the R1-P4-GUARD-FIX-2 property), and every changed authority file was
-refused at the guard.
+the publisher's `main` varied by case. The additions-only PLAN growth was accepted from that stale
+tracking ref (the R1-P4-GUARD-FIX-2 property), and every changed authority file was refused at the
+guard for its own reason.
 
 ## Identity and bindings
 
 | Item | Value |
 |---|---|
 | Host / account | `ucrtasl` (Ada), uid 1008, `zli538` |
-| GPU | card 4, `GPU-379470db-a02e-893a-57a0-71b119173890`; empty at start and end; per-card lease `gpu4.lock` acquired 13:40:04Z |
+| GPU | card 2, `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`; empty at start and end; per-card lease `gpu2.lock` acquired 13:53:58Z (card 4 was busy with another user's process, `jzhan744`) |
 | Fixed code | `421559da` |
 | Spec | `r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json`, sha256 `459f799b3d1265f1c5867d58e5eb12999f9e728ed9f25d0a17ea2985fff8d8fa` |
 | Ada host config | `r1/scripts/configs/trackp_ada_v1.json`, sha256 `bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908` |
@@ -66,29 +67,33 @@ Each failed attempt is an engineering iteration, not an outcome; none read a lab
 
 | Attempt | tmux / job dir suffix | Outcome | Cause |
 |---|---|---|---|
-| `-a` | `p4-fix2-labelfree-20261129-a` | rc=1 before any preflight step | `ModuleNotFoundError: import trackp` in the driver copy |
-| `-b` | `-b` | `PREFLIGHT_EXIT=2` | driver imported `trackp` from the wrong path |
+| `-a` | `p4-fix2-labelfree-20261129-a` | rc=1 before any step | job directory already existed; driver refused `STOP: job dir already exists` |
+| `-b` | `-b` | `PREFLIGHT_EXIT=2` | argparse exit on the `sft-data` argv order |
 | `-c` | `-c` | `PREFLIGHT_EXIT=1` | `AR_HARNESS_ROOT` not set for the guard calls |
-| `-d` | `-d` | `PREFLIGHT_EXIT=1` | synthetic publisher worktree had no `docs/r1/PLAN.md`; branch checkout fixed |
-| `-e` | `-e` | `PREFLIGHT_EXIT=1` | fixture push was non-fast-forward after rewinding to the additions-only base |
-| `-f` | `-f` | **PASS**, 13:40:04Z–13:44:04Z | final driver (fixture reset before each refusal case) |
+| `-d` | `-d` | `PREFLIGHT_EXIT=1` | synthetic publisher worktree had no `docs/r1/PLAN.md` |
+| `-e` | `-e` | `PREFLIGHT_EXIT=1` | fixture push non-fast-forward after the additions-only base |
+| `-f` | `-f` | PASS at 13:44:04Z, **superseded** | reviewer found the freeze case was committed on top of the PLAN-deletion case, so its refusal reason was the PLAN error, not the freeze error |
+| `-g` | `-g` | **PASS**, 13:53:58Z–13:57:47Z, 228.7 s | freeze case rebased on the additions-only commit and each refusal reason asserted |
 
-Driver fixes are commits `ed7b0100`, `d74fcb76`, `609b1951`, `20c632fa`, `e422cc08` and
-`62dc77fa` on the deliverable branch. The attempt `-f` driver sha256 is
-`5ee37e2ce89af191f5f07cbb1717a5a295d5e92110db32fc6093c139cb1b1ae5`.
+The first independent review of `-f` returned **NOT ACCEPTED** with this blocking finding; its
+review branch is `compute/20261129-15-p4-fix2-review`. The `-g` driver fixes it (commit
+`5b528429`), and the earlier `-f` captures are not evidence for the freeze case. Driver fixes on
+the deliverable branch: `ed7b0100`, `d74fcb76`, `609b1951`, `20c632fa`, `e422cc08`, `62dc77fa`,
+`5b528429`. The `-g` driver sha256 is
+`e6cfcfc599afd93e9d5111b881c41b64cfc2d491466f4c117d3298f1e13dd0c1`.
 
 ## Captures
 
-`captures/` holds `preflight_record.json` (sha256 `2415e44e…`), `preflight.log`
-(`dc1e1168…`), `job_SHA256SUMS.txt` (`376df9f3…`), `host.txt` and `receipt_metadata.txt`; the
-inner `captures/SHA256SUMS` lists all five.
+`captures/` holds the `-g` record `preflight_record.json` (sha256 `d4d7e6fc…`), `preflight.log`
+(`0fe0223f…`), `job_SHA256SUMS.txt` (`178699ab…`), `host.txt` (`e05f2eb0…`) and
+`receipt_metadata.txt` (`75731105…`); the inner `captures/SHA256SUMS` lists all five.
 
 ## What happens next
 
-1. Independent tier-E review of this record and the driver on a fresh branch. The preflight is not
-   evidence for any Paper B result; it is the R1-P4-GUARD-FIX-2 (3) engineering check.
+1. A fresh independent tier-E review of this corrected record and driver on a new branch (the
+   `-f` review branch is a record of the rejected attempt and is not reused).
 2. On an accepted review, local re-pins the Ada spec and note to the launch commit carrying the fix
    (`421559da` or its published descendant) and Compute signs the one re-sign round, as with
    `compute/20261129-08`.
 3. Phase 2 / A5 SFT stays gated until the re-signed note is published. The three earlier P.4
-   guard STOPS and the five failed preflight attempts remain records; none is an evidence run.
+   guard STOPS and the failed preflight attempts remain records; none is an evidence run.
