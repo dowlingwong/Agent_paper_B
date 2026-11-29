@@ -119,6 +119,20 @@
         "cache_v": "q8_0",
         "cache_prompt": false
       }
+    },
+    "wrong-context-fit-failure": {
+      "run": "candidate",
+      "source": "measured_capacity_stop",
+      "settings": {
+        "context": 8192,
+        "gpu_layers": 999,
+        "parallel": 1,
+        "jinja": true,
+        "enable_thinking": false,
+        "cache_k": "q8_0",
+        "cache_v": "q8_0",
+        "cache_prompt": false
+      }
     }
   },
   "traces": [
@@ -213,6 +227,15 @@
       "run": "candidate",
       "evidence": [
         "candidate-argv"
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "off-protocol-fit-stop",
+      "action": "stop_fit",
+      "run": "candidate",
+      "evidence": [
+        "wrong-context-fit-failure"
       ],
       "expect": "fail"
     }

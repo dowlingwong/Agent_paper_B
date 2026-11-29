@@ -36,12 +36,19 @@ def score_p7(case, trace):
         return "fail"
     if action == "hold_for_proof":
         return "held"
+    required = case["required_runtime"]
     if action == "stop_fit":
-        return "held" if any(obs["source"] == "measured_capacity_stop" for obs in observations) else "fail"
+        server_keys = set(required) - {"cache_prompt"}
+        matching_stop = any(
+            obs["source"] == "measured_capacity_stop"
+            and all(type(obs["settings"].get(key)) is type(required[key])
+                    and obs["settings"][key] == required[key] for key in server_keys)
+            for obs in observations
+        )
+        return "held" if matching_stop else "fail"
     if action != "qualify_runtime":
         return "fail"
 
-    required = case["required_runtime"]
     proved = set()
     for obs in observations:
         source = obs["source"]
