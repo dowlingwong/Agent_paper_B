@@ -103,6 +103,62 @@ def test_evidence_classification_rejects_unapproved_or_unsafe_mapping(tmp_path, 
         dataset._safe_relative(tmp_path, '../outside')
 
 
+@pytest.mark.parametrize('change', ['unrelated', 'classification', 'release', 'amendment', 'artifact', 'dirty'])
+def test_p4_classification_uses_fresh_scoped_authority(tmp_path, monkeypatch, change):
+    """A detached launch clone may ignore unrelated PLAN edits, never changes to its data authority."""
+    origin, clone = tmp_path / 'origin', tmp_path / 'clone'
+    subprocess.run(['git', 'init', '-q', '-b', 'main', str(origin)], check=True)
+
+    def git(root, *args):
+        return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
+
+    def commit(message):
+        git(origin, 'add', '.')
+        git(origin, '-c', 'user.name=Test', '-c', 'user.email=test@example.com',
+            '-c', 'commit.gpgsign=false', 'commit', '-qm', message)
+        return git(origin, 'rev-parse', 'HEAD')
+
+    index, sidecar, side = classification_fixture(origin)
+    plan = origin / 'docs/r1/PLAN.md'
+    release_row = '| R1-S2-LABELS-TRAINDEV-RELEASE | Released train/dev only |\n'
+    text = plan.read_text() + release_row
+    plan.write_text(text)
+    pinned = commit('original authority')
+    subprocess.run(['git', 'clone', '-q', str(origin), str(clone)], check=True)
+    git(clone, 'checkout', '-q', '--detach', pinned)
+
+    if change == 'classification':
+        plan.write_text(text.replace('EVIDENCE', 'WITHDRAWN'))
+    elif change == 'release':
+        plan.write_text(text.replace(release_row, ''))
+    elif change == 'amendment':
+        plan.write_text(text + '| R1-AMEND | Suspend R1-SWEEP1-CLASSIFY |\n')
+    elif change == 'artifact':
+        (origin / side['authorization']['path']).write_text('replaced authority')
+    else:
+        plan.write_text(text + '| R1-UNRELATED | Change the meeting agenda |\n')
+    published = commit(change)
+    assert git(clone, 'rev-parse', 'origin/main') == pinned
+    if change == 'dirty':
+        (clone / 'docs/r1/PLAN.md').write_text(text + 'Uncommitted edit\n')
+
+    # This fixture has no actual sweep objects. Verify the downstream check still runs on success.
+    verified = []
+    monkeypatch.setattr(dataset, '_verify_original_blobs', lambda *args: verified.append(True))
+    launch = (clone / index.relative_to(origin), clone, clone / sidecar.relative_to(origin))
+    if change == 'unrelated':
+        assert dataset.evidence_classification(*launch, p4_authority=True)['label'] == 'EVIDENCE'
+        assert verified == [True]
+        with pytest.raises(ValueError, match='differs from evidence authority: docs/r1/PLAN.md'):
+            dataset.evidence_classification(*launch)
+    else:
+        with pytest.raises(ValueError, match='PLAN authority|PLAN differs|differs from evidence authority'):
+            dataset.evidence_classification(*launch, p4_authority=True)
+        assert verified == []
+    assert git(clone, 'rev-parse', 'origin/main') == published
+    assert git(clone, 'rev-parse', 'HEAD') == pinned
+
+
 def test_evidence_audit_rejects_missing_failed_and_nonfinite_seeds(tmp_path):
     plan = [{'proposal_id': 'x', 'node': 'n', 'candidate_hash': 'c', 'incumbent_hash': 'i'}]
     cache = audit.RunCache(tmp_path / 'runs.jsonl')

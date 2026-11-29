@@ -1788,6 +1788,12 @@ preregistration, the gate code and every signed note are unchanged.
 |---|---|
 | R1-D3-REV6 | **Revision 6 of the D.3 pre-declaration with one change: the D.3a/D.3b campaign environment becomes the recorded TASL-2 direct route** (author, 28 Nov 2026, in the coordinator session: "签 D.3 rev 6 A"; `AUTHOR.md` on `coord/coordinator` @ `7d55eda6`, option A). Basis: frozen revision 5 (`700d93ca…`) §2 pins the v1 GPU image (`ghcr.io/dowlingwong/r1-htc-gpu@sha256:69b06b35…`, Python 3.13.18) and makes an image mismatch a campaign STOP; the D.3a layout is the TASL-2 RTX 4090 (P7), which has no accessible container runtime, and the HTCondor A100/L40S slots that could run the image report `Start=false`. The P7 smoke at the frozen runtime ran on the TASL-2 direct route (host Python 3.11.17; the four audited packages at the frozen audit basis versions; executable and shim digests recorded in the production route records on `main` `c66603ae`). (1) Revision 6 is revision 5 with the image pin replaced by that direct route (interpreter, venv and package digests as recorded) in §2 and in the campaign STOP list (a mismatch against the recorded route is the STOP), and the §7.2 host-difference disclosure updated (campaigns on Python 3.11.17, audits on deepthought's 3.13.15, same audited package versions); a changelog entry; nothing else. (2) Review, the author's signature of the diff, freeze, step (8) on the revision 6 digest, the D.3a note rebound; revision 5 stays as the record. |
 
+### 28 November 2026 (h) — Compute agent client (author)
+
+| ID | Decision |
+|---|---|
+| R1-COMPUTE-DSH | **Use DeepSeek Harness headless for Compute** (author, 28 Nov 2026, in Codex chat). The Mac launcher uses `dsh` by default with DeepSeek Flash on the `deepseek-official` route. Switch the local worker at an idle boundary. On restart, reconcile the journal and remote job records before taking ready work. R1-AGENT-COMPUTE governs task ownership and placement. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.

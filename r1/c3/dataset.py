@@ -230,6 +230,51 @@ def _verify_published(root: Path, paths: list[str]) -> None:
             raise ValueError(f'published origin/main differs from evidence authority: {rel}')
 
 
+_PLAN_PATH = 'docs/r1/PLAN.md'
+_P4_DATA_AUTHORITY_ROWS = ('R1-SWEEP1-CLASSIFY', 'R1-S2-LABELS-TRAINDEV-RELEASE')
+
+
+def _p4_plan_bindings(plan: bytes, paths: list[str]) -> list[str]:
+    """Identify the decisions and amendments that bind P.4's sweep-1 training inputs."""
+    from r1.c3.release import _fenced_blocks, _strip_comments
+
+    lines = _strip_comments(plan.decode('utf-8')).splitlines()
+    for start, end in reversed(_fenced_blocks(lines)):
+        del lines[start:end + 1]
+    for name in _P4_DATA_AUTHORITY_ROWS:
+        row = re.compile(rf'^\| {re.escape(name)}(?: \([^|]+\))? \|')
+        if sum(bool(row.match(line)) for line in lines) != 1:
+            raise ValueError(f'P.4 PLAN authority row is missing or ambiguous: {name}')
+    refs = (*_P4_DATA_AUTHORITY_ROWS, *paths)
+    return [line for line in lines if any(ref in line for ref in refs)]
+
+
+def _verify_p4_published(root: Path, paths: list[str]) -> None:
+    """Compare P.4's pinned input authority with one freshly fetched publication snapshot."""
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.DEVNULL, timeout=30)
+
+    try:
+        head = git('rev-parse', '--verify', 'HEAD^{commit}').decode().strip()
+        # The detached job clone keeps its signed HEAD, and the mutable remote
+        # ref is read exactly once after fetching, before comparing any blobs.
+        git('fetch', '--no-tags', '--no-recurse-submodules', 'origin',
+            'refs/heads/main:refs/remotes/origin/main')
+        published = git('rev-parse', '--verify', 'refs/remotes/origin/main^{commit}').decode().strip()
+        git('merge-base', '--is-ancestor', head, published)
+        pinned_plan = git('show', f'{head}:{_PLAN_PATH}')
+        if pinned_plan != _safe_relative(root, _PLAN_PATH).read_bytes():
+            raise ValueError('P.4 PLAN differs from the pinned checkout')
+        current_plan = git('show', f'{published}:{_PLAN_PATH}')
+        if _p4_plan_bindings(pinned_plan, paths) != _p4_plan_bindings(current_plan, paths):
+            raise ValueError('published origin/main changes P.4 PLAN authority')
+        for rel in paths:
+            if git('show', f'{published}:{rel}') != _safe_relative(root, rel).read_bytes():
+                raise ValueError(f'published origin/main differs from evidence authority: {rel}')
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise ValueError('cannot verify P.4 data authority on published origin/main') from exc
+
+
 def _verify_original_blobs(root: Path, index: dict, entries: list[dict]) -> None:
     """Every moved file must be byte-identical to its original sweep commit."""
     if subprocess.check_output(['git', '-C', str(root), 'rev-parse', '--show-object-format']).decode().strip() != 'sha1':
@@ -264,7 +309,8 @@ def _verify_original_blobs(root: Path, index: dict, entries: list[dict]) -> None
             raise ValueError('moved sweep differs from original commit blobs')
 
 
-def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Path) -> dict:
+def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Path, *,
+                            p4_authority: bool = False) -> dict:
     """Resolve the author's exact immutable classification, never rewrite native records."""
     refuse_sealed(index_path, paper_root, sidecar_path)
     root = Path(paper_root).resolve()
@@ -287,7 +333,11 @@ def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Pa
     rows = (root / 'docs/r1/PLAN.md').read_text().splitlines()
     if not any(line.startswith('| R1-SWEEP1-CLASSIFY ') and all(x in line for x in required) for line in rows):
         raise ValueError('matching author PLAN classification row missing')
-    _verify_published(root, ['docs/r1/PLAN.md', auth['path'], source['path'], side_rel])
+    artifacts = [auth['path'], source['path'], side_rel]
+    if p4_authority:
+        _verify_p4_published(root, artifacts)
+    else:
+        _verify_published(root, [_PLAN_PATH, *artifacts])
     index = json.loads(index_path.read_text())
     provenance = index.get('launch_provenance') or {}
     expected_pins = {
@@ -444,12 +494,12 @@ def sweep_sources(index: dict, index_path: Path, paper_root: Path, source_names:
 
 def sweep_replay_inputs(sweep: Path | str, *, paper_root: Path | str | None = None,
                         e1_summary: Path | str | None = None, source_names: dict | None = None,
-                        classification: Path | str | None = None) -> dict:
+                        classification: Path | str | None = None, p4_authority: bool = False) -> dict:
     """The validated replay inputs of a completed C3 label sweep (index, classification, sources, noise).
 
-    Shared by ``build_from_sweep`` and the Track P SFT prompt builder (``r1.c3.train.sft_data``), so both replay
-    exactly the same ledgers under exactly the same checks.  Returns ``{"index_path", "root", "index", "decision",
-    "specs", "source", "e1_summary", "noise"}``.
+    Shared by ``build_from_sweep`` and the Track P SFT prompt builder (``r1.c3.train.sft_data``). P.4 replay
+    compares its input decisions instead of requiring the entire PLAN to match. Returns ``{"index_path",
+    "root", "index", "decision", "specs", "source", "e1_summary", "noise"}``.
     """
     from r1.c3.analysis_guard import refuse_sealed, require_d8_confirmation, SWEEP1_INDEX_SHA, SWEEP1_INDEX_PATH
     refuse_sealed(sweep,paper_root,e1_summary,classification)
@@ -459,7 +509,10 @@ def sweep_replay_inputs(sweep: Path | str, *, paper_root: Path | str | None = No
             or _sha256(Path(index_path)) != SWEEP1_INDEX_SHA):
         require_d8_confirmation()
     index = json.loads(Path(index_path).read_text())
-    decision = evidence_classification(index_path, Path(root), Path(classification)) if classification else None
+    if p4_authority and not classification:
+        raise ValueError('P.4 data authority requires the Sweep-1 classification sidecar')
+    decision = evidence_classification(index_path, Path(root), Path(classification),
+                                       p4_authority=p4_authority) if classification else None
     specs = sweep_sources(index, Path(index_path), Path(root), source_names, decision)
     source = index.get("noise_source")
     if source is not None:

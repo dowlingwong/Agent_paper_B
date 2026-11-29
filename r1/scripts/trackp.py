@@ -327,7 +327,10 @@ def cmd_sft_data(args, cfg) -> dict:
         universe = None                    # the P3 split file's instances of the table's nodes (build_sft_data)
     # the sweep first: its resolution carries the R1-BX-D8 check for a sweep-2 index; then the table (guarded), then
     # the labels, bound to the same index and classification
-    inputs = D.sweep_replay_inputs(args.sweep, paper_root=args.paper_root, classification=args.classification)
+    inputs = D.sweep_replay_inputs(
+        args.sweep, paper_root=args.paper_root, classification=args.classification,
+        p4_authority=args.table_pin == "sweep1_v3" and args.label_sweep == "sweep1",
+    )
     index_sha = D._sha256(Path(inputs["index_path"]))
     class_sha = D._sha256(Path(args.classification)) if args.classification else None
     rows, files = SD.load_table(args.table, pins)

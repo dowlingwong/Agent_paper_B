@@ -35,18 +35,35 @@ after a task and check again every 30 minutes when idle.
 | Role | Model | Reasoning effort | Client and session |
 |---|---|---|---|
 | Coordinator | Claude Opus 5.5 | Session setting | Claude Code, `paperb-coordinator` |
-| Compute | DeepSeek Flash (`deepseek/deepseek-flash`) | Provider default | OpenCode, `paperb-compute` |
+| Compute | DeepSeek Flash (`deepseek/deepseek-flash`) | Provider default | DeepSeek Harness (`dsh` headless), `paperb-compute` |
 | Local / Implementer | GPT-6.2 Sol (`gpt-6.2-sol`) | High | Codex CLI signed in with ChatGPT, `paperb-local` |
 | Writer | GPT-6.2 Sol (`gpt-6.2-sol`) | High | Codex CLI signed in with ChatGPT, `paperb-writer` |
 | Design | Selected for each handoff | Session setting | Existing writer or coordinator workflow |
 
-Configure Claude Code sign-in, connect [DeepSeek in OpenCode](https://api-docs.deepseek.com/quick_start/agent_integrations/opencode/),
-and sign in with ChatGPT in Codex CLI before launching. `codex login status` shows the active sign-in method.
+Sign in to Claude Code and sign in with ChatGPT in Codex CLI before launching. `codex login status` shows the
+active sign-in method. Compute needs `dsh` and Node.js 24.9 or newer for the installed DSH version. On the Mac,
+the launcher finds Homebrew's `dsh` and uses the Node installed beside it.
+
+To use plain `dsh` commands from zsh, run `source tools/setup_dsh_shell.zsh` once from the checkout. This
+installs a `dsh` function in `.zshrc` that selects Homebrew Node for DSH. Run `dsh web` and configure
+`deepseek-official` in Models. The stock headless profile disables the credential store. The Compute launcher
+enables it so the worker can use the key saved in Models under the same `DSH_HOME`.
+
+To verify DSH after setup or an upgrade, run `python3 tools/start_workers.py --check-compute` from the
+checkout. It uses the worker's provider, model and credential patch for one read-only prompt and returns
+`DSH_OK` when the model responds. This check runs outside tmux and leaves the Compute queue and journal alone.
+
 For a handoff, `python3 tools/start_workers.py --stop-legacy` waits for the old Local and Writer turns and their
 subagents to finish, checks their worktrees are clean and panes detached, and exits both Claude workers. Start
 the replacements with `python3 tools/start_workers.py --role local --role writer`. The launcher reuses their
-worktrees. Use `--role compute` to start or retry Compute. Use `--compute-model`, `--local-model` or
-`--writer-model` to select the corresponding client's model ID.
+worktrees. Use `--compute-model`, `--local-model` or `--writer-model` to select the corresponding client's model ID.
+
+To switch a live Compute session to DSH, wait until the worker has reported its round and is idle, then press
+`Ctrl+C` in `paperb-compute` and detach. Start or retry Compute with
+`python3 tools/start_workers.py --role compute`. DSH first reconciles recorded and live remote jobs, then
+takes ready work. Detached jobs continue during the handoff. The pane should show `Compute dsh recovery`
+followed by `Compute dsh work`. If recovery stops with `MISSING_CREDENTIAL`, verify the saved DeepSeek key
+and use `--check-compute` before restarting.
 
 Use `tmux attach -t paperb-compute` from a normal terminal or `tmux switch-client -t paperb-compute` from inside
 tmux. Press `Ctrl-b` then `s` to switch sessions, or `Ctrl-b` then `d` to detach. A worker pane stays available

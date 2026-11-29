@@ -87,7 +87,7 @@ The repository carries the messages (R1-AUTONOMY):
 | writing and brainstorming | Codex GPT-6.2 Sol, high reasoning effort | `paperb-writer` in Codex CLI signed in with ChatGPT, working in a [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) checkout |
 | design | session assigned by the coordinator or author | design handoff in the existing writer workflow until a dedicated channel is set |
 | local worker | GPT-6.2 Sol, high reasoning effort | Codex CLI signed in with ChatGPT, `paperb-local` |
-| compute agent | DeepSeek Flash through OpenCode | `paperb-compute`, with SSH to the hosts in R1-AGENT-COMPUTE |
+| compute agent | DeepSeek Flash through DeepSeek Harness (`dsh` headless), R1-COMPUTE-DSH | `paperb-compute`, with SSH to the hosts in R1-AGENT-COMPUTE |
 
 A new session of any role starts by reading this file, its `SOUL.md`, `PAPER_B_PLAN.md`, `COMPUTE.md`, and the PLAN
 §10 sections dated after the plan file's "as of" line.
