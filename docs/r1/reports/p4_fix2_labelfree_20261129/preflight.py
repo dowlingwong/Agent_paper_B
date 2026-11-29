@@ -140,7 +140,7 @@ def main() -> int:
     sys.path.insert(0, str(repo))
     sys.path.insert(0, str(repo / "r1" / "scripts" / "htcondor" / "trackp_p4"))
     import p4_lib  # noqa: E402
-    import trackp as trackp_mod  # noqa: E402  (fixed code)
+    from r1.scripts import trackp as trackp_mod  # noqa: E402  (fixed code)
     from r1.c3 import dataset as fixed_dataset  # noqa: E402
     from r1.c3.train import sft_data as SD  # noqa: E402
 
