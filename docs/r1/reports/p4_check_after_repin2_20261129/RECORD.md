@@ -102,7 +102,7 @@ R1-P4-GUARD-FIX-2 no `main` freeze is needed for P.4 runs.
 
 | File | Content |
 |---|---|
-| `captures/p4_switch_check.log` | raw check stdout, including `EXIT=0` |
+| `captures/p4_switch_check.txt` | raw check stdout, including the command, UTC stamp and `EXIT=0` |
 | `captures/p4_switch_check.json` | the JSON verdict above |
 | `captures/STAGE_MANIFEST.json` | the staged manifest |
 | `captures/note_and_spec_sha256.txt` | published note and spec hashes |
