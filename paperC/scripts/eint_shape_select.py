@@ -34,6 +34,11 @@ def main() -> int:
         summary[result_path.parent.name] = {
             "context": key[0], "packed": key[1], "repeat": key[2],
             "peak_reserved_bytes": receipt.get("whole_process_peak_reserved_bytes"),
+            "gpu_uuid": receipt.get("gpu_uuid"),
+            "allocator_cap_bytes": receipt.get("allocator_cap_bytes"),
+            "seed": receipt.get("seed"),
+            "brief_sha256": receipt.get("brief_sha256"),
+            "binding_receipt_sha256": receipt.get("binding_receipt_sha256"),
             "result_sha256": sha256_file(result_path),
         }
     commits = {receipt.get("paper_commit") for receipt in receipts.values()}

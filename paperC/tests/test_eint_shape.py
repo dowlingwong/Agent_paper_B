@@ -13,12 +13,14 @@ def receipt(peak, *, digest="a" * 64, status="complete", gpu="GPU-test", paper=S
         "allocator_cap_bytes": S.CAP_18GIB,
         "gpu_uuid": gpu,
         "status": status,
+        "brief_sha256": "c" * 64,
+        "binding_receipt_sha256": "d" * 64,
         "trained_tokens": 2 * S.TARGETS_PER_UPDATE,
         "whole_process_peak_reserved_bytes": peak,
         "steps": [
-            {"loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest,
+            {"update": 1, "loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest,
              "peak_reserved_bytes": peak},
-            {"loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest,
+            {"update": 2, "loss_tokens": S.TARGETS_PER_UPDATE, "max_rows": 4, "target_sha256": digest,
              "peak_reserved_bytes": peak},
         ],
     }
@@ -107,6 +109,21 @@ def test_different_target_digest_is_refused():
     receipts = sweep()
     receipts[(1024, True, 2)]["steps"][1]["target_sha256"] = "b" * 64
     with pytest.raises(ValueError, match="target digest differs"):
+        S.select_shape(receipts)
+
+
+def test_wrong_update_number_is_refused():
+    receipts = sweep()
+    receipts[(1536, False, 2)]["steps"][1]["update"] = 1
+    with pytest.raises(ValueError, match="wrong update number"):
+        S.select_shape(receipts)
+
+
+def test_zero_step_peak_is_refused():
+    receipts = sweep()
+    set_peak(receipts[(1536, False, 2)], 0)
+    receipts[(1536, False, 2)]["whole_process_peak_reserved_bytes"] = 1200 * S.MIB
+    with pytest.raises(ValueError, match="no reserved peak"):
         S.select_shape(receipts)
 
 

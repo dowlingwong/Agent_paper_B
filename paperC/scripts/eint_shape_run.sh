@@ -22,7 +22,9 @@ DRIVER="$HERE/eint_shape_probe.py"
 [ -f "$DRIVER" ] || { echo "STOP: driver is absent" >&2; exit 2; }
 mkdir -p "$OUTROOT" || exit 2
 cp "$0" "$OUTROOT/eint_shape_run.sh" || exit 2
-LOCK="/data1/zli538/r1_locks/gpu${GPU_INDEX}.lock"
+LOCK_ROOT=${EINT_LOCK_ROOT:-/data1/zli538/r1_locks}
+mkdir -p "$LOCK_ROOT" || exit 2
+LOCK="$LOCK_ROOT/gpu${GPU_INDEX}.lock"
 exec 9>"$LOCK"
 flock -n 9 || { echo "STOP: the canonical GPU lease is held: $LOCK" >&2; exit 2; }
 {
@@ -50,9 +52,9 @@ empty_card() {
 run_one() {
   local tag=$1 context=$2 packed=$3 repeat=$4 dir="$OUTROOT/$1" pid sampler rc
   local -a extra=(--brief "$BRIEF" --binding-receipt "$BINDING")
-  mkdir "$dir" || return 3
+  mkdir "$dir" || return 6
   empty_card "$tag" "$dir" || return 2
-  "$PYTHON" -m pip freeze > "$dir/env-freeze.txt" 2> "$dir/env-freeze-errors.txt" || return 3
+  "$PYTHON" -m pip freeze > "$dir/env-freeze.txt" 2> "$dir/env-freeze-errors.txt" || return 6
   CUDA_VISIBLE_DEVICES="$GPU_UUID" PYTHONPATH="$PAPER:$PAPER/paperC/src" EINT_LEASE_JSON="$OUTROOT/lease.json" \
     "$PYTHON" -B "$DRIVER" --paper "$PAPER" --data "$DATA" --out "$dir" --context "$context" \
     --packed "$packed" --cap-bytes "$CAP" --gpu-uuid "$GPU_UUID" --kind "$KIND" --tag "$tag" --repeat "$repeat" \
@@ -93,17 +95,31 @@ else
   cases="512:0:0:confirm-baseline 512:1:0:confirm-A $B_CONTEXT:0:0:confirm-B $B_CONTEXT:1:0:confirm-A+B"
 fi
 FAILED=0
+: > "$OUTROOT/cases-complete.txt"
+: > "$OUTROOT/oom-cases.txt"
 for item in $cases; do
   IFS=: read -r context packed repeat tag <<< "$item"
   run_one "$tag" "$context" "$packed" "$repeat"
   rc=$?
-  if [ "$rc" -ne 0 ]; then
-    printf '%s rc=%s\n' "$tag" "$rc" > "$OUTROOT/MEASUREMENT_STOP.txt"
-    FAILED=1
-    break
+  if [ "$rc" -eq 0 ]; then
+    printf '%s\n' "$tag" >> "$OUTROOT/cases-complete.txt"
+    continue
   fi
+  # In confirm mode a probe OOM (rc 3) is an expected feasibility outcome, not an
+  # infrastructure loss: record it and still run the remaining cells, including A+B.
+  if [ "$KIND" = confirm ] && [ "$rc" -eq 3 ] && [ -f "$OUTROOT/$tag/result.json" ]; then
+    printf '%s\n' "$tag" >> "$OUTROOT/cases-complete.txt"
+    printf '%s\n' "$tag" >> "$OUTROOT/oom-cases.txt"
+    continue
+  fi
+  printf '%s rc=%s\n' "$tag" "$rc" > "$OUTROOT/MEASUREMENT_STOP.txt"
+  FAILED=1
+  break
 done
 date -u +%FT%TZ > "$OUTROOT/lease-released-utc.txt" || { echo "STOP: lease release record failed" >&2; exit 5; }
+if [ "$KIND" = confirm ] && [ "$FAILED" -eq 0 ]; then
+  printf 'four confirmations attempted; oom=%s\n' "$(wc -l < "$OUTROOT/oom-cases.txt")" > "$OUTROOT/CONFIRMATION_COMPLETE.txt"
+fi
 (cd "$OUTROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) \
   || { echo "STOP: top-level seal failed" >&2; exit 5; }
 exit "$FAILED"

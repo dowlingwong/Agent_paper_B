@@ -38,7 +38,7 @@ def _check_receipts(receipts: dict[tuple[int, bool, int], dict]) -> None:
         missing = sorted(expected - set(receipts))
         extra = sorted(set(receipts) - expected)
         raise ValueError(f"sweep receipts differ from the 16 required shapes; missing={missing} extra={extra}")
-    digests, gpu_uuids = {}, set()
+    digests, gpu_uuids, briefs, bindings = {}, set(), set(), set()
     for key, receipt in receipts.items():
         if receipt.get("kind") != "sweep":
             raise ValueError(f"{key}: receipt is not a sweep attempt")
@@ -59,10 +59,14 @@ def _check_receipts(receipts: dict[tuple[int, bool, int], dict]) -> None:
             raise ValueError(f"{key}: sweep receipt lacks two update records")
         step_peaks = []
         for index, step in enumerate(steps, 1):
+            if int(step.get("update", 0)) != index:
+                raise ValueError(f"{key}: step {index} has the wrong update number")
             if int(step.get("loss_tokens", -1)) != TARGETS_PER_UPDATE:
                 raise ValueError(f"{key}: update {index} did not use 8,192 targets")
             if int(step.get("max_rows", 0)) != 4:
                 raise ValueError(f"{key}: update {index} did not reach four rows")
+            if int(step.get("peak_reserved_bytes", 0)) <= 0:
+                raise ValueError(f"{key}: update {index} has no reserved peak")
             digest = step.get("target_sha256")
             if not isinstance(digest, str) or len(digest) != 64:
                 raise ValueError(f"{key}: update {index} has no ordered target digest")
@@ -75,11 +79,17 @@ def _check_receipts(receipts: dict[tuple[int, bool, int], dict]) -> None:
         if not isinstance(gpu, str) or not gpu.startswith("GPU-"):
             raise ValueError(f"{key}: sweep receipt has no GPU UUID")
         gpu_uuids.add(gpu)
+        briefs.add(receipt.get("brief_sha256"))
+        bindings.add(receipt.get("binding_receipt_sha256"))
     for index, values in digests.items():
         if len(values) != 1:
             raise ValueError(f"update {index} target digest differs across contexts or packing flags")
     if len(gpu_uuids) != 1:
         raise ValueError("sweep receipts were measured on different GPU UUIDs")
+    if len(briefs) != 1 or None in briefs:
+        raise ValueError("sweep receipts do not share one design brief")
+    if len(bindings) != 1 or None in bindings:
+        raise ValueError("sweep receipts do not share one staging receipt")
 
 
 def select_shape(receipts: dict[tuple[int, bool, int], dict]) -> dict:

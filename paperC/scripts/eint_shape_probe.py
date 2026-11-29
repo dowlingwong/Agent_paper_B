@@ -257,7 +257,10 @@ def run(args: argparse.Namespace) -> int:
     except torch.OutOfMemoryError as exc:
         current_allocated, current_reserved = cuda_peaks()
         if current_reserved is not None:
-            result["failed_update"] = len(result["steps"]) + 1
+            if result.get("init_peak_reserved_bytes") is None:
+                result["failed_stage"] = "initialization"
+            else:
+                result["failed_update"] = len(result["steps"]) + 1
             result["failed_update_peak_allocated_bytes"] = current_allocated
             result["failed_update_peak_reserved_bytes"] = current_reserved
             reserved = [current_reserved, int(result.get("init_peak_reserved_bytes", 0))]
@@ -272,7 +275,10 @@ def run(args: argparse.Namespace) -> int:
     except Exception as exc:
         current_allocated, current_reserved = cuda_peaks()
         if current_reserved is not None and "whole_process_peak_reserved_bytes" not in result:
-            result["failed_update"] = len(result["steps"]) + 1
+            if result.get("init_peak_reserved_bytes") is None:
+                result["failed_stage"] = "setup"
+            else:
+                result["failed_update"] = len(result["steps"]) + 1
             result["failed_update_peak_allocated_bytes"] = current_allocated
             result["failed_update_peak_reserved_bytes"] = current_reserved
             reserved = [current_reserved, int(result.get("init_peak_reserved_bytes", 0))]
