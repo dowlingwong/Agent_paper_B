@@ -1,0 +1,2 @@
+3.11.12 (main, Apr  9 2025, 04:04:00) [Clang 20.1.0 ]
+/data1/zli538/paperb_d3a_20261129/venv/bin/python

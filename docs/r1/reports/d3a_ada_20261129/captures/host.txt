@@ -1,0 +1,8 @@
+# Ada environment captures 2026-11-29T01:45:57Z
+ucrtasl
+Linux ucrtasl 5.15.0-151-generic #161-Ubuntu SMP Tue Jul 22 14:25:40 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+zli538
+96
+               total        used        free      shared  buff/cache   available
+Mem:             503          78          11          10         413         411
+/dev/sda1       7.0T  4.8T  1.9T  72% /data1
