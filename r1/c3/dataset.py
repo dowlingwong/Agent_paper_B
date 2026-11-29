@@ -219,19 +219,51 @@ def _safe_relative(root: Path, value: str) -> Path:
     return result
 
 
+# Source label block at the signed sweep-1 freeze basis (3024db3f). Check its tree entry only.
+P4_SOURCE_LABEL_BLOCK = 'docs/r1/reports/b2_audit_20261119/label_block.jsonl'
+P4_SOURCE_LABEL_BLOB = '8f517f7abc66df04253f08f90d7459943dec737c'
+
+
 def _verify_published(root: Path, paths: list[str], *, p4_plan_additions: bool = False) -> None:
     """Require published authority bytes, allowing P.4's additions-only PLAN update."""
     def git(*args):
         return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.DEVNULL, timeout=30)
-    remote = git('ls-remote', 'origin', 'refs/heads/main').decode().split()[0]
-    if git('rev-parse', 'refs/remotes/origin/main').decode().strip() != remote:
-        raise ValueError('origin/main is stale or missing; fetch before evidence use')
+
+    if p4_plan_additions:
+        try:
+            advertised = git('ls-remote', '--exit-code', '--refs', 'origin', 'refs/heads/main')
+            main = re.fullmatch(rb'([0-9a-f]{40}|[0-9a-f]{64})\trefs/heads/main\n', advertised)
+            if main is None:
+                raise ValueError('P.4 origin did not advertise a unique main commit')
+            remote = main[1].decode('ascii')
+            # Fetch the advertised snapshot without sharing FETCH_HEAD or moving any local refs.
+            git('fetch', '--no-tags', '--no-recurse-submodules', '--no-write-fetch-head',
+                '--refmap=', 'origin', remote)
+        except (subprocess.SubprocessError, OSError) as exc:
+            raise ValueError('P.4 could not fetch published origin/main') from exc
+        expected = f'100644 blob {P4_SOURCE_LABEL_BLOB}\t{P4_SOURCE_LABEL_BLOCK}\n'.encode()
+        try:
+            source_entries = [git('ls-tree', commit, '--', P4_SOURCE_LABEL_BLOCK) for commit in ('HEAD', remote)]
+        except (subprocess.SubprocessError, OSError) as exc:
+            raise ValueError('could not check the P.4 source label block identity') from exc
+        if any(entry != expected for entry in source_entries):
+            raise ValueError('P.4 source label block differs from the signed freeze in the checkout or published main')
+    else:
+        remote = git('ls-remote', 'origin', 'refs/heads/main').decode().split()[0]
+        if git('rev-parse', 'refs/remotes/origin/main').decode().strip() != remote:
+            raise ValueError('origin/main is stale or missing; fetch before evidence use')
+
     for rel in paths:
-        published = git('show', f'{remote}:{rel}')
-        local = _safe_relative(root, rel).read_bytes()
-        if p4_plan_additions and rel == 'docs/r1/PLAN.md':
-            if local != git('show', f'HEAD:{rel}'):
+        try:
+            published = git('show', f'{remote}:{rel}')
+            local = _safe_relative(root, rel).read_bytes()
+            if p4_plan_additions and local != git('show', f'HEAD:{rel}'):
                 raise ValueError(f'working copy differs from the P.4 checkout pin: {rel}')
+        except (subprocess.SubprocessError, OSError) as exc:
+            if not p4_plan_additions:
+                raise
+            raise ValueError(f'could not read P.4 authority in checkout or published origin/main: {rel}') from exc
+        if p4_plan_additions and rel == 'docs/r1/PLAN.md':
             # Each match consumes a line, preserving order, multiplicity, and line endings.
             published_lines = io.BytesIO(published)
             if not all(line in published_lines for line in io.BytesIO(local)):
@@ -275,7 +307,7 @@ def _verify_original_blobs(root: Path, index: dict, entries: list[dict]) -> None
 
 
 def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Path, *,
-                            p4_plan_additions: bool = False) -> dict:
+                            p4_plan_additions: bool = False, p4_label_freeze: Path | str | None = None) -> dict:
     """Resolve the author's exact immutable classification, never rewrite native records."""
     refuse_sealed(index_path, paper_root, sidecar_path)
     root = Path(paper_root).resolve()
@@ -298,8 +330,17 @@ def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Pa
     rows = (root / 'docs/r1/PLAN.md').read_text().splitlines()
     if not any(line.startswith('| R1-SWEEP1-CLASSIFY ') and all(x in line for x in required) for line in rows):
         raise ValueError('matching author PLAN classification row missing')
-    _verify_published(root, ['docs/r1/PLAN.md', auth['path'], source['path'], side_rel],
-                      p4_plan_additions=p4_plan_additions)
+    authority = ['docs/r1/PLAN.md', auth['path'], source['path'], side_rel]
+    if p4_label_freeze is not None:
+        freeze = Path(p4_label_freeze).absolute()
+        if (not p4_plan_additions or not freeze.is_relative_to(root)
+                or not re.fullmatch(r'docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_\d{8}\.md',
+                                    freeze.relative_to(root).as_posix())
+                or freeze.resolve() != freeze):
+            raise ValueError('P.4 label freeze must be the canonical sweep-1 freeze path in the paper checkout')
+        refuse_sealed(freeze)
+        authority.append(str(freeze.relative_to(root)))
+    _verify_published(root, authority, p4_plan_additions=p4_plan_additions)
     index = json.loads(index_path.read_text())
     provenance = index.get('launch_provenance') or {}
     expected_pins = {
@@ -456,7 +497,8 @@ def sweep_sources(index: dict, index_path: Path, paper_root: Path, source_names:
 
 def sweep_replay_inputs(sweep: Path | str, *, paper_root: Path | str | None = None,
                         e1_summary: Path | str | None = None, source_names: dict | None = None,
-                        classification: Path | str | None = None, p4_plan_additions: bool = False) -> dict:
+                        classification: Path | str | None = None, p4_plan_additions: bool = False,
+                        p4_label_freeze: Path | str | None = None) -> dict:
     """The validated replay inputs of a completed C3 label sweep (index, classification, sources, noise).
 
     Shared by ``build_from_sweep`` and the Track P SFT prompt builder (``r1.c3.train.sft_data``), so both replay
@@ -473,7 +515,8 @@ def sweep_replay_inputs(sweep: Path | str, *, paper_root: Path | str | None = No
         require_d8_confirmation()
     index = json.loads(Path(index_path).read_text())
     decision = evidence_classification(index_path, Path(root), Path(classification),
-                                       p4_plan_additions=p4_plan_additions) if classification else None
+                                       p4_plan_additions=p4_plan_additions,
+                                       p4_label_freeze=p4_label_freeze) if classification else None
     specs = sweep_sources(index, Path(index_path), Path(root), source_names, decision)
     source = index.get("noise_source")
     if source is not None:
