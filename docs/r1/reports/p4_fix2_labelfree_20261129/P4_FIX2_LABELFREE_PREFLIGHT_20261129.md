@@ -42,7 +42,7 @@ guard for its own reason.
 | Item | Value |
 |---|---|
 | Host / account | `ucrtasl` (Ada), uid 1008, `zli538` |
-| GPU | card 2, `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`; empty at start and end; per-card lease `gpu2.lock` acquired 13:53:58Z (card 4 was busy with another user's process, `jzhan744`) |
+| GPU | card 2, `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`; empty at start and end; per-card lease `gpu2.lock` acquired 13:53:58Z |
 | Fixed code | `421559da` |
 | Spec | `r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json`, sha256 `459f799b3d1265f1c5867d58e5eb12999f9e728ed9f25d0a17ea2985fff8d8fa` |
 | Ada host config | `r1/scripts/configs/trackp_ada_v1.json`, sha256 `bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908` |
@@ -77,9 +77,9 @@ Each failed attempt is an engineering iteration, not an outcome; none read a lab
 
 The first independent review of `-f` returned **NOT ACCEPTED** with this blocking finding; its
 review branch is `compute/20261129-15-p4-fix2-review`. The `-g` driver fixes it (commit
-`5b528429`), and the earlier `-f` captures are not evidence for the freeze case. Driver fixes on
-the deliverable branch: `ed7b0100`, `d74fcb76`, `609b1951`, `20c632fa`, `e422cc08`, `62dc77fa`,
-`5b528429`. The `-g` driver sha256 is
+`5b528429`), and the earlier `-f` captures are not evidence for the freeze case. Driver commits on the
+deliverable branch: `ed7b0100` (initial driver), `d74fcb76`, `609b1951`, `20c632fa`, `e422cc08`,
+`62dc77fa`, `5b528429`. The `-g` driver sha256 is
 `e6cfcfc599afd93e9d5111b881c41b64cfc2d491466f4c117d3298f1e13dd0c1`.
 
 ## Captures
