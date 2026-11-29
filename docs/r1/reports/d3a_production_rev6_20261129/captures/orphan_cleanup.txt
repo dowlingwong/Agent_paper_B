@@ -1,0 +1,7 @@
+utc=2026-11-28T23:53:00Z
+Stopped five orphaned fake_llama.py endpoint-guard test servers left by earlier
+test runs; each was pinned to CPUs 16-31 and had PPID 1 (no canonical GPU lease,
+no campaign/audit output):
+  1709189, 1709660, 1710187, 1736507, 1737106
+after SIGTERM: ps -p <the five PIDs> -> no rows (exit 1).
+These were test-only processes; no other user's process was touched.

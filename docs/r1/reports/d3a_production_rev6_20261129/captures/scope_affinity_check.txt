@@ -1,0 +1,10 @@
+$ bash scope_affinity_check.sh
+Running scope as unit: run-r3921d28701284697842dd68521bc0201.scope
+parent_pid=1873081
+parent_cgroup=/user.slice/user-1008.slice/user@1008.service/app.slice/run-r3921d28701284697842dd68521bc0201.scope
+parent_memory_max=21474836480
+parent_cpus=16-31
+child_pid=1873082
+child_cgroup=/user.slice/user-1008.slice/user@1008.service/app.slice/run-r3921d28701284697842dd68521bc0201.scope
+child_cpus=16-31
+rc=0
