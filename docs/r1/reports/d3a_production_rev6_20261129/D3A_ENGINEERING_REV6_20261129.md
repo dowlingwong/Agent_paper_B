@@ -90,7 +90,7 @@ digest per row. The records' `remote_dir` is the accepted driver's unchanged wor
 `manifest.json`; `captures/render_records.txt` shows byte-identical hashes before and after a
 regeneration.
 
-`run_id_ledger.json` (sha256 `72a1e6e5…`, schema `r1_d3_production_run_id_ledger/v2`) records the
+`run_id_ledger.json` (sha256 `b5b601ed…`, schema `r1_d3_production_run_id_ledger/v2`) records the
 engineering run id in `state: engineering_unused`, `used_by: []`, with the host and record checks.
 Its `production_run_id` is `null` and its binding line names P9; the reserved production id itself is
 not written in the ledger or anywhere else in this record. No host run directory matching
