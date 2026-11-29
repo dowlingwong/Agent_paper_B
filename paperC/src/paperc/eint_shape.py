@@ -87,8 +87,9 @@ def select_shape(receipts: dict[tuple[int, bool, int], dict]) -> dict:
 
     ``receipts`` is keyed by ``(context, packed, repeat)`` and must hold both repeats of all four
     contexts in packed and unpacked form.  The returned mapping records both the differential
-    candidate and the near-cap calibration; ``common_cap_bytes`` is the cap the four confirmation
-    attempts use (the near-cap value when it satisfies the brief's conditions).
+    candidate and the near-cap calibration.  The cap is differential-first: ``common_cap_bytes`` is
+    the differential cap when a context separates, and the near-cap value only when no context
+    separates and the near-cap conditions hold.
     """
     _check_receipts(receipts)
 

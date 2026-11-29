@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 
+import numpy as np
 import torch
 
 from paperc import eint_batches as E
@@ -38,6 +39,24 @@ def sha256_file(path: Path) -> str:
 
 def git(root: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(root), *args], text=True, timeout=60).strip()
+
+
+def state_dict_digest(model) -> str:
+    """Match the staging block's seeded-initial-weights digest."""
+    digest = hashlib.sha256()
+    for name, tensor in sorted(model.state_dict().items()):
+        array = np.asarray(tensor.detach().cpu(), dtype="<f4", order="C")
+        digest.update(json.dumps([name, list(array.shape)], separators=(",", ":")).encode())
+        digest.update(b"\n")
+        digest.update(array.tobytes())
+    return digest.hexdigest()
+
+
+def cuda_peaks():
+    try:
+        return int(torch.cuda.max_memory_allocated(0)), int(torch.cuda.max_memory_reserved(0))
+    except Exception:
+        return None, None
 
 
 def nvidia_smi(gpu_uuid: str, query: str) -> str:
@@ -67,7 +86,11 @@ def run(args: argparse.Namespace) -> int:
     data = Path(args.data).resolve()
     out = Path(args.out).resolve()
     if out.exists():
-        allowed = {"foreign-before.txt", "foreign-before-errors.txt", "env-freeze.txt"}
+        # Launcher bookkeeping exists before the probe starts; the probe's own outputs
+        # (result.json, BRIEF.md, eint_shape_probe.py) are never accepted as pre-existing.
+        allowed = {"foreign-before.txt", "foreign-before-errors.txt", "env-freeze.txt",
+                   "env-freeze-errors.txt", "stdout.txt", "stderr.txt", "runner-pid.txt",
+                   "process-memory.txt", "process-memory-errors.txt", "device-memory.txt"}
         present = {entry.name for entry in out.iterdir()}
         if (out / "result.json").exists() or present - allowed:
             print(f"STOP: output directory is not a fresh attempt: {out}", file=sys.stderr)
@@ -164,13 +187,26 @@ def run(args: argparse.Namespace) -> int:
                          "memory_total_bytes": total, "torch_name": name,
                          "cap_fraction": cap / total}
         E.verify_data(data)
+        validation_segments, = E.updates(
+            E.documents(data, split="validation", seed=SEED), context=512,
+            tokens_per_update=65_536, steps=1)
+        validation_digest = hashlib.sha256()
+        E.add_targets(validation_digest, validation_segments)
+        if validation_digest.hexdigest() != result["validation_target_sha256"]:
+            raise ValueError("the validation targets differ from the staging receipt")
+        result["validation_target_sha256"] = validation_digest.hexdigest()
 
         torch.cuda.set_per_process_memory_fraction(cap / total, 0)
         torch.cuda.reset_peak_memory_stats(0)
         device = torch.device("cuda", 0)
         context, packed = int(args.context), bool(args.packed)
         torch.manual_seed(SEED)
-        model = C.Model().to(device)
+        model = C.Model()
+        initial_digest = state_dict_digest(model)
+        if initial_digest != result["initial_weights_sha256"]:
+            raise ValueError("the seeded initial weights differ from the staging receipt")
+        result["initial_weights_sha256"] = initial_digest
+        model = model.to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
         torch.cuda.synchronize()
         init_allocated = int(torch.cuda.max_memory_allocated(0))
@@ -219,15 +255,32 @@ def run(args: argparse.Namespace) -> int:
         result["exit_code"] = 0
         return 0
     except torch.OutOfMemoryError as exc:
-        peaks = [int(step["peak_reserved_bytes"]) for step in result["steps"]]
-        allocated = [int(step["peak_allocated_bytes"]) for step in result["steps"]]
-        if result.get("init_peak_reserved_bytes") is not None:
-            result["whole_process_peak_reserved_bytes"] = max([result["init_peak_reserved_bytes"], *peaks])
-            result["whole_process_peak_allocated_bytes"] = max([result["init_peak_allocated_bytes"], *allocated])
+        current_allocated, current_reserved = cuda_peaks()
+        if current_reserved is not None:
+            result["failed_update"] = len(result["steps"]) + 1
+            result["failed_update_peak_allocated_bytes"] = current_allocated
+            result["failed_update_peak_reserved_bytes"] = current_reserved
+            reserved = [current_reserved, int(result.get("init_peak_reserved_bytes", 0))]
+            allocated = [current_allocated, int(result.get("init_peak_allocated_bytes", 0))]
+            reserved += [int(step["peak_reserved_bytes"]) for step in result["steps"]]
+            allocated += [int(step["peak_allocated_bytes"]) for step in result["steps"]]
+            result["whole_process_peak_reserved_bytes"] = max(reserved)
+            result["whole_process_peak_allocated_bytes"] = max(allocated)
         result.update(status="out_of_memory", failure="OutOfMemoryError", exit_code=3,
                       failure_message=str(exc)[:500])
         return 3
     except Exception as exc:
+        current_allocated, current_reserved = cuda_peaks()
+        if current_reserved is not None and "whole_process_peak_reserved_bytes" not in result:
+            result["failed_update"] = len(result["steps"]) + 1
+            result["failed_update_peak_allocated_bytes"] = current_allocated
+            result["failed_update_peak_reserved_bytes"] = current_reserved
+            reserved = [current_reserved, int(result.get("init_peak_reserved_bytes", 0))]
+            allocated = [current_allocated, int(result.get("init_peak_allocated_bytes", 0))]
+            reserved += [int(step["peak_reserved_bytes"]) for step in result["steps"]]
+            allocated += [int(step["peak_allocated_bytes"]) for step in result["steps"]]
+            result["whole_process_peak_reserved_bytes"] = max(reserved)
+            result["whole_process_peak_allocated_bytes"] = max(allocated)
         result.update(status="failed", failure=type(exc).__name__, exit_code=4,
                       failure_message=str(exc)[:500])
         return 4

@@ -9,7 +9,7 @@ set -uo pipefail
 KIND=${1:-}; PAPER=${2:-}; DATA=${3:-}; OUTROOT=${4:-}; GPU_INDEX=${5:-}; GPU_UUID=${6:-}
 CAP=${7:-}; PYTHON=${8:-}
 if [ "$KIND" = sweep ]; then BRIEF=${9:-}; BINDING=${10:-}; B_CONTEXT=; else B_CONTEXT=${9:-}; BRIEF=${10:-}; BINDING=${11:-}; fi
-case "$KIND" in sweep|confirm) ;; *) echo "usage: $0 sweep|confirm <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> [b-context]" >&2; exit 2 ;; esac
+case "$KIND" in sweep|confirm) ;; *) echo "usage: $0 sweep <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> <brief> <binding-receipt> | confirm ... <b-context> <brief> <binding-receipt>" >&2; exit 2 ;; esac
 [ -n "$PAPER" ] && [ -n "$DATA" ] && [ -n "$OUTROOT" ] && [ -n "$GPU_INDEX" ] && [ -n "$GPU_UUID" ] && [ -n "$CAP" ] && [ -n "$PYTHON" ] || {
   echo "STOP: missing argument" >&2; exit 2; }
 [ "$KIND" = confirm ] && { [ -n "$B_CONTEXT" ] || { echo "STOP: confirm needs the selected context" >&2; exit 2; }; }
@@ -75,10 +75,10 @@ run_one() {
   sampler=$!
   wait "$pid"; rc=$?
   wait "$sampler" 2>/dev/null || true
-  printf '%s\n' "$rc" > "$dir/exit-code.txt"
-  date -u +%FT%TZ > "$dir/finished-utc.txt"
+  printf '%s\n' "$rc" > "$dir/exit-code.txt" || { echo "STOP: exit record failed" >&2; return 5; }
+  date -u +%FT%TZ > "$dir/finished-utc.txt" || { echo "STOP: finish record failed" >&2; return 5; }
   nvidia-smi -i "$GPU_UUID" --query-compute-apps=pid,used_memory --format=csv,noheader,nounits \
-    > "$dir/after.txt" 2> "$dir/after-errors.txt"
+    > "$dir/after.txt" 2> "$dir/after-errors.txt" || true
   (cd "$dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) \
     || { echo "STOP: attempt seal failed in $dir" >&2; return 5; }
   return "$rc"
@@ -103,7 +103,7 @@ for item in $cases; do
     break
   fi
 done
-date -u +%FT%TZ > "$OUTROOT/lease-released-utc.txt"
+date -u +%FT%TZ > "$OUTROOT/lease-released-utc.txt" || { echo "STOP: lease release record failed" >&2; exit 5; }
 (cd "$OUTROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS) \
   || { echo "STOP: top-level seal failed" >&2; exit 5; }
 exit "$FAILED"
