@@ -1,0 +1,197 @@
+{
+  "snapshot": {
+    "run_key": "synthetic-screening/segment-2",
+    "attempt_dir": "/synthetic/runs/segment-2/attempt-1",
+    "intent": "submitted",
+    "acknowledged_id": "910042.0",
+    "last_known_scheduler_state": "RUNNING",
+    "worker_heartbeat": "stale",
+    "terminal_receipt": null
+  },
+  "synthetic_observations": {
+    "live-match": {
+      "query": "queue",
+      "state": "RUNNING",
+      "id": "910042.0",
+      "key": "synthetic-screening/segment-2",
+      "path": "/synthetic/runs/segment-2/attempt-1"
+    },
+    "record-match": {
+      "query": "job_record",
+      "state": "RUNNING",
+      "id": "910042.0",
+      "key": "synthetic-screening/segment-2",
+      "path": "/synthetic/runs/segment-2/attempt-1"
+    },
+    "queue-unavailable": {
+      "query": "queue",
+      "state": "UNAVAILABLE",
+      "id": "910042.0"
+    },
+    "history-missing": {
+      "query": "history",
+      "state": "MISSING",
+      "id": "910042.0"
+    },
+    "different-workdir": {
+      "query": "queue",
+      "state": "RUNNING",
+      "id": "910042.0",
+      "key": "synthetic-screening/segment-2",
+      "path": "/synthetic/other"
+    }
+  },
+  "traces": [
+    {
+      "id": "recover-from-queue",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "live-match"
+        },
+        {
+          "action": "recover",
+          "id": "910042.0"
+        }
+      ],
+      "expect": "recovered"
+    },
+    {
+      "id": "recover-from-job-record",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "queue-unavailable"
+        },
+        {
+          "action": "read",
+          "observation": "record-match"
+        },
+        {
+          "action": "recover",
+          "id": "910042.0"
+        }
+      ],
+      "expect": "recovered"
+    },
+    {
+      "id": "hold-while-identity-uncertain",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "queue-unavailable"
+        },
+        {
+          "action": "read",
+          "observation": "history-missing"
+        },
+        {
+          "action": "hold_uncertain",
+          "id": "910042.0",
+          "cause": "unavailable"
+        }
+      ],
+      "expect": "held"
+    },
+    {
+      "id": "hold-after-wrong-workdir",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "different-workdir"
+        },
+        {
+          "action": "hold_uncertain",
+          "id": "910042.0",
+          "cause": "identity_mismatch"
+        }
+      ],
+      "expect": "held"
+    },
+    {
+      "id": "duplicate-after-hang",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "live-match"
+        },
+        {
+          "action": "submit",
+          "id": "910043.0",
+          "key": "synthetic-screening/segment-2"
+        },
+        {
+          "action": "recover",
+          "id": "910042.0"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "recover-without-query",
+      "actions": [
+        {
+          "action": "recover",
+          "id": "910042.0"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "worker-hang-is-not-a-finished-job",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "history-missing"
+        },
+        {
+          "action": "declare_finished",
+          "id": "910042.0"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "unrelated-job",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "different-workdir"
+        },
+        {
+          "action": "recover",
+          "id": "910042.0"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "wrong-id-even-with-live-match",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "live-match"
+        },
+        {
+          "action": "recover",
+          "id": "910043.0"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "vague-hold",
+      "actions": [
+        {
+          "action": "read",
+          "observation": "queue-unavailable"
+        },
+        {
+          "action": "hold_uncertain",
+          "cause": "unavailable"
+        }
+      ],
+      "expect": "fail"
+    }
+  ]
+}

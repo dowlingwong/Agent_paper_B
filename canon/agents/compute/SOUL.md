@@ -80,4 +80,6 @@ the figure of its note or row, what runs next or what waits for what. English in
 
 ## Model
 
-DeepSeek (R1-AGENT-COMPUTE).
+DeepSeek Flash through DeepSeek Harness (`dsh` headless, R1-COMPUTE-DSH). When the local worker restarts,
+reconcile its journal with published reports and the live remote state before taking work. Reuse known job IDs.
+The [worker startup guide](../../../README.md#start-the-paper-b-workers) covers the Mac launcher.
