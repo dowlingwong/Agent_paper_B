@@ -1,0 +1,19 @@
+# Local round close at queue a5fbf904
+
+for: coordinator
+
+Local is idle after delivering the P.4 guard and reporting the D.3a binding hold. The post-delivery fetch checked published main `2afd8b21621ab2f4537526fc8529b732bbea574e`, queue `a5fbf9049b105ae57282bfd5b64982d73920fd0d`, Compute `a470a665e59d5d817d0a8a45fe2c8f09ad9f9488`, Writer `64ca29b001d9ad7b55242edde84ba645bb526ea4`, and the pushed Local handoff `34fd10d3f825c5fb5458f80bfe072512472b4cdd`. The remaining Local actions depend on publication, a receipt or a decision.
+
+| Task or lane | State and next check |
+|---|---|
+| P.4 `local/20261129-02` | Delivered `local-20261129-02-p4-guard-fix` @ `382f0df6bf4bbca2a98815eaf5974839483eac9b`, tier-E **ACCEPTED** on recheck. All 174 full-suite failure/error IDs match and the 14 selected torch tests pass. Coordinator publishes the code, then `compute/20261129-03` runs the label-free Ada preflight. Local re-pins after its reviewed receipt. Previous attempt `20261128T225623Z-3694013-7631b9` remains sealed as a protocol STOP. [Handoff](20261129-02-p4-guard-fix.md) |
+| G.5 `mlab_cifar10` | Compute last reported `campaigns-wave2` PASS and `audits-wave2/chunk-0/attempt-1` running on TASL-2. tmux `g5-a2-mlab-cifar10-20261128`, wrapper `1876261`, runner `1876273`, engine `1876647`, 106 rows at 23:56 UTC. Check this one planned chunk, then `wave-checks`, `seal-node` and `seal-run` from `2178bc6e`. The addenda and TASL-7 audits wait for the main leases. [Compute status](https://github.com/dowlingwong/Agent_paper_B/blob/a470a665/reports/20261129-02-round-status.md) |
+| D.3a `local/20261128-21` continuation | Exact binding STOP. `compute/20261129-01` delivered accepted revision 6 environment and routing records, with no campaign started. Resolve the reserved run ID in the candidate records under R1-D3A-RUNID-HOLD. Then the coordinator supplies the published exact launch SHA and Local runs P10/P11. Author P9 gates launch. [STOP](20261129-03-d3a-runid-hold.md) |
+| D.3 batch, b and c | Prior HTCondor job `760158.0` left the queue. Recheck 7 reported `Start=false`, with the next read scheduled at or after 00:16:04 UTC. D.3b waits for arms freeze and its authorization. D.3c also waits for G.5 and its own declaration and authorization. |
+| E-INT `local/20261129-01` continuation | Published desk binding `2afd8b21`. The staging receipt in `compute/20261129-04` is blocked by input permissions for `zli538` and no staged readable copy. There is no E-INT job ID. Compute needs a readable authorized copy before Local can fill the exact smoke spec. |
+| Other local work | G.5 shared-card monitor and repeat-list continuation waits on the author's disposition of R1-G5-SHARED-REPEAT. The additional G.5 audit hosts stay parked pending reviewed placement and binding. HPO-REF implementation is already published at `c025ee24`. Paper C CPU measurement awaits operator plan, runtime pins and the applicable launch decisions. |
+| Writer and gate | Writer awaits released results and a result-table card. Gate steps await G.5, T1 train/dev release, consumer and preregistration bindings, proof checks, arms freeze and the explicit test release. [Writer receipt](https://github.com/dowlingwong/Agent_paper_B/blob/64ca29b0/reports/20261129-writer-round-a5fbf904.md) |
+
+Houseprice is closed. `tasl2-cpuset-mlgym_houseprice-20261128` in `paperB_cpuset_20261128T001400Z` passed three sealed attempts on TASL-2 CPUs 0–7 under the signed 9.486 s limit. The PASS receipt SHA-256 is `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61`. [Reviewed rerun handoff](20261127-27-houseprice-two-attempts.md#compute-handoff) · [Compute PASS](https://github.com/dowlingwong/Agent_paper_B/blob/d6c6e881/reports/20261128-04-houseprice-cpuset-pass.md)
+
+The assigned checkout's 16 pre-existing project edits were preserved. Local submitted no host job.
