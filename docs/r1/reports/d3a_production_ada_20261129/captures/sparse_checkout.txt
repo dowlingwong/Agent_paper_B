@@ -1,0 +1,5 @@
+repo=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129/repo
+3eae683e8f27132ad965dc2c21ef04dd729a4392
+docs/r1
+r1
+results/r1/noise

@@ -1,0 +1,5 @@
+utc=2026-11-29T03:29:43Z
+D.3a engineering run directories under the Ada route:
+run-dir pattern search:
+campaign_chunk python processes (comm filter, self-match avoided):
+none above means no engineering run directory or chunk process exists
