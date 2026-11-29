@@ -15,9 +15,8 @@ STOP are unchanged from revision 6.
 |---|---|
 | Host | `ucrtasl`, user `zli538` (uid 1008), 96 logical CPUs, 503 GiB RAM, `/data1` 1.9 TB free (`captures/host_facts.txt`) |
 | GPU (setup) | card 2, `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`, **NVIDIA RTX 6000 Ada Generation**, 49,140 MiB, driver 545.23.08, empty at setup |
-| Card lease (setup) | `/data1/zli538/r1_locks/gpu2.lock` (canonical per-card lease; the P7 run moved to card 7) |
 | GPU (P7 run) | card 7, `GPU-3719bd35-06de-4674-7c7a-e56136fed589`, same model, memory and driver, empty at P7 start |
-| Card lease (P7 run) | `/data1/zli538/r1_locks/gpu7.lock`; P.4 has first call on Ada (R1-D3A-ADA (4)) and held card 2, so P7 moved to card 7 under the same per-card lease |
+| Card lease (P7 run) | `/data1/zli538/r1_locks/gpu7.lock`; P.4 has first call on Ada (R1-D3A-ADA (4)) and was running, so P7 moved to card 7 under the same per-card lease (`captures/active_jobs.txt`) |
 | CPU set | `64-79`; the P7 smoke applies `taskset -c 64-79` and takes no CPU lease (an engineering smoke, not a campaign). The production driver will take `/data1/zli538/r1_locks/cpus-64-79.lock`; the scope/affinity proof is in `captures/scope_affinity_check.txt` |
 | Scope | `systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0` |
 | Work root | `/data1/zli538/paperb_d3a_20261129` |
@@ -29,7 +28,7 @@ STOP are unchanged from revision 6.
 | Proposer client | `langchain-openai` 1.7.3, required by the harness proposer client; absence was the first P7 attempt's infrastructure failure (see §5; `captures/packages.txt`, `p7/result/attempt-1-env-failure.log`) |
 | GGUF | `google_gemma-4-31B-it-Q4_K_M.gguf`, source `bartowski/google_gemma-4-31B-it-GGUF` revision `619aca7589c72be65dd968de8602ad23d68b5c14`; sha256 in `captures/pins.txt` |
 | llama-server | `/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server`, `0.7.0-dev (build 11669, commit 620d2225c)`, staged from the reviewed TASL-2 build; Ada installation hash and upstream hash in `captures/pins.txt` |
-| Server argv | the reviewed revision 6 argv, with only the binary and model paths moved: `-m <GGUF> --host 127.0.0.1 --port 8095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui` |
+| Server argv | the reviewed revision 6 argv, with only the binary and model paths moved; the operational flags `--host 127.0.0.1`, `--port 8095` and `--no-webui` are part of that reviewed argv: `-m <GGUF> --host 127.0.0.1 --port 8095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui` |
 | Data cache | `/data1/zli538/paperb_d3a_20261129/work/data_cache`, the reviewed screening cache tree (`openml_climate` staged for P7; `captures/active_jobs.txt` lists it) |
 
 The five pinned files hash exactly as revision 6 records:
@@ -55,19 +54,19 @@ The five pinned files hash exactly as revision 6 records:
 
 ## 3. What was decided alone
 
-- **Staged the GGUF from HuggingFace on Ada instead of relaying it over Tailscale.** The first
-  Tailscale relay attempt ran at about 1 MB/s (about four hours); the pinned HuggingFace revision
-  reached Ada at about 10 MB/s. The source repository, revision, file name and final sha256 are
-  the ones the reviewed registry names. No signed value changed.
+- **Staged the GGUF from HuggingFace on Ada instead of relaying it over Tailscale.** The source
+  repository, revision, file name and final sha256 are the ones the reviewed registry names; the
+  committed pin is the final file sha256. No signed value changed.
 - **Staged the reviewed TASL-2 `llama.cpp` build instead of rebuilding on Ada.** The build is the
   pinned build (`620d2225c`) and the Ada card is the same `sm_89` architecture as the source card.
   Its absolute RUNPATH pointed at the TASL-2 account, so the staged copy was given a `$ORIGIN`
   RUNPATH with `patchelf`; the version output is unchanged and `ldd` resolves every library
   inside the staged `bin/`. Both the upstream hash `646caa00…` and the Ada installation hash are
   recorded in `captures/pins.txt`.
-- **Built the audit package tree on Ada with `uv pip install --target`** from the four pinned
-  package versions (plus their declared dependencies) instead of relaying a 281 MB tree over the
-  relay. The Ada tree hash is the shim pin for revision 7.
+- **Built the audit package tree on Ada** from the four pinned package versions (plus their
+  declared dependencies) instead of relaying the tree over the relay. The Ada tree hash is the
+  shim pin for revision 7; `captures/packages.txt` shows the four versions after the shim is on
+  `PYTHONPATH`.
 
 ## 4. P7 smoke
 
@@ -83,8 +82,9 @@ revision 6 limit of 18.53 %. The result, its captures and the independent review
 - **Attempt 1** (run id `d3a-p7-ada-20261129-a`, seed 6301): lease `gpu7` at `02:07:19Z`, server
   ready `02:07:28Z`, stopped at the first proposer call (`02:07:29Z`, `rc=1`) with
   `ImportError: langchain-openai is required for OpenAI-compatible providers`. No worker run and
-  no training happened; the attempt's outputs are kept under `p7_20261129/attempt-1-env-failure/`
-  and the failure log is `p7/result/attempt-1-env-failure.log`.
+  no training happened; the attempt's outputs are kept under `p7_20261129/attempt-1-env-failure/`,
+  the attempt status is `p7/result/attempt-1-env-failure.log` and the traceback is
+  `p7/result/attempt-1-traceback.log`.
 - **Attempt 2**: after provisioning `langchain-openai` 1.7.3 into the same venv (the four audited
   package versions are unchanged), lease `gpu7` at `02:08:35Z`, server ready `02:08:41Z`. Seed
   6301 ran with the same run id `d3a-p7-ada-20261129-a` in a new scope and finished `rc=0` at
@@ -139,6 +139,7 @@ The result is stored under `p7/result/` with these sha256 values:
 | `server_argv.txt` | `f90b91107717e6953d0d748f8e04e8bd9e72d7a71fb7fe6285d0ffb5bf72b1a4` |
 | `cache_prompt.txt` | `096cf9d57c67a89126d82f94b2279f53266576dcda83400a8cc6d1972d0d7774` |
 | `attempt-1-env-failure.log` | `09472fa8f86e81f688d6feb2b12e535fe897e97aadfbda2101536bc867e9f922` |
+| `attempt-1-traceback.log` | `33b7e7ef6e8aaaa1ef8a39c89d64ed13feeb864a99c770d540e57848cc05fc73` |
 | `run_copy_hashes.txt` | `5fef70e98b1e06731be741787b77190f9c1a91d8f2feb7c5d13c03e1412b103e` |
 
 `result/run_copy_hashes.txt` records the Ada run copies: `run_p7_ada.sh` `8d3343af…`,

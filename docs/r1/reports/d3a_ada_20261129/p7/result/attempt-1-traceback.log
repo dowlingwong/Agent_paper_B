@@ -1,0 +1,37 @@
+Running scope as unit: run-rb23a1d5a6b93493393bd299ad644dead.scope
+Traceback (most recent call last):
+  File "/data1/zli538/paperb_d3a_20261129/repo/harness/src/autoresearch/llm/langchain_client.py", line 166, in _build_chat_model
+    from langchain_openai import ChatOpenAI
+ModuleNotFoundError: No module named 'langchain_openai'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_d3a_20261129/repo/paper/r1/scripts/d3_smoke_engineering.py", line 445, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data1/zli538/paperb_d3a_20261129/repo/paper/r1/scripts/d3_smoke_engineering.py", line 421, in main
+    print(json.dumps(run_smoke(manifest_path=args.manifest, observed_path=args.observed,
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3a_20261129/repo/paper/r1/scripts/d3_smoke_engineering.py", line 226, in run_smoke
+    summary = run_chunk(spec, chunk_dir, factory, manifest=chunk_manifest,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3a_20261129/repo/paper/r1/c3/d3/campaign_chunk.py", line 262, in run_chunk
+    run_real_campaign(**kwargs)
+  File "/data1/zli538/paperb_d3a_20261129/repo/harness/src/autoresearch/control_plane/campaign.py", line 1424, in run_real_campaign
+    _propose_logged(manager, event_store, campaign_id, trial_id, status, memory_context, node_spec),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3a_20261129/repo/harness/src/autoresearch/control_plane/campaign.py", line 339, in _propose_logged
+    return manager.propose_next_trial(*args, **kwargs)  # type: ignore[attr-defined]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3a_20261129/repo/harness/src/autoresearch/manager/langgraph_manager.py", line 478, in propose_next_trial
+    call_llm = self._resolve_llm(seed=seed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3a_20261129/repo/harness/src/autoresearch/manager/langgraph_manager.py", line 618, in _resolve_llm
+    return _build_chat_model(config, self._temperature, seed=seed, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3a_20261129/repo/harness/src/autoresearch/llm/langchain_client.py", line 168, in _build_chat_model
+    raise ImportError(
+ImportError: langchain-openai is required for OpenAI-compatible providers (vllm, lm_studio, llamacpp, openai, deepseek)
