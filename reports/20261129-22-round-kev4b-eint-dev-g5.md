@@ -54,8 +54,9 @@ wording only: no cell, charge or interaction value changed and no census cell wa
 `Y(A+B) − Y(A) − Y(B) + Y(baseline)` with `Y` = negative held-out cross-entropy is
 **`+4.271666e-07` mean, sample SE `2.504748e-04`, n = 3** — indistinguishable from zero and
 descriptive only. Largest peak reserved memory is `3,296,722,944` B (17.1% of the cap), so `B` and
-`A+B` are feasible at every seed and `A` does not make `B` infeasible. Lease held 559 s
-(0.1553 GPU-h); total attempt wall time 491.55 s.
+`A+B` are feasible at every seed and `A` does not make `B` infeasible. The twelve `-c` cells held
+the gpu7 lease 559 s (0.1553 GPU-h) and used 491.55 s wall; the all-attempt charge including the
+`-a`/`-b` losses is 691 s lease (0.1919 GPU-h) and 623.554 s wall.
 
 | Item | Value |
 |---|---|
@@ -106,8 +107,8 @@ No sealed, test or evaluation value was read.
   deletion.
 
 **Decided alone:** to seal `qwen3.5-4b-base` from the detached watcher as soon as its transfer
-verified, and to record it as `attempt-2`; to treat the `-c` failure as infrastructure and relaunch
-once on `ada-6b` rather than re-edit the request; to keep `-a`/`-b` out of the E-INT cell table; not
+verified, and to record it as `attempt-2`; to treat the failed kev-4b launch `c` as infrastructure and
+relaunch once on `ada-6b` rather than re-edit the request; to keep `-a`/`-b` out of the E-INT cell table; not
 to submit anything to HTCondor without a startable slot.
 
 ## Exact next-round sequence
