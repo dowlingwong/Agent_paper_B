@@ -1,0 +1,2 @@
+$ git -c gpg.ssh.allowedSignersFile=docs/r1/keys/allowed_signers verify-commit 8e721970
+Good "git" signature for r1-p4-phase1-20261128 with ED25519 key SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8
