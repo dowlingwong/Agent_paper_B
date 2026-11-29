@@ -309,6 +309,11 @@ def cmd_sft_data(args, cfg) -> dict:
             raise R.TrackPStop(f"sft-data needs --{opt}")
     if args.tokenizers != "pool" and args.labels != "synthetic":
         raise R.TrackPStop("--tokenizers whitespace is for synthetic dry runs only; real labels use the pool")
+    if args.p4_phase1 and (args.table_pin != "sweep1_v3" or args.label_sweep != "sweep1" or not args.classification
+                           or (args.labels != "synthetic" and
+                               (Path(args.labels).name != SD.PARTITION_NAME or not args.label_freeze))):
+        raise R.TrackPStop("--p4-phase1 needs the classified sweep1_v3 table and synthetic labels or the frozen "
+                           "sweep-1 train/dev release")
     sft_cfg = _sft_config(args)
     if args.table_pin == "none":
         if args.labels != "synthetic":
@@ -327,7 +332,8 @@ def cmd_sft_data(args, cfg) -> dict:
         universe = None                    # the P3 split file's instances of the table's nodes (build_sft_data)
     # the sweep first: its resolution carries the R1-BX-D8 check for a sweep-2 index; then the table (guarded), then
     # the labels, bound to the same index and classification
-    inputs = D.sweep_replay_inputs(args.sweep, paper_root=args.paper_root, classification=args.classification)
+    inputs = D.sweep_replay_inputs(args.sweep, paper_root=args.paper_root, classification=args.classification,
+                                   p4_plan_additions=args.p4_phase1)
     index_sha = D._sha256(Path(inputs["index_path"]))
     class_sha = D._sha256(Path(args.classification)) if args.classification else None
     rows, files = SD.load_table(args.table, pins)
@@ -525,6 +531,9 @@ def main(argv=None) -> int:
             p.add_argument("--label-sweep", default="sweep1", choices=("sweep1", "sweep2"))
             p.add_argument("--label-freeze", help="sft-data: the label-table freeze record, when it exists")
             p.add_argument("--tokenizers", default="pool", choices=("pool", "whitespace"))
+        if name == "sft-data":
+            p.add_argument("--p4-phase1", action="store_true",
+                           help="use the P.4 phase-1 additions-only check for the published PLAN")
         if name == "sft-dev":
             p.add_argument("--p4-gradient-checkpointing", action="store_true",
                            help="Enable gradient checkpointing for the two P.4 4B arms")

@@ -997,22 +997,24 @@ def trackp(clone: Path, job_dir: Path, args: list, sh=_sh, *, harness: Path | No
     raise Stop(f"STOP: trackp.py {args[0]} failed rc={res.returncode}; see {log.name}")
 
 
-def data_argv(clone: Path, job_dir: Path, ins: dict, *, synthetic: bool = False) -> list:
+def data_argv(clone: Path, job_dir: Path, ins: dict, *, synthetic: bool = False, phase1: bool = False) -> list:
     run = job_dir / "out" / ("sft_data_synthetic" if synthetic else "sft_data")
     argv = ["sft-data", "--table", ins["table_dir"], "--table-pin", TABLE_PIN,
             "--sweep", str(clone / SWEEP_INDEX), "--paper-root", str(clone),
             "--classification", str(clone / CLASSIFICATION),
             "--labels", "synthetic" if synthetic else str(Path(ins["partition_dir"]) / "label_block.traindev.jsonl"),
             "--label-sweep", "sweep1", "--run-dir", str(run)]
+    if phase1:
+        argv.append("--p4-phase1")
     if not synthetic:
         argv += ["--label-freeze", str(clone / ins["label_freeze"]["path"])]
     return argv
 
 
-def data_build(clone: Path, job_dir: Path, ins: dict, sh=_sh, *, synthetic: bool = False,
+def data_build(clone: Path, job_dir: Path, ins: dict, sh=_sh, *, synthetic: bool = False, phase1: bool = False,
                harness: Path | None = None) -> Path:
     """Step 7 (and the synthetic build of step 10)."""
-    argv = data_argv(clone, job_dir, ins, synthetic=synthetic)
+    argv = data_argv(clone, job_dir, ins, synthetic=synthetic, phase1=phase1)
     trackp(clone, job_dir, argv, sh, harness=harness)
     return Path(argv[argv.index("--run-dir") + 1]) / "data"
 
@@ -1139,7 +1141,7 @@ def _run_job(spec_path: Path, arm: str, job_dir: Path | None, *, host_class: str
         record["local_paths"] = check_local_paths(arm, clone, job_dir)
         record["steps"].append("staging")
         P = _phase1(clone)
-        data = data_build(clone, job_dir, ins, sh, harness=harness)
+        data = data_build(clone, job_dir, ins, sh, phase1=True, harness=harness)
         record["data"] = {"dir": str(data.relative_to(job_dir)), "sft_data_sha256": _sha_file(data / "sft_data.json"),
                           "identity": data_identity(data)}
         record["steps"].append("data")
@@ -1212,7 +1214,7 @@ def _run_job(spec_path: Path, arm: str, job_dir: Path | None, *, host_class: str
 
 def test_path(clone: Path, job_dir: Path, arm: str, ins: dict, sh=_sh, *, checkpointing=False, harness: Path) -> dict:
     """Step 10 (P4-PHASE1-TEST A): the evaluator's path on synthetic labels; the real-label test is never read."""
-    syn = data_build(clone, job_dir, ins, sh, synthetic=True, harness=harness)
+    syn = data_build(clone, job_dir, ins, sh, synthetic=True, phase1=True, harness=harness)
     run = sft_dev(clone, job_dir, arm, syn, LR_GRID[0], 0, job_dir / "out" / "test_path" / "run", sh,
                   extra=("--steps", "2", "--eval-every", "1"), checkpointing=checkpointing)
     ledger = job_dir / "out" / "ledgers" / TABLE_PIN

@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import glob
 import hashlib
+import io
 import json
 import math
 import re
@@ -218,15 +219,24 @@ def _safe_relative(root: Path, value: str) -> Path:
     return result
 
 
-def _verify_published(root: Path, paths: list[str]) -> None:
-    """Require exact authority bytes from the current, remotely published main."""
+def _verify_published(root: Path, paths: list[str], *, p4_plan_additions: bool = False) -> None:
+    """Require published authority bytes, allowing P.4's additions-only PLAN update."""
     def git(*args):
         return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.DEVNULL, timeout=30)
     remote = git('ls-remote', 'origin', 'refs/heads/main').decode().split()[0]
     if git('rev-parse', 'refs/remotes/origin/main').decode().strip() != remote:
         raise ValueError('origin/main is stale or missing; fetch before evidence use')
     for rel in paths:
-        if git('show', f'{remote}:{rel}') != _safe_relative(root, rel).read_bytes():
+        published = git('show', f'{remote}:{rel}')
+        local = _safe_relative(root, rel).read_bytes()
+        if p4_plan_additions and rel == 'docs/r1/PLAN.md':
+            if local != git('show', f'HEAD:{rel}'):
+                raise ValueError(f'working copy differs from the P.4 checkout pin: {rel}')
+            # Each match consumes a line, preserving order, multiplicity, and line endings.
+            published_lines = io.BytesIO(published)
+            if not all(line in published_lines for line in io.BytesIO(local)):
+                raise ValueError(f'published origin/main removed or changed a pinned P.4 PLAN line: {rel}')
+        elif published != local:
             raise ValueError(f'published origin/main differs from evidence authority: {rel}')
 
 
@@ -264,7 +274,8 @@ def _verify_original_blobs(root: Path, index: dict, entries: list[dict]) -> None
             raise ValueError('moved sweep differs from original commit blobs')
 
 
-def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Path) -> dict:
+def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Path, *,
+                            p4_plan_additions: bool = False) -> dict:
     """Resolve the author's exact immutable classification, never rewrite native records."""
     refuse_sealed(index_path, paper_root, sidecar_path)
     root = Path(paper_root).resolve()
@@ -287,7 +298,8 @@ def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Pa
     rows = (root / 'docs/r1/PLAN.md').read_text().splitlines()
     if not any(line.startswith('| R1-SWEEP1-CLASSIFY ') and all(x in line for x in required) for line in rows):
         raise ValueError('matching author PLAN classification row missing')
-    _verify_published(root, ['docs/r1/PLAN.md', auth['path'], source['path'], side_rel])
+    _verify_published(root, ['docs/r1/PLAN.md', auth['path'], source['path'], side_rel],
+                      p4_plan_additions=p4_plan_additions)
     index = json.loads(index_path.read_text())
     provenance = index.get('launch_provenance') or {}
     expected_pins = {
@@ -444,11 +456,12 @@ def sweep_sources(index: dict, index_path: Path, paper_root: Path, source_names:
 
 def sweep_replay_inputs(sweep: Path | str, *, paper_root: Path | str | None = None,
                         e1_summary: Path | str | None = None, source_names: dict | None = None,
-                        classification: Path | str | None = None) -> dict:
+                        classification: Path | str | None = None, p4_plan_additions: bool = False) -> dict:
     """The validated replay inputs of a completed C3 label sweep (index, classification, sources, noise).
 
     Shared by ``build_from_sweep`` and the Track P SFT prompt builder (``r1.c3.train.sft_data``), so both replay
-    exactly the same ledgers under exactly the same checks.  Returns ``{"index_path", "root", "index", "decision",
+    exactly the same ledgers. Only P.4 may opt in to additions in the published PLAN. Returns
+    ``{"index_path", "root", "index", "decision",
     "specs", "source", "e1_summary", "noise"}``.
     """
     from r1.c3.analysis_guard import refuse_sealed, require_d8_confirmation, SWEEP1_INDEX_SHA, SWEEP1_INDEX_PATH
@@ -459,7 +472,8 @@ def sweep_replay_inputs(sweep: Path | str, *, paper_root: Path | str | None = No
             or _sha256(Path(index_path)) != SWEEP1_INDEX_SHA):
         require_d8_confirmation()
     index = json.loads(Path(index_path).read_text())
-    decision = evidence_classification(index_path, Path(root), Path(classification)) if classification else None
+    decision = evidence_classification(index_path, Path(root), Path(classification),
+                                       p4_plan_additions=p4_plan_additions) if classification else None
     specs = sweep_sources(index, Path(index_path), Path(root), source_names, decision)
     source = index.get("noise_source")
     if source is not None:
