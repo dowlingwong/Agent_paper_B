@@ -88,5 +88,5 @@ task: local/20261127-20
 approved: false
 paper_commit: fc4a504d87ed6d6b5c5f0d04a510046e6a50251a
 spec_sha256: 95595fad19a7adcb366c7a4746e72d45bc9745344ceb3f61d127a6f61a610805
-review: pending
+review: 43de15f83b7cf560840a087f5fd972a2b9cc666e4b1518c3e43d850fb1a1434a
 ```
