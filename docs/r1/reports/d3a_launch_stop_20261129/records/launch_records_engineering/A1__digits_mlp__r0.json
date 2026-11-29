@@ -1,0 +1,117 @@
+{
+ "W": 20,
+ "arm": "A1",
+ "campaign_model_source": {
+  "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+  "sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d"
+ },
+ "cpu_lease_path": "/data1/zli538/r1_locks/cpus-64-79.lock",
+ "hardware": {
+  "campaign_model": "NVIDIA RTX 6000 Ada Generation",
+  "cpu_affinity": "64-79",
+  "environment_freeze": {
+   "cpu_affinity": "64-79 (probe, driver, workers, server, chunk)",
+   "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+   "llamacpp": "/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server",
+   "llamacpp_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+   "model": "gemma4_31b Q4_K_M",
+   "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+   "packages": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1"
+   },
+   "python": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+   "python_interpreter": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
+   "python_interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+   "python_version": "3.11.12",
+   "pythonpath_audit_shim": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+   "pythonpath_audit_shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804",
+   "repo_commit": "421559da246170f3dcc53a815f5151b58821d6fb",
+   "server_argv_sha256": "723133a3d88401c3f7eabe1d7a477be3c2712c0525729cd2e1620e9285cef49e"
+  },
+  "proposer_gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+  "proposer_model": "gemma4_31b",
+  "required_memory_mib": 22000
+ },
+ "host": "ucrtasl",
+ "instance_seeds": [
+  6201,
+  6202,
+  6203,
+  6204,
+  6205,
+  6206,
+  6207,
+  6208,
+  6209,
+  6210,
+  6211,
+  6212,
+  6213,
+  6214,
+  6215,
+  6216,
+  6217,
+  6218
+ ],
+ "launcher": "ssh",
+ "lease_path": "/data1/zli538/r1_locks/gpu7.lock",
+ "llm_cap": 80,
+ "manifest": {
+  "path": "manifest.json",
+  "sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577"
+ },
+ "node": "digits_mlp",
+ "observed": {
+  "path": "observed.json",
+  "probe": true
+ },
+ "production_run_id": null,
+ "production_run_id_binding": "unset; filled only at the P9 binding (R1-D3A-RUNID-HOLD)",
+ "remote_dir": "/data1/zli538/paperb_d3a_20261129/runs/A1__digits_mlp__r0",
+ "repetition": 0,
+ "retry_ledger": {
+  "attempts": [
+   {
+    "attempt_id": "a01",
+    "state": "current"
+   }
+  ],
+  "chunk": {
+   "arm": "A1",
+   "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+   "instance_seeds": [
+    6201,
+    6202,
+    6203,
+    6204,
+    6205,
+    6206,
+    6207,
+    6208,
+    6209,
+    6210,
+    6211,
+    6212,
+    6213,
+    6214,
+    6215,
+    6216,
+    6217,
+    6218
+   ],
+   "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+   "node": "digits_mlp",
+   "repetition": 0,
+   "stage": "a"
+  },
+  "run_id": "d3a-eng-rev7-ada-20261129-a",
+  "schema": "r1_d3_retry_ledger/v1"
+ },
+ "schema": "r1_d3_launch/v1",
+ "scope": "systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0",
+ "stage": "a",
+ "status": "prepared-engineering-only"
+}

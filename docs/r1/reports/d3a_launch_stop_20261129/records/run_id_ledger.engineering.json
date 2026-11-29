@@ -1,0 +1,17 @@
+{
+ "allocated_utc": "2026-11-29T03:20:00Z",
+ "checks": {
+  "active_jobs": "No D.3a engineering chunk or campaign exists. The G.5 mlab_imdb audits-wave1 chunk holds TASL-2 CPUs 0-7 and the GPU; this record uses Ada CPUs 64-79 and card 7.",
+  "host_directories": "No path matching *d3a-eng-rev7-ada-20261129* exists on Ada before this record; no campaign output directory for the engineering run id exists. The reserved production run id is not recorded in an engineering record (R1-D3A-RUNID-HOLD).",
+  "records": "No report, record or branch on origin/main, origin/coord/compute or origin/coord/local marks the engineering run id as used. The production run id is not recorded here; it is a field filled only at the P9 binding."
+ },
+ "engineering_run_id": "d3a-eng-rev7-ada-20261129-a",
+ "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+ "production_run_id": null,
+ "production_run_id_binding": "unset; filled only at the P9 binding (R1-D3A-RUNID-HOLD)",
+ "purpose": "Offline revision 7 binding to paper commit 421559da. Original Ada observations refer to the historical engineering receipt. Obtain a fresh host and attempt-ledger check from Compute before deployment.",
+ "revalidated_utc": "2026-11-29T03:20:00Z",
+ "schema": "r1_d3_production_run_id_ledger/v2",
+ "state": "engineering_unused",
+ "used_by": []
+}
