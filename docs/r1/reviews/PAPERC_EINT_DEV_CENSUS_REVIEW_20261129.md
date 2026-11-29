@@ -4,30 +4,35 @@ Fresh independent reviewer; did not write the record.
 
 - **Task:** `compute/20261129-14` item 2, under R1-PAPERC-EINT-CENSUS.
 - **Base:** `origin/main` `8757d8e11a74f8afdc06ce4f0b9bba84504a4377`.
-- **Reviewed tip:** `compute-eint-dev-census-20261129` `076ff00fe8fa0a958838caef8c5b7c7892b97645`
-  (re-review of `b959da3563f9786606cbd9f336017c2c799fb9c5`; the new tip adds exactly the 13
-  `.jsonl` ledgers that the old tip omitted, with no other content change).
+- **Reviewed tip:** `compute-eint-dev-census-20261129` `e90b268af0c85349dfdbd914a82f0203a217bc24`
+  (re-review of `076ff00fe8fa0a958838caef8c5b7c7892b97645`, which was a re-review of
+  `b959da3563f9786606cbd9f336017c2c799fb9c5`).
 - **Review branch:** `compute-eint-dev-census-review-20261129`, created in its own worktree from
   `origin/main` after `git fetch origin`. The record branch and `main` were not modified or pushed
   by this reviewer.
-- **Method:** read-only. The committed bytes of a clean `git archive` of `076ff00f` were the
-  primary object. The live Ada receipts under `/data1/zli538/paperc_eint_20261129/` were inspected
-  with `ssh ada_server` only to establish whether committed bytes matched the run that produced
-  them. No GPU job was started and no sealed, test or evaluation value was read.
+- **Method:** read-only. The committed bytes of clean `git archive`s of the reviewed tips (`e90b268a`
+  and, for the earlier review, `076ff00f`/`b959da35`) were the primary object. The live Ada receipts
+  under `/data1/zli538/paperc_eint_20261129/` were inspected with `ssh ada_server` only to establish
+  whether committed bytes matched the run that produced them. No GPU job was started and no sealed,
+  test or evaluation value was read.
 
-## Verdict: NOT ACCEPTED
+## Verdict: ACCEPTED WITH MINORS
+
+*(Revised at `e90b268a`; the original review of `076ff00f` was NOT ACCEPTED. Both original majors
+are fixed at `e90b268a`; the original findings are retained below as review history. One remaining
+description minor is named in the Re-review section.)*
 
 The core census is independently correct: 12/12 `-c` attempts are complete, finite, matched, within
 the 18 GiB allocator cap and token budget, all receipt checksums pass, and the descriptive
 interaction recomputes to mean `+4.271666e-07` with sample SE `2.504748e-04` (n = 3), i.e. zero at
-this resolution. The previous tip's missing `.jsonl` files are fixed and the new tip passes
-`shasum -a 256 -c SHA256SUMS` 207/207.
+this resolution. At `e90b268a` the clean-tip root `SHA256SUMS` passes 318/318, each of the twelve
+`-c` attempt lists passes 17/17, the `-a`/`-b` ledgers and logs are on the branch, and the two
+original majors are corrected: the systems section is per-seed and the infrastructure-loss charge is
+present with `-c`-only and all-attempt totals separated.
 
-The record is nevertheless **not acceptable as written** for two substantive reasons: (1) it makes a
-material systems claim that its own table contradicts, and (2) it omits the authority-required charge
-for the `-a`/`-b` infrastructure losses and falsely says the lease was `gpu7.lock` only / all raw files
-are on the branch. The fixes are record/accounting revisions only; the twelve `-c` cells do not need
-to be rerun.
+The one remaining minor is a description error about the eight `-a` failure directories (they are not
+empty; `before.txt` preserves the occupied-card cause). It does not change any charge, cell outcome or
+interaction value. The twelve `-c` cells do not need to be rerun.
 
 ## Authority, spec and bindings (published `origin/main`)
 
@@ -157,7 +162,12 @@ is checked by the runner against the cap. The feasibility/headroom claims are co
 
 ## Findings by severity
 
-### Major 1 — false systems claim contradicted by the record's own table
+*The two majors below were found at `076ff00f` and are fixed at `e90b268a` (see the Re-review
+section). They are retained here as the original review record; the current tip has no major finding.
+The minors below were the original `076ff00f` findings: `e90b268a` addresses Minors 2–6 and the
+attempt count in Minor 1; the remaining corrected-form description error is named in the Re-review.*
+
+### Major 1 (fixed at `e90b268a`) — false systems claim contradicted by the record's own table
 
 `RECORD.md:111` says:
 
@@ -170,7 +180,7 @@ is itself an outlier (`91.166` s training vs `14.749` s at 61007 for the same ce
 "as expected for the batching edit" narrative is not a controlled comparison. The record must state
 the per-seed result and the baseline variance, or drop the claim.
 
-### Major 2 — required infrastructure-loss charge is missing, and the `-a`/`-b` receipts are not in the record
+### Major 2 (fixed at `e90b268a`) — required infrastructure-loss charge is missing, and the `-a`/`-b` receipts are not in the record
 
 `RECORD.md:74-79` says the `-a` loss "could not start the seed-61006 cells" and:
 
@@ -240,16 +250,19 @@ The root list covers the 17 raw files of each attempt but not the per-attempt `S
 themselves. This is not required by the note and all per-attempt lists verify, but a root checksum of
 each list would close the chain.
 
-## Required fixes before acceptance
+## Required fixes from the original review (applied at `e90b268a`)
+
+*Items 1–5 are present at `e90b268a`; item 6 is substantially addressed. The one remaining minor
+is the `-a` failure-directory description named in the Re-review section.*
 
 1. Correct `RECORD.md:111` (and the surrounding systems narrative): state that `A` is faster than
    `baseline` at 61005 and 61006 but slower at 61007 (`64427.5` vs `71093.6` tok/s; `20.795` vs
    `15.862` s wall), and note the 61005 baseline outlier instead of generalizing "at every seed".
 2. Add the `-a`/`-b` infrastructure-loss charge: gpu4 lease `09:49:40Z`–`09:51:51Z` = 131 s; four
    completed seed-61005 cells (98.511 s wall, results identical to `-c`); eight exit-1 attempts at
-   seeds 61006 and 61007 with empty directories; gpu6 lease at `09:57:30Z` with the `EINT_STOP` on
-   pid 3349036. Update the record's/summary's total wall and lease (about 691 s, not 559 s) or
-   clearly separate `-c` from all-attempt totals.
+   seeds 61006 and 61007 whose directories carry only the three pre-run files; gpu6 lease at
+   `09:57:30Z` with the `EINT_STOP` on pid 3349036. Update the record's/summary's total wall and
+   lease (about 691 s, not 559 s) or clearly separate `-c` from all-attempt totals.
 3. Include the `-a`/`-b` ledgers and wrapper logs (or a sealed excerpt) in the record, or correct
    `RECORD.md:124` "All raw files are reproduced on this branch" to say the `-c` raw files are
    reproduced and the `-a`/`-b` losses are charged from the live Ada ledgers.
@@ -271,9 +284,85 @@ new tip's `.jsonl` completeness fix is verified.
 
 ## Scope and constraints
 
-The reviewed tip differs from base only by the record directory (220 files at `076ff00f`); there are
+The reviewed tip differs from base only by the record directory (319 files at `e90b268a`); there are
 no code changes. No GPU job was started; the live Ada inspection was read-only; the record branch
 and `main` were not modified or pushed.
+
+## Re-review at `e90b268a`
+
+Reviewed tip `e90b268af0c85349dfdbd914a82f0203a217bc24`, parent `076ff00f`. The diff is 102 files:
+99 additions and 3 modifications, no deletion. The additions are the `-a` evidence (four complete
+attempt directories with full receipts, eight failure directories with three pre-run files each,
+`development-20261129-a/attempts.jsonl`, and the two wrapper logs under `logs/`); the modifications
+are `RECORD.md`, `summary.json` and the root `SHA256SUMS`. All checks below were run against a clean
+`git archive e90b268a`, not against any worktree that could contain untracked files.
+
+### Checks at `e90b268a` (all PASS)
+
+- `shasum -a 256 -c SHA256SUMS` at the record root: **318/318 OK, exit 0**. The root lists all 318
+  raw files, including the 16 per-attempt `SHA256SUMS` that exist (12 `-c` + 4 `-a` complete).
+- All 12 `-c` attempt directories: **17/17 OK** each. All four `-a` complete directories: **17/17
+  OK** each. The eight `-a` failure directories have no `SHA256SUMS` (they contain only
+  `before.txt`, `env-freeze.txt`, `gpu.txt`; their three files are individually listed in the root).
+- `-c` recomputation is unchanged from the original review: 12/12 complete, 0 OOM/failure/missing,
+  128 × 8,192 tokens each, matched identities, interaction mean `+4.271666e-07`, sample SE
+  `2.504748e-04`, n = 3, peak reserved `3296722944` B (17.1% of cap). The `-c` table's per-attempt
+  `Lease (s)` values are the ledger intervals and sum to **559 s**.
+- `-a` recomputation: 12 attempts (4 complete, 8 exit 1), gpu4 lease `09:49:40Z`–`09:51:51Z` =
+  **131 s**. The four complete seed-61005 cells have wall **98.511 s** and training **91.512 s**,
+  and their `validation_loss` values and `target_sha256` reproduce `-c` **exactly** (baseline
+  `20.38709370791912`, A `20.386493667960167`, B `20.39613312482834`, A+B `20.395161122083664`).
+- All-attempt totals recompute exactly: **691 s lease** (559 + 131 + ~1), **623.5538 s wall**
+  (491.5538 + 131 + 1), **548.6968 s training** (457.1844 + 91.5124). The `-c`-only totals remain
+  separate at 559 s / 491.5538 s / 457.1844 s. `0.1919 GPU-h` is 691/3600.
+- The `-b` row correctly records the gpu6 refusal at `09:57:30Z` with `EINT_STOP card not empty:
+  3349036, 13750`.
+
+### Original findings re-checked
+
+- **Major 1 fixed.** `RECORD.md:133-139` now states per seed that `A` is faster at 61005 and 61006,
+  **slower** at 61007 (`64,427.5` vs `71,093.6` tok/s; `20.795` vs `15.862` s wall), identifies the
+  61005 `baseline` as an outlier (`91.166` s vs `14.749` s training), and explicitly makes no
+  controlled speed claim. The false "at every seed" claim is gone.
+- **Major 2 fixed.** `RECORD.md:85-100` now charges the `-a` gpu4 131 s lease, the four complete
+  seed-61005 cells (98.511 s result wall), the eight exit-1 attempts at seeds 61006/61007, and the
+  `-b` gpu6 ~1 s lease, and gives the all-attempt totals (691 s / 623.554 s / 548.697 s) separately
+  from the `-c`-only totals (559 s / 491.554 s / 457.184 s). `RECORD.md:149-153` scopes the
+  `gpu7.lock`-only sentence to the twelve `-c` attempts and scopes the reproduced-files sentence to
+  what is actually on the branch. The `-a` ledger, its 12 attempt directories and both wrapper logs
+  are on the branch.
+- **Minor items addressed.** Per-attempt `Lease (s)` column (sums to 559 s); receipt-vs-ledger
+  timestamp note; `max_rows=4` / gradient-accumulation / spec-cells / target-digest note;
+  `summary.json` has `infrastructure_losses`, `all_attempt_totals` and a `scope` string that labels
+  the `-c` cell counts; the root `SHA256SUMS` now includes the 16 per-attempt lists.
+
+### Remaining minor (non-blocking)
+
+- **`-a` failure directories are not empty, and the cause is partly preserved.** `RECORD.md:92` says
+  the eight attempts each "exited 1 with an empty attempt directory and no receipt" and "the cause is
+  not preserved"; `RECORD.md:152-153` repeats "the eight empty `-a` failure directories contain only
+  the three pre-run files, and their cause was not preserved"; `summary.json`
+  `infrastructure_losses.a.cause` repeats the same. The committed bytes show each directory
+  contains `before.txt`, `env-freeze.txt`, `gpu.txt`, and `before.txt` is **non-empty** for all eight
+  (used-memory values `14316`, `12068`, `3944`, `2328`, `11166` MiB). The `eint_attempt_dev.sh`
+  guard `test ! -s "$EINT_LOG/before.txt"` therefore stopped each attempt because the card was
+  **occupied**, which is the immediate cause; only the foreign PID is not preserved. The record's own
+  line 100 correctly says the directories carry the three files, so line 92/152-153 are internally
+  inconsistent with it.
+  - **Fix:** say the eight directories contain the three pre-run files; `before.txt` shows the card
+    was occupied (the five used-memory values above), so the pre-run emptiness guard stopped the
+    attempts; the occupying PID is not preserved. This changes no charge or result.
+- **`-b` ~1 s is an estimate.** The `-b` log is second-resolution and has no end timestamp for the
+  refusal; `~1 s` (and therefore `691 s`) is an estimate within about a second. Optional: label it
+  as such.
+
+### Revised verdict
+
+**ACCEPTED WITH MINORS.** The authority-required charge, the per-seed systems statement, the raw
+`-a`/`-b` evidence, the scoped lease/reproduced-files sentences, the per-attempt lease column and the
+root checksum chain are all present and verify from the committed bytes. The only remaining item is
+the `-a` failure-directory description minor above; it does not affect any charge, cell outcome or
+interaction value.
 
 ## Review history
 
@@ -283,3 +372,7 @@ and `main` were not modified or pushed.
   17/17 in all 12 attempt directories. **Checksum blocker cleared.**
 - `076ff00f` — **NOT ACCEPTED** on the remaining Major 1/Major 2 record-content issues above; core
   census data and interaction are correct and no rerun is required.
+- `e90b268a` — fixes Major 1 (per-seed systems statement) and Major 2 (infrastructure-loss charge,
+  `-a`/`-b` ledgers and logs, scoped gpu7/raw-files sentences); clean-tip `shasum -c` is 318/318 and
+  the 16 per-attempt lists verify. **ACCEPTED WITH MINORS** (remaining `-a` failure-directory
+  description).
