@@ -1,0 +1,113 @@
+{
+  "schema": "paperc_eint_ada_spec/v1",
+  "paper_commit": "18cd410597822759d8e029eb9eec6be353d35549",
+  "model": {
+    "source": "paperC/src/paperc/eint_census.py",
+    "source_sha256": "f244f690fa1908d00ef236fb19a4fe55418639a8fc75bb0538e774d45b2dd980",
+    "checkpoint": null,
+    "initial_weights_sha256_by_seed": {
+      "61005": "ba04806d41bfdb8b183d0de1a1b96596da04702214d082b1ffd327f527046cdb",
+      "61006": "429b4025f60e7c5148d186807609854565a21456767968b91038b7835c2754d3",
+      "61007": "e06914eec474f996f214c977234773f75b77072ff6dc2eb6ae8ba44652d316b8"
+    }
+  },
+  "data": {
+    "revision": "915333b4f8b8684f39aeaafea600fea6f43fb703",
+    "manifest_sha256": "ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51",
+    "loader_sha256": "621fe4c3d11acb30beae3c4827b3c1b96126bdb8dc03b73e9d100861fbaa82e1",
+    "validation_target_sha256": "64dc14a04b64760a7a1ae07e2b774bd32a2390381405af094953ae36295fc379"
+  },
+  "runtime_receipt_sha256": "8979a730636a5b638e24fa576eac9917c382b94b06a1f06da48112fd0197f6dc",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "allocator_cap_bytes": 19327352832,
+  "targets_per_update": 8192,
+  "validation_context": 512,
+  "validation_targets": 65536,
+  "cells": {
+    "baseline": {
+      "context": 512,
+      "packed": false
+    },
+    "A": {
+      "context": 512,
+      "packed": true
+    },
+    "B": {
+      "context": 2048,
+      "packed": false
+    },
+    "A+B": {
+      "context": 2048,
+      "packed": true
+    }
+  },
+  "phase": "development",
+  "updates": 128,
+  "training_targets": 1048576,
+  "attempts": [
+    [
+      "baseline",
+      61005
+    ],
+    [
+      "A",
+      61005
+    ],
+    [
+      "B",
+      61005
+    ],
+    [
+      "A+B",
+      61005
+    ],
+    [
+      "baseline",
+      61006
+    ],
+    [
+      "A",
+      61006
+    ],
+    [
+      "B",
+      61006
+    ],
+    [
+      "A+B",
+      61006
+    ],
+    [
+      "baseline",
+      61007
+    ],
+    [
+      "A",
+      61007
+    ],
+    [
+      "B",
+      61007
+    ],
+    [
+      "A+B",
+      61007
+    ]
+  ],
+  "reporting": {
+    "feasibility": {
+      "table": "Report completion or failure for every planned cell and seed, including missing attempts.",
+      "cap_comparison": "On matched seeds, compare whether B finishes within the cap without A (B) and with A (A+B).",
+      "out_of_memory": "Record OOM (runner status out_of_memory) as infeasible under the cap.",
+      "other_invalid": "List other invalid outcomes by cause. Record infrastructure losses separately from cell outcomes and repeat the affected matched attempt in a fresh directory under the same bindings.",
+      "cost": "Charge actual consumed wall time and lease-held GPU-seconds for every attempt, including OOM, other invalid attempts and infrastructure losses."
+    },
+    "quality": {
+      "outcome": "Y is negative held-out cross-entropy on the bound common development validation targets.",
+      "interaction": "Y(A+B) - Y(A) - Y(B) + Y(baseline)",
+      "eligible_seed": "All four cells have finite, valid held-out scores and their matched identities pass the receipt checks. Use the same training targets, validation targets, scoring code and allocator cap.",
+      "estimate": "Report the covered seeds, per-seed paired interactions and their mean. Report the sample standard error of the paired interactions when at least two seeds are covered.",
+      "incomplete_coverage": "Keep all planned seeds in the feasibility table and restrict the quality interpretation to the covered seeds. Report uncertainty as unestimated with one covered seed and the interaction as unestimated with zero covered seeds."
+    }
+  }
+}
