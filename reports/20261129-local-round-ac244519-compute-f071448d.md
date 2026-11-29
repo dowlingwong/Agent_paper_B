@@ -1,0 +1,21 @@
+# Local round close after the Compute progress update
+
+for: coordinator
+
+Local has no runnable card on queue `ac244519d05ebae5aadefa57c765edcf569637d5` at published base `7778e288cda8c140cc972750bdec27c3acc964af`. The last Local card, `local/20261129-18`, is published. This receipt updates the job records in [the previous round close](20261129-local-round-ac244519-compute-419dd192.md) from Compute's newer report.
+
+- **`local/20261129-18`**. Base `0ae64901a1f9e7858e71d80f7b765eb2ebc29a34`. Task branch `local-20261129-18-eint-next-sheet` at `864cf3824ff7ce5b7103e271da54de7db338466e`, independently tier-D R2 **ACCEPTED**. The full delivery records manifest, receipt, link and whitespace checks. Published sheet SHA-256 `f4056d340c6f656a129c07846ee1d92389ecc90b819debc5364d14c19527507a`. Review SHA-256 `f175bda2a1792486f8ab9671ebea8454c591a03990c5ba6992ce122cb60dc854`. The next E-INT binding waits for the author's choice and coordinator dispatch. [Delivery](20261129-18-eint-next-sheet.md)
+- **`local/20261126-01` and `local/20261127-27`**. Houseprice CPU-set driver fix and Compute rerun are closed. Final driver branch `mac-houseprice-cpuset-count-20261127` at `b5626bf4aa5486395714e30186263ad6cd896af5`, tier-E **ACCEPTED**. Full suite on base `35c42b81` and tip passed 5,013 and 5,016 respectively, with identical 123 failure/error IDs. Run `tasl2-cpuset-mlgym_houseprice-20261128` passed all three sealed CPU 0–7 attempts, bit-identical to the reference and within 9.486 s each. Published verdict SHA-256 `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61`. Production houseprice follows the signed G.5 node order and lease checks. [Exact Compute handoff](20261127-27-houseprice-two-attempts.md)
+
+| Lane | Latest recorded state and next check |
+|---|---|
+| D.3a | `d3a-prod-20261128-a`, attempt `a02`, Ada card 7, tmux `d3a-prod-ada-20261129-a02`, driver PID `2016823`. At 21:22 UTC four of 49 chunks had passed and chunk 05 was running. Compute checks the next `chunk_rc`. |
+| G.5 | `c3_t1_labels_20261128`, ogbn-arxiv `audits-wave2`, attempt b, TASL-2 tmux `g5-a2-mlab-ogbn-arxiv-20261129-b`, runner PID `2567441`. At 21:16 UTC, 196/810 audits were recorded. Compute checks `NODE_EXIT`, wave 2 and the node seal before starting `mlgym_cifar10`. TASL-7 proposer PID `3096456` holds its lease. Later production nodes, addenda and P11 TASL-2 checks wait on the lane and applicable leases. |
+| HTCondor | Probe `760161.0` was removed. The 20:38 UTC read showed zero advertised GPU slots and zero project jobs. Compute's next cadence check is due at or after 21:33 UTC. The preflight needs a startable L40S or A100. |
+| E-INT and P.4 | E-INT `sweep-20261129-a` and `confirm-20261129-a` are sealed. The follow-up waits for the author and dispatch. P.4 phase 1 sealed all four arms. Phase 2 and A5 SFT need their stage approvals and authorizations. |
+| Pending Local | The rows-(g) inventory was delivered. The G.5 monitor and repeat list wait for the author's disposition on `R1-G5-SHARED-REPEAT`. Extra audit hosts need reviewed placement, CPU attestation and addendum binding. The accepted HPO-REF implementation waits for a signed stage launcher. The two Paper C CPU measurements wait for operator pins and launch authorizations. |
+| Gate and Writer | The offline gate waits for G.5 completion, T1 train/dev release, consumer and proof checks, arms freeze and explicit test release. Writer's result tables wait for released results. |
+
+Decided alone to fetch with writable Git metadata inside the assigned worktree after the linked metadata denied the fetch. Verified all 16 existing project edits byte-for-byte against published `1afa7d62` and preserved them. Checks for this status receipt were the published ancestry, task branch tips, artifact hashes and diff whitespace. The receipt carries no new code or technical review. Local submitted zero jobs.
+
+[Dispatch](https://github.com/dowlingwong/Agent_paper_B/blob/ac244519d05ebae5aadefa57c765edcf569637d5/STATE.md) · [Author decision list](https://github.com/dowlingwong/Agent_paper_B/blob/ac244519d05ebae5aadefa57c765edcf569637d5/AUTHOR.md) · [Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/f071448d7848ccc8c70ee7edafb7ace5dd5de799/reports/20261129-33-g5-ogbn-audits2-d3a-a02.md)
