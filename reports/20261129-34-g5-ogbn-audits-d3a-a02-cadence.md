@@ -38,6 +38,14 @@ submitted.
 
 ## `compute/20261129-22` — D.3a monitoring fields (snapshot 21:53Z)
 
+One row per round, for appending:
+
+| Round (UTC) | Chunks | Campaigns | Charged runs | Charged failures | Pooled rate vs 18.53 % | Unadmitted runtime errors | GPU-h vs 33.8 / 140 | deepthought audit |
+|---|---|---|---|---|---|---|---|---|
+| 21:53Z, a02 | 6 / 49 | 117 / 882 | 2,304 | 0 | 0.00 % | 0 | 3.3764 (9.98 % / 2.41 %) | not started |
+
+Detail:
+
 | Field | Value |
 |---|---|
 | Chunks done | **6 / 49**; chunk 07 `LADDER__digits_mlp__r0` running |
