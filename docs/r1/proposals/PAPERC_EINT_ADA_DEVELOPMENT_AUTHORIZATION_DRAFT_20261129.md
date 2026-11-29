@@ -111,5 +111,5 @@ task: local/20261127-20
 approved: false
 paper_commit: 18cd410597822759d8e029eb9eec6be353d35549
 spec_sha256: 7f334422e1c2664caa602003116337c14059fd1b6d129ee03c2336b98f58f871
-review: PENDING_TIER_E_REVIEW
+review: 2f01ef157a4b1545d2cfb9f268533a833e967cac436eda652ae9c06ad2a8f320
 ```
