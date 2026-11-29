@@ -60,7 +60,9 @@ def sh(argv: list[str], *, cwd: Path | None = None, timeout: int | None = 3600) 
 def nvidia_compute_apps() -> list[dict]:
     res = sh(["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader"], timeout=120)
     if res.returncode != 0:
-        return []
+        # Fail closed: an unreadable card census must not be read as "card empty".
+        raise SystemExit(f"STOP: nvidia-smi compute-apps query failed rc={res.returncode}: "
+                         f"{res.stderr.strip()[:300]}")
     rows = []
     for line in res.stdout.splitlines():
         parts = [x.strip() for x in line.split(",")]
@@ -331,19 +333,30 @@ def main() -> int:
             "stdout": "\n".join(stdout.getvalue().strip().splitlines()[-2:]),
         }
 
-    def authority_case(name: str, route: str, publisher_main: str | None) -> dict:
+    def authority_case(name: str, route: str, publisher_main: str | None,
+                       expect: str) -> dict:
         got = sft_data_call(route)
         got["case"] = name
+        got["expected"] = expect
         got["clone_tracking_main"] = git_pub(clone, "rev-parse", "refs/remotes/origin/main").stdout.strip()
         got["publisher_main"] = publisher_main or ""
         got["passed_to_label_boundary"] = got["label_boundary"]
+        # Assert the refusal *reason*, not merely that the call did not reach the boundary: an
+        # earlier version let a PLAN refusal stand in for a freeze refusal.
+        if expect == "LABEL_BOUNDARY":
+            if not got["label_boundary"]:
+                raise SystemExit(f"STOP: {name} did not reach the label boundary: {got['stderr']}")
+        elif got["label_boundary"] or expect not in got["stderr"]:
+            raise SystemExit(f"STOP: {name} refused for the wrong reason (wanted {expect!r}): "
+                             f"{got['stderr']}")
         return got
 
     # 1. Baseline: the true published main is still the clone-time tracking ref.
     clone_origin = git_pub(clone, "remote", "get-url", "origin").stdout.strip()
     m1 = git_pub(clone, "rev-parse", "refs/remotes/origin/main").stdout.strip()
-    record["authority_cases"] = [authority_case("published_main_at_call", "synthetic", m1),
-                                 authority_case("published_main_at_call_real_route", "real", m1)]
+    record["authority_cases"] = [
+        authority_case("published_main_at_call", "synthetic", m1, "LABEL_BOUNDARY"),
+        authority_case("published_main_at_call_real_route", "real", m1, "LABEL_BOUNDARY")]
 
     # 2. Build a local publisher whose main is M1, then move it.  The clone keeps its stale
     #    tracking ref; every sft-data call fetches the advertised main itself.
@@ -365,23 +378,31 @@ def main() -> int:
     git_pub(clone, "remote", "set-url", "origin", str(pub))
 
     m2 = publisher_commit(pub_work, "preflight: additions-only PLAN growth", append_plan_line)
-    record["authority_cases"].append(authority_case("main_moved_additions_only", "synthetic", m2))
-    record["authority_cases"].append(authority_case("main_moved_additions_only_real_route", "real", m2))
+    record["authority_cases"].append(
+        authority_case("main_moved_additions_only", "synthetic", m2, "LABEL_BOUNDARY"))
+    record["authority_cases"].append(
+        authority_case("main_moved_additions_only_real_route", "real", m2, "LABEL_BOUNDARY"))
 
     m3 = publisher_commit(pub_work, "preflight: change classification authority",
                           lambda w: flip_authority_byte(w, p4_lib.CLASSIFICATION))
-    record["authority_cases"].append(authority_case("changed_classification", "synthetic", m3))
+    record["authority_cases"].append(authority_case(
+        "changed_classification", "synthetic", m3,
+        "differs from evidence authority: results/r1/evidence/C3_sweep_classification_20261028.json"))
 
     m4 = publisher_commit(pub_work, "preflight: delete a pinned PLAN line", delete_plan_line,
                           from_commit=m2)
-    record["authority_cases"].append(authority_case("deleted_plan_line", "synthetic", m4))
+    record["authority_cases"].append(authority_case(
+        "deleted_plan_line", "synthetic", m4, "removed or changed a pinned P.4 PLAN line"))
 
     m5 = publisher_commit(pub_work, "preflight: change the signed freeze record",
-                          lambda w: flip_authority_byte(w, freeze["path"]))
-    record["authority_cases"].append(authority_case("changed_freeze_record", "synthetic", m5))
+                          lambda w: flip_authority_byte(w, freeze["path"]), from_commit=m2)
+    record["authority_cases"].append(authority_case(
+        "changed_freeze_record", "synthetic", m5,
+        "differs from evidence authority: " + freeze["path"]))
 
     git_pub(clone, "remote", "set-url", "origin", str(job / "unreachable.git"))
-    record["authority_cases"].append(authority_case("unreachable_origin", "synthetic", None))
+    record["authority_cases"].append(authority_case(
+        "unreachable_origin", "synthetic", None, "could not fetch published origin/main"))
 
     git_pub(clone, "remote", "set-url", "origin", clone_origin)
     record["publisher"] = {"path": str(pub), "seeded_from": clone_main, "seed_main": m1,
