@@ -1,0 +1,97 @@
+#!/bin/bash
+# Reviewed launcher for the E-INT short shape measurements (compute/20261129-19).
+# One fresh Python process per shape, one canonical per-card lease for the whole sweep,
+# a sampled device-process record and a SHA256SUMS seal in every attempt directory.
+#
+#   eint_shape_run.sh sweep   <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> [<brief>]
+#   eint_shape_run.sh confirm <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> <b-context> [<brief>]
+set -uo pipefail
+KIND=${1:-}; PAPER=${2:-}; DATA=${3:-}; OUTROOT=${4:-}; GPU_INDEX=${5:-}; GPU_UUID=${6:-}
+CAP=${7:-}; PYTHON=${8:-}; B_CONTEXT=${9:-}; BRIEF=${10:-}
+[ "$KIND" = sweep ] && BRIEF=${9:-}
+case "$KIND" in sweep|confirm) ;; *) echo "usage: $0 sweep|confirm <paper> <data> <outroot> <gpu-index> <gpu-uuid> <cap-bytes> <python> [b-context]" >&2; exit 2 ;; esac
+[ -n "$PAPER" ] && [ -n "$DATA" ] && [ -n "$OUTROOT" ] && [ -n "$GPU_INDEX" ] && [ -n "$GPU_UUID" ] && [ -n "$CAP" ] && [ -n "$PYTHON" ] || {
+  echo "STOP: missing argument" >&2; exit 2; }
+[ "$KIND" = confirm ] && { [ -n "$B_CONTEXT" ] || { echo "STOP: confirm needs the selected context" >&2; exit 2; }; }
+[ -x "$PYTHON" ] || { echo "STOP: interpreter is not executable: $PYTHON" >&2; exit 2; }
+HERE=$(cd "$(dirname "$0")" && pwd)
+DRIVER="$HERE/eint_shape_probe.py"
+[ -f "$DRIVER" ] || { echo "STOP: driver is absent" >&2; exit 2; }
+mkdir -p "$OUTROOT" || exit 2
+cp "$0" "$OUTROOT/eint_shape_run.sh" || exit 2
+LOCK="/data1/zli538/r1_locks/gpu${GPU_INDEX}.lock"
+exec 9>"$LOCK"
+flock -n 9 || { echo "STOP: the canonical GPU lease is held: $LOCK" >&2; exit 2; }
+{
+  echo "{\"lock\":\"$LOCK\",\"gpu_index\":$GPU_INDEX,\"gpu_uuid\":\"$GPU_UUID\",\"host\":\"$(hostname)\",\"acquired_utc\":\"$(date -u +%FT%TZ)\"}"
+} > "$OUTROOT/lease.json"
+nvidia-smi -i "$GPU_UUID" --query-gpu=uuid,name,driver_version,memory.total --format=csv,noheader \
+  > "$OUTROOT/gpu.txt" 2>&1 || { echo "STOP: the leased UUID is not visible" >&2; exit 2; }
+grep -q "$GPU_UUID" "$OUTROOT/gpu.txt" || { echo "STOP: nvidia-smi does not report the leased UUID" >&2; exit 2; }
+
+empty_card() {
+  local tag=$1 dir=$2
+  nvidia-smi -i "$GPU_UUID" --query-compute-apps=pid,used_memory --format=csv,noheader,nounits \
+    > "$dir/foreign-before.txt" 2> "$dir/foreign-before-errors.txt"
+  if [ -s "$dir/foreign-before.txt" ]; then
+    echo "STOP: card is not empty before $tag" >&2
+    cat "$dir/foreign-before.txt" >&2
+    return 2
+  fi
+}
+
+run_one() {
+  local tag=$1 context=$2 packed=$3 repeat=$4 dir="$OUTROOT/$1" pid sampler rc
+  local -a extra=()
+  [ -n "$BRIEF" ] && extra=(--brief "$BRIEF")
+  mkdir "$dir" || return 3
+  empty_card "$tag" "$dir" || return 2
+  CUDA_VISIBLE_DEVICES="$GPU_UUID" PYTHONPATH="$PAPER/paperC/src" EINT_LEASE_JSON="$OUTROOT/lease.json" \
+    "$PYTHON" -B "$DRIVER" --paper "$PAPER" --data "$DATA" --out "$dir" --context "$context" \
+    --packed "$packed" --cap-bytes "$CAP" --gpu-uuid "$GPU_UUID" --kind "$KIND" --tag "$tag" --repeat "$repeat" \
+    "${extra[@]}" > "$dir/stdout.txt" 2> "$dir/stderr.txt" &
+  pid=$!
+  printf '%s\n' "$pid" > "$dir/runner-pid.txt"
+  (
+    while kill -0 "$pid" 2>/dev/null; do
+      printf '%s\n' "$(date -u +%FT%TZ)" >> "$dir/process-memory.txt"
+      nvidia-smi -i "$GPU_UUID" --query-compute-apps=pid,used_memory --format=csv,noheader,nounits \
+        2>> "$dir/process-memory-errors.txt" \
+        | awk -F, -v pid="$pid" '{ gsub(/ /, "", $1); print ($1 == pid ? "runner" : "other") "," $2 }' \
+        >> "$dir/process-memory.txt" || true
+      sleep 1
+    done
+  ) &
+  sampler=$!
+  wait "$pid"; rc=$?
+  wait "$sampler" 2>/dev/null || true
+  printf '%s\n' "$rc" > "$dir/exit-code.txt"
+  date -u +%FT%TZ > "$dir/finished-utc.txt"
+  nvidia-smi -i "$GPU_UUID" --query-compute-apps=pid,used_memory --format=csv,noheader,nounits \
+    > "$dir/after.txt" 2> "$dir/after-errors.txt"
+  (cd "$dir" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+  return "$rc"
+}
+
+if [ "$KIND" = sweep ]; then
+  cases="512:0:1:shape-c512-p0-r1 512:0:2:shape-c512-p0-r2 512:1:1:shape-c512-p1-r1 512:1:2:shape-c512-p1-r2 \
+1024:0:1:shape-c1024-p0-r1 1024:0:2:shape-c1024-p0-r2 1024:1:1:shape-c1024-p1-r1 1024:1:2:shape-c1024-p1-r2 \
+1536:0:1:shape-c1536-p0-r1 1536:0:2:shape-c1536-p0-r2 1536:1:1:shape-c1536-p1-r1 1536:1:2:shape-c1536-p1-r2 \
+2048:0:1:shape-c2048-p0-r1 2048:0:2:shape-c2048-p0-r2 2048:1:1:shape-c2048-p1-r1 2048:1:2:shape-c2048-p1-r2"
+else
+  cases="512:0:0:confirm-baseline 512:1:0:confirm-A $B_CONTEXT:0:0:confirm-B $B_CONTEXT:1:0:confirm-A+B"
+fi
+FAILED=0
+for item in $cases; do
+  IFS=: read -r context packed repeat tag <<< "$item"
+  run_one "$tag" "$context" "$packed" "$repeat"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf '%s rc=%s\n' "$tag" "$rc" > "$OUTROOT/MEASUREMENT_STOP.txt"
+    FAILED=1
+    break
+  fi
+done
+date -u +%FT%TZ > "$OUTROOT/lease-released-utc.txt"
+(cd "$OUTROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+exit "$FAILED"
