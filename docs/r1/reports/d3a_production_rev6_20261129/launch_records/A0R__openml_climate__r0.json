@@ -68,6 +68,8 @@
   "path": "observed.json",
   "probe": true
  },
+ "production_run_id": null,
+ "production_run_id_binding": "unset; filled only at the P9 binding (R1-D3A-RUNID-HOLD)",
  "remote_dir": "/home/dowling/r1_tracks/work/d3a_prod_20261128/runs/A0R__openml_climate__r0",
  "repetition": 0,
  "retry_ledger": {
@@ -105,7 +107,7 @@
    "repetition": 0,
    "stage": "a"
   },
-  "run_id": "d3a-prod-20261128-a",
+  "run_id": "d3a-eng-rev6-20261129-a",
   "schema": "r1_d3_retry_ledger/v1"
  },
  "schema": "r1_d3_launch/v1",

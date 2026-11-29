@@ -3,6 +3,8 @@
 
 ENGINEERING_ONLY. The records are routing records, not evidence: every record says
 ``status: prepared-engineering-only`` and carries ``observed: {path, probe: true}``.
+They carry the engineering run id ``d3a-eng-rev6-20261129-a``; the reserved production
+run id is an unset field that is filled only at the P9 binding (R1-D3A-RUNID-HOLD).
 Run from this directory:
 
     python3 render_records.py --repo-commit fd7e98f3...
@@ -22,7 +24,9 @@ NODES = ("digits_mlp", "openml_breast_w", "openml_climate", "openml_credit_appro
          "openml_ionosphere", "openml_sonar", "tabular_mlp")
 ARMS = ("A0", "A0R", "A1", "A2", "FIXR3", "EGATE", "LADDER")
 SEEDS = list(range(6201, 6219))
-RUN_ID = "d3a-prod-20261128-a"
+ENGINEERING_RUN_ID = "d3a-eng-rev6-20261129-a"
+PRODUCTION_RUN_ID = None  # filled only at the P9 binding (R1-D3A-RUNID-HOLD)
+PRODUCTION_RUN_ID_BINDING = "unset; filled only at the P9 binding (R1-D3A-RUNID-HOLD)"
 REMOTE_ROOT = "/home/dowling/r1_tracks/work/d3a_prod_20261128/runs"
 
 
@@ -82,6 +86,8 @@ def launch(manifest: dict, manifest_sha: str, repo_commit: str, arm: str, node: 
         "manifest": {"path": "manifest.json", "sha256": manifest_sha},
         "node": node,
         "observed": {"path": "observed.json", "probe": True},
+        "production_run_id": PRODUCTION_RUN_ID,
+        "production_run_id_binding": PRODUCTION_RUN_ID_BINDING,
         "remote_dir": f"{REMOTE_ROOT}/{arm}__{node}__r0",
         "repetition": 0,
         "retry_ledger": {
@@ -95,7 +101,7 @@ def launch(manifest: dict, manifest_sha: str, repo_commit: str, arm: str, node: 
                 "repetition": 0,
                 "stage": manifest["stage"],
             },
-            "run_id": RUN_ID,
+            "run_id": ENGINEERING_RUN_ID,
             "schema": "r1_d3_retry_ledger/v1",
         },
         "schema": "r1_d3_launch/v1",
@@ -133,11 +139,14 @@ def main() -> int:
                 "node": node,
                 "remote_dir": record["remote_dir"],
                 "repetition": 0,
-                "run_id": RUN_ID,
+                "run_id": ENGINEERING_RUN_ID,
                 "stage": manifest["stage"],
             })
     write_json(HERE / "chunk_matrix.json", {
         "chunks": len(rows),
+        "engineering_run_id": ENGINEERING_RUN_ID,
+        "production_run_id": PRODUCTION_RUN_ID,
+        "production_run_id_binding": PRODUCTION_RUN_ID_BINDING,
         "rows": rows,
         "schema": "r1_d3_chunk_matrix/v1",
     })
