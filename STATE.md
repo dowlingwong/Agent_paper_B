@@ -1,4 +1,4 @@
-# State — 29 Nov 2026, 06:25 CET, `main` at `68370ceb`
+# State — 29 Nov 2026, 06:55 CET, `main` at `29d28e77`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -46,7 +46,7 @@ Writer (`paperb-writer`) is working. **Compute is up** since 23:31 and delivered
 | — | `compute/20261126-07`: P.4 probe on Ada | §2 2B, §4 | blocked: the Ada venv (`compute/20261127-06`) (the missing-runs STOP fix and the H200 fill are merged); the direct launcher and Ada host config are on `main` `bd406db9`. Earlier: a torch environment on Ada (the survey: a venv from the P.4 lock without sudo, or a container runtime from the host owner); the route goes to the author if a venv is not acceptable |
 | done | `compute/20261127-14`: screening smoke **PASS** (168/168, no STOP) | §2 2A | merged `98c571d2`; note completion `local/20261127-12`, then the author signs |
 | done | `compute/20261127-17`: G2 constants artifact (sha256 `4f5f686b…`, re-fit byte-identical, review ACCEPTED) | §2 2A | merged `98c571d2`; revision 4 fill `local/20261127-13` |
-| 1d1 | E-INT: Ada staging receipt PASS (`68370ceb`) → smoke spec `local/20261129-05` → smoke; earlier: Ada desk binding merged `2afd8b21`; staging receipt `compute/20261129-04` → local fills the smoke spec → smoke → census | §2 3B | ready |
+| 1d1 | E-INT: Ada staging receipt PASS (`68370ceb`) → bound specs ACCEPTED; **smoke note published** (`29d28e77`) → smoke `compute/20261129-10` → development binding; earlier: Ada desk binding merged `2afd8b21`; staging receipt `compute/20261129-04` → local fills the smoke spec → smoke → census | §2 3B | ready |
 | 1d2 | `compute/20261127-28`: E-INT census on a second Ada card (R1-PAPERC-EINT-CENSUS, `d669b0bf`); smoke first; yields to Paper B | §2 3B | ready after `-27` has its card |
 | done | `compute/20261127-27`: D.3 engineering smoke (TASL-2; G1/G6 chain PASS; G7 refused the smoke seed) merged `35c42b81`. **Coordinator errors:** the card asked for a G6 audit the frozen pre-declaration excludes for the smoke, and the merge included a G6 code change that was merged as documentation without the full suite; the suite was run afterwards: zero new failures, 6 more passing. G6 smoke path removed, merged `f43823da` | §2 2A | — |
 | 1b | `compute/20261127-32`: G.5 P11 TASL-2 items (CPU sets free) | §2 2B | ready, after the screening launch |
