@@ -1,0 +1,15 @@
+{
+ "run_id": "trackp-p4-p1-20261122-a",
+ "arms": [
+  "kev-0.8b",
+  "kev-4b",
+  "qwen3.5-0.8b-base",
+  "qwen3.5-4b-base"
+ ],
+ "note_sha256": "f7bd5e9d2d9da4ca5988658478adbc5a788ef98c93662b096678ee894fe1c913",
+ "spec_sha256": "b1213009ec66ea71c340facb91cee9b0b23e0d4a1c8f107a9ddde404270e576f",
+ "stage_manifest_sha256": "033019e5d22e8fef785e5817b56b80642880e9d4849c06f3d403f8999beb32e8",
+ "host_class": "ada_rtx6000",
+ "launch_kind": "direct",
+ "projection_gpu_hours": 20.57
+}
