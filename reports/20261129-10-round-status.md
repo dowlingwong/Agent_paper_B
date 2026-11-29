@@ -6,8 +6,9 @@ production record and its review); `origin/coord/compute` at this report's paren
 
 **Result: no evidence STOP.** The first P.4 phase-1 arm, `kev-0.8b`, finished cleanly (exit 0,
 1.0049 GPU-h) at 03:23:57Z and its output `out.tar` is intact on Ada. The seal and the other
-three arms are **blocked** because Ada (`ucrtasl`, `100.79.185.61`) left the Tailscale netmap at
-about 04:04Z: the Mac and TASL-2 both lose the peer and TCP/22 times out. A resumable transfer is
+three arms are **blocked** because Ada (`ucrtasl`, `100.79.185.61`) stopped answering at about
+04:04Z: the Mac's Tailscale loses the peer (`no matching peer`), and TASL-2's status still lists
+it as `active` but `nc`/`ping` to 100.79.185.61 fail from TASL-2 too. A resumable transfer is
 detached in tmux `p4xfer` at 1,591,854,592 of 2,922,752,000 bytes; it resumes by itself when
 Ada returns. The D.3a Ada production records are **ACCEPTED WITH MINORS** at `fd42e42c` and merged
 into `main` `5fecf08a`. G.5 `mlab_imdb` `audits-wave1` is running (7 of 44 units at 04:09Z). The
