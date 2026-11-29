@@ -608,11 +608,13 @@ class Revision4ReadingsTest(unittest.TestCase):
         return d3.declared_readings(fams)
 
     def test_no_rule_gain_is_row_five(self):
-        r = self.readings(d3b={"A5 - A2": "favourable"})
+        r = self.readings(d3b={"A5 - A2": "favourable", "A5 - A0": "favourable"})
         self.assertEqual(r["rule_gain"], "none")
+        self.assertEqual(r["learned_gain"], "gain")
         self.assertEqual({g: v["row"] for g, v in r["headline_by_gate_verdict"].items()},
                          {"pass": 5, "fail": 5, "stop": 5})
-        self.assertTrue(any("under row 5" in n for n in r["notes"]))       # a learned gain under row 5 is noted
+        self.assertTrue(all(v["headline"] is None for v in r["headline_by_gate_verdict"].values()))
+        self.assertTrue(any("no favourable Holm rejection" in n for n in r["notes"]))
         r = self.readings({"A2 - A0": "unfavourable"}, {})
         self.assertEqual(r["rule_gain"], "harm")
         self.assertEqual(r["headline_by_gate_verdict"]["pass"]["row"], 5)
@@ -631,20 +633,16 @@ class Revision4ReadingsTest(unittest.TestCase):
         self.assertEqual(r["headline_by_gate_verdict"]["pass"]["row"], 3)
         self.assertEqual(r["headline_by_gate_verdict"]["fail"]["row"], 4)
         self.assertIsNone(r["headline_by_gate_verdict"]["stop"]["row"])
+        self.assertTrue(all(v["headline"] is None for v in r["headline_by_gate_verdict"].values()))
 
     def test_rule_layer_alone_is_not_credited_to_the_one_step_rule(self):
         r = self.readings({"A2 - A0": "favourable", "A0R - A0": "favourable", "A2 - A0R": "none"}, {})
         self.assertEqual(r["gain_source"], "rule_layer_alone")
         self.assertEqual(r["qualifier"], d3.RULE_LAYER_ALONE_TEXT)
-        hv = r["headline_by_gate_verdict"]
-        for gate in ("pass", "fail"):
-            self.assertTrue(hv[gate]["headline"].startswith(d3.RULE_LAYER_ALONE_TEXT))
-        self.assertEqual(hv["pass"]["headline"], d3.RULE_LAYER_ALONE_TEXT + "; " + d3.READING_TEXT[3])
-        self.assertNotIn("noise-aware rule control", hv["fail"]["headline"])
-        self.assertIn("tier table", hv["fail"]["headline"])               # the gate-dependent half stays
+        self.assertTrue(all(v["headline"] is None for v in r["headline_by_gate_verdict"].values()))
+        self.assertIn("A2 - A0R had no favourable Holm rejection", r["qualifier"])
         r = self.readings({"A2 - A0": "favourable", "A0R - A0": "favourable"}, {"A5 - A2": "favourable"})
-        self.assertEqual(r["headline_by_gate_verdict"]["fail"]["headline"],
-                         d3.RULE_LAYER_ALONE_TEXT + "; " + d3.READING_TEXT[2])
+        self.assertEqual(r["headline_by_gate_verdict"]["fail"], {"row": 2, "headline": None})
         r = self.readings({"A2 - A0": "favourable", "A0R - A0": "favourable", "A2 - A0R": "unfavourable"}, {})
         self.assertEqual(r["gain_source"], "rule_layer_alone")
         r = self.readings({"A2 - A0": "favourable"}, {})

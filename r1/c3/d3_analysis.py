@@ -46,7 +46,7 @@ Per instance (node n, instance seed s) and arm a: Y = y_raw / sigma_node(n), the
 * Declared readings (pre-declaration §7.4): "A2 > A0" is the Holm rejection of A2 - A0 in the D.3a family with a
   positive estimate; "A3 or A5 > A2" is the Holm rejection of A3 - A2 or of A5 - A2 in the D.3b family with a positive
   estimate; the rule-layer-alone qualifier applies when A2 > A0 and A0R - A0 is rejected favourably while A2 - A0R is
-  not.
+  not. Row IDs are routing metadata. The report does not generate manuscript conclusions.
 * Secondary outcomes (R1-D3-OUTCOMES2 (a)-(e); descriptive, no p-value, no verdict) and the reference rows RS and
   SMAC3 (R1-D3-HPO-REF; descriptive differences against A0 and A2, outside the Holm families).
 
@@ -713,27 +713,7 @@ def detectable_difference(k: int, *, alpha: float = ALPHA, power: float = POWER,
             "mde_last_step_sd_units_normal": float(z_last), "mde_last_step_sd_units_t": float(t_last)}
 
 
-READING_TEXT = {   # GOAL_METRIC_ALIGNMENT_PROPOSAL §6, adopted by R1-ALIGN-OUTCOME; row 5 without its last sentence
-    1: "learned control raises audited gain at matched budget; the decomposition says how much each part buys",
-    2: "learned control raises audited gain at matched budget (from the closed loop); the gate result is reported as "
-       "measured, with its power; the offline-online disagreement is a finding",
-    3: "one-step gains do not carry into the loop; where they are lost is reported",
-    4: "noise-aware rule control is enough at this task complexity; effect sizes and intervals bound what learning "
-       "could add; the tier table says whether that changes with code-level edits",
-    5: "the measured negative: C1 and the theory stand, and the loop is shown not to be limited by its keep and "
-       "screen decisions on these tasks",
-}
-RULE_LAYER_ALONE_TEXT = "de-duplication raises the audited gain; the one-step rule adds no demonstrated gain"
-# Under gain_source = 'rule_layer_alone' only the rule-control clause changes; the gate-dependent half of each row stays
-# (pre-declaration §7.4 item 3). Rows 1-3 have no rule-control clause, so the qualifier is put in front; row 4's first
-# clause ("noise-aware rule control is enough ...") is replaced by it.
-READING_TEXT_RULE_LAYER_ALONE = {
-    1: RULE_LAYER_ALONE_TEXT + "; " + READING_TEXT[1],
-    2: RULE_LAYER_ALONE_TEXT + "; " + READING_TEXT[2],
-    3: RULE_LAYER_ALONE_TEXT + "; " + READING_TEXT[3],
-    4: RULE_LAYER_ALONE_TEXT + "; effect sizes and intervals bound what learning could add; the tier table says "
-       "whether that changes with code-level edits",
-}
+RULE_LAYER_ALONE_TEXT = "A0R - A0 had a favourable Holm rejection. A2 - A0R had no favourable Holm rejection."
 
 
 def _by_name(family: dict) -> dict:
@@ -748,7 +728,9 @@ def declared_readings(families: dict) -> dict:
     positive estimate; 'harm' iff neither is favourable and at least one is rejected unfavourably; else 'none';
     'not_run' if the D.3b family is not analysed. gain_source (only when rule_gain = 'gain'): 'rule_layer_alone' iff
     A0R - A0 is rejected favourably and A2 - A0R is not; 'one_step_rule_adds' iff A2 - A0R is rejected favourably;
-    else 'not_separated'. The headline row is given for each gate verdict; the gate itself is not read here."""
+    else 'not_separated'. This historical category describes the rejection pattern. It does not establish
+    equivalence or uniquely attribute the gain. Row IDs are given for each possible gate verdict, with the
+    legacy headline field null. The gate itself is not read here."""
     a = _by_name(families["D.3a"])
     direction = lambda c: c["holm_direction"]   # noqa: E731
     rule_gain = {"favourable": "gain", "unfavourable": "harm", "none": "none"}[direction(a["A2 - A0"])]
@@ -778,10 +760,7 @@ def declared_readings(families: dict) -> dict:
             row = {"pass": 1, "fail": 2, "stop": 1}[gate]
         else:
             row = {"pass": 3, "fail": 4, "stop": None}[gate]
-        text = READING_TEXT.get(row) if row is not None else None
-        if gain_source == "rule_layer_alone" and row in READING_TEXT_RULE_LAYER_ALONE:
-            text = READING_TEXT_RULE_LAYER_ALONE[row]
-        rows[gate] = {"row": row, "headline": text}
+        rows[gate] = {"row": row, "headline": None}
     rows["stop"]["note"] = ("gate STOP: the gate is reported as a STOP with no verdict; the closed-loop reading stands "
                             "on its own (pre-declaration §7.4; author item)")
     notes = []
@@ -789,8 +768,8 @@ def declared_readings(families: dict) -> dict:
         notes.append("A2 - A0 is rejected in the unfavourable direction: A2 lowers the audited gain against A0; "
                      "reported as such under row 5")
     if rule_gain != "gain" and learned_gain == "gain":
-        notes.append("A3 - A2 or A5 - A2 is rejected in the favourable direction while A2 > A0 does not hold: the "
-                     "learned gain over A2 is reported with its estimate and interval under row 5")
+        notes.append("A3 - A2 or A5 - A2 has a favourable Holm rejection. A2 - A0 has no favourable Holm "
+                     "rejection. Report each contrast with its estimate and interval under row 5.")
     if learned_gain == "gain" and "unfavourable" in dirs:
         notes.append("mixed learned result: one of A3 - A2, A5 - A2 is rejected favourably and the other unfavourably; "
                      "learned_gain = 'gain' and the unfavourable contrast is reported beside it")
