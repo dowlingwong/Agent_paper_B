@@ -1,0 +1,11 @@
+eng_id=d3a-eng-driverfix-20261129-b
+utc=2026-11-29T18:12:41Z
+host=ucrtasl
+user=zli538
+driver_sha256=025051551371da01c7335b9873a7b1563b0de95456bf588a2772c82e64cc0402
+manifest_sha256=2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577
+inherit_cuda_visible_devices=<unset>
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 48427 MiB, 0 %
+card7_apps=0
+gpu7_lease_free=yes
+exported_empty_cuda_visible_devices=

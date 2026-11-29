@@ -1,0 +1,8 @@
+2026-11-29T17:17:07Z environment_check_start python=/data1/zli538/paperb_d3a_20261129/venv/bin/python shim=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
+2026-11-29T17:17:08Z environment_check_pass
+2026-11-29T17:17:08Z leases_taken gpu=/data1/zli538/r1_locks/gpu7.lock cpu=/data1/zli538/r1_locks/cpus-64-79.lock wrapper=1671554
+2026-11-29T17:17:08Z probe_start
+2026-11-29T17:17:09Z probe_rc=0
+2026-11-29T17:17:18Z server_ready=1 pid=1671758
+2026-11-29T17:17:18Z endpoint_check_start tag=ready pid=1671758 port=8095
+2026-11-29T17:17:18Z STOP endpoint_identity check=ready rc=90 scene=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/driver_launch_20261129

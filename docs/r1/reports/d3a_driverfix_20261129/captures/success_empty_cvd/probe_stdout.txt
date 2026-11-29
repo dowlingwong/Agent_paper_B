@@ -1,0 +1,1 @@
+{"driver": "545.23.08", "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589", "host": "ucrtasl", "lease": true, "lease_kind": "lease", "memory_check": "pass", "model": "NVIDIA RTX 6000 Ada Generation"}

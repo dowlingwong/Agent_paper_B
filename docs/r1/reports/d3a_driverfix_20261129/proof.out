@@ -1,0 +1,5 @@
+2026-11-29T18:01:59Z success driver_rc=0 capture=/data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/captures/success
+2026-11-29T18:01:59Z refusal_uuid driver_rc=87 capture=/data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/captures/refusal_uuid
+server_ready=1 pid=1885882
+2026-11-29T18:02:06Z refusal_wrongcard guard_rc=90 capture=/data1/zli538/paperb_d3a_20261129/work/d3a_driverfix_20261129/captures/refusal_wrongcard
+2026-11-29T18:02:06Z proof_done success_rc=0 uuid_refusal_rc=87 wrongcard_guard_rc=90

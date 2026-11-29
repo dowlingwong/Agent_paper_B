@@ -1,0 +1,11 @@
+2026-11-29T18:01:49Z gpu_binding index=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589 lease=/data1/zli538/r1_locks/gpu7.lock
+2026-11-29T18:01:49Z environment_check_start python=/data1/zli538/paperb_d3a_20261129/venv/bin/python shim=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
+2026-11-29T18:01:51Z environment_check_pass
+2026-11-29T18:01:51Z leases_taken gpu=/data1/zli538/r1_locks/gpu7.lock cpu=/data1/zli538/r1_locks/cpus-64-79.lock wrapper=1885103
+2026-11-29T18:01:51Z probe_start
+2026-11-29T18:01:51Z probe_rc=0
+2026-11-29T18:01:56Z server_ready=1 pid=1885340
+2026-11-29T18:01:56Z endpoint_check_start tag=ready pid=1885340 port=8095
+2026-11-29T18:01:56Z endpoint_check_pass tag=ready
+2026-11-29T18:01:56Z chunk_skipped RUN_CHUNK=0
+2026-11-29T18:01:59Z leases_released

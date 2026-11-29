@@ -1,0 +1,18 @@
+# full r1/tests suite: tip vs base
+# command: .venv/bin/python -m pytest -q -p no:cacheprovider r1/tests
+# AR_HARNESS_ROOT pinned 9bb416805175149eb87b71f28d77530572aa4bce
+# tested commit: cfa193901e97cd170fa32bd348b4d7ad3717cfff (docs-only parent of record tip 67ab7906; r1/ unchanged at both)
+# base: origin/main fe181bac5055d29e0e3f13543e4a56eb1f4b2871
+
+## tip summary
+128 failed, 5127 passed, 165 skipped, 3 warnings, 3 errors, 71 subtests passed in 658.06s (0:10:58)
+## base summary
+128 failed, 5127 passed, 165 skipped, 3 warnings, 3 errors, 71 subtests passed in 672.58s (0:11:12)
+
+## sorted FAILED/ERROR list diff (tip vs base)
+$ diff <(grep -E '^(FAILED|ERROR) ' captures/tests_base.log | sort) <(grep -E '^(FAILED|ERROR) ' captures/tests_tip.log | sort)
+(empty: the two failure sets are identical; zero new failures)
+
+## counts
+base: 131 failing/erroring tests
+tip:  131 failing/erroring tests
