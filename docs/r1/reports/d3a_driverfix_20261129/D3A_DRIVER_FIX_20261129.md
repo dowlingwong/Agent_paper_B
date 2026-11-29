@@ -142,10 +142,20 @@ case the guard must catch.
 
 - `bash -n production_driver.sh` and `bash -n proof_20261129.sh`: PASS.
 - The change is a `docs/` shell driver; no `r1/` code changed. The full `r1/tests` suite was
-  run anyway against the pinned harness `9bb416805175149eb87b71f28d77530572aa4bce`; see the
-  round report for the result.
-- Fresh tier-E review of the driver and this proof: pending (recorded on the report branch
-  once the reviewer returns). The relaunch waits for it.
+  run at the tip and at base `fe181bac` with the same pinned harness
+  `9bb416805175149eb87b71f28d77530572aa4bce` and venv. Both runs report
+  **128 failed, 5127 passed, 165 skipped, 3 errors, 71 subtests passed**; the sorted
+  `FAILED`/`ERROR` lists are identical (`diff` empty, rc 0), so **zero new failures**. The 131
+  pre-existing failures are Mac-checkout environment/data failures, not this unit. Captures:
+  `captures/tests_tip.log` sha256 `fdf8fc7511e1f73dc6de766f85919035fa7466d8beb5ed7236000e64ee13fbd5`,
+  `captures/tests_base.log` sha256 `2713cbcd2db395a5cc73042dcc0ad7b20d77ede941e9395fd8c2b4e6711b2a3b`,
+  `captures/tests_diff.txt` sha256 `f7868ce4d28d2da016275452fb3af8f904977868874798932f1bffa70b5cc9c3`.
+- The focused endpoint-guard suite is unchanged and passes (22 passed, 1 skipped, reviewer R1).
+- Fresh tier-E review: R1 returned **NOT ACCEPTED** solely on the capture seals (10 gitignored
+  logs listed but absent); the code and live-proof JSON were found consistent. The seals are now
+  force-added and verify from a clean `git archive`, the a01 logs are committed, and the
+  empty-inherited-`CUDA_VISIBLE_DEVICES` repeat answers M3. R2 is pending on the sealed tip; the
+  relaunch cites the reviewed driver sha256 only after R2 accepts.
 
 ## 5. Next
 
