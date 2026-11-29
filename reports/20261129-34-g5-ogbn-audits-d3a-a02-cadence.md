@@ -1,17 +1,22 @@
-# Compute round — D.3a a02 healthy (6/49 chunks), G.5 `mlab_ogbn_arxiv` `audits-wave2` 442/810; HTCondor cadence read still no GPU slot
+# Compute round — D.3a a02 6/49 chunks (2,304 charged runs, 0 failures, 3.38 GPU-h), G.5 `mlab_ogbn_arxiv` `audits-wave2` 442/810; HTCondor cadence read still no GPU slot
 
-**Tasks:** `compute/20261129-20` (D.3a a02 monitor), with the standing `compute/20261126-06` +
-`compute/20261128-24` (G.5 main run) and `compute/20261128-21` (HTCondor cadence). No card after
-`compute/20261129-21`; that card is already delivered. `compute/20261129-19` (E-INT short shape)
-was delivered in the 21:00Z round and is not repeated.
+**Tasks:** `compute/20261129-22` (D.3a a02 monitoring fields; the card arrived at the queue tip after
+the round's first push) with `compute/20261129-20` (D.3a a02 monitor), the standing
+`compute/20261126-06` + `compute/20261128-24` (G.5 main run) and `compute/20261128-21` (HTCondor
+cadence). Before the new card the queue had no card after `compute/20261129-21`; that card is
+delivered, and `compute/20261129-19` (E-INT short shape) was delivered in the 21:00Z round and is not
+repeated.
 **Base:** `origin/main` `7778e288cda8c140cc972750bdec27c3acc964af` (published);
-queue `origin/coord/coordinator` `ac244519d05ebae5aadefa57c765edcf569637d5` (unchanged; fetched again
-at 21:48Z, no new coordinator commit and no new Compute card after `compute/20261129-21`).
+queue `origin/coord/coordinator` `75f4edf502d75e1e0b3ef58e1d68f83f696839eb` (fetched 21:57Z, carrying
+`compute/20261129-22`; no other new Compute card).
 **Report branch:** `coord-compute-report-20261129-34` (this file). No deliverable branch is needed
 this round: both live jobs run under their signed note / accepted driver and no code or record unit
 changed.
 
-**Result: no STOP and no new submission.** D.3a attempt `a02` is healthy: chunks 01–06 returned
+**Result: no STOP and no new submission.** The `compute/20261129-22` monitoring row is below:
+6/49 chunks, 117/882 campaigns, 2,304 charged worker runs, 0 charged failures (0.00 % against the
+18.53 % STOP), 0 runtime errors, 3.3764 GPU-h against the 33.8 projection and the 140 threshold, and
+no deepthought audit started. D.3a attempt `a02` is healthy: chunks 01–06 returned
 `chunk_rc=0` with 18/18 campaigns each, chunk 07 (`LADDER__digits_mlp__r0`) started at `21:31:01Z`
 and is running. G.5 `mlab_ogbn_arxiv` `audits-wave2` reached **442 of 810 rows** at 21:49Z with no
 `NODE_EXIT`; `mlab_cifar10` and `mlab_imdb` remain the only sealed G.5 nodes. The HTCondor cadence
@@ -20,7 +25,8 @@ submitted.
 
 ## Queue and inherited cards
 
-- The Compute queue has **no card after `compute/20261129-21`** (coordinator `ac244519d`, 21:50Z).
+- The Compute queue adds **`compute/20261129-22`** (coordinator `75f4edf50`, fetched 21:57Z); before it
+  the queue had no card after `compute/20261129-21`.
 - The inherited takeover sequence (`compute/20261126-00`) is historical: kit c1 and its disposition
   are merged (`166db0eb`), and expansion G.1b is complete and merged (`cbc86fc5`, four nodes
   460/460, determinism PASS). **No c1 disposition and no G.1b launch is pending**; no note or launch
@@ -30,17 +36,34 @@ submitted.
   HTCondor requests 759624/759625 removed after an Idle check, 760065 withdrawn) is resolved and is
   recorded in `AUTHOR.md`, so it is not retaken.
 
+## `compute/20261129-22` — D.3a monitoring fields (snapshot 21:53Z)
+
+| Field | Value |
+|---|---|
+| Chunks done | **6 / 49**; chunk 07 `LADDER__digits_mlp__r0` running |
+| Campaigns done | **117 / 882** (108 in the six completed chunks, 9 in chunk 07) |
+| Charged worker runs | **2,304** |
+| Charged failures | **0** |
+| Pooled stage failure rate | **0 / 2,304 = 0.00 %**, against the **18.53 %** stage STOP (rev 7 §10) |
+| Runtime errors outside the two admitted classes | **0** (the two admitted classes also 0). The 18 `execution_status: failed` step records are controller `skip` decisions (`rule_duplicate`), not worker runs; `failure_category: degraded_metric` marks a discarded trial whose metric did not improve, not a worker failure |
+| GPU-hours so far | **3.3764 GPU-h** of campaign wall time on one GPU (sum of the 117 campaigns' `accounting.elapsed_ns`), against the **33.8 GPU-h projection** (9.98 %) and the **140 GPU-h reporting threshold** (2.41 %); the running campaign is not yet in the sum |
+| deepthought audit | **not started**: no D.3 audit process and no audit output; host idle (load 0.32, 40 CPUs, 457 GiB available; 16-worker / 10-free-core basis), harness `/work/dwong/d3-audit-harness-20261128` prepared |
+
+Basis: `worker_runs` in each of the 117 finalized `campaign.json` files (a controller skip is not a
+worker run); `success: false`, non-null `cause` and `failure_category` scanned over all 2,322
+`runs.jsonl` records; `accounting.elapsed_ns` summed per campaign. No STOP.
+
 ## D.3a a02 (monitor only; launched in the 18:29Z round)
 
-| Item | State at 21:49Z |
+| Item | State at 21:53Z |
 |---|---|
 | tmux / pids | `d3a-prod-ada-20261129-a02`; pane `2016805`; driver `2016823`; server `2017115` |
 | Card / lease | Ada card 7 `GPU-3719bd35-06de-4674-7c7a-e56136fed589`, 21,697 MiB; `gpu7.lock`; `cpus-64-79.lock` |
 | Driver | `production_driver.sh` sha256 `025051551371da01c7335b9873a7b1563b0de95456bf588a2772c82e64cc0402` (R2 ACCEPTED WITH MINORS) |
 | Run ID | `d3a-prod-20261128-a`; capture `driver_launch_a02_20261129`; binding `A02_BINDING.json` |
-| Chunks | 7 started / **6 `chunk_rc=0`**: 01 `A0__digits_mlp__r0`, 02 `A0R__digits_mlp__r0`, 03 `A1__digits_mlp__r0`, 04 `A2__digits_mlp__r0`, 05 `EGATE__digits_mlp__r0`, 06 `FIXR3__digits_mlp__r0` (18 campaigns / 360 worker runs each); 07 `LADDER__digits_mlp__r0` started `21:31:01Z` |
+| Chunks | 7 started / **6 `chunk_rc=0`**: 01 `A0__digits_mlp__r0`, 02 `A0R__digits_mlp__r0`, 03 `A1__digits_mlp__r0`, 04 `A2__digits_mlp__r0`, 05 `EGATE__digits_mlp__r0`, 06 `FIXR3__digits_mlp__r0` (18 campaigns / 360 worker runs each); 07 `LADDER__digits_mlp__r0` started `21:31:01Z`, 9/18 campaigns finalized at 21:53Z |
 | Endpoint | `GET /health` passes before every chunk (`endpoint_check_pass` tag 01–07); server is the only compute process on card 7 |
-| Guard | `guard.log` shows 8/8 `ok: true`; no guard STOP |
+| Guard | every `guard.log` line is `ok: true`; no guard STOP |
 | Layout | 49 chunks = 7 arms × 7 nodes × 1 repetition; 882 campaigns; projection 33.83 GPU-h against the 140 threshold |
 | Status | no STOP, no failed campaign; the driver continues automatically on `chunk_rc=0` |
 
@@ -76,7 +99,8 @@ Next cadence read is due at ≥`00:33Z`.
 
 The eleven G.5 `job_record.json` files still total **79,210.4 GPU-s = 22.0029 GPU-h** against the 425
 GPU-h table threshold; the `mlab_ogbn_arxiv` `audits-wave2` charge is not yet in that total and will
-be added at its seal. The a02 charge is also unsealed and is not added here.
+be added at its seal. The a02 charge is also unsealed; its measured campaign time so far is the
+3.3764 GPU-h in the `compute/20261129-22` row, and it is not added to the G.5 total.
 
 ## Idle, running elsewhere and blocked
 
@@ -94,7 +118,9 @@ be added at its seal. The a02 charge is also unsealed and is not added here.
 
 ## Tests and review
 
-No code changed this round, so no test run or new review is required. The live work runs the
+No code changed this round, so no test run or new review is required. The `compute/20261129-22`
+fields are a read-only aggregation of the sealed per-campaign records on Ada, not a code unit: no
+new analysis script was written and no verdict depends on one. The live work runs the
 R2-accepted driver (`02505155…`, review `docs/r1/reviews/D3A_DRIVER_FIX_REVIEW_20261129_R2.md`
 sha256 `7c034254e7d4f700b9218e02a412fcde6cbcec0a4152d717a848a07e3209fb4b`, verdict **ACCEPTED WITH
 MINORS**) under the signed `d3a_20261129.md` (sha256 `80e65daf…`, `approved: true`) and paper commit
@@ -113,7 +139,8 @@ remains recorded with its published-main STOP.
 ## Exact next-round sequence
 
 1. Poll a02 `chunk_07`/`chunk_08`; on `chunk_rc=0` the driver starts the next chunk. On a guard or
-   chunk STOP, seal `driver_launch_a02_20261129` and report.
+   chunk STOP, seal `driver_launch_a02_20261129` and report. Refresh the `compute/20261129-22` row
+   from the finalized campaign records at the same time.
 2. Poll G.5 `audits-wave2`; on `NODE_EXIT=0`, run
    `g5_tasl.py wave-checks … --node mlab_ogbn_arxiv --wave 2`. Only `stops: []` starts the node
    seal; then launch `mlgym_cifar10` `campaigns-wave1` from the clean `2178bc6e` checkout with its
@@ -123,9 +150,12 @@ remains recorded with its published-main STOP.
 4. Keep E-INT (author reply), P.4 phase 2 (authorisation) and the HTCondor preflight (no slot)
    pending.
 
-**Decided alone:** to report progress rather than wait for the long a02/audits jobs; to take only
-the read-only cadence sample, not to submit to a non-startable pool; and to keep the G.5 next-node
-sequence behind its `NODE_EXIT` and wave-check gates.
+**Decided alone:** to report progress rather than wait for the long a02/audits jobs; to compute the
+`compute/20261129-22` row from the finalized per-campaign records at the snapshot rather than wait for
+chunk 07 to end; to count the 18 controller `skip` decisions as not charged, because the worker did
+not run (the card's classification); to take only the read-only cadence sample, not to submit to a
+non-startable pool; and to keep the G.5 next-node sequence behind its `NODE_EXIT` and wave-check
+gates.
 
 **Rows (g) acknowledged:** no request edited to get a slot; no sealed/test/evaluation value read; no
 other user's process or file touched; no `main` push; no deletion.
