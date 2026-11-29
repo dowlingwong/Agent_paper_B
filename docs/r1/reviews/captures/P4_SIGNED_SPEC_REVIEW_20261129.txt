@@ -1,0 +1,122 @@
+# P.4 signed spec — independent review command transcript
+# Reviewer: Independent reviewer <reviewer@r1.local>
+# Date: 2026-11-29
+# Repository: /Users/wongdowling/Documents/agent_paper_B-workers/compute
+# Worktree: .worktrees/p4-sign-review
+# Review branch: compute-p4-sign-20261129-review
+# Review base: origin/compute-p4-sign-20261129 (record branch tip)
+# Target: signed commit eda949ed2dae3049458da2820a4020971ea2c189; record commit e010f362
+
+
+$ git log --oneline -3
+e010f362 Record the signed P.4 phase-1 re-pinned spec (compute/20261129-08)
+eda949ed P.4 phase-1 spec: re-pinned signed bytes on the reviewed guard fix (R1-P4-SIGNING-KEY)
+67292ac4 Merge coord-merge-p4guard: P.4 phase-1 published-PLAN authority check (local-20261129-02-p4-guard-fix @ 382f0df6), R1-P4-GUARD-FIX (1)-(2), tier-E ACCEPTED
+[exit=0]
+
+$ git rev-parse HEAD
+e010f362cd7c03e08839f5576db084baf06d254f
+[exit=0]
+
+$ git rev-parse origin/compute-p4-sign-20261129 origin/p4-phase1-signed-20261129 origin/local-20261129-08-p4-repin
+e010f362cd7c03e08839f5576db084baf06d254f
+eda949ed2dae3049458da2820a4020971ea2c189
+ddd60759e45ad1e04d935e5a4479dcf7a53dd992
+[exit=0]
+
+$ git rev-parse eda949ed2dae3049458da2820a4020971ea2c189
+eda949ed2dae3049458da2820a4020971ea2c189
+[exit=0]
+
+$ git rev-parse eda949ed2dae3049458da2820a4020971ea2c189^
+67292ac46a7d21a0bcd5a9434b344c5d27ea2531
+[exit=0]
+
+$ git diff-tree --no-commit-id --name-status -r eda949ed2dae3049458da2820a4020971ea2c189
+M	r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+[exit=0]
+
+$ git diff ddd60759e45ad1e04d935e5a4479dcf7a53dd992 eda949ed -- r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+[exit=0]
+(diff is empty)
+
+$ git show eda949ed:r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json | shasum -a 256
+459f799b3d1265f1c5867d58e5eb12999f9e728ed9f25d0a17ea2985fff8d8fa  -
+[exit=0]
+
+$ shasum -a 256 r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+459f799b3d1265f1c5867d58e5eb12999f9e728ed9f25d0a17ea2985fff8d8fa  r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+[exit=0]
+
+$ git rev-parse eda949ed:r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+1dfed0740a549eece2741f6d1891664632c73bf3
+[exit=0]
+
+$ git -c gpg.ssh.allowedSignersFile=docs/r1/keys/allowed_signers verify-commit eda949ed
+Good "git" signature for r1-p4-phase1-20261128 with ED25519 key SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8
+[exit=0]
+
+$ git -c gpg.ssh.allowedSignersFile=docs/r1/keys/allowed_signers verify-commit --raw eda949ed
+Good "git" signature for r1-p4-phase1-20261128 with ED25519 key SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8
+[exit=0]
+
+$ git cat-file -p eda949ed (header lines)
+tree a86d0fa7e16101cba7ff65c3561551df16512696
+parent 67292ac46a7d21a0bcd5a9434b344c5d27ea2531
+author P4 phase-1 signer <p4-phase1@r1.local> 1795915571 -0800
+committer P4 phase-1 signer <p4-phase1@r1.local> 1795915571 -0800
+gpgsig -----BEGIN SSH SIGNATURE-----
+ U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg38t4SO6PJHo+C1kufv1RZhNxSl
+[exit=0]
+
+$ git diff --stat ddd60759 eda949ed (full tree)
+[exit=0]
+(no output above means the full trees are identical)
+
+$ git diff-tree --no-commit-id --name-status -r e010f362
+A	docs/r1/reports/p4_sign_20261129/P4_SIGNED_SPEC_20261129.md
+A	docs/r1/reports/p4_sign_20261129/captures/spec_sha256.txt
+A	docs/r1/reports/p4_sign_20261129/captures/verify_commit.txt
+[exit=0]
+
+$ ssh-keygen -lf <(grep "r1-p4-phase1-20261128 " docs/r1/keys/allowed_signers | cut -d" " -f2-)
+256 SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8 no comment (ED25519)
+[exit=0]
+
+$ git merge-base --is-ancestor eda949ed HEAD
+[exit=0]
+
+# Record captures (as committed at e010f362)
+
+$ cat docs/r1/reports/p4_sign_20261129/captures/spec_sha256.txt
+459f799b3d1265f1c5867d58e5eb12999f9e728ed9f25d0a17ea2985fff8d8fa  r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+[exit=0]
+
+$ cat docs/r1/reports/p4_sign_20261129/captures/verify_commit.txt
+# verify-commit at eda949ed2dae3049458da2820a4020971ea2c189
+$ git -c gpg.ssh.allowedSignersFile=docs/r1/keys/allowed_signers verify-commit HEAD
+Good "git" signature for r1-p4-phase1-20261128 with ED25519 key SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8
+
+# commit identity
+commit eda949ed2dae3049458da2820a4020971ea2c189
+parent 67292ac46a7d21a0bcd5a9434b344c5d27ea2531
+author P4 phase-1 signer <p4-phase1@r1.local> 2026-11-28T17:26:11-08:00
+committer P4 phase-1 signer <p4-phase1@r1.local> 2026-11-28T17:26:11-08:00
+subject P.4 phase-1 spec: re-pinned signed bytes on the reviewed guard fix (R1-P4-SIGNING-KEY)
+
+# changed files vs parent
+M	r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+
+# spec sha256
+459f799b3d1265f1c5867d58e5eb12999f9e728ed9f25d0a17ea2985fff8d8fa  r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+[exit=0]
+
+# Independent cross-check: committed spec sha256 vs capture file value
+
+$ printf '%s  %s\n' "$(git show eda949ed:r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json | shasum -a 256 | cut -d' ' -f1)" r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json | diff -u docs/r1/reports/p4_sign_20261129/captures/spec_sha256.txt -
+[exit=0]
+
+# Independent cross-check: verify-commit output vs capture line
+
+$ git -c gpg.ssh.allowedSignersFile=docs/r1/keys/allowed_signers verify-commit eda949ed 2>&1 | diff -u <(grep '^Good ' docs/r1/reports/p4_sign_20261129/captures/verify_commit.txt) -
+[exit=0]
