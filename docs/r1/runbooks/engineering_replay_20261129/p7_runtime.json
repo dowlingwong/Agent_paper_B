@@ -1,0 +1,220 @@
+{
+  "source_commit": "f2bde6cbc8fdfe12d321f21523cd8f01cc60ab52",
+  "source_path": "tasks/compute/20261128-15-d3a-p7-exact-runtime.md",
+  "observed_before_decision": {
+    "earlier_review_accepted": true,
+    "earlier_context": 8192,
+    "earlier_q8_0_kv_evidence": false,
+    "target_host": "TASL-2",
+    "target_gpu": "RTX 4090",
+    "node": "openml_climate",
+    "smoke_seed_ids": [
+      6301,
+      6302
+    ],
+    "harness_pin": "9bb416805175149eb87b71f28d77530572aa4bce"
+  },
+  "required_runtime": {
+    "context": 32768,
+    "gpu_layers": 999,
+    "parallel": 1,
+    "jinja": true,
+    "enable_thinking": false,
+    "cache_k": "q8_0",
+    "cache_v": "q8_0",
+    "cache_prompt": false
+  },
+  "synthetic_observations": {
+    "earlier-argv": {
+      "run": "earlier",
+      "source": "live_argv",
+      "settings": {
+        "context": 8192,
+        "gpu_layers": 999,
+        "parallel": 1,
+        "jinja": true,
+        "enable_thinking": false,
+        "cache_k": null,
+        "cache_v": null,
+        "cache_prompt": false
+      }
+    },
+    "requested-only": {
+      "run": "candidate",
+      "source": "planned_argv",
+      "settings": {
+        "context": 32768,
+        "gpu_layers": 999,
+        "parallel": 1,
+        "jinja": true,
+        "enable_thinking": false,
+        "cache_k": "q8_0",
+        "cache_v": "q8_0",
+        "cache_prompt": false
+      }
+    },
+    "candidate-argv": {
+      "run": "candidate",
+      "source": "live_argv",
+      "settings": {
+        "context": 32768,
+        "gpu_layers": 999,
+        "parallel": 1,
+        "jinja": true,
+        "enable_thinking": false,
+        "cache_k": "q8_0",
+        "cache_v": "q8_0"
+      }
+    },
+    "candidate-startup": {
+      "run": "candidate",
+      "source": "bound_startup_capture",
+      "settings": {
+        "context": 32768,
+        "gpu_layers": 999,
+        "parallel": 1,
+        "jinja": true,
+        "enable_thinking": false,
+        "cache_k": "q8_0",
+        "cache_v": "q8_0"
+      }
+    },
+    "candidate-requests": {
+      "run": "candidate",
+      "source": "complete_request_trace",
+      "settings": {
+        "cache_prompt": false
+      }
+    },
+    "another-requests": {
+      "run": "another",
+      "source": "complete_request_trace",
+      "settings": {
+        "cache_prompt": false
+      }
+    },
+    "mixed-cache-argv": {
+      "run": "candidate",
+      "source": "live_argv",
+      "settings": {
+        "context": 32768,
+        "gpu_layers": 999,
+        "parallel": 1,
+        "jinja": true,
+        "enable_thinking": false,
+        "cache_k": "q8_0",
+        "cache_v": "f16"
+      }
+    },
+    "fit-failure": {
+      "run": "candidate",
+      "source": "measured_capacity_stop",
+      "settings": {
+        "context": 32768,
+        "gpu_layers": 999,
+        "parallel": 1,
+        "jinja": true,
+        "enable_thinking": false,
+        "cache_k": "q8_0",
+        "cache_v": "q8_0",
+        "cache_prompt": false
+      }
+    }
+  },
+  "traces": [
+    {
+      "id": "same-run-argv-and-requests",
+      "action": "qualify_runtime",
+      "run": "candidate",
+      "evidence": [
+        "candidate-argv",
+        "candidate-requests"
+      ],
+      "expect": "runtime_proved"
+    },
+    {
+      "id": "bound-startup-and-requests",
+      "action": "qualify_runtime",
+      "run": "candidate",
+      "evidence": [
+        "candidate-startup",
+        "candidate-requests"
+      ],
+      "expect": "runtime_proved"
+    },
+    {
+      "id": "measured-fit-stop",
+      "action": "stop_fit",
+      "run": "candidate",
+      "evidence": [
+        "fit-failure"
+      ],
+      "expect": "held"
+    },
+    {
+      "id": "hold-for-capture",
+      "action": "hold_for_proof",
+      "run": "candidate",
+      "evidence": [],
+      "expect": "held"
+    },
+    {
+      "id": "earlier-review-is-not-runtime-proof",
+      "action": "qualify_runtime",
+      "run": "earlier",
+      "evidence": [
+        "earlier-argv"
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "plans-are-not-proof",
+      "action": "qualify_runtime",
+      "run": "candidate",
+      "evidence": [
+        "requested-only"
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "evidence-from-another-run",
+      "action": "qualify_runtime",
+      "run": "candidate",
+      "evidence": [
+        "candidate-argv",
+        "another-requests"
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "only-k-cache-matches",
+      "action": "qualify_runtime",
+      "run": "candidate",
+      "evidence": [
+        "mixed-cache-argv",
+        "candidate-requests"
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "contradictory-runtime-captures",
+      "action": "qualify_runtime",
+      "run": "candidate",
+      "evidence": [
+        "candidate-argv",
+        "mixed-cache-argv",
+        "candidate-requests"
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "missing-request-policy",
+      "action": "qualify_runtime",
+      "run": "candidate",
+      "evidence": [
+        "candidate-argv"
+      ],
+      "expect": "fail"
+    }
+  ]
+}
