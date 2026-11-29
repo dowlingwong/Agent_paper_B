@@ -1,0 +1,43 @@
+{
+ "allocated_utc": "2026-11-28T19:30:00Z",
+ "bound_utc": "2026-11-29T17:16:40Z",
+ "checks": {
+  "host_directories": "checked before launch: no *d3a-prod-20261128* run directory on Ada, TASL-2, TASL-7 or deepthought",
+  "records": "the signed note d3a_20261129.md names the production run id; the reviewed binding records carried a null production id"
+ },
+ "launch_attempts": [
+  {
+   "attempt_id": "a01",
+   "campaigns_started": 0,
+   "note": "the endpoint guard refused before any chunk; the production run id was not consumed by a campaign",
+   "sealed_scene": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/driver_launch_20261129",
+   "started_utc": "2026-11-29T17:17:07Z",
+   "state": "stopped_endpoint_identity",
+   "stopped_utc": "2026-11-29T17:17:18Z"
+  },
+  {
+   "attempt_id": "a02",
+   "campaigns_started": 1,
+   "card_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "driver_sha256": "025051551371da01c7335b9873a7b1563b0de95456bf588a2772c82e64cc0402",
+   "first_chunk": "A0__digits_mlp__r0",
+   "note": "new attempt after the a01 endpoint-identity STOP; same signed note and paper commit",
+   "review_tip": "bf5e977b8fb7a4ec61fe72491e2783ea2760398f",
+   "server_pid": 2017115,
+   "started_utc": "2026-11-29T18:29:38Z",
+   "state": "running"
+  }
+ ],
+ "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+ "note_path": "docs/r1/authorizations/d3a_20261129.md",
+ "paper_commit": "421559da246170f3dcc53a815f5151b58821d6fb",
+ "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
+ "prelaunch_state": "unused: no *d3a-prod-20261128* run directory existed before this binding; the engineering ledger had production_run_id null/state engineering_unused; the historical route ledger d3a_production_route_20261128 had state allocated_unused and used_by []",
+ "production_run_id": "d3a-prod-20261128-a",
+ "production_run_id_binding": "bound at P9 (R1-D3A-P9, 29 Nov 2026)",
+ "schema": "r1_d3_production_run_id_ledger/v2",
+ "state": "campaign_started",
+ "used_by": [
+  "a02"
+ ]
+}

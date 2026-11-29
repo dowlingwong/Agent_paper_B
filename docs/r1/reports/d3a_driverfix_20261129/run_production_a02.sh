@@ -1,6 +1,7 @@
 #!/bin/bash
 # compute/20261129-20 item 2: attempt a02 launcher (same signed note and paper commit,
-# reviewed driver).  a01 stays sealed at driver_launch_20261129.
+# reviewed driver).  a01 stays sealed at driver_launch_20261129.  This attempt consumes the
+# production run id; a01 did not.
 set -uo pipefail
 PB=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129
 V=$PB/driver_launch_a02_20261129

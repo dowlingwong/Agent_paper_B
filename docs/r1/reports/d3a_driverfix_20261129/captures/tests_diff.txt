@@ -1,7 +1,7 @@
 # full r1/tests suite: tip vs base
 # command: .venv/bin/python -m pytest -q -p no:cacheprovider r1/tests
 # AR_HARNESS_ROOT pinned 9bb416805175149eb87b71f28d77530572aa4bce
-# tip: compute-20261129-20-d3a-driverfix @ cfa193901e97cd170fa32bd348b4d7ad3717cfff
+# tested commit: cfa193901e97cd170fa32bd348b4d7ad3717cfff (docs-only parent of record tip 67ab7906; r1/ unchanged at both)
 # base: origin/main fe181bac5055d29e0e3f13543e4a56eb1f4b2871
 
 ## tip summary

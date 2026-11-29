@@ -37,14 +37,17 @@ The a01 capture (`compute/20261129-18`, scene
 starts the server as `taskset -c "$CPU_AFFINITY" "${SERVER_ARGV[@]}" &` with no card pin. The
 launch shell carried `CUDA_VISIBLE_DEVICES=` (empty; `run_production.sh` printed it as
 `unset` because it used `${VAR:-unset}`). With no visible CUDA device, `llama-server` loaded
-on the CPU: `server.log` shows `llama threadpool init, n_threads = 48`, no `ggml_cuda` or
-device line, and the server reached `/props` in about 8 s. `nvidia-smi
---query-compute-apps` therefore listed no server PID, so the guard stopped at
-`compute_app_pid` (rc 90) before the chunk module was imported. The run id was not consumed.
+on the CPU; `server.log` is consistent with that (it shows `llama threadpool init,
+n_threads = 48` and no `ggml_cuda`/device line), but the line is not distinctive: the
+successful GPU server logs show the same. The direct evidence is the guard's own
+`compute_app_pid` failure: the server was alive, served the listener and `/props`, yet
+`nvidia-smi --query-compute-apps` did not list its PID as a GPU compute process, so the guard
+stopped at `compute_app_pid` (rc 90) before the chunk module was imported. The run id was not
+consumed.
 Byte copies of that scene are committed at `captures/a01/` (`server.log` sha256
 `1c47255411d53f5ae24425bff74a7662287548b6b7044dba3ad3e3609db12d74`, `launch.status`
 `6c54524b7adba7f5029cdd794c401c03c5ae3b8c717c9f0cfc65906275afd804`, with their own
-`SHA256SUMS`), so the CPU-fallback evidence is in this record rather than only on the host.
+`SHA256SUMS`), so the a01 scene evidence is in this record rather than only on the host.
 
 ## 2. The fix
 
@@ -105,8 +108,10 @@ compute_app_pid, compute_app_uuid, lease_card_uuid   all true
 
 **Repeat with the exact a01 condition.** The success path was run again under
 `d3a-eng-driverfix-20261129-b` with `CUDA_VISIBLE_DEVICES` explicitly exported as the empty
-string (`supplement_preconditions.txt` records `inherit_cuda_visible_devices=<unset>` before
-the export and `exported_empty_cuda_visible_devices=` after it). The driver derived index 7,
+string (`captures/success_empty_cvd/supplement_preconditions.txt` sha256
+`53954ddd0d30d41bf851ed49a535b21502f680cd38eb268971db53bc21aa6d68` records
+`inherit_cuda_visible_devices=<unset>` before the export and
+`exported_empty_cuda_visible_devices=` after it). The driver derived index 7,
 the live server (pid `1935952`) passed all 13 endpoint checks, and `driver_rc` was 0:
 `captures/success_empty_cvd/endpoint_check_ready.json` sha256
 `8529cc2f1b2c5c0aaa0c9437e3988ed14341d961cb1aa88e9dfa41c8496613df`,
@@ -132,8 +137,9 @@ No server or lease was created by this case.
 A server was started deliberately with `CUDA_VISIBLE_DEVICES=6` on port 8095 under the
 card-7 lease (fd 9) and the card-7 manifest. `compute_apps.txt` records pid `1885882` on
 `GPU-3b36edea-1a09-a37e-aa42-8277c7319e77` (card 6, 21,660 MiB). The endpoint guard refused
-at **rc 90**, `failed: compute_app_uuid`, reason *the server PID must compute on the manifest
-GPU UUID*. `endpoint_check_wrongcard.json` sha256
+at **rc 90**; its `failed` field is the generic `guard` and its `reason` is
+`compute_app_uuid: the server PID must compute on the manifest GPU UUID`.
+`endpoint_check_wrongcard.json` sha256
 `a609e09a499315fcbd7ab16f7f55046d16027a222f94dab8fe0d8e9b27f8c16f`. The listener, `/props`
 model/context/slots and lease-inode checks all matched, so this is exactly the wrong-card
 case the guard must catch.
@@ -149,13 +155,17 @@ case the guard must catch.
   pre-existing failures are Mac-checkout environment/data failures, not this unit. Captures:
   `captures/tests_tip.log` sha256 `fdf8fc7511e1f73dc6de766f85919035fa7466d8beb5ed7236000e64ee13fbd5`,
   `captures/tests_base.log` sha256 `2713cbcd2db395a5cc73042dcc0ad7b20d77ede941e9395fd8c2b4e6711b2a3b`,
-  `captures/tests_diff.txt` sha256 `f7868ce4d28d2da016275452fb3af8f904977868874798932f1bffa70b5cc9c3`.
+  `captures/tests_diff.txt` sha256 `36d040f8fbba61f9b4dcf381f95e8ba3507ca5144009643d1ac77b433c6a1b7d`.
 - The focused endpoint-guard suite is unchanged and passes (22 passed, 1 skipped, reviewer R1).
 - Fresh tier-E review: R1 returned **NOT ACCEPTED** solely on the capture seals (10 gitignored
   logs listed but absent); the code and live-proof JSON were found consistent. The seals are now
   force-added and verify from a clean `git archive`, the a01 logs are committed, and the
-  empty-inherited-`CUDA_VISIBLE_DEVICES` repeat answers M3. R2 is pending on the sealed tip; the
-  relaunch cites the reviewed driver sha256 only after R2 accepts.
+  empty-inherited-`CUDA_VISIBLE_DEVICES` repeat answers M3. R2 (on the sealed tip `67ab7906`,
+  review tip `bf5e977b`, file sha256
+  `7c034254e7d4f700b9218e02a412fcde6cbcec0a4152d717a848a07e3209fb4b`) returned
+  **ACCEPTED WITH MINORS**; the remaining minors are record-evidence wording and are applied
+  here without changing the reviewed driver sha256 `02505155…`. The a02 relaunch cites that
+  reviewed driver.
 
 ## 5. Next
 
