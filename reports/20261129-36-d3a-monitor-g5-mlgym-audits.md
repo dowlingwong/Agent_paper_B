@@ -75,6 +75,10 @@ The audit runs under the same signed note and the same clean `2178bc6e` checkout
 Its acceptance gate is `wave-checks --wave 1` after the audit attempt seals; only `stops: []` starts
 `campaigns-wave2` with the existing proposer server record.
 
+**Post-report check 23:44Z:** 63 audit rows, tmux `g5-a1-mlgym-cifar10-audits1-20261129` still
+running, no STOP, and no `out.tar`/`job_record.json` yet. The audit is still inside its own sealed
+attempt; the next round polls it to `NODE_EXIT=0` before the wave-1 checks.
+
 ## GPU-hours (G.5 table)
 
 The 13 finished G.5 `job_record.json` files total **88,919.1 GPU-s = 24.6998 GPU-h** against the
