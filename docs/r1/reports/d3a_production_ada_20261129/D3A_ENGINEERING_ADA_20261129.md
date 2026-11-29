@@ -102,8 +102,9 @@ the cache check, the canonical leases and every server/probe step. `environment_
 expected paths and hashes from the manifest, hashes the resolved interpreter, reproduces the exact
 rev 6 shim tree command, imports the four packages only when the interpreter/shim already match,
 and writes `environment_check.json` (`r1_d3_environment_pin/v1`). Any mismatch exits **89** with
-the record kept; no assertion can be relaxed by editing only the driver, because the expected
-values come from the manifest the launch records pin.
+the record kept. The expected values come from the manifest the launch records pin; changing the
+driver's manifest path would not change the bytes those records bind, and the chunk checks the
+manifest digest again.
 
 | Case | Result | Capture |
 |---|---|---|
@@ -111,7 +112,7 @@ values come from the manifest the launch records pin.
 | Wrong shim tree (`/tmp/d3a_empty_shim_ada`) | exit 89, `shim_tree_sha256: false`, refusal record | `captures/environment_check_refusal_shim.json`, `captures/driver_env_refusal_shim.status.log` |
 | Driver with `D3A_PYTHON=/usr/bin/python3` | exit 89 before any lease; interpreter path and sha256 both false | `captures/environment_check_refusal_python.json`, `captures/driver_env_refusal_python.status.log` |
 
-The PASS re-check at `2026-11-29T03:20:23Z` repeats the same manifest, interpreter, shim and
+The PASS re-check at `2026-11-29T03:20:21Z` repeats the same manifest, interpreter, shim and
 package pins; it takes no lease and starts no server.
 
 ## 4. Scoped chunk command and inherited affinity
@@ -127,7 +128,9 @@ so the reviewed chunk argv is unchanged but its process, and every worker it sta
 64–79 inside the 20 GiB scope. The probe and server already used `taskset`; the driver refuses if
 the manifest's `route.cpu_affinity` differs from the set it applies.
 
-`captures/scope_affinity_check.txt` is the Ada engineering proof (no GPU, no server, no campaign):
+The root `SHA256SUMS` binds `captures/SHA256SUMS`; the captures seal is therefore covered by the
+record seal. `captures/scope_affinity_check.txt` is the Ada engineering proof (no GPU, no server,
+no campaign):
 
 ```
 parent_cgroup=…/run-r2177bc84c18344ea885419027331ead1.scope
@@ -148,8 +151,8 @@ the four audited package versions are unchanged):
 
 | Check | Result | Capture |
 |---|---|---|
-| `test_d3_endpoint_guard.py` | 23 passed | `captures/pytest_endpoint_guard.txt` |
-| `test_d3_launchers.py`, `test_d3_g1_chunk.py`, `test_d3_adapter.py`, `test_d3_g8_accounting.py` | 97 passed | `captures/pytest_focused_d3.txt` |
+| `test_d3_endpoint_guard.py` | 23 passed (host, checkout, command in the capture) | `captures/pytest_endpoint_guard.txt` |
+| `test_d3_launchers.py`, `test_d3_g1_chunk.py`, `test_d3_adapter.py`, `test_d3_g8_accounting.py` | 97 passed (host, checkout, command in the capture) | `captures/pytest_focused_d3.txt` |
 | `bash -n` on the two shell drivers; `py_compile` on the three Python assets | PASS | `captures/shell_syntax.txt` |
 | `check_records.py` on the clean checkout | PASS; 49 records; production id unset | `captures/check_records.txt` |
 

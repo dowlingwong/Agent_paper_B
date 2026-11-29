@@ -1,4 +1,8 @@
-python=/data1/zli538/paperb_d3a_20261129/venv/bin/python
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-ModuleNotFoundError: No module named 'numpy'
+utc=2026-11-29T03:29:24Z
+host=ucrtasl
+cmd: PYTHONPATH=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada /data1/zli538/paperb_d3a_20261129/venv/bin/python -c <versions>
+langchain-openai 1.7.3
+numpy 2.4.4
+pandas 3.0.3
+scikit-learn 1.8.0
+scipy 1.17.1

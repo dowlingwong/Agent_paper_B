@@ -1,3 +1,8 @@
+utc=2026-11-29T03:29:27Z
+host=ucrtasl
+repo=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129/repo
+head=3eae683e8f27132ad965dc2c21ef04dd729a4392
+cmd: AR_HARNESS_ROOT=/data1/zli538/paperb_d3a_20261129/repo/harness PYTHONPATH=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129/pytest_tools:/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada:/data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129/repo /data1/zli538/paperb_d3a_20261129/venv/bin/python -B -m pytest r1/tests/test_d3_launchers.py r1/tests/test_d3_g1_chunk.py r1/tests/test_d3_adapter.py r1/tests/test_d3_g8_accounting.py -q
 ........................................................................ [ 74%]
 .........................                                                [100%]
-97 passed in 5.46s
+97 passed in 3.75s

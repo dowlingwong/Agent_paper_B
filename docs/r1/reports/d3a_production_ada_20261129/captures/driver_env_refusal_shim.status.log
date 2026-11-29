@@ -1,0 +1,2 @@
+2026-11-29T03:15:00Z environment_check_start python=/data1/zli538/paperb_d3a_20261129/venv/bin/python shim=/tmp/d3a_empty_shim_ada
+2026-11-29T03:15:00Z STOP environment_pin rc=89 record=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129/driver_shim_refusal/environment_check.json

@@ -1,5 +1,5 @@
-utc=2026-11-29T03:16:48Z
-D.3a engineering paths:
-campaign_chunk processes:
-1024045 bash -c B=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_ada_20261129; cd $B/record; { echo "utc=$(date -u +%FT%TZ)"; echo "host=$(hostname)"; echo "our processes (pid etimes comm):"; ps -u zli538 -o pid=,etimes=,comm= --sort=-etimes | head -25; echo "d3a/p4/campaign matching:"; pgrep -u zli538 -af "p4_|d3a|d3_|campaign_chunk|llama-server" | head -20; echo "gpu:"; nvidia-smi --query-gpu=index,uuid,name,driver_version,memory.total,memory.used,memory.free --format=csv,noheader; echo "compute apps:"; nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv,noheader; } > captures/active_jobs.txt 2>&1; { echo "utc=$(date -u +%FT%TZ)"; echo "D.3a engineering paths:"; find /data1/zli538 -maxdepth 3 -name "*d3a-eng-rev7-ada*" 2>/dev/null | head; echo "campaign_chunk processes:"; pgrep -u zli538 -af "campaign_chunk|d3a-eng-rev7-ada" | head; echo "none above means no engineering chunk or campaign directory exists"; } > captures/active_jobs_recheck.txt 2>&1; cat captures/active_jobs_recheck.txt; echo "---jobs head---"; head -25 captures/active_jobs.txt
-none above means no engineering chunk or campaign directory exists
+utc=2026-11-29T03:29:43Z
+D.3a engineering run directories under the Ada route:
+run-dir pattern search:
+campaign_chunk python processes (comm filter, self-match avoided):
+none above means no engineering run directory or chunk process exists
