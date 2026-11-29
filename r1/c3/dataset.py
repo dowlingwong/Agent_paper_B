@@ -320,9 +320,12 @@ def evidence_classification(index_path: Path, paper_root: Path, sidecar_path: Pa
         raise ValueError('matching author PLAN classification row missing')
     authority = ['docs/r1/PLAN.md', auth['path'], source['path'], side_rel]
     if p4_label_freeze is not None:
-        freeze = Path(p4_label_freeze).resolve()
-        if not p4_plan_additions or not freeze.is_relative_to(root):
-            raise ValueError('P.4 label freeze must be inside the paper checkout')
+        freeze = Path(p4_label_freeze).absolute()
+        if (not p4_plan_additions or not freeze.is_relative_to(root)
+                or not re.fullmatch(r'docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_\d{8}\.md',
+                                    freeze.relative_to(root).as_posix())
+                or freeze.resolve() != freeze):
+            raise ValueError('P.4 label freeze must be the canonical sweep-1 freeze path in the paper checkout')
         refuse_sealed(freeze)
         authority.append(str(freeze.relative_to(root)))
     _verify_published(root, authority, p4_plan_additions=p4_plan_additions)

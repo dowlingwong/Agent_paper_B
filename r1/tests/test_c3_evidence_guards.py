@@ -216,7 +216,7 @@ def test_classification_allows_plan_additions_only_on_p4(tmp_path, monkeypatch, 
     plan_path.write_bytes(plan_path.read_bytes() + b'second line\n')
     pinned = plan_path.read_bytes()
     first, second = pinned.splitlines(keepends=True)
-    freeze = plan_path.with_name('label-freeze.md')
+    freeze = tmp_path / 'docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20000101.md'
     freeze.write_bytes(b'signed freeze\n')
     published = {rel: (tmp_path / rel).read_bytes() for rel in (
         plan_rel, data['authorization']['path'], data['index']['path'],
@@ -262,6 +262,18 @@ def test_classification_allows_plan_additions_only_on_p4(tmp_path, monkeypatch, 
     plan_path.write_bytes(first)
     with pytest.raises(ValueError, match='working copy differs from the P.4 checkout pin'):
         dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True)
+
+
+def test_p4_classification_refuses_noncanonical_freeze_before_publication_check(tmp_path, monkeypatch):
+    index, sidecar, _ = classification_fixture(tmp_path)
+    protected = tmp_path / 'evaluation_block.jsonl'
+    freeze = tmp_path / 'docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20000101.md'
+    freeze.symlink_to(protected)
+    monkeypatch.setattr(dataset, '_verify_published',
+                        lambda *a, **k: pytest.fail('invalid freeze reached the authority read'))
+    for path in (protected, freeze):
+        with pytest.raises(ValueError, match='canonical sweep-1 freeze path'):
+            dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True, p4_label_freeze=path)
 
 
 def test_p4_authority_fetches_each_moved_main_from_an_older_clone(tmp_path):
