@@ -1,0 +1,16 @@
+# verify-commit at eda949ed2dae3049458da2820a4020971ea2c189
+$ git -c gpg.ssh.allowedSignersFile=docs/r1/keys/allowed_signers verify-commit HEAD
+Good "git" signature for r1-p4-phase1-20261128 with ED25519 key SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8
+
+# commit identity
+commit eda949ed2dae3049458da2820a4020971ea2c189
+parent 67292ac46a7d21a0bcd5a9434b344c5d27ea2531
+author P4 phase-1 signer <p4-phase1@r1.local> 2026-11-28T17:26:11-08:00
+committer P4 phase-1 signer <p4-phase1@r1.local> 2026-11-28T17:26:11-08:00
+subject P.4 phase-1 spec: re-pinned signed bytes on the reviewed guard fix (R1-P4-SIGNING-KEY)
+
+# changed files vs parent
+M	r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+
+# spec sha256
+459f799b3d1265f1c5867d58e5eb12999f9e728ed9f25d0a17ea2985fff8d8fa  r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
