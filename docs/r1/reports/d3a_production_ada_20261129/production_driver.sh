@@ -18,6 +18,14 @@
 # GPU UUID and the canonical lease inode.  A mismatch writes STOP.json, seals the capture
 # directory with SHA256SUMS and exits 90 before the chunk module is imported.
 #
+# CARD BINDING (compute/20261129-20).  The server must run on the card the canonical GPU lease
+# names.  The a01 launch inherited an empty CUDA_VISIBLE_DEVICES, so llama-server silently fell
+# back to the CPU and the endpoint guard refused at compute_app_pid (rc 90) before any chunk.
+# This wrapper now derives the CUDA device index from `gpu<N>.lock`, cross-checks the manifest
+# `route.gpu_uuid` against nvidia-smi for that index, and exports CUDA_VISIBLE_DEVICES for the
+# probe, the server and the chunk.  A lease name that carries no index, an unreadable manifest
+# UUID or a UUID mismatch writes gpu_binding.json and exits 87 before any lease or server.
+#
 # TEMPLATE: the executed endpoint proof is the rev5 record's endpoint_run.sh; the chunk branch
 # below was not executed.  The rev6 engineering checks are environment_pin.py (both pins and a
 # refusal case) and scope_affinity_check.sh (scope + inherited affinity).
@@ -122,6 +130,42 @@ MANIFEST_AFFINITY=$("$SYSTEM_PY" -B -c 'import json,sys; print(json.load(open(sy
   status "STOP manifest cpu_affinity=$MANIFEST_AFFINITY but driver uses $CPU_AFFINITY"; exit 80;
 }
 
+# Bind the card from the canonical lease and the manifest, never from an inherited environment.
+# a01 inherited an empty CUDA_VISIBLE_DEVICES, so llama-server silently used the CPU; a stale
+# index would silently use a different card.  Both are refused here before any lease or server.
+bind_gpu_lease() {
+  local name index live uuid rc
+  name=$(basename "$GPU_LEASE")
+  index=$(printf '%s\n' "$name" | sed -n 's/^gpu\([0-9][0-9]*\)\.lock$/\1/p')
+  uuid=$("$SYSTEM_PY" -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["route"]["gpu_uuid"])' "$MANIFEST" 2>/dev/null)
+  rc=$?
+  if [ -z "$index" ]; then
+    printf '{"schema":"r1_d3_gpu_binding/v1","utc":"%s","ok":false,"reason":"lease_name_has_no_card_index","lease":"%s"}\n' \
+      "$(date -u +%FT%TZ)" "$GPU_LEASE" > "$V/gpu_binding.json"
+    status "STOP gpu_binding reason=lease_index_unreadable lease=$GPU_LEASE"
+    exit 87
+  fi
+  if [ "$rc" != "0" ] || [ -z "$uuid" ]; then
+    printf '{"schema":"r1_d3_gpu_binding/v1","utc":"%s","ok":false,"reason":"manifest_gpu_uuid_unreadable","lease":"%s","index":%s}\n' \
+      "$(date -u +%FT%TZ)" "$GPU_LEASE" "$index" > "$V/gpu_binding.json"
+    status "STOP gpu_binding reason=manifest_uuid_unreadable manifest=$MANIFEST rc=$rc"
+    exit 87
+  fi
+  live=$(nvidia-smi -i "$index" --query-gpu=uuid --format=csv,noheader,nounits 2>/dev/null \
+    | head -1 | tr -d '[:space:]')
+  if [ "$live" != "$uuid" ]; then
+    printf '{"schema":"r1_d3_gpu_binding/v1","utc":"%s","ok":false,"reason":"uuid_mismatch","lease":"%s","index":%s,"manifest_uuid":"%s","live_uuid":"%s"}\n' \
+      "$(date -u +%FT%TZ)" "$GPU_LEASE" "$index" "$uuid" "$live" > "$V/gpu_binding.json"
+    status "STOP gpu_binding reason=uuid_mismatch lease=$GPU_LEASE index=$index live=$live manifest=$uuid"
+    exit 87
+  fi
+  printf '{"schema":"r1_d3_gpu_binding/v1","utc":"%s","ok":true,"lease":"%s","index":%s,"manifest_uuid":"%s","live_uuid":"%s"}\n' \
+    "$(date -u +%FT%TZ)" "$GPU_LEASE" "$index" "$uuid" "$live" > "$V/gpu_binding.json"
+  export CUDA_VISIBLE_DEVICES="$index"
+  status "gpu_binding index=$index uuid=$uuid lease=$GPU_LEASE"
+}
+
+bind_gpu_lease
 verify_environment
 if [ "${D3A_CHECK_ENV_ONLY:-0}" = "1" ]; then
   status "environment_only_run stop=before-lease"
