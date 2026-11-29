@@ -273,8 +273,8 @@ def main() -> int:
         run = job / "out" / ("sft_data_synthetic" if route == "synthetic" else "sft_data")
         labels = "synthetic" if route == "synthetic" else str(
             part / "label_block.traindev.jsonl")
-        argv = ["sft-data", "--config", str(clone / "r1/scripts/configs/trackp_ada_v1.json"),
-                "--sft-config", str(clone / "r1/scripts/configs/trackp_sft.json"),
+        argv = ["--config", str(clone / "r1/scripts/configs/trackp_ada_v1.json"),
+                "sft-data", "--sft-config", str(clone / "r1/scripts/configs/trackp_sft.json"),
                 "--table", record["table"]["table_dir"], "--table-pin", p4_lib.TABLE_PIN,
                 "--sweep", str(clone / p4_lib.SWEEP_INDEX), "--paper-root", str(clone),
                 "--classification", str(clone / p4_lib.CLASSIFICATION),
@@ -291,6 +291,8 @@ def main() -> int:
         try:
             with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(stdout):
                 rc = trackp_mod.main(argv)
+        except SystemExit as exc:
+            rc = exc.code if isinstance(exc.code, int) else 2
         finally:
             SD.load_table = saved
         text = stderr.getvalue()
