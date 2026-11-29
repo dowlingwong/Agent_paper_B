@@ -76,6 +76,7 @@ remains the authority for the completed repeats. Use the checkout at `paper_comm
 below for development. Set `EINT_SPEC` to the exact rebound spec in a separate
 published checkout or stage directory. In both shell blocks of the staging and
 attempt procedure, use the development `paper_commit` in the `HEAD` check.
+Use the same main-only fetch below in the attempt block.
 
 Before staging or taking the lease, verify the published development note and
 source pin from the exact development checkout. Use the approved Ada interpreter
@@ -84,7 +85,7 @@ as `EINT_PYTHON` and set `EINT_PAPER` to the clean checkout.
 ```bash
 set -euo pipefail
 cd "${EINT_PAPER:?}"
-git fetch origin refs/heads/main:refs/remotes/origin/main
+git fetch --no-recurse-submodules origin refs/heads/main:refs/remotes/origin/main
 CUDA_VISIBLE_DEVICES="" PYTHONPATH="$PWD/paperC/src" "${EINT_PYTHON:?}" -B - "${EINT_SPEC:?}" <<'PYTHON'
 import hashlib
 from pathlib import Path
