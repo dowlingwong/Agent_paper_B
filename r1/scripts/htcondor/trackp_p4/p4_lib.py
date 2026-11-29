@@ -1006,7 +1006,7 @@ def data_argv(clone: Path, job_dir: Path, ins: dict, *, synthetic: bool = False,
             "--label-sweep", "sweep1", "--run-dir", str(run)]
     if phase1:
         argv.append("--p4-phase1")
-    if not synthetic:
+    if phase1 or not synthetic:
         argv += ["--label-freeze", str(clone / ins["label_freeze"]["path"])]
     return argv
 
