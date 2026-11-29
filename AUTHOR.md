@@ -7,7 +7,6 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 | Item | Recommendation | The reply that decides | Blocks |
 |---|---|---|---|
-| **No batch GPU for D.3's HTCondor preflight** (`compute/20261127-12`): the ETP L40S and the TOpAS A100s advertise `Start = false`; nothing matches | Nothing to decide yet: compute keeps watching. If the pool stays closed, D.3's proposer can run on Ada or the TASL pair under R1-HOST-FREE (one GPU model per instance and campaign), which needs no new row for work not under a signed note | — | D.3 per-arm smoke on HTCondor only |
 | Roles row: design agent; E-INT census choice (Codex commits on `main`, no PLAN row) | Defer until G.5 is signed; then one row for the roles (coordinator, writer, design, local, compute) and one for the census | — | Paper C; design-agent tasks |
 | S9: how an expansion node joins the frozen eight-node split | Sheet due from the local worker (`local/20261126-04`) | — | The G.5 addendum for expansion nodes |
 | Signatures to come | screening-measurement note; D.3 pre-declaration revision 4; P.4 phase-1 note (revised to R1-HOST-FREE) | — | D.3; P.4 |
