@@ -1,0 +1,4 @@
+note docs/r1/authorizations/trackp_p4_20261128.md
+f7bd5e9d2d9da4ca5988658478adbc5a788ef98c93662b096678ee894fe1c913  .worktrees/p4-check-17/docs/r1/authorizations/trackp_p4_20261128.md
+spec r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+b1213009ec66ea71c340facb91cee9b0b23e0d4a1c8f107a9ddde404270e576f  .worktrees/p4-check-17/r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json

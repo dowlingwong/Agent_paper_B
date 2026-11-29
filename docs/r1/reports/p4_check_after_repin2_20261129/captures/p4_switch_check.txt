@@ -1,0 +1,18 @@
+# command: python3 r1/scripts/htcondor/trackp_p4/p4_switch.py check --stage /work/dwong/p4_check_20261129/stage-ada-7 --note docs/r1/authorizations/trackp_p4_20261128.md
+# utc: 2026-11-29T15:18:13Z
+{
+ "run_id": "trackp-p4-p1-20261122-a",
+ "arms": [
+  "kev-0.8b",
+  "kev-4b",
+  "qwen3.5-0.8b-base",
+  "qwen3.5-4b-base"
+ ],
+ "note_sha256": "f7bd5e9d2d9da4ca5988658478adbc5a788ef98c93662b096678ee894fe1c913",
+ "spec_sha256": "b1213009ec66ea71c340facb91cee9b0b23e0d4a1c8f107a9ddde404270e576f",
+ "stage_manifest_sha256": "033019e5d22e8fef785e5817b56b80642880e9d4849c06f3d403f8999beb32e8",
+ "host_class": "ada_rtx6000",
+ "launch_kind": "direct",
+ "projection_gpu_hours": 20.57
+}
+EXIT=0

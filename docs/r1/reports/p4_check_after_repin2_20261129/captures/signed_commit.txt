@@ -1,0 +1,11 @@
+commit 8e72197097dca66e2749ca7e597aa9c53f837945
+parent 421559da246170f3dcc53a815f5151b58821d6fb
+author-date 2026-11-29T06:37:49-08:00
+subject P.4 phase-1 spec: re-pin to second authority guard fix (R1-P4-GUARD-FIX-2, R1-P4-SIGNING-KEY)
+--- diff-tree ---
+M	r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+--- signed spec blob ---
+f6217ed2d8f3dd04836ae33879f5601b621bd9e7
+--- signature ---
+Good "git" signature for r1-p4-phase1-20261128 with ED25519 key SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8
+rc=0

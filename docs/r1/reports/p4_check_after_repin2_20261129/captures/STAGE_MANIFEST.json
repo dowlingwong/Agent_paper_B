@@ -1,0 +1,68 @@
+{
+ "schema": "trackp_p4_stage/1",
+ "run_id": "trackp-p4-p1-20261122-a",
+ "preview": false,
+ "host_class": "ada_rtx6000",
+ "launch": "direct",
+ "harness_commit": "897d83c8efa364ec2fdd37288241cc42e01d7274",
+ "projection": {
+  "per_arm": {
+   "kev-0.8b": {
+    "gpu_hours": 3.02,
+    "walltime_s": 15408
+   },
+   "kev-4b": {
+    "gpu_hours": 7.29,
+    "walltime_s": 38466
+   },
+   "qwen3.5-0.8b-base": {
+    "gpu_hours": 3.01,
+    "walltime_s": 15354
+   },
+   "qwen3.5-4b-base": {
+    "gpu_hours": 7.25,
+    "walltime_s": 38250
+   }
+  },
+  "total_gpu_hours": 20.57,
+  "probe_gpu_hours": 3.1,
+  "total_with_probe_gpu_hours": 23.67,
+  "total_slot_hours": 29.855,
+  "cap_gpu_hours": 40.0,
+  "cap_slot_hours": 64.0,
+  "within_cap": true
+ },
+ "inputs": {
+  "proposals.jsonl": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+  "configs.json": "b585b72758668a17c65b842c204e3c08253ee6c7af92c34c9a8bc8b4a53882df",
+  "build.json": "7f56619c2cc5ef2145ace44350baac3bc7906433e279a284e9627a2452e1b643",
+  "label_block.traindev.jsonl": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a",
+  "RECEIPT.json": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+  "receipt_table_binding": {
+   "rule": "P4-F2 A (R1-P4-TESTPLAN-DECISIONS); FEAT-ONE A (R1-ARMS-DECISIONS)",
+   "receipt_proposals_sha256": "b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4",
+   "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+   "identity": {
+    "path": "docs/r1/reports/arms_a3_20261123/feat_one_identity.json",
+    "sha256": "039b8360e293f44632e6a55bff79d32f2b4769045c112cfa4d54a596564853df",
+    "n_budget_frac_left_differ": 116,
+    "n_other_differences": 0
+   }
+  }
+ },
+ "files": {
+  "p4direct_kev-0.8b.json": "c095f9e40ec51fe4165d08323cacef1a97bfa82c6a9f1c87922457f0b318d28d",
+  "p4direct_kev-4b.json": "d7ffa9c4c8ab182e1eaa9e1f13183922c58642fadeea79d9a21d3d6c214ecce1",
+  "p4direct_qwen3.5-0.8b-base.json": "6f2358e1a5cb5db191b48be36015f9c086ccc06a5e401627344b92e549b47099",
+  "p4direct_qwen3.5-4b-base.json": "f1aa230931cf8274b3918d646bccf820842150f651c761d47e014a0441c7e6d9",
+  "p4_job.sh": "2edbf594217d1c1a94131ff1ef6fc9fdcff0931c31d163c450be3726fe15bc79",
+  "p4_lib.py": "a72edf30ad0716beab42a9f24a93593a43c3c272fce5802712faf1722719ab46",
+  "p4_direct.py": "f997e7bc02ab8939ab461a4c8b2ef80dd4c81bdd7508f50d63870f4271ba371d",
+  "p4_spec.json": "b1213009ec66ea71c340facb91cee9b0b23e0d4a1c8f107a9ddde404270e576f",
+  "proposals.jsonl": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+  "configs.json": "b585b72758668a17c65b842c204e3c08253ee6c7af92c34c9a8bc8b4a53882df",
+  "build.json": "7f56619c2cc5ef2145ace44350baac3bc7906433e279a284e9627a2452e1b643",
+  "label_block.traindev.jsonl": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a",
+  "RECEIPT.json": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1"
+ }
+}
