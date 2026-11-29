@@ -20,14 +20,14 @@ read, no GPU training. The card was empty and leased for the whole preflight.**
 | Step | Result |
 |---|---|
 | Empty-card check + per-card lease | card 4 had no compute processes; exclusive `flock` on `/data1/zli538/r1_locks/gpu4.lock` |
-| Identity | `ucrtasl`, uid 1011 (`zli538`), one RTX 6000 Ada by UUID, 49,140 MiB, driver `545.23.08` |
+| Identity | `ucrtasl`, uid 1008 (`zli538`), one RTX 6000 Ada by UUID, 49,140 MiB, driver `545.23.08` |
 | Clone | full clone at `0b465954`, `origin/main` fetched to `67292ac4`, clean, not shallow |
 | Ada venv | `/data1/zli538/paperb_p4_20261127/venv/bin/python`, Python 3.12.10, the pinned host-config venv |
 | env3 freeze | `identical`; 121 lines; sorted freeze `e607c1d8…`, venv freeze `50238e5a…` |
 | Configs | host config `bb0c7251…` and SFT config `093fffd7…` at the spec pins; no `TODO_VERIFY_ON_HOST` left |
 | Harness | clean checkout of `897d83c8efa364ec2fdd37288241cc42e01d7274` |
 | Table | `proposals.jsonl d0048567…`, `configs.json b585b727…`, `build.json 7f56619c…`, at the `sweep1_v3` pins |
-| Release metadata | `label_block.traindev.jsonl 6a6327a3…` = `labels.partition_sha256`; `RECEIPT.json f06e37a9…` = `labels.receipt_sha256`; receipt source block `cdae9c3f…` = the frozen block; signed freeze `approved: true`. Only hashes and receipt metadata were read; the label block was never parsed. |
+| Release metadata | `label_block.traindev.jsonl 6a6327a3…` = `labels.partition_sha256`; `RECEIPT.json f06e37a9…` = `labels.receipt_sha256`; receipt source block `cdae9c3f…` = the frozen block; signed freeze `approved: true`. A post-run read of the same pinned receipt also records `inputs.proposals_sha256 b713c423…` and `integrity.pass true` (`captures/receipt_metadata.txt`). Only hashes and receipt metadata were read; the label block was never parsed. |
 | Staging | 24 registry weight files checked by size and sha256; 6 pool tokenizers staged; `HF_HOME` under the job |
 | Published authority | **PASS** on attempt 1 with `main = 67292ac4`: `docs/r1/PLAN.md` accepted additions-only; `docs/r1/authorizations/c3_sweep1_20261027.md`, the sweep index and the classification sidecar still byte-identical |
 | Mutated-authority refusal | scratch copy with one byte changed in `results/r1/evidence/C3_sweep_classification_20261028.json` → **REFUSED** (`published origin/main differs from evidence authority`) |
@@ -45,6 +45,7 @@ evaluation step. The record's `label_read`, `sft_step` and `gpu_training` fields
 | `preflight.log` | `ec7feb6b7e9dadffffd85bdef853c17f86d92190a215631bdc32dc0cd28e5c45` |
 | `captures/job_SHA256SUMS.txt` | `8984c19c73a15af063f18a2eaa4f47b1fb5e45028ce6648e6d23a3382536a731` |
 | `captures/host.txt` | `105cd371aef720eb62c1d48b01bfbfd7e070184f6b0658ab47d6e26229e403be` |
+| `captures/receipt_metadata.txt` | `fb6cfb0897a7a4fae854d1eb033ba1e329db525c7fe28647f577a503cbfbe403` |
 | Fixed code / main | `67292ac46a7d21a0bcd5a9434b344c5d27ea2531` |
 | Signed data pin / clone | `0b46595418bb21dc0e8e5b234b30f2a84ac5082c` |
 | Spec | `d9ab62698828adc459c8084c17e2ffd4ae000df71957a155d9e0cb83bf6d5ca6` |
@@ -67,6 +68,18 @@ carries it) and amends the note's `paper.commit`; compute signs the one-file spe
 key (`~/.config/r1-signing/`, R1-P4-SIGNING-KEY) and Local re-checks; the coordinator publishes the
 spec and note once. The three sealed P.4 attempts from 28 Nov remain records and are not resumed.
 No P.4 training or label read was started here.
+
+## Review minors applied
+
+The independent review accepted the record with minors. This commit force-adds the ignored
+`captures/preflight.log`, removes a local `__pycache__` by-product from the seal, corrects the uid
+to 1008, and adds the pinned receipt metadata capture above. The executed driver is unchanged. One
+limitation is recorded for a future preflight: `nvidia_compute_apps()` returns an empty list on a
+failed `nvidia-smi` query, so the empty-card gate is not fail-closed by itself; here the empty card
+is independently corroborated by `gpu_identity`, `check_venv_gpu` and `captures/host.txt`. The
+driver also does not assert the receipt's `inputs.proposals_sha256` or `integrity.pass`; the
+post-run metadata capture records both values from the sealed receipt, but a future run should
+assert them.
 
 ## Decided alone
 

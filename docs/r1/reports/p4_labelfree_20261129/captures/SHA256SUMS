@@ -2,3 +2,4 @@
 8984c19c73a15af063f18a2eaa4f47b1fb5e45028ce6648e6d23a3382536a731  ./job_SHA256SUMS.txt
 7e1798210b3092f23d256c62136745985850ac8e76821aee51de711f7cf605ae  ./preflight_record.json
 ec7feb6b7e9dadffffd85bdef853c17f86d92190a215631bdc32dc0cd28e5c45  ./preflight.log
+fb6cfb0897a7a4fae854d1eb033ba1e329db525c7fe28647f577a503cbfbe403  ./receipt_metadata.txt
