@@ -31,9 +31,9 @@ The forecast is exactly E[Δ | observed history] for each candidate. It is 1/4 f
 1/8 for D and 0 for E before signal delivery. After observing S, the E forecast is
 S(2q−1). The finite oracle evaluates terminal gain as the sum of true increments of
 the kept edits, using the private Θ for E. Controller code sees only observed history
-and the distribution used by the forecast. It cannot read Θ or a realised potential
-outcome. Use the 32 paired synthetic seed IDs `VSYN-00` through `VSYN-31`, indexed by every
-pair of Θ ∈ {−1,+1} and U ∈ {0,…,15}. Derive S as Θ if U < 16q, else −Θ. Hide seed IDs,
+and the distribution used by the forecast. It cannot read Θ or an unobserved potential
+outcome. Use 32 paired synthetic seed IDs. `VSYN-00` through `VSYN-15` use Θ=−1 and
+`VSYN-16` through `VSYN-31` use Θ=+1. U is the numeric suffix modulo 16. Derive S as Θ if U < 16q, else −Θ. Hide seed IDs,
 Θ and U from policy inputs. Weight the 32 pairs uniformly and use a separate development
 namespace for any later sampled study.
 
