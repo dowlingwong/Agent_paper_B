@@ -233,6 +233,9 @@ def test_classification_allows_plan_additions_only_on_p4(tmp_path, monkeypatch, 
         if cmd[3] == 'fetch':
             assert cmd[-2:] == ['origin', main]
             return b''
+        if cmd[3] == 'ls-tree':
+            assert cmd[-1] == dataset.P4_SOURCE_LABEL_BLOCK
+            return f'100644 blob {dataset.P4_SOURCE_LABEL_BLOB}\t{cmd[-1]}\n'.encode()
         if cmd[4].startswith('HEAD:'):
             rel = cmd[4].removeprefix('HEAD:')
             return pinned if rel == plan_rel else (tmp_path / rel).read_bytes()
@@ -276,12 +279,14 @@ def test_p4_classification_refuses_noncanonical_freeze_before_publication_check(
             dataset.evidence_classification(index, tmp_path, sidecar, p4_plan_additions=True, p4_label_freeze=path)
 
 
-def test_p4_authority_fetches_each_moved_main_from_an_older_clone(tmp_path):
+def test_p4_authority_fetches_each_moved_main_from_an_older_clone(tmp_path, monkeypatch):
     publisher, clone = tmp_path / 'publisher', tmp_path / 'clone'
     plan, freeze, index, sidecar = paths = [
         'docs/r1/PLAN.md', 'freeze.md', 'index.json', 'classification.json',
     ]
-    pinned = {plan: b'heading\npinned row\n', **dict.fromkeys(paths[1:], b'authority\n')}
+    source = dataset.P4_SOURCE_LABEL_BLOCK
+    pinned = {plan: b'heading\npinned row\n', **dict.fromkeys(paths[1:], b'authority\n'),
+              source: b'synthetic source\n'}
 
     def git(root, *args):
         return subprocess.check_output(['git', '-C', str(root), *args]).strip()
@@ -294,10 +299,11 @@ def test_p4_authority_fetches_each_moved_main_from_an_older_clone(tmp_path):
 
     publisher.mkdir()
     git(publisher, 'init', '-qb', 'main')
-    (publisher / plan).parent.mkdir(parents=True)
     for path, content in pinned.items():
+        (publisher / path).parent.mkdir(parents=True, exist_ok=True)
         (publisher / path).write_bytes(content)
     initial = publish()
+    monkeypatch.setattr(dataset, 'P4_SOURCE_LABEL_BLOB', git(publisher, 'rev-parse', f'HEAD:{source}').decode())
     git(tmp_path, 'clone', '-q', '--no-local', str(publisher), str(clone))
     dataset._verify_published(clone, paths, p4_plan_additions=True)
     (publisher / plan).write_bytes(pinned[plan] + b'additional row\n')
@@ -319,6 +325,13 @@ def test_p4_authority_fetches_each_moved_main_from_an_older_clone(tmp_path):
             dataset._verify_published(clone, paths, p4_plan_additions=True)
         (publisher / path).write_bytes(permitted)
         publish()
+
+    (publisher / source).write_bytes(b'replaced synthetic source\n')
+    publish()
+    with pytest.raises(ValueError, match='source label block differs from the signed freeze'):
+        dataset._verify_published(clone, paths, p4_plan_additions=True)
+    (publisher / source).write_bytes(pinned[source])
+    publish()
 
     (publisher / freeze).write_bytes(b'replaced freeze\n')
     publish()

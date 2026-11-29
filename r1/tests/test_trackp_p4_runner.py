@@ -1344,7 +1344,7 @@ def test_p4_data_invocation_selects_plan_policy_before_labels(tmp_path, monkeypa
     monkeypatch.setattr(D, "sweep_replay_inputs", before_labels)
     assert TP.main(argv) == 2
     assert "replay fixture" in capsys.readouterr().err
-    assert calls[-1] == (True, None if synthetic else str(clone / ins["label_freeze"]["path"]))
+    assert calls[-1] == (True, str(clone / ins["label_freeze"]["path"]))
     assert TP.main(L.data_argv(clone, job, ins, synthetic=synthetic)) == 2
     assert "replay fixture" in capsys.readouterr().err
     assert calls[-1] == (False, None)

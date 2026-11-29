@@ -310,10 +310,10 @@ def cmd_sft_data(args, cfg) -> dict:
     if args.tokenizers != "pool" and args.labels != "synthetic":
         raise R.TrackPStop("--tokenizers whitespace is for synthetic dry runs only; real labels use the pool")
     if args.p4_phase1 and (args.table_pin != "sweep1_v3" or args.label_sweep != "sweep1" or not args.classification
-                           or (args.labels != "synthetic" and
-                               (Path(args.labels).name != SD.PARTITION_NAME or not args.label_freeze))):
-        raise R.TrackPStop("--p4-phase1 needs the classified sweep1_v3 table and synthetic labels or the frozen "
-                           "sweep-1 train/dev release")
+                           or not args.label_freeze
+                           or (args.labels != "synthetic" and Path(args.labels).name != SD.PARTITION_NAME)):
+        raise R.TrackPStop("--p4-phase1 needs the classified sweep1_v3 table, a label freeze, and synthetic labels "
+                           "or the frozen sweep-1 train/dev release")
     sft_cfg = _sft_config(args)
     if args.table_pin == "none":
         if args.labels != "synthetic":

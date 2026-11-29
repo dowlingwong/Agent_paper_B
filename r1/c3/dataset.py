@@ -219,6 +219,11 @@ def _safe_relative(root: Path, value: str) -> Path:
     return result
 
 
+# Source label block at the signed sweep-1 freeze basis (3024db3f). Check its tree entry only.
+P4_SOURCE_LABEL_BLOCK = 'docs/r1/reports/b2_audit_20261119/label_block.jsonl'
+P4_SOURCE_LABEL_BLOB = '8f517f7abc66df04253f08f90d7459943dec737c'
+
+
 def _verify_published(root: Path, paths: list[str], *, p4_plan_additions: bool = False) -> None:
     """Require published authority bytes, allowing P.4's additions-only PLAN update."""
     def git(*args):
@@ -236,6 +241,13 @@ def _verify_published(root: Path, paths: list[str], *, p4_plan_additions: bool =
                 '--refmap=', 'origin', remote)
         except (subprocess.SubprocessError, OSError) as exc:
             raise ValueError('P.4 could not fetch published origin/main') from exc
+        expected = f'100644 blob {P4_SOURCE_LABEL_BLOB}\t{P4_SOURCE_LABEL_BLOCK}\n'.encode()
+        try:
+            source_entries = [git('ls-tree', commit, '--', P4_SOURCE_LABEL_BLOCK) for commit in ('HEAD', remote)]
+        except (subprocess.SubprocessError, OSError) as exc:
+            raise ValueError('could not check the P.4 source label block identity') from exc
+        if any(entry != expected for entry in source_entries):
+            raise ValueError('P.4 source label block differs from the signed freeze in the checkout or published main')
     else:
         remote = git('ls-remote', 'origin', 'refs/heads/main').decode().split()[0]
         if git('rev-parse', 'refs/remotes/origin/main').decode().strip() != remote:
