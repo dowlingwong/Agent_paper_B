@@ -1,0 +1,14 @@
+$ git diff 421559da246170f3dcc53a815f5151b58821d6fb 8e72197097dca66e2749ca7e597aa9c53f837945 -- r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+diff --git a/r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json b/r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+index 1dfed074..f6217ed2 100644
+--- a/r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
++++ b/r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json
+@@ -6,7 +6,7 @@
+  "comment": "Ada-only P.4 phase 1, ENGINEERING_ONLY. The reviewed signed authorization and P1\u2013P8 still gate launch.",
+  "paper": {
+   "repo": "https://github.com/dowlingwong/Agent_paper_B.git",
+-  "commit": "67292ac46a7d21a0bcd5a9434b344c5d27ea2531"
++  "commit": "421559da246170f3dcc53a815f5151b58821d6fb"
+  },
+  "harness_commit": "897d83c8efa364ec2fdd37288241cc42e01d7274",
+  "image": {

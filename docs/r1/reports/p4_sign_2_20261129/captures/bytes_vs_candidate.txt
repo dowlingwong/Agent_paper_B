@@ -1,2 +1,2 @@
-$ git diff --name-only 75887b3f 8e721970
-(empty means identical bytes)
+$ git diff --exit-code 75887b3fc2e0bac301a766b83f46f147ac8bae2e 8e72197097dca66e2749ca7e597aa9c53f837945 -- r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json; echo rc=$?
+rc=0

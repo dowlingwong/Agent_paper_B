@@ -15,7 +15,7 @@ coordinator has not yet published this signed commit and the amended note.
 | Item | Value |
 |---|---|
 | Signed commit | `8e72197097dca66e2749ca7e597aa9c53f837945` |
-| Parent | `421559da246170f3dcc53a815f5151b58821d6fb` (on `origin/main`) |
+| Parent | `421559da246170f3dcc53a815f5151b58821d6fb` (ancestor of `origin/main`; main tip `e624ef31` has advanced with docs-only changes) |
 | Task branch | `p4-phase1-signed-2-20261129` |
 | Changed files vs parent | exactly one: `r1/scripts/htcondor/trackp_p4/p4_spec_ada_phase1_20261127.json` |
 | Spec sha256 | `b1213009ec66ea71c340facb91cee9b0b23e0d4a1c8f107a9ddde404270e576f` |
@@ -51,12 +51,21 @@ The Mac then fetched the branch and re-verified the commit independently from th
 
 | Check | Result |
 |---|---|
-| One-file commit on the reviewed parent | PASS (`captures/name_status.txt`) |
+| One-file commit on the reviewed parent | PASS (`captures/name_status.txt` proves file scope; `captures/parent.txt` proves the parent) |
 | Bytes equal to the independently reviewed candidate | PASS (`captures/blob.txt`, `captures/bytes_vs_candidate.txt`) |
 | Spec sha256 equals Local's candidate | PASS (`captures/spec_sha256.txt`) |
 | Signature against `docs/r1/keys/allowed_signers` | PASS (`captures/verify_commit.txt`) |
-| Parent published on `origin/main` | PASS |
+| Parent published on `origin/main` | PASS (`captures/ancestry.txt`: ancestor, `rc=0`) |
+| Change is only the reviewed pin line | PASS (`captures/spec_diff.txt`) |
 | Code tests | Not applicable: no `r1/` code changed; this is a one-line spec re-pin |
+
+An independent reviewer (`Compute reviewer (independent)`) reviewed record tip `f3d2e836` and the signed
+commit and returned **ACCEPTED WITH MINORS**; its review is on
+`compute-p4-sign-2-20261129-review` @ `fdc307d2320fcf9a6a26ea40a9efd6cf438cab67`
+(`REVIEW.md`, sha256 `302afd7ab555811651e5d692b9614f04835470fd3643986b85117a36767fe05c`).
+The five minors were record-capture and wording defects only: this record adds `captures/ancestry.txt`,
+`captures/spec_diff.txt`, a literal `rc=0` in `captures/bytes_vs_candidate.txt`, the `parent.txt`
+reference above, and the sharper ancestry wording. The reviewed signed commit `8e721970` is unchanged.
 
 Captures are in `captures/`; `captures/SHA256SUMS` binds them.
 
