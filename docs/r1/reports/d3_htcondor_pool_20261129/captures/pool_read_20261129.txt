@@ -1,0 +1,17 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Sun Nov 29 00:33:45 UTC 2026
+=== ETP GPU slots ===
+slot1@deepthought.etp.kit.edu deepthought.etp.kit.edu Unclaimed 4 NVIDIA GeForce GTX TITAN X false
+slot1@deepthought2.etp.kit.edu deepthought2.etp.kit.edu Unclaimed 2 NVIDIA L40S false
+slot1@nemo2_gpu-2a562f0055@g3611.nemo.privat g3611.nemo.privat Unclaimed 1 NVIDIA L40S false
+slot1@nemo2_gpu-f8a72716a9@g4401.nemo.privat g4401.nemo.privat Drained 1 NVIDIA H200 undefined
+slot1@nemo2_gpu-4a8f0bc12e@g4402.nemo.privat g4402.nemo.privat Drained 1 NVIDIA H200 undefined
+slot1@nemo2_gpu-4d85008b1c@g4402.nemo.privat g4402.nemo.privat Drained 1 NVIDIA H200 undefined
+slot1@nemo2_gpu-7a5ae013d5@g4402.nemo.privat g4402.nemo.privat Drained 1 NVIDIA H200 undefined
+slot1@nemo2_gpu-740327ca83@g4402.nemo.privat g4402.nemo.privat Drained 4 NVIDIA H200 undefined
+slot1_1@nemo2_gpu-740327ca83@g4402.nemo.privat g4402.nemo.privat Claimed 4 NVIDIA H200 undefined
+=== TOpAS c03-001-175 ===
+slot1@c03-001-175.gridka.de c03-001-175.gridka.de Unclaimed 8 NVIDIA A100-PCIE-40GB false
+=== queue ===
