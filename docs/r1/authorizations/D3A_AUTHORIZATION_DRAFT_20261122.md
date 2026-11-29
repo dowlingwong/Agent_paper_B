@@ -72,7 +72,7 @@ paper_commit: <pending: exact launch commit after the runtime binding is verifie
 gpu_model: NVIDIA RTX 6000 Ada Generation for each of the seven nodes (R1-HOST-FREE (2)(c))
 layout_chunks: 49 (one chunk per node and arm at one repetition)
 layout_request_walltime_s: none (direct route)
-layout_request_disk_kb: none (direct route, 32 MiB design floor and 1 GiB free-space check)
+layout_request_disk_kb: none (direct route, 32 MiB design floor, 1 GiB free on the launch volume pending)
 layout_request_memory_mb: none (direct route, 20 GiB user scope)
 layout_gpu_hours_projection: 33.83 GPU-h (Ada P7 server span extrapolated to 882 campaigns)
 layout_wall_hours: about 33.83 h serial on one RTX 6000 Ada, plus gaps
@@ -167,8 +167,7 @@ The completed Ada P7 attempt used 32 min 13 s of server time for all seven arms 
 `openml_climate` seeds. Scaling 1,933 s by 882/14 gives 33.83 GPU-h, with scheduling gaps
 additional. Peak measured device use in the completed attempt was 21,697 MiB. The projection
 uses one engineering node and two seeds. The separate 20 GiB worker scope and CPU-affinity
-proof are in the Ada engineering route record. The direct route keeps the existing scratch
-checks and R1-NO-TIMEOUT reporting rules.
+proof are in the Ada engineering route record. The R1-NO-TIMEOUT reporting rules apply.
 
 ### Ada engineering record bindings
 
@@ -179,8 +178,9 @@ The [engineering manifest](../reports/d3a_production_ada_20261129/manifest.json)
 [exemplar](../reports/d3a_production_ada_20261129/launch_A0_digits_mlp_r0.json) has SHA-256
 `e6831bbdc249ec62ae3c11e7642664e3c71359ca35f860f079dca9c4e916e103`. These bind the
 reviewed route only. Check the production manifest and every dependent record against rev 7
-and the coordinator-named checkout before P9. Verify the pinned endpoint and GPU UUID
-against the lease held over the full server and chunk lifetime.
+and the coordinator-named checkout before P9. Record at least 1 GiB free on the exact Ada
+launch volume against the existing 32 MiB design floor. Verify the pinned endpoint and
+GPU UUID against the lease held over the full server and chunk lifetime.
 
 ### Exact launch checks
 
