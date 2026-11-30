@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 19:20 CET, `main` at `d8e8dc61`
+# State — 30 Nov 2026, 21:25 CET, `main` at `d8e8dc61`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -129,7 +129,7 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 | Ref | Last reconciled / inspected |
 |---|---|
 | `main` | `d8e8dc61` (18:25: D.3a G6 launcher + unsigned audit addendum) |
-| `coord/compute` | `67411058` (G.5 breakout audits-wave1 68/540; D.3a 41/49, 10.87 %; NEMO2 L40S reported back and unclaimed — capacity note only) | `coord/local` | `9ae201cc` (idle) |
+| `coord/compute` | `cf23680f` (last report 19:33: D.3a 42/49 10.84 %; G.5 breakout audits 132/540) — **worker down since 20:12** | `coord/local` | `1583e754` — **worker down since 19:50** |
 | `coord/writer` | `3e1f3efb` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
@@ -232,3 +232,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **18:50:** monitoring only. G.5 breakout campaigns-wave1 sealed, audits-wave1 running. Author items: D.3a audit addendum; C(b) reissue.
 
 **19:20:** monitoring. NEMO2 L40S back (capacity note; no queued work fits it: D.3 is on Ada by rev 7, signed GPU models elsewhere). Author items: D.3a audit addendum; C(b) reissue.
+
+**21:25 — all three workers down (resource/infrastructure incident).** Writer died 19:44, Local 19:50 (Codex `workspace routing discovery failed` after 5 reconnects), Compute 20:12 (`dsh: DeepSeek Messages transport failed`; `api.deepseek.com/models` unreachable). Network is back now (DeepSeek, ChatGPT, GitHub reachable at 21:19). The coordinator's restart via `tools/start_workers.py --role compute --role local --role writer` was denied by the auto-mode classifier → the author restarts. Remote jobs verified alive at 20:20Z (read-only): D.3a driver 2016823 + llama-server 2017115 on Ada card 7 (21.7 GB); G.5 breakout audits-wave1 on TASL-2 (`g5_tasl.py` 3298980, `audit_g5` 3299360). Nobody is sealing G.5 nodes or watching for chunk 49 until Compute is back.
