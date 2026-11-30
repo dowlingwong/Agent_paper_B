@@ -1,0 +1,11 @@
+{
+ "capability": [
+  7,
+  0
+ ],
+ "cuda_available": true,
+ "cudnn": 90100,
+ "device_count": 1,
+ "device_name": "Tesla V100S-PCIE-32GB",
+ "torch": "2.6.0+cu124"
+}
