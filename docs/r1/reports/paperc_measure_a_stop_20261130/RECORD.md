@@ -7,8 +7,9 @@
 
 **Result: the STOP is verified and the seal is complete.** The three failed `digits_mlp` seed replays exhausted the
 fixed **600 s T0 worker budget** under **BLAS/OpenMP thread oversubscription**: 16 worker processes, each with the
-default 40-thread OpenBLAS/OpenMP pools, on a 40-CPU host. The same configuration that hit 600 s ran its final three
-seeds in **4.45–4.47 s** once the other workers had drained. The 600 s budget is the T0 protocol budget, not an
+default 40-thread OpenBLAS/OpenMP pools, on a 40-CPU host. One failed config (1024 hidden units) ran its final three
+seeds in **4.45–4.47 s** once the other workers had drained; the other two failed configs take **1.94 s and 2.96 s**
+single-threaded on deepthought2. The 600 s budget is the T0 protocol budget, not an
 operator wall-clock limit; the STOP is therefore correct under the signed note, and the failed replays are a
 resource-contention failure, not an outcome of the task. **No relaunch, no assertion relaxed, no request widened,
 no seed or pin changed.**
@@ -61,19 +62,22 @@ wrapper copied and hashed the scene. That treatment is correct.
 **Outside the seal, and preserved separately.** The wrapper's scratch tree (`/tmp/paperc_measure_a_20261130T0925Z-a01`)
 is not copied into the seal by the wrapper. It survives with 16 node directories, 133 preserved trial directories and
 165 files (66,052 bytes; tree sha256 `423c8141178c295c64048efc28df5b8d5daf61ca75f47d13d8552c0f1fd07f01`). I copied it
-read-only to the stable path `/ceph/dwong/paperc_measure_a/20261130T0925Z-a01/scratch-preserved` and verified the
-tree sha256 is identical; the source `/tmp` tree is untouched. This is a preservation copy, not part of the seal;
+read-only to the stable path `/ceph/dwong/paperc_measure_a/20261130T0925Z-a01/scratch-preserved` (the live-output
+sibling, **not** under the sealed tree `/ceph/srv/dwong/paperb/...`) and verified the tree sha256 is identical; the source `/tmp` tree is untouched. This is a preservation copy, not part of the seal;
 the manifest is `captures/scratch_manifest.txt`. **Recommendation for the retry:** include the scratch tree in the
 wrapper's seal so the volatile `/tmp` scene is not the only copy.
 
 ## 3. Effect of the coordinator's SIGTERM (none on the sealed scene)
 
 The coordinator's 10:45 STOP record says it sent SIGTERM to the run's remaining processes at about 09:40Z, after the
-runner had already raised. The sealed evidence is consistent with that and shows no truncation:
+runner had already raised. The three timeout records were written at 09:13:38, about 26 minutes before the STOP and the SIGTERM; the runner kept
+the already-started batch running (the runbook's one-batch allowance) and then completed its own STOP path. The sealed
+evidence is consistent with that and shows no truncation:
 
 | Time (UTC) | Event |
 |---|---|
-| 09:40:14.351 | last worker journal write (`digits_mlp-10900010-16381fb9…jsonl`, the third timeout) |
+| 09:13:38.739–.786 | the three timeout failure rows were written: `7ba6…` 09:13:38.739, `10900000-16381…` 09:13:38.750, `a3a3…` 09:13:38.786 |
+| 09:40:14.351 | last worker journal write (`digits_mlp-10900010-16381fb9…jsonl`; its 10 successful 1024-config rows, not a timeout) |
 | 09:40:14.455 | `out/STOP.json` written |
 | 09:40:14.653 | `run.log` last write (normal traceback + `RUN END`) |
 | 09:40:14.759 | `run.status` written |
@@ -116,11 +120,15 @@ limit. The 600 s cap itself is not defective.
   requests on 40 logical CPUs. With the proposed caps, all three pools report **1** thread.
 - The coordinator observed load **133 on 40 CPUs** and 650–900 % CPU per `train.py` (10:45 STOP record). That is
   consistent with 16 processes each using several BLAS/OpenMP threads.
-- The sealed timings prove contention. The same configuration `16381fb97f80fbd5bf65` on one root produced, in seed
-  order: **560.4, 411.5, 333.2, 372.5, 194.1, 205.5, 99.9, 4.47, 4.45, 4.46 s** as the other workers drained. The
-  three failures are the same pattern at the worst moment: 600.27–600.31 s. The speed-up from 560.4 s to 4.45 s for
-  the same configuration is **126×**; against the 600 s cap it is **135×**. A task that needs 4.45 s on an available
-  core did not need more than 600 s of work; it did not get a core.
+- The sealed timings prove contention directly for the 1024-unit config `16381fb97f80fbd5bf65`: on one root it
+  produced, in seed order, **560.4, 411.5, 333.2, 372.5, 194.1, 205.5, 99.9, 4.47, 4.45, 4.46 s** as the other
+  workers drained. The speed-up from 560.4 s to 4.45 s is **126×**; against the 600 s cap it is **135×**. A task that
+  needs 4.45 s on an available core did not need more than 600 s of work; it did not get a core.
+- The other two failures, `7ba638eec5f3a6a157df` (2048 units) and `a3a35a8d16eae08ffbe1` (4096 units), have one row
+  each and no same-config replay in the sealed journals. The `compute/20261130-12` extra timing measured those exact
+  configurations single-threaded on deepthought2 at **1.9362 s** and **2.9560 s** (same plan `train.py`, seed
+  10900010, one thread, `taskset`, outside the attempt tree). Their 600 s walls therefore cannot be task time either;
+  they are the same contention mechanism, and the retry's thread caps are the right correction.
 - Successful walls: n = 130, min 4.4495 s, median 13.0369 s, p75 141.77 s, max 560.395 s. The distribution is
   bimodal under the load, not a property of the workload.
 
@@ -141,16 +149,19 @@ effective threads). The compliant retry under R1-PAPERC-A-DT2 is:
 
 1. Set `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1` and `NUMEXPR_NUM_THREADS=1` in the worker
    environment (runner or wrapper), so each `train.py` uses one thread.
-2. Run on deepthought2, pinned to an explicit CPU set of at most 64 of its 128 logical CPUs (proposed set
-   `0-63`), keeping the runner's reserve of 10 CPUs inside that set. With 16 workers, 16 + 10 = 26 ≤ 64.
-3. Keep the 600 s T0 protocol budget unchanged; on a dedicated core the measured runs are far inside it (the
-   `compute/20261130-12` attestation will record the single-thread timings).
+2. Run on deepthought2, pinned to an explicit CPU set of **63 logical CPUs** (the 64-CPU least-busy selection minus
+   CPU 86, which the later sample found at 81.7 %). This satisfies both readings of R1-PAPERC-A-DT2: 63 is fewer than
+   64 and at most 64. With 16 workers, 16 + 10 = 26 ≤ 63, so the 10-CPU reserve is inside the set.
+3. Keep the 600 s T0 protocol budget unchanged; on a dedicated core the measured runs are far inside it. The
+   `compute/20261130-12` attestation recorded six single-thread runs with max **33.5363 s**, and the two other failed
+   configs at **1.9362 s** and **2.9560 s**.
 4. Update the run guard, which currently requires `socket.gethostname().split(".")[0] == "deepthought"` and
    `len(os.sched_getaffinity(0)) >= workers + 10` (`paperC/src/paperc/incumbent_audits.py`, `run`), and re-attest
    the runtime on deepthought2.
 
 **What this changes in the signed note:** the note binds the **host** ("Run on deepthought CPUs"), the code pin
-(`paper_commit` = the runner with the host/affinity/thread checks), and the **`runtime_sha256`**/worker count. Moving
+(`paper_commit`; the current pin has the host and affinity checks but **not** a thread check, and the reviewed retry
+adds the thread check), and the **`runtime_sha256`**/worker count. Moving
 to deepthought2 and adding the host/affinity/thread checks changes the code pin, and the deepthought2 runtime
 attestation changes or at least re-certifies `runtime_sha256`; therefore the note must be **re-rendered and
 re-signed** under R1-PAPERC-A-DT2. The **plan** (roots, edges, seeds, 16 workers) need not change, and no seed,
@@ -165,8 +176,10 @@ audit code's validation, re-running into the same attempt tree, or editing the s
 - No relaunch, no new attempt, no resume.
 - No change to the signed note, plan, runtime, seeds, request, worker count, code, or assertions.
 - No file in the sealed tree was modified; the only write outside it is the preservation copy of the scratch tree.
-- No label, test or evaluation partition was read. The failed records carry no metric; the successful records are
-  validation metrics only from the already-authorized run.
+- No Paper B B.2 label, test or evaluation partition was read. The node's own `digits_mlp` benchmark builds an
+  internal digits train/val/test split and computes a test score; the worker prints and journals only the validation
+  `val_score`, and no such value is used here as evidence. The failed records carry no metric; the successful records
+  are validation metrics only from the already-authorized run.
 
 ## 7. Checks
 
@@ -187,7 +200,10 @@ audit code's validation, re-running into the same attempt tree, or editing the s
 1. The coordinator routes R1-PAPERC-A-DT2 to `local/20261130-15` (runner host/worker/affinity/thread checks and the
    re-rendered note) and `compute/20261130-12` (deepthought2 runtime attestation and timing).
 2. After the coordinator publishes the re-rendered note and `R1-PAPERC-MEASURE-A-RELAUNCH`, Compute relaunches (a)
-   on deepthought2 with a fresh `…-a02` attempt, the ≤64-CPU set and the thread caps, watching load and Paper B
+   on deepthought2 with a fresh `…-a02` attempt, the 63-CPU set and the thread caps, watching load and Paper B
    priority.
-3. Paper C (b) is unaffected and still waits on its registry extension (R1-PAPERC-MEASURE-B-LAUNCH).
+3. Paper C (b) is unaffected and still waits on its registry extension (R1-PAPERC-MEASURE-B-LAUNCH). Its single-root
+   workers on deepthought need the **same four thread caps**: one `train.py` at a time still opens the default
+   multi-thread BLAS/OpenMP pools, so an uncapped (b) would repeat the contention at a smaller scale. The (b) launch
+   note's worker environment must set the caps; no (b) job was launched here.
 4. G.5 and D.3a continue; this STOP does not touch them.
