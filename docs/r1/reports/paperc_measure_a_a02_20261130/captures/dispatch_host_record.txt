@@ -1,0 +1,24 @@
+attempt=20261130T1200Z-a02
+start_utc=2026-11-30T12:00:29Z
+host=deepthought2
+nproc=128
+paper_head=c388646f6f5099690dfd634121c6a5acaf0e6a19
+published_head=4f33f5f819b49c542454199cd8474594cfd12fab
+published_origin_main=4f33f5f819b49c542454199cd8474594cfd12fab
+harness_head=6adf3859de66c4814fcf376eed59880fbd8eeaf7
+note_sha256=ea4a64564c756507417e2a21cf1f080ad7ce045fd6b2857f71b1c25ec0119e73
+review_sha256=fae1e6d9cc1e17eb0694a91c2a249309a033232dc9d91dec0acafc2fb7afb2d5
+plan_sha256=3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
+runtime_sha256=fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
+paper_status=[]
+harness_status=[]
+ 13:00:30 up 59 days, 20:04, 14 users,  load average: 10.66, 11.65, 11.02
+               total        used        free      shared  buff/cache   available
+Mem:            1006          74         499           0         439         932
+/dev/mapper/almalinux-root                                             994893824     548881380    446012444      56% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073811001344 355593281536      76% /ceph
+/dev/mapper/almalinux-root                                         497479680 5985443 491494237    2% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 213940986       -         -     - /ceph
+path_scratch_existed=no
+path_out_existed=no
+path_seal_existed=no
