@@ -1,0 +1,40 @@
+000 (760180.000.000) 2026-11-30 01:34:16 Job submitted from host: <129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.edu&noUDP&sock=schedd_2204_56d2>
+...
+040 (760180.000.000) 2026-11-30 06:14:07 Started transferring input files
+	Transferring to host: <157.180.229.214:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#1383&PrivNet=gridka.de&addrs=[2a00-139c-9-0-e765-10dc-2ac5-7a56]-9618+157.180.229.214-9618&alias=c03-001-167.gridka.de&noUDP&sock=slot1_3_13155_a330_101974>
+...
+040 (760180.000.000) 2026-11-30 06:14:07 Finished transferring input files
+...
+001 (760180.000.000) 2026-11-30 06:14:18 Job executing on host: <157.180.229.214:9618?CCBID=157.180.230.228:9618%3faddrs%3d157.180.230.228-9618+[2a00-139c-9-0-333d-832f-ac13-c80e]-9618%26alias%3dc03-001-140.gridka.de%26noUDP%26sock%3dcollector#1383&PrivNet=gridka.de&addrs=[2a00-139c-9-0-e765-10dc-2ac5-7a56]-9618+157.180.229.214-9618&alias=c03-001-167.gridka.de&noUDP&sock=startd_4547_7138>
+	SlotName: slot1_3@c03-001-167.gridka.de
+	AvailableGPUs = { GPUs_GPU_bd60eeb4 }
+	CondorScratchDir = "/var/lib/condor/execute/dir_2322602"
+	Cpus = 4
+	Disk = 20005679
+	GPUs = 1
+	GPUs_GPU_bd60eeb4 = [ Id = "GPU-bd60eeb4"; Capability = 8.0; DeviceName = "NVIDIA A100-PCIE-40GB"; DeviceUuid = "bd60eeb4-b997-737f-1fb9-46804efddae3"; ECCEnabled = true; NvidiaDriver = "610.57.04"; DriverVersion = 13.3; DevicePciBusId = "0000:61:00.0"; GlobalMemoryMb = 40464; MaxSupportedVersion = 13030 ]
+	Memory = 32000
+...
+040 (760180.000.000) 2026-11-30 06:17:34 Started transferring output files
+...
+040 (760180.000.000) 2026-11-30 06:17:34 Finished transferring output files
+...
+005 (760180.000.000) 2026-11-30 06:17:35 Job terminated.
+	(1) Normal termination (return value 1)
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	7383  -  Run Bytes Sent By Job
+	43487  -  Run Bytes Received By Job
+	7383  -  Total Bytes Sent By Job
+	43487  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated Assigned
+	   Cpus                 :     0.00        4         4 
+	   Disk (KB)            :    76    20000000  20005679 
+	   GPUs                 :     0           1         1 "GPU-bd60eeb4"
+	   GpusMemory (MB)      :   504                       
+	   Memory (MB)          :             32000     32000 
+	   TimeExecute (s)      :     7                       
+	   TimeSlotBusy (s)     :   207                       
+...

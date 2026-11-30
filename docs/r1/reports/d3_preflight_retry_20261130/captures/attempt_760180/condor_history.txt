@@ -1,0 +1,4 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+760180 0 4 1 false 1796015855 slot1_3@c03-001-167.gridka.de 208.0 4 32000 20000000 GPU-bd60eeb4
