@@ -152,3 +152,31 @@ snapshot; ideally add the raw `condor_q` output to the captures. The residual
 partial-extraction wording while that file is open.
 
 Re-check verdict: FAIL
+
+## Re-check 2
+
+**Scope:** author commit `e08a40b91` (parent `a31b98d55`; diff
+`a31b98d55..e08a40b91`): `RECORD.md`, `SHA256SUMS.txt` and the new
+`captures/gridka_760180_read.txt`. Re-checked 2026-11-30 02:39–02:41 UTC.
+
+- **M4 — resolved.** The false 02:44Z sentence is gone. The record now cites a second
+  `-pool` read at 02:38:29Z (`RECORD.md:104-106`), and the author commit is
+  02:38:56Z, so the read precedes the commit. The capture shows `760180 dwong 1`.
+  I reproduced the full query on `deepthought` at 02:39:13Z: job `760180.0`, owner
+  `dwong`, JobStatus 1 Idle, 0 running; the same `-allusers` line
+  `760180 dwong 1` is present. The 02:10Z read remains a live snapshot, but the
+  02:38:29Z read corroborates it.
+- **M1 residual — resolved.** `RECORD.md:54` now says "the actual extracted env3
+  tree confirms the table."
+- **SHA256SUMS — PASS.** `shasum -a 256 -c SHA256SUMS.txt` verifies all 12 entries
+  (11 captures + `RECORD.md`), including `gridka_760180_read.txt` (`e029ee3f…`) and
+  the updated `RECORD.md` (`b77cdda4…`). `REVIEW.md` is not listed.
+- **No new defect.** Two residual precision notes only: (1)
+  `captures/gridka_760180_read.txt` is an excerpt — the `condor_q` schedd header and
+  job table are omitted for the `== pool q ==` and `== local q ==` sections,
+  although the `-af` line `760180 dwong 1` and the totals are present; (2)
+  `RECORD.md:106`'s "A local-schedd-only query is not the pool view" is imprecise,
+  since the `-pool` output is still headed `Schedd: deepthought.etp.kit.edu`. Neither
+  undermines the M4 evidence or the loader-stack record.
+
+Re-check 2 verdict: PASS WITH NOTES
