@@ -1,0 +1,37 @@
+{
+ "paper_commit": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "schema": "trackp_p4_phase2_data/v1",
+ "sources": {
+  "g5": {
+   "receipt_sha256": "623b1be3a4cc5749ffdabe8b8d2380edf77f5bce34fc5818a9469b64b72d4dc5",
+   "release_root": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/release",
+   "table": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/absent_tables/g5",
+   "table_sha256": {
+    "build.json": "cdc90459a60d399fa4d9c5ce0ea9c8f305ecd89a5b84ccba5f4f7018ae4576ef",
+    "proposals.jsonl": "6c3fa9fbde8c1d25a02c2174ff6017f450cd56fa52a3006db5810574034070aa"
+   }
+  },
+  "sweep1": {
+   "receipt_sha256": "46318afcc608fd86701974582d1be5817ff0d5ac8581d129f4872811139eabb6",
+   "release_root": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/release",
+   "table": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/absent_tables/sweep1",
+   "table_sha256": {
+    "build.json": "cdc90459a60d399fa4d9c5ce0ea9c8f305ecd89a5b84ccba5f4f7018ae4576ef",
+    "configs.json": "0de1d68658450b0be576f47e253c5070fab385d98d2f302dc06b297e5fed4bb0",
+    "proposals.jsonl": "6c3fa9fbde8c1d25a02c2174ff6017f450cd56fa52a3006db5810574034070aa"
+   }
+  },
+  "sweep2": {
+   "index": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/absent_tables/sweep2/index.json",
+   "index_sha256": "074280bff10037619dd5186bf313db48c2c8f7631e68a11fbba89665598b79d3",
+   "receipt_sha256": "b26e9ff51c800197d7b561a8042aa15db2cc90893616b7a8dc40877348995cb6",
+   "release_root": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/release",
+   "table": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/absent_tables/sweep2",
+   "table_sha256": {
+    "build.json": "cdc90459a60d399fa4d9c5ce0ea9c8f305ecd89a5b84ccba5f4f7018ae4576ef",
+    "configs.json": "0de1d68658450b0be576f47e253c5070fab385d98d2f302dc06b297e5fed4bb0",
+    "proposals.jsonl": "6c3fa9fbde8c1d25a02c2174ff6017f450cd56fa52a3006db5810574034070aa"
+   }
+  }
+ }
+}

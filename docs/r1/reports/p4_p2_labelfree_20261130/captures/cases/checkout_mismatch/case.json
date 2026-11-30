@@ -1,0 +1,27 @@
+{
+ "case": "checkout_mismatch",
+ "command": [
+  "taskset",
+  "-c",
+  "0-7",
+  "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.train.p4_phase2",
+  "sft-data",
+  "--spec",
+  "/data1/zli538/paperb_p4_p2_20261130/d/specs/checkout_mismatch.json",
+  "--preflight"
+ ],
+ "elapsed_s": 0.73,
+ "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/d/paper_real",
+ "rc": 2,
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/d/specs/checkout_mismatch.json",
+ "spec_sha256": "4b1a99aa359d8111e76fa606414188fd294e1b8bf76ff273dd133194ef08ae7b",
+ "stderr_sha256": "cae11ae0e19e025ef9fa5cdcd4f6a0cc751fe6b6da9efa4857e2b730439d0a62",
+ "stderr_tail": "STOP: phase-2 checkout differs from the pinned commit",
+ "stdout_keys": null,
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "tracking_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a"
+}

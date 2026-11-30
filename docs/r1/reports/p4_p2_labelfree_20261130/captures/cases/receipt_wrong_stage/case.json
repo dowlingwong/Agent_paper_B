@@ -1,0 +1,27 @@
+{
+ "case": "receipt_wrong_stage",
+ "command": [
+  "taskset",
+  "-c",
+  "0-7",
+  "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.train.p4_phase2",
+  "sft-data",
+  "--spec",
+  "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/spec.json",
+  "--preflight"
+ ],
+ "elapsed_s": 1.44,
+ "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/d/paper_real",
+ "rc": 2,
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/spec.json",
+ "spec_sha256": "7bec4679e42a047be12387275e97479acd4bef25b243fc2c68d8ff1485114d35",
+ "stderr_sha256": "69439128d1eb262ccb72a1b70846bc920a52cca1e72ad6700dc8edef6412bd33",
+ "stderr_tail": "STOP: g5: altered or out-of-scope train/dev receipt",
+ "stdout_keys": null,
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "tracking_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a"
+}

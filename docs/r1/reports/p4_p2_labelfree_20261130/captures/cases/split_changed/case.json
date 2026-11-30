@@ -1,0 +1,27 @@
+{
+ "case": "split_changed",
+ "command": [
+  "taskset",
+  "-c",
+  "0-7",
+  "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.train.p4_phase2",
+  "sft-data",
+  "--spec",
+  "/data1/zli538/paperb_p4_p2_20261130/d/specs/empty.json",
+  "--preflight"
+ ],
+ "elapsed_s": 0.88,
+ "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/d/fixture_cases/split_changed/paper",
+ "rc": 2,
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/d/specs/empty.json",
+ "spec_sha256": "fc40aca7eeb65451ec9205bddd2159e321f9b47973a0ce127a71a53f36e364d3",
+ "stderr_sha256": "53f9935b8a649d6e3e31aba467de2e1de102d27137eead2a7d3c324ce00123b1",
+ "stderr_tail": "STOP: published origin/main differs from evidence authority: r1/c3/splits/c3_p3_split_v2.json",
+ "stdout_keys": null,
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "tracking_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1"
+}
