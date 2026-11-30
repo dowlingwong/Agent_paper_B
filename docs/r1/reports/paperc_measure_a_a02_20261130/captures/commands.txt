@@ -1,0 +1,21 @@
+# Preflight (no launch), deepthought2:
+bash /ceph/dwong/paperc_measure_a_20261130/preflight_a02.sh
+# Reproduced plan and rebuilt runtime:
+PATH=/ceph/dwong/r1_prepare_20261025/venv/bin:$PATH \
+  /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B \
+  public/docs/r1/reports/paperc_measure_a_runtime_20261130/build_runtime.py > runtime_a02.json
+cd paper && PATH=/ceph/dwong/r1_prepare_20261025/venv/bin:$PATH \
+  AR_HARNESS_ROOT=/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness \
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=paperC/src \
+  python3 -m paperc.incumbent_audits prepare --paper ../published --out ../plan_a02.json
+# Launch (detached tmux, stable name):
+tmux new-session -d -s paperc-measure-a-20261130-a02 \
+  "bash /ceph/dwong/paperc_measure_a_20261130/run_measure_a_a02.sh"
+# Wrapper re-samples the 63-CPU mask at dispatch and runs:
+taskset -c "$CPUSET" env PATH=<venv>/bin:$PATH AR_HARNESS_ROOT=<harness> \
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=paperC/src \
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+  python3 -m paperc.incumbent_audits run --paper <paper> --published <published> \
+    --plan plan_a02.json --runtime runtime_a02.json \
+    --scratch /tmp/paperc_measure_a_20261130T1200Z-a02 \
+    --out /ceph/dwong/paperc_measure_a/20261130T1200Z-a02/out

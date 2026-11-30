@@ -1,0 +1,72 @@
+== preflight start 2026-11-30T11:59:20Z host=deepthought2 attempt=
+== paths
+absent /tmp/paperc_measure_a_
+PRESENT /ceph/dwong/paperc_measure_a/
+PRESENT /ceph/srv/dwong/paperb/paperc_measure_a/
+== host
+nproc=128
+ 12:59:20 up 59 days, 20:03, 14 users,  load average: 10.73, 11.89, 11.04
+               total        used        free      shared  buff/cache   available
+Mem:            1006          69         504           0         438         937
+/dev/mapper/almalinux-root                                             994893824     548881312    446012512      56% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073810935808 355593347072      76% /ceph
+/dev/mapper/almalinux-root                                         497479680 5985443 491494237    2% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 213940462       -         -     - /ceph
+== paper checkout
+ * branch                main       -> FETCH_HEAD
+Previous HEAD position was 9f8edcc12 Advance papers/manuscript to caafcae1 (writer/20261130-01 + -02 published, R1-MANUSCRIPT-REPO)
+HEAD is now at c388646f6 Merge the per-configuration deepthought2 thread-cap check
+paper_head=c388646f6f5099690dfd634121c6a5acaf0e6a19
+paper_status=[]
+paper_is_ancestor=yes
+== published checkout
+   cf4ed93bd..4f33f5f81  main       -> origin/main
+Previous HEAD position was cf4ed93bd Merge coord-paperc-sign: Paper C (a)/(b) signed notes and launch rows (author signature 30 Nov 2026; (b) route R1)
+HEAD is now at 4f33f5f81 Merge coord-paperc-a-relaunch: Paper C (a) retry note published and R1-PAPERC-MEASURE-A-RELAUNCH
+published_head=4f33f5f819b49c542454199cd8474594cfd12fab
+published_origin_main=4f33f5f819b49c542454199cd8474594cfd12fab
+published_status=[]
+== note/review/inputs
+ea4a64564c756507417e2a21cf1f080ad7ce045fd6b2857f71b1c25ec0119e73  /ceph/dwong/paperc_measure_a_20261130/published/docs/r1/authorizations/paperc_measure_a_20261130.md
+fae1e6d9cc1e17eb0694a91c2a249309a033232dc9d91dec0acafc2fb7afb2d5  /ceph/dwong/paperc_measure_a_20261130/published/docs/r1/reviews/PAPERC_MEASURE_A_DT2_CAP_CHECK_REVIEW_20261130.md
+812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab  /ceph/dwong/paperc_measure_a_20261130/published/results/r1/pilot/C3_sweep_index_20261028T033315Z.json
+bb6d891c499f0fc187726ed7c8c1e1bce107a029b9106ccb95115989c0c0f1dc  /ceph/dwong/paperc_measure_a_20261130/published/results/r1/evidence/C3_sweep_classification_20261028.json
+3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310  /ceph/dwong/paperc_measure_a_20261130/published/results/r1/noise/D28_REPAIR_20261027/summary.json
+e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733  /ceph/dwong/paperc_measure_a_20261130/published/paperC/seeds/registry_v1.json
+== harness
+harness_head=6adf3859de66c4814fcf376eed59880fbd8eeaf7
+harness_status=[]
+== worker runtime rebuild
+build_rc=0
+fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f  /ceph/dwong/paperc_measure_a_20261130/runtime_a02.json
+worker_command_python=/ceph/dwong/r1_prepare_20261025/venv/bin/python3
+worker_python_realpath=/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13
+runtime_sha256=fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
+== plan reproduce
+prepare_rc=0
+3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db  /ceph/dwong/paperc_measure_a_20261130/plan_a02.json
+plan_identical_to_a01=yes
+== cpu resample
+{"chosen_above_20pct": [], "dropped_cpu": 127, "max_busy_pct": 0.2, "mean_busy_pct": 0.054, "nproc": 128, "reserve_inside_mask": 47, "sampled_utc": "2026-11-30T11:59:57Z"}
+cpuset=1,2,3,5,8,9,12,13,16,17,21,22,23,24,25,26,27,32,33,37,40,42,44,49,55,60,62,64,66,69,73,75,76,78,81,82,83,84,85,87,89,90,91,92,95,96,98,99,101,102,105,107,108,109,111,112,115,116,117,118,119,120,121
+len=63 reserve=47
+== reconcile process snapshot
+    PID PSR %CPU %MEM     ELAPSED COMMAND
+3867655  81  0.1  0.0 38-22:07:03 python3
+1231536 123  0.0  0.0 44-00:29:34 systemd
+1231537  43  0.0  0.0 44-00:29:34 (sd-pam)
+1565482 116  0.0  0.0       00:38 sshd-session
+1565493 113  0.0  0.0       00:38 bash
+1565613 114  0.0  0.0       00:37 bash
+1565615 115  0.0  0.0       00:37 tee
+1569699  66  0.0  0.0       00:01 sleep
+1569700  28  0.0  0.0       00:01 sleep
+1569724   0  0.0  0.0       00:00 ps
+1569725  28  0.0  0.0       00:00 head
+1857090  83  0.0  0.0 16-13:30:48 python3
+2182671 112  0.0  0.0 40-18:41:55 tmux: server
+2184965 118  0.0  0.0 40-18:36:01 wp5_rss_sampler
+2203676  71  0.0  0.0 40-18:20:07 wp5_rss_sampler
+3867653  23  0.0  0.0 38-22:07:03 bash
+dwong_procs=16
+== preflight FAIL=1 end 2026-11-30T11:59:57Z

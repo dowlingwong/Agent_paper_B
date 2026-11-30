@@ -1,0 +1,12 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== launched_utc=2026-11-30T12:01:28Z
+paperc-measure-a-20261130-a02: 1 windows (created Mon Nov 30 13:00:29 2026)
+pane_pid=1570399
+    PID    PPID                  STARTED     ELAPSED CMD
+1570399 2182671 Mon Nov 30 13:00:28 2026       00:59 bash /ceph/dwong/paperc_measure_a_20261130/run_measure_a_a02.sh
+driver=
+1570561 python3 -m paperc.incumbent_audits run --paper /ceph/dwong/paperc_measure_a_20261130/paper --published /ceph/dwong/paperc_measure_a_20261130/published --plan /ceph/dwong/paperc_measure_a_20261130/plan_a02.json --runtime /ceph/dwong/paperc_measure_a_20261130/runtime_a02.json --scratch /tmp/paperc_measure_a_20261130T1200Z-a02 --out /ceph/dwong/paperc_measure_a/20261130T1200Z-a02/out
+n_worker_procs=19
+ 13:01:28 up 59 days, 20:05, 14 users,  load average: 15.63, 12.87, 11.47
