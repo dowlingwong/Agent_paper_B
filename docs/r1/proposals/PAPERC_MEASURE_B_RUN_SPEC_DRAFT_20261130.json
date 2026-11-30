@@ -30,10 +30,10 @@
   },
   "paper_commit": "9f8edcc12a313fba89b58c31ead4b6b34982ff72",
   "paths": {
-    "attempt_id": null,
-    "out": "/work/dwong/paperc_measure_b/<attempt-id>/out/<node>__s<seed>",
-    "scratch": "/tmp/paperc_measure_b_<attempt-id>/<node>__s<seed>",
-    "seal": "/ceph/srv/dwong/paperb/paperc_measure_b/<attempt-id>"
+    "attempt_id": "20261130T0300Z",
+    "out": "/ceph/dwong/paperc_measure_b/20261130T0300Z/out/<node>__s<seed>",
+    "scratch": "/tmp/paperc_measure_b_20261130T0300Z/<node>__s<seed>",
+    "seal": "/ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z"
   },
   "proposed_registry_extension": {
     "hi": 62012,
@@ -49,13 +49,13 @@
     "account": "zli538",
     "base_url": "http://127.0.0.1:18095/v1",
     "gguf_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
-    "gpu_uuid": null,
+    "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
     "hardware": "RTX 6000 Ada",
     "host": "ucrtasl",
-    "lease_path": null,
+    "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
     "model": "llamacpp/gemma4_31b",
     "proposal_schema": "manager_proposal/v1",
-    "remote_port": null,
+    "remote_port": 18095,
     "server_settings": {
       "bind_host": "127.0.0.1",
       "cache_prompt": false,
@@ -70,7 +70,7 @@
     "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
     "temperature": 0.2,
     "thinking": false,
-    "transport": "Compute-managed SSH local forward to a dedicated loopback llama-server endpoint"
+    "transport": "Compute-managed private SSH forwarding between deepthought and Ada loopback endpoints; the launch row binds the accepted route and its owner."
   },
   "registry_sha256": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733",
   "roots": [
