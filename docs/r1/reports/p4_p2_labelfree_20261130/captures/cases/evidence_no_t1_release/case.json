@@ -1,0 +1,32 @@
+{
+ "case": "evidence_no_t1_release",
+ "command": [
+  "taskset",
+  "-c",
+  "0-7",
+  "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.train.p4_phase2",
+  "sft-data",
+  "--spec",
+  "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/evidence_no_t1_release/spec.json",
+  "--variant",
+  "pooled",
+  "--out",
+  "/data1/zli538/paperb_p4_p2_20261130/c/cases/evidence_no_t1_release/out_absent",
+  "--preflight-receipt",
+  "/data1/zli538/paperb_p4_p2_20261130/c/cases/published_origin/receipt.json"
+ ],
+ "elapsed_s": 1.37,
+ "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/c/paper_real",
+ "rc": 2,
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/evidence_no_t1_release/spec.json",
+ "spec_sha256": "b4daa720e5466cb939b13a839b5c13f2eeffe5ffeb214e4b80fcccd449094b17",
+ "stderr_sha256": "77a0b7630a5d0095e3f7820e74342941de7d00e94fccd2caca73702320187506",
+ "stderr_tail": "STOP: R1-T1-LABELS-UNSEAL is absent from published main",
+ "stdout_keys": null,
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "tracking_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1"
+}

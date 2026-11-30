@@ -1,0 +1,27 @@
+{
+ "case": "freeze_changed",
+ "command": [
+  "taskset",
+  "-c",
+  "0-7",
+  "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.train.p4_phase2",
+  "sft-data",
+  "--spec",
+  "/data1/zli538/paperb_p4_p2_20261130/c/specs/empty.json",
+  "--preflight"
+ ],
+ "elapsed_s": 0.86,
+ "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/c/fixture_cases/freeze_changed/paper",
+ "rc": 2,
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/c/specs/empty.json",
+ "spec_sha256": "fc40aca7eeb65451ec9205bddd2159e321f9b47973a0ce127a71a53f36e364d3",
+ "stderr_sha256": "6930a8441ff09861c3601faa9c8bfcfec0bc8e3cc3b8fae1629db0703236a087",
+ "stderr_tail": "STOP: published origin/main differs from evidence authority: docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20261124.md",
+ "stdout_keys": null,
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "tracking_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1"
+}
