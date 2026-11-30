@@ -1,0 +1,99 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
++ date -u
+Mon Nov 30 02:54:24 UTC 2026
+deepthought
++ hostname
++ id -un
+dwong
+40
++ nproc
++ lscpu
++ sed -n 1,18p
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Byte Order:          Little Endian
+CPU(s):              40
+On-line CPU(s) list: 0-39
+Thread(s) per core:  2
+Core(s) per socket:  10
+Socket(s):           2
+NUMA node(s):        2
+Vendor ID:           GenuineIntel
+CPU family:          6
+Model:               79
+Model name:          Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz
+Stepping:            1
+CPU MHz:             3100.000
+CPU max MHz:         3100.0000
+CPU min MHz:         1200.0000
+BogoMIPS:            4399.95
+---affinity---
++ echo ---affinity---
++ python3 -c 'import os; a=os.sched_getaffinity(0); print(len(a), min(a), max(a), sorted(a))'
+40 0 39 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+---mem---
++ echo ---mem---
++ free -g
+              total        used        free      shared  buff/cache   available
+Mem:            503          38         355           4         109         457
+Swap:             3           3           0
+---load---
++ echo ---load---
++ uptime
+ 03:54:24 up 102 days, 21:13,  5 users,  load average: 1.33, 0.79, 0.53
+---paperb procs---
++ echo '---paperb procs---'
++ ps -eo user,pid,pcpu,pmem,etime,comm,args --sort=-pcpu
++ grep -iE 'paperb|d3|audit|campaign|llama|python3'
++ grep -v grep
++ head -25
+root        1474  0.1  0.0 102-21:13:37 fail2ban-server /usr/bin/python3.6 -s /usr/bin/fail2ban-server -xf start
+root         296  0.0  0.0 102-21:13:43 kauditd        [kauditd]
+root        1121  0.0  0.0 102-21:13:40 auditd         /sbin/auditd
+tmohr     656013  0.0  0.0 10-17:09:01 arxiv-latex-mcp /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/python3.12 /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/arxiv-latex-mcp
+sweber    892294  0.0  0.0 40-18:16:16 code-6d62b1d5da /home/sweber/.vscode-server/code-6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1 --cli-data-dir /home/sweber/.vscode-server/cli agent host
+tmohr     916977  0.0  0.0 10-10:39:44 arxiv-latex-mcp /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/python3.12 /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/arxiv-latex-mcp
+tmohr     923206  0.0  0.0 10-10:24:37 arxiv-latex-mcp /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/python3.12 /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/arxiv-latex-mcp
+friemer  1042883  0.0  0.0 17-16:30:12 code-dcd3ad6e36 /home/friemer/.vscode-server/code-dcd3ad6e368fbe19d03f37054a40dbaf40d676f4 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+tmohr    1960619  0.0  0.0  9-06:03:43 arxiv-latex-mcp /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/python3.12 /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/arxiv-latex-mcp
+tmohr    2608652  0.0  0.0  8-11:01:09 arxiv-latex-mcp /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/python3.12 /home/tmohr/.local/share/arxiv-latex-mcp-venv/bin/arxiv-latex-mcp
+friemer  3536608  0.0  0.0 87-18:45:40 code-520fb30b2d /home/friemer/.vscode-server/code-520fb30b2d3d324b4cb2342f6e88e2cd93751de1 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+friemer  3618167  0.0  0.0  2-17:25:56 sh              sh /home/friemer/.vscode-server/cli/servers/Stable-661626d0e72f97806550790a98fb87116c9db825/server/bin/code-server --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-1fb6755e-4bad-42e1-8fd3-1a6b63c1e5f9
+friemer  3618173  0.0  0.0  2-17:25:56 MainThread      /home/friemer/.vscode-server/cli/servers/Stable-661626d0e72f97806550790a98fb87116c9db825/server/node /home/friemer/.vscode-server/cli/servers/Stable-661626d0e72f97806550790a98fb87116c9db825/server/out/server-main.js --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-1fb6755e-4bad-42e1-8fd3-1a6b63c1e5f9
+dwong    3951598  0.0  0.0  7-01:57:07 python3         /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+friemer  4051113  0.0  0.0 41-17:12:30 code-6d62b1d5da /home/friemer/.vscode-server/code-6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+friemer  4087707  0.0  0.0 41-14:13:26 code-6d62b1d5da /home/friemer/.vscode-server/code-6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+---condor_q---
++ echo ---condor_q---
++ condor_q -allusers
++ tail -10
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 11/30/26 03:54:24
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760040  11/24 10:47      _      1      _      1 760040.0
+dwong   ID: 760180  11/30 01:34      _      _      1      1 760180.0
+
+Total for query: 2 jobs; 0 completed, 0 removed, 1 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 1 idle, 1 running, 0 held, 0 suspended
+
+---df---
++ echo ---df---
++ df -Pk /tmp /work/dwong /ceph/srv/dwong/paperb /work /ceph
+Filesystem                                                           1024-blocks          Used    Available Capacity Mounted on
+/dev/mapper/rhel_deepthought-root                                      463379392     386581124     76798268      84% /
+work:/work_storage/work/dwong                                          209715200     205017088      4698112      98% /work/dwong
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073724297216 355679985664      76% /ceph
+work:/work_storage/work                                               1308125184     403074048    905051136      31% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073724297216 355679985664      76% /ceph
+---df inodes---
++ echo '---df inodes---'
++ df -Pi /tmp /work/dwong /ceph/srv/dwong/paperb /work /ceph
+Filesystem                                                             Inodes   IUsed      IFree IUse% Mounted on
+/dev/mapper/rhel_deepthought-root                                   155533208 1879408  153653800    2% /
+work:/work_storage/work/dwong                                        10349517  954782    9394735   10% /work/dwong
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  213552102       -          -     - /ceph
+work:/work_storage/work                                            1811135119 1033866 1810101253    1% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  213552102       -          -     - /ceph

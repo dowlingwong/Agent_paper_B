@@ -1,0 +1,18 @@
+=== stop 2026-11-30T02:59:23Z ===
+=== procs after ===
+    PID CMD
+471105 gone
+    PID CMD
+471113 gone
+    PID CMD
+471116 gone
+=== port ===
+18095 closed
+=== gpu2 ===
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB
+=== apps ===
+no card2 app
+=== lease ===
+LEASE-FREE
+=== tmux ===
+no paperc session
