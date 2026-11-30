@@ -1,0 +1,19 @@
+=== Paper B live occupancy 2026-11-30T03:00:13Z ===
+--- Ada (D.3a) ---
+Mon Nov 30 03:00:34 AM UTC 2026
+    PID    PPID     ELAPSED CMD
+2016823 2016805    08:30:55 bash /data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/production_driver.sh
+2017115 2016823    08:30:53 /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 8095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 21697 MiB, 98 %
+--- TASL-2 (G.5) ---
+2026年 11月 30日 星期一 03:00:58 UTC
+    PID     ELAPSED CMD
+2774229       32:41 python3 /home/dowling/r1_tracks/t1_tasl/paper_g5_launch_20261128/sweep2/t1_tasl/g5_tasl.py run sweep2/t1_tasl/g5_tasl_spec.json --node mlgym_cifar10 --note docs/r1/authorizations/c3_t1_labels_20261128.md --job campaigns-wave2 --server-record /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_cifar10/server_record.json --enable
+5
+--- deepthought (CPU/jobs) ---
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Mon Nov 30 03:00:23 UTC 2026
+760180.0 1
+no Paper B CPU process

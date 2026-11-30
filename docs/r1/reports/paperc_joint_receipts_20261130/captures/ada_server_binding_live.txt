@@ -1,0 +1,32 @@
+=== date ===
+Mon Nov 30 02:59:04 AM UTC 2026
+=== gpu2 ===
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 21681 MiB, 0 %
+=== apps ===
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 471116, 21668 MiB
+=== procs ===
+    PID    PPID     ELAPSED CMD
+ 471113  471111       00:59 flock -n /data1/zli538/r1_locks/gpu2.lock /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+ 471116  471113       00:59 /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+=== port ===
+LISTEN 0      512        127.0.0.1:18095      0.0.0.0:*    users:(("llama-server",pid=471116,fd=14)) 
+=== argv ===
+/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui 
+=== lease held test ===
+LEASE-HELD (expected)
+=== log tail ===
+0.48.740.585 I slot print_timing: id  0 | task 12 |       total time =     185.72 ms /    24 tokens
+0.48.740.586 I slot print_timing: id  0 | task 12 |    graphs reused =          5
+0.48.740.586 I slot print_timing: id  0 | task 12 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.48.740.606 I slot      release: id  0 | task 12 | stop processing: n_tokens = 23, truncated = 0
+0.49.350.262 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.444 (> 0.100 thold), f_keep = 0.348
+0.49.361.424 I slot launch_slot_: id  0 | task 19 | processing task, is_child = 0
+0.49.488.883 I slot print_timing: id  0 | task 19 | prompt eval time =      98.04 ms /    18 tokens (    5.45 ms per token,   183.61 tokens per second)
+0.49.488.887 I slot print_timing: id  0 | task 19 |        eval time =      29.39 ms /     2 tokens (   29.39 ms per token,    34.02 tokens per second)
+0.49.488.893 I slot print_timing: id  0 | task 19 |       total time =     127.43 ms /    20 tokens
+0.49.488.895 I slot print_timing: id  0 | task 19 |    graphs reused =          5
+0.49.488.895 I slot print_timing: id  0 | task 19 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.49.488.913 I slot      release: id  0 | task 19 | stop processing: n_tokens = 19, truncated = 0
+=== hashes ===
+e39b994d532413765473970551951a96706c524c071bc5758cd65deb22456e4d  /data1/zli538/paperc_b_binding_20261130/start_server.sh
+5fb74322d9a997a9b739f1142d11c90ae730782bf22601a280f762e5b0599195  /data1/zli538/paperc_b_binding_20261130/server_18095.log

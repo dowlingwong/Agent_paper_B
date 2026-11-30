@@ -1,0 +1,97 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Mon Nov 30 02:59:31 UTC 2026
+=== vmstat ===
+procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 0  0 4194120 372277472   4220 115120016    0    0     0     9    0    0  5  2 92  1  0
++ date -u
++ echo '=== vmstat ==='
++ vmstat 1 3
+ 0  0 4194120 372295360   4220 115120048    0    0     0     0 1724 1637  0  0 100  0  0
+ 0  0 4194120 372297408   4220 115120048    0    0     0   581 1970 2145  0  0 99  0  0
+=== parents ===
++ echo '=== parents ==='
++ for p in /tmp /work/dwong /ceph/dwong /ceph/srv/dwong/paperb
++ '[' -d /tmp ']'
+/tmp exists writable=yes
+++ '[' -w /tmp ']'
+++ echo yes
++ echo '/tmp exists writable=yes'
++ for p in /tmp /work/dwong /ceph/dwong /ceph/srv/dwong/paperb
++ '[' -d /work/dwong ']'
+++ '[' -w /work/dwong ']'
+++ echo yes
++ echo '/work/dwong exists writable=yes'
+/work/dwong exists writable=yes
+/ceph/dwong exists writable=yes
+/ceph/srv/dwong/paperb exists writable=yes
+=== df -Pk a ===
+Filesystem                                                           1024-blocks          Used    Available Capacity Mounted on
+/dev/mapper/rhel_deepthought-root                                      463379392     386580872     76798520      84% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073724416000 355679866880      76% /ceph
+=== df -Pi a ===
+Filesystem                                                            Inodes   IUsed     IFree IUse% Mounted on
+/dev/mapper/rhel_deepthought-root                                  155533712 1879420 153654292    2% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 213553818       -         -     - /ceph
+=== df -Pk b ===
+Filesystem                        1024-blocks      Used Available Capacity Mounted on
+/dev/mapper/rhel_deepthought-root   463379392 386580872  76798520      84% /
+work:/work_storage/work/dwong       209715200 205017088   4698112      98% /work/dwong
+=== df -Pi b ===
+Filesystem                           Inodes   IUsed     IFree IUse% Mounted on
+/dev/mapper/rhel_deepthought-root 155533712 1879420 153654292    2% /
+work:/work_storage/work/dwong      10349517  954782   9394735   10% /work/dwong
+=== seal ===
+Filesystem                                                           1024-blocks          Used    Available Capacity Mounted on
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073724416000 355679866880      76% /ceph
++ for p in /tmp /work/dwong /ceph/dwong /ceph/srv/dwong/paperb
++ '[' -d /ceph/dwong ']'
+++ '[' -w /ceph/dwong ']'
+++ echo yes
++ echo '/ceph/dwong exists writable=yes'
++ for p in /tmp /work/dwong /ceph/dwong /ceph/srv/dwong/paperb
++ '[' -d /ceph/srv/dwong/paperb ']'
+++ '[' -w /ceph/srv/dwong/paperb ']'
+++ echo yes
++ echo '/ceph/srv/dwong/paperb exists writable=yes'
++ echo '=== df -Pk a ==='
++ df -Pk -- /tmp /ceph/dwong
++ echo '=== df -Pi a ==='
++ df -Pi -- /tmp /ceph/dwong
++ echo '=== df -Pk b ==='
++ df -Pk -- /tmp /work/dwong
++ echo '=== df -Pi b ==='
++ df -Pi -- /tmp /work/dwong
++ echo '=== seal ==='
++ df -Pk -- /ceph/srv/dwong/paperb
++ df -Pi -- /ceph/srv/dwong/paperb
+Filesystem                                                            Inodes IUsed IFree IUse% Mounted on
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 213553818     -     -     - /ceph
+=== proposed paths (must be absent) ===
+absent /tmp/paperc_measure_a_20261130T0300Z
+absent /ceph/dwong/paperc_measure_a_20261130T0300Z
+absent /tmp/paperc_measure_b_20261130T0300Z
+absent /work/dwong/paperc_measure_b/20261130T0300Z
+absent /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z
+absent /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z
++ echo '=== proposed paths (must be absent) ==='
++ for p in /tmp/paperc_measure_a_20261130T0300Z /ceph/dwong/paperc_measure_a_20261130T0300Z /tmp/paperc_measure_b_20261130T0300Z /work/dwong/paperc_measure_b/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z
++ '[' -e /tmp/paperc_measure_a_20261130T0300Z ']'
++ echo 'absent /tmp/paperc_measure_a_20261130T0300Z'
++ for p in /tmp/paperc_measure_a_20261130T0300Z /ceph/dwong/paperc_measure_a_20261130T0300Z /tmp/paperc_measure_b_20261130T0300Z /work/dwong/paperc_measure_b/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z
++ '[' -e /ceph/dwong/paperc_measure_a_20261130T0300Z ']'
++ echo 'absent /ceph/dwong/paperc_measure_a_20261130T0300Z'
++ for p in /tmp/paperc_measure_a_20261130T0300Z /ceph/dwong/paperc_measure_a_20261130T0300Z /tmp/paperc_measure_b_20261130T0300Z /work/dwong/paperc_measure_b/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z
++ '[' -e /tmp/paperc_measure_b_20261130T0300Z ']'
++ echo 'absent /tmp/paperc_measure_b_20261130T0300Z'
++ for p in /tmp/paperc_measure_a_20261130T0300Z /ceph/dwong/paperc_measure_a_20261130T0300Z /tmp/paperc_measure_b_20261130T0300Z /work/dwong/paperc_measure_b/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z
++ '[' -e /work/dwong/paperc_measure_b/20261130T0300Z ']'
++ echo 'absent /work/dwong/paperc_measure_b/20261130T0300Z'
++ for p in /tmp/paperc_measure_a_20261130T0300Z /ceph/dwong/paperc_measure_a_20261130T0300Z /tmp/paperc_measure_b_20261130T0300Z /work/dwong/paperc_measure_b/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z
++ '[' -e /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z ']'
++ echo 'absent /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z'
++ for p in /tmp/paperc_measure_a_20261130T0300Z /ceph/dwong/paperc_measure_a_20261130T0300Z /tmp/paperc_measure_b_20261130T0300Z /work/dwong/paperc_measure_b/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0300Z /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z
++ '[' -e /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z ']'
++ echo 'absent /ceph/srv/dwong/paperb/paperc_measure_b/20261130T0300Z'

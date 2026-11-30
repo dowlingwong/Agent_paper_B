@@ -1,0 +1,14 @@
+=== published artifact hashes at origin/main 449f0f8116d0adb4cf7f35b96e49b3ac8958a276 ===
+def412d50462dbed09653aba47b81da024d99eae1c83a596acaa339dfbf6104f  docs/r1/authorizations/PAPERC_MEASURE_A_AUTHORIZATION_DRAFT_20261130.md
+38d187b17e01edb80ecff6981fa975d73c902569d287cf28d75132af2fc7987e  docs/r1/authorizations/PAPERC_MEASURE_B_AUTHORIZATION_DRAFT_20261130.md
+6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982  docs/r1/proposals/PAPERC_MEASURE_B_RUN_SPEC_DRAFT_20261130.json
+fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f  docs/r1/reports/paperc_measure_a_runtime_20261130/RUNTIME.json
+b45b9159697a0b2b8cf18dbe94c175c9d755b074e161260236bf96651eb0a1f4  paperC/src/paperc/incumbent_audits.py
+28d40a769b8bcb7def9997d2789eb0918f18af9b3e8afcda78b877e64f6dd658  paperC/src/paperc/guarded_first_accept.py
+
+=== RUNTIME.json vs (b) spec expected_worker ===
+runtime.expected_worker == spec.expected_worker: True
+runtime.free_cpu_floor: 10
+spec.worker_route: {'admission': 'Compute must confirm a spare Paper B window on deepthought and Ada before dispatch.', 'concurrent_roots': 1, 'free_cpu_floor': 10, 'host': 'deepthought'}
+spec.roots: 12 [['digits_mlp', 62000], ['digits_mlp', 62001]] [['tabular_mlp', 62010], ['tabular_mlp', 62011]]
+spec.proposer: {"account": "zli538", "base_url": "http://127.0.0.1:18095/v1", "gguf_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75", "gpu_uuid": null, "hardware": "RTX 6000 Ada", "host": "ucrtasl", "lease_path": null, "model": "llamacpp/gemma4_31b", "proposal_schema": "manager_proposal/v1", "remote_port": null, "server_settings": {"bind_host": "127.0.0.1", "cache_prompt": false, "cache_type_k": "q8_0", "cache_type_v": "q8_0", "context": 32768, "enable_thinking": false, "gpu_layers": 999, "jinja": true, "parallel": 1}, "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609", "temperature": 0.2, "thinking": false, "transport": "Compute-managed SSH local forward to a dedicated loopback llama-server endpoint"}

@@ -1,0 +1,18 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== 2026-11-30T03:14:24Z deepthought -> Ada auth probe ===
+-- default ssh zli538@ucrtasl hostname --
+Host key verification failed.
+rc=255
+-- explicit ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null zli538@ucrtasl hostname --
+Warning: Permanently added 'ucrtasl,129.13.101.12' (ECDSA) to the list of known hosts.
+zli538@ucrtasl: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+rc=255
+-- default ssh dowling@ucrtasl hostname --
+Host key verification failed.
+rc=255
+-- explicit ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null dowling@ucrtasl hostname --
+Warning: Permanently added 'ucrtasl,129.13.101.12' (ECDSA) to the list of known hosts.
+dowling@ucrtasl: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+rc=255

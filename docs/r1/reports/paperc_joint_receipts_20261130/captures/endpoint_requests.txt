@@ -1,0 +1,24 @@
+=== exact endpoint requests (deepthought -> 127.0.0.1:18095) 2026-11-30T02:58Z ===
+B=http://127.0.0.1:18095/v1/chat/completions
+
+# call1 (saved /tmp/pc_b_call1.json)
+curl -sS -m 60 -X POST $B -H 'Content-Type: application/json' \
+  -d '{"model":"gemma4_31b","messages":[{"role":"user","content":"Reply with exactly: OK"}],"max_tokens":8,"temperature":0.2,"seed":10901000,"cache_prompt":false,"stream":false}'
+
+# repeat a (saved /tmp/pc_b_a.json) and b (saved /tmp/pc_b_b.json)
+curl -sS -m 60 -X POST $B -H 'Content-Type: application/json' \
+  -d '{"model":"gemma4_31b","messages":[{"role":"user","content":"Reply with exactly: D26"}],"max_tokens":8,"temperature":0.2,"seed":10901000,"cache_prompt":false}'
+
+# prefixed model (response printed as head -c 400 in the transcript; not saved in full)
+curl -sS -m 60 -X POST $B -H 'Content-Type: application/json' \
+  -d '{"model":"llamacpp/gemma4_31b","messages":[{"role":"user","content":"Reply with exactly: OK"}],"max_tokens":4,"temperature":0.2,"seed":10901000,"cache_prompt":false}'
+
+=== response sha256 ===
+8acae0aa62bbca45e5127729c7a0cb74b2d06cfc3208167779dbac947212164d  /tmp/pc_b_call1.json
+89daca4863a27f262b462b568448702a99f0eb2b48fb40b846efabccf5134c50  /tmp/pc_b_a.json
+4a25622a42d1dad3d165a8ee1915d8736d8b4a67045d76b3602150b2a8debc57  /tmp/pc_b_b.json
+=== captured response fields ===
+call1: content "OK", prompt_tokens 18, completion_tokens 2, timings.cache_n 0, cached_tokens 0
+a:     content "D26", prompt_tokens 20, completion_tokens 4, timings.cache_n 0, cached_tokens 0
+b:     content "D26", prompt_tokens 20, completion_tokens 4, timings.cache_n 0, cached_tokens 0
+prefixed-model response (head): {"choices":[{"finish_reason":"stop",...,"content":"OK"}],...,"usage":{"completion_tokens":2,"prompt_tokens":18,"total_tokens":20,"prompt_tokens_details":{"cached_tokens":0}}

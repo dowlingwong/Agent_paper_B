@@ -1,0 +1,10 @@
+=== D26 manager_seed formula check 2026-11-30T03:15Z ===
+harness commit a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
+langgraph_manager.py sha256 a71b7a52f7e47ebedc58f96bc7b5497d9e77be851f801a9d2564776aa8718297
+function: SHA-256('campaign_id|budget_index|repetition|revision_attempt')[:4] big-endian
+manager_seed('pc-guarded-first-digits_mlp__s62000|0|0|0') = 3705560136
+manager_seed('pc-guarded-first-digits_mlp__s62000|1|0|0') = 3329642550
+the root campaign id is built in guarded_first_accept.py as 'pc-guarded-first-{node}__s{seed}'
+the live endpoint test used the audit seed_base 10901000, NOT a manager_seed value;
+it is an explicit-seed determinism check only. The manager_seed path is bound by the
+published code hash above and by the formula check; a real proposer call was not made.
