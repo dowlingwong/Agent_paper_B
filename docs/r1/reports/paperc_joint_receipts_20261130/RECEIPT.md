@@ -9,11 +9,14 @@ the later `local-20261130-12` merge adds the D.3b A5 wrapper, not a Paper C arti
 
 **Result.** The deepthought CPU windows for (a) and (b) are available and are not needed by Paper B now.
 The (b) proposer is bound live on a spare Ada RTX 6000 Ada: card 2 `GPU-f439cca8…`, port 18095, the exact
-D.3a GGUF/binary/argv, `cache_prompt=false` and a deterministic D26 seed demonstrated end-to-end. The
-deepthought loopback forward was demonstrated only as a compute-worker-owned two-hop (Mac `-L` + `-R`); a
-**deepthought-origin** forward is blocked by SSH authentication and needs a credential decision. No Paper C
-job was launched and no server is left running. The one open dependency is **forward origin**; the
-(b) output parent `/work/dwong` is also tight (4.48 GiB free) and needs a signature-time check.
+D.3a GGUF/binary/argv, `cache_prompt=false` and an explicit-seed determinism check end-to-end. The D26
+`manager_seed()` path is bound by the published harness code and a formula check, not by a real proposer
+call. The deepthought loopback forward was demonstrated only as a compute-worker-owned two-hop (Mac `-L` +
+`-R`); a **deepthought-origin** forward is blocked by SSH authentication and needs a credential decision.
+**No Paper C measurement or campaign was launched.** The only remote job was the temporary label-free
+binding server; it was stopped and no server is left running. The one open dependency is **forward
+origin** (a launch condition, not a signature condition); the (b) output parent `/work/dwong` is also
+tight (4.48 GiB free) and needs a signature-time check.
 
 ## 1. Paper B priority check
 
@@ -75,12 +78,12 @@ The exact `df -Pk` / `df -Pi` commands and output are in `captures/cpu_windows.t
 
 | Item | Value |
 |---|---|
-| Host / account | deepthought, `dwong`, 40 logical CPUs, 16 workers, `free_cpu_floor: 10` |
-| One-root concurrency | spec `worker_route.concurrent_roots: 1`; `paperc.guarded_first_accept` CLI takes one `--node` and one `--seed` and its `run()` builds one `LocalWorker`; no pool or parallel-roots path |
+| Host / account | deepthought, `dwong`; **16-worker admission cap from the draft**; `free_cpu_floor: 10` is an **operator check**, not runner-enforced for (b) |
+| One-root concurrency | spec `worker_route.concurrent_roots: 1`; `paperc.guarded_first_accept` CLI takes one `--node` and one `--seed` and its `run()` builds one `LocalWorker`; no pool or parallel-roots path. The runner does not lock, so two concurrent CLI processes could run two roots; the launch procedure adds a `flock` (see §4.2) |
 | Spec `expected_worker` vs published runtime | **equal** (byte-for-byte object equality; `captures/artifact_checks.txt`) |
 | Worker fingerprint | same venv/interpreter/versions as (a); `package_list_sha256 a089bbf1…`; `guarded_first_accept.py` sha256 `28d40a769b8bcb7def9997d2789eb0918f18af9b3e8afcda78b877e64f6dd658` |
 | Roots | 12 (`digits_mlp` 62,000–62,005; `tabular_mlp` 62,006–62,011), 1 separate start evaluation, 20 charged runs, 80 proposer calls per root |
-| Estimate | 2,772 fresh seed evaluations; the earlier Sweep 1 receipt gives ~4 worker-slot hours as an upper-population estimate, excluding proposer latency |
+| Estimate | **2,520 fresh seed evaluations** (21 configurations × 10 seeds × 12 roots; the spec's limits). The (b) draft's line 56 says 2,772, which is inconsistent with its own 2,520 cap and the spec (`21 × 11 × 12` would be needed); Local should correct the draft. The earlier Sweep 1 receipt gives ~4 worker-slot hours as an upper-population estimate, excluding proposer latency |
 
 **Proposed paths** (spec `paths`, attempt id example `20261130T0300Z`; all absent at 02:59Z):
 
@@ -92,7 +95,7 @@ The exact `df -Pk` / `df -Pi` commands and output are in `captures/cpu_windows.t
 
 **Disk finding (needs a signature-time check, not a STOP).** `/work/dwong` has only **4.48 GiB** free.
 The (b) outputs are text ledgers, specs, start records, snapshots and audit rows for 12 roots; the
-2,772 evaluations do not write model checkpoints (the nodes are small MLPs), so the expected volume is
+**2,520** evaluations do not write model checkpoints (the nodes are small MLPs), so the expected volume is
 well below 1 GiB. If the staging estimate or a trial shows the output will exceed ~3 GiB, the spec's
 `paths.out` must move to `/ceph/dwong/paperc_measure_b/<attempt-id>/out` (a spec amendment, not a
 compute-side choice), or the coordinator must confirm the estimate. Nothing was deleted or cleaned.
@@ -100,8 +103,10 @@ compute-side choice), or the coordinator must confirm the estimate. Nothing was 
 ## 4. Measurement (b) — proposer binding on Ada
 
 **Card:** spare RTX 6000 Ada card 2, `ucrtasl`, account `zli538`. D.3a stayed on card 7
-(`GPU-3719bd35…`, 21,697 MiB, 98 %) and was not touched. Card 2 was empty (5 MiB, no compute app);
-cards 4/5/6 were also empty.
+(`GPU-3719bd35…`, 21,697 MiB, 98 %) and was not touched. At the 02:58Z snapshot card 2 was empty
+(5 MiB, no compute app) and cards 4/5/6 were also empty. By 03:14Z cards 4/5 were occupied by other
+processes on the shared account (11,602 MiB each, pids `546188`/`546194`/`546677`/`546681`/`546685`/
+`546696`, not ours); cards 2 and 6 remained free. The binding below is card 2 only.
 
 | Field | Bound value |
 |---|---|
@@ -110,9 +115,10 @@ cards 4/5/6 were also empty.
 | Port | `127.0.0.1:18095` (no listener before the test; listener `llama-server` pid `471116` during the test) |
 | GGUF | `/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf`, 19,598,489,952 B, sha256 `2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75` |
 | Server binary | `/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server`, 17,864 B, sha256 `1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609`; `0.7.0-dev` build `11669`, commit `620d2225c`; live `system_fingerprint` `b11669-620d2225c` |
+| Loaded libraries | `server_sha256` is the **launcher**, not the shared implementation. The `ldd`-resolved manifest (23 files, sorted `path sha256` lines) is sha256 `d3f0232b356d8bfa0dafaff69e3c8e808f7d6c0ab8ec7f5b2312702961b06930`; the critical files are `libllama-server-impl.so` `e9baaf96…`, `libllama.so.0` `0d2722e7…`, `libggml.so.0` `db41ac76…`, `libggml-cuda.so.0` `eea7ba4e…` (capture `ada_server_final_log_libs.txt`) |
 | Exact argv | `…/llama-server -m …/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui` |
-| Start script / log | `start_server.sh` sha256 `e39b994d532413765473970551951a96706c524c071bc5758cd65deb22456e4d`; live log sha256 `5fb74322d9a997a9b739f1142d11c90ae730782bf22601a280f762e5b0599195` |
-| Peak memory / readiness | 21,681 MiB on card 2; `/v1/models` ready 5 s after launch |
+| Start script / log | `start_server.sh` sha256 `e39b994d532413765473970551951a96706c524c071bc5758cd65deb22456e4d`; pre-stop log (through task 19, 02:59:04Z) `5fb74322d9a997a9b739f1142d11c90ae730782bf22601a280f762e5b0599195`; **final log after graceful stop** `a32f35739119e423f1a02961e678c5a4ba7090a8efb7ca33655747d64b10b170` (03:14:04Z) |
+| Peak memory / readiness | 21,681 MiB on card 2; `/v1/models` ready within the first 5 s poll (started 02:58:06Z, answered 02:58:15Z) |
 | Model id behaviour | `/v1/models` reports the GGUF path; requests with `gemma4_31b` **and** `llamacpp/gemma4_31b` both returned 200 (the harness provider strips the `llamacpp/` prefix) |
 
 **Live endpoint test (from deepthought through the forward):**
@@ -123,7 +129,8 @@ cards 4/5/6 were also empty.
 | `POST /v1/chat/completions`, model `gemma4_31b`, toy prompt | 200; content `OK`; prompt 18 / completion 2 tokens |
 | `cache_prompt:false` | `timings.cache_n = 0`, `prompt_tokens_details.cached_tokens = 0` |
 | Thinking off | no `reasoning_content`; the server argv sets `enable_thinking:false`; the spec/runner require `thinking is False` |
-| D26 seed repeat | two identical calls with `seed: 10901000` both returned `D26`; `prompt_n` and content equal; `cache_n = 0` |
+| Explicit-seed determinism (relabelled; **not** a D26 value) | two identical calls with the audit `seed: 10901000` both returned `D26`; `prompt_n` and content equal; `cache_n = 0` |
+| D26 `manager_seed()` path | harness `manager_seed()` at `langgraph_manager.py` sha256 `a71b7a52…`; formula check `manager_seed("pc-guarded-first-digits_mlp__s62000",0,0,0) = 3705560136` (capture `d26_manager_seed_check.txt`). A real proposer call was not made, so the live test is not a D26 end-to-end proof |
 | Prefixed model | `llamacpp/gemma4_31b` also 200 |
 
 The harness pin `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2` is the one the (b) draft names:
@@ -160,20 +167,26 @@ The required route is: deepthought `127.0.0.1:18095` → the Ada loopback server
 SSH key/account for a deepthought-origin forward (preferred for a launch that survives the Mac worker),
 or (ii) accept the tested compute-worker two-hop route for this development run. The card's
 `transport` field ("Compute-managed SSH local forward to a dedicated loopback llama-server endpoint")
-is met by (ii); (i) makes the route self-contained on deepthought.
+is **functionally met for the tested window** by (ii); origin/ownership remains a launch condition
+(the route dies with the Mac worker), not a condition of the joint signature. (i) makes the route
+self-contained on deepthought.
 
 ### 4.2 Revalidation checks (before first use and after any reconnect)
 
+0. **One-root run lock:** `flock -n /tmp/paperc_measure_b_<attempt-id>.roots.lock -c '<runner>'` for the
+   whole run. `guarded_first_accept.py` does not lock or check `worker_route`, so this operator check is
+   what prevents two concurrent roots.
 1. **Owner:** `whoami` = `zli538`; `ps -o user= -p <server-pid>` = `zli538`.
 2. **Lease:** `flock -n /data1/zli538/r1_locks/gpu2.lock -c true` must fail while held; after a drop,
    re-acquire and do not run on a stale lease.
 3. **Device:** `nvidia-smi -i 2 --query-gpu=uuid --format=csv,noheader` equals
    `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`; `nvidia-smi --query-compute-apps=gpu_uuid,pid` shows the
-   expected server pid.
+   expected server pid (card 2 may be shared, R1-CARD-SHARE).
 4. **Listener:** Ada `ss -ltnp` shows `127.0.0.1:18095` owned by the server; `curl /v1/models` returns 200.
-5. **Forward:** deepthought `ss -ltnp` shows `127.0.0.1:18095`; `curl /v1/models` returns 200; one toy
-   completion with `cache_prompt:false` and an explicit seed shows `cache_n = 0`.
-6. **After reconnect:** repeat 1–5. Never reuse a pre-reconnect endpoint or lease; a failed check is an
+5. **Forward and environment:** deepthought `ss -ltnp` shows `127.0.0.1:18095`; `curl /v1/models` returns
+   200; one toy completion with `cache_prompt:false` and an explicit seed shows `cache_n = 0`. Export
+   `LLAMACPP_BASE_URL=http://127.0.0.1:18095/v1`; `guarded_first_accept.py` refuses a different value.
+6. **After reconnect:** repeat 0–5. Never reuse a pre-reconnect endpoint or lease; a failed check is an
    infrastructure failure, not a result.
 
 ## 5. Stop and clean-state verification
@@ -185,7 +198,9 @@ is met by (ii); (i) makes the route self-contained on deepthought.
 | Ada card 2 | 5 MiB used; no compute app |
 | Lease `/data1/zli538/r1_locks/gpu2.lock` | **LEASE-FREE** |
 | tmux `paperc-b-proposer-binding-20261130-a` | absent |
-| Mac forwards pids `603/960` | killed; Mac 18095 closed |
+| Mac forwards pids `603/960` | killed; Mac 18095 closed; `pgrep -fl 'ssh -f -N'` empty |
+| deepthought listener 18095 | closed (`captures/mac_tunnel_stop.txt`) |
+| Server log | final log sha256 `a32f3573…` after the graceful stop (03:14:04Z) |
 | deepthought listener 18095 | closed |
 
 Capture: `captures/ada_stop_verification.txt`. The D.3a card 7 server/driver were not touched.
@@ -194,14 +209,20 @@ Capture: `captures/ada_stop_verification.txt`. The D.3a card 7 server/driver wer
 
 1. **Forward origin decision** (§4.1): authorise a deepthought-origin key route, or accept the tested
    compute-worker two-hop for the (b) launch.
-2. **`/work/dwong` space check** (§3): confirm the text-only output estimate, or amend the (b) spec's
-   `paths.out` to `/ceph` before signature.
+2. **`/work/dwong` space check** (§3): confirm a written text-only output bound (<1 GiB) **or**, preferably,
+   amend the (b) spec's `paths.out` to `/ceph/dwong/paperc_measure_b/<attempt-id>/out/<node>__s<seed>`
+   before signature. 4.48 GiB free is not a safe default for a 2,520-evaluation run.
 3. **Fill the (b) spec live fields:** `gpu_uuid = GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`,
    `lease_path = /data1/zli538/r1_locks/gpu2.lock`, `remote_port = 18095`, and the final `attempt_id`
    /per-root paths. The (a) paths above are proposed, not bound.
+4. **Launch-time operator checks for (b):** `flock -n /tmp/paperc_measure_b_<attempt-id>.roots.lock` for
+   the whole run (the runner does not enforce one-root concurrency), an affinity/free-CPU check, and
+   `LLAMACPP_BASE_URL=http://127.0.0.1:18095/v1`. The 16-worker cap and `free_cpu_floor: 10` are operator
+   admission, not runner-enforced for (b).
 4. Local fills the final spec digest and the two review pins; the joint Tier E review at the common
    executable commit remains pending. Both notes stay `approved: false`; no launch row exists.
-5. No Paper C job has been submitted. The G.5/D.3a standing work continues independently.
+5. No Paper C measurement or campaign has been submitted; the only remote job was the temporary binding
+   server, stopped. The G.5/D.3a standing work continues independently.
 
 ## 7. Evidence index
 
@@ -218,13 +239,22 @@ All files are in `captures/`; `SHA256SUMS` seals them.
 | `deepthought_to_ada_auth.txt` | direct deepthought→Ada `Permission denied` evidence |
 | `ada_stop_verification.txt` | pids gone, port closed, card 2 empty, lease free, tmux gone |
 | `d3a_stats.txt` | standing D.3a a02 snapshot: 14/49 chunks, 252/882 campaigns, 4,968/17,640 runs, 8.0023 GPU-h, 439 charged failures (8.84 % vs 18.53 % STOP) |
+| `ada_server_final_log_libs.txt` | final log hash `a32f3573…`; `ldd` and the 23-file loaded-library hashes (manifest `d3f0232b…`); cards 2/4/5/6 state at 03:14Z |
+| `worker_fingerprint.txt` | live interpreter/realpath/prefix and four package versions; published `package_list_sha256` |
+| `d26_manager_seed_check.txt` | `manager_seed()` formula and examples; explicit-seed vs D26 distinction |
+| `endpoint_requests.txt` | exact curl request bodies, response hashes and the prefixed-model head |
+| `endpoint_response_hashes.txt` | sha256 of `/tmp/pc_b_call1.json`, `pc_b_a.json`, `pc_b_b.json` |
+| `deepthought_to_ada_auth.txt` | exact default and explicit SSH options for both users; host-key vs auth failure |
+| `mac_tunnel_stop.txt` | Mac `lsof`/`pgrep` and deepthought `ss` after the tunnel stop |
+| `dispatch_excerpts.txt` | `STATE.md` lines and journal entries for the Paper B reconciliation |
 
 ## 8. Tests, decided alone, journal
 
 - **Tests:** no repository code changed, so no `r1/tests` suite was run. Checks performed: sha256 of the
-  published drafts/spec/runtime/runners; `runtime.expected_worker == spec.expected_worker`; live GGUF and
-  server hashes; `/v1/models`; two 200 completions with `cache_n = 0`; two equal D26-seeded completions;
-  lease-held/free tests; stop-state verification. No model forward on real data.
+  published drafts/spec/runtime/runners; `runtime.expected_worker == spec.expected_worker`; live GGUF,
+  launcher and loaded-library hashes; `/v1/models`; two 200 completions with `cache_n = 0`; two equal
+  explicit-seed (10,901,000) completions; the D26 `manager_seed()` formula check; lease-held/free tests;
+  stop-state verification. The only model forward was the toy `OK`/`D26` prompt; no real data.
 - **Decided alone:** card 2 among the empty Ada cards; port 18095; the temporary server start for the
   binding test; the compute-worker two-hop forward as the available transport; the proposed `/ceph` output
   parent for (a) because `/work/dwong` is 98 % full; attempt-id examples. No signed condition, evidence

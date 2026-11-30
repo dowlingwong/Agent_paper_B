@@ -1,0 +1,11 @@
+=== Mac tunnel stop 2026-11-30T03:13:51Z ===
+--- lsof 18095 ---
+mac 18095 closed
+--- pgrep ssh forwards ---
+no ssh -f -N process
+--- deepthought 18095 ---
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought 18095 closed
+Mon Nov 30 03:13:54 UTC 2026

@@ -1,0 +1,16 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== worker fingerprint 2026-11-30T03:14:12Z ===
+{
+  "executable": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+  "prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+  "realpath": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13",
+  "versions": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1"
+  }
+}
+published package_list_sha256 a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3
