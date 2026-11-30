@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 13:30 CET, `main` at `4f33f5f8`
+# State — 30 Nov 2026, 13:50 CET, `main` at `51881fbd`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `4f33f5f8` (13:00: D.3b smoke spec; C(a) runner fix; C(a) retry note + R1-PAPERC-MEASURE-A-RELAUNCH) |
-| `coord/compute` | `e5f9df81` (C(a) -11 seal intact, cause thread oversubscription; -12 deepthought2 runtime identical, timing 1.9–4.5 s; G.5 mlgym_fmnist audits-wave1 540/580; D.3a 27/49, 10.75 %, 15.53 GPU-h) |
-| `coord/local` | `0af413b0` (-16 D.3b smoke spec merged; -15 C(a) fix merged; -17 P.4 phase-2 data path now in progress) |
-| `coord/writer` | `0ba5bde9` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `main` | `51881fbd` (13:50: P.4 phase-2 data path, D.3a audit window, C(b) STOP record, C(b) retry decision) |
+| `coord/compute` | `3eb2d19d` (C(a) a02 launched on deepthought2; -15 review branches pushed; G.5 fmnist wave2; D.3a 29/49) |
+| `coord/local` | `0f88bbb3` (-17 P.4 phase-2 merged; -18 C(b) retry decision merged; next -19 reissue render, -20 test skip) |
+| `coord/writer` | `b887215e` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -205,3 +205,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **13:00:** merged `local/20261130-16` (D.3b note binds R1-D3B-SIDECAR + same-job smoke spec; ACCEPTED @ 89918352), `local/20261130-15` (C(a) runner for deepthought2; ACCEPTED @ c388646f, kept as ancestor; full suite no new IDs beyond flakes), and published the C(a) retry note `paperc_measure_a_20261130.md` (sha256 `ea4a6456…`) with R1-PAPERC-MEASURE-A-RELAUNCH. `compute/20261130-14` launches a02 on deepthought2 when free of Paper B demand. `compute-20261130-13-d3a-audit-window` branch exists, not yet reported/reviewed. Local's -16/-15 came before -17 because both were in progress before the reorder; -17 is now its active card.
 
 **13:30:** (1) **D.3a terminal-audit window (Compute -13):** chunk-49 seal projected 22:46Z central (earliest 20:46Z, slow tail 04:49Z); the audit needs 6.0–8.8 h, reserved 10 h from the seal; deepthought idle now. → **C(b) exclusion on deepthought: from 20:46Z until the audit is sealed.** (2) **C(b) STOP at 11:16Z** (worker-runtime mismatch: `PATH` not set to the signed venv; no measurement; scene sealed; proposer, forwards, card 2 released). Retry path question → `local/20261130-18` (reuse the signed paths after moving the STOP root aside, or re-render + new signature). (3) Compute's -13 and -10(b) records are **not merged**: their cited review branches are not on origin → `compute/20261130-15`. (4) `local/20261130-17` P.4 phase-2 data path delivered (ACCEPTED @ e53dc1b5; touches `r1/c3/dataset.py`, `sft.py`) → full suite + torch tests running. Its roster estimate: ~427.5 training GPU-h, ~535 GPU-h with 25 % allowance (for the author at the P.4 phase-2 signature).
+
+**13:50:** merged (`51881fbd`): `local/20261130-17` P.4 phase-2 data path (final ACCEPTED @ e53dc1b5 conditional on the full suite; full suite: only the known flake and one torch-needing test in the non-torch interpreter → `-20`; torch tests 247 passed); Compute -13 audit window (final tip 609e8d3a merged after first merging an older review base — caught and fixed) and C(b) STOP record; `local/20261130-18` C(b) retry decision (route B: reissue). **C(a) a02 running on deepthought2.** Author item: approve the C(b) reissue. Next P.4 step: Compute's label-free Ada preflight when a card is leased (spec in the merged unit) — card after Compute reports a02 healthy.
