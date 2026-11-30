@@ -9,8 +9,9 @@ Use synthetic causal `digits_mlp` views, inputs and journals. Use the
 published arms-frozen record and its selected artifacts for model parity.
 Do not open a T1 label, a test label, an evaluation value or a campaign
 result. The smoke neither launches a D.3b campaign nor consumes its run ID.
-A stub can exercise the desktop fault cases. The candidate interfaces do not
-supply frozen A3/A5 artifacts, and a stub cannot pass the acceptance smoke.
+Run this acceptance smoke after the arms-frozen record is published. The
+available candidate adapter is exercised with a stub in desk tests and
+cannot supply the frozen model parity or co-resident memory receipt.
 A6 requires the corresponding checks if admitted.
 
 ## Inputs and admission
@@ -44,11 +45,11 @@ A6 requires the corresponding checks if admitted.
    points with job-local paths.
 
    ```sh
-   python -m r1.c3.d3.campaign_chunk check-learned \
+   "$CAMPAIGN_PYTHON" -m r1.c3.d3.campaign_chunk check-learned \
      --manifest "$MANIFEST" --record "$ARMS_FROZEN" \
      --record-sha256 "$ARMS_FROZEN_SHA256" --artifacts "$ARTIFACT_ROOT" \
      --arm A3 --node digits_mlp
-   python -m r1.c3.d3.campaign_chunk check-learned \
+   "$CAMPAIGN_PYTHON" -m r1.c3.d3.campaign_chunk check-learned \
      --manifest "$MANIFEST" --record "$ARMS_FROZEN" \
      --record-sha256 "$ARMS_FROZEN_SHA256" --artifacts "$ARTIFACT_ROOT" \
      --arm A5 --node digits_mlp --base "$BASE_DIR" \
@@ -58,15 +59,17 @@ A6 requires the corresponding checks if admitted.
    Capture both outputs. Generate the offline reference before starting the
    sidecar, then unload the offline model. Record the independent loading
    path and runtime so the colocated peak measures the intended two
-   services. Use one deterministic synthetic fixture with a registered
+   services. Match the served dtype, attention implementation,
+   device, batch shape and tokenization on the offline A5 path. Use one
+   deterministic synthetic fixture with a registered
    node, typed baseline and proposal edits, an incumbent, a causal prefix
    and a fresh-E2 prefix with changed admissible context. Record explicit
    E1, reuse and fresh-E2 boundaries and fixture and rendered prompt hashes.
    The fresh-E2 prefix stops before the provisional result. Keep the
    fixture fixed before inspecting predictions.
 
-   Start the real A5 service using the reviewed
-   deployment entry point with `serve.Sidecar(FrozenA5Pin, FrozenA5Loader())`
+   Start the real A5 service with the bound P.4 interpreter and reviewed
+   deployment entry point. Instantiate `serve.Sidecar(pin, FrozenA5Loader())`
    on the sidecar loopback port. The pin is the instance returned by
    `d3.learned.bind_a5` for those inputs. GET `/health` before forecasting
    and after the final clean forecast. Require HTTP 200, status `ok`, and
@@ -91,9 +94,9 @@ epoch), assertions, and the actual exception and resulting attempt status.
 | 03 A3 | Use the same synthetic E1 and fresh E2 views and the stage-b A3 path. Compare with an independently invoked booster prediction and published temperature calibration on the matching ordered features and bin order. Require the same mode bin and absolute error at most `1e-6` per bin. A3 adds zero A5/A6 forecasts and zero sidecar calls. |
 | 04 delayed response | Delay a matched-digest response after a partial HTTP body until the journal shows attributable progress. Complete the original response. Require one request, a progress event tied to that forecast, one successful fresh forecast and zero fallback. Report progress timing as descriptive. |
 | 05 reply-level failures | Exercise non-200, invalid JSON, absent bins, non-numeric bins and a finite 12-bin vector that fails normalization with the expected digest where applicable. Each admitted case returns the fallback prior, emits one `prior_unavailable` linked to that forecast and adds one to both fallback numerator and fresh-forecast denominator. Check the invalid-vector case independently of the digest mismatch. |
-| 06 process loss | Stop only the job-owned sidecar after first health, then have the client reach the lost endpoint. Require `SidecarLost`, preservation of the whole attempt, zero admitted outcome/budget/forecast entries from that attempt, and one `SidecarLost` re-attempt in a distinct fresh path on the same GPU class. The restarted sidecar must pass health and complete a clean forecast. |
+| 06 process loss | Stop only the job-owned sidecar after first health, then have the client reach the lost endpoint. Require `SidecarLost`, preservation of the whole attempt with a co-tenant count and memory snapshot at sealing, zero admitted outcome/budget/forecast entries from that attempt, and one `SidecarLost` re-attempt in a distinct fresh path on the same GPU model. The restarted sidecar must pass health and complete a clean forecast. |
 | 07 wrong digest | In two isolated cases, inject wrong health digest with status `ok`, then wrong forecast digest after valid health. Require protocol STOP in each, zero follow-on forecasts and zero fallback. Record the expected and observed digests and preserve each stopped attempt. |
-| 08 accounting boundary | Replay synthetic admitted A5 events through the same G7 check with 100 fresh forecasts. At 1 fallback expect pass, at 2 expect the §10 fallback STOP. Include an E2 reuse and a sealed `SidecarLost` attempt as controls that do not enter either count. Check one-to-one forecast/fallback event identity, zero sidecar LLM calls, and record numerator, denominator and disposition for both replays. |
+| 08 accounting boundary | Replay sealed synthetic admitted A5 chunks with 100 fresh forecasts through `r1.c3.d3.assemble.check_stage_b_fallbacks`. At 1 fallback expect pass, at 2 expect the §10 fallback STOP. Include an E2 reuse and a sealed `SidecarLost` attempt as controls that do not enter either count. Check one-to-one forecast/fallback event identity, zero sidecar LLM calls, and record numerator, denominator and disposition for both replays. |
 | 09 last health and exit | Return to the real service and run one final clean forecast. Require matching last health, same job and device lease, final process and co-tenancy snapshot, clean exit of the job-owned services and an overall smoke exit of zero only when every expected fault disposition and assertion passed. |
 
 Keep the frozen artifacts and runtime fixed for all cases. The known

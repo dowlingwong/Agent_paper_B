@@ -82,14 +82,21 @@ Announce any provenance or reproduction STOP, preserving the original result.
   P.4 has first call on Ada. Compute verifies the new storage and lease
   before binding a card. Changes to frozen pins require the author.
 - **Learned path and G9.** R1-D3B-SIDECAR settles rev 7 §13 item 16 and
-  records the reading of §§3.1, 6 and 10. On the Ada direct route start the
+  records the reading of §§3.1, 6 and 10. The frozen rev 7 document stays
+  byte-identical. Use the Ada direct route for this sidecar binding. The
+  v2.2 image and HTCondor co-residence are outside this binding. Start the
   A5 sidecar in the P.4 venv used to train and calibrate A5. The proposer and
   sidecar run in the same job under one device lease, on separate loopback
   endpoints. Verify job ownership, device UUID and sidecar `/health` status
   and expected digest before forecasting. Bind the sidecar artifact digest,
   calibration and runtime and the reviewed
   [same-job smoke](../proposals/D3B_SAME_JOB_SMOKE_SPEC_20261130.md).
-  A6 needs the same checks if admitted.
+  A6 needs the same checks if admitted. Run the controller and
+  `check-learned` under the pinned rev 7 §2 campaign interpreter and
+  audit shim. Verify compatible serializer imports and A3 LightGBM there,
+  using the accepted smoke spec. Hold the smoke if that environment fails
+  preflight. Any changed campaign pin goes to the author under rev 7 §6
+  and §13 item 13 before launch.
 - **Forecast failure and retry accounting.** Under R1-D3B-SIDECAR a
   reply-level failure (non-200, invalid JSON, absent or non-numeric bins or
   an invalid probability vector) answers with the fallback prior and logs
