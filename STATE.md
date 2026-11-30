@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 09:50 CET, `main` at `64864e945`
+# State — 30 Nov 2026, 10:20 CET, `main` at `cf4ed93b`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,7 +128,7 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `64864e945` (07:55: V100S preflight + review merged) |
+| `main` | `cf4ed93b` (10:20: Paper C (a)/(b) signed notes + launch rows) |
 | `coord/compute` | `60483074` (G.5 mlgym_fmnist campaigns-wave1 sealed, audits-wave1 launched; D.3a a02 23/49, 10.80 %, 13.42 GPU-h) |
 | `coord/local` | `f40c7f5e` (idle) |
 | `coord/writer` | `fe1aee5b` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
@@ -174,3 +174,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **09:20:** nothing new (compute last report 08:46; G.5 mlgym_fmnist and D.3a running).
 
 **09:50:** monitoring only.
+
+**10:20 — author signed Paper C (a)(b), (b) route R1.** Published `cf4ed93b`: `paperc_measure_a_20261127.md` sha256 `f812aa61…`, `paperc_measure_b_20261127.md` `71888e00…` (only approved/signed_by changed from the reviewed drafts), rows R1-PAPERC-MEASURE-A-LAUNCH / -B-LAUNCH. (a) → `compute/20261130-10` launch now (Paper B priority). (b) blocked on the registry extension: `paperC/seeds/registry_v1.json` is generated (`test_seeds.py:27`), so `local/20261130-14` makes `seeds.py` emit the block with exact sha256 `e1f57ddd…` (reproduced by the coordinator), review, then compute launches (b).
