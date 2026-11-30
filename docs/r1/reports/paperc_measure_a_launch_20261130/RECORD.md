@@ -6,10 +6,12 @@
 **Record branch tip:** see the report on `coord/compute` (the tip is reported there because a
 record cannot contain its own commit hash).
 
-**Status: RUNNING in a detached tmux session on deepthought.** Preflight PASS; the run was
-launched from the signed note's exact code, plan and runtime. No STOP at launch. The wrapper
-seals the scene on exit (success or STOP). The completion summary is reported in the next
-Compute round.
+**Status: STOP (failed replay).** Preflight PASS; the run was launched from the signed note's
+exact code, plan and runtime. Three `digits_mlp` seed replays then hit the 600 s run budget and
+were recorded as failed (`run_command timed out after 600s`). Under the signed note a failed
+replay / invalid seed result requires STOP; the runner's `stop_on_invalid=True` raises on that
+record, and the wrapper seals the scene on exit. No re-run was made, no budget or assertion was
+relaxed. See "STOP" below.
 
 ## Authorisation and bindings (checked against published `main`)
 
@@ -92,27 +94,52 @@ host/runtime record before the run and, on exit, copies the plan, runtime, log, 
 to the seal directory and writes `SHA256SUMS.txt` and `SEAL_STATUS.json`. A STOP scene is sealed
 the same way and is not deleted.
 
-## Observed rate and resource note (not a STOP)
+## Observed rate and the 600 s budget
 
 The note's sizing uses the earlier 4,660-run Sweep 1 B.2 receipt (22m 44s, 16 workers) and
 estimates about 24 minutes / 6.5 worker-slot hours. The observed rate on the D.3 node set is
-slower: at `09:13Z`, 8 of 496 configuration jobs were complete, 84 seed rows, 1,126.2
-worker-seconds (0.313 worker-hours). A digits_mlp configuration takes ~140 s for its ten seeds
-(the first seeds include data/first-run cost; the log's slowest seed was 305.2 s). The observed
-first-batch rate is therefore several times slower than the note's 24-minute projection; the run
-is expected to take hours, and the exact wall time and worker-slot hours will be reported at
-completion rather than projected here.
+much slower: at `09:13Z`, 8 of 496 configuration jobs were complete, 84 seed rows, 1,126.2
+worker-seconds (0.313 worker-hours). A `digits_mlp` seed takes 140–320 s; the slowest recorded
+successful seed before the STOP was 319.7 s, and three seeds reached the 600 s cap. The run was
+therefore heading to hours rather than the note's 24 minutes even before the STOP.
 
-This is a resource-reporting item, not an evidence-validity STOP: no wall-clock limit decides a
-check or outcome (R1-NO-TIMEOUT), the note sets no cap, and all pins are exact. The actual
-compute will be reported at completion and the coordinator can decide whether the sizing note
-needs a correction. No assertion or request was changed.
+## STOP — failed replay (600 s timeout)
+
+Three `digits_mlp` seed replays were recorded with `success: false` and
+`failure: "run_command timed out after 600s"`:
+
+| Journal | Seed | Wall (s) | Failure |
+|---|---:|---:|---|
+| `digits_mlp-10900000-16381fb97f80fbd5bf65.jsonl` | 10900000 | 600.271 | `run_command timed out after 600s` |
+| `digits_mlp-10900010-7ba638eec5f3a6a157df.jsonl` | 10900010 | 600.2773 | `run_command timed out after 600s` |
+| `digits_mlp-10900010-a3a35a8d16eae08ffbe1.jsonl` | 10900010 | 600.3067 | `run_command timed out after 600s` |
+
+The signed note's STOP clause is explicit: "A missing input, failed replay, mismatched pin,
+invalid seed result or incomplete audit requires STOP and preservation of the scene." The runner
+calls `audit.run_config(..., stop_on_invalid=True, stop_on_failure=True)` and
+`_audit_config` raises on a failed seed; the `run` exception path writes `out/STOP.json` and
+re-raises, and the wrapper seals the scene. Under the note this STOP is reported as a result.
+
+**What is preserved.** The per-seed journals are in
+`/ceph/dwong/paperc_measure_a/20261130T0925Z-a01/out/workers/`; the scratch tree is
+`/tmp/paperc_measure_a_20261130T0925Z-a01`; the out tree is
+`/ceph/dwong/paperc_measure_a/20261130T0925Z-a01/out`; the wrapper copies the plan, runtime, log,
+status and `out/` (including `STOP.json` when written) to
+`/ceph/srv/dwong/paperb/paperc_measure_a/20261130T0925Z-a01` and writes `SHA256SUMS.txt` and
+`SEAL_STATUS.json`. Nothing is deleted.
+
+**What is not done.** No re-run, no changed worker count or timeout, no relaxed assertion, no pin
+changed. The timeout is the node's fixed 600 s run budget, not a host loss that the attempt rules
+would repeat. The in-flight batch may finish before the process exits (the note allows at most
+one such batch); the STOP is established by the failed seed records above. The coordinator and
+author decide the next step (for example a re-issued note with a different worker count or a
+different replay rule); Compute does not change the signed conditions.
 
 ## What happens next
 
-1. The wrapper seals on exit. The next round verifies `summary.json` (or `STOP.json`), the seal
-   manifest and the per-worker journals, computes the actual CPU hours, and reports the result
-   with the independent review.
+1. In-flight batch unwinds; verify `STOP.json` and the seal manifest in
+   `/ceph/srv/dwong/paperb/paperc_measure_a/20261130T0925Z-a01`, compute the actual CPU hours,
+   and report the STOP scene. Append the STOP to the independent review.
 2. Measurement (b) waits on `local/20261130-14` publishing the registry extension with sha256
    `e1f57ddd…`; it is not started here. The (b) proposer and route are as the signed note says.
 3. D.3a and the G.5 `mlgym_fmnist` audit continue in parallel; their standing monitor reports
