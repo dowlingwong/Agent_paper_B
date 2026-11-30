@@ -321,8 +321,8 @@ def _completion(capture, copy_to=None):
            and all(launch.get(key) == val for key, val in expected.items()),
            "the a02 driver has no matching successful completion")
     status_name = "status.log" if copy_to is not None else "chunk-exits.txt"
-    statuses = _bytes(capture, status_name).decode().splitlines()
-    exits = [line[line.index("chunk_rc="):] for line in statuses
+    status_bytes = _bytes(capture, status_name)
+    exits = [line[line.index("chunk_rc="):] for line in status_bytes.decode().splitlines()
              if " chunk_rc=" in line or line.startswith("chunk_rc=")]
     _check(exits == [f"chunk_rc=0 tag={i:02d}" for i in range(1, int(expected["chunks"]) + 1)],
            "a02 did not report all successful chunk exits in order")
@@ -331,6 +331,8 @@ def _completion(capture, copy_to=None):
         copy_to.mkdir()
         for name, data in files.items():
             (copy_to / name).write_bytes(data)
+    else:
+        _check(status_bytes == files["chunk-exits.txt"], "staged chunk exit bytes differ from the projection")
     return {name: _sha(data) for name, data in files.items()}
 
 

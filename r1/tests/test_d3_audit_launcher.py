@@ -175,6 +175,17 @@ def test_transfer_rejects_extra_keep_absent_from_original_seal(tmp_path, staging
         launcher._inputs(staged, manifest, digest)
 
 
+def test_transfer_rejects_noncanonical_chunk_exit_bytes(tmp_path, staging_fixture):
+    source, capture, chunk, _, manifest = staging_fixture
+    staged = tmp_path / "staged"
+    data, digest = admission(chunk)
+    launcher._staging(source, capture, staged, manifest, data, digest)
+    with (staged / "a02/chunk-exits.txt").open("a") as statuses:
+        statuses.write("added line\n")
+    with pytest.raises(g6.AuditStop, match="staged chunk exit bytes"):
+        launcher._inputs(staged, manifest, digest)
+
+
 def test_incomplete_chunk_exit_refuses_and_seals_stop(tmp_path, staging_fixture):
     source, capture, chunk, _, manifest = staging_fixture
     (capture / "status.log").write_text("2026-11-30T22:00:00Z chunk_rc=90 tag=01\n")
