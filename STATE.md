@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 06:20 CET, `main` at `e42e2c2c`
+# State — 30 Nov 2026, 06:55 CET, `main` at `ca54810e`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `e42e2c2c` (05:35: Paper C joint notes + forward probe merged) |
-| `coord/compute` | `3e8f6cc0` (D.3a a02 17/49, 10.45 % = 622 invalid_config + 10 pre-admitted runtime_error, 10.10 GPU-h, no infra retries; G.5 `mlgym_cifar10` audits-wave2 196/880; 760180 Idle) |
-| `coord/local` | `feca76bb` (idle) |
-| `coord/writer` | `7ab6e8c2` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `main` | `ca54810e` (06:55: D.3a failure breakdown + D.3 preflight retry merged with reviews) |
+| `coord/compute` | `536e7bae` (-09 delivered; preflight 760180 script failure → 760181 queued; G.5 audits-wave2 running) |
+| `coord/local` | `89cc61ff` (idle) |
+| `coord/writer` | `e2b800f7` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -158,3 +158,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **05:55:** D.3a pooled failure rate trend 4.53 → 9.42 → 9.99 → 10.45 % → verification card `compute/20261130-09` (per chunk/node/arm vs the rev 7 basis, projection to 49/49). Owner Compute. Local and Writer idle (no ready cards: remaining work waits on G.5 completion, the arms freeze or the author's Paper C signature).
 
 **06:20:** no deliveries; Compute active on `compute/20261130-09` (pane: reading the sweep-2 per-node basis). Open: D.3a failure projection (Compute), Paper C signature and D.3b sidecar decision (author).
+
+**06:55:** D.3a failure watch **resolved**: the rise is node order (digits 0 % first, then breast_w 17.67 % and climate 17.87 %, both below their rev 7 basis 24.44 % / 23.33 %); projection 11.78–12.23 % at 49/49; break-even 22.84 % on the remaining 11,340 runs. Monitoring continues under `compute/20261129-22`. HTCondor D.3 preflight: 760180 matched A100 `c03-001-167` and started the pinned v2.2 container, then exited 1 in the script (AssignedGPUs not in the in-container job ad); fixed script reviewed; 760181 queued.
