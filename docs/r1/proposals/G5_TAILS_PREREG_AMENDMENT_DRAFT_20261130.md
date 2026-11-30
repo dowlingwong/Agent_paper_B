@@ -46,7 +46,8 @@ schema. The changes apply before T1 SFT, arms freeze and any gate read.
 After independent acceptance, the coordinator publishes this amendment as
 `docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md`, sets the signature fields, and records this exact form in an author
 decision table in PLAN §10. The digest is that of the final frozen amendment, and the implementation
-commit is a published ancestor containing the code pinned above. Candidate implementation commit `8af98215ef10558d3aef944ba84ffe71ff260fa3` contains all eight exact pinned files.
+commit is a published ancestor containing the code pinned above. Candidate implementation commit
+`8af98215ef10558d3aef944ba84ffe71ff260fa3` contains all eight exact pinned files.
 
 `R1-G5-TAILS-PREREG-AMEND` reads:
 > Use the reviewed G.5 tail-law amendment `docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md` sha256 `<amendment digest>` with implementation commit `<implementation commit>`.
@@ -60,7 +61,8 @@ separate G.5 tail-law amendment path and SHA-256. Their receipts carry the origi
 and the separate `g5_tail_amendment_sha256`. An arms-frozen record
 continues to cite the original preregistration and adds the effective amendment as
 `g5_tail_amendment` with its path and digest. The shared check applies to `arms_constants` and
-`d3_constants`. Retain the original binding in the already-frozen D.3 rev 7 constants record. The gate statistic and verdict code retains its existing SHA.
+`d3_constants`. Retain the original binding in the already-frozen D.3 rev 7 constants record.
+The gate statistic and verdict code retains its existing SHA.
 
 The G.5 gate input reader `release.builder_source` uses the build SHA, proposals digest and
 exact split binding in both signed release receipts. Under split v2, the 1GC outputs stay outside

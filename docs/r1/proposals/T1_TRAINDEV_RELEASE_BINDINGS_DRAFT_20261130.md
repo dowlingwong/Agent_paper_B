@@ -21,7 +21,15 @@ G.5 authorizations govern the release.
    autoresearch completion exists on this base. Retain all four addenda in the
    candidate roster. The base and all four addenda use the same signed K and seed
    rules.
-3. **Author and coordinator** publish the independently reviewed
+3. **Compute and tier-E reviewer** close the two outstanding P11 C15 checks on
+   the exact release path. R1-G5-P11 requires the assembly part before the first
+   label assembly and the release part before the T1 release row. The signed
+   G.5 note records pre-run C15 coverage only. Attach accepted C15 evidence
+   and its hashes before those deadlines. Use only an authorized label-free or
+   synthetic rehearsal for pre-use checks. If the existing authority cannot
+   establish that rehearsal satisfies signed C15, keep release pending and ask
+   the coordinator to obtain the author's disposition before publication.
+4. **Author and coordinator** publish the independently reviewed
    [tail-law amendment](G5_TAILS_PREREG_AMENDMENT_DRAFT_20261130.md) and its exact
    `R1-G5-TAILS-PREREG-AMEND` author row. Local fills the two remaining bindings in
    the release sentence below, reconciles the roster with reviewed seals and signed
@@ -29,7 +37,7 @@ G.5 authorizations govern the release.
    author approves that sentence and the coordinator publishes it as the sole
    `R1-T1-LABELS-UNSEAL` decision cell in a dated author table in PLAN §10.
    The test release is a separate post-freeze author decision.
-4. **Compute** performs the post-publication metadata preflight and train/dev-only
+5. **Compute** performs the post-publication metadata preflight and train/dev-only
    release below. Local and a fresh reviewer verify the receipt and its bindings.
    The coordinator publishes the receipt record and directs A3/A5 consumers to the
    reviewed partitions they are authorized to use.
@@ -81,7 +89,7 @@ the jobs. The release checkout reads their seals with the current authority and
 the reviewed runnable tree. Set `PAPER` to that checkout, `PY` to the absolute
 path of the attested interpreter, and `T1_RELEASE_WORK` to a fresh private
 directory path outside all sealed roots. Record the interpreter path, version and
-package freeze SHA-256. Run in Bash. The commands below assume the full approved
+package freeze SHA-256. Run both blocks in the same Bash shell. The commands below assume the full approved
 12-node roster. If an author-approved STOP changes it, reconcile the rendered row
 and exact addendum arguments during tier-E review before handing off the command.
 
@@ -127,6 +135,17 @@ print(json.dumps(row, sort_keys=True))
 PY
 spec=sweep2/t1_tasl/g5_tasl_spec.json
 "$PY" -B sweep2/t1_tasl/g5_tasl.py check-ar-record "$spec" > /dev/null
+sha256sum "$spec" sweep2/t1_tasl/g5_tasl_addendum_*.json \
+  docs/r1/authorizations/c3_t1_labels_20261128*.md
+```
+
+Compare the preflight row's exact node-to-summary map and every spec and note
+digest with the reviewed ledger. Confirm accepted C15 coverage as described
+above. The separately pinned specs are excluded from the executable diff
+because the initial launch base predates their publication. Proceed to the
+following block only after those checks pass.
+
+```bash
 mkdir -m 700 "$T1_RELEASE_WORK"
 "$PY" -B sweep2/t1_tasl/g5_tasl.py assemble "$spec" --stage traindev \
   --note docs/r1/authorizations/c3_t1_labels_20261128.md \
@@ -141,10 +160,7 @@ mkdir -m 700 "$T1_RELEASE_WORK"
 sha256sum "$T1_RELEASE_WORK/release/g5/traindev/RECEIPT.json"
 ```
 
-Before assembly, compare the preflight row's exact node-to-summary map and every
-spec and note digest with the reviewed ledger. The separately pinned specs are
-excluded from the executable diff because the initial launch base predates their
-publication. A failed check is a STOP. Keep the output tree and escalate.
+A failed check is a STOP. Keep the output tree and escalate.
 
 ## Outputs and receipt
 
@@ -164,7 +180,7 @@ publication. A failed check is a STOP. Keep the output tree and escalate.
   implementation and published commits, original preregistration and amendment
   digests, gate and builder pins, split v2, G.1b summary bindings and
   `release_checks_sha256`. Verify integrity PASS and the primary
-  `completion_sha256` and `integrity.completion.build_sha256`. Record
+  `integrity.completion_sha256` and `integrity.completion.build_sha256`. Record
   `inputs.proposals_sha256`, the protected label-block hash from the receipt, the
   sole output `label_block.traindev.jsonl` SHA-256 and the receipt's own SHA-256.
   Validate counts from the receipt, including released rows equal to train plus
