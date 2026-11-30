@@ -3,8 +3,8 @@
 **Local task** `local/20261130-18` · **Base** `4f33f5f819b49c542454199cd8474594cfd12fab`
 
 **Recommend B.** Keep attempt `20261130T0300Z` and its sealed STOP in place.
-Render a fresh attempt ID and new `out`, `scratch` and `seal` paths, obtain
-Tier E acceptance and ask the author to sign the reissue. The STOP occurred
+Render a separate spec with a fresh attempt ID and new `out`, `scratch`
+and `seal` paths, obtain Tier E acceptance and ask the author to sign. The STOP occurred
 before the start evaluation, proposer calls or audits. The driver invoked the
 signed Python by absolute path, but left the worker's bare `python3` to resolve
 to Anaconda through `PATH`.
@@ -28,8 +28,8 @@ covers a lost forward. The note explicitly makes a runtime mismatch a STOP.
 With explicit author approval, archive the original signed note byte-for-byte
 and cite its digest and original main commit. Publish the reviewed replacement
 at the runner's fixed `docs/r1/authorizations/paperc_measure_b_20261127.md` path.
-Keep `task: local/20261127-19b` and bind the new spec digest and the digest of
-the accepted review under `docs/r1/reviews/`. That review must name the same
+Keep `task: local/20261127-19b`. The published note uses `approved: true`
+and binds the new spec and the accepted review under `docs/r1/reviews/`. That review must name the same
 `Code-Commit` and contain `Verdict: ACCEPTED`. The coordinator records both
 attempts in the existing `R1-PAPERC-MEASURE-B-LAUNCH` row, with the new note
 digest in that row. Carry forward the signed roster, seeds, caps, fingerprint,
@@ -62,5 +62,5 @@ only roots expected to finish before that bound and only if both windows
 are clear. From 20:46Z, wait for the D.3a terminal-audit completion record.
 The audit triggers at the actual chunk-49 seal and reserves 10 hours for
 planning. Confirm the live CPU and Ada windows before dispatch.
-[Compute review F6](https://github.com/dowlingwong/Agent_paper_B/blob/438bde1d1dea6ff35ac73ef8e0ae30758d898e92/docs/r1/reports/paperc_b_launch_20261130/REVIEW.md#6-findings)
+[Compute review F6](https://github.com/dowlingwong/Agent_paper_B/blob/438bde1d1dea6ff35ac73ef8e0ae30758d898e92/docs/r1/reports/paperc_b_launch_20261130/REVIEW.md#9-findings)
 [D.3a window receipt](https://github.com/dowlingwong/Agent_paper_B/blob/609e8d3af42b231f2084c32b05163270644e0668/docs/r1/reports/d3a_audit_window_20261130/RECORD.md#4-reserved-window-the-cb-exclusion)
