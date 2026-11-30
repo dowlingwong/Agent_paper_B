@@ -1,0 +1,20 @@
+utc=2026-11-30T15:31:10Z
+host=deepthought
+nproc=40
+loadavg=25.51 25.74 25.92 4/6846 2468669
+MemTotal:       527721272 kB
+MemFree:        13421872 kB
+MemAvailable:   449783492 kB
+SwapTotal:       4194300 kB
+SwapFree:              0 kB
+who:
+sweber   pts/2        2026-10-20 10:41 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+sweber   pts/0        2026-11-24 13:13 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+friemer  pts/1        2026-11-26 13:42 (2a00:1398:5:fe00:701:fe53:584e:29e9)
+sweber   pts/17       2026-10-20 10:38 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+sweber   pts/4        2026-11-16 16:27 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+df:
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.3T  385G  859G  31% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  332T  76% /ceph
+home:/export/home                                                   100G  202M  100G   1% /home
