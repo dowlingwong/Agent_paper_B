@@ -39,3 +39,22 @@ Verdict: ACCEPTED
 Publication requires the card's test checks and a coordinator merge.
 Compute can then verify the published digest and follow the signed note and
 `compute/20261130-10` for dispatch.
+
+## Re-check after historical E-SYN test failures
+
+Code-Commit: `d9168997285e8729ea888b7aa80349d0e83e47ad`
+
+The generator and emitted registry have the same bytes as the first
+reviewed code commit. Six stored-result and report checks now use the
+two historical seed files while retaining their existing assertions.
+The fixture independently verified the live file hashes before
+substituting the exact two base blobs, passed through an unrelated read
+and rejected a simulated live registry mismatch before substitution.
+The standalone scaling test entry point now uses pytest so its fixture
+also applies there. The live report renderer still checks current bytes
+when it renders a historical artifact.
+
+`git diff --check` passed. The worker records the broad test runs and
+standalone test result separately.
+
+Verdict: ACCEPTED
