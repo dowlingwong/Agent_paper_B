@@ -46,6 +46,8 @@ through 10,900,719 inclusive. Both modes of one root share its block. Each disti
 configuration at that root uses the same ten joint train/split seeds. `prepare`
 checks the published registry, historical sweep, D.3 ranges and verify seeds
 for collisions. The measurement (b) seed block is disjoint from these audits.
+The registry recorded for `a01` had SHA-256
+`15ed0260952ace21c635c4c06dadbbe3bf41c8a4a557f9cce30f8842c495f0f9`.
 
 Report paired mean validation increments for retained edges and terminal versus
 start, by node and memory mode. Stratify the first unconditional keep, summarize
