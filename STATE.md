@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 03:40 CET, `main` at `9f8edcc1`
+# State — 30 Nov 2026, 04:15 CET, `main` at `b89777dfb`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `9f8edcc1` (03:40: A3 environment PASS merged; `papers/manuscript` pin → `caafcae1`) |
-| `coord/compute` | `9b572b28` unchanged; inspected side branch `coord-compute-report-20261130-03` @ `00fd2564` (A3 env PASS, merged; `-05` D.3b route in progress) → `compute/20261130-06` asks for the report on `coord/compute` |
-| `coord/local` | `6bdb5efc` (-10 T1 release bindings + tails draft, re-check ACCEPTED; -11 D.3b sidecar checks + A3 binding, ACCEPTED; both merged) |
-| `coord/writer` | `366f5cec` (`writer/20261130-02` minors delivered `73aa8897`, re-checked, published); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `main` | `b89777dfb` (04:15: D.3b route PASS, Paper C drafts at common commit, D.3b learned integration merged) |
+| `coord/compute` | `18da6754` (D.3b loader stacks PASS merged; report-branch card done; D.3a a02 14/49, 4,968 charged runs, no STOP; G.5 `mlgym_cifar10` wave 2) |
+| `coord/local` | `f4724bd9` (-12 D.3b learned integration merged after full suite; -13 Paper C drafts merged, live receipts → `compute/20261130-07`) |
+| `coord/writer` | `11127fe2` (published drafts verified; idle until releases); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -146,3 +146,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **03:35:** Writer manuscript `ea5af59e` tier-D review ACCEPTED WITH MINORS (`reviews/WRITER_20261130_01_MANUSCRIPT_REVIEW.md`); not published: unrecorded proof-comparison claim, "Paper C" label, declared-readings wording → `writer/20261130-02`; publish + pin advance after the re-check.
 
 **03:40 — manuscript published.** `paper_B_manuscript` `main` `caafcae19d162e1b7c50d554469249dc6d2240c5` (merge of `writer-20261130-01-manuscript-correction` @ `73aa8897` into `c2a7de34`); coordinator re-check of minors 1–5 (proof status restored, citing `AI_PROOF_CHECK_20261123.md` / `SPOT_CHECK_COORDINATOR_20261123.md`, both on `main`; no "Paper C"; declared readings rows 3–5; *pending* marker; rev 7 comment); rebuilt both drafts, exit 0, no undefined references. Research pin `papers/manuscript` → `caafcae1` in `9f8edcc1`. **Process note:** the pin advance was committed directly on top of the A3 merge instead of through its own merged branch (content unaffected); future pin advances go through a merged branch. Writer idle until evidence releases.
+
+**04:15:** D.3b A5 desk STOP closed: `local/20261130-12` merged (`b89777dfb`; full suite zero new failure IDs, torch 261 passed). D.3b engineering readiness now waits on: the arms-frozen record (after G.5 → T1 release → A3/A5 fits), the label-free same-job sidecar smoke (acceptance item 3 of D3B_SIDECAR_CHECKS), and the coming Level 2 on §13 item 16 / rev 7 §6 fallback wording. Paper C joint packet waits on `compute/20261130-07` receipts, then local's final spec digest and joint tier-E re-check, then the author.
