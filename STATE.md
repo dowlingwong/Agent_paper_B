@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 11:00 CET, `main` at `1746c12a6`
+# State — 30 Nov 2026, 11:45 CET, `main` at `0b5b4b04d`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,7 +128,7 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `1746c12a6` (11:00: Paper C (a) a01 launch/STOP record merged) |
+| `main` | `0b5b4b04d` (11:45: R1-D3B-SIDECAR) |
 | `coord/compute` | `88706f6e` (Paper C (a) a01 STOP reported and recorded, review r2 ACCEPTED; D.3a a02 24/49, 11.18 %; G.5 mlgym_fmnist audits-wave1) |
 | `coord/local` | `f40c7f5e` (idle) |
 | `coord/writer` | `9e049822` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
@@ -182,3 +182,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **10:55:** author decision R1-PAPERC-A-DT2 published (`61f6f872`): (a) retry on deepthought2 (128 cores, load ~7, `/ceph` venv visible), < 64 cores, one thread per worker. Cards: `local/20261130-15` (runner host/worker/affinity checks, thread caps in the runner, new note `paperc_measure_a_20261130.md` + row R1-PAPERC-MEASURE-A-RELAUNCH, review) and `compute/20261130-12` (deepthought2 runtime attestation + timing, then relaunch a02 after publication).
 
 **11:00:** Local has not reported since 09:43 but is active on `local/20261130-14` (pane: base-suite run for the registry unit); `-15` (deepthought2 fix) is queued behind it. Compute's next work: `-11` seal check / diagnosis, `-12` deepthought2 runtime.
+
+**11:45:** author decided the D.3b sidecar → R1-D3B-SIDECAR (`0b5b4b04d`): Ada direct route, P.4 venv, same job; §6 fallback = reply-level failures (count toward 1 %), transport loss under §3.1, digest mismatch STOP. `local/20261130-16` binds it into the D.3b note draft and writes the same-job smoke spec. No open author items. Pending merge: `local/20261130-14` registry extension (hash `e1f57ddd` verified; check its 7 test-file changes and run the full suite first).
