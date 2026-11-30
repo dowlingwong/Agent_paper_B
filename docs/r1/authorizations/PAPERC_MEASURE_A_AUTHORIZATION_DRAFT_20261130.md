@@ -1,24 +1,26 @@
 # Paper C measurement (a) authorization draft
 
-Task `local/20261130-01`. Desk base `2872041548bc27bfe69e40d4bc27eb10692fe5ff`.
+Task `local/20261130-13`. Desk base `9f8edcc12a313fba89b58c31ead4b6b34982ff72`.
 Scope follows R1-PAPERC-MEASURE-FIRST (a), R1-PAPERC-ROWS-CONFIRMED and the
 [reviewed runbook](../../../paperC/docs/PAPERC_MEASURE_A_RUNBOOK_20261127.md).
-The operator and coordinator must complete the pending fields before the author's launch decision.
+Joint draft under R1-PAPERC-30NOV-DECISIONS. The scratch and output receipt and
+the independent review of the common paper commit are pending.
 
 ```text
 task: local/20261127-19a
 approved: false
-paper_commit: 37d938a5996a00e803f13d49adb52b89d4992eda
+paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
 plan_sha256: 3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
-runtime_sha256: <pending: operator runtime and cache attestation>
-review_path: docs/r1/reviews/PAPERC_MEASURE_A_REVIEW_20261127.md
-review_sha256: 83d8f4a4848d86e2f97280a270ad40408e5dec8d23ddfd0ef83043e8e261c8df
-workers: <pending: operator-confirmed count, 1–16>
+runtime_sha256: fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
+review_path: <pending: joint tier-E review at paper_commit>
+review_sha256: <pending: joint tier-E review at paper_commit>
+workers: 16
 signed_by: <pending: author>
 ```
 
-Detach `$PAPER` at the exact reviewed executable commit in the key block,
-merged at `b961fc1be`. Stage the clean Sweep 1 harness
+Detach `$PAPER` at the common executable commit in the key block after its
+joint review. The earlier separately reviewed runner was merged at `b961fc1be`.
+Stage the clean Sweep 1 harness
 `6adf3859de66c4814fcf376eed59880fbd8eeaf7`. Set `$PUBLISHED` to a
 separate checkout of current published `main` with a freshly fetched
 `origin/main`. R1-SWEEP1-CLASSIFY preserves the authenticated collection
@@ -55,15 +57,19 @@ The stakes floor is met if the post-first median retained increment is at least
 are descriptive controls. R1-PAPERC-CORE follows the two measurements and the
 remaining relevance checks.
 
-Run on deepthought CPUs under the original guard. Verify the actual worker
-`python3` fingerprint, dependency freeze, affinity and at least ten of forty
-logical CPUs free. Coordinate the worker count against D.3 audits and other users.
+Run on deepthought CPUs with the 16 workers in the
+[published runtime and cache attestation](../reports/paperc_measure_a_runtime_20261130/RECORD.md).
+Before admission, Compute reconciles its current Paper B dispatch, job journal
+and deepthought process snapshot for D.3 audits and arms work. Defer if a Paper
+B job needs these CPUs. Verify the actual worker `python3` fingerprint,
+dependency freeze, affinity of at least 26 logical CPUs and at least ten of
+forty logical CPUs free after allocating the 16 workers.
 The 4,960 seed executions are the population. The earlier 4,660-run Sweep 1 B.2
 receipt took 22m 44s with 16 workers. Linear scaling gives about 24 minutes and a
 conservative reservation of about 6.5 worker-slot hours, before staging and any
 node-mix difference. Its 16 GiB scratch floor is a starting estimate. Compute
-must confirm actual free scratch, output space and file-count reserve before
-signature. In the runtime JSON record `free_cpu_floor: 10` and
+must confirm the fresh scratch and output paths, available bytes and inode
+reserve before signature. The runtime JSON records `free_cpu_floor: 10` and
 `expected_worker` with the approved worker-runtime fingerprint.
 The `caches` object has exactly `openml_credit_approval` and
 `openml_ionosphere`. Each entry has the staging `path` and the
@@ -86,6 +92,6 @@ PYTHONPATH=paperC/src python -m paperc.incumbent_audits run --paper "$PAPER" \
 
 Seal the plan, runtime attestation, per-worker journals, summary and checksums.
 A missing input, failed replay, mismatched pin, invalid seed result or incomplete
-audit requires STOP and preservation of the scene. The operator supplies the exact
-runtime digest and proposed scratch and output paths. The coordinator brings the
+audit requires STOP and preservation of the scene. Compute supplies the scratch,
+output and admission receipt. The coordinator brings the
 completed binding to the author together with measurement (b).

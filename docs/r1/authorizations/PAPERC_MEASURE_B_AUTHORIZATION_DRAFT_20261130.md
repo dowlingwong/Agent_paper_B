@@ -1,24 +1,26 @@
 # Paper C measurement (b) authorization draft
 
-Task `local/20261130-01`. Desk base `2872041548bc27bfe69e40d4bc27eb10692fe5ff`.
+Task `local/20261130-13`. Desk base `9f8edcc12a313fba89b58c31ead4b6b34982ff72`.
 Scope follows R1-PAPERC-MEASURE-FIRST (b), R1-PAPERC-ROWS-CONFIRMED and the
 [reviewed runbook](../../../paperC/docs/PAPERC_MEASURE_B_RUNBOOK_20261127.md).
-For the author, the recommendation is the Track X pick with thinking off and
-the 12-root roster and compute caps below. The exact spec needs review before signature.
+R1-PAPERC-30NOV-DECISIONS binds the Track X proposer with thinking off.
+The [candidate run spec](../proposals/PAPERC_MEASURE_B_RUN_SPEC_DRAFT_20261130.json)
+has SHA-256 `6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982`.
+The exact live route receipt, final spec bytes and common-commit review are pending.
 
 ```text
 task: local/20261127-19b
 approved: false
-paper_commit: d6ac990dc449dad9262a27260a760b5a30a0b4cf
+paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
 spec_sha256: <pending: reviewed bound run spec>
-proposer: gemma4_31b
-review_path: docs/r1/reviews/PAPERC_MEASURE_B_REVIEW_20261127.md
-review_sha256: 06ec30c48ecb800ac3b32d6e92657305438366e5d22467cfcbaccb65f49d68e3
+proposer: llamacpp/gemma4_31b
+review_path: <pending: joint tier-E review at paper_commit>
+review_sha256: <pending: joint tier-E review at paper_commit>
 signed_by: <pending: author>
 ```
 
-Use the exact independently reviewed paper commit, merged at `c3cc155d1`, and
-the clean harness `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2`
+Use the common paper commit after its joint review. The earlier separately
+reviewed runner was merged at `c3cc155d1`. Use the clean harness `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2`
 (R1-PAPERC-HARNESS-PIN-SET). Use the classified Sweep 1 provenance in
 [measurement (a)](PAPERC_MEASURE_A_AUTHORIZATION_DRAFT_20261130.md) as historical
 context. This run starts new campaigns from the pinned harness defaults and
@@ -41,9 +43,14 @@ root at 20 charged candidate runs, 80 proposer calls and 40 raw proposal indices
 The population bounds are 12 starts, 240 candidate-run charges, 960 proposer
 calls and at most 2,520 fresh seed executions (21 distinct configurations per
 root × 10 seeds × 12 roots). The CPU workers run on deepthought, at most 16
-with at least ten of forty logical CPUs free. The proposer calls require a
-reviewed backend. Compute binds its approved placement, model digest, endpoint,
-transport, temperature, schema and thinking-off server record in the handoff.
+with at least ten of forty logical CPUs free. Use a dedicated spare RTX 6000 Ada
+card on `ucrtasl` as `zli538`, with a private deepthought loopback forward
+to the job-owned Ada loopback server. Compute compares the live dispatch and
+leases for G.5, D.3a/D.3b, P.4 and arms work against the proposed CPU and GPU
+window. Admit the measurement only when the resources are spare for that
+window. If Paper B needs them, wait without preempting another job. Bind the
+observed device UUID, lease, process and ports, GGUF, server binary and argv,
+thinking-off and per-call cache behavior in the reviewed route receipt.
 Bind the worker fingerprint and published registry SHA-256 in the spec too.
 The earlier Sweep 1 4,660-run, 16-worker B.2 receipt gives about 4 worker-slot
 hours as an upper-population planning estimate for 2,772 evaluations at the same
@@ -72,4 +79,5 @@ Preserve the scene and report a STOP for an invalid start, seed/runtime or
 roster mismatch, a first comparison against the wrong incumbent, a kept tie,
 inconsistent charging or failed audit. The coordinator presents the proposer,
 budgets, seed extension and exact launch checks in one author decision, alongside
-measurement (a). Review and publish each note separately.
+measurement (a). Review the two exact drafts together and publish their
+separate launch rows after the joint signature.
