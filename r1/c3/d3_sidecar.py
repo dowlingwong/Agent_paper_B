@@ -43,8 +43,10 @@ import http.client
 import json
 import math
 import re
-import select
+import socket
 import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Any, Callable, Iterable, Mapping
 from urllib.parse import urlparse
 
@@ -131,31 +133,47 @@ class D3SidecarPrior(SidecarPrior):
         self.on_progress = on_progress if on_progress is not None else self.progress_log.append
         self.forecasts = self.fallbacks = self.wait_polls = 0
 
-    def _exchange(self, row: Mapping[str, Any]) -> tuple[int, bytes, int, float]:
+    def _exchange(self, row: Mapping[str, Any], on_progress: Callable[[dict], Any]) -> tuple[int, bytes, int, float]:
         """One request, waited for without a read limit; any connection failure is ``SidecarLost``."""
         t0 = time.monotonic()
         polls = 0
         conn = http.client.HTTPConnection(self.host, self.port, timeout=self.connect_timeout_s)
         try:
             conn.connect()
-            conn.sock.settimeout(None)  # no read time limit: an unanswered call is waited for (R1-NO-TIMEOUT)
+            sock = conn.sock
+            sock.settimeout(None)  # no read time limit (R1-NO-TIMEOUT)
             conn.request("POST", "/forecast", body=_body(row), headers={"Content-Type": "application/json"})
-            while not select.select([conn.sock], [], [], self.poll_s)[0]:
-                polls += 1
-                self.wait_polls += 1
-                self.on_progress({"event": "sidecar_waiting", "url": self.url, "polls": polls,
-                                  "waited_s": time.monotonic() - t0, "failure_rule": SIDECAR_FAILURE_RULE})
-            resp = conn.getresponse()
-            status, data = resp.status, resp.read()
+
+            def read_reply():
+                with conn.getresponse() as resp:
+                    return resp.status, resp.read()
+
+            with ThreadPoolExecutor(max_workers=1) as reader:
+                reply = reader.submit(read_reply)
+                try:
+                    while not wait([reply], timeout=self.poll_s).done:
+                        polls += 1
+                        self.wait_polls += 1
+                        on_progress({"event": "sidecar_waiting", "url": self.url, "polls": polls,
+                                     "waited_s": time.monotonic() - t0, "failure_rule": SIDECAR_FAILURE_RULE})
+                    status, data = reply.result()
+                except BaseException:
+                    if not reply.done():
+                        # A failed progress sink or an interrupt must also release the reader.
+                        try:
+                            sock.shutdown(socket.SHUT_RDWR)
+                        except OSError:
+                            pass
+                    raise
         except (OSError, http.client.HTTPException) as exc:
             raise SidecarLost(f"sidecar at {self.url} lost: {exc!r}"[:300]) from exc
         finally:
             conn.close()
         return status, data, polls, time.monotonic() - t0
 
-    def forecast(self, row: Mapping[str, Any]) -> Forecast:
+    def forecast(self, row: Mapping[str, Any], *, on_progress: Callable[[dict], Any] | None = None) -> Forecast:
         t0 = time.perf_counter()
-        status, data, polls, waited = self._exchange(row)
+        status, data, polls, waited = self._exchange(row, self.on_progress if on_progress is None else on_progress)
         wait = {"sidecar_wait_polls": polls, "sidecar_wait_s": waited, "failure_rule": SIDECAR_FAILURE_RULE}
         try:
             if status != 200:
@@ -168,15 +186,19 @@ class D3SidecarPrior(SidecarPrior):
         if reply["digest"] != self.expected_digest:
             raise SidecarPinMismatch(f"sidecar digest {reply['digest']!r} != pin {self.expected_digest!r}")
         try:
-            probs = tuple(float(x) for x in reply["probs"])
-            if len(probs) != 12 or not all(math.isfinite(p) for p in probs):
-                raise ValueError("not 12 finite probabilities")
+            probs = reply["probs"]
+            if not isinstance(probs, list) or any(type(p) not in (int, float) or p < 0 for p in probs):
+                raise ValueError("probabilities must be a list of non-negative numbers")
             compute_s = float(reply.get("compute_s", 0.0))
-        except Exception as exc:  # noqa: BLE001 - a malformed answer is an answer that is an error
+            if not math.isfinite(compute_s) or compute_s < 0:
+                raise ValueError("invalid sidecar compute time")
+            forecast = Forecast(probs=tuple(probs), version=str(reply.get("version", self.version)),
+                                digest=self.expected_digest, latency_s=time.perf_counter() - t0,
+                                info={"sidecar_compute_s": compute_s, **wait})
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
             return self._fallback(row, t0, exc, wait)
         self.forecasts += 1
-        return Forecast(probs=probs, version=str(reply.get("version", self.version)), digest=self.expected_digest,
-                        latency_s=time.perf_counter() - t0, info={"sidecar_compute_s": compute_s, **wait})
+        return forecast
 
     def _fallback(self, row, t0, exc, wait) -> Forecast:
         self.forecasts += 1
@@ -189,7 +211,29 @@ class D3SidecarPrior(SidecarPrior):
 
 
 class D3SidecarRuleController(RuleController):
-    """``RuleController`` (A5/A6 as §6) that also copies the D.3 client's wait record into the E1 decision detail."""
+    """Serialize each fresh E1 or E2 forecast with the same Track P contract as SFT."""
+
+    def __init__(self, prior, node_ctx, *, tokenizers, on_progress=None, **kwargs):
+        from r1.c3.train.serialize import POOL
+
+        if set(tokenizers) != set(POOL):
+            raise ValueError("D.3 sidecar forecasts require the complete SFT tokenizer pool")
+        super().__init__(prior, node_ctx, **kwargs)
+        self.tokenizers = tokenizers
+        self.on_progress = on_progress
+
+    def _forecast(self, row, view):
+        from r1.c3.train.serialize import serialize_view
+
+        prompt = serialize_view(view, self.ctx, tokenizers=self.tokenizers)
+        if prompt is None:
+            raise ValueError("a learned forecast needs a serializable proposal")
+        row = {**row, "prompt": {"state": prompt.state, "proposal": prompt.proposal}}
+        on_progress = None
+        if self.on_progress is not None:
+            def on_progress(record):
+                self.on_progress({**record, "epoch": view.epoch, "budget_index": int(view.budget_index)})
+        return self.prior.forecast(row, on_progress=on_progress)
 
     def _fill(self, plan, res, view) -> dict:
         numbers = super()._fill(plan, res, view)
@@ -207,15 +251,23 @@ def fallback_stop(campaign_events: Iterable[Iterable[dict]]) -> dict:
     (an attempt lost to infrastructure is sealed, §3.1, and never enters a count)."""
     forecasts = fallbacks = 0
     for events in campaign_events:
+        unavailable: Counter = Counter()
+        failed_forecasts: Counter = Counter()
         for e in events:
+            payload = e.get("payload") or {}
+            key = (e.get("campaign_id"), e.get("trial_id"), payload.get("epoch"))
             if e.get("event_type") == "prior_unavailable":
-                fallbacks += 1
+                unavailable[key] += 1
             elif e.get("event_type") == "control_decision":
-                d = (e.get("payload") or {}).get("detail") or {}
-                if "sidecar_compute_s" in d or str(d.get("fallback") or "").startswith("prior_unavailable"):
+                d = payload.get("detail") or {}
+                failed = str(d.get("fallback") or "").startswith("prior_unavailable")
+                if "sidecar_compute_s" in d or failed:
                     forecasts += 1
-    if fallbacks > forecasts:
-        raise ValueError("more prior_unavailable events than forecasts: the event streams are inconsistent")
+                if failed:
+                    failed_forecasts[key] += 1
+        if unavailable != failed_forecasts:
+            raise ValueError("fallback decisions and prior_unavailable events are inconsistent")
+        fallbacks += failed_forecasts.total()
     share = fallbacks / forecasts if forecasts else 0.0
     return {"forecasts": forecasts, "fallbacks": fallbacks, "share": share, "threshold": FALLBACK_STOP_SHARE,
             "stop": share > FALLBACK_STOP_SHARE}

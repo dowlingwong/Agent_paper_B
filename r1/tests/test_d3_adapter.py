@@ -299,14 +299,14 @@ def test_replicate_validation_rejects_an_out_of_scope_edit(tmp_path):
     assert sum(w.calls for w in workers) == 0
 
 
-def test_learned_seam_accepts_a_supplied_a3_prior_but_never_a6():
+def test_learned_seam_refuses_an_unfrozen_a3_prior_and_a6():
     from r1.c3.prior_model import FixedPrior
     m = load_manifest()
     c = A.load_constants(m)
     spec = A.load_registered_node(NODE, repo_root=HARNESS)
     ctx = A.node_context(NODE, HARNESS / "nodes" / NODE, spec, c)
     prior = FixedPrior([1.0 / 12.0] * 12, name="A3")
-    ctl = A.build_controller("A3", ctx, c, learned={"A3": A.LearnedArm("A3", prior)})
-    assert type(ctl).__name__ == "RuleController"
+    with pytest.raises(A.AdapterStop, match="frozen booster and calibration"):
+        A.build_controller("A3", ctx, c, learned={"A3": A.LearnedArm("A3", prior)})
     with pytest.raises(A.AdapterStop):
         A.build_controller("A6", ctx, c, learned={"A6": A.LearnedArm("A6", prior)})

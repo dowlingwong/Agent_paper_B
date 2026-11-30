@@ -529,8 +529,15 @@ def main(argv: list[str] | None = None) -> int:
     """
     import argparse
     import socket
+    import sys
 
     from r1.c3.d3.launch import LaunchStop, check_pin, read_json, validate_deployment_launch
+
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["check-learned"]:
+        from r1.c3.d3.learned import preflight
+
+        return preflight(argv[1:])
 
     ap = argparse.ArgumentParser(description="D.3 G1 one-chunk entry (ENGINEERING)")
     ap.add_argument("--launch", required=True)
@@ -557,6 +564,9 @@ def main(argv: list[str] | None = None) -> int:
     except LaunchStop as exc:
         raise ChunkStop(str(exc)) from exc
     spec = ChunkSpec.from_launch(launch)
+    if spec.stage == "b":
+        raise ChunkStop("D.3b deployment awaits its signed launch and same-job sidecar binding; "
+                        "use check-learned for a read-only controller preflight")
     from r1.c3.d3.adapter import (load_constants, load_manifest, make_campaign_factory,
                                   make_replicate_factory)
 
