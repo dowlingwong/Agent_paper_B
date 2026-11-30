@@ -13,4 +13,4 @@ Implement, minimal:
 5. Re-render the note from the published one: new `paper_commit` (this unit's merge), host deepthought2, `workers`, the new `runtime_sha256` from
    `compute/20261130-12`, everything else unchanged (plan `3638543c…`, seeds, harness, outputs on fresh `/ceph` paths). `approved: false` in the draft.
 Tests (Paper C + the seed checks), full suite base vs merge, tier-E review of code and note together. Report on `coord/local`; the coordinator publishes the note
-with `signed_by` citing R1-PAPERC-A-DT2 and the new row, then compute relaunches. Priority: first (before `-14` only if `-14` is not already near done).
+with `signed_by` citing R1-PAPERC-A-DT2 and the new row, then compute relaunches. Priority: **third for Local**, after `-17` and `-16` (author, 30 Nov). Paper C keeps a parallel window, but Paper B desk work goes first.

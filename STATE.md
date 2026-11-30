@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 11:45 CET, `main` at `0b5b4b04d`
+# State — 30 Nov 2026, 12:00 CET, `main` at `0b5b4b04d`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -184,3 +184,16 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **11:00:** Local has not reported since 09:43 but is active on `local/20261130-14` (pane: base-suite run for the registry unit); `-15` (deepthought2 fix) is queued behind it. Compute's next work: `-11` seal check / diagnosis, `-12` deepthought2 runtime.
 
 **11:45:** author decided the D.3b sidecar → R1-D3B-SIDECAR (`0b5b4b04d`): Ada direct route, P.4 venv, same job; §6 fallback = reply-level failures (count toward 1 %), transport loss under §3.1, digest mismatch STOP. `local/20261130-16` binds it into the D.3b note draft and writes the same-job smoke spec. No open author items. Pending merge: `local/20261130-14` registry extension (hash `e1f57ddd` verified; check its 7 test-file changes and run the full suite first).
+
+## Queue order after the author's reorder (30 Nov 12:00)
+
+**Local:** (1) `local/20261130-17` P.4 phase-2 formal data path + per-suite logging + label-free preflight spec; (2) `local/20261130-16` D.3b smoke spec and note binding — the parts that do not need the arms freeze (formal smoke after freeze under acceptance item 3); (3) `local/20261130-15` C(a) deepthought2 runner fix and note. Delivered, awaiting coordinator merge: `local/20261130-14` (C(b) registry extension).
+**Compute:** (1) standing G.5 main run and D.3a monitoring; (2) `compute/20261130-13` D.3a terminal-audit CPU window on deepthought; (3) Paper C in its window: `-11` (a01 seal/diagnosis), `-12` (deepthought2 runtime, then a02); C(b) launch after `-14` is merged and the windows below are confirmed.
+**Writer:** idle until evidence releases.
+
+## Paper C resource windows (Paper B has priority everywhere; R1-PAPERC-30NOV-DECISIONS (3))
+
+| Run | Where | Window now | Excluded |
+|---|---|---|---|
+| C(a) retry (a02) | deepthought2, ≤ 64 of 128 cores, one thread per worker (R1-PAPERC-A-DT2) | open whenever deepthought2 is idle enough and no Paper B job needs it (none planned there now); starts after `-15`/`-12` and the new note | any Paper B use of deepthought2; stop if this run's load exceeds 64 |
+| C(b) | workers on deepthought (one root at a time, thread-capped); proposer on Ada card 2 via the Mac two-hop (route R1) | prep continues; launch only after `-14` is published and Compute confirms both windows | deepthought: the D.3a terminal-audit window (`compute/20261130-13`) and any other Paper B audit; Ada card 2: any Paper B need — D.3a (card 7 now), the P.4 phase-2 label-free preflight and training, A3/A5 fits, D.3b |
