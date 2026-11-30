@@ -17,7 +17,7 @@ D.3a a02 has 16/49 chunks, 9.99 % charged failures against the 18.53 % STOP.
 **Deliverable branch:** `compute-20261130-08-paperc-forward-origin` @
 `21497660967821340cf674f7bc1190bd7515cffb` (record, captures, estimate, independent
 review and its final re-check).
-**Independent review:** **ACCEPTED** after a two-round re-check. The first review's
+**Independent review:** **ACCEPTED** after the review and two re-checks. The first review's
 F1–F9 were addressed; the first re-check found a self-referential `SHA256SUMS` line
 and an under-sized row model, both fixed; the final re-check is recorded in
 `REVIEW.md`. No repository code changed, so no `r1/tests` suite applies; the
