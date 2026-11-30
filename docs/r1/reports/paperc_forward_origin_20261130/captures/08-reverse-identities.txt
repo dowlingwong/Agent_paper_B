@@ -1,0 +1,7 @@
+# additional Ada-origin identity checks (BatchMode)
+--- zli538@deepthought.etp.kit.edu
+zli538@deepthought.etp.kit.edu: Permission denied (publickey,password).
+rc=255
+--- dwong@deepthought.etp.kit.edu
+dwong@deepthought.etp.kit.edu: Permission denied (publickey,password).
+rc=255

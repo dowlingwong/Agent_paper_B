@@ -1,0 +1,4 @@
+# probe 1: Ada -> deepthought BatchMode, direct
+from=ucrtasl; as=zli538; to=dwong@deepthought.etp.kit.edu
+dwong@deepthought.etp.kit.edu: Permission denied (publickey,password).
+rc=255

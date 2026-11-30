@@ -1,0 +1,27 @@
+{
+  "assumptions": {
+    "event_bytes": 16384,
+    "events_per_root": 200,
+    "fixed_files_per_root": 131072,
+    "ledger_row_bytes": 8192,
+    "ledger_rows_per_root": 20,
+    "margin_factor": 4,
+    "note": "upper bounds; no output was produced by this estimate"
+  },
+  "audit_journal_row_bytes": 1073,
+  "audit_rows_per_root": 210,
+  "bound_share_of_work_free": 0.037885,
+  "charged_runs_per_root": 20,
+  "expected_bytes": 45564504,
+  "expected_mib": 43.45,
+  "expected_share_of_work_free": 0.009471,
+  "planning_bound_bytes": 182258016,
+  "planning_bound_mib": 173.81,
+  "reason": "the output is small enough to fit, but /work/dwong is 98% used with only 4.48 GiB free; /ceph has 331.25 TiB free and already holds the spec's seal path",
+  "recommendation": "move paths.out to /ceph; keep paths.scratch on /tmp",
+  "roots": 12,
+  "schema": "paperc_measure_b_output_estimate/1",
+  "spec_sha256": "6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982",
+  "work_free_bytes": 4810866688,
+  "work_free_gib": 4.48
+}

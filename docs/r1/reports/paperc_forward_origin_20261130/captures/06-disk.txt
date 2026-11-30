@@ -1,0 +1,15 @@
+# deepthought filesystems 2026-11-30T04:00:04Z
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Filesystem                                                           1024-blocks          Used    Available Capacity Mounted on
+work:/work_storage/work/dwong                                          209715200     205017088      4698112      98% /work/dwong
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073724829696 355679453184      76% /ceph
+--- inodes
+Filesystem                                                            Inodes  IUsed   IFree IUse% Mounted on
+work:/work_storage/work/dwong                                       10349491 954782 9394709   10% /work/dwong
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 213555628      -       -     - /ceph
+--- dirs
+drwxr-x---+  62 dwong cms  79 Nov 30 03:10 /ceph/dwong
+drwxr-xr-x   11 dwong cms  10 Nov 25 12:10 /ceph/srv/dwong/paperb
+drwxr-x---  265 dwong cms 268 Nov 30 03:06 /work/dwong
