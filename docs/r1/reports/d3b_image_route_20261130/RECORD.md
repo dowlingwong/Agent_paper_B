@@ -2,7 +2,10 @@
 
 **Task:** `compute/20261130-05`, acceptance item 2 of
 `docs/r1/proposals/D3B_SIDECAR_CHECKS_20261130.md` (§13 item 16).
-**Base:** `origin/main` `4facbb96aaeaec7d0b07ec8c4e0c9cd43e38fac4` (published).
+**Base (branch point):** `origin/main` `4facbb96aaeaec7d0b07ec8c4e0c9cd43e38fac4`, published when
+the task started. `main` advanced to `9f8edcc12a313fba89b58c31ead4b6b34982ff72` during delivery; the
+intervening commits (the A3 record and `papers/manuscript`) are disjoint from this record, so a merge
+is clean. The delivery is not rebased, to keep the reviewed diff stable.
 **Scope:** ENGINEERING, label-free, no model forward on real data, no GPU job and no lease.
 **Result: PASS (comparison complete). No STOP.**
 
@@ -22,13 +25,16 @@ H200 smoke `759997` PASS, E0 `760000` equivalent.
 
 ## Actual loader stacks
 
-**v2.2 was read from the extracted image itself**, not from the build recipe: a pull on
-deepthought2 reached the OCI rootfs and the trackp environment was executed read-only through
-`apptainer exec` (`captures/v22_image_runtime_check.txt`). The SIF build was stopped after the
-stack was captured; no SIF is claimed. The first pull attempt under `/work` failed with
-`disk quota exceeded` (log kept); the `/ceph` retry produced the rootfs.
+**v2.2 was read from the image's extracted env3 tree**, not from the build recipe: a pull on
+deepthought2 reached a partial final-stage extraction of the OCI image, and the trackp environment was
+executed read-only through `apptainer exec` (`captures/v22_image_runtime_check.txt`). The extraction
+stopped after the `COPY --from=build /opt/r1/envs /opt/r1/envs` layer, so `/opt/r1/VERSIONS.txt`,
+`/opt/r1/harness`, `/opt/r1/llama` and `/usr/bin/nvidia-smi` are **not** present in the partial tree;
+the final image copies the same env3 tree unchanged, and the package table below is from that env3
+tree. The SIF build was stopped after the stack was captured; no SIF is claimed. The first pull attempt
+under `/work` failed with `disk quota exceeded` (log kept); the `/ceph` retry produced the env3 tree.
 
-| Item | v1 GPU (actual VERSIONS + build freeze) | Track P v2.2 GPU (actual rootfs) | Ada P.4 venv (actual, read-only) |
+| Item | v1 GPU (actual VERSIONS + build freeze) | Track P v2.2 GPU (extracted env3 tree) | Ada P.4 venv (actual, read-only) |
 |---|---|---|---|
 | Python (trackp env) | **3.12.16** | **3.12.15** | **3.12.10** |
 | torch | **2.6.0+cu124** | **2.6.0+cu124** | **2.6.0+cu124** |
@@ -47,10 +53,14 @@ with `torch==2.6.0+cu124` installed after the pinned set; its committed VERSIONS
 v2.2's env3 is built from the GPU freeze at sha256 `50238e5a…`
 (`captures/v22_pip_freeze_trackp-gpu.txt`); the actual extracted image confirms the table.
 
-**The two image loader stacks are materially identical for A5**: same torch, transformers,
-peft and accelerate versions. v2.2 differs by the source-built `causal-conv1d 1.7.0`, the
-extra `flash-linear-attention`/`fla-core`/`einops`/`ninja` packages, and Python **3.12.15**
-instead of **3.12.16**. v1 has no `causal-conv1d`.
+**The two image loader stacks are version-identical on the core four (torch, transformers, peft,
+accelerate) and on the numerical stack.** v2.2 differs most importantly by the source-built
+`causal-conv1d 1.7.0` and the optimized FLA path, and by Python **3.12.15** instead of **3.12.16**.
+v1 has no `causal-conv1d`/FLA, so a `transformers` model would take its reference convolution path;
+v1 is version-compatible but not performance-identical. The pinned freezes also differ in
+`filelock` 4.1.1 vs 4.2.4, `setuptools` 84.0.0 vs 84.2.1 and `sympy` 1.14.0 vs 1.13.1, and v2.2
+adds the `nvidia-*`, `triton` and `wheel` lines (the v1 freeze's `torch==2.14.1+cpu` line is removed
+before the same `torch==2.6.0+cu124` is installed). These do not change the A5 loader versions.
 
 ## `r1.c3.serve` and the pinned loader
 
@@ -90,7 +100,9 @@ was leased for this check.
    on Ada. The v1/v2.2 images are HTCondor/GridKa artifacts, not an Ada direct-route option.
 2. **HTCondor/GridKa image route — capacity only.** It remains the batch route; using it in
    place of the Ada direct route needs the applicable author decision (§13 item 16), and the
-   queued A100 preflight `760180` is still Idle with no free `-167` slot at 02:10Z.
+   queued A100 preflight `760180` was still Idle at the 02:10Z live read
+   (`condor_q 760180 -pool c03-001-140.gridka.de`, 0 willing / 1 drained on `-167`; the same
+   `-pool` query at 02:44Z still shows 1 Idle, while a local-schedd query alone returns nothing).
 3. **Ada direct venv — the only runnable loader stack today.** The campaign venv lacks torch,
    so A5 needs a **separate loader venv**. The P.4 venv
    `/data1/zli538/paperb_p4_20261127/venv` is a full v2.2-quality loader stack (table above;
@@ -114,7 +126,8 @@ was leased for this check.
 | File | Content |
 |---|---|
 | `captures/ada_route_check.txt` | Ada identity, docker denial, campaign/P.4 venv stacks, shim tree, server args, proposer hashes |
-| `captures/v22_image_runtime_check.txt` | actual v2.2 rootfs versions and `r1.c3.serve` import |
+| `captures/v22_image_runtime_check.txt` | actual v2.2 env3 versions and `r1.c3.serve` import |
+| `captures/v22_pull_and_import_provenance.txt` | OCI reference/digest, pull command, partial-extraction caveat, repo commit and `serve.py` hash for the import |
 | `captures/v1_versions_s5_identity.txt` | actual v1 `/opt/r1/VERSIONS.txt` and job ad |
 | `captures/v1_pip_freeze_trackp-cpu.txt` | v1 env3 build freeze, sha256 `17da9a3a…` |
 | `captures/v22_pip_freeze_trackp-gpu.txt` | v2.2 env3 freeze, sha256 `50238e5a…` |
@@ -124,7 +137,26 @@ was leased for this check.
 
 `SHA256SUMS.txt` covers the captures and this record.
 
-**Decided alone:** pulling the v2.2 image on deepthought2 to read its actual rootfs; stopping
+**Decided alone:** pulling the v2.2 image on deepthought2 to read its extracted env3 tree; stopping
 the SIF build after the stack was captured; using the P.4 venv only as a read-only candidate.
 No signed condition, evidence request, cap, lease or input was changed. No real data, label,
 test or evaluation value was read; no other user's process was touched.
+
+## Review minors applied
+
+The independent review (`REVIEW.md`, `bfbad6761`) is **ACCEPTED WITH MINORS**. This revision applies
+the documentation minors:
+
+- **M1** — the v2.2 tree is a partial final-stage extraction; the text now says "extracted env3
+  tree", explains the absent `/opt/r1/VERSIONS.txt`/harness/llama tree, and limits the claim to the
+  env3 tree the final image copies unchanged.
+- **M2** — `captures/v22_pull_and_import_provenance.txt` now records the OCI reference/digest, the
+  pull command, the partial-extraction caveat, the bound repo commit and `serve.py` sha256.
+- **M3** — the freeze-difference list now names `filelock`, `setuptools`, `sympy`, the `nvidia-*`/
+  `triton`/`wheel` lines and the v1 `torch==2.14.1+cpu` removal, not only causal-conv1d/FLA.
+- **M4** — the `760180` claim now cites the `-pool c03-001-140.gridka.de` query and the 02:44Z
+  re-read, and distinguishes the local-schedd query.
+- **M5** — the base line now says "branch point" and records that `main` advanced to `9f8edcc12`
+  during delivery; the branch is not rebased so the reviewed diff stays stable.
+- **M6** — "materially identical" is now "version-identical on the core four", with the v1
+  reference-convolution path and the v2.2 optimized kernel path stated.

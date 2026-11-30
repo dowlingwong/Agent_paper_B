@@ -1,0 +1,23 @@
+V2.2 IMAGE PULL AND IMPORT PROVENANCE (generated from the session record; not a raw log)
+==============================================================================
+utc: 2026-11-30T02:22:34Z (import check); pull started 2026-11-30T03:10:25+01:00 (02:10:25Z)
+oci_ref: ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949
+candidate: Track P v2.2 GPU (tag 20261124-v2.2-667bb9c2, build commit 3c54a0e8 / 667bb9c2)
+pull_host: deepthought2 (apptainer 1.5.5-1.el9)
+tmux_session: d3b-v22-image-pull-20261130-b (pane 4108977)
+pull_command:
+  cd /ceph/dwong/d3b_route_20261130 &&
+  APPTAINER_TMPDIR=/ceph/dwong/d3b_route_20261130/tmp
+  APPTAINER_CACHEDIR=/ceph/dwong/d3b_route_20261130/cache
+  apptainer pull --disable-cache --force v22.sif
+    docker://ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900e0bbb004fe1f45573583cf0cffeb9fe3d98f0ef6d3aa16fb4fe75949
+extracted_env3_tree: /ceph/dwong/d3b_route_20261130/tmp/build-temp-2843048215/rootfs
+partial_extraction: yes - the tree contains /opt/r1/envs but not /opt/r1/harness,
+  /opt/r1/locks, /opt/r1/llama, /opt/r1/VERSIONS.txt or /usr/bin/nvidia-smi; the final
+  image copies the same env3 tree unchanged, so the env3 stack is the image's env3 stack.
+sif: none claimed; the SIF build was stopped after the env3 stack was captured
+repo_bind: /work/dwong/a3_env_check_20261130/repo (deepthought)
+repo_commit: 8af98215ef10558d3aef944ba84ffe71ff260fa3
+repo_serve_sha256: be6055b3d5d777ff00304e868ee263571d3d286d014b2956d373155cfab00295
+import_result: r1.c3.serve import OK; TorchLoraLoader True; serve_file /repo/r1/c3/serve.py
+first_attempt: /work pull failed with "disk quota exceeded" (PULL_RC=255); log kept
