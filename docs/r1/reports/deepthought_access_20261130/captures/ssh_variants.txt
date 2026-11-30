@@ -1,0 +1,39 @@
+# SSH exec variant probes (compute/20261130-17, review F4)
+# Run from the Mac at 2026-11-30T16:00:18Z
+
+## ssh -4
+start=2026-11-30T16:00:18Z end=2026-11-30T16:00:30Z rc=124
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+## ssh -6
+start=2026-11-30T16:00:30Z end=2026-11-30T16:00:42Z rc=124
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+## ssh -o Compression=no
+start=2026-11-30T16:00:42Z end=2026-11-30T16:00:54Z rc=124
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+## ssh -o GSSAPIAuthentication=no -o PreferredAuthentications=publickey
+start=2026-11-30T16:00:54Z end=2026-11-30T16:01:06Z rc=124
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+## ssh -tt
+start=2026-11-30T16:01:06Z end=2026-11-30T16:01:18Z rc=124
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Connection to deepthought.etp.kit.edu closed.
+
+## ssh -n
+start=2026-11-30T16:01:18Z end=2026-11-30T16:01:30Z rc=124
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html

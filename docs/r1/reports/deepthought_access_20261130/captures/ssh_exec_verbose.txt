@@ -1,0 +1,324 @@
+debug1: OpenSSH_10.5p1, LibreSSL 3.3.6
+debug3: Running on Darwin 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:46:57 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8103 arm64
+debug3: Started with: ssh -vvv -o ControlMaster=no -o ControlPath=none -o ConnectTimeout=10 -o BatchMode=yes deepthought "/bin/echo ACCESS_PROBE"
+debug1: Reading configuration data /Users/wongdowling/.ssh/config
+debug1: /Users/wongdowling/.ssh/config line 1: Applying options for deepthought
+debug1: Reading configuration data /etc/ssh/ssh_config
+debug1: /etc/ssh/ssh_config line 21: include /etc/ssh/ssh_config.d/* matched no files
+debug1: /etc/ssh/ssh_config line 54: Applying options for *
+debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts' -> '/Users/wongdowling/.ssh/known_hosts'
+debug3: expanded UserKnownHostsFile '~/.ssh/known_hosts2' -> '/Users/wongdowling/.ssh/known_hosts2'
+debug1: Authenticator provider $SSH_SK_PROVIDER did not resolve; disabling
+debug1: no pubkey loaded from /Users/wongdowling/.ssh/id_rsa
+debug1: identity file /Users/wongdowling/.ssh/id_rsa type -1
+debug1: no identity pubkey loaded from /Users/wongdowling/.ssh/id_rsa
+debug1: no pubkey loaded from /Users/wongdowling/.ssh/id_ecdsa
+debug1: identity file /Users/wongdowling/.ssh/id_ecdsa type -1
+debug1: no identity pubkey loaded from /Users/wongdowling/.ssh/id_ecdsa
+debug1: no pubkey loaded from /Users/wongdowling/.ssh/id_ecdsa_sk
+debug1: identity file /Users/wongdowling/.ssh/id_ecdsa_sk type -1
+debug1: no identity pubkey loaded from /Users/wongdowling/.ssh/id_ecdsa_sk
+debug1: loaded pubkey from /Users/wongdowling/.ssh/id_ed25519: ED25519 SHA256:tDYAl/Xs8oqsvpNGqdNgyX8JsZwPauBPWrivkxJZ2w8
+debug1: identity file /Users/wongdowling/.ssh/id_ed25519 type 2
+debug1: no identity pubkey loaded from /Users/wongdowling/.ssh/id_ed25519
+debug1: no pubkey loaded from /Users/wongdowling/.ssh/id_ed25519_sk
+debug1: identity file /Users/wongdowling/.ssh/id_ed25519_sk type -1
+debug1: no identity pubkey loaded from /Users/wongdowling/.ssh/id_ed25519_sk
+debug1: no pubkey loaded from /Users/wongdowling/.ssh/id_mldsa44_ed25519
+debug1: identity file /Users/wongdowling/.ssh/id_mldsa44_ed25519 type -1
+debug1: no identity pubkey loaded from /Users/wongdowling/.ssh/id_mldsa44_ed25519
+debug2: resolving "deepthought.etp.kit.edu" port 22
+debug3: resolve_host: lookup deepthought.etp.kit.edu:22
+debug3: channel_clear_timeouts: clearing
+debug3: ssh_connect_direct: entering
+debug1: Connecting to deepthought.etp.kit.edu [2a00:1398:5:fe01:ec4:7aff:feaa:93b3] port 22.
+debug3: set_sock_tos: set socket 5 IPV6_TCLASS 0xb8
+debug2: fd 5 setting O_NONBLOCK
+debug1: fd 5 clearing O_NONBLOCK
+debug1: Connection established.
+debug3: timeout: 10000 ms remain after connect
+debug1: Local version string SSH-2.0-OpenSSH_10.5
+debug1: Remote protocol version 2.0, remote software version OpenSSH_8.0
+debug1: compat_banner: match: OpenSSH_8.0 pat OpenSSH* compat 0x04000000
+debug2: fd 5 setting O_NONBLOCK
+debug1: Authenticating to deepthought.etp.kit.edu:22 as 'dwong'
+debug3: record_hostkey: found key type ED25519 in file /Users/wongdowling/.ssh/known_hosts:20
+debug3: record_hostkey: found key type RSA in file /Users/wongdowling/.ssh/known_hosts:21
+debug3: record_hostkey: found key type ECDSA in file /Users/wongdowling/.ssh/known_hosts:22
+debug3: load_hostkeys_file: loaded 3 keys from deepthought.etp.kit.edu
+debug1: load_hostkeys: fopen /Users/wongdowling/.ssh/known_hosts2: No such file or directory
+debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
+debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
+debug3: order_hostkeyalgs: have matching best-preference key type ssh-ed25519-cert-v01@openssh.com, using HostkeyAlgorithms verbatim
+debug3: send packet: type 20
+debug1: SSH2_MSG_KEXINIT sent
+debug3: receive packet: type 20
+debug1: SSH2_MSG_KEXINIT received
+debug2: local client KEXINIT proposal
+debug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com
+debug2: host key algorithms: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256
+debug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+debug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+debug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+debug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+debug2: compression ctos: none,zlib@openssh.com
+debug2: compression stoc: none,zlib@openssh.com
+debug2: languages ctos: 
+debug2: languages stoc: 
+debug2: first_kex_follows 0 
+debug2: reserved 0 
+debug2: peer server KEXINIT proposal
+debug2: KEX algorithms: curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha1,diffie-hellman-group14-sha1,kex-strict-s-v00@openssh.com
+debug2: host key algorithms: rsa-sha2-512,rsa-sha2-256,ssh-rsa,ecdsa-sha2-nistp256,ssh-ed25519
+debug2: ciphers ctos: aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr,aes256-cbc,aes128-gcm@openssh.com,aes128-ctr,aes128-cbc
+debug2: ciphers stoc: aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes256-ctr,aes256-cbc,aes128-gcm@openssh.com,aes128-ctr,aes128-cbc
+debug2: MACs ctos: hmac-sha2-256-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha1,umac-128@openssh.com,hmac-sha2-512
+debug2: MACs stoc: hmac-sha2-256-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha1,umac-128@openssh.com,hmac-sha2-512
+debug2: compression ctos: none,zlib@openssh.com
+debug2: compression stoc: none,zlib@openssh.com
+debug2: languages ctos: 
+debug2: languages stoc: 
+debug2: first_kex_follows 0 
+debug2: reserved 0 
+debug3: kex_choose_conf: will use strict KEX ordering
+debug1: kex: algorithm: curve25519-sha256
+debug1: kex: host key algorithm: ssh-ed25519
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: none
+debug3: send packet: type 30
+debug1: expecting SSH2_MSG_KEX_ECDH_REPLY
+debug3: receive packet: type 31
+debug1: SSH2_MSG_KEX_ECDH_REPLY received
+debug1: Server host key: ssh-ed25519 SHA256:dWgpktXD7Ku5YIvgYhXz6b2ZumJBbbMPwsRCYJ65Ie0
+debug3: record_hostkey: found key type ED25519 in file /Users/wongdowling/.ssh/known_hosts:20
+debug3: record_hostkey: found key type RSA in file /Users/wongdowling/.ssh/known_hosts:21
+debug3: record_hostkey: found key type ECDSA in file /Users/wongdowling/.ssh/known_hosts:22
+debug3: load_hostkeys_file: loaded 3 keys from deepthought.etp.kit.edu
+debug1: load_hostkeys: fopen /Users/wongdowling/.ssh/known_hosts2: No such file or directory
+debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts: No such file or directory
+debug1: load_hostkeys: fopen /etc/ssh/ssh_known_hosts2: No such file or directory
+debug1: Host 'deepthought.etp.kit.edu' is known and matches the ED25519 host key.
+debug1: Found key in /Users/wongdowling/.ssh/known_hosts:20
+debug3: send packet: type 21
+debug1: ssh_packet_send2_wrapped: resetting send seqnr 3
+debug2: ssh_set_newkeys: mode 1
+debug1: rekey out after 134217728 blocks
+debug1: SSH2_MSG_NEWKEYS sent
+debug1: expecting SSH2_MSG_NEWKEYS
+debug3: receive packet: type 21
+debug1: ssh_packet_read_poll2: resetting read seqnr 3
+debug1: SSH2_MSG_NEWKEYS received
+debug2: ssh_set_newkeys: mode 0
+debug1: rekey in after 134217728 blocks
+debug2: KEX algorithms: mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com
+debug2: host key algorithms: ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,webauthn-sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256
+debug2: ciphers ctos: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+debug2: ciphers stoc: chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+debug2: MACs ctos: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+debug2: MACs stoc: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+debug2: compression ctos: none,zlib@openssh.com
+debug2: compression stoc: none,zlib@openssh.com
+debug2: languages ctos: 
+debug2: languages stoc: 
+debug2: first_kex_follows 0 
+debug2: reserved 0 
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+debug3: send packet: type 5
+debug3: receive packet: type 7
+debug1: SSH2_MSG_EXT_INFO received
+debug3: kex_input_ext_info: extension server-sig-algs
+debug1: kex_ext_info_client_parse: server-sig-algs=<ssh-ed25519,ssh-rsa,rsa-sha2-256,rsa-sha2-512,ssh-dss,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521>
+debug3: receive packet: type 6
+debug2: service_accept: ssh-userauth
+debug1: SSH2_MSG_SERVICE_ACCEPT received
+debug3: send packet: type 50
+debug3: receive packet: type 51
+debug1: Authentications that can continue: publickey,password
+debug3: start over, passed a different list publickey,password
+debug3: preferred publickey
+debug3: authmethod_lookup publickey
+debug3: remaining preferred: 
+debug3: authmethod_is_enabled publickey
+debug1: Next authentication method: publickey
+debug3: ssh_get_authentication_socket_path: path '/var/run/com.apple.launchd.2YQRCh9N3w/Listeners'
+debug1: get_agent_identities: bound agent to hostkey
+debug1: get_agent_identities: ssh_fetch_identitylist: agent contains no identities
+debug1: Will attempt key: /Users/wongdowling/.ssh/id_rsa 
+debug1: Will attempt key: /Users/wongdowling/.ssh/id_ecdsa 
+debug1: Will attempt key: /Users/wongdowling/.ssh/id_ecdsa_sk 
+debug1: Will attempt key: /Users/wongdowling/.ssh/id_ed25519 ED25519 SHA256:tDYAl/Xs8oqsvpNGqdNgyX8JsZwPauBPWrivkxJZ2w8
+debug1: Will attempt key: /Users/wongdowling/.ssh/id_ed25519_sk 
+debug1: Will attempt key: /Users/wongdowling/.ssh/id_mldsa44_ed25519 
+debug2: pubkey_prepare: done
+debug1: Trying private key: /Users/wongdowling/.ssh/id_rsa
+debug3: no such identity: /Users/wongdowling/.ssh/id_rsa: No such file or directory
+debug1: Trying private key: /Users/wongdowling/.ssh/id_ecdsa
+debug3: no such identity: /Users/wongdowling/.ssh/id_ecdsa: No such file or directory
+debug1: Trying private key: /Users/wongdowling/.ssh/id_ecdsa_sk
+debug3: no such identity: /Users/wongdowling/.ssh/id_ecdsa_sk: No such file or directory
+debug1: Offering public key: /Users/wongdowling/.ssh/id_ed25519 ED25519 SHA256:tDYAl/Xs8oqsvpNGqdNgyX8JsZwPauBPWrivkxJZ2w8
+debug3: send packet: type 50
+debug2: we sent a publickey packet, wait for reply
+debug3: receive packet: type 60
+debug1: Server accepts key: /Users/wongdowling/.ssh/id_ed25519 ED25519 SHA256:tDYAl/Xs8oqsvpNGqdNgyX8JsZwPauBPWrivkxJZ2w8
+debug3: sign_and_send_pubkey: using publickey with ED25519 SHA256:tDYAl/Xs8oqsvpNGqdNgyX8JsZwPauBPWrivkxJZ2w8
+debug3: sign_and_send_pubkey: signing using ssh-ed25519 SHA256:tDYAl/Xs8oqsvpNGqdNgyX8JsZwPauBPWrivkxJZ2w8
+debug3: send packet: type 50
+debug3: receive packet: type 52
+Authenticated to deepthought.etp.kit.edu ([2a00:1398:5:fe01:ec4:7aff:feaa:93b3]:22) using "publickey".
+debug2: fd 6 setting O_NONBLOCK
+debug2: fd 7 setting O_NONBLOCK
+debug3: channel 0: classify type "(null)" (no TTY) as interactive
+debug3: channel 0: classify type "session" (no TTY) as bulk
+debug1: channel 0: new session [client-session] (inactive timeout: 0)
+debug3: ssh_session2_open: channel_new: 0
+debug2: channel 0: send open
+debug3: send packet: type 90
+debug1: Requesting no-more-sessions@openssh.com
+debug3: send packet: type 80
+debug1: Entering interactive session.
+debug1: pledge: filesystem
+debug3: client_repledge: enter
+debug2: client_loop: session QoS is now interactive
+debug2: fd 5 setting TCP_NODELAY
+debug3: set_sock_tos: set socket 5 IPV6_TCLASS 0xb8
+debug3: receive packet: type 80
+debug1: client_input_global_request: rtype hostkeys-00@openssh.com want_reply 0
+debug3: client_input_hostkeys: received RSA key SHA256:38d+rZFxNmxDVtYsv/XF+BI2ydzkPGueBtPsqryjJ58
+debug3: client_input_hostkeys: received ECDSA key SHA256:8G1b0WsZCBldBUpewgcQf+0gDjTBCjSrZnWM95d4phw
+debug3: client_input_hostkeys: received ED25519 key SHA256:dWgpktXD7Ku5YIvgYhXz6b2ZumJBbbMPwsRCYJ65Ie0
+debug1: client_input_hostkeys: searching /Users/wongdowling/.ssh/known_hosts for deepthought.etp.kit.edu / (none)
+debug3: hostkeys_foreach: reading file "/Users/wongdowling/.ssh/known_hosts"
+debug3: hostkeys_find: found ssh-ed25519 key at /Users/wongdowling/.ssh/known_hosts:20
+debug3: hostkeys_find: found ssh-rsa key at /Users/wongdowling/.ssh/known_hosts:21
+debug3: hostkeys_find: found ecdsa-sha2-nistp256 key at /Users/wongdowling/.ssh/known_hosts:22
+debug1: client_input_hostkeys: searching /Users/wongdowling/.ssh/known_hosts2 for deepthought.etp.kit.edu / (none)
+debug1: client_input_hostkeys: hostkeys file /Users/wongdowling/.ssh/known_hosts2 does not exist
+debug3: client_input_hostkeys: 3 server keys: 0 new, 3 retained, 0 incomplete match. 0 to remove
+debug1: client_input_hostkeys: no new or deprecated keys from server
+debug3: client_repledge: enter
+debug3: receive packet: type 4
+debug1: Remote: /home/dwong/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug3: receive packet: type 4
+debug1: Remote: /home/dwong/.ssh/authorized_keys:1: key options: agent-forwarding port-forwarding pty user-rc x11-forwarding
+debug3: receive packet: type 91
+debug2: channel_input_open_confirmation: channel 0: callback start
+debug2: client_session2_setup: id 0
+debug1: Sending environment.
+debug3: Ignored env NVM_INC
+debug3: Ignored env rvm_use_flag
+debug3: Ignored env rvm_bin_path
+debug3: Ignored env TERM_PROGRAM
+debug3: Ignored env rvm_quiet_flag
+debug3: Ignored env NVM_CD_FLAGS
+debug3: Ignored env GEM_HOME
+debug3: Ignored env DSH_SHELL
+debug3: Ignored env rvm_gemstone_url
+debug3: Ignored env TERM
+debug3: Ignored env SHELL
+debug3: Ignored env DSH_PROFILE
+debug3: Ignored env PAPERB_COMPUTE_ROUND
+debug3: Ignored env PAPERB_COMPUTE_STATE
+debug3: Ignored env rvm_docs_type
+debug3: Ignored env TMPDIR
+debug3: Ignored env IRBRC
+debug3: Ignored env HOMEBREW_REPOSITORY
+debug3: Ignored env DSH_INSTALL_DIR
+debug3: Ignored env CONDA_SHLVL
+debug3: Ignored env TERM_PROGRAM_VERSION
+debug3: Ignored env CONDA_PROMPT_MODIFIER
+debug3: Ignored env FPATH
+debug3: Ignored env NO_COLOR
+debug3: Ignored env rvm_hook
+debug3: Ignored env TERM_SESSION_ID
+debug3: Ignored env MY_RUBY_HOME
+debug3: Ignored env USER
+debug3: Ignored env NVM_DIR
+debug3: Ignored env rvm_gemstone_package_file
+debug3: Ignored env CONDA_EXE
+debug3: Ignored env rvm_path
+debug3: Ignored env SSH_AUTH_SOCK
+debug3: Ignored env __CF_USER_TEXT_ENCODING
+debug3: Ignored env rvm_proxy
+debug3: Ignored env PAGER
+debug3: Ignored env rvm_ruby_file
+debug3: Ignored env TMUX
+debug3: Ignored env DSH_NODE_EXECUTABLE
+debug3: Ignored env _CE_CONDA
+debug3: Ignored env rvm_silent_flag
+debug3: Ignored env rvm_prefix
+debug3: Ignored env rvm_ruby_make
+debug3: Ignored env PATH
+debug3: Ignored env __CFBundleIdentifier
+debug3: Ignored env CONDA_PREFIX
+debug3: Ignored env PWD
+debug3: Ignored env DSH_SESSION_ID
+debug3: Ignored env rvm_sdk
+debug1: channel 0: setting env LANG = "en_US.UTF-8"
+debug2: channel 0: request env confirm 0
+debug3: send packet: type 98
+debug3: Ignored env PAPERB_COMPUTE_PHASE
+debug3: Ignored env DSH_PROFILE_DIR
+debug3: Ignored env XPC_FLAGS
+debug3: Ignored env TMUX_PANE
+debug3: Ignored env _CE_M
+debug3: Ignored env XPC_SERVICE_NAME
+debug3: Ignored env rvm_version
+debug3: Ignored env DSH_HOME
+debug3: Ignored env rvm_script_name
+debug3: Ignored env rvm_pretty_print_flag
+debug3: Ignored env SHLVL
+debug3: Ignored env HOME
+debug3: Ignored env rvm_ruby_mode
+debug3: Ignored env HOMEBREW_PREFIX
+debug3: Ignored env PAPERB_COMPUTE_RECORDER
+debug3: Ignored env LOGNAME
+debug3: Ignored env CONDA_PYTHON_EXE
+debug3: Ignored env rvm_alias_expanded
+debug3: Ignored env GEM_PATH
+debug3: Ignored env NVM_BIN
+debug3: Ignored env CONDA_DEFAULT_ENV
+debug3: Ignored env rvm_nightly_flag
+debug3: Ignored env rvm_ruby_make_install
+debug3: Ignored env INFOPATH
+debug3: Ignored env HOMEBREW_CELLAR
+debug3: Ignored env rvm_niceness
+debug3: Ignored env rvm_ruby_bits
+debug3: Ignored env OSLogRateLimit
+debug3: Ignored env GIT_PAGER
+debug3: Ignored env rvm_bin_flag
+debug3: Ignored env rvm_only_path_flag
+debug3: Ignored env RUBY_VERSION
+debug3: Ignored env COLORTERM
+debug3: Ignored env _
+debug1: Sending command: /bin/echo ACCESS_PROBE
+debug2: channel 0: request exec confirm 1
+debug3: send packet: type 98
+debug3: channel 0: classify type "session:command" (no TTY) as bulk
+debug2: channel_set_xtype: labeled channel 0 as session:command (inactive timeout 0)
+debug3: client_repledge: enter
+debug1: pledge: fork
+debug2: channel_input_open_confirmation: channel 0: callback done
+debug2: channel 0: open confirm rwindow 0 rmax 32768
+debug2: client_loop: session QoS is now non-interactive
+debug3: set_sock_tos: set socket 5 IPV6_TCLASS 0x00
+debug2: channel 0: rcvd adjust 2097152
+debug3: receive packet: type 99
+debug2: channel_input_status_confirm: type 99 id 0
+debug2: exec request accepted on channel 0
+debug2: channel 0: read failed rfd 6 maxlen 32768: Broken pipe
+debug2: channel 0: read failed
+debug2: chan_shutdown_read: channel 0: (i0 o0 sock -1 wfd 6 efd 8 [write])
+debug2: channel 0: input open -> drain
+debug2: channel 0: ibuf empty
+debug2: channel 0: send eof
+debug3: send packet: type 96
+debug2: channel 0: input drain -> closed
+debug3: send packet: type 1
+debug1: channel 0: free: client-session, nchannels 1
+debug3: channel 0: status: The following connections are open:
+  #0 client-session (t4 [session:command] r0 nm0 i3/0 o0/0 e[write]/0 fd -1/7/8 sock -1 cc -1 nc0 io 0x00/0x00 B)
+
+Killed by signal 15.
