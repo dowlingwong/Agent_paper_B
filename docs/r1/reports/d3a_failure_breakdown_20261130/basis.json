@@ -1,0 +1,33 @@
+{
+  "schema": "d3_worker_failure_basis/v1",
+  "threshold": 0.1853,
+  "threshold_form": "Sweep 2 append_only_summary pooled rate on the seven D.3 nodes + 5 percentage points",
+  "source": {
+    "predeclaration": "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
+    "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
+    "threshold_sheet": "sheets/D3_WORKER_FAILURE_THRESHOLD_SHEET_20261128.md (coord/coordinator)",
+    "threshold_sheet_sha256": "dec26e8b3e1937aa9f479f67281dc28a2401b7293e89c8fbb5b4507ed84a46ed",
+    "sweep2_chunk_table": "docs/r1/reports/sweep2_20261116/SWEEP2_REPORT_20261121.md",
+    "sweep2_chunk_table_sha256": "30f77a321a3127e1953f9f95052e661d4eeba64c4fd7b333455bf9ae50c41523",
+    "sweep2_rows": {
+      "digits_mlp": "chunk 759812: 360 trials, 360 successes, 0 failures",
+      "openml_breast_w": "chunk 759814: 360 trials, 272 successes, 88 failures, 2 runtime_errors",
+      "openml_climate": "chunk 759816: 360 trials, 276 successes, 84 failures, 2 runtime_errors",
+      "openml_credit_approval": "chunk 759818: 360 trials, 289 successes, 71 failures, 1 runtime_error",
+      "openml_ionosphere": "chunk 759820: 360 trials, 309 successes, 51 failures, 0 runtime_errors",
+      "openml_sonar": "chunk 759822: 360 trials, 313 successes, 47 failures, 0 runtime_errors",
+      "tabular_mlp": "chunk 759826: 360 trials, 360 successes, 0 failures"
+    },
+    "excluded": "openml_wdbc (759824: 68/360) is the pre-declared sensitivity node and is not one of the seven D.3 nodes"
+  },
+  "per_node": [
+    {"node": "digits_mlp", "failures": 0, "trials": 360},
+    {"node": "openml_breast_w", "failures": 88, "trials": 360},
+    {"node": "openml_climate", "failures": 84, "trials": 360},
+    {"node": "openml_credit_approval", "failures": 71, "trials": 360},
+    {"node": "openml_ionosphere", "failures": 51, "trials": 360},
+    {"node": "openml_sonar", "failures": 47, "trials": 360},
+    {"node": "tabular_mlp", "failures": 0, "trials": 360}
+  ],
+  "pooled": {"failures": 341, "trials": 2520, "rate": 0.13531746031746032}
+}

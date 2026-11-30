@@ -1,0 +1,50 @@
+=== chunk 8 openml_breast_w__s6202 openml_breast_w__s6202-trial-012 budget 12
+log: /data1/zli538/paperb_d3a_20261129/runs/A0__openml_breast_w__r0/campaigns/openml_breast_w__s6202/art/trial-012/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 9 openml_breast_w__s6202 openml_breast_w__s6202-trial-012 budget 12
+log: /data1/zli538/paperb_d3a_20261129/runs/A0R__openml_breast_w__r0/campaigns/openml_breast_w__s6202/art/trial-012/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 10 openml_breast_w__s6202 openml_breast_w__s6202-trial-012 budget 12
+log: /data1/zli538/paperb_d3a_20261129/runs/A1__openml_breast_w__r0/campaigns/openml_breast_w__s6202/art/trial-012/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 11 openml_breast_w__s6202 openml_breast_w__s6202-trial-012 budget 12
+log: /data1/zli538/paperb_d3a_20261129/runs/A2__openml_breast_w__r0/campaigns/openml_breast_w__s6202/art/trial-012/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 14 openml_breast_w__s6202 openml_breast_w__s6202-trial-012 budget 12
+log: /data1/zli538/paperb_d3a_20261129/runs/LADDER__openml_breast_w__r0/campaigns/openml_breast_w__s6202/art/trial-012/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 15 openml_climate__s6217 openml_climate__s6217-trial-007 budget 7
+log: /data1/zli538/paperb_d3a_20261129/runs/A0__openml_climate__r0/campaigns/openml_climate__s6217/art/trial-007/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 16 openml_climate__s6217 openml_climate__s6217-trial-007 budget 7
+log: /data1/zli538/paperb_d3a_20261129/runs/A0R__openml_climate__r0/campaigns/openml_climate__s6217/art/trial-007/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 17 openml_climate__s6210 openml_climate__s6210-trial-020 budget 20
+log: /data1/zli538/paperb_d3a_20261129/runs/A1__openml_climate__r0/campaigns/openml_climate__s6210/art/trial-020/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 17 openml_climate__s6217 openml_climate__s6217-trial-007 budget 7
+log: /data1/zli538/paperb_d3a_20261129/runs/A1__openml_climate__r0/campaigns/openml_climate__s6217/art/trial-007/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+
+=== chunk 17 openml_climate__s6218 openml_climate__s6218-trial-026 budget 26
+log: /data1/zli538/paperb_d3a_20261129/runs/A1__openml_climate__r0/campaigns/openml_climate__s6218/art/trial-026/run.log
+FAILURE_CATEGORY=runtime_error
+FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+

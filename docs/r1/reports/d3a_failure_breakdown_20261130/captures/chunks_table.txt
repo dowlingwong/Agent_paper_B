@@ -1,0 +1,23 @@
+chunk arm node charged invalid_config runtime_error failures rate% rc
+ 1 A0     digits_mlp                360   0   0   0   0.000 0
+ 2 A0R    digits_mlp                360   0   0   0   0.000 0
+ 3 A1     digits_mlp                360   0   0   0   0.000 0
+ 4 A2     digits_mlp                360   0   0   0   0.000 0
+ 5 EGATE  digits_mlp                360   0   0   0   0.000 0
+ 6 FIXR3  digits_mlp                324   0   0   0   0.000 0
+ 7 LADDER digits_mlp                360   0   0   0   0.000 0
+ 8 A0     openml_breast_w           360  94   1  95  26.389 0
+ 9 A0R    openml_breast_w           360  97   1  98  27.222 0
+10 A1     openml_breast_w           360  90   1  91  25.278 0
+11 A2     openml_breast_w           360  90   1  91  25.278 0
+12 EGATE  openml_breast_w           360   0   0   0   0.000 0
+13 FIXR3  openml_breast_w           324   0   0   0   0.000 0
+14 LADDER openml_breast_w           360  63   1  64  17.778 0
+15 A0     openml_climate            360  62   1  63  17.500 0
+16 A0R    openml_climate            360  65   1  66  18.333 0
+17 A1     openml_climate            360  61   3  64  17.778 0
+TOTAL charged=6048 invalid=622 runtime=10 failures=632 rate=10.4497%
+finalized=17 pending=32 threshold=18.53%
+PROJECTION P1_node_observed_then_basis: remaining=32 runs=11340 failures=1417.00 total=17388 failures=2049.00 rate=11.784% crosses=False
+PROJECTION P2_basis_all_remaining: remaining=32 runs=11340 failures=1493.70 total=17388 failures=2125.70 rate=12.225% crosses=False
+PROJECTION P3_pooled_observed_all_remaining: remaining=32 runs=11340 failures=1185.00 total=17388 failures=1817.00 rate=10.450% crosses=False
