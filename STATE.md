@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 07:55 CET, `main` at `64864e945`
+# State — 30 Nov 2026, 08:20 CET, `main` at `64864e945`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -129,9 +129,9 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 | Ref | Last reconciled / inspected |
 |---|---|
 | `main` | `64864e945` (07:55: V100S preflight + review merged) |
-| `coord/compute` | `cb9459d4` (760181 V100S PASS reviewed, merged; D.3a a02 20/49, 9.86 %, 11.43 GPU-h; G.5 audits-wave2 596/880) |
-| `coord/local` | `78377766` (idle) |
-| `coord/writer` | `2001a6fa` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/compute` | `44f8bb6b` (D.3a a02 21/49, 9.90 %, 12.06 GPU-h; G.5 `mlgym_cifar10` audits-wave2 787/880; no STOP) |
+| `coord/local` | `fb8505d2` (idle) |
+| `coord/writer` | `9eeb4cde` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -166,3 +166,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **07:55:** HTCondor D.3 preflight item closed: V100S route verified end to end (760181, reviewed) as capacity evidence; A100 `-167` route verified by 760178/760180 starts. No D.3 host change (rev 7 Ada). D.3a pooled rate 9.86 % at 20/49 (falling, as projected).
 
 **Process note 07:55:** the V100S merge script printed the first review verdict line (NOT ACCEPTED, F1 missing captures) and merged without gating on it; the re-check addendum ACCEPTED tip `8eee0491`, which is the merged tip, so the merge is valid. From now on the coordinator gates merges on the final verdict (last verdict line, including re-check addenda) for the exact merged tip.
+
+**08:20:** monitoring only (D.3a 21/49 9.90 %; G.5 audits-wave2 787/880). Open: Paper C signature, D.3b sidecar decision (author).
