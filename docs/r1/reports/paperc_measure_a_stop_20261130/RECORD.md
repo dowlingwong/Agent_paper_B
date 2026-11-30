@@ -193,7 +193,13 @@ audit code's validation, re-running into the same attempt tree, or editing the s
 
 ## 8. Review
 
-**PENDING** — independent review branch to be added. The reviewer must not have written this record.
+**ACCEPTED.** Independent review branch `compute-20261130-11-paperc-a-stop-review` @
+`99614a15ad80aef57621d1e52c38f26d1308c8ac`. The first review at `cc8e8f2b7` was ACCEPTED WITH MINORS
+(F1–F6); the re-check at `7db55ea7` is ACCEPTED, with F1–F6 closed. `REVIEW.md` sha256
+`dac5a4398ed4bc471cbe29353cfe0899e116b6f293717f09bdbffa2fb009550b`; re-check
+`PAPERC_MEASURE_A_STOP_REVIEW_RECHECK_20261130.md` sha256
+`bec108ada5be2f8cfe63afca22ac189b7c5b916f33cc30526a75b2ca39663ac0`. This §8 is a docs-only addition after the
+re-check; the evidence content reviewed is `7db55ea7`.
 
 ## 9. What happens next
 
