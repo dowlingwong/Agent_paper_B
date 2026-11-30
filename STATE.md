@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 15:55 CET, `main` at `09c327977`
+# State — 30 Nov 2026, 16:20 CET, `main` at `09c327977`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -130,8 +130,8 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 |---|---|
 | `main` | `09c327977` (14:55: P.4 phase-2 early label-free preflight PASS) |
 | `coord/compute` | `85a4786f` (G.5 fmnist audits-wave2 551/1040; D.3a 35/49, 11.03 %; SSH exec stalls on deepthought/Ada) |
-| `coord/local` | `c2d19da1` (idle) |
-| `coord/writer` | `8b67d7ca` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/local` | `6c2ac310` (idle) |
+| `coord/writer` | `2ba32a7d` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -219,3 +219,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **15:20:** nothing new (Compute last 14:32; G.5 fmnist audits and D.3a running). Open: C(b) reissue approval (author).
 
 **15:55:** risk to the D.3a terminal audit: SSH exec to deepthought stalls (Compute and coordinator both observed; coordinator's three `uptime` calls hung > 200 s), and deepthought co-tenant load was 25.5/40 (~14 free cores vs the ≥ 10 rule). → `compute/20261130-17` (cause on our side, detached launch, condition re-check before the chunk-49 seal). If the conditions fail, the audit waits (no time limit) and the coordinator reports.
+
+**16:20:** deepthought access still degraded: the coordinator's 14:50Z `ssh deepthought uptime` returned after 336 s (load 27.55/24.49/22.32 → ~12 free of 40), a 15:20Z retry produced nothing in 60 s. Compute is working `-17` (pane: SFTP-based watcher bootstrap). Audit window still ≥ 20:46Z.
