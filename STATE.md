@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 12:00 CET, `main` at `0b5b4b04d`
+# State — 30 Nov 2026, 12:10 CET, `main` at `449cbb15`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `0b5b4b04d` (11:45: R1-D3B-SIDECAR) |
-| `coord/compute` | `88706f6e` (Paper C (a) a01 STOP reported and recorded, review r2 ACCEPTED; D.3a a02 24/49, 11.18 %; G.5 mlgym_fmnist audits-wave1) |
+| `main` | `449cbb15` (12:10: C(a) STOP verification, deepthought2 runtime, reviews merged) |
+| `coord/compute` | `e5f9df81` (C(a) -11 seal intact, cause thread oversubscription; -12 deepthought2 runtime identical, timing 1.9–4.5 s; G.5 mlgym_fmnist audits-wave1 540/580; D.3a 27/49, 10.75 %, 15.53 GPU-h) |
 | `coord/local` | `f40c7f5e` (idle) |
-| `coord/writer` | `9e049822` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/writer` | `6e0f6888` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -197,3 +197,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 |---|---|---|---|
 | C(a) retry (a02) | deepthought2, ≤ 64 of 128 cores, one thread per worker (R1-PAPERC-A-DT2) | open whenever deepthought2 is idle enough and no Paper B job needs it (none planned there now); starts after `-15`/`-12` and the new note | any Paper B use of deepthought2; stop if this run's load exceeds 64 |
 | C(b) | workers on deepthought (one root at a time, thread-capped); proposer on Ada card 2 via the Mac two-hop (route R1) | prep continues; launch only after `-14` is published and Compute confirms both windows | deepthought: the D.3a terminal-audit window (`compute/20261130-13`) and any other Paper B audit; Ada card 2: any Paper B need — D.3a (card 7 now), the P.4 phase-2 label-free preflight and training, A3/A5 fits, D.3b |
+
+**12:10:** merged C(a) STOP verification + deepthought2 runtime with their reviews (`449cbb15`). **Process slip (again):** the 12:05 merge script's verdict grep was malformed and the merge went ahead before the final verdicts were confirmed; checked immediately after — -12 final re-check ACCEPTED at the merged tip `68c19a65`, -11 re-check ACCEPTED (review branch merged in `449cbb15`). Merges stay valid. Fix: a merge now requires a printed `FINAL VERDICT: ACCEPTED… @ <tip>` line per unit before the merge command runs. `-15` updated: 63-CPU set, 16 workers (Compute's proposal), caps in the runner; C(b) caps via its launch environment (no change to signed bindings). `local/20261130-14` full suite running.
