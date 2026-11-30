@@ -554,10 +554,17 @@ class Preflight:
                                   "keys": ["paper_commit", "schema", "sources"]},
         })
         write_json(self.cap / "preflight_record.json", self.record)
-        sums = []
-        for path in sorted(self.cap.rglob("*")):
-            if path.is_file() and path.name != "SHA256SUMS.txt":
-                sums.append(f"{sha(path)}  {path.relative_to(self.cap)}")
+        # Seal only the captures, not the cloned repositories or fixture worktrees.
+        files: list[Path] = []
+        for root in (self.cap / "cases", self.cap / "specs", self.cap / "synthetic",
+                     self.cap / "host_receipt.json", self.cap / "real_clone.json",
+                     self.cap / "preflight_record.json"):
+            if root.is_file():
+                files.append(root)
+            elif root.is_dir():
+                files.extend(path for path in root.rglob("*") if path.is_file())
+        sums = [f"{sha(path)}  {path.relative_to(self.cap)}"
+                for path in sorted(files) if path.name != "SHA256SUMS.txt"]
         (self.cap / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
         print(f"RESULT PASS cases={len(self.cases)} receipt={self.record['real_preflight_receipt_sha256']} "
               f"wall={self.record['wall_clock_s']}s", flush=True)
