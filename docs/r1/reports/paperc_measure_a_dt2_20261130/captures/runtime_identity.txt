@@ -1,0 +1,39 @@
+# deepthought2 runtime identity, 2026-11-30T10:09:53Z
+host=deepthought2
+nproc=128
+affinity=128
+load=10.72 10.90 10.58 8/9336 1064431
+free_g:
+               total        used        free      shared  buff/cache   available
+Mem:            1006          77         509           0         426         929
+df_tmp:
+/dev/mapper/almalinux-root   994893824 548793800 446100024      56% /
+/dev/mapper/almalinux-root 497479680 5985295 491494385    2% /
+df_ceph:
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073771372544 355632910336      76% /ceph
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 213688782     -     -     - /ceph
+paper_head=9f8edcc12a313fba89b58c31ead4b6b34982ff72
+paper_status=[]
+harness_head=6adf3859de66c4814fcf376eed59880fbd8eeaf7
+harness_status=[]
+runtime_sha256=fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
+signed_runtime_sha256=fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
+runtime_diff:
+identical
+top_cpu:
+    PID USER     PSR %CPU %MEM COMMAND
+4022128 lbogner  121 99.4  0.5 pt_main_thread
+2703776 bmaier     9 99.2  0.1 python
+2703839 bmaier    24 97.9  0.1 python
+1058142 fherdtw+   8 72.8  0.4 python
+1058143 fherdtw+ 109 72.6  0.0 python
+1058276 fherdtw+ 102 69.0  0.1 python
+ 847292 bmaier    21 34.7  0.1 python
+ 929008 dwong     73  8.8  0.0 htop
+ 642133 fherdtw+ 115  8.6  0.0 htop
+ 990648 mmartini  32  4.6  0.0 htop
+ 941546 root      37  3.3  0.0 kworker/u517:1-xprtiod
+ 753358 kselale   46  2.7  0.0 node
+3062478 ldamer    85  2.6  0.0 codex
+ 936354 root      36  2.4  0.0 kworker/u517:0-xprtiod
+2087272 aquiroga 107  2.3  0.0 claude

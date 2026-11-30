@@ -1,0 +1,34 @@
+{
+  "caches": {
+    "openml_credit_approval": {
+      "path": "/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness/nodes/openml_credit_approval/data_cache",
+      "sha256": {
+        "openml/openml.org/api/v1/json/data/29.gz": "0f0589d9d3bb9a837140009672845ee535598dcba9fd726b7fe17c041e6b513f",
+        "openml/openml.org/api/v1/json/data/features/29.gz": "7b1b10b60ad5f3bcc65fcaf808d35ff7f6e1e7bdee387c382b3b0f694469d971",
+        "openml/openml.org/api/v1/json/data/qualities/29.gz": "9a8734d17f1665d5e3447c346125cfa811dc1e851224e9354a9c01b1cc294d5b",
+        "openml/openml.org/data/v1/download/29/credit-approval.arff.gz": "b21f01872e3db3d90f775be77e431ccd3bfd96555ad09bcea49fcd558bb4fc4a"
+      }
+    },
+    "openml_ionosphere": {
+      "path": "/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness/nodes/openml_ionosphere/data_cache",
+      "sha256": {
+        "openml/openml.org/api/v1/json/data/59.gz": "5e35dd2b36eee55341777555bddfbe39d69f9585188df16a9a79cff68f1d336b",
+        "openml/openml.org/api/v1/json/data/features/59.gz": "23926cc034b7089f992603c5da7759b94e15efdc706080a8f1a310a0b0e10674",
+        "openml/openml.org/api/v1/json/data/qualities/59.gz": "dd2e87fcea020afd7a533e5dbbe3346f4bcffb4e9cb769a0f50595fe69fcce46",
+        "openml/openml.org/data/v1/download/59/ionosphere.arff.gz": "40b4580d51a1815c9d1bea32cc579d523ea98af8c80a06a345e192729359644e"
+      }
+    }
+  },
+  "expected_worker": {
+    "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
+    "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+    "worker_versions": {
+      "numpy": "2.4.4",
+      "pandas": "3.0.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.1"
+    }
+  },
+  "free_cpu_floor": 10
+}
