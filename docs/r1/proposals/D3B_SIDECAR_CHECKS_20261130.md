@@ -12,7 +12,8 @@ A6. This check uses published code and synthetic rows.
 
 | Check | Result at this base |
 |---|---|
-| Client path | `d3_sidecar_failures/v2` sends one loopback request and records progress while waiting. A lost connection raises `SidecarLost`. A returned error or malformed response uses the fallback and records `prior_unavailable`. A well-formed wrong digest raises `SidecarPinMismatch`. Sidecar calls add zero LLM calls. |
+| Client path | `d3_sidecar_failures/v2` sends one loopback request and logs progress until the socket first becomes readable. Transport exceptions raise `SidecarLost`. A non-200 response, invalid JSON, absent string digest or missing or nonnumeric bins on a matched digest uses the fallback and records `prior_unavailable`. A 200 JSON object with a different string digest raises `SidecarPinMismatch` before bin validation. Sidecar calls add zero LLM calls. |
+| Client gaps | A partial HTTP response can stall in header or body reads after the progress loop ends. A matching-digest reply with 12 finite but invalid probabilities, such as a vector with sum 6, reaches `Forecast` validation outside the fallback handler and raises `ValueError`. Resolve both behaviors in the reviewed deployment path under the signed transport conditions. |
 | Stage accounting | `fallback_stop` counts E1 and fresh E2 forecasts and their fallback events. Reusing the E1 forecast at E2 adds no forecast. The caller must supply A5/A6 events only, excluding infrastructure-lost attempts. It passes at exactly 1%. A rate above 1% triggers the signed STOP. |
 | A5 integration | **STOP before a real-loader smoke.** `D3SidecarRuleController._fill` delegates to `RuleController._fill`. Its `proposal_row` has node, features and optional edit only. `D3SidecarPrior` sends a prompt only if supplied. The real `TorchLoraLoader` requires `row["prompt"]` with nonempty state and proposal and returns an error without it. G9's fake loader ignores the prompt. The existing Track P loader applies softmax to raw belief logits and has no binding or application of the frozen calibration. The current client and loader therefore do not form the frozen A5 path without a reviewed wrapper. |
 | Frozen pins and health | `Pin.verify` hashes the named files. `Pin.digest` covers the base identifier and named file hashes. HTTP `/health` returns status, version and digest. The published model-pin writer names adapter, heads and manifest. That pin and health response alone leave the model configuration, served base bytes, calibration and same-job endpoint ownership unproven. |
@@ -80,7 +81,8 @@ Review anchors:
    applies the frozen calibrator once in the declared bin order and matches an
    independently loaded calibrated prediction on a synthetic view. Exercise
    no-op/duplicate handling and both E1 forecast reuse and E2 re-forecast.
-   Demonstrate zero sidecar LLM calls and verify the precise 1% fallback
+   Verify attributable progress on a partial reply and the disposition of an
+   invalid probability vector. Demonstrate zero sidecar LLM calls and verify the precise 1% fallback
    boundary, excluding infrastructure loss. Integrate with the learned G1
    wrapper, G7 outcome builder and rev 7 seed namespace check.
 2. **Compute route checks after dispatch.** For §13 item 16, record the v1
