@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 01:40 CET, `main` at `287204154`
+# State — 30 Nov 2026, 02:10 CET, `main` at `7bfa1c90`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -123,3 +123,16 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **Correction (30 Nov 01:05, coordinator):** the repeated "no startable HTCondor GPU" was wrong for GridKa. Only `c03-001-175` (A100 ×8) has `Start=false`; `c03-001-159` (V100S ×7 free), `-167` (A100, 1 free) and `-179` have job-dependent `Start` (shown as `undefined` by `-af`, misread as unstartable). Our jobs 760142/143/145/147 completed on TOpAS A100 via flocking from deepthought. ETP local (deepthought, deepthought2, portal) and NEMO2 slots are `Start=false`. V100S probe failed only because it contacted the TOpAS schedd directly. → `compute/20261130-02` (probe via flocking, D.3 single-card preflight, pool-read method). 759624/759625/760065 were removed on the author's instruction on 28 Nov (`compute/20261128-04`, record `docs/r1/reports/htcondor_cleanup_20261128/`).
 
 **Audit of canon plans + runbook (30 Nov 01:40) → cards.** Local, in order: `-01` Paper C CPU measurement notes (a)(b) for the author; `-02` post-G.5 readiness inventory (release → arms → freeze → gate → D.3b); `-03` D.3b note draft; `-04` D.3c pre-declaration draft + sidecar spec; `-05` P.4 phase-2 / A5 SFT draft; `-06` search-vs-audit diagnostic; `-07` hygiene refresh; `-08` coordination-comparison proposal. Writer: `writer/20261130-01` manuscript correction pass (runbook §3 items 1–5). Compute: GridKa route + D.3 preflight (`compute/20261130-02`), E-INT cap check (`-01`), monitoring D.3a and G.5. Not carded (blocked by order): R1-PAPERC-CORE (after the CPU measurements), D.3c and D.3b launches (after G.5 and freeze), the gate read.
+
+## Reconciliation refs (SOUL `ec63af7d`, published `d0aa33e7`; first pass 30 Nov 02:10)
+
+| Ref | Last reconciled / inspected |
+|---|---|
+| `main` | `7bfa1c90` (after this round's merges: SOUL `d0aa33e7`, Paper C CPU drafts) |
+| `coord/compute` | `600a915b` (00:44 report). Unreported pushes since: `compute-20261130-01-eint-cap-check` @ `53e426d7`, `compute-20261130-02-gridka-route` @ `64a02525` → **delivered, not reported: status unknown; owner Compute (next report)** |
+| `coord/local` | `6c165a3d` (Paper C CPU drafts delivered, merged) |
+| `coord/writer` | `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+
+**Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
+**Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
+**HTCondor (job-specific, 30 Nov):** A100 `c03-001-167`: **observed start** — job 760178 (Requirements Machine==c03-001-167, A100-PCIE-40GB, HasDocker, 1 GPU, 2100 MB) completed 00:31Z via the deepthought schedd flocking to `c03-001-140.gridka.de`; earlier receipts 760142/143/145/147 on 167/179. V100S `c03-001-159`: job 760177 `condor_q -better-analyze` at 00:49Z → 0 slots match and willing, **7 would match if drained** (requirements Machine==159, V100S) → not matchable now on this route; verification owner Compute (`compute/20261130-02`). A100 `c03-001-175`: `Start=false` (literal). ETP deepthought/deepthought2/portal and NEMO2: `Start=false` (literal). No slot is recorded as unstartable from `Start=undefined` alone.
