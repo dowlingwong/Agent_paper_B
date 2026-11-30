@@ -17,11 +17,13 @@ workers: <pending: operator-confirmed count, 1–16>
 signed_by: <pending: author>
 ```
 
-The paper pin is the exact reviewed executable commit, merged at `b961fc1be`.
-Stage the clean Sweep 1 harness `6adf3859de66c4814fcf376eed59880fbd8eeaf7`.
-For the separate published provenance checkout, use the authenticated Sweep 1
-collection at `ccb47128aad82e331f79df4a893dbc1ee7e42f51`, as classified and preserved on
-current `main` by R1-SWEEP1-CLASSIFY. Verify the original
+Detach `$PAPER` at the exact reviewed executable commit in the key block,
+merged at `b961fc1be`. Stage the clean Sweep 1 harness
+`6adf3859de66c4814fcf376eed59880fbd8eeaf7`. Set `$PUBLISHED` to a
+separate checkout of current published `main` with a freshly fetched
+`origin/main`. R1-SWEEP1-CLASSIFY preserves the authenticated collection
+there. Its historical manifests record the original paper launch pin
+`ccb47128aad82e331f79df4a893dbc1ee7e42f51`. Verify the original
 [index](../../../results/r1/pilot/C3_sweep_index_20261028T033315Z.json) SHA-256
 `812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab` and
 [classification sidecar](../../../results/r1/evidence/C3_sweep_classification_20261028.json)
@@ -61,13 +63,21 @@ receipt took 22m 44s with 16 workers. Linear scaling gives about 24 minutes and 
 conservative reservation of about 6.5 worker-slot hours, before staging and any
 node-mix difference. Its 16 GiB scratch floor is a starting estimate. Compute
 must confirm actual free scratch, output space and file-count reserve before
-signature. Bind both OpenML cache paths and complete relative-file SHA-256 maps in
-the runtime JSON with `free_cpu_floor: 10`.
+signature. In the runtime JSON record `free_cpu_floor: 10` and
+`expected_worker` with the approved worker-runtime fingerprint.
+The `caches` object has exactly `openml_credit_approval` and
+`openml_ionosphere`. Each entry has the staging `path` and the
+`sha256` map from every relative file path to its SHA-256.
 
-From the pinned code checkout, reproduce `PLAN` against the separate published
-checkout using `prepare --paper "$PUBLISHED" --out "$PLAN"`. After the coordinator
-publishes `docs/r1/authorizations/paperc_measure_a_20261127.md` and binds its SHA-256
-in R1-PAPERC-MEASURE-A-LAUNCH, refresh published refs and use fresh paths.
+From the pinned code checkout, reproduce `$PLAN` against published inputs.
+
+```sh
+PYTHONPATH=paperC/src python -m paperc.incumbent_audits prepare --paper "$PUBLISHED" --out "$PLAN"
+```
+
+After the coordinator publishes
+`docs/r1/authorizations/paperc_measure_a_20261127.md` and binds its SHA-256 in
+R1-PAPERC-MEASURE-A-LAUNCH, refresh published refs and use fresh paths.
 
 ```sh
 PYTHONPATH=paperC/src python -m paperc.incumbent_audits run --paper "$PAPER" \
