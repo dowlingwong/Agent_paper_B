@@ -1,200 +1,196 @@
-# GPU pool read 2026-11-30T00:53:15Z host=deepthought user=dwong pool=c03-001-140.gridka.de
+# GPU pool read 2026-11-30T00:58:15Z host=deepthought user=dwong pool=c03-001-140.gridka.de
 
 ## Per-machine GPU summary
-machine | gpu_models | machine_gpus | pslots | unclaimed_pslots | advertised_unclaimed_gpus | cpus | memory_mb | states
----|---|---:|---:|---:|---:|---:|---:|---
-c03-001-159.gridka.de | Tesla V100S-PCIE-32GB | 8 | 7 | 7 | 49 | 19 | 147334 | Claimed/Busy,Claimed/Suspended,Preempting/Vacating,Unclaimed/Idle
-c03-001-167.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 1 | 1 | 0 | 7 | 1031342 | Claimed/Busy,Claimed/Suspended,Unclaimed/Idle
-c03-001-175.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 1 | 1 | 8 | 192 | 1031344 | Unclaimed/Idle
-c03-001-179.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 1 | 1 | 0 | 8 | 1031341 | Claimed/Busy,Claimed/Suspended,Unclaimed/Idle
+machine | gpu_models | machine_gpus | free_gpus | pslots | unclaimed_pslots | advertised_pslot_gpus | cpus | memory_mb | states
+---|---|---:|---:|---:|---:|---:|---:|---:|---
+c03-001-159.gridka.de | Tesla V100S-PCIE-32GB | 7 | 7 | 7 | 7 | 49 | 14 | 147334 | Claimed/Busy,Preempting/Vacating,Unclaimed/Idle
+c03-001-167.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 0 | 1 | 1 | 0 | 0 | 1031342 | Claimed/Busy,Claimed/Suspended,Unclaimed/Idle
+c03-001-175.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 8 | 1 | 1 | 8 | 192 | 1031344 | Unclaimed/Idle
+c03-001-179.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 0 | 1 | 1 | 0 | 0 | 1031341 | Claimed/Busy,Claimed/Suspended,Unclaimed/Idle
 
-Note: `machine_gpus` is the machine's `TotalGPUs` divided by its partitionable-slot count (the pslot field is a partition view); `advertised_unclaimed_gpus` sums the partitionable slots' `GPUs` field and is a partition view, not an additive free-GPU count. The pool's own job analysis below is authoritative for a concrete job.
+Note: `machine_gpus` is the unique `DetectedGPUs` count; `free_gpus` is the largest unclaimed/idle partitionable slot's `GPUs` field (a partition view, not an additive count). `advertised_pslot_gpus` sums the pslot views and is shown only to expose the overcount. The pool's own job analysis below is authoritative for a concrete job.
 
-## Per-slot admission expressions (raw; job-dependent, `undefined` is not false)
-### slot1@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=13 memory=109446
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+## Per-slot raw admission expressions (full; job-dependent, `undefined` is not false)
+### slot1@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_6@c03-001-159.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot2@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=19 memory=124806
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot2@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot2_6@c03-001-159.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
-Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot2_6@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
+Start: 
+Requirements: False
+WithinResourceLimits: 
 ### slot3@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot3_1@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
-Start: 
-Requirements: False
-WithinResourceLimits: 
-### slot4@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=15 memory=92806
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot3_1@c03-001-159.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot4@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=90246
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot4_1@c03-001-159.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot5@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot5_6@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot5_1@c03-001-159.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot6@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot6_11@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
 Start: 
 Requirements: False
 WithinResourceLimits: 
-### slot6@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=19 memory=124806
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+### slot7@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot6_11@c03-001-159.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot7_1@c03-001-159.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 2 * (My.GPUs)) && ifthenelse(IsUndefined(Target.RequestGPUs),true,Target.RequestGPUs is 1))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot7@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=15 memory=114566
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUMemoryMB isnt undefined,TARGET.RequestGPUMemoryMB <= MY.GPUMemoryMB,MY.ConsumptionGPUMemoryMB <= MY.GPUMemoryMB) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot1@c03-001-167.gridka.de state=Unclaimed/Idle gpus=0 cpus=0 memory=519470
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot7_3@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
-Start: 
-Requirements: False
-WithinResourceLimits: 
-### slot1@c03-001-167.gridka.de state=Unclaimed/Idle gpus=0 cpus=7 memory=537390
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
-Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_1@c03-001-167.gridka.de state=Claimed/Busy gpus=2 cpus=4 memory=10368
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot1_20@c03-001-167.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot1_2@c03-001-167.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot1_2@c03-001-167.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
-Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_3@c03-001-167.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_5@c03-001-167.gridka.de state=Claimed/Busy gpus=2 cpus=4 memory=10368
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot1_6@c03-001-167.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_8@c03-001-167.gridka.de state=Claimed/Busy gpus=1 cpus=1 memory=16512
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1@c03-001-175.gridka.de state=Unclaimed/Idle gpus=8 cpus=192 memory=1031344
 Start: False
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot1@c03-001-179.gridka.de state=Unclaimed/Idle gpus=0 cpus=8 memory=526125
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot1@c03-001-179.gridka.de state=Unclaimed/Idle gpus=0 cpus=0 memory=505645
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_12@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
-### slot1_15@c03-001-179.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+### slot1_13@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_1@c03-001-179.gridka.de state=Claimed/Busy gpus=2 cpus=4 memory=10368
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_4@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_6@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_7@c03-001-179.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
 ### slot1_8@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
-Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThenElse(regexp("e.p\\.kit\\.edu",Target.GlobalJobId,"i"),Target.RemoteJob is true,true) && ifThenElse(TARGET.RequestGPUs isnt undefined,(My.Cpus - Target.RequestCPUs) >= (My.GPUs - Target.RequestGPUs),(My.Cpus - Target.RequestCPUs) >= 16 * (My.GPUs)))/
 Requirements: /Expr(Start && (WithinResourceLimits))/
-WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk isnt undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs isnt undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory isnt undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory)))/
+
+pool_read_20261130.sh: line 89: undefined: command not found
+## Evaluated admission values (an evaluated  is job-dependent, not false)
+Machine               Name                           State      Activity  Start Requirements WithinResourceLimits
+c03-001-159.gridka.de slot1@c03-001-159.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-159.gridka.de slot1_6@c03-001-159.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-159.gridka.de slot2@c03-001-159.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-159.gridka.de slot2_6@c03-001-159.gridka.de  Preempting Vacating  undefined false        undefined           
+c03-001-159.gridka.de slot3@c03-001-159.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-159.gridka.de slot3_1@c03-001-159.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-159.gridka.de slot4@c03-001-159.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-159.gridka.de slot4_1@c03-001-159.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-159.gridka.de slot5@c03-001-159.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-159.gridka.de slot5_1@c03-001-159.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-159.gridka.de slot6@c03-001-159.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-159.gridka.de slot6_11@c03-001-159.gridka.de Preempting Vacating  undefined false        undefined           
+c03-001-159.gridka.de slot7@c03-001-159.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-159.gridka.de slot7_1@c03-001-159.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-167.gridka.de slot1@c03-001-167.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  Claimed    Suspended undefined error        error               
+c03-001-167.gridka.de slot1_3@c03-001-167.gridka.de  Claimed    Suspended undefined error        error               
+c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-167.gridka.de slot1_6@c03-001-167.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-175.gridka.de slot1@c03-001-175.gridka.de    Unclaimed  Idle      false     false        error               
+c03-001-179.gridka.de slot1@c03-001-179.gridka.de    Unclaimed  Idle      undefined error        error               
+c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-179.gridka.de slot1_7@c03-001-179.gridka.de  Claimed    Suspended undefined error        error               
+c03-001-179.gridka.de slot1_8@c03-001-179.gridka.de  Claimed    Busy      undefined error        error               
+c03-001-179.gridka.de slot1_12@c03-001-179.gridka.de Claimed    Busy      undefined error        error               
+c03-001-179.gridka.de slot1_13@c03-001-179.gridka.de Claimed    Busy      undefined error        error               
 
 ## Job observations and pool-aware analysis
 ### job 760177
 ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
-760177    0      1         undefined  undefined    undefined    
-observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+observed_match=COMPLETED (condor_history JobStatus 4; see the history line below)
 ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
+760177    4         0        GPU-d253f763 slot5_1@c03-001-159.gridka.de
 --- condor_q -better-analyze -pool c03-001-140.gridka.de ---
-    RequestDisk = 2000000 (kb)
-    RequestGPUs = 1
-    RequestMemory = 2100 (mb)
-
-The Requirements expression for job 760177.000 reduces to these conditions:
-
-         Slots      If    
-Step   Matched   Drained  Condition
------ --------- --------- ---------
-[0]           7         7  TARGET.Machine is "c03-001-159.gridka.de"
-[1]           7         7  TARGET.GPUs_DeviceName is "Tesla V100S-PCIE-32GB"
 
 
-760177.000:  Run analysis summary ignoring user priority.  Of 18 slots on 12 machines,
-     11 slots are rejected by your job's requirements
-      0 slots reject your job because of their own requirements
-      0 slots match and are willing to run your job
-      7 slots would match if drained
-
-No successful match recorded.
-Last failed match: Mon Nov 30 01:53:19 2026 from etprain.etp.kit.edu
-Reason for last match failure: no match found
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?...
 
 ### job 760179
 ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
-760179    0      1         undefined  undefined    undefined    
-observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+observed_match=COMPLETED (condor_history JobStatus 4; see the history line below)
 ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
+760179    4         0        GPU-d253f763 slot5_1@c03-001-159.gridka.de
 --- condor_q -better-analyze -pool c03-001-140.gridka.de ---
 
-    RequestDisk = 2000000 (kb)
-    RequestGPUs = 1
-    RequestMemory = 2100 (mb)
 
-The Requirements expression for job 760179.000 reduces to these conditions:
-
-         Slots      If    
-Step   Matched   Drained  Condition
------ --------- --------- ---------
-[0]           7         7  TARGET.GPUs_DeviceName is "Tesla V100S-PCIE-32GB"
-
-
-760179.000:  Run analysis summary ignoring user priority.  Of 18 slots on 12 machines,
-     11 slots are rejected by your job's requirements
-      0 slots reject your job because of their own requirements
-      0 slots match and are willing to run your job
-      7 slots would match if drained
-
-No successful match recorded.
-Last failed match: Mon Nov 30 01:53:39 2026 from c03-001-140.gridka.de
-Reason for last match failure: no match found
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?...
 
 ### job 760180
 ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
 760180    0      1         undefined  undefined    undefined    
-observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+observed_match=NONE (no RemoteHost at 2026-11-30T00:58:15Z; see the pool analysis below)
 ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
 --- condor_q -better-analyze -pool c03-001-140.gridka.de ---
     RequestGPUs = 1
@@ -206,8 +202,8 @@ The Requirements expression for job 760180.000 reduces to these conditions:
 Step   Matched   Drained  Condition
 ----- --------- --------- ---------
 [0]           1         1  TARGET.Machine is "c03-001-167.gridka.de"
-[17]          9         7  TARGET.GPUs >= RequestGPUs
-[18]          0         1  [0] && [17]
+[15]         15         9  TARGET.Cpus >= RequestCpus
+[16]          0         1  [0] && [15]
 
 
 760180.000:  Run analysis summary ignoring user priority.  Of 18 slots on 12 machines,
@@ -217,12 +213,12 @@ Step   Matched   Drained  Condition
       1 slots would match if drained
 
 No successful match recorded.
-Last failed match: Mon Nov 30 01:53:49 2026 from etprain.etp.kit.edu
+Last failed match: Mon Nov 30 01:58:49 2026 from etprain.etp.kit.edu
 Reason for last match failure: no match found
 
 ### job 760178
 ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
-observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+observed_match=COMPLETED (condor_history JobStatus 4; see the history line below)
 ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
 760178    4         0        GPU-2bf0c296 slot1_6@c03-001-167.gridka.de
 --- condor_q -better-analyze -pool c03-001-140.gridka.de ---
@@ -233,32 +229,33 @@ ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
 ## Requirement-level matches for the two GridKa GPU classes (probe shape)
 ### Tesla V100S-PCIE-32GB (>= 1 CPU, >= 2048 MB, docker+file-transfer)
 Machine               Name                           Cpus GPUs Memory State      Activity
-c03-001-159.gridka.de slot1@c03-001-159.gridka.de    13   7    109446 Unclaimed  Idle    
+c03-001-159.gridka.de slot1@c03-001-159.gridka.de    14   7    112006 Unclaimed  Idle    
 c03-001-159.gridka.de slot1_6@c03-001-159.gridka.de  8    1    22528  Claimed    Busy    
-c03-001-159.gridka.de slot2@c03-001-159.gridka.de    19   7    124806 Unclaimed  Idle    
+c03-001-159.gridka.de slot2@c03-001-159.gridka.de    14   7    112006 Unclaimed  Idle    
 c03-001-159.gridka.de slot2_6@c03-001-159.gridka.de  8    1    22528  Preempting Vacating
-c03-001-159.gridka.de slot3@c03-001-159.gridka.de    27   8    147334 Unclaimed  Idle    
-c03-001-159.gridka.de slot4@c03-001-159.gridka.de    15   7    92806  Unclaimed  Idle    
+c03-001-159.gridka.de slot3@c03-001-159.gridka.de    14   7    112006 Unclaimed  Idle    
+c03-001-159.gridka.de slot3_1@c03-001-159.gridka.de  8    1    22528  Claimed    Busy    
+c03-001-159.gridka.de slot4@c03-001-159.gridka.de    14   7    90246  Unclaimed  Idle    
 c03-001-159.gridka.de slot4_1@c03-001-159.gridka.de  8    1    22528  Claimed    Busy    
-c03-001-159.gridka.de slot5@c03-001-159.gridka.de    19   7    124806 Unclaimed  Idle    
-c03-001-159.gridka.de slot5_6@c03-001-159.gridka.de  8    1    22528  Preempting Vacating
-c03-001-159.gridka.de slot6@c03-001-159.gridka.de    19   7    124806 Unclaimed  Idle    
+c03-001-159.gridka.de slot5@c03-001-159.gridka.de    14   7    112006 Unclaimed  Idle    
+c03-001-159.gridka.de slot5_1@c03-001-159.gridka.de  8    1    22528  Claimed    Busy    
+c03-001-159.gridka.de slot6@c03-001-159.gridka.de    14   7    112006 Unclaimed  Idle    
 c03-001-159.gridka.de slot6_11@c03-001-159.gridka.de 8    1    22528  Preempting Vacating
-c03-001-159.gridka.de slot7@c03-001-159.gridka.de    18   7    122246 Unclaimed  Idle    
-c03-001-159.gridka.de slot7_3@c03-001-159.gridka.de  8    1    22528  Preempting Vacating
+c03-001-159.gridka.de slot7@c03-001-159.gridka.de    14   7    112006 Unclaimed  Idle    
+c03-001-159.gridka.de slot7_1@c03-001-159.gridka.de  8    1    22528  Claimed    Busy    
 ### NVIDIA A100-PCIE-40GB (>= 1 CPU, >= 2048 MB, docker+file-transfer)
 Machine               Name                           Cpus GPUs Memory  State     Activity 
 c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de  4    2    10368   Claimed   Busy     
-c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  8    1    22528   Claimed   Busy     
+c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  8    1    22528   Claimed   Suspended
 c03-001-167.gridka.de slot1_3@c03-001-167.gridka.de  8    1    22528   Claimed   Suspended
 c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de  4    2    10368   Claimed   Busy     
+c03-001-167.gridka.de slot1_6@c03-001-167.gridka.de  8    1    22528   Claimed   Busy     
 c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de  1    1    16512   Claimed   Busy     
-c03-001-167.gridka.de slot1_20@c03-001-167.gridka.de 8    1    22528   Claimed   Suspended
 c03-001-175.gridka.de slot1@c03-001-175.gridka.de    192  8    1031344 Unclaimed Idle     
-c03-001-179.gridka.de slot1@c03-001-179.gridka.de    16   1    548653  Unclaimed Idle     
 c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de  4    2    10368   Claimed   Busy     
-c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  8    1    22528   Claimed   Busy     
+c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  8    1    22528   Claimed   Suspended
 c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de  8    1    22528   Claimed   Busy     
 c03-001-179.gridka.de slot1_7@c03-001-179.gridka.de  8    1    22528   Claimed   Suspended
 c03-001-179.gridka.de slot1_8@c03-001-179.gridka.de  8    1    22528   Claimed   Busy     
 c03-001-179.gridka.de slot1_12@c03-001-179.gridka.de 8    1    22528   Claimed   Busy     
+c03-001-179.gridka.de slot1_13@c03-001-179.gridka.de 8    1    22528   Claimed   Busy     
