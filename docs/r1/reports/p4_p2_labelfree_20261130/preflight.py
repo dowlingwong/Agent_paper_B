@@ -142,7 +142,8 @@ class Preflight:
         self.args = args
         self.code = args.code
         self.cap = Path(args.cap).resolve()
-        self.python = Path(args.python).resolve()
+        # Keep the venv shim path: resolving its symlink would bypass the venv.
+        self.python = Path(args.python)
         self.harness = Path(args.harness).resolve()
         self.gpu_index = args.gpu_index
         self.gpu_uuid = args.gpu_uuid
@@ -346,10 +347,13 @@ class Preflight:
         except BlockingIOError:
             raise SystemExit(f"STOP: card lease busy: {self.lock_path}")
 
+        probe_env = {key: value for key, value in os.environ.items()
+                     if not key.startswith("PYTHON") and key not in {"VIRTUAL_ENV", "CONDA_PREFIX"}}
         py_version = run([str(self.python), "-c",
                           "import sys, numpy, torch, transformers; "
                           "print(sys.version.split()[0]); "
-                          "print(numpy.__version__, torch.__version__, transformers.__version__)"])
+                          "print(numpy.__version__, torch.__version__, transformers.__version__)"],
+                         env=probe_env)
         if py_version.returncode:
             raise SystemExit(f"STOP: runtime probe failed: {py_version.stderr.strip()[:300]}")
         versions = py_version.stdout.strip().splitlines()
