@@ -149,7 +149,6 @@ def test_stage_only_audit_inputs_and_refuse_transit_tampering(tmp_path, staging_
     staged = tmp_path / "staged"
     data, digest = admission(chunk)
     launcher._staging(source, capture, staged, manifest, data, digest)
-    launcher._check_transfer(staged)
     groups, _ = launcher._inputs(staged, manifest, digest)
     with pytest.raises(g6.AuditStop, match="independent-review handoff"):
         launcher._inputs(staged, manifest, "0" * 64)
@@ -159,8 +158,21 @@ def test_stage_only_audit_inputs_and_refuse_transit_tampering(tmp_path, staging_
     assert not (staged_case.source / "events.jsonl").exists()
     assert (staged_case.source / "keeps/keep-7.json").is_file()
     (staged_case.source / "snapshots/final.json").write_text("{}")
-    with pytest.raises(g6.AuditStop, match="transfer seal differs"):
-        launcher._check_transfer(staged)
+    with pytest.raises(g6.AuditStop, match="source seal differs"):
+        launcher._inputs(staged, manifest, digest)
+
+
+def test_transfer_rejects_extra_keep_absent_from_original_seal(tmp_path, staging_fixture):
+    source, capture, chunk, _, manifest = staging_fixture
+    staged = tmp_path / "staged"
+    data, digest = admission(chunk)
+    launcher._staging(source, capture, staged, manifest, data, digest)
+    bad_keep = staged / chunk.name / "campaigns" / f"{NODE}__s6201" / "keeps" / "keep-6.json"
+    bad_keep.write_text("this data must not be read")
+    (staged / launcher.SEAL).rename(tmp_path / "original.SHA256SUMS")
+    launcher._seal(staged)
+    with pytest.raises(g6.AuditStop, match="exact G1 and admission artifact roster"):
+        launcher._inputs(staged, manifest, digest)
 
 
 def test_incomplete_chunk_exit_refuses_and_seals_stop(tmp_path, staging_fixture):

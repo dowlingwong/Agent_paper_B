@@ -37,6 +37,11 @@ PREDECL_SHA = "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af"
 MANIFEST = "docs/r1/reports/d3a_launch_binding_20261129/manifest.json"
 MANIFEST_SHA = "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577"
 ADDENDUM = "docs/r1/authorizations/d3a_audit_20261130.md"
+ADDENDUM_ROW = "R1-D3A-TERMINAL-AUDIT"
+P11_PINS = {
+    "r1/c3/d3_analysis.py": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb",
+    "r1/tests/test_d3_analysis.py": "704b599d17fa7241e75324f4a179cf09aae5ec280fcdda4f39dc7746c43f5229",
+}
 REVIEW = "docs/r1/reviews/D3A_G6_AUDIT_LAUNCHER_REVIEW_20261130.md"
 HOST, CPUS, WORKERS, FREE_CPUS = "deepthought", 40, 16, 10
 THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS")
@@ -181,7 +186,8 @@ def _chunk(root, arm, node, repetition, manifest, copy_to=None):
             path = copy_to / label / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    return cases, _sha(seal)
+    seal_sha = _sha(seal)
+    return cases, {f"{label}/{name}": sums[name] for name in selected} | {f"{label}/{SEAL}": seal_sha}
 
 
 def _validate_case(case, selected):
@@ -228,15 +234,17 @@ def _validate_case(case, selected):
 
 def _roster(root, manifest, copy_to=None):
     groups = {}
-    seals = {}
+    seals, transfer = {}, {}
     for arm in design.ARMS_D3A:
         group = []
         for node in design.NODES:
-            cases, seal = _chunk(root, arm, node, 0, manifest, copy_to)
+            cases, files = _chunk(root, arm, node, 0, manifest, copy_to)
             group.extend(cases)
-            seals[f"{arm}__{node}__r0"] = seal
+            name = f"{arm}__{node}__r0"
+            seals[name] = files[f"{name}/{SEAL}"]
+            transfer.update(files)
         groups[("a", arm, 0)] = sorted(group, key=lambda case: case.instance)
-    return groups, seals
+    return groups, seals, transfer
 
 
 def _seal(root):
@@ -290,11 +298,15 @@ def _stage_record(groups, seals, completion, admission, admission_digest):
 
 
 def _inputs(path, manifest, admission_digest):
-    record = json.loads(_bytes(path, STAGE_RECORD))
+    record_data = _bytes(path, STAGE_RECORD)
+    record = json.loads(record_data)
     completion = _completion(path / "a02")
-    groups, seals = _roster(path, manifest)
+    groups, seals, transfer = _roster(path, manifest)
     expected = _stage_record(groups, seals, completion, _bytes(path, ADMISSION), admission_digest)
     _check(record == expected, "the staging receipt does not bind the complete snapshot roster")
+    transfer.update({f"a02/{name}": digest for name, digest in completion.items()})
+    transfer.update({STAGE_RECORD: _sha(record_data), ADMISSION: admission_digest})
+    _check_transfer(path, transfer)
     return groups, record
 
 
@@ -326,7 +338,7 @@ def _staging(source, capture, out, manifest, admission, admission_digest):
     out.mkdir()
     try:
         completion = _completion(capture, out / "a02")
-        groups, seals = _roster(source, manifest, copy_to=out)
+        groups, seals, _ = _roster(source, manifest, copy_to=out)
         record = _stage_record(groups, seals, completion, admission, admission_digest)
         (out / ADMISSION).write_bytes(admission)
         _write(out / STAGE_RECORD, record)
@@ -337,17 +349,15 @@ def _staging(source, capture, out, manifest, admission, admission_digest):
     return _seal(out)
 
 
-def _check_transfer(root):
+def _check_transfer(root, expected):
     sums = _entries(_bytes(root, SEAL))
-    _check(STAGE_RECORD in sums and "STOP.json" not in sums, "staging has no complete seal")
+    _check(sums == expected, "transfer seal differs from the exact G1 and admission artifact roster")
     actual = set()
     for path in root.rglob("*"):
         _check(not path.is_symlink(), f"{path}: symlink in staged roster")
-        if path.is_file() and path != root / SEAL:
-            name = path.relative_to(root).as_posix()
-            actual.add(name)
-            _check(_sha(_bytes(root, name)) == sums.get(name), f"{name}: transfer seal differs")
-    _check(actual == set(sums), "transfer seal lists missing files")
+        if not path.is_dir() and path != root / SEAL:
+            actual.add(path.relative_to(root).as_posix())
+    _check(actual == set(expected), "staged tree contains missing or unsealed files")
 
 
 def _cache_stager(node, basis):
@@ -517,17 +527,29 @@ def _authority(root):
            "campaign note or frozen pre-declaration pin mismatch")
     match = re.search(r"^\x60\x60\x60text\n(.*?)^\x60\x60\x60$", files[ADDENDUM].decode(), re.MULTILINE | re.DOTALL)
     _check(match is not None, "published audit addendum lacks the key block")
-    fields = dict(line.split(": ", 1) for line in match[1].splitlines())
+    pairs = [line.split(": ", 1) for line in match[1].splitlines()]
+    fields = dict(pairs)
+    _check(len(fields) == len(pairs), "duplicate audit authority key")
     code = fields.get("audit_code_commit", "")
     _check(re.fullmatch(r"[0-9a-f]{40}", code) is not None, "audit code pin is not a commit SHA")
     expected = {"approved": "true", "label": "EVIDENCE", "phase": "d3a_terminal_audit",
                 "run_id": RUN_ID, "campaign_paper_commit": CAMPAIGN_PAPER,
                 "campaign_note_sha256": CAMPAIGN_NOTE_SHA, "predeclaration_sha256": PREDECL_SHA,
                 "review_path": REVIEW}
-    _check(all(fields.get(key) == value for key, value in expected.items()), "audit addendum is unapproved or misbound")
+    signed_by = fields.get("signed_by", "").strip()
+    _check(all(fields.get(key) == value for key, value in expected.items())
+           and bool(signed_by) and not signed_by.startswith("<"),
+           "audit addendum is unapproved, unsigned or misbound")
+    plan = files["docs/r1/PLAN.md"].decode().split("\n## 10. ", 1)[1].split("\n## 11. ", 1)[0]
+    rows = [line for line in plan.splitlines() if line.startswith(f"| {ADDENDUM_ROW} | ")]
+    _check(len(rows) == 1 and all(f"`{pin}`" in rows[0] for pin in (ADDENDUM, _sha(files[ADDENDUM]), code)),
+           "published PLAN §10 does not bind the signed audit addendum and code")
     _git(root, "merge-base", "--is-ancestor", CAMPAIGN_PAPER, code)
     provenance = sweep_audit.evidence_paper_provenance(root, code, REVIEW)
     _check(provenance["published_main"] == main, "published main changed during authority checks")
+    _check(fields.get("audit_review_sha256") == provenance["review_sha256"], "audit review digest differs")
+    for name, digest in P11_PINS.items():
+        _check(_sha(_bytes(root, name)) == digest, f"{name}: frozen P11 pin differs")
     return {**provenance, "authority_sha256": {name: _sha(data) for name, data in files.items()}}
 
 
@@ -588,7 +610,6 @@ def _execute(staged, out, scratch, admission_digest):
         sigmas = {node: nodes[node]["sigma_node"] for node in design.NODES}
         _check(all(type(sigma) in (int, float) and math.isfinite(sigma) and sigma > 0 for sigma in sigmas.values()),
                "G2 sigma_node is invalid")
-        _check_transfer(staged)
         groups, stage_record = _inputs(staged, data, admission_digest)
         runtime = _runtime(REPO, manifest)
         scratch.mkdir()
