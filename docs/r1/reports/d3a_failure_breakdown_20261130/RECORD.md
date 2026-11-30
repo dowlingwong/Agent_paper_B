@@ -23,8 +23,16 @@ Fixed by the card, the frozen revision 7 §10 and the existing monitor:
   `execution_status == "failed"` and `failure_category` in
   `{"invalid_config", "runtime_error"}`, deduplicated within a campaign by
   `(campaign_id, budget_index)`.
-- **Not charged**: `proposal_precondition_failed` records (precheck rejections).
-  `degraded_metric` records are discarded trials inside charged runs, not failures.
+- **Not charged**: `proposal_precondition_failed` records (75 precheck rejections) and
+  the 397 control-plane skip records (`execution_status="failed"`,
+  `failure_category=null`, `worker_mode="control_plane"`, `decision="skipped"`, wall 0);
+  both are outside the charged worker-run denominator. `degraded_metric` records are
+  discarded trials inside charged runs, not failures.
+- **Replicate schema**: the EGATE/FIXR3 `runs.jsonl` uses the G1 replicate ledger
+  (`campaign_kind="replicate"`, `success`/`failure_class`, `role`/`j`/`step`, no
+  `execution_status`). The classifier branches on `success` for that schema and counts a
+  failed replicate run, as rev 7 §10 requires. In this snapshot all 1,368 replicate
+  records are `success=true`, so the replicate contribution is zero.
 - **STOP**: the pooled stage worker-failure rate above **18.53 %**
   (R1-D3-REV5: Sweep 2 `append_only_summary` 341/2,520 = 13.53 % on the seven D.3
   nodes + 5 pp; frozen revision 7 §10).
@@ -59,9 +67,11 @@ unadmitted runtime errors**.
 | **total** | | | **6,048** | **622** | **10** | **632** | **10.4497** |
 
 Chunk 18 (`A2__openml_climate__r0`) started at `04:36:29Z` and had no `summary.json`
-at the snapshot, so it is pending and excluded. FIXR3 chunks charge 324 runs because
-they end at `no_fundable_candidate` after 18 charged runs per campaign; every other
-finalized chunk charged 360.
+at the snapshot, so it is pending and excluded. It finalized after this snapshot
+(`summary.json` observed at the ~05:40Z re-run); the next monitor report starts from
+18/49, while this record and its captures remain the `--max-chunk 17` snapshot. FIXR3
+chunks charge 324 runs because they end at `no_fundable_candidate` after 18 charged runs
+per campaign; every other finalized chunk charged 360.
 
 ## Per node against the revision 7 basis
 
@@ -92,7 +102,9 @@ not one of the seven D.3 nodes.
 Failures are concentrated rather than uniform: the finalized `digits_mlp` chunks have
 zero, and on both openml nodes the A0/A0R/A1/A2 (and LADDER on `openml_breast_w`)
 chunks carry the failures, while **EGATE and FIXR3 have zero charged failures** in
-their finalized chunks. This is a property of the arm/node mix so far, not a new STOP.
+their finalized chunks. Both replicate arms are checked on their own `success` field
+(1,368/1,368 true), so this zero is established, not assumed from a missing field.
+This is a property of the arm/node mix so far, not a new STOP.
 
 ## Projection to 49/49
 
@@ -117,18 +129,18 @@ rate is 12.50 % and P2's is 13.17 %.
 
 | Item | Value |
 |---|---|
-| `analysis.py` | `eaabb5f7478b10b1c25e186fe47541f79bdb0a741b79c64fc76fca5d38af319f` |
-| `render_tables.py` | `1791aa6c3710a25e8d4fa44b5f86b684f823329c98ff4eafec6c0990ee929fba` |
+| `analysis.py` | `426d7fc01813a882c502e5591502607c1b2e294d715f1ec9bd88a34df39b498f` |
+| `render_tables.py` | `04ef477c2733e8f2a982ebc49f9537f2f12d045048fe6ef914d3b3fd6cc3f5d2` |
 | `basis.json` | `a5e6c66da4f7a403a368cf1ce930942e711a9b896ad795ee3caa3494ac853d61` |
-| `captures/analysis.json` | `523d7e1aef6b3010e7702a9a37e94b580a2c83bdcf5314bffefa6aff97b44131` |
-| `captures/tables.md` | `6f89def1064b634604fad41c09aac9336d4118b0b8be0a5978c8762358298283` |
+| `captures/analysis.json` | `cee3f2d618565a7eb044fe5b23bedb8f5dddd96cc15d206e901b0a2595ba2455` |
+| `captures/tables.md` | `6ac304e029e9b83c145fbd86d8b672b0dd806eff24454a8b15e97ab1d8f349d6` |
 | `captures/inputs_sha256.txt` (360 lines: header + `chunks.tsv`, `driver.log`, 17 launch/chunk/summary triples, 306 campaign `runs.jsonl`) | `a08eed8defecff46a9376d7fb2fb5a7b3da2a7d004beba1d5dbbe9d7a0f5b655` |
 | `captures/runtime_error_logs.txt` (all ten `ParserError` messages) | `ce5c56a509bdff3333939c6addae37a30d17b26cff2529c025776fcb4bb61251` |
 | `captures/remote_state.txt` | `65033362eda99ef26cb7067578f4fca26ac690adb2a4bb6a7ab296903b3306fd` |
 | `chunks.tsv` | `2114b8817cc5757e7ad5acedfd58adb9646b93e34f0a56bebb3601c8f0d1b2f4` |
 | `driver.log` | `3a5c3c050c74b7ee40a830356a1c6d6053f487ce757964ff8cde91b9a6fb027a` |
 | Sweep 2 chunk table (basis source) | `30f77a321a3127e1953f9f95052e661d4eeba64c4fd7b333455bf9ae50c41523` |
-| Threshold sheet | `dec26e8b3e1937aa9f479f67281dc28a2401b7293e89c8fbb5b4507ed84a46ed` |
+| Threshold sheet (`origin/coord/coordinator` `d919f20f0`; not on `main`) | `dec26e8b3e1937aa9f479f67281dc28a2401b7293e89c8fbb5b4507ed84a46ed` |
 
 The input hash list is absolute-path keyed under
 `/data1/zli538/paperb_d3a_20261129/`; it verifies with `sha256sum -c` on Ada from the

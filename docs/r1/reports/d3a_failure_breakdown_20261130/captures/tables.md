@@ -30,7 +30,7 @@
 | openml_climate | 15,16,17 | 1080 | 188 | 5 | 193 | 17.87 | 84/360 | 23.33 |
 | **pooled** | | **6048** | **622** | **10** | **632** | **10.4497** | **341/2520** | **13.53** |
 
-Nodes not yet started: `openml_credit_approval`, `openml_ionosphere`, `openml_sonar`, `tabular_mlp` (the last two chunks of `openml_climate`, plus `A2` on it, are pending).
+Nodes not yet started: `openml_credit_approval`, `openml_ionosphere`, `openml_sonar`, `tabular_mlp` (the four pending chunks on `openml_climate` are `A2`, `EGATE`, `FIXR3` and `LADDER`).
 
 ### Per arm
 

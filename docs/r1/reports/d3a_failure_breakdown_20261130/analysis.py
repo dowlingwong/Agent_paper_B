@@ -100,6 +100,7 @@ def count_campaign_failures(campaign_dir):
         "runtime_error": 0,
         "proposal_precondition_failed": 0,
         "other_failed": 0,
+        "replicate_records": 0,
         "records": 0,
         "unique_records": 0,
         "failure_ids": [],
@@ -115,6 +116,26 @@ def count_campaign_failures(campaign_dir):
             obj = json.loads(line)
             rec = obj.get("record", obj)
             cid = rec.get("campaign_id", os.path.basename(campaign_dir))
+            # EGATE/FIXR3 use the G1 replicate ledger: success/failure_class,
+            # role/j/step and no execution_status.  Rev 7 §10 counts a failed
+            # replicate run, so branch on success rather than execution_status.
+            if rec.get("campaign_kind") == "replicate" or (
+                "success" in rec and "execution_status" not in rec
+            ):
+                counts["replicate_records"] += 1
+                key = (cid, rec.get("role"), rec.get("j"), rec.get("step"))
+                if key in seen:
+                    continue
+                seen.add(key)
+                if rec.get("success") is False:
+                    cat = rec.get("failure_class")
+                    if cat not in ("invalid_config", "runtime_error"):
+                        cat = "runtime_error"
+                    counts[cat] += 1
+                    counts["failure_ids"].append(
+                        "%s:replicate-%s:%s" % (cid, rec.get("j"), cat)
+                    )
+                continue
             budget = rec.get("budget_index")
             key = (cid, budget)
             if key in seen:
@@ -153,7 +174,15 @@ def main():
     ap.add_argument("--driver-log", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--snapshot-label", default="")
+    ap.add_argument(
+        "--max-chunk",
+        type=int,
+        default=49,
+        help="freeze the snapshot at this chunk index (1-based; default 49)",
+    )
     args = ap.parse_args()
+    if not 1 <= args.max_chunk <= 49:
+        raise SystemExit("--max-chunk must be in 1..49")
 
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     chunks_in_order = read_chunks_tsv(args.chunks_tsv)
@@ -191,7 +220,7 @@ def main():
         }
         if os.path.isfile(launch_path):
             row["launch_sha256"] = sha256_file(launch_path)
-        if os.path.isfile(summary_path):
+        if idx <= args.max_chunk and os.path.isfile(summary_path):
             with open(summary_path, encoding="utf-8") as fh:
                 summary = json.load(fh)
             row["arm"] = summary.get("arm", arm_file)
@@ -205,6 +234,7 @@ def main():
                 "runtime_error": 0,
                 "proposal_precondition_failed": 0,
                 "other_failed": 0,
+                "replicate_records": 0,
                 "failure_ids": [],
                 "precondition_ids": [],
                 "other_failed_ids": [],
@@ -221,6 +251,7 @@ def main():
                     "runtime_error",
                     "proposal_precondition_failed",
                     "other_failed",
+                    "replicate_records",
                 ):
                     totals[key] += c[key]
                 totals["failure_ids"].extend(c["failure_ids"])
@@ -236,6 +267,7 @@ def main():
                 "proposal_precondition_failed"
             ]
             row["other_failed"] = totals["other_failed"]
+            row["replicate_records"] = totals["replicate_records"]
             row["other_failed_ids"] = totals["other_failed_ids"]
             row["failure_ids"] = totals["failure_ids"]
             row["precondition_ids"] = totals["precondition_ids"]
@@ -252,6 +284,9 @@ def main():
     total_invalid = sum(c["invalid_config"] for c in finalized)
     total_rt = sum(c["runtime_error"] for c in finalized)
     total_failures = total_invalid + total_rt
+    total_replicate_records = sum(
+        c.get("replicate_records") or 0 for c in finalized
+    )
 
     def agg(key):
         out = {}
@@ -354,6 +389,7 @@ def main():
         "runs_root": args.runs_root,
         "chunks_tsv": args.chunks_tsv,
         "chunks_tsv_sha256": sha256_file(args.chunks_tsv),
+        "max_chunk": args.max_chunk,
         "driver_log": args.driver_log,
         "driver_log_sha256": sha256_file(args.driver_log),
         "threshold": THRESHOLD,
@@ -376,6 +412,7 @@ def main():
         "total_charged_runs": total_charged,
         "total_invalid_config": total_invalid,
         "total_runtime_error": total_rt,
+        "total_replicate_records": total_replicate_records,
         "total_charged_failures": total_failures,
         "pooled_failure_rate": pct(total_failures, total_charged),
         "by_chunk": chunks,

@@ -2,16 +2,17 @@
  "schema": "d3a_failure_breakdown/v1",
  "task": "compute/20261130-09",
  "snapshot_label": "round-20261130-0522",
- "generated_utc": "2026-11-30T05:22:18Z",
- "finished_utc": "2026-11-30T05:22:18Z",
+ "generated_utc": "2026-11-30T05:35:30Z",
+ "finished_utc": "2026-11-30T05:35:30Z",
  "host": "ucrtasl",
  "python": "3.10.12",
  "platform": "Linux-5.15.0-151-generic-x86_64-with-glibc2.35",
  "runs_root": "/data1/zli538/paperb_d3a_20261129/runs",
  "chunks_tsv": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/chunks.tsv",
  "chunks_tsv_sha256": "2114b8817cc5757e7ad5acedfd58adb9646b93e34f0a56bebb3601c8f0d1b2f4",
+ "max_chunk": 17,
  "driver_log": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/driver_launch_a02_20261129/driver.log",
- "driver_log_sha256": "3a5c3c050c74b7ee40a830356a1c6d6053f487ce757964ff8cde91b9a6fb027a",
+ "driver_log_sha256": "a7be4e6e4989ac65818f04ad696584653abff933e9a1de67a9be886c0c0f03f9",
  "threshold": 0.1853,
  "basis": {
   "source": "frozen D.3 pre-declaration revision 7 \u00a710 and sheets/D3_WORKER_FAILURE_THRESHOLD_SHEET_20261128.md; Sweep 2 chunk table docs/r1/reports/sweep2_20261116/SWEEP2_REPORT_20261121.md",
@@ -63,6 +64,7 @@
  "total_charged_runs": 6048,
  "total_invalid_config": 622,
  "total_runtime_error": 10,
+ "total_replicate_records": 1368,
  "total_charged_failures": 632,
  "pooled_failure_rate": 10.44973544973545,
  "by_chunk": [
@@ -89,6 +91,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": []
   },
   {
@@ -114,6 +117,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": [
     "digits_mlp__s6201:budget-11:None",
     "digits_mlp__s6201:budget-16:None",
@@ -149,6 +153,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": []
   },
   {
@@ -174,6 +179,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": [
     "digits_mlp__s6201:budget-11:None",
     "digits_mlp__s6201:budget-16:None",
@@ -209,6 +215,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 360,
    "other_failed_ids": []
   },
   {
@@ -234,6 +241,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 324,
    "other_failed_ids": []
   },
   {
@@ -259,6 +267,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": []
   },
   {
@@ -398,6 +407,7 @@
     "openml_breast_w__s6217:budget-21"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": []
   },
   {
@@ -535,6 +545,7 @@
     "openml_breast_w__s6215:budget-13"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": [
     "openml_breast_w__s6203:budget-6:None",
     "openml_breast_w__s6203:budget-14:None",
@@ -738,6 +749,7 @@
     "openml_breast_w__s6217:budget-21"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": [
     "openml_breast_w__s6201:budget-13:None",
     "openml_breast_w__s6201:budget-15:None",
@@ -934,6 +946,7 @@
     "openml_breast_w__s6215:budget-29"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": [
     "openml_breast_w__s6201:budget-13:None",
     "openml_breast_w__s6201:budget-15:None",
@@ -1134,6 +1147,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 360,
    "other_failed_ids": []
   },
   {
@@ -1159,6 +1173,7 @@
    "failure_ids": [],
    "precondition_ids": [],
    "campaigns": 18,
+   "replicate_records": 324,
    "other_failed_ids": []
   },
   {
@@ -1259,6 +1274,7 @@
     "openml_breast_w__s6215:budget-13"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": []
   },
   {
@@ -1351,6 +1367,7 @@
     "openml_climate__s6208:budget-12"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": []
   },
   {
@@ -1446,6 +1463,7 @@
     "openml_climate__s6208:budget-21"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": [
     "openml_climate__s6202:budget-16:None",
     "openml_climate__s6204:budget-6:None",
@@ -1564,6 +1582,7 @@
     "openml_climate__s6208:budget-12"
    ],
    "campaigns": 18,
+   "replicate_records": 0,
    "other_failed_ids": [
     "openml_climate__s6201:budget-17:None",
     "openml_climate__s6201:budget-18:None",
@@ -1627,8 +1646,8 @@
    "launch_record": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__openml_climate__r0.json",
    "finalized": false,
    "driver_start": "2026-11-30T04:36:29Z",
-   "driver_end": null,
-   "chunk_rc": null,
+   "driver_end": "2026-11-30T05:33:06Z",
+   "chunk_rc": 0,
    "summary_sha256": null,
    "launch_sha256": "e3e0c5fbf74e14a4f6733feb0805fc672d962bf9394683fe5d340cae830056d1",
    "charged_runs": null,
@@ -1649,7 +1668,7 @@
    "out_dir": "/data1/zli538/paperb_d3a_20261129/runs/EGATE__openml_climate__r0",
    "launch_record": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__openml_climate__r0.json",
    "finalized": false,
-   "driver_start": null,
+   "driver_start": "2026-11-30T05:33:06Z",
    "driver_end": null,
    "chunk_rc": null,
    "summary_sha256": null,
