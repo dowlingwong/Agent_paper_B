@@ -51,7 +51,7 @@ v1's env3 was built from the CPU freeze at sha256 `17da9a3a…` (`captures/v1_pi
 with `torch==2.6.0+cu124` installed after the pinned set; its committed VERSIONS records
 `python_trackp=3.12.16`, `torch_actual=2.6.0+cu124`, `trackp_freeze_sha256=17da9a3a…`.
 v2.2's env3 is built from the GPU freeze at sha256 `50238e5a…`
-(`captures/v22_pip_freeze_trackp-gpu.txt`); the actual extracted image confirms the table.
+(`captures/v22_pip_freeze_trackp-gpu.txt`); the actual extracted env3 tree confirms the table.
 
 **The two image loader stacks are version-identical on the core four (torch, transformers, peft,
 accelerate) and on the numerical stack.** v2.2 differs most importantly by the source-built
@@ -101,8 +101,9 @@ was leased for this check.
 2. **HTCondor/GridKa image route — capacity only.** It remains the batch route; using it in
    place of the Ada direct route needs the applicable author decision (§13 item 16), and the
    queued A100 preflight `760180` was still Idle at the 02:10Z live read
-   (`condor_q 760180 -pool c03-001-140.gridka.de`, 0 willing / 1 drained on `-167`; the same
-   `-pool` query at 02:44Z still shows 1 Idle, while a local-schedd query alone returns nothing).
+   (`condor_q 760180 -pool c03-001-140.gridka.de`, 0 willing / 1 drained on `-167`); a second
+   `-pool` read at **02:38:29Z** still shows job `760180` (owner `dwong`, JobStatus 1 Idle), captured
+   in `captures/gridka_760180_read.txt`. A local-schedd-only query is not the pool view.
 3. **Ada direct venv — the only runnable loader stack today.** The campaign venv lacks torch,
    so A5 needs a **separate loader venv**. The P.4 venv
    `/data1/zli538/paperb_p4_20261127/venv` is a full v2.2-quality loader stack (table above;
@@ -133,7 +134,8 @@ was leased for this check.
 | `captures/v22_pip_freeze_trackp-gpu.txt` | v2.2 env3 freeze, sha256 `50238e5a…` |
 | `captures/v22_build_record.md`, `captures/v22_Dockerfile.txt` | v2.2 build record and Dockerfile (sha256 `40c35e2c…`) |
 | `captures/pull_v22_work_quota_failure.log` | first pull attempt, `/work` quota failure |
-| `captures/pull_v22_ceph.log` | `/ceph` pull/extraction log up to the rootfs evidence |
+| `captures/pull_v22_ceph.log` | `/ceph` pull/extraction log up to the env3 evidence |
+| `captures/gridka_760180_read.txt` | timestamped `condor_q` read of the A100 preflight at 02:38:29Z |
 
 `SHA256SUMS.txt` covers the captures and this record.
 
@@ -154,8 +156,9 @@ the documentation minors:
   pull command, the partial-extraction caveat, the bound repo commit and `serve.py` sha256.
 - **M3** — the freeze-difference list now names `filelock`, `setuptools`, `sympy`, the `nvidia-*`/
   `triton`/`wheel` lines and the v1 `torch==2.14.1+cpu` removal, not only causal-conv1d/FLA.
-- **M4** — the `760180` claim now cites the `-pool c03-001-140.gridka.de` query and the 02:44Z
-  re-read, and distinguishes the local-schedd query.
+- **M4** — the `760180` claim now cites the `-pool c03-001-140.gridka.de` query and the
+  02:38:29Z read, with the raw output in `captures/gridka_760180_read.txt`; the earlier
+  unpinned "02:44Z" sentence is removed.
 - **M5** — the base line now says "branch point" and records that `main` advanced to `9f8edcc12`
   during delivery; the branch is not rebased so the reviewed diff stays stable.
 - **M6** — "materially identical" is now "version-identical on the core four", with the v1

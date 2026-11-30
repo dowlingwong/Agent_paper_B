@@ -1,0 +1,14 @@
+# live read of HTCondor job 760180 from deepthought, 2026-11-30T02:38:29Z
+# command: ssh deepthought 'date -u; condor_q 760180 -pool c03-001-140.gridka.de; condor_q -allusers -pool c03-001-140.gridka.de -af ClusterId Owner JobStatus; condor_q 760180'
+Mon Nov 30 02:38:29 UTC 2026
+== pool q ==
+
+Total for query: 1 jobs; 0 completed, 0 removed, 1 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 1 idle, 1 running, 0 held, 0 suspended
+== pool all users ==
+760040 friemer 2
+760180 dwong 1
+== local q ==
+
+Total for query: 1 jobs; 0 completed, 0 removed, 1 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 1 idle, 1 running, 0 held, 0 suspended
