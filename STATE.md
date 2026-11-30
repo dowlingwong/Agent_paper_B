@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 03:05 CET, `main` at `b5c8d10a`
+# State — 30 Nov 2026, 03:25 CET, `main` at `4facbb96`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -124,11 +124,11 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 **Audit of canon plans + runbook (30 Nov 01:40) → cards.** Local, in order: `-01` Paper C CPU measurement notes (a)(b) for the author; `-02` post-G.5 readiness inventory (release → arms → freeze → gate → D.3b); `-03` D.3b note draft; `-04` D.3c pre-declaration draft + sidecar spec; `-05` P.4 phase-2 / A5 SFT draft; `-06` search-vs-audit diagnostic; `-07` hygiene refresh; `-08` coordination-comparison proposal. Writer: `writer/20261130-01` manuscript correction pass (runbook §3 items 1–5). Compute: GridKa route + D.3 preflight (`compute/20261130-02`), E-INT cap check (`-01`), monitoring D.3a and G.5. Not carded (blocked by order): R1-PAPERC-CORE (after the CPU measurements), D.3c and D.3b launches (after G.5 and freeze), the gate read.
 
-## Reconciliation refs (SOUL `ec63af7d`, published `d0aa33e7`; first pass 30 Nov 02:10)
+## Reconciliation refs (SOUL `99da3e9e`, published `4facbb96`, reread 30 Nov 03:25; earlier `ec63af7d` at `d0aa33e7`)
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `b5c8d10a` (03:05: Paper C (a) attestation, T1 release bindings, D.3b sidecar checks merged) |
+| `main` | `4facbb96` (03:25: SOUL minors + R1-PAPERC-30NOV-DECISIONS; doc changes, queue effect = `local/20261130-13`; E-INT closed) |
 | `coord/compute` | `9b572b28` (Paper C (a) `runtime_sha256 fdf2fbf3…`, workers 16, merged; -04 was waiting on local -11, now unblocked) |
 | `coord/local` | `6bdb5efc` (-10 T1 release bindings + tails draft, re-check ACCEPTED; -11 D.3b sidecar checks + A3 binding, ACCEPTED; both merged) |
 | `coord/writer` | `200480d2` (rebuild record only); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
@@ -140,3 +140,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **Dispositions 02:35:** E-INT: `cap-sensitive unreplicated` → under R1-PAPERC-EINT-CAP-CHECK this E-INT configuration **stops** (a calibration finding only; told to the author). New desk cards while G.5 runs (readiness shortest path): `local/20261130-10` (T1 release-row bindings + tails amendment draft), `local/20261130-11` (D.3b sidecar checks + A3 environment binding), `compute/20261130-04` (A3 environment check). Drafts that wait for G.5/freeze before the author signs: D.3b note, D.3c pre-declaration, P.4 phase-2/A5. Coordinator owes: tier-D review + publication of the Writer's manuscript correction (`ea5af59e`).
 
 **Dispositions 03:05:** **D.3b A5 desk STOP (local -11) verified on `b5c8d10a`**: `serve.py:162-164` requires `row["prompt"]`, `control.py:219` sends none → an engineering gap (Level 1), not an evidence-validity STOP; D.3b cannot launch before the arms freeze anyway. Owner local: `local/20261130-12` (serialized view + frozen calibration wiring, review); compute: `compute/20261130-05` (image loader stacks on the Ada route) after `-04`. Coming Level 2 (not yet blocking): §13 item 16 (sidecar deployment route) and rev 7 §6 fallback-wording reconciliation, before the D.3b label-free smoke. Paper C (a): operator values in → local fills under `local/20261130-09` with (b)'s spec. Writer manuscript `ea5af59e`: tier-D review running (independent subagent), publish + pin advance on acceptance.
+
+**03:25:** SOUL minors published at `4facbb96` (blob `99da3e9e`), reread by this session. R1-PAPERC-30NOV-DECISIONS: E-INT closed at the calibration result (no card); Paper C (a)/(b) → `local/20261130-13` (gemma4_31b thinking off, Paper B priority, joint signature).
