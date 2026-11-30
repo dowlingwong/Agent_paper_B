@@ -1,0 +1,14 @@
+Mon Nov 30 02:00:39 UTC 2026
+deepthought
+dwong
+40
+ 03:00:39 up 102 days, 20:19,  5 users,  load average: 0.99, 0.61, 0.45
+              total        used        free      shared  buff/cache   available
+Mem:            503          38         354           4         110         457
+Swap:             3           3           0
+work:/work_storage/work                                             1.3T  385G  864G  31% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+HEAD=8af98215ef10558d3aef944ba84ffe71ff260fa3
+tracked_dirty=0
+A3_TEST_SUPPORT=/work/dwong/a3_env_check_20261130/support
+A3_CHECK_ROOT=/work/dwong/a3_env_check_20261130/receipt
