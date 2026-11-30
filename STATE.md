@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 08:55 CET, `main` at `64864e945`
+# State — 30 Nov 2026, 09:20 CET, `main` at `64864e945`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -130,8 +130,8 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 |---|---|
 | `main` | `64864e945` (07:55: V100S preflight + review merged) |
 | `coord/compute` | `88ace40c` (G.5 `mlgym_cifar10` sealed; `mlgym_fmnist` campaigns-wave1 launched; D.3a a02 22/49, 10.34 %, 12.69 GPU-h, projections 10.3–10.9 %) |
-| `coord/local` | `201ea928` (idle) |
-| `coord/writer` | `e4928611` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/local` | `0dfa79c3` (idle) |
+| `coord/writer` | `fe1aee5b` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -170,3 +170,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **08:20:** monitoring only (D.3a 21/49 9.90 %; G.5 audits-wave2 787/880). Open: Paper C signature, D.3b sidecar decision (author).
 
 **08:55:** G.5 main note: sealed mlab_cifar10, mlab_imdb, mlab_ogbn_arxiv, mlgym_cifar10; running mlgym_fmnist; remaining mlgym_breakout_minatar, mlgym_houseprice (its TASL-2 CPU-set record `docs/r1/reports/g5_cpuset_20261128/G5_TASL2_CPUSET_CHECK_mlgym_houseprice_20261128.json` is on `main` — no blocker), autoresearch_fixedtokens; then addenda 1–4 from their clean bases. No card change.
+
+**09:20:** nothing new (compute last report 08:46; G.5 mlgym_fmnist and D.3a running).
