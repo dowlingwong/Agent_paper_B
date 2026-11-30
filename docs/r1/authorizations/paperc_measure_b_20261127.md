@@ -25,7 +25,7 @@ paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
 spec_sha256: 355758cc57de8fa7f353caa2302a8f977a43c39ebaed7890600cf1fc112a490f
 proposer: llamacpp/gemma4_31b
 review_path: docs/r1/reviews/PAPERC_MEASURE_B_REISSUE_REVIEW_20261130.md
-review_sha256: PENDING_TIER_E_REVIEW
+review_sha256: 26faa692f65f94398adbe5b8fa19f0b56be03ce9c92d2249f7df83bc91a31c43
 signed_by: pending author approval of this reissue
 ```
 
@@ -138,6 +138,7 @@ taskset -c "$CPUSET" python3 -m paperc.guarded_first_accept --paper "$PAPER" \
 ```
 
 Require the signed interpreter path, prefix, package-list hash and versions in
-the preflight and retain the per-root worker runtime receipt. Preserve the scene and report a STOP for an invalid start, seed/runtime or
-roster mismatch, a first comparison against the wrong incumbent, a kept tie,
-inconsistent charging or a failed audit.
+the preflight and retain the per-root worker runtime receipt. Preserve the
+scene and report a STOP for an invalid start, seed/runtime or roster mismatch,
+a first comparison against the wrong incumbent, a kept tie, inconsistent
+charging or a failed audit.
