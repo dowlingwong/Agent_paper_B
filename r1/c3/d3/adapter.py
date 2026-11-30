@@ -229,7 +229,8 @@ def load_manifest(source: str | Path | Mapping[str, Any], *, repo_root: Path | s
     if stage == "a":
         _require(set(arms) == set(D3A_ARMS), f"stage a runs exactly {D3A_ARMS}")
     else:
-        _require(set(arms) == set(D3B_ARMS), f"stage b runs exactly {D3B_ARMS}")
+        _require(len(arms) == len(set(arms)) and set(arms) in (set(D3.ARMS_D3B), set(D3B_ARMS)),
+                 "stage b runs A3 and A5, with A6 only if separately admitted")
 
     constants = Pin.parse(raw.get("constants"), "constants")
     noise = Pin.parse(raw.get("noise"), "noise")
@@ -356,7 +357,8 @@ def build_prior(arm: str, node: str, constants: Constants) -> TableArmPrior:
 
 def build_controller(arm: str, ctx: NodeContext, constants: Constants, *,
                      verify_runs: int = VERIFY_RUNS,
-                     learned: Mapping[str, "LearnedArm"] | None = None) -> Any:
+                     learned: Mapping[str, "LearnedArm"] | None = None,
+                     on_progress: Callable[[dict], None] | None = None) -> Any:
     """The declared controller of one harness arm (A0, A0R, A1, A2, LADDER).
 
     ``learned`` carries a frozen A3/A5 prior from a later reviewed unit; without it those arms are refused. A6
@@ -384,12 +386,22 @@ def build_controller(arm: str, ctx: NodeContext, constants: Constants, *,
         if arm != "A6" and learned and arm in learned:
             entry = learned[arm]
             fallback = build_prior("A1", node, constants)
-            return RuleController(
-                entry.prior, ctx,
-                sigma_cmp={"local": constants.noise[node]["sigma_local"],
-                           "structural": constants.noise[node]["sigma_structural"]},
-                fallback=fallback, verify_runs=int(entry.verify_runs), split_policy=VERIFY_SPLIT_POLICY,
-            )
+            _require(entry.arm == arm and entry.verify_runs == verify_runs == VERIFY_RUNS,
+                     "learned controller must use its own arm and the declared verify settings")
+            options = {"sigma_cmp": {"local": constants.noise[node]["sigma_local"],
+                                     "structural": constants.noise[node]["sigma_structural"]},
+                       "fallback": fallback, "verify_runs": verify_runs, "split_policy": VERIFY_SPLIT_POLICY}
+            if arm == "A5":
+                from r1.c3.d3.learned import FrozenA5Pin
+                from r1.c3.d3_sidecar import D3SidecarPrior, D3SidecarRuleController
+                from r1.c3.train.serialize import pool_tokenizers
+
+                _require(isinstance(entry.prior, FrozenA5Pin) and bool(entry.sidecar_url),
+                         "A5 needs a bound frozen serving pin and its loopback endpoint")
+                tokenizers = pool_tokenizers(local_files_only=True) if entry.tokenizers is None else entry.tokenizers
+                prior = D3SidecarPrior(entry.sidecar_url, fallback, name=arm, expected_digest=entry.prior.digest)
+                return D3SidecarRuleController(prior, ctx, tokenizers=tokenizers, on_progress=on_progress, **options)
+            return RuleController(entry.prior, ctx, **options)
         raise AdapterStop(f"arm {arm} needs a frozen learned artefact; the arms-frozen record does not exist yet "
                           "(no substitution is made)" + ("; A6 also needs its RUNBOOK P.5 unit" if arm == "A6" else ""))
     raise AdapterStop(f"unknown arm {arm!r}")
@@ -413,16 +425,14 @@ def campaign_kwargs(arm: str, controller: Any, *, verify_runs: int = VERIFY_RUNS
 
 
 class LearnedArm:
-    """The seam for A3/A5/A6 once a frozen artefact exists: a ``PriorModel`` plus the arm name.
+    """A3 carries its loaded prior. A5 carries the frozen pin and sidecar endpoint."""
 
-    Not constructed by this unit. A later reviewed unit supplies the frozen object and its digest; nothing here
-    guesses a prior.
-    """
-
-    def __init__(self, arm: str, prior: Any, *, verify_runs: int = VERIFY_RUNS) -> None:
+    def __init__(self, arm: str, prior: Any, *, verify_runs: int = VERIFY_RUNS,
+                 sidecar_url: str | None = None, tokenizers: Mapping | None = None) -> None:
         _require(arm in LEARNED_ARMS, f"{arm!r} is not a learned arm")
         _require(prior is not None, "a learned arm needs its frozen prior")
         self.arm, self.prior, self.verify_runs = arm, prior, int(verify_runs)
+        self.sidecar_url, self.tokenizers = sidecar_url, tokenizers
 
 
 # ---------------------------------------------------------------------------
@@ -472,6 +482,7 @@ def make_campaign_factory(manifest: Manifest, constants: Constants, *,
                           apply_env: bool = True,
                           manager_factory: Callable[[Manifest, int, int], Any] | None = None,
                           worker_factory: Callable[[Path, int], Any] | None = None,
+                          learned: Mapping[str, LearnedArm] | None = None,
                           ) -> Callable[[Any, int, Path, SnapshotRecorder], tuple[dict[str, Any], Any]]:
     """The harness-arm factory: one campaign directory, one ``run_real_campaign`` kwargs dict."""
     root = Path(harness) if harness is not None else Path(harness_root())
@@ -494,17 +505,30 @@ def make_campaign_factory(manifest: Manifest, constants: Constants, *,
         node_dir = prepare_node_dir(node, Path(campaign_dir) / "node", spec=spec_node, harness=root,
                                     data_cache_root=manifest.data_cache_root)
         ctx = node_context(node, node_dir, spec_node, constants)
-        controller = build_controller(arm, ctx, constants)
+        campaign_id = spec.instance_id(seed)
+        event_store = _event_store(Path(campaign_dir) / "events.jsonl")
+
+        def progress(record):
+            from autoresearch.control_plane.events import emit
+
+            emit(event_store, campaign_id=campaign_id, trial_id=f"{campaign_id}-trial-{record['budget_index']:03d}",
+                 event_type="sidecar_waiting", payload=record)
+
+        if arm in ("A3", "A5"):
+            from r1.c3.d3_verify_namespaces import check_verify_namespaces
+
+            check_verify_namespaces(VERIFY_SEED_BASE)
+        controller = build_controller(arm, ctx, constants, learned=learned, on_progress=progress)
         kwargs = campaign_kwargs(arm, controller, verify_runs=VERIFY_RUNS, verify_seed_base=VERIFY_SEED_BASE)
         kwargs.update({
             "node_spec": spec_node,
-            "campaign_id": spec.instance_id(seed),
+            "campaign_id": campaign_id,
             "manager_mode": "langgraph_manager",
             "memory_mode": MEMORY_MODE,
             "records_path": Path(campaign_dir) / "ledger.jsonl",
             "worker": build_worker(node_dir, seed),
             "proposal_backend": build_manager(manifest, seed, spec.repetition),
-            "event_store": _event_store(Path(campaign_dir) / "events.jsonl"),
+            "event_store": event_store,
         })
         return wrap(kwargs, recorder), (lambda rec: _ended_on(rec, arm))
 

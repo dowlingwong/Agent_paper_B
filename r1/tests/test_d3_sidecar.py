@@ -42,7 +42,7 @@ def sidecar(tmp_path):
 class _Raw:
     """A loopback server that answers every POST with a fixed status and body (or closes the connection)."""
 
-    def __init__(self, status=200, body=b"{}", close=False):
+    def __init__(self, status=200, body=b"{}", close=False, partial=None, gated_by=None):
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -57,7 +57,14 @@ class _Raw:
                 self.send_response(outer.status)
                 self.send_header("Content-Length", str(len(outer.body)))
                 self.end_headers()
-                self.wfile.write(outer.body)
+                if partial is not None:
+                    self.wfile.write(outer.body[:partial])
+                    self.wfile.flush()
+                    if not gated_by.wait(3):
+                        return
+                    self.wfile.write(outer.body[partial:])
+                else:
+                    self.wfile.write(outer.body)
         self.status, self.body, self.close = status, body, close
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -116,12 +123,30 @@ def test_an_error_answer_falls_back_and_is_counted(sidecar):
 
 @pytest.mark.parametrize("body", [b"not json", b"[1, 2]", b'{"probs": []}', b'{"digest": 5}',
                                   json.dumps({"digest": PIN, "probs": [0.5] * 11}).encode(),
+                                  json.dumps({"digest": PIN, "probs": [0.5] * 12}).encode(),
+                                  json.dumps({"digest": PIN, "probs": [-0.1, 1.1] + [0.0] * 10}).encode(),
                                   json.dumps({"digest": PIN, "probs": ["x"] * 12}).encode()])
 def test_malformed_answers_fall_back(raw, body):
     r = raw(body=body)
     p = _prior(r.url, PIN)
     f = p.forecast(ROW)
     assert f.fallback.startswith("prior_unavailable") and (p.forecasts, p.fallbacks) == (1, 1)
+
+
+def test_partial_response_keeps_polling_without_reissuing(raw):
+    allow_rest = threading.Event()
+    r = raw(body=json.dumps({"digest": PIN, "probs": A5}).encode(), partial=9, gated_by=allow_rest)
+    polls = []
+
+    def progress(record):
+        polls.append(record)
+        if len(polls) == 2:
+            allow_rest.set()
+
+    p = _prior(r.url, PIN, poll_s=0.04, on_progress=progress)
+    f = p.forecast(ROW)
+    assert f.fallback is None and f.info["sidecar_wait_polls"] == 2
+    assert (p.forecasts, p.fallbacks) == (1, 0)
 
 
 def test_a_well_formed_answer_with_another_digest_is_a_stop(sidecar, raw):
@@ -211,8 +236,12 @@ def test_fallback_stop_threshold():
 
 
 def test_campaign_records_the_wait_in_the_ledger_and_counts_forecasts(tmp_path, sidecar):
+    from r1.c3.train.serialize import POOL
+
     sc, url = sidecar()
-    ctl = S.D3SidecarRuleController(_prior(url, sc.digest), node_context(0.005), fallback=FixedPrior(A1, "A1"))
+    tokenizer = lambda text, **kwargs: {"input_ids": text.split()}
+    ctl = S.D3SidecarRuleController(_prior(url, sc.digest), node_context(0.005), fallback=FixedPrior(A1, "A1"),
+                                    tokenizers=dict.fromkeys(POOL, tokenizer))
     _, events, rows, _ = run_campaign(tmp_path, ScriptedRandomManager("digits_mlp", seed=3, repetition=0),
                                       **ctl.campaign_kwargs(W=20, llm_cap=12))
     verdict = S.fallback_stop([events])

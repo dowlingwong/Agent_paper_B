@@ -140,7 +140,12 @@ class TorchLoraLoader:
         kw = {"head_form": spec.get("head_form", "softmax12"), "device": dev}
         if spec["family"] != "laya":
             kw["dtype"] = getattr(torch, spec.get("dtype", "bfloat16" if dev == "cuda" else "float32"))
+        if spec["family"] == "kev" and "attn" in spec:
+            kw["attn"] = spec["attn"]
         return build_model(spec["family"], spec["base_path"], **kw)
+
+    def _probabilities(self, pin: Pin, torch):
+        return lambda logits: torch.softmax(logits, -1).cpu().tolist()
 
     def load(self, pin: Pin):
         # Validate the pin before importing torch: an invalid pin is refused without the
@@ -152,6 +157,7 @@ class TorchLoraLoader:
         refuse_sealed(pin.model.get('base_path'))
         import torch
         from r1.c3.train.types import DecisionPrompt
+        probabilities = self._probabilities(pin, torch)
         saved = Path(pin.files["manifest"]["path"]).parent
         model = self._build(dict(pin.model))
         model.load(saved)
@@ -165,7 +171,7 @@ class TorchLoraLoader:
             p = DecisionPrompt(state=str(prompt["state"]), proposal=str(prompt["proposal"]))
             with lock, torch.no_grad():
                 logits = model([p])["belief_logits"][0].float()
-            return torch.softmax(logits, -1).cpu().tolist()
+            return probabilities(logits)
         return predict
 
 

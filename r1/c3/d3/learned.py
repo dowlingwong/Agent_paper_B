@@ -1,0 +1,171 @@
+"""Load only the forecast artifacts pinned by the D.3b arms-frozen record.
+
+Engineering entry points for the G1 wrapper and sidecar. The deployment
+caller supplies the published record SHA-256 from its signed authorization.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+
+from r1.c3 import arms_freeze
+from r1.c3.analysis_guard import refuse_sealed
+from r1.c3.arms import LGBMPrior
+from r1.c3.prior_model import TableArmPrior
+from r1.c3.serve import Pin, PinError, TorchLoraLoader, sha256_file
+from r1.c3.train.metrics import apply_temperature
+
+
+def _path(root: Path, relative: str) -> Path:
+    path = root / relative
+    refuse_sealed(path)
+    arms_freeze.refuse_input_path(path)
+    if Path(relative).is_absolute() or not path.resolve().is_relative_to(root.resolve()):
+        raise PinError(f"artifact path is outside its root: {relative}")
+    return path
+
+
+def _match(actual: str, expected: str, what: str) -> None:
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected) or actual != expected:
+        raise PinError(f"{what} does not match its frozen SHA-256")
+
+
+def _file(root: Path, entry: dict) -> Path:
+    path = _path(root, entry["path"])
+    _match(sha256_file(path), entry["sha256"], path.name)
+    return path
+
+
+def _record(path: Path, expected_sha256: str) -> dict:
+    refuse_sealed(path)
+    arms_freeze.refuse_input_path(path)
+    data = path.read_bytes()
+    _match(hashlib.sha256(data).hexdigest(), expected_sha256, "arms-frozen record")
+    record = arms_freeze.parse_record(data.decode())
+    if record.get("schema") != arms_freeze.RECORD_SCHEMA:
+        raise PinError("unsupported arms-frozen record schema")
+    return record["arms"]
+
+
+def _temperature(data: dict) -> float:
+    value = data.get("temperature")
+    if type(value) not in (int, float) or not (math.isfinite(value) and value > 0):
+        raise PinError("the frozen temperature must be a finite positive number")
+    return float(value)
+
+
+class _CalibratedA3(LGBMPrior):
+    def predict(self, rows):
+        return arms_freeze.apply_calibration(super().predict(rows), rows, self.calibration)
+
+
+def load_a3(record_path: Path, record_sha256: str, artifacts: Path, *, booster_loader=None) -> TableArmPrior:
+    """Load the frozen booster and reuse the non-inert temperature used at freeze."""
+    entry = _record(record_path, record_sha256)["A3"]
+    checkpoint = _file(artifacts, entry["checkpoint"])
+    calibration = json.loads(_file(artifacts, entry["calibration"]).read_bytes())
+    if entry.get("calibration_mode") != "temperature" or calibration.get("mode") != "temperature":
+        raise PinError("D.3b A3 needs the frozen non-inert temperature")
+    _temperature(calibration)
+    if booster_loader is None:
+        from lightgbm import Booster
+
+        booster_loader = Booster
+    arm = _CalibratedA3()
+    arm.model = booster_loader(model_file=str(checkpoint))
+    arm.calibration = calibration
+    prior = TableArmPrior(arm, "A3")
+    prior.digest = hashlib.sha256(
+        bytes.fromhex(entry["checkpoint"]["sha256"]) + bytes.fromhex(entry["calibration"]["sha256"])
+    ).hexdigest()
+    return prior
+
+
+class FrozenA5Pin(Pin):
+    """A5 health identity covers the model configuration and all frozen file hashes."""
+
+    @property
+    def digest(self) -> str:
+        model = {k: v for k, v in self.model.items() if k != "base_path"}
+        return hashlib.sha256(json.dumps([super().digest, model], sort_keys=True).encode()).hexdigest()
+
+
+def bind_a5(record_path: Path, record_sha256: str, artifacts: Path, *,
+            base: Path, host_config: Path) -> FrozenA5Pin:
+    """Bind the selected P.4 checkpoint, base, tokenizer and calibration before serving."""
+    import yaml
+
+    entry = _record(record_path, record_sha256)["A5"]
+    p4_path = _file(artifacts, entry["p4_arm_pin"])
+    p4 = json.loads(p4_path.read_bytes())
+    run = arms_freeze.a5_pin_binding(entry, artifacts)
+    checkpoint = _path(artifacts, entry["checkpoint"]["path"])
+    if not checkpoint.is_dir() or checkpoint.is_symlink():
+        raise PinError("A5 checkpoint must be a directory")
+    for path in checkpoint.rglob("*"):
+        if path.is_symlink():
+            raise PinError("A5 checkpoint contains a symlink")
+        refuse_sealed(path)
+        arms_freeze.refuse_input_path(path)
+    _match(arms_freeze.tree_sha256(checkpoint), entry["checkpoint"]["sha256"], "A5 checkpoint tree")
+    calibration = _file(artifacts, entry["calibration"])
+    manifest = checkpoint / "manifest.json"
+    _match(sha256_file(manifest), run["best_manifest"]["sha256"], "A5 manifest")
+    record = json.loads(manifest.read_bytes())
+    refuse_sealed(host_config)
+    _match(sha256_file(host_config), p4["host_config_sha256"], "A5 host config")
+    host = json.loads(host_config.read_bytes())
+    selected = host["bases"][p4["arm"]]
+    family = selected["family"]
+    if record["family"] != family or any(selected.get(k) != v for k, v in p4["base"].items()):
+        raise PinError("A5 model configuration disagrees with the frozen P.4 arm")
+    if family == "kev" and record.get("pointer_temperature") != 1.0:
+        raise PinError("A5 Kev checkpoint must carry unit native temperature before E5 calibration")
+    registry = yaml.safe_load(Path(__file__).parents[1].joinpath("train/registry.yaml").read_text())["models"]
+    matches = [(key, item) for key, item in registry.items()
+               if (item["repo"], item["revision"]) == (selected["base_repo"], selected["base_revision"])]
+    if len(matches) != 1:
+        raise PinError("A5 base must match one pinned registry model")
+    key, item = matches[0]
+    refuse_sealed(base)
+    base_pins = {name: pin["sha256"] for name, pin in item["files"].items()}
+    if not {"config.json", "tokenizer.json", "tokenizer_config.json"} <= base_pins.keys():
+        raise PinError("A5 base registry is missing model/tokenizer configuration")
+    staged = {name[len(key) + 1:]: digest for name, digest in p4["staged_weights_sha256"].items()
+              if name.startswith(f"{key}/")}
+    if base_pins != staged or set(base_pins) != {path.name for path in base.iterdir()}:
+        raise PinError("A5 base files differ from the frozen P.4 staging record")
+    files = {f"base/{name}": {"path": str(_path(base, name)), "sha256": digest}
+             for name, digest in base_pins.items()}
+    files.update({
+        "adapter": {"path": str(checkpoint / "adapter/adapter_model.safetensors"),
+                    "sha256": record["files"]["adapter/adapter_model.safetensors"]},
+        "head": {"path": str(checkpoint / "heads.safetensors"), "sha256": record["files"]["heads.safetensors"]},
+        "manifest": {"path": str(manifest), "sha256": run["best_manifest"]["sha256"]},
+        "calibration": {"path": str(calibration), "sha256": entry["calibration"]["sha256"]},
+        "p4_arm_pin": {"path": str(p4_path), "sha256": entry["p4_arm_pin"]["sha256"]},
+        "arms_frozen": {"path": str(record_path), "sha256": record_sha256},
+        "host_config": {"path": str(host_config), "sha256": p4["host_config_sha256"]},
+    })
+    model = {"family": family, "base_path": str(base), "head_form": record["head_form"],
+             "dtype": host["gpu"]["dtype"]}
+    if family == "kev":
+        model["attn"] = "sdpa"
+    pin = FrozenA5Pin("A5", f"{selected['base_repo']}@{selected['base_revision']}", files, model)
+    pin.verify()
+    return pin
+
+
+class FrozenA5Loader(TorchLoraLoader):
+    """Serve SFT logits with the E5 temperature applied once, in BIN_OPTIONS order."""
+
+    PIN_KEYS = (*TorchLoraLoader.PIN_KEYS, "calibration", "arms_frozen", "p4_arm_pin", "host_config")
+
+    def _probabilities(self, pin: Pin, torch):
+        if not isinstance(pin, FrozenA5Pin):
+            raise PinError("A5 serving requires a bound frozen deployment pin")
+        temperature = _temperature(json.loads(Path(pin.files["calibration"]["path"]).read_bytes()))
+        return lambda logits: apply_temperature(logits.cpu().numpy(), temperature).tolist()

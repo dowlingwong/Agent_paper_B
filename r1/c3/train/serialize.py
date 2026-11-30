@@ -64,16 +64,18 @@ TOKENIZER_FILES = ["tokenizer*", "*/tokenizer*", "vocab.json", "merges.txt", "sp
 
 
 @lru_cache(maxsize=None)
-def load_tokenizer(name: str):
+def load_tokenizer(name: str, *, local_files_only: bool = False):
     """A pool tokenizer at its pinned revision (tokenizer files only; the local snapshot when already cached)."""
     from huggingface_hub import snapshot_download
     from transformers import AutoTokenizer
     repo, rev, sub = POOL[name]
-    path = snapshot_download(repo, revision=rev, allow_patterns=TOKENIZER_FILES)
-    return AutoTokenizer.from_pretrained(f"{path}/{sub}" if sub else path)
+    path = snapshot_download(repo, revision=rev, allow_patterns=TOKENIZER_FILES, local_files_only=local_files_only)
+    return AutoTokenizer.from_pretrained(f"{path}/{sub}" if sub else path, local_files_only=local_files_only)
 
 
-def pool_tokenizers() -> dict:
+def pool_tokenizers(*, local_files_only: bool = False) -> dict:
+    if local_files_only:
+        return {name: load_tokenizer(name, local_files_only=True) for name in POOL}
     return {name: load_tokenizer(name) for name in POOL}
 
 
