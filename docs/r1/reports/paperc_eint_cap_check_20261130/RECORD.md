@@ -8,14 +8,14 @@
 **Base:** `origin/main` `2872041548bc27bfe69e40d4bc27eb10692fe5ff` at the queue fetch.
 **Deliverable branch:** `compute-20261130-01-eint-cap-check`.
 
-**Result: `cap-sensitive unreplicated` — no replicated split; the E-INT configuration stops under
-this row.** At context 1536 the **2176 MiB** cap is the highest qualifying cap at seed 61005 (both
+**Result: `cap-sensitive unreplicated` — no replicated split; under this row the configuration
+does not proceed to a census proposal.** At context 1536 the **2176 MiB** cap is the highest qualifying cap at seed 61005 (both
 B attempts OOM, both A+B attempts finish), while **2208 MiB does not qualify** (both B attempts
 finish at the cap). The 2176 MiB boundary does **not** replicate: at seeds 61006 and 61007,
 baseline, A and B behave as required (baseline/A finish, B OOM) but **A+B OOMs at seed 61007**,
 so the four-cell split holds on one confirmation seed and not the other. Total charge **0.030833
 Ada GPU-h** by lease (0.019344 GPU-h by attempt process time), within the row's 0.02–0.04 estimate.
-No census and no validation stream was run; development evidence only.
+No census and no validation evaluation was run (the validation target digest is recomputed for the staging check); development evidence only.
 
 ## Authority and bindings
 
@@ -32,7 +32,7 @@ No census and no validation stream was run; development evidence only.
 | Data | manifest `ab7186d2b6fba9037283a59de9f071c317a98e4f43806368663d6d9e398faf51` (ClimbMix revision `915333b4f8b8684f39aeaafea600fea6f43fb703`) |
 | Seeds / budget | `61005` (8 phase-1 attempts), `61006` and `61007` (4 cells each); two real 8,192-target updates, AdamW `3e-4`, four rows per microbatch, BF16 autocast `cache_enabled=False`, math SDPA, six blocks, 2,048-entry position table |
 | Initial weights | seed 61005 `ba04806d…`; 61006 `429b4025…`; 61007 `e06914ee…`; each recomputed and refused on mismatch |
-| Ordered targets | update 1/2 digests agree within each seed across cells and phases (see `CAP_CHECK.json`); seed 61005 matches the shape record's `94fbf4a6…` / `8e39a9dc…` |
+| Ordered targets | every recorded update-1/2 digest is single-valued within its seed across cells and phases (`CAP_CHECK.json`); an OOM cell stops after update 1 and therefore has no update-2 digest. Seed 61005 matches the shape record's `94fbf4a6…` / `8e39a9dc…` |
 | GPU / lease | card 2, `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`, RTX 6000 Ada 48 GB, driver `545.23.08`; `gpu2.lock`; empty at every attempt start and after each phase. D.3a a02 held card 7 and was not touched |
 
 ## Phase 1 — cap qualification at seed 61005 (8 fresh processes)
@@ -79,7 +79,7 @@ finish and B OOMs on **both** seeds — therefore **does not hold**.
 
 | Item | Value |
 |---|---|
-| Attempts | 16 (8 phase 1 + 8 phase 2), all sealed |
+| Attempts | 16 (4 phase1 + 4 phase1b + 8 phase2), all sealed |
 | Attempt process wall | 69.6367 s = **0.019344 GPU-h** |
 | Lease windows | phase 1 `00:18:24–00:18:52Z` (28 s), phase 1b `00:19:23–00:19:51Z` (28 s), phase 2 `00:20:10–00:21:05Z` (55 s); 111 s = **0.030833 GPU-h** |
 | Projection | 0.02–0.04 Ada GPU-h; within |
@@ -88,7 +88,7 @@ finish and B OOMs on **both** seeds — therefore **does not hold**.
 ## Launcher incident (disclosed)
 
 The first phase-1 launch used the same attempt tags for both caps, so after the 2176 MiB cases it
-stopped at `mkdir …/B-r1: File exists` (rc 6) before the 2208 MiB cases. The four 2176 MiB attempts
+stopped at the next attempt's `mkdir` with `B-r1 rc=6` (`phase1/MEASUREMENT_STOP.txt`) before the 2208 MiB cases. The four 2176 MiB attempts
 were valid and are kept. The launcher was corrected to include the cap in each tag
 (`cap<MiB>-…`) and the 2208 MiB cases were run as a fresh attempt (`phase1b`) in a new directory; no
 2176 MiB attempt was repeated. This is a launcher bookkeeping failure, not a measurement outcome; it
