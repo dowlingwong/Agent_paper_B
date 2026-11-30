@@ -12,8 +12,8 @@ A6. This check uses published code and synthetic rows.
 
 | Check | Result at this base |
 |---|---|
-| Client path | `d3_sidecar_failures/v2` sends one loopback request and records progress while waiting. Lost connection raises `SidecarLost`; returned error or malformed response uses the fallback and records `prior_unavailable`; a well-formed wrong digest raises `SidecarPinMismatch`. Sidecar calls add zero LLM calls. |
-| Stage accounting | `fallback_stop` counts E1 and fresh E2 forecasts and their fallback events. Reusing the E1 forecast at E2 adds no forecast. The caller must supply A5/A6 events only, excluding infrastructure-lost attempts. At exactly 1% it passes; above 1% is the signed STOP. |
+| Client path | `d3_sidecar_failures/v2` sends one loopback request and records progress while waiting. A lost connection raises `SidecarLost`. A returned error or malformed response uses the fallback and records `prior_unavailable`. A well-formed wrong digest raises `SidecarPinMismatch`. Sidecar calls add zero LLM calls. |
+| Stage accounting | `fallback_stop` counts E1 and fresh E2 forecasts and their fallback events. Reusing the E1 forecast at E2 adds no forecast. The caller must supply A5/A6 events only, excluding infrastructure-lost attempts. It passes at exactly 1%. A rate above 1% triggers the signed STOP. |
 | A5 integration | **STOP before a real-loader smoke.** `D3SidecarRuleController._fill` delegates to `RuleController._fill`. Its `proposal_row` has node, features and optional edit only. `D3SidecarPrior` sends a prompt only if supplied. The real `TorchLoraLoader` requires `row["prompt"]` with nonempty state and proposal and returns an error without it. G9's fake loader ignores the prompt. The existing Track P loader applies softmax to raw belief logits and has no binding or application of the frozen calibration. The current client and loader therefore do not form the frozen A5 path without a reviewed wrapper. |
 | Frozen pins and health | `Pin.verify` hashes the named files. `Pin.digest` covers the base identifier and named file hashes. HTTP `/health` returns status, version and digest. The published model-pin writer names adapter, heads and manifest. That pin and health response alone leave the model configuration, served base bytes, calibration and same-job endpoint ownership unproven. |
 | §13 item 16 | Open. The G9 resolver refuses its default. The candidate v1 image needs the import and pinned-loader checks. Track P v2.2 has reviewed build, I2 PASS `759993`, I3 PASS `759994`, staged H200 smoke PASS `759997` and E0 PASS `760000`. These are prior image results. The required D.3b same-job runtime and sidecar pairing on Ada still need their own observed result. |
@@ -90,7 +90,7 @@ Review anchors:
    Compare the actual loader stacks and deployment options on the rev 7 Ada
    direct route, with proposer GGUF, binary, shim and server arguments exactly
    pinned. HTCondor co-residence remains an unverified historical candidate in
-   §13; using it in place of the Ada route requires the applicable author
+   §13. Using it in place of the Ada route requires the applicable author
    decision. Preserve the Track P I2/I3 and H200 smoke as provenance.
 3. **Compute label-free same-job smoke after wrapper review.** Bind the
    sidecar and proposer to the same job and published Ada device lease, using

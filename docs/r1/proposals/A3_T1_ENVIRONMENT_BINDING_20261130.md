@@ -54,9 +54,12 @@ mkdir -m 700 "$A3_CHECK_ROOT/tmp"
 export TMPDIR="$A3_CHECK_ROOT/tmp"
 sha256sum r1/c3/arms_freeze.py r1/c3/arms.py r1/tests/test_c3_arms_freeze.py \
   | tee "$A3_CHECK_ROOT/code.sha256"
+"$PY" -B -m pip freeze > "$A3_CHECK_ROOT/pip-freeze.txt"
+cmp "$A3_CHECK_ROOT/pip-freeze.txt" docs/r1/reports/arms_a3_20261123/ENVIRONMENT_pip_freeze.txt
 "$PY" -B - <<'PY' | tee "$A3_CHECK_ROOT/runtime.json"
 import hashlib
 import json
+import os
 import platform
 import sys
 from importlib.metadata import distribution
@@ -80,6 +83,8 @@ for package, expected in pins.items():
     assert installed.version == expected, (package, installed.version, expected)
     assert Path(installed.locate_file("")).resolve().is_relative_to(prefix.resolve()), package
 print(json.dumps({
+    "hostname": platform.node(),
+    "cpu_affinity": sorted(os.sched_getaffinity(0)),
     "python": platform.python_version(),
     "interpreter": sys.executable,
     "resolved_interpreter": str(binary),
@@ -114,8 +119,8 @@ Check the code digests against this binding. Verify that the fit, selection,
 calibration and folds cases executed and passed. Report any skips and identify
 the reason. Capture the exact package freeze, hostname and affinity, numerical
 library thread settings, command exit results, log hashes and review. A
-mismatched or unavailable runtime leaves the environment check pending;
-record the mismatch and route a replacement binding to Local and the coordinator.
+mismatched or unavailable runtime leaves the environment check pending.
+Record the mismatch and route a replacement binding to Local and the coordinator.
 Avoid changing the A3 or shared audit venv in place.
 
 ## Fit binding after the release
