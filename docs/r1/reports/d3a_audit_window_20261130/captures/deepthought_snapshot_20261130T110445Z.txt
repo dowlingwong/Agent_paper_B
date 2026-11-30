@@ -1,0 +1,57 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Mon Nov 30 11:04:48 UTC 2026
+deepthought
+ 12:04:48 up 103 days,  5:24,  5 users,  load average: 0.44, 0.56, 2.23
+--- nproc/mem ---
+40
+              total        used        free      shared  buff/cache   available
+Mem:            503          38         315           4         149         457
+Swap:             3           3           0
+--- who ---
+sweber   pts/2        2026-10-20 10:41 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+sweber   pts/0        2026-11-24 13:13 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+friemer  pts/1        2026-11-26 13:42 (2a00:1398:5:fe00:701:fe53:584e:29e9)
+sweber   pts/17       2026-10-20 10:38 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+sweber   pts/4        2026-11-16 16:27 (2a00:1398:5:fe00:921b:eff:fefe:32b5)
+--- top cpu ---
+USER         PID %CPU %MEM     ELAPSED COMMAND
+sweber   1320055  8.0  0.0  5-22:48:51 htop
+cvmfs       9171  2.6  0.1 103-05:23:42 cvmfs2
+cvmfs       9061  1.5  0.0 103-05:23:43 cvmfs2
+root     2321944  1.3  0.0       00:03 sshd
+dowling  2320691  1.1  0.0       02:13 squashfuse_ll
+root     2302191  0.5  0.0       34:34 kworker/29:0-events
+dowling  2320774  0.5  0.0       02:09 xfce4-panel
+cvmfs       8310  0.4  0.1 103-05:23:45 cvmfs2
+root     2300609  0.3  0.0       36:43 kworker/8:0-events
+root     2301856  0.2  0.0       35:16 kworker/25:0-events
+dowling  2320787  0.2  0.0       02:09 xfdesktop
+root        1444  0.1  0.0 103-05:24:01 NetworkManager
+root        1469  0.1  0.0 103-05:24:01 tuned
+root        1474  0.1  0.0 103-05:24:01 fail2ban-server
+node-exp    1866  0.1  0.0 103-05:23:55 node_exporter
+tmohr     655964  0.1  0.0 11-01:19:26 2.1.326-3eec682
+amonsch   672957  0.1  0.1  1-21:08:06 MainThread
+amonsch   673886  0.1  0.3  1-21:07:50 MainThread
+tmohr     923165  0.1  0.0 10-18:35:02 2.1.326-3eec682
+sweber   1144934  0.1  0.1  6-02:57:51 MainThread
+amonsch  1407558  0.1  0.2  5-20:48:14 MainThread
+--- dwong audit/paperc procs ---
+2321954 bash -c date -u; hostname; uptime; echo '--- nproc/mem ---'; nproc; free -g; echo '--- who ---'; who; echo '--- top cpu ---'; ps -eo user,pid,pcpu,pmem,etime,comm --sort=-pcpu | head -22; echo '--- dwong audit/paperc procs ---'; pgrep -u dwong -af 'd3|paperc|audit_g|r1.c3' | head -20; echo '--- nvidia ---'; nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader; echo '--- df ---'; df -h /work /ceph; echo '--- condor dwong ---'; condor_q -submitter dwong 2>&1 | tail -5
+--- nvidia ---
+0, GPU-c89fb4b0-1365-2f30-ba0b-4008046662ca, 657 MiB, 12288 MiB, 0 %
+1, GPU-2516f262-6a75-eee3-26ee-b2e8d908c07d, 4189 MiB, 12288 MiB, 0 %
+2, GPU-28a7bb92-7c7f-cad2-9f46-e1fae6bb3cd2, 653 MiB, 12288 MiB, 0 %
+3, GPU-98767fc6-6702-5acc-dcd6-55411f572d80, 653 MiB, 12288 MiB, 0 %
+--- df ---
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.3T  385G  862G  31% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  332T  76% /ceph
+--- condor dwong ---
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+

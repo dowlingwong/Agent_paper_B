@@ -1,0 +1,14 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Mon Nov 30 11:07:05 AM UTC 2026
+deepthought2
+ 12:07:05 up 59 days, 19:11, 14 users,  load average: 8.34, 9.37, 8.63
+128
+               total        used        free      shared  buff/cache   available
+Mem:            1006          68         529           0         415         938
+--- paperc/d3b procs ---
+1319207 bash -c date -u; hostname; uptime; nproc; free -g | head -2; echo '--- paperc/d3b procs ---'; pgrep -u dwong -af 'paperc|v22|apptainer|d3b' | head -10; echo '--- gpu ---'; nvidia-smi --query-gpu=uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader
+--- gpu ---
+GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 27633 MiB, 46068 MiB, 34 %
+GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12087 MiB, 46068 MiB, 0 %
