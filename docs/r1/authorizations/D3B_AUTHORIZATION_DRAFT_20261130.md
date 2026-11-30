@@ -1,0 +1,120 @@
+# D.3b closed-loop authorization draft
+
+Task `local/20261130-03`. Desk base `2872041548bc27bfe69e40d4bc27eb10692fe5ff`.
+Tier E. The coordinator fills the pending bindings and brings the exact note to
+the author under R1-STAGE-APPROVAL. This draft covers A3 and A5 under
+R1-D3B-UNCONDITIONAL. Their campaigns require the arms-frozen record and their
+own signed launch conditions. A gate verdict is unnecessary for A3/A5.
+
+```text
+approved: false
+label: EVIDENCE
+phase: d3b_closed_loop
+run_id: <pending: reserve at the D.3b signature>
+predeclaration: docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+predeclaration_sha256: 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
+analysis_sha256: e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb
+analysis_tests_sha256: 704b599d17fa7241e75324f4a179cf09aae5ec280fcdda4f39dc7746c43f5229
+constants_file_sha256: 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93
+harness_commit: 9bb416805175149eb87b71f28d77530572aa4bce
+paper_commit: <pending: reviewed D.3b launch code>
+arms_frozen_record_sha256: <pending: published record and validation receipt>
+a3_model_calibration_sha256s: <pending: exact frozen entry and files>
+a5_adapter_head_calibration_sha256s: <pending: exact frozen entry and files>
+a6_entered: <pending: true or false fixed at signature>
+a6_freeze_sha256: <pending: only if admitted>
+d3a_run_id: d3a-prod-20261128-a
+d3a_sealed_table_analysis_sha256s: <pending: complete reviewed D.3a references>
+deployment_manifest_sha256: <pending: exact D.3b manifest and chunk roster>
+sidecar_runtime_and_smoke_sha256s: <pending: tier-E accepted Ada route>
+```
+
+## Campaigns and paired outcome
+
+Frozen [revision 7](D3_PREDECLARATION_DRAFT_20261129_R7.md), published at
+`0879bae4`, governs §§2–10. Use `digits_mlp`, `openml_breast_w`,
+`openml_climate`, `openml_credit_approval`, `openml_ionosphere`,
+`openml_sonar` and `tabular_mlp`, 18 instances per node at 6201–6218.
+The 126 instances have the same starts, train/split seeds, D26 proposer stream,
+audit seeds and repetition 0 as D.3a. Use the instance id as the harness campaign
+id and separate output roots per stage and arm. A3 and A5 give 252 campaigns
+in 14 node/arm chunks. An admitted A6 adds 126 campaigns and seven chunks.
+Seal complete chunk records in fresh attempt directories.
+
+Run `append_only_summary` with 20 charged worker runs and 80 calls per campaign,
+including verify runs in the common worker counter. Use the same rule layer,
+screen, threshold and KG verify policy as A2. A3 uses the frozen LightGBM
+forecaster, A5 the frozen sidecar artifact and calibrator. The verify split is
+`vary`, with two runs and the §4.1 seed rule
+20,000 + 10 × budget_index + pair_index (indexes 1–80, pairs 0–1).
+A6 requires a passing B.7 gate, separate approved P.5 training on the released
+train/dev blocks, its own reviewed frozen entry, and rule(belief) or action-head
+deployment. Resolve `a6_entered` before D.3b launches. Its admission is optional
+and the A3/A5 plan proceeds on its own readiness.
+
+Use the D.3a A0 and A2 reference rows from the sealed, reviewed D.3a result.
+Each final-versus-start audit uses ten paired fresh seeds
+6700 + 10 × (instance seed − 6201) + k, k = 1–10, on deepthought CPUs
+under §7.2's pinned environment, harness equivalence and 16-worker/10-free-core
+conditions. Normalize by the pinned σ_node. Report the five two-sided Holm
+contrasts at α = 0.05 (A3−A2, A5−A2, A3−A0, A5−A0, A5−A3), or six with
+A6−A5 if admitted, plus the declared descriptive outcomes. Bind the frozen
+pre-declaration and exact signed note to the `r1_d3_outcome/v2` input and
+reproduce the original D.3a family exactly during the D.3b analysis.
+Announce any provenance or reproduction STOP, preserving the original result.
+
+## Deployment and preconditions
+
+- **D.3a basis and freeze.** Verify the completed, accepted D.3a audit,
+  outcome table and original analysis, matching starts, seeds, node/arm
+  roster, GPU model and frozen revision. Check the committed arms-frozen
+  record and rehash the deployed files. Its seven T0 A1/A2 constants must
+  match rev 7 §14.
+- **Ada route.** Use `ucrtasl` as `zli538`, a leased NVIDIA RTX 6000 Ada
+  Generation card per instance, the rev 7 §2 interpreter and package shim,
+  the bound Gemma GGUF and llama-server binary, `-c 32768 -ngl 999 -np 1`,
+  `--jinja`, q8_0 K/V, thinking off and per-call `cache_prompt=false`.
+  Match D.3a's GPU model across all arms of each instance. Record host,
+  card UUID, driver, free memory, lease, co-tenants and end conditions.
+  P.4 has first call on Ada. Compute verifies the new storage and lease
+  before binding a card. Changes to frozen pins require the author.
+- **Learned path and G9.** The [reviewed client](../reports/d3_controllers_20261127/G9_20261127.md)
+  is published at `29099c4b`. The author settles §13 item 16 and disposition of the
+  client's proposed v2 behavior. Waiting is progress only. A lost connection
+  is infrastructure loss, a returned error invokes the fallback, and a wrong
+  digest is a protocol STOP. Deliver a reviewed
+  D.3b wrapper, same-job endpoint/lease guard, exact A3 and A5 deployment files,
+  synthetic label-free smoke at the frozen path, and runtime/cost receipts.
+  Record any fallback and apply the signed §10 threshold across all A5/A6
+  forecasts for the stage, including E1 and E2, excluding infrastructure-lost
+  attempts. Bind the
+  sidecar artifact digest, calibration, runtime and authenticated readiness
+  check before any launch. A6 needs the same checks if admitted.
+- **Launch and analysis checks.** Bind the exact code, manifest, chunks and
+  deployment, re-run `python -m r1.c3.d3_verify_namespaces`, verify the
+  analysis and test SHA-256s and run the frozen synthetic analysis tests
+  on the launch pin. Verify matching start hashes and check output schema,
+  stage, roster, audit seeds and `a6_entered`. Keep new jobs and run id
+  pending until the author signs the stage and the coordinator publishes
+  its canonical note, hash and bindings.
+- **Capacity.** Rev 7 §11 planning bases for the proposer workload are
+  about 7.9 GPU-h from realized sweep 2 or 40.2 GPU-h from the layout
+  estimate (11.9 or 60.2 with A6), plus sidecar compute. Update the planning
+  estimate from the reviewed Ada smoke and report sidecar charge separately.
+  Audit at most 2,520 primary seed executions (3,780 with A6), plus declared
+  secondary measurements. Any reporting threshold is a reporting condition.
+
+## STOP and sealing
+
+Apply rev 7 §§3.1, 7.2 and 10. Required preconditions and pin mismatches,
+non-admitted worker runtime errors, stage worker failures above 18.53%,
+thinking above 1%, parse failures above 20%, A5/A6 fallback above 1%,
+budget, seed, pairing or GPU-class violations, and failed audit seeds are STOPs.
+D.3 code may deploy frozen learned artifacts. Any read of a test label, an
+evaluation value, or any T1 label (even released) by D.3 code is a STOP, as is
+using a D.3 output to train, tune or select an arm.
+Charge the two pre-admitted proposal errors as `invalid_config`.
+Seal the scene and report coverage with no contrast for a stopped stage.
+Infrastructure loss is sealed and retried as a whole chunk in fresh paths on
+the same GPU model, with the signed retry accounting. The 600 s per-run
+worker budget and the shared-card rule remain as in rev 7.
