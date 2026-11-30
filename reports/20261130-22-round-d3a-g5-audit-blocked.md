@@ -13,7 +13,8 @@ report on `coord/compute` for the first time.
 `mlgym_breakout_minatar` campaigns-wave1 is at 68 of 84 run records. Deepthought SSH *exec* still
 stalls; SFTP and the detached runner (`watch.sh`, pid `2462496`) are healthy. The D.3a terminal audit
 remains blocked on the G6 production launcher (`local/20261130-21`, ACCEPTED at `c577cd8f`, not on
-`main` at 17:05Z) and on the author's addendum signature. No new job was submitted this round.
+`main` at 17:05Z) and on the author's addendum signature. The round later submitted the next G.5 job
+(`mlgym_breakout_minatar` audits-wave1); see the update at the end of the G.5 section.
 
 ## `compute/20261130-17` — closed and merged
 
@@ -72,9 +73,30 @@ campaign engine `audit_g5` `3256946`; attempt
 server record sha256 `8069cc5588e9e02246f98d370eb34c4fd0923a9014adcad4f6841019f13e7721`; node log
 `_logs/mlgym_breakout_minatar-20261130T162614Z-3256618.node.log`. Four instances × (20 trials +
 baseline) = 84 run records: **68 done** — instances 1–3 complete (21/21 each), instance 4 at 5/21.
-No `NODE_EXIT` yet; about 15–20 min remain. On `NODE_EXIT=0`: `wave-checks --wave 1`, seal the
-attempt, seal the node, then continue with `mlgym_houseprice`, `autoresearch_fixedtokens` and
-addenda 1–4 under the signed note.
+At the 17:07Z snapshot it had 70/84 run records.
+
+**Update 17:20Z — campaigns-wave1 finished clean and audits-wave1 launched.** `NODE_EXIT=0` at
+17:16:42Z; the wrapper auto-sealed the attempt (17:17Z): `out.tar` 109,363,200 bytes, `job_record.json`,
+`diagnostics.json`, `SHA256SUMS`; `{"ok": true}`. Campaign diagnostics: 80 proposals, **60 ran**,
+7 kept, 18 duplicates, 2 refused, 0 invalid, 0 divergent-in-campaign, 0 infrastructure-final, 0
+`ledger_stops`; `gpu_seconds` 3,053 = **0.848 GPU-h**. Four ledgers.
+
+The first `audits-wave1` submission (`g5-a1-mlgym-breakout-minatar-audits1-20261130`, session
+`3298388`) ended at its preflight with **`STOP: fetch published main before launch`** (the launch
+checkout's `origin/main` was `09c327977`; published main was `63a66ed2`). No attempt directory and no
+job were created. Fixed by `git fetch origin` in the launch checkout: `origin/main` → `63a66ed2`;
+checkout `HEAD` stayed at the pinned launch base `2178bc6e`, working tree clean, and `check-note`
+(strict) passed again. Relaunched as **`...-audits1-20261130-a2`**: tmux session created 17:18:47Z,
+pane `3298940`, `g5_tasl.py` `3298980`, `audit_g5` `3299360`; attempt
+`…/mlgym_breakout_minatar/audits-wave1/chunk-0/attempt-1`; node log
+`_logs/mlgym_breakout_minatar-20261130T171847Z-3298940.node.log`; `chunk.json` sha256
+`2ca8daaad5fee2a2f09ede76d44e4ddad13aeecbfcf5332341ef185b70395ce4`, **54 units × K = 10 = 540 seed
+runs**, deadline `2026-12-01T11:02:23Z`. First audit rows are landing (1 row at 17:19:30Z). The
+journal has intent+submitted for the `a2` key, and the failed `a1` intent is preserved with the
+preflight STOP above.
+
+Next on `NODE_EXIT=0`: `wave-checks --wave 1`, then `campaigns-wave2`, `audits-wave2`, attempt and
+node seals, then `mlgym_houseprice`, `autoresearch_fixedtokens` and addenda 1–4 under the signed note.
 
 ## Deepthought access and audit readiness
 
@@ -93,15 +115,18 @@ addenda 1–4 under the signed note.
 
 ## Submissions, running, idle, blocked
 
-- **Submissions this round:** none. No HTCondor job; no new tmux session.
-- **Running:** G.5 breakout (IDs above); D.3a chunk 40 (`production_driver.sh` `2016823`,
-  `llama-server` `2017115`, Ada card 7); TASL-7 proposer `3096456`; detached deepthought runner
-  `2462496`.
+- **Submissions this round:** one tmux job, G.5 `mlgym_breakout_minatar` `audits-wave1`
+  (`g5-a1-mlgym-breakout-minatar-audits1-20261130-a2`; intent+submitted recorded). One earlier
+  submission of the same job stopped at its launch preflight and created no job (session `3298388`;
+  details above). No HTCondor job was submitted.
+- **Running:** G.5 `mlgym_breakout_minatar` audits-wave1 (IDs above; 540 seed runs); D.3a chunk 40
+  (`production_driver.sh` `2016823`, `llama-server` `2017115`, Ada card 7); TASL-7 proposer
+  `3096456`; detached deepthought runner `2462496`.
 - **Idle:** deepthought CPU (no audit process); Ada cards 2, 5, 6 (other cards carry co-tenants);
-  TASL-2 CPU sets outside the running G.5 job; TASL-7 CPU.
+  TASL-2 CPU sets outside the running G.5 audit; TASL-7 CPU.
 - **Blocked:** D.3a terminal audit (launcher + signature); Paper C (b) (author reissue approval);
   D.3b (arms-frozen record and §13 item 16); P.4 phase 2 (G.5 → T1 release); G.5 remaining nodes
-  (current campaign's `NODE_EXIT`).
+  (after the current audit chunk).
 
 ## Decided alone
 
@@ -109,13 +134,15 @@ Published the round-21 side-branch report to `coord/compute` instead of opening 
 (the coordinator's 17:55 reminder); reused the reviewed `-09` analysis script rather than
 re-deriving failure counts; left the accepted `-17` minors unapplied because the coordinator has
 already merged the unit; did not use the `~/.ssh/rc` command channel for a load read; did not start
-the terminal audit and did not lower the worker count.
+the terminal audit and did not lower the worker count. When the first `audits-wave1` submission
+stopped at its "fetch published main" preflight, I fetched `origin` in the pinned launch checkout
+(checkout `HEAD` unchanged) and retried once as a new `a2` attempt; the failed attempt created no job.
 
 ## What the next round checks
 
-1. **G.5:** poll `mlgym_breakout_minatar` campaigns-wave1 (pane `3256618`, engine `3256946`); on
-   `NODE_EXIT=0` run `wave-checks --wave 1`, seal the attempt and node, then start
-   `mlgym_houseprice`.
+1. **G.5:** poll `mlgym_breakout_minatar` audits-wave1 (pane `3298940`, engine `3299360`; 540 runs);
+   on `NODE_EXIT=0` run `wave-checks --wave 1`, then start `campaigns-wave2`; keep the attempt/node
+   seals for the end of the node and then start `mlgym_houseprice`.
 2. **D.3a:** chunk 40 → 49; refresh charges/failures/GPU-hours. At the chunk-49 seal re-read
    deepthought (16 workers, ≥ 10 of 40 free, clean harness, `cotenancy.log`); only with the reviewed
    G6 launcher on `main` and the signed addendum stage the 882 campaign snapshots from Ada and launch
