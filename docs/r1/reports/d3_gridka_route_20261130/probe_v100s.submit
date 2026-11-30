@@ -1,0 +1,4 @@
+Submitting job(s).
+1 job(s) submitted to cluster 760177.
+WARNING: Your Requirements expression refers to TARGET.Disk. This is obsolete. Set request_disk and condor_submit will modify the Requirements expression as needed.
+WARNING: your Requirements expression refers to TARGET.Memory. This is obsolete. Set request_memory and condor_submit will modify the Requirements expression as needed.
