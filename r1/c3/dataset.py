@@ -224,8 +224,8 @@ P4_SOURCE_LABEL_BLOCK = 'docs/r1/reports/b2_audit_20261119/label_block.jsonl'
 P4_SOURCE_LABEL_BLOB = '8f517f7abc66df04253f08f90d7459943dec737c'
 
 
-def _verify_published(root: Path, paths: list[str], *, p4_plan_additions: bool = False) -> None:
-    """Require published authority bytes, allowing P.4's additions-only PLAN update."""
+def _verify_published(root: Path, paths: list[str], *, p4_plan_additions: bool = False) -> str:
+    """Require published authority bytes and return the verified published snapshot."""
     def git(*args):
         return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.DEVNULL, timeout=30)
 
@@ -270,6 +270,7 @@ def _verify_published(root: Path, paths: list[str], *, p4_plan_additions: bool =
                 raise ValueError(f'published origin/main removed or changed a pinned P.4 PLAN line: {rel}')
         elif published != local:
             raise ValueError(f'published origin/main differs from evidence authority: {rel}')
+    return remote
 
 
 def _verify_original_blobs(root: Path, index: dict, entries: list[dict]) -> None:
