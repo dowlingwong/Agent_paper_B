@@ -14,7 +14,6 @@ import math
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 
 import numpy as np
 
@@ -112,7 +111,10 @@ def _authority(root: Path, code: str) -> dict:
         raise Phase2Error("phase-2 checkout differs from the pinned commit")
     if _git(root, "status", "--porcelain", "--untracked-files=no"):
         raise Phase2Error("phase-2 checkout has tracked modifications")
-    published = D._verify_published(root, list(AUTHORITY), p4_plan_additions=True)
+    paths = list(AUTHORITY)
+    if (root / release.G5_TAILS_AMENDMENT_PATH).exists():
+        paths.append(release.G5_TAILS_AMENDMENT_PATH)
+    published = D._verify_published(root, paths, p4_plan_additions=True)
     _git(root, "merge-base", "--is-ancestor", head, published)
     require_d8_confirmation()
     plan = _git(root, "show", f"{published}:docs/r1/PLAN.md")
@@ -124,8 +126,10 @@ def _authority(root: Path, code: str) -> dict:
         "source_label_tree_entry": _git(root, "ls-tree", published, "--", D.P4_SOURCE_LABEL_BLOCK).decode().strip(),
         "t1_release_published": any(key == release.ROWS["T1", "traindev"]
                                     for key, _ in release.author_rows(plan.decode())),
+        "t1_release_committed": any(key == release.ROWS["T1", "traindev"]
+                                    for key, _ in release.author_rows(pinned_plan.decode())),
         "protected_sha256": {path: _sha(_git(root, "show", f"{published}:{path}"))
-                             for path in AUTHORITY if path != "docs/r1/PLAN.md"},
+                             for path in paths if path != "docs/r1/PLAN.md"},
     }
 
 
@@ -136,16 +140,17 @@ def _receipt(name: str, spec: dict) -> dict:
         raise Phase2Error(f"{name}: release receipt path contains an alias")
     receipt, actual = _json(path)
     out = receipt.get("outputs")
+    counts = receipt.get("counts")
     if (actual != spec["receipt_sha256"] or receipt.get("schema") != release.RECEIPT_SCHEMA
             or receipt.get("source") != name or receipt.get("tier") != release.SOURCES[name]
             or receipt.get("stage") != "traindev" or not isinstance(out, dict)
-            or set(out) != {SD.PARTITION_NAME} or receipt.get("counts", {}).get("evaluation_rows") != 0):
+            or set(out) != {SD.PARTITION_NAME} or not isinstance(counts, dict) or counts.get("evaluation_rows") != 0):
         raise Phase2Error(f"{name}: altered or out-of-scope train/dev receipt")
     _digest(out[SD.PARTITION_NAME], f"{name}.partition")
     return receipt
 
 
-def _authorize(root: Path, authority: dict, spec_sha: str, spec: dict) -> None:
+def _authorize(root: Path, authority: dict, spec_sha: str, spec: dict, preflight_path: Path) -> None:
     if not authority["t1_release_published"]:
         raise Phase2Error("R1-T1-LABELS-UNSEAL is absent from published main")
     origin = _git(root, "remote", "get-url", "origin").decode().strip()
@@ -172,6 +177,19 @@ def _authorize(root: Path, authority: dict, spec_sha: str, spec: dict) -> None:
     published_tail = _git(root, "show", f"{authority['published_main']}:{release.G5_TAILS_AMENDMENT_PATH}")
     if published_tail != release._committed(release.G5_TAILS_AMENDMENT_PATH, root):
         raise Phase2Error("published G.5 tail-law authority changed")
+    receipt, receipt_sha = _json(preflight_path)
+    required_preflight = {
+        "schema": PREFLIGHT_SCHEMA, "label": "ENGINEERING_ONLY", "spec_sha256": spec_sha,
+        "opened_label_files": 0, "t1_release_committed": True, "t1_release_published": True,
+        "paper_commit": authority["paper_commit"], "pinned_plan_sha256": authority["pinned_plan_sha256"],
+        "protected_sha256": authority["protected_sha256"],
+    }
+    probes = receipt.get("metadata_receipt_probes")
+    if (receipt_sha != key.get("phase2_second_guard_preflight_sha256")
+            or any(receipt.get(k) != v for k, v in required_preflight.items())
+            or not isinstance(probes, dict) or set(probes) != set(SOURCES)
+            or any(probes[name].get("receipt_sha256") != spec["sources"][name]["receipt_sha256"] for name in SOURCES)):
+        raise Phase2Error("P.4 phase-2 note lacks the matching final-commit label-free preflight")
     release.release_row("T1", "traindev", root=root)
     release.split_v2_amendment(root)
 
@@ -179,8 +197,11 @@ def _authorize(root: Path, authority: dict, spec_sha: str, spec: dict) -> None:
 def preflight(root: Path, spec: dict, digest: str) -> dict:
     """Evidence caller's authority path, including optional metadata-only receipt probes."""
     authority = _authority(root, spec["paper_commit"])
-    probes = {name: _receipt(name, part)["outputs"][SD.PARTITION_NAME]
-              for name, part in spec["sources"].items()}
+    probes = {
+        name: {"receipt_sha256": part["receipt_sha256"],
+               "partition_sha256": _receipt(name, part)["outputs"][SD.PARTITION_NAME]}
+        for name, part in spec["sources"].items()
+    }
     return {"schema": PREFLIGHT_SCHEMA, "label": "ENGINEERING_ONLY", "spec_sha256": digest,
             **authority, "metadata_receipt_probes": probes, "opened_label_files": 0}
 
@@ -192,6 +213,10 @@ def _table_and_receipt(name: str, spec: dict, root: Path) -> tuple[list, dict, d
     build, build_sha = _json(table / "build.json")
     if build_sha != pins["build.json"]:
         raise Phase2Error(f"{name}: build metadata changed")
+    if name != "g5":
+        index_sha = SWEEP1_INDEX_SHA if name == "sweep1" else spec["index_sha256"]
+        if build.get("sweep_index", {}).get("sha256") != index_sha:
+            raise Phase2Error(f"{name}: table and pinned sweep index differ")
     if name == "sweep1":
         P1.check_receipt_table(receipt, table_proposals_sha256=pins["proposals.jsonl"], root=root)
         if receipt["inputs"].get("label_block_sha256") != P1.SOURCE_BLOCK_SHA256:
@@ -236,7 +261,7 @@ def _label_part(name, part, rows, receipt, t1) -> tuple[_Labels, list[dict]]:
                         **{k: row[k] for k in ("tails", "nu") if k in row}})
     provenance = {"kind": "g5_traindev_partition" if name == "g5" else "traindev_partition",
                   "source": name, "receipt_sha256": part["receipt_sha256"],
-                  "label_seeds": sorted({seed for r in labels for seed in r["seeds"]}),
+                  "label_seeds": sorted({seed for r in labels for seed in (r.get("seeds") or ())}),
                   "partition_sha256": receipt["outputs"][SD.PARTITION_NAME]}
     return _Labels(records, provenance), trows
 
@@ -280,8 +305,8 @@ def _assemble(spec, digest, fold, variant, out, authority, rows, labels, fit_row
     if len(source_by_id) != sum(map(len, by_source.values())):
         raise Phase2Error("phase-2 tables repeat a proposal ID across sources")
     selected_rows = [r for name in SOURCES if name in train_sources for r in by_source[name]]
-    next_row = {r["proposal_id"]: r for r in selected_rows}
-    picked = set(next_row)
+    by_id = {r["proposal_id"]: r for r in selected_rows}
+    picked = set(by_id)
     parts = [_Labels([r for r in labels[name].records if r["proposal_id"] in picked], labels[name].receipt)
              for name in SOURCES if name in train_sources]
     training = [r for name in SOURCES if name in train_sources for r in fit_rows[name]
@@ -291,6 +316,18 @@ def _assemble(spec, digest, fold, variant, out, authority, rows, labels, fit_row
     available = {r["proposal_id"] for name in B.GATE_SOURCES for r in fit_rows[name]
                  if r["split"] == "dev" and r["soft"] is not None and r["node"] not in held}
     missing = primary - available
+    dev_rows = {r["proposal_id"]: r for name in B.GATE_SOURCES for r in fit_rows[name] if r["split"] == "dev"}
+    missing_by_node = {}
+    for pid in sorted(missing):
+        row = dev_rows.get(pid, {})
+        node = by_id[pid]["node"]
+        entry = missing_by_node.setdefault(node, {"divergent": 0, "unlabelled_duplicate": 0, "other": 0})
+        if row.get("label_kind") == "divergent":
+            entry["divergent"] += 1
+        elif row.get("duplicate"):
+            entry["unlabelled_duplicate"] += 1
+        else:
+            entry["other"] += 1
     primary &= available
     if not primary:
         raise Phase2Error("PRE-DUP leaves no scored primary dev rows")
@@ -307,7 +344,7 @@ def _assemble(spec, digest, fold, variant, out, authority, rows, labels, fit_row
     for r in recs:
         pid = r["proposal_id"]
         name = source_by_id[pid]
-        row = next_row[pid]
+        row = by_id[pid]
         r.update(corpus=name, tier=release.SOURCES[name], memory_mode=row["memory_mode"])
         if r["split"] == "train":
             r["train_weight"] = weights[pid]
@@ -331,24 +368,24 @@ def _assemble(spec, digest, fold, variant, out, authority, rows, labels, fit_row
         "protected_sha256": authority["protected_sha256"],
         "receipt_sha256s": {name: spec["sources"][name]["receipt_sha256"] for name in SOURCES},
         "predup_primary_sha256": _sha("\n".join(sorted(primary)).encode()),
-        "missing_primary_labels": {
-            node: sum(r["node"] == node and r["proposal_id"] in missing for r in selected_rows)
-            for node in sorted({r["node"] for r in selected_rows})
-        },
+        "missing_primary_by_node": missing_by_node,
         "base_rates": {node: y.tolist() for node, y in bases.items()},
         "train_sources": sorted(train_sources), "twin_weights": "mode_group",
+        "loss_weight_normalization": "mean_one_over_this_training_partition",
     }
     (out / "sft_data.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     return manifest
 
 
-def build_data(root: Path, spec: dict, digest: str, variant: str, fold: str, out: Path) -> dict:
+def build_data(root: Path, spec: dict, digest: str, variant: str, fold: str, out: Path,
+               preflight_path: Path) -> dict:
     """Build one phase-2 SFT data directory after all evidence gates pass."""
     authority = _authority(root, spec["paper_commit"])
-    _authorize(root, authority, digest, spec)
+    _authorize(root, authority, digest, spec, preflight_path)
     refuse_sealed(out, out.resolve())
-    if out.exists() or out.is_symlink():
-        raise Phase2Error("phase-2 output path already exists")
+    staging = out.with_name(out.name + ".partial")
+    if any(p.exists() or p.is_symlink() for p in (out, staging)):
+        raise Phase2Error("phase-2 output or preserved partial path already exists")
     rows, receipts, builds = {}, {}, {}
     for name, part in spec["sources"].items():
         rows[name], receipts[name], builds[name] = _table_and_receipt(name, part, root)
@@ -391,7 +428,7 @@ def build_data(root: Path, spec: dict, digest: str, variant: str, fold: str, out
         else:
             prompts.update(SD.sweep_prompts(t0_replay[name], tokenizers=tokenizers, wanted=wanted))
     out.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent))
+    staging.mkdir()
     manifest = _assemble(spec, digest, fold, variant, staging, authority, rows, labels, fit_rows, prompts)
     if out.exists() or out.is_symlink():
         raise Phase2Error(f"phase-2 output path was occupied during the build, staged data at {staging}")
@@ -449,10 +486,15 @@ def _vector(value) -> np.ndarray:
     return p
 
 
+def _missing(missing, nodes):
+    fields = ("divergent", "unlabelled_duplicate", "other")
+    return {key: sum(missing.get(node, {}).get(key, 0) for node in nodes) for key in fields}
+
+
 def _metrics(train, dev, predictions, bases, missing) -> dict:
     from r1.c3.train import metrics as M
 
-    result = {"n_train": len(train), "n_dev": len(dev), "missing": {"labels": missing, "predictions": 0},
+    result = {"n_train": len(train), "n_dev": len(dev), "missing": {**missing, "predictions": 0},
               "rps_skill": None, "nll": None, "ece_all_bins": None, "ece_top1": None,
               "pit_histogram": None, "interval_width_ratio": None, "unscored_nodes": []}
     if not dev:
@@ -507,7 +549,7 @@ def suite_report(data_dir: Path, data_sha256: str, scores_path: Path, scores_sha
         raise Phase2Error("phase-2 primary dev membership differs from the manifest")
     preds = {pid: _vector(p) for pid, p in preds.items()}
     bases = {node: _vector(p) for node, p in phase["base_rates"].items()}
-    missing = phase["missing_primary_labels"]
+    missing = phase["missing_primary_by_node"]
     by_suite, strata = {}, {}
     for row in [*train, *dev]:
         node, tier, source = row["node"], row["tier"], row["corpus"]
@@ -519,16 +561,16 @@ def suite_report(data_dir: Path, data_sha256: str, scores_path: Path, scores_sha
         gtrain = [r for r in group if r["split"] == "train"]
         gdev = [r for r in group if r["split"] == "val"]
         metrics.append({"suite": suite, "node": node, "tier": tier, "source": source,
-                        **_metrics(gtrain, gdev, preds, bases, missing.get(node, 0) if source in B.GATE_SOURCES else 0)})
+                        **_metrics(gtrain, gdev, preds, bases, _missing(missing, {node} if source in B.GATE_SOURCES else set()))})
     suites = {suite: _metrics([r for r in train if r["node"] in nodes],
                               [r for r in dev if r["node"] in nodes], preds, bases,
-                              sum(missing.get(node, 0) for node in nodes))
+                              _missing(missing, nodes))
               for suite, nodes in sorted(by_suite.items())}
     return {"schema": SUITE_SCHEMA, "data_sha256": actual, "predictions_sha256": observed,
             "predup_primary_sha256": phase["predup_primary_sha256"],
             "dev_reporting": "calibrated" if scores["calibration_sha256"] else "uncalibrated",
             "provenance": {key: value for key, value in scores.items() if key != "probabilities"},
-            "aggregate": _metrics(train, dev, preds, bases, sum(missing.values())),
+            "aggregate": _metrics(train, dev, preds, bases, _missing(missing, set(missing))),
             "suites": suites, "strata": metrics}
 
 
@@ -538,6 +580,7 @@ def main(argv=None) -> int:
     data = sub.add_parser("sft-data")
     data.add_argument("--spec", type=Path, required=True)
     data.add_argument("--preflight", action="store_true")
+    data.add_argument("--preflight-receipt", type=Path)
     data.add_argument("--variant", choices=AF.VARIANTS)
     data.add_argument("--fold", default="full")
     data.add_argument("--out", type=Path)
@@ -551,15 +594,16 @@ def main(argv=None) -> int:
         if args.command == "suite-report":
             result = suite_report(args.data, args.data_sha256, args.predictions, args.predictions_sha256)
         else:
-            if args.preflight and (args.variant or args.out or args.fold != "full"):
+            if args.preflight and (args.variant or args.out or args.preflight_receipt or args.fold != "full"):
                 raise Phase2Error("label-free preflight takes no output, variant or fold")
-            if not args.preflight and (args.variant is None or args.out is None):
-                raise Phase2Error("formal SFT data needs a variant and a new output directory")
+            if not args.preflight and not (args.variant and args.out and args.preflight_receipt):
+                raise Phase2Error("formal SFT data needs a variant, fresh output and exact preflight receipt")
             spec, digest = _spec(args.spec, preflight=args.preflight)
             result = (preflight(REPO, spec, digest) if args.preflight else
-                      build_data(REPO, spec, digest, args.variant, args.fold, args.out))
+                      build_data(REPO, spec, digest, args.variant, args.fold, args.out, args.preflight_receipt))
         print(json.dumps(result, sort_keys=True, allow_nan=False))
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError,
+            RuntimeError, P1.P4Stop) as exc:
         parser.exit(2, f"STOP: {exc}\n")
     return 0
 

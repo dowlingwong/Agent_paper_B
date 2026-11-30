@@ -5,8 +5,10 @@ Task `local/20261130-17`, item 3. This check uses the formal
 the same live-fetch authority guard as the data build. It gates the
 `phase2_second_guard_preflight_sha256` in the
 [unsigned authorization](../authorizations/TRACKP_P4_PHASE2_A5_AUTHORIZATION_DRAFT_20261130.md).
-It can run before G.5 ends. Use a new Engineering job ID and a fresh
-attempt directory. Keep label partitions closed during this check.
+Run the first pass before G.5 ends. Repeat the guard at the final launch
+commit after train/dev release, with the bound data spec and release
+receipt metadata. Use a fresh Engineering job ID and attempt directory
+for each pass. Keep label partitions closed during this check.
 
 ## Ada command
 
@@ -22,6 +24,7 @@ to the attested index and UUID. The label-free path
 does not initialize a model.
 
 ```sh
+(
 set -eu
 test "$(git -C "$PAPER" rev-parse HEAD)" = "$CODE"
 test -z "$(git -C "$PAPER" status --porcelain --untracked-files=no)"
@@ -29,7 +32,7 @@ test "$(hostname -s)" = ucrtasl
 test "$(id -un)" = zli538
 test ! -e "$CAP"
 test "$(nvidia-smi -i "$CARD" --query-gpu=uuid --format=csv,noheader)" = "$GPU_UUID"
-exec 9>"/data1/zli538/r1_locks/gpu${CARD}.lock"
+exec 9>>"/data1/zli538/r1_locks/gpu${CARD}.lock"
 flock -n 9
 export CUDA_VISIBLE_DEVICES="$GPU_UUID"
 mkdir "$CAP"
@@ -47,6 +50,7 @@ PY
   PYTHONDONTWRITEBYTECODE=1 "$PYTHON" -m r1.c3.train.p4_phase2 sft-data \
     --spec "$CAP/preflight.json" --preflight
 ) >"$CAP/published.json" 2>"$CAP/published.stderr"
+)
 ```
 
 Use the signed-phase P.4 convention for `AR_HARNESS_ROOT` and verify that
@@ -63,7 +67,9 @@ original sweep-1 label **tree entry**. No label value, partition,
 evaluation file, model, tokenizer snapshot or campaign ledger is opened.
 The empty-source preflight JSON contains no paths to train/dev data.
 `t1_release_published` is reported from PLAN. A pre-release preflight can
-pass while this is false. It leaves the build gate closed.
+pass while this is false. It leaves the build gate closed. When the
+signed G.5 tail amendment is present in the checkout, the same guard
+also checks its published byte identity.
 
 ## Guard matrix
 
@@ -86,7 +92,7 @@ paths at absent synthetic locations, and omit every partition body.
 | Changed source classification, freeze, split authority or original label tree entry | Exit 2. In a tree-entry negative case point it to a synthetic object. Preserve the original raw label block. |
 | Changed train/dev receipt bytes or wrong stage or output roster | Exact fresh metadata probes pass. Changed bytes or stage/output roster are refused. Leave all partition bodies absent in the positive case as proof that the path does not open them. |
 | Failed fetch or checkout mismatch | Exit 2. No successful receipt. |
-| Evidence command with the real released T0 authorities and no published T1 release | Exit 2 with the T1 authorization failure. For this row use synthetic source stubs and deliberately absent partition paths. Supply `--variant pooled --out "$ABSENT"` and omit `--preflight`. Confirm the output remains absent. |
+| Evidence command with the real released T0 authorities and no published T1 release | Exit 2 with the T1 authorization failure. For this row use synthetic source stubs and deliberately absent partition paths. Supply `--variant pooled --out "$ABSENT" --preflight-receipt "$CAP/published.json"` and omit `--preflight`. Confirm the output remains absent. |
 
 Report the checkout, advertised and tracking SHAs, source-block tree
 identity, per-case exit/diagnostic, observed path/receipt hashes, and
@@ -95,6 +101,17 @@ stderr, GPU lease receipts and `SHA256SUMS`. Independent Tier E review
 checks the exact code and case outputs. Compute returns the accepted
 receipt SHA-256 for the phase-2 authorization. This and the released
 train/dev sources still precede the single phase-2 signature.
+
+For the final pass use the same command on the exact launch code
+descended from the signed train/dev and amendment rows. Pass the real
+bound `$DATA_SPEC` in place of the empty-source spec. This opens
+the three `RECEIPT.json` metadata files, with no partition reads.
+Require both `t1_release_published` and `t1_release_committed` true,
+all three metadata probes, the tail-amendment digest, and the exact
+`spec_sha256` and `paper_commit`. The guard matrix and final-pass
+receipts are reviewed together. Record the exact final-pass JSON SHA-256
+in `phase2_second_guard_preflight_sha256`. The formal build rechecks
+that pinned receipt against its committed and live protected authority.
 
 ## Formal data spec and reports
 
@@ -125,11 +142,16 @@ phase-2 authorization. No formal build is authorized before those
 records and releases.
 
 After publication run the same `sft-data` entry point without
-`--preflight` with the bound `--spec`, `--variant pooled` or
+`--preflight` with the bound `--spec`, `--preflight-receipt "$FINAL_PREFLIGHT"`,
+`--variant pooled` or
 `--variant sweep2_only`, and fresh `--out`. For a fold add
 `--fold node:<T0-node>` or `--fold suite:<T1-suite>`. Use
 `p4_phase2.load_training_data` with the emitted SFT-manifest digest so
-Stage S observes the twin weights. The two full-population variants
+Stage S observes the twin weights.
+Training loss weights are rescaled to mean one over that exact training
+partition, as recorded in the manifest. A failed build preserves any
+partially written train/dev outputs under the declared `.partial` path.
+A retry uses a fresh approved output path. The two full-population variants
 share exact primary dev membership and frozen train-block base rates.
 They carry table, source and PRE-SPLIT bindings into the SFT manifest.
 The formal training launcher and candidate-selection decision are a
@@ -146,7 +168,8 @@ vector. Checkpoint provenance is required. Prior selection provenance is
 required for a calibrated report. Extra or absent predictions, wrong
 manifest, illegal phase attributes and invalid vectors are refused.
 The report has aggregate, per-suite and node/source/tier strata with
-train/dev counts, missingness, equal-node RPS skill, NLL, both ECEs,
+train/dev counts, separate divergent and intentionally unlabelled
+duplicate counts, other missingness, equal-node RPS skill, NLL, both ECEs,
 PIT and interval-width ratio. Nodes with absent or zero-RPS reference
 are listed. Their RPS skill is omitted from the mean. Other metrics
 use the admitted dev rows.
