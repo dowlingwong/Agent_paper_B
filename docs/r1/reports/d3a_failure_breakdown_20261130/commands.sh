@@ -21,7 +21,7 @@ ssh "$HOST" "python3 /tmp/compute_09_analysis.py \
   --chunks-tsv $ADIR/record/chunks.tsv \
   --driver-log $ADIR/driver_launch_a02_20261129/driver.log \
   --out /tmp/d3a_failure_analysis_09.json \
-  --snapshot-label round-20261130-0522" | tee captures/chunks_table.txt
+  --snapshot-label round-20261130-0522 --max-chunk 17" | tee captures/chunks_table.txt
 scp -q "$HOST":/tmp/d3a_failure_analysis_09.json captures/analysis.json
 
 # 3. Remote state at the snapshot.

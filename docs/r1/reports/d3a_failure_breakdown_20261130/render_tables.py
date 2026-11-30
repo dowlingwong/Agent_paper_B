@@ -68,8 +68,8 @@ def main():
     print()
     print(
         "Nodes not yet started: `openml_credit_approval`, `openml_ionosphere`, "
-        "`openml_sonar`, `tabular_mlp` (the last two chunks of `openml_climate`, "
-        "plus `A2` on it, are pending)."
+        "`openml_sonar`, `tabular_mlp` (the four pending chunks on `openml_climate` "
+        "are `A2`, `EGATE`, `FIXR3` and `LADDER`)."
     )
     print()
 
