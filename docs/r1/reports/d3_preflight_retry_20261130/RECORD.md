@@ -13,13 +13,18 @@ under revision 7.
 
 | Field | Value |
 |---|---|
-| Job | `760180.0`, submitted 01:34:16Z, matched `slot1_3@c03-001-167.gridka.de` |
+| Job | `760180.0`, submitted 00:34:16Z, matched `slot1_3@c03-001-167.gridka.de` |
 | Host / GPU | A100-PCIE-40GB, `GPU-bd60eeb4`, compute capability 8.0, driver 610.57.04 |
 | Request | 4 CPUs, 32,000 MB, 20,000,000 KB, 1 GPU, walltime 4000 |
 | Container | v2.2 digest `49dd9900…5949`; container started and produced `/opt/r1/VERSIONS.txt` |
-| Execution | started 06:14:18Z, terminated 06:17:35Z (208 s slot busy), exit **1** |
+| Execution | started 05:14:18Z, terminated 05:17:35Z (208 s slot busy), exit **1** |
 | Handback | `handback/` transferred: `exit_status.txt` 1, `job-ad.txt`, `preflight.log`, `VERSIONS.txt`, `VERSIONS.sha256` |
 | Image identity | `/opt/r1/VERSIONS.txt` sha256 `aaa1a304c2230466f603e63c96d7259d631f0668fa2d8b6486772fef22f0117a`; env3 freeze `50238e5a…`; torch 2.6.0+cu124; Python trackp 3.12.15 |
+
+Times above are UTC. The HTCondor daemon log on this pool prints local CET (UTC+1); the epochs
+`JobStartDate 1796015647` and `CompletionDate 1796015855` confirm 05:14:07Z and 05:17:35Z. The JDL
+sets `+RequestWalltime = 3600`; the pool ad reports the normalised effective value
+`RequestWalltime = 4000` with `RequestWalltime_RAW = 3600`, which is the value cited here.
 
 **Cause (from the captured log, not inference):** the script has `set -euo pipefail` and this line:
 
@@ -77,5 +82,9 @@ separate attempt after an engineering failure, and the failed job's scene is pre
 
 ## Hashes and review
 
-The fixed script and JDL hashes are above; the full file list is in `captures/SHA256SUMS.txt`. The
-independent review is on branch `compute-20261130-02b-d3-preflight-retry-review` (see `REVIEW.md` there).
+The fixed script and JDL hashes are above; the full file list is in `captures/SHA256SUMS.txt`.
+Run `shasum -a 256 -c captures/SHA256SUMS.txt` from this record directory (its paths are relative to
+it). The independent review is on branch
+`compute-20261130-02b-d3-preflight-retry-review` (see `REVIEW.md` there). The inherited
+`gpu_count` query is unchanged; the strict guard added by the fix is the exact-one-visible-GPU
+fallback. The flock target is `c03-001-140.gridka.de`; "TOpAS" is the pool label, not an ad field.
