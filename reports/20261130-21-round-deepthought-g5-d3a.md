@@ -45,7 +45,7 @@ are disclosed.
 
 **Tests / checks.** `shasum -a 256 -c SHA256SUMS.txt` 20/20 OK in the worktree and in a clean
 `git archive HEAD` checkout; the fix commit passes `git diff --check`; there is no `r1/` change (report
-directory only, 22 files). The reviewer independently recomputed every free-core sample and
+directory only; the review commit adds `REVIEW_R2.md`). The reviewer independently recomputed every free-core sample and
 reproduced 13.96/14.05/14.12/14.19/14.26/14.40.
 
 **Access condition.** SSH exec to deepthought still authenticates, accepts `exec` and then resets with
