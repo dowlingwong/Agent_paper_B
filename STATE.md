@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 04:30 CET, `main` at `b89777dfb`
+# State — 30 Nov 2026, 05:00 CET, `main` at `ecece303`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `b89777dfb` (04:15: D.3b route PASS, Paper C drafts at common commit, D.3b learned integration merged) |
-| `coord/compute` | `18da6754` (D.3b loader stacks PASS merged; report-branch card done; D.3a a02 14/49, 4,968 charged runs, no STOP; G.5 `mlgym_cifar10` wave 2) |
+| `main` | `ecece303` (05:00: Paper C live receipts merged; diff scanned, no key material) |
+| `coord/compute` | `5195a885` (Paper C receipts: CPUs free, Ada card 2 binding PASS, deepthought-origin forward refused; D.3a a02 15/49, 9.42 % charged failures vs 18.53 %, 8.67 GPU-h; G.5 `mlgym_cifar10` wave 2 7/8; HTCondor 760180 Idle) |
 | `coord/local` | `bd48597f` (idle; -13 waits on compute -07 receipts) |
-| `coord/writer` | `11127fe2` (published drafts verified; idle until releases); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/writer` | `dee42e2d` (round refresh only); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -150,3 +150,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **04:15:** D.3b A5 desk STOP closed: `local/20261130-12` merged (`b89777dfb`; full suite zero new failure IDs, torch 261 passed). D.3b engineering readiness now waits on: the arms-frozen record (after G.5 → T1 release → A3/A5 fits), the label-free same-job sidecar smoke (acceptance item 3 of D3B_SIDECAR_CHECKS), and the coming Level 2 on §13 item 16 / rev 7 §6 fallback wording. Paper C joint packet waits on `compute/20261130-07` receipts, then local's final spec digest and joint tier-E re-check, then the author.
 
 **04:30:** compute/20261130-07 receipts in progress (branch `compute-20261130-07-paperc-receipts` @ `b6fe9ca3`, reviewed, not yet reported; Local notes direct deepthought→Ada SSH failed, only a Mac two-hop passed → transport for (b)'s proposer is open; coordinator assesses on compute's report). D.3b sidecar decision sheet published; in AUTHOR.md (not blocking until the freeze).
+
+**05:00:** Paper C (b) transport: deepthought→Ada SSH refused; only a Mac two-hop works. Before any credential decision: `compute/20261130-08` probes an Ada-origin reverse forward with existing access only (no key handling) + `/work/dwong` space estimate. Blocker owner: Compute; then the coordinator brings the author either "no decision needed" or a choice (restricted credential vs Mac two-hop). **Watch:** D.3a a02 charged-failure rate 4.53 % (8/49) → 9.42 % (15/49), STOP at 18.53 %; next reports compared per chunk/arm.
