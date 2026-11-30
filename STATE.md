@@ -164,3 +164,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **07:20:** new branch `compute-20261130-02c-d3-preflight-v100s` @ `6fe95065`: HTCondor D.3 single-card preflight 760181 **observed start and PASS** on V100S `slot6_4@c03-001-159` (pinned v2.2 image, input hashes, torch; exit 0); capacity/engineering only, D.3a stays on Ada (rev 7). Not yet reviewed or reported → merge after review.
 
 **07:55:** HTCondor D.3 preflight item closed: V100S route verified end to end (760181, reviewed) as capacity evidence; A100 `-167` route verified by 760178/760180 starts. No D.3 host change (rev 7 Ada). D.3a pooled rate 9.86 % at 20/49 (falling, as projected).
+
+**Process note 07:55:** the V100S merge script printed the first review verdict line (NOT ACCEPTED, F1 missing captures) and merged without gating on it; the re-check addendum ACCEPTED tip `8eee0491`, which is the merged tip, so the merge is valid. From now on the coordinator gates merges on the final verdict (last verdict line, including re-check addenda) for the exact merged tip.
