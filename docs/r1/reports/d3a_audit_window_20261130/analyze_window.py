@@ -70,9 +70,12 @@ def main() -> int:
         / 60.0
     )
 
+    stamp = (HERE / "captures" / "snapshot_utc.txt").read_text().strip()
+    as_of = f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z"
+
     out = {
         "task": "compute/20261130-13",
-        "as_of_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "as_of_utc": as_of,
         "driver_log_sha256": __import__("hashlib").sha256(LOG.read_bytes()).hexdigest(),
         "progress": {
             "finalized_chunks": len(done),

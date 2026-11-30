@@ -18,11 +18,11 @@ D.3a production is **28 / 49** chunks finalized (all `chunk_rc=0`), **chunk 29**
 
 | Item | Value |
 |---|---|
-| Per-chunk D.3a audits already done | **0**. The a02 driver writes campaign artifacts only; the reviewed chunk `summary.json` schema is `arm, campaigns, campaigns_detail, ended_on, llm_calls, node, repetition, stage, worker_runs` and has no audit field or audit stage. No D.3a audit output or audit process exists on deepthought or in the Ada run tree. |
+| Per-chunk D.3a audits already done | **0**. The a02 driver writes campaign artifacts only; the reviewed chunk `summary.json` schema is `schema, arm, campaigns, campaigns_detail, ended_on, llm_calls, node, repetition, stage, worker_runs` and has no audit field or audit stage. No D.3a audit output or audit process exists on deepthought or in the Ada run tree. |
 | Chunks awaiting the terminal audit | **49 / 49** (the 28 finalized chunks are unaudited too; the audit is not incremental) |
 | Instances / campaigns in the design | 126 instances / **882 campaigns** (49 chunks × 18) |
 | Primary Y audit | 126 × (10 start + 7 arms × 10 final) = **10,080 seed runs**; start configs are shared across arms |
-| Secondary Y(w) audits | up to four snapshots (w = 5, 10, 15, 20) per campaign × 10 seeds; cache-aware upper bound **35,280 runs** |
+| Secondary Y(w) audits | up to four snapshots (w = 5, 10, 15, 20) per campaign × 10 seeds; absolute upper bound **35,280 runs** (3.5× the primary; the note's §11 cache-aware estimate is 3.6–7× the primary, used in the envelope) |
 | Kept-incumbent audits (`last_improving_run`) | 10 seeds per kept incumbent; **1,603 kept** in the 504 finalized campaigns (3.18 per campaign), projecting **2,805 kept** over 882 campaigns = **28,050 runs** |
 | Audit operator conditions | deepthought CPUs, **16 workers**, at least **10 of 40 cores free**, `cotenancy.log`, the four R1-SWEEP2-B2-GO conditions (rev 7 §7.2); a failed or non-finite seed run is a STOP |
 
@@ -53,7 +53,7 @@ chunk durations, and the trigger "chunk 49 seals". It is a planning estimate, no
 | Audit part | Seed runs | Wall at 16 workers |
 |---|---|---|
 | Primary Y | 10,080 | **49.1 min** (13.10 worker-h) |
-| Y(w) snapshots (3.6–7× the primary, cache-aware) | ≤35,280 | **2.95–5.73 h** |
+| Y(w) snapshots, absolute upper bound | ≤35,280 (3.5× primary) | **2.87 h** at 16 workers; the note's cache-aware 3.6–7× estimate is **2.95–5.73 h** and is used in the envelope below |
 | Kept incumbents (projected 2,805 × 10) | ≤28,050 | **2.28 h** |
 | Total planning envelope | | **6.0–8.8 h** |
 
@@ -78,8 +78,8 @@ Snapshot `2026-11-30T11:04:45Z` (`captures/deepthought_snapshot_20261130T110445Z
 **Paper C.** C(a) was moved to deepthought2 (`R1-PAPERC-A-DT2`) and has **no process on deepthought**;
 its a01 attempt is sealed and a02 is not launched (waits on `local/20261130-15`). C(b) is not launched;
 its workers would run on deepthought and are the reason for the reservation. On deepthought2 at
-`11:07:05Z`: load 8.34, 529 GiB free, no `paperc`/`v22` process; its two L40S cards were in other users'
-use. The failed v2.2 SIF pull (`compute/20261130-05`) left no process.
+`11:07:05Z`: load 8.34, 529 GiB free, **no `paperc`/`v22` process**. The failed v2.2 SIF pull
+(`compute/20261130-05`) left no process.
 
 The window is a reservation, not a guarantee against other users. The signed operator protocol is
 re-checked at audit start: 16 workers, ≥10 of 40 cores free, `cotenancy.log`; if a co-tenant prevents
@@ -92,10 +92,11 @@ that, the audit waits.
 `2026-12-01T04:49Z`). The trigger is the chunk-49 seal, not a date or clock.
 
 **C(b) exclusion:** C(b) may use deepthought **before** the audit starts, but no C(b) worker may run
-during the audit. Because the start is a trigger, a C(b) root still in flight when chunk 49 seals is an
-infrastructure interruption and is re-run whole under the C(b) note; it is not an outcome. C(b) should
-therefore not start a deepthought root that cannot finish before the earliest plausible start
-(≈`20:30Z` on the fastest observed chunk pattern). The coordinator can publish the window as the C(b)
+during the audit. Because the start is a trigger, a C(b) root still in flight when chunk 49 seals must stop for the
+audit under Paper B priority (R1-PAPERC-30NOV-DECISIONS (3)); the C(b) note does not by itself declare
+that loss an infrastructure failure, so its disposition is a coordinator decision. C(b) should therefore
+not start a deepthought root that cannot finish before the earliest reproducible fast bound, `20:46Z`
+(sum of the 21 fastest observed chunk durations; central `22:46Z`). The coordinator can publish the window as the C(b)
 exclusion in these terms.
 
 **Other Paper B work:** D.3a campaigns are on Ada card 7, G.5 is on TASL-2/TASL-7, P.4 is on Ada; none
@@ -107,7 +108,7 @@ needs deepthought. The only future deepthought user is C(b), plus the audit itse
 |---|---|
 | G.5 `mlgym_fmnist` `audits-wave1` | **complete** `NODE_EXIT=0` at `10:32:20Z`; `engine_rc=0`, `wave_checks_wave1.json` has no stops/warnings; attempt seal `SHA256SUMS` verifies 3/3 (`out.tar`, `job_record.json`, `diagnostics.json`) |
 | G.5 `mlgym_fmnist` `campaigns-wave2` | **launched** `11:04:43Z` on TASL-2 through the reviewed wrapper with `G5_TASL_ENABLE_REAL=1`; tmux `g5-a2-mlgym-fmnist-campaigns2-20261130`, pane `3069277`, wrapper `3069279`, `g5_tasl.py run` `3069291`, `audit_g5` `3069615`; attempt `…/mlgym_fmnist/campaigns-wave2/attempt-1` started `11:04:45Z`; node log `…/mlgym_fmnist-20261130T110443Z-3069279.node.log`; TASL-7 proposer `3096384` / `llama-server` `3096456` |
-| D.3a a02 | **28 / 49** chunks; 504 campaigns; 9,932 charged runs; 1,087 charged failures (1,070 `invalid_config`, 17 `runtime_error`) = **10.9444 %** against the 18.53 % stage STOP; all three 49/49 projections are **10.14–10.94 %**, below the STOP; GPU-hours **16.1486** (16.07 % of the 140 reporting threshold); chunk 29 running |
+| D.3a a02 | **28 / 49** chunks; 504 campaigns; 9,932 charged runs; 1,087 charged failures (1,070 `invalid_config`, 17 `runtime_error`) = **10.9444 %** against the 18.53 % stage STOP; all three 49/49 projections are **10.14–10.94 %**, below the STOP; GPU-hours **16.1486** (11.53 % of the 140 reporting threshold); chunk 29 running |
 
 The D.3a numbers reuse the reviewed analysis script from `compute/20261130-09` verbatim
 (`captures/d3a_analysis.py`, sha256 `426d7fc0…`) over the finalized `summary.json` and `runs.jsonl`; the
@@ -133,7 +134,7 @@ All files under `docs/r1/reports/d3a_audit_window_20261130/`:
 | `captures/deepthought2_paperc_20261130T110445Z.txt` | in `SHA256SUMS.txt` |
 | `captures/kept_incumbent_count.json` | in `SHA256SUMS.txt` |
 
-`SHA256SUMS.txt` covers every capture. No repository code changed; no `r1/tests` run applies to a
+`SHA256SUMS.txt` covers every file under this report directory except itself (including `captures/projection_sha256.txt`). No repository code changed; no `r1/tests` run applies to a
 read-only window record. The only live action was the G.5 continuation under the already-reviewed signed
 note (`c3_t1_labels_20261128`, spec `7dcc5815…`, base `2178bc6e1`, now an ancestor of `origin/main`).
 
@@ -157,4 +158,9 @@ finished cleanly.
 
 ## 8. Independent review
 
-Pending — see `REVIEW.md` on the review branch.
+A fresh independent reviewer first reviewed `66c29b28f` and returned **NOT ACCEPTED** (F1: the
+`captures/d3a_a02_driver.log` capture was gitignored and absent; minors F2–F7). All seven were fixed at
+`b42c2483f`; the re-check returned **ACCEPTED WITH MINORS** (F8: stale `captures/projection.stdout`).
+F8 is fixed in this tip (stdout regenerated from the deterministic `as_of_utc = 2026-11-30T11:04:45Z`
+run). The reviewer's `REVIEW.md` and addendum are on
+`compute-20261130-13-d3a-audit-window-review` @ `6cdd7692b9435543767f86bdd24bf7bcb97d1d55`.

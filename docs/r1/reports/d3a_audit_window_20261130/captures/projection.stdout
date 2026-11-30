@@ -1,6 +1,6 @@
 {
   "task": "compute/20261130-13",
-  "as_of_utc": "2026-11-30T11:09:07Z",
+  "as_of_utc": "2026-11-30T11:04:45Z",
   "driver_log_sha256": "cce56cabe2c6124181701624193c47b21a7b58061fd506910a0cf70c9eaf6179",
   "progress": {
     "finalized_chunks": 28,
