@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 14:00 CET, `main` at `957f4fe73`
+# State — 30 Nov 2026, 14:25 CET, `main` at `bcc787b3e`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `957f4fe73` (14:00: C(a) a02 record merged) |
+| `main` | `bcc787b3e` (14:25: P.4 phase-2 test skip) |
 | `coord/compute` | `079a688e` (C(a) a02 PASS rc 0, 4,960/4,960, seal 506/506; G.5 mlgym_fmnist wave2 sealed, audits-wave2 running; D.3a 30/49) |
-| `coord/local` | `1be0f8a7` (-19 C(b) reissue delivered, tier E ACCEPTED; held for the author's approval) |
-| `coord/writer` | `3e25a90f` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/local` | `19202e44` (-20 merged; -19 held for the author; idle) |
+| `coord/writer` | `0752da86` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -211,3 +211,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **13:55:** C(a) attempt `20261130T1200Z-a02` on deepthought2 has `out/summary.json` (completed, no STOP.json); deepthought2 load back to ~8. An empty `20261130T1145Z-a02` directory also exists — Compute to explain in its a02 report (seal, empty dir, load trace). Results are read only from the sealed record after review.
 
 **14:00:** **C(a) measurement complete** (a02: 16 min 7 s on deepthought2, 4,960/4,960 audits, no STOP, seal verified; record merged `957f4fe73`) — its readout feeds R1-PAPERC-CORE together with C(b). `local/20261130-19` C(b) reissue (new spec `355758cc…`, original note archived) is **held unmerged**: merging would put `approved: false` at the runner's fixed note path; it is published in one step with `approved: true` once the author approves the reissue (AUTHOR.md). Next: card Compute's P.4 phase-2 label-free Ada preflight.
+
+**14:25:** `local/20261130-20` merged (`bcc787b3e`). Compute pushed `compute-20261130-16-p4-p2-labelfree` @ `7df0caf2` (P.4 phase-2 label-free preflight), not yet reported/reviewed. Local idle: its remaining cards wait on G.5 → release → arms, or on the author's C(b) reissue approval.
