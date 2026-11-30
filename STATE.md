@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 04:15 CET, `main` at `b89777dfb`
+# State — 30 Nov 2026, 04:30 CET, `main` at `b89777dfb`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -130,7 +130,7 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 |---|---|
 | `main` | `b89777dfb` (04:15: D.3b route PASS, Paper C drafts at common commit, D.3b learned integration merged) |
 | `coord/compute` | `18da6754` (D.3b loader stacks PASS merged; report-branch card done; D.3a a02 14/49, 4,968 charged runs, no STOP; G.5 `mlgym_cifar10` wave 2) |
-| `coord/local` | `f4724bd9` (-12 D.3b learned integration merged after full suite; -13 Paper C drafts merged, live receipts → `compute/20261130-07`) |
+| `coord/local` | `bd48597f` (idle; -13 waits on compute -07 receipts) |
 | `coord/writer` | `11127fe2` (published drafts verified; idle until releases); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
@@ -148,3 +148,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **03:40 — manuscript published.** `paper_B_manuscript` `main` `caafcae19d162e1b7c50d554469249dc6d2240c5` (merge of `writer-20261130-01-manuscript-correction` @ `73aa8897` into `c2a7de34`); coordinator re-check of minors 1–5 (proof status restored, citing `AI_PROOF_CHECK_20261123.md` / `SPOT_CHECK_COORDINATOR_20261123.md`, both on `main`; no "Paper C"; declared readings rows 3–5; *pending* marker; rev 7 comment); rebuilt both drafts, exit 0, no undefined references. Research pin `papers/manuscript` → `caafcae1` in `9f8edcc1`. **Process note:** the pin advance was committed directly on top of the A3 merge instead of through its own merged branch (content unaffected); future pin advances go through a merged branch. Writer idle until evidence releases.
 
 **04:15:** D.3b A5 desk STOP closed: `local/20261130-12` merged (`b89777dfb`; full suite zero new failure IDs, torch 261 passed). D.3b engineering readiness now waits on: the arms-frozen record (after G.5 → T1 release → A3/A5 fits), the label-free same-job sidecar smoke (acceptance item 3 of D3B_SIDECAR_CHECKS), and the coming Level 2 on §13 item 16 / rev 7 §6 fallback wording. Paper C joint packet waits on `compute/20261130-07` receipts, then local's final spec digest and joint tier-E re-check, then the author.
+
+**04:30:** compute/20261130-07 receipts in progress (branch `compute-20261130-07-paperc-receipts` @ `b6fe9ca3`, reviewed, not yet reported; Local notes direct deepthought→Ada SSH failed, only a Mac two-hop passed → transport for (b)'s proposer is open; coordinator assesses on compute's report). D.3b sidecar decision sheet published; in AUTHOR.md (not blocking until the freeze).
