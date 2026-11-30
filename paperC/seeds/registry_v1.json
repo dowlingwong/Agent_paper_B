@@ -503,6 +503,16 @@
       "path": null,
       "ref": null,
       "symbol": null
+    },
+    {
+      "hi": 62012,
+      "kind": "proposal",
+      "lo": 62000,
+      "name": "paperc_guarded_first_instances",
+      "note": "Paper C measurement (b) guarded-first development instance and worker seeds only",
+      "path": "paperC/src/paperc/guarded_first_accept.py",
+      "ref": "d6ac990dc449dad9262a27260a760b5a30a0b4cf",
+      "symbol": "INSTANCE_SEEDS"
     }
   ],
   "paper_c_campaign_prefix": "pc-",
