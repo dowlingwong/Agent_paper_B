@@ -164,7 +164,7 @@ preflight result, GPU name/capability, torch/CUDA result or exit status for `760
 correctly treats it as pending; a future round must re-check it by exact ID and `PaperBKey` and must
 not submit a duplicate while it is Idle.
 
-## Re-check after minors (`0dffb16ba`)
+## Re-check after minors (`0dffb16ba` → `c7611276`)
 
 Re-checked the pushed deliverable tip `0dffb16ba8dc9a0ad699a363ddfaabae8acbb242` (parent
 `bdb4763c0`) on 2026-11-30, UTC.
@@ -198,4 +198,32 @@ conclusion changes.
 
 **Pending result: still not claimed.** At this re-check (2026-11-30T05:38:37Z, still Idle at
 05:39:04Z) `760181.0` was still **Idle** (`JobStatus = 1`, `RemoteHost`/`LastRemoteHost` undefined);
+no handback and no preflight result exist for it.
+
+### Final tip `c7611276`
+
+Re-checked the final pushed deliverable tip `c7611276ca36be1a331b56ed6c137c4c464dde1c` (parent
+`0dffb16ba`), 2026-11-30, UTC.
+
+- **Diff scope.** `git diff --name-status 0dffb16ba c7611276` is exactly `RECORD.md` and
+  `captures/SHA256SUMS.txt`; the full `bdb4763c0..c7611276` diff is those two files plus the three
+  previously-missing logs — all under `docs/r1/reports/d3_preflight_retry_20261130/`. Nothing outside
+  the record directory changed.
+- **M2 — RESOLVED on the pushed tip.** `RECORD.md` now reads submitted `00:34:16Z`, started
+  `05:14:18Z`, terminated `05:17:35Z`, with the CET/epoch note. The note's epochs are correct:
+  `condor_history` gives `JobStartDate = 1796015647` (05:14:07Z) and
+  `CompletionDate = 1796015855` (05:17:35Z).
+- **M3 / notes — RESOLVED.** The `+RequestWalltime = 3600` → effective `RequestWalltime = 4000`
+  (`RequestWalltime_RAW = 3600`) note is present, as are the manifest working-directory note, the
+  inherited-`gpu_count` disclosure and the flock-label clarification.
+- **Manifest — 18/18 OK.** `shasum -a 256 -c captures/SHA256SUMS.txt` from the record directory on
+  `c7611276` verifies all 18 entries; `RECORD.md` hashes to `6c030f5c…fd118`, matching the manifest.
+
+**Verdict: ACCEPTED** (upgraded from ACCEPTED WITH MINORS). M1, M2 and M3 are closed; the remaining
+M4–M6 items were non-blocking observations and are now either disclosed in the record or inherent to
+this engineering-only preflight. This accepts the record, the script fix and the retry submission —
+it does **not** accept or claim any preflight result.
+
+**Pending result: still not claimed.** At this final re-check (2026-11-30T05:39:52Z, still Idle at
+05:40:23Z) `760181.0` was still **Idle** (`JobStatus = 1`, `RemoteHost`/`LastRemoteHost` undefined);
 no handback and no preflight result exist for it.
