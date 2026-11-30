@@ -7,8 +7,8 @@ R1-PAPERC-30NOV-DECISIONS binds the Track X proposer with thinking off.
 The [bound draft spec](../proposals/PAPERC_MEASURE_B_RUN_SPEC_DRAFT_20261130.json)
 has SHA-256 `695f627565159a4eae61bbd4123e78d4c2cd71ab573bf41ba3712b45bec5e39d`. The
 [Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/b6fe9ca3537ac54fe935d88bb507f6c3e70482fe/docs/r1/reports/paperc_joint_receipts_20261130/RECEIPT.md)
-has SHA-256 `b88cb63352cbde2241593f1657fcab49a45ff8cbbf515f0a6d77a5a33615ce4e`. The joint
-review of these drafts and the common executable pin is pending.
+has SHA-256 `b88cb63352cbde2241593f1657fcab49a45ff8cbbf515f0a6d77a5a33615ce4e`. The key block binds the
+independent joint review of the drafts and their common executable pin.
 
 ```text
 task: local/20261127-19b
@@ -16,8 +16,8 @@ approved: false
 paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
 spec_sha256: 695f627565159a4eae61bbd4123e78d4c2cd71ab573bf41ba3712b45bec5e39d
 proposer: llamacpp/gemma4_31b
-review_path: <pending: joint tier-E review at paper_commit>
-review_sha256: <pending: joint tier-E review at paper_commit>
+review_path: docs/r1/reviews/PAPERC_MEASURE_JOINT_BINDING_REVIEW_20261130.md
+review_sha256: 7acd61c221eb77c54e798963e2ac301bf92eeee82c680961f5fe974354606bd0
 signed_by: <pending: author>
 ```
 

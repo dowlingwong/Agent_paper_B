@@ -3,8 +3,8 @@
 Task `local/20261130-13`. Desk base `9f8edcc12a313fba89b58c31ead4b6b34982ff72`.
 Scope follows R1-PAPERC-MEASURE-FIRST (a), R1-PAPERC-ROWS-CONFIRMED and the
 [reviewed runbook](../../../paperC/docs/PAPERC_MEASURE_A_RUNBOOK_20261127.md).
-Joint draft under R1-PAPERC-30NOV-DECISIONS. The independent joint review
-of these drafts and their common executable pin is pending. The [Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/b6fe9ca3537ac54fe935d88bb507f6c3e70482fe/docs/r1/reports/paperc_joint_receipts_20261130/RECEIPT.md)
+Joint draft under R1-PAPERC-30NOV-DECISIONS. The key block binds the independent
+joint review of the drafts and their common executable pin. The [Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/b6fe9ca3537ac54fe935d88bb507f6c3e70482fe/docs/r1/reports/paperc_joint_receipts_20261130/RECEIPT.md)
 has SHA-256 `b88cb63352cbde2241593f1657fcab49a45ff8cbbf515f0a6d77a5a33615ce4e`.
 
 ```text
@@ -13,8 +13,8 @@ approved: false
 paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
 plan_sha256: 3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
 runtime_sha256: fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
-review_path: <pending: joint tier-E review at paper_commit>
-review_sha256: <pending: joint tier-E review at paper_commit>
+review_path: docs/r1/reviews/PAPERC_MEASURE_JOINT_BINDING_REVIEW_20261130.md
+review_sha256: 7acd61c221eb77c54e798963e2ac301bf92eeee82c680961f5fe974354606bd0
 workers: 16
 signed_by: <pending: author>
 ```
