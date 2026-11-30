@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 17:20 CET, `main` at `09c327977`
+# State — 30 Nov 2026, 17:55 CET, `main` at `63a66ed2`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `09c327977` (14:55: P.4 phase-2 early label-free preflight PASS) |
-| `coord/compute` | `85a4786f` (G.5 fmnist audits-wave2 551/1040; D.3a 35/49, 11.03 %; SSH exec stalls on deepthought/Ada) |
-| `coord/local` | `6c2c5528` (flagged the missing D.3a audit launcher) |
-| `coord/writer` | `6a00e3b8` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `main` | `63a66ed2` (17:55: deepthought access record) |
+| `coord/compute` | `85a4786f`; side report `coord-compute-report-20261130-21` @ `4e0251ad` (access re-check ACCEPTED; G.5 mlgym_fmnist sealed, mlgym_breakout_minatar campaigns-wave1 running; D.3a 38/49 11.34 %) |
+| `coord/local` | `3529fd9b` (-21 G6 launcher delivered, ACCEPTED @ c577cd8f; addendum draft needs the author) |
+| `coord/writer` | `22762031` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -225,3 +225,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **17:00 — critical-path gap (coordinator miss):** the D.3a terminal audit has no production launcher. G6 core on `main`, but the parallel 16-worker launcher (rev 7 §12 "G6 Y audit: missing", §13 item 25) was never carded after compute report `20261127-14`. → `local/20261130-21` (first priority; includes whether the d3a note covers running it or an addendum is needed). The audit waits for it (no time limit); chunk 49 central ~22:00Z. Compute `-17`: SSH exec stalls are host-side (no client cause); a detached runner (watch.sh, pid 2462496, GO file) is in place; conditions passed at 15:21–15:33Z; the access record's first review is NOT ACCEPTED (it counted 16 audit workers in the pre-launch free-core check) → Compute fixes. C(b)'s deepthought exclusion moves with the audit's actual start.
 
 **17:20:** Local is working (pane shows code) — presumably `local/20261130-21` (G6 launcher); no branch yet. Compute updated `compute-20261130-17-deepthought-access` @ `54313177` (fixing the review finding), not reported.
+
+**17:55:** G6 launcher (`local/20261130-21`, ACCEPTED @ c577cd8f, Local's full suite: zero new IDs) — coordinator full suite running; then merge code + unsigned addendum. Author item: sign the D.3a terminal-audit addendum (sheet in AUTHOR.md). Compute's reports keep going to side branches (`-20`, `-21`) — reminder in the next card.
