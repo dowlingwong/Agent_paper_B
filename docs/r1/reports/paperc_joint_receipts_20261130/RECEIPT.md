@@ -115,7 +115,7 @@ processes on the shared account (11,602 MiB each, pids `546188`/`546194`/`546677
 | Port | `127.0.0.1:18095` (no listener before the test; listener `llama-server` pid `471116` during the test) |
 | GGUF | `/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf`, 19,598,489,952 B, sha256 `2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75` |
 | Server binary | `/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server`, 17,864 B, sha256 `1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609`; `0.7.0-dev` build `11669`, commit `620d2225c`; live `system_fingerprint` `b11669-620d2225c` |
-| Loaded libraries | `server_sha256` is the **launcher**, not the shared implementation. The `ldd`-resolved manifest (23 files, sorted `path sha256` lines) is sha256 `d3f0232b356d8bfa0dafaff69e3c8e808f7d6c0ab8ec7f5b2312702961b06930`; the critical files are `libllama-server-impl.so` `e9baaf96…`, `libllama.so.0` `0d2722e7…`, `libggml.so.0` `db41ac76…`, `libggml-cuda.so.0` `eea7ba4e…` (capture `ada_server_final_log_libs.txt`) |
+| Loaded libraries | `server_sha256` is the **launcher**, not the shared implementation. The `ldd`-resolved manifest (22 loaded-library files, sorted `path sha256` lines) is sha256 `d3f0232b356d8bfa0dafaff69e3c8e808f7d6c0ab8ec7f5b2312702961b06930`; the critical files are `libllama-server-impl.so` `e9baaf96…`, `libllama.so.0` `0d2722e7…`, `libggml.so.0` `db41ac76…`, `libggml-cuda.so.0` `eea7ba4e…` (capture `ada_server_final_log_libs.txt`) |
 | Exact argv | `…/llama-server -m …/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui` |
 | Start script / log | `start_server.sh` sha256 `e39b994d532413765473970551951a96706c524c071bc5758cd65deb22456e4d`; pre-stop log (through task 19, 02:59:04Z) `5fb74322d9a997a9b739f1142d11c90ae730782bf22601a280f762e5b0599195`; **final log after graceful stop** `a32f35739119e423f1a02961e678c5a4ba7090a8efb7ca33655747d64b10b170` (03:14:04Z) |
 | Peak memory / readiness | 21,681 MiB on card 2; `/v1/models` ready within the first 5 s poll (started 02:58:06Z, answered 02:58:15Z) |
@@ -173,9 +173,10 @@ self-contained on deepthought.
 
 ### 4.2 Revalidation checks (before first use and after any reconnect)
 
-0. **One-root run lock:** `flock -n /tmp/paperc_measure_b_<attempt-id>.roots.lock -c '<runner>'` for the
-   whole run. `guarded_first_accept.py` does not lock or check `worker_route`, so this operator check is
-   what prevents two concurrent roots.
+0. **One-root run lock and CPU admission:** `flock -n /tmp/paperc_measure_b_<attempt-id>.roots.lock -c
+   '<runner>'` for the whole run. `guarded_first_accept.py` does not lock or check `worker_route`, so this
+   operator check is what prevents two concurrent roots. Also check `len(sched_getaffinity(0)) ≥ 26` and
+   that 16 workers still leave at least 10 of 40 logical CPUs free (`vmstat`/load).
 1. **Owner:** `whoami` = `zli538`; `ps -o user= -p <server-pid>` = `zli538`.
 2. **Lease:** `flock -n /data1/zli538/r1_locks/gpu2.lock -c true` must fail while held; after a drop,
    re-acquire and do not run on a stale lease.
@@ -201,7 +202,6 @@ self-contained on deepthought.
 | Mac forwards pids `603/960` | killed; Mac 18095 closed; `pgrep -fl 'ssh -f -N'` empty |
 | deepthought listener 18095 | closed (`captures/mac_tunnel_stop.txt`) |
 | Server log | final log sha256 `a32f3573…` after the graceful stop (03:14:04Z) |
-| deepthought listener 18095 | closed |
 
 Capture: `captures/ada_stop_verification.txt`. The D.3a card 7 server/driver were not touched.
 
@@ -219,9 +219,9 @@ Capture: `captures/ada_stop_verification.txt`. The D.3a card 7 server/driver wer
    the whole run (the runner does not enforce one-root concurrency), an affinity/free-CPU check, and
    `LLAMACPP_BASE_URL=http://127.0.0.1:18095/v1`. The 16-worker cap and `free_cpu_floor: 10` are operator
    admission, not runner-enforced for (b).
-4. Local fills the final spec digest and the two review pins; the joint Tier E review at the common
+5. Local fills the final spec digest and the two review pins; the joint Tier E review at the common
    executable commit remains pending. Both notes stay `approved: false`; no launch row exists.
-5. No Paper C measurement or campaign has been submitted; the only remote job was the temporary binding
+6. No Paper C measurement or campaign has been submitted; the only remote job was the temporary binding
    server, stopped. The G.5/D.3a standing work continues independently.
 
 ## 7. Evidence index

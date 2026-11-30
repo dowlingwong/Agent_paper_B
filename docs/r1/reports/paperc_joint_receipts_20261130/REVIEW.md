@@ -191,3 +191,26 @@ to “functionally met for the tested window; origin/ownership remains a launch 
 
 **Recommended commit path:** `docs/r1/reports/paperc_joint_receipts_20261130/REVIEW.md`. This review
 does not modify the branch or commit.
+
+## Addendum — re-check of `28219244` (2026-11-30T03:16–03:17Z)
+
+The preceding REVIEW.md reviews `d0af92870`; this addendum covers the fixes commit
+`2821924417a5844e505db082273012c1003eeeaa` (parent `d0af92870`, pushed), re-checked at
+2026-11-30T03:16–03:17Z against F1–F11. The 16-entry `captures/SHA256SUMS` verifies 16/16;
+`REVIEW.md` is committed verbatim (`58aadcee…`). F1–F11 are substantively addressed: F1 transport
+softened and origin recorded as a launch condition; F2 population corrected to 2,520 with the draft's
+2,772 flagged; F3 cap/operator wording plus `flock` and a launch-time affinity check; F4 live test
+relabelled and `d26_manager_seed_check.txt` added (3705560136/3329642550 reproduce); F5 pre-stop and
+final log hashes; F6 loaded-library manifest (`d3f0232b…`) and launcher wording; F7 request bodies and
+response hashes (prefixed response head only, stated); F8 `worker_fingerprint.txt`; F9
+`mac_tunnel_stop.txt`/`dispatch_excerpts.txt` (Mac pid-level `ps` remains sandbox-limited); F10 exact
+SSH options; F11 `/ceph`/bounded-output recommendation. No remaining blocker or material finding.
+Three minor nits remain: the library manifest contains 22 loaded-library lines, not 23 (the
+`d3f0232b…` hash matches the 22); §5 has a duplicate `deepthought listener 18095` row and §6 has two
+item 4s; F3's affinity check sits in §6 item 4 rather than §4.2, and F9's excerpt still does not
+evidence the `5/8`/TASL-7 proposer details. None changes the verdict. The forward-origin position is
+unchanged: an open launch-time dependency, not a blocker for the joint signature.
+
+**Maintainer note (not part of the independent review):** after this addendum, nits (i)–(iii) were fixed
+in the final receipt commit: loaded-library count 22, the duplicate §5 listener row removed, §6 numbered
+4/5/6, and the affinity/free-CPU admission moved into §4.2 step 0. The verdict is unchanged.
