@@ -1,0 +1,149 @@
+# GPU pool read 2026-11-30T00:37:41Z host=deepthought user=dwong
+
+## Per-slot advertisement
+### pool=ETP-local
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu                 Partitionable true              1    32   514535 875321082  Unclaimed Idle     false
+deepthought.etp.kit.edu  slot1@deepthought.etp.kit.edu                  Partitionable true              2    10   256652 65125562   Unclaimed Idle     false
+g3612.nemo.privat        slot1_1@nemo2_gpu-553d09e187@g3612.nemo.privat Dynamic       undefined         4    24   256000 231003437  Claimed   Retiring undefined
+g3612.nemo.privat        slot1@nemo2_gpu-553d09e187@g3612.nemo.privat   Partitionable true              0    38   248832 3304982024 Drained   Retiring undefined
+Machine                  Name                                           SlotType      PartitionableSlot GPUs Cpus Memory Disk       State     Activity Start
+
+### pool=c03-001-140.gridka.de
+c03-001-159.gridka.de slot1_12@c03-001-159.gridka.de Dynamic       undefined         1    8    22528   167776816  Claimed    Suspended undefined
+c03-001-159.gridka.de slot1@c03-001-159.gridka.de    Partitionable true              7    13   109446  403818951  Unclaimed  Idle      undefined
+c03-001-159.gridka.de slot2_6@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
+c03-001-159.gridka.de slot2@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
+c03-001-159.gridka.de slot3_1@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
+c03-001-159.gridka.de slot3@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
+c03-001-159.gridka.de slot4_1@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
+c03-001-159.gridka.de slot4@c03-001-159.gridka.de    Partitionable true              7    14   90246   478695047  Unclaimed  Idle      undefined
+c03-001-159.gridka.de slot5_6@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
+c03-001-159.gridka.de slot5@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
+c03-001-159.gridka.de slot6_11@c03-001-159.gridka.de Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
+c03-001-159.gridka.de slot6@c03-001-159.gridka.de    Partitionable true              7    10   101766  340890423  Unclaimed  Idle      undefined
+c03-001-159.gridka.de slot7_3@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
+c03-001-159.gridka.de slot7@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
+c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de  Dynamic       undefined         2    4    10368   21005103   Claimed    Busy      undefined
+c03-001-167.gridka.de slot1_20@c03-001-167.gridka.de Dynamic       undefined         1    8    22528   167777071  Claimed    Busy      undefined
+c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  Dynamic       undefined         1    8    22528   167777071  Claimed    Suspended undefined
+c03-001-167.gridka.de slot1_3@c03-001-167.gridka.de  Dynamic       undefined         1    8    22528   167777071  Claimed    Suspended undefined
+c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de  Dynamic       undefined         2    4    10368   21005103   Claimed    Busy      undefined
+c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de  Dynamic       undefined         1    1    16512   735005487  Claimed    Busy      undefined
+c03-001-167.gridka.de slot1@c03-001-167.gridka.de    Partitionable true              0    0    519470  2044294710 Unclaimed  Idle      undefined
+c03-001-175.gridka.de slot1@c03-001-175.gridka.de    Partitionable true              8    192  1031344 5135336293 Unclaimed  Idle      false    
+c03-001-179.gridka.de slot1_12@c03-001-179.gridka.de Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
+c03-001-179.gridka.de slot1_15@c03-001-179.gridka.de Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
+c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de  Dynamic       undefined         2    4    10368   21005087   Claimed    Busy      undefined
+c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Claimed    Suspended undefined
+c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
+c03-001-179.gridka.de slot1_7@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
+c03-001-179.gridka.de slot1_8@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Preempting Vacating  undefined
+c03-001-179.gridka.de slot1@c03-001-179.gridka.de    Partitionable true              0    0    505645  2564808639 Unclaimed  Idle      undefined
+Machine               Name                           SlotType      PartitionableSlot GPUs Cpus Memory  Disk       State      Activity  Start
+
+## Job observations
+### job 760177
+ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
+760177    0      1         undefined  undefined    undefined    
+GlobalJobId = "deepthought.etp.kit.edu#760177.0#1795998569"
+RemoteJob = true
+RequestCpus = 1
+RequestDisk = 2000000
+RequestGPUs = 1
+RequestMemory = 2100
+RequestWalltime = 1000
+Requirements = ((TARGET.Machine =?= "c03-001-159.gridka.de") && (TARGET.GPUs_DeviceName =?= "Tesla V100S-PCIE-32GB") && (TARGET.Arch == "X86_64") && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.Cpus >= RequestCpus) && (TARGET.GPUs >= RequestGPUs) && (TARGET.HasFileTransfer)) && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory)
+start_evaluated_against_job_ad=NO MATCH OBSERVED (idle at 2026-11-30T00:37:41Z; job-dependent Start not evaluated by condor_status)
+--- submit-schedd better-analyze (local pool only; not the flocked pool) ---
+
+760177.000:  Run analysis summary ignoring user priority.  Of 84 slots on 69 machines,
+     84 slots are rejected by your job's requirements
+      0 slots reject your job because of their own requirements
+      0 slots match and are willing to run your job
+
+WARNING:  Be advised:
+   No machines matched the job's constraints
+
+No successful match recorded.
+Last failed match: Mon Nov 30 01:37:17 2026 from etprain.etp.kit.edu
+Reason for last match failure: no match found
+
+### job 760179
+ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
+760179    0      1         undefined  undefined    undefined    
+GlobalJobId = "deepthought.etp.kit.edu#760179.0#1795998782"
+RemoteJob = true
+RequestCpus = 1
+RequestDisk = 2000000
+RequestGPUs = 1
+RequestMemory = 2100
+RequestWalltime = 1000
+Requirements = ((TARGET.GPUs_DeviceName =?= "Tesla V100S-PCIE-32GB") && (TARGET.Arch == "X86_64") && TARGET.HasDocker && TARGET.HasFileTransfer) && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.GPUs >= RequestGPUs)
+start_evaluated_against_job_ad=NO MATCH OBSERVED (idle at 2026-11-30T00:37:41Z; job-dependent Start not evaluated by condor_status)
+--- submit-schedd better-analyze (local pool only; not the flocked pool) ---
+
+760179.000:  Run analysis summary ignoring user priority.  Of 84 slots on 69 machines,
+     84 slots are rejected by your job's requirements
+      0 slots reject your job because of their own requirements
+      0 slots match and are willing to run your job
+
+WARNING:  Be advised:
+   No machines matched the job's constraints
+
+No successful match recorded.
+Last failed match: Mon Nov 30 01:37:17 2026 from etprain.etp.kit.edu
+Reason for last match failure: no match found
+
+### job 760180
+ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
+760180    0      1         undefined  undefined    undefined    
+GlobalJobId = "deepthought.etp.kit.edu#760180.0#1795998856"
+RemoteJob = true
+RequestCpus = 4
+RequestDisk = 20000000
+RequestGPUs = 1
+RequestMemory = 32000
+RequestWalltime = 4000
+Requirements = ((TARGET.Machine =?= "c03-001-167.gridka.de") && (TARGET.GPUs_DeviceName =?= "NVIDIA A100-PCIE-40GB") && (TARGET.Arch == "X86_64") && TARGET.HasDocker && TARGET.HasFileTransfer) && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.Cpus >= RequestCpus) && (TARGET.GPUs >= RequestGPUs)
+start_evaluated_against_job_ad=NO MATCH OBSERVED (idle at 2026-11-30T00:37:41Z; job-dependent Start not evaluated by condor_status)
+--- submit-schedd better-analyze (local pool only; not the flocked pool) ---
+
+760180.000:  Run analysis summary ignoring user priority.  Of 84 slots on 69 machines,
+     84 slots are rejected by your job's requirements
+      0 slots reject your job because of their own requirements
+      0 slots match and are willing to run your job
+
+WARNING:  Be advised:
+   No machines matched the job's constraints
+
+No successful match recorded.
+Last failed match: Mon Nov 30 01:37:17 2026 from etprain.etp.kit.edu
+Reason for last match failure: no match found
+
+## Requirement-level matches for the two GridKa GPU classes (our probe shape)
+### Tesla V100S-PCIE-32GB (>= 1 CPU, >= 2048 MB, docker+file-transfer)
+Machine               Name                           Cpus GPUs Memory State     Activity 
+c03-001-159.gridka.de slot1@c03-001-159.gridka.de    13   7    109446 Unclaimed Idle     
+c03-001-159.gridka.de slot1_12@c03-001-159.gridka.de 8    1    22528  Claimed   Suspended
+c03-001-159.gridka.de slot2@c03-001-159.gridka.de    14   7    112006 Unclaimed Idle     
+c03-001-159.gridka.de slot2_6@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
+c03-001-159.gridka.de slot3@c03-001-159.gridka.de    14   7    112006 Unclaimed Idle     
+c03-001-159.gridka.de slot3_1@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
+c03-001-159.gridka.de slot4@c03-001-159.gridka.de    14   7    90246  Unclaimed Idle     
+c03-001-159.gridka.de slot4_1@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
+c03-001-159.gridka.de slot5@c03-001-159.gridka.de    14   7    112006 Unclaimed Idle     
+c03-001-159.gridka.de slot5_6@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
+c03-001-159.gridka.de slot6@c03-001-159.gridka.de    10   7    101766 Unclaimed Idle     
+### NVIDIA A100-PCIE-40GB (>= 1 CPU, >= 2048 MB, docker+file-transfer)
+Machine               Name                           Cpus GPUs Memory  State      Activity 
+c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de  4    2    10368   Claimed    Busy     
+c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  8    1    22528   Claimed    Suspended
+c03-001-167.gridka.de slot1_3@c03-001-167.gridka.de  8    1    22528   Claimed    Suspended
+c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de  4    2    10368   Claimed    Busy     
+c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de  1    1    16512   Claimed    Busy     
+c03-001-167.gridka.de slot1_20@c03-001-167.gridka.de 8    1    22528   Claimed    Busy     
+c03-001-175.gridka.de slot1@c03-001-175.gridka.de    192  8    1031344 Unclaimed  Idle     
+c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de  4    2    10368   Claimed    Busy     
+c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  8    1    22528   Claimed    Suspended
+c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de  8    1    22528   Claimed    Busy     
+c03-001-179.gridka.de slot1_7@c03-001-179.gridka.de  8    1    22528   Claimed    Busy     

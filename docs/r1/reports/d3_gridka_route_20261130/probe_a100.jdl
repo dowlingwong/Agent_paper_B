@@ -1,0 +1,18 @@
+universe = docker
+docker_image = pytorch/pytorch:2.5.1-cuda12.1-cudnn9-runtime
+executable = probe.sh
+arguments = a100
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files = probe.sh
+output = a100.out
+error = a100.err
+log = a100.log
+request_cpus = 1
+request_memory = 2048
+request_disk = 2000000
+request_GPUs = 1
++RemoteJob = True
++RequestWalltime = 120
+requirements = (TARGET.Machine =?= "c03-001-167.gridka.de") && (TARGET.GPUs_DeviceName =?= "NVIDIA A100-PCIE-40GB") && (TARGET.Arch == "X86_64") && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.Cpus >= RequestCpus) && (TARGET.GPUs >= RequestGPUs) && (TARGET.HasFileTransfer)
+queue 1
