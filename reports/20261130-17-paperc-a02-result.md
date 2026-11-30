@@ -101,3 +101,21 @@ the coordinator can merge the exact reviewed commit.
 - **P.4:** card the label-free Ada preflight now that `a02` is healthy; lease one Ada card first.
 - **v2.2 SIF:** open infrastructure item; a later retry should capture the apptainer exit code in a wrapper.
 - **Idle:** deepthought CPU (a02 finished); Ada cards 2/5/6; TASL-7 is the G.5 proposer.
+
+## Load trace and the empty `20261130T1145Z-a02` directory (coordinator 13:55)
+
+There is no continuous load logger; the run captured these host samples (all `uptime` on deepthought2,
+`nproc` 128): dispatch `12:00:30Z` **10.66**; `12:01:28Z` **15.63**; `12:02:06Z` **20.81**;
+`12:07:03Z` **20.49**; `12:13:09Z` **18.93**; after the run finished the coordinator read **~8**. The
+run's own contribution is 16 single-thread workers (`ps` sum ≈ 953 % at one sample, i.e. ≈ 9.5 CPUs
+busy between short `train.py` waits); the rest of the load is unrelated co-tenants. Nothing approached
+the 64-CPU stop, and no Paper B job claimed the set. The missing continuous trace is review minor F3;
+the record's §8 wording should be read with these samples, not as a logged range.
+
+The empty `/ceph/dwong/paperc_measure_a/20261130T1145Z-a02` and
+`/ceph/srv/dwong/paperb/paperc_measure_a/20261130T1145Z-a02` directories are from the interrupted
+11:41Z pre-tmux launch of the previous round: its driver set `SCR` but expanded `SCRATCH`, so bash
+exited on the unbound variable before creating a session, process, scratch tree or output. They were
+left in place (nothing is deleted) and were **not** reused; `a02` ran with fresh paths
+`20261130T1200Z-a02`. The `a01` scene at `20261130T0925Z-a01` was not touched and its seal still
+verifies.
