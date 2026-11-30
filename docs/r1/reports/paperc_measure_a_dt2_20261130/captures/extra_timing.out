@@ -1,0 +1,3 @@
+{"changed_files": false, "config": "7ba638eec5f3a6a157df", "instance": "digits_mlp__s114", "metric": 0.97493, "rc": 0, "seed": 10900010, "stderr_tail": [], "stdout_tail": ["val_score: 0.974930", "train_loss: 0.058019"], "timed_out": false, "wall_seconds": 1.9362}
+{"changed_files": false, "config": "a3a35a8d16eae08ffbe1", "instance": "digits_mlp__s114", "metric": 0.977716, "rc": 0, "seed": 10900010, "stderr_tail": [], "stdout_tail": ["val_score: 0.977716", "train_loss: 0.032405"], "timed_out": false, "wall_seconds": 2.956}
+{"summary": {"base": "/tmp/paperc_dt2_extra_timing_20261130T1120Z", "changed_files": 0, "max_wall_seconds": 2.956, "results": 2, "timed_out": 0}}
