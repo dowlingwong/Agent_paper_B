@@ -42,7 +42,7 @@ inside the budget. Reporting or sealing adds no optimization calls.
 | LLM calls | 80 total request slots. The two parallel arms use four equal lanes with 20 slots each. Role planning, reconciliation and LLM aggregation occupy actual slots and reduce the proposal allowance. The serial arm receives all 80. |
 | Tokens | Meter from the same server tokenizer. Give each slot an input allowance of 12,288 tokens and an output allowance of 512 tokens, including role messages, context replay and any aggregation. Total caps are 983,040 input and 40,960 generated tokens in each arm. Unused slots and their token allowances expire. Record actual input, output, and total across all calls, with cache treatment fixed. |
 | Workers | 20 charged evaluations, including failed and verification executions. A completed worker job spends a run even if the proposal loses. Prechecks can consume calls without runs. Fixed shared quotas allow the parallel arms up to five charges per lane, with no selective redistribution. The serial arm uses the same total budget. |
-| Verification | Up to one verification per campaign, using two paired candidate/incumbent seeds (four runs total within the 20). Reserve one four-run slice in all three designs and select the eligible point through the same deterministic trigger and fixed opportunity. Predeclare a shared slice routing for the two parallel arms and a deterministic release of the reserve on a missed opportunity. Match signal, delay and read access for the selected candidate. The independent lanes do not see one another's verification results. |
+| Verification | Up to one verification per campaign, using two paired candidate/incumbent seeds (four runs total within the 20). For each paired root pre-assign one verification slot in the 80-call schedule. In the parallel arms pre-assign its lane by a balanced root rotation and reserve four of that lane's five worker charges. Use the same eligibility trigger and response delivery in every arm. If the slot yields no eligible candidate, release the four reserved charges to ordinary proposals in the same campaign and lane. The independent lanes see only their own verification results. |
 | Fixed costs | Charge the common start measurement and terminal audits separately, identically across arms. Count actual GPU and CPU time, worker concurrency, scheduling and ledger aggregation. Wait, stage and seal time are separate from model and worker execution. |
 
 The matched design concerns ex ante calls, tokens, runs and verification
@@ -67,7 +67,7 @@ improvement versus the original start, evaluated on ten independent fresh joint
 train/split seeds per root. Compute score direction and scale within node and
 give raw units and declared standardized units. Give paired uncertainty using
 a root-cluster bootstrap within node and report all recruited and complete
-pairs. Audit the same starting and final configuration hashes for all arms
+pairs. Audit the shared starting hash and each arm's bound final hash
 and keep audits outside all proposer and selector views. Predeclare exclusions,
 invalid evaluations and incomplete attempts before launch.
 
@@ -84,9 +84,9 @@ hardware lease and scheduler concurrency.
   It includes branch diversity, shorter within-branch histories and scheduling.
 - **Specialist team versus independent parallel** estimates the joint effect
   of role prompts, shared information, coordination and their opportunity
-  costs at matched resource caps. A same-roles/private-ledgers arm and a
-  same-roles/shared-ledger arm with common aggregation would be needed to
-  separately identify a sharing effect or role effect.
+  costs at matched resource caps. A later factorial design with generic
+  versus specialist roles crossed with private versus shared ledgers, and
+  fixed aggregation, would identify the separate effects and their interaction.
 - **Specialist team versus serial** estimates the combined organization
   change. The pilot is descriptive on two development nodes.
 
