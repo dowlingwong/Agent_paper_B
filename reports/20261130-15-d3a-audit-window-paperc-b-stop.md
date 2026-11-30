@@ -82,14 +82,13 @@ The first pull (`d3b-v22-image-pull-20261130-b`) ended without a SIF at `03:14Z`
 infrastructure failure, not evidence. Retry **`d3b-v22-image-pull-20261130-c`** on deepthought2
 (tmux, `apptainer pull` of `ghcr.io/dowlingwong/r1-htc-gpu@sha256:49dd9900…5949` to
 `/ceph/dwong/d3b_route_20261130/v22.sif`, log `pull_v22_c.log`, pid `1343497`). It is in
-`Extracting OCI image` at `11:30Z` (SIF not yet present; cache 5.9 G); the record/review follows in a
-later report.
+`Creating SIF file` at `11:40Z` (no SIF yet; cache 5.9 G); the record/review follows in a later report.
 
 ## Standing Paper B
 
 | Item | State |
 |---|---|
-| G.5 `mlgym_fmnist` `campaigns-wave2` | launched `11:04:43Z` (tmux `g5-a2-mlgym-fmnist-campaigns2-20261130`, `g5_tasl.py` `3069291`, `audit_g5` `3069615`); `audits-wave1` had sealed `NODE_EXIT=0` at `10:32:20Z` (3/3, wave checks no stops); wave 2 still running at `11:30Z` |
+| G.5 `mlgym_fmnist` `campaigns-wave2` | launched `11:04:43Z` (tmux `g5-a2-mlgym-fmnist-campaigns2-20261130`, `g5_tasl.py` `3069291`, `audit_g5` `3069615`); `audits-wave1` had sealed `NODE_EXIT=0` at `10:32:20Z` (3/3, wave checks no stops); wave 2 still running at `11:40Z` (instance 9, GPU active) |
 | D.3a a02 | **29 / 49** chunks; chunk 30 `A0R__openml_ionosphere__r0` running since `11:18:02Z`; 29/49 finalized; 28-chunk snapshot 9,932 runs / 1,087 failures = 10.9444 %, projections 10.14–10.94 %, GPU-h 16.1486; no STOP |
 | D.3a audit | not started; window above; the terminal audit is launched only after chunk 49 under the signed note |
 | Paper C (a) | a01 STOP sealed and merged; a02 waits for `local/20261130-15` and the re-rendered note |
