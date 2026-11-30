@@ -10,18 +10,18 @@
   "r1.c3.train.p4_phase2",
   "sft-data",
   "--spec",
-  "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_bytes_changed/spec.json",
+  "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_bytes_changed/spec.json",
   "--preflight"
  ],
- "elapsed_s": 1.38,
+ "elapsed_s": 1.41,
  "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
- "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/c/paper_real",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/d/paper_real",
  "rc": 2,
- "spec": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_bytes_changed/spec.json",
- "spec_sha256": "65c35d8d51e49d687232cec7da54eee090be6f6e57f340f0db957683ce514e85",
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_bytes_changed/spec.json",
+ "spec_sha256": "b2b9437e5255b79d9d071892f3cfb59a8b733d47ab7c8ab7baf263d1985967b1",
  "stderr_sha256": "88843e5b7881c170434f7c43cda71905e184a9258076a47c4deeeadd1dff54c9",
  "stderr_tail": "STOP: sweep1: altered or out-of-scope train/dev receipt",
  "stdout_keys": null,
  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
- "tracking_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1"
+ "tracking_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a"
 }

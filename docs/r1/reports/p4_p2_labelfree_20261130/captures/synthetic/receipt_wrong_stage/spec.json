@@ -4,8 +4,8 @@
  "sources": {
   "g5": {
    "receipt_sha256": "864bdcc9141dce669a1c79dce12ab810ced0fa9f7d000f2b453cfe371f5fb488",
-   "release_root": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_stage/release",
-   "table": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_stage/absent_tables/g5",
+   "release_root": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/release",
+   "table": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/absent_tables/g5",
    "table_sha256": {
     "build.json": "cdc90459a60d399fa4d9c5ce0ea9c8f305ecd89a5b84ccba5f4f7018ae4576ef",
     "proposals.jsonl": "6c3fa9fbde8c1d25a02c2174ff6017f450cd56fa52a3006db5810574034070aa"
@@ -13,8 +13,8 @@
   },
   "sweep1": {
    "receipt_sha256": "1f2acf966e15e7967a369dd05922b1287537411c3c9576edbd4142d9d08fe331",
-   "release_root": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_stage/release",
-   "table": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_stage/absent_tables/sweep1",
+   "release_root": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/release",
+   "table": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/absent_tables/sweep1",
    "table_sha256": {
     "build.json": "cdc90459a60d399fa4d9c5ce0ea9c8f305ecd89a5b84ccba5f4f7018ae4576ef",
     "configs.json": "0de1d68658450b0be576f47e253c5070fab385d98d2f302dc06b297e5fed4bb0",
@@ -22,11 +22,11 @@
    }
   },
   "sweep2": {
-   "index": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_stage/absent_tables/sweep2/index.json",
+   "index": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/absent_tables/sweep2/index.json",
    "index_sha256": "074280bff10037619dd5186bf313db48c2c8f7631e68a11fbba89665598b79d3",
    "receipt_sha256": "79b05a7818bd5b90a129232013ce9280db43d5fd00597625acda3aa45f9ad40a",
-   "release_root": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_stage/release",
-   "table": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_stage/absent_tables/sweep2",
+   "release_root": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/release",
+   "table": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_stage/absent_tables/sweep2",
    "table_sha256": {
     "build.json": "cdc90459a60d399fa4d9c5ce0ea9c8f305ecd89a5b84ccba5f4f7018ae4576ef",
     "configs.json": "0de1d68658450b0be576f47e253c5070fab385d98d2f302dc06b297e5fed4bb0",

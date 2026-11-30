@@ -10,18 +10,18 @@
   "r1.c3.train.p4_phase2",
   "sft-data",
   "--spec",
-  "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_outputs/spec.json",
+  "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/spec.json",
   "--preflight"
  ],
- "elapsed_s": 1.33,
+ "elapsed_s": 1.42,
  "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
- "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/c/paper_real",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/d/paper_real",
  "rc": 2,
- "spec": "/data1/zli538/paperb_p4_p2_20261130/c/synthetic/receipt_wrong_outputs/spec.json",
- "spec_sha256": "ed6e1fd9336e33056bf7777478b45a416889b7ffca578a98c40fd1b08f98ac30",
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/d/synthetic/receipt_wrong_outputs/spec.json",
+ "spec_sha256": "3099e34890dd8ebdb9098ae31dad42e2ae8bb123a93975dedc4ea6525340d990",
  "stderr_sha256": "69439128d1eb262ccb72a1b70846bc920a52cca1e72ad6700dc8edef6412bd33",
  "stderr_tail": "STOP: g5: altered or out-of-scope train/dev receipt",
  "stdout_keys": null,
  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
- "tracking_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1"
+ "tracking_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a"
 }

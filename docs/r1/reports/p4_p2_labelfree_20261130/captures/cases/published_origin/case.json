@@ -10,19 +10,19 @@
   "r1.c3.train.p4_phase2",
   "sft-data",
   "--spec",
-  "/data1/zli538/paperb_p4_p2_20261130/c/specs/empty.json",
+  "/data1/zli538/paperb_p4_p2_20261130/d/specs/empty.json",
   "--preflight"
  ],
- "elapsed_s": 1.57,
+ "elapsed_s": 1.59,
  "head": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
  "opened_label_files": 0,
- "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/c/paper_real",
+ "paper_checkout": "/data1/zli538/paperb_p4_p2_20261130/d/paper_real",
  "pinned_plan_sha256": "46bf44bb9041055c230fd3568a7268b37c8b2063507dc40dde2b3d279a1dc2a7",
- "published_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "published_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a",
  "published_plan_sha256": "46bf44bb9041055c230fd3568a7268b37c8b2063507dc40dde2b3d279a1dc2a7",
  "rc": 0,
- "receipt_sha256": "ac353dd5b1e1a6d1ff7dfe4b404f6025a910af3255c845ad2f3cace0d7c209ae",
- "spec": "/data1/zli538/paperb_p4_p2_20261130/c/specs/empty.json",
+ "receipt_sha256": "0f7cb8713153f7248f527593edf4809af43af2111e2b66240341ba1e23d71010",
+ "spec": "/data1/zli538/paperb_p4_p2_20261130/d/specs/empty.json",
  "spec_sha256": "fc40aca7eeb65451ec9205bddd2159e321f9b47973a0ce127a71a53f36e364d3",
  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
  "stderr_tail": "",
@@ -42,8 +42,8 @@
   "t1_release_published",
   "tracking_main"
  ],
- "stdout_sha256": "1a8d13552947cb4b0493d9e2428bee6c3628f8c5af0177247d640109eb85d257",
+ "stdout_sha256": "591dc386875535415e1123cc47c51a50004a9e3a9ecbeaa72e7750a4dd05620b",
  "t1_release_committed": false,
  "t1_release_published": false,
- "tracking_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1"
+ "tracking_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a"
 }

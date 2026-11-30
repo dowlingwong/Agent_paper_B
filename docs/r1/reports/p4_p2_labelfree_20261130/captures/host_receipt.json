@@ -21,7 +21,7 @@
  "host": {
   "env3_freeze_sha256": "50238e5a07ca259c0dede08adfc42cc3473d29c222157994b6f284dabe0b9a08",
   "hostname": "ucrtasl",
-  "loadavg": "13.22 12.85 12.63 23/12168 207435",
+  "loadavg": "13.10 14.14 13.34 7/12106 309442",
   "nproc": 96,
   "python_executable": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
   "python_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
@@ -33,13 +33,13 @@
  "label": "ENGINEERING_ONLY",
  "label_read": false,
  "lease": {
-  "acquired_utc": "2026-11-30T13:11:47Z",
+  "acquired_utc": "2026-11-30T13:24:27Z",
   "fd": 3,
   "path": "/data1/zli538/r1_locks/gpu2.lock"
  },
  "partition_open": false,
  "schema": "r1_p4_phase2_labelfree_preflight/1",
  "sft_step": false,
- "started_utc": "2026-11-30T13:11:47Z",
+ "started_utc": "2026-11-30T13:24:27Z",
  "task": "compute/20261130-16"
 }

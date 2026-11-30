@@ -4,7 +4,7 @@ unset PYTHONPATH PYTHONHOME VIRTUAL_ENV CONDA_PREFIX
 cd /data1/zli538/paperb_p4_p2_20261130/driver
 exec python3 docs/r1/reports/p4_p2_labelfree_20261130/preflight.py \
   --code 957f4fe73a71710386f59f3eb747e0ffaad870b1 \
-  --cap /data1/zli538/paperb_p4_p2_20261130/c \
+  --cap /data1/zli538/paperb_p4_p2_20261130/d \
   --python /data1/zli538/paperb_p4_20261127/venv/bin/python \
   --harness /data1/zli538/paperb_p4_20261127/harness \
   --gpu-index 2 \

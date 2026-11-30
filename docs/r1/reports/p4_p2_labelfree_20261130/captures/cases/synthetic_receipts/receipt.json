@@ -30,12 +30,12 @@
   "results/r1/evidence/C3_sweep_classification_20261028.json": "bb6d891c499f0fc187726ed7c8c1e1bce107a029b9106ccb95115989c0c0f1dc",
   "results/r1/pilot/C3_sweep_index_20261028T033315Z.json": "812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab"
  },
- "published_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1",
+ "published_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a",
  "published_plan_sha256": "46bf44bb9041055c230fd3568a7268b37c8b2063507dc40dde2b3d279a1dc2a7",
  "schema": "trackp_p4_phase2_guard_preflight/v1",
  "source_label_tree_entry": "100644 blob 8f517f7abc66df04253f08f90d7459943dec737c\tdocs/r1/reports/b2_audit_20261119/label_block.jsonl",
- "spec_sha256": "2451a7abaf387c58d4ff3cc5a6dde671b3343a0926fc26c2ada1814bbde59203",
+ "spec_sha256": "b6752319d3fce6ba75f46cd60e984ddb6383b2f0b33b6071f698a6e845010628",
  "t1_release_committed": false,
  "t1_release_published": false,
- "tracking_main": "957f4fe73a71710386f59f3eb747e0ffaad870b1"
+ "tracking_main": "bcc787b3ef33115c20dcdb4aeedb5552a661471a"
 }
