@@ -1,0 +1,7 @@
+# Published input hashes (compute/20261130-10)
+checked_utc=2026-11-30T09:06:13Z
+812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab  results/r1/pilot/C3_sweep_index_20261028T033315Z.json
+bb6d891c499f0fc187726ed7c8c1e1bce107a029b9106ccb95115989c0c0f1dc  results/r1/evidence/C3_sweep_classification_20261028.json
+3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310  results/r1/noise/D28_REPAIR_20261027/summary.json
+15ed0260952ace21c635c4c06dadbbe3bf41c8a4a557f9cce30f8842c495f0f9  paperC/seeds/registry_v1.json
+harness_head=6adf3859de66c4814fcf376eed59880fbd8eeaf7
