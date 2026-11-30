@@ -1,0 +1,37 @@
+== identity ==
+Mon Nov 30 02:09:31 AM UTC 2026
+ucrtasl
+zli538
+== docker daemon ==
+docker_info_rc=1
+permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock: Get "http://%2Fvar%2Frun%2Fdocker.sock/v1.51/info": dial unix /var/run/docker.sock: connect: permission denied
+== campaign venv ==
+Python 3.11.12
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'torch'
+== p4 venv versions ==
+Python 3.12.10
+torch 2.6.0+cu124
+transformers 5.19.0
+peft 0.21.2
+accelerate 1.15.0
+safetensors 0.8.0
+tokenizers 0.23.3
+numpy 2.4.4
+scipy 1.17.1
+scikit-learn 1.8.0
+pandas 3.0.3
+causal-conv1d 1.7.0
+== serve import p4 venv ==
+serve_import=OK
+TorchLoraLoader True
+serve_file /data1/zli538/paperb_p4_20261127/paper/r1/c3/serve.py
+== shim tree ==
+b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804  -
+== shim packages ==
+pandas 3.0.3 sklearn 1.8.0 numpy 2.4.4 scipy 1.17.1
+== server process ==
+2017115 /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 8095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+== proposer pins ==
+2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server

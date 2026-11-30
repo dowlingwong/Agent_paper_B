@@ -1,0 +1,26 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== identity ==
+Mon Nov 30 02:22:34 AM UTC 2026
+deepthought2
+rootfs=/ceph/dwong/d3b_route_20261130/tmp/build-temp-2843048215/rootfs
+== versions ==
+python 3.12.15
+torch 2.6.0+cu124
+transformers 5.19.0
+peft 0.21.2
+accelerate 1.15.0
+safetensors 0.8.0
+tokenizers 0.23.3
+numpy 2.4.4
+scipy 1.17.1
+scikit-learn 1.8.0
+pandas 3.0.3
+causal-conv1d 1.7.0
+== serve import ==
+serve_import=OK
+TorchLoraLoader True
+serve_file /repo/r1/c3/serve.py
+== versions file ==
+cat: /opt/r1/VERSIONS.txt: No such file or directory
