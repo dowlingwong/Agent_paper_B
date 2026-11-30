@@ -91,3 +91,12 @@ def test_worker_thread_limits_reach_a_fresh_node_process(monkeypatch):
         result = pool.submit(subprocess.check_output, [sys.executable, "-c", read_limits], text=True).result()
     assert result.strip() == "['1', '1', '1', '1']"
     assert all(os.environ[name] == "8" for name in limits)
+
+
+@pytest.mark.parametrize("name", tuple(audits.WORKER_THREAD_LIMITS))
+def test_audit_work_refuses_wrong_thread_limit_before_task_access(monkeypatch, name):
+    for variable in audits.WORKER_THREAD_LIMITS:
+        monkeypatch.setenv(variable, "1")
+    monkeypatch.setenv(name, "8")
+    with pytest.raises(ValueError, match="all four one-thread caps"):
+        audits._audit_config(None)

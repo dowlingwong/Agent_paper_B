@@ -116,6 +116,8 @@ def prepare(paper: Path) -> dict:
 
 
 def _audit_config(task: tuple) -> tuple[tuple, list[dict]]:
+    if any(os.environ.get(name) != cap for name, cap in WORKER_THREAD_LIMITS.items()):
+        raise ValueError("deepthought2 worker does not have all four one-thread caps")
     key, files, scratch, journals, runtime = task
     node, seeds, config = key
     cache = runtime["caches"].get(node)
