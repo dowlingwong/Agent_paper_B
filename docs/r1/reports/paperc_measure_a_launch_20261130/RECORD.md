@@ -130,10 +130,12 @@ status and `out/` (including `STOP.json` when written) to
 
 **What is not done.** No re-run, no changed worker count or timeout, no relaxed assertion, no pin
 changed. The timeout is the node's fixed 600 s run budget, not a host loss that the attempt rules
-would repeat. The in-flight batch may finish before the process exits (the note allows at most
-one such batch); the STOP is established by the failed seed records above. The coordinator and
-author decide the next step (for example a re-issued note with a different worker count or a
-different replay rule); Compute does not change the signed conditions.
+would repeat. The in-flight batch may finish before the process exits (the runbook's operator
+procedure, `paperC/docs/PAPERC_MEASURE_A_RUNBOOK_20261127.md` line 59, allows at most one batch
+to finish after the first failure; the signed note itself does not state this allowance). The STOP
+is established by the failed seed records above. The coordinator and author decide the next step
+(for example a re-issued note with a different worker count or a different replay rule); Compute
+does not change the signed conditions.
 
 ## What happens next
 
@@ -151,3 +153,9 @@ No repository code changed, so no `r1/tests` suite applies. The independent chec
 binding hashes above, the exact plan reproduction, the worker-runtime probe, the CPU/space
 preflight, and the run's own internal checks (published note/PLAN binding, review acceptance,
 code and harness pins, plan reproduction, host and affinity, cache hashes).
+
+The deliverable's `SHA256SUMS` lists every file relative to this report directory; verify it with
+`shasum -a 256 -c SHA256SUMS` from this directory (not from `captures/`). The raw preflight
+`captures/launch.txt` still carries a hand-written local-time `start_utc` line; its interpretation
+is corrected in `captures/launch_annotation.txt` (the authoritative UTC start is
+`2026-11-30T09:03:29Z` in `captures/host_record.txt`).

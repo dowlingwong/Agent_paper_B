@@ -6,5 +6,5 @@ scratch=/tmp/paperc_measure_a_20261130T0925Z-a01
 out=/ceph/dwong/paperc_measure_a/20261130T0925Z-a01/out
 seal=/ceph/srv/dwong/paperb/paperc_measure_a/20261130T0925Z-a01
 command=python3 -m paperc.incumbent_audits run --paper /ceph/dwong/paperc_measure_a_20261130/paper --published /ceph/dwong/paperc_measure_a_20261130/published --plan /ceph/dwong/paperc_measure_a_20261130/plan.json --runtime /ceph/dwong/paperc_measure_a_20261130/runtime.json --scratch /tmp/paperc_measure_a_20261130T0925Z-a01 --out /ceph/dwong/paperc_measure_a/20261130T0925Z-a01/out
-start_utc=2026-11-30T09:03:29Z (wrapper host_record)
+start_utc=2026-11-30T10:03:32Z (wrapper)
 workers=16

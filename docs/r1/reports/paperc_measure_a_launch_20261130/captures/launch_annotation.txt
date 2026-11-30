@@ -1,0 +1,15 @@
+# Annotation for `captures/launch.txt` (review F1)
+
+`captures/launch.txt` is the **raw** preflight capture copied unchanged from
+`/ceph/dwong/paperc_measure_a_20261130/preflight/launch.txt` (sha256
+`e4a01734510663ca507db3de18f3bb3e3111c6457eccbc313cb997cc8cc9c44c`).
+
+Its `start_utc=2026-11-30T10:03:32Z (wrapper)` line was written by hand from the wrapper log's
+**local (CEST) clock**, not from a UTC source, and its `Z` suffix is therefore wrong. The
+authoritative UTC start is `2026-11-30T09:03:29Z`, recorded by the wrapper's `date -u` in
+`captures/host_record.txt` (`start_utc=2026-11-30T09:03:29Z`) and corroborated by `run.log`
+(first `RUN START` at local 10:03:32, i.e. 09:03:32Z). The RECORD uses `09:03:29Z`.
+
+This annotation corrects the interpretation without altering the raw capture. The earlier
+committed copy of `captures/launch.txt` had been silently normalised to the UTC value; review F1
+required the raw bytes be restored and the source error disclosed here.

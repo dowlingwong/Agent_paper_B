@@ -1,8 +1,6 @@
 # Paper C (a) STOP evidence — failed seed records (compute/20261130-10)
 # snapshot_utc=2026-11-30T09:18:00Z
-** WARNING: connection is not using a post-quantum key exchange algorithm.
-** This session may be vulnerable to "store now, decrypt later" attacks.
-** The server may need to be upgraded. See https://openssh.com/pq.html
+# Read from /ceph/dwong/paperc_measure_a/20261130T0925Z-a01/out/workers/ on deepthought2 (shared /ceph), read-only.
 ## digits_mlp-10900000-16381fb97f80fbd5bf65.jsonl
 {"node": "digits_mlp", "config": "16381fb97f80fbd5bf65", "expected_worker": {"package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3", "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv", "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3", "worker_versions": {"numpy": "2.4.4", "pandas": "3.0.3", "scikit-learn": "1.8.0", "scipy": "1.17.1"}}, "seed": 10900000, "success": false, "failure": "run_command timed out after 600s", "metric": null, "changed_files": false, "wall_seconds": 600.271, "worker_runtime": {"worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3", "worker_python_realpath": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13", "prefix": "/ceph/dwong/r1_prepare_20261025/venv", "base_prefix": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu", "versions": {"scikit-learn": "1.8.0", "numpy": "2.4.4", "scipy": "1.17.1", "pandas": "3.0.3"}, "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3", "worker_command_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3"}}
 ## digits_mlp-10900010-7ba638eec5f3a6a157df.jsonl
