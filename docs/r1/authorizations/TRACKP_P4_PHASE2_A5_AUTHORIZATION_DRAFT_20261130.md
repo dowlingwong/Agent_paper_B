@@ -28,10 +28,10 @@ signed_by: <pending: author>
 
 | Base | Accepted scope of the successful phase-1 attempt | Phase-2 proposal |
 |---|---|---|
-| `kev-0.8b` | Attempt 5, sealed with no STOP, 1.0127 GPU-h | Primary A5 candidate |
-| `kev-4b` | Attempt 3, seal verified, exit 0, 2.3719 GPU-h | Primary A5 candidate |
-| `qwen3.5-0.8b-base` | Attempt 2, sealed with no STOP, 0.7404 GPU-h | Smaller matched control, secondary |
-| `qwen3.5-4b-base` | Attempt 2, sealed with no STOP, 2.3726 GPU-h | Larger matched control, secondary |
+| `kev-0.8b` | Attempt 5, sealed with no STOP, 1.0127 GPU-h, seal `c9175e28ed2331c802ea7539d9bfe8dfaf7ff8cd513895fff36777a399db3a79` | Primary A5 candidate |
+| `kev-4b` | Attempt 3, seal verified, exit 0, 2.3719 GPU-h, seal `af34c67198fd4e4ddd2c91c0f3299d84a063e443e0ccf6c3526caa71d9b18e14` | Primary A5 candidate |
+| `qwen3.5-0.8b-base` | Attempt 2, sealed with no STOP, 0.7404 GPU-h, seal `c2d4f6e1ec520110c0da2070366a962658e52e081bef015d9880b0da747cb3aa` | Smaller matched control, secondary |
+| `qwen3.5-4b-base` | Attempt 2, sealed with no STOP, 2.3726 GPU-h, seal `afae9e92f371945986aa86e6ab15280ca1b0d3726d1856f3fad255fe0c928d0c` | Larger matched control, secondary |
 
 The positive readiness receipts support carrying both Kev bases and both signed
 controls at their reviewed runtime settings. Phase-1 results determine
@@ -52,7 +52,10 @@ attempts separately. [0.8B Kev seal](https://github.com/dowlingwong/Agent_paper_
    schema and receipt bytes. Use the declared sd-matched T1 targets in re-derived
    SFT bytes. The primary inputs include eligible MLGym additions. The S9 1GC
    outputs have a separate scope. Use the two T0 sources by the reviewed FEAT-ONE
-   and provenance checks. Keep one PRE-SPLIT assignment across candidates,
+   and provenance checks and R1-S2-LABELS-TRAINDEV-RELEASE for both sources.
+   Bind R1-T1-A5-DECISIONS and `trackp_prompt_t1/1`, with its signed history
+   and the bounded diff excerpt (1,200 characters, 40 lines, 160 characters
+   per line, cut history before diff). Keep one PRE-SPLIT assignment across candidates,
    source/tier strata, the signed memory and duplicate-weight semantics, and
    the common PRE-DUP dev eligibility and per-node reference. The pooled T0
    variant includes sweep 1 and sweep 2. The sweep-2-only T0 variant excludes
@@ -66,8 +69,11 @@ attempts separately. [0.8B Kev seal](https://github.com/dowlingwong/Agent_paper_
    per declared run. For fold models exclude the held-out node or suite from
    all train, selection and calibration inputs and record each split digest.
 3. On the common primary dev population, select with uncalibrated predictions
-   using PRE-SELECT's equal-node mean RPS skill and common train-node base rate.
-   Use the preregistered ties (sweep 2 only, then smaller Kev). Use the lowest seed
+   using PRE-SELECT's equal-node mean RPS skill. The common base rate is the
+   node's P3 sweep-2 train block for T0 or G.5 train block for T1. Exclude and
+   list the same nodes for all candidates when a node has no scored dev row
+   or zero base-rate RPS under R1-ARMS-DECISIONS. For ties to 1e-9, prefer
+   sweep 2 only, then smaller Kev. Use the lowest seed
    at the selected rate for the deployable checkpoint under R1-ARMS-DECISIONS.
    Fit temperature on dev only after selection, with the declared non-inert
    population. Apply the same sequencing for folds. Freeze both secondary
@@ -89,7 +95,10 @@ attempts separately. [0.8B Kev seal](https://github.com/dowlingwong/Agent_paper_
 
 Recommend one compatible, leased RTX 6000 Ada card per active job through the
 reviewed `zli538` route. Bind exact runtime, host config, model storage, GPU IDs
-and available scratch. Choose an empty eligible card first and attest free
+and available scratch. Carry forward the approved prompt-replay harness
+`897d83c8efa364ec2fdd37288241cc42e01d7274` and Ada P5 kernel, fresh E0
+equivalence and timing receipts as the readiness basis. Recheck the exact
+phase-2 runtime and per-card kernels before binding. Choose an empty eligible card first and attest free
 memory and shared-card behavior as applicable. Seal stopped or lost attempts
 and charge actual resource use under R1-CARD-SHARE and R1-NO-TIMEOUT.
 
