@@ -5,7 +5,7 @@ Snapshot captured 2026-11-30T01:00:50+00:00 from `git ls-remote --heads --tags o
 Raw advertised-ref snapshot SHA-256 `0746a5e4de5987ba901366fbbaf6135b9d94881799a615ae65efa241df22bb1b`.
 Coordinator and report bases `be147623e681f149d49eb8f833965902bc9fe684` and `e2b2d8e8efcbb67dffcc732f470716c707002642`.
 
-488 branches. 410 merged, 78 unmerged. 153 retirement candidates.
+488 branches. 410 merged, 78 unmerged. 131 retirement candidates.
 
 Merged means the exact advertised tip is an ancestor of this published main.
 Owner reflects an explicit role ref, the prior branch register, or a naming inference.
@@ -17,7 +17,10 @@ and its recovery point again from a fresh clone immediately before any retiremen
 A moved tip returns for review. Unmerged branches and local checkouts stay in place.
 The available worktree register is the shared Mac checkout's Git metadata.
 Remote worker checkouts and jobs remain for their owners to confirm.
-The prior protection dispositions are carried forward.
+The prior protection dispositions are carried forward. The reference scan
+includes current PLAN, branch index, launch notes, next-phase runbook,
+coordinator STATE and AUTHOR, plus 29–30 Nov worker reports and task cards,
+at the advertised ref tips in this snapshot.
 [Branch policy](../BRANCHES.md) · [Previous audit](REPO_HYGIENE_AUDIT_20261126.md)
 
 Recover a main-ancestor tip by fetching main, checking that it contains the listed
@@ -130,7 +133,7 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `compute-d3a-p8-host-20261128` | `4fb1fae3b49ca64698eac51369c6a97dbf26611d` | Compute (name inferred) | yes | Keep checked-out ref | Published main ancestry |
 | `compute-d3a-p8-host-20261128-review` | `5131f204c5d6fb9a2277326523fb293f49879289` | Compute (name inferred) | yes | Keep checked-out ref | Published main ancestry |
 | `compute-d3a-prod-rev6-20261129` | `fc5804052bc8aa6965bbee2036575f5c81710236` | Compute (name inferred) | yes | Keep checked-out ref | Published main ancestry |
-| `compute-d3a-prod-rev6-20261129-eng-review` | `c5f684d1681055657ea4abf13ae7754eb02a9b06` | Compute (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `compute-d3a-prod-rev6-20261129-eng-review` | `c5f684d1681055657ea4abf13ae7754eb02a9b06` | Compute (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `compute-d3a-prod-rev6-20261129-eng-review-r2` | `ec840e76da3c67a2237435b47c7f4cd547e469be` | Compute (name inferred) | yes | Keep checked-out ref | Published main ancestry |
 | `compute-d3a-prod-rev6-20261129-review` | `6c4bb1ab4b23d6d0c958f308cffe321c38e46562` | Compute (name inferred) | no | Keep checked-out ref | Keep `refs/heads/compute-d3a-prod-rev6-20261129-review` pinned until archived |
 | `compute-d3a-production-route-20261128` | `6120d0e7b5f26d2cb8a844cb7c557aacd92c9f9d` | Compute (name inferred) | yes | Keep checked-out ref | Published main ancestry |
@@ -236,12 +239,12 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `e1-openml-20261116` | `5d73550a7d6622ab9967b1ce64258aa294baee65` | Coordinator triage (owner unverified) | no | Keep referenced/protected pending owner check | Keep `refs/heads/e1-openml-20261116` pinned until archived |
 | `exam-x-20261026` | `8a819f75cb301b073b498895524e0618f509a306` | Track X (documented) | yes | Keep authority/protected | Published main ancestry |
 | `fix-plan-freeze-20261122` | `f93264fcdf2e20e46c213d2f327dd10a52f37a6a` | Coordinator triage (owner unverified) | yes | Keep referenced/protected pending owner check | Published main ancestry |
-| `g1b-noise-20261116` | `231b66932c24aef36bce6a712ea62248e75c2e5f` | Coordinator triage (owner unverified) | no | Keep checked-out ref | Keep `refs/heads/g1b-noise-20261116` pinned until archived |
+| `g1b-noise-20261116` | `231b66932c24aef36bce6a712ea62248e75c2e5f` | Compute (documented historical cluster/experiment) | no | Keep checked-out ref | Keep `refs/heads/g1b-noise-20261116` pinned until archived |
 | `harness-defaults-check-20261120` | `806ce2842be188a37ca40881ebbf4778ae7c9e69` | Coordinator triage (owner unverified) | no | Keep unmerged | Keep `refs/heads/harness-defaults-check-20261120` pinned until archived |
-| `htc-image-v2-20261115` | `cbd0238e3b91ac79f2fba3f381451d8d98ec8103` | Compute (name inferred) | no | Keep checked-out ref | Keep `refs/heads/htc-image-v2-20261115` pinned until archived |
+| `htc-image-v2-20261115` | `cbd0238e3b91ac79f2fba3f381451d8d98ec8103` | Compute (documented historical cluster/experiment) | no | Keep checked-out ref | Keep `refs/heads/htc-image-v2-20261115` pinned until archived |
 | `htc-image-v2.1-20261121` | `006fc315f7700130a49ce465cdacda28e85674c5` | Compute (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `htc-image-v2.2-20261124` | `667bb9c2f2d8948a5c6e981adaf54c668a39a9a9` | Compute (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `htcondor-container-20261115` | `43e53c81cc68c5eb5053cd1db05fb14bffc48949` | Compute (name inferred) | no | Keep checked-out ref | Keep `refs/heads/htcondor-container-20261115` pinned until archived |
+| `htcondor-container-20261115` | `43e53c81cc68c5eb5053cd1db05fb14bffc48949` | Compute (documented historical cluster/experiment) | no | Keep checked-out ref | Keep `refs/heads/htcondor-container-20261115` pinned until archived |
 | `i2-disk-20261123` | `10ae0a238085367ddb3a6a1c3907170b23f4a365` | Coordinator triage (owner unverified) | yes | Keep pending owner identification | Published main ancestry |
 | `i2-mem-smoke-20261123` | `e4678334e1b5e93f7d5fcca2679033f529e9558b` | Coordinator triage (owner unverified) | yes | Keep pending owner identification | Published main ancestry |
 | `i2-memory-diag-20261123` | `0dba5dd64638e4a5e2e9e3a7b12e2205f9429e4c` | Coordinator triage (owner unverified) | yes | Keep pending owner identification | Published main ancestry |
@@ -278,29 +281,29 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `local-20261128-18-d3-predecl-rev6` | `d6f0726d0ef81d471a062efd5c203a6949c2659a` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `local-20261128-19-p4-phase1-p3-fill` | `36bb9834ccb87f2641d425300fd990a594b0274c` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `local-20261128-20-design-edits` | `fc8c8db3cab763c5a60f6e27b18d63caf5e76bdd` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261128-21-d3-step8-rev6` | `dfd3a63414796488ed5a4057b4602200169ab2ab` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `local-20261128-21-d3-step8-rev6` | `dfd3a63414796488ed5a4057b4602200169ab2ab` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `local-20261128-p11-host-repair` | `2f110e269819ed20e85fe6566d1fedc3367ba7ed` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-01-eint-census-spec` | `0321718efde52a80da6d483f22d8599fdc552f9c` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-02-p4-guard-fix` | `382f0df6bf4bbca2a98815eaf5974839483eac9b` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-03a-compute-harness` | `0fe3d9f0ff8fc9097092aeea332d9468705b05c7` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `local-20261129-01-eint-census-spec` | `0321718efde52a80da6d483f22d8599fdc552f9c` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-02-p4-guard-fix` | `382f0df6bf4bbca2a98815eaf5974839483eac9b` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-03a-compute-harness` | `0fe3d9f0ff8fc9097092aeea332d9468705b05c7` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `local-20261129-03b-d3-report` | `1520be3ffac3bb23135fd8c2d3a211009fff6335` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
-| `local-20261129-05-eint-reporting` | `92abd925c95911653f329a67bc7f713e73604a46` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-06-verification-value` | `6d2e03c8588d759f2d9037f6fd93dac0ffb6790a` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-07-engineering-replay` | `392472f4ed289d7056c74459e986d1bf8d8acbc3` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-08-p4-note` | `7512188d6987f9c4fd45a3491a67a0e3945bb777` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `local-20261129-05-eint-reporting` | `92abd925c95911653f329a67bc7f713e73604a46` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-06-verification-value` | `6d2e03c8588d759f2d9037f6fd93dac0ffb6790a` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-07-engineering-replay` | `392472f4ed289d7056c74459e986d1bf8d8acbc3` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-08-p4-note` | `7512188d6987f9c4fd45a3491a67a0e3945bb777` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `local-20261129-08-p4-repin` | `ddd60759e45ad1e04d935e5a4479dcf7a53dd992` | Local (name inferred) | no | Keep unmerged | Keep `refs/heads/local-20261129-08-p4-repin` pinned until archived |
-| `local-20261129-09-d3-rev7` | `70369aeb469d062bfa8cd60f241fab8fab00c384` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `local-20261129-09-d3-rev7` | `70369aeb469d062bfa8cd60f241fab8fab00c384` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `local-20261129-10-eint-dev-binding` | `182eaafbfa15069e059e701f5bf6aa52e65a818c` | Local (name inferred) | no | Keep unmerged | Keep `refs/heads/local-20261129-10-eint-dev-binding` pinned until archived |
-| `local-20261129-11-eint-dev-guard` | `541e339aec62bf7690ca9a8a5cf1047699dbdb1e` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-12-p4-guard-fix-2` | `878044948bab9032b446227e7a6f1d8e34965cc2` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-13-d3-step8-rev7` | `8841d87ff1524300543ffe3dad1828afd47e61ae` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-14-d3a-launch-binding` | `4b833b9c6a5994a968d09a33b645c29f0c871f81` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-15-p4-note` | `c88235ffb10cae28c7d6b74cc3eae57dc885e78a` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `local-20261129-11-eint-dev-guard` | `541e339aec62bf7690ca9a8a5cf1047699dbdb1e` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-12-p4-guard-fix-2` | `878044948bab9032b446227e7a6f1d8e34965cc2` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-13-d3-step8-rev7` | `8841d87ff1524300543ffe3dad1828afd47e61ae` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-14-d3a-launch-binding` | `4b833b9c6a5994a968d09a33b645c29f0c871f81` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-15-p4-note` | `c88235ffb10cae28c7d6b74cc3eae57dc885e78a` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `local-20261129-15-p4-repin` | `75887b3fc2e0bac301a766b83f46f147ac8bae2e` | Local (name inferred) | no | Keep unmerged | Keep `refs/heads/local-20261129-15-p4-repin` pinned until archived |
-| `local-20261129-16-eint-design-check` | `6288f991c5049a1070875095cedeb072b97c1b18` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-17-esyn-verification-study` | `521437955e2c9e92dff2a0dee95206d250a60ad2` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261129-18-eint-next-sheet` | `864cf3824ff7ce5b7103e271da54de7db338466e` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `local-20261130-01-paperc-cpu-notes` | `0bc5a3a6f3efd4f3cfef35e514febd34236d06a6` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `local-20261129-16-eint-design-check` | `6288f991c5049a1070875095cedeb072b97c1b18` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-17-esyn-verification-study` | `521437955e2c9e92dff2a0dee95206d250a60ad2` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261129-18-eint-next-sheet` | `864cf3824ff7ce5b7103e271da54de7db338466e` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `local-20261130-01-paperc-cpu-notes` | `0bc5a3a6f3efd4f3cfef35e514febd34236d06a6` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `local-20261130-02-post-g5-readiness` | `4f494ef8fe535a1f00715d29a51bc1be2747e681` | Local (name inferred) | no | Keep unmerged | Keep `refs/heads/local-20261130-02-post-g5-readiness` pinned until archived |
 | `local-20261130-03-d3b-note` | `619a9d7e830ca4085ef771fe48923a82dc7433ae` | Local (name inferred) | no | Keep unmerged | Keep `refs/heads/local-20261130-03-d3b-note` pinned until archived |
 | `local-20261130-04-d3c-predeclaration` | `7391ffc5612d878cfa90cadc96785c84cf5dc7ad` | Local (name inferred) | no | Keep unmerged | Keep `refs/heads/local-20261130-04-d3c-predeclaration` pinned until archived |
@@ -312,7 +315,7 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `mac-ar-u2-text-20261121` | `245fba8f45a8f4ffd1ec5665f5fefb2a1fa44069` | Local (name inferred) | no | Keep referenced/protected pending owner check | Keep `refs/heads/mac-ar-u2-text-20261121` pinned until archived |
 | `mac-b1-20261107` | `78afa073d8a9d840d63eca081082b923cc6e5ab5` | Compute (historical experiment) (documented) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `mac-controls-pos-20261123` | `70af1457bb9fa8c7a40e0c646f83d52cfac362d8` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
-| `mac-cpuset-repeats-20261126` | `5f1aead043fd2dba7a82403b61bfa798b113b528` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `mac-cpuset-repeats-20261126` | `5f1aead043fd2dba7a82403b61bfa798b113b528` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `mac-d3-a0r-20261127` | `f81739c8fe171997e65da240a936a4cde4cec8eb` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `mac-d3-design-20261126` | `4f4634c48bd70b2dd60ee815a5d9819b41fa04f0` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `mac-d3-egate-20261127` | `871d4712fb5611ef4dc1de466f0b6d49b17837d5` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
@@ -367,7 +370,7 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `mac-g5-tasl-rev8-20261122` | `d802195d0e736898e47416bbcb0bd49ad2f68489` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `mac-gate-v31-20261121` | `302c95e185f9f4ce6f25c1903b643887cb18ab5a` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `mac-harness-isolation-report-20261117` | `6655214e399c6548c71e680c50f457e956be6f63` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `mac-houseprice-cpuset-count-20261127` | `b5626bf4aa5486395714e30186263ad6cd896af5` | Local (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `mac-houseprice-cpuset-count-20261127` | `b5626bf4aa5486395714e30186263ad6cd896af5` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `mac-hygiene-inventory-20261127` | `2005d0b0cd3f676eff5649213b0110484b4a7743` | Local (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `mac-int-trial-20261114` | `5d8c0274ccd4b557d25e0dbee58e0bf565059173` | Local (name inferred) | no | Keep referenced/protected pending owner check | Keep `refs/heads/mac-int-trial-20261114` pinned until archived |
 | `mac-m3-dryrun-path-20261114` | `129317d1f3a7505bedbb6285401a148189ef531a` | Compute (historical experiment) (documented) | yes | Keep referenced/protected pending owner check | Published main ancestry |
@@ -456,9 +459,9 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `main-t1-xc2-verdicts-20261122` | `8c326a0631343d02406ab08d17bac6bd2b3102eb` | Coordinator (name inferred) | yes | Keep checked-out ref | Published main ancestry |
 | `ops-arms-a3-20261123` | `340d288c08c1d203c3d08cee51803af2293a67cd` | Compute (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `ops-b2-audit-20261119` | `b41af8e9354f6c8514e9731ce267a4fab45ec088` | Compute (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
-| `ops-b2-exec-20261115` | `d301ef2ff9eaaffc47be66ace3dccd4132659861` | Compute (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `ops-b2-exec-20261115` | `d301ef2ff9eaaffc47be66ace3dccd4132659861` | Compute (documented historical cluster/experiment) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `ops-b2-sweep1-20261118` | `a39fbf83074ce66e0f76a51f58f3e2361712afe8` | Compute (name inferred) | no | Keep unmerged | Keep `refs/heads/ops-b2-sweep1-20261118` pinned until archived |
-| `ops-e1-replay-20261116` | `fc7d8e4e30715ca1102cdeeb7574bea4048af121` | Compute (name inferred) | no | Keep referenced/protected pending owner check | Keep `refs/heads/ops-e1-replay-20261116` pinned until archived |
+| `ops-e1-replay-20261116` | `fc7d8e4e30715ca1102cdeeb7574bea4048af121` | Compute (documented historical cluster/experiment) | no | Keep referenced/protected pending owner check | Keep `refs/heads/ops-e1-replay-20261116` pinned until archived |
 | `ops-e1-replay-amend-20261117` | `52992b22b50e496935136b50c5b31a79a17d7f20` | Compute (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `ops-s2-audit-20261122` | `4a5f9690c853c230b642b08a26b61bc227950312` | Compute (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `ops-s2-audit-stop-20261122` | `2829017225bda8c748f52ff028db8e80eddfa37a` | Compute (name inferred) | no | Keep checked-out ref | Keep `refs/heads/ops-s2-audit-stop-20261122` pinned until archived |
@@ -489,11 +492,11 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `repo-cleanup-20261116` | `9a74bf193bacca30ea2b7568fcf14fd64b1294c4` | Coordinator (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `s2-audit-addendum-20261122` | `421dcfeda28f00760614b9afa01540a83f4f3676` | Coordinator triage (owner unverified) | yes | Keep pending owner identification | Published main ancestry |
 | `s2-rte-admit-20261121` | `093fb6d1ee9845fddb427c98ffc32d46046f3584` | Coordinator triage (owner unverified) | yes | Keep pending owner identification | Published main ancestry |
-| `s2c3-deploy-20261116` | `2b454c3341418d16f78cc81180fa3ab34e67fb67` | Compute (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `s2c3-deploy-20261116` | `2b454c3341418d16f78cc81180fa3ab34e67fb67` | Compute (documented historical cluster/experiment) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `s2c3-driver-20261116` | `c545852c7083559a0eccdf7da86ad34ecdc8070a` | Compute (name inferred) | yes | Keep checked-out ref | Published main ancestry |
 | `s2c3-driver-fix-20261116` | `1e3b032025fc80919aa83e31308113fe3184cf31` | Compute (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `s2c3b-fix-20261116` | `f77612d18ce09d11d0f5515e1e7526132ead74b9` | Compute (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `s2c3b-live-20261116` | `21b9f70d4bcb06647326a9fc5ca1c141cdc8ef04` | Compute (name inferred) | yes | Keep checked-out ref | Published main ancestry |
+| `s2c3b-live-20261116` | `21b9f70d4bcb06647326a9fc5ca1c141cdc8ef04` | Compute (documented historical cluster/experiment) | yes | Keep checked-out ref | Published main ancestry |
 | `s2c3b-wdbc-exception-20261120` | `a234a6cb82656bb30bf9d6d02e1a338b76ca58cd` | Compute (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `s2c5-switch-20261116` | `ee2c2b5d4d14743dd36507e2d80d15a7a6ef8fec` | Coordinator triage (owner unverified) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `screen-measure-prep-20261126` | `01e50defdb28f94ee47334f566fc6dc7a5c8344f` | Coordinator triage (owner unverified) | no | Keep checked-out ref | Keep `refs/heads/screen-measure-prep-20261126` pinned until archived |
@@ -501,8 +504,8 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `sweep1-diag-20261122` | `a11b552d6b4e7bc4f26e6146f96f39990c9cf3b8` | Coordinator triage (owner unverified) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `sweep2-auth-20261119` | `df58bcd5bdeeb7d1cb1cd1c3beddc29376b3575e` | Coordinator triage (owner unverified) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `sweep2-auth-20261120b` | `149a7b729baff4469e652842d71d1e78ef571881` | Coordinator triage (owner unverified) | yes | Keep pending owner identification | Published main ancestry |
-| `sweep2-cluster-20261116` | `acae9fde06b0fb95ba0feffaea067da4fa3ac5de` | Compute (name inferred) | no | Keep checked-out ref | Keep `refs/heads/sweep2-cluster-20261116` pinned until archived |
-| `sweep2-main-20261116` | `d9ff78136e8b7462fe4b6014c99539e44a967369` | Compute (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
+| `sweep2-cluster-20261116` | `acae9fde06b0fb95ba0feffaea067da4fa3ac5de` | Compute (documented historical cluster/experiment) | no | Keep checked-out ref | Keep `refs/heads/sweep2-cluster-20261116` pinned until archived |
+| `sweep2-main-20261116` | `d9ff78136e8b7462fe4b6014c99539e44a967369` | Compute (documented historical cluster/experiment) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `trackp-20261026` | `b9ad6f8fe2e771732100f704accd7f2ce7cf20f0` | Track P (name inferred) | no | Keep referenced/protected pending owner check | Keep `refs/heads/trackp-20261026` pinned until archived |
 | `trackp-h200-20261118` | `c33aa647c105dcbf73489a2bab03d3d0b395b48b` | Track P (name inferred) | no | Keep checked-out ref | Keep `refs/heads/trackp-h200-20261118` pinned until archived |
 | `trackp-h200-clean-20261121` | `443855d540a3c23490e948332fb2cb034ee4355a` | Track P (name inferred) | no | Keep unmerged | Keep `refs/heads/trackp-h200-clean-20261121` pinned until archived |
@@ -511,10 +514,10 @@ an unmerged tip before any future retirement. This inventory made no ref changes
 | `trackp-p4-cluster-20261125` | `8a9d48a1f3c950abb5f2a20b56b59790cb8e3d01` | Track P (name inferred) | no | Keep checked-out ref | Keep `refs/heads/trackp-p4-cluster-20261125` pinned until archived |
 | `trackp-v22-image-20261124` | `a20bd02e482bcfea9c8567e65b93c742c28eafd5` | Track P (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
 | `trackp-v22-stop-20261123` | `91617ab4d6c7ace37dab00c593263e187ffda8d8` | Track P (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
-| `w2-3-rebuild-unit-20261115` | `2989f3836e53ef055a55ae572eacb108c6bce802` | Coordinator triage (owner unverified) | no | Keep checked-out ref | Keep `refs/heads/w2-3-rebuild-unit-20261115` pinned until archived |
+| `w2-3-rebuild-unit-20261115` | `2989f3836e53ef055a55ae572eacb108c6bce802` | Compute (documented historical cluster/experiment) | no | Keep checked-out ref | Keep `refs/heads/w2-3-rebuild-unit-20261115` pinned until archived |
 | `writer-20261126-01-manuscript-restructure` | `e360d425752334c56cfaba8ff9499315ca15ea8e` | Writer (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `writer-20261126-03-claim-table-sheet` | `acf7d37be0cdddc29f157c311b337807f9cbea0a` | Writer (name inferred) | yes | Keep checked-out ref | Published main ancestry |
-| `writer-20261127-01-sources-and-27nov-rows` | `e8dc1e36a09b61e9410132f23551064f1661e769` | Writer (name inferred) | yes | Retirement candidate; owner/author check | Published main ancestry |
+| `writer-20261127-01-sources-and-27nov-rows` | `e8dc1e36a09b61e9410132f23551064f1661e769` | Writer (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `writer-20261127-02-codex-manuscript-edits` | `e3af70a495816c3d107f013b9ee2c17593600bae` | Writer (name inferred) | yes | Keep referenced/protected pending owner check | Published main ancestry |
 | `writer-20261129-01-audit-motivation-yw` | `83ac45100a7d3932f90e66cf12490d7c9dee2622` | Writer (name inferred) | no | Keep unmerged | Keep `refs/heads/writer-20261129-01-audit-motivation-yw` pinned until archived |
 | `xc3-short-verdicts-20261126` | `ded282c800b59e8df8a89f9c8db8c30a0fe6f8b8` | Coordinator triage (owner unverified) | yes | Keep pending owner identification | Published main ancestry |
