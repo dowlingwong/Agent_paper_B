@@ -6,6 +6,7 @@
 **Deliverable tip:** the same hash is `origin/compute-20261130-13-d3a-audit-window`; the tip's parent is `cc6c9bb52c3190ed58d35a4cf8d821cb481eb98b` (`origin/main`).
 **Result:** the substantive projection, the "no per-chunk audit" finding, the host checks, the audit environment, the G.5 continuation and the window logic re-derive / re-check correctly. **One material delivery defect:** the record's sole projection input, `captures/d3a_a02_driver.log`, is not in the branch, so `sha256sum -c SHA256SUMS.txt` fails. The record is not acceptable in its delivered form until that capture is committed and the manifest verifies.
 **Re-check (2026-11-30T11:21:42Z):** at `b42c2483ffa7ad5fed7029ec40ef38e9d14b9700` F1–F7 are fixed; one new minor F8 remains (`captures/projection.stdout` is stale). The final verdict is now `ACCEPTED WITH MINORS`; see the re-check addendum at the end.
+**Final re-check (2026-11-30T11:23:47Z):** at `609e8d3af42b231f2084c32b05163270644e0668` F8 is fixed: `sha256sum -c SHA256SUMS.txt` verifies 20/20, and `captures/projection.stdout` is byte-identical to `python3 analyze_window.py` and `projection.json` (`d0716a54…`). The final verdict is `ACCEPTED`; see the final addendum at the end.
 
 ## What I re-verified
 
@@ -220,4 +221,28 @@ ok_count=20; exit 0
 
 **No new material error.** The driver-log hash is still `cce56cab…`; 28/21 progress, mean/median/p90 `34.628/39.042/51.883`, finish times `22:46Z/00:19Z/04:49Z`, audit bounds and the 10 h reservation are unchanged. The host captures and G.5 state are unchanged from the reviewed tip; the fixes are confined to the six report files above.
 
-FINAL VERDICT: ACCEPTED WITH MINORS @ b42c2483ffa7ad5fed7029ec40ef38e9d14b9700
+## Final re-check addendum — `609e8d3a` (2026-11-30T11:23:47Z)
+
+**New tip:** `609e8d3af42b231f2084c32b05163270644e0668` on `compute-20261130-13-d3a-audit-window`; parent `b42c2483ffa7ad5fed7029ec40ef38e9d14b9700`; base `cc6c9bb52c3190ed58d35a4cf8d821cb481eb98b` (`origin/main`); pushed as `origin/compute-20261130-13-d3a-audit-window`. The diff from `b42c2483` touches exactly `RECORD.md`, `SHA256SUMS.txt` and `captures/projection.stdout`.
+
+I extracted the exact tip with `git archive 609e8d3a docs/r1/reports/d3a_audit_window_20261130` and re-ran the two F8 checks:
+
+```text
+$ sha256sum -c SHA256SUMS.txt
+... 20 entries ...
+./projection.json: OK
+./RECORD.md: OK
+ok_count=20; exit 0
+
+$ python3 analyze_window.py   # twice
+both stdout captures: d0716a54db61bd486e00b3508e89fe1aa09fa89841a4e7c988cb86faf1d6ad47
+cmp: run1 == run2 == committed captures/projection.stdout == committed projection.json
+```
+
+`captures/projection.stdout` now has `as_of_utc = 2026-11-30T11:04:45Z` and sha256 `d0716a54…`, the same as `projection.json`; the pre-fix `5cf35c58…` / `11:09:07Z` capture is gone. The `captures/projection.stdout` ↔ `python3 analyze_window.py` mismatch is closed.
+
+**F8 fixed / closed.** RECORD §8 now records the review history (NOT ACCEPTED at `66c29b28f`, ACCEPTED WITH MINORS at `b42c2483`, F8 fixed here) and cites the review branch at `6cdd7692b` (the prior addendum; this final addendum is the next review commit). No record edit was requested or made.
+
+No other change; F1–F7 remain fixed, the substantive projection is unchanged, and no record, capture or remote state was modified by this final re-check.
+
+FINAL VERDICT: ACCEPTED @ 609e8d3af42b231f2084c32b05163270644e0668
