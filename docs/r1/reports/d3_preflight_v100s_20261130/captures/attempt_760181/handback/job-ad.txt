@@ -1,0 +1,5 @@
+RequestCpus = 4
+RequestDisk = 20000000
+RequestGPUs = 1
+RequestMemory = 32000
+RequestWalltime = 4000

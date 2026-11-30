@@ -1,0 +1,96 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.4.1
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+D.3 HTCondor preflight start 2026-11-30T06:09:32Z host=dwong-760181.0-c03-001-159.gridka.de user=nobody expected_gpu=Tesla V100S-PCIE-32GB cap=7.0
+=== os ===
+NAME="Rocky Linux"
+VERSION="9.3 (Blue Onyx)"
+ID="rocky"
+ID_LIKE="rhel centos fedora"
+VERSION_ID="9.3"
+PLATFORM_ID="platform:el9"
+PRETTY_NAME="Rocky Linux 9.3 (Blue Onyx)"
+ANSI_COLOR="0;32"
+LOGO="fedora-logo-icon"
+CPE_NAME="cpe:/o:rocky:rocky:9::baseos"
+HOME_URL="https://rockylinux.org/"
+BUG_REPORT_URL="https://bugs.rockylinux.org/"
+SUPPORT_END="2032-05-31"
+ROCKY_SUPPORT_PRODUCT="Rocky-Linux-9"
+ROCKY_SUPPORT_PRODUCT_VERSION="9.3"
+REDHAT_SUPPORT_PRODUCT="Rocky Linux"
+REDHAT_SUPPORT_PRODUCT_VERSION="9.3"
+=== image identity ===
+aaa1a304c2230466f603e63c96d7259d631f0668fa2d8b6486772fef22f0117a  /opt/r1/VERSIONS.txt
+image=r1-htc-gpu
+build_utc=2026-11-24T00:30:00Z
+base=nvidia/cuda:12.4.1-cudnn-runtime-rockylinux9
+uv=uv 0.13.6 (x86_64-unknown-linux-gnu)
+python_313=Python 3.13.4 (main, Jun  9 2025, 18:13:14) [Clang 20.1.4 ]
+python_311=Python 3.11.18 (main, Oct 26 2026, 14:05:07) [Clang 23.1.3 ]
+python_trackp=Python 3.12.15 (main, Oct 21 2026, 17:47:06) [Clang 23.1.3 ]
+torch_pin=torch==2.6.0+cu124 (Q-TORCH ruling: install from the cu124 index)
+torch_actual=2.6.0+cu124
+trackp_gpu_freeze_sha256=50238e5a07ca259c0dede08adfc42cc3473d29c222157994b6f284dabe0b9a08
+env3_sorted_diff=empty
+env3_causal_conv1d_arch=8.0;8.9;9.0 (source build, CXX11 ABI 0, TORCH_CUDA_ARCH_LIST)
+torch_cxx11_abi=False
+causal_conv1d_sdist_sha256=3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b
+causal_conv1d_so_sha256=8d6065c78eb5f80836afe7f61d8dbc14ed2a8a14a843996cfe419c92e7095159
+causal_conv1d_build_log_sha256=fe872a3edc8f9745148c7e2fe5e02f3f02aebd3c47f5d7a686c610ec816d3312
+causal_conv1d_wheel_sha256=9ec74ffedf802fbc081fb40bb5912d8db641166dcea2bddfb855c0fd5206772f
+nvidia_smi=/usr/bin/nvidia-smi
+nvidia_utils_package=ubuntu20.04 nvidia-utils-535 (user-space, host libnvidia-ml injected at runtime)
+libgomp=libgomp-11.5.0-17.el9_9.x86_64
+llama_cpp_commit=620d2225cc436ab0b001e3200e590e3b286ef9ab
+llama_server_sha256=5ceec2eb60dce54a651d49361a076e5d3d051cf8fa87af8b0f4f801afb25185e
+harness_lock_sha256=dd42d0187d16305913de75031a6fb69dcee00a08476f2f41278a8c307883d090
+tracks_freeze_sha256=f1c818e560b32cc554656c23e1273ae80c0fd770bd1e3df0b5a68bafc0d3a687
+trackp_freeze_sha256=17da9a3a441919829f2bb5cd1cd0a752725274bfa69cc2b0ca6a8c4fd4388524
+=== job ad request/identity ===
+condor_job_ad=/var/lib/condor/execute/dir_3337330/.job.ad
+RequestCpus = 4
+RequestDisk = 20000000
+RequestGPUs = 1
+RequestMemory = 32000
+RequestWalltime = 4000
+assigned_gpu_from_ad=<none> cuda_visible_devices=GPU-a0d57069-ea24-faba-80a3-3f793a9d6584 nvidia_visible_devices=void selected_gpu=GPU-a0d57069-ea24-faba-80a3-3f793a9d6584
+=== gpu (assigned card only) ===
+GPU 0: Tesla V100S-PCIE-32GB (UUID: GPU-17fc2977-eee9-80df-4da2-e5bdff8571f4)
+GPU 1: Tesla V100S-PCIE-32GB (UUID: GPU-177b1254-ad2e-e702-02f0-e38bfe8ddefe)
+GPU 2: Tesla V100S-PCIE-32GB (UUID: GPU-5279e94a-562f-d37c-d45b-dbe3dfd4b0fe)
+GPU 3: Tesla V100S-PCIE-32GB (UUID: GPU-918aeb0c-c0f0-371f-efef-d4ae691d912f)
+GPU 4: Tesla V100S-PCIE-32GB (UUID: GPU-d253f763-fe7e-c5a3-6bec-786eedfe5730)
+GPU 5: Tesla V100S-PCIE-32GB (UUID: GPU-a0d57069-ea24-faba-80a3-3f793a9d6584)
+GPU 6: Tesla V100S-PCIE-32GB (UUID: GPU-9e8955cd-5946-14e3-0bfe-63bda461f0d7)
+5, GPU-a0d57069-ea24-faba-80a3-3f793a9d6584, Tesla V100S-PCIE-32GB, 7.0, 580.173.02, 32768 MiB, 32491 MiB
+assigned_gpu_count=1
+=== inputs (transferred; hashes checked in-container) ===
+trackp_ada_v1.json: OK
+p4_probe_spec.json: OK
+D3_PREDECL_R4_20261127.md: OK
+=== env3 torch / CUDA ===
+{
+ "capability": [
+  7,
+  0
+ ],
+ "cuda_available": true,
+ "cudnn": 90100,
+ "device_count": 1,
+ "device_name": "Tesla V100S-PCIE-32GB",
+ "torch": "2.6.0+cu124"
+}
+D.3 HTCondor preflight end 2026-11-30T06:09:34Z
