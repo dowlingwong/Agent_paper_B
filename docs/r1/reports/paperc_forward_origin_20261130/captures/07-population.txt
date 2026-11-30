@@ -1,0 +1,13 @@
+# spec and population
+6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982  spec.json
+schema: paperc_guarded_first_spec_draft/v1
+roots: 12
+charged_runs_per_root: 20
+audit_configs_per_root: 21
+audit_seeds_per_config: 10
+proposer_calls_per_root: 80
+total_charged: 240
+total_seed_rows: 2520
+paths.out: /work/dwong/paperc_measure_b/<attempt-id>/out/<node>__s<seed>
+paths.scratch: /tmp/paperc_measure_b_<attempt-id>/<node>__s<seed>
+paths.seal: /ceph/srv/dwong/paperb/paperc_measure_b/<attempt-id>

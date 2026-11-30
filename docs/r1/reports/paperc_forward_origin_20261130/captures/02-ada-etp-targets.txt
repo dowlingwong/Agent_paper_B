@@ -1,0 +1,19 @@
+# probe 2: Ada -> ETP targets, BatchMode
+--- dwong@deepthought.etp.kit.edu
+dwong@deepthought.etp.kit.edu: Permission denied (publickey,password).
+rc=255
+--- dwong@deepthought2.etp.kit.edu
+Host key verification failed.
+rc=255
+--- dwong@129.13.101.137
+dwong@129.13.101.137: Permission denied (publickey,password).
+rc=255
+# probe 3: ssh aliases resolvable on Ada
+deepthought    host=deepthought user=zli538 jump=
+deepthought2   host=deepthought2 user=zli538 jump=
+portal1        host=portal1 user=zli538 jump=
+bms1           host=bms1 user=zli538 jump=
+bms2           host=bms2 user=zli538 jump=
+bms3           host=bms3 user=zli538 jump=
+tasl2          host=tasl2 user=zli538 jump=
+tasl7          host=tasl7 user=zli538 jump=
