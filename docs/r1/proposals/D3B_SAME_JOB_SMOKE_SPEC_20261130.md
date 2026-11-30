@@ -37,14 +37,34 @@ A6 requires the corresponding checks if admitted.
    loopback ports, one job-owned process tree and the same leased UUID.
    Prove endpoint owners and host PID-to-UUID mapping before forecasts,
    after a deliberate restart and at the last health check. Snapshot all
-   co-tenants by count and memory at start and end. Preserve a signed
-   provisioning failure as an infrastructure receipt and use a fresh
+   co-tenants by count and memory at start and end. Record a provisioning
+   failure as an infrastructure receipt and use a fresh
    engineering attempt for a new check.
-3. In the reviewed paper checkout, bind the same manifest, record and
+3. Use rev 7 §2's `/data1/zli538/paperb_d3a_20261129/venv/bin/python`
+   for the campaign controller, proposer client, both `check-learned`
+   commands and the A3 reference. Apply the hashed campaign audit shim
+   at `/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada`. Use the
+   bound A5 P.4 venv for the offline A5 reference and the sidecar.
+   Record resolved interpreter path and hash, imported versions and
+   module origins in each environment. In the campaign environment
+   verify imports of `transformers`, `tokenizers` and `huggingface_hub`
+   at the recorded SFT serializer versions. Verify that all six staged
+   tokenizer snapshots load offline. Import LightGBM in the campaign
+   environment and check its version and compatibility against the
+   selected A3 artifact's recorded training environment. If a check
+   fails, report the blocker and hold smoke dispatch. A changed campaign
+   pin requires an author decision under rev 7 §6 and §13 item 13
+   before launch.
+4. In the reviewed paper checkout, bind the same manifest, record and
    expected digests the run will use. Run the existing engineering entry
-   points with job-local paths.
+   points under the campaign environment, with the staged tokenizer
+   cache selected and downloads disabled.
 
    ```sh
+   CAMPAIGN_PYTHON=/data1/zli538/paperb_d3a_20261129/venv/bin/python
+   AUDIT_SHIM=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
+   export PYTHONPATH="$AUDIT_SHIM"
+   export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
    "$CAMPAIGN_PYTHON" -m r1.c3.d3.campaign_chunk check-learned \
      --manifest "$MANIFEST" --record "$ARMS_FROZEN" \
      --record-sha256 "$ARMS_FROZEN_SHA256" --artifacts "$ARTIFACT_ROOT" \
