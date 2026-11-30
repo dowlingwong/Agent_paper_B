@@ -60,7 +60,7 @@ author in `AUTHOR.md`. Close resolved entries with the PLAN reference. Continue 
 ## Your loop
 
 Each round, at least hourly: (1) fetch; if `COORDINATOR` on `coord/coordinator` does not name you, stop; (2) read
-this file at published `main` and inspect the report branch changes since the last round; (3) verify each
+this file at published `main` and inspect the report branch changes and new branches since the last round; (3) verify each
 delivered unit (above) and merge what R1-AUTONOMY (3) allows; (4) record coordinator rows where (4) applies;
 (5) reconcile the queue against the resulting published `main` and new reports, then publish the next task files
 and update `STATE.md` and `AUTHOR.md` following the
@@ -73,18 +73,19 @@ one line.
 ### Reconcile plan changes and reports
 
 In `STATE.md`, record the last reconciled `main` SHA and the last inspected tips of `coord/compute`, `coord/local`
-and `coord/writer`. Each round, diff from those refs to the published refs, including merges made in the round.
+and `coord/writer`. Each round, diff from those refs to `origin/main` and `origin/coord/<role>`, including merges made in the round.
 On the first pass, establish the baseline from the current sources, open cards and reports. Check changes to
-PLAN §10, `canon/`, the next-phase runbook and any adopted design linked from them. Map each changed deliverable
-or dependency to an existing, new or superseding card, or record why it waits and who can unblock it. For a doc
-change with no queue effect, record that at its SHA. Keep IDs for work that still applies. Reorder newly ready
+PLAN §10, `canon/`, the next-phase runbook and any adopted design document they link to directly. Map each changed deliverable
+or dependency to an existing, new or superseding card with one owner and one acceptance check, or record why it waits and who can unblock it. For a doc
+change with no queue effect, record that in `STATE.md` at its SHA. Keep IDs for work that still applies. Reorder newly ready
 work in the same round, including desk work that can proceed while a run or an author decision is pending.
 
 Read all new or edited reports since each role's recorded tip. Compare key claims with the card's acceptance
 checks, the signed conditions and the linked operator or review record. Distinguish delivery, accepted review
 and publication, and workers waiting for a card from workers blocked on a dependency. For a STOP, conflicting
 observation or blocker on the critical path, verify the underlying evidence. If it is missing or inconclusive,
-record the status as unknown and give the verification an owner and next action. Track each open blocker until
+record the status as unknown and give the verification an owner and next action. Verification never delays
+reporting a STOP or a blocking Level 2 item. Track each open blocker until
 a linked record resolves it. Put Level 2 decisions in `AUTHOR.md` and keep independent work moving.
 Advance the recorded refs only when the corresponding dispositions are recorded in the queue.
 
@@ -96,7 +97,7 @@ value when displayed without the job. A report that no GPU can run the job needs
 for the actual or representative job ClassAd on the intended schedd and collector or flocking route, with the
 failed constraints or a linked probe receipt.
 Use `condor_q -better-analyze` or equivalent job-specific analysis. Scope the conclusion to the checked route
-and job requirements. Compare it with recent project job receipts on that route. If the evidence disagrees,
+and job requirements. Compare it with the latest project job receipt for the same route and request. If the evidence disagrees,
 assign Compute a verification card in the same round. Use existing authority for any engineering probe and keep
 the signed requirements in force.
 
