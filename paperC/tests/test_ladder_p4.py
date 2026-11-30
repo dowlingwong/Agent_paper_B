@@ -169,7 +169,8 @@ def ladder():
     return json.loads(LADDER.read_text())
 
 
-def test_ladder_is_current(ladder):
+@pytest.mark.usefixtures("esyn_seed_source_snapshot")
+def test_ladder_matches_source_snapshot(ladder):
     assert ladder["code_sha256"] == R.code_sha256(), "rebuild with python -m paperc.runner"
     otab = json.loads(OT.OUT.read_text())
     assert ladder["oracle_table_sha256"] == otab["code_sha256"]

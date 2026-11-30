@@ -107,7 +107,8 @@ def test_removed_support_returns_no_candidate_before_training():
         assert p["status"] == "insufficient data" and p["zero_propensity_target_rows"] > 0
 
 
-def test_learner_benchmark_is_current_and_reports_gain_recovery():
+@pytest.mark.usefixtures("esyn_seed_source_snapshot")
+def test_learner_benchmark_matches_source_snapshot_and_reports_gain_recovery():
     result = json.loads(validation.OUT.read_text())
     assert result["code_sha256"] == validation.code_sha256()
     assert validation.REPORT.read_text() == validation.markdown(result)

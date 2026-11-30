@@ -1,6 +1,8 @@
 """Design checks for the E-SYN scaling study (ENGINEERING_ONLY; AI-assisted, 22 Nov 2026)."""
 import unittest
 
+import pytest
+
 from paperc import esyn_scaling as es, learner_validation as lv
 from paperc.esyn import sim
 
@@ -55,7 +57,8 @@ class ScalingReportTest(unittest.TestCase):
         self.assertTrue(report.verdict(base).startswith("none shown"))
         self.assertEqual(report.verdict({**base, "left": 1.5}), "not resolved")
 
-    def test_stored_result_matches_committed_code_and_reproduces_p8(self):
+    @pytest.mark.usefixtures("esyn_seed_source_snapshot")
+    def test_stored_result_matches_source_snapshot_and_reproduces_p8(self):
         import json
 
         result = json.loads(es.OUT.read_text())
@@ -65,6 +68,7 @@ class ScalingReportTest(unittest.TestCase):
         self.assertTrue(all(m["same_setting"] for m in check["methods"].values()))
         self.assertEqual(check["methods"]["R0"]["difference"], 0.0)
 
+    @pytest.mark.usefixtures("esyn_seed_source_snapshot")
     def test_margin_is_grouped_as_sequential_and_committed_report_is_this_modules_output(self):
         import json
 
