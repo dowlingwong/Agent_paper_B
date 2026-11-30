@@ -1,10 +1,12 @@
-utc=2026-11-30T15:31:10Z
+utc=2026-11-30T16:00:13Z
 host=deepthought
 nproc=40
-loadavg=25.51 25.74 25.92 4/6846 2468669
+cpus=40
+our_workers=0
+loadavg=19.87 20.91 22.25 4/6838 2486878
 MemTotal:       527721272 kB
-MemFree:        13421872 kB
-MemAvailable:   449783492 kB
+MemFree:        12593848 kB
+MemAvailable:   448600044 kB
 SwapTotal:       4194300 kB
 SwapFree:              0 kB
 who:

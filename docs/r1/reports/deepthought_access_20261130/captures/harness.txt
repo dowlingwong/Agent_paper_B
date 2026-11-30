@@ -1,3 +1,8 @@
 harness=/work/dwong/d3-audit-harness-20261128
-HEAD=9bb416805175149eb87b71f28d77530572aa4bce
 harness_present=yes
+HEAD=9bb416805175149eb87b71f28d77530572aa4bce
+status_porcelain_begin
+status_porcelain_end
+configs_tree=7f8de4ed92942c8c412bf7880d02a3df8d4e83be
+src_tree=e574c7d3c8fb738b2256b201d38667693d1008d7
+uv_lock=dd42d0187d16305913de75031a6fb69dcee00a08476f2f41278a8c307883d090  /work/dwong/d3-audit-harness-20261128/uv.lock

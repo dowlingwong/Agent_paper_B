@@ -4,18 +4,8 @@
 1160482 S sshd
 1160483 S codex
 2462496 S bash
-2466473 S bash
-2466837 S bash
-2467767 S bash
-2467768 D conda
-2467794 S bash
-2467795 D conda
-2468580 S bash
-2468595 S timeout
-2468596 S grep
-2468598 S tail
-2468599 D python3
-2468661 S bash
+2486861 S bash
+2486883 S bash
 2565918 S bash
 3951598 S python3
-process_count=20
+process_count=10
