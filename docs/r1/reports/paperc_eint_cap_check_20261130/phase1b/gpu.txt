@@ -1,0 +1,1 @@
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB
