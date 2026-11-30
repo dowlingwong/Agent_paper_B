@@ -1,149 +1,264 @@
-# GPU pool read 2026-11-30T00:37:41Z host=deepthought user=dwong
+# GPU pool read 2026-11-30T00:53:15Z host=deepthought user=dwong pool=c03-001-140.gridka.de
 
-## Per-slot advertisement
-### pool=ETP-local
-deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu                 Partitionable true              1    32   514535 875321082  Unclaimed Idle     false
-deepthought.etp.kit.edu  slot1@deepthought.etp.kit.edu                  Partitionable true              2    10   256652 65125562   Unclaimed Idle     false
-g3612.nemo.privat        slot1_1@nemo2_gpu-553d09e187@g3612.nemo.privat Dynamic       undefined         4    24   256000 231003437  Claimed   Retiring undefined
-g3612.nemo.privat        slot1@nemo2_gpu-553d09e187@g3612.nemo.privat   Partitionable true              0    38   248832 3304982024 Drained   Retiring undefined
-Machine                  Name                                           SlotType      PartitionableSlot GPUs Cpus Memory Disk       State     Activity Start
+## Per-machine GPU summary
+machine | gpu_models | machine_gpus | pslots | unclaimed_pslots | advertised_unclaimed_gpus | cpus | memory_mb | states
+---|---|---:|---:|---:|---:|---:|---:|---
+c03-001-159.gridka.de | Tesla V100S-PCIE-32GB | 8 | 7 | 7 | 49 | 19 | 147334 | Claimed/Busy,Claimed/Suspended,Preempting/Vacating,Unclaimed/Idle
+c03-001-167.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 1 | 1 | 0 | 7 | 1031342 | Claimed/Busy,Claimed/Suspended,Unclaimed/Idle
+c03-001-175.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 1 | 1 | 8 | 192 | 1031344 | Unclaimed/Idle
+c03-001-179.gridka.de | NVIDIA A100-PCIE-40GB | 8 | 1 | 1 | 0 | 8 | 1031341 | Claimed/Busy,Claimed/Suspended,Unclaimed/Idle
 
-### pool=c03-001-140.gridka.de
-c03-001-159.gridka.de slot1_12@c03-001-159.gridka.de Dynamic       undefined         1    8    22528   167776816  Claimed    Suspended undefined
-c03-001-159.gridka.de slot1@c03-001-159.gridka.de    Partitionable true              7    13   109446  403818951  Unclaimed  Idle      undefined
-c03-001-159.gridka.de slot2_6@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
-c03-001-159.gridka.de slot2@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
-c03-001-159.gridka.de slot3_1@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
-c03-001-159.gridka.de slot3@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
-c03-001-159.gridka.de slot4_1@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
-c03-001-159.gridka.de slot4@c03-001-159.gridka.de    Partitionable true              7    14   90246   478695047  Unclaimed  Idle      undefined
-c03-001-159.gridka.de slot5_6@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
-c03-001-159.gridka.de slot5@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
-c03-001-159.gridka.de slot6_11@c03-001-159.gridka.de Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
-c03-001-159.gridka.de slot6@c03-001-159.gridka.de    Partitionable true              7    10   101766  340890423  Unclaimed  Idle      undefined
-c03-001-159.gridka.de slot7_3@c03-001-159.gridka.de  Dynamic       undefined         1    8    22528   167776816  Claimed    Busy      undefined
-c03-001-159.gridka.de slot7@c03-001-159.gridka.de    Partitionable true              7    14   112006  424795127  Unclaimed  Idle      undefined
-c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de  Dynamic       undefined         2    4    10368   21005103   Claimed    Busy      undefined
-c03-001-167.gridka.de slot1_20@c03-001-167.gridka.de Dynamic       undefined         1    8    22528   167777071  Claimed    Busy      undefined
-c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  Dynamic       undefined         1    8    22528   167777071  Claimed    Suspended undefined
-c03-001-167.gridka.de slot1_3@c03-001-167.gridka.de  Dynamic       undefined         1    8    22528   167777071  Claimed    Suspended undefined
-c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de  Dynamic       undefined         2    4    10368   21005103   Claimed    Busy      undefined
-c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de  Dynamic       undefined         1    1    16512   735005487  Claimed    Busy      undefined
-c03-001-167.gridka.de slot1@c03-001-167.gridka.de    Partitionable true              0    0    519470  2044294710 Unclaimed  Idle      undefined
-c03-001-175.gridka.de slot1@c03-001-175.gridka.de    Partitionable true              8    192  1031344 5135336293 Unclaimed  Idle      false    
-c03-001-179.gridka.de slot1_12@c03-001-179.gridka.de Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
-c03-001-179.gridka.de slot1_15@c03-001-179.gridka.de Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
-c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de  Dynamic       undefined         2    4    10368   21005087   Claimed    Busy      undefined
-c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Claimed    Suspended undefined
-c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
-c03-001-179.gridka.de slot1_7@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Claimed    Busy      undefined
-c03-001-179.gridka.de slot1_8@c03-001-179.gridka.de  Dynamic       undefined         1    8    22528   167777055  Preempting Vacating  undefined
-c03-001-179.gridka.de slot1@c03-001-179.gridka.de    Partitionable true              0    0    505645  2564808639 Unclaimed  Idle      undefined
-Machine               Name                           SlotType      PartitionableSlot GPUs Cpus Memory  Disk       State      Activity  Start
+Note: `machine_gpus` is the machine's `TotalGPUs` divided by its partitionable-slot count (the pslot field is a partition view); `advertised_unclaimed_gpus` sums the partitionable slots' `GPUs` field and is a partition view, not an additive free-GPU count. The pool's own job analysis below is authoritative for a concrete job.
 
-## Job observations
+## Per-slot admission expressions (raw; job-dependent, `undefined` is not false)
+### slot1@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=13 memory=109446
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_6@c03-001-159.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot2@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=19 memory=124806
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot2_6@c03-001-159.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot3@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot3_1@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
+Start: 
+Requirements: False
+WithinResourceLimits: 
+### slot4@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=15 memory=92806
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot4_1@c03-001-159.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot5@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=14 memory=112006
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot5_6@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
+Start: 
+Requirements: False
+WithinResourceLimits: 
+### slot6@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=19 memory=124806
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot6_11@c03-001-159.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot7@c03-001-159.gridka.de state=Unclaimed/Idle gpus=7 cpus=15 memory=114566
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 0,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifThen
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot7_3@c03-001-159.gridka.de state=Preempting/Vacating gpus=1 cpus=8 memory=22528
+Start: 
+Requirements: False
+WithinResourceLimits: 
+### slot1@c03-001-167.gridka.de state=Unclaimed/Idle gpus=0 cpus=7 memory=537390
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_1@c03-001-167.gridka.de state=Claimed/Busy gpus=2 cpus=4 memory=10368
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_20@c03-001-167.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_2@c03-001-167.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_3@c03-001-167.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_5@c03-001-167.gridka.de state=Claimed/Busy gpus=2 cpus=4 memory=10368
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_8@c03-001-167.gridka.de state=Claimed/Busy gpus=1 cpus=1 memory=16512
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1@c03-001-175.gridka.de state=Unclaimed/Idle gpus=8 cpus=192 memory=1031344
+Start: False
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1@c03-001-179.gridka.de state=Unclaimed/Idle gpus=0 cpus=8 memory=526125
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_12@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_15@c03-001-179.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_1@c03-001-179.gridka.de state=Claimed/Busy gpus=2 cpus=4 memory=10368
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_4@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_6@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_7@c03-001-179.gridka.de state=Claimed/Suspended gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+### slot1_8@c03-001-179.gridka.de state=Claimed/Busy gpus=1 cpus=8 memory=22528
+Start: /Expr(ifThenElse((My.Cpus - Target.RequestCpus) > 0,((My.Memory - Target.RequestMemory) / (My.Cpus - Target.RequestCpus)) >= 2000,true) && ((Target.RequestMemory / Target.RequestCpus) <= ifThenElse(My.Cpus,My.Memory / My.Cpus * 2,0)) && ifT
+Requirements: /Expr(Start && (WithinResourceLimits))/
+WithinResourceLimits: /Expr((ifThenElse(TARGET._cp_orig_RequestCpus isnt undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus
+
+## Job observations and pool-aware analysis
 ### job 760177
 ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
 760177    0      1         undefined  undefined    undefined    
-GlobalJobId = "deepthought.etp.kit.edu#760177.0#1795998569"
-RemoteJob = true
-RequestCpus = 1
-RequestDisk = 2000000
-RequestGPUs = 1
-RequestMemory = 2100
-RequestWalltime = 1000
-Requirements = ((TARGET.Machine =?= "c03-001-159.gridka.de") && (TARGET.GPUs_DeviceName =?= "Tesla V100S-PCIE-32GB") && (TARGET.Arch == "X86_64") && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.Cpus >= RequestCpus) && (TARGET.GPUs >= RequestGPUs) && (TARGET.HasFileTransfer)) && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory)
-start_evaluated_against_job_ad=NO MATCH OBSERVED (idle at 2026-11-30T00:37:41Z; job-dependent Start not evaluated by condor_status)
---- submit-schedd better-analyze (local pool only; not the flocked pool) ---
+observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
+--- condor_q -better-analyze -pool c03-001-140.gridka.de ---
+    RequestDisk = 2000000 (kb)
+    RequestGPUs = 1
+    RequestMemory = 2100 (mb)
 
-760177.000:  Run analysis summary ignoring user priority.  Of 84 slots on 69 machines,
-     84 slots are rejected by your job's requirements
+The Requirements expression for job 760177.000 reduces to these conditions:
+
+         Slots      If    
+Step   Matched   Drained  Condition
+----- --------- --------- ---------
+[0]           7         7  TARGET.Machine is "c03-001-159.gridka.de"
+[1]           7         7  TARGET.GPUs_DeviceName is "Tesla V100S-PCIE-32GB"
+
+
+760177.000:  Run analysis summary ignoring user priority.  Of 18 slots on 12 machines,
+     11 slots are rejected by your job's requirements
       0 slots reject your job because of their own requirements
       0 slots match and are willing to run your job
-
-WARNING:  Be advised:
-   No machines matched the job's constraints
+      7 slots would match if drained
 
 No successful match recorded.
-Last failed match: Mon Nov 30 01:37:17 2026 from etprain.etp.kit.edu
+Last failed match: Mon Nov 30 01:53:19 2026 from etprain.etp.kit.edu
 Reason for last match failure: no match found
 
 ### job 760179
 ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
 760179    0      1         undefined  undefined    undefined    
-GlobalJobId = "deepthought.etp.kit.edu#760179.0#1795998782"
-RemoteJob = true
-RequestCpus = 1
-RequestDisk = 2000000
-RequestGPUs = 1
-RequestMemory = 2100
-RequestWalltime = 1000
-Requirements = ((TARGET.GPUs_DeviceName =?= "Tesla V100S-PCIE-32GB") && (TARGET.Arch == "X86_64") && TARGET.HasDocker && TARGET.HasFileTransfer) && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.GPUs >= RequestGPUs)
-start_evaluated_against_job_ad=NO MATCH OBSERVED (idle at 2026-11-30T00:37:41Z; job-dependent Start not evaluated by condor_status)
---- submit-schedd better-analyze (local pool only; not the flocked pool) ---
+observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
+--- condor_q -better-analyze -pool c03-001-140.gridka.de ---
 
-760179.000:  Run analysis summary ignoring user priority.  Of 84 slots on 69 machines,
-     84 slots are rejected by your job's requirements
+    RequestDisk = 2000000 (kb)
+    RequestGPUs = 1
+    RequestMemory = 2100 (mb)
+
+The Requirements expression for job 760179.000 reduces to these conditions:
+
+         Slots      If    
+Step   Matched   Drained  Condition
+----- --------- --------- ---------
+[0]           7         7  TARGET.GPUs_DeviceName is "Tesla V100S-PCIE-32GB"
+
+
+760179.000:  Run analysis summary ignoring user priority.  Of 18 slots on 12 machines,
+     11 slots are rejected by your job's requirements
       0 slots reject your job because of their own requirements
       0 slots match and are willing to run your job
-
-WARNING:  Be advised:
-   No machines matched the job's constraints
+      7 slots would match if drained
 
 No successful match recorded.
-Last failed match: Mon Nov 30 01:37:17 2026 from etprain.etp.kit.edu
+Last failed match: Mon Nov 30 01:53:39 2026 from c03-001-140.gridka.de
 Reason for last match failure: no match found
 
 ### job 760180
 ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
 760180    0      1         undefined  undefined    undefined    
-GlobalJobId = "deepthought.etp.kit.edu#760180.0#1795998856"
-RemoteJob = true
-RequestCpus = 4
-RequestDisk = 20000000
-RequestGPUs = 1
-RequestMemory = 32000
-RequestWalltime = 4000
-Requirements = ((TARGET.Machine =?= "c03-001-167.gridka.de") && (TARGET.GPUs_DeviceName =?= "NVIDIA A100-PCIE-40GB") && (TARGET.Arch == "X86_64") && TARGET.HasDocker && TARGET.HasFileTransfer) && TARGET.HasDocker && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.Cpus >= RequestCpus) && (TARGET.GPUs >= RequestGPUs)
-start_evaluated_against_job_ad=NO MATCH OBSERVED (idle at 2026-11-30T00:37:41Z; job-dependent Start not evaluated by condor_status)
---- submit-schedd better-analyze (local pool only; not the flocked pool) ---
+observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
+--- condor_q -better-analyze -pool c03-001-140.gridka.de ---
+    RequestGPUs = 1
+    RequestMemory = 32000 (mb)
 
-760180.000:  Run analysis summary ignoring user priority.  Of 84 slots on 69 machines,
-     84 slots are rejected by your job's requirements
+The Requirements expression for job 760180.000 reduces to these conditions:
+
+         Slots      If    
+Step   Matched   Drained  Condition
+----- --------- --------- ---------
+[0]           1         1  TARGET.Machine is "c03-001-167.gridka.de"
+[17]          9         7  TARGET.GPUs >= RequestGPUs
+[18]          0         1  [0] && [17]
+
+
+760180.000:  Run analysis summary ignoring user priority.  Of 18 slots on 12 machines,
+     17 slots are rejected by your job's requirements
       0 slots reject your job because of their own requirements
       0 slots match and are willing to run your job
-
-WARNING:  Be advised:
-   No machines matched the job's constraints
+      1 slots would match if drained
 
 No successful match recorded.
-Last failed match: Mon Nov 30 01:37:17 2026 from etprain.etp.kit.edu
+Last failed match: Mon Nov 30 01:53:49 2026 from etprain.etp.kit.edu
 Reason for last match failure: no match found
 
-## Requirement-level matches for the two GridKa GPU classes (our probe shape)
+### job 760178
+ClusterId ProcId JobStatus RemoteHost AssignedGPUs LastMatchTime
+observed_match=NONE (no RemoteHost at 2026-11-30T00:53:15Z; see the pool analysis below)
+ClusterId JobStatus ExitCode AssignedGPUs LastRemoteHost
+760178    4         0        GPU-2bf0c296 slot1_6@c03-001-167.gridka.de
+--- condor_q -better-analyze -pool c03-001-140.gridka.de ---
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?...
+
+## Requirement-level matches for the two GridKa GPU classes (probe shape)
 ### Tesla V100S-PCIE-32GB (>= 1 CPU, >= 2048 MB, docker+file-transfer)
-Machine               Name                           Cpus GPUs Memory State     Activity 
-c03-001-159.gridka.de slot1@c03-001-159.gridka.de    13   7    109446 Unclaimed Idle     
-c03-001-159.gridka.de slot1_12@c03-001-159.gridka.de 8    1    22528  Claimed   Suspended
-c03-001-159.gridka.de slot2@c03-001-159.gridka.de    14   7    112006 Unclaimed Idle     
-c03-001-159.gridka.de slot2_6@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
-c03-001-159.gridka.de slot3@c03-001-159.gridka.de    14   7    112006 Unclaimed Idle     
-c03-001-159.gridka.de slot3_1@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
-c03-001-159.gridka.de slot4@c03-001-159.gridka.de    14   7    90246  Unclaimed Idle     
-c03-001-159.gridka.de slot4_1@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
-c03-001-159.gridka.de slot5@c03-001-159.gridka.de    14   7    112006 Unclaimed Idle     
-c03-001-159.gridka.de slot5_6@c03-001-159.gridka.de  8    1    22528  Claimed   Busy     
-c03-001-159.gridka.de slot6@c03-001-159.gridka.de    10   7    101766 Unclaimed Idle     
+Machine               Name                           Cpus GPUs Memory State      Activity
+c03-001-159.gridka.de slot1@c03-001-159.gridka.de    13   7    109446 Unclaimed  Idle    
+c03-001-159.gridka.de slot1_6@c03-001-159.gridka.de  8    1    22528  Claimed    Busy    
+c03-001-159.gridka.de slot2@c03-001-159.gridka.de    19   7    124806 Unclaimed  Idle    
+c03-001-159.gridka.de slot2_6@c03-001-159.gridka.de  8    1    22528  Preempting Vacating
+c03-001-159.gridka.de slot3@c03-001-159.gridka.de    27   8    147334 Unclaimed  Idle    
+c03-001-159.gridka.de slot4@c03-001-159.gridka.de    15   7    92806  Unclaimed  Idle    
+c03-001-159.gridka.de slot4_1@c03-001-159.gridka.de  8    1    22528  Claimed    Busy    
+c03-001-159.gridka.de slot5@c03-001-159.gridka.de    19   7    124806 Unclaimed  Idle    
+c03-001-159.gridka.de slot5_6@c03-001-159.gridka.de  8    1    22528  Preempting Vacating
+c03-001-159.gridka.de slot6@c03-001-159.gridka.de    19   7    124806 Unclaimed  Idle    
+c03-001-159.gridka.de slot6_11@c03-001-159.gridka.de 8    1    22528  Preempting Vacating
+c03-001-159.gridka.de slot7@c03-001-159.gridka.de    18   7    122246 Unclaimed  Idle    
+c03-001-159.gridka.de slot7_3@c03-001-159.gridka.de  8    1    22528  Preempting Vacating
 ### NVIDIA A100-PCIE-40GB (>= 1 CPU, >= 2048 MB, docker+file-transfer)
-Machine               Name                           Cpus GPUs Memory  State      Activity 
-c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de  4    2    10368   Claimed    Busy     
-c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  8    1    22528   Claimed    Suspended
-c03-001-167.gridka.de slot1_3@c03-001-167.gridka.de  8    1    22528   Claimed    Suspended
-c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de  4    2    10368   Claimed    Busy     
-c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de  1    1    16512   Claimed    Busy     
-c03-001-167.gridka.de slot1_20@c03-001-167.gridka.de 8    1    22528   Claimed    Busy     
-c03-001-175.gridka.de slot1@c03-001-175.gridka.de    192  8    1031344 Unclaimed  Idle     
-c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de  4    2    10368   Claimed    Busy     
-c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  8    1    22528   Claimed    Suspended
-c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de  8    1    22528   Claimed    Busy     
-c03-001-179.gridka.de slot1_7@c03-001-179.gridka.de  8    1    22528   Claimed    Busy     
+Machine               Name                           Cpus GPUs Memory  State     Activity 
+c03-001-167.gridka.de slot1_1@c03-001-167.gridka.de  4    2    10368   Claimed   Busy     
+c03-001-167.gridka.de slot1_2@c03-001-167.gridka.de  8    1    22528   Claimed   Busy     
+c03-001-167.gridka.de slot1_3@c03-001-167.gridka.de  8    1    22528   Claimed   Suspended
+c03-001-167.gridka.de slot1_5@c03-001-167.gridka.de  4    2    10368   Claimed   Busy     
+c03-001-167.gridka.de slot1_8@c03-001-167.gridka.de  1    1    16512   Claimed   Busy     
+c03-001-167.gridka.de slot1_20@c03-001-167.gridka.de 8    1    22528   Claimed   Suspended
+c03-001-175.gridka.de slot1@c03-001-175.gridka.de    192  8    1031344 Unclaimed Idle     
+c03-001-179.gridka.de slot1@c03-001-179.gridka.de    16   1    548653  Unclaimed Idle     
+c03-001-179.gridka.de slot1_1@c03-001-179.gridka.de  4    2    10368   Claimed   Busy     
+c03-001-179.gridka.de slot1_4@c03-001-179.gridka.de  8    1    22528   Claimed   Busy     
+c03-001-179.gridka.de slot1_6@c03-001-179.gridka.de  8    1    22528   Claimed   Busy     
+c03-001-179.gridka.de slot1_7@c03-001-179.gridka.de  8    1    22528   Claimed   Suspended
+c03-001-179.gridka.de slot1_8@c03-001-179.gridka.de  8    1    22528   Claimed   Busy     
+c03-001-179.gridka.de slot1_12@c03-001-179.gridka.de 8    1    22528   Claimed   Busy     
