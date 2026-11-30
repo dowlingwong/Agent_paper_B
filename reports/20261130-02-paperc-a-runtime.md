@@ -4,7 +4,7 @@
 signature; no audit run). **Standing:** `compute/20261129-22` D.3a monitoring, G.5 `mlgym_cifar10`
 `audits-wave1`, and the queued D.3 HTCondor preflight `760180` from `compute/20261130-02`.
 **Base:** `origin/main` `7bfa1c902d9a6054e45117faa1e98e24a88551ed` (the card's base).
-**Queue:** `origin/coord/coordinator` `be147623e` (fetched 01:05Z).
+**Queue:** `origin/coord/coordinator` `be147623e` at task start; re-fetched `5169a732` at 01:30Z (new card `compute/20261130-04`).
 **Report branch:** `coord-compute-report-20261130-02`.
 **Result: no STOP.**
 
@@ -79,10 +79,14 @@ the wave-1 checks; continue the D.3a a02 row.
 
 ## Queue, blocked and idle
 
-- **Queue:** only `compute/20261130-03` was ready for compute after the previous report; it is
-  delivered here. No `compute/20261130-04` exists on `coord/coordinator` `be147623e`.
-- **Blocked/pending:** the D.3 preflight container verification (waiting for a free A100 slot); the
-  E-INT census decision (the cap check supports no proposal, so the coordinator/author decide); the
+- **Queue:** `compute/20261130-03` was the ready card after the previous report and is delivered
+  here. The re-fetch at 01:30Z (`coord/coordinator` `5169a732`) adds `compute/20261130-04` (A3
+  environment check). It is **blocked pending** `local/20261130-11` (A3 environment binding): the
+  card says to wait for local's binding, and `coord/local` `55374632a` has no `20261130-11` report
+  yet. No runnable compute card remains this round.
+- **Blocked/pending:** `compute/20261130-04` (waits for `local/20261130-11`); the D.3 preflight
+  container verification (waiting for a free A100 slot); the E-INT census decision (the coordinator's
+  02:35 disposition records this configuration as stopping under R1-PAPERC-EINT-CAP-CHECK); the
   Paper C measurement (a) launch (waits for the published note and PLAN row).
 - **Note:** `main` advanced to `8af98215e` during this round (38 commits, after the 7bfa1c90 card
   base). The deliverable branch is based on the card's stated base; it adds only new report files and
