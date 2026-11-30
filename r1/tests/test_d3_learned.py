@@ -11,12 +11,12 @@ import yaml
 
 from r1.c3 import arms_freeze
 from r1.c3.d3 import adapter, assemble, learned
-from r1.c3.d3.campaign_chunk import sha256sums
+from r1.c3.d3.campaign_chunk import main as chunk_main, sha256sums
 from r1.c3.d3.snapshots import SnapshotRecorder
 from r1.c3.serve import PinError, Sidecar
 from r1.c3.train import serialize
 from r1.c3.train.types import BIN_OPTIONS
-from r1.tests.test_d3_adapter import HARNESS, FakeWorker, ToggleManager, _spec, load_manifest
+from r1.tests.test_d3_adapter import HARNESS, FakeWorker, ToggleManager, _spec, load_manifest, manifest_dict
 from r1.tests.test_trackp_serialize import _ledger, _long_ledger, _view
 
 
@@ -98,6 +98,12 @@ def test_frozen_a3_matches_non_inert_temperature_and_refuses_changed_calibration
     p = np.sqrt(raw[1:] / raw[1:].sum())
     expected = np.r_[0.0, p / p.sum()]
     np.testing.assert_allclose(prior.forecast(row).probs, expected)
+    stage = load_manifest(stage="b", arms=["A3", "A5"])
+    constants = adapter.load_constants(stage)
+    node = adapter.load_registered_node("digits_mlp", repo_root=HARNESS)
+    ctx = adapter.node_context("digits_mlp", HARNESS / "nodes" / "digits_mlp", node, constants)
+    ctl = adapter.build_controller("A3", ctx, constants, learned={"A3": adapter.LearnedArm("A3", prior)})
+    assert ctl.prior is prior and ctl.verify_runs == 2
     _json(args[2] / "a3-temperature.json", {"mode": "temperature", "temperature": 3.0})
     with pytest.raises(PinError, match="a3-temperature"):
         learned.load_a3(*args, booster_loader=Booster)
@@ -114,7 +120,7 @@ def test_a5_refuses_changed_frozen_bytes(frozen, relative):
         pin.verify() if relative != "best/temperature.json" else learned.bind_a5(*args, **kwargs)
 
 
-def test_frozen_a5_uses_sft_input_once_per_new_forecast_and_keeps_bin_order(frozen, tmp_path):
+def test_frozen_a5_uses_sft_input_once_per_new_forecast_and_keeps_bin_order(frozen, tmp_path, monkeypatch, capsys):
     torch = pytest.importorskip("torch")
     args, kwargs = frozen
     pin = learned.bind_a5(*args, **kwargs)
@@ -138,16 +144,31 @@ def test_frozen_a5_uses_sft_input_once_per_new_forecast_and_keeps_bin_order(froz
             return {"input_ids": list(text[::2])}
 
     tokenizers = dict.fromkeys(serialize.POOL, CharacterTokenizer())
+    def local_pool(*, local_files_only):
+        assert local_files_only
+        return tokenizers
+
+    monkeypatch.setattr(serialize, "pool_tokenizers", local_pool)
     loader = learned.FrozenA5Loader(lambda model: Model())
     service = Sidecar(pin, loader)
     url = service.start()
     try:
-        stage = load_manifest(stage="b", arms=["A3", "A5"])
+        manifest = _json(tmp_path / "campaign-manifest.json", manifest_dict(stage="b", arms=["A3", "A5"]))
+        assert chunk_main([
+            "check-learned", "--manifest", str(manifest), "--record", str(args[0]), "--record-sha256", args[1],
+            "--artifacts", str(args[2]), "--arm", "A5", "--node", "digits_mlp", "--base", str(kwargs["base"]),
+            "--host-config", str(kwargs["host_config"]), "--sidecar-url", url,
+        ]) == 0
+        receipt = json.loads(capsys.readouterr().out)
+        assert receipt["digest"] == pin.digest and receipt["label"] == "ENGINEERING_ONLY"
+        assert receipt["verify_seeds"]["seed_count"] == 160
+        assert service.calls == 0
+        stage = adapter.load_manifest(manifest)
         constants = adapter.load_constants(stage)
         factory = adapter.make_campaign_factory(
             stage, constants, harness=HARNESS, apply_env=False,
             manager_factory=lambda m, s, r: ToggleManager(), worker_factory=lambda p, s: FakeWorker(p, s),
-            learned={"A5": adapter.LearnedArm("A5", pin, sidecar_url=url, tokenizers=tokenizers)},
+            learned={"A5": adapter.LearnedArm("A5", pin, sidecar_url=url)},
         )
         spec = _spec(arm="A5", stage="b")
         campaign_dir = tmp_path / "campaign"
@@ -202,11 +223,13 @@ def test_frozen_a5_uses_sft_input_once_per_new_forecast_and_keeps_bin_order(froz
 
 def test_g7_fallback_gate_uses_sealed_events_of_completed_attempts(tmp_path):
     chunk = tmp_path / "accepted"
-    campaign = chunk / "campaigns" / "fixture"
+    campaign = chunk / "campaigns" / "digits_mlp__s6201"
     campaign.mkdir(parents=True)
-    meta = {"stage": "b", "arm": "A5", "status": "complete", "instances": [campaign.name]}
+    meta = {"stage": "b", "arm": "A5", "node": "digits_mlp", "repetition": 0,
+            "status": "complete", "instances": [campaign.name]}
     _json(chunk / "chunk.json", meta)
-    _json(campaign / "summary.json", {"arm": "A5", "status": "complete"})
+    _json(campaign / "summary.json", {"arm": "A5", "node": "digits_mlp", "repetition": 0,
+                                     "instance_seed": 6201, "status": "complete"})
     valid = {"event_type": "control_decision", "payload": {"detail": {"sidecar_compute_s": 0.01}}}
     fallback = {"event_type": "control_decision", "payload": {"detail": {"fallback": "prior_unavailable: error"}}}
     unavailable = {"event_type": "prior_unavailable", "payload": {}}
@@ -218,6 +241,8 @@ def test_g7_fallback_gate_uses_sealed_events_of_completed_attempts(tmp_path):
     write_events([valid] * 99 + [fallback, unavailable])
     sha256sums(chunk)
     assert assemble.check_stage_b_fallbacks([chunk])["share"] == 0.01
+    with pytest.raises(assemble.AssembleStop, match="repeated logical"):
+        assemble.check_stage_b_fallbacks([chunk, chunk])
     write_events([valid] * 98 + [fallback, unavailable] * 2)
     with pytest.raises(assemble.AssembleStop, match="seal"):
         assemble.check_stage_b_fallbacks([chunk])

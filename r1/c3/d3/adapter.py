@@ -391,16 +391,18 @@ def build_controller(arm: str, ctx: NodeContext, constants: Constants, *,
             options = {"sigma_cmp": {"local": constants.noise[node]["sigma_local"],
                                      "structural": constants.noise[node]["sigma_structural"]},
                        "fallback": fallback, "verify_runs": verify_runs, "split_policy": VERIFY_SPLIT_POLICY}
+            from r1.c3.d3.learned import FrozenA3Prior, FrozenA5Pin
+
             if arm == "A5":
-                from r1.c3.d3.learned import FrozenA5Pin
                 from r1.c3.d3_sidecar import D3SidecarPrior, D3SidecarRuleController
                 from r1.c3.train.serialize import pool_tokenizers
 
                 _require(isinstance(entry.prior, FrozenA5Pin) and bool(entry.sidecar_url),
                          "A5 needs a bound frozen serving pin and its loopback endpoint")
-                tokenizers = pool_tokenizers(local_files_only=True) if entry.tokenizers is None else entry.tokenizers
+                tokenizers = pool_tokenizers(local_files_only=True)
                 prior = D3SidecarPrior(entry.sidecar_url, fallback, name=arm, expected_digest=entry.prior.digest)
                 return D3SidecarRuleController(prior, ctx, tokenizers=tokenizers, on_progress=on_progress, **options)
+            _require(isinstance(entry.prior, FrozenA3Prior), "A3 needs its verified frozen booster and calibration")
             return RuleController(entry.prior, ctx, **options)
         raise AdapterStop(f"arm {arm} needs a frozen learned artefact; the arms-frozen record does not exist yet "
                           "(no substitution is made)" + ("; A6 also needs its RUNBOOK P.5 unit" if arm == "A6" else ""))
@@ -428,11 +430,11 @@ class LearnedArm:
     """A3 carries its loaded prior. A5 carries the frozen pin and sidecar endpoint."""
 
     def __init__(self, arm: str, prior: Any, *, verify_runs: int = VERIFY_RUNS,
-                 sidecar_url: str | None = None, tokenizers: Mapping | None = None) -> None:
+                 sidecar_url: str | None = None) -> None:
         _require(arm in LEARNED_ARMS, f"{arm!r} is not a learned arm")
         _require(prior is not None, "a learned arm needs its frozen prior")
         self.arm, self.prior, self.verify_runs = arm, prior, int(verify_runs)
-        self.sidecar_url, self.tokenizers = sidecar_url, tokenizers
+        self.sidecar_url = sidecar_url
 
 
 # ---------------------------------------------------------------------------

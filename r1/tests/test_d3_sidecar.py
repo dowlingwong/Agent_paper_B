@@ -233,6 +233,12 @@ def test_fallback_stop_threshold():
     assert S.fallback_stop(two)["stop"] is True
     with pytest.raises(ValueError, match="inconsistent"):
         S.fallback_stop([[_ev("prior_unavailable")]])
+    with pytest.raises(ValueError, match="inconsistent"):
+        S.fallback_stop([[_ev("control_decision", {"fallback": "prior_unavailable: error"})]])
+    wrong_epoch = _ev("prior_unavailable")
+    wrong_epoch["payload"]["epoch"] = "E2"
+    with pytest.raises(ValueError, match="inconsistent"):
+        S.fallback_stop([[wrong_epoch, _ev("control_decision", {"fallback": "prior_unavailable: error"})]])
 
 
 def test_campaign_records_the_wait_in_the_ledger_and_counts_forecasts(tmp_path, sidecar):

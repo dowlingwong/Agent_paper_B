@@ -62,7 +62,17 @@ class _CalibratedA3(LGBMPrior):
         return arms_freeze.apply_calibration(super().predict(rows), rows, self.calibration)
 
 
-def load_a3(record_path: Path, record_sha256: str, artifacts: Path, *, booster_loader=None) -> TableArmPrior:
+class FrozenA3Prior(TableArmPrior):
+    """The D.3b prior identity covers both A3's booster and calibration."""
+
+    def __init__(self, arm: _CalibratedA3, entry: dict) -> None:
+        super().__init__(arm, "A3")
+        self.digest = hashlib.sha256(
+            bytes.fromhex(entry["checkpoint"]["sha256"]) + bytes.fromhex(entry["calibration"]["sha256"])
+        ).hexdigest()
+
+
+def load_a3(record_path: Path, record_sha256: str, artifacts: Path, *, booster_loader=None) -> FrozenA3Prior:
     """Load the frozen booster and reuse the non-inert temperature used at freeze."""
     entry = _record(record_path, record_sha256)["A3"]
     checkpoint = _file(artifacts, entry["checkpoint"])
@@ -77,11 +87,7 @@ def load_a3(record_path: Path, record_sha256: str, artifacts: Path, *, booster_l
     arm = _CalibratedA3()
     arm.model = booster_loader(model_file=str(checkpoint))
     arm.calibration = calibration
-    prior = TableArmPrior(arm, "A3")
-    prior.digest = hashlib.sha256(
-        bytes.fromhex(entry["checkpoint"]["sha256"]) + bytes.fromhex(entry["calibration"]["sha256"])
-    ).hexdigest()
-    return prior
+    return FrozenA3Prior(arm, entry)
 
 
 class FrozenA5Pin(Pin):
@@ -91,6 +97,15 @@ class FrozenA5Pin(Pin):
     def digest(self) -> str:
         model = {k: v for k, v in self.model.items() if k != "base_path"}
         return hashlib.sha256(json.dumps([super().digest, model], sort_keys=True).encode()).hexdigest()
+
+    def verify(self) -> None:
+        base = Path(self.model["base_path"]).resolve()
+        refuse_sealed(base)
+        expected = {f"base/{path.name}": path.resolve() for path in base.iterdir()}
+        actual = {key: Path(value["path"]).resolve() for key, value in self.files.items() if key.startswith("base/")}
+        if not expected or expected != actual:
+            raise PinError("A5 model base path differs from the frozen base file pins")
+        super().verify()
 
 
 def bind_a5(record_path: Path, record_sha256: str, artifacts: Path, *,
@@ -169,3 +184,48 @@ class FrozenA5Loader(TorchLoraLoader):
             raise PinError("A5 serving requires a bound frozen deployment pin")
         temperature = _temperature(json.loads(Path(pin.files["calibration"]["path"]).read_bytes()))
         return lambda logits: apply_temperature(logits.cpu().numpy(), temperature).tolist()
+
+
+def preflight(argv: list[str]) -> int:
+    """Bind staged artifacts and construct the G1 controller, without running a campaign."""
+    import argparse
+
+    from r1.c3.d3 import adapter
+    from r1.c3.d3_verify_namespaces import check_verify_namespaces
+
+    parser = argparse.ArgumentParser(description=preflight.__doc__)
+    parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument("--record", required=True, type=Path)
+    parser.add_argument("--record-sha256", required=True)
+    parser.add_argument("--artifacts", required=True, type=Path)
+    parser.add_argument("--arm", required=True, choices=("A3", "A5"))
+    parser.add_argument("--node", required=True, choices=adapter.D3_NODES)
+    parser.add_argument("--base", type=Path)
+    parser.add_argument("--host-config", type=Path)
+    parser.add_argument("--sidecar-url")
+    args = parser.parse_args(argv)
+    a5_fields = (args.base, args.host_config, args.sidecar_url)
+    if (args.arm == "A5" and not all(a5_fields)) or (args.arm == "A3" and any(a5_fields)):
+        parser.error("--base, --host-config and --sidecar-url are required together for A5 only")
+    try:
+        refuse_sealed(args.manifest)
+        manifest = adapter.load_manifest(args.manifest)
+        if manifest.stage != "b" or args.arm not in manifest.arms:
+            raise PinError("expected a D.3b manifest declaring this arm")
+        paths = (args.record, args.record_sha256, args.artifacts)
+        if args.arm == "A3":
+            prior = load_a3(*paths)
+        else:
+            prior = bind_a5(*paths, base=args.base, host_config=args.host_config)
+        constants = adapter.load_constants(manifest)
+        node = adapter.load_registered_node(args.node, repo_root=adapter.HARNESS)
+        ctx = adapter.node_context(args.node, adapter.HARNESS / "nodes" / args.node, node, constants)
+        entry = adapter.LearnedArm(args.arm, prior, sidecar_url=args.sidecar_url)
+        controller = adapter.build_controller(args.arm, ctx, constants, learned={args.arm: entry})
+        seeds = check_verify_namespaces()
+    except (ValueError, OSError, KeyError, RuntimeError, ImportError) as exc:
+        parser.exit(2, f"STOP: {exc}\n")
+    print(json.dumps({"label": "ENGINEERING_ONLY", "arm": args.arm, "node": args.node,
+                      "digest": controller.prior.digest, "record_sha256": args.record_sha256,
+                      "verify_seeds": seeds}, sort_keys=True))
+    return 0

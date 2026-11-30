@@ -45,6 +45,7 @@ import math
 import re
 import socket
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Any, Callable, Iterable, Mapping
 from urllib.parse import urlparse
@@ -250,15 +251,23 @@ def fallback_stop(campaign_events: Iterable[Iterable[dict]]) -> dict:
     (an attempt lost to infrastructure is sealed, §3.1, and never enters a count)."""
     forecasts = fallbacks = 0
     for events in campaign_events:
+        unavailable: Counter = Counter()
+        failed_forecasts: Counter = Counter()
         for e in events:
+            payload = e.get("payload") or {}
+            key = (e.get("campaign_id"), e.get("trial_id"), payload.get("epoch"))
             if e.get("event_type") == "prior_unavailable":
-                fallbacks += 1
+                unavailable[key] += 1
             elif e.get("event_type") == "control_decision":
-                d = (e.get("payload") or {}).get("detail") or {}
-                if "sidecar_compute_s" in d or str(d.get("fallback") or "").startswith("prior_unavailable"):
+                d = payload.get("detail") or {}
+                failed = str(d.get("fallback") or "").startswith("prior_unavailable")
+                if "sidecar_compute_s" in d or failed:
                     forecasts += 1
-    if fallbacks > forecasts:
-        raise ValueError("more prior_unavailable events than forecasts: the event streams are inconsistent")
+                if failed:
+                    failed_forecasts[key] += 1
+        if unavailable != failed_forecasts:
+            raise ValueError("fallback decisions and prior_unavailable events are inconsistent")
+        fallbacks += failed_forecasts.total()
     share = fallbacks / forecasts if forecasts else 0.0
     return {"forecasts": forecasts, "fallbacks": fallbacks, "share": share, "threshold": FALLBACK_STOP_SHARE,
             "stop": share > FALLBACK_STOP_SHARE}

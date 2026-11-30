@@ -51,11 +51,18 @@ def load_audits(audit_dirs: Iterable[str | Path]) -> list[dict[str, Any]]:
     return out
 
 
-def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path]) -> dict:
-    """Count only sealed events from the selected, completed sidecar chunks."""
+def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path], *, a6_entered: bool = False) -> dict:
+    """Check cumulative fallback after each selected chunk and at final assembly.
+
+    The caller supplies only attempts admitted by the operator's retry and
+    completion records. A chunk's own seal establishes integrity after that
+    selection. It cannot establish that a later receipt did not mark it lost.
+    """
     from r1.c3.d3_sidecar import SIDECAR_ARMS, fallback_stop
 
     def accepted_events():
+        seen = set()
+        admitted = D3.ARMS_D3B_WITH_A6 if a6_entered else D3.ARMS_D3B
         for chunk in map(Path, chunk_dirs):
             chunk_record = chunk / "chunk.json"
             refuse_sealed(chunk_record)
@@ -66,7 +73,8 @@ def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path]) -> dict:
             if metadata.get("status") != "complete":
                 raise AssembleStop(f"{chunk}: D.3b needs a complete accepted attempt")
             arm = metadata.get("arm")
-            if arm not in D3.ARMS_D3B_WITH_A6:
+            node, repetition = metadata.get("node"), metadata.get("repetition")
+            if arm not in admitted or node not in D3.NODES or type(repetition) is not int or repetition < 0:
                 raise AssembleStop(f"{chunk}: unexpected D.3b arm")
             seal = chunk / "SHA256SUMS"
             refuse_sealed(seal)
@@ -80,7 +88,7 @@ def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path]) -> dict:
                 raise AssembleStop(f"{chunk_record}: SHA-256 differs from the accepted chunk seal")
 
             campaign_dirs = sorted((chunk / "campaigns").iterdir())
-            if not campaign_dirs or {p.name for p in campaign_dirs} != set(metadata.get("instances") or ()):
+            if not campaign_dirs or [p.name for p in campaign_dirs] != sorted(metadata.get("instances") or ()):
                 raise AssembleStop(f"{chunk}: sidecar campaign directories disagree with the chunk")
             for campaign in campaign_dirs:
                 summary, events = campaign / "summary.json", campaign / "events.jsonl"
@@ -95,8 +103,14 @@ def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path]) -> dict:
                         raise AssembleStop(f"{path}: SHA-256 differs from the accepted chunk seal")
                     sealed[path] = data
                 record = json.loads(sealed[summary])
-                if record.get("arm") != arm or record.get("status") != "complete":
+                if (record.get("arm") != arm or record.get("node") != node or record.get("repetition") != repetition
+                        or record.get("status") != "complete"
+                        or campaign.name != f"{node}__s{record.get('instance_seed')}"):
                     raise AssembleStop(f"{summary}: expected a completed {arm} campaign")
+                key = (arm, node, record["instance_seed"], repetition)
+                if key in seen:
+                    raise AssembleStop(f"{summary}: repeated logical D.3b campaign")
+                seen.add(key)
                 if arm not in SIDECAR_ARMS:
                     continue
                 stream = [json.loads(line) for line in sealed[events].splitlines() if line.strip()]
@@ -119,8 +133,7 @@ def build(stage: str, chunk_dirs: Iterable[str | Path], audit_dirs: Iterable[str
     if stage == "D.3b":
         if d3b_note is None:
             raise AssembleStop("D.3b requires its signed authorization note")
-        D3.read_a6_declaration(d3b_note)
-        check_stage_b_fallbacks(chunks)
+        check_stage_b_fallbacks(chunks, a6_entered=D3.read_a6_declaration(d3b_note))
     summaries = load_summaries(chunks)
     audits = load_audits(audit_dirs)
     return table.build_table(stage, summaries, audits, predeclaration_path=predeclaration_path,
@@ -130,13 +143,26 @@ def build(stage: str, chunk_dirs: Iterable[str | Path], audit_dirs: Iterable[str
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="D.3 G1/G6 -> G7 outcome table (ENGINEERING)")
-    ap.add_argument("--stage", required=True, choices=list(D3.STAGES))
+    ap.add_argument("--stage", choices=list(D3.STAGES))
     ap.add_argument("--chunk", action="append", required=True)
-    ap.add_argument("--audit", action="append", required=True)
+    ap.add_argument("--audit", action="append")
     ap.add_argument("--predeclaration", default=table.PREDECLARATION_PATH)
     ap.add_argument("--d3b-note", default=None)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--check-fallbacks", action="store_true",
+                    help="check the cumulative D.3b fallback share across admitted chunks")
     args = ap.parse_args(argv)
+    if args.check_fallbacks:
+        if args.stage or args.audit or args.out or not args.d3b_note:
+            ap.error("--check-fallbacks takes admitted --chunk paths and a signed --d3b-note")
+        try:
+            a6 = D3.read_a6_declaration(args.d3b_note)
+            print(json.dumps(check_stage_b_fallbacks(args.chunk, a6_entered=a6), sort_keys=True))
+        except (AssembleStop, OSError, ValueError) as exc:
+            ap.exit(2, f"STOP: {exc}\n")
+        return 0
+    if not (args.stage and args.audit and args.out):
+        ap.error("table assembly needs --stage, --audit, and --out")
     result = build(args.stage, args.chunk, args.audit, predeclaration_path=args.predeclaration,
                    d3b_note=args.d3b_note)
     out = table.write_table(result, args.out)
