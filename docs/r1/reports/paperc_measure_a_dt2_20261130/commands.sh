@@ -18,6 +18,8 @@ runtime = json.load(open("/ceph/dwong/paperc_measure_a_20261130/dt2_attest_20261
 print(json.dumps(audit.worker_runtime(runtime["expected_worker"], "python3 -m paperc.incumbent_audits", os.environ), indent=2, sort_keys=True))
 PY
 python3 "$A/attest_timing.py" > timing.out 2> timing.err
+python3 "$A/extra_timing.py" > extra_timing.out 2> extra_timing.err
 grep '"timing"' timing.out
+grep '"config"' extra_timing.out
 grep '"summary"' timing.out
 grep '"host_record"' timing.out

@@ -9,7 +9,8 @@
 **Result: the deepthought2 runtime is the signed runtime, byte for byte** (`runtime_sha256 =
 fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f`). The pinned `worker_runtime` acceptance check
 passes on deepthought2. Six label-free single-thread timing runs (three `digits_mlp`, three `tabular_mlp`, first
-jobs of the signed plan) completed with **max 33.54 s**, **zero timeouts**, **zero changed files** — 5.6 % of the
+jobs of the signed plan) completed with **max 33.54 s**, **zero timeouts**, **zero changes to the plan's editable
+`train.py`** — 5.6 % of the
 600 s T0 budget. The 63-CPU retry set (selected from the 64 least-busy CPUs) was measured at mean 1.39 % busy at
 selection; a re-sample at dispatch is required
 because co-tenants move. **No reduction of the 16 workers is needed.**
@@ -68,12 +69,15 @@ max 1.80 % among the chosen at selection):
 
 CPUs above 20 % busy at selection and therefore **not** in the 64-CPU selection: `9` (28.7 %), `23` (99.8 %), `56`
 (100 %), `64` (99.8 %). The 64-CPU selection was 36 node-0 / 28 node-1 CPUs under the host's NUMA layout; the
-**63-CPU retry set** above is that selection minus CPU `86`, which the post-timing sample found at 81.7 % (a co-tenant
-moved onto it). 63 is **fewer than 64** and **at most 64** as R1-PAPERC-A-DT2 requires. Sixteen single-thread workers
+**63-CPU retry set** above is that selection minus CPU `86`. The subtraction is a size choice to satisfy the
+"fewer than 64" reading; the post-timing aggregate records a chosen-CPU maximum of 81.7 % but does **not** identify
+the CPU, so CPU 86 is not claimed to be that CPU. 63 is **fewer than 64** and **at most 64** as R1-PAPERC-A-DT2
+requires. Sixteen single-thread workers
 need 16 of the 63, leaving 47 CPUs, which already includes the 10-CPU reserve (16 + 10 = 26 <= 63); 37 CPUs are
 actually spare. The set remains a snapshot: re-sample at dispatch and move any chosen CPU that is then above 20 % busy.
 This is engineering selection, not a change to the signed plan. The six timings below were taken on the 64-CPU
-selection (including 86); dropping one CPU cannot change their conservative maximum.
+selection (including 86); the retry set is 63. The defensible support is the 18x margin and the 37 spare CPUs, not a
+claim that the one-CPU difference is immaterial.
 
 ## 4. Single-thread timing of the plan's first jobs
 
@@ -101,9 +105,9 @@ concurrent run. The raw records are `captures/timing.out`; the script is `captur
 
 ### 4.1 Extra timing for the two other failed configs (compute/20261130-11 F2)
 
-The STOP had three failures: the 1024-unit config `16381fb97f80fbd5bf65` and two other `digits_mlp` configs,
-`7ba638eec5f3a6a157df` (2048 units) and `a3a35a8d16eae08ffbe1` (4096 units), each with one failed row and no
-same-config replay in the sealed journals. To close that gap, I ran those two configurations once each with the same
+The STOP had three failures: the 1024-unit config `16381fb97f80fbd5bf65` (which has a same-config replay series in
+the sealed journals) and two other `digits_mlp` configs, `7ba638eec5f3a6a157df` (2048 units) and
+`a3a35a8d16eae08ffbe1` (4096 units), each with one failed row and no same-config replay. To close that gap, I ran those two configurations once each with the same
 method (plan config, seed 10900010, one thread, `taskset`, outside the attempt tree):
 
 | Config | Units | Seed | Wall (s) | rc | Timed out | `train.py` changed | `val_score` |
@@ -133,7 +137,7 @@ the STOP record's F2 asked for.
 
 - No relaunch, no attempt tree, no sealed-file write, no audit of a signed run, no read of a Paper B B.2 label/test
   partition. The node's own `benchmark.py` builds its internal digits train/val/test split and computes a test score;
-  the worker prints and journals only the validation `val_score`, and no such value is used here as evidence.
+  the worker prints and journals only the validation `val_score`; no test or evaluation value is used as evidence here.
 - The timing copies are in `/tmp/paperc_dt2_timing_20261130T1110Z`; the harness, paper checkout and sealed attempt
   were not modified.
 - No repository code changed, so no `r1/tests` suite applies. Independent review follows.
@@ -146,8 +150,8 @@ the STOP record's F2 asked for.
 2. On that publication, this card continues at item 3: relaunch (a) on deepthought2 from a clean checkout of the new
    `paper_commit`, with a fresh `…-a02` attempt, the chosen 63-CPU set and the thread caps; watch load and Paper B
    priority, and report start/progress/STOP on `coord/compute`.
-3. Paper C (b) is unaffected and waits on its registry extension and its own launch row. Its single-root workers
-   on deepthought need the same four thread caps: one `train.py` at a time still opens the default multi-thread BLAS/
-   OpenMP pools, so an uncapped (b) would repeat the same contention on a smaller scale. The (b) note's worker
-   environment must set the caps; this record only states the requirement.
+3. Paper C (b) has no job in this round and waits on its registry extension and its own launch row. Its single-root
+   workers on deepthought need the same four thread caps: one `train.py` at a time still opens the default multi-thread
+   BLAS/OpenMP pools, so an uncapped (b) would repeat the same contention on a smaller scale. The (b) note's worker
+   environment must set the caps; this requirement is also folded into `compute/20261130-11` §9.
 4. G.5 and D.3a continue; this unit does not touch them.
