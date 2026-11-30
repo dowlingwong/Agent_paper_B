@@ -136,6 +136,7 @@ def combined(tmp_path):
 
 
 def test_combined_variants_keep_the_same_predup_dev(combined):
+    pytest.importorskip("torch")
     out, pooled, digest1, rows = combined("pooled")
     _, only, _, rows2 = combined("sweep2_only")
     assert pooled["phase2"]["predup_primary_sha256"] == only["phase2"]["predup_primary_sha256"]
