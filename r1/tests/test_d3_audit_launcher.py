@@ -56,7 +56,7 @@ def input_case(chunk, arm, seed, *, w=7):
         for count, files in ((5, MID), (7, END)):
             launcher._write(keep / f"keep-{count}.json", {"keep_run": count, "files": files,
                                                          "config_sha256": config_sha256(files)})
-    return launcher.Case("a", arm, NODE, 0, instance, seed, path)
+    return launcher.Case("a", arm, NODE, 0, instance, seed, path, w)
 
 
 def test_parallel_aggregates_and_provenance_match_sequential_g6_byte_for_byte(tmp_path):
@@ -135,12 +135,24 @@ def staging_fixture(tmp_path, monkeypatch):
     return source, capture, chunk, case, manifest
 
 
+def admission(chunk, failures=0):
+    data = json.dumps({"schema": "r1_d3a_audit_admission/v1", "run_id": launcher.RUN_ID,
+                       "attempt": "a02", "predeclaration_sha256": launcher.PREDECL_SHA,
+                       "section_10_verdict": "PASS",
+                       "chunks": {chunk.name: {"seal_sha256": launcher._sha((chunk / launcher.SEAL).read_bytes()),
+                                               "charged_runs": 7, "worker_failures": failures}}}).encode()
+    return data, launcher._sha(data)
+
+
 def test_stage_only_audit_inputs_and_refuse_transit_tampering(tmp_path, staging_fixture):
-    source, capture, _, case, manifest = staging_fixture
+    source, capture, chunk, case, manifest = staging_fixture
     staged = tmp_path / "staged"
-    launcher._staging(source, capture, staged, manifest)
+    data, digest = admission(chunk)
+    launcher._staging(source, capture, staged, manifest, data, digest)
     launcher._check_transfer(staged)
-    groups, _ = launcher._inputs(staged, manifest)
+    groups, _ = launcher._inputs(staged, manifest, digest)
+    with pytest.raises(g6.AuditStop, match="independent-review handoff"):
+        launcher._inputs(staged, manifest, "0" * 64)
     staged_case, = groups["a", "A0", 0]
     assert staged_case.source.is_relative_to(staged)
     assert staged_case.instance == case.instance
@@ -152,20 +164,29 @@ def test_stage_only_audit_inputs_and_refuse_transit_tampering(tmp_path, staging_
 
 
 def test_incomplete_chunk_exit_refuses_and_seals_stop(tmp_path, staging_fixture):
-    source, capture, _, _, manifest = staging_fixture
+    source, capture, chunk, _, manifest = staging_fixture
     (capture / "status.log").write_text("2026-11-30T22:00:00Z chunk_rc=90 tag=01\n")
     out = tmp_path / "staged"
     with pytest.raises(g6.AuditStop, match="successful chunk exits"):
-        launcher._staging(source, capture, out, manifest)
+        launcher._staging(source, capture, out, manifest, *admission(chunk))
     assert "STOP.json" in launcher._entries((out / launcher.SEAL).read_bytes())
     assert not (out / launcher.STAGE_RECORD).exists()
 
 
 def test_missing_original_keep_refuses(tmp_path, staging_fixture):
-    source, capture, _, case, manifest = staging_fixture
+    source, capture, chunk, case, manifest = staging_fixture
     (case.source / "keeps/keep-7.json").rename(tmp_path / "misplaced.json")
     with pytest.raises(g6.AuditStop, match="missing regular file"):
-        launcher._staging(source, capture, tmp_path / "out", manifest)
+        launcher._staging(source, capture, tmp_path / "out", manifest, *admission(chunk))
+
+
+def test_stage_pool_above_frozen_rate_is_a_stop(tmp_path, staging_fixture):
+    source, capture, chunk, _, manifest = staging_fixture
+    out = tmp_path / "out"
+    with pytest.raises(g6.AuditStop, match="2/7 exceeds 18.53%"):
+        launcher._staging(source, capture, out, manifest, *admission(chunk, failures=2))
+    assert "STOP.json" in launcher._entries((out / launcher.SEAL).read_bytes())
+    assert not (out / launcher.STAGE_RECORD).exists()
 
 
 def test_co_tenancy_recheck_uses_actual_worker_count(tmp_path, monkeypatch):
@@ -173,7 +194,9 @@ def test_co_tenancy_recheck_uses_actual_worker_count(tmp_path, monkeypatch):
     with pytest.raises(launcher.CapacityUnavailable, match="9.00 free"):
         launcher._sample(tmp_path, "prelaunch", 0)
     launcher._sample(tmp_path, "during", 2)
+    with pytest.raises(g6.AuditStop, match="co-tenancy breach"):
+        launcher._sample(tmp_path, "during", 0)
     entries = [json.loads(line) for line in (tmp_path / "cotenancy.log").read_text().splitlines()]
     assert [(row["our_workers"], row["free_for_others"], row["ok"]) for row in entries] == [
-        (0, 9.0, False), (2, 11.0, True),
+        (0, 9.0, False), (2, 11.0, True), (0, 9.0, False),
     ]

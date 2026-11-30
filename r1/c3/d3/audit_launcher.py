@@ -43,6 +43,7 @@ THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NU
 AGGREGATES = ("Y_final.jsonl", "Y_w.jsonl", "Y_keep.jsonl", "g7_rows.jsonl")
 SEAL = "SHA256SUMS"
 STAGE_RECORD = "STAGED.json"
+ADMISSION = "a02_admission.json"
 SNAPSHOT_NAMES = {"final.json", "w20_pre.json", *(f"w{w}.json" for w in g6.W_POINTS)}
 SHA = re.compile(r"[0-9a-f]{64}")
 
@@ -60,6 +61,7 @@ class Case:
     instance: str
     seed: int
     source: Path
+    worker_runs: int
 
 
 def _sha(data):
@@ -170,7 +172,8 @@ def _chunk(root, arm, node, repetition, manifest, copy_to=None):
     cases = []
     for seed, instance in zip(design.INSTANCE_SEEDS, expected["instances"], strict=True):
         source = directory / "campaigns" / instance
-        case = Case("a", arm, node, repetition, instance, seed, source)
+        final = json.loads(selected[f"campaigns/{instance}/snapshots/final.json"])
+        case = Case("a", arm, node, repetition, instance, seed, source, final["w"])
         _validate_case(case, selected)
         cases.append(case)
     if copy_to is not None:
@@ -253,13 +256,45 @@ def _seal(root):
     return _sha(data)
 
 
-def _inputs(path, manifest):
+def _admission(data, digest, groups, seals):
+    _check(SHA.fullmatch(digest) is not None and _sha(data) == digest,
+           "stage admission digest differs from the independent-review handoff")
+    receipt = json.loads(data)
+    expected = {"schema": "r1_d3a_audit_admission/v1", "run_id": RUN_ID, "attempt": "a02",
+                "predeclaration_sha256": PREDECL_SHA, "section_10_verdict": "PASS"}
+    _check(all(receipt.get(key) == value for key, value in expected.items()),
+           "a02 admission does not affirm the frozen §10 campaign gates")
+    by_chunk = receipt["chunks"]
+    _check(set(by_chunk) == set(seals), "stage admission has a different chunk roster")
+    charged = dict.fromkeys(seals, 0)
+    for cases in groups.values():
+        for case in cases:
+            charged[f"{case.arm}__{case.node}__r{case.repetition}"] += case.worker_runs
+    failed = 0
+    for chunk, seal in seals.items():
+        row = by_chunk[chunk]
+        _check(row["seal_sha256"] == seal and type(row["charged_runs"]) is int
+               and row["charged_runs"] == charged[chunk]
+               and type(row["worker_failures"]) is int and 0 <= row["worker_failures"] <= charged[chunk],
+               f"{chunk}: stage admission counts or original seal do not match")
+        failed += row["worker_failures"]
+    total = sum(charged.values())
+    _check(10000 * failed <= 1853 * total,
+           f"a02 stage worker-failure STOP: {failed}/{total} exceeds 18.53%")
+    return {"sha256": digest, "charged_runs": total, "worker_failures": failed}
+
+
+def _stage_record(groups, seals, completion, admission, admission_digest):
+    return {"run_id": RUN_ID, "manifest_sha256": MANIFEST_SHA, "chunks": seals,
+            "a02_completion": completion, "a02_admission": _admission(admission, admission_digest, groups, seals)}
+
+
+def _inputs(path, manifest, admission_digest):
     record = json.loads(_bytes(path, STAGE_RECORD))
     completion = _completion(path / "a02")
     groups, seals = _roster(path, manifest)
-    _check(record == {"run_id": RUN_ID, "manifest_sha256": MANIFEST_SHA, "chunks": seals,
-                      "a02_completion": completion},
-           "the staging receipt does not bind the complete snapshot roster")
+    expected = _stage_record(groups, seals, completion, _bytes(path, ADMISSION), admission_digest)
+    _check(record == expected, "the staging receipt does not bind the complete snapshot roster")
     return groups, record
 
 
@@ -287,13 +322,14 @@ def _completion(capture, copy_to=None):
     return {name: _sha(data) for name, data in files.items()}
 
 
-def _staging(source, capture, out, manifest):
+def _staging(source, capture, out, manifest, admission, admission_digest):
     out.mkdir()
     try:
         completion = _completion(capture, out / "a02")
-        _, seals = _roster(source, manifest, copy_to=out)
-        _write(out / STAGE_RECORD, {"run_id": RUN_ID, "manifest_sha256": MANIFEST_SHA, "chunks": seals,
-                                   "a02_completion": completion})
+        groups, seals = _roster(source, manifest, copy_to=out)
+        record = _stage_record(groups, seals, completion, admission, admission_digest)
+        (out / ADMISSION).write_bytes(admission)
+        _write(out / STAGE_RECORD, record)
     except Exception as exc:
         _write(out / "STOP.json", {"error": str(exc), "run_id": RUN_ID})
         _seal(out)
@@ -383,7 +419,10 @@ def _sample(out, phase, active):
                               "load1": load, "cpus": CPUS, "our_workers": active,
                               "free_for_others": free, "ok": ok}, allow_nan=False) + "\n")
     if not ok:
-        raise CapacityUnavailable(f"{phase}: {free:.2f} free CPUs, require at least {FREE_CPUS}")
+        message = f"{phase}: {free:.2f} free CPUs, require at least {FREE_CPUS}"
+        if phase == "prelaunch":
+            raise CapacityUnavailable(message)
+        raise g6.AuditStop(f"co-tenancy breach: {message}")
 
 
 def _merge(out, parts):
@@ -536,7 +575,7 @@ def _runtime(root, manifest):
             "runtime": current, "python_versions": {"audit": "3.13.15", "campaign": "3.11.12"}}
 
 
-def _execute(staged, out, scratch):
+def _execute(staged, out, scratch, admission_digest):
     out.mkdir()
     try:
         authority = _authority(REPO)
@@ -550,7 +589,7 @@ def _execute(staged, out, scratch):
         _check(all(type(sigma) in (int, float) and math.isfinite(sigma) and sigma > 0 for sigma in sigmas.values()),
                "G2 sigma_node is invalid")
         _check_transfer(staged)
-        groups, stage_record = _inputs(staged, data)
+        groups, stage_record = _inputs(staged, data, admission_digest)
         runtime = _runtime(REPO, manifest)
         scratch.mkdir()
         _write(out / "PREFLIGHT.json", {"run_id": RUN_ID, "manifest_sha256": MANIFEST_SHA, "authority": authority,
@@ -577,9 +616,12 @@ def main(argv=None):
     stage = sub.add_parser("stage", help="project the successful a02 campaign seals into a transfer tree")
     stage.add_argument("--campaigns", type=Path, required=True)
     stage.add_argument("--a02-capture", type=Path, required=True)
+    stage.add_argument("--admission", type=Path, required=True)
+    stage.add_argument("--admission-sha256", required=True)
     stage.add_argument("--out", type=Path, required=True)
     audit = sub.add_parser("run", help="verify and audit the staged snapshots on deepthought")
     audit.add_argument("--staged", type=Path, required=True)
+    audit.add_argument("--admission-sha256", required=True)
     audit.add_argument("--out", type=Path, required=True)
     audit.add_argument("--scratch", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -593,7 +635,8 @@ def main(argv=None):
                        for b in paths[i + 1:]), "input, output and scratch must be disjoint")
         if args.command == "stage":
             digest = _staging(args.campaigns.absolute(), args.a02_capture.absolute(),
-                              args.out.absolute(), _manifest_bytes(REPO))
+                              args.out.absolute(), _manifest_bytes(REPO),
+                              args.admission.read_bytes(), args.admission_sha256)
         else:
             lock = Path("/work/dwong/d3a_audit_20261130/audit.lock")
             with lock.open("a") as handle:
@@ -601,7 +644,8 @@ def main(argv=None):
                     fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError as exc:
                     raise CapacityUnavailable("D.3a audit lease is already held") from exc
-                digest = _execute(args.staged.absolute(), args.out.absolute(), args.scratch.absolute())
+                digest = _execute(args.staged.absolute(), args.out.absolute(), args.scratch.absolute(),
+                                  args.admission_sha256)
     except CapacityUnavailable as exc:
         print(f"WAIT: {exc}", file=sys.stderr)
         return 3
