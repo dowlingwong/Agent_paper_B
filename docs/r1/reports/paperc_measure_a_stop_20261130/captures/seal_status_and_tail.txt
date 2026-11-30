@@ -1,0 +1,81 @@
+# SEAL_STATUS.json
+{
+  "attempt": "20261130T0925Z-a01",
+  "exit_code": 1,
+  "files": 28,
+  "sealed_utc": "2026-11-30T09:40:15Z",
+  "stop_present": true,
+  "stop_sha256": "3a1a6e5819ccc4dc9283a4d9ae35ce95d06f4eb7de914d3f366680f2038f325f",
+  "summary_present": false,
+  "summary_sha256": null
+}
+
+# run.status
+rc=1 end_utc=2026-11-30T09:40:14Z
+
+# out/STOP.json
+{"class": "ValueError", "message": "invalid or incomplete audit for ('digits_mlp', (10900000, 10900001, 10900002, 10900003, 10900004, 10900005, 10900006, 10900007, 10900008, 10900009), '16381fb97f80fbd5bf65')"}
+
+# last 30 lines run.log
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/ceph/dwong/paperc_measure_a_20261130/paper/paperC/src/paperc/incumbent_audits.py", line 270, in <module>
+    main()
+    ~~~~^^
+  File "/ceph/dwong/paperc_measure_a_20261130/paper/paperC/src/paperc/incumbent_audits.py", line 266, in main
+    run(args.paper, args.published, args.plan.read_bytes(), args.runtime.read_bytes(), args.scratch, args.out)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/paperc_measure_a_20261130/paper/paperC/src/paperc/incumbent_audits.py", line 237, in run
+    results.update(pool.map(_audit_config, group))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/concurrent/futures/process.py", line 620, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+ValueError: invalid or incomplete audit for ('digits_mlp', (10900000, 10900001, 10900002, 10900003, 10900004, 10900005, 10900006, 10900007, 10900008, 10900009), '16381fb97f80fbd5bf65')
+=== RUN END rc=1 2026-11-30T09:40:14Z ===
+
+# mtimes, sorted
+2026-11-30T10:01:01.4604789140 ./runtime.json
+2026-11-30T10:02:16.8787453640 ./plan.json
+2026-11-30T10:03:29.6230023660 ./preflight/host_record.txt
+2026-11-30T10:03:37.7970312450 ./out/plan.json
+2026-11-30T10:03:37.7980312490 ./out/runtime.json
+2026-11-30T10:05:47.9204908030 ./out/workers/digits_mlp-10900000-52fac11fc74d4aa3a5e6.jsonl
+2026-11-30T10:05:47.9234908140 ./out/workers/digits_mlp-10900010-52fac11fc74d4aa3a5e6.jsonl
+2026-11-30T10:05:51.0015016790 ./out/workers/digits_mlp-10900000-12b200a3031bf6bfb072.jsonl
+2026-11-30T10:05:55.1065161700 ./out/workers/digits_mlp-10900010-12b200a3031bf6bfb072.jsonl
+2026-11-30T10:06:02.3705418110 ./out/workers/digits_mlp-10900000-9be457ec69c5a8b2ea4e.jsonl
+2026-11-30T10:06:04.3025486310 ./out/workers/digits_mlp-10900010-9be457ec69c5a8b2ea4e.jsonl
+2026-11-30T10:06:12.7205783460 ./preflight/worker_runtime.txt
+2026-11-30T10:06:13.7355819290 ./preflight/input_sha256.txt
+2026-11-30T10:06:15.8295893210 ./preflight/plan_counts.txt
+2026-11-30T10:06:15.8735894760 ./preflight/launch.txt
+2026-11-30T10:06:37.8806671590 ./out/workers/digits_mlp-10900010-0a29e1e984b5fdf97f22.jsonl
+2026-11-30T10:06:55.9947311010 ./out/workers/digits_mlp-10900000-0a29e1e984b5fdf97f22.jsonl
+2026-11-30T10:13:38.7391536030 ./out/workers/digits_mlp-10900010-7ba638eec5f3a6a157df.jsonl
+2026-11-30T10:13:38.7501536440 ./out/workers/digits_mlp-10900000-16381fb97f80fbd5bf65.jsonl
+2026-11-30T10:13:38.7861537780 ./out/workers/digits_mlp-10900010-a3a35a8d16eae08ffbe1.jsonl
+2026-11-30T10:29:11.8829960870 ./out/workers/digits_mlp-10900010-985e7e87614fe0698c74.jsonl
+2026-11-30T10:31:48.0376383530 ./out/workers/digits_mlp-10900000-985e7e87614fe0698c74.jsonl
+2026-11-30T10:39:51.9086349080 ./out/workers/digits_mlp-10900010-3ce526213fff68632210.jsonl
+2026-11-30T10:39:58.7706621590 ./out/workers/digits_mlp-10900000-3ce526213fff68632210.jsonl
+2026-11-30T10:40:14.3517240360 ./out/workers/digits_mlp-10900010-16381fb97f80fbd5bf65.jsonl
+2026-11-30T10:40:14.4557244490 ./out/STOP.json
+2026-11-30T10:40:14.6537252350 ./run.log
+2026-11-30T10:40:14.7597256560 ./run.status
+2026-11-30T10:40:15.1667272720 ./SEAL_STATUS.json
+2026-11-30T10:40:15.1667272720 ./SHA256SUMS.txt

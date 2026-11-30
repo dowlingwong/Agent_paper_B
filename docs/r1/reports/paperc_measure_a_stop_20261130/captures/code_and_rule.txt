@@ -1,0 +1,14 @@
+# 600 s worker budget in the pinned audit code
+# git show 9f8edcc12a313fba89b58c31ead4b6b34982ff72:r1/c3/audit.py | sed -n '310,315p'
+                return GuardedTrialPath(super()._resolve_artifact_dir(trial_label))
+
+        worker_type = B1AuditWorker
+    worker = worker_type(node_root=node_dir, artifact_dir=work / "art", timeout_seconds=600)
+    noedit = ManagerProposal(manager_mode="c3_audit", proposal_summary="audit", proposal_rationale="",
+                             target_files=spec.editable_paths, objective="Audit run; no change.")
+
+# PAPER_B_PLAN.md section 5 (run budget)
+119-  card or the host is an infrastructure failure and is repeated; the author accepts that risk.
+120:- No wall-clock limit decides a check or an outcome. The run budget of a proposal (T1: 3 × the slowest census record;
+121-  T0: 600 s) stays part of the task, and it decides only on an attempt that had its card to itself.
+122-- GPU-hour figures are reporting thresholds: expansion G.1b 40; G.5 425; P.4 phase 1 40 (the probe counts); D.3a's

@@ -1,0 +1,54 @@
+# journal/analysis, generated 2026-11-30T10:02:49Z
+journals: 16
+rows: 133 json_parse_errors: 0
+success: 130 failed: 3
+failed_records:
+   digits_mlp 10900000 16381fb97f80fbd5bf65 600.271 run_command timed out after 600s
+   digits_mlp 10900010 7ba638eec5f3a6a157df 600.2773 run_command timed out after 600s
+   digits_mlp 10900010 a3a35a8d16eae08ffbe1 600.3067 run_command timed out after 600s
+ok_wall_seconds: n=130 min=4.4495 p25=9.6429 median=13.0369 p75=141.7702 max=560.3950
+sum_ok_worker_seconds: 10863.686
+rows_by_config (config rows ok min med max):
+  a3a35a8d16eae08ffbe1 n=1 ok=0 min=600.3 med=600.3 max=600.3
+  7ba638eec5f3a6a157df n=1 ok=0 min=600.3 med=600.3 max=600.3
+  16381fb97f80fbd5bf65 n=11 ok=10 min=4.4 med=205.5 max=600.3
+  3ce526213fff68632210 n=20 ok=20 min=97.1 med=217.6 max=521.7
+  985e7e87614fe0698c74 n=20 ok=20 min=84.9 med=149.7 max=303.3
+  0a29e1e984b5fdf97f22 n=20 ok=20 min=9.9 med=13.9 max=49.7
+  52fac11fc74d4aa3a5e6 n=20 ok=20 min=5.9 med=9.2 max=42.3
+  9be457ec69c5a8b2ea4e n=20 ok=20 min=8.1 med=10.3 max=41.2
+  12b200a3031bf6bfb072 n=20 ok=20 min=7.1 med=9.3 max=39.6
+
+# live out vs sealed out
+live_out_tree_sha256: 4aa5cc8c2475c624f27ca30669ee1ccfc90e597eac7c4324bc6bebc05efce258
+seal_out_tree_sha256: 4aa5cc8c2475c624f27ca30669ee1ccfc90e597eac7c4324bc6bebc05efce258
+equal: True
+
+# scratch scene
+scratch_dirs: 16 ['c3a_digits_mlp_1l_w9mpi', 'c3a_digits_mlp_3_hqjggz', 'c3a_digits_mlp_98jlr7wm', 'c3a_digits_mlp___qafup9', 'c3a_digits_mlp__kzrbc13', 'c3a_digits_mlp_a3nefivl', 'c3a_digits_mlp_affcn8vm', 'c3a_digits_mlp_ait2n139', 'c3a_digits_mlp_astp5mc9', 'c3a_digits_mlp_fcokg77e', 'c3a_digits_mlp_ffo1k5fd', 'c3a_digits_mlp_ofrivdhb', 'c3a_digits_mlp_p65x8ezr', 'c3a_digits_mlp_pie44ojd', 'c3a_digits_mlp_tth62fs5', 'c3a_digits_mlp_y84a8wu2']
+scratch_files: 165
+scratch_bytes: 66052
+scratch_tree_sha256: 423c8141178c295c64048efc28df5b8d5daf61ca75f47d13d8552c0f1fd07f01
+preserved_trial_dirs: 133
+sealed_vs_live_journal_mismatches: 0 []
+
+# wrapper
+wrapper_sha256: 141ec7d5fe641a98d57cd6f6adaeae0a8a10b94fd85bcc58af923fc999adde83
+wrapper_mentions_OMP_NUM_THREADS: False
+wrapper_mentions_MKL_NUM_THREADS: False
+wrapper_mentions_OPENBLAS_NUM_THREADS: False
+wrapper_mentions_NUMEXPR_NUM_THREADS: False
+wrapper_mentions_taskset: False
+wrapper_mentions_sched_setaffinity: False
+wrapper_env_exports:
+   export PATH="$V/bin:$PATH"
+   export AR_HARNESS_ROOT="$H"
+   export PYTHONDONTWRITEBYTECODE=1
+   export PYTHONPATH=".:paperC/src"
+
+# live state
+nproc: 40
+load: 11:02:49 up 103 days,  4:22,  5 users,  load average: 0.50, 1.67, 25.83
+tmux_ls: ''
+matching_processes: '' pgrep_rc: 1
+matching_train_processes: ''
