@@ -236,3 +236,67 @@ is still below 18.53 %. The record's "no STOP" conclusion is correct.
 **ACCEPTED WITH MINORS.** The record's numbers, tables, projections, basis and hashes are
 correct, and the no-STOP conclusion is right. M1–M4 are documentation/provenance/robustness
 fixes only; none changes a reported value or the STOP conclusion.
+
+## Re-check after minors (6232c2a83)
+
+**New deliverable tip.** `6232c2a837b7efe9fb9a03b32ec2d67ebc40414f`, parent
+`8fb774b00f6a404e9e5f24d96829094b52a09d14`. The minor commit modifies 7 files, all under
+`docs/r1/reports/d3a_failure_breakdown_20261130/` (`RECORD.md`, `analysis.py`, `commands.sh`,
+`render_tables.py`, `captures/analysis.json`, `captures/tables.md`,
+`captures/deliverable_sha256.txt`); no path outside the record directory is touched. I merged
+this tip into the review branch (merge commit `0aab98896`) before adding this section.
+
+**Static checks.**
+- `bash -n commands.sh` — OK.
+- `python3 -m py_compile analysis.py render_tables.py` — OK.
+- Synthetic test of the new replicate branch: a campaign with `success=false,
+  failure_class=invalid_config`, `success=false, failure_class=oom`, a harness
+  `runtime_error`, and a control-plane null-category record gives `invalid_config=1`,
+  `runtime_error=2`, `other_failed=1`, `replicate_records=3`; the branch counts replicate
+  failures and maps an unknown failure class to `runtime_error`.
+
+**Re-run with `--max-chunk 17`.** I ran the committed `analysis.py` on Ada with
+`--max-chunk 17` (same `--runs-root`, `--chunks-tsv`, `--driver-log`), writing only `/tmp`.
+It reproduces the new `captures/analysis.json` on all substantive fields: `max_chunk=17`,
+`total_replicate_records=1,368`, 6,048 charged / 622 invalid / 10 runtime / 632 failures /
+10.449735 %, P1 11.783989 %, P2 12.225098 %, P3 10.449735 %. Chunk 18 is
+`finalized=false`, `charged_runs=null`, so it is excluded even though its `summary.json` now
+exists and the live `driver.log` records `chunk_rc=0` at 05:33:06. The 17/49 tables are
+unchanged.
+
+**Hash checks after the minor commit.**
+- `captures/deliverable_sha256.txt`: 11/11 entries OK.
+- All 17 finalized chunk-level `SHA256SUMS`: 17/17 manifests verify, 17,702 entries,
+  0 FAILED.
+- `captures/inputs_sha256.txt`: 358/359 OK, 1 FAILED — only the live `driver.log` entry
+  (`3a5c3c05…` in the manifest, `a7be4e6e…` now). The live log advanced when chunk 18
+  finished (rc at 05:33:06) and chunk 19 started; the 17 chunk inputs
+  (launch/chunk/summary/runs.jsonl) still verify. The new `captures/analysis.json` records
+  `driver_log_sha256=a7be4e6e…` and `generated_utc=05:35:30`, while `inputs_sha256.txt`
+  and the `RECORD.md` evidence table list the snapshot `3a5c3c05…`; see M5.
+
+**M1–M4 resolution.**
+- M1 fixed: `RECORD.md` now names the 397 control-plane skips and states they are outside the
+  charged denominator.
+- M2 fixed: `analysis.py` branches on `success` for the replicate schema; `RECORD.md` states
+  1,368/1,368 replicate records are true and the zero is established on that field. The
+  synthetic test above confirms the branch.
+- M3 fixed: `captures/tables.md` now lists the four pending climate chunks (A2, EGATE, FIXR3,
+  LADDER).
+- M4 fixed: `RECORD.md` names `origin/coord/coordinator` `d919f20f0` in the threshold-sheet
+  row; the hash `dec26e8b…` still matches there.
+
+**M5 — snapshot `driver.log` entry no longer verifies (minor, provenance; no numeric
+impact).** `captures/inputs_sha256.txt` is the 05:22 snapshot manifest and still lists
+`driver.log` at `3a5c3c05…`; the live file is now `a7be4e6e…` (chunk 18 rc at 05:33:06,
+chunk 19 started). The 17 chunk inputs and `chunks.tsv` still verify, all 17 chunk-level
+`SHA256SUMS` verify, and the 17-chunk totals are unaffected. The new
+`captures/analysis.json` was generated at 05:35:30 with `driver_log_sha256=a7be4e6e…`, so the
+capture's `driver_log_sha256` and the `RECORD.md`/manifest `driver.log` hash no longer agree.
+The record should either freeze the snapshot
+`driver.log` and hash that copy, or state that the `driver.log` entry is snapshot-time and
+that the capture's `driver_log_sha256` is the later live log.
+
+**Verdict after minors: ACCEPTED WITH MINORS (unchanged).** The minor commit fixes M1–M4 and
+does not change any of the 17-chunk numbers, tables, projections, break-even or the no-STOP
+conclusion. M5 is a provenance note on the live `driver.log` only.
