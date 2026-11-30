@@ -49,7 +49,7 @@ forecaster, A5 the frozen sidecar artifact and calibrator. The verify split is
 20,000 + 10 × budget_index + pair_index (indexes 1–80, pairs 0–1).
 A6 requires a passing B.7 gate, separate approved P.5 training on the released
 train/dev blocks, its own reviewed frozen entry, and rule(belief) or action-head
-deployment. Resolve `a6_entered` before any outcome exists. Its admission is optional
+deployment. Resolve `a6_entered` before D.3b launches. Its admission is optional
 and the A3/A5 plan proceeds on its own readiness.
 
 Use the D.3a A0 and A2 reference rows from the sealed, reviewed D.3a result.
@@ -79,11 +79,15 @@ Announce any provenance or reproduction STOP, preserving the original result.
   P.4 has first call on Ada. Compute verifies the new storage and lease
   before binding a card. Changes to frozen pins require the author.
 - **Learned path and G9.** The [reviewed client](../reports/d3_controllers_20261127/G9_20261127.md)
-  is published at `29099c4b`. The author settles §13 item 16 and the exact
-  treatment of a lost sidecar versus a returned error. Deliver a reviewed
+  is published at `29099c4b`. The author settles §13 item 16 and disposition of the
+  client's proposed v2 behavior. Waiting is progress only. A lost connection
+  is infrastructure loss, a returned error invokes the fallback, and a wrong
+  digest is a protocol STOP. Deliver a reviewed
   D.3b wrapper, same-job endpoint/lease guard, exact A3 and A5 deployment files,
   synthetic label-free smoke at the frozen path, and runtime/cost receipts.
-  Record any fallback and use the signed §10 campaign rule. Bind the
+  Record any fallback and apply the signed §10 threshold across all A5/A6
+  forecasts for the stage, including E1 and E2, excluding infrastructure-lost
+  attempts. Bind the
   sidecar artifact digest, calibration, runtime and authenticated readiness
   check before any launch. A6 needs the same checks if admitted.
 - **Launch and analysis checks.** Bind the exact code, manifest, chunks and
@@ -105,8 +109,10 @@ Announce any provenance or reproduction STOP, preserving the original result.
 Apply rev 7 §§3.1, 7.2 and 10. Required preconditions and pin mismatches,
 non-admitted worker runtime errors, stage worker failures above 18.53%,
 thinking above 1%, parse failures above 20%, A5/A6 fallback above 1%,
-budget, seed, pairing or GPU-class violations, failed audit seeds, and any
-protected-partition read or training use of a D.3 output are STOPs.
+budget, seed, pairing or GPU-class violations, and failed audit seeds are STOPs.
+D.3 code may deploy frozen learned artifacts. Any read of a test label, an
+evaluation value, or any T1 label (even released) by D.3 code is a STOP, as is
+using a D.3 output to train, tune or select an arm.
 Charge the two pre-admitted proposal errors as `invalid_config`.
 Seal the scene and report coverage with no contrast for a stopped stage.
 Infrastructure loss is sealed and retried as a whole chunk in fresh paths on
