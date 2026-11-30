@@ -55,7 +55,17 @@ A6 requires the corresponding checks if admitted.
      --host-config "$P4_HOST_CONFIG" --sidecar-url "$SIDECAR_URL"
    ```
 
-   Capture both outputs. Start the real A5 service using the reviewed
+   Capture both outputs. Generate the offline reference before starting the
+   sidecar, then unload the offline model. Record the independent loading
+   path and runtime so the colocated peak measures the intended two
+   services. Use one deterministic synthetic fixture with a registered
+   node, typed baseline and proposal edits, an incumbent, a causal prefix
+   and a fresh-E2 prefix with changed admissible context. Record explicit
+   E1, reuse and fresh-E2 boundaries and fixture and rendered prompt hashes.
+   The fresh-E2 prefix stops before the provisional result. Keep the
+   fixture fixed before inspecting predictions.
+
+   Start the real A5 service using the reviewed
    deployment entry point with `serve.Sidecar(FrozenA5Pin, FrozenA5Loader())`
    on the sidecar loopback port. The pin is the instance returned by
    `d3.learned.bind_a5` for those inputs. GET `/health` before forecasting
