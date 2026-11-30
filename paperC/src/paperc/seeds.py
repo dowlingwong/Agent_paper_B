@@ -85,6 +85,9 @@ PAPER_C_BLOCKS = (
     Block("paperc_audits", 10_000_000, 11_000_000, "proposal", None, None, None,
           "fresh audit seeds; per-instance stride as in Track S (above Track S's oracle blocks 1e6-3e6, below the "
           "date-valued RNG keys)"),
+    Block("paperc_guarded_first_instances", 62_000, 62_012, "proposal",
+          "d6ac990dc449dad9262a27260a760b5a30a0b4cf", "paperC/src/paperc/guarded_first_accept.py",
+          "INSTANCE_SEEDS", "Paper C measurement (b) guarded-first development instance and worker seeds only"),
 )
 PAPER_C_CAMPAIGN_PREFIX = "pc-"
 PAPER_C_ROLES = {"instance": "paperc_instances", "worker": "paperc_instances", "eps": "paperc_rng_keys",

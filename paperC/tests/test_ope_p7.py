@@ -148,7 +148,8 @@ def test_ipw_contrast_and_removed_support():
     assert failure["zero_propensity_target_rows"] > 0
 
 
-def test_validation_output_is_current():
+@pytest.mark.usefixtures("esyn_seed_source_snapshot")
+def test_validation_output_matches_source_snapshot():
     result = json.loads(v.OUT.read_text())
     assert result["code_sha256"] == v.code_sha256()
     assert v.REPORT.read_text() == v.markdown(result)

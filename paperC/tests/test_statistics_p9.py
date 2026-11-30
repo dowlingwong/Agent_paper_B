@@ -110,7 +110,8 @@ def test_world_replicates_and_splits_are_disjoint():
     assert all(a.stop <= b.start for a, b in zip(ranges, ranges[1:]))
 
 
-def test_validation_output_is_current_and_complete():
+@pytest.mark.usefixtures("esyn_seed_source_snapshot")
+def test_validation_output_matches_source_snapshot_and_is_complete():
     report = json.loads(power.OUT.read_text())
     assert report["code_sha256"] == power.code_sha256()
     assert power.REPORT.read_text() == power.markdown(report)

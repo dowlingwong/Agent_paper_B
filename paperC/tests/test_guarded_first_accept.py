@@ -4,10 +4,10 @@ from pathlib import Path
 from paperc import guarded_first_accept as guard
 
 
-def test_proposed_seeds_need_a_new_worker_reservation():
+def test_guarded_first_seed_reservation_is_published():
     registry = Path(__file__).resolve().parents[1] / "seeds" / "registry_v1.json"
     result = guard.check_reservations(registry)
-    assert result["instance_extension_published"] is False
+    assert result["instance_extension_published"] is True
     assert result["audit_seed_range"] == [10_901_000, 10_901_119]
 
 
