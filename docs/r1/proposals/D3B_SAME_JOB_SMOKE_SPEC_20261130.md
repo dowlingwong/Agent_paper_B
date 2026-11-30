@@ -64,7 +64,7 @@ A6 requires the corresponding checks if admitted.
    CAMPAIGN_PYTHON=/data1/zli538/paperb_d3a_20261129/venv/bin/python
    AUDIT_SHIM=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
    export PYTHONPATH="$AUDIT_SHIM"
-   export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+   export HF_HUB_CACHE="$TOKENIZER_CACHE" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
    "$CAMPAIGN_PYTHON" -m r1.c3.d3.campaign_chunk check-learned \
      --manifest "$MANIFEST" --record "$ARMS_FROZEN" \
      --record-sha256 "$ARMS_FROZEN_SHA256" --artifacts "$ARTIFACT_ROOT" \
@@ -123,6 +123,24 @@ Keep the frozen artifacts and runtime fixed for all cases. The known
 injected faults have the expected exit dispositions above. An unexpected
 fault, wrong disposition, unbound input or numerically incompatible
 prediction leaves acceptance pending and preserves its receipt.
+
+## Candidate adapter desk checks
+
+Before freeze, run the reviewed candidate with the synthetic record and
+stub model in `test_d3_learned.py`. Use the loopback fixture tests to
+exercise partial HTTP, mismatch and lost connection without a GPU. The
+G7 fixture checks sealed synthetic accounting, including exact 1% and
+above-threshold cases.
+
+```sh
+python -m pytest -q -p no:cacheprovider \
+  r1/tests/test_d3_learned.py r1/tests/test_d3_sidecar.py \
+  r1/tests/test_d3_verify_namespaces.py
+```
+
+Archive the tested code SHA and test output as engineering checks. The
+frozen-model, deployment and co-resident-memory checks remain pending
+until the formal smoke.
 
 ## Compute receipt
 
