@@ -92,6 +92,7 @@ directory path outside all sealed roots. Record the interpreter path, version an
 package freeze SHA-256. Run both blocks in the same Bash shell. The commands below assume the full approved
 12-node roster. If an author-approved STOP changes it, reconcile the rendered row
 and exact addendum arguments during tier-E review before handing off the command.
+Keep `check-ar-record` in that handoff only if the approved row names autoresearch.
 
 ```bash
 set -euo pipefail
