@@ -14,7 +14,7 @@ paper_commit: c388646f6f5099690dfd634121c6a5acaf0e6a19
 plan_sha256: 3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
 runtime_sha256: fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
 review_path: docs/r1/reviews/PAPERC_MEASURE_A_DT2_CAP_CHECK_REVIEW_20261130.md
-review_sha256: TODO_FINAL_REVIEW_DIGEST
+review_sha256: fae1e6d9cc1e17eb0694a91c2a249309a033232dc9d91dec0acafc2fb7afb2d5
 workers: 16
 signed_by: TODO_COORDINATOR_R1_PAPERC_A_DT2
 ```
