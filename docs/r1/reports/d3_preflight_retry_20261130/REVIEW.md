@@ -163,3 +163,39 @@ successful match**. No `handback/` exists for `760181`, and this review does **n
 preflight result, GPU name/capability, torch/CUDA result or exit status for `760181`. The record
 correctly treats it as pending; a future round must re-check it by exact ID and `PaperBKey` and must
 not submit a duplicate while it is Idle.
+
+## Re-check after minors (`0dffb16ba`)
+
+Re-checked the pushed deliverable tip `0dffb16ba8dc9a0ad699a363ddfaabae8acbb242` (parent
+`bdb4763c0`) on 2026-11-30, UTC.
+
+**Scope of the commit.** `git diff --name-status bdb4763c0 0dffb16ba` shows **only three added
+files**, all under `docs/r1/reports/d3_preflight_retry_20261130/` (`handback_preflight.log`,
+`preflight.out`, `preflight_a100.log`). Nothing outside the record directory was touched; no
+deliverable code, JDL or script changed.
+
+**M1 — RESOLVED on the pushed tip.** The three previously-missing captures are tracked at
+`0dffb16ba`. Running `shasum -a 256 -c captures/SHA256SUMS.txt` from the record directory on that
+tree verifies **18/18 entries OK**.
+
+**M2 — NOT present in `0dffb16ba`.** The committed `RECORD.md` at the new tip is byte-identical to
+`bdb4763c0`: it still says submitted `01:34:16Z`, started `06:14:18Z`, terminated `06:17:35Z`, and
+has no CET/epoch note. The correct edits (00:34:16Z / 05:14:18Z / 05:17:35Z plus the CET/epoch note),
+the M3 walltime note, the manifest working-directory note and the inherited-`gpu_count`/flock note
+exist **only as uncommitted working-tree modifications** in the deliverable worktree
+`.worktrees/d3-preflight-retry` at HEAD `0dffb16ba`: `git status` there shows modified `RECORD.md`
+and modified `captures/SHA256SUMS.txt`. Their content is correct — the on-disk `RECORD.md` hashes to
+`6c030f5c…fd118`, matching the uncommitted manifest entry, and the working-tree manifest check is
+18/18 — but they are not committed or pushed, so the commit message overstates the pushed content.
+
+**M3 / notes — see M2.** The `+RequestWalltime = 3600` → effective ad `RequestWalltime = 4000`
+(`RequestWalltime_RAW = 3600`) note is accurate, but it too is only in the uncommitted diff.
+
+**Verdict: unchanged — ACCEPTED WITH MINORS.** M1 is closed. M2 remains open on the pushed tip
+(the `760180` timestamps are still local CET marked `Z`); the local fix is correct and needs only to
+be committed and pushed together with its regenerated `SHA256SUMS.txt` entry. No engineering
+conclusion changes.
+
+**Pending result: still not claimed.** At this re-check (2026-11-30T05:38:37Z, still Idle at
+05:39:04Z) `760181.0` was still **Idle** (`JobStatus = 1`, `RemoteHost`/`LastRemoteHost` undefined);
+no handback and no preflight result exist for it.
