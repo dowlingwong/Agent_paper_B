@@ -25,11 +25,19 @@ NODES = ("digits_mlp", "openml_credit_approval", "openml_ionosphere", "tabular_m
 CLASSIFICATION = "results/r1/evidence/C3_sweep_classification_20261028.json"
 REGISTRY = "paperC/seeds/registry_v1.json"
 C1 = "results/r1/noise/D28_REPAIR_20261027/summary.json"
-AUTHORIZATION = "docs/r1/authorizations/paperc_measure_a_20261127.md"
-AUTHORIZATION_ROW = "R1-PAPERC-MEASURE-A-LAUNCH"
+AUTHORIZATION = "docs/r1/authorizations/paperc_measure_a_20261130.md"
+AUTHORIZATION_ROW = "R1-PAPERC-MEASURE-A-RELAUNCH"
 HARNESS = "6adf3859de66c4814fcf376eed59880fbd8eeaf7"
 AUDIT_START = 10_900_000
 K = 10
+MAX_AFFINITY_CPUS = 64
+FREE_CPU_FLOOR = 10
+WORKER_THREAD_LIMITS = {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+}
 
 
 def check_seeds(path: Path, count: int) -> None:
@@ -108,6 +116,8 @@ def prepare(paper: Path) -> dict:
 
 
 def _audit_config(task: tuple) -> tuple[tuple, list[dict]]:
+    if any(os.environ.get(name) != cap for name, cap in WORKER_THREAD_LIMITS.items()):
+        raise ValueError("deepthought2 worker does not have all four one-thread caps")
     key, files, scratch, journals, runtime = task
     node, seeds, config = key
     cache = runtime["caches"].get(node)
@@ -178,6 +188,20 @@ def summarise(roots: list[dict], results: dict, noise: dict, c1: dict) -> list[d
     return tables
 
 
+def _check_retry_cpu_layout(workers: int, runtime: dict) -> None:
+    affinity = getattr(os, "sched_getaffinity", lambda _: ())
+    if (socket.gethostname().split(".")[0] != "deepthought2"
+            or not 1 <= workers <= MAX_AFFINITY_CPUS - FREE_CPU_FLOOR
+            or not workers + FREE_CPU_FLOOR <= len(affinity(0)) <= MAX_AFFINITY_CPUS
+            or runtime.get("free_cpu_floor") != FREE_CPU_FLOOR):
+        raise ValueError("signed deepthought2 host, worker count, affinity or CPU reserve differs")
+
+
+def _limit_worker_threads() -> None:
+    # The pinned harness inherits this environment for every fresh node process.
+    os.environ.update(WORKER_THREAD_LIMITS)
+
+
 def run(paper: Path, published: Path, plan_bytes: bytes, runtime_bytes: bytes, scratch: Path, out: Path) -> None:
     def git(repo, *args):
         return subprocess.check_output(["git", "-C", str(repo), *args], text=True, timeout=30).strip()
@@ -213,9 +237,7 @@ def run(paper: Path, published: Path, plan_bytes: bytes, runtime_bytes: bytes, s
         raise ValueError("paper or Sweep 1 harness checkout differs from the launch pin")
     workers = int(note.get("workers", 0))
     runtime = json.loads(runtime_bytes)
-    if (not 1 <= workers <= 16 or socket.gethostname().split(".")[0] != "deepthought"
-            or len(os.sched_getaffinity(0)) < workers + 10 or runtime["free_cpu_floor"] != 10):
-        raise ValueError("signed deepthought host, worker count or CPU reserve differs")
+    _check_retry_cpu_layout(workers, runtime)
     if set(runtime["caches"]) != {"openml_credit_approval", "openml_ionosphere"}:
         raise ValueError("both pinned OpenML caches are required")
     plan = json.loads(plan_bytes)
@@ -232,7 +254,7 @@ def run(paper: Path, published: Path, plan_bytes: bytes, runtime_bytes: bytes, s
     results = {}
     tasks = ((key, cfg, str(scratch), journals, runtime) for key, cfg in jobs.items())
     try:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
+        with ProcessPoolExecutor(max_workers=workers, initializer=_limit_worker_threads) as pool:
             while group := tuple(islice(tasks, workers)):
                 results.update(pool.map(_audit_config, group))
         table = summarise(plan["roots"], results, dataset.noise_table(published / C1),
