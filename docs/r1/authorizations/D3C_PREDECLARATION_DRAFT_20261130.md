@@ -35,7 +35,11 @@ Proposed inclusive instance blocks are 71,001–71,012 for CIFAR-10,
 These differ from G.5's 5101–5112 and the D.3a/b instance block 6201–6218.
 Set the initial training and split seeds to the instance seed, using the same
 initial code, dataset fingerprint, proposer and seed stream for all four arms
-of a node/instance. Keep pairing across arms in separate ledgers. For roster index
+of a node/instance. Propose measuring the initial incumbent once per root
+before the four campaigns and binding its code and metric receipt across them.
+Charge that baseline as a separate shared setup evaluation and report its cost.
+It uses no proposer call and precedes the campaign budgets. Keep pairing
+across arms in separate ledgers. For roster index
 i = instance seed − 71,001, reserve ten joint fresh audit seeds
 72,001 + 10i + k, k = 0–9. Reserve verify pairs in
 73,001 + 160i + 2(j−1) + p for call indices j = 1–80 and pair
@@ -49,10 +53,20 @@ applicable duplicates and uses the default strict-improvement decision.
 A2 uses the rule layer, table prior, screen, verify and keep logic. A3 and A5
 use the frozen T1 forecasters through the same A2 control. T1 prompt rendering
 uses `history` and the frozen T1 feature interface, including the declared
-excerpt. `g5_features` and the sidecar prompt must agree with the offline
-feature construction on identical inputs. Every proposer request spends a call.
-Every worker execution, including a failed or verify run, spends a run. The
-controller can skip before execution. A5 sidecar compute is accounted separately
+excerpt. For the D.3c horizon, propose `budget_frac_left` equal to one minus
+prior charged manager calls divided by 80, and `budget_index` equal to the
+charged manager-call index. The frozen G.5 training horizon had 20 calls.
+Calls 21–80 extrapolate beyond its training indices and the changed horizon
+is a disclosed transfer condition. Use the same D.3c 80-call horizon in offline
+replay and the live loop and require byte-identical features and prompts on
+identical inputs. The author approves this mapping before smoke.
+Within an admitted attempt, every charged proposer request spends a call and
+every worker execution spends a run, including failures. A two-pair verify reruns
+candidate and incumbent on each seed and consumes up to four worker charges.
+A pre-execution skip can spend a call without spending a run. Under
+R1-NO-TIMEOUT (1) reissued calls after infrastructure failures are exempt.
+Lost attempt records are excluded from campaign counts and retained in resource
+accounting. A5 sidecar compute is accounted separately
 from proposer calls. Use the node's G.1b-based proposal-run budget and apply its
 timeout outcome only under the exclusive-card rule in R1-NO-TIMEOUT (2).
 
