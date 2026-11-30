@@ -1,0 +1,35 @@
+Mon Nov 30 11:05:15 AM UTC 2026
+ucrtasl
+ 03:05:15 up 59 days, 13:29,  0 users,  load average: 12.72, 13.78, 15.23
+--- tmux ---
+d3a-prod-ada-20261129-a02: 1 windows (created Sun Nov 29 10:29:38 2026)
+--- gpu ---
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 29376 MiB, 49140 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 25503 MiB, 49140 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 12531 MiB, 49140 MiB, 25 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 25503 MiB, 49140 MiB, 100 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 4436 MiB, 49140 MiB, 46 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5524 MiB, 49140 MiB, 43 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 14969 MiB, 49140 MiB, 50 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 21698 MiB, 49140 MiB, 98 %
+--- d3a procs ---
+2016804 tmux new-session -d -s d3a-prod-ada-20261129-a02 bash /data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/run_production_a02.sh
+2016805 bash /data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/run_production_a02.sh
+2016823 bash /data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/production_driver.sh
+2017115 /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 8095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+3229040 /data1/zli538/paperb_d3a_20261129/venv/bin/python -B -m r1.c3.d3.campaign_chunk --launch /data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__openml_ionosphere__r0.json --out /data1/zli538/paperb_d3a_20261129/runs/A0__openml_ionosphere__r0 --manifest /data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/manifest.json --observed /data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/observed.json
+3431007 bash -c date -u; hostname; uptime; echo '--- tmux ---'; tmux ls; echo '--- gpu ---'; nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader; echo '--- d3a procs ---'; pgrep -u zli538 -af 'd3a|llama-server|campaign_chunk' | head -10; echo '--- files ---'; cd /data1/zli538/paperb_d3a_20261129; stat -c '%y %n' runs/A0__openml_ionosphere__r0; sha256sum work/d3a_prod_launch_20261129/record/chunks.tsv work/d3a_prod_launch_20261129/record/manifest.json work/d3a_prod_launch_20261129/driver_launch_a02_20261129/driver.log; echo '--- finalized ---'; ls runs/*/summary.json 2>/dev/null | wc -l; echo '--- driver tail ---'; tail -6 work/d3a_prod_launch_20261129/driver_launch_a02_20261129/driver.log
+--- files ---
+2026-11-30 02:39:34.701839866 -0800 runs/A0__openml_ionosphere__r0
+2114b8817cc5757e7ad5acedfd58adb9646b93e34f0a56bebb3601c8f0d1b2f4  work/d3a_prod_launch_20261129/record/chunks.tsv
+2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577  work/d3a_prod_launch_20261129/record/manifest.json
+cce56cabe2c6124181701624193c47b21a7b58061fd506910a0cf70c9eaf6179  work/d3a_prod_launch_20261129/driver_launch_a02_20261129/driver.log
+--- finalized ---
+28
+--- driver tail ---
+2026-11-30T10:02:35Z endpoint_check_pass tag=chunk_28
+2026-11-30T10:02:35Z chunk_start tag=28 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__openml_credit_approval__r0
+2026-11-30T10:39:33Z chunk_rc=0 tag=28
+2026-11-30T10:39:33Z endpoint_check_start tag=chunk_29 pid=2017115 port=8095
+2026-11-30T10:39:34Z endpoint_check_pass tag=chunk_29
+2026-11-30T10:39:34Z chunk_start tag=29 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__openml_ionosphere__r0

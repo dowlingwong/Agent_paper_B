@@ -1,0 +1,34 @@
+chunk arm node charged invalid_config runtime_error failures rate% rc
+ 1 A0     digits_mlp                360   0   0   0   0.000 0
+ 2 A0R    digits_mlp                360   0   0   0   0.000 0
+ 3 A1     digits_mlp                360   0   0   0   0.000 0
+ 4 A2     digits_mlp                360   0   0   0   0.000 0
+ 5 EGATE  digits_mlp                360   0   0   0   0.000 0
+ 6 FIXR3  digits_mlp                324   0   0   0   0.000 0
+ 7 LADDER digits_mlp                360   0   0   0   0.000 0
+ 8 A0     openml_breast_w           360  94   1  95  26.389 0
+ 9 A0R    openml_breast_w           360  97   1  98  27.222 0
+10 A1     openml_breast_w           360  90   1  91  25.278 0
+11 A2     openml_breast_w           360  90   1  91  25.278 0
+12 EGATE  openml_breast_w           360   0   0   0   0.000 0
+13 FIXR3  openml_breast_w           324   0   0   0   0.000 0
+14 LADDER openml_breast_w           360  63   1  64  17.778 0
+15 A0     openml_climate            360  62   1  63  17.500 0
+16 A0R    openml_climate            360  65   1  66  18.333 0
+17 A1     openml_climate            360  61   3  64  17.778 0
+18 A2     openml_climate            356  64   3  67  18.820 0
+19 EGATE  openml_climate            360   0   0   0   0.000 0
+20 FIXR3  openml_climate            324   0   0   0   0.000 0
+21 LADDER openml_climate            360  38   0  38  10.556 0
+22 A0     openml_credit_approval    360  69   1  70  19.444 0
+23 A0R    openml_credit_approval    360  74   1  75  20.833 0
+24 A1     openml_credit_approval    360  70   1  71  19.722 0
+25 A2     openml_credit_approval    360  75   1  76  21.111 0
+26 EGATE  openml_credit_approval    360   0   0   0   0.000 0
+27 FIXR3  openml_credit_approval    324   0   0   0   0.000 0
+28 LADDER openml_credit_approval    360  58   0  58  16.111 0
+TOTAL charged=9932 invalid=1070 runtime=17 failures=1087 rate=10.9444%
+finalized=28 pending=21 threshold=18.53%
+PROJECTION P1_node_observed_then_basis: remaining=21 runs=7452 failures=676.20 total=17384 failures=1763.20 rate=10.143% crosses=False
+PROJECTION P2_basis_all_remaining: remaining=21 runs=7452 failures=676.20 total=17384 failures=1763.20 rate=10.143% crosses=False
+PROJECTION P3_pooled_observed_all_remaining: remaining=21 runs=7452 failures=815.58 total=17384 failures=1902.58 rate=10.944% crosses=False

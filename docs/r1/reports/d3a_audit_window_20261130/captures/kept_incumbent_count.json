@@ -1,0 +1,12 @@
+{
+  "finalized_chunks": 28,
+  "campaigns": 504,
+  "kept_incumbents": 1603,
+  "campaigns_with_keeps": 360,
+  "mean_keeps_per_campaign": 3.1806,
+  "method": "count decision_made payload.decision==kept; no metric value read",
+  "all_campaigns_projection": 882,
+  "kept_projection_882": 2805,
+  "audit_seed_runs_per_kept": 10,
+  "wall_hours_at_16_workers_882": 2.279
+}

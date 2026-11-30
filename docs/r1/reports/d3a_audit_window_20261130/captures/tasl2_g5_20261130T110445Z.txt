@@ -1,0 +1,22 @@
+2026年 11月 30日 星期一 11:07:39 UTC
+TASL-2
+ 03:07:39 up 14 days, 14:16,  1 user,  load average: 0.71, 0.40, 0.32
+--- tmux ---
+g5-a2-mlgym-fmnist-campaigns2-20261130: 1 windows (created Mon Nov 30 03:04:43 2026)
+--- gpu ---
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 358 MiB, 24564 MiB, 0 %
+--- procs ---
+3069276 tmux new-session -d -s g5-a2-mlgym-fmnist-campaigns2-20261130 cd /home/dowling/r1_tracks/t1_tasl/paper_g5_launch_20261128 && export G5_TASL_ENABLE_REAL=1 && bash sweep2/t1_tasl/t1_tasl_node.sh g5 sweep2/t1_tasl/g5_tasl_spec.json mlgym_fmnist docs/r1/authorizations/c3_t1_labels_20261128.md campaigns-wave2 /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_cifar10/server_record.json --enable >> /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/_logs/g5-a2-mlgym-fmnist-campaigns2-20261130.out 2>&1
+3069277 bash -c cd /home/dowling/r1_tracks/t1_tasl/paper_g5_launch_20261128 && export G5_TASL_ENABLE_REAL=1 && bash sweep2/t1_tasl/t1_tasl_node.sh g5 sweep2/t1_tasl/g5_tasl_spec.json mlgym_fmnist docs/r1/authorizations/c3_t1_labels_20261128.md campaigns-wave2 /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_cifar10/server_record.json --enable >> /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/_logs/g5-a2-mlgym-fmnist-campaigns2-20261130.out 2>&1
+3069279 bash sweep2/t1_tasl/t1_tasl_node.sh g5 sweep2/t1_tasl/g5_tasl_spec.json mlgym_fmnist docs/r1/authorizations/c3_t1_labels_20261128.md campaigns-wave2 /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_cifar10/server_record.json --enable
+3069289 bash -c        CG=$(sed -n "s/^0:://p" /proc/self/cgroup); export AR_TEST_CGROUP_PARENT=/sys/fs/cgroup$CG       echo "scope_cgroup=$AR_TEST_CGROUP_PARENT"       export PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES="" G1B_TASL_NODE_LOG="$T1_LOG" G4_TASL_NODE_LOG="$T1_LOG" G5_TASL_NODE_LOG="$T1_LOG"       unset NVIDIA_VISIBLE_DEVICES _CONDOR_AssignedGPUs       taskset -c "$T1_CPUS" "$T1_PY" "$@"       RC=$?; echo "NODE_EXIT=$RC"; exit $RC t1_tasl /home/dowling/r1_tracks/t1_tasl/paper_g5_launch_20261128/sweep2/t1_tasl/g5_tasl.py run sweep2/t1_tasl/g5_tasl_spec.json --node mlgym_fmnist --note docs/r1/authorizations/c3_t1_labels_20261128.md --job campaigns-wave2 --server-record /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_cifar10/server_record.json --enable
+3069291 python3 /home/dowling/r1_tracks/t1_tasl/paper_g5_launch_20261128/sweep2/t1_tasl/g5_tasl.py run sweep2/t1_tasl/g5_tasl_spec.json --node mlgym_fmnist --note docs/r1/authorizations/c3_t1_labels_20261128.md --job campaigns-wave2 --server-record /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_cifar10/server_record.json --enable
+3069615 /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python -m autoresearch.trackg.audit_g5 campaign --campaign /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_fmnist/campaigns-wave2/attempt-1/out/campaign.json --harness-root /home/dowling/r1_tracks/t1_tasl/harness_g5 --out /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_fmnist/campaigns-wave2/attempt-1/out/campaign --gpu-uuid GPU-4d623e76-7587-ee15-a633-46f60d220d94
+3071696 bash -c date -u; hostname; uptime; echo '--- tmux ---'; tmux ls; echo '--- gpu ---'; nvidia-smi --query-gpu=uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader; echo '--- procs ---'; pgrep -u dowling -af 'g5_tasl|audit_g5|llama-server' | head -10; echo '--- node log ---'; f=$(ls -t /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/_logs/mlgym_fmnist-*.node.log | head -1); echo $f; cat $f; echo '--- attempt ---'; cat /home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/mlgym_fmnist/campaigns-wave2/attempt-1/attempt.json 2>&1
+--- node log ---
+/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128/_logs/mlgym_fmnist-20261130T110443Z-3069279.node.log
+# t1_tasl g5 node=mlgym_fmnist spec=sweep2/t1_tasl/g5_tasl_spec.json start=2026-11-30T11:04:43Z host=TASL-2 cpus=0-7
+Running scope as unit: run-raf29f2ace6da49a09f15b1eeaa12e16f.scope
+scope_cgroup=/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/run-raf29f2ace6da49a09f15b1eeaa12e16f.scope
+--- attempt ---
+{"attempt": 1, "pid": 3069291, "hostname": "TASL-2", "started_utc": "2026-11-30T11:04:45Z"}

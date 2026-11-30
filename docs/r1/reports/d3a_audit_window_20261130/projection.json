@@ -1,0 +1,51 @@
+{
+  "task": "compute/20261130-13",
+  "as_of_utc": "2026-11-30T11:09:07Z",
+  "driver_log_sha256": "cce56cabe2c6124181701624193c47b21a7b58061fd506910a0cf70c9eaf6179",
+  "progress": {
+    "finalized_chunks": 28,
+    "pending_chunks": 21,
+    "current_chunk": 29,
+    "current_chunk_started_utc": "2026-11-30T10:39:34Z",
+    "last_sealed_chunk": 28,
+    "last_seal_utc": "2026-11-30T10:39:33Z"
+  },
+  "chunk_minutes": {
+    "n": 28,
+    "mean": 34.628,
+    "median": 39.042,
+    "p90": 51.883,
+    "min": 8.85,
+    "max": 62.417,
+    "sum_hours": 16.16
+  },
+  "projection": {
+    "central_mean_utc": "2026-11-30T22:46Z",
+    "median_utc": "2026-12-01T00:19Z",
+    "slow_tail_p90_utc": "2026-12-01T04:49Z",
+    "method": "last seal + pending chunks x per-chunk minutes; chunk 49 seal is the trigger"
+  },
+  "audit_bounds": {
+    "host": "deepthought CPUs",
+    "workers": 16,
+    "free_cpu_floor": 10,
+    "primary_seed_runs": 10080,
+    "primary_worker_hours": 13.104,
+    "primary_wall_minutes_at_16_workers": 49.14,
+    "secondary_yw_wall_minutes_at_16_workers": [
+      176.9,
+      343.98
+    ],
+    "secondary_yw_wall_hours_at_16_workers": [
+      2.948,
+      5.733
+    ],
+    "kept_incumbent_count_observed": 1603,
+    "kept_incumbent_count_campaigns": 504,
+    "kept_incumbent_projection_882": 2805,
+    "kept_incumbent_wall_hours_at_16_workers": 2.279,
+    "total_planning_hours_low": 6.046,
+    "total_planning_hours_high": 8.831,
+    "planning_window_hours": 10
+  }
+}

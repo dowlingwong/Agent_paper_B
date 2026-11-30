@@ -1,0 +1,7 @@
+Mon Nov 30 11:07:04 AM UTC 2026
+TASL-7
+ 03:07:04 up 12 days, 12:13,  0 users,  load average: 0.43, 0.20, 0.08
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 21587 MiB, 24564 MiB, 98 %
+3096384 python3 sweep2/t1_tasl/g5_tasl.py serve sweep2/t1_tasl/g5_tasl_spec.json --note docs/r1/authorizations/c3_t1_labels_20261128.md --enable
+3096456 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host tasl-7.tail119748.ts.net --port 8095
+3349422 bash -c date -u; hostname; uptime; nvidia-smi --query-gpu=uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader; pgrep -u dowling -af 'llama-server|g5_tasl.py serve' | head
