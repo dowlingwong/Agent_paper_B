@@ -91,3 +91,8 @@ input or spec bytes were changed.
 **Journal:** `compute/20261130-07` — `paperc-b-forward-deepthought-20261130-a` (transport test,
 replaced), `paperc-b-forward-deepthought-20261130-b` (endpoint), `paperc-b-proposer-binding-20261130-a`
 (Ada server). No HTCondor job, no Paper C campaign.
+
+**Push note:** the first push of the corrected report to `coord/compute` was rejected by the remote
+(`failed`, not a non-fast-forward; `git merge-base --is-ancestor` showed the remote tip was an
+ancestor). An immediate retry fast-forwarded `7e05634fa` → `d1e9f08de`; the report branch backup
+`coord-compute-report-20261130-05` carries the same tip. No force push.
