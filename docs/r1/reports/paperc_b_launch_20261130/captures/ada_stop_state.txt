@@ -1,0 +1,10 @@
+Mon Nov 30 11:19:00 AM UTC 2026
+=== ada 18095 stop state ===
+no_18095_listener
+no_paperc_tmux
+LEASE_FREE
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 4568 MiB, 49140 MiB
+=== server log tail ===
+1.10.337.498 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.10.337.542 I slot      release: id  0 | task 0 | stop processing: n_tokens = 20, truncated = 0
+3.17.822.517 I srv    operator(): operator(): cleaning up before exit...

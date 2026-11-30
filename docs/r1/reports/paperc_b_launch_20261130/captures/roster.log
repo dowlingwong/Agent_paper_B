@@ -1,0 +1,18 @@
+ROSTER_START utc=2026-11-30T11:16:12Z paper=9f8edcc12a313fba89b58c31ead4b6b34982ff72 spec=695f627565159a4eae61bbd4123e78d4c2cd71ab573bf41ba3712b45bec5e39d harness=a3fedbbd44309b3fdf99d853ad841b9ec2c299e2 base_url=http://127.0.0.1:18095/v1
+ROOT_START node=digits_mlp seed=62000 utc=2026-11-30T11:16:12Z
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/ceph/dwong/paperc_measure_b_20261130/paper/paperC/src/paperc/guarded_first_accept.py", line 288, in <module>
+    main()
+    ~~~~^^
+  File "/ceph/dwong/paperc_measure_b_20261130/paper/paperC/src/paperc/guarded_first_accept.py", line 284, in main
+    run(args.paper, args.spec.read_bytes(), args.node, args.seed, args.out, args.scratch)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/paperc_measure_b_20261130/paper/paperC/src/paperc/guarded_first_accept.py", line 188, in run
+    worker_runtime = audit.worker_runtime(spec["expected_worker"], node_spec.run_command, seed_environment(seed, seed))
+  File "/ceph/dwong/paperc_measure_b_20261130/paper/r1/c3/audit.py", line 215, in worker_runtime
+    raise ValueError('STOP: worker interpreter, versions, or package list mismatch')
+ValueError: STOP: worker interpreter, versions, or package list mismatch
+ROOT_DONE node=digits_mlp seed=62000 rc=1 utc=2026-11-30T11:16:21Z
+ROSTER_ABORT node=digits_mlp seed=62000 rc=1 utc=2026-11-30T11:16:21Z
