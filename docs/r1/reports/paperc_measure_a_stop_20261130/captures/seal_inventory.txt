@@ -1,0 +1,32 @@
+# seal inventory, generated 2026-11-30T10:02:20Z on deepthought
+# root: /ceph/srv/dwong/paperb/paperc_measure_a/20261130T0925Z-a01
+# path<TAB>bytes<TAB>sha256
+./out/plan.json	741132	3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db  out/plan.json
+./out/runtime.json	1900	fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f  out/runtime.json
+./out/STOP.json	211	3a1a6e5819ccc4dc9283a4d9ae35ce95d06f4eb7de914d3f366680f2038f325f  out/STOP.json
+./out/workers/digits_mlp-10900000-0a29e1e984b5fdf97f22.jsonl	11259	61df8f0952fdc33c94d3e13a5319513dae97e6fc2048ff3a5bb5b96abb189b56  out/workers/digits_mlp-10900000-0a29e1e984b5fdf97f22.jsonl
+./out/workers/digits_mlp-10900000-12b200a3031bf6bfb072.jsonl	11252	cce1ef1cc3fceaa31a19f378f23c24d37d8e2fbbd81d9b0f561c528ce044c34c  out/workers/digits_mlp-10900000-12b200a3031bf6bfb072.jsonl
+./out/workers/digits_mlp-10900000-16381fb97f80fbd5bf65.jsonl	1153	1e583e391d6bccb64823e5becd34e602e7db4c29735f37ccbe0d8282124b7ee8  out/workers/digits_mlp-10900000-16381fb97f80fbd5bf65.jsonl
+./out/workers/digits_mlp-10900000-3ce526213fff68632210.jsonl	11269	1bf31bbc417b44f6c7cd743352cf8cf5b4256538a1755e66cd580cdb241e0266  out/workers/digits_mlp-10900000-3ce526213fff68632210.jsonl
+./out/workers/digits_mlp-10900000-52fac11fc74d4aa3a5e6.jsonl	11251	24661505c4c1aaa16527de4bcc22f32ce0188d299eb0da26d1ee0abc50de6f4d  out/workers/digits_mlp-10900000-52fac11fc74d4aa3a5e6.jsonl
+./out/workers/digits_mlp-10900000-985e7e87614fe0698c74.jsonl	11269	4793c61ec5285876f56bb8f6e0cbdb602b32fb0d2e6b6de1a52e81b8c9ded73f  out/workers/digits_mlp-10900000-985e7e87614fe0698c74.jsonl
+./out/workers/digits_mlp-10900000-9be457ec69c5a8b2ea4e.jsonl	11254	915e2be432f5e6be78b66a6a34bc76c44d2cf6b77c29d293438114be37cf60b4  out/workers/digits_mlp-10900000-9be457ec69c5a8b2ea4e.jsonl
+./out/workers/digits_mlp-10900010-0a29e1e984b5fdf97f22.jsonl	11257	77dd596d113f13423162631f92cf3f43d306f0e2b212c0b080f859f9d5dae45f  out/workers/digits_mlp-10900010-0a29e1e984b5fdf97f22.jsonl
+./out/workers/digits_mlp-10900010-12b200a3031bf6bfb072.jsonl	11254	af9d6e576bd1363d58015443572136f7c848b73c96d1312b9619d84b7486554f  out/workers/digits_mlp-10900010-12b200a3031bf6bfb072.jsonl
+./out/workers/digits_mlp-10900010-16381fb97f80fbd5bf65.jsonl	11262	b49c0f0599542714273d7a8891925a963a201d3f5ec1f0ea8e8a1abb43cf6923  out/workers/digits_mlp-10900010-16381fb97f80fbd5bf65.jsonl
+./out/workers/digits_mlp-10900010-3ce526213fff68632210.jsonl	11269	637c40b36332b5ffe36651592f4ef9484c39ff315d00f1c50fe3907f42e97676  out/workers/digits_mlp-10900010-3ce526213fff68632210.jsonl
+./out/workers/digits_mlp-10900010-52fac11fc74d4aa3a5e6.jsonl	11254	f8286a040a56590a39b437b4d05b8fed61a3ebf2e3163d75524b47099ed309c2  out/workers/digits_mlp-10900010-52fac11fc74d4aa3a5e6.jsonl
+./out/workers/digits_mlp-10900010-7ba638eec5f3a6a157df.jsonl	1154	f4389db07bdea23b4da0dff152a6720ab365f41fdc07d09952a548fe87282c37  out/workers/digits_mlp-10900010-7ba638eec5f3a6a157df.jsonl
+./out/workers/digits_mlp-10900010-985e7e87614fe0698c74.jsonl	11267	4760201927a24bf529a3436a34e796343029e81c803a7509260cf3850089195d  out/workers/digits_mlp-10900010-985e7e87614fe0698c74.jsonl
+./out/workers/digits_mlp-10900010-9be457ec69c5a8b2ea4e.jsonl	11252	52c11366d66440e244e712ddd100bf1acccb92748aa4c4dab4f9e42a652ccaf8  out/workers/digits_mlp-10900010-9be457ec69c5a8b2ea4e.jsonl
+./out/workers/digits_mlp-10900010-a3a35a8d16eae08ffbe1.jsonl	1154	990d9323db54873a9c29680f150ff99cd3d185341bdd4ac6af0c37d46cbabd58  out/workers/digits_mlp-10900010-a3a35a8d16eae08ffbe1.jsonl
+./plan.json	741132	3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db  plan.json
+./preflight/host_record.txt	1203	e143356b5388f3ae5a19d74cbc8563d8f16289c5cea9d5e60539854221fe1c15  preflight/host_record.txt
+./preflight/input_sha256.txt	590	e524a3ea1d4fb8599f1b8ff3aa47e4fed3286fce1d1e1676a73c60bd3e8be9a6  preflight/input_sha256.txt
+./preflight/launch.txt	726	e4a01734510663ca507db3de18f3bb3e3111c6457eccbc313cb997cc8cc9c44c  preflight/launch.txt
+./preflight/plan_counts.txt	588	2cdec507ad980b4f95d607ad53aefa65a6e1ee6e70ebee9e98f4e37297f8b0ca  preflight/plan_counts.txt
+./preflight/worker_runtime.txt	375	6e4e2a35512392fb70452cc41ed98d5e0b7a93852e2f9cb0508b5cc8b3ee04c9  preflight/worker_runtime.txt
+./run.log	54829	60a27f057e2d4f5479c838d3d88d96c8687627717ae899d2ed9d1b2079e08ff7  run.log
+./run.status	34	78a26aaa1b7f2c6bc141500a2312a8535977af155e777d06f632837c77d3e997  run.status
+./runtime.json	1900	fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f  runtime.json
+./SEAL_STATUS.json	274	11647d8269e66a31a8ba50dc18f1065b213caaf0689b229e520f8c1f0477c863  SEAL_STATUS.json

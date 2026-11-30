@@ -1,0 +1,10 @@
+# BLAS/OpenMP pool size in the exact signed worker venv
+# default environment (no OMP/MKL/OPENBLAS/NUMEXPR cap set)
+cpu_count 40
+{'user_api': 'blas', 'internal_api': 'openblas', 'num_threads': 40, 'filepath': '/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so'}
+{'user_api': 'blas', 'internal_api': 'openblas', 'num_threads': 40, 'filepath': '/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so'}
+{'user_api': 'openmp', 'internal_api': 'openmp', 'num_threads': 40, 'filepath': '/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0'}
+# with the proposed caps
+{'user_api': 'blas', 'internal_api': 'openblas', 'num_threads': 1, 'filepath': '/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so'}
+{'user_api': 'blas', 'internal_api': 'openblas', 'num_threads': 1, 'filepath': '/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so'}
+{'user_api': 'openmp', 'internal_api': 'openmp', 'num_threads': 1, 'filepath': '/ceph/dwong/r1_prepare_20261025/venv/lib/python3.13/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0'}
