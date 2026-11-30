@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 12:40 CET, `main` at `cc6c9bb5`
+# State — 30 Nov 2026, 13:00 CET, `main` at `4f33f5f8`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `cc6c9bb5` (12:40: C(b) registry extension published, sha256 e1f57ddd) |
+| `main` | `4f33f5f8` (13:00: D.3b smoke spec; C(a) runner fix; C(a) retry note + R1-PAPERC-MEASURE-A-RELAUNCH) |
 | `coord/compute` | `e5f9df81` (C(a) -11 seal intact, cause thread oversubscription; -12 deepthought2 runtime identical, timing 1.9–4.5 s; G.5 mlgym_fmnist audits-wave1 540/580; D.3a 27/49, 10.75 %, 15.53 GPU-h) |
-| `coord/local` | `f40c7f5e` (idle) |
-| `coord/writer` | `6e0f6888` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/local` | `0af413b0` (-16 D.3b smoke spec merged; -15 C(a) fix merged; -17 P.4 phase-2 data path now in progress) |
+| `coord/writer` | `0ba5bde9` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -201,3 +201,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **12:10:** merged C(a) STOP verification + deepthought2 runtime with their reviews (`449cbb15`). **Process slip (again):** the 12:05 merge script's verdict grep was malformed and the merge went ahead before the final verdicts were confirmed; checked immediately after — -12 final re-check ACCEPTED at the merged tip `68c19a65`, -11 re-check ACCEPTED (review branch merged in `449cbb15`). Merges stay valid. Fix: a merge now requires a printed `FINAL VERDICT: ACCEPTED… @ <tip>` line per unit before the merge command runs. `-15` updated: 63-CPU set, 16 workers (Compute's proposal), caps in the runner; C(b) caps via its launch environment (no change to signed bindings). `local/20261130-14` full suite running.
 
 **12:40:** `local/20261130-14` merged (`cc6c9bb5`) after the printed final-verdict gate (ACCEPTED @ d9168997; tip adds only the review), full suite (no new failure beyond the known crosscheck flake, passes alone twice) and Paper C tests (identical base vs merge). C(b) can launch after Compute's window receipt (D.3a audit window, Ada card 2 free of Paper B need, thread caps in the launch env) — `compute/20261130-10` updated.
+
+**13:00:** merged `local/20261130-16` (D.3b note binds R1-D3B-SIDECAR + same-job smoke spec; ACCEPTED @ 89918352), `local/20261130-15` (C(a) runner for deepthought2; ACCEPTED @ c388646f, kept as ancestor; full suite no new IDs beyond flakes), and published the C(a) retry note `paperc_measure_a_20261130.md` (sha256 `ea4a6456…`) with R1-PAPERC-MEASURE-A-RELAUNCH. `compute/20261130-14` launches a02 on deepthought2 when free of Paper B demand. `compute-20261130-13-d3a-audit-window` branch exists, not yet reported/reviewed. Local's -16/-15 came before -17 because both were in progress before the reorder; -17 is now its active card.
