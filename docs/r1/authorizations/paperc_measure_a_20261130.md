@@ -69,6 +69,8 @@ Before admission, reconcile the Paper B job journal and the deepthought2
 process and scheduler snapshot. Defer if Paper B needs the CPU set. Verify
 the actual worker `python3` fingerprint and dependency freeze, the free CPU
 reserve, the attested worker timings and free scratch and output space.
+During the attempt, stop and report if Paper B needs the CPUs or if the
+load attributable to this run exceeds 64.
 Use fresh paths for `a02` with scratch
 `/tmp/paperc_measure_a_<attempt-id>`, output
 `/ceph/dwong/paperc_measure_a/<attempt-id>/out` and seal
