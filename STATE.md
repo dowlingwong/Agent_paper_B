@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 01:05 CET, `main` at `287204154`
+# State — 30 Nov 2026, 01:40 CET, `main` at `287204154`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -121,3 +121,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **HTCondor read (29 Nov 02:05, coordinator):** ETP TITAN X ×2, deepthought2 L40S ×1, NEMO2 L40S ×2, H200 ×2 free but `Start=false`; GridKa A100 `c03-001-175` ×8 free, `Start=false`; A100 167/179 busy; GridKa V100S `c03-001-159` ×7 free with `Start` undefined → one matchmaking probe `compute/20261129-07`.
 
 **Correction (30 Nov 01:05, coordinator):** the repeated "no startable HTCondor GPU" was wrong for GridKa. Only `c03-001-175` (A100 ×8) has `Start=false`; `c03-001-159` (V100S ×7 free), `-167` (A100, 1 free) and `-179` have job-dependent `Start` (shown as `undefined` by `-af`, misread as unstartable). Our jobs 760142/143/145/147 completed on TOpAS A100 via flocking from deepthought. ETP local (deepthought, deepthought2, portal) and NEMO2 slots are `Start=false`. V100S probe failed only because it contacted the TOpAS schedd directly. → `compute/20261130-02` (probe via flocking, D.3 single-card preflight, pool-read method). 759624/759625/760065 were removed on the author's instruction on 28 Nov (`compute/20261128-04`, record `docs/r1/reports/htcondor_cleanup_20261128/`).
+
+**Audit of canon plans + runbook (30 Nov 01:40) → cards.** Local, in order: `-01` Paper C CPU measurement notes (a)(b) for the author; `-02` post-G.5 readiness inventory (release → arms → freeze → gate → D.3b); `-03` D.3b note draft; `-04` D.3c pre-declaration draft + sidecar spec; `-05` P.4 phase-2 / A5 SFT draft; `-06` search-vs-audit diagnostic; `-07` hygiene refresh; `-08` coordination-comparison proposal. Writer: `writer/20261130-01` manuscript correction pass (runbook §3 items 1–5). Compute: GridKa route + D.3 preflight (`compute/20261130-02`), E-INT cap check (`-01`), monitoring D.3a and G.5. Not carded (blocked by order): R1-PAPERC-CORE (after the CPU measurements), D.3c and D.3b launches (after G.5 and freeze), the gate read.
