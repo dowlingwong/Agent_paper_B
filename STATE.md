@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 05:55 CET, `main` at `e42e2c2c`
+# State — 30 Nov 2026, 06:20 CET, `main` at `e42e2c2c`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -130,8 +130,8 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 |---|---|
 | `main` | `e42e2c2c` (05:35: Paper C joint notes + forward probe merged) |
 | `coord/compute` | `3e8f6cc0` (D.3a a02 17/49, 10.45 % = 622 invalid_config + 10 pre-admitted runtime_error, 10.10 GPU-h, no infra retries; G.5 `mlgym_cifar10` audits-wave2 196/880; 760180 Idle) |
-| `coord/local` | `2ccdb1e7` (idle) |
-| `coord/writer` | `6d85b035` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/local` | `feca76bb` (idle) |
+| `coord/writer` | `7ab6e8c2` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -156,3 +156,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **05:35:** Paper C (a)/(b) joint signing packet to the author (sheet + AUTHOR row); (b) route is the open choice (R1 Mac two-hop recommended / R2 restricted key / R3 defer (b)). D.3a failure rate 9.42 → 9.99 % at 16/49 (STOP 18.53 %), watch continues.
 
 **05:55:** D.3a pooled failure rate trend 4.53 → 9.42 → 9.99 → 10.45 % → verification card `compute/20261130-09` (per chunk/node/arm vs the rev 7 basis, projection to 49/49). Owner Compute. Local and Writer idle (no ready cards: remaining work waits on G.5 completion, the arms freeze or the author's Paper C signature).
+
+**06:20:** no deliveries; Compute active on `compute/20261130-09` (pane: reading the sweep-2 per-node basis). Open: D.3a failure projection (Compute), Paper C signature and D.3b sidecar decision (author).
