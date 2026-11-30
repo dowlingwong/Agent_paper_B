@@ -7,9 +7,10 @@
 **Report branch:** `coord-compute-report-20261130-21`, based on `origin/coord/compute`
 `85a4786f6`.
 **Result: no STOP.** The `-17` record is re-reviewed and accepted with non-blocking minors. G.5
-`mlgym_fmnist` `audits-wave2` is healthy; D.3a is 38/49 with 11.34 % charged failures, below the
-18.53 % STOP. Deepthought's detached access path is in place; the terminal audit remains blocked on
-the missing reviewed G6 production launcher, now carded to Local as `local/20261130-21`.
+`mlgym_fmnist` `audits-wave2` completed and sealed, and `mlgym_breakout_minatar` `campaigns-wave1`
+is running; D.3a is 38/49 with 11.34 % charged failures, below the 18.53 % STOP. Deepthought's
+detached access path is in place; the terminal audit remains blocked on the missing reviewed G6
+production launcher, now carded to Local as `local/20261130-21`.
 
 ## `compute/20261130-17` — deepthought access and the D.3a audit conditions
 
