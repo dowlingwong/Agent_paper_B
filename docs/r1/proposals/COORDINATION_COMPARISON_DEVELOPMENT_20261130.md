@@ -16,14 +16,16 @@ decision and approved development nodes, seeds and launch conditions.
 
 Pair the same clean default, data fingerprint, initial validation measurement,
 root seed, validation metric and audit seeds across arms. Propose 12 fresh
-development roots on each of `digits_mlp` and `tabular_mlp` (24 pairs, 72
-campaigns), conditional on a checked reservation. Use the same model digest,
+development roots on each of `digits_mlp` and `tabular_mlp` (24 roots paired
+for each contrast, 72 campaigns), conditional on a checked reservation. Use the same model digest,
 runtime, deterministic tie rules, improvement threshold and permitted edits.
 Freeze the prompt, memory and context rendering for each arm before the run.
 Use the same lead-time and hardware provisioning limits for the two parallel
 arms. Randomize the order of the three arms within each root, balanced over
-GPU and time blocks. Give isolated attempts fresh roots and retain assignments
-on infrastructure retries.
+GPU and time blocks. Serve all three arms of each root on the same proposer
+GPU model under R1-HOST-FREE (2)(c). Within each audit pair, start and final
+use the same hardware class under R1-HOST-FREE (2)(a).
+Use distinct attempt directories and retain assignments on infrastructure retries.
 
 All proposals, verifications and terminal selection use the same validation
 measurement contract. The final selector is a deterministic common routine:
@@ -49,6 +51,10 @@ The matched design concerns ex ante calls, tokens, runs and verification
 opportunities. Publish realized charges and the fraction of each cap used.
 If resources are underused, the contrast is between policies at the specified
 caps. Record unspent capacity, reason for stopping and handoff failures.
+Charge proposal-induced worker failures. Seal infrastructure-lost attempts and
+retry the same assignment in a fresh directory on the same hardware class.
+Report their actual compute costs. Exclude lost-attempt outcomes and reissued
+calls from the campaign's effective budget under R1-CARD-SHARE and R1-NO-TIMEOUT.
 Avoid padding or adjusting budgets after outcomes. A claim at equal actual
 spend needs a separately fixed realized-budget comparison.
 
@@ -76,8 +82,8 @@ shared between lanes or between arms of a matched root, with each denominator.
 Report valid, duplicate and no-op candidates, distinct evaluations, verification
 requests and uses, idle time, and wall time from common admission to sealed
 terminal selection including aggregation. Each lane records compute occupancy
-and coordination overhead. Wall-time differences are specific to the specified
-hardware lease and scheduler concurrency.
+and coordination overhead. Wall time is descriptive, including when cards
+are shared, and depends on the hardware lease and scheduler concurrency.
 
 - **Independent parallel versus serial** estimates replacing a single feedback
   chain with an equally budgeted parallel portfolio plus terminal selection.
