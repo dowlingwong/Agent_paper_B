@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 21:25 CET, `main` at `d8e8dc61`
+# State — 30 Nov 2026, 23:55 CET, `main` at `d8e8dc61`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -242,3 +242,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **22:50:** workers still down; D.3a driver and G.5 breakout audits alive at 21:49Z. Waiting for the author (worker restart; D.3a audit addendum; C(b) reissue).
 
 **23:20:** no change; workers still down; waiting for the author.
+
+**23:55 — both remote jobs finished while the workers are down (coordinator read-only checks):** (1) **D.3a a02 campaigns complete**: `launch.status` chunks=49, `driver_rc=0`, `ended_utc 2026-11-30T22:11:33Z`, `leases_released` (chunk 49 `LADDER__tabular_mlp__r0` `chunk_rc=0` 22:11:29Z); Ada card 7 free. Next: Compute's a02 admission receipt (§10 checks, sealed summaries), then the terminal audit — which also needs the author's addendum signature. (2) **G.5 `mlgym_breakout_minatar` audits-wave1** ended `engine_rc 0`, `stop: null`, 270/270 label seed runs ok, 17,993 GPU-s; next: wave checks, seal, and the next wave/node — Compute's job. Both wait for the workers to be restarted (author).
