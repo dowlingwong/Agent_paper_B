@@ -2,7 +2,8 @@
 
 Task `local/20261130-03`. Desk base `2872041548bc27bfe69e40d4bc27eb10692fe5ff`.
 Tier E. The coordinator fills the pending bindings and brings the exact note to
-the author under R1-STAGE-APPROVAL. This draft covers A3 and A5 under
+the author under R1-STAGE-APPROVAL. The sidecar update is task `local/20261130-16` at published base
+`0b5b4b04dcc729d4cb444636948629a632a85e04`. This draft covers A3 and A5 under
 R1-D3B-UNCONDITIONAL. Their campaigns require the arms-frozen record and their
 own signed launch conditions. A gate verdict is unnecessary for A3/A5.
 
@@ -26,7 +27,9 @@ a6_freeze_sha256: <pending: only if admitted>
 d3a_run_id: d3a-prod-20261128-a
 d3a_sealed_table_analysis_sha256s: <pending: complete reviewed D.3a references>
 deployment_manifest_sha256: <pending: exact D.3b manifest and chunk roster>
-sidecar_runtime_and_smoke_sha256s: <pending: tier-E accepted Ada route>
+sidecar_decision: R1-D3B-SIDECAR
+sidecar_route: ada_direct_p4_venv_same_job
+sidecar_runtime_and_smoke_sha256s: <pending: accepted same-job Ada smoke and runtime receipt>
 ```
 
 ## Campaigns and paired outcome
@@ -78,18 +81,34 @@ Announce any provenance or reproduction STOP, preserving the original result.
   card UUID, driver, free memory, lease, co-tenants and end conditions.
   P.4 has first call on Ada. Compute verifies the new storage and lease
   before binding a card. Changes to frozen pins require the author.
-- **Learned path and G9.** The [reviewed client](../reports/d3_controllers_20261127/G9_20261127.md)
-  is published at `29099c4b`. The author settles §13 item 16 and disposition of the
-  client's proposed v2 behavior. Waiting is progress only. A lost connection
-  is infrastructure loss, a returned error invokes the fallback, and a wrong
-  digest is a protocol STOP. Deliver a reviewed
-  D.3b wrapper, same-job endpoint/lease guard, exact A3 and A5 deployment files,
-  synthetic label-free smoke at the frozen path, and runtime/cost receipts.
-  Record any fallback and apply the signed §10 threshold across all A5/A6
-  forecasts for the stage, including E1 and E2, excluding infrastructure-lost
-  attempts. Bind the
-  sidecar artifact digest, calibration, runtime and authenticated readiness
-  check before any launch. A6 needs the same checks if admitted.
+- **Learned path and G9.** R1-D3B-SIDECAR settles rev 7 §13 item 16 and
+  records the reading of §§3.1, 6 and 10. The frozen rev 7 document stays
+  byte-identical. Use the Ada direct route for this sidecar binding. The
+  v2.2 image and HTCondor co-residence are outside this binding. Start the
+  A5 sidecar in the P.4 venv used to train and calibrate A5. The proposer and
+  sidecar run in the same job under one device lease, on separate loopback
+  endpoints. Verify job ownership, device UUID and sidecar `/health` status
+  and expected digest before forecasting. Bind the sidecar artifact digest,
+  calibration and runtime and the reviewed
+  [same-job smoke](../proposals/D3B_SAME_JOB_SMOKE_SPEC_20261130.md).
+  A6 needs the same checks if admitted. Run the controller and
+  `check-learned` under the pinned rev 7 §2 campaign interpreter and
+  audit shim. Verify compatible serializer imports and A3 LightGBM there,
+  using the accepted smoke spec. Hold the smoke if that environment fails
+  preflight. Any changed campaign pin goes to the author under rev 7 §6
+  and §13 item 13 before launch.
+- **Forecast failure and retry accounting.** Under R1-D3B-SIDECAR a
+  reply-level failure (non-200, invalid JSON, absent or non-numeric bins or
+  an invalid probability vector) answers with the fallback prior and logs
+  `prior_unavailable`. Count those events against the §10 1% STOP across
+  admitted A5/A6 E1 and fresh E2 forecasts. Reusing E1 at E2 adds zero
+  forecasts. A refused or lost connection, socket error or lost sidecar
+  process raises `SidecarLost`. Under §3.1 seal the whole chunk and
+  re-attempt it in fresh paths on the same GPU model. Exclude the lost
+  attempt from outcome, worker/manager and forecast accounting. Report the
+  number of `SidecarLost` re-attempts separately. A health or forecast
+  digest mismatch is a protocol STOP under §10. The sidecar adds zero
+  manager LLM calls.
 - **Launch and analysis checks.** Bind the exact code, manifest, chunks and
   deployment, re-run `python -m r1.c3.d3_verify_namespaces`, verify the
   analysis and test SHA-256s and run the frozen synthetic analysis tests
