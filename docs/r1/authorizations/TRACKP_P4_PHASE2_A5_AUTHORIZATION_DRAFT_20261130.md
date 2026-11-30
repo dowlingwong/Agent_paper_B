@@ -11,7 +11,8 @@ phase: 2
 label: EVIDENCE (train/dev only, proposed)
 run_id: <pending: reserve at author signature>
 paper_commit: <pending: reviewed evidence caller and launch commit>
-spec_sha256: <pending: project-signed exact spec>
+spec_sha256: <pending: project-signed exact launch spec>
+data_spec_sha256: <pending: exact phase-2 data spec and release receipts>
 phase1_run_id: trackp-p4-p1-20261122-a
 T0_train_dev_receipts_sha256s: <pending: exact receipted sweep-1 and sweep-2 sources>
 T1_train_dev_receipt_sha256: <pending: R1-T1-LABELS-UNSEAL>

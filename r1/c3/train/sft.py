@@ -62,6 +62,12 @@ def stage_s_loss_fn(kind: str = "rps+ce"):
         logits = out["belief_logits"]
         y = torch.stack([r["y"] for r in batch]).to(logits.device)
         p = L.softmax_probs(logits)
+        if any("loss_weight" in r for r in batch):
+            weights = torch.tensor([r["loss_weight"] for r in batch], device=logits.device)
+            values = L.soft_ce(p, y) if kind == "ce" else L.rps(p, y)
+            if kind == "rps+ce":
+                values = values + L.soft_ce(p, y)
+            return (values * weights).mean()
         if kind == "ce":
             return L.soft_ce(p, y).mean()
         return L.stage_s_loss(p, y, ce=kind == "rps+ce")
