@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 10:55 CET, `main` at `61f6f872`
+# State — 30 Nov 2026, 11:00 CET, `main` at `1746c12a6`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,10 +128,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `61f6f872` (10:55: R1-PAPERC-A-DT2) |
-| `coord/compute` | `60483074` (G.5 mlgym_fmnist campaigns-wave1 sealed, audits-wave1 launched; D.3a a02 23/49, 10.80 %, 13.42 GPU-h) |
+| `main` | `1746c12a6` (11:00: Paper C (a) a01 launch/STOP record merged) |
+| `coord/compute` | `88706f6e` (Paper C (a) a01 STOP reported and recorded, review r2 ACCEPTED; D.3a a02 24/49, 11.18 %; G.5 mlgym_fmnist audits-wave1) |
 | `coord/local` | `f40c7f5e` (idle) |
-| `coord/writer` | `fe1aee5b` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
+| `coord/writer` | `9e049822` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
 **Dispositions:** Paper C CPU (a) → operator values `compute/20261130-03`; (b) → bound spec + proposer route `local/20261130-09` (it needs a GPU proposer); both then to the author. D.3b (A3/A5) **does not wait for the gate read**: R1-D3B-UNCONDITIONAL runs it after the arms-frozen record is committed; only A6 keeps its gate condition — `local/20261130-02`/`-03` stay as written.
@@ -180,3 +180,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **10:45 — STOP: Paper C (a) attempt `20261130T0925Z-a01`.** 16 workers without thread limits drove deepthought to load 133 on 40 CPUs (each `train.py` 650–900 % CPU); three digits_mlp runs hit the 600 s worker limit (`success=False`); the runner raised `invalid or incomplete audit` and ended rc=1 at 09:40:14Z, sealed 09:40:15Z. The coordinator (author approved "Stop now") sent SIGTERM to the run's own remaining processes at ~09:40Z; the run had already raised (the coordinator's earlier statement that it would continue for hours was wrong: the runner raises at the first bad result). Co-tenants on deepthought were slowed for ~20 min (resource incident). Load back to ~20. Owner Compute: `compute/20261130-11` (seal check, STOP record, diagnosis, fix proposal; no relaunch). Relaunch needs a reviewed fix and, if the fix changes what the note binds, a re-render and a new author signature. (b) is unaffected (still waits on `local/20261130-14`), but the same thread-limit question applies to its workers → included in the diagnosis.
 
 **10:55:** author decision R1-PAPERC-A-DT2 published (`61f6f872`): (a) retry on deepthought2 (128 cores, load ~7, `/ceph` venv visible), < 64 cores, one thread per worker. Cards: `local/20261130-15` (runner host/worker/affinity checks, thread caps in the runner, new note `paperc_measure_a_20261130.md` + row R1-PAPERC-MEASURE-A-RELAUNCH, review) and `compute/20261130-12` (deepthought2 runtime attestation + timing, then relaunch a02 after publication).
+
+**11:00:** Local has not reported since 09:43 but is active on `local/20261130-14` (pane: base-suite run for the registry unit); `-15` (deepthought2 fix) is queued behind it. Compute's next work: `-11` seal check / diagnosis, `-12` deepthought2 runtime.
