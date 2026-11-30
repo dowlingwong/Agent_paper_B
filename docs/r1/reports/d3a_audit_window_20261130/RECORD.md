@@ -158,4 +158,9 @@ finished cleanly.
 
 ## 8. Independent review
 
-Pending — see `REVIEW.md` on the review branch.
+A fresh independent reviewer first reviewed `66c29b28f` and returned **NOT ACCEPTED** (F1: the
+`captures/d3a_a02_driver.log` capture was gitignored and absent; minors F2–F7). All seven were fixed at
+`b42c2483f`; the re-check returned **ACCEPTED WITH MINORS** (F8: stale `captures/projection.stdout`).
+F8 is fixed in this tip (stdout regenerated from the deterministic `as_of_utc = 2026-11-30T11:04:45Z`
+run). The reviewer's `REVIEW.md` and addendum are on
+`compute-20261130-13-d3a-audit-window-review` @ `6cdd7692b9435543767f86bdd24bf7bcb97d1d55`.
