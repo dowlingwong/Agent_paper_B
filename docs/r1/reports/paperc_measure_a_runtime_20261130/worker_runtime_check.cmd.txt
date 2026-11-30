@@ -1,0 +1,3 @@
+command: ssh deepthought 'cd /ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/paper && PATH=/ceph/dwong/r1_prepare_20261025/venv/bin:$PATH AR_HARNESS_ROOT=/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness PYTHONPATH=$PWD python3 -B -c "import json,sys,os; from r1.c3 import audit; r=json.load(sys.stdin); print(json.dumps(audit.worker_runtime(r[\"expected_worker\"], \"python3 -m paperc.incumbent_audits\", os.environ), sort_keys=True))"' < RUNTIME.json > worker_runtime_check.out 2> worker_runtime_check.err
+exit_status: 0
+captured_utc: 2026-11-30T01:18Z

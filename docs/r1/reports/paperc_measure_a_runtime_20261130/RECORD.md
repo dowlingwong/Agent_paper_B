@@ -15,7 +15,7 @@ read or test read was performed.
 |---|---|
 | `runtime_sha256` | `fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f` |
 | `workers` | **16** |
-| Runtime file | `docs/r1/reports/paperc_measure_a_runtime_20261130/RUNTIME.json` (34 lines, 2,664 bytes) |
+| Runtime file | `docs/r1/reports/paperc_measure_a_runtime_20261130/RUNTIME.json` (34 lines, 1,900 bytes) |
 | Runtime file sha256 | same as `runtime_sha256` (the value is the sha256 of the exact committed bytes) |
 | Builder | `build_runtime.py` sha256 `b7232abde4c8a8b8c2424a4dad1e1f235a6901c912ea602944119004a68ee5be` |
 | Builder diagnostics | `build.stderr.txt` sha256 `62a397445e815328461f65b245c53e2e0c8f7eadb33c2fe71463dd178e19c2ad` |
@@ -35,7 +35,7 @@ not of a re-serialisation.
 | Prefix | `/ceph/dwong/r1_prepare_20261025/venv` (not the base prefix; a venv) |
 | Versions | `scikit-learn 1.8.0`, `numpy 2.4.4`, `scipy 1.17.1`, `pandas 3.0.3` |
 | `package_list_sha256` | `a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3` |
-| Basis match | equals the published B.2/e1-replay environment (`docs/r1/reports/b2_audit_20261119/environment.json`: same versions and `package_list_sha256`) |
+| Basis match | equals the published B.2 `worker_runtime` basis (`docs/r1/reports/b2_audit_20261119/environment.json`: same versions and `package_list_sha256 a089bbf1…`). That same B.2 file also carries the e1 canonical package-list hash `c09242ac…`, a different serialisation, not this `worker_runtime` field. |
 
 The probe block is copied verbatim from `r1/c3/audit.worker_runtime` (`r1/c3/audit.py:194-204`); it
 runs through the same `PATH`/`python3` the audit worker will execute. The builder refuses a
@@ -80,7 +80,7 @@ returned exit 0 and reproduced the expected fields exactly (`worker_python
 /ceph/dwong/r1_prepare_20261025/venv/bin/python3`, realpath `…/cpython-3.13.15…/bin/python3.13`,
 prefix, the four versions, `package_list_sha256 a089bbf1…`). Capture:
 `worker_runtime_check.out` sha256 `7d9fa1f38cf06aca2af8ed96c2bc02561de049279198108d8e35655af08e2b02`; stderr `worker_runtime_check.err` sha256 `048e2ba89ae430962e02f5341cf60c694fb7e131cb417790075a56b32ca09992` (only the SSH
-banner). This is the same function the audit calls for every worker record; it does not run an audit.
+banner); the exact command and its `exit_status=0` are in `worker_runtime_check.cmd.txt`. This is the same function the audit calls for every worker record; it does not run an audit.
 
 ## Worker count and co-tenancy
 
@@ -104,7 +104,7 @@ sha256sum RUNTIME.json
 ```
 
 The recorded `build.stderr.txt` carries the resolved `python3`, the realpath and the printed
-`runtime_sha256`; `SHA256SUMS.txt` seals the three files in this directory.
+`runtime_sha256`; `SHA256SUMS.txt` seals the captures and the builder in this directory.
 
 ## Scope, disclosures and what waits
 
