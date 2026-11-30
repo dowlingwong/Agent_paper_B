@@ -240,3 +240,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **22:20:** workers still down; remote jobs alive at 21:20Z (D.3a driver; G.5 breakout audits). Waiting for the author to restart the workers.
 
 **22:50:** workers still down; D.3a driver and G.5 breakout audits alive at 21:49Z. Waiting for the author (worker restart; D.3a audit addendum; C(b) reissue).
+
+**23:20:** no change; workers still down; waiting for the author.
