@@ -10,3 +10,9 @@ note and the B launch row: proposer on Ada card 2 only if no Paper B queue needs
 Mac kept awake (`caffeinate`) for the run; recheck CPU window, root lock, server owner/PID, GPU UUID and lease, server config and hashes, both listeners
 and the endpoint digest at dispatch and after any reconnect; a lost forward is an infrastructure re-attempt of the root. No new credential. Stop the
 server and forwards at the end and record the stop state.
+
+**Update 12:40:** the registry extension is published (`main` `cc6c9bb5`, `paperC/seeds/registry_v1.json` sha256 `e1f57ddd…`). (b) may launch once you confirm,
+in a short receipt: (i) the D.3a terminal-audit window on deepthought (`compute/20261130-13`) is not overlapped and no other Paper B audit needs deepthought's
+CPUs; (ii) Ada card 2 is not needed by D.3a, the P.4 phase-2 label-free preflight or training, A3/A5 fits or D.3b; (iii) the launch environment sets
+`OMP_NUM_THREADS=MKL_NUM_THREADS=OPENBLAS_NUM_THREADS=NUMEXPR_NUM_THREADS=1` for the workers (recorded in the launch receipt; signed code and note unchanged).
+(a) waits for `local/20261130-15` and the re-rendered note.

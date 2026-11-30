@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 12:10 CET, `main` at `449cbb15`
+# State — 30 Nov 2026, 12:40 CET, `main` at `cc6c9bb5`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,7 +128,7 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `449cbb15` (12:10: C(a) STOP verification, deepthought2 runtime, reviews merged) |
+| `main` | `cc6c9bb5` (12:40: C(b) registry extension published, sha256 e1f57ddd) |
 | `coord/compute` | `e5f9df81` (C(a) -11 seal intact, cause thread oversubscription; -12 deepthought2 runtime identical, timing 1.9–4.5 s; G.5 mlgym_fmnist audits-wave1 540/580; D.3a 27/49, 10.75 %, 15.53 GPU-h) |
 | `coord/local` | `f40c7f5e` (idle) |
 | `coord/writer` | `6e0f6888` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
@@ -199,3 +199,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 | C(b) | workers on deepthought (one root at a time, thread-capped); proposer on Ada card 2 via the Mac two-hop (route R1) | prep continues; launch only after `-14` is published and Compute confirms both windows | deepthought: the D.3a terminal-audit window (`compute/20261130-13`) and any other Paper B audit; Ada card 2: any Paper B need — D.3a (card 7 now), the P.4 phase-2 label-free preflight and training, A3/A5 fits, D.3b |
 
 **12:10:** merged C(a) STOP verification + deepthought2 runtime with their reviews (`449cbb15`). **Process slip (again):** the 12:05 merge script's verdict grep was malformed and the merge went ahead before the final verdicts were confirmed; checked immediately after — -12 final re-check ACCEPTED at the merged tip `68c19a65`, -11 re-check ACCEPTED (review branch merged in `449cbb15`). Merges stay valid. Fix: a merge now requires a printed `FINAL VERDICT: ACCEPTED… @ <tip>` line per unit before the merge command runs. `-15` updated: 63-CPU set, 16 workers (Compute's proposal), caps in the runner; C(b) caps via its launch environment (no change to signed bindings). `local/20261130-14` full suite running.
+
+**12:40:** `local/20261130-14` merged (`cc6c9bb5`) after the printed final-verdict gate (ACCEPTED @ d9168997; tip adds only the review), full suite (no new failure beyond the known crosscheck flake, passes alone twice) and Paper C tests (identical base vs merge). C(b) can launch after Compute's window receipt (D.3a audit window, Ada card 2 free of Paper B need, thread caps in the launch env) — `compute/20261130-10` updated.
