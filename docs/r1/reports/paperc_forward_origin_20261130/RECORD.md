@@ -42,8 +42,10 @@ Two checks rule out the obvious alternatives:
 
 Ada has no SSH agent (`ssh-add -l`: “Could not open a connection to your authentication
 agent”). No key was created, copied, read or printed; `authorized_keys` and SSH config
-on both hosts were left untouched. The only forward tested in `compute/20261130-07` was
-the Mac two-hop, and it is not Ada-origin.
+on both hosts were left untouched. `ssh -J` was not exercised because the direct FQDN already
+reached deepthought's authentication stage and failed there; a TCP jump cannot supply a missing
+credential. The only forward tested in `compute/20261130-07` was the Mac two-hop, and it is
+not Ada-origin.
 
 Because the first SSH leg fails, the card's conditional reverse-forward test was **not**
 started. No `ssh -R`, no `llama-server`, no tmux session and no Paper C job was created.
@@ -63,19 +65,20 @@ calls per root. The reviewed runner writes `spec.json`, `events.jsonl`, `ledger.
 one `*.jsonl` journal per audit configuration, `worker_runtime.json`, `result.json`
 and a possible `STOP.json` per root.
 
-`estimate_output.py` builds a representative audit-journal row from the spec's
-`expected_worker` block and the `worker_runtime()` fields (946 bytes), and applies
+`estimate_output.py` builds a representative audit-journal row exactly as the
+guarded-first `measure()` writes it (`expected_worker` nested, plus the seed/result
+and `worker_runtime()` fields; 967 bytes), and applies
 deliberately loose upper bounds: 200 events per root at 16 KiB, 20 ledger rows at
 8 KiB, and 128 KiB of fixed files. With a 4× planning margin:
 
 | Quantity | Value |
 |---|---|
-| Expected output | 45,244,464 B = **43.15 MiB** |
-| Planning bound (4×) | 180,977,856 B = **172.59 MiB** |
+| Expected output | 45,297,384 B = **43.20 MiB** |
+| Planning bound (4×) | 181,189,536 B = **172.80 MiB** |
 | `/work/dwong` free | 4,698,112 KiB = **4.48 GiB** (98 % used) |
 | Expected share of free space | 0.94 % |
-| Bound share of free space | 3.76 % |
-| `/ceph/dwong` free | 355,679,453,184 KiB = **331.25 TiB** (76 % used) |
+| Bound share of free space | 3.77 % |
+| `/ceph` filesystem free (the parent of `/ceph/dwong`; no directory quota is exposed) | 355,679,453,184 KiB = **331.25 TiB** (76 % used) |
 | `/work/dwong` inodes free | 9,394,709 (10 % used) |
 
 **Recommendation:** move `paths.out` from
@@ -105,6 +108,7 @@ Captured in `captures/`:
 |---|---|
 | `01-ada-to-deepthought.txt` | Ada → deepthought direct, first probe |
 | `02-ada-etp-targets.txt` | ETP targets and Ada alias/`ProxyJump` inspection |
+| `03-no-key-inventory.txt` | why no key inventory is committed |
 | `04-exact-reverse.txt` | the card's exact command, rc 255 |
 | `05-stop-state.txt` | Ada/deepthought listener and card state |
 | `06-disk.txt` | `df -Pk` / `df -Pi` on `/work/dwong` and `/ceph/dwong` |
@@ -115,7 +119,15 @@ Captured in `captures/`:
 binds every capture. No label, test or evaluation value was read; no credential file
 was read or written.
 
-## 6. Decided alone
+## 6. Review
+
+Independent review `REVIEW.md` returned **ACCEPTED WITH MINORS** (F1–F9, none
+blocking). F1 (representative row schema), F2 (capture `03` placeholder) and F5
+(hash the spec rather than hardcoding its digest) are applied; F3 (no `ssh -J`
+branch) and F4 (`/ceph` free is filesystem-level) are documented in the text. The
+review's re-check addendum is appended to `REVIEW.md`.
+
+## 7. Decided alone
 
 Ran the reverse probe from Ada rather than only reusing the earlier Mac two-hop; tested
 the `zli538@` and `dwong@` identities; used the draft spec's own population and the

@@ -6,6 +6,7 @@ representative audit-journal row built from the spec's `expected_worker` block
 and the `worker_runtime()` fields the reviewed audit code writes. Event and
 ledger sizes are explicit upper bounds; nothing is run and no data is read.
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -25,9 +26,9 @@ MARGIN_FACTOR = 4  # reported "planning bound" = 4x the expected figure
 
 
 def representative_audit_row(expected_worker: dict) -> bytes:
-    """One audit journal row as written by r1.c3.audit.run_config."""
+    """One guarded-first journal row: expected_worker is nested, as measure() writes it."""
     row = {
-        **expected_worker,
+        "expected_worker": expected_worker,
         "seed": 10901000,
         "success": True,
         "failure": None,
@@ -67,7 +68,7 @@ def main() -> int:
 
     out = {
         "schema": "paperc_measure_b_output_estimate/1",
-        "spec_sha256": "6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982",
+        "spec_sha256": hashlib.sha256(SPEC.read_bytes()).hexdigest(),
         "roots": roots,
         "charged_runs_per_root": lim["charged_candidate_runs_per_root"],
         "audit_rows_per_root": audit_rows_per_root,

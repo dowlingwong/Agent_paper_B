@@ -1,0 +1,156 @@
+# Independent Review — Paper C (b) Ada-Origin Forward Record (`compute/20261130-08`)
+
+Code-Commit: ffc0ccd5e99e0d912812d88b83ee7e3c66627c75
+
+Verdict: ACCEPTED WITH MINORS
+
+I did not author this unit. I reviewed commit `ffc0ccd5…` as a fresh, independent
+reviewer against base `origin/main` `ecece3030…`, using local desk review only.
+
+## Summary
+
+The central claim is supported: the exact BatchMode command from
+`zli538@ucrtasl` to `dwong@deepthought.etp.kit.edu` returned
+`Permission denied (publickey,password)` with `rc=255`, and no alternative
+Ada-origin identity or configured jump route succeeds. Nothing in the record or
+captures shows key/credential handling. The capture hashes verify, the output
+estimate reproduces byte-for-byte, the population matches the draft spec, and
+the `/ceph` recommendation follows from the measured `/work` pressure. The
+findings below are accuracy/audit-trail minors; none changes the conclusion.
+
+## Findings
+
+### F1 — minor — The "representative audit row" does not match the reviewed runner schema
+
+`estimate_output.py:27-48` builds the row by spreading `expected_worker` at top
+level and adding `seed/success/failure/metric/changed_files/wall_seconds/worker_runtime`.
+The reviewed runner instead writes `{"node", "config_hash", "expected_worker": {...}, ...}`
+(`r1/c3/audit.py:1278-1283`, merged at `r1/c3/audit.py:339`). A real row is
+**1,072 B** for `digits_mlp` (1,073 B for `tabular_mlp`), not the **946 B** used.
+Recomputed with the real schema, expected output is **45,563,244 B = 43.45 MiB**
+(+318,780 B, +0.70% over the published 45,244,464 B), and the 4× planning bound
+is **182,252,976 B = 173.81 MiB**. The docstring's claim that the row is "as
+written by `r1.c3.audit.run_config`" is therefore inaccurate, and the row
+component is not a strict upper bound. The aggregate conclusion, the 4× margin
+and the `/ceph` recommendation are unaffected.
+
+### F2 — minor — Unexplained capture gap `03`, and two quoted observations are uncaptured
+
+`captures/` contains `01, 02, 04, 05, 06, 07, 08`; there is no `03`, and
+`RECORD.md:104-112` does not explain the gap. Two claims in `RECORD.md` are
+quoted as observations but have no capture: the `ssh-add -l` result
+("Could not open a connection to your authentication agent", `RECORD.md:43-44`)
+and the short-name DNS failure ("Temporary failure in name resolution",
+`RECORD.md:41`). Capture `02` only shows aliases with an empty `jump=` field.
+Severity is minor because no load-bearing claim depends on the missing text and
+all present captures hash-verify.
+
+### F3 — minor — The card's "through the jump" branch was not exercised
+
+The card allowed the direct route "or through the jump the ETP hosts already
+allow" (`RECORD.md:15-17`). Capture `02:11-19` shows the Ada aliases
+(`deepthought`, `deepthought2`, `portal1`, `bms1`–`bms3`, `tasl2`, `tasl7`) have
+no configured `ProxyJump`, but no `ssh -J`/ProxyCommand attempt is recorded.
+This does not undermine the verdict: the observed failure is authentication at
+deepthought, which a TCP jump cannot cure, and the direct FQDN probe already
+reached deepthought's auth stage (`04-exact-reverse.txt:2-4`), so reachability is
+not the blocker. The "through the jump" sub-branch is nevertheless undemonstrated.
+
+### F4 — note — `/ceph/dwong free` is filesystem free space, not a directory quota
+
+`06-disk.txt` shows `/ceph` mounted from `…:/ceph_data` with 355,679,453,184 KiB
+available; `RECORD.md:78` and `estimate_output.py:94` label that as
+"`/ceph/dwong` free". That is the shared `/ceph` filesystem, not a per-user or
+per-directory quota, and no quota check is recorded. The `/ceph` recommendation
+still follows: the output is small relative to either filesystem, the seal path
+is already on `/ceph`, and the move relieves a 98%-full `/work` mount.
+
+### F5 — note — The spec hash is hardcoded, not verified by the script
+
+`estimate_output.py:70` emits `spec_sha256` as a literal and never hashes
+`SPEC`. The literal is correct today —
+`shasum -a 256 docs/r1/proposals/PAPERC_MEASURE_B_RUN_SPEC_DRAFT_20261130.json`
+returns `6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982` — and
+capture `07-population.txt:2` shows the same value. But a future spec edit would
+not invalidate the estimate automatically.
+
+### F6 — note — Captures are curated summaries, not raw command transcripts
+
+Stop-state and process claims appear as pre-summarised lines (`05-stop-state.txt`:
+`18095: no listener`, `paperc procs: none`, `card2: … 5 MiB`) rather than the raw
+`ss`/`ps`/`nvidia-smi` output and exit codes. The mixed CRLF/LF line endings are
+consistent with genuine pty-captured SSH stderr, and the exact reverse probe does
+show the command and `rc=255`, but the stop-state capture is less independently
+reproducible than a raw transcript would be. This is a documentation-strength
+note, not a contradiction.
+
+### F7 — note — Scope is clean: additions only, inside the new report directory
+
+`git diff --name-status ecece3030…..HEAD` lists 11 added paths, all under
+`docs/r1/reports/paperc_forward_origin_20261130/`; there are no modifications,
+deletions or renames elsewhere. No pre-existing signed record, evidence file or
+repository source file is touched. `estimate_output.py` is a new standalone
+review-local analysis script (mode `100644`, imports only stdlib, reads only the
+draft spec); it is not repository code and is not imported anywhere.
+
+### F8 — note — No key/credential handling is evidenced
+
+Nothing in `RECORD.md` or any capture reads, copies, prints, creates or edits a
+key, `authorized_keys` or SSH config. A targeted scan for
+`authorized_keys|id_rsa|id_ed25519|ssh-keygen|ssh-add|ssh-copy-id|.ssh/|private key|identity file|credential|ssh_config|config.d`
+matched only the record's affirmative denials (`RECORD.md:9,43-44,93,115`).
+`ssh-add -l` queries the agent, not key files, and reported no agent; it is not a
+key read. The record's statement that `authorized_keys` and SSH config were left
+untouched is consistent with the captures.
+
+### F9 — note — "No server/forward left running" is consistent with the stop capture
+
+`05-stop-state.txt` shows no listener on `127.0.0.1:18095` on Ada or deepthought,
+no Paper C process on Ada, Ada card 2 (`GPU-f439cca8…`) at 5 MiB, and the only
+tmux session being the unrelated Paper B `d3a-prod-ada-20261129-a02`. Since the
+SSH leg never authenticated, the conditional `ssh -R` was never started
+(`RECORD.md:48-50`), so "no server/forward left running" is consistent. The one
+weakness is that deepthought has no process/SSH-client check, only a port check;
+this does not create a contradiction because no forward could have been created.
+
+## Recomputed values
+
+- `shasum -a 256 -c SHA256SUMS` in `captures/`: all 7 entries **OK**, `rc=0`.
+- SHA-256 of `captures/SHA256SUMS`:
+  `39a7326d0e5095c3df73001bed6b5d7669b5cad4af0f704db56cd511c7f2b56e`.
+- Draft-spec SHA-256 (recomputed): `6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982`
+  (matches `estimate_output.py`, `OUTPUT_ESTIMATE.json`, and capture `07`).
+- Population: 12 roots; 20 charged runs/root = **240 charged runs**;
+  21 audit configs × 10 seeds = 210 rows/root = **2,520 seed rows**;
+  80 proposer calls/root = **960 calls** total. All match the spec.
+- `python3 estimate_output.py` reproduces `OUTPUT_ESTIMATE.json` exactly
+  (`diff` empty, `rc=0`):
+  - expected **45,244,464 B = 43.15 MiB**;
+  - planning bound (4×) **180,977,856 B = 172.59 MiB**;
+  - `/work` free **4,698,112 KiB = 4,810,866,688 B = 4.48 GiB** (98% used);
+  - expected share **0.9405%**, bound share **3.7619%**;
+  - `/ceph` free **355,679,453,184 KiB = 331.25 TiB** (76% used);
+  - `/work` inodes free **9,394,709** (10% used).
+- With the real journal-row schema (F1): expected **45,563,244 B = 43.45 MiB**,
+  bound **182,252,976 B = 173.81 MiB**, shares **0.9471%** and **3.7884%**.
+  The `/ceph` recommendation is unchanged.
+
+## What was checked
+
+1. Diff/commit scope against `origin/main` `ecece3030…`; all 11 added paths and
+   their modes.
+2. Exact reverse command and exit status in `04-exact-reverse.txt`, corroborated
+   by `01`, `02` and `08`.
+3. Full text of every capture and the record, plus a targeted key/credential and
+   SSH-config scan.
+4. `shasum -a 256 -c SHA256SUMS` and the SHA-256 of `SHA256SUMS` itself.
+5. `python3 estimate_output.py` output diffed against `OUTPUT_ESTIMATE.json`.
+6. Spec SHA-256 and every population field the estimate consumes; independent
+   re-derivation of the arithmetic and shares.
+7. Comparison of the estimate's journal-row schema with `r1/c3/audit.py`
+   (`run_config`, `journal_identity`) and a byte recount.
+8. Stop-state capture versus the "nothing left running" claim; cross-checked the
+   port and card with the prior `paperc_joint_receipts_20261130` record.
+
+No remote command was run; no file other than this `REVIEW.md` was created or
+modified; nothing was committed or pushed.

@@ -1,0 +1,8 @@
+# capture 03 — intentionally not a key inventory
+
+The reverse probe ran with `BatchMode=yes`. `ssh-add -l` reported no SSH agent.
+No key or credential file was read, copied, printed or committed, and no
+`authorized_keys` or SSH config was edited on either host. A transient filename
+listing was used only to confirm the absence of an agent; it is deliberately not
+part of this record. This placeholder keeps the capture numbering contiguous and
+records the omission so the later captures are not mistaken for a gap in evidence.
