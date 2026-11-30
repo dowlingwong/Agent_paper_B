@@ -143,7 +143,18 @@ the STOP record's F2 asked for.
 - No repository code changed, so no `r1/tests` suite applies. Independent review follows.
 - Items 3 and the (b) work remain pending: see §7.
 
-## 7. What happens next
+## 7. Review
+
+**ACCEPTED.** Independent review branch `compute-20261130-12-paperc-a-dt2-runtime-review` @
+`5254b807e76991c746e4069dc04e4e88f7231646`. The first review at `82a607f3` was NOT ACCEPTED for the missing
+raw `captures/timing.out`; the re-check at `a7d5527a` was ACCEPTED WITH MINORS (F8–F11); the final re-check at
+`68c19a656` is ACCEPTED. `REVIEW.md` sha256
+`e9b1198d16f77a1f93cc35bd287f237c5bba6cecb7e1f1dc5c831234ceca24d0`; re-checks
+`b697dc4050abb04b31b6cc673369aeef95fb3db5c9230fdba17fa8ffba3dcf55` and
+`2ceed04a4496fa6a14118232d4d867cdb85ca4503d7a2fe34be36f2cfedc058c`. This §7 is a docs-only addition after the
+final re-check; the evidence content reviewed is `68c19a656`.
+
+## 8. What happens next
 
 1. `local/20261130-15` updates the runner host/worker/affinity/thread checks and re-renders the note; the coordinator
    publishes the re-rendered note and the `R1-PAPERC-MEASURE-A-RELAUNCH` row.
