@@ -42,6 +42,8 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 HARNESS_PIN = "897d83c8efa364ec2fdd37288241cc42e01d7274"
 ENV3_FREEZE = "50238e5a07ca259c0dede08adfc42cc3473d29c222157994b6f284dabe0b9a08"
 SOURCE_BLOCK = "docs/r1/reports/b2_audit_20261119/label_block.jsonl"
+SOURCE_BLOB = "8f517f7abc66df04253f08f90d7459943dec737c"
+GPU_MODEL = "NVIDIA RTX 6000 Ada Generation"
 
 
 def utc() -> str:
@@ -121,6 +123,17 @@ def flip_byte(work: Path, rel: str) -> None:
         raise SystemExit(f"STOP: authority fixture file is empty: {rel}")
     data[0] ^= 1
     path.write_bytes(bytes(data))
+
+
+def synthetic_label_entry(work: Path) -> None:
+    """Point the original label tree entry at a synthetic blob without reading the raw block."""
+    res = subprocess.run(["git", "-C", str(work), "hash-object", "-w", "--stdin"],
+                         input=b"synthetic P.4 tree-entry fixture\n",
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if res.returncode:
+        raise SystemExit(f"STOP: cannot write synthetic tree-entry blob: {res.stderr.decode()[:300]}")
+    blob = res.stdout.decode().strip()
+    git(work, "update-index", "--add", "--cacheinfo", f"100644,{blob},{SOURCE_BLOCK}")
 
 
 def append_plan(work: Path) -> None:
@@ -247,7 +260,8 @@ class Preflight:
             git(work, "config", key, value)
         self.fixture_work = work
 
-    def isolated_case(self, name: str, mutate, message: str) -> tuple[Path, Path]:
+    def isolated_case(self, name: str, mutate, message: str, *,
+                      add_all: bool = True) -> tuple[Path, Path]:
         """Fresh clone of CODE whose isolated origin advances after the clone."""
         workdir = self.cap / "fixture_cases" / name
         workdir.mkdir(parents=True, exist_ok=False)
@@ -261,7 +275,8 @@ class Preflight:
         git(paper, "checkout", "--quiet", "--detach", self.code)
         git(self.fixture_work, "reset", "--quiet", "--hard", self.code)
         mutate(self.fixture_work)
-        git(self.fixture_work, "add", "-A")
+        if add_all:
+            git(self.fixture_work, "add", "-A")
         git(self.fixture_work, "commit", "--quiet", "-m", message)
         mutant = rev(self.fixture_work)
         git(self.fixture_work, "push", "--quiet", "origin", "HEAD:refs/heads/main")
@@ -333,9 +348,18 @@ class Preflight:
         if not freeze.is_file() or sha(freeze) != ENV3_FREEZE:
             raise SystemExit("STOP: Ada env3 freeze does not match the accepted phase-1 receipt")
 
+        if os.uname().nodename != "ucrtasl":
+            raise SystemExit("STOP: this preflight is bound to host ucrtasl")
+        import pwd
+        if pwd.getpwuid(os.getuid()).pw_name != "zli538":
+            raise SystemExit("STOP: this preflight is bound to the zli538 account")
         gpu = gpu_inventory(self.gpu_index)
         if gpu["uuid"] != self.gpu_uuid:
             raise SystemExit(f"STOP: card {self.gpu_index} UUID {gpu['uuid']} != {self.gpu_uuid}")
+        if gpu["name"] != GPU_MODEL:
+            raise SystemExit(f"STOP: card {self.gpu_index} model {gpu['name']} != {GPU_MODEL}")
+        if gpu["memory_used_mib"] > 1024:
+            raise SystemExit(f"STOP: card {self.gpu_index} is not empty: {gpu['memory_used_mib']} MiB used")
         apps = compute_apps()
         on_card = [a for a in apps if a["gpu_uuid"] == self.gpu_uuid]
         if on_card:
@@ -441,25 +465,25 @@ class Preflight:
             raise SystemExit(f"STOP: additions-only PLAN case did not advance exactly the published side: {got_payload}")
         print(f"PASS plan_append published={mutant} tracking={self.code}", flush=True)
 
-        for name, mutate, message, needle in (
+        for name, mutate, message, needle, add_all in (
             ("plan_changed", change_plan_line, "fixture: changed pinned PLAN line",
-             "removed or changed a pinned P.4 PLAN line"),
+             "removed or changed a pinned P.4 PLAN line", True),
             ("classification_changed",
              lambda w: flip_byte(w, "results/r1/evidence/C3_sweep_classification_20261028.json"),
              "fixture: changed classification authority",
-             "differs from evidence authority: results/r1/evidence/C3_sweep_classification_20261028.json"),
+             "differs from evidence authority: results/r1/evidence/C3_sweep_classification_20261028.json", True),
             ("freeze_changed",
              lambda w: flip_byte(w, "docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20261124.md"),
              "fixture: changed signed freeze record",
-             "differs from evidence authority: docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20261124.md"),
+             "differs from evidence authority: docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20261124.md", True),
             ("split_changed", lambda w: flip_byte(w, "r1/c3/splits/c3_p3_split_v2.json"),
              "fixture: changed split authority",
-             "differs from evidence authority: r1/c3/splits/c3_p3_split_v2.json"),
-            ("source_label_changed", lambda w: flip_byte(w, SOURCE_BLOCK),
-             "fixture: changed original source label tree entry",
-             "source label block differs"),
+             "differs from evidence authority: r1/c3/splits/c3_p3_split_v2.json", True),
+            ("source_label_changed", synthetic_label_entry,
+             "fixture: original source label tree entry points at a synthetic object",
+             "source label block differs", False),
         ):
-            paper, mutant = self.isolated_case(name, mutate, message)
+            paper, mutant = self.isolated_case(name, mutate, message, add_all=add_all)
             got = self.call(name, paper, empty_spec)
             self.expect(got, 2, needle)
             print(f"REFUSED {name} rc={got['rc']}", flush=True)
@@ -572,8 +596,8 @@ class Preflight:
 
 
 def source_ok(tree_entry: str | None) -> bool:
-    return isinstance(tree_entry, str) and bool(
-        re.fullmatch(r"100644 blob [0-9a-f]{40}\t" + re.escape(SOURCE_BLOCK), tree_entry.strip()))
+    expected = f"100644 blob {SOURCE_BLOB}\t{SOURCE_BLOCK}"
+    return isinstance(tree_entry, str) and tree_entry.strip() == expected
 
 
 def main(argv=None) -> int:
