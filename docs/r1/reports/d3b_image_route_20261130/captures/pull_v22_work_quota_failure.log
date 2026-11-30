@@ -1,0 +1,6 @@
+INFO:    Converting OCI blobs to SIF format
+INFO:    Starting build...
+INFO:    Fetching OCI image...
+FATAL:   While making image from oci registry: error fetching image to cache: while building SIF from layers: conveyor failed to get: error writing layer: write /work/dwong/d3b_route_20261130/tmp/bundle-temp-1133418105/layout-2345743096/blobs/sha256/72748fd7da9d37795f01a5ebccefbc19660b65316634841ea6917f71c6f44ba01689546355: disk quota exceeded
+PULL_RC=255
+Mon Nov 30 02:08:11 UTC 2026
