@@ -83,8 +83,10 @@ Per-seed journals are in `/ceph/dwong/paperc_measure_a/20261130T0925Z-a01/out/wo
 status and `out/` (including `STOP.json` when written) to
 `/ceph/srv/dwong/paperb/paperc_measure_a/20261130T0925Z-a01` and writes `SHA256SUMS.txt` and
 `SEAL_STATUS.json`. **No re-run, no changed worker count or timeout, no relaxed assertion, no pin
-changed.** The in-flight batch may finish before the process exits (the note allows at most one
-such batch); the STOP is established by the failed seed records above.
+changed.** The in-flight batch may finish before the process exits (the runbook's operator procedure,
+`paperC/docs/PAPERC_MEASURE_A_RUNBOOK_20261127.md` line 59, allows at most one batch to finish
+after the first failure; the signed note itself does not state this allowance); the STOP is
+established by the failed seed records above.
 
 ### Sizing observation
 
