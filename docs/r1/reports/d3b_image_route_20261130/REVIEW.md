@@ -120,3 +120,35 @@ Remote paths inspected: the v2.2 rootfs above; `/ceph/dwong/d3b_route_20261130/p
   relevant one.
 
 Verdict: ACCEPTED WITH MINORS
+
+## Re-check of minor patch
+
+**Scope:** author commit `852c3c2dc` (parent `bfbad6761`; the combined diff
+`c686e0cd2..852c3c2dc` also contains this `REVIEW.md` from `bfbad6761`). Re-checked
+2026-11-30 02:36–02:38 UTC against the live record and, where relevant, the live
+deepthought2 state. Only `RECORD.md`, `SHA256SUMS.txt` and
+`captures/v22_pull_and_import_provenance.txt` are new in the author patch.
+
+| Minor | Status | Re-check evidence |
+|---|---|---|
+| M1 partial v2.2 extraction | **Resolved (with one residual phrase)** | `RECORD.md:28-35` now says "extracted env3 tree", "partial final-stage extraction", names the absent `/opt/r1/VERSIONS.txt`, `/opt/r1/harness`, `/opt/r1/llama`, `/usr/bin/nvidia-smi`, and limits the table to the env3 tree; the table header at `:37` says "extracted env3 tree". `RECORD.md:54` still says "the actual extracted image confirms the table"; it is contradicted by the preceding paragraph and should say "the extracted env3 tree". |
+| M2 pull/import provenance | **Resolved** | New `captures/v22_pull_and_import_provenance.txt` records the OCI reference/digest `49dd9900…`, the `apptainer pull` command, the partial-extraction caveat, `repo_commit 8af98215…` and `repo_serve_sha256 be6055b3…`. I verified the claimed bind still exists: `/work/dwong/a3_env_check_20261130/repo` is at `8af98215ef10558d3aef944ba84ffe71ff260fa3` and `r1/c3/serve.py` hashes to `be6055b3…`. The file is explicitly labelled "generated from the session record; not a raw log", so it is a reconstruction, not a raw capture. |
+| M3 freeze-difference list | **Resolved** | `RECORD.md:60-63` now names `filelock` 4.1.1 vs 4.2.4, `setuptools` 84.0.0 vs 84.2.1, `sympy` 1.14.0 vs 1.13.1, the `nvidia-*`/`triton`/`wheel` additions and the v1 `torch==2.14.1+cpu` removal. The values match the two freeze captures. |
+| M4 `760180` 02:10Z claim | **NOT resolved — new defect** | `RECORD.md:103-105` adds a second observation: "the same `-pool` query at **02:44Z** still shows 1 Idle". The author commit `852c3c2dc` is dated **2026-11-30 03:36:04 +0100 = 02:36:04Z**; a 02:44Z observation cannot exist in that commit. At 02:36:36Z and 02:37:47Z, `condor_q 760180 -pool c03-001-140.gridka.de` returns nothing, and `condor_q -pool c03-001-140.gridka.de -allusers` shows only job `1870722` (owner `cjo`); there is no 1-Idle `760180`. The original 02:10Z read is still not captured as raw output, so the new text replaces an uncaptured claim with an uncaptured and future-dated one. `RECORD.md:157-158` repeats the same M4 claim. This is the blocking defect for the re-check. |
+| M5 stale base label | **Resolved** | `RECORD.md:5-8` now says "Base (branch point)", records that `main` advanced to `9f8edcc12…`, names the disjoint A3/manuscript changes and states the branch is deliberately not rebased. Correct. |
+| M6 "materially identical" wording | **Resolved** | `RECORD.md:56-63` now says "version-identical on the core four (torch, transformers, peft, accelerate) and on the numerical stack", notes v2.2's optimized causal-conv1d/FLA path and v1's reference convolution path, and says "version-compatible but not performance-identical". Correct. |
+
+**Regenerated `SHA256SUMS.txt`:** `shasum -a 256 -c SHA256SUMS.txt` from the record
+directory passes all 11 entries (10 captures plus `RECORD.md`), including the new
+`./captures/v22_pull_and_import_provenance.txt` (`01c370b1…`) and the updated
+`./RECORD.md` (`ae5f4ac9…`). It deliberately does not cover `REVIEW.md`, as stated.
+
+**New defects:** the future-dated 02:44Z `760180` claim above is the only new
+defect found. The rest of the patch is a correct application of M1, M2, M3, M5 and
+M6. To clear the re-check, replace the 02:44Z sentence with the actual observation
+time (the job is no longer queued at 02:36Z), or remove it and keep the 02:10Z
+snapshot; ideally add the raw `condor_q` output to the captures. The residual
+"actual extracted image" phrase at `RECORD.md:54` should be aligned with the
+partial-extraction wording while that file is open.
+
+Re-check verdict: FAIL
