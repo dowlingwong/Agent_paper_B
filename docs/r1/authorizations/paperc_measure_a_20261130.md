@@ -10,11 +10,11 @@ deepthought2 runtime from Compute.
 ```text
 task: local/20261127-19a
 approved: false
-paper_commit: 527c4fabdbc8f47e6e21c4c7ebcc69da4948aba5
+paper_commit: c388646f6f5099690dfd634121c6a5acaf0e6a19
 plan_sha256: 3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
 runtime_sha256: fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
-review_path: docs/r1/reviews/PAPERC_MEASURE_A_DT2_RETRY_REVIEW_20261130.md
-review_sha256: 9f38db3540f348f9826437183987257e4e3cc710e747ab9c995e4601bc65ff7d
+review_path: docs/r1/reviews/PAPERC_MEASURE_A_DT2_CAP_CHECK_REVIEW_20261130.md
+review_sha256: TODO_FINAL_REVIEW_DIGEST
 workers: 16
 signed_by: TODO_COORDINATOR_R1_PAPERC_A_DT2
 ```
@@ -68,7 +68,8 @@ Those checks used the sampled 64-CPU mask before dropping CPU 86. Both
 additional jobs from the a01 diagnosis finished in under 3 s. The timing
 checks did not test 16-way concurrency. The proposal budget remains 600 s. Each worker runs with `OMP_NUM_THREADS`,
 `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `NUMEXPR_NUM_THREADS` set to `1`
-by the runner before it invokes any fresh node subprocess. The original
+by the runner. The runner checks all four values before it starts each
+audit configuration. The original
 Sweep 1 launcher set the first three caps to `1` for both memory modes. The
 retry also caps NumExpr. Exact cross-host metric parity remains unverified.
 
