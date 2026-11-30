@@ -4,18 +4,18 @@ Task `local/20261130-15`. R1-PAPERC-A-DT2 authorizes the resource correction
 for attempt `a02`. The [first authorization](paperc_measure_a_20261127.md)
 and [attempt a01 STOP record](https://github.com/dowlingwong/Agent_paper_B/blob/1746c12a61e9e03b82af3473646bcfd5290830c3/docs/r1/reports/paperc_measure_a_launch_20261130/RECORD.md)
 record the original launch. The retry uses the same replay plan, seeds,
-Sweep 1 harness, audit rules and summary. The key block will bind the
-reviewed executable merge and the deepthought2 runtime from Compute.
+Sweep 1 harness, audit rules and summary. The key block binds the executable merge and the independently reviewed
+deepthought2 runtime from Compute.
 
 ```text
 task: local/20261127-19a
 approved: false
-paper_commit: TODO_REVIEWED_EXECUTABLE_MERGE
+paper_commit: 527c4fabdbc8f47e6e21c4c7ebcc69da4948aba5
 plan_sha256: 3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
-runtime_sha256: TODO_COMPUTE_20261130_12
+runtime_sha256: fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
 review_path: docs/r1/reviews/PAPERC_MEASURE_A_DT2_RETRY_REVIEW_20261130.md
-review_sha256: TODO_REVIEWED_EXECUTABLE_MERGE
-workers: TODO_COMPUTE_20261130_12
+review_sha256: TODO_EXACT_REVIEW_DIGEST
+workers: 16
 signed_by: TODO_COORDINATOR_R1_PAPERC_A_DT2
 ```
 
@@ -58,10 +58,15 @@ The stakes floor is met if the post-first median retained increment is at least
 are descriptive controls. R1-PAPERC-CORE follows the two measurements and the
 remaining relevance checks.
 
-Run on deepthought2 CPUs with the worker count in the key block, on a
-Compute-attested CPU set that leaves ten or more CPUs inside the set after
-allocating the workers. The effective set can contain at most 64 CPUs and the
-worker count can be at most 54. Each worker runs with `OMP_NUM_THREADS`,
+Run 16 workers on deepthought2 on the 63-logical-CPU set in §3 of the
+[independently reviewed Compute attestation](https://github.com/dowlingwong/Agent_paper_B/blob/13aadb0293ab46db86e3331ec54af9d0a22b62b0/docs/r1/reports/paperc_measure_a_dt2_20261130/RECORD.md).
+Re-sample the set at dispatch under Paper B priority, replacing busy CPUs
+as the attestation specifies. Keep a 63-CPU mask and at least ten CPUs in
+reserve inside it. Compute matched the original runtime digest and timed six
+plan-first jobs sequentially under the thread caps at 0.7222–33.5363 s.
+Those checks used the sampled 64-CPU mask before dropping CPU 86. Both
+additional jobs from the a01 diagnosis finished in under 3 s. The timing
+checks did not test 16-way concurrency. The proposal budget remains 600 s. Each worker runs with `OMP_NUM_THREADS`,
 `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `NUMEXPR_NUM_THREADS` set to `1`
 by the runner before it invokes any fresh node subprocess. The original
 Sweep 1 launcher set the first three caps to `1` for both memory modes. The
