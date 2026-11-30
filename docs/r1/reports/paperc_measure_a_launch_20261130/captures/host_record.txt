@@ -1,0 +1,20 @@
+attempt=20261130T0925Z-a01
+start_utc=2026-11-30T09:03:29Z
+host=deepthought
+paper_head=9f8edcc12a313fba89b58c31ead4b6b34982ff72
+published_head=cf4ed93bd8f88d50734a1b7564c22ec45c8a9e47
+published_origin_main=cf4ed93bd8f88d50734a1b7564c22ec45c8a9e47
+harness_head=6adf3859de66c4814fcf376eed59880fbd8eeaf7
+plan_sha256=3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
+runtime_sha256=fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
+nproc=40
+affinity=40
+uptime= 10:03:29 up 103 days,  3:22,  5 users,  load average: 0.75, 0.87, 0.60
+              total        used        free      shared  buff/cache   available
+Mem:            503          38         353           4         111         457
+/dev/mapper/rhel_deepthought-root                                      463379392     385234012     78145380      84% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 1429404282880 1073746407424 355657875456      76% /ceph
+/dev/mapper/rhel_deepthought-root                                  158222376 1870228 156352148    2% /
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data 213678218       -         -     - /ceph
+paper_status=[]
+harness_status=[]

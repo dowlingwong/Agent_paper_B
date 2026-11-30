@@ -1,0 +1,14 @@
+node	mode	roots	edges
+digits_mlp	append_only_summary	18	126
+digits_mlp	none	18	45
+openml_credit_approval	append_only_summary	18	49
+openml_credit_approval	none	18	19
+openml_ionosphere	append_only_summary	18	41
+openml_ionosphere	none	18	20
+tabular_mlp	append_only_summary	18	122
+tabular_mlp	none	18	30
+total_roots 144 total_edges 452
+unique_jobs 496
+seed_executions 4960
+seed_blocks 72 first 10900000 10900009 last 10900710 10900719
+schema paperc_incumbent_audits/1 harness 6adf3859de66c4814fcf376eed59880fbd8eeaf7 c1_sha256 3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310
