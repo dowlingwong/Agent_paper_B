@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 14:25 CET, `main` at `bcc787b3e`
+# State — 30 Nov 2026, 14:55 CET, `main` at `09c327977`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,9 +128,9 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `bcc787b3e` (14:25: P.4 phase-2 test skip) |
-| `coord/compute` | `079a688e` (C(a) a02 PASS rc 0, 4,960/4,960, seal 506/506; G.5 mlgym_fmnist wave2 sealed, audits-wave2 running; D.3a 30/49) |
-| `coord/local` | `19202e44` (-20 merged; -19 held for the author; idle) |
+| `main` | `09c327977` (14:55: P.4 phase-2 early label-free preflight PASS) |
+| `coord/compute` | `9ab9093b` (P.4 phase-2 early preflight PASS 14/14 on Ada card 2; G.5 fmnist audits-wave2 294/880; D.3a 34/49) |
+| `coord/local` | `449d204d` (idle; queue reconciled) |
 | `coord/writer` | `0752da86` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
@@ -213,3 +213,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **14:00:** **C(a) measurement complete** (a02: 16 min 7 s on deepthought2, 4,960/4,960 audits, no STOP, seal verified; record merged `957f4fe73`) — its readout feeds R1-PAPERC-CORE together with C(b). `local/20261130-19` C(b) reissue (new spec `355758cc…`, original note archived) is **held unmerged**: merging would put `approved: false` at the runner's fixed note path; it is published in one step with `approved: true` once the author approves the reissue (AUTHOR.md). Next: card Compute's P.4 phase-2 label-free Ada preflight.
 
 **14:25:** `local/20261130-20` merged (`bcc787b3e`). Compute pushed `compute-20261130-16-p4-p2-labelfree` @ `7df0caf2` (P.4 phase-2 label-free preflight), not yet reported/reviewed. Local idle: its remaining cards wait on G.5 → release → arms, or on the author's C(b) reissue approval.
+
+**14:55:** P.4 phase-2 early label-free preflight PASS merged (`09c327977`). Everything P.4 phase 2 can do before G.5 is done: data path, per-suite logging, early preflight. Remaining: G.5 completion → T1 release → final preflight at the launch commit → P.4 phase-2 note + author signature (≈535 GPU-h). D.3a 34/49 — audit window still ~20:46–22:46Z start. Author item open: C(b) reissue.
