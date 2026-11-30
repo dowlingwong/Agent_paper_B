@@ -251,3 +251,82 @@ only because the manifest cannot verify itself and F1's "exact" row model is
 still missing two runner fields. After removing the self-hash line and adding
 `node`/`config_hash`, re-run `shasum -a 256 -c` and `estimate_output.py`; the
 expected manifest digest will have to be recomputed and published separately.
+
+## Final re-check
+
+Commit checked: `a7e50a84d3fe1c7f0da7365be2c569c8b5fb8b8f`
+(parent `fcfbe63fb7e0b6728b3040ee76c688d61480c828`).
+
+Final-Verdict: ACCEPTED
+
+This is the final verdict for the unit. It supersedes both the header
+`ACCEPTED WITH MINORS` and the intermediate `NOT ACCEPTED` in the `## Re-check`
+section above, which remain as the record of the `ffc0ccd5` and `fcfbe63`
+states respectively.
+
+### R1 resolved — the manifest verifies
+
+Run from `captures/`, `shasum -a 256 -c SHA256SUMS` returns **8/8 `OK`, `rc=0`**:
+
+```text
+01-ada-to-deepthought.txt: OK
+02-ada-etp-targets.txt: OK
+03-no-key-inventory.txt: OK
+04-exact-reverse.txt: OK
+05-stop-state.txt: OK
+06-disk.txt: OK
+07-population.txt: OK
+08-reverse-identities.txt: OK
+```
+
+Note on invocation: the manifest lists bare filenames, so it must be checked
+from its own directory. Invoking the literal `shasum -a 256 -c captures/SHA256SUMS`
+from the report directory (or repo root) resolves the entries against the wrong
+cwd and reports them unreadable. This is normal checksum-file behavior, not a
+content defect; `(cd captures && shasum -a 256 -c SHA256SUMS)` is the portable form.
+
+`SHA256SUMS` now contains exactly the eight capture lines; the self-referential
+entry is gone, and `RECORD.md:118-121` correctly explains that a file cannot hold
+its own final digest. The SHA-256 of the committed `captures/SHA256SUMS` is
+`b7ce1441dd0e85d7f78bbb72e598a1457738f51435f9bac3c968850c823dcd9c`,
+matching the value published by the lead and in this review rather than inside
+the manifest.
+
+### R2 resolved — the row bound and wording are now correct
+
+`estimate_output.py` models a 1,029 B row and takes
+`max(model, AUDIT_ROW_BYTES_MEASURED)` with the measured **1,073 B** upper bound
+(`estimate_output.py:25,68-69`). `python3 estimate_output.py` reproduces the
+committed `OUTPUT_ESTIMATE.json` exactly (`diff` empty, `rc=0`), giving:
+
+- `audit_journal_row_bytes`: **1,073**
+- expected **45,564,504 B = 43.45 MiB**
+- 4× planning bound **182,258,016 B = 173.81 MiB**
+- expected share **0.9471 %**, bound share **3.7885 %**
+- `spec_sha256` **`6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982`**
+  (computed, matches the spec)
+
+The arithmetic re-derives correctly: `(210 × 1,073) + 200×16,384 + 20×8,192 +
+128×1,024 = 3,797,042 B/root × 12 = 45,564,504 B`. `RECORD.md:68-70` no longer
+claims 967 B is exact; it states the 1,029 B model and the 1,073 B measured bound.
+This is conservative for both the `digits_mlp` (1,072 B) and `tabular_mlp`
+(1,073 B) row variants.
+
+### Remaining findings
+
+None blocking. The earlier non-blocking notes still stand and need no action:
+F2's "transient filename listing" wording is imprecise (no key content is shown),
+F4 records `/ceph` free space as filesystem-level, and F6 notes that the
+stop-state capture is a curated summary rather than raw command output. The
+substantive forward-origin conclusion, the no-key-handling position and the
+`/ceph` recommendation are unchanged.
+
+### Scope
+
+`git diff --name-status ecece3030…..a7e50a84…` lists 13 additions, all under
+`docs/r1/reports/paperc_forward_origin_20261130/`; no file outside the report
+directory is modified, deleted or renamed, and no signed/evidence/repository
+code file is touched.
+
+No remote command was run; only this `REVIEW.md` was modified in the worktree;
+nothing was committed or pushed.
