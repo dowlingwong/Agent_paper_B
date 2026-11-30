@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 10:45 CET, `main` at `cf4ed93b`
+# State — 30 Nov 2026, 10:55 CET, `main` at `61f6f872`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -128,7 +128,7 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 
 | Ref | Last reconciled / inspected |
 |---|---|
-| `main` | `cf4ed93b` (10:20: Paper C (a)/(b) signed notes + launch rows) |
+| `main` | `61f6f872` (10:55: R1-PAPERC-A-DT2) |
 | `coord/compute` | `60483074` (G.5 mlgym_fmnist campaigns-wave1 sealed, audits-wave1 launched; D.3a a02 23/49, 10.80 %, 13.42 GPU-h) |
 | `coord/local` | `f40c7f5e` (idle) |
 | `coord/writer` | `fe1aee5b` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
@@ -178,3 +178,5 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **10:20 — author signed Paper C (a)(b), (b) route R1.** Published `cf4ed93b`: `paperc_measure_a_20261127.md` sha256 `f812aa61…`, `paperc_measure_b_20261127.md` `71888e00…` (only approved/signed_by changed from the reviewed drafts), rows R1-PAPERC-MEASURE-A-LAUNCH / -B-LAUNCH. (a) → `compute/20261130-10` launch now (Paper B priority). (b) blocked on the registry extension: `paperC/seeds/registry_v1.json` is generated (`test_seeds.py:27`), so `local/20261130-14` makes `seeds.py` emit the block with exact sha256 `e1f57ddd…` (reproduced by the coordinator), review, then compute launches (b).
 
 **10:45 — STOP: Paper C (a) attempt `20261130T0925Z-a01`.** 16 workers without thread limits drove deepthought to load 133 on 40 CPUs (each `train.py` 650–900 % CPU); three digits_mlp runs hit the 600 s worker limit (`success=False`); the runner raised `invalid or incomplete audit` and ended rc=1 at 09:40:14Z, sealed 09:40:15Z. The coordinator (author approved "Stop now") sent SIGTERM to the run's own remaining processes at ~09:40Z; the run had already raised (the coordinator's earlier statement that it would continue for hours was wrong: the runner raises at the first bad result). Co-tenants on deepthought were slowed for ~20 min (resource incident). Load back to ~20. Owner Compute: `compute/20261130-11` (seal check, STOP record, diagnosis, fix proposal; no relaunch). Relaunch needs a reviewed fix and, if the fix changes what the note binds, a re-render and a new author signature. (b) is unaffected (still waits on `local/20261130-14`), but the same thread-limit question applies to its workers → included in the diagnosis.
+
+**10:55:** author decision R1-PAPERC-A-DT2 published (`61f6f872`): (a) retry on deepthought2 (128 cores, load ~7, `/ceph` venv visible), < 64 cores, one thread per worker. Cards: `local/20261130-15` (runner host/worker/affinity checks, thread caps in the runner, new note `paperc_measure_a_20261130.md` + row R1-PAPERC-MEASURE-A-RELAUNCH, review) and `compute/20261130-12` (deepthought2 runtime attestation + timing, then relaunch a02 after publication).

@@ -7,7 +7,6 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 | Item | Recommendation | The reply that decides | Blocks |
 |---|---|---|---|
-| **Result: Paper C (a) STOP** (30 Nov, attempt `20261130T0925Z-a01`): CPU oversubscription (16 workers × multi-threaded `train.py`, load 133/40) → three 600 s worker timeouts → the runner stopped on an invalid audit and sealed. You approved stopping the leftover processes. A launch defect, not a measurement result | Nothing now. Compute diagnoses and proposes a fix (`compute/20261130-11`); I bring you the relaunch decision, with a re-signature only if the fix changes what the note binds | — | Paper C (a) |
 | **D.3b sidecar deployment route and fallback reading** (rev 7 §13 item 16 + §6; sheet `sheets/D3B_SIDECAR_ROUTE_FALLBACK_SHEET_20261130.md`). Needed before the D.3b label-free smoke, i.e. before the arms freeze; not blocking today | Q1 = A: sidecar on the Ada direct route in the P.4 venv A5 is trained in, same job as the proposer. Q2: transport loss is an infrastructure re-attempt under rev 7 §3.1; reply-level faults take the fallback and count toward the unchanged 1 % STOP | D.3b sidecar：Q1 = A（Ada 直连、P.4 venv、同作业），Q2 按推荐（传输丢失按 §3.1，回复级失败走 fallback 计入 1%） | D.3b smoke (after freeze) |
 | Roles row: design agent; E-INT census choice (Codex commits on `main`, no PLAN row) | Defer until G.5 is signed; then one row for the roles (coordinator, writer, design, local, compute) and one for the census | — | Paper C; design-agent tasks |
 | S9: how an expansion node joins the frozen eight-node split | Sheet due from the local worker (`local/20261126-04`) | — | The G.5 addendum for expansion nodes |
@@ -17,3 +16,5 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 - Closed 30 Nov 03:25: SOUL minors adopted and published (`4facbb96`); E-INT stops at the calibration result (R1-PAPERC-30NOV-DECISIONS).
 
 - Closed 30 Nov 10:20: Paper C (a)(b) signed with (b) route R1; published at `cf4ed93b` (R1-PAPERC-MEASURE-A-LAUNCH / -B-LAUNCH).
+
+- 30 Nov 10:55: (a) STOP handled by R1-PAPERC-A-DT2 (retry on deepthought2, < 64 cores); the re-rendered note will cite that decision as its signature.
