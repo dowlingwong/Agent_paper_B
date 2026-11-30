@@ -1,0 +1,10 @@
+c577cd8fa2dde81354b6bc439d00d5f47b3e5a31
+Python 3.12.8, pytest 9.2.0, NumPy 2.4.4, SciPy 1.17.1
+9bb416805175149eb87b71f28d77530572aa4bce
+259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af  docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+62a13172b028b315c92719da5fed184f0bbaa23739d44971259fcc07d9f9f6d2  r1/c3/d3_verify_namespaces.py
+e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb  r1/c3/d3_analysis.py
+704b599d17fa7241e75324f4a179cf09aae5ec280fcdda4f39dc7746c43f5229  r1/tests/test_d3_analysis.py
+{"checked_budget_indexes": [1, 80], "max_seed": 20801, "min_seed": 20010, "seed_count": 160, "verdict": "PASS", "verify_runs": 2, "verify_seed_base": 20000}
+.....................................................  [100%]
+53 passed, 18 subtests passed in 4.33s
