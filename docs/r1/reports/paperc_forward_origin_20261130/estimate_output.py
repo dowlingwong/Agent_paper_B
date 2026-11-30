@@ -22,12 +22,20 @@ EVENT_BYTES = 16 * 1024
 LEDGER_ROWS_PER_ROOT = 20
 LEDGER_ROW_BYTES = 8 * 1024
 FIXED_FILES_PER_ROOT = 128 * 1024  # spec, worker_runtime, result, STOP margin
+AUDIT_ROW_BYTES_MEASURED = 1073  # real audited row upper bound (tabular_mlp)
 MARGIN_FACTOR = 4  # reported "planning bound" = 4x the expected figure
 
 
 def representative_audit_row(expected_worker: dict) -> bytes:
-    """One guarded-first journal row: expected_worker is nested, as measure() writes it."""
+    """Conservative journal-row model.
+
+    Guarded-first measure() currently writes only the nested `expected_worker`; the
+    parallel audit path also writes `node` and `config_hash`. Including both here
+    overstates the row slightly and keeps the estimate safe for either path.
+    """
     row = {
+        "node": "tabular_mlp",
+        "config_hash": "0" * 20,
         "expected_worker": expected_worker,
         "seed": 10901000,
         "success": True,
@@ -55,7 +63,8 @@ def main() -> int:
     lim = spec["limits"]
     audit_rows_per_root = (lim["max_unique_audit_configurations_per_root"]
                            * lim["audit_seeds_per_root_configuration"])
-    audit_row = len(representative_audit_row(spec["expected_worker"]))
+    audit_row = max(len(representative_audit_row(spec["expected_worker"])),
+                    AUDIT_ROW_BYTES_MEASURED)
 
     expected_per_root = (
         audit_rows_per_root * audit_row

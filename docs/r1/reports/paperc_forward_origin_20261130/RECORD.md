@@ -65,19 +65,19 @@ calls per root. The reviewed runner writes `spec.json`, `events.jsonl`, `ledger.
 one `*.jsonl` journal per audit configuration, `worker_runtime.json`, `result.json`
 and a possible `STOP.json` per root.
 
-`estimate_output.py` builds a representative audit-journal row exactly as the
-guarded-first `measure()` writes it (`expected_worker` nested, plus the seed/result
-and `worker_runtime()` fields; 967 bytes), and applies
-deliberately loose upper bounds: 200 events per root at 16 KiB, 20 ledger rows at
-8 KiB, and 128 KiB of fixed files. With a 4× planning margin:
+`estimate_output.py` builds a representative audit-journal row (`expected_worker`
+nested, plus the seed/result and `worker_runtime()` fields; the model is 1,029 B)
+and uses the larger **1,073 B** measured upper bound of a real audited row. It then
+applies deliberately loose upper bounds: 200 events per root at 16 KiB, 20 ledger
+rows at 8 KiB, and 128 KiB of fixed files. With a 4× planning margin:
 
 | Quantity | Value |
 |---|---|
-| Expected output | 45,297,384 B = **43.20 MiB** |
-| Planning bound (4×) | 181,189,536 B = **172.80 MiB** |
+| Expected output | 45,564,504 B = **43.45 MiB** |
+| Planning bound (4×) | 182,258,016 B = **173.81 MiB** |
 | `/work/dwong` free | 4,698,112 KiB = **4.48 GiB** (98 % used) |
-| Expected share of free space | 0.94 % |
-| Bound share of free space | 3.77 % |
+| Expected share of free space | 0.9471 % |
+| Bound share of free space | 3.7885 % |
 | `/ceph` filesystem free (the parent of `/ceph/dwong`; no directory quota is exposed) | 355,679,453,184 KiB = **331.25 TiB** (76 % used) |
 | `/work/dwong` inodes free | 9,394,709 (10 % used) |
 
@@ -116,14 +116,18 @@ Captured in `captures/`:
 | `08-reverse-identities.txt` | `zli538@` and `dwong@` reverse identities |
 
 `OUTPUT_ESTIMATE.json` is the output of `estimate_output.py`. `captures/SHA256SUMS`
-binds every capture. No label, test or evaluation value was read; no credential file
+binds the eight captures only; it deliberately does not contain a line for itself
+(a file cannot hold its own final digest). Its own SHA-256 is published in
+`REVIEW.md`. No label, test or evaluation value was read; no credential file
 was read or written.
 
 ## 6. Review
 
 Independent review `REVIEW.md` returned **ACCEPTED WITH MINORS** (F1–F9, none
-blocking). F1 (representative row schema), F2 (capture `03` placeholder) and F5
-(hash the spec rather than hardcoding its digest) are applied; F3 (no `ssh -J`
+blocking). F1 (representative row schema: the estimate now uses the 1,073 B measured
+upper bound), F2 (capture `03` placeholder) and F5 (hash the spec rather than
+hardcoding its digest) are applied; the first re-check's self-referential
+`SHA256SUMS` line was removed; F3 (no `ssh -J`
 branch) and F4 (`/ceph` free is filesystem-level) are documented in the text. The
 review's re-check addendum is appended to `REVIEW.md`.
 

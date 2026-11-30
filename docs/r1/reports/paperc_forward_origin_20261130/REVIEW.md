@@ -154,3 +154,100 @@ this does not create a contradiction because no forward could have been created.
 
 No remote command was run; no file other than this `REVIEW.md` was created or
 modified; nothing was committed or pushed.
+
+## Re-check
+
+Code-Commit re-checked: `fcfbe63fb7e0b6728b3040ee76c688d61480c828`
+(parent `ffc0ccd5e99e0d912812d88b83ee7e3c66627c75`).
+
+**Final verdict (supersedes the header verdict above): NOT ACCEPTED.**
+
+The substantive conclusion of the unit is still supported and the scientific
+claims are untouched, but the re-check was asked to confirm that the capture
+manifest verifies, and it does not. This requires one mechanical fix and one
+correction before acceptance.
+
+### R1 — blocking — `captures/SHA256SUMS` fails its own verification
+
+The reworked manifest now contains a ninth entry that asserts a hash for the
+manifest itself:
+
+```text
+b7ce1441dd0e85d7f78bbb72e598a1457738f51435f9bac3c968850c823dcd9c  SHA256SUMS
+```
+
+`shasum -a 256 -c captures/SHA256SUMS` returns:
+
+```text
+01-ada-to-deepthought.txt: OK
+02-ada-etp-targets.txt: OK
+03-no-key-inventory.txt: OK
+04-exact-reverse.txt: OK
+05-stop-state.txt: OK
+06-disk.txt: OK
+07-population.txt: OK
+08-reverse-identities.txt: OK
+SHA256SUMS: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+rc=1
+```
+
+The listed `b7ce1441…` is the hash of the first eight lines only (verified by
+hashing `head -8 SHA256SUMS`), i.e. it is stale by construction: a file cannot
+contain its own final hash. The **actual** SHA-256 of the committed
+`captures/SHA256SUMS` is
+`1098a19e692b82fc31f40f13a5a6c080151a2860ccc14b6c5643b80cc95f80fe`.
+All eight capture entries verify. Required fix: remove the self-referential
+ninth line (bind the captures only, as in the original manifest) and, if a
+manifest digest is wanted, publish it outside the file it hashes.
+
+### R2 — minor — F1 is only half applied; the row is still not the journal row
+
+`estimate_output.py:28-49` now nests `expected_worker`, but still omits the
+runner's `node` and `config_hash` fields. The reviewed runner writes
+`{"node", "config_hash", "expected_worker": {...}, ...}`
+(`r1/c3/audit.py:1276-1283`, merged at `r1/c3/audit.py:339`). The estimated row
+is **967 B**; a real row is **1,072 B** for `digits_mlp` and **1,073 B** for
+`tabular_mlp`. `RECORD.md:68-70` and the script docstring claim the row is
+"exactly as the guarded-first `measure()` writes it", which is not true.
+Published values are **45,297,384 B = 43.20 MiB** and bound
+**181,189,536 B = 172.80 MiB** (shares 0.9416% / 3.7663%). With `node` and
+`config_hash` included, the correct figures are approximately
+**45,561,984–45,563,244 B = 43.45 MiB** and bound
+**182,247,936–182,252,976 B = 173.81 MiB** (shares ≈0.9471% / ≈3.7884%).
+The 0.6% difference does not change the `/ceph` recommendation, but F1 is not
+resolved and the "exactly" wording should be corrected.
+
+### Confirmed resolved / still clean
+
+- **F5 resolved.** `spec_sha256` is now computed with
+  `hashlib.sha256(SPEC.read_bytes()).hexdigest()` (`estimate_output.py:71`);
+  it equals `6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982`,
+  matching the actual spec file.
+- **F2 resolved, with a wording note.** `captures/03-no-key-inventory.txt` now
+  exists, is listed, and hashes OK (`a19231a2…`). Its sentence "a transient
+  filename listing was used only to confirm the absence of an agent" is
+  imprecise: a filename listing cannot demonstrate agent absence, and the
+  action itself is deliberately uncaptured; `ssh-add -l` is the relevant check.
+  No key content is shown, so this is not a key-handling contradiction.
+- **F3/F4 resolved as documentation.** `RECORD.md:45-47` now states why no
+  `ssh -J` branch was run (direct FQDN reached deepthought auth; a TCP jump
+  cannot supply a credential), and the table now labels the `/ceph` figure as
+  filesystem-level free space with no directory quota exposed. Both are
+  accurate and sufficient.
+- **Estimate reproduction.** `python3 estimate_output.py` reproduces the
+  committed `OUTPUT_ESTIMATE.json` exactly (`diff` empty, `rc=0`), giving the
+  published expected **45,297,384 B / 43.20 MiB**, bound
+  **181,189,536 B / 172.80 MiB**, with row size 967 B.
+- **Scope.** `git diff --name-status ecece3030…..fcfbe63…` lists 13 additions,
+  all under `docs/r1/reports/paperc_forward_origin_20261130/`; no file outside
+  the report directory is modified, deleted or renamed.
+
+### Re-check bottom line
+
+The forward-origin conclusion, the no-key-handling position and the `/ceph`
+recommendation remain accepted in substance. Acceptance at `fcfbe63` is held
+only because the manifest cannot verify itself and F1's "exact" row model is
+still missing two runner fields. After removing the self-hash line and adding
+`node`/`config_hash`, re-run `shasum -a 256 -c` and `estimate_output.py`; the
+expected manifest digest will have to be recomputed and published separately.
