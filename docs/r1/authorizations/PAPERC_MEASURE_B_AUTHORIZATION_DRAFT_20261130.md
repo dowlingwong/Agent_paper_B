@@ -4,18 +4,20 @@ Task `local/20261130-13`. Desk base `9f8edcc12a313fba89b58c31ead4b6b34982ff72`.
 Scope follows R1-PAPERC-MEASURE-FIRST (b), R1-PAPERC-ROWS-CONFIRMED and the
 [reviewed runbook](../../../paperC/docs/PAPERC_MEASURE_B_RUNBOOK_20261127.md).
 R1-PAPERC-30NOV-DECISIONS binds the Track X proposer with thinking off.
-The [candidate run spec](../proposals/PAPERC_MEASURE_B_RUN_SPEC_DRAFT_20261130.json)
-has SHA-256 `6693e6c42fd1a469fcb5a43a8636d1feb6ffb1352f0b3292ae7d49f08b68d982`.
-The exact live route receipt, final spec bytes and common-commit review are pending.
+The [bound draft spec](../proposals/PAPERC_MEASURE_B_RUN_SPEC_DRAFT_20261130.json)
+has SHA-256 `695f627565159a4eae61bbd4123e78d4c2cd71ab573bf41ba3712b45bec5e39d`. The
+[Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/b6fe9ca3537ac54fe935d88bb507f6c3e70482fe/docs/r1/reports/paperc_joint_receipts_20261130/RECEIPT.md)
+has SHA-256 `b88cb63352cbde2241593f1657fcab49a45ff8cbbf515f0a6d77a5a33615ce4e`. The key block binds the
+independent joint review of the drafts and their common executable pin.
 
 ```text
 task: local/20261127-19b
 approved: false
 paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
-spec_sha256: <pending: reviewed bound run spec>
+spec_sha256: 695f627565159a4eae61bbd4123e78d4c2cd71ab573bf41ba3712b45bec5e39d
 proposer: llamacpp/gemma4_31b
-review_path: <pending: joint tier-E review at paper_commit>
-review_sha256: <pending: joint tier-E review at paper_commit>
+review_path: docs/r1/reviews/PAPERC_MEASURE_JOINT_BINDING_REVIEW_20261130.md
+review_sha256: 7acd61c221eb77c54e798963e2ac301bf92eeee82c680961f5fe974354606bd0
 signed_by: <pending: author>
 ```
 
@@ -43,19 +45,40 @@ root at 20 charged candidate runs, 80 proposer calls and 40 raw proposal indices
 The population bounds are 12 starts, 240 candidate-run charges, 960 proposer
 calls and at most 2,520 fresh seed executions (21 distinct configurations per
 root × 10 seeds × 12 roots). The CPU workers run on deepthought, at most 16
-with at least ten of forty logical CPUs free. Use a dedicated spare RTX 6000 Ada
-card on `ucrtasl` as `zli538`, with a private deepthought loopback forward
-to the job-owned Ada loopback server. Compute compares the live dispatch and
-leases for G.5, D.3a/D.3b, P.4 and arms work against the proposed CPU and GPU
-window. Admit the measurement only when the resources are spare for that
-window. If Paper B needs them, wait without preempting another job. Bind the
-observed device UUID, lease, process and ports, GGUF, server binary and argv,
-thinking-off and per-call cache behavior in the reviewed route receipt.
-Bind the worker fingerprint and published registry SHA-256 in the spec too.
-The earlier Sweep 1 4,660-run, 16-worker B.2 receipt gives about 4 worker-slot
-hours as an upper-population planning estimate for 2,772 evaluations at the same
-throughput. It excludes proposer latency and staging. Compute must confirm
-the scratch and output estimates, free space, worker count and lease.
+with at least ten of forty logical CPUs free and one active root. Compute
+checks live Paper B dispatch, the job journal, CPU affinity and occupancy, and
+the proposed Ada lease for G.5, D.3a/D.3b, P.4 and arms work before dispatch.
+Reserve both resources only for a spare window. Use one shared
+`/tmp/paperc_measure_b.roots.lock` on deepthought for the entire serial roster
+and stage no simultaneous measurement (a) in that CPU window.
+
+The reviewed label-free test used Ada card 2 on `ucrtasl` as `zli538`, UUID
+`GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`, lease
+`/data1/zli538/r1_locks/gpu2.lock` and loopback port 18095. The spec binds
+the GGUF, launcher and server settings. The receipt binds the exact argv and
+loaded-library manifest (SHA-256
+`d3f0232b356d8bfa0dafaff69e3c8e808f7d6c0ab8ec7f5b2312702961b06930`).
+Two equal toy replies with an explicit seed checked determinism and
+`cache_prompt=false`. Compute separately verified the D26 seed formula in
+the pinned harness. The test server and its forward have stopped.
+
+The launch row must record the accepted private loopback route and its owner.
+Compute demonstrated a Mac-owned two-hop forward. Direct forwarding
+originating on deepthought failed SSH authentication. The coordinator obtains
+the route disposition before publishing the launch row. Any new credential
+requires author approval. At dispatch and after any reconnect, Compute
+rechecks the CPU window, root lock, server owner and PID, GPU UUID and lease,
+server configuration and hashes, both loopback listeners and endpoint behavior.
+Use `LLAMACPP_BASE_URL=http://127.0.0.1:18095/v1` and verify thinking is off.
+
+The 4,660-run Sweep 1 B.2 receipt suggests about four worker-slot hours for
+the upper population of 2,520 fresh evaluations, before proposer latency and
+staging. Use `/ceph/dwong` for output and `/ceph/srv/dwong/paperb` for seals.
+The receipt recorded 331.25 TiB free on `/ceph` and 73.24 GiB free on `/tmp`.
+Compute confirms space, inode availability where reported, and fresh paths
+before dispatch. The spec lists the attempt identifier and per-root path
+patterns. Create only the common parents before invoking the runner, which
+creates each root's fresh output and scratch directories.
 
 For each root, seal the spec, start record, first comparison, ledger and events,
 kept-edit replay, terminal snapshot, runtime fingerprints, counts and matched
@@ -68,7 +91,8 @@ informs the later R1-PAPERC-CORE decision.
 After the coordinator publishes the registry extension and
 `docs/r1/authorizations/paperc_measure_b_20261127.md` with its exact digest in
 R1-PAPERC-MEASURE-B-LAUNCH, verify published refs and run from the clean reviewed
-code checkout using a fresh attempt path per root.
+code checkout using the bound, fresh attempt paths. The serial roster lock
+must be held across all root invocations.
 
 ```sh
 PYTHONPATH=paperC/src python -m paperc.guarded_first_accept --paper "$PAPER" \

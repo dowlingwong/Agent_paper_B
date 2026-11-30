@@ -3,8 +3,9 @@
 Task `local/20261130-13`. Desk base `9f8edcc12a313fba89b58c31ead4b6b34982ff72`.
 Scope follows R1-PAPERC-MEASURE-FIRST (a), R1-PAPERC-ROWS-CONFIRMED and the
 [reviewed runbook](../../../paperC/docs/PAPERC_MEASURE_A_RUNBOOK_20261127.md).
-Joint draft under R1-PAPERC-30NOV-DECISIONS. The scratch and output receipt and
-the independent review of the common paper commit are pending.
+Joint draft under R1-PAPERC-30NOV-DECISIONS. The key block binds the independent
+joint review of the drafts and their common executable pin. The [Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/b6fe9ca3537ac54fe935d88bb507f6c3e70482fe/docs/r1/reports/paperc_joint_receipts_20261130/RECEIPT.md)
+has SHA-256 `b88cb63352cbde2241593f1657fcab49a45ff8cbbf515f0a6d77a5a33615ce4e`.
 
 ```text
 task: local/20261127-19a
@@ -12,8 +13,8 @@ approved: false
 paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
 plan_sha256: 3638543c5a3b9fdb83bee947625d6778e40d3387bedf741d12327bdb25ec74db
 runtime_sha256: fdf2fbf33f68af9ddb8eda3af01bf62154168e2c7cf42f6a1ba4de3a4f0e624f
-review_path: <pending: joint tier-E review at paper_commit>
-review_sha256: <pending: joint tier-E review at paper_commit>
+review_path: docs/r1/reviews/PAPERC_MEASURE_JOINT_BINDING_REVIEW_20261130.md
+review_sha256: 7acd61c221eb77c54e798963e2ac301bf92eeee82c680961f5fe974354606bd0
 workers: 16
 signed_by: <pending: author>
 ```
@@ -67,9 +68,14 @@ forty logical CPUs free after allocating the 16 workers.
 The 4,960 seed executions are the population. The earlier 4,660-run Sweep 1 B.2
 receipt took 22m 44s with 16 workers. Linear scaling gives about 24 minutes and a
 conservative reservation of about 6.5 worker-slot hours, before staging and any
-node-mix difference. Its 16 GiB scratch floor is a starting estimate. Compute
-must confirm the fresh scratch and output paths, available bytes and inode
-reserve before signature. The runtime JSON records `free_cpu_floor: 10` and
+node-mix difference. In the Compute snapshot at 02:59:31 UTC on 30 November,
+`/tmp` had 73.24 GiB free and 153,654,292 free inodes against the 16 GiB scratch
+estimate. `/ceph` had 331.25 TiB free and reported no inode total. Use scratch
+`/tmp/paperc_measure_a_<attempt-id>`, output
+`/ceph/dwong/paperc_measure_a/<attempt-id>/out` and seal
+`/ceph/srv/dwong/paperb/paperc_measure_a/<attempt-id>`. Compute rechecks
+available space and inodes, verifies the attempt paths are absent and confirms
+the CPU window before dispatch. The runtime JSON records `free_cpu_floor: 10` and
 `expected_worker` with the approved worker-runtime fingerprint.
 The `caches` object has exactly `openml_credit_approval` and
 `openml_ionosphere`. Each entry has the staging `path` and the
@@ -93,5 +99,5 @@ PYTHONPATH=paperC/src python -m paperc.incumbent_audits run --paper "$PAPER" \
 Seal the plan, runtime attestation, per-worker journals, summary and checksums.
 A missing input, failed replay, mismatched pin, invalid seed result or incomplete
 audit requires STOP and preservation of the scene. Compute supplies the scratch,
-output and admission receipt. The coordinator brings the
-completed binding to the author together with measurement (b).
+output and admission recheck at dispatch. The coordinator brings the
+reviewed binding to the author together with measurement (b).
