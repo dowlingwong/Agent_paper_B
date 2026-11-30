@@ -73,9 +73,10 @@ server is the only remote job of this task; it was stopped. No label, test or ev
 - **Queue:** the coordinator's 04:15 round (`0699cecba`) has no compute card after `20261130-07`;
   `-07` is delivered here. The coordinator says the joint packet waits on these receipts.
 - **Running elsewhere:** D.3a a02 (Ada card 7, chunk 16; seal/report a STOP; on `chunk_rc=0` the next
-  chunk starts automatically); G.5 `campaigns-wave2` (TASL-2 pid `2774229`; on `NODE_EXIT=0` run
-  `g5_tasl.py wave-checks --node mlgym_cifar10 --wave 2`, then `seal-node`, then the next node in spec
-  order `mlgym_fmnist`); HTCondor `760180` Idle.
+  chunk starts automatically); G.5 `campaigns-wave2` (TASL-2 pid `2774229`; on `NODE_EXIT=0`, seal `campaigns-wave2`, launch
+  `audits-wave2`; after `audits-wave2` `NODE_EXIT=0`, run `g5_tasl.py wave-checks --node mlgym_cifar10
+  --wave 2`, then `seal-node`, then the next node in spec order `mlgym_fmnist` `campaigns-wave1`);
+  HTCondor `760180` Idle.
 - **Blocked/pending:** the (b) forward-origin decision (above); the `/work/dwong` space check; the joint
   Tier E review and the author's signature; D.3b launch waits on arms freeze and the sidecar smoke;
   `/work/dwong` is 98 % full and must not be cleaned by compute.
