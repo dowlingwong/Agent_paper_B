@@ -199,3 +199,99 @@ deliverable should be acceptable; no material evidence defect was found in the r
 
 *I did not write this deliverable. I reviewed it independently and modified only this `REVIEW.md` on
 the review branch.*
+
+---
+
+## Re-check addendum (2026-11-30T06:24Z) — new deliverable tip `8eee0491`
+
+**Verdict on the re-check: ACCEPTED.** F1–F4 are closed; no material defect remains and no new
+finding was raised. The original **NOT ACCEPTED** finding above is kept unchanged as the record of
+the first review.
+
+### What changed
+
+The deliverable branch is now `8eee0491a24dd8b7356d889768680af88aa3f6fe`, a fast-forward from the
+originally reviewed tip `6fe950651c94e9743586f0dd1cb17c44dcfe3201` (the new commit's parent is exactly
+`6fe950651`; `git merge-base --is-ancestor 6fe950651 8eee0491` succeeds). `git diff --name-status
+6fe950651..8eee0491` shows only:
+
+- `M docs/r1/reports/d3_preflight_v100s_20261130/RECORD.md`
+- `A docs/r1/reports/d3_preflight_v100s_20261130/captures/attempt_760181/preflight.out`
+- `A docs/r1/reports/d3_preflight_v100s_20261130/captures/attempt_760181/preflight_v100s.log`
+- `A docs/r1/reports/d3_preflight_v100s_20261130/captures/attempt_760181/handback/preflight.log`
+
+No existing capture was modified, and the original 16 capture blobs are unchanged.
+
+### Independent re-check of the committed tree
+
+I fetched `origin`, verified the new tip and its parent, then extracted the exact committed tree with
+`git archive 8eee0491 docs/r1/reports/d3_preflight_v100s_20261130 | tar -x -C <tmp>`; the manifest
+run below is on those committed blobs, not on a working tree.
+
+```sh
+git -C ... fetch origin
+git ls-remote origin compute-20261130-02c-d3-preflight-v100s
+git log -1 --format='%H %P %s' 8eee0491
+git merge-base --is-ancestor 6fe950651 8eee0491
+git diff --name-status 6fe950651..8eee0491
+git archive 8eee0491 docs/r1/reports/d3_preflight_v100s_20261130 | tar -x -C <tmp>
+cd <tmp>/docs/r1/reports/d3_preflight_v100s_20261130
+wc -l < captures/SHA256SUMS.txt
+find captures -type f | wc -l
+grep -c 'SHA256SUMS' captures/SHA256SUMS.txt
+shasum -a 256 -c captures/SHA256SUMS.txt
+shasum -a 256 RECORD.md captures/SHA256SUMS.txt \
+  captures/attempt_760181/preflight.out \
+  captures/attempt_760181/preflight_v100s.log \
+  captures/attempt_760181/handback/preflight.log
+sed -n '/^D\.3 HTCondor preflight start/,$p' captures/attempt_760181/preflight.out \
+  > /tmp/committed_out_checksection.txt
+diff -u /tmp/committed_out_checksection.txt captures/attempt_760181/handback/preflight.log
+ssh deepthought 'cd /work/dwong/gridka_route_20261130/preflight_v100s_20261130 && \
+  sha256sum preflight.out preflight_v100s.log handback/preflight.log'
+```
+
+Results:
+
+- `shasum -a 256 -c captures/SHA256SUMS.txt` → **19/19 `OK`, 0 failed, exit 0** (previously 16 OK +
+  3 `FAILED open or read`, exit 1).
+- Manifest: 19 entries; 19 capture files (20 files including `SHA256SUMS.txt`); `grep -c SHA256SUMS`
+  = 0 (no self-reference); manifest sha256
+  `00113d3eefefd299b3eecbfb6637ea31eada5635ec8f431852f168211e77d041`.
+- New capture hashes (committed = live deepthought, freshly re-queried):
+  - `preflight.out` = `2973078bc9ad6a83c959b889c89f91019db7196f8b142911be61b7c25915ebc1`
+  - `preflight_v100s.log` = `982d81acd26e4094bbc1d440d095b266e862cb4760644b4801fa5bc388d6fd23`
+  - `handback/preflight.log` = `ce8404bdaade30059b88d1a03fd3d43631272bee2de7fc36544258074dd80a6e`
+  All three match the manifest entries and the live submit directory.
+- The line-47 claim is now checkable from the tree: from `D.3 HTCondor preflight start` onward,
+  `preflight.out` and `handback/preflight.log` are byte-identical (`diff` empty; both sha256
+  `ce8404bdaade30059b88d1a03fd3d43631272bee2de7fc36544258074dd80a6e`; both end
+  `D.3 HTCondor preflight end 2026-11-30T06:09:34Z`).
+- `RECORD.md` sha256 = `886c19592dc0411c353afe3638d99011aa20d085534c0aa8a6296f60d713198e`, matching the
+  value stated in the re-check request.
+
+### Closure of F1–F4
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1 — three manifest captures missing | **CLOSED** | All three force-added; committed-tree manifest 19/19 OK; committed bytes equal live bytes; line-47 claim now verifiable from the tree |
+| F2 — manifest-check location misstated | **CLOSED** | RECORD now says `shasum -a 256 -c captures/SHA256SUMS.txt` from the report directory against the committed tree, and explains the `*.log`/`*.out` ignore rule and `git add -f` |
+| F3 — unlabelled GPU-memory figures | **CLOSED** | RECORD now labels slot-ad `GlobalMemoryMb = 32,494` and `nvidia-smi` 32,768 MiB total / 32,491 MiB free separately |
+| F4 — "retry" wording glossed the requirement change | **CLOSED** | RECORD now states 760181 is a new V100S submission with unchanged `request_*`/image but V100S `Requirements` in place of 760180's A100/`c03-001-167` target, not a resubmission of an unchanged request |
+
+### Spot-check of unchanged claims
+
+The job/GPU/exit/hash facts from the original review remain supported by the same committed blobs:
+`760181.0`, `JobStatus=4`, `ExitCode=0`, `slot6_4@c03-001-159.gridka.de`,
+`AssignedGPUs=GPU-a0d57069`, V100S cap 7.0 driver 580.173.02, `CUDA_VISIBLE_DEVICES` = that UUID,
+`torch 2.6.0+cu124`, `device_count=1`, inputs 3/3 OK, `VERSIONS.txt` sha `aaa1a304…`, JDL image
+`49dd9900…75949`, empty `preflight.err`, `exit_status=0`. No A100 in-container pass is claimed; D.3a
+stays on Ada; no sealed/test data is claimed. The prior residual risk (logs lost if the live submit
+directory were cleaned) is removed because the three logs are now committed.
+
+### Remaining findings
+
+None. No material defect and no minor was left open on the re-checked tip.
+
+The sha256 of this `REVIEW.md` at the pushed review tip is recorded in `REVIEW.md.sha256` in the same
+commit and in the re-check return; it is re-computable with `shasum -a 256 REVIEW.md`.
