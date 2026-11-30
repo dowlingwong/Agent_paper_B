@@ -138,13 +138,18 @@ rate is 12.50 % and P2's is 13.17 %.
 | `captures/runtime_error_logs.txt` (all ten `ParserError` messages) | `ce5c56a509bdff3333939c6addae37a30d17b26cff2529c025776fcb4bb61251` |
 | `captures/remote_state.txt` | `65033362eda99ef26cb7067578f4fca26ac690adb2a4bb6a7ab296903b3306fd` |
 | `chunks.tsv` | `2114b8817cc5757e7ad5acedfd58adb9646b93e34f0a56bebb3601c8f0d1b2f4` |
-| `driver.log` | `3a5c3c050c74b7ee40a830356a1c6d6053f487ce757964ff8cde91b9a6fb027a` |
+| `driver.log` (05:22 snapshot manifest; live at the 05:35Z re-run `a7be4e6e4989ac65818f04ad696584653abff933e9a1de67a9be886c0c0f03f9`) | `3a5c3c050c74b7ee40a830356a1c6d6053f487ce757964ff8cde91b9a6fb027a` |
 | Sweep 2 chunk table (basis source) | `30f77a321a3127e1953f9f95052e661d4eeba64c4fd7b333455bf9ae50c41523` |
 | Threshold sheet (`origin/coord/coordinator` `d919f20f0`; not on `main`) | `dec26e8b3e1937aa9f479f67281dc28a2401b7293e89c8fbb5b4507ed84a46ed` |
 
 The input hash list is absolute-path keyed under
 `/data1/zli538/paperb_d3a_20261129/`; it verifies with `sha256sum -c` on Ada from the
-record's working directory. The full marker list (632 charged-failure IDs) is inside
+record's working directory. `captures/inputs_sha256.txt` is the **05:22 snapshot** manifest: its
+`driver.log` entry is `3a5c3c05…`. `captures/analysis.json` was regenerated at `05:35:30Z` with
+`--max-chunk 17`; its `driver_log_sha256` is `a7be4e6e…`, the live log after chunk 18 finished at
+`05:33:06Z` and chunk 19 started. The frozen 17-chunk counts use tags 1–17, whose events are
+unchanged; all 17 chunk-level manifests (17,702 entries) and the other 358 snapshot-manifest entries
+verify. This is a provenance note, not a numeric change. The full marker list (632 charged-failure IDs) is inside
 `captures/analysis.json` under `by_chunk[].failure_ids`, so the count is independently
 recountable without re-reading labels or outcomes.
 
