@@ -5,6 +5,7 @@
 **Tip reviewed:** `66c29b28f69b2567a04ab6ad994917fdadb914d2` on `compute-20261130-13-d3a-audit-window-review`.
 **Deliverable tip:** the same hash is `origin/compute-20261130-13-d3a-audit-window`; the tip's parent is `cc6c9bb52c3190ed58d35a4cf8d821cb481eb98b` (`origin/main`).
 **Result:** the substantive projection, the "no per-chunk audit" finding, the host checks, the audit environment, the G.5 continuation and the window logic re-derive / re-check correctly. **One material delivery defect:** the record's sole projection input, `captures/d3a_a02_driver.log`, is not in the branch, so `sha256sum -c SHA256SUMS.txt` fails. The record is not acceptable in its delivered form until that capture is committed and the manifest verifies.
+**Re-check (2026-11-30T11:21:42Z):** at `b42c2483ffa7ad5fed7029ec40ef38e9d14b9700` F1–F7 are fixed; one new minor F8 remains (`captures/projection.stdout` is stale). The final verdict is now `ACCEPTED WITH MINORS`; see the re-check addendum at the end.
 
 ## What I re-verified
 
@@ -176,4 +177,47 @@ RECORD §3 says the two L40S cards "were in other users' use", but `captures/dee
 
 I did not edit the record, captures, projection or any remote state; I did not submit, stop or modify any job; I did not push. I did not read sealed labels, test values or evaluation values. I did not re-run the full 65 s co-tenancy load or the D.3a audit, and I did not verify Paper C (b)'s runner beyond the absence of a process and the signed-note wording.
 
-FINAL VERDICT: NOT ACCEPTED @ 66c29b28f69b2567a04ab6ad994917fdadb914d2
+## Re-check addendum — `b42c2483` (2026-11-30T11:21:42Z)
+
+**New tip re-checked:** `b42c2483ffa7ad5fed7029ec40ef38e9d14b9700` on `compute-20261130-13-d3a-audit-window`; parent `66c29b28f69b2567a04ab6ad994917fdadb914d2`; base `cc6c9bb52c3190ed58d35a4cf8d821cb481eb98b` (`origin/main`); pushed as `origin/compute-20261130-13-d3a-audit-window`. The diff from `66c29b28f` touches exactly six files: `RECORD.md`, `SHA256SUMS.txt`, `analyze_window.py`, `captures/d3a_a02_driver.log`, `captures/projection_sha256.txt`, `projection.json`. I extracted the exact tip with `git archive b42c2483 docs/r1/reports/d3a_audit_window_20261130` and ran the checks below in the extracted report directory. No host or remote state was changed by this review.
+
+| Finding | Status at `b42c2483` |
+|---|---|
+| F1 — missing driver.log / failing manifest | **FIXED / closed** |
+| F2 — 16.07 % GPU-hours | **FIXED / closed** |
+| F3 — mixed Y(w) upper bounds | **FIXED / closed** |
+| F4 — unsupported 20:30Z | **FIXED / closed** |
+| F5 — C(b) infrastructure attribution | **FIXED / closed** |
+| F6 — schema / manifest wording | **FIXED / closed** |
+| F7 — unevidenced deepthought2 GPU-owner claim | **FIXED / closed** |
+| F8 — stale `captures/projection.stdout` | **NEW minor / open** |
+
+**F1 fixed.** `git ls-tree -r b42c2483 -- docs/r1/reports/d3a_audit_window_20261130/captures/d3a_a02_driver.log` shows `100644 blob 57067cad90ff1dd0d9715bbc3eb02264e67139fe`; the blob is 12,334 bytes / 124 lines, sha256 `cce56cabe2c6124181701624193c47b21a7b58061fd506910a0cf70c9eaf6179`. In the extracted tip:
+
+```text
+$ sha256sum -c SHA256SUMS.txt
+... ./projection.json: OK
+./RECORD.md: OK
+ok_count=20; exit 0
+```
+
+`python3 analyze_window.py` runs without error, twice, and both runs produce `d0716a54db61bd486e00b3508e89fe1aa09fa89841a4e7c988cb86faf1d6ad47` — byte-identical and equal to the committed `projection.json`. `git check-ignore` still matches `.gitignore:3:*.log`, but the blob is tracked and hashed, so the force-add is effective; the "not ignored" wording is loose, not a defect.
+
+**F2 fixed.** The record now reads `GPU-hours 16.1486 (11.53 % of the 140 reporting threshold)`; `16.1486 / 140 × 100 = 11.53`. Good.
+
+**F3 fixed.** The Y(w) row now separates the absolute `35,280` bound (`3.5×` primary, `2.87 h`) from the note's cache-aware `3.6–7×` estimate (`2.95–5.73 h`) used in the envelope. `35,280 × 4.68 / 16 / 3600 = 2.866 h`; `49.14 × 3.6 / 60 = 2.948 h`; `49.14 × 7 / 60 = 5.733 h`. Good.
+
+**F4 fixed.** The record now uses `20:46Z`, the sum of the 21 fastest observed chunk durations: mean `28.893 min × 21` from the last seal `10:39:33Z` gives `20:46Z`; the central projection remains `22:46Z`. Good.
+
+**F5 fixed.** The exclusion now says C(b) "must stop for the audit under Paper B priority (R1-PAPERC-30NOV-DECISIONS (3)); the C(b) note does not by itself declare that loss an infrastructure failure, so its disposition is a coordinator decision." This is the correct reading: the note's own "lost forward" re-attempt clause is not stretched to a CPU preemption, and the priority row supplies the stop. Good.
+
+**F6 fixed.** The schema list now includes `schema`; the extracted report has 21 files and `SHA256SUMS.txt` has 20 entries, with the only unlisted file being `SHA256SUMS.txt` itself; `captures/projection_sha256.txt` is included. The record's "every file except itself (including projection_sha256.txt)" is accurate at this tip.
+
+**F7 fixed.** The GPU-owner sentence is gone from RECORD §3; the record still states, correctly, that the deepthought2 capture shows no `paperc`/`v22` process. The owner claim is no longer made. Good.
+
+**F8 — NEW minor, open. `captures/projection.stdout` is stale.**
+`projection.json` is now deterministic (`as_of_utc = 2026-11-30T11:04:45Z`, sha256 `d0716a54…`; two runs of `analyze_window.py` produce byte-identical `d0716a54…` output and match the committed file). But `captures/projection.stdout` still contains the pre-fix run: `as_of_utc = 2026-11-30T11:09:07Z`, sha256 `5cf35c58000160a2ed10d192f6b19a6813af55720745fab597e7521267a6818e`. `sha256sum -c` passes because the manifest lists the old stdout hash, but the captured stdout no longer matches what `python3 analyze_window.py` prints today. This is a minor presentation/evidence inconsistency, not material: the primary `projection.json` is correct and deterministic, and every numeric result is unchanged. Remedy: regenerate `captures/projection.stdout` (and its `SHA256SUMS.txt` entry) or label it as the pre-fix capture.
+
+**No new material error.** The driver-log hash is still `cce56cab…`; 28/21 progress, mean/median/p90 `34.628/39.042/51.883`, finish times `22:46Z/00:19Z/04:49Z`, audit bounds and the 10 h reservation are unchanged. The host captures and G.5 state are unchanged from the reviewed tip; the fixes are confined to the six report files above.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ b42c2483ffa7ad5fed7029ec40ef38e9d14b9700
