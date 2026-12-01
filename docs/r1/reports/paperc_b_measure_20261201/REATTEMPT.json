@@ -1,0 +1,14 @@
+{
+ "schema": "paperc_measure_b_reattempt/1",
+ "created_utc": "2026-12-01T04:29:00Z",
+ "signed_note": {"path": "docs/r1/authorizations/paperc_measure_b_20261127.md", "sha256": "e4a3e2b6aa45cec5aef8d120af23da0b7d1d28d18545570d217103aabdaf4c7d"},
+ "spec": {"path": "docs/r1/proposals/PAPERC_MEASURE_B_RUN_SPEC_REISSUE_20261130.json", "sha256": "355758cc57de8fa7f353caa2302a8f977a43c39ebaed7890600cf1fc112a490f"},
+ "attempt": "20261130T1235Z-a02",
+ "failed_root": {"node": "digits_mlp", "seed": 62000, "root_start": "2026-12-01T04:04:36Z", "root_done": "2026-12-01T04:23:40Z", "rc": 1, "stop_class": "APIConnectionError", "stop_sha256": "f7b2d88aa6666124bc7323a73ec98e5209db4707b3fdbef44644b869e1da9e61", "seal_tar_sha256": "a70f36f9f3029ebac640757cd312dc62b81ef4c0428a6e3a6c8638b6a7f5e6f3"},
+ "cause": "lost Mac-to-deepthought reverse forward for loopback 18095; Ada proposer and the Mac -L leg were alive, deepthought had no 18095 listener and curl refused",
+ "rule": "signed note: a lost forward is an infrastructure re-attempt of the root under the signed route",
+ "preserved": {"out": "/ceph/dwong/paperc_measure_b/20261130T1235Z-a02/_infra/20261201T0423Z/out/digits_mlp__s62000", "scratch": "/tmp/paperc_measure_b_20261130T1235Z-a02/_infra/20261201T0423Z/scratch/digits_mlp__s62000", "seal": "/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/_infra/20261201T0423Z"},
+ "forward_restored": {"utc": "2026-12-01T04:27:00Z", "mac_L_pid": 20279, "caffeinate_pid": 20230, "deepthought_curl": "127.0.0.1:18095/v1/models OK", "reverse_forward": "ssh -f -N -R 127.0.0.1:18095:127.0.0.1:18095 deepthought"},
+ "reattempt_driver": "RUN_DRIVER_REATTEMPT.sh",
+ "reattempt_seal_suffix": ".reattempt-20261201T0423Z"
+}

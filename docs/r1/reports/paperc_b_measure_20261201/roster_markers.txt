@@ -1,0 +1,27 @@
+REATTEMPT_START utc=2026-12-01T04:26:50Z attempt=20261130T1235Z-a02 cause=lost_forward base_url=http://127.0.0.1:18095/v1 cpuset=0-15
+ROSTER_START utc=2026-12-01T04:26:50Z paper=9f8edcc12a313fba89b58c31ead4b6b34982ff72 spec=355758cc57de8fa7f353caa2302a8f977a43c39ebaed7890600cf1fc112a490f harness=a3fedbbd44309b3fdf99d853ad841b9ec2c299e2 base_url=http://127.0.0.1:18095/v1 cpuset=0-15
+ROOT_START node=digits_mlp seed=62000 utc=2026-12-01T04:26:51Z
+ROOT_DONE node=digits_mlp seed=62000 rc=0 utc=2026-12-01T04:30:01Z
+ROOT_START node=digits_mlp seed=62001 utc=2026-12-01T04:30:02Z
+ROOT_DONE node=digits_mlp seed=62001 rc=0 utc=2026-12-01T04:34:53Z
+ROOT_START node=digits_mlp seed=62002 utc=2026-12-01T04:34:54Z
+ROOT_DONE node=digits_mlp seed=62002 rc=0 utc=2026-12-01T04:39:02Z
+ROOT_START node=digits_mlp seed=62003 utc=2026-12-01T04:39:02Z
+ROOT_DONE node=digits_mlp seed=62003 rc=0 utc=2026-12-01T04:43:06Z
+ROOT_START node=digits_mlp seed=62004 utc=2026-12-01T04:43:07Z
+ROOT_DONE node=digits_mlp seed=62004 rc=0 utc=2026-12-01T04:47:33Z
+ROOT_START node=digits_mlp seed=62005 utc=2026-12-01T04:47:34Z
+ROOT_DONE node=digits_mlp seed=62005 rc=0 utc=2026-12-01T04:50:45Z
+ROOT_START node=tabular_mlp seed=62006 utc=2026-12-01T04:50:45Z
+ROOT_DONE node=tabular_mlp seed=62006 rc=0 utc=2026-12-01T04:55:27Z
+ROOT_START node=tabular_mlp seed=62007 utc=2026-12-01T04:55:28Z
+ROOT_DONE node=tabular_mlp seed=62007 rc=0 utc=2026-12-01T05:04:52Z
+ROOT_START node=tabular_mlp seed=62008 utc=2026-12-01T05:04:54Z
+ROOT_DONE node=tabular_mlp seed=62008 rc=0 utc=2026-12-01T05:10:33Z
+ROOT_START node=tabular_mlp seed=62009 utc=2026-12-01T05:10:34Z
+ROOT_DONE node=tabular_mlp seed=62009 rc=0 utc=2026-12-01T05:14:39Z
+ROOT_START node=tabular_mlp seed=62010 utc=2026-12-01T05:14:39Z
+ROOT_DONE node=tabular_mlp seed=62010 rc=0 utc=2026-12-01T05:20:53Z
+ROOT_START node=tabular_mlp seed=62011 utc=2026-12-01T05:20:55Z
+ROOT_DONE node=tabular_mlp seed=62011 rc=0 utc=2026-12-01T05:25:01Z
+ROSTER_DONE utc=2026-12-01T05:25:02Z
