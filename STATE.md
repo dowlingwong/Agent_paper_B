@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 17:05 CET, `main` at `dfd61335`
+# State — 1 Dec 2026, 17:55 CET, `main` at `2bece5e3`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -311,3 +311,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **16:35 — two G.5 issues.** (1) **S13 locks (evidence-admission hold):** verified at 15:20Z the running houseprice campaigns-wave2 holds only `gpu0.lock`; `cpus-0-3`/`cpus-4-7` locks untouched since 27 Nov → earlier TASL-2 attempts may share the omission. → `compute/20261201-05` (hold locks now; read-only audit of every attempt; no admission of houseprice wave-2 pending the author). Author item drafted (decision after the audit). (2) **Node 8 STOP 15:** AR prerequisite completion record never carded (coordinator miss) → `compute/20261201-06` (AR REL-T1-G1B copy) + `local/20261201-05` (completion record, review); coordinator publishes. Also merged: Paper C E2 pilot implementation (`b732de8f`; full suite no new IDs; Paper C tests 45/1) — launch authorization to the author next.
 
 **17:05:** merged the S13 audit (`dfd61335`): 28/28 completed G.5 TASL-2 attempts lacked the CPU-set leases (code gap; operator holder since 15:31:58Z); no overlap with own or expansion jobs; other users unknown → author decision (recommend A: admit with disclosed deviation). AR REL-T1-G1B copy merged (ACCEPTED @ a86c9aa9) → `local/20261201-05` can assemble the G5-ARPEND A record. G.5 houseprice campaigns-wave2 finished 15:29:53Z (admission held).
+
+**17:55:** merged AR P10 basis (`local/20261201-05` part 1; recommends Gaussian) and the E2 pilot binding receipt (PASS, no note change) at `2bece5e3`. G.5 node 7 houseprice sealed 16:40Z; the operator released the S13 leases after it (no G.5 job running); every next G.5 TASL-2 job re-takes all three. Author items now: (1) S13 disposition (recommend A), (2) AR P10 (recommend Gaussian), (3) sign the E2 pilot. Node 8 waits on (2) + the completion record; T1 release path waits on (1) and the remaining G.5 nodes/addenda.
