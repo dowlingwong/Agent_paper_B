@@ -32,8 +32,10 @@ records both pins and the spec digest; they match the signed objects.
 The first attempt of root `digits_mlp:62000` started `2026-12-01T04:04:36Z` and ended
 `04:23:40Z` with `rc=1` and `STOP` class `APIConnectionError` (lost Mac-to-deepthought reverse forward;
 the Ada proposer and the Mac `-L` leg were alive, deepthought had no `18095` listener). The failed
-root's out, scratch and seal are preserved under
-`/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/_infra/20261201T0423Z/`; the failed tar is
+root's out and scratch are preserved under
+`/ceph/dwong/paperc_measure_b/20261130T1235Z-a02/_infra/20261201T0423Z/{out,scratch}/digits_mlp__s62000`;
+the seal copy is under
+`/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/_infra/20261201T0423Z/`. The failed tar is
 `a70f36f9f3029ebac640757cd312dc62b81ef4c0428a6e3a6c8638b6a7f5e6f3`, the STOP file
 `f7b2d88aa6666124bc7323a73ec98e5209db4707b3fdbef44644b869e1da9e61`. This is an infrastructure
 failure under the signed route-R1 clause, not an outcome.
@@ -60,8 +62,9 @@ the first root used it.
 `tabular_mlp` 62006–62011) exited `rc=0`; the serial order and per-root timestamps are in
 [`PER_ROOT_FORWARD_CHECK.txt`](PER_ROOT_FORWARD_CHECK.txt) and the marker extraction
 [`roster_markers.txt`](roster_markers.txt). The first `POST 200` after each root start is 2–13 s, so
-the endpoint was live for every root; the 20 s watch (`forward_watch.log`, 95 samples) is `200` from
-its first sample `04:53:08Z` to `DRIVER_GONE` at `05:25:09Z`, and the pre-watch roots are covered by
+the endpoint was live for every root; the 20 s watch (`forward_watch.log`, 95 lines = 94 `200`
+samples + the terminal `DRIVER_GONE`) is `200` from its first sample `04:53:08Z` to `DRIVER_GONE` at
+`05:25:09Z`, and the pre-watch roots are covered by
 the driver's own first `POST 200` (the watch was started later, at `04:53Z`). The earlier
 [`PER_ROOT_FORWARD_CHECK_0502Z.txt`](PER_ROOT_FORWARD_CHECK_0502Z.txt) is the mid-run build through
 root 62007, kept for provenance; `PER_ROOT_FORWARD_CHECK.txt` is the completed 12-root build.
@@ -81,15 +84,20 @@ root 62007, kept for provenance; `PER_ROOT_FORWARD_CHECK.txt` is the completed 1
 | tabular_mlp:62010 | 05:14:39 | 05:14:51 | 05:20:53 | 0 |
 | tabular_mlp:62011 | 05:20:55 | 05:21:06 | 05:25:01 | 0 |
 
+In [`PER_ROOT_FORWARD_CHECK.txt`](PER_ROOT_FORWARD_CHECK.txt) the `endpoint_near_start` column is the
+nearest watch sample by absolute time, so for roots 62009/62010 it can fall a few seconds *before* the
+root start (the printed `(4s)` is an absolute distance and carries no sign). The
+`first_POST_200_utc` column is the authoritative per-root endpoint check; it is after every start.
+
 ## Seal
 
 The canonical seal root is
 `/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/`. Its `SHA256SUMS.txt` has **14**
 entries and `sha256sum -c` reports **14/14 OK** ([`SEAL_VERIFY.txt`](SEAL_VERIFY.txt),
-[`SEALROOT_SHA256SUMS.txt`](SEALROOT_SHA256SUMS.txt)); the manifest covers the twelve completed-root
-tars plus, for root 62000, the preserved failed tar, its STOP file and the re-attempt tar
-(`digits_mlp__s62000.reattempt-20261201T0423Z.tar`, sha256 `533f2811…`). The other eleven roots use
-their canonical `…tar` names. The full roster log
+[`SEALROOT_SHA256SUMS.txt`](SEALROOT_SHA256SUMS.txt)). The 14 entries are: **11** canonical
+completed-root tars (62001–62011), the 62000 re-attempt tar
+(`digits_mlp__s62000.reattempt-20261201T0423Z.tar`, sha256 `533f2811…`), the preserved failed 62000
+tar and its STOP file. The full roster log
 `/ceph/dwong/paperc_measure_b_20261201/roster_reattempt1.log` is **not committed** here because it
 carries per-trial result fields; its sha256 is
 `ef1a1f8a5c8f6c002daf0397725b7f4f0424c987cc883d391d3f1d9848d649c6`
@@ -136,4 +144,4 @@ under Paper C. **No re-run of C(b) is authorised by this record.**
 | `RUN_DRIVER_REATTEMPT.sh` | the exact driver that ran |
 | `SEALROOT_SHA256SUMS.txt` | canonical seal manifest |
 | `SEAL_VERIFY.txt` | `sha256sum -c` output, 14/14 OK |
-| `per_root_forward_check.py` | the host derivation script (output path is the host `_infra` path) |
+| `per_root_forward_check.py` | the host derivation script; its `OUT` is the preserved mid-run `_infra` path, so the completed 12-root file was produced with the same logic and `OUT` set to the committed path |
