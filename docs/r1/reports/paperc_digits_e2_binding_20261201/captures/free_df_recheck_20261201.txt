@@ -1,0 +1,19 @@
+# Post-binding re-check for review finding F4, not the binding-time capture.
+# The binding-time figures are in RECORD.md §2/§5; this file only shows the later state.
+
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Tue Dec  1 04:32:09 PM UTC 2026
+deepthought2
+--- free -g ---
+               total        used        free      shared  buff/cache   available
+Mem:            1006          66         526           0         419         939
+Swap:              0           0           0
+--- df -h /ceph /tmp /work ---
+Filesystem                                                          Size  Used Avail Use% Mounted on
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  331T  76% /ceph
+/dev/mapper/almalinux-root                                          949G  517G  433G  55% /
+work:/work_storage/work                                             1.2T  385G  794G  33% /work
+--- nproc ---
+128

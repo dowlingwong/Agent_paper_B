@@ -1,0 +1,73 @@
+=== utc ===
+Tue Dec  1 04:03:52 PM UTC 2026
+=== server ===
+    PID    PPID USER                      STARTED COMMAND
+1744930 1744929 zli538   Tue Dec  1 08:02:53 2026 flock -n /data1/zli538/r1_locks/gpu2.lock /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+1744934 1744930 zli538   Tue Dec  1 08:02:53 2026 /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+=== start_ticks ===
+525041780
+=== boot_id ===
+5c90a8fe-5f9b-4914-a2c7-5b864e0a8b8d
+=== binary ===
+1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server
+=== gguf ===
+2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+=== ldd ===
+	linux-vdso.so.1 (0x00007ffcc6f38000)
+	libllama-server-impl.so => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libllama-server-impl.so (0x00007f6adde03000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f6addbb2000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f6addb92000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f6add969000)
+	libllama-common.so.0 => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libllama-common.so.0 (0x00007f6add45a000)
+	libmtmd.so.0 => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libmtmd.so.0 (0x00007f6add2a7000)
+	libllama.so.0 => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libllama.so.0 (0x00007f6adce7b000)
+	libggml.so.0 => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml.so.0 (0x00007f6adce6e000)
+	libggml-base.so.0 => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml-base.so.0 (0x00007f6adcda5000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007f6adcd01000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007f6adc8bd000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f6adc7d4000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f6ade477000)
+	libggml-cpu.so.0 => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml-cpu.so.0 (0x00007f6adc60c000)
+	libggml-cuda.so.0 => /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml-cuda.so.0 (0x00007f6acfce6000)
+	libgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007f6acfc9c000)
+	libcudart.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.12 (0x00007f6acf800000)
+	libcublas.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcublas.so.12 (0x00007f6ac8c00000)
+	libcuda.so.1 => /lib/x86_64-linux-gnu/libcuda.so.1 (0x00007f6ac6f7c000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f6acfc95000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f6acfc90000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f6acfc8b000)
+	libcublasLt.so.12 => /usr/local/cuda/targets/x86_64-linux/lib/libcublasLt.so.12 (0x00007f6aa9000000)
+=== loaded libs ===
+ef663938f2858756b38757d3c0468559e35f33cb60ad3de4787f74b80eff41e9  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml-base.so.0
+5329bd58f56a4fdf9f23dbc97595988bc7fe5e510800811028a01a54919ec915  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml-cpu.so.0
+eea7ba4ede3df564ca65bf52228328fafab33b8205fe848b6e004a41a55e6b37  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml-cuda.so.0
+db41ac7623aef4e049938e20c5010e1d70c7e081a19e9694dbb4ef7d51fe66b1  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libggml.so.0
+b24fc16eb19d7faa9a2da1d59be4d0ca8120bd27957314747875e1954df6f61e  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libllama-common.so.0
+e9baaf96921696a0a9ab93922ab96a72dde152bde8668553f64338440c8f1436  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libllama-server-impl.so
+0d2722e7652b42d2c496bcce1b9a1b4a1b6d9e72c4be598ef534c5d3fd40e64d  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libllama.so.0
+a5571ae9555d236eb42c62b9ce5fba15f8e214e2965b09f0cdca48eb67d40395  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/libmtmd.so.0
+ee446395c3d3f453e0e7c9eeb7caaae7fe7d558649cb6342fbe8e849c99349b2  /lib/x86_64-linux-gnu/libcrypto.so.3
+6813de4f45796f58134ca3f06b3179344ddfea192cad73ea0af35375b1b66e76  /lib/x86_64-linux-gnu/libc.so.6
+b1c54397023941a9a804decad24c3a991e3963c4a952ccd1c95b80e84e7dd1d1  /lib/x86_64-linux-gnu/libcuda.so.1
+b970e7f9969a175b5e0726977ee998753fd7cc10512937dafc24ce659508a16a  /lib/x86_64-linux-gnu/libdl.so.2
+39c9bb846d8491ec41e89b7d34b824e7b6e7ff37d7b9de549305a15c2f7a6cf7  /lib/x86_64-linux-gnu/libgcc_s.so.1
+92da9020425dac4bac9737cc8f5f74d9df382e349a4514415e897e5f6740da9c  /lib/x86_64-linux-gnu/libgomp.so.1
+297737a3541eb0bbe4c288045edc483321f24c21a237972c51d589cf2864a0b7  /lib/x86_64-linux-gnu/libm.so.6
+fdfd7d83a335ba12bd73e857f95a798dae0355f37935231966fd088647978e23  /lib/x86_64-linux-gnu/libpthread.so.0
+90fb160909274fd6e967ecded88653c1ceeec579b9e92bdada2e7a1d0ca04c69  /lib/x86_64-linux-gnu/librt.so.1
+4194be63e830fe77dc9938efa06e4ab425afe1f4b220d9c2081b7e128832ee88  /lib/x86_64-linux-gnu/libssl.so.3
+41c4cd10be11160dec736958a59eb0553357ad77008e9ba56250d4fd8698b8ec  /lib/x86_64-linux-gnu/libstdc++.so.6
+44a813aa2da08830f9083f81d0eb73f1ae4052a4d9b0b0de480a8f6cd9eb3078  /usr/local/cuda/targets/x86_64-linux/lib/libcublasLt.so.12
+4cc45526449a95d3985389785e985b7832460ea3db178bc9e9963be2111fbee8  /usr/local/cuda/targets/x86_64-linux/lib/libcublas.so.12
+8774224f5b11a73b15d074a3fcce7327322c5c4cfdfd924d6a826779eec968fe  /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.12
+=== gpu ===
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 31036 MiB, 49140 MiB, 0 %
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1744934, /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server, 21668 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1746509, /home/zihaozhao/snap/snapd-desktop-integration/391/workspace/zihaozhao/open-robot-skills/tools/grounding-dino/.venv/bin/python, 3014 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1746513, /home/zihaozhao/snap/snapd-desktop-integration/391/workspace/zihaozhao/open-robot-skills/tools/sam3/.venv/bin/python, 5682 MiB
+=== lease ===
+-rw-rw-r-- 1 zli538 zli538 0 Nov 29 16:20 /data1/zli538/r1_locks/gpu2.lock
+=== listen ===
+LISTEN 0      512        127.0.0.1:18095      0.0.0.0:*    users:(("llama-server",pid=1744934,fd=14))
+=== tmux ===
+e2-binding-20261201-a: 1 windows (created Tue Dec  1 08:02:54 2026)

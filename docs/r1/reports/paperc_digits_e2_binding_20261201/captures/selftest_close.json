@@ -1,0 +1,6 @@
+{
+ "admitted": false,
+ "checked_utc": "2026-12-01T16:05:35Z",
+ "reason": "forward_unavailable",
+ "status": "/ceph/dwong/paperc_digits_e2_preflight_20261201/watcher/selftest_status.json"
+}
