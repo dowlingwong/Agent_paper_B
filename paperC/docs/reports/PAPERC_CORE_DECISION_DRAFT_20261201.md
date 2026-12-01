@@ -77,7 +77,7 @@ per root. The separate campaign-seed starts are outside this denominator.
 | `digits_mlp` | 6/6 (100%) | +0.013649 | 17/17 | +0.005292 | +0.800248 | 0.137205 | 230/230 | Both |
 | `tabular_mlp` | 5/6 (83.3%) | +0.004138 | 40/40 | +0.000261 | +0.073356 | 0.017475 | 460/460 | Below both |
 
-The sixth tabular trial one was discarded. All twelve terminal comparisons
+Tabular root 62010 discarded trial one. All twelve terminal comparisons
 have ten paired seeds. Both nodes have zero invalid and zero missing audits.
 The successful `62000` re-attempt is included and the failed lost-forward
 attempt stays preserved outside the readout. A positive terminal median on
@@ -111,7 +111,10 @@ journals through Compute's reviewed transfer.
    `h = 0`. The point estimate for eligible decisions within 0.5 σ_node
    must reach 10% and the 95% campaign-cluster interval lower bound must
    reach 5%, with the declared 0.25 and 1.0 σ_node sensitivity readings.
-   The stakes prerequisite is met. If threshold coverage is too imprecise,
+   The guarded development screen supports advancing digits. Compute the
+   relevance shares and retained increment on SPT-1 pick campaigns, using
+   the C(a) fresh-audit method for the increment and the frozen C1 regret
+   for the second criterion. If threshold coverage is too imprecise,
    record relevance as unevaluated. Keep tabular and OpenML descriptive.
 2. **Defer the confirmatory real-node track.** Carry the C(a)/(b) readouts
    and E-SYN mechanism controls forward as development. Choose this if
