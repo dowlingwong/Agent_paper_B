@@ -95,7 +95,10 @@ Compute owns an atomic JSON admission receipt outside the attempt trees. Include
 the same account on deepthought2 before binding the receipt. The watcher
 monitors the Paper B dispatch and occupancy, live GPU lease, proposer identity
 and forward throughout the run. It atomically revokes admission on resource
-loss or Paper B demand. The runner checks that the watcher stays live and that its admitted proposer
+loss or Paper B demand. The binding preflight exercises watcher revocation
+or watcher exit when a status poll or forward check fails or stalls. Any
+helper-call guard used for that preflight concerns resource availability
+under R1-NO-TIMEOUT (4). The runner checks that the watcher stays live and that its admitted proposer
 and watcher identities remain stable. Compute may also send SIGTERM to
 yield the position. The
 runner yields before the next proposal, trial or audit execution, preserves
