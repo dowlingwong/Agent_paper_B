@@ -113,9 +113,13 @@ audit time (29 total). Source: the job records and `attempt.json`; no sealed `ou
 4. **Provenance of "not held".** For the 28 completed attempts this is derived from the code path plus the absence
    of any operator-holder record, not from a per-interval `/proc/locks` observation. The coordinator's 15:20:38Z
    check is the one direct observation, for `campaigns-wave2` only.
-5. **Pre-run refusals are outside the 28+1 scope.** `_refusals/` holds seven `refused_before_run` JSON records
-   (six in the run, one houseprice pre-job refusal); they have no job record and never started, so they are not
-   attempts and are not counted. They are named here so the scope is explicit.
+5. **Pre-run refusals are outside the 28+1 scope.** `_refusals/` holds seven records. Four are bare
+   `refused_before_run` JSON objects with no job record (`mlab_imdb`, three `mlgym_cifar10`); three are full
+   `g5_tasl_job_record/1` refusal records with `started_utc` and a `gpu0.lock` lease but no `attempt-*` directory
+   and no engine run (`mlab_ogbn_arxiv` 2026-11-29T17:22:53Z pid 2457743; `mlgym_fmnist` 2026-11-30T07:43:23Z pid
+   2955190; `mlgym_houseprice` 2026-12-01T14:51:21Z pid 127441, which held `gpu0.lock` for 22 s before the real
+   `campaigns-wave2` attempt started). None is an attempt and none is counted in the 28+1; they are named here so the
+   scope is explicit.
 6. **Collector caveat.** `collect.py` adds the running attempt whenever its `attempt.json` exists, so a rerun after
    that attempt finishes would count it twice; rerun only against a snapshot that still matches this audit time.
 
