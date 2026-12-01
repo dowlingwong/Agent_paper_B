@@ -112,3 +112,14 @@ Idle: TASL-7. Running elsewhere: C(b) on deepthought (roots 62007+); G.5 audits-
 Blocked: G7 step 2 on the coordinator GO; G.5 nodes 7–8 and the four addenda wait on node 6 sealing;
 P.4 phase 2 and D.3b wait on G.5 completion and the arms freeze. Kit c1 / expansion G.1b are already
 complete (all four nodes 460/460, determinism PASS; the takeover-card conditional does not apply).
+
+## Erratum 05:07Z — G.5 wave-2 progress unit; step-2 output directory
+
+- The line "66 of 100 audit units at 05:00Z" mixed rows with units. `audits-wave2` is 100 units at
+  K = 10 = **1,000 audit seed runs**; `rows.jsonl` had 66 runs at 05:00Z (6.6 units) and 74 at
+  05:05Z. At the observed ~1.8 runs/min the wave's ETA is about 13:40Z; no STOP. Node-6 `seal-node`
+  and the node-7 launch wait on the wave's completion, so they move to the next report.
+- For step 2, the recorded output parent
+  `/data1/zli538/paperb_d3a_20261201/g7_analysis_20261201` was created empty at 05:04Z (the pinned
+  `d3_analysis.py` opens `--out` with exclusive create and does not create parents). No analysis
+  output exists and `d3_analysis.py analyse` has not been invoked.
