@@ -87,6 +87,22 @@ server once its AR record is published.
 four: `gpu0.lock`, `cpus-0-3.lock`, `cpus-4-7.lock`, `cpus-12-15.lock`. The addendum code took all three signed
 S13 leases plus its census CPU-set lease itself (`g5_job.py:1401`); no separate operator holder was needed.
 
+## Addenda 2–4 preflight — checks PASS, not launched
+
+While addendum 1 runs (one worker slot), the remaining three launch bases were prepared as separate clean
+worktrees on TASL-2 and their published note/spec pairs were checked read-only. Nothing was launched and no
+proposer/lease was taken for them.
+
+| Run | Launch base | Note sha256 | Spec sha256 | `check-note` | `validate --launch` |
+|---|---|---|---|---|---|
+| addendum 2 `mlgym_metamaze` | `4ee43037c06efc7398bf4b698489c0648ae3eb0d` | `093780b66438e44c8aa73883fb6c93779b65d01f599e84e55fc207d9a5497824` | `4112e44995dedf1136d1c926c57c9d9bd052a07be339cd0d93a134e070d0f85d` | PASS strict, K = 10 | rc 0, no blockers |
+| addendum 3 `gc7rc_etth1` | `e9441f03128bf6ed7291b854e70773f4c1dd5fba` | `903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b` | `6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758` | PASS strict, K = 10 | rc 0, no blockers |
+| addendum 4 `gc7rc_forestcover` | `f96069d0df2633a35402dd5dc85abf1f8885a6b3` | `085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12` | `2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78` | PASS strict, K = 10 | rc 0, no blockers |
+
+Each base is a published ancestor of `origin/main` (`2bece5e3`) and its worktree is tracked-clean. The working
+paths are `~/r1_tracks/t1_tasl/paper_g5_add2-20261201`, `…/paper_g5_add3-20261201` and
+`…/paper_g5_add4-20261201`; addendum 1 uses `…/paper_g5_add1-20261201`.
+
 ## Hosts and running work (read-only)
 
 - **TASL-2:** the addendum-1 campaign is the only Paper B job; load 0.25 before launch; the four leases held by
@@ -122,6 +138,7 @@ node 8 or addenda 2–4; did not touch another user's process or file; no reques
    `audits-wave2`, `seal-node`. Report each launch/seal on `coord/compute`.
 2. **Then addendum 2** `mlgym_metamaze` from its own base `4ee43037`, addendum 3 `gc7rc_etth1` from `e9441f03`,
    addendum 4 `gc7rc_forestcover` from `f96069d0` — one at a time, each with its own proposer and S13 leases.
+   All three preflights already PASS (section above); only the launches remain.
 3. **Node 8** goes after the running addendum attempt finishes and the AR completion record is published
    (`compute/20261201-08` says finish the running addendum attempt, then node 8). Node 8 will need a fresh main-run
    proposer (server-2) on TASL-7; server-1 is sealed.
