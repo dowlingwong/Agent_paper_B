@@ -1,0 +1,21 @@
+{
+ "chunks": 49,
+ "campaigns": 882,
+ "charged_runs": 17368,
+ "invalid_config": 1593,
+ "runtime_error": 22,
+ "worker_failures": 1615,
+ "pooled_rate_pct": 9.29871,
+ "threshold_pct": 18.53,
+ "gpu_models": [
+  "NVIDIA RTX 6000 Ada Generation"
+ ],
+ "gpu_uuids": [
+  "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+ ],
+ "launch_started_utc": "2026-11-29T18:29:38Z",
+ "launch_ended_utc": "2026-11-30T22:11:33Z",
+ "driver_rc": "0",
+ "lease_end": "ended_utc=2026-11-30T22:11:33Z"
+}
+admission_sha256 6172f10529d2fe6b9132888d9ad8f4d2a19b2e9c2e485c8d2bd376276826547a

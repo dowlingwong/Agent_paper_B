@@ -1,0 +1,14 @@
+attempt=a02
+started_utc=2026-11-29T18:29:38Z
+host=ucrtasl
+tmux_session=unknown
+wrapper_pid=2016805
+checkout=421559da246170f3dcc53a815f5151b58821d6fb
+manifest_sha256=2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577
+driver_sha256=025051551371da01c7335b9873a7b1563b0de95456bf588a2772c82e64cc0402
+note_sha256=80e65daff42d865d93b0d8f4ae0d676a403714a31ef5812d7ba349240cb1220a
+chunks=49
+production_run_id=d3a-prod-20261128-a
+inherit_cuda_visible_devices=unset
+ended_utc=2026-11-30T22:11:33Z
+driver_rc=0

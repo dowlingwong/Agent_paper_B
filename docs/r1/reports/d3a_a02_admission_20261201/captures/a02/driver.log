@@ -1,0 +1,206 @@
+2026-11-29T18:29:39Z gpu_binding index=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589 lease=/data1/zli538/r1_locks/gpu7.lock
+2026-11-29T18:29:39Z environment_check_start python=/data1/zli538/paperb_d3a_20261129/venv/bin/python shim=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
+2026-11-29T18:29:40Z environment_check_pass
+2026-11-29T18:29:40Z leases_taken gpu=/data1/zli538/r1_locks/gpu7.lock cpu=/data1/zli538/r1_locks/cpus-64-79.lock wrapper=2016823
+2026-11-29T18:29:40Z probe_start
+2026-11-29T18:29:41Z probe_rc=0
+2026-11-29T18:29:46Z server_ready=1 pid=2017115
+2026-11-29T18:29:46Z endpoint_check_start tag=ready pid=2017115 port=8095
+2026-11-29T18:29:46Z endpoint_check_pass tag=ready
+2026-11-29T18:29:46Z endpoint_check_start tag=chunk_01 pid=2017115 port=8095
+2026-11-29T18:29:46Z endpoint_check_pass tag=chunk_01
+2026-11-29T18:29:46Z chunk_start tag=01 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__digits_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__digits_mlp__r0
+2026-11-29T19:08:25Z chunk_rc=0 tag=01
+2026-11-29T19:08:25Z endpoint_check_start tag=chunk_02 pid=2017115 port=8095
+2026-11-29T19:08:25Z endpoint_check_pass tag=chunk_02
+2026-11-29T19:08:25Z chunk_start tag=02 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0R__digits_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0R__digits_mlp__r0
+2026-11-29T19:47:58Z chunk_rc=0 tag=02
+2026-11-29T19:47:58Z endpoint_check_start tag=chunk_03 pid=2017115 port=8095
+2026-11-29T19:47:58Z endpoint_check_pass tag=chunk_03
+2026-11-29T19:47:58Z chunk_start tag=03 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A1__digits_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A1__digits_mlp__r0
+2026-11-29T20:27:36Z chunk_rc=0 tag=03
+2026-11-29T20:27:36Z endpoint_check_start tag=chunk_04 pid=2017115 port=8095
+2026-11-29T20:27:36Z endpoint_check_pass tag=chunk_04
+2026-11-29T20:27:36Z chunk_start tag=04 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__digits_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A2__digits_mlp__r0
+2026-11-29T21:07:02Z chunk_rc=0 tag=04
+2026-11-29T21:07:02Z endpoint_check_start tag=chunk_05 pid=2017115 port=8095
+2026-11-29T21:07:03Z endpoint_check_pass tag=chunk_05
+2026-11-29T21:07:03Z chunk_start tag=05 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__digits_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/EGATE__digits_mlp__r0
+2026-11-29T21:16:28Z chunk_rc=0 tag=05
+2026-11-29T21:16:28Z endpoint_check_start tag=chunk_06 pid=2017115 port=8095
+2026-11-29T21:16:28Z endpoint_check_pass tag=chunk_06
+2026-11-29T21:16:28Z chunk_start tag=06 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/FIXR3__digits_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/FIXR3__digits_mlp__r0
+2026-11-29T21:31:01Z chunk_rc=0 tag=06
+2026-11-29T21:31:01Z endpoint_check_start tag=chunk_07 pid=2017115 port=8095
+2026-11-29T21:31:01Z endpoint_check_pass tag=chunk_07
+2026-11-29T21:31:01Z chunk_start tag=07 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__digits_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__digits_mlp__r0
+2026-11-29T22:22:54Z chunk_rc=0 tag=07
+2026-11-29T22:22:54Z endpoint_check_start tag=chunk_08 pid=2017115 port=8095
+2026-11-29T22:22:55Z endpoint_check_pass tag=chunk_08
+2026-11-29T22:22:55Z chunk_start tag=08 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__openml_breast_w__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__openml_breast_w__r0
+2026-11-29T23:02:23Z chunk_rc=0 tag=08
+2026-11-29T23:02:23Z endpoint_check_start tag=chunk_09 pid=2017115 port=8095
+2026-11-29T23:02:24Z endpoint_check_pass tag=chunk_09
+2026-11-29T23:02:24Z chunk_start tag=09 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0R__openml_breast_w__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0R__openml_breast_w__r0
+2026-11-29T23:47:50Z chunk_rc=0 tag=09
+2026-11-29T23:47:50Z endpoint_check_start tag=chunk_10 pid=2017115 port=8095
+2026-11-29T23:47:50Z endpoint_check_pass tag=chunk_10
+2026-11-29T23:47:50Z chunk_start tag=10 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A1__openml_breast_w__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A1__openml_breast_w__r0
+2026-11-30T00:33:30Z chunk_rc=0 tag=10
+2026-11-30T00:33:30Z endpoint_check_start tag=chunk_11 pid=2017115 port=8095
+2026-11-30T00:33:31Z endpoint_check_pass tag=chunk_11
+2026-11-30T00:33:31Z chunk_start tag=11 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__openml_breast_w__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A2__openml_breast_w__r0
+2026-11-30T01:29:51Z chunk_rc=0 tag=11
+2026-11-30T01:29:51Z endpoint_check_start tag=chunk_12 pid=2017115 port=8095
+2026-11-30T01:29:51Z endpoint_check_pass tag=chunk_12
+2026-11-30T01:29:51Z chunk_start tag=12 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__openml_breast_w__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/EGATE__openml_breast_w__r0
+2026-11-30T01:38:42Z chunk_rc=0 tag=12
+2026-11-30T01:38:42Z endpoint_check_start tag=chunk_13 pid=2017115 port=8095
+2026-11-30T01:38:43Z endpoint_check_pass tag=chunk_13
+2026-11-30T01:38:43Z chunk_start tag=13 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/FIXR3__openml_breast_w__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/FIXR3__openml_breast_w__r0
+2026-11-30T01:52:33Z chunk_rc=0 tag=13
+2026-11-30T01:52:33Z endpoint_check_start tag=chunk_14 pid=2017115 port=8095
+2026-11-30T01:52:34Z endpoint_check_pass tag=chunk_14
+2026-11-30T01:52:34Z chunk_start tag=14 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__openml_breast_w__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__openml_breast_w__r0
+2026-11-30T02:30:20Z chunk_rc=0 tag=14
+2026-11-30T02:30:20Z endpoint_check_start tag=chunk_15 pid=2017115 port=8095
+2026-11-30T02:30:20Z endpoint_check_pass tag=chunk_15
+2026-11-30T02:30:20Z chunk_start tag=15 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__openml_climate__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__openml_climate__r0
+2026-11-30T03:10:12Z chunk_rc=0 tag=15
+2026-11-30T03:10:12Z endpoint_check_start tag=chunk_16 pid=2017115 port=8095
+2026-11-30T03:10:13Z endpoint_check_pass tag=chunk_16
+2026-11-30T03:10:13Z chunk_start tag=16 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0R__openml_climate__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0R__openml_climate__r0
+2026-11-30T03:52:00Z chunk_rc=0 tag=16
+2026-11-30T03:52:00Z endpoint_check_start tag=chunk_17 pid=2017115 port=8095
+2026-11-30T03:52:00Z endpoint_check_pass tag=chunk_17
+2026-11-30T03:52:00Z chunk_start tag=17 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A1__openml_climate__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A1__openml_climate__r0
+2026-11-30T04:36:29Z chunk_rc=0 tag=17
+2026-11-30T04:36:29Z endpoint_check_start tag=chunk_18 pid=2017115 port=8095
+2026-11-30T04:36:29Z endpoint_check_pass tag=chunk_18
+2026-11-30T04:36:29Z chunk_start tag=18 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__openml_climate__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A2__openml_climate__r0
+2026-11-30T05:33:06Z chunk_rc=0 tag=18
+2026-11-30T05:33:06Z endpoint_check_start tag=chunk_19 pid=2017115 port=8095
+2026-11-30T05:33:06Z endpoint_check_pass tag=chunk_19
+2026-11-30T05:33:06Z chunk_start tag=19 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__openml_climate__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/EGATE__openml_climate__r0
+2026-11-30T05:42:08Z chunk_rc=0 tag=19
+2026-11-30T05:42:08Z endpoint_check_start tag=chunk_20 pid=2017115 port=8095
+2026-11-30T05:42:08Z endpoint_check_pass tag=chunk_20
+2026-11-30T05:42:08Z chunk_start tag=20 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/FIXR3__openml_climate__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/FIXR3__openml_climate__r0
+2026-11-30T05:56:16Z chunk_rc=0 tag=20
+2026-11-30T05:56:16Z endpoint_check_start tag=chunk_21 pid=2017115 port=8095
+2026-11-30T05:56:17Z endpoint_check_pass tag=chunk_21
+2026-11-30T05:56:17Z chunk_start tag=21 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__openml_climate__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__openml_climate__r0
+2026-11-30T06:34:18Z chunk_rc=0 tag=21
+2026-11-30T06:34:18Z endpoint_check_start tag=chunk_22 pid=2017115 port=8095
+2026-11-30T06:34:18Z endpoint_check_pass tag=chunk_22
+2026-11-30T06:34:18Z chunk_start tag=22 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__openml_credit_approval__r0
+2026-11-30T07:11:32Z chunk_rc=0 tag=22
+2026-11-30T07:11:32Z endpoint_check_start tag=chunk_23 pid=2017115 port=8095
+2026-11-30T07:11:33Z endpoint_check_pass tag=chunk_23
+2026-11-30T07:11:33Z chunk_start tag=23 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0R__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0R__openml_credit_approval__r0
+2026-11-30T07:55:47Z chunk_rc=0 tag=23
+2026-11-30T07:55:47Z endpoint_check_start tag=chunk_24 pid=2017115 port=8095
+2026-11-30T07:55:48Z endpoint_check_pass tag=chunk_24
+2026-11-30T07:55:48Z chunk_start tag=24 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A1__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A1__openml_credit_approval__r0
+2026-11-30T08:33:23Z chunk_rc=0 tag=24
+2026-11-30T08:33:23Z endpoint_check_start tag=chunk_25 pid=2017115 port=8095
+2026-11-30T08:33:24Z endpoint_check_pass tag=chunk_25
+2026-11-30T08:33:24Z chunk_start tag=25 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A2__openml_credit_approval__r0
+2026-11-30T09:35:49Z chunk_rc=0 tag=25
+2026-11-30T09:35:49Z endpoint_check_start tag=chunk_26 pid=2017115 port=8095
+2026-11-30T09:35:50Z endpoint_check_pass tag=chunk_26
+2026-11-30T09:35:50Z chunk_start tag=26 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/EGATE__openml_credit_approval__r0
+2026-11-30T09:47:09Z chunk_rc=0 tag=26
+2026-11-30T09:47:09Z endpoint_check_start tag=chunk_27 pid=2017115 port=8095
+2026-11-30T09:47:09Z endpoint_check_pass tag=chunk_27
+2026-11-30T09:47:09Z chunk_start tag=27 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/FIXR3__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/FIXR3__openml_credit_approval__r0
+2026-11-30T10:02:35Z chunk_rc=0 tag=27
+2026-11-30T10:02:35Z endpoint_check_start tag=chunk_28 pid=2017115 port=8095
+2026-11-30T10:02:35Z endpoint_check_pass tag=chunk_28
+2026-11-30T10:02:35Z chunk_start tag=28 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__openml_credit_approval__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__openml_credit_approval__r0
+2026-11-30T10:39:33Z chunk_rc=0 tag=28
+2026-11-30T10:39:33Z endpoint_check_start tag=chunk_29 pid=2017115 port=8095
+2026-11-30T10:39:34Z endpoint_check_pass tag=chunk_29
+2026-11-30T10:39:34Z chunk_start tag=29 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__openml_ionosphere__r0
+2026-11-30T11:18:02Z chunk_rc=0 tag=29
+2026-11-30T11:18:02Z endpoint_check_start tag=chunk_30 pid=2017115 port=8095
+2026-11-30T11:18:02Z endpoint_check_pass tag=chunk_30
+2026-11-30T11:18:02Z chunk_start tag=30 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0R__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0R__openml_ionosphere__r0
+2026-11-30T11:58:35Z chunk_rc=0 tag=30
+2026-11-30T11:58:35Z endpoint_check_start tag=chunk_31 pid=2017115 port=8095
+2026-11-30T11:58:36Z endpoint_check_pass tag=chunk_31
+2026-11-30T11:58:36Z chunk_start tag=31 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A1__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A1__openml_ionosphere__r0
+2026-11-30T12:36:51Z chunk_rc=0 tag=31
+2026-11-30T12:36:51Z endpoint_check_start tag=chunk_32 pid=2017115 port=8095
+2026-11-30T12:36:51Z endpoint_check_pass tag=chunk_32
+2026-11-30T12:36:51Z chunk_start tag=32 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A2__openml_ionosphere__r0
+2026-11-30T13:17:27Z chunk_rc=0 tag=32
+2026-11-30T13:17:27Z endpoint_check_start tag=chunk_33 pid=2017115 port=8095
+2026-11-30T13:17:28Z endpoint_check_pass tag=chunk_33
+2026-11-30T13:17:28Z chunk_start tag=33 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/EGATE__openml_ionosphere__r0
+2026-11-30T13:26:30Z chunk_rc=0 tag=33
+2026-11-30T13:26:30Z endpoint_check_start tag=chunk_34 pid=2017115 port=8095
+2026-11-30T13:26:30Z endpoint_check_pass tag=chunk_34
+2026-11-30T13:26:30Z chunk_start tag=34 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/FIXR3__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/FIXR3__openml_ionosphere__r0
+2026-11-30T13:40:36Z chunk_rc=0 tag=34
+2026-11-30T13:40:36Z endpoint_check_start tag=chunk_35 pid=2017115 port=8095
+2026-11-30T13:40:36Z endpoint_check_pass tag=chunk_35
+2026-11-30T13:40:36Z chunk_start tag=35 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__openml_ionosphere__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__openml_ionosphere__r0
+2026-11-30T14:18:04Z chunk_rc=0 tag=35
+2026-11-30T14:18:04Z endpoint_check_start tag=chunk_36 pid=2017115 port=8095
+2026-11-30T14:18:05Z endpoint_check_pass tag=chunk_36
+2026-11-30T14:18:05Z chunk_start tag=36 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__openml_sonar__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__openml_sonar__r0
+2026-11-30T14:56:51Z chunk_rc=0 tag=36
+2026-11-30T14:56:51Z endpoint_check_start tag=chunk_37 pid=2017115 port=8095
+2026-11-30T14:56:51Z endpoint_check_pass tag=chunk_37
+2026-11-30T14:56:51Z chunk_start tag=37 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0R__openml_sonar__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0R__openml_sonar__r0
+2026-11-30T15:39:28Z chunk_rc=0 tag=37
+2026-11-30T15:39:28Z endpoint_check_start tag=chunk_38 pid=2017115 port=8095
+2026-11-30T15:39:28Z endpoint_check_pass tag=chunk_38
+2026-11-30T15:39:28Z chunk_start tag=38 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A1__openml_sonar__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A1__openml_sonar__r0
+2026-11-30T16:17:58Z chunk_rc=0 tag=38
+2026-11-30T16:17:58Z endpoint_check_start tag=chunk_39 pid=2017115 port=8095
+2026-11-30T16:17:59Z endpoint_check_pass tag=chunk_39
+2026-11-30T16:17:59Z chunk_start tag=39 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__openml_sonar__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A2__openml_sonar__r0
+2026-11-30T17:01:42Z chunk_rc=0 tag=39
+2026-11-30T17:01:42Z endpoint_check_start tag=chunk_40 pid=2017115 port=8095
+2026-11-30T17:01:43Z endpoint_check_pass tag=chunk_40
+2026-11-30T17:01:43Z chunk_start tag=40 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__openml_sonar__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/EGATE__openml_sonar__r0
+2026-11-30T17:10:45Z chunk_rc=0 tag=40
+2026-11-30T17:10:45Z endpoint_check_start tag=chunk_41 pid=2017115 port=8095
+2026-11-30T17:10:45Z endpoint_check_pass tag=chunk_41
+2026-11-30T17:10:45Z chunk_start tag=41 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/FIXR3__openml_sonar__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/FIXR3__openml_sonar__r0
+2026-11-30T17:24:50Z chunk_rc=0 tag=41
+2026-11-30T17:24:50Z endpoint_check_start tag=chunk_42 pid=2017115 port=8095
+2026-11-30T17:24:51Z endpoint_check_pass tag=chunk_42
+2026-11-30T17:24:51Z chunk_start tag=42 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__openml_sonar__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__openml_sonar__r0
+2026-11-30T18:01:59Z chunk_rc=0 tag=42
+2026-11-30T18:01:59Z endpoint_check_start tag=chunk_43 pid=2017115 port=8095
+2026-11-30T18:01:59Z endpoint_check_pass tag=chunk_43
+2026-11-30T18:01:59Z chunk_start tag=43 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0__tabular_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0__tabular_mlp__r0
+2026-11-30T18:40:18Z chunk_rc=0 tag=43
+2026-11-30T18:40:18Z endpoint_check_start tag=chunk_44 pid=2017115 port=8095
+2026-11-30T18:40:19Z endpoint_check_pass tag=chunk_44
+2026-11-30T18:40:19Z chunk_start tag=44 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A0R__tabular_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A0R__tabular_mlp__r0
+2026-11-30T19:19:25Z chunk_rc=0 tag=44
+2026-11-30T19:19:25Z endpoint_check_start tag=chunk_45 pid=2017115 port=8095
+2026-11-30T19:19:25Z endpoint_check_pass tag=chunk_45
+2026-11-30T19:19:25Z chunk_start tag=45 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A1__tabular_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A1__tabular_mlp__r0
+2026-11-30T19:57:17Z chunk_rc=0 tag=45
+2026-11-30T19:57:17Z endpoint_check_start tag=chunk_46 pid=2017115 port=8095
+2026-11-30T19:57:18Z endpoint_check_pass tag=chunk_46
+2026-11-30T19:57:18Z chunk_start tag=46 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/A2__tabular_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/A2__tabular_mlp__r0
+2026-11-30T21:07:16Z chunk_rc=0 tag=46
+2026-11-30T21:07:16Z endpoint_check_start tag=chunk_47 pid=2017115 port=8095
+2026-11-30T21:07:16Z endpoint_check_pass tag=chunk_47
+2026-11-30T21:07:16Z chunk_start tag=47 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/EGATE__tabular_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/EGATE__tabular_mlp__r0
+2026-11-30T21:16:44Z chunk_rc=0 tag=47
+2026-11-30T21:16:44Z endpoint_check_start tag=chunk_48 pid=2017115 port=8095
+2026-11-30T21:16:44Z endpoint_check_pass tag=chunk_48
+2026-11-30T21:16:44Z chunk_start tag=48 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/FIXR3__tabular_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/FIXR3__tabular_mlp__r0
+2026-11-30T21:31:15Z chunk_rc=0 tag=48
+2026-11-30T21:31:15Z endpoint_check_start tag=chunk_49 pid=2017115 port=8095
+2026-11-30T21:31:15Z endpoint_check_pass tag=chunk_49
+2026-11-30T21:31:15Z chunk_start tag=49 launch=/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/launch_records/LADDER__tabular_mlp__r0.json out=/data1/zli538/paperb_d3a_20261129/runs/LADDER__tabular_mlp__r0
+2026-11-30T22:11:29Z chunk_rc=0 tag=49
+2026-11-30T22:11:33Z leases_released
