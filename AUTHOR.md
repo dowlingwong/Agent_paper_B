@@ -38,3 +38,7 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 
 - Closed 1 Dec 19:45: G.5 S13 option A → R1-G5-S13-DISPOSITION; AR P10 Gaussian → R1-G5-TAILS-AR (`1b2ec61b`); Paper C E2 pilot signed → R1-PAPERC-E2-PILOT-LAUNCH (`88ff2ec0`).
+
+### Result (1 Dec, for information; decision follows `local/20261201-06`): Paper C E2 pilot resource STOP
+
+Attempt `20261201T1430Z-a01` (launched ~19:30Z) stopped at 20:19Z: the watcher saw the Mac two-hop forward drop (`forward_unavailable`; the second loss on that route today), revoked admission, and the runner stopped (`WindowClosed`) and sealed. **20 of 60 roots complete, 1 partial, 39 not started; relevance unevaluated.** Charges 413 calls, 1,344 CPU executions (well inside the ceiling). Record and independent review ACCEPTED. The signed note fixes the attempt id, so a new attempt needs a reissued note and your signature. Local prepares route hardening, a reissue draft with caps reduced to the remaining stage ceiling, and an option sheet; I will bring it with a recommendation.

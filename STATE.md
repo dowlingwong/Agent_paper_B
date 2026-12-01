@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 20:35 CET, `main` at `53b4c98e8`
+# State — 1 Dec 2026, 21:55 CET, `main` at `53b4c98e8`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -321,3 +321,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:45:** author decided all three: S13 → admit with disclosed deviation (R1-G5-S13-DISPOSITION); AR P10 → Gaussian (R1-G5-TAILS-AR); E2 pilot signed (R1-PAPERC-E2-PILOT-LAUNCH; note `59c25531…`, review lines and hashes verified). → `local/20261201-05` binds P10 into the completion record; `compute/20261201-09` launches the pilot within Paper B priority. Houseprice wave-2 and the 28 attempts are admissible (deviation to be disclosed in the G.5 seal record and the paper's deviations table). No open author items.
 
 **20:35:** G5-ARPEND A completion record published (`0def3974`); coordinator ran `check-ar-record` from `2178bc6e`: rc 0, tails gaussian → STOP 15 cleared; node 8 next after addendum 1 (operator holds the CPU leases). Writer's S13 disclosure published (manuscript, pin → `53b4c98e8`). Compute: E2 pilot launch card pending pickup.
+
+**21:55:** Paper C E2 pilot RESOURCE STOP (a01, forward_unavailable 20:19Z): 20/60 roots, relevance unevaluated, 413 calls / 1,344 CPU; sealed, review ACCEPTED. New attempt needs a reissued note + author signature → `local/20261201-06` (route hardening, reissue draft with remaining-ceiling caps, option sheet). Author informed (result). G.5 addendum 1 audits-wave1 chunk 0 running; node 8 after addendum 1.
