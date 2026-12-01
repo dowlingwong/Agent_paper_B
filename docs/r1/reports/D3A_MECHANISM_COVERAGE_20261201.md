@@ -90,7 +90,7 @@ and `missing_w`. Report the mean audited gain in units of σ_node among campaign
 The denominator in each arm × node cell is 18. At w = 15, A2 tabular_mlp is 17/18. At w = 20,
 A2 openml_climate is 17/18, A2 tabular_mlp is 14/18, and every FIXR3 node is 0/18 with a null mean.
 All other cells have 18/18. Five A2 campaigns ended on the call cap. All FIXR3 campaigns ended when no
-candidate was fundable. Carry the `incomplete` indicator wherever using published runs-to-match.
+candidate was fundable. Carry the `complete` field wherever using published runs-to-match and mark `complete: false` as incomplete.
 [Published secondary results](d3a_analysis_20261201/d3_analysis_20261201.json) ·
 [Frozen outcome definitions](../authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md#75-secondary-outcomes-r1-d3-outcomes2-descriptive-no-p-value-no-verdict)
 
