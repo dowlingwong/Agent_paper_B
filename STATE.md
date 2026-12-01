@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 14:50 CET, `main` at `d88cbf16`
+# State — 1 Dec 2026, 15:00 CET, `main` at `157888da3`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -305,3 +305,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:20:** Writer's mechanism-coverage manuscript update published: manuscript `2e093a38` (tier-D: usage, Y(w) means, duplicate totals = JSON means × 126, last-improving-run from the published G7 field; clean merge onto the theory changes; both builds exit 0); pin → `main` `d88cbf16`. Compute: G.5 breakout chunk 1 124/279, node 7 preflight PASS (report on a side branch again → reminder). Author item: Paper C E2 stage (recommend A).
 
 **14:50:** G.5 node 6 (`mlgym_breakout_minatar`) sealed, 1000/1000 audit runs ok; node 7 `mlgym_houseprice` campaigns-wave1 launched (CPU node on TASL-2 cpus 0–7). Compute reports are back on `coord/compute` (rounds 19–21 published). Remaining G.5 main: houseprice, autoresearch; then addenda 1–4. Author item: Paper C E2 stage.
+
+**15:00:** author chose Paper C E2 stage option A → R1-PAPERC-E2-STAGE-A (`157888da3`): pilot scope + ceiling approved, fork component later. → `local/20261201-04` (pilot implementation, registry extension + disjointness checker, pins, resource window yielding to Paper B, unsigned launch authorization; review; no job). G.5 node 7 houseprice running.

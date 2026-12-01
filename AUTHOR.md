@@ -29,9 +29,5 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 1 Dec 12:50: D.3a reading option B → R1-D3A-READING-B; Paper C core option 1 → R1-PAPERC-CORE-OPTION1 (`7ce54fc5`). Next author items will be: the Paper C E2 stage authorization (after `local/20261201-03` is reviewed), then the T1 release row after G.5.
 
-### Decision needed (1 Dec): Paper C digits E2 stage — scope and cost ceiling (R1-STAGE-APPROVAL)
 
-Reviewed design `paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md` on `main` `e437763f` (tier E ACCEPTED @ 8686b90d; `approved: false`). Two collection components:
-**(1) Relevance pilot** — 60 independent `digits_mlp` roots at one declared start, SPT-1 at `h = 0`; decision: eligible E2 decisions within 0.5 σ_node ≥ 10 % with 95 % campaign-cluster lower bound ≥ 5 % (0.25 / 1.0 σ_node bands, stakes via C(a)'s K = 10 fresh audits, coverage); otherwise "relevance unevaluated". Upper bound ≈ 4,800 manager calls, 13,860 CPU executions, ≈ 9.3 serial proposer-hours (at 7 s/call). **(2) Conditional paired-fork feasibility** — 12 A/A continuations + 24 points × 2 actions × 2 replicates, only after relevance and restore pass; ≈ 8,640 more calls, ≈ 4,080 CPU; whole scope ≤ 13,440 calls, 17,940 CPU, ≈ 26.1 proposer-hours. Seeds `[54000, 54060)` + audits `[10500000, 10560000)` (disjoint from C(a)/C(b) and D.3, checked at launch). Paper B keeps priority.
-Options: (A) approve the scope of (1) with its ceiling now, (2) only by a later release after (1)'s relevance and restore checks (recommended: the pilot is cheap and decides whether digits matters at all; the fork spend waits for that answer); (B) approve both components with the full ceiling, (2) still gated on (1)'s checks; (C) defer Paper C collection. Under (A)/(B) Local implements the runner (B11) and pins, review, then a separate signed launch authorization before any job.
-Reply: `Paper C E2 阶段选 A：批准相关性试点范围和上限，分叉可行性待相关性和恢复检查后另行放行`
+- Closed 1 Dec 15:00: Paper C E2 stage option A → R1-PAPERC-E2-STAGE-A (`157888da3`); the pilot's signed launch authorization comes next (after `local/20261201-04`).
