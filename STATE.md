@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 22:55 CET, `main` at `4387510f9`
+# State — 2 Dec 2026, 00:20 CET, `main` at `4387510f9`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -325,3 +325,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **21:55:** Paper C E2 pilot RESOURCE STOP (a01, forward_unavailable 20:19Z): 20/60 roots, relevance unevaluated, 413 calls / 1,344 CPU; sealed, review ACCEPTED. New attempt needs a reissued note + author signature → `local/20261201-06` (route hardening, reissue draft with remaining-ceiling caps, option sheet). Author informed (result). G.5 addendum 1 audits-wave1 chunk 0 running; node 8 after addendum 1.
 
 **22:55:** E2 reissue desk unit merged (`4387510f9`; route hardening, unsigned a02 draft, option sheet) → author decision (recommend A). G.5 addendum 1 audit chunk 0 running; node 8 after addendum 1.
+
+**2 Dec 00:20:** G.5 addendum 1 audits-wave1 chunk 0 213/319, all ok; node 8 base re-verified. Daily digest for 1 Dec sent to the author. Author item: Paper C E2 reissue (recommend A).
