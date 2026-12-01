@@ -14,3 +14,6 @@ Ada card 2 only if no Paper B need and the card is free (another user held 9.5 G
 suffix) matches the signed route-R1 clause. In the run record give exact timestamps for the `-R` forward restoration and the re-attempt start (the report
 says start 04:26:50Z, forward 04:27Z) and the first successful proposer call after restoration. The Mac `-R` leg is the fragile part: add a check every
 root (deepthought `127.0.0.1:18095` listener + `/v1/models`) and restore before the next root starts.
+
+**Reminder 14:20 (coordinator):** your 13:13 report (round 20261201-19) is only on side branch `coord-compute-report-20261201-19`; append it to `coord/compute`
+(no force push) and keep filing round reports there (`compute/20261130-06`).

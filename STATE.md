@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 13:55 CET, `main` at `e437763f`
+# State — 1 Dec 2026, 14:20 CET, `main` at `d88cbf16`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -301,3 +301,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **13:30:** theory crosswalk independent tier-E review: ACCEPTED WITH MINORS @ 2fcb13da (no mathematical error; minors: stale proof-status note, exact R1-PROOF-POLICY labels, explicit D.3 non-application + no 'Paper C', two proof wording items) → `writer/20261201-05` (fix + rebase onto 0929ccb4); review kept at `reviews/WRITER_20261201_04_THEORY_CROSSWALK_REVIEW.md`.
 
 **13:55:** merged `local/20261201-02` (D.3a mechanism coverage: A0, FIXR3, EGATE duplicates unmeasured; ACCEPTED @ a4185d1a) and `local/20261201-03` (Paper C digits E2 stage design, unsigned; ACCEPTED @ 8686b90d) at `eaa74679`; theory crosswalk published: manuscript `75096b78` (both builds exit 0) + research crosswalk/review, pin → `e437763f`. Coordinator spot check of the changed theory statements: changes since 2fcb13da limited to status wording and the five minors. Author item: Paper C E2 stage scope (recommend A). Remaining manuscript TBDs: the coordinator-spot-check note (done, recorded here) and the author's disclosure wording. G.5 breakout chunk 1 running.
+
+**14:20:** Writer's mechanism-coverage manuscript update published: manuscript `2e093a38` (tier-D: usage, Y(w) means, duplicate totals = JSON means × 126, last-improving-run from the published G7 field; clean merge onto the theory changes; both builds exit 0); pin → `main` `d88cbf16`. Compute: G.5 breakout chunk 1 124/279, node 7 preflight PASS (report on a side branch again → reminder). Author item: Paper C E2 stage (recommend A).
