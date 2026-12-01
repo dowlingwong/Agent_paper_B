@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 14:20 CET, `main` at `d88cbf16`
+# State — 1 Dec 2026, 14:50 CET, `main` at `d88cbf16`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -284,7 +284,7 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 
 | Step | State | Owner — next action | Release condition |
 |---|---|---|---|
-| G.5 main note | 5 nodes sealed; `mlgym_breakout_minatar` audits-wave2 chunk 1 running; then houseprice, autoresearch; then addenda 1–4 | Compute — standing `compute/20261128-24` | each node seals; no STOP |
+| G.5 main note | 6 nodes sealed (breakout sealed 14:40, 1000/1000 ok); `mlgym_houseprice` campaigns-wave1 running; then autoresearch; then addenda 1–4 | Compute — standing `compute/20261128-24` | each node seals; no STOP |
 | T1 train/dev release | row + procedure prepared (`local/20261130-10`, merged) | Local renders the exact release row → **author signs** → Compute runs release + receipt | G.5 main + admitted addenda sealed; tails amendment published |
 | P.4 phase 2 (A5 SFT) | data path, per-suite logging, early label-free preflight done | Local finalizes the note at the launch commit → final preflight (Compute) → **author signs** (≈535 GPU-h) → Compute on Ada | T1 release receipt |
 | A3 fit/selection/calibration | environment PASS (`compute/20261130-04`) | Local binds, Compute runs | T1 release receipt |
@@ -303,3 +303,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **13:55:** merged `local/20261201-02` (D.3a mechanism coverage: A0, FIXR3, EGATE duplicates unmeasured; ACCEPTED @ a4185d1a) and `local/20261201-03` (Paper C digits E2 stage design, unsigned; ACCEPTED @ 8686b90d) at `eaa74679`; theory crosswalk published: manuscript `75096b78` (both builds exit 0) + research crosswalk/review, pin → `e437763f`. Coordinator spot check of the changed theory statements: changes since 2fcb13da limited to status wording and the five minors. Author item: Paper C E2 stage scope (recommend A). Remaining manuscript TBDs: the coordinator-spot-check note (done, recorded here) and the author's disclosure wording. G.5 breakout chunk 1 running.
 
 **14:20:** Writer's mechanism-coverage manuscript update published: manuscript `2e093a38` (tier-D: usage, Y(w) means, duplicate totals = JSON means × 126, last-improving-run from the published G7 field; clean merge onto the theory changes; both builds exit 0); pin → `main` `d88cbf16`. Compute: G.5 breakout chunk 1 124/279, node 7 preflight PASS (report on a side branch again → reminder). Author item: Paper C E2 stage (recommend A).
+
+**14:50:** G.5 node 6 (`mlgym_breakout_minatar`) sealed, 1000/1000 audit runs ok; node 7 `mlgym_houseprice` campaigns-wave1 launched (CPU node on TASL-2 cpus 0–7). Compute reports are back on `coord/compute` (rounds 19–21 published). Remaining G.5 main: houseprice, autoresearch; then addenda 1–4. Author item: Paper C E2 stage.
