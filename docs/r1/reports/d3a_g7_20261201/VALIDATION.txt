@@ -1,0 +1,22 @@
+schema r1_d3_outcome/v2
+stage D.3a
+predeclaration_sha256 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
+noise_source_sha256 3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310
+arms ['A0', 'A0R', 'A1', 'A2', 'FIXR3', 'EGATE', 'LADDER']
+a6_entered None
+repetitions 1
+rows 882
+unique_keys 882
+per_arm {'A0': 126, 'A0R': 126, 'A1': 126, 'A2': 126, 'EGATE': 126, 'FIXR3': 126, 'LADDER': 126}
+per_node {'digits_mlp': 126, 'openml_breast_w': 126, 'openml_climate': 126, 'openml_credit_approval': 126, 'openml_ionosphere': 126, 'openml_sonar': 126, 'tabular_mlp': 126}
+per_arm_node 49
+sigma_node {"digits_mlp": 0.006613322803772441, "openml_breast_w": 0.006242116126275927, "openml_climate": 0.005471612522515804, "openml_credit_approval": 0.014616679475904568, "openml_ionosphere": 0.042374963971105996, "openml_sonar": 0.046392368714306215, "tabular_mlp": 0.0035613789827285583}
+nonfinite_y_raw 0
+bad_sigma []
+row_keys ['arm', 'audit_seeds', 'campaign_id', 'controller_seconds', 'distinct_configs_executed', 'duplicates_executed', 'duplicates_proposed', 'ended_on', 'final_config_hash', 'gpu_model', 'infra_attempts', 'instance_id', 'instance_seed', 'keeps', 'last_improving_run', 'last_keep_run', 'llm_calls', 'llm_tokens_completion', 'llm_tokens_prompt', 'memory_mode', 'node', 'proposals', 'proposer_gpu_seconds', 'repetition', 'rule_skips', 'stage', 'start_config_hash', 'status', 'value_skips', 'wall_seconds', 'worker_runs', 'worker_seconds', 'y_raw', 'y_raw_w']
+last_keep_null 0
+final_eq_start 13
+y_raw_zero 13
+status_counts {'complete': 882}
+ended_on_counts {'llm_call_cap': 5, 'no_fundable_candidate': 126, 'worker_runs': 751}
+VALIDATE_OK

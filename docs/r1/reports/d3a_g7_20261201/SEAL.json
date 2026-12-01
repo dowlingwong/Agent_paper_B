@@ -1,0 +1,55 @@
+{
+ "code": {
+  "assemble_sha256": "58a64f787d19462d69d0d47b136e172ecde8aa5bba99e41ff2f8bb2efccbe646",
+  "commit": "421559da246170f3dcc53a815f5151b58821d6fb",
+  "d3_analysis_sha256": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb",
+  "d3_outcome_table_sha256": "a87343a6c6665432aec5ea8a669e01b8c7ae00d0a7b7d6e72d1b6c88e3225df4"
+ },
+ "input": {
+  "admission_receipt_sha256": "6172f10529d2fe6b9132888d9ad8f4d2a19b2e9c2e485c8d2bd376276826547a",
+  "audit_g7_rows_lines": 7934,
+  "audit_g7_rows_sha256": "923e4dcd28b0f2c9374097eb170b8358f454ebc5692a8ca1790f5ce901621b39",
+  "g1_campaign_summaries": 882,
+  "g1_chunks": 49
+ },
+ "noise_source_sha256": "3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310",
+ "output": {
+  "a6_entered": null,
+  "arms": [
+   "A0",
+   "A0R",
+   "A1",
+   "A2",
+   "FIXR3",
+   "EGATE",
+   "LADDER"
+  ],
+  "path": "r1_d3_outcome_v2.json",
+  "repetitions": 1,
+  "rows": 882,
+  "sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0"
+ },
+ "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
+ "schema": "r1_d3_g7_seal/1",
+ "stage": "D.3a",
+ "task": "compute/20261201-03",
+ "utc": "2026-12-01T04:32:00Z",
+ "validation": {
+  "bad_sigma": 0,
+  "builder": "r1.c3.d3.assemble build -> d3_outcome_table.build_table -> D3.validate_table",
+  "ended_on": {
+   "llm_call_cap": 5,
+   "no_fundable_candidate": 126,
+   "worker_runs": 751
+  },
+  "final_eq_start": 13,
+  "last_keep_null": 0,
+  "nonfinite_y_raw": 0,
+  "per_arm": 126,
+  "per_node": 126,
+  "read_back": "D3.validate_table OK",
+  "status_complete": 882,
+  "unique_keys": 882,
+  "y_raw_zero": 13
+ }
+}
