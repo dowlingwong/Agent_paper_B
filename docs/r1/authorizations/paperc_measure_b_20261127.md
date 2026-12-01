@@ -20,13 +20,13 @@ independent Tier E review of this reissue and the pinned executable.
 
 ```text
 task: local/20261127-19b
-approved: false
+approved: true
 paper_commit: 9f8edcc12a313fba89b58c31ead4b6b34982ff72
 spec_sha256: 355758cc57de8fa7f353caa2302a8f977a43c39ebaed7890600cf1fc112a490f
 proposer: llamacpp/gemma4_31b
 review_path: docs/r1/reviews/PAPERC_MEASURE_B_REISSUE_REVIEW_20261130.md
 review_sha256: 26faa692f65f94398adbe5b8fa19f0b56be03ce9c92d2249f7df83bc91a31c43
-signed_by: pending author approval of this reissue
+signed_by: author, 1 Dec 2026, in the coordinator session: "同意 Paper C (b) 按 B 重发：同一代码钉、新 attempt ID，审阅通过后即按此签名发布"
 ```
 
 Use the paper commit reviewed in the original joint binding. The earlier separately
