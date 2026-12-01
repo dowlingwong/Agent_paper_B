@@ -1,0 +1,8 @@
+{
+ "admitted": true,
+ "checked_utc": "2026-12-01T16:08:29Z",
+ "forward_ok": true,
+ "load_1m": 7.56,
+ "paper_b_procs": [],
+ "server_model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf"
+}

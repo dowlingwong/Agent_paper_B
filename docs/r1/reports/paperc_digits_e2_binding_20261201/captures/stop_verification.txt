@@ -1,0 +1,21 @@
+=== utc ===
+Tue Dec  1 16:11:49 UTC 2026
+=== mac 18095 ===
+CLOSED
+=== ada ===
+NO-TMUX
+NO-18095
+LEASE-FREE
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 10704 MiB, 49140 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1746509, /home/zihaozhao/snap/snapd-desktop-integration/391/workspace/zihaozhao/open-robot-skills/tools/grounding-dino/.venv/bin/python, 3014 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1746513, /home/zihaozhao/snap/snapd-desktop-integration/391/workspace/zihaozhao/open-robot-skills/tools/sam3/.venv/bin/python, 7024 MiB
+41e581e298d0b057d8db2a3ed1a19c995092a42ffae2e12fce167408f4eec92c  /data1/zli538/paperc_b_binding_20261201/server_e2_binding_20261201.log
+=== deepthought2 ===
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NO-18095
+WATCHER-GONE
+ABSENT /ceph/dwong/paperc_digits_e2/20261201T1430Z-a01
+ABSENT /tmp/paperc_digits_e2_20261201T1430Z-a01
+ABSENT /ceph/srv/dwong/paperb/paperc_digits_e2/20261201T1430Z-a01

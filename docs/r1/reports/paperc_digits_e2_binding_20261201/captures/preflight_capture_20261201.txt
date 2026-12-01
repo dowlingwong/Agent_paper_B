@@ -1,0 +1,35 @@
+=== utc ===
+Tue Dec  1 04:08:20 PM UTC 2026
+=== host ===
+deepthought2
+dwong
+128
+ 17:08:20 up 61 days, 12 min, 14 users,  load average: 7.52, 9.55, 12.90
+=== affinity ===
+63 0 62
+=== pins ===
+d7d1d02165f5bab594b11b72539b616cc69a3678
+a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
+=== files ===
+4d484fc61835fb308b8e6fe5b184a8eeacb1c135cd5297922bb1dd3911c2deb4  /ceph/dwong/paperc_digits_e2_preflight_20261201/spec_candidate.json
+8962ecf990743dd0a575d62a16309b18111f8cbfa8ee3a3859597c7ec821bdd9  /ceph/dwong/paperc_digits_e2_preflight_20261201/admission.json
+48d5c97c5d26131a58538cc66a64e37281ca293b996964999f060388323608b3  /ceph/dwong/paperc_digits_e2_preflight_20261201/preflight_stdout.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /ceph/dwong/paperc_digits_e2_preflight_20261201/preflight_stderr.txt
+b8620bcbc93b5012ab018d618812f296e42bce71399ca8fb33c80086cf230a08  /ceph/dwong/paperc_digits_e2_preflight_20261201/e2_watch.py
+=== attempt roots absent ===
+ABSENT /ceph/dwong/paperc_digits_e2/20261201T1430Z-a01
+ABSENT /tmp/paperc_digits_e2_20261201T1430Z-a01
+ABSENT /ceph/srv/dwong/paperb/paperc_digits_e2/20261201T1430Z-a01
+=== watcher ===
+    PID USER         ELAPSED COMMAND
+ 972384 dwong          02:46 python3 /ceph/dwong/paperc_digits_e2_preflight_20261201/e2_watch.py --base-url http://127.0.0.1:18095/v1 --status /ceph/dwong/paperc_digits_e2_preflight_20261201/watcher/status.json --close /ceph/dwong/paperc_digits_e2_preflight_20261201/watcher/close.json
+{
+ "admitted": true,
+ "checked_utc": "2026-12-01T16:08:19Z",
+ "forward_ok": true,
+ "load_1m": 7.48,
+ "paper_b_procs": [],
+ "server_model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf"
+}
+=== registry check ===
+{"manifest_sha256": "c65bb4d992c0f16a33cf68c9c8786291552611d0478d24e82bc9d8da0fc09265", "ok": true, "reservations": {"digits_continuation_key": {"hi": 60114, "lo": 60113, "parent": "paperc_rng_keys"}, "digits_e2_audits": {"hi": 10560000, "lo": 10500000, "parent": "paperc_audits"}, "digits_e2_bootstrap": {"hi": 61112, "lo": 61111, "parent": "paperc_train_seeds"}, "digits_e2_roots": {"hi": 54060, "lo": 54000, "parent": "paperc_instances"}, "digits_fork_draw_key": {"hi": 60113, "lo": 60112, "parent": "paperc_rng_keys"}, "digits_later_development": {"hi": 56000, "lo": 54100, "parent": "paperc_instances"}, "digits_prospective_audits": {"hi": 10610000, "lo": 10600000, "parent": "paperc_audits"}, "digits_prospective_roots": {"hi": 59000, "lo": 58000, "parent": "paperc_instances"}, "digits_restore_key": {"hi": 60112, "lo": 60111, "parent": "paperc_rng_keys"}, "measure_a_audits": {"hi": 10900720, "lo": 10900000, "parent": "paperc_audits"}, "measure_b_audits": {"hi": 10901120, "lo": 10901000, "parent": "paperc_audits"}, "measure_b_roots": {"hi": 62012, "lo": 62000, "parent": "paperc_guarded_first_instances"}}}
