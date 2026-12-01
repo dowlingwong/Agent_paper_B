@@ -60,7 +60,8 @@ truncation. Log caps and realized charges by root. The 0.25 and 1.0 bands are se
 **Stakes.** Audit the preceding incumbent and each retained candidate by C(a)'s K = 10 paired fresh-joint-seed
 validation method, reusing a root's audit seeds across its distinct configurations. Report the pooled median
 of paired increments in `sigma_d`, coverage and a campaign-cluster bootstrap 95% interval with 9,999
-resamples of complete roots, including zero-edge roots in the resampling frame. Report the post-first-only
+resamples of complete roots, including zero-edge roots in the resampling frame. An undefined resampled median is reported with the
+number of affected draws and the interval is marked unavailable. Report the post-first-only
 median as a sensitivity. The floor is median retained increment ≥ 0.5 `sigma_d` **or** frozen C1 decision
 regret ≥ 0.1 `sigma_d`; digits' frozen C1 value is 0.137205 `sigma_d`. C(b)'s guarded audit median
 0.800248 `sigma_d` is motivation from earlier development. The stage publishes its own retained audit
@@ -158,16 +159,16 @@ hashes before launch. The operator should run an overlap test on a deliberately 
 |---|---:|---:|
 | 60 relevance roots, measured starts and up to 21 audited configs per root | 4,800 | 13,860 |
 | 12 A/A continuations | 960 | 240 |
-| 24 points × 2 actions × 2 replicates, with terminal plus immediate audits | 7,680 | 3,360 |
-| Total successful scope | 13,440 | 17,460 |
+| 24 points × 2 actions × 2 replicates, with terminal plus immediate audits | 7,680 | 3,840 |
+| Total successful scope | 13,440 | 17,940 |
 
-The fork CPU bound is 1,920 continuation runs and 1,440 audit executions, allowing 10 per terminal plus
+The fork CPU bound is 1,920 continuation runs and 1,920 audit executions, allowing 10 per terminal plus
 10 each for candidate and incumbent per matched replicate. Reusing the audited start, repeated audit
 configs and the charged prefix can lower spend. Planning at 7 proposer-seconds per call gives up to
 9.3 serial proposer-hours for the pilot and 26.1 for the complete scope. The 7-second assumption is a
 rounded planning proxy from the published D.3a A0/A2 proposer-seconds per manager call (6.35/6.59);
 hardware and workload differences need an in-campaign receipt. At 30 CPU-seconds per execution the
-full scope costs about 145.5 CPU-core-hours before scheduling overhead, with the per-worker T0 bound
+full scope costs about 149.5 CPU-core-hours before scheduling overhead, with the per-worker T0 bound
 of 600 seconds. These are planning quantities. Compute reports observed occupancy, timings, startup,
 CPU and proposer charges, retries, and projected balance without displacing Paper B. The launch note
 binds a one-thread worker, affinity and reserve, and an eligible proposer lease. It also binds the
