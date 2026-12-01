@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 04:25 CET, `main` at `577fadab8`
+# State — 1 Dec 2026, 05:25 CET, `main` at `a72b3026`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -257,3 +257,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **03:45:** author signed both. (1) D.3a addendum published `02180f04` (note `8e4d206a…`, only approved/signed_by changed; R1-D3A-TERMINAL-AUDIT binds note path, sha and code `c577cd8f`); the launcher's `_authority` check with the runbook overlay PASSES against published main. (2) C(b) reissue merged and signed `236528574` (note `e4a3e2b6…`; archive byte-identical to attempt 1's `71888e00…`; second B-LAUNCH row; PLAN-reading tests pass once committed). → `compute/20261201-02` (audit after the reviewed a02 admission receipt, comfortable margin; C(b) off deepthought during the audit). No open author items.
 
 **04:25:** D.3a a02 admission receipt merged (`577fadab8`; PASS 9.30 %; review r2 ACCEPTED WITH MINORS at 02:51:18Z). **D.3a terminal audit RUNNING** on deepthought since GO 02:52:38Z (after the accepted review), pre-GO load 1.35/40, 16 single-thread workers, run PID 2842844, cotenancy every 5 s, first samples ok. G.5 breakout wave 1 sealed, wave 2 running. C(b) held behind the audit (deepthought exclusion). Next: audit completion and seal (~1–9 h), then G7 outcome table and the one-time D.3a analysis.
+
+**05:25:** **D.3a terminal audit sealed and accepted** (`a72b3026`): rc 0, 1 h 03 m, no STOP, seal 19,080/0, g7_rows 7,934. → `compute/20261201-03`: G7 outcome table + all validations now; the single `d3_analysis.py` run only after a coordinator GO (it runs once). C(b) may now use deepthought (audit finished) — under `compute/20261201-02`, Paper B priority.
