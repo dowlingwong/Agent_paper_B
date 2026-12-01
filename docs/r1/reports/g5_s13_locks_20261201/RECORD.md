@@ -47,12 +47,14 @@ audit time (29 total). Source: the job records and `attempt.json`; no sealed `ou
   job's duration; the attempts do not overlap (checked pairwise), consistent with the recorded serialization.
 - **`cpus-0-3.lock` / `cpus-4-7.lock`** — the main-run launch path does not take them: `cpu_leases` is absent from
   all 28 records, and in `g5_job.py` the CPU-set leases are taken only for an addendum (`g5_job.py:1401`) and for
-  the engineering P11 scope (`.g5_job.py:1420`). No operator holder is recorded for any of the 28 attempts, and the
-  only direct check available to this round (coordinator, 15:20:38Z) found both files held by nobody during
-  `campaigns-wave2`. They are therefore reported **not held**, not "unknown".
+  the engineering P11 scope (`g5_job.py:1414–1418`, the lease call at line 1416; line 1420 is the addendum
+  `cpu_preflight`). No operator holder is recorded for any of the 28 attempts, and the only direct check available
+  to this round (coordinator, 15:20:38Z) found both files held by nobody during `campaigns-wave2`. They are
+  therefore reported **not held**, not "unknown".
 - **The running attempt** `mlgym_houseprice/audits-wave2/chunk-0/attempt-1` started at 15:32:53Z, after the operator
   holder took both CPU leases at 15:31:58Z, so it is the first attempt with the CPU-set leases held for its whole
-  duration.
+  duration. Its `gpu0.lock` holder `152551` comes from `attempt.json` (the job has not written its `job_record.json`
+  yet); its affinity `0-7` comes from the launch `taskset` and the host-side process check, not from a job record.
 
 ### Attempt table
 
@@ -86,7 +88,7 @@ audit time (29 total). Source: the job records and `attempt.json`; no sealed `ou
 | `mlgym_houseprice/campaigns-wave1/attempt-1` | 2026-12-01T13:39:01Z | 2026-12-01T13:56:51Z | 0-7 | pid 76299 | no |
 | `mlgym_houseprice/audits-wave1/chunk-0/attempt-1` | 2026-12-01T14:14:58Z | 2026-12-01T14:43:33Z | 0-7 | pid 95309 | no |
 | `mlgym_houseprice/campaigns-wave2/attempt-1` | 2026-12-01T14:51:43Z | 2026-12-01T15:29:53Z | 0-7 | pid 127979 | no |
-| `mlgym_houseprice/audits-wave2/chunk-0/attempt-1` | 2026-12-01T15:32:53Z | running | 0-7 | pid 152551 | yes (holder 151840) |
+| `mlgym_houseprice/audits-wave2/chunk-0/attempt-1` | 2026-12-01T15:32:53Z | running | 0-7 | pid 152551 (attempt.json; no job record yet) | yes (holder 151840) |
 
 ### Other processes on CPUs 0-7 during these attempts
 
@@ -102,12 +104,20 @@ audit time (29 total). Source: the job records and `attempt.json`; no sealed `ou
 1. **S13 non-compliance for all 28 completed TASL-2 attempts.** No CPU-set lease was held for any of them; the
    launcher does not take the leases for main-run jobs and the operator did not hold them. This is a process/code
    gap, not a claim about the runs' outcomes. Whether it affects evidence admission is the author's disposition.
-2. **The code gap is specific:** `g5_job.py:1401` takes the two S13 leases only for addenda; main-run jobs take
-   only `gpu0.lock`. A reviewed code unit would make every TASL-2 job take all three, or the operator holder above
-   must wrap every launch.
+2. **The code gap is specific:** `g5_job.py:1401` takes the two S13 leases for addenda and `g5_job.py:1414–1418`
+   for the engineering P11 scope; main-run jobs take only `gpu0.lock`. A reviewed code unit would make every
+   TASL-2 job take all three, or the operator holder above must wrap every launch.
 3. `gpu0.lock` itself is reported held for every attempt by its recorded lease PID. This is the job record's own
    statement and is consistent with the non-overlapping intervals; no separate `/proc/locks` capture exists for
    the historical attempts.
+4. **Provenance of "not held".** For the 28 completed attempts this is derived from the code path plus the absence
+   of any operator-holder record, not from a per-interval `/proc/locks` observation. The coordinator's 15:20:38Z
+   check is the one direct observation, for `campaigns-wave2` only.
+5. **Pre-run refusals are outside the 28+1 scope.** `_refusals/` holds seven `refused_before_run` JSON records
+   (six in the run, one houseprice pre-job refusal); they have no job record and never started, so they are not
+   attempts and are not counted. They are named here so the scope is explicit.
+6. **Collector caveat.** `collect.py` adds the running attempt whenever its `attempt.json` exists, so a rerun after
+   that attempt finishes would count it twice; rerun only against a snapshot that still matches this audit time.
 
 ## 3. Normal seal procedure continued, admission held (item 3)
 

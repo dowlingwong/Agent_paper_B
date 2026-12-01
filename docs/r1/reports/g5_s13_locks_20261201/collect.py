@@ -1,3 +1,5 @@
+# NOTE: this collector appends the running attempt when attempt.json exists; rerun only on a snapshot
+# that still matches the audit time, otherwise the finished attempt would be counted twice.
 import json, glob, os
 R = "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128"
 jobs = []

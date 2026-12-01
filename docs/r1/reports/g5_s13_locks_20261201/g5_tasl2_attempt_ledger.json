@@ -810,7 +810,7 @@
     7
    ],
    "gpu0_lease_pid": 152551,
-   "gpu0_lock": "held by pid 152551 per job record",
+   "gpu0_lock": "pid 152551 from attempt.json (job_record.json not yet written)",
    "cpu_set_leases": "held by operator holder 151840 from 2026-12-01T15:31:58Z (before this job start)",
    "cpu_set_leases_held_for_whole_duration": "yes (from before start)",
    "cotenancy": "no other dwong G.5 job (gpu0 serial); expansion G.1b ended 2026-11-27T18:16:19Z; other users not recorded (unknown)",
