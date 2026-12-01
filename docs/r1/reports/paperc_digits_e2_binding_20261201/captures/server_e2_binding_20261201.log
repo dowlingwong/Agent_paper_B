@@ -1,0 +1,30 @@
+0.00.170.127 W Setting 'enable_thinking' via --chat-template-kwargs is deprecated. Use --reasoning on / --reasoning off instead.
+0.00.171.492 I srv  llama_server: initializing ...
+0.00.171.505 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.173.880 I srv  init_listene: The UI is disabled
+0.00.173.881 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.175.266 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.187.603 I srv    load_model: loading model '/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf'
+0.01.592.563 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.593.224 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.631.211 W load: '</s>' is a normal token here, removing it from EOG list
+0.09.404.567 I cmn          init: llama threadpool init, n_threads = 48
+0.09.625.822 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.09.636.186 I srv  llama_server: model loaded
+0.09.636.194 I srv  llama_server: listening on http://127.0.0.1:18095
+2.28.564.032 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+2.28.564.280 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2.28.821.137 I slot print_timing: id  0 | task 0 | prompt eval time =     226.79 ms /    18 tokens (   12.60 ms per token,    79.37 tokens per second)
+2.28.821.142 I slot print_timing: id  0 | task 0 |        eval time =      30.02 ms /     2 tokens (   30.02 ms per token,    33.32 tokens per second)
+2.28.821.143 I slot print_timing: id  0 | task 0 |       total time =     256.81 ms /    20 tokens
+2.28.821.150 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+2.28.821.150 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2.28.821.211 I slot      release: id  0 | task 0 | stop processing: n_tokens = 19, truncated = 0
+2.29.477.768 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.947
+2.29.477.861 I slot launch_slot_: id  0 | task 5 | processing task, is_child = 0
+2.29.607.406 I slot print_timing: id  0 | task 5 | prompt eval time =     100.04 ms /    18 tokens (    5.56 ms per token,   179.92 tokens per second)
+2.29.607.410 I slot print_timing: id  0 | task 5 |        eval time =      29.48 ms /     2 tokens (   29.48 ms per token,    33.92 tokens per second)
+2.29.607.411 I slot print_timing: id  0 | task 5 |       total time =     129.52 ms /    20 tokens
+2.29.607.412 I slot print_timing: id  0 | task 5 |    graphs reused =          1
+2.29.607.413 I slot print_timing: id  0 | task 5 |   graph reallocs =          0    /     0        (same size) / (changed size)
+2.29.607.430 I slot      release: id  0 | task 5 | stop processing: n_tokens = 19, truncated = 0

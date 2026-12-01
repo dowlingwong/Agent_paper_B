@@ -37,7 +37,7 @@ for the code pin; the operator must stage the published spec (already the writte
 | Versions | numpy 2.4.4, pandas 3.0.3, scikit-learn 1.8.0, scipy 1.17.1 |
 | `package_list_sha256` | `a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3` (matches the spec) |
 | CPU admission | affinity 63 logical CPUs `0–62` (`taskset`), 10 reserved inside the set, load 7.5–8.8 at the binding (ceiling 64) |
-| Memory / disk | 940 GiB available; `/ceph` 331 TiB free; `/tmp` 432 GB free |
+| Memory / disk | 940 GiB available; `/ceph` 331 TiB free; `/tmp` 432 GB free. Binding-time figures; a later read-only re-check is `captures/free_df_recheck_20261201.txt` (review F4). |
 | Paper B occupancy | no `g5_tasl.py`, `audit_g5`, `d3_analysis` or Paper B process on deepthought2; G.5 was running on TASL-2 |
 
 ## 3. Proposer leg — Ada card 2
@@ -52,7 +52,7 @@ for the code pin; the operator must stage the published spec (already the writte
 | GGUF | `…/models/google_gemma-4-31B-it-Q4_K_M.gguf`, 19,598,489,952 B, sha256 `2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75` |
 | Loaded libraries | 22 `ldd`-resolved files; manifest sorted by hash = `d3f0232b356d8bfa0dafaff69e3c8e808f7d6c0ab8ec7f5b2312702961b06930` (matches the spec) |
 | Settings | `127.0.0.1:18095`, `-ngl 999 -c 32768 -np 1 --jinja`, `enable_thinking:false`, K/V `q8_0`, `cache_prompt:false`, `--no-webui` |
-| Card sharing | at binding the card also held a foreign `grounding-dino` process (pid `1607977`, 3,014 MiB); our server used 21,660 MiB, total 22,321/49,140 MiB. No foreign process was touched. |
+| Card sharing | at binding the card also held two foreign `zihaozhao` processes: `grounding-dino` pid `1746509` (3,014 MiB) and `sam3` pid `1746513` (5,682 MiB). Our server used 21,668 MiB; card total 31,036/49,140 MiB. No foreign process was touched. |
 | Route | R1 Mac two-hop: Mac `-L 18095` to Ada + Mac `-R 18095` to deepthought2, both loopback only |
 
 Live endpoint from deepthought2: `/v1/models` returned the GGUF model with `n_ctx 32768`;
@@ -69,11 +69,16 @@ is outside all attempt trees and carries every field the draft names: `attempt_i
 route, GPU UUID, lease, GGUF/server/library hashes, server settings, `base_url`, live `server_pid`,
 `server_process_started`, `compute_job_id`, `checked_utc`, and the watcher pid/start ticks/boot id.
 
+The pinned runner writes the receipt with an exclusive-create `open("xb")` of canonical bytes
+(`paperC/src/paperc/e2_pilot_run.py:50,390`), not a temp+rename; it is therefore not atomic in the
+strict sense. The file is complete and hash-bound. This is recorded as a limitation of the reviewed
+runner to close before the dispatch receipt (review F5).
+
 Watcher: `deepthought2` pid `972384`, start ticks `527098383`, boot id
 `35895e6e-a3e6-4cb7-bebd-b40151f32704`; it polled the loopback endpoint, load ceiling and Paper B
-processes every 3 s and wrote atomic status. The self-test with a dead endpoint (`18096`) exited
-`rc 3` and wrote `reason: forward_unavailable`; the live watcher admitted the window with
-`forward_ok: true`, load 7.5–8.8 and no Paper B process.
+processes every 3 s and wrote atomic status. The self-test with a dead endpoint (`18096`) wrote
+`reason: forward_unavailable`; its exit code was not separately captured (review F3). The live
+watcher admitted the window with `forward_ok: true`, load 7.5–8.8 and no Paper B process.
 
 ## 5. Seed/registry overlap check
 
@@ -97,22 +102,28 @@ Only the temporary binding server and the watcher ran.
 ## 7. Stop state — verified clean
 
 - Ada: no tmux session, no `llama-server`, port `18095` closed, `gpu2.lock` LEASE-FREE; card 2
-  returned to the foreign processes only (3,014 + 7,024 MiB, not ours).
+  returned to the foreign processes only (at the stop capture: 3,014 + 7,024 MiB, not ours; the
+  binding-time figures were 3,014 + 5,682 MiB, and the foreign `sam3` process grew after the binding).
 - deepthought2: no listener on `18095`, watcher pid `972384` gone.
 - Mac: no listener on `18095`; both SSH forward processes gone; the stale server-side `-R` session
   (`session-78069`) was terminated after the client died.
-- Final server log: sha256 `41e581e298d0b057d8db2a3ed1a19c995092a42ffae2e12fce167408f4eec92c`.
+- Final server log: sha256 `41e581e298d0b057d8db2a3ed1a19c995092a42ffae2e12fce167408f4eec92c`;
+  committed as `captures/server_e2_binding_20261201.log` (3,198 B).
 - Full capture: `captures/stop_verification.txt` (sha256 `405cb8cd…`).
 
 ## 8. Tests and review
 
-- Reviewed runner `--preflight`: **rc 0**, stdout
-  `captures/preflight_stdout.json` (sha256 `48d5c97c…`), empty stderr.
-- Watcher revocation self-test: **rc 3**, `forward_unavailable`.
+- Reviewed runner `--preflight`: success-path record, stdout
+  `captures/preflight_stdout.json` (sha256 `48d5c97c…`), empty stderr. The wrapper exit code was not
+  separately captured; `rc 0` is inferred from the success-shaped record and the runner's `main()`
+  return path. Capture it explicitly at dispatch (review F3).
+- Watcher revocation self-test: `captures/selftest_close.json` (`reason: forward_unavailable`); `rc 3`
+  is likewise inferred from that record and the code, not a separately captured exit code (review F3).
 - Endpoint: `/v1/models` 200, two completions 200, `cache_n 0`, no thinking content.
 - Hashes: captured in `captures/SHA256SUMS`.
 - No repository code changed; no `r1/tests` run is required for this receipt. Independent review
-  of this record is on `compute-20261201-07-e2-pilot-binding-review`.
+  round 1 (NOT ACCEPTED, F1–F6) and round 2 are on `compute-20261201-07-e2-pilot-binding-review`
+  and `…-review-r2`.
 
 ## 9. Paper B priority and what happens next
 
