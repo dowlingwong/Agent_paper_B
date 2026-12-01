@@ -1,6 +1,7 @@
 {
  "command": "cd /data1/zli538/paperb_d3a_20261201/paper-g7-421559da && PYTHONPATH=/data1/zli538/paperb_d3a_20261201/paper-g7-421559da:/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 /data1/zli538/paperb_d3a_20261129/venv/bin/python -m r1.c3.d3_analysis analyse --d3a /data1/zli538/paperb_d3a_20261201/g7_outcome_20261201/r1_d3_outcome_v2.json --d3b-not-run not_started --predeclaration docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md --out /data1/zli538/paperb_d3a_20261201/g7_analysis_20261201/d3_analysis_20261201.json",
  "cwd": "/data1/zli538/paperb_d3a_20261201/paper-g7-421559da",
+ "code_commit": "421559da246170f3dcc53a815f5151b58821d6fb",
  "env": {
   "MKL_NUM_THREADS": "1",
   "NUMEXPR_NUM_THREADS": "1",

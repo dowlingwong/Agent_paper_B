@@ -62,6 +62,7 @@ PYTHONPATH=<checkout>:<pydeps_audit_ada> PYTHONDONTWRITEBYTECODE=1 \
 | Nodes | the seven D.3a nodes — 126 rows each; 49 arm×node cells |
 | `a6_entered` / repetitions | `null` / `1` |
 | Seal | [`SEAL.json`](SEAL.json), [`SHA256SUMS`](SHA256SUMS) (8/8 OK), [`VALIDATION.txt`](VALIDATION.txt) |
+| `build.log` | the builder's recorded stdout, 117 bytes, sha256 `17b532cd…`; `.gitignore` excludes `*.log`, so the exact bytes were force-added to make the manifest verify. The committed line is the deterministic serialization `json.dumps({"out": …, "rows": 882, "stage": "D.3a"}, sort_keys=True) + "\n"`; its digest equals the `SHA256SUMS` entry. |
 
 The builder calls `d3_outcome_table.build_table`, which ends in `d3_analysis.validate_table`;
 after writing, the table was reloaded and `D3.validate_table(table, "D.3a")` was called again
@@ -71,7 +72,7 @@ after writing, the table was reloaded and `D3.validate_table(table, "D.3a")` was
 start_config_hash` and `y_raw = 0` by the pre-declaration rule (10 `openml_breast_w`, 3
 `openml_sonar`, all `ended_on = worker_runs`, consistent with the admitted 9.29871 % charged-failure
 rate); `last_keep_run` is non-null on them because an earlier keep was demoted at the end. The
-builder's D.3b-only `--check-fallbacks` path is not applicable to a D.3a table and was not run.
+pinned `421559da` builder offers no `--check-fallbacks` path (that D.3b-only option is a later `main` addition), so nothing applicable to a D.3a table was skipped. The table file, header pins and all eight manifest entries verify with `sha256sum -c`; the `COMMAND.txt` and `STEP2_ANALYSIS.json` entries were refreshed after the whitespace and `code_commit` fixes.
 
 ## Step 2 — the single analysis (not run)
 
