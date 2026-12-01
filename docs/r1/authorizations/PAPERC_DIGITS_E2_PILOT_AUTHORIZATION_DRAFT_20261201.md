@@ -5,9 +5,9 @@ stage: paperc_digits_e2_relevance_pilot
 task: local/20261201-04
 approved: false
 signed_by: pending
-paper_commit: 7824c24d19365b9369a17e7cf7f662a20003458b
+paper_commit: d7d1d02165f5bab594b11b72539b616cc69a3678
 spec_path: docs/r1/proposals/PAPERC_DIGITS_E2_PILOT_SPEC_DRAFT_20261201.json
-spec_sha256: 8068ab1f5689e43ccfaa513a4d80b7086722c48afaad2c394c230f998c78a99d
+spec_sha256: 4d484fc61835fb308b8e6fe5b184a8eeacb1c135cd5297922bb1dd3911c2deb4
 review_path: docs/r1/reviews/PAPERC_DIGITS_E2_PILOT_REVIEW_20261201.md
 review_sha256: pending
 ```
@@ -70,7 +70,12 @@ and bindings for this pilot. [Runtime basis](../reports/paperc_measure_a_dt2_202
 [Proposer basis](paperc_measure_b_20261127.md)
 
 Before signing, obtain Compute's label-free binding preflight for the complete
-candidate route and launch command. Before dispatch, confirm Paper B can spare
+candidate route and launch command. The first invocation below uses the draft
+spec as `SIGNED_SPEC`; `--preflight` checks the executable checkout, local
+interpreter, manifest, launch paths and live admission receipt without calling
+the proposer, running a digits worker or claiming any attempt directory. The
+operator separately verifies both loopback health endpoints and the live route.
+Record the preflight output with exact code and spec hashes. Before dispatch, confirm Paper B can spare
 both resources. Check live dispatch, job journal, assigned affinity, one-thread
 settings, load, GPU UUID, lease, exact server identity and loaded libraries,
 thinking off, loopback listeners and free space. The read-only probe must verify
@@ -80,11 +85,19 @@ defers dispatch. Keep Paper B priority across G.5, P.4, D.3 and arms work.
 
 Compute owns an atomic JSON admission receipt outside the attempt trees. Include
 `attempt_id`, `cpu_host`, `paper_b_clear`, the sorted integer `affinity` list,
-`proposer_host`, `route`, `gpu_uuid`, `lease_path`, `gguf_sha256`, `server_sha256`,
-`server_libraries_sha256`, `server_settings`, `base_url`, live `server_pid`,
-`compute_job_id` and `checked_utc`. Keep the lease, forward and live admission
-valid throughout the run. Replace the receipt atomically with
-`paper_b_clear: false` or send SIGTERM when Paper B needs the window. The
+`proposer_host`, `proposer_account`, `remote_port`, `route`, `gpu_uuid`,
+`lease_path`, `gguf_sha256`, `server_sha256`, `server_libraries_sha256`,
+`server_settings`, `base_url`, live `server_pid`, `server_process_started`,
+`compute_job_id`, `checked_utc`, `watcher_pid`, `watcher_start_ticks` and
+`watcher_boot_id`. The start ticks are field 22 of the watcher process's Linux
+`/proc/<pid>/stat`. The boot ID is the content of
+`/proc/sys/kernel/random/boot_id`. Start an independent watcher process as
+the same account on deepthought2 before binding the receipt. The watcher
+monitors the Paper B dispatch and occupancy, live GPU lease, proposer identity
+and forward throughout the run. It atomically revokes admission on resource
+loss or Paper B demand. The runner checks that the watcher stays live and that its admitted proposer
+and watcher identities remain stable. Compute may also send SIGTERM to
+yield the position. The
 runner yields before the next proposal, trial or audit execution, preserves
 all records and seals the outputs. The runner also checks load at those
 boundaries. Loss of the server or forward ends and seals the attempt. Any new
@@ -109,10 +122,11 @@ and immediately before execution.
 ```sh
 cd "$PAPER" || exit 1
 git fetch origin || exit 1
-test "$(git rev-parse HEAD)" = 7824c24d19365b9369a17e7cf7f662a20003458b || exit 1
+test "$(git rev-parse HEAD)" = d7d1d02165f5bab594b11b72539b616cc69a3678 || exit 1
 export PATH="/ceph/dwong/r1_prepare_20261025/venv/bin:$PATH"
 export PYTHONPATH="$PAPER/paperC/src" PYTHONDONTWRITEBYTECODE=1
 export AR_HARNESS_ROOT="$HARNESS" LLAMACPP_BASE_URL=http://127.0.0.1:18095/v1
+export LLAMACPP_CACHE_PROMPT=false
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 taskset -c "$CPUSET" python3 -m paperc.e2_pilot_run --paper "$PAPER" \
   --spec "$SIGNED_SPEC" --window "$ADMISSION_RECEIPT" --preflight || exit 1
@@ -125,8 +139,9 @@ The runner claims the whole roster with an exclusive fresh output directory
 under `/ceph/dwong/paperc_digits_e2` and an exclusive roster lock. It writes
 the manifest, admission/runtime records, measured start, ledger, events,
 decision coverage, matched audit journals, replayed terminal config and
-development summary. A protocol or resource STOP preserves the attempt and
-writes its reason. The output tree is verified byte-for-byte in the fresh
+development summary. A protocol or resource STOP preserves the attempt,
+writes its reason and records started and completed root coverage with
+`relevance unevaluated`. The output tree is verified byte-for-byte in the fresh
 `/ceph/srv/dwong/paperb/paperc_digits_e2` attempt directory, with
 `SEAL_RECEIPT.json` written last. Preserve scratch
 `/tmp/paperc_digits_e2_20261201T1430Z-a01` on deepthought2. On kill or storage
