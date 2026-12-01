@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 11:30 CET, `main` at `b17e5aa8`
+# State — 1 Dec 2026, 12:50 CET, `main` at `7ce54fc5`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -277,3 +277,21 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **11:00:** Writer D.3a results (`14adae5b`): every number verified against the JSON; one regression — readings row 5 softened against rev 7 §7.4 → `writer/20261201-02` restore verbatim. Author informed of the wording tension (options in AUTHOR.md). G.5 breakout audits-wave2 588/1000 (node-6 seal simply waits for the wave; node 7 next).
 
 **11:30:** D.3a results published in the manuscript: `paper_B_manuscript` `main` `fe320600` (writer -01 `14adae5b` numbers verified + -02 `8c895799` row 5 restored verbatim); both drafts build (exit 0, no undefined refs); research pin advanced via merged branch `coord-manuscript-pin-20261201` → `main` `b17e5aa8`. Author items: Paper C core decision; D.3a reading wording (A/B/C). G.5 breakout audits-wave2 running.
+
+## Paper B submission dependencies (reconciled 1 Dec 12:50; adopts the author's coordinator draft card)
+
+**Evidence on `main`:** D.3a analysis (run once) `docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json` sha256 `e4218377…` (merged `12e35a74`); terminal audit `a72b3026`; G7 table `3db9df1a`; manuscript pin `papers/manuscript` → `fe320600` (`b17e5aa8`). Author decisions `7ce54fc5`: R1-D3A-READING-B, R1-PAPERC-CORE-OPTION1.
+
+| Step | State | Owner — next action | Release condition |
+|---|---|---|---|
+| G.5 main note | 5 nodes sealed; `mlgym_breakout_minatar` audits-wave2 chunk 1 running; then houseprice, autoresearch; then addenda 1–4 | Compute — standing `compute/20261128-24` | each node seals; no STOP |
+| T1 train/dev release | row + procedure prepared (`local/20261130-10`, merged) | Local renders the exact release row → **author signs** → Compute runs release + receipt | G.5 main + admitted addenda sealed; tails amendment published |
+| P.4 phase 2 (A5 SFT) | data path, per-suite logging, early label-free preflight done | Local finalizes the note at the launch commit → final preflight (Compute) → **author signs** (≈535 GPU-h) → Compute on Ada | T1 release receipt |
+| A3 fit/selection/calibration | environment PASS (`compute/20261130-04`) | Local binds, Compute runs | T1 release receipt |
+| Arms-frozen record | `r1/c3/arms_freeze.py` on main | Local assembles, coordinator publishes | A3 + A5 sealed |
+| C1 read; one offline gate read | separate explicit release/proof requirements | coordinator opens authorized partitions; Compute CPU path | arms frozen; their own authorizations; gate power stated with assumed effect and sample sizes |
+| D.3b (A3/A5 closed loop) | note draft binds R1-D3B-SIDECAR; same-job smoke spec reviewed; A5 integration merged | Compute same-job smoke → Local final note → **author signs** → Compute on Ada | arms-frozen record (gate verdict not needed, R1-D3B-UNCONDITIONAL) |
+| A6 | separate gate condition + entry authorization | author | passing gate + its own approval |
+| Descriptive references | HPO-REF `local/20261127-15` (runner published, awaits its signed stage launcher); D.3c `local/20261130-04` (pre-declaration draft) | resume when ready | own prerequisites; enter at assembly when complete and reviewed (R1-STEP-ORDER) |
+
+**Desk units dispatched (parallel):** `local/20261201-02` D.3a mechanism coverage (first for Local); `writer/20261201-03` D.3a wording and results (first for Writer; A0 duplicates = unmeasured until -02); `writer/20261201-04` theory/proof crosswalk (Writer standing in for Design — no Design worker running); `local/20261201-03` Paper C digits E2 stage design (second for Local; no collection before the author's stage authorization). The author's runbook edit and the five drafts are still unpublished in the author's checkout; the cards quote the needed text.
