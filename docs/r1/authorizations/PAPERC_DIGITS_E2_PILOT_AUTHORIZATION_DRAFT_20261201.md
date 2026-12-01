@@ -9,7 +9,7 @@ paper_commit: d7d1d02165f5bab594b11b72539b616cc69a3678
 spec_path: docs/r1/proposals/PAPERC_DIGITS_E2_PILOT_SPEC_DRAFT_20261201.json
 spec_sha256: 4d484fc61835fb308b8e6fe5b184a8eeacb1c135cd5297922bb1dd3911c2deb4
 review_path: docs/r1/reviews/PAPERC_DIGITS_E2_PILOT_REVIEW_20261201.md
-review_sha256: pending
+review_sha256: 5ea28b1e019e644ec7388aba46241ba10c9dffbd27665eb761a13f8127475db7
 ```
 
 R1-PAPERC-E2-STAGE-A approves the scope and ceiling of the fixed 60-root development
