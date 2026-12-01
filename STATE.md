@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 17:55 CET, `main` at `2bece5e3`
+# State — 1 Dec 2026, 18:25 CET, `main` at `2bece5e3`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -313,3 +313,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **17:05:** merged the S13 audit (`dfd61335`): 28/28 completed G.5 TASL-2 attempts lacked the CPU-set leases (code gap; operator holder since 15:31:58Z); no overlap with own or expansion jobs; other users unknown → author decision (recommend A: admit with disclosed deviation). AR REL-T1-G1B copy merged (ACCEPTED @ a86c9aa9) → `local/20261201-05` can assemble the G5-ARPEND A record. G.5 houseprice campaigns-wave2 finished 15:29:53Z (admission held).
 
 **17:55:** merged AR P10 basis (`local/20261201-05` part 1; recommends Gaussian) and the E2 pilot binding receipt (PASS, no note change) at `2bece5e3`. G.5 node 7 houseprice sealed 16:40Z; the operator released the S13 leases after it (no G.5 job running); every next G.5 TASL-2 job re-takes all three. Author items now: (1) S13 disposition (recommend A), (2) AR P10 (recommend Gaussian), (3) sign the E2 pilot. Node 8 waits on (2) + the completion record; T1 release path waits on (1) and the remaining G.5 nodes/addenda.
+
+**18:25:** G.5 node 8 blocked (STOP 15) and Compute reported no runnable card → `compute/20261201-08`: run addenda 1–4 serially from their clean launch bases while node 8 waits (addenda code takes all three S13 leases; verify in each launch record). Author items: S13 disposition, AR P10, E2 pilot signature.
