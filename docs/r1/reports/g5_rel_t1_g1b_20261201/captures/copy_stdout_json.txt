@@ -1,0 +1,47 @@
+{
+ "assembly_copy": "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/ASSEMBLY.json",
+ "assembly_sha256": "a2d26e1e99a59cea1371dcb9246a77f3b5044eb44cf702fbb5a81968ae7bcab3",
+ "authority": "REL-T1-G1B (R1-SWEEP2-RELEASE-DECISIONS) with its copy list amended by R1-T1-FEAT-DECISIONS D6 A; PRE-DELTA A",
+ "completion_record_lines": [
+  "noise_floor_copy: docs/r1/reports/g5_rel_t1_g1b_20261201/ar/summary.json sha256 186c51e1657012e698617fae2276a1f834c379845d275bf1ea344a24028d3613",
+  "g1b_sealed_summary: /home/dowling/r1_tracks/t1_tasl/sealed_g1b/joined_ar_official_20261201/summary.json sha256 186c51e1657012e698617fae2276a1f834c379845d275bf1ea344a24028d3613"
+ ],
+ "copy": "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/summary.json",
+ "d21_verdict": {
+  "autoresearch_fixedtokens": "does_not_qualify"
+ },
+ "kind": "ar",
+ "label": "ENGINEERING_ONLY",
+ "nodes": [
+  "autoresearch_fixedtokens"
+ ],
+ "qualifies_D21": {
+  "autoresearch_fixedtokens": false
+ },
+ "review_must_name": [
+  "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/summary.json",
+  "186c51e1657012e698617fae2276a1f834c379845d275bf1ea344a24028d3613",
+  "/home/dowling/r1_tracks/t1_tasl/sealed_g1b/joined_ar_official_20261201/summary.json",
+  "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/ASSEMBLY.json",
+  "a2d26e1e99a59cea1371dcb9246a77f3b5044eb44cf702fbb5a81968ae7bcab3",
+  "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/runs.jsonl",
+  "e423c861b13d9f0ec589a8c521dc756eba8ca500c3f42725306af2f6cf86fa6b"
+ ],
+ "run_id": "g1b-ar-tasl-20261122-a",
+ "runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/runs.jsonl",
+ "runs_sha256": "e423c861b13d9f0ec589a8c521dc756eba8ca500c3f42725306af2f6cf86fa6b",
+ "schema": "g5_rel_t1_g1b_copy/1",
+ "sealed_assembly_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g1b/joined_ar_official_20261201/ASSEMBLY.json",
+ "sealed_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g1b/joined_ar_official_20261201/summary.json",
+ "sealed_runs_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g1b/joined_ar_official_20261201/runs.jsonl",
+ "sha256": "186c51e1657012e698617fae2276a1f834c379845d275bf1ea344a24028d3613",
+ "spec_fields_under_arpend_b": {
+  "noise_floor.ar.assembly_copy": "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/ASSEMBLY.json",
+  "noise_floor.ar.assembly_sha256": "a2d26e1e99a59cea1371dcb9246a77f3b5044eb44cf702fbb5a81968ae7bcab3",
+  "noise_floor.ar.copy": "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/summary.json",
+  "noise_floor.ar.runs_copy": "docs/r1/reports/g5_rel_t1_g1b_20261201/ar/runs.jsonl",
+  "noise_floor.ar.runs_sha256": "e423c861b13d9f0ec589a8c521dc756eba8ca500c3f42725306af2f6cf86fa6b",
+  "noise_floor.ar.sealed_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g1b/joined_ar_official_20261201/summary.json",
+  "noise_floor.ar.sha256": "186c51e1657012e698617fae2276a1f834c379845d275bf1ea344a24028d3613"
+ }
+}

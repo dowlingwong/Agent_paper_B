@@ -1,0 +1,46 @@
+{
+ "schema": "g1b_tasl_ar_assembly/1",
+ "run_id": "g1b-ar-tasl-20261122-a",
+ "jobs": [
+  {
+   "node": "autoresearch_fixedtokens",
+   "host": "TASL-2",
+   "attempt": 1,
+   "sealed": "/home/dowling/r1_tracks/t1_tasl/sealed_g1b/g1b-ar-tasl-20261122-a/autoresearch_fixedtokens/attempt-1",
+   "stop_class": null,
+   "infrastructure_attempts_not_used": [],
+   "job_record_sha256": "d4d080185cb3608a457cf0ebd605c486880fb83446c851909fb85b01cbfca77c",
+   "spec_sha256": "65da95db375505506e65abac32eaa99f21be914d5a638870f4a03c5b5173f345",
+   "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+   "device": "gpu",
+   "timing": [
+    {
+     "c0_median_wall_s": 218.5,
+     "max_wall_s": 256.122,
+     "part": "default",
+     "ratio_4090_over_ada": 0.9979
+    },
+    {
+     "c0_median_wall_s": 218.558,
+     "max_wall_s": 258.429,
+     "part": "train",
+     "ratio_4090_over_ada": 0.9982
+    },
+    {
+     "c0_median_wall_s": 219.295,
+     "max_wall_s": 258.606,
+     "part": "split",
+     "ratio_4090_over_ada": 1.0016
+    },
+    {
+     "c0_median_wall_s": 220.072,
+     "max_wall_s": 260.146,
+     "part": "joint",
+     "ratio_4090_over_ada": 1.0051
+    }
+   ]
+  }
+ ],
+ "spec_json_sha256": "52b7e99d52e30aac43364dbfad9aa0bc8a2336ccee98a95b8fb6720364a940a1",
+ "runs_sha256": "e423c861b13d9f0ec589a8c521dc756eba8ca500c3f42725306af2f6cf86fa6b"
+}

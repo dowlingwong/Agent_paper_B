@@ -1,0 +1,153 @@
+{
+ "schema": "g1b_tasl_ar_summary/1",
+ "label": "ENGINEERING_ONLY",
+ "run_id": "g1b-ar-tasl-20261122-a",
+ "gpu_model": "NVIDIA GeForce RTX 4090",
+ "split_policy": "vary",
+ "edits_per_node": 4,
+ "assembly_sha256": "a2d26e1e99a59cea1371dcb9246a77f3b5044eb44cf702fbb5a81968ae7bcab3",
+ "verdicts": {
+  "autoresearch_fixedtokens": {
+   "qualifies_D21": false,
+   "checks": {
+    "seeds_per_condition_is_30": true,
+    "material_edits_ge_2": true,
+    "mean_p_wrong_ge_0.10": false,
+    "sigma_joint_gt_0": true
+   },
+   "n_edits": 4,
+   "n_material": 4,
+   "mean_p_wrong_material": 0.05798512674928419,
+   "sigma_joint": 0.00679369389686993,
+   "sigma_train": 0.006020430362285262,
+   "sigma_split": 0.0,
+   "paired_joint_n": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "divergent": {
+    "rows": 0,
+    "by_config": {
+     "c0": 0,
+     "c1": 0,
+     "c2": 0,
+     "c3": 0,
+     "c4": 0
+    }
+   },
+   "e1_report_proposed_split": "fixed",
+   "median_wall_seconds": 220.071,
+   "determinism": {
+    "deterministic": true,
+    "configs": {
+     "c0": {
+      "default": [
+       "ok",
+       1.284416
+      ],
+      "default_repeat": [
+       "ok",
+       1.284416
+      ],
+      "same_outcome": true,
+      "divergent_at_default": false
+     },
+     "c1": {
+      "default": [
+       "ok",
+       1.287731
+      ],
+      "default_repeat": [
+       "ok",
+       1.287731
+      ],
+      "same_outcome": true,
+      "divergent_at_default": false
+     },
+     "c2": {
+      "default": [
+       "ok",
+       1.227431
+      ],
+      "default_repeat": [
+       "ok",
+       1.227431
+      ],
+      "same_outcome": true,
+      "divergent_at_default": false
+     },
+     "c3": {
+      "default": [
+       "ok",
+       1.297474
+      ],
+      "default_repeat": [
+       "ok",
+       1.297474
+      ],
+      "same_outcome": true,
+      "divergent_at_default": false
+     },
+     "c4": {
+      "default": [
+       "ok",
+       1.266106
+      ],
+      "default_repeat": [
+       "ok",
+       1.266106
+      ],
+      "same_outcome": true,
+      "divergent_at_default": false
+     }
+    },
+    "divergent_configs_at_default": []
+   }
+  }
+ },
+ "screening_funnel": {
+  "measured": 1,
+  "qualified": 0,
+  "failed_determinism": 0
+ },
+ "note_rule": "R1-G1B-NOTE2-DECISIONS (NOTE2-AR A: autoresearch_fixedtokens joins G.1b under a third note with its own spec)",
+ "env_decision": "R1-G1B-AR-ENV (option A of decision AR-ENV: ar-cond7a in place, read-only, freeze 11def6ad\u2026; interpreter 3.12.15 by R1-G1B-AR-PY)",
+ "census_gpu_model": "NVIDIA GeForce RTX 4090",
+ "hosts": {
+  "autoresearch_fixedtokens": "TASL-2"
+ },
+ "devices": {
+  "autoresearch_fixedtokens": "gpu"
+ },
+ "timing_4090": {
+  "autoresearch_fixedtokens": [
+   {
+    "c0_median_wall_s": 218.5,
+    "max_wall_s": 256.122,
+    "part": "default",
+    "ratio_4090_over_ada": 0.9979
+   },
+   {
+    "c0_median_wall_s": 218.558,
+    "max_wall_s": 258.429,
+    "part": "train",
+    "ratio_4090_over_ada": 0.9982
+   },
+   {
+    "c0_median_wall_s": 219.295,
+    "max_wall_s": 258.606,
+    "part": "split",
+    "ratio_4090_over_ada": 1.0016
+   },
+   {
+    "c0_median_wall_s": 220.072,
+    "max_wall_s": 260.146,
+    "part": "joint",
+    "ratio_4090_over_ada": 1.0051
+   }
+  ]
+ },
+ "timeout_basis": "census_slowest_x3"
+}
