@@ -1,0 +1,134 @@
+{
+  "approved": false,
+  "audit": {
+    "c1_sha256": "3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310",
+    "root_seed_origin": 62000,
+    "seed_base": 10901000,
+    "seed_stride": 10,
+    "train_split_seeds": "paired_joint"
+  },
+  "expected_worker": {
+    "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
+    "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+    "worker_versions": {
+      "numpy": "2.4.4",
+      "pandas": "3.0.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.1"
+    }
+  },
+  "expected_worker_basis": "docs/r1/reports/paperc_measure_a_runtime_20261130/RUNTIME.json",
+  "harness_commit": "a3fedbbd44309b3fdf99d853ad841b9ec2c299e2",
+  "limits": {
+    "audit_seeds_per_root_configuration": 10,
+    "charged_candidate_runs_per_root": 20,
+    "max_unique_audit_configurations_per_root": 21,
+    "proposer_calls_per_root": 80,
+    "raw_proposal_indices_per_root": 40,
+    "separate_start_runs_per_root": 1
+  },
+  "paper_commit": "9f8edcc12a313fba89b58c31ead4b6b34982ff72",
+  "paths": {
+    "attempt_id": "20261130T1235Z-a02",
+    "out": "/ceph/dwong/paperc_measure_b/20261130T1235Z-a02/out/<node>__s<seed>",
+    "scratch": "/tmp/paperc_measure_b_20261130T1235Z-a02/<node>__s<seed>",
+    "seal": "/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02"
+  },
+  "proposed_registry_extension": {
+    "hi": 62012,
+    "kind": "proposal",
+    "lo": 62000,
+    "name": "paperc_guarded_first_instances",
+    "note": "Paper C measurement (b) guarded-first development instance and worker seeds only",
+    "path": "paperC/src/paperc/guarded_first_accept.py",
+    "ref": "d6ac990dc449dad9262a27260a760b5a30a0b4cf",
+    "symbol": "INSTANCE_SEEDS"
+  },
+  "proposer": {
+    "account": "zli538",
+    "base_url": "http://127.0.0.1:18095/v1",
+    "gguf_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+    "hardware": "RTX 6000 Ada",
+    "host": "ucrtasl",
+    "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+    "model": "llamacpp/gemma4_31b",
+    "proposal_schema": "manager_proposal/v1",
+    "remote_port": 18095,
+    "server_settings": {
+      "bind_host": "127.0.0.1",
+      "cache_prompt": false,
+      "cache_type_k": "q8_0",
+      "cache_type_v": "q8_0",
+      "context": 32768,
+      "enable_thinking": false,
+      "gpu_layers": 999,
+      "jinja": true,
+      "parallel": 1
+    },
+    "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+    "temperature": 0.2,
+    "thinking": false,
+    "transport": "Compute-managed private SSH forwarding between deepthought and Ada loopback endpoints; the launch row binds the accepted route and its owner."
+  },
+  "registry_sha256": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733",
+  "roots": [
+    [
+      "digits_mlp",
+      62000
+    ],
+    [
+      "digits_mlp",
+      62001
+    ],
+    [
+      "digits_mlp",
+      62002
+    ],
+    [
+      "digits_mlp",
+      62003
+    ],
+    [
+      "digits_mlp",
+      62004
+    ],
+    [
+      "digits_mlp",
+      62005
+    ],
+    [
+      "tabular_mlp",
+      62006
+    ],
+    [
+      "tabular_mlp",
+      62007
+    ],
+    [
+      "tabular_mlp",
+      62008
+    ],
+    [
+      "tabular_mlp",
+      62009
+    ],
+    [
+      "tabular_mlp",
+      62010
+    ],
+    [
+      "tabular_mlp",
+      62011
+    ]
+  ],
+  "schema": "paperc_guarded_first_spec_draft/v1",
+  "task": "local/20261130-13",
+  "worker_route": {
+    "admission": "Compute must confirm a spare Paper B window on deepthought and Ada before dispatch.",
+    "concurrent_roots": 1,
+    "free_cpu_floor": 10,
+    "host": "deepthought"
+  }
+}
