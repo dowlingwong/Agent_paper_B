@@ -52,10 +52,38 @@ def write_json(path: Path, value: dict) -> None:
         handle.write(pilot.canonical(value))
 
 
-def authorize(paper: Path, raw: bytes) -> tuple[dict, str, dict]:
-    """Read one remotely verified published snapshot and compare all reviewed bytes."""
+def bind(paper: Path, raw: bytes) -> tuple[dict, str, dict]:
+    """Bind the clean executable checkout and declared inputs, even for an unsigned probe."""
     if Path(__file__).resolve().parents[3] != paper or Path(audit.__file__).resolve().parents[2] != paper:
         raise ValueError("load the Paper C runner and audit code from the same pinned checkout")
+    spec = json.loads(raw)
+    head = git(paper, "rev-parse", "HEAD").decode().strip()
+    if spec.get("schema") != "paperc_digits_e2_pilot/v1" or spec.get("paper_commit") != head:
+        raise ValueError("spec does not bind this pilot checkout")
+    if git(paper, "status", "--porcelain"):
+        raise ValueError("pilot checkout has local modifications")
+    if socket.gethostname().split(".")[0] != CPU_HOST or spec["cpu"]["host"] != CPU_HOST:
+        raise ValueError("the reviewed route uses deepthought2")
+    if spec["artifacts"].keys() != {DESIGN, G2, C1, REGISTRY, REGISTRY_EXTENSION, RUNNER, ANALYSIS}:
+        raise ValueError("pilot input pins are incomplete")
+    for path, want in spec["artifacts"].items():
+        if digest((paper / path).read_bytes()) != want:
+            raise ValueError(f"executable bytes changed at {path}")
+    if spec["limits"] != {"roots": len(pilot.ROOTS), "manager_calls_per_root": pilot.N,
+                          "candidate_runs_per_root": pilot.W, "start_runs_per_root": 1,
+                          "audit_seeds_per_configuration": pilot.K,
+                          "manager_calls_total": len(pilot.ROOTS) * pilot.N,
+                          "cpu_executions_total": len(pilot.ROOTS) * MAX_CPU}:
+        raise ValueError("spec does not declare the stage-approved resource ceilings")
+    registry = pilot.extend_registry((paper / REGISTRY).read_bytes(), (paper / REGISTRY_EXTENSION).read_bytes())
+    roster = pilot.manifest(registry)
+    if digest(pilot.canonical(roster)) != spec["manifest_sha256"]:
+        raise ValueError("seed expansion differs from the reviewed manifest")
+    return spec, head, roster
+
+
+def authorize(paper: Path, raw: bytes, spec: dict, head: str) -> str:
+    """Verify one remotely published snapshot for all launch authority."""
     published = audit._published_bytes_ref(paper)
 
     def published_bytes(path):
@@ -63,11 +91,12 @@ def authorize(paper: Path, raw: bytes) -> tuple[dict, str, dict]:
 
     text = published_bytes(AUTHORIZATION)
     note = audit._key_block(text.decode())
-    spec = json.loads(raw)
-    head = git(paper, "rev-parse", "HEAD").decode().strip()
+    spec_path = note.get("spec_path", "")
     if (note.get("approved") != "true" or not note.get("signed_by") or note.get("signed_by") == "pending"
-            or note.get("paper_commit") != head or spec.get("paper_commit") != head
-            or note.get("spec_sha256") != digest(raw) or note.get("stage") != "paperc_digits_e2_relevance_pilot"):
+            or note.get("paper_commit") != head or note.get("task") != "local/20261201-04"
+            or note.get("spec_sha256") != digest(raw) or note.get("stage") != "paperc_digits_e2_relevance_pilot"
+            or not re.fullmatch(r"docs/r1/proposals/[A-Z0-9_]+\.json", spec_path)
+            or published_bytes(spec_path) != raw):
         raise ValueError("published authorization does not bind this exact pilot checkout and spec")
     if not any(line.startswith(f"| {AUTHORIZATION_ROW} |") and digest(text) in line
                for line in published_bytes("docs/r1/PLAN.md").decode().splitlines()):
@@ -81,25 +110,10 @@ def authorize(paper: Path, raw: bytes) -> tuple[dict, str, dict]:
             <= set(review.decode().splitlines())):
         raise ValueError("the independent review does not accept the code and spec")
     git(paper, "merge-base", "--is-ancestor", head, published)
-    if git(paper, "status", "--porcelain"):
-        raise ValueError("pilot checkout has local modifications")
-    if socket.gethostname().split(".")[0] != CPU_HOST or spec["cpu"]["host"] != CPU_HOST:
-        raise ValueError("the reviewed route uses deepthought2")
-    if spec["artifacts"].keys() != {DESIGN, G2, C1, REGISTRY, REGISTRY_EXTENSION, RUNNER, ANALYSIS}:
-        raise ValueError("pilot input pins are incomplete")
     for path, want in spec["artifacts"].items():
-        if digest((paper / path).read_bytes()) != want or digest(published_bytes(path)) != want:
-            raise ValueError(f"published or executable bytes changed at {path}")
-    if spec["limits"] != {"roots": len(pilot.ROOTS), "manager_calls_per_root": pilot.N,
-                          "candidate_runs_per_root": pilot.W, "start_runs_per_root": 1,
-                          "audit_seeds_per_configuration": pilot.K,
-                          "manager_calls_total": len(pilot.ROOTS) * pilot.N,
-                          "cpu_executions_total": len(pilot.ROOTS) * MAX_CPU}:
-        raise ValueError("spec does not declare the stage-approved resource ceilings")
-    roster = pilot.manifest(pilot.extend_registry((paper / REGISTRY).read_bytes(), (paper / REGISTRY_EXTENSION).read_bytes()))
-    if digest(pilot.canonical(roster)) != spec["manifest_sha256"]:
-        raise ValueError("seed expansion differs from the reviewed manifest")
-    return spec, digest(text), roster
+        if digest(published_bytes(path)) != want:
+            raise ValueError(f"published bytes changed at {path}")
+    return digest(text)
 
 
 def paths(attempt: str) -> tuple[Path, Path, Path]:
@@ -110,7 +124,31 @@ def paths(attempt: str) -> tuple[Path, Path, Path]:
             Path("/ceph/srv/dwong/paperb/paperc_digits_e2") / attempt)
 
 
+def check_watcher(window: dict) -> None:
+    pid = window.get("watcher_pid")
+    if type(pid) is not int or pid <= 1:
+        raise WindowClosed("missing live Compute resource watcher")
+    proc = Path("/proc") / str(pid)
+    try:
+        # Linux proc(5): field 22 is the process start time. Parse after comm,
+        # since the parenthesized process name may itself contain spaces.
+        def stat_fields():
+            return (proc / "stat").read_text().rsplit(")", 1)[1].split()
+
+        state, *fields = stat_fields()
+        started = int(fields[18])
+        owner = proc.stat().st_uid
+        boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    except (OSError, ValueError, IndexError) as exc:
+        raise WindowClosed("Compute resource watcher disappeared") from exc
+    if (state in ("X", "Z", "T", "t") or owner != os.getuid() or
+            started != window.get("watcher_start_ticks") or boot_id != window.get("watcher_boot_id")):
+        raise WindowClosed("stale or inactive Compute resource watcher")
+
+
 def runtime_guard(spec: dict, receipt: Path) -> dict:
+    from autoresearch.llm.providers import llamacpp_cache_prompt
+
     cpu, proposer = spec["cpu"], spec["proposer"]
     affinity = set(os.sched_getaffinity(0))
     if (len(affinity) != cpu["affinity_size"] or not 11 <= len(affinity) < 64 or cpu["workers"] != 1
@@ -120,19 +158,25 @@ def runtime_guard(spec: dict, receipt: Path) -> dict:
             any(os.environ.get(key) != value for key, value in WORKER_THREAD_LIMITS.items()) or
             shutil.which("python3") != spec["expected_worker"]["worker_python"]):
         raise ValueError("Python runtime or one-thread caps differ from the binding")
-    if os.environ.get("LLAMACPP_BASE_URL") != proposer["base_url"]:
-        raise ValueError("wrong loopback proposer endpoint")
-    window = json.loads(receipt.read_bytes())
+    if os.environ.get("LLAMACPP_BASE_URL") != proposer["base_url"] or llamacpp_cache_prompt():
+        raise ValueError("wrong loopback proposer endpoint or cache_prompt must be false")
+    try:
+        window = json.loads(receipt.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise WindowClosed("the Compute admission receipt is unavailable") from exc
     expected = {"attempt_id": spec["attempt_id"], "cpu_host": CPU_HOST, "paper_b_clear": True,
                 "affinity": sorted(affinity), "proposer_host": proposer["host"], "route": proposer["route"],
+                "proposer_account": proposer["account"], "remote_port": proposer["remote_port"],
                 "gpu_uuid": proposer["gpu_uuid"], "lease_path": proposer["lease_path"],
                 "gguf_sha256": proposer["gguf_sha256"], "server_sha256": proposer["server_sha256"],
                 "base_url": proposer["base_url"], "server_settings": proposer["server_settings"],
                 "server_libraries_sha256": proposer["server_libraries_sha256"]}
     if (any(window.get(k) != v for k, v in expected.items()) or
-            not isinstance(window.get("server_pid"), int) or window["server_pid"] <= 1 or
-            not window.get("compute_job_id") or not window.get("checked_utc")):
+            type(window.get("server_pid")) is not int or window["server_pid"] <= 1 or
+            not window.get("server_process_started") or not window.get("compute_job_id")
+            or not window.get("checked_utc")):
         raise WindowClosed("Compute has not admitted this Paper B-safe resource window")
+    check_watcher(window)
     return window
 
 
@@ -273,7 +317,8 @@ def seal(out: Path, target: Path) -> None:
 
 
 def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict | None:
-    spec, authorization_sha, roster = authorize(paper, raw)
+    spec, head, roster = bind(paper, raw)
+    authorization_sha = None if preflight else authorize(paper, raw, spec, head)
     out, scratch, target = paths(spec["attempt_id"])
     window_path = window_path.resolve(strict=True)
     for path in (out, scratch, target):
@@ -300,6 +345,7 @@ def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict 
         raise ValueError("digits validation metric differs from the pilot design")
 
     yielding = False
+    admitted = None
 
     def request_yield(signum, frame):
         nonlocal yielding
@@ -308,7 +354,12 @@ def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict 
     def window():
         if yielding:
             raise WindowClosed("Compute requested the resource window close")
-        return runtime_guard(spec, window_path)
+        receipt = runtime_guard(spec, window_path)
+        if admitted is not None and any(receipt.get(k) != admitted[k] for k in (
+                "compute_job_id", "server_pid", "server_process_started", "watcher_pid",
+                "watcher_start_ticks", "watcher_boot_id")):
+            raise WindowClosed("the admitted Compute job, proposer or watcher changed")
+        return receipt
 
     if preflight:
         receipt = window()
@@ -318,25 +369,25 @@ def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict 
         starting = {p: (source / p).read_text() for p in node.editable_paths}
         if digest(pilot.canonical(starting)) != spec["starting_config_sha256"]:
             raise ValueError("the pinned digits starting configuration differs")
-        return {"authorization_sha256": authorization_sha, "worker_runtime": worker,
+        return {"spec_sha256": digest(raw), "code_commit": head, "worker_runtime": worker,
                 "admission": receipt, "manifest_sha256": spec["manifest_sha256"]}
 
     with LOCK.open("a") as lockfile:
         fcntl.flock(lockfile, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        receipt = window()
+        admitted = window()
         if target.exists() or target.is_symlink():
             raise FileExistsError(target)
         # mkdir is a permanent claim on the whole fixed roster. A stopped
         # invocation cannot reset the counters or re-use its signed paths.
         out.mkdir()
         previous_handler = signal.signal(signal.SIGTERM, request_yield)
+        results = []
         try:
             scratch.mkdir()
             (out / "spec.json").write_bytes(raw)
             write_json(out / "authorization.json", {"sha256": authorization_sha})
             write_json(out / "manifest.json", roster)
-            write_json(out / "admission.json", receipt)
-            results = []
+            write_json(out / "admission.json", admitted)
             for root in roster["roots"]:
                 ident = root["campaign_id"]
                 results.append(run_root(paper, node, source, root, spec,
@@ -344,7 +395,9 @@ def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict 
             write_json(out / "summary.json", pilot.summarize(results))
         except BaseException as exc:
             write_json(out / "STOP.json", {"class": type(exc).__name__, "message": str(exc),
-                                         "scratch": str(scratch)})
+                "scratch": str(scratch), "disposition": "relevance unevaluated",
+                "completed_roots": [r["seed"] for r in results], "planned_roots": len(roster["roots"]),
+                "started_roots": sorted(p.name for p in out.glob("pc-digits-e2-*") if p.is_dir())})
             raise
         finally:
             signal.signal(signal.SIGTERM, previous_handler)
@@ -356,7 +409,7 @@ def main(argv=None):
     cli.add_argument("--paper", type=Path, required=True)
     cli.add_argument("--spec", type=Path, required=True)
     cli.add_argument("--window", type=Path, required=True)
-    cli.add_argument("--preflight", action="store_true", help="check the signed bindings without creating a run")
+    cli.add_argument("--preflight", action="store_true", help="verify draft or signed runtime bindings without creating a run")
     args = cli.parse_args(argv)
     record = run(args.paper.resolve(strict=True), args.spec.read_bytes(), args.window, preflight=args.preflight)
     if record is not None:

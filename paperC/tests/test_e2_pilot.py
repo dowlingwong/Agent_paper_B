@@ -204,3 +204,65 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry):
                                  "manager_calls": 20, "cpu_executions": 231, "end": "candidate_run_cap"}
     assert audit_calls == [[root["instance_seed"]]] + [root["audit_joint_seeds"]] * 21
     assert len(result["kept"]) == 20
+
+
+def test_stale_watcher_rejected(monkeypatch):
+    from types import SimpleNamespace
+    pid = 1234
+    fields = ["S", *(["0"] * 18), "4321"]
+    fake_stat = "1234 (Compute watcher name) " + " ".join(fields)
+
+    def read_text(path):
+        return "fixture-boot" if path.name == "boot_id" else fake_stat
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    monkeypatch.setattr(Path, "stat", lambda path: SimpleNamespace(st_uid=42))
+    monkeypatch.setattr(R.os, "getuid", lambda: 42, raising=False)
+    window = {"watcher_pid": pid, "watcher_start_ticks": 4321, "watcher_boot_id": "fixture-boot"}
+    R.check_watcher(window)
+    for wrong in ({"watcher_start_ticks": 123}, {"watcher_boot_id": "after-reboot"}, {"watcher_pid": 1}):
+        with pytest.raises(R.WindowClosed):
+            R.check_watcher({**window, **wrong})
+    fields[0] = "Z"
+    fake_stat = "1234 (Compute watcher name) " + " ".join(fields)
+    with pytest.raises(R.WindowClosed):
+        R.check_watcher(window)
+
+
+def test_draft_preflight_cannot_execute(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import sys
+
+    home = tmp_path / "source"
+    source = home / "nodes" / P.NODE
+    source.mkdir(parents=True)
+    (source / "train.py").write_text("fixture")
+    receipt = tmp_path / "admission.json"
+    receipt.write_text("{}")
+    attempt_paths = [tmp_path / name for name in ("out", "scratch", "seal")]
+    spec = {"harness_commit": R.HARNESS, "attempt_id": "unused", "expected_worker": {},
+            "proposer": {"thinking": False, "model": "llamacpp/gemma4_31b", "proposal_schema": "manager_proposal/v1"},
+            "starting_config_sha256": R.digest(P.canonical({"train.py": "fixture"})),
+            "manifest_sha256": "fixture"}
+    monkeypatch.setattr(R, "bind", lambda *args: (spec, "fixture", {}))
+
+    def refuse(*args):
+        raise ValueError("no published signature")
+
+    monkeypatch.setattr(R, "authorize", refuse)
+    monkeypatch.setattr(R, "paths", lambda _: attempt_paths)
+    monkeypatch.setattr(R, "import_harness", lambda: home)
+    monkeypatch.setattr(R, "harness_commit", lambda *args: {"commit": R.HARNESS, "dirty": False})
+    monkeypatch.setattr(R, "git", lambda *args: b"")
+    monkeypatch.setattr(R, "runtime_guard", lambda *args: {})
+    monkeypatch.setattr(R.audit, "worker_runtime", lambda *args: {})
+    monkeypatch.setitem(sys.modules, "autoresearch.nodes.registry", SimpleNamespace(load_registered_node=lambda *a, **k:
+        SimpleNamespace(metric_name="val_score", metric_direction="maximize", editable_paths=["train.py"],
+                        run_command="python3 train.py")))
+    monkeypatch.setitem(sys.modules, "autoresearch.worker.seeds", SimpleNamespace(seed_environment=lambda *a: {}))
+    monkeypatch.setattr(R, "run_root", lambda *args: pytest.fail("preflight executed a root"))
+    assert R.run(tmp_path, b"{}", receipt, preflight=True)["code_commit"] == "fixture"
+    assert all(not p.exists() for p in attempt_paths)
+    with pytest.raises(ValueError, match="no published signature"):
+        R.run(tmp_path, b"{}", receipt)
+    assert all(not p.exists() for p in attempt_paths)
