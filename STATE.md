@@ -1,4 +1,4 @@
-# State — 30 Nov 2026, 23:55 CET, `main` at `d8e8dc61`
+# State — 1 Dec 2026, 03:15 CET, `main` at `d8e8dc61`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -246,3 +246,10 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 **23:55 — both remote jobs finished while the workers are down (coordinator read-only checks):** (1) **D.3a a02 campaigns complete**: `launch.status` chunks=49, `driver_rc=0`, `ended_utc 2026-11-30T22:11:33Z`, `leases_released` (chunk 49 `LADDER__tabular_mlp__r0` `chunk_rc=0` 22:11:29Z); Ada card 7 free. Next: Compute's a02 admission receipt (§10 checks, sealed summaries), then the terminal audit — which also needs the author's addendum signature. (2) **G.5 `mlgym_breakout_minatar` audits-wave1** ended `engine_rc 0`, `stop: null`, 270/270 label seed runs ok, 17,993 GPU-s; next: wave checks, seal, and the next wave/node — Compute's job. Both wait for the workers to be restarted (author).
 
 **1 Dec 00:25:** no change; workers still down since 19:44–20:12. D.3a a02 campaigns and G.5 breakout audits-wave1 complete, waiting for Compute. Incident: the coordinator scratchpad worktree `coord` lost its `.git` link and most files at ~00:03 (cause unknown; not a repo change); remote `coord/coordinator` intact; damaged copy moved to `scratchpad/_to_delete/coord-damaged-20261201T0003`, worktree recreated; `git worktree prune` also dropped stale registrations of already-missing worker scratchpad worktrees (metadata only). Daily digest for 30 Nov sent to the author.
+
+## Recovery patrol (1 Dec 03:15)
+
+Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writer panes active. Outage 30 Nov 19:44–~03:00 (Codex routing / DeepSeek transport). **During the outage:** no deliveries, no merges, no STOP; `main` unchanged at `d8e8dc61`. **Remote state by job/record:** D.3a a02 campaigns complete 22:11:33Z (driver_rc 0, 49/49, leases released); G.5 breakout audits-wave1 attempt-1 engine_rc 0, no stop; nothing running on TASL-2 or under `zli538` on Ada at 02:07Z (Ada cards 2, 7 in use by other users). No duplicate risk. → `compute/20261201-01` (G.5 seal + next step, D.3a a02 admission receipt; no audit before R1-D3A-TERMINAL-AUDIT).
+**Blockers, owner, release condition:** D.3a terminal audit — author (sign the addendum) + Compute (admission receipt; deepthought conditions at launch). C(b) — author (approve the reissue) then coordinator publishes, Compute launches outside the D.3a audit window. P.4 phase 2, arms, D.3b — G.5 completion (Compute, standing card). Writer — evidence releases.
+**Overleaf:** no Overleaf sync receipt found on `coord/writer` or in the manuscript records → **unknown**. Published manuscript revision `caafcae1` (GitHub `paper_B_manuscript` `main`).
+**Scheduled patrol:** cron `cb88a0cd` (minutes 7 and 37) still active.

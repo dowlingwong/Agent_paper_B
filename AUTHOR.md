@@ -21,3 +21,8 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 - 30 Nov 10:55: (a) STOP handled by R1-PAPERC-A-DT2 (retry on deepthought2, < 64 cores); the re-rendered note will cite that decision as its signature.
 
 - Closed 30 Nov: D.3b sidecar Q1 = A, Q2 as recommended → R1-D3B-SIDECAR (`0b5b4b04d`).
+
+### Decisions needed (1 Dec, after the outage)
+
+1. **D.3a terminal-audit addendum** — *blocks the D.3a result.* The a02 campaigns finished 30 Nov 22:11Z (49/49, rc 0). Options: (A) sign now, Compute launches after its admission receipt and when deepthought has comfortable free-core margin (recommended: the launcher is reviewed and byte-identical to sequential G6 on fixtures; signing now avoids idle time); (B) sign but require an explicit go from you at launch time (adds a round trip); (C) hold. Reply: `签 D.3a 终局审计增补`.
+2. **Paper C (b) reissue** — *blocks C(b) only.* Options: (A) approve the reviewed reissue now as signed (recommended: only the attempt id and paths change; same code pin, roster, seeds, caps, proposer, route R1); (B) approve route B but sign the exact rendered note separately; (C) defer C(b). Timing: it cannot use deepthought during the D.3a audit. Reply: `同意 Paper C (b) 按 B 重发：同一代码钉、新 attempt ID，审阅通过后即按此签名发布`.
