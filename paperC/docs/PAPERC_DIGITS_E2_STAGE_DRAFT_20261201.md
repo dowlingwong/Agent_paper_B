@@ -117,9 +117,15 @@ Use common fresh validation seeds for each pair and its immediate audit. Log cov
 selection weights, observed action support, continuations completed and between-root and within-fork
 variation. These forks are a feasibility and precision diagnostic. The separate R1-PAPERC-GONOGO
 procedure uses N1 and N0 with two replicates each and needs its own declared inputs and review before any
-RL go/no-go read. Truncation reasons and proportions are recorded by branch and state stratum. W or N
-exhaustion is termination. An unmatched peer, unrecoverable missing audit or protocol STOP is reported
-with coverage and excluded from pooled contrasts pending disposition.
+RL go/no-go read. Truncation reasons and proportions are recorded by branch and state stratum. W or N exhaustion is
+termination. Bind the pinned harness's parse-failure charges, retry rules, and the truncation
+imbalance threshold before launch. The proposed feasibility threshold is zero unrecovered missing
+pairs and zero between-branch truncation imbalance per occupied stratum after allowed retries.
+An unmatched peer, unrecoverable audit, imbalance beyond the threshold, or protocol STOP suspends
+the affected pooled contrasts pending author disposition. Preserve all attempts and report coverage.
+Report failed-invalid rates by failure category, repeated-bad proposal rates, and scope rejections
+by branch and node as descriptive governance diagnostics. The launch note pre-declares the level
+at which differences are flagged.
 
 **Support for a later Q1 proposal.** Use the four E2 strata from `m_hat > 0` crossed with more than
 half the worker budget remaining. In later authorized training data keep the declared 15 behavior
@@ -127,8 +133,10 @@ components (five base policies, plain and epsilon 0.10/0.25), with component and
 Require at least 30 training observations for each legal action in each applicable stratum and FQE
 ESS ≥ 200 per candidate. An unvisited stratum is empty only when neither behavior nor candidate
 development trajectories reach it. A candidate-only stratum or a shortfall is insufficient data.
-The 24-fork probe cannot certify these training targets. If the required support does not fit the
-cost model, defer the digits Q1 proposal.
+Report forced fork interventions separately from naturally logged behavior-policy observations.
+Forced actions do not count toward the stated behavior training and ESS targets. The 24-fork
+probe cannot certify those targets. If the required support does not fit the cost model, defer
+the digits Q1 proposal.
 [Support, estimand and truncation rules](PLAN_ADDENDUM_20261119.md#a5-ope-clusters-and-support-on-real-nodes-plan-61)
 
 ## 3. Seed and resource proposal
@@ -201,9 +209,11 @@ audited gain by the intercept from OLS on centered audited start. For digits,
 `delta_n = max(0.002, 0.25 × 0.006613322803772441) = 0.002`, with sensitivity at 0.001.
 At affordable fixed pair count, use SPT-1 variance and cost receipts and whole-pipeline simulation
 of training, tuning, selection and testing, including truncation and the same estimator. The Q1
-pre-declaration must give the superiority precision and power target (propose at least 0.80 at
-`delta_n`) and zero-effect TOST power (at least 0.80 to make equivalence testable), with the
-declared alpha and missingness procedure. No confirmatory inference comes from these pilot roots.
+pre-declaration must give the missingness and precision procedure. Use one-sided superiority at
+alpha = 0.025 (propose at least 0.80 power at `delta_n`) and TOST at alpha = 0.025 per side for the
+declared equivalence margin. If zero-effect TOST power is below 0.80, declare equivalence untestable
+before any test read. A sufficiently powered superiority proposal may still proceed. No
+confirmatory inference comes from these pilot roots.
 [Margin and power rules](PLAN_ADDENDUM_20261119.md#a3-equivalence-design-plan-113-and-r1-paperc-delta) ·
 [Paper C plan](../../canon/PAPER_C_PLAN.md)
 
