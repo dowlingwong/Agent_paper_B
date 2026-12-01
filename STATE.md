@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 15:00 CET, `main` at `157888da3`
+# State — 1 Dec 2026, 16:35 CET, `main` at `b732de8f`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -307,3 +307,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:50:** G.5 node 6 (`mlgym_breakout_minatar`) sealed, 1000/1000 audit runs ok; node 7 `mlgym_houseprice` campaigns-wave1 launched (CPU node on TASL-2 cpus 0–7). Compute reports are back on `coord/compute` (rounds 19–21 published). Remaining G.5 main: houseprice, autoresearch; then addenda 1–4. Author item: Paper C E2 stage.
 
 **15:00:** author chose Paper C E2 stage option A → R1-PAPERC-E2-STAGE-A (`157888da3`): pilot scope + ceiling approved, fork component later. → `local/20261201-04` (pilot implementation, registry extension + disjointness checker, pins, resource window yielding to Paper B, unsigned launch authorization; review; no job). G.5 node 7 houseprice running.
+
+**16:35 — two G.5 issues.** (1) **S13 locks (evidence-admission hold):** verified at 15:20Z the running houseprice campaigns-wave2 holds only `gpu0.lock`; `cpus-0-3`/`cpus-4-7` locks untouched since 27 Nov → earlier TASL-2 attempts may share the omission. → `compute/20261201-05` (hold locks now; read-only audit of every attempt; no admission of houseprice wave-2 pending the author). Author item drafted (decision after the audit). (2) **Node 8 STOP 15:** AR prerequisite completion record never carded (coordinator miss) → `compute/20261201-06` (AR REL-T1-G1B copy) + `local/20261201-05` (completion record, review); coordinator publishes. Also merged: Paper C E2 pilot implementation (`b732de8f`; full suite no new IDs; Paper C tests 45/1) — launch authorization to the author next.
