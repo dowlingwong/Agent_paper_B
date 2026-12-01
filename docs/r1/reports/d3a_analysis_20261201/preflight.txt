@@ -1,0 +1,13 @@
+session=d3a-analysis-20261201-a
+host=ucrtasl
+user=zli538
+date_utc=2026-12-01T05:42:15Z
+rundir=/data1/zli538/paperb_d3a_20261201/g7_analysis_20261201/run-20261201T054137Z
+checkout=/data1/zli538/paperb_d3a_20261201/paper-g7-421559da
+output=/data1/zli538/paperb_d3a_20261201/g7_analysis_20261201/d3_analysis_20261201.json
+table=/data1/zli538/paperb_d3a_20261201/g7_outcome_20261201/r1_d3_outcome_v2.json
+python=/data1/zli538/paperb_d3a_20261129/venv/bin/python
+python_version=Python 3.11.12
+git_head=421559da246170f3dcc53a815f5151b58821d6fb
+git_status_porcelain_begin
+git_status_porcelain_end
