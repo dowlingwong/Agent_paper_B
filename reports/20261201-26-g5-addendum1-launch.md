@@ -114,6 +114,10 @@ paths are `~/r1_tracks/t1_tasl/paper_g5_add2-20261201`, `…/paper_g5_add3-20261
 - **TASL-7:** addendum-1 proposer only; `llama-server` 21,565 MiB; no audit chunk; main server-1 sealed and gone.
 - **deepthought:** pool read at 17:53Z — 2 GPU slots (2 × TITAN X, 1 × L40S), both `Owner`/`Idle`; `condor_q
   dwong` 0 jobs (all users 1 running). No submission, no request edited.
+- **Ada (`ucrtasl`):** read at 17:58Z over the `ada_server` jump — no `zli538` Paper B process; all eight cards
+  carry other users' memory/utilisation. Nothing of ours runs there.
+- **deepthought2:** load 7.22 at 17:58Z; no `dwong` HTCondor job in the queue read. Paper C/D.3a work is complete
+  and idle here.
 - **Node 8:** not launched; `G5_AR_PREREQUISITES_*` absent on `origin/main`.
 
 ## GPU-hours
