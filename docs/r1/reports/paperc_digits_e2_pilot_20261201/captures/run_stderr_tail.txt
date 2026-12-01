@@ -1,0 +1,120 @@
+2026-12-01T21:18:09 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.7s; success=True metrics={'val_score': 0.958217, 'train_loss': 0.069397}
+2026-12-01T21:18:14 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:14 [INFO] autoresearch.worker.local_worker: trial-001: applied edit HIDDEN_UNITS: 32 → 64
+2026-12-01T21:18:14 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-01T21:18:15 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.8s; success=True metrics={'val_score': 0.972145, 'train_loss': 0.035759}
+2026-12-01T21:18:20 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:20 [INFO] autoresearch.worker.local_worker: trial-002: applied edit MAX_ITER: 40 → 100
+2026-12-01T21:18:20 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-01T21:18:21 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.9s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.005096}
+2026-12-01T21:18:25 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:25 [INFO] autoresearch.worker.local_worker: trial-003: applied edit ALPHA: 1e-4 → 1e-5
+2026-12-01T21:18:25 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-01T21:18:26 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.9s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.00497}
+2026-12-01T21:18:31 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:31 [INFO] autoresearch.worker.local_worker: trial-004: applied edit BATCH_SIZE: 64 → 32
+2026-12-01T21:18:31 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-01T21:18:32 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 1.0s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.002496}
+2026-12-01T21:18:37 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:37 [INFO] autoresearch.worker.local_worker: trial-005: applied edit LEARNING_RATE_INIT: 1e-3 → 5e-3
+2026-12-01T21:18:37 [INFO] autoresearch.worker.local_worker: trial-005: running: python3 train.py
+2026-12-01T21:18:38 [INFO] autoresearch.worker.local_worker: trial-005: run_command finished in 0.8s; success=True metrics={'val_score': 0.969359, 'train_loss': 0.001285}
+2026-12-01T21:18:43 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:43 [INFO] autoresearch.worker.local_worker: trial-006: applied edit HIDDEN_UNITS: 64 → 128
+2026-12-01T21:18:43 [INFO] autoresearch.worker.local_worker: trial-006: running: python3 train.py
+2026-12-01T21:18:44 [INFO] autoresearch.worker.local_worker: trial-006: run_command finished in 0.9s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.002943}
+2026-12-01T21:18:49 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:49 [INFO] autoresearch.worker.local_worker: trial-007: applied edit LEARNING_RATE_INIT: 1e-3 → 5e-4
+2026-12-01T21:18:49 [INFO] autoresearch.worker.local_worker: trial-007: running: python3 train.py
+2026-12-01T21:18:50 [INFO] autoresearch.worker.local_worker: trial-007: run_command finished in 0.9s; success=True metrics={'val_score': 0.972145, 'train_loss': 0.020347}
+2026-12-01T21:18:55 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:18:55 [INFO] autoresearch.worker.local_worker: trial-008: applied edit ALPHA: 1e-4 → 1e-3
+2026-12-01T21:18:55 [INFO] autoresearch.worker.local_worker: trial-008: running: python3 train.py
+2026-12-01T21:18:56 [INFO] autoresearch.worker.local_worker: trial-008: run_command finished in 0.9s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.00633}
+2026-12-01T21:19:01 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:19:01 [INFO] autoresearch.worker.local_worker: trial-009: applied edit BATCH_SIZE: 64 → 16
+2026-12-01T21:19:01 [INFO] autoresearch.worker.local_worker: trial-009: running: python3 train.py
+2026-12-01T21:19:02 [INFO] autoresearch.worker.local_worker: trial-009: run_command finished in 1.1s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.00185}
+2026-12-01T21:19:08 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:19:08 [INFO] autoresearch.worker.local_worker: trial-010: applied edit MAX_ITER: 100 → 200
+2026-12-01T21:19:08 [INFO] autoresearch.worker.local_worker: trial-010: running: python3 train.py
+2026-12-01T21:19:08 [INFO] autoresearch.worker.local_worker: trial-010: run_command finished in 0.9s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.00347}
+2026-12-01T21:19:14 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:19:14 [INFO] autoresearch.worker.local_worker: trial-011: applied edit ALPHA: 1e-4 → 1e-2
+2026-12-01T21:19:14 [INFO] autoresearch.worker.local_worker: trial-011: running: python3 train.py
+2026-12-01T21:19:15 [INFO] autoresearch.worker.local_worker: trial-011: run_command finished in 0.9s; success=True metrics={'val_score': 0.97493, 'train_loss': 0.017516}
+2026-12-01T21:19:20 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01T21:19:20 [INFO] autoresearch.worker.local_worker: trial-012: applied edit BATCH_SIZE: 64 → 128
+2026-12-01T21:19:20 [INFO] autoresearch.worker.local_worker: trial-012: running: python3 train.py
+2026-12-01T21:19:21 [INFO] autoresearch.worker.local_worker: trial-012: run_command finished in 0.8s; success=True metrics={'val_score': 0.972145, 'train_loss': 0.014312}
+2026-12-01T21:20:13 [INFO] httpx: HTTP Request: POST http://127.0.0.1:18095/v1/chat/completions "HTTP/1.1 200 OK"
+Traceback (most recent call last):
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 138, in check_watcher
+    state, *fields = stat_fields()
+                     ~~~~~~~~~~~^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 136, in stat_fields
+    return (proc / "stat").read_text().rsplit(")", 1)[1].split()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/1773104/stat'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 420, in <module>
+    main()
+    ~~~~^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 414, in main
+    record = run(args.paper.resolve(strict=True), args.spec.read_bytes(), args.window, preflight=args.preflight)
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 393, in run
+    results.append(run_root(paper, node, source, root, spec,
+                   ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            out / ident, scratch / ident, window))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 252, in run_root
+    start, _ = run_guarded(
+               ~~~~~~~~~~~^
+        measure_start=lambda: measure(scratch, out, start_files, [seed], worker_spec, window)[0],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        snapshot_hook=check_worker_window, log_default_decisions=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        action_versions=ActionVersions.new_campaign(keep_rule=KEEP_RULE_BAYES), keep_prior=prior)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/guarded_first_accept.py", line 71, in run_guarded
+    return start, run_campaign(initial_current_best=start, **campaign_kwargs)
+                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/harness/src/autoresearch/control_plane/campaign.py", line 1534, in run_real_campaign
+    _invoke_snapshot_hook(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        snapshot_hook,
+        ^^^^^^^^^^^^^^
+    ...<10 lines>...
+        seen_active_hashes=tuple(sorted(seen_active_hashes)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/harness/src/autoresearch/control_plane/campaign.py", line 428, in _invoke_snapshot_hook
+    snapshot_hook(SnapshotContext(**kwargs))  # type: ignore[misc]
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 250, in check_worker_window
+    window()
+    ~~~~~~^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 357, in window
+    receipt = runtime_guard(spec, window_path)
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 179, in runtime_guard
+    check_watcher(window)
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "/ceph/dwong/paperc_digits_e2_preflight_20261201/paper/paperC/src/paperc/e2_pilot_run.py", line 143, in check_watcher
+    raise WindowClosed("Compute resource watcher disappeared") from exc
+WindowClosed: Compute resource watcher disappeared
