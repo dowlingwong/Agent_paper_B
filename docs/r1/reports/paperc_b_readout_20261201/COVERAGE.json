@@ -67,13 +67,11 @@
       "root": "digits_mlp__s62000",
       "rows_present": 20,
       "seed": 62000,
-      "sigma_d": 0.006613322803772441,
       "source_archive": "digits_mlp__s62000.reattempt-20261201T0423Z.tar",
       "source_archive_sha256": "533f2811c642c5cb68f72fb46fdaad82f7c9dc7498140ebc69c7627090063138",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "12b200a3031bf6bfb072",
       "terminal_config": "72b68491c563014809a1",
-      "trial_one": "kept",
       "valid_rows": 20
     },
     {
@@ -199,13 +197,11 @@
       "root": "digits_mlp__s62001",
       "rows_present": 60,
       "seed": 62001,
-      "sigma_d": 0.006613322803772441,
       "source_archive": "digits_mlp__s62001.tar",
       "source_archive_sha256": "60ba07fcb7319e06b45bbf38b78f7e08968d92f144610d096b14188c5f568062",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "12b200a3031bf6bfb072",
       "terminal_config": "ba4fb5d7711b8cd488f0",
-      "trial_one": "kept",
       "valid_rows": 60
     },
     {
@@ -301,13 +297,11 @@
       "root": "digits_mlp__s62002",
       "rows_present": 40,
       "seed": 62002,
-      "sigma_d": 0.006613322803772441,
       "source_archive": "digits_mlp__s62002.tar",
       "source_archive_sha256": "a1b83df24429386f96980f1139f468738d50a57ce81fc4cf0680f186bc156645",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "12b200a3031bf6bfb072",
       "terminal_config": "4746256dbc518e8e0c6a",
-      "trial_one": "kept",
       "valid_rows": 40
     },
     {
@@ -403,13 +397,11 @@
       "root": "digits_mlp__s62003",
       "rows_present": 40,
       "seed": 62003,
-      "sigma_d": 0.006613322803772441,
       "source_archive": "digits_mlp__s62003.tar",
       "source_archive_sha256": "639f21a220588e07a22403b72bfcf28e52f937ea8ca88b22b3b72571bd5c5e34",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "12b200a3031bf6bfb072",
       "terminal_config": "240c392062c2d55802d3",
-      "trial_one": "kept",
       "valid_rows": 40
     },
     {
@@ -520,13 +512,11 @@
       "root": "digits_mlp__s62004",
       "rows_present": 50,
       "seed": 62004,
-      "sigma_d": 0.006613322803772441,
       "source_archive": "digits_mlp__s62004.tar",
       "source_archive_sha256": "cbbc2059d971304f32565a42b41c0d5af7d364b5fa7ea63e5ae94de11bc31c75",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "12b200a3031bf6bfb072",
       "terminal_config": "240c392062c2d55802d3",
-      "trial_one": "kept",
       "valid_rows": 50
     },
     {
@@ -592,13 +582,11 @@
       "root": "digits_mlp__s62005",
       "rows_present": 20,
       "seed": 62005,
-      "sigma_d": 0.006613322803772441,
       "source_archive": "digits_mlp__s62005.tar",
       "source_archive_sha256": "3b0a34c0e642d5f87bf23f2ddbfbdbb6b6a53391aa415706f370087b0ec029ad",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "12b200a3031bf6bfb072",
       "terminal_config": "72b68491c563014809a1",
-      "trial_one": "kept",
       "valid_rows": 20
     },
     {
@@ -739,13 +727,11 @@
       "root": "tabular_mlp__s62006",
       "rows_present": 70,
       "seed": 62006,
-      "sigma_d": 0.0035613789827285583,
       "source_archive": "tabular_mlp__s62006.tar",
       "source_archive_sha256": "90a97b6e76bc0731860c67e1479e5c8bf5881ffff0457509979adcb0eca67667",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "a5c28357164deabfc3e0",
       "terminal_config": "c582db1ba26506d2f994",
-      "trial_one": "kept",
       "valid_rows": 70
     },
     {
@@ -916,13 +902,11 @@
       "root": "tabular_mlp__s62007",
       "rows_present": 90,
       "seed": 62007,
-      "sigma_d": 0.0035613789827285583,
       "source_archive": "tabular_mlp__s62007.tar",
       "source_archive_sha256": "306c9cc787f033f8cb8b05d0f0a79047c98dcc6b3a02861c903e874874f860b3",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "a5c28357164deabfc3e0",
       "terminal_config": "4c985bd1eba2e75170b4",
-      "trial_one": "kept",
       "valid_rows": 90
     },
     {
@@ -1078,13 +1062,11 @@
       "root": "tabular_mlp__s62008",
       "rows_present": 80,
       "seed": 62008,
-      "sigma_d": 0.0035613789827285583,
       "source_archive": "tabular_mlp__s62008.tar",
       "source_archive_sha256": "b3511f311ad0e58a08cea677fad5bbe0ad84c43e8616e7a0648ac836721d4f44",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "a5c28357164deabfc3e0",
       "terminal_config": "03b041c1a84cf7cf39c3",
-      "trial_one": "kept",
       "valid_rows": 80
     },
     {
@@ -1195,13 +1177,11 @@
       "root": "tabular_mlp__s62009",
       "rows_present": 50,
       "seed": 62009,
-      "sigma_d": 0.0035613789827285583,
       "source_archive": "tabular_mlp__s62009.tar",
       "source_archive_sha256": "fdfc364740ab46bc3719755fb3f9a30d4fcc9c7ae7dfb0792426233aaa48b014",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "a5c28357164deabfc3e0",
       "terminal_config": "390d04fd774f5786ec5a",
-      "trial_one": "kept",
       "valid_rows": 50
     },
     {
@@ -1417,13 +1397,11 @@
       "root": "tabular_mlp__s62010",
       "rows_present": 120,
       "seed": 62010,
-      "sigma_d": 0.0035613789827285583,
       "source_archive": "tabular_mlp__s62010.tar",
       "source_archive_sha256": "74c3ac5b28efb7136999fe7480c57730e690f39a2271f68c03885c8e82317af7",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "a5c28357164deabfc3e0",
       "terminal_config": "a035e0365e8e22e9e821",
-      "trial_one": "discarded",
       "valid_rows": 120
     },
     {
@@ -1534,13 +1512,11 @@
       "root": "tabular_mlp__s62011",
       "rows_present": 50,
       "seed": 62011,
-      "sigma_d": 0.0035613789827285583,
       "source_archive": "tabular_mlp__s62011.tar",
       "source_archive_sha256": "e8ae926697648a59647ce700baec4cbca9dc94f4b6f620bfca6d83cceb713bf4",
       "source_archive_sha256_matches_manifest": true,
       "start_config": "a5c28357164deabfc3e0",
       "terminal_config": "8284f7a3522614b8c89b",
-      "trial_one": "kept",
       "valid_rows": 50
     }
   ],

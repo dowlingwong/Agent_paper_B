@@ -161,8 +161,6 @@ def main():
         rec["kept_configs"] = [k.get("config") for k in result.get("kept", [])]
         rec["terminal_config"] = (result.get("terminal") or {}).get("config")
         rec["audit_seeds"] = result.get("audit_seeds", [])
-        rec["sigma_d"] = result.get("sigma_d")
-        rec["trial_one"] = result.get("trial_one")
 
         if rec["result_node"] != node or rec["result_seed"] != seed:
             errors.append(f"{root_name}: result node/seed mismatch")

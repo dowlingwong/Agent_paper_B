@@ -27,9 +27,9 @@ evaluation partition was read.
 
 | Path | sha256 |
 |---|---|
-| `COVERAGE.json` | `c67bd1dee378ab9cf0ec23385a34b7a70da2669b7156628ed6c0877c5d3dd9d9` |
+| `COVERAGE.json` | `90aed667554200a65f24b449f3af8a75019948ba5a08493968ab7013d1f606df` |
 | `COVERAGE.tsv` | `2f53858514db2fcb991aac9705d872806b2a6d2ed274eddc0d32fb0ea1571494` |
-| `derive_readout.py` | `f2adc318a2b83c9392019e48cf0323bbc30410a0bacd6f4e4110259d52f434b4` |
+| `derive_readout.py` | `aca1e5c1e6deaa4ed00da1d105cb4a3acad89c65a4b6511a0fe23405e9ee595c` |
 | `SEALROOT_SHA256SUMS.txt` | `a1d1bcfdda1c28b7fe6b99fefe597223af27b2815bb42544047e6590b08011b0` |
 | `roots/<node>__s<seed>/result.json` (12 exact members) | each hash below and in `SHA256SUMS` |
 
@@ -77,7 +77,7 @@ union of the start and kept configurations, checks the seed sets, and writes `CO
 
 Two independent runs into fresh output directories produced byte-identical `COVERAGE.json`,
 `COVERAGE.tsv` and all twelve `result.json` files (`cmp` and `diff -r` clean). The first output's
-`COVERAGE.json` is `c67bd1dee378ab9cf0ec23385a34b7a70da2669b7156628ed6c0877c5d3dd9d9`; the re-run has the same hash. `CAPTURE.txt` in this
+`COVERAGE.json` is `90aed667554200a65f24b449f3af8a75019948ba5a08493968ab7013d1f606df`; the re-run has the same hash. `CAPTURE.txt` in this
 directory records the run transcript.
 
 ## What was not done
