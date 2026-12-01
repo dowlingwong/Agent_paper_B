@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 06:30 CET, `main` at `3db9df1ac`
+# State — 1 Dec 2026, 06:55 CET, `main` at `3db9df1ac`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -263,3 +263,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **05:55:** C(b) reissue launched 04:04:36Z (after the audit finished 03:55:56Z); 04:23:40Z root 62000 failed on a lost Mac `-R` forward (APIConnectionError) → preserved under `_infra/`, re-attempted per the signed route-R1 clause, root 62000 re-sealed, 62001 running. Asked Compute for exact restoration/start timestamps and a per-root forward check. `compute-20261201-03-d3a-g7` branch pushed, not yet reported.
 
 **06:30:** G7 outcome table merged (`3db9df1ac`; 882 rows, §8 validation PASS, review r2 ACCEPTED WITH MINORS). **GO issued for the single D.3a analysis** (`compute/20261201-04`) after verifying table sha `85c28272…`, pre-declaration, analysis script sha = note's `e10118d3…`, `--d3b-not-run not_started`. C(b) at root 62008; G.5 breakout audits-wave2 running.
+
+**06:55:** **D.3a analysis ran exactly once** (branch `compute-20261201-04-d3a-analysis` @ `7312f62c`: one invocation 05:42:15–16Z, rc 0, clean `421559da`, script sha = note, output `d3_analysis_20261201.json` sealed) — awaiting the record review and report; the coordinator relays the result to the author after merge. **C(b) roster complete** (branch `compute-20261201-02-paperc-b-roster` @ `71581109`: 12/12 roots rc 0 after the one preserved lost-forward re-attempt) — awaiting review. With C(a) done, R1-PAPERC-CORE becomes the next Paper C step once C(b) is merged.
