@@ -1,0 +1,14 @@
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62000.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62000.STOP.json: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62000.reattempt-20261201T0423Z.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62001.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62002.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62003.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62004.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/digits_mlp__s62005.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/tabular_mlp__s62006.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/tabular_mlp__s62007.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/tabular_mlp__s62008.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/tabular_mlp__s62009.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/tabular_mlp__s62010.tar: OK
+/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/tabular_mlp__s62011.tar: OK

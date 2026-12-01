@@ -1,0 +1,13 @@
+{
+ "schema": "paperc_measure_b_forward_timeline/1",
+ "created_utc": "2026-12-01T04:55:00Z",
+ "attempt": "20261130T1235Z-a02",
+ "failed_root": {"node": "digits_mlp", "seed": 62000, "root_done_utc": "2026-12-01T04:23:40Z", "stop": "APIConnectionError"},
+ "reverse_forward_session": {"sshd_pid": 2942266, "session_pid": 2942268, "lstart_host_local": "Tue Dec  1 05:25:07 2026 CET", "utc": "2026-12-01T04:25:07Z", "listener": "127.0.0.1:18095"},
+ "driver_reattempt_start_utc": "2026-12-01T04:26:50Z",
+ "first_root_start_utc": "2026-12-01T04:26:51Z",
+ "first_trial_utc": "2026-12-01T04:26:55Z",
+ "root_62000_reattempt_seal_utc": "2026-12-01T04:30:01Z",
+ "discrepancy": "REATTEMPT.json forward_restored.utc is 2026-12-01T04:27:00Z, later than the driver start 04:26:50Z and the first root 04:26:51Z. The observed sshd session that owns the 18095 listener started at 04:25:07Z, and the driver endpoint check passed at 04:26:50Z. REATTEMPT.json is retained unedited; this timeline records the observed start.",
+ "watcher": {"session": "paperc-b-forward-watch-20261201", "pid": 2962717, "log": "/ceph/dwong/paperc_measure_b_20261201/forward_watch.log", "interval_s": 20}
+}

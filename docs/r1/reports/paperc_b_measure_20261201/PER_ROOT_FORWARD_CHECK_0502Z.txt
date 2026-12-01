@@ -1,0 +1,11 @@
+schema paperc_measure_b_per_root_forward_check/1
+generated_utc 2026-12-01T05:02:08Z
+root | start_utc | first_POST_200_utc | endpoint_near_start | done_utc | rc
+digits_mlp:62000 | 2026-12-01T04:26:51Z | 2026-12-01T04:27:02Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:30:01Z | 0
+digits_mlp:62001 | 2026-12-01T04:30:02Z | 2026-12-01T04:30:14Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:34:53Z | 0
+digits_mlp:62002 | 2026-12-01T04:34:54Z | 2026-12-01T04:35:06Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:39:02Z | 0
+digits_mlp:62003 | 2026-12-01T04:39:02Z | 2026-12-01T04:39:14Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:43:06Z | 0
+digits_mlp:62004 | 2026-12-01T04:43:07Z | 2026-12-01T04:43:18Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:47:33Z | 0
+digits_mlp:62005 | 2026-12-01T04:47:34Z | 2026-12-01T04:47:46Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:50:45Z | 0
+tabular_mlp:62006 | 2026-12-01T04:50:45Z | 2026-12-01T04:50:57Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:55:27Z | 0
+tabular_mlp:62007 | 2026-12-01T04:55:28Z | 2026-12-01T04:55:39Z | 200 @ 2026-12-01T04:55:30Z (2s) | PENDING | PENDING

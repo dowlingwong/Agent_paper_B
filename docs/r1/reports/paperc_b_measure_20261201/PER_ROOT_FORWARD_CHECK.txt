@@ -1,0 +1,16 @@
+schema paperc_measure_b_per_root_forward_check/1
+generated_utc 2026-12-01T05:46:01Z
+source roster_reattempt1.log sha256 ef1a1f8a5c8f6c002daf0397725b7f4f0424c987cc883d391d3f1d9848d649c6; forward_watch.log sha256 7dad0c4f496d45ac8a8f20414461a4b72c0264930c2be117d7b4c48114ee5810
+root | start_utc | first_POST_200_utc | endpoint_near_start | done_utc | rc
+digits_mlp:62000 | 2026-12-01T04:26:51Z | 2026-12-01T04:27:02Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:30:01Z | 0
+digits_mlp:62001 | 2026-12-01T04:30:02Z | 2026-12-01T04:30:14Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:34:53Z | 0
+digits_mlp:62002 | 2026-12-01T04:34:54Z | 2026-12-01T04:35:06Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:39:02Z | 0
+digits_mlp:62003 | 2026-12-01T04:39:02Z | 2026-12-01T04:39:14Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:43:06Z | 0
+digits_mlp:62004 | 2026-12-01T04:43:07Z | 2026-12-01T04:43:18Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:47:33Z | 0
+digits_mlp:62005 | 2026-12-01T04:47:34Z | 2026-12-01T04:47:46Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:50:45Z | 0
+tabular_mlp:62006 | 2026-12-01T04:50:45Z | 2026-12-01T04:50:57Z | n/a (watch starts 2026-12-01T04:53:08Z; driver first POST 200 proves the endpoint) | 2026-12-01T04:55:27Z | 0
+tabular_mlp:62007 | 2026-12-01T04:55:28Z | 2026-12-01T04:55:39Z | 200 @ 2026-12-01T04:55:30Z (2s) | 2026-12-01T05:04:52Z | 0
+tabular_mlp:62008 | 2026-12-01T05:04:54Z | 2026-12-01T05:05:05Z | 200 @ 2026-12-01T05:05:02Z (8s) | 2026-12-01T05:10:33Z | 0
+tabular_mlp:62009 | 2026-12-01T05:10:34Z | 2026-12-01T05:10:46Z | 200 @ 2026-12-01T05:10:30Z (4s) | 2026-12-01T05:14:39Z | 0
+tabular_mlp:62010 | 2026-12-01T05:14:39Z | 2026-12-01T05:14:51Z | 200 @ 2026-12-01T05:14:35Z (4s) | 2026-12-01T05:20:53Z | 0
+tabular_mlp:62011 | 2026-12-01T05:20:55Z | 2026-12-01T05:21:06Z | 200 @ 2026-12-01T05:21:04Z (9s) | 2026-12-01T05:25:01Z | 0
