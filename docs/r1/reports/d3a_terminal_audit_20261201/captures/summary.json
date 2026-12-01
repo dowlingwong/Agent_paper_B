@@ -1,0 +1,27 @@
+{
+  "complete": {
+    "campaigns": 882,
+    "groups": 7,
+    "run_id": "d3a-prod-20261128-a",
+    "status": "complete"
+  },
+  "cotenancy": {
+    "all_ok": true,
+    "first_utc": "2026-12-01T02:54:15.146989+00:00",
+    "last_utc": "2026-12-01T03:55:00.138171+00:00",
+    "min_free_for_others": 31.43,
+    "phases": {
+      "during": 727,
+      "prelaunch": 1
+    },
+    "samples": 728,
+    "samples_below_10": 0
+  },
+  "counts": "aggregate rows\n     882 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/Y_final.jsonl\n    3656 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/Y_keep.jsonl\n    3528 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/Y_w.jsonl\n    7934 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/g7_rows.jsonl\n   16000 total\nparts dirs\n882\nparts groups\n7\nper-group campaign dirs\nA0 126\nA0R 126\nA1 126\nA2 126\nEGATE 126\nFIXR3 126\nLADDER 126\nper-group Y_final files\nA0 126\nA0R 126\nA1 126\nA2 126\nEGATE 126\nFIXR3 126\nLADDER 126",
+  "has_capacity": false,
+  "has_stop": false,
+  "run_exit": "0",
+  "seal_failed_count": "0",
+  "seal_ok_count": "19080",
+  "seal_verify_exit": "0"
+}

@@ -1,0 +1,26 @@
+aggregate rows
+     882 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/Y_final.jsonl
+    3656 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/Y_keep.jsonl
+    3528 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/Y_w.jsonl
+    7934 /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/g7_rows.jsonl
+   16000 total
+parts dirs
+882
+parts groups
+7
+per-group campaign dirs
+A0 126
+A0R 126
+A1 126
+A2 126
+EGATE 126
+FIXR3 126
+LADDER 126
+per-group Y_final files
+A0 126
+A0R 126
+A1 126
+A2 126
+EGATE 126
+FIXR3 126
+LADDER 126

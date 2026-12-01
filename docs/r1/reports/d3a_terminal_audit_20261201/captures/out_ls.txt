@@ -1,0 +1,14 @@
+total 12878
+drwxr-xr-x  4 dwong cms       13 Dec  1 04:55 .
+drwxr-xr-x 12 dwong cms       51 Dec  1 04:56 ..
+drwxr-xr-x  9 dwong cms        9 Dec  1 04:55 a
+-rw-r--r--  1 dwong cms  3806758 Dec  1 04:55 cache.jsonl
+-rw-r--r--  1 dwong cms       97 Dec  1 04:55 COMPLETE.json
+-rw-r--r--  1 dwong cms   108422 Dec  1 04:55 cotenancy.log
+-rw-r--r--  1 dwong cms  1885288 Dec  1 04:55 g7_rows.jsonl
+drwxr-xr-x  9 dwong cms        9 Dec  1 04:21 parts
+-rw-r--r--  1 dwong cms    14868 Dec  1 03:54 PREFLIGHT.json
+-rw-r--r--  1 dwong cms  2363348 Dec  1 04:55 SHA256SUMS
+-rw-r--r--  1 dwong cms  3398508 Dec  1 04:55 Y_final.jsonl
+-rw-r--r--  1 dwong cms 13754314 Dec  1 04:55 Y_keep.jsonl
+-rw-r--r--  1 dwong cms 12679694 Dec  1 04:55 Y_w.jsonl

@@ -1,0 +1,180 @@
+{
+  "authority": {
+    "authority_sha256": {
+      "docs/r1/PLAN.md": "746c3f6f113fdbc3baccbef9f2a04ef8e16ffed5672306d64c862c0b86c352ad",
+      "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
+      "docs/r1/authorizations/d3a_20261129.md": "80e65daff42d865d93b0d8f4ae0d676a403714a31ef5812d7ba349240cb1220a",
+      "docs/r1/authorizations/d3a_audit_20261130.md": "8e4d206ac68faf0ae8b082ad40a1ceb182602faf6e43a64079f44a3cfd046ef7"
+    },
+    "paper_code_clean": true,
+    "paper_code_commit": "c577cd8fa2dde81354b6bc439d00d5f47b3e5a31",
+    "published_main": "2365285749674ecb152a1e339e1a6a287b17cea5",
+    "review_path": "docs/r1/reviews/D3A_G6_AUDIT_LAUNCHER_REVIEW_20261130.md",
+    "review_sha256": "391b4c80231de1a86d43e502a693720730771b1a58d7e0d67c653df1f767f2c0"
+  },
+  "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+  "run_id": "d3a-prod-20261128-a",
+  "runtime": {
+    "basis": {
+      "data_caches_sha256": {
+        "openml_breast_w": "88f68825a3d93e4724b453346c6bc7c360e9e7594658a13b3761589ec359f487",
+        "openml_climate": "73c5af1187710d75c717db532b74c287238d97c91d603351c2d865608c6b1f5d",
+        "openml_credit_approval": "05cf63a22a3c4e3a391fac7eb78fe6a36ba6c5b9e9071bee1e05760aef97dcb3",
+        "openml_ionosphere": "1079cb09c620388b48062855a8849337cd132fcd8cf1c31c4cece6a578cb0c4e",
+        "openml_sonar": "ccca8605802002e6df8fef3080a6169c32a91ad8b4c401ad0cf173f16137020c",
+        "openml_wdbc": "075915dc1fa10dc7a3f736a5d297765dd057e767becb38ee59b97bace868ebf3"
+      },
+      "disclosure": "R1-B2-GO B6 (a): no environment freeze bound to the sweep-1 launch exists. The B.2 audit environment is established by the published, independently reviewed e1 environment replay (docs/r1/reports/e1_replay_20261117/REPORT.md, sha256 5892913533416e5e8c66ae913a46528a29be69e483eaecd2ca04929b5dad0048, at 52992b22; review E1_AMEND_RUN_REVIEW_20261117.md ACCEPTED; 16/16 cases at tolerance 0) and by re-running that replay's current-environment checks (r1/scripts/c3_env_replay.py check_environment: wrapper target, Python and library versions, uv.lock, the 25 Oct freeze plus narwhals, dist-info mtimes) at audit start; the current package list, interpreter build, prefix, wrapper target and newest dist-info mtime must equal the replay's recorded values. This is a current-state observation, not a launch-bound snapshot. Carried from the replay report (section 9): (1) dataset identity for the six OpenML nodes rests on the amended evidence of R1-E1-OPENML-AMEND (sweep-1 data id, sweep-1 loaded-data fingerprint recomputed equal, OpenML md5 self-consistency, and audited cache bytes unchanged since the 16 Nov audit), not on a file hash recorded by sweep 1; the surviving cache bytes are not anchored by a hash the sweep-1 launch wrote; (2) the batch .venv executables are wrappers to the shared venv /ceph/dwong/r1_prepare_20261025/venv, not a separately built venv; (3) the replay is a bounded reproducibility check of 16 worker evaluations, reconstructed from uv.lock and the batch venv; it is not proof that every original dependency or all 288 roots were identical, and it says nothing about LLM seed replay. The batch harness is tracked-clean; its only untracked files are the six OpenML data caches (tree digests required equal to the e1 post-run record) and paper/tables/artifact_completeness_report.txt, as the e1 record states.",
+      "e1_commit": "52992b22b50e496935136b50c5b31a79a17d7f20",
+      "files_sha256": {
+        "docs/r1/reports/e1_replay_20261117/REPORT.md": "5892913533416e5e8c66ae913a46528a29be69e483eaecd2ca04929b5dad0048",
+        "docs/r1/reports/e1_replay_20261117/SHA256SUMS.txt": "2a46aa714a6a843cce0a487364a871f0667224247f87d82ec37b160d7fb06495",
+        "docs/r1/reports/e1_replay_20261117/cases.jsonl": "ce6ed7b38b987d5bb6ed89472ce295ef76223e90935eb758d8d3c168531d6aba",
+        "docs/r1/reports/e1_replay_20261117/pins.json": "72aff78d92eed58af0e3563e2207cf1ea1981bcd07f99fd4eb1d6b4350fb78f7",
+        "docs/r1/reports/e1_replay_20261117/summary.json": "ff7fe3c3f7b1d6e37c874dbbd906b3ed3b8890cf114bec6266bc2d89f278a27b",
+        "docs/r1/reviews/E1_AMEND_RUN_REVIEW_20261117.md": "ffaf34aec0ed658441af30c9803b7f4c6b56ded88b4d2efbb8ad0194df6a1cdd"
+      },
+      "harness_path": "/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness",
+      "interpreter": {
+        "build": "3.13.15 (main, Aug 14 2026, 15:34:59) [Clang 22.1.3 ]",
+        "newest_dist_info_mtime_utc": "2026-10-26T22:09:12.359336+00:00",
+        "package_list_sha256": "c09242ac13970394a660452fb1b92dde39edcf390022c40a19327e67e725315f",
+        "prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+        "python_version": "3.13.15",
+        "wrapper_target": "/ceph/dwong/r1_prepare_20261025/venv/bin/python"
+      },
+      "report_dir": "docs/r1/reports/e1_replay_20261117",
+      "review": "docs/r1/reviews/E1_AMEND_RUN_REVIEW_20261117.md",
+      "ruling": "R1-B2-GO B6 (a)"
+    },
+    "harness": "/work/dwong/d3-audit-harness-20261128",
+    "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+    "python_versions": {
+      "audit": "3.13.15",
+      "campaign": "3.11.12"
+    },
+    "runtime": {
+      "build": "3.13.15 (main, Aug 14 2026, 15:34:59) [Clang 22.1.3 ]",
+      "current_package_list": "annotated-types==0.7.0\nanthropic==0.100.0\nanyio==4.13.0\ncertifi==2026.4.22\ncharset-normalizer==3.4.7\ndistro==1.9.0\ndocstring-parser==0.18.0\nh11==0.16.0\nhttpcore==1.0.9\nhttpx==0.28.1\nidna==3.13\niniconfig==2.3.0\njiter==0.14.0\njoblib==1.5.3\njsonpatch==1.33\njsonpointer==3.1.1\nlangchain-anthropic==1.4.3\nlangchain-core==1.3.3\nlangchain-ollama==1.1.0\nlangchain-openai==1.2.1\nlangchain-protocol==0.0.15\nlanggraph==1.1.10\nlanggraph-checkpoint==4.0.3\nlanggraph-prebuilt==1.0.13\nlanggraph-sdk==0.3.14\nlangsmith==0.8.3\nlightgbm==4.7.0\nnarwhals==2.27.1\nnumpy==2.4.4\nollama==0.6.2\nopenai==2.36.0\norjson==3.11.9\normsgpack==1.12.2\npackaging==26.2\npandas==3.0.3\npluggy==1.6.0\npydantic==2.13.4\npydantic-core==2.46.4\npygments==2.20.0\npytest==9.0.3\npython-dateutil==2.9.0.post0\npyyaml==6.0.3\nregex==2026.5.9\nrequests==2.33.1\nrequests-toolbelt==1.0.0\nscikit-learn==1.8.0\nscipy==1.17.1\nsix==1.17.0\nsniffio==1.3.1\ntenacity==9.1.4\nthreadpoolctl==3.6.0\ntiktoken==0.12.0\ntqdm==4.67.3\ntyping-extensions==4.15.0\ntyping-inspection==0.4.2\nurllib3==2.7.0\nuuid-utils==0.14.1\nxxhash==3.7.0\nzstandard==0.25.0\n",
+      "current_package_list_sha256": "c09242ac13970394a660452fb1b92dde39edcf390022c40a19327e67e725315f",
+      "difference_from_freeze": {
+        "added": {
+          "narwhals": "2.27.1"
+        },
+        "changed": {},
+        "removed": []
+      },
+      "freeze": {
+        "path": "/ceph/dwong/r1_prepare_20261025/freeze_with_lightgbm.txt",
+        "sha256": "c760b28f2d03cfd31ae491b13b13ec6a348caee603b051349d9f85f9af282406"
+      },
+      "host": "deepthought",
+      "interpreter": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13",
+      "newest_dist_info_mtime_utc": "2026-10-26T22:09:12.359336+00:00",
+      "observation_note": "current-state observation, not a launch-bound snapshot",
+      "package_list_sha256_28oct_observation": "c09242ac13970394a660452fb1b92dde39edcf390022c40a19327e67e725315f",
+      "prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+      "uv_lock_sha256": "dd42d0187d16305913de75031a6fb69dcee00a08476f2f41278a8c307883d090",
+      "versions": {
+        "numpy": "2.4.4",
+        "pandas": "3.0.3",
+        "scikit-learn": "1.8.0",
+        "scipy": "1.17.1"
+      },
+      "worker_path": "/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness/.venv/bin:/ceph/dwong/r1_prepare_20261025/venv/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin",
+      "wrapper_target": "/ceph/dwong/r1_prepare_20261025/venv/bin/python",
+      "wrappers": {
+        "python": "/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness/.venv/bin/python",
+        "python3": "/ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness/.venv/bin/python3"
+      }
+    },
+    "worker": {
+      "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
+      "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+      "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+      "worker_versions": {
+        "numpy": "2.4.4",
+        "pandas": "3.0.3",
+        "scikit-learn": "1.8.0",
+        "scipy": "1.17.1"
+      }
+    }
+  },
+  "scratch": "/work/dwong/d3a_audit_20261130/scratch-d3a-terminal-audit-20261201-a",
+  "sigma_node": {
+    "digits_mlp": 0.006613322803772441,
+    "openml_breast_w": 0.006242116126275927,
+    "openml_climate": 0.005471612522515804,
+    "openml_credit_approval": 0.014616679475904568,
+    "openml_ionosphere": 0.042374963971105996,
+    "openml_sonar": 0.046392368714306215,
+    "tabular_mlp": 0.0035613789827285583
+  },
+  "staged": {
+    "a02_admission": {
+      "charged_runs": 17368,
+      "sha256": "6172f10529d2fe6b9132888d9ad8f4d2a19b2e9c2e485c8d2bd376276826547a",
+      "worker_failures": 1615
+    },
+    "a02_completion": {
+      "DRIVER_EXIT": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "chunk-exits.txt": "ec7925079dcec71884c72e4efb5bb604a2c1161f5863391c547057adaf08c80a",
+      "launch.status": "0405a6e6bfb6a5e60c0df4d5cf48215fe041718f319975270074ca089fb904a1"
+    },
+    "chunks": {
+      "A0R__digits_mlp__r0": "b28052f617f99c37c5c20b19aa96a0755e1d17eea822d1ee872ca91db08a425e",
+      "A0R__openml_breast_w__r0": "2ad9d4b8b82d339dd4b9277763c2bdb31c2fba3dffa724afb9216b3a31a8ba50",
+      "A0R__openml_climate__r0": "b955467c73dd46642f1aee314ec8904b3029685845e8094a89f1a6b304f19225",
+      "A0R__openml_credit_approval__r0": "33a2074536682e22cb5d1ea782cf489f7d1b8256d03f2851b8cb3c56978a10cf",
+      "A0R__openml_ionosphere__r0": "d5432c10f5be862fcac94b44e88c7c2ead4b60ef4b5d759b426583b9204b5559",
+      "A0R__openml_sonar__r0": "161c3fa9102878bb108ddc9b4e8cfe80acd3c8526df23b93cbd98ebd512ddae7",
+      "A0R__tabular_mlp__r0": "dfa33d196cad396620532f724ae7108eb85c0d87643d4abef15f4bac168681d5",
+      "A0__digits_mlp__r0": "fc8fc695b4eacccc3e1a2acc26d37809ef80c082a4630348a08340a8c1193ed5",
+      "A0__openml_breast_w__r0": "0f5e55fd409c561ce5b1cf4957909a759aa5c676632a1a3a3c6b49480999bb7e",
+      "A0__openml_climate__r0": "933fbc3a54dbf082b9f1595a1d812d5d2bd901cca587a9f0c10797444da060cd",
+      "A0__openml_credit_approval__r0": "c5c36db4a3b71fad8ecf9280eab453d513f9218f2af03e36768e10c35509211a",
+      "A0__openml_ionosphere__r0": "e9cf0ae01411ec06b4bdbbb3d9c33ec0ab26f43773b4b33bf2be93db62a7df67",
+      "A0__openml_sonar__r0": "b563ba21715dc3944a6fed8b38e94353dd5699b0c4eec4a6a320a40e8e490883",
+      "A0__tabular_mlp__r0": "1f27f145285a302f02880fe24e18b1d477a66bd5ac605b8145dd02c8ed2dd9ae",
+      "A1__digits_mlp__r0": "50271fe8f4f7efc135b76a04b781f9cac58ce9cd741005292eb1498c46cf9687",
+      "A1__openml_breast_w__r0": "7fcc17a5dd0ea3dc261b1fca2b19bb60e2abe7d96bda69f1f74b8a8f6df00a46",
+      "A1__openml_climate__r0": "57bd3872b977ab8ed91893cca22af2e24f64fd9210fa1e16a09434a29336c738",
+      "A1__openml_credit_approval__r0": "620b76bb03cafe7e6936bbd15e6adbc41bb228072fc7b9f3a71599731bed5b7e",
+      "A1__openml_ionosphere__r0": "ab46c9e0ea7d0b5bb299363cbee6bd60850f537692fe3220980bf32d2256b03f",
+      "A1__openml_sonar__r0": "62f3c8888acf5075f0e852cd89e4fdcbf8772f5dad5c5ddb7ced4adabd8ae797",
+      "A1__tabular_mlp__r0": "6ade3ee5f88857ba7c336b2a0d43621523da59b0b347313b4e07ce3324abefdf",
+      "A2__digits_mlp__r0": "ae96ff733b76031e25aa63ce3afb62b4af11de395946d0582469d3fc27b47ece",
+      "A2__openml_breast_w__r0": "c98cab62b4a4f2a5581dc086f96b2ac015a4cbac22b5e29abe0e4232f546a6d1",
+      "A2__openml_climate__r0": "147e7e9bceda746f015b4a7c3ec9cd55452e3c6110921fc38b1275c30f742f8c",
+      "A2__openml_credit_approval__r0": "ded6974928796db972e43d94ba16f17f64bbf0d9060a89dd7899793b344f339b",
+      "A2__openml_ionosphere__r0": "62600ed4336a87f831cc11ec1f86e018f8dc2ae7a93e92d08852e364e8408ba5",
+      "A2__openml_sonar__r0": "fa64e9304b608788b45a0f36fc887c44ca1f801f9ae6697c2899574650870bc3",
+      "A2__tabular_mlp__r0": "521e3dd1e18edb00dd00a1cf4d69e087718b8101330eb911c7437fcb279323c6",
+      "EGATE__digits_mlp__r0": "33e89643478dfe0b3e2ab37f5d48967219294302bb8496fa49a746a4b0c3a473",
+      "EGATE__openml_breast_w__r0": "d43ff55946b7f223efd91f4e69dc2b201545cb3e89adea4e0fdfab28d5dc5051",
+      "EGATE__openml_climate__r0": "d5221cf600fa1ad2a50854cadf753ab0fdca1119dbfd6d032c7a0adb6d37112b",
+      "EGATE__openml_credit_approval__r0": "862987c4209f861cb70c440abab68990021a3889f2cdaf538770dd8369b4d261",
+      "EGATE__openml_ionosphere__r0": "19d1a6747e8110aeca687699ef3f68c783cde5ec50b89b27dc75f89d350ee95d",
+      "EGATE__openml_sonar__r0": "34d55f461654ef2fe52bcf57c983a4a0f9b31a7abc9cc7110d8bfee337776b18",
+      "EGATE__tabular_mlp__r0": "166f521b678d2f8d34bb486478b7efdf281f2e9503266517fe2d3221ce3cbc16",
+      "FIXR3__digits_mlp__r0": "f7a31b31120ee748cef96489696a1de1cd3eb5ba6647fb7a0ba0d650a3d62b04",
+      "FIXR3__openml_breast_w__r0": "2a2fe0508b2ba076168831420e30f528e88f21bdc4ba70de6d4a8378e4992b53",
+      "FIXR3__openml_climate__r0": "ce3fcf3663087636fe19d3b4ec8073f6da79f400e7c1f3d12212f7da4b4986cd",
+      "FIXR3__openml_credit_approval__r0": "12f7573e68288587173ed2b2a7ebe1c551f00f5adbe19c35356ba39dc4b601d3",
+      "FIXR3__openml_ionosphere__r0": "888b9641fef960d78dd3d63fe369dc70bcad8a4bb937ee0a56b8158faa4e9cdc",
+      "FIXR3__openml_sonar__r0": "a3a0caca2b419cc474c3138e4ed6247aba886fdc81e95e0b5c4c0be5924d7975",
+      "FIXR3__tabular_mlp__r0": "6a50d31ea8e0e57a6182bf05226ee3a6484fe350c3345ced21d6a13c4420dc0d",
+      "LADDER__digits_mlp__r0": "fae7e099dd6d3d43e30ab986b0380a0e9f8229e667f8376cc232a1fa818656f0",
+      "LADDER__openml_breast_w__r0": "62ca8f9efb318d36a1d90b0d9ee5c7d3889e025a29d5216d42a4fcb45203c0fb",
+      "LADDER__openml_climate__r0": "6b312a090e2b90371458fb6b97def6427bc3b947e2549da68ccb153b9a9933fb",
+      "LADDER__openml_credit_approval__r0": "e41f5ea89c4017b7cbdbc992cf619656663e2d20347dad5a97eca48d7f281976",
+      "LADDER__openml_ionosphere__r0": "e89cc15765744a5d6f93ec78751a93d6577ff9657600ab60389b253a6ef35297",
+      "LADDER__openml_sonar__r0": "bed8fb989ee87f9f0ba322bb40e74705ba15b652a8a775f96c6debdae208d77d",
+      "LADDER__tabular_mlp__r0": "df35aa1db41e097285ca43dde94cfb5bbcd3bc9680a8810eb91a102db9677892"
+    },
+    "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+    "run_id": "d3a-prod-20261128-a"
+  },
+  "staging_seal_sha256": "458c38408f300981b63461188f20d0f0cb4e5fa3bcbde9484ac050e718869867",
+  "workers": 16
+}
