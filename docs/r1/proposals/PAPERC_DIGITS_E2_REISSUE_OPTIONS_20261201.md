@@ -12,7 +12,8 @@ the Mac route that day. The remaining stage allowance is 4,387 manager calls and
 | **C. Stop the pilot** | Preserve the a01 record with relevance unevaluated. Spend no further pilot compute. The conditional Paper C fork and prospective work remain pending their own release. |
 
 A and B each propose a fresh attempt of the complete fixed 60-root development roster, explicitly reusing its
-registered seeds as a replay, with a01 excluded from the relevance analysis. Both could exhaust the lower ceilings
+registered seed keys. The new PLAN row would designate a02 as the single replacement collection.
+a01 observations and diagnostic replays stay outside the relevance analysis. Both could exhaust the lower ceilings
 before completing the roster. A planning proxy of seven proposer-seconds per call yields at most 8.53 proposer-hours
 at the remaining call cap, excluding recovery and staging. At the stage design's 30 CPU-seconds per execution proxy,
 the remaining CPU cap represents about 104.3 CPU-core-hours. These estimates are planning quantities. Paper B gets

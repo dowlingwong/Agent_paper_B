@@ -55,13 +55,14 @@ The published [seed registry extension](../../../paperC/seeds/registry_e2_extens
 pilot block `[54000, 54060)` and audits `[10500000, 10560000)`. Hold the canonical manifest SHA-256 at
 `c65bb4d992c0f16a33cf68c9c8786291552611d0478d24e82bc9d8da0fc09265` and rerun the disjointness checker.
 
-Reuse of the a01 keys is acceptable as an explicitly authorized replay of the entire fixed development roster,
-consistent with the [stage design's replay exception](../../../paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md#3-seed-and-resource-proposal).
-The new attempt recomputes all starts, proposals and audits. The analysis uses only a02 observations as its
-60 campaign clusters, each once. a01 contributes only to stage accounting and the disclosed resource incident.
-Treat the two attempts as sharing the same seed roster. A fresh seed block would change the design and require an
-author decision, a reviewed reservation and manifest amendment, and renewed overlap checks. Later development and
-prospective reservations stay reserved for their declared uses.
+The author may approve reuse of all a01 seed keys under the [stage design's key-sharing exception for replay](../../../paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md#3-seed-and-resource-proposal).
+Require the new PLAN row to designate a02 as the single replacement collection for the §1 relevance analysis.
+The new attempt recomputes all starts, proposals and audits from scratch. Only a02's eligible observations enter
+the relevance denominator, with 60 planned campaign clusters and each cluster counted once. Exclude all a01
+observations, diagnostic replay and repeated trajectories. a01 contributes only to stage accounting and the
+resource incident disclosure. Incomplete a02 coverage leaves relevance unevaluated. A fresh seed block would
+require an author decision, a reviewed reservation and manifest amendment, and renewed overlap checks. Later
+development and prospective reservations stay reserved for their declared uses.
 
 The selected start, method (SPT-1 at `h = 0`), G2 prior, proposer settings, eligible decisions, noise units, stakes,
 coverage requirements, relevance thresholds and analysis are those in the original stage. Keep the
@@ -87,7 +88,7 @@ retains priority on both hosts throughout. The final note will include the prefl
 to the new exact code and spec.
 
 For option A the admitted watcher may temporarily hold future operations while the same route recovers under the
-reviewed protocol. A live forward after reconnect is required before work resumes. Developer or proposer protocol
+reviewed protocol. A live forward after reconnect is required before work resumes. Code or proposer identity mismatches and other protocol
 errors and resource revocation retain their STOP rules. Transport loss that interrupts or makes a manager
 exchange ambiguous seals the attempt, as does a hold that cannot recover. Report the reason, exact spent charges,
 coverage, wrapper exit, job ID, re-attestation or close record, and seal receipt digest. Verify all bytes before

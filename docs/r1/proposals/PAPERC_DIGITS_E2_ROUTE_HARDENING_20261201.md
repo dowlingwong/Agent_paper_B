@@ -23,7 +23,8 @@ and the reissue should make the new PLAN row, note and executable behavior agree
    account and credentials. A live local listener alone is insufficient to reopen the route.
 2. **Compute's deepthought2 watcher.** The same admitted process records a fresh monotonic heartbeat and
    publishes route state atomically alongside the stable identity fields. A failed, timed-out or malformed
-   forwarded `/v1/models` response immediately holds the next work boundary. A route hold may clear only
+   forwarded `/v1/models` response immediately holds the next work boundary. Only after atomically publishing the hold may the
+   watcher begin recovery checks. A route hold may clear only
    after two consecutive successful forwarded probes of the pinned model and a full recheck of Paper B
    availability, CPU admission, the roster lock, both loopback legs, proposer PID and start identity,
    GPU UUID and lease, and pinned runtime. Propose at most three recovery poll rounds, nominally five seconds
@@ -67,7 +68,7 @@ injections. Exercise the following on the proposed route with a status-only endp
 | Unbroken R1 path | Watcher and proposer identity stay fixed and admission binds to the draft attempt. |
 | Brief outage between calls and same-identity recovery | Work waits, no charge is issued during the hold, both loopback legs and identity revalidate, next boundary opens once. |
 | Stalled poll, persistent loss, stale receipt or watcher exit | Admission closes within the bound, the next boundary refuses, the reason is recorded. |
-| Paper B demand during recovery, lease loss or recommitted different PID | Immediate revocation, with no grace. |
+| Paper B demand during recovery, lease loss or a change to the watcher or proposer PID or start identity | Immediate revocation, with no grace. |
 | Transport failure or ambiguous reply during a synthetic manager call | Exactly one issued call remains charged. No synthetic failure enters the ordinary proposal or audit outcome stream. |
 | Exhaust either aggregate cap on a fixture with a partial root | Next charge is refused, spent work and fixed-roster coverage are sealed, and the result is `relevance unevaluated`. |
 | Existing output, scratch or seal path or duplicate roster claim | No second execution or reuse. |
