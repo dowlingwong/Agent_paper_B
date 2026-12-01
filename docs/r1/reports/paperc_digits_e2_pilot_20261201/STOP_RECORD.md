@@ -32,7 +32,7 @@ partition was read and no relevance estimate was computed.
 
 | Time | Event |
 |---|---|
-| `2026-12-01T19:15:27Z` | Earlier wrapper (`e2-pilot-20261201-a`) failed `authorize()` at `19:15:29Z`: its paper checkout origin was the stale local clone `577fadab` without the signed note. It claimed no attempt id, output, charge or seal and was replaced by `a2`; it is not an E2 attempt. |
+| `2026-12-01T19:15:27Z` | Earlier wrapper (`e2-pilot-20261201-a`) failed `authorize()` at `19:15:29Z`: its paper checkout origin was the stale local clone `577fadab` without the signed note. It claimed no attempt id, output, charge or seal. It was followed by the successful invocation `e2-pilot-20261201-a2` in the same dispatch directory (admission `compute_job_id` `e2-pilot-20261201-a`) after the origin was repointed to GitHub at main `88ff2ec0`; it is not an E2 attempt. |
 | `2026-12-01T19:16:32Z` | Admission receipt signed; watcher pid `1773104` live |
 | `2026-12-01T19:16:52Z` | Wrapper `run_e2_20261201.sh` started; runner `1777447` |
 | `2026-12-01T19:17:25Z` | First campaign event (`s54000`) |
