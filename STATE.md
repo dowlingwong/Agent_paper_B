@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 11:00 CET, `main` at `b0b336f84`
+# State — 1 Dec 2026, 11:30 CET, `main` at `b17e5aa8`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -275,3 +275,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **09:50:** G.5 breakout audits-wave2 457/1000; node 7 launch-ready. Workers otherwise idle → `writer/20261201-01` (fill D.3a results from the published analysis JSON; D.3b/gate stay placeholders). Author item: Paper C core decision.
 
 **11:00:** Writer D.3a results (`14adae5b`): every number verified against the JSON; one regression — readings row 5 softened against rev 7 §7.4 → `writer/20261201-02` restore verbatim. Author informed of the wording tension (options in AUTHOR.md). G.5 breakout audits-wave2 588/1000 (node-6 seal simply waits for the wave; node 7 next).
+
+**11:30:** D.3a results published in the manuscript: `paper_B_manuscript` `main` `fe320600` (writer -01 `14adae5b` numbers verified + -02 `8c895799` row 5 restored verbatim); both drafts build (exit 0, no undefined refs); research pin advanced via merged branch `coord-manuscript-pin-20261201` → `main` `b17e5aa8`. Author items: Paper C core decision; D.3a reading wording (A/B/C). G.5 breakout audits-wave2 running.
