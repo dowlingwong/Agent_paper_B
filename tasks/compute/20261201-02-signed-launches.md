@@ -9,3 +9,8 @@ free-core margin (not merely 10 of 40), GO through the detached watcher, record 
 spec `PAPERC_MEASURE_B_RUN_SPEC_REISSUE_20261130.json` (`355758cc…`). **Not on deepthought while the D.3a audit is staged or running** (Paper B priority);
 Ada card 2 only if no Paper B need and the card is free (another user held 9.5 GB at 02:07Z). Operator: signed venv `bin` first on `PATH`, four thread caps,
 `git fetch` before each root, CLI paths matched to the spec, route R1 (Mac two-hop, `caffeinate`). Report on `coord/compute`.
+
+**Update 05:55 (coordinator):** the C(b) lost-forward re-attempt (04:23Z failure; failed leaves moved to `_infra/20261201T0423Z/`; re-run with `.reattempt-…` seal
+suffix) matches the signed route-R1 clause. In the run record give exact timestamps for the `-R` forward restoration and the re-attempt start (the report
+says start 04:26:50Z, forward 04:27Z) and the first successful proposer call after restoration. The Mac `-R` leg is the fragile part: add a check every
+root (deepthought `127.0.0.1:18095` listener + `/v1/models`) and restore before the next root starts.

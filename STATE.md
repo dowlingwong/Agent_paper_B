@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 05:25 CET, `main` at `a72b3026`
+# State — 1 Dec 2026, 05:55 CET, `main` at `a72b3026`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -129,7 +129,7 @@ openml_breast_w c5 seed 999`; P.4 T4 (`env3` missing in the CPU image); P.4 T6/T
 | Ref | Last reconciled / inspected |
 |---|---|
 | `main` | `d8e8dc61` (18:25: D.3a G6 launcher + unsigned audit addendum) |
-| `coord/compute` | `cf23680f` (last report 19:33: D.3a 42/49 10.84 %; G.5 breakout audits 132/540) — **worker down since 20:12** | `coord/local` | `1583e754` — **worker down since 19:50** |
+| `coord/compute` | `7c562132` (D.3a audit sealed; C(b) reissue running on deepthought, one lost-forward re-attempt at 04:23Z; G.5 breakout audits-wave2) | `1583e754` — **worker down since 19:50** |
 | `coord/writer` | `3e1f3efb` (idle); `b54ae08a` (manuscript correction `writer/20261130-01` delivered: `paper_B_manuscript` `ea5af59e`, both builds pass) → **coordinator tier-D review + publish + pin advance pending; owner coordinator** |
 
 **Source changes since `28720415`:** PLAN §10 none; `canon/agents/coordinator/SOUL.md` (this reconcile rule; no queue effect beyond the coordinator's own procedure, recorded at `d0aa33e7`); runbook none.
@@ -259,3 +259,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **04:25:** D.3a a02 admission receipt merged (`577fadab8`; PASS 9.30 %; review r2 ACCEPTED WITH MINORS at 02:51:18Z). **D.3a terminal audit RUNNING** on deepthought since GO 02:52:38Z (after the accepted review), pre-GO load 1.35/40, 16 single-thread workers, run PID 2842844, cotenancy every 5 s, first samples ok. G.5 breakout wave 1 sealed, wave 2 running. C(b) held behind the audit (deepthought exclusion). Next: audit completion and seal (~1–9 h), then G7 outcome table and the one-time D.3a analysis.
 
 **05:25:** **D.3a terminal audit sealed and accepted** (`a72b3026`): rc 0, 1 h 03 m, no STOP, seal 19,080/0, g7_rows 7,934. → `compute/20261201-03`: G7 outcome table + all validations now; the single `d3_analysis.py` run only after a coordinator GO (it runs once). C(b) may now use deepthought (audit finished) — under `compute/20261201-02`, Paper B priority.
+
+**05:55:** C(b) reissue launched 04:04:36Z (after the audit finished 03:55:56Z); 04:23:40Z root 62000 failed on a lost Mac `-R` forward (APIConnectionError) → preserved under `_infra/`, re-attempted per the signed route-R1 clause, root 62000 re-sealed, 62001 running. Asked Compute for exact restoration/start timestamps and a per-root forward check. `compute-20261201-03-d3a-g7` branch pushed, not yet reported.
