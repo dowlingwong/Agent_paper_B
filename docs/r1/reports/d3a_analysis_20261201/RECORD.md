@@ -25,14 +25,16 @@ input was supplied, exactly as the card required.
 | Interpreter | `/data1/zli538/paperb_d3a_20261129/venv/bin/python`, Python 3.11.12 |
 | Host | Ada `ucrtasl`, user `zli538` |
 
-The output parent `g7_analysis_20261201/` existed and was **empty** immediately before the run
-(`ls -la`: no entries except `.`/`..`); the output file `d3_analysis_20261201.json` did not exist.
+The output parent `g7_analysis_20261201/` existed and contained only the launcher
+`run-analysis.sh`; the output file `d3_analysis_20261201.json` did not exist. The wrapper re-checked
+the output path under `flock` and would have refused a run.
 
 ## Command
 
-The command is **byte-identical** to the `command` field of
+The **executed command string is identical** to the `command` field of
 [`docs/r1/reports/d3a_g7_20261201/STEP2_ANALYSIS.json`](../d3a_g7_20261201/STEP2_ANALYSIS.json)
-(verified with `diff` after the run). It is copied here as [`command.txt`](command.txt):
+(the wrapper passed that 631-byte string to `bash -c` unchanged). [`command.txt`](command.txt)
+records the same string with one trailing newline (632 bytes; the file-format newline only):
 
 ```
 cd /data1/zli538/paperb_d3a_20261201/paper-g7-421559da && PYTHONPATH=/data1/zli538/paperb_d3a_20261201/paper-g7-421559da:/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 /data1/zli538/paperb_d3a_20261129/venv/bin/python -m r1.c3.d3_analysis analyse --d3a /data1/zli538/paperb_d3a_20261201/g7_outcome_20261201/r1_d3_outcome_v2.json --d3b-not-run not_started --predeclaration docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md --out /data1/zli538/paperb_d3a_20261201/g7_analysis_20261201/d3_analysis_20261201.json
@@ -86,9 +88,10 @@ estimate or draw a manuscript conclusion; that belongs to the coordinator and th
 ## Seal of this record
 
 [`SHA256SUMS`](SHA256SUMS) covers every file in this committed directory and verifies with
-`sha256sum -c`. The remote run directory's own manifest (absolute paths on Ada) is preserved
-verbatim as [`SHA256SUMS.remote.txt`](SHA256SUMS.remote.txt); it is provenance, not a
-verification manifest for this checkout. [`preflight.txt`](preflight.txt) records the clean
+`sha256sum -c`. The remote run directory's own manifest (one absolute path for the output plus
+basenames for the captures) is preserved verbatim as
+[`SHA256SUMS.remote.txt`](SHA256SUMS.remote.txt); it is provenance, not a verification manifest
+for this checkout. [`preflight.txt`](preflight.txt) records the clean
 checkout, interpreter and host; [`input_sha256.txt`](input_sha256.txt) records the three input
 digests; [`rc.txt`](rc.txt), [`start_utc.txt`](start_utc.txt), [`end_utc.txt`](end_utc.txt),
 [`elapsed_seconds.txt`](elapsed_seconds.txt), [`output_sha256.txt`](output_sha256.txt) and
