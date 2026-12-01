@@ -47,7 +47,8 @@ the audit's own seal verifies with **19,080 OK / 0 failed**; there is **no
 - `COMPLETE.json`: `{"campaigns": 882, "groups": 7, "run_id": "d3a-prod-20261128-a", "status": "complete"}`.
 - `PREFLIGHT.json`: 16 single-thread workers, manifest
   `2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577`, staging seal
-  `458c3840…`; written 03:54Z before dispatch.
+  `458c3840…`; written `02:54:14Z` by the launcher (03:54 CET), before the first
+  dispatch sample at `02:54:15Z`.
 - `parts/`: 882 campaign directories in 7 arm groups, 126 per group; 882 `Y_final.jsonl`
   part files.
 - Aggregate rows: `Y_final` 882; `Y_keep` 3,656; `Y_w` 3,528; `g7_rows` 7,934.
@@ -80,20 +81,33 @@ No seed run failed or was non-finite in a way that triggered the sealed STOP.
 
 `captures/` is a read-only capture taken on deepthought at `2026-12-01T03:56:06Z` by
 `capture_remote.sh` (sha256
-`14a781b66a0c9a9a79d416f0dc11437b9acf9672d2224b3e4eb96ee4c02e0668`). It contains only
-metadata, hashes, counts and the seal-verification log — no per-campaign Y value.
-`captures/SHA256SUMS` covers every captured file; `captures/summary.json` is the
-machine-readable verdict.
+`14a781b66a0c9a9a79d416f0dc11437b9acf9672d2224b3e4eb96ee4c02e0668`). It contains
+metadata, hashes, counts, the seal-verification log and a 40-line run-log tail; no
+per-campaign `Y` value is present. `captures/SHA256SUMS` covers every captured file
+(including the ignored `watch.log`, force-added) and `sha256sum -c` passes; `captures/summary.json`
+is the machine-readable verdict.
+
+The watcher deletes its staged `run.sh` after each attempt, so the audited wrapper bytes were
+reconstructed from the published runbook template and the four literal values recorded in
+`RUNNING.json` (`AUDIT_CODE`, `ATTEMPT`, `STAGED`, `ADMISSION_SHA`) and stored as
+`captures/run.sh`; its sha256 is `7316635a181423af3e169a0992e3db06a8b4c2597c2a0682b76eda4d07433a92`,
+which equals the digest recorded at launch. The reconstruction is exact because that digest
+matches; it was not used to run anything.
 
 ## Review
 
-Independent review: **pending** at the time this record was written; see the review branch
-`compute-20261201-02-d3a-audit-seal-review` and its `REVIEW.md`. The record is not merged
-and G7 does not start until the review returns ACCEPTED.
+The first independent review (`compute-20261201-02-d3a-audit-seal-review` @
+`0d0d68fc703f37753d4de584fb0bd28f74e23328`, parent `85d754a6c`) returned **NOT ACCEPTED**:
+F1 (blocking) — `captures/watch.log` was named by `captures/SHA256SUMS` but kept out of the
+commit by the repository's `*.log` ignore rule; F2–F4 (minor) — the `PREFLIGHT.json` UTC time,
+an over-narrow capture description, and the missing wrapper bytes. This revision force-adds
+`watch.log`, corrects F2/F3, adds `captures/run.sh` with the recorded hash (F4), and
+regenerates `captures/SHA256SUMS`; `sha256sum -c` now passes 22/22. A re-check is pending on
+this tip. G7 does not start until the re-check returns ACCEPTED.
 
 ## Next
 
 G7 handoff under the published runbook: pass this sealed audit root as `--audit` and the
 49 admitted G1 chunk directories as `--chunk` arguments to `r1.c3.d3.assemble`; then the
-one-time D.3a analysis. Paper C (b) may now use deepthought again, subject to its own
-signed note, the Ada card-2 lease and the operator checks.
+one-time D.3a analysis. Paper C (b) was started on deepthought at `2026-12-01T04:04:36Z`
+after this audit exited (`paperc-b-measure-20261201`); its own record is in the round report.
