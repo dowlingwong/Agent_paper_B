@@ -7,3 +7,7 @@ it (coordinator miss). Assemble the record exactly as the signed note and G5-ARP
 verdict, the P10 tail declaration from that summary, and the environment `ar-cond7a` binding (R1-G1B-AR-ENV / R1-G1B-AR-PY). Draft the record with every
 digest; independent tier-E review; the coordinator publishes it on `main`; then Compute re-runs `check-ar-record` before launching node 8. Priority: after
 nothing else urgent — first for Local.
+
+**Update 19:45 (coordinator):** the author declared **P10 = Gaussian** for `autoresearch_fixedtokens` — PLAN row **R1-G5-TAILS-AR** on `main` `88ff2ec0`. Bind it
+in the completion record `G5_AR_PREREQUISITES_<YYYYMMDD>.md` (with the D6 copy, its review, the D21 verdict and the environment binding), independent tier-E
+review, deliver; the coordinator publishes it and Compute re-runs `check-ar-record`. Priority: first for Local.
