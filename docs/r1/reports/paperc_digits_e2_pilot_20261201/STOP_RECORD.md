@@ -23,7 +23,7 @@ partition was read and no relevance estimate was computed.
 | Worker | deepthought2, user `dwong`; one campaign worker; admitted affinity `[0..62]` (63 CPUs) |
 | Proposer | Ada `ucrtasl`, user `zli538`, card 2 `GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154`; `llama-server` pid `3885947`, start ticks `526177566`; lease `/data1/zli538/r1_locks/gpu2.lock` |
 | Route | R1 Mac two-hop: Mac `-L 18095` to Ada loopback and `-R` to deepthought2 loopback |
-| Admission receipt | sha256 `88c9349b3ff6516564a1a115e52034d7f245c3f67f37f252c2827f3a2719b642`; `checked_utc 2026-12-01T19:16:32Z`; watcher pid `1773104`, boot id `35895e6e-a3e6-4cb7-bebd-b40151f32704`, start ticks `528225878` |
+| Admission receipt | attempt-side compact `admission.json` sha256 `88c9349b3ff6516564a1a115e52034d7f245c3f67f37f252c2827f3a2719b642`; dispatch-side pretty-printed copy sha256 `45b83b34…` (same fields); `checked_utc 2026-12-01T19:16:32Z`; watcher pid `1773104`, boot id `35895e6e-a3e6-4cb7-bebd-b40151f32704`, start ticks `528225878` |
 | Manifest | `manifest_sha256 c65bb4d992c0f16a33cf68c9c8786291552611d0478d24e82bc9d8da0fc09265` |
 | Authorization record | sha256 `e617300f0be588e9630c395734dfa2d0a475229687c61a235f258d02e03dfc7e` |
 | Spec copy in attempt | sha256 `4d484fc61835fb308b8e6fe5b184a8eeacb1c135cd5297922bb1dd3911c2deb4` |
@@ -32,6 +32,7 @@ partition was read and no relevance estimate was computed.
 
 | Time | Event |
 |---|---|
+| `2026-12-01T19:15:27Z` | Earlier wrapper (`e2-pilot-20261201-a`) failed `authorize()` at `19:15:29Z`: its paper checkout origin was the stale local clone `577fadab` without the signed note. It claimed no attempt id, output, charge or seal and was replaced by `a2`; it is not an E2 attempt. |
 | `2026-12-01T19:16:32Z` | Admission receipt signed; watcher pid `1773104` live |
 | `2026-12-01T19:16:52Z` | Wrapper `run_e2_20261201.sh` started; runner `1777447` |
 | `2026-12-01T19:17:25Z` | First campaign event (`s54000`) |
@@ -66,7 +67,7 @@ for spent calls and executions before seeking a new launch decision**. This reco
 | Not started | 39 (`s54021`–`s54059`) |
 | `STOP.json` | `/ceph/srv/dwong/paperb/paperc_digits_e2/20261201T1430Z-a01/STOP.json`, sha256 `333753203bc5814c13e7d88545e0d66450206c00099021f5a493d4d801599a64` |
 | `STOP.json` class / disposition | `WindowClosed` / `relevance unevaluated` |
-| Failures | 0 roots failed; no `failure_category` event indicates a model/proposal failure |
+| Failures | 0 roots failed; no root-level failure is recorded. Individual trial rows may carry `failure_category: degraded_metric` (339 rows); that is a trial classification, not a root or model/proposal failure. |
 
 ## Charges actually consumed
 
