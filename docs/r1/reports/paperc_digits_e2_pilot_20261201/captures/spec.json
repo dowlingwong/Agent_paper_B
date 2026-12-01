@@ -1,0 +1,71 @@
+{
+  "artifacts": {
+    "docs/r1/reports/d3_g2_20261127/d3_constants.json": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+    "paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md": "45b65e1cc6395c5eadf4e8f0aca3c1cfd222f319e047f098a3da2db9fdb91f37",
+    "paperC/seeds/registry_e2_extension_v1.json": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f",
+    "paperC/seeds/registry_v1.json": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733",
+    "paperC/src/paperc/e2_pilot.py": "4e5493b84dd218d33021ce1a9582a1d3bdf75bc65faede8b93e9507a1e40cbee",
+    "paperC/src/paperc/e2_pilot_run.py": "105126dd27166ad64dc2628d93adc12c5212a40ad0f3f35a8fa9fe18e468fd2b",
+    "results/r1/noise/D28_REPAIR_20261027/summary.json": "3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310"
+  },
+  "attempt_id": "20261201T1430Z-a01",
+  "cpu": {
+    "affinity_size": 63,
+    "host": "deepthought2",
+    "load_ceiling": 64,
+    "workers": 1
+  },
+  "expected_worker": {
+    "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
+    "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+    "worker_versions": {
+      "numpy": "2.4.4",
+      "pandas": "3.0.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.1"
+    }
+  },
+  "harness_commit": "a3fedbbd44309b3fdf99d853ad841b9ec2c299e2",
+  "limits": {
+    "audit_seeds_per_configuration": 10,
+    "candidate_runs_per_root": 20,
+    "cpu_executions_total": 13860,
+    "manager_calls_per_root": 80,
+    "manager_calls_total": 4800,
+    "roots": 60,
+    "start_runs_per_root": 1
+  },
+  "manifest_sha256": "c65bb4d992c0f16a33cf68c9c8786291552611d0478d24e82bc9d8da0fc09265",
+  "paper_commit": "d7d1d02165f5bab594b11b72539b616cc69a3678",
+  "proposer": {
+    "account": "zli538",
+    "base_url": "http://127.0.0.1:18095/v1",
+    "gguf_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+    "hardware": "RTX 6000 Ada",
+    "host": "ucrtasl",
+    "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+    "model": "llamacpp/gemma4_31b",
+    "proposal_schema": "manager_proposal/v1",
+    "remote_port": 18095,
+    "route": "R1 Mac two-hop between deepthought2 and ucrtasl loopback",
+    "server_libraries_sha256": "d3f0232b356d8bfa0dafaff69e3c8e808f7d6c0ab8ec7f5b2312702961b06930",
+    "server_settings": {
+      "bind_host": "127.0.0.1",
+      "cache_prompt": false,
+      "cache_type_k": "q8_0",
+      "cache_type_v": "q8_0",
+      "context": 32768,
+      "enable_thinking": false,
+      "gpu_layers": 999,
+      "jinja": true,
+      "parallel": 1
+    },
+    "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+    "temperature": 0.2,
+    "thinking": false
+  },
+  "schema": "paperc_digits_e2_pilot/v1",
+  "starting_config_sha256": "213559b90437efe6307b898091cb9b8d0c9efd93a02a45334014ce3588916d0c"
+}

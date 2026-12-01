@@ -1,0 +1,55 @@
+{
+  "schema": "paperc_digits_e2_pilot_stop_summary/v1",
+  "task": "compute/20261201-09",
+  "attempt_id": "20261201T1430Z-a01",
+  "result": "RESOURCE_STOP",
+  "runner_stop_class": "WindowClosed",
+  "disposition": "relevance unevaluated",
+  "note_path": "docs/r1/authorizations/paperc_digits_e2_pilot_20261201.md",
+  "note_sha256": "59c255315c1982fe821aecc4fde12a247a6dfbfd63f2410dc76ecebeb144580c",
+  "spec_sha256": "4d484fc61835fb308b8e6fe5b184a8eeacb1c135cd5297922bb1dd3911c2deb4",
+  "paper_commit": "d7d1d02165f5bab594b11b72539b616cc69a3678",
+  "manifest_sha256": "c65bb4d992c0f16a33cf68c9c8786291552611d0478d24e82bc9d8da0fc09265",
+  "admission_sha256": "88c9349b3ff6516564a1a115e52034d7f245c3f67f37f252c2827f3a2719b642",
+  "admission_dispatch_sha256": "45b83b34",
+  "stop_json_sha256": "333753203bc5814c13e7d88545e0d66450206c00099021f5a493d4d801599a64",
+  "seal_receipt_sha256": "f235a102dcb50d1602151c9bf2dbf8a296c477448452d318d480aaf096ab7c02",
+  "seal_entries": 262,
+  "seal_verified": 262,
+  "seal_mismatches": 0,
+  "seal_bytes": 6340889,
+  "roots_planned": 60,
+  "roots_complete": 20,
+  "roots_partial": 1,
+  "roots_not_started": 39,
+  "roots_failed": 0,
+  "charges": {
+    "manager_calls": 413,
+    "candidate_runs": 412,
+    "start_runs": 21,
+    "audit_runs": 911,
+    "cpu_executions": 1344
+  },
+  "limits": {
+    "manager_calls_total": 4800,
+    "cpu_executions_total": 13860
+  },
+  "watcher": {
+    "pid": 1773104,
+    "boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+    "start_ticks": 528225878,
+    "close_utc": "2026-12-01T20:19:33Z",
+    "close_reason": "forward_unavailable",
+    "forward_ok": false
+  },
+  "wrapper": {
+    "start_utc": "2026-12-01T19:16:52Z",
+    "end_utc": "2026-12-01T20:20:14Z",
+    "rc": 1
+  },
+  "resource_release": {
+    "ada_server": "2026-12-01T20:29:47Z, tmux e2-pilot-proposer-20261201-b stopped, lease free, pid 3885947 gone",
+    "mac_forward": "2026-12-01T20:29:55Z, tmux e2-pilot-forward-20261201 stopped, no 18095 listener"
+  },
+  "relaunch": "not attempted; coordinator accounting required by the signed note"
+}

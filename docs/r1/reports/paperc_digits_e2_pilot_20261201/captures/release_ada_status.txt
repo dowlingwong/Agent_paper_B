@@ -1,0 +1,50 @@
+=== Ada server status ===
+Tue Dec  1 08:29:34 PM UTC 2026
+--- procs ---
+3885944    4642  3608 tmux new-session -d -s e2-pilot-proposer-20261201-b cd /data1/zli538 && export CUDA_VISIBLE_DEVICES=GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154 && exec flock -n /data1/zli538/r1_locks/gpu2.lock /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {\"enable_thinking\":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui >> /data1/zli538/paperc_e2_20261201/logs/server_18095_20261201_b.log 2>&1
+3885945    4642   940 flock -n /data1/zli538/r1_locks/gpu2.lock /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+3885947    4642 10638184 /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+--- gpu2 ---
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 33872 MiB, 49140 MiB
+--- lease ---
+/data1/zli538/r1_locks/gpu2.lock: 3885945 3885947
+--- health ---
+{"status":"ok"}
+--- server log tail ---
+67.25.830.144 I slot launch_slot_: id  0 | task 56422 | processing task, is_child = 0
+67.29.867.642 I slot print_timing: id  0 | task 56422 | n_gen =    109, tg =  35.72 t/s, tg_3s =  36.05 t/s
+67.30.704.013 I slot print_timing: id  0 | task 56422 | prompt eval time =    1013.76 ms /  1417 tokens (    0.72 ms per token,  1397.76 tokens per second)
+67.30.704.017 I slot print_timing: id  0 | task 56422 |        eval time =    3860.08 ms /   139 tokens (   27.97 ms per token,    35.75 tokens per second)
+67.30.704.018 I slot print_timing: id  0 | task 56422 |       total time =    4873.84 ms /  1556 tokens
+67.30.704.019 I slot print_timing: id  0 | task 56422 |    graphs reused =      53875
+67.30.704.019 I slot print_timing: id  0 | task 56422 |   graph reallocs =          0    /     0        (same size) / (changed size)
+67.30.704.095 I slot      release: id  0 | task 56422 | stop processing: n_tokens = 1555, truncated = 0
+=== Mac forward status ===
+COMMAND   PID        USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+ssh     72478 wongdowling    6u  IPv6 0x1aba3ee5934f2fd5      0t0  TCP [::1]:18095 (LISTEN)
+ssh     72478 wongdowling    7u  IPv4 0xd13cb3ff2df9ba9c      0t0  TCP 127.0.0.1:18095 (LISTEN)
+0: 1 windows (created Thu Nov 26 23:07:38 2026) (attached)
+1: 1 windows (created Thu Nov 26 23:15:44 2026)
+e2-pilot-forward-20261201: 1 windows (created Tue Dec  1 20:12:52 2026)
+paperb-compute: 1 windows (created Sat Nov 28 23:11:04 2026)
+paperb-local: 1 windows (created Fri Nov 27 02:24:57 2026)
+paperb-writer: 1 windows (created Fri Nov 27 02:24:58 2026)
+=== release action 2026-12-01T20:29:47Z ===
+--- after ---
+no server running on /tmp/tmux-1008/default
+--- pids ---
+    PID COMMAND
+--- lease ---
+--- gpu2 mem ---
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 12203 MiB
+--- health ---
+curl: (7) Failed to connect to 127.0.0.1 port 18095 after 0 ms: Connection refused
+
+=== Mac forward release 2026-12-01T20:29:55Z ===
+--- after listener ---
+--- tmux ---
+0: 1 windows (created Thu Nov 26 23:07:38 2026) (attached)
+1: 1 windows (created Thu Nov 26 23:15:44 2026)
+paperb-compute: 1 windows (created Sat Nov 28 23:11:04 2026)
+paperb-local: 1 windows (created Fri Nov 27 02:24:57 2026)
+paperb-writer: 1 windows (created Fri Nov 27 02:24:58 2026)
