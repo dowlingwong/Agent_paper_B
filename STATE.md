@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 13:10 CET, `main` at `d21e297f`
+# State — 1 Dec 2026, 13:30 CET, `main` at `d21e297f`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -297,3 +297,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **Desk units dispatched (parallel):** `local/20261201-02` D.3a mechanism coverage (first for Local); `writer/20261201-03` D.3a wording and results (first for Writer; A0 duplicates = unmeasured until -02); `writer/20261201-04` theory/proof crosswalk (Writer standing in for Design — no Design worker running); `local/20261201-03` Paper C digits E2 stage design (second for Local; no collection before the author's stage authorization). The author's runbook edit and the five drafts are still unpublished in the author's checkout; the cards quote the needed text.
 
 **13:10:** `writer/20261201-03` published: manuscript `0929ccb4` (tier-D: every usage figure and contrast checked against the JSON; row 5 verbatim + disclosed qualification; 0.323 sd(D) with assumption; A0 duplicates unmeasured), both builds exit 0; pin advanced via merged branch → `main` `d21e297f`. `writer/20261201-04` proof crosswalk: independent tier-E theory review running (coordinator subagent). Local on `-02` (no delivery yet). G.5 breakout chunk 1 65/279.
+
+**13:30:** theory crosswalk independent tier-E review: ACCEPTED WITH MINORS @ 2fcb13da (no mathematical error; minors: stale proof-status note, exact R1-PROOF-POLICY labels, explicit D.3 non-application + no 'Paper C', two proof wording items) → `writer/20261201-05` (fix + rebase onto 0929ccb4); review kept at `reviews/WRITER_20261201_04_THEORY_CROSSWALK_REVIEW.md`.
