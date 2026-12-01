@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 18:25 CET, `main` at `2bece5e3`
+# State — 1 Dec 2026, 19:25 CET, `main` at `2bece5e3`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -284,7 +284,7 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 
 | Step | State | Owner — next action | Release condition |
 |---|---|---|---|
-| G.5 main note | 6 nodes sealed (breakout sealed 14:40, 1000/1000 ok); `mlgym_houseprice` campaigns-wave1 running; then autoresearch; then addenda 1–4 | Compute — standing `compute/20261128-24` | each node seals; no STOP |
+| G.5 main note | 7 of 8 main nodes sealed (houseprice 16:40Z, admission held for S13); node 8 autoresearch blocked by STOP 15 (author P10 + completion record); addendum 1 `mlgym_titanic` campaigns-wave1 running from `88edb84f` (all S13 leases held by the job); addenda 2–4 verified, serial | Compute — standing `compute/20261128-24` | each node seals; no STOP |
 | T1 train/dev release | row + procedure prepared (`local/20261130-10`, merged) | Local renders the exact release row → **author signs** → Compute runs release + receipt | G.5 main + admitted addenda sealed; tails amendment published |
 | P.4 phase 2 (A5 SFT) | data path, per-suite logging, early label-free preflight done | Local finalizes the note at the launch commit → final preflight (Compute) → **author signs** (≈535 GPU-h) → Compute on Ada | T1 release receipt |
 | A3 fit/selection/calibration | environment PASS (`compute/20261130-04`) | Local binds, Compute runs | T1 release receipt |
@@ -315,3 +315,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **17:55:** merged AR P10 basis (`local/20261201-05` part 1; recommends Gaussian) and the E2 pilot binding receipt (PASS, no note change) at `2bece5e3`. G.5 node 7 houseprice sealed 16:40Z; the operator released the S13 leases after it (no G.5 job running); every next G.5 TASL-2 job re-takes all three. Author items now: (1) S13 disposition (recommend A), (2) AR P10 (recommend Gaussian), (3) sign the E2 pilot. Node 8 waits on (2) + the completion record; T1 release path waits on (1) and the remaining G.5 nodes/addenda.
 
 **18:25:** G.5 node 8 blocked (STOP 15) and Compute reported no runnable card → `compute/20261201-08`: run addenda 1–4 serially from their clean launch bases while node 8 waits (addenda code takes all three S13 leases; verify in each launch record). Author items: S13 disposition, AR P10, E2 pilot signature.
+
+**19:25:** G.5 addendum 1 `mlgym_titanic` launched (TASL-2 CPUs 12–15, base `88edb84f`, own TASL-7 proposer; main-run proposer stopped and sealed; job pid 255281 holds `gpu0`, `cpus-0-3`, `cpus-4-7`, `cpus-12-15` leases). Addenda 2–4 pre-verified (strict, K = 10). Compute's report again on a side branch (`coord-compute-report-20261201-26`). Author items unchanged: S13, AR P10, E2 pilot.
