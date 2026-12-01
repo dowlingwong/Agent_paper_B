@@ -23,7 +23,7 @@ a STOP.
 | `…/attempt-1/out.tar` | `3619361ed14ff86fe5a86436aeecfba4ec4f1820b77e3a020486a5c7457f4e7c` |
 | AR G.1b spec (`sweep2/t1_tasl/g1b_tasl_ar_spec.json`) | `65da95db375505506e65abac32eaa99f21be914d5a638870f4a03c5b5173f345` |
 
-`sha256sum -c SHA256SUMS` passed in the sealed attempt directory (3/3). The receipt names run `g1b-ar-tasl-20261122-a`,
+`sha256sum -c SHA256SUMS` passed in the sealed attempt directory (2/2: `out.tar`, `job_record.json`); the receipt is checked separately. The receipt names run `g1b-ar-tasl-20261122-a`,
 node `autoresearch_fixedtokens`, host TASL-2, attempt 1, `stop: null`, `stop_class: null`, `sealed_utc`
 `2026-11-24T04:56:35Z`, and its `job_record_sha256` matches the file above. The source was only read.
 
@@ -99,7 +99,7 @@ The summary/ASSEMBLY/runs copies are byte-identical to the assembled source file
 `completion_record_lines` (`noise_floor_copy`, `g1b_sealed_summary`), the `noise_floor.ar.*` fields for G5-ARPEND B,
 and `review_must_name`.
 
-Step stdout (JSON-equal to `COPY_RECORD.json`, insertion order differs) is
+Step stdout is byte-identical to `COPY_RECORD.json` and is
 `captures/copy_stdout_json.txt` sha256 `643a3931b32a0752719ef9ec99324be353df54c9d1a4417c95e3786c5f027a92`; all
 stderr captures are empty (`e3b0c442…`).
 
