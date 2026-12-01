@@ -1,0 +1,65 @@
+{
+  "paper_c_real_reservations": {
+    "digits_continuation_key": {
+      "hi": 60114,
+      "lo": 60113,
+      "parent": "paperc_rng_keys"
+    },
+    "digits_e2_audits": {
+      "hi": 10560000,
+      "lo": 10500000,
+      "parent": "paperc_audits"
+    },
+    "digits_e2_bootstrap": {
+      "hi": 61112,
+      "lo": 61111,
+      "parent": "paperc_train_seeds"
+    },
+    "digits_e2_roots": {
+      "hi": 54060,
+      "lo": 54000,
+      "parent": "paperc_instances"
+    },
+    "digits_fork_draw_key": {
+      "hi": 60113,
+      "lo": 60112,
+      "parent": "paperc_rng_keys"
+    },
+    "digits_later_development": {
+      "hi": 56000,
+      "lo": 54100,
+      "parent": "paperc_instances"
+    },
+    "digits_prospective_audits": {
+      "hi": 10610000,
+      "lo": 10600000,
+      "parent": "paperc_audits"
+    },
+    "digits_prospective_roots": {
+      "hi": 59000,
+      "lo": 58000,
+      "parent": "paperc_instances"
+    },
+    "digits_restore_key": {
+      "hi": 60112,
+      "lo": 60111,
+      "parent": "paperc_rng_keys"
+    },
+    "measure_a_audits": {
+      "hi": 10900720,
+      "lo": 10900000,
+      "parent": "paperc_audits"
+    },
+    "measure_b_audits": {
+      "hi": 10901120,
+      "lo": 10901000,
+      "parent": "paperc_audits"
+    },
+    "measure_b_roots": {
+      "hi": 62012,
+      "lo": 62000,
+      "parent": "paperc_guarded_first_instances"
+    }
+  },
+  "schema": "paperc_e2_seed_registry_extension/v1"
+}
