@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 19:45 CET, `main` at `88ff2ec0`
+# State — 1 Dec 2026, 20:35 CET, `main` at `53b4c98e8`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -319,3 +319,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:25:** G.5 addendum 1 `mlgym_titanic` launched (TASL-2 CPUs 12–15, base `88edb84f`, own TASL-7 proposer; main-run proposer stopped and sealed; job pid 255281 holds `gpu0`, `cpus-0-3`, `cpus-4-7`, `cpus-12-15` leases). Addenda 2–4 pre-verified (strict, K = 10). Compute's report again on a side branch (`coord-compute-report-20261201-26`). Author items unchanged: S13, AR P10, E2 pilot.
 
 **19:45:** author decided all three: S13 → admit with disclosed deviation (R1-G5-S13-DISPOSITION); AR P10 → Gaussian (R1-G5-TAILS-AR); E2 pilot signed (R1-PAPERC-E2-PILOT-LAUNCH; note `59c25531…`, review lines and hashes verified). → `local/20261201-05` binds P10 into the completion record; `compute/20261201-09` launches the pilot within Paper B priority. Houseprice wave-2 and the 28 attempts are admissible (deviation to be disclosed in the G.5 seal record and the paper's deviations table). No open author items.
+
+**20:35:** G5-ARPEND A completion record published (`0def3974`); coordinator ran `check-ar-record` from `2178bc6e`: rc 0, tails gaussian → STOP 15 cleared; node 8 next after addendum 1 (operator holds the CPU leases). Writer's S13 disclosure published (manuscript, pin → `53b4c98e8`). Compute: E2 pilot launch card pending pickup.
