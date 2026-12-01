@@ -14,8 +14,11 @@ The published base and local task branch
 2. Compute copy branch `compute-20261201-06-ar-relcopy` at
    `3c30df92e9cca95c3b8bc1529dbf487d5c9b48f1` has the summary, assembly
    and receipt. D21 is `does_not_qualify` in the summary and receipt.
-   The Git tree lacks `ar/runs.jsonl`. The branch named for the
-   independent copy review has yet to appear on origin.
+   The independent copy review at
+   `282c7756544a682ac0c1649cb1e22fa2d3e74c86` returned **NOT ACCEPTED**
+   because the Git tree lacks `ar/runs.jsonl`. It also identified two
+   accounting corrections for the copy report.
+   [Compute copy review](https://github.com/dowlingwong/Agent_paper_B/blob/282c7756544a682ac0c1649cb1e22fa2d3e74c86/docs/r1/reviews/REL_T1_G1B_AR_COPY_REVIEW_20261201.md)
 3. Prefilled a local working draft with the exact G.5 spec, TASL-2 PASS
    host check, signed third G.1b note, `ar-cond7a` environment, candidate
    copy and sealed summary citations, and D21.
@@ -63,6 +66,7 @@ The published base and local task branch
 | `ar-cond7a` freeze, Python 3.12.15 | `11def6ade60a81eeb43856652048d74a43fd588a7c7c7ccbf98af817cb82fef1` |
 | Candidate D6 summary | `186c51e1657012e698617fae2276a1f834c379845d275bf1ea344a24028d3613` |
 | Candidate D6 assembly | `a2d26e1e99a59cea1371dcb9246a77f3b5044eb44cf702fbb5a81968ae7bcab3` |
+| Independent copy review, round 1 | `29e376ba0f37ddfa65acad395ed5753e8807021008d25d4cd16e4bad6831dfbd` |
 | Candidate D6 copy receipt | `643a3931b32a0752719ef9ec99324be353df54c9d1a4417c95e3786c5f027a92` |
 | Expected D6 runs per assembly and receipt, pending tracked file | `e423c861b13d9f0ec589a8c521dc756eba8ca500c3f42725306af2f6cf86fa6b` |
 
