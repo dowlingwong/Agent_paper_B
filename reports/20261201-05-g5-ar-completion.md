@@ -71,11 +71,13 @@ whole TASL-2 job and holder PIDs in its launch record.
   tails amendment still depend on the G.5 main and admitted addenda seals and the pre-use checks. A3 and
   P.4 phase 2 await the release receipt. D.3b awaits arms freeze, then the same-job smoke and authorization.
   HPO-REF awaits its signed stage launcher. D.3c awaits G.5 completion, arms freeze and its own authorization.
-- **Compute running elsewhere, last recorded.** Round `20261201-27` saw Titanic `campaigns-wave1/attempt-1`
-  at 2/4 instances at 18:32Z with all four leases. The journal matches TASL-2 session
-  `g5-add1-mlgym-titanic-c1-20261201`, runner/engine PIDs `255281`/`255795`, and TASL-7 proposer session
-  `g5-add1-proposer-20261201`, PIDs `3511656`/`3511764`. Addenda 2–4 wait serially. The previously used
-  main-run proposer is sealed. [Compute round 27](https://github.com/dowlingwong/Agent_paper_B/blob/fa8e45cd37e30f9b21862eec336b80adf334ad93/reports/20261201-27-g5-addendum1-progress.md)
+- **Compute running elsewhere, last recorded.** The supervisor journal records the Titanic wave 1 audit
+  `audits-wave1/chunk-0/attempt-1` on TASL-2 under `g5-add1-mlgym-titanic-a1-20261201` (submitted 19:07:22Z,
+  runner/audit PIDs `291389`/`292088`, all four leases held by the runner). Check this ID, its exit and seal,
+  and the wave-1 checks. Compute round `20261201-27` covered the earlier campaign under
+  `g5-add1-mlgym-titanic-c1-20261201`, with TASL-7 proposer session `g5-add1-proposer-20261201`, PIDs
+  `3511656`/`3511764`. Addenda 2–4 wait serially. The previously used main-run proposer is sealed.
+  [Compute round 27](https://github.com/dowlingwong/Agent_paper_B/blob/fa8e45cd37e30f9b21862eec336b80adf334ad93/reports/20261201-27-g5-addendum1-progress.md)
 - **Houseprice closed.** CPU-set fix `5f1aead0` is merged at `47df6f55`. Run
   `tasl2-cpuset-mlgym_houseprice-20261128` passed S14 with three attempts. The wave-2 audit is sealed. The
   author admitted wave 2 and the 28 earlier TASL-2 attempts with a deviation to disclose in the seal and
