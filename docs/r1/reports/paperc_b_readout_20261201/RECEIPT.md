@@ -5,7 +5,7 @@
 handoff is treated as a task under `canon/README.md`, "How work moves").
 **Base.** `origin/main` `12e35a7406abdb66b64b51531bf89d40f6751339`.
 **Attempt.** `20261130T1235Z-a02` (Paper C measurement (b) reissue).
-**Host / time.** deepthought (`deepthought.etp.kit.edu`), `2026-12-01T06:42Z`; Python 3.12.2.
+**Host / time.** deepthought (`deepthought.etp.kit.edu`), derivation `2026-12-01T06:42Z` (capture `06:44Z`); Python 3.12.2.
 **Result: coverage PASS — 12/12 roots, 690 expected / 690 valid / 0 invalid / 0 missing fresh audit rows.**
 
 This is a transfer of sealed **development** artifacts and their derivation only. No measurement
@@ -20,7 +20,7 @@ evaluation partition was read.
 | Bound spec | `docs/r1/proposals/PAPERC_MEASURE_B_RUN_SPEC_REISSUE_20261130.json`, sha256 `355758cc57de8fa7f353caa2302a8f977a43c39ebaed7890600cf1fc112a490f` |
 | Seal manifest | `SEALROOT_SHA256SUMS.txt` in this directory, sha256 `a1d1bcfdda1c28b7fe6b99fefe597223af27b2815bb42544047e6590b08011b0`; byte-identical to the remote `SHA256SUMS.txt` and to the reviewed copy on `compute-20261201-02-paperc-b-roster` |
 | Seal path | `/ceph/srv/dwong/paperb/paperc_measure_b/20261130T1235Z-a02/` |
-| Paper / harness pins | `9f8edcc12a313fba89b58c31ead4b6b34982ff72` / `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2` (echoed in every `result.json`) |
+| Paper / harness pins | `9f8edcc12a313fba89b58c31ead4b6b34982ff72` (echoed in every `result.json`) / `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2` (in each archive's `spec.json`, bound transitively by the `spec_sha256` field of `result.json`) |
 | Excluded | `digits_mlp__s62000.tar` (failed lost-forward attempt) and `digits_mlp__s62000.STOP.json`; the root uses the re-attempt archive instead |
 
 ## Transfer artifacts
