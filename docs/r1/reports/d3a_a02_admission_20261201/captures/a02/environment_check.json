@@ -1,0 +1,41 @@
+{
+ "actual": {
+  "interpreter": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
+  "interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+  "packages": {
+   "numpy": "2.4.4",
+   "pandas": "3.0.3",
+   "scikit-learn": "1.8.0",
+   "scipy": "1.17.1"
+  },
+  "python": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+  "pythonpath_audit_shim": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+  "shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804"
+ },
+ "checks": {
+  "interpreter_path": true,
+  "interpreter_sha256": true,
+  "packages": true,
+  "python_path": true,
+  "shim_tree_sha256": true
+ },
+ "expected": {
+  "interpreter": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
+  "interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+  "packages": {
+   "numpy": "2.4.4",
+   "pandas": "3.0.3",
+   "scikit-learn": "1.8.0",
+   "scipy": "1.17.1"
+  },
+  "python": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+  "python_version": "3.11.12",
+  "pythonpath_audit_shim": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+  "shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804"
+ },
+ "manifest": "/data1/zli538/paperb_d3a_20261129/work/d3a_prod_launch_20261129/record/manifest.json",
+ "manifest_sha256": "2b7e4470888f8047905ba80c064c09bda8d5cf1c70a15a4c8939c684ae16f577",
+ "ok": true,
+ "schema": "r1_d3_environment_pin/v1",
+ "utc": "2026-11-29T18:29:39Z"
+}

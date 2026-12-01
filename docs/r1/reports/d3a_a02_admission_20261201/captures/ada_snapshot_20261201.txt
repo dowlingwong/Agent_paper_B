@@ -1,0 +1,53 @@
+# Ada host and lease snapshot for compute/20261201-01 item 2 (a02 admission)
+utc=2026-12-01T02:29:03Z
+hostname=ucrtasl
+uptime= 18:29:03 up 60 days,  4:53,  1 user,  load average: 24.44, 21.37, 21.92
+
+## nvidia-smi
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 38498 MiB, 24 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 13736 MiB, 49 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 11540 MiB, 50 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 13736 MiB, 49 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 18661 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 15859 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 4851 MiB, 80 %
+
+## compute apps
+2817190, ray::EmbodiedDAGGERFSDPPolicy.run_training, 37128 MiB
+2818002, ray::ChannelWorker, 0 MiB
+2829712, ray::ChannelWorker, 0 MiB
+2448837, /data2/jzhan744/campose4manip/openpi/.venv/bin/python, 8230 MiB
+789277, /data2/jzhan744/campose4manip/openpi/.venv/bin/python, 8230 MiB
+2358808, /data2/jzhan744/campose4manip/openpi/.venv/bin/python, 8230 MiB
+1803646, python, 6187 MiB
+1803645, python, 6187 MiB
+1803644, python, 6189 MiB
+2817202, ray::MultiStepRolloutWorker, 11150 MiB
+2817208, ray::EnvWorker, 4674 MiB
+2437930, /data1/vla-reasoning/nemo-annot-data/ckpts/env/bin/python, 4838 MiB
+
+## r1_locks
+total 8
+drwx------ 2 zli538 zli538 4096 Nov 28 20:46 .
+drwxrwxr-x 9 zli538 zli538 4096 Nov 30 05:06 ..
+-rw-rw-r-- 1 zli538 zli538    0 Nov 29 10:29 cpus-64-79.lock
+-rw-rw-r-- 1 zli538 zli538    0 Nov 26 22:27 gpu0.lock
+-rw-rw-r-- 1 zli538 zli538    0 Nov 28 20:46 gpu1.lock
+-rw-rw-r-- 1 zli538 zli538    0 Nov 29 16:20 gpu2.lock
+-rw-rw-r-- 1 zli538 zli538    0 Nov 28 20:46 gpu3.lock
+-rw------- 1 zli538 zli538    0 Nov 29 01:49 gpu4.lock
+-rw-rw-r-- 1 zli538 zli538    0 Nov 28 20:46 gpu5.lock
+-rw-rw-r-- 1 zli538 zli538    0 Nov 29 01:57 gpu6.lock
+-rw-rw-r-- 1 zli538 zli538    0 Nov 29 10:29 gpu7.lock
+
+## df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       7.0T  5.1T  1.5T  78% /data1
+
+## d3a source
+chunk_dirs=49
+chunk_seals=49
+
+## our d3a processes
+none
