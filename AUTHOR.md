@@ -24,3 +24,9 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 - Closed 1 Dec: D.3a terminal-audit addendum signed → R1-D3A-TERMINAL-AUDIT (`02180f04`); Paper C (b) reissue approved and signed → second R1-PAPERC-MEASURE-B-LAUNCH row (`236528574`).
 
 - For information, 1 Dec: **D.3a result published** (`12e35a74`): no rule-arm contrast is significant after Holm (details in STATE.md 07:30). Paper C (a) and (b) complete → R1-PAPERC-CORE memo in preparation (`local/20261201-01`).
+
+### Decision needed (1 Dec): Paper C core (R1-PAPERC-CORE)
+
+Memo `paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md` on `main` `b0b336f84` (tier E ACCEPTED). **Readouts (development evidence):** C(a), 4,960/4,960 audits — the stakes floor (retained increment ≥ 0.5 σ_d or C1 regret ≥ 0.1 σ_d) is met by digits in both memory modes (3.58 σ_d and 0.59 σ_d increment; C1 regret 0.137) and by tabular append-only on the increment only (3.16 σ_d; regret 0.017); tabular without memory and both OpenML controls are below both. C(b) guarded first-accept, 12/12 roots, 690/690 fresh audit rows: **digits clears both criteria (0.800 σ_d increment, 0.137 σ_d regret); tabular is below both (0.073, 0.017).**
+Options: (1) **digits-only E2 development relevance check (SPT-1, h = 0)** with a conditional confirmatory Q1 path; tabular and OpenML stay descriptive (recommended: the only node that clears both criteria under guarded acceptance is digits; the confirmation stays conditional on relevance ≥ 10 % (lower bound ≥ 5 %), restore, action support, cost and precision, so nothing confirmatory is committed yet); (2) defer the confirmatory real-node track and carry the readouts as development; (3) revisit a second real node in a separately approved development stage. With (1), Local drafts the E2 relevance stage note and design for your stage approval; no new collection before that.
+Reply: `Paper C core 选方案 1：digits 进入 E2 开发相关性检查，tabular 和 OpenML 保持描述性`
