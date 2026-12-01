@@ -1,4 +1,4 @@
-# State — 1 Dec 2026, 03:15 CET, `main` at `d8e8dc61`
+# State — 1 Dec 2026, 03:45 CET, `main` at `236528574`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -253,3 +253,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **Blockers, owner, release condition:** D.3a terminal audit — author (sign the addendum) + Compute (admission receipt; deepthought conditions at launch). C(b) — author (approve the reissue) then coordinator publishes, Compute launches outside the D.3a audit window. P.4 phase 2, arms, D.3b — G.5 completion (Compute, standing card). Writer — evidence releases.
 **Overleaf:** no Overleaf sync receipt found on `coord/writer` or in the manuscript records → **unknown**. Published manuscript revision `caafcae1` (GitHub `paper_B_manuscript` `main`).
 **Scheduled patrol:** cron `cb88a0cd` (minutes 7 and 37) still active.
+
+**03:45:** author signed both. (1) D.3a addendum published `02180f04` (note `8e4d206a…`, only approved/signed_by changed; R1-D3A-TERMINAL-AUDIT binds note path, sha and code `c577cd8f`); the launcher's `_authority` check with the runbook overlay PASSES against published main. (2) C(b) reissue merged and signed `236528574` (note `e4a3e2b6…`; archive byte-identical to attempt 1's `71888e00…`; second B-LAUNCH row; PLAN-reading tests pass once committed). → `compute/20261201-02` (audit after the reviewed a02 admission receipt, comfortable margin; C(b) off deepthought during the audit). No open author items.
