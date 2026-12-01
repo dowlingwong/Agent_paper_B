@@ -82,6 +82,10 @@ server once its AR record is published.
 | Server record in the attempt | `out/server_record.json` sha256 `2d20b233…` (same as the copied record) |
 | Data setup | `AR_DATA manifest_sha256=c8ccedd0… files=3` (`mlgym_titanic`) |
 | Progress at ~17:55Z | `campaign/instance_1_history/campaign_ledger.jsonl` present; no STOP/refusal; GPU 358 MiB, 0 % (CPU node) |
+| First proposal (~17:58Z) | two ledger entries: baseline `0.814607`, then `decision: kept`, `best_after 0.837079`; server reachable; no refusal |
+
+The first manager call completed and its proposal was kept, so the addendum-1 proposer record, endpoint and
+campaign engine are proven end to end before this report is filed. `_refusals/` is empty.
 
 **S13 leases confirmed live for the whole job so far.** `fuser` on TASL-2 at 17:55Z names pid **255281** on all
 four: `gpu0.lock`, `cpus-0-3.lock`, `cpus-4-7.lock`, `cpus-12-15.lock`. The addendum code took all three signed
