@@ -1,4 +1,4 @@
-# Compute round 20261201-27 — G.5 addendum 1 `mlgym_titanic` campaigns-wave1 running (2/4 instances, all S13 leases held); addenda 2–4 wait serial; no duplicate; no new submission
+# Compute round 20261201-27 — G.5 addendum 1 `mlgym_titanic` campaigns-wave1 running (2/4 instances, all four TASL-2 leases held); addenda 2–4 wait serial; no duplicate; no new submission
 
 **Task.** `compute/20261201-08` — run G.5 expansion addenda 1–4 serially from their own clean launch bases while
 node 8 `autoresearch_fixedtokens` waits on STOP 15; also the standing G.5 main-run card `compute/20261128-24` and the
@@ -36,7 +36,7 @@ job was submitted this round.**
 `campaigns-wave1` covers instances 1–4 (`g5_tasl.py` `WAVES = [[1,4],[5,12]]`); `campaigns-wave2` is instances 5–12. The
 campaign is CPU-only, so the TASL-2 GPU reads 353 MiB / 0 % and is not part of this job.
 
-## Proposer and S13 leases
+## Proposer and leases
 
 | Item | Value |
 |---|---|
@@ -46,8 +46,8 @@ campaign is CPU-only, so the TASL-2 GPU reads 353 MiB / 0 % and is not part of t
 | Main-run server | `c3_t1_labels_20261128/server-1` remains stopped and sealed (round 26); no main-run proposer is running |
 
 `fuser` at 18:30Z names pid **255281** on all four TASL-2 leases: `gpu0.lock`, `cpus-0-3.lock`, `cpus-4-7.lock`,
-`cpus-12-15.lock`. The addendum code took all three signed S13 leases plus its census CPU-set lease itself
-(`g5_job.py:1401`); no separate operator holder is in place while this job runs.
+`cpus-12-15.lock`. The addendum code took the worker-slot `gpu0` lease, the two S13 CPU-set leases and its census
+CPU-set lease itself (`g5_job.py:1401`); no separate operator holder is in place while this job runs.
 
 ## Addenda 2–4 — preflighted, not started
 
@@ -119,7 +119,7 @@ published authorization; did not touch another user's process or file; did not e
    `campaigns-wave2`. Report each launch/seal on `coord/compute` with its journal key.
 3. **If it STOPs:** seal the attempt, keep the scene, report the STOP; do not re-run for a verdict.
 4. **After addendum 1 is sealed:** addendum 2 `mlgym_metamaze` from `4ee43037`, then addendum 3 `gc7rc_etth1` from
-   `e9441f03`, then addendum 4 `gc7rc_forestcover` from `f96069d0`, one at a time, each with its own proposer and S13
-   leases.
+   `e9441f03`, then addendum 4 `gc7rc_forestcover` from `f96069d0`, one at a time, each with its own proposer and
+   TASL-2 leases.
 5. **Blocked / idle:** node 8 (STOP 15 → AR P10 declaration + completion record), T1 release and everything downstream
    (G.5 completion), Paper C E2 (author signature), HPO-REF (signed stage launcher). No other compute card is runnable.
