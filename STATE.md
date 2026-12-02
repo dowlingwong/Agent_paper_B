@@ -359,3 +359,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **10:10:** merged T1 release prep without node 8 (`local/20261202-04`, ACCEPTED), the E2 failure-injection preflight PASS + review (`43c0e416`), and published Writer's node-8 disclosure (manuscript `3ca2ad88`, pin → `ab449229`). Titanic campaigns-wave2 running. → `local/20261202-05` renders the exact a02 note (after Paper B cards). No open author items.
 
 **10:55:** merged the exact unsigned E2 a02 note (`180fdaf1`; ACCEPTED) → author signature item. G.5 Titanic campaigns-wave2 3/8; addenda 2–4 bindings verified.
+
+**11:25:** published Writer's A2 − A0R contrast correction (the results prose had rendered the A2 − A0 value; now −0.033 [−0.167, +0.101], matching the JSON): manuscript `bf572f45`, pin → `ce3890ef`. Titanic campaigns-wave2 4/8. Author item: sign E2 a02.
