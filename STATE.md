@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 19:25 CET, `main` at ``
+# State — 2 Dec 2026, 22:55 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -371,3 +371,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:25:** new branch `author/20261202-e2-a03-deepthought2` (`84c94338`, committed by Codex) proposes a03 fully on deepthought2 (L40S, local server) with a conditional launch pre-approval and supersedes the key route; held for the author's confirmation in session before any card or PLAN change. G.5 Titanic audits-wave2 chunk 1 running normally.
 
 **21:00:** author confirmed a03 same-host on deepthought2 → R1-PAPERC-E2-A03-DEEPTHOUGHT2 (`3db387b7`); key route and `compute/20261202-07`, `local/20261202-06` superseded → `compute/20261202-08` (same-host preflight), `local/20261202-07` (rebind + exact note). Launch needs the author's signature on the exact note. The author branch `author/20261202-e2-a03-deepthought2` is not merged (its pre-approval text is not adopted). G.5 Titanic audits-wave2 chunk 1 running.
+
+**22:55:** E2 a03: Local's runner rebind accepted; Compute's same-host preflight PASS on attempt 6 (empty L40S card 0; machine-timed revocation 5.76 s) but the review recheck (r3) is NOT ACCEPTED — Compute revising; nothing merged. G.5 Titanic audits-wave2 chunk 1 running. No author items.
