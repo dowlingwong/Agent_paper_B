@@ -343,3 +343,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **04:10:** merged E2 a02 implementation (`5f518a9d`; ACCEPTED @ 68f3aa8d; full suite: only the three known TASL flakes differ, each passes alone twice). Next for E2: Compute's supervisor/watcher + failure-injection preflight (`compute/20261202-02`, behind Paper B), then the a02 launch note to the author. `local/20261202-03` openai importorskip (low).
 
 **04:20:** exposure containment done: line 30 redacted on `coord/compute` (`325607d1`; verified no numeric value remains on that line); Compute's account: the row was read on TASL-2 at ~02:33–02:35Z by its status probe; no other audit value in its pushed reports/captures; metadata-only from now on. Writer confirms it opened the report (03:40) and copied nothing. Author disposition pending (recommend A).
+
+**04:55:** merged `local/20261202-03` (openai importorskip; review ACCEPTED; E2 tests 23 passed / 9 skipped here) at `d15d8306c`. Node 8 audits running; author disposition on the exposure pending (recommend A).
