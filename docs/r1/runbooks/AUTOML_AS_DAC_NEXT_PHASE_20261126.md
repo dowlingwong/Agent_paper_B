@@ -213,6 +213,28 @@ and use the runbook section referenced by their task card for context.
    runnable items, and the owner and prerequisite for each blocked item. Put design handoffs in the existing
    design/writer workflow. After each delivery, check which dependent cards can become ready and update the order.
 
+### 2 Dec — Paper C E2 a03 on deepthought2
+
+The author approves one a03 launch with the CPU worker and the model server on
+deepthought2. Use the existing, reviewed CPU worker environment and a single
+L40S for the same Gemma 4 31B Q4 GGUF and inference settings, with the model
+server bound to `127.0.0.1:18095`. This replaces the cross-host forwarding
+and key-install work in R1-PAPERC-E2-ROUTE-KEY-B for a03. The coordinator
+records the new placement and launch approval in PLAN §10 and supersedes
+`compute/20261202-07` and `local/20261202-06`.
+
+| Owner | Deliverable | Acceptance and handoff |
+|---|---|---|
+| Compute | Preflight the CPU worker and model server together on deepthought2, with synthetic inputs. | Verify an available, exclusively leased L40S, the GGUF digest and inference settings, server build and libraries, a real local model reply, watcher admission and revocation, and the original CPU affinity and load requirements while both components run. Yield to Paper B. Record PASS or STOP with the exact bindings and resource window. |
+| Local | Rebind a03 to the preflighted L40S, local server and watcher, and prepare the exact launch note. | Keep the 60 registered roots and their original seed keys, the same protocol and the aggregate remaining caps of **4,386 manager calls and 12,515 CPU executions**. Use fresh a03 paths. Keep a01 and a02 separate from the replacement collection. Obtain independent acceptance of the code, spec and note. |
+| Coordinator → Compute | Publish the accepted a03 binding and dispatch the launch. | Bind the accepted code and spec, exact note, and passing preflight in PLAN §10. The author's approval here covers publication and execution after those checks. Publish the machine-readable authorization required by the launch guard. Compute checks live admission and launches once within the approved caps, with Paper B priority. |
+
+Preparation can proceed in parallel. Issue the final launch card once the
+exact binding is accepted and a synthetic preflight covers it. The author has
+approved that conditional launch, so the queue does not need another manual
+signature. A failed preflight or unavailable Paper B-safe resource window is
+reported with its owner and next step.
+
 ### Worker cycle
 
 1. Fetch the queue and your reports. Resume active work first, then take the first ready card in your role's queue.
