@@ -7,7 +7,10 @@ coordinator queue `c435302f47f15426c4f25f82ce2b58fd2146af38`, and Compute
 from PLAN §10, the five signed G.5 notes and the signed split-v2 amendment.
 The [reviewed procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md) lists
 the exact ten note/spec digests and the post-publication operator commands.
-Its pending autoresearch bindings are resolved below.
+Its pending autoresearch bindings are resolved below. The signed main note
+pins split v1. The four addenda and the release use signed split v2.
+Preserve the launch bytes and verify during C15 that v2 carries the same
+assignments for the eight main nodes.
 
 For each G.5 node, Compute supplies the verified SHA-256 of
 `sealed_g5/<run-id>/<node>/_node/SEAL_RECEIPT.json`, with its attempt and
@@ -47,11 +50,11 @@ The amendment's frozen key block pins code and preregistration. Seal,
 coverage, assembly and release digests belong in the release evidence
 package at their respective steps.
 
-## Train/dev decision cell, ready to render after review and signature
+## Unsigned train/dev decision-cell template
 
 The only textual slot is `<FROZEN_TAIL_AMENDMENT_SHA256>`. Re-render with
 `r1.c3.release.row_text("T1", "traindev", ...)` and the verified 12-node map
-when all release conditions above are met. Preserve the full sorted map
+after the prerequisite checks and before exact-package review and signature. Preserve the full sorted map
 for the exact parser. The signed split puts Titanic and MetaMaze in the
 primary MLGym suite and preserves the 1GC sibling routing.
 
