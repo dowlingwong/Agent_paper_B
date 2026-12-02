@@ -139,7 +139,8 @@ def test_seal_refuses_existing_destination_and_hashes_copy(tmp_path):
         R.paths("../../")
 
 
-def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry):
+@pytest.mark.parametrize("case", ["original", "reissue", "candidate_cap", "audit_cap", "call_cap", "lost_reply"])
+def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry, case):
     """Drive the normal campaign entry with a scripted proposer and a fake CPU worker."""
     import os
     from r1.harness import harness_commit, harness_root, import_harness
@@ -160,12 +161,17 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry):
                                                 "proposal_schema": "manager_proposal/v1"},
             "starting_config_sha256": R.digest(P.canonical({"train.py": (source / "train.py").read_text()}))}
     audit_calls = []
+    worker_calls = []
+    manager_calls = []
 
     class Scripted:
         schema_version = "manager_proposal/v1"
 
         def propose_next_trial(self, status, memory_context, node_spec, **kwargs):
             i = status.budget_index
+            manager_calls.append(i)
+            if case == "lost_reply":
+                raise ConnectionResetError("synthetic transport loss")
             edit = {"type": "python_constant", "symbol": "HIDDEN_UNITS", "path": "train.py",
                     "old": str(31 + i), "new": str(32 + i)}
             return ManagerProposal(manager_mode="fixture", proposal_summary=f"candidate {i}",
@@ -180,6 +186,7 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry):
             self.node_root = node_root
 
         def run_trial(self, proposal, node, i):
+            worker_calls.append(i)
             train = self.node_root / "train.py"
             train.write_text(apply_edit({"train.py": train.read_text()}, proposal.extra["structured_edit"])["train.py"])
             return WorkerResult(worker_mode=self.mode, changed_files=("train.py",), success=True,
@@ -187,7 +194,9 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry):
                 git_commit_before="", git_commit_after="")
 
     def measure(scratch, out, config, seeds, worker, window):
-        audit_calls.append(seeds)
+        for _ in seeds:
+            window()
+            audit_calls.append(len(seeds))
         return [.5 + (int(config["train.py"].split("HIDDEN_UNITS = ")[1].splitlines()[0]) - 32) * .003
                 for _ in seeds]
 
@@ -195,14 +204,50 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry):
     monkeypatch.setattr(local_worker, "LocalWorker", Worker)
     monkeypatch.setattr(R.audit, "worker_runtime", lambda *_: {})
     monkeypatch.setattr(R, "measure", measure)
-    result = R.run_root(BASE, load_registered_node(P.NODE, repo_root=harness), source, root, spec,
-                        tmp_path / "out", tmp_path / "scratch", lambda: None)
+    opts = {}
+    charges = None
+    read = lambda: {"checked_monotonic_ns": R.time.monotonic_ns(), "route_generation": 0, "route_state": "ready"}
+    route = R.RecoverableRoute(read)
+    window = lambda: None
+    if case != "original":
+        limits = {**R.REISSUE_CAPS}
+        if case in ("candidate_cap", "audit_cap"):
+            limits["cpu_executions_total"] = 1 if case == "candidate_cap" else 23
+        if case == "call_cap":
+            limits["manager_calls_total"] = 1
+        charges = R.AttemptCharges(tmp_path / "charges.jsonl", limits)
+        opts = {"route": route, "charges_log": charges}
+        window = route.ready
+
+    def execute():
+        return R.run_root(BASE, load_registered_node(P.NODE, repo_root=harness), source, root, spec,
+                          tmp_path / "out", tmp_path / "scratch", window, **opts)
+
+    if case == "lost_reply":
+        with pytest.raises(R.WindowClosed, match="transport failed after dispatch"):
+            execute()
+        assert len(manager_calls) == charges.totals["manager_calls"] == 1
+        assert worker_calls == [] and charges.totals["cpu_executions"] == 1
+        assert not (tmp_path / "out" / "ledger.jsonl").exists()
+        return
+    if case in ("candidate_cap", "audit_cap", "call_cap"):
+        with pytest.raises(R.BudgetExhausted):
+            execute()
+        expected = {"candidate_cap": (1, 0, 1), "audit_cap": (20, 20, 3), "call_cap": (1, 1, 1)}
+        assert (len(manager_calls), len(worker_calls), len(audit_calls)) == expected[case]
+        assert charges.totals["cpu_executions"] == len(worker_calls) + len(audit_calls)
+        assert not (tmp_path / "out" / "result.json").exists()
+        return
+    result = execute()
     assert result["trials"][0]["incumbent"] == .5
     assert result["trials"][0]["decision"] == "kept"
     assert result["trials"][19]["candidate_runs_remaining"] == 0
     assert result["charges"] == {"start_runs": 1, "candidate_runs": 20, "audit_runs": 210,
                                  "manager_calls": 20, "cpu_executions": 231, "end": "candidate_run_cap"}
-    assert audit_calls == [[root["instance_seed"]]] + [root["audit_joint_seeds"]] * 21
+    assert audit_calls == [1] + [10] * 210
+    if charges is not None:
+        assert charges.totals == {key: result["charges"][key] for key in charges.totals}
+        assert not any(charges.reconcile([result])["outside_completed_roots"].values())
     assert len(result["kept"]) == 20
 
 
