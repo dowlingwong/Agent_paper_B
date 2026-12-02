@@ -37,9 +37,9 @@ defect in the recovery path, not an E2 result.
 3. **No leg-level diagnosis.** The supervisor probed both legs only through `verify_both` and had no way
    to restart just the leg whose forward was stale.
 
-## Fix (commits `714548ce7`, `75aee88c0`, `d6165a521`)
+## Fix (commits `714548ce7`, `75aee88c0`, `d6165a521`, `5047f1ed5`, `0091ddda5`)
 
-`paperC/src/paperc/e2_route.py` (blob `f7e015327c829265f8590d485ae8779e663ae6d6`):
+`paperC/src/paperc/e2_route.py` (reviewed tip blob `97f0a441ef760e25cdde9269dbe13a416722b99b`; the first three commits carried `f7e015327c829265f8590d485ae8779e663ae6d6`):
 
 - `HopSupervisor.leg_status()` probes each loopback leg independently; a dead ssh child is reported without
   waiting for the remote probe timeout, and the remote leg is probed only when the local leg answers.
@@ -137,10 +137,10 @@ PYTHONPATH=paperC/src ../../.venv/bin/python -m pytest paperC/tests/test_e2_rout
 50 passed
 ```
 
-Against the parent source `4e7b5c310` (same test file, parent code) **9 failed, 40 passed**. The failures are
+Against the parent source `4e7b5c310` (same test file, parent code) **10 failed, 40 passed**. The failures are
 `test_hold_never_restarts_its_deadline`, the two final-window tests, the two restarting-supervisor tests,
-both targeted-restart tests, the new live-reverse-hop test and the deadline test; each exercises a fixed
-path. `test_hold_survives_a_restarting_supervisor` still passes on the parent (review M4: it is a
+both targeted-restart tests, the new live-reverse-hop test, the deadline test and the direct predicate
+test (`local_restart_grace_until` does not exist there); each exercises a fixed path. `test_hold_survives_a_restarting_supervisor` still passes on the parent (review M4: it is a
 transient-recovery check, not the restarting/revoked distinction) —
 `test_restarting_supervisor_with_a_healthy_probe_holds` is the test that distinguishes it.
 
