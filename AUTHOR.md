@@ -42,3 +42,9 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 
 - Closed 2 Dec 02:15: Paper C E2 reissue option A → R1-PAPERC-E2-REISSUE-A (`2874868c`); next author item will be the exact a02 launch note after hardening, review and preflight. Next Paper B item: the T1 train/dev release entries, sent together when the conditions in `local/20261202-01` are met.
+
+### Decision needed (2 Dec, evidence disposition — R1-AUTONOMY (2)): premature exposure of one G.5 audit value
+
+Compute's status report `reports/20261202-04-round.md` (on `coord/compute`, commit `f9f5acfb`, ~02:35Z) printed the **first live audit row of node 8 `autoresearch_fixedtokens` audits-wave1 — label seed 7001, outcome `ok`, and its raw value** (label seeds 7001–7005 are held-out until the signed T1 release). Local stopped on reading it and reported (no other file opened). I verified the line without re-printing the value; a scan of Compute's 30 Nov–2 Dec reports found no other audit value. Seen by: Compute (wrote it), Local (read it); Writer is asked; the coordinator did not read the value. Timing: node 8's P10 (Gaussian) was declared on 1 Dec before the exposure; no node-8 design or analysis choice is open; labels enter only the pre-declared assembly after release. Containment: Compute switches to metadata-only reports and redacts the line in the current file (history keeps it — no force push).
+Options: (A) **keep node 8's labels; record and disclose the exposure as a deviation** (one value of one label seed, not used in any decision; pre-declared pipelines only) — recommended; (B) keep node 8 but exclude the exposed row's label seed 7001 for that instance/edit from the label table (a disclosed deviation that changes the data); (C) drop node 8 from the T1 primary set (descriptive only). The node-8 job keeps running in all cases.
+Reply: `G.5 审计值暴露选 A：保留节点 8 标签，记录并披露偏差，Compute 改为只报元数据`

@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 03:30 CET, `main` at ``
+# State — 2 Dec 2026, 04:00 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -337,3 +337,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:55:** node 8 running (verified on TASL-2/TASL-7). Merged (`79d036ca`): Writer claim sheet (tier-D PASS; 17 pending rows blank) and Compute's verified seal receipts for sealed main nodes (ACCEPTED WITH MINORS). E2 a02 implementation (`local/20261202-02`, ACCEPTED @ 68f3aa8d) — full suite running. Compute's report is overdue on `coord/compute` (asked, plus the held HTCondor job 760186).
 
 **03:30 — tooling incident, cause found:** files in the coordinator's `/private/tmp` scratchpad are being removed by the OS tmp cleanup (test scripts `full.sh`/`full9b.sh` gone, the harness checkout emptied, earlier the `.git` link files of two worktrees). Nothing in the repository or on the remotes was affected. Durable coordinator tooling now lives in `~/.paperb-coordinator/` (harness worktree at `9bb41680` from `~/Documents/autoresearch_harness`, base/merge worktrees, `full.sh`); merges continue from fresh worktrees. Compute's 02:50 report: node 8 campaigns-wave1 running; Titanic chunk 0 sealed; a chunk-1 auto-launch was refused pre-run (no run, no attempt) per the switch order; 29 sealed attempts all `engine_rc 0`. E2 a02 implementation suite re-running (one Paper C test needs `openai`, environment-only).
+
+**04:00 — STOP (evidence): premature audit-value exposure.** Compute's report `reports/20261202-04-round.md` line 30 (`f9f5acfb`) printed node 8's first audits-wave1 row incl. label seed 7001's raw value; Local stopped and reported. Verified without re-printing the value; no other exposure in Compute's 30 Nov–2 Dec reports. → `compute/20261202-04` (metadata-only reporting, redact the current file, account for the read), `writer/20261202-02` (did Writer read it). Author decision in AUTHOR.md (recommend A: keep node 8 labels, disclose). Node 8 audits-wave1 chunk 0 keeps running. E2 a02 suite: only the three known TASL flakes differ (rerun alone pending).
