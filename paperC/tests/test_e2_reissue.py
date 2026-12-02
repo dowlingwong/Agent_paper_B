@@ -214,8 +214,8 @@ def test_a02_spec_binds_the_original_roster_runtime_and_lower_limits(monkeypatch
 
 
 def test_openai_transport_exception_keeps_its_classification():
+    openai = pytest.importorskip("openai")
     import httpx
-    import openai
 
     exc = openai.APIConnectionError(request=httpx.Request("POST", "http://127.0.0.1:18095"))
     assert R.transport_lost(exc)
