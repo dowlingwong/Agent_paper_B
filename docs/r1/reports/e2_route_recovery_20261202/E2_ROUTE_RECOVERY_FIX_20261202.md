@@ -2,7 +2,7 @@
 
 **Task.** `tasks/compute/20261202-05-e2-recovery-fix.md`. **Base.** `compute-20261202-02-e2-route-supervisor`
 at `4e7b5c310` (reviewed R5 ACCEPTED WITH MINORS at `c3eede451`), itself on `origin/main` `d15d8306c`.
-**Branch.** `compute-20261202-05-e2-recovery-fix`. **Fix commits.** `714548ce7` (leg-targeted restart), `75aee88c0` (keep the designed three-poll cadence), `d6165a521` (review B1/M1/M2/M5).
+**Branch.** `compute-20261202-05-e2-recovery-fix`. **Fix commits.** `714548ce7` (leg-targeted restart), `75aee88c0` (keep the designed three-poll cadence), `d6165a521` (review B1/M1/M2/M5), `5047f1ed5` (round-2 preflight: keep the live reverse hop through a local restart).
 
 ## Signal
 
@@ -37,7 +37,7 @@ defect in the recovery path, not an E2 result.
 3. **No leg-level diagnosis.** The supervisor probed both legs only through `verify_both` and had no way
    to restart just the leg whose forward was stale.
 
-## Fix (commit `714548ce7`)
+## Fix (commits `714548ce7`, `75aee88c0`, `d6165a521`)
 
 `paperC/src/paperc/e2_route.py` (blob `f7e015327c829265f8590d485ae8779e663ae6d6`):
 
@@ -73,18 +73,53 @@ defect in the recovery path, not an E2 result.
 - `test_supervisor_revokes_after_the_bounded_window` — the persistent-loss scenario keeps its own name
   (review M5).
 
+## Preflight round 2 (2 Dec 05:45Z): a live reverse hop was torn down
+
+Review round 2 accepted `028819b72`, so the label-free preflight was rerun on the bound inert route. The
+unbroken path admitted after a startup hold (receipt generation 2). At **05:45:16Z** the Mac `-L` hop pid
+`77539` was killed. The watcher held (`route_generation` 7) and revoked at **05:45:37Z**, 20 s after the
+first failed probe. The supervisor published `restarting` at 05:45:18Z, then replaced the **remote** `-R`
+hop (`77540` → `79824`) even though only the local hop had died; it replaced the local hop again
+(`79933`) and revoked at **05:45:43Z**, 26 s after the failure. Both loopback probes then failed. No E2
+job, call or charge ran.
+
+Evidence (metadata only): final supervisor state `hops={local:79933, remote:79824}`; supervisor log
+`connect_to 127.0.0.1 port 18095: failed.` (reverse-hop channel failures); watcher receipt
+`route_state=revoked`, `revocation_kind=resource`, reason `route recovery exceeded 20 s`.
+
+**Control (same fixtures, port 18096).** With the local `-L` and remote `-R` started manually, killing only
+`-L` made the remote probe fail; starting a new `-L` restored **both** local and remote probes in under
+5 s **without touching `-R`**. The reverse hop survives a local restart, so restarting it is the defect.
+
+**Cause.** After the local restart, `verify_with_retry` probes both legs immediately. The remote probe can
+fail while the restored local listener comes back; `leg_status` then reports the live remote hop as bad
+and `restart_target` restarts it. The replacement `-R` must rebind the remote listener against the old
+peer, and the recovery window is spent.
+
+**Fix (`5047f1ed5`).** `HopSupervisor` records `local_restart_grace_until` (at least 4 s, or
+`settle_s + check_interval_s`) after restarting the local leg. While the reverse child is alive and the
+grace has not expired, `restart_target` does not restart it; the loop retries the remote probe. A reverse
+child that has exited is still restarted. The supervisor also re-checks the absolute 20 s deadline
+immediately after `leg_status()`, so slow probes cannot publish a late `ready`.
+
+`paperC/tests/test_e2_route.py` (blob `29f944d849d37bdcabea3f20ab3724150556cf03`) adds
+`test_local_restart_does_not_tear_down_a_live_reverse_hop`: the local forward goes stale once, the live
+reverse probe fails twice while the local listener returns, and the supervisor reaches `ready` with spawn
+order `local, remote, local` — no reverse restart.
+
 ## Tests
 
 ```
 PYTHONPATH=paperC/src ../../.venv/bin/python -m pytest paperC/tests/test_e2_route.py -q
-48 passed
+49 passed
 ```
 
-Against the parent source `4e7b5c310` (same test file, parent code) **8 failed, 40 passed**. The failures are
+Against the parent source `4e7b5c310` (same test file, parent code) **9 failed, 40 passed**. The failures are
 `test_hold_never_restarts_its_deadline`, the two final-window tests, the two restarting-supervisor tests,
-both targeted-restart tests and the deadline test; each exercises a fixed path. `test_hold_survives_a_restarting_supervisor`
-still passes on the parent (review M4: it is a transient-recovery check, not the restarting/revoked
-distinction) — `test_restarting_supervisor_with_a_healthy_probe_holds` is the test that distinguishes it.
+both targeted-restart tests, the new live-reverse-hop test and the deadline test; each exercises a fixed
+path. `test_hold_survives_a_restarting_supervisor` still passes on the parent (review M4: it is a
+transient-recovery check, not the restarting/revoked distinction) —
+`test_restarting_supervisor_with_a_healthy_probe_holds` is the test that distinguishes it.
 
 Full `paperC/tests` suite after the review fixes: **410 passed, 4 failed, 10 skipped**. The four failures are environment/base
 failures in files this diff does not touch: `test_eint_batches.py`
@@ -98,7 +133,11 @@ failures in files this diff does not touch: `test_eint_batches.py`
   printed. No remote job was launched for this fix.
 - Review round 1 (`compute-20261202-05-e2-recovery-fix-review` `4faf8b6a3`) returned **NOT ACCEPTED @
   `75aee88c0`** with one blocking finding B1 (the final window was a blind sleep) and non-blocking
-  M1/M2/M4/M5. `d6165a521` is the response; a fresh re-review of that tip is required.
-- Next after the re-review: the label-free failure-injection preflight again from the fixed branch: brief
-  loss must recover on the same generation; persistent loss must STOP cleanly. Only after both may the E2
-  reissue note go to the author. Paper B G.5 remains first call.
+  M1/M2/M4/M5; `d6165a521` was the response. Review round 2
+  (`compute-20261202-05-e2-recovery-fix-review-r2` `ab7e95180`) returned **ACCEPTED WITH MINORS @
+  `028819b72`**. Its M3 condition stands: the ~10 s effective clear window must be stated in the preflight
+  note; a late-recovery STOP is not a pass.
+- The round-2 preflight still failed (the live reverse hop was torn down). `5047f1ed5` is the response; it
+  needs an independent re-review of the delta and another label-free preflight: brief loss must recover on
+  the same generation; persistent loss must STOP cleanly. Only after both may the E2 reissue note go to the
+  author. Paper B G.5 remains first call.
