@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 00:20 CET, `main` at `4387510f9`
+# State — 2 Dec 2026, 02:15 CET, `main` at `4387510f9`
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -284,7 +284,7 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 
 | Step | State | Owner — next action | Release condition |
 |---|---|---|---|
-| G.5 main note | 7 of 8 main nodes sealed (houseprice 16:40Z, admission held for S13); node 8 autoresearch blocked by STOP 15 (author P10 + completion record); addendum 1 `mlgym_titanic` campaigns-wave1 running from `88edb84f` (all S13 leases held by the job); addenda 2–4 verified, serial | Compute — standing `compute/20261128-24` | each node seals; no STOP |
+| G.5 main note | 7 of 8 main nodes sealed; **order (author, 2 Dec):** finish the running Titanic attempt (addendum 1 audits-wave1 chunk 0, 307/319 at 01:05Z) → **node 8** `autoresearch_fixedtokens` (main proposer re-raised, operator holds CPU leases) → rest of Titanic → addenda 2, 3, 4 (`compute/20261202-01`) | Compute — standing `compute/20261128-24` | each node seals; no STOP |
 | T1 train/dev release | row + procedure prepared (`local/20261130-10`, merged) | Local renders the exact release row → **author signs** → Compute runs release + receipt | G.5 main + admitted addenda sealed; tails amendment published |
 | P.4 phase 2 (A5 SFT) | data path, per-suite logging, early label-free preflight done | Local finalizes the note at the launch commit → final preflight (Compute) → **author signs** (≈535 GPU-h) → Compute on Ada | T1 release receipt |
 | A3 fit/selection/calibration | environment PASS (`compute/20261130-04`) | Local binds, Compute runs | T1 release receipt |
@@ -327,3 +327,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **22:55:** E2 reissue desk unit merged (`4387510f9`; route hardening, unsigned a02 draft, option sheet) → author decision (recommend A). G.5 addendum 1 audit chunk 0 running; node 8 after addendum 1.
 
 **2 Dec 00:20:** G.5 addendum 1 audits-wave1 chunk 0 213/319, all ok; node 8 base re-verified. Daily digest for 1 Dec sent to the author. Author item: Paper C E2 reissue (recommend A).
+
+**02:15:** author: Paper B first; switch order fixed in STATE and `compute/20261202-01` (supersedes `-08`'s order). Titanic chunk 0 at 307/319 (01:05Z), all four leases held; an idle tmux `…titanic-a2-20261202` has no job (Compute to explain). New cards: `local/20261202-01` T1 release checklist (first), `writer/20261202-01` claim sheet (first), E2 reissue (R1-PAPERC-E2-REISSUE-A, `2874868c`): `local/20261202-02` and `compute/20261202-02`, both behind Paper B work.
