@@ -1,0 +1,51 @@
+=== utc ===
+Wed Dec  2 08:41:56 PM UTC 2026
+=== host ===
+deepthought2
+dwong
+128
+=== uptime ===
+ 21:41:56 up 62 days,  4:46, 14 users,  load average: 20.44, 25.46, 28.33
+=== lscpu ===
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           52 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  128
+On-line CPU(s) list:                     0-127
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9335 32-Core Processor
+CPU family:                              26
+Model:                                   2
+Thread(s) per core:                      2
+Core(s) per socket:                      32
+=== mem ===
+               total        used        free      shared  buff/cache   available
+Mem:            1006          72         210           0         733         934
+Swap:              0           0           0
+=== gpu ===
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 46068 MiB, 24647 MiB, 46 %, 570.211.01
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 46068 MiB, 34418 MiB, 97 %, 570.211.01
+=== compute apps ===
+2359281, ../.venv/bin/python, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 24638 MiB
+847292, python, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB
+2683563, /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 21568 MiB
+=== server proc ===
+    PID    PPID     ELAPSED COMMAND
+2683563 2683560       02:11 /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server -m /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui
+=== server affinity ===
+pid 2683563's current affinity list: 0-62
+=== shell affinity ===
+pid 2685623's current affinity list: 0-127
+=== lease ===
+HELD
+=== port ===
+LISTEN 0      512        127.0.0.1:18095      0.0.0.0:*    users:(("llama-server",pid=2683563,fd=13))
+=== disk ===
+Filesystem                                                          Size  Used Avail Use% Mounted on
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1002T  331T  76% /ceph
+work:/work_storage/work                                             1.1T  385G  733G  35% /work
+=== proc stat field22 ===
+537383361
+=== boot id ===
+cat: /proc/sys/kernel/random/boot_id: Cannot allocate memory
