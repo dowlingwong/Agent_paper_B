@@ -72,7 +72,11 @@ the supplied set has nine nodes: seven sealed main nodes plus Titanic and MetaMa
 two 1GC outputs follow the descriptive sibling path under R1-G5-S9. The pinned split v2
 is the partition map. The reviewed release roster determines which assignments supply
 labels. The builder receives verified tail declarations, and folds carry the selected
-nodes' declarations. SFT and arms fits bind the same build metadata from the
+nodes' declarations. R1-BX-D8-CONFIRM-V31 applies partial-T1 coverage to the
+aggregate gate and requires disclosure of the labelled node count. The supplied
+set has no labelled node in the autoresearch suite. The declared
+leave-one-suite-out analysis therefore STOPs under that row before computing
+a fold statistic. SFT and arms fits bind the same build metadata from the
 G.5 train/dev partition when needed for noninitial T1 nodes. A mismatched or missing declaration
 stops the target computation.
 
