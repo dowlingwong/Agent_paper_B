@@ -2,7 +2,7 @@
 
 **Task.** `tasks/compute/20261202-05-e2-recovery-fix.md`. **Base.** `compute-20261202-02-e2-route-supervisor`
 at `4e7b5c310` (reviewed R5 ACCEPTED WITH MINORS at `c3eede451`), itself on `origin/main` `d15d8306c`.
-**Branch.** `compute-20261202-05-e2-recovery-fix`. **Fix commit.** `714548ce7`.
+**Branch.** `compute-20261202-05-e2-recovery-fix`. **Fix commits.** `714548ce7` (leg-targeted restart), `75aee88c0` (keep the designed three-poll cadence), `d6165a521` (review B1/M1/M2/M5).
 
 ## Signal
 
@@ -24,7 +24,8 @@ defect in the recovery path, not an E2 result.
 1. **Watcher ends the hold before the 20 s window.** `RouteWatcher.hold_and_recover` used
    `for _poll in range(3)` with `RECOVERY_POLL_INTERVAL_S = 5.0`, so the last probe is at ~15 s and the
    revocation is issued then; the remaining 5 s of the declared 20 s window were never used. The three-poll
-   budget itself is kept by the fix; only the early revocation is removed. It also had no
+   budget itself is kept by the fix; only the early revocation is removed. The same function now also
+   distinguishes a final `revoked` supervisor from a `restarting` one. It also had no
    notion of a supervisor that is legitimately `restarting`: any non-ready supervisor state reached
    `_attest`, and a `revoked` state was reported under the generic `route supervisor is not ready` reason.
 2. **Supervisor restarts both hops when the route is only not-yet-ready.** In `HopSupervisor.run`, the
@@ -38,7 +39,7 @@ defect in the recovery path, not an E2 result.
 
 ## Fix (commit `714548ce7`)
 
-`paperC/src/paperc/e2_route.py` (blob `12584fb64d4205ba519e5440bf7675adc288670d`):
+`paperC/src/paperc/e2_route.py` (blob `f7e015327c829265f8590d485ae8779e663ae6d6`):
 
 - `HopSupervisor.leg_status()` probes each loopback leg independently; a dead ssh child is reported without
   waiting for the remote probe timeout, and the remote leg is probed only when the local leg answers.
@@ -48,35 +49,56 @@ defect in the recovery path, not an E2 result.
   remaining))`) instead of a fixed 2 s settle. The 20 s deadline itself is unchanged.
 - `RouteWatcher._supervisor_state()` distinguishes a supervisor `revoked` state (final: revoke with that
   reason) from `restarting` (recoverable: keep holding). The designed three recovery polls, five seconds
-  apart, are kept; after they are spent the watcher waits out the remaining part of the 20 s window before
-  revoking, instead of revoking at ~15 s. Two consecutive successful forwarded probes plus a fresh
-  attestation are still required to clear the hold. `recovery_polls` was removed as a constructor knob so the
-  bound stays the module's constant.
+  apart, are kept; after they are spent the watcher waits out the remaining part of the 20 s window in 1 s
+  slices, attesting and refreshing the hold heartbeat each slice, before revoking resource. A Paper B,
+  lease, proposer or protocol change in that final slice still revokes immediately. Two consecutive
+  successful forwarded probes plus a fresh attestation are still required to clear the hold.
+  `recovery_polls` was removed as a constructor knob so the bound stays the module's constant.
+- A visible `restarting`/stale supervisor state with a healthy forward probe enters the hold path instead of
+  revoking at once (review M1). The supervisor's 20 s deadline is absolute from the first failure: a late
+  healthy sample, or a verification slice that overruns the deadline, cannot publish `ready` (review M2).
 
-`paperC/tests/test_e2_route.py` (blob `13e4e9b6e8c151908ad6a037f40aaf47fcb2c2cd`) adds:
+`paperC/tests/test_e2_route.py` (blob `06f7e97953c1fc6ab56f9e5efc1fa3ababb42137`) adds:
 
 - `test_supervisor_restarts_only_the_stale_local_leg` — both children alive, local forward stale; spawn order
   is `local, remote, local`, never a remote restart.
 - `test_supervisor_restarts_only_the_stale_remote_leg` — spawn order is `local, remote, remote`.
-- `test_hold_survives_a_restarting_supervisor` — a `restarting` attestation does not revoke; the hold
-  recovers on the same generation.
+- `test_hold_survives_a_restarting_supervisor` — a transient `restarting` attestation does not revoke.
+- `test_restarting_supervisor_with_a_healthy_probe_holds` — the visible `restarting` reason is recoverable,
+  not an immediate resource stop.
 - `test_restarting_supervisor_state_is_not_a_revocation` — `restarting` holds, final `revoked` revokes.
+- `test_final_window_still_revokes_a_protocol_change` and
+  `test_final_window_still_revokes_paper_b_demand` — review B1: the last window slice still attests.
+- `test_supervisor_deadline_blocks_a_late_healthy_sample` — review M2: no late `ready`.
+- `test_supervisor_revokes_after_the_bounded_window` — the persistent-loss scenario keeps its own name
+  (review M5).
 
 ## Tests
 
 ```
 PYTHONPATH=paperC/src ../../.venv/bin/python -m pytest paperC/tests/test_e2_route.py -q
-43 passed
+48 passed
 ```
 
-The four new tests exercise paths that the parent commit does not take: on `4e7b5c310` the stale-local
-case restarts both hops and the restarting-supervisor case revokes before the window ends. The full
-`paperC/tests` suite is run separately; its result is recorded in the round report.
+Against the parent source `4e7b5c310` (same test file, parent code) **8 failed, 40 passed**. The failures are
+`test_hold_never_restarts_its_deadline`, the two final-window tests, the two restarting-supervisor tests,
+both targeted-restart tests and the deadline test; each exercises a fixed path. `test_hold_survives_a_restarting_supervisor`
+still passes on the parent (review M4: it is a transient-recovery check, not the restarting/revoked
+distinction) — `test_restarting_supervisor_with_a_healthy_probe_holds` is the test that distinguishes it.
+
+Full `paperC/tests` suite: **405 passed, 4 failed, 10 skipped**. The four failures are environment/base
+failures in files this diff does not touch: `test_eint_batches.py`
+(`test_modified_manifest_is_refused_before_opening_tokenizer`), `test_learners_p8.py`
+(`test_fqi_backs_up_delayed_reward_with_gamma_one`), `test_ope_p7.py` (lightgbm variant) and
+`test_realloop_skeleton.py` (`AF_UNIX path too long`). No E2 test failed.
 
 ## Scope and next
 
 - No signed note, spec, pin, claim, budget or the 20 s window changed. No audit or label value was read or
   printed. No remote job was launched for this fix.
-- Next: independent review of `714548ce7` (fresh reviewer), then the label-free failure-injection preflight
-  again from the fixed branch: brief loss must recover on the same generation; persistent loss must STOP
-  cleanly. Only after both may the E2 reissue note go to the author. Paper B G.5 remains first call.
+- Review round 1 (`compute-20261202-05-e2-recovery-fix-review` `4faf8b6a3`) returned **NOT ACCEPTED @
+  `75aee88c0`** with one blocking finding B1 (the final window was a blind sleep) and non-blocking
+  M1/M2/M4/M5. `d6165a521` is the response; a fresh re-review of that tip is required.
+- Next after the re-review: the label-free failure-injection preflight again from the fixed branch: brief
+  loss must recover on the same generation; persistent loss must STOP cleanly. Only after both may the E2
+  reissue note go to the author. Paper B G.5 remains first call.
