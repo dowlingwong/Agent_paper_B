@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 05:25 CET, `main` at ``
+# State — 2 Dec 2026, 05:55 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -347,3 +347,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **04:55:** merged `local/20261202-03` (openai importorskip; review ACCEPTED; E2 tests 23 passed / 9 skipped here) at `d15d8306c`. Node 8 audits running; author disposition on the exposure pending (recommend A).
 
 **05:25:** node 8 audits-wave1 chunk 0 running (attempt-1; metadata only). Compute worker: CLI rounds exceed the 20-min limit (retry 3/3) while debugging the E2 route preflight on deepthought2 → card note: short rounds, G.5 first, one E2 step per round. If the supervisor stops Compute, the author restarts it (optionally with a longer `--compute-timeout-minutes`). Author item: exposure disposition (recommend A).
+
+**05:55:** node 8 audits-wave1 chunk 0 42/70 (32 ok / 10 divergent tally; metadata only), no STOP; next: wave checks → campaigns-wave2. E2 brief-loss failure-injection preflight STOPped (supervisor restarted the `-L` hop but legs did not re-verify within 20 s; watcher revoked earlier) → `compute/20261202-05` diagnose/fix/review/re-run, behind Paper B. Author item: exposure disposition (recommend A).
