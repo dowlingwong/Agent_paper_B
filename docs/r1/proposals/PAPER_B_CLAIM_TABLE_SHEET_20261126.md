@@ -1,170 +1,154 @@
-**AI-assisted (Claude, writer, 26 Nov 2026). PROPOSAL, task `writer/20261126-03`. It decides nothing.** The claims,
-contrasts and estimands are those of PLAN §10 (R1-ALIGN-OUTCOME, R1-D3B-UNCONDITIONAL, R1-D3-DECOMP, R1-D3-OUTCOMES2,
-R1-D3-HPO-REF, R1-D3-ORDER, R1-STEP-ORDER (2)(c), (2)(d) and (3)). Where this sheet words a claim, the wording is a draft for the author.
-A point that would change a claim, an estimand, an arm or a contrast is listed in §5 and goes to the author through
-the design agent and the coordinator.
+# Paper B claim-to-table sheet
 
-# Paper B: revised outline and claim-to-table sheet
+Writer task `writer/20261202-01`. The evidence snapshot is research `main`
+`aeb0ee486f3cfff4e8c901e988b0e9b546f8a3a3`. Its `papers/manuscript` pin is
+[paper_B_manuscript, main, d9d31727e8dac6396d5bf9c13b2324ec5c984bc8][paper]. The table labels and macros refer to that manuscript.
+[PLAN §10][plan] and the signed notes govern release and interpretation.
 
-Manuscript state: `papers/r1` on branch `writer-20261126-01-manuscript-restructure` @ `e360d425` (the sheet was written against `6b72e27c`; the branch has since had its review rounds, title option 1 and the trim to eight pages; base `main` @
-`54082a05`). No label, test, evaluation or audit output was opened. **The sheet takes no figure from an unreleased
-result:** every result cell below is a placeholder macro of `papers/r1/generated/numbers.tex`.
+## 1. Question, measurement and claim
 
-## 1. The line from question to claim
+Which control decisions raise a campaign's audited gain at the same worker-run
+and manager-call caps, and by how much? D.3a gave seven arms the same 126
+instances and starting configurations across seven T0 tasks. Each campaign had
+up to 20 charged worker runs and 80 manager calls. A run spent on replication
+counted toward the run cap, and a skipped proposal still used its manager call.
+The terminal audit measured the gain of the actual final incumbent over its
+start on ten common fresh seeds, then scaled that gain by the task's noise
+scale, σ_node. The analysis compared arms within instances and applied
+two-sided Holm at family-wise α = 0.05 across the eight declared contrasts.
+[Signed revision 7][d3] · [Terminal audit and seal][audit] · [G7 outcome table and validation][g7] · [Released analysis][analysis]
 
-| | |
-|---|---|
-| Question | At a matched budget of worker runs and manager calls, which control decisions raise the fresh-seed audited gain of a campaign, and by how much? |
-| Method | Each arm controls fresh campaigns on the same instances. Four arms cross the rule layer with the one-step rule (A0, A0R, A1, A2). Two arms replace A2's constant forecast with a learned one (A3, A5). |
-| Measurement | Y: the final incumbent's audited improvement over the start configuration, K = 10 fresh seeds, in units of σ_node, at W = 20 worker runs and 80 manager calls. Paired differences in Y, two-sided, Holm within each family (R1-D3-CHOICES (2); the multiplicity of the enlarged families is set by revision 4 of the pre-declaration). |
-| Claim | The size of each paired difference, with its interval: what the rule layer adds, what the one-step rule adds, what a learned forecast adds. Which of the five declared readings applies (Table `tab:readings`). |
-| Separate claim | Offline, on logged proposals, a learned forecast improves one-step decisions against A2 (the preregistered gate, read once). It answers a different question and does not decide which arms run. |
+A2 combines duplicate and no-op filtering with a noise-aware one-step rule.
+Its estimated gain over default A0 was **−0.040 σ_node**, with an unadjusted 95%
+t interval of **[−0.183, +0.103]**. Holm rejected **zero of the eight**
+contrasts. There was no demonstrated A2 gain at these caps. The interval leaves
+room for gains and losses. Equivalence and the identity of the loop's
+bottleneck remain open. The independent audit limits the effect of repeatedly
+selecting on noisy search scores. Matched caps put the arms under the same
+resource limits, and the reported spend shows how they used those limits.
+[Released analysis][analysis] · [R1-D3A-READING-B][reading] · [Audit and budget motivation][canon]
 
-## 2. Revised outline with page targets
+Keep revision 7's routing to declared row 5 for every gate outcome, including
+a statistical STOP. Keep the declared manuscript row verbatim with the
+approved qualification and the estimate and interval first in the results
+prose. A later demonstrated learned gain over A2 is reported with its estimate
+and interval. The illustration at the first Holm step has 80% power at
+0.323 times the assumed common within-task SD of paired campaign differences,
+using the two-sided t reference. This is about 0.32 σ_node only when the assumed
+SD is 1 σ_node. [Frozen reading and assumptions][d3] · [R1-D3A-READING-B][reading] · [Manuscript reading table][setup]
 
-Pages are those of the draft build with the gate not passed (43 pages in total at `e360d425`; after the trim of 27 Nov the main text ends on page 8, which meets the target; the per-section "Draft pages" column below was measured before the trim at `6b72e27c`, about 8.7 pages; 23 Nov build: about 20 pages). The limit of the 2026 style is eight pages of main text.
+The offline gate asks whether a learned per-proposal forecast improves
+one-step decisions against A2 on logged proposals. D.3b asks whether deploying
+that forecast improves fresh-seed terminal gain. A3 and A5 enter D.3b from the
+frozen arms under every gate outcome, subject to D.3b's own launch conditions.
+Their results remain pending. [Signed gate preregistration][gate] · [PLAN §10][plan] · [D.3b draft authorization][d3b]
 
-| § | Section | Content | Draft pages | Target |
-|---|---|---|---|---|
-| — | Abstract | question, design, outcome, two results | 0.15 | 0.15 |
-| 1 | Introduction | the loop; two ways to lose budget; the question; the measurement; contributions in the order closed loop, gate, C1, theory | 1.0 | 0.9 |
-| 2 | Problem formulation | governed loop (E1, E2), observation model, the outcome Y, the priced objective, three levels of evidence | 0.9 | 0.8 |
-| 3 | The one-step rule and its scope | Proposition (one-step index), (NF), (NI), Theorem (reduction), why the campaign is measured | 1.1 | 1.0 |
-| 4 | Method | rule layer, forecast, rule, table of arms | 0.9 | 0.8 |
-| 5 | Experimental design | nodes, sweeps and audits; the closed loop; the offline gate; declared readings (table) | 1.6 | 1.5 |
-| 6 | Results | headline; decomposition table; learned arms; budget curve; gate table; agreement; control errors | 2.2 | 2.0 |
-| 7 | Related work | three paragraphs; full text in the appendix | 0.4 | 0.4 |
-| 8 | Limitations | closed loop, gate, theory, nodes and labels, open points | 0.45 | 0.4 |
-| | **Main text** | | **about 8.7** | **about 8.0** |
-| A–J | Appendix (as before) | deviations (now six tables), scope, further theory, proofs, further results, exams, compute, disclosures | | |
-| new | Design details | DAC mapping, proxy caveat, C1 definitions, node qualification, T1 node set and pilot, sweeps, audit protocol, arms, the gate in full, closed-loop design values, hardware and timing | | |
-| new | Theory moved from the main text | status note, remarks, selection bias of the record, (NF) conditions, failure examples, scope | | |
-| new | Full reports | C1 in full, the ladder and gate in full for both outcomes, secondary analyses | | |
-| new | Extended related work | the 23 Nov text | | |
+## 2. Manuscript locations
 
-The targets take about 0.2 page from §6 and about 0.5 page from the other sections, 0.05 to 0.1 page each. In §6:
-(1) the draft prints three candidate headline readings where the final build prints one (about 0.15 page); (2) the
-long placeholder notes become shorter prose. If more is needed: (3) the figure of the budget curve and the gate table
-can share one float; (4) the control-error subsection can shrink to three sentences. Elsewhere the saving is
-line-level tightening. None of this changes a claim.
+The main text leads with the campaign question and the measured D.3a contrasts,
+then presents the offline gate and the supporting C1 control-error analysis.
+Theory gives the one-step rule and its fixed-price scope. The appendices hold
+the detailed audit design, all arm tests and checkpoint denominators,
+deviations, and the proof-status record. [Manuscript main][paper] · [Main results][results] · [Appendix][appendix]
 
 ## 3. Claim-to-table sheet
 
-Evidence levels: **DEV** development (training and development instances; selects and calibrates; supports no claim),
-**GATE** the preregistered offline gate, **LOOP** the closed loop D.3, **LOG** logged sweeps scored against audits
-(C1), **PROOF** a mathematical statement. "Step" is the step of `canon/PAPER_B_PLAN.md` §4 whose completion fills the
-macros.
+### 3.1 Released D.3a outcomes
 
-### 3.1 Closed loop (headline; R1-ALIGN-OUTCOME)
+Each estimate and unadjusted 95% t interval below is in σ_node units, with
+126 paired instances on seven tasks and 119 degrees of freedom. Holm p values
+are rounded to three decimals. The audit seal verified 19,080 entries, and
+G7 validated 882 campaign outcomes from 49 admitted chunks. The released
+report records one analysis invocation. [Terminal audit][audit] · [G7 build and validation][g7] · [Analysis record and review][analysis-record] · [Released analysis][analysis]
 
-| # | Claim as the paper words it | Contrast | Table or figure | Level | Macros | Filled after |
-|---|---|---|---|---|---|---|
-| L1 | What the rule layer adds under the default keep rule | A0R − A0 | `tab:decomp` row 1; `tab:closed` | LOOP, confirmatory (D.3a family) | `\LoopDAZeroRvAZero`, `\LoopYAZero`, `\LoopYAZeroR` | step 9, D.3a (needs steps 6–8) |
-| L2 | What the one-step rule adds once the rule layer is in place | A2 − A0R | `tab:decomp` row 2 | LOOP, confirmatory (D.3a) | `\LoopDATwovAZeroR`; mean in `tab:closed`: `\LoopYATwo` | step 9, D.3a |
-| L3 | The one-step rule without the rule layer; both together | A1 − A0; A2 − A0 | `tab:decomp` rows 3–4 | LOOP, confirmatory (D.3a) | `\LoopDAOnevAZero`, `\LoopDATwovAZero`; mean in `tab:closed`: `\LoopYAOne` | step 9, D.3a |
-| L4 | What a learned forecast adds to the rule-based arm | A3 − A2; A5 − A2 (also A3 − A0, A5 − A0) | `tab:decomp` rows 5–6; `tab:closed` | LOOP, confirmatory (D.3b family) | `\LoopDAThreevATwo`, `\LoopDAFivevATwo`, `\LoopDAThreevAZero`, `\LoopDAFivevAZero`, `\LoopYAThree`, `\LoopYAFive` | step 9, D.3b (needs step 5's arms-frozen record; not the gate verdict) |
-| L5 | The two full forecasting arms against each other (model and input differ) | A5 − A3 | `tab:decomp` row 7 | LOOP, confirmatory (D.3b) | `\LoopDAFivevAThree` | step 9, D.3b |
-| L6 | Three rules from the literature at the same budget, charged for their runs | FIXR3, EGATE, LADDER − A0; LADDER − A2 | `tab:closed` | LOOP, confirmatory (D.3a) | `\LoopYFixR`, `\LoopYEGate`, `\LoopYLadder`, `\LoopDFixRvAZero`, `\LoopDEGatevAZero`, `\LoopDLaddervAZero`, `\LoopDLaddervATwo` | step 9, D.3a |
-| L7 | Where the gain comes from and what it costs | none (descriptive) | §6.1 prose (the macros); `fig:budget`, `tab:app-mech` (cells) | LOOP, descriptive (R1-D3-OUTCOMES2 (a)–(d)) | `\LoopRunsToMatch`, `\LoopDupShareAZero`, `\LoopRuleSkips`, `\LoopValueSkips` | step 9 and the Y(w) audits |
-| L8 | Classical configuration methods as the proposer | none (descriptive rows) | `tab:closed`, last block | LOOP, descriptive, optional | `\LoopYRandom`, `\LoopYSmac` | the HPO reference unit; enters only if complete (R1-STEP-ORDER (2)(c)) |
-| L9 | Code-level edits: A0, A2, A3, A5 on three T1 nodes | A2, A3, A5 against A0, paired, descriptive, no test | §6.1 prose (the macro); `tab:app-tone` | LOOP, descriptive, optional | `\LoopTOneSummary` | step 9, D.3c (needs step 4 for the labels, step 5 for the frozen A3 and A5, and its scoping memo, pre-declaration and authorisation note, R1-D3-ORDER) |
-| L10 | Decision-focused fine-tuning, only if it was trained after a gate that passes (R1-D3-MIN, unchanged) | A6 − A5 | appendix `app:closed`; no table shell and no macro yet | LOOP, D.3b family if A6 enters | none | step 9, D.3b, after A6's own frozen record |
-| L11 | Design values of the closed loop | — | §5.2 | committed design values, checked against the signed pre-declaration | `\LoopW`, `\LoopCalls`, `\LoopInstances`, `\LoopAuditK` | step 7 |
-| L0 | The headline sentence (one of five readings) | set by L3, L4 and G1 | §6 "Headline"; `tab:readings` | LOOP + GATE | `\LoopHeadline`; switches `\ifRuleGain`, `\ifLearnedGain`, `\ifGatePassed` | steps 5 and 9 |
+| ID | Contrast and question | Estimate [95% t interval] | Holm p | Manuscript |
+|---|---|---:|---:|---|
+| L1 | A0R − A0. What does filtering add under the default keep rule? | −0.007 [−0.075, +0.060] | 1.000 | `tab:decomp`, `tab:d3a-inference`, `tab:closed` |
+| L2 | A2 − A0R. What does the one-step policy add when filtering is in place? | −0.033 [−0.167, +0.101] | 1.000 | `tab:decomp`, `tab:d3a-inference` |
+| L3a | A1 − A0. What does the one-step policy add without filtering? | −0.078 [−0.224, +0.068] | 1.000 | `tab:decomp`, `tab:d3a-inference`, `tab:closed` |
+| L3b | A2 − A0. What do the two changes add together? | −0.040 [−0.183, +0.103] | 1.000 | `tab:decomp`, `tab:d3a-inference`, `tab:closed` |
+| L6a | FIXR3 − A0. What does fixed three-run verification add? | −0.268 [−0.474, −0.061] | 0.085 | `tab:d3a-inference`, `tab:closed` |
+| L6b | EGATE − A0. What does the sequential commit gate add? | −0.271 [−0.479, −0.064] | 0.085 | `tab:d3a-inference`, `tab:closed` |
+| L6c | LADDER − A0. What does the per-task margin rule add over the default loop? | +0.197 [−0.019, +0.413] | 0.398 | `tab:d3a-inference`, `tab:closed` |
+| L6d | LADDER − A2. How does the margin rule compare with the one-step policy and filtering? | +0.237 [−0.016, +0.491] | 0.398 | `tab:d3a-inference`, `tab:closed` |
 
-### 3.2 Offline gate (the one-step claim; R1-SWEEP2-PREREG, unchanged)
+L2 changes screening, keeping and available verification together. The
+decomposition leaves the interaction of filtering and the one-step policy
+outside the declared family. FIXR3 and EGATE have negative estimates and
+LADDER has positive estimates. The Holm decisions leave both harm and benefit
+unestablished for these comparisons. [Frozen contrast family][d3] · [Released analysis][analysis]
 
-| # | Claim | Contrast | Table or figure | Level | Macros | Filled after |
-|---|---|---|---|---|---|---|
-| G1 | A learned per-proposal forecast improves one-step decisions on logged proposals against A2 | A3 and A5 against A2: IQM of gap closed, PoI; Holm, one read | `tab:gate` (main); `tab:ladder` (appendix) | GATE, confirmatory | `\GateVerdict`, `\GatePassingArms`, `\GateHolmFirst`, `\GateIQMAThree`, `\GatePoIAThree`, `\GateIQMAFive`, `\GatePoIAFive`, `\GateReadDate`, `\GateEligibleNodes`, `\GateExcludedNodes`, `\GateDupLeftOut`, `\TOneNodesUsed` | step 5 (the one read) |
-| G2 | The ladder and the secondary analyses | none (descriptive) | `tab:ladder`, `tab:sens`, `tab:loso`, `tab:app-gate-nodes`, `tab:app-secondary`, `tab:app-lono`, `tab:app-sweep1` | GATE, descriptive | table cells (`\Cell`); also `fig:ladder` | step 10 (test release, post-freeze reads). `tab:app-secondary` still carries a placeholder on whether its test reads are inside the preregistered scope, and a TabPFN column whose information-matched form is cut (R1-SUBMISSION-CUTS); both are checked before the read |
-| G3 | If the gate does not pass: how far per-proposal thresholds spread around A2's | none (an estimate, not a bound on learning) | `tab:app-dispersion` | GATE, descriptive | `\DispBoundAThree`, `\DispBoundAFive` | step 10 |
-| G4 | The gate's power, as simulated | — | §5.3 | committed fact | `\GatePowerMain`, `\GatePowerSmallTOne`, `\GatePowerEffect` | filled |
-
-### 3.3 The two levels together
-
-| # | Claim | Contrast | Table | Level | Macros | Filled after |
-|---|---|---|---|---|---|---|
-| X1 | Whether the arms order the same way offline and in the loop | none (rank agreement) | §6.3 prose (the macro); `tab:app-agree` (cells) | GATE + LOOP, descriptive (R1-D3-OUTCOMES2 (e)) | `\LoopRankAgreement` | steps 9 and 10 |
-| X2 | Whether learning matters more with code-level edits | A5 − A3 and A5 − A2 by tier | `tab:app-tier` | GATE, descriptive (R1-D3-OUTCOMES2 (f)) | table cells | step 10 |
-
-### 3.4 Supporting evidence and theory
-
-| # | Claim | Table | Level | Macros | Filled after |
-|---|---|---|---|---|---|
-| C1 | Control errors of the default loop against audited increments: false keeps, missed keeps, record bias, wasted runs; two proposers. Supporting, not a first measurement (R1-C1-POSITION) | §6.4; `tab:c1`, `fig:c1`, `tab:app-dup` (appendix) | LOG, descriptive, definitions signed before any rate is computed (R1-POSTFREEZE-READS) | `\COneHeadline`, `\COneFalseKeepSOne/STwo`, `\COneFalseKeepRange`, `\COneMissedKeepSOne/STwo`, `\COneRecordBiasSOne/STwo`, `\COneWastedSOne/STwo`, `\COneDupSOne/STwo`; `\COneHeadline` is in the introduction and `\SweepTwoAuditCounts` in the design appendix | step 10; the partial form if the T0 test release row does not exist when the paper is assembled |
-| C1c | The audit can see a known effect (positive control) | `tab:app-controls` | accepted noise-floor runs, descriptive, optional (R1-CONTROLS-ROW; R1-STEP-ORDER (2)(c)) | `\COnePositiveControl` | merge of the reviewed controls unit |
-| T1 | The one-step rule under a run price | Proposition `prop:onestep` | PROOF (source author-checked; closed form AI-checked) | — | disclosure wording is the author's |
-| T2 | When the rule is optimal for the campaign | Theorem `thm:reduction` | PROOF (source author-checked) | — | one comparison of the manuscript wording with its source is still open |
-| T3 | Why the campaign is measured: reused incumbent score, ledger-reading proposer, hard budget | §3 scope; appendix: `prop:bias`, `prop:failures` | PROOF, in the appendix: `prop:bias` and `prop:failures`(a) AI-checked under R1-PROOF-POLICY; `prop:failures`(b) AI-checked as worded, with an author-checked source | `\CRNThresholdShiftDigits` | the T5 correction round on `main` |
-| D1 | Forecast skill that selected each learned arm | `tab:app-devskill` | DEV | table cells | step 5 (arms-frozen record) |
-| N1 | Noise floors and the screening funnel | appendix design details | committed records | `\NoiseFloorTable` | step 1 (expansion nodes; the eight nodes' floors are sealed) |
-
-Unused in the text after the restructure: `\ResultOfflineGate`, `\ResultNoiseFloor` (kept from the skeleton).
-
-Correction round, 26 Nov 2026: the eighteen MINOR findings and the notes of
-`docs/r1/reviews/PAPER_B_CLAIM_TABLE_SHEET_REVIEW_20261126.md` (ACCEPT WITH MINOR) are applied in this file.
-
-## 4. Arm contrasts and what each one identifies
-
-| Contrast | Identifies | Does not identify |
+| ID | Descriptive measurement and reading | Manuscript and published evidence |
 |---|---|---|
-| A0R − A0 | the rule layer (skip duplicates and detectable no-ops) under the default keep rule | anything about noise-aware decisions |
-| A2 − A0R | the one-step rule with one constant forecast per node, once duplicates are removed | which of the two thresholds acts. If the screen with a constant forecast makes no value skip at g = 0.1 σ_node (the proposal's §2 M2 reports this for the Track S pilot, R1-TRACKS-STOP4-END; engineering data, not a result), this is the keep threshold alone; the mechanism counts say so |
-| A3 − A2, A5 − A2 | a per-proposal forecast in place of the constant forecast, same rule and rule layer | the cause of a difference between A3 and A5 |
-| A5 − A3 | the difference between the two full forecasting arms | model family against input: A5 reads the proposal text (on T1 an excerpt of the diff) and A3 does not |
-| A1 − A0 | the one-step rule without de-duplication | — |
-| A2 − A0 | rule layer and one-step rule together. This contrast sets `\ifRuleGain` and so the headline reading | which of the two parts the gain comes from; that is A0R − A0 and A2 − A0R |
-| (A2 − A0R) − (A1 − A0) | the interaction of rule layer and one-step rule | **not a declared contrast.** The paper does not report it unless the pre-declaration adds it |
+| L7a | A2 used 26.67 calls and 19.84 charged runs per campaign on average. A0 used 20.28 calls and 20.00 charged runs. Five A2 campaigns ended at the call cap. | `tab:closed`, `tab:app-mech`. Use the released usage and compute fields. [Analysis][analysis] |
+| L7b | A2 logged 628 flagged duplicate proposals and executed zero flagged duplicates across 126 campaigns. A0, FIXR3 and EGATE duplicate counts are **unmeasured** because their paths omit the flags. Counts for A0R, A1, A2 and LADDER cover logged, featurized proposals. A rule skip can be a duplicate or a no-op. | `tab:app-mech`, including skips, keeps, distinct configurations and the last charged run with audited improvement. Carry the improving-keep coverage. [Mechanism coverage][mechanism] · [Analysis][analysis] |
+| L7c | At 5, 10, 15 and 20 charged runs, average audited gains over campaigns that reached each checkpoint, by arm and task. Carry counts, leave unreached values as `missing_w`, and leave a zero-coverage mean blank. At run 20, A2 reached 17/18 on Climate and 14/18 on Tabular MLP. FIXR3 reached 0/18 on every task. Runs-to-match uses the task's A0 mean at 20 and carries the incomplete flag. | `tab:budget`, `tab:runs-to-match`. These show progress under the deployed caps. [Revision 7 §7.5][d3] · [Mechanism coverage][mechanism] · [Analysis][analysis] |
+| L11 | D.3a used 18 paired instances per task and ten fresh terminal audit seeds, with caps of 20 runs and 80 calls per campaign. | Design and `tab:closed`. [Revision 7][d3] · [G7 validation][g7] |
+| L0 | Declared row 5 applies for D.3a. The signed reading B qualification limits the empirical claim to the measured estimates and intervals and the absence of a demonstrated A2 gain at these caps. | `tab:readings`, results headline. [R1-D3A-READING-B][reading] · [Released analysis][analysis] |
 
-## 5. For the author to confirm or decide
+### 3.2 Design, supporting records and theory
 
-Items 1, 2, 2a, 2b, 7 and 8 are settled by R1-D3-PREDECL-R4. Other items remain for review.
+| ID | Statement supported at this snapshot | Manuscript and published evidence |
+|---|---|---|
+| G4 | The preregistered simulation's mean two-arm power was 0.36 at a true gap closed of 0.3, with headroom of at least one node-noise SD and 9 T0 and 6 T1 test instances per task. The smaller T1 case was 0.26 with 3 T1 instances per task and the same T0 count. The calibration simulated the first Holm threshold. | Experimental design, `app:gate`. This is simulated design power. [Preregistration PRE-POWER][gate] |
+| C1c | The published optional T0 positive control resamples ten of the accepted thirty paired seeds for known single edits and reports detection under explicitly defined criteria. The negative-control no-op keep rates remain pending with C1. | `tab:app-controls`. [Positive control and criterion-specific results][control] · [PLAN §10][plan] |
+| N1 | The engineering G.4b pilot ran 126 of 180 proposals on the three pilot tasks. The design describes node qualification and the pinned noise scale used for standardization. The realized G.5 label and gate populations remain pending. | `app:nodes`, `app:design`. [G.4b pilot][pilot] · [Signed D.3 design and noise-source binding][d3] · [T1 release checklist][release] |
+| S13 | All 28 completed TASL-2 G.5 attempts in the audit, including Houseprice campaigns-wave2, held the GPU-slot lease and lacked the two required CPU-set leases. Records show no overlap among project G.5 attempts or with earlier expansion G.1b jobs. Other users' CPU activity is unknown. The author admitted these attempts with disclosure and required each TASL-2 G.5 job from 1 December at 15:31:58 UTC onward to hold the three leases throughout. | Deviations, `tab:dev-27nov`. The signed disposition follows the audit's interim hold. [Signed G.5 note][g5] · [S13 audit][s13] · [Signed S13 disposition][s13-row] |
+| T1 | At a fixed run price, keep when the posterior mean increment is positive and execute when the expected positive part exceeds the run charge. The source of parts (i)–(iii) is **author-checked**, with errata. The separating Gaussian formula is **AI-checked under R1-PROOF-POLICY**. | `prop:onestep`, its proof. [Proof crosswalk and source versions][theory] · [Proof policy][plan] |
+| T2 | Across a fixed proposal horizon at a fixed price, the one-step policy is campaign-optimal under a policy-independent joint law of proposals and trial outcomes (NF), the absence of additional information from past outcomes (NI), and the stated feasibility and scalar-observation conditions. The source is **author-checked**, with errata. | `thm:reduction`, its proof. [Proof crosswalk][theory] · [Proof policy][plan] |
+| T3 | Selected-incumbent score reuse violates the model's NF and NI conditions. A ledger-dependent proposer and hard caps also take the campaign outside the reduction's assumptions. The information example uses an **author-checked** source. The biased-record, shared-noise, feedback and other specified appendix source statements are **AI-checked under R1-PROOF-POLICY** as listed in the crosswalk. | Theory scope, `app:theory`, `app:proofs`. [Proof crosswalk][theory] · [Independent manuscript proof review][theory-review] |
 
-1. **Rule and learned gains.** In each two-sided family, Holm must reject a contrast with a positive estimate. Rule
-   gain uses A2 − A0. Learned gain uses A3 − A2 or A5 − A2.
-2. **The fifth reading.** The venue recommendation stays in the plan. The manuscript states that A2 showed no
-   demonstrated gain, reports any harm and gives any separate learned gain over A2 with its interval.
-2a. **Rule layer alone.** If A2 gains over A0 and A0R gains over A0, with no favourable rejection of A2 − A0R,
-   the manuscript credits de-duplication and states that the one-step rule adds no demonstrated gain.
-2b. **Statistical gate STOP.** The manuscript records the reason without a gate verdict and reads the closed-loop
-   contrasts on their own.
-3. **The contribution order and wording** in the introduction (the order follows R1-ALIGN-OUTCOME; only the wording
-   is open): closed-loop decomposition; offline test of the
-   one-step claim; control errors as supporting evidence; the rule and its scope.
-4. **The abstract** (drafted; it was a placeholder before) and the **title** (27 Nov: option 1 is set in `main.tex`, on the coordinator's record that the author chose it). Options, in `main.tex` as a comment:
-   (1) *Which Control Decisions Pay? A Matched-Budget Decomposition of a Governed Autoresearch Loop*;
-   (2) *What Noise-Aware Control Buys an Autoresearch Loop at a Fixed Budget*;
-   (3) *De-duplication, Noise-Aware Keeps and Learned Forecasts: Auditing the Control of Autoresearch Loops*;
-   (4) the present title. Recommendation: (1), since the present title names the framing and not the question.
-5. **The section title "The One-Step Rule and Its Scope"** and the move of the selection-bias proposition and the
-   failure examples to the appendix. The main text keeps two statements, both with an author-checked source.
-6. **How the proof status is disclosed** (R1-PROOF-POLICY fixes what must be said; the wording is open; the note is now at the start of the theory appendix).
-7. **Offline–online agreement.** Per node for A2, A3 and A5. A0 and A1 can join if the post-freeze test rows exist.
-8. **D.3 design sensitivity.** Appendix design details give the detectable differences at the first Holm step under
-   the signed design assumptions.
-9. **The disclosure row on incidental terminal output from sealed files** (R1-P4-TESTPLAN-DECISIONS, P4-INCID A) is
-   worded from the runner report. That it is cited is decided (P4-INCID A); confirm the wording.
-10. **Committed facts used in the text:** 3,274 duplicates among 4,999 replayed proposals of sweep 1 (introduction),
-    and the T1 pilot's 126 of 180 proposals run, 0.62 to 0.82 per node (appendix; an engineering pilot, cited as a
-    pilot). Confirm that the pilot may be quoted. External-source audit (writer/20261127-01, R1-C1-POSITION):
+The proof status applies to the named source versions. The independent 1 December
+review accepted the reviewed manuscript draft with minors, and the revised
+crosswalk records the fixes. The coordinator's exact derivation/edge-case
+record and the author's disclosure wording remain to be reflected in the
+crosswalk and manuscript. [Crosswalk status and pins][theory] · [Proof policy][plan]
 
-    | Figure in the earlier draft | Primary source inspected | Disposition |
-    |---|---|---|
-    | 49.9% of exact-neutral candidates kept | [Jalaian and Dasari, NeurIPS workshop abstract](https://neurips.cc/virtual/2026/156529). The abstract attributes the rate to best-of-one replay on repeated runs of a distillation and quantisation pipeline. | Removed from the introduction and related-work appendix. [OpenReview PDF](https://openreview.net/pdf?id=ST7MiylIdO) returned a verification challenge; a PDF page and sentence could not be verified. |
-    | 2.7 times the meaningful-effect threshold | [Grover, NeurIPS workshop abstract](https://neurips.cc/virtual/2026/157611). The ratio refers to the expected apparent gain from selecting the best of 32 nanoGPT runs. | Removed from both sections. [OpenReview PDF](https://openreview.net/pdf?id=x3lY2QO0Xe) returned a verification challenge; a PDF page and sentence could not be verified. |
+### 3.3 Pending conclusions and their evidence
 
-    The manuscript retains qualitative findings supported by the abstracts. The bibliography gives the author names from the same event pages.
+| ID | Question or disclosure | Result | What must arrive before filling it | Manuscript |
+|---|---|---|---|---|
+| N2 | Realized G.5 label scope, eligible T1 set and release coverage | **Pending** | Main and four addendum seals plus verified node/run receipts, P11 C15 assembly and release coverage, frozen tails binding, reviewed package, signed train/dev release and receipt. The two 1GC addenda have a separate descriptive lane. [T1 checklist][release] | `app:nodes`, `\TOneNodesUsed` and gate eligibility fields |
+| D1 | Frozen forecasts and development skill used to select each learned arm | **Pending** | Train/dev receipt, reviewed A3 fit/selection/calibration and P.4 phase 2 for A5, then the published arms-frozen record. [T1 checklist][release] · [PLAN §10][plan] | `tab:app-devskill`, arm and fold bindings |
+| C1 | False keeps, missed keeps, record bias and wasted runs in the default loop | **Pending** | Frozen operational definitions and reviewed label-free chain check, then the separately authorized T0 read. At assembly use the declared partial train/dev label-seed form only if its fallback applies. [PLAN §10, R1-POSTFREEZE-READS and R1-STEP-ORDER][plan] | `tab:c1`, `fig:c1`, `tab:app-dup`, `\COneHeadline` and C1 macros |
+| C1d | Sweep 2 audit eligibility, duplicate and no-op counts | **Pending** | Authorized published aggregate with the applicable audited population and accounting. [PLAN §10][plan] | `\SweepTwoAuditCounts`, `tab:app-dup` |
+| G1 | Offline one-step improvement, A3/A5 versus A2 at run price 0.1 σ_node | **Pending** | Arms freeze, recorded proof checks, explicit test/evaluation release and the sole authorized gate read. Fill IQM gap closed, PoI, Holm-ranked bounds and decision, eligible sets and any STOP from its reviewed output. [Preregistration][gate] · [PLAN §10][plan] | `tab:gate`, `tab:ladder`, gate outcome/STOP and scope macros |
+| G2–G3 | Gate ladder, node and fold results, descriptive intervals, and the threshold dispersion estimate | **Pending** | Authorized post-freeze read with the bound secondary and fold arms and each row's permitted scope. For dispersion, use the authorized label-free computation on the named split after test release. [PLAN §10, R1-POSTFREEZE-READS][plan] · [Preregistration][gate] | `tab:ladder`, `tab:sens`, `tab:loso`, `tab:app-gate-nodes`, `tab:app-secondary`, `tab:app-lono`, `tab:app-sweep1`, `tab:app-dispersion` |
+| L4–L5 | Deployed learned arms A3/A5 versus A2 and A0, and A5 versus A3 | **Pending** | Frozen A3 and A5; reviewed same-job smoke; separately signed D.3b launch; reviewed paired campaigns, terminal audits and analysis under the declared caps. A5 versus A3 compares the full arms, including their different inputs. [Revision 7][d3] · [D.3b draft authorization][d3b] · [PLAN §10, R1-D3B-UNCONDITIONAL][plan] | `tab:decomp`, `tab:closed`, learned-arm checkpoint and mechanism cells, `\LoopHeadline` |
+| L10 | Conditional A6 versus A5 | **Pending** | A passing gate, A6's own approval and frozen arm, inclusion under signed D.3b authority, and released audited contrast. [Revision 7][d3] · [PLAN §10][plan] | `app:closed` and a conditional results row if entered |
+| X1 | Offline–online rank agreement for A2, A3 and A5 | **Pending** | Authorized per-node offline utility and the D.3a/D.3b audited per-arm means for the shared eligible tasks. Carry where Kendall τ-b is defined. [Revision 7 §7.5(e)][d3] | `tab:app-agree`, `\LoopRankAgreement` |
+| X2 | A5 versus A3 and A2 by edit tier | **Pending** | Released preregistered offline per-task and per-tier tables. [Revision 7 §7.5(f)][d3] · [Preregistration][gate] | `tab:app-tier` |
+| L9 | Descriptive closed loop on CIFAR-10, Fashion-MNIST and MinAtar Breakout | **Pending** | Completed G.5, frozen arms, sidecar smoke, D.3c's own signed declaration and launch, and released fresh-seed paired outcomes on disjoint T1 instances. [PLAN §10, R1-D3-ORDER][plan] · [D.3c draft][d3c] | `tab:app-tone`, `\LoopTOneSummary` |
+| L8 | Descriptive random search and SMAC3 in place of the manager on T0 | **Pending** | Signed HPO-REF launch, reviewed execution and terminal audits under the matched worker-run cap, and released outcomes. [Revision 7][d3] · [HPO-REF implementation record][hpo] · [PLAN §10][plan] | `tab:closed`, `\LoopYRandom`, `\LoopYSmac` |
 
-### Decisions of 27 November
+The theory and anonymous-overlap disclosure wording remains with the author.
+Open manuscript placeholders stay in the two gate drafts. D.3c, HPO-REF and the
+optional controls enter when complete and reviewed at assembly. The required
+submission work proceeds on its own dependencies. [PLAN §10, R1-STEP-ORDER][plan] · [Manuscript placeholder macros][numbers]
 
-- R1-D3-PREDECL-R4 resolves items 1, 2a, 2b, 7 and 8 above. Revision 4 §7.4 defines favourable rejections, attribution to the rule layer, and a statistical gate STOP. A learned gain in row 5 is reported with its interval. An unfavourable rejection is reported as harm. The matching method and reading templates are in papers/r1. The sensitivity figures (0.319 and 0.304 times the assumed within-node standard deviation of the paired difference) describe the design at Holm's first step with 80% power.
-- R1-G5-S9 separates the MLGym expansion tasks in the arms and gate from the separately reported 1GC tasks. R1-G5-TAILS and R1-G5-P11 set the pre-label tail choices and the timing of host checks. R1-D3-VERIFY-SEED requires a disjoint verify-seed block. Realised populations, effect sizes and the frozen-declaration bindings remain open.
-
-## 6. For the design agent and the coordinator
-
-- The author settled the contrast families, readings, reference-rule settings, repeat charging and detectable
-  difference in revision 4. The frozen pre-declaration and bindings are still pending.
-- The outcome-table unit of the D.3 chain should write the macros of §3.1 by name into `generated/numbers.tex`, block (b2).
-- If the screening measurement adds a further rule arm (the "seventh" of R1-D3-CHOICES (1); the eighth since A0R), `tab:arms`, `tab:closed`, the family in
-  §3.1 and this sheet change together.
+[paper]: https://github.com/dowlingwong/paper_B_manuscript/tree/d9d31727e8dac6396d5bf9c13b2324ec5c984bc8
+[setup]: https://github.com/dowlingwong/paper_B_manuscript/blob/d9d31727e8dac6396d5bf9c13b2324ec5c984bc8/sections/setup.tex
+[results]: https://github.com/dowlingwong/paper_B_manuscript/blob/d9d31727e8dac6396d5bf9c13b2324ec5c984bc8/sections/results.tex
+[appendix]: https://github.com/dowlingwong/paper_B_manuscript/blob/d9d31727e8dac6396d5bf9c13b2324ec5c984bc8/sections/appendix.tex
+[numbers]: https://github.com/dowlingwong/paper_B_manuscript/blob/d9d31727e8dac6396d5bf9c13b2324ec5c984bc8/generated/numbers.tex
+[plan]: ../PLAN.md#10-open-decisions
+[reading]: https://github.com/dowlingwong/Agent_paper_B/blob/aeb0ee486f3cfff4e8c901e988b0e9b546f8a3a3/docs/r1/PLAN.md#L1844
+[s13-row]: https://github.com/dowlingwong/Agent_paper_B/blob/aeb0ee486f3cfff4e8c901e988b0e9b546f8a3a3/docs/r1/PLAN.md#L1849
+[canon]: ../../../canon/PAPER_B_PLAN.md#selection-bias-and-budget-accounting
+[d3]: ../authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md#7-outcome-audit-and-contrasts
+[audit]: ../reports/d3a_terminal_audit_20261201/RECORD.md
+[g7]: ../reports/d3a_g7_20261201/RECORD.md
+[analysis-record]: ../reports/d3a_analysis_20261201/RECORD.md
+[analysis]: ../reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[mechanism]: ../reports/D3A_MECHANISM_COVERAGE_20261201.md
+[g5]: ../authorizations/c3_t1_labels_20261128.md
+[s13]: ../reports/g5_s13_locks_20261201/RECORD.md
+[release]: T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md
+[gate]: ../authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md
+[control]: ../reports/CONTROLS_POSITIVE_20261123.md
+[pilot]: ../reports/tasl_chain_20261122/G4B_TASL_PILOT_RESULT_20261125.md
+[theory]: PAPER_B_THEORY_PROOF_CROSSWALK_20261201.md
+[theory-review]: ../reviews/PAPER_B_THEORY_CROSSWALK_REVIEW_20261201.md
+[d3b]: ../authorizations/D3B_AUTHORIZATION_DRAFT_20261130.md
+[d3c]: ../authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+[hpo]: ../reports/d3_hpo_ref_20261127/D3_HPO_REF_20261127.md
