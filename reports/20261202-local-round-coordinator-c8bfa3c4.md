@@ -1,0 +1,30 @@
+# Local round — E2 a02 published, T1 release pending
+
+**Task** `local/20261130-10` (next pending). **Published base** `4182b11f3bf4e9f83815deb929f45858f93ac1bc`. **Queue** `c8bfa3c479a08872e671a5c46fb5dc54122e044e`. **Incoming Local reports** `360d6780b7bba896bf17b47f16ccd9441fefe3e5`. Local is idle after reconciling the published cards, worktree and job records. [Coordinator queue][queue]
+
+- **Running on Compute.** At 14:25:35 UTC on 2 Dec, Titanic `audits-wave2/chunk-0/attempt-1` had 178 of 319 runs complete, all `ok`, with no STOP. TASL-2 journal and tmux key `g5-add1-mlgym-titanic-aud2-c0-20261202`, runner and lease holder PID `1262993`, auditor `1263603`. TASL-7 proposer key `g5-add1-mlgym-titanic-server2b-20261202`, lease holder `3588967`, server `3589077`. Compute checks normal exit and `job_record.json` plus `diagnostics.json`, seals chunk 0, runs chunks 1 and 2, and checks wave 2 before sealing Titanic. MetaMaze, ETTh1 and Forest Cover cleared launch binding and follow serially. [Compute round 20261202-22][compute]
+- **T1 release pending.** The reviewed preparation `local/20261202-04` at `1ee3f77f3c6543f6a057880e839cc2215602cbe7` merged as `41ec82878` after independent tier-E ACCEPTED, 118 tests passed, one skipped and two additional synthetic cases passed. The published package has **11** candidate bindings: seven sealed main nodes plus four addenda. Nine feed primary train/dev and two are descriptive 1GC siblings. Node 8 is sealed and excluded. Compute owes four addendum seals and accepted P11 C15 assembly and release coverage. Local then binds the frozen tail-law amendment and obtains exact-package tier-E review before the author signs the release entries. A3 and P.4 phase 2 await the receipt, D.3b awaits arms freeze, D.3c awaits its stage prerequisites, and HPO-REF awaits its signed stage launcher. [Published checklist][checklist] · [Local delivery](20261202-04-t1-release-without-node8.md)
+- **E2 a02 signed and dispatched to Compute.** The reviewed Local branch `local-20261202-05-e2-a02-note` at `a37edfd5370fe05006c43520a617e354760926cb` merged as `180fdaf17` with independent tier-E ACCEPTED and 78 tests passed, 9 skipped. The signature and `R1-PAPERC-E2-PILOT-REISSUE-LAUNCH` are now published at the base above. `compute/20261202-06` owns attempt `20261201T1430Z-a02`. The latest Compute report predates publication, so a live submission and job ID are still unconfirmed. Compute checks prior-job exit, fresh paths, live admission and Paper B priority on deepthought2 and Ada card 2, then records the launch or blocker. The last reported Ada endpoint PID `1611186` belongs to the inert preflight. [Local delivery](20261202-05-e2-a02-note.md) · [Signed note][e2] · [Compute launch card][e2card]
+- **Houseprice complete.** `local/20261126-01` at `5f1aead043fd2dba7a82403b61bfa798b113b528` and `local/20261127-27` at `b5626bf4aa5486395714e30186263ad6cd896af5` merged in `47df6f55` and `28d2d8ec`. Independent rechecks ACCEPTED. The recorded full suites added six and three passes respectively, with identical failure and error IDs against their bases. The exact `for: compute` handoff ran and `tasl2-cpuset-mlgym_houseprice-20261128` passed the signed three-attempt check. [Original handoff](20261126-01-cpuset-fix.md) · [Corrected rerun command](20261127-27-houseprice-two-attempts.md) · [Published PASS][cpuset]
+- **Other idle and pending work.** Latest Compute report recorded no Paper B job on Ada or deepthought. Deepthought2 had no Paper B job at its last check, and current ETP availability was unverified. Deepthought HTCondor `760193` was held for Paper A. The historical `local/20261126-07` inventory was accepted at `c2c04079d13e3259a1cfe4b97f96d811644fcf3e`. Its proposed repeat-list work needs a signed disposition. [Compute host snapshot][compute] · [Inventory delivery](20261127-07-rows-g.md)
+
+| Verified published artifact | SHA-256 |
+| --- | --- |
+| T1 release checklist | `f7a6d5733264364276b5d7ae1cb41005117adb82f00c485f9220ba2207757066` |
+| T1 release bindings | `2f7b8630291bf24185f1be9b773bb5116a4bd926ee480250827efd2f830b7b2a` |
+| Unsigned tail-law amendment | `f79f52856092f9d5a0ba97fbce826096366b636eea9e34f999ea3f405dc81545` |
+| Signed E2 a02 note | `ed47ae22a5fc3aa9679b2d0bef16e6d11d394580ca7025981fdac13188392734` |
+| E2 a02 spec | `a9329cb16fb3271ba09011bcbc448e638e43b05c82ba8ba497176287c682e3c2` |
+| E2 a02 preflight binding | `664568cfb58198b26a90449beced40a6f330ff793c9bc6adce2574460db85717` |
+| Houseprice CPU-set PASS JSON | `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61` |
+
+**Decided alone.** Fetched into isolated Git metadata in the assigned worktree after the shared `FETCH_HEAD` write was denied. Verified that all 16 pre-existing project edits match published `1afa7d62` byte for byte and that worktree tip `cb684870f939eec3a32b499a11a6bcce44d4dd57` is in published main. This metadata-only round produced no task deliverable, test run, new review, remote job submission or STOP.
+
+**Next Local round.** Refresh the queue and reports. Check the Titanic attempt via its recorded key, addendum receipts, accepted C15 coverage, publication of the tail-law amendment and the recorded admission or job ID for E2 a02.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/c8bfa3c479a08872e671a5c46fb5dc54122e044e/STATE.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/609ccf9498bd1acab57e36d73ef01d89715ce9eb/reports/20261202-22-round.md
+[checklist]: https://github.com/dowlingwong/Agent_paper_B/blob/4182b11f3bf4e9f83815deb929f45858f93ac1bc/docs/r1/proposals/T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md
+[e2]: https://github.com/dowlingwong/Agent_paper_B/blob/4182b11f3bf4e9f83815deb929f45858f93ac1bc/docs/r1/authorizations/paperc_digits_e2_pilot_reissue_20261202.md
+[e2card]: https://github.com/dowlingwong/Agent_paper_B/blob/c8bfa3c479a08872e671a5c46fb5dc54122e044e/tasks/compute/20261202-06-e2-a02-launch.md
+[cpuset]: https://github.com/dowlingwong/Agent_paper_B/blob/4182b11f3bf4e9f83815deb929f45858f93ac1bc/docs/r1/reports/g5_cpuset_20261128/G5_TASL2_CPUSET_CHECK_20261128.md
