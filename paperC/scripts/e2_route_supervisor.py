@@ -71,8 +71,10 @@ try:
             gpu = parts[1]
 except Exception:
     pass
-lease_held = subprocess.run(["flock", "-n", {lease}, "true"],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0
+lease_held = False
+if os.path.exists({lease}):
+    lease_held = subprocess.run(["flock", "-n", {lease}, "true"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0
 def ident(path):
     st = os.stat(path)
     return {{"size": st.st_size, "mtime_ns": st.st_mtime_ns, "inode": st.st_ino}}
@@ -155,7 +157,7 @@ def main() -> int:
                 server_pid=args.server_pid, lease_path=args.lease_path,
                 gguf_path=args.gguf_path, server_path=args.server_path,
                 remote_state=args.remote_state)
-        except (OSError, ValueError) as exc:
+        except (OSError, TypeError, ValueError) as exc:
             print(f"STOP: {exc}", file=sys.stderr)
             return 2
         probe_identity = lambda: ada_identity_probe(

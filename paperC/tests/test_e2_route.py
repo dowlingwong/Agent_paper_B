@@ -448,6 +448,17 @@ def test_lease_loss_during_a_failing_hold_revokes_immediately(tmp_path):
     assert "lease" in receipts[-1]["route_reason"]
 
 
+def test_dead_proposer_during_a_failing_hold_revokes_immediately(tmp_path):
+    def attest():
+        raise R.RouteError("bound proposer is not running")
+
+    got, receipts, _ = watcher(tmp_path, bad, attest=attest)
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["revocation_kind"] == "resource"
+    assert "not running" in receipts[-1]["route_reason"]
+    assert sum(1 for r in receipts if r["route_state"] == "hold") == 1
+
+
 def test_identity_change_during_a_failing_hold_revokes_protocol(tmp_path):
     def attest():
         raise R.ProtocolRouteError("proposer start identity changed")
@@ -593,3 +604,89 @@ def test_watcher_receipt_start_ticks_match_the_runner_parse(tmp_path):
     raw = (proc / str(receipt["watcher_pid"]) / "stat").read_text()
     _state, *fields = raw.rsplit(")", 1)[1].split()
     assert receipt["watcher_start_ticks"] == int(fields[18])
+
+
+def test_supervisor_dead_or_zombie_proposer_is_a_resource_stop(tmp_path):
+    clock = Clock()
+    for state in ("X", "Z", "T"):
+        current = {"server_pid": 3885947, "server_process_started": None,
+                   "server_state": state, "gpu_uuid": "GPU-fixture",
+                   "lease_held": True}
+        supervisor = R.HopSupervisor(
+            local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+            local_probe=lambda: None, remote_probe=lambda: None,
+            state_path=tmp_path / f"supervisor-{state}.json", max_checks=1,
+            monotonic=clock.monotonic, sleep=clock.sleep,
+            spawn=lambda _cmd: FakeChild(9000, alive=True),
+            identity_probe=lambda current=current: current,
+            expected_identity={"server_pid": 3885947,
+                               "server_process_started": 525041780,
+                               "lease_path": "/lease"})
+        assert supervisor.run() == 3
+        value = json.loads((tmp_path / f"supervisor-{state}.json").read_text())
+        assert value["state"] == "revoked"
+        assert value["revocation_kind"] == "resource"
+        assert "not running" in value["reason"]
+
+
+def test_supervisor_lease_loss_is_a_resource_stop(tmp_path):
+    clock = Clock()
+    current = {"server_pid": 3885947, "server_process_started": 525041780,
+               "server_state": "S", "gpu_uuid": "GPU-fixture", "lease_held": False}
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=lambda: None, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json", max_checks=1,
+        monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda _cmd: FakeChild(9100, alive=True),
+        identity_probe=lambda: current,
+        expected_identity={"server_pid": 3885947,
+                           "server_process_started": 525041780,
+                           "lease_path": "/lease"})
+    assert supervisor.run() == 3
+    value = json.loads((tmp_path / "supervisor.json").read_text())
+    assert value["revocation_kind"] == "resource"
+    assert "lease" in value["reason"]
+
+
+def test_resolver_rejects_a_malformed_pid_type():
+    with pytest.raises(ValueError, match="not an integer"):
+        R.resolve_supervisor_identity(
+            {"server_pid": {"bad": 1}, "server_process_started": 2})
+
+
+def test_supervisor_nan_checked_unix_is_a_resource_failure(tmp_path):
+    import time
+    state = tmp_path / "supervisor.json"
+    R.atomic_json(state, {"state": "ready", "identity_ok": True,
+                          "checked_unix": float("nan"),
+                          "server_pid": 1, "server_process_started": 2})
+    identity = {"attempt_id": "20261201T1430Z-a02", "server_host": "ucrtasl",
+                "server_pid": 1, "server_process_started": 2,
+                "supervisor_state_path": str(state)}
+    receipts = []
+    got = R.RouteWatcher(tmp_path / "admission.json", identity,
+                         base_url="http://127.0.0.1:18095/v1", probe=ok,
+                         publish=receipts.append, proc_root=tmp_path / "proc")
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["revocation_kind"] == "resource"
+
+
+def test_publish_failure_preserves_a_protocol_revocation(tmp_path):
+    clock = Clock()
+
+    def refuse(_value):
+        raise TimeoutError("ssh to deepthought2 timed out")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=lambda: None, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json", max_checks=1,
+        monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda _cmd: FakeChild(9200, alive=True),
+        remote_publish=refuse)
+    supervisor.publish(R.REVOKED, "identity changed", kind=R.PROTOCOL)
+    assert supervisor.publish_failed is True
+    value = json.loads((tmp_path / "supervisor.json").read_text())
+    assert value["state"] == "revoked"
+    assert value["revocation_kind"] == "protocol"

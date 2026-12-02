@@ -29,6 +29,7 @@ CLI wrappers are ``paperC/scripts/e2_route_watch.py`` and
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -237,9 +238,13 @@ def resolve_supervisor_identity(identity: dict, *, server_pid: int | None = None
     started = start_ticks(identity.get("server_process_started"))
     if started is None:
         raise ValueError("identity has no usable start-tick field")
+    try:
+        pid = int(pid)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("server_pid is not an integer") from exc
     resolved = dict(identity)
     resolved.update({
-        "server_pid": int(pid),
+        "server_pid": pid,
         "server_process_started": started,
         "lease_path": lease_path or identity.get("lease_path") or SUPERVISOR_DEFAULT_LEASE,
         "gguf_path": gguf_path or identity.get("gguf_path") or SUPERVISOR_DEFAULT_GGUF,
@@ -329,6 +334,8 @@ class RouteWatcher:
             checked = float(value.get("checked_unix"))
         except (TypeError, ValueError) as exc:
             raise RouteError("route supervisor state is malformed") from exc
+        if not math.isfinite(checked):
+            raise RouteError("route supervisor state is malformed")
         age = abs(time.time() - checked)
         if age > SUPERVISOR_MAX_AGE_S:
             raise RouteError("route supervisor state is stale")
@@ -402,6 +409,10 @@ class RouteWatcher:
         "roster lock is not held",
         "affinity differs",
         "load ceiling exceeded",
+        "bound proposer is not running",
+        "route supervisor is not ready",
+        "route did not recover",
+        "supervisor state publish failed",
     )
 
     def _attest_during_hold(self) -> str | None:
@@ -576,7 +587,13 @@ class HopSupervisor:
             self.identity = {}
             return False, f"proposer identity probe failed: {exc}", RESOURCE
         self.identity = dict(current)
+        if current.get("server_state") in ("X", "Z", "T", "t"):
+            return False, "bound proposer is not running", RESOURCE
+        if start_ticks(current.get("server_process_started")) is None:
+            return False, "bound proposer is not running", RESOURCE
         expected = self.expected_identity
+        if expected.get("lease_path") and current.get("lease_held") is False:
+            return False, "proposer GPU lease is not held", RESOURCE
         for key in self.IDENTITY_COMPARE:
             if key not in expected:
                 continue
@@ -614,7 +631,7 @@ class HopSupervisor:
                 self.route_ok = False
                 atomic_json(self.state_path, {
                     **value, "state": REVOKED, "identity_ok": False,
-                    "revocation_kind": RESOURCE,
+                    "revocation_kind": kind or RESOURCE,
                     "reason": f"supervisor state publish failed: {type(exc).__name__}",
                 })
                 self.stop_all()
