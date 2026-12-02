@@ -439,6 +439,48 @@ def test_supervisor_restarts_only_the_stale_local_leg(tmp_path):
     assert state["state"] == "ready"
 
 
+def test_local_restart_does_not_tear_down_a_live_reverse_hop(tmp_path):
+    """A reverse probe that fails while the local listener comes back is retried."""
+    clock = Clock()
+    spawned = []
+    state = {"local_calls": 0, "local_spawns": 0, "restarted": False,
+             "remote_failures": 0}
+
+    def spawn(cmd):
+        hop = cmd[1]
+        if hop == "local":
+            state["local_spawns"] += 1
+            if state["local_spawns"] == 2:
+                state["restarted"] = True
+        spawned.append(hop)
+        return FakeChild(3000 + len(spawned), alive=True)
+
+    def local_probe():
+        state["local_calls"] += 1
+        if state["local_calls"] == 2:  # the forward goes stale after the initial check
+            raise R.RouteError("local forward stale")
+
+    def remote_probe():
+        if state["restarted"] and state["remote_failures"] < 2:
+            state["remote_failures"] += 1
+            raise R.RouteError("reverse probe has not recovered yet")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=local_probe, remote_probe=remote_probe,
+        state_path=tmp_path / "supervisor.json",
+        restart_delay_s=1, check_interval_s=1, deadline_s=20, max_checks=2,
+        monotonic=clock.monotonic, sleep=clock.sleep, spawn=spawn)
+
+    assert supervisor.run() == 0
+    # Only the local hop is restarted; the live reverse hop is retried, not
+    # torn down and made to rebind its remote listener.
+    assert spawned == ["local", "remote", "local"]
+    assert state["remote_failures"] == 2
+    value = json.loads((tmp_path / "supervisor.json").read_text())
+    assert value["state"] == "ready"
+
+
 def test_supervisor_restarts_only_the_stale_remote_leg(tmp_path):
     """A healthy local leg is never torn down to repair the reverse leg."""
     clock = Clock()

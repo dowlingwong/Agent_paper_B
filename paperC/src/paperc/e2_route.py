@@ -566,6 +566,10 @@ class HopSupervisor:
         self.route_ok = False
         self.publish_failed = False
         self.identity = {}
+        # After a local restart the restored local listener needs a moment
+        # before the live reverse hop can carry a probe again.  Do not tear
+        # that hop down inside this grace; restart it only if it still fails.
+        self.local_restart_grace_until = 0.0
 
     def start(self, hop: str):
         child = self.spawn(self.commands[hop])
@@ -703,10 +707,21 @@ class HopSupervisor:
         return status
 
     def restart_target(self, status: dict[str, bool]) -> list[str]:
-        """Restart only the leg that is down, local before remote."""
+        """Restart only the leg that is down, local before remote.
+
+        A live reverse hop whose probe fails just after the local leg was
+        restarted is normally waiting for the restored local listener.  Its
+        probe failure is not evidence that the reverse hop is stale, and
+        tearing it down makes its replacement rebind the remote listener
+        against a peer that has not released it yet.  Allow a short grace,
+        then restart the reverse leg only if it is still failing (or its
+        child has exited).
+        """
         if not status.get("local", False):
             return ["local"]
         if not status.get("remote", False):
+            if self.alive("remote") and self.monotonic() < self.local_restart_grace_until:
+                return []
             return ["remote"]
         return []
 
@@ -747,6 +762,13 @@ class HopSupervisor:
                 self.stop_all()
                 return 3
             status = self.leg_status()
+            now = self.monotonic()
+            if failure_started is not None and now - failure_started >= self.deadline_s:
+                # Probe time counts against the 20 s deadline too; a slow
+                # successful leg_status() must not publish a late ready.
+                self.publish(REVOKED, "route did not recover within 20 s", kind=RESOURCE)
+                self.stop_all()
+                return 3
             if all(status.values()):
                 if not self.route_ok:
                     self.route_ok = True
@@ -768,6 +790,10 @@ class HopSupervisor:
                 for hop in restart:
                     self.stop(hop)
                     self.start(hop)
+                if "local" in restart:
+                    self.local_restart_grace_until = (
+                        self.monotonic()
+                        + max(4.0, self.settle_s + self.check_interval_s))
                 remaining = self.deadline_s - (self.monotonic() - failure_started)
                 window = max(0.1, min(8.0, remaining))
                 if self.verify_with_retry(deadline_s=window):
