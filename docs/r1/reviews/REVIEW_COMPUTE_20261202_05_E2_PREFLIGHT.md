@@ -239,3 +239,37 @@ read-only `ls`/`stat`/`ps`/`pgrep`/`tmux list-sessions`/`sha256sum`/`cat` of met
 git inspection. The record branch `compute-20261202-05-e2-preflight-a54` was not modified. The only
 file added by this review is this review on
 `compute-20261202-05-e2-preflight-a54-review`.
+
+## Corrections verification (F1–F5)
+
+**Corrected record tip verified:** `7f92f5524f48d3f9d5b5ed1c4a7195824ec6850b`
+(`compute/20261202-05: apply the E2 preflight record review minors F1-F5`). The commit changes only
+`E2_ROUTE_PREFLIGHT_A54_20261202.md`; the committed JSON at the corrected tip still hashes to
+`14ee4c2fcc94398346877dafa4c081051e7e56932bbf642dcf98e8470ed21d00`, and the re-read remote receipts/
+states are unchanged: admission brief `868402…0203`, persist `139bec…d862`, supervisor brief
+`53802b1b…4b05`, persist `bb562624…7cfa`; identities `56d996…32c2` / `92c474…803c`.
+
+**Evidence verdict:** unchanged. The record's PASS and no-charge/no-call claims remain supported by the
+same raw evidence. The corrections are accurate; no correction is wrong and no new finding arises.
+
+- **F1 — Corrected.** The record now states `injection_started` `07:57:07.958Z`, the kill-loop end at
+  `07:57:12.99`, the 20.49 s injection-start-to-watcher-ready interval (`07:57:28.447Z`), the supervisor
+  state `ready` at `07:57:22.089Z` (14.1 s), the ~10 s effective watcher clear window and the narrow
+  margin. This matches `result.json`, `transcript.log` and the supervision rows.
+- **F2 — Corrected.** The record now gives the supervisor reason as `route did not recover within 20 s`
+  and the watcher reason as `route recovery exceeded 20 s`, both `resource`; the acceptance table is
+  consistent. Matches the raw supervisor/admission JSON.
+- **F3 — Corrected.** A new evidence paragraph identifies the committed remote
+  `admission_a54_brief.json` as the cleanup `hold` generation 3 at `07:57:34Z` and the PASS snapshot as
+  `result.json`'s `brief.final_receipt` (`ready` generation 2, checked `07:57:27Z`). Matches both files.
+- **F4 — Corrected as an acknowledged limitation.** The record now states that the first post-restart
+  `restart_target()` timestamp and `local_restart_grace_until` are not in the committed evidence, and
+  settles R4 M1 on the outcome (remote `-R` pid unchanged, local leg only). The timestamp itself is
+  still not supplied; the correction is accurate about the evidence.
+- **F5 — Corrected (documented).** The record now records the attempt-1 persist watcher/supervisor
+  start at `07:55:11.912Z` / `07:55:11.918Z` and the retry-cleanup removal of that trace. “Never
+  reached injection” remains an inference from the absent `ready`/`inject` line (the trace was
+  removed), not a directly preserved log line; it does not affect the no-charge/no-call evidence.
+
+The original review's **ACCEPTED WITH MINORS** disposition was for the pre-correction record; with
+F1–F5 addressed, the corrected record is consistent with the raw evidence and the minors are resolved.
