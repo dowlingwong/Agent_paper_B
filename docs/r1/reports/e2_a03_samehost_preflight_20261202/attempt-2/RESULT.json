@@ -1,0 +1,178 @@
+{
+ "attempt": "20261202T2125Z-a03-preflight4",
+ "attempt-1": {
+  "defects": [
+   "captures/SHA256SUMS listed gguf.log and server.log which were absent from the tree; both are now committed and the manifest verifies",
+   "the cited completion came from a pre-alias server instance (pid 2683563); attempt 2 takes the completion after admission on the final-argv server",
+   "the 21,560 MiB figure had no capture at tip 912f24c02; attempt 2 cites the nvidia-smi app line",
+   "the 'within about 5 s' revocation interval was not machine-timed; attempt 2 records injection and receipt monotonic times"
+  ],
+  "status": "superseded by attempt 2 after an independent review NOT ACCEPTED",
+  "tip": "912f24c02102af943d0a389220cd97e1e85fe293"
+ },
+ "base": "origin/main 3db387b78f97bfdfc3db8aa3dd1802dabb3a1646",
+ "captures": {
+  "captures/admission_ready.json": "a60e843c2449e5f73a3f225087c39e59c5c47e180ca91ddf3e11b5ff2e03656f",
+  "captures/admission_revoked.json": "7c61db96a72a4e3c4e47838b2cf56e04d63e6501565b9e7872e838fa84c0d0df",
+  "captures/gpu_apps_at_ready.txt": "5061b5a795a9968089026167eaa44d3890e87f8846567c6b5075c12f02268098",
+  "captures/gpu_apps_before.txt": "9a2dc5ae3d98da5d3a8578d2a00ff94ecf3434ff45c5b81536d4a29f47e08ee5",
+  "captures/gpu_at_ready.txt": "799f9f28375cfe66b6a7337d5eb0f6b91dd4a11a131ad67aeb0169e742e9380e",
+  "captures/health.json": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288",
+  "captures/load_at_ready.txt": "486541dbca61c65ec6b785d1872537cc783e4316d6d87a22ce7367669953033e",
+  "captures/model_reply.json": "82d5c9f123379b094a1ce55e30b7b46cdffb608ce246d2faee8540b7c720a440",
+  "captures/models.json": "dd85fd94e69522ff0310d921e717e1cd999d5b78792faa3965f2e9a267f6129f",
+  "captures/procs_at_ready.txt": "c968d9a51544461bb7a839b1354884e93f7da11be56799b85d51590dadc5221b",
+  "captures/reply_meta.txt": "a34eb249accb989a8cc8487b19164fb6a5f7b5f01c9fd84afdb1947001d319a4",
+  "captures/request.json": "a47ea8921768ecbeb52b1a74a6d62e504eb5afc0234169ec5d65982087ce7609",
+  "captures/server_affinity.txt": "fccd1812a77a602dcc63593876b4092a6152a64cb6f8db9769ac6bf100ec6095",
+  "captures/server_ps.txt": "8a41272da7877908e235904ce098ccbb1168829250aadfe3899ab15d5f9fbc55",
+  "captures/stop_capture.txt": "b7e70c21e14c78d55aa25ec6ae6d037ff00f978761eab9b833c1ff9c2e3f3152",
+  "logs/preflight4.log": "5eefcf4e976bf67c82ba1e589b5cc7922d26396996bd0bccb6e9136f1c2b38b4",
+  "logs/server.log": "0b4630128be1e55d830a15a507f492a9e5da773284d280a050450b4094015e79",
+  "logs/watcher.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "receipts/identity.json": "bb69729db4bd6b94562f0f2fe04e89bc1304e7a935c34eb33ae731bcd66d7338",
+  "receipts/revocation_timing.json": "22934233d4112f76e17b6f0ad140666564a33d1d39d839f7ff85ed93c788807b",
+  "run_preflight4.sh": "dc221bdbb777e4ab5d2ac436f89ef8d8903d0401354417651ab3e41c3f5541a1"
+ },
+ "captures_exclude": {
+  "RESULT.json": "cannot include its own digest",
+  "SHA256SUMS": "the manifest itself"
+ },
+ "code": {
+  "commit": "3db387b78f97bfdfc3db8aa3dd1802dabb3a1646",
+  "e2_route_py_sha256": "b76038bfff832472d8a8cd300d112499a7f9f8b67b642d76432768e25b62ac3d",
+  "e2_route_watch_py_sha256": "3b401ba40d8da9500765b5baf50f1a44b694be76a331ea7aada1a3811b4a9b57"
+ },
+ "cpu": {
+  "affinity": "0-62",
+  "affinity_size": 63,
+  "load_1m_at_ready": 20.26,
+  "load_ceiling": 64
+ },
+ "gguf": {
+  "path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+  "size": 19598489952,
+  "source": "bartowski/google_gemma-4-31B-it-GGUF@619aca7589c72be65dd968de8602ad23d68b5c14"
+ },
+ "gpu": {
+  "card_used_mib": 0,
+  "foreign": [
+   "847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB"
+  ],
+  "foreign_compute_processes": 1,
+  "index": 1,
+  "lease_free_after_stop": true,
+  "lease_held_while_server_ran": true,
+  "lease_path": "/ceph/dwong/paperc_a03_20261202/r1_locks/gpu1.lock",
+  "memory_total_mib": 46068,
+  "model": "NVIDIA L40S",
+  "our_app_memory_mib": 21560,
+  "our_process_line": "2711145, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 21560 MiB",
+  "sharing_basis": "R1-CARD-SHARE: no empty L40S; our footprint fits beside the foreign process",
+  "uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279"
+ },
+ "host": {
+  "account": "dwong",
+  "hostname": "deepthought2",
+  "nproc": 128
+ },
+ "manifest": "SHA256SUMS lists every file in attempt-2 except itself, including RESULT.json",
+ "model_reply": {
+  "content": "OK",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "model": "gemma4_31b",
+  "reasoning_content_present": false,
+  "request": {
+   "cache_prompt": false,
+   "max_tokens": 16,
+   "messages": [
+    {
+     "content": "Reply with exactly OK and nothing else.",
+     "role": "user"
+    }
+   ],
+   "model": "gemma4_31b",
+   "seed": 10901000,
+   "temperature": 0.2
+  },
+  "request_utc": "2026-12-02T21:08:41.374136305Z",
+  "response_sha256": "82d5c9f123379b094a1ce55e30b7b46cdffb608ce246d2faee8540b7c720a440",
+  "response_utc": "2026-12-02T21:08:41.763833424Z",
+  "timings": {
+   "cache_n": 0,
+   "predicted_ms": 95.755,
+   "predicted_n": 2,
+   "predicted_per_second": 10.443318886742206,
+   "predicted_per_token_ms": 95.755,
+   "prompt_ms": 246.653,
+   "prompt_n": 21,
+   "prompt_per_second": 85.13985234317036,
+   "prompt_per_token_ms": 11.745380952380952
+  },
+  "usage": {
+   "completion_tokens": 2,
+   "prompt_tokens": 21,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 23
+  }
+ },
+ "not_established": [
+  "no a03 launch note, authorization or launch exists yet",
+  "no E2 root, manager call, CPU execution, charge or roster claim was run",
+  "the L40S was shared with one foreign process under R1-CARD-SHARE; physical exclusivity is not established",
+  "the full 60-root resource window and the a03 note's checks are later steps"
+ ],
+ "plan_row": "R1-PAPERC-E2-A03-DEEPTHOUGHT2",
+ "result": "PASS",
+ "scope": "synthetic same-host preflight; no pilot root, manager call, CPU execution, charge or roster claim",
+ "server": {
+  "argv_alias": "gemma4_31b",
+  "libraries_sha256": "88cf04cd8ef12bbcb23736d7e53b2b55353a12d0d3cde658e1748a0bb0bfbff4",
+  "log_sha256": "0b4630128be1e55d830a15a507f492a9e5da773284d280a050450b4094015e79",
+  "path": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+  "pid": 2711145,
+  "process_started_ticks": 537556307,
+  "settings": {
+   "bind_host": "127.0.0.1",
+   "cache_prompt": false,
+   "cache_type_k": "q8_0",
+   "cache_type_v": "q8_0",
+   "context": 32768,
+   "enable_thinking": false,
+   "gpu_layers": 999,
+   "jinja": true,
+   "parallel": 1
+  },
+  "sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+  "version": "0.7.0-dev (build 11669, commit 620d2225c); GNU 11.4.0"
+ },
+ "stop_state": {
+  "capture": "=== utc ===\nWed Dec  2 21:08:51 UTC 2026\n=== our matching procs ===\nNONE\n=== port ===\nCLOSED\n=== lease ===\nFREE\n=== gpu ===\n0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB\n1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12845 MiB\n=== compute apps ===\n847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB\n",
+  "capture_sha256": "b7e70c21e14c78d55aa25ec6ae6d037ff00f978761eab9b833c1ff9c2e3f3152",
+  "gpu_back_to_foreign_only_mib": 12845,
+  "lease": "FREE",
+  "our_processes": "NONE",
+  "port_18095": "CLOSED"
+ },
+ "task": "compute/20261202-08",
+ "watcher": {
+  "injection": "SIGSTOP on the bound llama-server",
+  "injection_utc": "2026-12-02T21:08:43.805285338Z",
+  "ready_generation": 0,
+  "ready_paper_b_clear": true,
+  "ready_receipt_sha256": "a60e843c2449e5f73a3f225087c39e59c5c47e180ca91ddf3e11b5ff2e03656f",
+  "ready_utc": "2026-12-02T21:08:39Z",
+  "revocation_elapsed_s": 5.558364008,
+  "revocation_kind": "resource",
+  "revocation_timing_sha256": "22934233d4112f76e17b6f0ad140666564a33d1d39d839f7ff85ed93c788807b",
+  "revoked_generation": 1,
+  "revoked_paper_b_clear": false,
+  "revoked_receipt_sha256": "7c61db96a72a4e3c4e47838b2cf56e04d63e6501565b9e7872e838fa84c0d0df",
+  "revoked_utc": "2026-12-02T21:08:49Z",
+  "route_reason": "bound proposer is not running"
+ }
+}

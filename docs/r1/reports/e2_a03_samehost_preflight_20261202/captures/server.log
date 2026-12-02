@@ -1,0 +1,40 @@
+SERVER_START 2026-12-02T20:39:45Z CUDA_VISIBLE_DEVICES=GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279
+0.00.028.236 W Setting 'enable_thinking' via --chat-template-kwargs is deprecated. Use --reasoning on / --reasoning off instead.
+0.00.029.311 I srv  llama_server: initializing ...
+0.00.029.332 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.029.443 I srv  init_listene: The UI is disabled
+0.00.029.445 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.029.535 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.036.536 I srv    load_model: loading model '/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf'
+0.01.062.970 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.063.365 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.086.559 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.050.343 I cmn          init: llama threadpool init, n_threads = 64
+0.04.152.525 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.04.158.695 I srv  llama_server: model loaded
+0.04.158.704 I srv  llama_server: listening on http://127.0.0.1:18095
+1.33.705.955 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+1.33.706.195 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+1.33.867.664 I slot print_timing: id  0 | task 0 | prompt eval time =     127.24 ms /    21 tokens (    6.06 ms per token,   165.04 tokens per second)
+1.33.867.670 I slot print_timing: id  0 | task 0 |        eval time =      34.17 ms /     2 tokens (   34.17 ms per token,    29.27 tokens per second)
+1.33.867.671 I slot print_timing: id  0 | task 0 |       total time =     161.41 ms /    23 tokens
+1.33.867.676 I slot print_timing: id  0 | task 0 |    graphs reused =          1
+1.33.867.676 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.33.867.736 I slot      release: id  0 | task 0 | stop processing: n_tokens = 22, truncated = 0
+2.31.974.373 I srv    operator(): operator(): cleaning up before exit...
+SERVER_START 2026-12-02T20:42:19Z CUDA_VISIBLE_DEVICES=GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279
+0.00.031.198 W Setting 'enable_thinking' via --chat-template-kwargs is deprecated. Use --reasoning on / --reasoning off instead.
+0.00.032.427 I srv  llama_server: initializing ...
+0.00.032.453 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.032.569 I srv  init_listene: The UI is disabled
+0.00.032.571 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.032.667 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.041.172 I srv    load_model: loading model '/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf'
+0.01.072.461 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.072.967 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.095.251 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.303.013 I cmn          init: llama threadpool init, n_threads = 64
+0.04.404.674 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.04.410.550 I srv  llama_server: model loaded
+0.04.410.561 I srv  llama_server: listening on http://127.0.0.1:18095
+1.27.270.190 I srv    operator(): operator(): cleaning up before exit...
