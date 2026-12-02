@@ -357,3 +357,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **09:25:** author: node 8 excluded by its STOP; exposure recorded → R1-G5-NODE8-EXCLUDED (`3dd32543`). → `local/20261202-04` (release package without node 8, disclosures), `writer/20261202-03` (deviations table). T1 release now waits on: Titanic + addenda 2–4 seals, P11 C15 assembly/release coverage, the frozen tails amendment, the exact package review — then one author signature. No open author items.
 
 **10:10:** merged T1 release prep without node 8 (`local/20261202-04`, ACCEPTED), the E2 failure-injection preflight PASS + review (`43c0e416`), and published Writer's node-8 disclosure (manuscript `3ca2ad88`, pin → `ab449229`). Titanic campaigns-wave2 running. → `local/20261202-05` renders the exact a02 note (after Paper B cards). No open author items.
+
+**10:55:** merged the exact unsigned E2 a02 note (`180fdaf1`; ACCEPTED) → author signature item. G.5 Titanic campaigns-wave2 3/8; addenda 2–4 bindings verified.
