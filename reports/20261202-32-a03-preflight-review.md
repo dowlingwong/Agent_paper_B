@@ -4,6 +4,11 @@
 Also the standing G.5 cards `compute/20261202-01`, `compute/20261128-24`, `compute/20261201-08` and the recurring
 read-only pool watch `cluster/20261126-03`.
 
+**Inherited cards.** `tasks/compute/20261126-00-takeover.md` opens with kit c1, but kit c1 is **not** next: its
+disposition is merged (`166db0eb`, review ACCEPTED) and expansion G.1b is closed at 460/460 determinism PASS
+(merged `cbc86fc5`). No G.1b run was started or resumed; the rest of the inherited experiment/cluster sequence is
+closed or superseded on `main`.
+
 **Base SHA.** `origin/main` `3db387b78f97bfdfc3db8aa3dd1802dabb3a1646`
 (`R1-PAPERC-E2-A03-DEEPTHOUGHT2`). Deliverable tip `compute-20261202-08-e2-a03-samehost-preflight` @
 `ffe565d7cda753421a849d4c8c6b6ea49e85bec0`; review tip `compute-20261202-08-e2-a03-samehost-preflight-review-r4` @
