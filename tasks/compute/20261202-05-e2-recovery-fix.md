@@ -9,3 +9,7 @@ Preflight STOP (round 20261202-06): after killing the Mac `-L 127.0.0.1:18095` l
    persistent loss end the attempt" unchanged; any change to the 20 s window is stated explicitly in the reissue note for the author.
 3. Re-run the label-free failure-injection preflight (brief loss recovers; persistent loss STOPs cleanly). No pilot job.
 **Paper B first:** G.5 status and report first every round; at most one E2 step per round; never exceed the CLI limit.
+
+**Update 08:55 (coordinator):** the reviewed fix is on `main` `f3dc7fe1` (R4 ACCEPTED WITH MINORS; full suite clean apart from known flakes). Next, in idle time and
+one short step per round: re-run the label-free failure-injection preflight from that commit (brief loss recovers; persistent loss STOPs cleanly), record +
+review. Then Local renders the exact a02 note for the author. Paper B first.
