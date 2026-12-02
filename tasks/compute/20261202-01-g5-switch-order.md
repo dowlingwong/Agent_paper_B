@@ -13,3 +13,8 @@ Coordinator check at 01:05:54Z (TASL-2): addendum-1 `mlgym_titanic` `audits-wave
    proposer record as its addendum requires.
 4. Then addenda 2, 3, 4 serially, each from its clean base with all its leases.
 Report in each round: the exact step running, and what remains before the switch to node 8. Priority: standing.
+
+**Coordinator check 01:49Z:** node 8 launched — tmux `g5-node8-ar-c1-20261202` (job holds `gpu0.lock`, pid 477124), operator holder `g5-s13-holder-20261202`
+(pid 476926) holds both CPU leases, main proposer `g5-main-server2-20261202` up on TASL-7. Your report since 01:14 is missing from `coord/compute`: file it
+with the node-8 launch record (holder PIDs, proposer record, Titanic chunk-0 exit verification) and explain the held HTCondor job 760186 you are inspecting
+(what it is, who submitted it, under which card).
