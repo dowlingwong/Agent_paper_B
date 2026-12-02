@@ -284,7 +284,7 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 
 | Step | State | Owner — next action | Release condition |
 |---|---|---|---|
-| G.5 main note | **sealed** (06:53Z): 7 main nodes sealed; **node 8 STOPped at wave 1** (STOP 3 liveness 9/80 < 0.25; STOP 9 audit band 18 projected ∉ [100, 200]); author to confirm exclusion. Addendum 1 Titanic chunk 1 running (21/71); then Titanic waves 2; then addenda 2, 3, 4 | Compute — standing `compute/20261128-24` | each node seals; no STOP |
+| G.5 main note | sealed (06:53Z): 7 main nodes; node 8 excluded by STOP (R1-G5-NODE8-EXCLUDED). Addendum 1 Titanic: wave 1 PASS (chunk 1 sealed), campaigns-wave2 running; then addenda 2, 3, 4 | Compute — standing `compute/20261128-24` | each node seals; no STOP |
 | T1 train/dev release | row + procedure prepared (`local/20261130-10`, merged) | Local renders the exact release row → **author signs** → Compute runs release + receipt | G.5 main + admitted addenda sealed; tails amendment published |
 | P.4 phase 2 (A5 SFT) | data path, per-suite logging, early label-free preflight done | Local finalizes the note at the launch commit → final preflight (Compute) → **author signs** (≈535 GPU-h) → Compute on Ada | T1 release receipt |
 | A3 fit/selection/calibration | environment PASS (`compute/20261130-04`) | Local binds, Compute runs | T1 release receipt |
@@ -355,3 +355,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **08:55:** E2 route recovery fix merged (`f3dc7fe1`; R4 ACCEPTED WITH MINORS; suite clean apart from known flakes, each passing alone). Next E2 step: re-run the failure-injection preflight (Compute, idle time). G.5: Titanic chunk 1 running; author item: confirm node 8 exclusion.
 
 **09:25:** author: node 8 excluded by its STOP; exposure recorded → R1-G5-NODE8-EXCLUDED (`3dd32543`). → `local/20261202-04` (release package without node 8, disclosures), `writer/20261202-03` (deviations table). T1 release now waits on: Titanic + addenda 2–4 seals, P11 C15 assembly/release coverage, the frozen tails amendment, the exact package review — then one author signature. No open author items.
+
+**10:10:** merged T1 release prep without node 8 (`local/20261202-04`, ACCEPTED), the E2 failure-injection preflight PASS + review (`43c0e416`), and published Writer's node-8 disclosure (manuscript `3ca2ad88`, pin → `ab449229`). Titanic campaigns-wave2 running. → `local/20261202-05` renders the exact a02 note (after Paper B cards). No open author items.
