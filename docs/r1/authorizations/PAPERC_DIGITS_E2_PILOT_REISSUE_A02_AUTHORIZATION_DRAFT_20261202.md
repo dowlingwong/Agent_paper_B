@@ -169,7 +169,7 @@ export LLAMACPP_CACHE_PROMPT=false
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 admission=/ceph/dwong/paperc_digits_e2_dispatch_20261201T1430Z-a02/admission.json
 taskset -c "${CPUSET:?}" python3 -m paperc.e2_pilot_run --paper "$PAPER" \
-  --spec "${SPEC_FILE:?}" --window "$admission" --preflight
+  --spec "${SPEC_FILE:?}" --window "$admission" --preflight || exit 1
 ```
 
 After the separate author signature and coordinator publication, recheck
