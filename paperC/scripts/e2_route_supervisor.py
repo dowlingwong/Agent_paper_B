@@ -8,8 +8,10 @@ Owns only the two ``ssh`` forward children of this route:
 
 A failed hop is restarted under the same owner; both loopback legs are probed
 again before the route is called ready.  Persistent failure inside the bounded
-20-second window publishes ``revoked`` and exits 3.  The supervisor never
-touches another process.
+20-second window publishes ``revoked`` and exits 3.  When ``--identity`` binds
+the Ada-side proposer, the supervisor also re-attests its PID/start ticks, GPU
+UUID, lease and pinned-runtime file identities, and can publish that state to
+deepthought2 for the watcher.  It never touches another process.
 """
 
 from __future__ import annotations
@@ -18,11 +20,11 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shlex
 import signal
 import subprocess
 import sys
 import time
-import urllib.request
 
 # Make the checkout importable when run directly from paperC/scripts.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -45,6 +47,56 @@ def remote_probe(host: str, user: str, port: int, model: str, timeout: int = 5) 
                    check=True, timeout=timeout + 5)
 
 
+def ada_identity_probe(args) -> dict:
+    """Read the bound Ada-side identity over ssh; metadata only."""
+    gguf = shlex.quote(args.gguf_path)
+    server = shlex.quote(args.server_path)
+    lease = shlex.quote(args.lease_path)
+    script = f"""
+import json, os, subprocess
+pid = {int(args.server_pid)}
+try:
+    stat = open(f"/proc/{{pid}}/stat").read().rsplit(")", 1)[1].split()
+    state, fields = stat[0], stat[1:]
+    started = int(fields[18])
+except OSError:
+    state, started = "X", None
+gpu = None
+try:
+    out = subprocess.check_output(["nvidia-smi", "--query-compute-apps=pid,gpu_uuid", "--format=csv,noheader"], text=True)
+    for line in out.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) == 2 and parts[0] == str(pid):
+            gpu = parts[1]
+except Exception:
+    pass
+lease_held = subprocess.run(["flock", "-n", {lease}, "true"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0
+def ident(path):
+    st = os.stat(path)
+    return {{"size": st.st_size, "mtime_ns": st.st_mtime_ns, "inode": st.st_ino}}
+print(json.dumps({{"server_pid": pid, "server_process_started": started,
+                  "server_state": state, "gpu_uuid": gpu, "lease_held": lease_held,
+                  "gguf_identity": ident({gguf}), "server_identity": ident({server})}}))
+"""
+    out = subprocess.check_output(
+        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+         f"{args.ada_user}@{args.ada_host}", "python3 -c " + json.dumps(script)],
+        text=True, timeout=15)
+    return json.loads(out)
+
+
+def remote_state_publish(host: str, user: str, path: str):
+    def publish(value: dict) -> None:
+        raw = json.dumps(value, sort_keys=True, indent=1) + "\n"
+        tmp = path + ".tmp"
+        command = f"cat > {shlex.quote(tmp)} && mv {shlex.quote(tmp)} {shlex.quote(path)}"
+        subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+                        f"{user}@{host}", command], input=raw, text=True,
+                       check=True, timeout=10)
+    return publish
+
+
 def main() -> int:
     cli = argparse.ArgumentParser()
     cli.add_argument("--local-port", type=int, default=18095)
@@ -61,6 +113,18 @@ def main() -> int:
     cli.add_argument("--restart-delay", type=float, default=1.0)
     cli.add_argument("--check-interval", type=float, default=2.0)
     cli.add_argument("--deadline", type=float, default=20.0)
+    cli.add_argument("--settle", type=float, default=2.0)
+    cli.add_argument("--verify-attempts", type=int, default=3)
+    cli.add_argument("--identity", type=Path,
+                     help="expected Ada-side identity JSON (server_pid, gpu_uuid, lease, files)")
+    cli.add_argument("--remote-state", default="",
+                     help="path on deepthought2 where the supervisor publishes identity state")
+    cli.add_argument("--server-pid", type=int, default=0)
+    cli.add_argument("--lease-path", default="/data1/zli538/r1_locks/gpu2.lock")
+    cli.add_argument("--gguf-path", default="/data1/zli538/paperb_d3a_20261129/models/"
+                                           "google_gemma-4-31B-it-Q4_K_M.gguf")
+    cli.add_argument("--server-path", default="/data1/zli538/paperb_d3a_20261129/opt/"
+                                             "llama.cpp/build/bin/llama-server")
     cli.add_argument("--no-caffeinate", action="store_true")
     args = cli.parse_args()
 
@@ -74,6 +138,21 @@ def main() -> int:
     def spawn(cmd):
         return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
 
+    expected = None
+    probe_identity = None
+    if args.identity is not None:
+        expected = json.loads(args.identity.read_text())
+        if args.server_pid:
+            expected["server_pid"] = args.server_pid
+        if "server_start_ticks" in expected and "server_process_started" not in expected:
+            expected["server_process_started"] = expected.pop("server_start_ticks")
+        probe_identity = lambda: ada_identity_probe(args)
+
+    remote_publish = None
+    if args.remote_state:
+        remote_publish = remote_state_publish(args.deepthought_host, args.deepthought_user,
+                                              args.remote_state)
+
     supervisor = route.HopSupervisor(
         local_cmd=commands["local"], remote_cmd=commands["remote"],
         local_probe=lambda: probe(args.base_url, args.model),
@@ -81,6 +160,9 @@ def main() -> int:
                                           args.remote_port, args.model),
         state_path=args.state, restart_delay_s=args.restart_delay,
         check_interval_s=args.check_interval, deadline_s=args.deadline,
+        settle_s=args.settle, verify_attempts=args.verify_attempts,
+        identity_probe=probe_identity, expected_identity=expected,
+        remote_publish=remote_publish,
         monotonic=time.monotonic, sleep=time.sleep, spawn=spawn)
 
     caffeinate = None
@@ -89,7 +171,7 @@ def main() -> int:
 
     def stop(_signum=None, _frame=None):
         supervisor.stop_all()
-        supervisor.publish("stopped", "supervisor stopped")
+        supervisor.publish("stopped", "supervisor stopped", kind=route.RESOURCE)
         if caffeinate is not None:
             caffeinate.terminate()
         raise SystemExit(0)

@@ -107,16 +107,17 @@ def test_brief_loss_holds_then_recovers_on_the_same_generation(tmp_path):
     got, receipts, _ = watcher(tmp_path, probe, clock=clock)
     assert got.run(iterations=1) == 0
     states = [(r["route_state"], r["route_generation"]) for r in receipts]
+    first_ready = next(i for i, state in enumerate(states) if state[0] == "ready")
+    holds = receipts[:first_ready]
     assert states[0] == ("hold", 1)
     assert states[-1] == ("ready", 1)
-    holds = receipts[:-1]
     assert all(r["route_state"] == "hold" for r in holds)
     assert all(r["route_hold_started_monotonic_ns"] == 0 for r in holds)
     assert [r["checked_monotonic_ns"] for r in holds] == sorted(
         r["checked_monotonic_ns"] for r in holds)
     assert all("revocation_kind" not in r for r in holds)
     assert receipts[-1]["route_generation"] == 1
-    assert clock.t == 10.0
+    assert clock.t == 10.0  # recovery at 10 s, then one more heartbeat
 
 
 def test_exhausted_recovery_revokes_as_a_resource_stop(tmp_path):
@@ -149,11 +150,91 @@ def test_paper_b_demand_revokes_immediately_as_resource(tmp_path):
 
 def test_confirmed_identity_change_revokes_as_protocol(tmp_path):
     def attest():
-        raise R.RouteError("proposer start identity changed")
+        raise R.ProtocolRouteError("proposer start identity changed")
 
     got, receipts, _ = watcher(tmp_path, ok, attest=attest)
     assert got.run(iterations=1) == 3
     assert receipts[-1]["revocation_kind"] == "protocol"
+
+
+def test_confirmed_model_change_is_protocol_not_a_hold(tmp_path):
+    def probe(_base, _model):
+        raise R.ProtocolRouteError("pinned model changed: other != gemma4_31b")
+
+    got, receipts, _ = watcher(tmp_path, probe)
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["route_state"] == "revoked"
+    assert receipts[-1]["revocation_kind"] == "protocol"
+    assert len(receipts) == 1  # no hold was published before the protocol revoke
+
+
+def test_malformed_models_body_is_a_route_error(tmp_path):
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b"[]"
+
+    with pytest.raises(R.RouteError, match="malformed"):
+        R.probe_models("http://x/v1", opener=lambda *a, **k: Response())
+
+
+def test_ready_receipt_drops_stale_volatile_identity_fields(tmp_path):
+    identity = {"attempt_id": "20261201T1430Z-a02", "cpu_host": "deepthought2",
+                "revocation_kind": "resource", "route_state": "revoked",
+                "route_hold_started_monotonic_ns": 1, "checked_utc": "old"}
+    watcher_obj = R.RouteWatcher(tmp_path / "admission.json", identity,
+                                 base_url="http://127.0.0.1:18095/v1")
+    value = watcher_obj.receipt(state=R.READY, now_ns=5)
+    assert value["route_state"] == "ready"
+    assert "revocation_kind" not in value
+    assert "route_hold_started_monotonic_ns" not in value
+    assert value["checked_utc"] != "old"
+
+
+def test_pid_start_ticks_is_proc_field_22(tmp_path):
+    proc = tmp_path / "proc"
+    path = proc / "1234"
+    path.mkdir(parents=True)
+    # comm, state, then 18 filler fields, then starttime (field 22).
+    (path / "stat").write_text("1234 (watcher) S " + " ".join(["0"] * 18) + " 4321\n")
+    assert R.pid_start_ticks(1234, proc) == 4321
+
+
+def test_remote_proposer_without_supervisor_state_fails_closed(tmp_path):
+    identity = {"attempt_id": "20261201T1430Z-a02", "cpu_host": "deepthought2",
+                "server_host": "ucrtasl", "server_pid": 3885947,
+                "server_process_started": 525041780}
+    receipts = []
+    watcher_obj = R.RouteWatcher(tmp_path / "admission.json", identity,
+                                 base_url="http://127.0.0.1:18095/v1",
+                                 probe=ok, publish=receipts.append)
+    assert watcher_obj.run(iterations=1) == 3
+    assert receipts[-1]["route_state"] == "revoked"
+    assert receipts[-1]["revocation_kind"] == "resource"
+    assert "supervisor state" in receipts[-1]["route_reason"]
+
+
+def test_fresh_supervisor_state_attests_the_remote_identity(tmp_path):
+    state = tmp_path / "supervisor.json"
+    R.atomic_json(state, {"state": "ready", "identity_ok": True,
+                          "checked_unix": __import__("time").time(),
+                          "server_pid": 3885947, "server_process_started": 525041780,
+                          "gpu_uuid": "GPU-fixture", "lease_held": True})
+    identity = {"attempt_id": "20261201T1430Z-a02", "cpu_host": "deepthought2",
+                "server_host": "ucrtasl", "server_pid": 3885947,
+                "server_process_started": 525041780, "gpu_uuid": "GPU-fixture",
+                "lease_path": "/lease", "supervisor_state_path": str(state)}
+    got, receipts, _ = watcher(tmp_path, ok, attest=None)
+    got.identity.update(identity)
+    # Use the real _attest, but avoid the host's load/Paper B probes.
+    got.attest = lambda: got._supervisor_state()
+    assert got.run(iterations=1) == 0
+    assert receipts[-1]["route_state"] == "ready"
 
 
 def test_paper_b_process_scan_is_metadata_only(tmp_path):
@@ -281,3 +362,44 @@ def test_ssh_forward_commands_bind_loopback_only():
     assert "127.0.0.1:18095:127.0.0.1:18095" in commands["local"]
     assert "127.0.0.1:18095:127.0.0.1:18095" in commands["remote"]
     assert "-L" in commands["local"] and "-R" in commands["remote"]
+
+
+def test_supervisor_settles_and_retries_before_revoking(tmp_path):
+    clock = Clock()
+    attempts = {"n": 0}
+
+    def local_probe():
+        attempts["n"] += 1
+        if attempts["n"] < 2:
+            raise R.RouteError("listener not up yet")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=local_probe, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json",
+        restart_delay_s=0, check_interval_s=1, deadline_s=20,
+        settle_s=1, verify_attempts=3, max_checks=1,
+        monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda _cmd: FakeChild(4000, alive=True))
+
+    assert supervisor.run() == 0
+    state = json.loads((tmp_path / "supervisor.json").read_text())
+    assert state["state"] == "ready"
+    assert attempts["n"] >= 2
+
+
+def test_supervisor_identity_change_revokes_protocol(tmp_path):
+    clock = Clock()
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=lambda: None, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json",
+        max_checks=1, monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda _cmd: FakeChild(5000, alive=True),
+        identity_probe=lambda: {"server_pid": 9, "server_process_started": 2},
+        expected_identity={"server_pid": 9, "server_process_started": 1})
+
+    assert supervisor.run() == 3
+    state = json.loads((tmp_path / "supervisor.json").read_text())
+    assert state["state"] == "revoked"
+    assert state["revocation_kind"] == "protocol"
