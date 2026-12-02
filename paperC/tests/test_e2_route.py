@@ -690,3 +690,81 @@ def test_publish_failure_preserves_a_protocol_revocation(tmp_path):
     value = json.loads((tmp_path / "supervisor.json").read_text())
     assert value["state"] == "revoked"
     assert value["revocation_kind"] == "protocol"
+
+
+def _load_supervisor_module():
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / "scripts" / "e2_route_supervisor.py"
+    spec = importlib.util.spec_from_file_location("e2_route_supervisor_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_ada_identity_probe_sends_script_on_stdin_and_valid_json(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+
+    module = _load_supervisor_module()
+    real_run = subprocess.run
+    gguf = tmp_path / "gg uf's.gguf"
+    server = tmp_path / "ser ver's.bin"
+    lease = tmp_path / "missing lease.lock"
+    gguf.write_bytes(b"gguf")
+    server.write_bytes(b"server")
+    captured = {}
+
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        captured["input"] = kwargs.get("input")
+        return subprocess.CompletedProcess(command, 0,
+                                           stdout='{"server_pid": 7}', stderr="")
+
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    assert module.ada_identity_probe("user", "host", 7, str(lease),
+                                     str(gguf), str(server)) == {"server_pid": 7}
+    command = captured["command"]
+    assert command[command.index("python3") + 1] == "-"
+    import shlex
+    assert shlex.quote(str(gguf)) in command
+    assert shlex.quote(str(server)) in command
+    script = captured["input"]
+    assert str(gguf) not in script
+    assert str(server) not in script
+    compile(script, "<ada-identity-probe>", "exec")
+
+    import shutil
+    shell = shutil.which("bash")
+    if shell is None:
+        pytest.skip("bash is needed to simulate the remote shell")
+    remote = " ".join(command[command.index("python3"):])
+    result = real_run([shell, "-c", remote], input=script, text=True,
+                      capture_output=True, check=True, env={"PATH": "/usr/bin:/bin"})
+    value = json.loads(result.stdout)
+    assert value["server_pid"] == 7
+    assert value["server_state"] == "X"
+    assert value["server_process_started"] is None
+    assert value["gguf_identity"]["size"] == gguf.stat().st_size
+    assert value["server_identity"]["size"] == server.stat().st_size
+
+
+def test_remote_probe_script_compiles_and_passes_inputs_as_argv(monkeypatch):
+    import subprocess
+
+    module = _load_supervisor_module()
+    real_run = subprocess.run
+    captured = {}
+
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        captured["input"] = kwargs.get("input")
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    module.remote_probe("host", "user", 18095, "gemma4_31b")
+    command = captured["command"]
+    assert command[-2:] == ["18095", "gemma4_31b"]
+    assert "18095" not in captured["input"]
+    assert "gemma4_31b" not in captured["input"]
+    compile(captured["input"], "<remote-probe>", "exec")
+    assert real_run is not fake_run
