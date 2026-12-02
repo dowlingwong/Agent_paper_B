@@ -5,6 +5,9 @@
 `a54df696d27338700318e869823ee171fc8cdfc8`; `paperC/src/paperc/e2_route.py` blob
 `97f0a441ef760e25cdde9269dbe13a416722b99b`, sha256
 `b76038bfff832472d8a8cd300d112499a7f9f8b67b642d76432768e25b62ac3d`.
+**Published main.** The reviewed tip is an ancestor of `main` `f3dc7fe1139f82d3e66f9416bc37a212ee666fe5`
+(the R4 merge); `git diff a54df696d f3dc7fe1 -- paperC/` is empty, so the preflight covers the
+merged commit byte for byte.
 **Independent review.** R4 `compute-20261202-05-e2-recovery-fix-review-r4` @
 `2ed2a7148225300176a969d6d28062e9e9b3e932`, **ACCEPTED WITH MINORS**. M1 asked the next
 label-free preflight to confirm the real restart decision time; it is exercised below.
