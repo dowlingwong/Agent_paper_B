@@ -1,8 +1,8 @@
 # Draft C3 preregistration amendment for the G.5 tail laws
 
-**Approved: false.** Local task `local/20261130-10`. This draft updates the
+**Approved: false.** Updated by `local/20261202-04`. This draft updates the
 [27 November candidate](G5_TAILS_PREREG_AMENDMENT_DRAFT_20261127.md) using the published
-consumer bytes at `8af98215ef10558d3aef944ba84ffe71ff260fa3` and the four signed expansion declarations.
+consumer bytes at `8af98215ef10558d3aef944ba84ffe71ff260fa3` and the signed expansion declarations and node-8 STOP disposition.
 The author signs the exact reviewed amendment for coordinator publication under
 R1-G5-TAILS-CONSUMERS. The 21 November freeze remains the original preregistration binding.
 
@@ -13,11 +13,13 @@ for each T1 Gaussian node. For a T1 Student-t audit label, integrate the Student
 at the same location, with its assembled degrees of freedom and scale `s * sqrt((nu - 2) / nu)`.
 Here `s = sigma_node / sqrt(k_label)` in raw units. This preserves the standard deviation, per
 R1-G5-TAILS-CONSUMERS. R1-G5-TAILS declares ν = 5 for `mlab_ogbn_arxiv` and
-`mlgym_breakout_minatar`. The other five initial nodes use Gaussian. Autoresearch follows the validated G5-ARPEND A
-completion record. Under R1-G5-TAILS-EXPANSION, MetaMaze uses Student-t with ν = 5 and
+`mlgym_breakout_minatar`. The other five supplied main nodes use Gaussian. Under
+R1-G5-NODE8-EXCLUDED, `autoresearch_fixedtokens` appears only as STOP on record
+(STOP 3 and STOP 9). It contributes no label or soft target. Under R1-G5-TAILS-EXPANSION, MetaMaze uses Student-t with ν = 5 and
 Titanic, ETTh1 and Forest Cover use Gaussian. The main and addendum notes and specs below
 are the published sources for those declarations. A later added node follows its approved
-note. Each noninitial node requires a source-bound declaration in the T1 context. Refuse missing or conflicting bindings before building targets. Inert and divergent labels retain
+note. Each supplied expansion node needs a source-bound declaration. Refuse missing
+or conflicting bindings before building targets. Inert and divergent labels retain
 their existing treatment. The actual label seed count, the preregistered split, and the existing
 oracle, utility, comparisons, gate inference and release order retain their existing definitions.
 
@@ -65,18 +67,26 @@ continues to cite the original preregistration and adds the effective amendment 
 The gate statistic and verdict code retains its existing SHA.
 
 The G.5 gate input reader `release.builder_source` uses the build SHA, proposals digest and
-exact split binding in both signed release receipts. Under split v2, the 1GC outputs stay outside
-the SFT, arms and gate inputs as R1-G5-S9 requires. It passes the verified tail declarations into the builder; folds carry
-only the selected nodes' declarations. SFT and arms fits bind the same build metadata from the
+exact split binding in both signed release receipts. With all candidate addenda admitted,
+the supplied set has nine nodes: seven sealed main nodes plus Titanic and MetaMaze. The
+two 1GC outputs follow the descriptive sibling path under R1-G5-S9. The pinned split v2
+is the partition map. The reviewed release roster determines which assignments supply
+labels. The builder receives verified tail declarations, and folds carry the selected
+nodes' declarations. R1-BX-D8-CONFIRM-V31 applies partial-T1 coverage to the
+aggregate gate and requires disclosure of the labelled node count. The supplied
+set has no labelled node in the autoresearch suite. The declared
+leave-one-suite-out analysis therefore STOPs under that row before computing
+a fold statistic. SFT and arms fits bind the same build metadata from the
 G.5 train/dev partition when needed for noninitial T1 nodes. A mismatched or missing declaration
 stops the target computation.
 
 The signed release conditions, D8 gate guard, reading order and one-time gate read continue to apply.
 The companion [train/dev procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md)
 lists the approved note and spec digests for the main run and each of the four addenda,
-the committed REL-T1-G1B and split bindings, and the future receipt fields. The active
-run seals, autoresearch completion digest, and train/dev build and receipt digests are
-pending. Put those observed digests in the reviewed release ledger described there. The
+the committed REL-T1-G1B and split bindings, and the future receipt fields. The
+reviewed release ledger carries the verified run seals, the S13 deviation and the
+node-8 STOP and exposure disclosures. The addendum seals and train/dev build and
+receipt digests are pending. The
 resolver's frozen key set below is exact. The amendment's own final SHA-256 is calculated
 over the final signed file before the author row is written. Keep T1 SFT, arms freezing
 and the gate read pending until the published binding passes its checks.
