@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 05:55 CET, `main` at ``
+# State — 2 Dec 2026, 08:25 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -284,7 +284,7 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 
 | Step | State | Owner — next action | Release condition |
 |---|---|---|---|
-| G.5 main note | 7 of 8 main nodes sealed; Titanic chunk 0 sealed (engine_rc 0); **node 8 `autoresearch_fixedtokens` running** (launched ~01:28Z TASL time; operator S13 holder + job gpu0 lease; main proposer server-2 on TASL-7); then rest of Titanic → addenda 2, 3, 4 (`compute/20261202-01`) | Compute — standing `compute/20261128-24` | each node seals; no STOP |
+| G.5 main note | **sealed** (06:53Z): 7 main nodes sealed; **node 8 STOPped at wave 1** (STOP 3 liveness 9/80 < 0.25; STOP 9 audit band 18 projected ∉ [100, 200]); author to confirm exclusion. Addendum 1 Titanic chunk 1 running (21/71); then Titanic waves 2; then addenda 2, 3, 4 | Compute — standing `compute/20261128-24` | each node seals; no STOP |
 | T1 train/dev release | row + procedure prepared (`local/20261130-10`, merged) | Local renders the exact release row → **author signs** → Compute runs release + receipt | G.5 main + admitted addenda sealed; tails amendment published |
 | P.4 phase 2 (A5 SFT) | data path, per-suite logging, early label-free preflight done | Local finalizes the note at the launch commit → final preflight (Compute) → **author signs** (≈535 GPU-h) → Compute on Ada | T1 release receipt |
 | A3 fit/selection/calibration | environment PASS (`compute/20261130-04`) | Local binds, Compute runs | T1 release receipt |
@@ -349,3 +349,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **05:25:** node 8 audits-wave1 chunk 0 running (attempt-1; metadata only). Compute worker: CLI rounds exceed the 20-min limit (retry 3/3) while debugging the E2 route preflight on deepthought2 → card note: short rounds, G.5 first, one E2 step per round. If the supervisor stops Compute, the author restarts it (optionally with a longer `--compute-timeout-minutes`). Author item: exposure disposition (recommend A).
 
 **05:55:** node 8 audits-wave1 chunk 0 42/70 (32 ok / 10 divergent tally; metadata only), no STOP; next: wave checks → campaigns-wave2. E2 brief-loss failure-injection preflight STOPped (supervisor restarted the `-L` hop but legs did not re-verify within 20 s; watcher revoked earlier) → `compute/20261202-05` diagnose/fix/review/re-run, behind Paper B. Author item: exposure disposition (recommend A).
+
+**08:25 — node 8 STOP (node-class).** STOP 3 (ran-of-valid 9/80 < 0.25) and STOP 9 (audited 6 → 18 projected, outside [100, 200]) at the wave-1 checks; attempt, node and main run sealed; no rerun. Signed note line 59: the arms freeze waits only for un-STOPped nodes. Author item: confirm exclusion (A), which also closes the earlier audit-value exposure (replaced that item). Titanic chunk 1 running. E2 recovery fix R4 ACCEPTED WITH MINORS (merge after checking).
