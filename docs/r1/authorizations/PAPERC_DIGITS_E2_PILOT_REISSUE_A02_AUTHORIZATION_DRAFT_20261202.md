@@ -10,7 +10,7 @@ paper_commit: f3dc7fe1139f82d3e66f9416bc37a212ee666fe5
 spec_path: docs/r1/proposals/PAPERC_DIGITS_E2_PILOT_REISSUE_A02_SPEC_20261202.json
 spec_sha256: a9329cb16fb3271ba09011bcbc448e638e43b05c82ba8ba497176287c682e3c2
 review_path: docs/r1/reviews/PAPERC_DIGITS_E2_A02_BINDING_REVIEW_20261202.md
-review_sha256: pending
+review_sha256: e38340921d5a303507c7cf159175c80cb18304a8962eb5e8fecdfbe20e5fff7d
 preflight_path: docs/r1/reports/e2_route_recovery_20261202/E2_A02_PREFLIGHT_BINDING_20261202.md
 preflight_sha256: 664568cfb58198b26a90449beced40a6f330ff793c9bc6adce2574460db85717
 ```
