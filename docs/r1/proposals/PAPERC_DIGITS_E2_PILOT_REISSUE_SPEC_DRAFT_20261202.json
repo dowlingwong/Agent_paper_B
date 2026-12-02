@@ -7,7 +7,7 @@
     "paperC/seeds/registry_e2_extension_v1.json": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f",
     "paperC/seeds/registry_v1.json": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733",
     "paperC/src/paperc/e2_pilot.py": "4e5493b84dd218d33021ce1a9582a1d3bdf75bc65faede8b93e9507a1e40cbee",
-    "paperC/src/paperc/e2_pilot_run.py": "9a2e3c86dd5e8fa0244ee56169988eafdfac492d8366a37909ead77332851db8",
+    "paperC/src/paperc/e2_pilot_run.py": "b23ee66759056876a8c02cc7a099a5ce37cff81a49b490a39e9ead50a25395c0",
     "results/r1/noise/D28_REPAIR_20261027/summary.json": "3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310"
   },
   "attempt_id": "20261201T1430Z-a02",
@@ -39,7 +39,7 @@
     "start_runs_per_root": 1
   },
   "manifest_sha256": "c65bb4d992c0f16a33cf68c9c8786291552611d0478d24e82bc9d8da0fc09265",
-  "paper_commit": "990b900f4ad68e7d2b9e68d4229d7252e92b8f3e",
+  "paper_commit": "68f3aa8d20dcdbaea1563f20f6a12a9f91c30be7",
   "proposer": {
     "account": "zli538",
     "base_url": "http://127.0.0.1:18095/v1",

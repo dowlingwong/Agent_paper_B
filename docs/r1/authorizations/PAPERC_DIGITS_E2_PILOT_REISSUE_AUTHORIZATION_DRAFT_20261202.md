@@ -6,9 +6,9 @@ task: local/20261202-02
 approved: false
 signed_by: pending
 attempt_id: 20261201T1430Z-a02
-paper_commit: 990b900f4ad68e7d2b9e68d4229d7252e92b8f3e
+paper_commit: 68f3aa8d20dcdbaea1563f20f6a12a9f91c30be7
 spec_path: docs/r1/proposals/PAPERC_DIGITS_E2_PILOT_REISSUE_SPEC_DRAFT_20261202.json
-spec_sha256: af538a82e3556d84ae07e03e1c524185fdccdd44eef5be6fc32e91f916b6d415
+spec_sha256: 3c6eebbb193099589f72637e9989af2f584329a7b2e02a68f3e142a0d35d5d88
 review_path: docs/r1/reviews/PAPERC_DIGITS_E2_REISSUE_IMPLEMENTATION_REVIEW_20261202.md
 review_sha256: pending
 preflight_path: docs/r1/reports/paperc_digits_e2_reissue_20261202/PREFLIGHT.md
@@ -122,12 +122,16 @@ and atomically publishes the full receipt. Add the following fields.
   three recovery polls, nominally five seconds apart.
 - Revoke immediately for Paper B demand, uncertain occupancy, identity
   changes, unavailable leases, bad pins or persistent failure.
-  Revoke through `paper_b_clear: false` or `route_state: revoked`.
-  Preserve the exact reason in the Compute log. A confirmed change to
-  a pinned identity or receipt value is a protocol STOP.
+  Revoke through `paper_b_clear: false` or `route_state: revoked` and
+  publish `revocation_kind` as `protocol` for a confirmed change to a
+  pin or identity, or `resource` for availability and Paper B demand.
+  Omit `revocation_kind` in ready or hold receipts. Preserve the exact
+  reason in the Compute log.
 
 Before root entry and every manager or CPU dispatch, the runner waits
-for a fresh admitted receipt. Each manager call uses the pinned
+for a fresh admitted receipt. The runner persists the charge claim and then
+rechecks admission before dispatch. A refusal keeps the claim in the
+attempt's conservative accounting. Each manager call uses the pinned
 single-attempt transport and must return on the same ready generation
 before its proposal enters the campaign. Connection loss, timeout or
 an ambiguous in-flight reply leaves one charge and stops the attempt
@@ -148,7 +152,7 @@ watcher process identity and hashes before each launch.
 ```sh
 cd "${PAPER:?}" || exit 1
 git fetch origin || exit 1
-test "$(git rev-parse HEAD)" = 990b900f4ad68e7d2b9e68d4229d7252e92b8f3e || exit 1
+test "$(git rev-parse HEAD)" = 68f3aa8d20dcdbaea1563f20f6a12a9f91c30be7 || exit 1
 export PATH="/ceph/dwong/r1_prepare_20261025/venv/bin:$PATH"
 export PYTHONPATH="$PAPER/paperC/src" PYTHONDONTWRITEBYTECODE=1
 export AR_HARNESS_ROOT="${HARNESS:?}" LLAMACPP_BASE_URL=http://127.0.0.1:18095/v1
