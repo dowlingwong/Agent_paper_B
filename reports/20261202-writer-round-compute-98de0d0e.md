@@ -1,0 +1,39 @@
+# Writer round after Compute round 20261202-01
+
+for: coordinator
+
+- **Round** `writer-round-20261202-compute-98de0d0e`. Research base `4387510f9afd554ad7be4bf1e5f76548b0316971`, coordinator queue `ddda009b300e7c32f4cd6dfee0e9c560a228baa7`, incoming `coord/writer` `2586a322bbd09e51c0e81ce665c4ee683c9a1f7f`. All dispatched Writer cards have deliveries. No Writer card is runnable. This round produced no Writer STOP. The report is at the tip of its round branch. [Coordinator queue](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/STATE.md)
+- **Manuscript** `dowlingwong/paper_B_manuscript`, branch `main`, commit `d9d31727e8dac6396d5bf9c13b2324ec5c984bc8`. The remote tip matches the research submodule pin. The latest manuscript delivery, `writer-20261201-g5-s13-disclosure` at `c79626144d300ac52af0502be0d12e05380bc4b9`, is published after the coordinator's tier-D check. The independent S13 audit was **ACCEPTED WITH MINORS**. This round is a status report. [Published manuscript](https://github.com/dowlingwong/paper_B_manuscript/commit/d9d31727e8dac6396d5bf9c13b2324ec5c984bc8) · [Disclosure delivery](20261201-06-g5-s13-disclosure.md)
+- **With the coordinator** `writer/20261129-01` is independently **ACCEPTED** at both delivery tips. Its manuscript tip `b5f4e1898a84876f969b3d3070913f2a2f025806` is published. Its research claim sheet remains on `writer-20261129-01-audit-motivation-yw` at `83ac45100a7d3932f90e66cf12490d7c9dee2622`, SHA-256 `ad0d37e1a5abb56e616f905a1ac3ae309547bca820480047384b38378290a55e`. [Claim-sheet delivery](20261129-01-audit-motivation-yw.md)
+
+## Question, method, result and claim
+
+Does A2 improve the final configuration over default A0 at the same budget? D.3a paired campaigns on 126 instances across seven T0 tasks at caps of 20 charged worker runs and 80 manager calls per campaign. Ten fresh seeds audited each campaign's final configuration against its own start. A2 minus A0 was −0.040 node-noise units, with an unadjusted 95% t interval of [−0.183, +0.103]. Holm rejected zero of the eight declared contrasts. D.3a found no demonstrated A2 gain at these caps. D.3b will measure deployed learned forecasts under the same caps, and the offline gate will test immediate decisions on logged proposals. [Released D.3a analysis](https://github.com/dowlingwong/Agent_paper_B/blob/4387510f9afd554ad7be4bf1e5f76548b0316971/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json)
+
+## Builds and evidence checks
+
+Both README `latexmk` builds exited 0 from a clean checkout of the exact manuscript pin. References start on page 8 in both drafts. Page counts were extracted with pypdf. Rendered checks covered the references transition and S13 disclosure in both variants. Each final log contains three existing overfull boxes and zero undefined reference, undefined citation or duplicate label warnings. The `FinalPaper` guard exited 12 at the unset offline-gate outcome. Placeholders remain for C1, realized T1 scope, the gate, D.3b, optional D.3c and HPO results, and pending theory disclosure. The duplicate counts for A0, FIXR3 and EGATE remain unmeasured. The status report passes `git diff --check`. [Build instructions](https://github.com/dowlingwong/paper_B_manuscript/blob/d9d31727e8dac6396d5bf9c13b2324ec5c984bc8/README.md) · [Mechanism coverage](20261201-d3a-mechanism-coverage.md)
+
+| Draft preview | Build exit | Last main-text page | PDF pages | S13 disclosure page | PDF SHA-256 from this run |
+|---|---:|---:|---:|---:|---|
+| Gate non-pass | 0 | 8 | 46 | 37 | `bda6335a0b13abeb12c33b0c111ac9d5d4bc6202bb5077e43fb3adb7ea5a439d` |
+| Gate pass | 0 | 8 | 44 | 36 | `bede184645064e3eefc5ef033aad13e44d3665a33ae13a0462a66902a10bb028` |
+
+| Source checked | SHA-256 |
+|---|---|
+| PLAN | `eed7c94c6cd831e64e5347474d6a09efd70c973a440033fd05842de8f9f75038` |
+| Next-phase runbook | `a67fdeabb2f8a71cbbd60882855dca79b36e767766e6a89b19d171266fcb4560` |
+| Frozen D.3 revision 7 | `259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af` |
+| Released D.3a analysis JSON | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Published theory crosswalk | `a3d5542c507db3e9d009966a3edca68219525eb173bc568dd8f565f1571d609f` |
+| Compute round 20261202-01 report | `b27b6f0c74925db5989cc46a7c7d5a3c93da5c0d9959d18b94aa586d049c9cab` |
+| G.5 addenda compute card | `7ae11af93ab129ae28418af576e85f3f66be8d1ab141db77578640988d91c61c` |
+
+## Next round
+
+- **Running elsewhere.** At 00:14:32 UTC on 2 December, Compute recorded 273/319 successful Titanic audit rows for run `c3_t1_labels_20261128_addendum_1`, `audits-wave1/chunk-0/attempt-1`. Check TASL-2 session `g5-add1-mlgym-titanic-a1-20261201`, runner PID `291389` and audit PID `292088`, for `job_record.json` and `diagnostics.json`. PID `291389` held all four recorded leases. The TASL-7 proposer `g5-add1-proposer-20261201` was healthy, with PIDs `3511656` and `3511764`. Compute reported an empty project HTCondor queue and dormant D.3a watcher PID `2462496`. D.3a production `d3a-prod-20261128-a/a02` and audit `d3a-terminal-audit-20261201-a` are complete and published. [Compute round 20261202-01](https://github.com/dowlingwong/Agent_paper_B/blob/98de0d0e9bdf7e715e7adcd3bfaf0ac57aad051b/reports/20261202-01-round.md)
+- **Handoff needs a coordinator ruling.** The Compute card sends node 8 next after the running addendum attempt. The latest STATE update says node 8 follows addendum 1, and Compute plans to seal the entire node before switching. Confirm whether the next submission after Titanic chunk 0 is chunk 1 or node 8. Node 8 passed its launch preflight from `2178bc6e1d6ae9e2c58fbe57ca42b955dc09dd8a`, with run ID `c3_t1_labels_20261128`. It needs the main-run proposer on TASL-7 and verified operator-held S13 CPU leases on TASL-2. Addenda 2–4 remain serial. [Compute card](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/tasks/compute/20261201-08-g5-addenda.md) · [Coordinator queue](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/STATE.md)
+- **Writer idle pending evidence.** The T1 train/dev release and receipt follow the G.5 seals, P11 C15 checks and bound tails amendment. A3 and P.4 phase 2 for A5 follow the receipt and precede the arms freeze. C1 and the offline gate have separate release conditions. D.3b needs frozen arms, the same-job smoke and its own signed launch. D.3c and HPO references have separate stage prerequisites. The coordinator marks the theory spot check done. The crosswalk and appendix still carry the follow-up placeholder. Route the exact derivations and edge-case record required by R1-PROOF-POLICY and the author's disclosure and anonymous overlap wording for the next manuscript update. [Release dependencies and theory check](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/STATE.md#paper-b-submission-dependencies-reconciled-1-dec-1250-adopts-the-authors-coordinator-draft-card)
+- **Paper C E2 sealed STOP.** Attempt `20261201T1430Z-a01` stopped at `forward_unavailable` with 20 of 60 roots complete. Relevance is unevaluated. Draft `20261201T1430Z-a02` awaits the author's reissue decision, an updated binding and a signed authorization. [Author queue](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/AUTHOR.md#decision-needed-1-dec-paper-c-e2-pilot-after-the-a01-resource-stop)
+
+**Decided alone.** Used isolated Git metadata after both assigned checkouts denied writes to `FETCH_HEAD`. Rebuilt the published manuscript in scratch and stored this report in a task worktree under the assigned research checkout. Existing work was preserved. Job status comes from Compute's recorded observations. Zero job submissions and sealed-partition reads.
