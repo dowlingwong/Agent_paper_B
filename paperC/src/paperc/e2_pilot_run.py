@@ -400,9 +400,12 @@ def run_root(paper, node, source, root, spec, out, scratch, window, *,
     shutil.copytree(source, work, ignore=shutil.ignore_patterns(".autoresearch_artifacts", "__pycache__"))
     def dispatch(kind):
         admission = window()
-        if charges_log is not None:
-            charges_log.reserve(campaign, kind)
-        return admission
+        if charges_log is None:
+            return admission
+        charges_log.reserve(campaign, kind)
+        # A hold or revocation can arrive while the durable write is in flight.
+        # Recheck at the dispatch boundary and retain the reservation if refused.
+        return window()
 
     class BudgetedWorker(LocalWorker):
         def run_trial(self, *args, **kwargs):

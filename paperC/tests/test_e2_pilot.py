@@ -139,7 +139,8 @@ def test_seal_refuses_existing_destination_and_hashes_copy(tmp_path):
         R.paths("../../")
 
 
-@pytest.mark.parametrize("case", ["original", "reissue", "candidate_cap", "audit_cap", "call_cap", "lost_reply"])
+@pytest.mark.parametrize("case", ["original", "reissue", "candidate_cap", "audit_cap", "call_cap", "lost_reply",
+                                  "revoked_before_manager", "revoked_before_candidate"])
 def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry, case):
     """Drive the normal campaign entry with a scripted proposer and a fake CPU worker."""
     import os
@@ -206,7 +207,19 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry, case)
     monkeypatch.setattr(R, "measure", measure)
     opts = {}
     charges = None
-    read = lambda: {"checked_monotonic_ns": R.time.monotonic_ns(), "route_generation": 0, "route_state": "ready"}
+    state = "ready"
+
+    def read():
+        return {"checked_monotonic_ns": R.time.monotonic_ns(), "route_generation": 0, "route_state": state}
+
+    class FixtureCharges(R.AttemptCharges):
+        def reserve(self, root, kind):
+            nonlocal state
+            super().reserve(root, kind)
+            if (case, kind) in (("revoked_before_manager", "manager_calls"),
+                                ("revoked_before_candidate", "candidate_runs")):
+                state = "revoked"
+
     route = R.RecoverableRoute(read)
     window = lambda: None
     if case != "original":
@@ -215,7 +228,7 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry, case)
             limits["cpu_executions_total"] = 1 if case == "candidate_cap" else 23
         if case == "call_cap":
             limits["manager_calls_total"] = 1
-        charges = R.AttemptCharges(tmp_path / "charges.jsonl", limits)
+        charges = FixtureCharges(tmp_path / "charges.jsonl", limits)
         opts = {"route": route, "charges_log": charges}
         window = route.ready
 
@@ -223,6 +236,14 @@ def test_pinned_harness_guarded_root(tmp_path, monkeypatch, seed_registry, case)
         return R.run_root(BASE, load_registered_node(P.NODE, repo_root=harness), source, root, spec,
                           tmp_path / "out", tmp_path / "scratch", window, **opts)
 
+    if case.startswith("revoked_before_"):
+        with pytest.raises(R.WindowClosed, match="did not admit"):
+            execute()
+        assert len(manager_calls) == (1 if case == "revoked_before_candidate" else 0)
+        assert not worker_calls
+        assert charges.totals["manager_calls"] == 1
+        assert charges.totals["candidate_runs"] == (1 if case == "revoked_before_candidate" else 0)
+        return
     if case == "lost_reply":
         with pytest.raises(R.WindowClosed, match="transport failed after dispatch"):
             execute()
