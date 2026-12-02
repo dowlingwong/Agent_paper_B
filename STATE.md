@@ -373,3 +373,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **21:00:** author confirmed a03 same-host on deepthought2 → R1-PAPERC-E2-A03-DEEPTHOUGHT2 (`3db387b7`); key route and `compute/20261202-07`, `local/20261202-06` superseded → `compute/20261202-08` (same-host preflight), `local/20261202-07` (rebind + exact note). Launch needs the author's signature on the exact note. The author branch `author/20261202-e2-a03-deepthought2` is not merged (its pre-approval text is not adopted). G.5 Titanic audits-wave2 chunk 1 running.
 
 **22:55:** E2 a03: Local's runner rebind accepted; Compute's same-host preflight PASS on attempt 6 (empty L40S card 0; machine-timed revocation 5.76 s) but the review recheck (r3) is NOT ACCEPTED — Compute revising; nothing merged. G.5 Titanic audits-wave2 chunk 1 running. No author items.
+
+**23:25:** a03 same-host preflight merged (`082ac52d`; R4 ACCEPTED). Local's a03 runner (ACCEPTED) — coordinator full suite running sequentially before merge. Local to render the exact a03 note. G.5 Titanic audits-wave2 chunk 1 running.
