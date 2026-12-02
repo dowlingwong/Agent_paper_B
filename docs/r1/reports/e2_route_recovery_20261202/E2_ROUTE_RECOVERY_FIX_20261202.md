@@ -96,22 +96,45 @@ fail while the restored local listener comes back; `leg_status` then reports the
 and `restart_target` restarts it. The replacement `-R` must rebind the remote listener against the old
 peer, and the recovery window is spent.
 
-**Fix (`5047f1ed5`).** `HopSupervisor` records `local_restart_grace_until` (at least 4 s, or
-`settle_s + check_interval_s`) after restarting the local leg. While the reverse child is alive and the
-grace has not expired, `restart_target` does not restart it; the loop retries the remote probe. A reverse
-child that has exited is still restarted. The supervisor also re-checks the absolute 20 s deadline
-immediately after `leg_status()`, so slow probes cannot publish a late `ready`.
+**Fix (`5047f1ed5`, completed by `0091ddda5`).** `HopSupervisor` records
+`local_restart_grace_until` after restarting the local leg. While the reverse child is alive and the
+grace has not expired, `restart_target` does not restart it. Round 3 found the first grace (at least 4 s)
+too short: the next restart decision comes after the verification slice, one settle/check interval and
+the probes, roughly 10–11 s at the production defaults, so the grace had already expired. `0091ddda5`
+sets the grace to `verification window + settle_s + check_interval_s`, capped so it leaves part of the
+remaining window for a rebind or for the deadline to revoke a persistent loss. A reverse child that has
+exited is still restarted. The supervisor also re-checks the absolute 20 s deadline immediately after
+`leg_status()`, so slow probes cannot publish a late `ready`.
 
-`paperC/tests/test_e2_route.py` (blob `29f944d849d37bdcabea3f20ab3724150556cf03`) adds
-`test_local_restart_does_not_tear_down_a_live_reverse_hop`: the local forward goes stale once, the live
-reverse probe fails twice while the local listener returns, and the supervisor reaches `ready` with spawn
-order `local, remote, local` — no reverse restart.
+`paperC/tests/test_e2_route.py` (blob `f622b486ff5e6508931567c415610e999dfc3e28`) adds
+`test_local_restart_does_not_tear_down_a_live_reverse_hop` (the local forward goes stale once, the live
+reverse probe fails five times — past the first verification slice — and the supervisor still reaches
+`ready` with spawn order `local, remote, local`) and
+`test_restart_target_holds_a_live_reverse_hop_only_inside_the_grace` (the predicate: hold a live child
+inside the grace, restart it after the grace, and restart an exited child inside the grace).
+
+## Review round 3 (B1) and its fix
+
+Review R3 (`compute-20261202-05-e2-recovery-fix-review-r3` @ `3aa542b9`) returned **NOT ACCEPTED** on
+`b5a963415`. B1: the 4 s grace had expired by the first post-restart `restart_target()`, about 10–11 s
+after the local restart, so the live reverse hop was still torn down; the new test failed the reverse
+probe only twice, inside the pre-existing `verify_with_retry`, so it passed on the parent `028819b72`.
+M1–M4: the test did not exercise the branch, the record overstated it, the full-suite count was stale,
+and the new code blob was not cited.
+
+`0091ddda5` fixes B1 by making the grace cover `window + settle_s + check_interval_s`; the window is
+computed before the grace and the grace is capped to leave part of the remaining window inside the 20 s
+deadline. The strengthened end-to-end test uses the production defaults (`restart_delay_s=1`,
+`check_interval_s=2`, `settle_s=2`) and five reverse-probe failures, and a direct predicate test covers
+live-inside-grace, live-after-grace and exited-child. On the immediate parent `028819b72` the strengthened
+test fails with spawn order `local, remote, local, remote` (the B1 behavior); on the fix tip it passes
+with `local, remote, local`.
 
 ## Tests
 
 ```
 PYTHONPATH=paperC/src ../../.venv/bin/python -m pytest paperC/tests/test_e2_route.py -q
-49 passed
+50 passed
 ```
 
 Against the parent source `4e7b5c310` (same test file, parent code) **9 failed, 40 passed**. The failures are
@@ -121,7 +144,11 @@ path. `test_hold_survives_a_restarting_supervisor` still passes on the parent (r
 transient-recovery check, not the restarting/revoked distinction) —
 `test_restarting_supervisor_with_a_healthy_probe_holds` is the test that distinguishes it.
 
-Full `paperC/tests` suite after the review fixes: **410 passed, 4 failed, 10 skipped**. The four failures are environment/base
+On the immediate parent `028819b72`, the strengthened `test_local_restart_does_not_tear_down_a_live_reverse_hop`
+fails with `['local', 'remote', 'local', 'remote'] != ['local', 'remote', 'local']`; the direct predicate test
+fails there because `local_restart_grace_until` does not exist. The fix tip passes both.
+
+Full `paperC/tests` suite after the round-3 fix: **412 passed, 4 failed, 10 skipped**. The four failures are environment/base
 failures in files this diff does not touch: `test_eint_batches.py`
 (`test_modified_manifest_is_refused_before_opening_tokenizer`), `test_learners_p8.py`
 (`test_fqi_backs_up_delayed_reward_with_gamma_one`), `test_ope_p7.py` (lightgbm variant) and
@@ -135,9 +162,12 @@ failures in files this diff does not touch: `test_eint_batches.py`
   `75aee88c0`** with one blocking finding B1 (the final window was a blind sleep) and non-blocking
   M1/M2/M4/M5; `d6165a521` was the response. Review round 2
   (`compute-20261202-05-e2-recovery-fix-review-r2` `ab7e95180`) returned **ACCEPTED WITH MINORS @
-  `028819b72`**. Its M3 condition stands: the ~10 s effective clear window must be stated in the preflight
-  note; a late-recovery STOP is not a pass.
-- The round-2 preflight still failed (the live reverse hop was torn down). `5047f1ed5` is the response; it
-  needs an independent re-review of the delta and another label-free preflight: brief loss must recover on
-  the same generation; persistent loss must STOP cleanly. Only after both may the E2 reissue note go to the
-  author. Paper B G.5 remains first call.
+  `028819b72`**. Review round 3
+  (`compute-20261202-05-e2-recovery-fix-review-r3` `3aa542b9`) returned **NOT ACCEPTED @ `b5a963415`**:
+  B1, the grace expired before the post-restart decision; `0091ddda5` is the response. R2's M3 condition
+  still stands: the ~10 s effective clear window must be stated in the preflight note; a late-recovery STOP
+  is not a pass.
+- The round-2 preflight still failed (the live reverse hop was torn down). `0091ddda5` needs an independent
+  re-review of the delta and another label-free preflight: brief loss must recover on the same generation
+  with the reverse hop untouched; persistent loss must STOP cleanly at the 20 s bound. Only after both may
+  the E2 reissue note go to the author. Paper B G.5 remains first call.
