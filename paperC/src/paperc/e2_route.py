@@ -790,12 +790,20 @@ class HopSupervisor:
                 for hop in restart:
                     self.stop(hop)
                     self.start(hop)
-                if "local" in restart:
-                    self.local_restart_grace_until = (
-                        self.monotonic()
-                        + max(4.0, self.settle_s + self.check_interval_s))
                 remaining = self.deadline_s - (self.monotonic() - failure_started)
                 window = max(0.1, min(8.0, remaining))
+                if "local" in restart:
+                    # The next restart decision comes only after this
+                    # verification slice, one settle/check interval and the
+                    # leg probes.  A live reverse hop that still fails
+                    # throughout that slice is waiting for the restored local
+                    # listener, not stale: keep it through the whole slice.
+                    # Leave the rest of the window for the rebind (or for the
+                    # deadline to revoke a persistent loss).  A reverse child
+                    # that has exited is restarted immediately.
+                    grace = window + self.settle_s + self.check_interval_s
+                    grace = min(grace, max(0.0, remaining - max(1.0, self.check_interval_s)))
+                    self.local_restart_grace_until = self.monotonic() + grace
                 if self.verify_with_retry(deadline_s=window):
                     if (failure_started is not None
                             and self.monotonic() - failure_started >= self.deadline_s):

@@ -440,7 +440,7 @@ def test_supervisor_restarts_only_the_stale_local_leg(tmp_path):
 
 
 def test_local_restart_does_not_tear_down_a_live_reverse_hop(tmp_path):
-    """A reverse probe that fails while the local listener comes back is retried."""
+    """A reverse probe that outlasts the first verification slice is still retried."""
     clock = Clock()
     spawned = []
     state = {"local_calls": 0, "local_spawns": 0, "restarted": False,
@@ -461,7 +461,9 @@ def test_local_restart_does_not_tear_down_a_live_reverse_hop(tmp_path):
             raise R.RouteError("local forward stale")
 
     def remote_probe():
-        if state["restarted"] and state["remote_failures"] < 2:
+        # Five failures outlast the first post-restart verification slice, so
+        # the next restart decision is reached while the reverse probe fails.
+        if state["restarted"] and state["remote_failures"] < 5:
             state["remote_failures"] += 1
             raise R.RouteError("reverse probe has not recovered yet")
 
@@ -469,16 +471,37 @@ def test_local_restart_does_not_tear_down_a_live_reverse_hop(tmp_path):
         local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
         local_probe=local_probe, remote_probe=remote_probe,
         state_path=tmp_path / "supervisor.json",
-        restart_delay_s=1, check_interval_s=1, deadline_s=20, max_checks=2,
+        # Production defaults of paperC/scripts/e2_route_supervisor.py.
+        restart_delay_s=1, check_interval_s=2, settle_s=2,
+        deadline_s=20, max_checks=2,
         monotonic=clock.monotonic, sleep=clock.sleep, spawn=spawn)
 
     assert supervisor.run() == 0
-    # Only the local hop is restarted; the live reverse hop is retried, not
-    # torn down and made to rebind its remote listener.
+    # Only the local hop is restarted; the live reverse hop is retried through
+    # the grace, not torn down and made to rebind its remote listener.
     assert spawned == ["local", "remote", "local"]
-    assert state["remote_failures"] == 2
+    assert state["remote_failures"] == 5
     value = json.loads((tmp_path / "supervisor.json").read_text())
     assert value["state"] == "ready"
+
+
+def test_restart_target_holds_a_live_reverse_hop_only_inside_the_grace(tmp_path):
+    """The grace predicate: keep a live reverse child, restart a dead one."""
+    clock = Clock()
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=lambda: None, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json",
+        monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda cmd: FakeChild(4000, alive=True))
+    supervisor.children["remote"] = FakeChild(4001, alive=True)
+    supervisor.local_restart_grace_until = 10.0
+    assert supervisor.restart_target({"local": True, "remote": False}) == []
+    clock.sleep(10.0)
+    assert supervisor.restart_target({"local": True, "remote": False}) == ["remote"]
+    supervisor.children["remote"] = DeadPollChild(4002)
+    supervisor.local_restart_grace_until = 20.0
+    assert supervisor.restart_target({"local": True, "remote": False}) == ["remote"]
 
 
 def test_supervisor_restarts_only_the_stale_remote_leg(tmp_path):
