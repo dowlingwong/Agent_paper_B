@@ -1,0 +1,78 @@
+PREFLIGHT4_START 2026-12-02T21:08:34Z attempt=20261202T2125Z-a03-preflight4
+--- preconditions 2026-12-02T21:08:34Z ---
+ 22:08:34 up 62 days,  5:12, 14 users,  load average: 21.33, 22.04, 24.07
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB, 46068 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12845 MiB, 46068 MiB
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1002T  331T  76% /ceph
+--- start server 2026-12-02T21:08:34Z ---
+SERVER_PID=2711145
+{"status":"ok"}
+--- server ready 2026-12-02T21:08:39Z pid=2711145 ---
+2711145 2711125       00:04 /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server -m /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --alias gemma4_31b --no-webui
+pid 2711145's current affinity list: 0-62
+IDENTITY_OK 2711145 537556307
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB
+2711145, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 21560 MiB
+--- start watcher 2026-12-02T21:08:39Z ---
+WATCHER_PID=2711371
+pid 2711371's current affinity list: 0-62
+READY 2026-12-02T21:08:40Z
+ 22:08:40 up 62 days,  5:12, 14 users,  load average: 20.26, 21.81, 23.99
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB, 46068 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 34410 MiB, 46068 MiB
+2711145       00:05 /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server -m /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --alias gemma4_31b --no-webui
+2711371       00:00 python3 /ceph/dwong/paperc_a03_20261202/paper/paperC/scripts/e2_route_watch.py --receipt /ceph/dwong/paperc_a03_20261202/preflight4/receipts/admission.json --identity /ceph/dwong/paperc_a03_20261202/preflight4/receipts/identity.json --base-url http://127.0.0.1:18095/v1 --attempt-id 20261202T2125Z-a03-preflight4 --expected-model gemma4_31b --load-ceiling 64 --affinity-size 63 --interval 3
+{"models":[{"name":"gemma4_31b","model":"gemma4_31b","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"gemma4_31b","aliases":["gemma4_31b"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1796245721,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":262144,"n_ctx":32768,"n_ctx_train":262144,"n_embd":5376,"n_params":30697345596,"size":19582654704,"ftype":"Q4_K - Medium"}}]}
+--- completion request 2026-12-02T21:08:41.374136305Z mono=5375569717330610 ---
+HTTP 200 2026-12-02T21:08:41.763833424Z mono=5375570110603018
+http_status=200
+request_utc=2026-12-02T21:08:41.374136305Z
+response_utc=2026-12-02T21:08:41.763833424Z
+request_monotonic_ns=5375569717330610
+response_monotonic_ns=5375570110603018
+--- SIGSTOP 2711145 at 2026-12-02T21:08:43.805285338Z mono=5375572153606592 ---
+{
+ "elapsed_ns": 5558364008,
+ "elapsed_s": 5.558364008,
+ "injection": "SIGSTOP on the bound llama-server",
+ "injection_monotonic_ns": 5375572153606592,
+ "injection_utc": "2026-12-02T21:08:43.805285338Z",
+ "observed_monotonic_ns": 5375577711970600,
+ "observed_utc": "2026-12-02T21:08:49.366412229Z",
+ "receipt_checked_monotonic_ns": 5375577589198714,
+ "receipt_checked_utc": "2026-12-02T21:08:49Z",
+ "revocation_kind": "resource",
+ "route_generation": 1,
+ "route_reason": "bound proposer is not running",
+ "route_state": "revoked"
+}
+{
+ "elapsed_ns": 5558364008,
+ "elapsed_s": 5.558364008,
+ "injection": "SIGSTOP on the bound llama-server",
+ "injection_monotonic_ns": 5375572153606592,
+ "injection_utc": "2026-12-02T21:08:43.805285338Z",
+ "observed_monotonic_ns": 5375577711970600,
+ "observed_utc": "2026-12-02T21:08:49.366412229Z",
+ "receipt_checked_monotonic_ns": 5375577589198714,
+ "receipt_checked_utc": "2026-12-02T21:08:49Z",
+ "revocation_kind": "resource",
+ "route_generation": 1,
+ "route_reason": "bound proposer is not running",
+ "route_state": "revoked"
+}--- clean stop 2026-12-02T21:08:49Z ---
+=== utc ===
+Wed Dec  2 21:08:51 UTC 2026
+=== our matching procs ===
+NONE
+=== port ===
+CLOSED
+=== lease ===
+FREE
+=== gpu ===
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12845 MiB
+=== compute apps ===
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB
+PREFLIGHT4_PASS 2026-12-02T21:08:52Z

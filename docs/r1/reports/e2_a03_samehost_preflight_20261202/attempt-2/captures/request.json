@@ -1,0 +1,1 @@
+{"model":"gemma4_31b","messages":[{"role":"user","content":"Reply with exactly OK and nothing else."}],"max_tokens":16,"temperature":0.2,"seed":10901000,"cache_prompt":false}

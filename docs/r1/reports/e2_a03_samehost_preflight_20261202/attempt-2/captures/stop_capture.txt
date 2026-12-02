@@ -1,0 +1,13 @@
+=== utc ===
+Wed Dec  2 21:08:51 UTC 2026
+=== our matching procs ===
+NONE
+=== port ===
+CLOSED
+=== lease ===
+FREE
+=== gpu ===
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12845 MiB
+=== compute apps ===
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB

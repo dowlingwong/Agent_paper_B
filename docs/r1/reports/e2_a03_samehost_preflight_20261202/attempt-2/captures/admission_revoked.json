@@ -1,0 +1,52 @@
+{
+ "attempt_id": "20261202T2125Z-a03-preflight4",
+ "base_url": "http://127.0.0.1:18095/v1",
+ "checked_monotonic_ns": 5375577589198714,
+ "checked_utc": "2026-12-02T21:08:49Z",
+ "compute_job_id": "e2-a03-preflight4-server-20261202",
+ "cpu_host": "deepthought2",
+ "expected_model": "gemma4_31b",
+ "gguf_identity": {
+  "inode": 1099719651596,
+  "mtime_ns": 1796243846588547918,
+  "size": 19598489952
+ },
+ "gguf_path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+ "gguf_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "gpu_uuid": "GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279",
+ "lease_path": "/ceph/dwong/paperc_a03_20261202/r1_locks/gpu1.lock",
+ "paper_b_clear": false,
+ "proposer_account": "dwong",
+ "proposer_host": "deepthought2",
+ "remote_port": 18095,
+ "revocation_kind": "resource",
+ "route": "same-host loopback between worker and proposer on deepthought2 (a03 preflight attempt 2)",
+ "route_generation": 1,
+ "route_reason": "bound proposer is not running",
+ "route_state": "revoked",
+ "server_host": "deepthought2",
+ "server_identity": {
+  "inode": 1099719650867,
+  "mtime_ns": 1795916797000000000,
+  "size": 17864
+ },
+ "server_libraries_sha256": "88cf04cd8ef12bbcb23736d7e53b2b55353a12d0d3cde658e1748a0bb0bfbff4",
+ "server_path": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+ "server_pid": 2711145,
+ "server_process_started": 537556307,
+ "server_settings": {
+  "bind_host": "127.0.0.1",
+  "cache_prompt": false,
+  "cache_type_k": "q8_0",
+  "cache_type_v": "q8_0",
+  "context": 32768,
+  "enable_thinking": false,
+  "gpu_layers": 999,
+  "jinja": true,
+  "parallel": 1
+ },
+ "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+ "watcher_boot_id": "35895e6e-a3e6-4cb7-bebd-b40151f32704",
+ "watcher_pid": 2711371,
+ "watcher_start_ticks": 537556805
+}
