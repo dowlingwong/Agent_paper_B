@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 04:00 CET, `main` at ``
+# State — 2 Dec 2026, 04:20 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -341,3 +341,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **04:00 — STOP (evidence): premature audit-value exposure.** Compute's report `reports/20261202-04-round.md` line 30 (`f9f5acfb`) printed node 8's first audits-wave1 row incl. label seed 7001's raw value; Local stopped and reported. Verified without re-printing the value; no other exposure in Compute's 30 Nov–2 Dec reports. → `compute/20261202-04` (metadata-only reporting, redact the current file, account for the read), `writer/20261202-02` (did Writer read it). Author decision in AUTHOR.md (recommend A: keep node 8 labels, disclose). Node 8 audits-wave1 chunk 0 keeps running. E2 a02 suite: only the three known TASL flakes differ (rerun alone pending).
 
 **04:10:** merged E2 a02 implementation (`5f518a9d`; ACCEPTED @ 68f3aa8d; full suite: only the three known TASL flakes differ, each passes alone twice). Next for E2: Compute's supervisor/watcher + failure-injection preflight (`compute/20261202-02`, behind Paper B), then the a02 launch note to the author. `local/20261202-03` openai importorskip (low).
+
+**04:20:** exposure containment done: line 30 redacted on `coord/compute` (`325607d1`; verified no numeric value remains on that line); Compute's account: the row was read on TASL-2 at ~02:33–02:35Z by its status probe; no other audit value in its pushed reports/captures; metadata-only from now on. Writer confirms it opened the report (03:40) and copied nothing. Author disposition pending (recommend A).
