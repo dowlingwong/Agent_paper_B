@@ -1,4 +1,4 @@
-# Paper C E2 a03 same-host preflight on deepthought2 — PASS (attempt 2)
+# Paper C E2 a03 same-host preflight on deepthought2 — PASS (attempt 6, empty card 0)
 
 **Task.** `compute/20261202-08` (synthetic same-host preflight for `R1-PAPERC-E2-A03-DEEPTHOUGHT2`; supersedes
 `compute/20261202-07`). No pilot root, manager call, CPU execution, charge or roster claim was created.
@@ -9,58 +9,76 @@ route code is `paperC/src/paperc/e2_route.py` sha256
 `paperC/scripts/e2_route_watch.py` sha256
 `3b401ba40d8da9500765b5baf50f1a44b694be76a331ea7aada1a3811b4a9b57`, both read from that commit.
 
-**Result.** **PASS** on attempt `20261202T2125Z-a03-preflight4`: one L40S on deepthought2, held under our exclusive
-flock lease, served the same Gemma 4 31B Q4 GGUF with the same inference settings on `127.0.0.1:18095`; a real
-completion taken **after admission** returned `OK` with no reasoning content; the reviewed watcher admitted the
-window (`route_state: ready`, `paper_b_clear: true`) and revoked it as a `resource` stop **5.558 s** after a
-machine-timed `SIGSTOP` on the bound server. Both components ran under `taskset -c 0-62` (63 CPUs), 1-minute load
-`20.26` against the ceiling 64. The card was **not empty**: one foreign process (pid `847292`, 12,836 MiB) was
-present and untouched; our server used 21,560 MiB beside it under R1-CARD-SHARE.
+**Result.** **PASS** on attempt `20261202T2136Z-a03-preflight6`: the **empty** L40S card 0
+(`GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa`, 0 MiB used, 46,068 MiB total) was taken first and held under our
+exclusive flock lease `gpu0.lock`. It served the same Gemma 4 31B Q4 GGUF with the same inference settings on
+`127.0.0.1:18095`; a real completion taken **after admission** returned `OK` with no reasoning content; the
+reviewed watcher admitted the window (`route_state: ready`, `paper_b_clear: true`) and revoked it as a
+`resource` stop **5.761 s** after a machine-timed `SIGSTOP` on the bound server. Both components ran under
+`taskset -c 0-62` (63 CPUs), 1-minute load `19.69` against the ceiling 64. A foreign process on the **other**
+card (card 1, pid `847292`, 12,836 MiB) was never touched; card 0 itself had no foreign compute process.
 
-Attempt 1 (`912f24c02`) is preserved below as superseded. An independent review of it returned **NOT ACCEPTED**
-(F1–F6); §1 states each fix. Attempts 2 and 3 were engineering retries of this card's own synthetic check, not new
-evidence paths: attempt 2 exposed a start-time-index bug in the new driver, attempt 3 proved the route but its
-driver exited 1 on a log-path bug after the revocation. Attempt 4 is the complete run recorded here.
+Attempt 2 (`7598d8b5e`) is preserved as superseded. Its independent re-check returned **NOT ACCEPTED**
+(R1–R6) because it took shared card 1 while card 0 was empty, and it misstated the card-total arithmetic;
+§1 states each fix and attempt 6 replaces it as the authoritative run.
 
-## 1. The independent review of attempt 1 and what was changed
+## 1. Review history and what was changed
 
-The review is `docs/r1/reviews/REVIEW_COMPUTE_20261202_08_E2_A03_PREFLIGHT.md` (`NOT ACCEPTED`, F1–F6).
+The original review of attempt 1 is `docs/r1/reviews/REVIEW_COMPUTE_20261202_08_E2_A03_PREFLIGHT.md`
+(`NOT ACCEPTED`, F1–F6). The re-check of attempt 2 is
+`docs/r1/reviews/REVIEW_COMPUTE_20261202_08_E2_A03_PREFLIGHT_RECHECK.md` (`NOT ACCEPTED`, R1–R6). Both are on the
+review branch; neither changed this record.
 
 | Finding | Fix in this record |
 |---|---|
-| **F1** (major) `captures/SHA256SUMS` listed `gguf.log` and `server.log`, which were absent from the tree, so `sha256sum -c` failed; `preflight_result.json` repeated the gap. | Both logs are now committed under `captures/`; `sha256sum -c captures/SHA256SUMS` is 17/17 OK. Attempt 2 has its own complete `attempt-2/SHA256SUMS` (22 files) and `attempt-2/RESULT.json.captures` (21 files; it cannot hash itself or the manifest). `captures/CAPTURE_MANIFEST_NOTE.md` records the history. |
-| **F2** (major) the §3 reply came from a pre-`--alias` server (pid `2683563`), not the admitted server (pid `2686088`). | The attempt-2 completion is taken **after** `route_state: ready`, from the same pid `2711145` that issued the ready receipt; `request.json`, `reply_meta.txt` (HTTP 200, UTC), `model_reply.json` and the server log that records the request are committed. |
-| **F3** (minor) "exclusively leased" was unqualified against the shared card. | §3 states the two senses and the condition for the note: our flock lease was exclusive; the physical card was shared under R1-CARD-SHARE. If the a03 note reads the row as a physically empty card, repeat on an empty card. |
-| **F4** (minor) 21,560 MiB was in no capture. | `captures/gpu_apps_at_ready.txt` now shows pid `2711145`, L40S, **21,560 MiB**; the card total is 34,418 MiB used of 46,068 and the foreign process 12,836 MiB (`captures/gpu_at_ready.txt`). |
-| **F5** (minor) the "within about 5 s" interval was not machine-measured. | `receipts/revocation_timing.json` records the `SIGSTOP` UTC and monotonic time, the observed revoked time, and **5.558 s** elapsed; the receipt's own `checked_utc` is `21:08:49Z`. |
-| **F6** (minor) request settings and the start load were partly unevidenced. | `captures/request.json` carries `model`, `seed 10901000`, `max_tokens 16`, `temperature 0.2`, `cache_prompt false`; `captures/reply_meta.txt` carries the HTTP status and request/response UTC; `captures/load_at_ready.txt` is the load sample `20.26`. The attempt-1 `load_1m_at_start 50.65` is not used. |
+| **F1** (major, attempt 1) `captures/SHA256SUMS` listed two logs absent from the tree; `sha256sum -c` failed. | Both logs are now committed under `captures/`; `(cd captures && sha256sum -c SHA256SUMS)` is **17/17 OK**. Attempt 2's manifest verifies 22/22. Attempt 6 has its own complete `attempt-6/SHA256SUMS` (24 files) and `attempt-6/RESULT.json.captures` (23 files). `captures/CAPTURE_MANIFEST_NOTE.md` records the corrected counts. |
+| **F2** (major, attempt 1) the reply came from a pre-`--alias` server. | Attempt 2 and attempt 6 take the completion **after** `route_state: ready`, from the same pid that issued the ready receipt; `request.json`, `reply_meta.txt`, `model_reply.json` and the server log that records the request are committed. |
+| **F3** (minor, attempt 1) "exclusively leased" unqualified against a shared card. | §3 states both senses. Attempt 6 removes the ambiguity outright: card 0 was physically empty and under an exclusive lease. |
+| **F4** (minor, attempt 1) 21,560 MiB had no capture. | Attempt 2 captured it; attempt 6 captures it again (`attempt-6/captures/gpu_apps_at_ready.txt`, our pid line, 21,560 MiB) with the card total 21,569 MiB in `gpu_at_ready.txt`. Card 0 had no foreign process, so no subtraction is needed. |
+| **F5** (minor, attempt 1) the revocation interval was not machine-measured. | `attempt-6/receipts/revocation_timing.json` records the `SIGSTOP` UTC and monotonic time, the receipt's checked time, the observed time, and **5.761450275 s** elapsed. |
+| **F6** (minor, attempt 1) request settings and load were partly unevidenced. | `attempt-6/captures/request.json` carries model, seed `10901000`, `max_tokens 16`, `temperature 0.2`, `cache_prompt false`; `reply_meta.txt` carries the HTTP status and request/response UTC; `load_at_ready.txt` is the `19.69` sample. |
+| **R1** (MAJOR, attempt 2) card 0 was empty but the record said "no empty L40S" and took card 1. | **Fixed by a new run on card 0.** `attempt-6/captures/gpu_apps_before.txt`, `gpu_at_ready.txt` and `stop_capture.txt` show card 0 at 0 MiB used before, during and after; card 1's foreign pid `847292` (12,836 MiB) is untouched. The `gpu0.lock` lease was held by our server. §2 and §3 state this. |
+| **R2** (minor, attempt 2) cited card total 34,418 MiB vs the attempt-2 capture's 34,410 MiB. | Attempt 2's numbers are no longer used for the result. Attempt 6 cites its own capture: card 0 `21,569 MiB` of 46,068, and the app line `21,560 MiB` (two snapshots; the 9 MiB difference is explained by the 1 s sampling gap). |
+| **R3** (minor, attempt 2) `RESULT.json.gpu.card_used_mib` was `0` against a 34,410 MiB capture. | `attempt-6/RESULT.json.gpu.card_used_mib` is **21569**, with `our_app_memory_mib` **21560**, both traceable to the attempt-6 captures. |
+| **R4** (minor, attempt 2) the manifest note overstated what the capture map contains. | `captures/CAPTURE_MANIFEST_NOTE.md` now states the exact counts: attempt-2 manifest 22 / map 21; attempt-6 manifest 24 (everything except itself, including `RESULT.json`) / map 23 (everything except `RESULT.json` and `SHA256SUMS`). |
+| **R5** (minor, attempt 2) the F1 verification command failed from the record directory. | The command is written as `(cd captures && sha256sum -c SHA256SUMS)`; attempt 6's is `(cd attempt-6 && sha256sum -c SHA256SUMS)`. |
+| **R6** (minor, attempt 2) watcher affinity cited a server-only capture. | `attempt-6/logs/preflight6.log` records `pid 2734218's current affinity list: 0-62` for the watcher; `procs_at_ready.txt` records the watcher process line. §2 cites both. |
+
+Attempt 5 (`20261202T2136Z` label, `preflight5/` on deepthought2) is a preserved engineering failure: it exited
+`rc=1` before the watcher started because `preflight5/receipts/` did not exist, so it wrote no admission. The driver
+was fixed to create `$P/receipts`; attempt 6 is the complete run.
 
 ## 2. Placement and lease
 
 | Item | Value |
 |---|---|
 | Host / account | `deepthought2` / `dwong`, 128 logical CPUs, 1,006 GiB RAM |
-| GPU | card 1, `GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279`, NVIDIA L40S 46,068 MiB, driver 570.211.01 |
-| Foreign occupancy | one process, pid `847292`, 12,836 MiB, untouched (`captures/gpu_apps_before.txt`, `gpu_apps_at_ready.txt`) |
-| Our server | 21,560 MiB (`captures/gpu_apps_at_ready.txt`); card total used 34,418 MiB of 46,068 (`captures/gpu_at_ready.txt`) |
-| Lease | `/ceph/dwong/paperc_a03_20261202/r1_locks/gpu1.lock`; held by the server process for its lifetime, `FREE` after (`captures/stop_capture.txt`) |
-| Affinity | `0-62` (63 CPUs) for the server and the watcher (`captures/server_affinity.txt`, receipt) |
-| Load | 1-minute `20.26` at ready against the ceiling 64 (`captures/load_at_ready.txt`) |
+| GPU | **card 0**, `GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa`, NVIDIA L40S 46,068 MiB, driver 570.211.01 |
+| Card state | **empty:** 0 MiB used before start, 21,569 MiB at ready (ours only), 0 MiB after stop |
+| Foreign occupancy | none on card 0; card 1 held pid `847292`, 12,836 MiB, untouched (`captures/gpu_apps_before.txt`, `gpu_apps_at_ready.txt`, `stop_capture.txt`) |
+| Our server | 21,560 MiB (`captures/gpu_apps_at_ready.txt`); card total 21,569 MiB (`captures/gpu_at_ready.txt`), the 9 MiB difference is the 1 s sampling gap |
+| Lease | `/ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock`; held by the server process for its lifetime, `FREE` after (`captures/stop_capture.txt`) |
+| Affinity | `0-62` (63 CPUs) for the server and the watcher (`captures/server_affinity.txt`; `logs/preflight6.log` watcher line) |
+| Load | 1-minute `19.69` at ready against the ceiling 64 (`captures/load_at_ready.txt`) |
 | Paper B | no Paper B process on deepthought2; G.5 ran on TASL-2 throughout (`captures/procs_at_ready.txt`) |
+
+Card selection was decided alone and is the fix for R1: R1-CARD-SHARE (1) says an empty card is taken first, and
+card 0 was empty at the precondition check. Card 1's foreign process was not signalled, stopped or inspected
+beyond its pid/GPU/memory.
 
 ## 3. What "exclusively leased" means here
 
-The task card and `R1-PAPERC-E2-A03-DEEPTHOUGHT2` say "one **exclusively leased** L40S on deepthought2". Two
-different conditions are in play and this record states both:
+The task card and `R1-PAPERC-E2-A03-DEEPTHOUGHT2` say "one **exclusively leased** L40S on deepthought2". Attempt 6
+satisfies both readings at once:
 
-- **The lease was exclusive.** Our `flock` on `gpu1.lock` was held for the whole server lifetime (`HELD` while it
+- **The lease was exclusive.** Our `flock` on `gpu0.lock` was held for the whole server lifetime (`HELD` while it
   ran, `FREE` after); no other agent's job held or took it.
-- **The physical card was not empty.** One foreign process (pid `847292`, 12,836 MiB) was present. Our 21,560 MiB
-  ran beside it under R1-CARD-SHARE, which permits a shared card when the memory fits; the foreign process was not
-  signalled, stopped or inspected beyond its pid/GPU/memory.
+- **The physical card was empty.** Card 0 had 0 MiB used and no compute process before the start, during the
+  admitted window, and after the stop. The only foreign process on the host was on card 1 (`847292`, 12,836 MiB)
+  and was not touched.
 
-If the a03 note reads "exclusively leased" as a physically empty card, this preflight does not satisfy that
-reading and the binding must be repeated when an L40S is empty. The route itself is proven on the shared card.
+If the a03 note nevertheless requires a different hardware condition, that is the note's decision; this record
+does not need a repeat on an empty card because it was run on one.
 
 ## 4. GGUF and server staging
 
@@ -101,8 +119,8 @@ deprecation warning for `--chat-template-kwargs {"enable_thinking":false}` ("Use
 `--reasoning off`"); the run still returned no reasoning content. This is a compatibility note for the a03 note,
 not a change made here: the argv is deliberately byte-identical to a02.
 
-The admitted server (pid `2711145`, start ticks `537556307`) served the completion at `21:08:41Z`, **after**
-`route_state: ready` at `21:08:39Z`. Request `captures/request.json`: model `gemma4_31b`, seed `10901000`,
+The admitted server (pid `2733997`, start ticks `537717907`) served the completion at `21:35:37Z`, **after**
+`route_state: ready` at `21:35:36Z`. Request `captures/request.json`: model `gemma4_31b`, seed `10901000`,
 `max_tokens 16`, `temperature 0.2`, `cache_prompt false`. Response `captures/model_reply.json`: HTTP 200,
 `content = "OK"`, `finish_reason = stop`, `model = gemma4_31b`, `cache_n = 0`, `prompt_n = 21`,
 `predicted_n = 2`, no `reasoning_content` field. The server log records the same task and timings.
@@ -110,87 +128,94 @@ The admitted server (pid `2711145`, start ticks `537556307`) served the completi
 ## 6. Watcher admission and machine-timed revocation
 
 The reviewed watcher ran under the admitted 63-CPU affinity. `captures/admission_ready.json`:
-`route_state: ready`, generation 0, `paper_b_clear: true`, watcher pid `2711371`, boot id
-`35895e6e-a3e6-4cb7-bebd-b40151f32704`, server pid `2711145`, start ticks `537556307`, GPU, lease, GGUF/server
+`route_state: ready`, generation 0, `paper_b_clear: true`, watcher pid `2734218`, boot id
+`35895e6e-a3e6-4cb7-bebd-b40151f32704`, server pid `2733997`, start ticks `537717907`, GPU, lease, GGUF/server
 hashes and the full settings.
 
-Revocation was injected by `SIGSTOP` on the bound server at `21:08:43.805285338Z`
-(monotonic `5375572153606592`). The watcher published `captures/admission_revoked.json` with
+Revocation was injected by `SIGSTOP` on the bound server at `21:35:39.562221009Z`
+(monotonic `5377187908830492`). The watcher published `captures/admission_revoked.json` with
 `route_state: revoked`, generation 1, `paper_b_clear: false`, `revocation_kind: resource`,
-`route_reason: "bound proposer is not running"`, `checked_utc: 21:08:49Z`; the observed elapsed time is
-**5.558364008 s** (`receipts/revocation_timing.json`). The server was continued and then stopped.
+`route_reason: "bound proposer is not running"`, `checked_utc: 21:35:45Z`; the observed elapsed time is
+**5.761450275 s** (`receipts/revocation_timing.json`). The server was continued and then stopped.
 
 ## 7. Clean stop
 
 After stopping only our own processes: no `llama-server`, watcher or preflight tmux session remained; port
-`18095` was closed; the lease was `FREE`; card 1 returned to the foreign process only (12,845 MiB); no foreign
-process was signalled or touched (`captures/stop_capture.txt`).
+`18095` was closed; the `gpu0.lock` lease was `FREE`; card 0 returned to 0 MiB; card 1 remained at the foreign
+process only (12,845 MiB total, 12,836 MiB foreign); no foreign process was signalled or touched
+(`captures/stop_capture.txt`).
 
 ## 8. Evidence
 
-All attempt-2 files are under `attempt-2/`; `attempt-2/SHA256SUMS` lists every file except itself (22 entries)
-and `sha256sum -c` passes. The main digests are:
+All attempt-6 files are under `attempt-6/`; `attempt-6/SHA256SUMS` lists every file except itself (24 entries)
+and `sha256sum -c` passes 24/24. `attempt-6/RESULT.json.captures` lists the 23 evidence files except `RESULT.json`
+and `SHA256SUMS`. The main digests are:
 
 | Evidence | sha256 |
 |---|---|
-| `attempt-2/RESULT.json` | `741641fcb5bc3ce9da25d11990df9c30a6e56674a71616ba26de7ec97a482f90` |
-| `attempt-2/SHA256SUMS` | `f5c347838ad372160fbbdad8de402bef7c4f8e4aed349f008ab744070470175e` |
-| `attempt-2/captures/model_reply.json` | `82d5c9f123379b094a1ce55e30b7b46cdffb608ce246d2faee8540b7c720a440` |
-| `attempt-2/captures/admission_ready.json` | `a60e843c2449e5f73a3f225087c39e59c5c47e180ca91ddf3e11b5ff2e03656f` |
-| `attempt-2/captures/admission_revoked.json` | `7c61db96a72a4e3c4e47838b2cf56e04d63e6501565b9e7872e838fa84c0d0df` |
-| `attempt-2/captures/request.json` | `a47ea8921768ecbeb52b1a74a6d62e504eb5afc0234169ec5d65982087ce7609` |
-| `attempt-2/captures/reply_meta.txt` | `a34eb249accb989a8cc8487b19164fb6a5f7b5f01c9fd84afdb1947001d319a4` |
-| `attempt-2/captures/gpu_apps_at_ready.txt` | `5061b5a795a9968089026167eaa44d3890e87f8846567c6b5075c12f02268098` |
-| `attempt-2/captures/stop_capture.txt` | `b7e70c21e14c78d55aa25ec6ae6d037ff00f978761eab9b833c1ff9c2e3f3152` |
-| `attempt-2/logs/server.log` | `0b4630128be1e55d830a15a507f492a9e5da773284d280a050450b4094015e79` |
-| `attempt-2/logs/preflight4.log` | `5eefcf4e976bf67c82ba1e589b5cc7922d26396996bd0bccb6e9136f1c2b38b4` |
-| `attempt-2/receipts/identity.json` | `bb69729db4bd6b94562f0f2fe04e89bc1304e7a935c34eb33ae731bcd66d7338` |
-| `attempt-2/receipts/revocation_timing.json` | `22934233d4112f76e17b6f0ad140666564a33d1d39d839f7ff85ed93c788807b` |
-| `attempt-2/run_preflight4.sh` | `dc221bdbb777e4ab5d2ac436f89ef8d8903d0401354417651ab3e41c3f5541a1` |
+| `attempt-6/RESULT.json` | `7111bea3412cd299917b3dc3f24eb001f8823fd81cb978d26ab7e8b58260e7f3` |
+| `attempt-6/SHA256SUMS` | `9725c76a1745ff9f48de6b9afc6b7ec34a62f39a81ba4ae74adbfce9dd6284ab` |
+| `attempt-6/captures/model_reply.json` | `b3f4a88cb0e4928bc3f3d6281f30b326f8ba1f958e4d24735d348c0110aa37cd` |
+| `attempt-6/captures/admission_ready.json` | `fc0f734227d080a3c77750ac57c527e47393928ef5d7666ba556c89ef8990c9d` |
+| `attempt-6/captures/admission_revoked.json` | `e3cc72b9fd476c3818d62090459b8a53b846ffa4a8c41d2483401fa11bee3753` |
+| `attempt-6/captures/request.json` | `a47ea8921768ecbeb52b1a74a6d62e504eb5afc0234169ec5d65982087ce7609` |
+| `attempt-6/captures/reply_meta.txt` | `4c0f196678ba65eea65e5078aa0fe749d10e24528c8002acb1a6e5090d2358e4` |
+| `attempt-6/captures/gpu_at_ready.txt` | `72dd9cb1a7d2fd511cbbe05358727c954d407b04c687592b8540c0077a8d492b` |
+| `attempt-6/captures/gpu_apps_at_ready.txt` | `4283a7cfe3bdec4bfa5e346e9bb29d2c61bcb5cf7263abb71e966ff36a5c923c` |
+| `attempt-6/captures/load_at_ready.txt` | `16966d8f945086efab73b0400a6e9ee09b201cb69f99f51a4a09f2547f8cdcc3` |
+| `attempt-6/captures/stop_capture.txt` | `072442c677138322d3488e52e2f53582d90a9d0abfbbd367f5686446d690dd9b` |
+| `attempt-6/logs/preflight6.log` | `521cbea46b47bf2bfc013daef14e79a6de607b32c66a75575527222cff601b5d` |
+| `attempt-6/logs/server.log` | `d3bac6c73fe7199a5865f6aa96b7f5aad3a3902421fa06347347a7100ac1b1eb` |
+| `attempt-6/receipts/identity.json` | `ae4364c23b17b350fc99a7ad4cb77834ddc8e73bb06361dde4f5b0e13560fb19` |
+| `attempt-6/receipts/revocation_timing.json` | `7453e3bb7dcf171c11fe36db6cda5a27ca92b9ad74c9185ce49df58ac74b7eba` |
+| `attempt-6/run_preflight6.sh` | `ad856e2f622ed8537b83773192c85a74a6c7635736c37b4b7672894e7b039470` |
+| `attempt-6/launch.sh` | `b50e2dd9b78d695b94d4b0d6b3b4d89852d9eb3dc07010cccd1669e53e37de28` |
 
-`attempt-2/logs/watcher.log` is empty (sha256 `e3b0c442…7985b855`): the watcher publishes receipts and prints
+`attempt-6/logs/watcher.log` is empty (sha256 `e3b0c442…7985b855`): the watcher publishes receipts and prints
 nothing on a healthy run.
 
-## 9. Attempt 1 (preserved, superseded)
+## 9. Superseded attempts (preserved)
 
-Attempt 1 is tip `912f24c02102af943d0a389220cd97e1e85fe293`; its files are `captures/` and its narrative is this
-section rather than a separate file. It proved the route but the independent review did not accept the record:
-its manifest listed two uncommitted logs (F1), its completion came from a pre-`--alias` instance (F2), its 21,560
-MiB figure had no capture (F4) and its revocation interval was not machine-timed (F5). The two missing logs are now
-committed and the attempt-1 manifest verifies; `captures/CAPTURE_MANIFEST_NOTE.md` records that
-`captures/preflight_result.json` still carries the original partial `captures` map, which is not authoritative.
-Attempt 1's receipts and hashes remain as recorded; nothing in them was edited.
+| Attempt | Tip / remote tree | State |
+|---|---|---|
+| 1 | `912f24c02` / `/ceph/dwong/paperc_a03_20261202/{captures,receipts,logs}` | PASS claimed; review F1–F6 (manifest, pre-alias reply, wording, uncaptured memory, untimed revocation, unevidenced request). Preserved. |
+| 2 | `7598d8b5e` / `preflight4/` | PASS claimed; re-check R1–R6 (empty card 0 not taken, 34,418 vs 34,410, `card_used_mib: 0`, manifest note, command form, watcher-affinity cite). Preserved and superseded by attempt 6. Its 34,418/`card_used_mib: 0` values are not used anywhere in this record. |
+| 3 | `preflight2/`, `preflight3/` | engineering retries (start-time-index bug; log-path bug) — no accepted result. Preserved on deepthought2. |
+| 5 | `preflight5/` | engineering failure `rc=1` before watcher start: missing `receipts/` directory. Log preserved; driver fixed. |
 
 ## 10. Tests, review and what this does not establish
 
 No repository code changed on this branch; the preflight ran the reviewed merged route code at `3db387b7`.
-`r1/tests` does not apply to a record-only preflight. The task's independent review is the gate for this record;
-attempt 1's verdict was `NOT ACCEPTED`, and the re-check of this attempt is on the review branch and in the Compute
-report.
+`r1/tests` does not apply to a record-only preflight. The relevant executable checks are the two clean manifests
+(17/17 attempt-1 captures and 24/24 attempt-6) and the code-hash matches. The independent review is the gate for
+this record: attempt 1 was `NOT ACCEPTED` (F1–F6), attempt 2 was `NOT ACCEPTED` (R1–R6), and this attempt-6
+record is submitted for a fresh re-check.
 
-It does not establish a launch authorization, a pilot result, the full 60-root resource window, or a physically
-empty L40S. It creates no E2 root, manager call, CPU execution, charge or roster claim. The a03 note and its
-independent review of code, spec and exact bytes remain local's and the author's steps before dispatch. The build's
-thinking-off flag is deprecated but worked; the a03 note should choose its flag deliberately.
+It does not establish a launch authorization, a pilot result, the full 60-root resource window, or that the a03
+note's remaining conditions (the exact note bytes, signature and caps) are satisfied. It creates no E2 root,
+manager call, CPU execution, charge or roster claim. The a03 note and its independent review of code, spec and
+exact bytes remain local's and the author's steps before dispatch. The build's thinking-off flag is deprecated but
+worked; the a03 note should choose its flag deliberately.
 
 ## 11. Decided alone
 
-- Re-ran this card's synthetic preflight as a new attempt after the review's F2 required an admitted-server
-  completion; attempt 1 is preserved and was not edited.
-- Staged nothing new: reused the already-verified GGUF and server bytes, and took card 1 again (the L40S with the
-  larger free-memory margin), sharing it with the foreign process under R1-CARD-SHARE.
+- Re-ran this card's synthetic preflight as a new attempt after the independent re-check's R1 required an empty
+  card; attempt 1 and attempt 2 are preserved and were not edited.
+- Took **card 0**, the empty L40S, under R1-CARD-SHARE (1), instead of sharing busy card 1; this is the card the
+  earlier attempts should have taken.
+- Retried after attempt 5's driver bug in a new attempt directory (`preflight6/`) rather than reusing the failed
+  attempt's directory; the failed attempt is preserved.
 - Tested revocation by `SIGSTOP` on our bound server; continued it, then stopped only our own processes and
   verified the lease, port and card were clean.
-- Chose a driver that records the injection and receipt monotonic times so F5 is machine-measured.
 
 ## 12. Reproduce
 
 ```bash
-cd attempt-2
+cd attempt-6
 sha256sum -c SHA256SUMS
 ```
 
-On deepthought2 the run is reproducible from `run_preflight4.sh`; it refuses to start if a server/watcher is
+On deepthought2 the run is reproducible from `run_preflight6.sh`; it refuses to start if a server/watcher is
 already present, if port 18095 is serving, or if the lease is held. The remote evidence tree is
-`/ceph/dwong/paperc_a03_20261202/preflight4/` (captures, logs, receipts). Attempt 1's remote tree is
-`/ceph/dwong/paperc_a03_20261202/{receipts,logs}`.
+`/ceph/dwong/paperc_a03_20261202/preflight6/` (captures, logs, receipts). Attempt 1's remote tree is
+`/ceph/dwong/paperc_a03_20261202/{receipts,logs}`; attempts 2–5 are under `preflight{2,3,4,5}/`.

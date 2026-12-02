@@ -1,0 +1,15 @@
+{
+ "elapsed_ns": 5761450275,
+ "elapsed_s": 5.761450275,
+ "injection": "SIGSTOP on the bound llama-server",
+ "injection_monotonic_ns": 5377187908830492,
+ "injection_utc": "2026-12-02T21:35:39.562221009Z",
+ "observed_monotonic_ns": 5377193670280767,
+ "observed_utc": "2026-12-02T21:35:45.326417417Z",
+ "receipt_checked_monotonic_ns": 5377193554377056,
+ "receipt_checked_utc": "2026-12-02T21:35:45Z",
+ "revocation_kind": "resource",
+ "route_generation": 1,
+ "route_reason": "bound proposer is not running",
+ "route_state": "revoked"
+}

@@ -7,6 +7,14 @@ Both logs are now committed here, byte-identical to `/ceph/dwong/paperc_a03_2026
 `sha256sum -c SHA256SUMS` passes on a clean checkout.
 
 `captures/preflight_result.json` still carries the original partial `captures` map (9 of the 17 manifest
-entries); it is preserved as the attempt-1 result and is not the authoritative list. Attempt 2's
-`attempt-2/SHA256SUMS` and `attempt-2/RESULT.json` are complete and consistent: every file in
-`attempt-2/` is in the manifest and in `RESULT.json.captures`, and the manifest excludes only itself.
+entries); it is preserved as the attempt-1 result and is not the authoritative list. Counts for the later
+attempts are exact:
+
+- `attempt-2/SHA256SUMS` has 22 entries (every file in `attempt-2/` except the manifest itself, including
+  `RESULT.json`); `attempt-2/RESULT.json.captures` has 21 entries (every evidence file except `RESULT.json` and
+  `SHA256SUMS`).
+- `attempt-6/SHA256SUMS` has 24 entries (every file in `attempt-6/` except the manifest itself, including
+  `RESULT.json`); `attempt-6/RESULT.json.captures` has 23 entries (every evidence file except `RESULT.json` and
+  `SHA256SUMS`).
+
+Both manifests verify on a clean checkout; attempt 6 is the authoritative run.

@@ -1,0 +1,183 @@
+{
+ "attempt": "20261202T2136Z-a03-preflight6",
+ "attempt-2": {
+  "defects": [
+   "R1 MAJOR: card 0 (GPU-201a1f72...) was empty at 0 MiB while the record said no empty L40S existed and chose card 1; R1-CARD-SHARE (1) requires taking an empty card first",
+   "R2: the record cited 34,418 MiB for the attempt-2 card total, but the attempt-2 capture says 34,410 MiB",
+   "R3: RESULT.json.gpu.card_used_mib was 0 against the 34,410 MiB capture",
+   "R4: CAPTURE_MANIFEST_NOTE overstated the manifest/capture-map coverage",
+   "R5: the F1 verification command was written in a form that fails from the record directory",
+   "R6: the watcher affinity claim cited a server-only capture"
+  ],
+  "status": "superseded by attempt 6 after an independent re-check NOT ACCEPTED (R1-R6)",
+  "tip": "7598d8b5ecd65978fcac8d10e79f6261836fffa0"
+ },
+ "base": "origin/main 3db387b78f97bfdfc3db8aa3dd1802dabb3a1646",
+ "captures": {
+  "captures/admission_ready.json": "fc0f734227d080a3c77750ac57c527e47393928ef5d7666ba556c89ef8990c9d",
+  "captures/admission_revoked.json": "e3cc72b9fd476c3818d62090459b8a53b846ffa4a8c41d2483401fa11bee3753",
+  "captures/gpu_apps_at_ready.txt": "4283a7cfe3bdec4bfa5e346e9bb29d2c61bcb5cf7263abb71e966ff36a5c923c",
+  "captures/gpu_apps_before.txt": "9a2dc5ae3d98da5d3a8578d2a00ff94ecf3434ff45c5b81536d4a29f47e08ee5",
+  "captures/gpu_at_ready.txt": "72dd9cb1a7d2fd511cbbe05358727c954d407b04c687592b8540c0077a8d492b",
+  "captures/health.json": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288",
+  "captures/load_at_ready.txt": "16966d8f945086efab73b0400a6e9ee09b201cb69f99f51a4a09f2547f8cdcc3",
+  "captures/model_reply.json": "b3f4a88cb0e4928bc3f3d6281f30b326f8ba1f958e4d24735d348c0110aa37cd",
+  "captures/models.json": "d5fbd833918d92c2f854f2f6ffcc85428f90753d8d9caafcd60ce6fe2fcaa971",
+  "captures/procs_at_ready.txt": "e06db56e86b333d1e3e5fa9049f506fcc792b50d4c07eaed4ed7636afac8eacf",
+  "captures/reply_meta.txt": "4c0f196678ba65eea65e5078aa0fe749d10e24528c8002acb1a6e5090d2358e4",
+  "captures/request.json": "a47ea8921768ecbeb52b1a74a6d62e504eb5afc0234169ec5d65982087ce7609",
+  "captures/server_affinity.txt": "688b5b6a544315ae878986a609c922b897547f72f786ed5decbf0721659bb3b0",
+  "captures/server_ps.txt": "950c4de4dc7a9227daf1217bf8d98acee30a097e40c4c47b026bda5761824dc9",
+  "captures/stop_capture.txt": "072442c677138322d3488e52e2f53582d90a9d0abfbbd367f5686446d690dd9b",
+  "launch.sh": "b50e2dd9b78d695b94d4b0d6b3b4d89852d9eb3dc07010cccd1669e53e37de28",
+  "logs/preflight6.log": "521cbea46b47bf2bfc013daef14e79a6de607b32c66a75575527222cff601b5d",
+  "logs/server.log": "d3bac6c73fe7199a5865f6aa96b7f5aad3a3902421fa06347347a7100ac1b1eb",
+  "logs/watcher.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "receipts/admission.json": "e3cc72b9fd476c3818d62090459b8a53b846ffa4a8c41d2483401fa11bee3753",
+  "receipts/identity.json": "ae4364c23b17b350fc99a7ad4cb77834ddc8e73bb06361dde4f5b0e13560fb19",
+  "receipts/revocation_timing.json": "7453e3bb7dcf171c11fe36db6cda5a27ca92b9ad74c9185ce49df58ac74b7eba",
+  "run_preflight6.sh": "ad856e2f622ed8537b83773192c85a74a6c7635736c37b4b7672894e7b039470"
+ },
+ "captures_exclude": {
+  "RESULT.json": "cannot include its own digest",
+  "SHA256SUMS": "the manifest itself"
+ },
+ "code": {
+  "commit": "3db387b78f97bfdfc3db8aa3dd1802dabb3a1646",
+  "e2_route_py_sha256": "b76038bfff832472d8a8cd300d112499a7f9f8b67b642d76432768e25b62ac3d",
+  "e2_route_watch_py_sha256": "3b401ba40d8da9500765b5baf50f1a44b694be76a331ea7aada1a3811b4a9b57"
+ },
+ "cpu": {
+  "affinity": "0-62",
+  "affinity_size": 63,
+  "load_1m_at_ready": 19.69,
+  "load_ceiling": 64
+ },
+ "gguf": {
+  "path": "/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+  "size": 19598489952,
+  "source": "bartowski/google_gemma-4-31B-it-GGUF@619aca7589c72be65dd968de8602ad23d68b5c14"
+ },
+ "gpu": {
+  "card_used_mib": 21569,
+  "foreign_compute_processes_on_our_card": 0,
+  "foreign_elsewhere": [
+   "847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB"
+  ],
+  "foreign_on_our_card": [],
+  "index": 0,
+  "lease_free_after_stop": true,
+  "lease_held_while_server_ran": true,
+  "lease_path": "/ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock",
+  "memory_total_mib": 46068,
+  "model": "NVIDIA L40S",
+  "our_app_memory_mib": 21560,
+  "our_process_line": "2733997, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 21560 MiB",
+  "sharing_basis": "R1-CARD-SHARE (1): card 0 was empty at 0 MiB and was taken first; card 1 held one foreign process (847292, 12,836 MiB), untouched",
+  "uuid": "GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa"
+ },
+ "host": {
+  "account": "dwong",
+  "hostname": "deepthought2",
+  "nproc": 128
+ },
+ "manifest": "SHA256SUMS lists every file in attempt-6 except itself (24 entries), including RESULT.json; RESULT.json.captures lists the 23 evidence files except RESULT.json and SHA256SUMS",
+ "model_reply": {
+  "content": "OK",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "model": "gemma4_31b",
+  "reasoning_content_present": false,
+  "request": {
+   "cache_prompt": false,
+   "max_tokens": 16,
+   "messages": [
+    {
+     "content": "Reply with exactly OK and nothing else.",
+     "role": "user"
+    }
+   ],
+   "model": "gemma4_31b",
+   "seed": 10901000,
+   "temperature": 0.2
+  },
+  "request_utc": "2026-12-02T21:35:37.314735265Z",
+  "response_sha256": "b3f4a88cb0e4928bc3f3d6281f30b326f8ba1f958e4d24735d348c0110aa37cd",
+  "response_utc": "2026-12-02T21:35:37.521698826Z",
+  "timings": {
+   "cache_n": 0,
+   "predicted_ms": 33.741,
+   "predicted_n": 2,
+   "predicted_per_second": 29.63753297175543,
+   "predicted_per_token_ms": 33.741,
+   "prompt_ms": 124.506,
+   "prompt_n": 21,
+   "prompt_per_second": 168.66657028576935,
+   "prompt_per_token_ms": 5.928857142857143
+  },
+  "usage": {
+   "completion_tokens": 2,
+   "prompt_tokens": 21,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 23
+  }
+ },
+ "not_established": [
+  "no a03 launch note, authorization or launch exists yet",
+  "no E2 root, manager call, CPU execution, charge or roster claim was run",
+  "the full 60-root resource window and the a03 note checks are later steps",
+  "card 1 held one foreign process (847292, 12,836 MiB) that was not touched; card 0 itself was empty"
+ ],
+ "plan_row": "R1-PAPERC-E2-A03-DEEPTHOUGHT2",
+ "result": "PASS",
+ "scope": "synthetic same-host preflight; no pilot root, manager call, CPU execution, charge or roster claim",
+ "server": {
+  "argv_alias": "gemma4_31b",
+  "libraries_sha256": "88cf04cd8ef12bbcb23736d7e53b2b55353a12d0d3cde658e1748a0bb0bfbff4",
+  "log_sha256": "d3bac6c73fe7199a5865f6aa96b7f5aad3a3902421fa06347347a7100ac1b1eb",
+  "path": "/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server",
+  "pid": 2733997,
+  "process_started_ticks": 537717907,
+  "settings": {
+   "bind_host": "127.0.0.1",
+   "cache_prompt": false,
+   "cache_type_k": "q8_0",
+   "cache_type_v": "q8_0",
+   "context": 32768,
+   "enable_thinking": false,
+   "gpu_layers": 999,
+   "jinja": true,
+   "parallel": 1
+  },
+  "sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+  "version": "0.7.0-dev (build 11669, commit 620d2225c); GNU 11.4.0"
+ },
+ "stop_state": {
+  "capture": "=== utc ===\nWed Dec  2 21:35:47 UTC 2026\n=== our matching procs ===\nNONE\n=== port ===\nCLOSED\n=== lease ===\nFREE\n=== gpu ===\n0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB\n1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12845 MiB\n=== compute apps ===\n847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 12836 MiB\n",
+  "capture_sha256": "072442c677138322d3488e52e2f53582d90a9d0abfbbd367f5686446d690dd9b",
+  "gpu_back_to_foreign_only_mib": 12845,
+  "lease": "FREE",
+  "our_processes": "NONE",
+  "port_18095": "CLOSED"
+ },
+ "task": "compute/20261202-08",
+ "watcher": {
+  "injection": "SIGSTOP on the bound llama-server",
+  "injection_utc": "2026-12-02T21:35:39.562221009Z",
+  "ready_generation": 0,
+  "ready_paper_b_clear": true,
+  "ready_receipt_sha256": "fc0f734227d080a3c77750ac57c527e47393928ef5d7666ba556c89ef8990c9d",
+  "ready_utc": "2026-12-02T21:35:35Z",
+  "revocation_elapsed_s": 5.761450275,
+  "revocation_kind": "resource",
+  "revocation_timing_sha256": "7453e3bb7dcf171c11fe36db6cda5a27ca92b9ad74c9185ce49df58ac74b7eba",
+  "revoked_generation": 1,
+  "revoked_paper_b_clear": false,
+  "revoked_receipt_sha256": "e3cc72b9fd476c3818d62090459b8a53b846ffa4a8c41d2483401fa11bee3753",
+  "revoked_utc": "2026-12-02T21:35:45Z",
+  "route_reason": "bound proposer is not running"
+ }
+}
