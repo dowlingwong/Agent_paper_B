@@ -39,8 +39,7 @@ import urllib.request
 HEARTBEAT_INTERVAL_S = 3.0
 PROBE_TIMEOUT_S = 3.0
 HOLD_WINDOW_NS = 20_000_000_000
-RECOVERY_POLLS = 3
-RECOVERY_POLL_INTERVAL_S = 5.0
+RECOVERY_POLL_INTERVAL_S = 2.0
 SUPERVISOR_MAX_AGE_S = 10.0
 DEFAULT_MODEL = "gemma4_31b"
 DEFAULT_ATTEMPT = "20261201T1430Z-a02"
@@ -264,7 +263,6 @@ class RouteWatcher:
                  load_ceiling: float = 64.0, affinity_size: int = 63,
                  interval_s: float = HEARTBEAT_INTERVAL_S,
                  hold_window_ns: int = HOLD_WINDOW_NS,
-                 recovery_polls: int = RECOVERY_POLLS,
                  recovery_interval_s: float = RECOVERY_POLL_INTERVAL_S,
                  monotonic_ns=time.monotonic_ns, sleep=time.sleep,
                  probe=check_model, attest=None, publish=None,
@@ -277,7 +275,6 @@ class RouteWatcher:
         self.affinity_size = affinity_size
         self.interval_s = interval_s
         self.hold_window_ns = hold_window_ns
-        self.recovery_polls = recovery_polls
         self.recovery_interval_s = recovery_interval_s
         self.monotonic_ns = monotonic_ns
         self.sleep = sleep
@@ -339,10 +336,19 @@ class RouteWatcher:
         age = abs(time.time() - checked)
         if age > SUPERVISOR_MAX_AGE_S:
             raise RouteError("route supervisor state is stale")
-        if value.get("state") != READY or not value.get("identity_ok"):
+        state = value.get("state")
+        if state == REVOKED:
+            # A revocation is final: the supervisor has stopped its hops and
+            # will not publish ready again.
             if value.get("revocation_kind") == PROTOCOL:
                 raise ProtocolRouteError(value.get("reason") or "proposer identity changed")
-            raise RouteError(value.get("reason") or "route supervisor is not ready")
+            raise RouteError(
+                f"route supervisor is not ready: {value.get('reason') or 'revoked'}")
+        if state != READY or not value.get("identity_ok"):
+            # ``restarting`` is the supervisor's own bounded recovery.  It is
+            # not a resource revocation by itself: the watcher keeps holding
+            # and re-checks until the 20-second window expires.
+            raise RouteError("route supervisor is restarting")
         return value
 
     def _attest(self) -> None:
@@ -442,15 +448,12 @@ class RouteWatcher:
         self.emit(state=HOLD, now_ns=start, hold_started_ns=start,
                   reason="forwarded probe failed")
         successes = 0
-        last_reason = "route recovery did not attest"
-        for _poll in range(self.recovery_polls):
+        while True:
             # Attest identity/lease/Paper B even while the forward probe fails;
             # the design requires those checks to continue during a hold.
             reason = self._attest_during_hold()
             if reason == "__revoked__":
                 return 3
-            if reason is not None:
-                last_reason = reason
             remaining = self.hold_window_ns - (self.monotonic_ns() - start)
             if remaining <= 0:
                 return self.revoke("route recovery exceeded 20 s", RESOURCE)
@@ -473,14 +476,13 @@ class RouteWatcher:
             if reason == "__revoked__":
                 return 3
             if reason is not None:
-                last_reason = reason
+                successes = 0
                 continue
             now = self.monotonic_ns()
             if now - start >= self.hold_window_ns:
                 return self.revoke("route recovery exceeded 20 s", RESOURCE)
             self.emit(state=READY, now_ns=now)
             return 0
-        return self.revoke(last_reason, RESOURCE)
 
     def run(self, *, iterations: int | None = None) -> int:
         """Loop heartbeats until revoked or ``iterations`` healthy beats complete."""
@@ -654,6 +656,36 @@ class HopSupervisor:
                     return False
                 self.sleep(step)
 
+    def leg_status(self) -> dict[str, bool]:
+        """Probe each loopback leg independently.
+
+        A dead ssh child is reported without waiting for its probe timeout.  The
+        remote leg carries traffic through the local listener, so it is only
+        probed when the local leg answers.
+        """
+        status: dict[str, bool] = {}
+        for hop in ("local", "remote"):
+            if hop == "remote" and not status.get("local", False):
+                status[hop] = False
+                continue
+            if not self.alive(hop):
+                status[hop] = False
+                continue
+            try:
+                self.probes[hop]()
+                status[hop] = True
+            except Exception:
+                status[hop] = False
+        return status
+
+    def restart_target(self, status: dict[str, bool]) -> list[str]:
+        """Restart only the leg that is down, local before remote."""
+        if not status.get("local", False):
+            return ["local"]
+        if not status.get("remote", False):
+            return ["remote"]
+        return []
+
     def run(self) -> int:
         for hop in ("local", "remote"):
             self.start(hop)
@@ -683,8 +715,15 @@ class HopSupervisor:
                 self.publish(REVOKED, reason, kind=kind)
                 self.stop_all()
                 return 3
-            bad = [hop for hop in ("local", "remote") if not self.alive(hop)]
-            if bad or not self.route_ok:
+            status = self.leg_status()
+            if all(status.values()):
+                if not self.route_ok:
+                    self.route_ok = True
+                    failure_started = None
+                self.publish(READY)
+                if self.publish_failed:
+                    return 3
+            else:
                 now = self.monotonic()
                 if failure_started is None:
                     failure_started = now
@@ -692,23 +731,22 @@ class HopSupervisor:
                     self.publish(REVOKED, "route did not recover within 20 s", kind=RESOURCE)
                     self.stop_all()
                     return 3
+                # Restart only the failing leg.  Restarting both whenever the
+                # route is merely not-yet-ready tears down a healthy hop and
+                # makes the reverse listener rebind against a stale peer.
+                restart = self.restart_target(status)
                 self.publish("restarting", "route verification failed", kind=RESOURCE)
                 if self.publish_failed:
                     return 3
                 self.sleep(self.restart_delay_s)
-                for hop in bad or list(self.commands):
+                for hop in restart:
                     self.stop(hop)
                     self.start(hop)
-                if self.verify_with_retry():
+                remaining = self.deadline_s - (self.monotonic() - failure_started)
+                window = max(2.0, min(8.0, remaining))
+                if self.verify_with_retry(deadline_s=window):
                     self.route_ok = True
                     failure_started = None
-                    self.publish(READY)
-                    if self.publish_failed:
-                        return 3
-                else:
-                    self.route_ok = False
-            else:
-                if self.verify_with_retry():
                     self.publish(READY)
                     if self.publish_failed:
                         return 3

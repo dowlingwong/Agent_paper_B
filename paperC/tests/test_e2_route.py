@@ -1,6 +1,7 @@
 """Route-supervisor state machine tests; no network, model or worker execution."""
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -120,7 +121,7 @@ def test_brief_loss_holds_then_recovers_on_the_same_generation(tmp_path):
         r["checked_monotonic_ns"] for r in holds)
     assert all("revocation_kind" not in r for r in holds)
     assert receipts[-1]["route_generation"] == 1
-    assert clock.t == 10.0  # recovery at 10 s, then one more heartbeat
+    assert clock.t == 4.0  # recovery after two 2 s probes, then one heartbeat
 
 
 def test_exhausted_recovery_revokes_as_a_resource_stop(tmp_path):
@@ -134,10 +135,52 @@ def test_exhausted_recovery_revokes_as_a_resource_stop(tmp_path):
 
 
 def test_hold_never_restarts_its_deadline(tmp_path):
-    got, receipts, _ = watcher(tmp_path, bad, recovery_polls=5)
+    got, receipts, _ = watcher(tmp_path, bad)
     assert got.run(iterations=1) == 3
     assert receipts[-1]["revocation_kind"] == "resource"
     assert "20 s" in receipts[-1]["route_reason"]
+
+
+def test_hold_survives_a_restarting_supervisor(tmp_path):
+    """A supervisor that is restarting its own hop must not be revoked at once."""
+    clock = Clock()
+    calls = {"probe": 0, "attest": 0}
+
+    def probe(_base, _model):
+        calls["probe"] += 1
+        if calls["probe"] == 1:
+            raise R.RouteError("forwarded /v1/models unavailable: URLError")
+        return "gemma4_31b"
+
+    def attest():
+        calls["attest"] += 1
+        if calls["attest"] == 1:
+            raise R.RouteError("route supervisor is restarting")
+        return None
+
+    got, receipts, _ = watcher(tmp_path, probe, attest=attest, clock=clock)
+    assert got.run(iterations=1) == 0
+    assert receipts[-1]["route_state"] == "ready"
+    assert receipts[-1]["route_generation"] == 1
+    assert all(r.get("revocation_kind") is None for r in receipts)
+
+
+def test_restarting_supervisor_state_is_not_a_revocation(tmp_path):
+    state = tmp_path / "supervisor.json"
+    got, _receipts, _ = watcher(tmp_path, ok)
+    got.identity["supervisor_state_path"] = str(state)
+
+    state.write_text(json.dumps({"state": "restarting", "identity_ok": False,
+                                 "checked_unix": time.time()}))
+    with pytest.raises(R.RouteError, match="restarting"):
+        got._supervisor_state()
+
+    state.write_text(json.dumps({"state": "revoked", "identity_ok": False,
+                                 "checked_unix": time.time(),
+                                 "reason": "route did not recover within 20 s",
+                                 "revocation_kind": "resource"}))
+    with pytest.raises(R.RouteError, match="not ready"):
+        got._supervisor_state()
 
 
 def test_paper_b_demand_revokes_immediately_as_resource(tmp_path):
@@ -225,7 +268,7 @@ def test_remote_proposer_without_supervisor_state_fails_closed(tmp_path):
 def test_fresh_supervisor_state_attests_the_remote_identity(tmp_path):
     state = tmp_path / "supervisor.json"
     R.atomic_json(state, {"state": "ready", "identity_ok": True,
-                          "checked_unix": __import__("time").time(),
+                          "checked_unix": time.time(),
                           "server_pid": 3885947, "server_process_started": 525041780,
                           "gpu_uuid": "GPU-fixture", "lease_held": True})
     identity = {"attempt_id": "20261201T1430Z-a02", "cpu_host": "deepthought2",
@@ -319,7 +362,68 @@ def test_supervisor_restarts_a_failed_hop_and_reverifies_both_legs(tmp_path):
     assert state["state"] == "ready"
 
 
-def test_supervisor_revokes_after_the_bounded_window(tmp_path):
+def test_supervisor_restarts_only_the_stale_local_leg(tmp_path):
+    """Both ssh children alive but the local forward is stale: restart local only."""
+    clock = Clock()
+    spawned = []
+    restarts = {"local": 0, "remote": 0}
+
+    def spawn(cmd):
+        hop = cmd[1]
+        restarts[hop] += 1
+        spawned.append(hop)
+        return FakeChild(2000 + len(spawned), alive=True)
+
+    calls = {"n": 0}
+
+    def local_probe():
+        calls["n"] += 1
+        if calls["n"] == 2:  # the forward goes stale after the initial check
+            raise R.RouteError("local forward stale")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=local_probe, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json",
+        restart_delay_s=1, check_interval_s=1, deadline_s=20, max_checks=2,
+        monotonic=clock.monotonic, sleep=clock.sleep, spawn=spawn)
+
+    assert supervisor.run() == 0
+    assert spawned == ["local", "remote", "local"]
+    state = json.loads((tmp_path / "supervisor.json").read_text())
+    assert state["state"] == "ready"
+
+
+def test_supervisor_restarts_only_the_stale_remote_leg(tmp_path):
+    """A healthy local leg is never torn down to repair the reverse leg."""
+    clock = Clock()
+    spawned = []
+    restarts = {"local": 0, "remote": 0}
+
+    def spawn(cmd):
+        hop = cmd[1]
+        restarts[hop] += 1
+        spawned.append(hop)
+        return FakeChild(2500 + len(spawned), alive=True)
+
+    calls = {"n": 0}
+
+    def remote_probe():
+        calls["n"] += 1
+        if calls["n"] == 2:  # the reverse forward goes stale after the initial check
+            raise R.RouteError("reverse forward stale")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=lambda: None, remote_probe=remote_probe,
+        state_path=tmp_path / "supervisor.json",
+        restart_delay_s=1, check_interval_s=1, deadline_s=20, max_checks=2,
+        monotonic=clock.monotonic, sleep=clock.sleep, spawn=spawn)
+
+    assert supervisor.run() == 0
+    assert spawned == ["local", "remote", "remote"]
+    state = json.loads((tmp_path / "supervisor.json").read_text())
+    assert state["state"] == "ready"
     clock = Clock()
 
     restarts = {"n": 0}
