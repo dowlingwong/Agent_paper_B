@@ -6,9 +6,9 @@ task: local/20261202-07
 approved: false
 signed_by: pending
 attempt_id: 20261201T1430Z-a03
-paper_commit: bfc55398e4db97a2c5b18f4475296d070d651d39
+paper_commit: b4f14a2b0b2c6ab23d5545302c7355848d5ceb3f
 spec_path: docs/r1/proposals/PAPERC_DIGITS_E2_PILOT_A03_SPEC_20261202.json
-spec_sha256: 48a166722bc890ff3f127ff9176c4d3ff4fcb3024607db60440bb26d2b50d306
+spec_sha256: 4faa25a334879d9be9bd733b76c7d37b0499b1dac2cd6242685a6dfed4a4a088
 review_path: pending
 review_sha256: pending
 preflight_path: pending
@@ -18,7 +18,7 @@ preflight_sha256: pending
 Draft for independent review under R1-PAPERC-E2-A03-DEEPTHOUGHT2. Finalize
 the executable and spec pins after code review, then fill the review and
 preflight binding from the accepted exact package. The current placement
-uses the preliminary Compute record at `912f24c02102af943d0a389220cd97e1e85fe293`.
+uses the preliminary Compute record at `7754bee76fb20c3f28a2d003a6085ed37871995a`.
 Confirm the final GPU lease and attested runtime against the accepted
 same-host preflight before presenting this note to the author.
 
@@ -75,16 +75,19 @@ ceiling 64. Use the same affinity for the proposer and watcher.
 | Admission | `/ceph/dwong/paperc_digits_e2_dispatch_20261201T1430Z-a03/admission.json` |
 | Roster lock | `/ceph/dwong/paperc_digits_e2/roster.lock` |
 | Proposer URL and model | `http://127.0.0.1:18095/v1`, `llamacpp/gemma4_31b` |
-| GPU | NVIDIA L40S, `GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279` |
-| GPU lease | `/ceph/dwong/paperc_a03_20261202/r1_locks/gpu1.lock` |
+| GPU | NVIDIA L40S, `GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa` |
+| GPU lease | `/ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock` |
 | GGUF | `/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf` |
 | Server | `/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server` |
 
 The spec pins the GGUF, server, libraries and inference settings. Use
 context 32768, one slot, `-ngl 999`, Jinja, K/V cache `q8_0`, thinking
-off, `cache_prompt=false`, and temperature 0.2 with the original seed
-keys. Start the server under the verified exclusive L40S lease with the
-CUDA device pinned by UUID. Record the current host and GPU availability,
+off with `--chat-template-kwargs '{"enable_thinking":false}'`,
+`--alias gemma4_31b`, `--no-webui`, `cache_prompt=false`, and temperature
+0.2 with the original seed keys. Keep the preflighted thinking-off flag
+on this build. Start the server under the exclusive L40S lease with its
+CUDA device pinned by UUID. Compute's synthetic attempt 6 took card 0
+empty and recorded zero other compute processes on it. Record the current host and GPU availability,
 lease, actual pinned runtime, and co-tenant compute-process count and
 memory. Paper B retains priority throughout. Release the window on Paper B
 demand and seal any started attempt under the existing protocol.
@@ -97,8 +100,19 @@ and the exact local nodename as `server_host`, `proposer_host: deepthought2`,
 the ordered affinity list for CPUs 0 through 62 and all spec-pinned
 proposer fields. Bind the live server and watcher IDs and process starts,
 watcher boot ID, server and GGUF file identities and job ID. Use the
-local watcher with the spec-pinned script and module. The local receipt
-omits the remote supervisor field.
+local watcher with the spec-pinned script and module. Pass the canonical
+admission path as `--receipt`, the static identity file as `--identity`,
+and supply `--base-url http://127.0.0.1:18095/v1`,
+`--attempt-id 20261201T1430Z-a03`, `--expected-model gemma4_31b`,
+`--load-ceiling 64`, `--affinity-size 63` and `--interval 3`. The local
+receipt omits the remote supervisor field. After verifying the file
+digests, capture each file's size, modification time in nanoseconds and
+inode once. In the static identity, copy `gguf_identity` to
+`gguf_path_identity` and `server_identity` to `server_path_identity`.
+The pinned watcher uses the latter fields for its live checks. Verify
+both pairs agree in the ready receipt. The runner checks the canonical
+fields against the live spec-pinned paths and keeps those identities
+fixed for the window.
 
 The watcher publishes a fresh monotonic heartbeat and a route generation.
 The runner accepts only a ready generation at dispatch and before a
@@ -122,8 +136,8 @@ or charge claims.
 ```sh
 cd "${PAPER:?}" || exit 1
 git fetch origin || exit 1
-test "$(git rev-parse HEAD)" = bfc55398e4db97a2c5b18f4475296d070d651d39 || exit 1
-test "$(sha256sum < "${SPEC_FILE:?}" | cut -d " " -f 1)" = 48a166722bc890ff3f127ff9176c4d3ff4fcb3024607db60440bb26d2b50d306 || exit 1
+test "$(git rev-parse HEAD)" = b4f14a2b0b2c6ab23d5545302c7355848d5ceb3f || exit 1
+test "$(sha256sum < "${SPEC_FILE:?}" | cut -d " " -f 1)" = 4faa25a334879d9be9bd733b76c7d37b0499b1dac2cd6242685a6dfed4a4a088 || exit 1
 export PATH="/ceph/dwong/r1_prepare_20261025/venv/bin:$PATH"
 export PYTHONPATH="$PAPER/paperC/src" PYTHONDONTWRITEBYTECODE=1
 export AR_HARNESS_ROOT="${HARNESS:?}" LLAMACPP_BASE_URL=http://127.0.0.1:18095/v1
@@ -144,8 +158,8 @@ availability, paths and identity before dispatching in the same shell.
 
 ```sh
 git fetch origin || exit 1
-test "$(git rev-parse HEAD)" = bfc55398e4db97a2c5b18f4475296d070d651d39 || exit 1
-test "$(sha256sum < "${SPEC_FILE:?}" | cut -d " " -f 1)" = 48a166722bc890ff3f127ff9176c4d3ff4fcb3024607db60440bb26d2b50d306 || exit 1
+test "$(git rev-parse HEAD)" = b4f14a2b0b2c6ab23d5545302c7355848d5ceb3f || exit 1
+test "$(sha256sum < "${SPEC_FILE:?}" | cut -d " " -f 1)" = 4faa25a334879d9be9bd733b76c7d37b0499b1dac2cd6242685a6dfed4a4a088 || exit 1
 taskset -c 0-62 python3 -m paperc.e2_pilot_run --paper "$PAPER" \
   --spec "$SPEC_FILE" --window "$admission"
 ```
