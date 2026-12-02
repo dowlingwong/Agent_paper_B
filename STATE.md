@@ -369,3 +369,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **18:05:** author chose E2 option B → R1-PAPERC-E2-ROUTE-KEY-B (`56de2694`). Waiting on the author to install the restricted forward key (steps in AUTHOR.md); then `compute/20261202-07` verifies the direct route and `local/20261202-06` prepares a03 (both behind Paper B).
 
 **19:25:** new branch `author/20261202-e2-a03-deepthought2` (`84c94338`, committed by Codex) proposes a03 fully on deepthought2 (L40S, local server) with a conditional launch pre-approval and supersedes the key route; held for the author's confirmation in session before any card or PLAN change. G.5 Titanic audits-wave2 chunk 1 running normally.
+
+**21:00:** author confirmed a03 same-host on deepthought2 → R1-PAPERC-E2-A03-DEEPTHOUGHT2 (`3db387b7`); key route and `compute/20261202-07`, `local/20261202-06` superseded → `compute/20261202-08` (same-host preflight), `local/20261202-07` (rebind + exact note). Launch needs the author's signature on the exact note. The author branch `author/20261202-e2-a03-deepthought2` is not merged (its pre-approval text is not adopted). G.5 Titanic audits-wave2 chunk 1 running.

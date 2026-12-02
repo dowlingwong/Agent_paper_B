@@ -51,19 +51,8 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 - Closed 2 Dec 15:35: Paper C E2 a02 signed → R1-PAPERC-E2-PILOT-REISSUE-LAUNCH (`4182b11f3`).
 
 
-### Your action (2 Dec): install the restricted forward-only key for Paper C E2 (R1-PAPERC-E2-ROUTE-KEY-B, `56de2694`)
-
-The agents never handle key material; please do this yourself and then tell me "密钥已装好". Suggested steps:
-1. On **deepthought2** as `dwong`: `ssh-keygen -t ed25519 -f ~/.ssh/paperc_e2_fwd -N "" -C paperc-e2-forward` (the private key stays there).
-2. On **Ada (`ucrtasl`) as `zli538`**, append one line to `~/.ssh/authorized_keys`:
-   `restrict,port-forwarding,permitopen="127.0.0.1:18095",command="/bin/false" <contents of paperc_e2_fwd.pub>`
-   (`restrict` disables shell, PTY, agent and X11 forwarding; `permitopen` allows only that one loopback port; `command` blocks any command).
-3. Optionally, in deepthought2's `~/.ssh/config`, a host alias, e.g. `Host ada-e2-fwd` with `HostName ucrtasl`, `User zli538`, `IdentityFile ~/.ssh/paperc_e2_fwd`, `IdentitiesOnly yes`.
-Then Compute verifies (shell refused, other destinations refused, the one forward works) without touching the key files.
 
 - Closed 2 Dec 18:05: Paper C E2 option B → R1-PAPERC-E2-ROUTE-KEY-B (`56de2694`).
 
-### Confirm (2 Dec 19:20): the Codex branch `author/20261202-e2-a03-deepthought2` (`84c94338`)
 
-It adds a runbook section: a03 runs worker **and** model server on deepthought2 (one leased L40S, same Gemma 4 31B Q4 GGUF and settings, server on `127.0.0.1:18095`), replacing the restricted forward key of R1-PAPERC-E2-ROUTE-KEY-B and superseding `compute/20261202-07` / `local/20261202-06`; same 60 roots and seeds; caps 4,386 calls / 12,515 CPU; a01/a02 separate; and a **conditional pre-approval**: once a synthetic same-host preflight passes and code, spec and note are independently accepted, the coordinator publishes and Compute launches without another signature. Because it changes placement and pre-approves a launch, I act on it only after you confirm in this session. If you have already installed the key, say so too.
-Reply: `确认 E2 a03 改在 deepthought2 同机运行，按该分支执行，满足条件后无需再签` (or tell me to stay with the key route).
+- Closed 2 Dec 21:00: E2 a03 runs entirely on deepthought2 → R1-PAPERC-E2-A03-DEEPTHOUGHT2 (`3db387b7`); no key install needed. The a03 launch note will come for your signature (the branch's no-signature pre-approval is not adopted unless you confirm it).
