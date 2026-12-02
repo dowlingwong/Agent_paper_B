@@ -54,6 +54,13 @@ REVOKED = "revoked"
 PROTOCOL = "protocol"
 RESOURCE = "resource"
 
+# A supervisor that is between hops, or whose state file has not been refreshed
+# yet, is not a resource stop by itself: wait inside the same 20 s window.
+RECOVERABLE_SUPERVISOR_REASONS = (
+    "route supervisor is restarting",
+    "route supervisor state is stale",
+)
+
 VOLATILE = ("checked_utc", "checked_monotonic_ns", "route_state", "route_generation",
             "route_reason", "route_hold_started_monotonic_ns", "revocation_kind")
 
@@ -460,11 +467,15 @@ class RouteWatcher:
             if remaining <= 0:
                 return self.revoke("route recovery exceeded 20 s", RESOURCE)
             if polls >= RECOVERY_POLLS:
-                # The designed three recovery polls are spent.  Do not revoke
-                # before the full 20 s window ends: the supervisor's own
-                # recovery deadline is the same 20 s.
-                self.sleep(remaining / 1e9)
-                return self.revoke("route recovery exceeded 20 s", RESOURCE)
+                # The designed three recovery polls are spent.  Do not run a
+                # fourth probe and do not revoke before the full 20 s window
+                # ends, but keep attesting and refreshing the hold heartbeat so
+                # Paper B demand, a lost lease or a protocol change still
+                # revokes immediately inside the remaining slice.
+                self.sleep(min(1.0, remaining / 1e9))
+                self.emit(state=HOLD, now_ns=self.monotonic_ns(),
+                          hold_started_ns=start, reason="route recovery in progress")
+                continue
             polls += 1
             self.sleep(min(self.recovery_interval_s, remaining / 1e9))
             # Refresh the hold heartbeat before probing: the runner refuses a
@@ -510,6 +521,10 @@ class RouteWatcher:
             except ProtocolRouteError as exc:
                 return self.revoke(str(exc), PROTOCOL)
             except RouteError as exc:
+                if str(exc) in RECOVERABLE_SUPERVISOR_REASONS:
+                    if self.hold_and_recover() != 0:
+                        return 3
+                    continue
                 return self.revoke(str(exc), RESOURCE)
             now = self.monotonic_ns()
             self.emit(state=READY, now_ns=now)
@@ -724,6 +739,13 @@ class HopSupervisor:
                 self.publish(REVOKED, reason, kind=kind)
                 self.stop_all()
                 return 3
+            now = self.monotonic()
+            if failure_started is not None and now - failure_started >= self.deadline_s:
+                # The deadline is absolute from the first detected failure; a
+                # late healthy sample cannot re-open the route.
+                self.publish(REVOKED, "route did not recover within 20 s", kind=RESOURCE)
+                self.stop_all()
+                return 3
             status = self.leg_status()
             if all(status.values()):
                 if not self.route_ok:
@@ -733,13 +755,8 @@ class HopSupervisor:
                 if self.publish_failed:
                     return 3
             else:
-                now = self.monotonic()
                 if failure_started is None:
                     failure_started = now
-                if now - failure_started >= self.deadline_s:
-                    self.publish(REVOKED, "route did not recover within 20 s", kind=RESOURCE)
-                    self.stop_all()
-                    return 3
                 # Restart only the failing leg.  Restarting both whenever the
                 # route is merely not-yet-ready tears down a healthy hop and
                 # makes the reverse listener rebind against a stale peer.
@@ -752,8 +769,16 @@ class HopSupervisor:
                     self.stop(hop)
                     self.start(hop)
                 remaining = self.deadline_s - (self.monotonic() - failure_started)
-                window = max(2.0, min(8.0, remaining))
+                window = max(0.1, min(8.0, remaining))
                 if self.verify_with_retry(deadline_s=window):
+                    if (failure_started is not None
+                            and self.monotonic() - failure_started >= self.deadline_s):
+                        # The verification slice reached the deadline before it
+                        # succeeded; do not publish a late ready.
+                        self.publish(REVOKED, "route did not recover within 20 s",
+                                     kind=RESOURCE)
+                        self.stop_all()
+                        return 3
                     self.route_ok = True
                     failure_started = None
                     self.publish(READY)

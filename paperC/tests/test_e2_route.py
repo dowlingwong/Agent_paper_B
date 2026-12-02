@@ -141,6 +141,51 @@ def test_hold_never_restarts_its_deadline(tmp_path):
     assert "20 s" in receipts[-1]["route_reason"]
 
 
+def test_final_window_still_revokes_a_protocol_change(tmp_path):
+    """The last slice of the 20 s window still attests and reports protocol."""
+    clock = Clock()
+
+    def attest():
+        if clock.t >= 16:
+            raise R.ProtocolRouteError("proposer start identity changed")
+
+    got, receipts, _ = watcher(tmp_path, bad, attest=attest, clock=clock)
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["route_state"] == "revoked"
+    assert receipts[-1]["revocation_kind"] == "protocol"
+    assert "identity" in receipts[-1]["route_reason"]
+
+
+def test_final_window_still_revokes_paper_b_demand(tmp_path):
+    """Paper B demand in the last slice is immediate, not a generic timeout."""
+    clock = Clock()
+
+    def attest():
+        if clock.t >= 16:
+            raise R.RouteError("Paper B needs the slot")
+
+    got, receipts, _ = watcher(tmp_path, bad, attest=attest, clock=clock)
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["revocation_kind"] == "resource"
+    assert "Paper B" in receipts[-1]["route_reason"]
+
+
+def test_restarting_supervisor_with_a_healthy_probe_holds(tmp_path):
+    """A visible restarting supervisor is not an immediate resource stop."""
+    clock = Clock()
+    calls = {"n": 0}
+
+    def attest():
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise R.RouteError("route supervisor is restarting")
+
+    got, receipts, _ = watcher(tmp_path, ok, attest=attest, clock=clock)
+    assert got.run(iterations=1) == 0
+    assert receipts[-1]["route_state"] == "ready"
+    assert receipts[-1]["route_generation"] == 1
+
+
 def test_hold_survives_a_restarting_supervisor(tmp_path):
     """A supervisor that is restarting its own hop must not be revoked at once."""
     clock = Clock()
@@ -424,6 +469,9 @@ def test_supervisor_restarts_only_the_stale_remote_leg(tmp_path):
     assert spawned == ["local", "remote", "remote"]
     state = json.loads((tmp_path / "supervisor.json").read_text())
     assert state["state"] == "ready"
+
+
+def test_supervisor_revokes_after_the_bounded_window(tmp_path):
     clock = Clock()
 
     restarts = {"n": 0}
@@ -455,6 +503,32 @@ def test_supervisor_restarts_only_the_stale_remote_leg(tmp_path):
         monotonic=clock.monotonic, sleep=clock.sleep, spawn=tracked_spawn)
 
     # The first loop sees the initial local child exit; the replacement is dead.
+    assert supervisor.run() == 3
+    state = json.loads((tmp_path / "supervisor.json").read_text())
+    assert state["state"] == "revoked"
+    assert "20 s" in state["reason"]
+
+
+def test_supervisor_deadline_blocks_a_late_healthy_sample(tmp_path):
+    """A healthy sample at the 20 s boundary does not re-open the route."""
+    clock = Clock()
+    spawned = []
+
+    def spawn(cmd):
+        spawned.append(cmd[1])
+        return FakeChild(3500 + len(spawned), alive=True)
+
+    def local_probe():
+        if 2.0 <= clock.t < 21.0:
+            raise R.RouteError("local leg down")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=local_probe, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json",
+        restart_delay_s=2, check_interval_s=2, deadline_s=20, max_checks=6,
+        monotonic=clock.monotonic, sleep=clock.sleep, spawn=spawn)
+
     assert supervisor.run() == 3
     state = json.loads((tmp_path / "supervisor.json").read_text())
     assert state["state"] == "revoked"
