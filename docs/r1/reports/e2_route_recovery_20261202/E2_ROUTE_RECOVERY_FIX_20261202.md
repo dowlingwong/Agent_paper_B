@@ -23,7 +23,8 @@ defect in the recovery path, not an E2 result.
 
 1. **Watcher ends the hold before the 20 s window.** `RouteWatcher.hold_and_recover` used
    `for _poll in range(3)` with `RECOVERY_POLL_INTERVAL_S = 5.0`, so the last probe is at ~15 s and the
-   revocation is issued then; the remaining 5 s of the declared 20 s window were never used. It also had no
+   revocation is issued then; the remaining 5 s of the declared 20 s window were never used. The three-poll
+   budget itself is kept by the fix; only the early revocation is removed. It also had no
    notion of a supervisor that is legitimately `restarting`: any non-ready supervisor state reached
    `_attest`, and a `revoked` state was reported under the generic `route supervisor is not ready` reason.
 2. **Supervisor restarts both hops when the route is only not-yet-ready.** In `HopSupervisor.run`, the
@@ -46,9 +47,11 @@ defect in the recovery path, not an E2 result.
 - After a restart the supervisor verifies inside a bounded slice of the remaining 20 s (`max(2, min(8,
   remaining))`) instead of a fixed 2 s settle. The 20 s deadline itself is unchanged.
 - `RouteWatcher._supervisor_state()` distinguishes a supervisor `revoked` state (final: revoke with that
-  reason) from `restarting` (recoverable: keep holding). The watcher keeps its hold for the full 20 s window
-  and polls every 2 s (`RECOVERY_POLL_INTERVAL_S = 2.0`); two consecutive successful forwarded probes plus
-  a fresh attestation are still required. `recovery_polls` was removed.
+  reason) from `restarting` (recoverable: keep holding). The designed three recovery polls, five seconds
+  apart, are kept; after they are spent the watcher waits out the remaining part of the 20 s window before
+  revoking, instead of revoking at ~15 s. Two consecutive successful forwarded probes plus a fresh
+  attestation are still required to clear the hold. `recovery_polls` was removed as a constructor knob so the
+  bound stays the module's constant.
 
 `paperC/tests/test_e2_route.py` (blob `13e4e9b6e8c151908ad6a037f40aaf47fcb2c2cd`) adds:
 

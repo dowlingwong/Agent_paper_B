@@ -121,7 +121,7 @@ def test_brief_loss_holds_then_recovers_on_the_same_generation(tmp_path):
         r["checked_monotonic_ns"] for r in holds)
     assert all("revocation_kind" not in r for r in holds)
     assert receipts[-1]["route_generation"] == 1
-    assert clock.t == 4.0  # recovery after two 2 s probes, then one heartbeat
+    assert clock.t == 10.0  # recovery at 10 s, then one more heartbeat
 
 
 def test_exhausted_recovery_revokes_as_a_resource_stop(tmp_path):

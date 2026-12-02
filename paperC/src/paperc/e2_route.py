@@ -39,7 +39,8 @@ import urllib.request
 HEARTBEAT_INTERVAL_S = 3.0
 PROBE_TIMEOUT_S = 3.0
 HOLD_WINDOW_NS = 20_000_000_000
-RECOVERY_POLL_INTERVAL_S = 2.0
+RECOVERY_POLLS = 3
+RECOVERY_POLL_INTERVAL_S = 5.0
 SUPERVISOR_MAX_AGE_S = 10.0
 DEFAULT_MODEL = "gemma4_31b"
 DEFAULT_ATTEMPT = "20261201T1430Z-a02"
@@ -448,6 +449,7 @@ class RouteWatcher:
         self.emit(state=HOLD, now_ns=start, hold_started_ns=start,
                   reason="forwarded probe failed")
         successes = 0
+        polls = 0
         while True:
             # Attest identity/lease/Paper B even while the forward probe fails;
             # the design requires those checks to continue during a hold.
@@ -457,6 +459,13 @@ class RouteWatcher:
             remaining = self.hold_window_ns - (self.monotonic_ns() - start)
             if remaining <= 0:
                 return self.revoke("route recovery exceeded 20 s", RESOURCE)
+            if polls >= RECOVERY_POLLS:
+                # The designed three recovery polls are spent.  Do not revoke
+                # before the full 20 s window ends: the supervisor's own
+                # recovery deadline is the same 20 s.
+                self.sleep(remaining / 1e9)
+                return self.revoke("route recovery exceeded 20 s", RESOURCE)
+            polls += 1
             self.sleep(min(self.recovery_interval_s, remaining / 1e9))
             # Refresh the hold heartbeat before probing: the runner refuses a
             # receipt older than 10 s even while it is waiting out a hold.
