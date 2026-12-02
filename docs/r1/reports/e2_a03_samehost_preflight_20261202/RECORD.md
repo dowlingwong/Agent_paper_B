@@ -60,7 +60,7 @@ was fixed to create `$P/receipts`; attempt 6 is the complete run.
 | Lease | `/ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock`; held by the server process for its lifetime, `FREE` after (`captures/stop_capture.txt`) |
 | Affinity | `0-62` (63 CPUs) for the server and the watcher (`captures/server_affinity.txt`; `logs/preflight6.log` watcher line) |
 | Load | 1-minute `19.69` at ready against the ceiling 64 (`captures/load_at_ready.txt`) |
-| Paper B | no Paper B process on deepthought2; G.5 ran on TASL-2 throughout (`captures/procs_at_ready.txt`) |
+| Paper B | no Paper B process on deepthought2 (`captures/procs_at_ready.txt`); G.5 was running on TASL-2 at the same time, verified by the Compute status probe and reported separately, not from these deepthought2 captures |
 
 Card selection was decided alone and is the fix for R1: R1-CARD-SHARE (1) says an empty card is taken first, and
 card 0 was empty at the precondition check. Card 1's foreign process was not signalled, stopped or inspected
@@ -72,9 +72,9 @@ The task card and `R1-PAPERC-E2-A03-DEEPTHOUGHT2` say "one **exclusively leased*
 satisfies both readings at once:
 
 - **The lease was exclusive.** Our `flock` on `gpu0.lock` was held for the whole server lifetime: the lock is
-  taken in the server subshell (`run_preflight6.sh:48-56`), the watcher's pre-ready `lease_held` attestation
-  passes, and the lock is `FREE` after (`captures/stop_capture.txt`). The `HELD` interval itself is inferred from
-  that code path and attestation, not directly captured.
+  taken in the server subshell (`run_preflight6.sh:48-56`), the watcher could publish `ready` only after its
+  pre-ready `lease_held` check passed, and the lock is `FREE` after (`captures/stop_capture.txt`). The `HELD`
+  interval itself is inferred from that code path and the `ready` publication, not directly captured.
 - **The physical card was empty.** Card 0 had 0 MiB used and no compute process before the start and after the
   stop; during the admitted window it held only our server (21,569 MiB card total, 21,560 MiB our process). The
   only foreign process on the host was on card 1 (`847292`, 12,836 MiB) and was not touched.
