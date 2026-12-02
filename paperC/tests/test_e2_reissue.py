@@ -9,6 +9,7 @@ import pytest
 
 from paperc import e2_pilot as P
 from paperc import e2_pilot_run as R
+from paperc.e2_route import RouteWatcher, file_identity
 
 BASE = Path(__file__).resolve().parents[2]
 SECOND = 1_000_000_000
@@ -174,7 +175,7 @@ def test_reissue_cap_stop_seals_full_roster_coverage_and_refuses_duplicate(
     monkeypatch.setattr(R, "harness_commit", lambda *args: {"commit": R.HARNESS, "dirty": False})
     monkeypatch.setattr(R, "git", lambda *args: b"")
     monkeypatch.setattr(R, "runtime_guard", lambda *args: {
-        **dict.fromkeys(R.ADMISSION_IDENTITY, "fixture"),
+        **dict.fromkeys(R.SAME_HOST_ADMISSION_IDENTITY, "fixture"),
         "checked_monotonic_ns": R.time.monotonic_ns(), "route_generation": 0, "route_state": "ready"})
     monkeypatch.setitem(sys.modules, "autoresearch.nodes.registry", SimpleNamespace(load_registered_node=lambda *a, **k:
         SimpleNamespace(metric_name="val_score", metric_direction="maximize")))
@@ -209,6 +210,7 @@ def test_a03_spec_limits_route_changes_to_local_placement(monkeypatch):
     a02 = json.loads((BASE / R.A02_SPEC).read_bytes())
     local = {**a02["proposer"], "account": "dwong", "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789012",
              "hardware": "NVIDIA L40S", "host": R.CPU_HOST, "lease_path": "/tmp/fixture-gpu.lock",
+             "gguf_path": "/tmp/model.gguf", "server_path": "/tmp/llama-server",
              "route": R.SAME_HOST_ROUTE, "server_sha256": "1" * 64, "server_libraries_sha256": "2" * 64}
     artifacts = {**a02["artifacts"], R.A02_SPEC: R.A02_SPEC_SHA256}
     for path in (R.RUNNER, R.ROUTE_WATCH, R.ROUTE_MODULE):
@@ -225,6 +227,8 @@ def test_a03_spec_limits_route_changes_to_local_placement(monkeypatch):
         R.bind(BASE, P.canonical({**spec, "limits": a02["limits"]}))
     with pytest.raises(ValueError, match="same-host L40S"):
         R.bind(BASE, P.canonical({**spec, "proposer": a02["proposer"]}))
+    with pytest.raises(ValueError, match="same-host L40S"):
+        R.bind(BASE, P.canonical({**spec, "proposer": {**local, "gguf_path": "relative.gguf"}}))
     with pytest.raises(ValueError, match="fixed proposer setting"):
         R.bind(BASE, P.canonical({**spec, "proposer": {**local, "temperature": 0.3}}))
     with pytest.raises(ValueError, match="fresh a03"):
@@ -286,3 +290,46 @@ def test_watcher_revocation_preserves_resource_or_protocol_class(tmp_path, monke
         path.write_bytes(P.canonical(receipt))
         with pytest.raises(R.ProtocolMismatch, match="requires the local proposer and watcher"):
             R.runtime_guard(spec, path)
+
+
+def test_a03_watcher_admission_requires_both_pinned_live_runtime_files(tmp_path, monkeypatch):
+    a02 = json.loads((BASE / R.A02_SPEC).read_bytes())
+    gguf, server = tmp_path / "test.gguf", tmp_path / "llama-server"
+    gguf.write_bytes(b"fixture weights")
+    server.write_bytes(b"fixture executable")
+    proposer = {**a02["proposer"], "host": R.CPU_HOST, "route": R.SAME_HOST_ROUTE,
+                "gguf_path": str(gguf), "server_path": str(server)}
+    spec = {**a02, "schema": R.SAME_HOST_SCHEMA, "attempt_id": R.SAME_HOST_ID,
+            "expected_worker": {"worker_python": sys.executable}, "proposer": proposer}
+    identity = {key: proposer[key] for key in ("base_url", "route", "remote_port", "gpu_uuid",
+                "lease_path", "server_settings", "gguf_sha256", "server_sha256", "server_libraries_sha256",
+                "gguf_path", "server_path")}
+    identity.update(attempt_id=R.SAME_HOST_ID, cpu_host=R.CPU_HOST, affinity=list(range(63)),
+                    proposer_host=R.CPU_HOST, proposer_account=proposer["account"],
+                    server_host=R.os.uname().nodename, server_pid=42, server_process_started=100,
+                    compute_job_id="fixture", gguf_identity=file_identity(gguf),
+                    server_identity=file_identity(server))
+    path = tmp_path / "admission.json"
+    watcher = RouteWatcher(path, identity, base_url=proposer["base_url"])
+    monkeypatch.setitem(sys.modules, "autoresearch.llm.providers",
+                        SimpleNamespace(llamacpp_cache_prompt=lambda: False))
+    monkeypatch.setattr(R.os, "sched_getaffinity", lambda _: range(63), raising=False)
+    monkeypatch.setattr(R.os, "getloadavg", lambda: (0, 0, 0))
+    monkeypatch.setattr(R.shutil, "which", lambda _: sys.executable)
+    monkeypatch.setattr(R, "check_watcher", lambda _: None)
+    for key, value in R.WORKER_THREAD_LIMITS.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("LLAMACPP_BASE_URL", proposer["base_url"])
+
+    watcher.emit(state="ready", now_ns=SECOND)
+    assert R.runtime_guard(spec, path)["gguf_identity"] == file_identity(gguf)
+    for missing in ("gguf_path", "gguf_identity", "server_path", "server_identity"):
+        watcher.identity.pop(missing)
+        watcher.emit(state="ready", now_ns=SECOND)
+        with pytest.raises(R.ProtocolMismatch, match=f"pinned {missing.split('_')[0]} file identity"):
+            R.runtime_guard(spec, path)
+        watcher.identity[missing] = identity[missing]
+    server.write_bytes(b"replaced fixture executable")
+    watcher.emit(state="hold", now_ns=SECOND, hold_started_ns=SECOND)
+    with pytest.raises(R.ProtocolMismatch, match="pinned server file identity"):
+        R.runtime_guard(spec, path)

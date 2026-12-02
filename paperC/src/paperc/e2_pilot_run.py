@@ -20,6 +20,7 @@ from r1.c3 import audit, dataset, features
 from r1.harness import harness_commit, import_harness
 
 from . import e2_pilot as pilot
+from .e2_route import file_identity_matches
 from .guarded_first_accept import C1, HARNESS, metric, run_guarded
 from .incumbent_audits import WORKER_THREAD_LIMITS
 
@@ -53,6 +54,8 @@ ROUTE_HEARTBEAT_NS = 10_000_000_000
 ROUTE_HOLD_NS = 20_000_000_000
 ADMISSION_IDENTITY = ("compute_job_id", "server_pid", "server_process_started",
                       "watcher_pid", "watcher_start_ticks", "watcher_boot_id")
+SAME_HOST_RUNTIME_FILES = ("gguf", "server")
+SAME_HOST_ADMISSION_IDENTITY = (*ADMISSION_IDENTITY, "gguf_identity", "server_identity")
 DESIGN = "paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md"
 G2 = "docs/r1/reports/d3_g2_20261127/d3_constants.json"
 REGISTRY = "paperC/seeds/registry_v1.json"
@@ -206,14 +209,15 @@ def write_json(path: Path, value: dict) -> None:
 
 
 def check_same_host_proposer(proposer: dict, original: dict) -> None:
-    placement = {"account", "gpu_uuid", "hardware", "host", "lease_path", "route",
-                 "server_sha256", "server_libraries_sha256"}
+    placement = {"account", "gguf_path", "gpu_uuid", "hardware", "host", "lease_path", "route",
+                 "server_path", "server_sha256", "server_libraries_sha256"}
     if ({key: value for key, value in proposer.items() if key not in placement}
             != {key: value for key, value in original.items() if key not in placement}):
         raise ValueError("a03 changes a fixed proposer setting")
     if (proposer["host"] != CPU_HOST or proposer["hardware"] != "NVIDIA L40S"
             or proposer["route"] != SAME_HOST_ROUTE or not proposer["account"]
-            or not Path(proposer["lease_path"]).is_absolute()
+            or any(not isinstance(proposer.get(key), str) or not Path(proposer[key]).is_absolute()
+                   for key in ("lease_path", "gguf_path", "server_path"))
             or not re.fullmatch(r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
                                 proposer["gpu_uuid"])
             or any(not re.fullmatch(r"[a-f0-9]{64}", proposer[key])
@@ -387,7 +391,8 @@ def runtime_guard(spec: dict, receipt: Path) -> dict:
                 "gguf_sha256": proposer["gguf_sha256"], "server_sha256": proposer["server_sha256"],
                 "base_url": proposer["base_url"], "server_settings": proposer["server_settings"],
                 "server_libraries_sha256": proposer["server_libraries_sha256"]}
-    if spec.get("schema") == SAME_HOST_SCHEMA:
+    same_host = spec.get("schema") == SAME_HOST_SCHEMA
+    if same_host:
         if window.get("server_host") != os.uname().nodename or "supervisor_state_path" in window:
             raise ProtocolMismatch("a03 requires the local proposer and watcher on this host")
     if spec.get("schema") in REISSUE_SCHEMAS:
@@ -406,6 +411,15 @@ def runtime_guard(spec: dict, receipt: Path) -> dict:
             not window.get("server_process_started") or not window.get("compute_job_id")
             or not window.get("checked_utc")):
         raise WindowClosed("Compute has not admitted this Paper B-safe resource window")
+    if same_host:
+        for name in SAME_HOST_RUNTIME_FILES:
+            path = proposer[f"{name}_path"]
+            identity = window.get(f"{name}_identity")
+            if (window.get(f"{name}_path") != path or not isinstance(identity, dict)
+                    or set(identity) != {"size", "mtime_ns", "inode"}
+                    or any(type(value) is not int or value <= 0 for value in identity.values())
+                    or not file_identity_matches(path, identity)):
+                raise ProtocolMismatch(f"a03 requires the pinned {name} file identity")
     check_watcher(window)
     return window
 
@@ -615,6 +629,7 @@ def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict 
 
     yielding = False
     admitted = None
+    admission_keys = SAME_HOST_ADMISSION_IDENTITY if schema == SAME_HOST_SCHEMA else ADMISSION_IDENTITY
 
     def request_yield(signum, frame):
         nonlocal yielding
@@ -627,7 +642,7 @@ def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict 
         receipt = runtime_guard(spec, window_path)
         if admitted is None:
             admitted = receipt
-        elif any(receipt[k] != admitted[k] for k in ADMISSION_IDENTITY):
+        elif any(receipt[k] != admitted[k] for k in admission_keys):
             error = ProtocolMismatch if reissue else WindowClosed
             raise error("the admitted Compute job, proposer or watcher changed")
         return receipt
