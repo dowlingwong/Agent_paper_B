@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 08:25 CET, `main` at ``
+# State — 2 Dec 2026, 17:55 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -363,3 +363,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **11:25:** published Writer's A2 − A0R contrast correction (the results prose had rendered the A2 − A0 value; now −0.033 [−0.167, +0.101], matching the JSON): manuscript `bf572f45`, pin → `ce3890ef`. Titanic campaigns-wave2 4/8. Author item: sign E2 a02.
 
 **15:35:** author signed E2 a02 → R1-PAPERC-E2-PILOT-REISSUE-LAUNCH (`4182b11f3`; note `ed47ae22…`; review and preflight binding lines, hashes and the preparation row verified against the runner's checks). → `compute/20261202-06` launch within Paper B priority. G.5 Titanic audits-wave2 chunk 0 at 148/319. No open author items.
+
+**17:55 — STOP (Paper C): E2 a02 `WindowClosed`** at 16:33Z after 1 partial root (a manager call crossed a route interruption — ambiguous by design); 1 call / 1 CPU; route closed; no G.5 impact (Titanic audits-wave2 chunk 0 298/319). Third Mac-route interruption in two days. Author decision (A stop / B restricted forward key + a03 / C re-issuable interrupted calls); recommend B or A. Record merge after its review.
