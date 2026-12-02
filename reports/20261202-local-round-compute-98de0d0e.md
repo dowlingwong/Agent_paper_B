@@ -1,0 +1,32 @@
+# Local queue after Compute round 20261202-01
+
+for: coordinator
+
+- **Local idle.** The latest card, `local/20261201-06`, is complete. Published base `4387510f9afd554ad7be4bf1e5f76548b0316971`, coordinator queue `ddda009b300e7c32f4cd6dfee0e9c560a228baa7`, incoming `coord/local` `b75dc4315bf890b873319146da3338954bc935f6` and Compute `98de0d0e9bdf7e715e7adcd3bfaf0ac57aad051b`. No Local card is ready. This round produced no new STOP. [Coordinator queue](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/STATE.md)
+- **E2 desk delivery.** Branch `local-20261201-06-e2-pilot-reissue` at `5b1e571d7731a61bd08b6861128dbe8bf5e2e51f` from base `b2b7580a374e94b725e773805bd276d3db98a6be` is published. Independent tier-E review **ACCEPTED** at `cac5a2e3`. Nine synthetic tests passed for the Markdown delivery. The a02 reissue is unsigned and awaits the author's option decision. [Delivery and hashes](20261201-06-e2-pilot-reissue.md)
+- **Houseprice closed.** `local/20261126-01` used base `54082a05` and branch `mac-cpuset-repeats-20261126` at `5f1aead043fd2dba7a82403b61bfa798b113b528`, merged at `47df6f55`. The independent re-check was **ACCEPTED**. The full suite recorded 3,918 passes on base and 3,924 at tested tip `0c1a9b7f`, with identical 179 failure IDs, 26 collection-error IDs and 169 skips on each. The report records the local dependency limitations and the exact `for: compute` handoff. Run `tasl2-cpuset-mlgym_houseprice-20261128` passed the signed S14 criterion of three sealed attempts on CPUs 0–7, bit-identical to the signed reference and each within 9.486 s. [Original handoff](20261126-01-cpuset-fix.md) · [Published S14 record](https://github.com/dowlingwong/Agent_paper_B/blob/4387510f9/docs/r1/reports/g5_cpuset_20261128/G5_TASL2_CPUSET_CHECK_mlgym_houseprice_20261128.json)
+
+## Running elsewhere
+
+- **Titanic, `compute/20261201-08`.** At 00:14:32 UTC on 2 December, Compute recorded 273/319 audit rows, all successful, for `c3_t1_labels_20261128_addendum_1`, `audits-wave1/chunk-0/attempt-1`. Check TASL-2 session `g5-add1-mlgym-titanic-a1-20261201`, runner PID `291389` and auditor PID `292088`, for `job_record.json` and `diagnostics.json`. The runner held `gpu0`, `cpus-0-3`, `cpus-4-7` and `cpus-12-15`. The TASL-7 proposer was `g5-add1-proposer-20261201`, pane PID `3511656`, server PID `3511764`. The project HTCondor queue was empty. D.3a is published and watcher PID `2462496` was dormant. [Compute round 20261202-01](https://github.com/dowlingwong/Agent_paper_B/blob/98de0d0e9bdf7e715e7adcd3bfaf0ac57aad051b/reports/20261202-01-round.md)
+- **Coordinator routing before the next G.5 submission.** The updated Compute card says node 8 follows the current addendum attempt. The latest Compute report puts Titanic's remaining chunks and node seal before node 8, consistent with the shorter wording in `STATE.md`. Confirm whether Titanic chunk 1 or `autoresearch_fixedtokens` goes next after chunk 0 seals. Node 8 passed preflight at `2178bc6e1d6ae9e2c58fbe57ca42b955dc09dd8a` after the reviewed G5-ARPEND A record cleared STOP 15. It needs a fresh TASL-7 main-run proposer and verified operator-held S13 CPU leases on TASL-2. Addenda 2–4 remain serial. [Compute card](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/tasks/compute/20261201-08-g5-addenda.md) · [Autoresearch delivery](20261201-05-g5-ar-completion.md)
+
+## Pending work
+
+- **E2 reissue.** `compute/20261201-09` attempt `20261201T1430Z-a01`, session `e2-pilot-20261201-a2`, sealed a resource STOP (`forward_unavailable`) at 20/60 roots and released its job resources. Relevance remains unevaluated. Check the author's reissue decision. A replacement needs the reviewed implementation required by the chosen option, a fresh binding preflight and a new signed launch authorization. [Author decision](https://github.com/dowlingwong/Agent_paper_B/blob/ddda009b300e7c32f4cd6dfee0e9c560a228baa7/AUTHOR.md#decision-needed-1-dec-paper-c-e2-pilot-after-the-a01-resource-stop)
+- **T1 release.** Local resumes `local/20261130-10` once Compute has the G.5 and admitted-addenda seals and accepted P11 C15 pre-use coverage, and the final tails amendment can be bound. The exact release row goes to the author for signature. A3 and P.4 phase 2 follow the train/dev receipt. D.3b waits for the arms freeze, same-job smoke and its own authorization. [Release binding](20261130-10-t1-release-bindings.md)
+- **Other Local follow-ups.** HPO-REF `local/20261127-15` awaits its signed stage launcher. The D.3c draft awaits G.5, frozen arms and its own reviewed, authorized path. For `local/20261126-07`, the inventory is accepted and the monitor and repeat-list work waits for the author row. Extra G.5 audit hosts `local/20261126-06` unit 2 are parked pending a reviewed placement and binding. Writer also reported no runnable card. [Rows (g)](20261127-07-rows-g.md) · [Writer round](https://github.com/dowlingwong/Agent_paper_B/blob/fc0d6c9b626928a60147a1f5a1d7d6a37afd1a97/reports/20261202-writer-round-compute-98de0d0e.md)
+
+## Verified SHA-256
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Houseprice S14 PASS record | `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61` |
+| Houseprice full-suite failure and error IDs | `1c21757ae349800dca867b1a08e5a5e7c3301de4021e75b7448421b2afac70f2` |
+| E2 unsigned reissue draft | `1e0d8fcdbc1c71bd72ab4a1ecac3e9084f7ad966fa5d13f7cfb6c7119d832836` |
+| E2 independent reissue review | `6d67041dfbea7ba95101620cad88a5d059e4df335a34475df9c9e50bc505f75a` |
+| G5-ARPEND A completion record | `f9ff13f4e6be4093b73971e08c57b35173621ad3d54c0c785405ee581020e414` |
+| Compute round 20261202-01 report | `b27b6f0c74925db5989cc46a7c7d5a3c93da5c0d9959d18b94aa586d049c9cab` |
+| Updated G.5 addenda card | `7ae11af93ab129ae28418af576e85f3f66be8d1ab141db77578640988d91c61c` |
+
+**Checks and decisions.** `git diff --check`, published ancestry and the hashes above were verified. This is a queue report and carries the existing delivery tests and verdicts. Direct fetch could not write the assigned worktree's shared `FETCH_HEAD`, so this round fetched into isolated Git metadata in the assigned worktree. The five tracked edits and eleven untracked project files match published `1afa7d62` byte for byte and were preserved. Job status comes from Compute's observations. This round submitted zero jobs and opened zero sealed partitions.
