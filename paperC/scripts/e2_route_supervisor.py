@@ -47,14 +47,15 @@ def remote_probe(host: str, user: str, port: int, model: str, timeout: int = 5) 
                    check=True, timeout=timeout + 5)
 
 
-def ada_identity_probe(args) -> dict:
+def ada_identity_probe(user: str, host: str, server_pid: int, lease_path: str,
+                       gguf_path: str, server_path: str) -> dict:
     """Read the bound Ada-side identity over ssh; metadata only."""
-    gguf = shlex.quote(args.gguf_path)
-    server = shlex.quote(args.server_path)
-    lease = shlex.quote(args.lease_path)
+    gguf = shlex.quote(gguf_path)
+    server = shlex.quote(server_path)
+    lease = shlex.quote(lease_path)
     script = f"""
 import json, os, subprocess
-pid = {int(args.server_pid)}
+pid = {int(server_pid)}
 try:
     stat = open(f"/proc/{{pid}}/stat").read().rsplit(")", 1)[1].split()
     state, fields = stat[0], stat[1:]
@@ -81,7 +82,7 @@ print(json.dumps({{"server_pid": pid, "server_process_started": started,
 """
     out = subprocess.check_output(
         ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
-         f"{args.ada_user}@{args.ada_host}", "python3 -c " + json.dumps(script)],
+         f"{user}@{host}", "python3 -c " + json.dumps(script)],
         text=True, timeout=15)
     return json.loads(out)
 
@@ -116,15 +117,21 @@ def main() -> int:
     cli.add_argument("--settle", type=float, default=2.0)
     cli.add_argument("--verify-attempts", type=int, default=3)
     cli.add_argument("--identity", type=Path,
-                     help="expected Ada-side identity JSON (server_pid, gpu_uuid, lease, files)")
+                     help="expected Ada-side identity JSON; the canonical admission file "
+                          "(server_pid, server_process_started, lease_path, ...) is accepted")
     cli.add_argument("--remote-state", default="",
-                     help="path on deepthought2 where the supervisor publishes identity state")
-    cli.add_argument("--server-pid", type=int, default=0)
-    cli.add_argument("--lease-path", default="/data1/zli538/r1_locks/gpu2.lock")
-    cli.add_argument("--gguf-path", default="/data1/zli538/paperb_d3a_20261129/models/"
-                                           "google_gemma-4-31B-it-Q4_K_M.gguf")
-    cli.add_argument("--server-path", default="/data1/zli538/paperb_d3a_20261129/opt/"
-                                             "llama.cpp/build/bin/llama-server")
+                     help="path on deepthought2 where the supervisor publishes identity state; "
+                          "defaults to the identity's supervisor_state_path")
+    cli.add_argument("--server-pid", type=int, default=None,
+                     help="override the identity's Ada proposer PID")
+    cli.add_argument("--lease-path", default=None,
+                     help="override the identity's Ada GPU lease path")
+    cli.add_argument("--gguf-path", default=None,
+                     help="override the Ada GGUF path (else identity field, else Ada default)")
+    cli.add_argument("--server-path", default=None,
+                     help="override the Ada server path (else identity field, else Ada default)")
+    cli.add_argument("--allow-no-identity", action="store_true",
+                     help="engineering fixture only: run without an Ada identity probe")
     cli.add_argument("--no-caffeinate", action="store_true")
     args = cli.parse_args()
 
@@ -140,18 +147,29 @@ def main() -> int:
 
     expected = None
     probe_identity = None
+    remote_state = args.remote_state
     if args.identity is not None:
-        expected = json.loads(args.identity.read_text())
-        if args.server_pid:
-            expected["server_pid"] = args.server_pid
-        if "server_start_ticks" in expected and "server_process_started" not in expected:
-            expected["server_process_started"] = expected.pop("server_start_ticks")
-        probe_identity = lambda: ada_identity_probe(args)
+        try:
+            expected, remote_state = route.resolve_supervisor_identity(
+                json.loads(args.identity.read_text()),
+                server_pid=args.server_pid, lease_path=args.lease_path,
+                gguf_path=args.gguf_path, server_path=args.server_path,
+                remote_state=args.remote_state)
+        except (OSError, ValueError) as exc:
+            print(f"STOP: {exc}", file=sys.stderr)
+            return 2
+        probe_identity = lambda: ada_identity_probe(
+            args.ada_user, args.ada_host, expected["server_pid"],
+            expected["lease_path"], expected["gguf_path"], expected["server_path"])
+    elif not args.allow_no_identity:
+        print("STOP: --identity is required for a real launch (or --allow-no-identity "
+              "for an engineering fixture)", file=sys.stderr)
+        return 2
 
     remote_publish = None
-    if args.remote_state:
+    if remote_state:
         remote_publish = remote_state_publish(args.deepthought_host, args.deepthought_user,
-                                              args.remote_state)
+                                              remote_state)
 
     supervisor = route.HopSupervisor(
         local_cmd=commands["local"], remote_cmd=commands["remote"],

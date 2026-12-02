@@ -104,8 +104,12 @@ def probe_models(base_url: str, *, timeout: float = PROBE_TIMEOUT_S,
         raise RouteError("malformed forwarded /v1/models data")
     models = [entry.get("id") for entry in data if isinstance(entry, dict)]
     models = [model for model in models if isinstance(model, str) and model]
+    if not models:
+        # An endpoint that answers but advertises no model has lost the pin;
+        # only an unavailable/ambiguous *transport* is a hold-and-recover case.
+        raise ProtocolRouteError("pinned model absent from /v1/models")
     if len(models) != 1:
-        raise RouteError(f"expected one pinned model, saw {len(models)}")
+        raise ProtocolRouteError(f"expected one pinned model, saw {len(models)}")
     return models[0]
 
 
@@ -188,9 +192,63 @@ def file_identity_matches(path: str | Path, expected: dict) -> bool:
         return False
 
 
+def start_ticks(value) -> int | None:
+    """Normalise the admitted start-tick field (decimal string or int) to int."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return None
+
+
 def _server_start(identity: dict) -> int | None:
     value = identity.get("server_process_started", identity.get("server_start_ticks"))
-    return value if isinstance(value, int) else None
+    return start_ticks(value)
+
+SUPERVISOR_DEFAULT_LEASE = "/data1/zli538/r1_locks/gpu2.lock"
+SUPERVISOR_DEFAULT_GGUF = ("/data1/zli538/paperb_d3a_20261129/models/"
+                           "google_gemma-4-31B-it-Q4_K_M.gguf")
+SUPERVISOR_DEFAULT_SERVER = ("/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/"
+                             "build/bin/llama-server")
+
+
+def resolve_supervisor_identity(identity: dict, *, server_pid: int | None = None,
+                                lease_path: str | None = None,
+                                gguf_path: str | None = None,
+                                server_path: str | None = None,
+                                remote_state: str = "") -> tuple[dict, str]:
+    """Resolve the canonical admission identity into the supervisor binding.
+
+    The canonical admission carries many extra keys; the supervisor compares
+    only ``HopSupervisor.IDENTITY_COMPARE``.  Decimal-string start ticks are
+    normalised here so both sides compare integers.  Returns the expected
+    identity and the deepthought2 state path the watcher must also use.
+    """
+    if not isinstance(identity, dict):
+        raise ValueError("identity must be a JSON object")
+    if "server_start_ticks" in identity and "server_process_started" not in identity:
+        identity = dict(identity)
+        identity["server_process_started"] = identity.pop("server_start_ticks")
+    pid = server_pid if server_pid is not None else identity.get("server_pid")
+    if pid is None:
+        raise ValueError("identity has no server_pid and no override was given")
+    started = start_ticks(identity.get("server_process_started"))
+    if started is None:
+        raise ValueError("identity has no usable start-tick field")
+    resolved = dict(identity)
+    resolved.update({
+        "server_pid": int(pid),
+        "server_process_started": started,
+        "lease_path": lease_path or identity.get("lease_path") or SUPERVISOR_DEFAULT_LEASE,
+        "gguf_path": gguf_path or identity.get("gguf_path") or SUPERVISOR_DEFAULT_GGUF,
+        "server_path": server_path or identity.get("server_path") or SUPERVISOR_DEFAULT_SERVER,
+    })
+    state = remote_state or identity.get("supervisor_state_path") or ""
+    if remote_state and identity.get("supervisor_state_path") not in (None, remote_state):
+        raise ValueError("--remote-state differs from the identity's supervisor_state_path")
+    return resolved, state
 
 
 class RouteWatcher:
@@ -265,7 +323,13 @@ class RouteWatcher:
             value = json.loads(Path(path).read_text())
         except (OSError, ValueError) as exc:
             raise RouteError("route supervisor state is unavailable") from exc
-        age = abs(time.time() - float(value.get("checked_unix", 0)))
+        if not isinstance(value, dict):
+            raise RouteError("route supervisor state is malformed")
+        try:
+            checked = float(value.get("checked_unix"))
+        except (TypeError, ValueError) as exc:
+            raise RouteError("route supervisor state is malformed") from exc
+        age = abs(time.time() - checked)
         if age > SUPERVISOR_MAX_AGE_S:
             raise RouteError("route supervisor state is stale")
         if value.get("state") != READY or not value.get("identity_ok"):
@@ -304,6 +368,10 @@ class RouteWatcher:
                 raise ProtocolRouteError("proposer GPU UUID changed")
             if identity.get("lease_path") and not supervisor.get("lease_held"):
                 raise RouteError("proposer GPU lease is not held")
+            for key in ("gguf_identity", "server_identity"):
+                expected = identity.get(key)
+                if expected is not None and supervisor.get(key) != expected:
+                    raise ProtocolRouteError(f"pinned runtime changed: {key[:-9]}")
 
         try:
             if len(os.sched_getaffinity(0)) != self.affinity_size:
@@ -317,16 +385,45 @@ class RouteWatcher:
         roster = identity.get("roster_lock_path")
         if roster and not lease_held(roster):
             raise RouteError("the E2 roster lock is not held")
-        for key in ("gguf_path", "server_path"):
-            path = identity.get(key)
-            expected = identity.get(key + "_identity")
-            if path and expected and not file_identity_matches(path, expected):
-                raise ProtocolRouteError(f"pinned runtime changed: {key}")
+        if local_server:
+            for key in ("gguf_path", "server_path"):
+                path = identity.get(key)
+                expected = identity.get(key + "_identity")
+                if path and expected and not file_identity_matches(path, expected):
+                    raise ProtocolRouteError(f"pinned runtime changed: {key}")
         expected_model = identity.get("expected_model")
         if expected_model is not None and expected_model != self.expected_model:
             raise ProtocolRouteError("pinned model changed")
 
     # -- transitions -----------------------------------------------------
+    IMMEDIATE_RESOURCE_REASONS = (
+        "Paper B needs the slot",
+        "lease is not held",
+        "roster lock is not held",
+        "affinity differs",
+        "load ceiling exceeded",
+    )
+
+    def _attest_during_hold(self) -> str | None:
+        """Re-attest resource/identity conditions on every hold poll.
+
+        The forward probe may be down while Paper B demand, a lost lease or a
+        changed proposer identity still has to revoke at once.  Returns the
+        non-immediate reason for the caller to keep holding, or ``None``.
+        """
+        try:
+            self.attest()
+        except ProtocolRouteError as exc:
+            self.revoke(str(exc), PROTOCOL)
+            return "__revoked__"
+        except RouteError as exc:
+            reason = str(exc)
+            if any(token in reason for token in self.IMMEDIATE_RESOURCE_REASONS):
+                self.revoke(reason, RESOURCE)
+                return "__revoked__"
+            return reason
+        return None
+
     def hold_and_recover(self) -> int:
         """Publish a hold, then recover under the 20-second monotonic window."""
         start = self.monotonic_ns()
@@ -334,7 +431,15 @@ class RouteWatcher:
         self.emit(state=HOLD, now_ns=start, hold_started_ns=start,
                   reason="forwarded probe failed")
         successes = 0
+        last_reason = "route recovery did not attest"
         for _poll in range(self.recovery_polls):
+            # Attest identity/lease/Paper B even while the forward probe fails;
+            # the design requires those checks to continue during a hold.
+            reason = self._attest_during_hold()
+            if reason == "__revoked__":
+                return 3
+            if reason is not None:
+                last_reason = reason
             remaining = self.hold_window_ns - (self.monotonic_ns() - start)
             if remaining <= 0:
                 return self.revoke("route recovery exceeded 20 s", RESOURCE)
@@ -353,18 +458,18 @@ class RouteWatcher:
                 continue
             if successes < 2:
                 continue
-            try:
-                self.attest()
-            except ProtocolRouteError as exc:
-                return self.revoke(str(exc), PROTOCOL)
-            except RouteError as exc:
-                return self.revoke(str(exc), RESOURCE)
+            reason = self._attest_during_hold()
+            if reason == "__revoked__":
+                return 3
+            if reason is not None:
+                last_reason = reason
+                continue
             now = self.monotonic_ns()
             if now - start >= self.hold_window_ns:
                 return self.revoke("route recovery exceeded 20 s", RESOURCE)
             self.emit(state=READY, now_ns=now)
             return 0
-        return self.revoke("route recovery did not attest", RESOURCE)
+        return self.revoke(last_reason, RESOURCE)
 
     def run(self, *, iterations: int | None = None) -> int:
         """Loop heartbeats until revoked or ``iterations`` healthy beats complete."""
@@ -422,6 +527,7 @@ class HopSupervisor:
         self.children: dict[str, object] = {}
         self.pids: dict[str, int | None] = {"local": None, "remote": None}
         self.route_ok = False
+        self.publish_failed = False
         self.identity = {}
 
     def start(self, hop: str):
@@ -449,19 +555,37 @@ class HopSupervisor:
         for hop in list(self.children):
             self.stop(hop)
 
-    def check_identity(self) -> tuple[bool, str | None]:
+    # Only these Ada-side fields are compared; the canonical admission file
+    # carries many more keys (attempt_id, affinity, hashes, ...), which are not
+    # outputs of the identity probe.
+    IDENTITY_COMPARE = ("server_pid", "server_process_started", "gpu_uuid",
+                        "lease_held", "gguf_identity", "server_identity")
+
+    def check_identity(self) -> tuple[bool, str | None, str | None]:
+        """Return ``(ok, reason, revocation_kind)``.
+
+        A failed probe (ssh timeout, Ada unavailable) is an availability
+        failure (``resource``); only a successful probe with a mismatched
+        bound field is a confirmed identity change (``protocol``).
+        """
         if self.identity_probe is None:
-            return True, None
+            return True, None, None
         try:
             current = self.identity_probe()
         except Exception as exc:
             self.identity = {}
-            return False, f"proposer identity probe failed: {exc}"
+            return False, f"proposer identity probe failed: {exc}", RESOURCE
         self.identity = dict(current)
-        for key, expected in self.expected_identity.items():
-            if current.get(key) != expected:
-                return False, f"proposer {key} changed"
-        return True, None
+        expected = self.expected_identity
+        for key in self.IDENTITY_COMPARE:
+            if key not in expected:
+                continue
+            want, got = expected[key], current.get(key)
+            if key == "server_process_started":
+                want, got = start_ticks(want), start_ticks(got)
+            if got != want:
+                return False, f"proposer {key} changed", PROTOCOL
+        return True, None, None
 
     def publish(self, state: str, reason: str | None = None, *, kind: str | None = None) -> None:
         value = {
@@ -476,48 +600,70 @@ class HopSupervisor:
             "server_process_started": _server_start(self.identity),
             "gpu_uuid": self.identity.get("gpu_uuid"),
             "lease_held": self.identity.get("lease_held"),
+            "gguf_identity": self.identity.get("gguf_identity"),
+            "server_identity": self.identity.get("server_identity"),
             "hops": dict(self.pids),
         }
         atomic_json(self.state_path, value)
         if self.remote_publish is not None:
-            self.remote_publish(value)
+            try:
+                self.remote_publish(value)
+            except Exception as exc:
+                # The worker-side watcher must never keep reading a stale
+                # "ready" state while this supervisor cannot publish.
+                self.route_ok = False
+                atomic_json(self.state_path, {
+                    **value, "state": REVOKED, "identity_ok": False,
+                    "revocation_kind": RESOURCE,
+                    "reason": f"supervisor state publish failed: {type(exc).__name__}",
+                })
+                self.stop_all()
+                self.publish_failed = True
 
     def verify_both(self) -> None:
         self.probes["local"]()
         self.probes["remote"]()
 
-    def verify_with_retry(self) -> bool:
+    def verify_with_retry(self, deadline_s: float | None = None) -> bool:
         attempts = max(1, self.verify_attempts)
-        step = max(0.05, self.settle_s / attempts)
-        for _ in range(attempts):
+        step = max(0.05, (deadline_s or self.settle_s) / attempts)
+        finish = self.monotonic() + (deadline_s or self.settle_s)
+        while True:
             try:
                 self.verify_both()
                 return True
             except Exception:
+                if self.monotonic() + step > finish:
+                    return False
                 self.sleep(step)
-        return False
 
     def run(self) -> int:
         for hop in ("local", "remote"):
             self.start(hop)
-        ok, reason = self.check_identity()
+        ok, reason, kind = self.check_identity()
         if not ok:
-            self.publish(REVOKED, reason, kind=PROTOCOL)
+            self.publish(REVOKED, reason, kind=kind)
             self.stop_all()
             return 3
-        if not self.verify_with_retry():
+        # Listener setup is bounded by the same 20 s recovery window, not by
+        # the short settle interval used after a restart.
+        if not self.verify_with_retry(deadline_s=self.deadline_s):
             self.publish(REVOKED, "initial route verification failed", kind=RESOURCE)
             self.stop_all()
             return 3
+        if self.publish_failed:
+            return 3
         self.route_ok = True
         self.publish(READY)
+        if self.publish_failed:
+            return 3
         failure_started: float | None = None
         checks = 0
         while self.max_checks is None or checks < self.max_checks:
             checks += 1
-            ok, reason = self.check_identity()
+            ok, reason, kind = self.check_identity()
             if not ok:
-                self.publish(REVOKED, reason, kind=PROTOCOL)
+                self.publish(REVOKED, reason, kind=kind)
                 self.stop_all()
                 return 3
             bad = [hop for hop in ("local", "remote") if not self.alive(hop)]
@@ -530,6 +676,8 @@ class HopSupervisor:
                     self.stop_all()
                     return 3
                 self.publish("restarting", "route verification failed", kind=RESOURCE)
+                if self.publish_failed:
+                    return 3
                 self.sleep(self.restart_delay_s)
                 for hop in bad or list(self.commands):
                     self.stop(hop)
@@ -538,11 +686,15 @@ class HopSupervisor:
                     self.route_ok = True
                     failure_started = None
                     self.publish(READY)
+                    if self.publish_failed:
+                        return 3
                 else:
                     self.route_ok = False
             else:
                 if self.verify_with_retry():
                     self.publish(READY)
+                    if self.publish_failed:
+                        return 3
                 else:
                     self.route_ok = False
             self.sleep(self.check_interval_s)
@@ -550,6 +702,7 @@ class HopSupervisor:
             self.publish(REVOKED, "route verification did not recover", kind=RESOURCE)
             self.stop_all()
             return 3
+        self.stop_all()
         return 0
 
 

@@ -78,8 +78,11 @@ def test_probe_models_requires_one_model():
 
     ok_opener = opener({"data": [{"id": "gemma4_31b"}]})
     assert R.probe_models("http://x/v1", opener=ok_opener) == "gemma4_31b"
-    with pytest.raises(R.RouteError, match="one pinned model"):
+    with pytest.raises(R.ProtocolRouteError, match="pinned model absent"):
         R.probe_models("http://x/v1", opener=opener({"data": []}))
+    with pytest.raises(R.ProtocolRouteError, match="one pinned model"):
+        R.probe_models("http://x/v1", opener=opener(
+            {"data": [{"id": "a"}, {"id": "b"}]}))
 
 
 def test_ready_heartbeat_carries_monotonic_time_and_no_revocation_marker(tmp_path):
@@ -403,3 +406,190 @@ def test_supervisor_identity_change_revokes_protocol(tmp_path):
     state = json.loads((tmp_path / "supervisor.json").read_text())
     assert state["state"] == "revoked"
     assert state["revocation_kind"] == "protocol"
+
+
+def test_brief_loss_keeps_heartbeating_after_recovery(tmp_path):
+    clock = Clock()
+    calls = {"n": 0}
+
+    def probe(_base, _model):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise R.RouteError("forwarded /v1/models unavailable: URLError")
+        return "gemma4_31b"
+
+    got, receipts, _ = watcher(tmp_path, probe, clock=clock)
+    assert got.run(iterations=3) == 0
+    ready = [r for r in receipts if r["route_state"] == "ready"]
+    assert len(ready) >= 3
+    assert all(r["route_generation"] == 1 for r in ready)
+    assert receipts[0]["route_state"] == "hold"
+
+
+def test_paper_b_demand_during_a_failing_hold_revokes_immediately(tmp_path):
+    def attest():
+        raise R.RouteError("Paper B needs the slot")
+
+    got, receipts, _ = watcher(tmp_path, bad, attest=attest)
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["route_state"] == "revoked"
+    assert receipts[-1]["revocation_kind"] == "resource"
+    assert "Paper B" in receipts[-1]["route_reason"]
+    assert sum(1 for r in receipts if r["route_state"] == "hold") == 1
+
+
+def test_lease_loss_during_a_failing_hold_revokes_immediately(tmp_path):
+    def attest():
+        raise R.RouteError("proposer GPU lease is not held")
+
+    got, receipts, _ = watcher(tmp_path, bad, attest=attest)
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["revocation_kind"] == "resource"
+    assert "lease" in receipts[-1]["route_reason"]
+
+
+def test_identity_change_during_a_failing_hold_revokes_protocol(tmp_path):
+    def attest():
+        raise R.ProtocolRouteError("proposer start identity changed")
+
+    got, receipts, _ = watcher(tmp_path, bad, attest=attest)
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["revocation_kind"] == "protocol"
+
+
+def test_real_attest_accepts_string_start_ticks_from_the_admission(tmp_path):
+    import time
+    proc = tmp_path / "proc"
+    proc.mkdir()
+    state = tmp_path / "supervisor.json"
+    R.atomic_json(state, {"state": "ready", "identity_ok": True,
+                          "checked_unix": time.time(),
+                          "server_pid": 3885947, "server_process_started": 525041780,
+                          "gpu_uuid": "GPU-fixture", "lease_held": True})
+    identity = {"attempt_id": "20261201T1430Z-a02", "cpu_host": "deepthought2",
+                "server_host": "ucrtasl", "server_pid": 3885947,
+                "server_process_started": "525041780", "gpu_uuid": "GPU-fixture",
+                "lease_path": "/lease", "supervisor_state_path": str(state)}
+    receipts = []
+    got = R.RouteWatcher(tmp_path / "admission.json", identity,
+                         base_url="http://127.0.0.1:18095/v1", probe=ok,
+                         publish=receipts.append, proc_root=proc)
+    assert got.run(iterations=1) == 0
+    assert receipts[-1]["route_state"] == "ready"
+
+
+def test_supervisor_accepts_the_canonical_admission_identity_shape(tmp_path):
+    clock = Clock()
+    expected = {"attempt_id": "20261201T1430Z-a02", "affinity": list(range(63)),
+                "cpu_host": "deepthought2", "server_pid": 3885947,
+                "server_process_started": "525041780", "gpu_uuid": "GPU-fixture",
+                "lease_path": "/lease"}
+    current = {"server_pid": 3885947, "server_process_started": 525041780,
+               "gpu_uuid": "GPU-fixture", "lease_held": True,
+               "gguf_identity": {"size": 1}, "server_identity": {"size": 2}}
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=lambda: None, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json", max_checks=1,
+        monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda _cmd: FakeChild(6000, alive=True),
+        identity_probe=lambda: current, expected_identity=expected)
+    assert supervisor.run() == 0
+    state = json.loads((tmp_path / "supervisor.json").read_text())
+    assert state["state"] == "ready"
+    assert state["server_process_started"] == 525041780
+    assert state["gguf_identity"] == {"size": 1}
+
+
+def test_supervisor_transient_identity_probe_failure_is_resource(tmp_path):
+    clock = Clock()
+
+    def probe():
+        raise TimeoutError("ssh to Ada timed out")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=lambda: None, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json", max_checks=1,
+        monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda _cmd: FakeChild(7000, alive=True),
+        identity_probe=probe,
+        expected_identity={"server_pid": 1})
+    assert supervisor.run() == 3
+    state = json.loads((tmp_path / "supervisor.json").read_text())
+    assert state["state"] == "revoked"
+    assert state["revocation_kind"] == "resource"
+
+
+def test_supervisor_initial_startup_can_use_the_full_deadline(tmp_path):
+    clock = Clock()
+    attempts = {"n": 0}
+
+    def local_probe():
+        attempts["n"] += 1
+        if clock.t < 4:
+            raise R.RouteError("listener not up yet")
+
+    supervisor = R.HopSupervisor(
+        local_cmd=["ssh", "local"], remote_cmd=["ssh", "remote"],
+        local_probe=local_probe, remote_probe=lambda: None,
+        state_path=tmp_path / "supervisor.json",
+        deadline_s=20, settle_s=1, verify_attempts=2, max_checks=1,
+        monotonic=clock.monotonic, sleep=clock.sleep,
+        spawn=lambda _cmd: FakeChild(8000, alive=True))
+    assert supervisor.run() == 0
+    assert clock.t >= 4
+
+
+def test_malformed_supervisor_state_is_a_resource_failure(tmp_path):
+    state = tmp_path / "supervisor.json"
+    R.atomic_json(state, {"state": "ready", "identity_ok": True,
+                          "checked_unix": None})
+    identity = {"attempt_id": "20261201T1430Z-a02", "server_host": "ucrtasl",
+                "server_pid": 1, "server_process_started": 2,
+                "supervisor_state_path": str(state)}
+    receipts = []
+    got = R.RouteWatcher(tmp_path / "admission.json", identity,
+                         base_url="http://127.0.0.1:18095/v1", probe=ok,
+                         publish=receipts.append, proc_root=tmp_path / "proc")
+    assert got.run(iterations=1) == 3
+    assert receipts[-1]["route_state"] == "revoked"
+    assert receipts[-1]["revocation_kind"] == "resource"
+
+
+def test_resolve_supervisor_identity_accepts_the_canonical_admission():
+    admission = {"attempt_id": "20261201T1430Z-a02", "affinity": list(range(63)),
+                 "cpu_host": "deepthought2", "server_host": "ucrtasl",
+                 "server_pid": 3885947, "server_process_started": "525041780",
+                 "gpu_uuid": "GPU-fixture", "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+                 "supervisor_state_path": "/ceph/dwong/e2/supervisor.json"}
+    resolved, state = R.resolve_supervisor_identity(admission)
+    assert resolved["server_pid"] == 3885947
+    assert resolved["server_process_started"] == 525041780
+    assert resolved["lease_path"] == "/data1/zli538/r1_locks/gpu2.lock"
+    assert state == "/ceph/dwong/e2/supervisor.json"
+    assert resolved["attempt_id"] == admission["attempt_id"]
+
+
+def test_resolve_supervisor_identity_rejects_missing_or_conflicting_bindings():
+    with pytest.raises(ValueError, match="server_pid"):
+        R.resolve_supervisor_identity({"server_process_started": 1})
+    with pytest.raises(ValueError, match="start-tick"):
+        R.resolve_supervisor_identity({"server_pid": 1, "server_process_started": "x"})
+    with pytest.raises(ValueError, match="differs"):
+        R.resolve_supervisor_identity(
+            {"server_pid": 1, "server_process_started": 2,
+             "supervisor_state_path": "/a"}, remote_state="/b")
+
+
+def test_watcher_receipt_start_ticks_match_the_runner_parse(tmp_path):
+    # The runner (paperC/src/paperc/e2_pilot_run.py) parses proc(5) as
+    # ``state, *fields = stat.rsplit(")", 1)[1].split(); int(fields[18])``.
+    proc = tmp_path / "proc"
+    path = proc / "4321"
+    path.mkdir(parents=True)
+    (path / "stat").write_text("4321 (watcher) S " + " ".join(["0"] * 18) + " 987654\n")
+    receipt = {"watcher_pid": 4321, "watcher_start_ticks": R.pid_start_ticks(4321, proc)}
+    raw = (proc / str(receipt["watcher_pid"]) / "stat").read_text()
+    _state, *fields = raw.rsplit(")", 1)[1].split()
+    assert receipt["watcher_start_ticks"] == int(fields[18])
