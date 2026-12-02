@@ -47,8 +47,5 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 2 Dec 09:25: G.5 node 8 excluded by its STOP; the earlier audit-value exposure recorded → R1-G5-NODE8-EXCLUDED (`3dd32543`).
 
-### Decision needed (2 Dec): sign the Paper C E2 a02 launch (R1-PAPERC-E2-REISSUE-A)
 
-Note `docs/r1/authorizations/PAPERC_DIGITS_E2_PILOT_REISSUE_A02_AUTHORIZATION_DRAFT_20261202.md` on `main` `180fdaf1` (tier E ACCEPTED: binding review + exact recheck). Attempt `20261201T1430Z-a02`; code `f3dc7fe1` (runner recovery + route fix); spec `a9329cb1…`; the full fixed 60-root roster reusing its registered seed keys, a02 the single replacement collection (a01 kept, not pooled); aggregate hard caps **4,387 calls / 12,516 CPU executions**; worker deepthought2, proposer `gemma4_31b` (thinking off) on Ada card 2 via the hardened route. The label-free failure-injection preflight PASSED (brief loss recovered on the same route and identity; persistent loss revoked at the 20 s bound; no charge, no call) — on an inert Ada endpoint, so it proves the route behaviour, not a live model call. Paper B keeps priority (deepthought2 and card 2 only when Paper B does not need them).
-Recommendation: sign — every precondition you set (hardening, independent review, failure-injection preflight) is met. On signature I publish it as `paperc_digits_e2_pilot_reissue_20261202.md` with the row R1-PAPERC-E2-PILOT-REISSUE-LAUNCH, and Compute launches in a window free of Paper B work.
-Reply: `签 Paper C E2 a02`
+- Closed 2 Dec 15:35: Paper C E2 a02 signed → R1-PAPERC-E2-PILOT-REISSUE-LAUNCH (`4182b11f3`).

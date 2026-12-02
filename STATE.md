@@ -361,3 +361,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **10:55:** merged the exact unsigned E2 a02 note (`180fdaf1`; ACCEPTED) → author signature item. G.5 Titanic campaigns-wave2 3/8; addenda 2–4 bindings verified.
 
 **11:25:** published Writer's A2 − A0R contrast correction (the results prose had rendered the A2 − A0 value; now −0.033 [−0.167, +0.101], matching the JSON): manuscript `bf572f45`, pin → `ce3890ef`. Titanic campaigns-wave2 4/8. Author item: sign E2 a02.
+
+**15:35:** author signed E2 a02 → R1-PAPERC-E2-PILOT-REISSUE-LAUNCH (`4182b11f3`; note `ed47ae22…`; review and preflight binding lines, hashes and the preparation row verified against the runner's checks). → `compute/20261202-06` launch within Paper B priority. G.5 Titanic audits-wave2 chunk 0 at 148/319. No open author items.
