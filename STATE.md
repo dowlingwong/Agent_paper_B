@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 23:55 CET, `main` at ``
+# State — 3 Dec 2026, 00:20 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -377,3 +377,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **23:25:** a03 same-host preflight merged (`082ac52d`; R4 ACCEPTED). Local's a03 runner (ACCEPTED) — coordinator full suite running sequentially before merge. Local to render the exact a03 note. G.5 Titanic audits-wave2 chunk 1 running.
 
 **23:55:** a03 runner: coordinator's sequential full suite base vs merge identical (79F/27E both; no flake this time); E2 tests 79 passed / 9 skipped; runner review ACCEPTED at code `b4f14a2b` (no code change after). Merge held until the exact a03 note on the same branch passes its tier-E review (requested 23:39), then merged together and brought to the author.
+
+**3 Dec 00:20:** G.5 Titanic audits-wave2 chunk 1 sealed, chunk 2 running. a03 note tier-E review pending (Local holding). Daily digest for 2 Dec sent to the author.
