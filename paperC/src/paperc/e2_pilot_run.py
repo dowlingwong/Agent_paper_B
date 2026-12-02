@@ -36,6 +36,19 @@ REISSUE_ID = "20261201T1430Z-a02"
 REISSUE_WINDOW = Path(f"/ceph/dwong/paperc_digits_e2_dispatch_{REISSUE_ID}/admission.json")
 REISSUE_SCHEMA = "paperc_digits_e2_pilot/v2"
 REISSUE_CAPS = {"manager_calls_total": 4387, "cpu_executions_total": 12516}
+SAME_HOST_SCHEMA = "paperc_digits_e2_pilot/v3"
+SAME_HOST_ID = "20261201T1430Z-a03"
+SAME_HOST_WINDOW = Path(f"/ceph/dwong/paperc_digits_e2_dispatch_{SAME_HOST_ID}/admission.json")
+SAME_HOST_CAPS = {"manager_calls_total": 4386, "cpu_executions_total": 12515}
+SAME_HOST_AUTHORIZATION = "docs/r1/authorizations/paperc_digits_e2_pilot_a03_20261202.md"
+SAME_HOST_PREPARATION_ROW = "R1-PAPERC-E2-A03-DEEPTHOUGHT2"
+SAME_HOST_LAUNCH_ROW = "R1-PAPERC-E2-A03-LAUNCH"
+SAME_HOST_ROUTE = "R1 deepthought2 local loopback"
+A02_SPEC = "docs/r1/proposals/PAPERC_DIGITS_E2_PILOT_REISSUE_A02_SPEC_20261202.json"
+A02_SPEC_SHA256 = "a9329cb16fb3271ba09011bcbc448e638e43b05c82ba8ba497176287c682e3c2"
+ROUTE_WATCH = "paperC/scripts/e2_route_watch.py"
+ROUTE_MODULE = "paperC/src/paperc/e2_route.py"
+REISSUE_SCHEMAS = (REISSUE_SCHEMA, SAME_HOST_SCHEMA)
 ROUTE_HEARTBEAT_NS = 10_000_000_000
 ROUTE_HOLD_NS = 20_000_000_000
 ADMISSION_IDENTITY = ("compute_job_id", "server_pid", "server_process_started",
@@ -89,7 +102,7 @@ class AttemptCharges:
         cap = "manager_calls" if kind == "manager_calls" else "cpu_executions"
         totals = self.totals
         if totals[cap] >= self.limits[f"{cap}_total"]:
-            raise BudgetExhausted(f"a02 {cap} ceiling exhausted")
+            raise BudgetExhausted(f"attempt {cap} ceiling exhausted")
         record = {"root": root, "operation": kind, "charge": totals[cap] + 1}
         # If the write itself fails, the invocation stops. Keep the uncertain
         # reservation in the final in-memory accounting as spent.
@@ -192,14 +205,32 @@ def write_json(path: Path, value: dict) -> None:
         handle.write(pilot.canonical(value))
 
 
+def check_same_host_proposer(proposer: dict, original: dict) -> None:
+    placement = {"account", "gpu_uuid", "hardware", "host", "lease_path", "route",
+                 "server_sha256", "server_libraries_sha256"}
+    if ({key: value for key, value in proposer.items() if key not in placement}
+            != {key: value for key, value in original.items() if key not in placement}):
+        raise ValueError("a03 changes a fixed proposer setting")
+    if (proposer["host"] != CPU_HOST or proposer["hardware"] != "NVIDIA L40S"
+            or proposer["route"] != SAME_HOST_ROUTE or not proposer["account"]
+            or not Path(proposer["lease_path"]).is_absolute()
+            or not re.fullmatch(r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",
+                                proposer["gpu_uuid"])
+            or any(not re.fullmatch(r"[a-f0-9]{64}", proposer[key])
+                   for key in ("server_sha256", "server_libraries_sha256"))):
+        raise ValueError("a03 requires a bound same-host L40S proposer and lease")
+
+
 def bind(paper: Path, raw: bytes) -> tuple[dict, str, dict]:
     """Bind the clean executable checkout and declared inputs, even for an unsigned probe."""
     if Path(__file__).resolve().parents[3] != paper or Path(audit.__file__).resolve().parents[2] != paper:
         raise ValueError("load the Paper C runner and audit code from the same pinned checkout")
     spec = json.loads(raw)
     head = git(paper, "rev-parse", "HEAD").decode().strip()
-    reissue = spec.get("schema") == REISSUE_SCHEMA
-    if spec.get("schema") not in ("paperc_digits_e2_pilot/v1", REISSUE_SCHEMA) or spec.get("paper_commit") != head:
+    schema = spec.get("schema")
+    reissue = schema in REISSUE_SCHEMAS
+    same_host = schema == SAME_HOST_SCHEMA
+    if schema not in ("paperc_digits_e2_pilot/v1", *REISSUE_SCHEMAS) or spec.get("paper_commit") != head:
         raise ValueError("spec does not bind this pilot checkout")
     if git(paper, "status", "--porcelain"):
         raise ValueError("pilot checkout has local modifications")
@@ -208,9 +239,14 @@ def bind(paper: Path, raw: bytes) -> tuple[dict, str, dict]:
     expected_artifacts = {DESIGN, G2, C1, REGISTRY, REGISTRY_EXTENSION, RUNNER, ANALYSIS}
     if reissue:
         expected_artifacts.update((ORIGINAL_SPEC, PRIOR_STOP))
-        if (spec["attempt_id"] != REISSUE_ID or spec["artifacts"].get(PRIOR_STOP) != PRIOR_STOP_SHA256
+        attempt = SAME_HOST_ID if same_host else REISSUE_ID
+        if (spec["attempt_id"] != attempt or spec["artifacts"].get(PRIOR_STOP) != PRIOR_STOP_SHA256
                 or spec["artifacts"].get(ORIGINAL_SPEC) != ORIGINAL_SPEC_SHA256):
-            raise ValueError("reissue must bind the fresh a02 and the reviewed a01 STOP and spec")
+            raise ValueError(f"reissue must bind the fresh {attempt[-3:]} and the reviewed a01 STOP and spec")
+    if same_host:
+        expected_artifacts.update((A02_SPEC, ROUTE_WATCH, ROUTE_MODULE))
+        if spec["artifacts"].get(A02_SPEC) != A02_SPEC_SHA256:
+            raise ValueError("a03 must bind the signed a02 spec")
     if spec["artifacts"].keys() != expected_artifacts:
         raise ValueError("pilot input pins are incomplete")
     for path, want in spec["artifacts"].items():
@@ -222,14 +258,17 @@ def bind(paper: Path, raw: bytes) -> tuple[dict, str, dict]:
               "manager_calls_total": len(pilot.ROOTS) * pilot.N,
               "cpu_executions_total": len(pilot.ROOTS) * MAX_CPU}
     if reissue:
-        limits.update(REISSUE_CAPS)
+        limits.update(SAME_HOST_CAPS if same_host else REISSUE_CAPS)
         original = json.loads((paper / ORIGINAL_SPEC).read_bytes())
-        fixed = ("cpu", "proposer", "expected_worker", "harness_commit",
-                 "starting_config_sha256", "manifest_sha256")
+        fixed = ("cpu", "expected_worker", "harness_commit", "starting_config_sha256", "manifest_sha256")
+        if same_host:
+            check_same_host_proposer(spec["proposer"], original["proposer"])
+        else:
+            fixed += ("proposer",)
         if any(original[key] != spec[key] for key in fixed) or any(
                 spec["artifacts"][key] != original["artifacts"][key]
                 for key in (DESIGN, G2, C1, REGISTRY, REGISTRY_EXTENSION, ANALYSIS)):
-            raise ValueError("a02 changes a fixed a01 design or runtime binding")
+            raise ValueError("reissue changes a fixed a01 design or runtime binding")
     if spec["limits"] != limits:
         raise ValueError("spec does not declare the stage-approved resource ceilings")
     registry = pilot.extend_registry((paper / REGISTRY).read_bytes(), (paper / REGISTRY_EXTENSION).read_bytes())
@@ -246,16 +285,21 @@ def authorize(paper: Path, raw: bytes, spec: dict, head: str) -> str:
     def published_bytes(path):
         return git(paper, "show", f"{published}:{path}")
 
-    reissue = spec["schema"] == REISSUE_SCHEMA
-    authorization = REISSUE_AUTHORIZATION if reissue else AUTHORIZATION
-    row_id = REISSUE_LAUNCH_ROW if reissue else AUTHORIZATION_ROW
-    task = "local/20261202-02" if reissue else "local/20261201-04"
+    if spec["schema"] == SAME_HOST_SCHEMA:
+        authorization, row_id, task = SAME_HOST_AUTHORIZATION, SAME_HOST_LAUNCH_ROW, "local/20261202-07"
+        preparation_row, attempt = SAME_HOST_PREPARATION_ROW, SAME_HOST_ID
+    elif spec["schema"] == REISSUE_SCHEMA:
+        authorization, row_id, task = REISSUE_AUTHORIZATION, REISSUE_LAUNCH_ROW, "local/20261202-02"
+        preparation_row, attempt = REISSUE_PREPARATION_ROW, REISSUE_ID
+    else:
+        authorization, row_id, task = AUTHORIZATION, AUTHORIZATION_ROW, "local/20261201-04"
+        preparation_row, attempt = None, None
     text = published_bytes(authorization)
     note = audit._key_block(text.decode())
     spec_path = note.get("spec_path", "")
     if (note.get("approved") != "true" or not note.get("signed_by") or note.get("signed_by") == "pending"
             or note.get("paper_commit") != head or note.get("task") != task
-            or (reissue and note.get("attempt_id") != REISSUE_ID)
+            or (attempt and note.get("attempt_id") != attempt)
             or note.get("spec_sha256") != digest(raw) or note.get("stage") != "paperc_digits_e2_relevance_pilot"
             or not re.fullmatch(r"docs/r1/proposals/[A-Z0-9_]+\.json", spec_path)
             or published_bytes(spec_path) != raw):
@@ -263,8 +307,8 @@ def authorize(paper: Path, raw: bytes, spec: dict, head: str) -> str:
     plan_lines = published_bytes("docs/r1/PLAN.md").decode().splitlines()
     if not any(line.startswith(f"| {row_id} |") and digest(text) in line for line in plan_lines):
         raise ValueError("the separately signed pilot launch row is missing")
-    if reissue and not any(line.startswith(f"| {REISSUE_PREPARATION_ROW} |") for line in plan_lines):
-        raise ValueError("the author decision for preparing the hardened reissue is missing")
+    if preparation_row and not any(line.startswith(f"| {preparation_row} |") for line in plan_lines):
+        raise ValueError("the author decision for preparing the reissue is missing")
     review_path = note.get("review_path", "")
     if not re.fullmatch(r"docs/r1/reviews/[A-Z0-9_]+\.md", review_path):
         raise ValueError("the pilot authorization must name its independent review")
@@ -272,12 +316,12 @@ def authorize(paper: Path, raw: bytes, spec: dict, head: str) -> str:
     binding_lines = {f"Code-Commit: {head}", f"Spec-SHA256: {digest(raw)}", "Verdict: ACCEPTED"}
     if digest(review) != note.get("review_sha256") or not binding_lines <= set(review.decode().splitlines()):
         raise ValueError("the independent review does not accept the code and spec")
-    if reissue:
+    if attempt:
         preflight_path = note.get("preflight_path", "")
         if not re.fullmatch(r"docs/r1/reports/[A-Za-z0-9_]+/[A-Z0-9_]+\.md", preflight_path):
             raise ValueError("the reissue must name its accepted bound-route preflight")
         preflight = published_bytes(preflight_path)
-        preflight_lines = binding_lines | {f"Attempt-ID: {REISSUE_ID}"}
+        preflight_lines = binding_lines | {f"Attempt-ID: {attempt}"}
         if (digest(preflight) != note.get("preflight_sha256")
                 or not preflight_lines <= set(preflight.decode().splitlines())):
             raise ValueError("the preflight does not accept this exact route, code and spec")
@@ -343,11 +387,14 @@ def runtime_guard(spec: dict, receipt: Path) -> dict:
                 "gguf_sha256": proposer["gguf_sha256"], "server_sha256": proposer["server_sha256"],
                 "base_url": proposer["base_url"], "server_settings": proposer["server_settings"],
                 "server_libraries_sha256": proposer["server_libraries_sha256"]}
-    if spec.get("schema") == REISSUE_SCHEMA:
+    if spec.get("schema") == SAME_HOST_SCHEMA:
+        if window.get("server_host") != os.uname().nodename or "supervisor_state_path" in window:
+            raise ProtocolMismatch("a03 requires the local proposer and watcher on this host")
+    if spec.get("schema") in REISSUE_SCHEMAS:
         mismatches = [key for key, value in expected.items()
                       if key not in ("paper_b_clear", "affinity") and key in window and window[key] != value]
         if mismatches:
-            raise ProtocolMismatch("the a02 admission receipt changed " + ", ".join(sorted(mismatches)))
+            raise ProtocolMismatch("the reissue admission receipt changed " + ", ".join(sorted(mismatches)))
         if window.get("route_state") == "revoked" or window.get("paper_b_clear") is False:
             if window.get("revocation_kind") == "protocol":
                 raise ProtocolMismatch("the watcher confirmed a bound identity or pin changed")
@@ -536,11 +583,13 @@ def seal(out: Path, target: Path) -> None:
 def run(paper: Path, raw: bytes, window_path: Path, *, preflight=False) -> dict | None:
     spec, head, roster = bind(paper, raw)
     authorization_sha = None if preflight else authorize(paper, raw, spec, head)
-    reissue = spec.get("schema") == REISSUE_SCHEMA
+    schema = spec.get("schema")
+    reissue = schema in REISSUE_SCHEMAS
     out, scratch, target = paths(spec["attempt_id"])
     window_path = window_path.resolve(strict=True)
-    if reissue and window_path != REISSUE_WINDOW:
-        raise ValueError("the a02 admission receipt must use its bound path")
+    bound_window = SAME_HOST_WINDOW if schema == SAME_HOST_SCHEMA else REISSUE_WINDOW
+    if reissue and window_path != bound_window:
+        raise ValueError("the reissue admission receipt must use its bound path")
     for path in (out, scratch, target):
         if path.parent.resolve(strict=True) != path.parent or path.exists() or path.is_symlink():
             raise ValueError(f"unused canonical run root required: {path}")
