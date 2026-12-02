@@ -348,6 +348,12 @@ def runtime_guard(spec: dict, receipt: Path) -> dict:
                       if key not in ("paper_b_clear", "affinity") and key in window and window[key] != value]
         if mismatches:
             raise ProtocolMismatch("the a02 admission receipt changed " + ", ".join(sorted(mismatches)))
+        if window.get("route_state") == "revoked" or window.get("paper_b_clear") is False:
+            if window.get("revocation_kind") == "protocol":
+                raise ProtocolMismatch("the watcher confirmed a bound identity or pin changed")
+            raise WindowClosed("the watcher revoked this resource window")
+        if "revocation_kind" in window:
+            raise WindowClosed("the watcher receipt carries inconsistent revocation state")
     if (any(window.get(k) != v for k, v in expected.items()) or
             type(window.get("server_pid")) is not int or window["server_pid"] <= 1 or
             not window.get("server_process_started") or not window.get("compute_job_id")

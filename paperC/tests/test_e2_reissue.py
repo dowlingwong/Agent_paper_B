@@ -220,3 +220,22 @@ def test_openai_transport_exception_keeps_its_classification():
     exc = openai.APIConnectionError(request=httpx.Request("POST", "http://127.0.0.1:18095"))
     assert R.transport_lost(exc)
     assert not R.transport_lost(ValueError("unrelated response parse error"))
+
+
+@pytest.mark.parametrize("kind,outcome", [("protocol", R.ProtocolMismatch), ("resource", R.WindowClosed)])
+def test_watcher_revocation_preserves_resource_or_protocol_class(tmp_path, monkeypatch, kind, outcome):
+    spec = json.loads((BASE / R.ORIGINAL_SPEC).read_bytes())
+    spec["schema"] = R.REISSUE_SCHEMA
+    spec["expected_worker"]["worker_python"] = sys.executable
+    path = tmp_path / "admission.json"
+    path.write_bytes(P.canonical({"route_state": "revoked", "revocation_kind": kind}))
+    monkeypatch.setitem(sys.modules, "autoresearch.llm.providers",
+                        SimpleNamespace(llamacpp_cache_prompt=lambda: False))
+    monkeypatch.setattr(R.os, "sched_getaffinity", lambda _: range(63), raising=False)
+    monkeypatch.setattr(R.os, "getloadavg", lambda: (0, 0, 0))
+    monkeypatch.setattr(R.shutil, "which", lambda _: sys.executable)
+    for key, value in R.WORKER_THREAD_LIMITS.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("LLAMACPP_BASE_URL", spec["proposer"]["base_url"])
+    with pytest.raises(outcome):
+        R.runtime_guard(spec, path)
