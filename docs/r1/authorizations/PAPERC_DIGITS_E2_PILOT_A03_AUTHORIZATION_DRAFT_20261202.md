@@ -15,12 +15,12 @@ preflight_path: pending
 preflight_sha256: pending
 ```
 
-Draft for independent review under R1-PAPERC-E2-A03-DEEPTHOUGHT2. Finalize
-the executable and spec pins after code review, then fill the review and
-preflight binding from the accepted exact package. The current placement
-uses the preliminary Compute record at `7754bee76fb20c3f28a2d003a6085ed37871995a`.
-Confirm the final GPU lease and attested runtime against the accepted
-same-host preflight before presenting this note to the author.
+Draft under R1-PAPERC-E2-A03-DEEPTHOUGHT2. The executable pin has passed
+independent runner review. The provisional placement uses Compute's
+attempt-6 record at `7754bee76fb20c3f28a2d003a6085ed37871995a`.
+Finalize the preflight binding and review pins after Compute's replacement
+preflight is accepted. Obtain independent acceptance of this exact note
+and its spec before presenting them to the author.
 
 ## Scope and accounting
 
@@ -87,13 +87,16 @@ off with `--chat-template-kwargs '{"enable_thinking":false}'`,
 0.2 with the original seed keys. Keep the preflighted thinking-off flag
 on this build. Start the server under the exclusive L40S lease with its
 CUDA device pinned by UUID. Compute's synthetic attempt 6 took card 0
-empty and recorded zero other compute processes on it. Record the current host and GPU availability,
-lease, actual pinned runtime, and co-tenant compute-process count and
-memory. Paper B retains priority throughout. Release the window on Paper B
-demand and seal any started attempt under the existing protocol.
+empty and recorded zero other compute processes on it. Record the
+current host and GPU availability, lease, actual pinned runtime,
+and co-tenant compute-process count and memory. Reconfirm availability
+of the pinned L40S under the accepted lease conditions before starting
+the server. Paper B retains priority throughout. Release the window on
+Paper B demand and seal any started attempt under the existing protocol.
 
-Before dispatch, verify a01 and a02 are sealed and exited, the new paths
-are unused and canonical, and no existing Compute job claims a03. Record
+Before dispatch, verify a01 and a02 seals and exit using receipts and
+process metadata. Verify the new paths are unused and canonical, and
+check the job journal for an existing a03 claim. Record
 a fresh Compute journal ID. Start the watcher with a new static identity
 and the exact local nodename as `server_host`, `proposer_host: deepthought2`,
 `attempt_id: 20261201T1430Z-a03`, `route: R1 deepthought2 local loopback`,
