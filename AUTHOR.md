@@ -50,8 +50,15 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 2 Dec 15:35: Paper C E2 a02 signed → R1-PAPERC-E2-PILOT-REISSUE-LAUNCH (`4182b11f3`).
 
-### Decision needed (2 Dec): Paper C E2 after the a02 STOP — the Mac two-hop route keeps failing
 
-a02 launched 16:29Z and stopped at 16:33Z: the first manager call of root `s54000` crossed a route interruption, which the hardened design deliberately treats as ambiguous and ends the attempt (`WindowClosed`, relevance unevaluated). Charge: 1 call, 1 CPU execution; route closed cleanly; no Paper B impact. This is the **third interruption of the Mac two-hop route in two days** (C(b) 1 Dec 04:23Z, a01 1 Dec 20:19Z, a02 2 Dec 16:33Z). Stage spend now 414 / 4,800 calls and 1,345 / 13,860 CPU; the signed note needs a fresh decision for any further attempt.
-Options: (A) **stop the E2 pilot for now** — record relevance unevaluated; Paper C waits (no more pilot compute); (B) **remove the Mac from the route**: a restricted, forward-only key from deepthought2 to the Ada proposer port (installed by you; no shell, `permitopen` to one loopback port), then a reviewed reissue a03 with the remaining allowance — removes the root cause; (C) keep the Mac route but treat a manager call that crossed an interruption as re-issuable with the same seed (like Paper B's rule that a re-issued LLM call after no progress is the same call) — a reviewed change to the stopping rule plus a reissue; it keeps the dependency on the Mac's network. Recommendation: **B** if you are willing to install the restricted key (it fixes the cause; the a03 reissue then follows the same review and preflight path); otherwise **A** — C keeps paying for an unreliable route.
-Reply: `Paper C E2 选 B：我安装受限转发密钥，之后审阅重发 a03` / `Paper C E2 选 A：暂停 E2，记为相关性未评估`
+### Your action (2 Dec): install the restricted forward-only key for Paper C E2 (R1-PAPERC-E2-ROUTE-KEY-B, `56de2694`)
+
+The agents never handle key material; please do this yourself and then tell me "密钥已装好". Suggested steps:
+1. On **deepthought2** as `dwong`: `ssh-keygen -t ed25519 -f ~/.ssh/paperc_e2_fwd -N "" -C paperc-e2-forward` (the private key stays there).
+2. On **Ada (`ucrtasl`) as `zli538`**, append one line to `~/.ssh/authorized_keys`:
+   `restrict,port-forwarding,permitopen="127.0.0.1:18095",command="/bin/false" <contents of paperc_e2_fwd.pub>`
+   (`restrict` disables shell, PTY, agent and X11 forwarding; `permitopen` allows only that one loopback port; `command` blocks any command).
+3. Optionally, in deepthought2's `~/.ssh/config`, a host alias, e.g. `Host ada-e2-fwd` with `HostName ucrtasl`, `User zli538`, `IdentityFile ~/.ssh/paperc_e2_fwd`, `IdentitiesOnly yes`.
+Then Compute verifies (shell refused, other destinations refused, the one forward works) without touching the key files.
+
+- Closed 2 Dec 18:05: Paper C E2 option B → R1-PAPERC-E2-ROUTE-KEY-B (`56de2694`).

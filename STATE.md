@@ -365,3 +365,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **15:35:** author signed E2 a02 → R1-PAPERC-E2-PILOT-REISSUE-LAUNCH (`4182b11f3`; note `ed47ae22…`; review and preflight binding lines, hashes and the preparation row verified against the runner's checks). → `compute/20261202-06` launch within Paper B priority. G.5 Titanic audits-wave2 chunk 0 at 148/319. No open author items.
 
 **17:55 — STOP (Paper C): E2 a02 `WindowClosed`** at 16:33Z after 1 partial root (a manager call crossed a route interruption — ambiguous by design); 1 call / 1 CPU; route closed; no G.5 impact (Titanic audits-wave2 chunk 0 298/319). Third Mac-route interruption in two days. Author decision (A stop / B restricted forward key + a03 / C re-issuable interrupted calls); recommend B or A. Record merge after its review.
+
+**18:05:** author chose E2 option B → R1-PAPERC-E2-ROUTE-KEY-B (`56de2694`). Waiting on the author to install the restricted forward key (steps in AUTHOR.md); then `compute/20261202-07` verifies the direct route and `local/20261202-06` prepares a03 (both behind Paper B).
