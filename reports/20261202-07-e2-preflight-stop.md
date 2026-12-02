@@ -35,7 +35,7 @@ Ada-side inert fixture (19/21-byte files, no real proposer, roster, label or aud
 | 04:29:02 | watcher publishes `route_state=revoked`, `revocation_kind=resource` |
 | 04:29:16 | supervisor publishes `state=revoked`, reason `route did not recover within 20 s`, `revocation_kind=resource`, and exits 3 |
 
-Both loopback legs and the identity never re-verified inside the 20-second monotonic window. No E2 job, call,
+The two loopback legs never re-verified inside the 20-second monotonic window. No E2 job, call,
 charge or output was created; the route is closed and no process is left running.
 
 ## Requirement it fails
