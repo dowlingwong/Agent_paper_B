@@ -35,36 +35,37 @@ def probe(base_url: str, model: str) -> None:
     route.check_model(base_url, model)
 
 
-def remote_probe(host: str, user: str, port: int, model: str, timeout: int = 5) -> None:
-    script = (
-        "import json,urllib.request;"
-        f"b=json.load(urllib.request.urlopen('http://127.0.0.1:{port}/v1/models',timeout=3));"
-        "m=[x.get('id') for x in b.get('data',[])];"
-        f"assert m==[{json.dumps(model)}],m"
-    )
-    subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", f"ConnectTimeout={timeout}",
-                    f"{user}@{host}", "python3 -c " + json.dumps(script)],
-                   check=True, timeout=timeout + 5)
+# Remote one-shot programs are sent on stdin as ``python3 -`` with their inputs
+# as separate argv entries.  Nothing from the identity is interpolated into the
+# program text, so spaces, quotes and newlines cannot change what the remote
+# shell runs.
+REMOTE_PROBE_SCRIPT = r"""
+import json, sys, urllib.request
+port = int(sys.argv[1])
+model = sys.argv[2]
+body = json.load(urllib.request.urlopen(
+    f"http://127.0.0.1:{port}/v1/models", timeout=3))
+models = [item.get("id") for item in body.get("data", [])]
+assert models == [model], models
+"""
 
-
-def ada_identity_probe(user: str, host: str, server_pid: int, lease_path: str,
-                       gguf_path: str, server_path: str) -> dict:
-    """Read the bound Ada-side identity over ssh; metadata only."""
-    gguf = shlex.quote(gguf_path)
-    server = shlex.quote(server_path)
-    lease = shlex.quote(lease_path)
-    script = f"""
-import json, os, subprocess
-pid = {int(server_pid)}
+ADA_IDENTITY_SCRIPT = r"""
+import json, os, subprocess, sys
+pid = int(sys.argv[1])
+lease = sys.argv[2]
+gguf = sys.argv[3]
+server = sys.argv[4]
 try:
-    stat = open(f"/proc/{{pid}}/stat").read().rsplit(")", 1)[1].split()
+    stat = open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()
     state, fields = stat[0], stat[1:]
     started = int(fields[18])
 except OSError:
     state, started = "X", None
 gpu = None
 try:
-    out = subprocess.check_output(["nvidia-smi", "--query-compute-apps=pid,gpu_uuid", "--format=csv,noheader"], text=True)
+    out = subprocess.check_output(
+        ["nvidia-smi", "--query-compute-apps=pid,gpu_uuid", "--format=csv,noheader"],
+        text=True)
     for line in out.splitlines():
         parts = [p.strip() for p in line.split(",")]
         if len(parts) == 2 and parts[0] == str(pid):
@@ -72,21 +73,44 @@ try:
 except Exception:
     pass
 lease_held = False
-if os.path.exists({lease}):
-    lease_held = subprocess.run(["flock", "-n", {lease}, "true"],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0
+if os.path.exists(lease):
+    try:
+        lease_held = subprocess.run(
+            ["flock", "-n", lease, "true"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0
+    except OSError:
+        lease_held = False
 def ident(path):
     st = os.stat(path)
-    return {{"size": st.st_size, "mtime_ns": st.st_mtime_ns, "inode": st.st_ino}}
-print(json.dumps({{"server_pid": pid, "server_process_started": started,
+    return {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "inode": st.st_ino}
+print(json.dumps({"server_pid": pid, "server_process_started": started,
                   "server_state": state, "gpu_uuid": gpu, "lease_held": lease_held,
-                  "gguf_identity": ident({gguf}), "server_identity": ident({server})}}))
+                  "gguf_identity": ident(gguf), "server_identity": ident(server)}))
 """
-    out = subprocess.check_output(
-        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
-         f"{user}@{host}", "python3 -c " + json.dumps(script)],
-        text=True, timeout=15)
-    return json.loads(out)
+
+
+def _ssh_python(host: str, user: str, script: str, argv: list[str],
+                timeout: int = 15) -> subprocess.CompletedProcess:
+    """Run ``python3 -`` on the remote host with shell-quoted argv entries."""
+    command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
+               f"{user}@{host}", "python3", "-"]
+    command.extend(shlex.quote(str(value)) for value in argv)
+    return subprocess.run(command, input=script, text=True, capture_output=True,
+                          check=True, timeout=timeout)
+
+
+def remote_probe(host: str, user: str, port: int, model: str, timeout: int = 5) -> None:
+    _ssh_python(host, user, REMOTE_PROBE_SCRIPT, [port, model],
+                timeout=timeout + 5)
+
+
+def ada_identity_probe(user: str, host: str, server_pid: int, lease_path: str,
+                       gguf_path: str, server_path: str) -> dict:
+    """Read the bound Ada-side identity over ssh; metadata only."""
+    result = _ssh_python(
+        host, user, ADA_IDENTITY_SCRIPT,
+        [int(server_pid), lease_path, gguf_path, server_path], timeout=15)
+    return json.loads(result.stdout)
 
 
 def remote_state_publish(host: str, user: str, path: str):
