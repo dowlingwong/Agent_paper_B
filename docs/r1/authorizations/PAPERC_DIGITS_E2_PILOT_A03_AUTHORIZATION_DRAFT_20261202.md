@@ -9,18 +9,18 @@ attempt_id: 20261201T1430Z-a03
 paper_commit: b4f14a2b0b2c6ab23d5545302c7355848d5ceb3f
 spec_path: docs/r1/proposals/PAPERC_DIGITS_E2_PILOT_A03_SPEC_20261202.json
 spec_sha256: 4faa25a334879d9be9bd733b76c7d37b0499b1dac2cd6242685a6dfed4a4a088
-review_path: pending
+review_path: docs/r1/reviews/PAPERC_DIGITS_E2_A03_BINDING_REVIEW_20261202.md
 review_sha256: pending
-preflight_path: pending
-preflight_sha256: pending
+preflight_path: docs/r1/reports/e2_a03_samehost_preflight_20261202/E2_A03_PREFLIGHT_BINDING_20261202.md
+preflight_sha256: 683f2d9e18fad19de20036605c2bbad5086b53cd02e25ddd71931ae7ee6cb13d
 ```
 
-Draft under R1-PAPERC-E2-A03-DEEPTHOUGHT2. The executable pin has passed
-independent runner review. The provisional placement uses Compute's
-attempt-6 record at `7754bee76fb20c3f28a2d003a6085ed37871995a`.
-Finalize the preflight binding and review pins after Compute's replacement
-preflight is accepted. Obtain independent acceptance of this exact note
-and its spec before presenting them to the author.
+Prepared under R1-PAPERC-E2-A03-DEEPTHOUGHT2. The executable above
+contains the [independently accepted runner](../reviews/PAPERC_DIGITS_E2_A03_RUNNER_REVIEW_20261202.md).
+The [preflight binding](../reports/e2_a03_samehost_preflight_20261202/E2_A03_PREFLIGHT_BINDING_20261202.md)
+pins Compute's attempt-6 PASS and accepted R4 review on published main.
+The digest reserved for the independent review is filled from the
+reviewer's committed acceptance of this exact spec and unsigned note.
 
 ## Scope and accounting
 
@@ -67,7 +67,7 @@ The worker uses the pinned interpreter and package list, one worker
 with one thread for each capped library, affinity `0-62` and load
 ceiling 64. Use the same affinity for the proposer and watcher.
 
-| Binding | Candidate value |
+| Binding | Value |
 | --- | --- |
 | Output | `/ceph/dwong/paperc_digits_e2/20261201T1430Z-a03` |
 | Scratch | `/tmp/paperc_digits_e2_20261201T1430Z-a03` |
@@ -156,8 +156,10 @@ fresh Compute job key. After independent acceptance and the separate author
 signature, the coordinator publishes the exact note at
 `docs/r1/authorizations/paperc_digits_e2_pilot_a03_20261202.md`, the spec,
 review and preflight binding, and PLAN §10 row
-`R1-PAPERC-E2-A03-LAUNCH` with the signed note digest. Compute rechecks
+`R1-PAPERC-E2-A03-LAUNCH` with the signed note digest. For publication, fill `approved: true`
+and the author's signature in the reviewed note. Compute rechecks
 availability, paths and identity before dispatching in the same shell.
+The launch command uses the published signed note and its hash in that row.
 
 ```sh
 git fetch origin || exit 1
