@@ -62,3 +62,8 @@ The agents never handle key material; please do this yourself and then tell me "
 Then Compute verifies (shell refused, other destinations refused, the one forward works) without touching the key files.
 
 - Closed 2 Dec 18:05: Paper C E2 option B → R1-PAPERC-E2-ROUTE-KEY-B (`56de2694`).
+
+### Confirm (2 Dec 19:20): the Codex branch `author/20261202-e2-a03-deepthought2` (`84c94338`)
+
+It adds a runbook section: a03 runs worker **and** model server on deepthought2 (one leased L40S, same Gemma 4 31B Q4 GGUF and settings, server on `127.0.0.1:18095`), replacing the restricted forward key of R1-PAPERC-E2-ROUTE-KEY-B and superseding `compute/20261202-07` / `local/20261202-06`; same 60 roots and seeds; caps 4,386 calls / 12,515 CPU; a01/a02 separate; and a **conditional pre-approval**: once a synthetic same-host preflight passes and code, spec and note are independently accepted, the coordinator publishes and Compute launches without another signature. Because it changes placement and pre-approves a launch, I act on it only after you confirm in this session. If you have already installed the key, say so too.
+Reply: `确认 E2 a03 改在 deepthought2 同机运行，按该分支执行，满足条件后无需再签` (or tell me to stay with the key route).

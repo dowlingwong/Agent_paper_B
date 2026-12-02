@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 17:55 CET, `main` at ``
+# State — 2 Dec 2026, 19:25 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -367,3 +367,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **17:55 — STOP (Paper C): E2 a02 `WindowClosed`** at 16:33Z after 1 partial root (a manager call crossed a route interruption — ambiguous by design); 1 call / 1 CPU; route closed; no G.5 impact (Titanic audits-wave2 chunk 0 298/319). Third Mac-route interruption in two days. Author decision (A stop / B restricted forward key + a03 / C re-issuable interrupted calls); recommend B or A. Record merge after its review.
 
 **18:05:** author chose E2 option B → R1-PAPERC-E2-ROUTE-KEY-B (`56de2694`). Waiting on the author to install the restricted forward key (steps in AUTHOR.md); then `compute/20261202-07` verifies the direct route and `local/20261202-06` prepares a03 (both behind Paper B).
+
+**19:25:** new branch `author/20261202-e2-a03-deepthought2` (`84c94338`, committed by Codex) proposes a03 fully on deepthought2 (L40S, local server) with a conditional launch pre-approval and supersedes the key route; held for the author's confirmation in session before any card or PLAN change. G.5 Titanic audits-wave2 chunk 1 running normally.
