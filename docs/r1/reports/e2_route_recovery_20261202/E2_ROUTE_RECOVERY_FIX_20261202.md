@@ -86,7 +86,7 @@ both targeted-restart tests and the deadline test; each exercises a fixed path. 
 still passes on the parent (review M4: it is a transient-recovery check, not the restarting/revoked
 distinction) — `test_restarting_supervisor_with_a_healthy_probe_holds` is the test that distinguishes it.
 
-Full `paperC/tests` suite: **405 passed, 4 failed, 10 skipped**. The four failures are environment/base
+Full `paperC/tests` suite after the review fixes: **410 passed, 4 failed, 10 skipped**. The four failures are environment/base
 failures in files this diff does not touch: `test_eint_batches.py`
 (`test_modified_manifest_is_refused_before_opening_tokenizer`), `test_learners_p8.py`
 (`test_fqi_backs_up_delayed_reward_with_gamma_one`), `test_ope_p7.py` (lightgbm variant) and
