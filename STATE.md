@@ -1,4 +1,4 @@
-# State — 2 Dec 2026, 02:15 CET, `main` at `4387510f9`
+# State — 2 Dec 2026, 02:25 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -329,3 +329,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **2 Dec 00:20:** G.5 addendum 1 audits-wave1 chunk 0 213/319, all ok; node 8 base re-verified. Daily digest for 1 Dec sent to the author. Author item: Paper C E2 reissue (recommend A).
 
 **02:15:** author: Paper B first; switch order fixed in STATE and `compute/20261202-01` (supersedes `-08`'s order). Titanic chunk 0 at 307/319 (01:05Z), all four leases held; an idle tmux `…titanic-a2-20261202` has no job (Compute to explain). New cards: `local/20261202-01` T1 release checklist (first), `writer/20261202-01` claim sheet (first), E2 reissue (R1-PAPERC-E2-REISSUE-A, `2874868c`): `local/20261202-02` and `compute/20261202-02`, both behind Paper B work.
+
+**02:25:** T1 release checklist merged (``; ACCEPTED @ dd864951). Missing before the author's release signature: verified node receipts + attempt ledgers (sealed nodes → `compute/20261202-03`, read-only), node 8 + addenda 1–4 execution and seals, P11 C15 assembly and release coverage (Compute), frozen tails amendment and exact package review (Local). Compute alive, waiting for Titanic chunk 0 to finish (then node 8).
