@@ -1,0 +1,58 @@
+{
+ "attempt": 1,
+ "checks": {
+  "requests_without_cache_prompt_false": 0,
+  "run_median_over_basis": 1
+ },
+ "completion_tokens": {
+  "max": 661.0,
+  "p50": 352.0,
+  "p95": 525.0
+ },
+ "counts": {
+  "divergent_in_campaign": 6,
+  "duplicate": 2,
+  "inert": 0,
+  "infrastructure_final": 0,
+  "invalid": 0,
+  "kept": 13,
+  "manager_calls": 80,
+  "prompt_overflow": 0,
+  "proposals": 80,
+  "ran": 50,
+  "refused": 28,
+  "timed_out": 6,
+  "truncated": 0,
+  "truncated_not_invalid": 0
+ },
+ "cross_instance_duplicate_groups": 3,
+ "gpu_seconds": 19527.8,
+ "job": "campaigns-wave1",
+ "label": "EVIDENCE",
+ "ledger_stops": {
+  "baseline_failed": 0,
+  "baseline_timeout": 0,
+  "stop_integrity": 0,
+  "stop_transport": 0,
+  "stop_unisolated": 0
+ },
+ "ledgers": 4,
+ "node": "gc7rc_forestcover",
+ "prompt_tokens": {
+  "max": 1567.0,
+  "p50": 1367.0,
+  "p95": 1554.0
+ },
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "schema": "g5_tasl_diagnostics_campaign/1",
+ "shares": {
+  "infrastructure_final_of_proposals": 0.0,
+  "invalid_of_calls": 0.0,
+  "ran_of_valid": 0.625,
+  "single_seed_divergent_of_proposals": 0.075
+ },
+ "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+ "stop": "STOP: the median run time on the 4090 is above the declared timeout basis (R1-G1B-TIMEOUT; G.4's timing STOP): the author decides",
+ "stop_class": "timing",
+ "wave": 1
+}

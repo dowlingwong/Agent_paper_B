@@ -1,0 +1,27 @@
+{
+ "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+ "closed": false,
+ "files": {
+  "server.tar": "4cb2a69faad8d082d6813623ceaedf6e44dee88096665334342199e9c9907322"
+ },
+ "host": "TASL-7",
+ "kind": "server",
+ "label": "EVIDENCE",
+ "latest_log_mtime_utc": null,
+ "pid": 3736340,
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "schema": "g5_tasl_server_seal_receipt/1",
+ "seal_mode": "procedural",
+ "sealed_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5_proposer/c3_t1_labels_20261128_addendum_4/server-1",
+ "sealed_utc": "2026-12-03T16:25:03Z",
+ "server": "server-1",
+ "server_end_sha256": "9a770c02dbf2aaae4bd07b6767404142830e5c7b68804e46555ef89ef6bd5521",
+ "server_log_sha256": "b773bed38b81a50ab01f9905761dc31b84ebfea68e5351b85f5a95db1b73eb6d",
+ "server_record_sha256": "83383026caea5dc638fe6778287c779522d026d33f79e535280fff05eb2fc834",
+ "source": "/home/dowling/r1_tracks/t1_tasl/proposer_g5/c3_t1_labels_20261128_addendum_4/server-1",
+ "span_seconds": 19762.0,
+ "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+ "started_utc": "2026-12-03T10:55:34Z",
+ "stopped_utc": "2026-12-03T16:24:56Z",
+ "who": "g5_seal"
+}
