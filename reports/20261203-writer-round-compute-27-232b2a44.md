@@ -1,0 +1,32 @@
+# Writer round close at Compute checkpoint 27
+
+- **Task and base.** No runnable `tasks/writer` card or new Writer STOP. The 16 cards have delivery records, including `writer/20261126-02` in the `-01` report. The later T1 disclosure handoff in `local/20261203-02` is published. Research base `cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e`; queue `51628a060c9444e54ce050495acb1ef92c1d80d8`; report base `21c020bd7f7304d021cdb949ac533bdc0766e4fd`. The commit adding this report is the tip of `writer-report-20261203-compute-27-232b2a44`. [Queue][queue] · [Previous round][previous]
+- **Manuscript and review.** `https://github.com/dowlingwong/paper_B_manuscript`, branch `main`, commit `edfb9ebb82f8adc5cf23cd90a164a994e5d6c0b1`, matches the research `papers/manuscript` pin. The published revision passed coordinator Tier D review. Both README `latexmk` builds passed on the exact pin. The gate non-pass preview has **46 pages**, the pass preview **44 pages**, and references start on page 8 in each. Visually spot-checked results (page 6), the T1 roster (page 18) and the deviations table (pages 37 and 36). Both final logs have three existing overfull boxes (maximum 16.61 pt) and zero undefined references or citations, multiply defined labels, or oversized floats. `FinalPaper` stopped at the unset gate-outcome guard (exit 12). `git diff --check` passed. This round adds a status report. [Manuscript][manuscript] · [Research pin][pin] · [Publication record][queue]
+- **Question, method, result and claim.** With filtering in place and the same budget, does adding the one-step policy improve the final configuration? D.3a paired campaigns on 126 instances across seven tasks, with up to 20 charged worker runs and 80 manager calls per campaign. Ten fresh seeds measured each campaign's final configuration against its own start. A2 minus A0R was −0.033 task-noise units (unadjusted 95% t interval [−0.167, +0.101]). Holm rejected zero of eight declared contrasts. This comparison did not demonstrate a gain from adding the policy at these caps. [Frozen design][design] · [Released analysis][analysis]
+- **Idle and running elsewhere.** Compute's 20:30–20:31 UTC check found zero active Paper B/C evidence jobs and zero Paper B HTCondor requests. The D.3a watcher PID `2462496` remains idle with its exact `GO` file absent. The journal has zero dangling intents, submitted entries missing a remote ID, or duplicate submissions. Forest Cover run `c3_t1_labels_20261128_addendum_4`, `campaigns-wave1/attempt-1` is sealed after the timing STOP. Its recorded runner/proposer/server PIDs were `2027032` / `3736190` / `3736340`. Paper C E2 `20261201T1430Z-a03` is sealed and complete under journal key `e2-a03-runner-20261203`. [Compute checkpoint 27][compute] · [Local checkpoint][local]
+- **Blocked and next.** Forest Cover's signed disposition is the next manuscript disclosure dependency. The staged C15 specification has an independent Tier E **ACCEPTED** verdict at `fa155bef77802204772a9bb3f8831d93eba9a6eb`. Compute's synthetic lane waits on the published `R1-G5-P11-C15-REHEARSAL` author row and execution card. Its real metadata lane also needs the Forest Cover disposition. T1 train/dev release needs accepted C15 execution coverage, the frozen tails amendment, exact-package review, signed `R1-T1-LABELS-UNSEAL`, and a release receipt. The realised T1 label/gate rosters and the C1, offline gate, D.3b, A6, D.3c and reference-proposer results retain their placeholders. Paper C A/A restore waits on the author's reference-scope decision. Recheck `STATE.md`, `AUTHOR.md`, the release rows and recorded Compute IDs in the next round. [Author decisions][author] · [Release checklist][release] · [Claim sheet][claims] · [C15 review][review]
+
+| Record | SHA-256 |
+| --- | --- |
+| Published PLAN | `fc295214a8b0622e1b082478f277c1c3846d828000aec75a9e3a3f22a818ef4b` |
+| Frozen D.3 rev 7 | `259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af` |
+| Released D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Published C15 specification | `b18c552b9b239ecacc7614440e01fc4f63848d247b40699ef93ba05d593f81fe` |
+| C15 Tier E review | `bac8ab833e105c65f141e7d9bb173d2e081387d302ee6388cfa7c5715a38cd3c` |
+| Non-pass build PDF | `9b49652a6064df300f36c1491875fed7eca4e62578f7b71df7283d6897c140f5` |
+| Pass build PDF | `88688882ed747c4f9d0aa5096039450296e701f84efc07bfc2b3946b08633c57` |
+
+**Decided alone.** Fetched into isolated Git metadata inside the assigned worktrees because both original Git directories refused the `FETCH_HEAD` write. The 14 edited files in the original `papers/r1` snapshot byte-match published research `main`. The local claim sheet byte-matches the earlier `writer-20261129-01-audit-motivation-yw` delivery. Preserved these files and used Compute's read-only checkpoint for remote status. Zero job submissions or sealed payload reads.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/51628a060c9444e54ce050495acb1ef92c1d80d8/STATE.md
+[author]: https://github.com/dowlingwong/Agent_paper_B/blob/51628a060c9444e54ce050495acb1ef92c1d80d8/AUTHOR.md
+[previous]: https://github.com/dowlingwong/Agent_paper_B/blob/21c020bd7f7304d021cdb949ac533bdc0766e4fd/reports/20261203-writer-round-compute-26-635b27a7.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/232b2a44979e78226dd859c3935a35deb7292c65/reports/20261203-27-round.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/commit/b5e179ab0fcf15642803f235570f773963cc0b0e
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/edfb9ebb82f8adc5cf23cd90a164a994e5d6c0b1
+[pin]: https://github.com/dowlingwong/Agent_paper_B/tree/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/papers
+[design]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[release]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/proposals/T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md
+[claims]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/proposals/PAPER_B_CLAIM_TABLE_SHEET_20261126.md
+[review]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/reviews/G5_P11_C15_REHEARSAL_SPEC_REVIEW_20261203.md
