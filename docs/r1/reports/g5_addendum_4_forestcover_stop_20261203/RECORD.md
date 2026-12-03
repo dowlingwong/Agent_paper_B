@@ -99,8 +99,10 @@ them. `captures/SHA256SUMS` is the service's own checksum file for the attempt p
 
 ## 6. What this means and what happens next
 
-- The node contributes **no T1 labels** unless the author decides otherwise. The addendum-4 STOP is
-  node-local and does not by itself change addenda 1–3 or the node-8 STOP.
+- The node contributes **no T1 labels** unless the author decides otherwise. `R1-G5-METAMAZE-EXCLUDED`
+  (2) already provides that addendum 4 enters the T1 train/dev release only "if it seals without a node
+  STOP"; this timing STOP triggers that condition. The STOP is node-local and does not by itself change
+  addenda 1–3 or the node-8 STOP.
 - The author's decision is A exclude, B re-base and rerun with a new signed amendment, or C exclude now
   and rerun later. Compute has not retried and will not retry without a new author decision.
 - T1 train/dev release still waits on the Forest Cover disposition, the P11 C15 assembly/release
