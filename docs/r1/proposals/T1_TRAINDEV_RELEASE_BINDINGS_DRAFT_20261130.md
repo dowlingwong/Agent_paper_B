@@ -95,8 +95,9 @@ path of the attested interpreter, and `T1_RELEASE_WORK` to a fresh private
 directory path outside all sealed roots. Record the interpreter path, version and
 package freeze SHA-256. Run both blocks in the same Bash shell. This sequence
 assumes Forest Cover has a verified clean node seal and the reviewed row names
-it. If a STOP disposition excludes Forest Cover, review the exact eight-node
-preflight roster and omit the Forest Cover addendum argument before handoff.
+it. If a STOP disposition excludes Forest Cover, omit it from the preflight
+`expected_nodes` set and the assembly addendum arguments. Obtain tier-E
+review of the exact eight-node procedure before handoff.
 
 ```bash
 set -euo pipefail
@@ -190,8 +191,8 @@ A failed check is a STOP. Keep the output tree and escalate.
   `inputs.proposals_sha256`, the protected label-block hash from the receipt, the
   sole output `label_block.traindev.jsonl` SHA-256 and the receipt's own SHA-256.
   Validate counts from the receipt, including released rows equal to train plus
-  dev and zero evaluation rows. Record the sibling build and completion digests
-  from integrity-verified artifacts and the seal inputs from the first step.
+  dev and zero evaluation rows. Record the seal inputs from the first step and, if Forest Cover is admitted,
+  its integrity-verified sibling build and completion digests.
   Verify that the primary build contains exactly the eight supplied nodes. Record
   all three STOPs, the node-8 exposure and the S13 deviation in the receipt's
   accompanying metadata ledger.
