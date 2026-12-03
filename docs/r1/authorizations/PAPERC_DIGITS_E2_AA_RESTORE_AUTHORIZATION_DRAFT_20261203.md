@@ -25,7 +25,7 @@ an action. It cannot certify the workspace, pending candidate, ledger prefix, pr
 stream positions captured before that action. The 12/12 restore check requires that live capture
 and an independently restored continuation through termination. Current coverage is **0 captured
 reference roots, 0 replays, restore unevaluated**. This is a preparation STOP before dispatch.
-[Core memo](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md#next-decision) ·
+[Core memo](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) ·
 [a03 runner](../../../paperC/src/paperc/e2_pilot_run.py) ·
 [a03 seal metadata](../reports/e2_a03_result_20261203/captures/SEAL_RECEIPT.json) ·
 [Restore contract](../../../paperC/docs/PLAN_ADDENDUM_20261119.md#b-fork-restore-fidelity-b11-spt-0)
@@ -60,9 +60,8 @@ stays open. No additional collection is needed to record this disposition.
   declared unused exploration and audit positions. Bind the authoritative workspace bytes and the
   state hashes to the reference root and trial.
 - Seal the reference cohort and publish a digest of its complete eligible root/trial roster before
-  starting replays. Use the independent restore draw in the next section. Recreate A and A in the
-  same sense as the stage design: compare the live reference suffix against one newly restored
-  process in a fresh workspace for each sampled point. Apply its recorded first legal action to the
+  starting replays. Use the independent restore draw in the next section. Compare the live reference
+  suffix with one fresh restored continuation per sampled point. Apply its recorded first legal action to the
   already debited state. The first action issues zero manager calls and zero candidate runs.
   Re-run the remaining decisions with the pinned worker and live proposer. Each replay inherits
   W/N consumption and traverses the actual continuation code to the same declared termination.
@@ -88,7 +87,7 @@ needs a B11 capture-and-replay adapter. At harness
 metric using numeric equality. At E2 that provisional metric was already measured and stored.
 It cannot establish terminal trajectory parity. The adapter needs a fresh, charge-guarded worker
 and manager, a through-termination continuation with the original budget and keep prior, separate
-attempt paths, and an exact parity comparator. Bind the extra state in the first bullet list and
+attempt paths, and an exact parity comparator. Bind the extra state in the capture step above and
 demonstrate that the recorded action recreates the memory-visible committed record. Test both a
 first-trial point and a last-budget point, wrong prefix/cursor/mask, altered metric bits, charge
 refusal, partial paths and terminal mismatch in an inert fixture. A harness change, if required,
