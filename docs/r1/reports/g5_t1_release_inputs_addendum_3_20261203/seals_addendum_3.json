@@ -1,0 +1,379 @@
+{
+ "attempt_order": [
+  "campaigns-wave1/attempt-1",
+  "audits-wave1/chunk-0/attempt-1",
+  "campaigns-wave2/attempt-1",
+  "audits-wave2/chunk-0/attempt-1"
+ ],
+ "attempts": [
+  {
+   "K": 10,
+   "K_diag": null,
+   "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+   "affinity": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "attempt": 1,
+   "chunk": null,
+   "cpu_leases": [
+    {
+     "lease": "/home/dowling/r1_locks/cpus-0-3.lock",
+     "pid": 1795044
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-4-7.lock",
+     "pid": 1795044
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-16-31.lock",
+     "pid": 1795044
+    }
+   ],
+   "diag_stop": null,
+   "diag_stop_class": null,
+   "diag_stop_class_reason": null,
+   "engine_rc": 0,
+   "files": {
+    "SHA256SUMS": "374b1de5a8e7cbf01c4aee17d2789f383ca8629a00ecf1aaf97b7fb1bdfd0c6f",
+    "diagnostics.json": "e156e8987002c49d6da963768e814f2822d8959131bee94e0538bb808fbc511a",
+    "job_record.json": "98afce018017487049c1636a82dfb42eca37ae3ea8e6ebe80b8a5ea4783dc507",
+    "node.log": "7e455027b2a447c58c515a7dc3315856ef808571cd5e307d29ab01fa0bfe10f7",
+    "out.tar": "4307509a2144ca29385d8009430ff63282225bb74d11866001024758e6bad318"
+   },
+   "finished_utc": "2026-12-03T04:54:36Z",
+   "gpu_seconds": 1873.6,
+   "job": "campaigns-wave1",
+   "job_record_sha256": "98afce018017487049c1636a82dfb42eca37ae3ea8e6ebe80b8a5ea4783dc507",
+   "label_seed_runs": null,
+   "lease": {
+    "lease": "/home/dowling/r1_locks/gpu0.lock",
+    "pid": 1795044
+   },
+   "out_tar_sha256": "4307509a2144ca29385d8009430ff63282225bb74d11866001024758e6bad318",
+   "rel": "campaigns-wave1/attempt-1",
+   "run_id": "c3_t1_labels_20261128_addendum_3",
+   "runs_planned_evaluation": null,
+   "runs_planned_label": null,
+   "seal_sha256": "ad31d93c4b39adcc914e8075fb79e6f06ef94b9a3d796cf3d20006c00b42fb48",
+   "sealed_utc": "2026-12-03T05:05:16Z",
+   "sha256sum_fail": [],
+   "sha256sum_rc": 0,
+   "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758",
+   "stop": null,
+   "stop_class": null,
+   "wave": 1,
+   "wave_e5": null,
+   "worker_host": "TASL-2"
+  },
+  {
+   "K": 10,
+   "K_diag": 10,
+   "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+   "affinity": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "attempt": 1,
+   "chunk": 0,
+   "cpu_leases": [
+    {
+     "lease": "/home/dowling/r1_locks/cpus-0-3.lock",
+     "pid": 1819855
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-4-7.lock",
+     "pid": 1819855
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-16-31.lock",
+     "pid": 1819855
+    }
+   ],
+   "diag_stop": null,
+   "diag_stop_class": null,
+   "diag_stop_class_reason": null,
+   "engine_rc": 0,
+   "files": {
+    "SHA256SUMS": "382822b15501461f70b40e505d731c581164414fce95704f90521aa4f80c88b9",
+    "diagnostics.json": "2334bd84ae4725c9f8d3db95170ed266b5c950fa92163e89bc7ef51ba0045d2e",
+    "job_record.json": "d2d7db6122ec1d7db5d9c2562a31cd5584b08e502c55b0cb48c9b2cf0bd12886",
+    "node.log": "a029cc1d622249673fee63098e56bb93e9f25b1995934949e92c5b15794feb8e",
+    "out.tar": "5b49e2e57842a3276f6b229d2d4a77bff750474751574d1554eb01d1953bbee7"
+   },
+   "finished_utc": "2026-12-03T06:27:51Z",
+   "gpu_seconds": 4838.6,
+   "job": "audits-wave1",
+   "job_record_sha256": "d2d7db6122ec1d7db5d9c2562a31cd5584b08e502c55b0cb48c9b2cf0bd12886",
+   "label_seed_runs": {
+    "divergent": 40,
+    "infrastructure": 0,
+    "ok": 170
+   },
+   "lease": {
+    "lease": "/home/dowling/r1_locks/gpu0.lock",
+    "pid": 1819855
+   },
+   "out_tar_sha256": "5b49e2e57842a3276f6b229d2d4a77bff750474751574d1554eb01d1953bbee7",
+   "rel": "audits-wave1/chunk-0/attempt-1",
+   "run_id": "c3_t1_labels_20261128_addendum_3",
+   "runs_planned_evaluation": 210,
+   "runs_planned_label": 210,
+   "seal_sha256": "b8354e6386620ce6396d9b54cc0548970ce1123f48f763b04a850f4ab111f24b",
+   "sealed_utc": "2026-12-03T06:28:04Z",
+   "sha256sum_fail": [],
+   "sha256sum_rc": 0,
+   "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758",
+   "stop": null,
+   "stop_class": null,
+   "wave": 1,
+   "wave_e5": {
+    "audited": 41,
+    "baseline_label_divergent_other": 0,
+    "baseline_label_timeouts": 0,
+    "complete_label": 33,
+    "divergent_label": 8,
+    "members": 45,
+    "parent_divergent_seeds": 0,
+    "partial_label": 0
+   },
+   "worker_host": "TASL-2"
+  },
+  {
+   "K": 10,
+   "K_diag": null,
+   "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+   "affinity": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "attempt": 1,
+   "chunk": null,
+   "cpu_leases": [
+    {
+     "lease": "/home/dowling/r1_locks/cpus-0-3.lock",
+     "pid": 1879273
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-4-7.lock",
+     "pid": 1879273
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-16-31.lock",
+     "pid": 1879273
+    }
+   ],
+   "diag_stop": null,
+   "diag_stop_class": null,
+   "diag_stop_class_reason": null,
+   "engine_rc": 0,
+   "files": {
+    "SHA256SUMS": "33bf9b7485f823f211992ef5970ac163681490ead42d7600137d30299f14b751",
+    "diagnostics.json": "056699b48fd68f575ee55f82b0df5f673e89cf92b2f4e89464e9371ec3b6b2bf",
+    "job_record.json": "b87a5ca56c56cc3993686d490eb0f877d0df4cf5a9c79dc4bc354c2f852465e2",
+    "node.log": "4f79d6711f0ea2b0e1081f9d358c1e226d4fe1aa8e0171d0379e26cbc975d9df",
+    "out.tar": "8ff5b7290cb40e4d469991bfbc79cc06fb4cf47d09c7c0409601306ee35d31c7"
+   },
+   "finished_utc": "2026-12-03T07:55:49Z",
+   "gpu_seconds": 4367.5,
+   "job": "campaigns-wave2",
+   "job_record_sha256": "b87a5ca56c56cc3993686d490eb0f877d0df4cf5a9c79dc4bc354c2f852465e2",
+   "label_seed_runs": null,
+   "lease": {
+    "lease": "/home/dowling/r1_locks/gpu0.lock",
+    "pid": 1879273
+   },
+   "out_tar_sha256": "8ff5b7290cb40e4d469991bfbc79cc06fb4cf47d09c7c0409601306ee35d31c7",
+   "rel": "campaigns-wave2/attempt-1",
+   "run_id": "c3_t1_labels_20261128_addendum_3",
+   "runs_planned_evaluation": null,
+   "runs_planned_label": null,
+   "seal_sha256": "ac4be670b204b59c9e3d793ba5cf460a85e85cc1367f1517640dddc96b7e8d1d",
+   "sealed_utc": "2026-12-03T07:57:32Z",
+   "sha256sum_fail": [],
+   "sha256sum_rc": 0,
+   "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758",
+   "stop": null,
+   "stop_class": null,
+   "wave": 2,
+   "wave_e5": null,
+   "worker_host": "TASL-2"
+  },
+  {
+   "K": 10,
+   "K_diag": 10,
+   "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+   "affinity": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "attempt": 1,
+   "chunk": 0,
+   "cpu_leases": [
+    {
+     "lease": "/home/dowling/r1_locks/cpus-0-3.lock",
+     "pid": 1920604
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-4-7.lock",
+     "pid": 1920604
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-16-31.lock",
+     "pid": 1920604
+    }
+   ],
+   "diag_stop": null,
+   "diag_stop_class": null,
+   "diag_stop_class_reason": null,
+   "engine_rc": 0,
+   "files": {
+    "SHA256SUMS": "ae5a5fa120a22f86708f231cd62fefdbd1e2b364b08e38dfbe216456bf4a8c76",
+    "diagnostics.json": "2a6498428fc738da4cf372d49063f2cda09e73c33f3fcd2dc6f0f1f002c846a8",
+    "job_record.json": "a4a6e73d9b818a2f67df6e8c2ada98223be18b85403f9938e382c282e4b5e098",
+    "node.log": "f0a9655e91cb21177c3275edb64a078af19bd510e3bb913a7bb6260855b2945b",
+    "out.tar": "f99aad50be5003b25a00cd32f2e9c90850ad9723b9e7c8097dc5bbe1e5455a52"
+   },
+   "finished_utc": "2026-12-03T10:54:17Z",
+   "gpu_seconds": 10547.8,
+   "job": "audits-wave2",
+   "job_record_sha256": "a4a6e73d9b818a2f67df6e8c2ada98223be18b85403f9938e382c282e4b5e098",
+   "label_seed_runs": {
+    "divergent": 155,
+    "infrastructure": 0,
+    "ok": 290
+   },
+   "lease": {
+    "lease": "/home/dowling/r1_locks/gpu0.lock",
+    "pid": 1920604
+   },
+   "out_tar_sha256": "f99aad50be5003b25a00cd32f2e9c90850ad9723b9e7c8097dc5bbe1e5455a52",
+   "rel": "audits-wave2/chunk-0/attempt-1",
+   "run_id": "c3_t1_labels_20261128_addendum_3",
+   "runs_planned_evaluation": 445,
+   "runs_planned_label": 445,
+   "seal_sha256": "6a241d40510916ed1314f7b3fcc225cae5b3e6bb789e64062e7877af95daed78",
+   "sealed_utc": "2026-12-03T10:54:37Z",
+   "sha256sum_fail": [],
+   "sha256sum_rc": 0,
+   "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758",
+   "stop": null,
+   "stop_class": null,
+   "wave": 2,
+   "wave_e5": {
+    "audited": 91,
+    "baseline_label_divergent_other": 0,
+    "baseline_label_timeouts": 0,
+    "complete_label": 60,
+    "divergent_label": 31,
+    "members": 93,
+    "parent_divergent_seeds": 0,
+    "partial_label": 0
+   },
+   "worker_host": "TASL-2"
+  }
+ ],
+ "errors": [],
+ "node": "gc7rc_etth1",
+ "node_receipt": {
+  "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+  "attempts": [
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_3/gc7rc_etth1/campaigns-wave1/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_3/gc7rc_etth1/audits-wave1/chunk-0/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_3/gc7rc_etth1/campaigns-wave2/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_3/gc7rc_etth1/audits-wave2/chunk-0/attempt-1"
+  ],
+  "ended": "wave 2 checked",
+  "files": {
+   "wave1_plan.tar": "d6bdf98e7308cb08dd3811bdd76378cb18c045e34d799ef03ec2fef197f77b58",
+   "wave1_plan_index.json": "88d7de444d9cd6bcbc7446f5d27a9086c158cc73f2be19bef48d2f7365108860",
+   "wave2_plan.tar": "12da7a0d9af87fdf26c134d279e4728b6beda6431dbe248111b17e6491353cc2",
+   "wave2_plan_index.json": "6a108171d3ea2d4b35c468d25dd445d59998b66380fc05151683dd0f60419288",
+   "wave_checks_wave1.json": "3fa317508bb91d3ef0f0376e36dc9c632c85500127a9e794fb4fb81047a1668c",
+   "wave_checks_wave2.json": "4ffaae55d99c07e9b1d74f9d086a1c137d0758a35d290bd009b58ca82f1bb6fd"
+  },
+  "kind": "node",
+  "run_id": "c3_t1_labels_20261128_addendum_3",
+  "seal_mode": "procedural",
+  "sealed_utc": "2026-12-03T10:54:53Z",
+  "sha256": "7bbc159e974a7177908b94b9f4f99247c9543777bea42389e71b8c5fbfacac1c",
+  "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758"
+ },
+ "root": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_3",
+ "wave_checks": {
+  "wave_checks_wave1.json": {
+   "sha256": "3fa317508bb91d3ef0f0376e36dc9c632c85500127a9e794fb4fb81047a1668c",
+   "stops": [],
+   "warnings": []
+  },
+  "wave_checks_wave2.json": {
+   "sha256": "4ffaae55d99c07e9b1d74f9d086a1c137d0758a35d290bd009b58ca82f1bb6fd",
+   "stops": [
+    {
+     "class": "node",
+     "stop": 1,
+     "why": "E5 divergence 39/132 on the label seeds above 0.2 (G5-DIV A)"
+    }
+   ],
+   "warnings": [
+    "wave 2: in-campaign single-seed divergent share 0.23125 > 0.2 (early warning)"
+   ]
+  }
+ }
+}
