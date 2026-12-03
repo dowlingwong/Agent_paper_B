@@ -1,0 +1,23 @@
+# Local round — T1 release pending at Compute round 20
+
+- **Task and base.** `local/20261130-10` is next and remains pending. Published base `2946073aeb3a884d04cf0c72c4b614f217ec624d`, coordinator queue `c5775131cb7449a85721f563cc53b9b8818d333a`, previous Local report tip `269929941135d686d6c2e4c2a116ced1c95aace4`. No Local card is runnable. [Queue][queue] · [Main][main]
+- **Existing delivery.** `local/20261203-02`, branch `local-20261203-02-t1-release-stop-roster` @ `b28e7d7d49e1e3063cab33aa190400ba3e8b0e80`, is published at `9560d26a`. Independent tier E **ACCEPTED** at `0aff4eae65f5d10b712dd6b866c97eee17b53afc`. Focused checks gave 117 passed, 2 skipped. The unsigned draft carries node 8, MetaMaze and ETTh1 as STOP exclusions. Seven main nodes and Titanic form the primary roster. Forest Cover remains conditional as a descriptive 1GC sibling. [Delivery and hashes](20261203-16-t1-release-stop-roster.md)
+- **Houseprice closed.** `local/20261126-01` and `local/20261127-27` are already published. Corrective branch `mac-houseprice-cpuset-count-20261127` @ `b5626bf4aa5486395714e30186263ad6cd896af5`, independent tier E **ACCEPTED**. Full suites gave 5,013 base passes and 5,016 tip passes with identical 123 failure and error IDs. Compute used the existing exact `for: compute` handoff. Run `tasl2-cpuset-mlgym_houseprice-20261128` **PASS** covers three distinct sealed CPU 0–7 attempts, each bit-identical to reference and within 9.486 s per run. [Exact handoff](20261127-27-houseprice-two-attempts.md) · [PASS][cpuset]
+- **Running elsewhere, per Compute round 20.** Forest Cover `c3_t1_labels_20261128_addendum_4`, `campaigns-wave1/attempt-1`, was at instance 4, `s016`, at 15:50:33 UTC. Check TASL-2 runner PID `2027032` and TASL-7 proposer PID `3736190` / server PID `3736340`. After a verified clean campaign exit, Compute seals the campaign attempt, starts `audits-wave1` under a fresh journal intent, seals the audit, then runs the signed wave-1 checks. Paper C E2 `20261201T1430Z-a03` had 51 of 60 root directories at 15:49:50 UTC. Check deepthought2 journal key `e2-a03-runner-20261203`, runner PID `3819634` and watcher PID `3817855` for exit and seal. Compute recorded zero Paper B HTCondor jobs. `760193.0` was held for the Paper A route smoke. [Compute round 20][compute]
+- **Blocked and next.** Compute owns Forest Cover's reviewed disposition and applicable run and node seals, attempt ledgers, K = 10, closed server spans and settled remote claims. Accepted P11 C15 assembly coverage precedes first label assembly and accepted release coverage precedes the author release row. The checklist records the candidate rehearsal path and the coordinator owns any needed author disposition. The frozen tail-law amendment and exact roster and digest bindings then need tier-E review and author signature. Compute's reviewed train/dev receipt unlocks A3 and P.4 phase 2. D.3b waits for arms freeze and its same-job smoke. D.3c and HPO-REF have their own launch prerequisites. Rows-(g) repeat-list implementation awaits author disposition. [T1 checklist][checklist] · [Rows-(g) disposition](20261127-07-rows-g.md)
+
+| Verified file | SHA-256 |
+| --- | --- |
+| T1 release checklist | `284312374fd58fb31bf3075bf0c573deb1bae572f51bdea55b823638ffa846fa` |
+| T1 release bindings draft | `d46d5a50c5bb4206fbd8f2e6c98e6589d60d944fbb0e0778eb45ce5510c40bf3` |
+| T1 roster review | `7f35fcac449fc77b2d99562effa8cc6fbbdac08015ad0d96be0833f109818fa0` |
+| Unsigned tail-law amendment draft | `b6342ae8429f17945e315757fd0be15e0615895ec630e807a0ad1bc68b0afabb` |
+| Houseprice canonical PASS JSON | `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61` |
+
+**Decided alone.** Fetched with isolated Git metadata in the assigned worktree because the shared `FETCH_HEAD` was read-only. Byte-compared the 16 pre-existing research edits with the published expansion unit at `1afa7d62`. Used Compute's committed metadata for job status. This status round used ancestry, digest and diff checks. No new research unit, full-suite run, evidence read or job submission.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/c5775131cb7449a85721f563cc53b9b8818d333a/STATE.md
+[main]: https://github.com/dowlingwong/Agent_paper_B/commit/2946073aeb3a884d04cf0c72c4b614f217ec624d
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/0dd932d5dfc2dbbf08cd3e964a3111b68c133273/reports/20261203-20-round.md
+[cpuset]: https://github.com/dowlingwong/Agent_paper_B/blob/2946073aeb3a884d04cf0c72c4b614f217ec624d/docs/r1/reports/g5_cpuset_20261128/G5_TASL2_CPUSET_CHECK_20261128.md
+[checklist]: https://github.com/dowlingwong/Agent_paper_B/blob/2946073aeb3a884d04cf0c72c4b614f217ec624d/docs/r1/proposals/T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md
