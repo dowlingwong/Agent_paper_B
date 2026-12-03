@@ -42,8 +42,9 @@ wording artefact and changes no verdict, hash or seal.
   hashed; `job_record.json` supplied `engine_rc`, `stop`, `stop_class`, `K`, `gpu_seconds`,
   `out_tar_sha256`, `lease`, `cpu_leases` and `affinity`; `diagnostics.json` supplied the independent
   `stop`/`K` fields and the wave-5 seed counts where present.
-- No sealed payload (`out.tar`, campaign ledger, audit rows) was opened; this record carries counts,
-  digests, process/lease metadata and verdicts only. No label value was read.
+- No sealed payload (`out.tar`, campaign ledger, audit rows) was extracted or parsed; `out.tar` was
+  read only by `sha256sum` in place. This record carries counts, digests, process/lease metadata and
+  verdicts only. No label value was read.
 - The collector and its full JSON output accompany this record as `collect_seals.py` and
   `seals_addendum_3.json`.
 
@@ -118,10 +119,10 @@ the node's own census set. No attempt records a missing lease. `affinity` is
 | K | 10 in every job record; 10 in both audit diagnostics |
 | Node STOP | 1 (`G5-DIV A`, E5 divergence 39/132 = 29.5 % > 20 % from 132 audited) |
 | GPU time, addendum 3 | 21,627.5 GPU-s = 6.0076 GPU-h |
-| GPU time, sealed running total | 329,940.7 + 21,627.5 = 351,568.2 GPU-s = 97.6578 GPU-h (22.98 % of 425) |
+| GPU time, sealed running total | 329,940.7 (main 229,966.6 incl. node 8 + addendum 1 96,929.7 + addendum 2 3,044.4) + addendum 3 21,627.5 = 351,568.2 GPU-s = 97.6578 GPU-h (22.98 % of 425) |
 | TASL-7 audit chunks | none registered for this node |
-| Proposer records (hashes only) | `records/c3_t1_labels_20261128_addendum_3/server_record.json` `2f83b2c00d70ed66008912fbee869294e06231d0cb3229498714d5b55ac8fd1d`; `server_record_server-2.json` `6e072502ecc384dabdbd447ee4a7f365d31c04af1b1583eed7e163b30cf16291` |
-| Proposer spans (hashes only) | `server-1/server_end.json` `744164c83de4a283bc5a814781f793817d60525d5b6203a1b503c916453a739e`; `server-2/server_end.json` `04cb81c2fd4599ecadaee5b4527410a35c5e032dfabfdc0427b4a6ef533045ec` |
+| Proposer records on TASL-7 (hashes only) | `proposer_g5/c3_t1_labels_20261128_addendum_3/server-1/server_record.json` `2f83b2c00d70ed66008912fbee869294e06231d0cb3229498714d5b55ac8fd1d`; `server-2/server_record.json` `6e072502ecc384dabdbd447ee4a7f365d31c04af1b1583eed7e163b30cf16291` |
+| Proposer spans on TASL-7 (hashes only) | `server-1/server_end.json` `744164c83de4a283bc5a814781f793817d60525d5b6203a1b503c916453a739e`; `server-2/server_end.json` `04cb81c2fd4599ecadaee5b4527410a35c5e032dfabfdc0427b4a6ef533045ec` |
 
 The addendum-3 proposer spans are separately metered under G5-TASL-GPUH B and are not part of the
 425 worker-card figure. Addendum 3 charges on its seal, once. No GPU-hour threshold is reached
