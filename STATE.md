@@ -405,3 +405,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **18:30:** merged Paper C core memo with the a03 readout (`d6f221a2`; tier E ACCEPTED). Carded `local/20261203-04` (A/A restore package prep, no collection, behind Paper B). Compute pushed `compute-20261203-06-addendum4-seal-receipts` (unreviewed). Author item: Forest Cover A/B/C.
 
 **19:00:** merged Forest Cover T1 release-input receipt (ACCEPTED WITH MINORS; disposition open) and Paper C A/A preparation STOP (`456ecbc3`). Author items: Forest Cover A/B/C (rec. A); Paper C A/A reference scope A/B (rec. A).
+
+**19:30:** merged four G.5 addendum run-final seals (`247a59b7`; ACCEPTED WITH MINORS). **P11 C15 blocked** (no named rehearsal authority) → `local/20261203-05` (rehearsal spec, desk) + author confirmation of the synthetic + label-free reading. Author items: Forest Cover A/B/C; Paper C A/A; P11 C15 reading.
