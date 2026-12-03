@@ -397,3 +397,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:00:** author signed E2 a03 and chose MetaMaze A. Published `e62be027`: `paperc_digits_e2_pilot_a03_20261202.md` (11124e32…), rows R1-PAPERC-E2-A03-LAUNCH and R1-G5-METAMAZE-EXCLUDED; unmodified `authorize()` passes on published main. Cards `compute/20261203-03` (a03 launch after its pre-dispatch checks) and `local/20261203-02` (T1 release node set: 7 main + Titanic + Forest Cover if clean). G.5 Forest Cover campaigns-wave1 running. No author items open.
 
 **14:25:** merged `local/20261203-02` T1 release preparation after the MetaMaze and ETTh1 STOPs (`9560d26a`; tier E ACCEPTED at 0aff4eae; proposals only). Waiting: Forest Cover seal, P11 C15 coverage, exact package review; E2 a03 pre-dispatch checks (Compute). No author items.
+
+**15:05:** E2 a03 **launched** on deepthought2 (Compute 14:31; launch record R2 ACCEPTED, merged `211b9cdc`); 7 roots running at 14:45. Writer's stop disclosures: manuscript main `edfb9ebb` (merge of f0b5481b, coordinator tier-D review), pin advanced + claim sheet merged `2946073a`. Forest Cover campaigns-wave1 3 of 4 instances. No author items.
