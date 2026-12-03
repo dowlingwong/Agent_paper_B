@@ -31,7 +31,7 @@ or release a label or evaluation value, and it changes no signed note, spec, pin
   `bf828e0c73b8bd4a6507119274fc05453f8a16ae2e9accfe8e7b8de707febabe`.
 - **K = 10 is recorded for all four runs.** Addenda 1 and 3 carry a run-level `_k_lock.json`
   (`K: 10`, `K_row: null`); addenda 2 and 4 stopped in `campaigns-wave1` before any audit phase and
-  have no run-level K lock, but their sealed `job_record.json` carries `K: 10` (as do all 12 job
+  have no run-level K lock, but their sealed `job_record.json` carries `K: 10` (as do all 13 job
   records across the four addenda).
 - **Server spans and remote claims settle.** Six registered server-span receipts cover the four
   runs, each with a `stopped_utc` and `span_seconds`; `closed: false` throughout is the normal
