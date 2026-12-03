@@ -1,15 +1,16 @@
 # Paper C core decision memo
 
-Task `local/20261201-01`. Published base `18159038598e63eba4271f7300ca9aee4c78ae61`.
-Recommendation for the author's decision under R1-PAPERC-CORE. The two
-measurements are development evidence.
+Original task `local/20261201-01`, published base `18159038598e63eba4271f7300ca9aee4c78ae61`.
+E2 readout update `local/20261203-03`, published base `6e2aa020ce5bff133695f36609474f1962dfa7a3`.
+The author adopted option 1 under R1-PAPERC-CORE-OPTION1. Measurements (a) and
+(b) and the E2 relevance pilot are development evidence.
 
-**Advance `digits_mlp` to an E2 development relevance check.** With guarded
-first acceptance, digits clears both stakes criteria (0.800 σ_d retained
-increment and 0.137 σ_d C1 regret). Tabular is below both (0.073 and
-0.017 σ_d) and should remain descriptive. Keep both OpenML controls
-descriptive. Make any confirmatory Q1 roster conditional on the separate
-relevance, support, restore, cost and precision checks below.
+**`digits_mlp` passed the E2 development relevance check.** The guarded
+first-acceptance readout motivated the pilot with a 0.800 σ_d median retained
+increment and 0.137 σ_d frozen C1 regret. The completed a03 pilot meets the
+declared relevance, stakes and coverage conditions. Tabular and both OpenML
+controls remain descriptive. A confirmatory Q1 roster remains conditional on
+restore fidelity, action support, cost and precision.
 
 ## Measurement (a) — fresh audits of Sweep 1 incumbents
 
@@ -83,8 +84,9 @@ The successful `62000` re-attempt is included and the failed lost-forward
 attempt stays preserved outside the readout. A positive terminal median on
 tabular can coexist with small typical keep increments. Digits' six trial-one
 keeps are decisions against the measured start, with no unconditional first
-keep. Six development roots per node give a stakes screen. The relevance
-prevalence, sequential-policy gain and achievable precision are still open.
+keep. Six development roots per node give a stakes screen. The separate a03
+pilot measures relevance prevalence on digits. Sequential-policy gain and
+achievable precision remain open.
 
 All 12 result receipts match the signed root and seed roster, paper pin,
 bound spec and frozen C1 basis. The spec binds the harness pin. The transferred
@@ -104,7 +106,69 @@ journals through Compute's reviewed transfer.
 | C(b) completed root 62000 tar | `533f2811c642c5cb68f72fb46fdaad82f7c9dc7498140ebc69c7627090063138` |
 | Frozen C1 summary | `3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310` |
 
-## Decision options
+## E2 development relevance pilot — completed a03 readout
+
+Under R1-PAPERC-E2-STAGE-A and R1-PAPERC-E2-A03-LAUNCH, attempt
+`20261201T1430Z-a03` completed all 60 registered `digits_mlp` roots at the
+single declared start with SPT-1 E2 at `h = 0`. The runner exited successfully,
+the 749-file seal verified, and the published frozen disposition is
+**`relevance pass`** with complete coverage. All 60 roots reached the
+per-root candidate-run cap. There were 1,200 manager calls and 3,880 CPU
+executions (1,200 candidate runs, 2,620 audit runs and 60 starts). The a03
+aggregate caps of 4,386 calls and 12,515 CPU executions did not bind.
+[Signed a03 note](../../../docs/r1/authorizations/paperc_digits_e2_pilot_a03_20261202.md) ·
+[Accepted result record](../../../docs/r1/reports/e2_a03_result_20261203/RECORD.md)
+
+The frozen readout covers 1,200 eligible decisions across 60 campaign
+clusters, with zero missing forecasts and zero roots without an eligible
+decision. The primary 0.5 σ_node band clears both declared thresholds: at
+least 10% of eligible decisions and a 95% campaign-cluster lower bound of at
+least 5%. The other two bands are sensitivities.
+
+| Band around `h = 0` | Eligible decisions in band | Share | 95% campaign-cluster interval |
+|---|---:|---:|---:|
+| 0.25 σ_node | 722/1,200 | 60.17% | [56.82%, 63.42%] |
+| **0.5 σ_node** | **889/1,200** | **74.08%** | **[71.18%, 76.79%]** |
+| 1.0 σ_node | 1,076/1,200 | 89.67% | [87.47%, 91.51%] |
+
+Stakes coverage was 202/202 retained edges, using ten paired fresh validation
+seeds per comparison. The median retained increment was 0.54756 σ_d (95%
+campaign-cluster bootstrap interval [0.46332, 0.61074], 9,999 draws across the
+60-root frame). The stakes rule is satisfied: the median reaches 0.5 σ_d and
+the frozen C1 regret of 0.137205 σ_d also reaches 0.1 σ_d. The post-first-only
+median of 0.33697 σ_d is the declared sensitivity.
+[Frozen summary](../../../docs/r1/reports/e2_a03_result_20261203/captures/summary.json) ·
+[Stage design, §1](../PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md#1-pilot-setting-and-relevance-decision)
+
+The stopped a01 and a02 attempts are preserved as separate records. The a03
+relevance estimate uses a03 roots exclusively. Charges from the earlier
+attempts still count toward the stage ceiling and determined the remaining
+a03 allowance. [a01 STOP record](../../../docs/r1/reports/paperc_digits_e2_pilot_20261201/STOP_RECORD.md) ·
+[a02 STOP report](https://github.com/dowlingwong/Agent_paper_B/blob/5cc8384ee/reports/20261202-25-e2-a02-stop.md)
+
+| Bound a03 input | SHA-256 |
+|---|---|
+| Signed launch note | `11124e32256d11530686fba75120a36cd591ff0dd8ca3274067a05b245b43ec7` |
+| Spec bound by the signed note | `4faa25a334879d9be9bd733b76c7d37b0499b1dac2cd6242685a6dfed4a4a088` |
+| Published seal receipt | `a791b84bbd3c4ca64e6be25ab603fc0a8a42ea7d073c5b5e8e8561578bb7c670` |
+| Published frozen summary | `f5f0bf86491980b72040a3fb0edce2de14f59e4e7f4691023c5f0cc9f0919045` |
+
+**Next decision.** The pass satisfies the relevance prerequisite for preparing
+the digits restore and paired-fork feasibility work for review. The proposed
+12-point A/A restore check must pass 12/12 with bitwise key-metric parity on
+the pinned CPU layout. Any new collection, including an A/A restore run that
+collects new trajectories, requires the author's authorization for that stage.
+The paired-fork component can proceed only after the recorded restore pass and
+the author's explicit release of that component. Before launch, bind the exact
+runner, runtime, fresh seed namespaces, budgets, Paper B-safe resource window
+and sealing checks in an independently accepted launch package. The a03 result
+establishes prevalence and stakes for this pilot. Q1 still requires separate
+paired-fork feasibility, action support, accounting, precision and a signed
+confirmatory design on disjoint test seeds. Paper B retains resource priority.
+[Stage design, §§2–5](../PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md#2-conditional-paired-fork-feasibility) ·
+[Governing PLAN rows](../../../docs/r1/PLAN.md#10-open-decisions)
+
+## Decision options considered on 1 Dec
 
 1. **Digits-only E2 development, with a conditional Q1 path (recommended).**
    Advance digits to the SPT-1 E2 relevance check around the declared
@@ -168,11 +232,9 @@ journals through Compute's reviewed transfer.
   unless a later author decision approves a reviewed GPU design, margins
   and resources. Preserve Paper B's compute priority.
 
-**Requested author decision.** Adopt option 1 as the scope for the next
-reviewed development design, including the proposed E2 intervention and
-support boundary. The coordinator and Design can then commission the
-SPT-1 relevance, restore, support and precision plan with fixed budget and
-seed bindings. A signed stage declaration would govern any new collection.
+The author adopted option 1 and subsequently approved the relevance pilot
+under R1-PAPERC-E2-STAGE-A. The completed a03 readout above records the outcome
+of that approval. The next feasibility component remains a separate decision.
 [Binding PLAN §10 rows](../../../docs/r1/PLAN.md#10-open-decisions) ·
 [Paper C plan](../../../canon/PAPER_C_PLAN.md) ·
 [Runbook and stage approval](../../../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#6-final-handoff-before-the-next-evidence-runbook)
