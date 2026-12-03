@@ -9,6 +9,7 @@ import pytest
 
 from paperc import e2_pilot as P
 from paperc import e2_pilot_run as R
+from paperc.e2_route import RouteWatcher, file_identity
 
 BASE = Path(__file__).resolve().parents[2]
 SECOND = 1_000_000_000
@@ -105,28 +106,35 @@ def test_total_cap_crosses_root_boundary_and_journal_cannot_be_replaced(tmp_path
         R.AttemptCharges(path, R.REISSUE_CAPS)
 
 
-def test_a02_authority_requires_new_signed_row_and_bound_preflight(monkeypatch):
+@pytest.mark.parametrize("schema,authorization,preparation_row,launch_row,task,attempt_id", [
+    (R.REISSUE_SCHEMA, R.REISSUE_AUTHORIZATION, R.REISSUE_PREPARATION_ROW,
+     R.REISSUE_LAUNCH_ROW, "local/20261202-02", R.REISSUE_ID),
+    (R.SAME_HOST_SCHEMA, R.SAME_HOST_AUTHORIZATION, R.SAME_HOST_PREPARATION_ROW,
+     R.SAME_HOST_LAUNCH_ROW, "local/20261202-07", R.SAME_HOST_ID),
+])
+def test_reissue_authority_requires_its_signed_row_and_bound_preflight(
+        monkeypatch, schema, authorization, preparation_row, launch_row, task, attempt_id):
     raw = b"fixture spec"
-    spec = {"schema": R.REISSUE_SCHEMA, "artifacts": {}}
+    spec = {"schema": schema, "artifacts": {}}
     head = "b" * 40
     spec_path = "docs/r1/proposals/SPEC.json"
     review_path = "docs/r1/reviews/ACCEPTED.md"
     preflight_path = "docs/r1/reports/e2/PREFLIGHT.md"
     review = f"Code-Commit: {head}\nSpec-SHA256: {R.digest(raw)}\nVerdict: ACCEPTED\n".encode()
-    preflight = review + f"Attempt-ID: {R.REISSUE_ID}\n".encode()
+    preflight = review + f"Attempt-ID: {attempt_id}\n".encode()
     note = (
         "stage: paperc_digits_e2_relevance_pilot\n"
-        "task: local/20261202-02\napproved: true\nsigned_by: fixture\n"
-        f"attempt_id: {R.REISSUE_ID}\npaper_commit: {head}\n"
+        f"task: {task}\napproved: true\nsigned_by: fixture\n"
+        f"attempt_id: {attempt_id}\npaper_commit: {head}\n"
         f"spec_path: {spec_path}\nspec_sha256: {R.digest(raw)}\n"
         f"review_path: {review_path}\nreview_sha256: {R.digest(review)}\n"
         f"preflight_path: {preflight_path}\npreflight_sha256: {R.digest(preflight)}\n"
     )
-    files = {R.REISSUE_AUTHORIZATION: f"```text\n{note}```\n".encode(),
+    files = {authorization: f"```text\n{note}```\n".encode(),
              spec_path: raw, review_path: review, preflight_path: preflight}
-    digest = R.digest(files[R.REISSUE_AUTHORIZATION])
-    prep = f"| {R.REISSUE_PREPARATION_ROW} | approved preparation |\n"
-    launch = f"| {R.REISSUE_LAUNCH_ROW} | signed {digest} |\n"
+    digest = R.digest(files[authorization])
+    prep = f"| {preparation_row} | approved preparation |\n"
+    launch = f"| {launch_row} | signed {digest} |\n"
     files["docs/r1/PLAN.md"] = prep.encode()
     monkeypatch.setattr(R.audit, "_published_bytes_ref", lambda _: "bound")
     monkeypatch.setattr(R, "git", lambda _, cmd, *args: files[args[0].removeprefix("bound:")]
@@ -141,7 +149,12 @@ def test_a02_authority_requires_new_signed_row_and_bound_preflight(monkeypatch):
         R.authorize(BASE, raw, spec, head)
 
 
-def test_a02_cap_stop_seals_full_roster_coverage_and_refuses_duplicate(tmp_path, monkeypatch):
+@pytest.mark.parametrize("schema,attempt_id,window_attr", [
+    (R.REISSUE_SCHEMA, R.REISSUE_ID, "REISSUE_WINDOW"),
+    (R.SAME_HOST_SCHEMA, R.SAME_HOST_ID, "SAME_HOST_WINDOW"),
+])
+def test_reissue_cap_stop_seals_full_roster_coverage_and_refuses_duplicate(
+        tmp_path, monkeypatch, schema, attempt_id, window_attr):
     source = tmp_path / "harness" / "nodes" / P.NODE
     source.mkdir(parents=True)
     (source / "train.py").write_text("fixture")
@@ -150,19 +163,19 @@ def test_a02_cap_stop_seals_full_roster_coverage_and_refuses_duplicate(tmp_path,
     attempt_paths = [tmp_path / name for name in ("out", "scratch", "sealed")]
     out, scratch, sealed = attempt_paths
     roots = [{"instance_seed": i, "campaign_id": f"pc-digits-e2-s{i}"} for i in P.ROOTS]
-    spec = {"schema": R.REISSUE_SCHEMA, "attempt_id": R.REISSUE_ID, "harness_commit": R.HARNESS,
+    spec = {"schema": schema, "attempt_id": attempt_id, "harness_commit": R.HARNESS,
             "limits": {"manager_calls_total": 1, "cpu_executions_total": 1},
             "proposer": {"thinking": False, "model": "llamacpp/gemma4_31b", "proposal_schema": "manager_proposal/v1"}}
     monkeypatch.setattr(R, "bind", lambda *args: (spec, "fixture", {"roots": roots}))
     monkeypatch.setattr(R, "authorize", lambda *args: "fixture authority")
     monkeypatch.setattr(R, "paths", lambda _: attempt_paths)
     monkeypatch.setattr(R, "LOCK", tmp_path / "lock")
-    monkeypatch.setattr(R, "REISSUE_WINDOW", receipt_path)
+    monkeypatch.setattr(R, window_attr, receipt_path)
     monkeypatch.setattr(R, "import_harness", lambda: tmp_path / "harness")
     monkeypatch.setattr(R, "harness_commit", lambda *args: {"commit": R.HARNESS, "dirty": False})
     monkeypatch.setattr(R, "git", lambda *args: b"")
     monkeypatch.setattr(R, "runtime_guard", lambda *args: {
-        **dict.fromkeys(R.ADMISSION_IDENTITY, "fixture"),
+        **dict.fromkeys(R.SAME_HOST_ADMISSION_IDENTITY, "fixture"),
         "checked_monotonic_ns": R.time.monotonic_ns(), "route_generation": 0, "route_state": "ready"})
     monkeypatch.setitem(sys.modules, "autoresearch.nodes.registry", SimpleNamespace(load_registered_node=lambda *a, **k:
         SimpleNamespace(metric_name="val_score", metric_direction="maximize")))
@@ -191,6 +204,35 @@ def test_a02_cap_stop_seals_full_roster_coverage_and_refuses_duplicate(tmp_path,
     with pytest.raises(ValueError, match="unused canonical run root"):
         R.run(tmp_path, b"{}", receipt_path)
     assert started == [P.ROOTS.start]
+
+
+def test_a03_spec_limits_route_changes_to_local_placement(monkeypatch):
+    a02 = json.loads((BASE / R.A02_SPEC).read_bytes())
+    local = {**a02["proposer"], "account": "dwong", "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789012",
+             "hardware": "NVIDIA L40S", "host": R.CPU_HOST, "lease_path": "/tmp/fixture-gpu.lock",
+             "gguf_path": "/tmp/model.gguf", "server_path": "/tmp/llama-server",
+             "route": R.SAME_HOST_ROUTE, "server_sha256": "1" * 64, "server_libraries_sha256": "2" * 64}
+    artifacts = {**a02["artifacts"], R.A02_SPEC: R.A02_SPEC_SHA256}
+    for path in (R.RUNNER, R.ROUTE_WATCH, R.ROUTE_MODULE):
+        artifacts[path] = R.digest((BASE / path).read_bytes())
+    spec = {**a02, "artifacts": artifacts, "schema": R.SAME_HOST_SCHEMA, "attempt_id": R.SAME_HOST_ID,
+            "paper_commit": "fixture", "limits": {**a02["limits"], **R.SAME_HOST_CAPS}, "proposer": local}
+    monkeypatch.setattr(R.socket, "gethostname", lambda: R.CPU_HOST)
+    monkeypatch.setattr(R, "git", lambda _, cmd, *args: b"fixture" if cmd == "rev-parse" else b"")
+
+    _, head, roster = R.bind(BASE, P.canonical(spec))
+    assert head == "fixture"
+    assert R.digest(P.canonical(roster)) == a02["manifest_sha256"]
+    with pytest.raises(ValueError, match="stage-approved resource ceilings"):
+        R.bind(BASE, P.canonical({**spec, "limits": a02["limits"]}))
+    with pytest.raises(ValueError, match="same-host L40S"):
+        R.bind(BASE, P.canonical({**spec, "proposer": a02["proposer"]}))
+    with pytest.raises(ValueError, match="same-host L40S"):
+        R.bind(BASE, P.canonical({**spec, "proposer": {**local, "gguf_path": "relative.gguf"}}))
+    with pytest.raises(ValueError, match="fixed proposer setting"):
+        R.bind(BASE, P.canonical({**spec, "proposer": {**local, "temperature": 0.3}}))
+    with pytest.raises(ValueError, match="fresh a03"):
+        R.bind(BASE, P.canonical({**spec, "attempt_id": R.REISSUE_ID}))
 
 
 def test_a02_spec_binds_the_original_roster_runtime_and_lower_limits(monkeypatch):
@@ -223,12 +265,16 @@ def test_openai_transport_exception_keeps_its_classification():
 
 
 @pytest.mark.parametrize("kind,outcome", [("protocol", R.ProtocolMismatch), ("resource", R.WindowClosed)])
-def test_watcher_revocation_preserves_resource_or_protocol_class(tmp_path, monkeypatch, kind, outcome):
+@pytest.mark.parametrize("schema", [R.REISSUE_SCHEMA, R.SAME_HOST_SCHEMA])
+def test_watcher_revocation_preserves_resource_or_protocol_class(tmp_path, monkeypatch, kind, outcome, schema):
     spec = json.loads((BASE / R.ORIGINAL_SPEC).read_bytes())
-    spec["schema"] = R.REISSUE_SCHEMA
+    spec["schema"] = schema
     spec["expected_worker"]["worker_python"] = sys.executable
     path = tmp_path / "admission.json"
-    path.write_bytes(P.canonical({"route_state": "revoked", "revocation_kind": kind}))
+    receipt = {"route_state": "revoked", "revocation_kind": kind}
+    if schema == R.SAME_HOST_SCHEMA:
+        receipt["server_host"] = R.os.uname().nodename
+    path.write_bytes(P.canonical(receipt))
     monkeypatch.setitem(sys.modules, "autoresearch.llm.providers",
                         SimpleNamespace(llamacpp_cache_prompt=lambda: False))
     monkeypatch.setattr(R.os, "sched_getaffinity", lambda _: range(63), raising=False)
@@ -238,4 +284,52 @@ def test_watcher_revocation_preserves_resource_or_protocol_class(tmp_path, monke
         monkeypatch.setenv(key, value)
     monkeypatch.setenv("LLAMACPP_BASE_URL", spec["proposer"]["base_url"])
     with pytest.raises(outcome):
+        R.runtime_guard(spec, path)
+    if schema == R.SAME_HOST_SCHEMA:
+        receipt["supervisor_state_path"] = "/tmp/cross-host-supervisor.json"
+        path.write_bytes(P.canonical(receipt))
+        with pytest.raises(R.ProtocolMismatch, match="requires the local proposer and watcher"):
+            R.runtime_guard(spec, path)
+
+
+def test_a03_watcher_admission_requires_both_pinned_live_runtime_files(tmp_path, monkeypatch):
+    a02 = json.loads((BASE / R.A02_SPEC).read_bytes())
+    gguf, server = tmp_path / "test.gguf", tmp_path / "llama-server"
+    gguf.write_bytes(b"fixture weights")
+    server.write_bytes(b"fixture executable")
+    proposer = {**a02["proposer"], "host": R.CPU_HOST, "route": R.SAME_HOST_ROUTE,
+                "gguf_path": str(gguf), "server_path": str(server)}
+    spec = {**a02, "schema": R.SAME_HOST_SCHEMA, "attempt_id": R.SAME_HOST_ID,
+            "expected_worker": {"worker_python": sys.executable}, "proposer": proposer}
+    identity = {key: proposer[key] for key in ("base_url", "route", "remote_port", "gpu_uuid",
+                "lease_path", "server_settings", "gguf_sha256", "server_sha256", "server_libraries_sha256",
+                "gguf_path", "server_path")}
+    identity.update(attempt_id=R.SAME_HOST_ID, cpu_host=R.CPU_HOST, affinity=list(range(63)),
+                    proposer_host=R.CPU_HOST, proposer_account=proposer["account"],
+                    server_host=R.os.uname().nodename, server_pid=42, server_process_started=100,
+                    compute_job_id="fixture", gguf_identity=file_identity(gguf),
+                    server_identity=file_identity(server))
+    path = tmp_path / "admission.json"
+    watcher = RouteWatcher(path, identity, base_url=proposer["base_url"])
+    monkeypatch.setitem(sys.modules, "autoresearch.llm.providers",
+                        SimpleNamespace(llamacpp_cache_prompt=lambda: False))
+    monkeypatch.setattr(R.os, "sched_getaffinity", lambda _: range(63), raising=False)
+    monkeypatch.setattr(R.os, "getloadavg", lambda: (0, 0, 0))
+    monkeypatch.setattr(R.shutil, "which", lambda _: sys.executable)
+    monkeypatch.setattr(R, "check_watcher", lambda _: None)
+    for key, value in R.WORKER_THREAD_LIMITS.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("LLAMACPP_BASE_URL", proposer["base_url"])
+
+    watcher.emit(state="ready", now_ns=SECOND)
+    assert R.runtime_guard(spec, path)["gguf_identity"] == file_identity(gguf)
+    for missing in ("gguf_path", "gguf_identity", "server_path", "server_identity"):
+        watcher.identity.pop(missing)
+        watcher.emit(state="ready", now_ns=SECOND)
+        with pytest.raises(R.ProtocolMismatch, match=f"pinned {missing.split('_')[0]} file identity"):
+            R.runtime_guard(spec, path)
+        watcher.identity[missing] = identity[missing]
+    server.write_bytes(b"replaced fixture executable")
+    watcher.emit(state="hold", now_ns=SECOND, hold_started_ns=SECOND)
+    with pytest.raises(R.ProtocolMismatch, match="pinned server file identity"):
         R.runtime_guard(spec, path)
