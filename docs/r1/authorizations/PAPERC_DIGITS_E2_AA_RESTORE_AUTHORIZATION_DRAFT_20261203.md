@@ -88,7 +88,9 @@ needs a B11 capture-and-replay adapter. At harness
 metric using numeric equality. At E2 that provisional metric was already measured and stored.
 It cannot establish terminal trajectory parity. The adapter needs a fresh, charge-guarded worker
 and manager, a through-termination continuation with the original budget and keep prior, separate
-attempt paths, and an exact parity comparator. Bind the extra state in the capture step above and
+attempt paths, and an exact parity comparator. The starting horizon calculation is
+`budget_total - budget_consumed - 1` after completing the captured trial, with the original
+worker and call ceilings still enforced. Bind the extra state in the capture step above and
 demonstrate that the recorded action recreates the memory-visible committed record. Test both a
 first-trial point and a last-budget point, wrong prefix/cursor/mask, altered metric bits, charge
 refusal, partial paths and terminal mismatch in an inert fixture. A harness change, if required,
@@ -142,8 +144,8 @@ one used by the a03 worker. The planning estimates do not decide passage or timi
 ## Runtime, Paper B resource window and sealing
 
 Proposed route is a03's verified deepthought2 layout: account `dwong`, one worker, CPU affinity
-`0-62`, load ceiling 64, `/ceph/dwong/r1_prepare_20261025/venv/bin/python3` on `PATH` first and
-package-list SHA-256 `a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3`.
+`0-62`, load ceiling 64 and executable `/ceph/dwong/r1_prepare_20261025/venv/bin/python3`.
+Put its `bin` directory first on `PATH`. Bind package-list SHA-256 `a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3`.
 Set `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `NUMEXPR_NUM_THREADS`
 to 1. CPU affinity and runtime must agree across the live and restored processes. Pin the
 same-host model and server bytes, libraries, local endpoint, L40S UUID, exclusive lease,
