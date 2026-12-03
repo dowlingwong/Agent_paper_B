@@ -1,4 +1,4 @@
-# State — 3 Dec 2026, 01:45 CET, `main` at ``
+# State — 3 Dec 2026, 04:25 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -385,3 +385,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:45:** a03 binding review ACCEPTED (`review-20261202-07-e2-a03-binding` @ `3d8f7021`; review sha256 d811a67b…; code under note = reviewed runner; E2 tests 29 passed / 9 skipped; simulated publication passes `authorize()`). Local fills `review_sha256`; then merge together and the note goes to the author.
 
 **02:30:** merged a03 runner + spec + preflight binding + binding review + exact unsigned note (`ef34c2e6`). Author item: sign the a03 note. G.5 Titanic audits-wave2 chunk 2 85/319.
+
+**04:25:** G.5 addendum 1 (Titanic) appears sealed: Compute pushed `compute-20261203-01-addendum1-seal-receipts` @ `99c1a963` (T1 release node receipt + attempt ledger, docs only) — no review yet, no report on `coord/compute`; merge after its review. Next per the switch order: addendum 2 (MetaMaze). Author item open: a03 signature.
