@@ -26,7 +26,7 @@ job, moves no file and re-seals nothing.
 
 **PASS — the sealed addendum-1 `mlgym_titanic` node is internally consistent and fully sealed.**
 7 sealed attempts; every one has `engine_rc 0`, `stop: null`, `stop_class: null`, `diag_stop: null`,
-`K = 10` in both the job record and diagnostics, and a passing `sha256sum -c`. The node receipt ends
+`K = 10` in its job record (the five audit `diagnostics.json` files also carry `K = 10`; the two campaign diagnostics have no `K` field), and a passing `sha256sum -c`. The node receipt ends
 `wave 2 checked`. Total measured time across the 7 attempts is **96,929.7 GPU-s = 26.9249 GPU-h**
 (6.335 % of the signed 425 GPU-h reporting threshold). All 7 attempts record `worker_host: TASL-2`
 and `addendum_note_sha256 c30dc657…`; no TASL-7 audit chunk is registered for this node in the sealed
@@ -108,12 +108,17 @@ all 7 records.
 | Sealed attempts | 7 |
 | Attempt seal verification | 7 / 7 `sha256sum -c` PASS |
 | `engine_rc` / `stop` | 7 / 7 rc 0, no STOP, no `stop_class` |
-| K | 10 in every attempt (job record and diagnostics) |
+| K | 10 in every job record; 10 in the five audit diagnostics (the two campaign diagnostics carry no `K` field) |
 | GPU time, addendum 1 | 96,929.7 GPU-s = 26.9249 GPU-h |
-| GPU time, main run sealed after node 8 + addendum 1 | 233,429.3 + 96,929.7 = 330,359.0 GPU-s = 91.7664 GPU-h (21.59 % of 425) |
+| GPU time, main run sealed after node 8 + addendum 1 | 229,966.6 + 96,929.7 = 326,896.3 GPU-s = 90.8045 GPU-h (21.37 % of 425) |
 | Wave checks | 2 / 2 files `stops: []`, `warnings: []` |
 | TASL-7 audit chunks | none registered for this node |
 | Proposer records (hashes only) | `records/c3_t1_labels_20261128_addendum_1/server_record.json` `2d20b23315b8e9f7bb8df6d8d8019a8091e4cf2c828e37d5183aa3f336f5f3cd`; `server_record_server-2.json` `6bd01bafc9ea22e219c6490580e3775d9f0c3bbea04d00490db516c282a4b53a` |
+
+**Meter correction.** The `233,429.3` GPU-s figure carried in round `20261203-04` double-counted node-8
+`campaigns-wave1` (`3,462.7` GPU-s). The sealed components are `213,265.9` (main nodes 1–7) + `3,462.7`
+(`campaigns-wave1`) + `13,238.0` (`audits-wave1` chunk 0) = `229,966.6` GPU-s for the main run including
+node 8; the addendum-1 total above is added once. The below-threshold conclusion is unchanged.
 
 ## What follows the four addenda
 

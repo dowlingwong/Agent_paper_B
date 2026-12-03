@@ -16,24 +16,47 @@ def sha(p):
 nd = S / NODE
 rec = {"node": NODE, "root": str(S), "node_receipt": None, "attempts": [], "wave_checks": {}, "errors": []}
 rp = nd / "_node" / "SEAL_RECEIPT.json"
+node_receipt = json.loads(rp.read_text()) if rp.exists() else {}
 if rp.exists():
-    d = json.loads(rp.read_text())
     rec["node_receipt"] = {
         "sha256": sha(rp),
-        "sealed_utc": d.get("sealed_utc"),
-        "ended": d.get("ended"),
-        "kind": d.get("kind"),
-        "run_id": d.get("run_id"),
-        "addendum_note_sha256": d.get("addendum_note_sha256"),
-        "spec_sha256": d.get("spec_sha256"),
-        "seal_mode": d.get("seal_mode"),
-        "attempts": d.get("attempts"),
-        "files": d.get("files"),
+        "sealed_utc": node_receipt.get("sealed_utc"),
+        "ended": node_receipt.get("ended"),
+        "kind": node_receipt.get("kind"),
+        "run_id": node_receipt.get("run_id"),
+        "addendum_note_sha256": node_receipt.get("addendum_note_sha256"),
+        "spec_sha256": node_receipt.get("spec_sha256"),
+        "seal_mode": node_receipt.get("seal_mode"),
+        "attempts": node_receipt.get("attempts"),
+        "files": node_receipt.get("files"),
     }
 else:
     rec["errors"].append("missing node receipt")
 
-for rp2 in sorted(p for p in nd.rglob("SEAL_RECEIPT.json") if "_node" not in p.parts):
+# Follow the node receipt's own attempt order so the committed JSON reproduces the record's table.
+receipt_attempts = [Path(p) for p in (node_receipt.get("attempts") or [])]
+candidates = [p for p in nd.rglob("SEAL_RECEIPT.json") if "_node" not in p.parts]
+candidates.sort()
+by_rel = {str(c.parent.relative_to(nd)): c for c in candidates}
+
+
+def receipt_rel(p):
+    parts = Path(p).parts
+    return str(Path(*parts[parts.index(NODE) + 1:]))
+
+
+ordered = []
+for a in receipt_attempts:
+    rel = receipt_rel(a)
+    if rel in by_rel:
+        ordered.append(by_rel[rel])
+    else:
+        rec["errors"].append(f"node receipt attempt has no seal receipt: {rel}")
+seen = set(ordered)
+ordered += [c for c in candidates if c not in seen]
+rec["attempt_order"] = [str(p.parent.relative_to(nd)) for p in ordered]
+
+for rp2 in ordered:
     d = json.loads(rp2.read_text())
     jr = rp2.parent / "job_record.json"
     dg = rp2.parent / "diagnostics.json"
@@ -53,6 +76,7 @@ for rp2 in sorted(p for p in nd.rglob("SEAL_RECEIPT.json") if "_node" not in p.p
         "finished_utc": j.get("finished_utc"),
         "gpu_seconds": j.get("gpu_seconds"),
         "K": j.get("K"),
+        "K_diag": g.get("K"),
         "out_tar_sha256": j.get("out_tar_sha256"),
         "addendum_note_sha256": j.get("addendum_note_sha256"),
         "spec_sha256": j.get("spec_sha256"),
@@ -64,7 +88,6 @@ for rp2 in sorted(p for p in nd.rglob("SEAL_RECEIPT.json") if "_node" not in p.p
         "diag_stop": g.get("stop"),
         "diag_stop_class": g.get("stop_class"),
         "diag_stop_class_reason": g.get("stop_class_reason"),
-        "K_diag": g.get("K"),
         "wave_e5": g.get("wave_e5"),
         "label_seed_runs": g.get("label_seed_runs"),
         "runs_planned_label": g.get("runs_planned_label"),
