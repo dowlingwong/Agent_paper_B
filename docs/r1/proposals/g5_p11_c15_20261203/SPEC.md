@@ -43,7 +43,8 @@ this distinction in the separate exact T1 release-package review.
 
 Use a clean checkout of current `origin/main` with complete ancestry and the spec package merged.
 Use an attested Python with the existing Paper B test dependencies and a local harness source checkout
-for fixture imports. Run with local CPU only on a host or in an execution environment with no production
+for fixture imports. Use a shell without Git-local environment overrides. The fixture process disables
+user and system Git configuration before creating its private refs. Run with local CPU only on a host or in an execution environment with no production
 seal or release storage mounted. The two lanes use new private directories with no live-path input.
 Set `PUBLISHED` to the verified publication commit, `PY` to the absolute interpreter path, `OUT` to a new
 absolute path outside the checkout, and `ACCEPTED_TIP` to the independently accepted task commit.
@@ -95,6 +96,8 @@ sha256sum "$package"/{SPEC.md,synthetic.py,roster.py,METADATA_SHA256SUMS} > "$OU
 "$PY" -m pip freeze --all | sha256sum > "$OUT/dependencies.sha256"
 git -C "$AR_HARNESS_ROOT" rev-parse HEAD > "$OUT/harness.commit"
 mkdir -m 700 "$OUT/synthetic"
+sha256sum sweep2/t1_tasl/g5_{tasl,assemble,seal,addendum}.py \
+  r1/c3/{p3_split,release,release_checks}.py > "$OUT/candidate-code.sha256"
 "$PY" -B "$package/synthetic.py" "$OUT/synthetic" > "$OUT/synthetic.json"
 ```
 

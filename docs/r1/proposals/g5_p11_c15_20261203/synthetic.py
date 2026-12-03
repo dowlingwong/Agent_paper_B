@@ -5,6 +5,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -282,6 +283,10 @@ def run_case(scratch, include_forest):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit("usage: synthetic.py EMPTY_SCRATCH")
+    local_git_env = subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True).splitlines()
+    overrides = sorted(set(os.environ) & {*local_git_env, "GIT_TEMPLATE_DIR"})
+    require(not overrides, f"remove Git-local environment overrides for fixture isolation: {overrides}")
+    os.environ.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
     scratch = Path(sys.argv[1]).resolve(strict=True)
     if any(scratch.iterdir()):
         raise SystemExit("fresh empty scratch directory required")

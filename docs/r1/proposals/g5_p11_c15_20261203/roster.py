@@ -116,6 +116,14 @@ def validate(values, disposition_row):
     main_spec = json.loads(values[MAIN_SPEC])
     main = json.loads(values[MAIN_LEDGER])["nodes"]
     require(set(main) == PRIMARY - {TITANIC}, "main seal roster mismatch")
+    main_attempts = {}
+    for name, record in sorted(main.items()):
+        attempts = record["attempts"]
+        require(attempts and all(a["K"] == 10 and a["sha256sum_rc"] == 0 and not a["sha256sum_fail"]
+                                 for a in attempts), f"main attempt verification metadata for {name}")
+        main_attempts[name] = {a["rel"]: a["seal_sha256"] for a in attempts}
+        require(len(main_attempts[name]) == len(attempts), f"duplicate attempt path for {name}")
+    require(sum(len(attempts) for attempts in main_attempts.values()) == 29, "main attempt ledger count")
     laws = {}
     for node in main_spec["nodes"]:
         name = node["node"]
@@ -131,6 +139,7 @@ def validate(values, disposition_row):
     receipts = {name: record["node_receipt"]["sha256"] for name, record in main.items()}
     receipts["autoresearch_fixedtokens"] = NODE8_SHA
     runs = {main_spec["run_id"]: MAIN_RUN_SHA}
+    routing = {name: second["t1"]["membership"][name] for name in sorted(second["t1"]["nodes"])}
     for i, name in enumerate(ADDENDA, 1):
         spec, note, ledger = indexed(i, name)
         config, record = json.loads(values[spec]), json.loads(values[ledger])
@@ -142,8 +151,10 @@ def validate(values, disposition_row):
                 f"incomplete run receipt for {name}")
         require(record["node_receipt"]["ended"].startswith("STOP on record:") == (i in {2, 4}),
                 f"timing STOP metadata mismatch for {name}")
-        membership = second["t1"]["membership"][name]
-        require(membership["role"] == config["supply"], f"split v2 role mismatch for {name}")
+        role, suite, supply = (("g5_addendum_mlgym", "MLGym", "arms_and_gate_after_g5_addendum") if i <= 2 else
+                               ("g5_addendum_extra_task", None, "never"))
+        require(routing[name] == {"role": role, "suite": suite, "supply": supply} and config["supply"] == role,
+                f"split v2 role mismatch for {name}")
         receipts[name] = record["node_receipt"]["sha256"]
         runs[config["run_id"]] = record["run_receipt"]["sha256"]
         laws[name] = (config["tail"]["tails"], config["tail"].get("tails_nu"))
@@ -154,7 +165,8 @@ def validate(values, disposition_row):
             "excluded": sorted(EXCLUDED | {FOREST}), "split_slots": dict(parts),
             "original_main_assignments_preserved": len(originals) * 12,
             "laws": {n: laws[n] for n in sorted(PRIMARY)},
-            "node_receipt_sha256": receipts, "run_receipt_sha256": runs,
+            "node_receipt_sha256": receipts, "run_receipt_sha256": runs, "main_attempt_receipt_sha256": main_attempts,
+            "routing": routing, "disclosures": ["R1-G5-S13-DISPOSITION", "R1-G5-NODE8-EXCLUDED"],
             "authority_row_sha256": sha(auth.encode()), "forest_disposition_row_sha256": sha(disposition.encode()),
             "metadata_file_sha256": {n: sha(raw) for n, raw in values.items()}}
 
