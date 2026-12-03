@@ -1,0 +1,36 @@
+{
+ "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+ "attempt": 1,
+ "chunk": null,
+ "copied": [
+  "out.tar",
+  "job_record.json",
+  "diagnostics.json",
+  "SHA256SUMS"
+ ],
+ "files": {
+  "SHA256SUMS": "87131f5e56d3d1d4fb5226c2be7e6305458942720ddd9668f1cc3ea094802efa",
+  "diagnostics.json": "d79a48a33dce57c37171ccb4d16af4c664ce333f124330197a671d96f70b4c17",
+  "job_record.json": "ca67025580402b0e8b3841b6f0652f73e9e66a1d0a8f8eb2cc20f23d624be0cd",
+  "node.log": "2c51c8615ccd3004e6d1bdc359735a9343dca476aef2e1063f96de3226519b74",
+  "out.tar": "2d16600e86d9707445fe086dcf7f9cc9f938ff4aa66fb7447f64969d7c81198c"
+ },
+ "host": "TASL-2",
+ "job": "campaigns-wave1",
+ "job_record_sha256": "ca67025580402b0e8b3841b6f0652f73e9e66a1d0a8f8eb2cc20f23d624be0cd",
+ "kind": "attempt",
+ "label": "EVIDENCE",
+ "node": "gc7rc_forestcover",
+ "node_log": "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_4/_logs/gc7rc_forestcover-20261203T105710Z-2026924.node.log",
+ "out_clear_files": null,
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "schema": "g5_tasl_seal_receipt/1",
+ "seal_mode": "procedural",
+ "sealed_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_4/gc7rc_forestcover/campaigns-wave1/attempt-1",
+ "sealed_utc": "2026-12-03T16:25:16Z",
+ "source": "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_4/gc7rc_forestcover/campaigns-wave1/attempt-1",
+ "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+ "stop": "STOP: the median run time on the 4090 is above the declared timeout basis (R1-G1B-TIMEOUT; G.4's timing STOP): the author decides",
+ "stop_class": "timing",
+ "who": "g5_seal"
+}

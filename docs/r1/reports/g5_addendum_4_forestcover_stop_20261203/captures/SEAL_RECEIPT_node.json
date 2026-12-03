@@ -1,0 +1,20 @@
+{
+ "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+ "attempts": [
+  "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_4/gc7rc_forestcover/campaigns-wave1/attempt-1"
+ ],
+ "copied": [],
+ "ended": "STOP on record: campaigns-wave1/attempt-1",
+ "files": {},
+ "host": "TASL-2",
+ "kind": "node",
+ "label": "EVIDENCE",
+ "node": "gc7rc_forestcover",
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "schema": "g5_tasl_seal_receipt/1",
+ "seal_mode": "procedural",
+ "sealed_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_4/gc7rc_forestcover/_node",
+ "sealed_utc": "2026-12-03T16:25:21Z",
+ "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+ "who": "g5_seal"
+}

@@ -1,0 +1,7 @@
+{
+ "stopped_utc": "2026-12-03T16:24:56Z",
+ "server_rc": 0,
+ "stop_signal": 2,
+ "server_record_sha256": "83383026caea5dc638fe6778287c779522d026d33f79e535280fff05eb2fc834",
+ "server_log_sha256": "b773bed38b81a50ab01f9905761dc31b84ebfea68e5351b85f5a95db1b73eb6d"
+}
