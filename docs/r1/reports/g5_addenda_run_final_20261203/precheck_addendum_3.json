@@ -1,0 +1,62 @@
+{
+ "access_log": {
+  "bytes": 1969,
+  "path": "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_3/_access_log.jsonl",
+  "sha256": "b6c28b9f01490a1e3a62227233baa5ceb034ff96dbfe10a8e0fcab532b7aeebe"
+ },
+ "addendum_note": "docs/r1/authorizations/c3_t1_labels_20261128_addendum_3.md",
+ "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+ "base_run_id": "c3_t1_labels_20261128",
+ "bound_spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758",
+ "checkout": "/home/dowling/r1_tracks/t1_tasl/paper_g5_add3-20261201",
+ "checks": {
+  "node_binding": {
+   "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+   "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758"
+  },
+  "remote_final": null,
+  "seal_mode": "procedural"
+ },
+ "k_lock": {
+  "content": {
+   "K": 10,
+   "K_row": null,
+   "utc": "2026-12-03T05:07:18Z"
+  },
+  "path": "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_3/_k_lock.json",
+  "sha256": "cec3430f63e7597c7106fbd0268c859bc24a4702e267f1e7095735c24a291f40"
+ },
+ "node": "gc7rc_etth1",
+ "node_receipt": {
+  "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+  "files": 6,
+  "kind": "node",
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_3/gc7rc_etth1/_node/SEAL_RECEIPT.json",
+  "run_id": "c3_t1_labels_20261128_addendum_3",
+  "sealed_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_3/gc7rc_etth1/_node",
+  "sealed_utc": "2026-12-03T10:54:53Z",
+  "sha256": "7bbc159e974a7177908b94b9f4f99247c9543777bea42389e71b8c5fbfacac1c",
+  "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758"
+ },
+ "node_seal_exists": true,
+ "precheck_ok": true,
+ "remote_final": null,
+ "run_id": "c3_t1_labels_20261128_addendum_3",
+ "run_root": "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_3",
+ "run_root_exists": true,
+ "run_seal_exists": false,
+ "run_seal_partial_exists": false,
+ "sealed_run": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_3",
+ "server_spans": [
+  {
+   "name": "server-1.json",
+   "sha256": "d31419ff0ff092298030ad8119d76d4db0fb7664d048fb966548da988b31d6dd"
+  },
+  {
+   "name": "server-2.json",
+   "sha256": "07f97627140c1c38ca6916158f6c1d93653cca612db5d83ec0fa78c9c5fef7f0"
+  }
+ ],
+ "spec": "g5_tasl_addendum_gc7rc_etth1_20261128.json",
+ "spec_file_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758"
+}

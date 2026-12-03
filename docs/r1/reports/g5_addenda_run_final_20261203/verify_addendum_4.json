@@ -1,0 +1,31 @@
+{
+ "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+ "node": "gc7rc_forestcover",
+ "node_receipt": {
+  "ended": "STOP on record: campaigns-wave1/attempt-1",
+  "files": 0,
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_4/gc7rc_forestcover/_node/SEAL_RECEIPT.json",
+  "sealed_utc": "2026-12-03T16:25:21Z",
+  "sha256": "2d38e782f7a86447eabb554fc3812746dc3df102cc2ed103d7d12472e1ff118c"
+ },
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "run_receipt": {
+  "copied": [
+   "logs.tar",
+   "server_spans.tar"
+  ],
+  "files": {
+   "logs.tar": "12421047c7d1828450b956a857af731e4f520d0300a1f20e96df0d025fcd4a27",
+   "server_spans.tar": "2301496d32ec8116d4b92add13146961a56c1fd6251dd410a4ad5519f5d56c10"
+  },
+  "not_run": [],
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_4/_run/SEAL_RECEIPT.json",
+  "remote_final": null,
+  "sealed_utc": "2026-12-03T18:03:39Z",
+  "sha256": "bf828e0c73b8bd4a6507119274fc05453f8a16ae2e9accfe8e7b8de707febabe"
+ },
+ "run_seal_partial_exists": false,
+ "spec_file_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+ "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+ "verified": true
+}

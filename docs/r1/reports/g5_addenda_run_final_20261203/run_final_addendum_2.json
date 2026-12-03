@@ -1,0 +1,75 @@
+{
+ "access_log": null,
+ "addendum_note_sha256": "093780b66438e44c8aa73883fb6c93779b65d01f599e84e55fc207d9a5497824",
+ "checkout": "/home/dowling/r1_tracks/t1_tasl/paper_g5_add2-20261201",
+ "jobs": [
+  {
+   "K": 10,
+   "ended_utc": "2026-12-03T03:43:00Z",
+   "engine_rc": 0,
+   "job": "campaigns-wave1",
+   "path": "mlgym_metamaze/campaigns-wave1/attempt-1/job_record.json",
+   "sha256": "dc4d670153689feaf5546978d32d66c1a1eb7876c232c3980fa198e6cf5b21eb",
+   "started_utc": "2026-12-03T02:52:15Z",
+   "stop": "STOP: the median run time on the 4090 is above the declared timeout basis (R1-G1B-TIMEOUT; G.4's timing STOP): the author decides",
+   "stop_class": "timing"
+  }
+ ],
+ "k_lock": null,
+ "node": "mlgym_metamaze",
+ "node_receipt": {
+  "attempts": [
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_2/mlgym_metamaze/campaigns-wave1/attempt-1"
+  ],
+  "ended": "STOP on record: campaigns-wave1/attempt-1",
+  "files": {},
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_2/mlgym_metamaze/_node/SEAL_RECEIPT.json",
+  "sealed_utc": "2026-12-03T04:18:45Z",
+  "sha256": "97c26b1eb3310720a31eef4e13fb72d91733ecfa66c49420053a9bfb94fde7a6"
+ },
+ "remote": {
+  "claims": [],
+  "claims_count": 0,
+  "final_registration": null
+ },
+ "run_id": "c3_t1_labels_20261128_addendum_2",
+ "run_receipt": {
+  "copied": [
+   "logs.tar",
+   "server_spans.tar"
+  ],
+  "files": {
+   "logs.tar": "d48fa127bfa36edb54563217c4e2712f3aa5e66d04eb031b9a795933d8160ac8",
+   "server_spans.tar": "cbe494abee4875ca52e76cfb271bf14faf9a194d5a11d52c821775fd9486b537"
+  },
+  "not_run": [],
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_2/_run/SEAL_RECEIPT.json",
+  "remote_final": null,
+  "sealed_utc": "2026-12-03T18:03:34Z",
+  "sha256": "795494f3f009e709ad14be0a28756a5ed6b10d7c28024315a27a850073e849c5"
+ },
+ "run_root": "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_2",
+ "run_seal_partial_exists": false,
+ "sealed_run": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_2",
+ "server_spans": [
+  {
+   "closed": false,
+   "file": "server-1.json",
+   "host": "TASL-7",
+   "pid": 3687147,
+   "server": "server-1",
+   "server_end_sha256": "2fdd08b820776d9bbf7ac08fb1a591c3a9abe4e9cbd31ef3e82bef6f5cb31d4d",
+   "server_log_sha256": "e335766c4a25882c17700d98801a6af445760091d1cb9cdb2649346d71f351d4",
+   "server_rc": null,
+   "server_record_sha256": "b40aeef7b496d0bfa3efa7e0ce87fb561cf4d538d13314592c1800162a4ab586",
+   "server_tar_sha256": "8bbdd18abde6e4485df49e3cd251f8dac204fc3932c3e042c4394076d5d3f4f5",
+   "sha256": "84a5b95048fdc999c571bdfc40514e7d7a08ac3650e636c52f8393b44ac0c887",
+   "span_seconds": 5305.0,
+   "started_utc": "2026-12-03T02:49:49Z",
+   "stopped_utc": "2026-12-03T04:18:14Z"
+  }
+ ],
+ "spec": "g5_tasl_addendum_mlgym_metamaze_20261128.json",
+ "spec_file_sha256": "4112e44995dedf1136d1c926c57c9d9bd052a07be339cd0d93a134e070d0f85d",
+ "spec_sha256": "4112e44995dedf1136d1c926c57c9d9bd052a07be339cd0d93a134e070d0f85d"
+}

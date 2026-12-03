@@ -1,0 +1,188 @@
+{
+ "access_log": {
+  "bytes": 4303,
+  "sha256": "076b6e78efc3223babb20f193a6c0e6b27d04078578148ec41ae08e55eac0764"
+ },
+ "addendum_note_sha256": "c30dc6573427863855ba1bce180cbdbab37fec1fb1ca30df13899e72823441e7",
+ "checkout": "/home/dowling/r1_tracks/t1_tasl/paper_g5_add1_20261201",
+ "jobs": [
+  {
+   "K": 10,
+   "ended_utc": "2026-12-02T01:23:40Z",
+   "engine_rc": 0,
+   "job": "audits-wave1",
+   "path": "mlgym_titanic/audits-wave1/chunk-0/attempt-1/job_record.json",
+   "sha256": "00186c2cdf73dcee89c37ea066bd24a684b19ad3d6bb98bb5399537c76ebc521",
+   "started_utc": "2026-12-01T19:07:44Z",
+   "stop": null,
+   "stop_class": null
+  },
+  {
+   "K": 10,
+   "ended_utc": "2026-12-02T08:15:29Z",
+   "engine_rc": 0,
+   "job": "audits-wave1",
+   "path": "mlgym_titanic/audits-wave1/chunk-1/attempt-1/job_record.json",
+   "sha256": "71d19df450fd5191431677f714ec429650bb7d36720f7c1321c58b7d1fff698d",
+   "started_utc": "2026-12-02T06:47:59Z",
+   "stop": null,
+   "stop_class": null
+  },
+  {
+   "K": 10,
+   "ended_utc": "2026-12-02T17:01:30Z",
+   "engine_rc": 0,
+   "job": "audits-wave2",
+   "path": "mlgym_titanic/audits-wave2/chunk-0/attempt-1/job_record.json",
+   "sha256": "b454b57a62d06c73029680313b0effe2b9c1b893fb0bc0d67059b0628a08857f",
+   "started_utc": "2026-12-02T11:02:19Z",
+   "stop": null,
+   "stop_class": null
+  },
+  {
+   "K": 10,
+   "ended_utc": "2026-12-02T23:05:21Z",
+   "engine_rc": 0,
+   "job": "audits-wave2",
+   "path": "mlgym_titanic/audits-wave2/chunk-1/attempt-1/job_record.json",
+   "sha256": "76f4a1bcbc468fb298bf533ebafcc1ac87322364365747e10eed4426633e5932",
+   "started_utc": "2026-12-02T17:03:48Z",
+   "stop": null,
+   "stop_class": null
+  },
+  {
+   "K": 10,
+   "ended_utc": "2026-12-03T02:41:20Z",
+   "engine_rc": 0,
+   "job": "audits-wave2",
+   "path": "mlgym_titanic/audits-wave2/chunk-2/attempt-1/job_record.json",
+   "sha256": "0284922c24b814aaeef2af0be751e15864973c50879417d8ec0c64d2ab04fe7f",
+   "started_utc": "2026-12-02T23:08:44Z",
+   "stop": null,
+   "stop_class": null
+  },
+  {
+   "K": 10,
+   "ended_utc": "2026-12-01T19:03:13Z",
+   "engine_rc": 0,
+   "job": "campaigns-wave1",
+   "path": "mlgym_titanic/campaigns-wave1/attempt-1/job_record.json",
+   "sha256": "cd4696861aa10f09e99ec44c466daaf42fbc3343b1a64830f5caaeaea8b6929d",
+   "started_utc": "2026-12-01T17:53:29Z",
+   "stop": null,
+   "stop_class": null
+  },
+  {
+   "K": 10,
+   "ended_utc": "2026-12-02T10:51:07Z",
+   "engine_rc": 0,
+   "job": "campaigns-wave2",
+   "path": "mlgym_titanic/campaigns-wave2/attempt-1/job_record.json",
+   "sha256": "c82ca43e5c122ae8c97fed6c0fa5e5b2ecef18e45f8a45b218d17cc9e7679278",
+   "started_utc": "2026-12-02T08:22:06Z",
+   "stop": null,
+   "stop_class": null
+  }
+ ],
+ "k_lock": {
+  "content": {
+   "K": 10,
+   "K_row": null,
+   "utc": "2026-12-01T19:07:49Z"
+  },
+  "sha256": "35b14a05817bda7df425bca3faf11d8d00a0e5b313c9a5396bf481a0168b7932"
+ },
+ "node": "mlgym_titanic",
+ "node_receipt": {
+  "attempts": [
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1/mlgym_titanic/campaigns-wave1/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1/mlgym_titanic/audits-wave1/chunk-0/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1/mlgym_titanic/audits-wave1/chunk-1/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1/mlgym_titanic/campaigns-wave2/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1/mlgym_titanic/audits-wave2/chunk-0/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1/mlgym_titanic/audits-wave2/chunk-1/attempt-1",
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1/mlgym_titanic/audits-wave2/chunk-2/attempt-1"
+  ],
+  "ended": "wave 2 checked",
+  "files": {
+   "wave1_plan.tar": "228f5b67663b4b6d8b95465a8f360868bfbc084a3a76c80acde1caa91b62f064",
+   "wave1_plan_index.json": "016b3ebe9d41c6cf5ab7ba32eca18ac06ea00541c200c533f9cdc4b3a3d8b069",
+   "wave2_plan.tar": "9ae235b1f484c3359b72ef4e478956c634402f4774ea95430bba74f4b9914b69",
+   "wave2_plan_index.json": "52f340863b57bcf8267186499e93ed3aec0f4cd49757738f193050459d29748f",
+   "wave_checks_wave1.json": "369c8be44bf19bcf9ba0c394fc41dc55c73dec9eb34410b54dcfba681d532830",
+   "wave_checks_wave2.json": "242d5f66580220f4e638bb9cc106208e138adad3314cb3afce6a06c1f010e468"
+  },
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_1/mlgym_titanic/_node/SEAL_RECEIPT.json",
+  "sealed_utc": "2026-12-03T02:48:11Z",
+  "sha256": "ba43c0084aba6ec2528f08f173f99cc66b233c21d14d3f15682cf699186c2080"
+ },
+ "remote": {
+  "claims": [],
+  "claims_count": 0,
+  "final_registration": null
+ },
+ "run_id": "c3_t1_labels_20261128_addendum_1",
+ "run_receipt": {
+  "copied": [
+   "_access_log.jsonl",
+   "_k_lock.json",
+   "refusals.tar",
+   "logs.tar",
+   "server_spans.tar",
+   "remote.tar"
+  ],
+  "files": {
+   "_access_log.jsonl": "076b6e78efc3223babb20f193a6c0e6b27d04078578148ec41ae08e55eac0764",
+   "_k_lock.json": "35b14a05817bda7df425bca3faf11d8d00a0e5b313c9a5396bf481a0168b7932",
+   "logs.tar": "2d6ea23cde3ef8be60cfc8c6d3f59f0f8a9ccc8e01d82088244337f959f94e6c",
+   "refusals.tar": "978cc4a1e93c96371b7b5eb33f18f3b6af8e95659a7c60c6d18a1ab8cc4b3d29",
+   "remote.tar": "edf00d0ff08b3577958b723aaddaf05696c722f332242374d1156b2b5b358052",
+   "server_spans.tar": "8ab0130c1cdb98cf7670d73d9b3e6b6b28312e4d22c0aa63e0fe953d45cb66cb"
+  },
+  "not_run": [],
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_1/_run/SEAL_RECEIPT.json",
+  "remote_final": null,
+  "sealed_utc": "2026-12-03T18:03:30Z",
+  "sha256": "0608e89646fb8a65d67d4b58e61d86b33c9801c883105833eb972e60f09bd1e0"
+ },
+ "run_root": "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_1",
+ "run_seal_partial_exists": false,
+ "sealed_run": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_1",
+ "server_spans": [
+  {
+   "closed": false,
+   "file": "server-1.json",
+   "host": "TASL-7",
+   "pid": 3511764,
+   "server": "server-1",
+   "server_end_sha256": "4b5960b2429a8d0e644f64d7da1922361d5031ac838285aa5dac16bb60b2a26f",
+   "server_log_sha256": "9563e3d416a5497121760e2d83986708aa6a35d2d2f762edc84d37f50f2e8948",
+   "server_rc": null,
+   "server_record_sha256": "2d20b23315b8e9f7bb8df6d8d8019a8091e4cf2c828e37d5183aa3f336f5f3cd",
+   "server_tar_sha256": "cd42336cd5aeeb393e7cb5804a800b77f9a34f70a384d3841de4d258af2f1e93",
+   "sha256": "5e1507e2dc128ee338104b78044249a230eaab3b50d3b15e5becabd2ef2a88f8",
+   "span_seconds": 27258.0,
+   "started_utc": "2026-12-01T17:51:57Z",
+   "stopped_utc": "2026-12-02T01:26:15Z"
+  },
+  {
+   "closed": false,
+   "file": "server-2.json",
+   "host": "TASL-7",
+   "pid": 3589077,
+   "server": "server-2",
+   "server_end_sha256": "156de823a76624176c83ac447b5e1836a0cb3ad44b99a027da517e5545288859",
+   "server_log_sha256": "0a1d5841b8035360c3f81cbe72f62f7a3715b0054218fb9104e7ac3e53350bd7",
+   "server_rc": null,
+   "server_record_sha256": "6bd01bafc9ea22e219c6490580e3775d9f0c3bbea04d00490db516c282a4b53a",
+   "server_tar_sha256": "912753c53a92d17166f68296022b3098956549b6ba7683de3c026a9459a7076d",
+   "sha256": "0bb962fa9c4966cdc9be019dcdfc21b9e392bbf19a3083f38dd630876c2c0e9f",
+   "span_seconds": 66506.0,
+   "started_utc": "2026-12-02T08:19:17Z",
+   "stopped_utc": "2026-12-03T02:47:43Z"
+  }
+ ],
+ "spec": "g5_tasl_addendum_mlgym_titanic_20261128.json",
+ "spec_file_sha256": "2b68a4f40212acbc30a84867486e07ae6485efd4134a4cb778392f2e9f50ad5b",
+ "spec_sha256": "2b68a4f40212acbc30a84867486e07ae6485efd4134a4cb778392f2e9f50ad5b"
+}
