@@ -47,8 +47,9 @@ coordinator and author can close the row. No audits ran, so no wave check and no
   `lease`, `cpu_leases` and `affinity`; `diagnostics.json` supplied the independent `stop`,
   `stop_class`, check and count fields.
 - For the proposer, the sealed `server.tar` was hashed and compared with the seal receipt's `files`
-  entry; the clear `server_end.json` was hashed and compared with the receipt's `server_end_sha256`;
-  the registered span was hashed and compared field by field with the receipt. No `server.tar` or
+  entry; the clear `server_record.json` was re-hashed and compared with both the receipt field and
+  `server_end.json`; the clear `server_end.json` was hashed and compared with the receipt's
+  `server_end_sha256`; the registered span was hashed and compared field by field with the receipt. No `server.tar` or
   `out.tar` was extracted or parsed, and `llama-server.log` (which holds prompts) is not read.
 - No label or evaluation value is read: this record carries counts, digests, process/lease metadata
   and verdicts only. The sealed campaign wrote no audit or label table.
@@ -116,7 +117,7 @@ no holder and no `llama-server` process.
 | Item | Value |
 |---|---|
 | Server seal receipt sha256 | `f953638eb2710e31c9e51532c48fc0f81645f61c2b85f83b5c5458e41f1d769d` |
-| Server record sha256 | `83383026caea5dc638fe6778287c779522d026d33f79e535280fff05eb2fc834` |
+| Server record sha256 (receipt field; re-derived from the clear file) | `83383026caea5dc638fe6778287c779522d026d33f79e535280fff05eb2fc834` (matches the receipt and `server_end.json`) |
 | `server_end.json` sha256 | `9a770c02dbf2aaae4bd07b6767404142830e5c7b68804e46555ef89ef6bd5521` |
 | `server.tar` sha256 | `4cb2a69faad8d082d6813623ceaedf6e44dee88096665334342199e9c9907322` (matches the receipt) |
 | `server_log_sha256` (in receipt and end) | `b773bed38b81a50ab01f9905761dc31b84ebfea68e5351b85f5a95db1b73eb6d` |
