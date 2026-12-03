@@ -1,0 +1,122 @@
+{
+ "attempt_order": [
+  "campaigns-wave1/attempt-1"
+ ],
+ "attempts": [
+  {
+   "K": 10,
+   "K_diag": null,
+   "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+   "affinity": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "attempt": 1,
+   "chunk": null,
+   "cpu_leases": [
+    {
+     "lease": "/home/dowling/r1_locks/cpus-0-3.lock",
+     "pid": 2027032
+    },
+    {
+     "lease": "/home/dowling/r1_locks/cpus-4-7.lock",
+     "pid": 2027032
+    }
+   ],
+   "diag_checks": {
+    "requests_without_cache_prompt_false": 0,
+    "run_median_over_basis": 1
+   },
+   "diag_counts": {
+    "divergent_in_campaign": 6,
+    "duplicate": 2,
+    "inert": 0,
+    "infrastructure_final": 0,
+    "invalid": 0,
+    "kept": 13,
+    "manager_calls": 80,
+    "prompt_overflow": 0,
+    "proposals": 80,
+    "ran": 50,
+    "refused": 28,
+    "timed_out": 6,
+    "truncated": 0,
+    "truncated_not_invalid": 0
+   },
+   "diag_ledgers": 4,
+   "diag_stop": "STOP: the median run time on the 4090 is above the declared timeout basis (R1-G1B-TIMEOUT; G.4's timing STOP): the author decides",
+   "diag_stop_class": "timing",
+   "engine_rc": 0,
+   "failures": [],
+   "files": {
+    "SHA256SUMS": "87131f5e56d3d1d4fb5226c2be7e6305458942720ddd9668f1cc3ea094802efa",
+    "diagnostics.json": "d79a48a33dce57c37171ccb4d16af4c664ce333f124330197a671d96f70b4c17",
+    "job_record.json": "ca67025580402b0e8b3841b6f0652f73e9e66a1d0a8f8eb2cc20f23d624be0cd",
+    "node.log": "2c51c8615ccd3004e6d1bdc359735a9343dca476aef2e1063f96de3226519b74",
+    "out.tar": "2d16600e86d9707445fe086dcf7f9cc9f938ff4aa66fb7447f64969d7c81198c"
+   },
+   "finished_utc": "2026-12-03T16:22:40Z",
+   "gpu_seconds": 19527.8,
+   "job": "campaigns-wave1",
+   "job_record_sha256": "ca67025580402b0e8b3841b6f0652f73e9e66a1d0a8f8eb2cc20f23d624be0cd",
+   "lease": {
+    "lease": "/home/dowling/r1_locks/gpu0.lock",
+    "pid": 2027032
+   },
+   "out_tar_sha256": "2d16600e86d9707445fe086dcf7f9cc9f938ff4aa66fb7447f64969d7c81198c",
+   "receipt_file_mismatch": [],
+   "rel": "campaigns-wave1/attempt-1",
+   "run_id": "c3_t1_labels_20261128_addendum_4",
+   "seal_sha256": "0a37a110797eee2831175e96875f9d5f86e9f6ea18dc32e00f5800847d00edbe",
+   "sealed_utc": "2026-12-03T16:25:16Z",
+   "sha256sum_rc": 0,
+   "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+   "stop": "STOP: the median run time on the 4090 is above the declared timeout basis (R1-G1B-TIMEOUT; G.4's timing STOP): the author decides",
+   "stop_class": "timing",
+   "wave": 1,
+   "worker_host": "TASL-2"
+  }
+ ],
+ "errors": [],
+ "has_audits_or_wave_checks": false,
+ "host": "TASL-2",
+ "node": "gc7rc_forestcover",
+ "node_receipt": {
+  "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+  "attempts": [
+   "/home/dowling/r1_tracks/t1_tasl/runs/c3_t1_labels_20261128_addendum_4/gc7rc_forestcover/campaigns-wave1/attempt-1"
+  ],
+  "copied": [],
+  "ended": "STOP on record: campaigns-wave1/attempt-1",
+  "files": {},
+  "kind": "node",
+  "run_id": "c3_t1_labels_20261128_addendum_4",
+  "seal_mode": "procedural",
+  "sealed_utc": "2026-12-03T16:25:21Z",
+  "sha256": "2d38e782f7a86447eabb554fc3812746dc3df102cc2ed103d7d12472e1ff118c",
+  "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78"
+ },
+ "part": "node",
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "sealed_root": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_4/gc7rc_forestcover",
+ "server_span": {
+  "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+  "closed": false,
+  "files": {
+   "server.tar": "4cb2a69faad8d082d6813623ceaedf6e44dee88096665334342199e9c9907322"
+  },
+  "pid": 3736340,
+  "sealed_utc": "2026-12-03T16:25:03Z",
+  "server_end_sha256": "9a770c02dbf2aaae4bd07b6767404142830e5c7b68804e46555ef89ef6bd5521",
+  "server_log_sha256": "b773bed38b81a50ab01f9905761dc31b84ebfea68e5351b85f5a95db1b73eb6d",
+  "server_record_sha256": "83383026caea5dc638fe6778287c779522d026d33f79e535280fff05eb2fc834",
+  "sha256": "f953638eb2710e31c9e51532c48fc0f81645f61c2b85f83b5c5458e41f1d769d",
+  "span_seconds": 19762.0,
+  "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+  "started_utc": "2026-12-03T10:55:34Z",
+  "stopped_utc": "2026-12-03T16:24:56Z"
+ },
+ "wave_checks": {}
+}
