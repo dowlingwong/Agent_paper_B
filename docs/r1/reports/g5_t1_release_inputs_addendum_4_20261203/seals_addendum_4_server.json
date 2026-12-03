@@ -1,0 +1,44 @@
+{
+ "errors": [],
+ "host": "TASL-7",
+ "part": "server",
+ "receipt": {
+  "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+  "closed": false,
+  "files": {
+   "server.tar": "4cb2a69faad8d082d6813623ceaedf6e44dee88096665334342199e9c9907322"
+  },
+  "kind": "server",
+  "pid": 3736340,
+  "seal_mode": "procedural",
+  "sealed_utc": "2026-12-03T16:25:03Z",
+  "server_end_sha256": "9a770c02dbf2aaae4bd07b6767404142830e5c7b68804e46555ef89ef6bd5521",
+  "server_log_sha256": "b773bed38b81a50ab01f9905761dc31b84ebfea68e5351b85f5a95db1b73eb6d",
+  "server_record_sha256": "83383026caea5dc638fe6778287c779522d026d33f79e535280fff05eb2fc834",
+  "server_tar_matches_receipt": true,
+  "server_tar_sha256": "4cb2a69faad8d082d6813623ceaedf6e44dee88096665334342199e9c9907322",
+  "sha256": "f953638eb2710e31c9e51532c48fc0f81645f61c2b85f83b5c5458e41f1d769d",
+  "span_seconds": 19762.0,
+  "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+  "started_utc": "2026-12-03T10:55:34Z",
+  "stopped_utc": "2026-12-03T16:24:56Z"
+ },
+ "reclear": {
+  "llama_server_log_present": false,
+  "server_tar_extracted": false
+ },
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "sealed_root": "/home/dowling/r1_tracks/t1_tasl/sealed_g5_proposer/c3_t1_labels_20261128_addendum_4/server-1",
+ "server": "server-1",
+ "server_end": {
+  "closed": null,
+  "closed_by": null,
+  "server_log_sha256": "b773bed38b81a50ab01f9905761dc31b84ebfea68e5351b85f5a95db1b73eb6d",
+  "server_rc": 0,
+  "server_record_sha256": "83383026caea5dc638fe6778287c779522d026d33f79e535280fff05eb2fc834",
+  "sha256": "9a770c02dbf2aaae4bd07b6767404142830e5c7b68804e46555ef89ef6bd5521",
+  "stop_signal": 2,
+  "stopped_utc": "2026-12-03T16:24:56Z"
+ },
+ "span": null
+}
