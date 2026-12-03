@@ -1,0 +1,35 @@
+captured_utc=2026-12-03T13:24:53Z
+host=deepthought2
+account=dwong
+load=7.18 6.76 6.26
+--- gpu ---
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, NVIDIA L40S, 21569 MiB, 46068 MiB, 0 %
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, NVIDIA L40S, 13607 MiB, 46068 MiB, 99 %
+--- compute apps ---
+3817477, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 21560 MiB
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13598 MiB
+--- pids ---
+3815956 /bin/bash /ceph/dwong/paperc_a03_20261202/prod/run_a03.sh
+3817477 /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server -m /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --alias gemma4_31b --no-webui
+3817855 python3 /ceph/dwong/paperc_a03_20261202/paper/paperC/scripts/e2_route_watch.py --receipt /ceph/dwong/paperc_digits_e2_dispatch_20261201T1430Z-a03/admission.json --identity /ceph/dwong/paperc_a03_20261202/prod/receipts/identity.json --base-url http://127.0.0.1:18095/v1 --attempt-id 20261201T1430Z-a03 --expected-model gemma4_31b --load-ceiling 64 --affinity-size 63 --interval 3
+3819634 python3 -m paperc.e2_pilot_run --paper /ceph/dwong/paperc_a03_20261202/paper --spec /ceph/dwong/paperc_a03_20261202/spec/PAPERC_DIGITS_E2_PILOT_A03_SPEC_20261202.json --window /ceph/dwong/paperc_digits_e2_dispatch_20261201T1430Z-a03/admission.json
+--- lease ---
+/ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock: 3817477
+--- tmux ---
+3815956 bash
+--- output ---
+total 186
+drwxr-xr-x 3 dwong cms      6 Dec  3 14:23 .
+drwxr-xr-x 5 dwong cms      4 Dec  3 14:22 ..
+-rw-r--r-- 1 dwong cms   1944 Dec  3 14:22 admission.json
+-rw-r--r-- 1 dwong cms     78 Dec  3 14:22 authorization.json
+-rw-r--r-- 1 dwong cms    161 Dec  3 14:23 charges.jsonl
+-rw-r--r-- 1 dwong cms 182373 Dec  3 14:22 manifest.json
+drwxr-xr-x 2 dwong cms      4 Dec  3 14:23 pc-digits-e2-digits_mlp__s54000
+-rw-r--r-- 1 dwong cms   3831 Dec  3 14:22 spec.json
+root_dirs=1
+--- dispatch ---
+total 3
+drwxr-xr-x   2 dwong cms    1 Dec  3 14:24 .
+drwxr-x---+ 76 dwong cms   93 Dec  3 14:21 ..
+-rw-r--r--   1 dwong cms 2332 Dec  3 14:24 admission.json
