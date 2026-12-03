@@ -15,7 +15,7 @@ disposition.
 contributes no T1 label.** The one campaign attempt is sealed and internally consistent
 (`engine_rc 0`, `stop_class: timing`, `K = 10`, `sha256sum -c` 3/3 PASS), and the node receipt, the
 attempt ledger and the proposer span all verify against the hashes already reported in the merged
-addendum-4 record (`6e2aa020` merge of `7c6b5657`). The STOP is the signed R1-G1B-TIMEOUT / G.4
+addendum-4 record (`0e3073630` merge of `7c6b5657`). The STOP is the signed R1-G1B-TIMEOUT / G.4
 timing rule: the campaign's run median is above the declared basis and "the author decides". It is a
 protocol result, not an infrastructure or determinism failure.
 
