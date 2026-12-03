@@ -61,8 +61,9 @@ stays open. No additional collection is needed to record this disposition.
   state hashes to the reference root and trial.
 - Seal the reference cohort and publish a digest of its complete eligible root/trial roster before
   starting replays. Use the independent restore draw in the next section. Compare the live reference
-  suffix with one fresh restored continuation per sampled point. Apply its recorded first legal action to the
-  already debited state. The first action issues zero manager calls and zero candidate runs.
+  suffix with one fresh restored continuation per sampled point under §B(3). The two-restored-arm
+  requirement applies to eventual paired forks. Apply the reference root's recorded first legal
+  action to the already debited state. The first action issues zero manager calls and zero candidate runs.
   Re-run the remaining decisions with the pinned worker and live proposer. Each replay inherits
   W/N consumption and traverses the actual continuation code to the same declared termination.
 - Require all 12 points to match through termination. Check the first committed record and each
@@ -100,19 +101,24 @@ command at this preparation STOP.
 | Use | Proposed binding |
 | --- | --- |
 | Reference root train/split | `[54060, 54072)`; same key for the matched train and split of each root |
-| Proposer | `pc-digits-e2-aa-digits_mlp__s<seed>`, D26 with original trial/revision and repetition 0 |
+| Proposer | `pc-digits-e2-aa-v11-digits_mlp__s<seed>`, D26 with original trial/revision and repetition 0 |
 | Selection | NumPy 2.4.4 PCG64 seeded with the registered `60111` restore key |
 | Continuation | The corresponding reference root's exact unspent proposer and worker stream positions |
 | Exploration and audit | Unused in this stage. Retain their declared initial positions. |
 
 Freeze the eligible roster in ascending seed and trial order. If at least 12 roots qualify, sample
 12 uniformly without replacement, sort the selected roots by seed and draw one eligible trial
-uniformly per root using the same design stream. The draw takes eligible identities only. Apply
+uniformly per root using the same design stream. The draw takes eligible identities only and runs
+before inspecting any continuation outcomes. Apply
 the threshold before any replay. Bind the manifest, registry and checker hashes after review. The
 proposed reference block is within `paperc_instances`, between the relevance roots and the
 reserved later-development roots. The exact manifest expands all 80 × 3 trial/revision keys per
 root and checks them against active reservations, the a03 keys, C(b) and the declared D.3
-deployment, smoke and verification namespaces. Reject a deliberate collision fixture. A/A sharing
+deployment, smoke and verification namespaces. For independent reproduction, the candidate 2,880
+D26 values (seeds in ascending order, trials 1–80, revisions 0–2) serialized with
+`paperc.e2_pilot.canonical({"keys": keys})` have SHA-256
+`0be88c7e86075fba47efba84edc1f6a6e9f4de4d50970e65d5f9d9db77759026`.
+Reject a deliberate collision fixture. A/A sharing
 is limited to the matched reference and replay streams. No paired-fork or prospective seed is used.
 [Registry](../../../paperC/seeds/registry_v1.json) ·
 [Registered digits keys](../../../paperC/seeds/registry_e2_extension_v1.json) ·
