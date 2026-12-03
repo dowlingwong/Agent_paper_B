@@ -11,14 +11,15 @@ Compute runs the rehearsal after independent tier-E acceptance and publication o
 | Check | Input and required result |
 | --- | --- |
 | Candidate assembly | Both waves from generated sealed fixtures, using the candidate `g5_assemble.assemble` and `SealedTree` through their supported Python entry points. The seven main nodes include Gaussian and both Student-t nodes. The build carries ν = 5 and `sd_matched` for the two Student-t nodes. Titanic is Gaussian and enters the eight-node primary build as MLGym. The paired fixture includes a Gaussian Forest Cover addendum with `source=g5_extra_task` and no gate suite. It appears only under the `extra_tasks/gc7rc_forestcover` sibling. |
-| Exclusions | The exact roster guard refuses the three excluded nodes individually. The candidate assembly also rejects the unauthorized MetaMaze and ETTh1 addendum specs and, in the primary-only fixture, the Forest Cover spec. The production assembler derives its roster from the train/dev row. Node 8 is a base-run node, so its refusal is enforced at that roster boundary. No refusal creates a table or opens a production payload. |
+| Exclusions | The exact roster guard refuses three separately published fixture rows, each including one excluded node, through the candidate release-row parser. The candidate assembly also rejects the unauthorized MetaMaze and ETTh1 addendum specs and, in the primary-only fixture, the Forest Cover spec. The production assembler derives its roster from the train/dev row. Node 8 is a base-run node, so its refusal is enforced at that roster boundary. No refusal creates a table or opens a production payload. |
 | Candidate release | `release.release` writes the synthetic train/dev partition after the registered `release_checks.g5_integrity` executes `verify_evidence` against the generated seals. The sibling, when present, is re-derived during integrity. The primary release includes all eight nodes and only train/dev assignments. At least one test-assigned fixture label exists in the source, so the split refusal is exercised. The release writes `RECEIPT.json` and `label_block.traindev.jsonl` only, with zero released evaluation rows. `assemble(test)` and `release(test)` refuse the absent test row, and `release(test)` refuses before a synthetic label, evaluation block or archive open. |
 | Real roster | Reconcile the published main and four addendum run-receipt hashes, node-receipt hashes, main attempt ledger, addon K = 10 and settled remote claim metadata. Verify split v2 against v1 for all 96 original T1 assignments, including excluded node 8, and for T0. Verify 32 train / 16 dev / 48 test slots for the eight primary nodes. Inspect signed law and routing fields. Record node 8's STOPs, MetaMaze's and Forest Cover's timing STOPs, ETTh1's G5-DIV A STOP, the node-8 exposure disclosure and S13 as inputs to the eventual release record. |
 | Payload boundary | The metadata lane receives only individually pinned, published Git blobs listed in `METADATA_SHA256SUMS`, the published PLAN, and one generated canary. Its Python audit hook refuses every file open outside the exact read allowlist, including the canary, before the OS can open it. Record every accepted path and the canary refusal. Real seal digests and prior verification come from the published receipt ledgers. Rehashing the live archive or using `verify_sealed` on a real directory would open the underlying files. |
 
 The synthetic runner creates a private Git repository and fixture-only `origin/main` ref and invokes
 unmodified assembly, seal-reader, roster-join, release resolver, partition and integrity logic. Its
-fixtures replace author/host inputs with local Git and generated inputs. Specifically the addendum
+fixtures replace author/host inputs with local Git and generated inputs. The synthetic authority
+includes the original preregistration shape and fixture-only split and tail-law amendments. Specifically the addendum
 loader returns generated deployment metadata, node YAML comes from a fixture Git response, and the
 G.5 publication check runs against the clean candidate checkout before the release integrity routine
 is redirected to that verified module in the fixture process. Publication and launch-note checks on the
@@ -46,7 +47,9 @@ for fixture imports. Run with local CPU only on a host or in an execution enviro
 seal or release storage mounted. The two lanes use new private directories with no live-path input.
 Set `PUBLISHED` to the verified publication commit, `PY` to the absolute interpreter path, `OUT` to a new
 absolute path outside the checkout, and `ACCEPTED_TIP` to the independently accepted task commit.
-For the metadata lane, set `FOREST_ROW` to the published Forest Cover decision ID. Confirm
+For the metadata lane, set `FOREST_ROW` to the published Forest Cover decision ID. For option A or C,
+the coordinator can open the decision cell with ``**G.5 addendum 4 `gc7rc_forestcover` is excluded from
+the T1 train/dev release by its timing STOP**``, the affirmative wording verified by the commands. Confirm
 that both author rows have the correct scope and the author heading in the published PLAN. If Forest
 Cover lacks its final disposition, the synthetic command may run after rehearsal approval. The real
 metadata lane waits for the disposition and release remains pending.
@@ -101,15 +104,21 @@ The Git projection contains only these fixed committed metadata paths. Its PLAN 
 
 ```bash
 : "${FOREST_ROW:?}"
+git fetch origin
 test "$(git rev-parse HEAD)" = "$PUBLISHED"
 test "$(git rev-parse origin/main)" = "$PUBLISHED"
-"$PY" -B - "$OUT/published-PLAN.md" "$FOREST_ROW" <<'PY'
+git diff --exit-code "$ACCEPTED_TIP" "$PUBLISHED" -- "$package"
+git show "$PUBLISHED:docs/r1/PLAN.md" | cmp - "$OUT/published-PLAN.md"
+"$PY" -B - "$OUT/published-PLAN.md" "$FOREST_ROW" "$package" <<'PY'
 from pathlib import Path
 import sys
 from r1.c3.release import author_rows
+sys.path.insert(0, sys.argv[3])
+from roster import require_forest_exclusion
 cells = [cell for key, cell in author_rows(Path(sys.argv[1]).read_text()) if key == sys.argv[2]]
-if len(cells) != 1 or 'gc7rc_forestcover' not in cells[0] or 'exclud' not in cells[0].lower():
-    raise SystemExit('STOP: the final eight-node Forest Cover exclusion is not published')
+if len(cells) != 1:
+    raise SystemExit('STOP: a unique Forest Cover author decision is required')
+require_forest_exclusion(cells[0])
 PY
 projection="$OUT/projection"
 mkdir -m 700 "$projection"

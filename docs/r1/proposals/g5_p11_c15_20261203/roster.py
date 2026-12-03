@@ -23,6 +23,8 @@ AMENDMENT = "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_SPLIT_V2_20261127
 ADDENDA = [TITANIC, "mlgym_metamaze", "gc7rc_etth1", FOREST]
 PLAN = "docs/r1/PLAN.md"
 CANARY = "protected-label-canary.jsonl"
+FOREST_EXCLUSION = ("**G.5 addendum 4 `gc7rc_forestcover` is excluded from the T1 train/dev release "
+                    "by its timing STOP**")
 MAIN_RUN_SHA = "198330e5fab74d9c55331bec7c515de2fff02239c9dede71199d8947ed4715a4"
 NODE8_SHA = "f76ca62730254325dd5d580b28ee9df83f007bc5df410407a1649893d4e2625e"
 
@@ -91,14 +93,17 @@ def author_cell(plan, row):
     return lines[0]
 
 
+def require_forest_exclusion(cell):
+    require(cell.startswith(FOREST_EXCLUSION), "published affirmative Forest Cover release exclusion required")
+
+
 def validate(values, disposition_row):
     plan = values[PLAN]
     auth = author_cell(plan, "R1-G5-P11-C15-REHEARSAL")
     disposition = author_cell(plan, disposition_row)
-    require("c15" in auth.lower() and FOREST in disposition and "exclud" in disposition.lower(),
-            "published rehearsal approval and Forest Cover release exclusion required")
+    require_forest_exclusion(disposition.split("|", 3)[2].strip())
     for row in ("R1-G5-NODE8-EXCLUDED", "R1-G5-METAMAZE-EXCLUDED", "R1-G5-TAILS",
-                "R1-G5-TAILS-EXPANSION", "R1-G5-S9"):
+                "R1-G5-TAILS-EXPANSION", "R1-G5-S9", "R1-G5-S13-DISPOSITION"):
         author_cell(plan, row)
     first, second = (json.loads(values[SPLITS.format(i)]) for i in (1, 2))
     originals = first["t1"]["nodes"]

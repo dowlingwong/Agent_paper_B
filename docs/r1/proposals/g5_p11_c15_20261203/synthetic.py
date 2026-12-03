@@ -17,7 +17,7 @@ import pytest
 import test_t1_g5_seal as W
 import test_c3_release as P
 from r1.c3 import analysis_guard, p3_split as P3, release as R, release_checks as RC
-from roster import EXCLUDED, FOREST, PRIMARY, TITANIC, check_roster
+from roster import EXCLUDED, FOREST, PRIMARY, STUDENT, TITANIC, check_roster
 
 A, S, J, SE = W.A, W.S, W.J, W.SE
 K = 10
@@ -175,22 +175,46 @@ def make_world(scratch, mock, include_forest):
         for name in names:
             make_node(spec, name, {**binding, "node": name})
 
-    row_id = R.ROWS[("T1", "traindev")]
-    paper.plan([("R1-G5-S9", "Synthetic split-v2 rehearsal"),
-                (row_id, paper.row("T1", "traindev", split=P3.P3_SPLIT_V2_SHA256, g1b=summaries))])
-    return spec_path, note, add_paths, summaries
+    for path in R.G5_TAILS_CODE_PINS.values():
+        target = paper.root / path
+        if not target.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((ROOT / path).read_bytes())
+    implementation = paper.commit("Bind synthetic review and deployment inputs")
+    fields = {"frozen": "true", "base_preregistration_sha256": paper.prereg_sha,
+              "original_gate_input_builder_sha256": paper.builder_sha,
+              **{key: sha((paper.root / path).read_bytes()) for key, path in R.G5_TAILS_CODE_PINS.items()},
+              "signed_by": "synthetic", "frozen_utc": "2099-01-01T00:00:00Z"}
+    amendment = "# Synthetic amendment\n\n```\n" + "".join(f"{key}: {val}\n" for key, val in fields.items()) + "```\n"
+    amendment_sha = sha(amendment.encode())
+    paper.write(R.G5_TAILS_AMENDMENT_PATH, amendment)
+    tail_decision = (f"Use the reviewed G.5 tail-law amendment `{R.G5_TAILS_AMENDMENT_PATH}` "
+                     f"sha256 `{amendment_sha}` with implementation commit `{implementation}`.")
+
+    def publish(t1_summaries):
+        cell = paper.row("T1", "traindev", split=P3.P3_SPLIT_V2_SHA256, g1b=t1_summaries,
+                         tail_amendment=amendment_sha, commit=implementation)
+        paper.plan([("R1-G5-S9", "Synthetic split-v2 rehearsal"),
+                    (R.G5_TAILS_AMENDMENT_ROW, tail_decision), (R.ROWS[("T1", "traindev")], cell)])
+
+    return spec_path, note, add_paths, summaries, publish
 
 
 def run_case(scratch, include_forest):
     scratch.mkdir(mode=0o700)
     with pytest.MonkeyPatch.context() as mock:
-        spec, note, paths, summaries = make_world(scratch, mock, include_forest)
-        chosen = [paths[n] for n in sorted(set(summaries) & paths.keys())]
-        check_roster(set(summaries), include_forest)
+        spec, note, paths, summaries, publish = make_world(scratch, mock, include_forest)
+        for denied in sorted(EXCLUDED):
+            supplied = {**summaries, denied: summaries["mlab_imdb"]}
+            publish(supplied)
+            with pytest.raises(ValueError, match="release roster"):
+                check_roster(R.release_row("T1", "traindev", writing=True)["g1b_summaries"], include_forest)
+        publish(summaries)
+        admitted = R.release_row("T1", "traindev", writing=True)["g1b_summaries"]
+        check_roster(admitted, include_forest)
+        chosen = [paths[n] for n in sorted(admitted.keys() & paths.keys())]
         table, evidence, out = (scratch / n for n in ("table", "evidence", "release"))
         for denied in sorted(EXCLUDED):
-            with pytest.raises(ValueError, match="release roster"):
-                check_roster(set(summaries) | {denied}, include_forest)
             if denied in paths:
                 with pytest.raises(S.Stop, match="unauthorized G.5 addendum"):
                     A.assemble(spec, "traindev", table, evidence, note_path=note,
@@ -206,7 +230,7 @@ def run_case(scratch, include_forest):
         require(set(build["nodes"]) == PRIMARY, "synthetic primary roster")
         require(build["nodes"][TITANIC]["gate_suite"] == "MLGym", "Titanic MLGym route")
         for name, node in build["nodes"].items():
-            if name in {"mlab_ogbn_arxiv", "mlgym_breakout_minatar"}:
+            if name in STUDENT:
                 require((node["tails"], node["nu"], node["t_scale"]) == ("student_t", 5, "sd_matched"),
                         "Student-t build binding")
             else:
@@ -238,7 +262,15 @@ def run_case(scratch, include_forest):
         require({r["node"] for r in label_rows} == PRIMARY and all(
             assignment[R._instance_of_pid(r["proposal_id"])]["split"] in {"train", "dev"}
             for r in label_rows), "released test or sibling row, or missing primary node")
+        audited = [row for row in label_rows if row["label_kind"] == "audit"]
+        require({row["node"] for row in audited} == PRIMARY, "missing synthetic audit-label cases")
+        for row in audited:
+            params = row["soft_parameters"]
+            law = (params.get("tails"), params.get("nu"))
+            require(law == (("student_t", 5) if row["node"] in STUDENT else (None, None)),
+                    "released synthetic audit label has the wrong law")
         files = [table / "build.json", table / "proposals.jsonl", evidence / "evidence_completion.json",
+                 evidence / "label_block.jsonl",
                  released / "RECEIPT.json", released / "label_block.traindev.jsonl"]
         if include_forest:
             files.extend([sibling, evidence / "extra_tasks" / FOREST / "evidence_completion.json"])
