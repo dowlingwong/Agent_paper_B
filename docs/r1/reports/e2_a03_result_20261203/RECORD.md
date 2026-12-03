@@ -47,7 +47,9 @@ preflight and dispatch recheck.
 
 `charge_accounting.json` records `claimed == completed` for every class and
 `outside_completed_roots` all zero: 1,200/1,200 manager calls, 1,200/1,200 candidate runs,
-3,880/3,880 CPU executions, 2,620/2,620 audit runs, 60/60 start runs.
+3,880/3,880 CPU executions, 2,620/2,620 audit runs, 60/60 start runs. `charges.jsonl` has 5,080
+lines, which decomposes exactly as 1,200 manager calls + 3,880 CPU executions = 2,620 audit runs +
+1,200 candidate runs + 60 start runs.
 
 ## 3. Declared readout
 
@@ -95,9 +97,9 @@ The receipt's `manifest.json` entry, the note's canonical roster SHA-256, and th
 
 `prod/receipts/stop_capture.txt` at `16:20:44Z`: no `llama-server`, `e2_route_watch.py` or
 `e2_pilot_run` under `dwong`; port `18095` `CLOSED`; `gpu0.lock` `FREE`; card 0 `GPU-201a1f72…`
-0 MiB; card 1 foreign process `847292` (13,598 MiB) untouched. A later read-only check at `16:22Z`
-found the same state: card 0 free, lease free, no Paper C process. The a03 run therefore released the
-L40S cleanly and did not touch the other user's process.
+0 MiB; card 1 foreign process `847292` (13,598 MiB) untouched. This signed-runner capture at
+`16:20:44Z` is the release record; the a03 run therefore released the L40S cleanly and did not touch
+the other user's process.
 
 ## 6. Capture inventory
 
