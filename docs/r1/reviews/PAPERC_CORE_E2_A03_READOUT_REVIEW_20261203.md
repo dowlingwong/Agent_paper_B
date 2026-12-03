@@ -1,0 +1,15 @@
+# Independent Tier E review of the Paper C E2 a03 core readout
+
+**VERDICT: ACCEPTED**
+
+Task `local/20261203-03`. Base `6e2aa020ce5bff133695f36609474f1962dfa7a3`.
+Reviewed candidate `f434c8f00d47fc3331d800d5bdffc0531a8a8ffa`.
+Reviewed memo SHA-256 `7fc090c6ddceb32b41d0960d1f8a83784e846399cc3a030840a8584f80980f83`.
+I reviewed the exact candidate diff independently of its author. The diff changes only the core memo.
+
+- The review used the accepted published Compute record, the frozen summary and charge accounting, the signed a03 note, and the reviewed stage design under R1-PAPERC-E2-STAGE-A. The bound note, spec, seal receipt and summary each match the memo's SHA-256. The published spec equals the captured spec, and the summary digest matches its entry in the published 749-file seal receipt. The Compute result re-check at `5df6fa0e4dc0b3996384a804c4ee0dfeaa57d799` is in the published base. [Compute result](../reports/e2_a03_result_20261203/RECORD.md) · [Signed a03 note](../authorizations/paperc_digits_e2_pilot_a03_20261202.md)
+- The attempt completed 60/60 roots and covered 1,200 eligible decisions across 60 campaign clusters, with zero missing forecasts and zero roots without an eligible decision. The reviewed 0.5 σ_node primary band is 889/1,200, or 74.08% [71.18%, 76.79%], clearing the 10% point estimate and 5% lower-bound requirements. The two sensitivity rows and the 202/202 stakes coverage match the frozen summary. The median of 0.54756 σ_d and frozen C1 regret of 0.137205 σ_d each clear the applicable floor. The interval and post-first sensitivity are faithfully reported. [Published frozen summary](../reports/e2_a03_result_20261203/captures/summary.json) · [Stage design](../../../paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md)
+- The a03 totals independently reconcile to 1,200 manager calls and 3,880 CPU executions, including 1,200 candidate runs, 2,620 audits and 60 starts. Both remaining aggregate caps hold. The memo preserves a01 and a02 as separate stopped attempts and counts their charges toward the stage ceiling. It uses a03 observations exclusively for the relevance result. [Signed a03 note](../authorizations/paperc_digits_e2_pilot_a03_20261202.md)
+- The memo treats this as a development relevance and stakes pass for `digits_mlp`. It retains the required 12/12 A/A restore check, author authorization for new collection, and the separate author release for paired forks after a recorded restore pass. It carries forward the distinct confirmatory Q1 conditions, disjoint test seeds, descriptive scope for tabular and OpenML, and Paper B resource priority under R1-PAPERC-CORE-OPTION1, R1-PAPERC-E2-STAGE-A, R1-PAPERC-E2-A03-LAUNCH and R1-STAGE-APPROVAL. [Governing PLAN rows](../PLAN.md#10-open-decisions)
+
+`git diff --check` passed. Local checks verified the eight links and their anchor targets in the new readout section, the digests, the reported statistics and accounting. The full code suite does not apply to this documentation-only diff under R1-AUTONOMY (3). The review used published aggregates and metadata. No collection was run. No findings remain.
