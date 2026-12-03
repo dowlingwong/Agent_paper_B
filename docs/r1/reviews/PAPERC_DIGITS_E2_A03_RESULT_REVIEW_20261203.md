@@ -195,3 +195,64 @@ is **not accepted as a durable deliverable** until the missing charge-ledger cap
 fresh checkout of the branch can verify its own capture manifest.
 
 VERDICT: NOT ACCEPTED
+
+## Re-check at 5df6fa0e
+
+**Scope.** Re-checked the reviewed branch at `5df6fa0e4dc0b3996384a804c4ee0dfeaa57d799`
+(`compute-20261203-05-e2-a03-result`), whose parent is the previously reviewed
+`43f5fa767adb945d35385ae6d060e5923e2e39a9`. The tip changes exactly `RECORD.md` (+6/−4 lines,
+wording only), adds `captures/charges.jsonl` (5,080 lines), and adds this review file (197 lines). The
+new `RECORD.md` hashes to `b703309218fd88906f97bcfa84a7cb8bb557687edc5057ca33b5918087cab45c`. I
+re-ran the archive test, re-hashed the committed captures, re-parsed `summary.json` and
+`charge_accounting.json`, and re-read the remote seal and cleanup metadata read-only. No remote state
+was modified and nothing was committed by this re-check.
+
+### F1 — CLOSED
+
+`captures/charges.jsonl` is now tracked (`git ls-files` lists it) and present in the tip tree. I
+extracted the committed captures with `git archive HEAD docs/r1/reports/e2_a03_result_20261203/captures
+| tar -x` and ran `sha256sum -c CAPTURES_SHA256SUMS` in the extracted directory: exit **0**, all six
+entries `OK` (`charge_accounting.json`, `charges.jsonl`, `manifest.json`, `SEAL_RECEIPT.json`,
+`spec.json`, `summary.json`). The committed file is 422,746 B and hashes to
+`b67d1c582ca3a2a2889c1dceefc3d36e7ccf0e6f889321f94633a28240f766c9`, equal to the remote file and
+to the `charges.jsonl` entry in the remote receipt map. The packaging defect is gone.
+
+### F2 — CLOSED
+
+`RECORD.md` §2 now states the ledger composition: "`charges.jsonl` has 5,080 lines, which decomposes
+exactly as 1,200 manager calls + 3,880 CPU executions = 2,620 audit runs + 1,200 candidate runs + 60
+start runs." Re-derived from the committed `charges.jsonl`: 5,080 lines, operations
+`audit_runs` 2,620, `manager_calls` 1,200, `candidate_runs` 1,200, `start_runs` 60; the CPU-execution
+total is 2,620 + 1,200 + 60 = 3,880. `charge_accounting.json` still has `claimed == completed` for all
+five classes and `outside_completed_roots` all zero; the 4,386/12,515 caps are not approached.
+
+### F3 — CLOSED
+
+`RECORD.md` §5 no longer contains the uncaptured `16:22Z` later-check sentence. It now names the
+`16:20:44Z` signed-runner capture as the release record. The capture still hashes to
+`dc906b2d938eaa19bb751c817a4ff693b0149ea054a9d38541cbb36ccefa2ae4` and still reports: empty
+`our procs`, port `18095` `CLOSED`, `gpu0.lock` `FREE`, card 0 `0 MiB`, and the card 1 foreign process
+`847292` at 13,598 MiB untouched. The wording is now exactly what the capture supports.
+
+### Regression checks at the new tip
+
+- Authority hashes are unchanged and still match `origin/main`: note `11124e32…b43ec7`, spec
+  `4faa25a3…a4a088`, binding review `d811a67b…f36ea9e`, preflight `683f2d9e…ee6cb13d`.
+- Remote `SEAL_RECEIPT.json` is still `a791b84bbd3c4ca64e6be25ab603fc0a8a42ea7d073c5b5e8e8561578bb7c670`;
+  I re-ran all **749** receipt entries on `deepthought2`: 0 missing, 0 mismatched.
+- The six selected captures still hash to the values in the record: summary `f5f0bf86…f0919045`,
+  manifest `c65bb4d9…0fc09265`, charges `b67d1c58…40f766c9`, accounting `c69f4c09…dd122a`,
+  spec `4faa25a3…a4a088`, receipt `a791b84b…8bb7c670`.
+- The frozen summary still matches the record field for field: `coverage_complete true`,
+  `disposition relevance pass`, 60 roots, `root_coverage [60,60]`, `zero_eligible_roots 0`,
+  `exclusions {}`, `missing_forecasts 0`, all roots `candidate_run_cap`, band shares
+  60.17/74.08/89.67 %, stakes median `0.5475613556825564` with interval
+  `[0.4633223102692251, 0.6107444199905097]`, `post_first_median_sigma_d 0.3369713026451403`,
+  `frozen_c1_regret_sigma_d 0.137205`.
+- No `STOP.json`, no rerun or new-submission claim, no sealed/test partition read. The record still
+  scopes the result to the 60-root pilot and explicitly excludes a D.3 or gate reading.
+
+The previous `VERDICT: NOT ACCEPTED` is superseded: all three findings are closed and no new finding
+arose at this tip.
+
+VERDICT: ACCEPTED
