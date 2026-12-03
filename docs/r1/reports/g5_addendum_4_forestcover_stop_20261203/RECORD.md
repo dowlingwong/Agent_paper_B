@@ -36,7 +36,7 @@ Run: `c3_t1_labels_20261128_addendum_4`; node `gc7rc_forestcover`; wave 1; attem
 | Ledgers | 4 |
 | `K` | 10 |
 | Worker card time | `19,527.8` GPU-s = `5.4244` GPU-h |
-| Co-tenancy | CPU-only node; no foreign process on the job's CPU set (`foreign_checks` before/at engine/after) |
+| Co-tenancy | CPU-only node; `cpu_preflight` measured CPUs 4–7 at 0.0–0.4 % busy before the job. `foreign_checks` records CPU placeholders (`{"device":"cpu","when":…}`), not process scans. |
 
 The campaign completed four instances and then raised its declared timing STOP. The STOP is not an
 infrastructure failure and is not a determinism failure. It is a protocol result: no wave-1 audits exist,
@@ -81,8 +81,9 @@ Before this node the sealed G.5 meter stood at `351,568.2` GPU-s = `97.6578` GPU
 | **Sealed total after this STOP** | **371,096.0** | **103.0822** |
 
 `103.0822` GPU-h is **24.25 %** of the signed 425 GPU-h threshold. No threshold reached; no cap change.
-The addendum-4 proposer span (`5.4894` h) is separately metered under G5-TASL-GPUH B and is not part of
-the 425 worker-card figure.
+The addendum-4 proposer span (`5.4894` h) is separately metered and reported as `proposer_card_hours`;
+the 425 cap is the worker card under the executed `G5-TASL-GPUH A` option, so the proposer span does not
+enter it.
 
 ## 5. Capture inventory
 
@@ -105,8 +106,9 @@ them. `captures/SHA256SUMS` is the service's own checksum file for the attempt p
 - T1 train/dev release still waits on the Forest Cover disposition, the P11 C15 assembly/release
   coverage, the frozen tails amendment and the exact-package review, then the author's
   `R1-T1-LABELS-UNSEAL` row.
-- No new submission was made for this record. The only remote state changes were the seal commands and
-  the proposer SIGINT; the journal's running entries for this task are closed by completion.
+- No new submission was made for this record. The remote state changes were the attempt/node/server
+  seal commands, the proposer SIGINT, the server-span registration and the lease releases; the journal's
+  running entries for this task are closed by completion.
 
 ## 7. Decided alone
 
