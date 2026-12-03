@@ -1,4 +1,4 @@
-# State — 3 Dec 2026, 04:25 CET, `main` at ``
+# State — 3 Dec 2026, 05:55 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring
 round runs at :07 and :37. Work order: §2 of the next-phase runbook (the author's local version, read 26 Nov 23:10). Execution
@@ -389,3 +389,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **04:25:** G.5 addendum 1 (Titanic) appears sealed: Compute pushed `compute-20261203-01-addendum1-seal-receipts` @ `99c1a963` (T1 release node receipt + attempt ledger, docs only) — no review yet, no report on `coord/compute`; merge after its review. Next per the switch order: addendum 2 (MetaMaze). Author item open: a03 signature.
 
 **04:55:** merged G.5 addendum-1 (Titanic) seal receipt + attempt ledger for the T1 release (`993e3288`; review ACCEPTED WITH MINORS M1–M5, no value change). Titanic done. Addendum 2 (MetaMaze) campaign running. T1 release still waits on addenda 2–4 seals, P11 C15 coverage, the frozen tails amendment and exact package review. Author item: a03 signature.
+
+**05:55 — STOP (Paper B G.5):** addendum 2 MetaMaze `campaigns-wave1` timing STOP (run median above the R1-G1B-TIMEOUT basis; author decides); sealed; no audits; review PASS WITH MINORS. Author decision A exclude / B re-base and rerun / C exclude now, rerun later; recommend A. ETTh1 addendum 3 campaigns-wave1 running.
