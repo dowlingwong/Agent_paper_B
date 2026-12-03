@@ -407,3 +407,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:00:** merged Forest Cover T1 release-input receipt (ACCEPTED WITH MINORS; disposition open) and Paper C A/A preparation STOP (`456ecbc3`). Author items: Forest Cover A/B/C (rec. A); Paper C A/A reference scope A/B (rec. A).
 
 **19:30:** merged four G.5 addendum run-final seals (`247a59b7`; ACCEPTED WITH MINORS). **P11 C15 blocked** (no named rehearsal authority) → `local/20261203-05` (rehearsal spec, desk) + author confirmation of the synthetic + label-free reading. Author items: Forest Cover A/B/C; Paper C A/A; P11 C15 reading.
+
+**20:55:** merged the C15 rehearsal spec (`cdeb0bcb`; tier E ACCEPTED at fa155bef; proposal only). Compute runs it after the author's confirmation row. Author items: P11 C15 reading; Forest Cover A/B/C; Paper C A/A.
