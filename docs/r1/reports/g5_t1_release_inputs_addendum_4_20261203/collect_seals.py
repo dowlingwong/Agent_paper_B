@@ -171,6 +171,19 @@ def collect_server():
         rec["receipt"]["server_tar_sha256"] = sha(tar) if tar.exists() else None
         rec["receipt"]["server_tar_matches_receipt"] = (
             rec["receipt"]["server_tar_sha256"] == (receipt.get("files") or {}).get("server.tar"))
+
+        # Re-derive the clear server record's hash instead of trusting the receipt field.
+        rec_src = src / "server_record.json"
+        if rec_src.exists():
+            live = sha(rec_src)
+            rec["server_record"] = {
+                "sha256": live,
+                "matches_receipt": live == receipt.get("server_record_sha256"),
+                "matches_server_end": live == read_json(src / "server_end.json").get("server_record_sha256"),
+            }
+        else:
+            rec["server_record"] = None
+            rec["errors"].append("clear server_record.json absent")
     else:
         rec["errors"].append("missing server seal receipt")
 
@@ -212,6 +225,11 @@ def merge(node_part, server_part):
         checks.append("receipt server_end_sha256 does not hash the clear server_end.json")
     if not receipt.get("server_tar_matches_receipt"):
         checks.append("sealed server.tar does not match the receipt")
+    sr = server_part.get("server_record") or {}
+    if not sr:
+        checks.append("clear server_record.json was not re-hashed")
+    elif not sr.get("matches_receipt") or not sr.get("matches_server_end"):
+        checks.append("clear server_record.json does not hash to the receipt/server_end value")
     return {
         "run_id": node_part.get("run_id"),
         "node": node_part.get("node"),

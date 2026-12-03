@@ -93,6 +93,7 @@ Timing and campaign counts (metadata only):
 | Item | Value |
 |---|---|
 | Started / finished (UTC) | `2026-12-03T10:57:12Z` / `2026-12-03T16:22:40Z` |
+| Wrapper exit | `NODE_EXIT=2`; `systemd_run_rc=2` (`node.log`; the STOP-shaped wrapper exit, not a worker failure) |
 | Diagnostics checks | `run_median_over_basis = 1`; `requests_without_cache_prompt_false = 0` |
 | Manager calls / proposals | 80 / 80 |
 | Ran / kept / refused / timed out | 50 / 13 / 28 / 6 |
@@ -127,10 +128,11 @@ no holder and no `llama-server` process.
 
 **On `closed: false`.** The server was stopped cleanly by SIGINT and the stop handler wrote
 `server_end.json` with `server_rc 0`, `stop_signal 2` and the record/log digests, but without a
-`closed` key; `seal_server` therefore records `closed: false`. All four G.5 addenda proposer receipts
-on TASL-7 show the same `closed: false` with a registered `stopped_utc` and `span_seconds`; the flag
-distinguishes the deliberate `close-server` crash path (`closed: true`) from a stopped server, not a
-server that is still open. The release ledger should read a span with `stopped_utc`, `server_end` and
+`closed` key; `seal_server` therefore records `closed: false`. All six proposer receipts across
+the four G.5 addenda on TASL-7 (addenda 1 and 3 have `server-1` and `server-2`) show the same
+`closed: false` with a registered `stopped_utc` and `span_seconds`; the flag marks the `close-server`
+recovery path after a crash (`closed: true`) rather than a stopped server, not a server that is still
+open. The release ledger should read a span with `stopped_utc`, `server_end` and
 matching digests as closed; this record supplies that evidence. No `llama-server.log` remains in the
 clear directory and no `llama-server` process runs.
 
@@ -142,11 +144,12 @@ false. Forest Cover therefore contributes **zero** label rows and zero evaluatio
 release, and must not appear in the assembly `expected_nodes` set or the release row while its STOP
 stands.
 
-This closes the checklist's **Addendum 4 — "Reviewed node and run seals and attempt ledger"** item for
-the node/attempt/server seals and the attempt ledger. No addendum-run-level seal exists for addendum 4
-(the sealed addendum root contains only the node directory, as it does for addenda 1–3); the
-checklist's separate "four addendum run receipt digests" item therefore remains partial for this
-addendum and should be recorded as such in the release package, not invented here.
+This supplies the checklist's **Addendum 4 — "Reviewed node and run seals and attempt ledger"** part
+for the node/attempt/server seals and the attempt ledger. No addendum-run-level seal exists for
+addendum 4 (the sealed addendum root contains only the node directory, as it does for addenda 1–3);
+the checklist's separate "four addendum run receipt digests" item therefore remains open for this
+addendum (0/4 addendum run receipts) and should be recorded as such in the release package, not
+invented here.
 
 GPU-hour reporting: addendum 4 adds `19,527.8` worker GPU-s = `5.4244` GPU-h to the cumulative G.5
 meter. With the addendum-3 record's cumulative `351,568.2` GPU-s = `97.6578` GPU-h, the carried total
@@ -158,7 +161,7 @@ figure only; no threshold is crossed and the STOP does not change it.
 1. The author's **Forest Cover A/B/C** disposition (A recommended). The coordinator routes it; no new
    Compute job is needed for A, and B needs a signed amendment before any rerun.
 2. **P11 C15 final-roster assembly/release coverage** (Compute / tier-E). The merged C15 statement in
-   `g5_t1_release_inputs_20261202/RECORD.md` still names 12 nodes (node 8, MetaMaze, both 1GC). The
+   `g5_t1_release_inputs_20261202/RECORD.md` still names 12 nodes (the eight final-primary nodes plus node 8, MetaMaze and both 1GC). The
    final roster is eight primary nodes (seven main + Titanic) with Forest Cover a conditional 1GC
    sibling; it must be re-scoped to the final roster, the three STOP exclusions and an authorized
    label-free/synthetic rehearsal before first assembly.
