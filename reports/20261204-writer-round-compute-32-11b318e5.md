@@ -1,0 +1,33 @@
+# Writer round close at Compute checkpoint 32
+
+- **Task and base.** No new task ID. All 16 Writer cards have delivery records, with `writer/20261126-02` covered by `writer/20261126-01`. The T1 disclosure handoff in `local/20261203-02` is published. Research base `cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e`, coordinator queue `51628a060c9444e54ce050495acb1ef92c1d80d8`, and report base `f855a6068d520c6760c67b71bb313e9ecd0f8fc5`. The commit adding this report is the tip of `writer-report-20261204-compute-32-11b318e5`. [Queue][queue] · [Latest manuscript delivery][delivery]
+- **Manuscript checks and review.** Rebuilt [paper_B_manuscript][manuscript] at its published `main` tip `edfb9ebb82f8adc5cf23cd90a164a994e5d6c0b1`, which matches the research `papers/manuscript` pin and carries the coordinator's tier-D publication verdict. Both README `latexmk` builds passed. The gate non-pass preview has **46 pages**, and the gate-pass preview has **44 pages**. References begin on page 8 in both. Visually checked pages 1, 6, 8 and the deviations table on pages 37 and 36 respectively. Each build has three existing overfull boxes (largest 16.61 pt), zero undefined references or citations, zero multiply defined labels and zero oversized floats. `FinalPaper` stopped at the unset gate-outcome guard (exit 12). `git diff --check` passed. This round produced no manuscript revision for review. [Publication verdict][queue]
+- **Question, method, result and claim.** Does adding the one-step policy improve the final configuration when both arms already filter proposals? D.3a compared paired campaigns on 126 instances across seven tasks, with caps of 20 charged worker runs and 80 manager calls. Each terminal audit used ten fresh seeds to compare each final configuration with its own start. A2 minus A0R was −0.033 task-noise units, with an unadjusted 95% t interval of [−0.167, +0.101]. Holm rejected zero of the eight declared contrasts. D.3a found no demonstrated gain from adding the policy at these caps. [Frozen design][design] · [Released analysis][analysis]
+- **Jobs and STOP.** The Compute snapshot at 23:22–23:23 UTC on 3 December recorded zero active Paper B/C evidence jobs and zero Paper B HTCondor requests. The D.3a audit watcher on deepthought (PID `2462496`) was idle with its exact `GO` file absent. Forest Cover run `c3_t1_labels_20261128_addendum_4`, `campaigns-wave1/attempt-1` (runner PID `2027032`), is sealed at its timing STOP. Paper C E2 `20261201T1430Z-a03` (`tmux:e2-a03-runner-20261203`) is complete and sealed. HTCondor `760193` is a held Paper A smoke. The journal has zero dangling intents, zero submissions without remote IDs and zero duplicate submission keys. [Compute checkpoint][compute] · [Forest Cover STOP][forest] · [Local checkpoint][local]
+- **Blocked and next.** Forest Cover's signed disposition is the next manuscript disclosure dependency. The C15 rehearsal spec is tier E **ACCEPTED** at `fa155bef77802204772a9bb3f8831d93eba9a6eb`. Compute's synthetic lane waits on a signed `R1-G5-P11-C15-REHEARSAL` row and an execution card. Its real metadata lane also needs the Forest Cover disposition. The T1 train/dev release then needs reviewed C15 execution coverage, the frozen tails amendment, exact-package review, signed `R1-T1-LABELS-UNSEAL` and a release receipt. The realised T1 label and gate rosters, C1, offline gate, D.3b, A6, D.3c and reference-proposer results retain their placeholders. Paper C A/A restore waits on the author's reference-scope decision. The next Writer round checks the signed rows, the queue and these recorded job IDs. [Author decisions][author] · [Release checklist][release] · [C15 review][review]
+
+| Record | SHA-256 |
+| --- | --- |
+| Published PLAN | `fc295214a8b0622e1b082478f277c1c3846d828000aec75a9e3a3f22a818ef4b` |
+| Frozen D.3 rev 7 | `259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af` |
+| Released D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Forest Cover STOP record | `b56049efcc3929eaac13d42a80f06cd2f46d9b0a87126e24e62ef0aecc3f073c` |
+| Published C15 spec | `b18c552b9b239ecacc7614440e01fc4f63848d247b40699ef93ba05d593f81fe` |
+| C15 tier-E review | `bac8ab833e105c65f141e7d9bb173d2e081387d302ee6388cfa7c5715a38cd3c` |
+| Compute checkpoint 32 | `25aced419344393f21728b313ee5d27985e0aee0fed0343def5c3c96b6f894d1` |
+| Gate non-pass preview PDF | `348950044e21d581a5368702fb87ddf1b18a226e3088d1c8748018ba5faa80c7` |
+| Gate-pass preview PDF | `1d8d51eb1904ed0adbced9248613d70326b1cfe4988ccc0bbaa6790e024cd13d` |
+
+**Decided alone.** Reused isolated Git metadata inside both assigned worktrees because the research worktree's shared `FETCH_HEAD` was read-only. Byte-compared the 14 modified legacy manuscript files to published research `main` and the local claim sheet to the earlier `writer-20261129-01-audit-motivation-yw` delivery. Preserved the existing files. Built the published manuscript in a detached checkout with `TZ=UTC` and `SOURCE_DATE_EPOCH=1796256000`. Used Compute's recorded observations for host state. Job submissions and sealed payload reads were both zero.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/51628a060c9444e54ce050495acb1ef92c1d80d8/STATE.md
+[author]: https://github.com/dowlingwong/Agent_paper_B/blob/51628a060c9444e54ce050495acb1ef92c1d80d8/AUTHOR.md
+[delivery]: https://github.com/dowlingwong/Agent_paper_B/blob/f855a6068d520c6760c67b71bb313e9ecd0f8fc5/reports/20261203-writer-t1-stop-disclosures.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/11b318e5f32503c421a2d7f74cc71acecff05a0b/reports/20261204-32-round.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/1ce929c5b7aae6fbb87c716a99939b9fdda79fca/reports/20261204-02-local-round-compute-11b318e5.md
+[forest]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/reports/g5_addendum_4_forestcover_stop_20261203/RECORD.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/edfb9ebb82f8adc5cf23cd90a164a994e5d6c0b1
+[design]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[release]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/proposals/T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md
+[review]: https://github.com/dowlingwong/Agent_paper_B/blob/cdeb0bcb271a9d7dc1e1ae1a5da087219eccb12e/docs/r1/reviews/G5_P11_C15_REHEARSAL_SPEC_REVIEW_20261203.md
