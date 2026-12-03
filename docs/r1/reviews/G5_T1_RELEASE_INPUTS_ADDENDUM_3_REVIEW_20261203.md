@@ -2,6 +2,8 @@
 
 **Reviewed tip:** `8cc8432b2f84b6f6a4c4709f1077470df6125b4d`
 (branch `compute-20261203-02-addendum3-seal-receipts`).
+**Final-tip addendum reviewed:** `0c0cf5b710dbaa248ceeb1392ba0038bb2b4fd15`
+(`origin/compute-20261203-02-addendum3-seal-receipts`); see the Addendum below.
 **Package:** `docs/r1/reports/g5_t1_release_inputs_addendum_3_20261203/`:
 `RECORD.md`, `collect_seals.py`, `seals_addendum_3.json`.
 **Review mode:** read-only over SSH to TASL-2 with `export LANG=C`; the only file
@@ -250,5 +252,52 @@ any job, re-seal anything, or create a run-level receipt. I did not verify the
 GPU-hour metering of the separately metered TASL-7 proposer spans, nor the
 run-final addendum receipt, closed server spans, remote claims or final K = 10
 lock, all of which the RECORD explicitly leaves to the run-final step.
+
+## Addendum — final tip `0c0cf5b71`
+
+**Exact diff checked.** `git diff --stat 8cc8432b2f84b6f6a4c4709f1077470df6125b4d
+0c0cf5b710dbaa248ceeb1392ba0038bb2b4fd15` is `1 file changed, 6 insertions(+),
+5 deletions(-)`, two hunks, and `--name-status` lists only `M
+docs/r1/reports/g5_t1_release_inputs_addendum_3_20261203/RECORD.md`. No evidence
+file, no `out.tar`, no `seals_addendum_3.json`, no `collect_seals.py` and no
+other path changed. Blob IDs: `seals_addendum_3.json`
+`a016d40039c6bbae398801cecf69a96f09f7fc05` at both tips; `collect_seals.py`
+`a5db313929e553f32e1851f2ec2ccc05b16245ec` at both tips; `RECORD.md`
+`1e74d62f40af8aab890d8788938d590d7056291a` →
+`8baceccaecc87244e3713c6a047f1463a4a881a8`.
+
+**The three edits are exactly the minors.** M1: the Method now says the sealed
+payload was "extracted or parsed" and that `out.tar` "was read only by
+`sha256sum` in place" (replacing "was opened"). M4: the cumulative row now
+shows `329,940.7 (main 229,966.6 incl. node 8 + addendum 1 96,929.7 + addendum
+2 3,044.4) + addendum 3 21,627.5 = 351,568.2 GPU-s = 97.6578 GPU-h (22.98 % of
+425)`. M2: the proposer rows now say "on TASL-7" and give
+`proposer_g5/c3_t1_labels_20261128_addendum_3/server-{1,2}/server_record.json`
+and the corresponding `server_end.json`; I verified all four hashes on TASL-7
+and they match the values already in the RECORD.
+
+**Evidence unchanged at the final tip.** The committed collector re-run against
+the sealed tree is still byte-identical to the unchanged `seals_addendum_3.json`;
+all 26 receipt-recorded evidence hashes re-verify with 0 mismatches; all four
+`sha256sum -c SHA256SUMS` still return rc 0 with 3/3 `OK`;
+`_node/SEAL_RECEIPT.json` is still
+`7bbc159e974a7177908b94b9f4f99247c9543777bea42389e71b8c5fbfacac1c`;
+`wave_checks_wave1.json` is still
+`3fa317508bb91d3ef0f0376e36dc9c632c85500127a9e794fb4fb81047a1668c` with
+`stops: []`; `wave_checks_wave2.json` is still
+`4ffaae55d99c07e9b1d74f9d086a1c137d0758a35d290bd009b58ca82f1bb6fd` with the
+same `class: node`, `stop: 1` and `why: "E5 divergence 39/132 on the label
+seeds above 0.2 (G5-DIV A)"`. The G5-DIV A STOP is unchanged, so the node still
+contributes no T1 label.
+
+**M3 remains open.** `seals_addendum_3.json` still emits `"K_diag": null` for
+the two campaign attempts (whose diagnostics have no `K` key), while the
+RECORD wording "K = 10 in every job record; 10 in both audit diagnostics" is
+exact. This is a documentation/companion-JSON clarity minor, not an evidence
+defect; it was deliberately left alone so the committed collector continues to
+reproduce the JSON byte-for-byte.
+
+The verdict stands: **ACCEPTED WITH MINORS**. No hash, seal, STOP, evidence
+value or release status changed.
 
 VERDICT: ACCEPTED WITH MINORS
