@@ -403,3 +403,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **17:55 — STOP (G.5 addendum 4 Forest Cover): timing STOP** (as MetaMaze), sealed, no audits; record merged `6e2aa020` at the reviewed commit 7c6b5657 (Compute's later interpretive sentence 396f329d not merged — the disposition is the author's). G.5 finished. Author decision A/B/C, recommend A. **E2 a03 completed**: 60/60 roots, 1,200 calls / 3,880 CPU, seal verified, readout relevance pass (89.7% [87.5, 91.5] of 1,200), result merged `6e2aa020`; `local/20261203-03` folds it into the Paper C core record.
 
 **18:30:** merged Paper C core memo with the a03 readout (`d6f221a2`; tier E ACCEPTED). Carded `local/20261203-04` (A/A restore package prep, no collection, behind Paper B). Compute pushed `compute-20261203-06-addendum4-seal-receipts` (unreviewed). Author item: Forest Cover A/B/C.
+
+**19:00:** merged Forest Cover T1 release-input receipt (ACCEPTED WITH MINORS; disposition open) and Paper C A/A preparation STOP (`456ecbc3`). Author items: Forest Cover A/B/C (rec. A); Paper C A/A reference scope A/B (rec. A).
