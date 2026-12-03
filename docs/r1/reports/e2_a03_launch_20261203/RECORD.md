@@ -11,7 +11,10 @@ PLAN row are unchanged). Report branch base: `origin/main` `9560d26a`.
 
 **Queue.** `origin/coord/coordinator` `b6f1c38cd8b99a90491a1f49499390d1f1d25add`
 ("coord: a03 signed + MetaMaze excluded (e62be027); compute/20261203-03,
-local/20261203-02"). No newer Compute card exists on the branch.
+local/20261203-02") at launch. At this record's commit the branch had advanced to
+`21c10b647f84410b7cd31abb50674bd74946d8df` by the T1-release docs merge; its only change
+is two `STATE.md` lines, `git diff b6f1c38..21c10b647 -- tasks/compute` is empty and the
+launch card is byte-identical. No newer Compute card exists on the branch.
 
 **Next action.** Monitor the running attempt by metadata only until it ends, verify
 `job_record.json` / `diagnostics.json` / seal, seal the attempt, then write the sealed
