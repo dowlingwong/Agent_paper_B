@@ -56,3 +56,8 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 
 - Closed 2 Dec 21:00: E2 a03 runs entirely on deepthought2 → R1-PAPERC-E2-A03-DEEPTHOUGHT2 (`3db387b7`); no key install needed. The a03 launch note will come for your signature (the branch's no-signature pre-approval is not adopted unless you confirm it).
+
+### Sign (3 Dec 02:30): Paper C E2 a03 launch note (same-host deepthought2)
+
+Exact unsigned note on `main` `ef34c2e6`: `docs/r1/authorizations/PAPERC_DIGITS_E2_PILOT_A03_AUTHORIZATION_DRAFT_20261202.md` (sha256 `291501f9…89be`). Attempt `20261201T1430Z-a03`; code `b4f14a2b` (runner review ACCEPTED); spec `PAPERC_DIGITS_E2_PILOT_A03_SPEC_20261202.json` (`4faa25a3…a088`); same-host preflight attempt 6 (R4 ACCEPTED); independent binding review ACCEPTED (`d811a67b…`). Worker + model server on deepthought2, one exclusively leased L40S, Gemma 4 31B Q4 unchanged, `127.0.0.1:18095`; same 60 roots and seeds; hard caps **4,386 manager calls / 12,515 CPU executions**; a01/a02 preserved, not pooled; Paper B priority. On signature I publish the note at `docs/r1/authorizations/paperc_digits_e2_pilot_a03_20261202.md` (only `approved: true` and `signed_by` change) with PLAN row `R1-PAPERC-E2-A03-LAUNCH` carrying its digest; Compute then verifies the a02 seal, fresh paths, a Paper B-safe window and the live label-free preflight before dispatch.
+Reply: `签 Paper C E2 a03`
