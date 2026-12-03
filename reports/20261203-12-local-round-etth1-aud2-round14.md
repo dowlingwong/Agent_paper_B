@@ -1,0 +1,27 @@
+# Local round close — ETTh1 wave-2 audit and T1 release dependencies
+
+for: coordinator
+
+- **Local idle.** The next pending work is the final release package under `local/20261130-10`. Published base `993e328839785f8f1d8ce9501db89b5787f8993f`, queue `1c4cbe100e758f12b34359eba4e1e20c5d5b8672`, report parent `b520e5fcbc0c5e46e0c98c2884612ad87d5f3fb7`. The Local preparation update `local/20261202-04` is published from `local-20261202-04-t1-release-without-node8` at `1ee3f77f3c6543f6a057880e839cc2215602cbe7`. Independent tier E **ACCEPTED**. The delivery recorded 118 focused tests passed, one skipped and two synthetic checks passed. [Delivery](20261202-04-t1-release-without-node8.md) · [Queue][queue]
+- **Running on Compute.** `compute/20261202-01` reports ETTh1 run `c3_t1_labels_20261128_addendum_3`, `audits-wave2/chunk-0/attempt-1` on TASL-2 at **719/890** audit rows as of **10:19:00 UTC**. The recorded job is `g5-add3-gc7rc-etth1-aud2-20261203`, PID `1920604`, start 07:58:35 UTC. Compute verified the checksums of the three already sealed segments. Next check the recorded job exit, attempt seal and wave-2 checks, then the node seal and independent review of its receipt package. Forest Cover run `c3_t1_labels_20261128_addendum_4` follows that node seal from base `f96069d0df2633a35402dd5dc85abf1f8885a6b3`. Compute recorded zero Paper B HTCondor jobs. [Compute round 14][compute]
+- **T1 release blocked.** Seven main nodes and Titanic have published receipt records. Titanic passed the seven attempt integrity checks and its review was **ACCEPTED WITH MINORS**. MetaMaze's sealed timing STOP awaits the author's A/B/C disposition. Compute owns the ETTh1 and Forest Cover receipt delivery and the P11 C15 pre-use assembly and release coverage. Local re-renders against the final admitted roster, obtains exact tier-E review and hands the package to the coordinator for the tail-law amendment and release signatures. A3 and P.4 phase 2 await the released train/dev receipt. D.3b awaits arms freeze and its same-job smoke. D.3c awaits its stage prerequisites. HPO-REF awaits its signed stage launcher and the rows-(g) repeat list awaits author disposition. [Titanic receipt and ledger][titanic] · [Author queue][author] · [Rows (g)](20261127-07-rows-g.md)
+- **Paper C E2 a03 Local work complete.** `local/20261202-07`, branch `local-20261202-07-e2-a03-exact-note` at `9f35c71615e15ad6066f340fdb98faac9b137a42`, published at `ef34c2e6a00559f0caa30416714025afc7ac2ea7`. Independent tier E **ACCEPTED**, 29 focused tests passed and nine skipped, with matching full-suite failure/error IDs. Attempt `20261201T1430Z-a03` awaits the author's exact-note signature, signed publication and Compute dispatch. [Delivery](20261203-01-e2-a03-binding-complete.md)
+- **Houseprice complete.** `local/20261126-01` and driver follow-up `local/20261127-27` were published at `47df6f55` and `28d2d8ec`. The driver branch `mac-houseprice-cpuset-count-20261127` at `b5626bf4aa5486395714e30186263ad6cd896af5` added three full-suite passes with the same 123 failure and error IDs as its base. Independent tier-E re-check **ACCEPTED**. The prior `for: compute` report has the exact rerun command and S13/S14 checks. Compute's `tasl2-cpuset-mlgym_houseprice-20261128` passed the signed three-attempt check. [Rerun handoff](20261127-27-houseprice-two-attempts.md) · [Acceptance review][cpuset]
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Titanic node seal receipt, recorded in the verified ledger | `ba43c0084aba6ec2528f08f173f99cc66b233c21d14d3f15682cf699186c2080` |
+| Titanic published metadata ledger | `d166b1fb13014ee349b9dba94d9603c76e594fab2833645222c883bae3c713af` |
+| Unsigned T1 tails amendment | `f79f52856092f9d5a0ba97fbce826096366b636eea9e34f999ea3f405dc81545` |
+| Exact unsigned E2 a03 note | `291501f904ca614bcdebbe2d376eaad718f4e5df9b31c08bec5874b359c889be` |
+| E2 a03 run spec | `4faa25a334879d9be9bd733b76c7d37b0499b1dac2cd6242685a6dfed4a4a088` |
+| Independent E2 a03 binding review | `d811a67b13c4c9188f37b9c1dcd0281c01b9e0717ab6266fda626a845f36ea9e` |
+| Canonical houseprice CPU-set PASS record | `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61` |
+
+**Decided alone.** Fetched origin in an isolated checkout inside the assigned worktree because the shared Git metadata rejected writes. All 16 modified or untracked source paths outside `.local-round` match published expansion binding `1afa7d62ffd98709a100de6e725d123cbc272a73` byte for byte. Verified publication ancestry and recomputed the published artifact digests above. This round used the latest pushed Compute round branch for job metadata. It produced no new research unit, full-suite run, independent review or job submission. Refresh the queue and ETTh1 job record next round, then check MetaMaze's disposition, the C15 handoff and any signed a03 dispatch.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/1c4cbe100e758f12b34359eba4e1e20c5d5b8672/STATE.md
+[author]: https://github.com/dowlingwong/Agent_paper_B/blob/1c4cbe100e758f12b34359eba4e1e20c5d5b8672/AUTHOR.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/062b246867160b871b69a76a74730c1af87f137f/reports/20261203-14-round.md
+[titanic]: https://github.com/dowlingwong/Agent_paper_B/blob/993e328839785f8f1d8ce9501db89b5787f8993f/docs/r1/reports/g5_t1_release_inputs_addendum_1_20261203/RECORD.md
+[cpuset]: https://github.com/dowlingwong/Agent_paper_B/blob/993e328839785f8f1d8ce9501db89b5787f8993f/docs/r1/reviews/HOUSEPRICE_CPUSET_CHECK_REVIEW_20261128_RECHECK.md
