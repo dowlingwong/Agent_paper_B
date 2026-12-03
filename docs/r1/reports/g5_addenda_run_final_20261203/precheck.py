@@ -5,7 +5,7 @@ Run on TASL-2 from the addendum's own launch checkout:
 
     /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python precheck.py \
         --checkout /home/dowling/r1_tracks/t1_tasl/paper_g5_add1_20261201 \
-        --spec sweep2/t1_tasl/g5_tasl_addendum_mlgym_titanic_20261128.json \
+        --spec g5_tasl_addendum_mlgym_titanic_20261128.json \
         --node mlgym_titanic
 
 It loads the bound addendum spec (note checked on origin/main), verifies the

@@ -8,7 +8,7 @@
  "jobs": [
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-03T06:27:51Z",
    "engine_rc": 0,
    "job": "audits-wave1",
    "path": "gc7rc_etth1/audits-wave1/chunk-0/attempt-1/job_record.json",
@@ -19,7 +19,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-03T10:54:17Z",
    "engine_rc": 0,
    "job": "audits-wave2",
    "path": "gc7rc_etth1/audits-wave2/chunk-0/attempt-1/job_record.json",
@@ -30,7 +30,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-03T04:54:36Z",
    "engine_rc": 0,
    "job": "campaigns-wave1",
    "path": "gc7rc_etth1/campaigns-wave1/attempt-1/job_record.json",
@@ -41,7 +41,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-03T07:55:49Z",
    "engine_rc": 0,
    "job": "campaigns-wave2",
    "path": "gc7rc_etth1/campaigns-wave2/attempt-1/job_record.json",

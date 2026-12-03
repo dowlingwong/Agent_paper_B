@@ -5,7 +5,7 @@ Run on TASL-2, once per addendum, from its launch checkout:
 
     /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python collect_run_final.py \
         --checkout /home/dowling/r1_tracks/t1_tasl/paper_g5_add1_20261201 \
-        --spec sweep2/t1_tasl/g5_tasl_addendum_mlgym_titanic_20261128.json \
+        --spec g5_tasl_addendum_mlgym_titanic_20261128.json \
         --node mlgym_titanic > run_final_addendum_1.json
 
 The collector writes nothing.  It reads the sealed node and run receipts,
@@ -74,7 +74,7 @@ def main() -> int:
             "stop_class": rec.get("stop_class"),
             "stop": rec.get("stop"),
             "started_utc": rec.get("started_utc"),
-            "ended_utc": rec.get("ended_utc"),
+            "ended_utc": rec.get("finished_utc"),
         })
 
     spans = []

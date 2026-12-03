@@ -8,7 +8,7 @@
  "jobs": [
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-02T01:23:40Z",
    "engine_rc": 0,
    "job": "audits-wave1",
    "path": "mlgym_titanic/audits-wave1/chunk-0/attempt-1/job_record.json",
@@ -19,7 +19,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-02T08:15:29Z",
    "engine_rc": 0,
    "job": "audits-wave1",
    "path": "mlgym_titanic/audits-wave1/chunk-1/attempt-1/job_record.json",
@@ -30,7 +30,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-02T17:01:30Z",
    "engine_rc": 0,
    "job": "audits-wave2",
    "path": "mlgym_titanic/audits-wave2/chunk-0/attempt-1/job_record.json",
@@ -41,7 +41,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-02T23:05:21Z",
    "engine_rc": 0,
    "job": "audits-wave2",
    "path": "mlgym_titanic/audits-wave2/chunk-1/attempt-1/job_record.json",
@@ -52,7 +52,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-03T02:41:20Z",
    "engine_rc": 0,
    "job": "audits-wave2",
    "path": "mlgym_titanic/audits-wave2/chunk-2/attempt-1/job_record.json",
@@ -63,7 +63,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-01T19:03:13Z",
    "engine_rc": 0,
    "job": "campaigns-wave1",
    "path": "mlgym_titanic/campaigns-wave1/attempt-1/job_record.json",
@@ -74,7 +74,7 @@
   },
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-02T10:51:07Z",
    "engine_rc": 0,
    "job": "campaigns-wave2",
    "path": "mlgym_titanic/campaigns-wave2/attempt-1/job_record.json",

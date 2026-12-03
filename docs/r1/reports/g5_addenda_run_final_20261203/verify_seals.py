@@ -5,7 +5,7 @@ Run on TASL-2 after ``g5_tasl.py seal-run`` for each addendum:
 
     /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python verify_seals.py \
         --checkout /home/dowling/r1_tracks/t1_tasl/paper_g5_add1_20261201 \
-        --spec sweep2/t1_tasl/g5_tasl_addendum_mlgym_titanic_20261128.json \
+        --spec g5_tasl_addendum_mlgym_titanic_20261128.json \
         --node mlgym_titanic
 
 It re-verifies the node and run receipts (every listed file, no extra file),

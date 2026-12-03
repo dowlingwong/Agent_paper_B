@@ -80,7 +80,8 @@ were sealed on TASL-2 at `18:03:30Z` (1), `18:03:34Z` (2), `18:03:37Z` (3) and `
 
 The run seal copies only files that exist in the working run root. Addenda 2 and 4 have no
 `_access_log.jsonl`, `_k_lock.json`, `_refusals/` or `_remote/` because their only attempt stopped
-during `campaigns-wave1`; their sealed `job_record.json` and `diagnostics.json` carry `K: 10`. The
+during `campaigns-wave1`; their sealed `job_record.json` carries `K: 10` (the diagnostics files have no
+`K` field). The
 node receipts were already recorded by the T1 release-input ledgers; this record re-verified each
 one before sealing.
 
@@ -121,7 +122,9 @@ cd /home/dowling/r1_tracks/t1_tasl/paper_g5_add<N>_20261201/sweep2/t1_tasl
   re-reads the published note and base records from `origin/main`), refused an existing
   `_run`/`_run.partial`, verified the sealed node receipt, and ran `check_seal_mode` and
   `check_remote_final`. All four passed before anything was staged; the pre-check JSONs are in this
-  package.
+  package. These are **pre-seal snapshots** (`run_seal_exists: false`); re-running
+  `precheck.py` after the seals is expected to refuse with "a run seal or partial already exists",
+  which is the guard working, not a mismatch.
 - **Seal:** `g5_seal.seal_run` verified every node seal against its receipt and the addendum binding
   (spec and note digests), then staged `_run.partial`, wrote `SEAL_RECEIPT.json`, and renamed it to
   `_run`. The seal is append-only: it copied run-level metadata from the working run root and did

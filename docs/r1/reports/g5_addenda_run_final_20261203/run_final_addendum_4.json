@@ -5,7 +5,7 @@
  "jobs": [
   {
    "K": 10,
-   "ended_utc": null,
+   "ended_utc": "2026-12-03T16:22:40Z",
    "engine_rc": 0,
    "job": "campaigns-wave1",
    "path": "gc7rc_forestcover/campaigns-wave1/attempt-1/job_record.json",
