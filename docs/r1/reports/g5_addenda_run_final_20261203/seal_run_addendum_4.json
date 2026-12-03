@@ -1,0 +1,23 @@
+{
+ "schema": "g5_tasl_seal_receipt/1",
+ "label": "EVIDENCE",
+ "seal_mode": "procedural",
+ "kind": "run",
+ "run_id": "c3_t1_labels_20261128_addendum_4",
+ "copied": [
+  "logs.tar",
+  "server_spans.tar"
+ ],
+ "not_run": [],
+ "remote_final": null,
+ "spec_sha256": "2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78",
+ "addendum_note_sha256": "085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12",
+ "sealed_path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_4/_run",
+ "files": {
+  "logs.tar": "12421047c7d1828450b956a857af731e4f520d0300a1f20e96df0d025fcd4a27",
+  "server_spans.tar": "2301496d32ec8116d4b92add13146961a56c1fd6251dd410a4ad5519f5d56c10"
+ },
+ "who": "g5_seal",
+ "host": "TASL-2",
+ "sealed_utc": "2026-12-03T18:03:39Z"
+}

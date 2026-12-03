@@ -1,0 +1,37 @@
+{
+ "addendum_note_sha256": "903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b",
+ "node": "gc7rc_etth1",
+ "node_receipt": {
+  "ended": "wave 2 checked",
+  "files": 6,
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_3/gc7rc_etth1/_node/SEAL_RECEIPT.json",
+  "sealed_utc": "2026-12-03T10:54:53Z",
+  "sha256": "7bbc159e974a7177908b94b9f4f99247c9543777bea42389e71b8c5fbfacac1c"
+ },
+ "run_id": "c3_t1_labels_20261128_addendum_3",
+ "run_receipt": {
+  "copied": [
+   "_access_log.jsonl",
+   "_k_lock.json",
+   "logs.tar",
+   "server_spans.tar",
+   "remote.tar"
+  ],
+  "files": {
+   "_access_log.jsonl": "b6c28b9f01490a1e3a62227233baa5ceb034ff96dbfe10a8e0fcab532b7aeebe",
+   "_k_lock.json": "cec3430f63e7597c7106fbd0268c859bc24a4702e267f1e7095735c24a291f40",
+   "logs.tar": "d09d7a1965b5bdce5c2935fe8a34c114db5e1ba474cc8f696aef4c22bb11536e",
+   "remote.tar": "100f2ba902a83f76bd415290665ce45311e3200e04834736663df932d561b88f",
+   "server_spans.tar": "a5cd7e57d520bad129c7342fc4ded6fc8711cc9ae5db669f84f0ec404ea4d200"
+  },
+  "not_run": [],
+  "path": "/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128_addendum_3/_run/SEAL_RECEIPT.json",
+  "remote_final": null,
+  "sealed_utc": "2026-12-03T18:03:37Z",
+  "sha256": "9c3518218866ed05475f28427d92901f9b940a8194bd8bec08e028c26354a79b"
+ },
+ "run_seal_partial_exists": false,
+ "spec_file_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758",
+ "spec_sha256": "6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758",
+ "verified": true
+}
