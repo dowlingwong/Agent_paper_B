@@ -60,3 +60,9 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 
 - Closed 3 Dec 14:00: signed E2 a03 → R1-PAPERC-E2-A03-LAUNCH; MetaMaze A → R1-G5-METAMAZE-EXCLUDED (`e62be027`).
+
+### Decision needed (3 Dec 17:55): G.5 addendum 4 Forest Cover — timing STOP (the last G.5 node)
+
+Forest Cover `campaigns-wave1` (the only attempt) ended with the same protocol **timing STOP** as MetaMaze (run median above the R1-G1B-TIMEOUT basis; "the author decides"). Sealed; no audits ran, so no audit value exists. Campaign counts (metadata): 80 calls, 50 ran, 13 kept, 6 timed out, 28 refused, 0 invalid. Review ACCEPTED; record merged `6e2aa020`. Forest Cover is a 1GC task (separate descriptive lane, not arm training or the gate). With this, **G.5 has finished**: T1 label set = 7 main nodes + Titanic.
+Options: (A) exclude from the T1 release / 1GC reporting by its STOP, as for MetaMaze; (B) re-base its timeout and rerun (a signed amendment and about a day of TASL-2 time; T1 would wait); (C) A now, rerun later outside this release. Recommendation: **A** — same as MetaMaze; T1 release preparation can then close.
+Reply: `G.5 Forest Cover 选 A：按 STOP 排除`
