@@ -61,18 +61,6 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 3 Dec 14:00: signed E2 a03 → R1-PAPERC-E2-A03-LAUNCH; MetaMaze A → R1-G5-METAMAZE-EXCLUDED (`e62be027`).
 
-### Decision needed (3 Dec 17:55): G.5 addendum 4 Forest Cover — timing STOP (the last G.5 node)
+- Closed 4 Dec 02:40: P11 C15 rehearsal confirmed → R1-G5-P11-C15-REHEARSAL; Forest Cover A → R1-G5-FORESTCOVER-EXCLUDED (T1 node set final: 7 main + Titanic); Paper C A/A A → R1-PAPERC-AA-REFERENCE-A (`055d2601`). Next author items: the T1 release entries in one batch (after C15 coverage review, tails amendment, package review); later the Paper C A/A launch note.
 
-Forest Cover `campaigns-wave1` (the only attempt) ended with the same protocol **timing STOP** as MetaMaze (run median above the R1-G1B-TIMEOUT basis; "the author decides"). Sealed; no audits ran, so no audit value exists. Campaign counts (metadata): 80 calls, 50 ran, 13 kept, 6 timed out, 28 refused, 0 invalid. Review ACCEPTED; record merged `6e2aa020`. Forest Cover is a 1GC task (separate descriptive lane, not arm training or the gate). With this, **G.5 has finished**: T1 label set = 7 main nodes + Titanic.
-Options: (A) exclude from the T1 release / 1GC reporting by its STOP, as for MetaMaze; (B) re-base its timeout and rerun (a signed amendment and about a day of TASL-2 time; T1 would wait); (C) A now, rerun later outside this release. Recommendation: **A** — same as MetaMaze; T1 release preparation can then close.
-Reply: `G.5 Forest Cover 选 A：按 STOP 排除`
-
-### Decision needed (3 Dec 19:00): Paper C A/A restore — reference scope
-
-Preparing the A/A restore check found that a03 kept **no pre-decision snapshots** (its durable-charge runner disabled the snapshot hook), so an exact live-reference A/A comparison cannot be built from a03; restore is unevaluated (0 references, 0 replays). Reviewed and merged `456ecbc3` (tier E ACCEPTED). Options: (A) run **12 fixed fresh reference roots and up to 12 restores** (proposed hard ceiling 1,920 manager calls and 492 CPU executions; defer if references fall short), keeping the 12/12 bitwise criterion — Local then completes the adapter and exact bindings with review, Compute checks a Paper B-safe window and an inert preflight, and the exact launch note comes to you to sign; (B) defer the restore check (Paper C stops at the a03 relevance pass for now). Recommendation: **A** — small, keeps the feasibility path open, and runs only in Paper B-safe windows.
-Reply: `Paper C A/A 选 A：12 个新参考根 + 至多 12 次恢复，上限 1,920 次调用 / 492 次 CPU` / `Paper C A/A 选 B：暂缓`
-
-### Confirm (3 Dec 19:30): how P11 C15 is shown before T1 assembly and release
-
-R1-G5-P11 (your 27 Nov row) requires C15's assembly and release parts to be "shown before their first use"; Compute stopped because no row says how, and the T1 release now waits only on this, the tails amendment and the exact-package review. Proposed reading: C15 is shown by (1) running the exact candidate assembly and release code on **synthetic fixtures** (including refusal to assemble node 8, MetaMaze, ETTh1 and refusal to release test/evaluation data) and (2) **label-free checks on the real final roster** (seal receipts, split assignments, law/routing metadata) — no label, test or evaluation value opened, proven by code inspection and a canary, with tier-E review of the spec before anything runs. The spec is now tier-E ACCEPTED and on `main` `cdeb0bcb` (`docs/r1/proposals/g5_p11_c15_20261203/SPEC.md`); it runs only after your confirmation row, and its execution record gets a separate review. Recommendation: confirm.
-Reply: `确认 P11 C15 按合成数据 + 无标签检查演练，规格审阅通过后由 Compute 执行`
+No author decisions open.
