@@ -103,6 +103,10 @@ umask 077
 git fetch origin
 test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
 test -z "$(git status --porcelain --untracked-files=no)"
+coverage=docs/r1/reports/g5_p11_c15_rehearsal_20261204/candidate-code.sha256
+printf '%s  %s\n' 8f36c16d19cc6ab59f1b31c5e2c3911577dc5adddae6baec706c8a20341849f6 "$coverage" |
+  sha256sum -c -
+sha256sum -c "$coverage"
 git diff --exit-code a70c8872ead621696b8f8f14134319009f0fa3e6 HEAD -- \
   sweep2/t1_tasl sweep2/g1b sweep2/g4 sweep2/s2_c2_lib.py \
   ':(exclude)sweep2/t1_tasl/g5_tasl_spec.json' \
@@ -111,13 +115,22 @@ git diff --exit-code a70c8872ead621696b8f8f14134319009f0fa3e6 HEAD -- \
   ':(exclude)sweep2/t1_tasl/g5_tasl_addendum_mlgym_metamaze_20261128.json' \
   ':(exclude)sweep2/t1_tasl/g5_tasl_addendum_mlgym_titanic_20261128.json'
 "$PY" -B - <<'PY'
+import hashlib
 import json
+from pathlib import Path
 import sys
 
 from r1.c3 import p3_split, release
 from r1.c3.analysis_guard import require_d8_confirmation
 
 require_d8_confirmation()
+reader_rows = [
+    decision for key, decision in release.author_rows(Path("docs/r1/PLAN.md").read_text(encoding="utf-8"))
+    if key == "R1-G5-T1-TRAINDEV-SEALED-READER"
+]
+reader_sha256 = "bf62e64ddb6e0b41666df52908a11522f05f1fe32b46e57841e7fdb8a224037e"
+if len(reader_rows) != 1 or hashlib.sha256(reader_rows[0].encode("utf-8")).hexdigest() != reader_sha256:
+    raise SystemExit("STOP: exact sealed-reader authority required")
 row = release.release_row("T1", "traindev", writing=True)
 if row["split_sha256"] != p3_split.P3_SPLIT_V2_SHA256 or release.test_released("T1"):
     raise SystemExit("STOP: the train/dev operation requires P3 v2 before the T1 test release")
@@ -141,8 +154,9 @@ sha256sum "$spec" sweep2/t1_tasl/g5_tasl_addendum_*.json \
   docs/r1/authorizations/c3_t1_labels_20261128*.md
 ```
 
-Verify the unique published sealed-reader authorization named in the signing batch
-and compare its exact text. Compare the preflight row's exact node-to-summary map and every spec and note
+The preflight verifies the published C15 candidate-code manifest and all seven
+hashes, plus the single exact sealed-reader decision. Compare the preflight
+row's exact node-to-summary map and every spec and note
 digest with the reviewed ledger. Confirm accepted C15 coverage as described
 above. The separately pinned specs are excluded from the executable diff
 because the initial launch base predates their publication. Proceed to the
@@ -264,8 +278,10 @@ checkout before production preflight.
   16 dev and 48 test instance assignments. Report these as split slots and use
   the reviewed receipt for observed label counts.
 - The coordinator publishes the sanitized metadata record and independent review.
-  Authorized consumers use `release.traindev_labels(..., receipt_sha256=...)`,
+  Supply the exact private `RECEIPT.json` only to authorized consumers under its
+  bound SHA-256. Those consumers use `release.traindev_labels(..., receipt_sha256=...)`,
   the bound primary table and build, and any further stage authority their path
-  requires. The future test row must cite the arms-frozen record and the same
+  requires. Keep test label-kind counts private even when the consumer reads
+  the receipt in-process. The future test row must cite the arms-frozen record and the same
   split v2. Readers use the original train/dev receipt and exact table/evidence
   bindings for that later stage.
