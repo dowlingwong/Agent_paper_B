@@ -303,3 +303,37 @@ checkout and diffed byte-for-byte against the two committed TSVs; both diffs wer
 empty. The Local review's `T1_TRAINDEV_RELEASE_STOP_NODE_HASHES_20261204.tsv` was
 hashed from the review branch and matched the record's cited
 `a86ceae1e5d502c5439209a7d3ec87d18f2ec0bd09b4effdacd85392f3c16228`.
+
+## Delta recheck of r4
+
+**Delta recheck verdict: ACCEPTED.** Reviewed r4 tip
+`f159e739d02822f1802a5ed2c05b5978dc35f44c` (child of r3 `16effa69e`) in a
+detached worktree at that exact commit.
+
+- `git diff --name-status 16effa69e..f159e739d` is exactly
+  `M MANIFEST.sha256` and `M STOP_RECORD.md`; no other path and no product code.
+- In the r4 worktree, `sha256sum -c MANIFEST.sha256` passes 9/9. The only changed
+  digest is `STOP_RECORD.md`
+  (`2155c68890a615542076359a7b47365db066229bb6764e2de7501b2362fe95f4`); all
+  canonical/raw evidence files are byte-unchanged, so the r3 9/9 reproduction
+  stands.
+- **Minor 1 (seal scope) resolved.** The "Sealed access" section now states that
+  `sealed_run_checks()` verifies `_run`, `sealed_node()` verifies `root/_node`,
+  and `_one_attempt()` verifies each campaign/audit attempt directory; because
+  `derive()` stops at `mlab_cifar10`, only that node's verified attempt archives
+  were hashed before the STOP, and no other roster node's archives were touched.
+  It also records that `_one_attempt()` loads `job_record.json` and inspects
+  `stop`/`stop_class`. This matches the code.
+- **Minor 2 (first-node summary) resolved.** The summary now says the assembly
+  stopped at the first roster node (`mlab_cifar10`) and the read-only full check
+  reproduces the same mismatch for all eight release nodes plus the excluded AR
+  control. This matches the evidence.
+- **Minor 3 (read wording) resolved.** The sanitization bullet now says
+  "decoded, printed or published" and separately acknowledges that seal
+  verification hashed archive bytes and read the `job_record.json`
+  `stop`/`stop_class` fields. It no longer makes the broad "was read" claim.
+- No new inaccuracy or overclaim found. Residual note only: the record calls the
+  r3 review's third item a "precision minor", while the r3 review called it a
+  wording note. This is cosmetic and does not affect the STOP evidence.
+
+This recheck was read-only; no deliverable file was modified.
