@@ -86,7 +86,7 @@ contributes zero labels and is not part of the release roster.
 
 ## Provenance check (read-only)
 
-- The expected values appear in the G.1b, G.4 and G.5 authorizations and in
+- The expected values appear in the G.1b and G.4 authorizations and in
   `docs/r1/reports/g5_cpuset_20261128/cpuset_spec.mlgym_houseprice.json`, but no
   tracked file at the spec's `harness_dir`/`g5_commit` reproduces them.
 - The current `harness_g5` history has three `mlab_cifar10.yaml` blobs
@@ -126,6 +126,12 @@ spec, the harness checkout or the package, and did not substitute another harnes
 | `run.sh` (exact driver) | `c91a8f8586ab57881e9d672af2b16f63b694dea4976273f726c57c01351e6a78` |
 | `node_spec_check.tsv` | recorded in `MANIFEST.sha256` |
 | `node_spec_check.py` | recorded in `MANIFEST.sha256` |
+
+`execution.log` is the byte-identical copy of the TASL-2 driver log
+(`.../release_driver_t1-traindev-release-20261204-3b6abfb0/driver.log`), with the
+same sha256. Both `.log` captures are force-added to this branch because the
+repository's `.gitignore` ignores `*.log`; `MANIFEST.sha256` verifies them from
+the branch tree.
 
 ## What happens next
 
