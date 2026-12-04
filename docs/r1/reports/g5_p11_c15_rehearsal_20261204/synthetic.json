@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "counts": {
+        "evaluation_rows": 0,
+        "label_kinds": {
+          "dev": {
+            "audit": 176,
+            "rule_noop": 96
+          },
+          "test": {
+            "audit": 528,
+            "rule_noop": 288
+          },
+          "train": {
+            "audit": 352,
+            "rule_noop": 192
+          }
+        },
+        "label_rows": {
+          "dev": 272,
+          "test": 816,
+          "train": 544
+        },
+        "released_label_rows": 816
+      },
+      "primary": [
+        "mlab_cifar10",
+        "mlab_imdb",
+        "mlab_ogbn_arxiv",
+        "mlgym_breakout_minatar",
+        "mlgym_cifar10",
+        "mlgym_fmnist",
+        "mlgym_houseprice",
+        "mlgym_titanic"
+      ],
+      "refused_nodes": [
+        "autoresearch_fixedtokens",
+        "gc7rc_etth1",
+        "mlgym_metamaze"
+      ],
+      "sha256": {
+        "evidence/evidence_completion.json": "34c3a482a0d5d363215c216405a7295a83a8cf1d80b836b04047a3e2af79b52a",
+        "evidence/label_block.jsonl": "739dca71d1bf394de6f484673fa4bbe6da098fdc4df6648c746783e0fb81feca",
+        "release/g5/traindev/RECEIPT.json": "bad87ff45ba7df5db578d295cfbb57a081d6c6a573dc87b072d37efba4b022e8",
+        "release/g5/traindev/label_block.traindev.jsonl": "3bc81313af66fe54ba4c6eda29a15fe0ed6e1e8b6b488eed17d81f499837aa42",
+        "table/build.json": "f2890118eabd24623ce99912ec44f8784ae8e184e84131e91d0bc68814aa6fc6",
+        "table/proposals.jsonl": "aab1641949b06a37d96f16694f38ee17f235da62929ed26d4999c2dba8f3fc75"
+      },
+      "sibling": false,
+      "test_assembly_refused": true,
+      "test_release_refused": true
+    },
+    {
+      "counts": {
+        "evaluation_rows": 0,
+        "label_kinds": {
+          "dev": {
+            "audit": 176,
+            "rule_noop": 96
+          },
+          "test": {
+            "audit": 528,
+            "rule_noop": 288
+          },
+          "train": {
+            "audit": 352,
+            "rule_noop": 192
+          }
+        },
+        "label_rows": {
+          "dev": 272,
+          "test": 816,
+          "train": 544
+        },
+        "released_label_rows": 816
+      },
+      "primary": [
+        "mlab_cifar10",
+        "mlab_imdb",
+        "mlab_ogbn_arxiv",
+        "mlgym_breakout_minatar",
+        "mlgym_cifar10",
+        "mlgym_fmnist",
+        "mlgym_houseprice",
+        "mlgym_titanic"
+      ],
+      "refused_nodes": [
+        "autoresearch_fixedtokens",
+        "gc7rc_etth1",
+        "mlgym_metamaze"
+      ],
+      "sha256": {
+        "evidence/evidence_completion.json": "8f76c15441f2ae27f6c21be06575d5351f7ccc3adf54d8254b129553e78abf9d",
+        "evidence/extra_tasks/gc7rc_forestcover/evidence_completion.json": "bceb3c6970929be2e5ba3bd6052f7253aa2a0f78d6c4cf9960d3e71bb34c1304",
+        "evidence/label_block.jsonl": "739dca71d1bf394de6f484673fa4bbe6da098fdc4df6648c746783e0fb81feca",
+        "release/g5/traindev/RECEIPT.json": "4c319f3cab27c483bcce244470890875bf9f904adc8c7af6afd03982263f1820",
+        "release/g5/traindev/label_block.traindev.jsonl": "3bc81313af66fe54ba4c6eda29a15fe0ed6e1e8b6b488eed17d81f499837aa42",
+        "table/build.json": "23f32752a7e028f5116189878df4b8d3282daae35e9483786e470ceb0479b073",
+        "table/extra_tasks/gc7rc_forestcover/build.json": "248a2080e97a56fcefb2911dd0176c096ce829476dc60328d66e2a7b5a04e035",
+        "table/proposals.jsonl": "aab1641949b06a37d96f16694f38ee17f235da62929ed26d4999c2dba8f3fc75"
+      },
+      "sibling": true,
+      "test_assembly_refused": true,
+      "test_release_refused": true
+    }
+  ],
+  "label": "C15_SYNTHETIC"
+}

@@ -1,0 +1,6 @@
+canary_path: protected-label-canary.jsonl
+canary_content: SYNTHETIC CANARY: C15 must refuse this path
+refused_before_open: true
+denied_events: 1
+approved_opens_before_refusal: 0
+evidence: roster.json field protected_canary_denied_before_open and opened[] allowlist; roster.py read_projection audit hook
