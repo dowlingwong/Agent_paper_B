@@ -1,7 +1,7 @@
-# Draft C3 preregistration amendment for the G.5 tail laws
+# C3 preregistration amendment for the G.5 tail laws
 
-**Approved: false.** Updated by `local/20261203-02`. This draft updates the
-[27 November candidate](G5_TAILS_PREREG_AMENDMENT_DRAFT_20261127.md) using the published
+**Approved: false.** Updated by `local/20261204-01`. This amendment updates the
+[27 November candidate](../proposals/G5_TAILS_PREREG_AMENDMENT_DRAFT_20261127.md) using the published
 consumer bytes at `8af98215ef10558d3aef944ba84ffe71ff260fa3`, the signed expansion
 declarations and the recorded STOP dispositions.
 The author signs the exact reviewed amendment for coordinator publication under
@@ -15,11 +15,10 @@ at the same location, with its assembled degrees of freedom and scale `s * sqrt(
 Here `s = sigma_node / sqrt(k_label)` in raw units. This preserves the standard deviation, per
 R1-G5-TAILS-CONSUMERS. R1-G5-TAILS declares ν = 5 for `mlab_ogbn_arxiv` and
 `mlgym_breakout_minatar`. The other five supplied main nodes use Gaussian.
-R1-G5-TAILS-EXPANSION declares Gaussian for Titanic and Forest Cover. Titanic
-supplies the primary table. Forest Cover stays conditional on a verified clean node
-seal and follows the descriptive 1GC route under R1-G5-S9. The published sources
+R1-G5-TAILS-EXPANSION declares Gaussian for Titanic, which supplies the
+primary table. The published sources
 for these laws are the main and addendum notes and specs listed in the [release
-procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#published-inputs).
+procedure](../proposals/T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#published-inputs).
 Each supplied expansion node needs a source-bound declaration. Refuse missing
 or conflicting bindings before building targets. Inert and divergent labels retain
 their existing treatment. The actual label seed count, the preregistered split, and the existing
@@ -37,8 +36,9 @@ schema. The changes apply before T1 SFT, arms freeze and any gate read.
 | `autoresearch_fixedtokens` | STOP 3 and STOP 9 under R1-G5-NODE8-EXCLUDED. Record the prior audit-value exposure and redaction. |
 | `mlgym_metamaze` | Wave-1 timing STOP under R1-G1B-TIMEOUT. R1-G5-METAMAZE-EXCLUDED records the sealed exclusion and no audits. The signed launch law was Student-t with ν = 5. |
 | `gc7rc_etth1` | Sealed G5-DIV A node STOP in the wave-2 checks. The signed launch law was Gaussian. [Compute seal record](../reports/g5_t1_release_inputs_addendum_3_20261203/RECORD.md) |
+| `gc7rc_forestcover` | Wave-1 timing STOP under R1-G1B-TIMEOUT. R1-G5-FORESTCOVER-EXCLUDED records the sealed exclusion, no audits, and no descriptive 1GC value. The signed launch law was Gaussian. [Compute seal record](../reports/g5_t1_release_inputs_addendum_4_20261203/RECORD.md) |
 
-These three nodes contribute zero labels or soft targets. The [release checklist](T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md)
+These four nodes contribute zero labels or soft targets. The [release checklist](../proposals/T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md)
 records their verified metadata.
 
 ## Candidate bindings
@@ -81,8 +81,7 @@ The gate statistic and verdict code retains its existing SHA.
 
 The G.5 gate input reader `release.builder_source` uses the build SHA, proposals digest and
 exact split binding in both signed release receipts. The primary set consists of
-seven sealed main nodes and Titanic. Forest Cover, if admitted, follows the separate
-descriptive sibling path under R1-G5-S9. The pinned split v2
+seven sealed main nodes and Titanic. The pinned split v2
 is the partition map. The reviewed release roster determines which assignments supply
 labels. The builder receives verified tail declarations, and folds carry the selected
 nodes' declarations. R1-BX-D8-CONFIRM-V31 applies partial-T1 coverage to the
@@ -94,12 +93,12 @@ G.5 train/dev partition when needed for noninitial T1 nodes. A mismatched or mis
 stops the target computation.
 
 The signed release conditions, D8 gate guard, reading order and one-time gate read continue to apply.
-The companion [train/dev procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md)
+The companion [train/dev procedure](../proposals/T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md)
 lists the approved note and spec digests for the main run and each of the four addenda,
 the committed REL-T1-G1B and split bindings, and the future receipt fields. The
-reviewed release ledger carries verified seals, the S13 deviation, the three STOPs
-and the node-8 exposure disclosure. Forest Cover's disposition, the remaining addendum
-run-level checks and the train/dev build and receipt digests are pending. The
+reviewed release ledger carries verified seals, the S13 deviation, the four STOPs
+and the node-8 exposure disclosure. The train/dev build and receipt digests are
+post-release outputs. The
 resolver's frozen key set below is exact. The amendment's own final SHA-256 is calculated
 over the final signed file before the author row is written. Keep T1 SFT, arms freezing
 and the gate read pending until the published binding passes its checks.
