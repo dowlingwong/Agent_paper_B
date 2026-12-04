@@ -28,7 +28,8 @@ sealed main nodes and Titanic.
    label assembly and the release part before the T1 release row. Cover the
    final roster and verify absence of the four excluded nodes. R1-G5-P11-C15-REHEARSAL
    authorizes the synthetic and label-free metadata lanes. Compute reported both
-   lanes PASS at `42d8a93ef19f475b801b691cd348a3ee5439b1fc`. Attach the
+   lanes PASS in execution commit `42d8a93ef19f475b801b691cd348a3ee5439b1fc`
+   and report commit `758518b8e925b2cf57519b3c369d38a3dbe62131`. Attach the
    separately accepted coverage review and its hashes before the release row.
 4. **Author and coordinator** publish the independently reviewed
    [tail-law amendment](G5_TAILS_PREREG_AMENDMENT_DRAFT_20261130.md) and its exact
@@ -168,19 +169,31 @@ A failed check is a STOP. Keep the output tree and escalate.
 
 The current production reader opens the sealed chunk's mixed
 `out/audit/rows.jsonl` after the train/dev purpose lock and seal verification.
-Inside `g5_seal.reduce_rows` it validates the planned rows and checks finite numeric
-values on all `ok` rows, including evaluation-seed rows, then drops the evaluation
-rows before returning to assembly. The same reduction runs during release integrity
-re-derivation. Evaluation outcomes stay inside that reader. The train/dev procedure
-produces zero evaluation rows and leaves the later test release behind its own lock.
+Inside `g5_seal.reduce_rows`, `g5_job.read_rows` checks schema, plan, seed,
+isolation, code state and one row per planned run across the mixed chunk.
+Any infrastructure-failure row or non-finite or nonnumeric `ok` value stops
+the operation, including on an evaluation seed. Successful train/dev reduction
+drops evaluation kinds and values and returns only their drop count alongside
+label-seed rows. Release integrity repeats the same validation. The validation
+verdict and drop count can reflect the protected input. Evaluation outcomes
+stay inside the reader and the procedure releases zero evaluation rows.
 
 Ask the tier-E reviewer to verify this exact boundary against the signed G.5 note,
 whose `t1_table_readings` says every evaluation value stays locked until test release.
 The C15 synthetic rehearsal and its output count establish containment, which is
 distinct from authority to validate protected production rows. The coordinator
-includes the exact internal-validation scope in the signing batch if a separate
-author entry is needed. If authority remains unresolved, hold production assembly
-and release for an author disposition before opening a sealed chunk.
+includes the proposed disposition below in the signing batch. Until the author
+settles the boundary in PLAN §10, hold production assembly and release before any
+sealed chunk is opened.
+
+> For the G.5 T1 train/dev release only, authorize the access-logged pinned
+> sealed reader to validate the mixed chunk in assembly and integrity
+> re-derivation. This covers the structural checks, rejection of infrastructure
+> rows, and finite numeric checks of successful outcomes for all planned
+> seeds. At train/dev, expose only the validation verdict and drop count for
+> evaluation seeds. Their kinds and values stay in the reader, and no
+> evaluation block is written. Test labels and evaluation outcomes require
+> their separate test-release row for use outside this boundary.
 
 ## Outputs and receipt
 

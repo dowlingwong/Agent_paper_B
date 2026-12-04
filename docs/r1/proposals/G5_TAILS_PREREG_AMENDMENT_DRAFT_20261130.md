@@ -36,7 +36,6 @@ schema. The changes apply before T1 SFT, arms freeze and any gate read.
 | `autoresearch_fixedtokens` | STOP 3 and STOP 9 under R1-G5-NODE8-EXCLUDED. Record the prior audit-value exposure and redaction. |
 | `mlgym_metamaze` | Wave-1 timing STOP under R1-G1B-TIMEOUT. R1-G5-METAMAZE-EXCLUDED records the sealed exclusion and no audits. The signed launch law was Student-t with ν = 5. |
 | `gc7rc_etth1` | Sealed G5-DIV A node STOP in the wave-2 checks. The signed launch law was Gaussian. [Compute seal record](../reports/g5_t1_release_inputs_addendum_3_20261203/RECORD.md) |
-
 | `gc7rc_forestcover` | Wave-1 timing STOP under R1-G1B-TIMEOUT. R1-G5-FORESTCOVER-EXCLUDED records the sealed exclusion, no audits, and no descriptive 1GC value. The signed launch law was Gaussian. [Compute seal record](../reports/g5_t1_release_inputs_addendum_4_20261203/RECORD.md) |
 
 These four nodes contribute zero labels or soft targets. The [release checklist](T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md)
