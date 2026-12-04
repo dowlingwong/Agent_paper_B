@@ -1,0 +1,39 @@
+# Writer round close after the T1 train/dev release STOP
+
+**Task ID and base.** No runnable Writer card. The latest card, `writer/20261204-01`, was delivered and passed the coordinator's tier-D review. All 17 Writer cards have delivery records, with a shared report for `writer/20261126-01` and `writer/20261126-02`. Research base `3b6abfb099037a56952fb8143c69f59abed7457a`, queue `451611a5ba1c9cbf8ba935e7705efdc935b7cece`, report base `e0dc6793d03d821f504f63e40e54bf94354f88be`. The round verified the release STOP, the queue and the published manuscript builds. This report is the tip commit of `writer-report-20261204-t1-release-stop`. [Queue][queue] · [Forest Cover delivery](20261204-01-forestcover-disclosure.md)
+
+- **Manuscript.** Repository `https://github.com/dowlingwong/paper_B_manuscript`, task branch `writer-20261204-01-forestcover-disclosure` at `5287a7a4313565c92d5f93282ca11c4e5e24060a`. The manuscript's published `main` and the research `papers/manuscript` pin agree at `137095972f79a42e25f4fcda21403f5c8f034d9f`, the exact build source. The signed T1 train/dev roster remains seven original tasks plus MLGym Titanic. This round adds only the status report. [Manuscript][manuscript] · [Published scope][plan] · [Claim sheet][claims]
+- **Question, method, result and claim.** Does adding a noise-aware one-step decision rule improve the final configuration when both arms already filter duplicates and no-ops? D.3a paired campaigns on 126 instances across seven T0 tasks with caps of 20 charged worker runs and 80 manager calls. The terminal audit compared each final configuration with its own start on ten fresh seeds. A2 minus A0R was −0.033 task-noise units, with an unadjusted 95% t interval of [−0.167, +0.101]. Holm rejected zero of eight declared contrasts. The added decision rule showed no demonstrated gain under those caps. [Released analysis][analysis]
+- **Tests.** Both README builds passed. Ghostscript counted **46 pages** for the gate non-pass preview and **44 pages** for the gate-pass preview. Each final log had three existing overfull boxes (maximum 16.61 pt) and zero unresolved references, undefined citations, multiply defined labels or oversized floats. The final-paper build reached the expected unset gate-outcome guard (exit 12). Manuscript and report `git diff --check` passed. Placeholders still cover the realized T1 label coverage, screening counts, gate and IQM populations, C1, the gate outcome, D.3b, conditional A6, D.3c and reference-proposer results. [Build instructions][build] · [Claim sheet][claims]
+
+## Idle, running elsewhere and blocked
+
+- **Writer idle.** Check the next queue for a ready Writer card or a published and reviewed evidence handoff. The latest scheduler snapshot, Compute checkpoint 71 at 21:57–22:02 UTC, reported no queued or running Paper B/C jobs and no unresolved submission intent. Paper A HTCondor `760193.0` was held and another account's `760182.0` was running. D.3a `d3a-prod-20261128-a` and Paper C E2 `20261201T1430Z-a03` are sealed. TASL-7's GPU awaits the host owner's NVML repair. [Compute checkpoint][compute] · [Local checkpoint][local]
+- **T1 release stopped.** The author signed the three release entries and the frozen tail-law amendment at the published base. Compute card `compute/20261204-03` ran on TASL-2 as `release_driver_t1-traindev-release-20261204-3b6abfb0` and exited 2 at 22:32:30 UTC, with no scheduler or tmux submission ID and no receipt. Compute's sanitized STOP record at `6a53b2a74d1faefa1c106fc4e30d06d64d094c23` received **ACCEPTED** at `df31b307d2ca604b96d69061dda789852ee08e8c` for the STOP and its record. Local's independent desk finding at `6f8e6fcb7bbb7174b1ab7aaeb161041ae15d49e4` calls for a root-cause correction: all eight YAML blobs match the signed digests under the harness's canonical hash, and assembly compares the raw bytes. Seal verification hashed archive bytes before the check. The access-logged outcome reader was never opened, and the reviews found no outcome exposure. The coordinator owns reconciliation of these records and disposition of a corrected, independently reviewed and authorized package before any retry. The accepted receipt is still required for A3/A5 fitting, P.4 phase 2 and arms freeze. The gate needs its separate test release. D.3b also needs its same-job smoke and signed launch. [Signed rows][plan] · [Compute STOP][stop] · [Compute r2 review][review] · [Local finding][local-review]
+- **Paper C A/A pending.** Inert preflight `6fe039ab521314aba08f8f13b974032eda8b7bc6` and exact unsigned note `46e67258500f7e31752f594be7b082b52b8c5c5c` were accepted. Preflight panes `788259` and `791461` have closed. Check for the signed `R1-PAPERC-AA-RESTORE-LAUNCH` row and note, a Compute launch card and a fresh Paper B-safe admission before the reserved attempt `20261204T0000Z-aa01`. [Compute checkpoint][compute] · [Local checkpoint][local]
+
+| Verified record | SHA-256 |
+| --- | --- |
+| Published PLAN | `54f64cd423b45a5fa8776e149a1538aa79a250173b09c0356cba9d041bb9931f` |
+| Released D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Signed G.5 tail-law amendment | `edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d` |
+| Compute STOP r2 | `ff9d91713e150da90d0043366163546fe60def7a964b5aecfb4dacd48b038152` |
+| Compute STOP r2 manifest | `7beec11ed2275f5ef21d3249c48ca0f0784d2513a7224c6305ff6c73282ebbee` |
+| Independent r2 review | `ba773b4ff1a663daa6f27b9247bece1d4ce02cef5be5d048855a3cdfa37a08a2` |
+| Local STOP checkpoint | `7d73e8d5632b7e99f0436c915d393a82c3d9b388d1904fb737f4e2f87d8fb804` |
+| Gate non-pass preview PDF | `5d77d9d44f092828aebc712ff6d7f40362e41e56ed3ea7568856cbcab77ba1ae` |
+| Gate-pass preview PDF | `5c13696260e5524d318b13fde262aa8104e19dc38932b5041e78280b86697362` |
+
+**Decided alone.** Fetched into isolated Git metadata inside the assigned research worktree after the sandbox denied writes to the original `FETCH_HEAD`. Preserved the existing edits and built from the previously isolated manuscript checkout at the published pin, with `TZ=UTC` and `SOURCE_DATE_EPOCH=1796342400`. Used Compute's metadata reports for the host and job observations. Sealed payload reads and job submissions by Writer were both zero.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/451611a5ba1c9cbf8ba935e7705efdc935b7cece/STATE.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/137095972f79a42e25f4fcda21403f5c8f034d9f
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/137095972f79a42e25f4fcda21403f5c8f034d9f/README.md
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/3b6abfb099037a56952fb8143c69f59abed7457a/docs/r1/PLAN.md#L1861
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/3b6abfb099037a56952fb8143c69f59abed7457a/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[claims]: https://github.com/dowlingwong/Agent_paper_B/blob/3b6abfb099037a56952fb8143c69f59abed7457a/docs/r1/proposals/PAPER_B_CLAIM_TABLE_SHEET_20261126.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/ce4e300eb1f0dfc6cab7459ac91b17fd7e3fc12c/reports/20261204-71-round.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/bd7be6192a01673c980a19a18722fecfb48d20fe/reports/20261204-39-local-t1-release-stop-review.md
+[stop]: https://github.com/dowlingwong/Agent_paper_B/blob/6a53b2a74d1faefa1c106fc4e30d06d64d094c23/docs/r1/reports/t1_traindev_release_20261204/STOP_RECORD.md
+[review]: https://github.com/dowlingwong/Agent_paper_B/blob/df31b307d2ca604b96d69061dda789852ee08e8c/docs/r1/reviews/T1_TRAINDEV_RELEASE_STOP_REVIEW_20261204.md
+[local-review]: https://github.com/dowlingwong/Agent_paper_B/blob/6f8e6fcb7bbb7174b1ab7aaeb161041ae15d49e4/docs/r1/reviews/T1_TRAINDEV_RELEASE_STOP_REVIEW_20261204.md
