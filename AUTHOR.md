@@ -63,11 +63,6 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 4 Dec 02:40: P11 C15 rehearsal confirmed → R1-G5-P11-C15-REHEARSAL; Forest Cover A → R1-G5-FORESTCOVER-EXCLUDED (T1 node set final: 7 main + Titanic); Paper C A/A A → R1-PAPERC-AA-REFERENCE-A (`055d2601`). Next author items: the T1 release entries in one batch (after C15 coverage review, tails amendment, package review); later the Paper C A/A launch note.
 
-### Sign (4 Dec 20:30): T1 train/dev release — three entries in one batch
+- Closed 4 Dec 21:30: author signed the T1 train/dev batch → amendment frozen + R1-G5-TAILS-PREREG-AMEND, R1-G5-T1-TRAINDEV-SEALED-READER, R1-T1-LABELS-UNSEAL (`3b6abfb0`); `release_row` verified on published main. Next author items: Paper C A/A launch note (after its preflight); later the T1 test release.
 
-Everything the release needed is now on `main` `76c4d18d`: P11 C15 rehearsal coverage (ACCEPTED WITH MINORS @ 09574f9e; synthetic lane released 816 train/dev rows with 0 evaluation rows and test refused; roster lane 20 allowed metadata opens, canary refused), the closed node set (7 main + Titanic; Student-t ν=5 for ogbn_arxiv and breakout_minatar, Gaussian otherwise), and the exact unsigned signing package (tier E ACCEPTED @ 6100e60d). The three entries (exact text in `docs/r1/proposals/T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md` §"Unsigned signing batch"):
-1. **R1-G5-TAILS-PREREG-AMEND** — freeze the tail-law amendment (published bytes sha256 `edcd696a…`, implementation `8af98215`).
-2. **R1-G5-T1-TRAINDEV-SEALED-READER** — let the pinned reader validate sealed chunks (evaluation values stay inside the reader; test-label counts stay private; only train/dev rows released).
-3. **R1-T1-LABELS-UNSEAL** — release the train/dev label blocks of the eight nodes (no test label, no evaluation value).
-After signing: I publish the amendment and the three rows; Compute repeats the authority checks and the host preflight on TASL-2, then runs the release. Test release needs its own later row.
-Reply: `签 T1 发布：R1-G5-TAILS-PREREG-AMEND、R1-G5-T1-TRAINDEV-SEALED-READER、R1-T1-LABELS-UNSEAL 按审阅包 + 推 main`
+No author decisions open.
