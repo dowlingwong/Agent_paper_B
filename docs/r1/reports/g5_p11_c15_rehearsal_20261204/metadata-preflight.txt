@@ -1,0 +1,7 @@
+metadata_started_utc=2026-12-04T01:44:18Z
+FOREST_ROW=R1-G5-FORESTCOVER-EXCLUDED
+origin_main_now=055d2601e0945ed3bc337d32212c4d6821045825
+HEAD_now=055d2601e0945ed3bc337d32212c4d6821045825
+status=0
+metadata_rc=0
+metadata_ended_utc=2026-12-04T01:44:20Z
