@@ -3,29 +3,34 @@
 Code-Commit: 075af61f0e2732e4773144df5d065dcfc0a4177f
 Spec-SHA256: b6985e0db0810c2d53983956ebd48c4feebcd8665a351cdd483d23437b6dd687
 Attempt-ID: 20261204T0000Z-aa01
+Verdict: ACCEPTED
 
-FINAL VERDICT: NOT ACCEPTED
+FINAL VERDICT: ACCEPTED @ 6fe039ab521314aba08f8f13b974032eda8b7bc6
 
-This rejects the **pushed deliverable** as an auditable record, not the underlying
-preflight result. The run itself is credible and every hash I could reach
-recomputes. The branch, however, omits four attempt-2 evidence files (plus one
-attempt-1 file) that its own `SHA256SUMS` and `RECORD.md` say are present, and
-`RECORD.md` states that
-both manifests verify 32/32 and 24/24 when on the branch they verify 28/32 and
-23/24. On the run host the omitted files exist and hash-match the manifest, so
-this is a packaging defect with a mechanical fix (`git add -f`), not fabricated
-evidence. Details in Findings B1–B2.
+The deliverable was initially **NOT ACCEPTED** at `d53cf9cb8` because five
+evidence files were excluded by the repository `.gitignore` and the branch
+manifests therefore failed (28/32 attempt-2, 23/24 attempt-1, 58/63 root), while
+`RECORD.md` claimed 32/32 and 24/24. The re-check at `6fe039ab` below closes B1
+and B2: all five files are tracked, a fresh `git archive` of the tip has 64
+files, and the manifests verify 32/32, 24/24 and 63/63. The initial review is
+retained below as the audit trail.
 
 ## Scope
 
-I reviewed branch `compute-20261204-02-aa-preflight` at
-`d53cf9cb8235247ea417fa631a48c551690ff61e`, which adds only
-`docs/r1/reports/e2_aa_preflight_20261204/` relative to published `main`
-`a8cda1942f612de26a797c0ccefbf10276d7413f` (`git diff --name-status` shows no
-path outside that directory). I did not modify the deliverable, did not run the
-preflight, did not signal anything on `deepthought2`, and did not push `main`.
+Initial review: branch `compute-20261204-02-aa-preflight` at
+`d53cf9cb8235247ea417fa631a48c551690ff61e`; re-check: the fast-forward tip
+`6fe039ab521314aba08f8f13b974032eda8b7bc6` (see the re-check section below).
+The deliverable adds only `docs/r1/reports/e2_aa_preflight_20261204/` relative to
+published `main` `a8cda1942f612de26a797c0ccefbf10276d7413f` (`git diff
+--name-status` shows no path outside that directory). I did not modify the
+deliverable, did not run the preflight, did not signal anything on
+`deepthought2`, and did not push `main`.
 
 ## Record and hash bindings
+
+The table below records the initial-review hashes at `d53cf9cb8`. The re-check at
+`6fe039ab` updates `RECORD.md`, the binding and `MANIFEST.sha256`; the new values
+are in the re-check section.
 
 | Object | SHA-256 | Check |
 | --- | --- | --- |
@@ -139,7 +144,11 @@ Checked at `2026-12-04T20:11Z`:
   `attempt-2/SHA256SUMS` gives 32/32 hash matches (including the four files that
   are missing from the branch).
 
-## Findings
+## Findings (initial review at `d53cf9cb8`)
+
+B1 and B2 below are closed by the re-check at `6fe039ab`; they are retained for
+the audit trail. M1 and L1–L4 remain advisory notes; M1/L2/L4 are still not
+documented in `RECORD.md` (see the re-check section).
 
 ### B1 — HIGH / blocking: the branch omits five evidence files listed in its own manifests
 
@@ -252,21 +261,93 @@ sample would close this small gap.
 - I did not run the preflight, run any test suite, start/stop any process, submit
   a job, or write anything on `deepthought2`.
 
-## What the coordinator must do before using this record
+## Re-check at `6fe039ab521314aba08f8f13b974032eda8b7bc6`
 
-1. Do not use this review as the launch-note review: it is NOT ACCEPTED and
-   deliberately does not carry the standalone `Verdict: ACCEPTED` line that
-   `authorize()` requires.
-2. Have the author force-add the five files from Finding B1 and push the
-   deliverable again. Re-run `(cd attempt-2 && shasum -a 256 -c SHA256SUMS)`
-   (expect 32/32), `(cd attempt-1 && shasum -a 256 -c SHA256SUMS)` (expect 24/24)
-   and the root manifest (expect 63/63); all listed hashes are already correct.
-   Because `RECORD.md`, the binding and `attempt-2/SHA256SUMS` do not change, the
-   exact hashes cited above remain the binding hashes for the fixed branch.
-3. Re-review the fixed branch (a scoped manifest re-check plus the B1 file list is
-   enough) and issue an ACCEPTED review with the `Verdict: ACCEPTED` line before
-   the launch note cites it. If the author also corrects Finding L3, the record
-   hash changes and the binding/manifest/review hashes must be re-cut.
-4. Treat the GGUF/server hashes as spec pins (Finding M1) and cite the separate
-   `0-62` `/proc` captures, not the `identity.json` `affinity` list, as the
-   affinity evidence.
+The coordinator pushed a fast-forward of the deliverable (no force-push) that
+force-added the five ignored files and corrected the server-window line. I
+re-fetched, verified the exact tip from a detached worktree, and independently
+verified a fresh `git archive` of the tip.
+
+### What changed
+
+`git diff --name-status d53cf9cb8..6fe039ab` shows exactly eight paths, all
+inside `docs/r1/reports/e2_aa_preflight_20261204/`:
+
+- added: `attempt-2/captures/preflight.out`, `attempt-2/logs/preflight.log`,
+  `attempt-2/logs/server.log`, `attempt-2/logs/watcher.log`,
+  `attempt-1/preflight.out`;
+- modified: `RECORD.md` (one line: server window now 10 s,
+  `20:06:21–20:06:31Z`), `E2_AA_PREFLIGHT_BINDING_20261204.md` (RECORD hash),
+  `MANIFEST.sha256` (binding and RECORD hashes).
+
+No path outside the deliverable directory changed. `main` remains
+`a8cda1942f612de26a797c0ccefbf10276d7413f`; the spec bytes remain `b6985e0d…`;
+the 12 spec pins still match `main`.
+
+### Manifest verification on the exact tip
+
+From a fresh `git archive 6fe039ab521314aba08f8f13b974032eda8b7bc6
+docs/r1/reports/e2_aa_preflight_20261204 | tar -x` (64 files):
+
+- `(cd attempt-2 && shasum -a 256 -c SHA256SUMS)` → **32/32 OK**, exit 0.
+- `(cd attempt-1 && shasum -a 256 -c SHA256SUMS)` → **24/24 OK**, exit 0.
+- `shasum -a 256 -c MANIFEST.sha256` → **63/63 OK**, exit 0.
+
+Hashes recomputed from that archive:
+
+| Object | SHA-256 |
+| --- | --- |
+| `RECORD.md` | `49b42cd486b72780e106feea8dab0f0e943c036b0794bfc38cf9f770fc9e3631` |
+| `E2_AA_PREFLIGHT_BINDING_20261204.md` | `9f32c985bb606b89f652628a54dc257d09257795c77a3c120d6fbcc1e3331243` |
+| `MANIFEST.sha256` | `77d376696925c6be8c5f9f76013916e2fc0fcd7debc88eb61da0037974c9c41b` |
+| `attempt-2/SHA256SUMS` | `c67ee8bdb2aeeb9badab17f5e56363fc674ead0fd995ecf1ec2f464e00a50300` (unchanged) |
+| `attempt-1/SHA256SUMS` | `48373952d21b0c97320dd3499f1920dde437150f38a133e23b75c88193e4e4d8` (unchanged) |
+
+The five restored files hash to the values already recorded in the old
+manifests: `preflight.out` `5a244fe6…`, `preflight.log` `d200df44…`,
+`server.log` `9635d377…`, `watcher.log` `e3b0c442…` (empty), and
+`attempt-1/preflight.out` `fea3a9e6…`. The new root manifest references the new
+binding (`9f32c985…`) and new RECORD (`49b42cd4…`); the new binding still
+contains the four exact lines `Code-Commit: 075af61f…`,
+`Spec-SHA256: b6985e0d…`, `Verdict: ACCEPTED`,
+`Attempt-ID: 20261204T0000Z-aa01`, still hashes `RECORD.md` at `49b42cd4…`, and
+its path still matches `docs/r1/reports/[A-Za-z0-9_]+/[A-Z0-9_]+\.md`.
+
+### B1/B2 closure
+
+- **B1 closed.** The four attempt-2 files and the attempt-1 `preflight.out` are
+  now tracked. The exact archive has 64 files and all three manifests verify.
+  The `.gitignore` rules still exist, but they no longer hide these files.
+- **B2 closed.** `RECORD.md` §3's 32/32 and 24/24 claim is now true on the
+  branch (and 63/63 at the root). The server-window sentence now reads 10 s,
+  consistent with `preflight.log` (`AA_PREFLIGHT_START 20:06:21Z` to
+  `AA_PREFLIGHT_EXIT 20:06:31Z`).
+
+### Residual note (non-blocking)
+
+The coordinator's message and the commit message say an evidence-scope paragraph
+for M1/L2/L4 was added, but it is **not in the commit**. `RECORD.md` is still
+133 lines; `git diff d53cf9cb8..6fe039ab -- RECORD.md` shows only the
+server-window line. M1 (identity hashes/affinity are literals in the driver),
+L2 (manual post-run captures) and L4 (preflight PID affinity not sampled)
+therefore remain open as advisory notes. They do not affect the preflight
+evidence, the manifest verification, or `authorize()`, so they do not block
+acceptance; the coordinator should not describe them as documented in the
+record.
+
+### Current host state (re-confirmed read-only)
+
+At `2026-12-04T20:15:34Z`: the tmux session is absent, port 18095 has no
+listener, all three attempt roots are absent, `gpu0.lock` is free, card 0 is
+`0 MiB / 46068 MiB`, and no `llama-server` or `e2_route_watch.py` process
+remains. The only GPU process is the foreign `pid 847292` on card 1.
+
+### Coordinator notes
+
+The record is now usable for the launch note at the re-checked hashes above.
+Treat the GGUF/server hashes as spec pins (M1) and cite the separate `0-62`
+`/proc` captures, not the `identity.json` `affinity` list, as the affinity
+evidence. The admission/preflight content checks and the attempt-1 superseded
+explanation from the initial review are unchanged and still hold.
+
+FINAL VERDICT: ACCEPTED @ 6fe039ab521314aba08f8f13b974032eda8b7bc6
