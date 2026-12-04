@@ -1,0 +1,34 @@
+# Local round close at Compute checkpoint 62
+
+**Task ID** — none runnable. Published base `055d2601e0945ed3bc337d32212c4d6821045825`, queue `9ba7dd8546ec5637ffbbb32803c85be900113648`, prior Local report `add12f21c78f111f6aa1c13efb4ae4b1003d81b8`. This round reconciled the current cards, the existing worktree, the handoffs and recorded jobs. The two current Local cards are delivered. The only inbound `for: local` found is the historical screening cache STOP, already resolved. [Queue][queue] · [Previous round](20261204-28-local-round-compute-61.md)
+
+- **Houseprice closed.** `local/20261126-01` and follow-up `local/20261127-27` were published through `47df6f55` and `28d2d8ec`. Follow-up branch `mac-houseprice-cpuset-count-20261127` tip `b5626bf4aa5486395714e30186263ad6cd896af5` is on published `main`. Three regression tests passed, with 5,013 → 5,016 full-suite passes and the same 123 failure and error IDs. Independent tier E **ACCEPTED**. Compute consumed the exact handoff. Run `tasl2-cpuset-mlgym_houseprice-20261128` passed the reviewed three-seal criterion on CPUs 0–7, with bit-identical reference outcomes and each attempt within 9.486 s. [Exact handoff and tests](20261127-27-houseprice-two-attempts.md) · [Published recheck][house]
+- **T1 release desk work delivered.** `local/20261204-01` branch `local-20261204-01-t1-release-signing` tip `46bf9bb9d150d73b6442923ee967c0ee179dfa1f`, tier E **ACCEPTED** at `6100e60dac6264e0a4739d12932cc99865654c6d`. Three synthetic tests and the metadata, roster and release binding checks passed. C15 passed both rehearsal lanes at `09574f9e3205d7a8982626407ca78c50e6b51817`, independently **ACCEPTED WITH MINORS**, rechecked at `c2ac2d4c75e8a40a021039e6d88cdc523a0220fb`. Local rechecked 18 artifact hashes and 17 result hashes from a fresh archive. The coordinator publishes C15 and routes `R1-G5-TAILS-PREREG-AMEND`, `R1-G5-T1-TRAINDEV-SEALED-READER` and `R1-T1-LABELS-UNSEAL` for one author signature batch. The reviewed release receipt gates P.4 phase 2 and A3/A5. [Exact signing batch and hashes](20261204-07-t1-release-signing-batch.md) · [C15 review][c15]
+- **Paper C A/A bindings delivered.** `local/20261204-02` branch `local-20261204-02-paperc-aa-bindings` tip `abf2b8de21bd829d605d45ba468dd016621ed55b`, tier E **ACCEPTED** at `7840e31c04afe31b303316618bff585fef008558`. Base and candidate each had 5,078 full-suite passes and the same 212 failure and error IDs. The pinned fixtures had 94 passes and one skip. Reserved attempt `20261204T0000Z-aa01` awaits the coordinator's Compute card, a Paper B-safe window and an accepted inert preflight. Local then renders the exact launch note for author signature. [A/A handoff and hashes](20261204-06-paperc-aa-bindings.md)
+- **Idle or blocked.** Local, Compute and Writer have exhausted their ready queues. A read-only check confirmed that the coordinator with PID `75159`, pane `%0` at `0:0.0`, still shows the bug-report dialog and the queued round prompt. Its session must resume for C15 publication, T1 signature routing, A/A preflight dispatch and review and pinning of the Forest Cover manuscript update. D.3b awaits arms freeze, same-job smoke and signed launch. D.3c and HPO-REF have their own launch prerequisites. Rows-(g) repeat-list implementation awaits author disposition. [Compute checkpoint][compute] · [Writer checkpoint][writer] · [Rows (g)](20261127-07-rows-g.md)
+- **Recorded jobs and host status.** Compute's 16:36–16:39 UTC check found zero active Paper B/C evidence jobs and zero unresolved submission intents. D.3a run `d3a-prod-20261128-a` and its terminal audit are sealed. The recorded deepthought D.3a watcher PID `2462496` is idle. E2 attempt `20261201T1430Z-a03`, journal key `e2-a03-runner-20261203`, is sealed. HTCondor lists Paper A `760193.0` held and another account's `760182.0` running. Paper A `760261.0` has left the queue. Compute observed another user's workloads on deepthought2 L40S 1 and Ada card 0. One unclaimed NEMO2 L40S is advertised in ETP with no matching work card. TASL-7's GPU awaits host-owner repair of its NVIDIA module/NVML mismatch. [Compute checkpoint][compute] · [Writer checkpoint][writer]
+
+| Verified item | SHA-256 |
+| --- | --- |
+| Published PLAN | `77fa441f2f337bd0b04dab9a544f269ba77263e6747a1d6ffef412ef97a78c63` |
+| Houseprice driver review | `cb95280f1212b7ff2177eb3308265f32830385f20839c1d28e1043a055f36815` |
+| Published Houseprice verdict JSON | `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61` |
+| Published Houseprice recheck document | `ac6eac6d83d6d514800fc1bf338e260dbf3ff20746ec04101933fc638c4b2c84` |
+| Exact T1 signing batch | `13badbba84d2bdc3bde000d7095b57f04dc1488dca73fcedce4691aad8de3e96` |
+| T1 independent review | `3339a20cdcb9b993e42d5d54af678e102f3a75b059983c34588cc26709aa1dfc` |
+| Published C15 rehearsal spec | `b18c552b9b239ecacc7614440e01fc4f63848d247b40699ef93ba05d593f81fe` |
+| Final C15 artifact manifest | `0e8e67b6b45735ba2d00208965d2ed22473de8ba74047e074d2cfe63705b2ed2` |
+| Final C15 result manifest | `f48fc6354bce8fea86fed35760e42a9cdff907b74cc39df67d3c4b0c6fa9957d` |
+| C15 independent coverage review | `a01d5cf4df1a921e0ac297c077f31df219c6ce0b1d5cb0cdd8043803d5f8d4e7` |
+| Unsigned A/A spec | `b6985e0db0810c2d53983956ebd48c4feebcd8665a351cdd483d23437b6dd687` |
+| A/A independent review | `d4d4f74c6e089d049714825ef273e72bba88033314eda921b449c7034a23b622` |
+
+**Next round.** Fetch the queue and verify coordinator recovery, C15 publication, T1 signature routing, Writer review and the A/A preflight card. Reconcile the Compute journal, D.3a watcher and scheduler IDs before any later submission.
+
+**Decided alone.** Used isolated writable Git metadata after the assigned worktree's shared `FETCH_HEAD` refused writes. Preserved the existing G.5 edits and used `local-report-20261204-round-compute-62` for the report. Verification this round covered refs, ancestry, published hashes and C15 manifests. The cited tests and independent reviews belong to prior delivered units. Zero code changes, new evidence STOPs, job submissions or protected payload reads this round.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/9ba7dd8546ec5637ffbbb32803c85be900113648/STATE.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/d433925106feaac2a868d26937cf78002fc7f068/reports/20261204-62-round.md
+[writer]: https://github.com/dowlingwong/Agent_paper_B/blob/b1c0fd19255fb64634218d997a09305851019b16/reports/20261204-writer-round-compute-62-d4339251.md
+[house]: https://github.com/dowlingwong/Agent_paper_B/blob/055d2601e0945ed3bc337d32212c4d6821045825/docs/r1/reviews/HOUSEPRICE_CPUSET_CHECK_REVIEW_20261128_RECHECK.md
+[c15]: https://github.com/dowlingwong/Agent_paper_B/blob/c2ac2d4c75e8a40a021039e6d88cdc523a0220fb/docs/r1/reviews/G5_P11_C15_REHEARSAL_COVERAGE_REVIEW_20261204.md
