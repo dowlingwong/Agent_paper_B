@@ -17,7 +17,7 @@ were released. No A/A output, scratch or sealed root exists.
 
 | Evidence | SHA-256 |
 | --- | --- |
-| [Compute record](RECORD.md) | `99ed338ca65e08615eb1e9b727ec733c1202fe7c625f2f3eee5fb536b71f7512` |
+| [Compute record](RECORD.md) | `49b42cd486b72780e106feea8dab0f0e943c036b0794bfc38cf9f770fc9e3631` |
 | [Attempt-2 manifest](attempt-2/SHA256SUMS) (32 files) | `c67ee8bdb2aeeb9badab17f5e56363fc674ead0fd995ecf1ec2f464e00a50300` |
 | [Attempt-2 result](attempt-2/captures/RESULT.json) | `06ca5033eb042f2a8ce4220f0207167f2cef9739b16e14f95f845ee82c1bdcf6` |
 | [Ready admission](attempt-2/captures/admission_ready.json) | `ee6a09beed92346808e01f93566e8708be191bfec0da5ebb47a3ece337fa9a13` |
