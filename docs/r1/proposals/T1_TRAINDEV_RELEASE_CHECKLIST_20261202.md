@@ -1,20 +1,21 @@
-# T1 train/dev release readiness — 3 December 2026
+# T1 train/dev release readiness — 4 December 2026
 
-Updated by `local/20261203-02` at published base `e62be027a32dc8a831db056be54c2dfec6821793`,
-coordinator queue `b6f1c38cd8b99a90491a1f49499390d1f1d25add` and Compute report tip
-`9eb089a1983371c76ffe868d5c8cefbd01434f8a`. This is a label-free snapshot and an unsigned decision-cell template. The
-[release procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md) pins the five signed note/spec pairs. The main launch uses signed split v1. The addenda
+Updated by `local/20261204-01` at published base `055d2601e0945ed3bc337d32212c4d6821045825`,
+coordinator queue `9ba7dd8546ec5637ffbbb32803c85be900113648` and Compute report tip
+`758518b8e925b2cf57519b3c369d38a3dbe62131`. This is a label-free snapshot and an
+unsigned decision-cell template. The [release procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md)
+pins the five signed note/spec pairs. The main launch uses signed split v1. The addenda
 and release use signed split v2.
 
 In C15, verify that v2 preserves the assignments for the eight original main nodes. The
 split records all signed assignments. Seven sealed main nodes and Titanic supply the eight-node
-primary table. Forest Cover can supply one descriptive 1GC sibling after a verified clean node
-seal. Node 8, MetaMaze and ETTh1 are excluded by their recorded STOPs.
+primary table. The recorded STOPs exclude node 8, MetaMaze, ETTh1 and Forest Cover.
+The 1GC record reports both node STOPs.
 
 Compute verified the seven main node receipts and 29 attempt checksums in the
 [receipt ledger][main-seals]. Node 8 and the main run have separately reported
 STOP and seal digests. The addendum records below distinguish node receipts from
-the pending run-level checks. All listed digests are SHA-256.
+the four independently reviewed run-final receipts. All listed digests are SHA-256.
 
 | Item | Current record (commit or SHA-256) | Missing | Owner | Release condition |
 | --- | --- | --- | --- | --- |
@@ -26,41 +27,63 @@ the pending run-level checks. All listed digests are SHA-256.
 | `mlgym_fmnist` | Sealed; node receipt `b9be63cc99f5a6f07438c77194c9303b9bc913576181f7fb5c7121ce8e92af8b`; 4 verified attempts. [Ledger][main-seals] | Carry the verified metadata into the exact package | Local / reviewer | Bind node seal and attempt ledger. |
 | `mlgym_houseprice` | Sealed; node receipt `65ad36969553e4532a34911c38ba4ca6a75e195649713dc4f71507b418264b59`; 4 verified attempts. [Ledger][main-seals] | Carry the verified metadata into the exact package; include S13 disclosure | Local / reviewer | Bind node seal and attempt ledger. |
 | Main 8 · `autoresearch_fixedtokens` | **STOP on record**. STOP 3 (9/80 < 0.25), STOP 9 (6 audited groups, projecting 18 outside [100, 200]); sealed `wave_checks_wave1.json` `7cbaa1d58a2ff7f4e26937ca80591a59f943115739e0079420d7b625f2e9de0a`, node receipt `f76ca62730254325dd5d580b28ee9df83f007bc5df410407a1649893d4e2625e`. [STOP record][stop] | Carry STOP and prior exposure disclosure into the release package | Compute / Local / Writer | R1-G5-NODE8-EXCLUDED: zero node-8 labels, assemble no node-8 rows, no wave 2 or rerun. |
-| Addendum 1 · `mlgym_titanic` (primary) | Sealed at 02:48:11Z. Node receipt `ba43c0084aba6ec2528f08f173f99cc66b233c21d14d3f15682cf699186c2080`; seven verified attempts with K = 10. [Ledger][titanic] | Carry the reviewed node seal and attempt ledger into the exact package; supply run-level checks below | Compute / Local / reviewer | Include Titanic in the primary MLGym table. |
+| Addendum 1 · `mlgym_titanic` (primary) | Sealed at 02:48:11Z. Node receipt `ba43c0084aba6ec2528f08f173f99cc66b233c21d14d3f15682cf699186c2080`; seven verified attempts with K = 10. [Ledger][titanic] | Bind the reviewed node and run seals and seven attempts | Compute / Local / reviewer | Include Titanic in the primary MLGym table. |
 | Addendum 2 · `mlgym_metamaze` (primary route at launch) | **Timing STOP on record** in `campaigns-wave1/attempt-1` under R1-G1B-TIMEOUT. Attempt receipt `57eebb7185f1179d6b038401453545a3659be53da781e8a5d1c3fce9b9e0ebe2`; node receipt `97c26b1eb3310720a31eef4e13fb72d91733ecfa66c49420053a9bfb94fde7a6`. [STOP record][metamaze] | Carry the STOP into the release package, amendment and manuscript | Compute / Local / Writer | R1-G5-METAMAZE-EXCLUDED: no audits, labels, rerun, wave 2 or re-basing. |
 | Addendum 3 · `gc7rc_etth1` (descriptive 1GC route at launch) | **G5-DIV A node STOP on record**. Sealed wave-2 checks `4ffaae55d99c07e9b1d74f9d086a1c137d0758a35d290bd009b58ca82f1bb6fd` record E5 divergence above 0.2 (39/132). Node receipt `7bbc159e974a7177908b94b9f4f99247c9543777bea42389e71b8c5fbfacac1c`; four verified attempts. Its helper status reads `wave 2 checked`. [STOP and ledger][etth1] | Carry the signed-rule STOP into the release package, amendment and manuscript | Compute / Local / Writer | Exclude ETTh1 from assembly and release. Its artifacts stay sealed; no rerun. |
-| Addendum 4 · `gc7rc_forestcover` (descriptive 1GC, pending) | `c3_t1_labels_20261128_addendum_4`, `campaigns-wave1/attempt-1`, launch base `f96069d0`. Last reported runner PID `2027032` and proposer PID `3736190`. [Compute round][compute] | Reviewed node and run seals and attempt ledger | Compute / reviewer | Admit as the sole descriptive sibling only after it seals without a node STOP. Resolve any uncovered STOP before finalizing the release package. |
-| Run seals, K lock and proposer/remote final | Main run sealed at 06:53:32Z, receipt `198330e5fab74d9c55331bec7c515de2fff02239c9dede71199d8947ed4715a4`. [STOP and seal record][stop] | Four addendum run receipt digests and evidence of K = 10, closed server spans and settled remote claims for each applicable run | Compute | Verify each run via the signed sealing procedure. Record verification and review of the run-level metadata separately from node seals. Any further uncovered STOP requires disposition before final roster review. |
+| Addendum 4 · `gc7rc_forestcover` (descriptive 1GC route at launch) | **Timing STOP on record** in `campaigns-wave1/attempt-1` under R1-G1B-TIMEOUT. Attempt receipt `0a37a110797eee2831175e96875f9d5f86e9f6ea18dc32e00f5800847d00edbe`; node receipt `2d38e782f7a86447eabb554fc3812746dc3df102cc2ed103d7d12472e1ff118c`. [STOP record][forest] | Carry the STOP into the release package, amendment and manuscript | Local / Writer | R1-G5-FORESTCOVER-EXCLUDED: no audits, labels, rerun, wave 2, re-basing or descriptive value. |
+| Run seals, K lock and proposer/remote final | Main run sealed at 06:53:32Z, receipt `198330e5fab74d9c55331bec7c515de2fff02239c9dede71199d8947ed4715a4`. [Main seal][stop] · [Four verified addenda][run-final] | Bind the run-final ledger below | Local / reviewer | K = 10 recorded. Addenda 1 and 3 have a K lock. Addenda 2 and 4 stopped before audits and record K in the attempt; all six server spans have stop records and no remote claims are open. |
 | S13 admission and disclosure | R1-G5-S13-DISPOSITION option A; reviewed [audit](../reports/g5_s13_locks_20261201/RECORD.md) SHA-256 `4055562323ad23975e8eb5fbbc891ea5bc207cfd8aeb927430baa9c6281ba4a3` | Include deviation in the seal and release records and carry subsequent per-job lease records | Compute / Local / Writer | Admit the 28 named attempts, including houseprice campaigns-wave2, with disclosed CPU lease omission. Record operator CPU-lease holder PIDs on subsequent main TASL-2 jobs and job-holder PIDs for addenda. Carry the disclosure into the paper. |
 | Node-8 exposure disclosure | R1-G5-NODE8-EXCLUDED (3)–(4) | Include the disclosure in the seal record, release record and paper deviations table | Compute / Local / Writer | Record premature exposure of one node-8 audit value (label seed 7001), subsequent redaction and metadata-only monitoring. The exposed value enters no label table. |
 | P11 C15 · existing pre-run coverage | Signed main note P11 and [accepted two-host matrix](../reports/g5_p11_engineering_20261128_rerun/G5_P11_ENGINEERING_RERUN_20261128.md) `37cc4014edce94650205cce3ab2bace72f34d06ae72ff9839202d47029d591cc`; review `a6f8e66706e3ba0b9d232166b80fddc7c401c329bcb1eef461654da9ac02f30f`. Engineering release negative control refused before evidence. | Pre-use assembly and release coverage below | Compute / tier-E reviewer | Carry pre-run coverage scoped to seal paths, span, noise pre-check and reviewed D6 copies. |
-| P11 C15 · assembly before first use | R1-G5-P11; pre-run matrix leaves assembly pending | Accepted coverage at the exact candidate assembly path, including main Gaussian and Student-t, Titanic Gaussian, the conditional Forest Cover Gaussian sibling, and refusal to assemble any excluded node | Compute / tier-E reviewer; coordinator and author if disposition needed | Before any label assembly, verify seal, split, law and routing checks on the final roster and confirm all three STOP exclusions. Use an authorized synthetic or label-free rehearsal. Obtain an author disposition if that cannot satisfy the signed condition. |
-| P11 C15 · release before author row | R1-G5-P11; engineering negative control covers a refusal path | Accepted coverage of the exact roster, eight-node primary train/dev release, integrity-only verification of the Forest Cover sibling if admitted, and refusal to release test and evaluation data | Compute / tier-E reviewer; coordinator and author if disposition needed | Before publishing the T1 release row, record artifacts, inputs, digests and review verdict, including absence of labels from all three STOPped nodes. Use an authorized synthetic or label-free rehearsal, escalating as for assembly. |
-| REL-T1-G1B copies | Seven-node and expansion copies pinned in the [procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#published-inputs) | Include verified mappings and source links in exact package | Local / reviewer | Bind the published `summary.json` digest per admitted node, verify linked D6 copies, and record D21 as a verdict. The three excluded nodes have no summary binding in the release row. |
+| P11 C15 · assembly before first use | Both lanes PASS under R1-G5-P11-C15-REHEARSAL. Main Gaussian and Student-t, Titanic Gaussian and the final eight-node roster; label-free lane excludes all four STOPped nodes. [Execution][c15] | Separate tier-E coverage acceptance | Coordinator / tier-E reviewer | Verify the exact candidate paths, coverage artifacts and before-open canary before any label assembly. |
+| P11 C15 · release before author row | Synthetic train/dev writes only the receipt and train/dev block. Test assembly and test release refuse before payload open. [Execution][c15] | Separate tier-E coverage acceptance and exact-package review, including the [production reader boundary](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#sealed-reader-boundary-for-the-signing-batch) | Coordinator / tier-E reviewer | Bind accepted coverage, and settle authority for the scoped in-reader evaluation validation before production. |
+| REL-T1-G1B copies | Seven-node and expansion copies pinned in the [procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#published-inputs) | Include verified mappings and source links in exact package | Local / reviewer | Bind the published `summary.json` digest per admitted node, verify linked D6 copies, and record D21 as a verdict. The four excluded nodes have no summary binding in the release row. |
 | Tail-law amendment | [Current unsigned draft](G5_TAILS_PREREG_AMENDMENT_DRAFT_20261130.md) for this roster. R1-G5-TAILS and R1-G5-TAILS-EXPANSION supply all included node laws. | Exact frozen amendment and digest, plus `R1-G5-TAILS-PREREG-AMEND` | Local / tier-E reviewer / author / coordinator | Carry the exact digest bindings in the amendment draft's resolver key block. All eight current consumer files match implementation `8af98215ef10558d3aef944ba84ffe71ff260fa3`. Bind the original preregistration and original builder, and verify gate v3.1. The final signature fields determine the amendment digest used by the release row. |
 | Split, original preregistration and release implementation | P3 v2 `4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a`; PRE-SPLIT amendment `970d3e45b5177f0d9f6668e9495905e1878a4ffa8eab3d73c4df6b9292a3bea7`; original preregistration `aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5`; release executable `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993` at `8af98215`. | Resolver checks on the final publication snapshot | Local / coordinator / Compute | Verify exact bytes, code ancestry, D8 guard and the split-v2 roster again at publication and preflight. |
 | Train/dev author row | Candidate below, for PLAN §10 `R1-T1-LABELS-UNSEAL` | Frozen tail-amendment digest, verified seals and C15 receipts, exact-package review and author signature | Local / tier-E reviewer / author / coordinator | Fill the remaining digest slot only after final amendment bytes exist, reconcile against reviewed seals and publish the exact reviewed decision cell after signature. |
-| Train/dev execution and receipt | [Post-publication procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#tasl-2-command-sequence-after-publication) | Assembly, build, completion and release receipt digests | Compute / Local / tier-E reviewer / coordinator | After publication and preflight, publish the reviewed metadata-only receipt. Bind original preregistration, final tails amendment, gate and builder, split, G.1b copies, input, completion, build and integrity checks, and train/dev output. Require zero released evaluation rows and retain the Forest Cover sibling build/completion hashes if admitted. The receipt is the A3/P.4 phase-2 handoff. |
+| Train/dev execution and receipt | [Post-publication procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#tasl-2-command-sequence-after-publication) | Assembly, build, completion and release receipt digests | Compute / Local / tier-E reviewer / coordinator | After publication and preflight, publish the reviewed metadata-only receipt. Bind original preregistration, final tails amendment, gate and builder, split, G.1b copies, input, completion, build and integrity checks, and train/dev output. Require zero released evaluation rows. The receipt is the A3/P.4 phase-2 handoff. |
 
 Student-t with ν = 5 applies to `mlab_ogbn_arxiv` and
-`mlgym_breakout_minatar`. The six other primary nodes and Forest Cover,
-if admitted, use Gaussian. The authorized matched scale is
+`mlgym_breakout_minatar`. The six other primary nodes use Gaussian. The authorized matched scale is
 `s * sqrt((nu - 2) / nu)`. The amendment's frozen key block pins code and
 preregistration. Seal, coverage, assembly and release digests belong in
 the release evidence package at their respective steps.
 
+## Addendum run-final bindings
+
+| Addendum | Run receipt SHA-256 |
+| --- | --- |
+| 1 · Titanic | `0608e89646fb8a65d67d4b58e61d86b33c9801c883105833eb972e60f09bd1e0` |
+| 2 · MetaMaze | `795494f3f009e709ad14be0a28756a5ed6b10d7c28024315a27a850073e849c5` |
+| 3 · ETTh1 | `9c3518218866ed05475f28427d92901f9b940a8194bd8bec08e028c26354a79b` |
+| 4 · Forest Cover | `bf828e0c73b8bd4a6507119274fc05453f8a16ae2e9accfe8e7b8de707febabe` |
+
+The [run-final ledger][run-final] binds the run receipts to the node receipts,
+attempts, K and proposer/remote checks, including the pre-audit timing STOPs.
+
+## C15 rehearsal record pending coverage acceptance
+
+| Binding | SHA-256 |
+| --- | --- |
+| Reviewed SPEC | `b18c552b9b239ecacc7614440e01fc4f63848d247b40699ef93ba05d593f81fe` |
+| Compute execution record | `887d14e4f2ae50fe1c03a2e75ac1ceb6f5bcd9a0d85dda208a69b2ce03aa87b4` |
+| Compute artifact manifest | `a6d694d11dcefa7fbb617a229018f0a042f064611c3a93aebb4adf134b2cd886` |
+| Synthetic trace | `ba31d514f1a79c4f4a8d9d4fed1b770700e020bf9eff909833b9e99740b96d51` |
+| Label-free roster trace | `f4c982979195412c6ede95dd958d95bfb2cf6a805ea49ecf547460052abd67cb` |
+
+All hashes above are from the [Compute execution report][c15]. Bind the
+accepted coverage review commit and digest before sending the signing batch.
+
 ## Unsigned train/dev decision-cell template
 
-The template assumes that Forest Cover passes its remaining checks and seals cleanly.
-After the final roster and frozen amendment digest are verified, re-render with
-`r1.c3.release.row_text("T1", "traindev", ...)` before exact-package review and
-signature. If a STOP disposition excludes Forest Cover, render only the eight
-primary bindings. Preserve the full sorted map for the exact parser. Titanic
-enters the primary MLGym suite under split v2.
+Use the closed eight-node map below. After the final frozen amendment digest
+exists, render the row with `r1.c3.release.row_text("T1", "traindev", ...)` and
+obtain the exact-byte re-check before signature. Titanic enters the primary MLGym
+suite under split v2.
 
 <!-- DECISION -->
 ```text
-Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md`, sha256 `aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5`) and the G.5 tail-law amendment (`docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md`, sha256 `<FROZEN_TAIL_AMENDMENT_SHA256>`): the train and dev label blocks of the G.5 T1 tables, with the T1 nodes' G.1b noise summaries `gc7rc_forestcover`: `docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json` (sha256 `67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10`); `mlab_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_imdb`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_ogbn_arxiv`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_breakout_minatar`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_fmnist`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_houseprice`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_titanic`: `docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json` (sha256 `67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10`), partitioned by the P3 split file (sha256 `4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a`) with the release step `r1/c3/release.py` @ `8af98215ef10558d3aef944ba84ffe71ff260fa3`. No test label and no evaluation value is released by this row.
+Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md`, sha256 `aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5`) and the G.5 tail-law amendment (`docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md`, sha256 `<FROZEN_TAIL_AMENDMENT_SHA256>`): the train and dev label blocks of the G.5 T1 tables, with the T1 nodes' G.1b noise summaries `mlab_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_imdb`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_ogbn_arxiv`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_breakout_minatar`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_fmnist`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_houseprice`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_titanic`: `docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json` (sha256 `67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10`), partitioned by the P3 split file (sha256 `4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a`) with the release step `r1/c3/release.py` @ `8af98215ef10558d3aef944ba84ffe71ff260fa3`. No test label and no evaluation value is released by this row.
 ```
 
 [main-seals]: ../reports/g5_t1_release_inputs_20261202/RECORD.md
@@ -68,4 +91,6 @@ Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`docs/
 [titanic]: ../reports/g5_t1_release_inputs_addendum_1_20261203/RECORD.md
 [metamaze]: https://github.com/dowlingwong/Agent_paper_B/blob/25bb569d3146848467de6f59f851700889039199/reports/20261203-06-round.md#finished-deliverable--metamaze-addendum-2-stop-and-node-seal
 [etth1]: ../reports/g5_t1_release_inputs_addendum_3_20261203/RECORD.md
-[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/9eb089a1983371c76ffe868d5c8cefbd01434f8a/reports/20261203-17-round.md
+[forest]: ../reports/g5_t1_release_inputs_addendum_4_20261203/RECORD.md
+[run-final]: ../reports/g5_addenda_run_final_20261203/RECORD.md
+[c15]: https://github.com/dowlingwong/Agent_paper_B/blob/758518b8e925b2cf57519b3c369d38a3dbe62131/reports/20261204-36-c15-rehearsal.md

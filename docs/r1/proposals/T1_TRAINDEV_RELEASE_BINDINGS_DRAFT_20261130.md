@@ -1,42 +1,42 @@
 # T1 train/dev release bindings and receipt procedure
 
-**Approved: false.** Updated by `local/20261203-02` at published base
-`e62be027a32dc8a831db056be54c2dfec6821793`. This procedure supersedes the
+**Approved: false.** Updated by `local/20261204-01` at published base
+`055d2601e0945ed3bc337d32212c4d6821045825`. This procedure supersedes the
 train/dev instructions in the [23 November draft](T1_RELEASE_ROWS_DRAFT_20261123.md).
 The signed PRE-STAGE A, REL-T1-G1B with D6, R1-G5-S9, R1-STEP-ORDER and the signed
-G.5 authorizations govern the release, including R1-G5-NODE8-EXCLUDED, R1-G5-METAMAZE-EXCLUDED and ETTh1's signed-rule G5-DIV A node STOP.
+G.5 authorizations govern the release. R1-G5-FORESTCOVER-EXCLUDED closes the roster at the seven
+sealed main nodes and Titanic.
 
 ## Publication checklist
 
 1. **Compute** verifies the run, node and attempt seals of the signed main G.5
    run and each admitted addendum, including registered remote audits and the K
    lock. The [release checklist](T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md) binds
-   the available receipts and tracks the pending run-level records. Record the three
+   the reviewed run-level receipts and tracks release conditions. Record the four
    STOPs and the node-8 exposure. Preserve the sealed records for
    `autoresearch_fixedtokens` (STOP 3 and STOP 9), `mlgym_metamaze`
-   (wave-1 timing STOP), and `gc7rc_etth1` (wave-2 G5-DIV A).
+   (wave-1 timing STOP), `gc7rc_etth1` (wave-2 G5-DIV A), and `gc7rc_forestcover` (wave-1 timing STOP).
    Those nodes contribute zero labels. Carry R1-G5-S13-DISPOSITION into the seal
    and release records, including the admission of the 28 named attempts with
    the CPU-lease omission. Include these disclosures in the paper's deviations table.
 2. **Local** verifies the published REL-T1-G1B copies against the spec and the
    assembly→runs hash links. Seven main nodes and Titanic supply the primary
-   roster. Forest Cover supplies the only descriptive 1GC sibling if it has a
-   verified clean node seal. The signed K and audit-seed rules apply to the
+   roster. The signed K and audit-seed rules apply to the
    admitted runs. Record D21 in the funnel under R1-T1-D21-SCOPE.
 3. **Compute and tier-E reviewer** close the two outstanding P11 C15 checks on
    the exact release path. R1-G5-P11 requires the assembly part before the first
    label assembly and the release part before the T1 release row. Cover the
-   final roster and verify absence of the three excluded nodes. The signed
-   G.5 note records pre-run C15 coverage only. Attach accepted C15 evidence
-   and its hashes before those deadlines. Use only an authorized label-free or
-   synthetic rehearsal for pre-use checks. If the existing authority cannot
-   establish that rehearsal satisfies signed C15, keep release pending and ask
-   the coordinator to obtain the author's disposition before publication.
+   final roster and verify absence of the four excluded nodes. R1-G5-P11-C15-REHEARSAL
+   authorizes the synthetic and label-free metadata lanes. Compute reported both
+   lanes PASS at `42d8a93ef19f475b801b691cd348a3ee5439b1fc`. Attach the
+   separately accepted coverage review and its hashes before the release row.
 4. **Author and coordinator** publish the independently reviewed
    [tail-law amendment](G5_TAILS_PREREG_AMENDMENT_DRAFT_20261130.md) and its exact
    `R1-G5-TAILS-PREREG-AMEND` author row. Local fills the frozen amendment digest in
-   the release sentence below, reconciles the roster with reviewed seals and signed
-   STOP dispositions, and gets tier-E review on the exact release package. The
+   the release sentence below and gets a tier-E re-check of the final bytes, including
+   the authority for the sealed-reader boundary described below. Take both entries
+   to the author in one batch after C15 coverage acceptance. The coordinator can
+   prepare the final amendment bytes and their digest for that batch. The
    author approves that sentence and the coordinator publishes it as the sole
    `R1-T1-LABELS-UNSEAL` decision cell in a dated author table in PLAN §10.
    The test release is a separate post-freeze author decision.
@@ -74,15 +74,13 @@ Re-check all exact pins if the executable paths change before publication.
 
 ## Exact candidate author decision cell
 
-This template represents the expected nine bindings if Forest Cover seals cleanly.
-Render with `release.row_text("T1", "traindev", ...)` using the frozen tail
-amendment digest and the exact reviewed map. If a STOP disposition excludes
-Forest Cover, render the eight primary bindings alone. Use standard single spaces
-and include no trailing material in the decision cell.
+The eight bindings below are the final roster. Render with
+`release.row_text("T1", "traindev", ...)` using the final frozen amendment digest.
+Use standard single spaces and include no trailing material in the decision cell.
 
 <!-- DECISION -->
 ```text
-Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md`, sha256 `aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5`) and the G.5 tail-law amendment (`docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md`, sha256 `<FROZEN_TAIL_AMENDMENT_SHA256>`): the train and dev label blocks of the G.5 T1 tables, with the T1 nodes' G.1b noise summaries `gc7rc_forestcover`: `docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json` (sha256 `67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10`); `mlab_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_imdb`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_ogbn_arxiv`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_breakout_minatar`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_fmnist`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_houseprice`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_titanic`: `docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json` (sha256 `67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10`), partitioned by the P3 split file (sha256 `4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a`) with the release step `r1/c3/release.py` @ `8af98215ef10558d3aef944ba84ffe71ff260fa3`. No test label and no evaluation value is released by this row.
+Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md`, sha256 `aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5`) and the G.5 tail-law amendment (`docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md`, sha256 `<FROZEN_TAIL_AMENDMENT_SHA256>`): the train and dev label blocks of the G.5 T1 tables, with the T1 nodes' G.1b noise summaries `mlab_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_imdb`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlab_ogbn_arxiv`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_breakout_minatar`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_cifar10`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_fmnist`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_houseprice`: `docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json` (sha256 `945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67`); `mlgym_titanic`: `docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json` (sha256 `67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10`), partitioned by the P3 split file (sha256 `4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a`) with the release step `r1/c3/release.py` @ `8af98215ef10558d3aef944ba84ffe71ff260fa3`. No test label and no evaluation value is released by this row.
 ```
 
 ## TASL-2 command sequence after publication
@@ -93,11 +91,9 @@ the jobs. The release checkout reads their seals with the current authority and
 the reviewed runnable tree. Set `PAPER` to that checkout, `PY` to the absolute
 path of the attested interpreter, and `T1_RELEASE_WORK` to a fresh private
 directory path outside all sealed roots. Record the interpreter path, version and
-package freeze SHA-256. Run both blocks in the same Bash shell. This sequence
-assumes Forest Cover has a verified clean node seal and the reviewed row names
-it. If a STOP disposition excludes Forest Cover, omit it from the preflight
-`expected_nodes` set and the assembly addendum arguments. Obtain tier-E
-review of the exact eight-node procedure before handoff.
+package freeze SHA-256. Run both blocks in the same Bash shell after the
+coordinator confirms the accepted C15 coverage, exact package review and published
+authority for the operation.
 
 ```bash
 set -euo pipefail
@@ -135,9 +131,9 @@ import g5_assemble
 import g5_tasl as g5
 
 main_nodes = set(p3_split.T1_NODES_V1) - {g5.AR}
-expected_nodes = main_nodes | {"mlgym_titanic", "gc7rc_forestcover"}
+expected_nodes = main_nodes | {"mlgym_titanic"}
 if set(row["g1b_summaries"]) != expected_nodes:
-    raise SystemExit("STOP: the train/dev row differs from the expected roster with Forest Cover")
+    raise SystemExit("STOP: the train/dev row differs from the closed eight-node roster")
 spec_path = g5_assemble.S.REPO_ROOT / g5_assemble.SPEC_REL
 spec = g5.load_spec(spec_path)
 g5.check_seven_copy(spec, g5.G._read_main)
@@ -159,7 +155,6 @@ mkdir -m 700 "$T1_RELEASE_WORK"
 "$PY" -B sweep2/t1_tasl/g5_tasl.py assemble "$spec" --stage traindev \
   --note docs/r1/authorizations/c3_t1_labels_20261128.md \
   --addendum-spec sweep2/t1_tasl/g5_tasl_addendum_mlgym_titanic_20261128.json \
-  --addendum-spec sweep2/t1_tasl/g5_tasl_addendum_gc7rc_forestcover_20261128.json \
   --table "$T1_RELEASE_WORK/table" --evidence "$T1_RELEASE_WORK/evidence"
 "$PY" -B -m r1.c3.release --stage traindev --source g5 \
   --table "$T1_RELEASE_WORK/table" --audit "$T1_RELEASE_WORK/evidence" \
@@ -169,19 +164,34 @@ sha256sum "$T1_RELEASE_WORK/release/g5/traindev/RECEIPT.json"
 
 A failed check is a STOP. Keep the output tree and escalate.
 
+## Sealed-reader boundary for the signing batch
+
+The current production reader opens the sealed chunk's mixed
+`out/audit/rows.jsonl` after the train/dev purpose lock and seal verification.
+Inside `g5_seal.reduce_rows` it validates the planned rows and checks finite numeric
+values on all `ok` rows, including evaluation-seed rows, then drops the evaluation
+rows before returning to assembly. The same reduction runs during release integrity
+re-derivation. Evaluation outcomes stay inside that reader. The train/dev procedure
+produces zero evaluation rows and leaves the later test release behind its own lock.
+
+Ask the tier-E reviewer to verify this exact boundary against the signed G.5 note,
+whose `t1_table_readings` says every evaluation value stays locked until test release.
+The C15 synthetic rehearsal and its output count establish containment, which is
+distinct from authority to validate protected production rows. The coordinator
+includes the exact internal-validation scope in the signing batch if a separate
+author entry is needed. If authority remains unresolved, hold production assembly
+and release for an author disposition before opening a sealed chunk.
+
 ## Outputs and receipt
 
-- The eight-node primary table includes Titanic as MLGym. Forest Cover, if
-  admitted, supplies separate 1GC artifacts under `table/extra_tasks/gc7rc_forestcover`
-  and `evidence/extra_tasks/gc7rc_forestcover`. The primary integrity check
-  re-derives any sibling artifacts along with the primary assembly. The release
-  receipt covers only primary train/dev labels partitioned by P3 v2. Keep any
-  1GC label block protected.
+- The eight-node primary table includes Titanic as MLGym. The release receipt
+  covers only primary train/dev labels partitioned by P3 v2. The 1GC record
+  contains the ETTh1 and Forest Cover STOPs and no descriptive outcome from either.
 - The private intermediate `evidence/label_block.jsonl` holds label-seed values
-  for all named primary instances including test. Its sibling 1GC label blocks
-  likewise stay private. Use the reviewed integrity context to compare them.
-  Do not open or copy any raw block, test label or evaluation value. The
-  train/dev stage writes no evaluation block. The proposals table contains the
+  for all named primary instances including test. Only the access-logged assembly
+  and release integrity code may handle the protected intermediate. Operators use
+  the metadata receipt and preserve the private paths. The train/dev stage writes
+  no evaluation block. The proposals table contains the
   authorized campaign values and features, including test-instance features.
 - Review the receipt's `row_id`, `decision_sha256`, stage, source, tier,
   implementation and published commits, original preregistration and amendment
@@ -191,10 +201,9 @@ A failed check is a STOP. Keep the output tree and escalate.
   `inputs.proposals_sha256`, the protected label-block hash from the receipt, the
   sole output `label_block.traindev.jsonl` SHA-256 and the receipt's own SHA-256.
   Validate counts from the receipt, including released rows equal to train plus
-  dev and zero evaluation rows. Record the seal inputs from the first step and, if Forest Cover is admitted,
-  its integrity-verified sibling build and completion digests.
-  Verify that the primary build contains exactly the eight supplied nodes. Record
-  all three STOPs, the node-8 exposure and the S13 deviation in the receipt's
+  dev and zero evaluation rows. Record the seal inputs from the first step and
+  verify that the build contains exactly the eight supplied nodes with no descriptive
+  sibling. Record all four STOPs, the node-8 exposure and the S13 deviation in the receipt's
   accompanying metadata ledger.
 - The signed split's T1 roster is a catalog of assignments. G.5 assembly
   selects nodes from the row's summary map, and P.4 phase 2 checks its table
