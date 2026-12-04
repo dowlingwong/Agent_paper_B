@@ -1,13 +1,15 @@
-# STOP — T1 train/dev release (compute/20261204-03), r3
+# STOP — T1 train/dev release (compute/20261204-03), r4
 
 **Result: STOP at the published assembly's node-spec check; no release output and no
-sealed outcome decoded, returned or released.** The assembly refused for every
-roster node because it compares the **raw Git blob** SHA-256 with a signed
-**canonical YAML** digest. All eight release nodes (and the excluded AR control)
-reproduce the signed value under the harness's canonical digest. This r3 corrects
-the root-cause and sealed-access wording of r1/r2 after the independent desk
-review (`local-20261204-39`, CHANGES REQUIRED); it does not change the refusal, the
-package or the attempt.
+sealed outcome decoded, returned or released.** The assembly stopped at the first
+roster node, `mlab_cifar10`; the read-only full check reproduces the same mismatch
+for all eight release nodes and the excluded AR control. It compares the **raw Git
+blob** SHA-256 with a signed **canonical YAML** digest, and all eight release nodes
+reproduce the signed value under the canonical digest. R3 corrected the
+root-cause and sealed-access wording of r1/r2 after the independent desk review
+(`local-20261204-39`, CHANGES REQUIRED); **r4 applies the three precision minors of
+the r3 review** (`compute-20261204-03-t1-release-review-r3`). Neither version
+changes the refusal, the package or the attempt.
 
 | Item | Value |
 |---|---|
@@ -126,12 +128,18 @@ metric = node_metric(spec, node, git=git)      # <-- stops here
 data   = read_node(spec, node, inputs, tree, stage, purpose_head=purpose_head)
 ```
 
-`sealed_node()` calls `verify_sealed()` on the run root and the addendum node.
-`g5_seal.verify_sealed()` hashes every non-receipt regular file in each sealed
-directory, including the campaign `out.tar` archives. Those archive bytes were
-therefore read and hashed **before** the refusal. The refusal occurs before
-`read_node()`, which is the outcome reader; it did not decode, return, print or
-publish a campaign or audit outcome.
+`derive()` first calls `sealed_run_checks()`, which verifies the sealed run
+directory `_run`. For the first sorted roster node (`mlab_cifar10`),
+`sealed_node()` verifies `root/_node`, and `_one_attempt()` verifies each
+campaign/audit attempt directory. `g5_seal.verify_sealed()` hashes every
+non-receipt regular file in each verified directory, including the campaign
+`out.tar` archives. Because `derive()` stops at that first node, only
+`mlab_cifar10`'s verified attempt archives were hashed before the STOP; no other
+roster node's archives were touched. `_one_attempt()` also loads each attempt's
+`job_record.json` and inspects its `stop`/`stop_class`; the verified first-node
+attempts contained no stopped sibling, and no STOP text was printed or published.
+The refusal occurs before `read_node()`, which is the outcome reader; it did not
+decode, return, print or publish a campaign or audit outcome.
 
 `runs/c3_t1_labels_20261128/_access_log.jsonl` is unchanged: 14,927 bytes, mtime
 `2026-12-01T18:29`, sha256
@@ -147,8 +155,9 @@ signed reader scope.
 - No table, `evidence/`, `release/`, `label_block.traindev.jsonl` or
   `RECEIPT.json` was written.
 - No sealed outcome was decoded, returned or released; no label, test label,
-  evaluation value, raw log, STOP text or per-split label-kind count was read,
-  printed or published. Seal verification did hash archive bytes (above).
+  evaluation value, raw log, STOP text or per-split label-kind count was decoded,
+  printed or published. Seal verification did hash archive bytes and read
+  `job_record.json` `stop`/`stop_class` fields (above).
 - No scheduler job, no new tmux attempt, no retry, no package edit, no check
   relaxed, no file moved or deleted. The private driver tree is preserved.
 
@@ -192,11 +201,11 @@ the branch tree.
 3. After a corrected package/authorization is published, repeat the metadata
    preflight and the train/dev release in a **new** private attempt directory. The
    current attempt is consumed as a STOP and is not resumed.
-4. Independent review of this r3 record and its evidence is requested before the
-   coordinator publishes the disposition.
+4. Independent review of this r3 record (r4 precision edits) and its evidence is
+   requested before the coordinator publishes the disposition.
 
 **Sanitization.** This record and its captures carry only paths, counts, hashes and
 status. They contain no label, test-label, evaluation, raw-run or split-kind value.
 No sealed outcome was decoded or published.
 
-**Review status:** r3, independent recheck requested.
+**Review status:** r3 review **ACCEPTED WITH MINORS**; r4 applies the three precision minors, delta recheck requested.
