@@ -70,7 +70,7 @@ execution under the worker interpreter is its own interpreter/package probe.
 | Affinity | preflight `0-62`; server `0-62`; watcher `0-62` (`server_cpus_allowed.txt`, `watcher_affinity.txt`) |
 | Load | 1-minute 7.85 at ready, ceiling 64 |
 | Paper B demand | none on deepthought2; the T1 release is still unsigned, so no Paper B job could be delayed |
-| Server window | about 40 s in attempt 2; engineering preflight only, below any GPU-hour reporting threshold |
+| Server window | 10 s in attempt 2 (20:06:21–20:06:31Z); engineering preflight only, below any GPU-hour reporting threshold |
 
 ## 3. Evidence
 
