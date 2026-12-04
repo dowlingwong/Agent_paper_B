@@ -251,9 +251,9 @@ blob digests differ for all nine checked nodes, and the STOP is a representation
 mismatch inside `node_metric()` rather than a provenance defect. The STOP itself,
 the absence of release output, the unchanged access log, and the withdrawal of
 the earlier pin-replacement proposal all hold. The record is accepted with the
-three precision minors above; none changes the STOP disposition or asks the
-coordinator to change a signed pin. A separately reviewed assembly/preflight
-correction remains the right next step.
+two precision minors and the wording note above; none changes the STOP
+disposition or asks the coordinator to change a signed pin. A separately reviewed
+assembly/preflight correction remains the right next step.
 
 ## Reproduction commands
 
