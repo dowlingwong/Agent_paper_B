@@ -4,7 +4,7 @@ Task `local/20261130-02`. Published base `2872041548bc27bfe69e40d4bc27eb10692fe5
 This inventory uses published code, authorization and receipt metadata. It records
 readiness without opening a new label or evaluation partition. The T1 release and
 freeze-wait entries below include the `local/20261204-01` update under
-R1-G5-METAMAZE-EXCLUDED.
+R1-G5-METAMAZE-EXCLUDED and R1-G5-FORESTCOVER-EXCLUDED.
 
 | Step and owner | What is on main | Missing records, execution and decision |
 |---|---|---|

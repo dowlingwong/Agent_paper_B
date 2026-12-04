@@ -175,8 +175,11 @@ Any infrastructure-failure row or non-finite or nonnumeric `ok` value stops
 the operation, including on an evaluation seed. Successful train/dev reduction
 drops evaluation kinds and values and returns only their drop count alongside
 label-seed rows. Release integrity repeats the same validation. The validation
-verdict and drop count can reflect the protected input. Evaluation outcomes
-stay inside the reader and the procedure releases zero evaluation rows.
+verdict and drop count can reflect the protected input. STOP diagnostics can
+identify a run key or quote an invalid outcome-kind field. Keep raw STOP text
+in the protected attempt record and report only sanitized status and metadata.
+Evaluation outcomes stay inside the reader and the procedure releases zero
+evaluation rows.
 
 Ask the tier-E reviewer to verify this exact boundary against the signed G.5 note,
 whose `t1_table_readings` says every evaluation value stays locked until test release.
@@ -190,8 +193,10 @@ sealed chunk is opened.
 > sealed reader to validate the mixed chunk in assembly and integrity
 > re-derivation. This covers the structural checks, rejection of infrastructure
 > rows, and finite numeric checks of successful outcomes for all planned
-> seeds. At train/dev, expose only the validation verdict and drop count for
-> evaluation seeds. Their kinds and values stay in the reader, and no
+> seeds. At train/dev, retain the drop count and the validation verdict. Raw
+> STOP diagnostics may name a run key or include an invalid kind field. Keep
+> that text protected and publish only sanitized metadata. Admitted evaluation
+> kinds and values stay in the reader, and no
 > evaluation block is written. Test labels and evaluation outcomes require
 > their separate test-release row for use outside this boundary.
 
