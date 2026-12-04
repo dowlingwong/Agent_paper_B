@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
 import fcntl
+from itertools import zip_longest
 import json
+import math
 import re
 import signal
 import socket
@@ -59,7 +62,8 @@ def render(paper: Path) -> dict:
 
 
 def bind(paper: Path, raw: bytes) -> dict:
-    if Path(__file__).resolve().parents[3] != paper:
+    if (Path(__file__).resolve().parents[3] != paper
+            or any(Path(module.__file__).resolve().parents[2] != paper for module in (base.audit, features))):
         raise ValueError("A/A runner is not loaded from the executable checkout")
     spec = render(paper)
     if raw != pilot.canonical(spec):
@@ -110,11 +114,14 @@ class GuardedBackends:
                 admission = guard.reserve("manager_calls")
                 guard.calls.append({"trial": trial, "revision": revision, "seed": key,
                                     "prompt_sha256": aa.sha(prompt.encode())})
-                response = actual.propose_next_trial(status, memory, node_spec, revision_feedback=revision_feedback,
-                                                     revision_attempt=revision_attempt)
-                latest = window()
-                if latest["route_generation"] != admission["route_generation"]:
-                    raise base.WindowClosed("A/A proposer route changed after a charged call")
+                try:
+                    response = actual.propose_next_trial(status, memory, node_spec, revision_feedback=revision_feedback,
+                                                         revision_attempt=revision_attempt)
+                except Exception as exc:
+                    if base.transport_lost(exc):
+                        raise base.WindowClosed("A/A transport failed after a charged dispatch") from exc
+                    raise
+                guard.window.check_reply(admission["route_generation"])
                 return response
 
         class Worker(LocalWorker):
@@ -133,9 +140,9 @@ class GuardedBackends:
                              train_seed=seed, split_seed=seed)
 
     def reserve(self, kind):
-        self.window()
+        self.window.ready()
         self.journal.reserve(self.campaign_id, kind)
-        return self.window()
+        return self.window.ready()
 
     def measure_start(self, scratch, out, config, seed, worker):
         if self.start or self.initial_calls or self.initial_runs:
@@ -213,26 +220,35 @@ def _snapshot_binding(path: Path, root: dict, reference_calls: list[dict]):
 
 def compare_suffix(reference_rows, restored_rows, reference_events, restored_events, *, cut):
     """Check record-level parity and the later same-policy E2 action masks."""
+    if reference_rows[:cut-1] != restored_rows[:cut-1]:
+        raise aa.FidelityMismatch(cut, "restored ledger prefix")
     expected, observed = reference_rows[cut-1:], restored_rows[cut-1:]
     if len(expected) != len(observed):
-        raise ValueError(f"A/A suffix coverage differs at trial {cut + min(len(expected), len(observed))}")
+        raise aa.FidelityMismatch(cut + min(len(expected), len(observed)), "suffix coverage")
     for trial, (a, b) in enumerate(zip(expected, observed, strict=True), cut):
         for field in ("trial_id", "budget_index", "decision", "failure_category", "validity_status",
-                      "proposal_summary", "proposal_rationale"):
-            if a[field] != b[field]:
-                raise ValueError(f"A/A trial {trial}: {field} differs")
-        for field in ("current_best_before", "parsed_metrics"):
-            left, right = a[field], b[field]
-            if field == "parsed_metrics":
-                left, right = ({k: aa._binary64(v) for k, v in side.items()} for side in (left, right))
-            elif left is not None and right is not None:
-                left, right = aa._binary64(left), aa._binary64(right)
-            if left != right:
-                raise ValueError(f"A/A trial {trial}: binary64 {field} differs")
-        for field in ("structured_edit", "keep_rule"):
-            if a["extra"].get(field) != b["extra"].get(field):
-                raise ValueError(f"A/A trial {trial}: {field} differs")
-    suffix_ids = {row["trial_id"] for row in expected[1:]}
+                      "proposal_summary", "proposal_rationale", "execution_status", "targeted_files"):
+            if field not in a or field not in b or a[field] != b[field]:
+                raise aa.FidelityMismatch(trial, field)
+        if "parsed_metrics" not in a or "parsed_metrics" not in b:
+            raise aa.FidelityMismatch(trial, "missing parsed metrics")
+        metrics = [_metric_state(row) for row in (a, b)]
+        if metrics[0] != metrics[1]:
+            raise aa.FidelityMismatch(trial, "binary64 parsed_metrics")
+        if "current_best_before" not in a or "current_best_before" not in b:
+            raise aa.FidelityMismatch(trial, "missing incumbent metric")
+        left, right = (row["current_best_before"] for row in (a, b))
+        if left is not None and right is not None:
+            left, right = aa._binary64(left), aa._binary64(right)
+        if left != right:
+            raise aa.FidelityMismatch(trial, "binary64 current_best_before")
+        left, right = (features._row_edit(row) for row in (a, b))
+        if left != right or (a["validity_status"] == "valid" and left is None):
+            raise aa.FidelityMismatch(trial, "structured edit")
+        prior_a, prior_b = (row["extra"].get("keep_rule") for row in (a, b))
+        if prior_a != prior_b or (a["validity_status"] == "valid" and prior_a is None):
+            raise aa.FidelityMismatch(trial, "keep rule")
+    suffix_ids = {row["trial_id"]: row["budget_index"] for row in expected[1:]}
 
     def projection(events):
         selected = []
@@ -241,19 +257,33 @@ def compare_suffix(reference_rows, restored_rows, reference_events, restored_eve
                 continue
             kind, data = e["event_type"], e["payload"]
             if kind == "control_decision":
-                data = {field: data[field] for field in ("epoch", "action", "mask", "llm_calls")}
+                fields = ("epoch", "action", "mask", "llm_calls")
             elif kind == "edit_novelty":
-                data = {field: data[field] for field in ("effective_config_sha256", "active_config_sha256",
-                                                          "config_equals_incumbent", "active_config_equals_incumbent")}
+                fields = ("effective_config_sha256", "active_config_sha256",
+                          "config_equals_incumbent", "active_config_equals_incumbent")
             elif kind == "llm_call":
-                data = {field: data.get(field) for field in ("seed", "parse_ok", "cache_prompt")}
+                fields = ("seed", "parse_ok", "cache_prompt")
             else:
                 continue
-            selected.append((e["trial_id"], kind, data))
+            trial = suffix_ids[e["trial_id"]]
+            if any(field not in data for field in fields):
+                raise aa.FidelityMismatch(trial, f"missing {kind} field")
+            selected.append((trial, kind, {field: data[field] for field in fields}))
         return selected
 
-    if projection(reference_events) != projection(restored_events):
-        raise ValueError("A/A suffix action mask, candidate configuration or proposer-event stream differs")
+    left, right = projection(reference_events), projection(restored_events)
+    for a, b in zip_longest(left, right):
+        if a != b:
+            trial, kind, _ = a or b
+            raise aa.FidelityMismatch(trial, kind)
+
+
+def _metric_state(row):
+    values = row["parsed_metrics"] or {}
+    if row["validity_status"] == "valid":
+        return {key: aa._binary64(value) for key, value in values.items()}
+    return {key: aa._binary64(value) for key, value in values.items()
+            if type(value) in (int, float) and math.isfinite(value)}
 
 
 def replay(paper, spec, root, source, reference_dir, trial, out, scratch, *, window, journal):
@@ -269,7 +299,7 @@ def replay(paper, spec, root, source, reference_dir, trial, out, scratch, *, win
     guard = GuardedBackends(root=root, spec=spec, work=into, artifacts=scratch / "worker",
                             journal=journal, window=window, restored=snapshot.compute_budget_state)
     _, prior = common_prior(paper)
-    window()
+    window.ready()
     try:
         aa.continue_e2(snapshot, into, root=root, manager=guard.manager, worker=guard.worker, source=source,
                        mask=binding["action_mask"], first_action=recorded["decisions"][trial-1]["decision"], prior=prior)
@@ -278,27 +308,28 @@ def replay(paper, spec, root, source, reference_dir, trial, out, scratch, *, win
     base.write_json(out / "prompt_calls.json", guard.calls)
     state = snapshot.compute_budget_state
     if guard.calls != reference_calls[state["llm_calls"]:]:
-        raise ValueError(f"A/A trial {trial}: suffix D26/prompt stream differs")
+        step = next((a or b)["trial"] for a, b in zip_longest(
+            reference_calls[state["llm_calls"]:], guard.calls) if a != b)
+        raise aa.FidelityMismatch(step, "D26 or prompt stream")
     expected_worker = [row["trial"] for row in recorded["decisions"][trial:] if row["candidate_worker_runs"]]
     if guard.workers != expected_worker:
-        raise ValueError(f"A/A trial {trial}: suffix worker charges differ")
+        raise aa.FidelityMismatch(trial, "suffix worker charge sequence")
     calls, runs = state["llm_calls"] + len(guard.calls), state["worker_runs"] + len(guard.workers)
     terminal = "candidate_run_cap" if runs == pilot.W else "manager_call_cap" if calls == pilot.N else None
     if terminal != recorded["charges"]["end"]:
-        raise ValueError(f"A/A trial {trial}: terminal reason differs")
+        raise aa.FidelityMismatch(len(recorded["decisions"]), "terminal reason")
     compare_suffix(features.read_jsonl(reference_dir / "ledger.jsonl"),
                    features.read_jsonl(into / "branch_trials.jsonl"),
                    features.read_jsonl(reference_dir / "events.jsonl"),
                    features.read_jsonl(into / "branch_events.jsonl"), cut=trial)
     terminal_config = json.loads((reference_dir / "terminal_config.json").read_bytes())
     if {name: (into / name).read_text() for name in terminal_config} != terminal_config:
-        raise ValueError(f"A/A trial {trial}: terminal configuration differs")
+        raise aa.FidelityMismatch(len(recorded["decisions"]), "terminal configuration")
     base.write_json(out / "parity.json", {"trial": trial, "verdict": "PASS", "terminal": terminal})
 
 
 
-def seal_verified(out: Path, target: Path) -> str:
-    base.seal(out, target)
+def verify_seal(target: Path) -> str:
     receipt = target / "SEAL_RECEIPT.json"
     raw = receipt.read_bytes()
     sealed = json.loads(raw)["sha256"]
@@ -312,9 +343,35 @@ def seal_verified(out: Path, target: Path) -> str:
     return aa.sha(raw)
 
 
+def seal_verified(out: Path, target: Path) -> str:
+    base.seal(out, target)
+    return verify_seal(target)
+
+
+class PhaseCharges(base.AttemptCharges):
+    """Report durable reservations for complete and incomplete work separately."""
+
+    def __init__(self, path, limits):
+        super().__init__(path, limits)
+        self.by_root = defaultdict(lambda: defaultdict(int))
+
+    def reserve(self, root, kind):
+        previous = self.counts[kind]
+        try:
+            super().reserve(root, kind)
+        finally:
+            self.by_root[root][kind] += self.counts[kind] - previous
+
+    def coverage(self, complete_roots):
+        return {root: {"complete": root in complete_roots, "manager_calls": charges["manager_calls"],
+                       "start_runs": charges["start_runs"], "candidate_runs": charges["candidate_runs"],
+                       "cpu_executions": charges["start_runs"] + charges["candidate_runs"]}
+                for root, charges in self.by_root.items()}
+
+
 def execute_cohort(paper, spec, source, node, out, scratch, target, *, window, authority=None):
     """Run the declared cohort after dispatch admission by the signed operator path."""
-    admission = window()
+    admission = window.ready()
     if aa.np.__version__ != aa.DRAW_NUMPY:
         raise ValueError(f"A/A requires the bound NumPy {aa.DRAW_NUMPY} before any dispatch")
     for path in (out, scratch, target):
@@ -338,7 +395,7 @@ def execute_cohort(paper, spec, source, node, out, scratch, target, *, window, a
         base.write_json(out / "authorization.json", {"sha256": authority})
         live = out / "reference"
         live.mkdir()
-        charges[phase] = base.AttemptCharges(live / "charges.jsonl", aa.LIMITS[phase])
+        charges[phase] = PhaseCharges(live / "charges.jsonl", aa.LIMITS[phase])
         for root in roster["roots"]:
             active_seed = root["instance_seed"]
             references[active_seed] = reference(
@@ -354,11 +411,13 @@ def execute_cohort(paper, spec, source, node, out, scratch, target, *, window, a
             phase = "continuation"
             continuation = out / phase
             continuation.mkdir()
-            charges[phase] = base.AttemptCharges(continuation / "charges.jsonl", aa.LIMITS[phase])
+            charges[phase] = PhaseCharges(continuation / "charges.jsonl", aa.LIMITS[phase])
             by_seed = {root["instance_seed"]: root for root in roster["roots"]}
             for active_seed, active_trial in points:
                 root = by_seed[active_seed]
                 name = root["campaign_id"]
+                if verify_seal(out / "sealed_reference") != reference_seal:
+                    raise ValueError("A/A reference receipt changed after selection")
                 replay(paper, spec, root, source, out / "sealed_reference" / name, active_trial,
                        continuation / name, scratch / f"replay-{name}", window=window, journal=charges[phase])
                 continuations.append([active_seed, active_trial])
@@ -366,17 +425,23 @@ def execute_cohort(paper, spec, source, node, out, scratch, target, *, window, a
                 raise ValueError("A/A comparison requires every reference root")
             outcome = "PASS"
     except BaseException as exc:
+        outcome = "FIDELITY_STOP" if isinstance(exc, aa.FidelityMismatch) else "RESTORE_UNEVALUATED"
         base.write_json(out / "STOP.json", {"phase": phase, "seed": active_seed, "trial": active_trial,
-            "class": type(exc).__name__, "detail": str(exc), "status": "restore unevaluated"})
+            "step": getattr(exc, "step", None), "mismatch": getattr(exc, "field", None),
+            "class": type(exc).__name__, "detail": str(exc), "status": outcome})
         raise
     finally:
         sums = {"manager_calls": 0, "cpu_executions": 0}
         for journal in charges.values():
             for kind in sums:
                 sums[kind] += journal.totals[kind]
+        complete = {"reference": set(references), "continuation": {seed for seed, _ in continuations}}
         base.write_json(out / "stage_summary.json", {"verdict": outcome or "STOP",
             "references_complete": sorted(references), "continuations_complete": continuations,
-            "charges": {phase: journal.totals for phase, journal in charges.items()}, "aggregate": sums})
+            "charges": {phase: journal.totals for phase, journal in charges.items()}, "aggregate": sums,
+            "root_charges": {phase: journal.coverage({r["campaign_id"] for r in roster["roots"]
+                             if r["instance_seed"] in complete[phase]})
+                             for phase, journal in charges.items()}})
         seal_verified(out, target)
     return outcome
 
@@ -421,9 +486,9 @@ def authorize(paper: Path, raw: bytes, spec: dict) -> str:
     return note_sha
 
 
-def run(paper: Path, raw: bytes) -> str:
+def run(paper: Path, raw: bytes, *, preflight=False) -> str | dict:
     spec = bind(paper, raw)
-    authority = authorize(paper, raw, spec)
+    authority = None if preflight else authorize(paper, raw, spec)
     if socket.gethostname().split(".")[0] != base.CPU_HOST:
         raise ValueError("A/A launch is bound to the reviewed deepthought2 worker")
     harness = base.import_harness()
@@ -438,7 +503,11 @@ def run(paper: Path, raw: bytes) -> str:
     if node.metric_name != "val_score" or node.metric_direction != "maximize":
         raise ValueError("A/A requires the pinned digits validation metric")
     seed = aa.ROOTS.start
-    base.audit.worker_runtime(spec["expected_worker"], node.run_command, seed_environment(seed, seed))
+    worker = base.audit.worker_runtime(spec["expected_worker"], node.run_command, seed_environment(seed, seed))
+    source = harness / "nodes" / pilot.NODE
+    start = {name: (source / name).read_text() for name in node.editable_paths}
+    if aa.np.__version__ != aa.DRAW_NUMPY or aa.sha(pilot.canonical(start)) != spec["starting_config_sha256"]:
+        raise ValueError("A/A runtime NumPy or starting configuration differs")
     path = {key: Path(value) for key, value in spec["paths"].items()}
     if any(p.parent.resolve(strict=True) != p.parent for p in path.values()):
         raise ValueError("A/A attempt and admission roots must be canonical")
@@ -448,7 +517,7 @@ def run(paper: Path, raw: bytes) -> str:
         nonlocal yielding
         yielding = True
 
-    def window():
+    def read_window():
         nonlocal identity
         if yielding:
             raise base.WindowClosed("Compute requested the Paper B resource window")
@@ -460,15 +529,21 @@ def run(paper: Path, raw: bytes) -> str:
             raise base.ProtocolMismatch("A/A admission identity differs from the original window")
         if receipt["affinity"] != list(range(63)):
             raise base.ProtocolMismatch("A/A requires the reviewed CPU affinity 0–62")
-        if receipt["route_state"] != "ready":
-            raise base.WindowClosed("A/A proposer is outside the ready window")
         return receipt
+
+    window = base.RecoverableRoute(read_window)
+    if preflight:
+        if any(path[k].exists() or path[k].is_symlink() for k in ("output", "scratch", "sealed")):
+            raise ValueError("A/A preflight found a used attempt path")
+        return {"paper_commit": spec["paper_commit"], "spec_sha256": aa.sha(raw), "attempt_id": ATTEMPT,
+                "manifest_sha256": spec["manifest_sha256"], "worker_runtime": worker,
+                "admission": window.ready(), "dispatch": False}
 
     with (EXECUTION / "roster.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         handler = signal.signal(signal.SIGTERM, request_yield)
         try:
-            return execute_cohort(paper, spec, harness / "nodes" / pilot.NODE, node,
+            return execute_cohort(paper, spec, source, node,
                                   path["output"], path["scratch"], path["sealed"], window=window, authority=authority)
         finally:
             signal.signal(signal.SIGTERM, handler)
@@ -481,6 +556,7 @@ def main():
     spec.add_argument("--render", action="store_true")
     spec.add_argument("--check-spec", type=Path)
     spec.add_argument("--run-signed", type=Path)
+    spec.add_argument("--preflight", type=Path)
     args = parser.parse_args()
     paper = args.paper.resolve(strict=True)
     if args.render:
@@ -489,6 +565,8 @@ def main():
         bound = bind(paper, args.check_spec.read_bytes())
         print(pilot.canonical({"paper_commit": bound["paper_commit"],
                                "manifest_sha256": bound["manifest_sha256"], "dispatch": False}).decode(), end="")
+    elif args.preflight:
+        print(pilot.canonical(run(paper, args.preflight.read_bytes(), preflight=True)).decode(), end="")
     else:
         print(run(paper, args.run_signed.read_bytes()))
 

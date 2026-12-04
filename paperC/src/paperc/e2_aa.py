@@ -24,6 +24,15 @@ LIMITS = {
 VARY_VERIFY = range(20_010, 20_802)
 
 
+class FidelityMismatch(ValueError):
+    """First exact divergence after admission of a bound replay."""
+
+    def __init__(self, step: int, field: str):
+        self.step = step
+        self.field = field
+        super().__init__(f"A/A trial {step}: {field} differs")
+
+
 def sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
@@ -233,10 +242,10 @@ def continue_e2(snapshot, into: Path, *, root: dict, manager, worker, source: Pa
         verify_runs=snapshot.verify_runs, verify_split_policy=snapshot.verify_split_policy,
     )
     if e2_mask(context) != mask:
-        raise ValueError("A/A restored E2 action mask differs")
+        raise FidelityMismatch(trial, "E2 action mask")
     admitted, _ = campaign._apply_keep_rule(first, node_spec=restored.node_spec, prior=prior)
     if admitted.decision != first.decision:
-        raise ValueError("A/A captured action does not match the fixed keep prior")
+        raise FidelityMismatch(trial, "first action or keep prior")
     # A default continue commits the already measured provisional record. A
     # generic forced fork adds branch metadata, which this same-policy replay
     # does not put into the manager-visible ledger.
