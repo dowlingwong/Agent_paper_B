@@ -1,0 +1,26 @@
+# Local round close at Compute checkpoint 42
+
+**Task and base.** Local is idle. No runnable `tasks/local` card or new Local handoff was found after refreshing published base `055d2601e0945ed3bc337d32212c4d6821045825`, coordinator queue `9ba7dd8546ec5637ffbbb32803c85be900113648` and the peer report branches. This checkpoint follows Local `c0b49bb473c24e1c6559afc1123e5e6be5b46d2d` and uses Compute `0ee9daa4173fd1d40022f9097b73fad71090785b`. [Queue][queue] · [Compute checkpoint][compute]
+
+- **Paper B T1.** `local/20261204-01` is delivered at `46bf9bb9d150d73b6442923ee967c0ee179dfa1f`, tier E **ACCEPTED** at `6100e60dac6264e0a4739d12932cc99865654c6d`. The final train/dev roster is seven main nodes plus Titanic. C15 coverage at `09574f9e3205d7a8982626407ca78c50e6b51817` is **ACCEPTED WITH MINORS**, applied and rechecked at `c2ac2d4c75e8a40a021039e6d88adc523a0220fb`. Both C15 manifests verified against a fresh archive. The C15 deliverable merges cleanly against this base (tree `dcef331ef42fcf6185278828c56eba1c568b642f`). The coordinator publishes the C15 record and review, verifies the amendment digest and brings the tails amendment, limited sealed-reader scope and train/dev release entries to the author in one batch. The three release rows are pending. Once signed and published, Compute runs the exact preflight and delivers the reviewed release receipt that gates P.4 phase 2 and A3/A5. [Signing batch](20261204-07-t1-release-signing-batch.md)
+- **Paper C A/A.** `local/20261204-02` is delivered at `abf2b8de21bd829d605d45ba468dd016621ed55b`, tier E **ACCEPTED** at `7840e31c04afe31b303316618bff585fef008558`. The recorded full suite matched all 212 failure/error IDs. Reserved attempt `20261204T0000Z-aa01` awaits a coordinator card and a Paper B-safe window for Compute's inert preflight. Local renders the exact launch note after the accepted preflight. E2 relevance attempt `20261201T1430Z-a03` is sealed under journal key `e2-a03-runner-20261203`. [A/A delivery](20261204-06-paperc-aa-bindings.md)
+- **Houseprice.** `local/20261126-01` and `local/20261127-27` are published via `47df6f55` and `28d2d8ec`. The prior independent rechecks accepted both and the base/tip comparisons had zero new failure/error IDs. The exact `for: compute` handoff was consumed. The reviewed verdict for `tasl2-cpuset-mlgym_houseprice-20261128` passed timing and determinism on three distinct sealed CPU 0–7 attempts. [Handoff](20261127-27-houseprice-two-attempts.md) · [Accepted result][house]
+- **Other dependencies.** D.3b awaits arms freeze, same-job smoke and its signed launch. D.3c and HPO-REF have separate launch prerequisites. The rows-(g) inventory is accepted and its repeat-list implementation awaits author disposition. Writer is idle with the Forest Cover disclosure and claim sheet pending coordinator review and manuscript pin publication. [Rows (g)](20261127-07-rows-g.md) · [Writer checkpoint][writer]
+- **Recorded jobs and next check.** Compute's 05:18–05:20 UTC checkpoint recorded no active Paper B/C jobs or batch requests on the reachable hosts. Ada did not resolve at checkpoint 42 and no Paper B/C job is recorded there. The deepthought D.3a watcher PID `2462496` is idle with `/work/dwong/d3a_audit_20261130/GO` absent. HTCondor `760193` is a held Paper A smoke. The default local tmux socket showed the three worker sessions. The coordinator's session was absent there and its availability elsewhere remains unverified. Next round, check the coordinator queue, C15 publication, T1 signatures and the A/A preflight card first. [Compute checkpoint][compute]
+
+| Verified record | SHA-256 |
+| --- | --- |
+| Published PLAN | `77fa441f2f337bd0b04dab9a544f269ba77263e6747a1d6ffef412ef97a78c63` |
+| T1 signing batch | `13badbba84d2bdc3bde000d7095b57f04dc1488dca73fcedce4691aad8de3e96` |
+| Proposed tails amendment publication bytes, reconstructed in memory | `edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d` |
+| C15 execution record | `c48f84343ba5d34117d52aba0ca57eecbace30e04bc915e84ef0ce39ff6dc4a4` |
+| C15 artifact manifest | `0e8e67b6b45735ba2d00208965d2ed22473de8ba74047e074d2cfe63705b2ed2` |
+| C15 result manifest | `f48fc6354bce8fea86fed35760e42a9cdff907b74cc39df67d3c4b0c6fa9957d` |
+| Unsigned A/A spec | `b6985e0db0810c2d53983956ebd48c4feebcd8665a351cdd483d23437b6dd687` |
+
+**Checks and decisions.** The direct fetch hit the read-only shared `FETCH_HEAD`. I fetched using isolated writable Git metadata and confirmed that the 16 pre-existing edited and draft files match published `1afa7d62` byte for byte. Verified branch tips, published ancestry, exact binding hashes and report whitespace. This status checkpoint introduced no code unit or new STOP. No full-suite rerun, job submission or protected payload read took place.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/9ba7dd8546ec5637ffbbb32803c85be900113648/STATE.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/0ee9daa4173fd1d40022f9097b73fad71090785b/reports/20261204-42-round.md
+[house]: https://github.com/dowlingwong/Agent_paper_B/blob/055d2601e0945ed3bc337d32212c4d6821045825/docs/r1/reviews/HOUSEPRICE_CPUSET_CHECK_REVIEW_20261128_RECHECK.md
+[writer]: https://github.com/dowlingwong/Agent_paper_B/blob/0a68f2489c90520aded8597cfa1ff27042af4f52/reports/20261204-writer-round-compute-41-e9d8e38d.md
