@@ -1,7 +1,7 @@
-# Draft C3 preregistration amendment for the G.5 tail laws
+# C3 preregistration amendment for the G.5 tail laws
 
-**Approved: false.** Updated by `local/20261204-01`. This draft updates the
-[27 November candidate](G5_TAILS_PREREG_AMENDMENT_DRAFT_20261127.md) using the published
+**Approved: false.** Updated by `local/20261204-01`. This amendment updates the
+[27 November candidate](../proposals/G5_TAILS_PREREG_AMENDMENT_DRAFT_20261127.md) using the published
 consumer bytes at `8af98215ef10558d3aef944ba84ffe71ff260fa3`, the signed expansion
 declarations and the recorded STOP dispositions.
 The author signs the exact reviewed amendment for coordinator publication under
@@ -18,7 +18,7 @@ R1-G5-TAILS-CONSUMERS. R1-G5-TAILS declares ν = 5 for `mlab_ogbn_arxiv` and
 R1-G5-TAILS-EXPANSION declares Gaussian for Titanic, which supplies the
 primary table. The published sources
 for these laws are the main and addendum notes and specs listed in the [release
-procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#published-inputs).
+procedure](../proposals/T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md#published-inputs).
 Each supplied expansion node needs a source-bound declaration. Refuse missing
 or conflicting bindings before building targets. Inert and divergent labels retain
 their existing treatment. The actual label seed count, the preregistered split, and the existing
@@ -38,7 +38,7 @@ schema. The changes apply before T1 SFT, arms freeze and any gate read.
 | `gc7rc_etth1` | Sealed G5-DIV A node STOP in the wave-2 checks. The signed launch law was Gaussian. [Compute seal record](../reports/g5_t1_release_inputs_addendum_3_20261203/RECORD.md) |
 | `gc7rc_forestcover` | Wave-1 timing STOP under R1-G1B-TIMEOUT. R1-G5-FORESTCOVER-EXCLUDED records the sealed exclusion, no audits, and no descriptive 1GC value. The signed launch law was Gaussian. [Compute seal record](../reports/g5_t1_release_inputs_addendum_4_20261203/RECORD.md) |
 
-These four nodes contribute zero labels or soft targets. The [release checklist](T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md)
+These four nodes contribute zero labels or soft targets. The [release checklist](../proposals/T1_TRAINDEV_RELEASE_CHECKLIST_20261202.md)
 records their verified metadata.
 
 ## Candidate bindings
@@ -93,7 +93,7 @@ G.5 train/dev partition when needed for noninitial T1 nodes. A mismatched or mis
 stops the target computation.
 
 The signed release conditions, D8 gate guard, reading order and one-time gate read continue to apply.
-The companion [train/dev procedure](T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md)
+The companion [train/dev procedure](../proposals/T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md)
 lists the approved note and spec digests for the main run and each of the four addenda,
 the committed REL-T1-G1B and split bindings, and the future receipt fields. The
 reviewed release ledger carries verified seals, the S13 deviation, the four STOPs
