@@ -1,0 +1,1 @@
+pid 788571's current affinity list: 0-127
