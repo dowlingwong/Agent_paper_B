@@ -63,8 +63,9 @@ d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_
 | Git-local environment overrides | none (the fixture process additionally sets `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null` itself) |
 | Thread pins | `OMP/OPENBLAS/MKL/NUMEXPR = 1`, `CUDA_VISIBLE_DEVICES=` empty, `PYTHONDONTWRITEBYTECODE=1` |
 
-Commands: `run-synthetic.sh` and `run-metadata.sh` are the exact blocks from SPEC.md, with `PUBLISHED`,
-`ACCEPTED_TIP`, `OUT`, `FOREST_ROW`, `PY`, `AR_HARNESS_ROOT` set as above. `OUT` was a new private directory
+Commands: `run-synthetic.sh` is the exact first SPEC.md block; `run-metadata.sh` is the second SPEC.md block with
+`set -euo pipefail` added as its first line (functionally equivalent, safer for a fresh shell). `PUBLISHED`,
+`ACCEPTED_TIP`, `OUT`, `FOREST_ROW`, `PY`, `AR_HARNESS_ROOT` are set as above. `OUT` was a new private directory
 outside the checkout (`0700`); the synthetic scratch under `OUT/synthetic` is generated fixture data and is **not**
 in this record or the evidence tree.
 
@@ -127,8 +128,10 @@ across the two cases, as expected.
   `K=10`, no remote claims, no partial run seal; Titanic is the MLGym addendum with `arms_and_gate_after_g5_addendum`;
   ETTh1 and Forest Cover are `g5_addendum_extra_task` / `never`; node 8 is `g5_note`.
 - **Dispositions:** `R1-G5-S13-DISPOSITION` and `R1-G5-NODE8-EXCLUDED` are recorded as inputs; the published
-  Forest Cover exclusion cell is checked with `require_forest_exclusion`. The two Student-t nodes, both waves,
-  Titanic, the addendum K/remote metadata and the test-assigned source rows are all present.
+  Forest Cover exclusion cell is checked with `require_forest_exclusion`. The pinned addendum metadata also records
+  the MetaMaze timing STOP (addendum 2) and the ETTh1 `G5-DIV A node STOP` (addendum 3); both remain inputs to the
+  eventual release record. The two Student-t nodes, both waves, Titanic, the addendum K/remote metadata and the
+  test-assigned source rows are all present.
 - **Published rows:** authority-cell sha256 `062ad0dc5c9815d91f4954fa31c1d0fb6f190b82531e03ee6c0a660fb39d1215`;
   Forest Cover cell sha256 `6ed5c389183b1f244def441203a6b9a1b8980e1a482a377aad5e7246e5456e27`.
 - **Boundary:** only published, individually pinned Git blobs, the published PLAN and the generated canary were
@@ -138,8 +141,9 @@ across the two cases, as expected.
 ## 5. Result digests and files
 
 `result.sha256` is the relative manifest of every file in this record except itself and `MANIFEST.sha256`;
-`MANIFEST.sha256` covers the whole directory. `result.out.sha256` is the verbatim
-`$OUT/result.sha256` produced by SPEC.md, which names the three principal artifacts:
+`MANIFEST.sha256` covers the whole directory. `result.out.sha256` is byte-identical to the `$OUT/result.sha256`
+produced by SPEC.md (its own sha256 is `6b53c24fcef235c19fdbe63cc87da0f0719dde7a6fc78c3210cdca9668418d6a`); the
+actual file contains the absolute `$OUT` paths. The three principal artifacts are, in relative names:
 
 ```
 ba31d514f1a79c4f4a8d9d4fed1b770700e020bf9eff909833b9e99740b96d51  synthetic.json
@@ -147,8 +151,8 @@ f4c982979195412c6ede95dd958d95bfb2cf6a805ea49ecf547460052abd67cb  roster.json
 77fa441f2f337bd0b04dab9a544f269ba77263e6747a1d6ffef412ef97a78c63  published-PLAN.md (not copied; on main at PUBLISHED)
 ```
 
-`result.out.sha256` in this directory is byte-identical to the `$OUT` copy. `published-PLAN.md` is not duplicated
-here because it is the published `docs/r1/PLAN.md` at `PUBLISHED`; its digest is in `result.out.sha256`.
+`published-PLAN.md` is not duplicated here because it is the published `docs/r1/PLAN.md` at `PUBLISHED`; its digest
+is in `result.out.sha256`.
 
 ## 6. Boundary and what happens next
 
