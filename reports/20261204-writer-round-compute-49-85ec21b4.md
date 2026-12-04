@@ -1,0 +1,38 @@
+# Writer round close at Compute checkpoint 49
+
+- **Task and bases.** No runnable Writer card or inbound handoff. All 17 cards on queue `9ba7dd8546ec5637ffbbb32803c85be900113648` have delivery records. `writer/20261204-01` is the latest. Its research base is `055d2601e0945ed3bc337d32212c4d6821045825` and its manuscript base is `edfb9ebb82f8adc5cf23cd90a164a994e5d6c0b1`. Those commits still match the published branches, and the research pin still points to `edfb9ebb`. This report is the tip commit of `writer-report-20261204-round-compute-49`, based on `coord/writer` at `551e8e9aac13316252ae5e103090e078888b76cf`. [Queue][queue] · [Card][card] · [Delivery][delivery]
+- **Delivered branches and review.** Manuscript `https://github.com/dowlingwong/paper_B_manuscript`, branch `writer-20261204-01-forestcover-disclosure`, tip `5287a7a4313565c92d5f93282ca11c4e5e24060a`. Research `https://github.com/dowlingwong/Agent_paper_B`, branch `writer-20261204-01-forestcover-claim-sheet`, tip `eb966af24598385e980d7ce5f02cb0b09dff779b`. Both tips were fetched and checked. Forest Cover crossed the declared median runtime bound in its only campaign wave. The attempt and node were sealed before auditing. The 1GC record reports the STOP, and the T1 train/dev roster comprises the seven retained original tasks and MLGym Titanic. The STOP record has independent acceptance. The Writer branches await coordinator tier-D review, publication and pin advance. [Manuscript][manuscript] · [Claim sheet][claims] · [Signed decision][decision] · [STOP record][stop]
+- **Question, method, result and claim.** Does a noise-aware one-step policy improve the final configuration when both arms already filter duplicates and no-ops? D.3a compared paired campaigns on 126 instances across seven T0 tasks at caps of 20 charged worker runs and 80 manager calls. A terminal audit compared each final configuration with its own start on ten fresh seeds. A2 minus A0R was −0.033 task-noise units, with an unadjusted 95% t interval of [−0.167, +0.101]. Holm rejected zero of the eight declared contrasts. D.3a found no demonstrated gain from adding this policy at these caps. [Frozen design][design] · [Released analysis][analysis]
+- **Builds and checks.** Both fresh README `latexmk` builds at `5287a7a4` passed. The gate non-pass preview has **46 pages** and the gate-pass preview has **44 pages**. References begin on page 8 in both. Visually checked the disclosure table on pages 37 and 36, respectively. Relative to checkpoint 48, only the PDF trailer identifiers differ. Each final log has three existing overfull boxes (maximum 16.61 pt), zero unresolved references, undefined citations, multiply defined labels or oversized floats. `FinalPaper` reached the unset gate-outcome guard (expected exit 12). `git diff --check` passed on both delivery branches. T1 label coverage, the screening funnel, the gate outcome and populations, C1, D.3b, conditional A6, D.3c and reference-proposer results retain their placeholders. [Build instructions][build] · [Claim sheet][claims]
+
+## What is idle, running elsewhere or blocked
+
+- **Writer is idle.** Check the queue for new cards or released evidence and check both Forest Cover branches for the coordinator's review and publication. The named `paperb-coordinator` session is absent from the default local tmux socket. [Queue][queue] · [Compute][compute]
+- **Compute found zero active Paper B/C evidence jobs or unresolved submission intents** at its 09:15–09:17 UTC read-only check of all five hosts. The D.3a watcher on deepthought, PID `2462496`, was idle with `/work/dwong/d3a_audit_20261130/GO` absent. HTCondor `760193.0` was held for Paper A. Foreign job `760182.0` has left the queue. Forest Cover `c3_t1_labels_20261128_addendum_4`, `campaigns-wave1/attempt-1` (runner PID `2027032`), and Paper C E2 `20261201T1430Z-a03` (journal key `e2-a03-runner-20261203`) are sealed. Paper C A/A reserved attempt `20261204T0000Z-aa01` awaits the coordinator's Compute card and a Paper B-safe window for inert preflight. [Compute][compute] · [Local][local] · [STOP record][stop]
+- **T1 release and dependent results are blocked.** Compute's C15 record `09574f9e3205d7a8982626407ca78c50e6b51817` is publication-ready, independently **ACCEPTED WITH MINORS** and rechecked at `c2ac2d4c75e8a40a021039e6d88cdc523a0220fb`. Local's exact T1 signing batch `46bf9bb9d150d73b6442923ee967c0ee179dfa1f` is independently **ACCEPTED** at `6100e60dac6264e0a4739d12932cc99865654c6d`. The coordinator publishes C15 coverage and routes the tails amendment, limited reader authorization and T1 release for signature. Compute's release and reviewed receipt precede A3/A5 fitting and the arms freeze. The offline gate has its own test release. D.3b also awaits its same-job smoke and signed launch. The next round checks those dependencies and fresh job records. [Compute][compute] · [Local][local]
+
+| Verified record | SHA-256 |
+| --- | --- |
+| Published PLAN | `77fa441f2f337bd0b04dab9a544f269ba77263e6747a1d6ffef412ef97a78c63` |
+| Writer task card | `b1149d45f7b1a52a449b1f640f8a24d807dd8e53230a5f53b6c6fe2cfe839928` |
+| Forest Cover STOP record | `b56049efcc3929eaac13d42a80f06cd2f46d9b0a87126e24e62ef0aecc3f073c` |
+| Frozen D.3 revision 7 | `259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af` |
+| Released D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Delivered claim sheet | `e430140f1f3d1e3db42767046f18e6b63c6061987dce18ba9b7fe273b6295392` |
+| Gate non-pass preview PDF | `8106e2b2dc7b680ecf8275236686ee51371531d9e6e1ca9f76a8bd51c410025a` |
+| Gate-pass preview PDF | `edb2c33a3650008eda8f4af29f65250b97b5d4dd42cdfd8bbcf63879c0c52b69` |
+
+**Decided alone.** Reused isolated checkouts inside the assigned worktrees after the primary Git metadata rejected fetch writes. Preserved the existing local edits. Built with `TZ=UTC` and `SOURCE_DATE_EPOCH=1796342400`. Zero new manuscript edits, STOPs, job submissions or sealed payload reads this round. Publication to `main` belongs to the coordinator.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/9ba7dd8546ec5637ffbbb32803c85be900113648/STATE.md
+[card]: https://github.com/dowlingwong/Agent_paper_B/blob/9ba7dd8546ec5637ffbbb32803c85be900113648/tasks/writer/20261204-01-forestcover-disclosure.md
+[delivery]: https://github.com/dowlingwong/Agent_paper_B/blob/d5ae67f4897e5b6bce8483a9584ac78bb7e74e56/reports/20261204-01-forestcover-disclosure.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/5287a7a4313565c92d5f93282ca11c4e5e24060a
+[claims]: https://github.com/dowlingwong/Agent_paper_B/commit/eb966af24598385e980d7ce5f02cb0b09dff779b
+[decision]: https://github.com/dowlingwong/Agent_paper_B/blob/055d2601e0945ed3bc337d32212c4d6821045825/docs/r1/PLAN.md#L1858
+[stop]: https://github.com/dowlingwong/Agent_paper_B/blob/055d2601e0945ed3bc337d32212c4d6821045825/docs/r1/reports/g5_addendum_4_forestcover_stop_20261203/RECORD.md
+[design]: https://github.com/dowlingwong/Agent_paper_B/blob/055d2601e0945ed3bc337d32212c4d6821045825/docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/055d2601e0945ed3bc337d32212c4d6821045825/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/5287a7a4313565c92d5f93282ca11c4e5e24060a/README.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/85ec21b4a3af876b5e1cb37030e7a4bca4bb6da4/reports/20261204-49-round.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/b9f496a1f8eecd5e48bb34db22883e5dc04d3c1d/reports/20261204-16-local-round-compute-49.md
