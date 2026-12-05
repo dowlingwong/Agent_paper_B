@@ -3,8 +3,8 @@
 ```text
 stage: paperc_digits_e2_aa_restore
 task: local/20261204-02
-approved: false
-signed_by: pending
+approved: true
+signed_by: author, 5 Dec 2026, in the coordinator session: "签 Paper C A/A 启动说明"
 attempt_id: 20261204T0000Z-aa01
 paper_commit: 075af61f0e2732e4773144df5d065dcfc0a4177f
 harness_commit: a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
