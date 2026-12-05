@@ -69,35 +69,6 @@ The candidate release executable at the base has SHA-256
 `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`.
 Re-check all exact pins if the executable paths change before publication.
 
-### Node-spec binding correction (5 December 2026, `compute/20261205-01`)
-
-The 4 December attempt stopped because `g5_assemble.node_metric()` compared the raw Git-blob SHA-256 with the signed
-canonical node-spec digest. The corrected candidate (`compute-20261205-01-t1-node-spec-fix`, code commit
-`d0692aa06445a437ef8333f227cf1fa5204f9d7c`) compares the harness's canonical rule at the pinned G.5 commits and runs
-the whole eight-node metadata preflight before any seal read or archive hash. No signed input, spec, note, split,
-preregistration, tail amendment or `release.py` @ `8af98215` changes. The exact delta, the preflight snippet and the
-test results are in `docs/r1/reports/t1_node_spec_fix_20261205/RECORD.md`.
-
-For the rerun, use the corrected candidate tip as the executable-diff base instead of `a70c8872`:
-
-```bash
-git diff --exit-code d0692aa06445a437ef8333f227cf1fa5204f9d7c HEAD -- \
-  sweep2/t1_tasl sweep2/g1b sweep2/g4 sweep2/s2_c2_lib.py \
-  ':(exclude)sweep2/t1_tasl/g5_tasl_spec.json' \
-  ':(exclude)sweep2/t1_tasl/g5_tasl_addendum_gc7rc_etth1_20261128.json' \
-  ':(exclude)sweep2/t1_tasl/g5_tasl_addendum_gc7rc_forestcover_20261128.json' \
-  ':(exclude)sweep2/t1_tasl/g5_tasl_addendum_mlgym_metamaze_20261128.json' \
-  ':(exclude)sweep2/t1_tasl/g5_tasl_addendum_mlgym_titanic_20261128.json'
-```
-
-The candidate-code manifest for this candidate is
-`docs/r1/reports/t1_node_spec_fix_20261205/candidate-code.sha256` (sha256
-`636359788e34f538ef1b996aaca8a9a0227a24950f1d1e8c5e5f8704544be36a`; only `g5_assemble.py` changed, from
-`fca6b80d…` to `602eda8a…`). The accepted C15 manifest `8f36c16d…` above still pins the old executable, so the
-existing check must keep refusing this candidate until C15 coverage is re-run with the canonical fixture convention
-and accepted. After that acceptance, replace the `coverage=` path and the `printf` digest in the command sequence
-with the newly accepted manifest. Do not point the preflight at the unaccepted candidate manifest.
-
 ## Exact candidate train/dev decision cell
 
 The eight bindings below are the final roster. This cell was rendered with
@@ -136,7 +107,7 @@ coverage=docs/r1/reports/g5_p11_c15_rehearsal_20261204/candidate-code.sha256
 printf '%s  %s\n' 8f36c16d19cc6ab59f1b31c5e2c3911577dc5adddae6baec706c8a20341849f6 "$coverage" |
   sha256sum -c -
 sha256sum -c "$coverage"
-git diff --exit-code d0692aa06445a437ef8333f227cf1fa5204f9d7c HEAD -- \
+git diff --exit-code a70c8872ead621696b8f8f14134319009f0fa3e6 HEAD -- \
   sweep2/t1_tasl sweep2/g1b sweep2/g4 sweep2/s2_c2_lib.py \
   ':(exclude)sweep2/t1_tasl/g5_tasl_spec.json' \
   ':(exclude)sweep2/t1_tasl/g5_tasl_addendum_gc7rc_etth1_20261128.json' \
