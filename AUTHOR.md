@@ -75,3 +75,9 @@ After confirmation: Compute runs the synthetic lane → independent coverage rev
 Reply: `确认 T1 修复：两个新代码哈希 + C15 合成重跑，按审阅包`
 
 Host owner items (not decisions): TASL-7 NVML driver/library mismatch (no GPU lease possible there); Ada root `/` at 98 %.
+
+### Decision needed (5 Dec 21:10): Paper C E2 paired forks (after the A/A PASS)
+
+a03 relevance passed (889/1,200 = 74.08 % within 0.5 σ, [71.18, 76.79]; 89.7 % within 1.0 σ) and the A/A restore passed 12/12 (caveats: one restore-only point; revision paths and the manager-call cap not exercised). Draft `paperC/docs/PAPERC_DIGITS_E2_PAIRED_FORK_DECISION_DRAFT_20261205.md` (merged `049673cc`, tier E ACCEPTED). Options: (A) prepare a digits-only paired-fork feasibility component — 24 fresh reference roots, up to 24 forks × 2 actions × 2 replicates with K = 10 audits, proposed hard ceiling 9,600 calls / 4,344 CPU (~18.7 proposer-h, 36 CPU-core-h); fixtures test the paths the A/A did not cover; the launch note is signed separately and runs only in Paper B-safe windows; (B) defer, keeping a03 and A/A as development records. Recommendation: **A** — preparation is desk work (no collection), and the launch still needs your signature.
+Reply: `Paper C E2 分叉选 A：准备 digits 配对分叉可行性，24 个新参考根、至多 24 个分叉，硬上限 9,600 次调用 / 4,344 次 CPU；Paper B 优先，启动说明另签` / `Paper C E2 分叉选 B：暂缓配对分叉，保留 a03 与 A/A 开发结果`
+
