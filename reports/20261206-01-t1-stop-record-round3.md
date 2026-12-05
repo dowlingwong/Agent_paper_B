@@ -67,8 +67,16 @@ The round-3 diff is exactly two files: `STOP_RECORD.md` (+83/−32) and the firs
   `assembly traindev:`, `R1-T1-LABELS-UNSEAL`, UTC `22:22:08Z`–`22:22:09Z`, matching the r2 record.
 - I listed the 17 `diagnostics.json` paths named in m1; no campaign, audit, label or evaluation
   value was opened or printed. The counts remain those of the r2 record and `divergence-counts.tsv`.
-- No sealed payload was opened this round; no label, test label or evaluation value was read,
-  printed or published.
+- No sealed outcome payload (campaign, audit, label or evaluation value) was opened this round;
+  only the access-log entry metadata and the diagnostics file list were read. No label, test label
+  or evaluation value was read, printed or published.
+
+## Queue recheck
+
+After the deliverable push I fetched again: `origin/main` and `origin/coord/coordinator` were
+unchanged at the SHAs above and `tasks/compute/` still ends at
+`20261205-04-t1-release-rerun.md`, so no newer Compute card exists. (This report itself advances
+`origin/coord/compute`.) The round therefore ends idle on the author's reading decision.
 
 ## Jobs, idle and blocked
 
