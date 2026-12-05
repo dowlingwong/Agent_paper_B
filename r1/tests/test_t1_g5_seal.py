@@ -222,7 +222,7 @@ def world(tmp_path, monkeypatch):
     s["proposer"].update(run_dir=str(tmp_path / "proposer"), sealed_root=str(tmp_path / "proposer_sealed"))
     for fam, c in (("G5-7", "7"), ("G5-AR", "8")):
         s["harness_families"][fam].update(g5_commit=c * 40, harness_dir=str(tmp_path / f"h{c}"))
-    S.node_entry(s, NODE)["node_spec_sha256"] = hashlib.sha256(NODE_YAML["maximize"]).hexdigest()
+    S.node_entry(s, NODE)["node_spec_sha256"] = A.canonical_node_spec_sha256(NODE_YAML["maximize"])
     for n in s["nodes"]:               # P10 declared before labels (R1-G5-TAILS); a test sets student_t where needed
         if n["node"] != S.AR:
             n["tails"] = "gaussian"
@@ -545,7 +545,7 @@ def sign_note(world, choice):
 def assemble_world(world, engine, *, direction="maximize", choice=None):
     s = world["spec"]
     if direction != "maximize":
-        S.node_entry(s, NODE)["node_spec_sha256"] = hashlib.sha256(NODE_YAML[direction]).hexdigest()
+        S.node_entry(s, NODE)["node_spec_sha256"] = A.canonical_node_spec_sha256(NODE_YAML[direction])
         world["sp"].write_text(json.dumps(s))
         rec = json.loads(world["srv"].read_text())
         world["srv"].write_text(json.dumps(rec | {"spec_sha256": G.L._sha_file(world["sp"])}))

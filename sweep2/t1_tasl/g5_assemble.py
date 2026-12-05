@@ -97,6 +97,8 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import g1b_tasl as G  # noqa: E402
@@ -159,19 +161,70 @@ def proposal_diff(entry: dict, where: str) -> tuple[str, str]:
 
 
 # =============================================================================================== inputs
-def node_metric(spec: dict, node: str, *, git=G._sh) -> dict:
-    """The node's metric direction and suite, from its node spec at the family's G.5 commit (sha256 checked)."""
+CANONICAL_NODE_SPEC_RULE = (
+    "sha256(json.dumps(yaml.safe_load(blob), sort_keys=True, separators=(',', ':'), ensure_ascii=False, "
+    "default=str).encode('utf-8'))")
+
+
+def canonical_node_spec_sha256(raw: bytes) -> str:
+    """The harness's canonical node-spec digest, ``node_template._canonical_sha256``.
+
+    ``TrackGNodeSpec.from_mapping`` assigns this digest to ``raw_sha256``: the sha256 of the canonical JSON of the
+    parsed YAML (``sort_keys=True``, ``separators=(",", ":")``, ``ensure_ascii=False``, ``default=str``).  It is the
+    value the signed ``node_spec_sha256`` fields carry (T1 train/dev STOP, 4 Dec 2026); the raw Git-blob digest is a
+    different number.  No new convention is introduced: the rule is copied verbatim from the pinned harness helper.
+    """
+    payload = yaml.safe_load(raw)
+    text = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    return _sha(text.encode("utf-8"))
+
+
+def _node_spec_blob(spec: dict, node: str, *, git=G._sh):
+    """(node entry, return code, raw blob) of the node spec at the family's G.5 commit."""
     n = S.node_entry(spec, node)
     fam = spec["harness_families"][n["family"]]
     res = git(["git", "-C", fam["harness_dir"], "show", f"{fam['g5_commit']}:{n['spec_path']}"])
     raw = res.stdout if isinstance(res.stdout, bytes) else (res.stdout or "").encode()
-    if res.returncode != 0 or _sha(raw) != n["node_spec_sha256"]:
+    return n, res.returncode, raw
+
+
+def node_metric(spec: dict, node: str, *, git=G._sh, raw: bytes | None = None) -> dict:
+    """The node's metric direction and suite, from its node spec at the family's G.5 commit (canonical sha256 checked).
+
+    The signed ``node_spec_sha256`` is the harness's canonical YAML digest, not the raw Git-blob digest (see
+    ``canonical_node_spec_sha256``).  ``raw`` lets ``node_spec_preflight`` fetch each blob once and reuse it.
+    """
+    n = S.node_entry(spec, node)
+    if raw is None:
+        _, rc, raw = _node_spec_blob(spec, node, git=git)
+    else:
+        rc = 0
+    if rc != 0:
+        raise Stop(f"STOP: {node}'s node spec at the G.5 commit is missing or differs from node_spec_sha256")
+    try:
+        digest = canonical_node_spec_sha256(raw)
+    except yaml.YAMLError as exc:
+        raise Stop(f"STOP: {node}'s node spec at the G.5 commit is not valid YAML") from exc
+    if digest != n["node_spec_sha256"]:
         raise Stop(f"STOP: {node}'s node spec at the G.5 commit is missing or differs from node_spec_sha256")
     text = raw.decode()
     d, s = DIRECTION.findall(text), SUITE.findall(text)
     if len(d) != 1 or len(s) != 1:
         raise Stop(f"STOP: {node}'s node spec must name metric_direction and suite exactly once")
     return {"metric_direction": d[0], "sign": 1.0 if d[0] == "maximize" else -1.0, "suite": s[0]}
+
+
+def node_spec_preflight(spec: dict, nodes, *, git=G._sh) -> dict:
+    """Check every named node spec against its signed canonical digest before any seal read or archive hashing.
+
+    The assembly calls this once for the whole roster (base nodes plus every addendum node) before it opens the sealed
+    tree, so a metadata mismatch touches no sealed byte.  Returns the same metric records ``node_metric`` returns.
+    """
+    out = {}
+    for node in sorted(nodes):
+        _, rc, raw = _node_spec_blob(spec, node, git=git)
+        out[node] = node_metric(spec, node, raw=raw if rc == 0 else b"")
+    return out
 
 
 def bind_readings(spec: dict, spec_path: Path, note_path: Path | None, *, on_main=G._note_on_main) -> dict:
@@ -599,8 +652,12 @@ def sealed_run_checks(spec: dict) -> dict:
 
 
 def derive(spec: dict, spec_sha256: str, stage: str, tree, row: dict, *, purpose_head: str,
-           readings: dict, git=G._sh, ar_record=None) -> dict:
-    """The table, label block and (test stage) evaluation block of the nodes the train/dev row names, as bytes."""
+           readings: dict, git=G._sh, ar_record=None, metrics: dict | None = None) -> dict:
+    """The table, label block and (test stage) evaluation block of the nodes the train/dev row names, as bytes.
+
+    Every node-spec digest is checked before the sealed tree is opened (``node_spec_preflight``); ``metrics`` lets
+    ``_derive_runs`` pass the whole-roster preflight so all eight checks run before the first seal read.
+    """
     if stage not in STAGES:
         raise Stop(f"STOP: stage must be one of {STAGES}")
     divergent_delta_hat = readings["campaign_divergent_delta_hat"]
@@ -608,13 +665,15 @@ def derive(spec: dict, spec_sha256: str, stage: str, tree, row: dict, *, purpose
             (readings["note"] is None and divergent_delta_hat != "refuse"):
         raise Stop("STOP: the table readings are not the signed ones (without a signed note only refuse)")
     SE.check_seal_mode(spec)
-    run = sealed_run_checks(spec)
     noise = noise_by_node(spec, row, ar_record=ar_record)
     laws = {node: tail_law(spec, node, ar_record=ar_record) for node in sorted(noise)}   # P10 before any label
+    if metrics is None:
+        metrics = node_spec_preflight(spec, sorted(noise), git=git)
+    run = sealed_run_checks(spec)
     table, labels, evals, nodes, ks, eval_counts = [], [], [], {}, set(), {}
     for node in sorted(noise):
         inputs = sealed_node(spec, node, spec_sha256)
-        metric = node_metric(spec, node, git=git)
+        metric = metrics[node]
         data = read_node(spec, node, inputs, tree, stage, purpose_head=purpose_head)
         ks.add(data["K"])
         got = node_rows(spec, node, data, metric, noise[node]["sigma_node"], stage, divergent_delta_hat,
@@ -723,8 +782,13 @@ def _derive_runs(spec: dict, spec_sha: str, stage: str, row: dict, *, purpose_he
     specs, bindings = _addendum_specs(spec, spec_sha, row, addendum_paths)
     summaries = row.get("g1b_summaries") or {}
     base_row = {**row, "g1b_summaries": {n: v for n, v in summaries.items() if n not in specs}} if specs else row
+    # The complete roster's node-spec checks run before the first sealed tree is opened, including every addendum
+    # node (the eight-node release: seven main nodes plus Titanic).  A mismatch touches no sealed byte.
+    metrics = node_spec_preflight(spec, sorted(base_row.get("g1b_summaries") or {}), git=git)
+    for name, added in sorted(specs.items()):
+        metrics.update(node_spec_preflight(added, [name], git=git))
     primary = derive(spec, spec_sha, stage, SE.SealedTree(spec, lock=check), base_row, purpose_head=purpose_head,
-                     readings=readings, git=git, ar_record=ar_record)
+                     readings=readings, git=git, ar_record=ar_record, metrics=metrics)
     if not specs:
         return primary, {}
     supplied, extras = [], {}
@@ -735,7 +799,7 @@ def _derive_runs(spec: dict, spec_sha: str, stage: str, row: dict, *, purpose_he
         added_readings = bind_readings(added, Path(binding["spec_path"]), None)
         result = derive(added, binding["spec_sha256"], stage, SE.SealedTree(added, lock=check),
                         {**row, "g1b_summaries": {name: summaries[name]}}, purpose_head=purpose_head,
-                        readings=added_readings, git=git)
+                        readings=added_readings, git=git, metrics=metrics)
         if result["K"] != added["_addendum"]["_K"] or result["K"] != primary["K"]:
             raise Stop(f"STOP: the G.5 addendum for {name} has another K than the main note and run")
         if name in p3_split.T1_EXPANSION_MLGYM and result["nodes"][name]["gate_suite"] == "MLGym":
