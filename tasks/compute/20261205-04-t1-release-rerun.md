@@ -13,3 +13,15 @@ Deliver the sanitized receipt record on `compute-20261205-04-t1-release`; the co
 
 Small follow-up (after the release, low priority): MINOR-1 of the coverage review — force-add the preserved `synthetic-lane.log`
 (sha256 f6ca6429…) so `docs/r1/reports/g5_p11_c15_recoverage_20261205/MANIFEST.sha256` verifies in place.
+
+## Correction required (5 Dec, independent review `review-20261205-04-t1-rerun-stop` @ 3a96cb37: NOT ACCEPTED @ 0ded70a8)
+The STOP is right; the record's sealed-access account is not.
+- **B1:** the `refuse` stop is in `node_rows` (g5_assemble.py:576–585), after `read_node` opened `mlab_cifar10`'s sealed ledgers, plans and audit
+  chunks through the access-logged reader (within R1-G5-T1-TRAINDEV-SEALED-READER). Correct the record: say what was read/decoded in memory for
+  mlab_cifar10 (no values published), and report the real sealed log
+  `/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128/ACCESS_LOG.jsonl` — size and sha256 before/after, the appended lines' count and
+  kinds (metadata only), and that the access-log check still passes. `runs/<run_id>/_access_log.jsonl` is not the reader's log (the 4 Dec record has the
+  same mistake; add a one-line correction note there too, as a new file, not an edit of the merged record).
+- **m1/m2:** name the `diagnostics.json` files and the method used for the divergence counts (read outside the reviewed reader); drop "permitted";
+  say only `mlab_cifar10` was opened by the reader. n1/n2: add the 61/1,680 total; explain `DRIVER_EXIT` in status.txt vs the a2 log.
+- Do not rerun; the attempt is consumed. The amendment path is the author's decision (see AUTHOR.md).
