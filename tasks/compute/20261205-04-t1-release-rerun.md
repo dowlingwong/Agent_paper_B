@@ -25,3 +25,13 @@ The STOP is right; the record's sealed-access account is not.
 - **m1/m2:** name the `diagnostics.json` files and the method used for the divergence counts (read outside the reviewed reader); drop "permitted";
   say only `mlab_cifar10` was opened by the reader. n1/n2: add the 61/1,680 total; explain `DRIVER_EXIT` in status.txt vs the a2 log.
 - Do not rerun; the attempt is consumed. The amendment path is the author's decision (see AUTHOR.md).
+
+## Round 3 (6 Dec; independent delta recheck `review-20261205-04-t1-rerun-stop-r2` @ a555cc42: NOT ACCEPTED @ cd51bcb2)
+B1 and m2 resolved. Text-only fixes still needed in `STOP_RECORD.md`:
+- **M1:** rewrite "What happens next": the reading is pinned in the spec field (`bind_readings` requires the note line to match it; the spec sha256 is
+  sealed in every job record), so `neg_inf`/`leave_out` needs a reviewed executable change + new C15 coverage + revised package + PLAN rows amending
+  R1-G5-SIGNATURE S8; the alternative is a narrower-roster train/dev row under `refuse`. The choice is the author's (pending in AUTHOR.md).
+- m1: name the `diagnostics.json` paths and the read method (direct read outside the access-logged reader); leave ratification to the coordinator.
+- m3: state before/after for the reader log (absent/empty before a2; all six entries are a2's; their UTC range). n1: add 61/1,680. n2: explain the
+  missing `DRIVER_EXIT` in the a2 log. n3: label each "Revisions" item with the review it answers.
+Then report the tip; the coordinator routes the delta recheck.
