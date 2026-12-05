@@ -188,16 +188,17 @@ def _node_spec_blob(spec: dict, node: str, *, git=G._sh):
     return n, res.returncode, raw
 
 
-def node_metric(spec: dict, node: str, *, git=G._sh, raw: bytes | None = None) -> dict:
+def node_metric(spec: dict, node: str, *, git=G._sh, raw: bytes | None = None, rc: int | None = None) -> dict:
     """The node's metric direction and suite, from its node spec at the family's G.5 commit (canonical sha256 checked).
 
     The signed ``node_spec_sha256`` is the harness's canonical YAML digest, not the raw Git-blob digest (see
-    ``canonical_node_spec_sha256``).  ``raw`` lets ``node_spec_preflight`` fetch each blob once and reuse it.
+    ``canonical_node_spec_sha256``).  ``raw``/``rc`` let ``node_spec_preflight`` fetch each blob once and reuse it
+    without losing the ``git show`` return code.
     """
     n = S.node_entry(spec, node)
     if raw is None:
         _, rc, raw = _node_spec_blob(spec, node, git=git)
-    else:
+    if rc is None:
         rc = 0
     if rc != 0:
         raise Stop(f"STOP: {node}'s node spec at the G.5 commit is missing or differs from node_spec_sha256")
@@ -223,7 +224,7 @@ def node_spec_preflight(spec: dict, nodes, *, git=G._sh) -> dict:
     out = {}
     for node in sorted(nodes):
         _, rc, raw = _node_spec_blob(spec, node, git=git)
-        out[node] = node_metric(spec, node, raw=raw if rc == 0 else b"")
+        out[node] = node_metric(spec, node, raw=raw, rc=rc)
     return out
 
 

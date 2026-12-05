@@ -105,6 +105,9 @@ def test_missing_spec_stops():
     spec = spec_for({NODE: canonical(RAW)})
     with pytest.raises(A.Stop, match="node spec at the G.5 commit is missing or differs"):
         A.node_metric(spec, NODE, git=git_returning({}, rc=1))
+    # The preflight must keep the git return code rather than treating a failed fetch as an empty blob (review m1).
+    with pytest.raises(A.Stop, match="node spec at the G.5 commit is missing or differs"):
+        A.node_spec_preflight(spec, [NODE], git=git_returning({}, rc=1))
 
 
 def test_invalid_yaml_stops():
@@ -142,3 +145,32 @@ def test_preflight_checks_the_whole_roster_before_any_seal_read(monkeypatch):
     # Both node checks ran before the failure; the whole roster is fetched once.
     assert {c[-1].split(":", 1)[1] for c in git.calls} == {f"configs/trackg/nodes/{good}.yaml",
                                                            f"configs/trackg/nodes/{bad}.yaml"}
+
+
+def test_addendum_node_mismatch_stops_before_the_main_seal_opens(monkeypatch):
+    """The eight-node property: a bad addendum spec STOPs before the primary sealed tree is even constructed."""
+    base_node, add_node = "mlab_cifar10", "mlgym_titanic"
+    base_spec = spec_for({base_node: canonical(RAW)})
+    add_spec = spec_for({add_node: sha(RAW)})                  # addendum still carries the old raw convention
+    bindings = {add_node: {"spec_path": "addendum.json", "spec_sha256": "a" * 64}}
+    opened = []
+
+    def _no_primary(*a, **k):
+        opened.append("primary")
+        raise AssertionError("the primary seal/derive ran before the addendum node-spec check")
+
+    monkeypatch.setattr(A, "_addendum_specs", lambda *a, **kw: ({add_node: add_spec}, bindings))
+    monkeypatch.setattr(A, "derive", _no_primary)
+    monkeypatch.setattr(A.SE, "SealedTree", _no_primary)
+    git = git_returning({f"configs/trackg/nodes/{base_node}.yaml": RAW,
+                         f"configs/trackg/nodes/{add_node}.yaml": RAW})
+    row = {"split_sha256": "b" * 64, "g1b_summaries": {base_node: {}, add_node: {}}}
+    readings = {"campaign_divergent_delta_hat": "refuse", "readings": dict(S.TABLE_READINGS), "note": None,
+                "note_sha256": None}
+    with pytest.raises(A.Stop, match="node spec at the G.5 commit"):
+        A._derive_runs(base_spec, "a" * 64, "traindev", row, purpose_head="test addendum preflight",
+                       readings=readings, check=None, git=git, ar_record=None, addendum_paths=[])
+    assert opened == []
+    # The base roster was checked first, then the addendum node; both before any primary work.
+    assert {c[-1].split(":", 1)[1] for c in git.calls} == {
+        f"configs/trackg/nodes/{base_node}.yaml", f"configs/trackg/nodes/{add_node}.yaml"}

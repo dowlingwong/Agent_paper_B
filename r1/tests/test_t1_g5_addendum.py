@@ -272,10 +272,18 @@ def test_release_routes_mlgym_to_primary_and_1gc_to_own_output(tmp_path, monkeyp
         **{k: v for k, v in base.items() if k != "run_id"}} for i, n in enumerate((MLGYM, EXTRA), 1)}
     bindings = {n: {"spec_path": f"{n}.json", "spec_sha256": "a" * 64, "role": p3_split.role_of(n)} for n in addenda}
     calls = []
+    events = []
+
+    def preflight(spec, nodes, **kwargs):
+        # The whole-roster preflight runs before any derive()/seal read; record its exact calls and order.
+        nodes = tuple(sorted(nodes))
+        events.append(("preflight", nodes))
+        return {n: {"metric_direction": "maximize", "sign": 1.0, "suite": "MLGym"} for n in nodes}
 
     def derive(spec, sha, stage, tree, filtered, **kwargs):
         name, = filtered["g1b_summaries"]
         calls.append((name, stage))
+        events.append(("derive", name))
         suite = None if name == EXTRA else "MLGym"
         row_bytes = AS._lines([{"proposal_id": name}])
         build = {"schema": AS.TABLE_SCHEMA, "source": "g5", "spec_sha256": sha,
@@ -285,6 +293,7 @@ def test_release_routes_mlgym_to_primary_and_1gc_to_own_output(tmp_path, monkeyp
                 "label_block": row_bytes, "evaluation_block": row_bytes, "eval_counts": {name: {}}}
 
     monkeypatch.setattr(AS, "_addendum_specs", lambda *a, **kw: (addenda, bindings))
+    monkeypatch.setattr(AS, "node_spec_preflight", preflight)
     monkeypatch.setattr(AS, "derive", derive)
     monkeypatch.setattr(AS.SE, "SealedTree", lambda *a, **kw: object())
     result, extra = AS._derive_runs(base, "base-sha", "traindev", row, purpose_head="assembly traindev:",
@@ -296,6 +305,12 @@ def test_release_routes_mlgym_to_primary_and_1gc_to_own_output(tmp_path, monkeyp
             AS._tables(tmp_path / "table", tmp_path / "evidence", result, extra)] == [
                 "table", f"table/extra_tasks/{EXTRA}"]
     assert all(stage == "traindev" for _, stage in calls)
+    # B1: the preflight is not bypassed in this route.  Every node is checked before the first derive()/seal
+    # read, and the base roster plus each addendum node is its own call.
+    preflights = [entry for entry in events if entry[0] == "preflight"]
+    assert preflights == [("preflight", ("mlgym_fmnist",)), ("preflight", (EXTRA,)), ("preflight", (MLGYM,))]
+    first_derive = next(i for i, entry in enumerate(events) if entry[0] == "derive")
+    assert all(i < first_derive for i, entry in enumerate(events) if entry[0] == "preflight")
     with pytest.raises(S.Stop, match="same P3 split v2"):
         AS._check_addendum_stage(row, {"split_sha256": p3_split.P3_SPLIT_SHA256}, True)
 
