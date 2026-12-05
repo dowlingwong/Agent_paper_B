@@ -1,0 +1,78 @@
+{
+  "n": 12,
+  "pass": 12,
+  "roots": [
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54060",
+      "terminal": "candidate_run_cap",
+      "trial": 6,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54061",
+      "terminal": "candidate_run_cap",
+      "trial": 15,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54062",
+      "terminal": "candidate_run_cap",
+      "trial": 7,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54063",
+      "terminal": "candidate_run_cap",
+      "trial": 15,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54064",
+      "terminal": "candidate_run_cap",
+      "trial": 13,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54065",
+      "terminal": "candidate_run_cap",
+      "trial": 5,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54066",
+      "terminal": "candidate_run_cap",
+      "trial": 17,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54067",
+      "terminal": "candidate_run_cap",
+      "trial": 5,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54068",
+      "terminal": "candidate_run_cap",
+      "trial": 10,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54069",
+      "terminal": "candidate_run_cap",
+      "trial": 11,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54070",
+      "terminal": "candidate_run_cap",
+      "trial": 20,
+      "verdict": "PASS"
+    },
+    {
+      "root_dir": "pc-digits-e2-aa-v11-digits_mlp__s54071",
+      "terminal": "candidate_run_cap",
+      "trial": 6,
+      "verdict": "PASS"
+    }
+  ]
+}

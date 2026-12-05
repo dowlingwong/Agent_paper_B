@@ -1,0 +1,3 @@
+PRESENT /ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01
+PRESENT /tmp/paperc_digits_e2_aa_20261204T0000Z-aa01
+PRESENT /ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01
