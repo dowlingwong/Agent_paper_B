@@ -60,7 +60,8 @@ def test_join_refuses_missing_foreign_or_reweighted_rows(manifest):
 
 
 def test_cohort_freezes_roster_and_preserves_partial_stop(tmp_path, monkeypatch, manifest):
-    monkeypatch.setattr(fork.aa, "DRAW_NUMPY", fork.aa.np.__version__)
+    # Simulate the pinned runtime without changing the manifest's NumPy field.
+    monkeypatch.setattr(fork.aa.np, "__version__", fork.aa.DRAW_NUMPY)
     root = manifest["roots"][0]["instance_seed"]
     dispatch_order = []
 
