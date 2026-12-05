@@ -1,12 +1,15 @@
 # STOP — T1 train/dev release rerun (`compute/20261205-04`)
 
-**Result: STOP at the published assembly's signed `t1_table_readings` gate. No release receipt,
-no table output, no sealed outcome decoded, returned or released.** The assembly refused because
-the signed G.5 main note fixes `campaign-divergent delta_hat: refuse`, and five of the seven
-supplied main nodes contain at least one campaign-divergent proposal. Under `refuse` the frozen
-assembly stops instead of tabling or excluding them. Choosing `neg_inf` or `leave_out` changes the
-signed reading and is a Level 2 author decision; Compute did not choose it and did not adjust the
-package.
+**Result: STOP at the published assembly's signed `t1_table_readings` gate. No release receipt and
+no table output.** The assembly refused because the signed G.5 main note fixes
+`campaign-divergent delta_hat: refuse`, and five of the seven supplied main nodes contain at least
+one campaign-divergent proposal. Under `refuse` the frozen assembly stops instead of tabling or
+excluding them. Before the refusal, `derive()` opened the signed train/dev sealed reader for the
+first roster node, `mlab_cifar10`: **six access-log entries** (campaign ledgers, plan and audit rows,
+waves 1 and 2). Those train/dev reads were authorised by the sealed-reader row; no value was tabled,
+returned, printed or published, and no test-stage purpose was opened. Choosing `neg_inf` or
+`leave_out` changes the signed reading and is a Level 2 author decision; Compute did not choose it
+and did not adjust the package.
 
 | Item | Value |
 |---|---|
@@ -46,21 +49,32 @@ the assembly:
 
 ## The refusal
 
-The assembly reached Block 2 and stopped at its signed-reading gate before any access-logged
-outcome read. The signed main note line ends `campaign-divergent delta_hat: refuse`; the frozen
-assembly therefore refuses when a campaign ledger contains a `discarded_divergent` proposal. The
-raw STOP text is kept private in the attempt record; this record carries only sanitized status and
-metadata.
+The assembly reached Block 2 and stopped at its signed-reading gate. In `derive()`,
+`read_node()` runs before `node_rows()`: the assembly opened the signed train/dev sealed reader for
+the first sorted roster node, `mlab_cifar10`, with **six** entries in
+`sealed_g5/c3_t1_labels_20261128/ACCESS_LOG.jsonl` — campaign ledgers, plan and audit rows for
+waves 1 and 2, purpose `assembly traindev:`, lock row `R1-T1-LABELS-UNSEAL`. `node_rows()` then
+refused at the first `discarded_divergent` proposal. The signed main note line ends
+`campaign-divergent delta_hat: refuse`; the frozen assembly therefore refuses when a campaign
+ledger contains a `discarded_divergent` proposal. The raw STOP text is kept private in the attempt
+record; this record carries only sanitized status and metadata.
 
 No table, `evidence/`, `release/`, `label_block.traindev.jsonl` or `RECEIPT.json` was written.
 `work/` contains only `assembly.log` (217 bytes, sha256
 `34472bc2d095895fa6eed472058b802f5cdcad026d174ce71e702f42eb08b32d`), which is not published.
 
-**Sealed access:** `runs/c3_t1_labels_20261128/_access_log.jsonl` is unchanged — 14,927 bytes,
-mtime `2026-12-01T18:29`, sha256
-`e963a896e01e8c1cd35afdbe1f234443493f7ea98226d1149bba595b3be18d90`. No campaign, audit, label or
-evaluation outcome was decoded. Only the permitted per-campaign divergence **counts** were read
-from `diagnostics.json` metadata to identify the scope of the refusal.
+**Sealed access:** the assembly reader log
+`sealed_g5/c3_t1_labels_20261128/ACCESS_LOG.jsonl` has six entries, 4,267 bytes, mtime
+`2026-12-05 14:22:09 -0800`, sha256
+`fc9427b63e8d0b15c9a58e5929ff4bff0fef546ad1361447fe590baa6bced0c1`. The job-code log
+`runs/c3_t1_labels_20261128/_access_log.jsonl` is unchanged — 14,927 bytes, mtime
+`2026-12-01 18:29:58 -0800`, sha256
+`e963a896e01e8c1cd35afdbe1f234443493f7ea98226d1149bba595b3be18d90` — but it is not the assembly
+reader log and does not by itself establish that the assembly opened the sealed tree. The six
+train/dev reads decoded campaign ledgers and audit rows in-process under the signed row; no value
+was tabled, returned, printed or published, and no test-stage purpose was opened. The per-campaign
+divergence **counts** in the table below were read separately from `diagnostics.json` metadata; the
+refusal itself was detected from the sealed campaign ledgers.
 
 ## Campaign-divergent counts (metadata only)
 
@@ -92,7 +106,7 @@ machine-readable copy is `divergence-counts.tsv`.
 
 The first detached launch carried a driver bug: `T1_RELEASE_WORK` was not exported before Block 2,
 so `set -u` ended the script at `mkdir` with `DRIVER_EXIT=1`. Block 1 and the metadata preflight
-had passed; no work directory was created, no assembly ran and the access log stayed unchanged.
+had passed; no work directory was created, no assembly ran, and neither access log gained an entry.
 The private driver directory is preserved; `attempt-a1/` carries its driver log, run script and
 status. The fixed driver is `attempt-a2/run.sh` (sha256 `194c1bdd…`), and a2 is the first evidence
 attempt.
@@ -107,9 +121,11 @@ attempt.
 | `attempt-a1/execution.log` | `12c80c2049680c799a3ce82bed49b7b9def09d0c6eccaa400fe2c87f8d6354ec` |
 | `attempt-a1/run.sh` | `1d5d25ecb6a4ec2c59195c1b752b17554193a0adb3975cc48711d1d56dfea639` |
 | `attempt-a1/status.txt` (`DRIVER_EXIT=1`) | `d6887538a184a7ab94dbab6ffc72ec3e4768bca8861bb639662a1c026f0d5a54` |
+| `attempt-a2/preflight-checks.txt` (read-only reproduction of the diff-base and reader-hash checks; M1) | `f44e10e0cb95692a43ce22253ed494008ee61b9236528d4c07305f52a7e050d7` |
 | `divergence-counts.tsv` | `85653c642ddfe05d3e95501de1c88886a8a05fec895e8c21f765aff744de7ef7` |
 | Private `work/assembly.log` (not committed) | `34472bc2d095895fa6eed472058b802f5cdcad026d174ce71e702f42eb08b32d` |
-| Sealed access log (unchanged) | `e963a896e01e8c1cd35afdbe1f234443493f7ea98226d1149bba595b3be18d90` |
+| Assembly reader log `sealed_g5/c3_t1_labels_20261128/ACCESS_LOG.jsonl` (six train/dev entries) | `fc9427b63e8d0b15c9a58e5929ff4bff0fef546ad1361447fe590baa6bced0c1` |
+| Job-code log `runs/c3_t1_labels_20261128/_access_log.jsonl` (unchanged) | `e963a896e01e8c1cd35afdbe1f234443493f7ea98226d1149bba595b3be18d90` |
 | Published main / task base | `ab10e2dc9d0e8866b3835f0b86b265f627d4f23b` (commit) |
 | Signed release package | `13badbba84d2bdc3bde000d7095b57f04dc1488dca73fcedce4691aad8de3e96` |
 | C15 candidate manifest | `ba44d7875adacc69ece1b02eb21d4a9115ad6fa8cfa0dc685209f3561193c344` |
@@ -122,9 +138,25 @@ attempt.
 
 - No scheduler job, no new tmux attempt beyond a1/a2, no retry, no package edit, no check relaxed,
   no file moved or deleted, no test or evaluation partition opened.
-- No label, test-label, evaluation, raw-run or per-split test label-kind value was decoded, printed
-  or published.
+- No label, test-label, evaluation, raw-run or per-split test label-kind value was tabled, returned,
+  printed or published. The six train/dev reader entries above are the only sealed reads; none used a
+  test-stage purpose.
 - The private driver trees and their `work/` contents remain on TASL-2.
+
+## Revisions
+
+- **r1** (`0ded70a85`, the reviewed tip) was **NOT ACCEPTED** on B1: it stated that the refusal came
+  before any access-logged read. The assembly had already opened six signed train/dev reader entries
+  for `mlab_cifar10`. **r2** corrects the containment statement, names the assembly reader log and
+  its hash, and scopes the claim to what is true: the reads were authorised train/dev reads, no value
+  was tabled/returned/printed/published, and no test-stage purpose was opened.
+- **M1** addressed with `attempt-a2/preflight-checks.txt`, a read-only reproduction on the same
+  unchanged checkout of the corrected diff base (`a481d13c…`) and the sealed-reader hash
+  (`bf62e64d…`) that the a2 driver log leaves implicit; the checks themselves are in
+  `attempt-a2/run.sh` and passed in the original attempt.
+- **M2** addressed: the mtime is given with its `-0800` offset, and the divergence table is described
+  as a separate metadata read rather than the source of the refusal.
+- The STOP itself is unchanged and genuine: same attempt, same refusal, same private tree.
 
 ## What happens next
 
@@ -138,5 +170,7 @@ attempt.
 3. Nothing about the node-spec fix, the C15 re-coverage or the 4 Dec STOP is reopened: the metadata
    lane passed 8/8 and the executable/coverage pins verified.
 
-**Review status:** independent review requested; none claimed here. Publication to `main` is the
+**Review status:** r1 at `0ded70a85` was reviewed independently and returned **NOT ACCEPTED** on
+B1 (the containment claim missed the six train/dev reader opens). This r2 corrects B1 and the two
+minors; a delta recheck is requested against the new tip. Publication to `main` is the
 coordinator's.

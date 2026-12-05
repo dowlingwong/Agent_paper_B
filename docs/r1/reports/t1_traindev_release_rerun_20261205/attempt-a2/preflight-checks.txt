@@ -1,0 +1,13 @@
+purpose: read-only reproduction of the two a2 preflight checks the driver log leaves implicit
+checkout: /home/dowling/r1_tracks/t1_tasl/release-checkout-ab10e2dc
+HEAD=ab10e2dc9d0e8866b3835f0b86b265f627d4f23b
+origin/main=ab10e2dc9d0e8866b3835f0b86b265f627d4f23b
+tracked_status=0 lines
+package_sha256=13badbba84d2bdc3bde000d7095b57f04dc1488dca73fcedce4691aad8de3e96
+c15_manifest_sha256=ba44d7875adacc69ece1b02eb21d4a9115ad6fa8cfa0dc685209f3561193c344
+--- corrected executable-diff base a481d13c ---
+diff_rc=0
+--- sealed-reader authority hash ---
+reader_rows= 1
+reader_sha256= bf62e64ddb6e0b41666df52908a11522f05f1fe32b46e57841e7fdb8a224037e
+utc=2026-12-05T22:28:31Z
