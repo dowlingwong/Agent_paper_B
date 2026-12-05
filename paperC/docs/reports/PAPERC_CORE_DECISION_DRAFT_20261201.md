@@ -2,15 +2,18 @@
 
 Original task `local/20261201-01`, published base `18159038598e63eba4271f7300ca9aee4c78ae61`.
 E2 readout update `local/20261203-03`, published base `6e2aa020ce5bff133695f36609474f1962dfa7a3`.
+A/A restore update `local/20261205-03`, published base `aa777ba26a4083ca10ac9088342958546ef0817d`.
 The author adopted option 1 under R1-PAPERC-CORE-OPTION1. Measurements (a) and
-(b) and the E2 relevance pilot are development evidence.
+(b), the E2 relevance pilot and the A/A restore check are development evidence.
 
 **`digits_mlp` passed the E2 development relevance check.** The guarded
 first-acceptance readout motivated the pilot with a 0.800 σ_d median retained
 increment and 0.137 σ_d frozen C1 regret. The completed a03 pilot meets the
-declared relevance, stakes and coverage conditions. Tabular and both OpenML
-controls remain descriptive. A confirmatory Q1 roster remains conditional on
-restore fidelity, action support, cost and precision.
+declared relevance, stakes and coverage conditions. The separate A/A restore
+attempt passed its declared 12-point fidelity check. Tabular and both OpenML
+controls remain descriptive. The next decision is whether to authorize
+preparation of the paired-fork feasibility stage. A confirmatory Q1 roster
+remains conditional on feasibility, action support, cost and precision.
 
 ## Measurement (a) — fresh audits of Sweep 1 incumbents
 
@@ -153,19 +156,55 @@ a03 allowance. [a01 STOP record](../../../docs/r1/reports/paperc_digits_e2_pilot
 | Published seal receipt | `a791b84bbd3c4ca64e6be25ab603fc0a8a42ea7d073c5b5e8e8561578bb7c670` |
 | Published frozen summary | `f5f0bf86491980b72040a3fb0edce2de14f59e4e7f4691023c5f0cc9f0919045` |
 
-**Next decision.** The pass satisfies the relevance prerequisite for preparing
-the digits restore and paired-fork feasibility work for review. The proposed
-12-point A/A restore check must pass 12/12 with bitwise key-metric parity on
-the pinned CPU layout. Any new collection, including an A/A restore run that
-collects new trajectories, requires the author's authorization for that stage.
-The paired-fork component can proceed only after the recorded restore pass and
-the author's explicit release of that component. Before launch, bind the exact
-runner, runtime, fresh seed namespaces, budgets, Paper B-safe resource window
-and sealing checks in an independently accepted launch package. The a03 result
-establishes prevalence and stakes for this pilot. Q1 still requires separate
-paired-fork feasibility, action support, accounting, precision and a signed
-confirmatory design on disjoint test seeds. Paper B retains resource priority.
-[Stage design, §§2–5](../PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md#2-conditional-paired-fork-feasibility) ·
+The a03 result satisfies the relevance prerequisite. R1-PAPERC-AA-REFERENCE-A
+authorized a separate fresh reference cohort because a03 retained no
+pre-decision snapshots. [Stage design, §§2–5](../PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md#2-conditional-paired-fork-feasibility)
+
+## E2 A/A restore — completed development fidelity check
+
+The published result for `20261204T0000Z-aa01` on deepthought2 is **PASS
+12/12** under R1-PAPERC-AA-REFERENCE-A and R1-PAPERC-AA-RESTORE-LAUNCH. All
+12 fresh `digits_mlp` reference roots and their 12 selected same-action
+restores completed. The declared parity includes edit, action, keep decision,
+budget and next-incumbent sequence, with bitwise key-metric parity on the
+pinned CPU layout. The driver exited 0 without STOP, DEFER or FIDELITY_STOP.
+The final seal was written at 19:03 UTC on 5 December. The published record
+identifies 3,266 final-seal entries and 57 verified repository captures.
+[Signed launch note](../../../docs/r1/authorizations/paperc_digits_e2_aa_restore_20261204.md) ·
+[Published result and verified seal](../../../docs/r1/reports/paperc_aa_restore_20261205/SEALED_RESULT.md) ·
+[Result re-check at 269ef1be](../../../docs/r1/reviews/PAPERC_AA_RESTORE_RESULT_REVIEW_20261205.md)
+
+| Phase | Manager calls | CPU executions |
+|---|---:|---:|
+| 12 references, including measured starts | 240 | 252 |
+| 12 restored continuations | 110 | 110 |
+| **Total** | **350** | **362** |
+| Signed aggregate ceiling | 1,920 | 492 |
+
+The references used their full 252-CPU phase allowance, including 12 measured
+starts. At point `54070:20` both branches of the same-action parity check
+were already at the candidate-run cap. The restored continuation had zero
+remaining candidate budget and dispatched no manager calls or worker runs.
+It contributes restore-only coverage to the declared PASS. Eleven
+continuations exercised suffix dispatch. Every reference ended at
+`candidate_run_cap` after 20 candidate runs and 20 manager calls. The cohort
+exercised neither proposal revisions nor the manager-call cap.
+[Independent review, m1 and m2](../../../docs/r1/reviews/PAPERC_DIGITS_E2_AA_RESULT_REVIEW_20261205.md)
+
+| Bound A/A input or record | SHA-256 |
+|---|---|
+| Signed launch note | `73cb4434afe0ec9669ce9295e2337d9238526f9251afeada4e876ed14370b4f2` |
+| Bound spec | `b6985e0db0810c2d53983956ebd48c4feebcd8665a351cdd483d23437b6dd687` |
+| Published copy of final seal receipt | `a39abd4448267735ffa1afbaea3c78ab76da516ca705ec93cbf140698b827081` |
+| Published copy of stage summary | `532337db3a151d956e7f84ff7d61743bb1cc855661c0e166eeb351cfc26d0f4d` |
+
+The relevance and same-action restore prerequisites are met within their
+declared development scopes. Keep/discard outcomes under different
+continuations, action support, accounting and achievable precision are the
+next open checks. The author still owns the paired-fork release and the
+separate launch signature. Paper B retains resource priority. Confirmatory
+Q1 requires its own approved design on disjoint seeds.
+[Paired-fork decision draft](../PAPERC_DIGITS_E2_PAIRED_FORK_DECISION_DRAFT_20261205.md) ·
 [Governing PLAN rows](../../../docs/r1/PLAN.md#10-open-decisions)
 
 ## Decision options considered on 1 Dec
@@ -232,9 +271,10 @@ confirmatory design on disjoint test seeds. Paper B retains resource priority.
   unless a later author decision approves a reviewed GPU design, margins
   and resources. Preserve Paper B's compute priority.
 
-The author adopted option 1 and subsequently approved the relevance pilot
-under R1-PAPERC-E2-STAGE-A. The completed a03 readout above records the outcome
-of that approval. The next feasibility component remains a separate decision.
+The author adopted option 1, approved the relevance pilot under
+R1-PAPERC-E2-STAGE-A and signed the separate A/A launch under
+R1-PAPERC-AA-RESTORE-LAUNCH. The completed development readouts are recorded
+above. The paired-fork feasibility component remains a separate decision.
 [Binding PLAN §10 rows](../../../docs/r1/PLAN.md#10-open-decisions) ·
 [Paper C plan](../../../canon/PAPER_C_PLAN.md) ·
 [Runbook and stage approval](../../../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#6-final-handoff-before-the-next-evidence-runbook)
