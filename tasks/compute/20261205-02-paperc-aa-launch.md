@@ -7,3 +7,9 @@ Launch attempt `20261204T0000Z-aa01` exactly as the note's "Publication and disp
 by path, fresh production admission on deepthought2 (keep server, watcher and lease alive across both commands, per the note review). Hard ceiling
 1,920 calls / 492 CPU. Yield to any Paper B work (the T1 release goes first on shared resources). Report launch, progress and the sealed result;
 STOP and report on any refusal, DEFER or FIDELITY_STOP.
+
+## Follow-up (5 Dec, after launch at 18:01Z)
+Launch record `compute-20261205-02-paperc-aa-launch` @ `6ae96e55`: 23/25 manifest entries are in Git; `captures/driver.log` and
+`captures/preflight.out` match `.gitignore` and are missing (Local and Writer checkpoints). Force-add the preserved launch-time copies (`git add -f`)
+so the manifest verifies 25/25 from the branch tree, then get the launch record independently reviewed (FINAL VERDICT at the exact tip). Lower
+priority than `compute/20261205-01` round 2. Keep reporting progress, and STOP/DEFER/FIDELITY_STOP immediately.
