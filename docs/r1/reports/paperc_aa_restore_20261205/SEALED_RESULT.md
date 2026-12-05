@@ -71,8 +71,11 @@ local line is `2026-12-05T18:02:52Z`.
 Headroom: 1,570 manager calls and 130 CPU executions. The reference phase sits exactly at its own
 252-CPU-execution ceiling (12 measured starts + 240 candidate runs); it did not exceed it. The charge
 ledgers contain 492 reference lines (12 `start_runs` + 240 `manager_calls` + 240 `candidate_runs`) and
-220 continuation lines (110 `manager_calls` + 110 `candidate_runs`); every line is one unit, and no
-uncertain charge appears in the ledger.
+220 continuation lines (110 `manager_calls` + 110 `candidate_runs`). Each line is one charge event;
+the `charge` field is a running budget index, not a unit count. In the reference phase the
+start/candidate run counter runs 1–252 across roots and the manager-call counter runs 1–240 across
+roots; in the continuation phase both counters run 1–110 across roots. The ledger schema has only
+`charge`, `operation` and `root`, so it carries no uncertain-charge marker; no line is marked uncertain.
 
 `stage_summary.continuations_complete` lists all twelve roots; `root_charges.continuation` lists eleven
 nonzero entries. The missing entry is `s54070` (selected trial 20, the per-root run cap): its replay
