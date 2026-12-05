@@ -7,16 +7,20 @@ deliverable, did not take part in the run, and did not modify the target branch.
 
 **Target branch.** `compute-20261205-02-paperc-aa-result`.
 
-**Reviewed tip.** `446ccc709ae50763fe9a086b831b877bddc3aff4` (remote
-`origin/compute-20261205-02-paperc-aa-result`), one commit after
-`4f0bd56e4a58bdfffa634cd310af4300d4cfc13a`.
+**Reviewed tip.** Initial review `446ccc709ae50763fe9a086b831b877bddc3aff4`;
+delta re-check `269ef1be995c2f6df94cda4ff2cdfcb834c31836` (remote
+`origin/compute-20261205-02-paperc-aa-result`).
 
-**Verdict.** `NOT ACCEPTED` (blocking evidence is missing from the branch tree).
+**Verdict.** Initial review at `446ccc709`: `NOT ACCEPTED` (blocking evidence was
+missing from the branch tree). Delta re-check at `269ef1be9`: `ACCEPTED`
+(B1/B2/M1/M2/m1/m2/m3 closed; one residual non-blocking wording note).
 
-Worktree: `.lead-r1/aa-result-review`, created from
-`origin/compute-20261205-02-paperc-aa-result`; `git rev-parse HEAD` = `446ccc709…`.
-I used only branch-tree bytes and counts/hashes/verdicts. No SSH, no host access, no
-sealed-partition read.
+Worktree: `.lead-r1/aa-result-review`. The initial target tip was `446ccc709…`; the
+final target tip under review is `269ef1be9…`. I used only branch-tree bytes and
+counts/hashes/verdicts. No SSH, no host access, no sealed-partition read.
+
+The initial review below is retained as the audit trail; the delta re-check at the
+end supersedes its verdict.
 
 ## Delta from the previous tip
 
@@ -24,7 +28,8 @@ sealed-partition read.
 deletion): §2 now separates "Last continuation `2026-12-05T18:59Z`
 (`stage_summary.json` written)" from "Final seal `2026-12-05T19:03Z`
 (`SEAL_RECEIPT.json` written)". No captured byte changed. The findings below therefore
-hold at both tips; the reviewed tip is `446ccc709`.
+hold at both tips; the initial reviewed tip is `446ccc709`, and the final delta
+re-check is at `269ef1be9`.
 
 ## What I checked
 
@@ -85,7 +90,9 @@ verified. The arithmetic is internally consistent; the ledger bytes are absent.
   `stage_summary.json` (`532337db…`), `selection.json` (`4146c880…`),
   `spec.json` (`b6985e0d…`) and `admission.json` (`1ca30906…`).
 - The two ledger hashes in section 5 (`104537a6…`, `b7610bce…`) cannot be checked
-  against bytes (missing); they do match the entries in both seal receipts.
+  against bytes (missing); the reference-ledger hash matches the `charges.jsonl`
+  entry in both receipts, and the continuation-ledger hash matches the final
+  receipt.
 - Captured `spec.json` is byte-identical to the signed spec (`b6985e0d…`).
 - The 19 captured sealed metadata files (everything except the final receipt itself)
   are consistent with the final receipt's entries.
@@ -229,4 +236,87 @@ grep -rE 'AA_RESTORE_DONE|AA_RESTORE_EXIT|^PASS|STOP|DEFER|FIDELITY_STOP' .
 
 No target branch, `main`, or host was modified.
 
-FINAL VERDICT: NOT ACCEPTED @ 446ccc709ae50763fe9a086b831b877bddc3aff4
+## Delta re-check at `269ef1be995c2f6df94cda4ff2cdfcb834c31836`
+
+The target moved twice after the initial review:
+
+- `446ccc709` → `cc31d464b`: added the two charge ledgers, `final/driver.log`,
+  `final/driver_sha256.txt`, `final/output_root_metadata.sha256` and
+  `final/post_run_processes.txt`; regenerated `CAPTURES_SHA256SUMS`; edited
+  `SEALED_RESULT.md` §1, §2, §3, §5, §6 and §7.
+- `cc31d464b` → `269ef1be9`: only `SEALED_RESULT.md` §3 charge-ledger wording
+  (5 insertions, 2 deletions); no capture changed.
+
+`git diff --name-status 446ccc709 269ef1be9` is exactly: `M SEALED_RESULT.md`,
+`M captures/CAPTURES_SHA256SUMS`, and `A` for the six new captures. No previously
+reviewed capture byte was modified. `git diff --name-status cc31d464b 269ef1be9`
+is only `M SEALED_RESULT.md`.
+
+### Closure of the initial findings
+
+| Finding | Status | Evidence at `269ef1be9` |
+| --- | --- | --- |
+| **B1** missing charge ledgers / 51-54 | **CLOSED** | Both ledgers are present and tracked: `sealed/reference/charges.jsonl` = 492 lines, sha256 `104537a6…`; `sealed/continuation/charges.jsonl` = 220 lines, sha256 `b7610bce…`. Both hashes equal the §5 values; the reference-ledger hash is also the roster receipt's `charges.jsonl` entry, and both are in the final receipt. `sha256sum -c CAPTURES_SHA256SUMS` = **57/57 OK**, exit 0; `sha256sum -c ../SHA256SUMS.launch` = **25/25 OK**, exit 0. The tree has 58 files (57 manifest-covered + the manifest). |
+| **B2** missing final driver log / no completion markers | **CLOSED** | `captures/final/driver.log` is present: 1,517 lines, sha256 `8ba16c11…` (exactly the hash already listed for `final/driver.log` in the pre-fix manifest). It contains `AA_RESTORE_START 2026-12-05T17:59:38Z`, `PREFLIGHT_OK dispatch=false`, `PASS`, `AA_RESTORE_DONE 2026-12-05T19:03:58Z rc=0`, `AA_RESTORE_EXIT 2026-12-05T19:04:02Z rc=0`; no `STOP`/`DEFER`/`FIDELITY_STOP`. |
+| **M1** output-root agreement unsupported | **CLOSED** | `captures/final/output_root_metadata.sha256` records output-root `stage_summary.json` `532337db…`, `selection.json` `4146c880…`, `spec.json` `b6985e0d…`, `admission.json` `1ca30906…`; each equals the captured sealed copy. §5 now cites this file. |
+| **M2** cleanup process/lock claims uncaptured | **CLOSED** | `captures/final/post_run_processes.txt` (19:27:33Z) has an empty `pids` section, `gpu0 lock` = `not held`, card 0 = 0 MiB, card 1 = 13,607 MiB. §6 correctly labels it a post-run read-only check, not an exit-time capture. |
+| **m1** 11 continuation root charges | **CLOSED** | `stage_summary.continuations_complete` = 12 pairs; `root_charges.continuation` = 11 nonzero entries; `s54070` has 0 lines in the continuation ledger. Its parity is `PASS` at trial 20, `candidate_run_cap`. §3 now explains the zero-charge replay. |
+| **m2** timeline not captured | **CLOSED** | §2 cites the final driver log. The log's first reference line is `19:02:52` host-local (CET) = `18:02:52Z`; the last worker line is `19:59:02` local = `18:59Z`; the post-run inventory is `19:03:57Z`; `AA_RESTORE_DONE`/`AA_RESTORE_EXIT` are `19:03:58Z`/`19:04:02Z`; elapsed 17:59:38→19:04:02 = 1 h 04 m 24 s. |
+| **m3** launch claims uncaptured | **CLOSED** | §1 adds `captures/final/driver_sha256.txt` = `01d441ba6a389b2e641f307fec21ccdea66ad5d8f951ac733845587556b9c94b`, matching `LAUNCH_RECORD.md`; the pre-launch root-absence and runner-pid lines are explicitly labelled contemporaneous launch observations. |
+
+### Charge-ledger wording (new §3)
+
+The corrected §3 wording matches the ledger bytes: the schema is exactly
+`{charge, operation, root}`; reference has 12 `start_runs` + 240 `manager_calls` +
+240 `candidate_runs` (492 lines); continuation has 110 `manager_calls` + 110
+`candidate_runs` (220 lines). The `charge` values are running indices, not unit
+counts: reference start/candidate values are exactly 1–252 (252 unique) and
+manager values exactly 1–240 (240 unique); continuation manager and candidate
+values are each exactly 1–110 (110 unique). Per-root counts equal
+`stage_summary.root_charges`; `s54070` contributes zero continuation lines. No
+`uncertain` key or marker appears.
+
+### Reviewed hash claims unchanged
+
+- §5 still verifies at 8/8: final seal `a39abd44…`, roster seal `91366dc7…`,
+  `stage_summary.json` `532337db…`, `selection.json` `4146c880…`, `spec.json`
+  `b6985e0d…`, `admission.json` `1ca30906…`, `reference/charges.jsonl`
+  `104537a6…`, `continuation/charges.jsonl` `b7610bce…`.
+- Seal counts remain 3,266 (final) and 1,593 (roster); `reference_seal_sha256`
+  still equals the roster receipt hash.
+- The new `final/driver.log` hash is exactly the hash previously claimed for that
+  path, so B2 was closed with the intended bytes rather than a substituted file.
+- No existing capture changed: the only `M` entries since `446ccc709` are
+  `SEALED_RESULT.md` and `CAPTURES_SHA256SUMS`.
+
+### Residual non-blocking wording note (not a finding)
+
+`LAUNCH_RECORD.md` still says "The live driver log on the host is not copied
+again", while `captures/final/driver.log` is now that live log; read strictly the
+sentence is stale (it is true of the launch manifest). Similarly,
+`SEALED_RESULT.md` §9's "copied metadata-only captures" and the intro's "byte
+copies of the frozen metadata" are imprecise now that a full worker log is
+included. The "did not read or print any campaign metric, edited configuration or
+label value" clause is about the author's own actions, not the runner's log; I do
+not treat it as false. These are wording-only observations and do not require a
+new run, new capture or a further review round.
+
+### Delta commands run
+
+```sh
+git fetch origin
+git rebase --onto 269ef1be9 cc31d464b          # replay the review commit on the final tip
+git diff --stat 446ccc709 269ef1be9
+git diff --name-status 446ccc709 269ef1be9     # M SEALED_RESULT.md, M CAPTURES_SHA256SUMS, A×6
+git diff --name-status cc31d464b 269ef1be9     # M SEALED_RESULT.md only
+sha256sum -c CAPTURES_SHA256SUMS               # 57/57 OK, exit 0
+sha256sum -c ../SHA256SUMS.launch              # 25/25 OK, exit 0
+sha256sum sealed/reference/charges.jsonl sealed/continuation/charges.jsonl \
+  sealed/SEAL_RECEIPT.json sealed/sealed_reference/SEAL_RECEIPT.json \
+  final/driver.log final/output_root_metadata.sha256
+python3  # ledger schema/counter checks, per-root counts, output-root vs sealed copies,
+         # section-5 hashes, seal receipt counts (3,266 / 1,593)
+grep -nE 'AA_RESTORE_|^PASS|STOP|DEFER|FIDELITY' final/driver.log
+```
+
+FINAL VERDICT: ACCEPTED @ 269ef1be995c2f6df94cda4ff2cdfcb834c31836
