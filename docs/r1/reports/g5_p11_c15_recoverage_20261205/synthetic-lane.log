@@ -1,0 +1,4 @@
+# synthetic lane stdout+stderr (run 2026-12-05T21:40:47Z -> 2026-12-05T21:46:13Z)
+## stdout
+## stderr
+WARNING: The directory '/Users/wongdowling/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
