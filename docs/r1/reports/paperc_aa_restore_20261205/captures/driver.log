@@ -1,0 +1,42 @@
+AA_RESTORE_START 2026-12-05T17:59:38Z attempt=20261204T0000Z-aa01 job=aa-restore-20261204T0000Z-aa01-c
+--- preconditions 2026-12-05T17:59:39Z ---
+deepthought2
+dwong
+2026-12-05T17:59:39Z
+ 18:59:39 up 65 days,  2:03, 18 users,  load average: 5.90, 8.25, 13.55
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB, 46068 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13607 MiB, 46068 MiB
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13598 MiB
+--- fresh checkout from the pre-staged published-main bundle 2026-12-05T17:59:40Z ---
+CHECKOUT_OK paper=075af61f0e2732e4773144df5d065dcfc0a4177f harness=a3fedbbd44309b3fdf99d853ad841b9ec2c299e2 spec=b6985e0db0810c2d53983956ebd48c4feebcd8665a351cdd483d23437b6dd687 published=96c50f3c9c7cb9d86c29ae891c9cf46fdc7818d7
+HARNESS_OK
+--- preserve prior admission and start server 2026-12-05T17:59:43Z ---
+SERVER_PID=3512901
+{"status":"ok"}
+--- server ready 2026-12-05T18:00:58Z pid=3512901 ---
+3512901 3512695       01:14 /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server -m /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --alias gemma4_31b --no-webui
+pid 3512901's current affinity list: 0-62
+{"models":[{"name":"gemma4_31b","model":"gemma4_31b","modified_at":"","size":"","digest":"","type":"model","description":"","tags":[""],"capabilities":["completion"],"parameters":"","details":{"parent_model":"","format":"gguf","family":"","families":[""],"parameter_size":"","quantization_level":""}}],"object":"list","data":[{"id":"gemma4_31b","aliases":["gemma4_31b"],"tags":[],"object":"model","architecture":{"input_modalities":["text"],"output_modalities":["text"]},"created":1796493658,"owned_by":"llamacpp","meta":{"vocab_type":2,"n_vocab":262144,"n_ctx":32768,"n_ctx_train":262144,"n_embd":5376,"n_params":30697345596,"size":19582654704,"ftype":"Q4_K - Medium"}}]}
+IDENTITY_OK 3512901 562343204
+--- start watcher 2026-12-05T18:00:59Z ---
+WATCHER_PID=3514264
+1c79401dee6f7357f983c6c6cc298e53469bd6730fd113bd769fe1bfb24784cb  /ceph/dwong/paperc_aa_20261205/run/production-c/captures/admission_ready.json
+READY 2026-12-05T18:01:02Z
+pid 3514264's current affinity list: 0-62
+Cpus_allowed_list:	0-62
+Cpus_allowed_list:	0-62
+ 19:01:04 up 65 days,  2:05, 18 users,  load average: 6.79, 7.94, 12.98
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 21569 MiB, 46068 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13607 MiB, 46068 MiB
+3512901, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 21560 MiB
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13598 MiB
+3512901       01:21 /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server -m /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --alias gemma4_31b --no-webui
+3514264       00:06 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /tmp/paper-aa-20261205-c/paperC/scripts/e2_route_watch.py --receipt /ceph/dwong/paperc_digits_e2_aa/dispatch-20261204T0000Z-aa01/admission.json --identity /ceph/dwong/paperc_aa_20261205/run/production-c/receipts/identity.json --base-url http://127.0.0.1:18095/v1 --attempt-id 20261204T0000Z-aa01 --expected-model gemma4_31b --load-ceiling 64 --affinity-size 63 --interval 3
+--- inert preflight under the fresh ready admission 2026-12-05T18:01:05Z ---
+--- --preflight rc=0 stdout ---
+{"admission":{"affinity":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62],"attempt_id":"20261204T0000Z-aa01","base_url":"http://127.0.0.1:18095/v1","checked_monotonic_ns":5623554836659756,"checked_utc":"2026-12-05T18:01:46Z","compute_job_id":"aa-restore-20261204T0000Z-aa01-c","cpu_host":"deepthought2","expected_model":"gemma4_31b","gguf_identity":{"inode":1099719651596,"mtime_ns":1796243846588547918,"size":19598489952},"gguf_path":"/ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf","gguf_sha256":"2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75","gpu_uuid":"GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa","lease_path":"/ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock","paper_b_clear":true,"proposer_account":"dwong","proposer_host":"deepthought2","remote_port":18095,"route":"R1 deepthought2 local loopback","route_generation":0,"route_reason":null,"route_state":"ready","server_host":"deepthought2","server_identity":{"inode":1099719650867,"mtime_ns":1795916797000000000,"size":17864},"server_libraries_sha256":"88cf04cd8ef12bbcb23736d7e53b2b55353a12d0d3cde658e1748a0bb0bfbff4","server_path":"/ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server","server_pid":3512901,"server_process_started":562343204,"server_settings":{"bind_host":"127.0.0.1","cache_prompt":false,"cache_type_k":"q8_0","cache_type_v":"q8_0","context":32768,"enable_thinking":false,"gpu_layers":999,"jinja":true,"parallel":1},"server_sha256":"1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609","watcher_boot_id":"35895e6e-a3e6-4cb7-bebd-b40151f32704","watcher_pid":3514264,"watcher_start_ticks":562350792},"attempt_id":"20261204T0000Z-aa01","dispatch":false,"manifest_sha256":"1a1ba7d4002fbbd78a1c34b5a099c1b620e1167b61350e219a2a7278a883ba69","paper_commit":"075af61f0e2732e4773144df5d065dcfc0a4177f","spec_sha256":"b6985e0db0810c2d53983956ebd48c4feebcd8665a351cdd483d23437b6dd687","worker_runtime":{"base_prefix":"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu","package_list_sha256":"a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3","prefix":"/ceph/dwong/r1_prepare_20261025/venv","versions":{"numpy":"2.4.4","pandas":"3.0.3","scikit-learn":"1.8.0","scipy":"1.17.1"},"worker_command_python":"/ceph/dwong/r1_prepare_20261025/venv/bin/python3","worker_python":"/ceph/dwong/r1_prepare_20261025/venv/bin/python3","worker_python_realpath":"/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13"}}
+
+--- --preflight stderr ---
+
+PREFLIGHT_OK dispatch=false
+--- signed restore 2026-12-05T18:01:48Z ---

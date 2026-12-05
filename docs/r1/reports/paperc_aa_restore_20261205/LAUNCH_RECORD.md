@@ -89,6 +89,12 @@ as captured at 18:03Z. `driver.log` in the manifest is the launch-time snapshot;
 to grow at the path above. The `identity.json` capture is the server/watcher identity written by the
 driver; it is not a result file.
 
+**Capture completion (5 Dec, follow-up).** `captures/driver.log` and `captures/preflight.out` are
+force-added launch-time copies (the repository `.gitignore` covers `*.log` and `*.out`). Their bytes are
+the manifest's launch-time bytes: `driver.log` `e1a39db5…`, `preflight.out` `156ea5c2…`. `sha256sum -c
+SHA256SUMS.launch` from `captures/` now verifies **25/25** from the branch tree. The live driver log on
+the host is not copied again.
+
 ## What happens next
 
 1. The next Compute round checks tmux `aa-restore-20261204T0000Z-aa01-c`, the live `driver.log`, and
