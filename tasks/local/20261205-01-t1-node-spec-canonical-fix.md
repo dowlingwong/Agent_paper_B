@@ -1,5 +1,7 @@
 # local/20261205-01 — T1 release: fix the node-spec digest comparison in assembly (Paper B first priority)
 
+**Re-routed 5 Dec → `compute/20261205-01` (R1-T1-FIX-ROUTE); Local does not take this card.**
+
 STOP record merged on `main` `60ddcbfc` (`docs/r1/reports/t1_traindev_release_20261204/STOP_RECORD.md`, r4, ACCEPTED by Compute and Local).
 `g5_assemble.node_metric()` hashes the raw Git blob of each node YAML, but the signed `node_spec_sha256` values are the harness's canonical digest
 (`node_template._canonical_sha256` over `yaml.safe_load(blob)`). All 8 release nodes + the AR control match canonically. Nothing was decoded or
