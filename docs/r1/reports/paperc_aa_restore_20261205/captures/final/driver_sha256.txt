@@ -1,0 +1,2 @@
+# Driver script identity, captured 2026-12-05T19:27:36Z
+01d441ba6a389b2e641f307fec21ccdea66ad5d8f951ac733845587556b9c94b  /ceph/dwong/paperc_aa_20261205/run_aa_restore_20261204T0000Z-aa01-c.sh
