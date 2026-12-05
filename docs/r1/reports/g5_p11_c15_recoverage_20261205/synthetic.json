@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "counts": {
+        "evaluation_rows": 0,
+        "label_kinds": {
+          "dev": {
+            "audit": 176,
+            "rule_noop": 96
+          },
+          "test": {
+            "audit": 528,
+            "rule_noop": 288
+          },
+          "train": {
+            "audit": 352,
+            "rule_noop": 192
+          }
+        },
+        "label_rows": {
+          "dev": 272,
+          "test": 816,
+          "train": 544
+        },
+        "released_label_rows": 816
+      },
+      "primary": [
+        "mlab_cifar10",
+        "mlab_imdb",
+        "mlab_ogbn_arxiv",
+        "mlgym_breakout_minatar",
+        "mlgym_cifar10",
+        "mlgym_fmnist",
+        "mlgym_houseprice",
+        "mlgym_titanic"
+      ],
+      "refused_nodes": [
+        "autoresearch_fixedtokens",
+        "gc7rc_etth1",
+        "mlgym_metamaze"
+      ],
+      "sha256": {
+        "evidence/evidence_completion.json": "f12902e8b6309a49c18eeef020939722fb64be8fbbe54c9739c61f9b32303afb",
+        "evidence/label_block.jsonl": "739dca71d1bf394de6f484673fa4bbe6da098fdc4df6648c746783e0fb81feca",
+        "release/g5/traindev/RECEIPT.json": "fdf06f786e6b72c360f74eae1a1ff64f299f65e237dead9f1fa32a0eb78c1367",
+        "release/g5/traindev/label_block.traindev.jsonl": "3bc81313af66fe54ba4c6eda29a15fe0ed6e1e8b6b488eed17d81f499837aa42",
+        "table/build.json": "55093d5f6d2f91303baeeaf72f2392a0466553e708e8e0cf0391572fd0bc476b",
+        "table/proposals.jsonl": "aab1641949b06a37d96f16694f38ee17f235da62929ed26d4999c2dba8f3fc75"
+      },
+      "sibling": false,
+      "test_assembly_refused": true,
+      "test_release_refused": true
+    },
+    {
+      "counts": {
+        "evaluation_rows": 0,
+        "label_kinds": {
+          "dev": {
+            "audit": 176,
+            "rule_noop": 96
+          },
+          "test": {
+            "audit": 528,
+            "rule_noop": 288
+          },
+          "train": {
+            "audit": 352,
+            "rule_noop": 192
+          }
+        },
+        "label_rows": {
+          "dev": 272,
+          "test": 816,
+          "train": 544
+        },
+        "released_label_rows": 816
+      },
+      "primary": [
+        "mlab_cifar10",
+        "mlab_imdb",
+        "mlab_ogbn_arxiv",
+        "mlgym_breakout_minatar",
+        "mlgym_cifar10",
+        "mlgym_fmnist",
+        "mlgym_houseprice",
+        "mlgym_titanic"
+      ],
+      "refused_nodes": [
+        "autoresearch_fixedtokens",
+        "gc7rc_etth1",
+        "mlgym_metamaze"
+      ],
+      "sha256": {
+        "evidence/evidence_completion.json": "67861bc0c54e794f5e245fa1858d32ec27658d5cd6da786fb7476e063e0be7f5",
+        "evidence/extra_tasks/gc7rc_forestcover/evidence_completion.json": "df4b8800832b3bdb66fc1c5e15e0d9f7730e241eb3017f71ec812c80940f9f24",
+        "evidence/label_block.jsonl": "739dca71d1bf394de6f484673fa4bbe6da098fdc4df6648c746783e0fb81feca",
+        "release/g5/traindev/RECEIPT.json": "0f074c5d94a79f0642f8db78d1f2433c6c105f08e598f3d85de5861bbda02ef6",
+        "release/g5/traindev/label_block.traindev.jsonl": "3bc81313af66fe54ba4c6eda29a15fe0ed6e1e8b6b488eed17d81f499837aa42",
+        "table/build.json": "1fd3e4a781aa7600c3d538fe08e07527e4fce12b3659d9f3cca24167b5cb8445",
+        "table/extra_tasks/gc7rc_forestcover/build.json": "eda3b9887712211a3392e7dbb4c710d82aeab7ed8c7e5702f3b292bfee65834d",
+        "table/proposals.jsonl": "aab1641949b06a37d96f16694f38ee17f235da62929ed26d4999c2dba8f3fc75"
+      },
+      "sibling": true,
+      "test_assembly_refused": true,
+      "test_release_refused": true
+    }
+  ],
+  "label": "C15_SYNTHETIC",
+  "raw_digest_controls": [
+    {
+      "access_logs": 0,
+      "assembly_outputs": 0,
+      "node": "mlab_cifar10",
+      "sealed_opens": 0,
+      "stop": "STOP: mlab_cifar10's node spec at the G.5 commit is missing or differs from node_spec_sha256"
+    },
+    {
+      "access_logs": 0,
+      "assembly_outputs": 0,
+      "node": "mlgym_titanic",
+      "sealed_opens": 0,
+      "stop": "STOP: mlgym_titanic's node spec at the G.5 commit is missing or differs from node_spec_sha256"
+    }
+  ]
+}
