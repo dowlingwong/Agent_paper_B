@@ -49,11 +49,13 @@ For each selected point restore both actions from the identical captured
 prefix and counters. The forced action adds zero calls and zero candidate
 executions. Continue with the N0/default execute-all controller and
 `default/v1` raw keep rule. Both arms within each of two replicates share
-the manifest's proposer and training streams and retain the reference split,
-so candidate scores and the inherited incumbent are compared on the same
-split. The two replicates use distinct precomputed streams starting at the
-saved trial and revision position. Preserve both suffix histories, any
-cursor divergence and all zero-suffix pairs.
+the manifest's proposer and training streams and retain the reference split.
+N0 compares suffix scores with the inherited incumbent on that same split.
+Suffix candidates use the replicate training seed. The inherited incumbent
+and captured candidate were trained at the reference root seed. The two
+replicates use distinct precomputed streams starting at the saved trial and
+revision position. Preserve both suffix histories, any cursor divergence
+and all zero-suffix pairs.
 
 At each replicate apply the same ten fresh joint validation seeds in manifest
 order to both terminal configurations and the captured candidate and incumbent.
@@ -103,7 +105,12 @@ After acceptance, the coordinator publishes this note at
 `docs/r1/authorizations/paperc_digits_e2_fork_20261205.md`, fills only
 `approved` and `signed_by`, and publishes R1-PAPERC-E2-FORK-LAUNCH binding
 the four SHA-256 digests of the signed note, spec, independent review and
-preflight. The published review and preflight both contain
+preflight. The row also records the new seed uses for future collision
+checks. Reference roots are 54072–54095, replicate training seeds are
+56000–56047, and joint audit seeds are 10560000–10560479, inclusive.
+Design keys 60112 and 60113 retain their reserved roles. The two D.26
+repetition labels are 120226 and 120227. The published review and
+preflight both contain
 `Verdict: ACCEPTED`, `Code-Commit:` and `Spec-SHA256:` lines. The preflight
 also records `Attempt-ID: 20261205T0000Z-fork01`, `Manager-Bound: 9600`,
 `CPU-Bound: 4344`, `Dispatch: false` and `Paper-B-Window: ACCEPTED`.
