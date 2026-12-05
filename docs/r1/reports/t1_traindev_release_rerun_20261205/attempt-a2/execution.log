@@ -1,0 +1,43 @@
+START 2026-12-05T22:22:06Z
+DRIVER /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261205-ab10e2dc-a2
+PAPER /home/dowling/r1_tracks/t1_tasl/release-checkout-ab10e2dc
+PY /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python
+WORK /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261205-ab10e2dc-a2/work
+BASE ab10e2dc9d0e8866b3835f0b86b265f627d4f23b
+TASL-2
+dowling
+1
+ab10e2dc9d0e8866b3835f0b86b265f627d4f23b
+Python 3.12.16
+d2e70fe45ce8db8dcf478c28a89a4d3c40fe448edd83b834c0eb8cd63ad09a42  sweep2/g1b/env/torch312.freeze.txt
+13badbba84d2bdc3bde000d7095b57f04dc1488dca73fcedce4691aad8de3e96  docs/r1/proposals/T1_TRAINDEV_RELEASE_BINDINGS_DRAFT_20261130.md
+=== BLOCK 1: post-publication metadata preflight ===
+docs/r1/reports/g5_p11_c15_recoverage_20261205/candidate-code.sha256: 成功
+sweep2/t1_tasl/g5_tasl.py: 成功
+sweep2/t1_tasl/g5_assemble.py: 成功
+sweep2/t1_tasl/g5_seal.py: 成功
+sweep2/t1_tasl/g5_addendum.py: 成功
+r1/c3/p3_split.py: 成功
+r1/c3/release.py: 成功
+r1/c3/release_checks.py: 成功
+{"builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e", "decision_sha256": "554cb59a595d0d1d93d6e145ed19d974c683d9d32f9de55007cf5304671b9e18", "g1b_summaries": {"mlab_cifar10": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json", "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"}, "mlab_imdb": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json", "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"}, "mlab_ogbn_arxiv": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json", "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"}, "mlgym_breakout_minatar": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json", "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"}, "mlgym_cifar10": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json", "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"}, "mlgym_fmnist": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json", "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"}, "mlgym_houseprice": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json", "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"}, "mlgym_titanic": {"path": "docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json", "sha256": "67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10"}}, "g5_tail_amendment_sha256": "edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d", "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23", "prereg_sha256": "aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5", "release_commit": "8af98215ef10558d3aef944ba84ffe71ff260fa3", "row_id": "R1-T1-LABELS-UNSEAL", "split_sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"}
+7dcc581573f84044495006865ff3e6966dab3b0e49ad53afff873b7e41dfaa4e  sweep2/t1_tasl/g5_tasl_spec.json
+6c3323cae31c1f4e9433412143538dc3045323364f7b29b8d77c003464592758  sweep2/t1_tasl/g5_tasl_addendum_gc7rc_etth1_20261128.json
+2834327aac53e5172cef3dce4aafd4f646903c0c3f4af7dc86adfbc7551b1a78  sweep2/t1_tasl/g5_tasl_addendum_gc7rc_forestcover_20261128.json
+4112e44995dedf1136d1c926c57c9d9bd052a07be339cd0d93a134e070d0f85d  sweep2/t1_tasl/g5_tasl_addendum_mlgym_metamaze_20261128.json
+2b68a4f40212acbc30a84867486e07ae6485efd4134a4cb778392f2e9f50ad5b  sweep2/t1_tasl/g5_tasl_addendum_mlgym_titanic_20261128.json
+c30dc6573427863855ba1bce180cbdbab37fec1fb1ca30df13899e72823441e7  docs/r1/authorizations/c3_t1_labels_20261128_addendum_1.md
+093780b66438e44c8aa73883fb6c93779b65d01f599e84e55fc207d9a5497824  docs/r1/authorizations/c3_t1_labels_20261128_addendum_2.md
+903eb07a42affdd6f660847388ef3b318da3b50e62d0aed4a4ce8cfe05e1093b  docs/r1/authorizations/c3_t1_labels_20261128_addendum_3.md
+085126933b9cc013f159d76ba7010f9d11acaf9252704554eabea6f8923f0e12  docs/r1/authorizations/c3_t1_labels_20261128_addendum_4.md
+4000c1dbe0ff4930dde80ef1c5e822dc37be5b8dc9692a8784560b40203b4f59  docs/r1/authorizations/c3_t1_labels_20261128.md
+=== BLOCK 1.5: node-spec metadata preflight (canonical; no seal open) ===
+node-spec preflight PASS mlab_cifar10 maximize mlagentbench
+node-spec preflight PASS mlab_imdb maximize mlagentbench
+node-spec preflight PASS mlab_ogbn_arxiv maximize mlagentbench
+node-spec preflight PASS mlgym_breakout_minatar maximize mlgym
+node-spec preflight PASS mlgym_cifar10 maximize mlgym
+node-spec preflight PASS mlgym_fmnist maximize mlgym
+node-spec preflight PASS mlgym_houseprice minimize mlgym
+node-spec preflight PASS mlgym_titanic maximize mlgym
+=== BLOCK 2: train/dev-only assembly and release ===
