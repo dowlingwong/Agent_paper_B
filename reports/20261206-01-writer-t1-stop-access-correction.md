@@ -1,0 +1,42 @@
+# Writer round close and T1 release STOP correction
+
+for: coordinator
+
+- **Task and bases.** Queue reconciliation and correction to [Writer's prior round report](20261205-12-writer-t1-rerun-stop.md) on `compute/20261205-04`. All 17 Writer cards have delivery records. The latest, `writer/20261204-01`, passed coordinator tier-D review and was published. No Writer card is runnable. Research base `ab10e2dc9d0e8866b3835f0b86b265f627d4f23b`, queue `77443cab828ffa097461363d6a1cba54498141cf`, report base `8b597e3b85295ee14adde947616435ebc28ac422`. This report is the tip of `writer-report-20261206-01-t1-stop-access-correction`. [Queue][queue] · [Latest Writer delivery](20261204-01-forestcover-disclosure.md)
+- **Corrected STOP.** The previous Writer report relayed the r1 assertion that no sealed outcome was decoded. Attempt a2 actually used the signed train/dev reader to open and decode `mlab_cifar10`'s sealed ledgers, plans and audit chunks in process before the assembly refused the first campaign-divergent proposal. The sealed reader log recorded six entries for that one node. Evaluation-seed values stayed inside the reader. The attempt produced no release output or receipt. Driver a1 exited 1 before assembly. Driver a2 passed the preflights, then exited 2 at the signed `campaign-divergent delta_hat: refuse` rule. The 61 of 1,680 main-node proposals came from separately read diagnostics counts. [Signed PLAN][plan] · [Corrected STOP][stop] · [Access clarification][clarification]
+- **Review and checks.** All nine entries of the committed r2 STOP manifest verified. The coordinator-routed tier-E delta recheck at `a555cc4257d421180e76359b681c019ef77d102f` is **NOT ACCEPTED** for `compute-20261205-04-t1-release` @ `cd51bcb2f755d7adba4a5728242e56def405484b`. It closed the sealed-access finding and kept the remedy wording open. Compute owns the record's round 3 and the coordinator routes the recheck. The preceding C15 synthetic re-coverage was accepted with minors and published in `ab10e2dc`. [Delta review][review] · [Compute card][compute-card] · [C15 review][c15-review]
+- **Manuscript builds.** [paper_B_manuscript][manuscript] at published branch `main`, exact commit `137095972f79a42e25f4fcda21403f5c8f034d9f`, matches the research pin. Both README `latexmk` builds passed. Ghostscript counted **46 pages** for the gate non-pass preview and **44 pages** for the gate-pass preview. The disclosure table rendered on pages 37 and 36, respectively. Both final logs show three existing overfull boxes (maximum 16.61 pt) and zero unresolved references, undefined citations, multiply defined labels or oversized floats. The `FinalPaper` compile reached the expected unset gate-outcome guard (exit 12). `git diff --check` passed. This round delivers a research report only. [Build instructions][build]
+- **Question, method, result and claim.** Does a noise-aware one-step policy raise audited gain when both policies already filter duplicates and no-ops? D.3a paired campaigns on 126 instances across seven tasks, with caps of 20 charged worker runs and 80 manager calls. A terminal audit compared each final configuration with its own start on ten fresh seeds. A2 minus A0R was −0.033 task-noise units, with an unadjusted 95% t interval of [−0.167, +0.101]. Holm rejected zero of eight contrasts. A gain from adding the policy remains unestablished at these budgets. The drafts retain placeholders for realized T1 label coverage, the screening funnel, the gate and IQM populations, C1, D.3b, conditional A6, D.3c and reference-proposer results. [Released analysis][analysis] · [Claim sheet][claims]
+
+## Next round
+
+- **Idle and elsewhere.** Writer is idle. TASL-2 sessions `t1-traindev-release-20261205-ab10e2dc` and `t1-traindev-release-20261205-ab10e2dc-a2` ended. Neither had a scheduler job. The latest Compute report records zero active Compute jobs. Its most recent host and pool check found Paper A HTCondor job `760193.0` held. Paper C A/A `20261204T0000Z-aa01` has sealed and published PASS at 12/12. For Paper C fork prep, the coordinator's publication test found a seed-manifest mismatch and skipped the pinned-harness test. Local owns the round-2 fix and test. `20261205T0000Z-fork01` is reserved for the proposed fork stage, which needs a reviewed inert preflight and its own signed launch. [Compute status][clarification] · [Pool check][compute39] · [Queue][queue] · [Local card][local-card]
+- **Blocked.** Check the independent review of Compute's next STOP record and the author's divergence decision. Changing the reading for the full roster requires a reviewed executable change, new C15 coverage, a revised release package and a signed PLAN amendment to S8. A narrower roster under `refuse` requires a fresh train/dev row. Any fresh run belongs to Compute after the applicable checks and publication. A reviewed and published receipt precedes A3/A5 fitting, P.4 phase 2 and arms freeze. The gate has separate proof and test-release prerequisites. D.3b needs arms freeze, a same-job smoke and its own signed launch. Writer takes the next card when the coordinator releases the relevant evidence. [Author decision][author] · [Compute card][compute-card] · [Signed PLAN][plan]
+
+| Record | SHA-256 |
+| --- | --- |
+| Published PLAN | `b1077f2b63d8e1a6fde09ec221256ade3189d2981eda1d1ff02654fc0306b9e2` |
+| Released D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| C15 candidate-code manifest | `ba44d7875adacc69ece1b02eb21d4a9115ad6fa8cfa0dc685209f3561193c344` |
+| STOP record r2 | `78429df9b7987a11c65ddc545e8231399db40f2f561c29fe1856cacc5229d12f` |
+| Tier-E STOP review through r2 | `f507eb9c70c2d275fb83f08478294abe3eb2ea40f7c3de1902714d636d5c59a2` |
+| TASL-2 sealed reader log, as reported by Compute | `fc9427b63e8d0b15c9a58e5929ff4bff0fef546ad1361447fe590baa6bced0c1` |
+| Gate non-pass preview PDF | `1202d12df120d8887b9e1ba576932bbd2e757d4e230009a13a7f8f02f1bc5e59` |
+| Gate-pass preview PDF | `10c5931f077ab879ac870de8caf8a15b9a5816efcb57c0a2d071ae807bcb9186` |
+
+**Decided alone.** Used isolated checkouts inside the assigned worktrees because Git denied writes to the original research checkout's `FETCH_HEAD`. Preserved the legacy research edits and built the published manuscript pin with `TZ=UTC` and `SOURCE_DATE_EPOCH=1796342400`. Writer verified job status using the committed Compute and coordinator records, submitted zero jobs and opened zero protected payloads.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/77443cab828ffa097461363d6a1cba54498141cf/STATE.md
+[author]: https://github.com/dowlingwong/Agent_paper_B/blob/77443cab828ffa097461363d6a1cba54498141cf/AUTHOR.md
+[compute-card]: https://github.com/dowlingwong/Agent_paper_B/blob/77443cab828ffa097461363d6a1cba54498141cf/tasks/compute/20261205-04-t1-release-rerun.md
+[local-card]: https://github.com/dowlingwong/Agent_paper_B/blob/77443cab828ffa097461363d6a1cba54498141cf/tasks/local/20261205-04-paperc-fork-prep.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/137095972f79a42e25f4fcda21403f5c8f034d9f
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/137095972f79a42e25f4fcda21403f5c8f034d9f/README.md
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/ab10e2dc9d0e8866b3835f0b86b265f627d4f23b/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[claims]: https://github.com/dowlingwong/Agent_paper_B/blob/ab10e2dc9d0e8866b3835f0b86b265f627d4f23b/docs/r1/proposals/PAPER_B_CLAIM_TABLE_SHEET_20261126.md
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/ab10e2dc9d0e8866b3835f0b86b265f627d4f23b/docs/r1/PLAN.md#10-open-decisions
+[stop]: https://github.com/dowlingwong/Agent_paper_B/blob/cd51bcb2f755d7adba4a5728242e56def405484b/docs/r1/reports/t1_traindev_release_rerun_20261205/STOP_RECORD.md
+[review]: https://github.com/dowlingwong/Agent_paper_B/blob/a555cc4257d421180e76359b681c019ef77d102f/docs/r1/reviews/T1_TRAINDEV_RELEASE_RERUN_STOP_INDEPENDENT_REVIEW_20261205.md
+[clarification]: https://github.com/dowlingwong/Agent_paper_B/blob/4c01ce1e09983cf3c48eba87f7e160e8bcea90b4/reports/20261205-42-t1-stop-access-clarification.md
+[c15-review]: https://github.com/dowlingwong/Agent_paper_B/blob/ab10e2dc9d0e8866b3835f0b86b265f627d4f23b/docs/r1/reviews/G5_P11_C15_RECOVERAGE_COVERAGE_REVIEW_20261205.md
+[compute39]: https://github.com/dowlingwong/Agent_paper_B/blob/700d4cdfaa73598b0e4807c48d3d58e9f0004c38/reports/20261205-39-round.md
