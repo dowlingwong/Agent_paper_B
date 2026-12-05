@@ -67,6 +67,11 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 5 Dec 18:15: T1 fix → Compute with an independent Claude reviewer (R1-T1-FIX-ROUTE); A/A launch signed (R1-PAPERC-AA-RESTORE-LAUNCH, note 73cb4434…, `96c50f3c`; `authorize()` passes on published main).
 
-No author decisions open.
+### Confirm (5 Dec 21:00): T1 fix — two changed pins + C15 synthetic re-coverage (one confirmation)
+
+The T1 node-spec fix is merged (`18446e06`; independent Claude review ACCEPTED WITH MINORS @ c538edc4; full suite base vs merge identical failure IDs, +9 passed). The three signed T1 cells are unchanged. Two pins change, and the accepted C15 coverage no longer covers the changed `g5_assemble.py`, so a revised synthetic-only C15 run is needed (spec merged `c68647c6`, tier E ACCEPTED @ 0ab623f3; adds raw-digest negative controls for a main node and Titanic that must STOP before any seal read; the label-free metadata coverage carries forward).
+Proposed row `R1-G5-P11-C15-RECOVERAGE` binds: revised C15 SPEC sha256 `a2eb62cb…cacf`, companion files `0ab623f3`, executable-diff base `a481d13c` (was `a70c8872`), C15 candidate-code manifest `ba44d787…c344` (was `8f36c16d…`). Generated fixtures only; no real label, test label or evaluation value; no roster, split, tail-law or STOP change. Coordinator check: the filled cell passes the spec's own `authority.py` on a simulated PLAN.
+After confirmation: Compute runs the synthetic lane → independent coverage review → Compute reruns the T1 train/dev release.
+Reply: `确认 T1 修复：两个新代码哈希 + C15 合成重跑，按审阅包`
 
 Host owner items (not decisions): TASL-7 NVML driver/library mismatch (no GPU lease possible there); Ada root `/` at 98 %.
