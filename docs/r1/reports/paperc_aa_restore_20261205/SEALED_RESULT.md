@@ -36,7 +36,8 @@ The launch record's bound-input checks were repeated by the driver before dispat
 | Driver start | `2026-12-05T17:59:38Z` (`AA_RESTORE_START`, job `aa-restore-20261204T0000Z-aa01-c`) |
 | Inert preflight | `PREFLIGHT_OK dispatch=false`; readiness read `2026-12-05T18:01:49Z` |
 | First reference root | `2026-12-05T18:02:52Z` (`s54060`, `trial-001`) |
-| Last continuation | `2026-12-05T19:03Z` (seal written) |
+| Last continuation | `2026-12-05T18:59Z` (`stage_summary.json` written) |
+| Final seal | `2026-12-05T19:03Z` (`SEAL_RECEIPT.json` written) |
 | Driver end | `2026-12-05T19:03:58Z` `AA_RESTORE_DONE rc=0`; `19:04:02Z` `AA_RESTORE_EXIT rc=0` |
 | Elapsed | 1 h 04 m 24 s |
 | Reference roots | 12 / 12 complete (`s54060`–`s54071`) |
