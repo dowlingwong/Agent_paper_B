@@ -5,6 +5,10 @@
 **Deliverable branch.** `compute-20261205-02-paperc-aa-launch`.
 **Recorded.** 2026-12-05T18:03Z.
 
+**Result (added 2026-12-05T19:20Z).** **COMPLETE — fidelity `PASS`, runner `rc=0`, final seal verified.**
+See [`SEALED_RESULT.md`](SEALED_RESULT.md) for the sealed result, 12/12 parity, charge reconciliation
+and hashes. The launch-time section below is unchanged.
+
 ## Result at record time
 
 **Launched; the signed runner is in `--run-signed`; no sealed result or verdict yet.** The first reference
@@ -97,11 +101,12 @@ the host is not copied again.
 
 ## What happens next
 
-1. The next Compute round checks tmux `aa-restore-20261204T0000Z-aa01-c`, the live `driver.log`, and
-   the canonical output root; it seals the run when the driver exits and reports the sealed result,
-   per-root charges and any `STOP`/`DEFER`/`FIDELITY_STOP`.
-2. The result record will be added to this branch (or a follow-up branch) and reported on
-   `coord/compute`. The task is not finished until the run seals.
+1. **Done:** the next Compute round checked tmux `aa-restore-20261204T0000Z-aa01-c`, the live
+   `driver.log`, and the canonical output root; the driver exited `rc=0` at `19:04:02Z` and the signed
+   runner sealed the attempt. No `STOP`/`DEFER`/`FIDELITY_STOP` occurred. The sealed result is in
+   `SEALED_RESULT.md`.
+2. The result record and this launch record go to independent review at the final branch tip, then to
+   `coord/compute` and the coordinator. The task is finished when the run and the record are reviewed.
 3. Paper B keeps priority. The T1 train/dev release waits for the independent review of the
    `compute/20261205-01` fix, not for this run.
 

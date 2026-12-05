@@ -1,0 +1,27 @@
+== /ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/admission.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/authorization.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/continuation/charges.jsonl
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/reference/charges.jsonl
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/reference/eligibility.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/sealed_reference/SEAL_RECEIPT.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/sealed_reference/charges.jsonl
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/sealed_reference/eligibility.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/seed_manifest.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/selection.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/spec.json
+/ceph/dwong/paperc_digits_e2_aa/20261204T0000Z-aa01/stage_summary.json
+== /ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/SEAL_RECEIPT.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/admission.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/authorization.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/continuation/charges.jsonl
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/reference/charges.jsonl
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/reference/eligibility.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/sealed_reference/SEAL_RECEIPT.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/sealed_reference/charges.jsonl
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/sealed_reference/eligibility.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/seed_manifest.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/selection.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/spec.json
+/ceph/srv/dwong/paperb/paperc_digits_e2_aa/20261204T0000Z-aa01/stage_summary.json
