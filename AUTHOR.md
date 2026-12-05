@@ -65,4 +65,14 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 4 Dec 21:30: author signed the T1 train/dev batch → amendment frozen + R1-G5-TAILS-PREREG-AMEND, R1-G5-T1-TRAINDEV-SEALED-READER, R1-T1-LABELS-UNSEAL (`3b6abfb0`); `release_row` verified on published main. Next author items: Paper C A/A launch note (after its preflight); later the T1 test release.
 
-No author decisions open.
+### Decision needed (5 Dec 13:10): Local and Writer are out of Codex quota until 10 Dec 08:27 — who does the T1 fix
+
+Both Codex workers exited at 01:26/01:48 ("usage limit … try again at Dec 10th, 2026 8:27 AM"). The T1 release now waits only on `local/20261205-01` (node-spec canonical comparison + metadata preflight before any seal read + package delta). Options: (A) re-route that card to **Compute** (idle, diagnosed the defect); the coordinator runs the full suite and spawns an independent Claude tier-E reviewer; other Local/Writer cards wait for 10 Dec; (B) the coordinator spawns a Claude implementer subagent in a worktree plus a separate Claude reviewer; (C) wait until 10 Dec. Recommendation: **A** — Compute keeps the worker split, review stays independent, T1 can release in about a day.
+Reply: `T1 修复改派 Compute` / `T1 修复用 Claude 子代理` / `等 12 月 10 日`
+
+### Sign (5 Dec 13:10): Paper C A/A restore launch note
+
+`docs/r1/authorizations/paperc_digits_e2_aa_restore_20261204.md` (unsigned sha256 `0b5cc9ce…`, tier E ACCEPTED @ 7ad0ceba; inert host preflight ACCEPTED @ 6fe039ab; merged `61cfff6f`). Attempt `20261204T0000Z-aa01` on deepthought2: 12 fresh reference roots (keys 54060–54071), at most 12 restored continuations; ceilings 960/252 references + 960/240 continuations = **1,920 calls / 492 CPU**; PASS only if 12/12 match through termination; fewer than 12 qualifying roots → DEFER with zero continuations; a parity divergence → FIDELITY_STOP for you. Paper B first in the admission window. On signature I publish the note + R1-PAPERC-AA-RESTORE-LAUNCH and Compute launches after a fresh admission check.
+Reply: `签 Paper C A/A 启动说明`
+
+Host owner items (not decisions): TASL-7 NVML driver/library mismatch (no GPU lease possible there); Ada root `/` at 98 %.
