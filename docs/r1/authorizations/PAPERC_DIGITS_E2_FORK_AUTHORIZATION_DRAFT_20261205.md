@@ -1,0 +1,126 @@
+# Paper C digits E2 paired-fork feasibility launch authorization
+
+```text
+stage: paperc_digits_e2_paired_fork
+task: local/20261205-04
+approved: false
+signed_by: pending
+attempt_id: 20261205T0000Z-fork01
+paper_commit: d5892031942b29b5b36e84011f6f3b2b29152466
+harness_commit: a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
+spec_path: docs/r1/proposals/PAPERC_DIGITS_E2_FORK_SPEC_20261205.json
+spec_sha256: ec2fb159a5ce877e6c3c83be0636d6d65520b3ecb6e88eb2b15177826fe95026
+seed_manifest_sha256: 055a64c8f5498fb1298d0ef11809aa9fc947cf3a876754a43648623b455e2d5d
+review_path: docs/r1/reviews/PAPERC_DIGITS_E2_FORK_BINDING_REVIEW_20261205.md
+preflight_path: docs/r1/reports/paperc_digits_e2_fork_20261205/PREFLIGHT.md
+manager_calls_total: 9600
+cpu_executions_total: 4344
+```
+
+This draft implements option A of the [paired-fork decision](../../../paperC/docs/PAPERC_DIGITS_E2_PAIRED_FORK_DECISION_DRAFT_20261205.md)
+under R1-PAPERC-E2-FORK-A and the [reviewed stage design](../../../paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md).
+The [exact spec](../proposals/PAPERC_DIGITS_E2_FORK_SPEC_20261205.json) and
+[expanded seed manifest](../../../paperC/seeds/digits_e2_fork_manifest_20261205.json)
+bind development feasibility on `digits_mlp` at E2 with `h = 0`. The stage
+reports coverage, cost and precision for later design. It does not use a03
+or A/A trajectories as fork data or release a Q1, RL go/no-go, or test analysis.
+
+## Reference, selection and forks
+
+Run the 24 guarded fresh starts at seeds 54072 through 54095. Use the
+fixed proposer and E2 Bayes keep rule from the A/A reference, including its
+one measured start, call-free E2 controller and debited pre-decision
+snapshots. The manifest checks the full D.26 trial/revision namespace against
+declared D.3 uses, all registered numeric blocks, a03 and the A/A. Prospective
+Q1 roots and audit reservations remain unused. Each campaign namespace
+variant is determined by collision checks before collection.
+
+Seal the complete reference roster and all eligible trial indices before
+dispatching a fork. Select up to 24 distinct eligible roots without
+replacement and one eligible trial uniformly per selected root with NumPy
+2.4.4 PCG64 and key 60112. Log and replay each exact rational propensity
+`min(24,M)/(M*m_i)` and its inverse. Record any shortfall, with no substitution.
+A point is eligible only when the guarded configuration comparison has an
+applied E2 forecast, a valid, novel candidate and both legal actions. Final
+budget decisions remain eligible. Report the logged behavior propensity
+separately from the forced interventions.
+
+For each selected point restore both actions from the identical captured
+prefix and counters. The forced action adds zero calls and zero candidate
+executions. Continue with the N0/default execute-all controller and
+`default/v1` raw keep rule. Both arms within each of two replicates share
+the manifest's proposer and training streams and retain the reference split.
+N0 compares suffix scores with the inherited incumbent on that same split.
+Suffix candidates use the replicate training seed. The inherited incumbent
+and captured candidate were trained at the reference root seed. The two
+replicates use distinct precomputed streams starting at the saved trial and
+revision position. Preserve both suffix histories, any cursor divergence
+and all zero-suffix pairs.
+
+At each replicate apply the same ten fresh joint validation seeds in manifest
+order to both terminal configurations and the captured candidate and incumbent.
+Reuse a measurement only for identical config bytes under the same ordered
+keys. Require complete identity, seed and propensity joins before computing
+`q = Y_keep - Y_discard`, audited candidate-minus-incumbent increment, and
+`d` as their difference. Report inverse selection weights, between-root
+sample variance of replicate means, mean within-fork replicate variance,
+and the within-stratum coverage and termination reasons. Report suffix
+failed-invalid rates by category, repeated-bad proposal rates and scope
+rejections per branch and node, using suffix trial counts as denominators.
+Those diagnostics are descriptive.
+
+## Charges and STOPs
+
+| Ceiling | Manager calls | CPU executions |
+|---|---:|---:|
+| 24 references, including measured starts | 1,920 | 504 |
+| At most 24 forks, two actions and two replicates, with all audits | 7,680 | 3,840 |
+| Aggregate | 9,600 | 4,344 |
+
+The per-root envelope is 80 manager calls and 20 candidate executions.
+Restores inherit the remaining amounts. The runner reserves the charge
+durably before dispatch, including each revision and parse failure. The
+proposer route uses one transport attempt per charged call. There are no
+charged retries or resumed attempts in this package. Budget exhaustion is
+termination. Any other interruption, unmatched peer, unrecoverable audit,
+nonzero missing pair count or branch truncation imbalance in an occupied
+stratum suspends pooled contrasts. Preserve the partial attempts, charges,
+selection and failure identity under the final seal. The author decides
+the disposition of an evidence STOP.
+
+## Review and resource admission
+
+Before signature, publish the independently accepted review of the exact
+code, spec and draft and a separately accepted, label-free inert preflight
+receipt at the paths above. The receipt binds the pinned worker and
+proposer runtime, fresh attempt paths and both ceilings. It records the
+current model lease, CPU affinity and reserve, available storage, and
+cost projection with the assumptions and observation time. At 7 seconds
+per call and 30 seconds per CPU execution the planning ceilings are about
+18.7 serial proposer-hours and 36.2 CPU-core-hours before overhead. The
+Compute receipt gives the contemporaneous projection and admission.
+Paper B retains priority.
+
+After acceptance, the coordinator publishes this note at
+`docs/r1/authorizations/paperc_digits_e2_fork_20261205.md`, fills only
+`approved` and `signed_by`, and publishes R1-PAPERC-E2-FORK-LAUNCH binding
+the four SHA-256 digests of the signed note, spec, independent review and
+preflight. The row also records the new seed uses for future collision
+checks. Reference roots are 54072–54095, replicate training seeds are
+56000–56047, and joint audit seeds are 10560000–10560479, inclusive.
+Design keys 60112 and 60113 retain their reserved roles. The two D.26
+repetition labels are 120226 and 120227. The published review and
+preflight both contain
+`Verdict: ACCEPTED`, `Code-Commit:` and `Spec-SHA256:` lines. The preflight
+also records `Attempt-ID: 20261205T0000Z-fork01`, `Manager-Bound: 9600`,
+`CPU-Bound: 4344`, `Dispatch: false` and `Paper-B-Window: ACCEPTED`.
+
+The preflight is `python3 -m paperc.e2_fork_run --preflight <spec>` on a
+clean checkout at the executable commit, with the pinned harness and the
+spec supplied from the reviewed package outside that checkout. After
+publication, fresh live admission and signature checks are enforced by
+`python3 -m paperc.e2_fork_run --execute <spec>` under the same bound
+runtime and `PYTHONPATH=paperC/src:.`. Paths and GPU/CPU settings are in
+the spec. Every dispatch rechecks the ready window and a changed identity,
+revocation or ambiguous charged call ends the attempt. No collection
+can start under the preparation row alone.
