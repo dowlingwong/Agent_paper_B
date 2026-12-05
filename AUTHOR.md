@@ -69,4 +69,8 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 5 Dec 22:40: T1 fix pins + C15 synthetic re-coverage confirmed → R1-G5-P11-C15-RECOVERAGE; Paper C paired forks A (preparation) → R1-PAPERC-E2-FORK-A (`5306bb45`; `authority.py` passes on published main).
 
-No author decisions open.
+### Decision needed (5 Dec 23:45): T1 release STOP — the signed reading for campaign-divergent proposals
+
+The T1 train/dev rerun passed every preflight (corrected code, C15 manifest, 8/8 node specs) and then **refused at the signed G.5 note's `t1_table_readings` line**, which ends `campaign-divergent delta_hat: refuse`: the assembly STOPs on any proposal that diverged in its campaign. Five of the seven main nodes have such proposals (metadata counts: cifar10 12, ogbn_arxiv 20, mlgym_cifar10 13, fmnist 2, houseprice 14 — 61 of 1,680 main-node proposals, ~3.6 %; imdb, breakout and Titanic 0). No outcome was decoded. The note offered three readings at signature (§11 item 17); `refuse` was chosen as the spec's default.
+Options: (A) **leave_out** — divergent proposals are not tabled (no Δ̂), still audited and counted, as the T0 tables leave out runs without a metric; (B) **neg_inf** — tabled with Δ̂ = −∞ ("never kept"; the frozen builder handles it, but not standard JSON); (C) keep `refuse` — no T1 train/dev release under this note (T1 → arms freeze → D.3b stay blocked). Recommendation: **A** — smallest change, standard data, consistent with T0. Changing the reading means an amended, re-signed G.5 note line; an independent review is scoping every binding it touches, and Local then prepares the exact amendment for your signature. The choice is made after seeing divergence counts (not values) and goes into the manuscript's deviations table.
+Reply: `T1 发散提案读法选 A：leave_out` / `选 B：neg_inf` / `选 C：保持 refuse`
