@@ -86,3 +86,5 @@ Reply: `T1 发散提案读法选 B：neg_inf，按代码修订路径` / `选 A�
 `docs/r1/authorizations/paperc_digits_e2_fork_20261205.md` (unsigned sha256 `d62b85de…`; tier E ACCEPTED @ b300ff5c; inert preflight ACCEPTED WITH MINORS @ fcdb2a85; fork tests 7/7 incl. the real-harness revision/manager-cap test; merged `d3139787`). Attempt `20261205T0000Z-fork01` on deepthought2: 24 fresh reference roots (keys 54072–54095), up to 24 sampled forks × both actions × 2 matched N0 replicates, K = 10 common fresh validation seeds; **hard ceiling 9,600 calls / 4,344 CPU**; one L40S held **~55 h (2.3 days)** before overhead, ~36 CPU-core-h; Paper B yields. Output is a development feasibility/precision receipt, not a Q1 result. Coordinator check: on a simulated signed publication the unmodified `authorize()` accepts the note.
 Reply: `签 Paper C 配对分叉启动说明`
 
+
+Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).
