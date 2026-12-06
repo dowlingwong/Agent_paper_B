@@ -1,0 +1,11 @@
+scoring_attempt=attempt-20261206-a
+host=deepthought
+scoring_base=f43b8e6b7a1167230f76da8b557a55d90cfc0dde
+python=/home/dwong/anaconda3/bin/python3
+python_version=3.12.2 numpy 1.26.4
+started_utc=2026-12-06T16:11:51Z
+exp1_written=2026-12-06T17:12:33+01:00
+exp2_written=2026-12-06T17:12:37+01:00
+full_roster_written=2026-12-06T17:13:32+01:00
+exit=0
+gpu_hours=0
