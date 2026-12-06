@@ -1,0 +1,78 @@
+FITS_START 2026-12-06T17:54:54Z host=deepthought head=282b85745cf33c79e43d7fd505de0ec7ae799535
+SPEC t1=4c897c5c9752abce7693c3cd71b22afe38950c34e3c4ec105fb6e031f9cad609
+== A1/A2 constants fit
+{
+ "out": "/ceph/srv/dwong/paperb/arms_t1_20261206/a1_a2_constants.json",
+ "sha256": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+ "nodes": [
+  "digits_mlp",
+  "mlab_cifar10",
+  "mlab_imdb",
+  "mlab_ogbn_arxiv",
+  "mlgym_breakout_minatar",
+  "mlgym_cifar10",
+  "mlgym_fmnist",
+  "mlgym_houseprice",
+  "mlgym_titanic",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "openml_wdbc",
+  "tabular_mlp"
+ ],
+ "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+ "fitter_sha256": "ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef",
+ "toolchain": {
+  "python": "3.13.15",
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "interpreter": "/work/dwong/arms_t0_20261123/venv/bin/python"
+ }
+}
+CONSTANTS_RC=0 2026-12-06T17:55:08Z
+== A3 train/select/calibrate with T1
+{
+ "A3": {
+  "choice": "sweep2_only",
+  "n_predictions": 6658
+ },
+ "A3@lono:digits_mlp": {
+  "choice": "sweep2_only",
+  "n_predictions": 684
+ },
+ "A3@lono:openml_breast_w": {
+  "choice": "sweep2_only",
+  "n_predictions": 596
+ },
+ "A3@lono:openml_climate": {
+  "choice": "sweep2_only",
+  "n_predictions": 600
+ },
+ "A3@lono:openml_credit_approval": {
+  "choice": "sweep2_only",
+  "n_predictions": 585
+ },
+ "A3@lono:openml_ionosphere": {
+  "choice": "sweep2_only",
+  "n_predictions": 610
+ },
+ "A3@lono:openml_sonar": {
+  "choice": "sweep2_only",
+  "n_predictions": 637
+ },
+ "A3@lono:tabular_mlp": {
+  "choice": "sweep2_only",
+  "n_predictions": 684
+ },
+ "A3@loso:MLAgentBench": {
+  "choice": "pooled",
+  "n_predictions": 541
+ },
+ "A3@loso:MLGym": {
+  "choice": "sweep2_only",
+  "n_predictions": 1105
+ }
+}
+A3_RC=0 2026-12-06T17:55:33Z
