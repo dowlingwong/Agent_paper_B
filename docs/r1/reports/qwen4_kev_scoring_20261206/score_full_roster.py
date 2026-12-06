@@ -1,0 +1,39 @@
+import json
+from pathlib import Path
+import sys
+
+from r1.c3.train import qwen4_pilot as pilot
+
+inputs, output = map(Path, sys.argv[1:])
+roster = Path("/work/dwong/qwen4_20261206/roster-20261206")
+roster_digest = "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b"
+manifest = json.loads(pilot.captured_bytes(roster / "manifest.json", roster_digest))
+if (manifest["schema"] != "qwen4-kev-pilot/1"
+        or manifest["release_receipt_sha256"] != pilot.SWEEP2_RECEIPT):
+    raise ValueError("unexpected Sweep 2 release manifest")
+files = manifest["files"]
+pilot.captured_bytes(roster / "exclusions.jsonl", files["exclusions.jsonl"])
+train = pilot.read_rows(roster / "train.targets.jsonl", files["train.targets.jsonl"])
+dev = pilot.read_rows(roster / "dev.targets.jsonl", files["dev.targets.jsonl"])
+
+kev = {
+    "kev-0.8b": ("pred-kev-0.8b-dev.jsonl", "74e7be62098f6a16935dece5dc7f437a8d378a914f2efeace653808d750dd5f8"),
+    "kev-4b": ("pred-kev-4b-dev.jsonl", "429bdea08c2bfc3806b980e27a106f319001105928ebe94cd4078fc3df0a8ded"),
+}
+forecasts = {
+    arm: pilot.read_rows(inputs / name, digest)
+    for arm, (name, digest) in kev.items()
+}
+result = pilot.score(train, dev, forecasts)
+if result["common_rows"] != 181 or result["roster_search_starts"] != 21:
+    raise ValueError("Kev full-roster check requires the frozen 181 rows and 21 starts")
+result.pop("decision_disagreements")
+result["scope"] = "development: Kev and train mean, full frozen dev roster"
+result["roster_sha256"] = roster_digest
+result["predictions_sha256"] = {arm: digest for arm, (_, digest) in kev.items()}
+result["exclusions"] = manifest["exclusions"]
+result["dev_starts_also_present_in_kev_phase1_count"] = len(
+    manifest["dev_starts_also_present_in_kev_phase1"]
+)
+with (output / "exp1-kev-full-roster.json").open("xb") as handle:
+    handle.write(pilot.json_bytes(result))
