@@ -7,7 +7,7 @@
  "base_sha": "03f9b24792d5ef7d2b42c35e9f53f2cab61cc4b4",
  "branch": "compute-20261206-03-qwen4-exp1-run",
  "committed_artifacts": {
-  "REPORT.md": "1389c9e1673b791560a006f4b5261f6ccdea6793228d68c959f529b71a679bf9",
+  "REPORT.md": "20bfd70478201112b6124ef7f5b4f71cda99be7fb95dc9fd75b782f584d716d7",
   "base-manifest-kev08.json": "71c11afca0d80886ee9cc0f2ad0fbeaa47fcbfad803975a8196234d056fbb321",
   "model-sha256.txt": "3b38c119c7e1ef4296f4068a2d2792c4da206f59871b66df2861cd2a88599477",
   "receipts/pred-kev-0.8b-dev.receipt.json": "b35d9ba8bbc29b5f889e568f492bd6a3647050edb289ad43b1d2e5d88bf201aa",
@@ -17,6 +17,7 @@
   "receipts/pred-qwen4-dev.receipt.json": "80753da08fdf19be40df94d8af0e67799c6ea2e6326b0478a47e94c630e9e2f8",
   "receipts/pred-qwen4-train.receipt.json": "2106f7116aa2e46bfd74febd79f34b10ff806a11359a56d77d9fb2dc7cbd3926",
   "server-binary.sha256": "160d409d59057540a1ec373554c75417562d2e50f24636779e9ee29f1d9d963a",
+  "server-launch.sh": "f2447aef74a68aa4b63a1a713ff6e20aeaf09808912e6731e1974168c60f0f2e",
   "smoke-teacher.json": "9a1098f100f0b40ac453a4fddd9004a13aa41ca230c6ebf65b1ec5a11a619ab7"
  },
  "coverage": {
@@ -145,6 +146,12 @@
    "search_starts": 42
   }
  },
+ "gpu_occupancy": {
+  "gpu": "NVIDIA L40S card 0",
+  "host": "deepthought2",
+  "lease_file": null,
+  "note": "No gpu_lease/occupancy record exists for the teacher runs. The signed Paper C fork released card 0 at 13:32Z (merged 90af5eba); the server log shows one slot (n_slots=1) from 13:49Z to 15:01Z. The record does not claim exclusive occupancy."
+ },
  "hosts": {
   "kev": {
    "attn": "sdpa",
@@ -180,7 +187,9 @@
   "Development-only inputs and predictions. No dev scoring is performed here.",
   "No prediction rows are committed; handoff is by host path and SHA-256.",
   "One forecast attempt per row, no retries. Qwen4 invalid_output/truncated are coverage losses.",
-  "All prediction IDs were checked against the frozen roster; no duplicates or unexpected IDs."
+  "All prediction IDs were checked against the frozen roster; no duplicates or unexpected IDs.",
+  "Token fields in the receipts are valid-row only; all-row totals are in token_accounting (server log).",
+  "The run used driver sha256 206b0fb5...; the response-handling tests added after the run do not change those bytes."
  ],
  "prediction_files_host": {
   "ada_server": {
@@ -280,6 +289,19 @@
    "wall_seconds": 573.477
   }
  },
+ "review_corrections": {
+  "addressed": [
+   "M1 token totals (valid-only and all-row) and raw-refused-text limitation",
+   "M2 exact launch command and effective context",
+   "m7 teacher GPU occupancy absence",
+   "m1 response-handling tests",
+   "m4 task-dependent coverage note",
+   "n2 cost boundary"
+  ],
+  "record_only": true,
+  "rerun": false,
+  "review": "review-20261206-qwen4-exp12-runs"
+ },
  "roster": {
   "dev_starts_also_present_in_kev_phase1": [
    "digits_mlp__s104",
@@ -326,5 +348,60 @@
   }
  },
  "schema": "qwen4-kev-exp1-run-record/1",
- "task": "compute/20261206-03"
+ "server_launch": {
+  "command": "CUDA_VISIBLE_DEVICES=0 /ceph/dwong/qwen4_20261206/llama-master/build4/bin/llama-server -m Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --host 127.0.0.1 --port 8080 --alias qwen4-35b-a3b -c 8192 -ngl 99 --parallel 1 --jinja --reasoning off --temp 0 --top-p 1 --seed 20261206",
+  "committed_copy": "server-launch.sh",
+  "context": 8192,
+  "context_source": "qwen4_serve2.sh -c 8192; server2.log n_ctx_slot = 8192, n_slots = 1",
+  "host_script": "/ceph/dwong/qwen4_20261206/qwen4_serve2.sh",
+  "host_script_sha256": "f2447aef74a68aa4b63a1a713ff6e20aeaf09808912e6731e1974168c60f0f2e",
+  "server_log_last_write_utc": "2026-12-06T15:01:52Z",
+  "server_log_sha256": "406b93b91bcce24fc6e51c3a320a11e19323c94f39bbaa2c3cc8008a60ac7514",
+  "server_started_utc": "2026-12-06T13:49:27Z"
+ },
+ "task": "compute/20261206-03",
+ "token_accounting": {
+  "all_rows": {
+   "dev": {
+    "completion": 13309,
+    "prompt": 131076,
+    "requests": 181,
+    "total": 144385
+   },
+   "server_log_sha256": "406b93b91bcce24fc6e51c3a320a11e19323c94f39bbaa2c3cc8008a60ac7514",
+   "source": "/ceph/dwong/qwen4_20261206/logs/server2.log per-request timing lines",
+   "total": 668631,
+   "train": {
+    "completion": 56190,
+    "prompt": 468056,
+    "requests": 757,
+    "total": 524246
+   }
+  },
+  "note": "Receipt token fields cover valid rows only. All-row totals are exact from the server log (939 request blocks: smoke + 938 inference requests); they are not a re-run. The raw text of refused responses was not retained.",
+  "raw_refused_text_retained": false,
+  "smoke": {
+   "completion": 73,
+   "prompt": 321,
+   "total": 394
+  },
+  "valid_rows_only": {
+   "dev": {
+    "completion": 8831,
+    "prompt": 104761,
+    "requests": 181,
+    "total": 113592,
+    "valid_rows": 124
+   },
+   "source": "the six prediction receipts (tokens fields)",
+   "total": 549892,
+   "train": {
+    "completion": 39180,
+    "prompt": 397120,
+    "requests": 757,
+    "total": 436300,
+    "valid_rows": 540
+   }
+  }
+ }
 }

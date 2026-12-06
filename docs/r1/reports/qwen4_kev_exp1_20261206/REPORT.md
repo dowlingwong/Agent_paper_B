@@ -38,9 +38,11 @@ sha256 `206b0fb5dcbef45dbf74370ea026f00e54c5b1cbb157fa3273adec70b827768f`.
 A label-free synthetic smoke returned a valid 12-bin array, no reasoning content, and
 394 total tokens (`smoke-teacher.json`).
 
-Runs: train 757 rows, 573.477 s, 397,120 prompt + 39,180 completion tokens; dev 181 rows,
-139.121 s, 104,761 prompt + 8,831 completion tokens. Teacher-only inference cost
-**0.1979 GPU-h**, 549,892 tokens.
+Runs: train 757 rows, 573.477 s; dev 181 rows, 139.121 s. The per-receipt `tokens`
+fields cover **valid rows only**: train 397,120 prompt + 39,180 completion; dev 104,761
+prompt + 8,831 completion; total **549,892 valid-row tokens**. The all-row count recovered
+from the server log is **668,631 tokens** (train 468,056 + 56,190; dev 131,076 + 13,309),
+plus 394 smoke-request tokens. Teacher-only inference cost **0.1979 GPU-h**.
 
 **Kev forecasters — Ada, RTX 6000 Ada 48 GiB.** Same BF16/SDPA native wrapper and pointer
 temperature 1 as Phase 1; batch 16. Kev-0.8B used GPU 0 (`GPU-9be33fd1…`), base revision
@@ -52,7 +54,8 @@ checkpoint-manifest and lease records are in the per-arm receipts.
 Wall times: 0.8B dev 21.462 s, train 39.856 s; 4B dev 37.163 s, train 98.980 s;
 **0.0549 GPU-h** total. No foreign processes were present on either card at start/end.
 
-Total measured inference cost for all six files: **0.2528 GPU-h**.
+Total measured inference cost for all six files: **0.2528 GPU-h**. This boundary excludes
+`llama-server` start-up/model load and the smoke request (review n2).
 
 ## Frozen inputs and exclusions
 
@@ -120,6 +123,68 @@ responses were left as coverage losses rather than re-prompted.
   the train receipt was written, so the two files are independent and both carry their own
   receipt.
 - Wall time includes model load; Kev costs are wall-based, not token-based.
+
+## Independent-review corrections (record-only; no rerun)
+
+These corrections answer `review-20261206-qwen4-exp12-runs` (M1, M2, m7, m1; m4/n2 noted).
+They change no prediction, receipt, roster, model, prompt or decoding setting.
+
+### M1 — token accounting for refused rows
+
+The six prediction receipts remain the frozen evidence; their `tokens` fields are valid-row
+counts. The all-row counts below were recovered from the server's per-request timing lines
+(`prompt eval ... / N tokens` and `eval ... / M tokens`), not from a re-run:
+
+| Split | Requests | Valid rows | Valid prompt | Valid completion | All-row prompt | All-row completion | All-row total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| train | 757 | 540 | 397,120 | 39,180 | 468,056 | 56,190 | 524,246 |
+| dev | 181 | 124 | 104,761 | 8,831 | 131,076 | 13,309 | 144,385 |
+| total | 938 | 664 | 501,881 | 48,011 | 599,132 | 69,499 | **668,631** |
+
+The smoke request contributed 321 prompt + 73 completion = 394 tokens (not included above).
+Source: `/ceph/dwong/qwen4_20261206/logs/server2.log`, sha256
+`406b93b91bcce24fc6e51c3a320a11e19323c94f39bbaa2c3cc8008a60ac7514`, 939 request blocks
+(the smoke block plus 938 inference requests). The raw text of refused responses was **not
+retained** by the run, so the invalid-rate cause cannot be re-diagnosed from this record. The
+coverage loss is task-dependent (18–56 % on dev), not random (review m4), so the 124-row
+common intersection is teacher-selected; this is a limitation of the comparison, not a
+rerun trigger.
+
+### M2 — exact serving command and context
+
+The exact launch command is committed as `server-launch.sh`, byte-identical to the host
+script `/ceph/dwong/qwen4_20261206/qwen4_serve2.sh` (sha256
+`f2447aef74a68aa4b63a1a713ff6e20aeaf09808912e6731e1974168c60f0f2e`):
+
+```sh
+CUDA_VISIBLE_DEVICES=0 \
+  /ceph/dwong/qwen4_20261206/llama-master/build4/bin/llama-server \
+  -m Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf \
+  --host 127.0.0.1 --port 8080 --alias qwen4-35b-a3b \
+  -c 8192 -ngl 99 --parallel 1 --jinja --reasoning off \
+  --temp 0 --top-p 1 --seed 20261206
+```
+
+The effective context is **8,192** from `-c 8192`; `server2.log` independently records
+`n_ctx_slot = 8192` and `n_slots = 1` at model load. The receipts' `props` lack `n_ctx`
+because the driver read a top-level field while llama.cpp nests it under
+`default_generation_settings`; the launch script and server log are the authoritative source
+for this run, and the record now carries both.
+
+### m7 — teacher GPU occupancy
+
+No `gpu_lease` or occupancy record exists for the teacher runs. The server loaded at
+`2026-12-06T13:49:27Z` and its log's last write is `2026-12-06T15:01:52Z`; the signed Paper C
+fork released deepthought2 L40S card 0 at 13:32Z (merged `90af5eba`). The record therefore
+does not claim exclusive occupancy for the teacher runs; the limitation is stated rather
+than filled with a reconstructed lease.
+
+### m1 — response-handling tests
+
+`r1/tests/test_qwen4_kev_infer.py` now exercises the real `teacher()` path with a mocked
+transport for: valid output, sum-out-of-tolerance `invalid_output`, `finish_reason=length`
+truncation, a request failure, reasoning-content refusal, and valid-only token accounting.
+No driver behaviour was changed for the recorded run.
 
 ## Next
 
