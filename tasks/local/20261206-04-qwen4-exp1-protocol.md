@@ -1,0 +1,15 @@
+# local/20261206-04 — Exp 1 (teacher comparison): forecaster protocol, roster and scoring — owner Local, PRIORITY 1 (start now)
+
+Runbook §2 "Qwen4 and Kev priority experiments (6 Dec 2026)" on `main` `1171f19f` (author-directed, 6 Dec). Development data and independent resources only; this card approves no other pending item and changes no canonical plan. Resources: do NOT use deepthought2 GPUs (the signed Paper C fork holds card 0; card 1 is foreign) and keep TASL-2 free for the T1 train/dev rerun when the author signs it (that run is short and goes first on TASL-2 only).
+
+**First runnable action (now, no dependency):** freeze the forecasting protocol for Qwen4-35B-A3B, frozen Phase 1 Kev-0.8B and Kev-4B, and the
+task mean-training-label baseline, on the released Sweep 2 train/dev partition (`docs/r1/reports/release_20261122/RECEIPT_sweep2_traindev_v2.json`)
+and the Phase 1 model records (`docs/r1/authorizations/TRACKP_P4_PHASE2_A5_AUTHORIZATION_DRAFT_20261130.md`): identical pre-execution inputs
+(edit + available history; no current-edit outcome or audit label), the 12-bin output contract (normalized vector + proposal ID), prompt, bin
+mapping, invalid-output rule, quantization/inference settings; the common primary dev roster by search start under the existing split/duplicate
+policy, with the overlap check against the Sweep 1 rows used to train/select the Kev checkpoints; the train-only task baseline; the scorer (existing
+raw RPS, search-start bootstrap) and the keep-decision diagnostic (observed trial score fed to the common rule only after the forecast is fixed).
+Hand Compute an exact input file set (hashes) for dev AND training rows (training rows feed Exp 2's teacher targets).
+**Acceptance:** protocol + inputs + scorer committed with tests, independent tier-E review ACCEPTED before any dev scoring; then the scored report:
+paired dev RPS by task, pooled and equal-task, row and search-start counts, coverage, exclusions and invalid predictions per arm, intervals, and
+where forecasts would change a run/keep decision. Report as dev evidence only.

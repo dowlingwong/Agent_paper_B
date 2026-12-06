@@ -1,0 +1,11 @@
+# compute/20261206-03 — Exp 1 (teacher comparison): Qwen4 serving + forecaster inference — owner Compute, PRIORITY 1 (start now)
+
+Runbook §2 "Qwen4 and Kev priority experiments (6 Dec 2026)" on `main` `1171f19f` (author-directed, 6 Dec). Development data and independent resources only; this card approves no other pending item and changes no canonical plan. Resources: do NOT use deepthought2 GPUs (the signed Paper C fork holds card 0; card 1 is foreign) and keep TASL-2 free for the T1 train/dev rerun when the author signs it (that run is short and goes first on TASL-2 only).
+
+**First runnable action (now):** provision Qwen4-35B-A3B on an independent GPU host (Ada or a NEMO2 slot; record checkpoint revision, quantization,
+server build, context and thinking-mode settings) and smoke-test the 12-bin forecast contract once Local's frozen prompt arrives; locate and
+hash the frozen Phase 1 Kev-0.8B and Kev-4B checkpoints. Pull no labels into inputs.
+**Then (depends on local/20261206-04's frozen protocol + input hashes):** run all three model forecasters on the exact dev roster AND Qwen4 on the
+training rows (Exp 2 teacher targets) — training predictions first if that unblocks Exp 2 sooner. Journal intent/submitted per Compute rules.
+**Acceptance:** prediction files with hashes and settings, per-arm invalid counts, GPU-hours/tokens/wall time; an independent review of the run record;
+hand the files to Local for scoring and to the Exp 2 card.

@@ -1,0 +1,8 @@
+# compute/20261206-05 — Exp 3 (proposer pilot, mlab_cifar10): servers + paired campaigns — owner Compute, PRIORITY 2
+
+Runbook §2 "Qwen4 and Kev priority experiments (6 Dec 2026)" on `main` `1171f19f` (author-directed, 6 Dec). Development data and independent resources only; this card approves no other pending item and changes no canonical plan. Resources: do NOT use deepthought2 GPUs (the signed Paper C fork holds card 0; card 1 is foreign) and keep TASL-2 free for the T1 train/dev rerun when the author signs it (that run is short and goes first on TASL-2 only).
+
+**First runnable action (now):** identify independent resources for two proposer servers (Qwen4-35B-A3B and Gemma 4 31B with matched settings) and
+the CIFAR-10 workers; record availability and a cost/time projection; smoke-test both servers once provisioned (can share the Qwen4 server from
+compute/20261206-03 if the settings match and Exp 1 is not starved). **Blocked for collection on:** local/20261206-06's accepted spec.
+**Acceptance:** launch record and final sealed results with audits, per-arm calls/runs/tokens/wall time; independent review.
