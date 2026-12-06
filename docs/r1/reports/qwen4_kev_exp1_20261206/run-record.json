@@ -1,0 +1,407 @@
+{
+ "authority": {
+  "protocol": "docs/r1/proposals/QWEN4_KEV_EXP1_PROTOCOL_20261206.md",
+  "protocol_sha256": "d7bd9cc46e9186d7e9e57299b7e5d630c37bc31bf7023827fe07f7805e98c730",
+  "task_card_sha256": "87d458056b0a305ed3b554989629fa59bf3c607b69dd8daf9680e53c3be80e95"
+ },
+ "base_sha": "03f9b24792d5ef7d2b42c35e9f53f2cab61cc4b4",
+ "branch": "compute-20261206-03-qwen4-exp1-run",
+ "committed_artifacts": {
+  "REPORT.md": "20bfd70478201112b6124ef7f5b4f71cda99be7fb95dc9fd75b782f584d716d7",
+  "base-manifest-kev08.json": "71c11afca0d80886ee9cc0f2ad0fbeaa47fcbfad803975a8196234d056fbb321",
+  "model-sha256.txt": "3b38c119c7e1ef4296f4068a2d2792c4da206f59871b66df2861cd2a88599477",
+  "receipts/pred-kev-0.8b-dev.receipt.json": "b35d9ba8bbc29b5f889e568f492bd6a3647050edb289ad43b1d2e5d88bf201aa",
+  "receipts/pred-kev-0.8b-train.receipt.json": "15ef5893816baaa5a9e9465296638a94a252eb6c7258859e8f457f7c53672a68",
+  "receipts/pred-kev-4b-dev.receipt.json": "833768a0eccd9f76949edb1078568623289ee266cefecc97e2df380ab5bb03e3",
+  "receipts/pred-kev-4b-train.receipt.json": "a4ada2bdb10ebf8d3c3a3079fa00d46ce331518a6b96b995c7c82be09ae2d96e",
+  "receipts/pred-qwen4-dev.receipt.json": "80753da08fdf19be40df94d8af0e67799c6ea2e6326b0478a47e94c630e9e2f8",
+  "receipts/pred-qwen4-train.receipt.json": "2106f7116aa2e46bfd74febd79f34b10ff806a11359a56d77d9fb2dc7cbd3926",
+  "server-binary.sha256": "160d409d59057540a1ec373554c75417562d2e50f24636779e9ee29f1d9d963a",
+  "server-launch.sh": "f2447aef74a68aa4b63a1a713ff6e20aeaf09808912e6731e1974168c60f0f2e",
+  "smoke-teacher.json": "9a1098f100f0b40ac453a4fddd9004a13aa41ca230c6ebf65b1ec5a11a619ab7"
+ },
+ "coverage": {
+  "dev": {
+   "arms": {
+    "kev-0.8b": {
+     "invalid_or_missing": {},
+     "predictions_sha256": "74e7be62098f6a16935dece5dc7f437a8d378a914f2efeace653808d750dd5f8",
+     "valid": 181,
+     "valid_by_node": {
+      "digits_mlp": 19,
+      "openml_breast_w": 16,
+      "openml_climate": 29,
+      "openml_credit_approval": 29,
+      "openml_ionosphere": 23,
+      "openml_sonar": 27,
+      "tabular_mlp": 38
+     }
+    },
+    "kev-4b": {
+     "invalid_or_missing": {},
+     "predictions_sha256": "429bdea08c2bfc3806b980e27a106f319001105928ebe94cd4078fc3df0a8ded",
+     "valid": 181,
+     "valid_by_node": {
+      "digits_mlp": 19,
+      "openml_breast_w": 16,
+      "openml_climate": 29,
+      "openml_credit_approval": 29,
+      "openml_ionosphere": 23,
+      "openml_sonar": 27,
+      "tabular_mlp": 38
+     }
+    },
+    "qwen4": {
+     "invalid_or_missing": {
+      "invalid_output": 56,
+      "truncated": 1
+     },
+     "predictions_sha256": "a6b40e7f647805b74d8384cf3b6a98d7de066584b557cc75edfd5152919a7e71",
+     "valid": 124,
+     "valid_by_node": {
+      "digits_mlp": 13,
+      "openml_breast_w": 7,
+      "openml_climate": 16,
+      "openml_credit_approval": 21,
+      "openml_ionosphere": 15,
+      "openml_sonar": 21,
+      "tabular_mlp": 31
+     }
+    }
+   },
+   "by_node": {
+    "digits_mlp": 19,
+    "openml_breast_w": 16,
+    "openml_climate": 29,
+    "openml_credit_approval": 29,
+    "openml_ionosphere": 23,
+    "openml_sonar": 27,
+    "tabular_mlp": 38
+   },
+   "common_fraction": 0.685083,
+   "common_valid_rows": 124,
+   "rows": 181,
+   "search_starts": 21
+  },
+  "train": {
+   "arms": {
+    "kev-0.8b": {
+     "invalid_or_missing": {},
+     "predictions_sha256": "a939110661980db8632fd02375144707d1d54adc4c69d08648830bc0e0d0de1d",
+     "valid": 757,
+     "valid_by_node": {
+      "digits_mlp": 123,
+      "openml_breast_w": 95,
+      "openml_climate": 95,
+      "openml_credit_approval": 105,
+      "openml_ionosphere": 103,
+      "openml_sonar": 104,
+      "tabular_mlp": 132
+     }
+    },
+    "kev-4b": {
+     "invalid_or_missing": {},
+     "predictions_sha256": "c8840cc4285d10cb23bcb91fd1174bd592390b7f83a863af128c1ba426d76af1",
+     "valid": 757,
+     "valid_by_node": {
+      "digits_mlp": 123,
+      "openml_breast_w": 95,
+      "openml_climate": 95,
+      "openml_credit_approval": 105,
+      "openml_ionosphere": 103,
+      "openml_sonar": 104,
+      "tabular_mlp": 132
+     }
+    },
+    "qwen4": {
+     "invalid_or_missing": {
+      "invalid_output": 216,
+      "truncated": 1
+     },
+     "predictions_sha256": "69620f090ead6e55f88f43c2b194204f90bd1e038325c54a26ea7273f3104b36",
+     "valid": 540,
+     "valid_by_node": {
+      "digits_mlp": 101,
+      "openml_breast_w": 67,
+      "openml_climate": 64,
+      "openml_credit_approval": 65,
+      "openml_ionosphere": 72,
+      "openml_sonar": 79,
+      "tabular_mlp": 92
+     }
+    }
+   },
+   "by_node": {
+    "digits_mlp": 123,
+    "openml_breast_w": 95,
+    "openml_climate": 95,
+    "openml_credit_approval": 105,
+    "openml_ionosphere": 103,
+    "openml_sonar": 104,
+    "tabular_mlp": 132
+   },
+   "common_fraction": 0.713342,
+   "common_valid_rows": 540,
+   "rows": 757,
+   "search_starts": 42
+  }
+ },
+ "gpu_occupancy": {
+  "gpu": "NVIDIA L40S card 0",
+  "host": "deepthought2",
+  "lease_file": null,
+  "note": "No gpu_lease/occupancy record exists for the teacher runs. The signed Paper C fork released card 0 at 13:32Z (merged 90af5eba); the server log shows one slot (n_slots=1) from 13:49Z to 15:01Z. The record does not claim exclusive occupancy."
+ },
+ "hosts": {
+  "kev": {
+   "attn": "sdpa",
+   "batch_size": 16,
+   "driver": "545.23.08",
+   "dtype": "bfloat16",
+   "gpu": "NVIDIA RTX 6000 Ada Generation 49140 MiB",
+   "gpu_uuids": {
+    "kev-0.8b": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+    "kev-4b": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f"
+   },
+   "host": "ada_server",
+   "pointer_temperature": 1.0
+  },
+  "qwen4": {
+   "binary_sha256": "5cfbb3d174279f1b6a15bead2b5fdfe4f1b6e285852a7af85dbe0f88798cf29f",
+   "context": 8192,
+   "driver": "570.211.01",
+   "gpu": "NVIDIA L40S 46068 MiB",
+   "host": "deepthought2",
+   "max_tokens": 256,
+   "model_revision": "d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e",
+   "parallel": 1,
+   "quantization": "Q4_K_M",
+   "seed": 20261206,
+   "server": "llama.cpp 527b67126edabbaec810786ef4ffa98046f6e7b0",
+   "temperature": 0.0,
+   "thinking": "off",
+   "top_p": 1.0
+  }
+ },
+ "notes": [
+  "Development-only inputs and predictions. No dev scoring is performed here.",
+  "No prediction rows are committed; handoff is by host path and SHA-256.",
+  "One forecast attempt per row, no retries. Qwen4 invalid_output/truncated are coverage losses.",
+  "All prediction IDs were checked against the frozen roster; no duplicates or unexpected IDs.",
+  "Token fields in the receipts are valid-row only; all-row totals are in token_accounting (server log).",
+  "The run used driver sha256 206b0fb5...; the response-handling tests added after the run do not change those bytes."
+ ],
+ "prediction_files_host": {
+  "ada_server": {
+   "pred-kev-0.8b-dev.jsonl": "/data1/zli538/paperb_qwen4_20261206/pred-kev-0.8b-dev.jsonl",
+   "pred-kev-0.8b-train.jsonl": "/data1/zli538/paperb_qwen4_20261206/pred-kev-0.8b-train.jsonl",
+   "pred-kev-4b-dev.jsonl": "/data1/zli538/paperb_qwen4_20261206/pred-kev-4b-dev.jsonl",
+   "pred-kev-4b-train.jsonl": "/data1/zli538/paperb_qwen4_20261206/pred-kev-4b-train.jsonl"
+  },
+  "deepthought2": {
+   "pred-qwen4-dev.jsonl": "/ceph/dwong/qwen4_20261206/preds/pred-qwen4-dev.jsonl",
+   "pred-qwen4-train.jsonl": "/ceph/dwong/qwen4_20261206/preds/pred-qwen4-train.jsonl"
+  }
+ },
+ "receipts": {
+  "kev-0.8b-dev": {
+   "arm": "kev-0.8b",
+   "counts": {
+    "valid": 181
+   },
+   "predictions_sha256": "74e7be62098f6a16935dece5dc7f437a8d378a914f2efeace653808d750dd5f8",
+   "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "rows": 181,
+   "split": "dev",
+   "started_utc": "2026-12-06T13:19:34Z",
+   "wall_seconds": 21.462
+  },
+  "kev-0.8b-train": {
+   "arm": "kev-0.8b",
+   "counts": {
+    "valid": 757
+   },
+   "predictions_sha256": "a939110661980db8632fd02375144707d1d54adc4c69d08648830bc0e0d0de1d",
+   "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "rows": 757,
+   "split": "train",
+   "started_utc": "2026-12-06T13:20:00Z",
+   "wall_seconds": 39.856
+  },
+  "kev-4b-dev": {
+   "arm": "kev-4b",
+   "counts": {
+    "valid": 181
+   },
+   "predictions_sha256": "429bdea08c2bfc3806b980e27a106f319001105928ebe94cd4078fc3df0a8ded",
+   "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "rows": 181,
+   "split": "dev",
+   "started_utc": "2026-12-06T13:20:07Z",
+   "wall_seconds": 37.163
+  },
+  "kev-4b-train": {
+   "arm": "kev-4b",
+   "counts": {
+    "valid": 757
+   },
+   "predictions_sha256": "c8840cc4285d10cb23bcb91fd1174bd592390b7f83a863af128c1ba426d76af1",
+   "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "rows": 757,
+   "split": "train",
+   "started_utc": "2026-12-06T13:20:53Z",
+   "wall_seconds": 98.98
+  },
+  "qwen4-dev": {
+   "arm": "qwen4",
+   "counts": {
+    "invalid_output": 56,
+    "truncated": 1,
+    "valid": 124
+   },
+   "predictions_sha256": "a6b40e7f647805b74d8384cf3b6a98d7de066584b557cc75edfd5152919a7e71",
+   "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "rows": 181,
+   "split": "dev",
+   "started_utc": "2026-12-06T13:59:33Z",
+   "tokens": {
+    "completion": 8831,
+    "prompt": 104761
+   },
+   "wall_seconds": 139.121
+  },
+  "qwen4-train": {
+   "arm": "qwen4",
+   "counts": {
+    "invalid_output": 216,
+    "truncated": 1,
+    "valid": 540
+   },
+   "predictions_sha256": "69620f090ead6e55f88f43c2b194204f90bd1e038325c54a26ea7273f3104b36",
+   "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "rows": 757,
+   "split": "train",
+   "started_utc": "2026-12-06T13:49:58Z",
+   "tokens": {
+    "completion": 39180,
+    "prompt": 397120
+   },
+   "wall_seconds": 573.477
+  }
+ },
+ "review_corrections": {
+  "addressed": [
+   "M1 token totals (valid-only and all-row) and raw-refused-text limitation",
+   "M2 exact launch command and effective context",
+   "m7 teacher GPU occupancy absence",
+   "m1 response-handling tests",
+   "m4 task-dependent coverage note",
+   "n2 cost boundary"
+  ],
+  "record_only": true,
+  "rerun": false,
+  "review": "review-20261206-qwen4-exp12-runs"
+ },
+ "roster": {
+  "dev_starts_also_present_in_kev_phase1": [
+   "digits_mlp__s104",
+   "digits_mlp__s194",
+   "digits_mlp__s214",
+   "openml_breast_w__s155",
+   "openml_breast_w__s205",
+   "openml_breast_w__s275",
+   "openml_climate__s144",
+   "openml_climate__s184",
+   "openml_climate__s204",
+   "openml_credit_approval__s100",
+   "openml_credit_approval__s130",
+   "openml_credit_approval__s260",
+   "openml_ionosphere__s153",
+   "openml_ionosphere__s203",
+   "openml_ionosphere__s273",
+   "openml_sonar__s115",
+   "openml_sonar__s225",
+   "openml_sonar__s255",
+   "tabular_mlp__s112",
+   "tabular_mlp__s222",
+   "tabular_mlp__s252"
+  ],
+  "exclusions": {
+   "no_audited_material_target": 1100,
+   "pre_dup_train_repeat": 180,
+   "pre_dup_train_repeat+kev_phase1_repeat": 10,
+   "wdbc_sensitivity_only": 301
+  },
+  "manifest_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+  "path_ada": "/data1/zli538/paperb_qwen4_20261206/roster-20261206",
+  "path_deepthought": "/work/dwong/qwen4_20261206/roster-20261206",
+  "path_deepthought2": "/ceph/dwong/qwen4_20261206/roster-exp1",
+  "release_receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+  "rows": {
+   "dev": 181,
+   "train": 757
+  },
+  "schema": "qwen4-kev-pilot/1",
+  "search_starts": {
+   "dev": 21,
+   "train": 42
+  }
+ },
+ "schema": "qwen4-kev-exp1-run-record/1",
+ "server_launch": {
+  "command": "CUDA_VISIBLE_DEVICES=0 /ceph/dwong/qwen4_20261206/llama-master/build4/bin/llama-server -m Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --host 127.0.0.1 --port 8080 --alias qwen4-35b-a3b -c 8192 -ngl 99 --parallel 1 --jinja --reasoning off --temp 0 --top-p 1 --seed 20261206",
+  "committed_copy": "server-launch.sh",
+  "context": 8192,
+  "context_source": "qwen4_serve2.sh -c 8192; server2.log n_ctx_slot = 8192, n_slots = 1",
+  "host_script": "/ceph/dwong/qwen4_20261206/qwen4_serve2.sh",
+  "host_script_sha256": "f2447aef74a68aa4b63a1a713ff6e20aeaf09808912e6731e1974168c60f0f2e",
+  "server_log_last_write_utc": "2026-12-06T15:01:52Z",
+  "server_log_sha256": "406b93b91bcce24fc6e51c3a320a11e19323c94f39bbaa2c3cc8008a60ac7514",
+  "server_started_utc": "2026-12-06T13:49:27Z"
+ },
+ "task": "compute/20261206-03",
+ "token_accounting": {
+  "all_rows": {
+   "dev": {
+    "completion": 13309,
+    "prompt": 131076,
+    "requests": 181,
+    "total": 144385
+   },
+   "server_log_sha256": "406b93b91bcce24fc6e51c3a320a11e19323c94f39bbaa2c3cc8008a60ac7514",
+   "source": "/ceph/dwong/qwen4_20261206/logs/server2.log per-request timing lines",
+   "total": 668631,
+   "train": {
+    "completion": 56190,
+    "prompt": 468056,
+    "requests": 757,
+    "total": 524246
+   }
+  },
+  "note": "Receipt token fields cover valid rows only. All-row totals are exact from the server log (939 request blocks: smoke + 938 inference requests); they are not a re-run. The raw text of refused responses was not retained.",
+  "raw_refused_text_retained": false,
+  "smoke": {
+   "completion": 73,
+   "prompt": 321,
+   "total": 394
+  },
+  "valid_rows_only": {
+   "dev": {
+    "completion": 8831,
+    "prompt": 104761,
+    "requests": 181,
+    "total": 113592,
+    "valid_rows": 124
+   },
+   "source": "the six prediction receipts (tokens fields)",
+   "total": 549892,
+   "train": {
+    "completion": 39180,
+    "prompt": 397120,
+    "requests": 757,
+    "total": 436300,
+    "valid_rows": 540
+   }
+  }
+ }
+}
