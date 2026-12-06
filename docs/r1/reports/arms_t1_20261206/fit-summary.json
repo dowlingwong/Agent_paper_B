@@ -1,0 +1,194 @@
+{
+  "a3": {
+    "entries": {
+      "A3": {
+        "calibration_sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8",
+        "checkpoint_sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3",
+        "choice": "sweep2_only",
+        "n_predictions": 6658,
+        "predictions_sha256": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b",
+        "role": "primary",
+        "selection_sha256": "9e98825eb0cb96497e0b5111ad18f348e4a926a0184e32217dbea0185d9655bc"
+      },
+      "A3@lono:digits_mlp": {
+        "calibration_sha256": "8e6c6eb1f12ed27f9a6f27b70495fd2e2048c6a3abb13964a3b506338a141079",
+        "checkpoint_sha256": "be9a8022eb5fe641e122879d3af5721819aba12508044bb6b405cce94919805f",
+        "choice": "sweep2_only",
+        "n_predictions": 684,
+        "predictions_sha256": "ca4e046b747c236fe8bdf2be7699c47c57e07e12ebb77bdf29dc44e768633386",
+        "role": "fold",
+        "selection_sha256": "f84fc952ef69f016438c447b1c17bd73e40d3e96cd9aa7901434b38363bf7fa5"
+      },
+      "A3@lono:openml_breast_w": {
+        "calibration_sha256": "ba0a650b2862b1d655d385dc742b4e5d4ff989db25b235f3e29e274c3f7ec9b6",
+        "checkpoint_sha256": "8b36cabf32ba2af9f29040a72e568205170669f15ba1745595df1d7307f8e7ba",
+        "choice": "sweep2_only",
+        "n_predictions": 596,
+        "predictions_sha256": "8659900aabe0ce1c0f9d623c79ffe65d5aca0bc97bd21451ce173e3804fdb6a2",
+        "role": "fold",
+        "selection_sha256": "247b9a18e5b6d2eb7247d4c4410fced4e89d029f0e3f672a1343ad2304e614c8"
+      },
+      "A3@lono:openml_climate": {
+        "calibration_sha256": "69d26578178fd16afd86fbcfd41e2e0eeb70ebbe4f8b6e7f9ff26bd832c52350",
+        "checkpoint_sha256": "4f4f2ef8ee64da5d70efb86cceb0b45a9311174a3d87f6f14df149a43d17b009",
+        "choice": "sweep2_only",
+        "n_predictions": 600,
+        "predictions_sha256": "fa342378ee47e0087218ae87a655b84c2b41d574b24451a9b931ef8e68fc90e2",
+        "role": "fold",
+        "selection_sha256": "c0a9dea9fc04061ad1f7d011a82ff01c483f693458bdc8b1eb0a4221cd04c7d9"
+      },
+      "A3@lono:openml_credit_approval": {
+        "calibration_sha256": "495cc201c74b3eb9c85c0e83fd813f2c229ed8b29b54226bfa66bcc10aa6a8bf",
+        "checkpoint_sha256": "acdede833cc6a2b53a5165dbdb77e875932415e5c9e248cde4140c7ede0e2d37",
+        "choice": "sweep2_only",
+        "n_predictions": 585,
+        "predictions_sha256": "472685cdd2e8c1dc1d099cbc20fdbff7e2301e1f0eac4aa01d9dc7aba20604df",
+        "role": "fold",
+        "selection_sha256": "f7377c0843b744f016f1f73576ba726411ac55f33a59e04640c66d9d748f1305"
+      },
+      "A3@lono:openml_ionosphere": {
+        "calibration_sha256": "b806f5d9606de16507a45d368cd01d19561600198c1404654f01b8c1b85b666f",
+        "checkpoint_sha256": "e548cf9aa14de4456f86b199bacec540dc5530ee403a6b4f76120066aa6ccc00",
+        "choice": "sweep2_only",
+        "n_predictions": 610,
+        "predictions_sha256": "4ba9bb499c4f8a4551f79c1d4f4b4a980257f4074e2a0895b528da58ca539ae9",
+        "role": "fold",
+        "selection_sha256": "913b716ef7fdbd98242de499048e15503f85d1d9555c800430bcded7e752133a"
+      },
+      "A3@lono:openml_sonar": {
+        "calibration_sha256": "e9bef08e274df723dcdce18d2cdde3511da8a34688a38455d5c2c0abac3c6687",
+        "checkpoint_sha256": "36bb86bee8bc836d7baf898015e910645e3b1b8d2e65791eb25a41823c373dfa",
+        "choice": "sweep2_only",
+        "n_predictions": 637,
+        "predictions_sha256": "b2ea7acda52d1506dfb746b0f29f5e69bf0b08280a26abbd3af94152113b34b4",
+        "role": "fold",
+        "selection_sha256": "976547db248b5357ef1ee693849b0d5d0dadeb1f8f7fb09693581d7d4a1600d8"
+      },
+      "A3@lono:tabular_mlp": {
+        "calibration_sha256": "e5d676c472ac9ad0ca973452207b80b6281d19d5756031e15770b4aee073d3d9",
+        "checkpoint_sha256": "ce7a4e199acb1c9fa3403847a7edce177eac3d33bd451c02e4d644dbaa3338b5",
+        "choice": "sweep2_only",
+        "n_predictions": 684,
+        "predictions_sha256": "4b8ffaf701bff51e6c97ee54bac1cde2532988268144a969ab29cd7b113683e1",
+        "role": "fold",
+        "selection_sha256": "fbd79e8925106dd99b65f8afbcac2450c54e84fb0a564066d930e6b5687d1b39"
+      },
+      "A3@loso:MLAgentBench": {
+        "calibration_sha256": "d410dbbc99b262553ce8d5fec8707e6056f89d06dc776f57b19cacbe1d710ca9",
+        "checkpoint_sha256": "932b1633a76b13bc8d9c5016115387626f558c4012def890b72928589b9a33c2",
+        "choice": "pooled",
+        "n_predictions": 541,
+        "predictions_sha256": "bfb83c499b5e636f9199a204e30d45a84e7745b754427a561e91c487f111193b",
+        "role": "fold",
+        "selection_sha256": "c442af0597b96d435756c7d955b842c4e3505e151bcaedfab318d255f5723740"
+      },
+      "A3@loso:MLGym": {
+        "calibration_sha256": "9b6d897e7b2983e2f6f29a5a19a0240ab31c66051c8b1b0a6beb18175869c980",
+        "checkpoint_sha256": "5da7249f1b4e5fe4af972a1c027d36597fae6d558aaf9665ff0f9edfc7abc8d9",
+        "choice": "sweep2_only",
+        "n_predictions": 1105,
+        "predictions_sha256": "bfa58b22bd82e269dccd2c385281d367da2d04c666c22e7f2ffd89d0032e15b7",
+        "role": "fold",
+        "selection_sha256": "1591fab3dc47921ece8efebaa7e570434215917704421421184a9d6e6aa0366f"
+      }
+    },
+    "entries_path": "arms_t1_20261206/a3/entries.json",
+    "entries_sha256": "8c2ca995395c97935669f1faff896ceff9f6447c906551c5b54a885ff55e9eed"
+  },
+  "base_sha": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+  "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+  "constants": {
+    "d3_nodes": [
+      "digits_mlp",
+      "openml_breast_w",
+      "openml_climate",
+      "openml_credit_approval",
+      "openml_ionosphere",
+      "openml_sonar",
+      "tabular_mlp"
+    ],
+    "nodes": [
+      "digits_mlp",
+      "mlab_cifar10",
+      "mlab_imdb",
+      "mlab_ogbn_arxiv",
+      "mlgym_breakout_minatar",
+      "mlgym_cifar10",
+      "mlgym_fmnist",
+      "mlgym_houseprice",
+      "mlgym_titanic",
+      "openml_breast_w",
+      "openml_climate",
+      "openml_credit_approval",
+      "openml_ionosphere",
+      "openml_sonar",
+      "openml_wdbc",
+      "tabular_mlp"
+    ],
+    "path": "arms_t1_20261206/a1_a2_constants.json",
+    "sha256": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+    "t0_nodes": [
+      "digits_mlp",
+      "openml_breast_w",
+      "openml_climate",
+      "openml_credit_approval",
+      "openml_ionosphere",
+      "openml_sonar",
+      "openml_wdbc",
+      "tabular_mlp"
+    ]
+  },
+  "evaluation_rows_read": 0,
+  "host": "deepthought",
+  "manifest": {
+    "members": 55,
+    "path": "arms_t1_20261206/MANIFEST.sha256",
+    "sha256": "5380e5f1c642cbeeaed9b2def2751edea595710f610f5647240b816126425afc"
+  },
+  "schema": "r1_c3_arms_t1_fit_summary/v1",
+  "sources": {
+    "g5": {
+      "configs_sha256": null,
+      "label_block_sha256": "1e7b7b714e907a97e361b647934ec39b46647afb32c5476eb45d28195c6736b8",
+      "proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+      "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+      "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+    },
+    "sweep2": {
+      "configs_sha256": "de6d63b5e06e541d97dcb2455f75c27649c6b3698e2a7ab4d7193868f1ab0f4d",
+      "label_block_sha256": "9ab3cb26aaa83ec7ed2acb9f6993e5735aad7da7cee75fe1b709ab22e782529e",
+      "proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+      "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+      "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+    }
+  },
+  "split_file": {
+    "path": "r1/c3/splits/c3_p3_split_v2.json",
+    "sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"
+  },
+  "t1": {
+    "d3_k6": false,
+    "json_sha256": "4c897c5c9752abce7693c3cd71b22afe38950c34e3c4ec105fb6e031f9cad609",
+    "modes": [
+      "history"
+    ],
+    "suites": {
+      "mlab_cifar10": "MLAgentBench",
+      "mlab_imdb": "MLAgentBench",
+      "mlab_ogbn_arxiv": "MLAgentBench",
+      "mlgym_breakout_minatar": "MLGym",
+      "mlgym_cifar10": "MLGym",
+      "mlgym_fmnist": "MLGym",
+      "mlgym_houseprice": "MLGym",
+      "mlgym_titanic": "MLGym"
+    }
+  },
+  "task": "compute/20261206-09",
+  "test_release_read": false,
+  "toolchain": {
+    "interpreter": "/work/dwong/arms_t0_20261123/venv/bin/python",
+    "numpy": "2.4.4",
+    "python": "3.13.15",
+    "scipy": "1.17.1"
+  }
+}
