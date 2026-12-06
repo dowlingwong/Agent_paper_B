@@ -29,10 +29,10 @@ those two files and writes a new manifest. Compute can stage these bytes
 on the source host and transfer only the derived directory to the
 execution host. Use a fresh clone at
 `cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98`, verify the patch digest,
-apply it there, and link its `nodes/mlab_cifar10/data` to the canonical
+apply it there with `git apply --unidiff-zero`, and link its `nodes/mlab_cifar10/data` to the canonical
 absolute path of the derived directory. The run command checks the exact
-patch files, frozen-file pin, baseline train.py, dataset shape of the mount
-and the independent serving record before the first campaign call.
+patch files, frozen-file pin, baseline train.py, derived mount bytes against
+the original training manifest entries, and the independent serving record before the first campaign call.
 
 Run the same V2 diff controller, strict validation improvement, dedup and
 history prompt in both arms. Only `train.py` is editable. No new files.
@@ -62,8 +62,8 @@ outside this pilot's allocation. Arms can run serially.
 
 For a run, pass a hash-pinned server JSON with `arm`, the exact
 spec `model` and `settings` objects, `gpu_model`, `gpu_uuid`,
-`worker_gpu_uuid`, `binary_sha256`, `base_url` and
-`synthetic_smoke_pass`. Store the smoke receipt and the actual server
+`worker_gpu_uuid`, `binary_sha256`, `worker_environment_sha256`,
+`preflight_sha256`, `base_url` and `synthetic_smoke_pass`. Store the smoke receipt and the actual server
 command in the launch report. Confirm the URL belongs to the project
 proposer service and the worker lease uses the host's shared lock.
 
@@ -74,6 +74,7 @@ python -m r1.scripts.qwen4_cifar_pilot --spec-sha256 "$SPEC_SHA256" prepare-data
 
 python -m r1.scripts.qwen4_cifar_pilot --spec-sha256 "$SPEC_SHA256" run \
   --harness "$FRESH_PATCHED_HARNESS" --data-sha256 "$TRAIN_ONLY_MANIFEST_SHA256" \
+  --original-data-manifest "$CENSUS_DATA_MANIFEST_METADATA" \
   --arm "$ARM" --start "$REGISTERED_START" --attempt "$ATTEMPT" \
   --server "$SERVER_RECEIPT" --server-sha256 "$SERVER_SHA256" \
   --gpu-lock "$HOST_GPU_LOCK" --lease-log "$HOST_LEASE_LOG" \
@@ -84,7 +85,10 @@ python -m r1.scripts.qwen4_cifar_pilot --spec-sha256 "$SPEC_SHA256" run \
 The CPU flags show one four-CPU allocation. Use the actual authorized
 worker CPUs. Record all launches and retries under Compute's normal
 journal and report the exact reproducible commands, attempts, seals and
-environment. The retry uses new output and cgroup paths.
+environment. The retry uses new output and cgroup paths and requires
+`--prior-attempt "$SEALED_FIRST_ATTEMPT_JSON" "$FIRST_ATTEMPT_SHA256"`.
+Independent JSONL manager requests and worker charges preserve
+costs on STOP paths even when the pinned harness omits a STOP-row call.
 
 ## Primary readout and cost
 

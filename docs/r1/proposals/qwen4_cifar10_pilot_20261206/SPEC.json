@@ -45,7 +45,7 @@
   "label_status": "development",
   "node": "mlab_cifar10",
   "paper_base": "4921c787093b15c7d71f7942d995aeb95ee0f083",
-  "patch_sha256": "53ecd7210fc1d53721257a7b136723626b5c441561b917b14a3dcb1bf61dd2cd",
+  "patch_sha256": "840a5a737f89d0336a60eaab0f9a0e9c71126734e9fde2f6cfab9c812604ec92",
   "patched_files": {
     "configs/trackg/nodes/mlab_cifar10.yaml": "ad6cfeddc036ed61d007a12f534d23d4c2355ab9b223e63e371124cbd7f17246",
     "nodes/mlab_cifar10/ar_worker.py": "cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576",
