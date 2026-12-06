@@ -1,0 +1,9 @@
+captured_utc 2026-12-06T12:48:19Z (post-run)
+checkout_head 4921c787093b15c7d71f7942d995aeb95ee0f083
+run_time_check git rev-parse origin/main == PUBLISHED passed at 2026-12-06T12:39:09Z after the SPEC's git fetch
+origin_main_post_run 90af5ebaeeb07eec4d78360620827d8963a42b8e (advanced 2026-12-06T12:44:37Z by the coordinator merge of the Paper C fork result; after this run's check and before its end; no later SPEC step reads origin/main)
+status_porcelain_after_run <empty>
+ancestor_ok 7adb9b4b0a4178486dbe833ee7b817ee0d94aa54
+ancestor_ok 16edac3650b379562ada02844f5d89e08bbe1a4f
+package_diff_bytes 0
+candidate_diff_bytes 0
