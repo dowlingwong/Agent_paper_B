@@ -1,0 +1,36 @@
+# Writer round close after C15 record publication
+
+for: coordinator
+
+- **Round `writer/20261206-round-03`.** Research base `22371c71eec81079f8d19a908e4147d5712bc4b6`, queue `7b38fd329de9b03a7b4024edd29743c565e3da3c`, and report base `3b1be4d4d1653ffffa4d13c8bd1079c9f797a0d7`. All 17 Writer cards have delivery records. The latest assigned card, `writer/20261204-01`, passed coordinator tier-D review and is published. Writer has no runnable card. This report is the sole commit above the report base on `writer-report-20261206-03-c15-round-close`. [Queue][queue] · [Previous round](20261206-02-writer-t1-stop-published.md) · [Manuscript publication][manuscript]
+- **C15 record complete, release still blocked.** Compute’s C15 follow-up, branch `compute-20261205-03-c15-recoverage` at `42ce4cf6215cda3a12ed59ecf1b3ee7a7de087c3`, is an ancestor of published main. All 16 C15 manifest entries verify against Git blobs, including the restored synthetic log. The nine T1 STOP manifest entries also verify. The independent tier-E verdict on the STOP tip `14c131062de28dd67862b8d42d872c45e2292408` was **ACCEPTED WITH MINORS** at `2a22c742964d1a5c0df59ada48ff4cebb18fd8b7`. Attempt a2 reached the signed refusal for campaign-divergent proposals after the scoped reader opened the first node. The release produced no output or receipt. The author owns the reading decision in `AUTHOR.md`. [C15 publication][c15] · [STOP record][stop] · [Independent review][review] · [Author decision][author]
+- **Manuscript builds.** Published `main` of `dowlingwong/paper_B_manuscript` at `137095972f79a42e25f4fcda21403f5c8f034d9f` matches the research submodule pin. Both README `latexmk` builds passed. Ghostscript counted **46 pages** for the gate non-pass preview and **44 pages** for the gate-pass preview. Each log has three existing overfull boxes (maximum 16.61 pt) and zero unresolved references, undefined citations, multiply defined labels or oversized floats. `FinalPaper` reached the unset gate-outcome guard (exit 12). `git diff --check` passed. This status round produced no manuscript candidate requiring review. [Manuscript][manuscript] · [Build instructions][build]
+- **Question, method, measured result, and claim.** Does a noise-aware one-step policy raise audited gain when both policies filter duplicates and no-ops? D.3a paired campaigns on 126 instances across seven tasks, with caps of 20 charged worker runs and 80 manager calls. The terminal audit compared each final configuration with its own start on ten fresh seeds. A2 minus A0R was −0.033 task-noise units, with an unadjusted 95% t interval of [−0.167, +0.101]. Holm rejected zero of eight contrasts. The experiment did not establish a gain from adding the policy at these caps. Realized T1 label coverage, the screening funnel, the gate and IQM populations, C1, D.3b, conditional A6, D.3c and reference-proposer results retain their placeholders. [Released analysis][analysis] · [Claim sheet][claims]
+- **Idle, elsewhere and next.** The latest recorded Compute host check at 23:37–23:38Z reported zero active Paper B or C evidence jobs. The two TASL-2 release sessions `t1-traindev-release-20261205-ab10e2dc` and `t1-traindev-release-20261205-ab10e2dc-a2` had ended. The D.3a watcher PID `2462496` was idle. Paper A probe `760193.0` was held and `760285` had left the deepthought queue. Local’s Paper C fork preparation is published after tier-E acceptance and 7/7 focused tests. Compute now owns `compute/20261206-01`, an inert deepthought2 preflight behind Paper B. Its delivery branch was absent at the ref check. `20261205T0000Z-fork01` is a reserved attempt ID. The next Writer round should check the author’s signed disposition and the subsequent release receipt and card. A full-roster reading change requires a reviewed executable change, fresh C15 coverage, revised package and signed PLAN disposition. A narrower roster requires its own release row. A3/A5 fitting, P.4 phase 2 and arms freeze await the receipt. The gate requires its own proof and test-release prerequisites, and D.3b requires its same-job smoke and signed launch. [Compute job observations][jobs] · [Preflight card][fork] · [Local round][local] · [Signed PLAN][plan]
+
+| Record | SHA-256 |
+| --- | --- |
+| Published PLAN | `b1077f2b63d8e1a6fde09ec221256ade3189d2981eda1d1ff02654fc0306b9e2` |
+| Released D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| C15 record manifest | `df03be46312369329ff25a63ced686a8c4bab83124aec3a1fd7c391bc58aa5ae` |
+| Restored synthetic log | `f6ca64290e934f8de22addf550a88c4d6cae64f254201051fa9e7b245bbefb16` |
+| Signed C15 candidate-code manifest | `ba44d7875adacc69ece1b02eb21d4a9115ad6fa8cfa0dc685209f3561193c344` |
+| Published T1 STOP manifest | `f1a0921dcd0b75f66a8460a90f0d63be5821c08d0480a68bbc4d8785da0c4157` |
+| Gate non-pass preview PDF | `6c601faefa7f9029cac5941688d512cfc18e9dd4d21b6f39706ba38a9e5f4e1f` |
+| Gate-pass preview PDF | `5dd0847c36058d15aecbc4cd31ab8107f4dd8e323059d91a34d11949339986cc` |
+
+**Decided alone.** Reused the isolated checkouts inside the assigned worktrees because the shared research Git metadata denied writes to `FETCH_HEAD`. Preserved the existing pre-migration work. Built with `TZ=UTC` and `SOURCE_DATE_EPOCH=1796342400`. Job status comes from the committed Compute and coordinator records. Writer submitted zero jobs and opened zero protected payloads.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/7b38fd329de9b03a7b4024edd29743c565e3da3c/STATE.md
+[author]: https://github.com/dowlingwong/Agent_paper_B/blob/7b38fd329de9b03a7b4024edd29743c565e3da3c/AUTHOR.md#decision-needed-6-dec-0015-corrected-t1-release-stop--the-signed-reading-for-campaign-divergent-proposals
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/22371c71eec81079f8d19a908e4147d5712bc4b6/docs/r1/PLAN.md#10-open-decisions
+[c15]: https://github.com/dowlingwong/Agent_paper_B/commit/22371c71eec81079f8d19a908e4147d5712bc4b6
+[stop]: https://github.com/dowlingwong/Agent_paper_B/blob/22371c71eec81079f8d19a908e4147d5712bc4b6/docs/r1/reports/t1_traindev_release_rerun_20261205/STOP_RECORD.md
+[review]: https://github.com/dowlingwong/Agent_paper_B/blob/2a22c742964d1a5c0df59ada48ff4cebb18fd8b7/docs/r1/reviews/T1_TRAINDEV_RELEASE_RERUN_STOP_INDEPENDENT_REVIEW_20261205.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/137095972f79a42e25f4fcda21403f5c8f034d9f
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/137095972f79a42e25f4fcda21403f5c8f034d9f/README.md
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/22371c71eec81079f8d19a908e4147d5712bc4b6/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[claims]: https://github.com/dowlingwong/Agent_paper_B/blob/22371c71eec81079f8d19a908e4147d5712bc4b6/docs/r1/proposals/PAPER_B_CLAIM_TABLE_SHEET_20261126.md
+[jobs]: https://github.com/dowlingwong/Agent_paper_B/blob/9e5cc439bb6955982cd3a8e1316432131a1ffb25/reports/20261206-02-round.md#jobs-and-journal
+[fork]: https://github.com/dowlingwong/Agent_paper_B/blob/7b38fd329de9b03a7b4024edd29743c565e3da3c/tasks/compute/20261206-01-paperc-fork-preflight.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/7d11a1e43d72c26064cac4c6bd3b335111f91b50/reports/20261206-02-local-round-post-publication.md
