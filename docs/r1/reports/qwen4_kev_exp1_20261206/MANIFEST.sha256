@@ -1,0 +1,12 @@
+71c11afca0d80886ee9cc0f2ad0fbeaa47fcbfad803975a8196234d056fbb321  ./base-manifest-kev08.json
+3b38c119c7e1ef4296f4068a2d2792c4da206f59871b66df2861cd2a88599477  ./model-sha256.txt
+b35d9ba8bbc29b5f889e568f492bd6a3647050edb289ad43b1d2e5d88bf201aa  ./receipts/pred-kev-0.8b-dev.receipt.json
+15ef5893816baaa5a9e9465296638a94a252eb6c7258859e8f457f7c53672a68  ./receipts/pred-kev-0.8b-train.receipt.json
+833768a0eccd9f76949edb1078568623289ee266cefecc97e2df380ab5bb03e3  ./receipts/pred-kev-4b-dev.receipt.json
+a4ada2bdb10ebf8d3c3a3079fa00d46ce331518a6b96b995c7c82be09ae2d96e  ./receipts/pred-kev-4b-train.receipt.json
+80753da08fdf19be40df94d8af0e67799c6ea2e6326b0478a47e94c630e9e2f8  ./receipts/pred-qwen4-dev.receipt.json
+2106f7116aa2e46bfd74febd79f34b10ff806a11359a56d77d9fb2dc7cbd3926  ./receipts/pred-qwen4-train.receipt.json
+1389c9e1673b791560a006f4b5261f6ccdea6793228d68c959f529b71a679bf9  ./REPORT.md
+471b9a8bf8a85a89c309c8dd0f513b38635e2a309ef135bd1ca95b086a04633a  ./run-record.json
+160d409d59057540a1ec373554c75417562d2e50f24636779e9ee29f1d9d963a  ./server-binary.sha256
+9a1098f100f0b40ac453a4fddd9004a13aa41ca230c6ebf65b1ec5a11a619ab7  ./smoke-teacher.json
