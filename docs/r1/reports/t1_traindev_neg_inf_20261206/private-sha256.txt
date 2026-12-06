@@ -1,0 +1,11 @@
+# SHA-256 of private evidence kept on TASL-2 (not published), attempt t1-traindev-release-20261206-neg-inf-a1
+# Paths relative to /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1
+4c0c53c9fda3c7e31d47c789c87c5ea816d3781a77a72b89dde0e9efb2217204  preflight.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  readers.stderr
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  receipt.stderr
+e9142d71e640c5b0fd2b42b1896de2864f6a21e620a8034d3ec046db74c740b2  work/assembly.log
+ed48b9d33b36f27b74be66eebef84214e179769346a650695bfa24e4f53d392b  work/release.log
+9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4  work/table/build.json
+8e2be370147ed0788fd044c44f5e244d396a8528e9baed09c31a0699bf42d8e3  work/evidence/evidence_completion.json
+aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604  work/release/g5/traindev/RECEIPT.json
+08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2  work/release/g5/traindev/label_block.traindev.jsonl
