@@ -80,3 +80,9 @@ Options:
 (D) keep `refuse`, no T1 train/dev release (arms freeze and D.3b stay blocked).
 Recommendation: **B** — it keeps the cost of divergent proposals in the gate, which is what the decision rule is about; the JSON issue is a checkable engineering point. A is the simpler fallback. Either way the choice comes after seeing divergence counts (not values) and goes into the deviations table.
 Reply: `T1 发散提案读法选 B：neg_inf，按代码修订路径` / `选 A：leave_out，按代码修订路径` / `选 C：只发布 3 个无发散节点` / `选 D：保持 refuse，不发布`
+
+### Sign (6 Dec 02:40): Paper C paired-fork feasibility launch note
+
+`docs/r1/authorizations/paperc_digits_e2_fork_20261205.md` (unsigned sha256 `d62b85de…`; tier E ACCEPTED @ b300ff5c; inert preflight ACCEPTED WITH MINORS @ fcdb2a85; fork tests 7/7 incl. the real-harness revision/manager-cap test; merged `d3139787`). Attempt `20261205T0000Z-fork01` on deepthought2: 24 fresh reference roots (keys 54072–54095), up to 24 sampled forks × both actions × 2 matched N0 replicates, K = 10 common fresh validation seeds; **hard ceiling 9,600 calls / 4,344 CPU**; one L40S held **~55 h (2.3 days)** before overhead, ~36 CPU-core-h; Paper B yields. Output is a development feasibility/precision receipt, not a Q1 result. Coordinator check: on a simulated signed publication the unmodified `authorize()` accepts the note.
+Reply: `签 Paper C 配对分叉启动说明`
+

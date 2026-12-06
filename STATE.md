@@ -469,3 +469,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:30:** Compute delivered the Paper C fork inert preflight PASS (`compute-20261206-01-fork-preflight` @ fcdb2a85; deepthought2) → independent Claude review routed (`review-20261206-01-fork-preflight`). Then Local renders the exact launch note for the author. Author item: T1 divergent reading.
 
 **01:55:** merged the fork inert preflight + independent review `7c5f408c` (ACCEPTED WITH MINORS @ fcdb2a85; PREFLIGHT sha 7eba3528; GPU hold ~55 h to disclose). Card `local/20261206-02` (exact launch note). Author item: T1 divergent reading.
+
+**02:40:** merged the exact unsigned Paper C fork launch note + proposed R1-PAPERC-E2-FORK-LAUNCH row + review `d3139787` (tier E ACCEPTED @ b300ff5c). Coordinator simulated signed publication in a throwaway clone with a local bare origin: unmodified `authorize()` returned the simulated note digest. Author items: T1 divergent reading (Paper B, first); sign the fork launch note.
