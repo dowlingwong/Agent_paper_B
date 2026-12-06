@@ -10,8 +10,9 @@ printed here, and no test or evaluation partition was opened.
 ## m4 — which T1 directories were copied to `deepthought` (PASS)
 
 Only the released train/dev consumer material sits under
-`/ceph/dwong/paperb_t1_release_20261206/`. There is **no `evidence/` copy and no other
-private label intermediate** under that root or under `/ceph/dwong/paperb_r1_20261206/`.
+`/ceph/dwong/paperb_t1_release_20261206/`. There is **no `evidence/` copy of T1 material and no
+other private label intermediate** under that root; the two `evidence` directories that exist
+under `/ceph/dwong/paperb_r1_20261206/` are tracked repository content (next paragraph).
 
 | Copied from TASL-2 | Path on `deepthought` | Size | SHA-256 |
 |---|---|---:|---|
