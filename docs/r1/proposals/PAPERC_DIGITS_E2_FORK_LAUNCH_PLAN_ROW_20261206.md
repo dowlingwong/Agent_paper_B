@@ -1,0 +1,12 @@
+# Proposed PLAN §10 row for Paper C digits E2 paired forks
+
+Task `local/20261206-02`. This proposal awaits author approval. The
+[exact unsigned note](../authorizations/paperc_digits_e2_fork_20261205.md)
+has SHA-256 `d62b85de9998b42bb194aef9406bce054b0db2bf3e70329816a9d95f0e9a72fe`. The coordinator records the actual author reply
+and SHA-256 of the signed note in the row after filling only `approved`
+and `signed_by`. The signed-note digest placeholder below is replaced at
+that point.
+
+| ID | Decision |
+| --- | --- |
+| R1-PAPERC-E2-FORK-LAUNCH | **The author signs the Paper C digits E2 paired-fork feasibility launch**, under R1-PAPERC-E2-FORK-A, on `<author date and exact reply>`. Signed note `docs/r1/authorizations/paperc_digits_e2_fork_20261205.md`, SHA-256 `<signed note sha256>` (reviewed unsigned bytes `d62b85de9998b42bb194aef9406bce054b0db2bf3e70329816a9d95f0e9a72fe`). Spec `docs/r1/proposals/PAPERC_DIGITS_E2_FORK_SPEC_20261205.json`, SHA-256 `ec2fb159a5ce877e6c3c83be0636d6d65520b3ecb6e88eb2b15177826fe95026`. Executable `d5892031942b29b5b36e84011f6f3b2b29152466`, harness `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2`, seed manifest `paperC/seeds/digits_e2_fork_manifest_20261205.json`, SHA-256 `055a64c8f5498fb1298d0ef11809aa9fc947cf3a876754a43648623b455e2d5d`. Binding review `docs/r1/reviews/PAPERC_DIGITS_E2_FORK_BINDING_REVIEW_20261205.md`, SHA-256 `a8e9ba63fb64be04e6cb9c1349066dda0ab6f6eb49919927f472f9280c97ee64`. Preflight `docs/r1/reports/paperc_digits_e2_fork_20261205/PREFLIGHT.md`, SHA-256 `7eba35287bd5d2fc090364fff237e57c80a757e7970a69bff08491f27d6e4031` (independently accepted with minors at `fcdb2a85`, disclosures in the note). Attempt `20261205T0000Z-fork01` on `deepthought2`, digits development feasibility only, with 24 fresh reference roots (54072–54095) and up to 24 sampled forks, both actions and two matched N0 replicates, with 10 common fresh validation seeds per replicate. Register replicate training seeds 56000–56047, joint audit seeds 10560000–10560479, design keys 60112 and 60113, and D.26 repetition labels 120226 and 120227. Hard ceilings 9,600 manager calls and 4,344 CPU executions (1,920/504 reference, 7,680/3,840 forks and audits). Plan for one L40S held about 55 hours before overhead and 36.2 CPU-core-hours at the note's planning assumptions. Apply the note's joins, STOPs and partial sealing. Start only after publication, exact authority verification and fresh production admission. Paper C yields to Paper B. |
