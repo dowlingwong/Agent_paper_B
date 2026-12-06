@@ -1,0 +1,1 @@
+ 860915  860803       00:05 /ceph/dwong/paperc_a03_20261202/opt/llama.cpp/build/bin/llama-server -m /ceph/dwong/paperc_a03_20261202/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18095 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --alias gemma4_31b --no-webui
