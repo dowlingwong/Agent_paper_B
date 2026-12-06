@@ -477,3 +477,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **04:25:** no deliveries. Compute stopped our own stale D.3a watcher on deepthought (PID 2462496, dwong, /work/dwong/d3a_audit_20261130/watch.sh, idle since the 1 Dec audit completed; kill -TERM, verified gone) — own process, within rules. Author items: T1 divergent reading; sign fork launch note.
 
 **05:55:** no deliveries. Compute diagnosed TASL-7 NVML: kernel module 580.178.04 vs userspace 580.196.07 → host-owner reboot/module reload (not an agent action); AUTHOR host-owner note updated. Ada `/` 98 % (38 G free). Author items: T1 divergent reading; sign fork launch note.
+
+**10:10:** author chose T1 divergent reading B (neg_inf, code route) and signed the Paper C fork launch. Published `8bc3669a`: dated table "6 December 2026 (a)" with R1-PAPERC-E2-FORK-LAUNCH (signed note 93142c61; only approved/signed_by changed; unmodified authorize() on published main returns 93142c61) and R1-T1-DIVERGENT-READING-B. Cards `local/20261206-03` (readings amendment code + consumers + C15 spec + package delta, Paper B first), `compute/20261206-02` (fork launch).

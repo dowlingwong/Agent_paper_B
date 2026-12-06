@@ -69,22 +69,8 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 5 Dec 22:40: T1 fix pins + C15 synthetic re-coverage confirmed → R1-G5-P11-C15-RECOVERAGE; Paper C paired forks A (preparation) → R1-PAPERC-E2-FORK-A (`5306bb45`; `authority.py` passes on published main).
 
-### Decision needed (6 Dec 00:15, corrected): T1 release STOP — the signed reading for campaign-divergent proposals
+- Closed 6 Dec 10:10: T1 divergent reading B (neg_inf, code route) → R1-T1-DIVERGENT-READING-B; Paper C fork launch signed → R1-PAPERC-E2-FORK-LAUNCH (note 93142c61…; `authorize()` passes on published main) (`8bc3669a`). Next author item: one signature for the T1 readings amendment + new pins + revised C15 spec.
 
-The T1 train/dev rerun passed every preflight and then **refused at the signed reading `campaign-divergent delta_hat: refuse`**: the assembly stops on any proposal that diverged in its campaign. 61 of 1,680 main-node proposals (~3.6 %) are divergent, in five nodes (cifar10 12, ogbn_arxiv 20, mlgym_cifar10 13, fmnist 2, houseprice 14; imdb, breakout, Titanic 0). **Correction to my previous message:** the stop came after the reader had opened `mlab_cifar10`'s sealed ledgers and decoded its campaign values and label-seed rows in memory (inside your signed sealed-reader scope; nothing written or released); Compute is correcting the record and reporting the real access log.
-**Why not just re-sign:** the reading is fixed in the G.5 spec field, and the spec's hash is sealed into every main job record (and the Titanic addendum pins it), so editing the note or spec cannot pass the checks. Changing the reading needs a reviewed code change — the assembly takes the reading from a separately signed readings amendment, leaving spec, notes and seals untouched — plus new C15 coverage (with a divergent-proposal case and a `refuse` control), a revised release package and a PLAN row amending S8. Estimate: 1–2 days of Compute/Local work, then your signature.
-Options:
-(A) **leave_out** — divergent proposals are not tabled (no table or label row), still counted. Simple standard data, but the gate never sees them, so it never pays their execution cost (a mild selection effect in favour of executing).
-(B) **neg_inf** — tabled with Δ̂ = −∞: counted as executed and never kept, so the gate pays their cost as in reality; they keep their audit label rows. `-Infinity` is not strict JSON (Python accepts it; strict consumers must be checked).
-(C) keep `refuse` and release only the three nodes without divergence (imdb, breakout, Titanic) — needs a new train/dev row; a much smaller T1.
-(D) keep `refuse`, no T1 train/dev release (arms freeze and D.3b stay blocked).
-Recommendation: **B** — it keeps the cost of divergent proposals in the gate, which is what the decision rule is about; the JSON issue is a checkable engineering point. A is the simpler fallback. Either way the choice comes after seeing divergence counts (not values) and goes into the deviations table.
-Reply: `T1 发散提案读法选 B：neg_inf，按代码修订路径` / `选 A：leave_out，按代码修订路径` / `选 C：只发布 3 个无发散节点` / `选 D：保持 refuse，不发布`
-
-### Sign (6 Dec 02:40): Paper C paired-fork feasibility launch note
-
-`docs/r1/authorizations/paperc_digits_e2_fork_20261205.md` (unsigned sha256 `d62b85de…`; tier E ACCEPTED @ b300ff5c; inert preflight ACCEPTED WITH MINORS @ fcdb2a85; fork tests 7/7 incl. the real-harness revision/manager-cap test; merged `d3139787`). Attempt `20261205T0000Z-fork01` on deepthought2: 24 fresh reference roots (keys 54072–54095), up to 24 sampled forks × both actions × 2 matched N0 replicates, K = 10 common fresh validation seeds; **hard ceiling 9,600 calls / 4,344 CPU**; one L40S held **~55 h (2.3 days)** before overhead, ~36 CPU-core-h; Paper B yields. Output is a development feasibility/precision receipt, not a Q1 result. Coordinator check: on a simulated signed publication the unmodified `authorize()` accepts the note.
-Reply: `签 Paper C 配对分叉启动说明`
-
+No author decisions open.
 
 Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).
