@@ -76,13 +76,8 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 6 Dec 23:45: P.4 phase 2 / A5 signed → `trackp_p4_phase2_20261206.md` (a86a3398…) + R1-P4-PHASE2-A5-LAUNCH (`14c48b21`); Compute launches after `authorize` passes on Ada.
 
-### Decision (7 Dec 00:10): the three Qwen4 development experiments — promote anything to the canonical plan?
+- Closed 7 Dec 00:40: Qwen4 three experiments — author: "按建议，不纳入主线，canonical plan 不改". No promotion (teacher, distillation, proposer); summary on main `bb65b23d`. The author is revising the canonical plan and runbook with the Mac design agent (small corrections); the coordinator does not edit those files and merges the author's branch through the normal route when offered.
 
-All three are reviewed and merged (development evidence only). Total cost ≈ 14.1 GPU-h (Exp 1 0.25, Exp 2 0.16, Exp 3 13.64 held / 2.72 worker-active) plus ~1.7 M tokens.
-1. **Teacher (Exp 1, `a951e25c`):** dev RPS (lower better) on the 124-row common set: task train-mean 0.0231 < Qwen4 0.0280 ≈ Kev-4B 0.0285 < Kev-0.8B 0.0410; 181 rows: train-mean 0.0213 < Kev-4B 0.0241 < Kev-0.8B 0.0367. No learned forecaster beats train mean. Qwen4 31 % invalid outputs (likely the ±0.001 sum rule vs two-decimal outputs). **Rec.: do not promote the Qwen4 teacher; keep train mean as the forecast reference.**
-2. **Student (Exp 2):** distill − direct −0.0001 [−0.0007, 0.0005] over 3 seeds — null. **Rec.: keep direct SFT; no distillation in the mainline.**
-3. **Proposer (Exp 3, `6650e18d`):** Qwen4 − Gemma 4 audited CIFAR-10 gain −0.053 (percentile [−0.103, −0.0015]; t p≈0.10, Wilcoxon p≈0.15; Gemma higher on 6/8, all 5 starts where both reached 20 runs). Qwen4: 88 % valid but 60/160 runs crashed; Gemma: 43 % valid (a repeated docstring-quote copying error looped in 3 call-capped campaigns), 14/146 crashed. **Rec.: keep Gemma 4 31B as the proposer; no switch to Qwen4.** Evidence is weak (8 seed replicates of one baseline).
-**Overall recommendation: change nothing in the canonical plan; mark the runbook §2 Qwen4/Kev subsection complete with these results; optional dev follow-ups only (fix the teacher output contract; fix Gemma's quote-copy loop).**
-Reply: `Qwen4 三个实验：按建议，不纳入主线，canonical plan 不改，runbook §2 标记完成` / or name what to promote or follow up.
+No author decisions open.
 
 Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).
