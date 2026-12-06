@@ -1,0 +1,39 @@
+=== verification 2026-12-06T12:30:43Z ===
+receipt_sha256 f16b7f12b04336780dc695997f5af93217d7d8c47f299437e9f0c290d800d835
+receipt_entries 7320
+observed_files 7320
+coverage_equal True
+missing 0 extra 0
+digest_mismatches 0
+stage_status COMPLETE
+pooled_contrasts_suspended False
+n_references 24
+n_completed 24
+aggregate {'cpu_executions': 2822, 'manager_calls': 1388}
+charges {"fork": {"audit_runs": 1410, "candidate_runs": 908, "cpu_executions": 2318, "manager_calls": 908, "start_runs": 0}, "reference": {"audit_runs": 0, "candidate_runs": 480, "cpu_executions": 504, "manager_calls": 480, "start_runs": 24}}
+readout_points 24
+pairs_per_point [2]
+missing_pairs 0
+truncation_imbalance 0
+variation {"d": {"between_roots": 5.572340110231889e-05, "within_fork": 1.117146101916668e-05}, "immediate": {"between_roots": 7.241691683318844e-05, "within_fork": 1.5340679983333318e-06}, "q": {"between_roots": 5.330089980869569e-06, "within_fork": 1.0144909392500012e-05}}
+stratum_completed 48
+stratum_truncated_keep 0
+stratum_truncated_discard 0
+selection_roots 24
+selection_points 24
+shortfall 0
+reference_seal_sha256 5d7f6fd849470fd58e7dee99628f2fa2405b99007a47e7a511da50d6bd464a0f
+selection_reference_seal_matches True
+STOP.json absent
+FIDELITY_STOP.json absent
+DEFER.json absent
+fork_root_dirs 24
+pair_files 48
+=== cleanup 2026-12-06T12:30:43Z ===
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 %, 0 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 99 %, 13607 MiB
+847292, 13598 MiB
+PORT_CLOSED
+-rw-r--r-- 1 dwong cms 0 Dec  6 13:29 /ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock
+LEASE_UNHELD
+NO_RUN_PROCESSES

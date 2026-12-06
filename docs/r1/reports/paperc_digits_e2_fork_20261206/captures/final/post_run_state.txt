@@ -1,0 +1,17 @@
+captured_utc 2026-12-06T12:31:19Z
+host deepthought2
+uptime  13:31:19 up 65 days, 20:35, 17 users,  load average: 9.37, 9.13, 8.76
+=== tmux ===
+NO_FORK_TMUX_SESSION
+=== processes ===
+NO_RUN_PROCESSES
+=== gpu ===
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 %, 0 MiB, 46068 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 99 %, 13607 MiB, 46068 MiB
+=== gpu apps ===
+847292, 13598 MiB
+=== port ===
+PORT_CLOSED
+=== lease ===
+-rw-r--r-- 1 dwong cms 0 Dec  6 13:29 /ceph/dwong/paperc_a03_20261202/r1_locks/gpu0.lock
+LEASE_UNHELD
