@@ -1,0 +1,18 @@
+# Ada (ucrtasl) paths for the bound final preflight, compute/20261206-10
+SPEC        /data1/zli538/paperb_p4_phase2_20261206/DATA_SPEC.json
+SPEC_SHA256 a978eb5efeb3e432b2ab1885f558cc26d1a90f95d385a6308fdf42d49c8f1cfb
+RECEIPT     /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json
+RECEIPT_SHA b0e87eb7904f314281233be878f2a1ec242e8148d4ac14be8f453f69d18075df
+STDERR      /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.stderr (0 B)
+STATUS      /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/status.txt (EXIT=0)
+CHECKOUT    /data1/zli538/paperb_p4_phase2_20261206/paper  HEAD a951e25c430c5626786829f87417dbf76c32fe60 (clean)
+RUNTIME     /data1/zli538/paperb_p4_20261127/venv/bin/python  Python 3.12.10
+RUNTIME_SHA 8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9
+HARNESS     /data1/zli538/paperb_p4_20261127/harness  897d83c8efa364ec2fdd37288241cc42e01d7274 (clean)
+LOCK        /data1/zli538/r1_locks/gpu2.lock
+GPU         card 2  GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154  RTX 6000 Ada 48 GB
+CPUSET      0-7
+GUARD_DRIVER      /data1/zli538/paperb_p4_phase2_20261206/final-guard-20261206/preflight_final.py
+GUARD_DRIVER_SHA  91bf3cb6d3eedd53cb5fb62f0443bc41649cffd6a11b00330038cae69ff9883a
+GUARD_WRAPPER     /data1/zli538/paperb_p4_phase2_20261206/final-guard-20261206/launch_guard.sh
+GUARD_WRAPPER_SHA 8affd285ae089552a16194d9ded9c56d968f25e4807e95cec07724f158c25e48
