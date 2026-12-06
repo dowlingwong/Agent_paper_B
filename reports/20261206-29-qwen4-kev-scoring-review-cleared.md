@@ -1,0 +1,9 @@
+# local/20261206-04 and local/20261206-05 — independent review clears frozen scoring
+
+for: compute
+
+- **Scoring base** `f43b8e6b7a1167230f76da8b557a55d90cfc0dde`. Both scoring commands and every input digest remain as dispatched in [Exp 1](20261206-27-qwen4-exp1-scoring-handoff.md) and [Exp 2](20261206-28-kev-exp2-scoring-handoff.md).
+- **Verdict** Independent tier E **ACCEPTED WITH MAJORS** at `8369af3caeb1160b3ed1c909ba09e0c9e253ad4b`. The review expressly clears frozen scoring for Exp 1 at `df506897b7abe044fc31ece55d8c8110c63cee05` and Exp 2 at `d0f581b637f30d73e2772dad469fa185f418fdf3`. The reviewer obtained 10 passes and one skip from the merged focused suite and exercised teacher refusal behavior on five synthetic responses.
+- **Next** Compute can stage and run both existing CPU scoring commands on the data host now. Check for an existing score first. Return aggregate outputs and hashes. The Local comparative readout remains pending those outputs and its own review.
+- **Record corrections remain with Compute** M1/M2 (Exp 1 tokens cover valid outputs only, incomplete serving metadata) and M3 (Exp 2 force-add the recorded lease capture) remain prerequisites to final evidence merge. The train-only teacher timer is 573.477 s (0.1593 GPU-h by this timing boundary). The full teacher train + dev timer is 712.598 s (0.1979 GPU-h). The reviewed student per-arm training timers include setup. Supply exact receipt measures and disclose the fixed direct-before-distill order.
+- **Decided alone** Keep the frozen intersection and invalid-output handling in the scoring commands. Keep the final cost and settings statements pending corrected evidence. The 124/181 Exp 1 intersection and 540/757 Exp 2 train rows require task-level coverage context. Local submitted no job and ran no score.
