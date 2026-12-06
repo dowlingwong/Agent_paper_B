@@ -1,0 +1,145 @@
+{
+  "label": "C15_SYNTHETIC",
+  "neg_inf": {
+    "amendment_sha256": "df62ce23d5a91e45f56eb6517bfe502e42406e7b1286dac690d4ff93e8a77969",
+    "checked": {
+      "gc7rc_forestcover": {
+        "divergent": 12,
+        "table_sha256": "da69deddf910afa6b5ebf354e416f7a47cdf20057af3e09c1c5195eed7359b7b"
+      },
+      "primary": {
+        "divergent": 96,
+        "table_sha256": "c6db331ddb396a8a37a392c22af70b75278794844daf3d8fa8d8f31f270aa347"
+      }
+    },
+    "receipt_sha256": "67d0fae7809e784ff3435b0a2f1b41504b6d8ba7e3d65e9a7c12d5c41df9c0fa",
+    "verdict": "PASS"
+  },
+  "prior_cases": [
+    {
+      "counts": {
+        "evaluation_rows": 0,
+        "label_kinds": {
+          "dev": {
+            "audit": 176,
+            "rule_noop": 96
+          },
+          "test": {
+            "audit": 528,
+            "rule_noop": 288
+          },
+          "train": {
+            "audit": 352,
+            "rule_noop": 192
+          }
+        },
+        "label_rows": {
+          "dev": 272,
+          "test": 816,
+          "train": 544
+        },
+        "released_label_rows": 816
+      },
+      "primary": [
+        "mlab_cifar10",
+        "mlab_imdb",
+        "mlab_ogbn_arxiv",
+        "mlgym_breakout_minatar",
+        "mlgym_cifar10",
+        "mlgym_fmnist",
+        "mlgym_houseprice",
+        "mlgym_titanic"
+      ],
+      "refused_nodes": [
+        "autoresearch_fixedtokens",
+        "gc7rc_etth1",
+        "mlgym_metamaze"
+      ],
+      "sha256": {
+        "evidence/evidence_completion.json": "72d8fe8f927f85d8dcfc7fe1c9f7c39c0b24751e0620c50d37abf024a899bbf9",
+        "evidence/label_block.jsonl": "739dca71d1bf394de6f484673fa4bbe6da098fdc4df6648c746783e0fb81feca",
+        "release/g5/traindev/RECEIPT.json": "1862fee2696b522e484c451de3ee247e8419914f971a930fc1d441c61caadfe6",
+        "release/g5/traindev/label_block.traindev.jsonl": "3bc81313af66fe54ba4c6eda29a15fe0ed6e1e8b6b488eed17d81f499837aa42",
+        "table/build.json": "d9174ec3256e927d44dbe2f68279c16b7ed9f20aceb0ea5ed41ccbb3e75626a0",
+        "table/proposals.jsonl": "aab1641949b06a37d96f16694f38ee17f235da62929ed26d4999c2dba8f3fc75"
+      },
+      "sibling": false,
+      "test_assembly_refused": true,
+      "test_release_refused": true
+    },
+    {
+      "counts": {
+        "evaluation_rows": 0,
+        "label_kinds": {
+          "dev": {
+            "audit": 176,
+            "rule_noop": 96
+          },
+          "test": {
+            "audit": 528,
+            "rule_noop": 288
+          },
+          "train": {
+            "audit": 352,
+            "rule_noop": 192
+          }
+        },
+        "label_rows": {
+          "dev": 272,
+          "test": 816,
+          "train": 544
+        },
+        "released_label_rows": 816
+      },
+      "primary": [
+        "mlab_cifar10",
+        "mlab_imdb",
+        "mlab_ogbn_arxiv",
+        "mlgym_breakout_minatar",
+        "mlgym_cifar10",
+        "mlgym_fmnist",
+        "mlgym_houseprice",
+        "mlgym_titanic"
+      ],
+      "refused_nodes": [
+        "autoresearch_fixedtokens",
+        "gc7rc_etth1",
+        "mlgym_metamaze"
+      ],
+      "sha256": {
+        "evidence/evidence_completion.json": "8af9bf63790a4d8a1a4eed090f21979e2aa08dc9e01780349b214e91ce93f30b",
+        "evidence/extra_tasks/gc7rc_forestcover/evidence_completion.json": "302fcbdc20f6640b100d6e54954df3ce6e88d9a9276bbbd3a0c73e27d26274a4",
+        "evidence/label_block.jsonl": "739dca71d1bf394de6f484673fa4bbe6da098fdc4df6648c746783e0fb81feca",
+        "release/g5/traindev/RECEIPT.json": "3b1f20b6c56dedc64545c533d2c41870c6e5331240abee249eda320f8ea97a54",
+        "release/g5/traindev/label_block.traindev.jsonl": "3bc81313af66fe54ba4c6eda29a15fe0ed6e1e8b6b488eed17d81f499837aa42",
+        "table/build.json": "967c00534dca3921b53be22984baf489a8aabbce93cf9ace1a9af5355eae120e",
+        "table/extra_tasks/gc7rc_forestcover/build.json": "c6f982e943b4da681b0f4621254bc0fac064206fe2dbe295cf0fe16fc856b6ba",
+        "table/proposals.jsonl": "aab1641949b06a37d96f16694f38ee17f235da62929ed26d4999c2dba8f3fc75"
+      },
+      "sibling": true,
+      "test_assembly_refused": true,
+      "test_release_refused": true
+    }
+  ],
+  "raw_digest_controls": [
+    {
+      "access_logs": 0,
+      "assembly_outputs": 0,
+      "node": "mlab_cifar10",
+      "sealed_opens": 0,
+      "stop": "STOP: mlab_cifar10's node spec at the G.5 commit is missing or differs from node_spec_sha256"
+    },
+    {
+      "access_logs": 0,
+      "assembly_outputs": 0,
+      "node": "mlgym_titanic",
+      "sealed_opens": 0,
+      "stop": "STOP: mlgym_titanic's node spec at the G.5 commit is missing or differs from node_spec_sha256"
+    }
+  ],
+  "refuse_control": {
+    "generated_archive_opens": 70,
+    "outputs": 0,
+    "verdict": "STOP"
+  }
+}
