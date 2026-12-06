@@ -6,3 +6,5 @@ Ada label-free preflight exactly as GRID_AND_PREFLIGHT.md specifies (intended co
 token/fit/memory capacity measurement), no training, no label read beyond what the preflight is authorized to open. Do not take Ada GPUs the Exp 3
 rerun needs; Exp 3 goes first. Deliver the preflight record with all three receipts and the T1 publication flags; independent review; then the
 coordinator brings the stage note (priced at 203.25 step GPU-h, 254.07 with the 25 % allowance) to the author.
+
+**Follow-up (6 Dec 19:55, low priority):** review m1 — commit the bound job's own evidence (`final-preflight.stderr`, `status.txt`, the wrapper/command, the staged release-folder listing, Ada paths of the spec and receipt); m2 — give `evidence_unsigned_launch` its reason needle in the driver (record only; do not rerun unless cheap); m3 — cite `guard_driver.py` and its hash.
