@@ -9,3 +9,5 @@ distribution with Exp 1's scorer. Build the trainer/config/tests against a dummy
 **Real dependency:** Qwen4 teacher predictions on training rows (compute/20261206-03) and their split checks. Do **not** cancel or change the plan
 because of the teacher's dev score. **Acceptance:** package tier-E ACCEPTED; then the report: paired change in dev RPS per task and across tasks over
 the same seeds, teacher-only inference cost and incremental training cost; marked as development evidence.
+
+**Update 6 Dec 15:30:** Exp 2 students are trained (see local/20261206-04 update); score them with the Exp 1 scorer now.
