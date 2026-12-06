@@ -1,0 +1,3 @@
+PASS: synthetic receipt digest, totals and test-kind redaction
+PASS: evaluation-row refusal
+PASS: generated reader fingerprints and missing-log metadata omit log text
