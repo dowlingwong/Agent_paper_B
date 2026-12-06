@@ -473,3 +473,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:40:** merged the exact unsigned Paper C fork launch note + proposed R1-PAPERC-E2-FORK-LAUNCH row + review `d3139787` (tier E ACCEPTED @ b300ff5c). Coordinator simulated signed publication in a throwaway clone with a local bare origin: unmodified `authorize()` returned the simulated note digest. Author items: T1 divergent reading (Paper B, first); sign the fork launch note.
 
 **03:25:** no change; workers idle. Daily digest for 5 Dec sent to the author (02:55 round). Author items: T1 divergent reading; sign fork launch note.
+
+**04:25:** no deliveries. Compute stopped our own stale D.3a watcher on deepthought (PID 2462496, dwong, /work/dwong/d3a_audit_20261130/watch.sh, idle since the 1 Dec audit completed; kill -TERM, verified gone) — own process, within rules. Author items: T1 divergent reading; sign fork launch note.
