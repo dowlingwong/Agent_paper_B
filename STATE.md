@@ -559,3 +559,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **00:30:** author asked for the three Qwen4 results packaged for the Mac design agent → combined summary `docs/r1/reports/QWEN4_KEV_THREE_EXPERIMENTS_SUMMARY_20261207.md` merged to main `bb65b23d` (results, costs, limitations, recommendations, links; all links checked). The author's local checkout (/Users/wongdowling/Documents/agent_paper_B) was not touched (it is behind main with uncommitted edits).
 
 **00:55:** no deliveries. Compute is staging the P.4 phase 2 launch on Ada (caller clean at a951e25c, three receipts staged, preflight unchanged, harness checked; now staging model assets and the phase-1 tokenizer cache) before roster/authorize. Author items: Qwen4 three-result decision (rec. no promotion).
+
+**7 Dec 00:30:** no deliveries. Compute launched the P.4 phase 2 grid driver on Ada (`/data1/zli538/paperb_p4_phase2_20261206`; journal submitted; verifying builds) — launch record pending. Daily digest for 6 Dec sent to the author. Author item: Qwen4 three-result decision.
