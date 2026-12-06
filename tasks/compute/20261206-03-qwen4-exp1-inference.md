@@ -13,3 +13,10 @@ hand the files to Local for scoring and to the Exp 2 card.
 **Update 6 Dec 14:05:** the Paper C fork finished and is sealed (merged `90af5eba`); deepthought2 L40S card 0 is free and may now be used for Qwen4 (card 1 stays foreign — do not touch). Prefer the host that is ready first.
 
 **Update 6 Dec 14:45:** Exp 1 protocol + scorer published (`main` `03f9b247`: `docs/r1/proposals/QWEN4_KEV_EXP1_PROTOCOL_20261206.md`, `r1/c3/train/qwen4_pilot.py`; ACCEPTED @ 5220e2bc). Run inference against exactly those frozen inputs and settings.
+
+## Record corrections (6 Dec 15:50; independent review `review-20261206-qwen4-exp12-runs` @ 8369af3c: Exp1 ACCEPTED WITH MAJORS @ df506897)
+- M1: token totals must include invalid and truncated rows (report both valid-only and all-row totals); the raw text of refused responses was not kept.
+- M2: record the exact `llama-server` launch command and read the context size from the right server field; commit the smoke script.
+- m7: add a GPU lease/occupancy record for the Qwen4 runs if one exists. m1: add response-handling tests to `qwen4_kev_infer.py`.
+- **Optional diagnostic (dev only, small):** re-send ONLY the train-split invalid requests with identical settings and keep the raw texts, to diagnose the invalid rate (review P1 suspects the ±0.001 sum tolerance vs two-decimal outputs). Do NOT replace or rescore the frozen predictions with them.
+Commit every manifest-listed file with `git add -f`.

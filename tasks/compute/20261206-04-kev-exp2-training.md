@@ -8,3 +8,6 @@ checkpoints and logs to Local for scoring. **Acceptance:** run record with GPU-h
 re-tuning.
 
 **Update 6 Dec 14:45:** Exp 2 package published (`main` `03f9b247`: `docs/r1/proposals/QWEN4_KEV_EXP2_DISTILLATION_20261206.md`, `r1/c3/train/kev_distill_pilot.py`; ACCEPTED @ 83c52601). Only the teacher training-row predictions remain as a dependency.
+
+## Record correction (6 Dec 15:50; same review: Exp2 ACCEPTED WITH MAJORS @ d0f581b6)
+- M3: `git add -f docs/r1/reports/qwen4_kev_exp2_20261206/gpu-lease.jsonl` (the reviewer rebuilt it from the fit records; hash matches the manifest). m5: report training tokens. m6: state that timing includes model construction and that direct ran first (cold start); report distill − direct per seed (−24.8/−25.1/−24.5 s), not per-arm totals as "incremental".
