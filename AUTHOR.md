@@ -71,11 +71,9 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 6 Dec 10:10: T1 divergent reading B (neg_inf, code route) → R1-T1-DIVERGENT-READING-B; Paper C fork launch signed → R1-PAPERC-E2-FORK-LAUNCH (note 93142c61…; `authorize()` passes on published main) (`8bc3669a`). Next author item: one signature for the T1 readings amendment + new pins + revised C15 spec.
 
-### Sign (6 Dec 11:45): T1 readings amendment (S8 → neg_inf) + C15 synthetic re-coverage — one signature
+- Closed 6 Dec 13:40: T1 readings amendment signed → R1-G5-S8-READINGS-AMENDMENT + R1-G5-P11-C15-NEG-INF (`4921c787`; amendment 6c7c2156; `authority.py` passes on published main).
+- Closed 6 Dec 15:10: Paper C fork next A (design only, no collection) → R1-PAPERC-E2-FORK-NEXT-A (`f43b8e6b`).
 
-The code route is merged (`bd97cbe7`; independent Claude review ACCEPTED WITH MINORS @ 16edac36 after a round-2 fix; with the amendment simulated as published the G.5 test failures are unchanged; full suite base vs merge identical, +13 passed). Without your signature nothing changes (the reading stays `refuse`).
-You sign: (1) the readings amendment `docs/r1/authorizations/T1_G5_READINGS_AMENDMENT_20261206.md` — run `c3_t1_labels_20261128`, original spec `7dcc5815…` and note `4000c1db…` untouched, `campaign_divergent_delta_hat: neg_inf`, wire encoding Δ̂ = JSON string `"-Infinity"` and missing numeric features `null` (signed bytes sha256 `6c7c2156…ebd8`); (2) row `R1-G5-S8-READINGS-AMENDMENT` amending S8 with that file; (3) row `R1-G5-P11-C15-NEG-INF`: synthetic-only C15 re-coverage (adds a positive case with divergent proposals and a `refuse` control) with executable-diff base `7adb9b4b` and the new candidate-code manifest and release delta. Exact cell texts: `sheets/T1_NEG_INF_CELLS_20261206.txt`. Coordinator check: in a throwaway clone with the three items published, the package's `authority.py` and `release_row` pass.
-After signing: Compute runs the C15 lane → independent coverage review → exact production package check → T1 train/dev rerun on TASL-2.
-Reply: `签 T1 读法修订：S8 改为 neg_inf + C15 合成重跑，按审阅包`
+No author decisions open.
 
 Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).
