@@ -44,14 +44,18 @@ target paths are fresh for this attempt.
 
 ```bash
 set -euo pipefail
+: "${PUBLISHED:?Set PUBLISHED to the exact published SHA from the Compute card}"
 checkout=/home/dowling/r1_tracks/t1_tasl/release-checkout-20261206-neg-inf-a1
 driver=/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1
-test ! -e "$checkout" && test ! -L "$checkout"
-test ! -e "$driver" && test ! -L "$driver"
+test ! -e "$checkout"
+test ! -L "$checkout"
+test ! -e "$driver"
+test ! -L "$driver"
 umask 077
 git clone --single-branch --branch main https://github.com/dowlingwong/Agent_paper_B.git "$checkout"
 cd "$checkout"
-bash docs/r1/proposals/t1_traindev_neg_inf_production_20261206/run.sh --run
+test "$(git rev-parse HEAD)" = "$PUBLISHED"
+bash docs/r1/proposals/t1_traindev_neg_inf_production_20261206/run.sh --run "$PUBLISHED"
 ```
 
 Record the attempt ID, checkout SHA and any scheduler or detached-session ID

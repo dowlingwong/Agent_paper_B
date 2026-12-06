@@ -25,6 +25,7 @@ stop() {
 preflight() {
   git fetch origin main
   test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+  test "$(git rev-parse HEAD)" = "${published:-$(git rev-parse HEAD)}"
   test -z "$(git status --porcelain --untracked-files=all)"
   git merge-base --is-ancestor "$REVIEW_BASE" HEAD
   git merge-base --is-ancestor "$FIX_BASE" HEAD
@@ -68,7 +69,9 @@ case "${1:-}" in
     exit
     ;;
   --run)
-    test "$#" -eq 1 || stop 'usage: run.sh --run'
+    test "$#" -eq 2 || stop 'usage: run.sh --run PUBLISHED_SHA'
+    published=$2
+    [[ "$published" =~ ^[0-9a-f]{40}$ ]] || stop 'the Compute card must pin the full published commit'
     ;;
   *)
     stop 'specify --preflight or --run'
