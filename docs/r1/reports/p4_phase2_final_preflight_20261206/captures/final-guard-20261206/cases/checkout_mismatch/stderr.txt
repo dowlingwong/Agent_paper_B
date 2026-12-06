@@ -1,0 +1,1 @@
+STOP: phase-2 checkout differs from the pinned commit

@@ -1,0 +1,32 @@
+{
+ "case": "evidence_unsigned_launch",
+ "command": [
+  "taskset",
+  "-c",
+  "0-7",
+  "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.train.p4_phase2",
+  "sft-data",
+  "--spec",
+  "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/synthetic/evidence_unsigned_launch/spec.json",
+  "--variant",
+  "pooled",
+  "--out",
+  "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/cases/evidence_unsigned_launch/out_absent",
+  "--preflight-receipt",
+  "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/cases/published_origin/receipt.json"
+ ],
+ "elapsed_s": 1.36,
+ "head": "a951e25c430c5626786829f87417dbf76c32fe60",
+ "paper_checkout": "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/paper_real",
+ "rc": 2,
+ "spec": "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/synthetic/evidence_unsigned_launch/spec.json",
+ "spec_sha256": "7d7e5e5e3998bf25cc9edeeded2fae41df17fbfdde4c05ea7890f43bea76cdd4",
+ "stderr_sha256": "ba93d3820b46a0e03b84932067f5d8a425f7759af7f31dffd4b2f58245f83f0b",
+ "stderr_tail": "STOP: exact signed P.4 phase-2 launch row is missing",
+ "stdout_keys": null,
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "tracking_main": "5f69f8fc2a9bff5be72bddfc3577c44440f563b5"
+}

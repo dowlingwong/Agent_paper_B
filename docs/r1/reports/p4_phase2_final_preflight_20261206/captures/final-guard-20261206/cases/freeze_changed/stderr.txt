@@ -1,0 +1,1 @@
+STOP: published origin/main differs from evidence authority: docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20261124.md
