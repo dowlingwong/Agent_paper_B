@@ -6,3 +6,5 @@ Runbook §2 "Qwen4 and Kev priority experiments (6 Dec 2026)" on `main` `1171f19
 the CIFAR-10 workers; record availability and a cost/time projection; smoke-test both servers once provisioned (can share the Qwen4 server from
 compute/20261206-03 if the settings match and Exp 1 is not starved). **Blocked for collection on:** local/20261206-06's accepted spec.
 **Acceptance:** launch record and final sealed results with audits, per-arm calls/runs/tokens/wall time; independent review.
+
+**Update 6 Dec 14:05:** the Paper C fork finished and is sealed (merged `90af5eba`); deepthought2 L40S card 0 is free and may now be used for Qwen4 (card 1 stays foreign — do not touch). Prefer the host that is ready first.
