@@ -12,3 +12,5 @@ compute/20261206-03 if the settings match and Exp 1 is not starved). **Blocked f
 **Update 6 Dec 14:45:** the Exp 3 spec is accepted and published (`main` `03f9b247`: `docs/r1/proposals/qwen4_cifar10_pilot_20261206/` PROTOCOL.md, SPEC.json, validation_only.patch; `r1/scripts/qwen4_cifar_pilot.py`; review ACCEPTED WITH MINOR @ cee53b2a). Collection is now unblocked: run it exactly per SPEC.json on independent resources once both proposer servers pass their smoke test.
 
 **Update 6 Dec 18:20:** STOP at the pinned sandbox mount defect is routed to `local/20261206-11` (dev-only patch fix + re-pinned SPEC revision). After its acceptance and publication, rerun from a fresh preflight and smoke with a fresh attempt ID; keep the a1 scene preserved.
+
+**Update 6 Dec 19:20:** the sandbox fix and re-pinned SPEC are published (`main` `282b8574`; fix ACCEPTED @ eee82412; coordinator: `test_qwen4_cifar_pilot.py` 7/7 with the pinned harness repo). Rerun now: fresh preflight, both server smokes, fresh attempt ID, exactly per the re-pinned SPEC.json; keep the a1 scene preserved; commit every manifest-listed file with `git add -f`. This rerun goes before compute/20261206-09.
