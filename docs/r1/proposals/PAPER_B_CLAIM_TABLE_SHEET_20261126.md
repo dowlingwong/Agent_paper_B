@@ -1,8 +1,8 @@
 # Paper B claim-to-table sheet
 
-Writer task `writer/20261202-01`, updated through `writer/20261204-01`.
-The evidence snapshot is research `main` `055d2601e0945ed3bc337d32212c4d6821045825`.
-Its published `papers/manuscript` pin is `edfb9ebb82f8adc5cf23cd90a164a994e5d6c0b1`.
+Writer task `writer/20261202-01`, updated through `writer/20261206-02`.
+The evidence snapshot is research `main` `26fc5ccaa1410e3638c52699254e0463066724f1`.
+Its published `papers/manuscript` pin is `d5c5a2638d99d7ce78f9db1273d29bb8f9baaa47`.
 The table labels and macros refer to the [companion manuscript revision][paper].
 [PLAN §10][plan] and the signed notes govern release and interpretation.
 
@@ -93,7 +93,8 @@ unestablished for these comparisons. [Frozen contrast family][d3] · [Released a
 |---|---|---|
 | G4 | The preregistered simulation's mean two-arm power was 0.36 at a true gap closed of 0.3, with headroom of at least one node-noise SD and 9 T0 and 6 T1 test instances per task. The smaller T1 case was 0.26 with 3 T1 instances per task and the same T0 count. The calibration simulated the first Holm threshold. | Experimental design, `app:gate`. This is simulated design power. [Preregistration PRE-POWER][gate] |
 | C1c | The published optional T0 positive control resamples ten of the accepted thirty paired seeds for known single edits and reports detection under explicitly defined criteria. The negative-control no-op keep rates remain pending with C1. | `tab:app-controls`. [Positive control and criterion-specific results][control] · [PLAN §10][plan] |
-| N1 | The engineering G.4b pilot ran 126 of 180 proposals on the three pilot tasks. The design describes node qualification and the pinned noise scale used for standardization. The realized G.5 label and gate populations remain pending. | `app:nodes`, `app:design`. [G.4b pilot][pilot] · [Signed D.3 design and noise-source binding][d3] · [T1 release checklist][release] |
+| N1 | The engineering G.4b pilot ran 126 of 180 proposals on the three pilot tasks. The design describes node qualification and the pinned noise scale used for standardization. | `app:nodes`, `app:design`. [G.4b pilot][pilot] · [Signed D.3 design and noise-source binding][d3] · [T1 release checklist][release] |
+| N2 | The signed G.5 train/dev release applied the campaign-divergence reading `neg_inf` and released 703 T1 label rows (487 training and 216 development). The test labels remain sealed. The release included 0 evaluation rows. | `app:nodes`, `tab:dev-6dec`. [Release receipt summary][t1-receipt] · [Independent receipt review][t1-review] |
 | N2a | The T1 train/dev release roster comprises the seven retained original tasks and MLGym Titanic. The fixed-token autoresearch task stopped at the signed wave-1 liveness and audit checks (STOPs 3 and 9). One audit value from that task was exposed prematurely in a status report that was later redacted. MetaMaze's first campaign wave exceeded the declared median run-time bound on the RTX 4090, before any audit. ETTh1's second-wave check found divergence on the label seeds in 39 of 132 audited proposals, above the 20% limit. Forest Cover exceeded the declared median run-time bound in its only campaign wave. The attempt and node were sealed before any audits. The four stopped tasks contribute no labels. The 1GC record reports the Forest Cover STOP without a descriptive value. | `app:nodes`, `tab:dev-27nov`. [Titanic receipt][titanic] · [Fixed-token autoresearch disposition][node8-row] · [MetaMaze disposition][metamaze-row] · [ETTh1 receipt][etth1] · [Forest Cover disposition][forestcover-row] · [Forest Cover STOP record][forestcover] |
 | S13 | All 28 completed TASL-2 G.5 attempts in the audit, including Houseprice campaigns-wave2, held the GPU-slot lease and lacked the two required CPU-set leases. Records show no overlap among project G.5 attempts or with earlier expansion G.1b jobs. Other users' CPU activity is unknown. The author admitted these attempts with disclosure and required each TASL-2 G.5 job from 1 December at 15:31:58 UTC onward to hold the three leases throughout. | Deviations, `tab:dev-27nov`. The signed disposition follows the audit's interim hold. [Signed G.5 note][g5] · [S13 audit][s13] · [Signed S13 disposition][s13-row] |
 | T1 | At a fixed run price, keep when the posterior mean increment is positive and execute when the expected positive part exceeds the run charge. The source of parts (i)–(iii) is **author-checked**, with errata. The separating Gaussian formula is **AI-checked under R1-PROOF-POLICY**. | `prop:onestep`, its proof. [Proof crosswalk and source versions][theory] · [Proof policy][plan] |
@@ -110,11 +111,10 @@ crosswalk and manuscript. [Crosswalk status and pins][theory] · [Proof policy][
 
 | ID | Question or disclosure | Result | What must arrive before filling it | Manuscript |
 |---|---|---|---|---|
-| N2 | Realized G.5 train/dev label coverage and primary gate population | **Pending** | The signed roster is recorded in N2a. Label coverage needs accepted P11 C15 assembly and release coverage, the frozen tails binding, exact-package review, the signed train/dev release and its receipt. Gate input and IQM eligibility need the arms-frozen record, test release and the authorized gate read. [Signed scope][forestcover-row] · [T1 checklist][release] · [Preregistration][gate] | `app:nodes`, `\TOneNodesUsed` and gate eligibility fields |
-| D1 | Frozen forecasts and development skill used to select each learned arm | **Pending** | Train/dev receipt, reviewed A3 fit/selection/calibration and P.4 phase 2 for A5, then the published arms-frozen record. [T1 checklist][release] · [PLAN §10][plan] | `tab:app-devskill`, arm and fold bindings |
+| D1 | Frozen forecasts and development skill used to select each learned arm | **Pending** | The T1 train/dev receipt is published. Reviewed A3 fitting, selection and calibration and P.4 phase 2 for A5 still precede the arms-frozen record. [T1 checklist][release] · [PLAN §10][plan] | `tab:app-devskill`, arm and fold bindings |
 | C1 | False keeps, missed keeps, record bias and wasted runs in the default loop | **Pending** | Frozen operational definitions and reviewed label-free chain check, then the separately authorized T0 read. At assembly use the declared partial train/dev label-seed form only if its fallback applies. [PLAN §10, R1-POSTFREEZE-READS and R1-STEP-ORDER][plan] | `tab:c1`, `fig:c1`, `tab:app-dup`, `\COneHeadline` and C1 macros |
 | C1d | Sweep 2 audit eligibility, duplicate and no-op counts | **Pending** | Authorized published aggregate with the applicable audited population and accounting. [PLAN §10][plan] | `\SweepTwoAuditCounts`, `tab:app-dup` |
-| G1 | Offline one-step improvement, A3/A5 versus A2 at run price 0.1 σ_node | **Pending** | Arms freeze, recorded proof checks, explicit test/evaluation release and the sole authorized gate read. Fill IQM gap closed, PoI, Holm-ranked bounds and decision, eligible sets and any STOP from its reviewed output. [Preregistration][gate] · [PLAN §10][plan] | `tab:gate`, `tab:ladder`, gate outcome/STOP and scope macros |
+| G1 | Offline one-step improvement, A3/A5 versus A2 at run price 0.1 σ_node | **Pending** | Arms freeze, recorded proof checks, explicit test/evaluation release and the sole authorized gate read. Fill the primary gate population, IQM gap closed, PoI, Holm-ranked bounds and decision, eligible sets and any STOP from its reviewed output. [Preregistration][gate] · [PLAN §10][plan] | `tab:gate`, `tab:ladder`, gate outcome/STOP and scope macros including `\TOneNodesUsed` |
 | G2–G3 | Gate ladder, node and fold results, descriptive intervals, and the threshold dispersion estimate | **Pending** | Authorized post-freeze read with the bound secondary and fold arms and each row's permitted scope. For dispersion, use the authorized label-free computation on the named split after test release. [PLAN §10, R1-POSTFREEZE-READS][plan] · [Preregistration][gate] | `tab:ladder`, `tab:sens`, `tab:loso`, `tab:app-gate-nodes`, `tab:app-secondary`, `tab:app-lono`, `tab:app-sweep1`, `tab:app-dispersion` |
 | L4–L5 | Deployed learned arms A3/A5 versus A2 and A0, and A5 versus A3 | **Pending** | Frozen A3 and A5; reviewed same-job smoke; separately signed D.3b launch; reviewed paired campaigns, terminal audits and analysis under the declared caps. A5 versus A3 compares the full arms, including their different inputs. [Revision 7][d3] · [D.3b draft authorization][d3b] · [PLAN §10, R1-D3B-UNCONDITIONAL][plan] | `tab:decomp`, `tab:closed`, learned-arm checkpoint and mechanism cells, `\LoopHeadline` |
 | L10 | Conditional A6 versus A5 | **Pending** | A passing gate, A6's own approval and frozen arm, inclusion under signed D.3b authority, and released audited contrast. [Revision 7][d3] · [PLAN §10][plan] | `app:closed` and a conditional results row if entered |
@@ -128,16 +128,18 @@ Open manuscript placeholders stay in the two gate drafts. D.3c, HPO-REF and the
 optional controls enter when complete and reviewed at assembly. The required
 submission work proceeds on its own dependencies. [PLAN §10, R1-STEP-ORDER][plan] · [Manuscript placeholder macros][numbers]
 
-[paper]: https://github.com/dowlingwong/paper_B_manuscript/tree/5287a7a4313565c92d5f93282ca11c4e5e24060a
-[setup]: https://github.com/dowlingwong/paper_B_manuscript/blob/5287a7a4313565c92d5f93282ca11c4e5e24060a/sections/setup.tex
-[results]: https://github.com/dowlingwong/paper_B_manuscript/blob/5287a7a4313565c92d5f93282ca11c4e5e24060a/sections/results.tex
-[appendix]: https://github.com/dowlingwong/paper_B_manuscript/blob/5287a7a4313565c92d5f93282ca11c4e5e24060a/sections/appendix.tex
-[numbers]: https://github.com/dowlingwong/paper_B_manuscript/blob/5287a7a4313565c92d5f93282ca11c4e5e24060a/generated/numbers.tex
+[paper]: https://github.com/dowlingwong/paper_B_manuscript/tree/32cea0b559e257cb25e3a50941c364d2e7eea974
+[setup]: https://github.com/dowlingwong/paper_B_manuscript/blob/32cea0b559e257cb25e3a50941c364d2e7eea974/sections/setup.tex
+[results]: https://github.com/dowlingwong/paper_B_manuscript/blob/32cea0b559e257cb25e3a50941c364d2e7eea974/sections/results.tex
+[appendix]: https://github.com/dowlingwong/paper_B_manuscript/blob/32cea0b559e257cb25e3a50941c364d2e7eea974/sections/appendix.tex
+[numbers]: https://github.com/dowlingwong/paper_B_manuscript/blob/32cea0b559e257cb25e3a50941c364d2e7eea974/generated/numbers.tex
 [plan]: ../PLAN.md#10-open-decisions
 [reading]: https://github.com/dowlingwong/Agent_paper_B/blob/aeb0ee486f3cfff4e8c901e988b0e9b546f8a3a3/docs/r1/PLAN.md#L1844
 [s13-row]: https://github.com/dowlingwong/Agent_paper_B/blob/aeb0ee486f3cfff4e8c901e988b0e9b546f8a3a3/docs/r1/PLAN.md#L1849
 [node8-row]: https://github.com/dowlingwong/Agent_paper_B/blob/e62be027a32dc8a831db056be54c2dfec6821793/docs/r1/PLAN.md#L1854
 [metamaze-row]: https://github.com/dowlingwong/Agent_paper_B/blob/e62be027a32dc8a831db056be54c2dfec6821793/docs/r1/PLAN.md#L1856
+[t1-receipt]: ../reports/t1_traindev_neg_inf_20261206/summary.json
+[t1-review]: ../reviews/T1_TRAINDEV_NEG_INF_RECEIPT_REVIEW_20261206.md
 [titanic]: ../reports/g5_t1_release_inputs_addendum_1_20261203/RECORD.md
 [etth1]: ../reports/g5_t1_release_inputs_addendum_3_20261203/RECORD.md
 [forestcover-row]: https://github.com/dowlingwong/Agent_paper_B/blob/055d2601e0945ed3bc337d32212c4d6821045825/docs/r1/PLAN.md#L1858
