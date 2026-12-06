@@ -74,6 +74,11 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 - Closed 6 Dec 13:40: T1 readings amendment signed → R1-G5-S8-READINGS-AMENDMENT + R1-G5-P11-C15-NEG-INF (`4921c787`; amendment 6c7c2156; `authority.py` passes on published main).
 - Closed 6 Dec 15:10: Paper C fork next A (design only, no collection) → R1-PAPERC-E2-FORK-NEXT-A (`f43b8e6b`).
 
-No author decisions open.
+### Sign (6 Dec 21:45): P.4 phase 2 / A5 stage — training the A5 arms on the released train/dev
+
+Everything before your signature is done and on `main` `e4bce841`: desk package (tier E), final Ada label-free preflight (bind `b0e87eb7…`; guard 14/14 after neg_inf), the launcher (independent review ACCEPTED WITH MINORS; fails closed before any GPU job; simulated publication accepts, 11 refusals), the project-signed spec commit `4b79adc3` (SSH signature verified, ED25519 SHA256:4Pw8bY6T…, spec 184cf414…), and the note `docs/r1/authorizations/TRACKP_P4_PHASE2_A5_AUTHORIZATION_DRAFT_20261206.md` with every key filled except `approved`/`signed_by`.
+**What you approve:** run `trackp-p4-p2-a5-20261206-a` on Ada — 72 full-population grid fits, 324 fold fits and 72 learning fits for Kev-0.8B/Kev-4B and the two Qwen controls on the released T0 sweep 1/2 + T1 train/dev (no test or evaluation data); **203.25 step GPU-h, 254.07 with the 25 % allowance; reporting threshold 255 GPU-h** (a report, not a stop, under R1-NO-TIMEOUT); the autoresearch leave-one-suite-out report STOPs by design (no labelled autoresearch node). Threshold 255 and the run ID are fixed in the reviewed launcher; changing either means a new launcher review.
+On signature I publish the note at `docs/r1/authorizations/trackp_p4_phase2_20261206.md` (only `approved`/`signed_by` changed) with the exact row `R1-P4-PHASE2-A5-LAUNCH` (note path + sha256), verify the launcher's `authorize`, and card Compute. Its outputs feed the arms-frozen record.
+Reply: `签 P.4 phase 2：按审阅包启动 A5 训练，254 GPU-h，阈值 255 + 推 main`
 
 Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).
