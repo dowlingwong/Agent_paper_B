@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -230,7 +231,10 @@ def world(tmp_path, monkeypatch):
     fields = g1b_copy(repo, "docs/r1/reports/g5_rel_t1_g1b_x/seven", G.SUMMARY_SCHEMA, "g1b-tasl-20261121-b", [NODE])
     rel = fields["copy"]
     s["noise_floor"]["seven"].update(fields)
+    # Keep Git authority inside the fixture, including when TMPDIR is inside a real checkout.
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
     monkeypatch.setattr(S, "REPO_ROOT", repo)
+    monkeypatch.setattr(G, "REPO_ROOT", repo)
     sp = tmp_path / "g5_spec.json"
     sp.write_text(json.dumps(s))
     monkeypatch.setattr(os.path, "expanduser", lambda p: str(tmp_path / "home" / p.lstrip("~/")))
@@ -685,6 +689,148 @@ def test_assembly_readings_are_bound_to_the_signed_note(world):
              on_main=lambda rel, raw: False)
         assert A.verify_evidence(table, ev, test=False, lock=lock_for(world, "traindev"), git=node_git("minimize"),
                                  spec_path=world["sp"], on_main=on_main)["pass"]
+
+
+def signed_readings(world, note):
+    raw = (f"# T1 G.5 campaign-divergent reading amendment\n\n```\n"
+           f"approved: true\nsigned_by: author\nrun_id: {world['spec']['run_id']}\n"
+           f"spec_sha256: {G.L._sha_file(world['sp'])}\nnote_sha256: {G.L._sha_file(note)}\n"
+           f"campaign_divergent_delta_hat: neg_inf\n{A.READINGS_WIRE_LINE}\n```\n").encode()
+    return raw
+
+
+def readings_authority(raw, *, digest=None, copies=1):
+    cell = f"| {A.READINGS_ROW} | {A.READINGS_CELL}`{digest or A._sha(raw)}`.{A.READINGS_CELL_END} |\n"
+    return {"docs/r1/PLAN.md": (
+        "## 10. Open decisions\n\n### 6 December 2026 (a) — synthetic (author)\n\n"
+        "| ID | Decision |\n|---|---|\n" + cell * copies).encode(), A.READINGS_AMENDMENT: raw}
+
+
+@pytest.mark.parametrize("defect", ["missing", "duplicate_row", "unsigned", "duplicate_field",
+                                    "wrong_run", "wrong_spec", "wrong_note", "edited", "no_author_row",
+                                    "no_note", "non_refuse"])
+def test_amendment_refuses_before_seals(world, monkeypatch, defect):
+    note, on_main = sign_note(world, "leave_out" if defect == "non_refuse" else "refuse")
+    raw = signed_readings(world, note)
+    changes = {
+        "unsigned": (b"approved: true", b"approved: false"),
+        "duplicate_field": (b"signed_by: author", b"signed_by: author\nsigned_by: author"),
+        "wrong_run": (world["spec"]["run_id"].encode(), b"c3_t1_labels_20991231"),
+        "wrong_spec": (G.L._sha_file(world["sp"]).encode(), b"1" * 64),
+        "wrong_note": (G.L._sha_file(note).encode(), b"2" * 64),
+        "edited": (b"neg_inf", b"leave_out"),
+    }
+    altered = raw.replace(*changes[defect]) if defect in changes else raw
+    docs = readings_authority(altered, digest=A._sha(raw) if defect == "edited" else None,
+                              copies=2 if defect == "duplicate_row" else 1)
+    if defect == "missing":
+        del docs[A.READINGS_AMENDMENT]
+    if defect == "no_author_row":
+        del docs["docs/r1/PLAN.md"]
+
+    def unexpected_seal(*args, **kwargs):
+        pytest.fail("invalid readings amendment reached a sealed path")
+
+    monkeypatch.setattr(A, "_derive_runs", unexpected_seal)
+    stop("readings amendment", A.assemble, world["sp"], "traindev", world["tmp"] / "table", world["tmp"] / "ev",
+         note_path=None if defect == "no_note" else note, on_main=on_main, read_main=docs.get,
+         lock=lock_for(world, "traindev"), git=node_git())
+
+
+def publish_foreign_readings(repo, docs):
+    """Put simulated published authority in the parent of an isolated fixture checkout."""
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    for rel, raw in docs.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    subprocess.run(["git", "-C", str(repo), "add", "docs/r1"], check=True)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "Publish synthetic foreign authority"], check=True)
+    subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+
+
+def test_world_ignores_foreign_published_readings(world, monkeypatch):
+    note, on_main = sign_note(world, "refuse")
+    raw = signed_readings(world, note).replace(world["spec"]["run_id"].encode(), b"c3_t1_labels_20991231")
+    parent = world["repo"].parent
+    publish_foreign_readings(parent, readings_authority(raw))
+    readings = A.bind_readings(world["spec"], world["sp"], note, on_main=on_main)
+    assert readings["campaign_divergent_delta_hat"] == "refuse" and "amendment" not in readings
+    with monkeypatch.context() as foreign:
+        foreign.setattr(G, "REPO_ROOT", parent)
+        stop("mismatched G.5 readings amendment", A.bind_readings, world["spec"], world["sp"], note,
+             on_main=on_main)
+
+
+def test_amended_readings_assembly_integrity_and_consumers(monkeypatch, request):
+    from r1.c3 import analysis_guard, dataset, features, gate_input_builder, labels as LB, offline_eval
+    from r1.c3.train import p4_phase2, serialize_t1, sft_data
+
+    # Set this before the fixture replaces os.environ with a private mapping for job simulation.
+    monkeypatch.setenv("COPYFILE_DISABLE", "1")
+    world = request.getfixturevalue("world")
+    s = world["spec"]
+    table, ev, (note, on_main) = assemble_world(world, Engine(s, campaign_divergent=(10,)), choice="refuse")
+    assert s["key_values"]["t1_table_readings"]["campaign_divergent_delta_hat"] == "refuse"
+    stop("signed refuse reading", A.assemble, world["sp"], "traindev", table, ev, note_path=note,
+         on_main=on_main, read_main={}.get, lock=lock_for(world, "traindev"), git=node_git())
+    raw = signed_readings(world, note)
+    docs = readings_authority(raw)
+    args = {"on_main": on_main, "read_main": docs.get, "lock": lock_for(world, "traindev"), "git": node_git()}
+    A.assemble(world["sp"], "traindev", table, ev, note_path=note, **args)
+    with R.integrity_context():
+        assert A.verify_evidence(table, ev, test=False, spec_path=world["sp"], **args)["pass"]
+    build_path = table / "build.json"
+    build = json.loads(build_path.read_bytes())
+    assert build["readings"]["amendment"] == {"path": A.READINGS_AMENDMENT, "sha256": A._sha(raw)}
+
+    def reject_constant(token):
+        pytest.fail(f"invalid JSON numeric token: {token}")
+
+    pid = f"g5.history:{NODE}__s5101:t010"
+    strict_rows = {r["proposal_id"]: r for line in (table / "proposals.jsonl").read_bytes().splitlines()
+                   if (r := json.loads(line, parse_constant=reject_constant))}
+    assert strict_rows[pid]["delta_hat"] == "-Infinity"
+    monkeypatch.setattr(analysis_guard, "require_d8_confirmation", lambda: None)
+    rows = {r["proposal_id"]: r for r in dataset.load_table(table)}
+    assert rows[pid]["delta_hat"] == -math.inf
+    sft_rows, pins = sft_data.load_table(table)
+    assert next(r for r in sft_rows if r["proposal_id"] == pid)["delta_hat"] == "-Infinity"
+    monkeypatch.setattr(p4_phase2, "_receipt", lambda name, part: {
+        "inputs": {"proposals_sha256": pins["proposals.jsonl"]}})
+    phase2_rows, _, phase2_build = p4_phase2._table_and_receipt(
+        "g5", {"table": str(table), "table_sha256": pins}, world["repo"])
+    phase2 = next(r for r in phase2_rows if r["proposal_id"] == pid)
+    assert phase2["delta_hat"] == -math.inf
+    after = f"g5.history:{NODE}__s5101:t011"
+    tokenizers = {"synthetic": lambda text, **kwargs: {"input_ids": text.split()}}
+    prompts = serialize_t1.table_prompts(phase2_rows, phase2_build, budget_w=20, tokenizers=tokenizers, wanted={after})
+    prompt, prompt_features = prompts[after]
+    assert features.features_hash(prompt_features) == features.features_hash(rows[after]["features"])
+    assert "t10: (diff); no valid metric" in prompt.state
+    ex, kp, g = offline_eval.rho([rows[pid]], 0.1)
+    assert ex.tolist() == [True] and kp.tolist() == [False]
+    assert LB.action_target([1.0], [-math.inf], [[1 / 12] * 12], [SIGMA], [SIGMA])[0] == pytest.approx(-g[0])
+    labs = {r["proposal_id"]: r for line in (ev / "label_block.jsonl").read_bytes().splitlines()
+            if (r := json.loads(line, parse_constant=reject_constant))}
+    assert labs[pid]["label_kind"] == "audit"
+    forecast = [0.0] * 11 + [1.0]
+    item = {"row": rows[pid], "soft": forecast, "label_kind": "audit", "status": "complete", "delta_true": 1.0}
+    model = SimpleNamespace(predict=lambda rows: [forecast])
+    for arm in ("A2", "oracle"):
+        reward, _ = gate_input_builder._series_rewards([item], arm, model, {}, 0.1)
+        assert reward[0] == pytest.approx(-g[0])
+
+    def unexpected_seal(*args, **kwargs):
+        pytest.fail("tampered build or missing amendment reached the sealed reader")
+
+    monkeypatch.setattr(A, "_derive_runs", unexpected_seal)
+    stop("readings differ", A.verify_evidence, table, ev, test=False, spec_path=world["sp"],
+         **{**args, "read_main": {}.get})
+    del build["readings"]["amendment"]
+    build_path.write_text(json.dumps(build))
+    stop("readings differ", A.verify_evidence, table, ev, test=False, spec_path=world["sp"], **args)
 
 
 def test_assembly_leave_out_reading(world):

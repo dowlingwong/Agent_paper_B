@@ -578,10 +578,24 @@ def row_of(p: Proposal, noise: dict) -> dict:
             "candidate_hash": p.candidate_hash, "incumbent_hash": p.incumbent_hash}
 
 
+def decode_g5_proposal(row: dict) -> dict:
+    """Restore the numerical values of a strict-JSON G.5 row for model consumers."""
+    if row.get("source") != "g5":
+        return row
+    if row.get("delta_hat") == "-Infinity":
+        if row.get("decision") != "discarded_divergent":
+            raise ValueError("G.5 negative infinity is reserved for campaign-divergent proposals")
+        row["delta_hat"] = -math.inf
+    if isinstance(row.get("features"), dict):
+        row["features"] = {key: math.nan if value is None else value for key, value in row["features"].items()}
+    return row
+
+
 def load_table(table_dir: Path) -> list[dict]:
     from r1.c3.analysis_guard import guard_table
     guard_table(table_dir, Path(table_dir) / 'proposals.jsonl')
-    return [json.loads(x) for x in (Path(table_dir) / "proposals.jsonl").read_text().splitlines() if x.strip()]
+    return [decode_g5_proposal(json.loads(x)) for x in (Path(table_dir) / "proposals.jsonl").read_text().splitlines()
+            if x.strip()]
 
 
 def di_candidates(rows: list[dict]) -> list[dict]:

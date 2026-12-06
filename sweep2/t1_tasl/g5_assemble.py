@@ -63,14 +63,11 @@ and ``build.json`` entry are unchanged byte for byte; a ``student_t`` node's aud
 Student-t whose sd is s = σ_node / √k_label, the Gaussian path's width). Delta_label, se_label and E5 do not depend on
 the tail law.
 
-**Readings** (``g5_tasl.TABLE_READINGS``; review M2). They are signed in the note's ``t1_table_readings`` line, which
-also carries the author's choice for the logged Δ̂ of a proposal that diverged or timed out in its campaign:
-``refuse`` (the assembly STOPs on such a proposal), ``neg_inf`` (−∞, "never kept"; the frozen builder handles it, but
-it is not standard JSON) or ``leave_out`` (the proposal is not tabled, as the T0 tables leave out runs without a
-metric; it is still audited and counted in STOP 1). ``bind_readings`` takes the choice from the signed note (on
-published main byte-identically, ``approved: true``, binding this spec's sha256, the line verbatim); without a note
-only ``refuse`` is allowed. G5-AUDIT B is refused (the draft gives no table rule for unaudited in-campaign divergent
-proposals).
+**Readings**. The original signed note and its spec still bind the table readings. A separately signed PLAN
+cell and readings amendment may override only an original ``refuse`` decision with ``neg_inf``. An amended table
+represents −∞ as the JSON string ``"-Infinity"`` and missing numeric features as JSON null. The proposal stays
+executed, is never kept and retains its audit label. Integrity rebinds the amendment before replay. G5-AUDIT B
+remains refused.
 
 **The step's own diff** (R1-T1-A5-DECISIONS, D7-DIFF B; table schema ``g5_t1_table/2``). Every tabled row carries
 ``proposal_diff``: the ledger line's ``proposal.diff``, the ``diff`` field of the manager's reply as
@@ -125,6 +122,24 @@ TABLED = ("kept", "discarded", "discarded_divergent", "not_run_inert", "not_run_
 DIRECTION = re.compile(r"^metric_direction:\s*(maximize|minimize)\s*$", re.M)
 SUITE = re.compile(r"^suite:\s*([a-z0-9_]+)\s*$", re.M)
 CHOICE = re.compile(r"; campaign-divergent delta_hat: (refuse|neg_inf|leave_out)$")
+READINGS_AMENDMENT = "docs/r1/authorizations/T1_G5_READINGS_AMENDMENT_20261206.md"
+READINGS_ROW = "R1-G5-S8-READINGS-AMENDMENT"
+READINGS_CELL = (
+    "Amend R1-G5-SIGNATURE S8 under R1-T1-DIVERGENT-READING-B with the signed readings amendment "
+    f"`{READINGS_AMENDMENT}` sha256 "
+)
+READINGS_CELL_END = (
+    " The amended proposal JSON encodes negative infinity as the string `\"-Infinity\"` "
+    "and missing numeric features as `null`."
+)
+READINGS_WIRE_LINE = 'proposal_json: delta_hat "-Infinity", missing_numeric_features null'
+READINGS_FILE = re.compile(
+    rb"# T1 G.5 campaign-divergent reading amendment\n\n```\n"
+    rb"approved: true\nsigned_by: author\n"
+    rb"run_id: ([a-z0-9_]+)\nspec_sha256: ([0-9a-f]{64})\n"
+    rb"note_sha256: ([0-9a-f]{64})\ncampaign_divergent_delta_hat: neg_inf\n"
+    + re.escape(READINGS_WIRE_LINE.encode("ascii")) + rb"\n```\n"
+)
 D9_COUNTS = ("raw_state_missing", "flag_mismatch")
 D9_STOP = ("STOP (R1-T1-FEAT-DECISIONS D9 B): {node}: {counts} is not 0: the ledgers are not shaped as the harness "
            "writes them (raw code states in every run record; the harness's inert and duplicate verdicts agreeing with "
@@ -228,31 +243,72 @@ def node_spec_preflight(spec: dict, nodes, *, git=G._sh) -> dict:
     return out
 
 
-def bind_readings(spec: dict, spec_path: Path, note_path: Path | None, *, on_main=G._note_on_main) -> dict:
-    """The table readings and the Δ̂ choice, bound to the author (review M2). With the signed note: it is
-    ``docs/r1/authorizations/<run_id>.md`` on published main byte-identically, reads ``approved: true``, binds this
-    spec's sha256, and its ``t1_table_readings`` line equals the line rendered from the spec (``TABLE_READINGS`` and
-    the spec's choice); the choice is taken from that line. Without a note: only ``refuse``."""
+def _readings_amendment(spec: dict, spec_sha: str, bound: dict, *, read_main) -> dict:
+    """Bind the supplemental reading to the original run and to an exact author cell on published main."""
+    from r1.c3.release import author_rows
+
+    plan = read_main("docs/r1/PLAN.md") or b""
+    rows = [cell for key, cell in author_rows(plan.decode()) if key == READINGS_ROW]
+    raw = read_main(READINGS_AMENDMENT)
+    if not rows and raw is None:
+        return bound
+    if len(rows) != 1 or raw is None:
+        raise Stop("STOP: G.5 readings amendment requires one author row and its published file")
+    digest = _sha(raw)
+    if rows[0] != f"{READINGS_CELL}`{digest}`.{READINGS_CELL_END}":
+        raise Stop("STOP: G.5 readings amendment does not match the published author row")
+    match = READINGS_FILE.fullmatch(raw)
+    expected = (spec["run_id"], spec_sha, bound["note_sha256"])
+    if match is None or tuple(group.decode("ascii") for group in match.groups()) != expected:
+        raise Stop("STOP: unsigned, malformed or mismatched G.5 readings amendment")
+    if bound["campaign_divergent_delta_hat"] != "refuse":
+        raise Stop("STOP: G.5 readings amendment requires the original refuse reading")
+    return {**bound, "campaign_divergent_delta_hat": "neg_inf",
+            "amendment": {"path": READINGS_AMENDMENT, "sha256": digest}}
+
+
+def bind_readings(spec: dict, spec_path: Path, note_path: Path | None, *, on_main=G._note_on_main,
+                  read_main=G._read_main) -> dict:
+    """Validate the original published note, then apply any separately published readings amendment."""
     if (a := spec.get("_addendum")) is not None:
         return {"readings": dict(S.TABLE_READINGS), "note": a["note"], "note_sha256": a["note_sha256"],
                 "campaign_divergent_delta_hat": spec["key_values"]["t1_table_readings"]["campaign_divergent_delta_hat"]}
-    if note_path is None:
-        return {"readings": dict(S.TABLE_READINGS), "campaign_divergent_delta_hat": "refuse", "note": None,
-                "note_sha256": None}
-    note_path = Path(note_path)
-    if note_path.name != f"{spec['run_id']}.md" or not S.NOTE_NAME.fullmatch(note_path.name):
-        raise Stop(f"STOP: the note must be {S.NOTE_DIR}/{spec['run_id']}.md")
-    raw = note_path.read_bytes()
-    if not on_main(f"{S.NOTE_DIR}/{note_path.name}", raw):
-        raise Stop("STOP: the note is not committed byte-identically on published main")
-    fields = G._note_fields(raw)
-    if fields.get("approved") != "true" or fields.get("spec_sha256") != L._sha_file(spec_path):
-        raise Stop("STOP: the note must read approved: true and bind this spec's sha256")
-    line = fields.get("t1_table_readings", "")
-    if line != S.table_readings_line(spec):
-        raise Stop("STOP: the note's t1_table_readings line differs from the readings this assembly applies")
-    return {"readings": dict(S.TABLE_READINGS), "campaign_divergent_delta_hat": CHOICE.search(line).group(1),
-            "note": f"{S.NOTE_DIR}/{note_path.name}", "note_sha256": L._sha_file(note_path)}
+    spec_sha = L._sha_file(spec_path)
+    bound = {"readings": dict(S.TABLE_READINGS), "campaign_divergent_delta_hat": "refuse",
+             "note": None, "note_sha256": None}
+    if note_path is not None:
+        note_path = Path(note_path)
+        if note_path.name != f"{spec['run_id']}.md" or not S.NOTE_NAME.fullmatch(note_path.name):
+            raise Stop(f"STOP: the note must be {S.NOTE_DIR}/{spec['run_id']}.md")
+        raw = note_path.read_bytes()
+        rel = f"{S.NOTE_DIR}/{note_path.name}"
+        if not on_main(rel, raw):
+            raise Stop("STOP: the note is not committed byte-identically on published main")
+        fields = G._note_fields(raw)
+        if fields.get("approved") != "true" or fields.get("spec_sha256") != spec_sha:
+            raise Stop("STOP: the note must read approved: true and bind this spec's sha256")
+        line = fields.get("t1_table_readings", "")
+        if line != S.table_readings_line(spec):
+            raise Stop("STOP: the note's t1_table_readings line differs from the readings this assembly applies")
+        bound.update(campaign_divergent_delta_hat=CHOICE.search(line).group(1), note=rel, note_sha256=_sha(raw))
+    return _readings_amendment(spec, spec_sha, bound, read_main=read_main)
+
+
+def _build_readings(bound: dict) -> dict:
+    return {**bound["readings"], **{key: value for key, value in bound.items() if key != "readings"}}
+
+
+def _proposal_lines(rows: list[dict], *, amended: bool) -> bytes:
+    if not amended:
+        return _lines(rows)
+    # Strict JSON on disk. Readers recover the numeric decision operand and the feature missing values.
+    out = []
+    for row in rows:
+        features = {key: None if isinstance(val, float) and math.isnan(val) else val
+                    for key, val in row["features"].items()}
+        delta = "-Infinity" if row["decision"] == "discarded_divergent" else row["delta_hat"]
+        out.append(json.dumps({**row, "features": features, "delta_hat": delta}, sort_keys=True, allow_nan=False))
+    return "".join(line + "\n" for line in out).encode()
 
 
 def default_ar_record(spec: dict, spec_path: Path):
@@ -581,8 +637,7 @@ def node_rows(spec: dict, node: str, data: dict, metric: dict, sigma: float, sta
                             continue
                         if divergent_delta_hat != "neg_inf":
                             raise Stop("STOP: a proposal that diverged or timed out in its campaign has no logged "
-                                       "delta_hat; the signed note's t1_table_readings line chooses neg_inf or "
-                                       "leave_out (without a note only refuse); the assembly refuses until then")
+                                       "delta_hat under the signed refuse reading")
                         row["delta_hat"] = float("-inf")
                     else:
                         value = (e.get("final_outcome") or {}).get("value")
@@ -701,15 +756,15 @@ def derive(spec: dict, spec_sha256: str, stage: str, tree, row: dict, *, purpose
         raise Stop(f"STOP: the sealed K lock is not K = {k} (P4)")
     seeds = S.audit_seeds(spec, k)
     key = (lambda r: r["proposal_id"])
-    table_b, labels_b = _lines(sorted(table, key=key)), _lines(sorted(labels, key=key))
+    table_b = _proposal_lines(sorted(table, key=key), amended="amendment" in readings)
+    labels_b = _lines(sorted(labels, key=key))
     build = {"schema": TABLE_SCHEMA, "label": S.EVIDENCE, "source": SOURCE, "tier": "T1", "run_id": spec["run_id"],
              "spec_path": SPEC_REL, "spec_sha256": spec_sha256, "sealed_run": str(SE.sealed_run(spec)),
              "K": k, "label_seeds": seeds["label"], "evaluation_seeds": seeds["evaluation"],
              "memory_modes": spec["memory"]["modes"], "options": S.options(spec), "nodes": nodes,
              "featurizer": F.describe(nodes), "proposal_diff": dict(PROPOSAL_DIFF),
              "train_dev_row": {"row_id": row["row_id"], "decision_sha256": row["decision_sha256"]},
-             "readings": {**readings["readings"], "campaign_divergent_delta_hat": divergent_delta_hat,
-                          "note": readings["note"], "note_sha256": readings["note_sha256"]},
+             "readings": _build_readings(readings),
              "proposals_sha256": _sha(table_b)}
     out = {"proposals": table_b, "build": (json.dumps(build, indent=1, sort_keys=True) + "\n").encode(),
            "label_block": labels_b, "nodes": nodes, "K": k, "seeds": seeds}
@@ -798,6 +853,9 @@ def _derive_runs(spec: dict, spec_sha: str, stage: str, row: dict, *, purpose_he
         if readings["note"] != added["_addendum"]["base_note"]:
             raise Stop(f"STOP: the G.5 addendum for {name} needs the assembly's exact published main note")
         added_readings = bind_readings(added, Path(binding["spec_path"]), None)
+        if "amendment" in readings:
+            added_readings.update(campaign_divergent_delta_hat=readings["campaign_divergent_delta_hat"],
+                                  amendment=readings["amendment"])
         result = derive(added, binding["spec_sha256"], stage, SE.SealedTree(added, lock=check),
                         {**row, "g1b_summaries": {name: summaries[name]}}, purpose_head=purpose_head,
                         readings=added_readings, git=git, metrics=metrics)
@@ -863,7 +921,8 @@ def _completion_bytes(stage, data, row_td, row_test):
 
 
 def assemble(spec_path: Path, stage: str, table_dir: Path, evidence_dir: Path, *, note_path: Path | None = None,
-             on_main=G._note_on_main, lock=None, git=G._sh, ar_record=None, addendum_paths=()) -> dict:
+             on_main=G._note_on_main, read_main=G._read_main, lock=None, git=G._sh, ar_record=None,
+             addendum_paths=()) -> dict:
     """Write the authorised G.5 blocks. Expansion specs join the main run, with one separate output per 1GC node."""
     if stage not in STAGES:
         raise Stop(f"STOP: stage must be one of {STAGES}")
@@ -876,7 +935,7 @@ def assemble(spec_path: Path, stage: str, table_dir: Path, evidence_dir: Path, *
     row_td = check("traindev")
     row_test = check("test") if stage == "test" else None
     _check_addendum_stage(row_td, row_test, bool(addendum_paths))
-    readings = bind_readings(spec, spec_path, note_path, on_main=on_main)
+    readings = bind_readings(spec, spec_path, note_path, on_main=on_main, read_main=read_main)
     ar_record = ar_record or default_ar_record(spec, spec_path)
     table_dir, evidence_dir = Path(table_dir), Path(evidence_dir)
     sealed = Path(spec["worker"]["sealed_root"]).resolve() if addendum_paths else SE.sealed_run(spec).resolve()
@@ -916,7 +975,7 @@ def assemble(spec_path: Path, stage: str, table_dir: Path, evidence_dir: Path, *
 
 
 def verify_evidence(table_dir: Path, audit_dir: Path, *, test: bool, lock=None, git=G._sh,
-                    spec_path: Path | None = None, on_main=G._note_on_main, ar_record=None) -> dict:
+                    spec_path: Path | None = None, on_main=G._note_on_main, read_main=G._read_main, ar_record=None) -> dict:
     """Re-derive and compare the received bytes under the same release locks as assembly."""
     spec_path = Path(spec_path or S.REPO_ROOT / SPEC_REL)
     spec = S.load_spec(spec_path)
@@ -939,8 +998,14 @@ def verify_evidence(table_dir: Path, audit_dir: Path, *, test: bool, lock=None, 
     addenda = build.get("addenda", {})
     _check_addendum_stage(row_td, row_test, bool(addenda))
     ar_record = ar_record or default_ar_record(spec, spec_path)
-    note = build["readings"].get("note")
-    readings = bind_readings(spec, spec_path, S.REPO_ROOT / note if note else None, on_main=on_main)
+    recorded = build.get("readings")
+    canonical_note = f"{S.NOTE_DIR}/{spec['run_id']}.md"
+    if not isinstance(recorded, dict) or recorded.get("note") not in (None, canonical_note):
+        raise Stop("STOP: malformed G.5 table readings binding")
+    note = S.REPO_ROOT / canonical_note if recorded.get("note") else None
+    readings = bind_readings(spec, spec_path, note, on_main=on_main, read_main=read_main)
+    if recorded != _build_readings(readings):
+        raise Stop("STOP: G.5 table readings differ from published authority")
     if not isinstance(addenda, dict):
         raise Stop("STOP: invalid G.5 addendum build bindings")
     paths = []
