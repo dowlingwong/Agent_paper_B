@@ -67,6 +67,55 @@ train/dev release, freeze the trained and calibrated arms and then read the gate
 when it is complete and reviewed at the submission decision. Venue dates govern submission scheduling.
 Apply the constraints in the signed notes. Record which dependency blocks a step and who owns the next action.
 
+### Qwen4 and Kev priority experiments (6 Dec 2026)
+
+The Coordinator assigns these three development experiments in the current dispatch round and puts
+them first in each role's ready queue. Start the offline teacher comparison first. In parallel,
+prepare the distillation inputs and the CIFAR-10 proposer comparison on available resources. Let
+active jobs finish under their existing allocations. Start distillation as soon as the teacher's
+training predictions and split checks are available, regardless of the teacher's dev score.
+
+| Experiment | Comparison | Deliverable |
+|---|---|---|
+| 1. Predict immediate edit gain | Qwen4-35B-A3B as a teacher, the frozen Phase 1 Kev-0.8B and Kev-4B, and the task's mean training-label distribution | Paired dev RPS by task, with row and search-start counts, coverage and pooled and equal-task results. Report where forecasts would change a run or keep decision under the same fixed rule. |
+| 2. Distill Qwen4 into Kev-0.8B | Direct SFT on fresh-seed audit labels versus the same SFT with auxiliary Qwen4 soft targets on the same edits | Paired change in dev RPS, per task and across tasks, across the same training seeds. Report the teacher-only inference cost and the incremental training cost. |
+| 3. Propose code edits on CIFAR-10 | Qwen4-35B-A3B versus the existing Gemma 4 31B proposer, with one common frozen controller | Paired difference in audited final accuracy gain at a matched search budget. Report valid, executed and duplicate proposals with denominators, actual calls, runs, tokens and wall time per arm. |
+
+**Offline data and scoring (1–2).** Use the [released Sweep 2 train/dev partition](../reports/release_20261122/RECEIPT_sweep2_traindev_v2.json)
+and the [four Phase 1 model records](../authorizations/TRACKP_P4_PHASE2_A5_AUTHORIZATION_DRAFT_20261130.md).
+Give every forecaster the same pre-execution information, edit and available history. Keep current-edit
+outcomes and audit labels out of the model inputs. Save a normalized probability vector over the
+existing 12 gain bins and the proposal ID. Freeze the prompt, bin mapping, treatment of invalid
+outputs, weights, quantization and inference settings before dev scoring. Form a common primary dev
+roster by search start under the existing split and duplicate policy, including checks against the
+Sweep 1 rows used to train or select the Kev checkpoints. Report any exclusions and invalid predictions
+per arm. Compute the task baseline from training rows alone. Use the same raw RPS implementation and
+report uncertainty by resampling search starts. For keep-decision diagnostics only, feed the observed
+trial score to the common rule after the forecast is fixed.
+
+**Student comparison (2).** Use the same initial Kev weights, examples, optimization steps, seeds and
+checkpoint-selection rule for both arms. Use audit RPS + cross-entropy in both. Add a teacher-to-student
+KL term only in the distillation arm. Fix its weight before scoring dev. Train on teacher predictions
+for training rows only. Score both students against the measured audit distribution. Mark a result
+selected on dev as development evidence. Use the existing released splits for this pilot.
+
+**Proposer pilot (3).** Use the development harness for MLAgentBench CIFAR-10 (`mlab_cifar10`).
+Use fresh paired starts disjoint from existing evidence campaigns. On the dispatch card, fix their
+number and seeds, the controller, prompt, diff scope, retry policy and baseline configuration before
+collection. Match thinking mode, decoding limits and resource class where supported, and record
+the actual settings and checkpoint revisions. Each search gets 20 experiment runs and at most
+80 manager calls. Audit start and final configurations on the same 10 fresh seeds for both arms,
+outside the search budget. Report the paired mean difference and an interval over starts, including
+failed campaigns and the reason for any missing pair. A higher executable-diff rate is a diagnostic;
+the primary outcome is final audited gain.
+
+**Dispatch and decision.** Local owns data alignment and scoring; Compute owns inference, training and
+paired campaigns. The Coordinator records a named owner, card and first runnable action for each
+experiment in the live queue, and reports results as they arrive. Link one final comparison
+with settings, costs, uncertainty, limitations and a recommendation on the teacher, student and
+proposer separately. The author and Coordinator then decide whether to promote any result or revise
+the canonical plans and the rest of the runbook.
+
 ## 3. Paper B manuscript and results
 
 The writer works in a standalone clone of [paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript) (R1-MANUSCRIPT-REPO). Start with
