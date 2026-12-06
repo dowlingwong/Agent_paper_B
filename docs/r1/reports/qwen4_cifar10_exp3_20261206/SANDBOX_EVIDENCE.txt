@@ -1,0 +1,15 @@
+                raise OSError(f"pivot_root: unknown syscall number on {os.uname().machine}")
+            _check(libc.syscall(ctypes.c_long(number), root.encode(), (root + "/.old_root").encode()), "pivot_root")
+            os.chdir("/")
+            _check(libc.umount2(b"/.old_root", ctypes.c_int(2)), "detach the old root")   # MNT_DETACH
+            os.rmdir("/.old_root")
+            # the root tmpfs was mounted nosuid,nodev: keep those flags when it is remounted read-only
+            _check(libc.mount(None, b"/", None,
+                              ctypes.c_ulong(_bind_remount_flags(_source_mount_flags("/"), True))),
+                   "read-only root")
+            step = "chdir"
+            os.chdir(cwd)
+---sha---
+37d99ab092c73d885b95daa443d0b145148f0b02a6ff464e055704c39e48b610  /data1/zli538/paperb_qwen4_20261206/exp3/harness/src/autoresearch/trackg/node_lib/ar_isolated.py
+---git---
+cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98

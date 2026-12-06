@@ -1,0 +1,38 @@
+{
+  "arm": "qwen4_35b_a3b",
+  "base_url": "http://127.0.0.1:18081/v1",
+  "binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "gpu_uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+  "hostname": "ucrtasl",
+  "model": {
+    "files": {
+      "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+      "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634",
+      "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    },
+    "quantization": "Q4_K_M",
+    "revision": "d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e"
+  },
+  "preflight_sha256": "fa33cabe517c1f499becdb811f4b10719b885d5dc2c2f8aac3ba309a74a700df",
+  "schema": "qwen4-cifar10-server/1",
+  "server_command_sha256": "4c11361338d63972c1b11b101185a2340221bc45566fe835c0620d5649be40ee",
+  "server_log_sha256": "624117310b83da7fa0599fc5fb349d991fddb5ca098a5c74822b23824145e952",
+  "server_start_utc": "2026-12-06T16:13:03Z",
+  "settings": {
+    "cache_prompt": false,
+    "cache_type_k": "q8_0",
+    "cache_type_v": "q8_0",
+    "context_tokens": 32768,
+    "include_history": true,
+    "max_tokens": 4096,
+    "parallel": 1,
+    "temperature": 0.2,
+    "thinking": false
+  },
+  "synthetic_smoke_pass": true,
+  "synthetic_smoke_sha256": "05e4c915e8eb5d4dce8de7a1b2c91b834af76d19bcf4d865254a62c2e56d54e3",
+  "utc": "2026-12-06T16:20:32Z",
+  "worker_environment_sha256": "b489bbaaa9ac3465754d4729e999a39e5e03cca51af0860d14ce1b626cbc20a4",
+  "worker_gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+}
