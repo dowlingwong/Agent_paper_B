@@ -87,3 +87,9 @@ host files untouched; did not create a new attempt directory.
   `main` unfrozen.
 - **Next round should check:** the delta re-check of `6d5c46e41`; then whether Local's readout
   needs the scoring record merged. No Compute GPU/CPU job is running for Paper B.
+
+**Inherited takeover card (`compute/20261126-00`).** kit c1 and expansion G.1b are closed on
+published `main`: the c1 disposition (`docs/r1/reports/tasl_chain_20261122/KIT_C1_DISPOSITION_20261126.md`,
+sha256 `6b8a7855…`) and its independent review are merged `166db0eb`, and the expansion G.1b
+result (460/460, determinism PASS) is merged `cbc86fc5`. The conditional "if c1 is still next"
+instruction is therefore false; I took no c1/G.1b launch action and submitted no duplicate.
