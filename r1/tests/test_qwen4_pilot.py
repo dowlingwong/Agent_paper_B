@@ -37,8 +37,8 @@ def test_roster_excludes_cross_source_repeats_and_inert_rows():
     assert [r["proposal_id"] for r in train] == ["train"]
     assert [r["proposal_id"] for r in dev] == ["dev"]
     assert {e["proposal_id"]: e["reason"] for e in exclusions} == {
-        "s2": "sweep2_train_repeat", "kev": "kev_phase1_repeat",
-        "both": "sweep2_train_repeat+kev_phase1_repeat",
+        "s2": "pre_dup_train_repeat", "kev": "kev_phase1_repeat",
+        "both": "pre_dup_train_repeat+kev_phase1_repeat",
         "no-audit": "no_audited_material_target", "wdbc": "wdbc_sensitivity_only",
     }
     assert overlap == ["inst-dev"]
@@ -79,3 +79,63 @@ def test_prediction_join_refuses_unknown_and_duplicate_ids():
         P.predictions([row], {"not-p"})
     with pytest.raises(ValueError, match="duplicate"):
         P.predictions([row, row], {"p"})
+
+
+def test_handoff_captures_digest_checked_bytes_and_refuses_aliases(tmp_path_factory):
+    path = tmp_path_factory.mktemp("pilot-input")
+    captured = path / "predictions.jsonl"
+    P.write_rows(captured, [{"proposal_id": "p", "probabilities": HIGH}])
+    digest = P.sha256(captured)
+    assert P.read_rows(captured, digest)[0]["proposal_id"] == "p"
+    alias = path / "alias.jsonl"
+    alias.symlink_to(captured)
+    with pytest.raises(ValueError, match="symlink"):
+        P.read_rows(alias, digest)
+    with pytest.raises(ValueError, match="SHA-256"):
+        P.read_rows(captured, "0" * 64)
+    with pytest.raises(ValueError, match="evaluation blocks"):
+        P.read_rows(path / "evaluation_block.jsonl", digest)
+
+
+def test_sealed_phase1_exposure_follows_chosen_seed_and_refuses_shrunk_rows(tmp_path_factory, monkeypatch):
+    root = tmp_path_factory.mktemp("phase1-fixture")
+    assign = {"a": {"split": "train", "node": "digits_mlp"}, "b": {"split": "dev", "node": "digits_mlp"}}
+    train = {"proposal_id": "s1:a:1", "instance": "a", "source": "s1", "split": "train", "dup_key": "digits_mlp|a|x"}
+    dev = {"proposal_id": "s1:b:1", "instance": "b", "source": "s1", "split": "val", "dup_key": "digits_mlp|a|y"}
+    rows = root / "rows.jsonl"
+    P.write_rows(rows, [train, dev])
+    rows_sha = P.sha256(rows)
+    splits_sha = "f" * 64
+    arm = "kev-0.8b"
+    manifest = root / "sft_data.json"
+    manifest.write_bytes(P.json_bytes({
+        "rows_sha256": rows_sha, "splits_sha256": splits_sha, "counts": {"train": 1, "val": 1, "val_seen": 0},
+        "labels": {"kind": "label_block_partition", "sweep": "sweep1"}, "table": {"pin": "sweep1_v3"},
+    }))
+    sft_sha = P.sha256(manifest)
+    picked = {"seed": 0, "lr": 1e-5, "data_sha256": sft_sha}
+    other = {**picked, "seed": 1}
+    pin = root / "arm_pin.json"
+    pin.write_bytes(P.json_bytes({
+        "arm": arm, "data_sft_data_sha256": sft_sha, "selected_lr": 1e-5,
+        "grid": [picked, other], "learning_curve": {"full": [other, picked]},
+        "base": {}, "staged_weights_sha256": {},
+    }))
+    job = root / "job_record.json"
+    job.write_bytes(P.json_bytes({
+        "stop": None, "select": {"selected_lr": 1e-5}, "arm_pin_sha256": P.sha256(pin),
+        "data": {"sft_data_sha256": sft_sha, "identity": {"rows_sha256": rows_sha, "splits_sha256": splits_sha}},
+    }))
+    seal = root / "SEAL_RECEIPT.json"
+    seal.write_bytes(P.json_bytes({
+        "arm": arm, "run_id": "trackp-p4-p1-20261122-a", "stop": None, "identity_verified": True,
+        "sums": "verified", "job_record_sha256": P.sha256(job),
+    }))
+    monkeypatch.setitem(P.KEV_SEALS, arm, P.sha256(seal))
+    keys, starts, receipt = P._kev_exposure(arm, root, pin, root, assign)
+    assert keys == {"digits_mlp|a|x", "digits_mlp|a|y"}
+    assert starts == {"a", "b"}
+    assert receipt["checkpoint"] == picked
+    P.write_rows(rows, [train])
+    with pytest.raises(ValueError, match="SHA-256"):
+        P._kev_exposure(arm, root, pin, root, assign)
