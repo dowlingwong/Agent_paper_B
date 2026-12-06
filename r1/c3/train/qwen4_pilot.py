@@ -36,6 +36,7 @@ TEACHER_SYSTEM = (
 def _safe_path(path):
     from r1.c3.analysis_guard import refuse_sealed
     from r1.c3.arms_freeze import refuse_input_path
+    from r1.c3.release import evidence_root
 
     path = Path(path).expanduser().absolute()
     refuse_sealed(path)
@@ -47,6 +48,8 @@ def _safe_path(path):
             raise ValueError(f"{path}: test, evaluation and raw label paths are outside the pilot")
     if path.resolve() != path:
         raise ValueError(f"{path}: a pilot input may not traverse a symlink or parent alias")
+    if evidence_root(path) is not None:
+        raise ValueError(f"{path}: raw audit evidence trees are outside the pilot")
     return path
 
 

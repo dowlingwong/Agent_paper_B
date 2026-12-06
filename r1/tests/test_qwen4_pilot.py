@@ -95,6 +95,9 @@ def test_handoff_captures_digest_checked_bytes_and_refuses_aliases(tmp_path_fact
         P.read_rows(captured, "0" * 64)
     with pytest.raises(ValueError, match="evaluation blocks"):
         P.read_rows(path / "evaluation_block.jsonl", digest)
+    (path / "evidence_completion.json").write_text("{}")
+    with pytest.raises(ValueError, match="raw audit evidence trees"):
+        P.read_rows(captured, digest)
 
 
 def test_sealed_phase1_exposure_follows_chosen_seed_and_refuses_shrunk_rows(tmp_path_factory, monkeypatch):

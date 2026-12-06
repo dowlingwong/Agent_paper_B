@@ -59,8 +59,9 @@ receipt. Do not apply Stage S's separate fitted dev temperature.
 
 ## Prepare and freeze the roster
 
-Stage only the published Sweep 2 train/dev release, the receipted proposals
-table and its audited replay index/ledgers, and metadata for the exact two
+Stage only the published Sweep 2 train/dev release, the receipted Sweep 2 proposals
+table and its audited replay index/ledgers, the pinned Sweep 1 v3
+proposals table, and the bound metadata and Stage S rows for the exact two
 Kev checkpoints. The release guard, P3 split hash, table digest and audited
 index digest are checked before replay. The existing partition has 850
 train and 422 dev label rows before exclusions. Restrict both rosters to
