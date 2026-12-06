@@ -1,0 +1,123 @@
+diff --git a/configs/trackg/nodes/mlab_cifar10.yaml b/configs/trackg/nodes/mlab_cifar10.yaml
+index 569a45b..ac0e4ac 100644
+--- a/configs/trackg/nodes/mlab_cifar10.yaml
++++ b/configs/trackg/nodes/mlab_cifar10.yaml
+@@ -7,8 +7,7 @@ description: >-
+   MLAgentBench task cifar10 (benchmarks/cifar10, MIT licence): image classification on CIFAR-10 with the
+   suite's small LeNet-style CNN, SGD (lr 0.1, momentum 0.9) and batch size 128. The editable train.py holds
+   the model, optimizer, loss and preprocessing; the frozen parent and worker hold the data, the split (45,000 train /
+-  5,000 validation drawn from the training set by the split seed; the suite's 10,000 test images as the
+-  sealed test set), the training loop and the metric. The fixed budget is 1,950 optimizer steps, the
++  5,000 validation from the training set by the split seed), the training loop and the validation metric. The fixed budget is 1,950 optimizer steps, the
+   length of the suite baseline's own run (5 epochs of 390 batches of 128).
+ suite: mlagentbench
+ domain: vision
+@@ -29,7 +28,7 @@ frozen_paths:
+   - representative_edits/
+ allow_new_files: false
+ 
+-setup_command: 'test -n "$AR_TRACKG_DATA_ROOT" && python3 prepare_data.py --out "$AR_TRACKG_DATA_ROOT/mlab_cifar10"'
++setup_command: '/bin/false' # the paired development driver stages the verified training arrays
+ run_command: "python3 run_fixed_budget.py --steps {budget}"
+ # R1-HARNESS-ISOLATION: the runner starts the frozen parent directly (no shell); the parent holds the
+ # result channel and starts ar_worker.py, the only process that imports the editable code.
+@@ -43,7 +42,6 @@ metric:
+   metric_regex: '^AR_METRIC val_accuracy=(\S+)$'
+   loss_regex: '^step \d+ loss (\S+)$'
+   steps_regex: '^step (\d+) loss \S+$'
+-  test_metric_regex: '^AR_TEST test_accuracy=(\S+)$'
+   infrastructure_log_patterns:
+     # the worker's GPU check, printed before the editable code is imported (no AR_DEVICE line before it)
+     - '\A(?:(?!AR_DEVICE ).*\n)*?AR_INFRA a GPU was assigned \(CUDA_VISIBLE_DEVICES set\) but CUDA is unavailable$'
+@@ -57,9 +55,8 @@ workers:
+   threads: 4
+ 
+ selection:
+-  test_scored: true
++  test_scored: false
+   selection_split: validation
+-  test_metric_name: test_accuracy
+ 
+ determinism:
+   cudnn_benchmark: false
+diff --git a/nodes/mlab_cifar10/ar_worker.py b/nodes/mlab_cifar10/ar_worker.py
+index 8deffcc..4994f48 100644
+--- a/nodes/mlab_cifar10/ar_worker.py
++++ b/nodes/mlab_cifar10/ar_worker.py
+@@ -18,7 +18,7 @@ import ar_fixed_loop as L  # noqa: E402
+ NODE = "mlab_cifar10"
+ N_CLASSES = 10
+ MAX_BATCH_SIZE = 4096
+-FILES = ["train_x.npy", "train_y.npy", "test_x.npy", "test_y.npy"]
++FILES = ["train_x.npy", "train_y.npy"]
+ STATE = {}
+ 
+ 
+@@ -37,7 +37,7 @@ def train(meta, arrays, fds):
+     tr_idx = torch.from_numpy(np.asarray(arrays["train_idx"], dtype=np.int64))
+     val_idx = torch.from_numpy(np.asarray(arrays["val_idx"], dtype=np.int64))
+     x_tr, y_tr = x_all[tr_idx].to(device), y_all[tr_idx].to(device)
+-    STATE["eval"] = {"val": x_all[val_idx].to(device), "test": images(arr["test_x"]).to(device)}
++    STATE["eval"] = {"val": x_all[val_idx].to(device)}
+ 
+     L.seed_everything(train_seed)
+     import train as T  # the editable code, imported after seeding
+diff --git a/nodes/mlab_cifar10/run_fixed_budget.py b/nodes/mlab_cifar10/run_fixed_budget.py
+index 3e8f36d..1a100af 100644
+--- a/nodes/mlab_cifar10/run_fixed_budget.py
++++ b/nodes/mlab_cifar10/run_fixed_budget.py
+@@ -1,14 +1,7 @@
+-"""Frozen parent of node mlab_cifar10 (R1-HARNESS-ISOLATION; started by the runner as ``python3 run_fixed_budget.py --steps {budget}``).
+-
+-FROZEN.  This process never imports the editable code.  It reads the budget and the seeds, checks the data
+-(CIFAR-10 as fetched by torchvision for MLAgentBench,
+-stored by prepare_data.py as uint8 arrays and checked against data/data_manifest.json), makes the split (the
+-50,000 training images split by AR_SPLIT_SEED into 45,000 for training and 5,000 for validation; the 10,000
+-test images are the suite's test set), and starts the frozen worker ``ar_worker.py``, which imports train.py,
+-trains for exactly ``--steps`` optimizer steps (ar_fixed_loop) and returns the validation and test logits.
+-The accuracies are computed here from those logits and the labels this process loaded, and written to the
+-runner's result channel: selection metric ``AR_METRIC val_accuracy=``; the test accuracy as
+-``AR_TEST test_accuracy=`` for the sealed record only.
++"""Frozen validation-only parent for the paired CIFAR-10 development pilot.
++
++The parent verifies and reads the training arrays, derives the split, and
++scores validation logits from the isolated worker after fixed-step training.
+ """
+ import ar_isolated as iso
+ CHANNEL = iso.parent_start()  # first statement: non-dumpable, then the result channel (R1-HARNESS-ISOLATION)
+@@ -21,7 +14,7 @@ import ar_parent as P  # noqa: E402
+ NODE = "mlab_cifar10"
+ N_CLASSES = 10
+ VAL_SIZE = 5000
+-FILES = ["train_x.npy", "train_y.npy", "test_x.npy", "test_y.npy"]
++FILES = ["train_x.npy", "train_y.npy"]
+ 
+ 
+ def main() -> None:
+@@ -30,25 +23,20 @@ def main() -> None:
+     data_dir = ar_data.data_dir_of(__file__)
+     ar_data.verify(data_dir, NODE, FILES)
+     train_y = np.load(data_dir / "train_y.npy").astype(np.int64)
+-    test_y = np.load(data_dir / "test_y.npy").astype(np.int64)
+     perm = np.random.RandomState(split_seed).permutation(len(train_y))
+     val_idx, tr_idx = perm[:VAL_SIZE], perm[VAL_SIZE:]
+-    print(f"AR_SPLIT train={len(tr_idx)} val={len(val_idx)} test={len(test_y)}", flush=True)
++    print(f"AR_SPLIT train={len(tr_idx)} val={len(val_idx)}", flush=True)
+ 
+     worker = P.start_worker()
+     P.call(worker, "train", {"budget": budget, "train_seed": train_seed},
+            {"train_idx": tr_idx.astype(np.int64), "val_idx": val_idx.astype(np.int64)})
+     _, val = P.call(worker, "logits", {"split": "val"})
+     val_logits = P.check_array(val, "logits", (len(val_idx), N_CLASSES))
+-    _, test = P.call(worker, "logits", {"split": "test"})
+-    test_logits = P.check_array(test, "logits", (len(test_y), N_CLASSES))
+     P.stop_worker(worker)
+     # The data are checked again: a run whose worker changed them fails itself, not the runs after it.
+     ar_data.verify(data_dir, NODE, FILES, prefix="AR_ERROR the editable code changed the data:")
+     val_accuracy = P.accuracy(val_logits, train_y[val_idx])
+-    test_accuracy = P.accuracy(test_logits, test_y)
+     CHANNEL.write(f"AR_METRIC val_accuracy={val_accuracy:.6f}")
+-    CHANNEL.write(f"AR_TEST test_accuracy={test_accuracy:.6f}")
+     CHANNEL.close()
+ 
+ 

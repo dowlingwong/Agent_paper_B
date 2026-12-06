@@ -1,0 +1,206 @@
+{
+  "additional_reserved_ranges": [
+    [
+      71001,
+      71037
+    ],
+    [
+      72001,
+      72361
+    ],
+    [
+      73001,
+      78761
+    ]
+  ],
+  "arms": {
+    "gemma4_31b": {
+      "files": {
+        "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+      },
+      "quantization": "Q4_K_M",
+      "revision": "619aca7589c72be65dd968de8602ad23d68b5c14"
+    },
+    "qwen4_35b_a3b": {
+      "files": {
+        "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+        "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634",
+        "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      },
+      "quantization": "Q4_K_M",
+      "revision": "d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e"
+    }
+  },
+  "audit_pairs_per_arm": 10,
+  "baseline_data_manifest_sha256": "43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3",
+  "baseline_train_sha256": "270ea0238be7f186a773f49f6b771349be16613802672e72546536fd6b390d6f",
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 33130001,
+  "call_cap": 80,
+  "candidate_timeout_census_seconds": 13.347,
+  "controller": "strict-validation-improvement-with-diff-dedup/v1",
+  "estimand": "mean paired (Qwen audited final-minus-start validation accuracy) minus (Gemma audited final-minus-start validation accuracy)",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "harness_base": "cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98",
+  "label_status": "development",
+  "node": "mlab_cifar10",
+  "paper_base": "4921c787093b15c7d71f7942d995aeb95ee0f083",
+  "patch_sha256": "53ecd7210fc1d53721257a7b136723626b5c441561b917b14a3dcb1bf61dd2cd",
+  "patched_files": {
+    "configs/trackg/nodes/mlab_cifar10.yaml": "ad6cfeddc036ed61d007a12f534d23d4c2355ab9b223e63e371124cbd7f17246",
+    "nodes/mlab_cifar10/ar_worker.py": "cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576",
+    "nodes/mlab_cifar10/run_fixed_budget.py": "bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429"
+  },
+  "prompt": "trackg_v2_diff_prompt/v1",
+  "proposal_schema": "manager_proposal/v2-diff",
+  "registered_sources": {
+    "paperC/seeds/digits_e2_fork_manifest_20261205.json": "055a64c8f5498fb1298d0ef11809aa9fc947cf3a876754a43648623b455e2d5d",
+    "paperC/seeds/registry_e2_extension_v1.json": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f",
+    "paperC/seeds/registry_v1.json": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
+  },
+  "retry": {
+    "isolated_exclusive_worker_gpu": true,
+    "whole_campaign_infrastructure_max": 1,
+    "within_campaign": 0
+  },
+  "roots": [
+    {
+      "audit_seeds": [
+        33120001,
+        33120002,
+        33120003,
+        33120004,
+        33120005,
+        33120006,
+        33120007,
+        33120008,
+        33120009,
+        33120010
+      ],
+      "start": 33110101
+    },
+    {
+      "audit_seeds": [
+        33120011,
+        33120012,
+        33120013,
+        33120014,
+        33120015,
+        33120016,
+        33120017,
+        33120018,
+        33120019,
+        33120020
+      ],
+      "start": 33110102
+    },
+    {
+      "audit_seeds": [
+        33120021,
+        33120022,
+        33120023,
+        33120024,
+        33120025,
+        33120026,
+        33120027,
+        33120028,
+        33120029,
+        33120030
+      ],
+      "start": 33110103
+    },
+    {
+      "audit_seeds": [
+        33120031,
+        33120032,
+        33120033,
+        33120034,
+        33120035,
+        33120036,
+        33120037,
+        33120038,
+        33120039,
+        33120040
+      ],
+      "start": 33110104
+    },
+    {
+      "audit_seeds": [
+        33120041,
+        33120042,
+        33120043,
+        33120044,
+        33120045,
+        33120046,
+        33120047,
+        33120048,
+        33120049,
+        33120050
+      ],
+      "start": 33110105
+    },
+    {
+      "audit_seeds": [
+        33120051,
+        33120052,
+        33120053,
+        33120054,
+        33120055,
+        33120056,
+        33120057,
+        33120058,
+        33120059,
+        33120060
+      ],
+      "start": 33110106
+    },
+    {
+      "audit_seeds": [
+        33120061,
+        33120062,
+        33120063,
+        33120064,
+        33120065,
+        33120066,
+        33120067,
+        33120068,
+        33120069,
+        33120070
+      ],
+      "start": 33110107
+    },
+    {
+      "audit_seeds": [
+        33120071,
+        33120072,
+        33120073,
+        33120074,
+        33120075,
+        33120076,
+        33120077,
+        33120078,
+        33120079,
+        33120080
+      ],
+      "start": 33110108
+    }
+  ],
+  "run_cap": 20,
+  "schema": "qwen4-cifar10-paired-development/1",
+  "scope": [
+    "train.py"
+  ],
+  "settings": {
+    "cache_prompt": false,
+    "cache_type_k": "q8_0",
+    "cache_type_v": "q8_0",
+    "context_tokens": 32768,
+    "include_history": true,
+    "max_tokens": 4096,
+    "parallel": 1,
+    "temperature": 0.2,
+    "thinking": false
+  },
+  "train_steps": 1950,
+  "validation_kit_frozen_sha256": "65f7b7132834f335149f1559d01cf5c71bc292cbdd960f69a208180e5a3af144"
+}
