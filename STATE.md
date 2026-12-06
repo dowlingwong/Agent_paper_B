@@ -465,3 +465,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:20:** fork prep r2 coordinator run: `test_e2_fork.py` 7/7 with harness a3fedbbd (real-harness test executed); paperC base vs merge same 5 failures, +7 passed; r1 full suite no new failure IDs (base had one extra flaky `test_t1_g5_job` failure). Merged `f8aea8a6`. Card `compute/20261206-01` (fork inert preflight, behind Paper B). Author item: T1 divergent reading.
 
 **01:30:** merged the C15 MINOR-1 follow-up (`22371c71`; synthetic-lane.log force-added; coordinator verified MANIFEST 16/16 from the tree). Compute: fork inert preflight carded (`compute/20261206-01`), not yet picked up. Local/Writer idle. Author item: T1 divergent reading.
+
+**01:30:** Compute delivered the Paper C fork inert preflight PASS (`compute-20261206-01-fork-preflight` @ fcdb2a85; deepthought2) → independent Claude review routed (`review-20261206-01-fork-preflight`). Then Local renders the exact launch note for the author. Author item: T1 divergent reading.
