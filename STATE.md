@@ -467,3 +467,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:30:** merged the C15 MINOR-1 follow-up (`22371c71`; synthetic-lane.log force-added; coordinator verified MANIFEST 16/16 from the tree). Compute: fork inert preflight carded (`compute/20261206-01`), not yet picked up. Local/Writer idle. Author item: T1 divergent reading.
 
 **01:30:** Compute delivered the Paper C fork inert preflight PASS (`compute-20261206-01-fork-preflight` @ fcdb2a85; deepthought2) → independent Claude review routed (`review-20261206-01-fork-preflight`). Then Local renders the exact launch note for the author. Author item: T1 divergent reading.
+
+**01:55:** merged the fork inert preflight + independent review `7c5f408c` (ACCEPTED WITH MINORS @ fcdb2a85; PREFLIGHT sha 7eba3528; GPU hold ~55 h to disclose). Card `local/20261206-02` (exact launch note). Author item: T1 divergent reading.
