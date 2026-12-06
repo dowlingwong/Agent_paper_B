@@ -1,0 +1,7 @@
+utc_start=2026-12-06T17:45:13Z
+host=ucrtasl
+binary=/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server
+binary_sha256=4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161
+ld_library_path=/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin
+cuda_visible_devices=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+command=/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf -c 32768 -ngl 999 -np 1 --jinja --reasoning off --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 127.0.0.1 --port 18082 --alias gemma4_31b 

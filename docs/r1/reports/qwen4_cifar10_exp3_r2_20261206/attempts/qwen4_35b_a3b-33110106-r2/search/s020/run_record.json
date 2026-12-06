@@ -1,0 +1,278 @@
+{
+  "code_snapshot": "code",
+  "code_state_raw_sha256": "fd45fb5fb333fbbef20eaf0139342f3d41221b130707e13e54245b45fbb62a3a",
+  "code_state_sha256": "254c5ff61a9c8bcafe0d7337178a952a9e7491aa892828a4e779e76afb1e2ba8",
+  "command": [
+    "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+    "-s",
+    "run_fixed_budget.py",
+    "--steps",
+    "1950"
+  ],
+  "determinism": {
+    "environment": {
+      "AR_NUM_THREADS": "4",
+      "AR_NUM_WORKERS": "0",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "OMP_NUM_THREADS": "4",
+      "PYTHONHASHSEED": "0"
+    },
+    "not_forced": [
+      "dataloader_workers"
+    ],
+    "schema": "trackg_determinism/v1",
+    "settings": [
+      {
+        "reason": "",
+        "setting": "cudnn.benchmark=False",
+        "status": "forced"
+      },
+      {
+        "reason": "",
+        "setting": "torch.use_deterministic_algorithms(True)",
+        "status": "forced"
+      },
+      {
+        "reason": "4",
+        "setting": "torch.set_num_threads",
+        "status": "forced"
+      },
+      {
+        "reason": "advertised via AR_NUM_WORKERS only",
+        "setting": "dataloader_workers",
+        "status": "not_forced"
+      }
+    ],
+    "shim_loaded": true,
+    "torch_version": "2.6.0+cu124",
+    "warn_only": false
+  },
+  "diff": {
+    "code_state_raw_sha256": "fd45fb5fb333fbbef20eaf0139342f3d41221b130707e13e54245b45fbb62a3a",
+    "code_state_sha256": "254c5ff61a9c8bcafe0d7337178a952a9e7491aa892828a4e779e76afb1e2ba8",
+    "diff_sha256": "5b6ed303493130615fe7023be1ddc0911c21b851877b3cc05bad8e71856e98d0",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -1,11 +1,8 @@\n import torch\n import torch.nn as nn\n import torch.nn.functional as F\n import math\n \n-def mish(x):\n-    return x * torch.tanh(F.softplus(x))\n-\n CONFIG = {\n     \"batch_size\": 128,\n     \"grad_clip\": None,\n@@ -18,23 +14,23 @@\n         self.conv1 = nn.Conv2d(3, 12, 5)\n         self.bn1 = nn.BatchNorm2d(12)\n         self.pool = nn.MaxPool2d(2, 2)\n         self.conv2 = nn.Conv2d(12, 24, 5)\n         self.bn2 = nn.BatchNorm2d(24)\n         self.fc1 = nn.Linear(24 * 5 * 5, 120)\n         self.bn3 = nn.BatchNorm1d(120)\n-        self.dropout = nn.Dropout(0.3)\n+        self.dropout = nn.Dropout(0.2)\n         self.fc2 = nn.Linear(120, 84)\n         self.fc3 = nn.Linear(84, 10)\n \n     def forward(self, x):\n-        x = self.pool(mish(self.bn1(self.conv1(x))))\n-        x = self.pool(mish(self.bn2(self.conv2(x))))\n+        x = self.pool(F.relu(self.bn1(self.conv1(x))))\n+        x = self.pool(F.relu(self.bn2(self.conv2(x))))\n         x = torch.flatten(x, 1)\n-        x = mish(self.bn3(self.fc1(x)))\n+        x = F.relu(self.bn3(self.fc1(x)))\n         x = self.dropout(x)\n-        x = mish(self.fc2(x))\n+        x = F.relu(self.fc2(x))\n         x = self.fc3(x)\n         return x\n \n \n def preprocess(x):\n@@ -49,7 +45,7 @@\n \n \n def build_optimizer(model, total_steps):\n-    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM, weight_decay=5e-4)\n+    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM, weight_decay=8e-4)\n     warmup_steps = max(1, int(total_steps * 0.1))\n     def lr_lambda(step):\n         if step < warmup_steps:",
+    "duplicate": false,
+    "duplicate_kind": null,
+    "duplicate_of": null,
+    "files_touched": [
+      "train.py"
+    ],
+    "hunks": [
+      {
+        "applied_at": 10,
+        "file": "train.py",
+        "offset": 9,
+        "old_start": 1
+      },
+      {
+        "applied_at": 30,
+        "file": "train.py",
+        "offset": 12,
+        "old_start": 18
+      },
+      {
+        "applied_at": 59,
+        "file": "train.py",
+        "offset": 10,
+        "old_start": 49
+      }
+    ],
+    "incumbent_code_state_raw_sha256": "c53aa196aa3363d161c867189a92f1f25e1d98870c15b134bd802c1f68641ec0",
+    "incumbent_code_state_sha256": "c92025ae2a1aa1406ebe094e3cc95dbf9a8c82d8a210e23448d71ebac978a6e3",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": "745409d29e3977ef99dc1298c0f5a9b6057c72fbaa7ba880dbebc5bce2baf253",
+    "refusal": null,
+    "refusal_detail": null,
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": {
+      "valid": true,
+      "violations": []
+    },
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "applied"
+  },
+  "elapsed_seconds_info_only": 14.498,
+  "environment_applied": {
+    "AR_BUDGET_KIND": "steps",
+    "AR_BUDGET_VALUE": "1950",
+    "AR_DETERMINISM_RECORD": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/.ar_determinism_shim.json",
+    "AR_DETERMINISTIC_WARN_ONLY": "0",
+    "AR_NUM_THREADS": "4",
+    "AR_NUM_WORKERS": "0",
+    "AR_SPLIT_SEED": "33110106",
+    "AR_TRAIN_SEED": "33110106",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+    "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+    "CUDA_VISIBLE_DEVICES": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+    "MKL_NUM_THREADS": "4",
+    "NUMEXPR_NUM_THREADS": "4",
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "PYTHONHASHSEED": "0",
+    "PYTHONPATH(prefix)": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/_ar_shim",
+    "VECLIB_MAXIMUM_THREADS": "4",
+    "timeout_seconds": "40.041 (3 x measured 13.347 s)"
+  },
+  "executed": true,
+  "frozen_pin_sha256": "fbf408d376b1132da5e71e595e466a53825dc92e6778c53aa8fc8137065e8e89",
+  "incumbent_code_state_raw_sha256": "c53aa196aa3363d161c867189a92f1f25e1d98870c15b134bd802c1f68641ec0",
+  "incumbent_code_state_sha256": "c92025ae2a1aa1406ebe094e3cc95dbf9a8c82d8a210e23448d71ebac978a6e3",
+  "isolation": {
+    "argv": [
+      "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+      "-s",
+      "run_fixed_budget.py",
+      "--steps",
+      "1950"
+    ],
+    "cgroup": {
+      "kill": {
+        "empty_after": true,
+        "method": "cgroup.kill",
+        "orphans_killed": 0,
+        "parent_dumpable_at_accept": false,
+        "parent_traced_by": null,
+        "processes_before": 0,
+        "rejected_result_connections": 0,
+        "result_channel_error": null,
+        "session_sweep_killed": false
+      },
+      "migration_possible": true,
+      "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope/ar_s020_529609_637874706",
+      "removed": true
+    },
+    "effective": true,
+    "euid": 1008,
+    "exceptions": [],
+    "frozen_files_changed": [],
+    "frozen_files_checked": 17,
+    "limits": [
+      "the worker can read every allow-listed path: its working copy (the kit's files included), the data (validation and test labels included, where a node keeps them there), the interpreter and system directories",
+      "budget accounting and loss lines stay in the worker (editable) process",
+      "a worker can answer the parent's evaluation requests differently from a fixed model (kit probes only)",
+      "with shared_dev_shm (CUDA IPC), /dev/shm is shared with the worker and can carry state between runs",
+      "the Python installation, the data, the harness checkout and the kit before the pin are trusted as the uid left them (the worker cannot write them; another process of that uid can; frozen_pin_sha256 should be committed by the census)",
+      "/dev is the host's (a private /dev/shm unless shared_dev_shm); CUDA IPC across the PID namespace is exercised only by the kits' GPU smoke",
+      "an infrastructure log pattern printed by the worker makes the run an infrastructure_failure",
+      "the guarantees hold only with the worker sandbox, a non-root uid, a cgroup and ptrace_scope >= 1 (the record lists any waiver)"
+    ],
+    "log_bytes_from_run": 5243,
+    "log_intact": true,
+    "nsdelegate": true,
+    "parent_dumpable_at_accept": false,
+    "parent_traced_by": null,
+    "ptrace_scope": 1,
+    "result_channel_overflow": false,
+    "result_channel_sha256": "87dcac8b9476fd621e6a664351e053ca6dace2ba6da834b38349238e3741f849",
+    "runner_dumpable": false,
+    "waivers": {},
+    "worker_sandbox": {
+      "dev": "/dev",
+      "env": {
+        "AR_DETERMINISM_RECORD": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/.ar_determinism_shim.json",
+        "HOME": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/.ar_home",
+        "MPLCONFIGDIR": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/.ar_cache/matplotlib",
+        "TORCHINDUCTOR_CACHE_DIR": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/.ar_cache/inductor",
+        "TRITON_CACHE_DIR": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/.ar_cache/triton",
+        "XDG_CACHE_HOME": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/.ar_cache"
+      },
+      "ro": [
+        "/bin",
+        "/etc",
+        "/lib",
+        "/lib32",
+        "/lib64",
+        "/libx32",
+        "/sbin",
+        "/usr",
+        "/data1/zli538/paperb_p4_20261127/venv",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu",
+        "/data1/zli538/paperb_qwen4_20261206/exp3/data-validation-only",
+        "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12",
+        "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/lib-dynload",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/_ar_shim"
+      ],
+      "ro_flat": [
+        "/sys"
+      ],
+      "ro_in_rw": [
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/LICENCES.md",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/ar_data.py",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/ar_fixed_loop.py",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/ar_isolated.py",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/ar_parent.py",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/ar_worker.py",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/data",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/prepare_data.py",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/representative_edits",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/requirements.txt",
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work/run_fixed_budget.py"
+      ],
+      "root": "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/_root",
+      "rw": [
+        "/data1/zli538/paperb_qwen4_20261206/exp3-r2/attempts/qwen4_35b_a3b-33110106-r2/search/s020/work"
+      ],
+      "shared_dev_shm": false
+    }
+  },
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "log_sha256": "55e9313a308eabe21f2128ab3a4fad0ceac6b53e68f717cbfabe2e7a48e4121b",
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.719
+  },
+  "process": {
+    "killed_with": null,
+    "launch_error": null,
+    "leftover_processes_killed": false,
+    "returncode": 0,
+    "timed_out": false,
+    "timed_out_by_elapsed": null
+  },
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "s020",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33110106,
+    "train": 33110106
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}

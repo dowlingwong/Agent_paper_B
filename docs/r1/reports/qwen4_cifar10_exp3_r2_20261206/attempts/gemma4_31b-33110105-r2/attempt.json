@@ -1,0 +1,114 @@
+{
+  "arm": "gemma4_31b",
+  "attempt": 1,
+  "audit_runs": 20,
+  "audits": [
+    {
+      "final": 0.8,
+      "seed": 33120041,
+      "start": 0.5256
+    },
+    {
+      "final": 0.7902,
+      "seed": 33120042,
+      "start": 0.5404
+    },
+    {
+      "final": 0.7954,
+      "seed": 33120043,
+      "start": 0.5276
+    },
+    {
+      "final": 0.7778,
+      "seed": 33120044,
+      "start": 0.4958
+    },
+    {
+      "final": 0.7902,
+      "seed": 33120045,
+      "start": 0.5224
+    },
+    {
+      "final": 0.7932,
+      "seed": 33120046,
+      "start": 0.5216
+    },
+    {
+      "final": 0.7754,
+      "seed": 33120047,
+      "start": 0.5138
+    },
+    {
+      "final": 0.7838,
+      "seed": 33120048,
+      "start": 0.4888
+    },
+    {
+      "final": 0.7794,
+      "seed": 33120049,
+      "start": 0.526
+    },
+    {
+      "final": 0.7964,
+      "seed": 33120050,
+      "start": 0.5286
+    }
+  ],
+  "code_state_sha256": {
+    "final": "92fc0eebb7fe61310482cf5b87db9f1e08091019c4c69c45ef7156f625c04ecd",
+    "start": "55ec5c27aabe17e42d16a7b189e64b62250606d82b17db18abffa934ef800e3d"
+  },
+  "data_manifest_sha256": "ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f",
+  "label_status": "development",
+  "occupancy": [
+    {
+      "event": "start",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+      "job": "qwen4-cifar-gemma4_31b-33110105",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 402684,
+      "trackx_marker": "absent: /home/zli538/r1_locks/trackx_evidence.active",
+      "utc": "2026-12-06T20:18:14Z"
+    },
+    {
+      "event": "end",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+      "job": "qwen4-cifar-gemma4_31b-33110105",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 402684,
+      "utc": "2026-12-06T20:43:38Z"
+    }
+  ],
+  "prior_attempt_sha256": null,
+  "runtime": {
+    "binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+    "preflight_sha256": "0f8a4d379a5840b6bd4ef8fb2fd41ce333adf7876a9cbd19631d14a9f17d0164",
+    "worker_environment_sha256": "888dfcff50027a08f66ec2bdb84b00aaa68cdea07d49d3d7c526b22adc08b16c"
+  },
+  "schema": "qwen4-cifar10-attempt/1",
+  "search": {
+    "calls": 80,
+    "calls_with_token_usage": 80,
+    "completion_tokens": 31329,
+    "duplicate": 1,
+    "executed": 18,
+    "inert": 0,
+    "parsed": 80,
+    "prompt_tokens": 108141,
+    "valid": 19
+  },
+  "seconds": 1524.3076359536499,
+  "server_record_sha256": "37bc44ad2e6e7abe01835aabd9fd6eb1b5d56b09f5d8341f8a3558e4efb8fb38",
+  "setup_runs": 1,
+  "spec_sha256": "d58379103917a4cef8f60a909c73654230142128bb8f24ae1a0b7745922f0016",
+  "start": 33110105,
+  "stop": null
+}

@@ -1,0 +1,81 @@
+{
+  "diff": {
+    "code_state_raw_sha256": "186b975d1ab47a5c15e9319ee0235f43f7346f971f1f0ef0757869c5b126f5dc",
+    "code_state_sha256": "ed9b95b9d8d4741d45394b9c5e1bb9368f69343be0428b713bd8cdb4ea53dffd",
+    "diff_sha256": "c602ea20a9ad04ad88f53ef38944fbb72dee0f68533637fdc166b9b8b09c6c23",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -63,7 +63,7 @@\n \n def training_step(model, batch, step):\n     logits = model(preprocess(batch[\"x\"]))\n-    return F.cross_entropy(logits, batch[\"y\"])\n+    return F.cross_entropy(logits, batch[\"y\"], label_smoothing=0.1)\n \n \n def predict_logits(model, batch):",
+    "duplicate": true,
+    "duplicate_kind": "code_state",
+    "duplicate_of": "s017",
+    "files_touched": [
+      "train.py"
+    ],
+    "hunks": [
+      {
+        "applied_at": 68,
+        "file": "train.py",
+        "offset": 5,
+        "old_start": 63
+      }
+    ],
+    "incumbent_code_state_raw_sha256": "7f8f87164096e042e65732160245def105058188bb9a0df2d0e1566c24a9d264",
+    "incumbent_code_state_sha256": "890f1aa95f0be4c15f094d96e960e945fd5e9516f38495d91a795456600abe56",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": "411bcb7e69c1fb1af1d44cd8d1f31936e4f5887c6fcdb910014ce904745b5b7d",
+    "refusal": null,
+    "refusal_detail": null,
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": {
+      "valid": true,
+      "violations": []
+    },
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "duplicate"
+  },
+  "executed": false,
+  "frozen_pin_sha256": "fbf408d376b1132da5e71e595e466a53825dc92e6778c53aa8fc8137065e8e89",
+  "incumbent_code_state_raw_sha256": "7f8f87164096e042e65732160245def105058188bb9a0df2d0e1566c24a9d264",
+  "incumbent_code_state_sha256": "890f1aa95f0be4c15f094d96e960e945fd5e9516f38495d91a795456600abe56",
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "outcome": null,
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "s021",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33110106,
+    "train": 33110106
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}

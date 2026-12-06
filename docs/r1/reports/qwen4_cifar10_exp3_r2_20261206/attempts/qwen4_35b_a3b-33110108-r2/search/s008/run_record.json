@@ -1,0 +1,74 @@
+{
+  "diff": {
+    "code_state_raw_sha256": null,
+    "code_state_sha256": null,
+    "diff_sha256": "b8e8bc4b2f59d5f836d1de7c13d4d0d8671a919282b5f948b3201bb097151f9f",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -25,18 +25,28 @@\n class Net(nn.Module):\n     def __init__(self):\n         super().__init__()\n-        self.conv1 = nn.Conv2d(3, 6, 5)\n-        self.bn1 = nn.BatchNorm2d(6)\n+        self.conv1 = nn.Conv2d(3, 32, 5)\n+        self.bn1 = nn.BatchNorm2d(32)\n         self.pool = nn.MaxPool2d(2, 2)\n-        self.conv2 = nn.Conv2d(6, 16, 5)\n-        self.bn2 = nn.BatchNorm2d(16)\n-        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n+        self.conv2 = nn.Conv2d(32, 64, 5)\n+        self.bn2 = nn.BatchNorm2d(64)\n+        self.conv3 = nn.Conv2d(64, 128, 3)\n+        self.bn3 = nn.BatchNorm2d(128)\n+        self.fc1 = nn.Linear(128 * 2 * 2, 256)\n+        self.bn4 = nn.BatchNorm1d(256)\n+        self.fc2 = nn.Linear(256, 128)\n+        self.bn5 = nn.BatchNorm1d(128)\n+        self.fc3 = nn.Linear(128, 10)\n \n-        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n-        self.bn3 = nn.BatchNorm1d(120)\n-        self.fc2 = nn.Linear(120, 84)\n-        self.bn4 = nn.BatchNorm1d(84)\n-        self.fc3 = nn.Linear(84, 10)\n+    def forward(self, x):\n+        x = self.pool(F.relu(self.bn1(self.conv1(x))))\n+        x = self.pool(F.relu(self.bn2(self.conv2(x))))\n+        x = self.pool(F.relu(self.bn3(self.conv3(x))))\n+        x = torch.flatten(x, 1)\n+        x = F.relu(self.bn4(self.fc1(x)))\n+        x = F.relu(self.bn5(self.fc2(x)))\n+        x = self.fc3(x)\n+        return x\n \n     def forward(self, x):\n         x = self.pool(F.relu(self.bn1(self.conv1(x))))",
+    "duplicate": false,
+    "duplicate_kind": null,
+    "duplicate_of": null,
+    "files_touched": [
+      "train.py"
+    ],
+    "hunks": [],
+    "incumbent_code_state_raw_sha256": "820e736c6e1cc3d998fb10e9fae18d90a12eff74ab355deaef5f73ea7f462136",
+    "incumbent_code_state_sha256": "df459c4987a61b12d13b30a392618068e66b49bcde2f4fd8a6c1e5baed363c38",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": "736a6cb761b46ad471b88e088bbc85539f1aefdda69dd652bcb42af88b2b3bcc",
+    "refusal": "context_mismatch",
+    "refusal_detail": "context_mismatch: train.py: hunk @25 does not match",
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": {
+      "valid": true,
+      "violations": []
+    },
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "refused"
+  },
+  "executed": false,
+  "frozen_pin_sha256": "fbf408d376b1132da5e71e595e466a53825dc92e6778c53aa8fc8137065e8e89",
+  "incumbent_code_state_raw_sha256": "820e736c6e1cc3d998fb10e9fae18d90a12eff74ab355deaef5f73ea7f462136",
+  "incumbent_code_state_sha256": "df459c4987a61b12d13b30a392618068e66b49bcde2f4fd8a6c1e5baed363c38",
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "outcome": null,
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "s008",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33110108,
+    "train": 33110108
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}
