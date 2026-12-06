@@ -7,19 +7,28 @@
  "base_sha": "f43b8e6b7a1167230f76da8b557a55d90cfc0dde",
  "branch": "compute-20261206-04-kev-exp2-run",
  "committed_artifacts": {
-  "REPORT.md": "9efd674e9b0da0de808e2c69d1edb949ca084b11526edc9e0de217b2117abc4b",
+  "REPORT.md": "45852d83dca4f29a27823777bc9f611bc9c129f454522aa0d01f7dedd9384669",
   "fit-seed-0.json": "33899cdec914345f0812c7f1e07dfb3109b93764ac577fd612b6ab832a59800f",
   "fit-seed-1.json": "8aa7018b76f95c48c57c114f61b8596b614e3a6df370009f1faf9f2b7fbb36d2",
   "fit-seed-2.json": "1282a3ff197da47407a9d5aa66d7a4d46c1fcb66b545e4d57d647a53a98ebddf",
   "gpu-lease.jsonl": "c8acdba82f097cbc53dad1c3a8b5ec59062c10d83aea2c0f8d963ca491ab8a8d"
  },
  "costs": {
+  "arm_order": "direct then distill for every seed",
+  "distill_minus_direct_seconds_by_seed": {
+   "0": -24.809289688244462,
+   "1": -25.056627224199474,
+   "2": -24.54784315917641
+  },
+  "distill_minus_direct_seconds_total": -74.41376007162035,
   "gpu_hours_all_runs": 0.158947,
   "gpu_wall_seconds_all_runs": 572.211,
+  "increment_definition": "incremental_direct_train_seconds and incremental_distill_train_seconds are per-arm training totals, not paired increments; use distill_minus_direct_seconds_* for the packaged contrast.",
   "incremental_direct_train_seconds": 302.35,
   "incremental_distill_train_seconds": 227.936,
   "note": "Total is the sum of each run total_seconds; three seeds ran concurrently on separate Ada cards.",
-  "teacher_only_inference_gpu_hours": 0.197899
+  "teacher_only_inference_gpu_hours": 0.197899,
+  "timing_field": "train_seconds_including_setup includes model construction and checkpoint load"
  },
  "frozen_inputs": {
   "base_manifest_sha256": "71c11afca0d80886ee9cc0f2ad0fbeaa47fcbfad803975a8196234d056fbb321",
@@ -50,6 +59,16 @@
   "seed-1-distill": "/data1/zli538/paperb_qwen4_20261206/exp2/seed-1/distill.dev.predictions.jsonl",
   "seed-2-direct": "/data1/zli538/paperb_qwen4_20261206/exp2/seed-2/direct.dev.predictions.jsonl",
   "seed-2-distill": "/data1/zli538/paperb_qwen4_20261206/exp2/seed-2/distill.dev.predictions.jsonl"
+ },
+ "review_corrections": {
+  "addressed": [
+   "M3 gpu-lease.jsonl force-added and manifest verifies",
+   "m5 training tokens reported",
+   "m6 timing boundary and per-seed distill-minus-direct contrast"
+  ],
+  "record_only": true,
+  "rerun": false,
+  "review": "review-20261206-qwen4-exp12-runs"
  },
  "runs": {
   "0": {
@@ -829,5 +848,24 @@
  },
  "schema": "qwen4-kev-exp2-run-record/1",
  "task": "compute/20261206-04",
- "task_card_base_sha": "03f9b24792d5ef7d2b42c35e9f53f2cab61cc4b4"
+ "task_card_base_sha": "03f9b24792d5ef7d2b42c35e9f53f2cab61cc4b4",
+ "training_tokens": {
+  "branch_tokens_per_epoch": 147858,
+  "epochs": 2,
+  "inputs": {
+   "base": "/data1/zli538/paperb_p4_20261127/jobs/trackp-p4-p1-20261122-a/kev-0.8b/20261129T022312Z-699270-a13cfd/models/qwen3.5-0.8b-base",
+   "roster": "/data1/zli538/paperb_qwen4_20261206/roster-20261206",
+   "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+   "teacher_train_sha256": "69620f090ead6e55f88f43c2b194204f90bd1e038325c54a26ea7273f3104b36"
+  },
+  "method": "Re-tokenized the frozen 540 paired rows with the Kev-0.8B base tokenizer and the same record grouping and kev.model.encode(max_state=1024, max_branch=1664, strict=True) call used by PointerWrapper.forward; sum of len(ids). Unpadded; per-batch padding not included. Deterministic re-tokenization of the frozen rows, not a logged counter or a rerun.",
+  "paired_rows": 540,
+  "per_epoch_unpadded": 338260,
+  "per_record_max": 876,
+  "per_record_mean": 626.407,
+  "per_record_min": 445,
+  "state_tokens_per_epoch": 190402,
+  "state_truncated": 0,
+  "two_epochs_unpadded": 676520
+ }
 }

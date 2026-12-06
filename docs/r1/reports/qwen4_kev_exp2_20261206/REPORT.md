@@ -13,7 +13,7 @@ Both student arms completed for all three registered seeds (0, 1, 2), each on th
 optimizer schedule differed, and no dev result was used for fitting or selection. All six dev
 prediction files have **181/181 valid forecasts**. Local owns the dev score.
 
-| seed | arm | steps | train s | total s | dev predictions sha256 |
+| seed | arm | steps | train incl. setup s | total s | dev predictions sha256 |
 |---:|---|---:|---:|---:|---|
 | 0 | direct | 68 | 101.55 | 110.37 | `fe454919ff3e33972e6aeee45cb843c52964062378197c4d8ec7ca983a8712f5` |
 | 0 | distill | 68 | 76.74 | 81.94 | `d0da0a80bd4a897df8c338d620291448aae1ce91e9daf9a720a2396c8a4ae85c` |
@@ -22,12 +22,14 @@ prediction files have **181/181 valid forecasts**. Local owns the dev score.
 | 2 | direct | 68 | 100.55 | 109.35 | `a9bb42142371996203111d984249fe9ecd6a1bada56671e17af92fe66bd556d3` |
 | 2 | distill | 68 | 76.00 | 81.13 | `d59672d8172d296c5722b5856fc7e1154811401ee716d04c22c98346c598611f` |
 
-`train s` excludes model construction; `total s` is the recorded per-run wall time including
-setup and dev prediction. All six runs together used **572.211 s = 0.1589 GPU-h** on three
+`train incl. setup s` is the `train_seconds_including_setup` field: it includes model
+construction and checkpoint load. `total s` is the recorded per-run wall time including setup
+and dev prediction. All six runs together used **572.211 s = 0.1589 GPU-h** on three
 concurrent Ada cards. Teacher-only inference was **0.1979 GPU-h** (Exp 1 train split), so the
-teacher-plus-student pilot used **0.3568 GPU-h** before scoring. `direct` training totalled
-302.350 s and `distill` 227.936 s across seeds; the difference is wall-clock only, not a
-designed contrast.
+teacher-plus-student pilot used **0.3568 GPU-h** before scoring. `direct` ran first for every
+seed, so the wall-time difference is confounded with a cold start; the packaged contrast is
+distill − direct per seed: **−24.81, −25.06, −24.55 s** (total **−74.41 s**). It is not a
+designed compute-matched contrast.
 
 ## Frozen inputs
 
@@ -105,6 +107,51 @@ not change any input, seed, config or selection rule.
   difference from Local's score.
 - The `direct` arm trained slower than `distill` in wall time on every seed; this is recorded,
   not interpreted.
+
+## Independent-review corrections (record-only; no rerun)
+
+These corrections answer `review-20261206-qwen4-exp12-runs` (M3, m5, m6). They change no
+checkpoint, prediction, seed, config or selection rule.
+
+### M3 — `gpu-lease.jsonl` committed
+
+`gpu-lease.jsonl` is now committed (6 lines, 1,533 bytes, sha256
+`c8acdba82f097cbc53dad1c3a8b5ec59062c10d83aea2c0f8d963ca491ab8a8d`), byte-identical to
+`/data1/zli538/paperb_qwen4_20261206/logs/exp2-lease.jsonl` on Ada. `shasum -a 256 -c
+MANIFEST.sha256` now verifies all six listed files, including this one. The file was
+force-added because `*.jsonl` is ignored.
+
+### m5 — training tokens
+
+The accepted package did not log token counts. The frozen 540 paired rows were re-tokenized
+with the same Kev-0.8B base tokenizer and the same record grouping and encoding call as
+`PointerWrapper.forward` (`kev.model.encode`, `max_state=1024`, `max_branch=1664`,
+`strict=True`); this is deterministic and is not a rerun.
+
+| Quantity | Value |
+|---|---:|
+| Paired training records | 540 |
+| Epochs | 2 |
+| Model-visible prompt tokens per epoch (unpadded) | 338,260 |
+| State tokens / branch tokens per epoch | 190,402 / 147,858 |
+| Two-epoch total (unpadded) | **676,520** |
+| State truncations | 0 |
+| Per-record tokens, min / mean / max | 445 / 626.407 / 876 |
+
+Inputs: roster `/data1/zli538/paperb_qwen4_20261206/roster-20261206` (sha256
+`dd10715a…`), teacher train file `pred-qwen4-train.jsonl` (sha256 `69620f09…`), base
+`/data1/zli538/paperb_p4_20261127/jobs/trackp-p4-p1-20261122-a/kev-0.8b/20261129T022312Z-699270-a13cfd/models/qwen3.5-0.8b-base`.
+Per-batch padding is not included; the padded model-visible count may be higher. The count
+is a tokenizer-side measurement of the frozen rows, not a logged training counter.
+
+### m6 — timing boundary and the packaged contrast
+
+`train_seconds_including_setup` includes model construction and checkpoint load (the timer
+starts before `seed_everything` and `make()`). `direct` ran first for every seed, so its
+excess over `distill` is confounded with a cold-start and order effect. The packaged
+contrast is distill − direct per seed: **−24.81 s** (seed 0), **−25.06 s** (seed 1),
+**−24.55 s** (seed 2), total **−74.41 s**. The 302.350 s / 227.936 s figures are per-arm
+totals, not increments.
 
 ## Next
 
