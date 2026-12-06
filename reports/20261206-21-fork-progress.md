@@ -26,7 +26,7 @@ with this progress report.
   `5d7f6fd849470fd58e7dee99628f2fa2405b99007a47e7a511da50d6bd464a0f`, with 24 eligible
   roots and `shortfall: 0`; reference charges close at 504 CPU executions (480 candidate +
   24 start) and 480 manager calls, exactly the reference ceilings.
-- **Fork phase progressing.** At `2026-12-06T10:32:05Z` three fork roots were open, 6 of the
+- **Fork phase progressing.** At `2026-12-06T10:32Z` three fork roots were open, 6 of the
   48 root×repetition pairs were written, and `forks/charges.jsonl` stood at 140 candidate
   runs + 194 audit runs = 334 CPU executions and 140 manager calls, against ceilings 3,840
   CPU / 7,680 calls. No `STOP*`, no `stage_summary.json`, driver log clean.
