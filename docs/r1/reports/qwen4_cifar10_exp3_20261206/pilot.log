@@ -1,0 +1,24 @@
+PILOT_START 2026-12-06T16:21:11Z host=ucrtasl
+RUN qwen4_35b_a3b 33110101 2026-12-06T16:21:11Z
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_qwen4_20261206/repo-exp1/r1/scripts/qwen4_cifar_pilot.py", line 462, in <module>
+    main()
+  File "/data1/zli538/paperb_qwen4_20261206/repo-exp1/r1/scripts/qwen4_cifar_pilot.py", line 455, in main
+    execute(spec, args, args.data_sha256, server)
+  File "/data1/zli538/paperb_qwen4_20261206/repo-exp1/r1/scripts/qwen4_cifar_pilot.py", line 292, in execute
+    run_v2_diff_campaign(node_spec, node, args.out / "search", manager, limits, spec["call_cap"],
+  File "/data1/zli538/paperb_qwen4_20261206/exp3/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 451, in run_v2_diff_campaign
+    base_outcome, base_result = run_with_retries("s000_baseline", None, base_entry)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_qwen4_20261206/exp3/harness/src/autoresearch/trackg/campaign_v2_diff.py", line 407, in run_with_retries
+    protect_paths=(kit_dir,)).run(
+                              ^^^^
+  File "/data1/zli538/paperb_qwen4_20261206/exp3/harness/src/autoresearch/trackg/runner.py", line 290, in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+  File "/data1/zli538/paperb_qwen4_20261206/exp3/harness/src/autoresearch/trackg/runner.py", line 479, in _execute_isolated
+    raise RunnerError(f"this host refuses the worker sandbox ({why}); give the no_worker_sandbox waiver "
+autoresearch.trackg.runner.RunnerError: this host refuses the worker sandbox (AR_ERROR isolation: worker sandbox setup failed at pivot_root: OSError(14, 'read-only root: Bad address')); give the no_worker_sandbox waiver to run without it (then the run is not isolated)
+EXIT qwen4_35b_a3b 33110101 rc=1 2026-12-06T16:21:15Z
+PILOT_STOPPED qwen4_35b_a3b 33110101 rc=1 2026-12-06T16:21:15Z
