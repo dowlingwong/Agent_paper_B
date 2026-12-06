@@ -60,6 +60,26 @@ for both arms. Run a synthetic endpoint smoke and isolation preflight
 before the coordinator admits collection. TASL-2 and deepthought2 are
 outside this pilot's allocation. Arms can run serially.
 
+## Sandbox revision and restart
+
+`local/20261206-11` revises the development patch after the Ada STOP of
+`qwen4_35b_a3b-33110101-a1`. The frozen node copy and its master both supply
+the fifth `mount(2)` argument at the read-only root remount. The published
+STOP used spec SHA-256
+`af183c8caf9d0a207d7c86f8fa5e24b4f22ac1ee69e99f65ab2169a37d5ec87f`
+and recorded zero proposer calls, worker runs and audits. Preserve its
+receipt and server cost in the launch ledger. Its `review` STOP and prior
+spec digest make it ineligible as an infrastructure retry predecessor.
+
+After independent acceptance, Compute stages the revised spec and patch in
+fresh directories, records the new hashes, and repeats preflight and both
+endpoint smokes. Also require a smoke that starts an isolated worker and
+completes the read-only root remount on Ada, with no sandbox waiver. Submit
+the revised development cohort only after coordinator admission of the new
+preflight and smoke. Use fresh revision-specific output and cgroup paths.
+The signed evidence harness still contains the original call and may need
+separate review before future sandboxed evidence runs on Ada.
+
 For a run, pass a hash-pinned server JSON with `arm`, the exact
 spec `model` and `settings` objects, `gpu_model`, `gpu_uuid`,
 `worker_gpu_uuid`, `binary_sha256`, `worker_environment_sha256`,

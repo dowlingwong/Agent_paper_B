@@ -45,11 +45,13 @@
   "label_status": "development",
   "node": "mlab_cifar10",
   "paper_base": "4921c787093b15c7d71f7942d995aeb95ee0f083",
-  "patch_sha256": "840a5a737f89d0336a60eaab0f9a0e9c71126734e9fde2f6cfab9c812604ec92",
+  "patch_sha256": "a3bbecfe63f1b12055a832c2decad3928caadaf07dacdd1397054193c096f322",
   "patched_files": {
     "configs/trackg/nodes/mlab_cifar10.yaml": "ad6cfeddc036ed61d007a12f534d23d4c2355ab9b223e63e371124cbd7f17246",
+    "nodes/mlab_cifar10/ar_isolated.py": "1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7",
     "nodes/mlab_cifar10/ar_worker.py": "cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576",
-    "nodes/mlab_cifar10/run_fixed_budget.py": "bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429"
+    "nodes/mlab_cifar10/run_fixed_budget.py": "bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429",
+    "src/autoresearch/trackg/node_lib/ar_isolated.py": "1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7"
   },
   "prompt": "trackg_v2_diff_prompt/v1",
   "proposal_schema": "manager_proposal/v2-diff",
@@ -202,5 +204,5 @@
     "thinking": false
   },
   "train_steps": 1950,
-  "validation_kit_frozen_sha256": "65f7b7132834f335149f1559d01cf5c71bc292cbdd960f69a208180e5a3af144"
+  "validation_kit_frozen_sha256": "2cd024891349362d2e4f17bed6a389bdc0dcc5908277c159370f8406486a4fd2"
 }
