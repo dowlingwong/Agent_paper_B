@@ -54,7 +54,9 @@ grid. Keep the signed autoresearch fold STOP in the stage record.
 The launcher writes fit and calibration completion receipts with checkpoint, prediction and suite
 bindings. Seal the exact private artifact tree on the data host and send the reviewed aggregate
 data and hashes required for the arms freeze. Convert each chosen fit's `best_tree_sha256` and
-`temperature_sha256` into one reviewed `trackp_p4_arm_pin/` grid entry when preparing the freeze record.
+`temperature_sha256` into one reviewed `trackp_p4_arm_pin/` grid entry when preparing the freeze record. Carry the arm, base metadata,
+host config and staged-weight digests into that pin and include the selected `best_manifest.sha256`
+for the D.3b binding.
 Report device-hours, step GPU-hours and start and end occupancy separately and include stopped-attempt
 costs. Report when the aggregate reaches the signed 255 held device-hour threshold and continue under
 R1-NO-TIMEOUT unless the STOP rules apply. Keep proposal-level predictions,
