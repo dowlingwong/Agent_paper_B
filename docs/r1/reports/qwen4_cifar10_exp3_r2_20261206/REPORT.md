@@ -17,17 +17,20 @@ The sealed predecessor STOP at spec `af183c8c…` is preserved on
   sample. This is descriptive development evidence, not a gate or an arm-freeze input.
 - **Proposal diagnostics.** Qwen4: 194 calls, 171 valid, 160 executed, 11 duplicates, 0 inert.
   Gemma 4: 360 calls, 156 valid, 146 executed, 10 duplicates, 0 inert. Three Gemma campaigns
-  reached the 80-call cap before 20 runs; every Qwen4 campaign reached 20 runs. Qwen4 parses more
-  proposals but gains less on the primary outcome.
+  reached the 80-call cap before 20 runs; every Qwen4 campaign reached 20 runs. Both arms parsed
+  100 % of their calls; Qwen4 has the higher valid rate (171/194 = 88.1 % vs 156/360 = 43.3 %)
+  but the lower audited gain, while Gemma issued more calls.
 - **One bound runtime.** All 16 attempts carry one `spec_sha256`
   `d58379103917a4cef8f60a909c73654230142128bb8f24ae1a0b7745922f0016`, one data manifest
   `ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f`, one preflight
   `0f8a4d37…`, one worker environment `888dfcff…` and one server binary `4abcf320…`; the
   per-arm server receipts are `d42de2ae…` (Qwen4) and `37bc44ad…` (Gemma).
-- **Cost.** Worker active time 15,701.05 s = **4.361 GPU-h** over 642 worker runs (16 setup,
-  306 candidate, 320 audit). The two proposer cards were held `17:45:13Z`–`22:13:39Z`,
+- **Cost.** The worker card was held **15,701.05 s (4.361 GPU-h)** across 642 worker runs
+  (16 setup, 306 candidate, 320 audit); the actual active run time inside those runs was
+  **9,798.29 s (2.722 GPU-h)**. The two proposer cards were held `17:45:13Z`–`22:13:39Z`,
   **8.948 GPU-h** held. The preserved a1 STOP cost 0.327 held GPU-h. Total held
-  ≈ **13.64 GPU-h**, well under the 21.3 + 21.3 + 2.43 projection.
+  ≈ **13.64 GPU-h**, well under the 21.3 + 21.3 + 2.43 projection. Active and held time are
+  reported separately, as PROTOCOL requires.
 
 ## Primary readout
 
@@ -55,15 +58,19 @@ percentile of 10,000 paired-start resamples; no p-value is claimed.
 
 ## Search diagnostics (per arm, from the 16 sealed attempts)
 
-| Arm | Calls | Parsed | Valid | Executed | Duplicate | Inert | Prompt tok | Completion tok | Active s |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Qwen4-35B-A3B | 194 | 194 | 171 | 160 | 11 | 0 | 273,026 | 125,379 | 6,224.09 |
-| Gemma 4 31B | 360 | 360 | 156 | 146 | 10 | 0 | 483,569 | 153,950 | 9,476.96 |
-| **Total** | **554** | **554** | **327** | **306** | **21** | **0** | **756,595** | **279,329** | **15,701.05** |
+| Arm | Calls | Parsed | Valid | Executed | Duplicate | Inert | Prompt tok | Completion tok | Campaign s (card held) | Active s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen4-35B-A3B | 194 | 194 | 171 | 160 | 11 | 0 | 273,026 | 125,379 | 6,224.09 | 5,089.77 |
+| Gemma 4 31B | 360 | 360 | 156 | 146 | 10 | 0 | 483,569 | 153,950 | 9,476.96 | 4,708.52 |
+| **Total** | **554** | **554** | **327** | **306** | **21** | **0** | **756,595** | **279,329** | **15,701.05** | **9,798.29** |
 
-All 554 calls carry prompt and completion token usage; none is missing. Gemma's eight campaigns
-spent 360 calls for 146 runs (40.6 % executed/call), Qwen4's spent 194 for 160 (82.5 %). The
-call cap checks the manager's call budget in the same way for both arms; the run cap is 20.
+"Campaign s" is `attempt.json["seconds"]`, the whole search-plus-audit wall time during which the
+worker card was held (it includes proposer latency). "Active s" is the sum of
+`elapsed_seconds_info_only` over the 642 executed run records (328 Qwen4, 314 Gemma); it is
+strictly smaller and reverses the per-arm ordering. All 554 calls carry prompt and completion
+token usage; none is missing. Gemma's eight campaigns spent 360 calls for 146 runs (40.6 %
+executed/call), Qwen4's spent 194 for 160 (82.5 %). The call cap checks the manager's call budget
+in the same way for both arms; the run cap is 20.
 
 ## Cost and resources
 
@@ -72,12 +79,12 @@ call cap checks the manager's call budget in the same way for both arms; the run
 | Host | Ada `ucrtasl`, RTX 6000 Ada, driver as recorded in `WORKER_ENVIRONMENT.json` |
 | Proposer cards | Qwen4 GPU `GPU-5357dc5f-…` port 18081; Gemma GPU `GPU-3b36edea-…` port 18082 |
 | Worker card | GPU 7 `GPU-3719bd35-…`, exclusive `gpu7.lock`, 16 GiB cgroup |
-| Worker active time | 15,701.05 s (4.361 GPU-h) across 642 runs |
+| Worker card held (campaign wall) | 15,701.05 s (**4.361 GPU-h**) across 642 runs (16 setup, 306 candidate, 320 audit) |
+| Worker active run time | 9,798.29 s (**2.722 GPU-h**), sum of `elapsed_seconds_info_only` over the 642 executed run records |
 | Proposer cards held | 17:45:13Z–22:13:39Z = 4 h 28 min 26 s per card = **8.948 GPU-h** (2 cards) |
 | Failed a1 STOP | 0.327 held GPU-h (2 cards, 16:13:03Z–16:22:52Z); preserved, not counted as evidence |
 | Total held (this rerun + a1) | ≈ **13.64 GPU-h** |
 | Preflight / smoke | 17/17 preflight PASS; sandbox smoke `ok` 0.5094; both endpoint smokes PASS |
-| Disk | `/data1` 1.5 T free (79 % used) at the last check; no runaway artifact |
 
 The pilot used Ada because the task card forbids deepthought2 GPUs while the signed Paper C fork
 holds card 0 and keeps TASL-2 free for the T1 release. The two servers were stopped after
@@ -119,9 +126,15 @@ holds card 0 and keeps TASL-2 free for the T1 release. The two servers were stop
 
 ## Review
 
-Independent review: **pending** at the time of this record; the reviewer is a separate agent
-that did not produce the run. No value above is used until the review is attached and accepted.
-Publication belongs to the coordinator.
+Independent review: **ACCEPTED WITH MINORS** at `76d197460f9a97d75dc90ea7dad290ed64d06fd2`, by a
+fresh agent that did not produce the run. The reviewer independently reproduced the manifest
+(2,262/2,262 OK), the seal (16/16, 320 audit records, both caps), the readout (byte-identical
+`readout.json`), the diagnostics, the bindings and the 7/7 focused tests, and found no blocking
+issue. Three minors are addressed in this record: (m1) active run time is now reported separately
+from worker-card wall/lease time; (m2) the proposal statement now reports the valid rate, not
+"parses more"; (m3) the uncited disk observation is removed. The review text is in `REVIEW.md`.
+No value above is used until this accepted review is published; publication belongs to the
+coordinator.
 
 ## Decided alone
 
