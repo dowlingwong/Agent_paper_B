@@ -1,0 +1,74 @@
+{
+  "diff": {
+    "code_state_raw_sha256": null,
+    "code_state_sha256": null,
+    "diff_sha256": "5d06029187a6815afce65acd65d408bd22c38aaf93adab72ca63fecfa933dac1",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -1,4 +1,4 @@\n-\"\"\"Improved version of node mlab_cifar10 with BatchNorm and weight decay.\n+\"\"\"Improved version of node mlab_cifar10 with BatchNorm, weight decay, and Adam.\n \n The model, optimizer and loss are those of MLAgentBench's\n ``benchmarks/cifar10/env/train.py`` (MIT licence): the small LeNet-style CNN,\n@@ -12,29 +12,29 @@\n import torch\n import torch.nn as nn\n import torch.nn.functional as F\n \n CONFIG = {\n     \"batch_size\": 128,\n     \"grad_clip\": None,\n     \"amp_bf16\": False,\n }\n-LEARNING_RATE = 0.05\n+LEARNING_RATE = 0.001\n MOMENTUM = 0.9\n-WHITE_DECAY = 0.001\n+WEIGHT_DECAY = 0.0005\n \n \n class Net(nn.Module):\n     def __init__(self):\n         super().__init__()\n-        self.conv1 = nn.Conv2d(3, 6, 5)\n-        self.bn1 = nn.BatchNorm2d(6)\n+        self.conv1 = nn.Conv2d(3, 16, 5)\n+        self.bn1 = nn.BatchNorm2d(16)\n         self.pool = nn.MaxPool2d(2, 2)\n-        self.conv2 = nn.Conv2d(6, 16, 5)\n-        self.bn2 = nn.BatchNorm2d(16)\n-        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n-        self.bn3 = nn.BatchNorm1d(120)\n+        self.conv2 = nn.Conv2d(16, 32, 5)\n+        self.bn2 = nn.BatchNorm2d(32)\n+        self.fc1 = nn.Linear(32 * 5 * 5, 128)\n+        self.bn3 = nn.BatchNorm1d(128)\n         self.fc2 = nn.Linear(120, 84)\n         self.bn4 = nn.BatchNorm1d(84)\n         self.fc3 = nn.Linear(84, 10)\n \n     def forward(self, x):\n@@ -52,8 +52,8 @@\n \n \n def build_optimizer(model, total_steps):\n-    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM, weight_decay=WEIGHT_DECAY)\n+    optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE, weight_decay=WEIGHT_DECAY)\n     return optimizer, None\n \n \n def training_step(model, batch, step):\n",
+    "duplicate": false,
+    "duplicate_kind": null,
+    "duplicate_of": null,
+    "files_touched": [
+      "train.py"
+    ],
+    "hunks": [],
+    "incumbent_code_state_raw_sha256": "820e736c6e1cc3d998fb10e9fae18d90a12eff74ab355deaef5f73ea7f462136",
+    "incumbent_code_state_sha256": "df459c4987a61b12d13b30a392618068e66b49bcde2f4fd8a6c1e5baed363c38",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": "ccd7e0dc01c586a95f8a7f8d5fa39a708c31ead2dee548e813688e32aa4f1618",
+    "refusal": "context_mismatch",
+    "refusal_detail": "context_mismatch: train.py: hunk @12 does not match",
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": {
+      "valid": true,
+      "violations": []
+    },
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "refused"
+  },
+  "executed": false,
+  "frozen_pin_sha256": "fbf408d376b1132da5e71e595e466a53825dc92e6778c53aa8fc8137065e8e89",
+  "incumbent_code_state_raw_sha256": "820e736c6e1cc3d998fb10e9fae18d90a12eff74ab355deaef5f73ea7f462136",
+  "incumbent_code_state_sha256": "df459c4987a61b12d13b30a392618068e66b49bcde2f4fd8a6c1e5baed363c38",
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "outcome": null,
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "s007",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33110108,
+    "train": 33110108
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}

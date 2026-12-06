@@ -1,0 +1,40 @@
+{"call": 1, "event": "request", "seed": 1869429845}
+{"call": 1, "event": "reply", "usage": {"completion_tokens": 1307, "prompt_tokens": 764, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2071}}
+{"call": 2, "event": "request", "seed": 793389276}
+{"call": 2, "event": "reply", "usage": {"completion_tokens": 478, "prompt_tokens": 812, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1290}}
+{"call": 3, "event": "request", "seed": 450598717}
+{"call": 3, "event": "reply", "usage": {"completion_tokens": 841, "prompt_tokens": 910, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1751}}
+{"call": 4, "event": "request", "seed": 3313936801}
+{"call": 4, "event": "reply", "usage": {"completion_tokens": 1339, "prompt_tokens": 954, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2293}}
+{"call": 5, "event": "request", "seed": 1264306241}
+{"call": 5, "event": "reply", "usage": {"completion_tokens": 607, "prompt_tokens": 1228, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1835}}
+{"call": 6, "event": "request", "seed": 3418169166}
+{"call": 6, "event": "reply", "usage": {"completion_tokens": 407, "prompt_tokens": 1267, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1674}}
+{"call": 7, "event": "request", "seed": 2733305311}
+{"call": 7, "event": "reply", "usage": {"completion_tokens": 406, "prompt_tokens": 1317, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1723}}
+{"call": 8, "event": "request", "seed": 1161067535}
+{"call": 8, "event": "reply", "usage": {"completion_tokens": 545, "prompt_tokens": 1358, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1903}}
+{"call": 9, "event": "request", "seed": 2221644953}
+{"call": 9, "event": "reply", "usage": {"completion_tokens": 424, "prompt_tokens": 1414, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1838}}
+{"call": 10, "event": "request", "seed": 1692765632}
+{"call": 10, "event": "reply", "usage": {"completion_tokens": 381, "prompt_tokens": 1455, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1836}}
+{"call": 11, "event": "request", "seed": 4292062722}
+{"call": 11, "event": "reply", "usage": {"completion_tokens": 472, "prompt_tokens": 1495, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1967}}
+{"call": 12, "event": "request", "seed": 1312511694}
+{"call": 12, "event": "reply", "usage": {"completion_tokens": 459, "prompt_tokens": 1543, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2002}}
+{"call": 13, "event": "request", "seed": 3083279427}
+{"call": 13, "event": "reply", "usage": {"completion_tokens": 593, "prompt_tokens": 1595, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2188}}
+{"call": 14, "event": "request", "seed": 1149863926}
+{"call": 14, "event": "reply", "usage": {"completion_tokens": 655, "prompt_tokens": 1622, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2277}}
+{"call": 15, "event": "request", "seed": 4105304507}
+{"call": 15, "event": "reply", "usage": {"completion_tokens": 282, "prompt_tokens": 1622, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 1904}}
+{"call": 16, "event": "request", "seed": 4193820994}
+{"call": 16, "event": "reply", "usage": {"completion_tokens": 566, "prompt_tokens": 1624, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2190}}
+{"call": 17, "event": "request", "seed": 3733838582}
+{"call": 17, "event": "reply", "usage": {"completion_tokens": 685, "prompt_tokens": 1628, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2313}}
+{"call": 18, "event": "request", "seed": 3234759293}
+{"call": 18, "event": "reply", "usage": {"completion_tokens": 424, "prompt_tokens": 1720, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2144}}
+{"call": 19, "event": "request", "seed": 1307952564}
+{"call": 19, "event": "reply", "usage": {"completion_tokens": 329, "prompt_tokens": 1771, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2100}}
+{"call": 20, "event": "request", "seed": 1328206185}
+{"call": 20, "event": "reply", "usage": {"completion_tokens": 302, "prompt_tokens": 1765, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 2067}}

@@ -1,0 +1,74 @@
+{
+  "diff": {
+    "code_state_raw_sha256": null,
+    "code_state_sha256": null,
+    "diff_sha256": "12e1d2d5e4b512cd6fa0f22b5d3802bece365af54c0d74a29caba714ec341d1e",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -50,6 +50,10 @@\n def preprocess(x):\n     \"\"\"uint8 images (N, 3, 32, 32) -> normalised floats with random flip.\"\"\n     x = x.float() / 255.0\n+    # Random padding and cropping\n+    x = F.pad(x, (4, 4, 4, 4), mode='reflect')\n+    i, j = torch.randint(0, 8, (2,)), torch.randint(0, 8, (2,))\n+    x = x[:, :, i[0]:i[0]+32, j[0]:j[0]+32]\n     if torch.rand(1) > 0.5:\n         x = torch.flip(x, dims=[3])\n     return (x - 0.5) / 0.5",
+    "duplicate": false,
+    "duplicate_kind": null,
+    "duplicate_of": null,
+    "files_touched": [
+      "train.py"
+    ],
+    "hunks": [],
+    "incumbent_code_state_raw_sha256": "92fc0eebb7fe61310482cf5b87db9f1e08091019c4c69c45ef7156f625c04ecd",
+    "incumbent_code_state_sha256": "b53c10018aad3fd4edc2d72651a3c2bef2d453046b515170a6b91d4ac8bd9e8c",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": "bf3d0fdd87c2b0133ac0f2893a0612833a7ceaf3f0e94eebcb0d0ab8b8b3fd10",
+    "refusal": "context_mismatch",
+    "refusal_detail": "context_mismatch: train.py: hunk @50 does not match",
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": {
+      "valid": true,
+      "violations": []
+    },
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "refused"
+  },
+  "executed": false,
+  "frozen_pin_sha256": "fbf408d376b1132da5e71e595e466a53825dc92e6778c53aa8fc8137065e8e89",
+  "incumbent_code_state_raw_sha256": "92fc0eebb7fe61310482cf5b87db9f1e08091019c4c69c45ef7156f625c04ecd",
+  "incumbent_code_state_sha256": "b53c10018aad3fd4edc2d72651a3c2bef2d453046b515170a6b91d4ac8bd9e8c",
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "outcome": null,
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "s033",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33110105,
+    "train": 33110105
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}

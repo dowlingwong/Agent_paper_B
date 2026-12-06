@@ -1,0 +1,95 @@
+{
+  "ci95": [
+    -0.10301518749999997,
+    -0.0014774999999999962
+  ],
+  "diagnostics": {
+    "gemma4_31b": {
+      "attempted": 8,
+      "finished": 8,
+      "search": {
+        "calls": 360,
+        "calls_with_token_usage": 360,
+        "completion_tokens": 153950,
+        "duplicate": 10,
+        "executed": 146,
+        "inert": 0,
+        "parsed": 360,
+        "prompt_tokens": 483569,
+        "valid": 156
+      },
+      "seconds": 9476.961008351296
+    },
+    "qwen4_35b_a3b": {
+      "attempted": 8,
+      "finished": 8,
+      "search": {
+        "calls": 194,
+        "calls_with_token_usage": 194,
+        "completion_tokens": 125379,
+        "duplicate": 11,
+        "executed": 160,
+        "inert": 0,
+        "parsed": 194,
+        "prompt_tokens": 273026,
+        "valid": 171
+      },
+      "seconds": 6224.090340592898
+    }
+  },
+  "label_status": "development",
+  "mean_paired_difference": -0.05286249999999998,
+  "missing": {},
+  "pairs": [
+    {
+      "difference": -0.13837999999999998,
+      "gemma4_31b": 0.27346,
+      "qwen4_35b_a3b": 0.13508,
+      "start": 33110101
+    },
+    {
+      "difference": -0.013939999999999952,
+      "gemma4_31b": 0.32846,
+      "qwen4_35b_a3b": 0.31452,
+      "start": 33110102
+    },
+    {
+      "difference": 0.01878000000000002,
+      "gemma4_31b": 0.31815999999999994,
+      "qwen4_35b_a3b": 0.33693999999999996,
+      "start": 33110103
+    },
+    {
+      "difference": -0.06421999999999994,
+      "gemma4_31b": 0.30694,
+      "qwen4_35b_a3b": 0.24272000000000005,
+      "start": 33110104
+    },
+    {
+      "difference": 0.07122,
+      "gemma4_31b": 0.26912,
+      "qwen4_35b_a3b": 0.34034000000000003,
+      "start": 33110105
+    },
+    {
+      "difference": -0.08588000000000004,
+      "gemma4_31b": 0.28580000000000005,
+      "qwen4_35b_a3b": 0.19992000000000001,
+      "start": 33110106
+    },
+    {
+      "difference": -0.16339999999999996,
+      "gemma4_31b": 0.30523999999999996,
+      "qwen4_35b_a3b": 0.14184,
+      "start": 33110107
+    },
+    {
+      "difference": -0.04708000000000001,
+      "gemma4_31b": 0.27728,
+      "qwen4_35b_a3b": 0.23020000000000002,
+      "start": 33110108
+    }
+  ],
+  "registered_pairs": 8,
+  "spec_sha256": "d58379103917a4cef8f60a909c73654230142128bb8f24ae1a0b7745922f0016"
+}

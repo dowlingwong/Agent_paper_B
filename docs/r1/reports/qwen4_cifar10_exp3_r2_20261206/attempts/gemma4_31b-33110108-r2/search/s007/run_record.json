@@ -1,0 +1,69 @@
+{
+  "diff": {
+    "code_state_raw_sha256": null,
+    "code_state_sha256": null,
+    "diff_sha256": "11f019c4d05c1cb76ef3e3fcd4d98164464805a5116f53443466ba4a0eb652f1",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -13,8 +13,8 @@\n     \"grad_clip\": None,\n     \"amp_bf16\": False,\n }\n-LEARNING_RATE = 0.1\n-MOMENTUM = 0.9\n+LEARNING_RATE = 1e-3\n+MOMENTUM = 0.9\n \n \n class Net(nn.Module):\n@@ -51\n \n def build_optimizer(model, total_steps):\n-    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM, weight_decay=5e-4)\n+    optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=5e-4)\n     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=total_steps)\n     return optimizer, scheduler",
+    "duplicate": false,
+    "duplicate_kind": null,
+    "duplicate_of": null,
+    "files_touched": [],
+    "hunks": [],
+    "incumbent_code_state_raw_sha256": "ec7dca0b512415a79ea2b6f2f98e02945c40b960918418a2ecb91d3919d0a3a4",
+    "incumbent_code_state_sha256": "743f0315c80aae084731ae6487c3c493f222956dac496734678c3c8993c84631",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": null,
+    "refusal": "malformed_hunk",
+    "refusal_detail": "malformed_hunk: bad hunk header at line 14: '@@ -51'",
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": null,
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "refused"
+  },
+  "executed": false,
+  "frozen_pin_sha256": "fbf408d376b1132da5e71e595e466a53825dc92e6778c53aa8fc8137065e8e89",
+  "incumbent_code_state_raw_sha256": "ec7dca0b512415a79ea2b6f2f98e02945c40b960918418a2ecb91d3919d0a3a4",
+  "incumbent_code_state_sha256": "743f0315c80aae084731ae6487c3c493f222956dac496734678c3c8993c84631",
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "outcome": null,
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "s007",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33110108,
+    "train": 33110108
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}

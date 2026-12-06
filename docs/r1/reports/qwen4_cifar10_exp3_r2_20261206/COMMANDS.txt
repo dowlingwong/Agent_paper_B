@@ -1,0 +1,62 @@
+Exp 3 rerun (compute/20261206-05) — exact commands and stable keys
+===============================================================
+
+Host: Ada (ssh alias ada_server), user zli538, hostname ucrtasl.
+Root: /data1/zli538/paperb_qwen4_20261206/exp3-r2
+Repo (published run tree): /data1/zli538/paperb_qwen4_20261206/exp3-r2/repo-pub @ 282b8574
+Harness: /data1/zli538/paperb_qwen4_20261206/exp3-r2/harness @ cbf7a003 + validation_only.patch
+Python: /data1/zli538/paperb_p4_20261127/venv/bin/python
+
+Stable job keys (journal: round da40523104e845b580a56248aafa362e)
+  intent/submitted 2026-12-06T17:45:04Z  qwen4-exp3-r2-qwen-20261206    (tmux, Ada GPU 5, :18081)
+  intent/submitted 2026-12-06T17:45:05Z  qwen4-exp3-r2-gemma-20261206   (tmux, Ada GPU 6, :18082)
+  intent/submitted 2026-12-06T17:50:33Z  qwen4-exp3-r2-pilot-20261206  (systemd user scope, worker GPU 7)
+The pilot scope completed EXIT=0 at 2026-12-06T22:12:43Z (PILOT_DONE).
+The two server tmux sessions were killed at 2026-12-06T22:13:39Z; GPUs 5 and 6 verified free.
+
+Spec and pins
+  SPEC sha256      d58379103917a4cef8f60a909c73654230142128bb8f24ae1a0b7745922f0016
+  data sha256      ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f
+  harness base     cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98
+  patch sha256     a3bbecfe63f1b12055a832c2decad3928caadaf07dacdd1397054193c096f322
+  preflight sha    0f8a4d379a5840b6bd4ef8fb2fd41ce333adf7876a9cbd19631d14a9f17d0164
+  worker env sha   888dfcff50027a08f66ec2bdb84b00aaa68cdea07d49d3d7c526b22adc08b16c
+  binary sha       4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161
+
+Preflight
+  $PY preflight.py --root $R  (17/17 PASS; output servers/preflight-pub-20261206.json)
+  $PY smoke.py ...             (both endpoint synthetic smokes PASS)
+  $PY sandbox_smoke.py         (isolated worker read-only-root smoke; outcome ok 0.5094)
+
+Servers (started 2026-12-06T17:45:13Z; exact commands in servers/*/server-command.txt)
+  launch_qwen.sh   -> llama-server Qwen4-35B-A3B-Q4_K_M, GPU-5357dc5f-..., 127.0.0.1:18081
+  launch_gemma.sh  -> llama-server google_gemma-4-31B-it-Q4_K_M, GPU-3b36edea-..., 127.0.0.1:18082
+  make_server_receipts.py      -> servers/qwen4_35b_a3b-b/server-receipt.json (d42de2ae...)
+                                  servers/gemma4_31b-b/server-receipt.json  (37bc44ad...)
+
+Pilot
+  systemd-run --user --scope --unit=qwen4-exp3-r2-pilot-20261206 \
+    /usr/bin/bash $R/run_pilot_pub.sh
+  run_pilot_pub.sh loops starts 33110101..33110108 x arms qwen4_35b_a3b, gemma4_31b;
+  each arm/start writes attempts/<arm>-<start>-r2/ and skips an existing attempt.json.
+  Log: logs/pilot-pub.log; status: logs/pilot-pub.status (EXIT=0 ... PILOT_DONE).
+
+Readout (run only after all 16 attempt.json existed; each hash passed to the tool)
+  cd $R/repo-pub
+  ARGS=(); for f in $R/attempts/*/attempt.json; do
+    ARGS+=(--attempt "$f" "$(sha256sum "$f" | cut -d' ' -f1)"); done
+  $PY -m r1.scripts.qwen4_cifar_pilot --spec-sha256 \
+    d58379103917a4cef8f60a909c73654230142128bb8f24ae1a0b7745922f0016 \
+    readout "${ARGS[@]}" --out $R/logs/readout-final-20261206.json
+  Result sha256 7a4d81d54206d876ec315d527b890f652c3cd918939c40e65c6ed79f620195cd
+
+Focused tests (Mac, docs-only branch)
+  AR_HARNESS_ROOT=$HOME/.paperb-coordinator/harnessa3 \
+    .venv/bin/python -m pytest -q r1/tests/test_qwen4_cifar_pilot.py
+  -> 7 passed
+
+Stop
+  tmux kill-session -t qwen4-exp3-r2-qwen-20261206
+  tmux kill-session -t qwen4-exp3-r2-gemma-20261206
+  nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader
+  -> both server GPUs free at 2026-12-06T22:13:39Z

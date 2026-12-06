@@ -1,0 +1,74 @@
+{
+  "diff": {
+    "code_state_raw_sha256": null,
+    "code_state_sha256": null,
+    "diff_sha256": "89c49ea2fc7b256f1424605a6cf9153139b760d77bac29921dc6f8c9fb14f349",
+    "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -1,68 +1,106 @@\n \"\"\"Editable baseline of node mlab_cifar10 (MLAgentBench cifar10, Track G fixed-step port).\n \n The model, optimizer and loss are those of MLAgentBench's\n ``benchmarks/cifar10/env/train.py`` (MIT licence): the small LeNet-style CNN,\n SGD with learning rate 0.1 and momentum 0.9, batch size 128, cross-entropy,\n inputs normalised with mean 0.5 and std 0.5.  The training loop, the step\n budget, the data and the metric are in the frozen files (ar_fixed_loop.py,\n run_fixed_budget.py); this file only provides the pieces they call.\n \"\"\"\n import torch\n import torch.nn as nn\n import math\n import torch.nn.functional as F\n \n CONFIG = {\n     \"batch_size\": 128,\n     \"grad_clip\": None,\n     \"amp_bf16\": False,\n }\n LEARNING_RATE = 0.1\n MOMENTUM = 0.9\n+WEIGHT_DECAY = 5e-4\n \n \n class Net(nn.Module):\n     def __init__(self):\n         super().__init__()\n-        self.conv1 = nn.Conv2d(3, 6, 5)\n-        self.pool = nn.MaxPool2d(2, 2)\n-        self.conv2 = nn.Conv2d(6, 16, 5)\n-        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n-        self.fc2 = nn.Linear(120, 84)\n-        self.fc3 = nn.Linear(84, 10)\n+        # Block 1: 32x32 -> 32x32\n+        self.conv1 = nn.Conv2d(3, 32, 3, padding=1)\n+        self.gn1 = nn.GroupNorm(8, 32)\n+        self.conv2 = nn.Conv2d(32, 32, 3, padding=1)\n+        self.gn2 = nn.GroupNorm(8, 32)\n+        # Block 2: 32x32 -> 16x16\n+        self.conv3 = nn.Conv2d(32, 64, 3, padding=1)\n+        self.gn3 = nn.GroupNorm(8, 64)\n+        self.conv4 = nn.Conv2d(64, 64, 3, padding=1)\n+        self.gn4 = nn.GroupNorm(8, 64)\n+        # Block 3: 16x16 -> 8x8\n+        self.conv5 = nn.Conv2d(64, 128, 3, padding=1)\n+        self.gn5 = nn.GroupNorm(16, 128)\n+        self.conv6 = nn.Conv2d(128, 128, 3, padding=1)\n+        self.gn6 = nn.GroupNorm(16, 128)\n+        self.pool = nn.MaxPool2d(2, 2)\n+        self.fc1 = nn.Linear(128 * 4 * 4, 256)\n+        self.dropout = nn.Dropout(0.3)\n+        self.fc2 = nn.Linear(256, 10)\n \n     def forward(self, x):\n-        x = self.pool(F.relu(self.conv1(x)))\n-        x = self.pool(F.relu(self.conv2(x)))\n+        # Block 1\n+        x = F.relu(self.gn1(self.conv1(x)))\n+        x = F.relu(self.gn2(self.conv2(x)))\n+        # Block 2\n+        x = self.pool(F.relu(self.gn3(self.conv3(x))))\n+        x = F.relu(self.gn4(self.conv4(x)))\n+        # Block 3\n+        x = self.pool(F.relu(self.gn5(self.conv5(x))))\n+        x = F.relu(self.gn6(self.conv6(x)))\n         x = torch.flatten(x, 1)\n         x = F.relu(self.fc1(x))\n-        x = F.relu(self.fc2(x))\n-        x = self.fc3(x)\n+        x = self.dropout(x)\n+        x = self.fc2(x)\n         return x\n \n \n def preprocess(x):\n     \"\"\"uint8 images (N, 3, 32, 32) -> normalised floats.\"\"\"\n     return (x.float() / 255.0 - 0.5) / 0.5\n \n \n+def augment(x):\n+    \"\"\"Random crop with padding 4 and horizontal flip for training augmentation.\"\"\"\n+    x = torch.nn.functional.pad(x, (4, 4, 4, 4))\n+    u = torch.randint(0, 9, (x.shape[0],))\n+    v = torch.randint(0, 9, (x.shape[0],))\n+    idx = (u[:, None] + torch.arange(32)[None, :])\n+    idy = (v[:, None] + torch.arange(32)[None, :])\n+    rows = idy[:, :, None].expand(-1, -1, x.shape[3])\n+    cols = idx[:, None, :].expand(-1, x.shape[2], -1)\n+    x = x[torch.arange(x.shape[0])[:, None, None], :, rows, cols]\n+    flip = torch.rand(x.shape[0]) < 0.5\n+    x = torch.where(flip[:, None, None], x.flip(3), x)\n+    return x\n+\n+\n def build_model(info):\n     return Net().to(info[\"device\"])\n \n \n def build_optimizer(model, total_steps):\n-    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM)\n+    optimizer = torch.optim.SGD(model.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM, weight_decay=WEIGHT_DECAY)\n     def lr_lambda(step):\n         return 0.5 * (1.0 + math.cos(math.pi * step / total_steps))\n     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)\n     return optimizer, scheduler\n \n \n def training_step(model, batch, step):\n-    logits = model(preprocess(batch[\"x\"]))\n+    x = preprocess(batch[\"x\"])\n+    x = augment(x)\n+    logits = model(x)\n     return F.cross_entropy(logits, batch[\"y\"])\n \n \n \n def predict_logits(model, batch):\n     return model(preprocess(batch[\"x\"]))",
+    "duplicate": false,
+    "duplicate_kind": null,
+    "duplicate_of": null,
+    "files_touched": [
+      "train.py"
+    ],
+    "hunks": [],
+    "incumbent_code_state_raw_sha256": "ddf99e2b9c9bc73176e5a969a9e8c99bf8006b03872266d1c5a7b493659aa6b9",
+    "incumbent_code_state_sha256": "74636cada97253700c47bcd053f79e4331e7f4a47b39dacca65c19ee931ffb33",
+    "inert": false,
+    "inert_reason": null,
+    "normalised_diff_sha256": "495d196cda7a16df0c0e8ff6a10d236bb5118822857cef5779778f46a629b2c9",
+    "refusal": "context_mismatch",
+    "refusal_detail": "context_mismatch: train.py: hunk @1 does not match",
+    "same_diff_hash_other_state": null,
+    "schema": "manager_proposal/v2-diff",
+    "scope": {
+      "valid": true,
+      "violations": []
+    },
+    "seen_diff_other_incumbent": null,
+    "shadow_check": null,
+    "status": "refused"
+  },
+  "executed": false,
+  "frozen_pin_sha256": "fbf408d376b1132da5e71e595e466a53825dc92e6778c53aa8fc8137065e8e89",
+  "incumbent_code_state_raw_sha256": "ddf99e2b9c9bc73176e5a969a9e8c99bf8006b03872266d1c5a7b493659aa6b9",
+  "incumbent_code_state_sha256": "74636cada97253700c47bcd053f79e4331e7f4a47b39dacca65c19ee931ffb33",
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-r2-pilot-20261206.scope",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "outcome": null,
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "s008",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33110101,
+    "train": 33110101
+  },
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}
