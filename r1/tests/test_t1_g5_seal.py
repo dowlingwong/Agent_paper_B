@@ -734,7 +734,7 @@ def test_amendment_refuses_before_seals(world, monkeypatch, defect):
 
 def test_amended_readings_assembly_integrity_and_consumers(world, monkeypatch):
     from r1.c3 import analysis_guard, dataset, features, gate_input_builder, labels as LB, offline_eval
-    from r1.c3.train import serialize_t1, sft_data
+    from r1.c3.train import p4_phase2, serialize_t1, sft_data
 
     monkeypatch.setenv("COPYFILE_DISABLE", "1")  # suppress BSD tar AppleDouble in the synthetic seal
     s = world["spec"]
@@ -762,10 +762,20 @@ def test_amended_readings_assembly_integrity_and_consumers(world, monkeypatch):
     monkeypatch.setattr(analysis_guard, "require_d8_confirmation", lambda: None)
     rows = {r["proposal_id"]: r for r in dataset.load_table(table)}
     assert rows[pid]["delta_hat"] == -math.inf
-    sft_rows, _ = sft_data.load_table(table)
-    sft = next(r for r in sft_rows if r["proposal_id"] == pid)
-    assert features.features_hash(sft["features"]) == features.features_hash(rows[pid]["features"])
-    assert "no valid metric" in serialize_t1.history_line_t1(10, sft, SIGMA)
+    sft_rows, pins = sft_data.load_table(table)
+    assert next(r for r in sft_rows if r["proposal_id"] == pid)["delta_hat"] == "-Infinity"
+    monkeypatch.setattr(p4_phase2, "_receipt", lambda name, part: {
+        "inputs": {"proposals_sha256": pins["proposals.jsonl"]}})
+    phase2_rows, _, phase2_build = p4_phase2._table_and_receipt(
+        "g5", {"table": str(table), "table_sha256": pins}, world["repo"])
+    phase2 = next(r for r in phase2_rows if r["proposal_id"] == pid)
+    assert phase2["delta_hat"] == -math.inf
+    after = f"g5.history:{NODE}__s5101:t011"
+    tokenizers = {"synthetic": lambda text, **kwargs: {"input_ids": text.split()}}
+    prompts = serialize_t1.table_prompts(phase2_rows, phase2_build, budget_w=20, tokenizers=tokenizers, wanted={after})
+    prompt, prompt_features = prompts[after]
+    assert features.features_hash(prompt_features) == features.features_hash(rows[after]["features"])
+    assert "t10: (diff); no valid metric" in prompt.state
     ex, kp, g = offline_eval.rho([rows[pid]], 0.1)
     assert ex.tolist() == [True] and kp.tolist() == [False]
     assert LB.action_target([1.0], [-math.inf], [[1 / 12] * 12], [SIGMA], [SIGMA])[0] == pytest.approx(-g[0])

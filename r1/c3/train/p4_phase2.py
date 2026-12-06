@@ -223,6 +223,8 @@ def _table_and_receipt(name: str, spec: dict, root: Path) -> tuple[list, dict, d
             raise Phase2Error("sweep1: the receipt does not bind the original frozen label block")
     elif receipt.get("inputs", {}).get("proposals_sha256") != pins["proposals.jsonl"]:
         raise Phase2Error(f"{name}: table differs from the train/dev release")
+    if name == "g5":
+        rows = [D.decode_g5_proposal(row) for row in rows]
     return rows, receipt, build
 
 
