@@ -1,0 +1,29 @@
+{
+ "label": "ENGINEERING_ONLY",
+ "metadata_receipt_probes": {},
+ "opened_label_files": 0,
+ "paper_commit": "a951e25c430c5626786829f87417dbf76c32fe60",
+ "pinned_plan_sha256": "882fda6798af8176f538f68554d29b0144d6a8525b6d090b86eae56749cd2fae",
+ "protected_sha256": {
+  "docs/r1/authorizations/C3_SWEEP1_LABEL_FREEZE_20261124.md": "d0c8d10aa2f6728dd135481b9dde1a4345410272ee67bada0ce93a5be01f7914",
+  "docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md": "aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5",
+  "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md": "edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d",
+  "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_SPLIT_V2_20261127.md": "970d3e45b5177f0d9f6668e9495905e1878a4ffa8eab3d73c4df6b9292a3bea7",
+  "docs/r1/reports/arms_a3_20261123/feat_one_identity.json": "039b8360e293f44632e6a55bff79d32f2b4769045c112cfa4d54a596564853df",
+  "docs/r1/reports/b2_audit_20261119/evidence_completion.json": "e28bee5e0aaa1a5bd675cc74eb69ffd65559abda0b8019716c6dfca72f8e43b4",
+  "r1/c3/gate.py": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+  "r1/c3/gate_input_builder.py": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e",
+  "r1/c3/release.py": "5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993",
+  "r1/c3/splits/c3_p3_split_v2.json": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a",
+  "results/r1/evidence/C3_sweep_classification_20261028.json": "bb6d891c499f0fc187726ed7c8c1e1bce107a029b9106ccb95115989c0c0f1dc",
+  "results/r1/pilot/C3_sweep_index_20261028T033315Z.json": "812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab"
+ },
+ "published_main": "e6526398e3bc16f776222e441fbf720d348ebc6f",
+ "published_plan_sha256": "b1ef8df11d02f95838a12daf48a38b54616dbed346ecf86a4041f92fccbd9b2d",
+ "schema": "trackp_p4_phase2_guard_preflight/v1",
+ "source_label_tree_entry": "100644 blob 8f517f7abc66df04253f08f90d7459943dec737c\tdocs/r1/reports/b2_audit_20261119/label_block.jsonl",
+ "spec_sha256": "cec5b3a1f56ea6642288fd55d4b75a3f9ae5afdc22b1816a521f79348855fbb0",
+ "t1_release_committed": true,
+ "t1_release_published": true,
+ "tracking_main": "a951e25c430c5626786829f87417dbf76c32fe60"
+}

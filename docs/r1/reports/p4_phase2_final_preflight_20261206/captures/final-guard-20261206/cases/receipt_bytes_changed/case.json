@@ -1,0 +1,27 @@
+{
+ "case": "receipt_bytes_changed",
+ "command": [
+  "taskset",
+  "-c",
+  "0-7",
+  "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "-B",
+  "-m",
+  "r1.c3.train.p4_phase2",
+  "sft-data",
+  "--spec",
+  "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/synthetic/receipt_bytes_changed/spec.json",
+  "--preflight"
+ ],
+ "elapsed_s": 1.34,
+ "head": "a951e25c430c5626786829f87417dbf76c32fe60",
+ "paper_checkout": "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/paper_real",
+ "rc": 2,
+ "spec": "/data1/zli538/paperb_p4_phase2_20261206/captures/final-guard-20261206/synthetic/receipt_bytes_changed/spec.json",
+ "spec_sha256": "4e33386060cc6a3d707e86948f12c09f89f1737928ac23962ddd3efd061fa2ac",
+ "stderr_sha256": "88843e5b7881c170434f7c43cda71905e184a9258076a47c4deeeadd1dff54c9",
+ "stderr_tail": "STOP: sweep1: altered or out-of-scope train/dev receipt",
+ "stdout_keys": null,
+ "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "tracking_main": "5f69f8fc2a9bff5be72bddfc3577c44440f563b5"
+}

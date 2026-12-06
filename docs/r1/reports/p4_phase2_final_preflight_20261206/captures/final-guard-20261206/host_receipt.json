@@ -1,0 +1,45 @@
+{
+ "code": "a951e25c430c5626786829f87417dbf76c32fe60",
+ "cpuset": "0-7",
+ "gpu": {
+  "compute_processes_start": [],
+  "driver": "545.23.08",
+  "index": 2,
+  "memory_total_mib": 49140,
+  "memory_used_mib": 5,
+  "name": "NVIDIA RTX 6000 Ada Generation",
+  "utilization_pct": "0 %",
+  "uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154"
+ },
+ "gpu_training": false,
+ "harness": {
+  "clean": true,
+  "commit": "897d83c8efa364ec2fdd37288241cc42e01d7274",
+  "pin": "897d83c8efa364ec2fdd37288241cc42e01d7274",
+  "root": "/data1/zli538/paperb_p4_20261127/harness"
+ },
+ "host": {
+  "env3_freeze_sha256": "50238e5a07ca259c0dede08adfc42cc3473d29c222157994b6f284dabe0b9a08",
+  "hostname": "ucrtasl",
+  "loadavg": "4.70 4.57 4.39 4/7896 3892625",
+  "nproc": 96,
+  "python_executable": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "python_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+  "python_version": "3.12.10",
+  "uid": 1008,
+  "user": "zli538",
+  "versions": "2.4.4 2.6.0+cu124 5.19.0"
+ },
+ "label": "ENGINEERING_ONLY",
+ "label_read": false,
+ "lease": {
+  "acquired_utc": "2026-12-06T18:09:52Z",
+  "fd": 4,
+  "path": "/data1/zli538/r1_locks/gpu2.lock"
+ },
+ "partition_open": false,
+ "schema": "r1_p4_phase2_labelfree_preflight/1",
+ "sft_step": false,
+ "started_utc": "2026-12-06T18:09:52Z",
+ "task": "compute/20261206-10"
+}
