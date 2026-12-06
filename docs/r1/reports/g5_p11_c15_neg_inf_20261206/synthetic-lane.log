@@ -1,0 +1,13 @@
+From https://github.com/dowlingwong/Agent_paper_B
+ * [new branch]          local-20261206-04-qwen4-exp1-protocol -> origin/local-20261206-04-qwen4-exp1-protocol
+sweep2/t1_tasl/g5_tasl.py: OK
+sweep2/t1_tasl/g5_assemble.py: OK
+sweep2/t1_tasl/g5_seal.py: OK
+sweep2/t1_tasl/g5_addendum.py: OK
+r1/c3/p3_split.py: OK
+r1/c3/release.py: OK
+r1/c3/release_checks.py: OK
+r1/c3/dataset.py: OK
+r1/c3/train/p4_phase2.py: OK
+WARNING: The directory '/Users/wongdowling/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+C15_NEG_INF_DONE rc=0
