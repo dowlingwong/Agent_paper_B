@@ -33,12 +33,13 @@ def main(fix_base, accepted_tip):
     if any(not re.fullmatch(r"[0-9a-f]{40}", value) for value in (fix_base, accepted_tip)):
         raise SystemExit("STOP: C15 requires full Git commit pins")
     raw = A.G._read_main("docs/r1/PLAN.md")
-    rows = [text for key, text in release.author_rows(raw.decode()) if key == ROW] if raw else []
+    author_rows = release.author_rows(raw.decode()) if raw else []
+    rows = [text for key, text in author_rows if key == ROW]
     if rows != [decision(fix_base, accepted_tip)]:
         raise SystemExit("STOP: exact published C15 readings re-coverage author cell required")
+    if any(key == release.ROWS[("T1", "test")] for key, _ in author_rows):
+        raise SystemExit("STOP: C15 rehearsal requires the T1 test-release row to be absent")
     release.release_row("T1", "traindev", writing=True)
-    if release.test_released("T1"):
-        raise SystemExit("STOP: C15 fixtures must be rehearsed before T1 test release")
     spec = ROOT / A.SPEC_REL
     s = A.S.load_spec(spec)
     note = ROOT / A.S.NOTE_DIR / f"{s['run_id']}.md"
