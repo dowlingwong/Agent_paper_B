@@ -9,7 +9,8 @@
 ran the fits); this report branch is based on `origin/main` `5f69f8fc` (docs only above the fit
 commit). Queue read at `origin/coord/coordinator` `321393d8`.
 
-**Branch.** `compute-20261206-09-arms-t1-fits`.
+**Branch.** `compute-20261206-09-arms-t1-fits`; artifact+record commit
+`bd8ad6b5fb13a3013a2058ca0878ef1962805fa0` (this file's commit is its child).
 
 ## Result (five lines)
 
