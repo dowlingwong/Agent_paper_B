@@ -509,9 +509,11 @@ def features_from_view(view, node_ctx: NodeContext) -> dict | None:
 
 
 def features_hash(features: dict) -> str:
-    """Stable hash of a feature dict (NaN-safe), for online/offline equality checks."""
-    return hashlib.sha256(json.dumps({k: features[k] for k in sorted(features)}, sort_keys=True,
-                                     default=str).encode()).hexdigest()
+    """Stable feature hash, including T1 missing values in the strict-JSON table."""
+    node_code = features.get("node_code")
+    if isinstance(node_code, (float, int)) and node_code > max(NODE_CODES.values()):
+        features = {key: math.nan if value is None else value for key, value in features.items()}
+    return hashlib.sha256(json.dumps(features, sort_keys=True, default=str).encode()).hexdigest()
 
 
 def replay_campaign(rows: list[dict], start_files: dict[str, str], node: str, instance: str,

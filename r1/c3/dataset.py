@@ -581,7 +581,17 @@ def row_of(p: Proposal, noise: dict) -> dict:
 def load_table(table_dir: Path) -> list[dict]:
     from r1.c3.analysis_guard import guard_table
     guard_table(table_dir, Path(table_dir) / 'proposals.jsonl')
-    return [json.loads(x) for x in (Path(table_dir) / "proposals.jsonl").read_text().splitlines() if x.strip()]
+    rows = [json.loads(x) for x in (Path(table_dir) / "proposals.jsonl").read_text().splitlines() if x.strip()]
+    for row in rows:
+        if row.get("source") != "g5":
+            continue
+        if row.get("delta_hat") == "-Infinity":
+            if row.get("decision") != "discarded_divergent":
+                raise ValueError("G.5 negative infinity is reserved for campaign-divergent proposals")
+            row["delta_hat"] = -math.inf
+        if isinstance(row.get("features"), dict):
+            row["features"] = {key: math.nan if value is None else value for key, value in row["features"].items()}
+    return rows
 
 
 def di_candidates(rows: list[dict]) -> list[dict]:
