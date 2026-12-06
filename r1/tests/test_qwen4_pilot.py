@@ -93,7 +93,7 @@ def test_handoff_captures_digest_checked_bytes_and_refuses_aliases(tmp_path_fact
         P.read_rows(alias, digest)
     with pytest.raises(ValueError, match="SHA-256"):
         P.read_rows(captured, "0" * 64)
-    with pytest.raises(ValueError, match="outside"):
+    with pytest.raises(ValueError, match="evaluation blocks"):
         P.read_rows(path / "evaluation_block.jsonl", digest)
 
 
