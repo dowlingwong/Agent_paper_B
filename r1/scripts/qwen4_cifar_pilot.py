@@ -103,7 +103,7 @@ def checked_harness(spec, root, data_sha, original_manifest):
     if git("rev-parse", "HEAD") != spec["harness_base"]:
         raise ValueError("harness checkout must sit at the pinned base")
     if set(git("diff", "--name-only", "HEAD").splitlines()) != set(spec["patched_files"]):
-        raise ValueError("the harness differs from base outside the three reviewed development patch files")
+        raise ValueError("changed harness paths differ from the reviewed development patch")
     if any((root / name).is_symlink() or sha(root / name) != digest for name, digest in spec["patched_files"].items()):
         raise ValueError("validation-only harness patch differs from the frozen spec")
 

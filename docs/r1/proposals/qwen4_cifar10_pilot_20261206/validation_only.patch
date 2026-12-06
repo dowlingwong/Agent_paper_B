@@ -61,3 +61,17 @@ index 3e8f36d..1a100af 100644
 -    test_accuracy = P.accuracy(test_logits, test_y)
 @@ -51 +39,0 @@ def main() -> None:
 -    CHANNEL.write(f"AR_TEST test_accuracy={test_accuracy:.6f}")
+diff --git a/nodes/mlab_cifar10/ar_isolated.py b/nodes/mlab_cifar10/ar_isolated.py
+index e10f7d8..044ed63 100644
+--- a/nodes/mlab_cifar10/ar_isolated.py
++++ b/nodes/mlab_cifar10/ar_isolated.py
+@@ -337 +337 @@ def _sandbox_preexec(config: dict):
+-                              ctypes.c_ulong(_bind_remount_flags(_source_mount_flags("/"), True))),
++                              ctypes.c_ulong(_bind_remount_flags(_source_mount_flags("/"), True)), None),
+diff --git a/src/autoresearch/trackg/node_lib/ar_isolated.py b/src/autoresearch/trackg/node_lib/ar_isolated.py
+index e10f7d8..044ed63 100644
+--- a/src/autoresearch/trackg/node_lib/ar_isolated.py
++++ b/src/autoresearch/trackg/node_lib/ar_isolated.py
+@@ -337 +337 @@ def _sandbox_preexec(config: dict):
+-                              ctypes.c_ulong(_bind_remount_flags(_source_mount_flags("/"), True))),
++                              ctypes.c_ulong(_bind_remount_flags(_source_mount_flags("/"), True)), None),

@@ -1,0 +1,60 @@
+{
+  "arm": "qwen4_35b_a3b",
+  "attempt": 1,
+  "audit_runs": 0,
+  "audits": [],
+  "data_manifest_sha256": "ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f",
+  "label_status": "development",
+  "occupancy": [
+    {
+      "event": "start",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+      "job": "qwen4-cifar-qwen4_35b_a3b-33110101",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 3296729,
+      "trackx_marker": "absent: /home/zli538/r1_locks/trackx_evidence.active",
+      "utc": "2026-12-06T16:21:13Z"
+    },
+    {
+      "event": "end",
+      "gpu_index": 7,
+      "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+      "job": "qwen4-cifar-qwen4_35b_a3b-33110101",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 3296729,
+      "utc": "2026-12-06T16:21:15Z"
+    }
+  ],
+  "prior_attempt_sha256": null,
+  "runtime": {
+    "binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+    "preflight_sha256": "fa33cabe517c1f499becdb811f4b10719b885d5dc2c2f8aac3ba309a74a700df",
+    "worker_environment_sha256": "b489bbaaa9ac3465754d4729e999a39e5e03cca51af0860d14ce1b626cbc20a4"
+  },
+  "schema": "qwen4-cifar10-attempt/1",
+  "search": {
+    "calls": 0,
+    "calls_with_token_usage": 0,
+    "completion_tokens": 0,
+    "duplicate": 0,
+    "executed": 0,
+    "inert": 0,
+    "parsed": 0,
+    "prompt_tokens": 0,
+    "valid": 0
+  },
+  "seconds": 2.409879251383245,
+  "server_record_sha256": "bc103b988fc68df9caafe80d463109ce7e0169f7d2fea7a194733c9ba0dfae55",
+  "setup_runs": 0,
+  "spec_sha256": "af183c8caf9d0a207d7c86f8fa5e24b4f22ac1ee69e99f65ab2169a37d5ec87f",
+  "start": 33110101,
+  "stop": "RunnerError: this host refuses the worker sandbox (AR_ERROR isolation: worker sandbox setup failed at pivot_root: OSError(14, 'read-only root: Bad address')); give the no_worker_sandbox waiver to run without it (then the run is not isolated)",
+  "stop_kind": "review"
+}

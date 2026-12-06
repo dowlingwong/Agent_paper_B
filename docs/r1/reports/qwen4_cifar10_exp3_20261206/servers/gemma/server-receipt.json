@@ -1,0 +1,36 @@
+{
+  "arm": "gemma4_31b",
+  "base_url": "http://127.0.0.1:18082/v1",
+  "binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+  "hostname": "ucrtasl",
+  "model": {
+    "files": {
+      "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+    },
+    "quantization": "Q4_K_M",
+    "revision": "619aca7589c72be65dd968de8602ad23d68b5c14"
+  },
+  "preflight_sha256": "fa33cabe517c1f499becdb811f4b10719b885d5dc2c2f8aac3ba309a74a700df",
+  "schema": "qwen4-cifar10-server/1",
+  "server_command_sha256": "a5b7fb54585ed029ebd39c3ab28d851c86c0af5e6171552273691cb43f17b3ec",
+  "server_log_sha256": "8e5bc5f6460a2d44bd73904686f749438ee37d7f163c223d32cb91e3a245292a",
+  "server_start_utc": "2026-12-06T16:13:03Z",
+  "settings": {
+    "cache_prompt": false,
+    "cache_type_k": "q8_0",
+    "cache_type_v": "q8_0",
+    "context_tokens": 32768,
+    "include_history": true,
+    "max_tokens": 4096,
+    "parallel": 1,
+    "temperature": 0.2,
+    "thinking": false
+  },
+  "synthetic_smoke_pass": true,
+  "synthetic_smoke_sha256": "284c93c7c4ddd9b63636a660a912390f9cb5b924cf278b59f768b0ce5bbb7e20",
+  "utc": "2026-12-06T16:20:32Z",
+  "worker_environment_sha256": "b489bbaaa9ac3465754d4729e999a39e5e03cca51af0860d14ce1b626cbc20a4",
+  "worker_gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+}

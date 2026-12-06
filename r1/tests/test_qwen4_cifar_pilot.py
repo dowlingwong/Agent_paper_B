@@ -1,4 +1,8 @@
+import ast
 import json
+import os
+from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -15,6 +19,36 @@ def test_seed_spec_and_duplicate_namespace():
     data["roots"][0]["audit_seeds"][0] = data["roots"][0]["start"]
     with pytest.raises(ValueError, match="collides"):
         P.check_namespaces(data)
+
+
+def test_validation_patch_mount_calls_match_libc_signature(tmp_path):
+    data = spec()
+    patch = P.SPEC.with_name("validation_only.patch")
+    assert P.sha(patch) == data["patch_sha256"]
+    harness = Path(os.environ.get("AR_HARNESS_ROOT", P.ROOT.parent / "autoresearch_harness"))
+    pinned_base = data["harness_base"]
+    git = ["git", "-C", str(harness)]
+    if subprocess.run([*git, "cat-file", "-e", f"{pinned_base}^{{commit}}"], capture_output=True).returncode:
+        pytest.skip("set AR_HARNESS_ROOT to a repository with the pinned G.4b harness commit")
+
+    for path in data["patched_files"]:
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(subprocess.check_output([*git, "show", f"{pinned_base}:{path}"]))
+    subprocess.run(["git", "apply", "--unidiff-zero", str(patch)], cwd=tmp_path, check=True)
+
+    sandbox = tmp_path / "nodes/mlab_cifar10/ar_isolated.py"
+    master = tmp_path / "src/autoresearch/trackg/node_lib/ar_isolated.py"
+    assert sandbox.read_bytes() == master.read_bytes()
+    mount_calls = [
+        call for call in ast.walk(ast.parse(sandbox.read_text()))
+        if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+        and isinstance(call.func.value, ast.Name) and call.func.value.id == "libc" and call.func.attr == "mount"
+    ]
+    assert mount_calls
+    assert all(len(call.args) == 5 and not call.keywords for call in mount_calls)
+    for path, digest in data["patched_files"].items():
+        assert P.sha(tmp_path / path) == digest
 
 
 def test_online_worker_cap_and_infrastructure_stop():

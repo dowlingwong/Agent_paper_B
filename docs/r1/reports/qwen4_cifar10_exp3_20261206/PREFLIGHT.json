@@ -1,0 +1,152 @@
+{
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-worker-cg-20261206-b.service",
+  "checks": {
+    "baseline_train_sha256": {
+      "detail": "270ea0238be7f186a773f49f6b771349be16613802672e72546536fd6b390d6f",
+      "pass": true
+    },
+    "cgroup_memory_limit": {
+      "detail": "17179869184",
+      "pass": true
+    },
+    "cgroup_parent": {
+      "detail": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/qwen4-exp3-worker-cg-20261206-b.service",
+      "pass": true
+    },
+    "data_manifest_sha256": {
+      "detail": "ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f",
+      "pass": true
+    },
+    "data_only_training_arrays": {
+      "detail": [
+        "data_manifest.json",
+        "train_x.npy",
+        "train_y.npy"
+      ],
+      "pass": true
+    },
+    "harness_head": {
+      "detail": "cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98",
+      "pass": true
+    },
+    "harness_patch_files": {
+      "detail": [
+        "configs/trackg/nodes/mlab_cifar10.yaml",
+        "nodes/mlab_cifar10/ar_worker.py",
+        "nodes/mlab_cifar10/run_fixed_budget.py"
+      ],
+      "pass": true
+    },
+    "harness_patched_hashes": {
+      "detail": {
+        "configs/trackg/nodes/mlab_cifar10.yaml": "ad6cfeddc036ed61d007a12f534d23d4c2355ab9b223e63e371124cbd7f17246",
+        "nodes/mlab_cifar10/ar_worker.py": "cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576",
+        "nodes/mlab_cifar10/run_fixed_budget.py": "bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429"
+      },
+      "pass": true
+    },
+    "no_cifar_test_arrays": {
+      "detail": [],
+      "pass": true
+    },
+    "original_manifest_sha256": {
+      "detail": "43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3",
+      "pass": true
+    },
+    "seed_namespace": {
+      "detail": "729 distinct unassigned seeds",
+      "pass": true
+    },
+    "server_gpus_distinct": {
+      "detail": {
+        "5": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+        "6": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+      },
+      "pass": true
+    },
+    "server_gpus_loaded": {
+      "detail": {
+        "5": {
+          "name": "NVIDIA RTX 6000 Ada Generation",
+          "processes": [
+            {
+              "memory_mib": 21246,
+              "pid": 3255593,
+              "process": "/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server"
+            }
+          ],
+          "uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d"
+        },
+        "6": {
+          "name": "NVIDIA RTX 6000 Ada Generation",
+          "processes": [
+            {
+              "memory_mib": 21708,
+              "pid": 3255599,
+              "process": "/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server"
+            }
+          ],
+          "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+        }
+      },
+      "pass": true
+    },
+    "spec_sha256": {
+      "detail": "af183c8caf9d0a207d7c86f8fa5e24b4f22ac1ee69e99f65ab2169a37d5ec87f",
+      "pass": true
+    },
+    "worker_gpu_class": {
+      "detail": {
+        "driver": "545.23.08",
+        "memory_total": "49140 MiB",
+        "name": "NVIDIA RTX 6000 Ada Generation",
+        "uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+      },
+      "pass": true
+    },
+    "worker_gpu_empty": {
+      "detail": [],
+      "pass": true
+    },
+    "worker_lock_free": {
+      "detail": "/data1/zli538/r1_locks/gpu7.lock",
+      "pass": true
+    }
+  },
+  "pass": true,
+  "python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "schema": "qwen4-cifar10-isolation-preflight/1",
+  "server_gpus": {
+    "5": {
+      "name": "NVIDIA RTX 6000 Ada Generation",
+      "processes": [
+        {
+          "memory_mib": 21246,
+          "pid": 3255593,
+          "process": "/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server"
+        }
+      ],
+      "uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d"
+    },
+    "6": {
+      "name": "NVIDIA RTX 6000 Ada Generation",
+      "processes": [
+        {
+          "memory_mib": 21708,
+          "pid": 3255599,
+          "process": "/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server"
+        }
+      ],
+      "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+    }
+  },
+  "spec_sha256": "af183c8caf9d0a207d7c86f8fa5e24b4f22ac1ee69e99f65ab2169a37d5ec87f",
+  "utc": "2026-12-06T16:17:27Z",
+  "worker_environment_sha256": "b489bbaaa9ac3465754d4729e999a39e5e03cca51af0860d14ce1b626cbc20a4",
+  "worker_gpu": {
+    "driver": "545.23.08",
+    "memory_total": "49140 MiB",
+    "name": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589"
+  }
+}
