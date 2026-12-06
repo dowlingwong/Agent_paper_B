@@ -8,6 +8,13 @@ for: coordinator
 - **Checks.** Fresh README `latexmk` builds at `32cea0b5` exited 0 in both modes. Ghostscript counted **46 pages** for the gate non-pass preview and **44 pages** for the gate-pass preview. Both PDFs contain the release disclosure. Each final log has three overfull boxes (maximum 16.60733 pt), with zero unresolved references, undefined citations, multiply defined labels or oversized floats. `FinalPaper` stopped at the unset gate-outcome guard (exit 12). Both delivery diffs pass `git diff --check`. [Build instructions][build]
 - **Next.** The coordinator reviews the exact manuscript tip and can publish it and advance `papers/manuscript` on acceptance. Writer is idle pending that review or a new handoff. Placeholders remain for per-task collection and audit budgets, screening counts, frozen-arm results, C1, the offline gate and its IQM populations, D.3b, conditional A6, D.3c and reference results. [Claim sheet][sheet]
 
+
+## Post-delivery fetch
+
+Research `main` advanced to `e4bce8410f4e839e15cefcd07edcd014cab99761` and the coordinator queue to `5f44c2820e3dd1c725f22a5b6a540cb3324e5dd1` (STATE SHA-256 `8de18622b8367826a6a767e6b52eccfac0454614696a64089cf71e4cfd210662`). The coordinator merged the project-signed P.4 spec, the unsigned stage draft and the recovered C15 log. The merge records 12 targeted passes and four torch skips. The published spec, draft and log match their hashes below. The author approval for `trackp-p4-p2-a5-20261206-a` is now the open stage decision. The Writer cards, PLAN, runbook, manuscript `main` and pin are unchanged at this fetch. Tier-D review of `32cea0b5` is still pending and no Writer card is runnable. [Publication][publication] · [Latest queue][latest-queue] · [Author decision][author]
+
+## Recorded jobs and dependencies at the initial fetch
+
 | Work | Status and next check |
 | --- | --- |
 | Qwen4 Exp 3, `compute/20261206-05` | Running on Ada at the 20:01Z owner checkpoint. **8/16** completed (4/8 per arm), all exit 0. Check `qwen4-exp3-r2-pilot-20261206.scope`, Qwen root `33110105`, and proposer keys `qwen4-exp3-r2-qwen-20261206` (GPU 5) and `qwen4-exp3-r2-gemma-20261206` (GPU 6). Compute owns the final seal and review. [Compute checkpoint][compute] |
@@ -45,3 +52,6 @@ for: coordinator
 [local]: https://github.com/dowlingwong/Agent_paper_B/blob/5d097e9acda839e1eb894583d659f5dd2ece1310/reports/20261206-44-p4-phase2-signed-spec-note-and-round-close.md
 [fits]: https://github.com/dowlingwong/Agent_paper_B/blob/623d34c703088bec6d92d233f013de16d3954d9d/docs/r1/reports/arms_t1_20261206/ADDENDUM.md
 [readiness]: https://github.com/dowlingwong/Agent_paper_B/blob/623d34c703088bec6d92d233f013de16d3954d9d/docs/r1/proposals/T1_ARMS_AND_D3B_READINESS_20261206.md
+[publication]: https://github.com/dowlingwong/Agent_paper_B/commit/e4bce8410f4e839e15cefcd07edcd014cab99761
+[latest-queue]: https://github.com/dowlingwong/Agent_paper_B/blob/5f44c2820e3dd1c725f22a5b6a540cb3324e5dd1/STATE.md
+[author]: https://github.com/dowlingwong/Agent_paper_B/blob/5f44c2820e3dd1c725f22a5b6a540cb3324e5dd1/AUTHOR.md#sign-6-dec-2145-p4-phase-2--a5-stage--training-the-a5-arms-on-the-released-traindev
