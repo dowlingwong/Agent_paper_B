@@ -3,17 +3,20 @@
 Original task `local/20261201-01`, published base `18159038598e63eba4271f7300ca9aee4c78ae61`.
 E2 readout update `local/20261203-03`, published base `6e2aa020ce5bff133695f36609474f1962dfa7a3`.
 A/A restore update `local/20261205-03`, published base `aa777ba26a4083ca10ac9088342958546ef0817d`.
+Paired-fork update `local/20261206-07`, published base `90af5ebaeeb07eec4d78360620827d8963a42b8e`.
 The author adopted option 1 under R1-PAPERC-CORE-OPTION1. Measurements (a) and
-(b), the E2 relevance pilot and the A/A restore check are development evidence.
+(b), the E2 relevance pilot, the A/A restore check and the paired-fork
+feasibility run are development evidence.
 
 **`digits_mlp` passed the E2 development relevance check.** The guarded
 first-acceptance readout motivated the pilot with a 0.800 σ_d median retained
 increment and 0.137 σ_d frozen C1 regret. The completed a03 pilot meets the
 declared relevance, stakes and coverage conditions. The separate A/A restore
 attempt passed its declared 12-point fidelity check. Tabular and both OpenML
-controls remain descriptive. The next decision is whether to authorize
-preparation of the paired-fork feasibility stage. A confirmatory Q1 roster
-remains conditional on feasibility, action support, cost and precision.
+controls remain descriptive. The paired-fork feasibility run completed all
+48 planned pairs. Natural action support and precision for the policy
+contrast remain open. The next author decision is whether to develop a
+support and precision design from the published development receipts.
 
 ## Measurement (a) — fresh audits of Sweep 1 incumbents
 
@@ -198,14 +201,98 @@ exercised neither proposal revisions nor the manager-call cap.
 | Published copy of final seal receipt | `a39abd4448267735ffa1afbaea3c78ab76da516ca705ec93cbf140698b827081` |
 | Published copy of stage summary | `532337db3a151d956e7f84ff7d61743bb1cc855661c0e166eeb351cfc26d0f4d` |
 
-The relevance and same-action restore prerequisites are met within their
-declared development scopes. Keep/discard outcomes under different
-continuations, action support, accounting and achievable precision are the
-next open checks. The author still owns the paired-fork release and the
-separate launch signature. Paper B retains resource priority. Confirmatory
-Q1 requires its own approved design on disjoint seeds.
+The relevance and same-action restore prerequisites were met within their
+declared development scopes. The separate signed paired-fork run below
+checked opposite-action restore, continuation and audit joins.
 [Paired-fork decision draft](../PAPERC_DIGITS_E2_PAIRED_FORK_DECISION_DRAFT_20261205.md) ·
 [Governing PLAN rows](../../../docs/r1/PLAN.md#10-open-decisions)
+
+## E2 paired forks — completed development feasibility check
+
+Attempt `20261205T0000Z-fork01` on deepthought2 completed under
+R1-PAPERC-E2-FORK-LAUNCH. All 24 references and 48 paired continuations
+completed. Two matched replicates compare keep and discard at each
+of 24 selected points with ten joint fresh audit seeds. Selection used
+one uniformly sampled trial per root (`p_select = 1/20` and weight 20).
+The review confirms 7,320/7,320 seal entries and no missing pairs,
+imbalanced truncation or cursor divergence. Each of the 96 continuations
+reached the candidate-run cap. The run exercises the two restored
+actions and the audit join at this configuration.
+[Published result](../../../docs/r1/reports/paperc_digits_e2_fork_20261206/RESULT.md) ·
+[Independent result review](../../../docs/r1/reviews/PAPERC_DIGITS_E2_FORK_RESULT_REVIEW_20261206.md)
+
+| Quantity, in raw validation-score units | Grand mean | Between-root variance of replicate means | Mean within-point replicate variance |
+|---|---:|---:|---:|
+| Terminal keep minus discard, `q` | 0.001114 | 5.330e-6 | 1.014e-5 |
+| Audited immediate candidate minus incumbent | 0.000168 | 7.242e-5 | 1.534e-6 |
+| Continuation residual, `d = q - immediate` | 0.000946 | 5.572e-5 | 1.117e-5 |
+
+These are development summaries of forced actions under the fixed
+N0/default continuation. The Q1 estimand compares frozen policies'
+fresh-seed terminal gains over paired campaigns. Use that estimand for
+the power and margin calculation.
+
+At the selected points the reference behavior chose discard 23 times
+and keep once. The `[keep, remaining budget > half]` stratum is empty.
+Completed replicate pairs by reference action and budget stratum are
+28 `[discard, ≤ half]`, 18 `[discard, > half]`, 2 `[keep, ≤ half]` and
+0 `[keep, > half]`. The forced branches supply opposite-action outcomes
+for feasibility. Count only the reference behavior for natural support
+and apply the existing per-action/per-stratum and FQE ESS requirements
+to the eventual design. In 10/48 replicates the terminal arms tied on
+all ten fresh seeds, including one pair with identical config bytes.
+Candidate and incumbent tied in the immediate audit in 12/48 replicates.
+The reference candidate tied the incumbent at 15/24 selected points.
+Carry the full tie mass and the empty or sparse strata into precision
+planning. The repeated-bad proposal rate is 0.908 as the unweighted
+mean of 96 branch rates and 816/908 = 0.899 when pooled over suffix
+trials.
+[Independent review, findings 1 and 2 and wording note](../../../docs/r1/reviews/PAPERC_DIGITS_E2_FORK_RESULT_REVIEW_20261206.md#findings)
+
+The attempt consumed 1,388/9,600 manager calls and 2,822/4,344 CPU
+executions (14.5% and 65.0%). The proposer card was held for 3.19
+L40S-hours, about 5.8% of the roughly 55-hour plan. That plan priced the
+full ceilings using 7 seconds per call and 30 seconds per CPU execution.
+The review observed CPU executions of roughly 1 second, with 14.48
+seconds for 14 runs in its example. At that rough rate the actual CPU
+count represents about 0.78 serial worker-hours. Use the observed terms
+as planning inputs specific to this node and workload. The final host
+logs available in git contain excerpts. The reported phase times and
+continuous route status depend in part on Compute's record.
+[Signed cost plan](../../../docs/r1/authorizations/paperc_digits_e2_fork_20261205.md) ·
+[Cost and retained-log review](../../../docs/r1/reviews/PAPERC_DIGITS_E2_FORK_RESULT_REVIEW_20261206.md#findings)
+
+| Binding | SHA-256 |
+|---|---|
+| Signed launch note | `93142c61a98fe4e6d346e566a369e1eedec84fcdf125755ac46443d8ca8d86af` |
+| Spec | `ec2fb159a5ce877e6c3c83be0636d6d65520b3ecb6e88eb2b15177826fe95026` |
+| Final seal receipt | `f16b7f12b04336780dc695997f5af93217d7d8c47f299437e9f0c290d800d835` |
+| Paired readout | `c73dc4c70cfa4929eae1738b60e8fd5e55003cee02771ce8da46eaf7c3245953` |
+
+### Next author decision
+
+1. **Prepare a digits-only support and precision design (recommended).**
+   Use only the published development summaries to draft a reviewed
+   behavior or randomized support protocol, paired-power simulation,
+   achievable cost range and exact stop conditions. Distinguish natural,
+   randomized and forced counts. Name the observation unit and whether a
+   sparse stratum requires a predeclared narrower target population or
+   an independently authorized support stage. Show power and precision
+   over plausible effect sizes, the existing `δ_digits = 0.002` margin
+   and the equivalence power requirement. Use alternative scenarios for
+   tie mass, continuation variance and pairing. This keeps the Q1 design
+   moving while the Qwen4 and T1 Paper B lanes retain priority. A new
+   collection stage needs a separately reviewed authorization. Reply
+   `Paper C paired forks next: A — design support and precision only`.
+2. **Close the real-node lane at feasibility for this round.** Preserve
+   these receipts and pursue the existing synthetic mechanism questions
+   from the approved development scope. This defers a Q1 comparison
+   until a new support and precision case is ready. Reply
+   `Paper C paired forks next: B — retain feasibility, defer real-node Q1`.
+
+Either choice leaves the current signed record, data boundaries and
+test-seed restrictions in force. This memo proposes no launch, no
+confirmatory roster and no change to the RL go/no-go.
 
 ## Decision options considered on 1 Dec
 
@@ -274,7 +361,8 @@ Q1 requires its own approved design on disjoint seeds.
 The author adopted option 1, approved the relevance pilot under
 R1-PAPERC-E2-STAGE-A and signed the separate A/A launch under
 R1-PAPERC-AA-RESTORE-LAUNCH. The completed development readouts are recorded
-above. The paired-fork feasibility component remains a separate decision.
+above. The later R1-PAPERC-E2-FORK-LAUNCH authorized the completed
+feasibility run. The next decision is the design-or-defer choice above.
 [Binding PLAN §10 rows](../../../docs/r1/PLAN.md#10-open-decisions) ·
 [Paper C plan](../../../canon/PAPER_C_PLAN.md) ·
 [Runbook and stage approval](../../../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#6-final-handoff-before-the-next-evidence-runbook)
