@@ -1898,6 +1898,12 @@ The author signs the reviewed set (6 Dec 2026, in the coordinator session: "签 
 | R1-G5-S8-READINGS-AMENDMENT | Amend R1-G5-SIGNATURE S8 under R1-T1-DIVERGENT-READING-B with the signed readings amendment `docs/r1/authorizations/T1_G5_READINGS_AMENDMENT_20261206.md` sha256 `6c7c215694fa2a40a9571b99862ac1ee4e8634e9c8663118d623b83f3ad0ebd8`. The amended proposal JSON encodes negative infinity as the string `"-Infinity"` and missing numeric features as `null`. |
 | R1-G5-P11-C15-NEG-INF | Under R1-G5-P11 and R1-T1-DIVERGENT-READING-B, authorize synthetic-only C15 re-coverage per `docs/r1/proposals/g5_p11_c15_neg_inf_20261206/SPEC.md` sha256 `ecdbd94d6df69acbf9a165df432de48e3e0dbf9da62669140e867db0aabbd203`, reviewed companions at `16edac3650b379562ada02844f5d89e08bbe1a4f`, executable-diff base `7adb9b4b0a4178486dbe833ee7b817ee0d94aa54`, candidate-code manifest sha256 `9566935e9292775039216b9c9a22e98be446ee42402123342d3096f173bd5a34`, and release-package delta sha256 `ab349a49695aea7deaee82a60882676635a0a75a7b102b2bf011ffb02a755031`. Carry forward the accepted label-free metadata lane and require independent acceptance of the new synthetic execution before the exact production package review and any train/dev rerun. |
 
+### 6 December 2026 (c) — Paper C after the paired-fork feasibility receipt (author)
+
+| ID | Decision |
+|---|---|
+| R1-PAPERC-E2-FORK-NEXT-A | **Paper C after the paired-fork feasibility receipt: option A — design support and precision only** (author, 6 Dec 2026, in the coordinator session: "Paper C 选 A：只做设计，不采集数据"; options as set out in `paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md` §"Next author decision", merged `03f9b247`). Using only the published development summaries (fork result `90af5eba`), draft a reviewed behaviour or randomized support protocol, a paired-power simulation, an achievable cost range and exact stop conditions; distinguish natural, randomized and forced counts; name the observation unit and whether the sparse [keep, budget > half] stratum needs a predeclared narrower target population or a separately authorized support stage; show power and precision over plausible effects, the existing δ_digits = 0.002 margin and the equivalence power requirement, with tie-mass, continuation-variance and pairing scenarios. No collection, no launch, no confirmatory roster and no change to the RL go/no-go; any new collection stage needs its own reviewed authorization. Qwen4 and the T1 Paper B lane keep priority. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
