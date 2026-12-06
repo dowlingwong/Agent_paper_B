@@ -40,7 +40,7 @@ leases for addenda, recording holder PIDs. Carry the departure into the manuscri
 | Attempt | Disposition |
 |---|---|
 | `compute/20261204-03` · `3b6abfb0` | STOP at the first node-spec check. The code compared a raw Git blob hash to a canonical YAML digest. It decoded, returned and released no sealed outcome. The reviewed canonical comparison restored 8/8 release-node matches. [4 Dec STOP][stop04] |
-| `compute/20261205-04` · `ab10e2dc` | a1 refused at the executable-diff preflight because the wrapper used the earlier base. a2 passed that preflight and canonical checks, then stopped at S8 `refuse` after six signed train/dev reader entries for `mlab_cifar10`. No outcome was tabled, returned, printed or published, and no test-stage purpose was opened. [5 Dec STOP][stop05] |
+| `compute/20261205-04` · `ab10e2dc` | a1 passed Block 1 and metadata preflight, then exited 1 at `mkdir` because `T1_RELEASE_WORK` was unset. No assembly ran and the reader logs did not grow. a2 was the first evidence attempt. It passed the corrected executable-diff and canonical checks, then stopped at S8 `refuse` after six signed train/dev reader entries for `mlab_cifar10`. No outcome was tabled, returned, printed or published, and no test-stage purpose was opened. [5 Dec STOP][stop05] |
 | `compute/20261206-07` · `83803af7` | Metadata preflight PASS. Production `DRIVER_EXIT=0`, non-empty `summary.json` and empty `receipt.stderr`. The sanitized reader-log addendum accounts for 86 main and 18 Titanic appends, split equally between assembly and integrity. [Receipt][receipt] · [Addendum][addendum] |
 
 The author chose R1-T1-DIVERGENT-READING-B after seeing divergence counts (61/1,680 main-node proposals
