@@ -47,13 +47,15 @@ canonical prediction interchange requires the sum within 0.000001. Report
 invalid and missing forecasts as coverage losses. Duplicate or unexpected
 IDs stop the scoring.
 
-Kev identity is the checkpoint reached through the successful Phase 1 seals,
-recorded in [the Phase 2 draft][phase1]. Freeze each exact checkpoint
-manifest, base and adapter/head bytes, and inference dtype before any model
-forecast. The selected Stage S checkpoint from each successful sealed
-attempt is used without adaptation. Record its tokenizer and model
-manifest. A successful readiness receipt by itself does not attest those
-runtime bytes.
+For each Kev arm use seed 0 at the selected Phase 1 learning rate,
+with its Stage S best checkpoint and pointer temperature 1. This
+chooses one of the three retained seeds by a rule independent of
+its dev result. Follow the [successful Phase 1 seals][phase1] through
+the job record and arm pin to the selected full-grid checkpoint.
+Before forecasts, verify the pinned checkpoint tree, model manifest,
+base and adapter/head bytes and use BF16 as in the Phase 1 Ada
+configuration. Record the model and tokenizer identifiers in the Compute
+receipt. Do not apply Stage S's separate fitted dev temperature.
 
 ## Prepare and freeze the roster
 
@@ -64,26 +66,23 @@ index digest are checked before replay. The existing partition has 850
 train and 422 dev label rows before exclusions. Restrict both rosters to
 audited material proposals on the seven primary nodes. Report WDBC and
 other ineligible rows in the exclusions sidecar. PRE-DUP excludes dev
-proposals whose configuration-pair keys appear anywhere on a Sweep 2
-training start. Also exclude dev keys present in either Kev checkpoint's
+proposals whose configuration-pair keys appear anywhere on a Sweep 1
+or Sweep 2 training start. Also exclude dev keys present in either Kev checkpoint's
 Sweep 1 fit or selection data. Group and resample starts by signed P3
 instance ID, with memory modes kept together. Disclose any retained seed
 identities also used by a Kev run after the exact proposal-key filter,
 so the development readout can distinguish overlap of starts from overlap
 of proposed configuration pairs.
 
-For each Kev seal, follow its verified manifest to the Stage S selection
-and training data actually used. Emit an arm-keyed `kev_exposure.json`
-whose entries have `seal_sha256`, `checkpoint_manifest_sha256`,
-`sft_rows_sha256` and `rows`. Each row has only `proposal_id`,
-`repeat_key` (the `node|incumbent_hash|candidate_hash` key, stored as
-`dup_key` in Track P data) and `split` from that verified data.
-Include fit and selection rows, including any secondary dev rows seen
-by the checkpoint's evaluation path. Hash the whole extraction and retain
-the exact source manifests in the Compute receipt. The roster builder
-validates each metadata row's train/dev membership against P3. A missing
-manifest or an extraction whose provenance cannot be tied to the selected
-checkpoint blocks the real roster.
+The CLI takes each pinned Phase 1 seal directory, its extracted
+`arm_pin.json` and the matching Stage S data directory. Extract only
+`out/arm_pin.json` from the sealed `out.tar` for this preparation step.
+The original job recorded hashes of `sft_data.json`, `rows.jsonl` and
+the split identity, so a detached copy is admissible if those bytes
+match. Both train and dev exposure are collected from all verified
+rows, including `val_seen`. The output manifest binds the job and arm
+pin, the exact chosen checkpoint and the exposure counts. A missing
+or unverified data artifact stops preparation.
 
 Run from the task checkout on the data host with the audited harness and
 Track P tokenizer dependencies available:
@@ -94,7 +93,9 @@ python -m r1.c3.train.qwen4_pilot prepare \
   --table /work/dwong/s2_audit_20261122/table \
   --paper-root /work/dwong/s2_audit_20261122/paper \
   --index /work/dwong/s2_audit_20261122/paper/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json \
-  --kev-exposure "$KEV_EXPOSURE_JSON" --kev-exposure-sha256 "$KEV_EXPOSURE_SHA256" \
+  --sweep1-table "$PINNED_SWEEP1_V3_TABLE" \
+  --kev-08b "$KEV_08B_SEAL" "$KEV_08B_ARM_PIN" "$KEV_08B_SFT_DATA" \
+  --kev-4b "$KEV_4B_SEAL" "$KEV_4B_ARM_PIN" "$KEV_4B_SFT_DATA" \
   --out "$FRESH_ROSTER_DIR"
 ```
 
@@ -108,8 +109,10 @@ or generated predictions belong on the public task branch.
 
 ## Score after independent acceptance
 
-After the freeze, use `qwen4_pilot score --roster … --roster-sha256 …`
-with `--qwen4`, `--kev-08b`, `--kev-4b` and a new `--out` file.
+After the freeze, use `python -m r1.c3.train.qwen4_pilot score` with
+`--roster`, `--roster-sha256`, `--qwen4`, `--kev-08b`, `--kev-4b`,
+each arm's matching `--<arm>-sha256` from Compute's accepted receipt,
+and a fresh `--out` file.
 Use the existing unscaled Track P RPS and task train means. Score
 all arms and pairwise differences on the all-arm valid intersection,
 with per-task row/start denominators, missingness and the frozen

@@ -33,16 +33,40 @@ TEACHER_SYSTEM = (
 )
 
 
+def _safe_path(path):
+    from r1.c3.analysis_guard import refuse_sealed
+    from r1.c3.arms_freeze import refuse_input_path
+
+    path = Path(path).expanduser().absolute()
+    refuse_sealed(path)
+    refuse_input_path(path)
+    for part in path.parts:
+        name = part.casefold()
+        if (name in {"test", "val_test", "audit", "eval", "r1_sealed"}
+                or name.startswith(("test.", "test_", "eval_", "eval.", "evaluation", "label_block.", "audits."))):
+            raise ValueError(f"{path}: test, evaluation and raw label paths are outside the pilot")
+    if path.resolve() != path:
+        raise ValueError(f"{path}: a pilot input may not traverse a symlink or parent alias")
+    return path
+
+
+def captured_bytes(path, expected=None):
+    raw = _safe_path(path).read_bytes()
+    if expected is not None and hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError(f"{path}: SHA-256 differs from the frozen input")
+    return raw
+
+
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return hashlib.sha256(captured_bytes(path)).hexdigest()
 
 
 def json_bytes(value):
     return (json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":")) + "\n").encode()
 
 
-def read_rows(path):
-    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+def read_rows(path, expected=None):
+    return [json.loads(line) for line in captured_bytes(path, expected).splitlines() if line.strip()]
 
 
 def write_rows(path, rows):
@@ -85,42 +109,67 @@ def _indexed(rows):
     return by_id
 
 
-def _exposure(path, digest, assign):
-    """Metadata-only comparison keys from the two separately verified Phase 1 attempts."""
-    if sha256(path) != digest:
-        raise ValueError("Phase 1 exposure file does not match the Compute handoff digest")
-    record = json.loads(Path(path).read_bytes())
-    if set(record) != set(KEV_SEALS):
-        raise ValueError("need exposure metadata for both frozen Kev checkpoints")
+def _kev_exposure(arm, seal_dir, pin_file, data_dir, assign):
+    """Extract the complete exposure from the successful attempt's verified Stage S data."""
+    seal = json.loads(captured_bytes(seal_dir / "SEAL_RECEIPT.json", KEV_SEALS[arm]))
+    if (seal["arm"] != arm or seal["run_id"] != "trackp-p4-p1-20261122-a" or seal["stop"] is not None
+            or not seal["identity_verified"] or seal["sums"] != "verified"):
+        raise ValueError(f"{arm}: expected the successful, identity-verified Phase 1 seal")
+    job = json.loads(captured_bytes(seal_dir / "job_record.json", seal["job_record_sha256"]))
+    pin = json.loads(captured_bytes(pin_file, job["arm_pin_sha256"]))
+    sft = job["data"]
+    manifest = json.loads(captured_bytes(data_dir / "sft_data.json", sft["sft_data_sha256"]))
+    rows_hash = manifest["rows_sha256"]
+    if (job["stop"] is not None or pin["arm"] != arm or manifest["labels"]["kind"] != "label_block_partition"
+            or manifest["labels"]["sweep"] != "sweep1"
+            or pin["data_sft_data_sha256"] != sft["sft_data_sha256"]
+            or sft["identity"]["rows_sha256"] != rows_hash
+            or sft["identity"]["splits_sha256"] != manifest["splits_sha256"]
+            or manifest["table"]["pin"] != "sweep1_v3"):
+        raise ValueError(f"{arm}: Phase 1 arm, data or Sweep 1 provenance differs")
+    checkpoint, = [r for r in pin["learning_curve"]["full"] if r["seed"] == 0]
+    if (checkpoint not in pin["grid"] or checkpoint["lr"] != pin["selected_lr"]
+            or pin["selected_lr"] != job["select"]["selected_lr"]
+            or checkpoint["data_sha256"] != sft["sft_data_sha256"]):
+        raise ValueError(f"{arm}: seed-zero full checkpoint is not bound to the selected LR and SFT data")
     keys, starts = set(), set()
-    for arm, seal in KEV_SEALS.items():
-        entry = record[arm]
-        if (entry["seal_sha256"] != seal or not entry["rows"]
-                or not all(len(entry[k]) == 64 and set(entry[k]) <= set("0123456789abcdef")
-                           for k in ("checkpoint_manifest_sha256", "sft_rows_sha256"))):
-            raise ValueError(f"{arm}: missing verified checkpoint/SFT provenance")
-        splits = set()
-        for pid, row in _indexed(entry["rows"]).items():
-            if set(row) != {"proposal_id", "repeat_key", "split"}:
-                raise ValueError(f"{arm}: exposure file must contain only IDs, repeat keys and splits")
-            parts = pid.split(":")
-            start = parts[1] if len(parts) == 3 else None
-            expected = assign.get(start, {})
-            split = row["split"]
-            key = row["repeat_key"].split("|")
-            if (split not in {"train", "val", "val_seen"}
-                    or expected.get("split") != ("train" if split == "train" else "dev")
-                    or len(key) != 3 or key[0] != expected.get("node") or not all(key)):
-                raise ValueError(f"{arm}: invalid Phase 1 train/dev exposure at {pid}")
-            keys.add(row["repeat_key"])
-            starts.add(start)
-            splits.add("train" if split == "train" else "dev")
-        if splits != {"train", "dev"}:
-            raise ValueError(f"{arm}: need both fit and selection exposure")
-    return keys, starts
+    counts = Counter()
+    for pid, row in _indexed(read_rows(data_dir / "rows.jsonl", rows_hash)).items():
+        parts = pid.split(":")
+        start = parts[1] if len(parts) == 3 else None
+        expected = assign.get(start, {})
+        split = row["split"]
+        key = row["dup_key"].split("|")
+        if (split not in {"train", "val", "val_seen"} or row["instance"] != start
+                or expected.get("split") != ("train" if split == "train" else "dev")
+                or row["source"] != parts[0] or len(key) != 3 or key[0] != expected.get("node") or not all(key)):
+            raise ValueError(f"{arm}: invalid Phase 1 train/dev exposure at {pid}")
+        keys.add(row["dup_key"])
+        starts.add(start)
+        counts[split] += 1
+    if not counts["train"] or not counts["val"] or any(
+        counts[split] != manifest["counts"][split] for split in ("train", "val", "val_seen")
+    ):
+        raise ValueError(f"{arm}: incomplete Phase 1 exposure counts")
+    return keys, starts, {"seal_sha256": KEV_SEALS[arm], "job_record_sha256": seal["job_record_sha256"],
+                          "arm_pin_sha256": job["arm_pin_sha256"], "sft_rows_sha256": rows_hash,
+                          "sft_manifest_sha256": sft["sft_data_sha256"], "counts": dict(counts),
+                          "checkpoint": checkpoint, "base": pin["base"],
+                          "staged_weights_sha256": pin["staged_weights_sha256"]}
 
 
-def select_rosters(rows, sweep2_train_keys, kev_keys, kev_starts):
+def _table_rows(path, digest):
+    from r1.c3.analysis_guard import guard_table
+    from r1.c3.arms_freeze import check_table_rows
+    from r1.c3.dataset import decode_g5_proposal
+
+    guard_table(_safe_path(path), _safe_path(path / "build.json"), _safe_path(path / "proposals.jsonl"))
+    rows = [decode_g5_proposal(row) for row in read_rows(path / "proposals.jsonl", digest)]
+    check_table_rows(rows)
+    return rows
+
+
+def select_rosters(rows, train_keys, kev_keys, kev_starts):
     train, dev, exclusions = [], [], []
     for row in sorted(rows, key=lambda row: row["proposal_id"]):
         if row["split"] not in {"train", "dev"}:
@@ -134,8 +183,8 @@ def select_rosters(rows, sweep2_train_keys, kev_keys, kev_starts):
             continue
         else:
             reasons = []
-            if row["key"] in sweep2_train_keys:
-                reasons.append("sweep2_train_repeat")
+            if row["key"] in train_keys:
+                reasons.append("pre_dup_train_repeat")
             if row["key"] in kev_keys:
                 reasons.append("kev_phase1_repeat")
             if not reasons:
@@ -151,26 +200,34 @@ def select_rosters(rows, sweep2_train_keys, kev_keys, kev_starts):
 
 def prepare(args):
     from r1.c3 import arms_freeze as AF, dataset as D, p3_split
-    from r1.c3.analysis_guard import guard_table
     from r1.c3.features import features_hash
+    from r1.c3.gate_input_builder import repeat_key
     from r1.c3.train import sft_data
 
-    labels, receipt = AF.load_traindev(args.release_root, "sweep2", SWEEP2_RECEIPT)
+    release_root = _safe_path(args.release_root)
+    release_part = release_root / "sweep2" / "traindev"
+    # The existing release reader verifies receipt authority and held-out membership.
+    # Check aliases on its exact two inputs without routing the allowed label filename through _safe_path.
+    _safe_path(release_part / "RECEIPT.json")
+    partition = release_part / "label_block.traindev.jsonl"
+    if partition.resolve() != partition:
+        raise ValueError("the released train/dev partition may not be a symlink")
+    labels, receipt = AF.load_traindev(release_root, "sweep2", SWEEP2_RECEIPT)
     split = p3_split.assignment(p3_split.load_pinned(p3_split.pin_of_sha(receipt["split_sha256"])))
-    kev_keys, kev_starts = _exposure(args.kev_exposure, args.kev_exposure_sha256, split)
-    table_path = args.table / "proposals.jsonl"
-    AF.refuse_input_path(args.table, table_path)
-    guard_table(args.table, table_path)
-    if sha256(table_path) != receipt["inputs"]["proposals_sha256"]:
-        raise ValueError("expected the receipted Sweep 2 proposals table")
-    table = AF.load_table_rows(args.table)
+    kev_keys, kev_starts, kev_provenance = set(), set(), {}
+    for arm, paths in zip(KEV_SEALS, (args.kev_08b, args.kev_4b)):
+        keys, starts, kev_provenance[arm] = _kev_exposure(arm, *paths, split)
+        kev_keys.update(keys)
+        kev_starts.update(starts)
+    table = _table_rows(args.table, receipt["inputs"]["proposals_sha256"])
+    sweep1_table = _table_rows(args.sweep1_table, AF.SWEEP1_V3_PROPOSALS_SHA256)
     proposals = _indexed(table)
     rows = AF.training_rows("sweep2", table, labels, assign=split)
     train_keys = {row["key"] for row in rows if row["split"] == "train"}
+    train_keys.update(repeat_key(row) for row in sweep1_table if split[row["instance"]]["split"] == "train")
     train, dev, exclusions, overlap = select_rosters(rows, train_keys, kev_keys, kev_starts)
-    D.refuse_sealed(args.index)
-    if sha256(args.index) != receipt["integrity"]["completion"]["index_sha256"]:
-        raise ValueError("expected the audited Sweep 2 replay index")
+    captured_bytes(args.index, receipt["integrity"]["completion"]["index_sha256"])
+    _safe_path(args.paper_root)
     replay = D.sweep_replay_inputs(args.index, paper_root=args.paper_root)
     wanted = {row["proposal_id"] for row in train + dev}
     prompts = sft_data.sweep_prompts(replay, tokenizers=None, wanted=wanted)
@@ -197,7 +254,7 @@ def prepare(args):
     write_rows(out / "exclusions.jsonl", exclusions)
     (out / "manifest.json").write_bytes(json_bytes({
         "schema": "qwen4-kev-pilot/1", "release_receipt_sha256": SWEEP2_RECEIPT,
-        "kev_exposure_sha256": args.kev_exposure_sha256,
+        "kev_phase1": kev_provenance,
         "rows": {"train": len(train), "dev": len(dev)},
         "search_starts": {"train": len({r["instance"] for r in train}), "dev": len({r["instance"] for r in dev})},
         "dev_starts_also_present_in_kev_phase1": overlap,
@@ -309,34 +366,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     prep = commands.add_parser("prepare")
-    for flag in ("release-root", "table", "index", "paper-root", "kev-exposure", "out"):
+    for flag in ("release-root", "table", "sweep1-table", "index", "paper-root", "out"):
         prep.add_argument(f"--{flag}", required=True, type=Path)
-    prep.add_argument("--kev-exposure-sha256", required=True)
+    for arm in ("kev-08b", "kev-4b"):
+        prep.add_argument(f"--{arm}", required=True, type=Path, nargs=3, metavar=("SEAL_DIR", "PIN", "SFT_DATA"))
     scoring = commands.add_parser("score")
     scoring.add_argument("--roster", required=True, type=Path)
     scoring.add_argument("--roster-sha256", required=True)
-    scoring.add_argument("--qwen4", required=True, type=Path)
-    scoring.add_argument("--kev-08b", required=True, type=Path)
-    scoring.add_argument("--kev-4b", required=True, type=Path)
+    for arm in ("qwen4", "kev-08b", "kev-4b"):
+        scoring.add_argument(f"--{arm}", required=True, type=Path)
+        scoring.add_argument(f"--{arm}-sha256", required=True)
     scoring.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args)
         return
-    manifest = args.roster / "manifest.json"
-    if sha256(manifest) != args.roster_sha256:
-        raise ValueError("roster manifest sha256 does not match the frozen roster")
-    record = json.loads(manifest.read_bytes())
+    record = json.loads(captured_bytes(args.roster / "manifest.json", args.roster_sha256))
     if record["schema"] != "qwen4-kev-pilot/1" or record["release_receipt_sha256"] != SWEEP2_RECEIPT:
         raise ValueError("expected a roster from the receipted Sweep 2 release")
-    for name in ("train.targets.jsonl", "dev.targets.jsonl", "exclusions.jsonl"):
-        if sha256(args.roster / name) != record["files"][name]:
-            raise ValueError(f"{name} changed after roster freeze")
+    train = read_rows(args.roster / "train.targets.jsonl", record["files"]["train.targets.jsonl"])
+    dev = read_rows(args.roster / "dev.targets.jsonl", record["files"]["dev.targets.jsonl"])
+    captured_bytes(args.roster / "exclusions.jsonl", record["files"]["exclusions.jsonl"])
     files = (args.qwen4, args.kev_08b, args.kev_4b)
-    result = score(read_rows(args.roster / "train.targets.jsonl"), read_rows(args.roster / "dev.targets.jsonl"),
-                   {arm: read_rows(path) for arm, path in zip(ARMS, files)})
+    digests = (args.qwen4_sha256, args.kev_08b_sha256, args.kev_4b_sha256)
+    result = score(train, dev, {arm: read_rows(path, digest)
+                               for arm, path, digest in zip(ARMS, files, digests)})
     result["roster_sha256"] = args.roster_sha256
-    result["predictions_sha256"] = {arm: sha256(path) for arm, path in zip(ARMS, files)}
+    result["predictions_sha256"] = dict(zip(ARMS, digests))
     result["exclusions"] = record["exclusions"]
     result["dev_starts_also_present_in_kev_phase1"] = record["dev_starts_also_present_in_kev_phase1"]
     with args.out.open("xb") as out:
