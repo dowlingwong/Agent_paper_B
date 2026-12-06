@@ -732,11 +732,13 @@ def test_amendment_refuses_before_seals(world, monkeypatch, defect):
          note_path=note, on_main=on_main, read_main=docs.get, lock=lock_for(world, "traindev"), git=node_git())
 
 
-def test_amended_readings_assembly_integrity_and_consumers(world, monkeypatch):
+def test_amended_readings_assembly_integrity_and_consumers(monkeypatch, request):
     from r1.c3 import analysis_guard, dataset, features, gate_input_builder, labels as LB, offline_eval
     from r1.c3.train import p4_phase2, serialize_t1, sft_data
 
-    monkeypatch.setenv("COPYFILE_DISABLE", "1")  # suppress BSD tar AppleDouble in the synthetic seal
+    # Set this before the fixture replaces os.environ with a private mapping for job simulation.
+    monkeypatch.setenv("COPYFILE_DISABLE", "1")
+    world = request.getfixturevalue("world")
     s = world["spec"]
     table, ev, (note, on_main) = assemble_world(world, Engine(s, campaign_divergent=(10,)), choice="refuse")
     assert s["key_values"]["t1_table_readings"]["campaign_divergent_delta_hat"] == "refuse"
