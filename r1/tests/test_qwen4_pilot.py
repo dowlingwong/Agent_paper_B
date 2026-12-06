@@ -139,3 +139,58 @@ def test_sealed_phase1_exposure_follows_chosen_seed_and_refuses_shrunk_rows(tmp_
     P.write_rows(rows, [train])
     with pytest.raises(ValueError, match="SHA-256"):
         P._kev_exposure(arm, root, pin, root, assign)
+
+
+def test_prepare_and_score_cli_contract_on_synthetic_release(tmp_path_factory, monkeypatch):
+    from pathlib import Path
+    import sys
+
+    from r1.c3 import arms_freeze as AF, dataset as D, p3_split
+    from r1.c3.train import sft_data
+
+    root = tmp_path_factory.mktemp("qwen-roster")
+    index = root / "index.json"
+    index.write_text("{}")
+    run_rows = [
+        {"proposal_id": "train", "node": "digits_mlp", "instance": "a", "split": "train", "label_kind": "audit",
+         "soft": np.array(LOW), "features": {}, "key": "digits_mlp|a|x", "sigma_node": 1.0, "sigma_cmp": 1.0,
+         "delta_hat": -1.0},
+        {"proposal_id": "dev", "node": "digits_mlp", "instance": "b", "split": "dev", "label_kind": "audit",
+         "soft": np.array(HIGH), "features": {}, "key": "digits_mlp|a|y", "sigma_node": 1.0, "sigma_cmp": 1.0,
+         "delta_hat": 1.0},
+    ]
+    receipt = {"split_sha256": "fixture", "inputs": {"proposals_sha256": "fixture"},
+               "integrity": {"completion": {"index_sha256": P.sha256(index)}}}
+    monkeypatch.setattr(AF, "load_traindev", lambda *args: ([], receipt))
+    monkeypatch.setattr(AF, "training_rows", lambda *args, **kwargs: run_rows)
+    monkeypatch.setattr(p3_split, "pin_of_sha", lambda digest: digest)
+    monkeypatch.setattr(p3_split, "load_pinned", lambda pin: {})
+    monkeypatch.setattr(p3_split, "assignment", lambda split: {})
+    monkeypatch.setattr(D, "sweep_replay_inputs", lambda *args, **kwargs: {})
+    monkeypatch.setattr(P, "_kev_exposure", lambda *args: (set(), set(), {}))
+    monkeypatch.setattr(P, "_table_rows", lambda path, digest: run_rows if path.name == "sweep2-table" else [])
+    common = DecisionPrompt("past trials", "current edit")
+    monkeypatch.setattr(sft_data, "sweep_prompts", lambda *args, **kwargs: {r["proposal_id"]: (common, {}) for r in run_rows})
+    roster = root / "roster"
+    monkeypatch.setattr(sys, "argv", list(map(str, [
+        "pilot", "prepare", "--release-root", root, "--paper-root", root, "--index", index,
+        "--table", root / "sweep2-table", "--sweep1-table", root / "sweep1-table",
+        "--kev-08b", root, root, root, "--kev-4b", root, root, root, "--out", roster,
+    ])))
+    P.main()
+    prompt = P.read_rows(roster / "dev.inputs.jsonl")[0]
+    assert set(prompt) == {"proposal_id", "node", "instance", "prompt"}
+    assert "delta_hat" not in repr(prompt)
+    report = root / "score.json"
+    args = ["pilot", "score", "--roster", roster, "--roster-sha256", P.sha256(roster / "manifest.json"),
+            "--out", report]
+    for arm in ("qwen4", "kev-08b", "kev-4b"):
+        predictions = root / f"{arm}.jsonl"
+        P.write_rows(predictions, [{"proposal_id": "dev", "probabilities": HIGH}])
+        args += [f"--{arm}", predictions, f"--{arm}-sha256", P.sha256(predictions)]
+    monkeypatch.setattr(sys, "argv", list(map(str, args)))
+    P.main()
+    assert json.loads(report.read_bytes())["common_rows"] == 1
+    Path(predictions).write_text("{}")
+    with pytest.raises(ValueError, match="SHA-256"):
+        P.main()
