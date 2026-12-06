@@ -41,7 +41,9 @@ stops on the empty autoresearch suite under R1-BX-D8-CONFIRM-V31. Keep the two c
 The post-freeze test or evaluation release and D.3b launch each require their own authorization.
 
 The provisional price is **203.25 step GPU-hours** and **254.07 held device-hours** with the 25% planning
-allowance. Propose **255 held device-hours** as the reporting threshold under R1-NO-TIMEOUT. Report actual
+allowance. Propose **255 held device-hours** as the reporting threshold under R1-NO-TIMEOUT. The reviewed launcher
+hard-codes the 255 threshold and run ID `trackp-p4-p2-a5-20261206-a`. Changing either requires
+a new launcher review. Report actual
 step GPU-hours, actual leased device-hours, and observed other-process count and memory separately by
 attempt. Fit and timing estimates use phase-1 measurements. The 896-token upper bound is inferred from
 serialization limits. Peak memory and throughput at the full length remain to be measured. Reprice the
@@ -52,6 +54,8 @@ The launch wrapper additionally checks those published bytes. The bound receipt 
 [final Ada preflight][preflight]. Its 14-case guard matrix is documented in the [independent review][review].
 
 Append the following row under a dated author decision in PLAN §10 after signature and publication.
+Replace the date and note hash placeholders and keep the decision cell's wording and punctuation exact.
+Record the author's quote in the dated heading or surrounding prose.
 
 ```text
 | R1-P4-PHASE2-A5-LAUNCH | Use the signed P.4 phase-2 authorization `docs/r1/authorizations/trackp_p4_phase2_YYYYMMDD.md` (sha256 `<approved-note-sha256>`). |
