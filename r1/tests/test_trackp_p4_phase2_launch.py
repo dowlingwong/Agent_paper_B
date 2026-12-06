@@ -168,14 +168,19 @@ def test_authorize_binds_published_note_and_threshold(tmp_path, monkeypatch):
     readings_sha = launch.digest((publisher / launch.READINGS).read_bytes())
     spec_path = publisher / launch.SPEC_PATH
     spec_path.parent.mkdir(parents=True)
-    spec_path.write_text(json.dumps({
+    spec_fields = {
         "schema": "trackp_p4_phase2_launch/v1", "launcher_commit": parent,
         "paper_commit": caller_pin, "run_id": launch.RUN_ID, "harness_commit": launch.HARNESS,
         "data_spec_sha256": data_sha, "preflight_sha256": preflight_sha,
         "readings_sha256": readings_sha, "host_config_sha256": "a" * 64, "sft_config_sha256": "b" * 64,
         "stage_reporting_threshold_gpu_hours": 255,
-    }))
+    }
+    spec_path.write_text(json.dumps(spec_fields))
     spec, spec_sha = launch.launch_spec(spec_path)
+    bad_spec = root / "wrong-threshold.json"
+    bad_spec.write_text(json.dumps({**spec_fields, "stage_reporting_threshold_gpu_hours": 254}))
+    with pytest.raises(launch.LaunchStop, match="launch spec differs from the reviewed phase-2 schema or scope"):
+        launch.launch_spec(bad_spec)
     signed = commit("Sign only the synthetic spec", "-S")
     git(root, "clone", str(publisher), str(launch_checkout))
     monkeypatch.setattr(launch, "LAUNCH_ROOT", launch_checkout)
