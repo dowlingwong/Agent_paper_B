@@ -15,7 +15,7 @@ The remote signer availability is pending a check by the holder.
 - **Parent** `5951ab04013f508d453c6cc114a1b157a2f093bd` is published. Add only
   `r1/scripts/htcondor/trackp_p4/p4_phase2_spec_20261206.json` using the exact candidate bytes from
   `623d34c703088bec6d92d233f013de16d3954d9d:docs/r1/proposals/trackp_p4_phase2_20261206/LAUNCH_SPEC.json`.
-  Candidate Git blob `06dd480d3d28e33773ac95f786cb15091f72c6c6`; SHA-256
+  Candidate Git blob `06dd480d3d28e33773ac95f786cb15091f72c6c6` and SHA-256
   `184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac`.
 - **Verify and return.** Use signer identity `p4-phase1@r1.local` and unchanged
   `docs/r1/keys/allowed_signers`. Expected ED25519 fingerprint
@@ -29,5 +29,5 @@ The remote signer availability is pending a check by the holder.
   `d65dd7240cd7bd7032a296a794eafaef41f87f19`. There is no signed phase-2 branch tip yet.
   The Local authorization test and note minors proceed independently.
 - **Decided alone.** Routed only the project signature to its documented holder. This is Git-only
-  work; P.4 run ID `trackp-p4-p2-a5-20261206-a) remains pending stage approval. The existing
-  Ada scope `qwen4-exp3-r2-pilot-20261206.scope) belongs to Exp 3, 6/16 in Compute's last report.
+  work. P.4 run ID `trackp-p4-p2-a5-20261206-a` remains pending stage approval. The existing
+  Ada scope `qwen4-exp3-r2-pilot-20261206.scope` belongs to Exp 3, 6/16 in Compute's last report.
