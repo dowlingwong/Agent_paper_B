@@ -25,8 +25,8 @@
 
 ## Deliverable
 
-Branch **`compute-20261206-10-p4p2-final-preflight`** @ **`b3b9b610623a67db978b392562a87d8b2f898a6d`**
-(pushed without force). Record:
+Branch **`compute-20261206-10-p4p2-final-preflight`** @ **`71fd1f1a800cfd8938447bdd60ad3555a81346ea`**
+(pushed without force; `b3b9b610` carries the record, `71fd1f1a` attaches the exact 14-case driver). Record:
 `docs/r1/reports/p4_phase2_final_preflight_20261206/RECORD.md` + sealed captures.
 
 | Artefact | SHA-256 |
