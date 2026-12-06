@@ -17,7 +17,9 @@
   accept, additions-only PLAN append accept, metadata-only synthetic probe accept, and eleven refusals
   (changed pinned PLAN line, classification, freeze, split, source label tree entry, failed fetch,
   checkout mismatch, changed receipt bytes, wrong stage, wrong outputs, evidence before the signed
-  launch row). Every refusal was for its asserted reason.
+  launch row). At run time every refusal reason was asserted except `evidence_unsigned_launch`, whose
+  reason is in the captured stderr; the committed driver now asserts that needle too (m2, Addendum;
+  the matrix was not rerun).
 - **Capacity.** Combined serialised prompt is bounded at `MAX_TOKENS = 1024` less
   `FRAMING_RESERVE = 128`, i.e. 896 prompt tokens per example under every pool tokenizer. The phase-1
   timing record measured on this card gives 1.164/1.172 s per step (0.8B) and 5.584/5.801 s (4B) with
@@ -42,7 +44,7 @@ published main at the call was `5f69f8fc2`.
 | `published_main` | `5f69f8fc2a9bff5be72bddfc3577c44440f563b5` |
 | `tracking_main` | `282b85745cf33c79e43d7fd505de0ec7ae799535` |
 | `pinned_plan_sha256` / `published_plan_sha256` | `882fda6798af8176f538f68554d29b0144d6a8525b6d090b86eae56749cd2fae` / same |
-| `opened_label_files` | `0` |
+| `opened_label_files` | `0` (a literal emitted by `preflight()`, not a counter; the label-free claim rests on the code path and the staged inputs, see Addendum m1) |
 | `t1_release_published` / `t1_release_committed` | `true` / `true` |
 | receipt probes `sweep1`,`sweep2`,`g5` | `f06e37a9…`/`6a6327a3…`, `de95b218…`/`7487b627…`, `aa65bceb…`/`08db6e05…` |
 | tail amendment `edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d` | present in `protected_sha256` |
@@ -129,8 +131,10 @@ new synthetic model probe, because the card allows existing metadata and no trai
 
 1. Independent Tier-E review of this record, the final receipt and the 14-case matrix.
 2. On acceptance, the coordinator records `phase2_second_guard_preflight_sha256 =
-   b0e87eb7904f314281233be878f2a1ec242e8148d4ac14be8f453f69d18075df` (and the guard receipt) in the
-   phase-2 authorization, then brings the priced stage note to the author.
+   b0e87eb7904f314281233be878f2a1ec242e8148d4ac14be8f453f69d18075df` in the phase-2
+   authorization. Cite the guard matrix only in prose (`captures/final-guard-20261206/preflight_record.json`
+   `700a8de2…` or `SHA256SUMS.txt` `c2106d53…`); the guard receipt `e2c5fd4c…` must not replace this value
+   or be added as a second receipt key. Then bring the priced stage note to the author.
 3. No formal data build or training is authorized by this record.
 
 ## Attempt history
@@ -139,3 +143,52 @@ new synthetic model probe, because the card allows existing metadata and no trai
 |---|---|---|
 | final preflight | `p4p2-final-preflight-20261206` | PASS, exit 0, 18:01-18:03Z; prior round ended at the 20-minute CLI limit before recording `submitted` |
 | guard matrix | `p4p2-final-guard-20261206` | PASS 14/14, exit 0, 46.8 s, 18:09-18:11Z |
+
+## Addendum (post-review m1–m3; evidence only, no rerun)
+
+The independent review (`docs/r1/reviews/P4_PHASE2_FINAL_PREFLIGHT_REVIEW_20261206.md`,
+ACCEPTED WITH MINORS @ `71fd1f1a`) asked for three closings. This addendum supplies them;
+the bound receipt `b0e87eb7…` and the 14-case matrix result are unchanged.
+
+### m1 — the bound run's own execution evidence (committed)
+
+The final-preflight session exited after completion, so the shell wrapper was not retained.
+The command below is reconstructed from `guard_driver.py` `Preflight.preflight_cmd()` and
+is consistent with the captured stdout JSON (`b0e87eb7…`), the 0-byte stderr and
+`status.txt` `EXIT=0`; it is labelled reconstructed, not asserted byte-for-byte.
+
+| Evidence | Committed at | Size | SHA-256 |
+|---|---|---:|---|
+| `final-preflight.stderr` | `captures/final-20261206/final-preflight.stderr` | 0 B | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `status.txt` | `captures/final-20261206/status.txt` | 7 B | `418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b` |
+| reconstructed command | `captures/final-20261206/COMMAND.txt` | — | `2b9274d8c83736f3bca77aac85464fcd496c4cbee762ba3ef5e0c8c6b82a11f0` |
+| staging listing (names and sizes only) | `captures/final-20261206/staged-inputs.txt` | 164 B | `9f05def3d1f804e1f1b5a590ad07ef8da4e40ea744ada8df2c9abb35bf91c0b9` |
+| Ada paths of the spec, receipt, checkout, runtime, harness, lock and guard | `captures/final-20261206/PATHS.txt` | — | `46240cdb86e31fdfd016dad7ad386105d3d664f08c07b6b0b01da2fcea7b2030` |
+
+The staging area held only the three `traindev/RECEIPT.json` files (6,532 / 2,684 / 2,720
+bytes) — no partition body. `opened_label_files: 0` is a literal emitted by
+`preflight()`, not a counter; the label-free claim rests on the reviewed code path (which
+opens only specs, the three receipt metadata files, git objects of the 12 authorities,
+PLAN and `gate.py`) and on this staging listing, not on that field.
+
+### m2 — `evidence_unsigned_launch` now asserts its reason (record only, not rerun)
+
+The run used driver `guard_driver.used.py` (`91bf3cb6…`), preserved byte-identical. The
+committed `guard_driver.py` (`68a09e0a…`) differs only by: the task id/docstring header,
+`preflight_final.py` in the usage line, the needle
+`exact signed P.4 phase-2 launch row is missing` for `evidence_unsigned_launch`, and the
+stale "before the T1 refusal" comment. The captured stderr already contains exactly that
+reason; the matrix was **not** rerun (record-only closing, no new evidence claim), so the
+14-case result continues to rest on the run-time driver and its captures.
+
+### m3 — driver and guard-matrix citations
+
+| Object | SHA-256 |
+|---|---|
+| exact run driver, preserved as `guard_driver.used.py` | `91bf3cb6d3eedd53cb5fb62f0443bc41649cffd6a11b00330038cae69ff9883a` |
+| committed driver with the m2 needle | `68a09e0ae73bfeb861d44d96addf4088d7ccf967a0f9d46b6642ae97f23ab6bc` |
+| guard `preflight_record.json` | `700a8de2e861355f95b6868cabe9ee3fc7bc28df194c3362ab3583c1db92f054` |
+| guard `SHA256SUMS.txt` (70 files, 70/70 OK) | `c2106d535aa8bcb7a557489f856a35a59614bc4f8ffbe3ed5772e57205f1ae1f` |
+
+The record manifest was regenerated after these additions; it covers every committed file
+except itself. The guard capture seal `SHA256SUMS.txt` is untouched at 70/70.

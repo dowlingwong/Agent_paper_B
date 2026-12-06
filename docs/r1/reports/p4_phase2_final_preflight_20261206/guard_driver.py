@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P.4 phase-2 early label-free preflight and guard matrix (compute/20261130-16).
+"""P.4 phase-2 label-free preflight and guard matrix (compute/20261206-10).
 
 Runs the formal ``r1.c3.train.p4_phase2 sft-data`` entry point in ``--preflight``
 mode on a leased RTX 6000 Ada card, on a clean checkout of published ``CODE``.
@@ -15,7 +15,7 @@ driver records host, GPU, lease, runtime, per-case rc/stdout/stderr and hashes.
 
 Run on Ada as ``zli538`` under tmux:
 
-    python3 preflight.py --code <published-main-sha> --cap <fresh-cap-dir> \
+    python3 preflight_final.py --code <published-main-sha> --cap <fresh-cap-dir> \
         --python /data1/zli538/paperb_p4_20261127/venv/bin/python \
         --harness /data1/zli538/paperb_p4_20261127/harness \
         --gpu-index 2 --gpu-uuid GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
@@ -546,9 +546,9 @@ class Preflight:
         absent = self.cap / "cases" / "evidence_unsigned_launch" / "out_absent"
         got = self.call("evidence_unsigned_launch", self.real, evidence_spec, evidence=True,
                         out=absent, receipt=self.cap / "cases" / "published_origin" / "receipt.json")
-        self.expect(got, 2, "")
+        self.expect(got, 2, "exact signed P.4 phase-2 launch row is missing")
         if absent.exists():
-            raise SystemExit("STOP: evidence command created its output before the T1 refusal")
+            raise SystemExit("STOP: evidence command created its output before the signed phase-2 launch row")
         print("REFUSED evidence_unsigned_launch (no output created)", flush=True)
 
         # 7. Verdict and captures.

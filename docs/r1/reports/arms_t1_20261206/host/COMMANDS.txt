@@ -1,0 +1,1 @@
+Command file for compute/20261206-09. See run_fits.sh for the exact executed commands.

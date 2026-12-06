@@ -1,0 +1,3 @@
+      6532  inputs/release/g5/traindev/RECEIPT.json
+      2684  inputs/release/sweep1/traindev/RECEIPT.json
+      2720  inputs/release/sweep2/traindev/RECEIPT.json

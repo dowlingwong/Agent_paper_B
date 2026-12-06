@@ -1,0 +1,17 @@
+# compute/20261206-10 final label-free preflight -- reconstructed command.
+#
+# The shell wrapper was not retained after the tmux session exited. This line is
+# reconstructed from guard_driver.py Preflight.preflight_cmd() and the captured
+# stdout/stderr: stdout -> final-preflight.json (sha b0e87eb7...), stderr -> the
+# 0-byte final-preflight.stderr, and the wrapper wrote status.txt "EXIT=0".
+#
+# working directory: /data1/zli538/paperb_p4_phase2_20261206/paper  (HEAD a951e25c)
+env -u PYTHONPATH AR_HARNESS_ROOT=/data1/zli538/paperb_p4_20261127/harness \
+  CUDA_VISIBLE_DEVICES=GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154 \
+  PYTHONDONTWRITEBYTECODE=1 \
+  taskset -c 0-7 /data1/zli538/paperb_p4_20261127/venv/bin/python -B \
+  -m r1.c3.train.p4_phase2 sft-data \
+  --spec /data1/zli538/paperb_p4_phase2_20261206/DATA_SPEC.json --preflight \
+  > /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json \
+  2> /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.stderr
+# then: printf 'EXIT=%s\n' "$?" > .../captures/final-20261206/status.txt
