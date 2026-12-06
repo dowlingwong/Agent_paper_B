@@ -1,0 +1,13 @@
+{
+  "data_spec_sha256": "a978eb5efeb3e432b2ab1885f558cc26d1a90f95d385a6308fdf42d49c8f1cfb",
+  "harness_commit": "897d83c8efa364ec2fdd37288241cc42e01d7274",
+  "host_config_sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+  "launcher_commit": "5951ab04013f508d453c6cc114a1b157a2f093bd",
+  "paper_commit": "a951e25c430c5626786829f87417dbf76c32fe60",
+  "preflight_sha256": "b0e87eb7904f314281233be878f2a1ec242e8148d4ac14be8f453f69d18075df",
+  "readings_sha256": "6c7c215694fa2a40a9571b99862ac1ee4e8634e9c8663118d623b83f3ad0ebd8",
+  "run_id": "trackp-p4-p2-a5-20261206-a",
+  "schema": "trackp_p4_phase2_launch/v1",
+  "sft_config_sha256": "093fffd71c9fa8b99a47a9a7bef908f6c66ff2c1e77663213ea15d0ef0f9f118",
+  "stage_reporting_threshold_gpu_hours": 255
+}

@@ -74,6 +74,152 @@ def test_commit_verification_rejects_unsigned_and_extra_files(tmp_path):
         launch.verify_signed_checkout(repo, {"launcher_commit": parent}, sha, git("rev-parse", "HEAD"))
 
 
+def test_authorize_binds_published_note_and_threshold(tmp_path, monkeypatch):
+    from r1.c3.train import p4_phase2 as data
+
+    if not shutil.which("ssh-keygen"):
+        pytest.skip("OpenSSH is unavailable")
+
+    root = tmp_path.resolve()
+    publisher, caller, launch_checkout = (root / name for name in ("publication", "caller", "launch"))
+    publisher.mkdir()
+
+    def git(root, *args):
+        return launch.git(root, *args).decode().strip()
+
+    def commit(message, *options):
+        git(publisher, "add", ".")
+        git(publisher, "commit", *options, "-m", message)
+        return git(publisher, "rev-parse", "HEAD")
+
+    note_path = "docs/r1/authorizations/trackp_p4_phase2_20261206.md"
+    plan = publisher / "docs/r1/PLAN.md"
+    plan.parent.mkdir(parents=True)
+    pinned_plan = (
+        "## 10. Open decisions\n\n### 6 December 2026 — Train/dev release (author)\n\n"
+        "| ID | Decision |\n| --- | --- |\n"
+        "| R1-T1-LABELS-UNSEAL | Synthetic train/dev release |\n"
+    )
+    plan.write_text(pinned_plan)
+    tail_path = data.release.G5_TAILS_AMENDMENT_PATH
+    (publisher / tail_path).parent.mkdir(parents=True, exist_ok=True)
+    (publisher / tail_path).write_text("Synthetic tail-law amendment\n")
+    (publisher / launch.READINGS).write_text("Synthetic readings amendment\n")
+    label_marker = "synthetic-source-marker.json"
+    (publisher / label_marker).write_text("{}\n")
+    key = root / "synthetic-project-key"
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+    signers = publisher / launch.SIGNERS
+    signers.parent.mkdir(parents=True)
+    signers.write_text("synthetic-p4 " + key.with_suffix(".pub").read_text())
+
+    git(publisher, "init", "-b", "main")
+    git(publisher, "config", "user.name", "Phase 2 fixture")
+    git(publisher, "config", "user.email", "p4@example.invalid")
+    git(publisher, "config", "commit.gpgsign", "false")
+    git(publisher, "config", "gpg.format", "ssh")
+    git(publisher, "config", "user.signingkey", str(key))
+    caller_pin = commit("Pin synthetic caller authority")
+    git(root, "clone", str(publisher), str(caller))
+    monkeypatch.setattr(launch, "CALLER", caller_pin)
+    monkeypatch.setattr(data, "AUTHORITY", ("docs/r1/PLAN.md",))
+    monkeypatch.setattr(data.D, "P4_SOURCE_LABEL_BLOCK", label_marker)
+    monkeypatch.setattr(data.D, "P4_SOURCE_LABEL_BLOB", git(publisher, "rev-parse", f"HEAD:{label_marker}"))
+    # These earlier release prerequisites have their own tests. The note, receipt,
+    # live publication, project signature and launcher binding checks are real.
+    monkeypatch.setattr(data, "require_d8_confirmation", lambda: None)
+    monkeypatch.setattr(data.release, "release_row", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(data.release, "split_v2_amendment", lambda *_: None)
+    real_git = data._git
+
+    def fixture_origin(checkout, *args):
+        # Keep the transport local while satisfying the production origin-name guard.
+        if args == ("remote", "get-url", "origin"):
+            return b"https://github.com/dowlingwong/Agent_paper_B.git\n"
+        return real_git(checkout, *args)
+
+    monkeypatch.setattr(data, "_git", fixture_origin)
+    data_pin = publisher / launch.DATA_SPEC
+    data_pin.parent.mkdir(parents=True, exist_ok=True)
+    sources = {}
+    for name in data.SOURCES:
+        files = ("proposals.jsonl", "build.json") if name == "g5" else ("proposals.jsonl", "build.json", "configs.json")
+        sources[name] = {
+            "table": str(root / "tables" / name), "release_root": str(root / "releases"),
+            "table_sha256": dict.fromkeys(files, "a" * 64), "receipt_sha256": "b" * 64,
+        }
+    sources["sweep2"].update(index=str(root / "index.json"), index_sha256="c" * 64)
+    fixture_data = {"schema": data.SPEC_SCHEMA, "paper_commit": caller_pin, "sources": sources}
+    data_pin.write_text(json.dumps(fixture_data))
+    data_sha = launch.digest(data_pin.read_bytes())
+    parent = commit("Pin the fixture launcher data spec")
+
+    preflight = root / "preflight.json"
+    receipt = {
+        **data._authority(caller, caller_pin), "schema": data.PREFLIGHT_SCHEMA,
+        "label": "ENGINEERING_ONLY", "spec_sha256": data_sha, "opened_label_files": 0,
+        "metadata_receipt_probes": {
+            name: {"receipt_sha256": source["receipt_sha256"]}
+            for name, source in fixture_data["sources"].items()
+        },
+    }
+    preflight.write_text(json.dumps(receipt))
+    preflight_sha = launch.digest(preflight.read_bytes())
+    readings_sha = launch.digest((publisher / launch.READINGS).read_bytes())
+    spec_path = publisher / launch.SPEC_PATH
+    spec_path.parent.mkdir(parents=True)
+    spec_fields = {
+        "schema": "trackp_p4_phase2_launch/v1", "launcher_commit": parent,
+        "paper_commit": caller_pin, "run_id": launch.RUN_ID, "harness_commit": launch.HARNESS,
+        "data_spec_sha256": data_sha, "preflight_sha256": preflight_sha,
+        "readings_sha256": readings_sha, "host_config_sha256": "a" * 64, "sft_config_sha256": "b" * 64,
+        "stage_reporting_threshold_gpu_hours": 255,
+    }
+    spec_path.write_text(json.dumps(spec_fields))
+    spec, spec_sha = launch.launch_spec(spec_path)
+    bad_spec = root / "wrong-threshold.json"
+    bad_spec.write_text(json.dumps({**spec_fields, "stage_reporting_threshold_gpu_hours": 254}))
+    with pytest.raises(launch.LaunchStop, match="launch spec differs from the reviewed phase-2 schema or scope"):
+        launch.launch_spec(bad_spec)
+    signed = commit("Sign only the synthetic spec", "-S")
+    git(root, "clone", str(publisher), str(launch_checkout))
+    monkeypatch.setattr(launch, "LAUNCH_ROOT", launch_checkout)
+    args = SimpleNamespace(caller=caller, preflight=preflight)
+
+    def publish_note(threshold, *, bind_note):
+        note = publisher / note_path
+        note.write_text(
+            "Synthetic stage note\n\n```text\napproved: true\nphase: 2\nsigned_by: fixture\n"
+            f"paper_commit: {caller_pin}\ndata_spec_sha256: {data_sha}\n"
+            f"T1_train_dev_receipt_sha256: {fixture_data['sources']['g5']['receipt_sha256']}\n"
+            f"phase2_second_guard_preflight_sha256: {preflight_sha}\n"
+            f"g5_readings_amendment_sha256: {readings_sha}\nproject_signed_launch_commit: {signed}\n"
+            f"spec_sha256: {spec_sha}\nrun_id: {launch.RUN_ID}\n"
+            f"stage_reporting_threshold_gpu_hours: {threshold}\n```\n"
+        )
+        if bind_note:
+            note_sha = launch.digest(note.read_bytes())
+            plan.write_text(
+                pinned_plan + "\n### 6 December 2026 — P.4 phase 2 (author)\n\n"
+                "| ID | Decision |\n| --- | --- |\n"
+                f"| R1-P4-PHASE2-A5-LAUNCH | Use the signed P.4 phase-2 authorization `{note_path}` "
+                f"(sha256 `{note_sha}`). |\n"
+            )
+        return commit(f"Publish fixture with threshold {threshold}")
+
+    published = publish_note(255, bind_note=True)
+    assert launch.authorize(args, spec, spec_sha) == (
+        fixture_data, {"spec_sha256": spec_sha, "project_signed_launch_commit": signed,
+                       "published_main": published}
+    )
+    publish_note(254, bind_note=False)
+    with pytest.raises(data.Phase2Error, match="published phase-2 note does not bind"):
+        launch.authorize(args, spec, spec_sha)
+    publish_note(254, bind_note=True)
+    with pytest.raises(launch.LaunchStop, match="signed note differs from the exact launch binding"):
+        launch.authorize(args, spec, spec_sha)
+
+
 def install_build(root, built, variant):
     source, manifest, _, rows = built(variant)
     group = root / variant
