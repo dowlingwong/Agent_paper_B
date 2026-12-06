@@ -10,7 +10,7 @@ Task `compute/20261206-03` and `compute/20261206-04` (scoring handoffs `local/20
   `deepthought` with the released Sweep 2 train/dev roster; exit 0, 0 GPU-hours.
 - **Exp 1 primary three-model intersection: 124/181 dev rows, 21 search starts.** Pooled RPS
   `qwen4 − kev-0.8b = −0.013057` (95 % start-bootstrap CI `[−0.021860, −0.001562]`) and
-  `qwen4 − kev-4b = −0.000512` (`[−0.004351, 0.003868]`); both Kev arms beat train mean on the same rows.
+  `qwen4 − kev-4b = −0.000512` (`[−0.004351, 0.003868]`). Train mean has the **lowest RPS** of the four arms on these rows: `qwen4 − train_mean = +0.004854` and both Kev arms are worse (`kev-0.8b − train_mean = +0.017912`, `kev-4b − train_mean = +0.005366`).
 - **Exp 1 full-roster Kev sensitivity: 181/181 rows.** `kev-0.8b − kev-4b = +0.012616`
   (`[0.006928, 0.018073]`); `kev-4b − train_mean = +0.002732` (`[0.000179, 0.005268]`).
 - **Exp 2 paired distillation: 181/181 rows, three seeds.** Mean seed difference
@@ -69,7 +69,10 @@ The 124-row comparison is therefore teacher-selected; the full-roster check belo
 | kev-0.8b − train_mean | +0.015347 | [0.008183, 0.021755] | +0.012306 | [0.007314, 0.017666] |
 | kev-4b − train_mean | +0.002732 | [0.000179, 0.005268] | +0.001889 | [−0.000564, 0.004059] |
 
-`dev_starts_also_present_in_kev_phase1_count = 21`; the IDs remain private.
+`dev_starts_also_present_in_kev_phase1_count = 21`: **all 21 dev search starts also occur in the Kev Phase 1
+fit/selection exposure**. The roster manifest excludes the exact overlapping proposal keys, but the
+start-level exposure remains; the 124-row primary is conditional on Qwen4's task-dependent valid
+coverage and on this exposure control, not a fresh-start estimate. The IDs remain private.
 
 ## Exp 2 — paired distillation
 
