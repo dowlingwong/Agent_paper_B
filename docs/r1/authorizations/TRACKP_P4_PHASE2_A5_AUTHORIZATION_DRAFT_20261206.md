@@ -19,16 +19,17 @@ split_sha256: 4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a
 g5_tail_amendment_sha256: edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d
 g5_readings_amendment_sha256: 6c7c215694fa2a40a9571b99862ac1ee4e8634e9c8663118d623b83f3ad0ebd8
 phase2_second_guard_preflight_sha256: b0e87eb7904f314281233be878f2a1ec242e8148d4ac14be8f453f69d18075df
-project_signed_launch_commit: <pending verified project-signed one-file commit>
+project_signed_launch_commit: 4b79adc34be97353213ea36217c6b3340f44c43f
 spec_sha256: 184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac
 run_id: trackp-p4-p2-a5-20261206-a
 stage_reporting_threshold_gpu_hours: 255
 signed_by: <pending author>
 ```
 
-The project signing commit adds the exact [launch spec][spec] as its only file on parent
-`5951ab04013f508d453c6cc114a1b157a2f093bd`. The coordinator confirms the signer route, verifies that commit
-and its parent, and substitutes the real signed SHA before the author decides. The data caller stays at
+The verified project-signed commit adds the exact [launch spec][spec] as its only file on parent
+`5951ab04013f508d453c6cc114a1b157a2f093bd`. Its Git signature verifies against the committed project
+signers as `r1-p4-phase1-20261128` with fingerprint
+`SHA256:4Pw8bY6TGiiEhO0dik670Cj8p0JRCSAgqmiACRKbiA8`. The data caller stays at
 `a951e25c430c5626786829f87417dbf76c32fe60`. A change to that caller requires a new data spec and final preflight.
 
 The [costed roster][grid] has 72 full-population grid fits, 324 nonempty fold grid fits and 72 learning
