@@ -231,7 +231,10 @@ def world(tmp_path, monkeypatch):
     fields = g1b_copy(repo, "docs/r1/reports/g5_rel_t1_g1b_x/seven", G.SUMMARY_SCHEMA, "g1b-tasl-20261121-b", [NODE])
     rel = fields["copy"]
     s["noise_floor"]["seven"].update(fields)
+    # Keep Git authority inside the fixture, including when TMPDIR is inside a real checkout.
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
     monkeypatch.setattr(S, "REPO_ROOT", repo)
+    monkeypatch.setattr(G, "REPO_ROOT", repo)
     sp = tmp_path / "g5_spec.json"
     sp.write_text(json.dumps(s))
     monkeypatch.setattr(os.path, "expanduser", lambda p: str(tmp_path / "home" / p.lstrip("~/")))
@@ -692,21 +695,22 @@ def signed_readings(world, note):
     raw = (f"# T1 G.5 campaign-divergent reading amendment\n\n```\n"
            f"approved: true\nsigned_by: author\nrun_id: {world['spec']['run_id']}\n"
            f"spec_sha256: {G.L._sha_file(world['sp'])}\nnote_sha256: {G.L._sha_file(note)}\n"
-           "campaign_divergent_delta_hat: neg_inf\n```\n").encode()
+           f"campaign_divergent_delta_hat: neg_inf\n{A.READINGS_WIRE_LINE}\n```\n").encode()
     return raw
 
 
 def readings_authority(raw, *, digest=None, copies=1):
-    cell = f"| {A.READINGS_ROW} | {A.READINGS_CELL}`{digest or A._sha(raw)}`. |\n"
+    cell = f"| {A.READINGS_ROW} | {A.READINGS_CELL}`{digest or A._sha(raw)}`.{A.READINGS_CELL_END} |\n"
     return {"docs/r1/PLAN.md": (
         "## 10. Open decisions\n\n### 6 December 2026 (a) — synthetic (author)\n\n"
         "| ID | Decision |\n|---|---|\n" + cell * copies).encode(), A.READINGS_AMENDMENT: raw}
 
 
 @pytest.mark.parametrize("defect", ["missing", "duplicate_row", "unsigned", "duplicate_field",
-                                    "wrong_run", "wrong_spec", "wrong_note", "edited", "no_author_row"])
+                                    "wrong_run", "wrong_spec", "wrong_note", "edited", "no_author_row",
+                                    "no_note", "non_refuse"])
 def test_amendment_refuses_before_seals(world, monkeypatch, defect):
-    note, on_main = sign_note(world, "refuse")
+    note, on_main = sign_note(world, "leave_out" if defect == "non_refuse" else "refuse")
     raw = signed_readings(world, note)
     changes = {
         "unsigned": (b"approved: true", b"approved: false"),
@@ -729,7 +733,34 @@ def test_amendment_refuses_before_seals(world, monkeypatch, defect):
 
     monkeypatch.setattr(A, "_derive_runs", unexpected_seal)
     stop("readings amendment", A.assemble, world["sp"], "traindev", world["tmp"] / "table", world["tmp"] / "ev",
-         note_path=note, on_main=on_main, read_main=docs.get, lock=lock_for(world, "traindev"), git=node_git())
+         note_path=None if defect == "no_note" else note, on_main=on_main, read_main=docs.get,
+         lock=lock_for(world, "traindev"), git=node_git())
+
+
+def publish_foreign_readings(repo, docs):
+    """Put simulated published authority in the parent of an isolated fixture checkout."""
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    for rel, raw in docs.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    subprocess.run(["git", "-C", str(repo), "add", "docs/r1"], check=True)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "Publish synthetic foreign authority"], check=True)
+    subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+
+
+def test_world_ignores_foreign_published_readings(world, monkeypatch):
+    note, on_main = sign_note(world, "refuse")
+    raw = signed_readings(world, note).replace(world["spec"]["run_id"].encode(), b"c3_t1_labels_20991231")
+    parent = world["repo"].parent
+    publish_foreign_readings(parent, readings_authority(raw))
+    readings = A.bind_readings(world["spec"], world["sp"], note, on_main=on_main)
+    assert readings["campaign_divergent_delta_hat"] == "refuse" and "amendment" not in readings
+    with monkeypatch.context() as foreign:
+        foreign.setattr(G, "REPO_ROOT", parent)
+        stop("mismatched G.5 readings amendment", A.bind_readings, world["spec"], world["sp"], note,
+             on_main=on_main)
 
 
 def test_amended_readings_assembly_integrity_and_consumers(monkeypatch, request):

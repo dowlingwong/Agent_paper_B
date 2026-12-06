@@ -31,21 +31,26 @@ def run_readings(scratch, *, signed):
         chosen = [paths[n] for n in sorted(summaries.keys() & paths.keys())]
         table, evidence, out = (scratch / n for n in ("table", "evidence", "release"))
         if not signed:
-            with prior.pytest.raises(A.Stop, match="signed refuse reading"):
-                A.assemble(spec, "traindev", table, evidence, note_path=note, addendum_paths=chosen)
+            with prior.P.recording() as opened:
+                with prior.pytest.raises(A.Stop, match="signed refuse reading"):
+                    A.assemble(spec, "traindev", table, evidence, note_path=note, addendum_paths=chosen)
+            archive_opens = [Path(name).resolve() for name in opened if Path(name).suffix == ".tar"]
+            prior.require(archive_opens and all(path.is_relative_to(scratch / "synthetic-seals")
+                                                for path in archive_opens),
+                          "refuse control must read archives only inside the generated seal root")
             prior.require(not table.exists() and not evidence.exists() and not out.exists(),
                           "refuse control produced output")
-            return {"verdict": "STOP", "outputs": 0}
+            return {"verdict": "STOP", "outputs": 0, "generated_archive_opens": len(archive_opens)}
 
         repo = A.S.REPO_ROOT
         raw = (f"# T1 G.5 campaign-divergent reading amendment\n\n```\n"
                f"approved: true\nsigned_by: author\nrun_id: {json.loads(spec.read_bytes())['run_id']}\n"
                f"spec_sha256: {prior.sha(spec.read_bytes())}\nnote_sha256: {prior.sha(note.read_bytes())}\n"
-               "campaign_divergent_delta_hat: neg_inf\n```\n").encode()
+               f"campaign_divergent_delta_hat: neg_inf\n{A.READINGS_WIRE_LINE}\n```\n").encode()
         digest = hashlib.sha256(raw).hexdigest()
         (repo / A.READINGS_AMENDMENT).write_bytes(raw)
         with (repo / "docs/r1/PLAN.md").open("a") as plan:
-            plan.write(f"| {A.READINGS_ROW} | {A.READINGS_CELL}`{digest}`. |\n")
+            plan.write(f"| {A.READINGS_ROW} | {A.READINGS_CELL}`{digest}`.{A.READINGS_CELL_END} |\n")
         prior.P._git(repo, "add", "docs/r1")
         prior.P._git(repo, "-c", "user.name=C15 Synthetic", "-c", "user.email=c15@example.invalid",
                      "commit", "-q", "-m", "Bind synthetic readings amendment")

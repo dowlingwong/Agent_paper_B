@@ -224,6 +224,7 @@ def _table_and_receipt(name: str, spec: dict, root: Path) -> tuple[list, dict, d
     elif receipt.get("inputs", {}).get("proposals_sha256") != pins["proposals.jsonl"]:
         raise Phase2Error(f"{name}: table differs from the train/dev release")
     if name == "g5":
+        # The signed SFT loader returns wire rows. Decode after verifying the file pins.
         rows = [D.decode_g5_proposal(row) for row in rows]
     return rows, receipt, build
 

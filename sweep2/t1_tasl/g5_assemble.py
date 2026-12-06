@@ -128,11 +128,17 @@ READINGS_CELL = (
     "Amend R1-G5-SIGNATURE S8 under R1-T1-DIVERGENT-READING-B with the signed readings amendment "
     f"`{READINGS_AMENDMENT}` sha256 "
 )
+READINGS_CELL_END = (
+    " The amended proposal JSON encodes negative infinity as the string `\"-Infinity\"` "
+    "and missing numeric features as `null`."
+)
+READINGS_WIRE_LINE = 'proposal_json: delta_hat "-Infinity", missing_numeric_features null'
 READINGS_FILE = re.compile(
     rb"# T1 G.5 campaign-divergent reading amendment\n\n```\n"
     rb"approved: true\nsigned_by: author\n"
     rb"run_id: ([a-z0-9_]+)\nspec_sha256: ([0-9a-f]{64})\n"
-    rb"note_sha256: ([0-9a-f]{64})\ncampaign_divergent_delta_hat: neg_inf\n```\n"
+    rb"note_sha256: ([0-9a-f]{64})\ncampaign_divergent_delta_hat: neg_inf\n"
+    + re.escape(READINGS_WIRE_LINE.encode("ascii")) + rb"\n```\n"
 )
 D9_COUNTS = ("raw_state_missing", "flag_mismatch")
 D9_STOP = ("STOP (R1-T1-FEAT-DECISIONS D9 B): {node}: {counts} is not 0: the ledgers are not shaped as the harness "
@@ -249,7 +255,7 @@ def _readings_amendment(spec: dict, spec_sha: str, bound: dict, *, read_main) ->
     if len(rows) != 1 or raw is None:
         raise Stop("STOP: G.5 readings amendment requires one author row and its published file")
     digest = _sha(raw)
-    if rows[0] != f"{READINGS_CELL}`{digest}`.":
+    if rows[0] != f"{READINGS_CELL}`{digest}`.{READINGS_CELL_END}":
         raise Stop("STOP: G.5 readings amendment does not match the published author row")
     match = READINGS_FILE.fullmatch(raw)
     expected = (spec["run_id"], spec_sha, bound["note_sha256"])
