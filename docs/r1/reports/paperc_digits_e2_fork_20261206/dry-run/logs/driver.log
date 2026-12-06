@@ -1,0 +1,25 @@
+FORK_LAUNCH_START 2026-12-06T09:17:22Z attempt=20261205T0000Z-fork01 job=fork-launch-20261205T0000Z-fork01 host=deepthought2
+--- preconditions 2026-12-06T09:17:22Z ---
+deepthought2
+dwong
+2026-12-06T09:17:22Z
+ 10:17:22 up 65 days, 17:21, 12 users,  load average: 7.53, 7.60, 8.32
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB, 46068 MiB
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13607 MiB, 46068 MiB
+847292, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13598 MiB
+               total        used        free      shared  buff/cache   available
+Mem:            1006          61         477           0         474         945
+Swap:              0           0           0
+Filesystem                                                          Size  Used Avail Use% Mounted on
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1004T  329T  76% /ceph
+/dev/mapper/almalinux-root                                          949G  354G  596G  38% /
+GPU_CARD0_NO_COMPUTE_APPS
+PRECONDITIONS_OK
+--- authority 2026-12-06T09:17:22Z ---
+8bc3669aba31fb49133d0a1e05359238e3b014c2
+AUTHORITY_OK published=8bc3669aba31fb49133d0a1e05359238e3b014c2 note=93142c61a98fe4e6d346e566a369e1eedec84fcdf125755ac46443d8ca8d86af spec=ec2fb159a5ce877e6c3c83be0636d6d65520b3ecb6e88eb2b15177826fe95026
+HARNESS_OK a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
+DRY_RUN_OK 2026-12-06T09:17:26Z published=8bc3669aba31fb49133d0a1e05359238e3b014c2 paper=d5892031942b29b5b36e84011f6f3b2b29152466 harness=a3fedbbd44309b3fdf99d853ad841b9ec2c299e2 spec=ec2fb159a5ce877e6c3c83be0636d6d65520b3ecb6e88eb2b15177826fe95026
+--- cleanup rc=0 2026-12-06T09:17:26Z ---
+FORK_LAUNCH_ELAPSED_S=6
+FORK_LAUNCH_EXIT rc=0 2026-12-06T09:17:28Z

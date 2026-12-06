@@ -1,0 +1,8 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+/ceph/dwong/paperc_digits_e2_fork/20261205T0000Z-fork01
+/ceph/dwong/paperc_digits_e2_fork/20261205T0000Z-fork01/reference
+/ceph/dwong/paperc_digits_e2_fork/20261205T0000Z-fork01/reference/pc-digits-e2-fork-v2-digits_mlp__s54072
+---
+2 /ceph/dwong/paperc_digits_e2_fork/20261205T0000Z-fork01/reference/charges.jsonl
