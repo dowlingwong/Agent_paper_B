@@ -3,8 +3,8 @@
 ```text
 stage: paperc_digits_e2_paired_fork
 task: local/20261205-04
-approved: false
-signed_by: pending
+approved: true
+signed_by: author, 6 Dec 2026, in the coordinator session: "签 Paper C 配对分叉启动说明"
 attempt_id: 20261205T0000Z-fork01
 paper_commit: d5892031942b29b5b36e84011f6f3b2b29152466
 harness_commit: a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
