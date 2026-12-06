@@ -1904,6 +1904,14 @@ The author signs the reviewed set (6 Dec 2026, in the coordinator session: "签 
 |---|---|
 | R1-PAPERC-E2-FORK-NEXT-A | **Paper C after the paired-fork feasibility receipt: option A — design support and precision only** (author, 6 Dec 2026, in the coordinator session: "Paper C 选 A：只做设计，不采集数据"; options as set out in `paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md` §"Next author decision", merged `03f9b247`). Using only the published development summaries (fork result `90af5eba`), draft a reviewed behaviour or randomized support protocol, a paired-power simulation, an achievable cost range and exact stop conditions; distinguish natural, randomized and forced counts; name the observation unit and whether the sparse [keep, budget > half] stratum needs a predeclared narrower target population or a separately authorized support stage; show power and precision over plausible effects, the existing δ_digits = 0.002 margin and the equivalence power requirement, with tie-mass, continuation-variance and pairing scenarios. No collection, no launch, no confirmatory roster and no change to the RL go/no-go; any new collection stage needs its own reviewed authorization. Qwen4 and the T1 Paper B lane keep priority. |
 
+### 6 December 2026 (d) — P.4 phase 2 / A5 stage launch (author)
+
+The author signs the reviewed P.4 phase 2 / A5 stage (6 Dec 2026, in the coordinator session: "签 P.4 phase 2：按审阅包启动 A5 训练，254 GPU-h，阈值 255 + 推 main"). Run `trackp-p4-p2-a5-20261206-a` on Ada with the launcher reviewed at `d65dd724` and the project-signed spec commit `4b79adc3` (spec sha256 `184cf414…`); released T0 sweep 1/2 and T1 train/dev only; 203.25 step GPU-h, 254.07 with the 25 % allowance; reporting threshold 255 GPU-h (a report, not a stop, under R1-NO-TIMEOUT). The note is published in this commit with only `approved` and `signed_by` changed from the reviewed draft `docs/r1/authorizations/TRACKP_P4_PHASE2_A5_AUTHORIZATION_DRAFT_20261206.md`. The decision cell below is the launcher's exact template text.
+
+| ID | Decision |
+|---|---|
+| R1-P4-PHASE2-A5-LAUNCH | Use the signed P.4 phase-2 authorization `docs/r1/authorizations/trackp_p4_phase2_20261206.md` (sha256 `a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409`). |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
