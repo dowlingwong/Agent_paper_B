@@ -1,0 +1,62 @@
+# compute/20261206-09 — exact fit commands
+
+Host: deepthought, user dwong. Checkout: /ceph/dwong/paperb_r1_20261206/checkout2
+at 282b85745cf33c79e43d7fd505de0ec7ae799535 (clean).
+Interpreter: /work/dwong/arms_t0_20261123/venv/bin/python (CPython 3.13.15).
+
+Environment for both runs:
+
+    export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+    unset PYTHONPATH
+    export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+    export CUDA_VISIBLE_DEVICES=
+    umask 077
+
+T1 setting file /ceph/dwong/paperb_r1_20261206/t1.json (SHA-256
+4c897c5c9752abce7693c3cd71b22afe38950c34e3c4ec105fb6e031f9cad609):
+
+    {"suites":{"mlab_cifar10":"MLAgentBench","mlab_imdb":"MLAgentBench","mlab_ogbn_arxiv":"MLAgentBench","mlgym_breakout_minatar":"MLGym","mlgym_cifar10":"MLGym","mlgym_fmnist":"MLGym","mlgym_houseprice":"MLGym","mlgym_titanic":"MLGym"},"modes":["history"],"d3_k6":false}
+
+A1/A2 constants (exit 0, 2026-12-06T17:55:08Z):
+
+    /work/dwong/arms_t0_20261123/venv/bin/python -B -m r1.c3.arms_constants fit \
+      --release-root sweep2=/work/dwong/s2_release_20261122/release_sweep2_traindev_v2 \
+      --receipt sweep2=de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c \
+      --table sweep2=/work/dwong/s2_audit_20261122/table \
+      --release-root g5=/ceph/dwong/paperb_t1_release_20261206/release \
+      --receipt g5=aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604 \
+      --table g5=/ceph/dwong/paperb_t1_release_20261206/table \
+      --t1 /ceph/dwong/paperb_r1_20261206/t1.json \
+      --out /ceph/srv/dwong/paperb/arms_t1_20261206/a1_a2_constants.json
+
+A3 fit (exit 0, 2026-12-06T17:55:33Z):
+
+    /work/dwong/arms_t0_20261123/venv/bin/python -B -m r1.c3.arms_freeze train-a3 \
+      --release-root sweep1=/work/dwong/s2_release_20261123/release_sweep1_traindev \
+      --receipt sweep1=f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1 \
+      --table sweep1=/work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z \
+      --release-root sweep2=/work/dwong/s2_release_20261122/release_sweep2_traindev_v2 \
+      --receipt sweep2=de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c \
+      --table sweep2=/work/dwong/s2_audit_20261122/table \
+      --release-root g5=/ceph/dwong/paperb_t1_release_20261206/release \
+      --receipt g5=aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604 \
+      --table g5=/ceph/dwong/paperb_t1_release_20261206/table \
+      --identity /work/dwong/arms_t0_20261123/feat_one_identity.json \
+      --t1 /ceph/dwong/paperb_r1_20261206/t1.json \
+      --calibration temperature --twin-weight mode_group --folds --primary-t0 seven \
+      --artefact-root /ceph/srv/dwong/paperb \
+      --out /ceph/srv/dwong/paperb/arms_t1_20261206/a3
+
+Focused tests (74 passed in 34.05 s):
+
+    export PYTHONPATH=/work/dwong/a3_env_check_20261130/support
+    export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+    cd /ceph/dwong/paperb_r1_20261206/checkout2
+    /work/dwong/arms_t0_20261123/venv/bin/python -B -m pytest -q -p no:cacheprovider \
+      r1/tests/test_c3_arms_freeze.py r1/tests/test_c3_arms_constants.py
+
+Artifact manifest (host tree, paths relative to /ceph/srv/dwong/paperb):
+
+    cd /ceph/srv/dwong/paperb
+    find arms_t1_20261206 -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum \
+      > arms_t1_20261206/MANIFEST.sha256
