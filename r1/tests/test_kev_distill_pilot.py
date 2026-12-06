@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 torch = pytest.importorskip("torch")
@@ -54,9 +56,28 @@ def test_dummy_teacher_training_and_paired_score(tmp_path_factory):
     rows, _ = D.paired_rows(train, targets, dev, [prediction("t1", HIGH), prediction("t2", HIGH)])
     out = tmp_path_factory.mktemp("kev-distill") / "fit"
     rec = D.train_pair(rows, dev, out, 0, lambda: build_hashbag(seed=0), head_params=lambda _: ())
-    assert rec["direct"]["steps"] == rec["distill"]["steps"] == 2
+    assert rec["direct"]["steps"] == rec["distill"]["steps"] == 1
     assert rec["direct"]["train_config_sha256"] == rec["distill"]["train_config_sha256"]
     predicted = [P.read_rows(out / f"{arm}.dev.predictions.jsonl", rec[arm]["predictions_sha256"]) for arm in D.ARMS]
     result = D.score_pairs([target(row, HIGH) for row in dev], {0: predicted}, draws=16)
     assert result["common_rows"] == 2
     assert result["columns"] == ["0", "mean_seed_difference"]
+
+
+def test_native_stage_s_checkpoint_tree_is_bound(tmp_path_factory):
+    root = tmp_path_factory.mktemp("kev-native")
+    (root / "adapter").mkdir()
+    (root / "adapter/adapter_model.safetensors").write_bytes(b"synthetic adapter")
+    (root / "heads.safetensors").write_bytes(b"synthetic heads")
+    files = {path.relative_to(root).as_posix(): P.sha256(path) for path in sorted(root.rglob("*")) if path.is_file()}
+    manifest = root / "manifest.json"
+    manifest.write_bytes(P.json_bytes({"files": files}))
+    (root / "temperature.json").write_text("{}")
+    tree = "".join(f"{path.relative_to(root).as_posix()}\0{P.sha256(path)}\n"
+                   for path in sorted(root.rglob("*")) if path.is_file()).encode()
+    checkpoint = {"best_manifest": {"name": manifest.name, "sha256": P.sha256(manifest)},
+                  "best_tree_sha256": hashlib.sha256(tree).hexdigest()}
+    D.verify_checkpoint(root, checkpoint)
+    (root / "heads.safetensors").write_bytes(b"different")
+    with pytest.raises(ValueError, match="checkpoint file differs"):
+        D.verify_checkpoint(root, checkpoint)

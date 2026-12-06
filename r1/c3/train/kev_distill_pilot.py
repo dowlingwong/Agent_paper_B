@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import json
+import hashlib
+import math
 from pathlib import Path
 import time
 
@@ -104,7 +106,8 @@ def train_pair(pair, dev_inputs, out, seed, make, *, head_params):
         start = time.monotonic()
         seed_everything(seed)
         model = make()
-        cfg = TrainConfig(seed=seed, epochs=2, batch_size=8, grad_accum=2, lr=3e-5, head_lr=3e-5)
+        cfg = TrainConfig(seed=seed, epochs=2, max_steps=math.ceil(len(pair) / 8), batch_size=8, grad_accum=2,
+                          lr=3e-5, head_lr=3e-5)
         trainer = Trainer(model, pair, student_loss(arm), cfg, out / arm, head_params=head_params(model))
         result = trainer.train()
         train_duration = time.monotonic() - start
@@ -114,13 +117,36 @@ def train_pair(pair, dev_inputs, out, seed, make, *, head_params):
         probs = torch.softmax(torch.as_tensor(logits, dtype=torch.float64), dim=-1).numpy()
         predictions = out / f"{arm}.dev.predictions.jsonl"
         P.write_rows(predictions, [
-            {"proposal_id": r["proposal_id"], "probabilities": vec.tolist()}
+            {"proposal_id": r["proposal_id"], **({"probabilities": vec.tolist()} if np.isfinite(vec).all()
+                                                 else {"invalid": "invalid_output"})}
             for r, vec in zip(dev_inputs, probs, strict=True)
         ])
         results[arm] = {"steps": trainer.total_steps, "train_seconds_including_setup": train_duration,
                         "total_seconds": time.monotonic() - start, "predictions_sha256": P.sha256(predictions),
                         "checkpoint": result["checkpoint"], "train_config_sha256": cfg.digest()}
+        del trainer, model
     return results
+
+
+def verify_checkpoint(root, checkpoint):
+    manifest = checkpoint["best_manifest"]
+    if manifest["name"] != "manifest.json":
+        raise ValueError("unexpected Phase 1 checkpoint manifest name")
+    pinned = json.loads(P.captured_bytes(root / manifest["name"], manifest["sha256"]))
+    required = {"adapter/adapter_model.safetensors", "heads.safetensors"}
+    if not required <= pinned["files"].keys():
+        raise ValueError("frozen checkpoint lacks the native adapter or belief heads")
+    files = []
+    for path in sorted(root.rglob("*")):
+        P._safe_path(path)
+        if path.is_file():
+            files.append((path.relative_to(root).as_posix(), sha256_file(path)))
+    actual = dict(files)
+    if any(actual.get(name) != digest for name, digest in pinned["files"].items()):
+        raise ValueError("checkpoint file differs from its manifest")
+    tree = hashlib.sha256("".join(f"{name}\0{digest}\n" for name, digest in files).encode()).hexdigest()
+    if tree != checkpoint["best_tree_sha256"]:
+        raise ValueError("checkpoint tree does not match the selected Phase 1 arm pin")
 
 
 def _fit(args, manifest):
@@ -131,11 +157,7 @@ def _fit(args, manifest):
     checkpoint = picked["checkpoint"]["best_manifest"]
     if checkpoint["name"] != "manifest.json" or picked["base"]["base_revision"] != BASE_REVISION:
         raise ValueError("unexpected Phase 1 Kev-0.8B checkpoint/model format")
-    checkpoint_record = json.loads(P.captured_bytes(args.checkpoint / checkpoint["name"], checkpoint["sha256"]))
-    for name in checkpoint_record["files"]:
-        if Path(name).name != name:
-            raise ValueError("unexpected nested file in the frozen model manifest")
-        P._safe_path(args.checkpoint / name)
+    verify_checkpoint(args.checkpoint, picked["checkpoint"])
     P._safe_path(args.base)
     base_manifest = json.loads(P.captured_bytes(args.base_manifest, args.base_manifest_sha256))
     staged = {key.split("/", 1)[1]: digest for key, digest in picked["staged_weights_sha256"].items()
