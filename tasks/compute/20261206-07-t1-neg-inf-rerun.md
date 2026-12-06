@@ -15,3 +15,6 @@ Steps (review minors as conditions):
    sha256 of each private file; keep raw `preflight.log`, reader logs, receipt, label blocks and STOP text private. `git add -f` every manifest entry and
    verify the manifest in a fresh clone of the pushed commit. Record the Qwen4/Kev module carve-out (pinned to 03f9b247) as a procedural adaptation (N5).
 Deliver on `compute-20261206-07-t1-neg-inf-rerun`; tell the coordinator as soon as the run ends so main can be unfrozen.
+
+## Addendum (6 Dec 16:30; receipt review `review-20261206-07-t1-receipt` @ f04f43a9: ACCEPTED WITH MINORS @ e0d49ad8; merged `26fc5cca`)
+Add a sanitized addendum (new file, no rerun): m1 name both reader-log absolute paths (`/home/dowling/r1_tracks/t1_tasl/sealed_g5/c3_t1_labels_20261128/ACCESS_LOG.jsonl` and `…/c3_t1_labels_20261128_addendum_1/ACCESS_LOG.jsonl`); m2 describe the appended entries (86 and 18) by purpose, lock row and UTC window (label-free, as on 5 Dec); m3 the step-1 inert preflight evidence (output hash, timestamp, clone path); n1/n2 wording. `git add -f` every manifest entry.
