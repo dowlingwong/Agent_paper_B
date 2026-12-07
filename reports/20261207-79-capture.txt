@@ -1,0 +1,80 @@
+Compute round 20261207-79 raw capture
+captured_utc 2026-12-07T22:58:30Z
+
+== repo tips ==
+origin/main f2d018fff83039b6b3decc55ffd03cb4358ad92b
+origin/coord/coordinator 0c3930b8cf7143300b5bcb4202aab2bee1c6717f
+origin/coord/compute 7b2f9f0095afbd87bded6fdcfc8f9379e11251b1
+local_fix_review_tip 09b95b8e94bfd557525303edd2e14bfd2c3c6ada
+
+== Ada ==
+ucrtasl
+Mon Dec  7 10:58:48 PM UTC 2026
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+--pgrep--
+--gpu--
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 683 MiB, 1 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 389 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %
+--compute-apps--
+--preserved-sha256--
+c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b  /data1/zli538/paperb_gemma_context_20261207/launch-20261207/attempts/gemma4_31b-33210101-original-r1/attempt.json
+8b438e38789a6128a00aa942c81cba135d82204512f8c565432059c3bc47ff0b  /data1/zli538/paperb_gemma_context_20261207/launch-20261207/attempts/gemma4_31b-33210101-original-r1/search/campaign_ledger.jsonl
+e20f35b8d4293d86eb626677078ed7f3cfbb1305101ed2d4d1f3befdf79bd37a  /data1/zli538/paperb_gemma_context_20261207/launch-20261207/attempts/gemma4_31b-33210101-original-r1/search/s000_baseline/run_record.json
+--driver-sha256--
+b090b601f809c9f9ad20930e199c6c384bc765bb4f9703edf0d49b3a3df6c696  /data1/zli538/paperb_gemma_context_20261207/launch-20261207c/run_gemma_context_launch_20261207c.sh
+4c20ae03006d2653c255170157a053245aa787dc43f9d513b44cc34d71533719  /data1/zli538/paperb_gemma_context_20261207/launch-20261207b/run_gemma_context_launch_20261207b.sh
+--attempt-dirs-b-c--
+/data1/zli538/paperb_gemma_context_20261207/launch-20261207b/attempts:
+
+/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/attempts:
+--port-18086-listeners--
+0
+--llama-server--
+
+== TASL-2 ==
+TASL-2
+NVIDIA GeForce RTX 4090, 353 MiB, 24564 MiB, 0 %, 535.309.01
+no server running on /tmp/tmux-1008/default
+
+== TASL-7 ==
+TASL-7
+NVIDIA GeForce RTX 4090, 45 MiB, 24564 MiB, 0 %, 580.196.07
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+
+== deepthought ==
+deepthought
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+no server running on /tmp/tmux-12100/default
+
+== retry run CLI (pinned venv) ==
+usage: gemma_context_pilot.py run [-h] --harness HARNESS --server SERVER --out
+                                  OUT --gpu-lock GPU_LOCK --lease-log
+                                  LEASE_LOG --original-data-manifest
+                                  ORIGINAL_DATA_MANIFEST --server-sha256
+                                  SERVER_SHA256 --data-sha256 DATA_SHA256
+                                  --cgroup CGROUP --interpreter INTERPRETER
+                                  --memory-limit MEMORY_LIMIT --arm
+                                  {qwen4_35b_a3b,gemma4_31b} --start START
+                                  --attempt {1,2} --cpus CPUS [CPUS ...]
+                                  [--prior-attempt FILE SHA256]
+
+options:
+
+== retry-gate check on delivered local fix ==
+candidate_commit 09b95b8e94bfd557525303edd2e14bfd2c3c6ada
+candidate_code_parent 7b2fefb37b3af80915e8593f87239fa60fcee5b9
+exact-predecessor ACCEPT c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+wrong-data-digest REFUSE ValueError retry predecessor is not the matching first infrastructure STOP
+attempt-3 REFUSE ValueError only attempt 2 must bind an earlier infrastructure STOP
+no-prior-attempt REFUSE ValueError only attempt 2 must bind an earlier infrastructure STOP
