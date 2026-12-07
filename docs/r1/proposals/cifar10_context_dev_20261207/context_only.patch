@@ -8,12 +8,10 @@
  from autoresearch.trackg.diff_support import _ALLOWED_GIT_HEADERS, _HUNK_RE, _REFUSED_GIT_HEADERS, EvaluatedStates
  from autoresearch.trackg.manager_v2_diff import ManagerTransportStop, V2DiffManager
  from autoresearch.trackg.node_template import TrackGNodeSpec
-@@ -177,6 +178,45 @@
-     if lines[j].startswith("@@"):      # blank lines and then a hunk header: the blank lines are empty context
-         return False
+@@ -179,6 +180,48 @@
      return lines[j][0] not in " -+"
-+
-+
+
+
 +def correct_docstring_context(diff: str, incumbent: Path) -> str:
 +    """Development treatment for a single dropped closing quote on an unchanged line."""
 +    lines = diff.split("\n")
@@ -33,7 +31,10 @@
 +    path = incumbent / "train.py"
 +    if path.is_symlink() or not path.is_file():
 +        return diff
-+    source = path.read_bytes().decode("utf-8")
++    try:
++        source = path.read_bytes().decode("utf-8")
++    except UnicodeDecodeError:
++        return diff
 +    try:
 +        _apply_patch(source, patches[0])
 +        return diff
@@ -51,10 +52,12 @@
 +    except DiffRefused:
 +        return diff
 +    return revised
-
-
++
++
  def recount_hunk_headers(diff_text: Any) -> DiffRecount:
-@@ -481,7 +521,11 @@
+     """Recompute each hunk header's line counts from its body (``git apply --recount`` semantics) in a copy.
+
+@@ -481,7 +524,13 @@
                                   "diff": proposal.diff}       # the manager's text as written (O1)
              recount = recount_hunk_headers(proposal.diff)
              entry["diff_recount"] = recount.record(proposal.diff)
@@ -63,6 +66,8 @@
 +            if spec.name == "mlab_cifar10":
 +                applied = correct_docstring_context(recount.text, incumbent_dir)
 +                entry["docstring_context_corrected"] = applied != recount.text
++                if entry["docstring_context_corrected"]:
++                    entry["docstring_context_corrected_sha256"] = _sha(applied)
 +            outcome, result = run_with_retries(f"s{step:03d}", applied, entry)
              hint = entry.pop("decision_hint")
              if outcome is not None:

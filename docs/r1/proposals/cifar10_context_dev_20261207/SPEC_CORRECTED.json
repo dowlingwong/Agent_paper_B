@@ -1,0 +1,204 @@
+{
+  "additional_reserved_ranges": [
+    [
+      71001,
+      71037
+    ],
+    [
+      72001,
+      72361
+    ],
+    [
+      73001,
+      78761
+    ]
+  ],
+  "arms": {
+    "gemma4_31b": {
+      "files": {
+        "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+      },
+      "quantization": "Q4_K_M",
+      "revision": "619aca7589c72be65dd968de8602ad23d68b5c14"
+    }
+  },
+  "audit_pairs_per_arm": 10,
+  "baseline_data_manifest_sha256": "43fdf860d14167926815428e09cb507f491cc7504fec8fd228bc2d8974f408a3",
+  "baseline_train_sha256": "270ea0238be7f186a773f49f6b771349be16613802672e72546536fd6b390d6f",
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 33230001,
+  "call_cap": 80,
+  "candidate_timeout_census_seconds": 13.347,
+  "context_patch_sha256": "e541009f9e233afdb3277e6ab115e41e4ade9859d48a9f8863f733c811ab9964",
+  "controller": "strict-validation-improvement-with-diff-dedup/v1",
+  "estimand": "mean within-start difference in final ten-seed validation accuracy, corrected minus original",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "harness_base": "cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98",
+  "interface": "corrected",
+  "label_status": "development",
+  "node": "mlab_cifar10",
+  "paper_base": "c163f9c2dc707b6f031f57713f1be46113ac0328",
+  "patch_sha256": "a3bbecfe63f1b12055a832c2decad3928caadaf07dacdd1397054193c096f322",
+  "patched_files": {
+    "configs/trackg/nodes/mlab_cifar10.yaml": "ad6cfeddc036ed61d007a12f534d23d4c2355ab9b223e63e371124cbd7f17246",
+    "nodes/mlab_cifar10/ar_isolated.py": "1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7",
+    "nodes/mlab_cifar10/ar_worker.py": "cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576",
+    "nodes/mlab_cifar10/run_fixed_budget.py": "bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429",
+    "src/autoresearch/trackg/campaign_v2_diff.py": "2e6e650991260d3622337bcaf4a30f318d1f497e013e1502835348b9a0e71447",
+    "src/autoresearch/trackg/node_lib/ar_isolated.py": "1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7"
+  },
+  "prompt": "trackg_v2_diff_prompt/v1",
+  "proposal_schema": "manager_proposal/v2-diff",
+  "registered_sources": {
+    "paperC/seeds/digits_e2_fork_manifest_20261205.json": "055a64c8f5498fb1298d0ef11809aa9fc947cf3a876754a43648623b455e2d5d",
+    "paperC/seeds/registry_e2_extension_v1.json": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f",
+    "paperC/seeds/registry_v1.json": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
+  },
+  "retry": {
+    "isolated_exclusive_worker_gpu": true,
+    "whole_campaign_infrastructure_max": 1,
+    "within_campaign": 0
+  },
+  "roots": [
+    {
+      "audit_seeds": [
+        33220001,
+        33220002,
+        33220003,
+        33220004,
+        33220005,
+        33220006,
+        33220007,
+        33220008,
+        33220009,
+        33220010
+      ],
+      "start": 33210101
+    },
+    {
+      "audit_seeds": [
+        33220011,
+        33220012,
+        33220013,
+        33220014,
+        33220015,
+        33220016,
+        33220017,
+        33220018,
+        33220019,
+        33220020
+      ],
+      "start": 33210102
+    },
+    {
+      "audit_seeds": [
+        33220021,
+        33220022,
+        33220023,
+        33220024,
+        33220025,
+        33220026,
+        33220027,
+        33220028,
+        33220029,
+        33220030
+      ],
+      "start": 33210103
+    },
+    {
+      "audit_seeds": [
+        33220031,
+        33220032,
+        33220033,
+        33220034,
+        33220035,
+        33220036,
+        33220037,
+        33220038,
+        33220039,
+        33220040
+      ],
+      "start": 33210104
+    },
+    {
+      "audit_seeds": [
+        33220041,
+        33220042,
+        33220043,
+        33220044,
+        33220045,
+        33220046,
+        33220047,
+        33220048,
+        33220049,
+        33220050
+      ],
+      "start": 33210105
+    },
+    {
+      "audit_seeds": [
+        33220051,
+        33220052,
+        33220053,
+        33220054,
+        33220055,
+        33220056,
+        33220057,
+        33220058,
+        33220059,
+        33220060
+      ],
+      "start": 33210106
+    },
+    {
+      "audit_seeds": [
+        33220061,
+        33220062,
+        33220063,
+        33220064,
+        33220065,
+        33220066,
+        33220067,
+        33220068,
+        33220069,
+        33220070
+      ],
+      "start": 33210107
+    },
+    {
+      "audit_seeds": [
+        33220071,
+        33220072,
+        33220073,
+        33220074,
+        33220075,
+        33220076,
+        33220077,
+        33220078,
+        33220079,
+        33220080
+      ],
+      "start": 33210108
+    }
+  ],
+  "run_cap": 20,
+  "schema": "gemma-cifar10-context-development/1",
+  "scope": [
+    "train.py"
+  ],
+  "server_binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+  "settings": {
+    "cache_prompt": false,
+    "cache_type_k": "q8_0",
+    "cache_type_v": "q8_0",
+    "context_tokens": 32768,
+    "include_history": true,
+    "max_tokens": 4096,
+    "parallel": 1,
+    "temperature": 0.2,
+    "thinking": false
+  },
+  "train_steps": 1950,
+  "validation_data_sha256": "ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f",
+  "validation_kit_frozen_sha256": "2cd024891349362d2e4f17bed6a389bdc0dcc5908277c159370f8406486a4fd2"
+}
