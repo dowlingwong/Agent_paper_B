@@ -14,14 +14,15 @@ cells complete at 19:17Z). No learning value is reported here.
 ## Result (five lines)
 
 - **Exports complete and hash-matched:** 10 `selection.json`, 22 calibrated `complete.json` +
-  22 `temperature.json`, and 20 `run/build-*.json` receipts (74 files, manifest
-  `9b71659a…`). The 10 selection hashes and all 22 calibrated `complete.json` hashes equal the
+  22 `temperature.json`, and 20 `run/build-*.json` receipts (74 exported files, manifest
+  `9b71659a…`; the follow-up adds the 20 launcher-written `build-receipt.json` bytes and
+  `drivers/scope-test.out`). The 10 selection hashes and all 22 calibrated `complete.json` hashes equal the
   published `GRID_FINAL.md` / `captures/calibrations.txt` values.
 - **Engineering recheck PASS:** `primary_kev`, `best_by_arm` and every selected rate recomputed
   from the exported bytes; all 22 calibration bindings re-derived; every selected
   `data_sha256` matched to its fold build receipt. Verdict `PASS` (`RECHECK.json`).
 - **Tree seal complete:** 8,851 files, 142,756,273,890 bytes (403 grid attempt dirs = 396
-  sealed cells + 7 preserved STOP-era trees, 10 selections, 20 build receipts); manifest sha256
+  sealed cells + 7 preserved STOP-era trees, 10 selections, 20 run/build receipts); manifest sha256
   `e702c1a296452ce2f53c2f78a34dd85bbe7b4999a371642c886ef78291a565a3`; 20 random entries
   verified with `sha256sum -c` from the run root. The raw flat-format manifest sha is
   `1b6a28b7…` (see §3 for the separator repair).
@@ -73,7 +74,7 @@ Recomputed selected rates (`RECHECK.json`; `name @ lr`):
 `kev-4b/sweep2_only`; `node:openml_sonar` = `kev-0.8b/pooled`; `node:tabular_mlp` =
 `kev-4b/pooled`; `suite:MLAgentBench` = `kev-4b/pooled`; `suite:MLGym` = `kev-4b/pooled`.
 
-## 2. Calibrated outputs (22) and build receipts (20)
+## 2. Calibrated outputs (22) and build receipts (20 run/build + 20 launcher)
 
 Each calibrated output is `complete.json` + `temperature.json` (the temperature scalar, its
 `fit_rows` and the source/checkpoint/data hashes — aggregate metadata only). Every
@@ -145,7 +146,7 @@ Created in detached tmux `p4p2-treeseal-20261207` (pane `632232`) at
 | Flat-format raw sha | `1b6a28b7eba925e3d93a73887f7a21efb42b5f870912a6c4dd6f6a38be844043` |
 | Paths | relative to the run root; 8,851 unique, no duplicates |
 | Spot check | 20 random entries `sha256sum -c` from the run root: 20/20 OK |
-| Counts | 403 attempt dirs; 396 sealed cells; **7** preserved trees without `complete.json`; 22 calibrated `complete.json`; 10 selections; 20 build receipts |
+| Counts | 403 attempt dirs; 396 sealed cells; **7** preserved trees without `complete.json`; 22 calibrated `complete.json`; 10 selections; 20 `run/build-*.json` receipts (the 20 launcher `build-receipt.json` are exported under `build/launcher/` in the follow-up) |
 | Excluded | learning-curve cells (`*-n<rows>`, 30 attempt dirs at seal time) — sealed separately in the learning readout; build-data dirs, launch and assets trees are outside the seal |
 
 **Format repair (disclosed).** The first `sha256sum` pipeline stripped the two-space separator,
@@ -199,7 +200,7 @@ The learning stage adds its own exact `step_gpu_hours` and `held_device_hours` f
 ## 6. Checks and manifests
 
 - `EXPORTS.sha256` sha256 `9b71659af04bf9107f164fed31b10cab0d76168d81fb155225a6f6e95ae0db52`;
-  74 files (10 + 44 + 20), `STAGED_UTC.txt` `2026-12-07T19:13:52Z`.
+  74 files (10 + 44 + 20), `STAGED_UTC.txt` `2026-12-07T19:13:52Z`; the follow-up expands `EXPORTS.sha256` to 94 entries (adding the 20 launcher `build-receipt.json`).
 - `recheck_exports.py` (committed) recomputes the selection choice from the exported candidates
   with `arms_freeze.choose` semantics (tie 1e-9 to `sweep2_only`, then smaller base), checks each
   candidate's `score` is its maximum seed mean, re-derives each calibration's selection,
@@ -236,3 +237,43 @@ repair; recorded the hold release from the compute report and corrected the two 
 retired the broad retry rule with a fail-closed scope and tested it against every grid tuple;
 kept the learning readout open rather than reporting partial cells. No signed binding, budget,
 cap, seed or host rule changed.
+
+## 10. Follow-up on the independent recheck minors (7 Dec 2026)
+
+The recheck `P4_PHASE2_EXPORTS_RECHECK_20261207.md` (ACCEPTED WITH MINORS @ `9469229f`) left
+four record-only minors. This follow-up closes them in one commit; no cell, calibration,
+selection, sealed tree, signed file, spec, note, caller or preflight was rerun or changed.
+
+1. **MINOR-A — ignored evidence committed.** The four files existed in the record manifests but
+   had been silently skipped by `.gitignore`:
+   - `../p4_learning_fix_20261207/captures/smoke.out` — sha256 `dd91e1ba…`, equal to its entry
+     in that record's `MANIFEST.sha256`;
+   - `../p4_learning_fix_20261207/captures/run.learning-stop-20261207/learning.log` — sha256
+     `69aff608…`;
+   - `../p4_learning_fix_20261207/captures/run.learning-stop-attempt2-20261207/learning.log` —
+     sha256 `19b1b5b7…`;
+   - `drivers/scope-test.out` — sha256 `16291b51…`.
+   The two inner STOP directories also gain `MANIFEST.relpaths.sha256`, a relative-path copy of
+   the same five entries (learning.log, learning.status, learning-failures.txt,
+   LEARNING_GLOBAL_STOP, run-learning.sh); each verifies with `sha256sum -c` from its own
+   directory. The absolute-path `MANIFEST.sha256` in each STOP directory is unchanged.
+2. **MINOR-B — erratum pointer added.** `p4_phase2_relaunch_20261207/PREP.md` now carries a
+   blockquote stating that the quoted `AUTHOR.md` line was a proposed reply, and points to §4
+   item 3 here and to the coordinator correction / `R1-P4-PHASE2-RETRY-A` (`b9a8c612`).
+3. **MINOR-C — launcher build receipts exported.** The 20 launcher-written
+   `build-receipt.json` files are exported under `build/launcher/<fold>/<variant>/build-receipt.json`.
+   Each one's `manifest_sha256` and `predup_primary_sha256` equal the corresponding
+   `build/run/build-<fold>-<variant>.json` value; all 20 pairs were checked (20/20 OK). They
+   carry the launch binding (`project_signed_launch_commit` `4b79adc3…`, spec `184cf414…`) and
+   aggregate counts only; no proposal-level or label value is added. `EXPORTS.sha256` grows from
+   74 to 94 entries.
+4. **MINOR-D — seal repair made reproducible.** `seal/SEAL_MANIFEST.flat` is committed
+   (sha256 `1b6a28b7…`). `seal/repair_seal_manifest.sh` derives the standard two-space
+   `seal/SEAL_MANIFEST.sha256` from it and refuses unless the result hashes to `e702c1a2…`; it
+   was run here and produced the identical file. `seal/README.md` explains the `SEAL_META.json`
+   edit: the derived counts, the format note and the scope/exclusion fields were added by the
+   operator after the seal run, while the three artifact hashes and the generated seal inputs
+   were unchanged.
+
+`EXPORTS.sha256`, `MANIFEST.sha256` and their `.sha256` companions are regenerated in this
+commit; the record manifest now lists every committed file except itself.

@@ -169,3 +169,12 @@ STOP scenes, fixed only the host driver/generator paths, smoked the exact read p
 the never-attempted 72 cells at `attempt-01` under the same signed launch. Did not edit the
 launcher, spec, note, caller, preflight or any cell; did not touch another user's process; read no
 label value. Reported my own wrong-path relaunch as a second STOP rather than omitting it.
+
+## Follow-up on the exports-recheck MINOR-A (7 Dec 2026)
+
+The three evidence files that this record's `MANIFEST.sha256` already listed but `.gitignore`
+had kept out of the commit are now committed: `captures/smoke.out` (`dd91e1ba…`) and the two
+STOP `learning.log` files (`69aff608…`, `19b1b5b7…`). Each STOP directory also gains a
+`MANIFEST.relpaths.sha256`, a relative-path copy of its five manifest entries, verified with
+`sha256sum -c` from that directory. The top-level `MANIFEST.sha256` is regenerated and lists
+every committed file except itself. No STOP, driver, cell or value changed; no rerun.
