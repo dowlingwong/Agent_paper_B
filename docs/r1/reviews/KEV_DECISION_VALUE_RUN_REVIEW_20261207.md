@@ -117,4 +117,10 @@ This is an acceptable engineering recovery, not a material deviation requiring a
 
 No material numeric or privacy defect was found. The committed aggregate is internally consistent, the reported tables match it, the authority bindings are confirmed on the host, and the reconstruction is hash-verified.
 
+## Delta recheck (delivery tip `81ffa59a`)
+
+- `git diff --stat 58232af1..81ffa59a` is docs-only: `MANIFEST.sha256`, `REPORT.md` (Independent review section only), added `run.log`, and the unchanged review record; the aggregate JSON remains `73638fdf…`.
+- Extracted the tip with `git archive 81ffa59a docs/r1/reports/kev_decision_value_20261207 | tar -x -C "$tmp"` and ran `sha256sum -c MANIFEST.sha256`: all seven entries are `OK`, including `run.log` (`586b5ecb…`).
+- Review-record blob `303a8ac8…` is identical at `35b6e01d` and `81ffa59a`; M1 is closed.
+
 FINAL VERDICT: ACCEPTED @ 58232af115655d9853a0c650184559466ee2f11e
