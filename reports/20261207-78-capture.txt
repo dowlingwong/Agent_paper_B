@@ -1,0 +1,156 @@
+# Compute round 20261207-78 raw capture
+# Captured read-only on 2026-12-07 by the compute worker; no sudo, no writes on the hosts.
+
+## TASL-7 second six-hour sample and pool watch (2026-12-07T22:46:54Z-22:46:57Z)
+
+===== TASL-7 second six-hour sample =====
+2026-12-07T22:46:54Z
+TASL-7
+dowling
+--gpu-query--
+0, NVIDIA GeForce RTX 4090, 45 MiB, 24564 MiB, 0 %, 580.196.07
+--compute-apps--
+--nvidia-smi-text--
+|  0%   37C    P8             13W /  450W |      45MiB /  24564MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1465      G   /usr/lib/xorg/Xorg                        9MiB |
+|    0   N/A  N/A            1727      G   /usr/bin/gnome-shell                     10MiB |
++-----------------------------------------------------------------------------------------+
+--load--
+ 14:46:54 up 14:02,  0 users,  load average: 0.00, 0.02, 0.00
+
+===== pool watch =====
+2026-12-07T22:46:57Z
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/07/26 23:46:57
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+--gpu-machines--
+      1 deepthought2.etp.kit.edu 1 Unclaimed
+      1 deepthought.etp.kit.edu 2 Unclaimed
+      2 g4401.nemo.privat 2 Claimed
+--nemo2-slots--
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 0 Unclaimed Idle undefined
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 2 Claimed Retiring mmartini@etp.kit.edu
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 2 Claimed Retiring mmartini@etp.kit.edu
+
+## Host resource card refresh (2026-12-07T22:29:39Z-22:30:24Z)
+
+===== ada_server =====
+2026-12-07T22:29:49Z
+ucrtasl
+zli538
+96
+--mem--
+               total        used        free      shared  buff/cache   available
+Mem:             503          22          51           0         430         478
+--df--
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       7.0T  5.3T  1.3T  81% /data1
+/dev/md0p3      1.8T  1.6T   35G  98% /
+--lscpu--
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           52 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  96
+On-line CPU(s) list:                     0-95
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9254 24-Core Processor
+CPU family:                              25
+Model:                                   17
+Thread(s) per core:                      2
+Core(s) per socket:                      24
+--gpu--
+0, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+1, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+2, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+3, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+4, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+5, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+6, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+7, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %, 545.23.08
+--apps--
+===== tasl7 =====
+2026-12-07T22:29:39Z
+TASL-7
+dowling
+24
+--mem--
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          17           0          43          59
+--df--
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.6T  222G  88% /
+--lscpu--
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  24
+On-line CPU(s) list:                     0-23
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD Ryzen 9 7900X 12-Core Processor
+CPU family:                              25
+Model:                                   97
+Thread(s) per core:                      2
+Core(s) per socket:                      12
+--gpu--
+0, NVIDIA GeForce RTX 4090, 45 MiB, 24564 MiB, 0 %, 580.196.07
+--apps--
+===== tasl2 =====
+2026-12-07T22:30:24Z
+TASL-2
+dowling
+32
+--mem--
+               total        used        free      shared  buff/cache   available
+内存：         62           3           0           0          58          58
+--df--
+文件系统        大小  已用  可用 已用% 挂载点
+/dev/nvme0n1p2  1.9T  1.5T  324G   82% /
+--lscpu--
+架构：                                   x86_64
+CPU 运行模式：                           32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+字节序：                                 Little Endian
+CPU:                                     32
+在线 CPU 列表：                          0-31
+厂商 ID：                                GenuineIntel
+型号名称：                               Intel(R) Core(TM) i9-14900KF
+CPU 系列：                               6
+型号：                                   183
+每个核的线程数：                         2
+每个座的核数：                           24
+--gpu--
+0, NVIDIA GeForce RTX 4090, 353 MiB, 24564 MiB, 0 %, 535.309.01
+--apps--
+
+## deepthought pool detail (2026-12-07T22:29:44Z)
+
+2026-12-07T22:29:44Z
+deepthought
+40
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         398           3          74         465
+work:/work_storage/work                                             1.2T  385G  789G  33% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  336T  75% /ceph
+--gpu-slot-detail--
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 0 40 Unclaimed Idle undefined
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 2 12 Claimed Retiring mmartini@etp.kit.edu
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 2 12 Claimed Retiring mmartini@etp.kit.edu
+--all-gpu-machines--
+      1 deepthought2.etp.kit.edu 1 Unclaimed
+      1 deepthought.etp.kit.edu 2 Unclaimed
+      2 g4401.nemo.privat 2 Claimed
