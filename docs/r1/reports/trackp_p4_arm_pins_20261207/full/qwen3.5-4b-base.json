@@ -1,0 +1,110 @@
+{
+  "arm": "qwen3.5-4b-base",
+  "base": {
+    "base_repo": "Qwen/Qwen3.5-4B-Base",
+    "base_revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+    "family": "qwen_control"
+  },
+  "fold": "full",
+  "freeze_arm": "A5-qwen3.5-4b-base",
+  "grid": [
+    {
+      "attempt": "attempt-01",
+      "best_json_sha256": "7018e42912d42dc3b209121d8bbdd25b3382a5eb6411bb457fad43719482667e",
+      "best_manifest": {
+        "name": "manifest.json",
+        "sha256": "ba94b3ef1f5b9b25b543c8d3d539033163fd57f48ab0ffb788b0101bf9b7b275"
+      },
+      "best_tree_sha256": "12342953e48ced112d770300fc6d44262ba98cfe51bda691f72b31a938c4e377",
+      "data_sha256": "9e6dd3c1e013bee7b78187a4949ad0fa609104b5ae9114d36d5ffac4188b1e55",
+      "lr": 0.0001,
+      "retry_disposition": null,
+      "run_dir": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01",
+      "seed": 0,
+      "sft_report_sha256": "3d3e027fa280590e5af278f847c88844235edd2b2be128d84d498a067835925a",
+      "temperature_path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+      "temperature_sha256": "00288f86d6a29f99732a00ecdd33d2af2e08f2ced980cda789a617d6858704a5"
+    }
+  ],
+  "grid_seal_sha256": "e702c1a296452ce2f53c2f78a34dd85bbe7b4999a371642c886ef78291a565a3",
+  "head_form": "linear12",
+  "host_config_sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+  "launch": {
+    "note_sha256": "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409",
+    "paper_commit": "a951e25c430c5626786829f87417dbf76c32fe60",
+    "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
+    "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+    "run_id": "trackp-p4-p2-a5-20261206-a",
+    "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+  },
+  "learning_seal_sha256": "0288f5e5590f88c385ea2da8847a968e2acd305b9deeeaec65b8f75c9f959a93",
+  "role": "full_secondary",
+  "schema": "trackp_p4_arm_pin/v3",
+  "selected_lr": 0.0001,
+  "sources": {
+    "calibration_complete": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/calibration/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/calibrated/complete.json",
+      "sha256": "c2b6603390ad45446906dd82566f5e4b29fa21af4fc2f413e0e3a69882d23e95"
+    },
+    "grid_seal": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/seal/SEAL_MANIFEST.sha256",
+      "sha256": "e702c1a296452ce2f53c2f78a34dd85bbe7b4999a371642c886ef78291a565a3"
+    },
+    "host_config": {
+      "path": "r1/scripts/configs/trackp_ada_v1.json",
+      "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
+    },
+    "launcher_build_receipt": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/build/launcher/full/pooled/build-receipt.json",
+      "sha256": "436aaae23c119d2c879c82f8957cedf18c300206ac878e9821cdfc324c222d0e"
+    },
+    "learning_seal": {
+      "path": "docs/r1/reports/p4_phase2_learning_readout_20261207/seal/SEAL_CELLS.sha256",
+      "sha256": "0288f5e5590f88c385ea2da8847a968e2acd305b9deeeaec65b8f75c9f959a93"
+    },
+    "model_registry": {
+      "path": "r1/c3/train/registry.yaml",
+      "sha256": "e60cdb28580785ab7341ad8191b0e78f7212c6868829dec4a419407e48fd4371"
+    },
+    "run_build_receipt": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/build/run/build-full-pooled.json",
+      "sha256": "2a83eb3031e141ebf4719df328ffe8a9cc0948a0532222049a603e87866b86ab"
+    },
+    "selection": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/selection/full/selection.json",
+      "sha256": "4fa03146c2a7f87808888615e64bc100549b0bd2c2226687ae47cb4956d342ce"
+    },
+    "signed_launch_spec": {
+      "path": "r1/scripts/htcondor/trackp_p4/p4_phase2_spec_20261206.json",
+      "sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+    },
+    "signed_note": {
+      "path": "docs/r1/authorizations/trackp_p4_phase2_20261206.md",
+      "sha256": "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409"
+    },
+    "staged_model_crosscheck": {
+      "path": "docs/r1/reports/p4_phase2_learning_readout_20261207/cells/pooled/qwen3.5-4b-base-lr0.0001-s0-n1000/attempt-01/complete.json",
+      "sha256": "d12a4afc431a5425f6aa958fe46ed3ea642ace4786cd8932e8e4fdcd6d22cf58"
+    },
+    "temperature": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/calibration/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+      "sha256": "00288f86d6a29f99732a00ecdd33d2af2e08f2ced980cda789a617d6858704a5"
+    }
+  },
+  "staged_weights_sha256": {
+    "qwen3.5-4b-base/.gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "qwen3.5-4b-base/LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "qwen3.5-4b-base/README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+    "qwen3.5-4b-base/config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "qwen3.5-4b-base/merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+    "qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+    "qwen3.5-4b-base/model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+    "qwen3.5-4b-base/preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "qwen3.5-4b-base/tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "qwen3.5-4b-base/tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+    "qwen3.5-4b-base/video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "qwen3.5-4b-base/vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "variant": "pooled"
+}
