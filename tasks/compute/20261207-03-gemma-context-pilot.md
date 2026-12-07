@@ -18,3 +18,6 @@ STOP record `compute-20261207-03-gemma-stop` @ a66a9246: `PILOT_STOPPED original
 
 ## Retry STOP (7 Dec 23:45)
 Record `compute-20261207-03-gemma-retry-stop` @ cf64a810 received (manifest 42/42). The host cgroup fix is validated; the retry is blocked by a pilot code defect (baseline infrastructure failure recorded as `review`). Code fix carded as `local/20261207-04`; wait for it, its review and the coordinator's re-admission before any further launch. Note: `--attempt 3` must never be tried — the PROTOCOL permits exactly one retry (attempt 2); record that the `-c` attempt-3 invocation was rejected by the parser before any call.
+
+## Re-admission (8 Dec 00:50)
+The classification fix and the retry-STOP record are merged on `main` `5766d5a09`. Re-admitted for **attempt 2 only** (the single PROTOCOL infrastructure retry; both attempts' costs counted): use a fresh repo checkout at that commit, the validated host-side cgroup driver (`-c` variant with `WorkingDirectory`), fresh preflight 17/17 + endpoint and both isolated-worker smokes, then the 16 paired attempts per the PROTOCOL with `--attempt 2 --prior-attempt` bound to the attempt-01 record. Stop on any failure. Paper B work has priority on Ada. Report preflight, launch and result together; commit every manifest-listed file with `git add -f` and verify manifests in a fresh clone.
