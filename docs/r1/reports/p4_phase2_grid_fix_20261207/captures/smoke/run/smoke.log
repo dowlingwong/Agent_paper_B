@@ -1,0 +1,15 @@
+2026-12-07T00:46:10Z smoke start root=/data1/zli538/paperb_p4_phase2_20261206/smoke-gridfix-20261207
+2026-12-07T00:46:10Z build start single-digits
+2026-12-07T00:47:07Z build done single-digits
+2026-12-07T00:47:07Z fit start gpu=1 cuda_visible=1 single-digits
+2026-12-07T00:51:23Z fit done gpu=1 single-digits
+2026-12-07T00:51:23Z build start conc-sonar
+2026-12-07T00:52:19Z build done conc-sonar
+2026-12-07T00:52:19Z build start conc-tabular
+2026-12-07T00:53:15Z build done conc-tabular
+2026-12-07T00:53:15Z fit start gpu=2 cuda_visible=2 conc-sonar
+2026-12-07T00:53:15Z fit start gpu=3 cuda_visible=3 conc-tabular
+2026-12-07T00:57:38Z fit done gpu=3 conc-tabular
+2026-12-07T00:57:42Z fit done gpu=2 conc-sonar
+2026-12-07T00:57:42Z concurrent rcs sonar=0 tabular=0
+2026-12-07T00:57:42Z smoke done

@@ -1,0 +1,29 @@
+# production grid state after smoke 2026-12-07T00:59:29Z
+complete_cells=2
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/complete.json
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr1e-05-s0/attempt-01/complete.json
+
+stopped_attempts=7
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-01/lease-receipt.json
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s1/attempt-01/lease-receipt.json
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr1e-05-s1/attempt-01/lease-receipt.json
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr1e-05-s2/attempt-01/lease-receipt.json
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr3e-05-s0/attempt-01/lease-receipt.json
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr3e-05-s1/attempt-01/lease-receipt.json
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr3e-05-s2/attempt-01/lease-receipt.json
+
+grid_status=STOP grid rc=2 2026-12-07T00:29:51Z
+grid_status2=STOP one or more fits stopped 2026-12-07T00:29:51Z
+global_stop=present
+
+tmux:
+no server running on /tmp/tmux-1008/default
+gpus:
+0, 5 MiB, 0 %
+1, 5 MiB, 0 %
+2, 5 MiB, 0 %
+3, 5 MiB, 0 %
+4, 5 MiB, 0 %
+5, 473 MiB, 0 %
+6, 335 MiB, 0 %
+7, 5 MiB, 0 %

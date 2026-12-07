@@ -1,0 +1,12 @@
+# fixed run-grid.sh attempt selection dry run 2026-12-07T00:51:11Z
+# rule: attempt-01 directory present without complete.json -> attempt-02; else 01
+
+kev-4b-lr1e-05-s0 attempt=01 complete=yes
+kev-4b-lr1e-05-s1 attempt=02 complete=no
+kev-4b-lr1e-05-s2 attempt=02 complete=no
+kev-4b-lr3e-05-s0 attempt=02 complete=no
+kev-4b-lr3e-05-s1 attempt=02 complete=no
+kev-4b-lr3e-05-s2 attempt=02 complete=no
+kev-4b-lr0.0001-s0 attempt=02 complete=no
+kev-4b-lr0.0001-s1 attempt=02 complete=no
+unattempted kev-0.8b-lr3e-05-s0 attempt=01

@@ -1,0 +1,8 @@
+STOP fit gpu=6 full_pooled_kev-4b_0.0001_s0 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=1 full_pooled_kev-4b_1e-05_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=4 full_pooled_kev-4b_3e-05_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=7 full_pooled_kev-4b_0.0001_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=3 full_pooled_kev-4b_3e-05_s0 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=2 full_pooled_kev-4b_1e-05_s2 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=5 full_pooled_kev-4b_3e-05_s2 rc=2 2026-12-06T23:42:26Z
+STOP one or more fits stopped 2026-12-07T00:29:51Z

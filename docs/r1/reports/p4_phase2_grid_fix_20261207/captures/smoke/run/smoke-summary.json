@@ -1,0 +1,74 @@
+{
+ "completed_utc": "2026-12-07T00:57:42Z",
+ "lanes": [
+  {
+   "best_tree_sha256": "8649289494774b663059333768079967345e6338f9d351953065d207a6bb7fa0",
+   "cell": "concurrent/trackp-p4-p2-a5-20261206-a/node-openml_sonar/pooled/kev-0.8b-lr1e-05-s0",
+   "end_utc": "2026-12-07T00:57:40Z",
+   "gpu_index": 2,
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "held_device_hours": 0.07125655228401431,
+   "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "prediction_sha256": "ecd3da6ee748a2719bb2f6615a052e8f24a4188c5bb27e3c45cd12a9bae303d2",
+   "published_main": "c163f9c2dc707b6f031f57713f1be46113ac0328",
+   "start_utc": "2026-12-07T00:53:24Z",
+   "step_gpu_hours": 0.044661607925210976,
+   "stop": null,
+   "suites_sha256": "86c7a9d1dcfe8571c11857c906324622eb8c48bbce34e82fb431fb74a7b291d7"
+  },
+  {
+   "best_tree_sha256": "263b8248ab26db1c42f989e20fb9a98e07d65cf02efef3a2586abd08d740265a",
+   "cell": "concurrent/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/pooled/kev-0.8b-lr1e-05-s0",
+   "end_utc": "2026-12-07T00:57:36Z",
+   "gpu_index": 3,
+   "gpu_uuid": "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94",
+   "held_device_hours": 0.07012000445405848,
+   "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "prediction_sha256": "0b4fc824e35d01e4d2e511dfdaede21e86f672c53572311616e5efbd1d971454",
+   "published_main": "c163f9c2dc707b6f031f57713f1be46113ac0328",
+   "start_utc": "2026-12-07T00:53:24Z",
+   "step_gpu_hours": 0.044164295204811625,
+   "stop": null,
+   "suites_sha256": "efbeeb208aa1316357f7ccfa9968396bbd1ce0ece03dcc820b9749b5453a1d05"
+  },
+  {
+   "best_tree_sha256": "5d525ae8ca37a1b412f5a5de1ae2a5fd30b7f2cb97bfd918eb06301837ab49a5",
+   "cell": "single/trackp-p4-p2-a5-20261206-a/node-digits_mlp/pooled/kev-0.8b-lr1e-05-s0",
+   "end_utc": "2026-12-07T00:51:21Z",
+   "gpu_index": 1,
+   "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+   "held_device_hours": 0.06830920940187449,
+   "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "prediction_sha256": "25ef8e010a58d3ad069e6140f75639c21301914861f5288ec1df25aad1254c91",
+   "published_main": "c163f9c2dc707b6f031f57713f1be46113ac0328",
+   "start_utc": "2026-12-07T00:47:15Z",
+   "step_gpu_hours": 0.04245497744194129,
+   "stop": null,
+   "suites_sha256": "2f733f79e4d1baa4caf76f78ec6f18b3f4ed863c4908e86daaf67b6c31bef209"
+  }
+ ],
+ "smoke": "compute/20261207-01",
+ "total_held_device_hours": 0.2096857661399473,
+ "total_step_gpu_hours": 0.13128088057196388
+}
