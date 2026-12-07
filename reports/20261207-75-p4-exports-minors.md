@@ -2,6 +2,12 @@
 
 **for: coordinator**
 
+**Correction (20:40Z).** The first version of this report said three pre-STOP learning cells
+were being reused. They are not: those files are grid cells (`learning_rows = null`), and the
+three lane-1 `n1000` jobs are simply queued behind the running fit. The learning section and the
+"decided alone" line below are corrected; no record or remote job changed.
+
+
 **Task ID.** `compute/20261207-06` (P.4 phase 2 exports/seals before the arms freeze; the
 recheck follow-up MINOR-A–D is delivered here, item 5 is still open).
 
@@ -70,18 +76,17 @@ the record remains the engineering self-check, not the independent review.
 - `run/learning.status = START 2026-12-07T18:33:40Z`; `run/learning-done.txt` logs **68** cells
   of this retry; one fit is still running: `sweep2_only qwen3.5-4b-base lr0.0001 s0 n1000`
   (Ada GPU 1, pid `867952`, 33 min at 20:24Z, 17,080 MiB).
-- Three further cells already have valid `complete.json` + `suites.json` from **before** the
-  18:21Z STOP, under the same signed launch (`4b79adc3…`, spec `184cf414…`): `pooled
-  qwen3.5-0.8b-base 1e-05 s2 n1000`, `sweep2_only kev-0.8b 3e-05 s1 n1000`,
-  `sweep2_only qwen3.5-0.8b-base 0.0001 s0 n1000`. The retry skipped them as already complete;
-  they are not lost, and the readout will disclose their provenance rather than present them as
-  retry completions.
+- The other three cells of lane 1 — `pooled qwen3.5-0.8b-base 1e-05 s2 n1000`,
+  `sweep2_only kev-0.8b 3e-05 s1 n1000`, `sweep2_only qwen3.5-0.8b-base 0.0001 s0 n1000` — are
+  **queued behind it**, not missing and not reused. The similarly named files without `-n`
+  (`…-lr1e-05-s2/attempt-01/complete.json` etc.) are **grid** cells (`learning_rows = null`),
+  not learning cells; no learning cell was reused.
 - The 72-cell learning readout scripts are staged on Ada under
   `learning-readout-20261207/` (`stage_cells_20261207.sh`, `build_readout.py`) and in the local
   worktree under `docs/r1/reports/p4_phase2_learning_readout_20261207/`. Item 5 starts the moment
   `learning.status = DONE`; the record will carry the 72 cells, missing/extra checks, exact
-  step/held hours, the learning-tree seal and the reused-cell provenance. It will be a separate
-  follow-up record and report on its own branch.
+  step/held hours and the learning-tree seal. It will be a separate follow-up record and report
+  on its own branch.
 
 ## Gemma context pilot (card `compute/20261207-03`)
 
@@ -114,7 +119,6 @@ value exists; the 16 per-shot intents remain `submitted` in the journal.
 
 ## Decided alone
 
-Reused the three pre-STOP complete learning cells (same signed launch) rather than rerunning them,
-and will disclose that provenance in the item-5 record; treated the 20 launcher receipts as
-aggregate dev metadata and paired them to the exported fold build receipts. No signed binding,
-budget, cap, seed or host rule changed.
+Treated the 20 launcher receipts as aggregate dev metadata and paired them to the exported fold
+build receipts; left the four remaining learning cells to the running/queued retry rather than
+starting any duplicate fit. No signed binding, budget, cap, seed or host rule changed.
