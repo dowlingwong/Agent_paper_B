@@ -1,0 +1,18 @@
+{
+  "cell_bytes": 25861390974,
+  "cell_dirs": 72,
+  "complete_json": 72,
+  "files": 1872,
+  "finished_utc": "2026-12-07T21:04:47Z",
+  "host": "ada_server (ucrtasl)",
+  "manifest_sha256": "0288f5e5590f88c385ea2da8847a968e2acd305b9deeeaec65b8f75c9f959a93",
+  "method": "sha256sum over every file; paths relative to the output root; manifest written in standard sha256sum format",
+  "output_root": "out/trackp-p4-p2-a5-20261206-a",
+  "record": "p4_phase2_learning_readout_20261207",
+  "run_root": "/data1/zli538/paperb_p4_phase2_20261206",
+  "scope": "all files under the 72 learning-curve attempt dirs (4 arms x 2 variants x 3 points x 3 seeds)",
+  "started_utc": "2026-12-07T21:04:29Z",
+  "suites_json": 72,
+  "task": "compute/20261207-06",
+  "user": "zli538"
+}

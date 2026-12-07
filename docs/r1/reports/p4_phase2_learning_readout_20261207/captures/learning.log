@@ -1,0 +1,178 @@
+2026-12-07T18:21:23Z learning driver start caller=/data1/zli538/paperb_p4_phase2_20261206/paper launch=/data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3
+2026-12-07T18:21:23Z GLOBAL STOP missing selection pooled
+2026-12-07T18:32:39Z learning driver start caller=/data1/zli538/paperb_p4_phase2_20261206/paper launch=/data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3
+2026-12-07T18:32:39Z GLOBAL STOP missing selection pooled
+2026-12-07T18:33:40Z learning driver start caller=/data1/zli538/paperb_p4_phase2_20261206/paper launch=/data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3
+2026-12-07T18:33:40Z selection check { "fold": "full", "candidates": 8, "checked": 8, "primary_kev": "kev-4b/pooled"}
+2026-12-07T18:33:40Z jobs {
+ "pending": 72,
+ "train_counts": {
+  "pooled": 1904,
+  "sweep2_only": 1311
+ },
+ "lane_loads": [
+  23.0,
+  23.0,
+  23.0,
+  23.0,
+  22.0,
+  22.0,
+  22.0,
+  22.0
+ ],
+ "lane_jobs": [
+  8,
+  8,
+  8,
+  8,
+  10,
+  10,
+  10,
+  10
+ ]
+}
+2026-12-07T18:33:41Z fit start gpu=0 pooled_kev-4b_0.0001_s0_n250
+2026-12-07T18:33:41Z fit start gpu=4 pooled_kev-4b_0.0001_s1_n500
+2026-12-07T18:33:41Z fit start gpu=1 pooled_kev-4b_0.0001_s1_n250
+2026-12-07T18:33:41Z fit start gpu=3 pooled_kev-4b_0.0001_s0_n500
+2026-12-07T18:33:41Z fit start gpu=2 pooled_kev-4b_0.0001_s2_n250
+2026-12-07T18:33:41Z fit start gpu=6 pooled_kev-4b_0.0001_s0_n1000
+2026-12-07T18:33:41Z fit start gpu=5 pooled_kev-4b_0.0001_s2_n500
+2026-12-07T18:33:41Z fit start gpu=7 pooled_kev-4b_0.0001_s1_n1000
+2026-12-07T18:40:22Z fit done gpu=2 pooled_kev-4b_0.0001_s2_n250
+2026-12-07T18:40:22Z fit start gpu=2 pooled_qwen3.5-4b-base_0.0001_s1_n250
+2026-12-07T18:41:51Z fit done gpu=0 pooled_kev-4b_0.0001_s0_n250
+2026-12-07T18:41:51Z fit start gpu=0 pooled_kev-4b_0.0001_s2_n1000
+2026-12-07T18:42:04Z fit done gpu=1 pooled_kev-4b_0.0001_s1_n250
+2026-12-07T18:42:04Z fit start gpu=1 pooled_qwen3.5-4b-base_0.0001_s0_n250
+2026-12-07T18:44:29Z fit done gpu=3 pooled_kev-4b_0.0001_s0_n500
+2026-12-07T18:44:29Z fit start gpu=3 pooled_qwen3.5-4b-base_0.0001_s2_n250
+2026-12-07T18:46:06Z fit done gpu=5 pooled_kev-4b_0.0001_s2_n500
+2026-12-07T18:46:06Z fit start gpu=5 pooled_qwen3.5-4b-base_0.0001_s1_n500
+2026-12-07T18:46:44Z fit done gpu=2 pooled_qwen3.5-4b-base_0.0001_s1_n250
+2026-12-07T18:46:44Z fit start gpu=2 sweep2_only_kev-4b_3e-05_s0_n250
+2026-12-07T18:49:30Z fit done gpu=1 pooled_qwen3.5-4b-base_0.0001_s0_n250
+2026-12-07T18:49:30Z fit start gpu=1 pooled_qwen3.5-4b-base_0.0001_s2_n1000
+2026-12-07T18:51:51Z fit done gpu=4 pooled_kev-4b_0.0001_s1_n500
+2026-12-07T18:51:51Z fit start gpu=4 pooled_qwen3.5-4b-base_0.0001_s0_n500
+2026-12-07T18:51:57Z fit done gpu=3 pooled_qwen3.5-4b-base_0.0001_s2_n250
+2026-12-07T18:51:57Z fit start gpu=3 sweep2_only_kev-4b_3e-05_s1_n250
+2026-12-07T18:52:26Z fit done gpu=6 pooled_kev-4b_0.0001_s0_n1000
+2026-12-07T18:52:26Z fit start gpu=6 pooled_qwen3.5-4b-base_0.0001_s2_n500
+2026-12-07T18:53:37Z fit done gpu=5 pooled_qwen3.5-4b-base_0.0001_s1_n500
+2026-12-07T18:53:37Z fit start gpu=5 sweep2_only_kev-4b_3e-05_s0_n500
+2026-12-07T18:55:08Z fit done gpu=7 pooled_kev-4b_0.0001_s1_n1000
+2026-12-07T18:55:08Z fit start gpu=7 pooled_qwen3.5-4b-base_0.0001_s0_n1000
+2026-12-07T18:56:43Z fit done gpu=0 pooled_kev-4b_0.0001_s2_n1000
+2026-12-07T18:56:43Z fit start gpu=0 pooled_qwen3.5-4b-base_0.0001_s1_n1000
+2026-12-07T18:57:23Z fit done gpu=2 sweep2_only_kev-4b_3e-05_s0_n250
+2026-12-07T18:57:23Z fit start gpu=2 sweep2_only_kev-4b_3e-05_s2_n1000
+2026-12-07T18:59:17Z fit done gpu=4 pooled_qwen3.5-4b-base_0.0001_s0_n500
+2026-12-07T18:59:17Z fit start gpu=4 sweep2_only_kev-4b_3e-05_s2_n250
+2026-12-07T19:00:21Z fit done gpu=3 sweep2_only_kev-4b_3e-05_s1_n250
+2026-12-07T19:00:21Z fit start gpu=3 sweep2_only_qwen3.5-4b-base_0.0001_s0_n250
+2026-12-07T19:02:27Z fit done gpu=5 sweep2_only_kev-4b_3e-05_s0_n500
+2026-12-07T19:02:27Z fit start gpu=5 sweep2_only_qwen3.5-4b-base_0.0001_s2_n250
+2026-12-07T19:04:26Z fit done gpu=6 pooled_qwen3.5-4b-base_0.0001_s2_n500
+2026-12-07T19:04:26Z fit start gpu=6 sweep2_only_kev-4b_3e-05_s1_n500
+2026-12-07T19:04:59Z fit done gpu=7 pooled_qwen3.5-4b-base_0.0001_s0_n1000
+2026-12-07T19:04:59Z fit start gpu=7 sweep2_only_kev-4b_3e-05_s2_n500
+2026-12-07T19:07:39Z fit done gpu=4 sweep2_only_kev-4b_3e-05_s2_n250
+2026-12-07T19:07:39Z fit start gpu=4 sweep2_only_qwen3.5-4b-base_0.0001_s1_n250
+2026-12-07T19:09:31Z fit done gpu=0 pooled_qwen3.5-4b-base_0.0001_s1_n1000
+2026-12-07T19:09:31Z fit start gpu=0 sweep2_only_kev-4b_3e-05_s0_n1000
+2026-12-07T19:11:13Z fit done gpu=3 sweep2_only_qwen3.5-4b-base_0.0001_s0_n250
+2026-12-07T19:11:13Z fit start gpu=3 sweep2_only_qwen3.5-4b-base_0.0001_s2_n1000
+2026-12-07T19:13:49Z fit done gpu=7 sweep2_only_kev-4b_3e-05_s2_n500
+2026-12-07T19:13:49Z fit start gpu=7 sweep2_only_qwen3.5-4b-base_0.0001_s1_n500
+2026-12-07T19:14:30Z fit done gpu=5 sweep2_only_qwen3.5-4b-base_0.0001_s2_n250
+2026-12-07T19:14:30Z fit start gpu=5 pooled_kev-0.8b_1e-05_s1_n250
+2026-12-07T19:16:09Z fit done gpu=6 sweep2_only_kev-4b_3e-05_s1_n500
+2026-12-07T19:16:09Z fit start gpu=6 sweep2_only_qwen3.5-4b-base_0.0001_s0_n500
+2026-12-07T19:16:17Z fit done gpu=4 sweep2_only_qwen3.5-4b-base_0.0001_s1_n250
+2026-12-07T19:16:17Z fit start gpu=4 pooled_kev-0.8b_1e-05_s0_n250
+2026-12-07T19:17:18Z fit done gpu=5 pooled_kev-0.8b_1e-05_s1_n250
+2026-12-07T19:17:18Z fit start gpu=5 pooled_kev-0.8b_1e-05_s2_n500
+2026-12-07T19:19:49Z fit done gpu=4 pooled_kev-0.8b_1e-05_s0_n250
+2026-12-07T19:19:49Z fit start gpu=4 pooled_kev-0.8b_1e-05_s1_n500
+2026-12-07T19:20:54Z fit done gpu=2 sweep2_only_kev-4b_3e-05_s2_n1000
+2026-12-07T19:20:54Z fit start gpu=2 sweep2_only_qwen3.5-4b-base_0.0001_s1_n1000
+2026-12-07T19:21:28Z fit done gpu=5 pooled_kev-0.8b_1e-05_s2_n500
+2026-12-07T19:21:28Z fit start gpu=5 pooled_qwen3.5-0.8b-base_1e-05_s0_n250
+2026-12-07T19:22:52Z fit done gpu=7 sweep2_only_qwen3.5-4b-base_0.0001_s1_n500
+2026-12-07T19:22:52Z fit start gpu=7 pooled_kev-0.8b_1e-05_s0_n500
+2026-12-07T19:23:36Z fit done gpu=4 pooled_kev-0.8b_1e-05_s1_n500
+2026-12-07T19:23:36Z fit start gpu=4 pooled_kev-0.8b_1e-05_s2_n1000
+2026-12-07T19:24:25Z fit done gpu=1 pooled_qwen3.5-4b-base_0.0001_s2_n1000
+2026-12-07T19:24:25Z fit start gpu=1 sweep2_only_kev-4b_3e-05_s1_n1000
+2026-12-07T19:24:45Z fit done gpu=5 pooled_qwen3.5-0.8b-base_1e-05_s0_n250
+2026-12-07T19:24:45Z fit start gpu=5 pooled_qwen3.5-0.8b-base_1e-05_s1_n500
+2026-12-07T19:25:08Z fit done gpu=6 sweep2_only_qwen3.5-4b-base_0.0001_s0_n500
+2026-12-07T19:25:08Z fit start gpu=6 pooled_kev-0.8b_1e-05_s2_n250
+2026-12-07T19:26:40Z fit done gpu=7 pooled_kev-0.8b_1e-05_s0_n500
+2026-12-07T19:26:40Z fit start gpu=7 pooled_kev-0.8b_1e-05_s1_n1000
+2026-12-07T19:27:35Z fit done gpu=6 pooled_kev-0.8b_1e-05_s2_n250
+2026-12-07T19:27:35Z fit start gpu=6 pooled_kev-0.8b_1e-05_s0_n1000
+2026-12-07T19:27:37Z fit done gpu=5 pooled_qwen3.5-0.8b-base_1e-05_s1_n500
+2026-12-07T19:27:37Z fit start gpu=5 sweep2_only_kev-0.8b_3e-05_s0_n500
+2026-12-07T19:28:07Z fit done gpu=3 sweep2_only_qwen3.5-4b-base_0.0001_s2_n1000
+2026-12-07T19:28:07Z fit start gpu=3 sweep2_only_kev-0.8b_3e-05_s1_n250
+2026-12-07T19:29:26Z fit done gpu=4 pooled_kev-0.8b_1e-05_s2_n1000
+2026-12-07T19:29:26Z fit start gpu=4 pooled_qwen3.5-0.8b-base_1e-05_s0_n500
+2026-12-07T19:30:07Z fit done gpu=5 sweep2_only_kev-0.8b_3e-05_s0_n500
+2026-12-07T19:30:07Z fit start gpu=5 sweep2_only_qwen3.5-0.8b-base_0.0001_s2_n250
+2026-12-07T19:30:34Z fit done gpu=3 sweep2_only_kev-0.8b_3e-05_s1_n250
+2026-12-07T19:30:34Z fit start gpu=3 sweep2_only_qwen3.5-0.8b-base_0.0001_s0_n250
+2026-12-07T19:31:04Z fit done gpu=6 pooled_kev-0.8b_1e-05_s0_n1000
+2026-12-07T19:31:04Z fit start gpu=6 pooled_qwen3.5-0.8b-base_1e-05_s1_n250
+2026-12-07T19:31:34Z fit done gpu=7 pooled_kev-0.8b_1e-05_s1_n1000
+2026-12-07T19:31:34Z fit start gpu=7 pooled_qwen3.5-0.8b-base_1e-05_s2_n250
+2026-12-07T19:32:19Z fit done gpu=4 pooled_qwen3.5-0.8b-base_1e-05_s0_n500
+2026-12-07T19:32:19Z fit start gpu=4 sweep2_only_kev-0.8b_3e-05_s2_n250
+2026-12-07T19:32:39Z fit done gpu=5 sweep2_only_qwen3.5-0.8b-base_0.0001_s2_n250
+2026-12-07T19:32:49Z fit done gpu=3 sweep2_only_qwen3.5-0.8b-base_0.0001_s0_n250
+2026-12-07T19:32:49Z fit start gpu=3 sweep2_only_qwen3.5-0.8b-base_0.0001_s2_n1000
+2026-12-07T19:33:49Z fit done gpu=7 pooled_qwen3.5-0.8b-base_1e-05_s2_n250
+2026-12-07T19:33:49Z fit start gpu=7 pooled_qwen3.5-0.8b-base_1e-05_s0_n1000
+2026-12-07T19:33:51Z fit done gpu=6 pooled_qwen3.5-0.8b-base_1e-05_s1_n250
+2026-12-07T19:33:51Z fit start gpu=6 pooled_qwen3.5-0.8b-base_1e-05_s2_n500
+2026-12-07T19:35:01Z fit done gpu=4 sweep2_only_kev-0.8b_3e-05_s2_n250
+2026-12-07T19:35:01Z fit start gpu=4 sweep2_only_qwen3.5-0.8b-base_0.0001_s1_n250
+2026-12-07T19:36:30Z fit done gpu=0 sweep2_only_kev-4b_3e-05_s0_n1000
+2026-12-07T19:36:30Z fit start gpu=0 sweep2_only_qwen3.5-4b-base_0.0001_s2_n500
+2026-12-07T19:36:44Z fit done gpu=6 pooled_qwen3.5-0.8b-base_1e-05_s2_n500
+2026-12-07T19:36:44Z fit start gpu=6 sweep2_only_kev-0.8b_3e-05_s1_n500
+2026-12-07T19:36:54Z fit done gpu=3 sweep2_only_qwen3.5-0.8b-base_0.0001_s2_n1000
+2026-12-07T19:37:15Z fit done gpu=4 sweep2_only_qwen3.5-0.8b-base_0.0001_s1_n250
+2026-12-07T19:37:51Z fit done gpu=7 pooled_qwen3.5-0.8b-base_1e-05_s0_n1000
+2026-12-07T19:37:51Z fit start gpu=7 sweep2_only_kev-0.8b_3e-05_s2_n500
+2026-12-07T19:39:33Z fit done gpu=6 sweep2_only_kev-0.8b_3e-05_s1_n500
+2026-12-07T19:39:33Z fit start gpu=6 sweep2_only_qwen3.5-0.8b-base_0.0001_s0_n500
+2026-12-07T19:42:05Z fit done gpu=6 sweep2_only_qwen3.5-0.8b-base_0.0001_s0_n500
+2026-12-07T19:42:36Z fit done gpu=2 sweep2_only_qwen3.5-4b-base_0.0001_s1_n1000
+2026-12-07T19:42:36Z fit start gpu=2 sweep2_only_kev-0.8b_3e-05_s0_n250
+2026-12-07T19:42:58Z fit done gpu=7 sweep2_only_kev-0.8b_3e-05_s2_n500
+2026-12-07T19:42:58Z fit start gpu=7 sweep2_only_qwen3.5-0.8b-base_0.0001_s1_n500
+2026-12-07T19:45:18Z fit done gpu=2 sweep2_only_kev-0.8b_3e-05_s0_n250
+2026-12-07T19:45:18Z fit start gpu=2 sweep2_only_kev-0.8b_3e-05_s2_n1000
+2026-12-07T19:45:30Z fit done gpu=7 sweep2_only_qwen3.5-0.8b-base_0.0001_s1_n500
+2026-12-07T19:46:01Z fit done gpu=0 sweep2_only_qwen3.5-4b-base_0.0001_s2_n500
+2026-12-07T19:46:01Z fit start gpu=0 pooled_qwen3.5-0.8b-base_1e-05_s1_n1000
+2026-12-07T19:48:38Z fit done gpu=0 pooled_qwen3.5-0.8b-base_1e-05_s1_n1000
+2026-12-07T19:48:38Z fit start gpu=0 sweep2_only_kev-0.8b_3e-05_s0_n1000
+2026-12-07T19:51:12Z fit done gpu=2 sweep2_only_kev-0.8b_3e-05_s2_n1000
+2026-12-07T19:51:12Z fit start gpu=2 sweep2_only_qwen3.5-0.8b-base_0.0001_s1_n1000
+2026-12-07T19:52:05Z fit done gpu=1 sweep2_only_kev-4b_3e-05_s1_n1000
+2026-12-07T19:52:05Z fit start gpu=1 sweep2_only_qwen3.5-4b-base_0.0001_s0_n1000
+2026-12-07T19:53:37Z fit done gpu=0 sweep2_only_kev-0.8b_3e-05_s0_n1000
+2026-12-07T19:53:37Z fit start gpu=0 sweep2_only_qwen3.5-0.8b-base_0.0001_s2_n500
+2026-12-07T19:55:48Z fit done gpu=0 sweep2_only_qwen3.5-0.8b-base_0.0001_s2_n500
+2026-12-07T20:01:38Z fit done gpu=2 sweep2_only_qwen3.5-0.8b-base_0.0001_s1_n1000
+2026-12-07T20:38:47Z fit done gpu=1 sweep2_only_qwen3.5-4b-base_0.0001_s0_n1000
+2026-12-07T20:38:47Z fit start gpu=1 pooled_qwen3.5-0.8b-base_1e-05_s2_n1000
+2026-12-07T20:41:51Z fit done gpu=1 pooled_qwen3.5-0.8b-base_1e-05_s2_n1000
+2026-12-07T20:41:51Z fit start gpu=1 sweep2_only_kev-0.8b_3e-05_s1_n1000
+2026-12-07T20:44:24Z fit done gpu=1 sweep2_only_kev-0.8b_3e-05_s1_n1000
+2026-12-07T20:44:24Z fit start gpu=1 sweep2_only_qwen3.5-0.8b-base_0.0001_s0_n1000
+2026-12-07T20:48:26Z fit done gpu=1 sweep2_only_qwen3.5-0.8b-base_0.0001_s0_n1000
+2026-12-07T20:48:26Z learning driver done
