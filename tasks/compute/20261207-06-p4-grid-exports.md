@@ -13,3 +13,9 @@ artifacts can bind into the arms-frozen record:
    18 fold build receipts and manifest hashes.
 5. When the 72 learning cells finish: the learning readout record (sanitized), for independent review.
 Then the independent recheck; Local prepares the reviewed `trackp_p4_arm_pin/` entries afterwards.
+
+## Follow-up (7 Dec 21:00; recheck `P4_PHASE2_EXPORTS_RECHECK_20261207.md` ACCEPTED WITH MINORS @ 9469229f; merged)
+- MINOR-A: `git add -f` the four ignored evidence files (learning-fix `captures/smoke.out` and the two `learning.log` STOP logs; exports `drivers/scope-test.out`) and add relative-path copies of the two inner STOP manifests — this is the **fifth** time ignored evidence was missed; check every manifest in a fresh clone before reporting.
+- MINOR-B: actually add the pointer in the relaunch `PREP.md` (basis = coordinator correction; the AUTHOR.md line was only a proposed reply), or reword the erratum.
+- MINOR-C: add the 20 launcher-written `build-receipt.json` files (with the launch binding) to the seal or export them; MINOR-D: script the seal repair, commit `SEAL_MANIFEST.flat`, explain the `SEAL_META.json` edit.
+One small follow-up commit; no rerun. Then continue with the learning readout (item 5).
