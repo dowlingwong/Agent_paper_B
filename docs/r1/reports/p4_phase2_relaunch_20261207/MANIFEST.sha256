@@ -1,0 +1,11 @@
+c77dce8e13d6cea0b8ff48626cea7cce3654bdda2ddb30a3a8f00f1abe9511dc  ./captures/attempt-selection.txt
+a929d1bacd21707a39d0a2ef2f7ac717f3720bbd9f4a699295be4c05626e5608  ./captures/authorize-now.json
+366edb0e01972e59baf4e0b41f32a51fcd891ff1ccb85346f18183e7e93f7b8a  ./captures/cell-state.json
+0778abb11994585295c0364bda48a1c56f83fcc569e7447d05c3b7bc116c87fe  ./captures/cuda-order-probe.txt
+b1aa0095f40beb30fcddf135e2b20fd525ff44040f2ba0c4cc9281b1fef68e20  ./captures/driver-install.txt
+5068242670fa0ad69fddf4d2b2b3a6a0c5b65ec306449a7c711efa837e59d9f9  ./captures/launch-state.txt
+528441f53172fccb2bbcb40985aff18e7b145213ad779de139fbd02306b49644  ./captures/run-live.sha256
+528441f53172fccb2bbcb40985aff18e7b145213ad779de139fbd02306b49644  ./captures/run-preserved.sha256
+56393fa5ba361e830cebb697a2ccc1f1582929fa2304aa2b26db028064c4f87d  ./drivers/probe_cuda_order.py
+024726c49bee7a289dd5125576c6b19dd81a86562467ea16fe4b5adadbf8980f  ./drivers/smoke-grid-fix.sh
+497c3d3d7fa5b1d0bc7ae2bd8f733c899780c3102a22a5336bc5a2d4770cddcd  ./PREP.md

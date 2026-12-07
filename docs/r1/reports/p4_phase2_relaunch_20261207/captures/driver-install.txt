@@ -1,0 +1,22 @@
+# driver install state 2026-12-07T02:19:34Z
+# live files are untouched; fixed copies are staged beside them
+run-grid.sh  mode=775  sha256=cac252d177a2a33f4c7bd2ca811c8300c4c2fe2059cda48368d7b1aa53a4a322
+run-grid.sh.fixed-20261207  mode=755  sha256=c18999332cf5960481f91d0008458b14e0dbb3578d4214c5100f148c215bfbec
+run-learning.sh  mode=711  sha256=36e9f696b656a475fcd37676ccc8c49ded5c8820a25b249592236d415eada001
+run-learning.sh.fixed-20261207  mode=755  sha256=9cfd004106aa389c2d6e8aff05528cca44e302607d7b6f4a2d4ca79cb068debb
+# bash -n
+run-grid.sh.fixed-20261207 OK
+run-learning.sh.fixed-20261207 OK
+# GLOBAL_STOP=present
+# live all.status: STOP grid rc=2 2026-12-07T00:29:51Z
+# tmux: no server running on /tmp/tmux-1008/default
+# preserved run copy: 92 files
+# dmidecode-free host: ucrtasl 2026-12-07T02:19:34Z
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 6 MiB
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 377 MiB
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 6 MiB
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 6 MiB

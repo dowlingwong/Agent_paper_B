@@ -1,0 +1,51 @@
+captured_utc=2026-12-07T02:57:31Z
+host=ucrtasl user=zli538
+== parent ==
+    PID    PPID    PGID STAT     ELAPSED CMD
+2772796 2772788 2772796 Ss+        36:22 bash run-p4p2-all.sh
+2772800 2772796 2772796 T+         36:22 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+== workers ==
+    PID    PPID STAT CMD
+2773829 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773830 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773831 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773833 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773835 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773838 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773840 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773846 2772800 S+   bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+== fits ==
+2773917       36:19 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 1e-05 --seed 1 --gpu 0 --attempt 02 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+2773918       36:19 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 1e-05 --seed 2 --gpu 1 --attempt 02 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+2773920       36:19 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 3e-05 --seed 1 --gpu 3 --attempt 02 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+2773921       36:19 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 1 --gpu 6 --attempt 02 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+2773923       36:19 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 3e-05 --seed 2 --gpu 4 --attempt 02 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+2927657       14:30 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm qwen3.5-4b-base --lr 1e-05 --seed 2 --gpu 2 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+2932598       14:00 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm qwen3.5-4b-base --lr 3e-05 --seed 2 --gpu 5 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+2949542       11:01 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm qwen3.5-4b-base --lr 0.0001 --seed 1 --gpu 7 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+== completions ==
+5
+2
+== attempt-02 cells ==
+full/pooled/kev-4b-lr3e-05-s0/attempt-02
+full/pooled/kev-4b-lr0.0001-s0/attempt-02
+== fit-done ==
+OK gpu=0 full_pooled_kev-4b_1e-05_s0 2026-12-07T00:29:51Z
+OK gpu=2 full_pooled_kev-4b_3e-05_s0 2026-12-07T02:43:02Z
+OK gpu=5 full_pooled_kev-4b_0.0001_s0 2026-12-07T02:43:32Z
+OK gpu=7 full_pooled_kev-4b_0.0001_s2 2026-12-07T02:46:31Z
+== status ==
+START all 2026-12-07T02:21:10Z
+START 2026-12-07T02:21:10Z
+== stop markers ==
+ls: cannot access 'run/GLOBAL_STOP': No such file or directory
+ls: cannot access 'run/LEARNING_GLOBAL_STOP': No such file or directory
+== failures ==
+STOP fit gpu=6 full_pooled_kev-4b_0.0001_s0 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=1 full_pooled_kev-4b_1e-05_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=4 full_pooled_kev-4b_3e-05_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=7 full_pooled_kev-4b_0.0001_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=3 full_pooled_kev-4b_3e-05_s0 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=2 full_pooled_kev-4b_1e-05_s2 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=5 full_pooled_kev-4b_3e-05_s2 rc=2 2026-12-06T23:42:26Z
+STOP one or more fits stopped 2026-12-07T00:29:51Z

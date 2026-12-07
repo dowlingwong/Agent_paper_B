@@ -1,0 +1,50 @@
+== run-grid.sh sha256 ==
+c18999332cf5960481f91d0008458b14e0dbb3578d4214c5100f148c215bfbec  run-grid.sh
+== run-p4p2-all.sh sha256 ==
+7f55059c70ffb254b336967e352cf0df7a041da91c8080b3a1c6e0c1dd0f3a33  run-p4p2-all.sh
+== select/calibrate block ==
+      if [ "$RC" -ne 0 ]; then
+        echo "STOP fit gpu=$GPU $TAG rc=$RC $(date -u +%FT%TZ)" >> "$FAIL"
+        touch "$GLOBAL_STOP"
+        log "fit STOP gpu=$GPU $TAG rc=$RC"
+        return "$RC"
+      fi
+      echo "OK gpu=$GPU $TAG $(date -u +%FT%TZ)" >> "$RUN/fit-done.txt"
+      log "fit done gpu=$GPU $TAG"
+    done < "$LIST"
+  }
+  PIDS=()
+  for i in 0 1 2 3 4 5 6 7; do
+    worker "$i" "$RUN/jobs.$i" &
+    PIDS+=($!)
+  done
+  for p in "${PIDS[@]}"; do
+    wait "$p"; RC=$?
+    if [ "$RC" -ne 0 ]; then touch "$GLOBAL_STOP"; fi
+  done
+  if [ -e "$GLOBAL_STOP" ]; then stop "one or more fits stopped"; fi
+fi
+
+for FOLD in "${FOLDS[@]}"; do
+  FDIR=$OUT/trackp-p4-p2-a5-20261206-a/$(echo "$FOLD" | tr ':' '-')
+  if [ -f "$FDIR/selection.json" ]; then log "selection exists $FOLD"; else
+    log "select start $FOLD"
+    "$PY" -IB "$ENTRY" select --caller "$CALLER" --preflight "$PRE" --output-root "$OUT" --fold "$FOLD" \
+      > "$RUN/select-$(echo "$FOLD" | tr ':' '-').json" 2> "$RUN/select-$(echo "$FOLD" | tr ':' '-').stderr" \
+      || stop "select $FOLD rc=$?"
+    log "select done $FOLD"
+  fi
+  if [ "$FOLD" = full ]; then ARMS=(kev-0.8b kev-4b qwen3.5-0.8b-base qwen3.5-4b-base); else ARMS=(kev-0.8b kev-4b); fi
+  for ARM in "${ARMS[@]}"; do
+    TDIR=$FDIR/*/"$ARM"-*
+    if ls $FDIR/*/selection.json >/dev/null 2>&1; then :; fi
+    log "calibrate start $FOLD $ARM"
+    "$PY" -IB "$ENTRY" calibrate --caller "$CALLER" --preflight "$PRE" --output-root "$OUT" --fold "$FOLD" --arm "$ARM" \
+      > "$RUN/calibrate-$(echo "$FOLD" | tr ':' '-')-$ARM.json" 2> "$RUN/calibrate-$(echo "$FOLD" | tr ':' '-')-$ARM.stderr" \
+      || stop "calibrate $FOLD $ARM rc=$?"
+    log "calibrate done $FOLD $ARM"
+  done
+done
+
+echo "DONE grid+select+calibrate $(date -u +%FT%TZ)" > "$STATUS"
+log "grid driver done"
