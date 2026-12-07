@@ -1,0 +1,20 @@
+key kev-decision-value-20261207-a1
+task compute/20261207-02
+host deepthought
+user dwong
+start_utc 2026-12-07T01:37:46Z
+delivery_sha 7b6c46840d9eb9750d7f1fd2a9fb5c792d26908f
+checkout_head 7b6c46840d9eb9750d7f1fd2a9fb5c792d26908f
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch              main       -> FETCH_HEAD
+origin_main b487eccc1a057582ff0f87778def767d66b80dbd
+roster_manifest_sha256 dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b
+kev_dev_sha256 429bdea08c2bfc3806b980e27a106f319001105928ebe94cd4078fc3df0a8ded
+release_receipt_sha256 de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c
+python 3.12.2 1.26.4
+command: python -m r1.c3.train.kev_decision_value roster release_root pred-kev-4b-dev.jsonl out
+elapsed_s 2
+score_rc 0
+output_sha256 73638fdf6ad93652ad3189e1c4af044d16c881ba77ffa6a41b780fa4ef5b261d
+output_bytes 3118
+end_utc 2026-12-07T01:37:49Z

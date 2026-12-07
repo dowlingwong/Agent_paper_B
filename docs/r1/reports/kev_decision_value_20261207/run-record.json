@@ -1,0 +1,79 @@
+{
+  "assertions": {
+    "both_run_rows": 158,
+    "keep_flips": 24,
+    "partial_label_rows": 0,
+    "roster_dev_rows": 181,
+    "roster_dev_starts": 21,
+    "run_flips": 23
+  },
+  "base_sha": "b487eccc1a057582ff0f87778def767d66b80dbd",
+  "captures": {
+    "run.log": "586b5ecbbb32052d46f102f87e2176167fdd881990e159713dfd3f9ce4ae18ef",
+    "run_script": "scripts/run_kev_decision_value.sh",
+    "run_script_sha256": "19d18b9ff3821f9e8b1acdc31f28df2edfca75e0b47df21b5def36fa5851fdfa"
+  },
+  "code": {
+    "delivery_code": "r1/c3/train/kev_decision_value.py",
+    "delivery_code_sha256": "991df8ddc48ca0375fcab4f16d6cbe15de24315228386a56b503280fdc85a310",
+    "delivery_sha": "7b6c46840d9eb9750d7f1fd2a9fb5c792d26908f",
+    "note": "the reviewed executable is 7b6c4684; its kev_decision_value.py bytes equal those on published main f8c632f6 and b487eccc",
+    "origin_main_at_run": "b487eccc1a057582ff0f87778def767d66b80dbd"
+  },
+  "command": [
+    "python",
+    "-m",
+    "r1.c3.train.kev_decision_value",
+    "/ceph/dwong/qwen4_20261206/roster-decision-20261207",
+    "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2",
+    "/ceph/dwong/qwen4_20261206/scoring-inputs/pred-kev-4b-dev.jsonl",
+    "/ceph/dwong/qwen4_20261206/scoring-out/kev-decision-value-20261207-a1/kev-decision-value.json"
+  ],
+  "host": {
+    "cpu_only": true,
+    "name": "deepthought",
+    "numpy": "1.26.4",
+    "python": "3.12.2",
+    "user": "dwong"
+  },
+  "inputs": {
+    "dev_targets_sha256": "2c68f5a299d1a125ccc9aa536bd55843619e3cb89c2348a65d0d4530f9680dae",
+    "kev_4b_dev_predictions_sha256": "429bdea08c2bfc3806b980e27a106f319001105928ebe94cd4078fc3df0a8ded",
+    "roster_manifest_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+    "roster_reconstruction": {
+      "method": "recomputed from the reviewed Exp 1 protocol prepare path: released train/dev partition, audited proposal table and pinned P3 split",
+      "reason": "the frozen roster's label-bearing target files were no longer present on the data host; the inputs and manifest had survived",
+      "result": "both rebuilt target files and the copied manifest match the frozen manifest byte for byte",
+      "script": "scripts/reconstruct_roster_targets.py",
+      "script_sha256": "90e8fa41d5ddd371d47de578fb4cdf21edc7482d63e8c7dfa4e124940ee916e8"
+    },
+    "sweep2_traindev_receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+    "train_targets_sha256": "eaa243ce046685f74a38253eed38bac18d99223b5afa5f8b8049a074a7ca782d"
+  },
+  "job": {
+    "elapsed_s": 2,
+    "exit": 0,
+    "finished_utc": "2026-12-07T01:37:49Z",
+    "key": "kev-decision-value-20261207-a1",
+    "kind": "tmux",
+    "output_dir": "/ceph/dwong/qwen4_20261206/scoring-out/kev-decision-value-20261207-a1",
+    "pane": "%0",
+    "pane_pid": 560683,
+    "run_root": "/ceph/dwong/qwen4_20261206/run-kev-decision-value-20261207",
+    "session": "kev-decision-value-20261207-a1",
+    "started_utc": "2026-12-07T01:37:46Z"
+  },
+  "output": {
+    "bytes": 3118,
+    "file": "kev-decision-value.json",
+    "sha256": "73638fdf6ad93652ad3189e1c4af044d16c881ba77ffa6a41b780fa4ef5b261d"
+  },
+  "schema": "paperb-compute-run/1",
+  "scope": "development; released label means only; no test or evaluation partition",
+  "task": "compute/20261207-02",
+  "tests": {
+    "focused": "PYTHONPATH=. /home/dwong/anaconda3/bin/python3 -m pytest r1/tests/test_kev_decision_value.py -q -> 10 passed in 0.90s",
+    "full_suite": "not rerun here; the executable was merged after the independent review and full-suite comparison recorded by the coordinator (f8c632f6)"
+  },
+  "title": "Kev-4B versus task-mean one-step decision value on released Sweep 2 dev edits"
+}
