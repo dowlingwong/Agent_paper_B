@@ -1,0 +1,79 @@
+LAUNCH_START 2026-12-07T19:24:56Z host=ucrtasl user=zli538
+WAIT_LEARNING 2026-12-07T19:24:56Z
+P4_LEARNING_DONE DONE learning 2026-12-07T20:48:26Z
+WAIT_GPUS 2026-12-07T20:48:27Z
+GPUS_FREE 2026-12-07T20:48:48Z
+CLONE 2026-12-07T20:48:48Z
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+CHECKOUTS 2026-12-07T20:48:51Z
+CGROUP 2026-12-07T20:48:51Z
+SERVER_START 2026-12-07T20:48:53Z
+SERVER_PID=1199641
+SERVER_READY 2026-12-07T20:49:04Z
+PREFLIGHT 2026-12-07T20:49:04Z
+PREFLIGHT_original_PASS
+PREFLIGHT_corrected_PASS
+SMOKE 2026-12-07T20:49:09Z
+SMOKE_PASS
+RECEIPT 9c0c52c42d2e18e5bc292851cbcac98ede4f11be9c157a14528fec3cb672ed0b
+729 distinct seeds for eight paired starts; neither spec collides with prior assignments
+SHOT_START original 33210101 2026-12-07T20:49:23Z
+SHOT_DONE original 33210101 rc=1 2026-12-07T20:49:26Z
+PILOT_STOPPED original 33210101 rc=1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/gemma_context_pilot.py", line 92, in <module>
+    main()
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/gemma_context_pilot.py", line 88, in main
+    pilot.main(["--spec-sha256", digests[args.command], *args.pilot_args], spec_path=paths[args.command])
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/qwen4_cifar_pilot.py", line 484, in main
+    execute(spec, args, args.data_sha256, server)
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/qwen4_cifar_pilot.py", line 300, in execute
+    run_v2_diff_campaign(node_spec, node, args.out / "search", manager, limits, spec["call_cap"],
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/harness-original/src/autoresearch/trackg/campaign_v2_diff.py", line 457, in run_v2_diff_campaign
+    raise V2DiffCampaignError("STOP: the baseline did not give an ok run after reruns; nothing is compared "
+autoresearch.trackg.campaign_v2_diff.V2DiffCampaignError: STOP: the baseline did not give an ok run after reruns; nothing is compared against a missing incumbent value
