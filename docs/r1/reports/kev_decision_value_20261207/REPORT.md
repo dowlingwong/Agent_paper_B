@@ -128,5 +128,11 @@ specified; current `origin/main` at run time was the docs-and-driver-fix descend
 
 ## Independent review
 
-Pending in this commit; the coordinator routes a fresh reviewer. The review record and the
-verdict are added by a follow-up commit on this branch.
+**ACCEPTED @ `58232af115655d9853a0c650184559466ee2f11e`**, record
+`docs/r1/reviews/KEV_DECISION_VALUE_RUN_REVIEW_20261207.md` (commit `35b6e01d`). A fresh
+reviewer verified the manifest, the aggregate hash, the 158/23/24 counts, the pooled,
+equal-task and per-task arithmetic, the three authority bindings on the host, privacy
+(aggregates only), and the roster reconstruction. Minor M1: `run.log` was listed in
+`MANIFEST.sha256` but `.gitignore` excluded it from the first commit; it is force-added in
+the commit carrying this note, and the remote log's sha256 is the recorded `586b5ecb…`.
+No blocking finding; no numeric, code or privacy change followed the review.
