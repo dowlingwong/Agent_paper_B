@@ -10,7 +10,7 @@ The proposed GPU reporting threshold is 12 held device-hours under R1-NO-TIMEOUT
 approved: false
 run_id: trackp-p4-p2-a5-predict-20261208-a
 code_commit: <reviewed executable commit on main>
-inputs_manifest_sha256: 9e6dde6f2aae659100b7852f8d02cc27a7730465bedf734925df7c3c87e3a182
+inputs_manifest_sha256: cad7975049251994ff1d38139946231d139e515dd553134cb514dc2f2ca1778a
 scope: gate-source proposal features only; freeze before test label release
 reporting_threshold_held_device_hours: 12
 signed_by: <pending author>

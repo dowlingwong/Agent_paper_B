@@ -159,3 +159,39 @@ def test_package_reproduces_all_preselect_values_and_qwen_readout_binding():
         assert "published_main" not in pin["launch"]
     model_code = inputs["secondary_qwen_bin_tokens"]["implementation"]
     pred.checked(pred.ROOT / model_code["path"], model_code["sha256"])
+
+
+def test_sweep2_replay_checks_extract_bytes_before_using_a_prompt(tmp_path, monkeypatch):
+    monkeypatch.setattr(pred, "ROOT", tmp_path)
+    batch = tmp_path / "batch"
+    sweep = batch / "sweeps" / "none"
+    instance = "digits_mlp__s104"
+    ledger = sweep / "ledgers" / instance / "root_trials.jsonl"
+    root = sweep / "roots" / f"{instance}.json"
+    mode = sweep / "manifest.json"
+    files = {ledger: b'{"budget_index":1,"delta_vs_best":0.1}\n',
+             root: b'{"start_files":{}}', mode: b'{}'}
+    for path, data in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    extract = tmp_path / "EXTRACT.json"
+    extract.write_bytes(pred.json_bytes({"files": {p.relative_to(batch).as_posix(): {"sha256": pred.sha(data)}
+                                                   for p, data in files.items()}}))
+    manifest = str(mode.relative_to(tmp_path))
+    index = tmp_path / "index.json"
+    index.write_bytes(pred.json_bytes({"sweeps": [{"manifest": manifest}], "sweep2": {"extract": {
+        "path": "batch/EXTRACT.json", "sha256": pred.sha(extract.read_bytes())}}}))
+    source = {"index": str(index), "index_sha256": pred.sha(index.read_bytes()),
+              "extract": {"path": "EXTRACT.json", "sha256": pred.sha(extract.read_bytes())}}
+    proposal_id = f"s2:{instance}:t002"
+    prompt = types.DecisionPrompt(state="synthetic", proposal="synthetic")
+    spec = {"runs": 20, "memory_mode": "none"}
+    monkeypatch.setattr(pred.D, "sweep_replay_inputs",
+                        lambda *_, **kw: {"specs": {"s2": (spec, sweep)},
+                                         "noise": {"digits_mlp": {"sigma_node": 1.0}}})
+    monkeypatch.setattr(pred.SD, "campaign_prompts", lambda *_, **kw: {proposal_id: (prompt, {})})
+    rendered, _ = pred.t0_prompts(tmp_path, source, {proposal_id}, {})
+    assert rendered == {proposal_id: (prompt, {})}
+    ledger.write_bytes(files[ledger].replace(b"0.1", b"0.2"))
+    with pytest.raises(pred.PredictStop, match="SHA-256"):
+        pred.t0_prompts(tmp_path, source, {proposal_id}, {})

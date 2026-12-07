@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
-import glob
-import gzip
 import hashlib
 import json
 import math
@@ -25,6 +23,7 @@ from r1.c3.analysis_guard import refuse_sealed
 from r1.c3.audit import _key_block
 from r1.c3.features import NodeContext, features_hash
 from r1.c3.train import sft_data as SD
+from r1.exam.namespace import refuse_exam
 from r1.scripts.htcondor.trackp_p4 import p4_phase2_launch as P4
 
 PACKAGE = "docs/r1/proposals/trackp_p4_predict_only_20261208"
@@ -69,7 +68,9 @@ def safe_path(path: Path) -> Path:
 
 
 def checked(path: Path, expected: str) -> bytes:
-    raw = safe_path(path).read_bytes()
+    if not safe_path(path).is_file():
+        raise PredictStop(f"input must be a regular file: {path.name}")
+    raw = path.read_bytes()
     if not P4.SHA256.fullmatch(expected) or sha(raw) != expected:
         raise PredictStop(f"SHA-256 differs for {path.name}")
     return raw
@@ -167,33 +168,45 @@ def arm_rows(t0: list[dict], t1: list[dict], arm: str, assign: dict) -> list[dic
 
 def t0_prompts(root: Path, source: dict, wanted: set[str], tokens: dict) -> tuple[dict, str]:
     index = Path(source["index"])
-    checked(index, source["index_sha256"])
+    index_data = json.loads(checked(index, source["index_sha256"]))
     if not wanted:
         return {}, sha(b"")
+    extract = index_data["sweep2"]["extract"]
+    pin = source["extract"]
+    if extract["sha256"] != pin["sha256"]:
+        raise PredictStop("the sweep-2 index and published EXTRACT metadata disagree")
+    batch = relative(root, extract["path"]).parent
+    files = json.loads(checked(relative(ROOT, pin["path"]), pin["sha256"]))["files"]
+
+    def replay_bytes(path):
+        name = path.relative_to(batch).as_posix()
+        if name not in files:
+            raise PredictStop("sweep-2 replay file is absent from EXTRACT metadata")
+        return checked(path, files[name]["sha256"])
+
+    for sweep in index_data["sweeps"]:
+        # The existing replay helper parses the manifest, so check the committed digest first.
+        replay_bytes(relative(root, sweep["manifest"]))
     inputs = D.sweep_replay_inputs(index, paper_root=root)
     campaigns = {key.rsplit(":", 1)[0] for key in wanted}
     prompts, fingerprints = {}, {}
     for name, (spec, directory) in inputs["specs"].items():
         directory = Path(directory)
-        for ledger in sorted(glob.glob(str(directory / spec["ledgers"]))):
-            path = Path(ledger)
-            inst = path.parent.name
-            key = f"{name}:{inst}"
-            if key not in campaigns:
-                continue
-            if key in fingerprints or path.name not in {"root_trials.jsonl", "root_trials.jsonl.gz"}:
-                raise PredictStop("duplicate or unknown sweep-2 campaign ledger")
-            wire = safe_path(path).read_bytes()
-            lines = gzip.decompress(wire) if path.suffix == ".gz" else wire
-            records = [json.loads(line) for line in lines.splitlines() if line.strip()]
+        for key in sorted(campaign for campaign in campaigns if campaign.startswith(f"{name}:")):
+            inst = key.split(":", 1)[1]
+            ledger = replay_bytes(relative(directory, f"ledgers/{inst}/root_trials.jsonl"))
+            records = [json.loads(line) for line in ledger.splitlines() if line.strip()]
             require_feature_records(records)
-            root_record = safe_path(directory / "roots" / f"{inst}.json").read_bytes()
-            start = json.loads(root_record)["start_files"]
+            refuse_exam(records, context="sweep-2 campaign ledger")
+            root_record = replay_bytes(relative(directory, f"roots/{inst}.json"))
+            root_info = json.loads(root_record)
+            refuse_exam(root_info, context="sweep-2 campaign root")
             node = inst.split("__s")[0]
-            ctx = NodeContext(node=node, start_files=start, sigma_node=inputs["noise"][node]["sigma_node"],
+            ctx = NodeContext(node=node, start_files=root_info["start_files"],
+                              sigma_node=inputs["noise"][node]["sigma_node"],
                               runs_total=spec["runs"], memory_mode=spec["memory_mode"])
             prompts.update(SD.campaign_prompts(records, ctx, instance=inst, source=name, tokenizers=tokens))
-            fingerprints[key] = {"ledger": sha(wire), "root": sha(root_record)}
+            fingerprints[key] = {"ledger": sha(ledger), "root": sha(root_record)}
     if fingerprints.keys() != campaigns:
         raise PredictStop("missing a declared sweep-2 campaign ledger")
     return {key: value for key, value in prompts.items() if key in wanted}, sha(json_bytes(fingerprints))
@@ -346,6 +359,9 @@ def execute(args, authority: dict, inputs: dict) -> dict:
         raise PredictStop("sweep-2 replay requires the original phase-2 caller checkout")
     if os.environ.get("AR_HARNESS_ROOT") != str(harness):
         raise PredictStop("AR_HARNESS_ROOT must name the reviewed harness checkout")
+    offline = {"HF_HOME": str(assets / "hf"), "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+    if any(os.environ.get(key) != value for key, value in offline.items()):
+        raise PredictStop("use the staged tokenizer cache with offline Hugging Face access")
     uuid = os.environ.get("CUDA_VISIBLE_DEVICES", "")
     if not run.GPU_UUID.fullmatch(uuid):
         raise PredictStop("set CUDA_VISIBLE_DEVICES to one Ada GPU UUID before starting Python")

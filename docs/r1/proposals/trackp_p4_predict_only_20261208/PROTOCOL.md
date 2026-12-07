@@ -18,7 +18,9 @@ frozen-checkpoint inference pass for the 13 A5-family entries of the arms-frozen
   Non-no-ops use the pinned neutral prompt and the selected arm readout. Sweep 2 replays
   the declared campaign ledgers and root start configurations through the original phase-2
   caller's staging layout. It takes the prior campaign history and the current edit from
-  that replay, and checks its features against the receipted proposal table. G.5 uses
+  that replay, and checks its features against the receipted proposal table. The published
+  Sweep 2 EXTRACT manifest pins the campaign ledgers, root start configurations and mode
+  manifests before parsing. G.5 uses
   D7-DIFF B from the assembled table and only earlier campaign rows for history. The
   receipt binds the realized prompt digest and the Sweep 2 campaign-file digests used.
 - R1-G5-T1-TRAINDEV-SEALED-READER authorizes the reviewed protected train/dev assembly
@@ -68,6 +70,7 @@ access and the existing tokenizer cache.
 ```bash
 PY=/data1/zli538/paperb_p4_20261127/venv/bin/python
 ENTRY="$CODE/r1/scripts/htcondor/trackp_p4/p4_predict_only.py"
+export AR_HARNESS_ROOT HF_HOME="$ASSETS/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 "$PY" -IB "$ENTRY" authorize
 CUDA_VISIBLE_DEVICES="$GPU_UUID" "$PY" -IB "$ENTRY" predict --arm "$ARM" \
   --replay-root "$REPLAY_ROOT" --assets "$ASSETS" --harness "$AR_HARNESS_ROOT"

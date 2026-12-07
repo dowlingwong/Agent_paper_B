@@ -160,6 +160,10 @@
       }
     },
     "sweep2": {
+      "extract": {
+        "path": "docs/r1/reports/s2_audit_20261121/precondition2/EXTRACT.json",
+        "sha256": "82c7605291cc07d5d06dc610c6f9a34e6e8d417e62cadb7de7ca59d7b103a4da"
+      },
       "index": "/data1/zli538/paperb_p4_phase2_20261206/inputs/indexes/sweep2.json",
       "index_sha256": "b4697c496ca00659b8768afad238ae1bd20e1335597dd6a69cfdc1a23b7460b4",
       "table": "/data1/zli538/paperb_p4_phase2_20261206/inputs/tables/sweep2",
