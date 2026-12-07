@@ -69,11 +69,8 @@ Apply the constraints in the signed notes. Record which dependency blocks a step
 
 ### Qwen4 and Kev priority experiments (6 Dec 2026)
 
-The Coordinator assigns these three development experiments in the current dispatch round and puts
-them first in each role's ready queue. Start the offline teacher comparison first. In parallel,
-prepare the distillation inputs and the CIFAR-10 proposer comparison on available resources. Let
-active jobs finish under their existing allocations. Start distillation as soon as the teacher's
-training predictions and split checks are available, regardless of the teacher's dev score.
+**Completed 7 December.** [Results, costs and independent reviews](../reports/QWEN4_KEV_THREE_EXPERIMENTS_SUMMARY_20261207.md).
+The following table and protocols describe the original three development experiments.
 
 | Experiment | Comparison | Deliverable |
 |---|---|---|
@@ -109,12 +106,45 @@ outside the search budget. Report the paired mean difference and an interval ove
 failed campaigns and the reason for any missing pair. A higher executable-diff rate is a diagnostic;
 the primary outcome is final audited gain.
 
-**Dispatch and decision.** Local owns data alignment and scoring; Compute owns inference, training and
-paired campaigns. The Coordinator records a named owner, card and first runnable action for each
-experiment in the live queue, and reports results as they arrive. Link one final comparison
-with settings, costs, uncertainty, limitations and a recommendation on the teacher, student and
-proposer separately. The author and Coordinator then decide whether to promote any result or revise
-the canonical plans and the rest of the runbook.
+### Development follow-up on the three experiments
+
+**Model choices.** Keep Gemma 4 31B-it Q4_K_M as proposer and use measured labels for direct Kev
+SFT. Record Qwen4 forecasting, Qwen4-to-Kev distillation and the CIFAR-10 proposer comparison as
+development experiments. Retain the frozen D.3 arms and gate. The [dev scoring report](../reports/qwen4_kev_scoring_20261206/REPORT.md)
+gives the task-mean reference and paired uncertainty.
+
+1. **Writer — main-text forecast table.** Report pooled RPS on the 124 common Sweep 2 dev edits and
+   the 181-edit post-hoc check, with the per-task training-label mean, frozen Kev-4B, Kev-0.8B
+   and Qwen4 where available. Disclose the 57 missing Qwen4 predictions and the overlap in
+   checkpoint-selection starts. Describe Sweep 1 SFT improvement against initialization separately
+   from the comparison with the task mean after changing proposer.
+2. **Local — value of changed decisions, first CPU follow-up.** Run
+   `python -m r1.c3.train.kev_decision_value ROSTER RELEASE_ROOT KEV_DEV OUTPUT` on deepthought.
+   Use the [Exp 1 inputs](../reports/qwen4_kev_scoring_20261206/COMMANDS.md), released
+   Sweep 2 train/dev partition and a fresh output path. Under the fixed run/keep rule compare
+   Kev-4B with the task mean across all 181 dev edits (21 starts). Verify 23 run flips and
+   24 keep flips among the 158 edits both would run. For each edit score
+   `run × (keep × delta_label / sigma_node − 0.1)` with the five released label seeds.
+   Report extra runs, saved runs, measured candidate and retained gains, and the difference in
+   utility (Kev minus baseline). Break out Kev-only run, baseline-only run, and the two directions
+   of keep flips when both run. Include agreements in the overall mean. Report counts and sums
+   by direction and paired start-bootstrap intervals by task, pooled and equal-task. Release
+   aggregates. These are one-step values at the logged states. D.3 measures the return from
+   spending a saved run elsewhere in a new trajectory.
+3. **Local + Compute — Gemma diff-interface follow-up.** The
+   [development patch](../proposals/cifar10_context_dev_20261207/context_only.patch)
+   corrects one missing closing quote on one unchanged context line only when the old patch fails
+   exact matching and the corrected line occurs exactly once in the current editable file.
+   The strict parser, scope checks, worker charging and proposed additions and deletions still
+   apply. A [CPU replay](../proposals/cifar10_context_dev_20261207/replay.py) of the 16 original
+   ledgers reconstructed the recorded incumbents and rendered 187 of Gemma's 204 refused diffs
+   textually applicable, and 0 of Qwen4's 23. This replay measures patch applicability.
+   For a live check, pair Gemma with its original versus corrected interface, on the same fresh
+   starts from the same baseline script. Use the existing validation-only harness and separate
+   development specs and pins for these two arms. Pre-bind eight fresh paired seeds, ten fresh audit
+   seeds per start, the cap of 20 worker runs / 80 calls and the original decoding settings.
+   Report refusals, duplicates, actual calls/runs, crashes, keeps, and paired final audited
+   accuracy including missing pairs. The model comparison above remains the original pilot.
 
 ## 3. Paper B manuscript and results
 

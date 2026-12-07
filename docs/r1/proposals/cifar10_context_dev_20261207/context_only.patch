@@ -1,0 +1,69 @@
+--- a/src/autoresearch/trackg/campaign_v2_diff.py
++++ b/src/autoresearch/trackg/campaign_v2_diff.py
+@@ -71,6 +71,7 @@
+ from pathlib import Path
+ from typing import Any, Callable
+
++from autoresearch.trackg.diff_support import DiffRefused, _apply_patch, parse_unified_diff
+ from autoresearch.trackg.diff_support import _ALLOWED_GIT_HEADERS, _HUNK_RE, _REFUSED_GIT_HEADERS, EvaluatedStates
+ from autoresearch.trackg.manager_v2_diff import ManagerTransportStop, V2DiffManager
+ from autoresearch.trackg.node_template import TrackGNodeSpec
+@@ -177,6 +178,45 @@
+     if lines[j].startswith("@@"):      # blank lines and then a hunk header: the blank lines are empty context
+         return False
+     return lines[j][0] not in " -+"
++
++
++def correct_docstring_context(diff: str, incumbent: Path) -> str:
++    """Development treatment for a single dropped closing quote on an unchanged line."""
++    lines = diff.split("\n")
++    candidates = [
++        i for i, line in enumerate(lines)
++        if line.startswith(" ") and line.lstrip().startswith('"""')
++        and line.endswith('""') and not line.endswith('"""')
++    ]
++    if len(candidates) != 1:
++        return diff
++    try:
++        patches = parse_unified_diff(diff)
++    except DiffRefused:
++        return diff
++    if len(patches) != 1 or (patches[0].old_path, patches[0].new_path) != ("train.py", "train.py"):
++        return diff
++    path = incumbent / "train.py"
++    if path.is_symlink() or not path.is_file():
++        return diff
++    source = path.read_bytes().decode("utf-8")
++    try:
++        _apply_patch(source, patches[0])
++        return diff
++    except DiffRefused as error:
++        if error.reason != "context_mismatch":
++            return diff
++    i = candidates[0]
++    corrected = lines[i][1:] + '"'
++    if source.split("\n").count(corrected) != 1:
++        return diff
++    lines[i] = " " + corrected
++    revised = "\n".join(lines)
++    try:
++        _apply_patch(source, parse_unified_diff(revised)[0])
++    except DiffRefused:
++        return diff
++    return revised
+
+
+ def recount_hunk_headers(diff_text: Any) -> DiffRecount:
+@@ -481,7 +521,11 @@
+                                  "diff": proposal.diff}       # the manager's text as written (O1)
+             recount = recount_hunk_headers(proposal.diff)
+             entry["diff_recount"] = recount.record(proposal.diff)
+-            outcome, result = run_with_retries(f"s{step:03d}", recount.text, entry)
++            applied = recount.text
++            if spec.name == "mlab_cifar10":
++                applied = correct_docstring_context(recount.text, incumbent_dir)
++                entry["docstring_context_corrected"] = applied != recount.text
++            outcome, result = run_with_retries(f"s{step:03d}", applied, entry)
+             hint = entry.pop("decision_hint")
+             if outcome is not None:
+                 entry["final_outcome"] = outcome.to_dict()

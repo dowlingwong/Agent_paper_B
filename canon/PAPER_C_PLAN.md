@@ -24,6 +24,16 @@ controllers in live campaigns. Paper C tests the boundary of that reduction. Sup
 distillation from a stronger teacher implements a decision model. The scientific comparison holds the available
 information and immediate-value estimates fixed while changing which consequences the controller models.
 
+**Digits E2 development update, 7 December.** At 24 sampled states, both keep and discard were
+followed to the end of the search under the same default continuation, with two paired repetitions
+per state. The mean immediate keep-minus-discard difference was 0.000168 in validation accuracy.
+The mean terminal difference was 0.001114. Across the 24 selected states the reference chose keep
+once, with no observed keep above half the remaining budget. These data describe the two branches
+under that continuation. Q1 compares whole policies on new paired campaigns. The reviewed
+[support and precision design](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
+uses 96–192 pairs for costing and a practical margin of 0.002. Full-pipeline power and support
+remain prerequisites for a confirmatory comparison. [Fork measurements](../docs/r1/reports/paperc_digits_e2_fork_20261206/RESULT.md)
+
 ## 2. Comparisons and claims proposed for the core
 
 | Question | Comparison and evidence |

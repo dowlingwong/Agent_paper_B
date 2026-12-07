@@ -22,6 +22,22 @@ Report the offline gate and both D.3 contrast families whatever they show. The d
 made; that is Paper C. Wording rules: the learned object is a forecaster, the policy is a derived rule, the term "RL"
 is not used (R1-BX-D9).
 
+### December development results and controller choice
+
+Use the task-specific training-label distribution as a main-text benchmark for edit-level prediction.
+Sweep 1 (Qwen2.5-Coder-7B-Instruct proposals) supplies the Phase 1 before/after SFT comparison.
+Sweep 2 (Gemma 4 31B-it proposals) asks whether those frozen forecasters distinguish edits better
+than a task mean under a change of proposer. Show the common 124-edit comparison and the post-hoc
+181-edit coverage check with their denominators. Use the existing A2 comparator for the preregistered gate.
+
+Retain Gemma 4 31B-it as proposer and direct SFT on measured labels for Kev. On eight paired CIFAR-10
+starts Gemma led Qwen4 by 5.29 accuracy points on average. Adding Qwen4 soft targets to Kev-0.8B gave
+a dev RPS change of −0.000104 (95% interval −0.000688 to +0.000471) across three training seeds.
+The [three-experiment report](../docs/r1/reports/QWEN4_KEV_THREE_EXPERIMENTS_SUMMARY_20261207.md)
+records the comparison. The [runbook](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#development-follow-up-on-the-three-experiments)
+specifies the signed direction and one-step value of decisions that differ, and a development-only
+intervention for the CIFAR-10 diff interface.
+
 ### Selection bias and budget accounting
 
 Repeated selection on noisy feedback can inflate the search score of the final incumbent. Extra test-time
