@@ -577,3 +577,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:30:** merged the two Local units `f8c632f6` (kev_decision_value minors ACCEPTED @ 371254d7; Gemma context-pilot spec ACCEPTED @ 764960cb + cost addendum review; targeted 20 passed; full suite identical, +6). Cards `compute/20261207-02` (decision-value CPU run on deepthought) and `compute/20261207-03` (Gemma original-vs-corrected pilot, two Ada cards, ≤47.5 held GPU-h, after/around the P.4 grid). P.4 retry disposition still with the author.
 
 **02:30:** Compute delivered the P.4 grid CUDA-visibility driver fix + 3-cell smoke + relaunch plan (`compute-20261207-01-p4-grid-fix` @ 34eef030) → independent Claude review routed. Relaunch still needs the author's retry disposition.
+
+**02:55:** merged the P.4 grid driver fix + review `b487eccc` (ACCEPTED WITH MINORS @ 34eef030: host-side only; card binding correct; smoke passes; plan sound). Relaunch card `compute/20261207-04` written as BLOCKED on the author's retry disposition, with review conditions M1–M5. Author item: P.4 retry disposition.
