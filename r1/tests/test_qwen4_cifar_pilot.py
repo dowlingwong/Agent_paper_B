@@ -127,6 +127,71 @@ def test_attempt_two_requires_matching_infrastructure_stop(tmp_path_factory):
         P.retry_record(args, "other dataset")
 
 
+
+def test_stop_kind_uses_baseline_outcome_without_a_proposer_call():
+    class TransportStop(Exception):
+        pass
+
+    counter = P.CampaignBudget(20)
+    error = RuntimeError("baseline setup failed")
+    counter.observe({"run_id": "s000_baseline", "outcome": {"kind": "infrastructure_failure"}})
+    assert counter.runs == 0
+    assert P._stop_kind(error, counter, TransportStop) == "infrastructure"
+    counter.observe({"run_id": "s000_baseline", "outcome": {"kind": "invalid"}})
+    assert P._stop_kind(error, counter, TransportStop) == "review"
+    assert P._stop_kind(TransportStop(), counter, TransportStop) == "infrastructure"
+
+
+@pytest.mark.parametrize(
+    ("defect", "match"),
+    [
+        (None, None),
+        ("call", "not the matching"),
+        ("execution", "not the matching"),
+        ("audit", "not the matching"),
+        ("non_infrastructure", "not the matching"),
+        ("extra_row", "Extra data"),
+        ("changed_baseline", "artifact SHA-256 mismatch"),
+        ("different_prior", "not the matching"),
+    ],
+)
+def test_retry_of_legacy_baseline_stop_requires_its_pinned_evidence(tmp_path_factory, monkeypatch, defect, match):
+    from argparse import Namespace
+
+    root = tmp_path_factory.mktemp("gemma-legacy-retry")
+    baseline_path = root / "search/s000_baseline/run_record.json"
+    baseline_path.parent.mkdir(parents=True)
+    prior_path = root / "attempt.json"
+    ledger_path = root / "search/campaign_ledger.jsonl"
+    counts = {"calls": int(defect == "call"), "executed": int(defect == "execution")}
+    audit_runs = int(defect == "audit")
+    prior = {"schema": "qwen4-cifar10-attempt/1", "arm": "gemma4_31b", "start": 33210101, "attempt": 1,
+             "spec_sha256": "fixture", "data_manifest_sha256": "dataset", "label_status": "development",
+             "stop_kind": "review", "stop": "baseline failed", "search": counts, "audits": [],
+             "audit_runs": audit_runs, "setup_runs": 1}
+    outcome = {"kind": "invalid" if defect == "non_infrastructure" else "infrastructure_failure"}
+    baseline = {"schema": "trackg_run/v1", "run_id": "s000_baseline", "outcome": outcome}
+    entry = {"schema": "trackg_v2_diff_campaign_ledger/v1", "step": 0, "decision": "baseline_failed",
+             "final_outcome": outcome, "runs": [baseline]}
+    P.save(prior_path, prior)
+    P.save(baseline_path, baseline)
+    line = json.dumps(entry) + "\n"
+    ledger_path.write_text(line * (2 if defect == "extra_row" else 1))
+    digests = {str(path.relative_to(root)): P.sha(path) for path in (prior_path, ledger_path, baseline_path)}
+    if defect == "changed_baseline":
+        baseline_path.write_text("{}")
+    if defect == "different_prior":
+        digests["attempt.json"] = "0" * 64
+    monkeypatch.setattr(P, "_LEGACY_BASELINE_RETRY", digests)
+    args = Namespace(arm=prior["arm"], start=prior["start"], attempt=2, spec_sha256=prior["spec_sha256"],
+                     prior_attempt=(prior_path, P.sha(prior_path)))
+    if match is None:
+        assert P.retry_record(args, "dataset") == P.sha(prior_path)
+    else:
+        with pytest.raises(ValueError, match=match):
+            P.retry_record(args, "dataset")
+
+
 def test_readout_rejects_mismatched_runtime():
     data = spec()
     first = data["roots"][0]
