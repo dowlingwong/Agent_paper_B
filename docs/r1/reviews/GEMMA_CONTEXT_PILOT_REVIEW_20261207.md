@@ -68,3 +68,17 @@ is a separate delivery check. Future host admission and result review are separa
 code and protocol review.
 
 FINAL VERDICT: ACCEPTED @ `764960cba0c36ebdcc11b6036ff7563cbf22e357`.
+# Independent addendum — Gemma CIFAR-10 planning cost
+
+Task `local/20261207-02`. Spot-checked `3f19ecfe46f04e361405615c19f716dbad2af8db`
+against independently accepted executable and spec commit `764960cba0c36ebdcc11b6036ff7563cbf22e357`.
+The diff consists of the previously issued review and the final cost paragraph in `PROTOCOL.md`.
+The specs, hashes, harness patch, code and tests have no diff. `git diff --check` passes.
+
+At the bound planning inputs, 1,280 × 60 s = 21.3333 hours of sequential proposer requests and
+656 × 13.347 s = 2.4321 hours of worker execution. Under the stated assumption that both cards
+stay leased for both phases, held time is 23.7655 GPU-h per card and 47.5309 GPU-h combined
+before startup and overhead, which rounds to 23.8 and 47.5. The paragraph keeps this conditional
+on the planning assumptions. No model or session job was started for this check.
+
+FINAL VERDICT: ACCEPTED @ `3f19ecfe46f04e361405615c19f716dbad2af8db`.
