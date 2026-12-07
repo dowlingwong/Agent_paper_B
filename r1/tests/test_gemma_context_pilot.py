@@ -74,7 +74,7 @@ def test_pinned_context_patch_is_narrow(tmp_path):
 
         root = Path.cwd()
         train = root / "train.py"
-        doc = chr(34) * 3 + "train docs" + chr(34) * 3
+        doc = '"""train docs"""'
         source = f"{doc}\\nx = 1\\ny = 1\\n"
         header = "--- a/train.py\\n+++ b/train.py\\n@@ -1,3 +1,3 @@\\n"
         good = f"{header} {doc}\\n-x = 1\\n+x = 2\\n y = 1\\n"
@@ -96,6 +96,46 @@ def test_pinned_context_patch_is_narrow(tmp_path):
         assert correct_docstring_context(bad, root) == bad
         train.write_bytes(bytes([255]))
         assert correct_docstring_context(bad, root) == bad
+
+        import hashlib
+        import json
+        from types import SimpleNamespace
+        from autoresearch.trackg.campaign_v2_diff import V2DiffCampaignError, run_v2_diff_campaign
+        from autoresearch.trackg.outcome import RunOutcome
+        from autoresearch.trackg.runner import IntegrityError
+
+        train.write_text(source)
+        spec = SimpleNamespace(name="mlab_cifar10", isolation=object(),
+                               frozen_paths=(), metric_direction="maximize")
+        proposal = SimpleNamespace(summary="fixture", schema_version="manager_proposal/v2-diff",
+                                   rationale="fixture", objective="fixture", diff=bad)
+        manager = SimpleNamespace(propose=lambda *args: (proposal, {"seed": 123}))
+        for stop, error_type in (("stop_integrity", IntegrityError), ("stop_unisolated", V2DiffCampaignError)):
+            def run(run_id, limits, *, diff_text, **kwargs):
+                if run_id == "s001":
+                    assert diff_text == good
+                    if stop == "stop_integrity":
+                        raise IntegrityError("synthetic integrity STOP")
+                record = {"executed": True, "run_id": run_id, "code_state_raw_sha256": "fixture"}
+                return SimpleNamespace(record=record, outcome=RunOutcome.ok(1.), code_dir=root)
+
+            def gate(record):
+                if record["run_id"] == "s001" and stop == "stop_unisolated":
+                    raise ValueError("synthetic record-gate STOP")
+
+            runs = root / stop
+            try:
+                run_v2_diff_campaign(spec, root, runs, manager, None, 1, enable_v2_diff=True,
+                                     record_gate=gate, runner_factory=lambda *a, **k: SimpleNamespace(run=run))
+            except error_type:
+                pass
+            else:
+                raise AssertionError(f"expected {stop}")
+            entry = json.loads((runs / "campaign_ledger.jsonl").read_text().splitlines()[-1])
+            assert entry["decision"] == stop
+            assert entry["proposal"]["diff"] == bad
+            assert entry["docstring_context_corrected"]
+            assert entry["docstring_context_corrected_sha256"] == hashlib.sha256(good.encode()).hexdigest()
     ''')
     env = os.environ | {"PYTHONPATH": str(tmp_path / "src")}
     subprocess.run([sys.executable, "-B", "-c", probe], cwd=tmp_path, env=env, check=True)

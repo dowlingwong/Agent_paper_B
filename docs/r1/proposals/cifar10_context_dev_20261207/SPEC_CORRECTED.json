@@ -29,7 +29,7 @@
   "bootstrap_seed": 33230001,
   "call_cap": 80,
   "candidate_timeout_census_seconds": 13.347,
-  "context_patch_sha256": "e541009f9e233afdb3277e6ab115e41e4ade9859d48a9f8863f733c811ab9964",
+  "context_patch_sha256": "86c9fb508295eee2a4eeea59c7ef7a59ab3b87b94299dd5cdd49f7d757d2f239",
   "controller": "strict-validation-improvement-with-diff-dedup/v1",
   "estimand": "mean within-start difference in final ten-seed validation accuracy, corrected minus original",
   "gpu_model": "NVIDIA RTX 6000 Ada Generation",
@@ -44,7 +44,7 @@
     "nodes/mlab_cifar10/ar_isolated.py": "1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7",
     "nodes/mlab_cifar10/ar_worker.py": "cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576",
     "nodes/mlab_cifar10/run_fixed_budget.py": "bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429",
-    "src/autoresearch/trackg/campaign_v2_diff.py": "2e6e650991260d3622337bcaf4a30f318d1f497e013e1502835348b9a0e71447",
+    "src/autoresearch/trackg/campaign_v2_diff.py": "56da1dc2b3cfc0769b6eb2ee5bc3c2f81c8a8d944b3fd46b7157387155cfea17",
     "src/autoresearch/trackg/node_lib/ar_isolated.py": "1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7"
   },
   "prompt": "trackg_v2_diff_prompt/v1",

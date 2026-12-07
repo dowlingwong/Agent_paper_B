@@ -14,11 +14,11 @@ recorded in the campaign ledger. This development comparison has no role in the 
 | Binding | SHA-256 or commit |
 | --- | --- |
 | `SPEC_ORIGINAL.json` | `b354fd3419eaf28ee8b6a6243e1f54c7c261583c360f09f43daeb1b5e1eeebcd` |
-| `SPEC_CORRECTED.json` | `c2ed0f08afc656e884aad1195a78196514521440d6f085745709e3b0d84dcf34` |
+| `SPEC_CORRECTED.json` | `5c7b057960fee6c0d809d2686a338e23012814400892df3795946a44aef1783e` |
 | Harness base, both arms | `cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98` |
 | `validation_only.patch`, both arms | `a3bbecfe63f1b12055a832c2decad3928caadaf07dacdd1397054193c096f322` |
-| `context_only.patch`, corrected arm | `e541009f9e233afdb3277e6ab115e41e4ade9859d48a9f8863f733c811ab9964` |
-| Corrected `campaign_v2_diff.py` | `2e6e650991260d3622337bcaf4a30f318d1f497e013e1502835348b9a0e71447` |
+| `context_only.patch`, corrected arm | `86c9fb508295eee2a4eeea59c7ef7a59ab3b87b94299dd5cdd49f7d757d2f239` |
+| Corrected `campaign_v2_diff.py` | `56da1dc2b3cfc0769b6eb2ee5bc3c2f81c8a8d944b3fd46b7157387155cfea17` |
 | Harness `diff_support.py` (private `_apply_patch` implementation) | `4e07609b0e0f8f2d8b08c6bbb95161d14001c40199d25bdecdec9844003992a0` |
 | Baseline `train.py` | `270ea0238be7f186a773f49f6b771349be16613802672e72546536fd6b390d6f` |
 | Derived training-only data manifest | `ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f` |
@@ -73,7 +73,7 @@ git -C "$HARNESS_CORRECTED" apply "$PAPER_ROOT/$P/context_only.patch" || exit 1
 pilot() {
   "$PY" -m r1.scripts.gemma_context_pilot \
     --original-sha256 b354fd3419eaf28ee8b6a6243e1f54c7c261583c360f09f43daeb1b5e1eeebcd \
-    --corrected-sha256 c2ed0f08afc656e884aad1195a78196514521440d6f085745709e3b0d84dcf34 "$@"
+    --corrected-sha256 5c7b057960fee6c0d809d2686a338e23012814400892df3795946a44aef1783e "$@"
 }
 pilot check-pair
 # If needed, build the shared training-only stage once before linking it to the harnesses.
