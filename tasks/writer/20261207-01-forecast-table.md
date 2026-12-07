@@ -5,4 +5,4 @@ Add the main-text forecast table exactly as item 1 says: pooled RPS on the 124 c
 per-task training-label mean, frozen Kev-4B, Kev-0.8B and Qwen4 where available; disclose the Qwen4 coverage loss as **56 invalid + 1 truncated**
 outputs (review n2: not "57 missing") and the start overlap in checkpoint selection; state the RPS sign convention (lower is better) and that the
 benchmark is the per-node training-label base rate (n4); describe Sweep 1 SFT improvement separately from the task-mean comparison after the proposer
-change. Source:  and the summary. Coordinator tier-D review, then the pin advances.
+change. Source: `docs/r1/reports/qwen4_kev_scoring_20261206/REPORT.md` and `docs/r1/reports/QWEN4_KEV_THREE_EXPERIMENTS_SUMMARY_20261207.md`. Coordinator tier-D review, then the pin advances.
