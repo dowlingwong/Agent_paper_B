@@ -1,0 +1,8 @@
+Attempt 2 of the P.4 phase-2 learning stage stopped at 2026-12-07T18:32:39Z with
+"STOP missing selection pooled". Cause: the orchestration invokes the TOP-LEVEL
+/data1/zli538/paperb_p4_phase2_20261206/run-learning.sh (run-p4p2-all.sh line 12), and the fixed script had been
+installed only at /data1/zli538/paperb_p4_phase2_20261206/run/run-learning.sh. The invoked top-level driver therefore
+still carried the original per-variant check (sha256 9cfd0041...).
+0 fits started; no value read; no new attempt directory.
+Fix for attempt 3: install the same fixed driver at the top-level invoked path and
+keep run/run-learning.sh identical.

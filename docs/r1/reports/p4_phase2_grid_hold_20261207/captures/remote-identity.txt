@@ -1,0 +1,6 @@
+task=compute/20261207-04
+host=ada_server (ucrtasl, user zli538)
+kind=tmux
+key=p4p2-grid-retry-20261207
+pane_pid=2772796
+driver_pid=2772800

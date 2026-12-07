@@ -1,0 +1,36 @@
+Mon Dec  7 06:36:21 PM UTC 2026
+ucrtasl
+zli538
+96
+               total        used        free      shared  buff/cache   available
+Mem:             503          49           6           0         446         450
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 14131 MiB, 100 %, 545.23.08
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 14127 MiB, 100 %, 545.23.08
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 14111 MiB, 100 %, 545.23.08
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 14133 MiB, 100 %, 545.23.08
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 14133 MiB, 100 %, 545.23.08
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 14153 MiB, 94 %, 545.23.08
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 14131 MiB, 100 %, 545.23.08
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 14131 MiB, 100 %, 545.23.08
+ 10:36:22 up 66 days, 21:00,  2 users,  load average: 23.80, 20.54, 11.38
+/dev/sda1       7.0T  5.3T  1.4T  81% /data1
+/dev/md0p3      1.8T  1.6T   35G  98% /
+ 404798       1 Ss         02:41 tmux new-session -d -s p4p2-learning-retry2-20261207 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404799  404798 Ss+        02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404821  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404822  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404823  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404825  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404828  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404830  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404834  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404839  404799 S+         02:41 bash /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+ 404853  404821 Rl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 0 --rows 250 --gpu 0 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+ 404854  404822 Sl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 1 --rows 250 --gpu 1 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+ 404855  404828 Rl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 1 --rows 500 --gpu 4 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+ 404856  404825 Sl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 0 --rows 500 --gpu 3 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+ 404857  404830 Rl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 2 --rows 500 --gpu 5 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+ 404858  404823 Rl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 2 --rows 250 --gpu 2 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+ 404859  404834 Rl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 0 --rows 1000 --gpu 6 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+ 404860  404839 Sl+        02:41 /data1/zli538/paperb_p4_20261127/venv/bin/python -IB /data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3/r1/scripts/htcondor/trackp_p4/p4_phase2_launch.py fit --caller /data1/zli538/paperb_p4_phase2_20261206/paper --preflight /data1/zli538/paperb_p4_phase2_20261206/captures/final-20261206/final-preflight.json --output-root /data1/zli538/paperb_p4_phase2_20261206/out --fold full --variant pooled --arm kev-4b --lr 0.0001 --seed 1 --rows 1000 --gpu 7 --attempt 01 --harness /data1/zli538/paperb_p4_20261127/harness --assets /data1/zli538/paperb_p4_phase2_20261206/assets
+p4p2-learning-retry2-20261207: 1 windows (created Mon Dec  7 10:33:40 2026)

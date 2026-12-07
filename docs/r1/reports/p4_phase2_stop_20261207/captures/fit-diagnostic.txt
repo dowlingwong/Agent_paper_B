@@ -1,0 +1,55 @@
+# Read-only diagnostics, Ada, 2026-12-07 00:02-00:14Z
+# All diagnostic output roots are outside `out/` and were not treated as evidence.
+# No training result, prediction, label or dev metric is included here.
+
+## 1. `fit_lease` alone, one fresh process per GPU (launch checkout 4b79adc3)
+# Command shape:
+#   python -IB diag_one.py <gpu>
+#   -> import p4_phase2_launch.fit_lease; call it with the Ada host config and a temp out.
+# Results:
+PASS 1 GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+PASS 2 GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
+PASS 3 GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94
+PASS 4 GPU-379470db-a02e-893a-57a0-71b119173890
+PASS 5 GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+PASS 6 GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+PASS 7 GPU-3719bd35-06de-4674-7c7a-e56136fed589
+
+## 2. Full `fit` path, GPU 1, no CUDA_VISIBLE_DEVICES set before the process
+# Temp output root with a hardlinked copy of the built `full/pooled/data` and the
+# build receipt; command is the reviewed grid-cell command with --gpu 1.
+# stderr tail:
+Using Python 3.12.10 environment at: /data1/zli538/paperb_p4_20261127/venv
+STOP: CUDA does not expose exactly the leased GPU
+# Existing production attempt for the same cell shows the same message and
+# `stop_class: pending_disposition` (see failed-attempt-lease-receipt.json).
+
+## 3. Exact trigger: the pre-lease environment probe
+# Fresh process:
+#   from r1.c3.train import run
+#   run.check_environment(config)
+#   fit_lease(config, "1", temp_out)
+# Output:
+before
+after-check
+FAIL TrackPStop CUDA does not expose exactly the leased GPU
+# `run.check_environment` -> `environment_record()` imports torch/transformers/peft;
+# that import path initializes CUDA before `fit_lease` line 306 sets CUDA_VISIBLE_DEVICES.
+# A control that loads the phase-2 data and then calls `fit_lease` without the
+# environment probe passes, so the probe is the trigger.
+
+## 4. Candidate fix check: bind the card before the process starts
+# Same full `fit` command on GPU 2, but with `CUDA_VISIBLE_DEVICES=2` exported in
+# the calling shell. The lease check passes and model loading starts:
+Using Python 3.12.10 environment at: /data1/zli538/paperb_p4_20261127/venv
+... Loading weights: 100%|...| 426/426 ...
+# Killed by the 30 s diagnostic timeout; no training result. This is the expected
+# effect of moving the binding into the per-cell worker before any import.
+
+## 5. What this does and does not show
+# It shows the failure is a launcher/CUDA-visibility defect, not a data, authority
+# or arm problem. It does not explain why exactly one of the eight simultaneous
+# lanes passed; that lane is consistent with a timing race in the pre-lease CUDA
+# initialization and is not evidence of a working multi-lane launch.
+# The candidate fix was NOT applied to the signed launcher, the launch checkout or
+# the production run. It needs independent review and a new attempt/launch record.

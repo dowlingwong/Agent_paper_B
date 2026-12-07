@@ -1,0 +1,121 @@
+===== run/all.status
+STOP learning rc=2 2026-12-07T18:21:23Z
+===== run/grid.status
+DONE grid+select+calibrate 2026-12-07T18:21:23Z
+===== run/select.status ABSENT
+===== run/calibrate.status ABSENT
+===== run/learning.status
+START 2026-12-07T18:33:40Z
+===== run/GLOBAL_STOP ABSENT
+===== run/LEARNING_GLOBAL_STOP ABSENT
+===== fit-done
+395 /data1/zli538/paperb_p4_phase2_20261206/run/fit-done.txt
+===== fit-failures
+8 /data1/zli538/paperb_p4_phase2_20261206/run/fit-failures.txt
+9703ed9f95fab422b9a197b9f7273e44  /data1/zli538/paperb_p4_phase2_20261206/run/fit-failures.txt
+STOP fit gpu=6 full_pooled_kev-4b_0.0001_s0 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=1 full_pooled_kev-4b_1e-05_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=4 full_pooled_kev-4b_3e-05_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=7 full_pooled_kev-4b_0.0001_s1 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=3 full_pooled_kev-4b_3e-05_s0 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=2 full_pooled_kev-4b_1e-05_s2 rc=2 2026-12-06T23:42:26Z
+STOP fit gpu=5 full_pooled_kev-4b_3e-05_s2 rc=2 2026-12-06T23:42:26Z
+STOP one or more fits stopped 2026-12-07T00:29:51Z
+===== learning-done
+ABSENT
+===== learning-jobs
+{
+ "pending": 72,
+ "train_counts": {
+  "pooled": 1904,
+  "sweep2_only": 1311
+ },
+ "lane_loads": [
+  23.0,
+  23.0,
+  23.0,
+  23.0,
+  22.0,
+  22.0,
+  22.0,
+  22.0
+ ],
+ "lane_jobs": [
+  8,
+  8,
+  8,
+  8,
+  10,
+  10,
+  10,
+  10
+ ]
+}
+===== selection.json
+4fa03146c2a7f87808888615e64bc100549b0bd2c2226687ae47cb4956d342ce  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/full/selection.json
+2ef281015624e15f3f5ce75902a76667069d17498d494ac4df455a87d8d31970  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/selection.json
+f16f8c21606aabb9660550a8ff906ccd95c56ad77edc926d9da7d4daac584b45  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/node-openml_breast_w/selection.json
+877561fa85657e93973a6b2aea62e40f2a843226629f3fdc07c28a28522a2a9f  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/node-openml_climate/selection.json
+51a26c4c7210db6d078b1324a6215d8d522e0ccb2d05dba6abb370aebf830778  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/node-openml_credit_approval/selection.json
+dca8d4da73cdc3a9e455b73b7584dd05b5f1d74f71c5038fba9f2ee42a539990  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/node-openml_ionosphere/selection.json
+4ad1736256666269c810c2c50b1e417b32806937f6bfd0ac200040f64c0c0e2e  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/node-openml_sonar/selection.json
+f6b00c6abbe29a98450b6ea31d211cd4e4b2f9ff164677034fd7a6fedbba75a7  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/selection.json
+457f551a145e6fdf1acc21144ba4e4a636793ab65d344613aede72654863096f  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/suite-MLAgentBench/selection.json
+c0918e2861408c86fac185a28ced5adb9072fc41fa52d238426bb3969165c98a  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/suite-MLGym/selection.json
+===== run/select-*.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:16 /data1/zli538/paperb_p4_phase2_20261206/run/select-full.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:17 /data1/zli538/paperb_p4_phase2_20261206/run/select-node-digits_mlp.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:18 /data1/zli538/paperb_p4_phase2_20261206/run/select-node-openml_breast_w.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:18 /data1/zli538/paperb_p4_phase2_20261206/run/select-node-openml_climate.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:18 /data1/zli538/paperb_p4_phase2_20261206/run/select-node-openml_credit_approval.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:19 /data1/zli538/paperb_p4_phase2_20261206/run/select-node-openml_ionosphere.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:19 /data1/zli538/paperb_p4_phase2_20261206/run/select-node-openml_sonar.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/select-node-tabular_mlp.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/select-suite-MLAgentBench.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:21 /data1/zli538/paperb_p4_phase2_20261206/run/select-suite-MLGym.json
+===== run/calibrate-*.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:17 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-full-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:17 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-full-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:17 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-full-qwen3.5-0.8b-base.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:17 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-full-qwen3.5-4b-base.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:17 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-digits_mlp-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:17 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-digits_mlp-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:18 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_breast_w-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:18 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_breast_w-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:18 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_climate-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:18 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_climate-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:19 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_credit_approval-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:19 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_credit_approval-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:19 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_ionosphere-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:19 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_ionosphere-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_sonar-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-openml_sonar-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-tabular_mlp-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-node-tabular_mlp-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-suite-MLAgentBench-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:20 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-suite-MLAgentBench-kev-4b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:21 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-suite-MLGym-kev-0.8b.json
+-rw-rw-r-- 1 zli538 zli538 0 Dec  7 10:21 /data1/zli538/paperb_p4_phase2_20261206/run/calibrate-suite-MLGym-kev-4b.json
+===== calibrate outputs
+===== calibrate stderr tail
+===== receipts
+lease-receipt 403
+lease-start 411
+===== drivers
+--- run-grid.sh
+c18999332cf5960481f91d0008458b14e0dbb3578d4214c5100f148c215bfbec  /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+bash -n OK
+--- run-learning.sh
+36d0893d4b75cc18553441bd8da726e1e1892629d2b5dfbae95d94ca17f5ab26  /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+bash -n OK
+--- run-p4p2-all.sh
+7f55059c70ffb254b336967e352cf0df7a041da91c8080b3a1c6e0c1dd0f3a33  /data1/zli538/paperb_p4_phase2_20261206/run-p4p2-all.sh
+bash -n OK
+--- gen_learning.py
+f232ee75c7364141eb28f744d1709afccfe116a121b340deeb77ab117bbbfa09  /data1/zli538/paperb_p4_phase2_20261206/gen_learning.py
+/data1/zli538/paperb_p4_phase2_20261206/gen_learning.py: line 17: syntax error near unexpected token `('
+/data1/zli538/paperb_p4_phase2_20261206/gen_learning.py: line 17: `ROOT = Path("/data1/zli538/paperb_p4_phase2_20261206")'
+===== attempt-03 count
+0
+===== preserved STOP-era attempt-01 trees
+15

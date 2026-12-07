@@ -1,0 +1,91 @@
+captured_utc 2026-12-07T18:28:46Z
+host ucrtasl user zli538
+== procs
+== tmux
+no server running on /tmp/tmux-1008/default
+== learning scene
+-rw-rw-r-- 1 zli538 zli538  51 Dec  7 10:21 /data1/zli538/paperb_p4_phase2_20261206/run/learning-failures.txt
+-rw-rw-r-- 1 zli538 zli538   0 Dec  7 10:21 /data1/zli538/paperb_p4_phase2_20261206/run/LEARNING_GLOBAL_STOP
+-rw-rw-r-- 1 zli538 zli538 217 Dec  7 10:21 /data1/zli538/paperb_p4_phase2_20261206/run/learning.log
+-rw-rw-r-- 1 zli538 zli538  51 Dec  7 10:21 /data1/zli538/paperb_p4_phase2_20261206/run/learning.status
+== learning.log
+2026-12-07T18:21:23Z learning driver start caller=/data1/zli538/paperb_p4_phase2_20261206/paper launch=/data1/zli538/paperb_p4_phase2_20261206/launch-4b79adc3
+2026-12-07T18:21:23Z GLOBAL STOP missing selection pooled
+== learning.status
+STOP missing selection pooled 2026-12-07T18:21:23Z
+== failures
+STOP missing selection pooled 2026-12-07T18:21:23Z
+== driver hashes
+c18999332cf5960481f91d0008458b14e0dbb3578d4214c5100f148c215bfbec  /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+9cfd004106aa389c2d6e8aff05528cca44e302607d7b6f4a2d4ca79cb068debb  /data1/zli538/paperb_p4_phase2_20261206/run-learning.sh
+2f45dcc8f63d3023585b175bf602cecf2b3c34752a55b6a9937c777130aae228  /data1/zli538/paperb_p4_phase2_20261206/run/gen_jobs.py
+== gen_learning present?
+ls: cannot access '/data1/zli538/paperb_p4_phase2_20261206/run/gen_learning.py': No such file or directory
+== selection
+4fa03146c2a7f87808888615e64bc100549b0bd2c2226687ae47cb4956d342ce  /data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/full/selection.json
+ls: cannot access '/data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/full/pooled/selection.json': No such file or directory
+ls: cannot access '/data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/full/sweep2_only/selection.json': No such file or directory
+== grid cell count
+396
+== calibrated count
+22
+== per-fold grid counts
+full 72
+node-digits_mlp 36
+node-openml_breast_w 36
+node-openml_climate 36
+node-openml_credit_approval 36
+node-openml_ionosphere 36
+node-openml_sonar 36
+node-tabular_mlp 36
+suite-MLAgentBench 36
+suite-MLGym 36
+== selection files
+full/selection.json
+node-digits_mlp/selection.json
+node-openml_breast_w/selection.json
+node-openml_climate/selection.json
+node-openml_credit_approval/selection.json
+node-openml_ionosphere/selection.json
+node-openml_sonar/selection.json
+node-tabular_mlp/selection.json
+suite-MLAgentBench/selection.json
+suite-MLGym/selection.json
+== calibrate outputs
+full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/complete.json
+full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/complete.json
+full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/calibrated/complete.json
+full/sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-digits_mlp/sweep2_only/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/complete.json
+node-digits_mlp/sweep2_only/kev-4b-lr3e-05-s0/attempt-01/calibrated/complete.json
+node-openml_breast_w/pooled/kev-4b-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-openml_breast_w/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/calibrated/complete.json
+node-openml_climate/pooled/kev-0.8b-lr3e-05-s0/attempt-01/calibrated/complete.json
+node-openml_climate/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/complete.json
+node-openml_credit_approval/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/calibrated/complete.json
+node-openml_credit_approval/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-openml_ionosphere/pooled/kev-0.8b-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-openml_ionosphere/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-openml_sonar/pooled/kev-0.8b-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-openml_sonar/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-tabular_mlp/pooled/kev-0.8b-lr0.0001-s0/attempt-01/calibrated/complete.json
+node-tabular_mlp/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/complete.json
+suite-MLAgentBench/pooled/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/complete.json
+suite-MLAgentBench/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/complete.json
+suite-MLGym/pooled/kev-0.8b-lr0.0001-s0/attempt-01/calibrated/complete.json
+suite-MLGym/pooled/kev-4b-lr0.0001-s0/attempt-01/calibrated/complete.json
+== status
+all.status: STOP learning rc=2 2026-12-07T18:21:23Z
+grid.status: DONE grid+select+calibrate 2026-12-07T18:21:23Z
+select.status: MISSING
+calibrate.status: MISSING
+learning.status: STOP missing selection pooled 2026-12-07T18:21:23Z
+== gpus
+0, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+1, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+2, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+3, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+4, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+6, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+7, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
