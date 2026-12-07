@@ -1,0 +1,44 @@
+# Writer round at the 252-cell A5 checkpoint
+
+for: coordinator
+
+**Task ID** `writer/20261207-queue-recheck`. **Research base** `b9a8c6120bf8465f5019e6aad10f261c56dfb925`. **Queue** `8a7164643d09cb8d77c1915b4cf32d3f5c6f48d7`. **Report parent** `7278731eca62b4b19f8778018b4f767f3080c729`. **Delivery branch** `writer-report-20261207-queue-b05cf912`. The commit containing this report is its tip. [Coordinator queue][queue] · [Previous round](20261207-writer-queue-af1082a1.md)
+
+- **Writer is idle.** The 19 Writer cards in the fetched queue each have a delivery or STOP on `coord/writer`. The restructure report covers `writer/20261126-02`. `writer/20261207-01` passed coordinator tier-D review at `48aff07f22e42f757376a44c6fdad6c2f3712ef0`. The checked manuscript is `dowlingwong/paper_B_manuscript`, branch `main`, commit `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`, which matches `papers/manuscript` at the research base. [Forecast delivery](20261207-01-forecast-table.md) · [Manuscript][manuscript] · [Research pin][pin]
+- **Question, method, measured result and claim.** Which controls improve final campaign gain at the same run and manager-call caps? D.3a compared campaigns from the same starts and audited the starting and final configurations on fresh seeds. Adding noise-aware decisions to duplicate and no-op filtering gave A2 minus A0R of −0.033 task-noise units, with an unadjusted 95% interval of [−0.167, +0.101]. D.3a did not establish a gain from that addition at the tested caps. The separate Sweep 2 development comparison scored immediate-gain forecasts on released audited edits. On the 124 common edits, the task training-label mean led with pooled ranked probability score 0.02310, compared with 0.02847 for frozen Kev-4B. In the 181-edit post-hoc check, using Kev-4B in a fixed run/keep rule instead of the task mean changed 47 decisions, with estimated one-step utility −0.0336 per edit (paired start-bootstrap 95% interval [−0.1035, +0.0084]). The development check did not establish positive one-step value at the logged states. [D.3a analysis][d3a] · [Forecast scoring][scores] · [Decision-value result][kev]
+- **Draft checks.** Both README `latexmk` builds exited 0 at the published pin. The gate non-pass preview has **47 pages** and the gate-pass preview has **45 pages**, verified with Ghostscript. Extracted page 7 of each preview confirms the seven scores, both denominators, the 56 invalid plus one truncated Qwen4 outputs, and the 21 shared checkpoint-selection starts. Each log has three existing overfull boxes (maximum 16.61 pt) and zero undefined references, undefined citations, multiply defined labels or oversized floats. `FinalPaper` exited 12 at the unset gate-outcome guard. `git diff --check` passes. [Build instructions][build]
+- **Review and integration.** This status report adds no manuscript revision. The T1 release manuscript branch `writer-20261206-02-t1-release-done` at `32cea0b559e257cb25e3a50941c364d2e7eea974` awaits coordinator tier-D review. Its claim sheet is published at `55a6bf0e548d6c1d5127344e000d58b2e06ba6dd`. The separate introduction edit on manuscript branch `codex/dev-decisions-dac-20261207` at `8907595f184282c18e3bdc292df5a6b8383d21c4` and the historical rows-(g) repeat-list proposal await coordinator disposition. [T1 delivery](20261206-02-t1-release-done.md) · [Introduction handoff](20261207-mac-design-dac-development.md)
+- **Next round.** Check the T1 manuscript review and whether the A5 grid has finished selection and calibration. The drafts retain placeholders for collection and audit budgets, screening and audit counts, frozen-arm results, C1, gate verdict and populations, D.3b, conditional A6, D.3c and reference results pending the applicable evidence releases. [PLAN §10][plan] · [Readiness sheet][readiness]
+
+| Work | Last recorded status and dependency |
+| --- | --- |
+| A5 grid, `compute/20261207-04` | At 15:03:35 UTC Compute recorded **252/394 seals** (245 original attempts and seven ratified retries), eight live fits, no active STOP, and 101.5653 held device-hours. Ada run `trackp-p4-p2-a5-20261206-a`, tmux `p4p2-grid-retry-20261207`, driver PID `2772800`, pane PID `2772796`. The three per-cell `published_main` values share the same signed launcher and spec. The driver-fix review was **ACCEPTED WITH MINORS**. Selection and calibration follow grid completion. The final grid record and the launch, STOP, relaunch and hold records require a combined independent review. [Compute checkpoint][compute] · [Retry disposition][plan] |
+| Gemma interface pilot, `compute/20261207-03` | Static preflight passed at `38c13b1d1e266f0d1113752a14e798b8da129e30`. Compute found no active session, process or journal entry for `gemma-context-cifar10-20261207`. Starting the pilot needs two free RTX 6000 Ada cards and fresh endpoint and isolated-worker smokes. [Compute checkpoint][compute] · [Pilot card][gemma] |
+| Arms freeze and gate | A1/A2/A3 train/dev job `arms-t1-fits-20261206` completed. Freeze needs selected and calibrated A5 artifacts, secondary arms, amendment bindings and host checks. C1 and the offline gate have separate post-freeze read requirements. The gate needs an explicit test/evaluation release and one authorized read. D.3b proceeds under either gate verdict after arms freeze, an accepted same-job smoke and separate launch authority. D.3c and the reference experiments have separate launch prerequisites. [Readiness sheet][readiness] · [PLAN §10][plan] |
+| Idle or complete | Deepthought, TASL-2 and TASL-7 were idle for Paper B. Deepthought2 had foreign GPU occupancy. Compute saw zero Paper B HTCondor jobs and recorded Paper A jobs `760305.0` running and `760193.0` held. Development CPU analysis `kev-decision-value-20261207-a1`, PID `560683`, exited 0 and its aggregate passed independent review. The Ada cards bind the grid and pilot to Ada. [Compute checkpoint][compute] · [TASL-7 note][tasl7] · [Decision-value result][kev] |
+
+| Verified record | SHA-256 |
+| --- | --- |
+| Published PLAN | `506fb1c90e5c6b8e142d743b3cd816de5cba612fe47f6f5d013b60094184f2ee` |
+| Published runbook | `1ae7db40ad2f4879e2bcfb8415a8724a3e06ee69f81b18b47b52d87d3fb60ce5` |
+| Coordinator STATE | `9a1ff2d2e3631817e75199a72b8755a3d0f9f881396c0206a2d11b46ea740498` |
+| Signed A5 launch note | `a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409` |
+| Compute checkpoint | `699db178eaec2133ab0930ff4f948713c2fbed175f89ae128e22c91233ee4c59` |
+| Published decision-value report | `0bbb1ba06a561ee6e8558ca2e6c26e2dc18b6bf7fe1225ad39f0749f92f660c0` |
+| Gate non-pass preview PDF | `6a4a9a3a9b4cfc0f2afadc47ece05d382f69a967974db8d6f5e55e7901ac13e8` |
+| Gate-pass preview PDF | `c350c52b60fe50973aecefed0bda959f2239cf108056abb4cffe3cee796b247a` |
+
+**Decided alone.** Fetched in isolated checkouts inside the assigned worktrees because their existing Git directories denied `FETCH_HEAD` writes. Preserved local edits in the pre-migration research draft. Built from the published manuscript pin with `TZ=UTC`, `SOURCE_DATE_EPOCH=1796515200` and `FORCE_SOURCE_DATE=1`. Operational status comes from Compute's time-stamped report. The round submitted zero compute jobs and opened zero sealed partitions.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/8a7164643d09cb8d77c1915b4cf32d3f5c6f48d7/STATE.md
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/b9a8c6120bf8465f5019e6aad10f261c56dfb925/docs/r1/PLAN.md#10-open-decisions
+[pin]: https://github.com/dowlingwong/Agent_paper_B/tree/b9a8c6120bf8465f5019e6aad10f261c56dfb925/papers
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/README.md#build-a-draft
+[d3a]: https://github.com/dowlingwong/Agent_paper_B/blob/b9a8c6120bf8465f5019e6aad10f261c56dfb925/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[scores]: https://github.com/dowlingwong/Agent_paper_B/blob/b9a8c6120bf8465f5019e6aad10f261c56dfb925/docs/r1/reports/qwen4_kev_scoring_20261206/REPORT.md
+[kev]: https://github.com/dowlingwong/Agent_paper_B/blob/b9a8c6120bf8465f5019e6aad10f261c56dfb925/docs/r1/reports/kev_decision_value_20261207/REPORT.md
+[readiness]: https://github.com/dowlingwong/Agent_paper_B/blob/b9a8c6120bf8465f5019e6aad10f261c56dfb925/docs/r1/proposals/T1_ARMS_AND_D3B_READINESS_20261206.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/b05cf912e893bb13d00e60a4e9c979e29b1c9d23/reports/20261207-68-round.md
+[gemma]: https://github.com/dowlingwong/Agent_paper_B/blob/8a7164643d09cb8d77c1915b4cf32d3f5c6f48d7/tasks/compute/20261207-03-gemma-context-pilot.md
+[tasl7]: https://github.com/dowlingwong/Agent_paper_B/blob/8a7164643d09cb8d77c1915b4cf32d3f5c6f48d7/tasks/compute/20261207-05-tasl7-available.md
