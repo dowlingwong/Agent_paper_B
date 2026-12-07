@@ -82,4 +82,4 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 No author decisions open.
 
-Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).
+Host owner items (not decisions): TASL-7 NVML fixed — rebooted 7 Dec ~09:45 CET, kernel module and userspace both 580.196.07, nvidia-smi works. Ada root `/` at 98 % (35 G free of 1.8 T; shared system disk; our account zli538 uses 58 G in /home, mostly miniconda3 33 G and .cache 8 G; our data are on /data1, 406 G).
