@@ -1,0 +1,11 @@
+# fixed drivers staged beside the live files 2026-12-07T01:00:04Z
+-rwxrwxr-x 1 zli538 zli538 4630 Dec  6 15:13 run-grid.sh
+-rwxr-xr-x 1 zli538 zli538 5257 Dec  6 17:00 run-grid.sh.fixed-20261207
+-rwx--x--x 1 zli538 zli538 2667 Dec  6 15:25 run-learning.sh
+-rwxr-xr-x 1 zli538 zli538 2791 Dec  6 17:00 run-learning.sh.fixed-20261207
+cac252d177a2a33f4c7bd2ca811c8300c4c2fe2059cda48368d7b1aa53a4a322  run-grid.sh
+c18999332cf5960481f91d0008458b14e0dbb3578d4214c5100f148c215bfbec  run-grid.sh.fixed-20261207
+36e9f696b656a475fcd37676ccc8c49ded5c8820a25b249592236d415eada001  run-learning.sh
+9cfd004106aa389c2d6e8aff05528cca44e302607d7b6f4a2d4ca79cb068debb  run-learning.sh.fixed-20261207
+bash -n run-grid fixed: PASS
+bash -n run-learning fixed: PASS

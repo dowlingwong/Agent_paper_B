@@ -1,0 +1,26 @@
+{
+ "device": {
+  "compute_capability": "8.9",
+  "driver": "545.23.08",
+  "index": 1,
+  "memory_free_mib": 48424.0,
+  "memory_total": "49140 MiB",
+  "name": "NVIDIA RTX 6000 Ada Generation",
+  "uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f"
+ },
+ "end_utc": "2026-12-07T00:51:21Z",
+ "gpu_index": 1,
+ "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "held_device_hours": 0.06830920940187449,
+ "lock": "/data1/zli538/r1_locks/gpu1.lock",
+ "other_processes_end": {
+  "count": 0,
+  "memory_mib": 0
+ },
+ "other_processes_start": {
+  "count": 0,
+  "memory_mib": 0
+ },
+ "start_utc": "2026-12-07T00:47:15Z",
+ "stop": null
+}

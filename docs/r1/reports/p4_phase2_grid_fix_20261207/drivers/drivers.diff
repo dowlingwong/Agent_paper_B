@@ -1,0 +1,34 @@
+--- run-grid.sh	2026-12-07 01:48:20
++++ run-grid.fixed.sh	2026-12-07 01:48:20
+@@ -53,10 +53,18 @@
+     while IFS=$'\t' read -r FOLD VAR ARM RATE SEED; do
+       [ -e "$GLOBAL_STOP" ] && return 3
+       TAG="$(echo "$FOLD" | tr ':' '-')_${VAR}_${ARM}_${RATE}_s${SEED}"
+-      log "fit start gpu=$GPU $TAG"
++      # compute/20261207-01: a relaunch after a reviewed infrastructure STOP uses a new
++      # attempt id for a cell whose attempt-01 exists without complete.json; a cell that
++      # was never attempted keeps attempt-01. Nothing is ever resumed in place.
++      CELL=$OUT/trackp-p4-p2-a5-20261206-a/$(echo "$FOLD" | tr ':' '-')/$VAR/${ARM}-lr${RATE}-s${SEED}
++      ATTEMPT=01
++      if [ -d "$CELL/attempt-01" ] && [ ! -f "$CELL/attempt-01/complete.json" ]; then ATTEMPT=02; fi
++      log "fit start gpu=$GPU attempt=$ATTEMPT $TAG"
++      # compute/20261207-01: bind the card before this process imports torch/CUDA.
++      export CUDA_VISIBLE_DEVICES="$GPU"
+       "$PY" -IB "$ENTRY" fit --caller "$CALLER" --preflight "$PRE" --output-root "$OUT" \
+         --fold "$FOLD" --variant "$VAR" --arm "$ARM" --lr "$RATE" --seed "$SEED" \
+-        --gpu "$GPU" --attempt 01 --harness "$HARNESS" --assets "$ASSETS" \
++        --gpu "$GPU" --attempt "$ATTEMPT" --harness "$HARNESS" --assets "$ASSETS" \
+         > "$RUN/fits/$TAG.json" 2> "$RUN/fits/$TAG.stderr"
+       RC=$?
+       if [ "$RC" -ne 0 ]; then
+--- run-learning.sh	2026-12-07 01:48:20
++++ run-learning.fixed.sh	2026-12-07 01:48:20
+@@ -37,6 +37,8 @@
+       [ -e "$GLOBAL_STOP" ] && return 3
+       TAG="${VAR}_${ARM}_${RATE}_s${SEED}_n${ROWS}"
+       log "fit start gpu=$GPU $TAG"
++      # compute/20261207-01: bind the card before this process imports torch/CUDA.
++      export CUDA_VISIBLE_DEVICES="$GPU"
+       "$PY" -IB "$ENTRY" fit --caller "$CALLER" --preflight "$PRE" --output-root "$OUT" \
+         --fold full --variant "$VAR" --arm "$ARM" --lr "$RATE" --seed "$SEED" --rows "$ROWS" \
+         --gpu "$GPU" --attempt 01 --harness "$HARNESS" --assets "$ASSETS" \

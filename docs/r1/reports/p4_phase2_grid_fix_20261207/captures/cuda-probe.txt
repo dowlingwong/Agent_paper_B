@@ -1,0 +1,14 @@
+# read-only probe 2026-12-07T00:50:47Z on Ada (ucrtasl), user zli538
+# venv python; caller checkout at a951e25c; no fit, no output root
+
+## CUDA_VISIBLE_DEVICES=1 (physical index)
+leased_card 1 GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+check_cuda_card PASS
+
+## CUDA_VISIBLE_DEVICES=2 (physical index)
+leased_card 2 GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
+check_cuda_card PASS
+
+## CUDA_VISIBLE_DEVICES=3 (physical index)
+leased_card 3 GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94
+check_cuda_card PASS

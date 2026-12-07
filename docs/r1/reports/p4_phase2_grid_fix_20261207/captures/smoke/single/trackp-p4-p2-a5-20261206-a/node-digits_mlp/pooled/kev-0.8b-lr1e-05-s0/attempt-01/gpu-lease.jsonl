@@ -1,0 +1,2 @@
+{"event": "start", "job": "trackp-p4-p2-a5-20261206-a/kev-0.8b-lr1e-05-s0/attempt-01", "pid": 1855611, "trackx_marker": "absent: /home/zli538/r1_locks/trackx_evidence.active", "utc": "2026-12-07T00:47:15Z"}
+{"event": "end", "job": "trackp-p4-p2-a5-20261206-a/kev-0.8b-lr1e-05-s0/attempt-01", "pid": 1855611, "utc": "2026-12-07T00:51:21Z"}
