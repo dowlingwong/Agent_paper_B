@@ -579,3 +579,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:30:** Compute delivered the P.4 grid CUDA-visibility driver fix + 3-cell smoke + relaunch plan (`compute-20261207-01-p4-grid-fix` @ 34eef030) → independent Claude review routed. Relaunch still needs the author's retry disposition.
 
 **02:55:** merged the P.4 grid driver fix + review `b487eccc` (ACCEPTED WITH MINORS @ 34eef030: host-side only; card binding correct; smoke passes; plan sound). Relaunch card `compute/20261207-04` written as BLOCKED on the author's retry disposition, with review conditions M1–M5. Author item: P.4 retry disposition.
+
+**03:00:** merged Kev decision-value result `19c40f6b4` (review ACCEPTED @ 58232af1 + delta recheck @ 81ffa59a; manifest 7/7): Kev-4B instead of train-mean changes 47/181 decisions (skips 22 runs, takes 1; 24 keep flips); net utility −0.0336 [−0.1035, +0.0084] pooled — no positive one-step value (dominated by the single Kev-only run at −7.69 σ). Gemma pilot waits behind P.4; P.4 relaunch blocked on the author's retry disposition.
