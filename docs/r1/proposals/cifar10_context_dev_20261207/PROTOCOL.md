@@ -116,6 +116,7 @@ For 16 arm/start attempts, maximum initial charges are 1,280 proposer calls, 320
 656 calls are about 2.43 active worker GPU-h before overhead. The prior eight Gemma campaigns held the
 worker for 2.63 h; doubling that measured time gives a planning point of 5.27 h of worker occupancy and
 about 5.27 h on one proposer card (10.53 held GPU-h before setup). At the original planning assumption of
-60 s/request, allow about 21.3 proposer and 23.8 worker held GPU-h before startup/overhead if all call and
-worker caps bind. A retry in every cell can at most double the planned attempts and charges. Update the
-forecast from the fresh preflight and report actual charges. These estimates are planning figures.
+60 s/request, 1,280 requests take about 21.3 hours of proposer-call time. Allow about 23.8 held GPU-h
+per card (47.5 combined) before startup and overhead if all call and worker caps bind and both cards
+stay leased throughout. A retry in every cell can at most double the planned attempts and charges.
+Update the forecast from the fresh preflight and report actual charges. These estimates are planning figures.
