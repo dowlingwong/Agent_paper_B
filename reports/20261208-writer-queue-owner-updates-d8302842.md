@@ -2,7 +2,7 @@
 
 for: coordinator
 
-**Task** `writer/20261208-queue-recheck`. **Research base** `5766d5a092d496942997fb497d95d43d95ac63ba`. **Queue** `4c562dabeec7786806c141f66a1af6c9fc5182fb`. **Report parent** `a540ab9783678baa453da5c0ee982ed9b23ed293`. **Delivery branch** `writer-report-20261208-owner-updates-d8302842`, tip at the commit adding this report. [Queue][queue] · [Previous round](20261208-writer-queue-4c562dab.md)
+**Task** `writer/20261208-queue-recheck`. **Research base** `5766d5a092d496942997fb497d95d43d95ac63ba`. **Initial queue** `4c562dabeec7786806c141f66a1af6c9fc5182fb`. **Report parent** `a540ab9783678baa453da5c0ee982ed9b23ed293`. **Delivery branch** `writer-report-20261208-owner-updates-d8302842`, tip at the commit recording the refreshed queue. [Queue][queue] · [Previous round](20261208-writer-queue-4c562dab.md)
 
 - **Writer is idle.** The 19 Writer cards and incoming reports leave no ready manuscript task. The coordinator accepted `writer/20261207-01` at tier D and published the forecast table. The manuscript repository is [paper_B_manuscript][manuscript], branch `main`, exact commit `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`. The research pin matches. [Forecast delivery](20261207-01-forecast-table.md) · [Research pin][pin]
 - **Question, method, result and claim.** Does adding noise-aware control to duplicate and no-op filtering improve audited gain at the same search caps? D.3a paired campaigns on 126 T0 instances under caps of 20 charged worker runs and 80 manager calls and audited each starting and final configuration on fresh seeds. A2 minus A0R was −0.033 task-noise units, with an unadjusted 95% t interval of [−0.167, +0.101]. The comparison leaves the effect of added control uncertain at these caps. In the Sweep 2 development forecast comparison, the per-task training-label distribution had the lowest pooled ranked probability score on 124 common edits (0.02310) and the post-hoc 181-edit roster (0.02134). This supports its use as a development benchmark. [D.3a analysis][d3a] · [Development scoring][scores]
@@ -17,11 +17,14 @@ for: coordinator
 | Running elsewhere | Compute reports Gemma context pilot `compute/20261207-03`, attempt 2, running on Ada GPUs 5 and 6 as `gemma-context-retry2-20261208c`, pane PID `2304547`. Preflight passed 17/17 for each interface, and the endpoint and both sandbox smokes passed. Staging roots `launch-20261208a` and `launch-20261208b` each recorded zero pilot attempts, calls and executions. Check `logs/launch.status` in the active root `launch-20261208c` for the 16-cell paired readout or a STOP. [Compute launch record][compute] |
 | Last reported idle | The latest owner checkpoint listed six other Ada GPUs without Paper B work, idle TASL-2, TASL-7 and deepthought CPUs, and no Paper B HTCondor jobs. Paper A `760193.0` was held. [Compute launch record][compute] |
 
+After delivery, queue `d8eacf1b3fa463739b09637596efbabbd31b2356` confirmed the Gemma launch and recorded the coordinator's additional A5 review `review-20261208-a5-predict-only-claude` and serial base-versus-merge suite in progress. The refresh adds zero Writer cards. [Refreshed queue][refreshed-queue]
+
 | Record | SHA-256 |
 | --- | --- |
 | Published PLAN | `506fb1c90e5c6b8e142d743b3cd816de5cba612fe47f6f5d013b60094184f2ee` |
 | Published runbook | `1ae7db40ad2f4879e2bcfb8415a8724a3e06ee69f81b18b47b52d87d3fb60ce5` |
 | Coordinator STATE | `309453a08ecbca0779de239cd921fb16fae35fe602611bdf33c8c030401e3c2b` |
+| Refreshed coordinator STATE | `155da82d8d6b98c0e8eaa505e7bd96f111cf1632c565d1b98cc540704de0369d` |
 | Local A5 predict-only delivery report | `2ead16657d3fd8af6e71535fb9b437f4a95f7f7ca9ae116a898ea8cbc699ce53` |
 | Compute Gemma attempt-2 launch report | `850e56c073c2bbcbb9522d1e9cf23e662a66cce7539f0a7e2e5cbd8b119ba105` |
 | T1 public receipt summary | `8062f16a433bde9b6ebfd6e01e7ed800d992661c365004137feebb19bcdfad28` |
@@ -31,6 +34,7 @@ for: coordinator
 **Decided alone.** Reused isolated checkouts inside the assigned worktrees because the originals denied writes to `FETCH_HEAD`. Preserved the 15 tracked pre-migration research edits. Rebuilt the published manuscript with `TZ=UTC`, `SOURCE_DATE_EPOCH=1796515200` and `FORCE_SOURCE_DATE=1`. This status report records existing review verdicts at their exact commits. Job status comes from committed owner records. Writer submitted zero jobs and opened zero sealed partitions.
 
 [queue]: https://github.com/dowlingwong/Agent_paper_B/blob/4c562dabeec7786806c141f66a1af6c9fc5182fb/STATE.md
+[refreshed-queue]: https://github.com/dowlingwong/Agent_paper_B/blob/d8eacf1b3fa463739b09637596efbabbd31b2356/STATE.md
 [plan]: https://github.com/dowlingwong/Agent_paper_B/blob/5766d5a092d496942997fb497d95d43d95ac63ba/docs/r1/PLAN.md#10-open-decisions
 [pin]: https://github.com/dowlingwong/Agent_paper_B/tree/5766d5a092d496942997fb497d95d43d95ac63ba/papers
 [manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6
