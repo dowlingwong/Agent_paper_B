@@ -607,3 +607,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **21:00:** Gemma context pilot submitted as a detached waiter (`gemma-context-cifar10-20261207`, state WAIT_LEARNING): it starts fresh checkouts/server/preflight/smokes and the 16 attempts only after the P.4 learning stage is DONE and GPUs 5/6 are empty; stops on any failure — consistent with the 19:30 admission. P.4 learning running; exports follow-up pending.
 
 **21:35:** P.4 minors A–D branch (40611fdb) checked in a fresh clone: ignored evidence now tracked; manifests pass except the relaunch MANIFEST line for the edited PREP.md → one-line follow-up carded; merge after.
+
+**22:35:** P.4 learning readout 72/72 delivered (`compute-20261207-06-p4-learning-readout` @ c333f233; best 1,000-row sweep2_only/kev-4b +0.159; consolidated P.4 ≤128.02 held / 87.75 step GPU-h) + minors follow-up (9080486a; post-erratum manifest; fresh-clone PASS) → recheck routed to the P.4 reviewer. Gemma pilot STOP at the first baseline (cgroup PermissionError, 0 calls) → PROTOCOL-permitted infra retry after a host-side fix carded on `compute/20261207-03`.
