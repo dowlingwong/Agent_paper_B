@@ -82,6 +82,6 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 The A5 grid started (roster/authorize PASS; first cell done) but seven of the first eight parallel cells stopped at the launcher's CUDA check before loading any model: the launcher's environment probe initialised CUDA with all cards visible, so the later per-cell card binding could not take effect (Compute reproduced it; no data value read; 0.69 held GPU-h). The signed launcher, spec and note are fine; the fix is in Compute's host-side driver only (export `CUDA_VISIBLE_DEVICES` before each cell's process), which does not touch any signed binding. The handoff says a stopped attempt is retried "only under its signed disposition", and the note names none for this case.
 Proposed disposition: infrastructure STOPs before model load are retried once per cell with a new `--attempt` value after the reviewed driver fix and a passing smoke; the stopped attempts stay preserved as STOP records; no change to grid, budgets, threshold 255 or run ID. Recommendation: confirm.
-Reply: `P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子`
+Proposed reply (NOT yet given by the author): `P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子`
 
 Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).

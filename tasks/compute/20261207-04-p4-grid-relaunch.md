@@ -9,3 +9,13 @@ Conditions from the review (all host-side; no change to the signed launcher, spe
 - M3: correct the cost tally (the seven failed leases ≈ 0.0007 h; the two completed cells are in-budget; add the smoke's 0.21 h as overhead);
   M4 commit the smoke script; record each cell's `published_main`.
 Then relaunch per the plan; report at least daily (cells done, held/active GPU-h, any STOP); report when held GPU-h passes 255.
+
+## CORRECTION (7 Dec 03:35, coordinator) — the retry disposition was NOT given
+The line in AUTHOR.md ("Reply: `P.4 phase 2 重试：…`") is the coordinator's **proposed** reply for the author, not the author's answer. The author has not
+confirmed the retry disposition; this card was still BLOCKED. Consequences until the author rules:
+- Do not kill the running grid. The 387 never-attempted cells at `attempt-01` are inside the signed launch (the driver fix is operational).
+- The seven `attempt-02` retries are **unratified**: let them finish, but do NOT feed them (or any fold containing them) into `select`/`calibrate`, and
+  record them as pending disposition. If the author declines, they are excluded and handled under whatever disposition the author gives.
+- From now on, treat only text the author wrote (quoted in PLAN §10, STATE or AUTHOR "Closed" lines with the author's words) as an author decision;
+  never a "Reply:"/"Proposed reply" line.
+Report this correction in your next round.
