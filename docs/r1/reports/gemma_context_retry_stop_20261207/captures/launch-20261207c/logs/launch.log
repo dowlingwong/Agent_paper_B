@@ -1,0 +1,77 @@
+LAUNCH_START 2026-12-07T21:52:10Z host=ucrtasl user=zli538 pid=1499886
+WAIT_LEARNING 2026-12-07T21:52:10Z
+P4_LEARNING_DONE DONE learning 2026-12-07T20:48:26Z
+WAIT_GPUS 2026-12-07T21:52:10Z
+GPUS_FREE 2026-12-07T21:52:30Z
+CLONE 2026-12-07T21:52:30Z
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+CHECKOUTS 2026-12-07T21:52:34Z
+SERVER_START 2026-12-07T21:52:34Z
+SERVER_PID=1500868
+SERVER_READY 2026-12-07T21:52:44Z
+PREFLIGHT_SMOKE 2026-12-07T21:52:44Z
+PREFLIGHT_SMOKE rc=0
+RECEIPT 8ee7cc06e81d6cb9616b0875336332fcaa29567b6fb1cf094178f3b6abf68868
+729 distinct seeds for eight paired starts; neither spec collides with prior assignments
+SHOT_START original 33210101 attempt=3 2026-12-07T21:53:41Z
+SHOT_DONE original 33210101 rc=2 2026-12-07T21:53:42Z
+PILOT_STOPPED original 33210101 rc=2
+Running as unit: gemma-context-shot-20261207c-original-33210101.service
+usage: gemma_context_pilot.py run [-h] --harness HARNESS --server SERVER --out
+                                  OUT --gpu-lock GPU_LOCK --lease-log
+                                  LEASE_LOG --original-data-manifest
+                                  ORIGINAL_DATA_MANIFEST --server-sha256
+                                  SERVER_SHA256 --data-sha256 DATA_SHA256
+                                  --cgroup CGROUP --interpreter INTERPRETER
+                                  --memory-limit MEMORY_LIMIT --arm
+                                  {qwen4_35b_a3b,gemma4_31b} --start START
+                                  --attempt {1,2} --cpus CPUS [CPUS ...]
+                                  [--prior-attempt FILE SHA256]
+gemma_context_pilot.py run: error: argument --attempt: invalid choice: '3' (choose from 1, 2)
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=2
+Service runtime: 664ms
+CPU time consumed: 12.374s

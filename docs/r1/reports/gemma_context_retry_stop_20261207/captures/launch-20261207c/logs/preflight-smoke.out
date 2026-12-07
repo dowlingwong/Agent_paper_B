@@ -1,0 +1,13 @@
+Running as unit: gemma-context-worker-cg-20261207.service
+INNER_START 2026-12-07T21:52:44Z host=ucrtasl user=zli538 pid=1501103
+cgroup=0::/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service
+PREFLIGHT_original_PASS
+PREFLIGHT_corrected_PASS
+ENDPOINT_SMOKE_PASS
+SANDBOX_SMOKE_original_PASS
+SANDBOX_SMOKE_corrected_PASS
+INNER_DONE 2026-12-07T21:53:40Z
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 55.562s
+CPU time consumed: 1min 37.060s

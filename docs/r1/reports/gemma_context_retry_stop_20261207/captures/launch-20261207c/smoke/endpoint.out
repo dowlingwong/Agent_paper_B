@@ -1,0 +1,16 @@
+{
+  "arm": "gemma4_31b",
+  "pass": true,
+  "parse_error": null,
+  "usage": {
+    "completion_tokens": 467,
+    "prompt_tokens": 855,
+    "total_tokens": 1322,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "wall_seconds": 13.189,
+  "diff_sha256": "0f27a35963e4a8c6407baca2daeacce0b88f93897166dcdc4c7927c5e7f316e9",
+  "error": null
+}

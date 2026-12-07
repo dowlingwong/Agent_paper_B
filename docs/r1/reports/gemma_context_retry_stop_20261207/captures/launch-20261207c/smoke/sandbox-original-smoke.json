@@ -1,0 +1,258 @@
+{
+  "code_state_raw_sha256": "55ec5c27aabe17e42d16a7b189e64b62250606d82b17db18abffa934ef800e3d",
+  "code_state_sha256": "cad725b26f6d7afb5ea43c4dbd9f263f2ccd43d4a93c86f21db07c879e5226f9",
+  "command": [
+    "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+    "-s",
+    "run_fixed_budget.py",
+    "--steps",
+    "1950"
+  ],
+  "data_manifest_sha256": "ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f",
+  "determinism": {
+    "environment": {
+      "AR_NUM_THREADS": "4",
+      "AR_NUM_WORKERS": "0",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "OMP_NUM_THREADS": "4",
+      "PYTHONHASHSEED": "0"
+    },
+    "not_forced": [
+      "dataloader_workers"
+    ],
+    "schema": "trackg_determinism/v1",
+    "settings": [
+      {
+        "reason": "",
+        "setting": "cudnn.benchmark=False",
+        "status": "forced"
+      },
+      {
+        "reason": "",
+        "setting": "torch.use_deterministic_algorithms(True)",
+        "status": "forced"
+      },
+      {
+        "reason": "4",
+        "setting": "torch.set_num_threads",
+        "status": "forced"
+      },
+      {
+        "reason": "advertised via AR_NUM_WORKERS only",
+        "setting": "dataloader_workers",
+        "status": "not_forced"
+      }
+    ],
+    "shim_loaded": true,
+    "torch_version": "2.6.0+cu124",
+    "warn_only": false
+  },
+  "diff": null,
+  "elapsed_seconds_info_only": 16.782,
+  "environment_applied": {
+    "AR_BUDGET_KIND": "steps",
+    "AR_BUDGET_VALUE": "1950",
+    "AR_DETERMINISM_RECORD": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/.ar_determinism_shim.json",
+    "AR_DETERMINISTIC_WARN_ONLY": "0",
+    "AR_NUM_THREADS": "4",
+    "AR_NUM_WORKERS": "0",
+    "AR_SPLIT_SEED": "33210101",
+    "AR_TRAIN_SEED": "33210101",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+    "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+    "CUDA_VISIBLE_DEVICES": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+    "MKL_NUM_THREADS": "4",
+    "NUMEXPR_NUM_THREADS": "4",
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "PYTHONHASHSEED": "0",
+    "PYTHONPATH(prefix)": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/_ar_shim",
+    "VECLIB_MAXIMUM_THREADS": "4",
+    "timeout_seconds": "40.041 (3 x measured 13.347 s)"
+  },
+  "executed": true,
+  "frozen_pin_sha256": "e22d0f87b6a67f583361843c31500345f29fea2608d7332903caae4d32497540",
+  "incumbent_code_state_raw_sha256": "55ec5c27aabe17e42d16a7b189e64b62250606d82b17db18abffa934ef800e3d",
+  "incumbent_code_state_sha256": "cad725b26f6d7afb5ea43c4dbd9f263f2ccd43d4a93c86f21db07c879e5226f9",
+  "isolation": {
+    "argv": [
+      "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+      "-s",
+      "run_fixed_budget.py",
+      "--steps",
+      "1950"
+    ],
+    "cgroup": {
+      "kill": {
+        "empty_after": true,
+        "method": "cgroup.kill",
+        "orphans_killed": 0,
+        "parent_dumpable_at_accept": false,
+        "parent_traced_by": null,
+        "processes_before": 0,
+        "rejected_result_connections": 0,
+        "result_channel_error": null,
+        "session_sweep_killed": false
+      },
+      "migration_possible": true,
+      "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service/ar_sandbox_smoke_1504757_131282416",
+      "removed": true
+    },
+    "effective": true,
+    "euid": 1008,
+    "exceptions": [],
+    "frozen_files_changed": [],
+    "frozen_files_checked": 17,
+    "limits": [
+      "the worker can read every allow-listed path: its working copy (the kit's files included), the data (validation and test labels included, where a node keeps them there), the interpreter and system directories",
+      "budget accounting and loss lines stay in the worker (editable) process",
+      "a worker can answer the parent's evaluation requests differently from a fixed model (kit probes only)",
+      "with shared_dev_shm (CUDA IPC), /dev/shm is shared with the worker and can carry state between runs",
+      "the Python installation, the data, the harness checkout and the kit before the pin are trusted as the uid left them (the worker cannot write them; another process of that uid can; frozen_pin_sha256 should be committed by the census)",
+      "/dev is the host's (a private /dev/shm unless shared_dev_shm); CUDA IPC across the PID namespace is exercised only by the kits' GPU smoke",
+      "an infrastructure log pattern printed by the worker makes the run an infrastructure_failure",
+      "the guarantees hold only with the worker sandbox, a non-root uid, a cgroup and ptrace_scope >= 1 (the record lists any waiver)"
+    ],
+    "log_bytes_from_run": 5243,
+    "log_intact": true,
+    "nsdelegate": true,
+    "parent_dumpable_at_accept": false,
+    "parent_traced_by": null,
+    "ptrace_scope": 1,
+    "result_channel_overflow": false,
+    "result_channel_sha256": "ebdc995e90e640fd75ce81d6122b4925f5894ae054ac6a0fa74b708cb1f0f7a9",
+    "runner_dumpable": false,
+    "waivers": {},
+    "worker_sandbox": {
+      "dev": "/dev",
+      "env": {
+        "AR_DETERMINISM_RECORD": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/.ar_determinism_shim.json",
+        "HOME": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/.ar_home",
+        "MPLCONFIGDIR": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/.ar_cache/matplotlib",
+        "TORCHINDUCTOR_CACHE_DIR": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/.ar_cache/inductor",
+        "TRITON_CACHE_DIR": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/.ar_cache/triton",
+        "XDG_CACHE_HOME": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/.ar_cache"
+      },
+      "ro": [
+        "/bin",
+        "/etc",
+        "/lib",
+        "/lib32",
+        "/lib64",
+        "/libx32",
+        "/sbin",
+        "/usr",
+        "/data1/zli538/paperb_p4_20261127/venv",
+        "/data1/zli538/paperb_gemma_context_20261207/fresh-20261207/train-only",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu",
+        "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12",
+        "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/_ar_shim",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/lib-dynload"
+      ],
+      "ro_flat": [
+        "/sys"
+      ],
+      "ro_in_rw": [
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/LICENCES.md",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/ar_data.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/ar_fixed_loop.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/ar_isolated.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/ar_parent.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/ar_worker.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/data",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/prepare_data.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/representative_edits",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/requirements.txt",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work/run_fixed_budget.py"
+      ],
+      "root": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/_root",
+      "rw": [
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-original/sandbox_smoke/work"
+      ],
+      "shared_dev_shm": false
+    }
+  },
+  "limits": {
+    "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service",
+    "cpu_list": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "external_limit": "16G",
+    "gpu_uuids": [
+      "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+    ],
+    "isolation_waivers": {},
+    "kill_grace_seconds": 10.0,
+    "measured_run_seconds": 13.347,
+    "memory_bytes": null,
+    "memory_method": "external",
+    "provisional_timeout_seconds": null,
+    "timeout_factor": 3.0,
+    "uncapped": [],
+    "uncapped_reason": null
+  },
+  "log_sha256": "8e26ab2346deeeb9dfec6acf39faaaca0dc6f055525e5e474abf4f264d520f83",
+  "node": "mlab_cifar10",
+  "node_spec_sha256": "bb3d2f0f6c571bcfe7db9085dc09342367d92b10b3b70717b724291509660fbe",
+  "occupancy": [
+    {
+      "event": "start",
+      "gpu_index": 6,
+      "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+      "job": "gemma-context-sandbox-original",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 1504757,
+      "trackx_marker": "absent: /home/zli538/r1_locks/trackx_evidence.active",
+      "utc": "2026-12-07T21:53:04Z"
+    },
+    {
+      "event": "end",
+      "gpu_index": 6,
+      "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+      "job": "gemma-context-sandbox-original",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 1504757,
+      "utc": "2026-12-07T21:53:22Z"
+    }
+  ],
+  "outcome": {
+    "kind": "ok",
+    "reason": "",
+    "value": 0.531
+  },
+  "process": {
+    "killed_with": null,
+    "launch_error": null,
+    "leftover_processes_killed": false,
+    "returncode": 0,
+    "timed_out": false,
+    "timed_out_by_elapsed": null
+  },
+  "run_budget": {
+    "kind": "steps",
+    "value": 1950
+  },
+  "run_id": "sandbox_smoke",
+  "schema": "trackg_run/v1",
+  "seeds": {
+    "split": 33210101,
+    "train": 33210101
+  },
+  "spec_sha256": "b354fd3419eaf28ee8b6a6243e1f54c7c261583c360f09f43daeb1b5e1eeebcd",
+  "workers": {
+    "dataloader_workers": 0,
+    "threads": 4
+  }
+}

@@ -1,0 +1,67 @@
+LAUNCH_START 2026-12-07T21:49:31Z host=ucrtasl user=zli538 pid=1485130
+WAIT_LEARNING 2026-12-07T21:49:32Z
+P4_LEARNING_DONE DONE learning 2026-12-07T20:48:26Z
+WAIT_GPUS 2026-12-07T21:49:32Z
+GPUS_FREE 2026-12-07T21:49:52Z
+CLONE 2026-12-07T21:49:52Z
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+CHECKOUTS 2026-12-07T21:49:56Z
+SERVER_START 2026-12-07T21:49:56Z
+SERVER_PID=1488730
+SERVER_READY 2026-12-07T21:50:01Z
+PREFLIGHT_SMOKE 2026-12-07T21:50:01Z
+PREFLIGHT_SMOKE rc=0
+RECEIPT e33f9e3b7c653215d2e6dda9422713be727a2d9d3fa299ab172e10226e355c5a
+729 distinct seeds for eight paired starts; neither spec collides with prior assignments
+SHOT_START original 33210101 attempt=2 2026-12-07T21:51:05Z
+SHOT_DONE original 33210101 rc=1 2026-12-07T21:51:05Z
+PILOT_STOPPED original 33210101 rc=1
+Running as unit: gemma-context-shot-20261207b-original-33210101.service
+/data1/zli538/paperb_p4_20261127/venv/bin/python: Error while finding module specification for 'r1.scripts.gemma_context_pilot' (ModuleNotFoundError: No module named 'r1')
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 14ms
+CPU time consumed: 14ms

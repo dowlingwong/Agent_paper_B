@@ -1,0 +1,16 @@
+Running as unit: gemma-context-shot-20261207c-original-33210101.service
+usage: gemma_context_pilot.py run [-h] --harness HARNESS --server SERVER --out
+                                  OUT --gpu-lock GPU_LOCK --lease-log
+                                  LEASE_LOG --original-data-manifest
+                                  ORIGINAL_DATA_MANIFEST --server-sha256
+                                  SERVER_SHA256 --data-sha256 DATA_SHA256
+                                  --cgroup CGROUP --interpreter INTERPRETER
+                                  --memory-limit MEMORY_LIMIT --arm
+                                  {qwen4_35b_a3b,gemma4_31b} --start START
+                                  --attempt {1,2} --cpus CPUS [CPUS ...]
+                                  [--prior-attempt FILE SHA256]
+gemma_context_pilot.py run: error: argument --attempt: invalid choice: '3' (choose from 1, 2)
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=2
+Service runtime: 664ms
+CPU time consumed: 12.374s
