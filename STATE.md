@@ -591,3 +591,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:20:** host check (read-only, author asked): TASL-7 NVML fixed (rebooted ~4.5 h ago; module = userspace = 580.196.07; nvidia-smi OK). Ada `/` is the shared system disk: 1.6 T used / 35 G free (98 %); zli538 /home = 58 G (miniconda3 33 G, .cache 8 G, .local 1.9 G, Zhixu_Agent 2.1 G); visible largest /home user shuohantao 199 G; /data1 80 % (zli538 406 G). AUTHOR host note updated.
 
 **14:30:** author: run whatever can run on TASL-7. Coordinator check: no authorised card permits TASL-7 (P.4 bound to Ada by the signed launcher; Gemma pilot spec requires two RTX 6000 Ada; D.3b/freeze not ready). Note card `compute/20261207-05` (TASL-7 available for future specs). Offered the author two options (re-spec the Gemma pilot, or a new dev experiment via runbook).
+
+**19:00:** P.4 grid 377/396 sealed, 3 lanes left, no STOP. Gemma context pilot start condition met (≥2 idle Ada cards) — note appended to `compute/20261207-03`.

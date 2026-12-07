@@ -7,3 +7,5 @@ addendum). Two RTX 6000 Ada cards (one proposer, one exclusive worker); planning
 first; then run exactly per the specs (8 fresh paired starts, 10 audit seeds each, 20 runs / 80 calls, original decoding). `git add -f` every
 manifest-listed capture. Report refusals, duplicates, calls/runs, crashes, keeps, paired final audited accuracy incl. missing pairs, held and active
 GPU-h; independent review before publication.
+
+**Update 7 Dec 19:00:** the P.4 grid is down to three running lanes (377/396 sealed), so about five Ada cards are idle. The start condition above ("two Ada cards free without delaying the P.4 phase 2 grid") is now met: take two idle RTX 6000 Ada cards that the remaining P.4 lanes and its select/calibrate do not need, run the fresh preflight and smokes, and launch per the specs. Keep reporting P.4 to completion.
