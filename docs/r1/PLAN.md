@@ -1912,6 +1912,12 @@ The author signs the reviewed P.4 phase 2 / A5 stage (6 Dec 2026, in the coordin
 |---|---|
 | R1-P4-PHASE2-A5-LAUNCH | Use the signed P.4 phase-2 authorization `docs/r1/authorizations/trackp_p4_phase2_20261206.md` (sha256 `a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409`). |
 
+### 7 December 2026 (a) — P.4 phase 2 retry disposition (author)
+
+| ID | Decision |
+|---|---|
+| R1-P4-PHASE2-RETRY-A | **P.4 phase 2 / A5: retry disposition for the infrastructure STOP before model load, ratified** (author, 7 Dec 2026, in the coordinator session: "追认， P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子"). Under R1-P4-PHASE2-A5-LAUNCH (run `trackp-p4-p2-a5-20261206-a`): seven `full/pooled/kev-4b` cells stopped at `run._check_cuda_card` before any model load because the launcher's environment probe initialised CUDA with all cards visible; Compute's host-side driver was fixed to export `CUDA_VISIBLE_DEVICES` before each cell's process (reviewed, merged `b487eccc`; the signed launcher, spec `184cf414…`, note `a86a3398…` and caller `a951e25c` unchanged). Disposition: an infrastructure STOP before model load is retried once per cell with a new `--attempt` value after the reviewed driver fix and a passing smoke; the stopped attempts stay preserved as STOP records; no change to grid, budgets, threshold 255 or run ID. This ratifies the seven `attempt-02` retries already run on 7 Dec (launched before this ratification on a misread proposed reply — see the coordinator record) and releases the held `select`/`calibrate` step. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
