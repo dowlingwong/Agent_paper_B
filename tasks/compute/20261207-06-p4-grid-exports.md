@@ -19,3 +19,5 @@ Then the independent recheck; Local prepares the reviewed `trackp_p4_arm_pin/` e
 - MINOR-B: actually add the pointer in the relaunch `PREP.md` (basis = coordinator correction; the AUTHOR.md line was only a proposed reply), or reword the erratum.
 - MINOR-C: add the 20 launcher-written `build-receipt.json` files (with the launch binding) to the seal or export them; MINOR-D: script the seal repair, commit `SEAL_MANIFEST.flat`, explain the `SEAL_META.json` edit.
 One small follow-up commit; no rerun. Then continue with the learning readout (item 5).
+
+**Follow-up 2 (7 Dec 21:35):** `compute-20261207-06-p4-minors` @ 40611fdb checked in a fresh clone — the four ignored files are now tracked, learning-fix manifest 42/42 and the relpath copies 5/5 pass, exports 120/120. One failure: `docs/r1/reports/p4_phase2_relaunch_20261207/MANIFEST.sha256` still lists the old hash of `PREP.md` (you edited `PREP.md` for MINOR-B). Add a separate `MANIFEST.post-erratum.sha256` (keep the original manifest as evidence of the launch-time bytes) or update the line with a note, then re-verify every manifest in a fresh clone and report. The coordinator merges after that.
