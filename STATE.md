@@ -595,3 +595,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:00:** P.4 grid 377/396 sealed, 3 lanes left, no STOP. Gemma context pilot start condition met (≥2 idle Ada cards) — note appended to `compute/20261207-03`.
 
 **19:30:** Gemma context pilot fresh preflight + smokes PASS (`compute-20261207-03-gemma-fresh-preflight` @ 1905109e) → coordinator admission recorded; launch deferred until the P.4 select/calibrate/learning stages no longer need the Ada cards (learning uses GPUs 0–7).
+
+**20:00:** P.4 phase 2 grid COMPLETE: 396/396 sealed, 0 stops, 0 foreign processes; select/calibrate for 10 folds (primary_kev = kev-4b/pooled); held 116.968 device-h, step 82.694 GPU-h (≪ 255). Learning stage STOPped twice before any fit (host-driver path to selection.json; fix installed on one path first) → path fix + smoke → 72 learning cells running on GPUs 0–7 at attempt-01. Coordinator: no cell attempt consumed, host-side only → inside the signed launch, not a retry. Independent Claude review of the full record set routed (`review-20261207-p4-grid-records`). Gemma pilot waits for the learning stage.
