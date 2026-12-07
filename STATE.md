@@ -593,3 +593,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:30:** author: run whatever can run on TASL-7. Coordinator check: no authorised card permits TASL-7 (P.4 bound to Ada by the signed launcher; Gemma pilot spec requires two RTX 6000 Ada; D.3b/freeze not ready). Note card `compute/20261207-05` (TASL-7 available for future specs). Offered the author two options (re-spec the Gemma pilot, or a new dev experiment via runbook).
 
 **19:00:** P.4 grid 377/396 sealed, 3 lanes left, no STOP. Gemma context pilot start condition met (≥2 idle Ada cards) — note appended to `compute/20261207-03`.
+
+**19:30:** Gemma context pilot fresh preflight + smokes PASS (`compute-20261207-03-gemma-fresh-preflight` @ 1905109e) → coordinator admission recorded; launch deferred until the P.4 select/calibrate/learning stages no longer need the Ada cards (learning uses GPUs 0–7).

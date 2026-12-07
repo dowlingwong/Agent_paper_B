@@ -9,3 +9,6 @@ manifest-listed capture. Report refusals, duplicates, calls/runs, crashes, keeps
 GPU-h; independent review before publication.
 
 **Update 7 Dec 19:00:** the P.4 grid is down to three running lanes (377/396 sealed), so about five Ada cards are idle. The start condition above ("two Ada cards free without delaying the P.4 phase 2 grid") is now met: take two idle RTX 6000 Ada cards that the remaining P.4 lanes and its select/calibrate do not need, run the fresh preflight and smokes, and launch per the specs. Keep reporting P.4 to completion.
+
+## Coordinator admission (7 Dec 19:30)
+Fresh preflight and smokes on `compute-20261207-03-gemma-fresh-preflight` @ 1905109e are admitted: preflight 17/17, endpoint and isolated-worker smokes PASS on both interfaces, pins match (SPEC_ORIGINAL b354fd34…, SPEC_CORRECTED 5c7b0579…, data manifest ac954e82…, check-pair PASS). **Launch condition (Paper B first):** start only when two RTX 6000 Ada cards are free of every remaining P.4 phase 2 step — `select`, `calibrate` and the `run-learning.sh` stage (which takes one worker per GPU 0–7) — i.e. after the P.4 learning stage has finished or no longer needs those cards. Re-verify pins at launch; the preflight record and the launch/result records go to one independent review.
