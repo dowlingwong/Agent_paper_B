@@ -1,0 +1,306 @@
+Compute 20261208-80 raw capture — Gemma 4 31B context pilot, PROTOCOL attempt 2 (launch only; run in progress)
+task: compute/20261207-03
+host: ucrtasl (Ada), user zli538
+base main: 5766d5a092d496942997fb497d95d43d95ac63ba
+report parent: 14bb0ade1e063b6f5edaddecf1532f2386fc0581
+capture generated (UTC): 2026-12-07T23:42:19Z
+live state at 2026-12-07T23:42:19Z: STATUS=RUNNING, TMUX=ALIVE, ledger=5, manager_charges=9, worker_charges=5, best_after=0.7782; GPU5 server 21721 MiB/98%, GPU6 worker 8 MiB/0% between runs
+
+===== launch.log (growing; snapshot) =====
+LAUNCH_START 2026-12-07T23:38:34Z host=ucrtasl user=zli538 pid=2304547
+PAPER_SHA=5766d5a092d496942997fb497d95d43d95ac63ba PRIOR_SHA=c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+WAIT_LEARNING 2026-12-07T23:38:34Z
+P4_LEARNING_DONE DONE learning 2026-12-07T20:48:26Z
+WAIT_GPUS 2026-12-07T23:38:34Z
+GPUS_FREE 2026-12-07T23:38:55Z
+CLONE 2026-12-07T23:38:55Z
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+CHECKOUTS 2026-12-07T23:38:59Z
+SERVER_START 2026-12-07T23:38:59Z
+SERVER_PID=2305632
+SERVER_READY 2026-12-07T23:39:04Z
+PREFLIGHT_SMOKE 2026-12-07T23:39:04Z
+PREFLIGHT_SMOKE rc=0
+RECEIPT b488d9edd604ab40ae65608dbfe6aa567c938347ae157d3552ef81a85046f6d2
+729 distinct seeds for eight paired starts; neither spec collides with prior assignments
+SHOT_START original 33210101 attempt=2 2026-12-07T23:39:54Z
+
+===== logs/preflight-smoke.out =====
+Running as unit: gemma-context-worker-cg-20261207.service
+INNER_START 2026-12-07T23:39:04Z host=ucrtasl user=zli538 pid=2307737
+cgroup=0::/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service
+PREFLIGHT_original_PASS
+PREFLIGHT_corrected_PASS
+ENDPOINT_SMOKE_PASS
+SANDBOX_SMOKE_original_PASS
+SANDBOX_SMOKE_corrected_PASS
+INNER_DONE 2026-12-07T23:39:53Z
+Finished with result: success
+Main processes terminated with: code=exited/status=0
+Service runtime: 49.195s
+CPU time consumed: 1min 30.567s
+
+===== logs/check-pair.out =====
+729 distinct seeds for eight paired starts; neither spec collides with prior assignments
+
+===== LAUNCH_META.txt =====
+task=compute/20261207-03
+attempt=2
+host=ucrtasl
+paper_sha=5766d5a092d496942997fb497d95d43d95ac63ba
+prior_attempt=/data1/zli538/paperb_gemma_context_20261207/launch-20261207/attempts/gemma4_31b-33210101-original-r1/attempt.json
+prior_attempt_sha256=c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+server_gpu_uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+worker_gpu_uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+port=18086
+driver_sha256=2040b9510d39c2bc2e7bdb7e0e94ceb536c73e2be56e0d78003539231c41dde0
+started_utc=2026-12-07T23:38:34Z
+
+===== preflight-original.json summary =====
+{
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service",
+  "checks_passed": "17/17",
+  "pass": true,
+  "schema": "qwen4-cifar10-isolation-preflight/1",
+  "server_gpus": {
+    "5": {
+      "name": "NVIDIA RTX 6000 Ada Generation",
+      "processes": [
+        {
+          "memory_mib": 21686,
+          "pid": 2305632,
+          "process": "/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server"
+        }
+      ],
+      "uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d"
+    }
+  },
+  "spec_sha256": "b354fd3419eaf28ee8b6a6243e1f54c7c261583c360f09f43daeb1b5e1eeebcd",
+  "utc": "2026-12-07T23:39:05Z",
+  "worker_environment_sha256": "1f6c35d9676baa9ad277870fa9e6007594b9e418da9f3c680012cf0a1e7c1f00",
+  "worker_gpu": {
+    "driver": "545.23.08",
+    "memory_total": "49140 MiB",
+    "name": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  }
+}
+
+===== preflight-corrected.json summary =====
+{
+  "cgroup": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service",
+  "checks_passed": "17/17",
+  "pass": true,
+  "schema": "qwen4-cifar10-isolation-preflight/1",
+  "server_gpus": {
+    "5": {
+      "name": "NVIDIA RTX 6000 Ada Generation",
+      "processes": [
+        {
+          "memory_mib": 21686,
+          "pid": 2305632,
+          "process": "/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server"
+        }
+      ],
+      "uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d"
+    }
+  },
+  "spec_sha256": "5c7b057960fee6c0d809d2686a338e23012814400892df3795946a44aef1783e",
+  "utc": "2026-12-07T23:39:07Z",
+  "worker_environment_sha256": "1ad1a9bb12f3a6d3c7a20d2752704bcad12d18c061e6fbb482816ba94bd001e8",
+  "worker_gpu": {
+    "driver": "545.23.08",
+    "memory_total": "49140 MiB",
+    "name": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+  }
+}
+
+===== servers/gemma/server-receipt.json =====
+{
+  "arm": "gemma4_31b",
+  "base_url": "http://127.0.0.1:18086/v1",
+  "binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "gpu_uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+  "hostname": "ucrtasl",
+  "model": {
+    "files": {
+      "google_gemma-4-31B-it-Q4_K_M.gguf": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+    },
+    "quantization": "Q4_K_M",
+    "revision": "619aca7589c72be65dd968de8602ad23d68b5c14"
+  },
+  "preflight_sha256": "b717e80b00548fc1a569ec352ace1dec647a7478c6a956559d91f48e7f22780f",
+  "schema": "qwen4-cifar10-server/1",
+  "server_command_sha256": "4ed6e1f85eaa64604c9f9869d2491c15cb7a937519e46b639940b4b57b25118d",
+  "server_log_sha256": "46928f08bea16e52d99a0992f5c7e91bf8f58ece0d158ed27d36481fa726386e",
+  "server_start_utc": "2026-12-07T23:38:59Z",
+  "settings": {
+    "cache_prompt": false,
+    "cache_type_k": "q8_0",
+    "cache_type_v": "q8_0",
+    "context_tokens": 32768,
+    "include_history": true,
+    "max_tokens": 4096,
+    "parallel": 1,
+    "temperature": 0.2,
+    "thinking": false
+  },
+  "synthetic_smoke_pass": true,
+  "synthetic_smoke_sha256": "b752a9089f0aeb2c0c2a2adab367c0c194af65238a5c67703d712ef13daec741",
+  "utc": "2026-12-07T23:39:53Z",
+  "worker_environment_sha256": "1f6c35d9676baa9ad277870fa9e6007594b9e418da9f3c680012cf0a1e7c1f00",
+  "worker_gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77"
+}
+
+===== failed staging root launch-20261208a (no model, no attempt) =====
+EXIT=14 STEP=repo 2026-12-07T23:33:59Z
+LAUNCH_START 2026-12-07T23:33:36Z host=ucrtasl user=zli538 pid=2276501
+PAPER_SHA=5766d5a092d496942997fb497d95d43d95ac63ba PRIOR_SHA=c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+WAIT_LEARNING 2026-12-07T23:33:36Z
+P4_LEARNING_DONE DONE learning 2026-12-07T20:48:26Z
+WAIT_GPUS 2026-12-07T23:33:36Z
+GPUS_FREE 2026-12-07T23:33:56Z
+CLONE 2026-12-07T23:33:56Z
+fatal: reference is not a tree: 5766d5a092d496942997fb497d95d43d95ac63ba
+repo checkout failed
+
+===== failed staging root launch-20261208b (no candidate call/execution) =====
+EXIT=17 STEP=preflight_smoke 2026-12-07T23:37:03Z
+LAUNCH_START 2026-12-07T23:36:01Z host=ucrtasl user=zli538 pid=2292446
+PAPER_SHA=5766d5a092d496942997fb497d95d43d95ac63ba PRIOR_SHA=c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+WAIT_LEARNING 2026-12-07T23:36:01Z
+P4_LEARNING_DONE DONE learning 2026-12-07T20:48:26Z
+WAIT_GPUS 2026-12-07T23:36:01Z
+GPUS_FREE 2026-12-07T23:36:22Z
+CLONE 2026-12-07T23:36:22Z
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+CHECKOUTS 2026-12-07T23:36:26Z
+SERVER_START 2026-12-07T23:36:26Z
+SERVER_PID=2293533
+SERVER_READY 2026-12-07T23:36:41Z
+PREFLIGHT_SMOKE 2026-12-07T23:36:41Z
+PREFLIGHT_SMOKE rc=18
+PREFLIGHT_SMOKE_FAILED
+Running as unit: gemma-context-worker-cg-20261208b.service
+INNER_START 2026-12-07T23:36:41Z host=ucrtasl user=zli538 pid=2293898
+cgroup=0::/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261208b.service
+PREFLIGHT_original_PASS
+PREFLIGHT_corrected_PASS
+ENDPOINT_SMOKE_PASS
+sandbox smoke original FAILED
+Traceback (most recent call last):
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208b/harness-original/src/autoresearch/trackg/runner.py", line 410, in _make_cgroup
+    return isolation.RunCgroup.create(limits.cgroup_parent, run_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208b/harness-original/src/autoresearch/trackg/isolation.py", line 250, in create
+    raise IsolationError(f"cgroup parent {parent} is not a cgroup directory")
+autoresearch.trackg.isolation.IsolationError: cgroup parent /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service is not a cgroup directory
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/data1/zli538/paperb_gemma_context_20261207/fresh-20261207/sandbox_smoke_ctx.py", line 48, in <module>
+    main()
+  File "/data1/zli538/paperb_gemma_context_20261207/fresh-20261207/sandbox_smoke_ctx.py", line 33, in main
+    protect_paths=(node,)).run(
+                           ^^^^
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208b/harness-original/src/autoresearch/trackg/runner.py", line 290, in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208b/harness-original/src/autoresearch/trackg/runner.py", line 484, in _execute_isolated
+    cgroup = self._make_cgroup(limits, run_dir.name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208b/harness-original/src/autoresearch/trackg/runner.py", line 412, in _make_cgroup
+    raise RunnerError(str(error)) from error
+autoresearch.trackg.runner.RunnerError: cgroup parent /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service is not a cgroup directory
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=18
+Service runtime: 21.597s
+CPU time consumed: 55.900s
