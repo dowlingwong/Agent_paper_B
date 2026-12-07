@@ -1,0 +1,161 @@
+"""Desk tests with synthetic scores, proposals, artifacts and author decisions."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+
+import numpy as np
+import pytest
+
+from r1.c3.train import types
+from r1.scripts.htcondor.trackp_p4 import p4_predict_only as pred
+
+
+def _rows(nodes, modes, source):
+    rows = []
+    for node in sorted(nodes):
+        for trial, mode in enumerate(modes, 1):
+            instance = f"{node}__s100"
+            rows.append({"proposal_id": f"{source}.{mode}:{instance}:t{trial:03d}", "node": node,
+                         "instance_seed": 100, "instance": instance, "budget_index": trial,
+                         "memory_mode": mode, "noop": trial == 1, "features": {"synthetic": trial}})
+    return rows
+
+
+def test_roster_covers_test_proposals_and_only_held_out_nodes():
+    t0 = _rows(pred.B.ALL_T0, pred.B.T0_MODES, "s2")
+    t1 = _rows(pred.T1_NODES, ["history"], "g5")
+    assign = {row["instance"]: {"split": "test", "node": row["node"]} for row in t0 + t1}
+    assert pred.arm_rows(t0, t1, "A5", assign) == t0 + t1
+    assert {row["node"] for row in pred.arm_rows(t0, t1, "A5@lono:digits_mlp", assign)} == {"digits_mlp"}
+    assert {row["node"] for row in pred.arm_rows(t0, t1, "A5@loso:MLGym", assign)} == {
+        "mlgym_breakout_minatar", "mlgym_cifar10", "mlgym_fmnist", "mlgym_houseprice", "mlgym_titanic"
+    }
+    with pytest.raises(pred.PredictStop, match="unique"):
+        pred.arm_rows(t0 + t0[:1], t1, "A5", assign)
+
+
+def test_prediction_vectors_use_phase2_temperature_once_and_include_noops():
+    rows = [{"proposal_id": "inert", "noop": True}, {"proposal_id": "live", "noop": False}]
+    logits = np.array([[3, *range(11)]], dtype=np.float32)
+    temp = {"mode": "temperature", "temperature": 1.7}
+    payload = pred.predictions(rows, {"live": object()}, logits, temp)
+    assert payload["schema"] == pred.PREDICTIONS_SCHEMA
+    probs = np.exp(logits - logits.max(axis=-1, keepdims=True))
+    probs /= probs.sum(-1, keepdims=True)
+    expected = pred.AF.apply_calibration(probs, rows[1:], temp)[0]
+    assert payload["predictions"]["live"] == pytest.approx(expected)
+    assert payload["predictions"]["inert"] == [1, *([0] * 11)]
+    with pytest.raises(pred.PredictStop, match="nonfinite"):
+        pred.predictions(rows, {"live": object()}, np.full((1, 12), np.nan), temp)
+    with pytest.raises(pred.PredictStop, match="roster"):
+        pred.predictions(rows, {"different": object()}, logits, temp)
+
+
+def test_path_and_record_boundaries_refuse_labels_and_symlinks(tmp_path):
+    with pytest.raises(pred.PredictStop, match="namespace"):
+        pred.safe_path(tmp_path / "labels" / "renamed.json")
+    with pytest.raises(ValueError):
+        pred.safe_path(tmp_path / "test" / "proposals.jsonl")
+    fixture = tmp_path / "campaign.json"
+    fixture.write_text("{}")
+    alias = tmp_path / "alias.json"
+    alias.symlink_to(fixture)
+    with pytest.raises(pred.PredictStop, match="unaliased"):
+        pred.safe_path(alias)
+    for field in ("delta_label", "y_eval", "candidate_metrics", "labels", "label_kind"):
+        with pytest.raises(pred.PredictStop, match="field"):
+            pred.require_feature_records([{"outer": {"inner": {field: 1}}}])
+    pred.require_feature_records([{"delta_hat": -1, "parsed_metrics": {"validation": 2}}])
+
+
+def test_table_bytes_and_fields_are_checked(tmp_path):
+    raw = {"build.json": b"{}", "proposals.jsonl": b'{"node":"synth","source":"g5","features":{"a":null}}\n'}
+    for name, value in raw.items():
+        (tmp_path / name).write_bytes(value)
+    spec = {"table": str(tmp_path), "table_sha256": {name: pred.sha(value) for name, value in raw.items()}}
+    rows, _ = pred.table("g5", spec)
+    assert np.isnan(rows[0]["features"]["a"])
+    (tmp_path / "proposals.jsonl").write_text('{"label_kind":"audit"}\n')
+    with pytest.raises(pred.PredictStop, match="SHA-256"):
+        pred.table("g5", spec)
+
+
+def test_prompts_fail_closed_on_missing_or_changed_replay(monkeypatch):
+    from r1.c3.train import serialize_t1
+
+    source = [{"proposal_id": "live", "features": {"fixture": 1}, "noop": False}]
+    monkeypatch.setattr(serialize_t1, "table_diff_mode", lambda *_: True)
+    monkeypatch.setattr(pred, "t0_prompts", lambda *_: ({}, "x"))
+    args = (source, source, [], {}, {}, Path("/synthetic"), {})
+    with pytest.raises(pred.PredictStop, match="could not be rendered"):
+        pred.prompts_for(*args)
+    prompt = types.DecisionPrompt(state="synthetic", proposal="synthetic")
+    monkeypatch.setattr(pred, "t0_prompts", lambda *_: ({"live": (prompt, {"fixture": 9})}, "x"))
+    with pytest.raises(pred.PredictStop, match="feature vector"):
+        pred.prompts_for(*args)
+    monkeypatch.setattr(pred, "t0_prompts", lambda *_: ({"live": (prompt, source[0]["features"])}, "hash"))
+    rendered, digests = pred.prompts_for(*args)
+    assert rendered == {"live": prompt}
+    assert digests == {"prompt_sha256": pred.sha(pred.json_bytes({"live": pred.SD.prompt_to_dict(prompt)})),
+                       "sweep2_campaign_files_sha256": "hash"}
+
+
+def test_published_authorization_refuses_drafts_and_later_test_release(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True).strip()
+
+    git("init", "--quiet")
+    git("config", "user.name", "Synthetic")
+    git("config", "user.email", "synthetic@example.test")
+    (tmp_path / "runner").touch()
+    git("add", "runner")
+    git("commit", "-qm", "Synthetic executable")
+    code = git("rev-parse", "HEAD")
+    git("switch", "-qc", "publication")
+    note = tmp_path / pred.NOTE
+    note.parent.mkdir(parents=True)
+    plan = tmp_path / "docs/r1/PLAN.md"
+    stage = "## 10. Open decisions\n\n### 8 December 2026 (author)\n\n| ID | Decision |\n|---|---|\n"
+
+    def publish(*, approved, suffix=""):
+        note.write_text(f"approved: {approved}\nrun_id: {pred.RUN_ID}\ncode_commit: {code}\n"
+                        f"inputs_manifest_sha256: {'f' * 64}\nreporting_threshold_held_device_hours: 12\n"
+                        "scope: gate-source proposal features only; freeze before test label release\n"
+                        "signed_by: Synthetic\n")
+        digest = pred.sha(note.read_bytes())
+        plan.write_text(stage + f"| {pred.ROW} | Use the signed P.4 phase-2 A5 predict-only authorization "
+                        f"`{pred.NOTE}` (sha256 `{digest}`). |\n" + suffix)
+        git("add", "docs")
+        git("commit", "-qm", "Synthetic publication")
+        return git("rev-parse", "HEAD")
+
+    draft = publish(approved="false")
+    signed = publish(approved="true")
+    released = publish(approved="true", suffix="| R1-T1-LABELS-TEST-RELEASE | Synthetic release. |\n")
+    git("switch", "--quiet", "--detach", code)
+    with pytest.raises(pred.PredictStop, match="does not authorize"):
+        pred.binding(tmp_path, draft)
+    assert pred.binding(tmp_path, signed)["code_commit"] == code
+    with pytest.raises(pred.PredictStop, match="already published"):
+        pred.binding(tmp_path, released)
+    (tmp_path / "runner").write_text("dirty")
+    with pytest.raises(pred.PredictStop, match="clean checkout"):
+        pred.binding(tmp_path, signed)
+
+
+def test_package_reproduces_all_preselect_values_and_qwen_readout_binding():
+    inputs = json.loads((pred.ROOT / pred.INPUTS).read_bytes())
+    assert inputs["arms"].keys() == pred.ARMS
+    for arm, binding in inputs["arms"].items():
+        pin = json.loads(pred.checked(pred.ROOT / binding["pin"]["path"], binding["pin"]["sha256"]))
+        source = pin["sources"]["selection"]
+        selection = json.loads(pred.checked(pred.ROOT / source["path"], source["sha256"]))
+        preselect = pred.checked(pred.ROOT / binding["preselect"]["path"], binding["preselect"]["sha256"])
+        assert arm == pin["freeze_arm"]
+        assert preselect == pred.json_bytes(pred.preselect_record(pin, selection))
+        assert "calibration_published_main" in pin["launch"]
+        assert "published_main" not in pin["launch"]
+    model_code = inputs["secondary_qwen_bin_tokens"]["implementation"]
+    pred.checked(pred.ROOT / model_code["path"], model_code["sha256"])
