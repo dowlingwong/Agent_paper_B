@@ -19,3 +19,9 @@ confirmed the retry disposition; this card was still BLOCKED. Consequences until
 - From now on, treat only text the author wrote (quoted in PLAN §10, STATE or AUTHOR "Closed" lines with the author's words) as an author decision;
   never a "Reply:"/"Proposed reply" line.
 Report this correction in your next round.
+
+## RATIFIED (7 Dec 14:00) — author's words: "追认， P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子"
+Published as PLAN §10 `R1-P4-PHASE2-RETRY-A` on `main` `b9a8c612`. The seven `attempt-02` cells are now valid. Release the hold: `kill -CONT 2772800`
+(the SIGSTOPped `run-grid.sh` parent on Ada) so its automatic `select`/`calibrate` proceeds when the workers return; confirm the process state and that no
+duplicate driver starts. If the main moved since `authorize`, note the published_main values the cells record. Keep reporting progress; deliver the
+launch, STOP, relaunch and hold records together with the final grid record for one independent review.

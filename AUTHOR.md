@@ -78,10 +78,8 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 
 - Closed 7 Dec 00:40: Qwen4 three experiments — author: "按建议，不纳入主线，canonical plan 不改". No promotion (teacher, distillation, proposer); summary on main `bb65b23d`. The author is revising the canonical plan and runbook with the Mac design agent (small corrections); the coordinator does not edit those files and merges the author's branch through the normal route when offered.
 
-### Confirm (7 Dec 01:45): P.4 phase 2 — retry disposition after an infrastructure STOP
+- Closed 7 Dec 14:00: P.4 phase 2 retry disposition ratified by the author ("追认， P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子") → R1-P4-PHASE2-RETRY-A (`b9a8c612`); the seven attempt-02 cells are valid; the select/calibrate hold is released.
 
-The A5 grid started (roster/authorize PASS; first cell done) but seven of the first eight parallel cells stopped at the launcher's CUDA check before loading any model: the launcher's environment probe initialised CUDA with all cards visible, so the later per-cell card binding could not take effect (Compute reproduced it; no data value read; 0.69 held GPU-h). The signed launcher, spec and note are fine; the fix is in Compute's host-side driver only (export `CUDA_VISIBLE_DEVICES` before each cell's process), which does not touch any signed binding. The handoff says a stopped attempt is retried "only under its signed disposition", and the note names none for this case.
-Proposed disposition: infrastructure STOPs before model load are retried once per cell with a new `--attempt` value after the reviewed driver fix and a passing smoke; the stopped attempts stay preserved as STOP records; no change to grid, budgets, threshold 255 or run ID. Recommendation: confirm.
-Proposed reply (NOT yet given by the author): `P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子`
+No author decisions open.
 
 Host owner items (not decisions): TASL-7 NVML mismatch — loaded kernel module 580.178.04 vs installed userspace 580.196.07 (package upgraded without a module reload); a reboot or `nvidia` module reload by the host owner fixes it; until then no GPU work on TASL-7. Ada root `/` at 98 % (38 G free).
