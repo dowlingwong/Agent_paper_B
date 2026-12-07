@@ -63,17 +63,21 @@ def check_namespaces(spec):
             reserved.update(seed for trial in entry["proposer_seeds_by_trial_and_revision"] for seed in trial)
         for rep in root["replicates"]:
             reserved.update(rep["audit_joint_seeds"])
+    seeds = namespace_seeds(spec)
+    if (len(seeds) != len(set(seeds)) or set(seeds) & reserved
+            or any(lo <= seed < hi for seed in seeds for lo, hi in ranges)):
+        raise ValueError("pilot seed namespace collides with a registered seed")
+    return len(seeds)
+
+
+def namespace_seeds(spec):
     seeds = [spec["bootstrap_seed"]]
     for root in spec["roots"]:
         start = root["start"]
         seeds += [start, *root["audit_seeds"]]
         seeds += [int(hashlib.sha256(f"{start}:{i}".encode()).hexdigest()[:8], 16)
                   for i in range(1, spec["call_cap"] + 1)]
-    if (len(seeds) != len(set(seeds)) or set(seeds) & reserved
-            or any(lo <= seed < hi for seed in seeds for lo, hi in ranges)):
-        raise ValueError("pilot seed namespace collides with a registered seed")
-    return len(seeds)
-
+    return seeds
 
 def prepare_data(spec, source, out):
     original = read_pin(source / "data_manifest.json", spec["baseline_data_manifest_sha256"])
@@ -213,6 +217,10 @@ def retry_record(args, data_sha):
 
 
 def execute(spec, args, data_sha, server):
+    if data_sha != spec.get("validation_data_sha256", data_sha):
+        raise ValueError("validation store does not match the paired interface data pin")
+    if server["binary_sha256"] != spec.get("server_binary_sha256", server["binary_sha256"]):
+        raise ValueError("server binary does not match the paired interface pin")
     predecessor = retry_record(args, data_sha)
     node_spec, node, frozen = checked_harness(spec, args.harness, data_sha, args.original_data_manifest)
     from autoresearch.trackg.audit_g5 import TruncationInvalidManager
@@ -343,7 +351,10 @@ def execute(spec, args, data_sha, server):
         raise
     finally:
         record["occupancy"] = occupancy
-        record["search"] = campaign_counts(_records(ledger))
+        entries = _records(ledger)
+        record["search"] = campaign_counts(entries)
+        if "interface" in spec:
+            record["search"].update(interface_counts(entries, args.out / "search"))
         requests = _records(call_journal)
         usage = campaign_counts([{"manager_call": {"usage": item["usage"]}} for item in requests if item["event"] == "reply"])
         for key in ("prompt_tokens", "completion_tokens", "calls_with_token_usage"):
@@ -364,11 +375,26 @@ def execute(spec, args, data_sha, server):
         save(args.out / "attempt.json", record)
 
 
-def readout(spec, rows, spec_sha256):
+def interface_counts(entries, search_dir):
+    outcomes = []
+    for path in search_dir.glob("*/run_record.json"):
+        record = json.loads(path.read_bytes())
+        if record.get("executed") and not record["run_id"].startswith("s000_baseline"):
+            outcomes.append(record.get("outcome") or {})
+    return {
+        "refused": sum(row.get("decision") == "not_run_refused" for row in entries),
+        "kept": sum(row.get("decision") == "kept" for row in entries),
+        "crashes": sum(row.get("reason") in {"nonzero_exit", "killed"} for row in outcomes),
+        "corrected": sum(row.get("docstring_context_corrected") is True for row in entries),
+    }
+
+
+def readout(spec, rows, spec_sha256, *, contrast=("qwen4_35b_a3b", "gemma4_31b"), final_accuracy=False):
     by_key = {}
     for row in rows:
         key = (row["arm"], row["start"])
-        if key in by_key or row["spec_sha256"] != spec_sha256:
+        expected_sha = spec_sha256.get(row["arm"]) if isinstance(spec_sha256, dict) else spec_sha256
+        if key in by_key or row["spec_sha256"] != expected_sha:
             raise ValueError("duplicate attempt or foreign spec in readout")
         by_key[key] = row
     completed = [row for row in rows if not row["stop"]]
@@ -405,12 +431,13 @@ def readout(spec, rows, spec_sha256):
                 raise ValueError("audit seed mismatch")
             if any(not (0 <= r[name] <= 1) for r in audit for name in ("start", "final")):
                 raise ValueError("audit value is not a finite validation accuracy")
-            gains[arm] = float(np.mean([r["final"] - r["start"] for r in audit]))
+            values = [r["final"] for r in audit] if final_accuracy else [r["final"] - r["start"] for r in audit]
+            gains[arm] = float(np.mean(values))
             summary["finished"] += 1
         if absent:
             missing[str(start)] = absent
         else:
-            pairs.append({"start": start, **gains, "difference": gains["qwen4_35b_a3b"] - gains["gemma4_31b"]})
+            pairs.append({"start": start, **gains, "difference": gains[contrast[0]] - gains[contrast[1]]})
     values = np.array([r["difference"] for r in pairs])
     interval = None
     if len(values) >= 2:
@@ -422,7 +449,7 @@ def readout(spec, rows, spec_sha256):
             "ci95": interval, "diagnostics": diagnostics}
 
 
-def main():
+def main(argv=None, *, spec_path=SPEC):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec-sha256", required=True)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -443,14 +470,16 @@ def main():
     score = sub.add_parser("readout")
     score.add_argument("--attempt", nargs=2, action="append", metavar=("FILE", "SHA256"), required=True)
     score.add_argument("--out", required=True, type=Path)
-    args = parser.parse_args()
-    spec = read_pin(SPEC, args.spec_sha256)
+    args = parser.parse_args(argv)
+    spec = read_pin(spec_path, args.spec_sha256)
     seeds = check_namespaces(spec)
     if args.command == "check-seeds":
         print(f"{seeds} distinct, unassigned seeds")
     elif args.command == "prepare-data":
         print(prepare_data(spec, args.source, args.out))
     elif args.command == "run":
+        if args.arm not in spec["arms"]:
+            raise ValueError("requested model is outside the pinned specification")
         server = read_pin(args.server, args.server_sha256)
         execute(spec, args, args.data_sha256, server)
     else:

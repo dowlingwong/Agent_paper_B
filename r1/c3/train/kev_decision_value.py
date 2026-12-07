@@ -41,26 +41,33 @@ def score(train, dev, predictions, audits):
         raise ValueError("incomplete Kev predictions")
     labels = pilot._indexed(audits)
     groups = defaultdict(Counter)
+    both_run_rows = partial_label_rows = 0
     paired = defaultdict(lambda: defaultdict(list))
     for pid, row in sorted(roster.items()):
         node = row["node"]
         sigma = row["sigma_node"]
+        if not np.isfinite(sigma) or sigma <= 0:
+            raise ValueError("invalid noise scale")
         vectors = np.stack((model[pid], baseline[node]))
         pi, mu, tau = prior_moments(vectors, [row, row])
         run = rules.execute(pi, mu, tau, row["sigma_cmp"], 0.1 * sigma)
         keep = rules.keep(row["delta_hat"], mu, tau, row["sigma_cmp"])
-        gain = float(labels[pid]["delta_label"]) / sigma
-        if not np.isfinite(gain) or sigma <= 0:
-            raise ValueError("invalid measured gain or noise scale")
+        label = labels[pid]
+        gain = float(label["delta_label"]) / sigma
+        if not np.isfinite(gain):
+            raise ValueError("invalid measured gain")
+        both_run_rows += int(run.all())
+        partial_label_rows += int(label["soft_parameters"]["k_label"] < 5)
         group, values = outcome(run, keep, gain)
         groups[group].update(dict(zip(("net_runs", "retained_gain", "net_utility"), values)))
         groups[group].update(rows=1, candidate_gain=gain)
         paired[node][row["instance"]].append(values)
     task, pooled, equal = pilot._estimate(paired, pilot.BOOTSTRAP_DRAWS,
                                          np.random.default_rng(pilot.BOOTSTRAP_SEED))
-    return {"scope": "development, released five-seed label means, frozen 181 edits",
+    return {"scope": "development, released label means, frozen 181 edits",
             "contrast": "kev-4b minus task training mean", "release_sha256": pilot.SWEEP2_RECEIPT,
             "roster_sha256": ROSTER_SHA, "prediction_sha256": KEV_SHA,
+            "both_run_rows": both_run_rows, "partial_label_rows": partial_label_rows,
             "columns": ["net_runs", "retained_gain", "net_utility"], "totals_by_direction": groups,
             "paired_means_by_task": task, "pooled": pooled, "equal_task": equal}
 
@@ -87,7 +94,8 @@ def main():
     labels, _ = arms_freeze.load_traindev(root, "sweep2", pilot.SWEEP2_RECEIPT)
     result = score(train, dev, pilot.read_rows(args.kev_predictions, KEV_SHA), labels)
     counts = result["totals_by_direction"]
-    if (sum(counts[g]["rows"] for g in ("kev_only_runs", "baseline_only_runs")) != 23
+    if (result["both_run_rows"] != 158
+            or sum(counts[g]["rows"] for g in ("kev_only_runs", "baseline_only_runs")) != 23
             or sum(counts[g]["rows"] for g in ("kev_only_keeps", "baseline_only_keeps")) != 24):
         raise ValueError("decisions differ from the frozen full-roster comparison")
     with args.output.open("xb") as output:
