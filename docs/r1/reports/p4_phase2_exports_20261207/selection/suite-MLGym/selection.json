@@ -1,0 +1,86 @@
+{
+ "base_rates_sha256": "5039e0d84a53ef753ea9eb1302b8f0684a3a97e1085d2a6584c5bff2a1b0810b",
+ "best_by_arm": {
+  "kev-0.8b": "kev-0.8b/pooled",
+  "kev-4b": "kev-4b/pooled"
+ },
+ "candidates": {
+  "kev-0.8b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "c953fc41e004bd2ad5e1fdcd02194f94511088ed142b64c2acbfdde3044157ea",
+   "checkpoint_sha256": "20f59bf6375b1dd6da9932a3a2e413d3ffd82ff44f68f93f679c35c550dcd62b",
+   "data_sha256": "fd42d936be6f5cf33760672a4726aafbedf1486c97c7f0ce783e296439ba98b2",
+   "lr": 0.0001,
+   "mean_seed_scores": {
+    "1e-05": 0.01180509609326373,
+    "3e-05": 0.08372949071940901,
+    "0.0001": 0.16602380508814216
+   },
+   "pool": "pooled",
+   "prediction_sha256": "3a6dedd9c3afdc93bddf961c67be68a89cc544c93173303879a97668d50d8b17",
+   "score": 0.16602380508814216,
+   "seed": 0
+  },
+  "kev-0.8b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "b4e878c4d8121b028735e4c9d1dc146679e9c3abee780209ca44143d14875951",
+   "checkpoint_sha256": "454bc049ac3609aad44be20e39314862a5975e468afb0cc9afafd6d099d0a7f6",
+   "data_sha256": "92db242dcdb239ce3838852058952d8edfba4ac278871c9fadfa666af44badac",
+   "lr": 0.0001,
+   "mean_seed_scores": {
+    "1e-05": 0.038239525541458715,
+    "3e-05": 0.06850621713806851,
+    "0.0001": 0.12593605726614437
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "4f96c9c38d884e2a3bb3f4a14f748d96251bb510088594645a9284c1b88aec34",
+   "score": 0.12593605726614437,
+   "seed": 0
+  },
+  "kev-4b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "10ddeefcfc0ad6c1af9adc2a6c71f5c2fcdb605759651165aea8513bb8350102",
+   "checkpoint_sha256": "a4df3ba1a2ae6e18ae053198bfb1852e567f04c95915dcd6586e8fea641a3a30",
+   "data_sha256": "fd42d936be6f5cf33760672a4726aafbedf1486c97c7f0ce783e296439ba98b2",
+   "lr": 0.0001,
+   "mean_seed_scores": {
+    "1e-05": 0.13640274335972466,
+    "3e-05": 0.17802846374658254,
+    "0.0001": 0.26647791704262164
+   },
+   "pool": "pooled",
+   "prediction_sha256": "42a1fe90ca3a737f50bd90969cd7950f786d9a3da0a18d8c7434bd0199cc91e0",
+   "score": 0.26647791704262164,
+   "seed": 0
+  },
+  "kev-4b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "564400867f738f75c3fecb88b0537727916b4d50a038e80b7e6ab860e4a3b55b",
+   "checkpoint_sha256": "5caedd201077a320782f10e67af5b3d5b4fcda6d8e7abab4bd96e2cd26917c09",
+   "data_sha256": "92db242dcdb239ce3838852058952d8edfba4ac278871c9fadfa666af44badac",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.13987443171411806,
+    "3e-05": 0.16734525507406034,
+    "0.0001": 0.163879722651798
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "60038b9c21e873bdc4c958fdde59c5ee424ea9f970503651a60c139513fe5098",
+   "score": 0.16734525507406034,
+   "seed": 0
+  }
+ },
+ "excluded_nodes": [],
+ "fold": "suite:MLGym",
+ "launch": {
+  "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
+  "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+  "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+ },
+ "primary_dev_sha256": "336ef6dbf05517dd36d1ed56685114c79371db72492b6e197917c35dbd6783a7",
+ "primary_kev": "kev-4b/pooled"
+}

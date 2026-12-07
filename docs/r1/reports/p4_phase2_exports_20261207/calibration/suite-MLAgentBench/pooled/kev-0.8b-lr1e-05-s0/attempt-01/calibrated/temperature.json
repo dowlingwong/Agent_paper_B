@@ -1,0 +1,10 @@
+{
+ "checkpoint_sha256": "2c09a15735c6dc33285ea59cf9539b6c7e0a95ee46fc85b438a3ac751d127b12",
+ "data_sha256": "0d3d0a4c0b00f90600a48c04b5ccf83490a86caa20cc29e7aa7818c836333245",
+ "family": "metrics.fit_temperature on the 11 non-inert bins",
+ "fit_rows": 313,
+ "mode": "temperature",
+ "selection_sha256": "457f551a145e6fdf1acc21144ba4e4a636793ab65d344613aede72654863096f",
+ "source_predictions_sha256": "f7f80e7ce969eef0a2049f20643874d8d74d1ae69c5dc669f0d027d41e87cc67",
+ "temperature": 1.5229764338491794
+}

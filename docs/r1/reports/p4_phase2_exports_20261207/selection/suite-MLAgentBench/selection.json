@@ -1,0 +1,86 @@
+{
+ "base_rates_sha256": "cb7336014e17d1540454e85e05c5634c4d435113170a8f8faec859884060c160",
+ "best_by_arm": {
+  "kev-0.8b": "kev-0.8b/pooled",
+  "kev-4b": "kev-4b/pooled"
+ },
+ "candidates": {
+  "kev-0.8b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "ae6f4ab9948c158ae49bc72fdce84c9e1ab72213cb49fdef70851266111db4b3",
+   "checkpoint_sha256": "2c09a15735c6dc33285ea59cf9539b6c7e0a95ee46fc85b438a3ac751d127b12",
+   "data_sha256": "0d3d0a4c0b00f90600a48c04b5ccf83490a86caa20cc29e7aa7818c836333245",
+   "lr": 1e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.07840232690313408,
+    "3e-05": 0.03085969768307533,
+    "0.0001": -0.028171677049811314
+   },
+   "pool": "pooled",
+   "prediction_sha256": "f7f80e7ce969eef0a2049f20643874d8d74d1ae69c5dc669f0d027d41e87cc67",
+   "score": 0.07840232690313408,
+   "seed": 0
+  },
+  "kev-0.8b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "f16a8d23bb728162153521a8baddd90c38240f82b5302b91f00939e95b7c3b40",
+   "checkpoint_sha256": "c9b0fbfdfe4c384709d45bf9df7304fbb2f13657dadc1e6ec1ca7967579b61aa",
+   "data_sha256": "95f7adfe3750af94a378e3c110b4e16646d34c835b704c5b26a26e0ef6c351ea",
+   "lr": 0.0001,
+   "mean_seed_scores": {
+    "1e-05": 0.04122582858386886,
+    "3e-05": -0.006785369186506113,
+    "0.0001": 0.05486823709751907
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "561a32d535c35d3b0fbd37bbd848bd708399ce5039b57ff21e75cc6239c72d1a",
+   "score": 0.05486823709751907,
+   "seed": 0
+  },
+  "kev-4b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "8675c68f8f5e6b57e2df14ed55445bef2dbbe15bbc6e10b83dc7e8b9b7640e5d",
+   "checkpoint_sha256": "274e9dc9e6bb637e23dc77e2f504c6ac47bf439aeec58c93e359d179e6149907",
+   "data_sha256": "0d3d0a4c0b00f90600a48c04b5ccf83490a86caa20cc29e7aa7818c836333245",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": -0.08596163366936592,
+    "3e-05": 0.13296389626350966,
+    "0.0001": 0.033133035156030353
+   },
+   "pool": "pooled",
+   "prediction_sha256": "e8f46852636077aa78e5e887f542b7c9e43040da55f7524b0c7a258c2b3537c1",
+   "score": 0.13296389626350966,
+   "seed": 0
+  },
+  "kev-4b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "9386d09fbf0b613cd70a947044f0cdf3b9bd0deaf91e2ac55851cd36a090c631",
+   "checkpoint_sha256": "dd5998c6174565284a6f44f550af905db1a8a54a7904fa0e1ef8e036a55e17ba",
+   "data_sha256": "95f7adfe3750af94a378e3c110b4e16646d34c835b704c5b26a26e0ef6c351ea",
+   "lr": 0.0001,
+   "mean_seed_scores": {
+    "1e-05": -0.0006047210105648687,
+    "3e-05": 0.07489657871827098,
+    "0.0001": 0.1057192009772087
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "eb19c0954d2bd60b4165646220bf7c256e4c96fcf8ba1ddcf61d14c85a8994ea",
+   "score": 0.1057192009772087,
+   "seed": 0
+  }
+ },
+ "excluded_nodes": [],
+ "fold": "suite:MLAgentBench",
+ "launch": {
+  "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
+  "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+  "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+ },
+ "primary_dev_sha256": "95f5a8248552e54006ee44e858fe4b5c42f1a45652545a50f32165154258a0c0",
+ "primary_kev": "kev-4b/pooled"
+}
