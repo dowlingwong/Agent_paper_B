@@ -1,0 +1,9 @@
+# compute/20261207-03 — Gemma 4 31B original vs corrected diff interface, paired CIFAR-10 dev pilot (runbook §2 item 3; AFTER the P.4 grid)
+
+Spec merged on `main` `f8c632f6`: `docs/r1/proposals/cifar10_context_dev_20261207/` (PROTOCOL.md, SPEC_ORIGINAL.json, SPEC_CORRECTED.json,
+context_only.patch, replay.py) and `r1/scripts/gemma_context_pilot.py` (review GEMMA_CONTEXT_PILOT_REVIEW_20261207.md ACCEPTED @ 764960cb + cost
+addendum). Two RTX 6000 Ada cards (one proposer, one exclusive worker); planning ceiling ~23.8 held GPU-h per card (47.5 combined) if all caps bind.
+**Paper B first:** start only when two Ada cards are free without delaying the P.4 phase 2 grid (or after it finishes). Fresh preflight and smokes
+first; then run exactly per the specs (8 fresh paired starts, 10 audit seeds each, 20 runs / 80 calls, original decoding). `git add -f` every
+manifest-listed capture. Report refusals, duplicates, calls/runs, crashes, keeps, paired final audited accuracy incl. missing pairs, held and active
+GPU-h; independent review before publication.
