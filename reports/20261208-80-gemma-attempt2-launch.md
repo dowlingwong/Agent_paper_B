@@ -85,6 +85,15 @@ endpoint smoke before the sandbox smoke failed; no candidate search or audit sta
 `launch-20261208c` avoids both defects without touching the pinned helper: it stages a
 depth-1 clone of `main` at `5766d5a09`, and it reuses the reviewed delegated unit name.
 
+Journal records (all `submitted`, same task, distinct named attempts):
+`gemma-context-retry2-20261208a` (pane `2276501`), `…b` (pane `2292446`), `…c` (pane
+`2304547`); the live one is `…c`.
+
+**Takeover card.** `compute/20261126-00`'s "if kit c1 is still next" branch is historical:
+kit c1 and the expansion G.1b closed on 26–28 Nov (record `166db0eb`; note
+`docs/r1/authorizations/g1b_x_t1_tasl_20261126.md`). Nothing was re-run from that card,
+and no G.1b launch waits on a note or card this round.
+
 ## Launch and first-cell evidence
 
 | Item | Value |
