@@ -603,3 +603,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **20:30:** Compute delivered the P.4 exports/seal/errata (`compute-20261207-06-p4-exports` @ 9469229f) → recheck routed to the same independent reviewer (recompute primary_kev from the exported selection scores). 72 learning cells running.
 
 **21:00:** merged P.4 exports + recheck (ACCEPTED WITH MINORS @ 9469229f): primary_kev = kev-4b/pooled confirmed by recomputation (margin 0.0513 mean dev RPS skill; narrowest fold margin 0.00096 ≫ tie band); seal 8,851 paths / 403 attempt dirs. Small follow-up (MINOR-A–D) appended to `compute/20261207-06`. Learning cells ~35/72 at 19:17Z.
+
+**21:00:** Gemma context pilot submitted as a detached waiter (`gemma-context-cifar10-20261207`, state WAIT_LEARNING): it starts fresh checkouts/server/preflight/smokes and the 16 attempts only after the P.4 learning stage is DONE and GPUs 5/6 are empty; stops on any failure — consistent with the 19:30 admission. P.4 learning running; exports follow-up pending.
