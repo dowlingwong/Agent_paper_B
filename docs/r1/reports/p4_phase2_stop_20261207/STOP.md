@@ -15,7 +15,7 @@
 - **One cell is complete.** `full/pooled/kev-0.8b-lr1e-05-s0/attempt-01`: `0.131006574` step GPU-h,
   `0.186675419` held device-h, `stop: null`.
 - **One lane is still active.** `full/pooled/kev-4b-lr1e-05-s0/attempt-01` (GPU 0, pid `1516666`), started
-  `23:42:25Z`; at `00:12Z` it had 210 step rows, `0.3549` step GPU-h, about `0.49` held device-h. It is a
+  `23:42:25Z`; at `00:12Z` it had 230 step rows, `0.3876` step GPU-h, about `0.50` held device-h. It is a
   valid in-progress cell; the grid has not been killed.
 - **The grid is globally stopped.** `run/GLOBAL_STOP` exists; seven `STOP fit … rc=2` lines are in
   `run/fit-failures.txt`; 387 cells remain pending. `run/all.status` and `run/grid.status` still say
@@ -33,7 +33,7 @@
 | 23:42:10Z | Builds finish; `gen_jobs.py` reports 395 pending fits; eight lanes start. |
 | 23:42:25Z | Eight `lease-start.json` files are written; the leased cards are empty of foreign processes. |
 | 23:42:26Z | Seven lanes STOP with `CUDA does not expose exactly the leased GPU`; the eighth (GPU 0) continues. |
-| 00:12Z | GPU 0 is at 210 step rows; `GLOBAL_STOP` is set; no other lane is running. |
+| 00:12Z | GPU 0 is at 230 step rows; `GLOBAL_STOP` is set; no other lane is running. |
 
 ## Exact failure
 
@@ -89,8 +89,8 @@ signed spec, the note or the production run.
 |---|---:|---:|
 | Completed `kev-0.8b` cell | 0.131006574 | 0.186675419 |
 | Seven failed leases (7 × 0.000104013) | 0 | 0.000728091 |
-| Active `kev-4b` lane at 00:12Z | 0.3549 | ≈0.49 |
-| **Total to 00:12Z** | **≈0.486** | **≈0.677** |
+| Active `kev-4b` lane at 00:12Z | 0.3876 | ≈0.50 |
+| **Total to 00:12Z** | **≈0.519** | **≈0.687** |
 
 The signed stage threshold is 255 held GPU-h; this is a report, not a stop. The run is far below it.
 
