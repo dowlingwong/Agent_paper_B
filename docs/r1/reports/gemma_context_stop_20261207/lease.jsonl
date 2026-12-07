@@ -1,0 +1,2 @@
+{"event": "start", "gpu_index": 6, "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77", "job": "qwen4-cifar-gemma4_31b-33210101", "other_processes": {"count": 0, "memory_mib": 0}, "pid": 1201442, "trackx_marker": "absent: /home/zli538/r1_locks/trackx_evidence.active", "utc": "2026-12-07T20:49:24Z"}
+{"event": "end", "gpu_index": 6, "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77", "job": "qwen4-cifar-gemma4_31b-33210101", "other_processes": {"count": 0, "memory_mib": 0}, "pid": 1201442, "utc": "2026-12-07T20:49:26Z"}

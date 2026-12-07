@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/gemma_context_pilot.py", line 92, in <module>
+    main()
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/gemma_context_pilot.py", line 88, in main
+    pilot.main(["--spec-sha256", digests[args.command], *args.pilot_args], spec_path=paths[args.command])
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/qwen4_cifar_pilot.py", line 484, in main
+    execute(spec, args, args.data_sha256, server)
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/repo/r1/scripts/qwen4_cifar_pilot.py", line 300, in execute
+    run_v2_diff_campaign(node_spec, node, args.out / "search", manager, limits, spec["call_cap"],
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207/harness-original/src/autoresearch/trackg/campaign_v2_diff.py", line 457, in run_v2_diff_campaign
+    raise V2DiffCampaignError("STOP: the baseline did not give an ok run after reruns; nothing is compared "
+autoresearch.trackg.campaign_v2_diff.V2DiffCampaignError: STOP: the baseline did not give an ok run after reruns; nothing is compared against a missing incumbent value

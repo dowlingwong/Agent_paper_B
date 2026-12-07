@@ -1,0 +1,64 @@
+{
+  "arm": "gemma4_31b",
+  "attempt": 1,
+  "audit_runs": 0,
+  "audits": [],
+  "data_manifest_sha256": "ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f",
+  "label_status": "development",
+  "occupancy": [
+    {
+      "event": "start",
+      "gpu_index": 6,
+      "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+      "job": "qwen4-cifar-gemma4_31b-33210101",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 1201442,
+      "trackx_marker": "absent: /home/zli538/r1_locks/trackx_evidence.active",
+      "utc": "2026-12-07T20:49:24Z"
+    },
+    {
+      "event": "end",
+      "gpu_index": 6,
+      "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+      "job": "qwen4-cifar-gemma4_31b-33210101",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 1201442,
+      "utc": "2026-12-07T20:49:26Z"
+    }
+  ],
+  "prior_attempt_sha256": null,
+  "runtime": {
+    "binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+    "preflight_sha256": "d96046a4fb9cf0da60f7f39fb29ab81ffe11494ff684f2403e4c002bbee40fe8",
+    "worker_environment_sha256": "934ab2132f9e1a7f3539da0e22f42fbb8787ed54c16700d356415089e43cb1f0"
+  },
+  "schema": "qwen4-cifar10-attempt/1",
+  "search": {
+    "calls": 0,
+    "calls_with_token_usage": 0,
+    "completion_tokens": 0,
+    "corrected": 0,
+    "crashes": 0,
+    "duplicate": 0,
+    "executed": 0,
+    "inert": 0,
+    "kept": 0,
+    "parsed": 0,
+    "prompt_tokens": 0,
+    "refused": 0,
+    "valid": 0
+  },
+  "seconds": 2.1234078174456954,
+  "server_record_sha256": "9c0c52c42d2e18e5bc292851cbcac98ede4f11be9c157a14528fec3cb672ed0b",
+  "setup_runs": 1,
+  "spec_sha256": "b354fd3419eaf28ee8b6a6243e1f54c7c261583c360f09f43daeb1b5e1eeebcd",
+  "start": 33210101,
+  "stop": "V2DiffCampaignError: STOP: the baseline did not give an ok run after reruns; nothing is compared against a missing incumbent value",
+  "stop_kind": "review"
+}

@@ -1,0 +1,110 @@
+{
+  "isolation": {
+    "argv": [
+      "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+      "-s",
+      "run_fixed_budget.py",
+      "--steps",
+      "1950"
+    ],
+    "cgroup": {
+      "kill": {
+        "empty_after": true,
+        "method": "cgroup.kill",
+        "orphans_killed": 0,
+        "parent_dumpable_at_accept": false,
+        "parent_traced_by": null,
+        "processes_before": 0,
+        "rejected_result_connections": 0,
+        "result_channel_error": null,
+        "session_sweep_killed": false
+      },
+      "migration_possible": true,
+      "path": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-worker-cg-20261207.service/ar_sandbox_smoke_1505682_588035788",
+      "removed": true
+    },
+    "effective": true,
+    "euid": 1008,
+    "exceptions": [],
+    "frozen_files_changed": [],
+    "frozen_files_checked": 17,
+    "limits": [
+      "the worker can read every allow-listed path: its working copy (the kit's files included), the data (validation and test labels included, where a node keeps them there), the interpreter and system directories",
+      "budget accounting and loss lines stay in the worker (editable) process",
+      "a worker can answer the parent's evaluation requests differently from a fixed model (kit probes only)",
+      "with shared_dev_shm (CUDA IPC), /dev/shm is shared with the worker and can carry state between runs",
+      "the Python installation, the data, the harness checkout and the kit before the pin are trusted as the uid left them (the worker cannot write them; another process of that uid can; frozen_pin_sha256 should be committed by the census)",
+      "/dev is the host's (a private /dev/shm unless shared_dev_shm); CUDA IPC across the PID namespace is exercised only by the kits' GPU smoke",
+      "an infrastructure log pattern printed by the worker makes the run an infrastructure_failure",
+      "the guarantees hold only with the worker sandbox, a non-root uid, a cgroup and ptrace_scope >= 1 (the record lists any waiver)"
+    ],
+    "log_bytes_from_run": 5243,
+    "log_intact": true,
+    "nsdelegate": true,
+    "parent_dumpable_at_accept": false,
+    "parent_traced_by": null,
+    "ptrace_scope": 1,
+    "result_channel_overflow": false,
+    "result_channel_sha256": "ebdc995e90e640fd75ce81d6122b4925f5894ae054ac6a0fa74b708cb1f0f7a9",
+    "runner_dumpable": false,
+    "waivers": {},
+    "worker_sandbox": {
+      "dev": "/dev",
+      "env": {
+        "AR_DETERMINISM_RECORD": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/.ar_determinism_shim.json",
+        "HOME": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/.ar_home",
+        "MPLCONFIGDIR": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/.ar_cache/matplotlib",
+        "TORCHINDUCTOR_CACHE_DIR": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/.ar_cache/inductor",
+        "TRITON_CACHE_DIR": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/.ar_cache/triton",
+        "XDG_CACHE_HOME": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/.ar_cache"
+      },
+      "ro": [
+        "/bin",
+        "/etc",
+        "/lib",
+        "/lib32",
+        "/lib64",
+        "/libx32",
+        "/sbin",
+        "/usr",
+        "/data1/zli538/paperb_p4_20261127/venv",
+        "/data1/zli538/paperb_gemma_context_20261207/fresh-20261207/train-only",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu",
+        "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12",
+        "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/_ar_shim",
+        "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/lib-dynload"
+      ],
+      "ro_flat": [
+        "/sys"
+      ],
+      "ro_in_rw": [
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/LICENCES.md",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/ar_data.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/ar_fixed_loop.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/ar_isolated.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/ar_parent.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/ar_worker.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/data",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/prepare_data.py",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/representative_edits",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/requirements.txt",
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work/run_fixed_budget.py"
+      ],
+      "root": "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/_root",
+      "rw": [
+        "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/smoke/sandbox-corrected/sandbox_smoke/work"
+      ],
+      "shared_dev_shm": false
+    }
+  },
+  "outcome": {
+    "kind": "ok",
+    "reason": "",
+    "value": 0.531
+  },
+  "smoke_sha256": "695d6e3f4c79fe4f914c98f5202034f08d9d3b61796fcad65f407b4b7ec9f664",
+  "tag": "corrected"
+}

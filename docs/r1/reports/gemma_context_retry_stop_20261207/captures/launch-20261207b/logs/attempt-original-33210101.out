@@ -1,0 +1,6 @@
+Running as unit: gemma-context-shot-20261207b-original-33210101.service
+/data1/zli538/paperb_p4_20261127/venv/bin/python: Error while finding module specification for 'r1.scripts.gemma_context_pilot' (ModuleNotFoundError: No module named 'r1')
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 14ms
+CPU time consumed: 14ms

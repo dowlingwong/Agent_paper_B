@@ -1,0 +1,3 @@
+AR_RUNNER child setup failed: PermissionError(13, 'join /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/gemma-context-launch-cg-20261207.service/ar_s000_baseline_1201442_198354571/cgroup.procs: Permission denied')
+
+AR_RUNNER result_channel_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 bytes=0

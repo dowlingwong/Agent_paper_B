@@ -18,6 +18,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "docs/r1/proposals/qwen4_cifar10_pilot_20261206/SPEC.json"
 DATA = ("train_x.npy", "train_y.npy")
+# The original Gemma context pilot STOP recorded in compute/20261207-03.
+_LEGACY_BASELINE_RETRY = {
+    "attempt.json": "c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b",
+    "search/campaign_ledger.jsonl": "8b438e38789a6128a00aa942c81cba135d82204512f8c565432059c3bc47ff0b",
+    "search/s000_baseline/run_record.json": "e20f35b8d4293d86eb626677078ed7f3cfbb1305101ed2d4d1f3befdf79bd37a",
+}
 
 
 def sha(path):
@@ -202,6 +208,28 @@ def _journal(path, event):
         os.fsync(stream.fileno())
 
 
+def _legacy_baseline_infrastructure(path, digest, prior):
+    if digest != _LEGACY_BASELINE_RETRY["attempt.json"] or prior.get("label_status") != "development":
+        return False
+    search = prior.get("search", {})
+    if (search.get("calls") != 0 or search.get("executed") != 0 or prior.get("audits") != []
+            or prior.get("audit_runs") != 0 or prior.get("setup_runs") != 1):
+        return False
+
+    ledger_path = "search/campaign_ledger.jsonl"
+    baseline_path = "search/s000_baseline/run_record.json"
+    # read_pin accepts exactly one JSON document, so a ledger with a second
+    # row cannot satisfy this exception.
+    first = read_pin(Path(path).parent / ledger_path, _LEGACY_BASELINE_RETRY[ledger_path])
+    baseline = read_pin(Path(path).parent / baseline_path, _LEGACY_BASELINE_RETRY[baseline_path])
+    outcome = baseline.get("outcome") or {}
+    return (first.get("schema") == "trackg_v2_diff_campaign_ledger/v1"
+            and first.get("step") == 0 and first.get("decision") == "baseline_failed"
+            and first.get("manager_call") is None and first.get("runs") == [baseline]
+            and first.get("final_outcome") == outcome and baseline.get("schema") == "trackg_run/v1"
+            and baseline.get("run_id") == "s000_baseline" and outcome.get("kind") == "infrastructure_failure")
+
+
 def retry_record(args, data_sha):
     if args.attempt == 1 and args.prior_attempt is None:
         return None
@@ -210,10 +238,23 @@ def retry_record(args, data_sha):
     path, digest = args.prior_attempt
     prior = read_pin(path, digest)
     required = {"schema": "qwen4-cifar10-attempt/1", "arm": args.arm, "start": args.start, "attempt": 1,
-                "spec_sha256": args.spec_sha256, "data_manifest_sha256": data_sha, "stop_kind": "infrastructure"}
+                "spec_sha256": args.spec_sha256, "data_manifest_sha256": data_sha}
     if any(prior.get(key) != value for key, value in required.items()) or not prior.get("stop"):
         raise ValueError("retry predecessor is not the matching first infrastructure STOP")
-    return digest
+    if prior.get("stop_kind") == "infrastructure" or (
+        prior.get("stop_kind") == "review" and _legacy_baseline_infrastructure(path, digest, prior)
+    ):
+        return digest
+    raise ValueError("retry predecessor is not the matching first infrastructure STOP")
+
+
+def _stop_kind(error, counter, transport_stop):
+    if counter.infrastructure_failed or any(
+        isinstance(cause, (_InfrastructureLoss, transport_stop, KeyboardInterrupt))
+        for cause in (error, error.__cause__)
+    ):
+        return "infrastructure"
+    return "review"
 
 
 def execute(spec, args, data_sha, server):
@@ -239,11 +280,18 @@ def execute(spec, args, data_sha, server):
             or not server["binary_sha256"] or server["worker_gpu_uuid"] == server["gpu_uuid"]):
         raise ValueError("proposer admission does not match the reviewed model, settings or resource class")
     root, = [r for r in spec["roots"] if r["start"] == args.start]
+    counter = CampaignBudget(spec["run_cap"])
     args.out.mkdir(parents=True, exist_ok=False)
     record = {"schema": "qwen4-cifar10-attempt/1", "label_status": "development", "arm": arm, "start": args.start,
               "attempt": args.attempt, "spec_sha256": args.spec_sha256, "data_manifest_sha256": data_sha,
               "server_record_sha256": args.server_sha256, "runtime": identity, "prior_attempt_sha256": predecessor,
               "stop": None, "audits": []}
+    if predecessor == _LEGACY_BASELINE_RETRY["attempt.json"]:
+        record["prior_attempt_classification"] = {
+            "stop_kind": "infrastructure",
+            "basis": "baseline_infrastructure_failure",
+            "evidence_sha256": _LEGACY_BASELINE_RETRY,
+        }
     started = time.monotonic()
     ledger = args.out / "search/campaign_ledger.jsonl"
     call_journal = args.out / "manager_charges.jsonl"
@@ -261,8 +309,6 @@ def execute(spec, args, data_sha, server):
             limits = ResourceLimits(gpu_uuids=(uuid,), cpu_list=tuple(args.cpus), memory_method="external",
                                     external_limit=args.memory_limit, cgroup_parent=args.cgroup,
                                     measured_run_seconds=spec["candidate_timeout_census_seconds"])
-            counter = CampaignBudget(spec["run_cap"])
-
             class CappedManager(TruncationInvalidManager):
                 def propose(self, *a, **kw):
                     counter.before_call()
@@ -343,11 +389,7 @@ def execute(spec, args, data_sha, server):
             raise _InfrastructureLoss("worker card was shared at lease release")
     except BaseException as error:
         record["stop"] = f"{type(error).__name__}: {error}"
-        causes = (error, error.__cause__)
-        record["stop_kind"] = (
-            "infrastructure" if any(isinstance(cause, (_InfrastructureLoss, ManagerTransportStop, KeyboardInterrupt))
-                                    for cause in causes) else "review"
-        )
+        record["stop_kind"] = _stop_kind(error, counter, ManagerTransportStop)
         raise
     finally:
         record["occupancy"] = occupancy

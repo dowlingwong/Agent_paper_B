@@ -1,0 +1,28 @@
+=== prior attempt record ===
+sha256_file c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+schema 'qwen4-cifar10-attempt/1'
+arm 'gemma4_31b'
+start 33210101
+attempt 1
+stop_kind 'review'
+spec_sha256 'b354fd3419eaf28ee8b6a6243e1f54c7c261583c360f09f43daeb1b5e1eeebcd'
+data_manifest_sha256 'ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f'
+stop 'V2DiffCampaignError: STOP: the baseline did not give an ok run after reruns; nothing is compared against a missing incumbent value'
+=== retry gate (attempt 2 + prior STOP) ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/repo/r1/scripts/gemma_context_pilot.py", line 92, in <module>
+    main()
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/repo/r1/scripts/gemma_context_pilot.py", line 88, in main
+    pilot.main(["--spec-sha256", digests[args.command], *args.pilot_args], spec_path=paths[args.command])
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/repo/r1/scripts/qwen4_cifar_pilot.py", line 484, in main
+    execute(spec, args, args.data_sha256, server)
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/repo/r1/scripts/qwen4_cifar_pilot.py", line 224, in execute
+    predecessor = retry_record(args, data_sha)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261207c/repo/r1/scripts/qwen4_cifar_pilot.py", line 215, in retry_record
+    raise ValueError("retry predecessor is not the matching first infrastructure STOP")
+ValueError: retry predecessor is not the matching first infrastructure STOP
+rc=1
+OUT_NOT_CREATED

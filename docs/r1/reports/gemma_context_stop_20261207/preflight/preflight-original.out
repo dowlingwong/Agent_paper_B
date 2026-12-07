@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "checks": {
+    "spec_sha256": true,
+    "seed_namespace": true,
+    "data_only_training_arrays": true,
+    "data_manifest_sha256": true,
+    "original_manifest_sha256": true,
+    "no_cifar_test_arrays": true,
+    "harness_head": true,
+    "harness_patch_files": true,
+    "harness_patched_hashes": true,
+    "baseline_train_sha256": true,
+    "worker_gpu_class": true,
+    "worker_gpu_empty": true,
+    "server_gpus_loaded": true,
+    "server_gpus_distinct": true,
+    "worker_lock_free": true,
+    "cgroup_parent": true,
+    "cgroup_memory_limit": true
+  },
+  "preflight_sha256": "d96046a4fb9cf0da60f7f39fb29ab81ffe11494ff684f2403e4c002bbee40fe8",
+  "worker_environment_sha256": "934ab2132f9e1a7f3539da0e22f42fbb8787ed54c16700d356415089e43cb1f0"
+}
