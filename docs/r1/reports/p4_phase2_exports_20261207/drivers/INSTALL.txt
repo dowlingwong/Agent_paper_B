@@ -1,0 +1,15 @@
+P.4 phase-2 live grid driver: retire the broad attempt-02 rule (compute/20261207-06)
+=====================================================================================
+Host: ada_server (ucrtasl), user zli538, 2026-12-07T19:16:28Z
+No grid driver was running (pgrep -af run-grid.sh / run-p4p2-all.sh empty; the tmux
+p4p2-grid-retry-20261207 session was already gone).
+
+Old driver (kept as run-grid.sh.pre-scope-20261207):
+  sha256 c18999332cf5960481f91d0008458b14e0dbb3578d4214c5100f148c215bfbec
+New scoped driver (installed as run-grid.sh; also kept as run-grid.scoped-20261207.sh):
+  sha256 1fcacbe7027bd613b5102c45bdabfa0217e85123c40f133a72e2dc902270d3fe
+Diff: run-grid.attempt02-scope.diff (one hunk; no other change).
+Checks: bash -n PASS on the installed file; test_attempt02_scope.sh PASS ->
+  exactly the seven R1-P4-PHASE2-RETRY-A cells accepted from all 417 grid job tuples,
+  410 rejected (including full/pooled/kev-4b lr0.0001 s2, which is not a ratified retry).
+No signed file, spec, note, caller, preflight or output cell was changed.

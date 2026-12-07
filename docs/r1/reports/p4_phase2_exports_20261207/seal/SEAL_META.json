@@ -1,0 +1,31 @@
+{
+  "artifact_tree": "/data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a",
+  "counts": {
+    "build_receipts": "20",
+    "calibrated_complete": "22",
+    "files": "8851",
+    "grid_attempt_dirs": "403",
+    "grid_bytes": "142756273890",
+    "grid_complete_json": "418",
+    "grid_complete_json_note": "418 = 396 cell complete.json + 22 calibrated/complete.json (the glob also matches the nested calibrated dirs)",
+    "learning_attempt_dirs_excluded": "30",
+    "metadata_bytes": "89469",
+    "preserved_without_complete": "7",
+    "sealed_grid_cells": "396",
+    "selection_json": "10"
+  },
+  "elapsed_seconds": 320,
+  "excluded": "learning-curve cells (*-n<rows>) are sealed in the learning readout, not here; build data dirs and launch/assets trees are outside this seal",
+  "host": "ada_server (ucrtasl)",
+  "manifest_entries": 8851,
+  "manifest_format_note": "The first sha256sum output lost the two-space separator (sed removed it); SEAL_MANIFEST.flat preserves those bytes. SEAL_MANIFEST.sha256 is the same 8851 hash/path pairs with the standard two-space separator inserted. 20 random entries verified with sha256sum -c from the run root.",
+  "manifest_sha256": "e702c1a296452ce2f53c2f78a34dd85bbe7b4999a371642c886ef78291a565a3",
+  "manifest_sha256_flat_raw": "1b6a28b7eba925e3d93a73887f7a21efb42b5f870912a6c4dd6f6a38be844043",
+  "relative_paths": true,
+  "run_root": "/data1/zli538/paperb_p4_phase2_20261206",
+  "scope": "all files under the 403 grid attempt dirs (396 sealed cells + 7 preserved STOP-era attempt-01 trees), the 10 selection.json, and the 20 run/build-*.json receipts",
+  "seal_script_sha256": "8bdb68f4906ce2e38a50250b53b05537bb9dac533b528c10605654df2bd04ea4",
+  "started_utc": "2026-12-07T19:13:19Z",
+  "task": "compute/20261207-06",
+  "user": "zli538"
+}

@@ -1,0 +1,86 @@
+{
+ "base_rates_sha256": "e49942b817013426b918cea805d8dbaf9d202cc29a3affcfc2b67d54100c4649",
+ "best_by_arm": {
+  "kev-0.8b": "kev-0.8b/pooled",
+  "kev-4b": "kev-4b/pooled"
+ },
+ "candidates": {
+  "kev-0.8b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "572f2730bffb9d4b95c5ed1a4ddc60aca06970ea12c7c81de44145303e297605",
+   "checkpoint_sha256": "907d032c2ea1ed0d4ecf65c1d0d426b5dc0cc4b561623bcf99449f21d1eedab2",
+   "data_sha256": "2808c3ccaac730f64a7a7faffea41050e5f78d0a7d8da26632096edc759ed6e9",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.048459861991644454,
+    "3e-05": 0.12350013713253827,
+    "0.0001": 0.006664702918166527
+   },
+   "pool": "pooled",
+   "prediction_sha256": "664aa6fcd28d05cdcbbddcab3289c0c8249a42e7bf881f9535d5ca3c70176196",
+   "score": 0.12350013713253827,
+   "seed": 0
+  },
+  "kev-0.8b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "bbd1f93568147d2227c6c545ad77789a1620b4bd4796f53119d33d419134e3e6",
+   "checkpoint_sha256": "f451a9b520053655434d64128a007404a0de919b39de6c72426a4aacebeb64f2",
+   "data_sha256": "a3b1cfc218fb382d17c2d223eaed463f2bc4e3fc7499225df7fda0dded784cd6",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.010535774070970288,
+    "3e-05": 0.06197468045778525,
+    "0.0001": 0.03778823496374353
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "51297a47e9399271f4477ae31bcea31475bbfdc0e0c98351a50c1cb199168526",
+   "score": 0.06197468045778525,
+   "seed": 0
+  },
+  "kev-4b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "7033fe6e3425ff48ded65d38ce407ed42aa9fa452f19c95425dd9fa305004397",
+   "checkpoint_sha256": "72fa95dd67ab6abc687352c389f407deade258c2f2356bc0e48e9327c9723d26",
+   "data_sha256": "2808c3ccaac730f64a7a7faffea41050e5f78d0a7d8da26632096edc759ed6e9",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.15433688263690395,
+    "3e-05": 0.17323543746938422,
+    "0.0001": 0.09896739285541709
+   },
+   "pool": "pooled",
+   "prediction_sha256": "ffbeba2a61ce343f2df85219fa76fc17467b1fdc6f7a5d9c972d9938a2963b46",
+   "score": 0.17323543746938422,
+   "seed": 0
+  },
+  "kev-4b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "811f79700baaf7c65b74a0d0f5e735d28721963aa40ad1140058bd9298645e53",
+   "checkpoint_sha256": "c9f54566d0d748d318c9b66fa5b66a44f930d3a30138bcf08b928fe42090ece7",
+   "data_sha256": "a3b1cfc218fb382d17c2d223eaed463f2bc4e3fc7499225df7fda0dded784cd6",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.05954497986568672,
+    "3e-05": 0.14340234770352067,
+    "0.0001": 0.07817507182431978
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "7b95723dd5e26b345a89b3eeb715ab0f80e119b71145b54b98debe026a17a781",
+   "score": 0.14340234770352067,
+   "seed": 0
+  }
+ },
+ "excluded_nodes": [],
+ "fold": "node:openml_climate",
+ "launch": {
+  "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
+  "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+  "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+ },
+ "primary_dev_sha256": "4c2d68b6a73b42c9dd5072e7bdacc402ba42336b50f7a31640ce4c9055fc71d4",
+ "primary_kev": "kev-4b/pooled"
+}

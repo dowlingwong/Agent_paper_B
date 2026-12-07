@@ -1,0 +1,10 @@
+grid_attempt_dirs 403
+grid_complete_json 418
+preserved_without_complete 7
+calibrated_complete 22
+selection_json 10
+build_receipts 20
+learning_attempt_dirs_excluded 30
+files 8851
+grid_bytes 142756273890
+metadata_bytes 89469

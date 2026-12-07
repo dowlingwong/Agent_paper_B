@@ -1,0 +1,86 @@
+{
+ "base_rates_sha256": "2efd7c7b92709f9e16e96b8f647eb8bcc9ab94cf5b6f666e430598700e8f57c4",
+ "best_by_arm": {
+  "kev-0.8b": "kev-0.8b/pooled",
+  "kev-4b": "kev-4b/sweep2_only"
+ },
+ "candidates": {
+  "kev-0.8b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "8591d0303a340c5fe36acf5616079dd895779154ac3bec133443b29a5660265a",
+   "checkpoint_sha256": "68531fef7e172a2056577715d96a674530eae666fc996cf7e2bb38644834f71b",
+   "data_sha256": "a19572e2e5bb594103577447f78313935017fd8c7726dde3457568e6d74e1cf8",
+   "lr": 0.0001,
+   "mean_seed_scores": {
+    "1e-05": -0.010867530469825519,
+    "3e-05": 0.13566106368853603,
+    "0.0001": 0.1517372509763952
+   },
+   "pool": "pooled",
+   "prediction_sha256": "dda94e3d4adc7ee9a0133cecf1c2d93cd1831e56b66c77dab956751b7991a38c",
+   "score": 0.1517372509763952,
+   "seed": 0
+  },
+  "kev-0.8b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 0.8,
+   "best_tree_sha256": "95456d59cdcd3eeea72aec7c52c4609877bf963df2a6e3145eed170355abb0c2",
+   "checkpoint_sha256": "65aaad32d7fa477b42a1c2114adbfb106f2598daf68b154578f8d00b17bb7bd6",
+   "data_sha256": "9f8fc2a37e8563761ed932d34efbe09ec156a90253403f58bfc0aaa96e5d99fd",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.049985408420406066,
+    "3e-05": 0.14691204857758938,
+    "0.0001": 0.04433333219937485
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "2f320526aa3f274f6e31cf165d18bd0b4599bd30c835b230fdec2032bfe1e77c",
+   "score": 0.14691204857758938,
+   "seed": 0
+  },
+  "kev-4b/pooled": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "1614d458952f7d8f0e7a37abda16d4a5943ecd85b7ed2fc884bc2297e51ec05c",
+   "checkpoint_sha256": "03f9edacc7265414a49ef3cc74921c9db0d29e78b5397ad1e0853a478c7bdf41",
+   "data_sha256": "a19572e2e5bb594103577447f78313935017fd8c7726dde3457568e6d74e1cf8",
+   "lr": 3e-05,
+   "mean_seed_scores": {
+    "1e-05": 0.14434342854068075,
+    "3e-05": 0.18146284145571007,
+    "0.0001": 0.12436514399083508
+   },
+   "pool": "pooled",
+   "prediction_sha256": "410a6e02613e0eb8be62a6a318adcf08f9a43f4d32770637ed3bf9e9d0db2a0d",
+   "score": 0.18146284145571007,
+   "seed": 0
+  },
+  "kev-4b/sweep2_only": {
+   "attempt": "attempt-01",
+   "base_params": 4.0,
+   "best_tree_sha256": "aae2c4ccc3d41ef4c2aff5b2f776633c97b2dc83e30894f5e8ad2c960f34382a",
+   "checkpoint_sha256": "b177358782840c59f119386222cb8c89b1219488107e2de3d8f3017af24aa6be",
+   "data_sha256": "9f8fc2a37e8563761ed932d34efbe09ec156a90253403f58bfc0aaa96e5d99fd",
+   "lr": 0.0001,
+   "mean_seed_scores": {
+    "1e-05": 0.02759869296681558,
+    "3e-05": 0.1681667280895122,
+    "0.0001": 0.2195513937913363
+   },
+   "pool": "sweep2_only",
+   "prediction_sha256": "a18053734635e0a75a21404342de63564d7e7863c6a3faf4e3044764cb37f394",
+   "score": 0.2195513937913363,
+   "seed": 0
+  }
+ },
+ "excluded_nodes": [],
+ "fold": "node:openml_ionosphere",
+ "launch": {
+  "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
+  "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+  "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+ },
+ "primary_dev_sha256": "49a68586a0040eac2ed5f6bf7ff98802c254addfcfb81142168e2c635f88433a",
+ "primary_kev": "kev-4b/sweep2_only"
+}

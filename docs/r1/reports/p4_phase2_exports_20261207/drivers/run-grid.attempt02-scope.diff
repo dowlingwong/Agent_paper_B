@@ -1,0 +1,23 @@
+--- .round-20261207-76/drivers/run-grid.sh	2026-12-07 20:15:53
++++ .round-20261207-76/drivers/run-grid.scoped-20261207.sh	2026-12-07 20:15:53
+@@ -58,7 +58,19 @@
+       # was never attempted keeps attempt-01. Nothing is ever resumed in place.
+       CELL=$OUT/trackp-p4-p2-a5-20261206-a/$(echo "$FOLD" | tr ':' '-')/$VAR/${ARM}-lr${RATE}-s${SEED}
+       ATTEMPT=01
+-      if [ -d "$CELL/attempt-01" ] && [ ! -f "$CELL/attempt-01/complete.json" ]; then ATTEMPT=02; fi
++      if [ -d "$CELL/attempt-01" ] && [ ! -f "$CELL/attempt-01/complete.json" ]; then
++        # compute/20261207-06: retire the broad attempt-02 rule.  R1-P4-PHASE2-RETRY-A
++        # authorises attempt-02 for exactly these seven cells, nothing else; any other
++        # cell with a non-sealed attempt-01 is an unratified retry and stops closed.
++        case "$FOLD|$VAR|$ARM|$RATE|$SEED" in
++          "full|pooled|kev-4b|1e-05|1"|"full|pooled|kev-4b|1e-05|2"|\
++"full|pooled|kev-4b|3e-05|0"|"full|pooled|kev-4b|3e-05|1"|"full|pooled|kev-4b|3e-05|2"|\
++"full|pooled|kev-4b|0.0001|0"|"full|pooled|kev-4b|0.0001|1")
++            ATTEMPT=02 ;;
++          *)
++            stop "unratified attempt-02 cell $TAG (R1-P4-PHASE2-RETRY-A)" ;;
++        esac
++      fi
+       log "fit start gpu=$GPU attempt=$ATTEMPT $TAG"
+       # compute/20261207-01: bind the card before this process imports torch/CUDA.
+       export CUDA_VISIBLE_DEVICES="$GPU"

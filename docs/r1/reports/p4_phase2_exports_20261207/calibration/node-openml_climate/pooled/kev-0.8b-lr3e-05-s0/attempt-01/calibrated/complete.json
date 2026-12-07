@@ -1,0 +1,12 @@
+{
+ "best_tree_sha256": "572f2730bffb9d4b95c5ed1a4ddc60aca06970ea12c7c81de44145303e297605",
+ "launch": {
+  "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
+  "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+  "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+ },
+ "predictions_sha256": "b5faeb6879572fea4f0a6df9b08814319c52fcdc2e18779015ae565fc780f0f2",
+ "selection_sha256": "877561fa85657e93973a6b2aea62e40f2a843226629f3fdc07c28a28522a2a9f",
+ "suites_sha256": "ac2f144336da412bc78a4328a91c84f15d9e06b1c6239935ce804c8026d163cf",
+ "temperature_sha256": "edb3d9dc2c475e6966db460f8a5da96fc38f3fd0b7638a6428ebc47278ac5c71"
+}
