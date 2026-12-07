@@ -4,7 +4,7 @@ for: coordinator
 
 **Task ID** `local/20261207-queue-recheck`. **Published base** `b9a8c6120bf8465f5019e6aad10f261c56dfb925`.
 **Queue** `2439a17c1842594a80fa6f840c4c26c321b3b29e`. **Report parent** `23b3547636ceb5c306fae2d2474a26bb3965032d`.
-**Delivery branch** `local-report-20261207-queue-2439a17c`, whose tip is the commit adding this report.
+**Delivery branch** `local-report-20261207-queue-2439a17c`, whose tip includes the queue recheck below.
 
 - **Local idle.** The queue delta updates Compute's P.4 status. The latest Local Kev and Gemma desk units are published in `f8c632f6`, the Kev CPU follow-up is published in `19c40f6b4`, and the Paper C support and precision design is published in `1afcfd84c`. The latest Compute and Writer reports carry no new Local handoff. [Queue][queue] · [Previous round](20261207-36-local-round-close.md)
 - **Houseprice complete.** The exact `for: compute` handoff ran as `tasl2-cpuset-mlgym_houseprice-20261128`. All three independently accepted sealed attempts on CPUs 0–7 matched the TASL-2 G.1b reference bit for bit. Their maxima were 3.810, 3.858 and 3.848 seconds against S14's 9.486-second ceiling. [Exact rerun handoff](20261127-27-houseprice-two-attempts.md) · [Compute PASS][cpu-pass]
@@ -36,9 +36,16 @@ Other checked SHA-256 values: signed P.4 spec `184cf4149f9dc6d3d4b66d35538374592
 
 **Decided alone.** Used isolated Git metadata inside the assigned worktree because writes to its linked `FETCH_HEAD` are denied. Left the parked G.5 expansion edits in place. Host state is from committed owner reports. This round submitted zero jobs and recorded zero new Local STOPs. Previous Local test counts and independent verdicts are in the linked handoffs. Next round fetches the queue and takes the first ready Local card.
 
+
+## Queue recheck after delivery
+
+The coordinator published the reviewed P.4 grid records in `ef70aa72676a5abd667b4401317fc4fabdf00694` and advanced the queue to `9065339290e9e3d13f6a1fdd1b2d7e02290d5e12`. It assigned `compute/20261207-06` to deliver the exports, seals, missing captures and learning readout. Local prepares the reviewed `trackp_p4_arm_pin/` entries after the independent recheck of those inputs. The updated queue adds no Local card. The signed PLAN, runbook and canonical files listed above are byte-identical across the two published bases. [Updated queue][queue-next] · [Compute export card][exports]
+
 [queue]: https://github.com/dowlingwong/Agent_paper_B/blob/2439a17c1842594a80fa6f840c4c26c321b3b29e/STATE.md
 [compute]: https://github.com/dowlingwong/Agent_paper_B/blob/7f8edc7e669e057481a5d728217dc34cccb49e4b/reports/20261207-73-p4-grid-final-learning.md
 [review]: https://github.com/dowlingwong/Agent_paper_B/blob/a62f476d19f55eb310b8b915249fe1e6ce24519c/docs/r1/reviews/P4_PHASE2_GRID_RECORDS_REVIEW_20261207.md
 [cpu-pass]: https://github.com/dowlingwong/Agent_paper_B/blob/e48bb63d9655934355794bb33def8fb19aff3c48/reports/20261128-04-houseprice-cpuset-pass.md
 [gemma]: https://github.com/dowlingwong/Agent_paper_B/blob/2439a17c1842594a80fa6f840c4c26c321b3b29e/tasks/compute/20261207-03-gemma-context-pilot.md
 [readiness]: https://github.com/dowlingwong/Agent_paper_B/blob/b9a8c6120bf8465f5019e6aad10f261c56dfb925/docs/r1/proposals/T1_ARMS_AND_D3B_READINESS_20261206.md
+[queue-next]: https://github.com/dowlingwong/Agent_paper_B/blob/9065339290e9e3d13f6a1fdd1b2d7e02290d5e12/STATE.md
+[exports]: https://github.com/dowlingwong/Agent_paper_B/blob/9065339290e9e3d13f6a1fdd1b2d7e02290d5e12/tasks/compute/20261207-06-p4-grid-exports.md
