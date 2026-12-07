@@ -35,9 +35,18 @@ commit `4b79adc34be97353213ea36217c6b3340f44c43f`; output root
 
 ## Basis for starting while the card label still said BLOCKED
 
+> **Erratum (7 Dec 21:05Z, MINOR-B of the exports recheck).** The `AUTHOR.md` line quoted below
+> was a **proposed reply** written by the coordinator, not the author's answer. The launch's
+> actual basis is the coordinator's written correction of that incident on `coord/coordinator`,
+> the author's later ratification, and PLAN §10 `R1-P4-PHASE2-RETRY-A` (published `b9a8c612`).
+> Nothing in the launch, the seven `attempt-02` retries or the 387 first attempts changes; this
+> pointer corrects only the authorization citation. See
+> `docs/r1/reports/p4_phase2_exports_20261207/EXPORTS.md` §4 item 3.
+
 The card's stated condition is "until the author confirms the retry disposition". `AUTHOR.md`
-(7 Dec 01:45, `coord/coordinator` `5f0e819b8`) records the author's reply
-`P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子`; the reviewed driver fix and
+(7 Dec 01:45, `coord/coordinator` `5f0e819b8`) carries the line
+`P.4 phase 2 重试：按建议，修驱动后用新 attempt 重跑 7 个停下的格子`; the coordinator had written
+that line as a proposed reply, and it is quoted here only as the incident record. The reviewed driver fix and
 three-cell smoke are merged (`b487eccc`, review `c361c8e8` `ACCEPTED WITH MINORS`); M1–M5 above
 are satisfied; and `authorize` passes on published main `19c40f6b`. No signed binding, run ID,
 budget, spec, caller, preflight or launch commit changed. If the coordinator intended its

@@ -1,0 +1,11 @@
+ACCEPT_7
+full|pooled|kev-4b|0.0001|0
+full|pooled|kev-4b|0.0001|1
+full|pooled|kev-4b|1e-05|1
+full|pooled|kev-4b|1e-05|2
+full|pooled|kev-4b|3e-05|0
+full|pooled|kev-4b|3e-05|1
+full|pooled|kev-4b|3e-05|2
+REJECT_count 410
+EXPECTED 7
+SCOPE TEST PASS: exactly the seven ratified cells
