@@ -1,0 +1,123 @@
+{
+  "arm": "kev-0.8b",
+  "base": {
+    "adapter_repo": "jaredpalmer/kev-0.8b",
+    "adapter_revision": "788ddbdd65715bb03a56788c822f6c632c9a551d",
+    "base_repo": "Qwen/Qwen3.5-0.8B-Base",
+    "base_revision": "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+    "family": "kev"
+  },
+  "fold": "node:digits_mlp",
+  "freeze_arm": null,
+  "grid": [
+    {
+      "attempt": "attempt-01",
+      "best_json_sha256": "9a5f3af1c673f084048917abc1b03b0fa33ee49dc565f53b38adf00d2f206db1",
+      "best_manifest": {
+        "name": "manifest.json",
+        "sha256": "ab8880d9d7a62115233787b1781d22d0751e676f478afa659a91642a6467872d"
+      },
+      "best_tree_sha256": "1e09b8b94a7383a616a5c67516d24ce8900d1634e5ec4e8fa2e3d41b35fbc754",
+      "data_sha256": "3a84a09f5c0a107e71191d2583590bfc8dc4921eddf6f6a01162df850e01d215",
+      "lr": 1e-05,
+      "retry_disposition": null,
+      "run_dir": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-0.8b-lr1e-05-s0/attempt-01",
+      "seed": 0,
+      "sft_report_sha256": "ea9db9fe20fe5364e88d758e33284ec6c7bff6059b55574f1c2bee0d68fb7e2e",
+      "temperature_path": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/temperature.json",
+      "temperature_sha256": "4260a83bb6d6b52a7b4bdc9f2b15ed61abdc63f1925044820ce6be1d922fe18e"
+    }
+  ],
+  "grid_seal_sha256": "e702c1a296452ce2f53c2f78a34dd85bbe7b4999a371642c886ef78291a565a3",
+  "head_form": "softmax12",
+  "host_config_sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+  "launch": {
+    "note_sha256": "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409",
+    "paper_commit": "a951e25c430c5626786829f87417dbf76c32fe60",
+    "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
+    "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+    "run_id": "trackp-p4-p2-a5-20261206-a",
+    "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+  },
+  "learning_seal_sha256": "0288f5e5590f88c385ea2da8847a968e2acd305b9deeeaec65b8f75c9f959a93",
+  "role": "fold_companion",
+  "schema": "trackp_p4_arm_pin/v3",
+  "selected_lr": 1e-05,
+  "sources": {
+    "calibration_complete": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/calibration/node-digits_mlp/sweep2_only/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/complete.json",
+      "sha256": "ebffd7c365fa29ba4495596bb988fc02b478f109faab5dc7ae4316240c1a9246"
+    },
+    "grid_seal": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/seal/SEAL_MANIFEST.sha256",
+      "sha256": "e702c1a296452ce2f53c2f78a34dd85bbe7b4999a371642c886ef78291a565a3"
+    },
+    "host_config": {
+      "path": "r1/scripts/configs/trackp_ada_v1.json",
+      "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
+    },
+    "launcher_build_receipt": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/build/launcher/node-digits_mlp/sweep2_only/build-receipt.json",
+      "sha256": "29ea1091f1df43dda128442da911903ee1c113574fd42fed082f4229fa33271c"
+    },
+    "learning_seal": {
+      "path": "docs/r1/reports/p4_phase2_learning_readout_20261207/seal/SEAL_CELLS.sha256",
+      "sha256": "0288f5e5590f88c385ea2da8847a968e2acd305b9deeeaec65b8f75c9f959a93"
+    },
+    "model_registry": {
+      "path": "r1/c3/train/registry.yaml",
+      "sha256": "e60cdb28580785ab7341ad8191b0e78f7212c6868829dec4a419407e48fd4371"
+    },
+    "run_build_receipt": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/build/run/build-node-digits_mlp-sweep2_only.json",
+      "sha256": "043c30c95e1131ce7f29e64c4de81de5225db61874d937e8209984f9852dc44c"
+    },
+    "selection": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/selection/node-digits_mlp/selection.json",
+      "sha256": "2ef281015624e15f3f5ce75902a76667069d17498d494ac4df455a87d8d31970"
+    },
+    "signed_launch_spec": {
+      "path": "r1/scripts/htcondor/trackp_p4/p4_phase2_spec_20261206.json",
+      "sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
+    },
+    "signed_note": {
+      "path": "docs/r1/authorizations/trackp_p4_phase2_20261206.md",
+      "sha256": "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409"
+    },
+    "staged_model_crosscheck": {
+      "path": "docs/r1/reports/p4_phase2_learning_readout_20261207/cells/pooled/kev-0.8b-lr1e-05-s0-n1000/attempt-01/complete.json",
+      "sha256": "8a9c37bf808879ab8310c0edc223776e3b2545385f2ea1c2433463a015c38cda"
+    },
+    "temperature": {
+      "path": "docs/r1/reports/p4_phase2_exports_20261207/calibration/node-digits_mlp/sweep2_only/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/temperature.json",
+      "sha256": "4260a83bb6d6b52a7b4bdc9f2b15ed61abdc63f1925044820ce6be1d922fe18e"
+    }
+  },
+  "staged_weights_sha256": {
+    "kev-0.8b/.gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "kev-0.8b/README.md": "96df0121af5e6097916920c1c3a119600cddfe0af8cd0d90b2f16de7d1f2e185",
+    "kev-0.8b/adapter_config.json": "748acb2cda88454cb1ba69d745ba336f3fcb5486eac349e90960c8b8d8d3e854",
+    "kev-0.8b/adapter_model.safetensors": "9b908623acb162118575f4e7a94524f9c139c335be4bfb74d6cfceca01e1885a",
+    "kev-0.8b/head.pt": "f400bd12802b2b105ae45d6b03774a158a3db4fccff42413734ddca2e5c920b6",
+    "kev-0.8b/provenance.json": "fce039fbda7de19451c9b5d3065aee2c5e063e1562a8bc18c72e297fbd15e9d8",
+    "kev-0.8b/result.json": "523770dbe04ad23bfdadd627d253273220fe8969a74b213e0fafb1e65093bc8c",
+    "kev-0.8b/tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+    "kev-0.8b/tokenizer_config.json": "8671bed7c852ce9e661be94f179a7b4ffd091c2a65aea0363e5501c20318ee45",
+    "kev-0.8b/train.log": "70483db425283555737ea9818a13910de767375e63febd6648023deb3fcaccfd",
+    "kev-0.8b/training_config.json": "3ec3d92146248265652d4387f8eb65ee8defaed4dd9173b049e7b5193045ece6",
+    "kev-0.8b/training_metrics.json": "5f94d869c3707c0efff9f2e893e288014bc88515ae04fe5f75c9d793c453cfc1",
+    "qwen3.5-0.8b-base/.gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "qwen3.5-0.8b-base/LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "qwen3.5-0.8b-base/README.md": "3cff39d2674e28b95e2df75cdb2d7a687ec391931065b05df83dbae12b447b11",
+    "qwen3.5-0.8b-base/config.json": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+    "qwen3.5-0.8b-base/merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "qwen3.5-0.8b-base/model.safetensors-00001-of-00001.safetensors": "c2b1e5a17d9c1e27685d92ed9b382911ebb99955ecd89052d1721241adfbab6c",
+    "qwen3.5-0.8b-base/model.safetensors.index.json": "ce9a885efdf27d3664fdef5d512ad365216f1074051ef840c7cd8e5431495d0a",
+    "qwen3.5-0.8b-base/preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "qwen3.5-0.8b-base/tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "qwen3.5-0.8b-base/tokenizer_config.json": "e611fbccc7c29ef3b1cafb1cb7ea548d189968632901d678fd62be68c47885de",
+    "qwen3.5-0.8b-base/video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "qwen3.5-0.8b-base/vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "variant": "sweep2_only"
+}
