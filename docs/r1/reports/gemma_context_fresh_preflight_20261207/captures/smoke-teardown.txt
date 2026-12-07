@@ -1,0 +1,13 @@
+utc_stop=2026-12-07T18:13:08Z
+tmux_rc=1
+cg_rc=inactive
+procs:
+gpus:
+0, 5 MiB, 0 %
+1, 5 MiB, 0 %
+2, 5 MiB, 0 %
+3, 5 MiB, 0 %
+4, 25937 MiB, 94 %
+5, 5 MiB, 0 %
+6, 5 MiB, 0 %
+7, 5 MiB, 0 %
