@@ -1,0 +1,10 @@
+P.4 phase-2 learning stage STOP at 2026-12-07T18:21:23Z
+status: STOP missing selection pooled
+cause: run-learning.sh and gen_learning.py required full/<variant>/selection.json;
+       select --fold full writes one full/selection.json (all 8 arm/variant candidates),
+       and the signed launcher fit --rows reads group.parent/selection.json = full/selection.json.
+cells started: 0 (run/learning/ empty; no out/**/attempt-*/complete.json carries learning_rows)
+value read: none
+grid: 396 cells sealed, select/calibrate DONE, 0 stops
+fix: learning precheck reads full/selection.json and fails closed via check_learning_selection.py;
+     gen_learning.py reads the same file once; see drivers/ in this capture dir
