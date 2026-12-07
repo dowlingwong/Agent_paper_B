@@ -1,0 +1,188 @@
+{
+ "utc": "2026-12-07T02:19:09Z",
+ "cells": [
+  {
+   "cell": "kev-0.8b-lr1e-05-s0",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": null,
+   "stop_class": null,
+   "held_device_hours": 0.18667541862931103,
+   "gpu_index": 0,
+   "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+   "start_utc": "2026-12-06T23:13:04Z",
+   "end_utc": "2026-12-06T23:24:16Z",
+   "complete.json": true,
+   "complete": {
+    "published_main": "bb65b23dffac512a2103af6a27e686eb18ac4816",
+    "held_device_hours": 0.18667541862931103,
+    "step_gpu_hours": 0.13100657424941245,
+    "best_tree_sha256": "c5d50921907f4c1b684397abe6edefeaeae8a491cecb1f1b9683a628bd61caa3",
+    "stop": null
+   }
+  },
+  {
+   "cell": "kev-4b-lr0.0001-s0",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": "CUDA does not expose exactly the leased GPU",
+   "stop_class": "pending_disposition",
+   "held_device_hours": 0.00011843896367483669,
+   "gpu_index": 6,
+   "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-06T23:42:25Z",
+   "complete.json": false
+  },
+  {
+   "cell": "kev-4b-lr0.0001-s1",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": "CUDA does not expose exactly the leased GPU",
+   "stop_class": "pending_disposition",
+   "held_device_hours": 0.00010487442655074927,
+   "gpu_index": 7,
+   "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-06T23:42:25Z",
+   "complete.json": false
+  },
+  {
+   "cell": "kev-4b-lr1e-05-s0",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": null,
+   "stop_class": null,
+   "held_device_hours": 0.7901938030705787,
+   "gpu_index": 0,
+   "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-07T00:29:49Z",
+   "complete.json": true,
+   "complete": {
+    "published_main": "bb65b23dffac512a2103af6a27e686eb18ac4816",
+    "held_device_hours": 0.7901938030705787,
+    "step_gpu_hours": 0.6044066769218382,
+    "best_tree_sha256": "4407caaf3cfd1a0b36de3dd4f09adfc853810273c00511c84378f6a41ba96f78",
+    "stop": null
+   }
+  },
+  {
+   "cell": "kev-4b-lr1e-05-s1",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": "CUDA does not expose exactly the leased GPU",
+   "stop_class": "pending_disposition",
+   "held_device_hours": 0.00010401295575623711,
+   "gpu_index": 1,
+   "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-06T23:42:25Z",
+   "complete.json": false
+  },
+  {
+   "cell": "kev-4b-lr1e-05-s2",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": "CUDA does not expose exactly the leased GPU",
+   "stop_class": "pending_disposition",
+   "held_device_hours": 0.00012612682870692676,
+   "gpu_index": 2,
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-06T23:42:25Z",
+   "complete.json": false
+  },
+  {
+   "cell": "kev-4b-lr3e-05-s0",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": "CUDA does not expose exactly the leased GPU",
+   "stop_class": "pending_disposition",
+   "held_device_hours": 0.00011775150377717283,
+   "gpu_index": 3,
+   "gpu_uuid": "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-06T23:42:25Z",
+   "complete.json": false
+  },
+  {
+   "cell": "kev-4b-lr3e-05-s1",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": "CUDA does not expose exactly the leased GPU",
+   "stop_class": "pending_disposition",
+   "held_device_hours": 0.00010391310064329042,
+   "gpu_index": 4,
+   "gpu_uuid": "GPU-379470db-a02e-893a-57a0-71b119173890",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-06T23:42:25Z",
+   "complete.json": false
+  },
+  {
+   "cell": "kev-4b-lr3e-05-s2",
+   "attempt": "01",
+   "lease-start.json": true,
+   "lease-receipt.json": true,
+   "stop": "CUDA does not expose exactly the leased GPU",
+   "stop_class": "pending_disposition",
+   "held_device_hours": 0.00013094266980058616,
+   "gpu_index": 5,
+   "gpu_uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+   "start_utc": "2026-12-06T23:42:25Z",
+   "end_utc": "2026-12-06T23:42:25Z",
+   "complete.json": false
+  }
+ ],
+ "drivers": {
+  "run-grid.sh": {
+   "sha256": "cac252d177a2a33f4c7bd2ca811c8300c4c2fe2059cda48368d7b1aa53a4a322",
+   "mode": "0o775"
+  },
+  "run-grid.sh.fixed-20261207": {
+   "sha256": "c18999332cf5960481f91d0008458b14e0dbb3578d4214c5100f148c215bfbec",
+   "mode": "0o755"
+  },
+  "run-learning.sh": {
+   "sha256": "36e9f696b656a475fcd37676ccc8c49ded5c8820a25b249592236d415eada001",
+   "mode": "0o711"
+  },
+  "run-learning.sh.fixed-20261207": {
+   "sha256": "9cfd004106aa389c2d6e8aff05528cca44e302607d7b6f4a2d4ca79cb068debb",
+   "mode": "0o755"
+  },
+  "smoke-grid-fix.sh": {
+   "sha256": "024726c49bee7a289dd5125576c6b19dd81a86562467ea16fe4b5adadbf8980f",
+   "mode": "0o755"
+  }
+ },
+ "failed_leases": 7,
+ "failed_held_device_hours": 0.0008060604489097992,
+ "completed_cells": 2,
+ "completed_held_device_hours": 0.9768692216998898,
+ "smoke_held_device_hours": 0.2096857661399473,
+ "cost": {
+  "plan_held_device_hours": 254.07,
+  "stale_record_total": 254.76,
+  "corrected_total": 254.28049182658887
+ },
+ "tmux": "",
+ "gpu": [
+  "0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 49140 MiB",
+  "1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 49140 MiB",
+  "2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 49140 MiB",
+  "3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 49140 MiB",
+  "4, GPU-379470db-a02e-893a-57a0-71b119173890, 6 MiB, 49140 MiB",
+  "5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 377 MiB, 49140 MiB",
+  "6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 6 MiB, 49140 MiB",
+  "7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 6 MiB, 49140 MiB"
+ ]
+}

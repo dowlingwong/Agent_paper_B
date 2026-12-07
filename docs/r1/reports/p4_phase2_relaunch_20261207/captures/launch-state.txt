@@ -1,0 +1,67 @@
+# post-launch capture 2026-12-07T02:22:19Z
+== tmux
+p4p2-grid-retry-20261207: 1 windows (created Sun Dec  6 18:21:10 2026)
+== pane
+pane_pid=2772796 pane_dead=0 cmd=bash
+== all.status
+START all 2026-12-07T02:21:10Z
+== grid.status
+START 2026-12-07T02:21:10Z
+== GLOBAL_STOP
+absent
+== jobs.json
+{
+ "pending": 394,
+ "lane_loads": [
+  124.0,
+  123.0,
+  123.0,
+  123.0,
+  123.0,
+  123.0,
+  123.0,
+  123.0
+ ],
+ "lane_jobs": [
+  49,
+  48,
+  48,
+  48,
+  48,
+  51,
+  51,
+  51
+ ]
+}
+
+== driver procs
+2772788 tmux new-session -d -s p4p2-grid-retry-20261207 cd /data1/zli538/paperb_p4_phase2_20261206 && exec bash run-p4p2-all.sh >> run/relaunch-driver.log 2>&1
+2772796 bash run-p4p2-all.sh
+2772800 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773829 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773830 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773831 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773833 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773835 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773838 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773840 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2773846 bash /data1/zli538/paperb_p4_phase2_20261206/run-grid.sh
+2790635 bash -c R=/data1/zli538/paperb_p4_phase2_20261206; cd $R; echo "== tmux"; tmux ls; echo "== pane"; tmux list-panes -t p4p2-grid-retry-20261207 -F "pane_pid=#{pane_pid} pane_dead=#{pane_dead} cmd=#{pane_current_command}"; echo "== all.status"; cat run/all.status; echo "== grid.status"; cat run/grid.status; echo "== GLOBAL_STOP"; [ -e run/GLOBAL_STOP ] && echo present || echo absent; echo "== jobs.json"; cat run/jobs.json; echo; echo "== driver procs"; pgrep -u zli538 -af "run-p4p2-all|run-grid.sh|run-learning.sh" ; echo "== fit procs"; pgrep -u zli538 -af "p4_phase2_launch.py fit" | wc -l; echo "== grid.log tail"; tail -12 run/grid.log; echo "== attempts"; grep -o "attempt=[0-9]*" run/grid.log | sort | uniq -c
+== fit procs
+9
+== grid.log tail
+  51,
+  51
+ ]
+}
+2026-12-07T02:21:13Z fit start gpu=0 attempt=02 full_pooled_kev-4b_1e-05_s1
+2026-12-07T02:21:13Z fit start gpu=2 attempt=02 full_pooled_kev-4b_3e-05_s0
+2026-12-07T02:21:13Z fit start gpu=3 attempt=02 full_pooled_kev-4b_3e-05_s1
+2026-12-07T02:21:13Z fit start gpu=1 attempt=02 full_pooled_kev-4b_1e-05_s2
+2026-12-07T02:21:13Z fit start gpu=6 attempt=02 full_pooled_kev-4b_0.0001_s1
+2026-12-07T02:21:13Z fit start gpu=7 attempt=01 full_pooled_kev-4b_0.0001_s2
+2026-12-07T02:21:13Z fit start gpu=4 attempt=02 full_pooled_kev-4b_3e-05_s2
+2026-12-07T02:21:13Z fit start gpu=5 attempt=02 full_pooled_kev-4b_0.0001_s0
+== attempts
+      1 attempt=01
+      7 attempt=02

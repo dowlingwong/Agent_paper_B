@@ -1,0 +1,43 @@
+== nvidia-smi map
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 00000000:01:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 00000000:21:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 00000000:41:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 00000000:61:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 00000000:81:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 00000000:A1:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 00000000:C1:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 00000000:E1:00.0, NVIDIA RTX 6000 Ada Generation, 545.23.08
+== compute apps
+== probes
+-- card 0 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "9be33fd1-8eeb-497d-772a-87362d6720be", "visible": "0"}
+-- card 0 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "9be33fd1-8eeb-497d-772a-87362d6720be", "visible": "0"}
+-- card 1 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "aa340032-6f94-9783-8f3d-50a15da47a6f", "visible": "1"}
+-- card 1 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "aa340032-6f94-9783-8f3d-50a15da47a6f", "visible": "1"}
+-- card 2 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "f439cca8-bd1d-d5c6-d15e-bbfbc02c8154", "visible": "2"}
+-- card 2 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "f439cca8-bd1d-d5c6-d15e-bbfbc02c8154", "visible": "2"}
+-- card 3 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "5d61f1bc-1a65-f322-6feb-3aeaf6051f94", "visible": "3"}
+-- card 3 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "5d61f1bc-1a65-f322-6feb-3aeaf6051f94", "visible": "3"}
+-- card 4 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "379470db-a02e-893a-57a0-71b119173890", "visible": "4"}
+-- card 4 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "379470db-a02e-893a-57a0-71b119173890", "visible": "4"}
+-- card 5 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d", "visible": "5"}
+-- card 5 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d", "visible": "5"}
+-- card 6 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "3b36edea-1a09-a37e-aa42-8277c7319e77", "visible": "6"}
+-- card 6 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "3b36edea-1a09-a37e-aa42-8277c7319e77", "visible": "6"}
+-- card 7 default
+{"count": 1, "cuda": "12.4", "device_order": null, "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "3719bd35-06de-4674-7c7a-e56136fed589", "visible": "7"}
+-- card 7 PCI_BUS_ID
+{"count": 1, "cuda": "12.4", "device_order": "PCI_BUS_ID", "multi_processor_count": "142", "name": "NVIDIA RTX 6000 Ada Generation", "pci_bus_id": "None", "torch": "2.6.0+cu124", "total_memory": "50786009088", "uuid": "3719bd35-06de-4674-7c7a-e56136fed589", "visible": "7"}
