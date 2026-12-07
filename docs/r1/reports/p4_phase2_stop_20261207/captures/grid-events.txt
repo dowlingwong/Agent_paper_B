@@ -1,0 +1,46 @@
+# grid events (read-only excerpt, 2026-12-07T00:12Z)
+2026-12-06T23:30:55Z build start node:openml_credit_approval pooled
+2026-12-06T23:31:52Z build done node:openml_credit_approval pooled
+2026-12-06T23:31:52Z build start node:openml_credit_approval sweep2_only
+2026-12-06T23:32:48Z build done node:openml_credit_approval sweep2_only
+2026-12-06T23:32:48Z build start node:openml_ionosphere pooled
+2026-12-06T23:33:44Z build done node:openml_ionosphere pooled
+2026-12-06T23:33:44Z build start node:openml_ionosphere sweep2_only
+2026-12-06T23:34:40Z build done node:openml_ionosphere sweep2_only
+2026-12-06T23:34:40Z build start node:openml_sonar pooled
+2026-12-06T23:35:36Z build done node:openml_sonar pooled
+2026-12-06T23:35:36Z build start node:openml_sonar sweep2_only
+2026-12-06T23:36:32Z build done node:openml_sonar sweep2_only
+2026-12-06T23:36:32Z build start node:tabular_mlp pooled
+2026-12-06T23:37:28Z build done node:tabular_mlp pooled
+2026-12-06T23:37:28Z build start node:tabular_mlp sweep2_only
+2026-12-06T23:38:24Z build done node:tabular_mlp sweep2_only
+2026-12-06T23:38:24Z build start suite:MLAgentBench pooled
+2026-12-06T23:39:20Z build done suite:MLAgentBench pooled
+2026-12-06T23:39:20Z build start suite:MLAgentBench sweep2_only
+2026-12-06T23:40:17Z build done suite:MLAgentBench sweep2_only
+2026-12-06T23:40:17Z build start suite:MLGym pooled
+2026-12-06T23:41:13Z build done suite:MLGym pooled
+2026-12-06T23:41:13Z build start suite:MLGym sweep2_only
+2026-12-06T23:42:10Z build done suite:MLGym sweep2_only
+2026-12-06T23:42:10Z jobs {
+2026-12-06T23:42:10Z fit start gpu=1 full_pooled_kev-4b_1e-05_s1
+2026-12-06T23:42:10Z fit start gpu=2 full_pooled_kev-4b_1e-05_s2
+2026-12-06T23:42:10Z fit start gpu=4 full_pooled_kev-4b_3e-05_s1
+2026-12-06T23:42:10Z fit start gpu=0 full_pooled_kev-4b_1e-05_s0
+2026-12-06T23:42:10Z fit start gpu=6 full_pooled_kev-4b_0.0001_s0
+2026-12-06T23:42:10Z fit start gpu=3 full_pooled_kev-4b_3e-05_s0
+2026-12-06T23:42:10Z fit start gpu=5 full_pooled_kev-4b_3e-05_s2
+2026-12-06T23:42:10Z fit start gpu=7 full_pooled_kev-4b_0.0001_s1
+2026-12-06T23:42:26Z fit STOP gpu=6 full_pooled_kev-4b_0.0001_s0 rc=2
+2026-12-06T23:42:26Z fit STOP gpu=1 full_pooled_kev-4b_1e-05_s1 rc=2
+2026-12-06T23:42:26Z fit STOP gpu=4 full_pooled_kev-4b_3e-05_s1 rc=2
+2026-12-06T23:42:26Z fit STOP gpu=7 full_pooled_kev-4b_0.0001_s1 rc=2
+2026-12-06T23:42:26Z fit STOP gpu=3 full_pooled_kev-4b_3e-05_s0 rc=2
+2026-12-06T23:42:26Z fit STOP gpu=2 full_pooled_kev-4b_1e-05_s2 rc=2
+2026-12-06T23:42:26Z fit STOP gpu=5 full_pooled_kev-4b_3e-05_s2 rc=2
+# GLOBAL_STOP flag
+-rw-rw-r-- 1 zli538 zli538 0 Dec  6 15:42 /data1/zli538/paperb_p4_phase2_20261206/run/GLOBAL_STOP
+# status files
+all.status: START all 2026-12-06T23:25:15Z
+grid.status: START 2026-12-06T23:25:15Z
