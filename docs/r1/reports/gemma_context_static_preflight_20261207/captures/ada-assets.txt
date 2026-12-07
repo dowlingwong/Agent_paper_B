@@ -1,0 +1,40 @@
+generated_utc=2026-12-07T03:35:08Z
+=== pinned model and server ===
+/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+-rw------- 1 zli538 zli538 19598489952 Nov 28 18:02 /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+/data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server
+-rwxrwxr-x 1 zli538 zli538 30840 Dec  6 07:40 /data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server
+4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161  /data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server
+=== harness staging ===
+-- original
+cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98
+ M configs/trackg/nodes/mlab_cifar10.yaml
+ M nodes/mlab_cifar10/ar_isolated.py
+ M nodes/mlab_cifar10/ar_worker.py
+ M nodes/mlab_cifar10/run_fixed_budget.py
+ M src/autoresearch/trackg/node_lib/ar_isolated.py
+-- corrected
+cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98
+ M configs/trackg/nodes/mlab_cifar10.yaml
+ M nodes/mlab_cifar10/ar_isolated.py
+ M nodes/mlab_cifar10/ar_worker.py
+ M nodes/mlab_cifar10/run_fixed_budget.py
+ M src/autoresearch/trackg/campaign_v2_diff.py
+ M src/autoresearch/trackg/node_lib/ar_isolated.py
+=== spec-vs-staged patched_files ===
+OK   ORIGINAL configs/trackg/nodes/mlab_cifar10.yaml ad6cfeddc036ed61d007a12f534d23d4c2355ab9b223e63e371124cbd7f17246
+OK   ORIGINAL nodes/mlab_cifar10/ar_isolated.py 1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7
+OK   ORIGINAL nodes/mlab_cifar10/ar_worker.py cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576
+OK   ORIGINAL nodes/mlab_cifar10/run_fixed_budget.py bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429
+OK   ORIGINAL src/autoresearch/trackg/node_lib/ar_isolated.py 1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7
+RESULT ORIGINAL PASS
+OK   CORRECTED configs/trackg/nodes/mlab_cifar10.yaml ad6cfeddc036ed61d007a12f534d23d4c2355ab9b223e63e371124cbd7f17246
+OK   CORRECTED nodes/mlab_cifar10/ar_isolated.py 1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7
+OK   CORRECTED nodes/mlab_cifar10/ar_worker.py cec3540b9fac953f91df5a9decf91f059344abb25fa95863ba8e525e36965576
+OK   CORRECTED nodes/mlab_cifar10/run_fixed_budget.py bf3c3df657b6291b49eb670fe4144b718f39b3b9b7aa77eb7257014d8ea19429
+OK   CORRECTED src/autoresearch/trackg/campaign_v2_diff.py 56da1dc2b3cfc0769b6eb2ee5bc3c2f81c8a8d944b3fd46b7157387155cfea17
+OK   CORRECTED src/autoresearch/trackg/node_lib/ar_isolated.py 1d84116e856e8cd137a417d75c1341c02c63772336a4e6dfa82de822120f4da7
+RESULT CORRECTED PASS
+=== no gemma job ===
+no gemma tmux session
