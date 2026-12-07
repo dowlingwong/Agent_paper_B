@@ -8,13 +8,42 @@ Input layout (created by stage_cells_20261207.sh):
 Only aggregate dev scores and metadata are read.  No proposal-level value, no label
 body and no evaluation value is opened.  Writes LEARNING_READOUT.json and .md.
 """
-import argparse, json, math, os, re, sys
+import argparse, hashlib, json, math, os, re, sys
 from collections import defaultdict
 
 ARMS = ["kev-0.8b", "kev-4b", "qwen3.5-0.8b-base", "qwen3.5-4b-base"]
 VARIANTS = ["pooled", "sweep2_only"]
 ROWS = [250, 500, 1000]
+FULL_ROWS = {"pooled": 1904, "sweep2_only": 1311}
 CELL = re.compile(r"^(?P<arm>.+)-lr(?P<lr>[0-9.eE+-]+)-s(?P<seed>[0-9]+)-n(?P<rows>[0-9]+)$")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_full_selection(path):
+    raw = open(path, "rb").read()
+    d = json.loads(raw)
+    scores = {v: {} for v in VARIANTS}
+    for key, cand in d["candidates"].items():
+        arm, variant = key.split("/")
+        scores[variant][arm] = float(cand["score"])
+    return {
+        "source": "p4_phase2_exports_20261207/selection/full/selection.json",
+        "selection_sha256": hashlib.sha256(raw).hexdigest(),
+        "n_dev": 371,
+        "rows": FULL_ROWS,
+        "scores": scores,
+        "note": ("Full-training point from the exported full-fold selection; not one of the "
+                 "250/500/1,000-row learning cells. Same metric, rates, seeds and 371-row dev "
+                 "roster."),
+    }
+
 
 def mean(xs):
     return sum(xs) / len(xs) if xs else None
@@ -71,9 +100,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cells_root")
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--full-selection", help="optional exported selection/full/selection.json")
     ap.add_argument("--allow-missing", action="store_true")
     args = ap.parse_args()
     cells = load(args.cells_root)
+    full = load_full_selection(args.full_selection) if args.full_selection else None
     expected = [(v, a, n, s) for v in VARIANTS for a in ARMS for n in ROWS for s in (0, 1, 2)]
     missing = [list(k) for k in expected if k not in cells]
     extra = [list(k) for k in cells if k not in set(expected)]
@@ -135,6 +166,8 @@ def main():
         "paired_rows_effect": rows_effect,
         "paired_arm_effect": arm_effect,
     }
+    if full is not None:
+        out["full_training"] = full
     os.makedirs(args.out_dir, exist_ok=True)
     with open(os.path.join(args.out_dir, "LEARNING_READOUT.json"), "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
@@ -150,12 +183,22 @@ def main():
     lines.append("")
     lines.append("Aggregate dev `rps_skill` (positive = better than the task-mean reference) at "
                  "250 / 500 / 1,000 training rows; mean over seeds 0–2 (sd in parentheses).")
+    if full is not None:
+        lines.append("")
+        lines.append("The `full` column is the full-fold selection `score` from "
+                     f"`{full['source']}` ({full['selection_sha256'][:8]}…), not one of the 72 "
+                     "learning cells; the full counts are 1,904 rows (`pooled`) and 1,311 "
+                     "(`sweep2_only`).")
     lines.append("")
     for v in VARIANTS:
         lines.append(f"## {v}")
         lines.append("")
-        lines.append("| arm | 250 | 500 | 1000 | n1000−n250 (paired) |")
-        lines.append("|---|---:|---:|---:|---:|")
+        if full is not None:
+            lines.append("| arm | 250 | 500 | 1000 | full | n1000−n250 (paired) |")
+            lines.append("|---|---:|---:|---:|---:|---:|")
+        else:
+            lines.append("| arm | 250 | 500 | 1000 | n1000−n250 (paired) |")
+            lines.append("|---|---:|---:|---:|---:|")
         for a in ARMS:
             d = {p["rows"]: p for p in point if p["variant"] == v and p["arm"] == a}
             def celltxt(n):
@@ -167,7 +210,13 @@ def main():
                     s += f" ({p['sd_rps_skill']:.3f})"
                 return s
             e = next(x for x in rows_effect if x["variant"] == v and x["arm"] == a)
-            lines.append(f"| {a} | {celltxt(250)} | {celltxt(500)} | {celltxt(1000)} | {fmt(e['mean'])} |")
+            if full is not None:
+                fv = full["scores"].get(v, {}).get(a)
+                ftxt = "—" if fv is None else f"{fv:+.3f}"
+                lines.append(f"| {a} | {celltxt(250)} | {celltxt(500)} | {celltxt(1000)} | "
+                             f"{ftxt} | {fmt(e['mean'])} |")
+            else:
+                lines.append(f"| {a} | {celltxt(250)} | {celltxt(500)} | {celltxt(1000)} | {fmt(e['mean'])} |")
         lines.append("")
     lines.append("## Paired arm contrasts vs kev-4b (same seed and point)")
     lines.append("")

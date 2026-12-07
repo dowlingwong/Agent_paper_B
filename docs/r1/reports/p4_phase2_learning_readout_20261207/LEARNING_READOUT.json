@@ -1804,6 +1804,30 @@
  ],
  "expected_cell_count": 72,
  "extra": [],
+ "full_training": {
+  "n_dev": 371,
+  "note": "Full-training point from the exported full-fold selection; not one of the 250/500/1,000-row learning cells. Same metric, rates, seeds and 371-row dev roster.",
+  "rows": {
+   "pooled": 1904,
+   "sweep2_only": 1311
+  },
+  "scores": {
+   "pooled": {
+    "kev-0.8b": 0.09587947817120143,
+    "kev-4b": 0.147167206143551,
+    "qwen3.5-0.8b-base": -0.014301532215475895,
+    "qwen3.5-4b-base": 0.11840287266412727
+   },
+   "sweep2_only": {
+    "kev-0.8b": 0.0559498115475883,
+    "kev-4b": 0.07481877920562784,
+    "qwen3.5-0.8b-base": -0.012001226596360404,
+    "qwen3.5-4b-base": 0.008527351249674318
+   }
+  },
+  "selection_sha256": "4fa03146c2a7f87808888615e64bc100549b0bd2c2226687ae47cb4956d342ce",
+  "source": "p4_phase2_exports_20261207/selection/full/selection.json"
+ },
  "missing": [],
  "n_dev_values": [
   371

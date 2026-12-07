@@ -2,25 +2,27 @@
 
 Cells: **72/72**. Dev roster n_dev: [371]. Cost: **4.9208 step GPU-h / 10.2449 held device-h**.
 
-Aggregate dev `rps_skill` (positive = better than the task-mean reference) at 250 / 500 / 1,000 training rows; mean over seeds 0–2 (sd in parentheses).
+Aggregate dev `rps_skill` (positive = better than the task-mean reference) at 250 / 500 / 1,000 training rows; mean over seeds 0–2 (sd in parentheses). The `full` column is the full-fold selection `score` from `selection/full/selection.json` (same metric, rates, seeds and 371-row dev roster), not one of the 72 learning cells; the full counts are 1,904 rows (`pooled`) and 1,311 (`sweep2_only`).
 
 ## pooled
 
-| arm | 250 | 500 | 1000 | n1000−n250 (paired) |
-|---|---:|---:|---:|---:|
-| kev-0.8b | -0.150 (0.020) | -0.059 (0.010) | -0.020 (0.039) | +0.1293 |
-| kev-4b | -0.281 (0.317) | -0.009 (0.048) | -0.037 (0.129) | +0.2445 |
-| qwen3.5-0.8b-base | -0.145 (0.032) | -0.127 (0.022) | -0.191 (0.128) | -0.0455 |
-| qwen3.5-4b-base | -0.179 (0.041) | -0.111 (0.097) | -0.077 (0.177) | +0.1014 |
+| arm | 250 | 500 | 1000 | full | n1000−n250 (paired) |
+|---|---:|---:|---:|---:|---:|
+| kev-0.8b | -0.150 (0.020) | -0.059 (0.010) | -0.020 (0.039) | +0.096 | +0.1293 |
+| kev-4b | -0.281 (0.317) | -0.009 (0.048) | -0.037 (0.129) | +0.147 | +0.2445 |
+| qwen3.5-0.8b-base | -0.145 (0.032) | -0.127 (0.022) | -0.191 (0.128) | -0.014 | -0.0455 |
+| qwen3.5-4b-base | -0.179 (0.041) | -0.111 (0.097) | -0.077 (0.177) | +0.118 | +0.1014 |
 
 ## sweep2_only
 
-| arm | 250 | 500 | 1000 | n1000−n250 (paired) |
-|---|---:|---:|---:|---:|
-| kev-0.8b | -0.067 (0.043) | -0.079 (0.066) | +0.038 (0.065) | +0.1056 |
-| kev-4b | -0.088 (0.063) | -0.023 (0.048) | +0.159 (0.049) | +0.2471 |
-| qwen3.5-0.8b-base | -0.110 (0.022) | -0.134 (0.031) | +0.002 (0.122) | +0.1115 |
-| qwen3.5-4b-base | -0.143 (0.103) | -0.139 (0.089) | +0.041 (0.136) | +0.1831 |
+| arm | 250 | 500 | 1000 | full | n1000−n250 (paired) |
+|---|---:|---:|---:|---:|---:|
+| kev-0.8b | -0.067 (0.043) | -0.079 (0.066) | +0.038 (0.065) | +0.056 | +0.1056 |
+| kev-4b | -0.088 (0.063) | -0.023 (0.048) | +0.159 (0.049) | +0.075 | +0.2471 |
+| qwen3.5-0.8b-base | -0.110 (0.022) | -0.134 (0.031) | +0.002 (0.122) | -0.012 | +0.1115 |
+| qwen3.5-4b-base | -0.143 (0.103) | -0.139 (0.089) | +0.041 (0.136) | +0.009 | +0.1831 |
+
+The net paired 250→1,000 change is positive in 7 of 8 arm–variant pairs; 4 of 8 are non-monotone across 250/500/1,000. The `pooled`/`kev-4b` change rests largely on one seed at 250 rows (SD 0.317). The variant ordering by point is not constant: `sweep2_only` is higher at 250 and 1,000 rows for all four arms, `pooled` at 500; at full training `pooled` leads for three arms and is essentially tied for `qwen3.5-0.8b`. These are descriptions of the exported aggregates, not an arm-selection recommendation.
 
 ## Paired arm contrasts vs kev-4b (same seed and point)
 
