@@ -34,12 +34,14 @@ are preserved. The learning curves are a secondary development diagnostic.
   and generate the record's amendment and rule-arm fields with
   `postfreeze-fields`. Before test release, bind units 3–5 through the
   A§12 item 22 CONFIRM route if the amendment is already frozen.
-- The [signed A5 predict-only note](../../authorizations/trackp_p4_predict_only_20261208.md)
-  binds caller `127898913820e203cf84acbc692bcd4817238ba7` and is bound by
-  R1-P4-PHASE2-A5-PREDICT-ONLY. Thirteen prediction/receipt pairs, two
-  bin-logit digests and four production dev prompt comparisons are pending.
-  Confirm the caller and manifests against the production receipts. The
-  arm pins retain the original P.4 training and calibration provenance.
+- A5 predict-only run A ended in the [production protocol STOP][a5-stop].
+  Reissue B proposes caller `eba246c2a8788a862f0577f4c9b5ad0622fac1a3` for
+  `trackp-p4-p2-a5-predict-20261208-b`. Wait for the author to sign and the
+  coordinator to publish the B note and `R1-P4-PHASE2-A5-PREDICT-ONLY-B`.
+  Bind the signed B note SHA-256, thirteen prediction/receipt pairs, two
+  bin-logit digests and four production dev prompt comparisons. Confirm the
+  caller and manifests against the B receipts. The arm pins retain the
+  original P.4 training and calibration provenance.
 
 ## Review chain for A§13 units 1 and 2
 
@@ -66,7 +68,7 @@ verified both digests on main and accepted the fill at `9855bc9b` with minors.
 ## Data-host assembly after the prerequisites pass
 
 Work in the clean Run II checkout at a published commit containing the frozen
-amendment and the signed A5 predict-only note. Use the reviewed package from its
+amendment and the signed A5 predict-only reissue B note. Use the reviewed package from its
 delivery commit. Set `PACKAGE` to an absolute path to this directory,
 `ARTIFACT_ROOT` to the private common root for the exact staged bytes, and
 `ARMS_PYTHON` to the Run I interpreter on deepthought. Fetch first so that
@@ -102,7 +104,7 @@ delivery commit. Set `PACKAGE` to an absolute path to this directory,
    selected run in each pin, including the primary A5 attempt 02.
 
 3. On the protected data host, reconcile exactly one authorized successful
-   attempt per A5-family arm from `trackp-p4-p2-a5-predict-20261208-a`.
+   attempt per A5-family arm from `trackp-p4-p2-a5-predict-20261208-b`.
    Use the sealed production manifest. Stage unchanged `predictions.json` and
    `complete.json`, plus `qwen-bin-logits.json` for the two Qwen controls,
    at the draft paths under `a5-predict-only/<arm>/`. Preserve the exact arm
@@ -156,8 +158,10 @@ delivery commit. Set `PACKAGE` to an absolute path to this directory,
 
 ## One-line author confirmation draft
 
-> Under R1-A4-STAGED-FREEZE, confirm the independently accepted A3 and full A5-family freeze `<record path>` (SHA-256 `<record sha256>`) on published checker commit `<checker commit>` with PASS receipt `<strict-check SHA-256>`. Confirm the static arm pins and PRE-SELECT manifest `95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116`, the A1/A2 constants `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c`, the D.3 constants `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93`, the frozen post-freeze amendment `<SHA-256>`, the signed A5 predict-only note `52e6362ba674b5ccf101bf48544044dd315682b2c5482d2b245426c3de49d2fc`, and the exact per-arm checkpoint, temperature, prediction, completion and bin-logit digests, dev prompt comparisons and three train/dev release bindings recorded in that hash.
+> Under R1-A4-STAGED-FREEZE, confirm the independently accepted A3 and full A5-family freeze `<record path>` (SHA-256 `<record sha256>`) on published checker commit `<checker commit>` with PASS receipt `<strict-check SHA-256>`. Confirm the static arm pins and PRE-SELECT manifest `95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116`, the A1/A2 constants `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c`, the D.3 constants `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93`, the frozen post-freeze amendment `<SHA-256>`, the signed A5 predict-only reissue B note `<signed B note SHA-256>`, and the exact per-arm checkpoint, temperature, prediction, completion and bin-logit digests, dev prompt comparisons and three train/dev release bindings recorded in that hash.
 
 The coordinator fills the final path and hash after independent acceptance.
 The record's SHA-256 transitively binds every digest listed above. Test and
 evaluation release and D.3b launch each require their own authorization.
+
+[a5-stop]: https://github.com/dowlingwong/Agent_paper_B/blob/117e196141fc0fd6d9ae872b872bb86df4ef8914/reports/20261208-99-a5-predict-stop.md
