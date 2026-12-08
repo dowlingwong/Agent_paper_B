@@ -1,0 +1,107 @@
+LAUNCH_START 2026-12-07T23:38:34Z host=ucrtasl user=zli538 pid=2304547
+PAPER_SHA=5766d5a092d496942997fb497d95d43d95ac63ba PRIOR_SHA=c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+WAIT_LEARNING 2026-12-07T23:38:34Z
+P4_LEARNING_DONE DONE learning 2026-12-07T20:48:26Z
+WAIT_GPUS 2026-12-07T23:38:34Z
+GPUS_FREE 2026-12-07T23:38:55Z
+CLONE 2026-12-07T23:38:55Z
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+Note: switching to 'cbf7a0030d73fbc73e2735a6b0e33f25ddf04a98'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+patching file configs/trackg/nodes/mlab_cifar10.yaml
+patching file nodes/mlab_cifar10/ar_worker.py
+patching file nodes/mlab_cifar10/run_fixed_budget.py
+patching file nodes/mlab_cifar10/ar_isolated.py
+patching file src/autoresearch/trackg/node_lib/ar_isolated.py
+CHECKOUTS 2026-12-07T23:38:59Z
+SERVER_START 2026-12-07T23:38:59Z
+SERVER_PID=2305632
+SERVER_READY 2026-12-07T23:39:04Z
+PREFLIGHT_SMOKE 2026-12-07T23:39:04Z
+PREFLIGHT_SMOKE rc=0
+RECEIPT b488d9edd604ab40ae65608dbfe6aa567c938347ae157d3552ef81a85046f6d2
+729 distinct seeds for eight paired starts; neither spec collides with prior assignments
+SHOT_START original 33210101 attempt=2 2026-12-07T23:39:54Z
+SHOT_DONE original 33210101 rc=0 2026-12-07T23:56:56Z
+SHOT_START corrected 33210101 attempt=1 2026-12-07T23:56:56Z
+SHOT_DONE corrected 33210101 rc=0 2026-12-08T00:13:54Z
+SHOT_START corrected 33210102 attempt=1 2026-12-08T00:13:54Z
+SHOT_DONE corrected 33210102 rc=0 2026-12-08T00:33:19Z
+SHOT_START original 33210102 attempt=1 2026-12-08T00:33:19Z
+SHOT_DONE original 33210102 rc=0 2026-12-08T00:52:40Z
+SHOT_START original 33210103 attempt=1 2026-12-08T00:52:40Z
+SHOT_DONE original 33210103 rc=0 2026-12-08T01:10:14Z
+SHOT_START corrected 33210103 attempt=1 2026-12-08T01:10:14Z
+SHOT_DONE corrected 33210103 rc=0 2026-12-08T01:25:39Z
+SHOT_START corrected 33210104 attempt=1 2026-12-08T01:25:39Z
+SHOT_DONE corrected 33210104 rc=1 2026-12-08T01:30:33Z
+PILOT_STOPPED corrected 33210104 rc=1
+Running as unit: gemma-context-shot-20261208c-corrected-33210104.service
+Traceback (most recent call last):
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/harness-corrected/src/autoresearch/trackg/campaign_v2_diff.py", line 460, in run_with_retries
+    record_gate(result.record)
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/repo/r1/scripts/qwen4_cifar_pilot.py", line 326, in gate
+    require_exclusive()
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/repo/r1/scripts/qwen4_cifar_pilot.py", line 319, in require_exclusive
+    raise _InfrastructureLoss("worker card was shared at a run boundary")
+r1.scripts.qwen4_cifar_pilot._InfrastructureLoss: worker card was shared at a run boundary
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/repo/r1/scripts/gemma_context_pilot.py", line 92, in <module>
+    main()
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/repo/r1/scripts/gemma_context_pilot.py", line 88, in main
+    pilot.main(["--spec-sha256", digests[args.command], *args.pilot_args], spec_path=paths[args.command])
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/repo/r1/scripts/qwen4_cifar_pilot.py", line 526, in main
+    execute(spec, args, args.data_sha256, server)
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/repo/r1/scripts/qwen4_cifar_pilot.py", line 346, in execute
+    run_v2_diff_campaign(node_spec, node, args.out / "search", manager, limits, spec["call_cap"],
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/harness-corrected/src/autoresearch/trackg/campaign_v2_diff.py", line 532, in run_v2_diff_campaign
+    outcome, result = run_with_retries(f"s{step:03d}", applied, entry)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_gemma_context_20261207/launch-20261208c/harness-corrected/src/autoresearch/trackg/campaign_v2_diff.py", line 464, in run_with_retries
+    raise V2DiffCampaignError(f"STOP: run {run_id} failed the record gate: {error}") from error
+autoresearch.trackg.campaign_v2_diff.V2DiffCampaignError: STOP: run s010 failed the record gate: worker card was shared at a run boundary
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+Service runtime: 4min 53.780s
+CPU time consumed: 2min 42.245s

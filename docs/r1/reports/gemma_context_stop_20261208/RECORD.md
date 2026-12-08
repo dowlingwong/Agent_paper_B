@@ -22,11 +22,17 @@ the pilot line. No same-directory retry, no `--attempt 3`, no substitution of st
   **0 audits**, 292.6 s. It stopped at the run-boundary record gate after `s010`
   (`s010` itself returned 0), with
   `_InfrastructureLoss: worker card was shared at a run boundary`.
-- **The end-of-lease sample names the condition, not a process identity.** The worker
+- **The 2446 MiB co-tenant is the D.3b rehearsal's unpinned `llama-server`.** The worker
   lease (`gpu6`) end event at `01:30:32Z` records
   `other_processes: {"count": 1, "memory_mib": 2446}` on
   `GPU-3b36edea-1a09-a37e-aa42-8277c7319e77`; every earlier end event in the same
-  campaign records `count: 0`. The protocol deliberately omits process identities.
+  campaign records `count: 0`. The rehearsal's `vram-pids.csv` maps PID **2906385**
+  (`llama-server`, started without `CUDA_VISIBLE_DEVICES`) to **all eight cards**,
+  including this worker card: 424 MiB before the lease-end sample and 2446 MiB at it
+  (`captures/rehearsal-vram-pids.csv`, SHA-256
+  `58218b2db4192a9610aaad373fdb7bdc4986edd704be1768cf92287d6430643c`; device samples in
+  `captures/rehearsal-vram-gpu.csv`). This is the coordinator's attribution, and the
+  evidence supports it.
 - **Coverage: 6/16 cells, 3/8 paired starts.** Complete pairs: starts `33210101`,
   `33210102`, `33210103` (60 audit runs total, 10 per cell, all rc 0); the 7th cell
   stopped; the original arm of `33210104` and starts `33210105`–`33210108` never ran.
@@ -36,13 +42,15 @@ the pilot line. No same-directory retry, no `--attempt 3`, no substitution of st
   1.858 h; ≈ 3.70 held GPU-h of the 47.5 planning ceiling.** 171 proposer calls,
   224,153 prompt + 87,336 completion tokens, 129 executed search runs, 34 refused
   proposals, 21 worker crashes, 8 duplicates, 62 keeps, 60 audits.
-- **Leading hypothesis: self-attribution race, not a foreign job.** The gate excludes
-  only the campaign parent PID (`foreign_compute_processes` in `r1/c3/train/run.py`), not
-  the job's just-exited worker process. The 2446 MiB sample is consistent with the small
-  CIFAR worker's context lingering for the instant between `s010`'s return and the
-  gate. This is a hypothesis: the protocol records no PID, so it cannot be proven from
-  the sealed scene. A code fix would need to exclude the job's own process tree/cgroup;
-  that changes a gate and is **not** made here.
+- **Cause: our D.3b rehearsal, not a self-attribution race.** The rehearsal
+  (`compute/20261208-01`) started its `llama-server` as PID 2906385 without
+  `CUDA_VISIBLE_DEVICES`; with `-ngl 999` it created a CUDA context on every Ada card.
+  The rehearsal capture shows that PID on `GPU-3b36edea…` at 424 MiB and then the exact
+  2446 MiB of the lease-end sample. The earlier self-race reading in this record is
+  withdrawn. The gate code (`foreign_compute_processes` excludes only the campaign
+  parent PID) did not cause this event; it correctly saw the rehearsal. A separate
+  reviewed gate fix is still possible for future self-children, but it is not needed for
+  this attribution. No code or gate is changed here.
 
 ## Timeline (UTC)
 
@@ -83,22 +91,36 @@ predecessor and server pins are unchanged from report 80 (`SPEC_ORIGINAL b354fd3
 `SPEC_CORRECTED 5c7b0579…`, `validation_only a3bbecfe…`, `context_only 86c9fb50…`,
 data `ac954e82…`, predecessor STOP `c3b11d12…`, server receipt `b488d9ed…`).
 
-## Cause evidence (no identity, no blame)
+## Cause evidence (attribution)
 
-- `foreign_compute_processes(uuid)` in `r1/c3/train/run.py` excludes only
-  `os.getpid()`. The gate runs in the campaign parent immediately after an executed
-  run. A worker child that has not fully released its CUDA context is therefore visible
-  as "another process" to its own parent.
-- The last worker run `s010` returned 0 (`outcome 0.7582`, process returncode 0) and the
-  gate fired next. `s010`'s `run.log` and the lease end event are both at `01:30:32Z`.
-- The D.3b same-job rehearsal (task `compute/20261208-01`) was running on **card 7** at
-  that moment: `llama-server` PID `2906385` is mapped to
-  `GPU-3719bd35-06de-4674-7c7a-e56136fed589` in the `01:30:35Z` capture, and no
-  rehearsal process is mapped to card 6 in any capture. The rehearsal was stopped
-  immediately when this STOP appeared and will not run again this round.
-- The protocol records no PID identity, so neither the self-race hypothesis nor an
-  external cause can be proven post hoc. The STOP stands as an infrastructure STOP; it
-  is not an outcome and no partial result is read.
+- The D.3b same-job rehearsal (task `compute/20261208-01`) ran
+  `run_dryrun_20261208a.sh` on Ada at `01:28:47Z`–`01:30:48Z`. Its `llama-server`
+  (PID 2906385) was started at `01:30:27Z` **without** `CUDA_VISIBLE_DEVICES`; the
+  command used `-ngl 999`.
+- The rehearsal's per-second `vram-pids.csv` maps PID 2906385 to every card. On the
+  Gemma worker card `GPU-3b36edea-1a09-a37e-aa42-8277c7319e77` it records 424 MiB
+  before the lease-end sample, then **2446 MiB** at the same second as the lease-end
+  sample (`01:30:32Z`). That is the exact memory value the campaign recorded as
+  `other_processes`. The `01:30:35Z` capture also shows PID 2906385 on the worker card
+  and on card 7.
+- The rehearsal report's earlier sentence that "no rehearsal process is mapped to card
+  6" was wrong: it relied on the `01:30:35Z` process-ownership capture and missed the
+  per-second all-card `vram-pids.csv`. That report carries a separate erratum and the
+  fixed script.
+- The last worker run `s010` returned 0 (`outcome 0.7582`, returncode 0) and the gate
+  fired next. The gate correctly observed a foreign compute process on the leased
+  worker card; the process was ours.
+- This is an infrastructure interruption caused by our own rehearsal, not a campaign
+  outcome. The STOP stands; no audit value or partial result is read. The two zero-call
+  Gemma roots and all attempt directories remain preserved.
+
+## Correction record
+
+This record was committed before the coordinator's 03:10 finding. The correction is
+dated 8 Dec 03:10 and changes only the attribution: the self-race hypothesis is
+withdrawn, the rehearsal PID and memory evidence are named, and the no-retry disposition
+is unchanged. The six complete cells, the stopped cell, the hashes, the counts and the
+0.001/47.5 ceiling accounting are unchanged.
 
 ## What compute did not do
 
@@ -109,15 +131,16 @@ audit values stay in the sealed attempts; this record reports counts only.
 
 ## What happens next
 
-1. Coordinator routes one independent review of this STOP record and its captures.
-2. Coordinator/author decide whether the leading self-attribution race warrants a code
-   fix (exclude the job's process tree, not only the parent PID) and, separately, whether
-   the pilot line gets any new authorised attempt. Compute will not launch one by itself.
-3. D.3b work continues only as far as it does not need the stopped pilot's cells or
-   Ada GPUs; the rehearsal report is separate (`compute/20261208-01`).
+1. Coordinator routes one independent review of this corrected STOP record and its
+   captures.
+2. No retry. Attempt 2 used the PROTOCOL's single retry; any further Gemma attempt is the
+   author's decision (AUTHOR.md, closed 8 Dec: attempt 3 after D.3b results).
+3. D.3b work continues; the rehearsal is corrected separately (`compute/20261208-01`),
+   and all GPU processes now carry a `CUDA_VISIBLE_DEVICES=<leased UUID>` pin with a
+   PID-on-leased-card check.
 
 ## Decided alone
 
-Preserved the scene, stopped all further GPU work, made no retry, and recorded the
-timing coincidence with the D.3b rehearsal transparently instead of attributing the
-foreign process. No signed file, spec, gate or result was changed.
+Preserved the scene, stopped all further GPU work, made no retry, and corrected the
+attribution when the coordinator supplied the rehearsal capture. No signed file, spec,
+gate or result was changed.
