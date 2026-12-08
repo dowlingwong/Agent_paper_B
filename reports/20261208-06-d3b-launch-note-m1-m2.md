@@ -13,6 +13,7 @@ for: coordinator
 | Unsigned canonical note | `60940b1f9eb9636074f9f2b54ebddc2811709377311a27650f2e0f6be583e6b5` |
 | Expected signed digest after the two key substitutions, if approved | `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` |
 | Package SHA256SUMS | `d55273ee2f9f20e89f6119531220815ac2c100aac879aa6c7305b9bee24dee9f` |
+| Independent note recheck | `05b8a52bf37ff9d3678b0b63b756665a9659f9e0c8462e51c9a0263abb72352c` |
 | Official smoke receipt | `3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac` |
 | Deployment | `22e20cc9a646648827da65a1a9728c3709cee3dc6da4bfc89c538333d0c6bc10` |
 | Roster | `a56276f0458553daad9c98020da6c368a56e1c6c2d280f83c0395b62ece8d0b6` |
