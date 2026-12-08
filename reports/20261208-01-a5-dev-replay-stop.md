@@ -24,7 +24,19 @@ for: coordinator
   Qwen 4B control used gradient checkpointing too and replayed exactly. A numerical cause has yet to be verified. Obtain disposition
   before any new run. Continue the independent D.3b preparation.
 
+**Read-only provenance check.** The selected Kev-4B pooled seed-0 attempt-02
+ran on Ada card 5 (GPU UUID `GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d`).
+The failed replay ran on card 0 (`GPU-9be33fd1-8eeb-497d-772a-87362d6720be`).
+Both have the same model and driver. All three controls also changed physical
+cards and replayed exactly. This narrows the check to the selected Kev-4B path
+or a card-specific numerical effect. The author retained the 0.001 limit and
+the coordinator routed `review-20261208-a5-kev4b-replay-deviation` at queue
+`3d0ac189`. [Grid metadata][grid] · [Host inventory][host]
+
 **Decided alone.** Preserved the draft and measured STOP as separate records. No
 new attempt or sealed partition read was made.
 
 [Compute receipt](https://github.com/dowlingwong/Agent_paper_B/blob/ccc44cd4/reports/20261208-84-d3b-dev-replay.md)
+
+[grid]: https://github.com/dowlingwong/Agent_paper_B/blob/5766d5a0/docs/r1/reports/p4_phase2_grid_final_20261207/captures/grid.json
+[host]: https://github.com/dowlingwong/Agent_paper_B/blob/5766d5a0/docs/r1/reports/p4_phase2_grid_final_20261207/captures/host.txt
