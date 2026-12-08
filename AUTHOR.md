@@ -162,3 +162,9 @@ capacity review. Scope exactly per the author's 8 Dec directive. Expected ≈12.
 held device-h, Kev ≈0.11 GPU-h reported separately, ≈6,720 calls; reporting threshold 45 held device-h (report, not STOP).
 - Recommended — Proposed reply (NOT yet given by the author): `签 D.3b 启动：按审阅包启动 d3b-prod-20261208-a（252 个 campaign，code ee80538c），确认 45 卡时报告阈值；本签名同时授权 deepthought 终端审计、G7 汇总和一次冻结分析，审计代码审过后由协调者发布 R1-D3B-TERMINAL-AUDIT + 推 main`
 - Alternative — Proposed reply (NOT yet given by the author): `签 D.3b 启动：按审阅包启动 d3b-prod-20261208-a，确认 45 卡时报告阈值；终端审计另签增补`
+
+### Author plan PR #1 — Paper C Q2 real-task test (8 Dec; not urgent; arises from the PR review)
+C plan L66–78 / runbook L252 add a Q2 test on fresh real digits forks: new real-node collection, outside R1-PAPERC-E2-FORK-NEXT-A ("design
+only, no data collection") and R1-PAPERC-SCOPE-DIRECTIONS; it would need its own signed stage under R1-STAGE-APPROVAL.
+- Recommended — Proposed reply (NOT yet given by the author): `Paper C Q2 真实分叉测试：先在计划里标为"待作者决定、需单独签字阶段"，D.3b 之后再议`
+- Alternative — Proposed reply (NOT yet given by the author): `Paper C Q2 真实分叉测试：按 PR 计划准备设计包，送审后我签单独阶段`
