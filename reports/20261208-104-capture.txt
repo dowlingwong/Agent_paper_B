@@ -1,0 +1,72 @@
+# Compute round 20261208-104 capture (UTC 2026-12-08T14:00Z)
+# base origin/main 04de87637c377080a5b77553ebc835851aae2a04
+# queue origin/coord/coordinator ce69b943e (A5 -b running; no newer Compute card)
+# reports parent origin/coord/compute f3b0fc66b
+
+## journal (last entries)
+2026-12-08T13:19:20+00:00 submitted compute/20261208-01 ada_server tmux a5-predict-20261208b
+  remote_id: tmux:a5-predict-20261208b pane %25 pid 2329044; run root /data1/zli538/paperb_d3b_dev_replay_20261208/predict-20261208b; code eba246c2
+2026-12-08T13:55:59+00:00 submitted compute/20261208-01 Ada tmux a5-predict-b-seal-20261208T1358Z
+  remote_id: session exited; verdict FAIL on recovery-script rc-file check only
+2026-12-08T13:56:26+00:00 submitted compute/20261208-01 Ada tmux a5-predict-b-seal-20261208T1358Z-a2
+  remote_id: pane %27 pid 2525884; recovery dir /data1/zli538/paperb_d3b_dev_replay_20261208/a5-predict-b-seal-20261208T1358Z-a2
+
+## production run
+status: RUNNING 2026-12-08T13:19:28Z
+driver: /data1/zli538/paperb_d3b_a5_b_prelaunch_20261208/run_a5_predict_20261208b.sh
+driver sha256: a22133b7c6da1b89d718b409a9e375781905876d3b1f1c31e754042a4faac4e6
+driver.log sha256: 0c37061698505b1dc4b42f92833994ef6bbbfa7b8b07f60e19c22ff00dc3e50e
+status sha256: 5b740eb59512bfde16f95f60927e345325d5dfc5dc090123382a34b6dfe1839a
+counts: STEP_END 13, rc=0 13, LANE_DONE 4, A5PREDICT_FAIL 0
+leg rc files: all 0
+autotune lines in leg stderr: 0
+start 13:19:28Z, last arm end 13:37:59Z (18m31s)
+
+## per-arm aggregate (from complete.json; no vectors)
+arm | n | complete_sha256 | predictions_sha256 | dev_max | autotune | held_h | gpu
+A5 | 6658 | 70ca23895782f5a21e91f96fd032e3e3ad77f277b2a3745f4544d993875fae1f | 662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701 | 0.0 | 0 | 0.214340 | GPU-9be33fd1
+A5-kev-0.8b | 6658 | 00b7ce0061b35c805df3906e1b313de3fc8cb2b6e7505bfa48a7c18828a60b93 | 8e3b4987a07b5a5aa730c25c85b84d5c803af82bb11bfe76e686688eb7be078f | 0.0 | 0 | 0.054788 | GPU-aa340032
+A5-qwen3.5-0.8b-base | 6658 | 7329a039af6f5287446d0077183b8b56bb15c80668d0e5e5776634fee02c43d9 | e4e745ae0c41cfd052fd00bdae02997377b0e3c01ceb0519d14ab6d1ac997598 | 0.0 | 0 | 0.055873 | GPU-f439cca8
+A5-qwen3.5-4b-base | 6658 | 9759a26f04f2e540d5bb5785629cd7c0e20b669034e148df3f77561a28628f1c | 0e3dc66c5a626647ca176d8f7a9121af2df5acdf470c4af7aadc450fe8ad1442 | 0.0 | 0 | 0.212161 | GPU-5d61f1bc
+A5@lono:digits_mlp | 684 | 75354f86c812aeac | a33e0c5cb5a6e0a9 | - | 0 | 0.022911 | GPU-5d61f1bc
+A5@lono:openml_breast_w | 596 | f91cc31ff8e169c4 | 316eca9a7ba98bd2 | - | 0 | 0.006418 | GPU-5d61f1bc
+A5@lono:openml_climate | 600 | bf3b45f6b505f8cf | f4279061a3d9f378 | - | 0 | 0.020134 | GPU-5d61f1bc
+A5@lono:openml_credit_approval | 585 | b7ff385cbff8f735 | 78430bd4b74c395e | - | 0 | 0.020153 | GPU-9be33fd1
+A5@lono:openml_ionosphere | 610 | 9f9a6f8abdfd39c4 | cba93aa4068246f6 | - | 0 | 0.020520 | GPU-aa340032
+A5@lono:openml_sonar | 637 | a1791f7981c55279 | 59f22f839e3ce770 | - | 0 | 0.007121 | GPU-f439cca8
+A5@lono:tabular_mlp | 684 | c3c83c8aa01e497c | 38951474e063727e | - | 0 | 0.022756 | GPU-f439cca8
+A5@loso:MLAgentBench | 541 | 017e1d1d5ce94999 | de1041acd865d6b2 | - | 0 | 0.018933 | GPU-9be33fd1
+A5@loso:MLGym | 1105 | 2b7cec0c47a8ea8e | 8a86ef90558ef0ce | - | 0 | 0.035387 | GPU-aa340032
+TOTAL_HELD_H 0.711493249
+
+Qwen bin-logits:
+A5-qwen3.5-0.8b-base 741928d10f256e12b0c74631d5e660fe6727736262cb894d0e2d44ef1705ac5f (file match true)
+A5-qwen3.5-4b-base 4216c9da0d7bb6196d9165dd29e75545c033e6b0ced69654538662972c02983b (file match true)
+
+## driver finalizer hang
+main pid 2329044 wchan=do_wait
+child 2329049 (process-substitution shell) wchan=do_wait
+child 2329051 (tee) wchan=pipe_read
+cause: bare wait waits for tee; tee waits for EOF on the stdout pipe held by main
+captured before termination: driver-hang.txt sha256 efc8514e17289cebb2691ed59514c3bd097004d33e68a31a1c13b6f72318b89c
+terminated: tmux kill-session -t a5-predict-20261208b at ~13:57Z; no GPU process before/after
+
+## recovery seal
+attempt 1: tmux a5-predict-b-seal-20261208T1358Z -> manifest FAIL only on its own rc-file string check; preserved
+attempt 2: tmux a5-predict-b-seal-20261208T1358Z-a2 pane %27 pid 2525884 -> PASS, SEAL_EXIT=0
+attempt 2 script sha256: a8803d3654532fa54aecc667b20f52092530fd23a086e496d9b98f295129c4f4
+manifest sha256: 01943d4a21eb9cd82ef63c5421447b5b5736e51f02fdace7fbfc1e71c9d605a4
+checks: 169/169 PASS
+private-SHA256SUMS: 7fda54cbab3c1abf939eb0022c0f25764e26e223750a6d0940705840cf70e6de
+run-SHA256SUMS: 35abcc3dac8cbb76befdc809c964512b9f3fbb8d3686b1b289ae6e85c56fdf07
+recovery-SHA256SUMS: 7d1686dd58a2d2fe940b5a9a46356e008382ffd1be0cd53c8f008bcd69b4704a
+
+## hosts at 13:57-13:58Z (read-only)
+Ada ucrtasl: all cards 0-7 5 MiB / 0 %, no compute apps; tmux only `perm`
+deepthought: load 1.19 0.98 1.00; 471 GiB available; /work 773G free; /ceph 335T free;
+  condor_q: 760193.0 Paper A in Error (docker networking), not ours
+TASL-7: load 0.00 0.12 3.09; GPU 45 MiB / 0 %; no tmux
+TASL-2: load 0.50 0.32 0.26; GPU 353 MiB / 0 %; no tmux
+HTCondor GPU slots: deepthought Owner Start=false; deepthought2 Owner Start=false;
+  g4401.nemo H200 Claimed/Retiring; g4402.nemo L40S Unclaimed Start=false;
+  Drained slots Start=undefined. No startable GPU; nothing queued.
