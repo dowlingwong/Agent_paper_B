@@ -42,8 +42,8 @@ The campaign venv and the audit shim are unchanged; the dry-run is read-only.
   and records the new freeze. The official same-job smoke then proceeds under its own
   gates.
 - **No environment was patched and no GPU was used.** The host probes are read-only; the
-  dry run downloaded nothing (it resolved metadata). The campaign venv freeze
-  `4dea727f…` is unchanged before and after.
+  dry run downloaded nothing (it resolved metadata). The campaign venv freeze after the dry run
+  is `4dea727f…`; the dry run reports only “Would install”, so nothing was installed.
 
 ## Evidence
 
