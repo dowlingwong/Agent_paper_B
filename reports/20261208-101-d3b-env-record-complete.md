@@ -112,6 +112,32 @@ environment (minutes, no GPU, released train/dev rows only). On a card, Compute 
 flattened `r1_d3b_campaign_environment/v1` successor that binds the same installed overlay and
 the same A3 receipt, keeps the original receipt intact, and changes no installed byte.
 
+## Idle, running elsewhere and blocked
+
+- **Running (ours):** none. The stopped A5 production tmux session `a5-predict-20261208a`
+  (`%16`, pid 1542955) and the diagnostic sessions `a5-predict-diag-20261208a` / `diag2`
+  (`%22`/`%23`) no longer exist. The last journal event is `a5-predict-diag2-20261208a`
+  (submitted 10:57:56Z); 0 intents are pending and no event names a `-b` run.
+- **Idle for us:** Ada cards 0–7 (all 5 MiB / 0 %, no compute apps), TASL-2, TASL-7 and
+  deepthought CPU.
+- **Running elsewhere (not ours):** none observed on Ada this round (no foreign compute
+  process, no `perm` job in `nvidia-smi`). The HTCondor pool was not re-queried because no
+  batch work is queued; report 98's read still stands (`760193.0` Paper A held, GPU slots
+  `Owner`, NEMO2 slots claimed by other users).
+- **Blocked, with dependency and job ID to check next round:**
+  1. **A5 predict-only run B** — waits on the coordinator's Tier-E review of Local's
+     `a7215f6c` (executable `eba246c2`), the author's signature and the published B note.
+     Check: `R1-P4-PHASE2-A5-PREDICT-ONLY-B` row on main, run id
+     `trackp-p4-p2-a5-predict-20261208-b`, journal event count for `-b` (now 0), run-B root
+     (now absent). Do not reuse `...20261208-a` or retry run A.
+  2. **D.3b same-job smoke** — waits on the arms-frozen record (which itself waits on the B
+     receipts). Job id when it runs: `d3b-prod-20261208-a` is only a proposed name in Local's
+     report; no job exists.
+  3. **Launcher-compatible environment receipt** — Local's `58aef561b` STOP; not carded. Needs
+     the coordinator's determinism-evidence decision (see addendum).
+  4. **Gemma attempt 3** — author decision, low priority, stays stopped at
+     `corrected/33210104`; do not retry.
+
 ## What happens next (the next round checks this)
 
 1. **Coordinator:** re-run the fresh-tree check on `6e0c14ece` (29/29) and merge the completed
