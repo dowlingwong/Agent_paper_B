@@ -769,3 +769,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:30 (real ~19:25):** restarted Compute without the idle check while it may have been reading smoke verdicts (my slip; remote jobs unaffected) → card note: reconcile the journal, no duplicate smoke.
 
 **20:00:** OFFICIAL D.3b SMOKE PASS (attempt c at ee80538c; receipt 3774fc4e; 9/9; tokens positive; sidecar GPU 14.3 s; 0 co-tenants; reconciled, not resubmitted). → Claude review + production capacity estimate from D.3a actuals; Local binds the receipt in the note drafts.
+
+**20:30:** merged smoke PASS record + review (verify_receipts PASS on committed bytes) → main. Capacity (D.3a-based): ≈12.7 h expected on one Ada card (9.4–38.5), Kev ≈0.11 GPU-h, audit ≈18 min; proposed reporting threshold 45 device-h. Local finalises the note with these; Compute erratum m1/m2.

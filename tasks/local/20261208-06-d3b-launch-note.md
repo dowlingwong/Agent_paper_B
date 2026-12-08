@@ -24,3 +24,13 @@ The launch now binds `paper_commit` ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 wit
 
 ## Smoke PASS (8 Dec 20:00) — finish the note
 Official smoke PASS: run `d3b-smoke-eng-20261208c` at ee80538c, receipt sha256 `3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac` (record branch `compute-20261208-01-d3b-smoke-pass` @ 85be524f; Claude review + production capacity estimate from D.3a records in progress). Bind the receipt in the note/deployment/manifest drafts now (re-hash; SHA256SUMS), leave only the capacity numbers to fill from the review, and draft the dated PLAN prose + `R1-D3B-LAUNCH` row exactly as the gate parses. Publish on a branch; the coordinator routes the final note review.
+
+## Capacity to fill (8 Dec 20:30; review `D3B_SMOKE_PASS_AND_CAPACITY_CLAUDE_REVIEW_20261208.md` on main)
+Single-card layout only (one CPU set/lock, fixed ports — parallel chunks would need an author amendment; do not propose it in this note).
+Basis: D.3a measured on Ada (A2 6.149 h/arm; campaign wall median 146 s, p90 254 s, max 541 s; 26.67 calls/campaign). Fill: expected wall
+≈12.7 h (low ≈9.4 h, cap-binding high ≈38.5 h) on one Ada card; proposer held device-h ≈12.3 expected; Kev sidecar GPU-h ≈0.11 expected
+(≤0.34; ≈1.0 if production prompts are 3× the smoke's) reported separately; LLM ≈6,720 calls / ≈9.8 M prompt / ≈0.93 M completion tokens;
+deepthought terminal audit ≈18 min, ≤4.8 worker-CPU-h. Reporting threshold (not a STOP, R1-NO-TIMEOUT): **45 held device-hours**, stated
+as the author's to confirm. Disclose smoke review minors m1 (preflight captures overwritten; erratum by Compute), m2 (artifact_manifest
+wording), m3 (Kev per-forecast: 2 cold ≈7 s + 2 warm ≈0.1 s). Card choice: any empty Ada card at admission (cards 0–2 currently foreign).
+Publish the final note package on a branch now.
