@@ -747,3 +747,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **17:10:** AUTHOR CONFIRMED the arms-frozen record → PLAN §10 '8 December 2026 (c)' R1-ARMS-FROZEN-CONFIRM on main `8afef317` (D8 OK); record bound in deployment.draft.json (launch-prep SHA256SUMS 5/5). Compute authorized to run the D.3b same-job smoke now (timings incl. sidecar GPU time separately).
 
 **17:20:** D.3b smoke BLOCKED before submission (Compute 107): the official nine-case driver/fixture was never built (only the plumbing rehearsal) — coordinator planning miss; frozen artefact tree not on Ada. Carded Local `local/20261208-05` (driver + fixture + tests, review) and Compute (host-to-host staging + rehash receipt). Local A4 drafts (3d5822c6) deprioritised.
+
+**17:35:** Local delivered the official nine-case smoke driver + fixture (c6c579b1; own suite matched) → independent Claude review routed (false-PASS guard, nine cases vs spec, unexercised production lines) + my suite running. Compute staged the frozen artefacts on Ada (9a4965a3; rehash PASS; internal review ACCEPTED).
