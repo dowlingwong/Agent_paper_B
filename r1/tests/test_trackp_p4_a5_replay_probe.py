@@ -156,3 +156,98 @@ def test_kernel_pins_are_exact_and_applied_before_first_use():
     norm.cache["used"] = norm.configs[0]
     with pytest.raises(probe.pred.PredictStop, match="unused"):
         probe.pin_kernel_configs({first: {"num_warps": 4}}, **kwargs)
+
+
+def test_batch_selection_keeps_original_boundaries():
+    assert probe.batch_slices("0,23", 371) == [slice(0, 16), slice(368, 371)]
+    assert len(probe.batch_slices(None, 371)) == 24
+    for bad in ("24", "0,0", "23,0", "-1", "0,"):
+        with pytest.raises(probe.pred.PredictStop, match="batch"):
+            probe.batch_slices(bad, 371)
+
+
+def test_sealed_reference_digest_is_checked_before_opening_member(monkeypatch, tmp_path):
+    sha = "a" * 64
+    pin = {"grid": [{"run_dir": "selected/attempt-02"}]}
+    seal = f"{sha}  selected/attempt-02/stage_s/pred_val_logits.npy\n".encode()
+    verify = Mock()
+    monkeypatch.setattr(probe.pred, "checked", verify)
+    with pytest.raises(probe.pred.PredictStop, match="reference logits SHA-256"):
+        probe.sealed_logits(pin, seal, phase2_root=tmp_path, expected="b" * 64)
+    verify.assert_not_called()
+
+
+@pytest.mark.parametrize(("flags", "message"), [
+    (["--sweep", "one-at-a-time,pairs", "--batches", "0"], "sealed reference"),
+    (["--sweep", "one-at-a-time,pairs", "--batches", "1",
+      "--reference-logits-sha256", "a" * 64], "batch 0 only"),
+    (["--pin", "match.json", "--reference-logits-sha256", "a" * 64], "two passes"),
+    (["--reference-logits-sha256", "abc"], "sealed dev logits SHA-256"),
+])
+def test_sweep_and_pin_reject_unbound_or_wrong_rosters(monkeypatch, capsys, flags, message):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(probe, "sys", SimpleNamespace(flags=SimpleNamespace(isolated=1),
+                                                       dont_write_bytecode=True, stderr=probe.sys.stderr))
+    execute = Mock()
+    monkeypatch.setattr(probe, "execute", execute)
+    assert probe.main(["--arm", "A5", "--leg", "fresh", "--leg-id", "unit",
+                       "--dev-prompts-sha256", "a" * 64, "--assets", "assets", "--harness", "harness", *flags]) == 2
+    assert message in capsys.readouterr().err
+    execute.assert_not_called()
+
+
+def test_reference_bound_sweep_searches_singles_then_pairs_and_pins_tail(monkeypatch):
+    from types import SimpleNamespace
+    from r1.scripts.htcondor.trackp_p4 import p4_a5_kernel_sweep as sweep
+
+    base = {"num_warps": 4}
+    alternate = {"num_warps": 8}
+    names = ("l2norm_fwd_kernel", "chunk_local_cumsum_scalar_kernel")
+    monkeypatch.setattr(sweep, "FULL", dict.fromkeys(names, base))
+    monkeypatch.setattr(sweep, "TAIL", dict.fromkeys(names, alternate))
+    configs = tuple(SimpleNamespace(all_kwargs=lambda value=value: value) for value in (base, alternate))
+    kernels = {name: sweep.Kernel(SimpleNamespace(cache={"old": object()}), configs) for name in names}
+    trials = []
+
+    def score(assignment):
+        sweep.apply(kernels, assignment)
+        for name, kernel in kernels.items():
+            assert not kernel.tuner.cache
+            assert kernel.tuner.configs == [assignment[name]]
+            kernel.tuner.best_config = assignment[name]
+        sweep.check_used(kernels, assignment)
+        changed = sum(config is configs[1] for config in assignment.values())
+        logits = np.full((16, 12), changed, dtype=np.float32)
+        metrics = probe.summarize_logits(logits, np.full_like(logits, 2), 16)
+        return logits, metrics
+
+    result = sweep.tune(kernels, score, on_trial=lambda settings, _: trials.append(settings))
+    assert [len(settings) for settings in trials] == [0, 1, 1, 2]
+    assert result == {"full": dict.fromkeys(names, alternate), "tail": dict.fromkeys(names, alternate)}
+    payload = {"schema": sweep.SCHEMA, "binding": {"ref": "a"}, "match": result,
+               "tested_batch": 0, "exact_rows": 16}
+    assert sweep.load_match(payload, {"ref": "a"}) == result
+    with pytest.raises(probe.pred.PredictStop, match="exact A5 dev reference"):
+        sweep.load_match(payload, {"ref": "b"})
+    with pytest.raises(probe.pred.PredictStop, match="usable config assignment"):
+        sweep.load_match({**payload, "match": None}, {"ref": "a"})
+
+
+def test_observe_tuning_keys_does_not_change_forward_arguments():
+    from r1.scripts.htcondor.trackp_p4 import p4_a5_kernel_sweep as sweep
+
+    class Tuner:
+        arg_names = ("x", "NB")
+        keys = ("NB",)
+
+        def run(self, x, *, NB):
+            return x, NB
+
+    tuner = Tuner()
+    kernel = sweep.Kernel(tuner, ())
+    data = np.zeros(2, dtype=np.float32)
+    with sweep.observe_keys({"kernel": kernel}) as seen:
+        assert tuner.run(data, NB=2)[1] == 2
+        assert seen == {"kernel": {'[2, "float32"]'}}
+    assert "run" not in vars(tuner)

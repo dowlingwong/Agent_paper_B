@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[4]
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
-from r1.scripts.htcondor.trackp_p4 import p4_predict_only as pred
+from r1.scripts.htcondor.trackp_p4 import p4_a5_kernel_sweep as sweep, p4_predict_only as pred
 
 RUN_ID = "trackp-p4-p2-a5-dev-diagnostics-20261208"
 SEAL = "docs/r1/reports/p4_phase2_exports_20261207/seal/SEAL_MANIFEST.sha256"
@@ -27,7 +27,7 @@ ALLOCATOR = "PYTORCH_CUDA_ALLOC_CONF"
 PHASE2_ALLOCATOR = "expandable_segments:True"
 
 
-def sealed_logits(pin, seal, *, phase2_root):
+def sealed_logits(pin, seal, *, phase2_root, expected=None):
     import numpy as np
 
     run, = pin["grid"]
@@ -40,6 +40,8 @@ def sealed_logits(pin, seal, *, phase2_root):
         pins[member] = digest
     if name not in pins:
         raise pred.PredictStop("selected dev logits are absent from the phase-2 seal")
+    if expected is not None and pins[name] != expected:
+        raise pred.PredictStop("reference logits SHA-256 differs from the selected phase-2 seal member")
     raw = pred.checked(pred.relative(phase2_root, name), pins[name])
     return np.load(io.BytesIO(raw), allow_pickle=False), pins[name]
 
@@ -127,6 +129,48 @@ def pin_kernel_configs(pins, *, autotuner_type, load_module=import_module):
     return selected
 
 
+def batch_slices(spec, size):
+    batches = range((size + pred.DEV_BATCH - 1) // pred.DEV_BATCH)
+    if spec is not None:
+        if not re.fullmatch(r"[0-9]+(?:,[0-9]+)*", spec):
+            raise pred.PredictStop("expected comma-separated development batch indices")
+        selected = [int(value) for value in spec.split(",")]
+        if selected != sorted(set(selected)) or any(index not in batches for index in selected):
+            raise pred.PredictStop("development batch indices must be unique, ordered and in range")
+        batches = selected
+    return [slice(i * pred.DEV_BATCH, min((i + 1) * pred.DEV_BATCH, size)) for i in batches]
+
+
+def kernel_sweep(out, kernels, binding, score, raw_reference):
+    from triton.compiler.errors import CompileTimeAssertionFailure
+    from triton.runtime.errors import OutOfResources
+
+    trials = 0
+    with (out / "sweep.jsonl").open("x", encoding="utf-8") as stream:
+        def trial(settings, metrics):
+            nonlocal trials
+            trials += 1
+            stream.write(json.dumps({"trial": trials, "overrides": settings, **metrics}, sort_keys=True) + "\n")
+            stream.flush()
+
+        def evaluate(assignment):
+            sweep.apply(kernels, assignment)
+            with sweep.observe_keys(kernels) as keys:
+                logits = score()
+            sweep.check_used(kernels, assignment)
+            metrics = summarize_logits(logits, raw_reference, len(raw_reference))
+            return logits, {**metrics, "autotune_keys": {name: sorted(values) for name, values in keys.items()}}
+
+        match = sweep.tune(kernels, evaluate, on_trial=trial,
+                           unavailable=(OutOfResources, CompileTimeAssertionFailure))
+    receipt = {"schema": sweep.SCHEMA, "binding": binding, "tested_batch": 0,
+               "exact_rows": pred.DEV_BATCH if match is not None else None, "trials": trials, "match": match}
+    pred.P4.write(out / "match.json", receipt)
+    return {"trials": trials, "matched": match is not None,
+            "match_sha256": pred.sha((out / "match.json").read_bytes()),
+            "trial_log_sha256": pred.sha((out / "sweep.jsonl").read_bytes())}
+
+
 def execute(args):
     assets, harness, uuid, allocator = check_environment(args)
 
@@ -152,12 +196,37 @@ def execute(args):
     if reference.keys() != ids or len(ids) != 371:
         raise pred.PredictStop("the probe requires all 371 selected Phase 2 dev rows")
     seal = pred.checked(ROOT / SEAL, SEAL_SHA256)
-    raw_reference, logits_sha = sealed_logits(pin, seal, phase2_root=pred.PHASE2_ROOT)
+    raw_reference, logits_sha = sealed_logits(pin, seal, phase2_root=pred.PHASE2_ROOT,
+                                              expected=args.reference_logits_sha256)
     summarize_logits(raw_reference, raw_reference, len(ids))
+    ordered = {pid: prompts[pid] for pid in sorted(ids)}
+    full_prompts = list(ordered.values())
+    batches = batch_slices(args.batches, len(full_prompts))
+    ordered_ids = list(ordered)
+    retained = {pid for batch in batches for pid in ordered_ids[batch]}
+    selected_prompts = {pid: prompt for pid, prompt in ordered.items() if pid in retained}
+    selected_rows = [row for row in rows if row["proposal_id"] in retained]
+    reference = {pid: vector for pid, vector in reference.items() if pid in retained}
+    dev_prompt_sha = pred.sha(pred.json_bytes({pid: pred.SD.prompt_to_dict(prompt)
+                                               for pid, prompt in ordered.items()}))
+    match_binding = {"arm": args.arm, "reference_logits_sha256": logits_sha,
+                     "projection_sha256": args.dev_prompts_sha256, "dev_prompt_sha256": dev_prompt_sha,
+                     "best_tree_sha256": selected["best_tree_sha256"],
+                     "temperature_sha256": selected["temperature_sha256"],
+                     "reference_predictions_sha256": reference_sha}
+    match, match_sha = None, None
+    if args.pin is not None:
+        path = pred.safe_path(args.pin)
+        if path.name != "match.json" or not path.resolve().is_relative_to((pred.PHASE2_ROOT / RUN_ID).resolve()):
+            raise pred.PredictStop("pin must be a match.json in the isolated dev diagnostic root")
+        raw = path.read_bytes()
+        match_sha = pred.sha(raw)
+        match = sweep.load_match(json.loads(raw), match_binding)
 
     probe_key = f"{args.arm}-{args.leg_id}"
     binding = {**authority, "run_id": RUN_ID, "freeze_arm": args.arm,
-               "leg_id": args.leg_id, "leg": args.leg}
+               "leg_id": args.leg_id, "leg": args.leg, "batches": args.batches,
+               "sweep": args.sweep, "pin_receipt_sha256": match_sha}
     with (
         pred.prediction_lease(config, uuid, probe_key, 1, binding, run_id=RUN_ID) as (out, lease),
         (out / "autotune.stdout").open("x", encoding="utf-8") as trace,
@@ -174,33 +243,63 @@ def execute(args):
             from triton.runtime.autotuner import Autotuner
 
             pinned = pin_kernel_configs(pins, autotuner_type=Autotuner)
-        ordered = {pid: prompts[pid] for pid in sorted(ids)}
         if args.leg == "phase2-path":
-            phase2_preamble(model, pin["arm"], list(ordered.values()), forward=sft.predict_logits)
+            phase2_preamble(model, pin["arm"], full_prompts, forward=sft.predict_logits)
             gpu_check(uuid)
         model.load(checkpoint)
+        if args.sweep or match is not None:
+            from triton.runtime.autotuner import Autotuner
+
+            kernels = sweep.discover(Autotuner)
+        if match is not None:
+            pinned_batches = {kind: sweep.resolve(kernels, config, exact=True) for kind, config in match.items()}
+
+        def score_batch(batch):
+            logits = sft.predict_logits(model, full_prompts[batch], batch_size=pred.DEV_BATCH)
+            gpu_check(uuid)
+            return logits
+
+        sweep_receipt = None
         passes = []
         first = None
-        for index in range(1, args.passes + 1):
-            logits = sft.predict_logits(model, list(ordered.values()), batch_size=pred.DEV_BATCH)
-            gpu = gpu_check(uuid)
-            metrics = summarize_logits(logits, raw_reference, len(ids))
-            probabilities = pred.predictions(rows, ordered, logits, temperature)["predictions"]
-            metrics.update(pred.compare_dev_replay(probabilities, reference, reference_sha, measure=True))
-            if first is None:
-                first = logits.copy()
-            metrics["against_first_pass"] = summarize_logits(logits, first, len(ids))
-            with (out / f"logits-{index}.npy").open("xb") as stream:
-                np.save(stream, logits, allow_pickle=False)
-            passes.append({"pass": index, "logits_sha256": pred.sha((out / f"logits-{index}.npy").read_bytes()),
-                           "gpu_isolation": gpu, **metrics})
+        if args.sweep:
+            sweep_receipt = kernel_sweep(out, kernels, match_binding, lambda: score_batch(batches[0]),
+                                         raw_reference[batches[0]])
+        else:
+            subset = np.concatenate([raw_reference[batch] for batch in batches])
+            for index in range(1, args.passes + 1):
+                if match is not None:
+                    pieces = []
+                    for batch in batches:
+                        assignment = pinned_batches["full" if batch.stop - batch.start == pred.DEV_BATCH else "tail"]
+                        sweep.apply(kernels, assignment)
+                        pieces.append(score_batch(batch))
+                        sweep.check_used(kernels, assignment)
+                    logits = np.concatenate(pieces)
+                else:
+                    logits = sft.predict_logits(model, list(selected_prompts.values()), batch_size=pred.DEV_BATCH)
+                gpu = gpu_check(uuid)
+                metrics = summarize_logits(logits, subset, len(retained))
+                probabilities = pred.predictions(selected_rows, selected_prompts, logits, temperature)["predictions"]
+                metrics.update(pred.compare_dev_replay(probabilities, reference, reference_sha, measure=True))
+                if first is None:
+                    first = logits.copy()
+                metrics["against_first_pass"] = summarize_logits(logits, first, len(retained))
+                with (out / f"logits-{index}.npy").open("xb") as stream:
+                    np.save(stream, logits, allow_pickle=False)
+                receipt = {"pass": index, "logits_sha256": pred.sha((out / f"logits-{index}.npy").read_bytes()),
+                           "gpu_isolation": gpu, **metrics}
+                if match is not None:
+                    pred.P4.write(out / f"pin-pass-{index}.json", receipt)
+                    if metrics["bit_identical_rows"] != len(ids) or metrics["max_abs_error"] != 0:
+                        raise pred.PredictStop("pinned full development replay differs from the sealed reference")
+                passes.append(receipt)
         for name, autotuner, config in pinned:
             if getattr(autotuner, "best_config", None) is not config:
                 raise pred.PredictStop(f"no forward used the pinned config: {name}")
     result = {"schema": "trackp_p4_a5_dev_logits_probe/v1", "authority": binding, "runtime": runtime,
               "reference_logits_sha256": logits_sha, "projection_sha256": args.dev_prompts_sha256,
-              "dev_prompt_sha256": pred.sha(pred.json_bytes({pid: pred.SD.prompt_to_dict(prompt)
-                                                          for pid, prompt in ordered.items()})),
+              "dev_prompt_sha256": dev_prompt_sha, "sweep": sweep_receipt,
               "environment": {ALLOCATOR: allocator, "TRITON_PRINT_AUTOTUNING": "1"},
               "autotune_stdout_sha256": pred.sha((out / "autotune.stdout").read_bytes()),
               "kernel_pins": pins, "kernel_pins_sha256": args.kernel_pins_sha256,
@@ -221,6 +320,11 @@ def main(argv=None):
     parser.add_argument("--harness", required=True, type=Path)
     parser.add_argument("--kernel-pins", type=Path)
     parser.add_argument("--kernel-pins-sha256")
+    parser.add_argument("--reference-logits-sha256")
+    parser.add_argument("--batches", help="comma-separated original dev batch indices")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sweep", choices=("one-at-a-time,pairs",))
+    mode.add_argument("--pin", type=Path)
     args = parser.parse_args(argv)
     try:
         if not sys.flags.isolated or not sys.dont_write_bytecode:
@@ -232,6 +336,16 @@ def main(argv=None):
         if args.kernel_pins is not None or args.kernel_pins_sha256 is not None:
             if args.kernel_pins is None or not pred.P4.SHA256.fullmatch(args.kernel_pins_sha256 or ""):
                 raise pred.PredictStop("kernel pins require an exact reviewed config SHA-256")
+        if args.reference_logits_sha256 is not None and not pred.P4.SHA256.fullmatch(args.reference_logits_sha256):
+            raise pred.PredictStop("expected the sealed dev logits SHA-256")
+        if args.sweep or args.pin is not None:
+            if (args.arm != "A5" or args.leg != "fresh" or args.kernel_pins is not None
+                    or args.reference_logits_sha256 is None):
+                raise pred.PredictStop("the sweep and pinned replay require the A5 fresh leg and sealed reference")
+        if args.sweep and (args.batches != "0" or args.passes != 1):
+            raise pred.PredictStop("the sweep scores original development batch 0 only")
+        if args.pin is not None and (args.batches is not None or args.passes != 2):
+            raise pred.PredictStop("the pinned replay requires two passes over the full dev roster")
         print(json.dumps(execute(args), sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         print(f"STOP: {exc}", file=sys.stderr)

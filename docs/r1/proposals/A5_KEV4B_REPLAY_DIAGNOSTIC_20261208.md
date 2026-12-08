@@ -50,3 +50,46 @@ loads the frozen best checkpoint and scores again. The comparator, checkpoint,
 temperature and 0.001 ceiling govern any later replay. A selected path must
 reproduce the bound Phase 2 outputs and be reviewed before remeasurement of
 all four full arms.
+
+## L1 and L2 after the CPU check
+
+Use these dev-only legs after the independent recheck of this checkout
+and the coordinator's admission. L0 must first confirm the three
+bit-exact rows are the tail batch 368–370. Compute checks the Ada lease
+and journals before submitting each fresh leg.
+
+```bash
+PY=/data1/zli538/paperb_p4_20261127/venv/bin/python
+ENTRY="$CODE/r1/scripts/htcondor/trackp_p4/p4_a5_replay_probe.py"
+export AR_HARNESS_ROOT HF_HOME="$ASSETS/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export TRITON_PRINT_AUTOTUNING=1
+unset PYTORCH_CUDA_ALLOC_CONF
+C0=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+DEVP=19deafd5535a5fafd365861ae44a85657c811c0aa746101cece72b66248c4dfc
+REF=10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be
+common=(--arm A5 --leg fresh --dev-prompts-sha256 "$DEVP" --reference-logits-sha256 "$REF" --assets "$ASSETS" --harness "$AR_HARNESS_ROOT")
+CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg-id "$L1_LEG_ID" --batches 0 --sweep one-at-a-time,pairs
+# Set SWEEP_MATCH to the exact match.json in the L1 attempt receipt directory.
+CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg-id "$L2_LEG_ID" --pin "$SWEEP_MATCH" --passes 2
+```
+
+Set `L1_LEG_ID` and `L2_LEG_ID` to fresh identifiers before running. L1
+uses the observed fresh-a settings for the 16-row batch as its control.
+It varies one of the six kernels in the observed trace at a time, then
+pairs changes that individually affect bits. Configs rejected by Triton
+for resource or compile-time assertion limits are recorded. The attempt
+writes `sweep.jsonl` with aggregate discrepancies and tuning keys and
+`match.json` with the first bit-exact assignment, if any. Report both
+digests. The tail assignment is the observed fresh-b control from the
+trace. The L1 result matches batch 0 only. [Triton 3.2 autotuner]
+
+L2 loads the exact frozen tree and dev projection in a fresh process.
+It validates the sweep receipt's reference, projection, ordered prompt,
+checkpoint and temperature digests, then applies the full and tail
+configs before their respective forwards. Both passes must match 371/371
+sealed rows and have zero calibrated probability difference. A mismatch
+keeps the existing replay STOP open. Publish aggregate results and the
+receipt hashes. The 0.001 production ceiling and original comparator
+remain in force. Any production pinning is a later reviewed change.
+
+[Triton 3.2 autotuner]: https://github.com/triton-lang/triton/blob/v3.2.0/python/triton/runtime/autotuner.py
