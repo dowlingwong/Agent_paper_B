@@ -127,15 +127,17 @@ def _point_artifacts(sums, instance):
             yield name
 
 
-def _chunk_files(seal, arm, node, repetition, manifest):
+def _chunk_files(seal, arm, node, repetition, manifest, *, stage="a", manifest_sha=MANIFEST_SHA):
     sums = _entries(seal)
     instances = [f"{node}__s{seed}" for seed in design.INSTANCE_SEEDS]
-    identity = {"stage": "a", "arm": arm, "node": node, "repetition": repetition}
+    identity = {"stage": stage, "arm": arm, "node": node, "repetition": repetition}
     required = ["chunk.json", "retry_ledger.json"]
     for instance in instances:
         _check(f"campaigns/{instance}/snapshots/final.json" in sums,
                f"{arm}/{instance}: no sealed final snapshot")
         required.extend(_point_artifacts(sums, instance))
+        if stage == "b":
+            required.extend(f"campaigns/{instance}/{name}" for name in ("summary.json", "events.jsonl"))
     for name in required:
         _check(name in sums, f"source seal has no {name}")
     document = json.loads(manifest)
@@ -153,15 +155,20 @@ def _chunk_files(seal, arm, node, repetition, manifest):
                       "campaign_manifest_sha256": sha256_json(campaign_manifest),
                       "gpu_model": document["campaign_model"]}
     launch = {**identity, "instance_seeds": list(design.INSTANCE_SEEDS),
-              "manifest": {"sha256": MANIFEST_SHA}}
+              "manifest": {"sha256": manifest_sha}}
     return sums, required, expected_chunk, launch
 
 
-def _chunk(root, arm, node, repetition, manifest, copy_to=None):
+def _chunk(root, arm, node, repetition, manifest, copy_to=None, *,
+           stage="a", run_id=RUN_ID, manifest_sha=MANIFEST_SHA, seal_pin=None):
     label = f"{arm}__{node}__r{repetition}"
     directory = _path(root, label)
     seal = _bytes(directory, SEAL)
-    sums, required, expected, launch = _chunk_files(seal, arm, node, repetition, manifest)
+    seal_sha = _sha(seal)
+    _check(seal_pin is None or seal_sha == seal_pin, f"{label}: seal differs from reviewed admission")
+    sums, required, expected, launch = _chunk_files(
+        seal, arm, node, repetition, manifest, stage=stage, manifest_sha=manifest_sha,
+    )
     selected = {}
     for relative in required:
         data = _bytes(directory, relative)
@@ -172,21 +179,27 @@ def _chunk(root, arm, node, repetition, manifest, copy_to=None):
            f"{label}: chunk differs from the signed complete roster or pins")
     launch["retry_ledger"] = json.loads(selected["retry_ledger.json"])
     ledger = check_retry_ledger(launch)
-    _check(ledger["run_id"] == RUN_ID and ledger["chunk"]["gpu_model"] == expected["gpu_model"],
+    _check(ledger["run_id"] == run_id and ledger["chunk"]["gpu_model"] == expected["gpu_model"],
            f"{label}: retry ledger belongs to another run or GPU model")
     cases = []
     for seed, instance in zip(design.INSTANCE_SEEDS, expected["instances"], strict=True):
         source = directory / "campaigns" / instance
         final = json.loads(selected[f"campaigns/{instance}/snapshots/final.json"])
-        case = Case("a", arm, node, repetition, instance, seed, source, final["w"])
+        case = Case(stage, arm, node, repetition, instance, seed, source, final["w"])
         _validate_case(case, selected)
+        if stage == "b":
+            summary = json.loads(selected[f"campaigns/{instance}/summary.json"])
+            _check(summary["worker_runs"] == case.worker_runs
+                   and summary["start_config_hash"] == config_sha256(final["start_config"])
+                   and summary["final_config_hash"] == final["config_sha256"]
+                   and summary["infra_attempts"] == len(ledger["attempts"]),
+                   f"{label}/{instance}: summary differs from the terminal snapshot or retry ledger")
         cases.append(case)
     if copy_to is not None:
         for relative, data in {**selected, SEAL: seal}.items():
             path = copy_to / label / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    seal_sha = _sha(seal)
     return cases, {f"{label}/{name}": sums[name] for name in selected} | {f"{label}/{SEAL}": seal_sha}
 
 
@@ -437,9 +450,9 @@ def _sample(out, phase, active):
         raise g6.AuditStop(f"co-tenancy breach: {message}")
 
 
-def _merge(out, parts):
+def _merge(out, parts, stage):
     for part in parts:
-        for record in part.glob("a/**/*.json"):
+        for record in part.glob(f"{stage}/**/*.json"):
             target = out / record.relative_to(part)
             target.parent.mkdir(parents=True, exist_ok=True)
             with record.open("rb") as source, target.open("xb") as destination:
@@ -508,7 +521,7 @@ def _run_groups(groups, out, scratch, sigmas, runtime, *, workers=WORKERS,
                     _check(cache.get(node, sha, seed) is None, "overlapping audit cache additions")
                     cache.put(node, sha, run)
                 parts.append(part)
-    _merge(out, parts)
+    _merge(out, parts, next(iter(groups), ("a",))[0])
     return len(parts)
 
 
