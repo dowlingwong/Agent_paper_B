@@ -64,3 +64,10 @@ FAILED ATTEMPTS
 
 CAPTURE MANIFEST
   delivery branch captures/SHA256SUMS: 50 entries, sha256sum -c OK
+
+HOST / POOL WATCH (04:46-04:47Z, read-only)
+  TASL-2  load 0.22, RTX 4090 353 MiB / 0 %, no tmux
+  TASL-7  load 0.23, RTX 4090 45 MiB / 0 %, no tmux
+  deepthought load 0.96/40, 465 GiB available, /work 786 G, /ceph 335 T
+  HTCondor: slot1@deepthought (2 GPUs) and slot1@deepthought2 (1 GPU) Unclaimed Start=false;
+            NEMO2 g4401 Claimed Start=false; Paper A 760193 held; no startable batch GPU
