@@ -765,3 +765,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:30:** merged smoke fix + review + STOP record → main `ee80538c` (suite same IDs). Dispatched in parallel: launch-commit review #2 on ee80538c (Claude) and the smoke rerun at ee80538c (Compute, ID …-c).
 
 **19:50:** launch-commit review 2 ACCEPTED @ ee80538c merged (sha256 8a342033). Note draft re-pointed (Local). Smoke rerun at ee80538c pending on Compute.
+
+**19:30 (real ~19:25):** restarted Compute without the idle check while it may have been reading smoke verdicts (my slip; remote jobs unaffected) → card note: reconcile the journal, no duplicate smoke.
