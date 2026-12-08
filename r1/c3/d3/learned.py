@@ -186,6 +186,30 @@ class FrozenA5Loader(TorchLoraLoader):
         return lambda logits: apply_temperature(logits.cpu().numpy(), temperature).tolist()
 
 
+def check_deployment_prior(deployment: dict, arm: str, prior: FrozenA3Prior | FrozenA5Pin) -> None:
+    """Match the loaded primary prior to the implementation fields of the deployment."""
+    if arm == "A3":
+        pins = deployment["a3"]
+        checkpoint, calibration = (pins[name]["sha256"] for name in ("checkpoint", "calibration"))
+        for digest in (checkpoint, calibration):
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise PinError("D.3b deployment A3 needs separate booster and calibration SHA-256 pins")
+        digest = hashlib.sha256(bytes.fromhex(checkpoint) + bytes.fromhex(calibration)).hexdigest()
+        _match(prior.digest, digest, "D.3b deployment A3 booster and calibration")
+    else:
+        pins = deployment["a5"]
+        expected = {
+            "adapter": pins["adapter_file_sha256"],
+            "head": pins["heads_file_sha256"],
+            "manifest": pins["best_manifest_sha256"],
+            "calibration": pins["calibration"]["sha256"],
+            "p4_arm_pin": pins["p4_arm_pin"]["sha256"],
+            "host_config": pins["host_config_sha256"],
+        }
+        for name, digest in expected.items():
+            _match(prior.files[name]["sha256"], digest, f"D.3b deployment A5 {name}")
+
+
 def preflight(argv: list[str]) -> int:
     """Bind staged artifacts and construct the G1 controller, without running a campaign."""
     import argparse
@@ -196,6 +220,8 @@ def preflight(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=preflight.__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--record", required=True, type=Path)
+    parser.add_argument("--deployment", type=Path, help="verify finalized deployment artifact bindings")
+    parser.add_argument("--deployment-sha256")
     parser.add_argument("--record-sha256", required=True)
     parser.add_argument("--artifacts", required=True, type=Path)
     parser.add_argument("--arm", required=True, choices=("A3", "A5"))
@@ -204,19 +230,36 @@ def preflight(argv: list[str]) -> int:
     parser.add_argument("--host-config", type=Path)
     parser.add_argument("--sidecar-url")
     args = parser.parse_args(argv)
+    if (args.deployment is None) != (args.deployment_sha256 is None):
+        parser.error("--deployment and --deployment-sha256 are required together")
     a5_fields = (args.base, args.host_config, args.sidecar_url)
     if (args.arm == "A5" and not all(a5_fields)) or (args.arm == "A3" and any(a5_fields)):
         parser.error("--base, --host-config and --sidecar-url are required together for A5 only")
     try:
         refuse_sealed(args.manifest)
+        arms_freeze.refuse_input_path(args.manifest)
         manifest = adapter.load_manifest(args.manifest)
         if manifest.stage != "b" or args.arm not in manifest.arms:
             raise PinError("expected a D.3b manifest declaring this arm")
+        deployment = None
+        if args.deployment is not None:
+            refuse_sealed(args.deployment)
+            arms_freeze.refuse_input_path(args.deployment)
+            data = args.deployment.read_bytes()
+            _match(hashlib.sha256(data).hexdigest(), args.deployment_sha256, "D.3b deployment")
+            deployment = json.loads(data)
+            _match(args.record_sha256, deployment["arms_frozen_sha256"], "D.3b deployment freeze")
+            _match(sha256_file(args.manifest), deployment["campaign_manifest"]["sha256"],
+                   "D.3b deployment campaign manifest")
+            if deployment.get("a6_entered") is not False or tuple(manifest.arms) != ("A3", "A5"):
+                raise PinError("this D.3b deployment is the two-arm A3/A5 stage")
         paths = (args.record, args.record_sha256, args.artifacts)
         if args.arm == "A3":
             prior = load_a3(*paths)
         else:
             prior = bind_a5(*paths, base=args.base, host_config=args.host_config)
+        if deployment is not None:
+            check_deployment_prior(deployment, args.arm, prior)
         constants = adapter.load_constants(manifest)
         node = adapter.load_registered_node(args.node, repo_root=adapter.HARNESS)
         ctx = adapter.node_context(args.node, adapter.HARNESS / "nodes" / args.node, node, constants)
