@@ -1,0 +1,26 @@
+{
+ "chunk_start_utc": "2026-12-08T21:31:08Z",
+ "driver": "545.23.08",
+ "environment_freeze": {},
+ "gpu_uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+ "host": "ucrtasl",
+ "host_class": null,
+ "lease": true,
+ "lease_kind": "lease",
+ "lease_path": "/data1/zli538/r1_locks/gpu5.lock",
+ "memory_check": "pass",
+ "memory_free": 48427,
+ "memory_total": 49140,
+ "model": "NVIDIA RTX 6000 Ada Generation",
+ "other_processes_end": null,
+ "other_processes_start": {
+  "count": 0,
+  "unknown_memory_count": 0,
+  "used_memory_mib": 0
+ },
+ "proposer_model": "gemma4_31b",
+ "request": null,
+ "required_memory_mib": 22000,
+ "schema": "r1_d3_observed/v1",
+ "scope": "systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0"
+}

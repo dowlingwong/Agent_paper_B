@@ -1,0 +1,11 @@
+b369a4412b2647a0e6ab8e979e8ff0c13331a676d16aa3bc048c8b71c45540c0  ./driver.log
+b1b70d6a0ecbfdbd6173f1d7b12228d617863065e71dec2a5da4749fbbd17e76  ./logs/preflight-attempt-1/STOP.json
+bf86b911a836961c22c208a58c16dab845c7cc52fa584fd37fdcacced9e3167f  ./logs/preflight-authority.txt
+44bea51fa282f03e5c655f6a75ef574be65bf4f3883cf4611912462858c51040  ./logs/preflight-launch.txt
+7e12632c87a9e0592bc495327d5ebb2c49b696dd8eaee154305bab26610c5d6f  ./logs/rehash-stage.txt
+f4c4f846f33e847830f91169c62ae8e1423c45ef2328b80a095a407de3438ba1  ./logs/rehash-static.txt
+212f32703b574ec2719abcf5f03a7aa7e850c6b7fb684e08f2118ecc09993c10  ./logs/test-d3-analysis.txt
+e00ce1a9cbe764bbcc0b5c606ae3b2f28ec05641823640af0d414bdcbcc2bb1e  ./logs/verify-namespaces.txt
+fcb7d6bad25a6b6fc3a66a6fbd573d87ed3dd4e8ce4ba5dc66b78022986d1dfc  ./preflight-authority.json
+1c94fdf2ee7bdcdb88122be162fde6557a4519c40b2542810eb731b9101e0639  ./preflight-launch.json
+bad621554a747097aea008ba0464ed896b9a2fa29783e87b0fc4d448419bc003  ./STOP.json

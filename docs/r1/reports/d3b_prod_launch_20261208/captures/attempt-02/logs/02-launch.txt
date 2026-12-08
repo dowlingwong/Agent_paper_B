@@ -1,0 +1,1 @@
+{"arm": "A5", "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589", "node": "digits_mlp", "out": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02/status/02-A5-digits_mlp-launch.json", "sha256": "e3c0851afa6a8266862f59eba2d5457e52c76431f6db0a97940e3eeeae1ed5ce"}

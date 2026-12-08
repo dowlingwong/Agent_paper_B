@@ -1,0 +1,30 @@
+2026-12-08T21:36:51Z preflight_start host=ucrtasl user=zli538 job_pid=942052 gpu_env=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:36:52Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=fec06921da345e3e9d134838a31018bba1e38655
+2026-12-08T21:36:52Z authority_files_pass
+2026-12-08T21:36:57Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:37:01Z authority_preflight_pass
+2026-12-08T21:37:02Z verify_namespaces_pass
+2026-12-08T21:37:07Z frozen_analysis_suite_pass
+2026-12-08T21:37:07Z preflight_only_done
+2026-12-08T21:37:26Z preflight_start host=ucrtasl user=zli538 job_pid=946998 gpu_env=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:37:26Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=fec06921da345e3e9d134838a31018bba1e38655
+2026-12-08T21:37:26Z authority_files_pass
+2026-12-08T21:37:31Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:37:35Z authority_preflight_pass
+2026-12-08T21:37:35Z verify_namespaces_pass
+2026-12-08T21:37:40Z frozen_analysis_suite_pass
+2026-12-08T21:37:40Z run_start run_id=d3b-prod-20261208-a gpu_uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:37:41Z card_admitted index=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589 lease=/data1/zli538/r1_locks/gpu7.lock
+2026-12-08T21:37:41Z chunk_start tag=01 arm=A3 node=digits_mlp card=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:38:02Z proposer_ready tag=01 pid=947967
+2026-12-08T22:11:06Z chunk_end tag=01 arm=A3 node=digits_mlp rc=0 held_device_hours=0.55677 total_held_device_hours=0.55677
+2026-12-08T22:11:06Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02/chunks/01-A3-digits_mlp sha256=6d0d6a16d779aa84ed0ce76d2d4b5f324ed6a258e542bc6bf34ceac8ae2e0be5
+2026-12-08T22:11:08Z card_released index=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T22:11:10Z card_admitted index=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589 lease=/data1/zli538/r1_locks/gpu7.lock
+2026-12-08T22:11:10Z chunk_start tag=02 arm=A5 node=digits_mlp card=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T22:12:03Z proposer_ready tag=02 pid=1160401
+2026-12-08T22:13:02Z sidecar_ready tag=02 pid=1163933 digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+2026-12-08T22:13:30Z chunk_end tag=02 arm=A5 node=digits_mlp rc=2 held_device_hours=0.039002 total_held_device_hours=0.595772
+2026-12-08T22:13:30Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02/chunks/02-A5-digits_mlp sha256=60818f549d95d2072d0e1caef5a9f6686008abc2d9c3e68309506d0758704812
+2026-12-08T22:14:32Z STOP code=90 detail=chunk 02 (A5/digits_mlp) failed rc=2
+2026-12-08T22:14:32Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02 sha256=78f79fbeed6387bd9a75fe570a77c381dfd63bd2e66aadbf38d2d2b81de6bc73

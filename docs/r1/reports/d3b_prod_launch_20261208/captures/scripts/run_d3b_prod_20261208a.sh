@@ -13,8 +13,15 @@ set -uo pipefail
 
 R=/data1/zli538/paperb_d3b_prod_20261208
 CODE=$R/code
-RUN=${D3B_RUN_ROOT:-$R/run-20261208a}
-ATTEMPT=${D3B_ATTEMPT:-a01}
+# Attempt 03 fix (review R3): require explicit fresh paths and refuse a sealed root.
+: "${D3B_RUN_ROOT:?D3B_RUN_ROOT must name a fresh attempt directory}"
+: "${D3B_ATTEMPT:?D3B_ATTEMPT must name a fresh attempt id (e.g. a03)}"
+RUN=$D3B_RUN_ROOT
+ATTEMPT=$D3B_ATTEMPT
+if [ -e "$RUN/STOP.json" ] || [ -e "$RUN/SHA256SUMS" ] || [ -e "$RUN/DONE" ] || [ -e "$RUN/PREFLIGHT_ONLY_DONE" ]; then
+  echo "STOP: refusing an existing or sealed run root $RUN" >&2
+  exit 77
+fi
 AUTH=$R/auth
 CHUNKS=$RUN/chunks
 LOGS=$RUN/logs
@@ -30,6 +37,7 @@ HARNESS=/data1/zli538/paperb_d3a_20261129/repo/harness
 ART=/data1/zli538/paperb_arms_frozen_20261208/artefacts
 STAGING=/data1/zli538/paperb_arms_frozen_20261208/staging-20261208a
 BASE=/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base
+HFA=/data1/zli538/paperb_p4_phase2_20261206/assets/hf
 HOSTCONFIG=$CODE/r1/scripts/configs/trackp_ada_v1.json
 MANIFEST=$CODE/docs/r1/proposals/d3b_launch_prep_20261208/campaign_manifest.draft.json
 RECORD=$CODE/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md
@@ -55,6 +63,9 @@ fi
 exec 8>"$CPU_LEASE"
 flock -n 8 || { status "STOP: cpu lease busy $CPU_LEASE"; exit 75; }
 export PYTHONPATH="$SHIM:$OVL"
+# Attempt 03 fix: the six tokenizer snapshots live in the P.4 HF cache; the
+# campaign workers' pool_tokenizers(local_files_only=True) reads HF_HOME.
+export HF_HOME="$HFA"
 export AR_HARNESS_ROOT="$HARNESS"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
 unset OMP_NUM_THREADS MKL_NUM_THREADS OPENBLAS_NUM_THREADS NUMEXPR_NUM_THREADS
@@ -222,7 +233,9 @@ PY
 [ "${#ROWS[@]}" -eq 14 ] || stop 76 "roster does not have 14 rows"
 
 N=0
-TOTAL_HELD=0
+# Every held lease of this run counts (signed note): attempt 01 0.0203 h +
+# attempt 02 usage.json 0.595772 h. Attempt 03 starts from that prior total.
+TOTAL_HELD=${D3B_PRIOR_HELD:-0.616072}
 for row in "${ROWS[@]}"; do
   N=$((N+1))
   TAG=$(printf '%02d' "$N")

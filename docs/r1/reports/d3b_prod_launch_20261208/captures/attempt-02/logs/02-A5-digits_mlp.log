@@ -1,0 +1,3 @@
+Running scope as unit: run-rfa840ad299e24094808c2d5865beb897.scope
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+STOP: Cannot find an appropriate cached snapshot folder for the specified revision on the local disk and outgoing traffic has been disabled. To enable repo look-ups and downloads online, pass 'local_files_only=False' as input.
