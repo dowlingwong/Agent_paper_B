@@ -125,3 +125,11 @@ signed_by: <author quote, date>
 and the PLAN §10 row `| R1-P4-PHASE2-A5-PREDICT-ONLY | Use the signed P.4 phase-2 A5 predict-only authorization `docs/r1/authorizations/trackp_p4_predict_only_20261208.md` (sha256 `<signed-note-sha256>`). |`
 - Recommended — Proposed reply (NOT yet given by the author): `签 A5 预测：按审阅包批准 13 个臂的冻结预测（code 12789891，容差 0.0001，报告线 12 卡时）+ 推 main`
 - Alternative — Proposed reply (NOT yet given by the author): `A5 预测暂缓：先修订`
+
+### A4 (preregistered self-control arm) — missing from the arms-frozen record (8 Dec; on the D.3b critical path)
+A4 = Track X pick (gemma4_31b, thinking off), zero-shot, isotonic-calibrated (R1-BX-D9); kept by R1-ARMS-DECISIONS / R1-SUBMISSION-CUTS;
+never produced (no code, note or run). D.3b's code reads only A3/A5, but rev 7 §6 / R1-D3B-UNCONDITIONAL require the single arms-frozen
+record, which is immutable once committed; omitting A4 needs an author row. Analysis: `docs/r1/reviews/A4_FREEZE_BLOCKER_ANALYSIS_20261208.md`.
+- Recommended (B, staged freeze) — Proposed reply (NOT yet given by the author): `A4：选分阶段冻结——本次 arms-frozen 记录只冻结 A3 与 A5 全族供 D.3b 使用；A4 另起修正案与授权，在任何 test 标签或评估值发布前以补充记录单独冻结，test 发布行同时绑定两份记录；届时未冻结则按遗漏披露、不得事后补入`
+- Alternative (C, cut) — Proposed reply (NOT yet given by the author): `A4：本版删去，新增作者行修正 PRE-SECONDARY A / ARMS-SECONDARY / R1-SUBMISSION-CUTS，论文按偏离披露`
+- Alternative (A, produce first) — Proposed reply (NOT yet given by the author): `A4：冻结前按原预注册产出，D.3b 顺延约 2–4 天`
