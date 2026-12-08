@@ -230,11 +230,13 @@ Check exact D.3a family reproduction before accepting the report.
 ## Freeze assembly
 
 [Freeze inputs](freeze_inputs.draft.json) preassemble the ten A3 entries,
-13 A5 pin/PRE-SELECT records, and the A0/A1/A2 constants inputs. The A5 path for
-each forecast is a proposed staging name. Fill the actual reviewed and
-published predicting commit and the sealed prediction hash when admitted.
-After the primary A5 dev replay STOP, these fields stay pending. Apply the
-four recorded development prompt digest checks before rendering the freeze.
+13 A5 pin/PRE-SELECT records, and the A0/A1/A2 constants inputs. The draft
+uses the predictive caller and input manifest from the signed A5 reissue B
+note (`R1-P4-PHASE2-A5-PREDICT-ONLY-B`).
+Bind the sealed production prediction digests at the staging paths and
+apply the four development prompt digest checks before rendering. See
+the [assembly package](../arms_frozen_assembly_20261208/README.md) for the
+receipt, bin-logit and strict host checks.
 
 Use the mainline runbook II.2b `postfreeze-fields` with the
 `a1_a2_constants.json` and signed rev 7 constants named here. The seven
@@ -244,11 +246,13 @@ The constants fitter digest is
 `ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef`
 and the checker digest is
 `2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd`.
-Require the committed final amendment hash. Carry the remaining runbook II.3
-provenance and disclosures from the published receipts. Confirm A4's
-reviewed artifact or the author's scope disposition under ARMS-SECONDARY A.
-The available pins cover A3 and the A5 family. The coordinator renders
-and checks the exact full freeze, then publishes before the official
-smoke. Test/evaluation reads and the D.3b launch require their own authorities.
+Replace the draft amendment digest with the committed final hash after
+A§13 freezes. Carry the remaining runbook II.3 provenance and disclosures
+from the published receipts. R1-A4-STAGED-FREEZE sets ARMS-SECONDARY for
+this A3 and full A5-family freeze. The coordinator publishes the exact
+reviewed freeze before the official smoke. A4 follows a separate amendment,
+authorization and supplementary record before any test-label or
+evaluation-value release, subject to the omission rule in PLAN. Test and
+evaluation reads and the D.3b launch require their own authorities.
 
 [smoke]: ../D3B_SAME_JOB_SMOKE_SPEC_20261130.md
