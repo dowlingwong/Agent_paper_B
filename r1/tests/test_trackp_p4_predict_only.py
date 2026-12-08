@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -125,6 +126,7 @@ def test_published_authorization_refuses_drafts_and_later_test_release(tmp_path)
         note.write_text(f"approved: {approved}\nrun_id: {pred.RUN_ID}\ncode_commit: {code}\n"
                         f"inputs_manifest_sha256: {'f' * 64}\nreporting_threshold_held_device_hours: 12\n"
                         "scope: gate-source proposal features only; freeze before test label release\n"
+                        "dev_replay_tolerance: 0.001\n"
                         "signed_by: Synthetic\n")
         digest = pred.sha(note.read_bytes())
         plan.write_text(stage + f"| {pred.ROW} | Use the signed P.4 phase-2 A5 predict-only authorization "
@@ -266,15 +268,20 @@ def test_qwen_uses_one_forward_for_primary_and_native_logits():
             return torch.stack([ids, ids * 2], dim=1).float()
 
         def forward(self, prompts, return_state):
-            assert return_state and len(prompts) == 1 and not torch.is_grad_enabled()
+            assert return_state and not torch.is_grad_enabled()
             self.calls += 1
-            return {"belief_logits": torch.zeros((1, 12)), "state": torch.tensor([[2.0, prompts[0]]])}
+            return {"belief_logits": torch.zeros((len(prompts), 12)),
+                    "state": torch.tensor([[2.0, prompt] for prompt in prompts])}
 
     model = Qwen()
     primary, native = pred.qwen_logits(model, {"first": 3.0, "second": 5.0})
-    assert model.calls == 2
+    assert model.calls == 1
     assert primary.tolist() == [[0.0] * 12] * 2
     assert native == {"first": [8.0 * i for i in range(12)], "second": [12.0 * i for i in range(12)]}
+    prompts, _, _ = pred.score_in_order(model, {"later": 3.0, "another": 5.0, "inert": 0.0},
+                                        {"later", "inert"}, qwen=True)
+    assert list(prompts) == ["inert", "later", "another"]
+    assert model.calls == 3
 
 
 def test_attempt_admission_receipts_and_one_verified_card_loss_retry(tmp_path, monkeypatch):
@@ -328,3 +335,90 @@ def test_attempt_admission_receipts_and_one_verified_card_loss_retry(tmp_path, m
     assert json.loads((out / "lease-receipt.json").read_bytes())["stop"] is None
     with pytest.raises(pred.PredictStop, match="already exists"), lease(2):
         pytest.fail("retry should have refused the prior directory")
+
+
+
+def test_dev_projection_carries_only_primary_dev_prompts(tmp_path):
+    from r1.c3.train import p4_phase2
+
+    prompt = pred.SD.prompt_to_dict(types.DecisionPrompt(state="synthetic", proposal="synthetic"))
+    instance = {"dev": "digits_mlp__s100", "train": "digits_mlp__s101", "test": "digits_mlp__s102"}
+    assign = {name: {"split": split, "node": "digits_mlp"} for split, name in instance.items()}
+    source = "c3_20261121T013137Z_none"
+    pid = f"{source}:{instance['dev']}:t001"
+    data = tmp_path / "out/full/pooled/data"
+    data.mkdir(parents=True)
+    original_rows = [{"proposal_id": pid if split == "val" else f"{source}:{instance['train']}:t002",
+                      "tier": "T0", "node": "digits_mlp", "corpus": "sweep2", "split": split,
+                      "label_kind": "rule_noop", "prompt": prompt, "y": [1.0] + [0.0] * 11}
+                     for split in ("val", "train")]
+    data_rows = "".join(json.dumps(row) + chr(10) for row in original_rows).encode()
+    (data / "rows.jsonl").write_bytes(data_rows)
+    manifest = pred.json_bytes({"rows_sha256": pred.sha(data_rows), "label_status": p4_phase2.PHASE2_LABEL,
+                                "counts": {"val": 1}, "phase2": {"paper_commit": pred.P4.CALLER,
+                                "fold": "full", "variant": "pooled",
+                                "predup_primary_sha256": pred.sha(pid.encode())}})
+    (data / "sft_data.json").write_bytes(manifest)
+    pin = {"freeze_arm": "A5", "variant": "pooled", "grid": [{"data_sha256": pred.sha(manifest),
+           "run_dir": "out/full/pooled/kev/attempt-01"}]}
+    projected = pred.stage_dev_prompts(tmp_path, pin, assign)
+    projection = tmp_path / "dev-only.json"
+    raw = pred.json_bytes(projected)
+    projection.write_bytes(raw)
+    prompts, rows, ids = pred.load_dev_prompts(projection, pred.sha(raw), pin, assign)
+    assert list(prompts) == [pid] and ids == {pid}
+    assert rows == [{"proposal_id": pid, "prompt": json.loads(json.dumps(prompt)), "noop": True}]
+    rows[0]["proposal_id"] = f"{source}:{instance['test']}:t001"
+    with pytest.raises(pred.PredictStop, match="development rows"):
+        pred.dev_proposal_ids({"rows": rows}, assign)
+    with pytest.raises(pred.PredictStop, match="SHA-256"):
+        pred.load_dev_prompts(projection, "0" * 64, pin, assign)
+    with pytest.raises(ValueError):
+        pred.load_dev_prompts(tmp_path / "test" / "prompts.json", pred.sha(raw), pin, assign)
+
+
+def test_dev_source_gate_and_production_approval_are_distinct(monkeypatch):
+    real_git = pred.P4.git
+    monkeypatch.setattr(pred.P4, "git", lambda root, *args: b"" if args[0] == "status" else real_git(root, *args))
+    authority = pred.dev_scope(pred.ROOT, "5766d5a092d496942997fb497d95d43d95ac63ba")
+    assert authority["scope"] == "released development engineering only"
+    assert authority["run_id"] == pred.DEV_RUN
+    assert authority["phase2_note_sha256"] == pred.PHASE2_NOTE_SHA
+
+
+def test_infrastructure_retry_refuses_prior_prediction_output(tmp_path):
+    (tmp_path / "attempt-01").mkdir()
+    (tmp_path / "attempt-01/predictions.json").touch()
+    with pytest.raises(pred.PredictStop, match="prediction output"):
+        pred.check_attempt(tmp_path, 2, {"code_commit": "fixture"}, "A5")
+
+
+def test_verify_pin_refuses_missing_and_changed_checkpoint_tree(tmp_path):
+    grid = {"run_dir": "cell/attempt-01", "best_tree_sha256": "0" * 64}
+    pin = {"grid": [grid]}
+    with pytest.raises(pred.PredictStop, match="checkpoint tree is missing"):
+        pred.verify_pin(tmp_path, tmp_path, pin, {}, tmp_path)
+    checkpoint = tmp_path / grid["run_dir"] / "stage_s/best"
+    checkpoint.mkdir(parents=True)
+    (checkpoint / "manifest.json").write_text("{}")
+    with pytest.raises(pred.PredictStop, match="differs from the frozen pin"):
+        pred.verify_pin(tmp_path, tmp_path, pin, {}, tmp_path)
+    grid["best_tree_sha256"] = pred.AF.tree_sha256(checkpoint)
+    grid["best_manifest"] = {"sha256": "1" * 64}
+    with pytest.raises(pred.PredictStop, match="SHA-256 differs"):
+        pred.verify_pin(tmp_path, tmp_path, pin, {}, tmp_path)
+
+
+
+def test_engineering_cli_refuses_replay_root_before_any_data_access(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(pred.sys, "flags", SimpleNamespace(isolated=True))
+    monkeypatch.setattr(pred.sys, "dont_write_bytecode", True)
+
+    def publication_should_not_be_read():
+        pytest.fail("the CLI must refuse before opening the publication")
+
+    monkeypatch.setattr(pred, "published_main", publication_should_not_be_read)
+    args = ["predict", "--arm", "A5", "--attempt", "1", "--assets", str(tmp_path),
+            "--harness", str(tmp_path), "--dev-replay-only", "--dev-prompts-sha256", "0" * 64]
+    assert pred.main([*args, "--replay-root", str(tmp_path / "test")]) == 2
+    assert "staged dev projection digest" in capsys.readouterr().err

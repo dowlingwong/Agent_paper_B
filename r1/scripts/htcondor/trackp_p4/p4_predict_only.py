@@ -43,11 +43,18 @@ FOLDS.update({f"A5@loso:{suite}": {n for n in T1_NODES if p3_split.T1_SUITES[n] 
 ARMS = FULL | FOLDS.keys()
 PREDICTIONS_SCHEMA = "r1_c3_arm_predictions/v1"
 DEV_REPLAY_ATOL = 1e-3
+DEV_BATCH = 16
+DEV_RUN = "trackp-p4-p2-a5-dev-replay-20261208"
+PHASE2_NOTE = "docs/r1/authorizations/trackp_p4_phase2_20261206.md"
+PHASE2_NOTE_SHA = "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409"
+DEV_PROJECTION_SCHEMA = "trackp_p4_dev_prompt_projection/v1"
+# Sweep 2's published precondition-2 index supplies the tag used by sweep_sources.
+DEV_GATE_SOURCES = {f"c3_20261121T013137Z_{mode}" for mode in B.T0_MODES} | {"g5.history"}
 QWEN_ARMS = {"A5-qwen3.5-0.8b-base", "A5-qwen3.5-4b-base"}
 INFERENCE_PATHS = (
-    "r1/c3/arms_freeze.py", "r1/c3/dataset.py", "r1/c3/features.py",
+    "r1/c3/arms.py", "r1/c3/arms_freeze.py", "r1/c3/dataset.py", "r1/c3/features.py",
     "r1/c3/gate_input_builder.py", "r1/c3/labels.py",
-    "r1/c3/train/model.py", "r1/c3/train/registry.yaml", "r1/c3/train/run.py",
+    "r1/c3/train/metrics.py", "r1/c3/train/model.py", "r1/c3/train/registry.yaml", "r1/c3/train/run.py",
     "r1/c3/train/serialize.py", "r1/c3/train/serialize_t1.py", "r1/c3/train/sft.py",
     "r1/c3/train/sft_data.py", "r1/c3/train/types.py", "r1/scripts/configs/trackp_ada_v1.json",
     "r1/scripts/trackp.py",
@@ -119,16 +126,43 @@ def binding(root: Path, published: str) -> dict:
             or not P4.SHA256.fullmatch(note.get("inputs_manifest_sha256", ""))
             or note.get("scope") != "gate-source proposal features only; freeze before test label release"):
         raise PredictStop("signed note does not authorize this clean checkout and feature-only run")
+    tolerance = float(note.get("dev_replay_tolerance", "nan"))
+    if not 0 < tolerance <= DEV_REPLAY_ATOL:
+        raise PredictStop("signed development replay tolerance is missing or above the reviewed ceiling")
     P4.git(root, "merge-base", "--is-ancestor", head, published)
-    return {"code_commit": head, "published_main": published, "note_sha256": match[1],
+    return {"dev_replay_tolerance": tolerance, "code_commit": head, "published_main": published, "note_sha256": match[1],
             "inputs_sha256": note["inputs_manifest_sha256"], "run_id": RUN_ID,
             "reporting_threshold_held_device_hours": 12}
 
 
-def authorize() -> dict:
+def published_main() -> str:
     P4.git(ROOT, "fetch", "--no-tags", "--no-recurse-submodules", ORIGIN, "refs/heads/main")
-    published = P4.git(ROOT, "rev-parse", "FETCH_HEAD").decode().strip()
-    return binding(ROOT, published)
+    return P4.git(ROOT, "rev-parse", "FETCH_HEAD").decode().strip()
+
+
+def authorize() -> dict:
+    return binding(ROOT, published_main())
+
+
+def dev_scope(root: Path, published: str) -> dict:
+    """Verify provenance of the released phase-2 dev source for this engineering check."""
+    decisions = release.author_rows(P4.git(root, "show", f"{published}:docs/r1/PLAN.md").decode())
+    phase2_row = f"Use the signed P.4 phase-2 authorization `{PHASE2_NOTE}` (sha256 `{PHASE2_NOTE_SHA}`)."
+    if [value for key, value in decisions if key == "R1-P4-PHASE2-A5-LAUNCH"] != [phase2_row]:
+        raise PredictStop("published PLAN does not bind the released phase-2 source")
+    test_rows = {release.ROWS[tier, "test"] for tier in ("T0", "T1")}
+    if test_rows.intersection(key for key, _ in decisions):
+        raise PredictStop("a test release decision is already published")
+    raw = P4.git(root, "show", f"{published}:{PHASE2_NOTE}")
+    note = _key_block(raw.decode())
+    if (sha(raw) != PHASE2_NOTE_SHA or note.get("approved") != "true"
+            or note.get("paper_commit") != P4.CALLER or note.get("run_id") != P4.RUN_ID
+            or P4.git(root, "status", "--porcelain", "--untracked-files=no")):
+        raise PredictStop("development source provenance or the engineering checkout differs")
+    inputs_sha = sha((root / INPUTS).read_bytes())
+    return {"code_commit": P4.git(root, "rev-parse", "HEAD").decode().strip(),
+            "published_main": published, "inputs_sha256": inputs_sha, "run_id": DEV_RUN,
+            "phase2_note_sha256": PHASE2_NOTE_SHA, "scope": "released development engineering only"}
 
 
 def verify_inference_code(root: Path) -> None:
@@ -242,10 +276,11 @@ def t0_prompts(root: Path, source: dict, wanted: set[str], tokens: dict) -> tupl
     return {key: value for key, value in prompts.items() if key in wanted}, sha(json_bytes(fingerprints))
 
 
-def prompts_for(rows, t0, t1, build, source, root, tokens):
+def prompts_for(rows, t0, t1, build, source, root, tokens, dev_ids=()):
     from r1.c3.train import serialize_t1
 
-    required = {row["proposal_id"]: row for row in rows if not AF.is_noop(row)}
+    required = {row["proposal_id"]: row for row in rows
+                if row["proposal_id"] in dev_ids or not AF.is_noop(row)}
     want_t0 = {row["proposal_id"] for row in t0 if row["proposal_id"] in required}
     want_t1 = required.keys() - want_t0
     prompts, replay_sha = t0_prompts(root, source, want_t0, tokens)
@@ -254,7 +289,7 @@ def prompts_for(rows, t0, t1, build, source, root, tokens):
     if want_t1:
         prompts.update(serialize_t1.table_prompts(t1, build, budget_w=20, tokenizers=tokens, wanted=want_t1))
     if prompts.keys() != required.keys():
-        raise PredictStop("one or more non-no-op gate proposals could not be rendered")
+        raise PredictStop("one or more required gate proposals could not be rendered")
     for key, (_, features) in prompts.items():
         if features_hash(features) != features_hash(required[key]["features"]):
             raise PredictStop("a replayed prompt feature vector differs from the pinned proposal table")
@@ -367,7 +402,8 @@ def read_dev_reference(pin: dict, dev_ids: set[str]) -> tuple[dict, str]:
     return vectors, digest
 
 
-def compare_dev_replay(predicted: dict, reference: dict, digest: str) -> dict:
+def compare_dev_replay(predicted: dict, reference: dict, digest: str, tolerance: float = DEV_REPLAY_ATOL,
+                       *, measure: bool = False) -> dict:
     import numpy as np
 
     if not reference.keys() <= predicted.keys():
@@ -378,30 +414,105 @@ def compare_dev_replay(predicted: dict, reference: dict, digest: str) -> dict:
         raise PredictStop("invalid probability vector in pinned development predictions")
     replay = np.asarray([predicted[pid] for pid in reference], dtype=np.float64)
     max_error = float(np.abs(dev - replay).max())
-    if max_error > DEV_REPLAY_ATOL:
-        raise PredictStop(f"development replay exceeded {DEV_REPLAY_ATOL:g} (max |delta p| {max_error:.6g})")
+    if max_error > tolerance and not measure:
+        raise PredictStop(f"development replay exceeded {tolerance:g} (max |delta p| {max_error:.6g})")
     return {"phase2_predictions_sha256": digest, "n_compared": len(reference),
-            "max_abs_error": max_error, "absolute_tolerance": DEV_REPLAY_ATOL}
+            "max_abs_error": max_error, "absolute_tolerance": tolerance}
+
+
+def dev_proposal_ids(payload: dict, assign: dict) -> set[str]:
+    proposal_ids = set()
+    for row in payload["rows"]:
+        pid = row["proposal_id"]
+        fields = pid.split(":")
+        if (row.keys() != {"proposal_id", "prompt", "noop"} or len(fields) != 3
+                or fields[0] not in DEV_GATE_SOURCES
+                or assign.get(fields[1], {}).get("split") != "dev"
+                or type(row["noop"]) is not bool or not re.fullmatch(r"t[0-9]{3}", fields[2])
+                or pid in proposal_ids):
+            raise PredictStop("engineering projection is limited to unique gate-source development rows")
+        proposal_ids.add(pid)
+    require_feature_records(payload["rows"])
+    if not proposal_ids or [row["proposal_id"] for row in payload["rows"]] != sorted(proposal_ids):
+        raise PredictStop("engineering projection is empty or not in phase-2 proposal order")
+    return proposal_ids
+
+
+def stage_dev_prompts(root: Path, pin: dict, assign: dict) -> dict:
+    """Separate data-host staging from the GPU measurement's feature-only inputs."""
+    from r1.c3.train import p4_phase2
+
+    grid, = pin["grid"]
+    data = relative(root, grid["run_dir"]).parents[1] / "data"
+    manifest = json.loads(checked(data / "sft_data.json", grid["data_sha256"]))
+    phase = manifest["phase2"]
+    if (manifest["label_status"] != p4_phase2.PHASE2_LABEL or phase["fold"] != "full"
+            or phase["variant"] != pin["variant"] or phase["paper_commit"] != P4.CALLER):
+        raise PredictStop("source manifest is not the selected, released phase-2 data")
+    safe_path(data / "rows.jsonl")
+    rows = [{"proposal_id": row["proposal_id"], "prompt": row["prompt"],
+             "noop": row["label_kind"] == "rule_noop"}
+            for row in p4_phase2._data_rows(data, manifest) if row["split"] == "val"]
+    payload = {"schema": DEV_PROJECTION_SCHEMA, "arm": pin["freeze_arm"],
+               "data_sha256": grid["data_sha256"], "rows": rows}
+    keys = dev_proposal_ids(payload, assign)
+    membership = sha("\n".join(sorted(keys)).encode())
+    if len(keys) != manifest["counts"]["val"] or membership != phase["predup_primary_sha256"]:
+        raise PredictStop("projected development IDs differ from the selected phase-2 manifest")
+    return payload
+
+
+def load_dev_prompts(path: Path, expected_digest: str, pin: dict, assign: dict) -> tuple[dict, list, set]:
+    payload = json.loads(checked(path, expected_digest))
+    grid, = pin["grid"]
+    if (payload.keys() != {"schema", "arm", "data_sha256", "rows"} or payload["schema"] != DEV_PROJECTION_SCHEMA
+            or payload["arm"] != pin["freeze_arm"] or payload["data_sha256"] != grid["data_sha256"]):
+        raise PredictStop("engineering prompt projection differs from the selected arm or build")
+    ids = dev_proposal_ids(payload, assign)
+    rows = payload["rows"]
+    return {row["proposal_id"]: SD.prompt_from_dict(row["prompt"]) for row in rows}, rows, ids
 
 
 def qwen_logits(model, prompts: dict) -> tuple[object, dict]:
-    """Collect both heads from one backbone forward per live proposal."""
+    """Collect both heads with phase-2 padding and one forward per batch."""
     import numpy as np
     import torch
 
     model.eval()
     primary, native = [], {}
+    items = list(prompts.items())
     with torch.no_grad():
         bin_rows = model._token_rows(model.bin_ids)
-        for pid, prompt in prompts.items():
-            output = model.forward([prompt], return_state=True)
+        for start in range(0, len(items), DEV_BATCH):
+            ids, batch = zip(*items[start:start + DEV_BATCH], strict=True)
+            output = model.forward(list(batch), return_state=True)
             primary.append(output["belief_logits"].float().cpu().numpy())
-            # This is the native readout in the byte-verified BinTokenWrapper.
-            vector = (output["state"] @ bin_rows.T).float().cpu().numpy()
-            if vector.shape != (1, 12) or not np.isfinite(vector).all():
+            vectors = (output["state"] @ bin_rows.T).float().cpu().numpy()
+            if vectors.shape != (len(ids), 12) or not np.isfinite(vectors).all():
                 raise PredictStop("model returned incomplete or nonfinite Qwen bin-token logits")
-            native[pid] = vector[0].tolist()
+            native.update(zip(ids, vectors.tolist(), strict=True))
     return np.concatenate(primary) if primary else np.zeros((0, 12)), native
+
+
+def score_in_order(model, prompts: dict, dev_ids: set, qwen: bool):
+    """Keep the original dev batch boundaries, including rule-inert context rows."""
+    import numpy as np
+    from r1.c3.train import sft
+
+    dev = {pid: prompts[pid] for pid in sorted(dev_ids)}
+    other = {pid: prompts[pid] for pid in sorted(prompts.keys() - dev_ids)}
+    ordered = dev | other
+    pieces, native = [], {}
+    for batch in (dev, other):
+        if not batch:
+            continue
+        if qwen:
+            logits, bins = qwen_logits(model, batch)
+            native.update(bins)
+        else:
+            logits = sft.predict_logits(model, list(batch.values()), batch_size=DEV_BATCH)
+        pieces.append(logits)
+    return ordered, np.concatenate(pieces) if pieces else np.zeros((0, 12)), native
 
 
 def check_attempt(arm_root: Path, attempt: int, authority: dict, arm: str) -> Path:
@@ -410,8 +521,8 @@ def check_attempt(arm_root: Path, attempt: int, authority: dict, arm: str) -> Pa
     if out.exists():
         raise PredictStop("attempt directory already exists")
     if attempt == 2:
-        if safe_path(first / "complete.json").exists():
-            raise PredictStop("a completed arm cannot be retried")
+        if any(safe_path(first / name).exists() for name in ("complete.json", "predictions.json")):
+            raise PredictStop("an arm with prediction output cannot be retried")
         prior = json.loads(safe_path(first / "lease-receipt.json").read_bytes())
         # Published main may advance for unrelated work between the two attempts.
         identity = {key: value for key, value in authority.items() if key != "published_main"}
@@ -424,11 +535,11 @@ def check_attempt(arm_root: Path, attempt: int, authority: dict, arm: str) -> Pa
 
 
 @contextmanager
-def prediction_lease(config, uuid, arm, attempt, authority):
+def prediction_lease(config, uuid, arm, attempt, authority, *, run_id=RUN_ID):
     from r1.c3.train import run
     from r1.scripts.htcondor.trackp_p4 import p4_direct
 
-    run_root = safe_path(PHASE2_ROOT / RUN_ID)
+    run_root = safe_path(PHASE2_ROOT / run_id)
     run_root.mkdir(mode=0o700, exist_ok=True)
     arm_root = safe_path(run_root / arm)
     arm_root.mkdir(mode=0o700, exist_ok=True)
@@ -440,7 +551,7 @@ def prediction_lease(config, uuid, arm, attempt, authority):
         out = check_attempt(arm_root, attempt, authority, arm)
         index, _ = run._leased_card(uuid, os.environ["CUDA_VISIBLE_DEVICES"])
         lock_path = Path(config["direct"]["lock_dir"]) / f"gpu{index}.lock"
-        with run.gpu_lease(f"{RUN_ID}/{arm}/{out.name}", lock_path=lock_path,
+        with run.gpu_lease(f"{run_id}/{arm}/{out.name}", lock_path=lock_path,
                            log_path=safe_path(arm_root / "gpu-admissions.jsonl"),
                            status_text="", check_processes=False):
             started = time.monotonic()
@@ -483,11 +594,7 @@ def prediction_lease(config, uuid, arm, attempt, authority):
                 (out / "lease-receipt.json").write_bytes(json_bytes(receipt))
 
 
-def execute(args, authority: dict, inputs: dict) -> dict:
-    from r1.c3.train import run, serialize, sft
-    from r1.scripts import trackp
-
-    arm = args.arm
+def load_arm(inputs: dict, arm: str) -> tuple[dict, dict]:
     entry = inputs["arms"][arm]
     pin = json.loads(checked(relative(ROOT, entry["pin"]["path"]), entry["pin"]["sha256"]))
     preselect = checked(relative(ROOT, entry["preselect"]["path"]), entry["preselect"]["sha256"])
@@ -497,10 +604,36 @@ def execute(args, authority: dict, inputs: dict) -> dict:
         raise PredictStop("PRE-SELECT artifact differs from the committed selection")
     if pin["freeze_arm"] != arm or pin["schema"] != "trackp_p4_arm_pin/v3":
         raise PredictStop("arm pin identity differs from the declared roster")
+    split = inputs["split"]
+    split_path = relative(ROOT, split["path"])
+    checked(split_path, split["sha256"])
+    return pin, p3_split.assignment(p3_split.load(split_path))
+
+
+def dev_projection_path(arm: str) -> Path:
+    return safe_path(PHASE2_ROOT / DEV_RUN / "prompts" / f"{arm}.json")
+
+
+def prepare_dev_projection(arm: str, inputs: dict) -> dict:
+    pin, assign = load_arm(inputs, arm)
+    path = dev_projection_path(arm)
+    path.parent.parent.mkdir(mode=0o700, exist_ok=True)
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    raw = json_bytes(stage_dev_prompts(PHASE2_ROOT, pin, assign))
+    with path.open("xb") as stream:
+        stream.write(raw)
+    return {"arm": arm, "dev_prompts_sha256": sha(raw)}
+
+
+def execute(args, authority: dict, inputs: dict) -> dict:
+    from r1.c3.train import run, serialize
+    from r1.scripts import trackp
+
+    arm = args.arm
+    measure = args.dev_replay_only
+    pin, assign = load_arm(inputs, arm)
+    entry = inputs["arms"][arm]
     assets, harness = safe_path(args.assets), safe_path(args.harness)
-    replay_root = safe_path(args.replay_root)
-    if P4.git(replay_root, "rev-parse", "HEAD").decode().strip() != P4.CALLER:
-        raise PredictStop("sweep-2 replay requires the original phase-2 caller checkout")
     if os.environ.get("AR_HARNESS_ROOT") != str(harness):
         raise PredictStop("AR_HARNESS_ROOT must name the reviewed harness checkout")
     offline = {"HF_HOME": str(assets / "hf"), "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
@@ -513,48 +646,70 @@ def execute(args, authority: dict, inputs: dict) -> dict:
     config, runtime = P4.assets_and_runtime(SimpleNamespace(caller=ROOT, assets=assets, harness=harness),
                                            {"host_config_sha256": pin["host_config_sha256"]})
     checkpoint, temperature = verify_pin(ROOT, PHASE2_ROOT, pin, config, assets)
-    split = inputs["split"]
-    checked(relative(ROOT, split["path"]), split["sha256"])
-    assign = p3_split.assignment(p3_split.load(ROOT / split["path"]))
-    source = inputs["tables"]["sweep2"]
-    t0, _ = table("sweep2", source)
-    t1, build = table("g5", inputs["tables"]["g5"])
-    rows = arm_rows(t0, t1, arm, assign, entry["n_predictions"])
-    dev_reference = (read_dev_reference(pin, {row["proposal_id"] for row in rows
-                                             if B._instance(row, assign)[1] == "dev"})
-                     if arm in FULL else None)
     if arm in QWEN_ARMS:
         implementation = inputs["secondary_qwen_bin_tokens"]["implementation"]
         checked(relative(ROOT, implementation["path"]), implementation["sha256"])
-    prompts, prompt_pins = prompts_for(rows, t0, t1, build, source, replay_root,
-                                     serialize.pool_tokenizers(local_files_only=True))
-    with prediction_lease(config, uuid, arm, args.attempt, authority) as (out, lease):
+
+    if measure:
+        prompts, rows, ids = load_dev_prompts(dev_projection_path(arm), args.dev_prompts_sha256, pin, assign)
+        dev_reference = read_dev_reference(pin, ids)
+        if dev_reference[0].keys() != ids:
+            raise PredictStop("staged development projection and phase-2 calibration cover different rows")
+        prompt_pins = {"dev_prompts_sha256": args.dev_prompts_sha256}
+    else:
+        replay_root = safe_path(args.replay_root)
+        if P4.git(replay_root, "rev-parse", "HEAD").decode().strip() != P4.CALLER:
+            raise PredictStop("sweep-2 replay requires the original phase-2 caller checkout")
+        source = inputs["tables"]["sweep2"]
+        t0, _ = table("sweep2", source)
+        t1, build = table("g5", inputs["tables"]["g5"])
+        rows = arm_rows(t0, t1, arm, assign, entry["n_predictions"])
+        dev_reference = (read_dev_reference(pin, {row["proposal_id"] for row in rows
+                                                 if B._instance(row, assign)[1] == "dev"})
+                         if arm in FULL else None)
+        dev_ids = set(dev_reference[0]) if dev_reference else set()
+        prompts, prompt_pins = prompts_for(rows, t0, t1, build, source, replay_root,
+                                         serialize.pool_tokenizers(local_files_only=True), dev_ids)
+
+    dev_ids = set(dev_reference[0]) if dev_reference else set()
+    run_id = DEV_RUN if measure else RUN_ID
+    tolerance = DEV_REPLAY_ATOL if measure else authority["dev_replay_tolerance"]
+    with prediction_lease(config, uuid, arm, args.attempt, authority, run_id=run_id) as (out, lease):
         args_model = SimpleNamespace(base=pin["arm"], tiny=False, head_form=pin["head_form"])
         model, _, _, _ = trackp._build(args_model, config)
         model.load(checkpoint)
-        secondary = None
-        if arm in QWEN_ARMS:
-            logits, native = qwen_logits(model, prompts)
-            secondary = {"schema": "trackp_p4_qwen_bin_logits/v1", "logits": native,
-                         "inert_proposal_ids": sorted(row["proposal_id"] for row in rows if AF.is_noop(row))}
-        else:
-            logits = sft.predict_logits(model, list(prompts.values()), batch_size=1)
-        result = predictions(rows, prompts, logits, temperature)
-        replay = compare_dev_replay(result["predictions"], *dev_reference) if dev_reference else None
-        raw = json_bytes(result)
-        (out / "predictions.json").write_bytes(raw)
+        ordered, logits, native = score_in_order(model, prompts, dev_ids, arm in QWEN_ARMS)
+        result = predictions(rows, ordered, logits, temperature)
+        replay = (compare_dev_replay(result["predictions"], *dev_reference, tolerance, measure=measure)
+                  if dev_reference else None)
         extra = {}
-        if secondary is not None:
-            native_raw = json_bytes(secondary)
-            (out / "qwen-bin-logits.json").write_bytes(native_raw)
-            extra["qwen_bin_logits_sha256"] = sha(native_raw)
         if replay is not None:
+            replay["dev_prompt_sha256"] = sha(json_bytes({pid: SD.prompt_to_dict(ordered[pid])
+                                                         for pid in sorted(dev_ids)}))
             extra["dev_replay"] = replay
+        if not measure:
+            raw = json_bytes(result)
+            (out / "predictions.json").write_bytes(raw)
+            extra["predictions_sha256"] = sha(raw)
+            if arm in QWEN_ARMS:
+                inert = {row["proposal_id"] for row in rows if AF.is_noop(row)}
+                secondary = {"schema": "trackp_p4_qwen_bin_logits/v1", "inert_proposal_ids": sorted(inert),
+                             "logits": {pid: values for pid, values in native.items() if pid not in inert}}
+                native_raw = json_bytes(secondary)
+                (out / "qwen-bin-logits.json").write_bytes(native_raw)
+                extra["qwen_bin_logits_sha256"] = sha(native_raw)
     run_pin, = pin["grid"]
-    receipt = {"schema": "trackp_p4_predict_only_receipt/v1", "authority": authority, "arm": arm, **entry,
-               **prompt_pins, **extra, "run_pin": run_pin, "runtime": runtime, "lease": lease,
-               "staged_weights_sha256": pin["staged_weights_sha256"], "n_predictions": len(rows),
-               "missing_for_gate": [], "predictions_sha256": sha(raw)}
+    receipt = {"schema": "trackp_p4_dev_replay_measurement/v1" if measure else "trackp_p4_predict_only_receipt/v1",
+               "authority": authority, "arm": arm, **entry, **prompt_pins, **extra, "run_pin": run_pin,
+               "runtime": runtime, "lease": lease, "staged_weights_sha256": pin["staged_weights_sha256"]}
+    if measure:
+        passage = replay["max_abs_error"] <= DEV_REPLAY_ATOL
+        receipt.update(within_ceiling=passage, batch_size=DEV_BATCH)
+        P4.write(out / "complete.json", receipt)
+        if not passage:
+            raise PredictStop(f"development engineering replay exceeded {DEV_REPLAY_ATOL:g}; see aggregate receipt")
+        return {"arm": arm, **replay, "dev_prompts_sha256": args.dev_prompts_sha256, "batch_size": DEV_BATCH}
+    receipt.update(n_predictions=len(rows), missing_for_gate=[])
     P4.write(out / "complete.json", receipt)
     return {key: receipt[key] for key in ("arm", "n_predictions", "predictions_sha256")}
 
@@ -563,16 +718,30 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = parser.add_subparsers(dest="operation", required=True)
     sub.add_parser("authorize")
+    prepare = sub.add_parser("prepare-dev-replay", allow_abbrev=False)
+    prepare.add_argument("--arm", choices=sorted(FULL), required=True)
     score = sub.add_parser("predict", allow_abbrev=False)
     score.add_argument("--arm", choices=sorted(ARMS), required=True)
     score.add_argument("--attempt", type=int, choices=(1, 2), required=True)
-    for arg in ("assets", "harness", "replay-root"):
+    for arg in ("assets", "harness"):
         score.add_argument(f"--{arg}", type=Path, required=True)
+    score.add_argument("--replay-root", type=Path)
+    score.add_argument("--dev-replay-only", action="store_true")
+    score.add_argument("--dev-prompts-sha256")
     args = parser.parse_args(argv)
     try:
         if not sys.flags.isolated or not sys.dont_write_bytecode:
             raise PredictStop("invoke with Python -IB")
-        authority = authorize()
+        measure = args.operation == "predict" and args.dev_replay_only
+        engineering = measure or args.operation == "prepare-dev-replay"
+        if args.operation == "predict":
+            if measure:
+                if (args.arm not in FULL or args.replay_root is not None
+                        or not P4.SHA256.fullmatch(args.dev_prompts_sha256 or "")):
+                    raise PredictStop("dev-replay-only requires a full arm and the staged dev projection digest")
+            elif args.replay_root is None or args.dev_prompts_sha256 is not None:
+                raise PredictStop("signed prediction requires the phase-2 replay root")
+        authority = dev_scope(ROOT, published_main()) if engineering else authorize()
         inputs = json.loads(checked(ROOT / INPUTS, authority["inputs_sha256"]))
         if (inputs["schema"] != "trackp_p4_predict_only_inputs/v1" or set(inputs["arms"]) != ARMS
                 or set(inputs["tables"]) != {"sweep2", "g5"}):
@@ -581,7 +750,12 @@ def main(argv=None) -> int:
         verify_coverage_binding(ROOT, inputs)
         if set(inputs["secondary_qwen_bin_tokens"]["source_arms"]) != QWEN_ARMS:
             raise PredictStop("Qwen bin-token readout roster differs from the signed inputs")
-        result = authority if args.operation == "authorize" else execute(args, authority, inputs)
+        if args.operation == "prepare-dev-replay":
+            result = prepare_dev_projection(args.arm, inputs)
+        elif args.operation == "predict":
+            result = execute(args, authority, inputs)
+        else:
+            result = authority
         print(json.dumps(result, sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         # Keep potentially proposal-level error context in the private job log.

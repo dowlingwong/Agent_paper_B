@@ -52,11 +52,13 @@ frozen-checkpoint inference pass for the 13 A5-family entries of the arms-frozen
   development prediction by proposal ID. Verify the committed calibration receipt
   and its `predictions_sha256`, then compare with the staged calibrated probabilities
   from the original run on the data host. The runner refuses any non-development
-  ID, missing reference ID, invalid vector or maximum absolute bin error above 0.001.
-  Record the reference digest, count and maximum error in the private receipt. The
-  tolerance covers the intended bf16 batch-size comparison (1 here, 16 in phase 2).
-  The runner checks the inference modules byte-for-byte against the phase-2 caller
-  before reading proposal features.
+  ID, missing reference ID, invalid vector or bin error above the signed tolerance
+  (ceiling 0.001). Score the original primary dev IDs first in phase-2 proposal-ID
+  order, in batches of 16 with the pinned model collation. Include rule-inert dev
+  prompts in those batches, then apply their inert point masses. Score the remaining
+  prompts separately. Record the reference digest, count and maximum error in the
+  private receipt. The runner checks the inference modules byte-for-byte against
+  the phase-2 caller before reading proposal features.
 
 ## Coverage and proposed Run II clarification
 
@@ -73,7 +75,8 @@ nodes for a fold. Check the ID set and the signed expected count in both cases.
 ## Ada resource estimate
 
 The committed counts give 32,674 forecasts across the 13 arms. For one RTX 6000 Ada
-lease per process, batch size 1 and 0.25–0.75 seconds per forecast, this is about
+lease per process, batches of 16 and the conservative 0.25–0.75 seconds per forecast
+planning rate, this is about
 2.27–6.81 forward GPU-hours before removing no-ops from the forward count. Add five
 minutes of model setup per lease and 25% contingency for 4.2–9.9 held device-hours.
 The planning assumptions are subject to accepted synthetic timing on the eligible host.
@@ -82,6 +85,44 @@ the same assumptions. Report at 12 held device-hours under R1-NO-TIMEOUT. Take a
 suitable card first and retain the memory-floor and occupancy checks. Report forecast
 counts and per-arm held device-hours. Submit after the coordinator publishes the
 approved note and issues the Compute card.
+
+## Development replay measurement before signature
+
+After independent acceptance and Compute dispatch, run the four full arms as a
+development engineering check on Ada. The published phase-2 note and release pins
+supply the provenance of the existing train/dev SFT artefacts. This check is outside
+the signed evidence grid and issues no gate forecast. The coordinator's Compute card
+must bind the reviewed executable, scope and admission before either command.
+
+For each full arm, use the existing selected fit's pinned phase-2 train/dev
+`sft_data.json` and `rows.jsonl` on the Ada data host. The separate preparation
+command projects the primary development prompts in the original order, checks
+their membership against the pinned build and strips targets. It validates that the
+source is the selected train/dev artefact. The ensuing inference mode reads only
+this digest-bound dev-only projection and the corresponding hash-pinned calibrated
+development probabilities. The CLI refuses a replay root in this mode. It never
+reads either combined feature table, any test-campaign ledger, or the source SFT
+rows file. It writes its private receipts under `trackp-p4-p2-a5-dev-replay-20261208`,
+separate from the production prediction root. Publish only aggregate errors,
+counts and receipt digests.
+
+```bash
+PY=/data1/zli538/paperb_p4_20261127/venv/bin/python
+ENTRY="$CODE/r1/scripts/htcondor/trackp_p4/p4_predict_only.py"
+export AR_HARNESS_ROOT HF_HOME="$ASSETS/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+"$PY" -IB "$ENTRY" prepare-dev-replay --arm "$ARM"
+CUDA_VISIBLE_DEVICES="$GPU_UUID" "$PY" -IB "$ENTRY" predict --arm "$ARM" --attempt 1 \
+  --assets "$ASSETS" --harness "$AR_HARNESS_ROOT" --dev-replay-only \
+  --dev-prompts-sha256 "$DEV_PROMPTS_SHA256"
+```
+
+Record the maximum of the four observed maximum bin errors and the four projection
+and receipt digests. Preserve a protocol STOP if a max exceeds 0.001. The draft
+awaits the measured maximum, receipt manifest digest and a positive tolerance
+margin before author signature. Choose a tolerance strictly above the maximum
+within the 0.001 ceiling. State the difference between the tolerance and the
+measured maximum in the note. A result at or above the ceiling requires a
+disposition before signature.
 
 ## Handoff after publication
 

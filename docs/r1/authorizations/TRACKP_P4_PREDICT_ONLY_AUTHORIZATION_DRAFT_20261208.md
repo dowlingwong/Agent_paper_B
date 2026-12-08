@@ -14,8 +14,10 @@ lease per process. Plan for 4.2–9.9 held device-hours at 32,674 forecasts. Rep
 memory floor and visible UUID. An admission refusal leaves the attempt unused.
 An admitted attempt stops on missing coverage, any artifact or inference-code mismatch,
 an invalid vector, dev replay error over 0.001 in any of the four full arms, or card
-loss. One fresh attempt per arm may follow a recorded infrastructure STOP with verified
-card loss. Preserve both attempts and reconcile the job ID and receipt before repeating.
+loss. Use batches of 16 and the original phase-2 proposal order for the development
+comparison. The signed tolerance must exceed the development measurement and be at
+most 0.001. One fresh attempt per arm may follow a recorded infrastructure STOP with
+verified card loss. Preserve both attempts and reconcile the job ID and receipt before repeating.
 If the prior outcome is ambiguous, stop for disposition.
 
 The input includes Sweep 2 search-phase ledgers for test proposals and the assembled
@@ -32,11 +34,13 @@ code_commit: <reviewed executable commit on main>
 inputs_manifest_sha256: 42b606768ab3ca975be4f0480760fd08db86ff669d1d70b7e32e86bc32762db8
 scope: gate-source proposal features only; freeze before test label release
 reporting_threshold_held_device_hours: 12
+dev_replay_tolerance: <after the four-arm development measurement>
 signed_by: <pending author>
 ```
 
-The coordinator fills the reviewed executable commit and presents the exact note for
-the author's decision. After signature, publish the note at the path below and append
+The coordinator fills the reviewed executable commit, four-arm measured maximum
+`<pending>`, measurement manifest SHA-256 `<pending>`, and positive tolerance margin
+`<pending>`, then presents the exact note for the author's decision. After signature, publish the note at the path below and append
 the decision under a dated author heading in PLAN §10. Use the SHA-256 of the published
 signed note. Run `authorize` from the exact code checkout before any proposal feature
 read for this inference stage.
