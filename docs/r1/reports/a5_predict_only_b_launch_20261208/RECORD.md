@@ -72,6 +72,15 @@ check records.
   no `-b` run root or journal event existed.
 - Took cards 0–3 in the prepared mapping; cards 4–7 were left untouched even though they were idle.
 
+## Deepthought and pool check (card step 3; read-only, 2026-12-08T13:21Z)
+
+- **Deepthought is free for the terminal audits:** 40 CPUs, load 0.74/0.88/1.24, 471 GiB available,
+  `/work` 774 G and `/ceph` 335 T free; no `d3a`/`audit`/`paperb` process of ours; `condor_q` has one
+  held job (`760193.0`, Paper A, not ours).
+- **Batch GPU still not startable:** `condor_status` shows `g3606.nemo` L40S Unclaimed `Start=false`,
+  `g4401.nemo` H200 Claimed/Retiring, `g4402.nemo` H200 Drained, and the Owner slots on
+  deepthought/deepthought2 `Start=false`. No request was edited and nothing was queued.
+
 ## What happens next
 
 1. The driver writes one private attempt per arm under the private run root, then a
