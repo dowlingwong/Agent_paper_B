@@ -1,0 +1,42 @@
+SMOKE_LAUNCH_START 2026-12-08T17:02:55Z host=ucrtasl user=zli538 attempt=b
+ORIGIN_MAIN=59c34d2b79d792168cad8dc00f8bcd96546d7bd3 CODE=e00be06169abf36a9e6d8cf181ab4f38991b3b45
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke.py", line 500, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke.py", line 494, in main
+    Smoke(host).run(bindings, validate=lambda receipt: verify_receipts(host.env, receipt, fields, host.manifest, host.deployment))
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke_cases.py", line 349, in run
+    result = getattr(self, name)()
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke_cases.py", line 162, in startup
+    return self.host.startup()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke.py", line 294, in startup
+    _write_json(self.out / "a3-reference.json", self.a3_reference)
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/campaign_chunk.py", line 55, in _write_json
+    text = json.dumps(payload, indent=1, sort_keys=True, allow_nan=False, default=str) + "\n"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 202, in encode
+    chunks = list(chunks)
+             ^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 317, in _iterencode_list
+    yield buf + _floatstr(value)
+                ^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/json/encoder.py", line 240, in floatstr
+    raise ValueError(
+ValueError: Out of range float values are not JSON compliant: nan
+SMOKE_EXIT=1
+SMOKE_END 2026-12-08T17:03:23Z
