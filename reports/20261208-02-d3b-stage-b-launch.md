@@ -13,16 +13,17 @@ has a P.4 entry point using the frozen pin. On `SidecarLost`, the chunk
 seals the interrupted scene for the operator's existing retry ledger.
 [Candidate branch][tip]
 
-**Review and tests.** The previous pair was ACCEPTED WITH MINORS at
-`72b9a7a4`. This candidate applies m7/m8 and the n3/n4 smoke text. It
-requires the frozen A3 prior digests, no train/dev row differing by more
-than 1e-12, and determinism within D.3b. 106 focused tests passed, with
-synthetic regressions for authorization, roster, receipts, sidecar health
-identity and interruption sealing. The full-suite comparison is queued.
-Exact code review was routed at `ee04e1b9`. The current tip adds only
-the coordinator-accepted m6 binding and wording; the code bytes are
-identical. Independent tier-E review is pending.
-[Previous recheck][review] · [Coordinator card][card]
+**Review and tests.** Tier-E review of `ee04e1b9` was ACCEPTED WITH
+MINORS at `6c129927`. This tip binds the installed environment's A3
+comparison SHA-256 to the approved successor and checks the sidecar's
+P.4 interpreter, torch and transformers pins. It removes the direct
+campaign-adapter import from the sidecar and documents the end-sample
+loss disposition. 107 focused tests passed. The full suite compared
+5,200 → 5,225 passes, with 164 failures, 3 errors and 166 skips on both.
+All 167 failure/error IDs matched (SHA-256
+`9103d691ea7f4e45863086ff587587da17b8a547539e56783af83fe41604e378`).
+The coordinator's re-review of this exact code is pending.
+[Original recheck][review] · [Stage-b review][stage-review] · [Coordinator card][card]
 
 | Binding | SHA-256 |
 | --- | --- |
