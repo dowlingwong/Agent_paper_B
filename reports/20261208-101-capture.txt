@@ -1,0 +1,104 @@
+# Compute 20261208-101 capture — D.3b env record completion; queue, journal and read-only host readiness
+# generated 2026-12-08T11:37:11Z by the compute worker on the Mac
+
+## refs
+origin/main 483a6f42594af3d638118c2db1be226c933b2cd0
+origin/coord/coordinator b3c1618ae4463f10332c785c8eccee2749f716a4
+origin/coord/compute 117e196141fc0fd6d9ae872b872bb86df4ef8914
+origin/coord/local cd25b2c949d7d843350570a71af66b76df27e16c
+origin/coord/writer b940a4ffdb071347c67cc394f3a5049c207a96db
+origin/local-20261208-04-a5-predict-fix a7215f6c3f65250fb1ac8ba64be724aaf175ee08
+executable (parent) eba246c2a8788a862f0577f4c9b5ad0622fac1a3
+origin/compute-20261208-a5-predict-stop dd4844cab80b8006bd43b5f345f0ef257e871dad
+origin/compute-20261208-d3b-env 6e0c14ecebe1db93a9b1c85d6319460893a64ba7
+tasks/compute tree e6b5f4544fed40a64918c74efb891cbeb6ca0606
+
+## queue
+latest tasks/compute cards:
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+latest coordinator commits touching tasks/compute:
+b3c1618ae coord: A5 predict-only STOP (code defect); fix carded; re-sign needed
+c45f3ba6b coord: author signatures published (483a6f42); predict-only run + env install dispatched
+b0bf6e261 coord: admit three-arm pinned measurement
+
+## published gate checks
+PLAN rows naming R1-P4-PHASE2-A5-PREDICT-ONLY: 1
+PLAN rows naming R1-P4-PHASE2-A5-PREDICT-ONLY-B: 0
+B reissue note or B draft on main: 0
+AUTHOR.md lines marked NOT yet given: 11
+
+## journal
+round bb2608f39e044b30a4a17156e0b72b31 events 267 {'submitted': 253, 'present': 9, 'absent': 5}
+pending intents 0
+events naming a -b run 0
+LAST {"task": "compute/20261208-01", "host": "Ada", "kind": "tmux", "key": "a5-predict-diag2-20261208a", "remote_id": "tmux:a5-predict-diag2-20261208a pane %23 pid 1623123; scratch root /data1/zli538/paperb_d3b_dev_replay_20261208/debug-root-20261208a; card GPU-aa340032-6f94-9783-8f3d-50a15da47a6f", "sta
+
+## worktree
+branch coord-compute-report-20261208-101
+tracked changes: 0
+untracked entries: 445
+local HEAD 117e196141fc0fd6d9ae872b872bb86df4ef8914
+
+## D.3b env record completion (delivery branch compute-20261208-d3b-env)
+before fix: fresh git-archive export of bc0231a46
+  SHA256SUMS entries 29; sha256sum -c OK 26; missing 3:
+  sha256sum:  captures/driver-install.log: No such file or directory
+  sha256sum:  captures/driver-verify.log: No such file or directory
+  sha256sum:  captures/install.out: No such file or directory
+root cause: .gitignore:3 (*.log) and the *.out rule; ordinary git add skipped the three files
+recovered bytes and manifest expectations:
+  fad3fb1ea3d20ee001fc60920300e40cb580f6aade0678b3f2bc05a0c9dd80bb  driver-install.log  = Ada d3b-env-install-20261208b/driver.log
+  b4872061063e3e42a1b2d8ed3dc22271a5082d47e975ae8e69abb0783ee8895b  driver-verify.log   = Ada d3b-env-install-20261208c/driver.log
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  install.out         = empty file
+after fix: fresh git-archive export of 6e0c14ece
+  SHA256SUMS entries       29
+  rc=0 OK=29 FAIL=0
+
+## A5 STOP record verification (branch compute-20261208-a5-predict-stop @ dd4844cab)
+  SHA256SUMS entries       43
+  rc=0 OK=43 FAIL=0
+
+## hosts (read-only)
+===== ada_server =====
+Tue Dec  8 11:37:30 AM UTC 2026
+--tmux a5/d3b/gemma/p4--
+none
+--gpu--
+0, 5 MiB, 0 %
+1, 5 MiB, 0 %
+2, 5 MiB, 0 %
+3, 5 MiB, 0 %
+4, 5 MiB, 0 %
+5, 5 MiB, 0 %
+6, 5 MiB, 0 %
+7, 5 MiB, 0 %
+--apps--
+--runA arms--
+A5
+A5-kev-0.8b
+A5-qwen3.5-0.8b-base
+A5-qwen3.5-4b-base
+--runA attempts--
+/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-a/A5/attempt-01
+/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-a/A5-kev-0.8b/attempt-01
+/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-a/A5-qwen3.5-0.8b-base/attempt-01
+/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-a/A5-qwen3.5-4b-base/attempt-01
+--runB--
+B-root-absent
+===== deepthought =====
+Tue Dec  8 11:37:19 UTC 2026
+ 12:37:19 up 111 days,  5:56,  1 user,  load average: 1.04, 1.18, 1.45
+              total        used        free      shared  buff/cache   available
+Mem:            503          29         390           3          83         467
+40
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.2T  385G  774G  34% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  998T  335T  75% /ceph
+===== tasl2 =====
+353 MiB, 0 %
+load average: 0.31, 0.27, 0.21
+===== tasl7 =====
+45 MiB, 0 %
+load average: 0.48, 0.15, 0.04
