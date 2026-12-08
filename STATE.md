@@ -757,3 +757,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **18:35:** Compute running the official smoke at e00be061. In parallel: Claude launch-commit review of e00be061 (gate needs a review naming the exact paper commit — m7) and Local drafts the D.3b launch note (local/20261208-06; smoke receipt + capacity placeholders).
 
 **18:50:** merged the D.3b launch-commit review (ACCEPTED @ e00be061; review sha256 1a0a7702; gate lookup simulated PASS) → main. Local's note draft binds it. Waiting: official smoke result.
+
+**19:00:** official smoke STOP (Compute 110): attempt a admission failure (another user's process took card 0 within 31 s); attempt b driver defect — a3_reference diagnostic feature row has NaN (cols 19–20) and the strict writer refuses (d3b_smoke.py:294); exactly the review's m1 unexercised path. 0.031 device-h; no case ran. Fix carded to Local (NaN encoding for the diagnostic row only, sweep of other m1 paths, tests), then review → merge → new CODE_COMMIT → rerun smoke.

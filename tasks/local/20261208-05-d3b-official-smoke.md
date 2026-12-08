@@ -14,3 +14,14 @@ the reviewed launcher (`r1/c3/d3/d3b_launch.py` `verify_receipts`, stage-b entry
    passed. Tests with fakes covering each case's pass and fail path, and a test that the receipt cannot claim cases that did not run.
 4. A staging manifest for the frozen artefact tree Ada needs (A3 booster/calibration, record artefacts layout) — Compute stages it.
 Full suite base vs merge; the coordinator routes the independent review. This replaces the A4 drafts in priority (A4 is not on the D.3b path).
+
+## Fix required (8 Dec 19:00) — official smoke STOP at a3_reference (Compute report 110; branch compute-20261208-d3b-smoke @ e2fb1614)
+Attempt b (card 1) failed deterministically: `a3_reference` returns the 30-column diagnostic feature row with NaN in columns 19–20 (expected
+missing values for LightGBM); the strict evidence writer (`allow_nan=False`) raises at `d3b_smoke.py:294`. The LightGBM raw vector and the
+calibration are finite. Fix minimally: serialize the diagnostic feature row with an explicit, documented NaN encoding (e.g. `null` with a
+`nan_columns` list, or string "NaN"), keep `allow_nan=False` for all evidence values, and do NOT alter the features passed to the booster.
+Then **read every other unexercised host-path function named in the review's m1** (`AdaSmoke`, `run.sh`, offline reference, `MeasuredLoader`,
+`a5_reference`, `serve_a5 --engineering-metrics`) for the same class of defect (non-finite values, missing keys, types) and add tests that
+execute `a3_reference` on a row with NaN features and serialize the result. Also: the smoke must pick a card that is empty at admission and
+re-check just before start (card 0 was taken by another user within 31 s) — a refusal must stay an admission failure. Full suite; the
+coordinator routes the review, merges, and posts the new CODE_COMMIT.
