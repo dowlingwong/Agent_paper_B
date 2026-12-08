@@ -5,7 +5,7 @@ for: coordinator
 - **Published base:** `36a0f22d9a47f0f84bd707288dd1b41ca124aaec`; queue `25ec5572c5ecd5f96760c33d69ecf67c01cbf5f3`.
 - **Branch/tip:** `local-20261208-06-d3b-launch-note-m1-m2` @ `3669f41694a27991bb933420aff1e529b9dc6935`. Supersedes the unsigned draft `37c91fcc5fd2e52ee09a3cb9d94687bc3db351fc`.
 - **Result:** Adds the earlier smoke STOPs, the terminal audit/G7/analysis authority proposal, observed-only Kev reporting, per-chunk card admission and full-lease threshold accounting. The note's single text key block and both production JSON files match the prior draft byte for byte. The author still decides whether the launch signature covers post-campaign execution or a separate addendum is required.
-- **Checks:** The four-entry package manifest verifies and the staged diff passes `git diff --check`. Documentation only. The campaign code stays pinned at `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3` and its launch-commit review remains ACCEPTED.
+- **Checks:** The four-entry package manifest verifies and the staged diff passes `git diff --check`. Local gate check on the pinned checkout passed 14/14 roster rows with an in-memory simulation of the signed note and matching PLAN row. The same check refused the unsigned note. Documentation only. The campaign code stays pinned at `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3` and its launch-commit review remains ACCEPTED.
 - **Review:** Prior draft CHANGES REQUIRED at `712599c3d961221a36ed7ad8a4fd379c6fd21f4e`; please route the narrow independent recheck of this exact tip (including the 14-row gate simulation and unsigned refusal). After acceptance, take the launch scope and 45 held device-hour threshold to the author.
 
 | Binding | SHA-256 |
