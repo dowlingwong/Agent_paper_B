@@ -1,0 +1,73 @@
+# read-only host watch 2026-12-08T18:15Z-18:17Z by compute worker
+# no lease, no CUDA context, no service start, no submission, no signal
+## ada_server
+ucrtasl
+Tue Dec  8 06:15:58 PM UTC 2026
+--gpus-- (index, uuid, memory.used, util)
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 2682 MiB, 91 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 867 MiB, 1 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 311 MiB, 0 %
+--compute-apps-- (pid, used_memory)
+3762646, 2663 MiB
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+--locks--
+(none under /data1/zli538/*.lock)
+--ports--
+no listener on 18087/18088
+## ada staged artefact tree
+/data1/zli538/paperb_arms_frozen_20261208/artefacts
+  4 top-level dirs: a5-predict-only, arms_t1_20261206, docs, out
+  find -type f: 203
+  du -sb: 1421090161
+## ada smoke root (prior attempts preserved)
+/data1/zli538/paperb_d3b_smoke_20261208
+  code-e00be061, pre-e00be061,
+  d3b-smoke-eng-20261208a (+ console.log), d3b-smoke-eng-20261208b (+ console.log),
+  dryrun-20261208a/b/c, preflight-20261208a
+  no d3b-smoke-eng-20261208c exists
+## deepthought
+deepthought
+Tue Dec  8 18:15:48 UTC 2026
+ 19:15:48 up 111 days, 12:35,  1 user,  load average: 0.78, 0.89, 0.87
+              total        used        free      shared  buff/cache   available
+Mem:            503          24         397           3          81         471
+--tmux--
+no server running on /tmp/tmux-12100/default
+--condor_q--
+760193.0   dwong          12/2  07:46   0+00:00:27 H  0    0.0 run-probe.sh
+Total for query: 1 jobs; 1 held; 0 idle; 0 running
+(the held job is /home/dwong/paper-a-route-smokes/... and is not ours)
+## TASL-2
+TASL-2
+2026年 12月 08日 星期二 18:16:59 UTC
+10:16:59 up 22 days, 21:25,  1 user,  load average: 0.14, 0.15, 0.13
+353 MiB, 0 %
+no server running on /tmp/tmux-1008/default
+## TASL-7
+TASL-7
+Tue Dec  8 06:16:19 PM UTC 2026
+10:16:19 up 1 day,  9:31,  0 users,  load average: 0.05, 0.02, 0.00
+45 MiB, 0 %
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+## ETP / NEMO2 pool (condor_status -af Name State Gpus GPUs_DeviceName)
+slot1@deepthought2.etp.kit.edu                      Unclaimed  1  NVIDIA L40S
+slot1@nemo2_gpu-4ae8902e08@g3526.nemo.privat        Unclaimed  0  NVIDIA L40S
+slot1_1@nemo2_gpu-4ae8902e08@g3526.nemo.privat      Claimed    4  NVIDIA L40S
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat        Unclaimed  0  NVIDIA H200
+slot1@nemo2_gpu-5997aa0ad6@g4401.nemo.privat        Unclaimed  1  NVIDIA H200
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat      Claimed    2  NVIDIA H200
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat      Claimed    2  NVIDIA H200
+slot1@nemo2_gpu-c93fe7356f@g4402.nemo.privat        Unclaimed  1  NVIDIA H200
+# Two NEMO2 H200s are advertised unclaimed at 18:16Z. No request was edited or
+# submitted: no current card binds an H200 (D.3b names Ada, D.3a is Ada by rev 7,
+# and T1 job 760065 was withdrawn 28 Nov on the author's instruction).
+## compute journal (round a1a87bc3...)
+277 intents; statuses: submitted 263, present 9, absent 5; 0 pending
+last intent 2026-12-08T17:02:51Z  d3b-smoke-eng-20261208b  submitted
+# latest two smoke attempts are sealed FAIL (report 110); no job of ours is live
