@@ -697,3 +697,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **07:35:** four-arm pinned dev measurement PASS (63d61341; manifests 2/2 + 37/37 from the right roots; all 371/371 bit-identical, Δp 0.0). Local drafted the signature binding (4a01d125) → final Claude check routed (note key block + PLAN row text). Then the predict-only signature line to the author.
 
 **08:00:** merged four-arm measurement + signature binding + review → main; wording fix (stop threshold = signed tolerance 0.0001) via branch merge → main `6c11a03a`. A5 predict-only signature item sent to the author (AUTHOR.md) alongside R1-D3B-ENV.
+
+**08:00:** all three workers waiting on the author's two signatures (A5 predict-only; R1-D3B-ENV). Carded `local/20261208-03` to pre-assemble the arms-frozen record (placeholders only for the A5-family prediction digests) so the freeze line can follow the predict-only run within ~1 h.
