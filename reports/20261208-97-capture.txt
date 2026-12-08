@@ -1,0 +1,100 @@
+# Compute 20261208-97 capture — round state, queue, journal and read-only host/pool watch
+# generated 2026-12-08T09:34:29Z by the compute worker on the Mac
+
+## refs
+origin/main 0d48e5ee1e5cfbdbd3e1e29aa328a71ab05cb95d
+origin/coord/coordinator 2c8f81ec062b3bb5338194395ec4f59ddb4157cf
+origin/coord/compute 8a1c39d13d5911242905887ce824a9021bb51bf7
+
+## queue / task cards
+newest tasks/compute cards:
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute tree sha256 at origin/coord/coordinator: 53545b032f176906768500814f2f40f8744a6f87
+latest coordinator commits touching tasks/compute:
+b0bf6e261 2026-12-08 06:57:18 +0100 coord: admit three-arm pinned measurement
+7554dc62c 2026-12-08 06:55:21 +0100 coord: A5 pinned + captures pass; capture-bind review; force-push reminder
+432fee3e8 2026-12-08 06:33:30 +0100 coord: admit A5 pinned measurement and kernel captures
+=> no tasks/compute card changed after report 91's admission; the three-arm admission (b0bf6e261) was already delivered in report 91.
+
+## published gate checks
+PLAN rows naming R1-D3B-ENV: 0
+PLAN rows naming R1-P4-PHASE2-A5-PREDICT-ONLY: 0
+PLAN rows naming R1-A4: 0
+AUTHOR.md lines marked NOT yet given: 11
+
+## journal
+round e981b24df2d242dbbba75341cd470d24 events 261 status {'submitted': 247, 'present': 9, 'absent': 5}
+pending 0
+LAST {"task": "compute/20261208-01", "host": "ada_server", "kind": "tmux", "key": "a5-l1l2-20261208c", "remote_id": "tmux:a5-l1l2-20261208c pane %13 pid 3975072; run /data1/zli538/paperb_d3b_dev_replay_20261208/l1l2-20261208c; code 00de608ae0afa959506bc2b7cb9f09c1f745b839; card 0 GPU-9be33fd1; retry afte
+LAST {"task": "compute/20261208-01", "host": "ada_server", "kind": "tmux", "key": "d3b-a5-pinned-20261208a", "remote_id": "tmux:d3b-a5-pinned-20261208a pane_pid 57317; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/pinned-20261208a; code bd7c2189; card 0 GPU-9be33fd1; dev-only A5 pinned + three-arm
+LAST {"task": "compute/20261208-01", "host": "Ada", "kind": "tmux", "key": "d3b-a5-four-arm-20261208a", "remote_id": "tmux:d3b-a5-four-arm-20261208a pane_pid 192764; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a; code 12789891; card 0 GPU-9be33fd1", "status": "submitted", "time"
+
+## worktree
+tracked changes:
+untracked entries: 441 (normal git status; no tracked modification)
+
+## hosts (read-only; raw capture 2026-12-08T09:34:48Z)
+===== ada_server =====
+ucrtasl
+zli538
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %
+--apps--
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+
+===== tasl2 =====
+TASL-2
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+--apps--
+--tmux--
+no server running on /tmp/tmux-1008/default
+ 01:35:37 up 22 days, 12:44,  1 user,  load average: 0.12, 0.12, 0.09
+
+===== tasl7 =====
+TASL-7
+NVIDIA GeForce RTX 4090, 45 MiB, 0 %
+--apps--
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+ 01:34:57 up 1 day, 50 min,  0 users,  load average: 0.02, 0.05, 0.01
+
+===== deepthought =====
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+ 10:35:00 up 111 days,  3:54,  1 user,  load average: 1.25, 1.24, 1.16
+              total        used        free      shared  buff/cache   available
+Mem:            503          32         391           3          78         463
+work:/work_storage/work                                             1.2T  385G  783G  33% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  335T  75% /ceph
+--condor_q--
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/08/26 10:35:00
+ ID        OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+760193.0   dwong          12/2  07:46   0+00:00:27 H  0    0.0 run-probe.sh
+760318.0   dwong          12/8  10:21   0+00:12:30 R  0    0.0 run.sh
+
+Total for query: 2 jobs; 0 completed, 0 removed, 0 idle, 1 running, 1 held, 0 suspended 
+Total for dwong: 2 jobs; 0 completed, 0 removed, 0 idle, 1 running, 1 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 1 running, 1 held, 0 suspended
+
+--job 760318 identity--
+Cmd = "/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r12/run.sh"
+Iwd = "/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r12"
+JobStatus = 2
+Owner = "dwong"
+RemoteHost = "slot1_47@c03-001-175.gridka.de"
+--orphan 3951598--
+    PID    PPID     ELAPSED %CPU COMMAND
+3951598       1 15-08:37:43  0.0 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
