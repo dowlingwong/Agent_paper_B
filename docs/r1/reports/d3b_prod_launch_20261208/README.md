@@ -7,6 +7,11 @@ Task `compute/20261208-01`; run ID `d3b-prod-20261208-a`; paper commit
 Launch base `origin/main` `fec06921da345e3e9d134838a31018bba1e38655`
 (the coordinator's `R1-D3B-TERMINAL-AUDIT` merge).
 
+**Erratum 9 Dec 2026.** Chunk 01 is INVALID, not PASS: all 360 worker
+runs failed (missing `PATH`; `/usr/bin/python3` 3.10 against the 3.11
+campaign venv). See `ERRATUM_CHUNK01_20261209.md`. Report 118 and the
+sections below are corrected in place; no sealed byte was changed.
+
 The launcher is an engineering wrapper around the reviewed
 `r1.c3.d3.campaign_chunk` entry at the signed pin. It supplies the Ada
 card/CPU leases, the systemd 20 GiB scope, the pinned campaign
@@ -53,7 +58,7 @@ inside the reviewed entry (`read_authority`, `verify_receipts`).
 - Attempt 02 uses a fresh root and attempt ID `a02`; the attempt-01
   root is preserved and never reused.
 
-## Attempt 02 — chunk 01 PASS, chunk 02 pre-campaign stop
+## Attempt 02 — chunk 01 INVALID (see erratum), chunk 02 pre-campaign stop
 
 - Preflight PASS 2026-12-08T21:36:51Z–21:37:07Z and again at launch on
   card 7 (`GPU-3719bd35-06de-4674-7c7a-e56136fed589`), root
@@ -64,12 +69,17 @@ inside the reviewed entry (`read_authority`, `verify_receipts`).
   `RECORD_FIXES_R1_R5_20261208.md` (R3).
 - Authority gate PASS; namespace check PASS; frozen synthetic analysis
   suite 53 passed, 18 subtests passed.
-- **Chunk 01 (`A3`/`digits_mlp`) PASS.** 21:37:41Z–22:11:06Z, wall
-  2004.373 s, held 0.556770 h, rc 0, sealed
+- **Chunk 01 (`A3`/`digits_mlp`) INVALID — erratum 9 Dec.** 21:37:41Z–22:11:06Z,
+  wall 2004.373 s, held 0.556770 h, rc 0, sealed
   `6d0d6a16d779aa84ed0ce76d2d4b5f324ed6a258e542bc6bf34ceac8ae2e0be5`.
-  18 campaigns, 360 worker runs, 372 manager calls, 388,641 prompt
-  tokens, 47,436 completion tokens, 0 rule skips. No outcome value was
-  read or published.
+  The seal is real but the content is not valid evidence: **all 360
+  charged worker runs failed** (`success=False`, empty metrics, 0.1–0.6 s),
+  and the other 12 proposals were no-op edits. The cause is the missing
+  `PATH` export in this wrapper: `python3` resolved to `/usr/bin/python3`
+  (3.10), while the campaign venv is 3.11.12 with cp311 numpy.
+  `ERRATUM_CHUNK01_20261209.md` reproduces the read-only diagnosis and the
+  counts. No outcome value was read or published. Report 118's "PASS" is
+  withdrawn.
 - **Chunk 02 (`A5`/`digits_mlp`) stopped before any campaign.** Start
   22:11:10Z, end 22:13:30Z, wall 140.409 s, held 0.039002 h, rc 2,
   sealed

@@ -1,0 +1,3 @@
+d7f2ae24d14ce7185f1cd5a709e079dca233e68b428814e3ba657c7217b03548  ./campaigns/digits_mlp__s6201/node/benchmark.py
+4c0692ba3fe210e2dad18e18a1d7809e36af107be68ef18a0958f0abad8327e6  ./campaigns/digits_mlp__s6201/node/train.py
+278d773ec5b378526108df28e37203b0fa551c353c1dd319a84a8cbcb43be1a9  ./retry_ledger.json
