@@ -1,0 +1,134 @@
+# Capture for compute 20261208-91 (A5 four-arm pinned dev measurement)
+# Generated from the delivered record files; host paths as run.
+
+## Host run status
+EXIT=0 DONE 2026-12-08T06:06:26Z
+
+## Driver log
+A5FOUR_START 2026-12-08T06:04:39Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a
+PREFLIGHT card0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be mem_used_mib=5 apps=0 head=127898913820e203cf84acbc692bcd4817238ba7 harness=897d83c8efa364ec2fdd37288241cc42e01d7274
+PREFLIGHT_OK 2026-12-08T06:04:40Z
+STEP_START kev08-pinned 2026-12-08T06:04:40Z
+STEP_END kev08-pinned rc=0 gpu_seen=1 foreign_uuid=none out_sha=52674b2da51951ccba6c33706691bcff5fe24288d90046ab7ff0917dd4059636 err_sha=64c5e386dd2e5c7bf979cc4844b2ab26f54b4d37b3c50ff78853e22cbae85d3d 2026-12-08T06:05:03Z
+STEP_START qwen08-pinned 2026-12-08T06:05:03Z
+STEP_END qwen08-pinned rc=0 gpu_seen=1 foreign_uuid=none out_sha=cee87d3ba63bd7fb7be6e0c9d2b222ef740dbf3aa51ef2b431d2e71cae701c7b err_sha=972294019c9717a9d1f5893eab54ac06af1889ad2d08d977be6e8cf4e3a5d574 2026-12-08T06:05:26Z
+STEP_START qwen4-pinned 2026-12-08T06:05:26Z
+STEP_END qwen4-pinned rc=0 gpu_seen=1 foreign_uuid=none out_sha=16b9e04eca9b378eb1d86ac431cd36deefc520e9c64523d1afeecbe4a47b97f2 err_sha=2b07d17fb73cb8afd587e031f46059aea2e06acb41e165518580824d34063e5e 2026-12-08T06:06:26Z
+SUMMARY {"a5_receipt_commit": "bd7c2189d03dcbbe6fa444c22097fb77e5066747", "arms": {"A5": {"autotune_lines": 0, "bit_identical_rows": 371, "code_commit": "bd7c2189d03dcbbe6fa444c22097fb77e5066747", "complete_sha256": "ed8233df68b7d54aa864d8c362940d21619ebf2dc6ba6d3a0838b34240877c58", "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473", "gpu_isolation": {"gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be", "pid": 57400}, "held_device_hours": 0.012873805480388304, "inputs_sha256": "561c2e51a325ffa5e84381eaed560a9eb36f2f33c4da279b1b096b7818b3a99f", "max_abs_error": 0.0, "max_abs_logit_error": 0.0, "n_compared": 371, "reference_logits_sha256": "10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be", "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned", "settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167", "within_ceiling": true}, "A5-kev-0.8b": {"autotune_lines": 0, "bit_identical_rows": 371, "code_commit": "127898913820e203cf84acbc692bcd4817238ba7", "complete_sha256": "4d111a4f42a72ed82502d3bf764a9ff1332d4b9fe78d7fb7a09ab7da7fe5b461", "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473", "gpu_isolation": {"gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be", "pid": 192820}, "held_device_hours": 0.004333318931878441, "inputs_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f", "max_abs_error": 0.0, "max_abs_logit_error": 0.0, "n_compared": 371, "reference_logits_sha256": "45491a7f9bf3e7f80a8c90963fca00db87fd2d40ce268577a8b04f9d8753df9f", "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned", "settings_sha256": "f5bc3163157dd348dd1502d8ec33b03e726051e8d007ec3a7845569a78f79ba8", "within_ceiling": true}, "A5-qwen3.5-0.8b-base": {"autotune_lines": 0, "bit_identical_rows": 371, "code_commit": "127898913820e203cf84acbc692bcd4817238ba7", "complete_sha256": "31ed60be2e7321b3cda1c66b930f2d8b4b32e98d37b2854bb7111664a7f64a3c", "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473", "gpu_isolation": {"gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be", "pid": 196715}, "held_device_hours": 0.004328085363894287, "inputs_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f", "max_abs_error": 0.0, "max_abs_logit_error": 0.0, "n_compared": 371, "reference_logits_sha256": "21ff8772edc98c9028ec461d13f20180d7776709a3d9eab11add15959122a76f", "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned", "settings_sha256": "1b88e9d548d49b8f5d688ec3d13cc84d05c89d310a21a931a827bacb396c62f8", "within_ceiling": true}, "A5-qwen3.5-4b-base": {"autotune_lines": 0, "bit_identical_rows": 371, "code_commit": "127898913820e203cf84acbc692bcd4817238ba7", "complete_sha256": "c3ae9100df43ff7280570e1068af67cb7439c4d7edeeac5841a80aad5aef65a0", "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473", "gpu_isolation": {"gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be", "pid": 198367}, "held_device_hours": 0.01340876136492524, "inputs_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f", "max_abs_error": 0.0, "max_abs_logit_error": 0.0, "n_compared": 371, "reference_logits_sha256": "f6e89652e18083e8813723f9240a09c3739db1996e96844d67ee8afbab3d575e", "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned", "settings_sha256": "cdac3f4c3b0cf4404af2bead0ef0ad2a1db295f92f5d69bcb66c015e123770b9", "within_ceiling": true}}, "code_commit": "127898913820e203cf84acbc692bcd4817238ba7", "schema": "compute_a5_four_arm_pinned_dev_measurement_20261208/v1", "verdict": "PASS"}
+A5FOUR_EXIT=0
+
+## Four-arm measurement manifest
+{
+  "a5_receipt_commit": "bd7c2189d03dcbbe6fa444c22097fb77e5066747",
+  "arms": {
+    "A5": {
+      "autotune_lines": 0,
+      "bit_identical_rows": 371,
+      "code_commit": "bd7c2189d03dcbbe6fa444c22097fb77e5066747",
+      "complete_sha256": "ed8233df68b7d54aa864d8c362940d21619ebf2dc6ba6d3a0838b34240877c58",
+      "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+      "gpu_isolation": {
+        "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+        "pid": 57400
+      },
+      "held_device_hours": 0.012873805480388304,
+      "inputs_sha256": "561c2e51a325ffa5e84381eaed560a9eb36f2f33c4da279b1b096b7818b3a99f",
+      "max_abs_error": 0.0,
+      "max_abs_logit_error": 0.0,
+      "n_compared": 371,
+      "reference_logits_sha256": "10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be",
+      "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned",
+      "settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "within_ceiling": true
+    },
+    "A5-kev-0.8b": {
+      "autotune_lines": 0,
+      "bit_identical_rows": 371,
+      "code_commit": "127898913820e203cf84acbc692bcd4817238ba7",
+      "complete_sha256": "4d111a4f42a72ed82502d3bf764a9ff1332d4b9fe78d7fb7a09ab7da7fe5b461",
+      "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+      "gpu_isolation": {
+        "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+        "pid": 192820
+      },
+      "held_device_hours": 0.004333318931878441,
+      "inputs_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f",
+      "max_abs_error": 0.0,
+      "max_abs_logit_error": 0.0,
+      "n_compared": 371,
+      "reference_logits_sha256": "45491a7f9bf3e7f80a8c90963fca00db87fd2d40ce268577a8b04f9d8753df9f",
+      "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned",
+      "settings_sha256": "f5bc3163157dd348dd1502d8ec33b03e726051e8d007ec3a7845569a78f79ba8",
+      "within_ceiling": true
+    },
+    "A5-qwen3.5-0.8b-base": {
+      "autotune_lines": 0,
+      "bit_identical_rows": 371,
+      "code_commit": "127898913820e203cf84acbc692bcd4817238ba7",
+      "complete_sha256": "31ed60be2e7321b3cda1c66b930f2d8b4b32e98d37b2854bb7111664a7f64a3c",
+      "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+      "gpu_isolation": {
+        "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+        "pid": 196715
+      },
+      "held_device_hours": 0.004328085363894287,
+      "inputs_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f",
+      "max_abs_error": 0.0,
+      "max_abs_logit_error": 0.0,
+      "n_compared": 371,
+      "reference_logits_sha256": "21ff8772edc98c9028ec461d13f20180d7776709a3d9eab11add15959122a76f",
+      "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned",
+      "settings_sha256": "1b88e9d548d49b8f5d688ec3d13cc84d05c89d310a21a931a827bacb396c62f8",
+      "within_ceiling": true
+    },
+    "A5-qwen3.5-4b-base": {
+      "autotune_lines": 0,
+      "bit_identical_rows": 371,
+      "code_commit": "127898913820e203cf84acbc692bcd4817238ba7",
+      "complete_sha256": "c3ae9100df43ff7280570e1068af67cb7439c4d7edeeac5841a80aad5aef65a0",
+      "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+      "gpu_isolation": {
+        "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+        "pid": 198367
+      },
+      "held_device_hours": 0.01340876136492524,
+      "inputs_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f",
+      "max_abs_error": 0.0,
+      "max_abs_logit_error": 0.0,
+      "n_compared": 371,
+      "reference_logits_sha256": "f6e89652e18083e8813723f9240a09c3739db1996e96844d67ee8afbab3d575e",
+      "run_id": "trackp-p4-p2-a5-dev-replay-20261208-pinned",
+      "settings_sha256": "cdac3f4c3b0cf4404af2bead0ef0ad2a1db295f92f5d69bcb66c015e123770b9",
+      "within_ceiling": true
+    }
+  },
+  "code_commit": "127898913820e203cf84acbc692bcd4817238ba7",
+  "schema": "compute_a5_four_arm_pinned_dev_measurement_20261208/v1",
+  "verdict": "PASS"
+}
+
+## Host-post
+UTC 2026-12-08T06:07:16Z
+HOST ucrtasl USER zli538
+CODE_HEAD 127898913820e203cf84acbc692bcd4817238ba7
+CODE_STATUS
+HARNESS_HEAD 897d83c8efa364ec2fdd37288241cc42e01d7274
+TMUX
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+GPU
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %
+COMPUTE_APPS
+
+## Delivery manifests
+RECORD.md: OK
+captures/SHA256SUMS: OK
+./run_a5_four_arm_20261208a.sh: OK
+./SHA256SUMS.host: OK
+./status.txt: OK
