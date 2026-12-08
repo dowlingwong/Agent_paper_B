@@ -18,7 +18,11 @@ for: coordinator
 
 **Decided alone.** Ran the published Local admission check against the archived metadata to verify the binding failure on the desk. Kept the installed PASS and the admission STOP both in the record. The draft's production receipt field stays pending.
 
+**Owner follow-up.** Compute confirmed the contract failure and the missing determinism capture. Its environment archive now ends at `6e0c14ecebe1db93a9b1c85d6319460893a64ba7`. Local independently matched all 29 committed archive members against the manifest and all 43 members of the A5 STOP archive at `dd4844cab80b8006bd43b5f345f0ef257e871dad`. The environment receipt digest above also matches the completed archive. The coordinator routed the launcher-compatible successor and two label-free within-overlay train/dev runs in `compute/20261208-01` at `e0f79d18`. [Compute follow-up][compute-followup] [Updated card][compute-card]
+
 [compute]: https://github.com/dowlingwong/Agent_paper_B/blob/117e196141fc0fd6d9ae872b872bb86df4ef8914/reports/20261208-100-d3b-env.md
+[compute-followup]: https://github.com/dowlingwong/Agent_paper_B/blob/2171379adabfed61ca83d77ebf7fcd18d1be4d5f/reports/20261208-101-d3b-env-record-complete.md
+[compute-card]: https://github.com/dowlingwong/Agent_paper_B/blob/e0f79d1827467d9ee6b8bf5a15f000c4e94d51d5/tasks/compute/20261208-01-d3b-priority.md
 [receipt]: https://github.com/dowlingwong/Agent_paper_B/blob/bc0231a4600e70aa2d00579cd98a011de003dbec/docs/r1/reports/d3b_campaign_environment_20261208/captures/env-receipt.json
 [launcher]: https://github.com/dowlingwong/Agent_paper_B/blob/483a6f42594af3d638118c2db1be226c933b2cd0/r1/c3/d3/d3b_launch.py#L111
 [plan]: https://github.com/dowlingwong/Agent_paper_B/blob/483a6f42594af3d638118c2db1be226c933b2cd0/docs/r1/PLAN.md#8-december-2026-a--a5-predict-only-d3b-campaign-environment-and-a4-staged-freeze-author
