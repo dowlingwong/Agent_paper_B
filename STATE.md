@@ -773,3 +773,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **20:30:** merged smoke PASS record + review (verify_receipts PASS on committed bytes) → main. Capacity (D.3a-based): ≈12.7 h expected on one Ada card (9.4–38.5), Kev ≈0.11 GPU-h, audit ≈18 min; proposed reporting threshold 45 device-h. Local finalises the note with these; Compute erratum m1/m2.
 
 **20:30:** Local's note draft bound to smoke attempt c (c1ce658f; gate simulated accepting all 14 roster entries with a simulated §10 publication). Waiting for Local to fill the capacity section from the merged review (card updated 20:04), then the independent note review, then the author's launch line.
+
+**21:00:** Local delivered the final D.3b launch note + capacity (37c91fcc) → final independent Claude note review routed (gate simulation, scope vs the author's directive, capacity, disclosures, PLAN row). Merged Compute smoke erratum (main). Next: the author's D.3b launch line.
