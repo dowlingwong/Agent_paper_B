@@ -46,7 +46,7 @@ manifests are on `compute-20261208-d3b-prod-launch` @ `604e92b36`.
 
 | Item | What was prepared | Evidence | State |
 |---|---|---|---|
-| W1 | `D3B_START_TAG=01..14`; earlier tags verified read-only (`sha256sum -c --strict`) and recorded in `chunk_roots.json` with root + seal; roster tags never renumbered | wrapper lines 56–59, 272–284, 330–337; `bash -n` | prepared |
+| W1 | `D3B_START_TAG=01..14`; earlier tags verified read-only (`sha256sum -c --strict`) in this root or in `D3B_PRIOR_ROOT`, and recorded in `chunk_roots.json` with the actual root + seal; roster tags never renumbered | wrapper lines 56–59, 272–284, 330–337; `bash -n` | prepared |
 | W2 | `export PATH="$(dirname "$PY"):$PATH"` before any `python3`; one real worker check | wrapper line 36; `captures/w2/`; `W2_PASS` | **PASS** |
 | W3 | `unset HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE`; `HF_HOME` pinned to the P.4 assets cache | wrapper lines 74–77; W5 PASS | prepared |
 | W4 | a02 loss ledgers for tags 01 and 02 (not applied) | `captures/w4/retry-ledger-0*.json` | prepared |

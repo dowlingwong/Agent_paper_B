@@ -274,12 +274,19 @@ for row in "${ROWS[@]}"; do
   CLOG="$LOGS/${TAG}-${ARM}-${NODE}.log"
   if [ "$((10#$TAG))" -lt "$((10#$START_TAG))" ]; then
     # W1: earlier roster tags are read-only evidence; verify their seal, never write or resume.
-    [ -f "$OUT/SHA256SUMS" ] || stop 84 "earlier chunk $TAG is not sealed at $OUT"
-    ( cd "$OUT" && sha256sum -c --strict SHA256SUMS ) > "$LOGS/${TAG}-verify.txt" 2>&1 \
+    # A fresh root may start at tag > 01; the earlier sealed chunks may live in a
+    # prior attempt root named by D3B_PRIOR_ROOT (verified there, never copied).
+    SKIP_OUT="$OUT"
+    if [ ! -f "$SKIP_OUT/SHA256SUMS" ] && [ -n "${D3B_PRIOR_ROOT:-}" ]; then
+      CAND="$D3B_PRIOR_ROOT/chunks/${TAG}-${ARM}-${NODE}"
+      if [ -f "$CAND/SHA256SUMS" ]; then SKIP_OUT="$CAND"; fi
+    fi
+    [ -f "$SKIP_OUT/SHA256SUMS" ] || stop 84 "earlier chunk $TAG is not sealed at $SKIP_OUT"
+    ( cd "$SKIP_OUT" && sha256sum -c --strict SHA256SUMS ) > "$LOGS/${TAG}-verify.txt" 2>&1 \
       || stop 84 "earlier chunk $TAG seal verification failed"
-    SEAL=$(sha256sum "$OUT/SHA256SUMS" | cut -d' ' -f1)
-    record_chunk_root "$TAG" "$ARM" "$NODE" "$OUT" "sealed" "$SEAL"
-    status "chunk_skip_sealed tag=$TAG arm=$ARM node=$NODE seal=$SEAL"
+    SEAL=$(sha256sum "$SKIP_OUT/SHA256SUMS" | cut -d' ' -f1)
+    record_chunk_root "$TAG" "$ARM" "$NODE" "$SKIP_OUT" "sealed" "$SEAL"
+    status "chunk_skip_sealed tag=$TAG arm=$ARM node=$NODE root=$SKIP_OUT seal=$SEAL"
     continue
   fi
   [ ! -e "$OUT" ] || stop 77 "chunk output already exists $OUT"
