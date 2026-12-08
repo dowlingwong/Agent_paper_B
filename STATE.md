@@ -749,3 +749,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **17:20:** D.3b smoke BLOCKED before submission (Compute 107): the official nine-case driver/fixture was never built (only the plumbing rehearsal) — coordinator planning miss; frozen artefact tree not on Ada. Carded Local `local/20261208-05` (driver + fixture + tests, review) and Compute (host-to-host staging + rehash receipt). Local A4 drafts (3d5822c6) deprioritised.
 
 **17:35:** Local delivered the official nine-case smoke driver + fixture (c6c579b1; own suite matched) → independent Claude review routed (false-PASS guard, nine cases vs spec, unexercised production lines) + my suite running. Compute staged the frozen artefacts on Ada (9a4965a3; rehash PASS; internal review ACCEPTED).
+
+**18:05:** official smoke driver review ACCEPTED WITH MINORS @ c6c579b1 (no false-PASS path; nine cases match the spec). Coordinator acknowledges m2/m3 as disclosed deviations for the D.3b note. Waiting for my suite, then merge to main and post CODE_COMMIT to Compute (m7).
