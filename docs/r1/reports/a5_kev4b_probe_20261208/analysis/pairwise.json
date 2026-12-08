@@ -1,0 +1,110 @@
+{
+ "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+ "legs": {
+  "A5-fresh-a": {
+   "bit_identical_rows_vs_sealed": 0,
+   "complete_sha256": "b8738195af24551cea76f28e775095ca238d7e0dae26276966f6cd1081b860f0",
+   "gpu_index": 0,
+   "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+   "held_device_hours": 0.026965408579498116,
+   "logits_sha256": "dea2f18e146111fbf80ae87fa56d7a594bbdf9b2cd0ccfdf27278aa7880fe469",
+   "max_abs_error": 0.00427915704100959,
+   "max_abs_logit_error": 0.14102935791015625,
+   "n_compared": 371,
+   "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+   }
+  },
+  "A5-fresh-b": {
+   "bit_identical_rows_vs_sealed": 3,
+   "complete_sha256": "4870ae51ad1b25d698cb4686f2b515cd4ec224d7906aa7f72f4b368e4fc0d0fb",
+   "gpu_index": 0,
+   "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+   "held_device_hours": 0.016113747645221235,
+   "logits_sha256": "4ef19f8749c3f4c676cce568904e13fbbad5a59c26002a2a3e3dbed42320d933",
+   "max_abs_error": 0.00427915704100959,
+   "max_abs_logit_error": 0.14102935791015625,
+   "n_compared": 371,
+   "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+   }
+  },
+  "A5-original-card": {
+   "bit_identical_rows_vs_sealed": 3,
+   "complete_sha256": "c8225b83db0c6e6609f422a41e9faa8319c8e6ab21fe25fc8054cb45a0188b0d",
+   "gpu_index": 5,
+   "gpu_uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+   "held_device_hours": 0.015468970766394502,
+   "logits_sha256": "4ef19f8749c3f4c676cce568904e13fbbad5a59c26002a2a3e3dbed42320d933",
+   "max_abs_error": 0.00427915704100959,
+   "max_abs_logit_error": 0.14102935791015625,
+   "n_compared": 371,
+   "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+   }
+  },
+  "A5-phase2-path": {
+   "bit_identical_rows_vs_sealed": 0,
+   "complete_sha256": "c2b591c1833c8118806bb6c813cc021b02ce48e8aac2f84892ab75ae8b0a7afa",
+   "gpu_index": 0,
+   "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+   "held_device_hours": 0.027302377534926765,
+   "logits_sha256": "dea2f18e146111fbf80ae87fa56d7a594bbdf9b2cd0ccfdf27278aa7880fe469",
+   "max_abs_error": 0.00427915704100959,
+   "max_abs_logit_error": 0.14102935791015625,
+   "n_compared": 371,
+   "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+   },
+   "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+   }
+  }
+ },
+ "pairwise": {
+  "A5-fresh-a__vs__A5-fresh-b": {
+   "bit_identical_rows": 368,
+   "max_abs_logit_error": 0.044388771057128906
+  },
+  "A5-fresh-a__vs__A5-original-card": {
+   "bit_identical_rows": 368,
+   "max_abs_logit_error": 0.044388771057128906
+  },
+  "A5-fresh-a__vs__A5-phase2-path": {
+   "bit_identical_rows": 371,
+   "max_abs_logit_error": 0.0
+  },
+  "A5-fresh-b__vs__A5-original-card": {
+   "bit_identical_rows": 371,
+   "max_abs_logit_error": 0.0
+  },
+  "A5-fresh-b__vs__A5-phase2-path": {
+   "bit_identical_rows": 368,
+   "max_abs_logit_error": 0.044388771057128906
+  },
+  "A5-original-card__vs__A5-phase2-path": {
+   "bit_identical_rows": 368,
+   "max_abs_logit_error": 0.044388771057128906
+  }
+ },
+ "schema": "a5_kev4b_replay_probe_analysis/v1",
+ "sealed_reference_logits_sha256": "10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be",
+ "total_held_device_hours": 0.08585050452604062
+}
