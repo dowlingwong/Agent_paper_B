@@ -1,0 +1,194 @@
+{
+  "arms": {
+    "A5": {
+      "n_predictions": 6658,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json",
+        "sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5.json",
+        "sha256": "70093416be8d93f6580c4fa18f15e01ede852a9ca721645b3153c8e1c1210285"
+      }
+    },
+    "A5-kev-0.8b": {
+      "n_predictions": 6658,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-0.8b.json",
+        "sha256": "e0cabb1314222b0fb12e600b7b6daad9e12d6ce5e82462f9ee695dcf8ab53624"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5-kev-0.8b.json",
+        "sha256": "124eb9b6553803c089b3acf07e077f347dcfdf5b42c51370650bed2310745c71"
+      }
+    },
+    "A5-qwen3.5-0.8b-base": {
+      "n_predictions": 6658,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-0.8b-base.json",
+        "sha256": "d9308b86e33ef8a6adbd92040d468c5945cb38c08749d4a3647d5c4529dd434e"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5-qwen3.5-0.8b-base.json",
+        "sha256": "5156c60190788c66ce6783edae99a54312878631ce1470cf299806d9149f367d"
+      }
+    },
+    "A5-qwen3.5-4b-base": {
+      "n_predictions": 6658,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-4b-base.json",
+        "sha256": "a90eb2e01fbfcf160bec1b5c6622738f58abf201703eb489953b9ac2f9e7ba3e"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5-qwen3.5-4b-base.json",
+        "sha256": "b4a2fb90fdea18d3c4f3cfdef15557a72d7ed63e31e6303c22d9d444ebbbfa37"
+      }
+    },
+    "A5@lono:digits_mlp": {
+      "n_predictions": 684,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-digits_mlp/kev-4b.json",
+        "sha256": "8548624d6f600aef96effefb25340f9842ae6aa12868d866798c22a44ce20463"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@lono-digits_mlp.json",
+        "sha256": "5a90d0f3d9472284392b2cf2fb74cbf53e9c82136e7257fd972af29a7c41721d"
+      }
+    },
+    "A5@lono:openml_breast_w": {
+      "n_predictions": 596,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_breast_w/kev-0.8b.json",
+        "sha256": "16da9664222faefff5d0baba14c77ecd2fc9e4dc12a1a9b5b88f55530f1fb260"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@lono-openml_breast_w.json",
+        "sha256": "96b4ea29254939fb728d4440167660e3a037538fb59bbc4959ccfdbdf52e0132"
+      }
+    },
+    "A5@lono:openml_climate": {
+      "n_predictions": 600,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_climate/kev-4b.json",
+        "sha256": "381dda64472c97c2ad5ea9e4414338ae5e5c119563656f5dc29975b1591c6cfe"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@lono-openml_climate.json",
+        "sha256": "6baa8c9cfab7805169c50337e102d9314e070deaed465912262ec3fa1800d1b6"
+      }
+    },
+    "A5@lono:openml_credit_approval": {
+      "n_predictions": 585,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_credit_approval/kev-4b.json",
+        "sha256": "78bd1397dad81b4c59ab6249f3b8c80a8a57abf1e46ff6238e37bebecb5c3710"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@lono-openml_credit_approval.json",
+        "sha256": "10afc4c300ac0e56b53fde5e69256a533baf167ecfeebc65b475108a75904ecb"
+      }
+    },
+    "A5@lono:openml_ionosphere": {
+      "n_predictions": 610,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_ionosphere/kev-4b.json",
+        "sha256": "dd6c84f484c64f23b3864c1a322cf54f3ee1d215dbc270408603fbe538c15ee1"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@lono-openml_ionosphere.json",
+        "sha256": "8dee40ad9b670146f230f07d63dcf5ae8cff359d343a35966e7b806494e1d867"
+      }
+    },
+    "A5@lono:openml_sonar": {
+      "n_predictions": 637,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_sonar/kev-0.8b.json",
+        "sha256": "a802e5e79742a5398f9c15f67c25b5ff8cb78843664bb448b89bd88e0695f654"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@lono-openml_sonar.json",
+        "sha256": "517ed0b3aa5289c50233ea0b675ccc995a2abaed64ced5735ef09e0d9f662e07"
+      }
+    },
+    "A5@lono:tabular_mlp": {
+      "n_predictions": 684,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-tabular_mlp/kev-4b.json",
+        "sha256": "346e4633efa58bdfa6b8aca13f10f65b958bba97f6a32ce20fd72d1ef5879f3b"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@lono-tabular_mlp.json",
+        "sha256": "7d61bdb4a0b590f34709cf08c6ee6756c3251ad00932cf6f5be6d6c71bdcc20d"
+      }
+    },
+    "A5@loso:MLAgentBench": {
+      "n_predictions": 541,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLAgentBench/kev-4b.json",
+        "sha256": "e6ae79664c7dd4363714459305e0c772f84d955e66e8a9152b5175233869cf40"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@loso-MLAgentBench.json",
+        "sha256": "f9f8929413ff71ce6694a9ea22e7a4164ec37fa5929ede0f299ef57108ee2e00"
+      }
+    },
+    "A5@loso:MLGym": {
+      "n_predictions": 1105,
+      "pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLGym/kev-4b.json",
+        "sha256": "c0b730d52e5cebb5952de88a60bbb5bfe355ec32a8f05587483cbf9d10f0ce7e"
+      },
+      "preselect": {
+        "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/preselect/A5@loso-MLGym.json",
+        "sha256": "aa74d7f1dd5c46768faa924bd61ab68e35d09984de59591a7f96663bc79193dc"
+      }
+    }
+  },
+  "coverage_reference": {
+    "path": "docs/r1/reports/arms_t1_20261206/fit-summary.json",
+    "sha256": "8e1b9ac26f6cce0ce2d5d9e0fc8f7c80da3a653dd240a2ec2a0ecd964c72c49b"
+  },
+  "phase2_data_spec": {
+    "path": "docs/r1/proposals/trackp_p4_phase2_20261206/DATA_SPEC.json",
+    "sha256": "a978eb5efeb3e432b2ab1885f558cc26d1a90f95d385a6308fdf42d49c8f1cfb"
+  },
+  "schema": "trackp_p4_predict_only_inputs/v1",
+  "secondary_qwen_bin_tokens": {
+    "definition": "After strict load of the selected linear12 checkpoint, use the same BinTokenWrapper belief-position hidden state and the checkpoint's tied <b0> through <b11> token rows. Take softmax of their native dot-product logits in canonical order, with no refit or transfer of the linear-head temperature. Report the secondary descriptive row separately. Freeze raw float32 logits for live proposals before the gate, with the rule-inert IDs recorded separately for point-mass bin 0.",
+    "implementation": {
+      "path": "r1/c3/train/model.py",
+      "sha256": "d53a5260241c76ace86558c9e73a679e04f1df53900b39fff5e7df189c060459"
+    },
+    "source_arms": [
+      "A5-qwen3.5-0.8b-base",
+      "A5-qwen3.5-4b-base"
+    ]
+  },
+  "split": {
+    "path": "r1/c3/splits/c3_p3_split_v2.json",
+    "sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"
+  },
+  "tables": {
+    "g5": {
+      "table": "/data1/zli538/paperb_p4_phase2_20261206/inputs/tables/g5",
+      "table_sha256": {
+        "build.json": "9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4",
+        "proposals.jsonl": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88"
+      }
+    },
+    "sweep2": {
+      "extract": {
+        "path": "docs/r1/reports/s2_audit_20261121/precondition2/EXTRACT.json",
+        "sha256": "82c7605291cc07d5d06dc610c6f9a34e6e8d417e62cadb7de7ca59d7b103a4da"
+      },
+      "index": "/data1/zli538/paperb_p4_phase2_20261206/inputs/indexes/sweep2.json",
+      "index_sha256": "b4697c496ca00659b8768afad238ae1bd20e1335597dd6a69cfdc1a23b7460b4",
+      "table": "/data1/zli538/paperb_p4_phase2_20261206/inputs/tables/sweep2",
+      "table_sha256": {
+        "build.json": "bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92",
+        "configs.json": "de6d63b5e06e541d97dcb2455f75c27649c6b3698e2a7ab4d7193868f1ab0f4d",
+        "proposals.jsonl": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9"
+      }
+    }
+  }
+}

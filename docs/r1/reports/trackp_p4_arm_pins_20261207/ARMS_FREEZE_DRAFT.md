@@ -17,15 +17,16 @@ R1-P4-PHASE2-RETRY-A. Preserve the first attempt as an infrastructure STOP.
 Bind the other Kev base and the two Qwen controls from the full-population selection as
 secondary arms under R1-ARMS-DECISIONS. The primary readout of each Qwen control is the fresh
 LayerNorm plus linear head under R1-CONTROL-READOUT. The bin-token readout is a separate
-secondary descriptive reporting row, subject to a reviewed artifact binding and the applicable
-post-freeze release. The P.4 exports provide the Qwen linear-head pins. The bin-token row remains
-unpopulated in this package. Read A5 on the native Kev readout used for selection. Its reporting
-in the readout comparison is descriptive.
+secondary descriptive reporting row. Bind its exact readout definition, implementation digest and
+source checkpoint pins at or before the arms-frozen record using the [predict-only inputs manifest][inputs].
+The resulting row follows the applicable post-freeze release. The P.4 exports provide the Qwen
+linear-head pins. Read A5 on the native Kev readout used for selection. Its reporting in the readout
+comparison is descriptive.
 
 Record the `suite:autoresearch` STOP for the preregistered leave-one-suite-out report under
 R1-BX-D8-CONFIRM-V31 and the signed P.4 note. The admitted T1 roster has no autoresearch suite
-after the node 8 exclusion. Retain the computable MLAgentBench and MLGym suite folds and their
-selected checkpoints. Record the P.4 learning curves as a secondary development diagnostic.
+after the node 8 exclusion. Retain the two descriptive MLAgentBench and MLGym fold arms required
+by the freeze checker and their selected checkpoints. Record the P.4 learning curves as a secondary development diagnostic.
 Use the full-grid selection for the primary arm and the corresponding fold selections for A5
 in each computable fold.
 
@@ -67,12 +68,17 @@ receipt for its arm. This package verifies the private checkpoint identities fro
 grid seal and calibration exports. Compute must verify the staged bytes when assembling the
 full freeze record.
 
-Verify the package with `shasum -a 256 -c MANIFEST.sha256` from this directory. The coordinator can
-then prepare the full arms-frozen record and the separate author decision for test and evaluation
-release, binding the exact reviewed freeze SHA and release scope. The required proof checks and
-the single primary gate read follow the signed plan. D.3b also needs its accepted same-job smoke
-and its own launch authorization. D.3b proceeds under either gate verdict. The draft uses only
-published metadata from the released train/dev stage.
+Verify the package with `shasum -a 256 -c MANIFEST.sha256` from this directory. Assemble the
+A5-family PRE-SELECT records and prediction files for all 13 freeze entries under the
+[predict-only package][protocol]. The primary and secondary arms cover the gate-source proposal
+tables. Each fold covers its held-out nodes. This includes test proposal features and needs the
+separate P.4 prediction signature. Freeze the resulting file hashes before requesting any test
+label or evaluation release. The required proof checks and the single primary gate read follow the
+signed plan. D.3b may proceed under either gate verdict after its accepted same-job smoke and
+separate launch authorization.
 
 [primary]: full/kev-4b.json
 [card]: https://github.com/dowlingwong/Agent_paper_B/blob/e20ffa801dd334b26d5c05f7f6af209ca386f5b2/tasks/local/20261207-03-p4-arm-pin.md
+
+[inputs]: ../../proposals/trackp_p4_predict_only_20261208/INPUTS.json
+[protocol]: ../../proposals/trackp_p4_predict_only_20261208/PROTOCOL.md

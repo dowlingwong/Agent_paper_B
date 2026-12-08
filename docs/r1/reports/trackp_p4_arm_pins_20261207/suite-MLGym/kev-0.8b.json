@@ -35,7 +35,7 @@
     "note_sha256": "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409",
     "paper_commit": "a951e25c430c5626786829f87417dbf76c32fe60",
     "project_signed_launch_commit": "4b79adc34be97353213ea36217c6b3340f44c43f",
-    "published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
+    "calibration_published_main": "b9a8c6120bf8465f5019e6aad10f261c56dfb925",
     "run_id": "trackp-p4-p2-a5-20261206-a",
     "spec_sha256": "184cf4149f9dc6d3d4b66d3553837459275dcffb1ef931b738e7e41d3bad12ac"
   },
