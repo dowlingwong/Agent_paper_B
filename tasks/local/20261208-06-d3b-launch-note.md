@@ -18,3 +18,6 @@ No code change unless the gate format requires it (then route for review). The c
 
 ## Launch-commit review merged (8 Dec 18:50)
 `docs/r1/reviews/D3B_LAUNCH_COMMIT_REVIEW_20261208.md` (sha256 `1a0a77029ddfb99529402b071d1b465c4f792c2888a93790bdc4d7f087c92389`; `Code-Commit: e00be061…`, `Verdict: ACCEPTED`) is on main. Use it as the note's `review_path` / `review_sha256` with `paper_commit` e00be06169abf36a9e6d8cf181ab4f38991b3b45.
+
+## Launch-commit review 2 (8 Dec 19:50)
+The launch now binds `paper_commit` ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 with `review_path` `docs/r1/reviews/D3B_LAUNCH_COMMIT_REVIEW_2_20261208.md` (sha256 `8a3420335697a8dba4927cb75f014317805765641296bf744b7852195131cd05`; merged on main). Update the note draft accordingly; smoke receipt + capacity still pending.

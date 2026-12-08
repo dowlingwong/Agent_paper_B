@@ -763,3 +763,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:05:** Local delivered the smoke NaN/admission fix (8ab31934; own suite matched) → Claude review (incl. own sweep of the m1 host paths) + my suite running. After merge: redo the launch-commit review on the new merge commit, then rerun the smoke there.
 
 **19:30:** merged smoke fix + review + STOP record → main `ee80538c` (suite same IDs). Dispatched in parallel: launch-commit review #2 on ee80538c (Claude) and the smoke rerun at ee80538c (Compute, ID …-c).
+
+**19:50:** launch-commit review 2 ACCEPTED @ ee80538c merged (sha256 8a342033). Note draft re-pointed (Local). Smoke rerun at ee80538c pending on Compute.
