@@ -103,3 +103,25 @@ Decision text (recorded verbatim in PLAN §10 on signature):
 > R1-D3B-ENV: For D.3b only, under rev 7 §6 and §13 item 13, I approve adding to the rev 7 §2 Ada campaign environment a separate overlay directory, placed after the audit shim on the campaign PYTHONPATH and installed with uv pip install --target <new overlay dir> --no-deps --require-hashes --only-binary :all: from lock d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06 (requirements.in 6a6a69e5e74676f005acdec4d714c53e80cff18dee698fc00ab71d8c4184c805), containing exactly transformers 5.19.0, tokenizers 0.23.3, huggingface-hub 2.2.0, safetensors 0.8.0, lightgbm 4.7.0, narwhals 2.29.0, filelock 4.2.4 and tqdm 4.67.3; the venv /data1/zli538/paperb_d3a_20261129/venv stays unmodified (freeze 4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6), the interpreter stays 89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a (Python 3.11.12) and the shim stays b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804, first on PYTHONPATH. I accept as differences from D.3a: proposer port 8095 → 18087; the A5 sidecar on 18088 in the P.4 interpreter /data1/zli538/paperb_p4_20261127/venv/bin/python (sha256 8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9, Python 3.12.10, torch 2.6.0+cu124, transformers 5.19.0); A3 inference under Python 3.11.12 against its fit under 3.13.15, on train/dev receipt 7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc (frozen booster 0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3, calibration dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8; 3,355 train/dev rows scored with the feature tables loaded in full as in the A3 fit, no labels read; max abs diff 1.11e-16, 0 rows > 1e-12); the overlay being visible to worker processes; and the listed D.3b-gated paper-code differences since 421559da. D.3a's CPU set 64–79, cpus-64-79.lock and no thread overrides are unchanged. The installed-environment receipt (r1_d3b_campaign_environment/v1: overlay tree SHA-256, unchanged venv freeze, module origins, six offline tokenizers, A3 receipt 7a97751e…) is to be bound in the D.3b note before the same-job smoke.
 - Recommended — Proposed reply (NOT yet given by the author): `签 R1-D3B-ENV：按审阅文本批准 D.3b 环境 overlay（lock d0c16787）+ 推 main`
 - Alternative — Proposed reply (NOT yet given by the author): `R1-D3B-ENV 暂缓：先改用其他环境方案`
+
+### A5 predict-only (P.4 phase-2 addendum) — signature (8 Dec; on the freeze → D.3b critical path)
+Package on main `6c11a03a`: draft `docs/r1/authorizations/TRACKP_P4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261208.md`, PROTOCOL/INPUTS under
+`docs/r1/proposals/trackp_p4_predict_only_20261208/`; reviews: `P4_A5_PREDICT_ONLY_*CLAUDE*` (ee414a9b → 617017c1 → 28fc6676), kernel pins,
+capture bind, `P4_A5_PREDICT_ONLY_SIGNATURE_DRAFT_CLAUDE_REVIEW_20261208.md` (ACCEPTED WITH MINORS @ 4a01d125; minors fixed).
+On signature the coordinator publishes `docs/r1/authorizations/trackp_p4_predict_only_20261208.md` with this key block:
+```
+approved: true
+run_id: trackp-p4-p2-a5-predict-20261208-a
+code_commit: 127898913820e203cf84acbc692bcd4817238ba7
+inputs_manifest_sha256: 1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f
+scope: gate-source proposal features only; freeze before test label release
+reporting_threshold_held_device_hours: 12
+dev_replay_measured_max: 0.0
+dev_replay_measurement_manifest_sha256: b780654f529d48491fae8777585b140cfba05464d24d777a2e230afa926023f7
+dev_replay_tolerance: 0.0001
+dev_replay_tolerance_margin: 0.0001
+signed_by: <author quote, date>
+```
+and the PLAN §10 row `| R1-P4-PHASE2-A5-PREDICT-ONLY | Use the signed P.4 phase-2 A5 predict-only authorization `docs/r1/authorizations/trackp_p4_predict_only_20261208.md` (sha256 `<signed-note-sha256>`). |`
+- Recommended — Proposed reply (NOT yet given by the author): `签 A5 预测：按审阅包批准 13 个臂的冻结预测（code 12789891，容差 0.0001，报告线 12 卡时）+ 推 main`
+- Alternative — Proposed reply (NOT yet given by the author): `A5 预测暂缓：先修订`

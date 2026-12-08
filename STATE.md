@@ -695,3 +695,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **08:15:** merged capture binding + review + Compute pinned/capture record → main. The two c3 test failures were a stale system-temp lock dir (r1_c3_3f06…, created 06:30 during a run) — moved to ~/.paperb-coordinator/_to_delete; tests pass. Pre-existing hygiene: c3 tests leave r1_c3_* lock dirs in the system temp (hundreds) — note for Local (low priority). Waiting: three-arm pinned measurement; author R1-D3B-ENV.
 
 **07:35:** four-arm pinned dev measurement PASS (63d61341; manifests 2/2 + 37/37 from the right roots; all 371/371 bit-identical, Δp 0.0). Local drafted the signature binding (4a01d125) → final Claude check routed (note key block + PLAN row text). Then the predict-only signature line to the author.
+
+**08:00:** merged four-arm measurement + signature binding + review → main; wording fix (stop threshold = signed tolerance 0.0001) via branch merge → main `6c11a03a`. A5 predict-only signature item sent to the author (AUTHOR.md) alongside R1-D3B-ENV.
