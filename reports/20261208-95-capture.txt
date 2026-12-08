@@ -1,0 +1,163 @@
+# Compute 20261208-95 capture — round state, queue and read-only host/pool watch
+# generated 2026-12-08T08:27:07Z by the compute worker on the Mac
+
+## refs
+origin/main f78577cb24de23d0cf6cf42e6c99c6d502e62390
+origin/coord/coordinator 9b43377ee62ad95819a7c2642eda196a8507e481
+origin/coord/compute c5cb45262368d8e298d619decd74cacb3d2842d7
+
+## queue changes since report 94 base (1ac0bdf52..9b43377ee)
+ AUTHOR.md                                       | 8 ++++++++
+ STATE.md                                        | 4 ++++
+ tasks/local/20261208-03-arms-frozen-assembly.md | 4 ++++
+ 3 files changed, 16 insertions(+)
+
+compute task cards changed in that range: 0
+latest compute cards:
+tasks/compute/20261207-04-p4-grid-relaunch.md
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+
+## main changes since report 94 base (6c11a03a..f78577cb)
+f78577cb2 Merge the A4 freeze-blocker analysis (1d0c3be8): A4 never produced; D.3b code reads only A3/A5 but the rules require the single arms-frozen record; omission needs an author row; options A (produce now, +2–4 days), B (staged freeze, recommended), C (cut)
+1d0c3be80 Review: A4 freeze blocker analysis and author options (A4 never produced; D.3b reads only A3/A5; options A/B/C, B recommended)
+
+## key merged artifacts on origin/main
+83b105558287733d4ca57c7a9ca2d8e3e39802b081f9af1ff0f5bb4373deecb6  docs/r1/reports/a5_four_arm_pinned_dev_20261208/captures/measurement-manifest.json
+b780654f529d48491fae8777585b140cfba05464d24d777a2e230afa926023f7  docs/r1/proposals/trackp_p4_predict_only_20261208/dev-replay-measurement.json
+43ff994c1b6b38079c6c9f55b2c04cc2f71a640040c1f62b53700a0670fd357f  docs/r1/reviews/A4_FREEZE_BLOCKER_ANALYSIS_20261208.md
+
+## journal
+round 9f20c104260b404689f726363aee4023 intents 261
+status counts {'submitted': 247, 'present': 9, 'absent': 5}
+pending intents 0
+last intent: {"task": "compute/20261208-01", "host": "Ada", "kind": "tmux", "key": "d3b-a5-four-arm-20261208a", "remote_id": "tmux:d3b-a5-four-arm-20261208a pane_pid 192764; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a; code 12789891; card 0 GPU-9be33fd1", "status": "submitted", "time": "2026-12-08T06:04:31+00:00"}
+
+## author gates still open (AUTHOR.md lines marked NOT yet given)
+91:- Alternative — Proposed reply (NOT yet given by the author): `Gemma 试点：批准第 3 次尝试，等 D.3b 启动后在空闲卡上重跑，GPU 隔离检查必须先过`
+97:- Recommended — Proposed reply (NOT yet given by the author): `A5：若锁定配置复现不了封存 logits，同意用冻结检查点 868413fa 和冻结温度 1.0392511862253513 在锁定内核下重新生成 A5 dev 参照（不重拟合、不重选），记录 0.004279 差异并做 dev 选择/校准披露核对，0.001 上限对新参照不变`
+98:- Alternative — Proposed reply (NOT yet given by the author): `A5：只认封存的第二阶段参照；复现不了之前 A5 预测和冻结继续挂起`
+104:- Recommended — Proposed reply (NOT yet given by the author): `签 R1-D3B-ENV：按审阅文本批准 D.3b 环境 overlay（lock d0c16787）+ 推 main`
+105:- Alternative — Proposed reply (NOT yet given by the author): `R1-D3B-ENV 暂缓：先改用其他环境方案`
+126:- Recommended — Proposed reply (NOT yet given by the author): `签 A5 预测：按审阅包批准 13 个臂的冻结预测（code 12789891，容差 0.0001，报告线 12 卡时）+ 推 main`
+127:- Alternative — Proposed reply (NOT yet given by the author): `A5 预测暂缓：先修订`
+133:- Recommended (B, staged freeze) — Proposed reply (NOT yet given by the author): `A4：选分阶段冻结——本次 arms-frozen 记录只冻结 A3 与 A5 全族供 D.3b 使用；A4 另起修正案与授权，在任何 test 标签或评估值发布前以补充记录单独冻结，test 发布行同时绑定两份记录；届时未冻结则按遗漏披露、不得事后补入`
+134:- Alternative (C, cut) — Proposed reply (NOT yet given by the author): `A4：本版删去，新增作者行修正 PRE-SECONDARY A / ARMS-SECONDARY / R1-SUBMISSION-CUTS，论文按偏离披露`
+135:- Alternative (A, produce first) — Proposed reply (NOT yet given by the author): `A4：冻结前按原预注册产出，D.3b 顺延约 2–4 天`
+
+## hosts (read-only; raw capture from .round-95, 2026-12-08T08:27:07Z)
+# read-only host capture 2026-12-08T08:26:10Z
+
+===== ada_server =====
+ucrtasl
+zli538
+ 00:26:27 up 67 days, 10:50,  1 user,  load average: 9.98, 9.31, 9.04
+--gpus--
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 24577 MiB, 85 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 24577 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 24541 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 24541 MiB, 0 %
+--apps--
+476503, /data2/zehao/envs/venv_wam/bin/python, 24564 MiB
+476504, /data2/zehao/envs/venv_wam/bin/python, 24564 MiB
+476511, /data2/zehao/envs/venv_wam/bin/python, 24528 MiB
+476512, /data2/zehao/envs/venv_wam/bin/python, 24528 MiB
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+--ours--
+--disk--
+/dev/sda1       7.0T  4.3T  2.3T  66% /data1
+
+===== tasl2 =====
+TASL-2
+dowling
+ 00:26:59 up 22 days, 11:35,  1 user,  load average: 0.24, 0.15, 0.16
+--gpus--
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 353 MiB, 0 %
+--apps--
+--tmux--
+no server running on /tmp/tmux-1008/default
+--ours--
+
+===== tasl7 =====
+TASL-7
+dowling
+ 00:26:19 up 23:41,  0 users,  load average: 0.06, 0.02, 0.00
+--gpus--
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 45 MiB, 0 %
+--apps--
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--ours--
+
+===== deepthought =====
+deepthought
+dwong
+ 09:26:22 up 111 days,  2:45,  1 user,  load average: 0.85, 0.89, 0.96
+--cpus--
+40
+--mem--
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         395           3          76         465
+--gpus--
+0, GPU-c89fb4b0-1365-2f30-ba0b-4008046662ca, 0 MiB, 0 %
+1, GPU-2516f262-6a75-eee3-26ee-b2e8d908c07d, 0 MiB, 0 %
+2, GPU-28a7bb92-7c7f-cad2-9f46-e1fae6bb3cd2, 0 MiB, 0 %
+3, GPU-98767fc6-6702-5acc-dcd6-55411f572d80, 0 MiB, 1 %
+--apps--
+--ours--
+3951598 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+--disk--
+work:/work_storage/work                                             1.2T  385G  783G  33% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  335T  75% /ceph
+
+===== deepthought2 =====
+deepthought2
+dwong
+ 09:26:27 up 67 days, 16:30, 21 users,  load average: 7.22, 8.60, 9.85
+--gpus--
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB, 0 %
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13607 MiB, 0 %
+--apps--
+847292, python, 13598 MiB
+--tmux--
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+--ours--
+
+===== condor_q dwong =====
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/08/26 09:26:30
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+--gpu slots--
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Unclaimed 2 52
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed 2 12
+slot1@nemo2-c3c079f229@n3117.nemo.privat Unclaimed 0 5
+slot1_1@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 4
+slot1_2@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 1
+slot1_3@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 1
+slot1_4@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 1
+slot1_5@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 1
+slot1_6@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 1
+slot1_7@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 1
+slot1_8@nemo2-c3c079f229@n3117.nemo.privat Claimed 0 1
+slot1@nemo2-cc8b8daf3b@n3122.nemo.privat Unclaimed 0 31
+slot1_1@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+slot1_2@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+slot1_3@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+slot1_4@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+slot1_5@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+slot1_6@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+slot1_7@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+slot1_8@nemo2-cc8b8daf3b@n3122.nemo.privat Claimed 0 4
+
+## extra process/pool detail (read-only)
+deepthought PID 3951598 started Mon Nov 23 01:57:16 2026, elapsed 15-07:29:21, PPID 1 (orphaned), 0.0% CPU, 0.0% MEM
+condor_status: slot1@deepthought Start=false; slot1@deepthought2 Start=false; g4401 slots Unclaimed/Claimed with Start=false
