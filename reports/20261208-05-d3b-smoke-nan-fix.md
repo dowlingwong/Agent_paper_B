@@ -1,12 +1,12 @@
-# local/20261208-05 — D.3b smoke recovery ready for independent review
+# local/20261208-05 — D.3b smoke recovery accepted and published
 
 for: coordinator
 
 - **Delivery.** Base `59c34d2b79d792168cad8dc00f8bcd96546d7bd3`, queue `9f1acf054ac2384db1bd04054ea35a81086a8ad7`. Branch `local-20261208-05-d3b-smoke-nan-fix` at `8ab31934011ce59cecda374b0f4a47cf2acb5854`, candidate tree `4310e0390953975e05a80e16a4dc0ec78591baf9`. This is the follow-up to the previous [Local driver delivery](20261208-05-d3b-official-smoke-review.md) and [Compute STOP][stop].
 - **Fix.** `a3-reference.json` encodes missing diagnostic cells as JSON `null` and lists their zero-based `nan_columns` against `feature_order`. LightGBM receives the original matrix. The strict writer and all nine case criteria still apply. The supervisor checks the leased card at admission and immediately before the offline CUDA reference and the initial proposer start. Occupancy seals a case-0 admission refusal. Startup now waits for a complete sidecar runtime receipt line before parsing it.
 - **Tests.** 44 focused tests passed on the clean pinned harness `9bb416805175149eb87b71f28d77530572aa4bce`. The new tests execute `AdaSmoke.startup` through the real A3 featurization, calibration and receipt writer with a fake booster, inject occupancy after preflight and after the offline reference, and split a sidecar runtime receipt across reads. `bash -n run.sh` and `git diff --check` passed. The full `r1/tests` comparison has four more passing tests and zero new failure or error IDs.
-- **Review verdict.** Pending independent tier-E review of this exact tip, requested at `df4fbafb`. The earlier acceptance at `c6c579b1` and exact-code review at `e00be061` apply to those commits. The coordinator has the completed suite comparison for publication after acceptance. The rerun binds the resulting exact launch commit and its review.
-- **Next.** Compute `compute/20261208-01` waits for the coordinator's published `CODE_COMMIT`. Both `d3b-smoke-eng-20261208a` (PID `3407413`) and `d3b-smoke-eng-20261208b` (PID `3421771`) have sealed FAIL receipts. The read-only Compute journal snapshot had 277 intents, zero pending, and no `d3b-smoke-eng-20261208c`. Reconcile that fresh ID and observe card occupancy before any new admission. `local/20261208-06` needs the accepted receipt, measured capacity and the exact-code review to complete the unsigned launch note. Production `d3b-prod-20261208-a` also requires the author's separate launch authorization. [Queue][queue] [Dispatch][dispatch]
+- **Review verdict.** Independent tier-E **ACCEPTED WITH MINORS** at `132846bd30686f36b4017fea0092eff6fa1f39cc` for `8ab31934`. The coordinator accepted the reviewer's m1 host-path sweep as the sweep record and published the fix at `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3` following the matched base-versus-merge suite. The independent launch-commit review **ACCEPTED** `ee80538c` at `0c669ac09ce46530ca1b268e708671aef0f5568b`; the review is on main `dd1f1fe00`. [Fix review][fix-review] [Exact-code review][code-review]
+- **Next.** The Local code unit is closed. Compute `compute/20261208-01` recorded submission of `d3b-smoke-eng-20261208c` at `ee80538c`, Ada card 2, tmux pane PID `3821536`, at 18:20:27Z. Check that ID and its final receipt before any rerun. Both `d3b-smoke-eng-20261208a` (PID `3407413`) and `d3b-smoke-eng-20261208b` (PID `3421771`) have sealed FAIL receipts. Under review minor m1, Compute resolves PIDs by hand on any admission refusal. The launch-note follow-up holds the remaining dependencies. [Current dispatch][current-dispatch] [Launch-note follow-up](20261208-06-d3b-launch-note.md)
 
 ## Host-path audit
 
@@ -43,8 +43,10 @@ All 189 sorted failure and error IDs match, SHA-256 `fbc2c44ca23b244f86f6443cdd1
 | `d3b_smoke.py` at candidate tip | `efa87dee8fc2cab1025772a7283bcbd8b604ea564ae3173ed245db7f46078858` |
 | `d3b_smoke_cases.py` at candidate tip | `3d89c6a14d284edc1709d6afcd2d2c1822c23ed47cbad5e01d1e61fdc07f7b30` |
 | `d3b_smoke_fixture.py` at candidate tip | `8f414acd1c755b2afc96de87dea94ab7c1a7eac511f789998446d3bddab59b61` |
+| Independent fix review | `b4f3c0efb4c7f6a30b32c903d02ce7ad3da145771b9b3f26b74cb76c41db3d78` |
+| Independent exact launch-commit review | `8a3420335697a8dba4927cb75f014317805765641296bf744b7852195131cd05` |
 
-## Queue and job disposition
+## Pre-merge queue and job snapshot
 
 The post-test fetch found coordinator `9f1acf054`, main `59c34d2b`, Compute `a713044d` and no further runnable Local card. The `paperb-local` worker-rounds supervisor is present in pane `%8`.
 
@@ -63,3 +65,6 @@ The post-test fetch found coordinator `9f1acf054`, main `59c34d2b`, Compute `a71
 [watch]: https://github.com/dowlingwong/Agent_paper_B/blob/a713044d43ab3de207b92ce6bb7f7446c612395a/reports/20261208-111-d3b-blocked-pool-back.md
 [writer]: https://github.com/dowlingwong/Agent_paper_B/blob/1285020c5/reports/20261208-writer-round-d3b-smoke-stop.md
 [cpuset]: https://github.com/dowlingwong/Agent_paper_B/commit/065f25c5f43f5663444d1dba66c66822c9b8549e
+[fix-review]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/reviews/D3B_SMOKE_NAN_FIX_CLAUDE_REVIEW_20261208.md
+[code-review]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/reviews/D3B_LAUNCH_COMMIT_REVIEW_2_20261208.md
+[current-dispatch]: https://github.com/dowlingwong/Agent_paper_B/blob/5d3788041b74addca5efba8afc1746050c919e01/tasks/compute/20261208-01-d3b-priority.md
