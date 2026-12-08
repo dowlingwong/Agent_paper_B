@@ -639,3 +639,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:35 (8 Dec; times in this file before were partly mislabelled +1 h — clock check):** Local delivered predict-only follow-up 2 (`local-20261208-01-a5-dev-replay` @ 28fc6676: batch-16 phase-2-order dev replay + feature-only dev measurement mode) ahead of schedule → focused Claude review routed (gates the Compute dev measurement) + full suite running. D.3b prep card local/20261208-02 and compute/20261208-01 queued.
 
 **03:00:** dev-replay review ACCEPTED WITH MINORS @ 28fc6676 → Compute admitted for the four-arm dev-only measurement (card `compute/20261208-01`); Local follow-up 3 (tolerance formula, prompt-digest equality, manifest coverage).
+
+**03:20:** dev-replay follow-up @ 28fc6676 full suite base vs merge: SAME failure IDs.
