@@ -129,3 +129,55 @@ Local made zero submissions and opened no sealed outcomes.
 
 [compute-117]: https://github.com/dowlingwong/Agent_paper_B/blob/e48246aacab75ba30c6a799343cd1d403d3b68b2/reports/20261208-117-round.md
 [retry-review]: https://github.com/dowlingwong/Agent_paper_B/commit/f917609846569097dc426625c01a17b6f9988ac1
+
+## Round close after the chunk-02 STOP
+
+`local/20261208-07` is closed. This round reconciled published main `fec06921da345e3e9d134838a31018bba1e38655`,
+the queue at `1beee87482b14d38000ee78b38d277993c987712`, and Compute report 118 at
+`f43e0f2c2278cdbaaf9cf52fde9aee0092e924f7`. The queue's running status for attempt 02 predates the newer
+host capture. No Local card is runnable. [Queue][queue-118] [Compute report 118][compute-118]
+
+- **Local verification.** The remote task branch still points to `052aa576a3ae9c1a1eb998234eacf38978d0ad80`,
+  independently **ACCEPTED** at `5883e996` and published on main. `git diff --check` from task base
+  `36a0f22d9a47f0f84bd707288dd1b41ca124aaec` passed. The published `r1/` tree matches the tested tip.
+  The existing 86 focused passes and matched full suites above apply to that tip. The signed note and
+  audit-gate review rehash to `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` and
+  `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922`. The gate review matches the
+  independent review byte for byte.
+- **D.3b production, `compute/20261208-01`.** Compute's host capture and the submission journal identify
+  `d3b-prod-20261208-a-a02` on Ada card 7, pane `%33`, PID `946998`. The driver exited at 22:14:32 UTC.
+  Chunk 01 (A3/`digits_mlp`) sealed all 18 campaigns. Chunk 02 (A5/`digits_mlp`) stopped before its first
+  campaign because the inherited `HF_HOME` lacked the offline tokenizer snapshots. The journal's 281 entries
+  include the original attempt (PID `905909`) and attempt 02. Report 118 and the journal show no attempt-03
+  submission. The coordinator owns the rev 7 §3.1 classification and independent review of the proposed
+  wrapper, SHA-256 `5a88a6705e58ec0e7e7f1dcf973707429f11de24c45274733e8624f7533dce2e`, and rechecks the R1–R5
+  record fixes on `compute-20261208-d3b-prod-launch` at `4a7f0ef17a9cee6f0627da1a7051198400869f83`. If accepted,
+  Compute can use a fresh attempt ID and root, replay chunk 02 and continue through chunk 14. Check the
+  coordinator disposition and then the submitted ID and chunk seal. The valid chunk-01 seal is
+  `6d0d6a16d779aa84ed0ce76d2d4b5f324ed6a258e542bc6bf34ceac8ae2e0be5`. The prior attempts used 0.616072 held
+  device-hours toward the signed 45-hour reporting threshold. [Compute capture][capture-118]
+- **Terminal audit.** Deepthought prep `d3b-audit-checkout-20261208a` (PID `2754082`) ended. Compute's
+  preflight is on `compute-20261208-d3b-audit-preflight` at `e5c5fe08e2553316ba5f4985c6c343d6e068ad0d`.
+  The five audit tests passed. The authority probe verified the published pins and refused at its expected
+  dummy-admission check. Compute needs 14 accepted chunk seals and a reviewed production admission before the
+  audit at `052aa576`, G7 and the single frozen analysis. [Compute preflight][audit-preflight-118]
+- **Other lanes.** TASL-2, TASL-7 and deepthought were idle in the latest Compute capture. The last Paper A
+  HTCondor status available here was held for `760193.0`. Gemma `gemma-context-retry2-20261208c` (PID `2304547`)
+  remains stopped after three completed pairs pending the post-D.3b decision. Writer owns the recheck of
+  updated author PR #1 at `095c9cf1` under `writer/20261208-01`. The T1 manuscript still awaits tier-D review.
+- **Pending Local dependencies.** The A4 drafts at `3d5822c6` await coordinator review and executable dispatch.
+  The test/evaluation release awaits A4's supplementary freeze or recorded omission, release tooling, post-freeze
+  units 3–5 and a signed release. The gate also requires the proof prerequisites. HPO-REF and D.3c await their
+  launch prerequisites. Houseprice `local/20261126-01` stays closed at `5f1aead0` with the exact `for: compute`
+  command in its prior report. Published PASS `065f25c5` covers `tasl2-cpuset-mlgym_houseprice-20261128`. The
+  canonical PASS record rehashes to `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61`.
+  [A4 handoff](20261208-03-a4-staged-drafts.md) [Houseprice handoff](20261126-01-cpuset-fix.md)
+
+**Decided alone.** Used isolated writable Git metadata after the assigned worktree's shared `FETCH_HEAD` denied
+writes and preserved its parked G.5 edits. This round changed only this report. Job status comes from the
+Compute journal and owner capture. Local made zero submissions and opened no sealed outcomes.
+
+[queue-118]: https://github.com/dowlingwong/Agent_paper_B/blob/1beee87482b14d38000ee78b38d277993c987712/STATE.md
+[compute-118]: https://github.com/dowlingwong/Agent_paper_B/blob/f43e0f2c2278cdbaaf9cf52fde9aee0092e924f7/reports/20261208-118-round.md
+[capture-118]: https://github.com/dowlingwong/Agent_paper_B/blob/f43e0f2c2278cdbaaf9cf52fde9aee0092e924f7/reports/20261208-118-capture.txt
+[audit-preflight-118]: https://github.com/dowlingwong/Agent_paper_B/commit/e5c5fe08e2553316ba5f4985c6c343d6e068ad0d
