@@ -56,8 +56,9 @@ the signed test/evaluation release and proof prerequisites.
   Paper B. Attempt `d3b-smoke-eng-20261208c` completed 9/9 on Ada card 2, PID `3821536`.
   Gemma `gemma-context-retry2-20261208c` remains stopped with three completed pairs pending a decision after
   D.3b results. Paper A HTCondor `760193.0` remains held. Local made zero submissions.
-- **Writer.** The T1 delivery `writer/20261206-02` awaits tier-D review. The coordinator assigned
-  `writer/20261208-01`, the review-only author PR cross-check, after the D.3b launch line.
+- **Writer.** The T1 delivery `writer/20261206-02` awaits tier-D review. Writer delivered
+  `writer/20261208-01` at report tip `0f284ec3f`. Both author PRs await revisions or coordinator
+  routing, and Writer has no other runnable card.
 - **Houseprice.** `local/20261126-01` is closed. The accepted fix, matched suites and exact
   `for: compute` command are in [the prior handoff](20261126-01-cpuset-fix.md).
   The three-attempt run `tasl2-cpuset-mlgym_houseprice-20261128` has a published PASS at `065f25c5`.
