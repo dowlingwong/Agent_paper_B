@@ -1,0 +1,45 @@
+Compute 20261208-90 capture
+generated_utc=2026-12-08T05:43:13Z
+
+=== tips ===
+main=4dc0d2bd9d2444995e81d974ea890eeb960d5540
+coord=42577d3acd65919e84dcc681e9f967fcb6f2a956
+compute_parent=bd5d2ba492fd0fa56d2c092f286e16f9753199be
+delivery=b6756738f83b17d48e83bada7322ae163e2b6bf0
+
+=== run status ===
+EXIT=0 DONE 2026-12-08T05:39:54Z
+
+=== driver steps ===
+A5PIN_START 2026-12-08T05:36:37Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_dev_replay_20261208/pinned-20261208a
+PREFLIGHT card0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be mem_used_mib=5 apps=0 head=bd7c2189d03dcbbe6fa444c22097fb77e5066747 harness=897d83c8efa364ec2fdd37288241cc42e01d7274
+PREFLIGHT_OK 2026-12-08T05:36:37Z
+STEP_START a5-pinned 2026-12-08T05:36:37Z
+STEP_END a5-pinned rc=0 gpu_seen=1 foreign_uuid=none out_sha=f4482fe0e835ade1597aefefb6c34c5d14451e8f774d9c7a447800bcba112aca err_sha=93f76fd1d464b72c935e82a23bbec40902ecd743a76c6edff018b41f76719f7d 2026-12-08T05:37:36Z
+STEP_START kev08-capture 2026-12-08T05:37:37Z
+STEP_END kev08-capture rc=0 gpu_seen=1 foreign_uuid=none out_sha=52674b2da51951ccba6c33706691bcff5fe24288d90046ab7ff0917dd4059636 err_sha=3fea4457396a5051df185e288e6b18196a8ef328beb572fcc959960073f38aca 2026-12-08T05:38:09Z
+STEP_START qwen08-capture 2026-12-08T05:38:09Z
+STEP_END qwen08-capture rc=0 gpu_seen=1 foreign_uuid=none out_sha=cee87d3ba63bd7fb7be6e0c9d2b222ef740dbf3aa51ef2b431d2e71cae701c7b err_sha=50c07055136b377539e8c8b23bedd813432457ac953a2fdecffcd873c91d71b4 2026-12-08T05:38:42Z
+STEP_START qwen4-capture 2026-12-08T05:38:42Z
+STEP_END qwen4-capture rc=0 gpu_seen=1 foreign_uuid=none out_sha=16b9e04eca9b378eb1d86ac431cd36deefc520e9c64523d1afeecbe4a47b97f2 err_sha=66f224cc648ea7460ed44949154b36c58385fe3a078c66458ce36e08e056a7a6 2026-12-08T05:39:53Z
+A5PIN_EXIT=0
+
+=== summary verdict ===
+verdict PASS
+A5 {'autotune_lines': 0, 'bit_identical_rows': 371, 'complete_sha256': 'ed8233df68b7d54aa864d8c362940d21619ebf2dc6ba6d3a0838b34240877c58', 'gpu_isolation': {'gpu_uuid': 'GPU-9be33fd1-8eeb-497d-772a-87362d6720be', 'pid': 57400}, 'max_abs_error': 0.0, 'max_abs_logit_error': 0.0, 'settings_sha256': '8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167'}
+A5-kev-0.8b {'autotune_lines': 8, 'bit_identical_rows': 371, 'complete_sha256': '470339ec618c23c842504ec9daf9ace8accbbc1a14394642d0287d5460977490', 'kernel_settings_sha256': 'f5bc3163157dd348dd1502d8ec33b03e726051e8d007ec3a7845569a78f79ba8', 'max_abs_error': 0.0, 'max_abs_logit_error': 0.0}
+A5-qwen3.5-0.8b-base {'autotune_lines': 8, 'bit_identical_rows': 371, 'complete_sha256': '64556a99e6142f61ad2d3d2e2f01b26c68fbf20d8f8ce5fd280a0004a6d21c80', 'kernel_settings_sha256': '1b88e9d548d49b8f5d688ec3d13cc84d05c89d310a21a931a827bacb396c62f8', 'max_abs_error': 0.0, 'max_abs_logit_error': 0.0}
+A5-qwen3.5-4b-base {'autotune_lines': 8, 'bit_identical_rows': 371, 'complete_sha256': '7f2f36939695ca4d3b45cef6f9755e33cb10ecd59408015b93c0f1ba9eff9867', 'kernel_settings_sha256': 'cdac3f4c3b0cf4404af2bead0ef0ad2a1db295f92f5d69bcb66c015e123770b9', 'max_abs_error': 0.0, 'max_abs_logit_error': 0.0}
+
+=== host manifest ===
+./legs/qwen4-capture/stdout.txt: OK
+./summary.json: OK
+host_rc=0
+
+=== delivery manifest ===
+./captures/summary.json: OK
+./RECORD.md: OK
+delivery_rc=0
+
+=== journal ===
+{"host": "ada_server", "key": "d3b-a5-pinned-20261208a", "kind": "tmux", "remote_id": "tmux:d3b-a5-pinned-20261208a pane_pid 57317; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/pinned-20261208a; code bd7c2189; card 0 GPU-9be33fd1; dev-only A5 pinned + three-arm capture", "status": "submitted", "task": "compute/20261208-01", "time": "2026-12-08T05:36:28+00:00"}
