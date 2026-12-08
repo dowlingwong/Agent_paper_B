@@ -62,7 +62,7 @@ NOT APPLIED: use only after the coordinator/author classifies the a02 loss.
 
 == manifests ==
 record  SHASUMS f786d937b93dbf6faa3edf0754feba5b7ba6c4a7503be6c9c717e19231c6fe6b (60 entries)
-prep    SHASUMS 80656f67201e88925bed736cf71d10f52d2b822be4ae9e996e060e2b5b517d1a (20 entries)
+prep    SHASUMS 6bdbc5293785723889899283233f1545d38e85970d7d1a5164a5a51a00665f60 (20 entries)
 
 == journal (submitted; sessions exited rc 0) ==
 d3b-w2-worker-check-20261209a

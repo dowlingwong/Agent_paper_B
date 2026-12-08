@@ -46,7 +46,7 @@ Attempt 03 is **not** launched.
 | Purpose | Branch | Tip |
 |---|---|---|
 | record erratum + two seal manifests | `compute-20261208-d3b-prod-launch` | `604e92b363c38ce4abe086dcf5d232fcbbc402b3` |
-| attempt-03 wrapper/prep (not run) | `compute-20261208-d3b-attempt03-prep` | `8914271534ce5efcfb50829376b9b090930cd661` |
+| attempt-03 wrapper/prep (not run) | `compute-20261208-d3b-attempt03-prep` | `a2531afbda07abb9dfcfcd9f1b086a1b43c21db8` |
 | this report | `coord/compute` | pushed from `coord-compute-report-20261209-119` |
 
 ## B0 diagnosis (read-only; no metric or outcome value read)
@@ -90,11 +90,11 @@ Full erratum: `compute-20261208-d3b-prod-launch` @ `604e92b36`,
 are untouched. The record's regenerated manifest is `f786d937…`
 (60 entries, `sha256sum -c --strict` clean).
 
-## W1–W6 (branch `compute-20261208-d3b-attempt03-prep` @ `891427153`)
+## W1–W6 (branch `compute-20261208-d3b-attempt03-prep` @ `a2531afbd`)
 
 | Item | Disposition | Evidence |
 |---|---|---|
-| W1 | `D3B_START_TAG=01..14`; earlier tags are read-only, seal-verified and recorded in `chunk_roots.json` with root + seal; roster tags never renumbered; fail-closed stop 84 | wrapper; `bash -n` |
+| W1 | `D3B_START_TAG=01..14`; earlier tags are read-only, seal-verified in this root or `D3B_PRIOR_ROOT`, and recorded in `chunk_roots.json` with the actual root + seal; roster tags never renumbered; fail-closed stop 84 | wrapper; `bash -n` |
 | W2 | `PATH` set to the campaign venv before any `python3`; one real `digits_mlp` worker check | **PASS**: rc 0, success true, 3.11.12, 1.725 s |
 | W3 | `unset HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE`; `HF_HOME` pinned | wrapper; W5 PASS |
 | W4 | a02 `infrastructure_lost` ledgers for tag 01 (A3) and tag 02 (A5), current `a03`, sealed loss receipts | prepared, **not applied** |
@@ -103,8 +103,8 @@ are untouched. The record's regenerated manifest is `f786d937…`
 
 The prep record is
 `docs/r1/reports/d3b_attempt03_prep_20261209/README.md`; its manifest
-`80656f67…` (20 entries) verifies in a fresh archive. Wrapper candidate
-sha256 `a60ea502…`; diff against the rejected attempt-03 candidate
+`6bdbc529…` (20 entries) verifies in a fresh archive. Wrapper candidate
+sha256 `bf32f6e4…`; diff against the rejected attempt-03 candidate
 `5a88a670…` is `captures/wrapper-vs-attempt03.diff`.
 
 **W2 detail.** The sealed `train.py` (`4c0692ba…`) and `benchmark.py`
@@ -142,7 +142,7 @@ script started; it produced no job and is disclosed, not counted.
   PIDs (5 MiB used); tmux `d3b-prod-20261208-a-a03` NOT started.
 - Record manifest `f786d937…` and prep manifest `80656f67…` both verify
   with `sha256sum -c --strict`; the prep one also from a fresh
-  `git archive` of `891427153`.
+  `git archive` of `a2531afbd`.
 - No full `r1/tests` claim: this branch adds host-side engineering
   scripts and a docs record, not paper code. Signed paper code remains
   `ee80538c…`.
