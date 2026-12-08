@@ -60,7 +60,7 @@
   },
   "a6_entered": false,
   "approved": false,
-  "arms_frozen_sha256": null,
+  "arms_frozen_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
   "campaign_manifest": {
     "path": "docs/r1/proposals/d3b_launch_prep_20261208/campaign_manifest.draft.json",
     "sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f"
