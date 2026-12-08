@@ -145,3 +145,4 @@ scope, 13 arms, tolerance 0.0001, threshold 12, stop/retry rules unchanged. Publ
 `eba246c2a8788a862f0577f4c9b5ad0622fac1a3`; PLAN row `R1-P4-PHASE2-A5-PREDICT-ONLY-B`. Pre-launch: the production test runs 24/24 in
 the Ada torch venv.
 - Recommended — Proposed reply (NOT yet given by the author): `签 A5 预测 -b：按修复审阅重签（code eba246c2，其余与 -a 相同）+ 推 main`
+- **Closed 8 Dec 14:25** — author: "签 A5 预测 -b：按修复审阅重签（code eba246c2，其余与 -a 相同）+ 推 main" → R1-P4-PHASE2-A5-PREDICT-ONLY-B, note 2a7de336, main 44880c72.
