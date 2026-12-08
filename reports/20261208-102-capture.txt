@@ -1,0 +1,46 @@
+# Compute round 20261208-102 capture (read-only; UTC)
+# base origin/main ac0a936d2c7e4bdc8512f663bd97613c9bfbaab5
+# queue origin/coord/coordinator f1acff4f93d033fc35454f18ad3748a35715305a
+# reports parent origin/coord/compute 2171379adabfed61ca83d77ebf7fcd18d1be4d5f
+
+## journal (2026-12-08T12:35Z snapshot)
+intents total 268; status submitted 254, present 9, absent 5; pending 0
+last event: d3b-env-receipt-launcher-20261208a submitted 2026-12-08T12:14:00Z
+
+## Ada (ucrtasl)
+tmux sessions: perm (foreign host session, created 2026-12-07 14:43)
+gpu 0..7: 5 MiB used, 0% util each; compute apps: none
+d3b env receipt root: /data1/zli538/paperb_d3b_env_receipt_20261208/{code-483a6f42,run-20261208a,scripts}
+a5 run-B root: absent (no trackp-p4-p2-a5-predict-20261208-b)
+
+## deepthought
+condor_q: 760193.0 held (Paper A; HoldReason Error from slot1_51@c03-001-175 GridKa docker networking)
+load 0.91; Mem available 467 GiB; /work 774G free; /ceph 335T free
+
+## TASL-2
+tmux: none; GPU-0 353 MiB, 0%; load 0.41
+
+## TASL-7
+tmux: none; GPU-0 45 MiB, 0%; load average 89.44 (foreign CPU load)
+
+## ETP/NEMO2 pool (condor_status, GPUs>0)
+deepthought      TITAN X 2  Owner       Start=false
+deepthought2     L40S    1  Owner       Start=false
+g3607.nemo       L40S    1  Unclaimed   Start=false
+g3608.nemo       L40S    1  Unclaimed   Start=false
+g3610.nemo       L40S    1  Unclaimed   Start=false
+g4401.nemo       H200    1  Unclaimed   Start=false
+g4401.nemo       H200    1  Unclaimed   Start=false  (slot1_1,2 Claimed)
+g4401.nemo       H200    1  Drained     Start=undefined
+g4402.nemo       H200    1  Unclaimed   Start=false
+g4402.nemo       H200    1  Unclaimed   Start=false
+g4402.nemo       H200    1  Drained     Start=undefined
+
+## signed state on main
+R1-P4-PHASE2-A5-PREDICT-ONLY-B published note: ABSENT
+PLAN rows matching ...-B: 0
+reissue-B draft sha256: 50d80bc2ffb9776b4b38da99a4cd1cd8b4cdac651eb5d864059ff646f094a394
+draft key line: approved: false; run_id trackp-p4-p2-a5-predict-20261208-b; code_commit eba246c2a8788a862f0577f4c9b5ad0622fac1a3
+merged env receipt: 7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533
+review verdict: D3B_ENV_RECEIPT_LAUNCHER_CLAUDE_REVIEW_20261208.md FINAL VERDICT: ACCEPTED @ 43b9415d
+arms-frozen record: not published on main (only d3b_launch_prep_20261208/freeze_inputs.draft.json)
