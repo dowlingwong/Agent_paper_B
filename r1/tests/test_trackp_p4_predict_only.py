@@ -422,3 +422,88 @@ def test_engineering_cli_refuses_replay_root_before_any_data_access(tmp_path, mo
             "--harness", str(tmp_path), "--dev-replay-only", "--dev-prompts-sha256", "0" * 64]
     assert pred.main([*args, "--replay-root", str(tmp_path / "test")]) == 2
     assert "staged dev projection digest" in capsys.readouterr().err
+
+
+def test_kernel_sources_bind_full_arms_and_fold_bases():
+    from r1.scripts.htcondor.trackp_p4 import p4_predict_kernels as kernels
+
+    inputs = json.loads((pred.ROOT / pred.INPUTS).read_bytes())
+    assert inputs["kernel_settings"].keys() == pred.FULL
+    _, settings, identity, source = pred.kernel_settings(inputs, "A5")
+    assert identity["reference_logits_sha256"].startswith("10251774")
+    assert len(settings["full"]) == len(settings["tail"]) == 6
+    assert settings["full"] != settings["tail"]
+    assert source["arm"] == "kev-4b"
+    for arm, entry in inputs["arms"].items():
+        pin = json.loads((pred.ROOT / entry["pin"]["path"]).read_bytes())
+        source_arm = kernels.SOURCE_BY_BASE[pin["arm"]]
+        expected = json.loads((pred.ROOT / inputs["arms"][source_arm]["pin"]["path"]).read_bytes())
+        for key in ("arm", "head_form", "staged_weights_sha256", "host_config_sha256"):
+            assert pin[key] == expected[key], (arm, key)
+
+
+def test_kernel_capture_cannot_bypass_dev_scope(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(pred.sys, "flags", SimpleNamespace(isolated=1))
+    monkeypatch.setattr(pred.sys, "dont_write_bytecode", True)
+    monkeypatch.setattr(pred, "published_main", lambda: pytest.fail("must refuse before publication lookup"))
+    argv = ["predict", "--arm", "A5-kev-0.8b", "--attempt", "1", "--assets", str(tmp_path),
+            "--harness", str(tmp_path), "--capture-kernel-pins"]
+    assert pred.main(argv) == 2
+    assert "kernel capture is dev-only" in capsys.readouterr().err
+
+
+def test_kernel_batch_capture_and_pin_before_forward(tmp_path):
+    from r1.scripts.htcondor.trackp_p4 import p4_predict_kernels as kernels
+
+    class Config:
+        def __init__(self, warps):
+            self.warps = warps
+
+        def all_kwargs(self):
+            return {"num_warps": self.warps}
+
+    class Autotuner:
+        def __init__(self, name):
+            self.base_fn = SimpleNamespace(__module__="fla.fake", __name__=name)
+            self.configs = [Config(1), Config(4)]
+            self.cache = {}
+
+        def run(self, size):
+            self.best_config = self.configs[-1 if size == 16 else 0]
+            return self.best_config.warps
+
+    class Heuristics:
+        def __init__(self, wrapped):
+            self.fn = wrapped
+
+    def load_module(name):
+        assert name == "fla.fake"
+        return module
+
+    module = SimpleNamespace(kernel=Heuristics(Autotuner("kernel")))
+    capture = kernels.KernelBatches(Autotuner, Heuristics, load_module=load_module)
+    with capture.batch(16):
+        assert module.kernel.fn.run(16) == 4
+    with capture.batch(3):
+        assert module.kernel.fn.run(3) == 1
+    assert capture.observed == {"full": {"fla.fake.kernel": {"num_warps": 4}},
+                                "tail": {"fla.fake.kernel": {"num_warps": 1}}}
+    with pytest.raises(pred.PredictStop, match="executed before"):
+        kernels.KernelBatches(Autotuner, Heuristics, capture.observed, load_module=load_module)
+
+    module.kernel = Heuristics(Autotuner("kernel"))
+    pinned = kernels.KernelBatches(Autotuner, Heuristics, capture.observed, load_module=load_module)
+    with pinned.batch(16):
+        assert len(module.kernel.fn.configs) == 1
+        assert module.kernel.fn.run(3) == 4
+        with pytest.raises(pred.PredictStop, match="unbound Triton autotuner"):
+            Autotuner("decoy").run(16)
+    with pinned.batch(3):
+        assert module.kernel.fn.run(16) == 1
+    assert pinned.observed == capture.observed
+
+    trace = tmp_path / "autotune.stdout"
+    trace.write_text("Triton autotuning for function decoy finished\n")
+    assert kernels.check_trace(trace, capture=True)["autotune_lines"] == 1
+    with pytest.raises(pred.PredictStop, match="autotune line"):
+        kernels.check_trace(trace, capture=False)
