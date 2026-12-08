@@ -1,0 +1,141 @@
+{
+  "a3": {
+    "booster_sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3",
+    "calibration_sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8",
+    "finite": true,
+    "n_features": 30,
+    "prediction_shape": [
+      2,
+      12
+    ],
+    "reproduction_receipt_sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc",
+    "row_sums": [
+      0.9999999999999999,
+      0.9999999999999999
+    ]
+  },
+  "executable": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+  "executable_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+  "host": "ucrtasl",
+  "modules": {
+    "filelock": {
+      "distribution_version": "4.2.4",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/filelock/__init__.py",
+      "version": "4.2.4"
+    },
+    "huggingface_hub": {
+      "distribution_version": "2.2.0",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/huggingface_hub/__init__.py",
+      "version": "2.2.0"
+    },
+    "lightgbm": {
+      "distribution_version": "4.7.0",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/lightgbm/__init__.py",
+      "version": "4.7.0"
+    },
+    "narwhals": {
+      "distribution_version": "2.29.0",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/narwhals/__init__.py",
+      "version": "2.29.0"
+    },
+    "numpy": {
+      "distribution_version": "2.4.4",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada/numpy/__init__.py",
+      "version": "2.4.4"
+    },
+    "pandas": {
+      "distribution_version": "3.0.3",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada/pandas/__init__.py",
+      "version": "3.0.3"
+    },
+    "safetensors": {
+      "distribution_version": "0.8.0",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/safetensors/__init__.py",
+      "version": "0.8.0"
+    },
+    "scipy": {
+      "distribution_version": "1.17.1",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada/scipy/__init__.py",
+      "version": "1.17.1"
+    },
+    "sklearn": {
+      "distribution_version": null,
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada/sklearn/__init__.py",
+      "version": "1.8.0"
+    },
+    "tokenizers": {
+      "distribution_version": "0.23.3",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/tokenizers/__init__.py",
+      "version": "0.23.3"
+    },
+    "tqdm": {
+      "distribution_version": "4.67.3",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/tqdm/__init__.py",
+      "version": "4.67.3"
+    },
+    "transformers": {
+      "distribution_version": "5.19.0",
+      "file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/transformers/__init__.py",
+      "version": "5.19.0"
+    }
+  },
+  "overlay": {
+    "distributions": {
+      "filelock": "4.2.4",
+      "huggingface_hub": "2.2.0",
+      "lightgbm": "4.7.0",
+      "narwhals": "2.29.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "tqdm": "4.67.3",
+      "transformers": "5.19.0"
+    },
+    "path": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+    "tree_sha256": "daece9a84e2eda0d96596e69bb9005c6824ba446861a8f9b45d7a94c69eb1528"
+  },
+  "python": "3.11.12",
+  "pythonpath": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada:/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+  "schema": "r1_d3b_campaign_environment/v1",
+  "sys_path": [
+    "",
+    "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+    "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python311.zip",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/lib-dynload",
+    "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages"
+  ],
+  "tokenizers": {
+    "laya-typed-decisions": {
+      "class": "TokenizersBackend",
+      "len": 50368,
+      "vocab_size": 50280
+    },
+    "qwen3.5-0.8b-base": {
+      "class": "Qwen3_5Tokenizer",
+      "len": 248077,
+      "vocab_size": 248044
+    },
+    "qwen3.5-4b-base": {
+      "class": "Qwen3_5Tokenizer",
+      "len": 248077,
+      "vocab_size": 248044
+    },
+    "startlux-0.8b-instant": {
+      "class": "Qwen3_5Tokenizer",
+      "len": 248077,
+      "vocab_size": 248044
+    },
+    "startlux-2b-instant": {
+      "class": "Qwen3_5Tokenizer",
+      "len": 248077,
+      "vocab_size": 248044
+    },
+    "startlux-4b-instant": {
+      "class": "Qwen3_5Tokenizer",
+      "len": 248077,
+      "vocab_size": 248044
+    }
+  },
+  "user": "zli538"
+}

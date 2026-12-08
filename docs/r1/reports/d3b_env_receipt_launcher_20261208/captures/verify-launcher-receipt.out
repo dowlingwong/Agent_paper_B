@@ -1,0 +1,15 @@
+{
+  "environment_clause": "PASS",
+  "error": null,
+  "negative_controls": {
+    "a3_max_abs_diff_too_large": "STOP",
+    "a3_train_dev_only_false": "STOP",
+    "missing_a3_deterministic": "STOP",
+    "wrong_a3_reproduction_receipt": "STOP",
+    "wrong_lock_sha256": "STOP"
+  },
+  "negative_controls_all_stop": true,
+  "ok": true,
+  "receipt": "/data1/zli538/paperb_d3b_env_receipt_20261208/run-20261208a/env-receipt-launcher.json",
+  "synthetic_smoke_disclosure": "smoke clause satisfied by a synthetic object only to reach the environment clause; the real nine-case same-job smoke has not run"
+}

@@ -1,0 +1,8 @@
+D3B_RECEIPT_START 2026-12-08T12:14:09Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_env_receipt_20261208/run-20261208a
+RUN1_RC=0
+RUN2_RC=0
+9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a  /data1/zli538/paperb_d3b_env_receipt_20261208/run-20261208a/a3-traindev-run-1.json
+9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a  /data1/zli538/paperb_d3b_env_receipt_20261208/run-20261208a/a3-traindev-run-2.json
+RUN1_SHA=9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a
+RUN2_SHA=9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a
+D3B_RECEIPT_EXIT=0
