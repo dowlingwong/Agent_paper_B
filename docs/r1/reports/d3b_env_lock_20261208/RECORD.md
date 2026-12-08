@@ -9,6 +9,9 @@ rev 7 campaign venv or shim, and no signed file, pin or note changed.
 `origin/coord/coordinator` `9e9f92be0edcbba1d291c458e66762873f743889`.
 **Host.** `ucrtasl` / `zli538`; CPU-only rehearsal; no GPU used.
 **Scratch root.** `/data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b`.
+**Stage-b addendum (8 Dec 05:40 card):** m1 ruled wording is applied to the m6 paragraph
+and the reproduction-script docstring; m4 adds the P.4-interpreter import and GitHub
+`ls-remote` check. Both are appended sections below.
 
 ## Result (five lines)
 
@@ -112,7 +115,9 @@ the Python 3.13.15 → 3.11.12 difference does not change the A3 predictor.
 
 **m6.** The first M1 receipt above covered all 6,658 gate-source rows. Those rows include
 label-free proposal features of held-test instances, so the record's earlier wording that
-"no test proposal was read" was wrong. No label or evaluation value was read, and the A3
+"no test proposal was read" was wrong. **Stage-b m1 ruled wording (verbatim): "scored
+train/dev only; the feature tables were loaded in full, as in the A3 fit; no labels
+read".** No label or evaluation value was read, and the A3
 values compared were already committed by the A3 fit; the coordinator ruled that this
 does not extend authority. The 6,658-row receipt stays on the record as a **disclosure**,
 but it is not used for binding. The successor receipt below restricts the same
@@ -120,7 +125,7 @@ but it is not used for binding. The successor receipt below restricts the same
 
 | Item | Value |
 |---|---|
-| Script | `a3_reproduce_traindev.py`, sha256 `ceb28bde108697f97eb9a1fce9e9922d9f6743f607c4439bc734d7859d7decd6` |
+| Script | `a3_reproduce_traindev.py`, sha256 `8811c08f37e1f6a87bbc385687bcc17c3e4ec18e51a0ffe77d8c16988d7e2b9a` (m1 docstring wording; the earlier `ceb28bde…` bytes produced the receipt captured below and differ only in the docstring) |
 | Receipt | `captures/a3_reproduction_traindev.json`, sha256 `7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc` |
 | stderr | `captures/a3_reproduction_traindev.err`, empty (`e3b0c442…`) |
 | Interpreter / overlay | campaign 3.11.12, shim first then the scratch 8-package overlay, `libgomp` as in the rehearsal |
@@ -144,12 +149,40 @@ the unrounded set (`distinct_diffs`), the 15-decimal set
 **m9 scripts.** The rehearsal and both reproduction scripts are committed beside this
 record: `rehearse_overlay.py` (`2dcf3f174da65916d2c06aa5a451840454aacc083057bf08870ef076393bb17c`),
 `a3_reproduce.py` (`e3a9ad46dd416d8fad78562e9709e5d8326b099f45c3f37945fc45c6bcaa7584`)
-and `a3_reproduce_traindev.py` (`ceb28bde…`). They are the exact bytes that produced the
+and `a3_reproduce_traindev.py` (`8811c08f…`; the captured receipt was produced by the
+earlier `ceb28bde…` bytes, which differ only in the m1 docstring wording). They are the exact bytes that produced the
 captured JSON on Ada.
 
 **n5.** The sidecar `torch.get_num_threads()` value belongs to the official same-job
 smoke, which has not run; it stays an open acceptance item for that smoke and is not
 claimed here.
+
+## Stage-b m4 — P.4 sidecar interpreter import and GitHub reachability
+
+**m4 (8 Dec 05:40 card item).** Under the bound P.4 interpreter, with `AR_HARNESS_ROOT`
+set, `-m r1.c3.d3.learned` resolves and imports the D.3b learned module; the launch
+gate's `git ls-remote` to GitHub also succeeds from `ucrtasl`.
+
+| Item | Value |
+|---|---|
+| Code checkout | `ee04e1b968bc98f2339c883d0244a972f2e58f25` (`Gate the stage-b A3 and A5 entry on exact published authority`) in `/data1/zli538/paperb_d3b_stageb_20261208/code-ee04e1b9` |
+| Interpreter | `/data1/zli538/paperb_p4_20261127/venv/bin/python` → `/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12` |
+| Interpreter sha256 | `8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9` (symlink and resolved binary) |
+| Python / torch / transformers | `3.12.10` / `2.6.0+cu124` / `5.19.0` |
+| lightgbm / numpy | `4.7.0` / `2.4.4` |
+| `AR_HARNESS_ROOT` | `/data1/zli538/paperb_p4_20261127/harness` |
+| `python -m r1.c3.d3.learned --help` | rc `0`; module argparse usage printed, stderr empty |
+| Import introspection | rc `0`; `r1.c3.d3.learned.__file__` is the checkout's `r1/c3/d3/learned.py`; stderr empty |
+| `git ls-remote https://github.com/dowlingwong/Agent_paper_B.git refs/heads/main` | rc `0`; `18af12b7883d55715985f4beed33b15e8f8c2cef refs/heads/main` |
+
+Captures: `captures/stageb-m4/` (`import.json`, `import.{rc,err}`, `m-help.{out,err,rc}`,
+`interpreter.sha256`, `code-head.txt`, `git-ls-remote.txt`); hashes in
+`captures/SHA256SUMS`.
+
+Reading: the sidecar's P.4 interpreter (3.12.10) can import the D.3b learned module that
+the campaign (`3.11.12`) will use, with the harness root visible; the launch gate's
+GitHub `ls-remote` works from the same host. This is an import/reachability check only —
+no model, tokenizer, GPU or campaign was started.
 
 ## What is still required before the author is asked
 
@@ -170,6 +203,11 @@ claimed here.
 - No repository code, spec, pin, note or signed file changed. No `r1/tests` suite was run:
   there is no code diff. The rehearsal runs the actual `r1.c3.train.serialize`,
   `r1.c3.arms_freeze` and `r1.c3.d3.learned` code under the D.3b interpreter.
+- **Stage-b m1:** the ruled wording is now verbatim in the m6 paragraph above and in the
+  `a3_reproduce_traindev.py` docstring; the script's only change is that docstring, and
+  the captured receipt still corresponds to the earlier bytes (difference disclosed).
+- **Stage-b m4:** the import/reachability check above ran on `ucrtasl` (CPU only); it
+  imported the module and performed one `git ls-remote`, starting no model or campaign.
 - No GPU, no label or evaluation value was read. The table copies are label-free
   proposals; the A3 outputs are the committed predictions, not labels. The first M1
   receipt did read label-free held-test proposal features (m6 correction above); the

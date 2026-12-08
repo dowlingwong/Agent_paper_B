@@ -1,8 +1,9 @@
 """M1 successor (m6): recompute the frozen A3 calibrated predictions on train/dev rows only.
 
-Engineering only, CPU only.  Reads the released gate-source proposal tables (label-free by
-construction) and the frozen A3 booster/calibration/predictions, then restricts the target
-rows to the P3 train and dev instances.  No label, test proposal, evaluation value or
+Engineering only, CPU only.  Scored train/dev only; the feature tables were loaded in full,
+as in the A3 fit; no labels read.  Reads the released gate-source proposal tables
+(label-free by construction) and the frozen A3 booster/calibration/predictions, then
+restricts the target rows to the P3 train and dev instances.  No evaluation value or
 sealed payload is read.
 """
 import hashlib

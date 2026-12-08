@@ -1,0 +1,18 @@
+{
+ "executable": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+ "version": "3.12.10 (main, Apr  9 2025, 04:03:51) [Clang 20.1.0 ]",
+ "module_file": "/data1/zli538/paperb_d3b_stageb_20261208/code-ee04e1b9/r1/c3/d3/learned.py",
+ "torch": "2.6.0+cu124",
+ "transformers": "5.19.0",
+ "lightgbm": "4.7.0",
+ "numpy": "2.4.4",
+ "ar_harness_root": "/data1/zli538/paperb_p4_20261127/harness",
+ "cwd": "/data1/zli538/paperb_d3b_stageb_20261208/code-ee04e1b9",
+ "sys_path": [
+  "",
+  "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python312.zip",
+  "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12",
+  "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/lib/python3.12/lib-dynload",
+  "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages"
+ ]
+}
