@@ -1,0 +1,64 @@
+{
+  "arm": "gemma4_31b",
+  "attempt": 1,
+  "audit_runs": 0,
+  "audits": [],
+  "data_manifest_sha256": "ac954e82b5bfefb4065d99fd835fffbf0b2a686c74b6e088648ea4af79c87e6f",
+  "label_status": "development",
+  "occupancy": [
+    {
+      "event": "start",
+      "gpu_index": 6,
+      "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+      "job": "qwen4-cifar-gemma4_31b-33210104",
+      "other_processes": {
+        "count": 0,
+        "memory_mib": 0
+      },
+      "pid": 2882251,
+      "trackx_marker": "absent: /home/zli538/r1_locks/trackx_evidence.active",
+      "utc": "2026-12-08T01:25:40Z"
+    },
+    {
+      "event": "end",
+      "gpu_index": 6,
+      "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77",
+      "job": "qwen4-cifar-gemma4_31b-33210104",
+      "other_processes": {
+        "count": 1,
+        "memory_mib": 2446
+      },
+      "pid": 2882251,
+      "utc": "2026-12-08T01:30:32Z"
+    }
+  ],
+  "prior_attempt_sha256": null,
+  "runtime": {
+    "binary_sha256": "4abcf3205804e61c618ede7a72fd21aaf9a7c742b9a00a5cfbcaf134d45c7161",
+    "preflight_sha256": "b717e80b00548fc1a569ec352ace1dec647a7478c6a956559d91f48e7f22780f",
+    "worker_environment_sha256": "1f6c35d9676baa9ad277870fa9e6007594b9e418da9f3c680012cf0a1e7c1f00"
+  },
+  "schema": "qwen4-cifar10-attempt/1",
+  "search": {
+    "calls": 10,
+    "calls_with_token_usage": 10,
+    "completion_tokens": 4785,
+    "corrected": 0,
+    "crashes": 1,
+    "duplicate": 0,
+    "executed": 9,
+    "inert": 0,
+    "kept": 5,
+    "parsed": 10,
+    "prompt_tokens": 10875,
+    "refused": 1,
+    "valid": 9
+  },
+  "seconds": 292.5775223290548,
+  "server_record_sha256": "b488d9edd604ab40ae65608dbfe6aa567c938347ae157d3552ef81a85046f6d2",
+  "setup_runs": 1,
+  "spec_sha256": "5c7b057960fee6c0d809d2686a338e23012814400892df3795946a44aef1783e",
+  "start": 33210104,
+  "stop": "V2DiffCampaignError: STOP: run s010 failed the record gate: worker card was shared at a run boundary",
+  "stop_kind": "infrastructure"
+}
