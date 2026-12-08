@@ -10,11 +10,16 @@ The two Qwen arms also seal the native bin-token logits from the same model forw
 Every forward uses the reviewed full or tail FLA kernel assignment for its selected base,
 bound in the inputs manifest. Every attempt records the assignment, source digest and
 observed configs. An unknown tuner, a changed config or an autotune line causes a STOP.
+The pinned replay checks cover the measured full-arm development shapes, including
+`B=16, NB=7` and `B=3, NB=2` for Kev-4B. Test-row and fold forecasts are outputs
+of the pinned settings. Record this scope at freeze.
 
 Run on Ada (`ucrtasl`, account `zli538`) in the reviewed Track P venv, one RTX 6000 Ada
 lease per process. Plan for 4.2–9.9 held device-hours at 32,674 forecasts. Report at
 12 held device-hours under R1-NO-TIMEOUT. Admission requires the correct GPU class,
-memory floor and visible UUID. An admission refusal leaves the attempt unused.
+memory floor and visible UUID. An admission refusal leaves the attempt unused. After
+scoring and before writing predictions, require the process to have a CUDA context
+only on the leased GPU and record the PID and UUID.
 An admitted attempt stops on missing coverage, any artifact or inference-code mismatch,
 an invalid vector, dev replay error over 0.001 in any of the four full arms, or card
 loss. Use batches of 16 and the original phase-2 proposal order for the development
@@ -35,7 +40,7 @@ after the freeze.
 approved: false
 run_id: trackp-p4-p2-a5-predict-20261208-a
 code_commit: <reviewed executable commit on main>
-inputs_manifest_sha256: <final inputs digest after the three remaining kernel records are independently reviewed and bound>
+inputs_manifest_sha256: 1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f
 scope: gate-source proposal features only; freeze before test label release
 reporting_threshold_held_device_hours: 12
 dev_replay_measured_max: <after the four-arm development measurement>
@@ -48,7 +53,8 @@ signed_by: <pending author>
 The coordinator fills the reviewed executable commit and the four development replay
 fields before presenting the exact note for the author's decision. The measurement
 manifest includes each full arm's projection digest (`dev_prompts_sha256`), measurement
-receipt SHA-256, `dev_prompt_sha256`, the reviewed settings digest and zero autotune lines. At freeze assembly, record equality between
+receipt SHA-256, executable commit, inputs SHA-256, `dev_prompt_sha256`, reviewed settings
+digest and zero autotune lines. At freeze assembly, record equality between
 that prompt digest and the same arm's production `dev_replay.dev_prompt_sha256` for all
 four full arms. A missing digest or mismatch stops assembly.
 

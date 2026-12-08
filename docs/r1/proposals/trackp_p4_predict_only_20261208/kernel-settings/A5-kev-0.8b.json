@@ -1,0 +1,143 @@
+{
+  "autotune_lines": 8,
+  "autotune_stdout_sha256": "4fe80cee5df191206e3980c08197f1e1abd7c4fc6077b5ea570074cb8109adc8",
+  "binding": {
+    "arm": "A5-kev-0.8b",
+    "best_tree_sha256": "c5d50921907f4c1b684397abe6edefeaeae8a491cecb1f1b9683a628bd61caa3",
+    "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+    "reference_logits_sha256": "45491a7f9bf3e7f80a8c90963fca00db87fd2d40ce268577a8b04f9d8753df9f",
+    "reference_predictions_sha256": "2730658c7758ab8c2421a3cc44fb0a315300f3300562718ba0cc8415115f1eb8",
+    "temperature_sha256": "783b4ccd26d286c5f5310462dda90efe8efdd4f5795841480b187104f98ace25"
+  },
+  "bit_identical_rows": 371,
+  "gpu_isolation": {
+    "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+    "pid": 64670
+  },
+  "n_rows": 371,
+  "schema": "trackp_p4_predict_kernel_settings/v1",
+  "settings": {
+    "full": {
+      "fla.modules.l2norm.l2norm_fwd_kernel": {
+        "BT": 32,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 2,
+        "num_warps": 8,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.common.chunk_delta_h.chunk_gated_delta_rule_fwd_kernel_h_blockdim64": {
+        "BV": 32,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 1,
+        "num_warps": 2,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.common.chunk_o.chunk_fwd_kernel_o": {
+        "BK": 128,
+        "BV": 128,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 3,
+        "num_warps": 8,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.gated_delta_rule.chunk_fwd.chunk_gated_delta_rule_fwd_kkt_solve_kernel": {
+        "BK": 64,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 2,
+        "num_warps": 1,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.gated_delta_rule.wy_fast.recompute_w_u_fwd_kernel": {
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 3,
+        "num_warps": 2,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.utils.cumsum.chunk_local_cumsum_scalar_kernel": {
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 2,
+        "num_warps": 4,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      }
+    },
+    "tail": {
+      "fla.modules.l2norm.l2norm_fwd_kernel": {
+        "BT": 8,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 2,
+        "num_warps": 16,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.common.chunk_delta_h.chunk_gated_delta_rule_fwd_kernel_h_blockdim64": {
+        "BV": 32,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 1,
+        "num_warps": 2,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.common.chunk_o.chunk_fwd_kernel_o": {
+        "BK": 128,
+        "BV": 128,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 3,
+        "num_warps": 8,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.gated_delta_rule.chunk_fwd.chunk_gated_delta_rule_fwd_kkt_solve_kernel": {
+        "BK": 64,
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 2,
+        "num_warps": 1,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.gated_delta_rule.wy_fast.recompute_w_u_fwd_kernel": {
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 3,
+        "num_warps": 2,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      },
+      "fla.ops.utils.cumsum.chunk_local_cumsum_scalar_kernel": {
+        "num_buffers_warp_spec": 0,
+        "num_consumer_groups": 0,
+        "num_ctas": 1,
+        "num_stages": 2,
+        "num_warps": 2,
+        "reg_dec_producer": 0,
+        "reg_inc_consumer": 0
+      }
+    }
+  }
+}

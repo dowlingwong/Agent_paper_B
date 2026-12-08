@@ -1,5 +1,8 @@
-561c2e51a325ffa5e84381eaed560a9eb36f2f33c4da279b1b096b7818b3a99f  INPUTS.json
-8fb6a615ae978fb4222f8a882f2dc8bc2322ff92e525b6b4a8e32cf82612b649  PROTOCOL.md
+1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f  INPUTS.json
+6066f26ae3be7dcdc9fdd48a85f7cd35c10bbc8ee0c9365bf5940ebad823476e  PROTOCOL.md
+f5bc3163157dd348dd1502d8ec33b03e726051e8d007ec3a7845569a78f79ba8  kernel-settings/A5-kev-0.8b.json
+1b88e9d548d49b8f5d688ec3d13cc84d05c89d310a21a931a827bacb396c62f8  kernel-settings/A5-qwen3.5-0.8b-base.json
+cdac3f4c3b0cf4404af2bead0ef0ad2a1db295f92f5d69bcb66c015e123770b9  kernel-settings/A5-qwen3.5-4b-base.json
 124eb9b6553803c089b3acf07e077f347dcfdf5b42c51370650bed2310745c71  preselect/A5-kev-0.8b.json
 5156c60190788c66ce6783edae99a54312878631ce1470cf299806d9149f367d  preselect/A5-qwen3.5-0.8b-base.json
 b4a2fb90fdea18d3c4f3cfdef15557a72d7ed63e31e6303c22d9d444ebbbfa37  preselect/A5-qwen3.5-4b-base.json

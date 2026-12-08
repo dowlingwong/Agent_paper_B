@@ -734,8 +734,7 @@ def execute(args, authority: dict, inputs: dict) -> dict:
         with trace_path.open("x", encoding="utf-8") as trace, redirect_stdout(trace):
             ordered, logits, native = score_in_order(model, prompts, dev_ids, arm in QWEN_ARMS, batches.batch)
         trace_result = kernels.check_trace(trace_path, capture=capture)
-        if measure:
-            trace_result["gpu_isolation"] = probe.gpu_check(uuid)
+        trace_result["gpu_isolation"] = probe.gpu_check(uuid)
         result = predictions(rows, ordered, logits, temperature)
         replay = (compare_dev_replay(result["predictions"], *dev_reference, tolerance, measure=measure)
                   if dev_reference else None)

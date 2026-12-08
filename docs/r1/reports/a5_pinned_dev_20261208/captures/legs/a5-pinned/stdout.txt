@@ -1,0 +1,1 @@
+{"absolute_tolerance": 0.001, "arm": "A5", "batch_size": 16, "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473", "dev_prompts_sha256": "19deafd5535a5fafd365861ae44a85657c811c0aa746101cece72b66248c4dfc", "max_abs_error": 0.0, "n_compared": 371, "phase2_predictions_sha256": "114ed39eced2d9a907fc330b9e482bec3aa51cc311aa88e545611641ae14a10f"}
