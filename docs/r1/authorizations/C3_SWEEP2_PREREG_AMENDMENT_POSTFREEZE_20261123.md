@@ -868,8 +868,8 @@ amends: docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md sha256 aa1a
 plan_row: R1-POSTFREEZE-READS
 status: SIGNED (rules; A§12 settled by R1-POSTFREEZE-READS-CHOICES); code sha256 fields pending
 frozen: false (frozen when the arms-frozen record pins this file with units 1 and 2 bound)
-constants_fitter_sha256: <pending: unit 1>
-arms_freeze_sha256: <pending: unit 2>
+constants_fitter_sha256: ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef
+arms_freeze_sha256: 2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd
 descriptive_rows_sha256: <pending: unit 3>
 dispersion_estimate_sha256: <pending: unit 4>
 c1_rates_sha256: <pending: unit 5>
