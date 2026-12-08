@@ -1,0 +1,66 @@
+Compute 20261208-89 capture — A5 L1/L2 (compute/20261208-01)
+All times UTC. Sources: Ada run dirs, journal round.json, origin refs.
+
+BASE
+  origin/main              18af12b7883d55715985f4beed33b15e8f8c2cef
+  queue (coord/coordinator) 4281ad75b (admission commit 76dc86c30)
+  report parent (coord/compute) 3798c1f427d2261c6a9d5f86a9fcd9c8012726b2
+  delivery branch tip      d4ad7dd10cae7884431ce9db5789e1a47e5aeeae
+  code checkout            00de608ae0afa959506bc2b7cb9f09c1f745b839
+  harness                  897d83c8efa364ec2fdd37288241cc42e01d7274
+
+JOURNAL (task compute/20261208-01, host ada_server, kind tmux)
+  a5-l1l2-20261208a  submitted  intent+submitted; run a
+  a5-l1l2-20261208b  submitted  intent+submitted; run b
+  a5-l1l2-20261208c  submitted  intent+submitted; run c (successful)
+  no pending intent at end of round
+
+REMOTE SESSIONS / CARDS
+  Ada tmux before: only host-owner "perm"
+  card 0 GPU-9be33fd1-8eeb-497d-772a-87362d6720be: 5 MiB / 0 %, 0 compute apps
+  after run: all eight cards 5 MiB / 0 %, no compute apps; only "perm" tmux
+
+WRAPPER (run c)
+  /data1/zli538/paperb_d3b_dev_replay_20261208/run_l1l2_20261208c.sh
+  sha256 958c46bea6991e93224b2bcc25a8dabd80977cc5ce94be030aba61a77925c78c
+  steps, one process at a time:
+    CUDA_VISIBLE_DEVICES=GPU-9be33fd1-... python -IB p4_a5_replay_probe.py \
+      --arm A5 --leg fresh --dev-prompts-sha256 19deafd5... \
+      --reference-logits-sha256 10251774... --assets ... --harness ... \
+      --leg-id disc-c --discover-only
+    ... --leg-id l1-sweep-c --batches 0 --sweep one-at-a-time,pairs
+    ... --leg-id l2-pin-c --pin $PHASE2/trackp-p4-p2-a5-dev-diagnostics-20261208/A5-l1-sweep-c/attempt-01/match.json --passes 2
+
+DRIVER LOG (run c)
+  04:39:27 START, preflight card0 5 MiB / 0 apps, head 00de608a
+  04:39:27-04:39:45 disc-c rc=0; six kernels resolved
+  04:39:45-04:40:08 l1-sweep-c rc=0; L1_RESULT matched=true tested_batch=0 trials=2
+  04:40:08-04:42:00 l2-pin-c rc=0; EXIT=0 DONE
+  driver.log sha256 4b01a5ba15799ec8841066b08436418f2472956f165267df171ac3db0bc2872b
+
+KEY OUTPUT
+  match.json           8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167
+  sweep.jsonl          08b283558743cadb7fbe79b2ad55ff17c20c55e3f6624017ce65f695feb42e84
+  A5-disc-c/complete   270976f32c72d146b6ed9ac3f8c8686e10f14908ec96765335394e5c821ea618
+  A5-l1-sweep-c/complete 8ca70e87d13fc36abb9fbcf121011f3c2fa3aeb4c2339149501c51140fffc02b
+  A5-l2-pin-c/complete e92864fdec5bca8fb1f956ce19e95926047f8ac00d50ddea44650aacc0545c06
+  L2 pass 1: 371/371 bit-identical, max|dlogit| 0.0, max|dp| 0.0, autotune_lines 0
+  L2 pass 2: 371/371 bit-identical, max|dlogit| 0.0, max|dp| 0.0, autotune_lines 0
+  logits-1.npy / logits-2.npy = 10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be
+  (equals sealed pred_val_logits.npy digest)
+
+HELD DEVICE HOURS
+  disc-c        0.0016326689399364922
+  l1-sweep-c    0.0029041651509598724
+  l2-pin-c      0.027963286214766816
+  total c       0.032500120305663
+  run b disc    0.0016047805289013518 (preserved failure)
+  total         0.034104900834564
+
+FAILED ATTEMPTS
+  a: 04:36:26-04:36:31, STOP [Errno 2] No such file or directory: 'uv'; no lease/attempt
+  b: 04:38:13-04:38:31, discovery rc=0, wrapper parser KeyError: 'discovery';
+     no L1/L2; A5-disc-b complete 9f73ebb0fcf97aaad749cad1ed69e37748d572c0244be94e38695b33cf593d2a
+
+CAPTURE MANIFEST
+  delivery branch captures/SHA256SUMS: 50 entries, sha256sum -c OK
