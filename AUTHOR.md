@@ -136,3 +136,12 @@ record, which is immutable once committed; omitting A4 needs an author row. Anal
 - **Closed 8 Dec 11:50** — author: "签 A5 预测：按审阅包批准 13 个臂的冻结预测（code 12789891，容差 0.0001，报告线 12 卡时）+ 推 main" → R1-P4-PHASE2-A5-PREDICT-ONLY, note 52e6362b, main 483a6f42.
 - **Closed 8 Dec 11:50** — author: "签 R1-D3B-ENV：按审阅文本批准 D.3b 环境 overlay（lock d0c16787）+ 推 main" → R1-D3B-ENV, main 483a6f42.
 - **Closed 8 Dec 11:50** — author: "A4：选分阶段冻结——本次 arms-frozen 记录只冻结 A3 与 A5 全族供 D.3b 使用；A4 另起修正案与授权，在任何 test 标签或评估值发布前以补充记录单独冻结，test 发布行同时绑定两份记录；届时未冻结则按遗漏披露、不得事后补入" → R1-A4-STAGED-FREEZE, main 483a6f42.
+
+### A5 predict-only reissue -b (8 Dec; code fix after the -a protocol STOP)
+-a stopped on `KeyError('sha256')` (a shadowed variable on the production path only; 0.534 device-h; nothing persisted). Fix reviewed
+(`P4_A5_PREDICT_FIX_CLAUDE_REVIEW_20261208.md`, ACCEPTED @ a7215f6c); only the shadowing fix and the -b constants change; inputs,
+scope, 13 arms, tolerance 0.0001, threshold 12, stop/retry rules unchanged. Published note on signature:
+`docs/r1/authorizations/trackp_p4_predict_only_b_20261208.md` with run_id `trackp-p4-p2-a5-predict-20261208-b`, code_commit
+`eba246c2a8788a862f0577f4c9b5ad0622fac1a3`; PLAN row `R1-P4-PHASE2-A5-PREDICT-ONLY-B`. Pre-launch: the production test runs 24/24 in
+the Ada torch venv.
+- Recommended — Proposed reply (NOT yet given by the author): `签 A5 预测 -b：按修复审阅重签（code eba246c2，其余与 -a 相同）+ 推 main`
