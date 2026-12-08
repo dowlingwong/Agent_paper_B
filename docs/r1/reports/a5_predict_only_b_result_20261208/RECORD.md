@@ -38,7 +38,8 @@ PLAN §10 row `R1-P4-PHASE2-A5-PREDICT-ONLY-B` ("8 December 2026 (b)").
   sealed receipts in a separate recovery session, with 169 checks PASS and
   manifest sha256 `01943d4a…`; no arm was rerun and no prediction was read or
   rewritten.
-- **No test, label or evaluation access; no signed byte changed.** Predictions
+- **No test label, evaluation value or G.5 seal was read; the run used exactly
+  the authorized gate-source test proposal features. No signed byte changed.** Predictions
   and Qwen logits stay private on Ada; this record and its captures contain
   aggregate counts and digests only. The deadlocked finalizer was captured and
   then terminated; its `status` file remains `RUNNING 2026-12-08T13:19:28Z` as
@@ -149,8 +150,9 @@ write the aggregate manifest before entering the `tee` pipeline.
 - **Independent review of this result record: pending.** Compute claims no
   verdict on its own record; a fresh reviewer should re-hash the 13 receipts
   against `captures/run-manifest.json` and check the recovery's 169 checks.
-- No test proposal, test table, G.5 row, label or evaluation value was read by
-  this record. No signed note, pin, tolerance, environment or cap changed.
+- No test label, evaluation value or G.5 seal was read by this record; the
+  run used exactly the authorized gate-source test proposal features. No
+  signed note, pin, tolerance, environment or cap changed.
 
 ## Idle, running elsewhere, blocked
 
