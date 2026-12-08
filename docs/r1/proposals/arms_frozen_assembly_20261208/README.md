@@ -1,6 +1,6 @@
 # Arms-frozen pre-assembly
 
-`local/20261208-03` · published base `6c11a03a981904add18f3366cceec95696de1585` · unsigned draft
+`local/20261208-03` · published base `483a6f42594af3d638118c2db1be226c933b2cd0` · unsigned draft
 
 [record-draft.json](record-draft.json) carries ten A3 entries, thirteen A5-family
 checkpoint/temperature/PRE-SELECT entries, A0/A1/A2 rule bindings, the seven
@@ -13,32 +13,33 @@ scope of the dev kernel replay. The preregistered leave-one-suite-out report
 carries the `suite:autoresearch` STOP. The MLAgentBench and MLGym fold pins
 are preserved. The learning curves are a secondary development diagnostic.
 
-## STOPs before rendering
+## Scope and prerequisites for rendering
 
+- Under [R1-A4-STAGED-FREEZE](../../PLAN.md#8-december-2026-a--a5-predict-only-d3b-campaign-environment-and-a4-staged-freeze-author),
+  this record freezes A3 and the full A5 family for D.3b. `ARMS-SECONDARY`
+  cites that row and the three full-population A5 controls fill
+  `secondary_arms`. A4 has its own amendment, authorization and
+  supplementary freeze before test-label or evaluation-value release.
+  Bind both record hashes at test release if A4 freezes in time. Otherwise
+  disclose the omission at release. The signed row bars later additions.
 - Run II precondition II-P7 requires the post-freeze reads amendment's A§13
-  block to be frozen and published. Published main `0d48e5ee` carries the
-  independently reviewed unit 1 and 2 bindings, with `frozen: false`. Under
+  block to be frozen and published. Published main carries the independently
+  reviewed unit 1 and 2 bindings, with `frozen: false` and SHA-256
+  `db62eb18b9aac503fcc8025283c4b8678136f990395190bd4144da6ff58a56df`. Under
   R1-POSTFREEZE-READS-CHOICES the coordinator sets `frozen: true` and records
   the actual `frozen_utc` when the record is ready to pin the amendment.
   Preserve `signed_utc: 2026-11-23T23:36:56Z`. After publication, rehash the
-  committed amendment, replace the stale digest in the D.3b launch draft,
-  and generate the record's amendment and rules fields with
+  committed amendment, update the current and frozen digests in the
+  [D.3b launch draft](../d3b_launch_prep_20261208/freeze_inputs.draft.json),
+  and generate the record's amendment and rule-arm fields with
   `postfreeze-fields`. Before test release, bind units 3–5 through the
   A§12 item 22 CONFIRM route if the amendment is already frozen.
-- R1-ARMS-DECISIONS and R1-SUBMISSION-CUTS name A4 as a secondary arm. The
-  draft declares A4 and its artifact entry is absent. The coordinator needs
-  either the reviewed, authorized A4 output pins and complete entry or an
-  author decision and corresponding preregistration disposition permitting
-  omission. TabPFN in-context is conditional on a pinned version and
-  reviewed adapter. Confirm that gate with the coordinator when the exact
-  arm list is reviewed.
-- A5 predict-only requires its own author signature and published PLAN row.
-  The current draft binds the input and dev-measurement manifests. The signed
-  note hash, thirteen prediction/receipt pairs, two bin-logit digests and
-  four production dev prompt comparisons are pending. The A5-family
-  `code_commit` values use the proposed prediction caller on main and must
-  agree with the signed note and production receipts. Original P.4
-  checkpoint training and calibration pins are retained inside the arm pins.
+- The [signed A5 predict-only note](../../authorizations/trackp_p4_predict_only_20261208.md)
+  binds caller `127898913820e203cf84acbc692bcd4817238ba7` and is bound by
+  R1-P4-PHASE2-A5-PREDICT-ONLY. Thirteen prediction/receipt pairs, two
+  bin-logit digests and four production dev prompt comparisons are pending.
+  Confirm the caller and manifests against the production receipts. The
+  arm pins retain the original P.4 training and calibration provenance.
 
 ## Review chain for A§13 units 1 and 2
 
@@ -126,7 +127,7 @@ delivery commit. Set `PACKAGE` to an absolute path to this directory,
    predict-only authorization.
 
 5. Generate the amendment and rule-arm fields from the published amendment
-   and the staged constants. Apply these fields and the resolved A4 status
+   and the staged constants. Apply these fields to the staged-scope record
    before rendering. Keep the two check outputs and the exact record SHA-256
    for independent review. The strict check rehashes the three train/dev
    receipts and their partitions, the committed amendment, constants,
@@ -155,7 +156,7 @@ delivery commit. Set `PACKAGE` to an absolute path to this directory,
 
 ## One-line author confirmation draft
 
-> Confirm the independently accepted arms freeze `<record path>` (SHA-256 `<record sha256>`) on published checker commit `<checker commit>` with PASS receipt `<strict-check SHA-256>`. Confirm the static arm pins and PRE-SELECT manifest `95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116`, the A1/A2 constants `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c`, the D.3 constants `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93`, the frozen post-freeze amendment `<SHA-256>`, the signed A5 predict-only note `<SHA-256>`, and the exact per-arm checkpoint, temperature, prediction, completion and bin-logit digests, dev prompt comparisons and three train/dev release bindings recorded in that hash.
+> Under R1-A4-STAGED-FREEZE, confirm the independently accepted A3 and full A5-family freeze `<record path>` (SHA-256 `<record sha256>`) on published checker commit `<checker commit>` with PASS receipt `<strict-check SHA-256>`. Confirm the static arm pins and PRE-SELECT manifest `95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116`, the A1/A2 constants `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c`, the D.3 constants `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93`, the frozen post-freeze amendment `<SHA-256>`, the signed A5 predict-only note `52e6362ba674b5ccf101bf48544044dd315682b2c5482d2b245426c3de49d2fc`, and the exact per-arm checkpoint, temperature, prediction, completion and bin-logit digests, dev prompt comparisons and three train/dev release bindings recorded in that hash.
 
 The coordinator fills the final path and hash after independent acceptance.
 The record's SHA-256 transitively binds every digest listed above. Test and

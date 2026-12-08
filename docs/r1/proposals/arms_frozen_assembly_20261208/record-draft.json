@@ -1452,7 +1452,7 @@
   "ARMS-CAL": "R1-ARMS-DECISIONS",
   "ARMS-HP": "R1-ARMS-DECISIONS",
   "ARMS-LEFTOUT": "R1-ARMS-DECISIONS",
-  "ARMS-SECONDARY": "R1-ARMS-DECISIONS",
+  "ARMS-SECONDARY": "R1-A4-STAGED-FREEZE",
   "ARMS-T1FEAT": "R1-T1-A5-DECISIONS",
   "ARMS-TWIN": "R1-ARMS-DECISIONS",
   "ARMS-WDBC": "R1-ARMS-DECISIONS",
@@ -1765,7 +1765,7 @@
   "run_id": "trackp-p4-p2-a5-predict-20261208-a",
   "signed_note": {
    "path": "docs/r1/authorizations/trackp_p4_predict_only_20261208.md",
-   "sha256": null
+   "sha256": "52e6362ba674b5ccf101bf48544044dd315682b2c5482d2b245426c3de49d2fc"
   }
  },
  "preregistration": {
@@ -2280,7 +2280,6 @@
  },
  "schema": "r1_c3_arms_frozen/v1",
  "secondary_arms": [
-  "A4",
   "A5-kev-0.8b",
   "A5-qwen3.5-0.8b-base",
   "A5-qwen3.5-4b-base"
