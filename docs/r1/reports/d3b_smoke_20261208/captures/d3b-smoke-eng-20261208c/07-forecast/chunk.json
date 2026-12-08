@@ -1,0 +1,22 @@
+{
+ "counts": {
+  "fallbacks": 0,
+  "forecasts": 0,
+  "share": 0.0,
+  "stop": false,
+  "threshold": 0.01
+ },
+ "detail": "sidecar digest '0000000000000000000000000000000000000000000000000000000000000000' != pin 'a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e'",
+ "exception": "SidecarPinMismatch",
+ "expected": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+ "label": "ENGINEERING_ONLY",
+ "observed": "0000000000000000000000000000000000000000000000000000000000000000",
+ "requests": [
+  [
+   "POST",
+   "/forecast"
+  ]
+ ],
+ "stage": "b",
+ "status": "protocol_stopped"
+}

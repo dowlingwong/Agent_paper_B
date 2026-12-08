@@ -1,0 +1,16 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+2026-12-08T18:44:17Z
+40
+ 19:44:17 up 111 days, 13:03,  1 user,  load average: 0.81, 1.05, 1.10
+              total        used        free      shared  buff/cache   available
+Mem:            503          24         396           3          81         471
+0, 0 MiB, 12288 MiB, 0 %
+1, 0 MiB, 12288 MiB, 0 %
+2, 0 MiB, 12288 MiB, 0 %
+3, 0 MiB, 12288 MiB, 1 %
+  X86_64/LINUX   630     1     594        31       0          0      4        0      0
+
+         Total   630     1     594        31       0          0      4        0      0

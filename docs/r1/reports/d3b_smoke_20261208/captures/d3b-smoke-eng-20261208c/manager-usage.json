@@ -1,0 +1,32 @@
+{
+ "charged_calls": 1,
+ "completion_tokens": 119,
+ "event": {
+  "campaign_id": "digits_mlp__s91001",
+  "event_id": "d1ba4522e3214790",
+  "event_type": "llm_call",
+  "payload": {
+   "cache_prompt": false,
+   "completion_tokens": 119,
+   "latency_ms": 4035.3120000000004,
+   "parse_failed": false,
+   "parse_ok": true,
+   "prompt_tokens": 535,
+   "reasoning_tokens": null,
+   "response_chars": 334,
+   "schema_version": "manager_proposal/v1",
+   "seed": 2512488646,
+   "transport_attempts": [
+    {
+     "attempt": 1,
+     "error_class": null,
+     "seconds": 4.035312
+    }
+   ],
+   "transport_retry_policy": "bounded_transport_retry/v1"
+  },
+  "timestamp": "2026-12-08T18:22:25Z",
+  "trial_id": "digits_mlp__s91001-trial-001"
+ },
+ "prompt_tokens": 535
+}

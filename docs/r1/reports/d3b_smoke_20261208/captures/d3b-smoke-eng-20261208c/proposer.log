@@ -1,0 +1,24 @@
+0.00.197.610 W Setting 'enable_thinking' via --chat-template-kwargs is deprecated. Use --reasoning on / --reasoning off instead.
+0.00.198.967 I srv  llama_server: initializing ...
+0.00.198.979 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.201.279 I srv  init_listene: The UI is disabled
+0.00.201.281 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.201.356 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.212.231 I srv    load_model: loading model '/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf'
+0.01.434.179 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.434.650 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.459.296 W load: '</s>' is a normal token here, removing it from EOG list
+0.04.120.027 I cmn          init: llama threadpool init, n_threads = 48
+0.04.311.832 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.04.320.746 I srv  llama_server: model loaded
+0.04.320.782 I srv  llama_server: listening on http://127.0.0.1:18087
+0.29.757.847 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.29.758.058 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.33.314.380 I slot print_timing: id  0 | task 0 | n_gen =    102, tg =  33.64 t/s, tg_3s =  33.97 t/s
+0.33.774.322 I slot print_timing: id  0 | task 0 | prompt eval time =     553.60 ms /   535 tokens (    1.03 ms per token,   966.40 tokens per second)
+0.33.774.326 I slot print_timing: id  0 | task 0 |        eval time =    3462.63 ms /   119 tokens (   29.34 ms per token,    34.08 tokens per second)
+0.33.774.327 I slot print_timing: id  0 | task 0 |       total time =    4016.23 ms /   654 tokens
+0.33.774.333 I slot print_timing: id  0 | task 0 |    graphs reused =        118
+0.33.774.334 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.33.774.402 I slot      release: id  0 | task 0 | stop processing: n_tokens = 653, truncated = 0
+1.49.068.530 I srv    operator(): operator(): cleaning up before exit...

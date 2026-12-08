@@ -1,0 +1,16 @@
+{
+ "admitted": false,
+ "admitted_forecasts": 0,
+ "admitted_outcomes": 0,
+ "admitted_worker_runs": 0,
+ "co_tenants": {
+  "count": 0,
+  "memory_mib": []
+ },
+ "detail": "sidecar at http://127.0.0.1:18088 lost: ConnectionRefusedError(111, 'Connection refused')",
+ "exception": "SidecarLost",
+ "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+ "label": "ENGINEERING_ONLY",
+ "stage": "b",
+ "status": "infrastructure_lost"
+}

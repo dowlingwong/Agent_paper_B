@@ -1,0 +1,2883 @@
+{
+ "arms_frozen_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+ "artifact_manifest_sha256": "ca28927a525e7efae7dea6f6c5f5889e27ff10967b076114e5f3cd98de366d7f",
+ "campaign_environment_receipt_sha256": "7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533",
+ "capacity": {
+  "after_exit": {
+   "card": {
+    "driver": "545.23.08",
+    "memory_free_mib": 48427,
+    "memory_total_mib": 49140,
+    "model": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154"
+   },
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "coresident": false,
+   "memory_used_mib": 713,
+   "own_pid_mib": {},
+   "utc": "2026-12-08T18:23:41Z"
+  },
+  "joint_peak": {
+   "card": {
+    "driver": "545.23.08",
+    "memory_free_mib": 17372,
+    "memory_total_mib": 49140,
+    "model": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154"
+   },
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "coresident": true,
+   "memory_used_mib": 31768,
+   "own_pid_mib": {
+    "3828760": 21682,
+    "3831254": 9360
+   },
+   "utc": "2026-12-08T18:22:34Z"
+  },
+  "sample_interval_seconds": 1.0,
+  "torch_peak_allocated_bytes": 8992506880,
+  "torch_peak_reserved_bytes": 9279897600
+ },
+ "cases": [
+  {
+   "case": 1,
+   "name": "startup",
+   "result": {
+    "a3_pins": {
+     "calibration": {
+      "path": "arms_t1_20261206/a3/A3/calibration.json",
+      "sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8"
+     },
+     "checkpoint": {
+      "path": "arms_t1_20261206/a3/A3/model.txt",
+      "sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3"
+     }
+    },
+    "a5_files": {
+     "adapter": {
+      "path": "/data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors",
+      "sha256": "6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8"
+     },
+     "arms_frozen": {
+      "path": "/data1/zli538/paperb_d3b_smoke_20261208/code-ee80538c/docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+      "sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+     },
+     "base/.gitattributes": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/.gitattributes",
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930"
+     },
+     "base/LICENSE": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/LICENSE",
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+     },
+     "base/README.md": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/README.md",
+      "sha256": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e"
+     },
+     "base/config.json": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/config.json",
+      "sha256": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670"
+     },
+     "base/merges.txt": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/merges.txt",
+      "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+     },
+     "base/model.safetensors-00001-of-00002.safetensors": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors",
+      "sha256": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712"
+     },
+     "base/model.safetensors-00002-of-00002.safetensors": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors",
+      "sha256": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef"
+     },
+     "base/model.safetensors.index.json": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/model.safetensors.index.json",
+      "sha256": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb"
+     },
+     "base/preprocessor_config.json": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/preprocessor_config.json",
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+     },
+     "base/tokenizer.json": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/tokenizer.json",
+      "sha256": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927"
+     },
+     "base/tokenizer_config.json": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/tokenizer_config.json",
+      "sha256": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c"
+     },
+     "base/video_preprocessor_config.json": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/video_preprocessor_config.json",
+      "sha256": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085"
+     },
+     "base/vocab.json": {
+      "path": "/data1/zli538/paperb_p4_phase2_20261206/assets/models/qwen3.5-4b-base/vocab.json",
+      "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+     },
+     "calibration": {
+      "path": "/data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json",
+      "sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551"
+     },
+     "head": {
+      "path": "/data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors",
+      "sha256": "df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f"
+     },
+     "host_config": {
+      "path": "/data1/zli538/paperb_d3b_smoke_20261208/code-ee80538c/r1/scripts/configs/trackp_ada_v1.json",
+      "sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908"
+     },
+     "manifest": {
+      "path": "/data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json",
+      "sha256": "395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779"
+     },
+     "p4_arm_pin": {
+      "path": "/data1/zli538/paperb_arms_frozen_20261208/artefacts/docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json",
+      "sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee"
+     }
+    },
+    "campaign_modules": {
+     "huggingface_hub": {
+      "origin": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/huggingface_hub/__init__.py",
+      "version": "2.2.0"
+     },
+     "lightgbm": {
+      "origin": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/lightgbm/__init__.py",
+      "version": "4.7.0"
+     },
+     "tokenizers": {
+      "origin": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/tokenizers/__init__.py",
+      "version": "0.23.3"
+     },
+     "transformers": {
+      "origin": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/transformers/__init__.py",
+      "version": "5.19.0"
+     }
+    },
+    "campaign_runtime": {
+     "extension_proposal": {
+      "a3_train_dev_reproduction": {
+       "path": "docs/r1/reports/d3b_env_lock_20261208/captures/a3_reproduction_traindev.json",
+       "sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc"
+      },
+      "code_commit": "1de0ac594c68975256b28a2ef363c848b62f6b79",
+      "disclosed_a3_reproduction": {
+       "path": "docs/r1/reports/d3b_env_lock_20261208/captures/a3_reproduction.json",
+       "sha256": "db021ddbb1ef7bafd50fe56d2560b30f89ae0a00d622bc24a55b9816acf9bf70"
+      },
+      "freeze_after_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+      "freeze_before_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+      "layout": "overlay_after_audit_shim",
+      "lock": {
+       "path": "docs/r1/reports/d3b_env_lock_20261208/requirements.lock",
+       "sha256": "d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06"
+      },
+      "record": {
+       "path": "docs/r1/reports/d3b_env_lock_20261208/RECORD.md",
+       "sha256": "4eb808ac1fc02d96169d46b7b173f099e3277a5baade54db903e80e64b47dea3"
+      },
+      "scratch_rehearsal": {
+       "path": "docs/r1/reports/d3b_env_lock_20261208/captures/rehearsal.json",
+       "sha256": "b6241aed40a83847a4e693602865c6535d1a80901f232c87bb9e01c9499a8d3e"
+      },
+      "status": "R1-D3B-ENV signed; installed overlay and train/dev A3 determinism receipt published and accepted",
+      "superseded_code_commit": "e99fdf3859fc8e203e99c7a2ee517669c94c4185",
+      "superseded_lock": {
+       "path": "docs/r1/reports/d3b_env_fix_20261208/captures/requirements.lock",
+       "sha256": "9039b060752103313ade4521b6835f735a466b39c237d1281bbe639dc9ffdb33"
+      },
+      "superseded_record": {
+       "path": "docs/r1/reports/d3b_env_fix_20261208/RECORD.md",
+       "sha256": "30156d00f1b1c7c08e716cc96488f165b38c27da467920431f193c2b111b06f2"
+      }
+     },
+     "extension_receipt_sha256": "7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533",
+     "interpreter": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
+     "interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+     "learned_dependencies": {
+      "filelock": "4.2.4",
+      "huggingface_hub": "2.2.0",
+      "lightgbm": "4.7.0",
+      "narwhals": "2.29.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3",
+      "tqdm": "4.67.3",
+      "transformers": "5.19.0"
+     },
+     "packages": {
+      "numpy": "2.4.4",
+      "pandas": "3.0.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.1"
+     },
+     "python": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+     "python_version": "3.11.12",
+     "pythonpath_audit_shim": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+     "shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804"
+    },
+    "dependency_freezes": {
+     "campaign_venv_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+     "p4_venv_sha256": "50238e5a07ca259c0dede08adfc42cc3473d29c222157994b6f284dabe0b9a08"
+    },
+    "first_health": {
+     "co_tenants": {
+      "count": 0,
+      "memory_mib": []
+     },
+     "gpu_pids": [
+      3828760,
+      3831254
+     ],
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "job_id": "d3b-smoke-eng-20261208c",
+     "job_pid": 3821573,
+     "lease": "/data1/zli538/r1_locks/gpu2.lock",
+     "model": "NVIDIA RTX 6000 Ada Generation",
+     "proposer_identity": {
+      "checks": [
+       {
+        "detail": "the driver's lease path must be the manifest route lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "lease_path",
+        "observed": "/data1/zli538/r1_locks/gpu2.lock",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must have observed the manifest GPU",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "observed_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must record the canonical lease",
+        "expected": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "name": "observed_lease",
+        "observed": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "ok": true
+       },
+       {
+        "detail": "the PID the driver started must be alive",
+        "expected": true,
+        "name": "server_alive",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the guard must inherit the wrapper's canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "guard_lease_fd",
+        "observed": "fd 9",
+        "ok": true
+       },
+       {
+        "detail": "the server process must hold the canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "server_lease_fd",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the endpoint port must be served by exactly the started server PID",
+        "expected": [
+         3828760
+        ],
+        "name": "listener_pid",
+        "observed": [
+         3828760
+        ],
+        "ok": true
+       },
+       {
+        "detail": "/props model_path must equal the manifest server argv model",
+        "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "name": "props_model",
+        "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "ok": true
+       },
+       {
+        "detail": "/props n_ctx must equal the manifest server argv context",
+        "expected": 32768,
+        "name": "props_n_ctx",
+        "observed": 32768,
+        "ok": true
+       },
+       {
+        "detail": "/props total_slots must equal the manifest server argv slot count",
+        "expected": 1,
+        "name": "props_slots",
+        "observed": 1,
+        "ok": true
+       },
+       {
+        "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+        "expected": 1,
+        "name": "compute_app_pid",
+        "observed": [
+         {
+          "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+          "pid": 3828760,
+          "used_memory": "21660"
+         }
+        ],
+        "ok": true
+       },
+       {
+        "detail": "the server PID must compute on the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "compute_app_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "lease_card_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       }
+      ],
+      "expected": {
+       "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+       "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+       "n_ctx": 32768,
+       "n_slots": 1
+      },
+      "failed": null,
+      "host": "127.0.0.1",
+      "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+      "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+      "ok": true,
+      "port": 18087,
+      "reason": null,
+      "schema": "r1_d3_endpoint_check/v1",
+      "server_pid": 3828760,
+      "utc": "2026-12-08T18:22:20Z"
+     },
+     "proposer_pid": 3828760,
+     "sidecar_health": {
+      "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+      "http_status": 200,
+      "pid": 3831254,
+      "status": "ok",
+      "utc": "2026-12-08T18:22:20Z"
+     },
+     "sidecar_pid": 3831254,
+     "tag": "first-health"
+    },
+    "manager_usage": {
+     "charged_calls": 1,
+     "completion_tokens": 119,
+     "event": {
+      "campaign_id": "digits_mlp__s91001",
+      "event_id": "d1ba4522e3214790",
+      "event_type": "llm_call",
+      "payload": {
+       "cache_prompt": false,
+       "completion_tokens": 119,
+       "latency_ms": 4035.3120000000004,
+       "parse_failed": false,
+       "parse_ok": true,
+       "prompt_tokens": 535,
+       "reasoning_tokens": null,
+       "response_chars": 334,
+       "schema_version": "manager_proposal/v1",
+       "seed": 2512488646,
+       "transport_attempts": [
+        {
+         "attempt": 1,
+         "error_class": null,
+         "seconds": 4.035312
+        }
+       ],
+       "transport_retry_policy": "bounded_transport_retry/v1"
+      },
+      "timestamp": "2026-12-08T18:22:25Z",
+      "trial_id": "digits_mlp__s91001-trial-001"
+     },
+     "prompt_tokens": 535
+    },
+    "prompt_equality": {
+     "e1": {
+      "sha256": "2ff4674af630ce2da9aefd50305b379f1aec22763d00517f7dd76efd742b1f69",
+      "tokens": {
+       "laya-typed-decisions": 477,
+       "qwen3.5-0.8b-base": 501,
+       "qwen3.5-4b-base": 501,
+       "startlux-0.8b-instant": 501,
+       "startlux-2b-instant": 501,
+       "startlux-4b-instant": 501
+      }
+     },
+     "fresh_e2": {
+      "sha256": "e50d499c8e37a0bd82671d67ba6698f24d94a4eb863076f87a13a9ab3ae7a52b",
+      "tokens": {
+       "laya-typed-decisions": 477,
+       "qwen3.5-0.8b-base": 501,
+       "qwen3.5-4b-base": 501,
+       "startlux-0.8b-instant": 501,
+       "startlux-2b-instant": 501,
+       "startlux-4b-instant": 501
+      }
+     }
+    },
+    "proposer_argv": [
+     "/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server",
+     "-m",
+     "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18087",
+     "-ngl",
+     "999",
+     "-c",
+     "32768",
+     "-np",
+     "1",
+     "--jinja",
+     "--chat-template-kwargs",
+     "{\"enable_thinking\":false}",
+     "--cache-type-k",
+     "q8_0",
+     "--cache-type-v",
+     "q8_0",
+     "--no-webui"
+    ],
+    "proposer_binary_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+    "proposer_model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "sidecar_runtime": {
+     "interpreter_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+     "python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+     "python_version": "3.12.10",
+     "torch": "2.6.0+cu124",
+     "transformers": "5.19.0"
+    },
+    "tokenizers": {
+     "laya-typed-decisions": {
+      "class": "TokenizersBackend",
+      "file_sha256": {
+       "tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+       "tokenizer_config.json": "08d4cf3ac4dca381759441b85b91a6d40e688471dcd33d15d6649eb0a9a854d1"
+      },
+      "len": 50368,
+      "repo": "convaiinnovations/laya-typed-decisions",
+      "revision": "e929ae5cf69bc34259cd2f95c9e91145b818b1f0",
+      "subfolder": "tokenizer",
+      "vocab_size": 50280
+     },
+     "qwen3.5-0.8b-base": {
+      "class": "Qwen3_5Tokenizer",
+      "file_sha256": {
+       "config.json": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+       "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+       "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+       "tokenizer_config.json": "e611fbccc7c29ef3b1cafb1cb7ea548d189968632901d678fd62be68c47885de",
+       "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      },
+      "len": 248077,
+      "repo": "Qwen/Qwen3.5-0.8B-Base",
+      "revision": "dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68",
+      "subfolder": null,
+      "vocab_size": 248044
+     },
+     "qwen3.5-4b-base": {
+      "class": "Qwen3_5Tokenizer",
+      "file_sha256": {
+       "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+       "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+       "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+       "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+       "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      },
+      "len": 248077,
+      "repo": "Qwen/Qwen3.5-4B-Base",
+      "revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+      "subfolder": null,
+      "vocab_size": 248044
+     },
+     "startlux-0.8b-instant": {
+      "class": "Qwen3_5Tokenizer",
+      "file_sha256": {
+       "config.json": "deb8195b93c7a48fc9ecc644cc7220ffbb0ca96e7e7965a324bf26d8c45f2727",
+       "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+       "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+       "tokenizer_config.json": "e611fbccc7c29ef3b1cafb1cb7ea548d189968632901d678fd62be68c47885de",
+       "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      },
+      "len": 248077,
+      "repo": "startlux-models/StartLux-Decision-v1.1-0.8B-Instant",
+      "revision": "6496ae641cc71b149ce9dad69bd97f2a44e7bf11",
+      "subfolder": null,
+      "vocab_size": 248044
+     },
+     "startlux-2b-instant": {
+      "class": "Qwen3_5Tokenizer",
+      "file_sha256": {
+       "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+       "config.json": "523ca31160b0e44549b03d6a32aa3359ca7abee88c40713b9612a4f788d5ce8f",
+       "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+       "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+       "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+       "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      },
+      "len": 248077,
+      "repo": "startlux-models/StartLux-Decision-v1.1-2B-Instant",
+      "revision": "f1e6cd147dda82c9ffa3e8e725d5c1f175566fb1",
+      "subfolder": null,
+      "vocab_size": 248044
+     },
+     "startlux-4b-instant": {
+      "class": "Qwen3_5Tokenizer",
+      "file_sha256": {
+       "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+       "config.json": "355cbeb0d4966866bc9627e710b5a6bc223c2d3ca2153880bffa7657db457d8d",
+       "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+       "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+       "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+       "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+      },
+      "len": 248077,
+      "repo": "startlux-models/StartLux-Decision-v1.1-4B-Instant",
+      "revision": "416088f77cfce09633906a3675c7cd2e5dabcf10",
+      "subfolder": null,
+      "vocab_size": 248044
+     }
+    }
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 2,
+   "name": "a5_e1_e2",
+   "result": {
+    "bin_order": [
+     "no effect: the edit leaves the active configuration unchanged",
+     "standardised change z in (-inf,-3]",
+     "standardised change z in (-3,-2]",
+     "standardised change z in (-2,-1]",
+     "standardised change z in (-1,-0.5]",
+     "standardised change z in (-0.5,-0.15]",
+     "standardised change z in (-0.15,0.15]",
+     "standardised change z in (0.15,0.5]",
+     "standardised change z in (0.5,1]",
+     "standardised change z in (1,2]",
+     "standardised change z in (2,3]",
+     "standardised change z in (3,inf]"
+    ],
+    "calibration_sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551",
+    "counts": {
+     "fallbacks": 0,
+     "forecasts": 2,
+     "share": 0.0,
+     "stop": false,
+     "threshold": 0.01
+    },
+    "e1": {
+     "max_abs_error": 2.7755575615628914e-17,
+     "mode": 6,
+     "reference": [
+      0.00032280451859519266,
+      0.044478828139295976,
+      0.03388711497264017,
+      0.07143263096448461,
+      0.11965513944423603,
+      0.1551677492080255,
+      0.17145358293293372,
+      0.15755270255630313,
+      0.12631232467351633,
+      0.07489120868814826,
+      0.022885241245148246,
+      0.021960672656672734
+     ],
+     "served": [
+      0.0003228045185951927,
+      0.04447882813929598,
+      0.03388711497264018,
+      0.07143263096448463,
+      0.11965513944423604,
+      0.15516774920802553,
+      0.17145358293293375,
+      0.15755270255630316,
+      0.12631232467351636,
+      0.07489120868814828,
+      0.02288524124514825,
+      0.021960672656672738
+     ]
+    },
+    "fresh_e2": {
+     "max_abs_error": 0.0,
+     "mode": 9,
+     "reference": [
+      0.0002313462560864439,
+      0.08225497824969712,
+      0.0565758290780743,
+      0.083065476873909,
+      0.09206573224860362,
+      0.10926431454468634,
+      0.11815951350279665,
+      0.10822854654719005,
+      0.11329294036510099,
+      0.12177653961576965,
+      0.05534177600665888,
+      0.059743006711427
+     ],
+     "served": [
+      0.0002313462560864439,
+      0.08225497824969712,
+      0.0565758290780743,
+      0.083065476873909,
+      0.09206573224860362,
+      0.10926431454468634,
+      0.11815951350279665,
+      0.10822854654719005,
+      0.11329294036510099,
+      0.12177653961576965,
+      0.05534177600665888,
+      0.059743006711427
+     ]
+    },
+    "reuse": "c3:A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b:a27ed3f1cd136a8a:e1_forecast",
+    "sidecar": [
+     {
+      "cuda_event_seconds": 7.16498779296875,
+      "forward_wall_seconds": 7.165270478464663,
+      "prompt_sha256": "2ff4674af630ce2da9aefd50305b379f1aec22763d00517f7dd76efd742b1f69",
+      "torch_peak_allocated_bytes": 8992506880,
+      "torch_peak_reserved_bytes": 9279897600,
+      "utc": "2026-12-08T18:22:33Z"
+     },
+     {
+      "cuda_event_seconds": 0.11649148559570313,
+      "forward_wall_seconds": 0.1166354063898325,
+      "prompt_sha256": "e50d499c8e37a0bd82671d67ba6698f24d94a4eb863076f87a13a9ab3ae7a52b",
+      "torch_peak_allocated_bytes": 8992506880,
+      "torch_peak_reserved_bytes": 9279897600,
+      "utc": "2026-12-08T18:22:33Z"
+     }
+    ],
+    "sidecar_requests": 2
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 3,
+   "name": "a3_e1_e2",
+   "result": {
+    "bin_order": [
+     "no effect: the edit leaves the active configuration unchanged",
+     "standardised change z in (-inf,-3]",
+     "standardised change z in (-3,-2]",
+     "standardised change z in (-2,-1]",
+     "standardised change z in (-1,-0.5]",
+     "standardised change z in (-0.5,-0.15]",
+     "standardised change z in (-0.15,0.15]",
+     "standardised change z in (0.15,0.5]",
+     "standardised change z in (0.5,1]",
+     "standardised change z in (1,2]",
+     "standardised change z in (2,3]",
+     "standardised change z in (3,inf]"
+    ],
+    "counts": {
+     "fallbacks": 0,
+     "forecasts": 0,
+     "share": 0.0,
+     "stop": false,
+     "threshold": 0.01
+    },
+    "e1": {
+     "max_abs_error": 0.0,
+     "mode": 7,
+     "reference": [
+      0.0,
+      0.009080983403942616,
+      0.006443523295043618,
+      0.025450259415820835,
+      0.09368931802924453,
+      0.20648849365285635,
+      0.23124169329976885,
+      0.23565989812185184,
+      0.14429356918667033,
+      0.040388829587945096,
+      0.005462318439993028,
+      0.0018011135668633605
+     ],
+     "served": [
+      0.0,
+      0.009080983403942616,
+      0.006443523295043618,
+      0.025450259415820835,
+      0.09368931802924453,
+      0.20648849365285635,
+      0.23124169329976885,
+      0.23565989812185184,
+      0.14429356918667033,
+      0.040388829587945096,
+      0.005462318439993028,
+      0.0018011135668633605
+     ]
+    },
+    "fresh_e2": {
+     "max_abs_error": 0.0,
+     "mode": 7,
+     "reference": [
+      0.0,
+      0.021983495195204254,
+      0.005844005647557688,
+      0.014346075205951202,
+      0.08497228590760102,
+      0.16318275613414024,
+      0.20692600801156283,
+      0.21373365354111748,
+      0.14021775937614137,
+      0.14220633248539902,
+      0.004954093956117481,
+      0.0016335345392075595
+     ],
+     "served": [
+      0.0,
+      0.021983495195204254,
+      0.005844005647557688,
+      0.014346075205951202,
+      0.08497228590760102,
+      0.16318275613414024,
+      0.20692600801156283,
+      0.21373365354111748,
+      0.14021775937614137,
+      0.14220633248539902,
+      0.004954093956117481,
+      0.0016335345392075595
+     ]
+    },
+    "sidecar_requests": 0
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 4,
+   "name": "delayed_response",
+   "result": {
+    "counts": {
+     "fallbacks": 0,
+     "forecasts": 1,
+     "share": 0.0,
+     "stop": false,
+     "threshold": 0.01
+    },
+    "parity": {
+     "max_abs_error": 0.0,
+     "mode": 6,
+     "reference": [
+      0.00032280451859519266,
+      0.044478828139295976,
+      0.03388711497264017,
+      0.07143263096448461,
+      0.11965513944423603,
+      0.1551677492080255,
+      0.17145358293293372,
+      0.15755270255630313,
+      0.12631232467351633,
+      0.07489120868814826,
+      0.022885241245148246,
+      0.021960672656672734
+     ],
+     "served": [
+      0.00032280451859519266,
+      0.044478828139295976,
+      0.03388711497264017,
+      0.07143263096448461,
+      0.11965513944423603,
+      0.1551677492080255,
+      0.17145358293293372,
+      0.15755270255630313,
+      0.12631232467351633,
+      0.07489120868814826,
+      0.022885241245148246,
+      0.021960672656672734
+     ]
+    },
+    "progress": [
+     {
+      "campaign_id": "digits_mlp__s91001",
+      "event_type": "sidecar_waiting",
+      "payload": {
+       "budget_index": 3,
+       "epoch": "E1",
+       "event": "sidecar_waiting",
+       "failure_rule": "d3_sidecar_failures/v2",
+       "polls": 1,
+       "url": "http://127.0.0.1:37083",
+       "waited_s": 30.001182310283184
+      },
+      "trial_id": "t003"
+     }
+    ],
+    "requests": [
+     [
+      "POST",
+      "/forecast"
+     ]
+    ]
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 5,
+   "name": "reply_failures",
+   "result": {
+    "http": {
+     "counts": {
+      "fallbacks": 1,
+      "forecasts": 1,
+      "share": 1.0,
+      "stop": true,
+      "threshold": 0.01
+     },
+     "fallback": "prior_unavailable: ValueError",
+     "reason": {
+      "budget_index": 3,
+      "epoch": "E1",
+      "error": "ValueError('HTTP 503')",
+      "fallback_version": "A1/ConstantPrior/v1",
+      "prior_version": "A5/sidecar_d3/v2",
+      "reason": "prior_unavailable: ValueError"
+     },
+     "requests": [
+      [
+       "POST",
+       "/forecast"
+      ]
+     ]
+    },
+    "invalid-json": {
+     "counts": {
+      "fallbacks": 1,
+      "forecasts": 1,
+      "share": 1.0,
+      "stop": true,
+      "threshold": 0.01
+     },
+     "fallback": "prior_unavailable: JSONDecodeError",
+     "reason": {
+      "budget_index": 3,
+      "epoch": "E1",
+      "error": "JSONDecodeError('Expecting value: line 1 column 2 (char 1)')",
+      "fallback_version": "A1/ConstantPrior/v1",
+      "prior_version": "A5/sidecar_d3/v2",
+      "reason": "prior_unavailable: JSONDecodeError"
+     },
+     "requests": [
+      [
+       "POST",
+       "/forecast"
+      ]
+     ]
+    },
+    "invalid-sum": {
+     "counts": {
+      "fallbacks": 1,
+      "forecasts": 1,
+      "share": 1.0,
+      "stop": true,
+      "threshold": 0.01
+     },
+     "fallback": "prior_unavailable: ValueError",
+     "reason": {
+      "budget_index": 3,
+      "epoch": "E1",
+      "error": "ValueError('a forecast needs 12 finite non-negative probabilities summing to 1')",
+      "fallback_version": "A1/ConstantPrior/v1",
+      "prior_version": "A5/sidecar_d3/v2",
+      "reason": "prior_unavailable: ValueError"
+     },
+     "requests": [
+      [
+       "POST",
+       "/forecast"
+      ]
+     ]
+    },
+    "missing": {
+     "counts": {
+      "fallbacks": 1,
+      "forecasts": 1,
+      "share": 1.0,
+      "stop": true,
+      "threshold": 0.01
+     },
+     "fallback": "prior_unavailable: KeyError",
+     "reason": {
+      "budget_index": 3,
+      "epoch": "E1",
+      "error": "KeyError('probs')",
+      "fallback_version": "A1/ConstantPrior/v1",
+      "prior_version": "A5/sidecar_d3/v2",
+      "reason": "prior_unavailable: KeyError"
+     },
+     "requests": [
+      [
+       "POST",
+       "/forecast"
+      ]
+     ]
+    },
+    "non-numeric": {
+     "counts": {
+      "fallbacks": 1,
+      "forecasts": 1,
+      "share": 1.0,
+      "stop": true,
+      "threshold": 0.01
+     },
+     "fallback": "prior_unavailable: ValueError",
+     "reason": {
+      "budget_index": 3,
+      "epoch": "E1",
+      "error": "ValueError('probabilities must be a list of non-negative numbers')",
+      "fallback_version": "A1/ConstantPrior/v1",
+      "prior_version": "A5/sidecar_d3/v2",
+      "reason": "prior_unavailable: ValueError"
+     },
+     "requests": [
+      [
+       "POST",
+       "/forecast"
+      ]
+     ]
+    }
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 6,
+   "name": "process_loss",
+   "result": {
+    "before": {
+     "co_tenants": {
+      "count": 0,
+      "memory_mib": []
+     },
+     "gpu_pids": [
+      3828760,
+      3831254
+     ],
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "job_id": "d3b-smoke-eng-20261208c",
+     "job_pid": 3821573,
+     "lease": "/data1/zli538/r1_locks/gpu2.lock",
+     "model": "NVIDIA RTX 6000 Ada Generation",
+     "proposer_identity": {
+      "checks": [
+       {
+        "detail": "the driver's lease path must be the manifest route lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "lease_path",
+        "observed": "/data1/zli538/r1_locks/gpu2.lock",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must have observed the manifest GPU",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "observed_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must record the canonical lease",
+        "expected": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "name": "observed_lease",
+        "observed": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "ok": true
+       },
+       {
+        "detail": "the PID the driver started must be alive",
+        "expected": true,
+        "name": "server_alive",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the guard must inherit the wrapper's canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "guard_lease_fd",
+        "observed": "fd 9",
+        "ok": true
+       },
+       {
+        "detail": "the server process must hold the canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "server_lease_fd",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the endpoint port must be served by exactly the started server PID",
+        "expected": [
+         3828760
+        ],
+        "name": "listener_pid",
+        "observed": [
+         3828760
+        ],
+        "ok": true
+       },
+       {
+        "detail": "/props model_path must equal the manifest server argv model",
+        "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "name": "props_model",
+        "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "ok": true
+       },
+       {
+        "detail": "/props n_ctx must equal the manifest server argv context",
+        "expected": 32768,
+        "name": "props_n_ctx",
+        "observed": 32768,
+        "ok": true
+       },
+       {
+        "detail": "/props total_slots must equal the manifest server argv slot count",
+        "expected": 1,
+        "name": "props_slots",
+        "observed": 1,
+        "ok": true
+       },
+       {
+        "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+        "expected": 1,
+        "name": "compute_app_pid",
+        "observed": [
+         {
+          "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+          "pid": 3828760,
+          "used_memory": "21682"
+         }
+        ],
+        "ok": true
+       },
+       {
+        "detail": "the server PID must compute on the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "compute_app_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "lease_card_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       }
+      ],
+      "expected": {
+       "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+       "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+       "n_ctx": 32768,
+       "n_slots": 1
+      },
+      "failed": null,
+      "host": "127.0.0.1",
+      "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+      "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+      "ok": true,
+      "port": 18087,
+      "reason": null,
+      "schema": "r1_d3_endpoint_check/v1",
+      "server_pid": 3828760,
+      "utc": "2026-12-08T18:23:04Z"
+     },
+     "proposer_pid": 3828760,
+     "sidecar_health": {
+      "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+      "http_status": 200,
+      "pid": 3831254,
+      "status": "ok",
+      "utc": "2026-12-08T18:23:04Z"
+     },
+     "sidecar_pid": 3831254,
+     "tag": "before-loss"
+    },
+    "lost": "06-attempt-01",
+    "lost_counts": {
+     "fallbacks": 0,
+     "forecasts": 0,
+     "share": 0.0,
+     "stop": false,
+     "threshold": 0.01
+    },
+    "parity": {
+     "max_abs_error": 2.7755575615628914e-17,
+     "mode": 6,
+     "reference": [
+      0.00032280451859519266,
+      0.044478828139295976,
+      0.03388711497264017,
+      0.07143263096448461,
+      0.11965513944423603,
+      0.1551677492080255,
+      0.17145358293293372,
+      0.15755270255630313,
+      0.12631232467351633,
+      0.07489120868814826,
+      0.022885241245148246,
+      0.021960672656672734
+     ],
+     "served": [
+      0.0003228045185951927,
+      0.04447882813929598,
+      0.03388711497264018,
+      0.07143263096448463,
+      0.11965513944423604,
+      0.15516774920802553,
+      0.17145358293293375,
+      0.15755270255630316,
+      0.12631232467351636,
+      0.07489120868814828,
+      0.02288524124514825,
+      0.021960672656672738
+     ]
+    },
+    "restarted": {
+     "co_tenants": {
+      "count": 0,
+      "memory_mib": []
+     },
+     "gpu_pids": [
+      3828760,
+      3838249
+     ],
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "job_id": "d3b-smoke-eng-20261208c",
+     "job_pid": 3821573,
+     "lease": "/data1/zli538/r1_locks/gpu2.lock",
+     "model": "NVIDIA RTX 6000 Ada Generation",
+     "proposer_identity": {
+      "checks": [
+       {
+        "detail": "the driver's lease path must be the manifest route lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "lease_path",
+        "observed": "/data1/zli538/r1_locks/gpu2.lock",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must have observed the manifest GPU",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "observed_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must record the canonical lease",
+        "expected": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "name": "observed_lease",
+        "observed": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "ok": true
+       },
+       {
+        "detail": "the PID the driver started must be alive",
+        "expected": true,
+        "name": "server_alive",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the guard must inherit the wrapper's canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "guard_lease_fd",
+        "observed": "fd 9",
+        "ok": true
+       },
+       {
+        "detail": "the server process must hold the canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "server_lease_fd",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the endpoint port must be served by exactly the started server PID",
+        "expected": [
+         3828760
+        ],
+        "name": "listener_pid",
+        "observed": [
+         3828760
+        ],
+        "ok": true
+       },
+       {
+        "detail": "/props model_path must equal the manifest server argv model",
+        "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "name": "props_model",
+        "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "ok": true
+       },
+       {
+        "detail": "/props n_ctx must equal the manifest server argv context",
+        "expected": 32768,
+        "name": "props_n_ctx",
+        "observed": 32768,
+        "ok": true
+       },
+       {
+        "detail": "/props total_slots must equal the manifest server argv slot count",
+        "expected": 1,
+        "name": "props_slots",
+        "observed": 1,
+        "ok": true
+       },
+       {
+        "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+        "expected": 1,
+        "name": "compute_app_pid",
+        "observed": [
+         {
+          "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+          "pid": 3828760,
+          "used_memory": "21682"
+         }
+        ],
+        "ok": true
+       },
+       {
+        "detail": "the server PID must compute on the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "compute_app_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "lease_card_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       }
+      ],
+      "expected": {
+       "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+       "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+       "n_ctx": 32768,
+       "n_slots": 1
+      },
+      "failed": null,
+      "host": "127.0.0.1",
+      "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+      "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+      "ok": true,
+      "port": 18087,
+      "reason": null,
+      "schema": "r1_d3_endpoint_check/v1",
+      "server_pid": 3828760,
+      "utc": "2026-12-08T18:23:30Z"
+     },
+     "proposer_pid": 3828760,
+     "sidecar_health": {
+      "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+      "http_status": 200,
+      "pid": 3838249,
+      "status": "ok",
+      "utc": "2026-12-08T18:23:30Z"
+     },
+     "sidecar_pid": 3838249,
+     "tag": "after-restart"
+    },
+    "retry": "06-attempt-02",
+    "retry_counts": {
+     "fallbacks": 0,
+     "forecasts": 1,
+     "share": 0.0,
+     "stop": false,
+     "threshold": 0.01
+    },
+    "sidecar_lost_reattempts": 1
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 7,
+   "name": "wrong_digest",
+   "result": {
+    "forecast": {
+     "counts": {
+      "fallbacks": 0,
+      "forecasts": 0,
+      "share": 0.0,
+      "stop": false,
+      "threshold": 0.01
+     },
+     "detail": "sidecar digest '0000000000000000000000000000000000000000000000000000000000000000' != pin 'a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e'",
+     "exception": "SidecarPinMismatch",
+     "expected": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "observed": "0000000000000000000000000000000000000000000000000000000000000000",
+     "requests": [
+      [
+       "POST",
+       "/forecast"
+      ]
+     ]
+    },
+    "health": {
+     "counts": {
+      "fallbacks": 0,
+      "forecasts": 0,
+      "share": 0.0,
+      "stop": false,
+      "threshold": 0.01
+     },
+     "detail": "the A5 health digest '0000000000000000000000000000000000000000000000000000000000000000' differs from 'a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e'",
+     "exception": "SidecarPinMismatch",
+     "expected": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+     "observed": "0000000000000000000000000000000000000000000000000000000000000000",
+     "requests": [
+      [
+       "GET",
+       "/health"
+      ]
+     ]
+    }
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 8,
+   "name": "accounting_boundary",
+   "result": {
+    "excluded_attempt": "06-attempt-01",
+    "excluded_refusal": {
+     "detail": "/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208c/06-attempt-01: D.3b needs a complete accepted attempt",
+     "exception": "AssembleStop"
+    },
+    "replays": {
+     "1": {
+      "admitted": [
+       "08-fallbacks-1"
+      ],
+      "counts": {
+       "fallbacks": 1,
+       "forecasts": 100,
+       "share": 0.01,
+       "stop": false,
+       "threshold": 0.01
+      },
+      "disposition": "PASS"
+     },
+     "2": {
+      "admitted": [
+       "08-fallbacks-2"
+      ],
+      "counts": {
+       "fallbacks": 2,
+       "forecasts": 100,
+       "share": 0.02,
+       "stop": true,
+       "threshold": 0.01
+      },
+      "disposition": {
+       "detail": "D.3b STOP: 2/100 A5/A6 forecasts used fallback (more than 1%)",
+       "exception": "AssembleStop"
+      }
+     }
+    }
+   },
+   "status": "PASS"
+  },
+  {
+   "case": 9,
+   "name": "last_health_exit",
+   "result": {
+    "cleanup": {
+     "proposer_exit": 0,
+     "proposer_pid": 3828760,
+     "sidecar_exits": [
+      {
+       "exit": 0,
+       "pid": 3831254,
+       "residency_seconds": 70.55353567097336
+      },
+      {
+       "exit": 0,
+       "pid": 3838249,
+       "residency_seconds": 33.9939873367548
+      }
+     ]
+    },
+    "counts": {
+     "fallbacks": 0,
+     "forecasts": 1,
+     "share": 0.0,
+     "stop": false,
+     "threshold": 0.01
+    },
+    "last_health": {
+     "co_tenants": {
+      "count": 0,
+      "memory_mib": []
+     },
+     "gpu_pids": [
+      3828760,
+      3838249
+     ],
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "job_id": "d3b-smoke-eng-20261208c",
+     "job_pid": 3821573,
+     "lease": "/data1/zli538/r1_locks/gpu2.lock",
+     "model": "NVIDIA RTX 6000 Ada Generation",
+     "proposer_identity": {
+      "checks": [
+       {
+        "detail": "the driver's lease path must be the manifest route lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "lease_path",
+        "observed": "/data1/zli538/r1_locks/gpu2.lock",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must have observed the manifest GPU",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "observed_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the pre-server probe must record the canonical lease",
+        "expected": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "name": "observed_lease",
+        "observed": {
+         "lease": true,
+         "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+        },
+        "ok": true
+       },
+       {
+        "detail": "the PID the driver started must be alive",
+        "expected": true,
+        "name": "server_alive",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the guard must inherit the wrapper's canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "guard_lease_fd",
+        "observed": "fd 9",
+        "ok": true
+       },
+       {
+        "detail": "the server process must hold the canonical GPU lease",
+        "expected": "/data1/zli538/r1_locks/gpu2.lock",
+        "name": "server_lease_fd",
+        "observed": 3828760,
+        "ok": true
+       },
+       {
+        "detail": "the endpoint port must be served by exactly the started server PID",
+        "expected": [
+         3828760
+        ],
+        "name": "listener_pid",
+        "observed": [
+         3828760
+        ],
+        "ok": true
+       },
+       {
+        "detail": "/props model_path must equal the manifest server argv model",
+        "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "name": "props_model",
+        "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+        "ok": true
+       },
+       {
+        "detail": "/props n_ctx must equal the manifest server argv context",
+        "expected": 32768,
+        "name": "props_n_ctx",
+        "observed": 32768,
+        "ok": true
+       },
+       {
+        "detail": "/props total_slots must equal the manifest server argv slot count",
+        "expected": 1,
+        "name": "props_slots",
+        "observed": 1,
+        "ok": true
+       },
+       {
+        "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+        "expected": 1,
+        "name": "compute_app_pid",
+        "observed": [
+         {
+          "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+          "pid": 3828760,
+          "used_memory": "21682"
+         }
+        ],
+        "ok": true
+       },
+       {
+        "detail": "the server PID must compute on the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "compute_app_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       },
+       {
+        "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+        "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "name": "lease_card_uuid",
+        "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "ok": true
+       }
+      ],
+      "expected": {
+       "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+       "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+       "n_ctx": 32768,
+       "n_slots": 1
+      },
+      "failed": null,
+      "host": "127.0.0.1",
+      "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+      "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+      "ok": true,
+      "port": 18087,
+      "reason": null,
+      "schema": "r1_d3_endpoint_check/v1",
+      "server_pid": 3828760,
+      "utc": "2026-12-08T18:23:39Z"
+     },
+     "proposer_pid": 3828760,
+     "sidecar_health": {
+      "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+      "http_status": 200,
+      "pid": 3838249,
+      "status": "ok",
+      "utc": "2026-12-08T18:23:39Z"
+     },
+     "sidecar_pid": 3838249,
+     "tag": "last-health"
+    },
+    "parity": {
+     "max_abs_error": 2.7755575615628914e-17,
+     "mode": 6,
+     "reference": [
+      0.00032280451859519266,
+      0.044478828139295976,
+      0.03388711497264017,
+      0.07143263096448461,
+      0.11965513944423603,
+      0.1551677492080255,
+      0.17145358293293372,
+      0.15755270255630313,
+      0.12631232467351633,
+      0.07489120868814826,
+      0.022885241245148246,
+      0.021960672656672734
+     ],
+     "served": [
+      0.0003228045185951927,
+      0.04447882813929598,
+      0.03388711497264018,
+      0.07143263096448463,
+      0.11965513944423604,
+      0.15516774920802553,
+      0.17145358293293375,
+      0.15755270255630316,
+      0.12631232467351636,
+      0.07489120868814828,
+      0.02288524124514825,
+      0.021960672656672738
+     ]
+    }
+   },
+   "status": "PASS"
+  }
+ ],
+ "cases_passed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "deployment_sha256": "576d88dd130f012b027e479b632d9ddbd1a01bbcd185f9a5e618b478b3c5ed26",
+ "fixture_sha256": "53f126747d29523aeadc9d42fc059db121309b6c3e20c13426b0727e0c3c97c5",
+ "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+ "job_id": "d3b-smoke-eng-20261208c",
+ "label": "ENGINEERING_ONLY",
+ "manager_usage": {
+  "charged_calls": 1,
+  "completion_tokens": 119,
+  "event": {
+   "campaign_id": "digits_mlp__s91001",
+   "event_id": "d1ba4522e3214790",
+   "event_type": "llm_call",
+   "payload": {
+    "cache_prompt": false,
+    "completion_tokens": 119,
+    "latency_ms": 4035.3120000000004,
+    "parse_failed": false,
+    "parse_ok": true,
+    "prompt_tokens": 535,
+    "reasoning_tokens": null,
+    "response_chars": 334,
+    "schema_version": "manager_proposal/v1",
+    "seed": 2512488646,
+    "transport_attempts": [
+     {
+      "attempt": 1,
+      "error_class": null,
+      "seconds": 4.035312
+     }
+    ],
+    "transport_retry_policy": "bounded_transport_retry/v1"
+   },
+   "timestamp": "2026-12-08T18:22:25Z",
+   "trial_id": "digits_mlp__s91001-trial-001"
+  },
+  "prompt_tokens": 535
+ },
+ "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+ "paper_commit": "ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3",
+ "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
+ "prompt_equality": {
+  "e1": {
+   "sha256": "2ff4674af630ce2da9aefd50305b379f1aec22763d00517f7dd76efd742b1f69",
+   "tokens": {
+    "laya-typed-decisions": 477,
+    "qwen3.5-0.8b-base": 501,
+    "qwen3.5-4b-base": 501,
+    "startlux-0.8b-instant": 501,
+    "startlux-2b-instant": 501,
+    "startlux-4b-instant": 501
+   }
+  },
+  "fresh_e2": {
+   "sha256": "e50d499c8e37a0bd82671d67ba6698f24d94a4eb863076f87a13a9ab3ae7a52b",
+   "tokens": {
+    "laya-typed-decisions": 477,
+    "qwen3.5-0.8b-base": 501,
+    "qwen3.5-4b-base": 501,
+    "startlux-0.8b-instant": 501,
+    "startlux-2b-instant": 501,
+    "startlux-4b-instant": 501
+   }
+  }
+ },
+ "published_main": "ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3",
+ "schema": "r1_d3b_same_job_smoke/v1",
+ "sidecar_processes": [
+  {
+   "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "engineering_runtime": {
+    "cuda": "12.4",
+    "modules": {
+     "huggingface_hub": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/huggingface_hub/__init__.py",
+      "version": "2.2.0"
+     },
+     "tokenizers": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/tokenizers/__init__.py",
+      "version": "0.23.3"
+     },
+     "torch": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/__init__.py",
+      "version": "2.6.0+cu124"
+     },
+     "transformers": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/transformers/__init__.py",
+      "version": "5.19.0"
+     }
+    }
+   },
+   "pid": 3831254,
+   "sidecar_runtime": {
+    "interpreter_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+    "python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+    "python_version": "3.12.10",
+    "torch": "2.6.0+cu124",
+    "transformers": "5.19.0"
+   },
+   "torch_num_threads": 16,
+   "url": "http://127.0.0.1:18088"
+  },
+  {
+   "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+   "engineering_runtime": {
+    "cuda": "12.4",
+    "modules": {
+     "huggingface_hub": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/huggingface_hub/__init__.py",
+      "version": "2.2.0"
+     },
+     "tokenizers": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/tokenizers/__init__.py",
+      "version": "0.23.3"
+     },
+     "torch": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/__init__.py",
+      "version": "2.6.0+cu124"
+     },
+     "transformers": {
+      "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/transformers/__init__.py",
+      "version": "5.19.0"
+     }
+    }
+   },
+   "pid": 3838249,
+   "sidecar_runtime": {
+    "interpreter_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+    "python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+    "python_version": "3.12.10",
+    "torch": "2.6.0+cu124",
+    "transformers": "5.19.0"
+   },
+   "torch_num_threads": 16,
+   "url": "http://127.0.0.1:18088"
+  }
+ ],
+ "sidecar_runtime": {
+  "interpreter_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+  "python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "python_version": "3.12.10",
+  "torch": "2.6.0+cu124",
+  "transformers": "5.19.0"
+ },
+ "sidecar_torch_num_threads": 16,
+ "snapshots": [
+  {
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "gpu_pids": [
+    3828760,
+    3831254
+   ],
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "job_id": "d3b-smoke-eng-20261208c",
+   "job_pid": 3821573,
+   "lease": "/data1/zli538/r1_locks/gpu2.lock",
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "proposer_identity": {
+    "checks": [
+     {
+      "detail": "the driver's lease path must be the manifest route lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "lease_path",
+      "observed": "/data1/zli538/r1_locks/gpu2.lock",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must have observed the manifest GPU",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "observed_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must record the canonical lease",
+      "expected": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "name": "observed_lease",
+      "observed": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "ok": true
+     },
+     {
+      "detail": "the PID the driver started must be alive",
+      "expected": true,
+      "name": "server_alive",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the guard must inherit the wrapper's canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "guard_lease_fd",
+      "observed": "fd 9",
+      "ok": true
+     },
+     {
+      "detail": "the server process must hold the canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "server_lease_fd",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the endpoint port must be served by exactly the started server PID",
+      "expected": [
+       3828760
+      ],
+      "name": "listener_pid",
+      "observed": [
+       3828760
+      ],
+      "ok": true
+     },
+     {
+      "detail": "/props model_path must equal the manifest server argv model",
+      "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "name": "props_model",
+      "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "ok": true
+     },
+     {
+      "detail": "/props n_ctx must equal the manifest server argv context",
+      "expected": 32768,
+      "name": "props_n_ctx",
+      "observed": 32768,
+      "ok": true
+     },
+     {
+      "detail": "/props total_slots must equal the manifest server argv slot count",
+      "expected": 1,
+      "name": "props_slots",
+      "observed": 1,
+      "ok": true
+     },
+     {
+      "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+      "expected": 1,
+      "name": "compute_app_pid",
+      "observed": [
+       {
+        "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "pid": 3828760,
+        "used_memory": "21660"
+       }
+      ],
+      "ok": true
+     },
+     {
+      "detail": "the server PID must compute on the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "compute_app_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "lease_card_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     }
+    ],
+    "expected": {
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+     "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "n_ctx": 32768,
+     "n_slots": 1
+    },
+    "failed": null,
+    "host": "127.0.0.1",
+    "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+    "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+    "ok": true,
+    "port": 18087,
+    "reason": null,
+    "schema": "r1_d3_endpoint_check/v1",
+    "server_pid": 3828760,
+    "utc": "2026-12-08T18:22:20Z"
+   },
+   "proposer_pid": 3828760,
+   "sidecar_health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "http_status": 200,
+    "pid": 3831254,
+    "status": "ok",
+    "utc": "2026-12-08T18:22:20Z"
+   },
+   "sidecar_pid": 3831254,
+   "tag": "first-health"
+  },
+  {
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "gpu_pids": [
+    3828760,
+    3831254
+   ],
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "job_id": "d3b-smoke-eng-20261208c",
+   "job_pid": 3821573,
+   "lease": "/data1/zli538/r1_locks/gpu2.lock",
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "proposer_identity": {
+    "checks": [
+     {
+      "detail": "the driver's lease path must be the manifest route lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "lease_path",
+      "observed": "/data1/zli538/r1_locks/gpu2.lock",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must have observed the manifest GPU",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "observed_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must record the canonical lease",
+      "expected": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "name": "observed_lease",
+      "observed": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "ok": true
+     },
+     {
+      "detail": "the PID the driver started must be alive",
+      "expected": true,
+      "name": "server_alive",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the guard must inherit the wrapper's canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "guard_lease_fd",
+      "observed": "fd 9",
+      "ok": true
+     },
+     {
+      "detail": "the server process must hold the canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "server_lease_fd",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the endpoint port must be served by exactly the started server PID",
+      "expected": [
+       3828760
+      ],
+      "name": "listener_pid",
+      "observed": [
+       3828760
+      ],
+      "ok": true
+     },
+     {
+      "detail": "/props model_path must equal the manifest server argv model",
+      "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "name": "props_model",
+      "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "ok": true
+     },
+     {
+      "detail": "/props n_ctx must equal the manifest server argv context",
+      "expected": 32768,
+      "name": "props_n_ctx",
+      "observed": 32768,
+      "ok": true
+     },
+     {
+      "detail": "/props total_slots must equal the manifest server argv slot count",
+      "expected": 1,
+      "name": "props_slots",
+      "observed": 1,
+      "ok": true
+     },
+     {
+      "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+      "expected": 1,
+      "name": "compute_app_pid",
+      "observed": [
+       {
+        "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "pid": 3828760,
+        "used_memory": "21682"
+       }
+      ],
+      "ok": true
+     },
+     {
+      "detail": "the server PID must compute on the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "compute_app_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "lease_card_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     }
+    ],
+    "expected": {
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+     "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "n_ctx": 32768,
+     "n_slots": 1
+    },
+    "failed": null,
+    "host": "127.0.0.1",
+    "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+    "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+    "ok": true,
+    "port": 18087,
+    "reason": null,
+    "schema": "r1_d3_endpoint_check/v1",
+    "server_pid": 3828760,
+    "utc": "2026-12-08T18:22:26Z"
+   },
+   "proposer_pid": 3828760,
+   "sidecar_health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "http_status": 200,
+    "pid": 3831254,
+    "status": "ok",
+    "utc": "2026-12-08T18:22:26Z"
+   },
+   "sidecar_pid": 3831254,
+   "tag": "after-manager"
+  },
+  {
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "gpu_pids": [
+    3828760,
+    3831254
+   ],
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "job_id": "d3b-smoke-eng-20261208c",
+   "job_pid": 3821573,
+   "lease": "/data1/zli538/r1_locks/gpu2.lock",
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "proposer_identity": {
+    "checks": [
+     {
+      "detail": "the driver's lease path must be the manifest route lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "lease_path",
+      "observed": "/data1/zli538/r1_locks/gpu2.lock",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must have observed the manifest GPU",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "observed_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must record the canonical lease",
+      "expected": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "name": "observed_lease",
+      "observed": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "ok": true
+     },
+     {
+      "detail": "the PID the driver started must be alive",
+      "expected": true,
+      "name": "server_alive",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the guard must inherit the wrapper's canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "guard_lease_fd",
+      "observed": "fd 9",
+      "ok": true
+     },
+     {
+      "detail": "the server process must hold the canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "server_lease_fd",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the endpoint port must be served by exactly the started server PID",
+      "expected": [
+       3828760
+      ],
+      "name": "listener_pid",
+      "observed": [
+       3828760
+      ],
+      "ok": true
+     },
+     {
+      "detail": "/props model_path must equal the manifest server argv model",
+      "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "name": "props_model",
+      "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "ok": true
+     },
+     {
+      "detail": "/props n_ctx must equal the manifest server argv context",
+      "expected": 32768,
+      "name": "props_n_ctx",
+      "observed": 32768,
+      "ok": true
+     },
+     {
+      "detail": "/props total_slots must equal the manifest server argv slot count",
+      "expected": 1,
+      "name": "props_slots",
+      "observed": 1,
+      "ok": true
+     },
+     {
+      "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+      "expected": 1,
+      "name": "compute_app_pid",
+      "observed": [
+       {
+        "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "pid": 3828760,
+        "used_memory": "21682"
+       }
+      ],
+      "ok": true
+     },
+     {
+      "detail": "the server PID must compute on the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "compute_app_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "lease_card_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     }
+    ],
+    "expected": {
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+     "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "n_ctx": 32768,
+     "n_slots": 1
+    },
+    "failed": null,
+    "host": "127.0.0.1",
+    "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+    "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+    "ok": true,
+    "port": 18087,
+    "reason": null,
+    "schema": "r1_d3_endpoint_check/v1",
+    "server_pid": 3828760,
+    "utc": "2026-12-08T18:23:04Z"
+   },
+   "proposer_pid": 3828760,
+   "sidecar_health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "http_status": 200,
+    "pid": 3831254,
+    "status": "ok",
+    "utc": "2026-12-08T18:23:04Z"
+   },
+   "sidecar_pid": 3831254,
+   "tag": "before-loss"
+  },
+  {
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "gpu_pids": [
+    3828760,
+    3838249
+   ],
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "job_id": "d3b-smoke-eng-20261208c",
+   "job_pid": 3821573,
+   "lease": "/data1/zli538/r1_locks/gpu2.lock",
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "proposer_identity": {
+    "checks": [
+     {
+      "detail": "the driver's lease path must be the manifest route lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "lease_path",
+      "observed": "/data1/zli538/r1_locks/gpu2.lock",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must have observed the manifest GPU",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "observed_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must record the canonical lease",
+      "expected": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "name": "observed_lease",
+      "observed": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "ok": true
+     },
+     {
+      "detail": "the PID the driver started must be alive",
+      "expected": true,
+      "name": "server_alive",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the guard must inherit the wrapper's canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "guard_lease_fd",
+      "observed": "fd 9",
+      "ok": true
+     },
+     {
+      "detail": "the server process must hold the canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "server_lease_fd",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the endpoint port must be served by exactly the started server PID",
+      "expected": [
+       3828760
+      ],
+      "name": "listener_pid",
+      "observed": [
+       3828760
+      ],
+      "ok": true
+     },
+     {
+      "detail": "/props model_path must equal the manifest server argv model",
+      "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "name": "props_model",
+      "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "ok": true
+     },
+     {
+      "detail": "/props n_ctx must equal the manifest server argv context",
+      "expected": 32768,
+      "name": "props_n_ctx",
+      "observed": 32768,
+      "ok": true
+     },
+     {
+      "detail": "/props total_slots must equal the manifest server argv slot count",
+      "expected": 1,
+      "name": "props_slots",
+      "observed": 1,
+      "ok": true
+     },
+     {
+      "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+      "expected": 1,
+      "name": "compute_app_pid",
+      "observed": [
+       {
+        "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "pid": 3828760,
+        "used_memory": "21682"
+       }
+      ],
+      "ok": true
+     },
+     {
+      "detail": "the server PID must compute on the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "compute_app_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "lease_card_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     }
+    ],
+    "expected": {
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+     "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "n_ctx": 32768,
+     "n_slots": 1
+    },
+    "failed": null,
+    "host": "127.0.0.1",
+    "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+    "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+    "ok": true,
+    "port": 18087,
+    "reason": null,
+    "schema": "r1_d3_endpoint_check/v1",
+    "server_pid": 3828760,
+    "utc": "2026-12-08T18:23:30Z"
+   },
+   "proposer_pid": 3828760,
+   "sidecar_health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "http_status": 200,
+    "pid": 3838249,
+    "status": "ok",
+    "utc": "2026-12-08T18:23:30Z"
+   },
+   "sidecar_pid": 3838249,
+   "tag": "after-restart"
+  },
+  {
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "gpu_pids": [
+    3828760,
+    3838249
+   ],
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "job_id": "d3b-smoke-eng-20261208c",
+   "job_pid": 3821573,
+   "lease": "/data1/zli538/r1_locks/gpu2.lock",
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "proposer_identity": {
+    "checks": [
+     {
+      "detail": "the driver's lease path must be the manifest route lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "lease_path",
+      "observed": "/data1/zli538/r1_locks/gpu2.lock",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must have observed the manifest GPU",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "observed_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must record the canonical lease",
+      "expected": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "name": "observed_lease",
+      "observed": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "ok": true
+     },
+     {
+      "detail": "the PID the driver started must be alive",
+      "expected": true,
+      "name": "server_alive",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the guard must inherit the wrapper's canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "guard_lease_fd",
+      "observed": "fd 9",
+      "ok": true
+     },
+     {
+      "detail": "the server process must hold the canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "server_lease_fd",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the endpoint port must be served by exactly the started server PID",
+      "expected": [
+       3828760
+      ],
+      "name": "listener_pid",
+      "observed": [
+       3828760
+      ],
+      "ok": true
+     },
+     {
+      "detail": "/props model_path must equal the manifest server argv model",
+      "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "name": "props_model",
+      "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "ok": true
+     },
+     {
+      "detail": "/props n_ctx must equal the manifest server argv context",
+      "expected": 32768,
+      "name": "props_n_ctx",
+      "observed": 32768,
+      "ok": true
+     },
+     {
+      "detail": "/props total_slots must equal the manifest server argv slot count",
+      "expected": 1,
+      "name": "props_slots",
+      "observed": 1,
+      "ok": true
+     },
+     {
+      "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+      "expected": 1,
+      "name": "compute_app_pid",
+      "observed": [
+       {
+        "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "pid": 3828760,
+        "used_memory": "21682"
+       }
+      ],
+      "ok": true
+     },
+     {
+      "detail": "the server PID must compute on the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "compute_app_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "lease_card_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     }
+    ],
+    "expected": {
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+     "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "n_ctx": 32768,
+     "n_slots": 1
+    },
+    "failed": null,
+    "host": "127.0.0.1",
+    "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+    "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+    "ok": true,
+    "port": 18087,
+    "reason": null,
+    "schema": "r1_d3_endpoint_check/v1",
+    "server_pid": 3828760,
+    "utc": "2026-12-08T18:23:37Z"
+   },
+   "proposer_pid": 3828760,
+   "sidecar_health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "http_status": 200,
+    "pid": 3838249,
+    "status": "ok",
+    "utc": "2026-12-08T18:23:37Z"
+   },
+   "sidecar_pid": 3838249,
+   "tag": "before-forecast-mismatch"
+  },
+  {
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "gpu_pids": [
+    3828760,
+    3838249
+   ],
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "job_id": "d3b-smoke-eng-20261208c",
+   "job_pid": 3821573,
+   "lease": "/data1/zli538/r1_locks/gpu2.lock",
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "proposer_identity": {
+    "checks": [
+     {
+      "detail": "the driver's lease path must be the manifest route lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "lease_path",
+      "observed": "/data1/zli538/r1_locks/gpu2.lock",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must have observed the manifest GPU",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "observed_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must record the canonical lease",
+      "expected": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "name": "observed_lease",
+      "observed": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "ok": true
+     },
+     {
+      "detail": "the PID the driver started must be alive",
+      "expected": true,
+      "name": "server_alive",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the guard must inherit the wrapper's canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "guard_lease_fd",
+      "observed": "fd 9",
+      "ok": true
+     },
+     {
+      "detail": "the server process must hold the canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "server_lease_fd",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the endpoint port must be served by exactly the started server PID",
+      "expected": [
+       3828760
+      ],
+      "name": "listener_pid",
+      "observed": [
+       3828760
+      ],
+      "ok": true
+     },
+     {
+      "detail": "/props model_path must equal the manifest server argv model",
+      "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "name": "props_model",
+      "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "ok": true
+     },
+     {
+      "detail": "/props n_ctx must equal the manifest server argv context",
+      "expected": 32768,
+      "name": "props_n_ctx",
+      "observed": 32768,
+      "ok": true
+     },
+     {
+      "detail": "/props total_slots must equal the manifest server argv slot count",
+      "expected": 1,
+      "name": "props_slots",
+      "observed": 1,
+      "ok": true
+     },
+     {
+      "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+      "expected": 1,
+      "name": "compute_app_pid",
+      "observed": [
+       {
+        "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "pid": 3828760,
+        "used_memory": "21682"
+       }
+      ],
+      "ok": true
+     },
+     {
+      "detail": "the server PID must compute on the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "compute_app_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "lease_card_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     }
+    ],
+    "expected": {
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+     "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "n_ctx": 32768,
+     "n_slots": 1
+    },
+    "failed": null,
+    "host": "127.0.0.1",
+    "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+    "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+    "ok": true,
+    "port": 18087,
+    "reason": null,
+    "schema": "r1_d3_endpoint_check/v1",
+    "server_pid": 3828760,
+    "utc": "2026-12-08T18:23:38Z"
+   },
+   "proposer_pid": 3828760,
+   "sidecar_health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "http_status": 200,
+    "pid": 3838249,
+    "status": "ok",
+    "utc": "2026-12-08T18:23:38Z"
+   },
+   "sidecar_pid": 3838249,
+   "tag": "before-last-forecast"
+  },
+  {
+   "co_tenants": {
+    "count": 0,
+    "memory_mib": []
+   },
+   "gpu_pids": [
+    3828760,
+    3838249
+   ],
+   "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+   "job_id": "d3b-smoke-eng-20261208c",
+   "job_pid": 3821573,
+   "lease": "/data1/zli538/r1_locks/gpu2.lock",
+   "model": "NVIDIA RTX 6000 Ada Generation",
+   "proposer_identity": {
+    "checks": [
+     {
+      "detail": "the driver's lease path must be the manifest route lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "lease_path",
+      "observed": "/data1/zli538/r1_locks/gpu2.lock",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must have observed the manifest GPU",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "observed_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the pre-server probe must record the canonical lease",
+      "expected": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "name": "observed_lease",
+      "observed": {
+       "lease": true,
+       "lease_path": "/data1/zli538/r1_locks/gpu2.lock"
+      },
+      "ok": true
+     },
+     {
+      "detail": "the PID the driver started must be alive",
+      "expected": true,
+      "name": "server_alive",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the guard must inherit the wrapper's canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "guard_lease_fd",
+      "observed": "fd 9",
+      "ok": true
+     },
+     {
+      "detail": "the server process must hold the canonical GPU lease",
+      "expected": "/data1/zli538/r1_locks/gpu2.lock",
+      "name": "server_lease_fd",
+      "observed": 3828760,
+      "ok": true
+     },
+     {
+      "detail": "the endpoint port must be served by exactly the started server PID",
+      "expected": [
+       3828760
+      ],
+      "name": "listener_pid",
+      "observed": [
+       3828760
+      ],
+      "ok": true
+     },
+     {
+      "detail": "/props model_path must equal the manifest server argv model",
+      "expected": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "name": "props_model",
+      "observed": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+      "ok": true
+     },
+     {
+      "detail": "/props n_ctx must equal the manifest server argv context",
+      "expected": 32768,
+      "name": "props_n_ctx",
+      "observed": 32768,
+      "ok": true
+     },
+     {
+      "detail": "/props total_slots must equal the manifest server argv slot count",
+      "expected": 1,
+      "name": "props_slots",
+      "observed": 1,
+      "ok": true
+     },
+     {
+      "detail": "nvidia-smi must list the server PID exactly once as a compute process",
+      "expected": 1,
+      "name": "compute_app_pid",
+      "observed": [
+       {
+        "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+        "pid": 3828760,
+        "used_memory": "21682"
+       }
+      ],
+      "ok": true
+     },
+     {
+      "detail": "the server PID must compute on the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "compute_app_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     },
+     {
+      "detail": "the card named by the canonical lease must be the manifest GPU UUID",
+      "expected": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "name": "lease_card_uuid",
+      "observed": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "ok": true
+     }
+    ],
+    "expected": {
+     "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+     "lease_path": "/data1/zli538/r1_locks/gpu2.lock",
+     "model_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+     "n_ctx": 32768,
+     "n_slots": 1
+    },
+    "failed": null,
+    "host": "127.0.0.1",
+    "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+    "observed_sha256": "4d2112e1d8b1daf71afb04910270b4d1c5844f703d38b5130315da88551de491",
+    "ok": true,
+    "port": 18087,
+    "reason": null,
+    "schema": "r1_d3_endpoint_check/v1",
+    "server_pid": 3828760,
+    "utc": "2026-12-08T18:23:39Z"
+   },
+   "proposer_pid": 3828760,
+   "sidecar_health": {
+    "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "http_status": 200,
+    "pid": 3838249,
+    "status": "ok",
+    "utc": "2026-12-08T18:23:39Z"
+   },
+   "sidecar_pid": 3838249,
+   "tag": "last-health"
+  }
+ ],
+ "status": "PASS",
+ "timings": {
+  "held_device_hours": 0.05130222304155015,
+  "lease_held_seconds": 184.68800294958055,
+  "proposer_residency_seconds": 109.81218623090535,
+  "sidecar_exits": [
+   {
+    "exit": 0,
+    "pid": 3831254,
+    "residency_seconds": 70.55353567097336
+   },
+   {
+    "exit": 0,
+    "pid": 3838249,
+    "residency_seconds": 33.9939873367548
+   }
+  ],
+  "synthetic_campaign": {
+   "campaign_id": "digits_mlp__s91001",
+   "kev_sidecar_gpu_seconds": 14.271035858154296,
+   "proposer_seconds": 5.223949993029237,
+   "wall_seconds": 5.2286047684028745,
+   "worker": "d3b_smoke_synthetic_worker",
+   "worker_seconds": 0.00023088697344064713
+  }
+ }
+}

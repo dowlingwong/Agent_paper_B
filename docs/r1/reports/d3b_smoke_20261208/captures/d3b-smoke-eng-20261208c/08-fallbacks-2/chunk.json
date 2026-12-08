@@ -1,0 +1,10 @@
+{
+ "arm": "A5",
+ "instances": [
+  "digits_mlp__s91001"
+ ],
+ "node": "digits_mlp",
+ "repetition": 0,
+ "stage": "b",
+ "status": "complete"
+}

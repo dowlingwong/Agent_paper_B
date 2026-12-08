@@ -1,0 +1,119 @@
+{
+ "bin_order": [
+  "no effect: the edit leaves the active configuration unchanged",
+  "standardised change z in (-inf,-3]",
+  "standardised change z in (-3,-2]",
+  "standardised change z in (-2,-1]",
+  "standardised change z in (-1,-0.5]",
+  "standardised change z in (-0.5,-0.15]",
+  "standardised change z in (-0.15,0.15]",
+  "standardised change z in (0.15,0.5]",
+  "standardised change z in (0.5,1]",
+  "standardised change z in (1,2]",
+  "standardised change z in (2,3]",
+  "standardised change z in (3,inf]"
+ ],
+ "calibration_sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551",
+ "interpreter": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+ "modules": {
+  "huggingface_hub": {
+   "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/huggingface_hub/__init__.py",
+   "version": "2.2.0"
+  },
+  "tokenizers": {
+   "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/tokenizers/__init__.py",
+   "version": "0.23.3"
+  },
+  "torch": {
+   "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/__init__.py",
+   "version": "2.6.0+cu124"
+  },
+  "transformers": {
+   "origin": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/transformers/__init__.py",
+   "version": "5.19.0"
+  }
+ },
+ "predictions": {
+  "e1": {
+   "logits": [
+    -6.91216516494751,
+    -1.7931030988693237,
+    -2.0757570266723633,
+    -1.3007667064666748,
+    -0.7646596431732178,
+    -0.49456551671028137,
+    -0.3908422291278839,
+    -0.4787135720252991,
+    -0.7083905935287476,
+    -1.251629114151001,
+    -2.4837074279785156,
+    -2.5265650749206543
+   ],
+   "probs": [
+    0.00032280451859519266,
+    0.044478828139295976,
+    0.03388711497264017,
+    0.07143263096448461,
+    0.11965513944423603,
+    0.1551677492080255,
+    0.17145358293293372,
+    0.15755270255630313,
+    0.12631232467351633,
+    0.07489120868814826,
+    0.022885241245148246,
+    0.021960672656672734
+   ]
+  },
+  "fresh_e2": {
+   "logits": [
+    -7.553251266479492,
+    -1.449039340019226,
+    -1.8379708528518677,
+    -1.4388492107391357,
+    -1.3319376707077026,
+    -1.153948187828064,
+    -1.0726104974746704,
+    -1.163846731185913,
+    -1.116320013999939,
+    -1.0412747859954834,
+    -1.86089026927948,
+    -1.781362533569336
+   ],
+   "probs": [
+    0.0002313462560864439,
+    0.08225497824969712,
+    0.0565758290780743,
+    0.083065476873909,
+    0.09206573224860362,
+    0.10926431454468634,
+    0.11815951350279665,
+    0.10822854654719005,
+    0.11329294036510099,
+    0.12177653961576965,
+    0.05534177600665888,
+    0.059743006711427
+   ]
+  }
+ },
+ "prompts": {
+  "e1": {
+   "proposal": "Edit: ALPHA: 1e-4 -> 1e-3 (file train.py)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 0; same edit before: 0; reverses the last edit of this key: no",
+   "state": "Node: digits_mlp (mlp family; 1797 rows, 64 features, 10 classes, minority share 0.100)\nMetric: val_score (higher is better); noise level sigma_node = 0.00661332\nMemory: append_only_summary\nBudget: trial 3; worker runs used 2 of 20\nIncumbent configuration (active keys): ALPHA=0.0001, BATCH_SIZE=64, HIDDEN_UNITS=64, LEARNING_RATE_INIT=0.001, MAX_ITER=80\nIncumbent metric: 0.93; recorded gain since the first valid trial: z = +4.54\nHistory (oldest first):\nt1: HIDDEN_UNITS 32 -> 64; no valid metric\nt2: MAX_ITER 40 -> 80; kept, z +4.54"
+  },
+  "fresh_e2": {
+   "proposal": "Edit: ALPHA: 1e-4 -> 1e-2 (file train.py)\nEdited key is active for this node's model; numeric key\nActive configuration equals the incumbent: no; evaluated before in this campaign: no\nTimes this key was edited before: 0; same edit before: 0; reverses the last edit of this key: no",
+   "state": "Node: digits_mlp (mlp family; 1797 rows, 64 features, 10 classes, minority share 0.100)\nMetric: val_score (higher is better); noise level sigma_node = 0.00661332\nMemory: append_only_summary\nBudget: trial 3; worker runs used 2 of 20\nIncumbent configuration (active keys): ALPHA=0.0001, BATCH_SIZE=64, HIDDEN_UNITS=64, LEARNING_RATE_INIT=0.001, MAX_ITER=80\nIncumbent metric: 0.93; recorded gain since the first valid trial: z = +4.54\nHistory (oldest first):\nt1: HIDDEN_UNITS 32 -> 64; no valid metric\nt2: MAX_ITER 40 -> 80; kept, z +4.54"
+  }
+ },
+ "resolved_interpreter": "/data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12",
+ "runtime": {
+  "interpreter_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+  "python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "python_version": "3.12.10",
+  "torch": "2.6.0+cu124",
+  "transformers": "5.19.0"
+ },
+ "sidecar_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+ "temperature": 1.0392511862253513,
+ "torch_cuda": "12.4"
+}

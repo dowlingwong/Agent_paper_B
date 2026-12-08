@@ -1,0 +1,7 @@
+{
+ "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+ "label": "ENGINEERING_ONLY",
+ "retry_of": "06-attempt-01",
+ "stage": "b",
+ "status": "complete"
+}

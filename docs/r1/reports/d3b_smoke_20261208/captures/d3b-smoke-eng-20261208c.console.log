@@ -1,0 +1,9 @@
+SMOKE_LAUNCH_START 2026-12-08T18:20:35Z host=ucrtasl user=zli538 attempt=c
+ORIGIN_MAIN=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 CODE=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+Using Python 3.11.12 environment at: /data1/zli538/paperb_d3a_20261129/venv
+Using Python 3.12.10 environment at: /data1/zli538/paperb_p4_20261127/venv
+2026-12-08T10:22:25 [INFO] httpx2: HTTP Request: POST http://127.0.0.1:18087/v1/chat/completions "HTTP/1.1 200 OK"
+PASS d3b-smoke-eng-20261208c 3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac
+SMOKE_EXIT=0
+SMOKE_END 2026-12-08T18:23:42Z
