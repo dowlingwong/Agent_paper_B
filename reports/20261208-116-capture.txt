@@ -1,0 +1,82 @@
+# Compute 20261208-116 — read-only state capture
+# All times UTC, 2026-12-08. No job was submitted; no GPU/CPU process was started.
+
+## Repository tips (fetched 20:33Z)
+origin/main                 0623a71242e922d70bb46e4cb5ca4732a91c4f00
+origin/coord/coordinator    d118c3d9c  coord: D.3b launch signature item to the author
+origin/coord/compute        1adafe1e2  report 115
+origin/local-20261208-06-d3b-launch-note-final  37c91fcc5
+
+## Unsigned D.3b launch note on main
+path: docs/r1/authorizations/d3b_20261208.md
+sha256: 60940b1f9eb9636074f9f2b54ebddc2811709377311a27650f2e0f6be583e6b5
+line 11: approved: false
+line 12: signed_by: <pending author signature>
+PLAN rows matching R1-D3B-LAUNCH / d3b-prod-20261208-a: none
+PLAN §10 dated sections on main: (a) 1921, (b) 1931, (c) 1939; no (d) launch row.
+
+## Journal ($PAPERB_COMPUTE_STATE/round.json)
+round edb574fd1c2f404ebf6df30f72911751
+intents: 278
+last: task=compute/20261208-01 host=Ada kind=tmux key=d3b-smoke-eng-20261208c
+      status=submitted time=2026-12-08T18:20:27+00:00
+      remote_id: tmux:d3b-smoke-eng-20261208c pane_pid 3821536;
+      card 2 GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154;
+      run dir /data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208c;
+      code ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+
+## Ada (ucrtasl, ssh ada_server) 20:35:13Z
+tmux: perm (7 Dec), perm2 (8 Dec) — foreign; no d3b/Compute session
+GPU index/uuid/used:
+  0 GPU-9be33fd1-8eeb-497d-772a-87362d6720be    5 MiB / 49140 MiB
+  1 GPU-aa340032-6f94-9783-8f3d-50a15da47a6f    5 MiB
+  2 GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154    5 MiB
+  3 GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94    5 MiB
+  4 GPU-379470db-a02e-893a-57a0-71b119173890 3069 MiB (foreign, 3050 MiB; not touched)
+  5 GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d    5 MiB
+  6 GPU-3b36edea-1a09-a37e-aa42-8277c7319e77    5 MiB
+  7 GPU-3719bd35-06de-4674-7c7a-e56136fed589    5 MiB
+d3b roots: paperb_d3b_a5_b_prelaunch_20261208, paperb_d3b_dev_replay_20261208,
+  paperb_d3b_env_receipt_20261208, paperb_d3b_smoke_20261208,
+  paperb_d3b_stageb_20261208. No d3b-prod-* root.
+stale lock: /data1/zli538/paperb_p4_20261127/gpu2.lock, size 0, mtime 26 Nov 17:47,
+  no compute process on card 2. Not removed (no authority; nothing is deleted).
+load average: 17.36 26.71 24.99 (foreign load).
+
+## Staged tree on Ada (read-only)
+root: /data1/zli538/paperb_arms_frozen_20261208
+run from artefacts/ with manifests in ../staging-20261208a/
+STATIC.sha256:        40 lines, sha256 95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116
+STAGE_SHA256SUMS:    203 lines, sha256 6d1fc09314a78de7ac84a342a260e87c0b686232c7c39f0d4e82ab4bc237d42a
+sha256sum -c --strict STATIC.sha256       -> all OK, rc 0
+sha256sum -c --strict STAGE_SHA256SUMS    -> all OK, rc 0
+
+## Smoke receipt on Ada
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208c/receipt.json
+sha256 3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac
+status PASS, cases_passed [1..9]
+no d3b tmux session.
+
+## deepthought 20:35:03Z
+tmux: no server running
+free: 503 GiB total, 23 used, 472 available
+load: 0.85 0.95 0.99
+condor_q -all: only JobStatus 5 Owner dwong (760193.0, Paper A, held; not ours)
+condor slots: 441
+Unclaimed GPU slots advertised (read-only; no request edited, none submitted):
+  slot1@deepthought                   4 GPU UUIDs (TITAN X class host)
+  slot1@deepthought2                  2 GPU UUIDs (L40S class host)
+  slot1@g3526.nemo.privat             4 x NVIDIA L40S
+  slot1@g4401.nemo.privat             1 x NVIDIA H200
+  slot1@g4402.nemo.privat             1 x NVIDIA H200
+  slot1@g4402.nemo.privat             1 x NVIDIA H200
+  (g4401 4-GPU parent slot1@nemo2_gpu-4b24f05ee8 is Unclaimed; its two child slots are Claimed.)
+No current card binds a batch GPU; D.3b is Ada-bound by its note.
+
+## TASL-2 20:35:57Z
+hostname TASL-2; tmux: no server; nvidia-smi compute apps: none;
+load 0.28 0.23 0.19.
+
+## TASL-7 20:35:17Z
+hostname TASL-7; tmux: no server; nvidia-smi compute apps: none;
+load 0.02 0.03 0.00.
