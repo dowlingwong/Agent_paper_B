@@ -1,0 +1,26 @@
+# Compute 20261208-105 capture (read-only; UTC)
+
+generated: 2026-12-08T14:38:16Z
+
+## tips
+main-at-start: b322b6f9a0ca0c0202450c617aa7b162d13fddb2
+main-after-15:37: c67cbd9dde1fb22af15564544f86ff143c65e0f8
+coord-at-start: 463d75b2ee3ba6c432d3e1b50fd432d9378c1205
+coord-after-15:37: 6ec8881d6457750b1b5950a06510f15eb917a40a
+compute: 50ee5ee924e2b12f794928d7e251c431a8d976b3
+deliverable: 51c3566d089de52c5f2ad170fd8434eca76e6830
+
+## host receipt summary
+verdict: PASS {'all_pass': True, 'failed_arms': [], 'n_arms': 13, 'n_fail': 0, 'n_pass': 13}
+host: ucrtasl zli538 generated 2026-12-08T14:36:17Z
+run_root: /data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-b
+run_root_status: absent: FileNotFoundError(2, 'No such file or directory')
+driver_scratch_status: RUNNING 2026-12-08T13:19:28Z
+gpu_state: {'compute_apps': [], 'gpus': ['0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %', '1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %', '2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %', '3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %', '4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %', '5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %', '6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %', '7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %']}
+
+## ad-hoc host reads
+Ada: ucrtasl 2026-12-08T14:33Z cards 0-7 5 MiB / 0 %, no compute apps
+TASL-2 2026-12-08T14:37:53Z 353 MiB / 0 %, load 0.17
+TASL-7 2026-12-08T14:37:13Z 45 MiB / 0 %, load 0.99
+deepthought 2026-12-08T15:33Z load 1.19, 471 GiB available, 760193.0 held
+pool: NEMO2 g3526/g4401/g4402 Unclaimed Start=false; deepthought/deepthought2 Owner
