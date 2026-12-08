@@ -83,7 +83,10 @@ inside the reviewed entry (`read_authority`, `verify_receipts`).
   `STOP.json` code 90 at 22:14:32Z and sealed the root
   `78f79fbeed6387bd9a75fe570a77c381dfd63bd2e66aadbf38d2d2b81de6bc73`.
   Full analysis: `captures/attempt-02/CHUNK-02-STOP_20261208.md`.
-- The run is stopped at 2 of 14 chunks. Total held across attempts:
+- Chunk-by-chunk counts and the stop are in `CHUNK_LOG.md`; the
+  once-per-chunk summary is under `captures/attempt-02/chunks/`.
+- The run is stopped at 2 of 14 chunks (chunk 02 must be re-attempted).
+  Total held across attempts:
   0.616072 h (attempt 01 0.0203 + attempt 02 0.595772). The signed
   45-hour threshold is reported at a total of 45.000000 h, i.e. when an
   attempt-03 total reaches 44.383928 h.

@@ -23,6 +23,7 @@ bb7bd019de00604a78d5e27a2f9b3d84c3baf13895ec4f2901b7aad7741a097f  ./captures/att
 59fed61123c6aea941a25c76ffc8f53ac93ae86ac96fed678326442424acd757  ./captures/attempt-01/STOP.json
 78579c33efce6de2a133f9b81c65e11c164c064f90015143ac9d81b30a7934a5  ./captures/attempt-02/attempt-02-vs-attempt-03.diff
 5417602f04d37519ece20782ae04d563f569c51a1d85797fe9a9397e043b2f29  ./captures/attempt-02/CHUNK-02-STOP_20261208.md
+d3020ccce73942313682f61155e590400d61a06d0c42168a4f52c2c9406dcb5e  ./captures/attempt-02/chunks/01-A3-digits_mlp-summary.json
 534360ac85fadc98f305b4a3413369ba62dcc52410369c70c0721f37ba8725b3  ./captures/attempt-02/driver.log
 f7e14207184311a945ed34f58f4883d2976bae276801bdb0e832db6ea8635f86  ./captures/attempt-02/logs/01-A3-digits_mlp.log
 49f4f6cc1e6afb3805b45b07b4d89d971295b03f5888fa2c969b4fce5ec608e5  ./captures/attempt-02/logs/02-A5-digits_mlp.log
@@ -50,6 +51,7 @@ c9431a6cdfb083a2cc94e785f30c30566f540dfad0ce10ecdb56ea57c4055016  ./captures/att
 eb0cb3b534f329eac21f64814d53fee3cdc9dd463c105b71fc3af39b2fcdd6eb  ./captures/scripts/make_launch.py
 4e407b08f291e550f32359dd51f41cb2db4ad036f2d39439848217333e1c83c0  ./captures/scripts/preflight_authority.py
 5a88a6705e58ec0e7e7f1dcf973707429f11de24c45274733e8624f7533dce2e  ./captures/scripts/run_d3b_prod_20261208a.sh
-eda15e4ffbda88f314e794f940d8ea52bc06a91acfe960ff5e4c3a6be97f6637  ./README.md
+a3cde2cd82452d4790ade6c1ec482dd589611a010c789f1fcf592609a03d33f6  ./CHUNK_LOG.md
+bbe1a2f69c09bb2120fe70d3b4cb4311af973a8b9e001edb4b180f21b64427d9  ./README.md
 b797b2d35cac9cc04a3262ca6f74f08022b264d14f8ed8efc517d778acbe9ba5  ./RECORD_FIXES_R1_R5_20261208.md
 6cd54a5445fd408b0fd79959026689b1213d0c0c611aee0a63a68153fe622108  ./SHA256SUMS.launch-117
