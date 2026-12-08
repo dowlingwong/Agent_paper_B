@@ -169,3 +169,13 @@ only, no data collection") and R1-PAPERC-SCOPE-DIRECTIONS; it would need its own
 - Recommended — Proposed reply (NOT yet given by the author): `Paper C Q2 真实分叉测试：先在计划里标为"待作者决定、需单独签字阶段"，D.3b 之后再议`
 - Alternative — Proposed reply (NOT yet given by the author): `Paper C Q2 真实分叉测试：按 PR 计划准备设计包，送审后我签单独阶段`
 - **Closed 8 Dec 22:10** — author: "签 D.3b 启动：按审阅包启动 d3b-prod-20261208-a（252 个 campaign，code ee80538c），确认 45 卡时报告阈值；本签名同时授权 deepthought 终端审计、G7 汇总和一次冻结分析，审计代码审过后由协调者发布 R1-D3B-TERMINAL-AUDIT + 推 main" → R1-D3B-LAUNCH, note 3410b8dd, main 32ab2707.
+
+### D.3b chunk 01 (attempt 02) — how to classify the failed worker runs (9 Dec; D.3b is on HOLD)
+All 360 chunk-01 worker runs failed (`ModuleNotFoundError: numpy._core._multiarray_umath`): the launch wrapper did not set PATH, so workers
+ran `/usr/bin/python3` (3.10) instead of the campaign venv (3.11.12). Host/launcher cause; no signed code changed; the "complete" summaries
+were budget exhaustion. rev 7 §3.1: host-caused losses are infrastructure failures (never an outcome or STOP; the whole chunk is re-attempted
+in a fresh attempt directory; nothing of the lost attempt counts). rev 7 §10 / note: a worker runtime error outside the two admitted
+classes, or pooled worker failures above 18.53 %, is a STOP. Wrapper fixes W1–W6 are prepared and in independent recheck (incl. one real
+worker run before launch).
+- Recommended — Proposed reply (NOT yet given by the author): `D.3b chunk 01：按 rev 7 §3.1 认定为主机环境故障（PATH 未设），整块作废不计入任何表格，修好启动脚本并复核、真实 worker 验证通过后从 chunk 01 用新 attempt 重跑`
+- Alternative — Proposed reply (NOT yet given by the author): `D.3b chunk 01：按 rev 7 §10 认定为 STOP，D.3b 停止，等我另行决定`
