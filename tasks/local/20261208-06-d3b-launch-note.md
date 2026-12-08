@@ -15,3 +15,6 @@ Prepare now, filling everything except the smoke receipt and the measured capaci
 - The exact PLAN §10 row text `R1-D3B-LAUNCH` the gate requires (note path + sha256 + paper commit), and draft dated-heading prose.
 - A capacity section with placeholders for the smoke's measured per-campaign wall / proposer / worker / Kev sidecar GPU time.
 No code change unless the gate format requires it (then route for review). The coordinator routes the review.
+
+## Launch-commit review merged (8 Dec 18:50)
+`docs/r1/reviews/D3B_LAUNCH_COMMIT_REVIEW_20261208.md` (sha256 `1a0a77029ddfb99529402b071d1b465c4f792c2888a93790bdc4d7f087c92389`; `Code-Commit: e00be061…`, `Verdict: ACCEPTED`) is on main. Use it as the note's `review_path` / `review_sha256` with `paper_commit` e00be06169abf36a9e6d8cf181ab4f38991b3b45.

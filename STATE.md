@@ -755,3 +755,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **18:25:** merged the official smoke driver + review + staging → main `e00be061` (suite same IDs). Compute told to run pre-checks + the official smoke at CODE_COMMIT e00be061.
 
 **18:35:** Compute running the official smoke at e00be061. In parallel: Claude launch-commit review of e00be061 (gate needs a review naming the exact paper commit — m7) and Local drafts the D.3b launch note (local/20261208-06; smoke receipt + capacity placeholders).
+
+**18:50:** merged the D.3b launch-commit review (ACCEPTED @ e00be061; review sha256 1a0a7702; gate lookup simulated PASS) → main. Local's note draft binds it. Waiting: official smoke result.
