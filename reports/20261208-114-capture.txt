@@ -1,0 +1,64 @@
+# Compute report 114 capture — erratum m1/m2 — 2026-12-08T19:27:45Z
+base_main=f376e2f2ec0229678d25a1c468168fd488818a8b
+queue=e1d113b73e174e8ad84fad237ff55825dea42174
+deliverable=2d972c738568d7adc70c5db22610d20bdfdfce91
+
+--- fresh clone of the pushed branch ---
+clone=/tmp/verify-erratum-85766
+clone_head=2d972c738568d7adc70c5db22610d20bdfdfce91
+origin=https://github.com/dowlingwong/Agent_paper_B.git
+
+--- outer manifest ---
+outer_rc=0
+outer_ok=97/      97
+
+--- captures manifest ---
+captures_rc=0
+captures_ok=115/     115
+
+--- inner preflight manifest (m1) ---
+inner_rc=0
+inner_ok=17/      17
+
+--- key hashes ---
+cfcc2a970ba48bd2ac6987c56aef23c8f9fda5fe5bac6ae09e365e635113b828  RECORD_ATTEMPT_C_PASS_20261208.md
+91fa8ba4a1f20602cdc82554a04b33d41f532d850a50c5cb743b286432a3277d  SHA256SUMS
+38908fa1ded26dc388e1c9fe23ca20f6e8a63ed9852c0b30c52c3a9b84744c34  captures/SHA256SUMS.captures
+8fe6515c8a09aec65886de756025732f0c1e1bd887620db3093bac88cdc3fa3b  captures/preflight-20261208c/SHA256SUMS
+bfca3cb2896dcae9b47f4b513db717b5d45650d7673c2d911e2c4b6f903fd25a  captures/preflight-20261208c/static.out
+8d50c629b22ae8221c48d9c23c60b10850c97a5ce94d91576e4af917d77be23e  captures/preflight-20261208c/static.err
+f2310a93177f70fa562a20995deae8448ef934dafae08b5a1b1600142620c378  captures/preflight_20261208c.sh
+
+--- restored bytes equal the inner-manifest originals ---
+static.out original in inner manifest: bfca3cb2896dcae9b47f4b513db717b5d45650d7673c2d911e2c4b6f903fd25a
+static.err original in inner manifest: 8d50c629b22ae8221c48d9c23c60b10850c97a5ce94d91576e4af917d77be23e
+static.rc (unchanged wrapper rc): STATIC_RC=1
+
+--- wrapper static step (cause of rc 1) ---
+19:( cd /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a && sha256sum --check --strict STATIC.sha256 ) >"$P/static.out" 2>"$P/static.err"; echo "STATIC_RC=$?" >"$P/static.rc"
+
+--- live host state (read-only) ---
+ada_utc=2026-12-08T19:28:06Z host=ucrtasl user=zli538
+ada_tmux:
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+ada_compute_apps:
+23950, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2431 MiB
+ada_locks:
+/data1/zli538/r1_locks/gpu0.lock content=[]
+/data1/zli538/r1_locks/gpu1.lock content=[]
+/data1/zli538/r1_locks/gpu2.lock content=[]
+/data1/zli538/r1_locks/gpu3.lock content=[]
+/data1/zli538/r1_locks/cpus-64-79.lock content=[]
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought_utc=2026-12-08T19:27:55Z host=deepthought
+ 20:27:55 up 111 days, 13:47,  1 user,  load average: 0.79, 0.89, 0.90
+              total        used        free      shared  buff/cache   available
+Mem:            503          24         396           3          82         471
+0, 0 MiB, 12288 MiB, 0 %
+1, 0 MiB, 12288 MiB, 0 %
+2, 0 MiB, 12288 MiB, 0 %
+3, 0 MiB, 12288 MiB, 1 %
+
+         Total   659     1     598        58       0          0      2        0      0
