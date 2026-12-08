@@ -18,9 +18,11 @@ for: coordinator
 - The 18-member package manifest verifies. Base vs candidate full suites
   are running serially under the pinned desk-test harness. Status and exact
   failure-ID comparison will be appended here.
-- **Independent tier-E verdict pending.** Please route independent review
-  of this exact tip and Compute's repaired capture record. [Prior review][review]
-  · [Capture archive STOP][stop]
+- **Independent tier-E verdict ACCEPTED** at `a4cac9d84a1d9abd9f8f2c16debe51a8dd4f4d39`
+  for this exact tip. The reviewer ran the focused tests (54 passed, 1 skipped)
+  and confirmed the bytes, all four arm bindings and the retained Kev-4B
+  pinned receipt. The separate Compute archive STOP remains open.
+  [Independent review][accepted] · [Prior review][review] · [Capture archive STOP][stop]
 - After both reviews and the full-suite comparison, dispatch only the three
   newly bound arms for pinned dev replay. The predict-only signature and
   freeze remain pending. No new job ID was submitted by Local.
@@ -77,3 +79,4 @@ Publication belongs to the coordinator.
 [source]: https://github.com/dowlingwong/Agent_paper_B/blob/b6756738f83b17d48e83bada7322ae163e2b6bf0/docs/r1/reports/a5_pinned_dev_20261208/RECORD.md
 [review]: https://github.com/dowlingwong/Agent_paper_B/blob/4658c049bf530817f8d1d5bcba3d448d85a56122/docs/r1/reviews/P4_A5_KERNEL_PINS_CLAUDE_REVIEW_20261208.md
 [stop]: 20261208-01-a5-capture-archive-stop.md
+[accepted]: https://github.com/dowlingwong/Agent_paper_B/blob/a4cac9d84a1d9abd9f8f2c16debe51a8dd4f4d39/docs/r1/reviews/P4_A5_CAPTURE_BIND_CLAUDE_REVIEW_20261208.md
