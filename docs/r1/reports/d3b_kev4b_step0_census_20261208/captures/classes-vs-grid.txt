@@ -1,0 +1,142 @@
+== kev-4b: n_cells=18 n_distinct_step0=2 ==
+  class 1 (n=10)
+    pooled/kev-4b-lr0.0001-s0/attempt-02
+    pooled/kev-4b-lr0.0001-s1/attempt-02
+    pooled/kev-4b-lr0.0001-s2/attempt-01
+    pooled/kev-4b-lr3e-05-s0/attempt-02
+    pooled/kev-4b-lr3e-05-s1/attempt-02
+    pooled/kev-4b-lr3e-05-s2/attempt-02
+    sweep2_only/kev-4b-lr0.0001-s0/attempt-01
+    sweep2_only/kev-4b-lr0.0001-s2/attempt-01
+    sweep2_only/kev-4b-lr1e-05-s0/attempt-01
+    sweep2_only/kev-4b-lr3e-05-s0/attempt-01
+  class 2 (n=8)
+    pooled/kev-4b-lr1e-05-s0/attempt-01
+    pooled/kev-4b-lr1e-05-s1/attempt-02
+    pooled/kev-4b-lr1e-05-s2/attempt-02
+    sweep2_only/kev-4b-lr0.0001-s1/attempt-01
+    sweep2_only/kev-4b-lr1e-05-s1/attempt-01
+    sweep2_only/kev-4b-lr1e-05-s2/attempt-01
+    sweep2_only/kev-4b-lr3e-05-s1/attempt-01
+    sweep2_only/kev-4b-lr3e-05-s2/attempt-01
+  max_minus_min (spread only):
+    val_ece_all_bins 1.8926851136774614e-06
+    val_ece_top1 8.659181247816505e-06
+    val_mean_label_sd 0.0
+    val_mean_pred_sd 8.354025665324727e-05
+    val_nll 2.9802322387695312e-05
+    val_rps 3.577377352806388e-06
+    val_width_ratio 0.00017279164079919695
+
+== kev-0.8b: n_cells=18 n_distinct_step0=3 ==
+  class 1 (n=15)
+    pooled/kev-0.8b-lr0.0001-s1/attempt-01
+    pooled/kev-0.8b-lr0.0001-s2/attempt-01
+    pooled/kev-0.8b-lr1e-05-s0/attempt-01
+    pooled/kev-0.8b-lr1e-05-s1/attempt-01
+    pooled/kev-0.8b-lr1e-05-s2/attempt-01
+    pooled/kev-0.8b-lr3e-05-s0/attempt-01
+    pooled/kev-0.8b-lr3e-05-s1/attempt-01
+    pooled/kev-0.8b-lr3e-05-s2/attempt-01
+    sweep2_only/kev-0.8b-lr0.0001-s0/attempt-01
+    sweep2_only/kev-0.8b-lr0.0001-s2/attempt-01
+    sweep2_only/kev-0.8b-lr1e-05-s0/attempt-01
+    sweep2_only/kev-0.8b-lr1e-05-s2/attempt-01
+    sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01
+    sweep2_only/kev-0.8b-lr3e-05-s1/attempt-01
+    sweep2_only/kev-0.8b-lr3e-05-s2/attempt-01
+  class 2 (n=2)
+    sweep2_only/kev-0.8b-lr0.0001-s1/attempt-01
+    sweep2_only/kev-0.8b-lr1e-05-s1/attempt-01
+  class 3 (n=1)
+    pooled/kev-0.8b-lr0.0001-s0/attempt-01
+  max_minus_min (spread only):
+    val_ece_all_bins 7.826729079742079e-05
+    val_ece_top1 0.0010072773507132093
+    val_mean_label_sd 0.0
+    val_mean_pred_sd 0.0011619505362381322
+    val_nll 0.0001652240753173828
+    val_rps 1.4159832080647139e-05
+    val_width_ratio 0.0024033364000466406
+
+== qwen3.5-4b-base: n_cells=18 n_distinct_step0=5 ==
+  class 1 (n=6)
+    pooled/qwen3.5-4b-base-lr0.0001-s1/attempt-01
+    pooled/qwen3.5-4b-base-lr1e-05-s1/attempt-01
+    pooled/qwen3.5-4b-base-lr3e-05-s1/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr0.0001-s1/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr1e-05-s1/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr3e-05-s1/attempt-01
+  class 2 (n=5)
+    pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01
+    pooled/qwen3.5-4b-base-lr1e-05-s0/attempt-01
+    pooled/qwen3.5-4b-base-lr3e-05-s0/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr0.0001-s0/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr1e-05-s0/attempt-01
+  class 3 (n=5)
+    pooled/qwen3.5-4b-base-lr0.0001-s2/attempt-01
+    pooled/qwen3.5-4b-base-lr1e-05-s2/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr0.0001-s2/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr1e-05-s2/attempt-01
+    sweep2_only/qwen3.5-4b-base-lr3e-05-s2/attempt-01
+  class 4 (n=1)
+    pooled/qwen3.5-4b-base-lr3e-05-s2/attempt-01
+  class 5 (n=1)
+    sweep2_only/qwen3.5-4b-base-lr3e-05-s0/attempt-01
+  max_minus_min (spread only):
+    val_ece_all_bins 0.01660736813640889
+    val_ece_top1 0.02755792392518172
+    val_mean_label_sd 0.0
+    val_mean_pred_sd 0.23001471928488693
+    val_nll 0.09985685348510742
+    val_rps 0.00492819713395045
+    val_width_ratio 0.47575411359037556
+
+== qwen3.5-0.8b-base: n_cells=18 n_distinct_step0=3 ==
+  class 1 (n=6)
+    pooled/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01
+    pooled/qwen3.5-0.8b-base-lr1e-05-s0/attempt-01
+    pooled/qwen3.5-0.8b-base-lr3e-05-s0/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr1e-05-s0/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr3e-05-s0/attempt-01
+  class 2 (n=6)
+    pooled/qwen3.5-0.8b-base-lr0.0001-s1/attempt-01
+    pooled/qwen3.5-0.8b-base-lr1e-05-s1/attempt-01
+    pooled/qwen3.5-0.8b-base-lr3e-05-s1/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr0.0001-s1/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr1e-05-s1/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr3e-05-s1/attempt-01
+  class 3 (n=6)
+    pooled/qwen3.5-0.8b-base-lr0.0001-s2/attempt-01
+    pooled/qwen3.5-0.8b-base-lr1e-05-s2/attempt-01
+    pooled/qwen3.5-0.8b-base-lr3e-05-s2/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr0.0001-s2/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr1e-05-s2/attempt-01
+    sweep2_only/qwen3.5-0.8b-base-lr3e-05-s2/attempt-01
+  max_minus_min (spread only):
+    val_ece_all_bins 0.012534013087672574
+    val_ece_top1 0.14158762142395234
+    val_mean_label_sd 0.0
+    val_mean_pred_sd 0.40626855023304964
+    val_nll 0.12340664863586426
+    val_rps 0.012175376517575956
+    val_width_ratio 0.8403111531152838
+
+== Kev-4B class membership against grid (card, start, attempt, variant, lr, seed, published_main) ==
+class 1 (n=10)
+  gpu_uuid: {'GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d': 1, 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77': 1, 'GPU-3719bd35-06de-4674-7c7a-e56136fed589': 2, 'GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154': 1, 'GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94': 1, 'GPU-379470db-a02e-893a-57a0-71b119173890': 2, 'GPU-aa340032-6f94-9783-8f3d-50a15da47a6f': 2}
+  start_utc: {'2026-12-07T02:21:29Z': 5, '2026-12-07T02:21:30Z': 1, '2026-12-07T03:37:25Z': 1, '2026-12-07T04:27:58Z': 1, '2026-12-07T03:40:07Z': 1, '2026-12-07T03:57:09Z': 1}
+  attempt: {'attempt-02': 5, 'attempt-01': 5}
+  variant: {'pooled': 6, 'sweep2_only': 4}
+  lr: {'0.0001': 5, '3e-05': 4, '1e-05': 1}
+  seed: {0: 5, 1: 2, 2: 3}
+  published_main: {'19c40f6b4683b1025297370fbf7783cb3eb5621a': 10}
+class 2 (n=8)
+  gpu_uuid: {'GPU-9be33fd1-8eeb-497d-772a-87362d6720be': 3, 'GPU-aa340032-6f94-9783-8f3d-50a15da47a6f': 1, 'GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154': 1, 'GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94': 1, 'GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d': 1, 'GPU-3b36edea-1a09-a37e-aa42-8277c7319e77': 1}
+  start_utc: {'2026-12-06T23:42:25Z': 1, '2026-12-07T02:21:29Z': 2, '2026-12-07T03:39:31Z': 1, '2026-12-07T03:01:02Z': 1, '2026-12-07T03:15:05Z': 1, '2026-12-07T03:01:27Z': 1, '2026-12-07T03:43:51Z': 1}
+  attempt: {'attempt-01': 6, 'attempt-02': 2}
+  variant: {'pooled': 3, 'sweep2_only': 5}
+  lr: {'1e-05': 5, '0.0001': 1, '3e-05': 2}
+  seed: {0: 1, 1: 4, 2: 3}
+  published_main: {'bb65b23dffac512a2103af6a27e686eb18ac4816': 1, '19c40f6b4683b1025297370fbf7783cb3eb5621a': 7}

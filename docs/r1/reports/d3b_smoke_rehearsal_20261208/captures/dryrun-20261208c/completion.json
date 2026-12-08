@@ -1,0 +1,14 @@
+{
+ "content": "ok",
+ "finish_reason": "stop",
+ "model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+ "usage": {
+  "completion_tokens": 2,
+  "prompt_tokens": 20,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 22
+ },
+ "wall_s": 0.24230860732495785
+}

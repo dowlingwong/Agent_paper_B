@@ -1,0 +1,14 @@
+{
+ "base": "fake-base@0",
+ "files": {
+  "adapter": {
+   "path": "A5_adapter.fixture",
+   "sha256": "8183ef4f52945761582d47f60a08740d7440c5584cddd82ee776a7c9333486e7"
+  },
+  "head": {
+   "path": "A5_head.fixture",
+   "sha256": "89b8b6521623eb31c50f4e2a419e76f1ab19582cd3fb5afd5086d6f3924d8b7b"
+  }
+ },
+ "name": "A5"
+}

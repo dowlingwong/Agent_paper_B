@@ -1,0 +1,1 @@
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 2305632, /data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server, 21710 MiB

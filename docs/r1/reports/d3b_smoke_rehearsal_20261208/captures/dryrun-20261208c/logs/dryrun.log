@@ -1,0 +1,58 @@
+DRYRUNC_START 2026-12-08T02:35:22Z host=ucrtasl user=zli538
+LEASE_OK holder=3346459
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %, 545.23.08
+CUDA_VISIBLE_DEVICES=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+SERVER_START 2026-12-08T02:35:22Z
+SERVER_PID=3346503
+SERVER_HEALTH_OK 2026-12-08T02:35:28Z
+7, 21673 MiB
+ISOLATION_OK after-load server_pid=3346503 on_leased=1 env=GPU-3719bd35-06de-4674-7c7a-e56136fed589 rows=1
+SIDECAR_START 2026-12-08T02:35:28Z
+{"digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f", "status": "ok", "version": "A5/c3_sidecar/v1/fake-base@0"}
+SIDECAR_HEALTH_OK 2026-12-08T02:35:30Z
+COMPLETION_START 2026-12-08T02:35:30Z
+{"content": "ok", "finish_reason": "stop", "model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf", "usage": {"completion_tokens": 2, "prompt_tokens": 20, "prompt_tokens_details": {"cached_tokens": 0}, "total_tokens": 22}, "wall_s": 0.24230860732495785}
+{
+ "content": "ok",
+ "finish_reason": "stop",
+ "model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+ "usage": {
+  "completion_tokens": 2,
+  "prompt_tokens": 20,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "total_tokens": 22
+ },
+ "wall_s": 0.24230860732495785
+}
+COMPLETION_DONE 2026-12-08T02:35:30Z
+7, 21681 MiB, 0 %
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 3346503, /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server, 21668 MiB
+ISOLATION_OK after-completion server_pid=3346503 on_leased=1 env=GPU-3719bd35-06de-4674-7c7a-e56136fed589 rows=1
+== last health (campaign venv) ==
+LAST_HEALTH_OK {"digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f", "status": "ok", "version": "A5/c3_sidecar/v1/fake-base@0"}
+== staged tokenizer snapshots ==
+Qwen/Qwen3.5-0.8B-Base snapshots=dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68, files=5
+Qwen/Qwen3.5-4B-Base snapshots=1001bb4d826a52d1f399e183466143f4da7b741b, files=5
+convaiinnovations/laya-typed-decisions snapshots=e929ae5cf69bc34259cd2f95c9e91145b818b1f0, files=3
+startlux-models/StartLux-Decision-v1.1-0.8B-Instant snapshots=6496ae641cc71b149ce9dad69bd97f2a44e7bf11, files=5
+startlux-models/StartLux-Decision-v1.1-2B-Instant snapshots=f1e6cd147dda82c9ffa3e8e725d5c1f175566fb1, files=6
+startlux-models/StartLux-Decision-v1.1-4B-Instant snapshots=416088f77cfce09633906a3675c7cd2e5dabcf10, files=6
+{
+ "httpx": "0.29.0",
+ "langchain_openai": "1.7.3",
+ "openai": "3.41.0"
+}
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+PEAK_VRAM_MIB=21681
+DRYRUNC_START 2026-12-08T02:35:22Z host=ucrtasl user=zli538
+SERVER_START 2026-12-08T02:35:22Z
+SERVER_HEALTH_OK 2026-12-08T02:35:28Z
+SIDECAR_START 2026-12-08T02:35:28Z
+SIDECAR_HEALTH_OK 2026-12-08T02:35:30Z
+COMPLETION_START 2026-12-08T02:35:30Z
+COMPLETION_DONE 2026-12-08T02:35:30Z
+RECEIPT /data1/zli538/paperb_d3b_smoke_20261208/dryrun-20261208c/receipt.json
+DRYRUNC_EXIT=0
+DRYRUNC_END 2026-12-08T02:35:36Z

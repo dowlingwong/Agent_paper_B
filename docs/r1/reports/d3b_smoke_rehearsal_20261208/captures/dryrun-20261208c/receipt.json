@@ -1,0 +1,6 @@
+{"schema":"d3b_smoke_rehearsal/v1","label":"ENGINEERING_ONLY","task":"compute/20261208-01",
+ "host":"ucrtasl","card_index":7,"gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","lease":"/data1/zli538/paperb_d3b_smoke_20261208/dryrun-20261208c/lease.json",
+ "server_pin":"1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+ "gguf_pin":"2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "sidecar_pin":"fake","sidecar_digest":"dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f","peak_vram_mib":21681,
+ "completion":true,"cuda_visible_devices":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","isolation":"after-load+after-completion","result":"REHEARSAL_DONE"}
