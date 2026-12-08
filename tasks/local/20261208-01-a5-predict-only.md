@@ -19,3 +19,13 @@ Prepare, for the author's signature (do not run anything on test proposals befor
 4. Fix arm-pin MINOR-2 (`launch.published_main` naming) and MINOR-3 (bind the Qwen bin-token readout definition at or before the arms-frozen
    record); NITs as convenient.
 Full suite base vs merge; independent tier-E review. The coordinator then brings the signature item to the author.
+
+## Review follow-up before the author signs (8 Dec 01:30; Claude review `review-20261208-a5-predict-only-claude` @ 51bee9c6: ACCEPTED WITH MINORS @ ee414a9b)
+The note binds `code_commit`, so fix these **before** the signature item goes to the author:
+1. **Dev replay check:** before sealing, compare the four full arms' dev-row vectors with the phase-2 calibrated dev predictions (hash-pinned by `calibrated/complete.json` `predictions_sha256`; no labels); stated tolerance (e.g. max |Δp| ≤ 1e-3, batch 1 vs 16 under bf16) and STOP on excess. Assert the inference modules are byte-identical to the phase-2 caller `a951e25c`.
+2. **Retries:** create the output directory only after card/memory checks pass, record a stop class in the lease receipt, and define one infrastructure retry per arm (new attempt dir, before any model load or on card loss), mirroring R1-P4-PHASE2-RETRY-A, so a refusal does not permanently block an arm.
+3. **Bin-token logits:** freeze the native Qwen bin-token logits from the same forward pass in a separate file (sealed with the predictions), so the secondary readout cannot be specified after test values are seen.
+4. **T0 wording:** say plainly that test campaign ledgers include each proposal's own search-seed outcome (`val_score`, `delta_vs_best`) — not labels — cite the T0 basis and the A3 precedent.
+5. **Coverage:** bind the committed A3 per-arm counts as expected totals (full 6,658; LONO 684/596/600/585/610/637/684; LOSO 541/1,105) and STOP on mismatch; note that runbook II.2 `set(P)==ids($T2)` covers Sweep 2 only (propose the runbook wording; do not edit the runbook).
+6. **Note scope:** the signed-note draft names host, estimate/threshold, the 13 arms, stop rules and retry rule explicitly, plus a draft dated-heading prose + row for PLAN §10.
+NITs as convenient. Full suite base vs merge; then the same Claude reviewer rechecks; then the coordinator brings the signature item to the author.
