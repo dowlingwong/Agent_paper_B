@@ -1,0 +1,34 @@
+{
+  "arm": "A5-qwen3.5-4b-base",
+  "attempt": 1,
+  "authority": {
+    "code_commit": "bd7c2189d03dcbbe6fa444c22097fb77e5066747",
+    "inputs_sha256": "561c2e51a325ffa5e84381eaed560a9eb36f2f33c4da279b1b096b7818b3a99f",
+    "phase2_note_sha256": "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409",
+    "published_main": "4dc0d2bd9d2444995e81d974ea890eeb960d5540",
+    "run_id": "trackp-p4-p2-a5-dev-replay-20261208-kernel-capture",
+    "scope": "released development engineering only"
+  },
+  "device": {
+    "compute_capability": "8.9",
+    "driver": "545.23.08",
+    "index": 0,
+    "memory_free_mib": 48424.0,
+    "memory_total": "49140 MiB",
+    "name": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be"
+  },
+  "end_utc": "2026-12-08T05:39:52Z",
+  "held_device_hours": 0.01649904236300952,
+  "other_processes_end": {
+    "count": 0,
+    "memory_mib": 0
+  },
+  "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+  },
+  "start_utc": "2026-12-08T05:38:53Z",
+  "stop": null,
+  "stop_class": null
+}
