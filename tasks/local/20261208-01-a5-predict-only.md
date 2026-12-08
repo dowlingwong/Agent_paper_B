@@ -40,3 +40,6 @@ Small, before the signature item: (1) note draft states tolerance = min(0.001, m
 
 ## Prepare in parallel (8 Dec 03:45)
 Per the investigation (caa9b74f §6): prepare a runner change that reproduces phase 2 exactly for **all four arms** — either the exact phase-2 evaluation path or fixed Triton/fla kernel configs (to be determined by Compute's §5.2 probe), with the comparator unchanged (`114ed39e`) and the 0.001 ceiling kept. Do not merge a guess; wait for the probe result to fix the configs. Then four-arm re-measurement on a new card.
+
+## Probe follow-up (8 Dec 04:30; review @ ff69458c ACCEPTED WITH MINORS)
+Prepare (do not merge a guess) the kernel-config pinning hook (M2: pin l2norm and kkt_solve and any kernel whose config differs between legs, before the first forward), record `PYTORCH_CUDA_ALLOC_CONF` and the autotune trace in `complete.json` (M1/M3), tests for `gpu_check` and the env/-IB refusals (M4). Finalize once Compute's probe shows which configs reproduce the sealed logits.

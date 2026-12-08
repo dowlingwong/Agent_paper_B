@@ -651,3 +651,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **03:30:** Compute was idle on a 30-min queue wait with the Kev-4B diagnostics admitted (critical path) → restarted its worker for an immediate round. Local reported matching A5 suite; D.3b prep (705faee8) still in progress. Investigation caa9b74f to merge with the diagnostic record.
 
 **04:10:** merged records → main `18af12b7` (Gemma attempt-2 STOP corrected; rehearsal erratum + measured isolation: server PID on leased card only, real completion prompt 20 / completion 2 tokens; Kev-4B step-0 census: two exact process states 10 vs 8 — per-process numerics confirmed, contention story not; investigation caa9b74f). Routed Claude reviews: (a) Local's §5.2 replay probe 64e45a3e (gates Compute's GPU probe), (b) D.3b env fix (5 hash-pinned pkgs, rev 7 campaign-pin change → author decision) + Local D.3b prep 1f93a8ff (tokens, isolation, bindings).
+
+**04:30:** §5.2 probe review ACCEPTED WITH MINORS @ 64e45a3e → Compute admitted to run the four legs now (cards 0/5, dev only, ~0.07 device-h). Local prepares the kernel-pinning hook (M2) pending probe results.
