@@ -116,7 +116,7 @@ python3 - "$(base64 < captures/expect.json | tr -d '\n')" \
 
 `captures/expect.json` embeds the expected values from the accepted result
 manifest and the `d11dbd7d` freeze draft; `captures/a5b_host_receipt.json` is
-the output of this command on `ucrtasl` at `2026-12-08T14:35:57Z`.
+the output of this command on `ucrtasl` at `2026-12-08T14:36:17Z`.
 
 ## Tests and review
 
