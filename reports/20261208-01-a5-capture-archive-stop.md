@@ -47,3 +47,29 @@ source working directory. Kept the archive STOP separate from the pending
 Local binding review. No experiment was submitted.
 
 [report]: https://github.com/dowlingwong/Agent_paper_B/blob/05ca6c190e2c44c96e49647d22ae0f929d94df1c/reports/20261208-90-a5-pinned.md
+
+## Recovery check on the Mac
+
+The existing Compute delivery checkout already contains the four ignored
+`gpu-admissions.jsonl` files and the final `captures/driver.log`. All five
+match the expected hashes in the table. The other two members are the
+host manifest's preterminal snapshots. Its driver log digest matches exactly
+the first **10,866 bytes** of the final 10,879-byte log. Its status digest
+matches the 29 bytes of `RUNNING 2026-12-08T05:36:37Z` followed by a line feed.
+The driver creates the host manifest before it records the terminal status
+and final log line. Preserve `captures/status.txt` as the terminal record.
+
+Compute can restore the host manifest paths using the verified snapshots
+below from its delivery report directory, then add all seven members in a
+new commit and verify a clean archive. This is a byte recovery from the
+completed attempt, with both preterminal and terminal states retained.
+
+```bash
+mkdir -p captures/logs
+head -c 10866 captures/driver.log > captures/logs/driver.log
+printf '%s\n' 'RUNNING 2026-12-08T05:36:37Z' > captures/status
+sha256sum -c SHA256SUMS
+(cd captures && sha256sum -c SHA256SUMS.host)
+git add -f -- captures/captures-*/A5*/gpu-admissions.jsonl \
+  captures/driver.log captures/logs/driver.log captures/status
+```
