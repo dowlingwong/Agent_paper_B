@@ -709,3 +709,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **10:00:** Local filled the post-freeze amendment A§13 (units 1–2; 9855bc9b) → Claude review routed. Pending author: A5 predict-only, R1-D3B-ENV, A4.
 
 **10:30:** merged A§13 fill + review → main. Remaining before the freeze: author A5 predict-only signature + run; author A4 decision; then render record (frozen:true publication), host check, independent check, freeze line.
+
+**11:50:** AUTHOR SIGNED three items → PLAN §10 '8 December 2026 (a)' on main `483a6f42` (D8 OK): R1-P4-PHASE2-A5-PREDICT-ONLY (note 52e6362b), R1-D3B-ENV (lock d0c16787), R1-A4-STAGED-FREEZE. Dispatched: Compute — predict-only production (13 arms, cards 0–3) + overlay install & env receipt; Local — record without A4, bind receipts, render, host-check command, freeze line; A4 amendment after.

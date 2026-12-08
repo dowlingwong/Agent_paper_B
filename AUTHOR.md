@@ -133,3 +133,6 @@ record, which is immutable once committed; omitting A4 needs an author row. Anal
 - Recommended (B, staged freeze) — Proposed reply (NOT yet given by the author): `A4：选分阶段冻结——本次 arms-frozen 记录只冻结 A3 与 A5 全族供 D.3b 使用；A4 另起修正案与授权，在任何 test 标签或评估值发布前以补充记录单独冻结，test 发布行同时绑定两份记录；届时未冻结则按遗漏披露、不得事后补入`
 - Alternative (C, cut) — Proposed reply (NOT yet given by the author): `A4：本版删去，新增作者行修正 PRE-SECONDARY A / ARMS-SECONDARY / R1-SUBMISSION-CUTS，论文按偏离披露`
 - Alternative (A, produce first) — Proposed reply (NOT yet given by the author): `A4：冻结前按原预注册产出，D.3b 顺延约 2–4 天`
+- **Closed 8 Dec 11:50** — author: "签 A5 预测：按审阅包批准 13 个臂的冻结预测（code 12789891，容差 0.0001，报告线 12 卡时）+ 推 main" → R1-P4-PHASE2-A5-PREDICT-ONLY, note 52e6362b, main 483a6f42.
+- **Closed 8 Dec 11:50** — author: "签 R1-D3B-ENV：按审阅文本批准 D.3b 环境 overlay（lock d0c16787）+ 推 main" → R1-D3B-ENV, main 483a6f42.
+- **Closed 8 Dec 11:50** — author: "A4：选分阶段冻结——本次 arms-frozen 记录只冻结 A3 与 A5 全族供 D.3b 使用；A4 另起修正案与授权，在任何 test 标签或评估值发布前以补充记录单独冻结，test 发布行同时绑定两份记录；届时未冻结则按遗漏披露、不得事后补入" → R1-A4-STAGED-FREEZE, main 483a6f42.
