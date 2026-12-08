@@ -1,0 +1,1 @@
+refused: each prior attempt needs a distinct sealed infrastructure-loss receipt and job ID

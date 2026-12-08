@@ -1,0 +1,3 @@
+C2_PASS
+positive: launch-01 and launch-02 pass the signed validator
+negative: wrong chunk identity refused; a02 last entry refused; forged receipt refused

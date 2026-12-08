@@ -1,0 +1,2 @@
+/data1/zli538/paperb_d3b_attempt03_conditions_20261209/c2/run-20261209b/launch-01.json attempts [('a02', 'infrastructure_lost'), ('a03', 'current')]
+/data1/zli538/paperb_d3b_attempt03_conditions_20261209/c2/run-20261209b/launch-02.json attempts [('a02', 'infrastructure_lost'), ('a03', 'current')]

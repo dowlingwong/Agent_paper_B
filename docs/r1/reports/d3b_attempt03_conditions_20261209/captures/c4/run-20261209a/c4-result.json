@@ -1,0 +1,21 @@
+{
+ "gpu_uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+ "ldd": {
+  "no_not_found": true,
+  "rc": 0
+ },
+ "note": "no campaign; preflight root is a scratch root, production roots untouched",
+ "preflight_only": {
+  "rc": 0
+ },
+ "schema": "r1_d3b_c4_env_service/v1",
+ "torch": {
+  "rc": 0,
+  "record": {
+   "cuda_available": true,
+   "device_count": 1,
+   "device_name": "NVIDIA RTX 6000 Ada Generation",
+   "torch": "2.6.0+cu124"
+  }
+ }
+}

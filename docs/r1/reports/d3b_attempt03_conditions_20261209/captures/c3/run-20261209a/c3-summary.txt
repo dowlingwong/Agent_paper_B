@@ -1,0 +1,7 @@
+C3_NODE node=digits_mlp rc=0
+C3_NODE node=openml_breast_w rc=0
+C3_NODE node=openml_climate rc=0
+C3_NODE node=openml_credit_approval rc=0
+C3_NODE node=openml_ionosphere rc=0
+C3_NODE node=openml_sonar rc=0
+C3_NODE node=tabular_mlp rc=0

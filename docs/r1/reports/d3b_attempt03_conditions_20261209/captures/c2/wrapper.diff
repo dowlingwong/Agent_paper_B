@@ -1,0 +1,26 @@
+--- ../d3b_attempt03_prep_20261209/run_d3b_prod_20261208a.sh	2026-12-09 00:20:40
++++ scripts/run_d3b_prod_20261208a.sh	2026-12-09 00:38:50
+@@ -297,9 +297,22 @@
+   CHUNK_START_NS=$(python3 -c 'import time; print(time.time_ns())')
+   status "chunk_start tag=$TAG arm=$ARM node=$NODE card=$CARD uuid=$UUID"
+ 
++  # C2: tags 01 and 02 reached a02; install its reviewed infrastructure-loss
++  # ledger for exactly those chunks.  Every other tag uses the generated
++  # single-current-attempt ledger.  The signed campaign code revalidates the
++  # prior loss receipts inside the chunk.
++  LEDGER_ARGS=()
++  case "$TAG" in
++    01|02)
++      LEDGER="$R/auth/retry-ledger-${TAG}.json"
++      [ -f "$LEDGER" ] || stop 80 "reviewed retry ledger missing for tag $TAG: $LEDGER"
++      LEDGER_ARGS=(--retry-ledger "$LEDGER")
++      status "retry_ledger_install tag=$TAG path=$LEDGER sha256=$(sha256sum "$LEDGER" | cut -d' ' -f1)"
++      ;;
++  esac
+   "$PY" -B "$R/make_launch.py" --manifest "$MANIFEST" --roster "$ROSTER" \
+     --arm "$ARM" --node "$NODE" --lease "$LEASE" --gpu-uuid "$UUID" --attempt "$ATTEMPT" \
+-    --observed "$OBSERVED" --out "$LAUNCH" > "$LOGS/${TAG}-launch.txt" 2>&1 \
++    --observed "$OBSERVED" --out "$LAUNCH" "${LEDGER_ARGS[@]}" > "$LOGS/${TAG}-launch.txt" 2>&1 \
+     || stop 80 "launch record generation failed"
+ 
+   taskset -c "$CPU_AFFINITY" "$PY" -B -m r1.c3.d3.probe \
