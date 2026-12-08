@@ -132,3 +132,12 @@ captures/SHA256SUMS: OK
 ./run_a5_four_arm_20261208a.sh: OK
 ./SHA256SUMS.host: OK
 ./status.txt: OK
+
+## Routine host/pool watch (2026-12-08T07:10Z, read-only)
+ada: all eight cards 5 MiB / 0 %, no compute apps; only host-owner 'perm' tmux; /data1 2.3T free
+tasl2: TASL-2 load 0.27, RTX 4090 358 MiB / 0 %, no tmux session
+tasl7: TASL-7 load 0.14, RTX 4090 45 MiB / 0 %, no tmux session
+deepthought: load 1.84, 465 GiB available, /work 785G free, /ceph 335T free
+condor: slot1@deepthought 2 GPUs Unclaimed Start=false; slot1@deepthought2 1 GPU Unclaimed Start=false; NEMO2 g4401 claimed by others
+condor_q: 760316.0 Paper A running (owner dwong, paper-a-route-smokes/pa-19-ft-20261207-r10); 760193.0 Paper A held
+paper B htcondor requests: none
