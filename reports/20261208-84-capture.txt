@@ -1,0 +1,113 @@
+Compute 20261208-84 capture — 2026-12-08T01:57Z
+================================================================
+
+D.3b four-arm A5 dev-only replay (Ada ucrtasl, zli538)
+------------------------------------------------------------
+A5
+  dev_prompts_sha256 19deafd5535a5fafd365861ae44a85657c811c0aa746101cece72b66248c4dfc
+  n_compared 371  max_abs_error 0.00427915704100959  tol 0.001  within_ceiling False  batch 16
+  dev_prompt_sha256 50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473
+  phase2_predictions_sha256 114ed39eced2d9a907fc330b9e482bec3aa51cc311aa88e545611641ae14a10f
+  complete_sha256 80d4854248cb0e0d18118bcd0345d5dadb94931c3c79ed1a339012f7caa1f0e6
+  gpu 0 GPU-9be33fd1-8eeb-497d-772a-87362d6720be NVIDIA RTX 6000 Ada Generation driver 545.23.08
+  held_device_hours 0.015573252823152061  start 2026-12-08T01:52:13Z  end 2026-12-08T01:53:09Z
+  other_processes_start {'count': 0, 'memory_mib': 0}  end {'count': 0, 'memory_mib': 0}
+A5-kev-0.8b
+  dev_prompts_sha256 f1ed96656895e93f79b892a193a0d5bfec0dac75f37057d70e702b23be90a07d
+  n_compared 371  max_abs_error 0.0  tol 0.001  within_ceiling True  batch 16
+  dev_prompt_sha256 50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473
+  phase2_predictions_sha256 2730658c7758ab8c2421a3cc44fb0a315300f3300562718ba0cc8415115f1eb8
+  complete_sha256 88626e1a72384f19858c99277d4b64934cabb3aa939bd6b4e555357f0d601479
+  gpu 1 GPU-aa340032-6f94-9783-8f3d-50a15da47a6f NVIDIA RTX 6000 Ada Generation driver 545.23.08
+  held_device_hours 0.006885648858733475  start 2026-12-08T01:52:07Z  end 2026-12-08T01:52:31Z
+  other_processes_start {'count': 0, 'memory_mib': 0}  end {'count': 0, 'memory_mib': 0}
+A5-qwen3.5-0.8b-base
+  dev_prompts_sha256 298e893e90324623f747b7f7c4dc3c2fbbcb97cbcec2a76f1dbe50a4404b51bd
+  n_compared 371  max_abs_error 0.0  tol 0.001  within_ceiling True  batch 16
+  dev_prompt_sha256 50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473
+  phase2_predictions_sha256 5e02a6e8d24fa43edcd4852320264dbbdd91c5fdd0463b8795823874d00edafc
+  complete_sha256 b610259feab32b1297538b2ab6b5a61b20d1c7e30ff28c94457abb74cc3bf04d
+  gpu 2 GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154 NVIDIA RTX 6000 Ada Generation driver 545.23.08
+  held_device_hours 0.006936877166024513  start 2026-12-08T01:52:07Z  end 2026-12-08T01:52:32Z
+  other_processes_start {'count': 0, 'memory_mib': 0}  end {'count': 0, 'memory_mib': 0}
+A5-qwen3.5-4b-base
+  dev_prompts_sha256 11d8a2086e6ac692c3fe8116a9be4dc6022994a607b1bcea66a7b3f8c7fbc6e2
+  n_compared 371  max_abs_error 0.0  tol 0.001  within_ceiling True  batch 16
+  dev_prompt_sha256 50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473
+  phase2_predictions_sha256 f81c811f4b1bde5f59f38b94bb4d7281b7aa5a2be050304dbe1976d4cf0d1ed2
+  complete_sha256 fbf64e21f2d02c3987b8526f283cf77876c65564314d24e15c02742cfb69ff74
+  gpu 3 GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94 NVIDIA RTX 6000 Ada Generation driver 545.23.08
+  held_device_hours 0.015947717090344263  start 2026-12-08T01:52:13Z  end 2026-12-08T01:53:10Z
+  other_processes_start {'count': 0, 'memory_mib': 0}  end {'count': 0, 'memory_mib': 0}
+
+Driver status
+------------------------------------------------------------
+run-20261208c: EXIT=1 2026-12-08T01:53:12Z
+run-20261208b: EXIT=1 2026-12-08T01:50:29Z
+run-20261208a: no status file (driver did not write one); driver.log tail:
+DEVREPLAY_END 2026-12-08T01:40:03Z
+run-20261208b failure: STOP: [Errno 2] No such file or directory: 'uv'
+
+Host and checkout
+------------------------------------------------------------
+captured_utc=2026-12-08T01:54:19Z
+host=ucrtasl user=zli538
+python=Python 3.12.10
+uv=uv 0.7.8
+code_commit=28fc6676b8540e99f67d72a58b94400353be1fd5
+code_status=0 dirty_paths
+harness_commit=897d83c8efa364ec2fdd37288241cc42e01d7274
+--- nvidia-smi ---
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 545.23.08, 0 %
+--- locks ---
+total 8
+drwx------  2 zli538 zli538 4096 Nov 28 20:46 .
+drwxrwxr-x 18 zli538 zli538 4096 Dec  7 17:39 ..
+-rw-rw-r--  1 zli538 zli538    0 Nov 29 10:29 cpus-64-79.lock
+-rw-rw-r--  1 zli538 zli538    0 Nov 26 22:27 gpu0.lock
+-rw-rw-r--  1 zli538 zli538    0 Nov 28 20:46 gpu1.lock
+-rw-rw-r--  1 zli538 zli538    0 Nov 29 16:20 gpu2.lock
+-rw-rw-r--  1 zli538 zli538    0 Nov 28 20:46 gpu3.lock
+-rw-------  1 zli538 zli538    0 Nov 29 01:49 gpu4.lock
+-rw-rw-r--  1 zli538 zli538    0 Nov 28 20:46 gpu5.lock
+
+Journal records
+------------------------------------------------------------
+a submitted 01:39:44Z  tmux:d3b-dev-replay-20261208a pane 2949579  run-20261208a
+b submitted 01:50:13Z  tmux:d3b-dev-replay-20261208b pane %7 pid 3116080  run-20261208b
+c submitted 01:51:51Z  tmux:d3b-dev-replay-20261208c pane %8 pid 3127245  run-20261208c
+
+Delivery
+------------------------------------------------------------
+branch compute-20261208-01-d3b-dev-replay @ 3343b72b9487dd57dada5ab8288af46a7685e053
+measurement.json sha256 5f64f0ea27e59498061a172f7c1378dde4398f94d6594bf532a84270ee624883
+driver sha256 5053d13b0d2f9a87e408626ed44246dd17f04b709eef6ad6dacd2e1c3d4cf5e2
+remote evidence bundle sha256 3b692ba8b51fe66514d602be56ded37977eae210a0210e8855e487aaef615c21
+
+Host/pool state at 01:56Z (read-only)
+------------------------------------------------------------
+Ada ucrtasl 2026-12-08T01:56:31Z
+  tmux: perm only (host owner; created 2026-12-07 14:43:10)
+  nvidia-smi: cards 0-7 all 5 MiB / 0 %; no compute apps
+  no p4_predict_only or d3b process for zli538
+
+TASL-2 2026-12-08T01:52:40Z
+  RTX 4090 353 MiB / 24564 MiB / 0 %, driver 535.309.01; load 0.20 0.21 0.19; no tmux
+TASL-7 2026-12-08T01:52:00Z
+  RTX 4090 45 MiB / 24564 MiB / 0 %, driver 580.196.07; load 1.16 0.81 0.42; no tmux
+
+deepthought 2026-12-08T01:56:20Z
+  load 1.09 1.20 1.09; 503 GiB total, 397 free, 465 available
+  /work 1.2T 385G used 787G free 33%; /ceph 1.4P 997T used 335T free 75%
+  condor_q: 2 dwong jobs - 760314.0 running (Paper A, not ours), 760193.0 held
+  g4401.nemo.privat: slot1 Unclaimed TotalGPUs=4 GPUs=0 Idle;
+    slot1_1 Claimed TotalGPUs=4 GPUs=2 Retiring;
+    slot1_2 Claimed TotalGPUs=4 GPUs=2 Retiring
+  => no free batch GPU; the H200 return condition is not met
