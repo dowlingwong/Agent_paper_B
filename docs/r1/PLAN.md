@@ -1952,6 +1952,14 @@ The author signs the reviewed D.3b closed-loop launch package (8 Dec 2026, in th
 |---|---|
 | R1-D3B-LAUNCH | Use the signed D.3b closed-loop authorization `docs/r1/authorizations/d3b_20261208.md` (sha256 `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4`) with paper commit `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3`. |
 
+### 8 December 2026 (e) — D.3b terminal-audit binding (coordinator, under R1-D3B-LAUNCH)
+
+Under the author's D.3b launch signature (R1-D3B-LAUNCH, "8 December 2026 (d)"), which authorizes the deepthought terminal audit, G7 assembly and one frozen paired analysis run and has the coordinator publish this row after independent tier-E acceptance, the coordinator binds the accepted audit checkout. Review: `docs/r1/reviews/D3B_TERMINAL_AUDIT_CHECKOUT_CLAUDE_REVIEW_20261208.md` (ACCEPTED @ 052aa576), byte-copied to the path the audit gate reads. No design change; any design change returns to the author.
+
+| ID | Decision |
+|---|---|
+| R1-D3B-TERMINAL-AUDIT | Under the signed D.3b note `docs/r1/authorizations/d3b_20261208.md` (sha256 `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4`), which authorizes the deepthought terminal audit, G7 assembly and single frozen analysis for run `d3b-prod-20261208-a`, the coordinator binds audit code commit `052aa576a3ae9c1a1eb998234eacf38978d0ad80` and independent review `docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md` (sha256 `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922`). |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
