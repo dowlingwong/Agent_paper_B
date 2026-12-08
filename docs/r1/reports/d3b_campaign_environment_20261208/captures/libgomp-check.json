@@ -1,0 +1,26 @@
+{
+  "ctypes_find_library_gomp": "libgomp.so.1",
+  "executable": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+  "host": "ucrtasl",
+  "ldd_gomp_lines": [
+    "libgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007f4830c21000)"
+  ],
+  "ldd_returncode": 0,
+  "ldd_stderr": "",
+  "lib_lightgbm": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/lightgbm/lib/lib_lightgbm.so",
+  "lib_lightgbm_sha256": "573d57e8a2c6290c2271b99b87afa7a802e796eafc9e8d66aefa0913cbc1616a",
+  "lightgbm_file": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208/lightgbm/__init__.py",
+  "python": "3.11.12",
+  "pythonpath": "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada:/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+  "schema": "r1_d3b_campaign_environment_libgomp/v1",
+  "sys_path": [
+    "",
+    "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+    "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python311.zip",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/lib-dynload",
+    "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages"
+  ],
+  "user": "zli538"
+}

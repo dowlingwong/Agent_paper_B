@@ -1,0 +1,40 @@
+# Reconstructed producer command for libgomp-check.json
+# The probe was run inline over SSH on Ada on 2026-12-08; its output is captured verbatim in
+# libgomp-check.json. This file records the exact command that was executed (reconstructed from
+# the executor shell). It is a measurement-only producer: no install, no GPU, no campaign.
+
+RUN=/data1/zli538/paperb_d3b_dev_replay_20261208/d3b-env-libgomp-20261208a
+PY=/data1/zli538/paperb_d3a_20261129/venv/bin/python
+SHIM=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
+OVERLAY=/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208
+export PYTHONPATH="$SHIM:$OVERLAY"
+
+"$PY" -B - "$RUN" <<'PY' > "$RUN/libgomp-check.json" 2> "$RUN/libgomp-check.err"
+import ctypes.util, hashlib, json, os, subprocess, sys
+import lightgbm
+from pathlib import Path
+
+lib = Path(lightgbm.__file__).resolve().parent / "lib" / "lib_lightgbm.so"
+ldd = subprocess.run(["ldd", str(lib)], capture_output=True, text=True)
+gomp_lines = [line.strip() for line in ldd.stdout.splitlines() if "gomp" in line]
+out = {
+    "schema": "r1_d3b_campaign_environment_libgomp/v1",
+    "host": os.uname().nodename,
+    "user": os.environ.get("USER") or os.environ.get("LOGNAME"),
+    "python": sys.version.split()[0],
+    "executable": sys.executable,
+    "pythonpath": os.environ.get("PYTHONPATH"),
+    "sys_path": sys.path,
+    "lightgbm_file": str(Path(lightgbm.__file__).resolve()),
+    "lib_lightgbm": str(lib),
+    "lib_lightgbm_sha256": hashlib.sha256(lib.read_bytes()).hexdigest(),
+    "ctypes_find_library_gomp": ctypes.util.find_library("gomp"),
+    "ldd_returncode": ldd.returncode,
+    "ldd_gomp_lines": gomp_lines,
+    "ldd_stderr": ldd.stderr.strip(),
+}
+print(json.dumps(out, indent=2, sort_keys=True))
+PY
+rc=$?
+echo "rc=$rc" > "$RUN/status"
+sha256sum "$RUN/libgomp-check.json" "$RUN/libgomp-check.err" > "$RUN/SHA256SUMS"
