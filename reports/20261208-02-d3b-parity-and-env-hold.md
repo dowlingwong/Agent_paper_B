@@ -14,11 +14,15 @@ raw server token receipt. [Candidate branch][tip]
 
 **Tests and review.** 108 targeted tests and 18 subtests passed, using
 harness `9bb416805175149eb87b71f28d77530572aa4bce`. The five local
-package hashes and ten Compute manifest entries verified. The full-suite
-base/candidate comparison is in progress. The previous tier-E review at
+package hashes and ten Compute manifest entries verified.
+The full suite `python -m pytest -q -p no:cacheprovider -rfE r1/tests`
+compared 5,200 → 5,219 passes, with the same 164 failures, 3 errors
+and 166 skips. All 167 failure/error IDs matched (SHA-256
+`9103d691ea7f4e45863086ff587587da17b8a547539e56783af83fe41604e378`).
+The previous tier-E review at
 `e1982a32` accepted launch prep with minors and required changes to the
-environment. The coordinator's independent recheck of the revised pair
-is pending. [Previous review][review]
+environment. The revised lock and parity tip were ACCEPTED WITH MINORS at
+`72b9a7a4`. The stage-b successor report records the m6 disposition. [Previous review][review] · [Independent recheck][recheck]
 
 **Environment hold.** The draft binds Compute's revised eight-package
 candidate at `9613641409c0a2b5e74ecdd2c231607ebde28f0e` and its scratch
@@ -57,3 +61,4 @@ proposal. The coordinator owns publication.
 [tip]: https://github.com/dowlingwong/Agent_paper_B/commit/8be8f38a047e379b7870e1ca54894b16a46f89f9
 [review]: https://github.com/dowlingwong/Agent_paper_B/commit/e1982a32019c691f40fe0441009510ff8f8570d9
 [env]: https://github.com/dowlingwong/Agent_paper_B/blob/9613641409c0a2b5e74ecdd2c231607ebde28f0e/docs/r1/reports/d3b_env_lock_20261208/RECORD.md
+[recheck]: https://github.com/dowlingwong/Agent_paper_B/commit/72b9a7a4cedaaf9c5ee5c1e4f5751fa206700a5a
