@@ -28,3 +28,15 @@ m1: cite the acceptance chain (G5_TAILS_CONSUMERS_REVIEW @ 94b1decd, G5_S9_SPLIT
 - **Next, after the freeze record (not on the D.3b path):** draft the A4 preregistration amendment + authorization (gemma4_31b thinking off,
   zero-shot, isotonic on PRE-DUP primary dev, predictions over all 6,658 gate-source proposals, features only; checkpoint pin = GGUF
   manifest; one-candidate PRE-SELECT; supplementary record format; the release row must bind both records).
+
+## Freeze step (8 Dec 15:40) — critical path
+Merged on main: -b result + launch record + your staged freeze chain + Claude review (`b322b6f9`; review 201d6ab5 ACCEPTED WITH MINORS for both).
+The coordinator published the post-freeze amendment freeze (`c67cbd9d`): `frozen: true`, `frozen_utc: 2026-12-08T14:36:28Z`, status line updated; all
+other lines unchanged; new sha256 **F = `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51`**; `_check_amendment_files` passes on main.
+Now, one branch: (1) set `freeze_inputs.draft.json` `postfreeze_amendment.current_sha256` and `frozen_sha256` to F, regenerate
+`d3b_launch_prep_20261208/SHA256SUMS`, refresh the README's db62eb18 mention; (2) review M1 — add the scripted host check of the 13
+completion receipts, 2 bin-logit files and dev-prompt equalities (hash list built from the record + `sha256sum -c` + receipt-content
+checks) to the Run II wrapper, and cite the runbook II.2 coverage command; (3) M3 — extend the one-line confirmation draft (recovery manifest
+01943d4a @ 9a56fd6a + review verdict, code/inputs eba246c2 / 1447c879, A3 entries 8c2ca995, fitter ec0c8aa5, checker 2676cff8, the M1
+check receipt); (4) M4 — top-level `code_commit` = the published render commit (filled at render) or dropped; NITs as convenient. Then
+hand Compute the exact Run II command list.
