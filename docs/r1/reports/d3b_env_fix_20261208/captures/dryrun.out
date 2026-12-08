@@ -1,0 +1,9 @@
+Using Python 3.11.12 environment at: /data1/zli538/paperb_d3a_20261129/venv
+Resolved 5 packages in 5ms
+Would download 5 packages
+Would install 5 packages
+ + huggingface-hub==2.2.0
+ + lightgbm==4.7.0
+ + safetensors==0.8.0
+ + tokenizers==0.23.3
+ + transformers==5.19.0

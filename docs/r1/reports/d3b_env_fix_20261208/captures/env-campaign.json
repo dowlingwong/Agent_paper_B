@@ -1,0 +1,57 @@
+{
+ "executable": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+ "modules": {
+  "accelerate": {
+   "error": "ModuleNotFoundError(\"No module named 'accelerate'\")"
+  },
+  "httpx": {
+   "distribution_version": "0.29.0",
+   "file": "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages/httpx/__init__.py",
+   "version": "0.29.0"
+  },
+  "huggingface_hub": {
+   "error": "ModuleNotFoundError(\"No module named 'huggingface_hub'\")"
+  },
+  "langchain_openai": {
+   "distribution_version": "1.7.3",
+   "file": "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages/langchain_openai/__init__.py",
+   "version": "1.7.3"
+  },
+  "lightgbm": {
+   "error": "ModuleNotFoundError(\"No module named 'lightgbm'\")"
+  },
+  "numpy": {
+   "error": "ModuleNotFoundError(\"No module named 'numpy'\")"
+  },
+  "openai": {
+   "distribution_version": "3.41.0",
+   "file": "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages/openai/__init__.py",
+   "version": "3.41.0"
+  },
+  "pandas": {
+   "error": "ModuleNotFoundError(\"No module named 'pandas'\")"
+  },
+  "peft": {
+   "error": "ModuleNotFoundError(\"No module named 'peft'\")"
+  },
+  "safetensors": {
+   "error": "ModuleNotFoundError(\"No module named 'safetensors'\")"
+  },
+  "scipy": {
+   "error": "ModuleNotFoundError(\"No module named 'scipy'\")"
+  },
+  "sklearn": {
+   "error": "ModuleNotFoundError(\"No module named 'sklearn'\")"
+  },
+  "tokenizers": {
+   "error": "ModuleNotFoundError(\"No module named 'tokenizers'\")"
+  },
+  "torch": {
+   "error": "ModuleNotFoundError(\"No module named 'torch'\")"
+  },
+  "transformers": {
+   "error": "ModuleNotFoundError(\"No module named 'transformers'\")"
+  }
+ },
+ "python": "3.11.12"
+}

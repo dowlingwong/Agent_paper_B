@@ -1,0 +1,81 @@
+{
+ "executable": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+ "modules": {
+  "accelerate": {
+   "distribution_version": "1.15.0",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/accelerate/__init__.py",
+   "version": "1.15.0"
+  },
+  "httpx": {
+   "distribution_version": "0.28.1",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/httpx/__init__.py",
+   "version": "0.28.1"
+  },
+  "huggingface_hub": {
+   "distribution_version": "2.2.0",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/huggingface_hub/__init__.py",
+   "version": "2.2.0"
+  },
+  "langchain_openai": {
+   "distribution_version": "1.2.1",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/langchain_openai/__init__.py",
+   "version": "?"
+  },
+  "lightgbm": {
+   "distribution_version": "4.7.0",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/lightgbm/__init__.py",
+   "version": "4.7.0"
+  },
+  "numpy": {
+   "distribution_version": "2.4.4",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/numpy/__init__.py",
+   "version": "2.4.4"
+  },
+  "openai": {
+   "distribution_version": "2.36.0",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/openai/__init__.py",
+   "version": "2.36.0"
+  },
+  "pandas": {
+   "distribution_version": "3.0.3",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/pandas/__init__.py",
+   "version": "3.0.3"
+  },
+  "peft": {
+   "distribution_version": "0.21.2",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/peft/__init__.py",
+   "version": "0.21.2"
+  },
+  "safetensors": {
+   "distribution_version": "0.8.0",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/safetensors/__init__.py",
+   "version": "0.8.0"
+  },
+  "scipy": {
+   "distribution_version": "1.17.1",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/scipy/__init__.py",
+   "version": "1.17.1"
+  },
+  "sklearn": {
+   "distribution_version": null,
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/sklearn/__init__.py",
+   "version": "1.8.0"
+  },
+  "tokenizers": {
+   "distribution_version": "0.23.3",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/tokenizers/__init__.py",
+   "version": "0.23.3"
+  },
+  "torch": {
+   "distribution_version": "2.6.0+cu124",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/torch/__init__.py",
+   "version": "2.6.0+cu124"
+  },
+  "transformers": {
+   "distribution_version": "5.19.0",
+   "file": "/data1/zli538/paperb_p4_20261127/venv/lib/python3.12/site-packages/transformers/__init__.py",
+   "version": "5.19.0"
+  }
+ },
+ "python": "3.12.10"
+}
