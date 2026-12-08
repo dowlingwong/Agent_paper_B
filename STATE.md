@@ -699,3 +699,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **08:00:** merged four-arm measurement + signature binding + review → main; wording fix (stop threshold = signed tolerance 0.0001) via branch merge → main `6c11a03a`. A5 predict-only signature item sent to the author (AUTHOR.md) alongside R1-D3B-ENV.
 
 **08:00:** all three workers waiting on the author's two signatures (A5 predict-only; R1-D3B-ENV). Carded `local/20261208-03` to pre-assemble the arms-frozen record (placeholders only for the A5-family prediction digests) so the freeze line can follow the predict-only run within ~1 h.
+
+**08:30:** waiting on the author (A5 predict-only; R1-D3B-ENV). Ada cards 4–7 now held by another user's processes (not ours; untouched) — cards 0–3 free; enough for predict-only (one card per process) and the D.3b same-job smoke. Local working on the arms-frozen pre-assembly.
