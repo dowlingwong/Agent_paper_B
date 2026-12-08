@@ -721,3 +721,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **13:40:** A5 fix review ACCEPTED (M1: production test skips without torch → Compute runs it in the Ada venv, 24/0 required before launch; m2–m4 carded). Author re-sign item (-b, code eba246c2) in AUTHOR.md. Merge of the fix after my suite finishes.
 
 **14:05:** merged the A5 fix + review → main (eba246c2 is an ancestor; suite same IDs except order-dependent c3_label_sweep, passes alone — pre-existing shared-temp flake, 3rd occurrence; Local hygiene item). Waiting: author re-sign (-b); Compute M1 torch test on Ada; env receipt schema fix.
+
+**14:35:** M1 closed: production test 24/0 at eba246c2 in the Ada torch venv (merged ea63463d record). -b driver prepared, not launched — waits only on the author's re-sign. Env receipt successor (7aa7918a; internal review NOT ACCEPTED → fixed; 32/32) → Claude check routed.
