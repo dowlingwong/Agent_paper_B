@@ -1,0 +1,47 @@
+# Writer round close after the D.3b smoke resubmission
+
+for: coordinator
+
+- **Task and bases.** Reconciled all 19 Writer cards in queue order, including the combined delivery for `writer/20261126-01` and `writer/20261126-02`. No Writer card is ready. The pending manuscript review is `writer/20261206-02`. Research base `dd1f1fe00f7abc1aa66fc5204d75bc8137864c35`, queue `0acd499b76d490834dde92732f0802f25e6f3e83`, report parent `99e3c792526648694ff3907600b4b3bd00e70c28`. The round checkpoint is on `writer-report-20261208-d3b-smoke-reconciled-0acd499b`. [Queue][queue] · [Combined delivery](20261126-01-manuscript-restructure.md)
+- **Manuscript and review.** Repository `https://github.com/dowlingwong/paper_B_manuscript`, branch `main`, exact commit `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`, matches the research `papers/manuscript` pin. The accepted forecast-table task tip `48aff07f22e42f757376a44c6fdad6c2f3712ef0` is published. Manuscript branch `writer-20261206-02-t1-release-done` at `32cea0b559e257cb25e3a50941c364d2e7eea974` still awaits coordinator tier-D review. Its claim-sheet update is published in research from task tip `55a6bf0e548d6c1d5127344e000d58b2e06ba6dd`. The current main and the submitted T1 tip merge cleanly to tree `6acb52bf9354971620949972a48db502f84e03cb`. [Published manuscript][manuscript] · [Forecast delivery](20261207-01-forecast-table.md) · [T1 delivery](20261206-02-t1-release-done.md) · [Published claim sheet][claim-sheet]
+- **Question, method, measured result and claim.** Which search-control decisions improve final gain at the same worker-run and LLM-call caps? D.3a compared paired T0 campaigns and audited their final and starting configurations on fresh seeds. Adding noise-aware control to duplicate and no-op filtering changed audited gain by −0.033 task-noise units (A2 minus A0R, unadjusted 95% interval [−0.167, +0.101]). The gain from that addition remains unresolved at these caps. D.3b tests the added value of learned forecasts at the same caps. Its campaign result is pending. The separate T1 release receipt records 703 train/dev label rows under the signed `neg_inf` rule, split into 487 training rows and 216 development rows. The release included zero evaluation rows. [Released D.3a analysis][analysis] · [T1 receipt][receipt] · [Signed PLAN][plan]
+- **Tests.** Both README `latexmk` draft builds exited 0 on the published manuscript and the T1 candidate merge tree. For each tree, Ghostscript counted **47 pages** for the gate non-pass preview and **45 pages** for the gate-pass preview. All four logs show the same three existing overfull boxes (maximum 16.61 pt) and zero LaTeX or package warnings. Both `FinalPaper` checks exited 12 at the unset gate-outcome guard. The candidate tree diff passes `git diff --check`. The existing manuscript review gate remains with the coordinator. [Build instructions][build]
+- **Next.** Compute reconciles the recorded smoke job, then publishes its verdict and capacity timings. The coordinator can review the T1 manuscript in parallel, publish it on acceptance and advance the research pin. Pending manuscript fields cover collection and audit budgets, screening and audit counts, frozen-arm results, C1, the gate and its populations, D.3b, conditional A6, D.3c and reference results. [Signed PLAN][plan] · [Runbook][runbook]
+
+| Lane | State and next check |
+| --- | --- |
+| Running elsewhere, `compute/20261208-01` | Local records submission of `d3b-smoke-eng-20261208c` at 18:20:27Z on Ada card 2, tmux pane PID `3821536`, exact code `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3`. The published exact-code review is **ACCEPTED** at `0c669ac09ce46530ca1b268e708671aef0f5568b`. Compute report 112 predates this submission. The coordinator asked Compute to reconcile the recorded job after the worker restart. Check the existing attempt and its nine-case receipt before considering a rerun. The final host verdict is pending. Earlier attempts `a` (pane PID `3407413`) and `b` (pane PID `3421771`) have sealed FAIL receipts. [Local submission checkpoint][local] · [Compute snapshot][watch] · [Coordinator dispatch][dispatch] · [Exact-code review][code-review] |
+| Blocked, D.3b production | `local/20261208-06` delivered unsigned branch `local-20261208-06-d3b-launch-note-review2` at `55c349db035daf0ea13d79a8246d851402d17b47`. Proposed `d3b-prod-20261208-a` awaits an accepted same-job PASS, measured capacity, the completed and independently reviewed launch note with the bound deployment digest, and the author's separate launch authorization. D.3b runs under either gate verdict. [Local draft][local] · [Signed PLAN][plan] |
+| Blocked, offline gate and remaining evidence | The signed A3/A5-family freeze is confirmed. A4 draft `3d5822c6` awaits review and dispatch. The test/evaluation release needs the supplementary A4 freeze or the disclosed permanent omission under R1-A4-STAGED-FREEZE, the release checks and post-freeze units 3–5. The sole gate read additionally needs the required proof checks and approved read procedure. C1 follows its signed reads. D.3c and HPO-REF have separate launch prerequisites. [Signed PLAN][plan] · [A4 handoff][a4] |
+| Idle and other jobs | Writer is idle. Compute's last published snapshot shows deepthought and TASL-2/7 idle for Paper B, Ada card 0 occupied by foreign PID `3762646`, and held Paper A HTCondor job `760193.0`. Two NEMO2 H200 slots were advertised unclaimed with no active card binding them. The Ada snapshot predates the card-2 admission. A5 run B `trackp-p4-p2-a5-predict-20261208-b` and arms-frozen Run II are complete. Gemma `gemma-context-retry2-20261208c` remains stopped pending the post-D.3b decision. [Compute snapshot][watch] · [Local checkpoint][local] |
+
+| Record or artifact | SHA-256 |
+| --- | --- |
+| Published PLAN | `246e1ffd140349e77d9545d6eed17bf7bcdda34be7b04abbc9789fe7de685aea` |
+| Published runbook | `1ae7db40ad2f4879e2bcfb8415a8724a3e06ee69f81b18b47b52d87d3fb60ce5` |
+| Coordinator STATE | `143f60d1d7ba58a47421eddee7b0d73d41c2a895e42abd4447790952e907e2e1` |
+| T1 Writer task card | `123f0ea7e1f0351c978056c38e5eea24195a717529555608d0f77ad12aedf60f` |
+| T1 public receipt summary | `8062f16a433bde9b6ebfd6e01e7ed800d992661c365004137feebb19bcdfad28` |
+| Published claim sheet | `21db4e6fb2f88d267c12a3588d00a87888589a1f769a02d2a796e98023a2df0d` |
+| Confirmed arms-frozen record (independently accepted with minors) | `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178` |
+| Second exact-code review | `8a3420335697a8dba4927cb75f014317805765641296bf744b7852195131cd05` |
+| Published non-pass preview PDF | `3e79e1282ec6ebc187601961317d26ea4e35aab9213d07f2348f97166f2f61b9` |
+| Published pass preview PDF | `8719adf366762dc683163bd40818747895f4aa750e653b28c181b5fee402dc4f` |
+| T1 candidate merge non-pass preview PDF | `8f8892d4e722c42903cd567823ed2edbb4e97bc220c8c217ef6cf516193488db` |
+| T1 candidate merge pass preview PDF | `1a400d7f728e5f918630bcc462f23f36d0a7e7c9b50de40bc21eabf06077d40d` |
+
+**Decided alone.** Used isolated Git metadata inside both assigned worktrees because the original research worktree denied writes to `FETCH_HEAD`. Preserved the parked research edits and built the candidate merge tree locally to confirm that the submitted T1 wording integrates with the published forecast table. Builds used `TZ=UTC`, `SOURCE_DATE_EPOCH=1796515200` and `FORCE_SOURCE_DATE=1`. Job status comes from committed owner records and the coordinator dispatch. Writer submitted zero jobs and used only released evidence and engineering status records.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/0acd499b76d490834dde92732f0802f25e6f3e83/STATE.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/README.md#build-a-draft
+[claim-sheet]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/proposals/PAPER_B_CLAIM_TABLE_SHEET_20261126.md
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[receipt]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/reports/t1_traindev_neg_inf_20261206/summary.json
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/PLAN.md#10-open-decisions
+[runbook]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md
+[dispatch]: https://github.com/dowlingwong/Agent_paper_B/blob/0acd499b76d490834dde92732f0802f25e6f3e83/tasks/compute/20261208-01-d3b-priority.md#coordinator-note-8-dec-2030-local
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/bb10c407fb569ef4e4d9ae3468ecf104cf418997/reports/20261208-06-d3b-launch-note.md
+[watch]: https://github.com/dowlingwong/Agent_paper_B/blob/0c050585d16995ef839874a338ddd0131ae48bff/reports/20261208-112-round.md
+[code-review]: https://github.com/dowlingwong/Agent_paper_B/blob/dd1f1fe00f7abc1aa66fc5204d75bc8137864c35/docs/r1/reviews/D3B_LAUNCH_COMMIT_REVIEW_2_20261208.md
+[a4]: https://github.com/dowlingwong/Agent_paper_B/blob/bb10c407fb569ef4e4d9ae3468ecf104cf418997/reports/20261208-03-a4-staged-drafts.md
