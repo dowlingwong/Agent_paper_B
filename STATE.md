@@ -733,3 +733,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:40:** merged D.3b installed-receipt binding + torch-free A5 regression + two Claude reviews → main `04de8763` (suite base vs merge same failure IDs). A5 -b production running on Ada.
 
 **14:30:** A5 -b running on Ada since 13:19Z (authorize PASS: note 2a7de336, code eba246c2, published_main 04de8763; 13 arms over cards 0–3; no STOP). deepthought available for D.3b terminal audits.
+
+**15:30:** A5 predict-only -b PASS: 13/13 rc 0; counts = A3 totals; four full arms dev replay 371/371 Δp 0.0 at 0.0001; 0 autotune; 0.711 held device-h; 18.5 min. Driver deadlocked in post-processing after all arms sealed → aggregate seal recovered separately (169/169; manifest 01943d4a). Local bound all 13 digests in the staged freeze draft (d11dbd7d). → Claude review of both routed. Then: A§13 frozen:true publication, render, Compute host arms_freeze check, independent check, freeze line to the author.
