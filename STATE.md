@@ -753,3 +753,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **18:05:** official smoke driver review ACCEPTED WITH MINORS @ c6c579b1 (no false-PASS path; nine cases match the spec). Coordinator acknowledges m2/m3 as disclosed deviations for the D.3b note. Waiting for my suite, then merge to main and post CODE_COMMIT to Compute (m7).
 
 **18:25:** merged the official smoke driver + review + staging → main `e00be061` (suite same IDs). Compute told to run pre-checks + the official smoke at CODE_COMMIT e00be061.
+
+**18:35:** Compute running the official smoke at e00be061. In parallel: Claude launch-commit review of e00be061 (gate needs a review naming the exact paper commit — m7) and Local drafts the D.3b launch note (local/20261208-06; smoke receipt + capacity placeholders).

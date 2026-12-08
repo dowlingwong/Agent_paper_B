@@ -1,0 +1,17 @@
+# local/20261208-06 — D.3b launch note: final draft for the author's signature (Paper B FIRST PRIORITY)
+
+Prepare now, filling everything except the smoke receipt and the measured capacity (Compute is running the official smoke at
+`e00be06169abf36a9e6d8cf181ab4f38991b3b45`):
+- The canonical note `docs/r1/authorizations/d3b_YYYYMMDD.md` exactly as `r1/c3/d3/d3b_launch.py` parses it (one ```text key block; approved,
+  signed_by, a6_entered: false, R1-D3B-SIDECAR route, run ID, harness pin, constants, rev 7 pins, paper_commit = e00be061…, the launch-commit
+  review path (coordinator is routing `D3B_LAUNCH_COMMIT_REVIEW_20261208.md`), arms_frozen = `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md`
+  sha256 4818c70b…, environment receipt 7aa7918a…, deployment manifest hash, smoke receipt placeholder).
+- Scope exactly as the author directed (8 Dec): 7 T0 CPU nodes, D.3a instances 6201–6218, A3 + A5 × 126 = 252 campaigns in 14 chunks, W = 20,
+  call cap 80, rule layer/screen/threshold/KG verify as A2, a6_entered = false, R1-D3B-UNCONDITIONAL; terminal audits on deepthought; the
+  frozen analysis runs once; the results table the author asked for (A3 and A5 vs D.3a A0 and A2: final gain + interval, training runs, LLM
+  calls, prompt tokens, completion tokens, skipped runs, keeps, distinct configurations, Kev sidecar GPU time).
+- Disclosed deviations: smoke m2 (measured sidecar wraps FrozenA5Loader), m3 (fresh-E2 trigger), m5 (production 20G systemd scope not
+  exercised by the smoke), the R1-D3B-ENV differences, the kernel-pin scope.
+- The exact PLAN §10 row text `R1-D3B-LAUNCH` the gate requires (note path + sha256 + paper commit), and draft dated-heading prose.
+- A capacity section with placeholders for the smoke's measured per-campaign wall / proposer / worker / Kev sidecar GPU time.
+No code change unless the gate format requires it (then route for review). The coordinator routes the review.
