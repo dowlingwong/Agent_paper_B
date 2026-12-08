@@ -1,0 +1,193 @@
+Compute 20261208-106 capture — arms-frozen Run II on deepthought
+UTC capture: 2026-12-08T15:2xZ; host deepthought; base main 0d15df339
+
+=== deliverable branch ===
+compute-20261208-01-arms-frozen-run2 3177f02d7b7b8f071c83d3b627f6720d5329b06e
+
+=== rendered record ===
+4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178  docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md
+
+=== strict-check.json (check.sh) ===
+{
+ "pass": true,
+ "arms": [
+  "A3",
+  "A3@lono:digits_mlp",
+  "A3@lono:openml_breast_w",
+  "A3@lono:openml_climate",
+  "A3@lono:openml_credit_approval",
+  "A3@lono:openml_ionosphere",
+  "A3@lono:openml_sonar",
+  "A3@lono:tabular_mlp",
+  "A3@loso:MLAgentBench",
+  "A3@loso:MLGym",
+  "A5",
+  "A5-kev-0.8b",
+  "A5-qwen3.5-0.8b-base",
+  "A5-qwen3.5-4b-base",
+  "A5@lono:digits_mlp",
+  "A5@lono:openml_breast_w",
+  "A5@lono:openml_climate",
+  "A5@lono:openml_credit_approval",
+  "A5@lono:openml_ionosphere",
+  "A5@lono:openml_sonar",
+  "A5@lono:tabular_mlp",
+  "A5@loso:MLAgentBench",
+  "A5@loso:MLGym"
+ ],
+ "artefacts_rehashed": 82,
+ "receipts_rehashed": 3,
+ "code_commits": [
+  "282b85745cf33c79e43d7fd505de0ec7ae799535",
+  "eba246c2a8788a862f0577f4c9b5ad0622fac1a3"
+ ],
+ "constants_files_rehashed": 2,
+ "amendments_rehashed": 1
+}
+
+=== p4-supplementary.json (check_a5.py) ===
+{
+  "arms": {
+    "A5": {
+      "complete_sha256": "70ca23895782f5a21e91f96fd032e3e3ad77f277b2a3745f4544d993875fae1f",
+      "dev_replay": {
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371
+      },
+      "n_predictions": 6658,
+      "predictions_sha256": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701"
+    },
+    "A5-kev-0.8b": {
+      "complete_sha256": "00b7ce0061b35c805df3906e1b313de3fc8cb2b6e7505bfa48a7c18828a60b93",
+      "dev_replay": {
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371
+      },
+      "n_predictions": 6658,
+      "predictions_sha256": "8e3b4987a07b5a5aa730c25c85b84d5c803af82bb11bfe76e686688eb7be078f"
+    },
+    "A5-qwen3.5-0.8b-base": {
+      "bin_logits_sha256": "741928d10f256e12b0c74631d5e660fe6727736262cb894d0e2d44ef1705ac5f",
+      "complete_sha256": "7329a039af6f5287446d0077183b8b56bb15c80668d0e5e5776634fee02c43d9",
+      "dev_replay": {
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371
+      },
+      "n_predictions": 6658,
+      "predictions_sha256": "e4e745ae0c41cfd052fd00bdae02997377b0e3c01ceb0519d14ab6d1ac997598"
+    },
+    "A5-qwen3.5-4b-base": {
+      "bin_logits_sha256": "4216c9da0d7bb6196d9165dd29e75545c033e6b0ced69654538662972c02983b",
+      "complete_sha256": "9759a26f04f2e540d5bb5785629cd7c0e20b669034e148df3f77561a28628f1c",
+      "dev_replay": {
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371
+      },
+      "n_predictions": 6658,
+      "predictions_sha256": "0e3dc66c5a626647ca176d8f7a9121af2df5acdf470c4af7aadc450fe8ad1442"
+    },
+    "A5@lono:digits_mlp": {
+      "complete_sha256": "75354f86c812aeac8df950a2a067b3e10c129af0f4f0507a3b6c6f124540aecf",
+      "n_predictions": 684,
+      "predictions_sha256": "a33e0c5cb5a6e0a9b40bf17d0071ce071f3f80179cc0e89c992e4921d1e3da97"
+    },
+    "A5@lono:openml_breast_w": {
+      "complete_sha256": "f91cc31ff8e169c4001e4cf4065a6bd143ea40391ce2d7bc8ed1295b49a470c9",
+      "n_predictions": 596,
+      "predictions_sha256": "316eca9a7ba98bd2fdea5c00d2a36ddc7d6955ff3398fe9f13acd60b328a448d"
+    },
+    "A5@lono:openml_climate": {
+      "complete_sha256": "bf3b45f6b505f8cf69f7ba69fa63be19e5a723de89ffefa8522f70625122120a",
+      "n_predictions": 600,
+      "predictions_sha256": "f4279061a3d9f37861730000ee054c636bdcf4ff0b306a26e30ca5ccedc2d829"
+    },
+    "A5@lono:openml_credit_approval": {
+      "complete_sha256": "b7ff385cbff8f7356026c535c20b48f630eed8458787c00fd08fd3765cf0ecac",
+      "n_predictions": 585,
+      "predictions_sha256": "78430bd4b74c395eda3ed570ade94304db674d79e3447bd7500a2cb766fe7ab0"
+    },
+    "A5@lono:openml_ionosphere": {
+      "complete_sha256": "9f9a6f8abdfd39c4359dc4d4c89cb97969373abd90aed38ad882958750da42fc",
+      "n_predictions": 610,
+      "predictions_sha256": "cba93aa4068246f6bb2af509a665197431ef76849a88d31eb27c1b91804902fe"
+    },
+    "A5@lono:openml_sonar": {
+      "complete_sha256": "a1791f7981c552799e1f917a3ed6d424330c694cb6450b35fe5fbad79bb9cee2",
+      "n_predictions": 637,
+      "predictions_sha256": "59f22f839e3ce770b22020cd4733afee711e0599a2a049ddc186b4340df961aa"
+    },
+    "A5@lono:tabular_mlp": {
+      "complete_sha256": "c3c83c8aa01e497cc1ae9b69377a83026b99ff10166d4a5afb3968149203840c",
+      "n_predictions": 684,
+      "predictions_sha256": "38951474e063727e86beba4db6d6e2f66cb680b66d20efeaec5c963bb7728e17"
+    },
+    "A5@loso:MLAgentBench": {
+      "complete_sha256": "017e1d1d5ce9499990f8e2ea4ac4a808bce0d8b3aa8e3f7c852ca9071de7d307",
+      "n_predictions": 541,
+      "predictions_sha256": "de1041acd865d6b2309d107d6b63cdf78d1c761f607005236368ae5e9b136d40"
+    },
+    "A5@loso:MLGym": {
+      "complete_sha256": "2b7cec0c47a8ea8e4ad5e4864d0f519f7e857dba5f053fbe07bac16f1acf3bf7",
+      "n_predictions": 1105,
+      "predictions_sha256": "8a86ef90558ef0ceb711ff4ae964631d81061aae22f111d98abd0c883151927c"
+    }
+  },
+  "pass": true,
+  "record_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+  "recovery_manifest_sha256": "01943d4a21eb9cd82ef63c5421447b5b5736e51f02fdace7fbfc1e71c9d605a4",
+  "run_id": "trackp-p4-p2-a5-predict-20261208-b",
+  "supplementary_files_rehashed": 15,
+  "supplementary_sums_sha256": "46d61eac064c4ab1aabcbc3a6e5897021e07357eac2ea604884fa972e2827e8b"
+}
+
+=== postfreeze-check.json ===
+{
+ "out": "/ceph/dwong/paperb_arms_frozen_20261208/run2-20261208a/work/postfreeze-fields.json",
+ "sha256": "4f17d115193b7222dba6e0f3ddaafe1c4ce790c04419ad4f922c53b13298ab32",
+ "amendment_sha256": "ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51",
+ "constants_sha256": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+ "nodes": [
+  "digits_mlp",
+  "mlab_cifar10",
+  "mlab_imdb",
+  "mlab_ogbn_arxiv",
+  "mlgym_breakout_minatar",
+  "mlgym_cifar10",
+  "mlgym_fmnist",
+  "mlgym_houseprice",
+  "mlgym_titanic",
+  "openml_breast_w",
+  "openml_climate",
+  "openml_credit_approval",
+  "openml_ionosphere",
+  "openml_sonar",
+  "openml_wdbc",
+  "tabular_mlp"
+ ],
+ "d3_constants": {
+  "path": "docs/r1/reports/d3_g2_20261127/d3_constants.json",
+  "sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93"
+ }
+}
+
+=== delivered captures sha256 ===
+dc31171e5cc539ba3dc099285df4dff50e1f40e8ae7ae335477ebb0874b06282  a5_predict_b_seal_attempt1.py
+a8803d3654532fa54aecc667b20f52092530fd23a086e496d9b98f295129c4f4  a5_predict_b_seal_attempt2.py
+13185d16b3b247c0ab2d09ab593b3eda08c1fa0d454d7fd5116ff08844c3d776  a5b-seal-attempt1-run-manifest.json
+f0bee8984f8be4fce72aa7ef7929a0e15b12e585e2ee33c0ccf6687cd3ecfa6f  checker-commit.txt
+57ea81eba7c2912d0cc1a8f80b5d9f5a9cc51077d822ab629a84566f81193857  p4-supplementary.json
+46d61eac064c4ab1aabcbc3a6e5897021e07357eac2ea604884fa972e2827e8b  p4-supplementary.sha256
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  postfreeze-check.err
+317dbe51d173eb20225ea7a7d4dc6872109c19269735c7f7cda075ed2b1696e4  postfreeze-check.json
+1a5dccaa57ab3060dcb03974a1f3566d17473510750dc937909e196aef420708  render-sha256.txt
+418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b  strict-check.err
+f2db8f6d9fe8982a8219d5a5ecc79ce30046599764c92cc292547117806c89aa  strict-check.json
+
+=== II-P2 first/last ===
+47 lines; failures=0
+arms_t0_20261123/ENVIRONMENT.md: OK
+arms_t0_20261123/logs/train_a3.log: OK
