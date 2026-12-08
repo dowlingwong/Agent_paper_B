@@ -28,7 +28,9 @@ A6 requires the corresponding checks if admitted.
    freeze and accelerator runtime versions.
 2. Run on `ucrtasl` as `zli538` with Paper B's signed Ada priority. Acquire
    one RTX 6000 Ada device lease and record job ID, lease path and holder,
-   device UUID, driver and job-scoped `CUDA_VISIBLE_DEVICES`. Keep the
+   device UUID, driver and job-scoped `CUDA_VISIBLE_DEVICES`. Hold the
+   manifest's CPU lease and run the whole job under its 16-CPU `taskset`,
+   with the same thread environment as D.3a. Keep the
    proposer resident while the sidecar starts and runs all cases. Use the
    rev 7 Gemma GGUF, llama-server binary and interpreter shim with exact
    hashes, `-c 32768 -ngl 999 -np 1 --jinja`, q8_0 for both K and V,
@@ -49,7 +51,9 @@ A6 requires the corresponding checks if admitted.
    module origins in each environment. In the campaign environment
    verify imports of `transformers`, `tokenizers` and `huggingface_hub`
    at the recorded SFT serializer versions. Verify that all six staged
-   tokenizer snapshots load offline. Import LightGBM in the campaign
+   tokenizer snapshots load offline. Record one token count for each
+   tokenizer on the synthetic prompt. Verify its serialized prompt
+   bytes match P.4's serialization on the same fixture. Import LightGBM in the campaign
    environment and check its version and compatibility against the
    selected A3 artifact's recorded training environment. If a check
    fails, report the blocker and hold smoke dispatch. A changed campaign
@@ -58,12 +62,13 @@ A6 requires the corresponding checks if admitted.
 4. In the reviewed paper checkout, bind the same manifest, record and
    expected digests the run will use. Run the existing engineering entry
    points under the campaign environment, with the staged tokenizer
-   cache selected and downloads disabled.
+   cache selected and downloads disabled. Hold admission until the
+   accepted environment receipt and author decision bind the overlay.
 
    ```sh
    CAMPAIGN_PYTHON=/data1/zli538/paperb_d3a_20261129/venv/bin/python
    AUDIT_SHIM=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
-   export PYTHONPATH="$AUDIT_SHIM"
+   export PYTHONPATH="$AUDIT_SHIM:$AUTHORIZED_OVERLAY"
    export HF_HUB_CACHE="$TOKENIZER_CACHE" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
    "$CAMPAIGN_PYTHON" -m r1.c3.d3.campaign_chunk check-learned \
      --manifest "$MANIFEST" --record "$ARMS_FROZEN" \
@@ -89,12 +94,24 @@ A6 requires the corresponding checks if admitted.
    fixture fixed before inspecting predictions.
 
    Start the real A5 service with the bound P.4 interpreter and reviewed
-   deployment entry point. Instantiate `serve.Sidecar(pin, FrozenA5Loader())`
+   deployment entry point. Set its `PYTHONPATH` to the paper checkout
+   explicitly. Instantiate `serve.Sidecar(pin, FrozenA5Loader())`
    on the sidecar loopback port. The pin is the instance returned by
    `d3.learned.bind_a5` for those inputs. GET `/health` before forecasting
    and after the final clean forecast. Require HTTP 200, status `ok`, and
    exact equality to the preflight's expected digest. Capture the HTTP
    status, digest, timestamp, PID and job and lease identity for both.
+   Record the live sidecar's `torch.get_num_threads()` and its checked
+   `sidecar_runtime` (P.4 interpreter path, binary SHA-256, Python,
+   torch and transformers versions). Confirm the real entry point
+   imports successfully under that interpreter before service startup.
+5. On the job's actual proposer route, make one charged manager call
+   using a synthetic input. Verify the pinned harness emits its
+   corresponding `llm_call` event with positive integer `prompt_tokens`
+   and `completion_tokens`. A charged call without that event is a STOP,
+   even when the server response reports usage. Missing, zero or malformed
+   counts also STOP. Record the charged-call count and the two emitted
+   token counts.
 
 ## Ordered cases
 

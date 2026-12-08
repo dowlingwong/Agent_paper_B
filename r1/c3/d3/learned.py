@@ -186,6 +186,30 @@ class FrozenA5Loader(TorchLoraLoader):
         return lambda logits: apply_temperature(logits.cpu().numpy(), temperature).tolist()
 
 
+def check_deployment_prior(deployment: dict, arm: str, prior: FrozenA3Prior | FrozenA5Pin) -> None:
+    """Match the loaded primary prior to the implementation fields of the deployment."""
+    if arm == "A3":
+        pins = deployment["a3"]
+        checkpoint, calibration = (pins[name]["sha256"] for name in ("checkpoint", "calibration"))
+        for digest in (checkpoint, calibration):
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise PinError("D.3b deployment A3 needs separate booster and calibration SHA-256 pins")
+        digest = hashlib.sha256(bytes.fromhex(checkpoint) + bytes.fromhex(calibration)).hexdigest()
+        _match(prior.digest, digest, "D.3b deployment A3 booster and calibration")
+    else:
+        pins = deployment["a5"]
+        expected = {
+            "adapter": pins["adapter_file_sha256"],
+            "head": pins["heads_file_sha256"],
+            "manifest": pins["best_manifest_sha256"],
+            "calibration": pins["calibration"]["sha256"],
+            "p4_arm_pin": pins["p4_arm_pin"]["sha256"],
+            "host_config": pins["host_config_sha256"],
+        }
+        for name, digest in expected.items():
+            _match(prior.files[name]["sha256"], digest, f"D.3b deployment A5 {name}")
+
+
 def preflight(argv: list[str]) -> int:
     """Bind staged artifacts and construct the G1 controller, without running a campaign."""
     import argparse
@@ -196,6 +220,8 @@ def preflight(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=preflight.__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--record", required=True, type=Path)
+    parser.add_argument("--deployment", type=Path, help="verify finalized deployment artifact bindings")
+    parser.add_argument("--deployment-sha256")
     parser.add_argument("--record-sha256", required=True)
     parser.add_argument("--artifacts", required=True, type=Path)
     parser.add_argument("--arm", required=True, choices=("A3", "A5"))
@@ -204,19 +230,36 @@ def preflight(argv: list[str]) -> int:
     parser.add_argument("--host-config", type=Path)
     parser.add_argument("--sidecar-url")
     args = parser.parse_args(argv)
+    if (args.deployment is None) != (args.deployment_sha256 is None):
+        parser.error("--deployment and --deployment-sha256 are required together")
     a5_fields = (args.base, args.host_config, args.sidecar_url)
     if (args.arm == "A5" and not all(a5_fields)) or (args.arm == "A3" and any(a5_fields)):
         parser.error("--base, --host-config and --sidecar-url are required together for A5 only")
     try:
         refuse_sealed(args.manifest)
+        arms_freeze.refuse_input_path(args.manifest)
         manifest = adapter.load_manifest(args.manifest)
         if manifest.stage != "b" or args.arm not in manifest.arms:
             raise PinError("expected a D.3b manifest declaring this arm")
+        deployment = None
+        if args.deployment is not None:
+            refuse_sealed(args.deployment)
+            arms_freeze.refuse_input_path(args.deployment)
+            data = args.deployment.read_bytes()
+            _match(hashlib.sha256(data).hexdigest(), args.deployment_sha256, "D.3b deployment")
+            deployment = json.loads(data)
+            _match(args.record_sha256, deployment["arms_frozen_sha256"], "D.3b deployment freeze")
+            _match(sha256_file(args.manifest), deployment["campaign_manifest"]["sha256"],
+                   "D.3b deployment campaign manifest")
+            if deployment.get("a6_entered") is not False or tuple(manifest.arms) != ("A3", "A5"):
+                raise PinError("this D.3b deployment is the two-arm A3/A5 stage")
         paths = (args.record, args.record_sha256, args.artifacts)
         if args.arm == "A3":
             prior = load_a3(*paths)
         else:
             prior = bind_a5(*paths, base=args.base, host_config=args.host_config)
+        if deployment is not None:
+            check_deployment_prior(deployment, args.arm, prior)
         constants = adapter.load_constants(manifest)
         node = adapter.load_registered_node(args.node, repo_root=adapter.HARNESS)
         ctx = adapter.node_context(args.node, adapter.HARNESS / "nodes" / args.node, node, constants)
@@ -229,3 +272,81 @@ def preflight(argv: list[str]) -> int:
                       "digest": controller.prior.digest, "record_sha256": args.record_sha256,
                       "verify_seeds": seeds}, sort_keys=True))
     return 0
+
+
+def check_sidecar_runtime(runtime):
+    """Refuse an interpreter or package version outside the recorded P.4 stack."""
+    from importlib.metadata import PackageNotFoundError, version
+    import sys
+
+    if (sys.executable != runtime["python"]
+            or ".".join(map(str, sys.version_info[:3])) != runtime["python_version"]):
+        raise PinError("A5 sidecar interpreter path or version differs from P.4")
+    _match(sha256_file(sys.executable), runtime["interpreter_sha256"], "P.4 sidecar interpreter")
+    try:
+        for package in ("torch", "transformers"):
+            if version(package) != runtime[package]:
+                raise PinError(f"A5 sidecar {package} differs from P.4")
+    except PackageNotFoundError as exc:
+        raise PinError("A5 sidecar is missing a pinned P.4 package") from exc
+
+
+def serve_a5(argv=None):
+    """Run the exact-bound A5 service in the P.4 sidecar interpreter."""
+    import argparse
+    import os
+    from urllib.parse import urlsplit
+
+    from r1.c3.d3 import job_gpu
+    from r1.c3.d3.endpoint_guard import HostProbe
+    from r1.c3.serve import Sidecar
+
+    ap = argparse.ArgumentParser(description=serve_a5.__doc__)
+    for arg in ("manifest", "record", "artifacts", "base", "host-config"):
+        ap.add_argument(f"--{arg}", type=Path, required=True)
+    for arg in ("manifest-sha256", "record-sha256", "lease", "gpu-uuid"):
+        ap.add_argument(f"--{arg}", required=True)
+    args = ap.parse_args(argv)
+    sidecar = None
+    try:
+        refuse_sealed(args.manifest)
+        arms_freeze.refuse_input_path(args.manifest)
+        raw = args.manifest.read_bytes()
+        _match(hashlib.sha256(raw).hexdigest(), args.manifest_sha256, "D.3b sidecar manifest")
+        manifest = json.loads(raw)
+        if (manifest["schema"] != "r1_d3_campaign_manifest/v1" or manifest["stage"] != "b"
+                or manifest["arms"] != ["A3", "A5"]):
+            raise PinError("A5 service needs the two-arm D.3b manifest")
+        route = manifest["route"]
+        endpoint = urlsplit(route["sidecar_url"])
+        if not endpoint.port or route["sidecar_url"] != f"http://127.0.0.1:{endpoint.port}":
+            raise PinError("A5 service requires the D.3b loopback endpoint")
+        check_sidecar_runtime(route["sidecar_runtime"])
+        probe = HostProbe(ss_bin="ss", nvidia_smi_bin="nvidia-smi", proc_root="/proc")
+        job_gpu.check_cpu_binding(route)
+        job_gpu.leased_environment(args.lease, args.gpu_uuid, probe=probe)
+        if (os.environ.get("CUDA_VISIBLE_DEVICES") != args.gpu_uuid
+                or os.environ.get("PYTHONPATH") != str(Path(__file__).resolve().parents[3])):
+            raise PinError("A5 must start with the lease UUID and the explicit paper checkout PYTHONPATH")
+        pin = bind_a5(args.record, args.record_sha256, args.artifacts, base=args.base,
+                      host_config=args.host_config)
+        import torch
+
+        sidecar = Sidecar(pin, FrozenA5Loader())
+        url = sidecar.start(endpoint.hostname, endpoint.port)
+        print(json.dumps({"url": url, "pid": os.getpid(), "digest": sidecar.digest,
+                          "sidecar_runtime": route["sidecar_runtime"],
+                          "torch_num_threads": torch.get_num_threads()}, sort_keys=True), flush=True)
+        sidecar.thread.join()
+    except KeyboardInterrupt:
+        return 0
+    except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
+        ap.exit(2, f"STOP: {exc}\n")
+    finally:
+        if sidecar is not None:
+            sidecar.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(serve_a5())

@@ -1,0 +1,1477 @@
+{
+  "a1_a2_constants": {
+    "path": "docs/r1/reports/arms_t1_20261206/a1_a2_constants.json",
+    "sha256": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c"
+  },
+  "a3_entries": {
+    "path": "docs/r1/reports/arms_t1_20261206/entries.json",
+    "sha256": "8c2ca995395c97935669f1faff896ceff9f6447c906551c5b54a885ff55e9eed"
+  },
+  "a3_settings": {
+    "calibration": "temperature",
+    "twin_weight": "mode_group"
+  },
+  "a5_inputs": {
+    "candidate": "05903f0651e20be4d41a3b62ab5530462b6fbba2",
+    "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/INPUTS.json",
+    "sha256": "42b606768ab3ca975be4f0480760fd08db86ff669d1d70b7e32e86bc32762db8"
+  },
+  "arms": {
+    "A3": {
+      "arm": "A3",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3/calibration.json",
+        "sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3/model.txt",
+        "sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 6658,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3/predictions.json",
+        "sha256": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.13284983841805587,
+          "sweep2_only": 0.14136170059290457
+        }
+      },
+      "role": "primary",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3/selection.json",
+        "sha256": "9e98825eb0cb96497e0b5111ad18f348e4a926a0184e32217dbea0185d9655bc"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@lono:digits_mlp": {
+      "arm": "A3@lono:digits_mlp",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/calibration.json",
+        "sha256": "8e6c6eb1f12ed27f9a6f27b70495fd2e2048c6a3abb13964a3b506338a141079"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/model.txt",
+        "sha256": "be9a8022eb5fe641e122879d3af5721819aba12508044bb6b405cce94919805f"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 684,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/predictions.json",
+        "sha256": "ca4e046b747c236fe8bdf2be7699c47c57e07e12ebb77bdf29dc44e768633386"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.12341246383467906,
+          "sweep2_only": 0.13938408222561136
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/selection.json",
+        "sha256": "f84fc952ef69f016438c447b1c17bd73e40d3e96cd9aa7901434b38363bf7fa5"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@lono:openml_breast_w": {
+      "arm": "A3@lono:openml_breast_w",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/calibration.json",
+        "sha256": "ba0a650b2862b1d655d385dc742b4e5d4ff989db25b235f3e29e274c3f7ec9b6"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/model.txt",
+        "sha256": "8b36cabf32ba2af9f29040a72e568205170669f15ba1745595df1d7307f8e7ba"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 596,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/predictions.json",
+        "sha256": "8659900aabe0ce1c0f9d623c79ffe65d5aca0bc97bd21451ce173e3804fdb6a2"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.13951379653424584,
+          "sweep2_only": 0.1585898184104507
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/selection.json",
+        "sha256": "247b9a18e5b6d2eb7247d4c4410fced4e89d029f0e3f672a1343ad2304e614c8"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@lono:openml_climate": {
+      "arm": "A3@lono:openml_climate",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_climate/calibration.json",
+        "sha256": "69d26578178fd16afd86fbcfd41e2e0eeb70ebbe4f8b6e7f9ff26bd832c52350"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_climate/model.txt",
+        "sha256": "4f4f2ef8ee64da5d70efb86cceb0b45a9311174a3d87f6f14df149a43d17b009"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 600,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_climate/predictions.json",
+        "sha256": "fa342378ee47e0087218ae87a655b84c2b41d574b24451a9b931ef8e68fc90e2"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.14061129603363323,
+          "sweep2_only": 0.16360508797330814
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_climate/selection.json",
+        "sha256": "c0a9dea9fc04061ad1f7d011a82ff01c483f693458bdc8b1eb0a4221cd04c7d9"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@lono:openml_credit_approval": {
+      "arm": "A3@lono:openml_credit_approval",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/calibration.json",
+        "sha256": "495cc201c74b3eb9c85c0e83fd813f2c229ed8b29b54226bfa66bcc10aa6a8bf"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/model.txt",
+        "sha256": "acdede833cc6a2b53a5165dbdb77e875932415e5c9e248cde4140c7ede0e2d37"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 585,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/predictions.json",
+        "sha256": "472685cdd2e8c1dc1d099cbc20fdbff7e2301e1f0eac4aa01d9dc7aba20604df"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.10705555609563516,
+          "sweep2_only": 0.12263721599762366
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/selection.json",
+        "sha256": "f7377c0843b744f016f1f73576ba726411ac55f33a59e04640c66d9d748f1305"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@lono:openml_ionosphere": {
+      "arm": "A3@lono:openml_ionosphere",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/calibration.json",
+        "sha256": "b806f5d9606de16507a45d368cd01d19561600198c1404654f01b8c1b85b666f"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/model.txt",
+        "sha256": "e548cf9aa14de4456f86b199bacec540dc5530ee403a6b4f76120066aa6ccc00"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 610,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/predictions.json",
+        "sha256": "4ba9bb499c4f8a4551f79c1d4f4b4a980257f4074e2a0895b528da58ca539ae9"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.13230013813876187,
+          "sweep2_only": 0.15374809847478688
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/selection.json",
+        "sha256": "913b716ef7fdbd98242de499048e15503f85d1d9555c800430bcded7e752133a"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@lono:openml_sonar": {
+      "arm": "A3@lono:openml_sonar",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/calibration.json",
+        "sha256": "e9bef08e274df723dcdce18d2cdde3511da8a34688a38455d5c2c0abac3c6687"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/model.txt",
+        "sha256": "36bb86bee8bc836d7baf898015e910645e3b1b8d2e65791eb25a41823c373dfa"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 637,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/predictions.json",
+        "sha256": "b2ea7acda52d1506dfb746b0f29f5e69bf0b08280a26abbd3af94152113b34b4"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.1480523141524411,
+          "sweep2_only": 0.152571047341401
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/selection.json",
+        "sha256": "976547db248b5357ef1ee693849b0d5d0dadeb1f8f7fb09693581d7d4a1600d8"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@lono:tabular_mlp": {
+      "arm": "A3@lono:tabular_mlp",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/calibration.json",
+        "sha256": "e5d676c472ac9ad0ca973452207b80b6281d19d5756031e15770b4aee073d3d9"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/model.txt",
+        "sha256": "ce7a4e199acb1c9fa3403847a7edce177eac3d33bd451c02e4d644dbaa3338b5"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 684,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/predictions.json",
+        "sha256": "4b8ffaf701bff51e6c97ee54bac1cde2532988268144a969ab29cd7b113683e1"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.1258461235871201,
+          "sweep2_only": 0.16473322035604537
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/selection.json",
+        "sha256": "fbd79e8925106dd99b65f8afbcac2450c54e84fb0a564066d930e6b5687d1b39"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@loso:MLAgentBench": {
+      "arm": "A3@loso:MLAgentBench",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/calibration.json",
+        "sha256": "d410dbbc99b262553ce8d5fec8707e6056f89d06dc776f57b19cacbe1d710ca9"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/model.txt",
+        "sha256": "932b1633a76b13bc8d9c5016115387626f558c4012def890b72928589b9a33c2"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 541,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/predictions.json",
+        "sha256": "bfb83c499b5e636f9199a204e30d45a84e7745b754427a561e91c487f111193b"
+      },
+      "preselect": {
+        "choice": "pooled",
+        "dev_values": {
+          "pooled": 0.1295857586038173,
+          "sweep2_only": 0.1267606036684459
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/selection.json",
+        "sha256": "c442af0597b96d435756c7d955b842c4e3505e151bcaedfab318d255f5723740"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A3@loso:MLGym": {
+      "arm": "A3@loso:MLGym",
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLGym/calibration.json",
+        "sha256": "9b6d897e7b2983e2f6f29a5a19a0240ab31c66051c8b1b0a6beb18175869c980"
+      },
+      "calibration_mode": "temperature",
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLGym/model.txt",
+        "sha256": "5da7249f1b4e5fe4af972a1c027d36597fae6d558aaf9665ff0f9edfc7abc8d9"
+      },
+      "code_commit": "282b85745cf33c79e43d7fd505de0ec7ae799535",
+      "family": "A3 LightGBM (arms.LGBMPrior defaults)",
+      "inputs": {
+        "g5": {
+          "receipt_sha256": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+          "table_proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+          "traindev_partition_sha256": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+        },
+        "sweep1": {
+          "receipt_sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+          "table_proposals_sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+          "traindev_partition_sha256": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"
+        },
+        "sweep2": {
+          "receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+          "table_proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+          "traindev_partition_sha256": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"
+        }
+      },
+      "n_predictions": 1105,
+      "params": {
+        "columns": [
+          "node_code",
+          "key_code",
+          "model_type_code",
+          "new_cat_code",
+          "rows_log",
+          "n_features",
+          "n_classes",
+          "minority",
+          "old_num",
+          "new_num",
+          "log_ratio",
+          "direction",
+          "structural",
+          "active_key",
+          "cfg_equals_incumbent",
+          "active_equals_incumbent",
+          "active_seen_before",
+          "full_seen_before",
+          "key_edit_count",
+          "last_key_delta_z",
+          "last_key_kept",
+          "keeps_so_far",
+          "trials_since_keep",
+          "recorded_gain_z",
+          "budget_frac_left",
+          "budget_index",
+          "memory_on",
+          "invalid_so_far",
+          "same_edit_count",
+          "reverse_of_last_key_edit"
+        ],
+        "lgbm": {
+          "bagging_fraction": 1.0,
+          "deterministic": true,
+          "feature_fraction": 0.9,
+          "lambda_l2": 1.0,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 5,
+          "min_sum_hessian_in_leaf": 0.001,
+          "num_class": 12,
+          "num_leaves": 4,
+          "num_threads": 1,
+          "objective": "multiclass",
+          "seed": 0,
+          "verbose": -1
+        },
+        "rounds": 80
+      },
+      "predictions": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLGym/predictions.json",
+        "sha256": "bfa58b22bd82e269dccd2c385281d367da2d04c666c22e7f2ffd89d0032e15b7"
+      },
+      "preselect": {
+        "choice": "sweep2_only",
+        "dev_values": {
+          "pooled": 0.18177011180163705,
+          "sweep2_only": 0.20958464483647213
+        }
+      },
+      "role": "fold",
+      "selection": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLGym/selection.json",
+        "sha256": "1591fab3dc47921ece8efebaa7e570434215917704421421184a9d6e6aa0366f"
+      },
+      "toolchain": {
+        "lightgbm": "4.7.0",
+        "numpy": "2.4.4",
+        "python": "3.13.15"
+      },
+      "twin_weight": "mode_group"
+    },
+    "A5": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json",
+        "sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best",
+        "sha256": "868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json",
+        "sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.09587947817120143,
+          "kev-0.8b/sweep2_only": 0.0559498115475883,
+          "kev-4b/pooled": 0.147167206143551,
+          "kev-4b/sweep2_only": 0.07481877920562784,
+          "qwen3.5-0.8b-base/pooled": -0.014301532215475895,
+          "qwen3.5-0.8b-base/sweep2_only": -0.012001226596360404,
+          "qwen3.5-4b-base/pooled": 0.11840287266412727,
+          "qwen3.5-4b-base/sweep2_only": 0.008527351249674318
+        }
+      },
+      "role": "primary_A5"
+    },
+    "A5-kev-0.8b": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "783b4ccd26d286c5f5310462dda90efe8efdd4f5795841480b187104f98ace25"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/stage_s/best",
+        "sha256": "c5d50921907f4c1b684397abe6edefeaeae8a491cecb1f1b9683a628bd61caa3"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-0.8b.json",
+        "sha256": "e0cabb1314222b0fb12e600b7b6daad9e12d6ce5e82462f9ee695dcf8ab53624"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5-kev-0.8b/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-0.8b/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.09587947817120143,
+          "kev-0.8b/sweep2_only": 0.0559498115475883,
+          "kev-4b/pooled": 0.147167206143551,
+          "kev-4b/sweep2_only": 0.07481877920562784,
+          "qwen3.5-0.8b-base/pooled": -0.014301532215475895,
+          "qwen3.5-0.8b-base/sweep2_only": -0.012001226596360404,
+          "qwen3.5-4b-base/pooled": 0.11840287266412727,
+          "qwen3.5-4b-base/sweep2_only": 0.008527351249674318
+        }
+      },
+      "role": "full_secondary"
+    },
+    "A5-qwen3.5-0.8b-base": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "947d8b4d6dd8a6da2016448f249f329fe15e0e3861d1be3015c739447918d6de"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "2cbe6c0079e85dc7a670aaa2ac76f42987fbf3ba4dfb6f9757fb4686a4b15204"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-0.8b-base.json",
+        "sha256": "d9308b86e33ef8a6adbd92040d468c5945cb38c08749d4a3647d5c4529dd434e"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5-qwen3.5-0.8b-base/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "qwen3.5-0.8b-base/sweep2_only",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.09587947817120143,
+          "kev-0.8b/sweep2_only": 0.0559498115475883,
+          "kev-4b/pooled": 0.147167206143551,
+          "kev-4b/sweep2_only": 0.07481877920562784,
+          "qwen3.5-0.8b-base/pooled": -0.014301532215475895,
+          "qwen3.5-0.8b-base/sweep2_only": -0.012001226596360404,
+          "qwen3.5-4b-base/pooled": 0.11840287266412727,
+          "qwen3.5-4b-base/sweep2_only": 0.008527351249674318
+        }
+      },
+      "role": "full_secondary"
+    },
+    "A5-qwen3.5-4b-base": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "00288f86d6a29f99732a00ecdd33d2af2e08f2ced980cda789a617d6858704a5"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "12342953e48ced112d770300fc6d44262ba98cfe51bda691f72b31a938c4e377"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-4b-base.json",
+        "sha256": "a90eb2e01fbfcf160bec1b5c6622738f58abf201703eb489953b9ac2f9e7ba3e"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5-qwen3.5-4b-base/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "qwen3.5-4b-base/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.09587947817120143,
+          "kev-0.8b/sweep2_only": 0.0559498115475883,
+          "kev-4b/pooled": 0.147167206143551,
+          "kev-4b/sweep2_only": 0.07481877920562784,
+          "qwen3.5-0.8b-base/pooled": -0.014301532215475895,
+          "qwen3.5-0.8b-base/sweep2_only": -0.012001226596360404,
+          "qwen3.5-4b-base/pooled": 0.11840287266412727,
+          "qwen3.5-4b-base/sweep2_only": 0.008527351249674318
+        }
+      },
+      "role": "full_secondary"
+    },
+    "A5@lono:digits_mlp": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "ba3f9a25d44fcde52b672fd7e1e1d98125aec512a092c281a6a338821cad6933"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "a12a823f0307693255e8bf3f59a52f76751336f27e9702e04eb5058e1118c032"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-digits_mlp/kev-4b.json",
+        "sha256": "8548624d6f600aef96effefb25340f9842ae6aa12868d866798c22a44ce20463"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@lono:digits_mlp/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/sweep2_only",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.11632495477569006,
+          "kev-0.8b/sweep2_only": 0.12969503237073238,
+          "kev-4b/pooled": 0.12974785610200276,
+          "kev-4b/sweep2_only": 0.13787624923365716
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@lono:openml_breast_w": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_breast_w/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "43892b5022bac2625d595b5a9669d291343cd73ba4f8925f5b9b43340278b40c"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_breast_w/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "ef2b677caa3905864006e1fd8c1261f33a46031f86147c309eedf3d6fac230f0"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_breast_w/kev-0.8b.json",
+        "sha256": "16da9664222faefff5d0baba14c77ecd2fc9e4dc12a1a9b5b88f55530f1fb260"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@lono:openml_breast_w/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-0.8b/sweep2_only",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.08652365774172713,
+          "kev-0.8b/sweep2_only": 0.2114524139917057,
+          "kev-4b/pooled": 0.19446871615908878,
+          "kev-4b/sweep2_only": 0.17486996075859146
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@lono:openml_climate": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_climate/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "2311caf7b648fc65a65ed2db4e2d5e69acd143cafb6b4f7c80410fb8b9a42e33"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_climate/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "7033fe6e3425ff48ded65d38ce407ed42aa9fa452f19c95425dd9fa305004397"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_climate/kev-4b.json",
+        "sha256": "381dda64472c97c2ad5ea9e4414338ae5e5c119563656f5dc29975b1591c6cfe"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@lono:openml_climate/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.12350013713253827,
+          "kev-0.8b/sweep2_only": 0.06197468045778525,
+          "kev-4b/pooled": 0.17323543746938422,
+          "kev-4b/sweep2_only": 0.14340234770352067
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@lono:openml_credit_approval": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_credit_approval/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "a09a04909cb597d8f9291d578a1ee3cfeaa4084d895176e991cd9566f43c329c"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_credit_approval/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "38eb5576e0d4bf62887d977288cc82bcfcef13787ad0f7409873cae1d0dbd112"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_credit_approval/kev-4b.json",
+        "sha256": "78bd1397dad81b4c59ab6249f3b8c80a8a57abf1e46ff6238e37bebecb5c3710"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@lono:openml_credit_approval/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/sweep2_only",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.08449403668268989,
+          "kev-0.8b/sweep2_only": 0.1625447781930155,
+          "kev-4b/pooled": 0.15478427079442864,
+          "kev-4b/sweep2_only": 0.1797683146771658
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@lono:openml_ionosphere": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_ionosphere/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "58c706bafcd462064ebd6d3c62886c520b4e5db18df8e224eae007d34a77e8de"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_ionosphere/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "aae2c4ccc3d41ef4c2aff5b2f776633c97b2dc83e30894f5e8ad2c960f34382a"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_ionosphere/kev-4b.json",
+        "sha256": "dd6c84f484c64f23b3864c1a322cf54f3ee1d215dbc270408603fbe538c15ee1"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@lono:openml_ionosphere/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/sweep2_only",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.1517372509763952,
+          "kev-0.8b/sweep2_only": 0.14691204857758938,
+          "kev-4b/pooled": 0.18146284145571007,
+          "kev-4b/sweep2_only": 0.2195513937913363
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@lono:openml_sonar": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_sonar/pooled/kev-0.8b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "44fd978091b7316c9f1ad49ede006e3567bd141ab988676b7194c2dbe6c20e4e"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_sonar/pooled/kev-0.8b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "535baa8f074022916df522729137099660bd735a0ff995c9e77df95b803cc95b"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_sonar/kev-0.8b.json",
+        "sha256": "a802e5e79742a5398f9c15f67c25b5ff8cb78843664bb448b89bd88e0695f654"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@lono:openml_sonar/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-0.8b/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.15614359602367933,
+          "kev-0.8b/sweep2_only": 0.15517909845653038,
+          "kev-4b/pooled": 0.12930371069532678,
+          "kev-4b/sweep2_only": 0.13519950172356332
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@lono:tabular_mlp": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "40d4d53db43ebef96d83ee9fb20754962d32c28da93a9b0a0f51a989a3fe56b1"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "ec591231bd93d874f4ba6edc003b2f0c1f9aa42b1291e10ec1ffff1f22cd5aae"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-tabular_mlp/kev-4b.json",
+        "sha256": "346e4633efa58bdfa6b8aca13f10f65b958bba97f6a32ce20fd72d1ef5879f3b"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@lono:tabular_mlp/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.1254071867128975,
+          "kev-0.8b/sweep2_only": 0.11437234033468113,
+          "kev-4b/pooled": 0.18516614877622384,
+          "kev-4b/sweep2_only": 0.13053652738600838
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@loso:MLAgentBench": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLAgentBench/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "8e85d0e10249405987055a13e8067d4c0048b99dc3ee43c64ff6a1c8dfbdd503"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLAgentBench/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "8675c68f8f5e6b57e2df14ed55445bef2dbbe15bbc6e10b83dc7e8b9b7640e5d"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLAgentBench/kev-4b.json",
+        "sha256": "e6ae79664c7dd4363714459305e0c772f84d955e66e8a9152b5175233869cf40"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@loso:MLAgentBench/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.07840232690313408,
+          "kev-0.8b/sweep2_only": 0.05486823709751907,
+          "kev-4b/pooled": 0.13296389626350966,
+          "kev-4b/sweep2_only": 0.1057192009772087
+        }
+      },
+      "role": "fold_A5"
+    },
+    "A5@loso:MLGym": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLGym/pooled/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "5958bba52d0b7a39898d946b601a55a00cf211da526d0577a958a3a147070a63"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLGym/pooled/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "10ddeefcfc0ad6c1af9adc2a6c71f5c2fcdb605759651165aea8513bb8350102"
+      },
+      "code_commit": null,
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLGym/kev-4b.json",
+        "sha256": "c0b730d52e5cebb5952de88a60bbb5bfe355ec32a8f05587483cbf9d10f0ce7e"
+      },
+      "predictions": {
+        "path": "trackp_p4/predict_only_20261208/A5@loso:MLGym/predictions.json",
+        "sha256": null
+      },
+      "preselect": {
+        "choice": "kev-4b/pooled",
+        "dev_values": {
+          "kev-0.8b/pooled": 0.16602380508814216,
+          "kev-0.8b/sweep2_only": 0.12593605726614437,
+          "kev-4b/pooled": 0.26647791704262164,
+          "kev-4b/sweep2_only": 0.16734525507406034
+        }
+      },
+      "role": "fold_A5"
+    }
+  },
+  "d3_constants": {
+    "path": "docs/r1/reports/d3_g2_20261127/d3_constants.json",
+    "sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93"
+  },
+  "fold_arms": {
+    "A3": "built",
+    "A5": "built"
+  },
+  "postfreeze_amendment": {
+    "arms_freeze_sha256": "2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd",
+    "constants_fitter_sha256": "ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef",
+    "current_sha256": "4a0052452d6cb09944f155eee280a4c0623a4a9b1e3a02f0f8182ab79898d05e",
+    "frozen_sha256": null,
+    "path": "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md",
+    "plan_row": "R1-POSTFREEZE-READS"
+  },
+  "required_secondary_arms": [
+    "A5-kev-0.8b",
+    "A5-qwen3.5-0.8b-base",
+    "A5-qwen3.5-4b-base",
+    "A4"
+  ],
+  "status": "draft, requires verified freeze inputs and coordinator publication"
+}

@@ -32,7 +32,7 @@ from r1.c3.d3.snapshots import (
     utc_now,
     wrap,
 )
-from r1.c3.d3.summary import COMPLETE_ENDED_ON, build_campaign_summary, keep_records
+from r1.c3.d3.summary import COMPLETE_ENDED_ON, SummaryStop, build_campaign_summary, keep_records
 
 CHUNK_SCHEMA = "r1_d3_chunk/v1"
 CAMPAIGN_SCHEMA = "r1_d3_campaign/v1"
@@ -502,7 +502,7 @@ def _run_replicate_chunk(spec: ChunkSpec, out: Path, factory: ReplicateFactory, 
 # The one job entry both launchers invoke (design revision 6b §2)
 # ---------------------------------------------------------------------------
 
-def _sample_compute_apps(gpu_uuid: str | None = None) -> dict[str, Any]:
+def _sample_compute_apps(gpu_uuid: str | None = None, *, exclude_pids=()) -> dict[str, Any]:
     """The job-side end sample: count and memory only (revision 6b §3)."""
     import subprocess
 
@@ -515,7 +515,12 @@ def _sample_compute_apps(gpu_uuid: str | None = None) -> dict[str, Any]:
     )
     if proc.returncode != 0:
         raise LaunchStop(f"nvidia-smi failed at the end sample: {proc.stderr.strip() or proc.returncode}")
-    return parse_other_processes(proc.stdout, gpu_uuid=gpu_uuid)
+    if not exclude_pids:
+        return parse_other_processes(proc.stdout, gpu_uuid=gpu_uuid)
+    excluded = {str(pid) for pid in exclude_pids}
+    rows = [line for line in proc.stdout.splitlines()
+            if len(fields := line.split(",")) != 3 or fields[1].strip() not in excluded]
+    return parse_other_processes("\n".join(rows), gpu_uuid=gpu_uuid)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -548,6 +553,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--harness-root", default=None)
     ap.add_argument("--gpu-uuid", default=None,
                     help="sample this card's other compute processes after the chunk")
+    ap.add_argument("--d3b-note", help="published canonical stage-b authorization path")
+    ap.add_argument("--d3b-deployment", type=Path)
+    ap.add_argument("--d3b-roster", type=Path)
+    ap.add_argument("--d3b-record", type=Path)
+    ap.add_argument("--d3b-artifacts", type=Path)
+    ap.add_argument("--d3b-base", type=Path)
+    ap.add_argument("--d3b-host-config", type=Path)
+    ap.add_argument("--job-pid", type=int)
+    ap.add_argument("--proposer-pid", type=int)
+    ap.add_argument("--sidecar-pid", type=int)
     ap.add_argument("--no-end-sample", action="store_true",
                     help="do not sample the card after the chunk (default: sample when the probe names a card)")
     args = ap.parse_args(argv)
@@ -564,27 +579,59 @@ def main(argv: list[str] | None = None) -> int:
     except LaunchStop as exc:
         raise ChunkStop(str(exc)) from exc
     spec = ChunkSpec.from_launch(launch)
-    if spec.stage == "b":
-        raise ChunkStop("D.3b deployment awaits its signed launch and same-job sidecar binding; "
-                        "use check-learned for a read-only controller preflight")
     from r1.c3.d3.adapter import (load_constants, load_manifest, make_campaign_factory,
                                   make_replicate_factory)
 
-    manifest = load_manifest(args.manifest, repo_root=args.repo_root)
-    constants = load_constants(manifest, repo_root=args.repo_root)
+    manifest = load_manifest(args.manifest, repo_root=args.repo_root, check_files=spec.stage != "b")
     kwargs: dict[str, Any] = {"manifest": manifest.chunk_manifest(), "observed": observed,
                               "accounting": accounting}
-    if spec.arm in ("FIXR3", "EGATE"):
-        kwargs["replicate_factory"] = make_replicate_factory(
-            manifest, constants, harness=args.harness_root)
-    else:
-        kwargs["factory"] = make_campaign_factory(manifest, constants, harness=args.harness_root)
     gpu_uuid = args.gpu_uuid or observed.get("gpu_uuid")
     if gpu_uuid != accounting.gpu_uuid:
         raise ChunkStop("the end sampler must use the accounting GPU UUID")
     if gpu_uuid and not args.no_end_sample:
         kwargs["end_sampler"] = lambda: _sample_compute_apps(str(gpu_uuid))
-    summary = run_chunk(spec, Path(args.out), **kwargs)
+    if spec.stage == "b":
+        from subprocess import SubprocessError
+
+        from r1.c3.d3.d3b_launch import learned_factory
+        from r1.c3.d3_sidecar import SidecarLost
+
+        out = Path(args.out)
+        if out.exists():
+            raise ChunkStop("stage b requires a fresh chunk directory")
+        own_services = (args.proposer_pid, args.sidecar_pid)
+        try:
+            factory, check_live = learned_factory(args, manifest, launch, observed)
+
+            def sample():
+                check_live()
+                return _sample_compute_apps(str(gpu_uuid), exclude_pids=own_services)
+
+            kwargs.update(factory=factory, end_sampler=sample)
+            summary = run_chunk(spec, out, **kwargs)
+        except SidecarLost:
+            try:
+                co_tenants = _sample_compute_apps(str(gpu_uuid), exclude_pids=own_services)
+            except (LaunchStop, OSError, SubprocessError):
+                co_tenants = None
+            _write_json(out / "stage_b_stop.json", {
+                "status": "infrastructure_lost", "reason": "SidecarLost", "run_id": accounting.ledger["run_id"],
+                "attempt_id": accounting.ledger["attempts"][-1]["attempt_id"], "arm": spec.arm,
+                "node": spec.node, "gpu_uuid": gpu_uuid, "other_processes_end": co_tenants,
+            })
+            sha256sums(out)
+            print("STOP: SidecarLost. Preserve the chunk and seal the job's infrastructure-loss receipt.", file=sys.stderr)
+            return 3 if co_tenants is not None else 2
+        except (RuntimeError, ValueError, OSError, TypeError, KeyError, SubprocessError) as exc:
+            raise ChunkStop(str(exc)) from exc
+    else:
+        constants = load_constants(manifest, repo_root=args.repo_root)
+        if spec.arm in ("FIXR3", "EGATE"):
+            kwargs["replicate_factory"] = make_replicate_factory(
+                manifest, constants, harness=args.harness_root)
+        else:
+            kwargs["factory"] = make_campaign_factory(manifest, constants, harness=args.harness_root)
+        summary = run_chunk(spec, Path(args.out), **kwargs)
     print(json.dumps({"out": str(Path(args.out)), "stage": summary["stage"], "arm": summary["arm"],
                       "node": summary["node"], "campaigns": summary["campaigns"],
                       "worker_runs": summary["worker_runs"]}, sort_keys=True))
@@ -594,6 +641,6 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":  # pragma: no cover - exercised by the launcher tests
     try:
         raise SystemExit(main())
-    except (ChunkStop, AccountingStop) as exc:
+    except (ChunkStop, AccountingStop, SummaryStop) as exc:
         print(f"STOP: {exc}", flush=True)
         raise SystemExit(2)
