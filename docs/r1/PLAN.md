@@ -1944,6 +1944,14 @@ The author confirms the arms-frozen record in the coordinator session on 8 Dec 2
 |---|---|
 | R1-ARMS-FROZEN-CONFIRM | **The arms-frozen record `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md` (sha256 `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178`) is confirmed** as the preregistration §4 step 4 record for A3 and the full A5 family, A4 staged per R1-A4-STAGED-FREEZE (author, 8 Dec 2026, in the coordinator session; quoted above). Checker commit `0d15df339bccee37fb7d8f622904d4ee022ca755`; frozen post-freeze amendment `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51`. The test/evaluation release and the D.3b launch each need separate authorization. |
 
+### 8 December 2026 (d) — D.3b closed-loop launch (author)
+
+The author signs the reviewed D.3b closed-loop launch package (8 Dec 2026, in the coordinator session: "签 D.3b 启动：按审阅包启动 d3b-prod-20261208-a（252 个 campaign，code ee80538c），确认 45 卡时报告阈值；本签名同时授权 deepthought 终端审计、G7 汇总和一次冻结分析，审计代码审过后由协调者发布 R1-D3B-TERMINAL-AUDIT + 推 main"). Run d3b-prod-20261208-a on the rev 7 Ada direct route with the signed D.3b environment. Run A3 and A5 on the same 126 instances as D.3a, 252 campaigns in 14 sequential chunks, one card at a time, on any RTX 6000 Ada that is empty at that chunk's admission, W = 20 and at most 80 LLM calls per campaign. A6 is excluded. Use the frozen A3/A5 record under R1-ARMS-FROZEN-CONFIRM, the official same-job smoke `d3b-smoke-eng-20261208c` (receipt SHA-256 `3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac`), and the exact launch-commit review SHA-256 `8a3420335697a8dba4927cb75f014317805765641296bf744b7852195131cd05`. The author confirms the 45 held device-hour reporting threshold under R1-NO-TIMEOUT (3), covering all held leases for this run, including per-chunk startup, infrastructure-loss attempts and retries. Report immediately to the author when the threshold is reached. Report measured Kev sidecar GPU time separately from service elapsed seconds. The signature also authorizes the deepthought terminal audit, G7 assembly and one frozen paired analysis run. After independent tier-E acceptance, the coordinator publishes R1-D3B-TERMINAL-AUDIT with the audit commit and review digest under this signature. Any design change returns to the author. R1-D3B-UNCONDITIONAL applies.
+
+| ID | Decision |
+|---|---|
+| R1-D3B-LAUNCH | Use the signed D.3b closed-loop authorization `docs/r1/authorizations/d3b_20261208.md` (sha256 `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4`) with paper commit `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3`. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
