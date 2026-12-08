@@ -1,0 +1,55 @@
+Compute 20261208-117 capture — D.3b production launch (attempt 01 STOP, attempt 02 running)
+Captured 2026-12-08T21:45Z by the Compute worker.
+
+origin/main            fec06921da345e3e9d134838a31018bba1e38655
+origin/coord/coordinator 882ab646e2c3dee4dcda94f67f2bd53aea1cf9cd
+origin/coord/compute   ec6bae2a53504e8cba6a050eb3f4892ca6a28440
+signed D.3b note sha256 3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4
+paper commit           ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+driver sha256          e48015ed97f0bc93b082bd3de27b978cad6210132ad207be4c09f3381505c86b
+make_launch sha256     eb0cb3b534f329eac21f64814d53fee3cdc9dd463c105b71fc3af39b2fcdd6eb
+evidence branch        compute-20261208-d3b-prod-launch @ 33bf1015fa87ddbe7704913b626a8463f5ed91f4
+
+--- attempt 01 STOP -------------------------------------------------------
+{"schema":"r1_d3b_prod_stop/v1","utc":"2026-12-08T21:32:21Z","run_id":"d3b-prod-20261208-a","code":90,"detail":"chunk 01 (A3/digits_mlp) failed rc=2","card":"5","gpu_uuid":"GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d","lease":"/data1/zli538/r1_locks/gpu5.lock"}
+chunk 01 log:
+  Running scope as unit: run-r3eb1045d1f6b490999187ba6536edfdd.scope
+  STOP: D.3b job PID 905909 lacks the exact leased CUDA environment
+chunk 01 status:
+  {"tag":"01","arm":"A3","node":"digits_mlp","card":5,"gpu_uuid":"GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d","rc":2,"held_device_hours":0.004142,"utc":"2026-12-08T21:32:21Z"}
+  actual lease hold by wall clock: 21:31:08-21:32:21Z = 0.0203 h
+
+--- attempt 02 preflight ------------------------------------------------
+{"status":"PASS","check":"d3b_authority_and_environment","run_id":"d3b-prod-20261208-a","paper_commit":"ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3","note_sha256":"3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4","deployment_sha256":"22e20cc9a646648827da65a1a9728c3709cee3dc6da4bfc89c538333d0c6bc10","roster_sha256":"a56276f0458553daad9c98020da6c368a56e1c6c2d280f83c0395b62ece8d0b6","campaign_environment_receipt_sha256":"7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533","same_job_smoke_receipt_sha256":"3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac","arms_frozen_record_sha256":"4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178","overlay_tree_sha256":"daece9a84e2eda0d96596e69bb9005c6824ba446861a8f9b45d7a94c69eb1528"}
+frozen synthetic analysis: 53 passed, 18 subtests passed in 4.08s
+verify-namespaces: {"checked_budget_indexes":[1,80],"max_seed":20801,"min_seed":20010,"seed_count":160,"verdict":"PASS","verify_runs":2,"verify_seed_base":20000}
+
+--- attempt 02 driver log ----------------------------------------------
+2026-12-08T21:36:51Z preflight_start host=ucrtasl user=zli538 job_pid=942052 gpu_env=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:36:52Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=fec06921da345e3e9d134838a31018bba1e38655
+2026-12-08T21:36:52Z authority_files_pass
+2026-12-08T21:36:57Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:37:01Z authority_preflight_pass
+2026-12-08T21:37:02Z verify_namespaces_pass
+2026-12-08T21:37:07Z frozen_analysis_suite_pass
+2026-12-08T21:37:07Z preflight_only_done
+2026-12-08T21:37:26Z preflight_start host=ucrtasl user=zli538 job_pid=946998 gpu_env=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:37:26Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=fec06921da345e3e9d134838a31018bba1e38655
+2026-12-08T21:37:26Z authority_files_pass
+2026-12-08T21:37:31Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:37:35Z authority_preflight_pass
+2026-12-08T21:37:35Z verify_namespaces_pass
+2026-12-08T21:37:40Z frozen_analysis_suite_pass
+2026-12-08T21:37:40Z run_start run_id=d3b-prod-20261208-a gpu_uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:37:41Z card_admitted index=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589 lease=/data1/zli538/r1_locks/gpu7.lock
+2026-12-08T21:37:41Z chunk_start tag=01 arm=A3 node=digits_mlp card=7 uuid=GPU-3719bd35-06de-4674-7c7a-e56136fed589
+2026-12-08T21:38:02Z proposer_ready tag=01 pid=947967
+
+--- snapshot 21:42:20Z ------------------------------------------------
+campaign dirs in chunk 01: digits_mlp__s6201, digits_mlp__s6202 (count 2)
+chunk log tail: trial-019 applied MAX_ITER: 40 -> 2000; running python3 train.py
+tmux: d3b-prod-20261208-a-a02, pane %33, supervisor pid 946998
+card: 7 GPU-3719bd35-06de-4674-7c7a-e56136fed589, gpu7.lock
+
+--- attempt 01 root seal -----------------------------------------------
+2d1078517a8792b70f49ad02508975376630a0fee5874937d91d423a4052d552
