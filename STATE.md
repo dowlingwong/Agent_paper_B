@@ -625,3 +625,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:00:** Local delivered the A5 predict-only package (`local-20261208-01-a5-predict-only` @ ee414a9b + Codex tier-E ACCEPTED f7441db0: p4_predict_only.py + tests, PRE-SELECT records, pin naming fix, note/row drafts) → independent Claude review routed (`review-20261208-a5-predict-only-claude`) + full suite base vs merge running (sequential this time). Gemma attempt 2 launched on Ada (Compute 20261208-80), running.
 
 **01:30:** A5 predict-only Claude review ACCEPTED WITH MINORS @ ee414a9b (no label access; inference identical to phase 2; PRE-SELECT recomputed; not self-authorizing). Six MINORs (dev replay check, retry trap, bin-token logits, T0 wording, coverage counts, note scope) must change the bytes the note binds → follow-up on `local/20261208-01`; recheck; then the author signature item.
+
+**01:40:** A5 predict-only @ ee414a9b full suite base vs merge: 83 failed / 27 errors both, SAME failure IDs (+11 passes; sequential run). Follow-up minors pending on Local; rerun the suite on the revised tip.
