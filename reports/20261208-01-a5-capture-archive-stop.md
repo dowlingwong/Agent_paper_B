@@ -73,3 +73,8 @@ sha256sum -c SHA256SUMS
 git add -f -- captures/captures-*/A5*/gpu-admissions.jsonl \
   captures/driver.log captures/logs/driver.log captures/status
 ```
+
+The coordinator separately admitted three-arm development replay at
+`b0bf6e26113930765ac4d14b93314a59171c4329` on independently accepted
+`12789891`. This STOP still covers the archival capture. The additional
+measurement uses its own recorded arm attempts and remains with Compute.

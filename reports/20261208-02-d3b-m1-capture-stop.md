@@ -29,3 +29,12 @@ verification was `shasum -a 256 -c captures/SHA256SUMS`.
 
 [local]: https://github.com/dowlingwong/Agent_paper_B/commit/5c5ef7e8b5c39c010e83e0eab39335938c4d49a6
 [source]: https://github.com/dowlingwong/Agent_paper_B/commit/35e17bcfe6475100aae36c3099b971399b4fb6e9
+
+## Recovery check on 8 December
+
+The Compute checkout `compute/.worktrees/task-env-lock` already has the
+ignored original under `docs/r1/reports/d3b_env_lock_20261208/`. Its SHA-256
+matches the committed capture manifest exactly,
+`3f11fe381fc7ca535371af5cbf6da1f9a77a87597bc6e66f1ea231f9f4e264f4`.
+The tracked-path handoff above can use that copy. The STOP remains open
+until the successor commit verifies from a clean Git archive.

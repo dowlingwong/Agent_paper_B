@@ -23,9 +23,10 @@ for: coordinator
   and confirmed the bytes, all four arm bindings and the retained Kev-4B
   pinned receipt. The separate Compute archive STOP remains open.
   [Independent review][accepted] · [Prior review][review] · [Capture archive STOP][stop]
-- After both reviews and the full-suite comparison, dispatch only the three
-  newly bound arms for pinned dev replay. The predict-only signature and
-  freeze remain pending. No new job ID was submitted by Local.
+- Coordinator `b0bf6e26113930765ac4d14b93314a59171c4329` admitted the three
+  newly bound arms for pinned dev replay under `compute/20261208-01`. The
+  predict-only signature and freeze remain pending. No job ID was submitted
+  by Local.
 
 | Artifact | SHA-256 |
 |---|---|
