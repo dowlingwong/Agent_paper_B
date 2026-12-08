@@ -685,3 +685,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **07:00:** kernel-pins review ACCEPTED WITH MINORS @ bd7c2189 (pins before first forward for all 13 arms; Kev-4B evidenced; kev-0.8b/Qwen configs to be captured on a 371/371 bit-exact match). Compute admitted: A5 pinned measurement + three captures (card 0, dev only). Then Local binds captures → three-arm pinned measurement → predict-only signature item.
 
 **07:15:** post-merge suite rerun with free disk: main 4dc0d2bd vs 5f1c4169 SAME failure IDs (83/27; +51 passes) — the earlier merge is clean. Kernel-pins branch bd7c2189 suite running (base = 4dc0d2bd-equivalent log).
+
+**07:30:** merged predict-only kernel pins + review → main (bd7c2189 lineage); suite same IDs except 2 unrelated tests passing alone (c3_evidence_authorization, c3_label_sweep). Compute running A5 pinned measurement + captures.
