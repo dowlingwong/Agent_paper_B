@@ -137,21 +137,40 @@ def _int(value: Any) -> int:
         return 0
 
 
+def manager_token_counts(events: Iterable[dict], llm_calls: int) -> tuple[int, int]:
+    """Reconcile the pinned harness's per-call usage with the charged manager budget."""
+    if type(llm_calls) is not int or llm_calls < 0:
+        raise SummaryStop("the charged manager call count must be a non-negative integer")
+    usage = [event.get("payload") for event in events if event.get("event_type") == "llm_call"]
+    if len(usage) != llm_calls:
+        raise SummaryStop(f"found {len(usage)} manager usage events for {llm_calls} charged calls")
+    totals = [0, 0]
+    for index, payload in enumerate(usage, 1):
+        for slot, key in enumerate(("prompt_tokens", "completion_tokens")):
+            value = payload.get(key) if isinstance(payload, Mapping) else None
+            if type(value) is not int or value < 0:
+                raise SummaryStop(f"charged manager call {index} lacks a valid {key} count")
+            totals[slot] += value
+    return totals[0], totals[1]
+
+
 def compute_fields(records: Iterable[dict], events: Iterable[dict], *,
-                   attempts: Iterable[dict] | None = None) -> dict[str, Any]:
-    """Compute/token fields G7 requires; missing telemetry is 0 (never invented)."""
+                   attempts: Iterable[dict] | None = None,
+                   manager_calls: int | None = None) -> dict[str, Any]:
+    """Compute fields for G7, with exact per-call reconciliation when requested."""
     records, events = list(records), [dict(e) for e in events]
     proposals = sum(1 for e in events if e.get("event_type") == "proposal_created")
     if not proposals:
         proposals = len(records)
-    prompt = completion = 0
+    prompt, completion = (0, 0) if manager_calls is None else manager_token_counts(events, manager_calls)
     worker_seconds = 0.0
     controller_seconds = 0.0
     for event in events:
         payload = event.get("payload") or {}
-        meta = payload.get("llm_meta") or {}
-        prompt += _int(meta.get("prompt_tokens", payload.get("prompt_tokens")))
-        completion += _int(meta.get("completion_tokens", payload.get("completion_tokens")))
+        if manager_calls is None:
+            meta = payload.get("llm_meta") or {}
+            prompt += _int(meta.get("prompt_tokens", payload.get("prompt_tokens")))
+            completion += _int(meta.get("completion_tokens", payload.get("completion_tokens")))
         if event.get("event_type") == "worker_finished":
             worker_seconds += float(payload.get("elapsed_seconds") or 0.0)
         if event.get("event_type") == "control_decision":
@@ -180,7 +199,8 @@ def build_campaign_summary(*, stage: str, arm: str, node: str, instance_seed: in
     records = [dict(r) for r in records]
     events = [dict(e) for e in events]
     mech = mechanism_counts(records, events, config_by_trial=config_by_trial, arm=arm)
-    compute = compute_fields(records, events, attempts=attempts)
+    manager_calls = llm_calls if table_stage(stage) == "D.3b" else None
+    compute = compute_fields(records, events, attempts=attempts, manager_calls=manager_calls)
     out = {
         "schema": SUMMARY_SCHEMA, "stage": table_stage(stage), "arm": arm, "node": node,
         "instance_seed": int(instance_seed), "repetition": int(repetition),

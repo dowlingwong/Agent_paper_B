@@ -32,7 +32,7 @@ from r1.c3.d3.snapshots import (
     utc_now,
     wrap,
 )
-from r1.c3.d3.summary import COMPLETE_ENDED_ON, build_campaign_summary, keep_records
+from r1.c3.d3.summary import COMPLETE_ENDED_ON, SummaryStop, build_campaign_summary, keep_records
 
 CHUNK_SCHEMA = "r1_d3_chunk/v1"
 CAMPAIGN_SCHEMA = "r1_d3_campaign/v1"
@@ -594,6 +594,6 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":  # pragma: no cover - exercised by the launcher tests
     try:
         raise SystemExit(main())
-    except (ChunkStop, AccountingStop) as exc:
+    except (ChunkStop, AccountingStop, SummaryStop) as exc:
         print(f"STOP: {exc}", flush=True)
         raise SystemExit(2)

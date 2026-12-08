@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -51,14 +52,18 @@ def load_audits(audit_dirs: Iterable[str | Path]) -> list[dict[str, Any]]:
     return out
 
 
-def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path], *, a6_entered: bool = False) -> dict:
+def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path], *, a6_entered: bool = False,
+                            require_manager_usage: bool = False) -> dict:
     """Check cumulative fallback after each selected chunk and at final assembly.
 
     The caller supplies only attempts admitted by the operator's retry and
     completion records. A chunk's own seal establishes integrity after that
     selection. It cannot establish that a later receipt did not mark it lost.
     """
+    from r1.c3.d3.summary import SummaryStop, manager_token_counts
     from r1.c3.d3_sidecar import SIDECAR_ARMS, fallback_stop
+
+    sidecar_compute_seconds = []
 
     def accepted_events():
         seen = set()
@@ -92,7 +97,7 @@ def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path], *, a6_entered: boo
                 raise AssembleStop(f"{chunk}: sidecar campaign directories disagree with the chunk")
             for campaign in campaign_dirs:
                 summary, events = campaign / "summary.json", campaign / "events.jsonl"
-                paths = (summary, events) if arm in SIDECAR_ARMS else (summary,)
+                paths = (summary, events) if require_manager_usage or arm in SIDECAR_ARMS else (summary,)
                 sealed = {}
                 for path in paths:
                     refuse_sealed(path)
@@ -111,17 +116,38 @@ def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path], *, a6_entered: boo
                 if key in seen:
                     raise AssembleStop(f"{summary}: repeated logical D.3b campaign")
                 seen.add(key)
-                if arm not in SIDECAR_ARMS:
+                if not require_manager_usage and arm not in SIDECAR_ARMS:
                     continue
                 stream = [json.loads(line) for line in sealed[events].splitlines() if line.strip()]
                 if not stream or any(event.get("campaign_id") != campaign.name for event in stream):
                     raise AssembleStop(f"{events}: event stream is empty or belongs to another campaign")
-                yield stream
+                if require_manager_usage:
+                    try:
+                        usage = manager_token_counts(stream, record.get("llm_calls"))
+                    except SummaryStop as exc:
+                        raise AssembleStop(f"{summary}: {exc}") from exc
+                    totals = tuple(record.get(key) for key in ("llm_tokens_prompt", "llm_tokens_completion"))
+                    if any(type(total) is not int for total in totals) or usage != totals:
+                        raise AssembleStop(f"{summary}: manager token totals disagree with the sealed call events")
+                if arm in SIDECAR_ARMS:
+                    if require_manager_usage:
+                        for event in stream:
+                            if event.get("event_type") != "control_decision":
+                                continue
+                            detail = (event.get("payload") or {}).get("detail") or {}
+                            if "sidecar_compute_s" in detail:
+                                seconds = detail["sidecar_compute_s"]
+                                if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds < 0:
+                                    raise AssembleStop(f"{events}: invalid sidecar compute time")
+                                sidecar_compute_seconds.append(seconds)
+                    yield stream
 
     verdict = fallback_stop(accepted_events())
     if verdict["stop"]:
         raise AssembleStop(f"D.3b STOP: {verdict['fallbacks']}/{verdict['forecasts']} A5/A6 forecasts "
                            "used fallback (more than 1%)")
+    if require_manager_usage:
+        verdict["sidecar_reported_compute_seconds"] = math.fsum(sidecar_compute_seconds)
     return verdict
 
 
@@ -133,7 +159,8 @@ def build(stage: str, chunk_dirs: Iterable[str | Path], audit_dirs: Iterable[str
     if stage == "D.3b":
         if d3b_note is None:
             raise AssembleStop("D.3b requires its signed authorization note")
-        check_stage_b_fallbacks(chunks, a6_entered=D3.read_a6_declaration(d3b_note))
+        check_stage_b_fallbacks(chunks, a6_entered=D3.read_a6_declaration(d3b_note),
+                               require_manager_usage=True)
     summaries = load_summaries(chunks)
     audits = load_audits(audit_dirs)
     return table.build_table(stage, summaries, audits, predeclaration_path=predeclaration_path,
@@ -151,20 +178,29 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out")
     ap.add_argument("--check-fallbacks", action="store_true",
                     help="check the cumulative D.3b fallback share across admitted chunks")
+    ap.add_argument("--check-manager-usage", action="store_true",
+                    help="with --check-fallbacks, also reconcile sealed per-call usage and report sidecar time")
     args = ap.parse_args(argv)
+    if args.check_manager_usage and not args.check_fallbacks:
+        ap.error("--check-manager-usage is available with --check-fallbacks")
     if args.check_fallbacks:
         if args.stage or args.audit or args.out or not args.d3b_note:
             ap.error("--check-fallbacks takes admitted --chunk paths and a signed --d3b-note")
         try:
             a6 = D3.read_a6_declaration(args.d3b_note)
-            print(json.dumps(check_stage_b_fallbacks(args.chunk, a6_entered=a6), sort_keys=True))
+            result = check_stage_b_fallbacks(args.chunk, a6_entered=a6,
+                                             require_manager_usage=args.check_manager_usage)
+            print(json.dumps(result, sort_keys=True))
         except (AssembleStop, OSError, ValueError) as exc:
             ap.exit(2, f"STOP: {exc}\n")
         return 0
     if not (args.stage and args.audit and args.out):
         ap.error("table assembly needs --stage, --audit, and --out")
-    result = build(args.stage, args.chunk, args.audit, predeclaration_path=args.predeclaration,
-                   d3b_note=args.d3b_note)
+    try:
+        result = build(args.stage, args.chunk, args.audit, predeclaration_path=args.predeclaration,
+                       d3b_note=args.d3b_note)
+    except AssembleStop as exc:
+        ap.exit(2, f"STOP: {exc}\n")
     out = table.write_table(result, args.out)
     print(json.dumps({"out": str(out), "rows": len(result["rows"]), "stage": result["stage"]},
                      sort_keys=True))
