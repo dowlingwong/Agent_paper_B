@@ -110,7 +110,12 @@ SIDECAR_PID=$!
 
 Record each service's `PYTHONPATH`. The D.3b campaign sees the shim and
 authorized overlay, in that order. The P.4 sidecar sees the paper checkout
-and its own venv. The check inspects job-tree CUDA environments in
+and its own venv. The manifest now pins that interpreter at the path and
+SHA-256 recorded by Compute's same-job rehearsal, Python 3.12.10, torch
+2.6.0+cu124 and transformers 5.19.0. Before the official smoke, check
+`-B -m r1.c3.d3.learned --help` in the exact P.4 venv with
+`PYTHONPATH="$REPO"` and the staged `AR_HARNESS_ROOT`, then record the
+runtime actually reported by the running sidecar. The check inspects job-tree CUDA environments in
 `/proc/<pid>/environ` and finds compute PIDs across all cards. A required
 service absent from the job or lease, any job PID on another card, or a
 live job process with a missing or different CUDA assignment is a STOP.
@@ -131,7 +136,7 @@ frozen record and the roster pins. The note binds the deployment SHA-256.
 On the exact detached paper checkout, after acquiring the job leases
 and running the live reservation probe, start the A5 sidecar through
 the P.4 interpreter using `-B -m r1.c3.d3.learned`. Its flags are
-`--manifest`, `--record`, `--record-sha256`, `--artifacts`, `--base`,
+`--manifest`, `--manifest-sha256`, `--record`, `--record-sha256`, `--artifacts`, `--base`,
 `--host-config`, `--lease` and `--gpu-uuid`. Pass the job-owned
 supervisor and service PIDs to the reviewed chunk entry, using the
 signed CPU binding and the existing 20 GiB user scope.
@@ -152,7 +157,9 @@ holds both leases, applies the manifest scope and uses a fresh chunk
 path and the existing retry ledger. The stage entry checks the proposer
 binary and model, process-tree isolation, endpoint identity and A5
 health before each campaign and at the end. On `SidecarLost`, it seals
-the available chunk bytes and an interruption record. Exit 3 requires
+the available chunk bytes and an interruption record. Loss after the
+last campaign and before the final health sample is still an
+infrastructure loss of the chunk and needs a fresh attempt. Exit 3 requires
 a captured end co-tenant sample. The job driver seals its own job-level
 loss receipt for the subsequent fresh attempt. Without that receipt
 the retry ledger refuses re-admission.
@@ -161,13 +168,16 @@ The signed campaign environment receipt is a committed JSON object
 with schema `r1_d3b_campaign_environment/v1`. Its fields bind
 `lock_sha256`, `overlay_path`, `overlay_tree_sha256`,
 `a3_booster_sha256`, `a3_calibration_sha256`, `a3_train_dev_only`,
-`a3_deterministic` and `a3_max_abs_diff`. The train/dev flag describes
+`a3_deterministic`, `a3_max_abs_diff` and
+`a3_reproduction_receipt_sha256`. The latter matches the exact
+train/dev-scored A3 receipt pinned in the manifest and signed note. The train/dev flag describes
 the rows scored. Use the rev 7 Ada shim
 hash method for the overlay bytes as well. The same-job smoke JSON
 authority receipt has schema `r1_d3b_same_job_smoke/v1`, status
 `PASS`, `cases_passed` 1–9, `arms_frozen_sha256`,
 `campaign_environment_receipt_sha256`, `paper_commit`, `harness_commit`
-and `manager_usage` with both positive token counts. The coordinator
+`sidecar_runtime` matching the manifest, and `manager_usage` with
+both positive token counts. The coordinator
 binds the installed environment and accepted real smoke receipts by
 path and SHA-256 in the signed note.
 

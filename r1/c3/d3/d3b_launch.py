@@ -110,10 +110,14 @@ def verify_checkout(root, main, fields):
 
 
 def verify_receipts(env, smoke, fields, manifest, deployment):
-    lock = manifest.raw["route"]["environment"]["extension_proposal"]["lock"]["sha256"]
+    route = manifest.raw["route"]
+    extension = route["environment"]["extension_proposal"]
+    lock = extension["lock"]["sha256"]
+    a3_receipt = extension["a3_train_dev_reproduction"]["sha256"]
     max_diff = env.get("a3_max_abs_diff")
     require(env.get("schema") == "r1_d3b_campaign_environment/v1"
             and env.get("lock_sha256") == lock
+            and env.get("a3_reproduction_receipt_sha256") == a3_receipt
             and env.get("a3_booster_sha256") == deployment["a3"]["checkpoint"]["sha256"]
             and env.get("a3_calibration_sha256") == deployment["a3"]["calibration"]["sha256"]
             and env.get("a3_train_dev_only") is True
@@ -125,7 +129,8 @@ def verify_receipts(env, smoke, fields, manifest, deployment):
             and smoke.get("arms_frozen_sha256") == fields["arms_frozen_record_sha256"]
             and smoke.get("campaign_environment_receipt_sha256") == fields["campaign_environment_receipt_sha256"]
             and smoke.get("paper_commit") == fields["paper_commit"]
-            and smoke.get("harness_commit") == manifest.harness_commit,
+            and smoke.get("harness_commit") == manifest.harness_commit
+            and smoke.get("sidecar_runtime") == route["sidecar_runtime"],
             "D.3b needs the nine-case same-job smoke on the frozen code and environment")
     usage = smoke.get("manager_usage", {})
     require(all(type(usage.get(key)) is int and usage[key] > 0
@@ -146,8 +151,13 @@ def read_authority(args, manifest, launch, *, root=ROOT):
     plan = published_bytes(root, main, PLAN, "docs/r1")
     plan_row(plan, LAUNCH_ROW, args.d3b_note, digest(note), fields["paper_commit"])
     route_env = manifest.raw["route"]["environment"]
-    lock_sha = route_env["extension_proposal"]["lock"]["sha256"]
+    extension = route_env["extension_proposal"]
+    lock_sha = extension["lock"]["sha256"]
+    m6 = extension["a3_train_dev_reproduction"]
     plan_row(plan, ENV_ROW, lock_sha)
+    require(fields["a3_environment_reproduction_sha256"] == m6["sha256"]
+            and digest(published_bytes(root, main, m6["path"], "docs/r1/reports")) == m6["sha256"],
+            "published A3 environment comparison does not match the signed D.3b binding")
     require(fields["run_id"] == launch["retry_ledger"]["run_id"]
             and fields["harness_commit"] == manifest.harness_commit
             and fields["constants_file_sha256"] == manifest.constants.sha256

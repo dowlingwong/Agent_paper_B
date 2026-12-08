@@ -140,6 +140,13 @@
       "q8_0",
       "--no-webui"
     ],
+    "sidecar_runtime": {
+      "interpreter_sha256": "8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9",
+      "python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+      "python_version": "3.12.10",
+      "torch": "2.6.0+cu124",
+      "transformers": "5.19.0"
+    },
     "sidecar_url": "http://127.0.0.1:18088"
   },
   "schema": "r1_d3_campaign_manifest/v1",

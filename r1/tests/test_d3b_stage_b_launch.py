@@ -50,23 +50,48 @@ def test_d3b_roster_fixes_every_arm_node_pair_and_seed():
 def test_environment_and_smoke_bind_train_dev_and_tokens():
     env = {"schema": "r1_d3b_campaign_environment/v1", "lock_sha256": SHA, "a3_booster_sha256": SHA,
            "a3_calibration_sha256": SHA, "a3_train_dev_only": True, "a3_deterministic": True,
-           "a3_max_abs_diff": 1.11e-16}
+           "a3_max_abs_diff": 1.11e-16, "a3_reproduction_receipt_sha256": SHA}
     fields = {"arms_frozen_record_sha256": SHA, "campaign_environment_receipt_sha256": SHA, "paper_commit": "b" * 40}
     smoke = {"schema": "r1_d3b_same_job_smoke/v1", "status": "PASS", "cases_passed": list(range(1, 10)),
              "arms_frozen_sha256": SHA, "campaign_environment_receipt_sha256": SHA, "paper_commit": "b" * 40,
-             "harness_commit": adapter.HARNESS_PIN, "manager_usage": {"prompt_tokens": 20, "completion_tokens": 2}}
+             "harness_commit": adapter.HARNESS_PIN, "manager_usage": {"prompt_tokens": 20, "completion_tokens": 2},
+             "sidecar_runtime": {"interpreter_sha256": SHA}}
+    extension = {"lock": {"sha256": SHA}, "a3_train_dev_reproduction": {"sha256": SHA}}
     manifest = SimpleNamespace(harness_commit=adapter.HARNESS_PIN,
-                               raw={"route": {"environment": {"extension_proposal": {"lock": {"sha256": SHA}}}}})
+                               raw={"route": {"environment": {"extension_proposal": extension},
+                                              "sidecar_runtime": smoke["sidecar_runtime"]}})
     deploy = {"a3": {"checkpoint": {"sha256": SHA}, "calibration": {"sha256": SHA}}}
     stage.verify_receipts(env, smoke, fields, manifest, deploy)
-    for change in ({"a3_train_dev_only": False}, {"a3_deterministic": False}, {"a3_max_abs_diff": 2e-12}):
+    for change in ({"a3_train_dev_only": False}, {"a3_deterministic": False}, {"a3_max_abs_diff": 2e-12},
+                   {"a3_reproduction_receipt_sha256": "b" * 64}):
         with pytest.raises(launch.LaunchStop, match="train/dev receipt"):
             stage.verify_receipts({**env, **change}, smoke, fields, manifest, deploy)
     with pytest.raises(launch.LaunchStop, match="nine-case"):
         stage.verify_receipts(env, {**smoke, "cases_passed": list(range(1, 9))}, fields, manifest, deploy)
+    with pytest.raises(launch.LaunchStop, match="nine-case"):
+        stage.verify_receipts(env, {**smoke, "sidecar_runtime": {}}, fields, manifest, deploy)
     with pytest.raises(launch.LaunchStop, match="positive"):
         stage.verify_receipts(env, {**smoke, "manager_usage": {"prompt_tokens": 20, "completion_tokens": 0}},
                               fields, manifest, deploy)
+
+
+def test_sidecar_runtime_refuses_path_hash_and_package_changes(monkeypatch):
+    from importlib import metadata
+    import sys
+
+    from r1.c3.d3 import learned
+
+    versions = {"torch": "2.6.0+cu124", "transformers": "5.19.0"}
+    runtime = {"python": sys.executable, "python_version": ".".join(map(str, sys.version_info[:3])),
+               "interpreter_sha256": SHA, **versions}
+    monkeypatch.setattr(learned, "sha256_file", lambda path: SHA)
+    monkeypatch.setattr(metadata, "version", versions.__getitem__)
+    learned.check_sidecar_runtime(runtime)
+    for change, message in (({"python": "/wrong/bin/python"}, "path or version"),
+                            ({"interpreter_sha256": "b" * 64}, "interpreter"),
+                            ({"torch": "2.6.1"}, "torch")):
+        with pytest.raises(learned.PinError, match=message):
+            learned.check_sidecar_runtime({**runtime, **change})
 
 
 def test_sidecar_must_be_job_owned_and_serve_the_frozen_digest(monkeypatch):

@@ -101,7 +101,10 @@ A6 requires the corresponding checks if admitted.
    and after the final clean forecast. Require HTTP 200, status `ok`, and
    exact equality to the preflight's expected digest. Capture the HTTP
    status, digest, timestamp, PID and job and lease identity for both.
-   Record the live sidecar's `torch.get_num_threads()`.
+   Record the live sidecar's `torch.get_num_threads()` and its checked
+   `sidecar_runtime` (P.4 interpreter path, binary SHA-256, Python,
+   torch and transformers versions). Confirm the real entry point
+   imports successfully under that interpreter before service startup.
 5. On the job's actual proposer route, make one charged manager call
    using a synthetic input. Verify the pinned harness emits its
    corresponding `llm_call` event with positive integer `prompt_tokens`

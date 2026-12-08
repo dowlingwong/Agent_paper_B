@@ -274,39 +274,59 @@ def preflight(argv: list[str]) -> int:
     return 0
 
 
+def check_sidecar_runtime(runtime):
+    """Refuse an interpreter or package version outside the recorded P.4 stack."""
+    from importlib.metadata import PackageNotFoundError, version
+    import sys
+
+    if (sys.executable != runtime["python"]
+            or ".".join(map(str, sys.version_info[:3])) != runtime["python_version"]):
+        raise PinError("A5 sidecar interpreter path or version differs from P.4")
+    _match(sha256_file(sys.executable), runtime["interpreter_sha256"], "P.4 sidecar interpreter")
+    try:
+        for package in ("torch", "transformers"):
+            if version(package) != runtime[package]:
+                raise PinError(f"A5 sidecar {package} differs from P.4")
+    except PackageNotFoundError as exc:
+        raise PinError("A5 sidecar is missing a pinned P.4 package") from exc
+
+
 def serve_a5(argv=None):
     """Run the exact-bound A5 service in the P.4 sidecar interpreter."""
     import argparse
     import os
     from urllib.parse import urlsplit
 
-    from r1.c3.d3 import adapter, job_gpu
+    from r1.c3.d3 import job_gpu
     from r1.c3.d3.endpoint_guard import HostProbe
-    from r1.c3.d3_sidecar import sidecar_url
     from r1.c3.serve import Sidecar
 
     ap = argparse.ArgumentParser(description=serve_a5.__doc__)
     for arg in ("manifest", "record", "artifacts", "base", "host-config"):
         ap.add_argument(f"--{arg}", type=Path, required=True)
-    for arg in ("record-sha256", "lease", "gpu-uuid"):
+    for arg in ("manifest-sha256", "record-sha256", "lease", "gpu-uuid"):
         ap.add_argument(f"--{arg}", required=True)
     args = ap.parse_args(argv)
     sidecar = None
     try:
         refuse_sealed(args.manifest)
         arms_freeze.refuse_input_path(args.manifest)
-        manifest = adapter.load_manifest(args.manifest)
-        if manifest.stage != "b" or tuple(manifest.arms) != ("A3", "A5"):
+        raw = args.manifest.read_bytes()
+        _match(hashlib.sha256(raw).hexdigest(), args.manifest_sha256, "D.3b sidecar manifest")
+        manifest = json.loads(raw)
+        if (manifest["schema"] != "r1_d3_campaign_manifest/v1" or manifest["stage"] != "b"
+                or manifest["arms"] != ["A3", "A5"]):
             raise PinError("A5 service needs the two-arm D.3b manifest")
-        route = manifest.raw["route"]
+        route = manifest["route"]
         endpoint = urlsplit(route["sidecar_url"])
-        if sidecar_url(endpoint.port, endpoint.hostname) != route["sidecar_url"]:
+        if not endpoint.port or route["sidecar_url"] != f"http://127.0.0.1:{endpoint.port}":
             raise PinError("A5 service requires the D.3b loopback endpoint")
+        check_sidecar_runtime(route["sidecar_runtime"])
         probe = HostProbe(ss_bin="ss", nvidia_smi_bin="nvidia-smi", proc_root="/proc")
         job_gpu.check_cpu_binding(route)
         job_gpu.leased_environment(args.lease, args.gpu_uuid, probe=probe)
         if (os.environ.get("CUDA_VISIBLE_DEVICES") != args.gpu_uuid
-                or os.environ.get("PYTHONPATH") != str(adapter.REPO)):
+                or os.environ.get("PYTHONPATH") != str(Path(__file__).resolve().parents[3])):
             raise PinError("A5 must start with the lease UUID and the explicit paper checkout PYTHONPATH")
         pin = bind_a5(args.record, args.record_sha256, args.artifacts, base=args.base,
                       host_config=args.host_config)
@@ -315,6 +335,7 @@ def serve_a5(argv=None):
         sidecar = Sidecar(pin, FrozenA5Loader())
         url = sidecar.start(endpoint.hostname, endpoint.port)
         print(json.dumps({"url": url, "pid": os.getpid(), "digest": sidecar.digest,
+                          "sidecar_runtime": route["sidecar_runtime"],
                           "torch_num_threads": torch.get_num_threads()}, sort_keys=True), flush=True)
         sidecar.thread.join()
     except KeyboardInterrupt:
