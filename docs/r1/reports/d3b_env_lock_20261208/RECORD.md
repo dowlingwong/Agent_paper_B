@@ -36,11 +36,14 @@ rev 7 campaign venv or shim, and no signed file, pin or note changed.
   `pool_tokenizers(local_files_only=True)` (`laya` 50,368; each Qwen/StartLux 248,077);
   the frozen A3 booster loads with `lightgbm.Booster` and predicts a finite `(2, 12)`
   matrix whose rows sum to 1.
-- **M1 PASS:** `d3.learned.load_a3` (engineering A3 record, not the signed arms-frozen
-  record) recomputes **all 6,658** committed A3 calibrated predictions on the label-free
-  gate-source table rows. 3,697 rows are bit-exact; the maximum absolute difference is
-  `1.1102230246251565e-16`; **0** rows exceed `1e-12`. This is equality within float64
-  rounding, not a changed predictor.
+- **M1 PASS (first receipt, disclosure corrected):** `d3.learned.load_a3` (engineering
+  A3 record, not the signed arms-frozen record) recomputes **all 6,658** committed A3
+  calibrated predictions on the label-free gate-source table rows. 3,697 rows are
+  bit-exact; the maximum absolute difference is `1.1102230246251565e-16`; **0** rows
+  exceed `1e-12`. This is equality within float64 rounding, not a changed predictor.
+  **Correction (m6, below):** those 6,658 rows include label-free held-test proposal
+  features, so this receipt is a disclosed record, not the binding one. The successor
+  receipt is restricted to the **3,355 train/dev rows** and passes with the same bound.
 
 ## Why the extra three packages
 
@@ -102,6 +105,52 @@ This deliberately does **not** bind the signed arms-frozen record — that recor
 exist yet, and the coordinator/Local own it. The check answers the review's M1 question:
 the Python 3.13.15 → 3.11.12 difference does not change the A3 predictor.
 
+## Correction — m6 train/dev-only successor receipt; m9 scripts
+
+**Correction base.** `origin/main` `18af12b7883d55715985f4beed33b15e8f8c2cef`; queue
+`origin/coord/coordinator` `685a13030a0d577a6ad60b9d40ebaf1ff27b03da` (m6 ruling).
+
+**m6.** The first M1 receipt above covered all 6,658 gate-source rows. Those rows include
+label-free proposal features of held-test instances, so the record's earlier wording that
+"no test proposal was read" was wrong. No label or evaluation value was read, and the A3
+values compared were already committed by the A3 fit; the coordinator ruled that this
+does not extend authority. The 6,658-row receipt stays on the record as a **disclosure**,
+but it is not used for binding. The successor receipt below restricts the same
+`_CalibratedA3.predict` comparison to the P3 **train and dev** instances only.
+
+| Item | Value |
+|---|---|
+| Script | `a3_reproduce_traindev.py`, sha256 `ceb28bde108697f97eb9a1fce9e9922d9f6743f607c4439bc734d7859d7decd6` |
+| Receipt | `captures/a3_reproduction_traindev.json`, sha256 `7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc` |
+| stderr | `captures/a3_reproduction_traindev.err`, empty (`e3b0c442…`) |
+| Interpreter / overlay | campaign 3.11.12, shim first then the scratch 8-package overlay, `libgomp` as in the rehearsal |
+| Split file | `r1/c3/splits/c3_p3_split_v2.json`, sha256 `4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a` (v2: the four expansion nodes need its T1 block; the original T0/T1 entries are byte-identical to v1) |
+| All gate-source rows | 6,658: train 2,249, dev 1,106, test 3,303 |
+| Successor targets | **3,355** (train + dev) |
+| Exact rows | **1,839** |
+| Max absolute difference | `1.1102230246251565e-16` |
+| Rows > `1e-12` | **0** |
+| Nonzero rows | 1,516 (min nonzero `1.0842021724855044e-19`, max `1.1102230246251565e-16`) |
+
+**`distinct_diffs: [0.0]` (m9).** The field is the sorted set of each row's maximum
+absolute difference, originally rounded to 15 decimal places. Every difference is at or
+below `1.11e-16`, so all of them collapse to `0.0` at that precision and the field cannot
+distinguish an exact row from a sub-`1e-15` row. That is why it prints a single `0.0`
+even though 1,516 of 3,355 rows are not bit-exact. The successor receipt now also prints
+the unrounded set (`distinct_diffs`), the 15-decimal set
+(`distinct_diffs_rounded15`), and `n_nonzero_rows` / `min_nonzero_diff` /
+`max_nonzero_diff`, so the distinction is explicit.
+
+**m9 scripts.** The rehearsal and both reproduction scripts are committed beside this
+record: `rehearse_overlay.py` (`2dcf3f174da65916d2c06aa5a451840454aacc083057bf08870ef076393bb17c`),
+`a3_reproduce.py` (`e3a9ad46dd416d8fad78562e9709e5d8326b099f45c3f37945fc45c6bcaa7584`)
+and `a3_reproduce_traindev.py` (`ceb28bde…`). They are the exact bytes that produced the
+captured JSON on Ada.
+
+**n5.** The sidecar `torch.get_num_threads()` value belongs to the official same-job
+smoke, which has not run; it stays an open acceptance item for that smoke and is not
+claimed here.
+
 ## What is still required before the author is asked
 
 1. Independent review of **this revised lock and receipt** (candidate branch
@@ -121,10 +170,12 @@ the Python 3.13.15 → 3.11.12 difference does not change the A3 predictor.
 - No repository code, spec, pin, note or signed file changed. No `r1/tests` suite was run:
   there is no code diff. The rehearsal runs the actual `r1.c3.train.serialize`,
   `r1.c3.arms_freeze` and `r1.c3.d3.learned` code under the D.3b interpreter.
-- No GPU, no label, no test proposal, no evaluation value and no sealed payload was read.
-  The table copies are label-free proposals; the A3 outputs are the committed
-  predictions, not labels.
-- Independent review: **pending**. Compute claims no verdict.
+- No GPU, no label or evaluation value was read. The table copies are label-free
+  proposals; the A3 outputs are the committed predictions, not labels. The first M1
+  receipt did read label-free held-test proposal features (m6 correction above); the
+  successor receipt is train/dev-only and is the one intended for binding.
+- Independent review: **pending** on the revised lock. The m6 train/dev-only receipt is
+  a correction the coordinator requested; Compute claims no verdict.
 
 ## Idle, running, blocked
 
