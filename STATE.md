@@ -711,3 +711,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **10:30:** merged A§13 fill + review → main. Remaining before the freeze: author A5 predict-only signature + run; author A4 decision; then render record (frozen:true publication), host check, independent check, freeze line.
 
 **11:50:** AUTHOR SIGNED three items → PLAN §10 '8 December 2026 (a)' on main `483a6f42` (D8 OK): R1-P4-PHASE2-A5-PREDICT-ONLY (note 52e6362b), R1-D3B-ENV (lock d0c16787), R1-A4-STAGED-FREEZE. Dispatched: Compute — predict-only production (13 arms, cards 0–3) + overlay install & env receipt; Local — record without A4, bind receipts, render, host-check command, freeze line; A4 amendment after.
+
+**12:00:** Compute running the A5 predict-only production on Ada (in progress; it mentions a 'diagnostic job' — will check the record). Local prepared the staged A3 + A5-family freeze draft (925b24c6) awaiting the production receipts. Disk 196 GiB free.
