@@ -1,0 +1,73 @@
+D.3b terminal-audit pre-staging on deepthought — command transcript
+Captured 2026-12-08T22:00Z by the Compute worker.
+
+Host: deepthought (deepthought.etp.kit.edu), user dwong
+Root: /ceph/dwong/d3b_audit_20261208
+Audit code: 052aa576a3ae9c1a1eb998234eacf38978d0ad80
+Paper commit: ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+
+1. Inspect the pre-staged checkout (created by the previous round at ~21:43Z)
+
+   git -C /ceph/dwong/d3b_audit_20261208/code rev-parse HEAD
+   git -C /ceph/dwong/d3b_audit_20261208/code status --porcelain
+   git -C /ceph/dwong/d3b_audit_20261208/code rev-parse --is-shallow-repository
+   git -C /ceph/dwong/d3-audit-harness-20261128 rev-parse HEAD
+   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -V
+
+   Observed: HEAD 052aa576..., clean; shallow=true; harness 9bb41680...;
+   Python 3.13.15.
+
+2. Original authority probe (preserved evidence, rc 2)
+
+   cd /ceph/dwong/d3b_audit_20261208/code
+   AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
+   PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES= \
+   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B -m r1.c3.d3.d3b_audit stage \
+     --campaigns /ceph/dwong/d3b_audit_20261208/authority-probe/campaigns \
+     --admission /ceph/dwong/d3b_audit_20261208/authority-probe/admission.json \
+     --admission-sha256 0000000000000000000000000000000000000000000000000000000000000000 \
+     --out /ceph/dwong/d3b_audit_20261208/authority-probe/out
+
+   Observed: fatal: Not a valid commit name ee80538c...; merge-base rc 128.
+   Cause: shallow clone lacks the signed paper commit's history.
+
+3. Fix: unshallow the audit checkout
+
+   git -C /ceph/dwong/d3b_audit_20261208/code fetch --unshallow origin
+   git -C /ceph/dwong/d3b_audit_20261208/code merge-base --is-ancestor \
+     ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 \
+     052aa576a3ae9c1a1eb998234eacf38978d0ad80
+   git -C /ceph/dwong/d3b_audit_20261208/code rev-parse --is-shallow-repository
+
+   Observed: ancestor; shallow=false; history 4447 commits.
+
+4. Corrected authority probe (rc 2 at the expected admission gate)
+
+   cd /ceph/dwong/d3b_audit_20261208/code
+   AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
+   PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES= \
+   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B -m r1.c3.d3.d3b_audit stage \
+     --campaigns /ceph/dwong/d3b_audit_20261208/authority-probe-2/campaigns \
+     --admission /ceph/dwong/d3b_audit_20261208/authority-probe-2/admission.json \
+     --admission-sha256 0000000000000000000000000000000000000000000000000000000000000000 \
+     --out /ceph/dwong/d3b_audit_20261208/authority-probe-2/out
+
+   Observed: STOP: admission differs from the independent-review handoff;
+   rc 2; /ceph/dwong/d3b_audit_20261208/authority-probe-2/out does not exist.
+   The published row, note, review and paper-commit ancestry checks passed.
+
+5. Audit unit tests on the audit host
+
+   cd /ceph/dwong/d3b_audit_20261208/code
+   AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
+   PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES= \
+   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B -m pytest -q \
+     -p no:cacheprovider r1/tests/test_d3b_audit.py
+
+   Observed: 5 passed.
+
+No campaign, label, test or evaluation value was read. No output root was
+created by either probe. Nothing was pushed to main.
