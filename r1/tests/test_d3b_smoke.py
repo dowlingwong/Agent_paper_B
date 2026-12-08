@@ -154,7 +154,12 @@ def test_all_cases_with_real_http_and_g7(host):
     assert receipt["status"] == "PASS" and receipt["cases_passed"] == list(range(1, 10))
     assert len(host.forecasts) == 4
     assert receipt["cases"][7]["result"]["replays"]["2"]["counts"]["fallbacks"] == 2
-    assert "infrastructure_lost" in (host.out / "06-attempt-01" / "chunk.json").read_text()
+    lost = host.out / "06-attempt-01"
+    assert read_json(lost / "chunk.json")["status"] == "infrastructure_lost"
+    lost_event = json.loads((lost / "events.jsonl").read_text())
+    assert (lost_event["campaign_id"], lost_event["trial_id"], lost_event["payload"]["epoch"]) == (
+        host.fixture.campaign, "t003", "E1")
+    assert lost_event["event_type"] == "forecast_view"
     assert (host.out / "SHA256SUMS").is_file()
 
 

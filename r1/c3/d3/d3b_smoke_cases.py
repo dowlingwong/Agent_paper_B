@@ -54,13 +54,15 @@ class Attempt:
     def decide(self, controller, view):
         self.budget_index, self.epoch = view.budget_index, view.epoch
         self.trial = f"t{self.budget_index:03d}"
+        view_sha256 = view.input_hash()
+        self.event("forecast_view", {"view_sha256": view_sha256, "budget_index": self.budget_index})
         origin = None
         if view.epoch == "E2":
             origin = controller.keep_prior(view).source
         decision = controller.decide(view, {"continue": True, "skip": False, "verify": False})
         require(decision.llm_calls == 0, "a learned forecast charged an LLM call")
         self.event("control_decision", {"detail": decision.detail, "llm_calls": decision.llm_calls,
-                                        "view_sha256": view.input_hash(), "prior_source": origin})
+                                        "view_sha256": view_sha256, "prior_source": origin})
         for event_type, payload in decision.events:
             self.event(event_type, payload)
         return decision.detail, origin
@@ -227,7 +229,7 @@ class Smoke:
             with fault_endpoint(status, data if isinstance(data, bytes) else json.dumps(data).encode()) as (url, requests, _, _, _):
                 controller = self.host.controller("A5", url=url, progress=run.progress)
                 detail, _ = run.decide(controller, self.fixture.view("e1"))
-            require(requests == [("POST", "/forecast")] and detail["fallback"].startswith("prior_unavailable:"),
+            require(requests == [("POST", "/forecast")] and str(detail.get("fallback")).startswith("prior_unavailable:"),
                     f"{label} did not take one reply-level fallback")
             expected = controller.prior.fallback.forecast({"node": "digits_mlp"})
             require(np.allclose(detail["probs"], expected.probs, rtol=0, atol=1e-12),
