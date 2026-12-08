@@ -32,55 +32,83 @@ own proposer and sidecar, respectively, and the sidecar digest must match
 the preflight output. Use the existing [nine-case smoke spec][smoke]
 and bind its exact PASS in the launch package.
 
-The campaign interpreter and audit shim start from rev 7 §2.
-The manifest pins Compute's five-package proposal at `e99fdf38` and the
-exact requirements lock SHA-256
-`9039b060752103313ade4521b6835f735a466b39c237d1281bbe639dc9ffdb33`.
-The proposed additions are Transformers 5.19.0, Tokenizers 0.23.3,
-Hugging Face Hub 2.2.0, Safetensors 0.8.0 and LightGBM 4.7.0. The dry run
-resolved all five for Python 3.11.12. Confirm the lock through independent
-review and obtain the author decision under rev 7 §6 and §13 item 13
-before applying it.
+The campaign interpreter and audit shim start from rev 7 §2. The
+first five-package proposal at `e99fdf38` is superseded after review
+`e1982a32`. The manifest names Compute's corrected eight-package
+candidate, scratch rehearsal and A3 comparison at `96136414`. The
+proposed D.3b-only overlay follows the audit shim on the campaign process's
+`PYTHONPATH`, with the base venv intact. Require the exact binary wheels
+with `--only-binary :all: --no-deps --require-hashes`. The scratch
+rehearsal records the pre-install freeze, corrected lock, wheel names and
+hashes, actual `sys.path`, package/module origins, LightGBM's libgomp
+resolution, and all six staged tokenizer imports.
 
-Compute verifies the pre-install freeze SHA-256 from the draft manifest,
-uses the published lock with hash checking and no dependency resolution,
-and records the expected five additions in the post-install freeze diff.
-Require the same interpreter hash and audit-shim tree digest. With the
-shim active and the Hugging Face cache offline, record the imported
-versions and module origins, load the six staged tokenizer snapshots,
-and load and evaluate the frozen A3 booster on the smoke's synthetic
-fixture. Record both `check-learned` verdicts. Bind the new freeze and
-receipt hashes into the deployment before the official smoke. Use the
-original P.4 venv for the A5 sidecar.
+The A3 comparison receipt reports 6,658 gate-source rows, 3,697 exactly
+reproduced, and max absolute difference `1.1102230246251565e-16`. These
+counts cover the full gate-source roster, including the held-out
+proposal slots. The card requires the comparison on label-free train/dev
+rows under Python 3.11.12 and max absolute difference 0. Hold the
+environment decision for the coordinator's review and disposition of
+both the scope and the numerical result. Keep the final environment
+receipt binding open. Use the original P.4 venv for the A5 sidecar.
 
-## One GPU per job
+### Draft author decision pending the corrected receipt
 
-Use the approved Ada driver with the indexed card lease held on inherited
-FD 9. In the smoke and launch scripts, start the proposer, A5 sidecar and
-campaign parent through `job_gpu exec`. It confirms the lock and live UUID
-then passes exactly `CUDA_VISIBLE_DEVICES=<leased UUID>` to the process.
-Worker descendants inherit the same value. Use `job_gpu check` at each
-startup after the CUDA context is present, before forecasts, at worker
-entry and chunk transitions while workers are live, and before teardown.
-Repeat after any deliberate smoke restart.
+> R1-D3B-ENV. For D.3b only under rev 7 §6 and §13 item 13, approve
+> the reviewed binary-only no-dependency lock
+> `d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06`
+> as a separate overlay after the audit shim. It adds transformers
+> 5.19.0, tokenizers 0.23.3, huggingface-hub 2.2.0, safetensors 0.8.0,
+> lightgbm 4.7.0, narwhals 2.29.0, filelock 4.2.4 and tqdm 4.67.3. Keep the Ada Python 3.11.12 interpreter
+> `89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a`
+> and first-on-`PYTHONPATH` shim
+> `b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804`.
+> Accept the proposer port change from 8095 to 18087, the sidecar on
+> 18088, and A3 inference under Python 3.11.12 versus the fit under
+> 3.13.15. Require the reviewed environment and exact A3 reproduction
+> receipt in the note before the same-job smoke. Its accepted SHA-256
+> follows the coordinator’s disposition and the authorized checks.
+
+## GPU and CPU binding
+
+Use the approved Ada driver with the indexed GPU lease on inherited
+FD 9 and the manifest's CPU lease on FD 8. The draft keeps D.3a's 64–79
+CPU set and its canonical `cpus-64-79.lock`. Acquire both locks before
+launch and hold for the whole job. Start the job supervisor under
+`taskset -c "$CPU_AFFINITY"` with the single leased GPU UUID in its
+environment **at exec**. This ensures `/proc/<pid>/environ` shows the
+binding even for its shell supervisor. The probe, proposer, sidecar and
+campaign commands inherit the CPU set. Leave the thread-count override
+variables unset, as in D.3a. Apply the same MemoryMax/MemorySwapMax
+scope to the campaign and confirm that affinity survives scope entry.
+
+Inside the supervisor, launch the proposer, A5 sidecar and campaign
+parent through `job_gpu exec`. It checks the affinity and both locks,
+confirms the live UUID and sets `CUDA_VISIBLE_DEVICES` to that UUID.
+Run `job_gpu check` at each startup after service contexts are present,
+before forecasts, at worker entry and chunk transitions while workers are
+live, and before teardown. Repeat after any deliberate smoke restart.
 
 ```bash
-gpu_guard=("$CAMPAIGN_PYTHON" -m r1.c3.d3.job_gpu --lease "$GPU_LEASE" --gpu-uuid "$GPU_UUID")
+gpu_guard=("$CAMPAIGN_PYTHON" -m r1.c3.d3.job_gpu --manifest "$MANIFEST" --lease "$GPU_LEASE" --gpu-uuid "$GPU_UUID")
 "${gpu_guard[@]}" exec -- "${SERVER_ARGV[@]}" >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
-# After the proposer has opened its CUDA context:
 "${gpu_guard[@]}" check --job-pid "$$" --gpu-pid "$SERVER_PID"
-# In the A5 job, after both CUDA contexts exist:
+# In the A5 job, start the bound P.4 entry point with its own PYTHONPATH.
+"${gpu_guard[@]}" exec -- env PYTHONPATH="$REPO" "$P4_PYTHON" "${SIDECAR_ARGS[@]}" >"$SIDECAR_LOG" 2>&1 &
+SIDECAR_PID=$!
+# After the sidecar has opened a CUDA context:
 "${gpu_guard[@]}" check --job-pid "$$" --gpu-pid "$SERVER_PID" --gpu-pid "$SIDECAR_PID"
 ```
 
-The check inspects all compute PIDs in the driver's live process tree across
-all cards. A required service absent from the job or lease, or any of the
-job's PIDs listed on another card, is a STOP. Preserve the failed scene and
-use the owning driver's STOP cleanup for its own processes. Record only this
-job's PIDs, lease and card in this check. CPU-only processes can have no
-compute context. Keep sidecar and proposer on distinct job-owned loopback
-ports, proposed as 18088 and 18087.
+Record each service's `PYTHONPATH`. The D.3b campaign sees the shim and
+authorized overlay, in that order. The P.4 sidecar sees the paper checkout
+and its own venv. The check inspects job-tree CUDA environments in
+`/proc/<pid>/environ` and finds compute PIDs across all cards. A required
+service absent from the job or lease, any job PID on another card, or a
+live job process with a missing or different CUDA assignment is a STOP.
+CPU-only job processes can have no compute context. Preserve the failed
+scene and use the owning driver's STOP cleanup for its own processes.
 
 ## Manager usage and frozen analysis
 
@@ -99,9 +127,9 @@ returned 20 prompt and 2 completion tokens in the server response.
 That receipt measures raw server usage. The official check binds
 the corresponding manager event and complete job tree. Capture just the count and emitted usage event without
 opening research inputs. `summary.manager_token_counts(events, llm_calls)`
-requires one event per charged call, with explicit non-negative integer
-prompt and completion counts. A missing event, field or malformed count
-stops campaign summarization. G7 rechecks both totals against the sealed
+requires one event per charged call, with positive integer prompt and completion counts. A charged call
+without an `llm_call` event, a missing field or a malformed count is a
+STOP in the smoke and campaign summarization. G7 rechecks both totals against the sealed
 event stream before building a D.3b table.
 
 The engineering check below also exposes the separately reported sum of

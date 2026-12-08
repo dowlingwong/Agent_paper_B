@@ -42,6 +42,8 @@ def test_pinned_harness_events_include_revision_usage(tmp_path):
         ([usage()], 2, "1 manager usage events for 2"),
         ([usage(), usage()], 1, "2 manager usage events for 1"),
         ([usage(prompt=None)], 1, "prompt_tokens"),
+        ([usage(prompt=0)], 1, "prompt_tokens"),
+        ([usage(completion=0)], 1, "completion_tokens"),
         ([usage(completion=True)], 1, "completion_tokens"),
         ([usage(completion=-1)], 1, "completion_tokens"),
         ([usage(completion="4")], 1, "completion_tokens"),
@@ -53,9 +55,9 @@ def test_missing_or_invalid_charged_manager_usage_stops(events, calls, message):
         summary.manager_token_counts(events, calls)
 
 
-def test_manager_usage_accepts_explicit_zero_and_ignores_sidecar():
+def test_manager_usage_ignores_sidecar():
     sidecar = {"event_type": "control_decision", "payload": {"completion_tokens": 77}}
-    assert summary.manager_token_counts([usage(completion=0), sidecar], 1) == (19, 0)
+    assert summary.manager_token_counts([usage(), sidecar], 1) == (19, 4)
     assert summary.manager_token_counts([sidecar], 0) == (0, 0)
 
 
@@ -146,6 +148,48 @@ def test_d3b_gpu_visibility_and_process_tree_are_pinned(tmp_path, monkeypatch):
         job_gpu.check_gpu_processes(apps, tree, gpu, [77])
     with pytest.raises(job_gpu.LaunchStop, match="no compute context"):
         job_gpu.check_gpu_processes(apps, tree, gpu, [13])
+
+
+def test_d3b_cpu_affinity_requires_the_manifest_lease_and_thread_environment(tmp_path, monkeypatch):
+    from r1.c3.d3 import job_gpu
+
+    lease = tmp_path / "cpus-64-79.lock"
+    other = tmp_path / "other.lock"
+    route = {"cpu_affinity": "64-79", "cpu_lease_path": str(lease)}
+    for key in job_gpu.THREAD_VARS:
+        monkeypatch.delenv(key, raising=False)
+    cpus = set(range(64, 80))
+    monkeypatch.setattr(job_gpu.os, "sched_getaffinity", lambda pid: cpus, raising=False)
+    with lease.open("x") as fd:
+        assert job_gpu.check_cpu_binding(route, lease_fd=fd.fileno()) == "64-79"
+        with pytest.raises(job_gpu.LaunchStop, match="matches|matching lease"):
+            job_gpu.check_cpu_binding({**route, "cpu_affinity": "65-80"}, lease_fd=fd.fileno())
+        with other.open("x") as wrong:
+            with pytest.raises(job_gpu.LaunchStop, match="descriptor differs"):
+                job_gpu.check_cpu_binding(route, lease_fd=wrong.fileno())
+        monkeypatch.setenv("OMP_NUM_THREADS", "1")
+        with pytest.raises(job_gpu.LaunchStop, match="thread environment"):
+            job_gpu.check_cpu_binding(route, lease_fd=fd.fileno())
+        monkeypatch.delenv("OMP_NUM_THREADS")
+        cpus.discard(79)
+        with pytest.raises(job_gpu.LaunchStop, match="taskset"):
+            job_gpu.check_cpu_binding(route, lease_fd=fd.fileno())
+
+
+@pytest.mark.parametrize("assignment", ["", "other", "leased\0CUDA_VISIBLE_DEVICES=leased"])
+def test_d3b_job_checks_environment_even_for_cpu_only_processes(tmp_path, assignment):
+    from r1.c3.d3 import job_gpu
+
+    for pid, value in ((10, b"CUDA_VISIBLE_DEVICES=leased\0"), (11, b"CUDA_VISIBLE_DEVICES=leased\0"),
+                       (12, f"CUDA_VISIBLE_DEVICES={assignment}\0".encode())):
+        path = tmp_path / str(pid)
+        path.mkdir()
+        (path / "environ").write_bytes(value)
+    job_gpu.check_process_environments({10, 11, 99}, "leased", required_pids={10, 11}, proc=tmp_path)
+    with pytest.raises(job_gpu.LaunchStop, match="PID 12 lacks"):
+        job_gpu.check_process_environments({10, 11, 12}, "leased", required_pids={10, 11}, proc=tmp_path)
+    with pytest.raises(job_gpu.LaunchStop, match="PID 99 exited"):
+        job_gpu.check_process_environments({10, 99}, "leased", required_pids={10, 99}, proc=tmp_path)
 
 
 def test_deployment_prior_requires_exact_checkpoint_and_calibration_pins():

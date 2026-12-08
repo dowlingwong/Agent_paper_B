@@ -2,14 +2,41 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
+from pathlib import Path
+import re
 import subprocess
 from collections import defaultdict
 
 from r1.c3.d3.endpoint_guard import EndpointStop, HostProbe, STOP_RC
 from r1.c3.d3.launch import LaunchStop
 from r1.c3.d3.probe import check_ssh_lease_fd, gpu_selector_from_lease
+
+THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS")
+CUDA_ENTRY = b"CUDA_VISIBLE_DEVICES="
+
+
+def check_cpu_binding(route, *, lease_fd=8):
+    """Verify the manifest's leased 16-CPU set before exec or inspection."""
+    spec = route.get("cpu_affinity")
+    lease = route.get("cpu_lease_path")
+    match = re.fullmatch(r"(\d+)-(\d+)", spec) if isinstance(spec, str) else None
+    if not match or not isinstance(lease, str) or Path(lease).name != f"cpus-{spec}.lock":
+        raise LaunchStop("D.3b requires a CPU range and its matching lease path")
+    start, end = map(int, match.groups())
+    if end - start != 15 or os.sched_getaffinity(0) != set(range(start, end + 1)):
+        raise LaunchStop("D.3b taskset must match the manifest's contiguous 16-CPU set")
+    if any(key in os.environ for key in THREAD_VARS):
+        raise LaunchStop("D.3b requires the D.3a thread environment without thread-count overrides")
+    try:
+        if not os.path.samestat(os.fstat(lease_fd), os.stat(lease)):
+            raise LaunchStop("inherited CPU lease descriptor differs from the manifest lease")
+        fcntl.flock(lease_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as exc:
+        raise LaunchStop("could not confirm the inherited CPU lease") from exc
+    return spec
 
 
 def leased_environment(lease, uuid, *, probe, lease_fd=9):
@@ -58,8 +85,24 @@ def check_gpu_processes(apps, own_pids, uuid, required_pids):
     return sorted(devices)
 
 
+def check_process_environments(pids, uuid, *, required_pids, proc=Path("/proc")):
+    """Inspect only the CUDA assignment of processes in the job snapshot."""
+    expected = [CUDA_ENTRY + uuid.encode("ascii")]
+    for pid in sorted(pids):
+        try:
+            data = (proc / str(pid) / "environ").read_bytes()
+        except (FileNotFoundError, ProcessLookupError):
+            if pid in required_pids:
+                raise LaunchStop(f"required D.3b job PID {pid} exited during inspection") from None
+            continue
+        assignments = [value for value in data.split(b"\0") if value.startswith(CUDA_ENTRY)]
+        if assignments != expected:
+            raise LaunchStop(f"D.3b job PID {pid} lacks the exact leased CUDA environment")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--lease", required=True)
     parser.add_argument("--gpu-uuid", required=True)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -70,6 +113,8 @@ def main(argv=None):
     check.add_argument("--gpu-pid", type=int, action="append", required=True)
     args = parser.parse_args(argv)
     try:
+        route = json.loads(args.manifest.read_text())["route"]
+        cpu_affinity = check_cpu_binding(route)
         probe = HostProbe()
         environment = leased_environment(args.lease, args.gpu_uuid, probe=probe)
         if args.action == "exec":
@@ -79,10 +124,12 @@ def main(argv=None):
             os.execvpe(command[0], command, environment)
 
         table = subprocess.run(["ps", "-eo", "pid=,ppid="], check=True, capture_output=True, text=True)
-        pids = check_gpu_processes(probe.compute_apps(), job_pids(table.stdout, args.job_pid),
-                                   args.gpu_uuid, args.gpu_pid)
-        print(json.dumps({"gpu_uuid": args.gpu_uuid, "gpu_pids": pids, "status": "pass"}, sort_keys=True))
-    except (EndpointStop, LaunchStop, OSError, ValueError, subprocess.SubprocessError) as exc:
+        own = job_pids(table.stdout, args.job_pid)
+        pids = check_gpu_processes(probe.compute_apps(), own, args.gpu_uuid, args.gpu_pid)
+        check_process_environments(own, args.gpu_uuid, required_pids={args.job_pid, *pids})
+        print(json.dumps({"gpu_uuid": args.gpu_uuid, "gpu_pids": pids, "cpu_affinity": cpu_affinity,
+                          "status": "pass"}, sort_keys=True))
+    except (EndpointStop, LaunchStop, KeyError, TypeError, OSError, ValueError, subprocess.SubprocessError) as exc:
         parser.exit(STOP_RC, f"STOP: {exc}\n")
     return 0
 

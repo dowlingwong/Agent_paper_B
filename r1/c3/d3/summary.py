@@ -148,8 +148,8 @@ def manager_token_counts(events: Iterable[dict], llm_calls: int) -> tuple[int, i
     for index, payload in enumerate(usage, 1):
         for slot, key in enumerate(("prompt_tokens", "completion_tokens")):
             value = payload.get(key) if isinstance(payload, Mapping) else None
-            if type(value) is not int or value < 0:
-                raise SummaryStop(f"charged manager call {index} lacks a valid {key} count")
+            if type(value) is not int or value <= 0:
+                raise SummaryStop(f"charged manager call {index} lacks a positive integer {key} count")
             totals[slot] += value
     return totals[0], totals[1]
 

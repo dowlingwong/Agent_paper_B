@@ -78,7 +78,9 @@ Announce any provenance or reproduction STOP, preserving the original result.
   Generation card per instance, the rev 7 §2 interpreter and package shim,
   the bound Gemma GGUF and llama-server binary, `-c 32768 -ngl 999 -np 1`,
   `--jinja`, q8_0 K/V, thinking off and per-call `cache_prompt=false`.
-  Match D.3a's GPU model across all arms of each instance. Record host,
+  Use D.3a's leased 16-CPU `taskset` binding (64–79 in the draft manifest)
+  with no thread-count overrides. Match D.3a's GPU model across all arms of
+  each instance. Record host,
   card UUID, driver, free memory, lease, co-tenants and end conditions.
   Compute verifies the current D.3b priority, storage and lease
   before binding a card. Changes to frozen pins require the author.
@@ -88,20 +90,22 @@ Announce any provenance or reproduction STOP, preserving the original result.
   v2.2 image and HTCondor co-residence are outside this binding. Start the
   A5 sidecar in the P.4 venv used to train and calibrate A5. The proposer and
   sidecar run in the same job under one device lease, on separate loopback
-  endpoints. Bind `CUDA_VISIBLE_DEVICES` to the lease UUID for the proposer,
-  sidecar and campaign process tree. STOP if any job GPU PID appears on another
-  card. Verify job ownership, device UUID and sidecar `/health` status
+  endpoints. Start the P.4 interpreter with the paper checkout as its
+  explicit `PYTHONPATH`. Bind `CUDA_VISIBLE_DEVICES` to the lease UUID for the proposer,
+  sidecar and campaign process tree. STOP on a mismatched job process
+  environment or a job GPU PID appearing on another card. Verify job ownership, device UUID and sidecar `/health` status
   and expected digest before forecasting. Bind the sidecar artifact digest,
   calibration and runtime and the reviewed
   [same-job smoke](../proposals/D3B_SAME_JOB_SMOKE_SPEC_20261130.md).
   Run the controller and
   `check-learned` under the pinned rev 7 §2 campaign interpreter and
-  audit shim. Verify compatible serializer imports and A3 LightGBM there,
-  using the accepted smoke spec. The deployment draft binds the proposed
-  five-package lock and its pre-install freeze hash. Bind the reviewed
-  post-install freeze and import receipt after the author confirms the
-  campaign pin. Hold the smoke if that environment fails preflight. Any changed campaign pin goes to the author under rev 7 §6
-  and §13 item 13 before launch.
+  audit shim. The author must approve the following D.3a pin differences
+  under rev 7 §6 and §13 item 13 before the official same-job smoke:
+  proposer port 8095 → 18087, P.4 sidecar port 18088, and the binary-only
+  D.3b overlay after the audit shim. A3 uses 3.11.12 here and was fit using
+  3.13.15. Bind the corrected lock and environment receipt, including
+  byte-identical A3 calibrated train/dev reproduction and the six offline
+  tokenizer checks, before smoke admission.
 - **Forecast failure and retry accounting.** Under R1-D3B-SIDECAR a
   reply-level failure (non-200, invalid JSON, absent or non-numeric bins or
   an invalid probability vector) answers with the fallback prior and logs
