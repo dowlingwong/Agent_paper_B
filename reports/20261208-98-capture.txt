@@ -1,0 +1,110 @@
+# Compute 20261208-98 capture — round state, queue, journal and read-only host/pool watch
+# generated 2026-12-08T10:08:23Z by the compute worker on the Mac
+
+## refs
+origin/main 0d48e5ee1e5cfbdbd3e1e29aa328a71ab05cb95d
+origin/coord/coordinator 2c8f81ec062b3bb5338194395ec4f59ddb4157cf
+origin/coord/compute f8fe54f17ae692424ca2a81d3ec65d476c8a91cf
+tasks/compute tree 53545b032f176906768500814f2f40f8744a6f87
+
+## queue / task cards
+newest tasks/compute cards:
+20261207-02-kev-decision-value-run.md
+20261207-03-gemma-context-pilot.md
+20261207-04-p4-grid-relaunch.md
+20261207-05-tasl7-available.md
+20261207-06-p4-grid-exports.md
+20261208-01-d3b-priority.md
+latest coordinator commits touching tasks/compute:
+b0bf6e261 2026-12-08 06:57:18 +0100 coord: admit three-arm pinned measurement
+7554dc62c 2026-12-08 06:55:21 +0100 coord: A5 pinned + captures pass; capture-bind review; force-push reminder
+432fee3e8 2026-12-08 06:33:30 +0100 coord: admit A5 pinned measurement and kernel captures
+=> no tasks/compute card changed after b0bf6e261 (the three-arm admission delivered in report 91).
+
+## published gate checks
+PLAN rows naming R1-D3B-ENV: 0
+PLAN rows naming R1-P4-PHASE2-A5-PREDICT-ONLY: 0
+PLAN rows naming R1-A4: 0
+AUTHOR.md lines marked NOT yet given: 11
+A§13 amendment sha256: db62eb18b9aac503fcc8025283c4b8678136f990395190bd4144da6ff58a56df
+
+## journal
+round c3cda78d0df34473a70d7d9a99268237 phase work time 2026-12-08T10:06:06+00:00 events 261 {'submitted': 247, 'present': 9, 'absent': 5}
+pending 0
+LAST {"task": "compute/20261208-01", "host": "Ada", "kind": "tmux", "key": "d3b-a5-four-arm-20261208a", "remote_id": "tmux:d3b-a5-four-arm-20261208a pane_pid 192764; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a; code 12789891; card 0 GPU-9be33fd1", "status": "submitted", "time": "2026-12-08T06:04:31+00:00"}
+
+## worktree
+tracked changes:
+untracked entries: 441
+local HEAD f8fe54f17ae692424ca2a81d3ec65d476c8a91cf (report 97, pushed to origin/coord/compute f8fe54f17ae692424ca2a81d3ec65d476c8a91cf)
+
+## hosts (read-only; raw capture 2026-12-08T10:08:23Z)
+===== ada_server =====
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %
+--apps--
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+
+===== tasl2 =====
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+--apps--
+--tmux--
+no server running on /tmp/tmux-1008/default
+ 02:09:13 up 22 days, 13:17,  1 user,  load average: 0.18, 0.17, 0.11
+
+===== tasl7 =====
+NVIDIA GeForce RTX 4090, 45 MiB, 0 %
+--apps--
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+ 02:08:33 up 1 day,  1:24,  0 users,  load average: 0.00, 0.00, 0.00
+
+===== deepthought =====
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/08/26 11:08:36
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for dwong: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+--condor_all--
+ClusterId Owner JobStatus Cmd                                                                           
+760193    dwong 5         /home/dwong/paper-a-route-smokes/pa-34-topas-boundary-20261202-a3/run-probe.sh
+--gpu_slots--
+Name                                           State     TotalGpus Gpus
+slot1@deepthought.etp.kit.edu                  Owner     4         2   
+slot1@deepthought2.etp.kit.edu                 Owner     2         1   
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat   Unclaimed 4         0   
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed   4         2   
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed   4         2   
+--load--
+ 11:08:36 up 111 days,  4:27,  1 user,  load average: 0.97, 0.97, 0.99
+              total        used        free      shared  buff/cache   available
+Mem:            503          32         391           3          79         463
+Swap:             3           3           0
+--work--
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.2T  385G  781G  34% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  335T  75% /ceph
+--orphan--
+    PID    PPID     ELAPSED %CPU COMMAND
+3951598       1 15-09:11:19  0.0 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+
+## Ada d3b run dirs (read-only)
+/data1/zli538/paperb_d3b_dev_replay_20261208/verify-four-arm-20261208a.after
+/data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a
+/data1/zli538/paperb_d3b_dev_replay_20261208/verify-four-arm-20261208a.out
+/data1/zli538/paperb_d3b_dev_replay_20261208/run_a5_four_arm_20261208a.sh
+/data1/zli538/paperb_d3b_dev_replay_20261208/pinned-20261208a
+/data1/zli538/paperb_d3b_dev_replay_20261208/run_a5_pinned_20261208a.sh
+/data1/zli538/paperb_d3b_dev_replay_20261208/code-bd7c2189
+/data1/zli538/paperb_d3b_dev_replay_20261208/l1l2-20261208c
+--processes--
