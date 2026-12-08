@@ -374,3 +374,202 @@ predict-only path computes what phase 2 computed. Every legitimate fix keeps bot
   bits for these shapes is an inference, which D1/D2 settle.
 - The H-A probability rests on the unique launch condition of the A5 process and on the absence of any
   deterministic Kev-4B-only difference in the code.
+
+## Addendum A (8 Dec): after the §5.2 probe and the §5.1 census
+
+**Inputs.** The probe record `compute-20261208-01-a5-probe` @ `e378544d`
+(`docs/r1/reports/a5_kev4b_probe_20261208/RECORD.md`) and the census record in the same branch
+(`docs/r1/reports/d3b_kev4b_step0_census_20261208/RECORD.md`). Code read at `a951e25c`, `kev` @ `2074cc44` and
+fla-core 0.5.2. Committed bytes only, as before.
+
+### A.1 What the probe settles
+
+**Census (§5.1).**
+- Kev-4B step 0 has 2 states across its 18 cells (10/8). Kev-0.8B has 3 (15/2/1).
+- So the warm-started Kev forward differs from process to process in both sizes. The spreads are tiny
+  (`val_nll` 3e-5 for Kev-4B).
+- The first-wave contention story in §2 is **not** supported: the 10/8 split does not follow the launch wave.
+
+**Probe (§5.2).**
+- The fresh legs fall into two states: A (`fresh-a` = `phase2-path`) and B (`fresh-b` = `original-card`).
+  They differ on 3/371 rows (max |Δlogit| 0.0444), and those differences line up with the Triton autotune picks.
+- The sealed `pred_val_logits.npy` (`10251774…`) is a third state. Against every leg: max |Δlogit| 0.14103,
+  max |Δp| 0.004279, median per-row max |Δlogit| about 0.034. The per-row scalar fit is about 0.9996, so the
+  difference is **not** a logit scale or temperature effect.
+
+**Key inference from the probe's own counts: the sealed logits came from the frozen weights.**
+- State B matches the sealed logits bit-for-bit on 3/371 rows, and state A on 0/371.
+- A and B differ on exactly 3 rows. If B matched the sealed logits on any row where A = B, A would match there
+  too. So the 3 rows where B is exact are exactly the 3 rows where A ≠ B.
+- **371 = 23 × 16 + 3.** The replay scores the dev rows in phase-2 order at batch 16, so the last batch has
+  exactly 3 rows. The natural reading is that those 3 rows are the final 3-row batch.
+- A row's 12 logits depend on every LoRA tensor (backbone and DeltaNet projections), the pointer head and the
+  base weights. Bit-identical logits on any row therefore mean **the sealed process ran the same weights as the
+  frozen tree** (`868413fa…`).
+- What differs is the computation of the 23 full 16-row batches. Several autotuned fla kernels have keys that
+  depend on batch shape:
+  - `chunk_local_cumsum` keys on `B` (`fla/ops/utils/cumsum.py:147`);
+  - `l2norm_fwd_kernel` keys on `NB = cdiv(B·L·H, 65536)` (`fla/modules/l2norm.py:78–83, 173`).
+- In the sealed process, the 16-row-batch keys got a config that neither fresh state chose. The 3-row-batch key
+  got the config that state B chose.
+- **To verify (CPU, minutes):** the indices of the 3 B-exact rows should be 368–370 in phase-2 order, and the
+  per-batch maximum |Δlogit| should be 0 for batch 23 under state B and above 0 for batches 0–22 under both
+  states.
+
+### A.2 Answers to the coordinator's question (1): which model state wrote `pred_val_logits.npy`
+
+**Writer.**
+- `sft.run_stage_s` writes it (`sft.py:144, 172`), immediately after `trainer.train()` returns.
+- `trainer.train()` ends with `self.model.load(self.run_dir / "best")` (`trainer.py:293–297`; patience 2 is
+  set, so the branch runs).
+- So it is the **in-memory model after reloading `best/`**. Nothing runs between the reload and
+  `predict_logits`, which calls `model.eval()` under `@torch.no_grad()` (`sft.py:76–85`).
+
+**What the reload replaces** (`model.py:231–257, 322–326`):
+- **Adapter:** the full peft adapter state dict, every LoRA A/B including the DeltaNet `in_proj_*`/`out_proj`
+  targets. It refuses a partial adapter or unexpected keys.
+- **Heads:** strict, covering Kev's pointer head `q`/`k` (the same module object as `self.kev.head`) and the
+  action head.
+- **`pointer_temperature`:** restored (1.0, checked by `verify_pin`).
+
+**What it does not replace, and why that is harmless:**
+- It does not replace base weights or buffers. They are not trainable:
+  - peft leaves only `lora_` tensors trainable (`bias="none"`);
+  - the optimizer holds only `model.trainable_parameters()` (`trainer.py`, `__init__` groups;
+    `kev/model.py:507–508`);
+  - Kev's config has no `modules_to_save` and no `trainable_token_indices` (`special_embeddings=False`,
+    `kev/model.py:262–271`).
+- Nothing in the training path merges the adapter. `merge_and_unload` exists only in Kev's serving loader
+  (`kev/checkpoint.py:297–312`), and this project does not call it.
+
+**Dtypes:**
+- The base is bf16 (host config). The pointer and action heads are fp32 `nn.Linear`. The LoRA tensors keep
+  whatever dtype peft gives them at `get_peft_model`.
+- The saved and reloaded bytes go through the same build, so the in-memory dtype after reload equals the
+  fresh-process dtype by construction. A dtype gap could not survive the bit-exact last batch anyway.
+
+**Kev-4B against Kev-0.8B in the code:**
+- The same wrapper, the same LoRA targets and rank, the same save/load, the same tokenizer files
+  (`tokenizer.json` identical) and the same post-processing.
+- The only differences are (a) gradient checkpointing, which acts only in training and which the
+  `phase2-path` leg reproduced without effect, and (b) the kernel shapes (`HV = 32` against 16, hidden 2560
+  against 1024). (b) changes which autotune keys and timings arise.
+- No tied-weight, quantisation or `modules_to_save` difference exists.
+
+**Conclusion for (1).** The weight-state hypotheses are refuted: in-memory post-training state, partial reload,
+dtype gap, unsaved trainable tensor, merge. The sealed logits are the frozen tree's output under a
+runtime-chosen kernel configuration for the 16-row batches that the fresh legs did not pick. This is a refined
+H-A: process-level kernel selection with no contention cause. I now put it at about 80 %, conditional on the
+last-batch check in A.1.
+
+### A.3 Question (2): minimal dev-only legs (≤ 0.05 device-h, one card, card 0)
+
+All legs use the reviewed probe (`local-20261208-01-a5-replay-probe` @ `64e45a3e`) plus three small flags for
+Local to add: `--batches`, `--pin`, `--sweep`. They use the same env, prompts (`19deafd5…`), tree (`868413fa…`)
+and sealed logits (`10251774…`) as the run in `e378544d`, and add no labels and no test rows.
+
+**L0 (host CPU, 0 device-h). Locate the matching rows.** From the saved leg logits and the sealed `.npy`, print
+the indices of the bit-exact rows and the per-batch maximum |Δlogit| (24 batches of 16, the last of 3).
+- **Rows 368–370 and only batch 23 exact:** go to L1.
+- **Anything else:** run the fallback legs L3–L4.
+
+**L1 (GPU, about 0.02 device-h, one process). Per-kernel config sweep on batch 0 only.**
+- Build and load best once. Then, for each config-sensitive kernel in `analysis/autotune.txt`
+  (`l2norm_fwd_kernel`, `chunk_local_cumsum_scalar_kernel`, `recompute_w_u_fwd_kernel`,
+  `chunk_gated_delta_rule_fwd_kkt_solve_kernel`, `chunk_gated_delta_rule_fwd_kernel_h`, `chunk_fwd_kernel_o`,
+  `solve_tril`):
+  1. restrict the autotuner to one config (`kernel.configs = [c]`; clear `kernel.cache`);
+  2. score dev batch 0 (16 rows, about 2 s);
+  3. compare those rows bit-for-bit with sealed rows 0–15.
+- Vary one kernel at a time from the state-A picks, about 60 passes. Then try pairs among the kernels that change
+  bits.
+- Print the matching assignment(s) with their autotune keys. Command shape:
+
+```bash
+CUDA_VISIBLE_DEVICES=GPU-9be33fd1-8eeb-497d-772a-87362d6720be TRITON_PRINT_AUTOTUNING=1 \
+  "$PY" -IB "$CODE/r1/scripts/htcondor/trackp_p4/p4_a5_replay_probe.py" --arm A5 --leg fresh \
+  --dev-prompts-sha256 19deafd5535a5fafd365861ae44a85657c811c0aa746101cece72b66248c4dfc \
+  --reference-logits-sha256 1025177… --batches 0 --sweep one-at-a-time,pairs --out probe/sweep 2> probe/sweep.err
+```
+
+**L2 (GPU, about 0.015 device-h). Confirm.** Pin the L1 assignment for the 16-row keys and the state-B picks for
+the 3-row key, then score all 371 rows. Require **371/371 bit-exact** against `10251774…`, then 0.0 against
+`114ed39e…` after T = 1.0392511862253513.
+
+```bash
+CUDA_VISIBLE_DEVICES=GPU-9be33fd1-8eeb-497d-772a-87362d6720be "$PY" -IB …/p4_a5_replay_probe.py --arm A5 \
+  --leg fresh --pin probe/sweep/match.json --passes 2 --out probe/pinned 2> probe/pinned.err
+```
+
+This reproduces the sealed state from the frozen tree. The fix is §6.1: the runner pins these configs for all
+four arms, and the comparator does not change.
+
+**Fallback legs (only if L0 refutes the last-batch reading).** About 0.016 device-h each; pick at most two.
+- **L3, final checkpoint and component swap (one process).**
+  - Load `ckpt/step_0000150/model` (manifest `85215986…`, adapter `9170fef4…`, heads `8bd2cec3…`) and score.
+  - Then score the best adapter with the final heads, and the final adapter with the best heads.
+  - With `--audit-state`, also print every `requires_grad` parameter and buffer (name, dtype, shape), whether
+    each is covered by the adapter or head keys, and per-tensor equality of the loaded parameter against the
+    saved safetensors tensor. Names, dtypes and booleans only.
+  - A match against the sealed logits localises a reload failure.
+- **L4, crossed-lr controls (two fresh processes).**
+  - `full/pooled/kev-0.8b-lr0.0001-s0/attempt-01`: best manifest `2d0e18a6…`, sealed logits `df0e4e82…`.
+    This is Kev-0.8B at A5's rate.
+  - `full/pooled/kev-4b-lr1e-05-s0/attempt-01`: best manifest `ca1e900d…`, sealed logits `1fb3a573…`.
+    This is Kev-4B at Kev-0.8B's rate.
+  - Kev-0.8B at 1e-4 deviating while Kev-4B at 1e-5 replays would point to training-amount state rather than
+    size.
+
+### A.4 Question (3): the decision the author faces if the sealed state cannot be reproduced
+
+This arises only if L1–L2 find no pinned configuration that bit-reproduces the sealed logits.
+
+**What the freeze binds:** the checkpoint `868413fa…`/`395c313d…` and the temperature `51dc1879…`
+(T = 1.0392511862253513). The sealed dev logits are a by-product of the phase-2 process.
+
+**The option on the table: regenerate the A5 dev comparator.**
+- Compute it from the frozen tree and frozen T under pinned kernel configs (state A, recorded per kernel).
+- Prove it reproducible: a second fresh process at 0.0.
+- Record its hash and the 0.004279 max |Δp| (0.14103 max |Δlogit|) against the sealed file.
+- Then hold the predict-only replay to it at the unchanged 0.001 ceiling. This replaces the comparator named in
+  the signed protocol, so it needs the author's decision.
+
+**Selection impact.**
+- `primary_kev` compares uncalibrated mean dev RPS skill over seeds: `kev-4b/pooled` 0.14717 at lr 1e-4 against
+  `kev-0.8b/pooled` 0.09588, a margin of 0.0513. The best rate inside `kev-4b/pooled` is 0.14717 against
+  0.10573.
+- The A5 cell is one of three seeds in the 0.14717 mean. Its own skill would have to fall by 3 × 0.0513 ≈ 0.154
+  to flip `primary_kev`, and by about 0.124 to flip the rate.
+- A perturbation whose largest probability change is 0.0043 cannot plausibly do that. The exact figure needs dev
+  labels. Compute can recompute the seed-0 skill from the regenerated predictions **as a disclosure check, not a
+  reselection**.
+- The seven first-wave sibling cells also have process-dependent logits, at the same tiny scale.
+
+**Temperature.**
+- T was fitted by the signed `calibrate` step on the sealed predictions and is bound by hash in the pin.
+- Refitting it on regenerated predictions would create a calibration that the signed launcher never produced.
+  It is **not permitted under the freeze without an explicit author decision**, and not worth one: a 0.004 shift
+  in p moves the T optimum negligibly.
+- Compute may report a refit **for information only**: the refitted T and the change in dev ECE, never adopted.
+
+**Is the frozen pair (checkpoint, T) still coherent?** Yes. Both are fixed objects, and the gap between the two
+kernel states is far below anything the temperature resolves. The freeze record should disclose:
+- the A5 phase-2 dev logits reproduce from the frozen tree only to max |Δp| 0.0043 because of runtime kernel
+  selection;
+- T was fitted on that phase-2 draw;
+- the predict-only path is verified against the regenerated, reproducible comparator.
+
+**Not acceptable:** raising the ceiling; retrying until a draw passes; refitting or reselecting silently;
+retraining A5.
+
+**Options for the author** (proposed reply strings; the author has not given any of these):
+
+- Proposed reply (NOT yet given by the author): "A5: run the L0–L2 pinned-config legs first; if a pinned
+  configuration reproduces the sealed logits 371/371, pin it in predict-only for all four arms and keep the
+  sealed comparator and the 0.001 ceiling."
+- Proposed reply (NOT yet given by the author): "A5: if no pinned configuration reproduces the sealed logits,
+  regenerate the A5 dev comparator from the frozen tree 868413fa and frozen T 1.0392511862253513 (no refit, no
+  reselection) under pinned kernels, record the 0.004279 difference and a dev selection/calibration disclosure
+  check, and keep the 0.001 ceiling against the regenerated file."
+- Proposed reply (NOT yet given by the author): "A5: keep the sealed phase-2 comparator as the only reference;
+  A5 predict-only and the arms freeze stay blocked until a reviewed path reproduces it exactly."
