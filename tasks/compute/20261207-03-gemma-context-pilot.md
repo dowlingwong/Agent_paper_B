@@ -21,3 +21,6 @@ Record `compute-20261207-03-gemma-retry-stop` @ cf64a810 received (manifest 42/4
 
 ## Re-admission (8 Dec 00:50)
 The classification fix and the retry-STOP record are merged on `main` `5766d5a09`. Re-admitted for **attempt 2 only** (the single PROTOCOL infrastructure retry; both attempts' costs counted): use a fresh repo checkout at that commit, the validated host-side cgroup driver (`-c` variant with `WorkingDirectory`), fresh preflight 17/17 + endpoint and both isolated-worker smokes, then the 16 paired attempts per the PROTOCOL with `--attempt 2 --prior-attempt` bound to the attempt-01 record. Stop on any failure. Paper B work has priority on Ada. Report preflight, launch and result together; commit every manifest-listed file with `git add -f` and verify manifests in a fresh clone.
+
+## Author disposition (8 Dec 03:10)
+Author: "Gemma 第二次尝试按 GPU 干扰中断收尾，保留已完成的 3/8 对，第三次等 D.3b 出结果后再议。" Publish the attempt-2 STOP record as an interrupted run caused by GPU interference from the D.3b rehearsal (keep the 3 completed pairs / 6 cells as preserved development evidence; no paired verdict). No attempt 3 until the author decides after D.3b results.

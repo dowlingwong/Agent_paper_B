@@ -89,3 +89,4 @@ Attempt 2 stopped at `corrected/33210104` after 6/16 cells (3/8 pairs), no paire
 started llama-server without GPU pinning and touched the Gemma worker card. The PROTOCOL's single infrastructure retry is used.
 - Recommended — Proposed reply (NOT yet given by the author): `Gemma 试点：先收尾，记为未完成，D.3b 之后再议`
 - Alternative — Proposed reply (NOT yet given by the author): `Gemma 试点：批准第 3 次尝试，等 D.3b 启动后在空闲卡上重跑，GPU 隔离检查必须先过`
+- **Closed 8 Dec** — author: "Gemma 第二次尝试按 GPU 干扰中断收尾，保留已完成的 3/8 对，第三次等 D.3b 出结果后再议。D.3b 继续第一优先。请先查清 Kev-4B 的 0.004279 复算偏差，保持 0.001 上限；并行修好运行环境，实测确认 GPU 隔离和逐调用 token 记录。复算通过后，更新最早启动时间，把下一条需要我签字的内容发来。"
