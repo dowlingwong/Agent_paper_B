@@ -1,0 +1,96 @@
+Compute 20261208-118 capture — D.3b chunk 01 PASS, chunk 02 environment STOP, R1–R5 record fixes
+Captured 2026-12-08T22:36Z by the Compute worker.
+
+origin/main                       fec06921da345e3e9d134838a31018bba1e38655
+origin/coord/coordinator          1beee87482b14d38000ee78b38d277993c987712
+origin/coord/compute              e48246aacab75ba30c6a799343cd1d403d3b68b2 (report 117)
+evidence prod-launch              compute-20261208-d3b-prod-launch @ 4a7f0ef17a9cee6f0627da1a7051198400869f83
+  record manifest                 f600a88e86a7f55b343a87412f76546caaa2ac03f0be72157790e2b6ac044f0c (58 files, fresh archive)
+evidence audit-preflight          compute-20261208-d3b-audit-preflight @ e5c5fe08e2553316ba5f4985c6c343d6e068ad0d
+  record manifest                 351dbf3a1d8e20e0ef7c049e1216a590eab2e476a0397a09fa182e8b1a5e1368 (9 files, fresh archive)
+signed D.3b note                  3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4
+paper commit                      ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+audit code / review               052aa576a3ae9c1a1eb998234eacf38978d0ad80 / a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922
+attempt-02 driver (unchanged)     e48015ed97f0bc93b082bd3de27b978cad6210132ad207be4c09f3381505c86b
+attempt-03 candidate driver       5a88a6705e58ec0e7e7f1dcf973707429f11de24c45274733e8624f7533dce2e
+
+--- attempt-02 STOP -------------------------------------------------------
+{"schema":"r1_d3b_prod_stop/v1","utc":"2026-12-08T22:14:32Z","run_id":"d3b-prod-20261208-a","code":90,"detail":"chunk 02 (A5/digits_mlp) failed rc=2","card":"7","gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","lease":"/data1/zli538/r1_locks/gpu7.lock"}
+  sha256 b33b520ae03c636dd06a4c2e0b48ef383afba40ec11e98c9036a932007bf9533
+usage.json:
+{"run_id":"d3b-prod-20261208-a","chunks_done":2,"held_device_hours_total":0.595772,"utc":"2026-12-08T22:13:30Z"}
+  sha256 44dd76a97cd38b2a1982fb4f4a35f138a77b0272ed3b63003a98d1d69d018986
+attempt-02 root seal              78f79fbeed6387bd9a75fe570a77c381dfd63bd2e66aadbf38d2d2b81de6bc73
+attempt-01 root seal (read-only)  2d1078517a8792b70f49ad02508975376630a0fee5874937d91d423a4052d552
+
+--- chunk 01 (A3/digits_mlp) ---------------------------------------------
+status/01-status.json:
+{"tag":"01","arm":"A3","node":"digits_mlp","card":7,"gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","rc":0,"held_device_hours":0.55677,"wall_seconds":2004.373,"chunk_start_utc":"2026-12-08T21:37:41Z","chunk_end_utc":"2026-12-08T22:11:06Z"}
+counts (captures/attempt-02/chunks/01-A3-digits_mlp-summary.json, sha256 d3020ccce73942313682f61155e590400d61a06d0c42168a4f52c2c9406dcb5e):
+  campaigns 18 (all complete), worker_runs 360, llm_calls 372,
+  prompt_tokens 388641, completion_tokens 47436,
+  rule_skips 0, value_skips 0, unfundable 0,
+  chunk_files 976, chunk_seal 6d0d6a16d779aa84ed0ce76d2d4b5f324ed6a258e542bc6bf34ceac8ae2e0be5
+
+--- chunk 02 (A5/digits_mlp) ---------------------------------------------
+logs/02-A5-digits_mlp.log (sha256 49f4f6cc1e6afb3805b45b07b4d89d971295b03f5888fa2c969b4fce5ec608e5):
+  Running scope as unit: run-rfa840ad299e24094808c2d5865beb897.scope
+  [transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+  STOP: Cannot find an appropriate cached snapshot folder for the specified revision on the local disk and outgoing traffic has been disabled. To enable repo look-ups and downloads online, pass 'local_files_only=False' as input.
+chunk 02 seal                    60818f549d95d2072d0e1caef5a9f6686008abc2d9c3e68309506d0758704812
+chunk 02 content                 campaigns/digits_mlp__s6201/node/{train.py,benchmark.py} only;
+                                 no ledger.jsonl, events.jsonl, runs.jsonl, summary.json, chunk.json
+A5 sidecar health:
+{"status": "ok", "version": "A5/c3_sidecar/v1/Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b", "digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"}
+
+--- tokenizer root-cause checks (Ada, read-only CPU) ----------------------
+interpreter /data1/zli538/paperb_d3a_20261129/venv/bin/python (3.11.12)
+PYTHONPATH=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada:/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208
+  HF_HOME=/data1/zli538/paperb_p4_phase2_20261206/assets/hf
+    six tokenizers load: laya-typed-decisions, qwen3.5-0.8b-base, qwen3.5-4b-base,
+    startlux-{0.8b,2b,4b}-instant
+  HF_HOME=/data1/zhixu/.cache/huggingface (inherit; tmux show-environment -g)
+    LocalEntryNotFoundError: Cannot find an appropriate cached snapshot folder ...
+  unset (default ~/.cache/huggingface)
+    six tokenizers load
+  empty HOME
+    LocalEntryNotFoundError
+The path .../assets/hf is the environment record's own HF_HOME
+(docs/r1/reports/d3b_env_receipt_launcher_20261208/RECORD.md, scripts/run_a3_twice.sh).
+
+--- record checks --------------------------------------------------------
+fresh archive of 4a7f0ef17:
+  sha256sum -c --quiet SHA256SUMS  -> rc 0 (58 files)
+  SHA256SUMS sha256 f600a88e86a7f55b343a87412f76546caaa2ac03f0be72157790e2b6ac044f0c
+  git diff --check -> clean
+fresh archive of e5c5fe08e:
+  sha256sum -c --quiet SHA256SUMS  -> rc 0 (9 files)
+  SHA256SUMS sha256 351dbf3a1d8e20e0ef7c049e1216a590eab2e476a0397a09fa182e8b1a5e1368
+bash -n captures/scripts/run_d3b_prod_20261208a.sh -> rc 0
+attempt-01 driver full d0be9e353cd655a41a9b740973efa28bac2e99494b5530f01b7506c0a6b1320e
+  seal prefix 59ab0638ffc2a257b21c1e3b7253adbb3c78eede5f4cf8643e192331b9c37015 (head -n -1)
+attempt-02 driver full 534360ac85fadc98f305b4a3413369ba62dcc52410369c70c0721f37ba8725b3
+  seal prefix 34735b5c6365c964b7df912a41b0a5c029a66fd72e8f421fac1afd6e9b3ea8a5 (head -n -1)
+
+--- deepthought audit staging ---------------------------------------------
+root /ceph/dwong/d3b_audit_20261208
+code HEAD 052aa576a3ae9c1a1eb998234eacf38978d0ad80, clean, not shallow
+harness 9bb416805175149eb87b71f28d77530572aa4bce
+interpreter /ceph/dwong/r1_prepare_20261025/venv/bin/python3 (3.13.15)
+test_d3b_audit.py 5 passed
+authority probe (authority-probe-2/stage.txt):
+  STOP: admission differs from the independent-review handoff; probe_rc=2; no --out directory
+journal ID d3b-audit-checkout-20261208a (tmux ended)
+
+--- Ada state after the stop (2026-12-08T22:34Z) -------------------------
+tmux: only perm, perm2 (no d3b session)
+processes: no llama-server, campaign_chunk or run_d3b process
+GPUs: 0/1/2 other users (2985/8737/2993 MiB), 3/4/5/6/7 free (5-6 MiB)
+card 7 lock present, no holder
+
+--- submissions this round ------------------------------------------------
+none. No intent/record event was written because no new remote job was
+submitted. Existing journal IDs reused:
+  d3b-prod-20261208-a            tmux attempt 01 (stopped)
+  d3b-prod-20261208-a-a02        tmux attempt 02 (stopped at chunk 02)
+  d3b-audit-checkout-20261208a   deepthought audit checkout (ended)
