@@ -90,14 +90,48 @@ Scratch clone `code-ee80538c`, clean at
 | `load_a3` / `bind_a5` against the frozen record | A3 digest `a5ca8500…7bc0f523`, A5 digest `a27ed3f1…4caea0e`; verify-seeds PASS | `captures/d3b-smoke-eng-20261208c/check-learned-A3.log`, `…/check-learned-A5.log` |
 | offline A5 load | 426/426 weights loaded | `captures/d3b-smoke-eng-20261208c/a5-offline.log` |
 
-**Disclosed preflight rc anomaly:** the captured `preflight-20261208c/static.rc`
-says `STATIC_RC=1`, while `static.out` contains 40 `OK` lines and `static.err`
-is empty. Re-running the same 40-entry check read-only from
+**Disclosed preflight rc anomaly:** the preflight wrapper ran the static check
+from `/data1/zli538/paperb_arms_frozen_20261208/staging-20261208a`, not from
+the artefacts root, so `sha256sum` could not open the 40 manifest entries and
+returned `STATIC_RC=1`; see the erratum below. A read-only re-run from
 `/data1/zli538/paperb_arms_frozen_20261208/artefacts` gives 40/40 `OK` and
-`STATIC_RECHECK_RC=0` (`captures/static-recheck-c.txt`); the original rc came
-from the wrapper's capture, not from a manifest mismatch. The driver also
-rehashed the frozen artefacts itself in case 1 (`artifact_manifest_sha256
-ca28927a…`).
+`STATIC_RECHECK_RC=0` (`captures/static-recheck-c.txt`). The preflight wrapper
+is committed verbatim at `captures/preflight_20261208c.sh`.
+
+**m2 wording:** the receipt field `artifact_manifest_sha256` is
+`ca28927a525e7efae7dea6f6c5f5889e27ff10967b076114e5f3cd98de366d7f`; it is the
+SHA-256 of the committed
+`docs/r1/proposals/d3b_same_job_smoke_20261208/staging.json`, not a value the
+driver recomputed. The artefact rehash evidence is case 1's `a5_files` hashes
+in the receipt and the committed `check-learned` A3/A5 digests.
+
+## Erratum — preflight capture integrity (8 Dec 2026; review m1/m2)
+
+The committed `preflight-20261208c/static.out` and `static.err` were not the
+bytes the inner 17-entry `preflight-20261208c/SHA256SUMS` recorded. The wrapper
+(`captures/preflight_20261208c.sh`) ran
+`sha256sum --check --strict STATIC.sha256` from the manifest's own directory,
+`/data1/zli538/paperb_arms_frozen_20261208/staging-20261208a`, instead of from
+the artefacts root its paths are relative to. It therefore set `STATIC_RC=1`
+with stdout
+`bfca3cb2896dcae9b47f4b513db717b5d45650d7673c2d911e2c4b6f903fd25a`
+(3,868 bytes) and stderr
+`8d50c629b22ae8221c48d9c23c60b10850c97a5ce94d91576e4af917d77be23e`
+(4,602 bytes). About eight seconds after the inner manifest was written, the
+read-only recheck overwrote both files with its own 40/40 `OK` output
+(`f4c4f846…` and the empty-file hash `e3b0c442…`), and the outer manifests were
+made from those replacement bytes.
+
+The original files did not survive as files on Ada, but their inputs are
+unchanged and the command is deterministic: re-running it from the same
+directory reproduces both hashes exactly. This commit restores those original
+bytes, so `preflight-20261208c/SHA256SUMS` now verifies 17/17. The corrected
+recheck stays separate in `captures/static-recheck-c.txt`
+(`STATIC_RECHECK_RC=0`). The cause is the wrapper's working directory, not a
+manifest mismatch; the nine-case PASS is unaffected because `verify_receipts`
+does not read these captures and the driver checks the frozen artefacts itself.
+The wrapper is committed verbatim from the round; do not re-run it in place,
+because it recreates `preflight-20261208c/`.
 
 ## Frozen bindings
 
@@ -112,7 +146,7 @@ ca28927a…`).
 | fixture | `53f126747d29523aeadc9d42fc059db121309b6c3e20c13426b0727e0c3c97c5` |
 | deployment draft | `576d88dd130f012b027e479b632d9ddbd1a01bbcd185f9a5e618b478b3c5ed26` |
 | pre-declaration | `259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af` |
-| artifact manifest | `ca28927a525e7efae7dea6f6c5f5889e27ff10967b076114e5f3cd98de366d7f` |
+| artifact manifest (`staging.json`) | `ca28927a525e7efae7dea6f6c5f5889e27ff10967b076114e5f3cd98de366d7f` (file hash, not a rehash) |
 | campaign manifest | `e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f` |
 | schema / label | `r1_d3b_same_job_smoke/v1` / `ENGINEERING_ONLY` |
 | Ada host | `ucrtasl` / `zli538`; driver `545.23.08`; RTX 6000 Ada 49,140 MiB |
@@ -140,16 +174,19 @@ The foreign processes were not touched.
   full (49/49), and the console PASS line names the receipt digest.
 - Case evidence is synthetic (`ENGINEERING_ONLY`); no T1/G.5 label, test
   proposal, sealed tree or private prediction vector was read or printed.
-- **Independent review: pending.** Compute does not self-accept. The
-  coordinator routes a fresh reviewer for the receipt and this record.
+- **Independent review:** `D3B_SMOKE_PASS_AND_CAPACITY_CLAUDE_REVIEW_20261208.md`
+  (on main), **ACCEPTED WITH MINORS** @
+  `85be524fd09927acb9356e1caa9182fb87b2b474`. m1 and m2 are addressed by the
+  erratum above; m3 is a capacity reading in the review's Part 2 and does not
+  change this record's figures. Compute does not self-accept.
 - No production campaign, proposer budget or sidecar forecast outside the
   nine synthetic cases was consumed. GPU-hour figure: `0.0513` device-hour,
   far below any reporting threshold.
 
 ## What happens next
 
-1. **Coordinator:** route the independent review of
-   `3774fc4e…`/this record; if accepted, the D.3b launch note may bind
+1. **Coordinator:** the independent review is in (ACCEPTED WITH MINORS @
+   `85be524fd`; m1/m2 now addressed). The D.3b launch note may bind
    `CODE_COMMIT ee80538c…` and smoke receipt `3774fc4e…` (the launch-commit
    review at `ee80538c`, sha256 `8a342033`, is already on main).
 2. **Author:** the D.3b launch line remains the author's; this record grants
