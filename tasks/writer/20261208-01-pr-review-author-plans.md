@@ -24,3 +24,11 @@ Verify:
    with signed PLAN §10 rows.
 Deliverable: a review file on a new branch `writer-review-20261208-author-prs` (`docs/r1/reviews/AUTHOR_PRS_20261208_WRITER_REVIEW.md`)
 with findings per PR, exact file:line evidence and a verdict per PR; report on `coord/writer`.
+
+## Recheck (9 Dec 00:25) — review only, keep the PR open
+The author's agent updated Agent_paper_B PR #1: branch `codex/paper-bc-plans-dec08` now @ `095c9cf10` ("Address plan review on verification,
+gate release and Paper C scope"). Recheck against your review (`docs/r1/reviews/AUTHOR_PRS_20261208_WRITER_REVIEW.md`) and the coordinator
+check (`docs/r1/reviews/AUTHOR_PRS_20261208_COORDINATOR_CHECK.md`, incl. its 10 wording fixes: E-INT seeds, test-release steps, step 5
+staged sequence, Q2 real-task test labelled as pending author decision/signed stage, D.3b status — note D.3b is now signed and running,
+FIXR3/EGATE token limit, "signed authorization", Q1 comparator "proposed", Gemma status). Also check whether manuscript PR #1 moved. Write
+`docs/r1/reviews/AUTHOR_PRS_20261208_WRITER_RECHECK.md` on a new branch; report on coord/writer. Do not merge, approve or push to the PRs.
