@@ -120,3 +120,8 @@ g4401.nemo.privat slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed undefin
 g4401.nemo.privat slot1@nemo2_gpu-0edd1ccbc2@g4401.nemo.privat Unclaimed true 1 1
 g4401.nemo.privat slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Unclaimed true 4 0
 g4402.nemo.privat slot1@nemo2_gpu-330ec4adf8@g4402.nemo.privat Drained true 1 1
+
+## Ada launch-gate GitHub reachability (read-only)
+2026-12-08T17:44:04Z
+59c34d2b79d792168cad8dc00f8bcd96546d7bd3	refs/heads/main
+RC=0

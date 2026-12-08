@@ -68,6 +68,11 @@ does not self-accept it.
   `condor_status`. No lease, no CUDA context, no service start, no submission.
 - The fixed driver was **not** executed this round and `bash -n` was not rerun;
   Local's own focused suite is the current check.
+- **Ada launch-gate read path is live:** `git ls-remote` to the public repository
+  from `/data1/zli538/paperb_p4_phase2_20261206` at 17:44:04Z returned
+  `59c34d2b79d792168cad8dc00f8bcd96546d7bd3 refs/heads/main`, rc 0. The P.4
+  import and `-m r1.c3.d3.learned --help` pre-checks were already PASS in
+  report 110.
 
 ## Pool-watch detail (read-only, `2026-12-08T17:41Z`)
 
