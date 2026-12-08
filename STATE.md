@@ -807,3 +807,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:10:** B0 confirmed read-only: all 360 chunk-01 workers ran /usr/bin/python3 3.10 → numpy ImportError (wrapper PATH unset). Chunk 01 marked INVALID in the record (604e92b3); a02 seal manifests committed. W1–W6 prepared (a2531afb; W5 tokenizer hashes PASS; W6 env -i dry run PASS) → Claude recheck routed (requires the real-worker check before launch). Author decision item: chunk 01 §3.1 (recommended) vs §10 STOP.
 
 **01:40:** attempt-03 wrapper recheck ACCEPTED WITH PRE-LAUNCH CONDITIONS (W1–W3/W5 correct; W2 real worker PASS but not in the exact env -i/taskset/CUDA envelope; W4 ledgers not wired). Coordinator confirmed chunk 02 = §3.1. Carded C2 (retry-ledger option, reviewed), C3 (real worker check for all 7 nodes in the exact envelope), C4 (env -i service + preflight-only pass), C5 (host wrapper hashes), and a per-chunk zero-success halt rule. C1 = author's chunk-01 decision (pending).
+
+**01:00:** Compute delivered C2–C5 evidence (06b350e8) → quick Claude check routed. Only C1 (author's chunk-01 decision) should remain after it.
