@@ -3,7 +3,9 @@
 Task `local/20261208-06`. Draft base
 `dd1f1fe00f7abc1aa66fc5204d75bc8137864c35`. The independent launch-commit
 review accepts exact launch commit `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3`.
-The same-job smoke receipt and capacity measurements are pending.
+The nine-case same-job smoke `d3b-smoke-eng-20261208c` passed. This draft binds the
+Compute receipt and measured smoke timings. The independent smoke review
+and production capacity estimate from D.3a actuals are pending.
 
 1. Take the proposed ID and the 14-row [production roster draft][roster],
    SHA-256 `a56276f0458553daad9c98020da6c368a56e1c6c2d280f83c0395b62ece8d0b6`.
@@ -11,17 +13,17 @@ The same-job smoke receipt and capacity measurements are pending.
    Use [the smoke's campaign manifest][manifest] byte-for-byte, SHA-256
    `e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f`.
 2. Take [the production deployment draft][deployment], SHA-256
-   `0e25e6c952f53b3e78f2f923d7bb65f8c3a041d74b07ed855473733cc116c2d4`.
-   Under `held_fields.same_job_smoke_sha256`, replace `null` with
-   the digest of the published, accepted smoke receipt. Keep the
-   original smoke deployment at `deployment.draft.json` pinned by the
-   engineering receipt. Stage the resulting production deployment as
-   a separate file and put its exact SHA-256 in the launch note. Keep
-   the roster SHA-256 in the deployment and the original campaign
-   manifest hash in both the deployment and launch payload.
-3. Fill the unsigned [canonical note][note] with the accepted receipt
-   path and hash, the measured capacity and the resulting deployment
-   digest. Recheck the published [launch-commit review][review], SHA-256
+   `22e20cc9a646648827da65a1a9728c3709cee3dc6da4bfc89c538333d0c6bc10`.
+   It binds [the Compute receipt][smoke], SHA-256
+   `3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac`,
+   at delivery commit `85be524fd09927acb9356e1caa9182fb87b2b474`.
+   The engineering deployment at `deployment.draft.json` retains
+   the bytes pinned by the smoke. Use the production roster and
+   the original campaign manifest hashes in the launch payload.
+3. Verify that the accepted review identifies the exact smoke receipt.
+   Fill the production capacity section in the unsigned [canonical
+   note][note] after the estimate is reviewed, then refresh the package
+   checksums. Recheck the published [launch-commit review][review], SHA-256
    `8a3420335697a8dba4927cb75f014317805765641296bf744b7852195131cd05`.
    It records `Code-Commit: ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3`
    and `Verdict: ACCEPTED`. Route the filled note for independent
@@ -43,7 +45,7 @@ committing the signed row.
 ```markdown
 ### 8 December 2026 (<next suffix>) — D.3b closed-loop launch (author)
 
-The author signs the reviewed D.3b closed-loop launch package (8 Dec 2026, in the coordinator session: "<author's exact reply>"). Run d3b-prod-20261208-a on the rev 7 Ada direct route with the signed D.3b environment. Run A3 and A5 on the same 126 instances as D.3a, 252 campaigns in 14 chunks, W = 20 and at most 80 LLM calls per campaign. A6 is excluded. Use the frozen A3/A5 record under R1-ARMS-FROZEN-CONFIRM, the official same-job smoke <engineering job ID and receipt SHA-256>, and the exact launch-commit review <review SHA-256>. Audit on deepthought and run the frozen paired analysis once. R1-D3B-UNCONDITIONAL applies.
+The author signs the reviewed D.3b closed-loop launch package (8 Dec 2026, in the coordinator session: "<author's exact reply>"). Run d3b-prod-20261208-a on the rev 7 Ada direct route with the signed D.3b environment. Run A3 and A5 on the same 126 instances as D.3a, 252 campaigns in 14 chunks, W = 20 and at most 80 LLM calls per campaign. A6 is excluded. Use the frozen A3/A5 record under R1-ARMS-FROZEN-CONFIRM, the official same-job smoke `d3b-smoke-eng-20261208c` (receipt SHA-256 `3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac`), and the exact launch-commit review SHA-256 `8a3420335697a8dba4927cb75f014317805765641296bf744b7852195131cd05`. Audit on deepthought and run the frozen paired analysis once. R1-D3B-UNCONDITIONAL applies.
 
 | ID | Decision |
 |---|---|
@@ -55,3 +57,4 @@ The author signs the reviewed D.3b closed-loop launch package (8 Dec 2026, in th
 [roster]: chunk_roster.20261208.json
 [manifest]: campaign_manifest.draft.json
 [review]: ../../reviews/D3B_LAUNCH_COMMIT_REVIEW_2_20261208.md
+[smoke]: https://github.com/dowlingwong/Agent_paper_B/blob/85be524fd09927acb9356e1caa9182fb87b2b474/docs/r1/reports/d3b_smoke_20261208/captures/d3b-smoke-eng-20261208c/receipt.json

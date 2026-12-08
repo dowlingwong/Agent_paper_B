@@ -84,7 +84,7 @@
   },
   "held_fields": {
     "campaign_environment_receipt_sha256": "7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533",
-    "same_job_smoke_sha256": null
+    "same_job_smoke_sha256": "3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac"
   },
   "pairing": {
     "D3a_analysis": {
