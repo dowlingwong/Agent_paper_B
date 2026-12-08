@@ -104,3 +104,28 @@ The full-suite comparison above is the existing exact-tip run. This round update
 **Decided alone.** Used separate writable Git metadata after the assigned worktree's shared `FETCH_HEAD` denied
 writes. Preserved the parked G.5 edits and reconciled the production attempts from the local Compute journal and
 Compute's host-status summary. Local made zero submissions and opened no sealed outcomes.
+
+## Round refresh after the attempt-01 review
+
+Reconciled published main `fec06921da345e3e9d134838a31018bba1e38655`, coordinator queue
+`f95aa50fdd7347f2b49447d739c679b9c2ab183c` and the existing Local report at
+`6b753836f3d9f303b7f0590a0301124498e04723`. No Local card is runnable. The task branch
+`local-20261208-07-d3b-audit-checkout` still points to `052aa576a3ae9c1a1eb998234eacf38978d0ad80`
+and is published on main. The exact-tip independent ACCEPTED verdict and full-suite comparison above still apply.
+This refresh checked `git diff --check` from the task base, identical `r1/` bytes on the task tip and main,
+and the signed note and audit-gate review digests.
+
+| Lane | State and next check |
+| --- | --- |
+| D.3b production, `compute/20261208-01` | [Compute report 117][compute-117] and the journal record attempt 02 `d3b-prod-20261208-a-a02`, Ada card 7, pane `%33`, PID `946998`. Latest verified report had A3 / `digits_mlp` chunk 01 in progress. The coordinator and [independent review][retry-review] classified attempt 01 (PID `905909`, zero campaigns) as a host-caused admission failure under rev 7 §3.1. Attempt 02 continues unchanged. Compute owns record fixes R1–R5 and the per-chunk reports, including the 0.0203 held device-hours from attempt 01. |
+| D.3b terminal audit | The Compute journal records checkout prep `d3b-audit-checkout-20261208a` on deepthought at `052aa576` (pane `%0`, PID `2754082`). Check its prep receipt. The audit still needs all 14 sealed campaign chunks, reviewed production admission and the deepthought environment check. G7 and the single frozen analysis follow the review conditions above. |
+| A4 and offline gate | A4 drafts `3d5822c6` await coordinator review and executable dispatch. The supplementary A4 freeze or recorded omission, release tooling and post-freeze units 3–5 precede signed test/evaluation release and the proof prerequisites for the gate read. |
+| Other lanes | Compute report 117 last observed TASL-2 and TASL-7 idle. Prior snapshot recorded Paper A HTCondor `760193.0` held. Gemma `gemma-context-retry2-20261208c` awaits the post-D.3b disposition. HPO-REF and D.3c await their launch prerequisites. Writer has no runnable card and T1 delivery `writer/20261206-02` awaits tier-D review. |
+| Houseprice, `local/20261126-01` | Closed. The independently accepted [handoff](20261126-01-cpuset-fix.md) carries the exact command and matched suites. The published rerun `tasl2-cpuset-mlgym_houseprice-20261128` at `065f25c5` sealed all three attempts with matching reference bytes and stayed within 9.486 s per run. Canonical PASS record SHA-256 `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61`. |
+
+**Decided alone.** Used isolated writable Git metadata after the shared `FETCH_HEAD` denied writes. Kept the
+parked G.5 edits in the assigned worktree. This report refresh used owner records and the Compute journal.
+Local made zero submissions and opened no sealed outcomes.
+
+[compute-117]: https://github.com/dowlingwong/Agent_paper_B/blob/e48246aacab75ba30c6a799343cd1d403d3b68b2/reports/20261208-117-round.md
+[retry-review]: https://github.com/dowlingwong/Agent_paper_B/commit/f917609846569097dc426625c01a17b6f9988ac1
