@@ -34,7 +34,7 @@ and bind its exact PASS in the launch package.
 The campaign interpreter and audit shim start from rev 7 §2. The
 first five-package proposal at `e99fdf38` is superseded after review
 `e1982a32`. The manifest names Compute's corrected eight-package
-candidate, scratch rehearsal and A3 comparison at `96136414`. The
+candidate and scratch rehearsal at `96136414`. The
 proposed D.3b-only overlay follows the audit shim on the campaign process's
 `PYTHONPATH`, with the base venv intact. Require the exact binary wheels
 with `--only-binary :all: --no-deps --require-hashes`. The scratch
@@ -49,11 +49,12 @@ signed A3 fit, and read no labels. The coordinator accepted this
 scope for binding at `93ef85b9`. The successor receipt SHA-256 is
 `7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc`.
 The maximum difference was `1.1102230246251565e-16`, with no row above
-1e-12. Verify the frozen booster and calibration digests and repeat
-deterministically within D.3b for the installed environment receipt.
+1e-12. Verify the frozen booster and calibration digests and the pinned
+runtime for deterministic D.3b inference in the installed environment
+receipt.
 Use the original P.4 venv for the A5 sidecar.
 
-### Draft author decision pending the corrected receipt
+### Draft author decision
 
 > R1-D3B-ENV. For D.3b only under rev 7 §6 and §13 item 13, approve
 > the reviewed binary-only no-dependency lock
@@ -66,9 +67,7 @@ Use the original P.4 venv for the A5 sidecar.
 > `b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804`.
 > Accept the proposer port change from 8095 to 18087, the sidecar on
 > 18088, and A3 inference under Python 3.11.12 versus the fit under
-> 3.13.15. Require the reviewed environment and exact A3 reproduction
-> train/dev receipt in the note before the same-job smoke.
-> Require the frozen booster `0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3`
+> 3.13.15. Require the frozen booster `0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3`
 > and calibration `dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8`,
 > no row differing by more than 1e-12, and determinism within D.3b.
 > Bind the successor A3 comparison receipt
@@ -123,6 +122,8 @@ scene and use the owning driver's STOP cleanup for its own processes.
 The coordinator publishes the signed note as
 `docs/r1/authorizations/d3b_YYYYMMDD.md`. PLAN §10
 `R1-D3B-LAUNCH` binds that path, its SHA-256 and the exact code commit.
+The cited independent review carries `Code-Commit: <full SHA>` and
+`Verdict: ACCEPTED` or `Verdict: ACCEPTED WITH MINORS` on separate lines.
 `R1-D3B-ENV` binds the approved lock SHA-256. The signed launch note
 binds the installed campaign environment receipt SHA-256. The deployment carries the run ID, the
 frozen record and the roster pins. The note binds the deployment SHA-256.
@@ -160,7 +161,8 @@ The signed campaign environment receipt is a committed JSON object
 with schema `r1_d3b_campaign_environment/v1`. Its fields bind
 `lock_sha256`, `overlay_path`, `overlay_tree_sha256`,
 `a3_booster_sha256`, `a3_calibration_sha256`, `a3_train_dev_only`,
-`a3_deterministic` and `a3_max_abs_diff`. Use the rev 7 Ada shim
+`a3_deterministic` and `a3_max_abs_diff`. The train/dev flag describes
+the rows scored. Use the rev 7 Ada shim
 hash method for the overlay bytes as well. The same-job smoke JSON
 authority receipt has schema `r1_d3b_same_job_smoke/v1`, status
 `PASS`, `cases_passed` 1–9, `arms_frozen_sha256`,
