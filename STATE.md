@@ -701,3 +701,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **08:00:** all three workers waiting on the author's two signatures (A5 predict-only; R1-D3B-ENV). Carded `local/20261208-03` to pre-assemble the arms-frozen record (placeholders only for the A5-family prediction digests) so the freeze line can follow the predict-only run within ~1 h.
 
 **08:30:** waiting on the author (A5 predict-only; R1-D3B-ENV). Ada cards 4–7 now held by another user's processes (not ours; untouched) — cards 0–3 free; enough for predict-only (one card per process) and the D.3b same-job smoke. Local working on the arms-frozen pre-assembly.
+
+**09:05:** Local pre-assembled the arms-frozen record (4a4f7159; 10 A3 + 13 A5-family entries, pins, PRE-SELECT, scopes; 40/40 bytes). Two STOPs: (1) A§13 amendment block unfilled → Level 1 under R1-POSTFREEZE-READS-CHOICES, carded to Local; (2) **A4 entry missing** (preregistered self-control arm, Track X pick zero-shot isotonic; never produced) → Claude analysis routed (what A4 needs, cost, authority, whether D.3b needs it, options) → author decision.

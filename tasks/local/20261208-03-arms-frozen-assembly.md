@@ -11,3 +11,7 @@ Compute's predict-only run:
 - Script the host-side `arms_freeze check` invocation for Compute (artifact root, rehash trees/temperatures/predictions/pins).
 - Draft the one-line freeze confirmation for the author with every hash.
 Independent review is routed by the coordinator. No test labels; no run.
+
+## Coordinator dispositions (8 Dec 09:05)
+- **A§13 block (Level 1):** R1-POSTFREEZE-READS-CHOICES says the amendment's A§13 code sha256 fields are filled as units are reviewed and it is frozen when the arms-frozen record pins it. Fill A§13 now with the reviewed values (`constants_fitter_sha256` ec0c8aa5…, `arms_freeze_sha256` 2676cff8…, and any other reviewed unit hashes it lists) on a branch; the coordinator routes review and merges. Do not edit the signed rules.
+- **A4 missing:** this is a design question for the author (R1-ARMS-DECISIONS / R1-SUBMISSION-CUTS keep A4). The coordinator is assessing options; do not fabricate or stub an A4 entry. Keep the rest of the assembly ready.
