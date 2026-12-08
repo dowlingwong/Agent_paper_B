@@ -791,3 +791,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **22:25:** merged Writer's author-PR review (changes requested on both; numbers verified exactly). Combined with the coordinator check → summary to the author; PRs left open. D.3b audit checkout review routed (Claude).
 
 **22:50:** D.3b terminal-audit checkout review ACCEPTED @ 052aa576 (m1: gate reads review path docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md — publish a byte copy, sha a8912f4b; audit runs detached at 052aa576, not the merge commit; m2 record FINAL_OUT before finish; m3 reproduce the D.3a-only report in the deepthought interpreter before finish; m4 compare D.3b vs D.3a start-config seed results and disclose). Full suite base vs merge running; then merge + byte-copy review + R1-D3B-TERMINAL-AUDIT row.
+
+**23:15:** merged the D.3b audit checkout (052aa576 ancestor of main; suite same IDs) and published R1-D3B-TERMINAL-AUDIT under R1-D3B-LAUNCH → main `fec06921d` (byte-copy review a8912f4b at the gate path; D8 OK). Compute card updated with the post-campaign audit steps and review conditions m2–m5.
