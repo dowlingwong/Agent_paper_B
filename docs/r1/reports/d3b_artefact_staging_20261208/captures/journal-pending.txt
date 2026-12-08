@@ -1,0 +1,6 @@
+utc=2026-12-08T16:10Z
+journal_keys=['round', 'intents', 'phase', 'time']
+total_intents=275
+pending_intents=0
+staging_records:
+{"host": "mac", "key": "d3b-artefact-staging-20261208a", "kind": "tmux", "remote_id": "tmux:d3b-artefact-staging-20261208a pane %31 pid 48784 on mac; route: deepthought->mac stream->Ada (tar over ssh, no Mac disk); target /data1/zli538/paperb_arms_frozen_20261208/artefacts; log .run-staging-20261208a/stage.log; no GPU", "status": "submitted", "task": "compute/20261208-01", "time": "2026-12-08T16:04:53+00:00"}
