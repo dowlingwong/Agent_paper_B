@@ -39,20 +39,21 @@ after the freeze.
 ```text
 approved: false
 run_id: trackp-p4-p2-a5-predict-20261208-a
-code_commit: <reviewed executable commit on main>
+code_commit: 127898913820e203cf84acbc692bcd4817238ba7
 inputs_manifest_sha256: 1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f
 scope: gate-source proposal features only; freeze before test label release
 reporting_threshold_held_device_hours: 12
-dev_replay_measured_max: <after the four-arm development measurement>
-dev_replay_measurement_manifest_sha256: <exact manifest bytes>
-dev_replay_tolerance: <formula result>
-dev_replay_tolerance_margin: <tolerance minus measured maximum>
+dev_replay_measured_max: 0.0
+dev_replay_measurement_manifest_sha256: b780654f529d48491fae8777585b140cfba05464d24d777a2e230afa926023f7
+dev_replay_tolerance: 0.0001
+dev_replay_tolerance_margin: 0.0001
 signed_by: <pending author>
 ```
 
-The coordinator fills the reviewed executable commit and the four development replay
-fields before presenting the exact note for the author's decision. The measurement
-manifest includes each full arm's projection digest (`dev_prompts_sha256`), measurement
+All four pinned development replays compared 371 rows per arm. Each reproduced the
+sealed phase-2 logits bit for bit with zero autotune lines and maximum calibrated
+probability error 0.0. The [measurement manifest][measurement] binds each full arm's
+projection digest (`dev_prompts_sha256`), measurement
 receipt SHA-256, executable commit, inputs SHA-256, `dev_prompt_sha256`, reviewed settings
 digest and zero autotune lines. At freeze assembly, record equality between
 that prompt digest and the same arm's production `dev_replay.dev_prompt_sha256` for all
@@ -67,8 +68,9 @@ read for this inference stage.
 ### <date> — P.4 phase 2 A5 predict-only authorization (author)
 
 The author signs the reviewed P.4 phase 2 A5 predict-only addendum (<date and author
-reply>). Run trackp-p4-p2-a5-predict-20261208-a at <reviewed executable commit> with
-the bound inputs manifest and independent review <review commit>. Score the 13
+reply>). Run trackp-p4-p2-a5-predict-20261208-a at
+127898913820e203cf84acbc692bcd4817238ba7 with the bound inputs manifest and executable
+review a4cac9d84a1d9abd9f8f2c16debe51a8dd4f4d39. Score the 13
 frozen A5-family arms on Ada, including gate-source test proposal features. Verify
 the four full arms against the phase-2 calibrated development probabilities and seal
 the two Qwen native bin-token outputs with the 13 prediction files. Report at 12
@@ -81,3 +83,4 @@ release.
 ```
 
 [package]: ../proposals/trackp_p4_predict_only_20261208/PROTOCOL.md
+[measurement]: ../proposals/trackp_p4_predict_only_20261208/dev-replay-measurement.json

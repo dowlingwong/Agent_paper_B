@@ -150,6 +150,12 @@ lines, and the card UUID and held device-hours from the
 measurement. Check every entry against its source receipt and bind the SHA-256
 of the manifest's exact bytes in the note.
 
+The [completed bindable manifest][measurement] carries the aggregate values
+from [Compute report 91][four-arm] with the four projection digests copied
+from the corresponding hashed completion receipts. The pinned development
+run compared 371 rows per arm with 0.0 maximum probability error, bit-identical
+sealed logits and zero autotune lines for every arm.
+
 Let `measured_max` be the largest of the four measured `max_abs_error` values.
 Use `min(0.001, max(10 * measured_max, 0.0001))` as the signed tolerance and
 record the margin `tolerance - measured_max`. A measurement above 0.001 is a
@@ -226,6 +232,8 @@ release still require their own signed decision binding that freeze. D.3b needs 
 separate smoke and launch decision.
 
 [captures]: https://github.com/dowlingwong/Agent_paper_B/blob/b6756738f83b17d48e83bada7322ae163e2b6bf0/docs/r1/reports/a5_pinned_dev_20261208/RECORD.md
+[four-arm]: https://github.com/dowlingwong/Agent_paper_B/blob/63d61341f04db47f3b21f10bbca7a2e284479a60/docs/r1/reports/a5_four_arm_pinned_dev_20261208/RECORD.md
+[measurement]: dev-replay-measurement.json
 
 [runbook]: ../../runbooks/DEEPTHOUGHT_T0_ARMS_RUNBOOK_20261123.md#ii1-preconditions-any-failure-is-a-stop
 [pins]: ../../reports/trackp_p4_arm_pins_20261207/ARMS_FREEZE_DRAFT.md
