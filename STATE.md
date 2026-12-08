@@ -687,3 +687,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **07:15:** post-merge suite rerun with free disk: main 4dc0d2bd vs 5f1c4169 SAME failure IDs (83/27; +51 passes) — the earlier merge is clean. Kernel-pins branch bd7c2189 suite running (base = 4dc0d2bd-equivalent log).
 
 **07:30:** merged predict-only kernel pins + review → main (bd7c2189 lineage); suite same IDs except 2 unrelated tests passing alone (c3_evidence_authorization, c3_label_sweep). Compute running A5 pinned measurement + captures.
+
+**07:40:** A5 pinned measurement PASS (371/371, Δp 0.0, autotune 0) + three captures PASS (each 371/371 at 0.0; settings 45491a7f / 21ff8772 / f6e89652); 0.043 device-h. Local bound captures (12789891) → quick Claude review routed. Compute disclosed one force push on its report branch (trailing-space amend; no deliverable affected) → rule reminder on the card.
