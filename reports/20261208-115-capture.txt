@@ -1,0 +1,135 @@
+# read-only host watch 2026-12-08T20:00:56Z by compute worker
+# no lease, no CUDA context, no service start, no submission, no signal
+## main / queue / report tips
+origin/main 36a0f22d9a47f0f84bd707288dd1b41ca124aaec
+origin/coord/coordinator 289518087e006e7414f9152d8941b54bdfec97dd
+origin/coord/compute 2ca44aa87f2f517b01c921a33a026f2f5027e223
+erratum_on_main YES
+
+## ada_server
+ucrtasl
+2026-12-08T20:01:14Z
+--gpus-- (index, uuid, memory.used, util)
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 2921 MiB, 49140 MiB, 96 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2557 MiB, 49140 MiB, 91 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3069 MiB, 49140 MiB, 97 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2265 MiB, 49140 MiB, 90 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 2423 MiB, 49140 MiB, 14 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 3069 MiB, 49140 MiB, 96 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 49140 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+--compute-apps-- (pid, process, MiB, gpu_uuid)
+242166, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python, 2844 MiB, GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+214312, /data2/jzhan744/bakery-work/.venv-gs/bin/python, 2538 MiB, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+233852, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python, 3050 MiB, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154
+226678, /data2/jzhan744/bakery-work/.venv-gs/bin/python, 2164 MiB, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94
+243203, /data2/jzhan744/bakery-work/.venv-gs/bin/python, 2404 MiB, GPU-379470db-a02e-893a-57a0-71b119173890
+233864, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python, 3050 MiB, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--locks--
+ls: cannot access '/data1/zli538/*.lock': No such file or directory
+--ports--
+no listener on 18087/18088
+--staged artefacts--
+files=203 du_sb=1421090161
+--smoke root--
+check_env.py
+code-e00be061
+code-ee80538c
+d3b-smoke-eng-20261208a
+d3b-smoke-eng-20261208a.console.log
+d3b-smoke-eng-20261208b
+d3b-smoke-eng-20261208b.console.log
+d3b-smoke-eng-20261208c
+d3b-smoke-eng-20261208c.console.log
+diagnose_a3_nan.py
+dryrun-20261208a
+dryrun-20261208b
+dryrun-20261208c
+env-campaign.json
+env-campaign-shim.json
+env-lock-20261208b
+env-p4.json
+env-p4-shim.json
+env-proposal-20261208a
+pre-e00be061
+--smoke receipt c--
+/data1/zli538/paperb_d3b_smoke_20261208/pre-e00be061/docs/r1/reports/d3b_smoke_rehearsal_20261208/captures/dryrun-20261208c/receipt.json
+/data1/zli538/paperb_d3b_smoke_20261208/code-ee80538c/docs/r1/reports/d3b_smoke_rehearsal_20261208/captures/dryrun-20261208c/receipt.json
+/data1/zli538/paperb_d3b_smoke_20261208/dryrun-20261208c/receipt.json
+--production root--
+absent /data1/zli538/paperb_d3b_prod_20261208
+absent /data1/zli538/d3b-prod-20261208-a
+absent /data1/zli538/paperb_d3b_20261208
+--our procs--
+
+## deepthought
+** This session may be vulnerable to "store now, decrypt later" attacks.
+deepthought
+2026-12-08T20:01:07Z
+ 21:01:07 up 111 days, 14:20,  1 user,  load average: 1.13, 1.03, 0.96
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         398           3          81         472
+--tmux--
+no server running on /tmp/tmux-12100/default
+--our procs--
+--condor_q--
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/08/26 21:01:07
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+
+## TASL-2
+TASL-2
+2026-12-08T20:01:52Z
+ 12:01:52 up 22 days, 23:10,  1 user,  load average: 0.12, 0.11, 0.10
+--tmux--
+no server running on /tmp/tmux-1008/default
+--gpu--
+0, 353 MiB, 0 %
+--compute-apps--
+--our procs--
+
+## TASL-7
+TASL-7
+2026-12-08T20:01:12Z
+ 12:01:12 up 1 day, 11:16,  0 users,  load average: 0.00, 0.00, 0.00
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--gpu--
+0, 45 MiB, 0 %
+--compute-apps--
+--our procs--
+
+## staged artefact recheck on Ada (read-only; cwd = artefacts root)
+STATIC_RC=0  (40/40 OK)
+STAGE_RECHECK_RC=0  (203 OK, 0 FAILED, 203 lines)
+STAGE_SHA256SUMS sha256 6d1fc09314a78de7ac84a342a260e87c0b686232c7c39f0d4e82ab4bc237d42a
+STATIC.sha256     sha256 95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116
+smoke receipt c sha256 3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac (status PASS, cases [1..9])
+SMOKE_EXIT=0 ; SMOKE_END 2026-12-08T18:23:42Z (console tail)
+
+## note / publication state (git, 2026-12-08T20:0xZ)
+origin/main:docs/r1/authorizations/d3b_20261208.md  ABSENT
+PLAN.md occurrences of R1-D3B-LAUNCH / d3b-prod-20261208-a  0
+note draft 37c91fcc5fd2e52ee09a3cb9d94687bc3db351fc  approved: false ; signed_by: <pending author signature>
+note branch origin/local-20261208-06-d3b-launch-note-final
+no production root on Ada: paperb_d3b_prod_20261208 / d3b-prod-20261208-a / paperb_d3b_20261208 all absent
+
+## journal ($PAPERB_COMPUTE_STATE/round.json)
+278 intents, 278 distinct keys
+last entry 2026-12-08T18:20:27Z compute/20261208-01 d3b-smoke-eng-20261208c submitted
+no active job of ours; the attempt-c run is sealed PASS (receipt above)
+
+## ETP / NEMO2 pool (condor_status -af State Gpus GPUs_DeviceName, read-only)
+3 x Unclaimed 1 NVIDIA H200   (g4401 x1, g4402 x2)
+1 x Unclaimed 2 NVIDIA GeForce GTX TITAN X
+1 x Unclaimed 1 NVIDIA L40S   (deepthought2)
+claimed: 2 x Claimed 2 NVIDIA H200 ; 1 x Claimed 4 NVIDIA L40S
+no request edited or submitted
