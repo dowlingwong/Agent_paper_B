@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+import fcntl
 import hashlib
 import json
 import math
@@ -18,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[4]
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
-from r1.c3 import arms_freeze as AF, dataset as D, gate_input_builder as B, p3_split, release
+from r1.c3 import arms_freeze as AF, dataset as D, gate_input_builder as B, labels, p3_split, release
 from r1.c3.analysis_guard import refuse_sealed
 from r1.c3.audit import _key_block
 from r1.c3.features import NodeContext, features_hash
@@ -41,6 +42,16 @@ FOLDS.update({f"A5@loso:{suite}": {n for n in T1_NODES if p3_split.T1_SUITES[n] 
               for suite in ("MLAgentBench", "MLGym")})
 ARMS = FULL | FOLDS.keys()
 PREDICTIONS_SCHEMA = "r1_c3_arm_predictions/v1"
+DEV_REPLAY_ATOL = 1e-3
+QWEN_ARMS = {"A5-qwen3.5-0.8b-base", "A5-qwen3.5-4b-base"}
+INFERENCE_PATHS = (
+    "r1/c3/arms_freeze.py", "r1/c3/dataset.py", "r1/c3/features.py",
+    "r1/c3/gate_input_builder.py", "r1/c3/labels.py",
+    "r1/c3/train/model.py", "r1/c3/train/registry.yaml", "r1/c3/train/run.py",
+    "r1/c3/train/serialize.py", "r1/c3/train/serialize_t1.py", "r1/c3/train/sft.py",
+    "r1/c3/train/sft_data.py", "r1/c3/train/types.py", "r1/scripts/configs/trackp_ada_v1.json",
+    "r1/scripts/trackp.py",
+)
 
 
 class PredictStop(ValueError):
@@ -120,6 +131,23 @@ def authorize() -> dict:
     return binding(ROOT, published)
 
 
+def verify_inference_code(root: Path) -> None:
+    for name in INFERENCE_PATHS:
+        path = root / name
+        if path.resolve() != path or path.read_bytes() != P4.git(root, "show", f"{P4.CALLER}:{name}"):
+            raise PredictStop(f"inference module differs from the phase-2 caller: {name}")
+
+
+def verify_coverage_binding(root: Path, inputs: dict) -> None:
+    source = inputs["coverage_reference"]
+    reference = json.loads(checked(relative(root, source["path"]), source["sha256"]))["a3"]["entries"]
+    for arm, entry in inputs["arms"].items():
+        a3_arm = "A3" if arm in FULL else arm.replace("A5@", "A3@", 1)
+        count = entry["n_predictions"]
+        if type(count) is not int or count < 1 or count != reference[a3_arm]["n_predictions"]:
+            raise PredictStop(f"coverage target for {arm} differs from the committed A3 count")
+
+
 def require_feature_records(rows) -> None:
     for row in rows:
         keys = set(SD._all_keys(row))
@@ -147,7 +175,7 @@ def table(part: str, spec: dict) -> tuple[list[dict], dict]:
     return rows, build
 
 
-def arm_rows(t0: list[dict], t1: list[dict], arm: str, assign: dict) -> list[dict]:
+def arm_rows(t0: list[dict], t1: list[dict], arm: str, assign: dict, expected_count: int) -> list[dict]:
     expected = set(B.ALL_T0) | set(T1_NODES)
     seen = set()
     for rows, nodes, modes in ((t0, set(B.ALL_T0), set(B.T0_MODES)), (t1, set(T1_NODES), {"history"})):
@@ -163,6 +191,8 @@ def arm_rows(t0: list[dict], t1: list[dict], arm: str, assign: dict) -> list[dic
     selected = [row for row in (*t0, *t1) if row["node"] in nodes]
     if {row["node"] for row in selected} != nodes:
         raise PredictStop("held-out proposal coverage is incomplete")
+    if len(selected) != expected_count:
+        raise PredictStop(f"gate coverage count for {arm} is {len(selected)}, expected {expected_count}")
     return selected
 
 
@@ -302,7 +332,7 @@ def predictions(rows, prompts, logits, temperature) -> dict:
     vectors = dict(zip(keys, probs.tolist(), strict=True))
     for row in rows:
         if AF.is_noop(row):
-            vectors[row["proposal_id"]] = [1.0] + [0.0] * 11
+            vectors[row["proposal_id"]] = [float(index == labels.INERT) for index in range(12)]
     if vectors.keys() != {row["proposal_id"] for row in rows}:
         raise PredictStop("prediction roster differs from the expected gate proposals")
     if any(len(vector) != 12 or not math.isclose(sum(vector), 1.0, abs_tol=1e-10)
@@ -311,32 +341,146 @@ def predictions(rows, prompts, logits, temperature) -> dict:
     return {"schema": PREDICTIONS_SCHEMA, "predictions": vectors}
 
 
+def read_dev_reference(pin: dict, dev_ids: set[str]) -> tuple[dict, str]:
+    receipt_ref = pin["sources"]["calibration_complete"]
+    receipt = json.loads(checked(relative(ROOT, receipt_ref["path"]), receipt_ref["sha256"]))
+    grid, = pin["grid"]
+    selection_sha = pin["sources"]["selection"]["sha256"]
+    expected = {"best_tree_sha256": grid["best_tree_sha256"],
+                "temperature_sha256": grid["temperature_sha256"], "selection_sha256": selection_sha}
+    if any(receipt.get(key) != value for key, value in expected.items()):
+        raise PredictStop("phase-2 calibration receipt differs from the selected arm")
+    digest = receipt["predictions_sha256"]
+    path = relative(PHASE2_ROOT, grid["run_dir"]) / "calibrated/predictions.json"
+    payload = json.loads(checked(path, digest))
+    expected = {"arm": pin["arm"], "variant": pin["variant"], "fold": "full",
+                "lr": grid["lr"], "seed": grid["seed"], "data_sha256": grid["data_sha256"],
+                "checkpoint_sha256": grid["best_manifest"]["sha256"],
+                "calibration_sha256": grid["temperature_sha256"], "selection_sha256": selection_sha}
+    if payload.keys() != expected.keys() | {"probabilities"} or any(
+        payload[key] != value for key, value in expected.items()
+    ):
+        raise PredictStop("calibrated development predictions do not match the arm pin")
+    vectors = payload["probabilities"]
+    if not isinstance(vectors, dict) or not vectors or not vectors.keys() <= dev_ids:
+        raise PredictStop("calibrated development predictions include undeclared proposal IDs or are empty")
+    return vectors, digest
+
+
+def compare_dev_replay(predicted: dict, reference: dict, digest: str) -> dict:
+    import numpy as np
+
+    if not reference.keys() <= predicted.keys():
+        raise PredictStop("development replay predictions omit pinned phase-2 rows")
+    dev = np.asarray(list(reference.values()), dtype=np.float64)
+    if (dev.shape != (len(reference), 12) or not np.isfinite(dev).all() or (dev < 0).any()
+            or not np.allclose(dev.sum(axis=1), 1.0, atol=1e-7, rtol=0)):
+        raise PredictStop("invalid probability vector in pinned development predictions")
+    replay = np.asarray([predicted[pid] for pid in reference], dtype=np.float64)
+    max_error = float(np.abs(dev - replay).max())
+    if max_error > DEV_REPLAY_ATOL:
+        raise PredictStop(f"development replay exceeded {DEV_REPLAY_ATOL:g} (max |delta p| {max_error:.6g})")
+    return {"phase2_predictions_sha256": digest, "n_compared": len(reference),
+            "max_abs_error": max_error, "absolute_tolerance": DEV_REPLAY_ATOL}
+
+
+def qwen_logits(model, prompts: dict) -> tuple[object, dict]:
+    """Collect both heads from one backbone forward per live proposal."""
+    import numpy as np
+    import torch
+
+    model.eval()
+    primary, native = [], {}
+    with torch.no_grad():
+        bin_rows = model._token_rows(model.bin_ids)
+        for pid, prompt in prompts.items():
+            output = model.forward([prompt], return_state=True)
+            primary.append(output["belief_logits"].float().cpu().numpy())
+            # This is the native readout in the byte-verified BinTokenWrapper.
+            vector = (output["state"] @ bin_rows.T).float().cpu().numpy()
+            if vector.shape != (1, 12) or not np.isfinite(vector).all():
+                raise PredictStop("model returned incomplete or nonfinite Qwen bin-token logits")
+            native[pid] = vector[0].tolist()
+    return np.concatenate(primary) if primary else np.zeros((0, 12)), native
+
+
+def check_attempt(arm_root: Path, attempt: int, authority: dict, arm: str) -> Path:
+    first = safe_path(arm_root / "attempt-01")
+    out = safe_path(arm_root / f"attempt-{attempt:02d}")
+    if out.exists():
+        raise PredictStop("attempt directory already exists")
+    if attempt == 2:
+        if safe_path(first / "complete.json").exists():
+            raise PredictStop("a completed arm cannot be retried")
+        prior = json.loads(safe_path(first / "lease-receipt.json").read_bytes())
+        # Published main may advance for unrelated work between the two attempts.
+        identity = {key: value for key, value in authority.items() if key != "published_main"}
+        prior_identity = {key: value for key, value in prior.get("authority", {}).items() if key != "published_main"}
+        if (prior_identity != identity or prior.get("arm") != arm or prior.get("attempt") != 1
+                or prior.get("stop_class") != "infrastructure" or not prior.get("stop")
+                or not prior.get("card_loss")):
+            raise PredictStop("attempt 02 requires a recorded infrastructure STOP for this arm")
+    return out
+
+
 @contextmanager
-def prediction_lease(config, uuid, out):
+def prediction_lease(config, uuid, arm, attempt, authority):
     from r1.c3.train import run
     from r1.scripts.htcondor.trackp_p4 import p4_direct
 
-    index, _ = run._leased_card(uuid, os.environ["CUDA_VISIBLE_DEVICES"])
-    lock_path = Path(config["direct"]["lock_dir"]) / f"gpu{index}.lock"
-    with run.gpu_lease(f"{RUN_ID}/{out.name}", lock_path=lock_path, log_path=out / "gpu-lease.jsonl",
-                       run_log=[], status_text="", check_processes=False):
-        started = time.monotonic()
-        device = p4_direct.query_card(index)
-        if (device["uuid"] != uuid or device["name"] != config["gpu"]["name"]
-                or device["compute_capability"] != config["gpu"]["compute_capability"]
-                or device["memory_free_mib"] is None
-                or device["memory_free_mib"] < int(config["direct"]["min_free_mib"])):
-            raise PredictStop("leased Ada card differs from the reviewed class or free-memory floor")
-        run._check_cuda_card(uuid)
-        receipt = {"device": device, "start_utc": run.utcnow(),
-                   "other_processes_start": run.foreign_compute_processes(uuid)}
-        (out / "lease-start.json").write_bytes(json_bytes(receipt))
+    run_root = safe_path(PHASE2_ROOT / RUN_ID)
+    run_root.mkdir(mode=0o700, exist_ok=True)
+    arm_root = safe_path(run_root / arm)
+    arm_root.mkdir(mode=0o700, exist_ok=True)
+    with safe_path(arm_root / "attempt.lock").open("a") as arm_lock:
         try:
-            yield receipt
-        finally:
-            receipt.update(end_utc=run.utcnow(), held_device_hours=(time.monotonic() - started) / 3600,
-                           other_processes_end=run.foreign_compute_processes(uuid))
-            (out / "lease-receipt.json").write_bytes(json_bytes(receipt))
+            fcntl.flock(arm_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise PredictStop("another process holds this arm's attempt lock") from None
+        out = check_attempt(arm_root, attempt, authority, arm)
+        index, _ = run._leased_card(uuid, os.environ["CUDA_VISIBLE_DEVICES"])
+        lock_path = Path(config["direct"]["lock_dir"]) / f"gpu{index}.lock"
+        with run.gpu_lease(f"{RUN_ID}/{arm}/{out.name}", lock_path=lock_path,
+                           log_path=safe_path(arm_root / "gpu-admissions.jsonl"),
+                           status_text="", check_processes=False):
+            started = time.monotonic()
+            try:
+                device = p4_direct.query_card(index)
+            except p4_direct.Refusal as exc:
+                raise PredictStop(str(exc)) from exc
+            if (device["uuid"] != uuid or device["name"] != config["gpu"]["name"]
+                    or device["compute_capability"] != config["gpu"]["compute_capability"]
+                    or device["memory_free_mib"] is None
+                    or device["memory_free_mib"] < int(config["direct"]["min_free_mib"])):
+                raise PredictStop("leased Ada card differs from the reviewed class or free-memory floor")
+            run._check_cuda_card(uuid)
+            receipt = {"device": device, "start_utc": run.utcnow(), "authority": authority,
+                       "arm": arm, "attempt": attempt, "other_processes_start": run.foreign_compute_processes(uuid),
+                       "stop": None, "stop_class": None}
+            out.mkdir(mode=0o700)
+            try:
+                (out / "lease-start.json").write_bytes(json_bytes(receipt))
+                yield out, receipt
+                run._check_cuda_card(uuid)
+                receipt["other_processes_end"] = run.foreign_compute_processes(uuid)
+            except BaseException as exc:
+                receipt.update(stop=str(exc) or type(exc).__name__, stop_class="protocol")
+                if isinstance(exc, RuntimeError):
+                    try:
+                        current = p4_direct.query_card(index)
+                        if current["uuid"] != uuid:
+                            raise run.TrackPStop("leased GPU UUID disappeared from the admitted slot")
+                        run._check_cuda_card(uuid)
+                    except (p4_direct.Refusal, run.TrackPStop) as card_exc:
+                        receipt.update(stop_class="infrastructure", card_loss=str(card_exc))
+                try:
+                    receipt["other_processes_end"] = run.foreign_compute_processes(uuid)
+                except run.TrackPStop as obs_exc:
+                    receipt["occupancy_error"] = str(obs_exc)
+                raise
+            finally:
+                receipt.update(end_utc=run.utcnow(), held_device_hours=(time.monotonic() - started) / 3600)
+                (out / "lease-receipt.json").write_bytes(json_bytes(receipt))
 
 
 def execute(args, authority: dict, inputs: dict) -> dict:
@@ -375,25 +519,43 @@ def execute(args, authority: dict, inputs: dict) -> dict:
     source = inputs["tables"]["sweep2"]
     t0, _ = table("sweep2", source)
     t1, build = table("g5", inputs["tables"]["g5"])
-    rows = arm_rows(t0, t1, arm, assign)
+    rows = arm_rows(t0, t1, arm, assign, entry["n_predictions"])
+    dev_reference = (read_dev_reference(pin, {row["proposal_id"] for row in rows
+                                             if B._instance(row, assign)[1] == "dev"})
+                     if arm in FULL else None)
+    if arm in QWEN_ARMS:
+        implementation = inputs["secondary_qwen_bin_tokens"]["implementation"]
+        checked(relative(ROOT, implementation["path"]), implementation["sha256"])
     prompts, prompt_pins = prompts_for(rows, t0, t1, build, source, replay_root,
                                      serialize.pool_tokenizers(local_files_only=True))
-    out = safe_path(PHASE2_ROOT / RUN_ID / arm)
-    out.mkdir(parents=True, mode=0o700)
-    with prediction_lease(config, uuid, out) as lease:
+    with prediction_lease(config, uuid, arm, args.attempt, authority) as (out, lease):
         args_model = SimpleNamespace(base=pin["arm"], tiny=False, head_form=pin["head_form"])
         model, _, _, _ = trackp._build(args_model, config)
         model.load(checkpoint)
-        logits = sft.predict_logits(model, list(prompts.values()), batch_size=1)
+        secondary = None
+        if arm in QWEN_ARMS:
+            logits, native = qwen_logits(model, prompts)
+            secondary = {"schema": "trackp_p4_qwen_bin_logits/v1", "logits": native,
+                         "inert_proposal_ids": sorted(row["proposal_id"] for row in rows if AF.is_noop(row))}
+        else:
+            logits = sft.predict_logits(model, list(prompts.values()), batch_size=1)
         result = predictions(rows, prompts, logits, temperature)
+        replay = compare_dev_replay(result["predictions"], *dev_reference) if dev_reference else None
+        raw = json_bytes(result)
+        (out / "predictions.json").write_bytes(raw)
+        extra = {}
+        if secondary is not None:
+            native_raw = json_bytes(secondary)
+            (out / "qwen-bin-logits.json").write_bytes(native_raw)
+            extra["qwen_bin_logits_sha256"] = sha(native_raw)
+        if replay is not None:
+            extra["dev_replay"] = replay
     run_pin, = pin["grid"]
-    raw = json_bytes(result)
-    (out / "predictions.json").write_bytes(raw)
     receipt = {"schema": "trackp_p4_predict_only_receipt/v1", "authority": authority, "arm": arm, **entry,
-               **prompt_pins, "run_pin": run_pin, "runtime": runtime, "lease": lease,
+               **prompt_pins, **extra, "run_pin": run_pin, "runtime": runtime, "lease": lease,
                "staged_weights_sha256": pin["staged_weights_sha256"], "n_predictions": len(rows),
                "missing_for_gate": [], "predictions_sha256": sha(raw)}
-    (out / "complete.json").write_bytes(json_bytes(receipt))
+    P4.write(out / "complete.json", receipt)
     return {key: receipt[key] for key in ("arm", "n_predictions", "predictions_sha256")}
 
 
@@ -403,6 +565,7 @@ def main(argv=None) -> int:
     sub.add_parser("authorize")
     score = sub.add_parser("predict", allow_abbrev=False)
     score.add_argument("--arm", choices=sorted(ARMS), required=True)
+    score.add_argument("--attempt", type=int, choices=(1, 2), required=True)
     for arg in ("assets", "harness", "replay-root"):
         score.add_argument(f"--{arg}", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -414,6 +577,10 @@ def main(argv=None) -> int:
         if (inputs["schema"] != "trackp_p4_predict_only_inputs/v1" or set(inputs["arms"]) != ARMS
                 or set(inputs["tables"]) != {"sweep2", "g5"}):
             raise PredictStop("the signed inputs manifest has an unexpected schema or roster")
+        verify_inference_code(ROOT)
+        verify_coverage_binding(ROOT, inputs)
+        if set(inputs["secondary_qwen_bin_tokens"]["source_arms"]) != QWEN_ARMS:
+            raise PredictStop("Qwen bin-token readout roster differs from the signed inputs")
         result = authority if args.operation == "authorize" else execute(args, authority, inputs)
         print(json.dumps(result, sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:

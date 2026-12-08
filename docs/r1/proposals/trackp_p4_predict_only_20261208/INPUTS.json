@@ -1,6 +1,7 @@
 {
   "arms": {
     "A5": {
+      "n_predictions": 6658,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json",
         "sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee"
@@ -11,6 +12,7 @@
       }
     },
     "A5-kev-0.8b": {
+      "n_predictions": 6658,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-0.8b.json",
         "sha256": "e0cabb1314222b0fb12e600b7b6daad9e12d6ce5e82462f9ee695dcf8ab53624"
@@ -21,6 +23,7 @@
       }
     },
     "A5-qwen3.5-0.8b-base": {
+      "n_predictions": 6658,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-0.8b-base.json",
         "sha256": "d9308b86e33ef8a6adbd92040d468c5945cb38c08749d4a3647d5c4529dd434e"
@@ -31,6 +34,7 @@
       }
     },
     "A5-qwen3.5-4b-base": {
+      "n_predictions": 6658,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-4b-base.json",
         "sha256": "a90eb2e01fbfcf160bec1b5c6622738f58abf201703eb489953b9ac2f9e7ba3e"
@@ -41,6 +45,7 @@
       }
     },
     "A5@lono:digits_mlp": {
+      "n_predictions": 684,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-digits_mlp/kev-4b.json",
         "sha256": "8548624d6f600aef96effefb25340f9842ae6aa12868d866798c22a44ce20463"
@@ -51,6 +56,7 @@
       }
     },
     "A5@lono:openml_breast_w": {
+      "n_predictions": 596,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_breast_w/kev-0.8b.json",
         "sha256": "16da9664222faefff5d0baba14c77ecd2fc9e4dc12a1a9b5b88f55530f1fb260"
@@ -61,6 +67,7 @@
       }
     },
     "A5@lono:openml_climate": {
+      "n_predictions": 600,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_climate/kev-4b.json",
         "sha256": "381dda64472c97c2ad5ea9e4414338ae5e5c119563656f5dc29975b1591c6cfe"
@@ -71,6 +78,7 @@
       }
     },
     "A5@lono:openml_credit_approval": {
+      "n_predictions": 585,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_credit_approval/kev-4b.json",
         "sha256": "78bd1397dad81b4c59ab6249f3b8c80a8a57abf1e46ff6238e37bebecb5c3710"
@@ -81,6 +89,7 @@
       }
     },
     "A5@lono:openml_ionosphere": {
+      "n_predictions": 610,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_ionosphere/kev-4b.json",
         "sha256": "dd6c84f484c64f23b3864c1a322cf54f3ee1d215dbc270408603fbe538c15ee1"
@@ -91,6 +100,7 @@
       }
     },
     "A5@lono:openml_sonar": {
+      "n_predictions": 637,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_sonar/kev-0.8b.json",
         "sha256": "a802e5e79742a5398f9c15f67c25b5ff8cb78843664bb448b89bd88e0695f654"
@@ -101,6 +111,7 @@
       }
     },
     "A5@lono:tabular_mlp": {
+      "n_predictions": 684,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-tabular_mlp/kev-4b.json",
         "sha256": "346e4633efa58bdfa6b8aca13f10f65b958bba97f6a32ce20fd72d1ef5879f3b"
@@ -111,6 +122,7 @@
       }
     },
     "A5@loso:MLAgentBench": {
+      "n_predictions": 541,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLAgentBench/kev-4b.json",
         "sha256": "e6ae79664c7dd4363714459305e0c772f84d955e66e8a9152b5175233869cf40"
@@ -121,6 +133,7 @@
       }
     },
     "A5@loso:MLGym": {
+      "n_predictions": 1105,
       "pin": {
         "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLGym/kev-4b.json",
         "sha256": "c0b730d52e5cebb5952de88a60bbb5bfe355ec32a8f05587483cbf9d10f0ce7e"
@@ -131,13 +144,17 @@
       }
     }
   },
+  "coverage_reference": {
+    "path": "docs/r1/reports/arms_t1_20261206/fit-summary.json",
+    "sha256": "8e1b9ac26f6cce0ce2d5d9e0fc8f7c80da3a653dd240a2ec2a0ecd964c72c49b"
+  },
   "phase2_data_spec": {
     "path": "docs/r1/proposals/trackp_p4_phase2_20261206/DATA_SPEC.json",
     "sha256": "a978eb5efeb3e432b2ab1885f558cc26d1a90f95d385a6308fdf42d49c8f1cfb"
   },
   "schema": "trackp_p4_predict_only_inputs/v1",
   "secondary_qwen_bin_tokens": {
-    "definition": "After strict load of the selected linear12 checkpoint, use the same BinTokenWrapper belief-position hidden state and the checkpoint's tied <b0> through <b11> token rows. Take softmax of their native dot-product logits in canonical order, with no refit or transfer of the linear-head temperature. Report the secondary descriptive row separately.",
+    "definition": "After strict load of the selected linear12 checkpoint, use the same BinTokenWrapper belief-position hidden state and the checkpoint's tied <b0> through <b11> token rows. Take softmax of their native dot-product logits in canonical order, with no refit or transfer of the linear-head temperature. Report the secondary descriptive row separately. Freeze raw float32 logits for live proposals before the gate, with the rule-inert IDs recorded separately for point-mass bin 0.",
     "implementation": {
       "path": "r1/c3/train/model.py",
       "sha256": "d53a5260241c76ace86558c9e73a679e04f1df53900b39fff5e7df189c060459"

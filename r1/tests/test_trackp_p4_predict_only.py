@@ -27,13 +27,15 @@ def test_roster_covers_test_proposals_and_only_held_out_nodes():
     t0 = _rows(pred.B.ALL_T0, pred.B.T0_MODES, "s2")
     t1 = _rows(pred.T1_NODES, ["history"], "g5")
     assign = {row["instance"]: {"split": "test", "node": row["node"]} for row in t0 + t1}
-    assert pred.arm_rows(t0, t1, "A5", assign) == t0 + t1
-    assert {row["node"] for row in pred.arm_rows(t0, t1, "A5@lono:digits_mlp", assign)} == {"digits_mlp"}
-    assert {row["node"] for row in pred.arm_rows(t0, t1, "A5@loso:MLGym", assign)} == {
+    assert pred.arm_rows(t0, t1, "A5", assign, len(t0) + len(t1)) == t0 + t1
+    assert {row["node"] for row in pred.arm_rows(t0, t1, "A5@lono:digits_mlp", assign, 2)} == {"digits_mlp"}
+    assert {row["node"] for row in pred.arm_rows(t0, t1, "A5@loso:MLGym", assign, 5)} == {
         "mlgym_breakout_minatar", "mlgym_cifar10", "mlgym_fmnist", "mlgym_houseprice", "mlgym_titanic"
     }
+    with pytest.raises(pred.PredictStop, match="coverage count"):
+        pred.arm_rows(t0, t1, "A5", assign, len(t0) + len(t1) + 1)
     with pytest.raises(pred.PredictStop, match="unique"):
-        pred.arm_rows(t0 + t0[:1], t1, "A5", assign)
+        pred.arm_rows(t0 + t0[:1], t1, "A5", assign, len(t0) + len(t1))
 
 
 def test_prediction_vectors_use_phase2_temperature_once_and_include_noops():
@@ -148,6 +150,8 @@ def test_published_authorization_refuses_drafts_and_later_test_release(tmp_path)
 def test_package_reproduces_all_preselect_values_and_qwen_readout_binding():
     inputs = json.loads((pred.ROOT / pred.INPUTS).read_bytes())
     assert inputs["arms"].keys() == pred.ARMS
+    pred.verify_coverage_binding(pred.ROOT, inputs)
+    assert sum(entry["n_predictions"] for entry in inputs["arms"].values()) == 32674
     for arm, binding in inputs["arms"].items():
         pin = json.loads(pred.checked(pred.ROOT / binding["pin"]["path"], binding["pin"]["sha256"]))
         source = pin["sources"]["selection"]
@@ -195,3 +199,132 @@ def test_sweep2_replay_checks_extract_bytes_before_using_a_prompt(tmp_path, monk
     ledger.write_bytes(files[ledger].replace(b"0.1", b"0.2"))
     with pytest.raises(pred.PredictStop, match="SHA-256"):
         pred.t0_prompts(tmp_path, source, {proposal_id}, {})
+
+
+
+def test_inference_modules_match_phase2_caller(tmp_path, monkeypatch):
+    pred.verify_inference_code(pred.ROOT)
+    path = tmp_path / "module.py"
+    path.write_text("changed")
+    monkeypatch.setattr(pred, "INFERENCE_PATHS", (path.name,))
+    monkeypatch.setattr(pred.P4, "git", lambda *_: b"original")
+    with pytest.raises(pred.PredictStop, match="inference module differs"):
+        pred.verify_inference_code(tmp_path)
+
+
+def test_dev_reference_digest_membership_and_replay(tmp_path, monkeypatch):
+    monkeypatch.setattr(pred, "ROOT", tmp_path)
+    monkeypatch.setattr(pred, "PHASE2_ROOT", tmp_path)
+    path = tmp_path / "cell/calibrated/predictions.json"
+    path.parent.mkdir(parents=True)
+    receipt = tmp_path / "calibration-receipt.json"
+    inert = [1.0] + [0.0] * 11
+    live = [0.0, 0.7, 0.3] + [0.0] * 9
+    pinned = {"inert": inert, "live": live}
+    selection = "1" * 64
+    checkpoint = "2" * 64
+    temperature = "3" * 64
+    tree = "4" * 64
+    data = "5" * 64
+    path.write_bytes(pred.json_bytes({"arm": "kev-4b", "variant": "pooled", "fold": "full",
+                                     "lr": 1e-4, "seed": 0, "data_sha256": data,
+                                     "checkpoint_sha256": checkpoint, "selection_sha256": selection,
+                                     "calibration_sha256": temperature, "probabilities": pinned}))
+    digest = pred.sha(path.read_bytes())
+    receipt.write_bytes(pred.json_bytes({"selection_sha256": selection, "temperature_sha256": temperature,
+                                         "best_tree_sha256": tree, "predictions_sha256": digest}))
+    pin = {"arm": "kev-4b", "variant": "pooled", "sources": {"selection": {"sha256": selection},
+           "calibration_complete": {"path": receipt.name, "sha256": pred.sha(receipt.read_bytes())}},
+           "grid": [{"run_dir": "cell", "best_tree_sha256": tree, "temperature_sha256": temperature,
+                     "best_manifest": {"sha256": checkpoint}, "data_sha256": data, "lr": 1e-4, "seed": 0}]}
+    reference = pred.read_dev_reference(pin, {"inert", "live", "extra_dev"})
+    same = pred.compare_dev_replay({"test-feature-only": live, **pinned}, *reference)
+    assert same == {"phase2_predictions_sha256": digest, "n_compared": 2,
+                    "max_abs_error": 0.0, "absolute_tolerance": 1e-3}
+    with pytest.raises(pred.PredictStop, match="exceeded"):
+        pred.compare_dev_replay(pinned | {"live": [0.0, 0.702, 0.298] + [0.0] * 9}, *reference)
+    with pytest.raises(pred.PredictStop, match="omit"):
+        pred.compare_dev_replay({"live": live}, *reference)
+    with pytest.raises(pred.PredictStop, match="undeclared"):
+        pred.read_dev_reference(pin, {"live"})
+    path.write_bytes(path.read_bytes() + bytes([10]))
+    with pytest.raises(pred.PredictStop, match="SHA-256"):
+        pred.read_dev_reference(pin, set(pinned))
+
+
+def test_qwen_uses_one_forward_for_primary_and_native_logits():
+    torch = pytest.importorskip("torch")
+
+    class Qwen:
+        bin_ids = torch.arange(12)
+        calls = 0
+
+        def eval(self):
+            pass
+
+        def _token_rows(self, ids):
+            return torch.stack([ids, ids * 2], dim=1).float()
+
+        def forward(self, prompts, return_state):
+            assert return_state and len(prompts) == 1 and not torch.is_grad_enabled()
+            self.calls += 1
+            return {"belief_logits": torch.zeros((1, 12)), "state": torch.tensor([[2.0, prompts[0]]])}
+
+    model = Qwen()
+    primary, native = pred.qwen_logits(model, {"first": 3.0, "second": 5.0})
+    assert model.calls == 2
+    assert primary.tolist() == [[0.0] * 12] * 2
+    assert native == {"first": [8.0 * i for i in range(12)], "second": [12.0 * i for i in range(12)]}
+
+
+def test_attempt_admission_receipts_and_one_verified_card_loss_retry(tmp_path, monkeypatch):
+    from r1.c3.train import run
+    from r1.scripts.htcondor.trackp_p4 import p4_direct
+
+    monkeypatch.setattr(pred, "PHASE2_ROOT", tmp_path)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "GPU-synthetic")
+    original_gpu_lease = run.gpu_lease
+    monkeypatch.setattr(run, "gpu_lease",
+                        lambda *a, **k: original_gpu_lease(*a, **k, marker_path=tmp_path / "marker"))
+    monkeypatch.setattr(run, "_leased_card", lambda *_: (0, "GPU-synthetic"))
+    monkeypatch.setattr(run, "foreign_compute_processes", lambda _: {"count": 0, "memory_mib": 0})
+    monkeypatch.setattr(run, "_check_cuda_card", lambda _: None)
+    card = {"uuid": "GPU-synthetic", "name": "Ada", "compute_capability": "8.9", "memory_free_mib": 0}
+
+    def query_card(_):
+        if not card:
+            raise p4_direct.Refusal("missing card")
+        return card.copy()
+
+    monkeypatch.setattr(p4_direct, "query_card", query_card)
+    config = {"direct": {"lock_dir": str(tmp_path / "locks"), "min_free_mib": 100},
+              "gpu": {"name": "Ada", "compute_capability": "8.9"}}
+    arm = "A5"
+    arm_root = tmp_path / pred.RUN_ID / arm
+    authority = {"code_commit": "original", "published_main": "first"}
+
+    def lease(attempt, binding=authority):
+        return pred.prediction_lease(config, "GPU-synthetic", arm, attempt, binding)
+
+    with pytest.raises(pred.PredictStop, match="free-memory floor"), lease(1):
+        pytest.fail("admission should have refused")
+    assert not (arm_root / "attempt-01").exists()
+
+    card.update(memory_free_mib=100)
+    admitted = card.copy()
+    with pytest.raises(RuntimeError, match="GPU error"), lease(1):
+        card.clear()
+        raise RuntimeError("GPU error")
+    first = arm_root / "attempt-01/lease-receipt.json"
+    persisted = json.loads(first.read_bytes())
+    assert persisted["stop_class"] == "infrastructure"
+    assert persisted["card_loss"] == "missing card"
+    card.update(admitted)
+    with pytest.raises(pred.PredictStop, match="infrastructure STOP"), lease(2, {"code_commit": "changed"}):
+        pytest.fail("retry should have refused a different authority")
+    with lease(2, authority | {"published_main": "later"}) as (out, record):
+        assert out == arm_root / "attempt-02"
+        assert record["attempt"] == 2
+    assert json.loads((out / "lease-receipt.json").read_bytes())["stop"] is None
+    with pytest.raises(pred.PredictStop, match="already exists"), lease(2):
+        pytest.fail("retry should have refused the prior directory")

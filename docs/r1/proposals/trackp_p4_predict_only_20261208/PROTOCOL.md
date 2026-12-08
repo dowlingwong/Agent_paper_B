@@ -20,7 +20,13 @@ frozen-checkpoint inference pass for the 13 A5-family entries of the arms-frozen
   caller's staging layout. It takes the prior campaign history and the current edit from
   that replay, and checks its features against the receipted proposal table. The published
   Sweep 2 EXTRACT manifest pins the campaign ledgers, root start configurations and mode
-  manifests before parsing. G.5 uses
+  manifests before parsing. The test-campaign ledgers include each proposal's own
+  search-seed outcome (`val_score` or `parsed_metrics`, and `delta_vs_best`). Replay
+  reads those outcomes when filtering rows and reconstructing subsequent history.
+  The current prompt receives the current edit and prior history. The search-seed
+  outcomes are distinct from the fresh-seed audit labels and evaluation values.
+  See [Sweep 2 precondition 2][s2-basis], R1-S2-LABELS-TRAINDEV-RELEASE in
+  [PLAN §10][plan] and the [A3 coverage precedent][a3]. G.5 uses
   D7-DIFF B from the assembled table and only earlier campaign rows for history. The
   receipt binds the realized prompt digest and the Sweep 2 campaign-file digests used.
 - R1-G5-T1-TRAINDEV-SEALED-READER authorizes the reviewed protected train/dev assembly
@@ -35,26 +41,47 @@ frozen-checkpoint inference pass for the 13 A5-family entries of the arms-frozen
   development selections and cover every pool/base candidate in the corresponding fold.
   The original temperature is applied on the 11 conditional non-inert bins exactly as
   in phase-2 calibration. No fitting, selection or calibration occurs in this pass.
-- The secondary Qwen bin-token analysis has its source checkpoint identities and exact
-  readout rule in `INPUTS.json` at or before freeze. It is an additional descriptive
-  analysis, outside the 13 prediction files. Its stage and applicable release govern any
-  eventual readout. The two Qwen entries for this addendum use the selected linear heads.
+- The two Qwen gate files use the selected linear heads. The runner also recomputes
+  the native bin-token dot product from the belief state returned by the same forward
+  pass. Each Qwen arm writes a private `qwen-bin-logits.json` with raw logits for
+  rendered proposals and an explicit list of rule-inert IDs. The receipt binds that
+  file before freeze. Later descriptive scoring applies an uncalibrated softmax in the
+  declared bin order and uses the inert point mass for those IDs. Label and evaluation
+  release decisions still govern that scoring.
+- Before completing each of the four full arms, compare every pinned PRE-DUP phase-2
+  development prediction by proposal ID. Verify the committed calibration receipt
+  and its `predictions_sha256`, then compare with the staged calibrated probabilities
+  from the original run on the data host. The runner refuses any non-development
+  ID, missing reference ID, invalid vector or maximum absolute bin error above 0.001.
+  Record the reference digest, count and maximum error in the private receipt. The
+  tolerance covers the intended bf16 batch-size comparison (1 here, 16 in phase 2).
+  The runner checks the inference modules byte-for-byte against the phase-2 caller
+  before reading proposal features.
+
+## Coverage and proposed Run II clarification
+
+`INPUTS.json` binds [A3's committed per-population counts][a3] as the expected counts.
+Each full arm covers 6,658 proposals. The seven LONO counts in roster order are
+684, 596, 600, 585, 610, 637 and 684. The MLAgentBench and MLGym LOSO counts are 541
+and 1,105. Each file must match its exact ID set and count.
+
+For the coordinator's Run II handoff, the current II.2 `set(P) == ids($T2)` example
+checks the Sweep 2 case. With T1 in the freeze, use the union of Sweep 2 and the
+admitted G.5 proposal IDs for each full arm, or project that union onto the held-out
+nodes for a fold. Check the ID set and the signed expected count in both cases.
 
 ## Ada resource estimate
 
-Under the declared rosters, the upper sizing count is 5,760 T0 proposals
-(8 nodes × 18 instances × 2 memory modes × 20 trials) and 1,920 T1 proposals
-(8 nodes × 12 instances × 20 manager calls). Counting the four full arms plus
-seven T0 folds and two disjoint T1 folds gives at most 37,680 forecast slots before
-no-ops and missing proposal rows reduce the number of GPU forwards.
-
-Use one RTX 6000 Ada lease per process and batch size 1. A planning rate of 0.25–0.75 seconds
-per prompt gives 2.62–7.85 forward GPU-hours. Allowing five minutes of model setup per lease
-and 25% contingency gives approximately 4.6–11.2 held device-hours. These are assumptions
-pending accepted synthetic timing on the eligible host. Propose a 12 held-device-hour reporting
-threshold under R1-NO-TIMEOUT. Take an idle suitable card first and retain the existing
-memory-floor and occupancy checks. Report forecast count and per-arm held device-hours.
-Submit nothing until the coordinator publishes the approved note and issues the Compute card.
+The committed counts give 32,674 forecasts across the 13 arms. For one RTX 6000 Ada
+lease per process, batch size 1 and 0.25–0.75 seconds per forecast, this is about
+2.27–6.81 forward GPU-hours before removing no-ops from the forward count. Add five
+minutes of model setup per lease and 25% contingency for 4.2–9.9 held device-hours.
+The planning assumptions are subject to accepted synthetic timing on the eligible host.
+The roster sizing ceiling is 37,680 forecasts and about 11.2 held device-hours with
+the same assumptions. Report at 12 held device-hours under R1-NO-TIMEOUT. Take an idle
+suitable card first and retain the memory-floor and occupancy checks. Report forecast
+counts and per-arm held device-hours. Submit after the coordinator publishes the
+approved note and issues the Compute card.
 
 ## Handoff after publication
 
@@ -63,6 +90,8 @@ Set `REPLAY_ROOT` to the clean phase-2 caller checkout with the declared campaig
 `ASSETS` to its checked registry files and phase-1 tokenizer cache, and `AR_HARNESS_ROOT` to
 the unchanged reviewed harness checkout. Stage the original artifacts under
 `/data1/zli538/paperb_p4_phase2_20261206` with the table/index paths from `INPUTS.json`.
+For each full arm retain the selected cell's original `calibrated/predictions.json` at
+its pinned run path for dev replay.
 Use regular files at these paths. Reconcile existing attempt directories and job IDs before any
 submission. Use the existing Ada account and runtime environment, with offline Hugging Face
 access and the existing tokenizer cache.
@@ -72,20 +101,27 @@ PY=/data1/zli538/paperb_p4_20261127/venv/bin/python
 ENTRY="$CODE/r1/scripts/htcondor/trackp_p4/p4_predict_only.py"
 export AR_HARNESS_ROOT HF_HOME="$ASSETS/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 "$PY" -IB "$ENTRY" authorize
-CUDA_VISIBLE_DEVICES="$GPU_UUID" "$PY" -IB "$ENTRY" predict --arm "$ARM" \
+CUDA_VISIBLE_DEVICES="$GPU_UUID" "$PY" -IB "$ENTRY" predict --arm "$ARM" --attempt 1 \
   --replay-root "$REPLAY_ROOT" --assets "$ASSETS" --harness "$AR_HARNESS_ROOT"
 ```
 
-The authorize command reads only the checkout and publication metadata. On a refusal,
-record the STOP without launching. For each of the 13 identifiers in `INPUTS.json`,
-a fresh process writes a private `predictions.json` and a `complete.json` binding the
-authority, model and input digests, predictions SHA-256, count and coverage verdict.
-A failed attempt keeps its directory. Reconcile the journal and authorization before any retry.
-Stop on missing coverage, any artifact mismatch, an invalid probability vector or resource
-refusal. Verify the 13 matching completion receipts, rehash their prediction files and
-seal the output tree on the data host. Publish aggregate counts, GPU-hours, job IDs and
-digests only. Stage private prediction files, pins and PRE-SELECT values under the
-arms-frozen artifact root. Record the approved inference code commit and each file hash.
+The authorize command reads checkout and publication metadata. On a refusal, record
+the STOP before launch. Each admitted process uses `<run>/<arm>/attempt-01` and writes
+the lease receipt before the completion receipt. Attempt directories appear only after
+the GPU class, free memory, visible UUID and occupancy checks pass. Preserve a resource
+refusal in the launcher log and reconcile the preflight before using that attempt number.
+An admitted failure preserves its directory and records its class. Only an infrastructure
+STOP with verified card loss permits `--attempt 2` for the same arm after fresh admission
+and reconciliation of the original job. A missing or ambiguous receipt requires a
+disposition. There is no third attempt. A protocol STOP (including mismatched dev scores,
+digests, coverage or invalid vectors) stays pending for the coordinator.
+
+Verify the 13 matching completion receipts, the four dev replay checks and the two
+Qwen bin-token digests. Rehash and seal the private output tree on the data host.
+Publish aggregate counts, GPU-hours, job IDs and digests only. Stage the private
+predictions, Qwen logits, pins and PRE-SELECT records under the arms-frozen artifact
+root. The predict-only run directory is a sibling of the existing phase-2 output tree.
+Use the exact arm identifiers, including colons in fold names.
 
 The coordinator assembles and independently checks the full freeze. Test and evaluation
 release still require their own signed decision binding that freeze. D.3b needs its
@@ -93,3 +129,6 @@ separate smoke and launch decision.
 
 [runbook]: ../../runbooks/DEEPTHOUGHT_T0_ARMS_RUNBOOK_20261123.md#ii1-preconditions-any-failure-is-a-stop
 [pins]: ../../reports/trackp_p4_arm_pins_20261207/ARMS_FREEZE_DRAFT.md
+[s2-basis]: ../../reports/s2_audit_20261121/PRECONDITION2_20261122.md
+[a3]: ../../reports/arms_t1_20261206/fit-summary.json
+[plan]: ../../PLAN.md#10-open-decisions
