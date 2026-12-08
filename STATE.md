@@ -673,3 +673,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **05:50:** L1/L2 recheck ACCEPTED WITH MINORS @ 00de608a → Compute admitted: discover-only → L1 → L2 (card 0, dev only). Restarting Compute for an immediate round.
 
 **06:00:** D.3b stage-b recheck ACCEPTED @ 5c5ef7e8 (m1–m5 fixed; launch-gate header present). Full suite base vs merge (stage-b 5c5ef7e8 + Compute env record 35e17bcf) running. R1-D3B-ENV decision line sent to the author (AUTHOR.md).
+
+**06:15:** merged D.3b launch prep + env record + four Claude reviews → main `5f1c4169` (stage-b 5c5ef7e8 on main; suite base vs merge same failure IDs, 83/27). Waiting: author R1-D3B-ENV; A5 discover/L1/L2 on Compute.
