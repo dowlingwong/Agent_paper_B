@@ -11,7 +11,7 @@ import numpy as np
 
 from r1.c3.d3 import assemble
 from r1.c3.d3.campaign_chunk import _write_json, sha256sums
-from r1.c3.d3.d3b_launch import require
+from r1.c3.d3.d3b_launch import LaunchStop, require
 from r1.c3.d3_sidecar import POLL_S, SidecarLost, SidecarPinMismatch, fallback_stop
 from r1.c3.prior_model import Forecast
 from r1.c3.train.types import BIN_OPTIONS
@@ -20,6 +20,10 @@ from r1.c3.train.types import BIN_OPTIONS
 CASES = ("startup", "a5_e1_e2", "a3_e1_e2", "delayed_response", "reply_failures",
          "process_loss", "wrong_digest", "accounting_boundary", "last_health_exit")
 FAULT_RELEASE_SECONDS = 2 * POLL_S
+
+
+class SmokeAdmissionRefusal(LaunchStop):
+    """The selected card was occupied before the smoke could start."""
 
 
 def append(path, record):
@@ -355,8 +359,9 @@ class Smoke:
             validate({**receipt, "status": "PASS"})
             receipt["status"] = "PASS"
         except BaseException as exc:
-            receipt.update(failure={"case": case, "exception": type(exc).__name__, "detail": str(exc)})
-            if case not in receipt["cases_passed"]:
+            failed_case = 0 if case == 1 and isinstance(exc, SmokeAdmissionRefusal) else case
+            receipt.update(failure={"case": failed_case, "exception": type(exc).__name__, "detail": str(exc)})
+            if failed_case and failed_case not in receipt["cases_passed"]:
                 results.append({"case": case, "name": CASES[case - 1], "status": "FAIL"})
             receipt.update(cleanup_after_failure=self.host.cleanup())
             raise

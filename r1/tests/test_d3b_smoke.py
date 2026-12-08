@@ -3,16 +3,18 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from r1.c3 import arms_freeze
 from r1.c3.control import RuleController
-from r1.c3.d3 import adapter, d3b_smoke_cases
+from r1.c3.d3 import adapter, d3b_smoke, d3b_smoke_cases, learned
 from r1.c3.d3.d3b_launch import LaunchStop, digest, verify_receipts
 from r1.c3.d3.d3b_smoke import ENV, PACKAGE, PREP, RECORD, ROOT, AdaSmoke, manager_trial, read_json
-from r1.c3.d3.d3b_smoke_cases import CASES, Smoke
+from r1.c3.d3.d3b_smoke_cases import CASES, Smoke, SmokeAdmissionRefusal
 from r1.c3.d3.d3b_smoke_fixture import Fixture, prompt_sha
 from r1.c3.d3_sidecar import D3SidecarPrior, D3SidecarRuleController
 from r1.c3.prior_model import FixedPrior
@@ -190,6 +192,119 @@ def test_end_validation_failure_never_writes_pass(host):
     with pytest.raises(LaunchStop, match="positive manager"):
         Smoke(host).run(bindings, validate=reject_usage)
     assert read_json(host.out / "receipt.json")["status"] == "FAIL"
+
+
+@pytest.mark.parametrize("card_taken_during", [None, "p4-entry-import", "a5-offline"])
+def test_ada_startup_writes_strict_a3_reference_before_rechecking_card(tmp_path, monkeypatch, card_taken_during):
+    args = SimpleNamespace(out=tmp_path, gpu_uuid="fixture-gpu", lease="fixture-lease", job_id="fixture-job",
+                           base=tmp_path, host_config=tmp_path, artifacts=tmp_path)
+    host = AdaSmoke(args)
+    host.ctx = host.fixture.context(0.005)
+    host.manifest_path = ROOT / PREP / "campaign_manifest.draft.json"
+    host.manifest = adapter.load_manifest(host.manifest_path)
+    host.route = host.manifest.raw["route"]
+    host.deployment = read_json(ROOT / PREP / "deployment.draft.json")
+    host.env = read_json(ROOT / ENV)
+    host.record_sha = "fixture-record"
+    host.paths = (ROOT / RECORD, host.record_sha, tmp_path)
+    host.pin_args = []
+    host.fixture_path = FIXTURE
+    host.sidecar_url = host.route["sidecar_url"]
+    host.proposer_url = "http://127.0.0.1:18087"
+
+    checkpoint = tmp_path / "booster.txt"
+    calibration = tmp_path / "calibration.json"
+    calibration.write_text('{"mode": "temperature", "temperature": 1.0}')
+    matrices = []
+
+    class Booster:
+        def __init__(self, *, model_file):
+            assert model_file == str(checkpoint)
+
+        def predict(self, matrix):
+            matrices.append(matrix.copy())
+            return np.array([np.arange(1, 13, dtype=float)])
+
+    monkeypatch.setitem(sys.modules, "lightgbm", SimpleNamespace(Booster=Booster))
+    monkeypatch.setattr(learned, "_record", lambda *_: {"A3": {"checkpoint": checkpoint, "calibration": calibration}})
+    monkeypatch.setattr(learned, "_file", lambda _, path: path)
+    monkeypatch.setattr(learned, "load_a3", lambda *_: object())
+    monkeypatch.setattr(learned, "bind_a5", lambda *_, **__: SimpleNamespace(digest="fixture-a5", files={}))
+    monkeypatch.setattr(learned, "check_deployment_prior", lambda *_: None)
+    monkeypatch.setattr(d3b_smoke, "modules", lambda _: {"lightgbm": {"origin": host.env["overlay_path"] + "/lgb.py"}})
+    monkeypatch.setattr(d3b_smoke.os, "sched_getaffinity", lambda _: set(range(64, 80)), raising=False)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", host.uuid)
+    monkeypatch.setattr(host, "gpu", lambda: {"model": d3b_smoke.ADA_MODEL, "uuid": host.uuid,
+                        "driver": host.route["driver"], "memory_total_mib": 100, "memory_free_mib": 100})
+    monkeypatch.setattr(host, "freeze", lambda _: host.route["environment"]["extension_proposal"]["freeze_after_sha256"])
+    monkeypatch.setattr(host, "ready", lambda *_: None)
+    monkeypatch.setattr(host, "start_sidecar", lambda: setattr(host, "sidecar_runtime", host.route["sidecar_runtime"]))
+    monkeypatch.setattr(host, "live", lambda tag: {"tag": tag})
+    monkeypatch.setattr(host, "snapshot_tokenizers", lambda _: {})
+    monkeypatch.setattr(d3b_smoke, "manager_trial", lambda *_: ({"prompt_tokens": 9, "completion_tokens": 2}, {}))
+    tokenizers = dict.fromkeys(POOL, lambda text, **_: {"input_ids": text.split()})
+    monkeypatch.setattr(d3b_smoke.serialize, "pool_tokenizers", lambda **_: tokenizers)
+    apps = [{"gpu_uuid": "another-card", "pid": 900, "used_memory": "4"}]
+    host.probe = SimpleNamespace(compute_apps=lambda: apps.copy())
+    commands = []
+
+    def command(name, argv, **kwargs):
+        commands.append(name)
+        if name == card_taken_during:
+            apps.append({"gpu_uuid": host.uuid, "pid": 901, "used_memory": "8"})
+        if name == "a5-offline":
+            reference = {"sidecar_digest": "fixture-a5", "prompts": host.fixture.p4_prompts(host.ctx, tokenizers)}
+            Path(argv[-1]).write_text(json.dumps(reference))
+        if name == "proposer":
+            return SimpleNamespace(pid=123, poll=lambda: 0, wait=lambda: 0)
+
+    monkeypatch.setattr(host, "command", command)
+    try:
+        if card_taken_during:
+            phase = "offline A5 reference" if card_taken_during == "p4-entry-import" else "proposer start"
+            with pytest.raises(SmokeAdmissionRefusal, match=f"before {phase}"):
+                Smoke(host).run({}, validate=lambda _: pytest.fail("must refuse before case 1"))
+            receipt = read_json(tmp_path / "receipt.json")
+            assert receipt["failure"]["case"] == 0
+            assert receipt["status"] == "FAIL" and receipt["cases"] == receipt["cases_passed"] == []
+            assert (tmp_path / "SHA256SUMS").is_file()
+            assert commands[-1] == card_taken_during and "proposer" not in commands
+        else:
+            assert host.startup()["first_health"] == {"tag": "first-health"}
+            assert commands[-2:] == ["a5-offline", "proposer"]
+    finally:
+        host.cleanup()
+
+    reference = json.loads((tmp_path / "a3-reference.json").read_text(), parse_constant=pytest.fail)
+    for (name, entry), matrix in zip(reference.items(), matrices, strict=True):
+        assert name in {"e1", "fresh_e2"}
+        assert matrix.shape == (1, 30) and np.isnan(matrix[0, [19, 20]]).all()
+        assert entry["nan_columns"] == np.flatnonzero(np.isnan(matrix[0])).tolist()
+        assert entry["features"] == [None if np.isnan(value) else value for value in matrix[0]]
+        assert entry["probs"][0] == 0 and sum(entry["probs"]) == pytest.approx(1.0)
+
+
+def test_sidecar_runtime_receipt_waits_for_complete_line(tmp_path, monkeypatch):
+    args = SimpleNamespace(out=tmp_path, gpu_uuid="fixture-gpu", lease="fixture-lease")
+    host = AdaSmoke(args)
+    host.pin_args = []
+    host.route = read_json(ROOT / PREP / "campaign_manifest.draft.json")["route"]
+    host.sidecar_url = host.route["sidecar_url"]
+    host.sidecar_digest = "fixture-a5"
+    receipt = {"digest": host.sidecar_digest, "pid": 123, "url": host.sidecar_url,
+               "sidecar_runtime": host.route["sidecar_runtime"], "torch_num_threads": 16}
+    log = tmp_path / "sidecar-1.log"
+    line = json.dumps(receipt, sort_keys=True).encode() + b"\n"
+
+    def start(*_, **__):
+        log.write_bytes(line[:25])
+        return SimpleNamespace(pid=123, poll=lambda: None)
+
+    monkeypatch.setattr(host, "command", start)
+    monkeypatch.setattr(host, "ready", lambda *_: None)
+    monkeypatch.setattr(d3b_smoke.time, "sleep", lambda _: log.write_bytes(line))
+    host.start_sidecar()
+    assert host.sidecar_runtime_records == [receipt]
 
 
 def test_staging_manifest_matches_published_metadata():

@@ -105,8 +105,14 @@ def a3_reference(paths, fixture, ctx):
         raw = np.array(booster.predict(matrix), dtype=float, copy=True)
         raw[:, 0] = 0
         raw /= raw.sum(axis=1, keepdims=True)
+        # LightGBM receives the original missing values. Only the diagnostic
+        # copy uses strict JSON nulls, with their zero-based columns recorded.
+        features_row = matrix[0].tolist()
+        nan_columns = np.flatnonzero(np.isnan(matrix[0])).tolist()
+        for column in nan_columns:
+            features_row[column] = None
         probabilities[name] = {"probs": arms_freeze.apply_calibration(raw, rows, calibration)[0].tolist(),
-                               "feature_order": list(columns), "features": matrix[0].tolist()}
+                               "feature_order": list(columns), "features": features_row, "nan_columns": nan_columns}
     return probabilities
 
 
