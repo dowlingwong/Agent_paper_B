@@ -15,9 +15,10 @@ for: coordinator
   protocol scope reproduction to measured development shapes. The production
   path checks the process against all GPUs after scoring and records the PID
   and leased UUID before writing output.
-- The 18-member package manifest verifies. Base vs candidate full suites
-  are running serially under the pinned desk-test harness. Status and exact
-  failure-ID comparison will be appended here.
+- The 18-member package manifest verifies. Local focused tests passed
+  55/55. Base and candidate full suites each recorded 5,297 passed, 147
+  failed, 3 errors and 166 skipped. All 150 failure/error IDs match. The
+  sorted ID SHA-256 is `ffbb0fe4bd3aa09201e9d5ad3b6e1745cf9c174b7fe3ee0e1d2d436d939d698d`.
 - **Independent tier-E verdict ACCEPTED** at `a4cac9d84a1d9abd9f8f2c16debe51a8dd4f4d39`
   for this exact tip. The reviewer ran the focused tests (54 passed, 1 skipped)
   and confirmed the bytes, all four arm bindings and the retained Kev-4B
@@ -81,3 +82,8 @@ Publication belongs to the coordinator.
 [review]: https://github.com/dowlingwong/Agent_paper_B/blob/4658c049bf530817f8d1d5bcba3d448d85a56122/docs/r1/reviews/P4_A5_KERNEL_PINS_CLAUDE_REVIEW_20261208.md
 [stop]: 20261208-01-a5-capture-archive-stop.md
 [accepted]: https://github.com/dowlingwong/Agent_paper_B/blob/a4cac9d84a1d9abd9f8f2c16debe51a8dd4f4d39/docs/r1/reviews/P4_A5_CAPTURE_BIND_CLAUDE_REVIEW_20261208.md
+
+The coordinator published the binding and independent review on main at
+`207dd7fbdb6b2f6015cce937acdec3eeb9139056`. Compute completed the three new
+pinned attempts as reported in round 91. The exact unsigned note and four-arm
+manifest are in the [signature draft report](20261208-01-a5-signature-draft.md).
