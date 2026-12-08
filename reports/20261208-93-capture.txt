@@ -1,0 +1,111 @@
+# Compute 20261208-93 capture — read-only queue, journal and host state
+# generated 2026-12-08T07:19:11Z by the compute worker on the Mac
+
+## refs
+origin/main 6c11a03a981904add18f3366cceec95696de1585
+origin/coord/coordinator e0dd7872497f927a124d7aa2e365f22ffb7e3541
+origin/coord/compute 3b1ff28fbc1b8b8c69c1fc63c678720ac848541e
+
+## journal
+phase work time 2026-12-08T07:17:12+00:00 intents 261
+status counts {'submitted': 247, 'present': 9, 'absent': 5}
+last intent: {"task": "compute/20261208-01", "host": "Ada", "kind": "tmux", "key": "d3b-a5-four-arm-20261208a", "remote_id": "tmux:d3b-a5-four-arm-20261208a pane_pid 192764; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a; code 12789891; card 0 GPU-9be33fd1", "status": "submitted", "time": "2026-12-08T06:04:31+00:00"}
+pending intents: 0
+
+## hosts (read-only)
+===== ada_server =====
+ucrtasl
+ 23:19:28 up 67 days,  9:43,  0 users,  load average: 8.97, 9.42, 8.39
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 24575 MiB, 97 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 24577 MiB, 68 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 24541 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 24541 MiB, 39 %
+--compute-apps--
+476503, /data2/zehao/envs/venv_wam/bin/python, 24562 MiB, GPU-379470db-a02e-893a-57a0-71b119173890
+476504, /data2/zehao/envs/venv_wam/bin/python, 24564 MiB, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+476511, /data2/zehao/envs/venv_wam/bin/python, 24528 MiB, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+476512, /data2/zehao/envs/venv_wam/bin/python, 24528 MiB, GPU-3719bd35-06de-4674-7c7a-e56136fed589
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+--our-procs--
+
+===== deepthought =====
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+ 08:19:18 up 111 days,  1:38,  1 user,  load average: 1.29, 1.20, 1.08
+0, GPU-c89fb4b0-1365-2f30-ba0b-4008046662ca, 0 MiB, 0 %
+1, GPU-2516f262-6a75-eee3-26ee-b2e8d908c07d, 0 MiB, 0 %
+2, GPU-28a7bb92-7c7f-cad2-9f46-e1fae6bb3cd2, 0 MiB, 0 %
+3, GPU-98767fc6-6702-5acc-dcd6-55411f572d80, 0 MiB, 2 %
+--compute-apps--
+--tmux--
+--our-procs--
+
+===== deepthought2 =====
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+ 08:19:22 up 67 days, 15:23, 17 users,  load average: 8.31, 9.01, 8.36
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB, 0 %
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13607 MiB, 0 %
+--compute-apps--
+847292, python, 13598 MiB, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279
+--tmux--
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+--our-procs--
+
+===== tasl2 =====
+TASL-2
+ 23:20:07 up 22 days, 10:28,  1 user,  load average: 0.31, 0.27, 0.25
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 353 MiB, 0 %
+--compute-apps--
+--tmux--
+--our-procs--
+
+===== tasl7 =====
+TASL-7
+ 23:19:28 up 22:35,  0 users,  load average: 0.00, 0.02, 0.29
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 45 MiB, 0 %
+--compute-apps--
+--tmux--
+--our-procs--
+
+## deepthought disk and pool
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         396           3          76         465
+work:/work_storage/work                                             1.2T  385G  784G  33% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  335T  75% /ceph
+--condor_q--
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/08/26 08:19:30
+ ID        OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+760193.0   dwong          12/2  07:46   0+00:00:27 H  0    0.0 run-probe.sh
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for dwong: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+--gpu-slots--
+deepthought.etp.kit.edu  Owner     2    2            
+deepthought2.etp.kit.edu Owner     1    1            
+g4401.nemo.privat        Unclaimed 2    4            
+g4401.nemo.privat        Claimed   2    2            
+n3121.nemo.privat        Unclaimed 0    0            
+n3121.nemo.privat        Unclaimed 0    0            
+n3121.nemo.privat        Unclaimed 0    0            
+n3121.nemo.privat        Claimed   0    0            
+n3121.nemo.privat        Claimed   0    0            
+n3121.nemo.privat        Claimed   0    0            
+
+## Ada data1
+/dev/sda1       7.0T  4.3T  2.3T  66% /data1
