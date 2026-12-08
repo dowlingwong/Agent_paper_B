@@ -132,6 +132,8 @@ Local made zero submissions and opened no sealed outcomes.
 
 ## Round close after the chunk-02 STOP
 
+The [next round's correction](#9-december-round--d3b-production-hold) withdraws this section's chunk-01 PASS and retry guidance.
+
 `local/20261208-07` is closed. This round reconciled published main `fec06921da345e3e9d134838a31018bba1e38655`,
 the queue at `1beee87482b14d38000ee78b38d277993c987712`, and Compute report 118 at
 `f43e0f2c2278cdbaaf9cf52fde9aee0092e924f7`. The queue's running status for attempt 02 predates the newer
@@ -181,3 +183,24 @@ Compute journal and owner capture. Local made zero submissions and opened no sea
 [compute-118]: https://github.com/dowlingwong/Agent_paper_B/blob/f43e0f2c2278cdbaaf9cf52fde9aee0092e924f7/reports/20261208-118-round.md
 [capture-118]: https://github.com/dowlingwong/Agent_paper_B/blob/f43e0f2c2278cdbaaf9cf52fde9aee0092e924f7/reports/20261208-118-capture.txt
 [audit-preflight-118]: https://github.com/dowlingwong/Agent_paper_B/commit/e5c5fe08e2553316ba5f4985c6c343d6e068ad0d
+
+## 9 December round — D.3b production hold
+
+- **Local `local/20261208-07` is closed.** Task base `36a0f22d9a47f0f84bd707288dd1b41ca124aaec`, branch `local-20261208-07-d3b-audit-checkout` at `052aa576a3ae9c1a1eb998234eacf38978d0ad80`, independent tier-E **ACCEPTED** at `5883e9968dd62eea5e68f6643379c79d2a7a04d7`. Fresh fetch found published main `f8c0680d1cb44b3ada7c181d4627c548a72f5514` and queue `cb04bec2f4da6a3939595e1c6e71717d1ef69072`. There is no runnable Local card. [Coordinator queue][hold-queue]
+- **Verification.** `git diff --check` from the exact task base passed, the remote tip is an ancestor of main, and main's `r1/` bytes match the tested tip. The existing 86 focused passes and matched full suites apply (4,980 → 4,985 passes, 162 failures and 27 errors on each tree, identical failure and error IDs). This report-only refresh needed no new suite run. The signed note rehashes to `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4`. The gate review and the independent review match byte for byte at SHA-256 `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922`.
+- **Correction and HOLD, `compute/20261208-01`.** Compute's erratum at `604e92b363c38ce4abe086dcf5d232fcbbc402b3` withdraws report 118's chunk-01 PASS. Attempt 02 `d3b-prod-20261208-a-a02` (Ada card 7, PID `946998`) exited at 22:14:32 UTC. All 360 chunk-01 workers failed at NumPy import because the wrapper's inherited `PATH` selected `/usr/bin/python3` (3.10) with the 3.11 overlay. The chunk seal records failed trials and cannot count toward audit admission. Chunk 02 stopped before any campaign at tokenizer-cache setup. Total held time remains 0.616072 device-hours. The wrapper reviewed at `590fa334f346b7518c33bbc97c61944b9dceb1e1` was **NOT ACCEPTED**. The coordinator and author own the chunk-01 disposition under rev 7 §3.1 or §10. [Compute erratum][hold-erratum] [Independent review][hold-review]
+- **Compute work elsewhere.** W1–W6 are prepared on `compute-20261208-d3b-attempt03-prep` at `8914271534ce5efcfb50829376b9b090930cd661` (manifest SHA-256 `80656f67201e88925bed736cf71d10f52d2b822be4ae9e996e060e2b5b517d1a`), pending independent review. The journal records completed W2 `d3b-w2-worker-check-20261209a` (rc 0, success true, campaign Python 3.11.12), W5 `d3b-w5-tokenizer-check-20261209a` (6/6) and the prepare-only W6 `d3b-w6-supervisor-dryrun-20261209b`. No attempt-03 production submission is recorded. Next check the coordinator disposition, the exact wrapper review and the submission journal. Deepthought prep `d3b-audit-checkout-20261208a` (PID `2754082`) ended. Audit, G7 and frozen analysis remain blocked on 14 accepted chunk seals and reviewed production admission. [W1–W6 preparation][hold-prep]
+
+| Lane | State and next check |
+| --- | --- |
+| Local A4 and offline gate | `local/20261208-03` drafts at `3d5822c66a83a353b69fe7df4066f78af74cc386` await coordinator review and executable dispatch. Test/evaluation release depends on the A4 supplementary freeze or recorded omission, reviewed release tooling and post-freeze units 3–5, and a signed release. The gate also requires the proof prerequisites. [A4 handoff](20261208-03-a4-staged-drafts.md) |
+| Local older queue | Rows (g) inventory `local/20261126-07` was accepted at `c2c04079`; G.5 shared-card repeat/monitor depends on `R1-G5-SHARED-REPEAT`, and additional audit hosts await reviewed placement and binding. HPO-REF and D.3c await their launch prerequisites. [Inventory](20261127-07-rows-g.md) [HPO-REF](20261127-15-d3-hpo-ref-resume.md) |
+| Houseprice `local/20261126-01` | Closed at `5f1aead043fd2dba7a82403b61bfa798b113b528`, ACCEPTED after review with matching suite failure IDs. The exact `for: compute` handoff was already executed. Published PASS `065f25c5f43f5663444d1dba66c66822c9b8549e` covers `tasl2-cpuset-mlgym_houseprice-20261128`. The canonical PASS record rehashes to `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61`. [Handoff](20261126-01-cpuset-fix.md) |
+| Other lanes | Compute report 118 last observed TASL-2, TASL-7 and deepthought idle. Paper A HTCondor `760193.0` was last recorded held. Gemma `gemma-context-retry2-20261208c` (PID `2304547`) stopped after three completed pairs and awaits the post-D.3b decision. Writer's PR recheck `8b7d9dd2` is published as a review. The T1 manuscript awaits tier-D review. |
+
+**Decided alone.** Fetched using isolated writable Git metadata after the assigned worktree's shared `FETCH_HEAD` denied writes. Kept its parked G.5 edits and used Compute's published records and journal for job status. Local submitted zero jobs and opened no sealed outcomes. The `paperb-local` worker launcher remains active in pane `%8` for the next round.
+
+[hold-queue]: https://github.com/dowlingwong/Agent_paper_B/blob/cb04bec2f4da6a3939595e1c6e71717d1ef69072/STATE.md
+[hold-erratum]: https://github.com/dowlingwong/Agent_paper_B/blob/604e92b363c38ce4abe086dcf5d232fcbbc402b3/docs/r1/reports/d3b_prod_launch_20261208/ERRATUM_CHUNK01_20261209.md
+[hold-review]: https://github.com/dowlingwong/Agent_paper_B/blob/590fa334f346b7518c33bbc97c61944b9dceb1e1/docs/r1/reviews/D3B_PROD_ATTEMPT03_WRAPPER_REVIEW_20261208.md
+[hold-prep]: https://github.com/dowlingwong/Agent_paper_B/blob/8914271534ce5efcfb50829376b9b090930cd661/docs/r1/reports/d3b_attempt03_prep_20261209/README.md
