@@ -116,12 +116,17 @@ CUDA_VISIBLE_DEVICES="$GPU_UUID" "$PY" -IB "$ENTRY" predict --arm "$ARM" --attem
   --dev-prompts-sha256 "$DEV_PROMPTS_SHA256"
 ```
 
-Record the maximum of the four observed maximum bin errors and the four projection
-and receipt digests. Preserve a protocol STOP if a max exceeds 0.001. The draft
-awaits the measured maximum, receipt manifest digest and a positive tolerance
-margin before author signature. Choose a tolerance strictly above the maximum
-within the 0.001 ceiling. State the difference between the tolerance and the
-measured maximum in the note. A result at or above the ceiling requires a
+Publish a single measurement manifest for the four full arms. Each entry binds the
+arm, the projection digest printed by preparation (`dev_prompts_sha256`), the
+SHA-256 of that arm's measurement `complete.json`, `dev_prompt_sha256`,
+`n_compared`, `max_abs_error`, and the card UUID and held device-hours from the
+measurement. Check every entry against its source receipt and bind the SHA-256
+of the manifest's exact bytes in the note.
+
+Let `measured_max` be the largest of the four measured `max_abs_error` values.
+Use `min(0.001, max(10 * measured_max, 0.0001))` as the signed tolerance and
+record the margin `tolerance - measured_max`. A measurement above 0.001 is a
+protocol STOP. A result at the ceiling gives zero margin and requires a
 disposition before signature.
 
 ## Handoff after publication
@@ -163,6 +168,14 @@ Publish aggregate counts, GPU-hours, job IDs and digests only. Stage the private
 predictions, Qwen logits, pins and PRE-SELECT records under the arms-frozen artifact
 root. The predict-only run directory is a sibling of the existing phase-2 output tree.
 Use the exact arm identifiers, including colons in fold names.
+
+Before assembling the freeze, rehash the measurement manifest against the signed
+note. For each of the four full arms compare the manifest's `dev_prompt_sha256`
+with `dev_replay.dev_prompt_sha256` in the matching sealed production
+`complete.json`. Require equality and record both digests, the production receipt
+digest and a PASS verdict per arm in the freeze evidence. A missing digest or
+mismatch stops assembly. The four signed probability replay checks also must
+pass.
 
 The coordinator assembles and independently checks the full freeze. Test and evaluation
 release still require their own signed decision binding that freeze. D.3b needs its

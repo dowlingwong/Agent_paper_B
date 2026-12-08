@@ -15,8 +15,9 @@ memory floor and visible UUID. An admission refusal leaves the attempt unused.
 An admitted attempt stops on missing coverage, any artifact or inference-code mismatch,
 an invalid vector, dev replay error over 0.001 in any of the four full arms, or card
 loss. Use batches of 16 and the original phase-2 proposal order for the development
-comparison. The signed tolerance must exceed the development measurement and be at
-most 0.001. One fresh attempt per arm may follow a recorded infrastructure STOP with
+comparison. Set the signed tolerance to `min(0.001, max(10 * measured_max, 0.0001))`,
+where `measured_max` is the maximum across the four development replays. Require
+a positive margin before signature. One fresh attempt per arm may follow a recorded infrastructure STOP with
 verified card loss. Preserve both attempts and reconcile the job ID and receipt before repeating.
 If the prior outcome is ambiguous, stop for disposition.
 
@@ -34,13 +35,21 @@ code_commit: <reviewed executable commit on main>
 inputs_manifest_sha256: 42b606768ab3ca975be4f0480760fd08db86ff669d1d70b7e32e86bc32762db8
 scope: gate-source proposal features only; freeze before test label release
 reporting_threshold_held_device_hours: 12
-dev_replay_tolerance: <after the four-arm development measurement>
+dev_replay_measured_max: <after the four-arm development measurement>
+dev_replay_measurement_manifest_sha256: <exact manifest bytes>
+dev_replay_tolerance: <formula result>
+dev_replay_tolerance_margin: <tolerance minus measured maximum>
 signed_by: <pending author>
 ```
 
-The coordinator fills the reviewed executable commit, four-arm measured maximum
-`<pending>`, measurement manifest SHA-256 `<pending>`, and positive tolerance margin
-`<pending>`, then presents the exact note for the author's decision. After signature, publish the note at the path below and append
+The coordinator fills the reviewed executable commit and the four development replay
+fields before presenting the exact note for the author's decision. The measurement
+manifest includes each full arm's projection digest (`dev_prompts_sha256`), measurement
+receipt SHA-256 and `dev_prompt_sha256`. At freeze assembly, record equality between
+that prompt digest and the same arm's production `dev_replay.dev_prompt_sha256` for all
+four full arms. A missing digest or mismatch stops assembly.
+
+After signature, publish the note at the path below and append
 the decision under a dated author heading in PLAN §10. Use the SHA-256 of the published
 signed note. Run `authorize` from the exact code checkout before any proposal feature
 read for this inference stage.
