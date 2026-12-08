@@ -146,3 +146,9 @@ scope, 13 arms, tolerance 0.0001, threshold 12, stop/retry rules unchanged. Publ
 the Ada torch venv.
 - Recommended — Proposed reply (NOT yet given by the author): `签 A5 预测 -b：按修复审阅重签（code eba246c2，其余与 -a 相同）+ 推 main`
 - **Closed 8 Dec 14:25** — author: "签 A5 预测 -b：按修复审阅重签（code eba246c2，其余与 -a 相同）+ 推 main" → R1-P4-PHASE2-A5-PREDICT-ONLY-B, note 2a7de336, main 44880c72.
+
+### Arms-frozen record confirmation (8 Dec; D.3b critical path)
+Record on main `0549c2f8`: `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md` sha256 `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178`
+(A3 + full A5 family; A4 staged). Run II (deepthought) strict + A5 supplementary checks PASS; independent check
+`ARMS_FROZEN_RECORD_INDEPENDENT_CHECK_20261208.md` ACCEPTED WITH MINORS (record reproduced byte-identically).
+- Recommended — Proposed reply (NOT yet given by the author): `按 R1-A4-STAGED-FREEZE 确认冻结 A3 与完整 A5 族（不含 A4）：记录 docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md（sha256 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178），检查器提交 0d15df339bccee37fb7d8f622904d4ee022ca755（arms_freeze.py 2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd），冻结修正案 ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51，A5 -b 恢复清单 01943d4a21eb9cd82ef63c5421447b5b5736e51f02fdace7fbfc1e71c9d605a4 @ 9a56fd6a9afcf53ca7c3493d21044c026fcd1cca，预测代码/输入 eba246c2a8788a862f0577f4c9b5ad0622fac1a3 / 1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f，A3 entries 8c2ca995395c97935669f1faff896ceff9f6447c906551c5b54a885ff55e9eed，常量拟合器 ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef，主机检查 strict-check f2db8f6d9fe8982a8219d5a5ecc79ce30046599764c92cc292547117806c89aa、A5 补充检查 57ea81eba7c2912d0cc1a8f80b5d9f5a9cc51077d822ab629a84566f81193857（校验和 46d61eac064c4ab1aabcbc3a6e5897021e07357eac2ea604884fa972e2827e8b）、postfreeze-check 317dbe51d173eb20225ea7a7d4dc6872109c19269735c7f7cda075ed2b1696e4；测试/评估发布与 D.3b 启动各需单独授权`
