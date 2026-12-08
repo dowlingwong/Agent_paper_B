@@ -13,8 +13,11 @@ first forward. Each pinned config must be observed in a forward.
 
 **Tests and review.** 39 targeted tests passed in the torch-enabled
 local environment. They cover GPU isolation, environment and `-IB`
-refusals, sealed dev logits and exact config matching. Full-suite
-base/candidate comparison is in progress. Previous verdict ACCEPTED WITH
+refusals, sealed dev logits and exact config matching. Full suite
+`python -m pytest -q -p no:cacheprovider -rfE r1/tests` passed the
+base/candidate comparison: 5,200 → 5,239 passed with the same 164 failures
+and 3 errors (167 matching IDs), 166 skips both. The sorted failure/error
+ID SHA-256 is `9103d691ea7f4e45863086ff587587da17b8a547539e56783af83fe41604e378`. Previous verdict ACCEPTED WITH
 MINORS at `ff69458c` covers the original probe. The new tip awaits the
 coordinator's independent tier-E recheck. [Previous review][review]
 
@@ -42,7 +45,6 @@ original comparator reproduces under an admitted procedure.
 with no chosen config map. This follows the observed divergence and
 keeps the production prediction path and comparator bytes intact.
 Probe SHA-256 `23521bbafc7820d8417895733ce978c7ca0361612da1df2ee9d6bcefad9989d6`.
-Update the full-suite counts on this branch after the suite.
 
 [tip]: https://github.com/dowlingwong/Agent_paper_B/commit/3cfe36a57aa11cd9c50b5ca04f2eb4ee5e61b328
 [review]: https://github.com/dowlingwong/Agent_paper_B/commit/ff69458c9e8c4ba884ba29129329a67ced8fe343
