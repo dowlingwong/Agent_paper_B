@@ -429,11 +429,13 @@ def test_kernel_sources_bind_full_arms_and_fold_bases():
 
     inputs = json.loads((pred.ROOT / pred.INPUTS).read_bytes())
     assert inputs["kernel_settings"].keys() == pred.FULL
-    _, settings, identity, source = pred.kernel_settings(inputs, "A5")
-    assert identity["reference_logits_sha256"].startswith("10251774")
-    assert len(settings["full"]) == len(settings["tail"]) == 6
-    assert settings["full"] != settings["tail"]
-    assert source["arm"] == "kev-4b"
+    for base, arm in kernels.SOURCE_BY_BASE.items():
+        _, settings, identity, source = pred.kernel_settings(inputs, arm)
+        assert identity["reference_logits_sha256"] == inputs["kernel_reference_logits"][arm]
+        assert len(settings["full"]) == len(settings["tail"]) == 6
+        assert source["arm"] == base
+        if arm == "A5":
+            assert settings["full"] != settings["tail"]
     for arm, entry in inputs["arms"].items():
         pin = json.loads((pred.ROOT / entry["pin"]["path"]).read_bytes())
         source_arm = kernels.SOURCE_BY_BASE[pin["arm"]]

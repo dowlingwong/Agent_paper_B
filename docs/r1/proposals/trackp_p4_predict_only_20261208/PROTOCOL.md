@@ -88,32 +88,30 @@ approved note and issues the Compute card.
 
 ## Development replay measurement before signature
 
-### Capture the remaining kernel settings
+### Kernel settings provenance
 
-The primary Kev-4B uses the published L1 match (`8c982ea8…`), independently
-of the three remaining full arms. The input manifest binds the four selected
-raw development-logit digests from the original phase-2 grid seal. The three
-other full arms must each capture their observed FLA settings using the same
-staged development projection as the earlier unpinned pass. Capture compares
-all raw rows bit-for-bit and checks calibrated probability equality before it
-writes `kernel-settings.json`. It records the exact module-qualified names and
-Triton launch parameters for full batches (16 rows) and tail batches (1–15).
-A config conflict within either batch class or a failed comparison stops that
-capture. Route the three records and their hashes back to Local under
-`local/20261208-01` for independent review and binding into `INPUTS.json`.
+The primary Kev-4B uses the published L1 match (`8c982ea8…`). The other
+three full arms use byte-for-byte copies of their `kernel-settings.json` files
+from [Compute report 90][captures]. Each capture reproduced all 371 sealed
+development logit rows bit for bit and matched the calibrated probabilities
+with zero error. Each record binds the exact module-qualified names and Triton
+launch parameters for the full and tail assignments, its checkpoint and
+temperature, the dev-prompt digest and the sealed reference digests.
+`INPUTS.json` binds all four settings files and all four selected raw
+development-logit digests from the original phase-2 grid seal.
 
-After coordinator admission, use the commands below for each of
-`A5-kev-0.8b`, `A5-qwen3.5-0.8b-base` and `A5-qwen3.5-4b-base`, adding
-`--capture-kernel-pins` to the `predict` command. Use an otherwise idle Ada
-card. Capture attempts and their trace, lease and completion receipts live
-under `trackp-p4-p2-a5-dev-replay-20261208-kernel-capture`. Reconcile that run
-ID, the arm and attempt on the host before submission. No test feature path is
-accepted in this mode.
+The capture run `trackp-p4-p2-a5-dev-replay-20261208-kernel-capture` is complete.
+Its trace, lease and completion receipts remain with that run. Use the pinned
+measurement below for the next three arms.
 
 ### Measure all four arms with the reviewed settings
 
-After independent acceptance of all four records and Compute dispatch, run the four full arms as a
-development engineering check on Ada. The published phase-2 note and release pins
+After independent acceptance of the settings and Compute dispatch, measure the
+three newly bound full arms as a development engineering check on Ada. The
+completed, zero-autotune Kev-4B receipt in [Compute report 90][captures] remains
+eligible for the four-arm measurement manifest because its settings binding and
+dev inference are unchanged. Record the original commit and inputs digest for
+that receipt and the new ones for the three new measurements. The published phase-2 note and release pins
 supply the provenance of the existing train/dev SFT artefacts. This check is outside
 the signed evidence grid and issues no gate forecast. The coordinator's Compute card
 must bind the reviewed executable, scope and admission before either command.
@@ -126,7 +124,8 @@ source is the selected train/dev artefact. The ensuing inference mode reads only
 this digest-bound dev-only projection and the corresponding hash-pinned calibrated
 development probabilities. The CLI refuses a replay root in this mode. It never
 reads either combined feature table, any test-campaign ledger, or the source SFT
-rows file. It writes its private receipts under `trackp-p4-p2-a5-dev-replay-20261208-pinned`,
+rows file. Reconcile this run ID and each arm's attempt directory and job journal
+before submission. It writes its private receipts under `trackp-p4-p2-a5-dev-replay-20261208-pinned`,
 separate from the production prediction root. Publish only aggregate errors,
 counts and receipt digests.
 
@@ -144,7 +143,8 @@ CUDA_VISIBLE_DEVICES="$GPU_UUID" "$PY" -IB "$ENTRY" predict --arm "$ARM" --attem
 
 Publish a single measurement manifest for the four full arms. Each entry binds the
 arm, the projection digest printed by preparation (`dev_prompts_sha256`), the
-SHA-256 of that arm's measurement `complete.json`, `dev_prompt_sha256`,
+SHA-256 of that arm's measurement `complete.json`, its executable commit
+and inputs SHA-256, `dev_prompt_sha256`,
 `n_compared`, `max_abs_error`, the recorded settings digest and zero autotune
 lines, and the card UUID and held device-hours from the
 measurement. Check every entry against its source receipt and bind the SHA-256
@@ -196,7 +196,15 @@ base before a batch forward. The two Kev-0.8B LONO arms (breast_w and sonar)
 use the Kev-0.8B settings. The other seven folds use the Kev-4B settings.
 Each fold retains its own selected checkpoint and temperature. An unknown
 Triton autotuner, a changed config, or any autotune log line causes a STOP.
-Receipts bind source, assignments, actually observed settings and trace digest.
+After scoring and before writing predictions, check the process against all
+cards and require its only CUDA context to be on the leased GPU. Receipts bind
+the source, assignments, observed settings, trace digest and PID/GPU UUID.
+
+The reproduction evidence covers the measured development shapes, including
+`B=16, NB=7` for the Kev-4B full batches and `B=3, NB=2` for its tail.
+Test-row and fold forecasts are outputs of the pinned configs. The phase-2
+reproduction claim applies only to the four measured full-arm dev projections.
+Record this scope in the arms-frozen record.
 
 Verify the 13 matching completion receipts, the four dev replay checks and the two
 Qwen bin-token digests. Rehash and seal the private output tree on the data host.
@@ -216,6 +224,8 @@ pass.
 The coordinator assembles and independently checks the full freeze. Test and evaluation
 release still require their own signed decision binding that freeze. D.3b needs its
 separate smoke and launch decision.
+
+[captures]: https://github.com/dowlingwong/Agent_paper_B/blob/b6756738f83b17d48e83bada7322ae163e2b6bf0/docs/r1/reports/a5_pinned_dev_20261208/RECORD.md
 
 [runbook]: ../../runbooks/DEEPTHOUGHT_T0_ARMS_RUNBOOK_20261123.md#ii1-preconditions-any-failure-is-a-stop
 [pins]: ../../reports/trackp_p4_arm_pins_20261207/ARMS_FREEZE_DRAFT.md
