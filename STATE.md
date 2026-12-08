@@ -799,3 +799,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **00:00 (9 Dec):** attempt-01 review: classification confirmed (§3.1 infrastructure/admission failure; attempt 02 continues unchanged); record fixes R1–R5 carded (held-time accounting +0.0203 h for a01; missing logs; a01 driver bytes; read-only a01 root + wrapper defaults; preflight STOP disclosures).
 
 **00:25 (9 Dec):** Writer card updated: recheck of author PR #1 at 095c9cf1 (review only). D.3b attempt 02 running; Compute mid-round (no new report since 117).
+
+**00:05 (9 Dec):** D.3b chunk 01 A3/digits_mlp PASS (18/18; 0.557 h; 372 calls; tokens positive). Chunk 02 A5/digits_mlp STOP before any campaign: inherited HF_HOME (another user's cache path) lacked the tokenizer snapshots. Attempt-03 wrapper (HF_HOME = P.4 assets cache; fresh paths; refuses sealed roots) prepared, not run → Claude classification + wrapper review routed (incl. sweep for other inherited cache env). Held total 0.616 h. R1–R5 delivered (4a7f0ef1). Audit checkout pre-staged on deepthought. Writer recheck of author PRs delivered (8b7d9dd2).
