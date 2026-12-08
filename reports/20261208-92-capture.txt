@@ -1,0 +1,115 @@
+# Round 92 host/pool capture
+utc=2026-12-08T06:45:54Z
+
+== git
+0c2bd90fb4d98d80ab97c7fea362bb3da8ec54b3
+6c11a03a981904add18f3366cceec95696de1585
+4b9decefbe8188e314f3493b21da646308e6c9c6
+2e86a70b490574262aa1e540a72e42d1104cbbd0
+
+== journal summary
+round 06d22cb74b5348028cfe919afe64ed7d phase work time 2026-12-08T06:40:57+00:00
+events 261 Counter({'submitted': 247, 'present': 9, 'absent': 5})
+last {"task": "compute/20261208-01", "host": "Ada", "kind": "tmux", "key": "d3b-a5-four-arm-20261208a", "remote_id": "tmux:d3b-a5-four-arm-20261208a pane_pid 192764; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a; code 12789891; card 0 GPU-9be33fd1", "status": "submitted", "time": "2026-12-08T06:04:31+00:00"}
+== ada_server utc=2026-12-08T06:45:54Z
+ucrtasl
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %
+--apps--
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+--df--
+/dev/sda1       7.0T  4.3T  2.3T  66% /data1
+
+== tasl2 utc=2026-12-08T06:45:58Z
+TASL-2
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+ 22:46:44 up 22 days,  9:55,  1 user,  load average: 0.09, 0.19, 0.24
+no server running on /tmp/tmux-1008/default
+
+== tasl7 utc=2026-12-08T06:46:01Z
+TASL-7
+NVIDIA GeForce RTX 4090, 9257 MiB, 100 %
+1682810, 9206 MiB
+ 22:46:04 up 22:01,  0 users,  load average: 1.32, 1.58, 1.15
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+
+== deepthought utc=2026-12-08T06:46:07Z
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+ 07:46:10 up 111 days,  1:05,  1 user,  load average: 1.01, 1.06, 1.09
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         396           3          76         465
+work:/work_storage/work                                             1.2T  385G  785G  33% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  335T  75% /ceph
+--condor_q dwong--
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+--gpu slots--
+Name                                           ST User                 GPUs GPU-Memory GPU-Name                  
+
+slot1@deepthought.etp.kit.edu                  Ui _                       2 11.9 GB    NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu                 Ui _                       1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat   Ui _                       0 139.8 GB   NVIDIA H200               
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Cr mmartini@etp.kit.edu    2 139.8 GB   NVIDIA H200               
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Cr mmartini@etp.kit.edu    2 139.8 GB   NVIDIA H200               
+
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Idle     0     0         3       0          0       0      0        0      0
+      Retiring     0     0         0       2          0       0      0        0      0
+
+         Total     0     0         3       2          0       0      0        0      0
+
+
+== deepthought2 utc=2026-12-08T06:46:10Z
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+NVIDIA L40S, 0 MiB, 0 %
+NVIDIA L40S, 13607 MiB, 0 %
+ 07:46:13 up 67 days, 14:50, 17 users,  load average: 7.00, 6.11, 6.14
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+
+== pool start flags utc=2026-12-08T06:46:15Z
+** The server may need to be upgraded. See https://openssh.com/pq.html
+slot1@deepthought.etp.kit.edu Unclaimed Idle false 2
+slot1@deepthought2.etp.kit.edu Unclaimed Idle false 1
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed Retiring false 2
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed Retiring false 2
+
+== A5 pre-signature binding check utc=2026-12-08T06:46:22Z
+-- hashes --
+b780654f529d48491fae8777585b140cfba05464d24d777a2e230afa926023f7  docs/r1/proposals/trackp_p4_predict_only_20261208/dev-replay-measurement.json
+83b105558287733d4ca57c7a9ca2d8e3e39802b081f9af1ff0f5bb4373deecb6  docs/r1/reports/a5_four_arm_pinned_dev_20261208/captures/measurement-manifest.json
+-- Local binding cites Compute manifest and four receipts --
+schema trackp_p4_predict_only_dev_measurement/v1 verdict PASS
+source 63d61341f04db47f3b21f10bbca7a2e284479a60 83b105558287733d4ca57c7a9ca2d8e3e39802b081f9af1ff0f5bb4373deecb6
+A5 complete ed8233df68b7d54a MATCH n 371 max 0.0
+A5-kev-0.8b complete 4d111a4f42a72ed8 MATCH n 371 max 0.0
+A5-qwen3.5-0.8b-base complete 31ed60be2e7321b3 MATCH n 371 max 0.0
+A5-qwen3.5-4b-base complete c3ae9100df43ff72 MATCH n 371 max 0.0
+-- captures/SHA256SUMS --
+./legs/qwen4-pinned/stdout.txt: OK
+./logs/driver.log: OK
+./measurement-manifest.json: OK
+./run_a5_four_arm_20261208a.sh: OK
+./SHA256SUMS.host: OK
+./status.txt: OK
+rc=0
+-- predict-only MANIFEST.sha256 (first lines) --
+preselect/A5@lono-openml_sonar.json: OK
+preselect/A5@lono-tabular_mlp.json: OK
+preselect/A5@loso-MLAgentBench.json: OK
+preselect/A5@loso-MLGym.json: OK
+rc=0
