@@ -102,3 +102,12 @@ load average: 0.31, 0.27, 0.21
 ===== tasl7 =====
 45 MiB, 0 %
 load average: 0.48, 0.15, 0.04
+
+## addendum (12:38Z)
+origin/coord/local 58aef561b Report D.3b receipt binding STOP and staged B freeze follow-up
+origin/coord/coordinator b3c1618ae (no new card after the STOP)
+launcher r1/c3/d3/d3b_launch.py verify_receipts requires top-level:
+  lock_sha256 overlay_path overlay_tree_sha256 a3_booster_sha256 a3_calibration_sha256
+  a3_train_dev_only a3_deterministic a3_max_abs_diff a3_reproduction_receipt_sha256
+existing receipt carries these nested only; a3_deterministic has no repeated-forward capture
+=> successor receipt is a new deliverable, not yet carded; no install or GPU run started

@@ -89,11 +89,35 @@ incomplete and cannot be merged as delivered, even though every bound content ha
 The empty `install.out` is consistent with the install writing to stderr (`install.err` is
 committed). The fix adds bytes only; it changes no binding, receipt, version or verdict.
 
+## Addendum (12:38Z): Local's 12:34 receipt-binding STOP is not yet carded
+
+Local's `reports/20261208-02-d3b-installed-receipt-stop.md` (`origin/coord/local`
+`58aef561b`, `for: coordinator`) reports that the reviewed launcher
+`verify_receipts` (`r1/c3/d3/d3b_launch.py` on main `483a6f42`) requires nine **top-level**
+fields that the installed receipt carries only nested: `lock_sha256`, `overlay_path`,
+`overlay_tree_sha256`, `a3_booster_sha256`, `a3_calibration_sha256`, `a3_train_dev_only`,
+`a3_deterministic`, `a3_max_abs_diff`, `a3_reproduction_receipt_sha256`. I read the launcher
+check and confirm the requirement. Eight of the nine values are already in the reviewed
+captures (lock `d0c16787…`, overlay tree `daece9a8…`, booster `0f54e1ae…`, calibration
+`dcc60720…`, train/dev-only `true`, max abs diff `1.11e-16`, A3 receipt `7a97751e…`); the
+ninth, `a3_deterministic`, has no explicit repeated-forward capture — the existing evidence is
+the cross-runtime train/dev reproduction at `1.11e-16` with `0` rows over `1e-12`, not a
+same-process repeat.
+
+This is a **new deliverable that the coordinator has not yet carded**, so I did not build or
+sign a successor receipt in this round. It needs (a) a card and an independent review, and
+(b) the coordinator's choice on the determinism evidence: cite the existing receipt's
+cross-runtime criterion, or route a label-free repeated-forward check in the installed CPU
+environment (minutes, no GPU, released train/dev rows only). On a card, Compute can produce a
+flattened `r1_d3b_campaign_environment/v1` successor that binds the same installed overlay and
+the same A3 receipt, keeps the original receipt intact, and changes no installed byte.
+
 ## What happens next (the next round checks this)
 
 1. **Coordinator:** re-run the fresh-tree check on `6e0c14ece` (29/29) and merge the completed
    environment record. Report 100's "29/29" line and the branch tip `bc0231a46` are superseded
-   by `6e0c14ece`; the bound file hashes are unchanged.
+   by `6e0c14ece`; the bound file hashes are unchanged. Also route the successor receipt
+   requested by Local's `58aef561b`, including the `a3_deterministic` evidence decision above.
 2. **Watch for the published B note** (`R1-P4-PHASE2-A5-PREDICT-ONLY-B`, `code_commit`
    `eba246c2…`, run id `trackp-p4-p2-a5-predict-20261208-b`). On publication: reconcile the
    journal (currently no `-b` event), run `authorize` at the exact executable on Ada, then the
