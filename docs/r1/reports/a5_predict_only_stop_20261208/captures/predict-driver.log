@@ -1,0 +1,23 @@
+A5PREDICT_START 2026-12-08T10:45:22Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_dev_replay_20261208/predict-20261208a
+PREFLIGHT card0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be mem_used_mib=5 apps=0
+PREFLIGHT card1 uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f mem_used_mib=5 apps=0
+PREFLIGHT card2 uuid=GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154 mem_used_mib=5 apps=0
+PREFLIGHT card3 uuid=GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94 mem_used_mib=5 apps=0
+PREFLIGHT_OK 2026-12-08T10:45:23Z
+AUTHORIZE_RC=0
+STEP_PRECHECK card=0 arm=A5 mem_used_mib=5 apps=0 2026-12-08T10:45:25Z
+STEP_START card=0 arm=A5 2026-12-08T10:45:25Z
+STEP_PRECHECK card=1 arm=A5-kev-0.8b mem_used_mib=5 apps=0 2026-12-08T10:45:27Z
+STEP_START card=1 arm=A5-kev-0.8b 2026-12-08T10:45:27Z
+STEP_PRECHECK card=2 arm=A5-qwen3.5-0.8b-base mem_used_mib=5 apps=0 2026-12-08T10:45:29Z
+STEP_START card=2 arm=A5-qwen3.5-0.8b-base 2026-12-08T10:45:29Z
+STEP_PRECHECK card=3 arm=A5-qwen3.5-4b-base mem_used_mib=5 apps=0 2026-12-08T10:45:31Z
+STEP_START card=3 arm=A5-qwen3.5-4b-base 2026-12-08T10:45:31Z
+STEP_END card=1 arm=A5-kev-0.8b rc=2 gpu_seen=1 foreign_uuid=none out_sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 err_sha=ac2f3f521e7433cd9fcf905161739b5f118d7a23f75b81defb8465de31b5e403 2026-12-08T10:49:43Z
+LANE_STOP card=1 arm=A5-kev-0.8b rc=2 2026-12-08T10:49:43Z
+STEP_END card=2 arm=A5-qwen3.5-0.8b-base rc=2 gpu_seen=1 foreign_uuid=none out_sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 err_sha=b077e367912afbd9acaffa0b3bf46cd473701d76c79f3357a0a96d317336bda6 2026-12-08T10:49:47Z
+LANE_STOP card=2 arm=A5-qwen3.5-0.8b-base rc=2 2026-12-08T10:49:47Z
+STEP_END card=3 arm=A5-qwen3.5-4b-base rc=2 gpu_seen=1 foreign_uuid=none out_sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 err_sha=8e8c7ed2700db84ccf90846ae478651a914d706a50cf043e4bbb803702ef9d06 2026-12-08T10:59:17Z
+LANE_STOP card=3 arm=A5-qwen3.5-4b-base rc=2 2026-12-08T10:59:17Z
+STEP_END card=0 arm=A5 rc=2 gpu_seen=1 foreign_uuid=none out_sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 err_sha=1b9e92e2f0e1d0df9eeb6e94737f309e7ae52a34f92a5c4c5eeff628e1f3156c 2026-12-08T10:59:21Z
+LANE_STOP card=0 arm=A5 rc=2 2026-12-08T10:59:21Z

@@ -1,0 +1,110 @@
+def execute(args, authority: dict, inputs: dict) -> dict:
+    from r1.scripts.htcondor.trackp_p4 import p4_a5_replay_probe as probe, p4_predict_kernels as kernels
+    from r1.c3.train import run, serialize
+    from r1.scripts import trackp
+
+    arm = args.arm
+    measure = args.dev_replay_only
+    capture = args.capture_kernel_pins
+    kernels.check_environment()
+    pin, assign = load_arm(inputs, arm)
+    source_arm = kernels.SOURCE_BY_BASE[pin["arm"]]
+    if capture:
+        settings = None
+    else:
+        source, settings, identity, source_pin = kernel_settings(inputs, source_arm)
+        if (arm in FULL and source_arm != arm) or any(
+            pin[key] != source_pin[key] for key in ("arm", "head_form", "staged_weights_sha256", "host_config_sha256")
+        ):
+            raise PredictStop("model or host differs from the reviewed kernel settings source")
+    entry = inputs["arms"][arm]
+    assets, harness = safe_path(args.assets), safe_path(args.harness)
+    if os.environ.get("AR_HARNESS_ROOT") != str(harness):
+        raise PredictStop("AR_HARNESS_ROOT must name the reviewed harness checkout")
+    offline = {"HF_HOME": str(assets / "hf"), "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+    if any(os.environ.get(key) != value for key, value in offline.items()):
+        raise PredictStop("use the staged tokenizer cache with offline Hugging Face access")
+    uuid = os.environ.get("CUDA_VISIBLE_DEVICES", "")
+    if not run.GPU_UUID.fullmatch(uuid):
+        raise PredictStop("set CUDA_VISIBLE_DEVICES to one Ada GPU UUID before starting Python")
+    checked(ROOT / P4.HOST_CONFIG, pin["host_config_sha256"])
+    config, runtime = P4.assets_and_runtime(SimpleNamespace(caller=ROOT, assets=assets, harness=harness),
+                                           {"host_config_sha256": pin["host_config_sha256"]})
+    checkpoint, temperature = verify_pin(ROOT, PHASE2_ROOT, pin, config, assets)
+    if arm in QWEN_ARMS:
+        implementation = inputs["secondary_qwen_bin_tokens"]["implementation"]
+        checked(relative(ROOT, implementation["path"]), implementation["sha256"])
+
+    if measure:
+        prompts, rows, ids = load_dev_prompts(dev_projection_path(arm), args.dev_prompts_sha256, pin, assign)
+        dev_reference = read_dev_reference(pin, ids)
+        if dev_reference[0].keys() != ids:
+            raise PredictStop("staged development projection and phase-2 calibration cover different rows")
+        prompt_pins = {"dev_prompts_sha256": args.dev_prompts_sha256}
+    else:
+        replay_root = safe_path(args.replay_root)
+        if P4.git(replay_root, "rev-parse", "HEAD").decode().strip() != P4.CALLER:
+            raise PredictStop("sweep-2 replay requires the original phase-2 caller checkout")
+        source = inputs["tables"]["sweep2"]
+        t0, _ = table("sweep2", source)
+        t1, build = table("g5", inputs["tables"]["g5"])
+        rows = arm_rows(t0, t1, arm, assign, entry["n_predictions"])
+        dev_reference = (read_dev_reference(pin, {row["proposal_id"] for row in rows
+                                                 if B._instance(row, assign)[1] == "dev"})
+                         if arm in FULL else None)
+        dev_ids = set(dev_reference[0]) if dev_reference else set()
+        prompts, prompt_pins = prompts_for(rows, t0, t1, build, source, replay_root,
+                                         serialize.pool_tokenizers(local_files_only=True), dev_ids)
+
+    dev_ids = set(dev_reference[0]) if dev_reference else set()
+    dev_prompt_sha = (sha(json_bytes({pid: SD.prompt_to_dict(prompts[pid]) for pid in sorted(dev_ids)}))
+                      if dev_reference else None)
+    if not capture and dev_reference and identity["dev_prompt_sha256"] != dev_prompt_sha:
+        raise PredictStop("dev prompts differ from the kernel settings source")
+    if measure:
+        seal = checked(ROOT / probe.SEAL, probe.SEAL_SHA256)
+        raw_reference, logits_sha = probe.sealed_logits(pin, seal, phase2_root=PHASE2_ROOT,
+                                                       expected=inputs["kernel_reference_logits"][arm])
+    run_id = (KERNEL_CAPTURE_RUN if capture else PINNED_DEV_RUN) if measure else RUN_ID
+    authority = {**authority, "run_id": run_id}
+    tolerance = DEV_REPLAY_ATOL if measure else authority["dev_replay_tolerance"]
+    with prediction_lease(config, uuid, arm, args.attempt, authority, run_id=run_id) as (out, lease):
+        args_model = SimpleNamespace(base=pin["arm"], tiny=False, head_form=pin["head_form"])
+        model, _, _, _ = trackp._build(args_model, config)
+        model.load(checkpoint)
+        from triton.runtime.autotuner import Autotuner, Heuristics
+
+        batches = kernels.KernelBatches(Autotuner, Heuristics, settings)
+        trace_path = out / "autotune.stdout"
+        with trace_path.open("x", encoding="utf-8") as trace, redirect_stdout(trace):
+            ordered, logits, native = score_in_order(model, prompts, dev_ids, arm in QWEN_ARMS, batches.batch)
+        trace_result = kernels.check_trace(trace_path, capture=capture)
+        trace_result["gpu_isolation"] = probe.gpu_check(uuid)
+        result = predictions(rows, ordered, logits, temperature)
+        replay = (compare_dev_replay(result["predictions"], *dev_reference, tolerance, measure=measure)
+                  if dev_reference else None)
+        extra = {"kernel_replay": {"source_arm": source_arm, "observed": batches.observed, **trace_result}}
+        if measure:
+            metrics = probe.summarize_logits(logits, raw_reference, len(dev_ids))
+            extra["kernel_replay"].update(reference_logits_sha256=logits_sha, **metrics)
+        if capture:
+            if (metrics["bit_identical_rows"] != len(dev_ids) or replay["max_abs_error"] != 0
+                    or not all(batches.observed.values())):
+                raise PredictStop("kernel capture did not reproduce all sealed dev logits across full and tail batches")
+            kernel_record = {"schema": kernels.SCHEMA, "binding": kernels.binding(pin, logits_sha, dev_prompt_sha,
+                                                                                   dev_reference[1]),
+                             "n_rows": len(dev_ids), "bit_identical_rows": metrics["bit_identical_rows"],
+                             "settings": batches.observed, **trace_result}
+            raw = json_bytes(kernel_record)
+            (out / "kernel-settings.json").write_bytes(raw)
+            extra["kernel_replay"]["settings_sha256"] = sha(raw)
+        else:
+            extra["kernel_replay"].update(settings_sha256=source["sha256"], assignments=settings)
+        if replay is not None:
+            replay["dev_prompt_sha256"] = dev_prompt_sha
+            extra["dev_replay"] = replay
+        if not measure:
+            raw = json_bytes(result)
+            (out / "predictions.json").write_bytes(raw)
+            extra["predictions_sha256"] = sha(raw)
+            if arm in QWEN_ARMS:

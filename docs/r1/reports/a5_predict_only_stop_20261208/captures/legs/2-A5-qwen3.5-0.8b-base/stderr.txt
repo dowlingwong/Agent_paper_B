@@ -1,0 +1,4 @@
+Using Python 3.12.10 environment at: /data1/zli538/paperb_p4_20261127/venv
+2026-12-08T02:46:27 [WARNING] fla.utils._device: Current Triton version 3.2.0 is below the recommended 3.3.0 version. Errors may occur and these issues will not be fixed. Please consider upgrading Triton.
+Loading weights:   0%|          | 0/473 [00:00<?, ?it/s]Loading weights:  31%|███       | 147/473 [00:00<00:00, 1455.75it/s]Loading weights:  64%|██████▎   | 301/473 [00:00<00:00, 1504.60it/s]Loading weights: 100%|██████████| 473/473 [00:00<00:00, 1757.92it/s]
+STOP: 'sha256'

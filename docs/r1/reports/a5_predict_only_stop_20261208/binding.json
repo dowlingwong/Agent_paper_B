@@ -1,0 +1,11 @@
+{
+  "code_commit": "127898913820e203cf84acbc692bcd4817238ba7",
+  "driver_root": "/data1/zli538/paperb_d3b_dev_replay_20261208/predict-20261208a",
+  "inputs_manifest_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f",
+  "main": "483a6f42594af3d638118c2db1be226c933b2cd0",
+  "note": "docs/r1/authorizations/trackp_p4_predict_only_20261208.md",
+  "note_sha256": "52e6362ba674b5ccf101bf48544044dd315682b2c5482d2b245426c3de49d2fc",
+  "run_id": "trackp-p4-p2-a5-predict-20261208-a",
+  "run_root": "/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-a",
+  "task": "compute/20261208-01"
+}

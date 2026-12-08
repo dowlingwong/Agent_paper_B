@@ -1,0 +1,19 @@
+{
+  "code_commit": "127898913820e203cf84acbc692bcd4817238ba7",
+  "finding": "line 703 rebinds source to inputs[\"tables\"][\"sweep2\"]; line 757 reads source[\"sha256\"]; tables.sweep2 has no sha256",
+  "inputs_json_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f",
+  "kernel_settings_keys": [
+    "A5",
+    "A5-kev-0.8b",
+    "A5-qwen3.5-0.8b-base",
+    "A5-qwen3.5-4b-base"
+  ],
+  "p4_predict_only_py_sha256": "99feab6ee636a4f6705cca68ea0860f835fcc5fdea6df99c36d6c73843487798",
+  "tables_sweep2_keys": [
+    "extract",
+    "index",
+    "index_sha256",
+    "table",
+    "table_sha256"
+  ]
+}
