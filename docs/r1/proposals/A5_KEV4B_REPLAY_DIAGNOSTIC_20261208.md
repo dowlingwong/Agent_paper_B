@@ -15,44 +15,38 @@ and the calibrated reference SHA-256 is
 `114ed39eced2d9a907fc330b9e482bec3aa51cc311aa88e545611641ae14a10f`.
 No production scoring path is invoked.
 
-## Compute handoff
+## Engineering follow-up for independent review
 
-Reconcile `d3b-dev-replay-20261208c` (driver PID `3127245`, ended) and
-the D.3b environment/isolation rehearsal job journal before assigning either
-card. Use the reviewed clean diagnostic checkout as `CODE`, with the same
-staged `ASSETS`, `AR_HARNESS_ROOT`, and offline cache. Set a new diagnostic
-leg ID and sibling receipt path for every invocation. Use the existing A5
-projection. The Python process takes the P.4 lease, checks CUDA UUID visibility
-and verifies that its compute PID appears only on that card after the
-forward passes. Preserve each attempt and report its receipt.
+The four legs already dispatched on `64e45a3e` retain their original
+instructions and job IDs. This follow-up adds the allocator pin, private
+autotune trace and an optional config sweep hook. Wait for those four legs
+to finish and for the coordinator to review and admit any follow-up.
 
-```bash
-PY=/data1/zli538/paperb_p4_20261127/venv/bin/python
-ENTRY="$CODE/r1/scripts/htcondor/trackp_p4/p4_a5_replay_probe.py"
-export AR_HARNESS_ROOT HF_HOME="$ASSETS/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-export TRITON_PRINT_AUTOTUNING=1
-C0=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
-C5=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
-DEVP=19deafd5535a5fafd365861ae44a85657c811c0aa746101cece72b66248c4dfc
-common=(--arm A5 --dev-prompts-sha256 "$DEVP" --assets "$ASSETS" --harness "$AR_HARNESS_ROOT")
-CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg fresh --leg-id fresh-a --passes 2
-CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg fresh --leg-id fresh-b
-CUDA_VISIBLE_DEVICES="$C5" "$PY" -IB "$ENTRY" "${common[@]}" --leg fresh --leg-id original-card
-CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg phase2-path --leg-id phase2-path
-```
+For the phase-2-path leg, use
+`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. The fresh leg requires
+that variable to be unset. Each new leg records its allocator environment
+and SHA-256 of `autotune.stdout` in `complete.json`. Python stdout during
+model build and scoring goes to that private attempt file. Capture the
+process stdout and stderr separately as well. Report the chosen configs,
+the hashes, aggregate discrepancies, card and process identities, runtime,
+and the job ID and disposition. Preserve raw logits privately. Before
+comparing across legs, require the same projection, ordered prompt and
+reference digests. The same-process repeat, fresh-process repeat and
+original-card leg provide controls.
 
-Capture the private stdout and stderr separately for each leg to preserve the
-Triton autotuning trace. The receipts report bit-identical rows, per-batch and
-overall maximum logit errors, maximum probability errors, isolation and cost.
-The raw dev logits are saved privately under the isolated diagnostic root.
-Publish aggregate discrepancies, card and process identities, runtime and
-config digests, and job ID and disposition.
+The sweep accepts a JSON map from fully qualified FLA kernel names to their
+complete Triton `Config.all_kwargs()` objects, supplied via
+`--kernel-pins FILE --kernel-pins-sha256 SHA256`. Pin
+`fla.modules.l2norm.l2norm_fwd_kernel`, the K·Kᵀ autotuner and any other
+kernel shown by the measured traces to differ across legs. A pin must match
+exactly one declared config. All requested configs are resolved before any
+are applied. Each selected autotuner gets one config before the first
+forward and the receipt lists the map and its digest. Unpinned legs use
+the existing autotuning path.
 
 The phase-2-path leg sets the selected fit seed, enables checkpointing for
-the same two 4B arms, warms the model on the original dev batch order, then
-loads the frozen best checkpoint and scores again. The same-process repeat,
-fresh-process repeat and original-card leg provide controls. These legs
-distinguish candidate mechanisms before any kernel-config sweep or signed
-runner change. A selected path must reproduce the bound Phase 2 logits and
-be reviewed before remeasurement of all four full arms. The existing
-comparator, checkpoint, temperature and 0.001 ceiling govern that decision.
+the same two 4B arms, passes through the original dev batch order, then
+loads the frozen best checkpoint and scores again. The comparator, checkpoint,
+temperature and 0.001 ceiling govern any later replay. A selected path must
+reproduce the bound Phase 2 outputs and be reviewed before remeasurement of
+all four full arms.

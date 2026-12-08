@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import redirect_stdout
+from importlib import import_module
 import io
 import json
 import os
@@ -21,6 +23,8 @@ RUN_ID = "trackp-p4-p2-a5-dev-diagnostics-20261208"
 SEAL = "docs/r1/reports/p4_phase2_exports_20261207/seal/SEAL_MANIFEST.sha256"
 SEAL_SHA256 = "e702c1a296452ce2f53c2f78a34dd85bbe7b4999a371642c886ef78291a565a3"
 CHECKPOINTED = {"kev-4b", "qwen3.5-4b-base"}
+ALLOCATOR = "PYTORCH_CUDA_ALLOC_CONF"
+PHASE2_ALLOCATOR = "expandable_segments:True"
 
 
 def sealed_logits(pin, seal, *, phase2_root):
@@ -78,12 +82,8 @@ def gpu_check(uuid):
     return {"pid": os.getpid(), "gpu_uuid": uuid}
 
 
-def execute(args):
-    import numpy as np
-
-    from r1.c3.train import run, sft
-    from r1.c3.train.trainer import seed_everything
-    from r1.scripts import trackp
+def check_environment(args):
+    from r1.c3.train import run
 
     if os.environ.get("TRITON_PRINT_AUTOTUNING") != "1":
         raise pred.PredictStop("set TRITON_PRINT_AUTOTUNING=1 before Python starts")
@@ -95,6 +95,48 @@ def execute(args):
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
     if any(os.environ.get(key) != value for key, value in offline.items()):
         raise pred.PredictStop("use the pinned offline cache and harness")
+    allocator = os.environ.get(ALLOCATOR)
+    if allocator != (PHASE2_ALLOCATOR if args.leg == "phase2-path" else None):
+        raise pred.PredictStop("match the allocator environment for the selected diagnostic leg")
+    return assets, harness, uuid, allocator
+
+
+def pin_kernel_configs(pins, *, autotuner_type, load_module=import_module):
+    """Restrict named FLA autotuners to exact configs from a reviewed trace."""
+    if not isinstance(pins, dict) or not pins:
+        raise pred.PredictStop("expected a nonempty kernel configuration map")
+    selected = []
+    seen = set()
+    for name, pin in pins.items():
+        if not re.fullmatch(r"fla\.(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*", name):
+            raise pred.PredictStop(f"expected a fully qualified FLA kernel name: {name}")
+        module, _, attribute = name.rpartition(".")
+        try:
+            autotuner = getattr(load_module(module), attribute, None)
+        except ImportError as exc:
+            raise pred.PredictStop(f"cannot import the pinned FLA kernel: {name}") from exc
+        if not isinstance(autotuner, autotuner_type) or id(autotuner) in seen or autotuner.cache or hasattr(autotuner, "best_config"):
+            raise pred.PredictStop(f"expected a distinct unused Triton autotuner: {name}")
+        seen.add(id(autotuner))
+        matches = [config for config in autotuner.configs if config.all_kwargs() == pin]
+        if len(matches) != 1:
+            raise pred.PredictStop(f"kernel config must match exactly one declared config: {name}")
+        selected.append((autotuner, matches[0]))
+    for autotuner, config in selected:
+        autotuner.configs = [config]
+
+
+def execute(args):
+    assets, harness, uuid, allocator = check_environment(args)
+
+    import numpy as np
+
+    from r1.c3.train import sft
+    from r1.c3.train.trainer import seed_everything
+    from r1.scripts import trackp
+    pins = None
+    if args.kernel_pins is not None:
+        pins = json.loads(pred.checked(pred.safe_path(args.kernel_pins), args.kernel_pins_sha256))
 
     authority = pred.dev_scope(ROOT, pred.published_main())
     inputs = json.loads(pred.checked(ROOT / pred.INPUTS, authority["inputs_sha256"]))
@@ -115,13 +157,21 @@ def execute(args):
     probe_key = f"{args.arm}-{args.leg_id}"
     binding = {**authority, "run_id": RUN_ID, "freeze_arm": args.arm,
                "leg_id": args.leg_id, "leg": args.leg}
-    with pred.prediction_lease(config, uuid, probe_key, 1, binding, run_id=RUN_ID) as (out, lease):
+    with (
+        pred.prediction_lease(config, uuid, probe_key, 1, binding, run_id=RUN_ID) as (out, lease),
+        (out / "autotune.stdout").open("x", encoding="utf-8") as trace,
+        redirect_stdout(trace),
+    ):
         if lease["other_processes_start"]["count"]:
             raise pred.PredictStop("the probe requires an otherwise empty leased card")
         if args.leg == "phase2-path":
             seed_everything(selected["seed"])
         model, _, _, _ = trackp._build(SimpleNamespace(base=pin["arm"], seed=selected["seed"],
                                                        tiny=False, head_form=pin["head_form"]), config)
+        if pins is not None:
+            from triton.runtime.autotuner import Autotuner
+
+            pin_kernel_configs(pins, autotuner_type=Autotuner)
         ordered = {pid: prompts[pid] for pid in sorted(ids)}
         if args.leg == "phase2-path":
             phase2_preamble(model, pin["arm"], list(ordered.values()), forward=sft.predict_logits)
@@ -146,6 +196,9 @@ def execute(args):
               "reference_logits_sha256": logits_sha, "projection_sha256": args.dev_prompts_sha256,
               "dev_prompt_sha256": pred.sha(pred.json_bytes({pid: pred.SD.prompt_to_dict(prompt)
                                                           for pid, prompt in ordered.items()})),
+              "environment": {ALLOCATOR: allocator, "TRITON_PRINT_AUTOTUNING": "1"},
+              "autotune_stdout_sha256": pred.sha((out / "autotune.stdout").read_bytes()),
+              "kernel_pins": pins, "kernel_pins_sha256": args.kernel_pins_sha256,
               "passes": passes, "lease": lease}
     pred.P4.write(out / "complete.json", result)
     return {"arm": args.arm, "leg_id": args.leg_id, "path": str(out / "complete.json"),
@@ -161,6 +214,8 @@ def main(argv=None):
     parser.add_argument("--dev-prompts-sha256", required=True)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--harness", required=True, type=Path)
+    parser.add_argument("--kernel-pins", type=Path)
+    parser.add_argument("--kernel-pins-sha256")
     args = parser.parse_args(argv)
     try:
         if not sys.flags.isolated or not sys.dont_write_bytecode:
@@ -169,6 +224,9 @@ def main(argv=None):
             raise pred.PredictStop("leg ID must be a short fresh engineering identifier")
         if not pred.P4.SHA256.fullmatch(args.dev_prompts_sha256):
             raise pred.PredictStop("expected the reviewed dev projection SHA-256")
+        if args.kernel_pins is not None or args.kernel_pins_sha256 is not None:
+            if args.kernel_pins is None or not pred.P4.SHA256.fullmatch(args.kernel_pins_sha256 or ""):
+                raise pred.PredictStop("kernel pins require an exact reviewed config SHA-256")
         print(json.dumps(execute(args), sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         print(f"STOP: {exc}", file=sys.stderr)
