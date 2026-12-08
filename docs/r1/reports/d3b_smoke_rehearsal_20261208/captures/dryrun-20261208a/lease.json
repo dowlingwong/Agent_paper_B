@@ -1,0 +1,3 @@
+{"schema":"d3b_dryrun_lease/v1","host":"ucrtasl","card_index":7,
+ "gpu_uuid":"GPU-3719bd35-06de-4674-7c7a-e56136fed589","lock_path":"/data1/zli538/r1_locks/gpu7.lock","holder_pid":2896949,
+ "acquired_utc":"2026-12-08T01:28:47Z"}

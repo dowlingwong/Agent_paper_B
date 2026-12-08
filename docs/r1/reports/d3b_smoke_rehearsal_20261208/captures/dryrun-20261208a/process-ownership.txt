@@ -1,0 +1,9 @@
+host=ucrtasl server_pid=2906385 sidecar_pid=2907731
+-- server on card (nvidia-smi) --
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 2906385, /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server, 4696 MiB
+-- sidecar has no CUDA context (fake loader) --
+-- /proc identity --
+pid=2906385 cmd=/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18087 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 
+pid=2906385 pidns=pid:[4026531836]
+pid=2907731 cmd=bash /data1/zli538/paperb_d3b_smoke_20261208/run_dryrun_20261208a.sh 
+pid=2907731 pidns=pid:[4026531836]

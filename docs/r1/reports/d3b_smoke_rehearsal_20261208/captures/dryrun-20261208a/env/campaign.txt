@@ -1,0 +1,23 @@
+{
+ "executable": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+ "numpy": "2.4.4",
+ "pandas": "3.0.3",
+ "python": "3.11.12 (main, Apr  9 2025, 04:04:00) [Clang 20.1.0 ]",
+ "r1.c3.d3.adapter": "OK",
+ "r1.c3.d3.campaign_chunk": "OK",
+ "r1.c3.d3.learned": "OK",
+ "scipy": "1.17.1",
+ "sklearn": "1.8.0",
+ "verify_namespaces": {
+  "checked_budget_indexes": [
+   1,
+   80
+  ],
+  "max_seed": 20801,
+  "min_seed": 20010,
+  "seed_count": 160,
+  "verdict": "PASS",
+  "verify_runs": 2,
+  "verify_seed_base": 20000
+ }
+}

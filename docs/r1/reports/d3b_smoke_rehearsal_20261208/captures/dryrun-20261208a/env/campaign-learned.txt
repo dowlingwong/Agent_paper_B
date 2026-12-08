@@ -1,0 +1,21 @@
+{
+ "huggingface_hub": {
+  "error": "ModuleNotFoundError(\"No module named 'huggingface_hub'\")"
+ },
+ "lightgbm": {
+  "error": "ModuleNotFoundError(\"No module named 'lightgbm'\")"
+ },
+ "pool_tokenizers_offline": {
+  "error": "ModuleNotFoundError(\"No module named 'huggingface_hub'\")"
+ },
+ "tokenizers": {
+  "error": "ModuleNotFoundError(\"No module named 'tokenizers'\")"
+ },
+ "transformers": {
+  "error": "ModuleNotFoundError(\"No module named 'transformers'\")"
+ },
+ "yaml": {
+  "file": "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages/yaml/__init__.py",
+  "version": "6.0.3"
+ }
+}
