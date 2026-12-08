@@ -90,3 +90,9 @@ started llama-server without GPU pinning and touched the Gemma worker card. The 
 - Recommended — Proposed reply (NOT yet given by the author): `Gemma 试点：先收尾，记为未完成，D.3b 之后再议`
 - Alternative — Proposed reply (NOT yet given by the author): `Gemma 试点：批准第 3 次尝试，等 D.3b 启动后在空闲卡上重跑，GPU 隔离检查必须先过`
 - **Closed 8 Dec** — author: "Gemma 第二次尝试按 GPU 干扰中断收尾，保留已完成的 3/8 对，第三次等 D.3b 出结果后再议。D.3b 继续第一优先。请先查清 Kev-4B 的 0.004279 复算偏差，保持 0.001 上限；并行修好运行环境，实测确认 GPU 隔离和逐调用 token 记录。复算通过后，更新最早启动时间，把下一条需要我签字的内容发来。"
+
+### A5 (Kev-4B) dev replay deviation — advance decision on the fallback (8 Dec)
+Status: the sealed phase-2 A5 dev logits were very likely produced by the frozen checkpoint with different GPU kernel configs; the next legs
+try to force a config that reproduces them exactly (if so, nothing is needed from the author). If no config reproduces them:
+- Recommended — Proposed reply (NOT yet given by the author): `A5：若锁定配置复现不了封存 logits，同意用冻结检查点 868413fa 和冻结温度 1.0392511862253513 在锁定内核下重新生成 A5 dev 参照（不重拟合、不重选），记录 0.004279 差异并做 dev 选择/校准披露核对，0.001 上限对新参照不变`
+- Alternative — Proposed reply (NOT yet given by the author): `A5：只认封存的第二阶段参照；复现不了之前 A5 预测和冻结继续挂起`

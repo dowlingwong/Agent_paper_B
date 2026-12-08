@@ -43,3 +43,6 @@ Per the investigation (caa9b74f §6): prepare a runner change that reproduces ph
 
 ## Probe follow-up (8 Dec 04:30; review @ ff69458c ACCEPTED WITH MINORS)
 Prepare (do not merge a guess) the kernel-config pinning hook (M2: pin l2norm and kkt_solve and any kernel whose config differs between legs, before the first forward), record `PYTORCH_CUDA_ALLOC_CONF` and the autotune trace in `complete.json` (M1/M3), tests for `gpu_check` and the env/-IB refusals (M4). Finalize once Compute's probe shows which configs reproduce the sealed logits.
+
+## L1/L2 probe flags (8 Dec 05:10) — critical path
+Add to the reviewed probe (`64e45a3e`, follow-up branch 3cfe36a5): `--batches` (score selected 16-row batches only), `--sweep one-at-a-time,pairs` (force a single config per setting-sensitive fla/Triton kernel listed in the probe autotune traces: `kernel.configs = [c]`, clear `kernel.cache`, before the first forward; compare bit-for-bit with sealed rows of batch 0; write `match.json`), `--pin <match.json>` (apply the configs for a full 371-row replay, `--passes 2`), and `--reference-logits-sha256`. Keep all existing isolation/refusal checks. Tests. The coordinator routes a fast review. Then the same pinning in predict-only for all four arms.
