@@ -729,3 +729,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:00:** Local: D.3b receipt binding in drafts (e881cab8) + torch-free A5 regression (1a52f36b) → two quick Claude checks + suite. Waiting: author re-sign of A5 -b.
 
 **14:25:** AUTHOR re-signed A5 predict-only -b → PLAN §10 '8 December 2026 (b)' on main `44880c72` (D8 OK; row fullmatch verified; note 2a7de336). Compute dispatched to launch -b.
+
+**14:40:** merged D.3b installed-receipt binding + torch-free A5 regression + two Claude reviews → main `04de8763` (suite base vs merge same failure IDs). A5 -b production running on Ada.
