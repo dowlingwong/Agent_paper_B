@@ -1,0 +1,72 @@
+Compute 20261208-83 capture — 2026-12-08T01:36Z
+================================================================
+
+Gemma attempt-2 STOP (Ada ucrtasl, zli538)
+------------------------------------------
+$ cat /data1/zli538/paperb_gemma_context_20261207/launch-20261208c/logs/launch.status
+EXIT=1 STEP=corrected/33210104 2026-12-08T01:30:33Z
+sha256 20a611454c8c02ae46f6ae221b93bb87d64129895a55206d0636940e7fb32eb5
+
+$ tail -3 launch.log
+autoresearch.trackg.campaign_v2_diff.V2DiffCampaignError: STOP: run s010 failed the record gate: worker card was shared at a run boundary
+Finished with result: exit-code
+Main processes terminated with: code=exited/status=1
+sha256 9a3e2f05ab5b5215c4ffa063578d772e0d94da2216d54e960df63a74ab8bec16
+
+$ lease end event (worker gpu6)
+{"event": "end", "gpu_index": 6, "gpu_uuid": "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77", "job": "qwen4-cifar-gemma4_31b-33210104", "other_processes": {"count": 1, "memory_mib": 2446}, "pid": 2882251, "utc": "2026-12-08T01:30:32Z"}
+sha256 lease.jsonl bc18726f778995b600a8077d0662c589ee370973ce90239a83daf5461e2ed7a7
+
+$ stopped attempt gemma4_31b-33210104-corrected-r1/attempt.json
+attempt 1, start 33210104, stop "V2DiffCampaignError: STOP: run s010 failed the record gate: worker card was shared at a run boundary"
+search: calls 10, executed 9, refused 1, kept 5, crashes 1, prompt_tokens 10875, completion_tokens 4785
+audits: []  audit_runs: 0  seconds: 292.6
+sha256 f3c90b3e9636076088eedde9356d2750f2ea61c5423e2414be9d3c0436a09e02
+
+Coverage
+33210101-original-r2  rc 0, 23 calls, 20 exec, 10 audits
+33210101-corrected-r1 rc 0, 23 calls, 20 exec, 10 audits
+33210102-corrected-r1 rc 0, 34 calls, 20 exec, 13 refused, 10 audits
+33210102-original-r1  rc 0, 34 calls, 20 exec, 13 refused, 10 audits
+33210103-original-r1  rc 0, 26 calls, 20 exec, 6 refused, 10 audits
+33210103-corrected-r1 rc 0, 21 calls, 20 exec, 1 refused, 10 audits
+33210104-corrected-r1 STOP, 0 audits
+6/16 cells, 3/8 pairs; readout/ empty; no paired.json.
+
+D.3b rehearsal (Ada card 7)
+---------------------------
+lease gpu7 held by flock; lease.json holder 2896949; gpu_uuid GPU-3719bd35-06de-4674-7c7a-e56136fed589
+pins: llama-server 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609
+       GGUF 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+       P.4 python 8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9
+       campaign python 89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a
+DRYRUN_START 01:28:47Z; SERVER_START 01:30:27Z; SERVER_HEALTH_OK 01:30:35Z (8 s)
+SIDECAR_START 01:30:35Z; SIDECAR_HEALTH 01:30:36Z (1 s); clean stop 01:30:48Z
+server health {"status":"ok"}; sidecar health {"status":"ok","digest":"dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f"}
+process ownership: GPU-3719bd35..., 2906385, llama-server, 4696 MiB; sidecar fake has no CUDA context
+campaign SidecarPrior forecast: fallback null, llm_calls 0, digest exact, 12 bins sum 1
+verify_namespaces: PASS, 160 seeds, min 20010, max 20801, budget indexes [1,80]
+PEAK_VRAM_MIB=4709 (load-time only; no completion)
+
+Environment blocker (campaign venv 3.11.12 + audit shim)
+transformers FAIL ModuleNotFoundError
+tokenizers FAIL ModuleNotFoundError
+huggingface_hub FAIL ModuleNotFoundError
+lightgbm FAIL ModuleNotFoundError
+pool_tokenizers_offline FAIL (huggingface_hub missing)
+numpy 2.4.4, scipy 1.17.1, sklearn 1.8.0, pandas 3.0.3, langchain-openai 1.7.3
+P.4 venv: torch 2.6.0+cu124, transformers 5.19.0, peft 0.21.2, tokenizers 0.23.3, lightgbm 4.7.0, serve import OK
+
+Six tokenizer snapshots staged under /data1/zli538/paperb_p4_20261129/runs/p4-fix2-labelfree-20261129-g/hf/hub:
+Qwen3.5-0.8B dc7cdfe2... 5 files; Qwen3.5-4B 1001bb4d... 5; laya e929ae5c... 3;
+StartLux 0.8B 6496ae64... 5; StartLux 2B f1e6cd14... 6; StartLux 4B 416088f7... 6
+
+Failed rehearsal root b: host-side literal {logs} bug; no server/sidecar; zero GPU work; preserved.
+Journal: d3b-smoke-rehearsal-20261208a pane 2896949; ...b pane 2913526.
+
+Hosts / pool at 01:24-01:32Z
+TASL-2: 353 MiB / 0 %, driver 535.309.01, load 0.31, no tmux
+TASL-7: 45 MiB / 0 %, driver 580.196.07, load 0.24, no tmux
+Ada: all eight cards 5 MiB / 0 %, no compute apps; /data1 1.6T free (77 %), / 75G free (96 %)
+deepthought: load 1.27, 40 CPUs, 465 GiB available, /ceph 335T free, /work 787G free
+HTCondor queue: Paper A 760193.0 held; NEMO2 g4401 4xH200 in two Claimed child slots (mmartini)
