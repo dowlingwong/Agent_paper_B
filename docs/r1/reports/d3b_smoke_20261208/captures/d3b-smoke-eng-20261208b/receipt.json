@@ -1,0 +1,30 @@
+{
+ "arms_frozen_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+ "artifact_manifest_sha256": "ca28927a525e7efae7dea6f6c5f5889e27ff10967b076114e5f3cd98de366d7f",
+ "campaign_environment_receipt_sha256": "7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533",
+ "cases": [
+  {
+   "case": 1,
+   "name": "startup",
+   "status": "FAIL"
+  }
+ ],
+ "cases_passed": [],
+ "cleanup_after_failure": {},
+ "deployment_sha256": "576d88dd130f012b027e479b632d9ddbd1a01bbcd185f9a5e618b478b3c5ed26",
+ "failure": {
+  "case": 1,
+  "detail": "Out of range float values are not JSON compliant: nan",
+  "exception": "ValueError"
+ },
+ "fixture_sha256": "53f126747d29523aeadc9d42fc059db121309b6c3e20c13426b0727e0c3c97c5",
+ "harness_commit": "9bb416805175149eb87b71f28d77530572aa4bce",
+ "job_id": "d3b-smoke-eng-20261208b",
+ "label": "ENGINEERING_ONLY",
+ "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+ "paper_commit": "e00be06169abf36a9e6d8cf181ab4f38991b3b45",
+ "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
+ "published_main": "59c34d2b79d792168cad8dc00f8bcd96546d7bd3",
+ "schema": "r1_d3b_same_job_smoke/v1",
+ "status": "FAIL"
+}

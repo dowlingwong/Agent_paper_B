@@ -1,0 +1,23 @@
+SMOKE_LAUNCH_START 2026-12-08T17:00:35Z host=ucrtasl user=zli538
+ORIGIN_MAIN=e00be06169abf36a9e6d8cf181ab4f38991b3b45 CODE=e00be06169abf36a9e6d8cf181ab4f38991b3b45
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke.py", line 500, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke.py", line 494, in main
+    Smoke(host).run(bindings, validate=lambda receipt: verify_receipts(host.env, receipt, fields, host.manifest, host.deployment))
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke_cases.py", line 349, in run
+    result = getattr(self, name)()
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke_cases.py", line 162, in startup
+    return self.host.startup()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_smoke.py", line 275, in startup
+    require(before["count"] == 0, "official smoke needs an empty leased Ada card")
+  File "/data1/zli538/paperb_d3b_smoke_20261208/code-e00be061/r1/c3/d3/d3b_launch.py", line 34, in require
+    raise LaunchStop(message)
+r1.c3.d3.launch.LaunchStop: official smoke needs an empty leased Ada card
+SMOKE_EXIT=1
+SMOKE_END 2026-12-08T17:02:00Z

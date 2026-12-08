@@ -23,7 +23,7 @@ from r1.c3.d3.campaign_chunk import _write_json, sha256sums
 from r1.c3.d3.d3b_launch import (ADA_MODEL, digest, git, plan_row, published_bytes, published_main, read_pinned,
                                  require, verify_campaign_environment, verify_environment_receipt,
                                  verify_receipts, verify_sidecar)
-from r1.c3.d3.d3b_smoke_cases import Smoke, append
+from r1.c3.d3.d3b_smoke_cases import Smoke, SmokeAdmissionRefusal, append
 from r1.c3.d3.d3b_smoke_fixture import Fixture, a3_reference
 from r1.c3.d3.d3b_smoke_reference import modules
 from r1.c3.d3.endpoint_guard import HostProbe, expected_route, server_route, utc_now, verify_endpoint
@@ -185,7 +185,9 @@ class AdaSmoke:
                 "set HF_HUB_CACHE to the identical resolved offline cache before starting the supervisor")
         verify_environment_receipt(self.env, self.manifest, self.deployment)
         verify_campaign_environment(self.route, self.env)
+        job_gpu.check_cpu_binding(self.route)
         job_gpu.leased_environment(self.lease, self.uuid, probe=self.probe)
+        self.require_empty_card("admission")
         adapter.check_pinned_files(self.manifest, repo_root=ROOT)
         adapter.check_harness(self.manifest, harness_commit(harness_root()))
         self.server = server_route(self.route["server_argv"])
@@ -267,12 +269,17 @@ class AdaSmoke:
                  if item["gpu_uuid"] == self.uuid and item["pid"] not in own]
         return {"count": len(other), "memory_mib": sorted(other)}
 
+    def require_empty_card(self, phase):
+        observed = self.cotenants()
+        if observed["count"]:
+            raise SmokeAdmissionRefusal(f"{phase}: official smoke needs an empty leased Ada card: {observed}")
+        return observed
+
     def startup(self):
         self.card = self.gpu()
         require(self.card["model"] == ADA_MODEL and self.card["uuid"] == self.uuid
                 and self.card["driver"] == self.route["driver"], "GPU identity differs from approved Ada route")
-        before = self.cotenants()
-        require(before["count"] == 0, "official smoke needs an empty leased Ada card")
+        before = self.require_empty_card("startup")
         self.observed = {"gpu_uuid": self.uuid, "lease": True, "lease_path": self.lease}
         _write_json(self.out / "lease.json", {**self.observed, "job_pid": self.job_pid, "job_id": self.args.job_id,
                                              "cpu_lease_path": self.route["cpu_lease_path"], "cpu_fd": 8, "gpu_fd": 9,
@@ -305,14 +312,15 @@ class AdaSmoke:
                 "campaign venv freeze differs from the approved environment")
         self.command("p4-entry-import", [p4, "-B", "-m", "r1.c3.d3.learned", "--help"], p4=True)
         reference_path = self.out / "a5-reference.json"
+        self.require_empty_card("before offline A5 reference")
         self.command("a5-offline", [p4, "-B", "-m", "r1.c3.d3.d3b_smoke_reference", *self.pin_args,
                      "--fixture", str(self.fixture_path), "--fixture-sha256", self.fixture.sha256,
                      "--sigma", str(self.ctx.sigma_node), "--out", str(reference_path)], p4=True, gpu=True)
         self.reference = read_json(reference_path)
         require(self.reference["sidecar_digest"] == self.sidecar_digest, "offline P.4 loaded a different A5 pin")
-        require(self.cotenants()["count"] == 0, "offline A5 CUDA context did not unload before service start")
         tokenizers = serialize.pool_tokenizers(local_files_only=True)
         self.prompts = self.fixture.campaign_prompts(self.ctx, tokenizers, self.reference["prompts"])
+        self.require_empty_card("before proposer start")
         self.proposer_started = time.monotonic()
         self.proposer = self.command("proposer", self.route["server_argv"], background=True, gpu=True)
         self.ready(self.proposer, self.proposer_url)
@@ -368,8 +376,8 @@ class AdaSmoke:
         self.ready(self.sidecar, self.sidecar_url)
         # The listener can accept a request immediately before it prints readiness.
         while self.sidecar.poll() is None:
-            for line in (self.out / f"{name}.log").read_text().splitlines():
-                if line.startswith('{"digest":'):
+            for line in (self.out / f"{name}.log").read_bytes().splitlines(keepends=True):
+                if line.startswith(b'{"digest":') and line.endswith(b"\n"):
                     reported = json.loads(line)
                     require(reported["pid"] == self.sidecar.pid and reported["url"] == self.sidecar_url
                             and reported["digest"] == self.sidecar_digest
@@ -486,7 +494,8 @@ def main(argv=None):
         bindings = host.admit()
     except BaseException as exc:
         _write_json(args.out / "receipt.json", {"schema": "r1_d3b_same_job_smoke/v1", "status": "FAIL", "cases_passed": [],
-                    "job_id": args.job_id, "label": "ENGINEERING_ONLY", "failure": {"detail": str(exc), "case": 0}})
+                    "job_id": args.job_id, "label": "ENGINEERING_ONLY",
+                    "failure": {"detail": str(exc), "case": 0, "exception": type(exc).__name__}})
         sha256sums(args.out)
         raise
     fields = {"arms_frozen_record_sha256": host.record_sha, "campaign_environment_receipt_sha256": host.env_sha,

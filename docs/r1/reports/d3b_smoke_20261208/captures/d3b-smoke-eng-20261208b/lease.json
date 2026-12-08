@@ -1,0 +1,41 @@
+{
+ "card": {
+  "driver": "545.23.08",
+  "memory_free_mib": 48427,
+  "memory_total_mib": 49140,
+  "model": "NVIDIA RTX 6000 Ada Generation",
+  "uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f"
+ },
+ "co_tenants": {
+  "count": 0,
+  "memory_mib": []
+ },
+ "cpu_affinity": [
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79
+ ],
+ "cpu_fd": 8,
+ "cpu_lease_path": "/data1/zli538/r1_locks/cpus-64-79.lock",
+ "cuda_visible_devices": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "gpu_fd": 9,
+ "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "job_id": "d3b-smoke-eng-20261208b",
+ "job_pid": 3421792,
+ "lease": true,
+ "lease_path": "/data1/zli538/r1_locks/gpu1.lock",
+ "utc": "2026-12-08T17:03:15Z"
+}

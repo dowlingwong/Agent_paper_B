@@ -44,6 +44,10 @@ The wrapper takes the CPU and GPU leases on FDs 8 and 9 and starts the
 supervisor under `taskset -c 64-79` with the leased CUDA UUID. It uses
 `job_gpu exec` for the offline A5 CUDA reference, proposer and sidecar, and
 rechecks the job process tree, live GPU contexts and endpoint ownership.
+The supervisor checks the leased card at admission and again before the
+offline CUDA reference and the proposer start. Occupancy at these checks
+produces a sealed admission failure (`failure.case: 0`) with the co-tenant
+count and memory. Reconcile the journal before choosing a fresh attempt ID.
 The proposer keeps the rev 7 executable, GGUF, argv and thinking settings.
 The measured sidecar runs the production `learned` entry in the P.4 venv,
 with the checkout as explicit `PYTHONPATH`. The campaign interpreter sees
@@ -84,6 +88,11 @@ and compared vectors, case journals, accepted and refused attempt seals,
 and `receipt.json`. A FAIL can show an ordered prefix of successful
 cases. Only all nine checked cases and the launcher's receipt check yield
 `r1_d3b_same_job_smoke/v1` `PASS`.
+
+In `a3-reference.json`, `features` contains `null` at the zero-based
+positions listed in `nan_columns`, indexed against `feature_order`.
+LightGBM receives NaN at those positions. The serialized feature copy
+and all other evidence are written as strict JSON.
 
 The capacity record contains the synthetic campaign wall, proposer and
 worker seconds, CUDA-event elapsed time on the Kev forward stream,
