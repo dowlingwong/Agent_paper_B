@@ -1,0 +1,9 @@
+{
+  "choice": "kev-0.8b/sweep2_only",
+  "dev_values": {
+    "kev-0.8b/pooled": 0.08652365774172713,
+    "kev-0.8b/sweep2_only": 0.2114524139917057,
+    "kev-4b/pooled": 0.19446871615908878,
+    "kev-4b/sweep2_only": 0.17486996075859146
+  }
+}

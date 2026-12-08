@@ -1,0 +1,35 @@
+{
+  "arm": "A5-disc-c",
+  "attempt": 1,
+  "authority": {
+    "batches": null,
+    "code_commit": "00de608ae0afa959506bc2b7cb9f09c1f745b839",
+    "discover_only": true,
+    "freeze_arm": "A5",
+    "inputs_sha256": "42b606768ab3ca975be4f0480760fd08db86ff669d1d70b7e32e86bc32762db8",
+    "leg": "fresh",
+    "leg_id": "disc-c",
+    "phase2_note_sha256": "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409",
+    "pin_receipt_sha256": null,
+    "published_main": "18af12b7883d55715985f4beed33b15e8f8c2cef",
+    "run_id": "trackp-p4-p2-a5-dev-diagnostics-20261208",
+    "scope": "released development engineering only",
+    "sweep": null
+  },
+  "device": {
+    "compute_capability": "8.9",
+    "driver": "545.23.08",
+    "index": 0,
+    "memory_free_mib": 48424.0,
+    "memory_total": "49140 MiB",
+    "name": "NVIDIA RTX 6000 Ada Generation",
+    "uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be"
+  },
+  "other_processes_start": {
+    "count": 0,
+    "memory_mib": 0
+  },
+  "start_utc": "2026-12-08T04:39:38Z",
+  "stop": null,
+  "stop_class": null
+}

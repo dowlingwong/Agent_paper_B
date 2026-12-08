@@ -1,0 +1,12 @@
+L1L2_START 2026-12-08T04:36:26Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_dev_replay_20261208/l1l2-20261208a
+PREFLIGHT card0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be mem_used_mib=5 apps=0 head=00de608ae0afa959506bc2b7cb9f09c1f745b839
+PREFLIGHT_OK 2026-12-08T04:36:26Z
+STEP_START disc-a 2026-12-08T04:36:26Z
+STEP_END disc-a rc=2 out_sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 err_sha=7838d692110e720ffaf05a712580335145e0dd457a0a9156032400429350e30a 2026-12-08T04:36:31Z
+L1L2_SUMMARY 2026-12-08T04:36:31Z
+commit=00de608ae0afa959506bc2b7cb9f09c1f745b839 harness=897d83c8efa364ec2fdd37288241cc42e01d7274
+--- disc-a rc=2
+STOP: [Errno 2] No such file or directory: 'uv'
+--- l1-sweep-a rc=
+--- l2-pin-a rc=
+L1L2_EXIT=2

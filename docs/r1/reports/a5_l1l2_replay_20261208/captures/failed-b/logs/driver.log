@@ -1,0 +1,15 @@
+L1L2_START 2026-12-08T04:38:13Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_dev_replay_20261208/l1l2-20261208b
+PREFLIGHT card0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be mem_used_mib=5 apps=0 head=00de608ae0afa959506bc2b7cb9f09c1f745b839
+PREFLIGHT_OK 2026-12-08T04:38:13Z
+STEP_START disc-b 2026-12-08T04:38:13Z
+STEP_END disc-b rc=0 out_sha=7900d9c5f6821436bf836f74685cda82824513b9527e0166fc2a86f78177fc4b err_sha=45d08936522cb6ab066704658caf2268c10eee026a1352a4bed37415fa43dbe3 2026-12-08T04:38:31Z
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+KeyError: 'discovery'
+L1L2_FAIL discovery
+L1L2_SUMMARY 2026-12-08T04:38:31Z
+commit=00de608ae0afa959506bc2b7cb9f09c1f745b839 harness=897d83c8efa364ec2fdd37288241cc42e01d7274
+--- disc-b rc=0
+--- l1-sweep-b rc=
+--- l2-pin-b rc=
+L1L2_EXIT=2

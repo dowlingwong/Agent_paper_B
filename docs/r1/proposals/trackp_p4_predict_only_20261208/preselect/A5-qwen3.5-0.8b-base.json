@@ -1,0 +1,13 @@
+{
+  "choice": "qwen3.5-0.8b-base/sweep2_only",
+  "dev_values": {
+    "kev-0.8b/pooled": 0.09587947817120143,
+    "kev-0.8b/sweep2_only": 0.0559498115475883,
+    "kev-4b/pooled": 0.147167206143551,
+    "kev-4b/sweep2_only": 0.07481877920562784,
+    "qwen3.5-0.8b-base/pooled": -0.014301532215475895,
+    "qwen3.5-0.8b-base/sweep2_only": -0.012001226596360404,
+    "qwen3.5-4b-base/pooled": 0.11840287266412727,
+    "qwen3.5-4b-base/sweep2_only": 0.008527351249674318
+  }
+}
