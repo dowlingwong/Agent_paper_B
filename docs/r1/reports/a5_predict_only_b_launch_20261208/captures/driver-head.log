@@ -1,0 +1,15 @@
+A5PREDICT_START 2026-12-08T13:19:28Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_dev_replay_20261208/predict-20261208b
+PREFLIGHT card0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be mem_used_mib=5 apps=0
+PREFLIGHT card1 uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f mem_used_mib=5 apps=0
+PREFLIGHT card2 uuid=GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154 mem_used_mib=5 apps=0
+PREFLIGHT card3 uuid=GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94 mem_used_mib=5 apps=0
+PREFLIGHT_OK 2026-12-08T13:19:29Z
+AUTHORIZE_RC=0
+STEP_PRECHECK card=0 arm=A5 mem_used_mib=5 apps=0 2026-12-08T13:19:31Z
+STEP_START card=0 arm=A5 2026-12-08T13:19:31Z
+STEP_PRECHECK card=1 arm=A5-kev-0.8b mem_used_mib=5 apps=0 2026-12-08T13:19:33Z
+STEP_START card=1 arm=A5-kev-0.8b 2026-12-08T13:19:33Z
+STEP_PRECHECK card=2 arm=A5-qwen3.5-0.8b-base mem_used_mib=5 apps=0 2026-12-08T13:19:35Z
+STEP_START card=2 arm=A5-qwen3.5-0.8b-base 2026-12-08T13:19:35Z
+STEP_PRECHECK card=3 arm=A5-qwen3.5-4b-base mem_used_mib=5 apps=0 2026-12-08T13:19:37Z
+STEP_START card=3 arm=A5-qwen3.5-4b-base 2026-12-08T13:19:37Z

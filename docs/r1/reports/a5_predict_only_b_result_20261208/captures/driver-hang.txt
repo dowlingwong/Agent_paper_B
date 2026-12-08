@@ -1,0 +1,61 @@
+A5 predict-only -b driver finalizer hang (captured 2026-12-08T13:56:36Z)
+tmux session: a5-predict-20261208b
+driver pid: 2329044; process-substitution shell: 2329049; tee: 2329051
+wchan: {"2329044": "do_wait", "2329049": "do_wait", "2329051": "pipe_read"}
+diagnosis: main bash is in do_wait; it waits for the process-substitution shell,
+which waits for tee; tee waits for EOF on the stdout pipe still held by main.
+All 13 arms had already exited rc=0 and written complete.json before the wait.
+status file at recovery: RUNNING 2026-12-08T13:19:28Z
+driver.log sha256: 0c37061698505b1dc4b42f92833994ef6bbbfa7b8b07f60e19c22ff00dc3e50e
+
+-- ps --
+2329044 1920140       37:08 Ss+  bash /data1/zli538/paperb_d3b_a5_b_prelaunch_20261208/run_a5_predict_20261208b.sh
+2329049 2329044       37:08 S+   bash /data1/zli538/paperb_d3b_a5_b_prelaunch_20261208/run_a5_predict_20261208b.sh
+2329051 2329049       37:08 S+   tee -a /data1/zli538/paperb_d3b_dev_replay_20261208/predict-20261208b/logs/driver.log
+
+-- tmux pane tail --
+LANE_DONE card=1 2026-12-08T13:28:10Z
+STEP_END card=3 arm=A5-qwen3.5-4b-base rc=0 gpu_seen=1 foreign_uuid=none out_sha
+=a72a49638400fc6b46368692d7717c2ad6f993184afd21e28bc7c81e30bd2586 err_sha=dcc230
+570aad2e79f150b8225064be653dab3b13309bc14b01d27ee69c39b675 2026-12-08T13:34:03Z
+STEP_PRECHECK card=3 arm=A5@lono:digits_mlp mem_used_mib=5 apps=0 2026-12-08T13:
+34:04Z
+STEP_START card=3 arm=A5@lono:digits_mlp 2026-12-08T13:34:04Z
+STEP_END card=0 arm=A5 rc=0 gpu_seen=1 foreign_uuid=none out_sha=e6e0a75269d22dd
+c61896cc2ba64723811add7e90ee08cc90fa50bd23e43398a err_sha=4c7827a8b34635a9a1321f
+edffda04aa41e5a2cbd630541270fcb713c931ba79 2026-12-08T13:34:12Z
+STEP_PRECHECK card=0 arm=A5@lono:openml_credit_approval mem_used_mib=5 apps=0 20
+26-12-08T13:34:12Z
+STEP_START card=0 arm=A5@lono:openml_credit_approval 2026-12-08T13:34:12Z
+STEP_END card=0 arm=A5@lono:openml_credit_approval rc=0 gpu_seen=1 foreign_uuid=
+none out_sha=4198b0615394c1627c3d6a211211c450a448bda7b3fef0ad903e8fde7cfff4fb er
+r_sha=14bcf4bb5270d3c2b58cd0793ada88f2aec6103ed52432293fe731c383e4386b 2026-12-0
+8T13:35:45Z
+STEP_PRECHECK card=0 arm=A5@loso:MLAgentBench mem_used_mib=5 apps=0 2026-12-08T1
+3:35:46Z
+STEP_START card=0 arm=A5@loso:MLAgentBench 2026-12-08T13:35:46Z
+STEP_END card=3 arm=A5@lono:digits_mlp rc=0 gpu_seen=1 foreign_uuid=none out_sha
+=2d5137d113cdb301cb13d01ab981ec4ce0b6a783fc41f4d5699cadeb8ac67972 err_sha=1166cf
+1eec8cd83e6c41ee28cd40ac04b1bfae21e3a387eff18659be1421ae6b 2026-12-08T13:35:48Z
+STEP_PRECHECK card=3 arm=A5@lono:openml_breast_w mem_used_mib=5 apps=0 2026-12-0
+8T13:35:48Z
+STEP_START card=3 arm=A5@lono:openml_breast_w 2026-12-08T13:35:48Z
+STEP_END card=3 arm=A5@lono:openml_breast_w rc=0 gpu_seen=1 foreign_uuid=none ou
+t_sha=f6b83f2f54c6945a9460a2fea5ad4e96a74ea106a45a77819b081c5f8e8e1988 err_sha=1
+fd7a6fe5e4119ad3d232ef5ea8409e1392b8cc468a7b939f3115ff7e0a1e6db 2026-12-08T13:36
+:26Z
+STEP_PRECHECK card=3 arm=A5@lono:openml_climate mem_used_mib=5 apps=0 2026-12-08
+T13:36:27Z
+STEP_START card=3 arm=A5@lono:openml_climate 2026-12-08T13:36:27Z
+STEP_END card=0 arm=A5@loso:MLAgentBench rc=0 gpu_seen=1 foreign_uuid=none out_s
+ha=a1894dacc421298c1e60715c123542d14ab6b6acbdb0b0d1892435d9f685218f err_sha=eccf
+921c73de78e9197156256b045fedb382da7605885fd711b6ea4993485384 2026-12-08T13:37:16
+Z
+LANE_DONE card=0 2026-12-08T13:37:16Z
+STEP_END card=3 arm=A5@lono:openml_climate rc=0 gpu_seen=1 foreign_uuid=none out
+_sha=7a318b65735d0191a53e46e42727cf2bb1964bafc8957c7fcf93374454fcfa8e err_sha=88
+b9a54ffe143a1a007b69ab45a6cbe6ca4830fd76180dc80f8e126ab2ca418c 2026-12-08T13:37:
+59Z
+LANE_DONE card=3 2026-12-08T13:37:59Z
+
+
