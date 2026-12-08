@@ -32,13 +32,14 @@ confirmation and D.3b deployment binding). Queue read at start:
   `out/` tree at `/data1/zli538/paperb_p4_phase2_20261206/out` 26/26 OK
   against record `4818c70b…`.
 - **No GPU, lease or campaign was requested or used. No test label,
-  evaluation value, private prediction vector, G.5 label or sealed data was
-  read or disclosed.** The staging streamed and hashed the already-published
-  `a5-predict-only` prediction tables; only their paths and SHA-256 digests
-  appear in this receipt, and the files stay in the private Ada root. A
-  post-staging `nvidia-smi` capture (`captures/gpu-state-post.txt`) shows Ada
-  cards 0–7 at 5 MiB / 0 % with no compute applications; the pre-run check is
-  in report 107.
+  evaluation value, prediction-vector content, G.5 label or sealed data was
+  printed, evaluated or disclosed.** The staging streamed and hashed the
+  private `a5-predict-only` prediction tables and two bin-logit files (already
+  sealed in the private Ada root); only their paths and SHA-256 digests appear
+  in this receipt, and the files stay in the private Ada root. A post-staging
+  `nvidia-smi` capture (`captures/gpu-state-post.txt`) shows Ada cards 0–7 at
+  5 MiB / 0 % with no compute applications; the pre-run check is report 107
+  (`coord-compute-report-20261208-107` @ `bb7df1f6f`).
 - **Route disclosed:** direct `deepthought → Ada` SSH is available at the TCP
   level (`ucrtasl.etp.kit.edu:22`, 129.13.101.12) but the `dwong` key is not
   authorised on Ada (`Permission denied (publickey,...)` at 16:07:06Z).
@@ -87,10 +88,10 @@ identical (`captures/tree-equality.txt`). The staging run also wrote
 |---|---|
 | stable remote name / key | `d3b-artefact-staging-20261208a` |
 | host/kind | `mac` / `tmux` (orchestrator; target Ada, source deepthought) |
-| intent → submitted | intent written at 16:04:44Z, immediately before launch; the recorder retains the `submitted` record at 16:04:53Z |
+| intent → submitted | intent written immediately before launch; the recorder retains the `submitted` record at 16:04:53Z |
 | session / pane / pid | `d3b-artefact-staging-20261208a` / `%31` / `48784` |
 | run window | 16:04:49Z–16:06:26Z |
-| exit | log ends `DONE`; session exited; `captures/journal-pending.txt` shows 0 pending intents after the run |
+| exit | log ends `DONE`; `captures/journal-pending.txt` shows 0 pending intents after the run |
 | GPU | none requested or used |
 | Ada after | `captures/gpu-state-post.txt`: cards 0–7 at 5 MiB / 0 %, no compute applications |
 
@@ -104,15 +105,12 @@ identical (`captures/tree-equality.txt`). The staging run also wrote
   per-file spot check: every staged byte equals the Run II source byte.
 - **Independent review: ACCEPTED WITH MINORS.** A fresh reviewer
   (`staging-reviewer`, read-only) recomputed all counts and hashes at tip
-  `fda25420a` and returned ACCEPTED WITH MINORS. The required minors were
-  wording/completeness only and are addressed in this revision: (1) the
-  prediction-table statement now says the files were streamed/hashed with only
-  digests published; (2) a post-staging `nvidia-smi` capture is added; (3) the
-  journal capture now reports the retained `submitted` record and the 0-pending
-  query; (4) the byte figure now distinguishes `du -sb` from file-content
-  bytes. Optional minors 5–6 (empty `.stage*` source dirs; "in-memory relay"
-  phrasing) are also recorded. A recheck of the revisions is requested; this
-  record does not self-accept.
+  `fda25420a` and returned ACCEPTED WITH MINORS. It rechecked the revised tip
+  `77107f92` and re-passed 21/21 manifest entries, 203/203 staged files,
+  40/40 static bindings, 79/79 record bindings and 26/26 A5 source bindings;
+  its remaining required item was the privacy wording, corrected in this
+  revision. The record reports the verdict honestly rather than self-accepting;
+  the coordinator's merge note should carry the final tip and verdict.
 
 ## What happens next
 
