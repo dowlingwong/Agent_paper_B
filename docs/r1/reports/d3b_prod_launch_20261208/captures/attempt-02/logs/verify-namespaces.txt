@@ -1,0 +1,1 @@
+{"checked_budget_indexes": [1, 80], "max_seed": 20801, "min_seed": 20010, "seed_count": 160, "verdict": "PASS", "verify_runs": 2, "verify_seed_base": 20000}
