@@ -109,7 +109,7 @@ def verify_checkout(root, main, fields):
             "published independent review does not accept the exact D.3b code")
 
 
-def verify_receipts(env, smoke, fields, manifest, deployment):
+def verify_environment_receipt(env, manifest, deployment):
     route = manifest.raw["route"]
     extension = route["environment"]["extension_proposal"]
     lock = extension["lock"]["sha256"]
@@ -124,6 +124,11 @@ def verify_receipts(env, smoke, fields, manifest, deployment):
             and env.get("a3_deterministic") is True
             and type(max_diff) in (float, int) and math.isfinite(max_diff) and 0 <= max_diff <= 1e-12,
             "D.3b needs the approved overlay and deterministic A3 train/dev receipt")
+
+
+def verify_receipts(env, smoke, fields, manifest, deployment):
+    verify_environment_receipt(env, manifest, deployment)
+    route = manifest.raw["route"]
     require(smoke.get("schema") == "r1_d3b_same_job_smoke/v1" and smoke.get("status") == "PASS"
             and smoke.get("cases_passed") == list(range(1, 10))
             and smoke.get("arms_frozen_sha256") == fields["arms_frozen_record_sha256"]
@@ -270,7 +275,8 @@ def verify_sidecar(probe, url, pid, lease, expected_digest):
     finally:
         http.close()
     if payload.get("digest") != expected_digest:
-        raise SidecarPinMismatch("the A5 health digest differs from the frozen sidecar pin")
+        raise SidecarPinMismatch(f"the A5 health digest {payload.get('digest')!r} differs from {expected_digest!r}")
+    return {"http_status": response.status, "digest": payload["digest"], "status": payload["status"], "pid": pid}
 
 
 def verify_services(args, manifest, launch, observed, prior, *, probe=None):

@@ -1,0 +1,11 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+host=deepthought user=dwong utc=2026-12-08T16:07:06Z
+source=/ceph/dwong/paperb_arms_frozen_20261208/artefacts
+1.4G	/ceph/dwong/paperb_arms_frozen_20261208/artefacts
+203
+--- record check ---
+SUMMARY ok=79 bad=0 missing=0 total=79
+--- direct Ada route ---
+zli538@129.13.101.12: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).

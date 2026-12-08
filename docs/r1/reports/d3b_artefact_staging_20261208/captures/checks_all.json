@@ -1,0 +1,476 @@
+[
+ {
+  "arm": "A3",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3/model.txt",
+  "sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3"
+ },
+ {
+  "arm": "A3",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3/calibration.json",
+  "sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8"
+ },
+ {
+  "arm": "A3",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3/predictions.json",
+  "sha256": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b"
+ },
+ {
+  "arm": "A3",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3/selection.json",
+  "sha256": "9e98825eb0cb96497e0b5111ad18f348e4a926a0184e32217dbea0185d9655bc"
+ },
+ {
+  "arm": "A3@lono:digits_mlp",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/model.txt",
+  "sha256": "be9a8022eb5fe641e122879d3af5721819aba12508044bb6b405cce94919805f"
+ },
+ {
+  "arm": "A3@lono:digits_mlp",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/calibration.json",
+  "sha256": "8e6c6eb1f12ed27f9a6f27b70495fd2e2048c6a3abb13964a3b506338a141079"
+ },
+ {
+  "arm": "A3@lono:digits_mlp",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/predictions.json",
+  "sha256": "ca4e046b747c236fe8bdf2be7699c47c57e07e12ebb77bdf29dc44e768633386"
+ },
+ {
+  "arm": "A3@lono:digits_mlp",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/selection.json",
+  "sha256": "f84fc952ef69f016438c447b1c17bd73e40d3e96cd9aa7901434b38363bf7fa5"
+ },
+ {
+  "arm": "A3@lono:openml_breast_w",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/model.txt",
+  "sha256": "8b36cabf32ba2af9f29040a72e568205170669f15ba1745595df1d7307f8e7ba"
+ },
+ {
+  "arm": "A3@lono:openml_breast_w",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/calibration.json",
+  "sha256": "ba0a650b2862b1d655d385dc742b4e5d4ff989db25b235f3e29e274c3f7ec9b6"
+ },
+ {
+  "arm": "A3@lono:openml_breast_w",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/predictions.json",
+  "sha256": "8659900aabe0ce1c0f9d623c79ffe65d5aca0bc97bd21451ce173e3804fdb6a2"
+ },
+ {
+  "arm": "A3@lono:openml_breast_w",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/selection.json",
+  "sha256": "247b9a18e5b6d2eb7247d4c4410fced4e89d029f0e3f672a1343ad2304e614c8"
+ },
+ {
+  "arm": "A3@lono:openml_climate",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_climate/model.txt",
+  "sha256": "4f4f2ef8ee64da5d70efb86cceb0b45a9311174a3d87f6f14df149a43d17b009"
+ },
+ {
+  "arm": "A3@lono:openml_climate",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_climate/calibration.json",
+  "sha256": "69d26578178fd16afd86fbcfd41e2e0eeb70ebbe4f8b6e7f9ff26bd832c52350"
+ },
+ {
+  "arm": "A3@lono:openml_climate",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_climate/predictions.json",
+  "sha256": "fa342378ee47e0087218ae87a655b84c2b41d574b24451a9b931ef8e68fc90e2"
+ },
+ {
+  "arm": "A3@lono:openml_climate",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_climate/selection.json",
+  "sha256": "c0a9dea9fc04061ad1f7d011a82ff01c483f693458bdc8b1eb0a4221cd04c7d9"
+ },
+ {
+  "arm": "A3@lono:openml_credit_approval",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/model.txt",
+  "sha256": "acdede833cc6a2b53a5165dbdb77e875932415e5c9e248cde4140c7ede0e2d37"
+ },
+ {
+  "arm": "A3@lono:openml_credit_approval",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/calibration.json",
+  "sha256": "495cc201c74b3eb9c85c0e83fd813f2c229ed8b29b54226bfa66bcc10aa6a8bf"
+ },
+ {
+  "arm": "A3@lono:openml_credit_approval",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/predictions.json",
+  "sha256": "472685cdd2e8c1dc1d099cbc20fdbff7e2301e1f0eac4aa01d9dc7aba20604df"
+ },
+ {
+  "arm": "A3@lono:openml_credit_approval",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/selection.json",
+  "sha256": "f7377c0843b744f016f1f73576ba726411ac55f33a59e04640c66d9d748f1305"
+ },
+ {
+  "arm": "A3@lono:openml_ionosphere",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/model.txt",
+  "sha256": "e548cf9aa14de4456f86b199bacec540dc5530ee403a6b4f76120066aa6ccc00"
+ },
+ {
+  "arm": "A3@lono:openml_ionosphere",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/calibration.json",
+  "sha256": "b806f5d9606de16507a45d368cd01d19561600198c1404654f01b8c1b85b666f"
+ },
+ {
+  "arm": "A3@lono:openml_ionosphere",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/predictions.json",
+  "sha256": "4ba9bb499c4f8a4551f79c1d4f4b4a980257f4074e2a0895b528da58ca539ae9"
+ },
+ {
+  "arm": "A3@lono:openml_ionosphere",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/selection.json",
+  "sha256": "913b716ef7fdbd98242de499048e15503f85d1d9555c800430bcded7e752133a"
+ },
+ {
+  "arm": "A3@lono:openml_sonar",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/model.txt",
+  "sha256": "36bb86bee8bc836d7baf898015e910645e3b1b8d2e65791eb25a41823c373dfa"
+ },
+ {
+  "arm": "A3@lono:openml_sonar",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/calibration.json",
+  "sha256": "e9bef08e274df723dcdce18d2cdde3511da8a34688a38455d5c2c0abac3c6687"
+ },
+ {
+  "arm": "A3@lono:openml_sonar",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/predictions.json",
+  "sha256": "b2ea7acda52d1506dfb746b0f29f5e69bf0b08280a26abbd3af94152113b34b4"
+ },
+ {
+  "arm": "A3@lono:openml_sonar",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/selection.json",
+  "sha256": "976547db248b5357ef1ee693849b0d5d0dadeb1f8f7fb09693581d7d4a1600d8"
+ },
+ {
+  "arm": "A3@lono:tabular_mlp",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/model.txt",
+  "sha256": "ce7a4e199acb1c9fa3403847a7edce177eac3d33bd451c02e4d644dbaa3338b5"
+ },
+ {
+  "arm": "A3@lono:tabular_mlp",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/calibration.json",
+  "sha256": "e5d676c472ac9ad0ca973452207b80b6281d19d5756031e15770b4aee073d3d9"
+ },
+ {
+  "arm": "A3@lono:tabular_mlp",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/predictions.json",
+  "sha256": "4b8ffaf701bff51e6c97ee54bac1cde2532988268144a969ab29cd7b113683e1"
+ },
+ {
+  "arm": "A3@lono:tabular_mlp",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/selection.json",
+  "sha256": "fbd79e8925106dd99b65f8afbcac2450c54e84fb0a564066d930e6b5687d1b39"
+ },
+ {
+  "arm": "A3@loso:MLAgentBench",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/model.txt",
+  "sha256": "932b1633a76b13bc8d9c5016115387626f558c4012def890b72928589b9a33c2"
+ },
+ {
+  "arm": "A3@loso:MLAgentBench",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/calibration.json",
+  "sha256": "d410dbbc99b262553ce8d5fec8707e6056f89d06dc776f57b19cacbe1d710ca9"
+ },
+ {
+  "arm": "A3@loso:MLAgentBench",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/predictions.json",
+  "sha256": "bfb83c499b5e636f9199a204e30d45a84e7745b754427a561e91c487f111193b"
+ },
+ {
+  "arm": "A3@loso:MLAgentBench",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/selection.json",
+  "sha256": "c442af0597b96d435756c7d955b842c4e3505e151bcaedfab318d255f5723740"
+ },
+ {
+  "arm": "A3@loso:MLGym",
+  "kind": "checkpoint",
+  "path": "arms_t1_20261206/a3/A3__loso__MLGym/model.txt",
+  "sha256": "5da7249f1b4e5fe4af972a1c027d36597fae6d558aaf9665ff0f9edfc7abc8d9"
+ },
+ {
+  "arm": "A3@loso:MLGym",
+  "kind": "calibration",
+  "path": "arms_t1_20261206/a3/A3__loso__MLGym/calibration.json",
+  "sha256": "9b6d897e7b2983e2f6f29a5a19a0240ab31c66051c8b1b0a6beb18175869c980"
+ },
+ {
+  "arm": "A3@loso:MLGym",
+  "kind": "predictions",
+  "path": "arms_t1_20261206/a3/A3__loso__MLGym/predictions.json",
+  "sha256": "bfa58b22bd82e269dccd2c385281d367da2d04c666c22e7f2ffd89d0032e15b7"
+ },
+ {
+  "arm": "A3@loso:MLGym",
+  "kind": "selection",
+  "path": "arms_t1_20261206/a3/A3__loso__MLGym/selection.json",
+  "sha256": "1591fab3dc47921ece8efebaa7e570434215917704421421184a9d6e6aa0366f"
+ },
+ {
+  "arm": "A5",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best",
+  "sha256": "868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed"
+ },
+ {
+  "arm": "A5",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json",
+  "sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551"
+ },
+ {
+  "arm": "A5",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5/predictions.json",
+  "sha256": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701"
+ },
+ {
+  "arm": "A5-kev-0.8b",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/stage_s/best",
+  "sha256": "c5d50921907f4c1b684397abe6edefeaeae8a491cecb1f1b9683a628bd61caa3"
+ },
+ {
+  "arm": "A5-kev-0.8b",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "783b4ccd26d286c5f5310462dda90efe8efdd4f5795841480b187104f98ace25"
+ },
+ {
+  "arm": "A5-kev-0.8b",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5-kev-0.8b/predictions.json",
+  "sha256": "8e3b4987a07b5a5aa730c25c85b84d5c803af82bb11bfe76e686688eb7be078f"
+ },
+ {
+  "arm": "A5-qwen3.5-0.8b-base",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01/stage_s/best",
+  "sha256": "2cbe6c0079e85dc7a670aaa2ac76f42987fbf3ba4dfb6f9757fb4686a4b15204"
+ },
+ {
+  "arm": "A5-qwen3.5-0.8b-base",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "947d8b4d6dd8a6da2016448f249f329fe15e0e3861d1be3015c739447918d6de"
+ },
+ {
+  "arm": "A5-qwen3.5-0.8b-base",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5-qwen3.5-0.8b-base/predictions.json",
+  "sha256": "e4e745ae0c41cfd052fd00bdae02997377b0e3c01ceb0519d14ab6d1ac997598"
+ },
+ {
+  "arm": "A5-qwen3.5-4b-base",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/stage_s/best",
+  "sha256": "12342953e48ced112d770300fc6d44262ba98cfe51bda691f72b31a938c4e377"
+ },
+ {
+  "arm": "A5-qwen3.5-4b-base",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "00288f86d6a29f99732a00ecdd33d2af2e08f2ced980cda789a617d6858704a5"
+ },
+ {
+  "arm": "A5-qwen3.5-4b-base",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5-qwen3.5-4b-base/predictions.json",
+  "sha256": "0e3dc66c5a626647ca176d8f7a9121af2df5acdf470c4af7aadc450fe8ad1442"
+ },
+ {
+  "arm": "A5@lono:digits_mlp",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+  "sha256": "a12a823f0307693255e8bf3f59a52f76751336f27e9702e04eb5058e1118c032"
+ },
+ {
+  "arm": "A5@lono:digits_mlp",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "ba3f9a25d44fcde52b672fd7e1e1d98125aec512a092c281a6a338821cad6933"
+ },
+ {
+  "arm": "A5@lono:digits_mlp",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@lono:digits_mlp/predictions.json",
+  "sha256": "a33e0c5cb5a6e0a9b40bf17d0071ce071f3f80179cc0e89c992e4921d1e3da97"
+ },
+ {
+  "arm": "A5@lono:openml_breast_w",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_breast_w/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/stage_s/best",
+  "sha256": "ef2b677caa3905864006e1fd8c1261f33a46031f86147c309eedf3d6fac230f0"
+ },
+ {
+  "arm": "A5@lono:openml_breast_w",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_breast_w/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "43892b5022bac2625d595b5a9669d291343cd73ba4f8925f5b9b43340278b40c"
+ },
+ {
+  "arm": "A5@lono:openml_breast_w",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@lono:openml_breast_w/predictions.json",
+  "sha256": "316eca9a7ba98bd2fdea5c00d2a36ddc7d6955ff3398fe9f13acd60b328a448d"
+ },
+ {
+  "arm": "A5@lono:openml_climate",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_climate/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+  "sha256": "7033fe6e3425ff48ded65d38ce407ed42aa9fa452f19c95425dd9fa305004397"
+ },
+ {
+  "arm": "A5@lono:openml_climate",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_climate/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "2311caf7b648fc65a65ed2db4e2d5e69acd143cafb6b4f7c80410fb8b9a42e33"
+ },
+ {
+  "arm": "A5@lono:openml_climate",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@lono:openml_climate/predictions.json",
+  "sha256": "f4279061a3d9f37861730000ee054c636bdcf4ff0b306a26e30ca5ccedc2d829"
+ },
+ {
+  "arm": "A5@lono:openml_credit_approval",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_credit_approval/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+  "sha256": "38eb5576e0d4bf62887d977288cc82bcfcef13787ad0f7409873cae1d0dbd112"
+ },
+ {
+  "arm": "A5@lono:openml_credit_approval",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_credit_approval/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "a09a04909cb597d8f9291d578a1ee3cfeaa4084d895176e991cd9566f43c329c"
+ },
+ {
+  "arm": "A5@lono:openml_credit_approval",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@lono:openml_credit_approval/predictions.json",
+  "sha256": "78430bd4b74c395eda3ed570ade94304db674d79e3447bd7500a2cb766fe7ab0"
+ },
+ {
+  "arm": "A5@lono:openml_ionosphere",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_ionosphere/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+  "sha256": "aae2c4ccc3d41ef4c2aff5b2f776633c97b2dc83e30894f5e8ad2c960f34382a"
+ },
+ {
+  "arm": "A5@lono:openml_ionosphere",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_ionosphere/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "58c706bafcd462064ebd6d3c62886c520b4e5db18df8e224eae007d34a77e8de"
+ },
+ {
+  "arm": "A5@lono:openml_ionosphere",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@lono:openml_ionosphere/predictions.json",
+  "sha256": "cba93aa4068246f6bb2af509a665197431ef76849a88d31eb27c1b91804902fe"
+ },
+ {
+  "arm": "A5@lono:openml_sonar",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_sonar/pooled/kev-0.8b-lr0.0001-s0/attempt-01/stage_s/best",
+  "sha256": "535baa8f074022916df522729137099660bd735a0ff995c9e77df95b803cc95b"
+ },
+ {
+  "arm": "A5@lono:openml_sonar",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_sonar/pooled/kev-0.8b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "44fd978091b7316c9f1ad49ede006e3567bd141ab988676b7194c2dbe6c20e4e"
+ },
+ {
+  "arm": "A5@lono:openml_sonar",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@lono:openml_sonar/predictions.json",
+  "sha256": "59f22f839e3ce770b22020cd4733afee711e0599a2a049ddc186b4340df961aa"
+ },
+ {
+  "arm": "A5@lono:tabular_mlp",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+  "sha256": "ec591231bd93d874f4ba6edc003b2f0c1f9aa42b1291e10ec1ffff1f22cd5aae"
+ },
+ {
+  "arm": "A5@lono:tabular_mlp",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "40d4d53db43ebef96d83ee9fb20754962d32c28da93a9b0a0f51a989a3fe56b1"
+ },
+ {
+  "arm": "A5@lono:tabular_mlp",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@lono:tabular_mlp/predictions.json",
+  "sha256": "38951474e063727e86beba4db6d6e2f66cb680b66d20efeaec5c963bb7728e17"
+ },
+ {
+  "arm": "A5@loso:MLAgentBench",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLAgentBench/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+  "sha256": "8675c68f8f5e6b57e2df14ed55445bef2dbbe15bbc6e10b83dc7e8b9b7640e5d"
+ },
+ {
+  "arm": "A5@loso:MLAgentBench",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLAgentBench/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "8e85d0e10249405987055a13e8067d4c0048b99dc3ee43c64ff6a1c8dfbdd503"
+ },
+ {
+  "arm": "A5@loso:MLAgentBench",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@loso:MLAgentBench/predictions.json",
+  "sha256": "de1041acd865d6b2309d107d6b63cdf78d1c761f607005236368ae5e9b136d40"
+ },
+ {
+  "arm": "A5@loso:MLGym",
+  "kind": "checkpoint",
+  "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLGym/pooled/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+  "sha256": "10ddeefcfc0ad6c1af9adc2a6c71f5c2fcdb605759651165aea8513bb8350102"
+ },
+ {
+  "arm": "A5@loso:MLGym",
+  "kind": "calibration",
+  "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLGym/pooled/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+  "sha256": "5958bba52d0b7a39898d946b601a55a00cf211da526d0577a958a3a147070a63"
+ },
+ {
+  "arm": "A5@loso:MLGym",
+  "kind": "predictions",
+  "path": "a5-predict-only/A5@loso:MLGym/predictions.json",
+  "sha256": "8a86ef90558ef0ceb711ff4ae964631d81061aae22f111d98abd0c883151927c"
+ }
+]

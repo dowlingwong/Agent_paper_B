@@ -1,0 +1,6 @@
+--- A5 source verify (Ada P.4 out only) ---
+SUMMARY ok=26 bad=0 missing=0 total=26
+--- STATIC full ---
+static_ok=40 total=40
+ea28564b35462352d6d1ecc82e9e29f7ee10cacc049a2b47ef80f0a19aec11a8  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/checks_out.json
+f4c4f846f33e847830f91169c62ae8e1423c45ef2328b80a095a407de3438ba1  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/static-check.txt

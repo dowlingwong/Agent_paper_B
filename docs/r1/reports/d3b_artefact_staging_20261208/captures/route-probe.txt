@@ -1,0 +1,6 @@
+# Direct deepthought -> Ada route probe, 2026-12-08T16:07:06Z
+# deepthought can resolve and reach ucrtasl.etp.kit.edu:22 (129.13.101.12, TCP open)
+zli538@129.13.101.12: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).
+# No DWONG key is authorised on the Ada account; the Mac worker key is authorised.
+# Route used: deepthought tar -> ssh stream through the worker shell -> Ada tar.
+# No bytes were written to the Mac filesystem; no git transport was used.

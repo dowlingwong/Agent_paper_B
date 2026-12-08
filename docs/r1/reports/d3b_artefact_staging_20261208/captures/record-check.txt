@@ -1,0 +1,1 @@
+SUMMARY ok=79 bad=0 missing=0 total=79

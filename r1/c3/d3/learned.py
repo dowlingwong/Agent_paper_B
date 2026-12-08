@@ -306,6 +306,7 @@ def serve_a5(argv=None):
         ap.add_argument(f"--{arg}", type=Path, required=True)
     for arg in ("manifest-sha256", "record-sha256", "lease", "gpu-uuid"):
         ap.add_argument(f"--{arg}", required=True)
+    ap.add_argument("--engineering-metrics", type=Path, help="write synthetic smoke forecast timing and prompt hashes")
     args = ap.parse_args(argv)
     sidecar = None
     try:
@@ -332,11 +333,19 @@ def serve_a5(argv=None):
                       host_config=args.host_config)
         import torch
 
-        sidecar = Sidecar(pin, FrozenA5Loader())
+        loader = FrozenA5Loader()
+        if args.engineering_metrics is not None:
+            from r1.c3.d3.d3b_smoke_reference import MeasuredLoader, modules
+
+            loader = MeasuredLoader(loader, args.engineering_metrics)
+        sidecar = Sidecar(pin, loader)
         url = sidecar.start(endpoint.hostname, endpoint.port)
-        print(json.dumps({"url": url, "pid": os.getpid(), "digest": sidecar.digest,
-                          "sidecar_runtime": route["sidecar_runtime"],
-                          "torch_num_threads": torch.get_num_threads()}, sort_keys=True), flush=True)
+        receipt = {"url": url, "pid": os.getpid(), "digest": sidecar.digest,
+                   "sidecar_runtime": route["sidecar_runtime"], "torch_num_threads": torch.get_num_threads()}
+        if args.engineering_metrics is not None:
+            receipt["engineering_runtime"] = {"cuda": torch.version.cuda,
+                                              "modules": modules(("torch", "transformers", "tokenizers", "huggingface_hub"))}
+        print(json.dumps(receipt, sort_keys=True), flush=True)
         sidecar.thread.join()
     except KeyboardInterrupt:
         return 0
