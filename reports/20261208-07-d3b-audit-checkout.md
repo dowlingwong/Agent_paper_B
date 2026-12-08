@@ -1,4 +1,4 @@
-# local/20261208-07 — D.3b terminal audit checkout ready for independent review
+# local/20261208-07 — D.3b terminal audit checkout accepted and published
 
 for: coordinator
 
@@ -6,7 +6,10 @@ for: coordinator
 - **Branch and tip.** `local-20261208-07-d3b-audit-checkout` @ `052aa576a3ae9c1a1eb998234eacf38978d0ad80`. Operator instructions are at `docs/r1/runbooks/D3B_TERMINAL_AUDIT_20261208.md`.
 - **Result.** A separate `r1.c3.d3.d3b_audit` entry gates projection, terminal audit, G7 and the one frozen analysis on published launch and audit authority. It checks all 14 original chunk seals and the reviewed admission digest, checks D.3a start hashes before auditing, reuses the G6 deepthought lane and audit seed law, and requires exact reproduction of the frozen D.3a family. It reports the requested usage and mechanism counts alongside the final-gain contrasts and intervals, with both skip categories and separate Kev GPU and service-time columns.
 - **Tests.** 86 focused tests passed, including the synthetic 14-chunk and 252-campaign G6 → G7 → analysis path. The frozen analysis, its tests and rev 7 are byte-identical to base. The full suites had zero new failure or error IDs and five more passing tests. The command-line probe against the published unsigned note refused before creating output.
-- **Review.** Pending. The coordinator routed independent tier-E review of this exact tip. Under the published author signature, the coordinator can publish the audit checkout and the `R1-D3B-TERMINAL-AUDIT` row with the exact audit commit and review digest after acceptance. Execution requires completed production, reviewed admission and a fresh deepthought check.
+- **Review and publication.** Independent tier-E **ACCEPTED** at `5883e996` for the exact tip `052aa576`.
+  The coordinator merged the checkout and review at `6fc86d75e` with identical failure IDs and published
+  `R1-D3B-TERMINAL-AUDIT` at `fec06921da345e3e9d134838a31018bba1e38655`. The gate review's SHA-256 is
+  `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922`. The Local card is closed.
 
 ## Matched full suites
 
@@ -39,7 +42,7 @@ The audit review and its digest, the signed D.3b note digest, and the reviewed p
 
 **Decided alone.** Reused the published D.3a G6 runner and deepthought lease. The transfer projects the sealed G1 summary/events needed for G7 alongside the snapshot and keep inputs. The results report uses counts aggregated over 126 campaigns per arm and intervals from the frozen paired contrasts.
 
-## Round close after the D.3b signature
+## Previous checkpoint after the D.3b signature
 
 The queue is `ca78783d64001ee0e28fa4979db5c96f92040caf` and published main is
 `a37bce5fd14da8fe4d7d3a13ceb853a3fe4acf5e`. Local is idle after reconciling the task cards and worker reports.
@@ -75,3 +78,29 @@ ID hash above were checked against the saved runs. This round changed only this 
 **Decided alone.** Fetched into isolated writable Git metadata after the assigned worktree's shared
 `FETCH_HEAD` refused writes. Preserved the parked G.5 edits. Local made zero submissions and opened no
 sealed outcomes.
+
+## Round close after publication of terminal-audit authority
+
+**Queue and base.** Reconciled `coord/coordinator` at `882ab646e2c3dee4dcda94f67f2bd53aea1cf9cd`,
+published main at `fec06921da345e3e9d134838a31018bba1e38655`, and report parent
+`6d1e7ef9650e8cbaf1e1c10fdab3544700d3c3aa`. No runnable Local card remains. The rows-(g) inventory
+`local/20261126-07` was accepted and reported, and the HPO-REF runner `local/20261127-15` was published.
+The older queue entries must be read with their subsequent dispositions. The houseprice fix `local/20261126-01`
+and its accepted `for: compute` handoff are complete. The published CPU-set PASS at `065f25c5` covers
+`tasl2-cpuset-mlgym_houseprice-20261128`.
+
+**Checks this round.** Verified the remote task tip and its ancestry on main, `git diff --check` from the exact
+task base, identical `r1/` bytes across the tested tip, checkout merge and published authority, and the published
+note and review SHA-256 values above. The review at the gate path matches the independent review byte for byte.
+The full-suite comparison above is the existing exact-tip run. This round updates only this report.
+
+| Lane | State and next check |
+| --- | --- |
+| D.3b production, `compute/20261208-01` | Owner journal records two Ada submissions from signed code `ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3`. The first, `d3b-prod-20261208-a` (pane `%32`, PID `905909`, 21:30:46 UTC), stopped at chunk 01 with `rc=2` because the job PID failed the exact leased CUDA environment check. Compute's host check recorded no campaign from that attempt. The second, journal key `d3b-prod-20261208-a-a02` (pane `%33`, PID `946998`, Ada card 7, submitted 21:37:17 UTC), started A3 / `digits_mlp` chunk `01` at 21:37:41 UTC. This was the latest active attempt visible in the Compute session. Check the owner STOP and chunk reports. The coordinator and Compute should reconcile the first refusal, the retry basis under the signed STOP rules, and the changed driver digest `e48015ed97f0bc93b082bd3de27b978cad6210132ad207be4c09f3381505c86b` before admitting retry outputs. The published Compute report 116 predates these jobs. |
+| D.3b terminal audit, G7 and frozen analysis | The published binding resolves the desk dependency. Compute needs 14 accepted chunk seals, a reviewed production admission, and the deepthought environment check. Run detached at exact `052aa576`. Review the completion receipt and driver exit, compare the start-seed results across all 126 instances, reproduce the D.3a-only family in the deepthought interpreter, and record `FINAL_OUT` before the single `finish`. |
+| A4 and offline gate | A4 drafts `3d5822c6` await coordinator review and executable dispatch. The test release requires the supplementary freeze or recorded omission, the release tooling and post-freeze units 3–5, and a signed test/evaluation release. Proof prerequisites still precede the gate read. |
+| Other jobs and blocked work | Compute report 116 last observed Paper B idle on deepthought and TASL-2/7 and Paper A HTCondor `760193.0` held. Smoke `d3b-smoke-eng-20261208c` is complete, PID `3821536`, 9/9 PASS. `gemma-context-retry2-20261208c` remains stopped after three completed pairs pending post-D.3b disposition. HPO-REF and D.3c await their own launch prerequisites. Writer is idle with T1 delivery `writer/20261206-02` awaiting tier-D review. |
+
+**Decided alone.** Used separate writable Git metadata after the assigned worktree's shared `FETCH_HEAD` denied
+writes. Preserved the parked G.5 edits and reconciled the production attempts from the local Compute journal and
+Compute's host-status summary. Local made zero submissions and opened no sealed outcomes.
