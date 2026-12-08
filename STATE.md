@@ -675,3 +675,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **06:00:** D.3b stage-b recheck ACCEPTED @ 5c5ef7e8 (m1–m5 fixed; launch-gate header present). Full suite base vs merge (stage-b 5c5ef7e8 + Compute env record 35e17bcf) running. R1-D3B-ENV decision line sent to the author (AUTHOR.md).
 
 **06:15:** merged D.3b launch prep + env record + four Claude reviews → main `5f1c4169` (stage-b 5c5ef7e8 on main; suite base vs merge same failure IDs, 83/27). Waiting: author R1-D3B-ENV; A5 discover/L1/L2 on Compute.
+
+**06:20:** A5 REPRODUCED: pinned FLA kernel configs regenerate the sealed phase-2 Kev-4B logits bit-for-bit (L1/L2, 0.0325 device-h); 0.004279 was kernel configuration; author fallback not needed. Merged diagnosis records + reviews → main 4dc0d2bd — NOTE: review branches carried Local probe/sweep/predict-only code (00de608a lineage) → full suite 5f1c4169 vs 4dc0d2bd running post-merge (process slip; fix forward if any new failure). Card: Local integrates pins for all arms; then re-measure; then the predict-only signature item.
