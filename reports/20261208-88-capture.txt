@@ -1,0 +1,39 @@
+report: 20261208-88
+time_utc: 2026-12-08T04:30Z
+base_main: 18af12b7883d55715985f4beed33b15e8f8c2cef
+queue: 7bb651e4828351a801576e1c9092d753a1b21dcc
+report_parent: 6a3d34dd0cf491dbc8c33fcd9d5dba8abb951363
+delivery_branch: compute-20261208-01-d3b-env-lock 35e17bcfe6475100aae36c3099b971399b4fb6e9
+env_record_sha256: 5393544ce8907bdb4f20d615e636f2337e726e3eeefe0882eeaafa6318707c47
+env_traindev_script_sha256: 8811c08f37e1f6a87bbc385687bcc17c3e4ec18e51a0ffe77d8c16988d7e2b9a
+env_sha256sums_sha256: cef8b2310c1e248423606ef112e738991f5cfbcc76bf91e04a1f931881099452
+env_superseded_record_sha256: 4eb808ac1fc02d96169d46b7b173f099e3277a5baade54db903e80e64b47dea3
+env_traindev_receipt_sha256: 7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc
+m6_targets: 3355 (train 2249 + dev 1106)
+m6_exact_rows: 1839
+m6_max_abs_diff: 1.1102230246251565e-16
+m6_rows_over_1e-12: 0
+m1_wording: "scored train/dev only; the feature tables were loaded in full, as in the A3 fit; no labels read"
+m4_code: ee04e1b968bc98f2339c883d0244a972f2e58f25
+m4_checkout: /data1/zli538/paperb_d3b_stageb_20261208/code-ee04e1b9
+m4_interpreter: /data1/zli538/paperb_p4_20261127/venv/bin/python
+m4_interpreter_resolved: /data1/zli538/paperb_p4_20261127/uvpython/cpython-3.12.10-linux-x86_64-gnu/bin/python3.12
+m4_interpreter_sha256: 8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9
+m4_python: 3.12.10
+m4_torch: 2.6.0+cu124
+m4_transformers: 5.19.0
+m4_lightgbm: 4.7.0
+m4_numpy: 2.4.4
+m4_ar_harness_root: /data1/zli538/paperb_p4_20261127/harness
+m4_module_file: /data1/zli538/paperb_d3b_stageb_20261208/code-ee04e1b9/r1/c3/d3/learned.py
+m4_import_rc: 0
+m4_m_help_rc: 0
+m4_git_ls_remote_rc: 0
+m4_git_ls_remote_main: 18af12b7883d55715985f4beed33b15e8f8c2cef refs/heads/main
+host_ada: all 8 cards 5 MiB, 0%, no compute apps, only host-owner perm tmux
+host_tasl2: 353 MiB, 0%, load 0.18
+host_tasl7: 45 MiB, 0%, load 0.02
+host_deepthought: load 0.86, 465 GiB available, /work 786G free, /ceph 335T free
+htcondor: 760193.0 held; g4401 slot1 unclaimed/0 GPUs, 1_1/1_2 claimed/2 GPUs; no startable batch GPU
+journal: no pending intents; no tmux session of ours
+other_runnable_card: none
