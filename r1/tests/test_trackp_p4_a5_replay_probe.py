@@ -91,6 +91,8 @@ def test_gpu_check_requires_one_card_and_excludes_foreign_compute(monkeypatch, d
     ({}, "fresh", None),
     ({probe.ALLOCATOR: probe.PHASE2_ALLOCATOR}, "phase2-path", None),
     ({"TRITON_PRINT_AUTOTUNING": "0"}, "fresh", "TRITON_PRINT_AUTOTUNING"),
+    ({"FLA_CACHE_MODE": "default"}, "fresh", "unset FLA_CACHE_MODE"),
+    ({"FLA_CONFIG_DIR": "/configs"}, "fresh", "unset FLA_CACHE_MODE"),
     ({"CUDA_VISIBLE_DEVICES": "0,5"}, "fresh", "one Ada GPU UUID"),
     ({"HF_HUB_OFFLINE": "0"}, "fresh", "pinned offline cache"),
     ({}, "phase2-path", "allocator environment"),
@@ -104,7 +106,8 @@ def test_probe_environment(monkeypatch, tmp_path, overrides, leg, message):
     env = {"TRITON_PRINT_AUTOTUNING": "1", "CUDA_VISIBLE_DEVICES": gpu,
            "AR_HARNESS_ROOT": str(args.harness), "HF_HOME": str(args.assets / "hf"),
            "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
-    monkeypatch.delenv(probe.ALLOCATOR, raising=False)
+    for key in (probe.ALLOCATOR, "FLA_CACHE_MODE", "FLA_CONFIG_DIR"):
+        monkeypatch.delenv(key, raising=False)
     for key, value in (env | overrides).items():
         monkeypatch.setenv(key, value)
     if message:
@@ -183,6 +186,7 @@ def test_sealed_reference_digest_is_checked_before_opening_member(monkeypatch, t
       "--reference-logits-sha256", "a" * 64], "batch 0 only"),
     (["--pin", "match.json", "--reference-logits-sha256", "a" * 64], "two passes"),
     (["--reference-logits-sha256", "abc"], "sealed dev logits SHA-256"),
+    (["--discover-only", "--batches", "0", "--reference-logits-sha256", "a" * 64], "without a scoring pass"),
 ])
 def test_sweep_and_pin_reject_unbound_or_wrong_rosters(monkeypatch, capsys, flags, message):
     from types import SimpleNamespace
@@ -251,3 +255,49 @@ def test_observe_tuning_keys_does_not_change_forward_arguments():
         assert tuner.run(data, NB=2)[1] == 2
         assert seen == {"kernel": {'[2, "float32"]'}}
     assert "run" not in vars(tuner)
+
+
+def test_discovery_uses_full_module_paths_and_unwraps_heuristics(monkeypatch):
+    from types import SimpleNamespace
+    from r1.scripts.htcondor.trackp_p4 import p4_a5_kernel_sweep as sweep
+
+    class Autotuner:
+        def __init__(self):
+            self.cache = {}
+            self.configs = [SimpleNamespace(all_kwargs=lambda: {"num_warps": 4}),
+                            SimpleNamespace(all_kwargs=lambda: {"num_warps": 8})]
+
+    class Heuristics:
+        def __init__(self, fn):
+            self.fn = fn
+
+    exact, decoy = Autotuner(), Autotuner()
+    name = "recompute_w_u_fwd_kernel"
+    chosen = "fla.ops.gated_delta_rule.wy_fast"
+    other = "fla.ops.delta_rule.wy_fast"
+    modules = {chosen: SimpleNamespace(**{name: Heuristics(Heuristics(exact))}),
+               other: SimpleNamespace(**{name: decoy})}
+    monkeypatch.setattr(sweep, "MODULES", {name: chosen})
+    load = Mock(side_effect=modules.__getitem__)
+    found = sweep.discover(Autotuner, Heuristics, load_module=load)
+    assert found[name].tuner is exact
+    load.assert_called_once_with(chosen)
+    pins = {f"{chosen}.{name}": {"num_warps": 8}}
+    probe.pin_kernel_configs(pins, autotuner_type=Autotuner, heuristics_type=Heuristics, load_module=load)
+    assert exact.configs[0].all_kwargs() == {"num_warps": 8}
+    assert len(exact.configs) == 1 and len(decoy.configs) == 2
+
+    wrapper = Heuristics(None)
+    modules[chosen] = SimpleNamespace(**{name: wrapper})
+    with pytest.raises(probe.pred.PredictStop, match="expected a Triton autotuner"):
+        sweep.discover(Autotuner, Heuristics, load_module=load)
+    wrapper.fn = wrapper
+    with pytest.raises(probe.pred.PredictStop, match="cyclic"):
+        sweep.discover(Autotuner, Heuristics, load_module=load)
+
+
+def test_pinned_replay_reports_and_detects_unpinned_autotune():
+    log = ("Triton autotuning for function l2norm_fwd_kernel finished after ...\n"
+           "unrelated stdout\n"
+           "Triton autotuning for function another_kernel finished after ...\n")
+    assert probe.autotune_counts(log) == {"autotune_lines": 2, "unpinned_autotuners": ["another_kernel"]}

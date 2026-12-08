@@ -89,6 +89,8 @@ def check_environment(args):
 
     if os.environ.get("TRITON_PRINT_AUTOTUNING") != "1":
         raise pred.PredictStop("set TRITON_PRINT_AUTOTUNING=1 before Python starts")
+    if "FLA_CACHE_MODE" in os.environ or "FLA_CONFIG_DIR" in os.environ:
+        raise pred.PredictStop("unset FLA_CACHE_MODE and FLA_CONFIG_DIR before the probe")
     uuid = os.environ.get("CUDA_VISIBLE_DEVICES", "")
     if not run.GPU_UUID.fullmatch(uuid):
         raise pred.PredictStop("set CUDA_VISIBLE_DEVICES to one Ada GPU UUID")
@@ -103,7 +105,7 @@ def check_environment(args):
     return assets, harness, uuid, allocator
 
 
-def pin_kernel_configs(pins, *, autotuner_type, load_module=import_module):
+def pin_kernel_configs(pins, *, autotuner_type, heuristics_type=(), load_module=import_module):
     """Restrict named FLA autotuners to exact configs from a reviewed trace."""
     if not isinstance(pins, dict) or not pins:
         raise pred.PredictStop("expected a nonempty kernel configuration map")
@@ -112,12 +114,8 @@ def pin_kernel_configs(pins, *, autotuner_type, load_module=import_module):
     for name, pin in pins.items():
         if not re.fullmatch(r"fla\.(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*", name):
             raise pred.PredictStop(f"expected a fully qualified FLA kernel name: {name}")
-        module, _, attribute = name.rpartition(".")
-        try:
-            autotuner = getattr(load_module(module), attribute, None)
-        except ImportError as exc:
-            raise pred.PredictStop(f"cannot import the pinned FLA kernel: {name}") from exc
-        if not isinstance(autotuner, autotuner_type) or id(autotuner) in seen or autotuner.cache or hasattr(autotuner, "best_config"):
+        autotuner = sweep.resolve_autotuner(name, autotuner_type, heuristics_type, load_module=load_module)
+        if id(autotuner) in seen or autotuner.cache or hasattr(autotuner, "best_config"):
             raise pred.PredictStop(f"expected a distinct unused Triton autotuner: {name}")
         seen.add(id(autotuner))
         matches = [config for config in autotuner.configs if config.all_kwargs() == pin]
@@ -139,6 +137,11 @@ def batch_slices(spec, size):
             raise pred.PredictStop("development batch indices must be unique, ordered and in range")
         batches = selected
     return [slice(i * pred.DEV_BATCH, min((i + 1) * pred.DEV_BATCH, size)) for i in batches]
+
+
+def autotune_counts(text):
+    names = re.findall(r"^Triton autotuning for function ([^\s]+) finished", text, re.M)
+    return {"autotune_lines": len(names), "unpinned_autotuners": sorted(set(names) - sweep.MODULES.keys())}
 
 
 def kernel_sweep(out, kernels, binding, score, raw_reference):
@@ -226,7 +229,7 @@ def execute(args):
     probe_key = f"{args.arm}-{args.leg_id}"
     binding = {**authority, "run_id": RUN_ID, "freeze_arm": args.arm,
                "leg_id": args.leg_id, "leg": args.leg, "batches": args.batches,
-               "sweep": args.sweep, "pin_receipt_sha256": match_sha}
+               "sweep": args.sweep, "pin_receipt_sha256": match_sha, "discover_only": args.discover_only}
     with (
         pred.prediction_lease(config, uuid, probe_key, 1, binding, run_id=RUN_ID) as (out, lease),
         (out / "autotune.stdout").open("x", encoding="utf-8") as trace,
@@ -240,19 +243,20 @@ def execute(args):
                                                        tiny=False, head_form=pin["head_form"]), config)
         pinned = []
         if pins is not None:
-            from triton.runtime.autotuner import Autotuner
+            from triton.runtime.autotuner import Autotuner, Heuristics
 
-            pinned = pin_kernel_configs(pins, autotuner_type=Autotuner)
+            pinned = pin_kernel_configs(pins, autotuner_type=Autotuner, heuristics_type=Heuristics)
         if args.leg == "phase2-path":
             phase2_preamble(model, pin["arm"], full_prompts, forward=sft.predict_logits)
             gpu_check(uuid)
-        model.load(checkpoint)
-        if args.sweep or match is not None:
-            from triton.runtime.autotuner import Autotuner
+        if args.sweep or match is not None or args.discover_only:
+            from triton.runtime.autotuner import Autotuner, Heuristics
 
-            kernels = sweep.discover(Autotuner)
+            kernels = sweep.discover(Autotuner, Heuristics)
         if match is not None:
             pinned_batches = {kind: sweep.resolve(kernels, config, exact=True) for kind, config in match.items()}
+        if not args.discover_only:
+            model.load(checkpoint)
 
         def score_batch(batch):
             logits = sft.predict_logits(model, full_prompts[batch], batch_size=pred.DEV_BATCH)
@@ -260,9 +264,16 @@ def execute(args):
             return logits
 
         sweep_receipt = None
+        discovery = None
         passes = []
         first = None
-        if args.sweep:
+        if args.discover_only:
+            discovery = {"gpu_isolation": gpu_check(uuid),
+                         "kernels": {name: {"module": sweep.MODULES[name], "configs": len(kernel.configs)}
+                                     for name, kernel in kernels.items()},
+                         "full": sweep.serialize(sweep.resolve(kernels, sweep.FULL)),
+                         "tail": sweep.serialize(sweep.resolve(kernels, sweep.TAIL))}
+        elif args.sweep:
             sweep_receipt = kernel_sweep(out, kernels, match_binding, lambda: score_batch(batches[0]),
                                          raw_reference[batches[0]])
         else:
@@ -270,11 +281,15 @@ def execute(args):
             for index in range(1, args.passes + 1):
                 if match is not None:
                     pieces = []
-                    for batch in batches:
+                    keys_by_batch = []
+                    for batch_index, batch in enumerate(batches):
                         assignment = pinned_batches["full" if batch.stop - batch.start == pred.DEV_BATCH else "tail"]
                         sweep.apply(kernels, assignment)
-                        pieces.append(score_batch(batch))
+                        with sweep.observe_keys(kernels) as seen:
+                            pieces.append(score_batch(batch))
                         sweep.check_used(kernels, assignment)
+                        keys_by_batch.append({"batch": batch_index,
+                                              "keys": {name: sorted(values) for name, values in seen.items()}})
                     logits = np.concatenate(pieces)
                 else:
                     logits = sft.predict_logits(model, list(selected_prompts.values()), batch_size=pred.DEV_BATCH)
@@ -290,7 +305,12 @@ def execute(args):
                 receipt = {"pass": index, "logits_sha256": pred.sha((out / f"logits-{index}.npy").read_bytes()),
                            "gpu_isolation": gpu, **metrics}
                 if match is not None:
+                    trace.flush()
+                    receipt.update(autotune_counts((out / "autotune.stdout").read_text(encoding="utf-8")),
+                                   tuning_keys_by_batch=keys_by_batch)
                     pred.P4.write(out / f"pin-pass-{index}.json", receipt)
+                    if receipt["unpinned_autotuners"]:
+                        raise pred.PredictStop("pinned replay autotuned kernels outside the reviewed assignment")
                     if metrics["bit_identical_rows"] != len(ids) or metrics["max_abs_error"] != 0:
                         raise pred.PredictStop("pinned full development replay differs from the sealed reference")
                 passes.append(receipt)
@@ -299,9 +319,11 @@ def execute(args):
                 raise pred.PredictStop(f"no forward used the pinned config: {name}")
     result = {"schema": "trackp_p4_a5_dev_logits_probe/v1", "authority": binding, "runtime": runtime,
               "reference_logits_sha256": logits_sha, "projection_sha256": args.dev_prompts_sha256,
-              "dev_prompt_sha256": dev_prompt_sha, "sweep": sweep_receipt,
-              "environment": {ALLOCATOR: allocator, "TRITON_PRINT_AUTOTUNING": "1"},
+              "dev_prompt_sha256": dev_prompt_sha, "sweep": sweep_receipt, "discovery": discovery,
+              "environment": {ALLOCATOR: allocator, "TRITON_PRINT_AUTOTUNING": "1",
+                              "FLA_CACHE_MODE": None, "FLA_CONFIG_DIR": None},
               "autotune_stdout_sha256": pred.sha((out / "autotune.stdout").read_bytes()),
+              **autotune_counts((out / "autotune.stdout").read_text(encoding="utf-8")),
               "kernel_pins": pins, "kernel_pins_sha256": args.kernel_pins_sha256,
               "passes": passes, "lease": lease}
     pred.P4.write(out / "complete.json", result)
@@ -325,6 +347,7 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--sweep", choices=("one-at-a-time,pairs",))
     mode.add_argument("--pin", type=Path)
+    mode.add_argument("--discover-only", action="store_true")
     args = parser.parse_args(argv)
     try:
         if not sys.flags.isolated or not sys.dont_write_bytecode:
@@ -338,14 +361,16 @@ def main(argv=None):
                 raise pred.PredictStop("kernel pins require an exact reviewed config SHA-256")
         if args.reference_logits_sha256 is not None and not pred.P4.SHA256.fullmatch(args.reference_logits_sha256):
             raise pred.PredictStop("expected the sealed dev logits SHA-256")
-        if args.sweep or args.pin is not None:
+        if args.sweep or args.pin is not None or args.discover_only:
             if (args.arm != "A5" or args.leg != "fresh" or args.kernel_pins is not None
                     or args.reference_logits_sha256 is None):
-                raise pred.PredictStop("the sweep and pinned replay require the A5 fresh leg and sealed reference")
+                raise pred.PredictStop("discovery, sweep and pinned replay require the A5 fresh leg and sealed reference")
         if args.sweep and (args.batches != "0" or args.passes != 1):
             raise pred.PredictStop("the sweep scores original development batch 0 only")
         if args.pin is not None and (args.batches is not None or args.passes != 2):
             raise pred.PredictStop("the pinned replay requires two passes over the full dev roster")
+        if args.discover_only and (args.batches is not None or args.passes != 1):
+            raise pred.PredictStop("discovery resolves the kernels without a scoring pass")
         print(json.dumps(execute(args), sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         print(f"STOP: {exc}", file=sys.stderr)

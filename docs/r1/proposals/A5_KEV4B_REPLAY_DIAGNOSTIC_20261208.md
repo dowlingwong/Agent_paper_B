@@ -63,22 +63,29 @@ PY=/data1/zli538/paperb_p4_20261127/venv/bin/python
 ENTRY="$CODE/r1/scripts/htcondor/trackp_p4/p4_a5_replay_probe.py"
 export AR_HARNESS_ROOT HF_HOME="$ASSETS/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export TRITON_PRINT_AUTOTUNING=1
-unset PYTORCH_CUDA_ALLOC_CONF
+unset PYTORCH_CUDA_ALLOC_CONF FLA_CACHE_MODE FLA_CONFIG_DIR
 C0=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
 DEVP=19deafd5535a5fafd365861ae44a85657c811c0aa746101cece72b66248c4dfc
 REF=10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be
 common=(--arm A5 --leg fresh --dev-prompts-sha256 "$DEVP" --reference-logits-sha256 "$REF" --assets "$ASSETS" --harness "$AR_HARNESS_ROOT")
-CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg-id "$L1_LEG_ID" --batches 0 --sweep one-at-a-time,pairs
+CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg-id "$DISCOVERY_LEG_ID" --discover-only >"$DISCOVERY_LEG_ID.out" 2>"$DISCOVERY_LEG_ID.err"
+CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg-id "$L1_LEG_ID" --batches 0 --sweep one-at-a-time,pairs >"$L1_LEG_ID.out" 2>"$L1_LEG_ID.err"
 # Set SWEEP_MATCH to the exact match.json in the L1 attempt receipt directory.
-CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg-id "$L2_LEG_ID" --pin "$SWEEP_MATCH" --passes 2
+CUDA_VISIBLE_DEVICES="$C0" "$PY" -IB "$ENTRY" "${common[@]}" --leg-id "$L2_LEG_ID" --pin "$SWEEP_MATCH" --passes 2 >"$L2_LEG_ID.out" 2>"$L2_LEG_ID.err"
 ```
 
-Set `L1_LEG_ID` and `L2_LEG_ID` to fresh identifiers before running. L1
+Set fresh distinct discovery, L1 and L2 IDs. The discovery leg builds
+the model under the lease, resolves the six fully qualified kernel
+attributes through their Triton heuristics wrappers and reports the
+candidate counts and both assignments. It runs no forward. Start L1
+after the discovery receipt passes. L1
 uses the observed fresh-a settings for the 16-row batch as its control.
 It varies one of the six kernels in the observed trace at a time, then
-pairs changes that individually affect bits. Configs rejected by Triton
+pairs changes that individually affect bits. The reviewed config
+catalog gives at most 49 single changes and fewer than 1,000 pairs. Configs rejected by Triton
 for resource or compile-time assertion limits are recorded. The attempt
-writes `sweep.jsonl` with aggregate discrepancies and tuning keys and
+writes `sweep.jsonl` with both control assignments, aggregate
+discrepancies and tuning keys and
 `match.json` with the first bit-exact assignment, if any. Report both
 digests. The tail assignment is the observed fresh-b control from the
 trace. The L1 result matches batch 0 only. [Triton 3.2 autotuner]
@@ -86,7 +93,9 @@ trace. The L1 result matches batch 0 only. [Triton 3.2 autotuner]
 L2 loads the exact frozen tree and dev projection in a fresh process.
 It validates the sweep receipt's reference, projection, ordered prompt,
 checkpoint and temperature digests, then applies the full and tail
-configs before their respective forwards. Both passes must match 371/371
+configs before their respective forwards. Each pass records the
+Triton tuning keys per batch and counts autotune trace lines.
+An autotune outside the six resolved kernels is a STOP. Both passes must match 371/371
 sealed rows and have zero calibrated probability difference. A mismatch
 keeps the existing replay STOP open. Publish aggregate results and the
 receipt hashes. The 0.001 production ceiling and original comparator

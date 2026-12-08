@@ -3,11 +3,20 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
+from importlib import import_module
 from itertools import combinations, product
 import json
-import sys
 
 from r1.scripts.htcondor.trackp_p4 import p4_predict_only as pred
+
+MODULES = {
+    "l2norm_fwd_kernel": "fla.modules.l2norm",
+    "chunk_local_cumsum_scalar_kernel": "fla.ops.utils.cumsum",
+    "chunk_gated_delta_rule_fwd_kkt_solve_kernel": "fla.ops.gated_delta_rule.chunk_fwd",
+    "recompute_w_u_fwd_kernel": "fla.ops.gated_delta_rule.wy_fast",
+    "chunk_gated_delta_rule_fwd_kernel_h_blockdim64": "fla.ops.common.chunk_delta_h",
+    "chunk_fwd_kernel_o": "fla.ops.common.chunk_o",
+}
 
 # Observed in the fresh-a and fresh-b receipts at e378544d. The latter is
 # the tail-batch control. Resolve these selectors against the installed
@@ -47,21 +56,34 @@ class Kernel:
         return candidates[0]
 
 
-def discover(autotuner_type):
-    """Use loaded FLA exports and stop on missing or ambiguous kernels."""
-    found = {name: {} for name in FULL}
-    for path, module in tuple(sys.modules.items()):
-        if not path.startswith("fla.") or module is None:
-            continue
-        attributes = vars(module)
-        for name, tuners in found.items():
-            value = attributes.get(name)
-            if isinstance(value, autotuner_type):
-                tuners[id(value)] = value
-    if missing := [name for name, tuners in found.items() if len(tuners) != 1]:
-        raise pred.PredictStop(f"cannot identify one loaded autotuner for each kernel: {missing}")
-    return {name: Kernel(tuner, tuple(tuner.configs))
-            for name, tuners in found.items() for tuner in tuners.values()}
+def resolve_autotuner(name, autotuner_type, heuristics_type, *, load_module=import_module):
+    module, _, attribute = name.rpartition(".")
+    try:
+        kernel = getattr(load_module(module), attribute, None)
+    except ImportError as exc:
+        raise pred.PredictStop(f"cannot import the pinned FLA kernel: {name}") from exc
+    wrappers = set()
+    while isinstance(kernel, heuristics_type):
+        if id(kernel) in wrappers:
+            raise pred.PredictStop(f"cyclic Triton heuristics wrappers: {name}")
+        wrappers.add(id(kernel))
+        kernel = getattr(kernel, "fn", None)
+    if not isinstance(kernel, autotuner_type):
+        raise pred.PredictStop(f"expected a Triton autotuner at {name}")
+    return kernel
+
+
+def discover(autotuner_type, heuristics_type, *, load_module=import_module):
+    """Resolve the kernel from its declared FLA module, through Heuristics."""
+    kernels = {}
+    seen = set()
+    for name, module in MODULES.items():
+        tuner = resolve_autotuner(f"{module}.{name}", autotuner_type, heuristics_type, load_module=load_module)
+        if id(tuner) in seen:
+            raise pred.PredictStop(f"multiple FLA kernel pins resolve to one autotuner: {name}")
+        seen.add(id(tuner))
+        kernels[name] = Kernel(tuner, tuple(tuner.configs))
+    return kernels
 
 
 def resolve(kernels, settings, *, exact=False):
@@ -144,7 +166,7 @@ def tune(kernels, score, *, on_trial, unavailable=()):
         return logits, metrics
 
     baseline_logits, metrics = score(baseline)
-    on_trial({}, metrics)
+    on_trial({}, {**metrics, "full": serialize(baseline), "tail": serialize(tail)})
     if metrics["bit_identical_rows"] == pred.DEV_BATCH:
         return {"full": serialize(baseline), "tail": serialize(tail)}
 
