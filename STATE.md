@@ -761,3 +761,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:00:** official smoke STOP (Compute 110): attempt a admission failure (another user's process took card 0 within 31 s); attempt b driver defect — a3_reference diagnostic feature row has NaN (cols 19–20) and the strict writer refuses (d3b_smoke.py:294); exactly the review's m1 unexercised path. 0.031 device-h; no case ran. Fix carded to Local (NaN encoding for the diagnostic row only, sweep of other m1 paths, tests), then review → merge → new CODE_COMMIT → rerun smoke.
 
 **19:05:** Local delivered the smoke NaN/admission fix (8ab31934; own suite matched) → Claude review (incl. own sweep of the m1 host paths) + my suite running. After merge: redo the launch-commit review on the new merge commit, then rerun the smoke there.
+
+**19:30:** merged smoke fix + review + STOP record → main `ee80538c` (suite same IDs). Dispatched in parallel: launch-commit review #2 on ee80538c (Claude) and the smoke rerun at ee80538c (Compute, ID …-c).
