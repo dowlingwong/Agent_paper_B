@@ -32,14 +32,26 @@ own proposer and sidecar, respectively, and the sidecar digest must match
 the preflight output. Use the existing [nine-case smoke spec][smoke]
 and bind its exact PASS in the launch package.
 
-The campaign interpreter and audit shim start from rev 7 §2. The Ada
-rehearsal found four missing imports. The manifest lists the P.4
-serializer versions (Transformers 5.19.0, Tokenizers 0.23.3,
-Hugging Face Hub 2.2.0) and the A3 fit's LightGBM 4.7.0. Compute supplies
-the import origins, offline tokenizer checks, interpreter and dependency
-hashes, and numerical compatibility receipt. Confirm any changed runtime
-pin under rev 7 §6 and §13 item 13 before launch. The extension receipt
-is pending.
+The campaign interpreter and audit shim start from rev 7 §2.
+The manifest pins Compute's five-package proposal at `e99fdf38` and the
+exact requirements lock SHA-256
+`9039b060752103313ade4521b6835f735a466b39c237d1281bbe639dc9ffdb33`.
+The proposed additions are Transformers 5.19.0, Tokenizers 0.23.3,
+Hugging Face Hub 2.2.0, Safetensors 0.8.0 and LightGBM 4.7.0. The dry run
+resolved all five for Python 3.11.12. Confirm the lock through independent
+review and obtain the author decision under rev 7 §6 and §13 item 13
+before applying it.
+
+Compute verifies the pre-install freeze SHA-256 from the draft manifest,
+uses the published lock with hash checking and no dependency resolution,
+and records the expected five additions in the post-install freeze diff.
+Require the same interpreter hash and audit-shim tree digest. With the
+shim active and the Hugging Face cache offline, record the imported
+versions and module origins, load the six staged tokenizer snapshots,
+and load and evaluate the frozen A3 booster on the smoke's synthetic
+fixture. Record both `check-learned` verdicts. Bind the new freeze and
+receipt hashes into the deployment before the official smoke. Use the
+original P.4 venv for the A5 sidecar.
 
 ## One GPU per job
 
@@ -81,7 +93,11 @@ outputs remain the published reference.
 A3/A5 use the pinned harness's `run_real_campaign`. Its `llm_call` events
 copy the manager metadata for the initial proposal and charged revisions.
 Confirm both fields on a real synthetic proposer completion during the
-same-job smoke. Capture just the count and emitted usage event without
+same-job smoke and require nonzero counts in the harness's emitted
+`llm_call` event. Rehearsal attempt c verified server PID isolation and
+returned 20 prompt and 2 completion tokens in the server response.
+That receipt measures raw server usage. The official check binds
+the corresponding manager event and complete job tree. Capture just the count and emitted usage event without
 opening research inputs. `summary.manager_token_counts(events, llm_calls)`
 requires one event per charged call, with explicit non-negative integer
 prompt and completion counts. A missing event, field or malformed count

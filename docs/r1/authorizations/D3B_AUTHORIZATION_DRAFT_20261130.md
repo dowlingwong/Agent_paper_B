@@ -29,6 +29,7 @@ deployment_manifest_sha256: <pending: final D.3b manifest and chunk roster; see 
 sidecar_decision: R1-D3B-SIDECAR
 sidecar_route: ada_direct_p4_venv_same_job
 sidecar_runtime_and_smoke_sha256s: <pending: accepted same-job Ada smoke and runtime receipt>
+campaign_environment_receipt_sha256: <pending: reviewed and authorized campaign pin change>
 ```
 
 The [launch preparation](../proposals/d3b_launch_prep_20261208/PROTOCOL.md)
@@ -79,7 +80,7 @@ Announce any provenance or reproduction STOP, preserving the original result.
   `--jinja`, q8_0 K/V, thinking off and per-call `cache_prompt=false`.
   Match D.3a's GPU model across all arms of each instance. Record host,
   card UUID, driver, free memory, lease, co-tenants and end conditions.
-  P.4 has first call on Ada. Compute verifies the new storage and lease
+  Compute verifies the current D.3b priority, storage and lease
   before binding a card. Changes to frozen pins require the author.
 - **Learned path and G9.** R1-D3B-SIDECAR settles rev 7 §13 item 16 and
   records the reading of §§3.1, 6 and 10. The frozen rev 7 document stays
@@ -96,8 +97,10 @@ Announce any provenance or reproduction STOP, preserving the original result.
   Run the controller and
   `check-learned` under the pinned rev 7 §2 campaign interpreter and
   audit shim. Verify compatible serializer imports and A3 LightGBM there,
-  using the accepted smoke spec. Hold the smoke if that environment fails
-  preflight. Any changed campaign pin goes to the author under rev 7 §6
+  using the accepted smoke spec. The deployment draft binds the proposed
+  five-package lock and its pre-install freeze hash. Bind the reviewed
+  post-install freeze and import receipt after the author confirms the
+  campaign pin. Hold the smoke if that environment fails preflight. Any changed campaign pin goes to the author under rev 7 §6
   and §13 item 13 before launch.
 - **Forecast failure and retry accounting.** Under R1-D3B-SIDECAR a
   reply-level failure (non-200, invalid JSON, absent or non-numeric bins or

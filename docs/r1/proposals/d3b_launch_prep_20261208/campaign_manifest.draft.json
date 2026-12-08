@@ -49,12 +49,27 @@
     "account": "zli538",
     "driver": "545.23.08",
     "environment": {
+      "extension_proposal": {
+        "code_commit": "e99fdf3859fc8e203e99c7a2ee517669c94c4185",
+        "freeze_after_sha256": null,
+        "freeze_before_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+        "lock": {
+          "path": "docs/r1/reports/d3b_env_fix_20261208/captures/requirements.lock",
+          "sha256": "9039b060752103313ade4521b6835f735a466b39c237d1281bbe639dc9ffdb33"
+        },
+        "record": {
+          "path": "docs/r1/reports/d3b_env_fix_20261208/RECORD.md",
+          "sha256": "30156d00f1b1c7c08e716cc96488f165b38c27da467920431f193c2b111b06f2"
+        },
+        "status": "awaiting independent review and author decision"
+      },
       "extension_receipt_sha256": null,
       "interpreter": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
       "interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
       "learned_dependencies": {
         "huggingface_hub": "2.2.0",
         "lightgbm": "4.7.0",
+        "safetensors": "0.8.0",
         "tokenizers": "0.23.3",
         "transformers": "5.19.0"
       },
