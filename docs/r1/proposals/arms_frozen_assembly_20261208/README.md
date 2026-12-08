@@ -16,17 +16,15 @@ are preserved. The learning curves are a secondary development diagnostic.
 ## STOPs before rendering
 
 - Run II precondition II-P7 requires the post-freeze reads amendment's A§13
-  block to be frozen and published. At this base the author has signed the
-  rules and the block still reads `frozen: false`. Coordinator action under
-  R1-POSTFREEZE-READS-CHOICES is to route the exact binding for publication,
-  including `constants_fitter_sha256`
-  `ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef`
-  and `arms_freeze_sha256`
-  `2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd`.
-  Preserve the recorded author signature time and use the actual freeze
-  time. Rehash and generate the record's amendment and rules fields with
-  `postfreeze-fields` after publication. A§13 allows the later three units
-  to bind before the test release through the amendment or CONFIRM rows.
+  block to be frozen and published. Published main `0d48e5ee` carries the
+  independently reviewed unit 1 and 2 bindings, with `frozen: false`. Under
+  R1-POSTFREEZE-READS-CHOICES the coordinator sets `frozen: true` and records
+  the actual `frozen_utc` when the record is ready to pin the amendment.
+  Preserve `signed_utc: 2026-11-23T23:36:56Z`. After publication, rehash the
+  committed amendment, replace the stale digest in the D.3b launch draft,
+  and generate the record's amendment and rules fields with
+  `postfreeze-fields`. Before test release, bind units 3–5 through the
+  A§12 item 22 CONFIRM route if the amendment is already frozen.
 - R1-ARMS-DECISIONS and R1-SUBMISSION-CUTS name A4 as a secondary arm. The
   draft declares A4 and its artifact entry is absent. The coordinator needs
   either the reviewed, authorized A4 output pins and complete entry or an
@@ -34,13 +32,35 @@ are preserved. The learning curves are a secondary development diagnostic.
   omission. TabPFN in-context is conditional on a pinned version and
   reviewed adapter. Confirm that gate with the coordinator when the exact
   arm list is reviewed.
-- A5 predict-only has its own author signature and published PLAN row. The
-  current draft binds the input and dev-measurement manifests. The signed
+- A5 predict-only requires its own author signature and published PLAN row.
+  The current draft binds the input and dev-measurement manifests. The signed
   note hash, thirteen prediction/receipt pairs, two bin-logit digests and
   four production dev prompt comparisons are pending. The A5-family
   `code_commit` values use the proposed prediction caller on main and must
   agree with the signed note and production receipts. Original P.4
   checkpoint training and calibration pins are retained inside the arm pins.
+
+## Review chain for A§13 units 1 and 2
+
+The [published post-freeze reads amendment](../../authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md)
+binds `constants_fitter_sha256`
+`ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef` and
+`arms_freeze_sha256`
+`2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd`.
+The [independent A§13 review](../../reviews/POSTFREEZE_A13_FILL_CLAUDE_REVIEW_20261208.md)
+verified both digests on main and accepted the fill at `9855bc9b` with minors.
+
+- The [original post-freeze units 1–2 review](../../reviews/POSTFREEZE_UNITS12_REVIEW_20261123.md)
+  accepted the post-freeze behavior at `76c1bcb3`, before the G.5 changes.
+- The [G.5 tail-law consumers review](../../reviews/G5_TAILS_CONSUMERS_REVIEW_20261127.md)
+  accepted the consumer changes at `94b1decd`. The [S9 split v2 review](../../reviews/G5_S9_SPLIT_V2_REVIEW_20261127.md)
+  accepted the integrated implementation at `27aa4470` and recomputed both
+  code pins. The [signed G.5 tail-law amendment](../../authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md)
+  binds those same bytes.
+- The [T1 arms fits review](../../reviews/ARMS_T1_FITS_REVIEW_20261206.md)
+  recomputed both digests from the fit checkout `282b8574`. The
+  [A3 environment review](../../reports/a3_env_check_20261130/REVIEW.md)
+  verified the checker digest at the signed implementation `8af98215`.
 
 ## Data-host assembly after the prerequisites pass
 
