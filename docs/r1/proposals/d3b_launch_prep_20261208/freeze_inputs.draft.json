@@ -1462,8 +1462,8 @@
   "postfreeze_amendment": {
     "arms_freeze_sha256": "2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd",
     "constants_fitter_sha256": "ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef",
-    "current_sha256": "db62eb18b9aac503fcc8025283c4b8678136f990395190bd4144da6ff58a56df",
-    "frozen_sha256": null,
+    "current_sha256": "ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51",
+    "frozen_sha256": "ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51",
     "path": "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md",
     "plan_row": "R1-POSTFREEZE-READS"
   },
