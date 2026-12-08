@@ -489,7 +489,7 @@ the indices of the bit-exact rows and the per-batch maximum |Δlogit| (24 batche
 CUDA_VISIBLE_DEVICES=GPU-9be33fd1-8eeb-497d-772a-87362d6720be TRITON_PRINT_AUTOTUNING=1 \
   "$PY" -IB "$CODE/r1/scripts/htcondor/trackp_p4/p4_a5_replay_probe.py" --arm A5 --leg fresh \
   --dev-prompts-sha256 19deafd5535a5fafd365861ae44a85657c811c0aa746101cece72b66248c4dfc \
-  --reference-logits-sha256 1025177… --batches 0 --sweep one-at-a-time,pairs --out probe/sweep 2> probe/sweep.err
+  --reference-logits-sha256 10251774… --batches 0 --sweep one-at-a-time,pairs --out probe/sweep 2> probe/sweep.err
 ```
 
 **L2 (GPU, about 0.015 device-h). Confirm.** Pin the L1 assignment for the 16-row keys and the state-B picks for
