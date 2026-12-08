@@ -35,7 +35,7 @@ The campaign interpreter and audit shim start from rev 7 §2. The
 first five-package proposal at `e99fdf38` is superseded after review
 `e1982a32`. The manifest names Compute's corrected eight-package
 candidate and scratch rehearsal at `96136414`. The
-proposed D.3b-only overlay follows the audit shim on the campaign process's
+D.3b-only overlay follows the audit shim on the campaign process's
 `PYTHONPATH`, with the base venv intact. Require the exact binary wheels
 with `--only-binary :all: --no-deps --require-hashes`. The scratch
 rehearsal records the pre-install freeze, corrected lock, wheel names and
@@ -54,7 +54,7 @@ runtime for deterministic D.3b inference in the installed environment
 receipt.
 Use the original P.4 venv for the A5 sidecar.
 
-### Draft author decision
+### Proposal superseded by R1-D3B-ENV in PLAN §10
 
 > R1-D3B-ENV. For D.3b only under rev 7 §6 and §13 item 13, approve
 > the reviewed binary-only no-dependency lock
@@ -164,13 +164,16 @@ a captured end co-tenant sample. The job driver seals its own job-level
 loss receipt for the subsequent fresh attempt. Without that receipt
 the retry ledger refuses re-admission.
 
-The signed campaign environment receipt is a committed JSON object
-with schema `r1_d3b_campaign_environment/v1`. Its fields bind
+The [published campaign environment receipt](../../reports/d3b_env_receipt_launcher_20261208/campaign-environment-receipt.json)
+has schema `r1_d3b_campaign_environment/v1` and SHA-256
+`7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533`.
+The [independent review](../../reviews/D3B_ENV_RECEIPT_LAUNCHER_CLAUDE_REVIEW_20261208.md)
+accepted the exact receipt at `43b9415d`. Its fields bind
 `lock_sha256`, `overlay_path`, `overlay_tree_sha256`,
 `a3_booster_sha256`, `a3_calibration_sha256`, `a3_train_dev_only`,
 `a3_deterministic`, `a3_max_abs_diff` and
 `a3_reproduction_receipt_sha256`. The latter matches the exact
-train/dev-scored A3 receipt pinned in the manifest and signed note. The train/dev flag describes
+train/dev-scored A3 receipt pinned in the manifest and the authorization draft. The train/dev flag describes
 the rows scored. Use the rev 7 Ada shim
 hash method for the overlay bytes as well. The same-job smoke JSON
 authority receipt has schema `r1_d3b_same_job_smoke/v1`, status

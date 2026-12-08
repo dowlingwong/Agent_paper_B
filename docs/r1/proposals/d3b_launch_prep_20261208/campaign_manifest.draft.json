@@ -61,7 +61,7 @@
           "path": "docs/r1/reports/d3b_env_lock_20261208/captures/a3_reproduction.json",
           "sha256": "db021ddbb1ef7bafd50fe56d2560b30f89ae0a00d622bc24a55b9816acf9bf70"
         },
-        "freeze_after_sha256": null,
+        "freeze_after_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
         "freeze_before_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
         "layout": "overlay_after_audit_shim",
         "lock": {
@@ -76,7 +76,7 @@
           "path": "docs/r1/reports/d3b_env_lock_20261208/captures/rehearsal.json",
           "sha256": "b6241aed40a83847a4e693602865c6535d1a80901f232c87bb9e01c9499a8d3e"
         },
-        "status": "lock rechecked; coordinator accepted train/dev-scored A3 receipt for binding",
+        "status": "R1-D3B-ENV signed; installed overlay and train/dev A3 determinism receipt published and accepted",
         "superseded_code_commit": "e99fdf3859fc8e203e99c7a2ee517669c94c4185",
         "superseded_lock": {
           "path": "docs/r1/reports/d3b_env_fix_20261208/captures/requirements.lock",
@@ -87,7 +87,7 @@
           "sha256": "30156d00f1b1c7c08e716cc96488f165b38c27da467920431f193c2b111b06f2"
         }
       },
-      "extension_receipt_sha256": null,
+      "extension_receipt_sha256": "7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533",
       "interpreter": "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/bin/python3.11",
       "interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
       "learned_dependencies": {

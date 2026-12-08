@@ -63,7 +63,7 @@
   "arms_frozen_sha256": null,
   "campaign_manifest": {
     "path": "docs/r1/proposals/d3b_launch_prep_20261208/campaign_manifest.draft.json",
-    "sha256": "d5456dc7f714c349aaf96c48e23f5115170696561dc41dcc37e9f60ab82d779e"
+    "sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f"
   },
   "chunk_roster": {
     "path": "docs/r1/proposals/d3b_launch_prep_20261208/chunk_roster.draft.json",
@@ -83,7 +83,7 @@
     "sha256": "704b599d17fa7241e75324f4a179cf09aae5ec280fcdda4f39dc7746c43f5229"
   },
   "held_fields": {
-    "campaign_environment_receipt_sha256": null,
+    "campaign_environment_receipt_sha256": "7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533",
     "same_job_smoke_sha256": null
   },
   "pairing": {

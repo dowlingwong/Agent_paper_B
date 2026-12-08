@@ -34,15 +34,15 @@ sidecar_decision: R1-D3B-SIDECAR
 sidecar_route: ada_direct_p4_venv_same_job
 sidecar_runtime_and_smoke_sha256s: <pending: accepted same-job Ada smoke and runtime receipt>
 a3_environment_reproduction_sha256: 7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc
-campaign_environment_receipt: <pending: published installed overlay and train/dev reproduction receipt>
-campaign_environment_receipt_sha256: <pending: reviewed and authorized campaign pin change>
+campaign_environment_receipt: docs/r1/reports/d3b_env_receipt_launcher_20261208/campaign-environment-receipt.json
+campaign_environment_receipt_sha256: 7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533
 same_job_smoke_receipt: <pending: published nine-case PASS receipt>
 same_job_smoke_receipt_sha256: <pending: accepted receipt SHA-256>
 ```
 
 The [launch preparation](../proposals/d3b_launch_prep_20261208/PROTOCOL.md)
 binds the paired campaign roster and draft deployment artifacts. Complete the
-environment, forecast and author bindings before a production launch.
+forecast, same-job smoke and author bindings before a production launch.
 
 ## Campaigns and paired outcome
 
@@ -107,15 +107,16 @@ Announce any provenance or reproduction STOP, preserving the original result.
   [same-job smoke](../proposals/D3B_SAME_JOB_SMOKE_SPEC_20261130.md).
   Run the controller and
   `check-learned` under the pinned rev 7 §2 campaign interpreter and
-  audit shim. The author must approve the following D.3a pin differences
-  under rev 7 §6 and §13 item 13 before the official same-job smoke:
+  audit shim. The author approved the following D.3a pin differences
+  under R1-D3B-ENV and rev 7 §6 and §13 item 13:
   proposer port 8095 → 18087, P.4 sidecar port 18088, and the binary-only
   D.3b overlay after the audit shim. A3 uses 3.11.12 here and was fit using
-  3.13.15. Bind the corrected lock and environment receipt, including
-  the frozen A3 booster and calibration digests, no train/dev row
-  differing by more than 1e-12, determinism within D.3b, and the six
-  offline tokenizer checks, before smoke admission. Compute's
-  A3 environment comparison scored train/dev only, using the complete
+  3.13.15. The published environment receipt binds the approved lock,
+  the frozen A3 booster and calibration digests, the 1e-12 train/dev
+  agreement check, determinism within D.3b, and the six offline
+  tokenizer checks. The four installed-overlay A3 receipts match
+  byte-for-byte, including two with the campaign's default thread settings.
+  Compute's A3 environment comparison scored train/dev only, using the complete
   label-free feature tables already used in the signed A3 fit. No labels
   were read. The overlay is
   visible to the campaign and its worker children. The audit shim
