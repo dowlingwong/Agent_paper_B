@@ -1,0 +1,5 @@
+L1L2_SUMMARY 2026-12-08T04:38:31Z
+commit=00de608ae0afa959506bc2b7cb9f09c1f745b839 harness=897d83c8efa364ec2fdd37288241cc42e01d7274
+--- disc-b rc=0
+--- l1-sweep-b rc=
+--- l2-pin-b rc=

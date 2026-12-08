@@ -1,0 +1,32 @@
+L1L2_SUMMARY 2026-12-08T04:42:00Z
+commit=00de608ae0afa959506bc2b7cb9f09c1f745b839 harness=897d83c8efa364ec2fdd37288241cc42e01d7274
+--- disc-c rc=0
+--- l1-sweep-c rc=0
+--- l2-pin-c rc=0
+{
+  "match_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+  "matched": true,
+  "tested_batch": 0,
+  "trials": 2
+}{
+  "autotune_lines": 0,
+  "complete_sha256": "e92864fdec5bca8fb1f956ce19e95926047f8ac00d50ddea44650aacc0545c06",
+  "passes": [
+    {
+      "autotune_lines": 0,
+      "bit_identical_rows": 371,
+      "logits_sha256": "10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be",
+      "max_abs_error": 0.0,
+      "max_abs_logit_error": 0.0,
+      "pass": 1
+    },
+    {
+      "autotune_lines": 0,
+      "bit_identical_rows": 371,
+      "logits_sha256": "10251774f6493a45fc3eb390ec3dc11ac1ae76d704b935bce858ebfe5a3af7be",
+      "max_abs_error": 0.0,
+      "max_abs_logit_error": 0.0,
+      "pass": 2
+    }
+  ]
+}

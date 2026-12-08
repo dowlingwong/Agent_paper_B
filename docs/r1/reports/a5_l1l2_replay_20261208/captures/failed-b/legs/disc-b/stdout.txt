@@ -1,0 +1,1 @@
+{"arm": "A5", "complete_sha256": "9f73ebb0fcf97aaad749cad1ed69e37748d572c0244be94e38695b33cf593d2a", "leg_id": "disc-b", "path": "/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-dev-diagnostics-20261208/A5-disc-b/attempt-01/complete.json"}
