@@ -723,3 +723,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:05:** merged the A5 fix + review → main (eba246c2 is an ancestor; suite same IDs except order-dependent c3_label_sweep, passes alone — pre-existing shared-temp flake, 3rd occurrence; Local hygiene item). Waiting: author re-sign (-b); Compute M1 torch test on Ada; env receipt schema fix.
 
 **14:35:** M1 closed: production test 24/0 at eba246c2 in the Ada torch venv (merged ea63463d record). -b driver prepared, not launched — waits only on the author's re-sign. Env receipt successor (7aa7918a; internal review NOT ACCEPTED → fixed; 32/32) → Claude check routed.
+
+**15:00:** merged D.3b environment records + launcher receipt 7aa7918a + Claude review (ACCEPTED) → main. D.3b prerequisites now: A5 -b re-sign → predict-only run → arms-frozen record → freeze confirmation (author) → same-job smoke → D.3b launch line (author).
