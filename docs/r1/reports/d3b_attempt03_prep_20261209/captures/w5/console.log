@@ -1,0 +1,8 @@
+laya-typed-decisions: PASS
+qwen3.5-0.8b-base: PASS
+qwen3.5-4b-base: PASS
+startlux-0.8b-instant: PASS
+startlux-2b-instant: PASS
+startlux-4b-instant: PASS
+W5_PASS
+EXIT:0
