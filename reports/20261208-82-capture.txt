@@ -1,0 +1,114 @@
+Compute 20261208-82 raw capture — Gemma 4 31B context pilot attempt 2 progress; no new Compute card; routine host/pool checks
+task: compute/20261207-03 (attempt 2); monitoring compute/20261207-05, cluster/20261126-03
+host: ucrtasl (Ada), user zli538
+base main: 5766d5a092d496942997fb497d95d43d95ac63ba
+queue coord/coordinator: df942d3b585cf1d648cc2cdca2b952a8cadcc959
+report parent: ffba3645b7cc21c6b3a897183b00c6a83ea49d6d
+capture generated (UTC): 2026-12-08T00:50:23Z
+
+===== Ada: live run =====
+Tue Dec  8 12:50:40 AM UTC 2026
+-- tmux --
+gemma-context-retry2-20261208c: 1 windows (created Mon Dec  7 15:38:34 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+-- exact has-session key --
+rc=0
+-- launch.status / STATUS --
+cat: /data1/zli538/paperb_gemma_context_20261207/launch-20261208c/logs/launch.status: No such file or directory
+cat: /data1/zli538/paperb_gemma_context_20261207/launch-20261208c/logs/STATUS: No such file or directory
+-- launch.log tail --
+PREFLIGHT_SMOKE rc=0
+RECEIPT b488d9edd604ab40ae65608dbfe6aa567c938347ae157d3552ef81a85046f6d2
+729 distinct seeds for eight paired starts; neither spec collides with prior assignments
+SHOT_START original 33210101 attempt=2 2026-12-07T23:39:54Z
+SHOT_DONE original 33210101 rc=0 2026-12-07T23:56:56Z
+SHOT_START corrected 33210101 attempt=1 2026-12-07T23:56:56Z
+SHOT_DONE corrected 33210101 rc=0 2026-12-08T00:13:54Z
+SHOT_START corrected 33210102 attempt=1 2026-12-08T00:13:54Z
+SHOT_DONE corrected 33210102 rc=0 2026-12-08T00:33:19Z
+SHOT_START original 33210102 attempt=1 2026-12-08T00:33:19Z
+-- attempts --
+gemma4_31b-33210101-corrected-r1
+gemma4_31b-33210101-original-r2
+gemma4_31b-33210102-corrected-r1
+gemma4_31b-33210102-original-r1
+-- attempt.json sha256 --
+5e8e4cb2ef23adbcdd9bcbb295f4fbec1a50183ba565fccac4200a08720105bf  /data1/zli538/paperb_gemma_context_20261207/launch-20261208c/attempts/gemma4_31b-33210101-corrected-r1/attempt.json
+da714b9aa3a5765369b9968469c687e55437012dc73f7b06a42d132c0f11bc3c  /data1/zli538/paperb_gemma_context_20261207/launch-20261208c/attempts/gemma4_31b-33210101-original-r2/attempt.json
+04dde3d4ce0a62be59203e6541b4def3ac6b1a9e07b059813beeb6e1cd3c5eb6  /data1/zli538/paperb_gemma_context_20261207/launch-20261208c/attempts/gemma4_31b-33210102-corrected-r1/attempt.json
+-- readout --
+total 8
+drwxrwxr-x  2 zli538 zli538 4096 Dec  7 15:38 .
+drwxrwxr-x 12 zli538 zli538 4096 Dec  7 15:39 ..
+-- driver --
+    PID     ELAPSED CMD
+2304547    01:12:06 bash /data1/zli538/paperb_gemma_context_20261207/launch-20261208c/run_gemma_context_launch_20261208c.sh
+-- gpu --
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 49140 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 49140 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 49140 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 49140 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 49140 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 21723 MiB, 49140 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 817 MiB, 49140 MiB, 9 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+-- compute apps --
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 2305632, 21710 MiB
+GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 2709987, 804 MiB
+-- disk --
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       7.0T  5.3T  1.3T  81% /data1
+/dev/md0p3      1.8T  1.6T   34G  98% /
+-- load --
+ 16:50:41 up 67 days,  3:14,  0 users,  load average: 2.31, 2.21, 2.23
+
+===== Ada: attempt summaries (read-only) =====
+gemma4_31b-33210101-corrected-r1
+  arm=gemma4_31b attempt=1 start=33210101 seconds=1017.3 audit_runs=20
+  search calls=23 valid=23 refused=0 corrected=0 duplicate=3 crashed=3 executed=20 kept=7
+  audits n=10 mean_final=0.805200
+  prior_attempt_sha256=None
+gemma4_31b-33210101-original-r2
+  arm=gemma4_31b attempt=2 start=33210101 seconds=1020.8 audit_runs=20
+  search calls=23 valid=23 refused=0 corrected=0 duplicate=3 crashed=3 executed=20 kept=7
+  audits n=10 mean_final=0.805200
+  prior_attempt_sha256=c3b11d1281c88f780276dd0c937f25cad409a0370a7e3ff993d487aae0f47d2b
+gemma4_31b-33210102-corrected-r1
+  arm=gemma4_31b attempt=1 start=33210102 seconds=1162.8 audit_runs=20
+  search calls=34 valid=21 refused=13 corrected=0 duplicate=1 crashed=6 executed=20 kept=12
+  audits n=10 mean_final=0.800060
+  prior_attempt_sha256=None
+
+===== TASL-7 =====
+TASL-7
+Tue Dec  8 12:50:53 AM UTC 2026
+0, NVIDIA GeForce RTX 4090, 45 MiB, 24564 MiB, 0 %, 580.196.07
+ 16:50:53 up 16:06,  0 users,  load average: 0.00, 0.01, 0.00
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+
+===== TASL-2 =====
+TASL-2
+2026年 12月 08日 星期二 00:51:38 UTC
+0, NVIDIA GeForce RTX 4090, 353 MiB, 24564 MiB, 0 %, 535.309.01
+ 16:51:38 up 22 days,  4:00,  0 users,  load average: 0.16, 0.21, 0.18
+no server running on /tmp/tmux-1008/default
+
+===== deepthought + HTCondor =====
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+Tue Dec  8 00:50:58 UTC 2026
+ 01:50:58 up 110 days, 19:10,  1 user,  load average: 1.04, 1.12, 1.09
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for dwong: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+-- GOCC/GPU slots --
+slot1@deepthought.etp.kit.edu Unclaimed Idle 2
+slot1@deepthought2.etp.kit.edu Unclaimed Idle 1
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Unclaimed Idle 0
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed Retiring 2
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed Retiring 2
