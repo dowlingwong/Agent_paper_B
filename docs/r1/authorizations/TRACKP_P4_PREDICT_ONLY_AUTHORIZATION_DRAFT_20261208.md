@@ -21,7 +21,7 @@ memory floor and visible UUID. An admission refusal leaves the attempt unused. A
 scoring and before writing predictions, require the process to have a CUDA context
 only on the leased GPU and record the PID and UUID.
 An admitted attempt stops on missing coverage, any artifact or inference-code mismatch,
-an invalid vector, dev replay error over 0.001 in any of the four full arms, or card
+an invalid vector, dev replay error above the signed tolerance (0.0001; reviewed ceiling 0.001) in any of the four full arms, or card
 loss. Use batches of 16 and the original phase-2 proposal order for the development
 comparison. Set the signed tolerance to `min(0.001, max(10 * measured_max, 0.0001))`,
 where `measured_max` is the maximum across the four development replays. Require
