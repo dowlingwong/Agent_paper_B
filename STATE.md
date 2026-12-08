@@ -775,3 +775,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **20:30:** Local's note draft bound to smoke attempt c (c1ce658f; gate simulated accepting all 14 roster entries with a simulated §10 publication). Waiting for Local to fill the capacity section from the merged review (card updated 20:04), then the independent note review, then the author's launch line.
 
 **21:00:** Local delivered the final D.3b launch note + capacity (37c91fcc) → final independent Claude note review routed (gate simulation, scope vs the author's directive, capacity, disclosures, PLAN row). Merged Compute smoke erratum (main). Next: the author's D.3b launch line.
+
+**21:40:** D.3b note review: CHANGES REQUIRED (text only): M1 disclose smoke attempts a/b; M2 post-campaign audit/G7/analysis authority (recommend: this signature covers them; coordinator publishes R1-D3B-TERMINAL-AUDIT after review). Gate simulation 14/14 PASS; unsigned refused. Fixes → local/20261208-06; D.3b audit checkout carded local/20261208-07 (not on the launch path).

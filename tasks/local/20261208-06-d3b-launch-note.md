@@ -34,3 +34,17 @@ deepthought terminal audit ≈18 min, ≤4.8 worker-CPU-h. Reporting threshold (
 as the author's to confirm. Disclose smoke review minors m1 (preflight captures overwritten; erratum by Compute), m2 (artifact_manifest
 wording), m3 (Kev per-forecast: 2 cold ≈7 s + 2 warm ≈0.1 s). Card choice: any empty Ada card at admission (cards 0–2 currently foreign).
 Publish the final note package on a branch now.
+
+## Note review fixes (8 Dec 21:40; Claude review `review-20261208-d3b-launch-note-claude` @ 712599c3: CHANGES REQUIRED, text-only; gate simulation 14/14 PASS)
+Prose outside the key block only (the key block stays byte-identical):
+- **M1:** disclose smoke attempts a (card 0, foreign process at admission) and b (card 1, A3 diagnostic-row NaN broke strict JSON; its fix
+  is why paper_commit is ee80538c and why there is launch-commit review 2); ≈0.031 device-h together. Use the review's proposed text.
+- **M2:** add the paragraph: this signature also authorizes the D.3b terminal audit on deepthought, the G7 assembly and the single frozen
+  analysis run; the coordinator publishes an `R1-D3B-TERMINAL-AUDIT` row (audit commit + review digest) after independent tier-E
+  acceptance of a D.3b audit checkout, with no new signature; any design change returns to the author. (The author may instead choose a
+  separate audit addendum as for D.3a — the coordinator will present both.)
+- m1: Kev column "observed values only; `unmeasured` / `n/a`", sidecar service `compute_s` reported alongside; m2: "one card at a time, any
+  empty RTX 6000 Ada at each chunk's admission" (note + PLAN prose); m3: the 45 device-hour reporting threshold counts every held lease incl.
+  lost/retried attempts and startup, and reaching it is reported to the author immediately; nits n1 (name each m-label's source review), n2
+  (leave approved:false in deployment/roster untouched).
+Recompute SHA256SUMS and the unsigned-note digest; publish on a branch. The coordinator routes a narrow recheck.
