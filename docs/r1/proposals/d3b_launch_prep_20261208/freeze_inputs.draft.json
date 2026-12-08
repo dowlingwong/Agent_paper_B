@@ -1073,7 +1073,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5/predictions.json",
-        "sha256": null
+        "sha256": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701"
       },
       "preselect": {
         "choice": "kev-4b/pooled",
@@ -1106,7 +1106,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5-kev-0.8b/predictions.json",
-        "sha256": null
+        "sha256": "8e3b4987a07b5a5aa730c25c85b84d5c803af82bb11bfe76e686688eb7be078f"
       },
       "preselect": {
         "choice": "kev-0.8b/pooled",
@@ -1139,7 +1139,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5-qwen3.5-0.8b-base/predictions.json",
-        "sha256": null
+        "sha256": "e4e745ae0c41cfd052fd00bdae02997377b0e3c01ceb0519d14ab6d1ac997598"
       },
       "preselect": {
         "choice": "qwen3.5-0.8b-base/sweep2_only",
@@ -1172,7 +1172,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5-qwen3.5-4b-base/predictions.json",
-        "sha256": null
+        "sha256": "0e3dc66c5a626647ca176d8f7a9121af2df5acdf470c4af7aadc450fe8ad1442"
       },
       "preselect": {
         "choice": "qwen3.5-4b-base/pooled",
@@ -1205,7 +1205,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@lono:digits_mlp/predictions.json",
-        "sha256": null
+        "sha256": "a33e0c5cb5a6e0a9b40bf17d0071ce071f3f80179cc0e89c992e4921d1e3da97"
       },
       "preselect": {
         "choice": "kev-4b/sweep2_only",
@@ -1234,7 +1234,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@lono:openml_breast_w/predictions.json",
-        "sha256": null
+        "sha256": "316eca9a7ba98bd2fdea5c00d2a36ddc7d6955ff3398fe9f13acd60b328a448d"
       },
       "preselect": {
         "choice": "kev-0.8b/sweep2_only",
@@ -1263,7 +1263,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@lono:openml_climate/predictions.json",
-        "sha256": null
+        "sha256": "f4279061a3d9f37861730000ee054c636bdcf4ff0b306a26e30ca5ccedc2d829"
       },
       "preselect": {
         "choice": "kev-4b/pooled",
@@ -1292,7 +1292,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@lono:openml_credit_approval/predictions.json",
-        "sha256": null
+        "sha256": "78430bd4b74c395eda3ed570ade94304db674d79e3447bd7500a2cb766fe7ab0"
       },
       "preselect": {
         "choice": "kev-4b/sweep2_only",
@@ -1321,7 +1321,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@lono:openml_ionosphere/predictions.json",
-        "sha256": null
+        "sha256": "cba93aa4068246f6bb2af509a665197431ef76849a88d31eb27c1b91804902fe"
       },
       "preselect": {
         "choice": "kev-4b/sweep2_only",
@@ -1350,7 +1350,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@lono:openml_sonar/predictions.json",
-        "sha256": null
+        "sha256": "59f22f839e3ce770b22020cd4733afee711e0599a2a049ddc186b4340df961aa"
       },
       "preselect": {
         "choice": "kev-0.8b/pooled",
@@ -1379,7 +1379,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@lono:tabular_mlp/predictions.json",
-        "sha256": null
+        "sha256": "38951474e063727e86beba4db6d6e2f66cb680b66d20efeaec5c963bb7728e17"
       },
       "preselect": {
         "choice": "kev-4b/pooled",
@@ -1408,7 +1408,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@loso:MLAgentBench/predictions.json",
-        "sha256": null
+        "sha256": "de1041acd865d6b2309d107d6b63cdf78d1c761f607005236368ae5e9b136d40"
       },
       "preselect": {
         "choice": "kev-4b/pooled",
@@ -1437,7 +1437,7 @@
       },
       "predictions": {
         "path": "a5-predict-only/A5@loso:MLGym/predictions.json",
-        "sha256": null
+        "sha256": "8a86ef90558ef0ceb711ff4ae964631d81061aae22f111d98abd0c883151927c"
       },
       "preselect": {
         "choice": "kev-4b/pooled",

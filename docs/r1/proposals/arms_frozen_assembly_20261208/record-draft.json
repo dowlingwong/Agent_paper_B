@@ -1067,7 +1067,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5/predictions.json",
-    "sha256": null
+    "sha256": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701"
    },
    "preselect": {
     "choice": "kev-4b/pooled",
@@ -1100,7 +1100,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5-kev-0.8b/predictions.json",
-    "sha256": null
+    "sha256": "8e3b4987a07b5a5aa730c25c85b84d5c803af82bb11bfe76e686688eb7be078f"
    },
    "preselect": {
     "choice": "kev-0.8b/pooled",
@@ -1133,7 +1133,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5-qwen3.5-0.8b-base/predictions.json",
-    "sha256": null
+    "sha256": "e4e745ae0c41cfd052fd00bdae02997377b0e3c01ceb0519d14ab6d1ac997598"
    },
    "preselect": {
     "choice": "qwen3.5-0.8b-base/sweep2_only",
@@ -1166,7 +1166,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5-qwen3.5-4b-base/predictions.json",
-    "sha256": null
+    "sha256": "0e3dc66c5a626647ca176d8f7a9121af2df5acdf470c4af7aadc450fe8ad1442"
    },
    "preselect": {
     "choice": "qwen3.5-4b-base/pooled",
@@ -1199,7 +1199,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@lono:digits_mlp/predictions.json",
-    "sha256": null
+    "sha256": "a33e0c5cb5a6e0a9b40bf17d0071ce071f3f80179cc0e89c992e4921d1e3da97"
    },
    "preselect": {
     "choice": "kev-4b/sweep2_only",
@@ -1228,7 +1228,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@lono:openml_breast_w/predictions.json",
-    "sha256": null
+    "sha256": "316eca9a7ba98bd2fdea5c00d2a36ddc7d6955ff3398fe9f13acd60b328a448d"
    },
    "preselect": {
     "choice": "kev-0.8b/sweep2_only",
@@ -1257,7 +1257,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@lono:openml_climate/predictions.json",
-    "sha256": null
+    "sha256": "f4279061a3d9f37861730000ee054c636bdcf4ff0b306a26e30ca5ccedc2d829"
    },
    "preselect": {
     "choice": "kev-4b/pooled",
@@ -1286,7 +1286,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@lono:openml_credit_approval/predictions.json",
-    "sha256": null
+    "sha256": "78430bd4b74c395eda3ed570ade94304db674d79e3447bd7500a2cb766fe7ab0"
    },
    "preselect": {
     "choice": "kev-4b/sweep2_only",
@@ -1315,7 +1315,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@lono:openml_ionosphere/predictions.json",
-    "sha256": null
+    "sha256": "cba93aa4068246f6bb2af509a665197431ef76849a88d31eb27c1b91804902fe"
    },
    "preselect": {
     "choice": "kev-4b/sweep2_only",
@@ -1344,7 +1344,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@lono:openml_sonar/predictions.json",
-    "sha256": null
+    "sha256": "59f22f839e3ce770b22020cd4733afee711e0599a2a049ddc186b4340df961aa"
    },
    "preselect": {
     "choice": "kev-0.8b/pooled",
@@ -1373,7 +1373,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@lono:tabular_mlp/predictions.json",
-    "sha256": null
+    "sha256": "38951474e063727e86beba4db6d6e2f66cb680b66d20efeaec5c963bb7728e17"
    },
    "preselect": {
     "choice": "kev-4b/pooled",
@@ -1402,7 +1402,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@loso:MLAgentBench/predictions.json",
-    "sha256": null
+    "sha256": "de1041acd865d6b2309d107d6b63cdf78d1c761f607005236368ae5e9b136d40"
    },
    "preselect": {
     "choice": "kev-4b/pooled",
@@ -1431,7 +1431,7 @@
    },
    "predictions": {
     "path": "a5-predict-only/A5@loso:MLGym/predictions.json",
-    "sha256": null
+    "sha256": "8a86ef90558ef0ceb711ff4ae964631d81061aae22f111d98abd0c883151927c"
    },
    "preselect": {
     "choice": "kev-4b/pooled",
@@ -1586,7 +1586,7 @@
    "A5": {
     "completion_receipt": {
      "path": "a5-predict-only/A5/complete.json",
-     "sha256": null
+     "sha256": "70ca23895782f5a21e91f96fd032e3e3ad77f277b2a3745f4544d993875fae1f"
     },
     "n_predictions": 6658,
     "preselect": {
@@ -1597,7 +1597,7 @@
    "A5-kev-0.8b": {
     "completion_receipt": {
      "path": "a5-predict-only/A5-kev-0.8b/complete.json",
-     "sha256": null
+     "sha256": "00b7ce0061b35c805df3906e1b313de3fc8cb2b6e7505bfa48a7c18828a60b93"
     },
     "n_predictions": 6658,
     "preselect": {
@@ -1608,11 +1608,11 @@
    "A5-qwen3.5-0.8b-base": {
     "bin_logits": {
      "path": "a5-predict-only/A5-qwen3.5-0.8b-base/qwen-bin-logits.json",
-     "sha256": null
+     "sha256": "741928d10f256e12b0c74631d5e660fe6727736262cb894d0e2d44ef1705ac5f"
     },
     "completion_receipt": {
      "path": "a5-predict-only/A5-qwen3.5-0.8b-base/complete.json",
-     "sha256": null
+     "sha256": "7329a039af6f5287446d0077183b8b56bb15c80668d0e5e5776634fee02c43d9"
     },
     "n_predictions": 6658,
     "preselect": {
@@ -1623,11 +1623,11 @@
    "A5-qwen3.5-4b-base": {
     "bin_logits": {
      "path": "a5-predict-only/A5-qwen3.5-4b-base/qwen-bin-logits.json",
-     "sha256": null
+     "sha256": "4216c9da0d7bb6196d9165dd29e75545c033e6b0ced69654538662972c02983b"
     },
     "completion_receipt": {
      "path": "a5-predict-only/A5-qwen3.5-4b-base/complete.json",
-     "sha256": null
+     "sha256": "9759a26f04f2e540d5bb5785629cd7c0e20b669034e148df3f77561a28628f1c"
     },
     "n_predictions": 6658,
     "preselect": {
@@ -1638,7 +1638,7 @@
    "A5@lono:digits_mlp": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@lono:digits_mlp/complete.json",
-     "sha256": null
+     "sha256": "75354f86c812aeac8df950a2a067b3e10c129af0f4f0507a3b6c6f124540aecf"
     },
     "n_predictions": 684,
     "preselect": {
@@ -1649,7 +1649,7 @@
    "A5@lono:openml_breast_w": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@lono:openml_breast_w/complete.json",
-     "sha256": null
+     "sha256": "f91cc31ff8e169c4001e4cf4065a6bd143ea40391ce2d7bc8ed1295b49a470c9"
     },
     "n_predictions": 596,
     "preselect": {
@@ -1660,7 +1660,7 @@
    "A5@lono:openml_climate": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@lono:openml_climate/complete.json",
-     "sha256": null
+     "sha256": "bf3b45f6b505f8cf69f7ba69fa63be19e5a723de89ffefa8522f70625122120a"
     },
     "n_predictions": 600,
     "preselect": {
@@ -1671,7 +1671,7 @@
    "A5@lono:openml_credit_approval": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@lono:openml_credit_approval/complete.json",
-     "sha256": null
+     "sha256": "b7ff385cbff8f7356026c535c20b48f630eed8458787c00fd08fd3765cf0ecac"
     },
     "n_predictions": 585,
     "preselect": {
@@ -1682,7 +1682,7 @@
    "A5@lono:openml_ionosphere": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@lono:openml_ionosphere/complete.json",
-     "sha256": null
+     "sha256": "9f9a6f8abdfd39c4359dc4d4c89cb97969373abd90aed38ad882958750da42fc"
     },
     "n_predictions": 610,
     "preselect": {
@@ -1693,7 +1693,7 @@
    "A5@lono:openml_sonar": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@lono:openml_sonar/complete.json",
-     "sha256": null
+     "sha256": "a1791f7981c552799e1f917a3ed6d424330c694cb6450b35fe5fbad79bb9cee2"
     },
     "n_predictions": 637,
     "preselect": {
@@ -1704,7 +1704,7 @@
    "A5@lono:tabular_mlp": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@lono:tabular_mlp/complete.json",
-     "sha256": null
+     "sha256": "c3c83c8aa01e497cc1ae9b69377a83026b99ff10166d4a5afb3968149203840c"
     },
     "n_predictions": 684,
     "preselect": {
@@ -1715,7 +1715,7 @@
    "A5@loso:MLAgentBench": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@loso:MLAgentBench/complete.json",
-     "sha256": null
+     "sha256": "017e1d1d5ce9499990f8e2ea4ac4a808bce0d8b3aa8e3f7c852ca9071de7d307"
     },
     "n_predictions": 541,
     "preselect": {
@@ -1726,7 +1726,7 @@
    "A5@loso:MLGym": {
     "completion_receipt": {
      "path": "a5-predict-only/A5@loso:MLGym/complete.json",
-     "sha256": null
+     "sha256": "2b7cec0c47a8ea8e4ad5e4864d0f519f7e857dba5f053fbe07bac16f1acf3bf7"
     },
     "n_predictions": 1105,
     "preselect": {
@@ -1736,10 +1736,30 @@
    }
   },
   "dev_prompt_equality": {
-   "A5": null,
-   "A5-kev-0.8b": null,
-   "A5-qwen3.5-0.8b-base": null,
-   "A5-qwen3.5-4b-base": null
+   "A5": {
+    "equal": true,
+    "measurement_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+    "production_complete_sha256": "70ca23895782f5a21e91f96fd032e3e3ad77f277b2a3745f4544d993875fae1f",
+    "production_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473"
+   },
+   "A5-kev-0.8b": {
+    "equal": true,
+    "measurement_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+    "production_complete_sha256": "00b7ce0061b35c805df3906e1b313de3fc8cb2b6e7505bfa48a7c18828a60b93",
+    "production_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473"
+   },
+   "A5-qwen3.5-0.8b-base": {
+    "equal": true,
+    "measurement_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+    "production_complete_sha256": "7329a039af6f5287446d0077183b8b56bb15c80668d0e5e5776634fee02c43d9",
+    "production_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473"
+   },
+   "A5-qwen3.5-4b-base": {
+    "equal": true,
+    "measurement_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+    "production_complete_sha256": "9759a26f04f2e540d5bb5785629cd7c0e20b669034e148df3f77561a28628f1c",
+    "production_dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473"
+   }
   },
   "dev_replay_measurement_manifest": {
    "path": "docs/r1/proposals/trackp_p4_predict_only_20261208/dev-replay-measurement.json",
@@ -1761,6 +1781,11 @@
     "A5-qwen3.5-0.8b-base",
     "A5-qwen3.5-4b-base"
    ]
+  },
+  "recovery_manifest": {
+   "commit": "9a56fd6a9afcf53ca7c3493d21044c026fcd1cca",
+   "path": "docs/r1/reports/a5_predict_only_b_result_20261208/captures/run-manifest.json",
+   "sha256": "01943d4a21eb9cd82ef63c5421447b5b5736e51f02fdace7fbfc1e71c9d605a4"
   },
   "run_id": "trackp-p4-p2-a5-predict-20261208-b",
   "signed_note": {

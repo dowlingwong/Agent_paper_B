@@ -233,10 +233,11 @@ Check exact D.3a family reproduction before accepting the report.
 13 A5 pin/PRE-SELECT records, and the A0/A1/A2 constants inputs. The draft
 uses the predictive caller and input manifest from the signed A5 reissue B
 note (`R1-P4-PHASE2-A5-PREDICT-ONLY-B`).
-Bind the sealed production prediction digests at the staging paths and
-apply the four development prompt digest checks before rendering. See
-the [assembly package](../arms_frozen_assembly_20261208/README.md) for the
-receipt, bin-logit and strict host checks.
+The A5 prediction digests at the staging paths match Compute's recovered
+run B manifest. Before rendering, require independent acceptance of the
+recovery and rehash the protected files. See the
+[assembly package](../arms_frozen_assembly_20261208/README.md) for the
+receipt, bin-logit, development prompt and strict host checks.
 
 Use the mainline runbook II.2b `postfreeze-fields` with the
 `a1_a2_constants.json` and signed rev 7 constants named here. The seven

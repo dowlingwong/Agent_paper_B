@@ -39,11 +39,16 @@ are preserved. The learning curves are a secondary development diagnostic.
   `2a7de336725d5eece4f8c0438b1e8ad27278d7196496fe2717a605635760d659`)
   and `R1-P4-PHASE2-A5-PREDICT-ONLY-B` bind caller
   `eba246c2a8788a862f0577f4c9b5ad0622fac1a3` for
-  `trackp-p4-p2-a5-predict-20261208-b`. After Compute reports completion,
-  bind the thirteen prediction/receipt pairs, two bin-logit digests and
-  four production dev prompt comparisons. Confirm the caller and
-  manifests against the B receipts. The arm pins retain the original
-  P.4 training and calibration provenance.
+  `trackp-p4-p2-a5-predict-20261208-b`. Compute recorded 13 completed
+  arms and recovered the aggregate seal after the driver finalizer hung.
+  The draft takes the thirteen prediction and completion digests, two
+  bin-logit digests and four dev prompt comparisons from the
+  [recovery manifest][a5-b-result] (SHA-256
+  `01943d4a21eb9cd82ef63c5421447b5b5736e51f02fdace7fbfc1e71c9d605a4`).
+  Require independent acceptance of the recovery and the protected-host
+  receipt and file checks below before using these bindings at freeze.
+  Compute recorded all 13 arms under `attempt-01`. The arm pins retain
+  the original P.4 training and calibration provenance.
 
 ## Review chain for A§13 units 1 and 2
 
@@ -107,23 +112,26 @@ delivery commit. Set `PACKAGE` to an absolute path to this directory,
 
 3. On the protected data host, reconcile exactly one authorized successful
    attempt per A5-family arm from `trackp-p4-p2-a5-predict-20261208-b`.
-   Use the sealed production manifest. Stage unchanged `predictions.json` and
-   `complete.json`, plus `qwen-bin-logits.json` for the two Qwen controls,
-   at the draft paths under `a5-predict-only/<arm>/`. Preserve the exact arm
+   Match the reviewed recovery manifest to the commit and SHA-256 in
+   `p4_predict_only.recovery_manifest`. From each `<arm>/attempt-01/`
+   directory beneath its `recovery.private_root` on Ada, stage unchanged
+   `predictions.json` and `complete.json`, plus `qwen-bin-logits.json` for the
+   two Qwen controls, at the draft paths under `a5-predict-only/<arm>/`.
+   Use the protected artifact transfer path. Preserve the exact arm
    identifiers, including colons. Verify the signed note and PLAN row, then
    match each receipt's schema, authority (note, inputs, code and run ID),
    arm, selected run, pin, PRE-SELECT and expected proposal count. Require
    zero missing proposal IDs and zero autotune lines. Compare each receipt's
    prediction and, where applicable, bin-logit digest to the staged file.
-   Rehash each completion receipt and bind all resulting digests in the
-   draft. Use the signed predict-only coverage checks for the combined
+   Rehash each completion receipt and verify all staged digests against
+   the draft. Use the signed predict-only coverage checks for the combined
    Sweep 2 and G.5 sources and the designated held-out fold populations.
    Individual prediction vectors and logits stay on the data host.
 
 4. Verify the four production development replays against the verified note
    and its bound measurement manifest. Record per arm the measurement and
    production `dev_prompt_sha256`, the production completion SHA-256, and
-   the equality verdict at `p4_predict_only.dev_prompt_equality`. STOP on a
+   the equality verdict against `p4_predict_only.dev_prompt_equality`. STOP on a
    mismatch or missing digest, on a dev probability error above 0.0001, or
    on a failed replay. Carry the measurement's limited dev-shape scope into
    the final record. The existing arms checker rehashes the core arm files;
@@ -168,3 +176,4 @@ evaluation release and D.3b launch each require their own authorization.
 
 [a5-stop]: https://github.com/dowlingwong/Agent_paper_B/blob/117e196141fc0fd6d9ae872b872bb86df4ef8914/reports/20261208-99-a5-predict-stop.md
 [a5-b-note]: ../../authorizations/trackp_p4_predict_only_b_20261208.md
+[a5-b-result]: https://github.com/dowlingwong/Agent_paper_B/blob/9a56fd6a9afcf53ca7c3493d21044c026fcd1cca/docs/r1/reports/a5_predict_only_b_result_20261208/captures/run-manifest.json
