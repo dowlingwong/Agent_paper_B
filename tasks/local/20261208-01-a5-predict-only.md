@@ -55,3 +55,6 @@ Compute L1/L2 (merged on main `4dc0d2bd`): with the six FLA kernels pinned to `m
 1. Integrate kernel-config pinning into `p4_predict_only.py` for **every arm it runs** (13 arms): Kev-4B uses the L1 match; for the other arms record and pin the configs that reproduce their sealed phase-2 dev logits (the three full arms already replayed at 0.0 — capture their configs via discover/autotune trace, then pin; fold arms use the config of their base model/shape, stated in PROTOCOL). Pin before the first forward; STOP if any autotune line appears; record configs in receipts.
 2. Tolerance per your formula from the re-measurement; the note draft states it.
 3. Full suite base vs merge; the coordinator routes the review; then Compute re-measures the four full arms dev-only with pins.
+
+## After the captures (8 Dec 07:00; kernel-pins review @ 4658c049 ACCEPTED WITH MINORS @ bd7c2189)
+Bind the three captured `kernel-settings.json` records in `INPUTS.json` (new commit) once Compute publishes them; then Compute runs the pinned dev measurement for those three arms. Minors: m2 — freeze/PROTOCOL text states configs are evidenced only at dev shapes (B=16/NB=7 full, B=3/NB=2 tail) and that test and fold forecasts are pinned-config outputs, not phase-2 reproductions; m3 — production runs the all-card PID check after scoring.

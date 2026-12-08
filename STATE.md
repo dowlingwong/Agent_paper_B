@@ -681,3 +681,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **06:45:** post-merge suite showed 681 errors — cause: the Mac data volume was full (268 MiB free); 45 leftover pytest basetemp dirs from my suite runs (~33 GB, ftmp_*) — removed (my own regenerable test scratch, outside the repo); 34 GiB free now. full.sh now reuses and removes a fixed per-checkout basetemp. Rerunning the merge side (4dc0d2bd) against the clean base log (5f1c4169: 83/27).
 
 **06:35:** Compute pane had died at 06:20 from ENOSPC (disk full) → relaunched. Local delivered predict-only kernel pins (bd7c2189; its suite hit the storage STOP) → Claude review routed; I run the suite after the post-merge rerun. Waiting: author R1-D3B-ENV.
+
+**07:00:** kernel-pins review ACCEPTED WITH MINORS @ bd7c2189 (pins before first forward for all 13 arms; Kev-4B evidenced; kev-0.8b/Qwen configs to be captured on a 371/371 bit-exact match). Compute admitted: A5 pinned measurement + three captures (card 0, dev only). Then Local binds captures → three-arm pinned measurement → predict-only signature item.
