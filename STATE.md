@@ -631,3 +631,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:05:** Local delivered the A5 predict-only follow-up (617017c1) plus a docs branch (57eeb58d) whose file claims an 'independent Claude recheck' — committed by Local, not verifiable as mine; my own Claude reviewer rechecks 617017c1 (`review-20261208-a5-predict-only-claude-recheck`); full suite base vs merge running. Gemma attempt 2: 3/16, 0 failures.
 
 **02:40:** A5 predict-only Claude recheck ACCEPTED WITH MINORS @ 617017c1 (six MINORs closed). New MINOR-A: dev-replay tolerance 0.001 unmeasured (batch 16 vs 1, bf16) and an exceedance is a no-retry STOP → follow-up 2 on `local/20261208-01` (batch-16 phase-2-order scoring + dev-only measurement mode; Compute measures before signature). Signature item waits for this.
+
+**02:55:** A5 predict-only @ 617017c1 full suite base vs merge: SAME failure IDs (83/27; +14 passes, +1 skip = torch). Follow-up 2 (batch-16 replay + dev-only measurement) pending on Local.
