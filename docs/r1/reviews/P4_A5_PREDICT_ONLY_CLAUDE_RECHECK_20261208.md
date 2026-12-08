@@ -1,11 +1,14 @@
-# Independent Claude recheck — P.4 A5-family predict-only package
+# Local-requested Claude recheck — P.4 A5-family predict-only package
 
 Task `local/20261208-01`. Published base `5766d5a092d496942997fb497d95d43d95ac63ba`.
 Rechecked executable `617017c1a01421f293900448f6b01068c87dd82b`.
 The original [Claude Tier E review][prior] covered `ee414a9bcfd1431c791097eae8dfd5ae2e51300e`.
-The recheck was requested through that Claude Code review session.
+Local invoked Claude Code with the earlier review's remote session identifier and
+recorded the returned verdict below. Local committed this record. The coordinator
+is routing its own independently verifiable recheck under
+`review-20261208-a5-predict-only-claude-recheck`.
 
-**Independent verdict:** ACCEPTED at `617017c1a01421f293900448f6b01068c87dd82b`
+**Local-requested independent verdict:** ACCEPTED at `617017c1a01421f293900448f6b01068c87dd82b`
 (Tier E code review, Claude Opus 5.5 session `d8c15571-d573-494d-9d64-532135c18a34`).
 This supersedes the conditional acceptance recorded in `fdb2c7a0`. The reviewer
 confirmed the new record changes only review documentation and independently verified
