@@ -751,3 +751,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **17:35:** Local delivered the official nine-case smoke driver + fixture (c6c579b1; own suite matched) → independent Claude review routed (false-PASS guard, nine cases vs spec, unexercised production lines) + my suite running. Compute staged the frozen artefacts on Ada (9a4965a3; rehash PASS; internal review ACCEPTED).
 
 **18:05:** official smoke driver review ACCEPTED WITH MINORS @ c6c579b1 (no false-PASS path; nine cases match the spec). Coordinator acknowledges m2/m3 as disclosed deviations for the D.3b note. Waiting for my suite, then merge to main and post CODE_COMMIT to Compute (m7).
+
+**18:25:** merged the official smoke driver + review + staging → main `e00be061` (suite same IDs). Compute told to run pre-checks + the official smoke at CODE_COMMIT e00be061.
