@@ -1,0 +1,123 @@
+DRYRUN_START 2026-12-08T01:28:47Z host=ucrtasl user=zli538
+LEASE_OK /data1/zli538/paperb_d3b_smoke_20261208/dryrun-20261208a/lease.json holder=2896949
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %, 545.23.08
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 2305632, /data1/zli538/paperb_qwen4_20261206/exp3/llama-ada-527b671-b/build-ada/bin/llama-server, 21710 MiB
+== pins ==
+1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server
+2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+8a652c48c5e74e4d635e9d8d37bb075dab25c336c6b14223b7eb2e3be52171e9  /data1/zli538/paperb_p4_20261127/venv/bin/python
+89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a  /data1/zli538/paperb_d3a_20261129/venv/bin/python
+version: 0.7.0-dev (build 11669, commit 620d2225c)
+built with GNU 11.4.0 for Linux x86_64
+CHECKOUT_OK /data1/zli538/paperb_d3b_smoke_20261208/dryrun-20261208a/repo commit=5766d5a092d496942997fb497d95d43d95ac63ba
+{"digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f", "fake": true, "pin": "/data1/zli538/paperb_d3b_smoke_20261208/dryrun-20261208a/fake/A5_pin.json"}
+EXPECTED_DIGEST=dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f
+SERVER_START 2026-12-08T01:30:27Z
+SERVER_PID=2906385
+{"status": "ok"}
+SERVER_HEALTH_OK 2026-12-08T01:30:35Z
+{
+ "status": "ok"
+}
+SIDECAR_START 2026-12-08T01:30:35Z
+SIDECAR_PID=2907731
+{"digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f", "status": "ok", "version": "A5/c3_sidecar/v1/fake-base@0"}
+SIDECAR_HEALTH 2026-12-08T01:30:36Z
+SIDECAR_HEALTH_OK digest=dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f
+host=ucrtasl server_pid=2906385 sidecar_pid=2907731
+-- server on card (nvidia-smi) --
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 2906385, /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server, 4696 MiB
+-- sidecar has no CUDA context (fake loader) --
+-- /proc identity --
+pid=2906385 cmd=/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18087 -ngl 999 -c 32768 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 
+pid=2906385 pidns=pid:[4026531836]
+pid=2907731 cmd=bash /data1/zli538/paperb_d3b_smoke_20261208/run_dryrun_20261208a.sh 
+pid=2907731 pidns=pid:[4026531836]
+== campaign venv: health + SidecarPrior forecast ==
+{"digest": "dadb67275c62afdd6920ae8fb261f88f8cae07eabe09fe1f8ff1005bdd9e460f", "fallback": null, "llm_calls": 0, "probs": [0.1, 0.0, 0.0, 0.05, 0.1, 0.15, 0.2, 0.2, 0.1, 0.05, 0.03, 0.02], "sidecar_compute_s": 2.9824674129486084e-05, "version": "A5/c3_sidecar/v1/fake-base@0"}
+CAMPAIGN_FORECAST_OK
+== P.4 environment ==
+{
+ "accelerate": "1.15.0",
+ "cuda_available": true,
+ "executable": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+ "lightgbm": "4.7.0",
+ "numpy": "2.4.4",
+ "peft": "0.21.2",
+ "python": "3.12.10 (main, Apr  9 2025, 04:03:51) [Clang 20.1.0 ]",
+ "safetensors": "0.8.0",
+ "scipy": "1.17.1",
+ "serve": "OK",
+ "sklearn": "1.8.0",
+ "tokenizers": "0.23.3",
+ "torch": "2.6.0+cu124",
+ "torch_cuda_version": "12.4",
+ "torch_lora_loader": true,
+ "transformers": "5.19.0"
+}
+== campaign environment ==
+{
+ "executable": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
+ "numpy": "2.4.4",
+ "pandas": "3.0.3",
+ "python": "3.11.12 (main, Apr  9 2025, 04:04:00) [Clang 20.1.0 ]",
+ "r1.c3.d3.adapter": "OK",
+ "r1.c3.d3.campaign_chunk": "OK",
+ "r1.c3.d3.learned": "OK",
+ "scipy": "1.17.1",
+ "sklearn": "1.8.0",
+ "verify_namespaces": {
+  "checked_budget_indexes": [
+   1,
+   80
+  ],
+  "max_seed": 20801,
+  "min_seed": 20010,
+  "seed_count": 160,
+  "verdict": "PASS",
+  "verify_runs": 2,
+  "verify_seed_base": 20000
+ }
+}
+{
+ "huggingface_hub": {
+  "error": "ModuleNotFoundError(\"No module named 'huggingface_hub'\")"
+ },
+ "lightgbm": {
+  "error": "ModuleNotFoundError(\"No module named 'lightgbm'\")"
+ },
+ "pool_tokenizers_offline": {
+  "error": "ModuleNotFoundError(\"No module named 'huggingface_hub'\")"
+ },
+ "tokenizers": {
+  "error": "ModuleNotFoundError(\"No module named 'tokenizers'\")"
+ },
+ "transformers": {
+  "error": "ModuleNotFoundError(\"No module named 'transformers'\")"
+ },
+ "yaml": {
+  "file": "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages/yaml/__init__.py",
+  "version": "6.0.3"
+ }
+}
+== staged tokenizer snapshots ==
+models--convaiinnovations--laya-typed-decisions refs=0 files=0
+models--Qwen--Qwen3.5-0.8B-Base refs=0 files=0
+models--Qwen--Qwen3.5-4B-Base refs=0 files=0
+models--startlux-models--StartLux-Decision-v1.1-0.8B-Instant refs=0 files=0
+models--startlux-models--StartLux-Decision-v1.1-2B-Instant refs=0 files=0
+models--startlux-models--StartLux-Decision-v1.1-4B-Instant refs=0 files=0
+SIDECAR_STOP 2026-12-08T01:30:43Z
+SERVER_STOP 2026-12-08T01:30:43Z
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+PEAK_VRAM_MIB=4709
+DRYRUN_START 2026-12-08T01:28:47Z host=ucrtasl user=zli538
+SERVER_START 2026-12-08T01:30:27Z
+SERVER_HEALTH_OK 2026-12-08T01:30:35Z
+SIDECAR_START 2026-12-08T01:30:35Z
+SIDECAR_HEALTH 2026-12-08T01:30:36Z
+SIDECAR_STOP 2026-12-08T01:30:43Z
+SERVER_STOP 2026-12-08T01:30:43Z
+RECEIPT /data1/zli538/paperb_d3b_smoke_20261208/dryrun-20261208a/receipt.json
+DRYRUN_EXIT=0
+DRYRUN_END 2026-12-08T01:30:48Z

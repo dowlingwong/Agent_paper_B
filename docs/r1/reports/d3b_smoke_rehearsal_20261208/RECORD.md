@@ -13,6 +13,24 @@ adds this record and its captures.
 Local's `local/20261208-01` follow-up 2 has not landed and the coordinator has not admitted
 a `--dev-replay-only` mode.
 
+## Erratum (8 Dec 03:10 coordinator finding)
+
+The first version of this record said the rehearsal's server was mapped to card 7 only and
+that no rehearsal process was on the Gemma worker card. That was **wrong**. The attempt-a
+script started `llama-server` without `CUDA_VISIBLE_DEVICES`; with `-ngl 999` the process
+(PID 2906385) created a CUDA context on **all eight Ada cards**. Its per-second
+`captures/dryrun-20261208a/vram-pids.csv` shows PID 2906385 on the Gemma worker card
+`GPU-3b36edea-1a09-a37e-aa42-8277c7319e77` at 424 MiB and then **2446 MiB** at the
+`01:30:32Z` lease-end sample — the exact co-tenant value that stopped Gemma attempt 2.
+This rehearsal caused that STOP, contrary to the author's instruction to let the running
+pilot finish undisturbed. The corrected Gemma STOP record is
+`docs/r1/reports/gemma_context_stop_20261208/RECORD.md` on
+`compute-20261207-03-gemma-attempt2-stop` @ `bd08392a7`.
+
+The attempt-a record's "plumbing PASS" conclusions stand; the causality sentence and the
+"card 7 only" ownership claim do not. Attempt c below fixes the launcher and proves the
+pin with `nvidia-smi --query-compute-apps`.
+
 ## Result (five lines)
 
 - **The same-job plumbing works on one leased card.** On `ucrtasl` as `zli538`, card 7
@@ -21,7 +39,7 @@ a `--dev-replay-only` mode.
   with the pinned GGUF/server and reached `/health` in **8 s** after launch; the P.4-venv
   sidecar started on `127.0.0.1:18088`, wrote its ready file, and `/health` returned
   `status=ok` with the exact pin digest. Both are distinct loopback endpoints under one
-  job; the server PID is mapped to the leased UUID; co-tenants stayed on other cards.
+  job; the server PID is mapped to the leased UUID; no foreign compute process was on the card.
 - **The campaign client path works too.** From the pinned campaign venv, the real
   `SidecarPrior` fetched `/health` and one fake forecast with `fallback=None`,
   `llm_calls=0`, exact digest, 12 bins summing to 1; `check_verify_namespaces()` is
@@ -34,11 +52,15 @@ a `--dev-replay-only` mode.
   snapshots are present (revisions below), but cannot be loaded there. Under
   `D3B_SAME_JOB_SMOKE_SPEC` §2.3 the official smoke must hold until this is resolved by a
   reviewed environment change; Compute did not patch or install anything.
-- **Timing/peak are load-only, not a smoke result.** The fake-loader sidecar is ready in
-  **1 s**; the proposer load is **8 s** and the sampler saw **4709 MiB** on card 7. That is
-  not the steady-state joint peak: no real completion was issued (attempt b was intended
-  to add one but failed before any GPU process, below). The official smoke must measure
-  the peak after a real completion with the frozen A5 loader.
+- **GPU isolation is now measured, and the peak includes a real completion.** Attempt c
+  starts the proposer with `CUDA_VISIBLE_DEVICES=GPU-3719bd35…` and fails closed unless
+  `nvidia-smi --query-compute-apps` shows the server PID on that UUID only and no foreign
+  PID on it. Both checks pass (`captures/dryrun-20261208c/isolation.txt`); the only compute
+  app on card 7 was `llama-server` PID 3346503 at 21668 MiB. A real 8-token completion
+  returned `usage.prompt_tokens=20`, `usage.completion_tokens=2`, 0.24 s; the sampled
+  device peak was **21681 MiB**. This is still a fake-loader rehearsal, not the official
+  nine-case smoke; the official smoke must measure the joint peak with the real A5 loader
+  and the sidecar.
 - **Deepthought is available for the terminal audits.** At `01:31:57Z`: load 1.27 on
   40 CPUs, 465 GiB available of 503 GiB, `/ceph` 335 T free, `/work` 787 G free; 20
   `dowling` processes and other users present. A 16-worker audit with the ≥ 10-free-core
@@ -98,8 +120,9 @@ campaign environment binding) is needed before the official smoke.
 | campaign forecast / namespaces | `01:30:36Z` → `01:30:43Z` | 7 s |
 | clean stop | `01:30:43Z` → `01:30:48Z` | 5 s |
 
-`PEAK_VRAM_MIB=4709` is the load-time sampler value on card 7 while only the proposer was
-resident; the fake sidecar has no CUDA context. It is **not** a joint steady-state figure.
+`PEAK_VRAM_MIB=4709` is attempt a's load-time sampler value on card 7 while only the
+proposer was resident; the fake sidecar has no CUDA context. It is **not** a joint
+steady-state figure. Attempt c's peak with a real completion is 21681 MiB.
 
 ## Failed attempt b (host-side, zero GPU work)
 
@@ -111,29 +134,61 @@ It was not retried because the Gemma pilot stopped at `01:30:33Z` (separate STOP
 and Compute stopped all further GPU work this round. The failed root is preserved; it is
 not an evidence attempt.
 
-## Relation to the Gemma STOP
+## Attempt c (fixed isolation, real completion)
 
-The rehearsal was running on card 7 when the Gemma worker-card gate fired on card 6 at
-`01:30:32Z`. The rehearsal's server PID is mapped to card 7 in the `01:30:35Z` capture and
-no rehearsal process is mapped to card 6. The Gemma STOP record reports the coincidence
-without attributing a cause. No further GPU job was submitted after that STOP.
+`dryrun-20261208c` is the corrected rehearsal. It runs from the attempt-a repo/fake
+fixtures (no new checkout), leases card 7, exports
+`CUDA_VISIBLE_DEVICES=GPU-3719bd35-06de-4674-7c7a-e56136fed589` before starting
+`llama-server`, and fails closed on either of: the server PID appears on a card other
+than the leased UUID; the server PID is not visible on the leased card; a foreign PID is
+on the leased card; or the server's `/proc` environment does not carry the leased UUID.
+Both the after-load and after-completion checks pass:
+
+```text
+ISOLATION_OK after-load server_pid=3346503 on_leased=1 env=GPU-3719bd35-...
+ISOLATION_OK after-completion server_pid=3346503 on_leased=1 env=GPU-3719bd35-...
+```
+
+The only compute app on card 7 was the server; no process appeared on another card. The
+real 8-token completion returned `prompt_tokens=20`, `completion_tokens=2`, 0.24 s; the
+sampled device peak was 21681 MiB. Exit 0; all job-owned processes stopped; card 7 back to
+5 MiB. The run is engineering evidence for the GPU-isolation rule, not the official smoke
+and not a campaign. Receipt and captures are under `captures/dryrun-20261208c/`.
+
+**Token accounting caveat.** The completion's `usage` is the llama-server response usage;
+it is not the D.3b manager ledger. The per-call token-recording check the author asked
+for needs the campaign manager path and the reviewed `llm_call`/`manager_token_counts`
+code; it is not claimed here.
+
+## Relation to the Gemma STOP (corrected)
+
+Attempt a's `llama-server` was started **without** `CUDA_VISIBLE_DEVICES` and created a
+context on all eight Ada cards; its `vram-pids.csv` shows PID 2906385 on the worker card
+`GPU-3b36edea…` at 424 MiB and then 2446 MiB at `01:30:32Z`. That is the co-tenant that
+stopped Gemma attempt 2. This rehearsal caused that STOP. The corrected STOP record is
+`docs/r1/reports/gemma_context_stop_20261208/RECORD.md` @ `bd08392a7`. No further GPU job
+was submitted after the STOP; attempt c is a later, isolated engineering run on an idle
+card after the coordinator's finding, not a continuation of the stopped pilot.
 
 ## What happens next
 
 1. **Local/coordinator:** decide the reviewed fix for the missing campaign packages
    (`transformers`, `tokenizers`, `huggingface_hub`, `lightgbm`) at the recorded SFT
-   serializer versions; the official smoke cannot pass §2.3 before that.
+   serializer versions; the official smoke cannot pass §2.3 before that. Compute's exact
+   proposal is on `compute-20261208-01-d3b-env-proposal`.
 2. **After the arms-frozen record and the signed D.3b note:** run the formal nine-case
    same-job smoke, including a real A5 loader and a real proposer completion, and measure
-   the joint steady-state peak.
-3. **Step 1:** when Local lands `--dev-replay-only` and the coordinator admits it, Compute
-   measures max |Δp| over the four full A5-family arms on dev rows only on Ada and reports
-   quickly.
+   the joint steady-state peak. Keep the isolation check.
+3. **Step 1:** done for the four arms (report 84; Kev-4B STOP, three PASS).
 4. **Step 3:** recheck deepthought at the audit window; the current sample is available.
+5. **Per-call tokens:** blocked on the reviewed campaign token-accounting path; not
+   measured by this rehearsal.
 
 ## Decided alone
 
 Used card 7 (not the Gemma pilot's cards 5/6), a fake A5 pin because no frozen A5 artifact
-exists, and a fresh engineering root; stopped all GPU work at the Gemma STOP; did not
+exists, and a fresh engineering root; stopped all GPU work at the Gemma STOP; on the
+coordinator's finding, corrected the attribution, added the `CUDA_VISIBLE_DEVICES` pin and
+PID-on-leased-card check, and reran only on one idle card with a real completion. Did not
 patch the campaign environment, install packages, or run the official smoke early. No
 signed file, spec, pin, budget or campaign output was changed.
