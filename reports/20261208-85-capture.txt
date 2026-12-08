@@ -1,0 +1,42 @@
+# compute/20261208-01 routine host and pool capture
+# utc=2026-12-08T02:42:13Z
+## Ada
+2026-12-08T02:42:31Z
+0, 5 MiB, 0 %
+1, 5 MiB, 0 %
+2, 5 MiB, 0 %
+3, 5 MiB, 0 %
+4, 5 MiB, 0 %
+5, 5 MiB, 0 %
+6, 5 MiB, 0 %
+7, 5 MiB, 0 %
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+## TASL-2
+2026-12-08T02:43:02Z
+353 MiB, 0 %
+ 18:43:02 up 22 days,  5:51,  0 users,  load average: 0.20, 0.19, 0.16
+## TASL-7
+2026-12-08T02:42:23Z
+45 MiB, 0 %
+ 18:42:23 up 17:58,  0 users,  load average: 0.07, 0.02, 0.04
+## deepthought
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+2026-12-08T02:42:25Z
+ 03:42:25 up 110 days, 21:01,  1 user,  load average: 0.82, 0.92, 0.98
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         397           3          75         465
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.2T  385G  786G  33% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  335T  75% /ceph
+      1 5
+dwong 5 /home/dwong/paper-a-route-smokes/pa-34-topas-boundary-20261202-a3/run-probe.sh
+## pool GPU slots (g4401/g4402), 2026-12-08T02:42:28Z
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 0 Unclaimed
+slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 2 Claimed
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat 2 Claimed
+slot1@nemo2_gpu-bcaa6a42ca@g4402.nemo.privat 1 Unclaimed
