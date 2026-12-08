@@ -190,9 +190,11 @@ def check_deployment_prior(deployment: dict, arm: str, prior: FrozenA3Prior | Fr
     """Match the loaded primary prior to the implementation fields of the deployment."""
     if arm == "A3":
         pins = deployment["a3"]
-        digest = hashlib.sha256(
-            bytes.fromhex(pins["checkpoint"]["sha256"]) + bytes.fromhex(pins["calibration"]["sha256"])
-        ).hexdigest()
+        checkpoint, calibration = (pins[name]["sha256"] for name in ("checkpoint", "calibration"))
+        for digest in (checkpoint, calibration):
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise PinError("D.3b deployment A3 needs separate booster and calibration SHA-256 pins")
+        digest = hashlib.sha256(bytes.fromhex(checkpoint) + bytes.fromhex(calibration)).hexdigest()
         _match(prior.digest, digest, "D.3b deployment A3 booster and calibration")
     else:
         pins = deployment["a5"]

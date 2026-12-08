@@ -165,5 +165,8 @@ def test_deployment_prior_requires_exact_checkpoint_and_calibration_pins():
     learned.check_deployment_prior(deployment, "A5", SimpleNamespace(files=a5_files))
     with pytest.raises(learned.PinError, match="A3 booster and calibration"):
         learned.check_deployment_prior(deployment, "A3", SimpleNamespace(digest=digest))
+    with pytest.raises(learned.PinError, match="separate booster and calibration"):
+        repartitioned = {"checkpoint": {"sha256": ""}, "calibration": {"sha256": digest * 2}}
+        learned.check_deployment_prior({"a3": repartitioned}, "A3", SimpleNamespace(digest=combined))
     with pytest.raises(learned.PinError, match="A5 head"):
         learned.check_deployment_prior(deployment, "A5", SimpleNamespace(files={**a5_files, "head": {"sha256": "b" * 64}}))
