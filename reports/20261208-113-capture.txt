@@ -1,0 +1,62 @@
+=== Compute report 113 capture — read-only, 2026-12-08T18:46:41Z ===
+deliverable_head=85be524fd09927acb9356e1caa9182fb87b2b474
+origin_main=dd1f1fe00f7abc1aa66fc5204d75bc8137864c35
+queue=0acd499b76d490834dde92732f0802f25e6f3e83
+
+--- Ada reconciliation ---
+ucrtasl
+2026-12-08T18:46:59Z
+tmux:
+NO_OUR_TMUX
+run_dirs:
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208a
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208a.console.log
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208b
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208b.console.log
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208c
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208c.console.log
+receipt_sha=3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac
+manifest_sha=f933c2735872eee4737ad71a139d699126929f32d707f4952f056044dc851909
+manifest_rc=0
+manifest_ok=49
+console:
+PASS d3b-smoke-eng-20261208c 3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac
+SMOKE_EXIT=0
+SMOKE_END 2026-12-08T18:23:42Z
+status= PASS cases_passed= [1, 2, 3, 4, 5, 6, 7, 8, 9]
+paper_commit= ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 published_main= ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+timings= {"held_device_hours": 0.05130222304155015, "lease_held_seconds": 184.68800294958055, "proposer_residency_seconds": 109.81218623090535, "sidecar_exits": [{"exit": 0, "pid": 3831254, "residency_seconds": 70.55353567097336}, {"exit": 0, "pid": 3838249, "residency_seconds": 33.9939873367548}], "synthetic_campaign": {"campaign_id": "digits_mlp__s91001", "kev_sidecar_gpu_seconds": 14.271035858154296, "proposer_seconds": 5.223949993029237, "wall_seconds": 5.2286047684028745, "worker": "d3b_smoke_synthetic_worker", "worker_seconds": 0.00023088697344064713}}
+capacity_joint_peak= {"card": {"driver": "545.23.08", "memory_free_mib": 17372, "memory_total_mib": 49140, "model": "NVIDIA RTX 6000 Ada Generation", "uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154"}, "co_tenants": {"count": 0, "memory_mib": []}, "coresident": true, "memory_used_mib": 31768, "own_pid_mib": {"3828760": 21682, "3831254": 9360}, "utc": "2026-12-08T18:22:34Z"}
+manager_usage= {"charged_calls": 1, "completion_tokens": 119, "event": {"campaign_id": "digits_mlp__s91001", "event_id": "d1ba4522e3214790", "event_type": "llm_call", "payload": {"cache_prompt": false, "completion_tokens": 119, "latency_ms": 4035.3120000000004, "parse_failed": false, "parse_ok": true, "prompt_tokens": 535, "reasoning_tokens": null, "response_chars": 334, "schema_version": "manager_proposal/v1", 
+sidecar_torch_num_threads= 16
+locks:
+/data1/zli538/r1_locks/gpu0.lock []
+/data1/zli538/r1_locks/gpu1.lock []
+/data1/zli538/r1_locks/gpu2.lock []
+/data1/zli538/r1_locks/gpu3.lock []
+/data1/zli538/r1_locks/gpu4.lock []
+/data1/zli538/r1_locks/gpu5.lock []
+/data1/zli538/r1_locks/gpu6.lock []
+/data1/zli538/r1_locks/gpu7.lock []
+/data1/zli538/r1_locks/cpus-64-79.lock []
+compute_apps:
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 3937844, 2536 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3949746, 2251 MiB
+
+--- deepthought availability ---
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+2026-12-08T18:46:51Z
+40
+ 19:46:51 up 111 days, 13:06,  1 user,  load average: 1.83, 1.44, 1.24
+              total        used        free      shared  buff/cache   available
+Mem:            503          24         396           3          81         471
+0, 0 MiB, 12288 MiB, 0 %
+1, 0 MiB, 12288 MiB, 0 %
+2, 0 MiB, 12288 MiB, 0 %
+3, 0 MiB, 12288 MiB, 2 %
+  X86_64/LINUX   644     1     607        33       0          0      3        0      0
+
+         Total   644     1     607        33       0          0      3        0      0
