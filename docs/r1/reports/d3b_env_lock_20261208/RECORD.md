@@ -1,0 +1,142 @@
+# Compute 20261208-01 — D.3b campaign-environment lock: 8-package overlay, frozen-venv-untouched rehearsal, A3 reproduction PASS (proposal only; no signed install)
+
+**Task ID.** `compute/20261208-01` (D.3b first priority), follow-up to the independent
+review of the environment proposal (`review-20261208-d3b-env-prep-claude` @ `e1982a32`,
+CHANGES REQUIRED: B1 blocking, M1–M2 major). This record answers **B1**, **m3**, **m4**,
+**m5**, and **M1**. It is **proposal only**: nothing was installed into the signed
+rev 7 campaign venv or shim, and no signed file, pin or note changed.
+**Base.** `origin/main` `18af12b7883d55715985f4beed33b15e8f8c2cef`; queue
+`origin/coord/coordinator` `9e9f92be0edcbba1d291c458e66762873f743889`.
+**Host.** `ucrtasl` / `zli538`; CPU-only rehearsal; no GPU used.
+**Scratch root.** `/data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b`.
+
+## Result (five lines)
+
+- **The missing-dependency list in the review was still incomplete: `tqdm` is also
+  absent.** The committed pre-install freeze (`sha256 4dea727f…`, 50 lines) contains
+  `httpx2`, `httpcore2`, `regex`, `packaging`, `pyyaml` and `requests`, but **not**
+  `tqdm`. Without it `import transformers` fails with `ModuleNotFoundError: No module
+  named 'tqdm'`. The corrected minimal set is **8** distributions: the original five
+  plus `narwhals==2.29.0` (lightgbm top-level import), `filelock==4.2.4`
+  (huggingface_hub import) and `tqdm==4.67.3` (transformers import).
+- **New hash-pinned binary-only lock.** `requirements.in` sha256
+  `6a6a69e5e74676f005acdec4d714c53e80cff18dee698fc00ab71d8c4184c805`;
+  `requirements.lock` sha256
+  `d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06`.
+  It is `--no-deps`, and the rehearsal installed with
+  `--only-binary :all: --require-hashes` into a **scratch overlay**, never the signed
+  venv. The 8 exact wheel filenames and sha256 values are in `captures/wheel-hashes.json`.
+- **The signed rev 7 environment is byte-unchanged.** Before and after the rehearsal the
+  campaign `uv pip freeze` is the same `4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6`
+  (50 lines); the interpreter is still `89b2f516…` (3.11.12) and the shim tree still
+  `b69a44d0…`. `libgomp.so.1` resolves from `/lib/x86_64-linux-gnu/libgomp.so.1` for
+  `lib_lightgbm.so`.
+- **Rehearsal PASS with the shim first and the overlay second on `PYTHONPATH`:** all 12
+  target imports succeed; all **six** staged tokenizer snapshots load with
+  `pool_tokenizers(local_files_only=True)` (`laya` 50,368; each Qwen/StartLux 248,077);
+  the frozen A3 booster loads with `lightgbm.Booster` and predicts a finite `(2, 12)`
+  matrix whose rows sum to 1.
+- **M1 PASS:** `d3.learned.load_a3` (engineering A3 record, not the signed arms-frozen
+  record) recomputes **all 6,658** committed A3 calibrated predictions on the label-free
+  gate-source table rows. 3,697 rows are bit-exact; the maximum absolute difference is
+  `1.1102230246251565e-16`; **0** rows exceed `1e-12`. This is equality within float64
+  rounding, not a changed predictor.
+
+## Why the extra three packages
+
+| Package | Version | Evidence |
+|---|---|---|
+| `transformers` | 5.19.0 | P.4 serializer stack / v2.2 freeze |
+| `tokenizers` | 0.23.3 | same |
+| `huggingface-hub` | 2.2.0 | same |
+| `safetensors` | 0.8.0 | same |
+| `lightgbm` | 4.7.0 | A3 run-I environment |
+| `narwhals` | 2.29.0 | lightgbm 4.7.0 imports it at module top; version is the A3 fit environment |
+| `filelock` | 4.2.4 | `huggingface_hub.utils._fixes` imports it; P.4/v2.2 version |
+| `tqdm` | 4.67.3 | `transformers` imports it; P.4/v2.2 version |
+
+`click`, `fsspec`, `hf-xet` and `typer` remain unmet declared requirements of
+`huggingface-hub`/`transformers`; none is imported by the exercised paths. `pyyaml`,
+`httpx2`, `httpcore2` and `regex` are present at or above their floors (`pyyaml` is
+listed as `pyyaml` and imports as `yaml`; the audit script's name check reports it as
+unmet, a false negative). The full declared-requirement audit is in
+`captures/rehearsal.json`.
+
+## Evidence
+
+| Item | Value |
+|---|---|
+| Host / account | `ucrtasl` / `zli538` |
+| Campaign interpreter | `/data1/zli538/paperb_d3a_20261129/venv/bin/python`, 3.11.12, `89b2f516…` |
+| Audit shim | `/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada`, tree `b69a44d0…` |
+| Pre/post campaign freeze | `4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6` (both) |
+| `requirements.in` | `6a6a69e5e74676f005acdec4d714c53e80cff18dee698fc00ab71d8c4184c805` |
+| `requirements.lock` | `d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06` |
+| Overlay target | scratch `…/env-lock-20261208b/overlay` (85 MB, 8 dists) |
+| Install method | `uv 0.7.8`, `--target`, `--no-deps`, `--require-hashes`, `--only-binary :all:` |
+| `libgomp` | `/lib/x86_64-linux-gnu/libgomp.so.1` |
+| Rehearsal JSON | `captures/rehearsal.json`, sha256 `…` (see `captures/SHA256SUMS`) |
+| A3 reproduction JSON | `captures/a3_reproduction.json`, sha256 `…` |
+| A3 booster / calibration | `0f54e1ae…` / `dcc60720…` (match `arm_entry.json`) |
+| A3 committed predictions | `predictions.json` sha256 `ba72b524…` |
+| A3 targets | `sweep2` 5,012 + `g5` 1,646 rows = **6,658**; `sweep1` 4,999 is not a gate source |
+| A3 result | 3,697 exact rows; max abs diff `1.1102230246251565e-16`; 0 rows > `1e-12` |
+| Wheel filenames + sha256 | `captures/wheel-hashes.json` |
+| `sys.path` order | repo, scratch, shim, overlay, repo, stdlib, venv `site-packages` |
+
+The `sys.path` line above is the important m5 evidence: the shim is before the overlay
+and both are before the venv's `site-packages`, so NumPy/SciPy/scikit-learn/pandas still
+resolve to the shim. The exact `PYTHONPATH` string and module origins are recorded in
+`captures/rehearsal.json`.
+
+## M1 A3 reproduction detail
+
+The rehearsal builds an **engineering** arms-frozen record containing only the A3 entry
+from the committed `arm_entry.json`, points `load_a3` at the copied artifacts, and then
+loads the released gate-source table rows (`load_table_rows`, which refuses label keys).
+It calls the same `_CalibratedA3.predict` path (`arms.LGBMPrior` + the frozen
+temperature) that D.3b will use. The A3 artifacts were copied from
+`/ceph/srv/dwong/paperb/arms_t1_20261206/a3/A3` and hash-checked against the record.
+
+This deliberately does **not** bind the signed arms-frozen record — that record does not
+exist yet, and the coordinator/Local own it. The check answers the review's M1 question:
+the Python 3.13.15 → 3.11.12 difference does not change the A3 predictor.
+
+## What is still required before the author is asked
+
+1. Independent review of **this revised lock and receipt** (candidate branch
+   `compute-20261208-01-d3b-env-lock`). The previous review's B1 is answered; M1 is
+   answered; M2 (ports/CPU affinity/Python difference listed in the D.3b note) is a
+   Local/coordinator note item, not an environment-install item.
+2. The author's Level 2 decision on the campaign-pin change under rev 7 §6/§13 item 13,
+   ideally as the review's proposed `R1-D3B-ENV` text with the new lock sha256.
+3. Local re-pins the lock/manifest; a separately reviewed application unit installs it
+   into the chosen target (the recommended **separate overlay after the shim**, which
+   this rehearsal exercised) and records the post-install freeze.
+4. The official nine-case same-job smoke still waits for the arms-frozen record and the
+   A5 predict-only signature; this record does not start it.
+
+## Tests and review
+
+- No repository code, spec, pin, note or signed file changed. No `r1/tests` suite was run:
+  there is no code diff. The rehearsal runs the actual `r1.c3.train.serialize`,
+  `r1.c3.arms_freeze` and `r1.c3.d3.learned` code under the D.3b interpreter.
+- No GPU, no label, no test proposal, no evaluation value and no sealed payload was read.
+  The table copies are label-free proposals; the A3 outputs are the committed
+  predictions, not labels.
+- Independent review: **pending**. Compute claims no verdict.
+
+## Idle, running, blocked
+
+- Running (ours): none.
+- Idle: Ada cards 0–7, TASL-2, TASL-7, deepthought CPU.
+- Blocked: the author's campaign-pin decision; Local's re-pin; the arms-frozen record;
+  the official same-job smoke; the A5 predict-only signature.
+
+## Decided alone
+
+Added `tqdm` after the import rehearsal proved the review's list incomplete; added
+`filelock` and `narwhals` as required imports; used a scratch `--target` overlay and
+never touched the signed venv; copied the frozen A3 artifacts and label-free table rows
+to Ada for M1; created an engineering-only A3 record to exercise `load_a3`; did not
+install into the signed environment, change a pin, or open a test partition.
