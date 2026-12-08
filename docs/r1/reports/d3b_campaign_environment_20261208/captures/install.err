@@ -1,0 +1,14 @@
+Using CPython 3.11.12 interpreter at: /data1/zli538/paperb_d3a_20261129/venv/bin/python
+Resolved 8 packages in 51ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 8 packages in 238ms
+ + filelock==4.2.4
+ + huggingface-hub==2.2.0
+ + lightgbm==4.7.0
+ + narwhals==2.29.0
+ + safetensors==0.8.0
+ + tokenizers==0.23.3
+ + tqdm==4.67.3
+ + transformers==5.19.0

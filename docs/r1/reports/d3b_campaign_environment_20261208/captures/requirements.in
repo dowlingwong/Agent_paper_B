@@ -1,0 +1,8 @@
+transformers==5.19.0
+tokenizers==0.23.3
+huggingface-hub==2.2.0
+safetensors==0.8.0
+lightgbm==4.7.0
+narwhals==2.29.0
+filelock==4.2.4
+tqdm==4.67.3

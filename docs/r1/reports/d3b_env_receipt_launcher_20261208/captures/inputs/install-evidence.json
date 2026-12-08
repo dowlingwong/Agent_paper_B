@@ -1,0 +1,17 @@
+{
+  "a3_reproduction_receipt_sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc",
+  "audit_shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804",
+  "campaign_venv_freeze_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+  "freeze_after_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+  "freeze_before_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+  "install_run": "/data1/zli538/paperb_d3b_dev_replay_20261208/d3b-env-install-20261208b",
+  "install_stderr_sha256": "e2c735aa93b958b396d818f409ecc9558677f321e550e37898a9757a6aa0f934",
+  "install_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "overlay_path": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+  "requirements_in_sha256": "6a6a69e5e74676f005acdec4d714c53e80cff18dee698fc00ab71d8c4184c805",
+  "requirements_lock_sha256": "d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06",
+  "schema": "r1_d3b_campaign_environment_install/v1",
+  "shim_tree_after_sha256": "32a4f1bcb5bfecc09583dbed5633e8461f813c98aeb55c6d1d86c1f614ef653c",
+  "shim_tree_before_sha256": "32a4f1bcb5bfecc09583dbed5633e8461f813c98aeb55c6d1d86c1f614ef653c",
+  "verify_run": "/data1/zli538/paperb_d3b_dev_replay_20261208/d3b-env-install-20261208c"
+}

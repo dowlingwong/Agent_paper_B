@@ -1,0 +1,26 @@
+D3BENV_START 2026-12-08T10:49:00Z host=ucrtasl user=zli538 run=/data1/zli538/paperb_d3b_dev_replay_20261208/d3b-env-install-20261208b
+FREEZE_BEFORE=4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6
+SHIM_TREE_SHA=b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804
+INSTALL_START 2026-12-08T10:49:01Z overlay=/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208
+INSTALL_END rc=0 2026-12-08T10:49:01Z
+FREEZE_AFTER=4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6
+SHIM_TREE_SHA_AFTER=b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804
+A3_RECEIPT_SHA=7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc
+Traceback (most recent call last):
+  File "/data1/zli538/paperb_d3b_dev_replay_20261208/d3b-env-install-20261208b/verify_env.py", line 134, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/data1/zli538/paperb_d3b_dev_replay_20261208/d3b-env-install-20261208b/verify_env.py", line 82, in main
+    module = importlib.import_module(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1140, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'numpy'
+VERIFY_RC=1
+D3BENV_FAIL verify rc=1
+LIBGOMP=
+D3BENV_EXIT=2

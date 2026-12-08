@@ -1,0 +1,53 @@
+{
+  "a3_deterministic_default_threads": {
+    "equal_to_pinned_runs": true,
+    "run_1_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
+    "run_2_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
+    "runs_identical": true
+  },
+  "exact_rows": 1839,
+  "install_evidence_sha256": "8a668ad016246923cde59d5a409ea3c96d725dda464b71c3ec6e5e12bc45abf6",
+  "matches_reviewed_m6": true,
+  "max_abs_diff": 1.1102230246251565e-16,
+  "n_over_1e_12": 0,
+  "n_targets": 3355,
+  "new_top_level_fields": [
+    "lock_sha256",
+    "overlay_path",
+    "overlay_tree_sha256",
+    "a3_booster_sha256",
+    "a3_calibration_sha256",
+    "a3_train_dev_only",
+    "a3_deterministic",
+    "a3_max_abs_diff",
+    "a3_reproduction_receipt_sha256"
+  ],
+  "receipt": "/data1/zli538/paperb_d3b_env_receipt_20261208/run-20261208a/env-receipt-launcher.json",
+  "receipt_sha256": "7aa7918a1eca0e1f5c022213ce72f3aef99c8f69cc81404d934d45575d0ce533",
+  "run_1_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
+  "run_2_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
+  "runs_identical": true,
+  "schema": "r1_d3b_campaign_environment_launcher_check/v1",
+  "sys_path_run_1": [
+    "/data1/zli538/paperb_d3b_dev_replay_20261208/code-64e45a3e",
+    "/data1/zli538/paperb_d3b_env_receipt_20261208/code-483a6f42/docs/r1/reports/d3b_env_lock_20261208",
+    "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+    "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python311.zip",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11",
+    "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/lib-dynload",
+    "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages"
+  ],
+  "top_level_fields_present": [
+    "a3_booster_sha256",
+    "a3_calibration_sha256",
+    "a3_deterministic",
+    "a3_max_abs_diff",
+    "a3_reproduction_receipt_sha256",
+    "a3_train_dev_only",
+    "lock_sha256",
+    "overlay_path",
+    "overlay_tree_sha256",
+    "schema"
+  ]
+}

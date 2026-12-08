@@ -1,0 +1,17 @@
+{
+  "a3_booster_sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3",
+  "a3_calibration_sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8",
+  "a3_predictions_sha256": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b",
+  "a3_record_sha256": "2db8e9076d08f9c431e58901fa65714cd4b5775c3309a4bb494898b50b20c8ec",
+  "a3_reproduction_receipt_sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc",
+  "audit_shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804",
+  "campaign_venv_freeze_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+  "interpreter_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
+  "lock_sha256": "d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06",
+  "main": "483a6f42594af3d638118c2db1be226c933b2cd0",
+  "overlay_path": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+  "overlay_tree_sha256": "daece9a84e2eda0d96596e69bb9005c6824ba446861a8f9b45d7a94c69eb1528",
+  "plan_row": "R1-D3B-ENV",
+  "requirements_in_sha256": "6a6a69e5e74676f005acdec4d714c53e80cff18dee698fc00ab71d8c4184c805",
+  "task": "compute/20261208-01"
+}
