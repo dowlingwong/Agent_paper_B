@@ -777,3 +777,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **21:00:** Local delivered the final D.3b launch note + capacity (37c91fcc) → final independent Claude note review routed (gate simulation, scope vs the author's directive, capacity, disclosures, PLAN row). Merged Compute smoke erratum (main). Next: the author's D.3b launch line.
 
 **21:40:** D.3b note review: CHANGES REQUIRED (text only): M1 disclose smoke attempts a/b; M2 post-campaign audit/G7/analysis authority (recommend: this signature covers them; coordinator publishes R1-D3B-TERMINAL-AUDIT after review). Gate simulation 14/14 PASS; unsigned refused. Fixes → local/20261208-06; D.3b audit checkout carded local/20261208-07 (not on the launch path).
+
+**21:30:** Local: note fixes (3669f416) → narrow Claude recheck routed; D.3b audit checkout (052aa576) delivered (review later, off the launch path). New author/design branch `codex/paper-bc-plans-dec08` (86537a76) seen — handle via the normal route after D.3b launch.
