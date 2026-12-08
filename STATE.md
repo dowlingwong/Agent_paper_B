@@ -667,3 +667,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **05:20:** L1/L2 sweep review NOT ACCEPTED @ 7a7c6897 (B1: 5/6 FLA kernels wrapped by triton.heuristics — discovery/pinning would STOP before any forward; ambiguous bare names). Safe but would waste GPU time; Compute not admitted. Fix carded on local/20261208-01 (full-path resolution, .fn unwrap, decoy tests, --discover-only). Forcing mechanism otherwise sound (single-config autotuner never re-tunes).
 
 **05:40:** D.3b stage-b launch code review ACCEPTED WITH MINORS @ ee04e1b9 (authority gate exact; design unchanged; A3/A5 pairing with D.3a via A2 controller settings; env/CPU/GPU checks; positive-token STOP; SidecarLost sealing). Minors m1–m5 carded (bind m6 receipt 7a97751e; receipt schema; sidecar P.4 interpreter pin; wording). After m1/m2 the R1-D3B-ENV line goes to the author.
+
+**05:30:** Local delivered L1/L2 fix (00de608a) and stage-b minors (5c5ef7e8; suite matched per Local); Compute m1 wording + P.4 import + GitHub reachability PASS (35e17bcf). Rechecks routed to the two Claude reviewers.
