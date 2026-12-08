@@ -1,0 +1,44 @@
+# Capture for compute report 20261208-86
+# 2026-12-08T03:23:57Z
+
+## base
+origin/main 18af12b7883d55715985f4beed33b15e8f8c2cef
+origin/coord/coordinator 9e9f92be0edcbba1d291c458e66762873f743889
+origin/coord/compute 783d8c29e8e4b59901d75e9b344e7c6cb0f34d3b
+
+## probe record SHA256SUMS
+7d9e0d987c34fdd3005682ef4ca34e7928aa8c0e091ee502b963e6a94967b01f  analysis/autotune.txt
+aea78f8c44dbd2d5af8c8fa9a23ac543e41ed28cb5d41f9c1faa3486e3be58fe  analysis/host.txt
+f892442e609f10f66bb479b16c396cd925cbcb5779f61c3799f9dd37a1fdee2b  analysis/pairwise.json
+c4b0693f81a0192577acc22749045ddda3910fe98f5ce0b2cac60638340eb0db  analysis/SHA256SUMS
+b8738195af24551cea76f28e775095ca238d7e0dae26276966f6cd1081b860f0  captures/A5-fresh-a.complete.json
+d7a0013012dff8186ab406330074e2522f736506215bc343f35840696ab44a65  captures/A5-fresh-a.lease.json
+4870ae51ad1b25d698cb4686f2b515cd4ec224d7906aa7f72f4b368e4fc0d0fb  captures/A5-fresh-b.complete.json
+a8ecb33346fb3c085e17faa8d0df0e9496154bf14986c658b098d8eba603c0f0  captures/A5-fresh-b.lease.json
+c8225b83db0c6e6609f422a41e9faa8319c8e6ab21fe25fc8054cb45a0188b0d  captures/A5-original-card.complete.json
+818cea52a7c5c4c62c1bb4f6a18623190c4c464a11c6908d7bdfe613e99d5618  captures/A5-original-card.lease.json
+c2b591c1833c8118806bb6c813cc021b02ce48e8aac2f84892ab75ae8b0a7afa  captures/A5-phase2-path.complete.json
+a32292a4704eb9c645529f0034e1d52c75a67c39b7cab3b36a060a508bebddcf  captures/A5-phase2-path.lease.json
+
+## env-lock record SHA256SUMS
+d61956dbb4bd0c57a4b3df1f223cd204645c15490e26631747601755ee98befa  RECORD.md
+6a6a69e5e74676f005acdec4d714c53e80cff18dee698fc00ab71d8c4184c805  requirements.in
+d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06  requirements.lock
+db021ddbb1ef7bafd50fe56d2560b30f89ae0a00d622bc24a55b9816acf9bf70  captures/a3_reproduction.json
+4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6  captures/freeze-campaign.txt
+14e91475b3c73be71e2580e8a4fa6aff176dcb7fc825406c89559e97d3bfa15e  captures/install-verbose-selected.txt
+9bea9ebb5345cf98c39fcc50ade4218ec80afcf7ee8ce5b6c0c9927beac6dda9  captures/libgomp.txt
+b6241aed40a83847a4e693602865c6535d1a80901f232c87bb9e01c9499a8d3e  captures/rehearsal.json
+5bca61dea7b09b5f16ed95638e2fe43e6388f5a39f8b3e756de057d0f242d539  captures/shim-listing.txt
+1fdd4fad7d484fa687244ad8553bb1fc406534d9bdb05f2680811f3c72be6d63  captures/wheel-hashes.json
+
+## host watch 03:23Z
+ada: 8x RTX 6000 Ada 5 MiB / 0%, no compute apps, perm tmux
+tasl2: 4090 353 MiB / 0%, load 0.12
+tasl7: 4090 45 MiB / 0%, load 0.00
+deepthought: load 1.17, 465 GiB avail, /work 786G free, /ceph 335T free
+htcondor: deepthought 2 GPU + deepthought2 1 GPU Unclaimed Start=false; g4401 4xH200 Claimed Start=false; g4402 not advertised
+
+## journal
+pending intents: 0
+a5-replay-probe-20261208a submitted (pane %10 pid 3517919, EXIT=0 DONE 03:17:29Z)
