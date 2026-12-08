@@ -121,9 +121,10 @@ def pin_kernel_configs(pins, *, autotuner_type, load_module=import_module):
         matches = [config for config in autotuner.configs if config.all_kwargs() == pin]
         if len(matches) != 1:
             raise pred.PredictStop(f"kernel config must match exactly one declared config: {name}")
-        selected.append((autotuner, matches[0]))
-    for autotuner, config in selected:
+        selected.append((name, autotuner, matches[0]))
+    for _, autotuner, config in selected:
         autotuner.configs = [config]
+    return selected
 
 
 def execute(args):
@@ -168,10 +169,11 @@ def execute(args):
             seed_everything(selected["seed"])
         model, _, _, _ = trackp._build(SimpleNamespace(base=pin["arm"], seed=selected["seed"],
                                                        tiny=False, head_form=pin["head_form"]), config)
+        pinned = []
         if pins is not None:
             from triton.runtime.autotuner import Autotuner
 
-            pin_kernel_configs(pins, autotuner_type=Autotuner)
+            pinned = pin_kernel_configs(pins, autotuner_type=Autotuner)
         ordered = {pid: prompts[pid] for pid in sorted(ids)}
         if args.leg == "phase2-path":
             phase2_preamble(model, pin["arm"], list(ordered.values()), forward=sft.predict_logits)
@@ -192,6 +194,9 @@ def execute(args):
                 np.save(stream, logits, allow_pickle=False)
             passes.append({"pass": index, "logits_sha256": pred.sha((out / f"logits-{index}.npy").read_bytes()),
                            "gpu_isolation": gpu, **metrics})
+        for name, autotuner, config in pinned:
+            if getattr(autotuner, "best_config", None) is not config:
+                raise pred.PredictStop(f"no forward used the pinned config: {name}")
     result = {"schema": "trackp_p4_a5_dev_logits_probe/v1", "authority": binding, "runtime": runtime,
               "reference_logits_sha256": logits_sha, "projection_sha256": args.dev_prompts_sha256,
               "dev_prompt_sha256": pred.sha(pred.json_bytes({pid: pred.SD.prompt_to_dict(prompt)
