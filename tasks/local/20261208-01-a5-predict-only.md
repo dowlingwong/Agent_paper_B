@@ -37,3 +37,6 @@ Do not commit files named as Claude reviews; reviews are routed by the coordinat
 
 ## Follow-up 3 (8 Dec 03:00; Claude review @ 92f6e8c8 ACCEPTED WITH MINORS @ 28fc6676)
 Small, before the signature item: (1) note draft states tolerance = min(0.001, max(10 × measured max, 1e-4)) with the measurement manifest digest; (2) at freeze assembly require the measurement's `dev_prompt_sha256` to equal the real run's replayed dev prompt digest (recorded check); (3) the note's measurement manifest SHA-256 covers each arm's prepare digest and receipt digest. Fill the measured values once Compute reports. Then D.3b prep (`local/20261208-02`) continues.
+
+## Prepare in parallel (8 Dec 03:45)
+Per the investigation (caa9b74f §6): prepare a runner change that reproduces phase 2 exactly for **all four arms** — either the exact phase-2 evaluation path or fixed Triton/fla kernel configs (to be determined by Compute's §5.2 probe), with the comparator unchanged (`114ed39e`) and the 0.001 ceiling kept. Do not merge a guess; wait for the probe result to fix the configs. Then four-arm re-measurement on a new card.
