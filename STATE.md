@@ -737,3 +737,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **15:30:** A5 predict-only -b PASS: 13/13 rc 0; counts = A3 totals; four full arms dev replay 371/371 Δp 0.0 at 0.0001; 0 autotune; 0.711 held device-h; 18.5 min. Driver deadlocked in post-processing after all arms sealed → aggregate seal recovered separately (169/169; manifest 01943d4a). Local bound all 13 digests in the staged freeze draft (d11dbd7d). → Claude review of both routed. Then: A§13 frozen:true publication, render, Compute host arms_freeze check, independent check, freeze line to the author.
 
 **15:40:** merged -b result + launch record + staged freeze chain + review → main b322b6f9. Published the post-freeze amendment freeze → main `c67cbd9d` (frozen_utc 2026-12-08T14:36:28Z; sha256 ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51; amendment check passes). Next: Local updates dependent digests + M1–M4 + Run II commands; Compute runs Run II on deepthought; independent review; freeze line to the author.
+
+**16:00:** merged Run II package + -b host receipt → main 0d15df339. Compute admitted to run Run II on deepthought.
