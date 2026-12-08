@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext, redirect_stdout
 import fcntl
 import hashlib
 import json
@@ -45,6 +45,8 @@ PREDICTIONS_SCHEMA = "r1_c3_arm_predictions/v1"
 DEV_REPLAY_ATOL = 1e-3
 DEV_BATCH = 16
 DEV_RUN = "trackp-p4-p2-a5-dev-replay-20261208"
+KERNEL_CAPTURE_RUN = f"{DEV_RUN}-kernel-capture"
+PINNED_DEV_RUN = f"{DEV_RUN}-pinned"
 PHASE2_NOTE = "docs/r1/authorizations/trackp_p4_phase2_20261206.md"
 PHASE2_NOTE_SHA = "a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9dfbe9ed359f1ffba38409"
 DEV_PROJECTION_SCHEMA = "trackp_p4_dev_prompt_projection/v1"
@@ -473,7 +475,7 @@ def load_dev_prompts(path: Path, expected_digest: str, pin: dict, assign: dict) 
     return {row["proposal_id"]: SD.prompt_from_dict(row["prompt"]) for row in rows}, rows, ids
 
 
-def qwen_logits(model, prompts: dict) -> tuple[object, dict]:
+def qwen_logits(model, prompts: dict, batch_scope=nullcontext) -> tuple[object, dict]:
     """Collect both heads with phase-2 padding and one forward per batch."""
     import numpy as np
     import torch
@@ -485,7 +487,8 @@ def qwen_logits(model, prompts: dict) -> tuple[object, dict]:
         bin_rows = model._token_rows(model.bin_ids)
         for start in range(0, len(items), DEV_BATCH):
             ids, batch = zip(*items[start:start + DEV_BATCH], strict=True)
-            output = model.forward(list(batch), return_state=True)
+            with batch_scope(len(batch)):
+                output = model.forward(list(batch), return_state=True)
             primary.append(output["belief_logits"].float().cpu().numpy())
             vectors = (output["state"] @ bin_rows.T).float().cpu().numpy()
             if vectors.shape != (len(ids), 12) or not np.isfinite(vectors).all():
@@ -494,7 +497,7 @@ def qwen_logits(model, prompts: dict) -> tuple[object, dict]:
     return np.concatenate(primary) if primary else np.zeros((0, 12)), native
 
 
-def score_in_order(model, prompts: dict, dev_ids: set, qwen: bool):
+def score_in_order(model, prompts: dict, dev_ids: set, qwen: bool, batch_scope=nullcontext):
     """Keep the original dev batch boundaries, including rule-inert context rows."""
     import numpy as np
     from r1.c3.train import sft
@@ -507,10 +510,16 @@ def score_in_order(model, prompts: dict, dev_ids: set, qwen: bool):
         if not batch:
             continue
         if qwen:
-            logits, bins = qwen_logits(model, batch)
+            logits, bins = qwen_logits(model, batch, batch_scope)
             native.update(bins)
         else:
-            logits = sft.predict_logits(model, list(batch.values()), batch_size=DEV_BATCH)
+            ordered_batch = list(batch.values())
+            blocks = []
+            for i in range(0, len(ordered_batch), DEV_BATCH):
+                block = ordered_batch[i:i + DEV_BATCH]
+                with batch_scope(len(block)):
+                    blocks.append(sft.predict_logits(model, block, batch_size=DEV_BATCH))
+            logits = np.concatenate(blocks)
         pieces.append(logits)
     return ordered, np.concatenate(pieces) if pieces else np.zeros((0, 12)), native
 
@@ -620,18 +629,49 @@ def prepare_dev_projection(arm: str, inputs: dict) -> dict:
     path.parent.parent.mkdir(mode=0o700, exist_ok=True)
     path.parent.mkdir(mode=0o700, exist_ok=True)
     raw = json_bytes(stage_dev_prompts(PHASE2_ROOT, pin, assign))
-    with path.open("xb") as stream:
-        stream.write(raw)
+    if path.exists():
+        checked(path, sha(raw))
+    else:
+        with path.open("xb") as stream:
+            stream.write(raw)
     return {"arm": arm, "dev_prompts_sha256": sha(raw)}
 
 
+def kernel_settings(inputs: dict, source_arm: str):
+    from r1.scripts.htcondor.trackp_p4 import p4_predict_kernels as kernels
+
+    source_pin, _ = load_arm(inputs, source_arm)
+    source_grid, = source_pin["grid"]
+    cal = source_pin["sources"]["calibration_complete"]
+    calibrated = json.loads(checked(relative(ROOT, cal["path"]), cal["sha256"]))
+    source = inputs["kernel_settings"][source_arm]
+    expected = {"arm": source_arm, "best_tree_sha256": source_grid["best_tree_sha256"],
+                "temperature_sha256": source_grid["temperature_sha256"],
+                "reference_logits_sha256": inputs["kernel_reference_logits"][source_arm],
+                "reference_predictions_sha256": calibrated["predictions_sha256"]}
+    settings, identity = kernels.checked_settings(ROOT, source, expected)
+    return source, settings, identity, source_pin
+
+
 def execute(args, authority: dict, inputs: dict) -> dict:
+    from r1.scripts.htcondor.trackp_p4 import p4_a5_replay_probe as probe, p4_predict_kernels as kernels
     from r1.c3.train import run, serialize
     from r1.scripts import trackp
 
     arm = args.arm
     measure = args.dev_replay_only
+    capture = args.capture_kernel_pins
+    kernels.check_environment()
     pin, assign = load_arm(inputs, arm)
+    source_arm = kernels.SOURCE_BY_BASE[pin["arm"]]
+    if capture:
+        settings = None
+    else:
+        source, settings, identity, source_pin = kernel_settings(inputs, source_arm)
+        if (arm in FULL and source_arm != arm) or any(
+            pin[key] != source_pin[key] for key in ("arm", "head_form", "staged_weights_sha256", "host_config_sha256")
+        ):
+            raise PredictStop("model or host differs from the reviewed kernel settings source")
     entry = inputs["arms"][arm]
     assets, harness = safe_path(args.assets), safe_path(args.harness)
     if os.environ.get("AR_HARNESS_ROOT") != str(harness):
@@ -672,20 +712,52 @@ def execute(args, authority: dict, inputs: dict) -> dict:
                                          serialize.pool_tokenizers(local_files_only=True), dev_ids)
 
     dev_ids = set(dev_reference[0]) if dev_reference else set()
-    run_id = DEV_RUN if measure else RUN_ID
+    dev_prompt_sha = (sha(json_bytes({pid: SD.prompt_to_dict(prompts[pid]) for pid in sorted(dev_ids)}))
+                      if dev_reference else None)
+    if not capture and dev_reference and identity["dev_prompt_sha256"] != dev_prompt_sha:
+        raise PredictStop("dev prompts differ from the kernel settings source")
+    if measure:
+        seal = checked(ROOT / probe.SEAL, probe.SEAL_SHA256)
+        raw_reference, logits_sha = probe.sealed_logits(pin, seal, phase2_root=PHASE2_ROOT,
+                                                       expected=inputs["kernel_reference_logits"][arm])
+    run_id = (KERNEL_CAPTURE_RUN if capture else PINNED_DEV_RUN) if measure else RUN_ID
+    authority = {**authority, "run_id": run_id}
     tolerance = DEV_REPLAY_ATOL if measure else authority["dev_replay_tolerance"]
     with prediction_lease(config, uuid, arm, args.attempt, authority, run_id=run_id) as (out, lease):
         args_model = SimpleNamespace(base=pin["arm"], tiny=False, head_form=pin["head_form"])
         model, _, _, _ = trackp._build(args_model, config)
         model.load(checkpoint)
-        ordered, logits, native = score_in_order(model, prompts, dev_ids, arm in QWEN_ARMS)
+        from triton.runtime.autotuner import Autotuner, Heuristics
+
+        batches = kernels.KernelBatches(Autotuner, Heuristics, settings)
+        trace_path = out / "autotune.stdout"
+        with trace_path.open("x", encoding="utf-8") as trace, redirect_stdout(trace):
+            ordered, logits, native = score_in_order(model, prompts, dev_ids, arm in QWEN_ARMS, batches.batch)
+        trace_result = kernels.check_trace(trace_path, capture=capture)
+        if measure:
+            trace_result["gpu_isolation"] = probe.gpu_check(uuid)
         result = predictions(rows, ordered, logits, temperature)
         replay = (compare_dev_replay(result["predictions"], *dev_reference, tolerance, measure=measure)
                   if dev_reference else None)
-        extra = {}
+        extra = {"kernel_replay": {"source_arm": source_arm, "observed": batches.observed, **trace_result}}
+        if measure:
+            metrics = probe.summarize_logits(logits, raw_reference, len(dev_ids))
+            extra["kernel_replay"].update(reference_logits_sha256=logits_sha, **metrics)
+        if capture:
+            if (metrics["bit_identical_rows"] != len(dev_ids) or replay["max_abs_error"] != 0
+                    or not all(batches.observed.values())):
+                raise PredictStop("kernel capture did not reproduce all sealed dev logits across full and tail batches")
+            kernel_record = {"schema": kernels.SCHEMA, "binding": kernels.binding(pin, logits_sha, dev_prompt_sha,
+                                                                                   dev_reference[1]),
+                             "n_rows": len(dev_ids), "bit_identical_rows": metrics["bit_identical_rows"],
+                             "settings": batches.observed, **trace_result}
+            raw = json_bytes(kernel_record)
+            (out / "kernel-settings.json").write_bytes(raw)
+            extra["kernel_replay"]["settings_sha256"] = sha(raw)
+        else:
+            extra["kernel_replay"].update(settings_sha256=source["sha256"], assignments=settings)
         if replay is not None:
-            replay["dev_prompt_sha256"] = sha(json_bytes({pid: SD.prompt_to_dict(ordered[pid])
-                                                         for pid in sorted(dev_ids)}))
+            replay["dev_prompt_sha256"] = dev_prompt_sha
             extra["dev_replay"] = replay
         if not measure:
             raw = json_bytes(result)
@@ -728,6 +800,7 @@ def main(argv=None) -> int:
     score.add_argument("--replay-root", type=Path)
     score.add_argument("--dev-replay-only", action="store_true")
     score.add_argument("--dev-prompts-sha256")
+    score.add_argument("--capture-kernel-pins", action="store_true")
     args = parser.parse_args(argv)
     try:
         if not sys.flags.isolated or not sys.dont_write_bytecode:
@@ -735,6 +808,8 @@ def main(argv=None) -> int:
         measure = args.operation == "predict" and args.dev_replay_only
         engineering = measure or args.operation == "prepare-dev-replay"
         if args.operation == "predict":
+            if args.capture_kernel_pins and (not measure or args.arm == "A5"):
+                raise PredictStop("kernel capture is dev-only for the three full arms awaiting configs")
             if measure:
                 if (args.arm not in FULL or args.replay_root is not None
                         or not P4.SHA256.fullmatch(args.dev_prompts_sha256 or "")):
@@ -750,6 +825,11 @@ def main(argv=None) -> int:
         verify_coverage_binding(ROOT, inputs)
         if set(inputs["secondary_qwen_bin_tokens"]["source_arms"]) != QWEN_ARMS:
             raise PredictStop("Qwen bin-token readout roster differs from the signed inputs")
+        if set(inputs["kernel_settings"]) != FULL or set(inputs["kernel_reference_logits"]) != FULL:
+            raise PredictStop("kernel settings source roster differs from the four full arms")
+        if not engineering:
+            for arm in sorted(FULL):
+                kernel_settings(inputs, arm)
         if args.operation == "prepare-dev-replay":
             result = prepare_dev_projection(args.arm, inputs)
         elif args.operation == "predict":

@@ -7,6 +7,9 @@ The seven LONO arms hold out digits_mlp, openml_breast_w, openml_climate,
 openml_credit_approval, openml_ionosphere, openml_sonar and tabular_mlp. The two LOSO
 arms hold out MLAgentBench and MLGym. Each uses its selected checkpoint and temperature.
 The two Qwen arms also seal the native bin-token logits from the same model forward passes.
+Every forward uses the reviewed full or tail FLA kernel assignment for its selected base,
+bound in the inputs manifest. Every attempt records the assignment, source digest and
+observed configs. An unknown tuner, a changed config or an autotune line causes a STOP.
 
 Run on Ada (`ucrtasl`, account `zli538`) in the reviewed Track P venv, one RTX 6000 Ada
 lease per process. Plan for 4.2–9.9 held device-hours at 32,674 forecasts. Report at
@@ -32,7 +35,7 @@ after the freeze.
 approved: false
 run_id: trackp-p4-p2-a5-predict-20261208-a
 code_commit: <reviewed executable commit on main>
-inputs_manifest_sha256: 42b606768ab3ca975be4f0480760fd08db86ff669d1d70b7e32e86bc32762db8
+inputs_manifest_sha256: <final inputs digest after the three remaining kernel records are independently reviewed and bound>
 scope: gate-source proposal features only; freeze before test label release
 reporting_threshold_held_device_hours: 12
 dev_replay_measured_max: <after the four-arm development measurement>
@@ -45,7 +48,7 @@ signed_by: <pending author>
 The coordinator fills the reviewed executable commit and the four development replay
 fields before presenting the exact note for the author's decision. The measurement
 manifest includes each full arm's projection digest (`dev_prompts_sha256`), measurement
-receipt SHA-256 and `dev_prompt_sha256`. At freeze assembly, record equality between
+receipt SHA-256, `dev_prompt_sha256`, the reviewed settings digest and zero autotune lines. At freeze assembly, record equality between
 that prompt digest and the same arm's production `dev_replay.dev_prompt_sha256` for all
 four full arms. A missing digest or mismatch stops assembly.
 
