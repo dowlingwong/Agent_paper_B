@@ -1,0 +1,332 @@
+{
+  "a5_host_config_sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+  "a5_staged_weights_sha256": {
+    "kev-4b/.gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "kev-4b/README.md": "e423ce0e3caf0a1e6ff996a58522946a97711e0439c5fea332a8861b02498435",
+    "kev-4b/adapter_config.json": "8a05dfd6c5e7f61a62e6db5d8de8093a8dbbd105aa7ee7b5e7b73f6249f45617",
+    "kev-4b/adapter_model.safetensors": "90e817356246e7f18bfa7ca3d31794cd4fbeb3332a66a84cb51d9ceae925f2b2",
+    "kev-4b/added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+    "kev-4b/head.pt": "dd633435998ecc751ac538717a3742e32149500fabf7d7276287dbf0693f347c",
+    "kev-4b/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "kev-4b/provenance.json": "7aa999a629f25d93713950d6fb39d0b4c37fe8a9f43d2673a79c4c455d42b26a",
+    "kev-4b/result.json": "c28c365684ebc739d93c51d7ee881e3c589e2633deb3b42f4818b149b4c43ab2",
+    "kev-4b/special_tokens_map.json": "6676f091c8bc4d1b50146427cfde92073402866b87b6e39223227931b70083e9",
+    "kev-4b/tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+    "kev-4b/tokenizer_config.json": "8671bed7c852ce9e661be94f179a7b4ffd091c2a65aea0363e5501c20318ee45",
+    "kev-4b/train.log": "28fa8dd2d35401e811cceaab1be831d365dbeefc635ed1b51ddf578813b16126",
+    "kev-4b/training_config.json": "005f939bef00274f49f15282dfa60543f5f82e781268f3c12d8ceeacb9f61f30",
+    "kev-4b/training_metrics.json": "a75fa00aa5b365b042c16d7b164b14b667d06183a6c6b4c14e8a81b017b57729",
+    "kev-4b/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+    "qwen3.5-4b-base/.gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+    "qwen3.5-4b-base/LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+    "qwen3.5-4b-base/README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+    "qwen3.5-4b-base/config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+    "qwen3.5-4b-base/merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "qwen3.5-4b-base/model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+    "qwen3.5-4b-base/model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+    "qwen3.5-4b-base/model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+    "qwen3.5-4b-base/preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "qwen3.5-4b-base/tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+    "qwen3.5-4b-base/tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+    "qwen3.5-4b-base/video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+    "qwen3.5-4b-base/vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "record": {
+    "path": "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+    "sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+  },
+  "record_model_roster": {
+    "A3": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3/calibration.json",
+        "sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3/model.txt",
+        "sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3"
+      }
+    },
+    "A3@lono:digits_mlp": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/calibration.json",
+        "sha256": "8e6c6eb1f12ed27f9a6f27b70495fd2e2048c6a3abb13964a3b506338a141079"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__digits_mlp/model.txt",
+        "sha256": "be9a8022eb5fe641e122879d3af5721819aba12508044bb6b405cce94919805f"
+      }
+    },
+    "A3@lono:openml_breast_w": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/calibration.json",
+        "sha256": "ba0a650b2862b1d655d385dc742b4e5d4ff989db25b235f3e29e274c3f7ec9b6"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_breast_w/model.txt",
+        "sha256": "8b36cabf32ba2af9f29040a72e568205170669f15ba1745595df1d7307f8e7ba"
+      }
+    },
+    "A3@lono:openml_climate": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_climate/calibration.json",
+        "sha256": "69d26578178fd16afd86fbcfd41e2e0eeb70ebbe4f8b6e7f9ff26bd832c52350"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_climate/model.txt",
+        "sha256": "4f4f2ef8ee64da5d70efb86cceb0b45a9311174a3d87f6f14df149a43d17b009"
+      }
+    },
+    "A3@lono:openml_credit_approval": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/calibration.json",
+        "sha256": "495cc201c74b3eb9c85c0e83fd813f2c229ed8b29b54226bfa66bcc10aa6a8bf"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_credit_approval/model.txt",
+        "sha256": "acdede833cc6a2b53a5165dbdb77e875932415e5c9e248cde4140c7ede0e2d37"
+      }
+    },
+    "A3@lono:openml_ionosphere": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/calibration.json",
+        "sha256": "b806f5d9606de16507a45d368cd01d19561600198c1404654f01b8c1b85b666f"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_ionosphere/model.txt",
+        "sha256": "e548cf9aa14de4456f86b199bacec540dc5530ee403a6b4f76120066aa6ccc00"
+      }
+    },
+    "A3@lono:openml_sonar": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/calibration.json",
+        "sha256": "e9bef08e274df723dcdce18d2cdde3511da8a34688a38455d5c2c0abac3c6687"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__openml_sonar/model.txt",
+        "sha256": "36bb86bee8bc836d7baf898015e910645e3b1b8d2e65791eb25a41823c373dfa"
+      }
+    },
+    "A3@lono:tabular_mlp": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/calibration.json",
+        "sha256": "e5d676c472ac9ad0ca973452207b80b6281d19d5756031e15770b4aee073d3d9"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__lono__tabular_mlp/model.txt",
+        "sha256": "ce7a4e199acb1c9fa3403847a7edce177eac3d33bd451c02e4d644dbaa3338b5"
+      }
+    },
+    "A3@loso:MLAgentBench": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/calibration.json",
+        "sha256": "d410dbbc99b262553ce8d5fec8707e6056f89d06dc776f57b19cacbe1d710ca9"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLAgentBench/model.txt",
+        "sha256": "932b1633a76b13bc8d9c5016115387626f558c4012def890b72928589b9a33c2"
+      }
+    },
+    "A3@loso:MLGym": {
+      "calibration": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLGym/calibration.json",
+        "sha256": "9b6d897e7b2983e2f6f29a5a19a0240ab31c66051c8b1b0a6beb18175869c980"
+      },
+      "checkpoint": {
+        "path": "arms_t1_20261206/a3/A3__loso__MLGym/model.txt",
+        "sha256": "5da7249f1b4e5fe4af972a1c027d36597fae6d558aaf9665ff0f9edfc7abc8d9"
+      }
+    },
+    "A5": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json",
+        "sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best",
+        "sha256": "868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-4b.json",
+        "sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee"
+      }
+    },
+    "A5-kev-0.8b": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "783b4ccd26d286c5f5310462dda90efe8efdd4f5795841480b187104f98ace25"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-0.8b-lr1e-05-s0/attempt-01/stage_s/best",
+        "sha256": "c5d50921907f4c1b684397abe6edefeaeae8a491cecb1f1b9683a628bd61caa3"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/kev-0.8b.json",
+        "sha256": "e0cabb1314222b0fb12e600b7b6daad9e12d6ce5e82462f9ee695dcf8ab53624"
+      }
+    },
+    "A5-qwen3.5-0.8b-base": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "947d8b4d6dd8a6da2016448f249f329fe15e0e3861d1be3015c739447918d6de"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/sweep2_only/qwen3.5-0.8b-base-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "2cbe6c0079e85dc7a670aaa2ac76f42987fbf3ba4dfb6f9757fb4686a4b15204"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-0.8b-base.json",
+        "sha256": "d9308b86e33ef8a6adbd92040d468c5945cb38c08749d4a3647d5c4529dd434e"
+      }
+    },
+    "A5-qwen3.5-4b-base": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "00288f86d6a29f99732a00ecdd33d2af2e08f2ced980cda789a617d6858704a5"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/full/pooled/qwen3.5-4b-base-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "12342953e48ced112d770300fc6d44262ba98cfe51bda691f72b31a938c4e377"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/full/qwen3.5-4b-base.json",
+        "sha256": "a90eb2e01fbfcf160bec1b5c6622738f58abf201703eb489953b9ac2f9e7ba3e"
+      }
+    },
+    "A5@lono:digits_mlp": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "ba3f9a25d44fcde52b672fd7e1e1d98125aec512a092c281a6a338821cad6933"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-digits_mlp/sweep2_only/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "a12a823f0307693255e8bf3f59a52f76751336f27e9702e04eb5058e1118c032"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-digits_mlp/kev-4b.json",
+        "sha256": "8548624d6f600aef96effefb25340f9842ae6aa12868d866798c22a44ce20463"
+      }
+    },
+    "A5@lono:openml_breast_w": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_breast_w/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "43892b5022bac2625d595b5a9669d291343cd73ba4f8925f5b9b43340278b40c"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_breast_w/sweep2_only/kev-0.8b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "ef2b677caa3905864006e1fd8c1261f33a46031f86147c309eedf3d6fac230f0"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_breast_w/kev-0.8b.json",
+        "sha256": "16da9664222faefff5d0baba14c77ecd2fc9e4dc12a1a9b5b88f55530f1fb260"
+      }
+    },
+    "A5@lono:openml_climate": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_climate/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "2311caf7b648fc65a65ed2db4e2d5e69acd143cafb6b4f7c80410fb8b9a42e33"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_climate/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "7033fe6e3425ff48ded65d38ce407ed42aa9fa452f19c95425dd9fa305004397"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_climate/kev-4b.json",
+        "sha256": "381dda64472c97c2ad5ea9e4414338ae5e5c119563656f5dc29975b1591c6cfe"
+      }
+    },
+    "A5@lono:openml_credit_approval": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_credit_approval/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "a09a04909cb597d8f9291d578a1ee3cfeaa4084d895176e991cd9566f43c329c"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_credit_approval/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "38eb5576e0d4bf62887d977288cc82bcfcef13787ad0f7409873cae1d0dbd112"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_credit_approval/kev-4b.json",
+        "sha256": "78bd1397dad81b4c59ab6249f3b8c80a8a57abf1e46ff6238e37bebecb5c3710"
+      }
+    },
+    "A5@lono:openml_ionosphere": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_ionosphere/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "58c706bafcd462064ebd6d3c62886c520b4e5db18df8e224eae007d34a77e8de"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_ionosphere/sweep2_only/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "aae2c4ccc3d41ef4c2aff5b2f776633c97b2dc83e30894f5e8ad2c960f34382a"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_ionosphere/kev-4b.json",
+        "sha256": "dd6c84f484c64f23b3864c1a322cf54f3ee1d215dbc270408603fbe538c15ee1"
+      }
+    },
+    "A5@lono:openml_sonar": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_sonar/pooled/kev-0.8b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "44fd978091b7316c9f1ad49ede006e3567bd141ab988676b7194c2dbe6c20e4e"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-openml_sonar/pooled/kev-0.8b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "535baa8f074022916df522729137099660bd735a0ff995c9e77df95b803cc95b"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-openml_sonar/kev-0.8b.json",
+        "sha256": "a802e5e79742a5398f9c15f67c25b5ff8cb78843664bb448b89bd88e0695f654"
+      }
+    },
+    "A5@lono:tabular_mlp": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "40d4d53db43ebef96d83ee9fb20754962d32c28da93a9b0a0f51a989a3fe56b1"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/node-tabular_mlp/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "ec591231bd93d874f4ba6edc003b2f0c1f9aa42b1291e10ec1ffff1f22cd5aae"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/node-tabular_mlp/kev-4b.json",
+        "sha256": "346e4633efa58bdfa6b8aca13f10f65b958bba97f6a32ce20fd72d1ef5879f3b"
+      }
+    },
+    "A5@loso:MLAgentBench": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLAgentBench/pooled/kev-4b-lr3e-05-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "8e85d0e10249405987055a13e8067d4c0048b99dc3ee43c64ff6a1c8dfbdd503"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLAgentBench/pooled/kev-4b-lr3e-05-s0/attempt-01/stage_s/best",
+        "sha256": "8675c68f8f5e6b57e2df14ed55445bef2dbbe15bbc6e10b83dc7e8b9b7640e5d"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLAgentBench/kev-4b.json",
+        "sha256": "e6ae79664c7dd4363714459305e0c772f84d955e66e8a9152b5175233869cf40"
+      }
+    },
+    "A5@loso:MLGym": {
+      "calibration": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLGym/pooled/kev-4b-lr0.0001-s0/attempt-01/calibrated/temperature.json",
+        "sha256": "5958bba52d0b7a39898d946b601a55a00cf211da526d0577a958a3a147070a63"
+      },
+      "checkpoint": {
+        "path": "out/trackp-p4-p2-a5-20261206-a/suite-MLGym/pooled/kev-4b-lr0.0001-s0/attempt-01/stage_s/best",
+        "sha256": "10ddeefcfc0ad6c1af9adc2a6c71f5c2fcdb605759651165aea8513bb8350102"
+      },
+      "p4_arm_pin": {
+        "path": "docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLGym/kev-4b.json",
+        "sha256": "c0b730d52e5cebb5952de88a60bbb5bfe355ec32a8f05587483cbf9d10f0ce7e"
+      }
+    }
+  },
+  "schema": "r1_d3b_smoke_staging/v1",
+  "smoke_arms": [
+    "A3",
+    "A5"
+  ],
+  "source": "Run II private artefacts root on deepthought; retain relative paths on Ada",
+  "static": {
+    "path": "docs/r1/proposals/arms_frozen_assembly_20261208/STATIC.sha256",
+    "sha256": "95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116"
+  }
+}
