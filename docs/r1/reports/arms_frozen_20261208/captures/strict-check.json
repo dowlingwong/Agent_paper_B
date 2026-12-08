@@ -1,0 +1,36 @@
+{
+ "pass": true,
+ "arms": [
+  "A3",
+  "A3@lono:digits_mlp",
+  "A3@lono:openml_breast_w",
+  "A3@lono:openml_climate",
+  "A3@lono:openml_credit_approval",
+  "A3@lono:openml_ionosphere",
+  "A3@lono:openml_sonar",
+  "A3@lono:tabular_mlp",
+  "A3@loso:MLAgentBench",
+  "A3@loso:MLGym",
+  "A5",
+  "A5-kev-0.8b",
+  "A5-qwen3.5-0.8b-base",
+  "A5-qwen3.5-4b-base",
+  "A5@lono:digits_mlp",
+  "A5@lono:openml_breast_w",
+  "A5@lono:openml_climate",
+  "A5@lono:openml_credit_approval",
+  "A5@lono:openml_ionosphere",
+  "A5@lono:openml_sonar",
+  "A5@lono:tabular_mlp",
+  "A5@loso:MLAgentBench",
+  "A5@loso:MLGym"
+ ],
+ "artefacts_rehashed": 82,
+ "receipts_rehashed": 3,
+ "code_commits": [
+  "282b85745cf33c79e43d7fd505de0ec7ae799535",
+  "eba246c2a8788a862f0577f4c9b5ad0622fac1a3"
+ ],
+ "constants_files_rehashed": 2,
+ "amendments_rehashed": 1
+}

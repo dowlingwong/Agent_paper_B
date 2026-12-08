@@ -1,0 +1,15 @@
+70ca23895782f5a21e91f96fd032e3e3ad77f277b2a3745f4544d993875fae1f  a5-predict-only/A5/complete.json
+00b7ce0061b35c805df3906e1b313de3fc8cb2b6e7505bfa48a7c18828a60b93  a5-predict-only/A5-kev-0.8b/complete.json
+7329a039af6f5287446d0077183b8b56bb15c80668d0e5e5776634fee02c43d9  a5-predict-only/A5-qwen3.5-0.8b-base/complete.json
+741928d10f256e12b0c74631d5e660fe6727736262cb894d0e2d44ef1705ac5f  a5-predict-only/A5-qwen3.5-0.8b-base/qwen-bin-logits.json
+9759a26f04f2e540d5bb5785629cd7c0e20b669034e148df3f77561a28628f1c  a5-predict-only/A5-qwen3.5-4b-base/complete.json
+4216c9da0d7bb6196d9165dd29e75545c033e6b0ced69654538662972c02983b  a5-predict-only/A5-qwen3.5-4b-base/qwen-bin-logits.json
+75354f86c812aeac8df950a2a067b3e10c129af0f4f0507a3b6c6f124540aecf  a5-predict-only/A5@lono:digits_mlp/complete.json
+f91cc31ff8e169c4001e4cf4065a6bd143ea40391ce2d7bc8ed1295b49a470c9  a5-predict-only/A5@lono:openml_breast_w/complete.json
+bf3b45f6b505f8cf69f7ba69fa63be19e5a723de89ffefa8522f70625122120a  a5-predict-only/A5@lono:openml_climate/complete.json
+b7ff385cbff8f7356026c535c20b48f630eed8458787c00fd08fd3765cf0ecac  a5-predict-only/A5@lono:openml_credit_approval/complete.json
+9f9a6f8abdfd39c4359dc4d4c89cb97969373abd90aed38ad882958750da42fc  a5-predict-only/A5@lono:openml_ionosphere/complete.json
+a1791f7981c552799e1f917a3ed6d424330c694cb6450b35fe5fbad79bb9cee2  a5-predict-only/A5@lono:openml_sonar/complete.json
+c3c83c8aa01e497cc1ae9b69377a83026b99ff10166d4a5afb3968149203840c  a5-predict-only/A5@lono:tabular_mlp/complete.json
+017e1d1d5ce9499990f8e2ea4ac4a808bce0d8b3aa8e3f7c852ca9071de7d307  a5-predict-only/A5@loso:MLAgentBench/complete.json
+2b7cec0c47a8ea8e4ad5e4864d0f519f7e857dba5f053fbe07bac16f1acf3bf7  a5-predict-only/A5@loso:MLGym/complete.json

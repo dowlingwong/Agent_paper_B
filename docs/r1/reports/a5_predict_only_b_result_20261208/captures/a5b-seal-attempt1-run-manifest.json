@@ -1,0 +1,1148 @@
+{
+  "arms": {
+    "A5": {
+      "autotune_lines": 0,
+      "complete_sha256": "70ca23895782f5a21e91f96fd032e3e3ad77f277b2a3745f4544d993875fae1f",
+      "dev_replay": {
+        "absolute_tolerance": 0.0001,
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371,
+        "phase2_predictions_sha256": "114ed39eced2d9a907fc330b9e482bec3aa51cc311aa88e545611641ae14a10f"
+      },
+      "end_utc": "2026-12-08T13:34:09Z",
+      "expected_n_predictions": 6658,
+      "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+      "held_device_hours": 0.21434044081019238,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 6658,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701",
+      "predictions_sha256": "662991fa1ee027a20b268f5e0527b510e957417ab22d033645f268caa6bad701",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:21:18Z"
+    },
+    "A5-kev-0.8b": {
+      "autotune_lines": 0,
+      "complete_sha256": "00b7ce0061b35c805df3906e1b313de3fc8cb2b6e7505bfa48a7c18828a60b93",
+      "dev_replay": {
+        "absolute_tolerance": 0.0001,
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371,
+        "phase2_predictions_sha256": "2730658c7758ab8c2421a3cc44fb0a315300f3300562718ba0cc8415115f1eb8"
+      },
+      "end_utc": "2026-12-08T13:24:01Z",
+      "expected_n_predictions": 6658,
+      "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+      "held_device_hours": 0.05478806994105172,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "f5bc3163157dd348dd1502d8ec33b03e726051e8d007ec3a7845569a78f79ba8",
+      "kernel_source_arm": "A5-kev-0.8b",
+      "missing_for_gate": [],
+      "n_predictions": 6658,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "8e3b4987a07b5a5aa730c25c85b84d5c803af82bb11bfe76e686688eb7be078f",
+      "predictions_sha256": "8e3b4987a07b5a5aa730c25c85b84d5c803af82bb11bfe76e686688eb7be078f",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:20:44Z"
+    },
+    "A5-qwen3.5-0.8b-base": {
+      "autotune_lines": 0,
+      "complete_sha256": "7329a039af6f5287446d0077183b8b56bb15c80668d0e5e5776634fee02c43d9",
+      "dev_replay": {
+        "absolute_tolerance": 0.0001,
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371,
+        "phase2_predictions_sha256": "5e02a6e8d24fa43edcd4852320264dbbdd91c5fdd0463b8795823874d00edafc"
+      },
+      "end_utc": "2026-12-08T13:24:04Z",
+      "expected_n_predictions": 6658,
+      "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "held_device_hours": 0.05587307950714603,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "1b88e9d548d49b8f5d688ec3d13cc84d05c89d310a21a931a827bacb396c62f8",
+      "kernel_source_arm": "A5-qwen3.5-0.8b-base",
+      "missing_for_gate": [],
+      "n_predictions": 6658,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "e4e745ae0c41cfd052fd00bdae02997377b0e3c01ceb0519d14ab6d1ac997598",
+      "predictions_sha256": "e4e745ae0c41cfd052fd00bdae02997377b0e3c01ceb0519d14ab6d1ac997598",
+      "qwen_bin_logits_file_matches": true,
+      "qwen_bin_logits_file_sha256": "741928d10f256e12b0c74631d5e660fe6727736262cb894d0e2d44ef1705ac5f",
+      "qwen_bin_logits_sha256": "741928d10f256e12b0c74631d5e660fe6727736262cb894d0e2d44ef1705ac5f",
+      "start_utc": "2026-12-08T13:20:43Z"
+    },
+    "A5-qwen3.5-4b-base": {
+      "autotune_lines": 0,
+      "complete_sha256": "9759a26f04f2e540d5bb5785629cd7c0e20b669034e148df3f77561a28628f1c",
+      "dev_replay": {
+        "absolute_tolerance": 0.0001,
+        "dev_prompt_sha256": "50961a5d1cba902f98e801e62b4f16a4da4e6e669098dd6b53f5fa2f6bea4473",
+        "max_abs_error": 0.0,
+        "n_compared": 371,
+        "phase2_predictions_sha256": "f81c811f4b1bde5f59f38b94bb4d7281b7aa5a2be050304dbe1976d4cf0d1ed2"
+      },
+      "end_utc": "2026-12-08T13:34:01Z",
+      "expected_n_predictions": 6658,
+      "gpu_uuid": "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94",
+      "held_device_hours": 0.2121612945258514,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "cdac3f4c3b0cf4404af2bead0ef0ad2a1db295f92f5d69bcb66c015e123770b9",
+      "kernel_source_arm": "A5-qwen3.5-4b-base",
+      "missing_for_gate": [],
+      "n_predictions": 6658,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "0e3dc66c5a626647ca176d8f7a9121af2df5acdf470c4af7aadc450fe8ad1442",
+      "predictions_sha256": "0e3dc66c5a626647ca176d8f7a9121af2df5acdf470c4af7aadc450fe8ad1442",
+      "qwen_bin_logits_file_matches": true,
+      "qwen_bin_logits_file_sha256": "4216c9da0d7bb6196d9165dd29e75545c033e6b0ced69654538662972c02983b",
+      "qwen_bin_logits_sha256": "4216c9da0d7bb6196d9165dd29e75545c033e6b0ced69654538662972c02983b",
+      "start_utc": "2026-12-08T13:21:18Z"
+    },
+    "A5@lono:digits_mlp": {
+      "autotune_lines": 0,
+      "complete_sha256": "75354f86c812aeac8df950a2a067b3e10c129af0f4f0507a3b6c6f124540aecf",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:35:46Z",
+      "expected_n_predictions": 684,
+      "gpu_uuid": "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94",
+      "held_device_hours": 0.022910991710507207,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 684,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "a33e0c5cb5a6e0a9b40bf17d0071ce071f3f80179cc0e89c992e4921d1e3da97",
+      "predictions_sha256": "a33e0c5cb5a6e0a9b40bf17d0071ce071f3f80179cc0e89c992e4921d1e3da97",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:34:24Z"
+    },
+    "A5@lono:openml_breast_w": {
+      "autotune_lines": 0,
+      "complete_sha256": "f91cc31ff8e169c4001e4cf4065a6bd143ea40391ce2d7bc8ed1295b49a470c9",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:36:24Z",
+      "expected_n_predictions": 596,
+      "gpu_uuid": "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94",
+      "held_device_hours": 0.006417734123404241,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "f5bc3163157dd348dd1502d8ec33b03e726051e8d007ec3a7845569a78f79ba8",
+      "kernel_source_arm": "A5-kev-0.8b",
+      "missing_for_gate": [],
+      "n_predictions": 596,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "316eca9a7ba98bd2fdea5c00d2a36ddc7d6955ff3398fe9f13acd60b328a448d",
+      "predictions_sha256": "316eca9a7ba98bd2fdea5c00d2a36ddc7d6955ff3398fe9f13acd60b328a448d",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:36:01Z"
+    },
+    "A5@lono:openml_climate": {
+      "autotune_lines": 0,
+      "complete_sha256": "bf3b45f6b505f8cf69f7ba69fa63be19e5a723de89ffefa8522f70625122120a",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:37:57Z",
+      "expected_n_predictions": 600,
+      "gpu_uuid": "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94",
+      "held_device_hours": 0.02013387008621875,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 600,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "f4279061a3d9f37861730000ee054c636bdcf4ff0b306a26e30ca5ccedc2d829",
+      "predictions_sha256": "f4279061a3d9f37861730000ee054c636bdcf4ff0b306a26e30ca5ccedc2d829",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:36:45Z"
+    },
+    "A5@lono:openml_credit_approval": {
+      "autotune_lines": 0,
+      "complete_sha256": "b7ff385cbff8f7356026c535c20b48f630eed8458787c00fd08fd3765cf0ecac",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:35:43Z",
+      "expected_n_predictions": 585,
+      "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+      "held_device_hours": 0.020152586185011184,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 585,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "78430bd4b74c395eda3ed570ade94304db674d79e3447bd7500a2cb766fe7ab0",
+      "predictions_sha256": "78430bd4b74c395eda3ed570ade94304db674d79e3447bd7500a2cb766fe7ab0",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:34:31Z"
+    },
+    "A5@lono:openml_ionosphere": {
+      "autotune_lines": 0,
+      "complete_sha256": "9f9a6f8abdfd39c4359dc4d4c89cb97969373abd90aed38ad882958750da42fc",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:25:35Z",
+      "expected_n_predictions": 610,
+      "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+      "held_device_hours": 0.020519541817355075,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 610,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "cba93aa4068246f6bb2af509a665197431ef76849a88d31eb27c1b91804902fe",
+      "predictions_sha256": "cba93aa4068246f6bb2af509a665197431ef76849a88d31eb27c1b91804902fe",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:24:21Z"
+    },
+    "A5@lono:openml_sonar": {
+      "autotune_lines": 0,
+      "complete_sha256": "a1791f7981c552799e1f917a3ed6d424330c694cb6450b35fe5fbad79bb9cee2",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:24:46Z",
+      "expected_n_predictions": 637,
+      "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "held_device_hours": 0.007120581839440598,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "f5bc3163157dd348dd1502d8ec33b03e726051e8d007ec3a7845569a78f79ba8",
+      "kernel_source_arm": "A5-kev-0.8b",
+      "missing_for_gate": [],
+      "n_predictions": 637,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "59f22f839e3ce770b22020cd4733afee711e0599a2a049ddc186b4340df961aa",
+      "predictions_sha256": "59f22f839e3ce770b22020cd4733afee711e0599a2a049ddc186b4340df961aa",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:24:20Z"
+    },
+    "A5@lono:tabular_mlp": {
+      "autotune_lines": 0,
+      "complete_sha256": "c3c83c8aa01e497cc1ae9b69377a83026b99ff10166d4a5afb3968149203840c",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:26:30Z",
+      "expected_n_predictions": 684,
+      "gpu_uuid": "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154",
+      "held_device_hours": 0.02275559118353865,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 684,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "38951474e063727e86beba4db6d6e2f66cb680b66d20efeaec5c963bb7728e17",
+      "predictions_sha256": "38951474e063727e86beba4db6d6e2f66cb680b66d20efeaec5c963bb7728e17",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:25:08Z"
+    },
+    "A5@loso:MLAgentBench": {
+      "autotune_lines": 0,
+      "complete_sha256": "017e1d1d5ce9499990f8e2ea4ac4a808bce0d8b3aa8e3f7c852ca9071de7d307",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:37:14Z",
+      "expected_n_predictions": 541,
+      "gpu_uuid": "GPU-9be33fd1-8eeb-497d-772a-87362d6720be",
+      "held_device_hours": 0.018932731543512393,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 541,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "de1041acd865d6b2309d107d6b63cdf78d1c761f607005236368ae5e9b136d40",
+      "predictions_sha256": "de1041acd865d6b2309d107d6b63cdf78d1c761f607005236368ae5e9b136d40",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:36:06Z"
+    },
+    "A5@loso:MLGym": {
+      "autotune_lines": 0,
+      "complete_sha256": "2b7cec0c47a8ea8e4ad5e4864d0f519f7e857dba5f053fbe07bac16f1acf3bf7",
+      "dev_replay": {},
+      "end_utc": "2026-12-08T13:28:07Z",
+      "expected_n_predictions": 1105,
+      "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+      "held_device_hours": 0.03538673564688199,
+      "kernel_assignments_match_observed": true,
+      "kernel_settings_sha256": "8c982ea8402477110b4eb08c25dfba0c9565cf1d2eee056d8421a438d0a22167",
+      "kernel_source_arm": "A5",
+      "missing_for_gate": [],
+      "n_predictions": 1105,
+      "predictions_file_matches": true,
+      "predictions_file_sha256": "8a86ef90558ef0ceb711ff4ae964631d81061aae22f111d98abd0c883151927c",
+      "predictions_sha256": "8a86ef90558ef0ceb711ff4ae964631d81061aae22f111d98abd0c883151927c",
+      "qwen_bin_logits_sha256": null,
+      "start_utc": "2026-12-08T13:26:00Z"
+    }
+  },
+  "code_commit": "eba246c2a8788a862f0577f4c9b5ad0622fac1a3",
+  "dev_replay_measurement_manifest_sha256": "b780654f529d48491fae8777585b140cfba05464d24d777a2e230afa926023f7",
+  "dev_replay_tolerance": 0.0001,
+  "inputs_sha256": "1447c8793cdbbfe8055330a2b03d3b3ed010fe4e4abbbaf382d7bff461cbe50f",
+  "n_arms": 13,
+  "note_sha256": "2a7de336725d5eece4f8c0438b1e8ad27278d7196496fe2717a605635760d659",
+  "published_main": "04de87637c377080a5b77553ebc835851aae2a04",
+  "recovery": {
+    "checks": [
+      {
+        "check": "A5:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:count",
+        "detail": "6658 vs 6658",
+        "pass": true
+      },
+      {
+        "check": "A5:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:dev_n",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:dev_max",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:dev_prompt_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5:settings_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:count",
+        "detail": "6658 vs 6658",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:dev_n",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:dev_max",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:dev_prompt_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-kev-0.8b:settings_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:qwen_bin_logits",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:count",
+        "detail": "6658 vs 6658",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:dev_n",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:dev_max",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:dev_prompt_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-0.8b-base:settings_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:qwen_bin_logits",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:count",
+        "detail": "6658 vs 6658",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:dev_n",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:dev_max",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:dev_prompt_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5-qwen3.5-4b-base:settings_match",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:count",
+        "detail": "684 vs 684",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:digits_mlp:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:count",
+        "detail": "596 vs 596",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_breast_w:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:count",
+        "detail": "600 vs 600",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_climate:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:count",
+        "detail": "585 vs 585",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_credit_approval:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:count",
+        "detail": "610 vs 610",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_ionosphere:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:count",
+        "detail": "637 vs 637",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:openml_sonar:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:count",
+        "detail": "684 vs 684",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@lono:tabular_mlp:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:count",
+        "detail": "541 vs 541",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLAgentBench:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:authority_code",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:authority_note",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:authority_inputs",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:authority_main",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:authority_run_id",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:authority_tolerance",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:count",
+        "detail": "1105 vs 1105",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:prediction_hash",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:missing_for_gate",
+        "detail": "[]",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:autotune_zero",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "A5@loso:MLGym:kernel_assignments",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "n_arms",
+        "detail": "13",
+        "pass": true
+      },
+      {
+        "check": "total_held_device_hours",
+        "detail": "0.711493",
+        "pass": true
+      },
+      {
+        "check": "driver:13_step_end",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "driver:13_rc0",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "driver:4_lane_done",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "driver:no_fail_marker",
+        "detail": "",
+        "pass": true
+      },
+      {
+        "check": "driver:leg_rc_files",
+        "detail": "0-A5,0-A5@lono_openml_credit_approval,0-A5@loso_MLAgentBench,1-A5-kev-0.8b,1-A5@lono_openml_ionosphere,1-A5@loso_MLGym,2-A5-qwen3.5-0.8b-base,2-A5@lono_openml_sonar,2-A5@lono_tabular_mlp,3-A5-qwen3.5-4b-base,3-A5@lono_digits_mlp,3-A5@lono_openml_breast_w,3-A5@lono_openml_climate",
+        "pass": false
+      },
+      {
+        "check": "driver:no_autotune_lines",
+        "detail": "",
+        "pass": true
+      }
+    ],
+    "driver_log_sha256": "0c37061698505b1dc4b42f92833994ef6bbbfa7b8b07f60e19c22ff00dc3e50e",
+    "driver_pid": 2329044,
+    "driver_status_at_recovery": "RUNNING 2026-12-08T13:19:28Z",
+    "driver_status_sha256": "5b740eb59512bfde16f95f60927e345325d5dfc5dc090123382a34b6dfe1839a",
+    "private_root": "/data1/zli538/paperb_p4_phase2_20261206/trackp-p4-p2-a5-predict-20261208-b",
+    "reason": "driver finalizer deadlocked after all 13 arm processes exited rc=0; aggregate manifest reconstructed from the sealed arm receipts",
+    "run_root": "/data1/zli538/paperb_d3b_dev_replay_20261208/predict-20261208b",
+    "tmux_session": "a5-predict-20261208b",
+    "utc": "2026-12-08T13:55:58Z"
+  },
+  "run_id": "trackp-p4-p2-a5-predict-20261208-b",
+  "schema": "compute_a5_predict_only_manifest_20261208/v2-recovery",
+  "total_held_device_hours": 0.711493249,
+  "verdict": "FAIL"
+}
