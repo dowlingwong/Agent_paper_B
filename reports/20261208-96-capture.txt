@@ -1,0 +1,174 @@
+# Compute 20261208-96 capture — round state, queue, journal and read-only host/pool watch
+# generated 2026-12-08T08:59:43Z by the compute worker on the Mac
+
+## refs
+origin/main 0d48e5ee1e5cfbdbd3e1e29aa328a71ab05cb95d
+origin/coord/coordinator 2c8f81ec062b3bb5338194395ec4f59ddb4157cf
+origin/coord/compute 19adefd25e27dc6d4e7ec8d37512ea8d5c8890fa
+
+## queue changes since report 95 base (9b43377ee..origin/coord/coordinator)
+ STATE.md                                        | 4 ++++
+ tasks/local/20261208-03-arms-frozen-assembly.md | 3 +++
+ 2 files changed, 7 insertions(+)
+
+compute task cards changed in that range:
+
+latest compute cards:
+tasks/compute/20261207-03-gemma-context-pilot.md
+tasks/compute/20261207-04-p4-grid-relaunch.md
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+
+## main changes since report 95 base (f78577cb..origin/main)
+ ..._SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md |  4 +-
+ .../POSTFREEZE_A13_FILL_CLAUDE_REVIEW_20261208.md  | 43 ++++++++++++++++++++++
+ 2 files changed, 45 insertions(+), 2 deletions(-)
+
+## signature / authorization checks on published main
+PLAN rows named R1-D3B-ENV: 0
+PLAN rows named R1-P4-PHASE2-A5-PREDICT-ONLY: 0
+authorization files matching predict/d3b:
+docs/r1/authorizations/D3B_AUTHORIZATION_DRAFT_20261130.md
+docs/r1/authorizations/TRACKP_P4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261208.md
+last six PLAN R1 rows:
+1890:| R1-T1-DIVERGENT-READING-B | **T1 train/dev release: the campaign-divergent Δ̂ reading becomes `neg_inf`, by the code-amendment route** (author, 6 Dec 2026, in the coordinato
+1898:| R1-G5-S8-READINGS-AMENDMENT | Amend R1-G5-SIGNATURE S8 under R1-T1-DIVERGENT-READING-B with the signed readings amendment `docs/r1/authorizations/T1_G5_READINGS_AMENDMENT_20
+1899:| R1-G5-P11-C15-NEG-INF | Under R1-G5-P11 and R1-T1-DIVERGENT-READING-B, authorize synthetic-only C15 re-coverage per `docs/r1/proposals/g5_p11_c15_neg_inf_20261206/SPEC.md` s
+1905:| R1-PAPERC-E2-FORK-NEXT-A | **Paper C after the paired-fork feasibility receipt: option A — design support and precision only** (author, 6 Dec 2026, in the coordinator sessio
+1913:| R1-P4-PHASE2-A5-LAUNCH | Use the signed P.4 phase-2 authorization `docs/r1/authorizations/trackp_p4_phase2_20261206.md` (sha256 `a86a33983bfb478c70cbac584ceae5ef92bf21fb4e9d
+1919:| R1-P4-PHASE2-RETRY-A | **P.4 phase 2 / A5: retry disposition for the infrastructure STOP before model load, ratified** (author, 7 Dec 2026, in the coordinator session: "追认，
+
+## author gates (AUTHOR.md; lines marked NOT yet given)
+90:- Recommended — Proposed reply (NOT yet given by the author): `Gemma 试点：先收尾，记为未完成，D.3b 之后再议`
+91:- Alternative — Proposed reply (NOT yet given by the author): `Gemma 试点：批准第 3 次尝试，等 D.3b 启动后在空闲卡上重跑，GPU 隔离检查必须先过`
+97:- Recommended — Proposed reply (NOT yet given by the author): `A5：若锁定配置复现不了封存 logits，同意用冻结检查点 868413fa 和冻结温度 1.0392511862253513 在锁定内核下重新生成 A5 dev 参照（不重拟合、不重选），记录 0.004279 差异并做 dev 选择/校准披露核对，0.001 上限对新参照不变`
+98:- Alternative — Proposed reply (NOT yet given by the author): `A5：只认封存的第二阶段参照；复现不了之前 A5 预测和冻结继续挂起`
+104:- Recommended — Proposed reply (NOT yet given by the author): `签 R1-D3B-ENV：按审阅文本批准 D.3b 环境 overlay（lock d0c16787）+ 推 main`
+105:- Alternative — Proposed reply (NOT yet given by the author): `R1-D3B-ENV 暂缓：先改用其他环境方案`
+126:- Recommended — Proposed reply (NOT yet given by the author): `签 A5 预测：按审阅包批准 13 个臂的冻结预测（code 12789891，容差 0.0001，报告线 12 卡时）+ 推 main`
+127:- Alternative — Proposed reply (NOT yet given by the author): `A5 预测暂缓：先修订`
+133:- Recommended (B, staged freeze) — Proposed reply (NOT yet given by the author): `A4：选分阶段冻结——本次 arms-frozen 记录只冻结 A3 与 A5 全族供 D.3b 使用；A4 另起修正案与授权，在任何 test 标签或评估值发布前以补充记录单独冻结，test 发布行同时绑定两份记录；届时未冻结则按遗漏披露、不得事后补入`
+134:- Alternative (C, cut) — Proposed reply (NOT yet given by the author): `A4：本版删去，新增作者行修正 PRE-SECONDARY A / ARMS-SECONDARY / R1-SUBMISSION-CUTS，论文按偏离披露`
+135:- Alternative (A, produce first) — Proposed reply (NOT yet given by the author): `A4：冻结前按原预注册产出，D.3b 顺延约 2–4 天`
+
+## journal
+round 26b884ff5ddc4658896510daa030e5b8 phase work time 2026-12-08T08:57:41+00:00
+intents 261 status counts {'submitted': 247, 'present': 9, 'absent': 5}
+pending 0
+LAST {"task": "compute/20261208-01", "host": "ada_server", "kind": "tmux", "key": "a5-l1l2-20261208c", "status": "submitted", "time": "2026-12-08T04:39:18+00:00"}
+LAST {"task": "compute/20261208-01", "host": "ada_server", "kind": "tmux", "key": "d3b-a5-pinned-20261208a", "status": "submitted", "time": "2026-12-08T05:36:28+00:00"}
+LAST {"task": "compute/20261208-01", "host": "Ada", "kind": "tmux", "key": "d3b-a5-four-arm-20261208a", "status": "submitted", "time": "2026-12-08T06:04:31+00:00"}
+LAST remote_id: tmux:d3b-a5-four-arm-20261208a pane_pid 192764; run dir /data1/zli538/paperb_d3b_dev_replay_20261208/four-arm-20261208a; code 12789891; card 0 GPU-9be33fd1
+
+## worktree
+no tracked modification
+untracked entries: 440
+
+## hosts (read-only; raw capture 2026-12-08T08:59:44Z)
+
+===== ada_server =====
+ucrtasl
+zli538
+ 01:00:01 up 67 days, 11:24,  1 user,  load average: 8.93, 9.18, 9.08
+--gpus--
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 5 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 24577 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 24577 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 24541 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 24541 MiB, 0 %
+--apps--
+476503, /data2/zehao/envs/venv_wam/bin/python, 24564 MiB
+476504, /data2/zehao/envs/venv_wam/bin/python, 24564 MiB
+476511, /data2/zehao/envs/venv_wam/bin/python, 24528 MiB
+476512, /data2/zehao/envs/venv_wam/bin/python, 24528 MiB
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+
+===== tasl2 =====
+TASL-2
+dowling
+ 01:00:33 up 22 days, 12:09,  1 user,  load average: 0.27, 0.15, 0.11
+--gpus--
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 353 MiB, 0 %
+--apps--
+--tmux--
+no server running on /tmp/tmux-1008/default
+
+===== tasl7 =====
+TASL-7
+dowling
+ 00:59:53 up 1 day, 15 min,  0 users,  load average: 0.00, 0.00, 0.00
+--gpus--
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 45 MiB, 0 %
+--apps--
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+
+===== ada ours (paperb processes) =====
+none
+
+===== deepthought =====
+deepthought
+dwong
+ 10:00:00 up 111 days,  3:19,  1 user,  load average: 0.91, 0.87, 1.09
+--cpus--
+40
+--mem--
+              total        used        free      shared  buff/cache   available
+Mem:            503          31         394           3          77         465
+--gpus--
+0, 0 MiB, 0 %
+1, 0 MiB, 0 %
+2, 0 MiB, 0 %
+3, 0 MiB, 2 %
+--apps--
+--orphan--
+    PID    PPID     ELAPSED %CPU CMD
+3951598       1 15-08:02:45  0.0 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+--disk--
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.2T  385G  783G  33% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  997T  335T  75% /ceph
+
+===== deepthought2 =====
+deepthought2
+dwong
+ 10:00:05 up 67 days, 17:04, 23 users,  load average: 8.73, 8.52, 8.51
+--gpus--
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 0 MiB, 0 %
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 13607 MiB, 0 %
+--apps--
+847292, python, 13598 MiB
+--tmux--
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+
+===== condor_q dwong =====
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/08/26 10:00:08
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+dwong ID: 760193  12/2  07:46      _      _      _      1      1 760193.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+
+===== condor GPU slots =====
+
+# end capture 2026-12-08T09:00:11Z
+
+## HTCondor GPU slots (follow-up query, 2026-12-08T09:02Z)
+# condor_status -gpu on deepthought
+Name                                           ST User                 GPUs GPU-Memory GPU-Name
+slot1@deepthought.etp.kit.edu                  Oi _                       2 11.9 GB    NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu                 Oi _                       1 44.4 GB    NVIDIA L40S
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat   Ui _                       2 139.8 GB   NVIDIA H200
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Cr mmartini@etp.kit.edu    2 139.8 GB   NVIDIA H200
+# Start attribute (condor_status -af Name State Start Activity):
+slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Unclaimed false Idle
+slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed false Retiring
