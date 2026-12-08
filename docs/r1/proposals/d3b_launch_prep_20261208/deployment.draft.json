@@ -63,7 +63,7 @@
   "arms_frozen_sha256": null,
   "campaign_manifest": {
     "path": "docs/r1/proposals/d3b_launch_prep_20261208/campaign_manifest.draft.json",
-    "sha256": "cc1f966629cda13334eea3a419aa0e92aff9c848163a10f0d7628499866e68bc"
+    "sha256": "201427e5ca4dbc093f3b9ce5494b464c81be3a8e75192116164da7b0b80655bf"
   },
   "chunk_roster": {
     "path": "docs/r1/proposals/d3b_launch_prep_20261208/chunk_roster.draft.json",

@@ -42,14 +42,15 @@ rehearsal records the pre-install freeze, corrected lock, wheel names and
 hashes, actual `sys.path`, package/module origins, LightGBM's libgomp
 resolution, and all six staged tokenizer imports.
 
-The first A3 comparison reports max absolute difference
-`1.1102230246251565e-16` over the full 6,658-row gate-source roster,
-including held-out proposal features. No labels were reported read.
-Recheck `72b9a7a4` accepted the numerical criterion. The coordinator
-requires a new receipt on a train/dev-only projection for binding.
-Preserve the first receipt as a disclosed record. The successor must
-verify the frozen booster and calibration digests, show no row differs
-by more than 1e-12, and reproduce deterministically within D.3b.
+The first A3 comparison covers all 6,658 gate-source rows and remains
+a disclosed record. The successor at `1de0ac59` scored 3,355 train/dev
+rows. It loaded the complete label-free feature tables as in the
+signed A3 fit, and read no labels. The coordinator accepted this
+scope for binding at `93ef85b9`. The successor receipt SHA-256 is
+`7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc`.
+The maximum difference was `1.1102230246251565e-16`, with no row above
+1e-12. Verify the frozen booster and calibration digests and repeat
+deterministically within D.3b for the installed environment receipt.
 Use the original P.4 venv for the A5 sidecar.
 
 ### Draft author decision pending the corrected receipt
@@ -70,7 +71,11 @@ Use the original P.4 venv for the A5 sidecar.
 > Require the frozen booster `0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3`
 > and calibration `dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8`,
 > no row differing by more than 1e-12, and determinism within D.3b.
-> Bind the accepted successor receipt [SHA-256 pending Compute].
+> Bind the successor A3 comparison receipt
+> `7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc`.
+> It scored train/dev only, using the complete label-free feature tables
+> already used in the signed A3 fit. No labels were read. Bind the
+> installed environment receipt before the official same-job smoke.
 
 ## GPU and CPU binding
 

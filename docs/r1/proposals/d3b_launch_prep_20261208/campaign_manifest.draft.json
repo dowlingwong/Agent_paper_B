@@ -52,7 +52,11 @@
     "driver": "545.23.08",
     "environment": {
       "extension_proposal": {
-        "code_commit": "9613641409c0a2b5e74ecdd2c231607ebde28f0e",
+        "a3_train_dev_reproduction": {
+          "path": "docs/r1/reports/d3b_env_lock_20261208/captures/a3_reproduction_traindev.json",
+          "sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc"
+        },
+        "code_commit": "1de0ac594c68975256b28a2ef363c848b62f6b79",
         "disclosed_a3_reproduction": {
           "path": "docs/r1/reports/d3b_env_lock_20261208/captures/a3_reproduction.json",
           "sha256": "db021ddbb1ef7bafd50fe56d2560b30f89ae0a00d622bc24a55b9816acf9bf70"
@@ -66,13 +70,13 @@
         },
         "record": {
           "path": "docs/r1/reports/d3b_env_lock_20261208/RECORD.md",
-          "sha256": "d61956dbb4bd0c57a4b3df1f223cd204645c15490e26631747601755ee98befa"
+          "sha256": "4eb808ac1fc02d96169d46b7b173f099e3277a5baade54db903e80e64b47dea3"
         },
         "scratch_rehearsal": {
           "path": "docs/r1/reports/d3b_env_lock_20261208/captures/rehearsal.json",
           "sha256": "b6241aed40a83847a4e693602865c6535d1a80901f232c87bb9e01c9499a8d3e"
         },
-        "status": "lock rechecked; required train/dev-only A3 reproduction receipt pending",
+        "status": "lock rechecked; coordinator accepted train/dev-scored A3 receipt for binding",
         "superseded_code_commit": "e99fdf3859fc8e203e99c7a2ee517669c94c4185",
         "superseded_lock": {
           "path": "docs/r1/reports/d3b_env_fix_20261208/captures/requirements.lock",

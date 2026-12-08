@@ -33,6 +33,7 @@ deployment_manifest_sha256: <pending: final D.3b manifest and chunk roster; see 
 sidecar_decision: R1-D3B-SIDECAR
 sidecar_route: ada_direct_p4_venv_same_job
 sidecar_runtime_and_smoke_sha256s: <pending: accepted same-job Ada smoke and runtime receipt>
+a3_environment_reproduction_sha256: 7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc
 campaign_environment_receipt: <pending: published installed overlay and train/dev reproduction receipt>
 campaign_environment_receipt_sha256: <pending: reviewed and authorized campaign pin change>
 same_job_smoke_receipt: <pending: published nine-case PASS receipt>
@@ -113,7 +114,10 @@ Announce any provenance or reproduction STOP, preserving the original result.
   3.13.15. Bind the corrected lock and environment receipt, including
   the frozen A3 booster and calibration digests, no train/dev row
   differing by more than 1e-12, determinism within D.3b, and the six
-  offline tokenizer checks, before smoke admission. The overlay is
+  offline tokenizer checks, before smoke admission. Compute's
+  A3 environment comparison scored train/dev only, using the complete
+  label-free feature tables already used in the signed A3 fit. No labels
+  were read. The overlay is
   visible to the campaign and its worker children. The audit shim
   stays first in their import path.
 - **Paper code since D.3a `421559da`.** Campaign and analysis
