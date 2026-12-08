@@ -767,3 +767,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:50:** launch-commit review 2 ACCEPTED @ ee80538c merged (sha256 8a342033). Note draft re-pointed (Local). Smoke rerun at ee80538c pending on Compute.
 
 **19:30 (real ~19:25):** restarted Compute without the idle check while it may have been reading smoke verdicts (my slip; remote jobs unaffected) → card note: reconcile the journal, no duplicate smoke.
+
+**20:00:** OFFICIAL D.3b SMOKE PASS (attempt c at ee80538c; receipt 3774fc4e; 9/9; tokens positive; sidecar GPU 14.3 s; 0 co-tenants; reconciled, not resubmitted). → Claude review + production capacity estimate from D.3a actuals; Local binds the receipt in the note drafts.

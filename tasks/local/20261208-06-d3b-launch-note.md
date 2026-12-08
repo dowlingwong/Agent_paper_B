@@ -21,3 +21,6 @@ No code change unless the gate format requires it (then route for review). The c
 
 ## Launch-commit review 2 (8 Dec 19:50)
 The launch now binds `paper_commit` ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 with `review_path` `docs/r1/reviews/D3B_LAUNCH_COMMIT_REVIEW_2_20261208.md` (sha256 `8a3420335697a8dba4927cb75f014317805765641296bf744b7852195131cd05`; merged on main). Update the note draft accordingly; smoke receipt + capacity still pending.
+
+## Smoke PASS (8 Dec 20:00) — finish the note
+Official smoke PASS: run `d3b-smoke-eng-20261208c` at ee80538c, receipt sha256 `3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac` (record branch `compute-20261208-01-d3b-smoke-pass` @ 85be524f; Claude review + production capacity estimate from D.3a records in progress). Bind the receipt in the note/deployment/manifest drafts now (re-hash; SHA256SUMS), leave only the capacity numbers to fill from the review, and draft the dated PLAN prose + `R1-D3B-LAUNCH` row exactly as the gate parses. Publish on a branch; the coordinator routes the final note review.
