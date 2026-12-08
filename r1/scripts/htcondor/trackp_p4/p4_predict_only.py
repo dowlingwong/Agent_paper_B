@@ -29,9 +29,9 @@ from r1.scripts.htcondor.trackp_p4 import p4_phase2_launch as P4
 
 PACKAGE = "docs/r1/proposals/trackp_p4_predict_only_20261208"
 INPUTS = f"{PACKAGE}/INPUTS.json"
-ROW = "R1-P4-PHASE2-A5-PREDICT-ONLY"
-NOTE = "docs/r1/authorizations/trackp_p4_predict_only_20261208.md"
-RUN_ID = "trackp-p4-p2-a5-predict-20261208-a"
+ROW = "R1-P4-PHASE2-A5-PREDICT-ONLY-B"
+NOTE = "docs/r1/authorizations/trackp_p4_predict_only_b_20261208.md"
+RUN_ID = "trackp-p4-p2-a5-predict-20261208-b"
 ORIGIN = "https://github.com/dowlingwong/Agent_paper_B.git"
 PHASE2_ROOT = Path("/data1/zli538/paperb_p4_phase2_20261206")
 T1_NODES = frozenset({"mlab_cifar10", "mlab_imdb", "mlab_ogbn_arxiv", "mlgym_breakout_minatar",
@@ -700,15 +700,15 @@ def execute(args, authority: dict, inputs: dict) -> dict:
         replay_root = safe_path(args.replay_root)
         if P4.git(replay_root, "rev-parse", "HEAD").decode().strip() != P4.CALLER:
             raise PredictStop("sweep-2 replay requires the original phase-2 caller checkout")
-        source = inputs["tables"]["sweep2"]
-        t0, _ = table("sweep2", source)
+        table_source = inputs["tables"]["sweep2"]
+        t0, _ = table("sweep2", table_source)
         t1, build = table("g5", inputs["tables"]["g5"])
         rows = arm_rows(t0, t1, arm, assign, entry["n_predictions"])
         dev_reference = (read_dev_reference(pin, {row["proposal_id"] for row in rows
                                                  if B._instance(row, assign)[1] == "dev"})
                          if arm in FULL else None)
         dev_ids = set(dev_reference[0]) if dev_reference else set()
-        prompts, prompt_pins = prompts_for(rows, t0, t1, build, source, replay_root,
+        prompts, prompt_pins = prompts_for(rows, t0, t1, build, table_source, replay_root,
                                          serialize.pool_tokenizers(local_files_only=True), dev_ids)
 
     dev_ids = set(dev_reference[0]) if dev_reference else set()

@@ -1,9 +1,11 @@
 """Desk tests with synthetic scores, proposals, artifacts and author decisions."""
 from __future__ import annotations
 
+from contextlib import contextmanager, nullcontext
 import json
 from pathlib import Path
 import subprocess
+import sys
 from types import SimpleNamespace
 
 import numpy as np
@@ -122,31 +124,192 @@ def test_published_authorization_refuses_drafts_and_later_test_release(tmp_path)
     plan = tmp_path / "docs/r1/PLAN.md"
     stage = "## 10. Open decisions\n\n### 8 December 2026 (author)\n\n| ID | Decision |\n|---|---|\n"
 
-    def publish(*, approved, suffix=""):
-        note.write_text(f"approved: {approved}\nrun_id: {pred.RUN_ID}\ncode_commit: {code}\n"
+    def publish(*, approved, run_id=pred.RUN_ID, row_count=1, suffix=""):
+        note.write_text(f"approved: {approved}\nrun_id: {run_id}\ncode_commit: {code}\n"
                         f"inputs_manifest_sha256: {'f' * 64}\nreporting_threshold_held_device_hours: 12\n"
                         "scope: gate-source proposal features only; freeze before test label release\n"
                         "dev_replay_tolerance: 0.001\n"
                         "signed_by: Synthetic\n")
         digest = pred.sha(note.read_bytes())
-        plan.write_text(stage + f"| {pred.ROW} | Use the signed P.4 phase-2 A5 predict-only authorization "
-                        f"`{pred.NOTE}` (sha256 `{digest}`). |\n" + suffix)
+        row = (f"| {pred.ROW} | Use the signed P.4 phase-2 A5 predict-only authorization "
+               f"`{pred.NOTE}` (sha256 `{digest}`). |\n")
+        plan.write_text(stage + row * row_count + suffix)
         git("add", "docs")
         git("commit", "-qm", "Synthetic publication")
         return git("rev-parse", "HEAD")
 
     draft = publish(approved="false")
-    signed = publish(approved="true")
+    prior_row = ("| R1-P4-PHASE2-A5-PREDICT-ONLY | Use the signed P.4 phase-2 A5 predict-only authorization "
+                 "`docs/r1/authorizations/trackp_p4_predict_only_20261208.md` "
+                 f"(sha256 `{'a' * 64}`). |\n")
+    prior_only = publish(approved="true", row_count=0, suffix=prior_row)
+    wrong_run = publish(approved="true", run_id="trackp-p4-p2-a5-predict-20261208-a")
+    duplicate = publish(approved="true", row_count=2)
+    signed = publish(approved="true", suffix=prior_row)
     released = publish(approved="true", suffix="| R1-T1-LABELS-TEST-RELEASE | Synthetic release. |\n")
     git("switch", "--quiet", "--detach", code)
     with pytest.raises(pred.PredictStop, match="does not authorize"):
         pred.binding(tmp_path, draft)
+    with pytest.raises(pred.PredictStop, match="does not authorize"):
+        pred.binding(tmp_path, wrong_run)
+    for rejected in (prior_only, duplicate):
+        with pytest.raises(pred.PredictStop, match="exact author decision is absent"):
+            pred.binding(tmp_path, rejected)
     assert pred.binding(tmp_path, signed)["code_commit"] == code
     with pytest.raises(pred.PredictStop, match="already published"):
         pred.binding(tmp_path, released)
     (tmp_path / "runner").write_text("dirty")
     with pytest.raises(pred.PredictStop, match="clean checkout"):
         pred.binding(tmp_path, signed)
+
+
+@pytest.mark.parametrize("arm", ["A5", "A5-qwen3.5-0.8b-base", "A5@lono:digits_mlp", "A5@loso:MLGym"])
+def test_production_cli_writes_predictions_and_completion(arm, tmp_path, monkeypatch, capsys):
+    """Use fake inputs and a CPU forward through the signed production CLI path."""
+    torch = pytest.importorskip("torch")
+    from r1.c3.train import serialize, serialize_t1
+    from r1.scripts import trackp
+    from r1.scripts.htcondor.trackp_p4 import p4_a5_replay_probe as probe, p4_predict_kernels as kernels
+
+    root = tmp_path.resolve()
+
+    def fixture(name, raw):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        return {"path": name, "sha256": pred.sha(raw)}
+
+    t0 = _rows(pred.B.ALL_T0, pred.B.T0_MODES, "s2")
+    t1 = [row | {"noop": False} for row in _rows(pred.T1_NODES, ["history"], "g5")]
+    all_rows = t0 + t1
+    assign = {row["instance"]: {"split": "dev" if row["node"] == "digits_mlp" else "test", "node": row["node"]}
+              for row in all_rows}
+    expected = [row for row in all_rows if arm in pred.FULL or row["node"] in pred.FOLDS[arm]]
+    dev = [row for row in t0 if row["node"] == "digits_mlp"]
+    noop = [1.0] + [0.0] * 11
+    reference = {row["proposal_id"]: noop if row["noop"] else [0.0] + [1.0 / 11] * 11 for row in dev}
+    prompt = types.DecisionPrompt(state="synthetic", proposal="fake change")
+    dev_prompt_sha = pred.sha(pred.json_bytes({pid: pred.SD.prompt_to_dict(prompt) for pid in reference}))
+    table_source = {"index_sha256": "1" * 64}
+    setting_source = {"sha256": "2" * 64}
+    settings = {"full": {"block": 16}, "tail": {"block": 8}}
+    source_arm = "A5-qwen3.5-0.8b-base" if arm in pred.QWEN_ARMS else "A5"
+    host = fixture(pred.P4.HOST_CONFIG, b"synthetic host")
+    pin = {"arm": next(base for base, source in kernels.SOURCE_BY_BASE.items() if source == source_arm),
+           "head_form": "synthetic", "staged_weights_sha256": {}, "host_config_sha256": host["sha256"],
+           "grid": [{"run_dir": "synthetic"}]}
+    inputs = fixture(pred.INPUTS, pred.json_bytes({
+        "schema": "trackp_p4_predict_only_inputs/v1",
+        "arms": {key: {"n_predictions": len(expected)} for key in pred.ARMS},
+        "tables": {"sweep2": table_source, "g5": {}},
+        "secondary_qwen_bin_tokens": {"source_arms": sorted(pred.QWEN_ARMS),
+                                      "implementation": fixture("qwen.py", b"synthetic readout")},
+        "kernel_settings": dict.fromkeys(pred.FULL, setting_source),
+        "kernel_reference_logits": dict.fromkeys(pred.FULL, "synthetic"),
+    }))
+
+    def fake_prompts(rows, wanted):
+        return {row["proposal_id"]: (prompt, row["features"]) for row in rows if row["proposal_id"] in wanted}
+
+    def ledger_prompts(replay_root, source, wanted, tokens):
+        assert replay_root == root and source == table_source
+        return fake_prompts(t0, wanted), "3" * 64
+
+    def dev_reference(_, ids):
+        assert ids == reference.keys()
+        return reference, "4" * 64
+
+    monkeypatch.setattr(pred, "ROOT", root)
+    monkeypatch.setattr(pred, "sys", SimpleNamespace(flags=SimpleNamespace(isolated=True),
+                                                      dont_write_bytecode=True, stderr=sys.stderr))
+    monkeypatch.setitem(sys.modules, "triton.runtime.autotuner", SimpleNamespace(Autotuner=object, Heuristics=object))
+    monkeypatch.setenv("AR_HARNESS_ROOT", str(root))
+    monkeypatch.setenv("HF_HOME", str(root / "hf"))
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    uuid = "GPU-00000000-0000-0000-0000-000000000001"
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", uuid)
+    monkeypatch.setattr(pred, "authorize", lambda: {"inputs_sha256": inputs["sha256"], "dev_replay_tolerance": 0.0001})
+    monkeypatch.setattr(pred, "verify_inference_code", lambda *_: None)
+    monkeypatch.setattr(pred, "verify_coverage_binding", lambda *_: None)
+    monkeypatch.setattr(pred, "load_arm", lambda *_: (pin, assign))
+    monkeypatch.setattr(pred, "kernel_settings", lambda *_: (
+        setting_source, settings, {"dev_prompt_sha256": dev_prompt_sha}, pin))
+    monkeypatch.setattr(pred.P4, "git", lambda *_: pred.P4.CALLER.encode())
+    monkeypatch.setattr(pred.P4, "assets_and_runtime", lambda *_: ({}, {"synthetic": True}))
+    monkeypatch.setattr(pred, "verify_pin", lambda *_: (root, {"mode": "temperature", "temperature": 1.0}))
+    monkeypatch.setattr(pred, "table", lambda part, _: (t0 if part == "sweep2" else t1, {}))
+    monkeypatch.setattr(pred, "t0_prompts", ledger_prompts)
+    monkeypatch.setattr(pred, "read_dev_reference", dev_reference)
+    monkeypatch.setattr(serialize, "pool_tokenizers", lambda **_: {})
+    monkeypatch.setattr(serialize_t1, "table_diff_mode", lambda *_: True)
+    monkeypatch.setattr(serialize_t1, "table_prompts", lambda rows, _, **kw: fake_prompts(rows, kw["wanted"]))
+
+    out = root / pred.RUN_ID / arm / "attempt-01"
+
+    @contextmanager
+    def lease(config, leased_uuid, leased_arm, attempt, authority, *, run_id):
+        assert (leased_uuid, leased_arm, attempt, run_id) == (uuid, arm, 1, pred.RUN_ID)
+        out.mkdir(parents=True)
+        receipt = {"stop": None}
+        yield out, receipt
+        receipt["held_device_hours"] = 0.0
+
+    class Model:
+        bin_ids = torch.arange(12, dtype=torch.float32)
+
+        def eval(self):
+            pass
+
+        def load(self, checkpoint):
+            assert checkpoint == root
+
+        def _token_rows(self, ids):
+            return ids[:, None]
+
+        def forward(self, prompts, return_state=False):
+            assert prompts and return_state == (arm in pred.QWEN_ARMS)
+            return {"belief_logits": torch.zeros((len(prompts), 12)), "state": torch.ones((len(prompts), 1))}
+
+    monkeypatch.setattr(pred, "prediction_lease", lease)
+    monkeypatch.setattr(trackp, "_build", lambda *_: (Model(), None, None, None))
+    monkeypatch.setattr(kernels, "check_environment", lambda: None)
+    monkeypatch.setattr(kernels, "KernelBatches",
+                        lambda *_: SimpleNamespace(batch=lambda _: nullcontext(), observed=settings))
+    monkeypatch.setattr(kernels, "check_trace", lambda path, **_: {"autotune_lines": len(path.read_text().splitlines())})
+    monkeypatch.setattr(probe, "gpu_check", lambda leased_uuid: {"uuid": leased_uuid})
+
+    result = pred.main(["predict", "--arm", arm, "--attempt", "1", "--assets", str(root), "--harness", str(root),
+                        "--replay-root", str(root)])
+    captured = capsys.readouterr()
+    assert result == 0, captured.err
+    payload = (out / "predictions.json").read_bytes()
+    vectors = json.loads(payload)["predictions"]
+    assert vectors.keys() == {row["proposal_id"] for row in expected}
+    for row in expected:
+        assert vectors[row["proposal_id"]] == pytest.approx(noop if row["noop"] else [0.0] + [1.0 / 11] * 11)
+    receipt = json.loads((out / "complete.json").read_bytes())
+    assert receipt["schema"] == "trackp_p4_predict_only_receipt/v1"
+    assert receipt["authority"]["run_id"] == pred.RUN_ID
+    assert receipt["predictions_sha256"] == pred.sha(payload)
+    assert receipt["n_predictions"] == len(expected) and receipt["missing_for_gate"] == []
+    assert receipt["kernel_replay"]["source_arm"] == source_arm
+    assert receipt["kernel_replay"]["settings_sha256"] == setting_source["sha256"]
+    assert receipt["kernel_replay"]["assignments"] == settings
+    assert receipt["lease"]["held_device_hours"] == 0.0
+    if arm in pred.FULL:
+        assert receipt["dev_replay"]["dev_prompt_sha256"] == dev_prompt_sha
+        assert receipt["dev_replay"]["n_compared"] == len(reference)
+    else:
+        assert "dev_replay" not in receipt
+    if arm in pred.QWEN_ARMS:
+        native = (out / "qwen-bin-logits.json").read_bytes()
+        assert receipt["qwen_bin_logits_sha256"] == pred.sha(native)
+        assert json.loads(native) == {"schema": "trackp_p4_qwen_bin_logits/v1",
+                                      "inert_proposal_ids": sorted(row["proposal_id"] for row in expected if row["noop"]),
+                                      "logits": {row["proposal_id"]: list(range(12)) for row in expected if not row["noop"]}}
+    else:
+        assert not (out / "qwen-bin-logits.json").exists()
 
 
 def test_package_reproduces_all_preselect_values_and_qwen_readout_binding():
