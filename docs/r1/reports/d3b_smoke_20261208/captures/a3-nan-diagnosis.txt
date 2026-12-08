@@ -1,0 +1,6 @@
+e1: matrix_shape=(1, 30) nan_feature_columns=[19, 20] n_nan=2
+e1: booster_raw_nan=0 booster_raw_finite=12
+e1: strict_json=ValueError: Out of range float values are not JSON compliant: nan
+fresh_e2: matrix_shape=(1, 30) nan_feature_columns=[19, 20] n_nan=2
+fresh_e2: booster_raw_nan=0 booster_raw_finite=12
+fresh_e2: strict_json=ValueError: Out of range float values are not JSON compliant: nan

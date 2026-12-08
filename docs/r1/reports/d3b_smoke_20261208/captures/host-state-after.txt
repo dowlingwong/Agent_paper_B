@@ -1,0 +1,18 @@
+UTC=2026-12-08T17:05:57Z
+HOST=ucrtasl USER=zli538
+---GPU---
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 545.23.08, 5 MiB, 48427 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 545.23.08, 5 MiB, 48427 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 545.23.08, 5 MiB, 48427 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 545.23.08, 5 MiB, 48427 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 545.23.08, 5 MiB, 48427 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 545.23.08, 5 MiB, 48427 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 545.23.08, 5 MiB, 48427 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 545.23.08, 5 MiB, 48427 MiB, 0 %
+---APPS---
+---LOCKS---
+LOCKS_FREE
+---TMUX---
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+---OUR PROCS---
+3433875 bash -c echo "UTC=$(date -u +%FT%TZ)"; echo HOST=$(hostname) USER=$(id -un); echo "---GPU---"; nvidia-smi --query-gpu=index,uuid,driver_version,memory.used,memory.free,utilization.gpu --format=csv,noheader; echo "---APPS---"; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader; echo "---LOCKS---"; lslocks 2>/dev/null | grep -E "cpus-64-79|gpu[0-7].lock" || echo LOCKS_FREE; echo "---TMUX---"; tmux list-sessions 2>/dev/null; echo "---OUR PROCS---"; pgrep -af "d3b_smoke|d3b-smoke-eng" || echo NONE
