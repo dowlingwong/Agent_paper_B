@@ -1,0 +1,27 @@
+total 180
+drwxrwxr-x 24 zli538 zli538  4096 Nov 28 17:43 .
+drwxrwxr-x 12 zli538 zli538  4096 Nov 30 18:45 ..
+drwxrwxr-x  2 zli538 zli538  4096 Nov 28 17:42 bin
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:43 cloudpickle
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:42 cloudpickle-3.1.3.dist-info
+drwxrwxr-x  6 zli538 zli538  4096 Nov 28 17:43 dateutil
+drwxrwxr-x  5 zli538 zli538  4096 Nov 28 17:43 joblib
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:42 joblib-1.6.0.dist-info
+-rwxrwxrwx  1 zli538 zli538     0 Nov 28 17:41 .lock
+drwxrwxr-x 25 zli538 zli538  4096 Nov 28 17:43 numpy
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:42 numpy-2.4.4.dist-info
+drwxrwxr-x  2 zli538 zli538  4096 Nov 28 17:42 numpy.libs
+drwxrwxr-x 16 zli538 zli538  4096 Nov 28 17:43 pandas
+drwxrwxr-x  2 zli538 zli538  4096 Nov 28 17:42 pandas-3.0.3.dist-info
+drwxrwxr-x  2 zli538 zli538  4096 Nov 28 17:43 __pycache__
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:42 python_dateutil-4.0.0.dist-info
+drwxrwxr-x  4 zli538 zli538  4096 Nov 28 17:42 scikit_learn-1.8.0.dist-info
+drwxrwxr-x  2 zli538 zli538  4096 Nov 28 17:42 scikit_learn.libs
+drwxrwxr-x 23 zli538 zli538  4096 Nov 28 17:43 scipy
+drwxrwxr-x  2 zli538 zli538  4096 Nov 28 17:42 scipy-1.17.1.dist-info
+drwxrwxr-x  2 zli538 zli538  4096 Nov 28 17:42 scipy.libs
+drwxrwxr-x 34 zli538 zli538  4096 Nov 28 17:43 sklearn
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:42 threadpoolctl-3.8.0.dist-info
+-rw-rw-r--  1 zli538 zli538 82267 Nov 28 17:42 threadpoolctl.py
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:42 tzdata
+drwxrwxr-x  3 zli538 zli538  4096 Nov 28 17:42 tzdata-2026.6.dist-info

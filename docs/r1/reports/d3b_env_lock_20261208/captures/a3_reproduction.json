@@ -1,0 +1,38 @@
+{
+ "a3": {
+  "booster_sha256": "0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3",
+  "calibration_sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8",
+  "predictions_sha256": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b",
+  "prior_digest": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523"
+ },
+ "distinct_diffs": [
+  0.0
+ ],
+ "exact_rows": 3697,
+ "gate_sources": [
+  "g5",
+  "sweep2"
+ ],
+ "max_abs_diff": 1.1102230246251565e-16,
+ "n_committed": 6658,
+ "n_over_1e_12": 0,
+ "n_targets": 6658,
+ "python": "3.11.12",
+ "record_sha256": "2db8e9076d08f9c431e58901fa65714cd4b5775c3309a4bb494898b50b20c8ec",
+ "sys_path": [
+  "/data1/zli538/paperb_d3b_dev_replay_20261208/code-64e45a3e",
+  "/data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b",
+  "/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada",
+  "/data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/overlay",
+  "/data1/zli538/paperb_d3b_dev_replay_20261208/code-64e45a3e",
+  "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python311.zip",
+  "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11",
+  "/home/zli538/.local/share/uv/python/cpython-3.11.12-linux-x86_64-gnu/lib/python3.11/lib-dynload",
+  "/data1/zli538/paperb_d3a_20261129/venv/lib/python3.11/site-packages"
+ ],
+ "table_rows": {
+  "g5": 1646,
+  "sweep1": 4999,
+  "sweep2": 5012
+ }
+}
