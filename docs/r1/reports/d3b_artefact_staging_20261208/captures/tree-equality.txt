@@ -1,0 +1,5 @@
+cmp DT_SHA256SUMS STAGE_SHA256SUMS: identical (203 entries, 0 differences)
+DT_SHA256SUMS sha256: 6d1fc09314a78de7ac84a342a260e87c0b686232c7c39f0d4e82ab4bc237d42a
+STAGE_SHA256SUMS sha256: 6d1fc09314a78de7ac84a342a260e87c0b686232c7c39f0d4e82ab4bc237d42a
+source host: deepthought /ceph/dwong/paperb_arms_frozen_20261208/artefacts
+target host: ucrtasl /data1/zli538/paperb_arms_frozen_20261208/artefacts

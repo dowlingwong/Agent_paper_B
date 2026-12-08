@@ -1,0 +1,20 @@
+2026-12-08T16:04:49Z START host=mac target=/data1/zli538/paperb_arms_frozen_20261208/artefacts source=deepthought:/ceph/dwong/paperb_arms_frozen_20261208/artefacts
+2026-12-08T16:04:52Z created target and staging dirs
+2026-12-08T16:04:52Z streaming docs arms_t1_20261206 a5-predict-only from deepthought to Ada (tar over ssh, no Mac disk)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+2026-12-08T16:05:39Z stream done
+2026-12-08T16:05:39Z staging selected A5 checkpoint/calibration paths from Ada's existing P.4 tree
+2026-12-08T16:05:48Z A5 local copy done
+2026-12-08T16:05:48Z copying checkers and manifests
+2026-12-08T16:06:01Z STATIC check
+STATIC_PASS
+2026-12-08T16:06:05Z record hash check
+SUMMARY ok=79 bad=0 missing=0 total=79
+2026-12-08T16:06:10Z tree manifest
+MANIFEST_PASS
+files=203
+bytes=1421090161
+1.4G	.
+2026-12-08T16:06:26Z DONE

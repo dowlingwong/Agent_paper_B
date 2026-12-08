@@ -1,0 +1,4 @@
+--- A5 source verify (Ada P.4 out only) ---
+SUMMARY ok=26 bad=0 missing=0 total=26
+--- STATIC full ---
+static_ok=40 total=40

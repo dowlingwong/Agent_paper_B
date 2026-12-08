@@ -1,0 +1,9 @@
+{
+ "task": "compute/20261208-01",
+ "host": "mac",
+ "kind": "tmux",
+ "key": "d3b-artefact-staging-20261208a",
+ "remote_id": "tmux:d3b-artefact-staging-20261208a pane %31 pid 48784 on mac; route: deepthought->mac stream->Ada (tar over ssh, no Mac disk); target /data1/zli538/paperb_arms_frozen_20261208/artefacts; log .run-staging-20261208a/stage.log; no GPU",
+ "status": "submitted",
+ "time": "2026-12-08T16:04:53+00:00"
+}

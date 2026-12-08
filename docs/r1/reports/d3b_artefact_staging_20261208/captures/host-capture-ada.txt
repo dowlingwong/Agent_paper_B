@@ -1,0 +1,29 @@
+host=ucrtasl user=zli538 utc=2026-12-08T16:06:56Z
+target=/data1/zli538/paperb_arms_frozen_20261208/artefacts
+--- top-level sizes ---
+18M	/data1/zli538/paperb_arms_frozen_20261208/artefacts/a5-predict-only
+11M	/data1/zli538/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206
+484K	/data1/zli538/paperb_arms_frozen_20261208/artefacts/docs
+1.3G	/data1/zli538/paperb_arms_frozen_20261208/artefacts/out
+--- total ---
+1.4G	/data1/zli538/paperb_arms_frozen_20261208/artefacts
+203
+--- staging artifacts ---
+95cb083a005dc44671d33aca50f5f4a89da0d63d3666ada33bbc76d630b6d116  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/STATIC.sha256
+34becfbd384c0aa6550ae6a73c0f9ebaa5bda079e15ddb27291649dd346d9867  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/check_stage.py
+555195696b8cec807365c844053401fb8df9f6bed4f20759bc0410083faccee3  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/checks_all.json
+c5f31e45a92d3c6861ca9ddd775ffa041365df6e50153f68fdaeb8bc60acac59  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/record-check.txt
+6d1fc09314a78de7ac84a342a260e87c0b686232c7c39f0d4e82ab4bc237d42a  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/STAGE_SHA256SUMS
+2244ac301a95461dbe8424b5a54407b722ce08d847979e1c91988e46e30a5adc  /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/a5_paths.txt
+--- STATIC verify ---
+docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLAgentBench/kev-4b.json: OK
+docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLGym/kev-0.8b.json: OK
+docs/r1/reports/trackp_p4_arm_pins_20261207/suite-MLGym/kev-4b.json: OK
+--- record verify ---
+SUMMARY ok=79 bad=0 missing=0 total=79
+--- manifest verify ---
+MANIFEST_PASS
+--- manifest entries ---
+203 /data1/zli538/paperb_arms_frozen_20261208/staging-20261208a/STAGE_SHA256SUMS
+--- A5 source verify (Ada P.4 out only) ---
+checks_out.json absent
