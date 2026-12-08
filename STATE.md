@@ -725,3 +725,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:35:** M1 closed: production test 24/0 at eba246c2 in the Ada torch venv (merged ea63463d record). -b driver prepared, not launched — waits only on the author's re-sign. Env receipt successor (7aa7918a; internal review NOT ACCEPTED → fixed; 32/32) → Claude check routed.
 
 **15:00:** merged D.3b environment records + launcher receipt 7aa7918a + Claude review (ACCEPTED) → main. D.3b prerequisites now: A5 -b re-sign → predict-only run → arms-frozen record → freeze confirmation (author) → same-job smoke → D.3b launch line (author).
+
+**14:00:** Local: D.3b receipt binding in drafts (e881cab8) + torch-free A5 regression (1a52f36b) → two quick Claude checks + suite. Waiting: author re-sign of A5 -b.
