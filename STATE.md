@@ -739,3 +739,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **15:40:** merged -b result + launch record + staged freeze chain + review → main b322b6f9. Published the post-freeze amendment freeze → main `c67cbd9d` (frozen_utc 2026-12-08T14:36:28Z; sha256 ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51; amendment check passes). Next: Local updates dependent digests + M1–M4 + Run II commands; Compute runs Run II on deepthought; independent review; freeze line to the author.
 
 **16:00:** merged Run II package + -b host receipt → main 0d15df339. Compute admitted to run Run II on deepthought.
+
+**16:30:** Compute Run II done: rendered arms-frozen record 4818c70b PASS on main 0d15df33 (strict + A5 supplementary checks) → independent Claude check of the rendered record routed (+ draft freeze confirmation line).
