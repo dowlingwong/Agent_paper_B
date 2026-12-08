@@ -21,15 +21,19 @@
   use `pytest.importorskip("torch")`; without torch they skip. Torch is present in this
   venv, so they **ran** and passed.
 - **`-b` driver prepared, not launched.** `run_a5_predict_20261208b.sh`
-  (sha256 `a22133b7…`) binds `COMMIT=eba246c2…`, `RUN_ID=trackp-p4-p2-a5-predict-20261208-b`,
-  a **new** code checkout (`…/paperb_d3b_a5_b_prelaunch_20261208/code-eba246c2`), a new run
-  root (`predict-20261208b` / private `trackp-p4-p2-a5-predict-20261208-b`), the `-b` note
-  path and the `-b` PLAN row. `bash -n` passes. It was **not** executed.
+  (sha256 `a22133b7…`) pins `COMMIT=eba246c2…`, `RUN_ID=trackp-p4-p2-a5-predict-20261208-b`,
+  a **new** code checkout (`…/paperb_d3b_a5_b_prelaunch_20261208/code-eba246c2`) and a new
+  run root (`predict-20261208b` / private `trackp-p4-p2-a5-predict-20261208-b`). The `-b`
+  note path (`docs/r1/authorizations/trackp_p4_predict_only_b_20261208.md`) and the
+  `R1-P4-PHASE2-A5-PREDICT-ONLY-B` row are bound in `p4_predict_only.py` at that commit
+  (the driver's authority comment names the note); the driver preflights the exact commit.
+  `bash -n` passes. It was **not** executed.
 - **No GPU job, no CUDA allocation, no campaign, no prediction file.** The test is CPU
   only; no card was leased or used. The prepared driver's `authorize` gate would refuse
   until the coordinator publishes the author's re-signed `-b` note and row.
 - **Setup artifact disclosed.** A first attempt from a `git archive` export (no `.git`)
-  failed 2 tests that call `git show <paper-commit>:docs/r1/PLAN.md`; the same commit in a
+  failed 2 tests whose `git show` calls need the repository
+  (`a951e25c…:r1/c3/arms.py` and `5766d5a0…:docs/r1/PLAN.md`); the same commit in a
   real git worktree passes 24/0. The archive-attempt output is preserved as a superseded
   setup artifact, not a code result.
 
@@ -71,6 +75,9 @@ explicitly **not** the result: the two failures are `git show` calls on a checko
 | PLAN row | `R1-P4-PHASE2-A5-PREDICT-ONLY-B` |
 | state | `NOT_LAUNCHED` (marker sha256 `cfcfd03f…`) |
 
+The note path and PLAN row are values bound in `p4_predict_only.py` at `COMMIT`; the
+driver's authority comment names the note and its preflight pins the exact commit.
+
 The driver keeps the reviewed 13-arm lanes, one Ada card per process on cards 0–3, the
 `CUDA_VISIBLE_DEVICES` + PID-on-leased-card checks, the single infrastructure retry rule
 and the private-prediction handling from run `-a`. It differs only in the authority
@@ -101,6 +108,8 @@ unchanged (`1447c879…`).
 ## Decided alone
 
 Used a real git worktree (not an archive) after the archive attempt exposed the `git show`
-dependency; kept torch present to avoid the two skips; prepared the driver by exact-string
-substitution from the run-`-a` driver rather than retyping it; left the driver unexecuted
-and marked `NOT_LAUNCHED`; recorded the superseded archive attempt instead of hiding it.
+dependency; kept torch present so the five torch-gated cases (four production-CLI
+parametrizations plus the Qwen one-forward test) ran rather than skipping; prepared the
+driver by exact-string substitution from the run-`-a` driver rather than retyping it; left
+the driver unexecuted and marked `NOT_LAUNCHED`; recorded the superseded archive attempt
+instead of hiding it.
