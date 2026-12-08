@@ -6,8 +6,9 @@
 **Base.** `origin/main` `5766d5a092d496942997fb497d95d43d95ac63ba`; queue
 `origin/coord/coordinator` `eeaf9281946dd96514a936180723327e32e9f7ea`; admission review
 `review-20261208-a5-dev-replay-claude` @ `92f6e8c8` (ACCEPTED WITH MINORS @ `28fc6676`).
-**Delivery branch.** `compute-20261208-01-d3b-dev-replay`; the tip is the commit that adds
-this record and its captures.
+**Delivery branch.** `compute-20261208-01-d3b-dev-replay`; the tip is the branch tip named
+in the Compute report on `coord/compute`. The three `driver.log` files ignored by the
+repository-wide `*.log` rule are force-added in a follow-up commit on the same branch.
 **Scope exercised.** Card step 1 only: the four full A5-family arms, **development rows
 only**, `--dev-replay-only`, clean checkout `28fc6676`. No test proposal, table, ledger,
 G.5 row, test label or evaluation value was read, and no campaign was launched.
