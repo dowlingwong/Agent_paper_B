@@ -1,0 +1,36 @@
+host-state-after-c 2026-12-08T18:42:55Z
+ucrtasl
+zli538
+2026-12-08T18:43:13Z
+--- nvidia-smi ---
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 2555 MiB, 49140 MiB, 89 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2270 MiB, 49140 MiB, 90 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2270 MiB, 49140 MiB, 90 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 49140 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 867 MiB, 49140 MiB, 2 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 49140 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 49140 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+--- compute apps ---
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 3937844, 2536 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3949745, 2251 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3949746, 2251 MiB
+--- locks held ---
+/data1/zli538/r1_locks/gpu0.lock []
+/data1/zli538/r1_locks/gpu1.lock []
+/data1/zli538/r1_locks/gpu2.lock []
+/data1/zli538/r1_locks/gpu3.lock []
+/data1/zli538/r1_locks/gpu4.lock []
+/data1/zli538/r1_locks/gpu5.lock []
+/data1/zli538/r1_locks/gpu6.lock []
+/data1/zli538/r1_locks/gpu7.lock []
+/data1/zli538/r1_locks/cpus-64-79.lock []
+--- tmux ours ---
+none
+--- run dirs ---
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208a
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208a.console.log
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208b
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208b.console.log
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208c
+/data1/zli538/paperb_d3b_smoke_20261208/d3b-smoke-eng-20261208c.console.log

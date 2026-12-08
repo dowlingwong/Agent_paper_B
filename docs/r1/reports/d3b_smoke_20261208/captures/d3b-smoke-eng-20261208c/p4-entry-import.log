@@ -1,0 +1,22 @@
+usage: learned.py [-h] --manifest MANIFEST --record RECORD --artifacts
+                  ARTIFACTS --base BASE --host-config HOST_CONFIG
+                  --manifest-sha256 MANIFEST_SHA256 --record-sha256
+                  RECORD_SHA256 --lease LEASE --gpu-uuid GPU_UUID
+                  [--engineering-metrics ENGINEERING_METRICS]
+
+Run the exact-bound A5 service in the P.4 sidecar interpreter.
+
+options:
+  -h, --help            show this help message and exit
+  --manifest MANIFEST
+  --record RECORD
+  --artifacts ARTIFACTS
+  --base BASE
+  --host-config HOST_CONFIG
+  --manifest-sha256 MANIFEST_SHA256
+  --record-sha256 RECORD_SHA256
+  --lease LEASE
+  --gpu-uuid GPU_UUID
+  --engineering-metrics ENGINEERING_METRICS
+                        write synthetic smoke forecast timing and prompt
+                        hashes

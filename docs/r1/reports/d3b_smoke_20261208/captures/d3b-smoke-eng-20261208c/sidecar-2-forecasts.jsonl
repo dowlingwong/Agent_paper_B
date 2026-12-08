@@ -1,0 +1,2 @@
+{"cuda_event_seconds": 6.89028515625, "forward_wall_seconds": 6.890544380992651, "prompt_sha256": "2ff4674af630ce2da9aefd50305b379f1aec22763d00517f7dd76efd742b1f69", "torch_peak_allocated_bytes": 8992506880, "torch_peak_reserved_bytes": 9279897600, "utc": "2026-12-08T18:23:37Z"}
+{"cuda_event_seconds": 0.09927142333984375, "forward_wall_seconds": 0.09947781823575497, "prompt_sha256": "2ff4674af630ce2da9aefd50305b379f1aec22763d00517f7dd76efd742b1f69", "torch_peak_allocated_bytes": 8992506880, "torch_peak_reserved_bytes": 9279897600, "utc": "2026-12-08T18:23:38Z"}

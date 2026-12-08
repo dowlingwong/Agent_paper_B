@@ -1,5 +1,11 @@
 # D.3b official nine-case same-job smoke — STOP before case 2 (acceptance pending)
 
+> **Status update (8 Dec 18:23Z).** Attempt `d3b-smoke-eng-20261208c` **PASSED**
+> all nine cases at `CODE_COMMIT ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3`
+> (receipt sha256 `3774fc4e96b729eb8358574125845a1b04b8cc3b6325d13a6579548036dbc8ac`).
+> The a/b STOP below is preserved as history; the acceptance record is
+> [`RECORD_ATTEMPT_C_PASS_20261208.md`](RECORD_ATTEMPT_C_PASS_20261208.md).
+
 **Task ID.** `compute/20261208-01` (D.3b first priority), card sections
 "AUTHORIZED (8 Dec 17:10): run the D.3b official same-job smoke now" and
 "RUN NOW (8 Dec 18:25): official D.3b smoke at CODE_COMMIT =
