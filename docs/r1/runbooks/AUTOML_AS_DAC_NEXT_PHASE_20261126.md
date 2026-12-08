@@ -29,15 +29,16 @@ action changes future proposals, incumbent-dependent edits or information. SFT a
 implement a controller with a specified target.
 
 **Evidence status, 8 December.** B's D.3a rule campaigns are complete (882 campaigns, no rejection
-among eight Holm-adjusted contrasts). The frozen A3/A5 arms have a D.3b engineering smoke pass;
-their campaign effect and the independent offline gate verdict are pending. The T1 train/dev release
+among eight Holm-adjusted contrasts). D.3b passed its nine engineering smoke cases. Production and the terminal audit are authorized
+under R1-D3B-LAUNCH and R1-D3B-TERMINAL-AUDIT. The audited effect and the independent offline gate verdict are pending. The T1 train/dev release
 contains 487/216 labels. Report the separate development forecast and one-step decision results
 under §2. [D.3a record](../reports/d3a_analysis_20261201/RECORD.md) · [8 December checkpoint](https://github.com/dowlingwong/Agent_paper_B/blob/fa216e66c/reports/20261208-writer-round-d3b-launch-review-e1d113b7.md)
 
 Paper C has completed the E-SYN verification study, CPU census, digits E2 relevance check, A/A
 restore and 48 paired fork repetitions. E-INT's feasibility boundary failed its replication check.
-The current digits stage is a reviewed support/precision *design*. Its future Q1 pairs the strongest
-eligible frozen sequential controller with budget-aware one-step control; tuned static is secondary.
+The current digits stage is a reviewed support/precision *design*. The proposed Q1 pairs the strongest
+eligible frozen sequential controller with budget-aware one-step control and retains tuned static as a reference.
+The comparison requires a reviewed declaration and signed stage authorization.
 [Core decision](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) ·
 [Support and precision design](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
 
@@ -67,7 +68,10 @@ Paper C's CPU work and task specification can proceed while the batch GPU is una
 tracks departures in the existing queue.
 
 Advance by reviewed prerequisites under R1-STEP-ORDER. Complete the G.5 labels for the eligible set, publish the
-train/dev release, freeze the trained and calibrated arms and then read the gate once. Include optional evidence
+train/dev release and follow [Paper B plan §4, step 5](../../../canon/PAPER_B_PLAN.md#4-order-of-steps-r1-step-order).
+A3/A5 are frozen. Resolve A4's supplementary freeze or omission, confirm units 3–5 or record their omissions,
+commit the unit 5 label-free chain check and obtain the signed test/evaluation release. Verify both
+freeze digests if A4 is included. Complete the proof/read conditions before the single B.7 read. Include optional evidence
 when it is complete and reviewed at the submission decision. Venue dates govern submission scheduling.
 Apply the constraints in the signed notes. Record which dependency blocks a step and who owns the next action.
 
@@ -119,7 +123,7 @@ gives the task-mean reference and paired uncertainty.
 
 1. **Forecast table delivered.** The [published manuscript table](https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/sections/results.tex#L131-L152) distinguishes Sweep 1 SFT versus initialization from Sweep 2 versus task mean. Use the 124 common edits and the post-hoc 181-edit check with the missing Qwen4 outputs and checkpoint-selection overlap disclosed.
 2. **Decision-value analysis completed.** On 181 Sweep 2 dev edits (21 starts), Kev-4B changed 23 execute decisions and 24 keep decisions among the 158 edits both policies would run. Against task mean the net was 21 fewer runs and −0.0336 priced utility per edit [−0.1035, +0.0084] (pooled 95% paired start-bootstrap interval). The [released analysis](../reports/kev_decision_value_20261207/REPORT.md) includes direction, coverage and sensitivity to the single high-loss Kev-only run. The gate uses A2; D.3 measures the return when the search spends saved runs elsewhere.
-3. **Local + Compute — Gemma diff-interface follow-up.** The
+3. **Gemma diff-interface pilot (interrupted).** The
    [development patch](../proposals/cifar10_context_dev_20261207/context_only.patch)
    corrects one missing closing quote on one unchanged context line only when the old patch fails
    exact matching and the corrected line occurs exactly once in the current editable file.
@@ -127,12 +131,11 @@ gives the task-mean reference and paired uncertainty.
    apply. A [CPU replay](../proposals/cifar10_context_dev_20261207/replay.py) of the 16 original
    ledgers reconstructed the recorded incumbents and rendered 187 of Gemma's 204 refused diffs
    textually applicable, and 0 of Qwen4's 23. This replay measures patch applicability.
-   For a live check, pair Gemma with its original versus corrected interface, on the same fresh
-   starts from the same baseline script. Use the existing validation-only harness and separate
-   development specs and pins for these two arms. Pre-bind eight fresh paired seeds, ten fresh audit
-   seeds per start, the cap of 20 worker runs / 80 calls and the original decoding settings.
-   Report refusals, duplicates, actual calls/runs, crashes, keeps, and paired final audited
-   accuracy including missing pairs. The model comparison above remains the original pilot.
+   The live comparison paired Gemma's original and corrected interfaces on eight planned starts.
+   Attempt 1 stopped at worker setup. Attempt 2 stopped after 6/16 cells (3/8 complete pairs) when
+   the D.3b rehearsal shared the leased GPU. There is no paired outcome readout. The
+   [stop record](../reports/gemma_context_stop_20261208/RECORD.md) defers the decision on attempt 3
+   until after the D.3b results. The earlier Gemma–Qwen4 proposer comparison is a separate pilot.
 
 ## 3. Paper B manuscript and results
 
@@ -174,7 +177,7 @@ Build both drafts there. Put the manuscript branch, commit and build results on 
    Interpret the curve as progress under the declared caps. Use authorized development records for the
    search-versus-audit comparison in §8.
 
-7. **Place the shared evidence once.** In B, put the fixed-price NF/NI implementation check and the early/late hard-cap boundary example next to the theorem. In the audit appendix, use only the published, stratified recorded-versus-fresh Sweep 1 summary as a descriptive diagnostic with its original Paper C citation. B's C1, gate and D.3 each retain their own estimands and populations. C reports the full sensitivity sweep, relevance and fork studies, and any whole-policy or RL comparison. [B evidence plan](../../../canon/PAPER_B_PLAN.md#when-one-step-decisions-suffice) · [C census and audit populations](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md)
+7. **Place the shared evidence once.** In B, put the fixed-price NF/NI implementation check and the early/late hard-cap boundary example next to the theorem. In the design appendix after the split description, use only the published, stratified recorded-versus-fresh Sweep 1 summary as a descriptive diagnostic with its original Paper C citation. B's C1, gate and D.3 each retain their own estimands and populations. C reports the full sensitivity sweep, relevance and fork studies, and any whole-policy or RL comparison. [B evidence plan](../../../canon/PAPER_B_PLAN.md#when-one-step-decisions-suffice) · [C census and audit populations](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md)
 
 ## 4. Experiments and resource assignment
 
@@ -249,8 +252,9 @@ support, output schema, hardware options, cost, precision and interpretation for
 Paper C RL go/no-go. A small or imprecise contrast supports a claim only at the declared margin and for the
 measured policies.
 
-For a future **Q2** handoff, specify the supported E2 population, decision-time features and fixed
-continuation. Freeze the predicted switch and its comparator on development roots before evaluating
+The proposed **Q2** extension to fresh real digits forks is pending an author decision. Collection falls
+outside the signed support/precision design and needs a separately reviewed and signed stage. If adopted,
+specify the supported E2 population, decision-time features and fixed continuation. Freeze the predicted switch and its comparator on development roots before evaluating
 fresh paired forks. Score the terminal difference in the predicted direction, include agreements as
 zero, carry selection weights and root-level uncertainty, and state what result contradicts the prediction.
 Use fresh paired campaigns for Q1. For **Q3**, retain the RL go/no-go and compare the eligible RL and
@@ -327,9 +331,10 @@ cited in §3 give the context for the Paper B diagnostics.
 ### Paper C verification value
 
 **Completed development study.** The [exact readout](../../../paperC/docs/reports/ESYN_VERIFICATION_VALUE_20261129.md)
-reports agreement in the fixed-price NF/NI control and isolates signal cost, timing and informativeness
-in the finite hard-cap world. With a one-run signal of accuracy 3/4, the planner's excess gain over
-budget-aware one-step was +3/16 before decision D, +1/8 before E, and zero after E. Use the existing
+reports action agreement with shared tie-breaking at both fixed prices under NF/NI and a nonbinding
+four-credit cap. In the three-credit model both policies have the same available actions. At signal cost one
+and accuracy 3/4, the planner's **terminal gain minus the one-step policy's terminal gain** was +3/16 for
+delivery before D, +1/8 for delivery before E, and zero for delivery after E. Use the existing
 results for the B illustration (§3) and C mechanism comparison (§6). A real-task verification
 intervention needs its own support and stage design.
 

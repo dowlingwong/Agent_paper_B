@@ -4,7 +4,7 @@
 
 **Scope at 8 December 2026.** Under R1-PAPERC-CORE-OPTION1, digits E2 is the real-task development
 case. Tabular and OpenML are descriptive. Under R1-PAPERC-E2-FORK-NEXT-A the current stage covers
-support and precision design only. A future Q1 comparison needs a separately reviewed declaration.
+support and precision design only. A future Q1 comparison requires a separately reviewed declaration and a stage authorization signed by the author.
 [Signed decisions](../docs/r1/PLAN.md#10-open-decisions) · [Core decision memo](../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md)
 
 ## 1. Research question
@@ -34,7 +34,7 @@ remain prerequisites for a confirmatory comparison. [Fork measurements](../docs/
 
 | Question | Comparison and evidence |
 |---|---|
-| Q1 — Does the longer horizon matter? | **Proposed primary contrast.** The strongest eligible frozen sequential controller versus a strong budget-aware one-step controller, selected on development campaigns and tested on fresh, paired campaigns. In the proposed digits E2 comparison, retain the tuned static rule as a secondary reference. The budget-aware reference prices remaining runs under an exogenous proposal model. |
+| Q1 — Does the longer horizon matter? | **Proposed primary contrast.** The strongest eligible frozen sequential controller versus a strong budget-aware one-step controller, selected on development campaigns and tested on fresh, paired campaigns. The proposal retains the tuned static rule as a reference. A signed Q1 declaration would fix the comparators and their roles. The budget-aware reference prices remaining runs under an exogenous proposal model. |
 | Q2 — When is a one-step controller sufficient? | Test a prediction about where the sign or size of an action's value changes. Vary the budget and the information or transition channel in synthetic worlds with an exact or certified oracle. Estimate the corresponding diagnostics before looking at real-task test campaigns. |
 | Q3 — Is RL useful within sequential control? | Compare the best eligible RL method with the strongest eligible non-RL sequential method at matched information, interaction data and budgets. Keep the existing go/no-go for training RL. |
 | Q4 — What does a small decision model add? | With the decision target and evaluation fixed, compare the tabular or rule implementation with a small model. Direct supervision and distillation are implementation variants. The on-policy distillation question stays open under P10. |
@@ -63,7 +63,7 @@ the exact contrast family, power and analysis.
    informational value of a run. A continuation-value identity and existence examples establish the setup.
    The theory deliverable is a quantitative prediction that can be checked against controls or data.
 
-**Q2 prediction to specify before a future test.** On development roots, use the same E2 decision-time
+**Candidate Q2 extension to real digits forks (author decision pending).** On development roots, use the same E2 decision-time
 information and a named continuation (e.g. the default for the existing forks). Define a binary
 recommendation from the conditional immediate keep-minus-discard gain; estimate the terminal
 keep-minus-discard advantage under that continuation separately. Lock a proposed switching rule,
@@ -74,7 +74,8 @@ using the declared selection weights and uncertainty clustered by root. Report b
 estimate and the changed-decision subgroup. An interval wholly below zero contradicts this
 directional prediction; an interval spanning zero is inconclusive. Keep forced forks separate from
 natural action support. Q1 independently tests the frozen complete policies on fresh campaigns.
-This is a proposed test for later design review. The feasibility sample cannot establish the sign
+Adopting this real-task extension requires an author decision. Collecting fresh forks falls outside the current
+design-only stage and requires a separately reviewed and signed stage under R1-STAGE-APPROVAL. The feasibility sample cannot establish the sign
 of the conditional advantage by counting noisy per-fork sign changes.
 
 **Q3 cost comparison.** Conditional on the existing RL go/no-go, compare the eligible RL and
@@ -134,7 +135,7 @@ and evidence about whole sequential policies stay with Paper C.
 |---|---|
 | CPU census and digits E2 relevance | The guarded census selected digits for E2 development; tabular and OpenML are descriptive. On digits, 889/1,200 eligible decisions from 60 roots fell within the declared 0.5 σ_node band. This measures proximity to the decision threshold. [Core readout](../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) |
 | Restore and forks | All 12 A/A restore checks passed. The 48 paired repetitions at 24 sampled states estimate fixed-continuation contrasts. Natural behavior kept once in 24 states. See §1 for the measured gains and the [support design](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md) for natural, randomized and forced counts. |
-| Fixed-memory E-INT | At 2176 MiB the proposed feasibility boundary failed to replicate on both confirmation seeds: A+B also ran out of memory on seed 61007. Keep the result descriptive. [Cap-check record](../docs/r1/reports/paperc_eint_cap_check_20261130/RECORD.md) |
+| Fixed-memory E-INT | At 2176 MiB the feasibility split held on seed 61006. On seed 61007 both B and A+B ran out of memory, so the two-seed replication criterion failed. Keep the result descriptive. [Cap-check record](../docs/r1/reports/paperc_eint_cap_check_20261130/RECORD.md) |
 | Whole-policy Q1 and RL Q3 | No confirmatory real-task result. The digits design uses a raw gain margin of 0.002; 96–192 paired roots are costing scenarios. Whole-pipeline power, adequate support, frozen comparators and an affordable authorized design are needed for Q1. Q3 additionally follows the existing RL go/no-go. |
 
 The next decision concerns a separately scoped support stage, a prospectively narrowed population,
