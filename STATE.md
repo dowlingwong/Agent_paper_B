@@ -745,3 +745,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **16:55:** merged the arms-frozen record (4818c70b, verified on main 0549c2f8) + Run II + independent check (ACCEPTED WITH MINORS). Freeze confirmation line sent to the author (AUTHOR.md). Compute preparing the D.3b same-job smoke (not running until confirmation). Later (before test release): m1 release.py binds one record vs R1-A4 two; amendment units 3–5.
 
 **17:10:** AUTHOR CONFIRMED the arms-frozen record → PLAN §10 '8 December 2026 (c)' R1-ARMS-FROZEN-CONFIRM on main `8afef317` (D8 OK); record bound in deployment.draft.json (launch-prep SHA256SUMS 5/5). Compute authorized to run the D.3b same-job smoke now (timings incl. sidecar GPU time separately).
+
+**17:20:** D.3b smoke BLOCKED before submission (Compute 107): the official nine-case driver/fixture was never built (only the plumbing rehearsal) — coordinator planning miss; frozen artefact tree not on Ada. Carded Local `local/20261208-05` (driver + fixture + tests, review) and Compute (host-to-host staging + rehash receipt). Local A4 drafts (3d5822c6) deprioritised.
