@@ -1,0 +1,122 @@
+# read-only host watch 2026-12-08T17:41:16Z by compute worker
+## ada_server
+ucrtasl
+2026-12-08T17:41:34Z
+--gpus--
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 2167 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 5 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 0 %
+--apps--
+3602694, 2154 MiB, GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+--tmux--
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+--locks--
+--ports--
+## deepthought
+deepthought
+2026-12-08T17:41:24Z
+ 18:41:24 up 111 days, 12:00,  1 user,  load average: 0.87, 0.87, 0.90
+              total        used        free      shared  buff/cache   available
+Mem:            503          24         397           3          81         471
+--tmux--
+no server running on /tmp/tmux-12100/default
+--condor_q--
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/08/26 18:41:24
+ ID        OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+760193.0   dwong          12/2  07:46   0+00:00:27 H  0    0.0 run-probe.sh
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+Total for dwong: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 0 running, 1 held, 0 suspended
+
+--nemo2-gpu-slots--
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner true 2 1
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner true 4 2
+g3526.nemo.privat slot1_1@nemo2_gpu-4ae8902e08@g3526.nemo.privat Claimed undefined 4 4
+g3526.nemo.privat slot1@nemo2_gpu-4ae8902e08@g3526.nemo.privat Unclaimed true 4 0
+g4401.nemo.privat slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed undefined 4 2
+g4401.nemo.privat slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed undefined 4 2
+g4401.nemo.privat slot1@nemo2_gpu-0edd1ccbc2@g4401.nemo.privat Unclaimed true 1 1
+g4401.nemo.privat slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Unclaimed true 4 0
+g4402.nemo.privat slot1@nemo2_gpu-330ec4adf8@g4402.nemo.privat Drained true 1 1
+g4402.nemo.privat slot1@nemo2_gpu-44a4d8845c@g4402.nemo.privat Unclaimed true 1 1
+## TASL-7
+TASL-7
+2026-12-08T17:41:27Z
+ 09:41:27 up 1 day,  8:57,  0 users,  load average: 0.14, 0.11, 0.03
+NVIDIA GeForce RTX 4090, 45 MiB, 0 %
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+## TASL-2
+TASL-2
+2026-12-08T17:42:12Z
+ 09:42:12 up 22 days, 20:50,  1 user,  load average: 0.18, 0.13, 0.10
+NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+--tmux--
+no server running on /tmp/tmux-1008/default
+
+## NEMO2 GPU models (read-only)
+--g3526.nemo.privat--
+GPUs_DeviceName = "NVIDIA L40S"
+Machine = "g3526.nemo.privat"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+State = "Claimed"
+State = "Unclaimed"
+--g4401.nemo.privat--
+GPUs_DeviceName = "NVIDIA H200"
+Machine = "g4401.nemo.privat"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+State = "Claimed"
+State = "Unclaimed"
+--g4402.nemo.privat--
+GPUs_DeviceName = "NVIDIA H200"
+Machine = "g4402.nemo.privat"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+State = "Drained"
+State = "Unclaimed"
+## Ada foreign card-0 owner (read-only; not touched)
+foreign pid 3602694 owner jzhan744 2154 MiB GPU-9be33fd1-8eeb-497d-772a-87362d6720be (command path redacted; count and memory only)
+
+## NEMO2 per-slot model/state (read-only)
+--slot1@nemo2_gpu-0edd1ccbc2@g4401.nemo.privat--
+GPUs = 1
+GPUs_DeviceName = "NVIDIA H200"
+Machine = "g4401.nemo.privat"
+PartitionableSlot = true
+State = "Unclaimed"
+TotalGPUs = 1
+--slot1@nemo2_gpu-44a4d8845c@g4402.nemo.privat--
+--slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat--
+GPUs = 0
+GPUs_DeviceName = "NVIDIA H200"
+Machine = "g4401.nemo.privat"
+PartitionableSlot = true
+State = "Unclaimed"
+TotalGPUs = 4
+--slot1@nemo2_gpu-4ae8902e08@g3526.nemo.privat--
+GPUs = 0
+GPUs_DeviceName = "NVIDIA L40S"
+Machine = "g3526.nemo.privat"
+PartitionableSlot = true
+State = "Unclaimed"
+TotalGPUs = 4
+
+## NEMO2 recheck at 2026-12-08T17:42:36Z
+# the g4402 unclaimed H200 slot (nemo2_gpu-44a4d8845c) was no longer advertised;
+# the g4401 unclaimed H200 slot (nemo2_gpu-0edd1ccbc2) was still advertised.
+2026-12-08T17:42:42Z
+g3526.nemo.privat slot1_1@nemo2_gpu-4ae8902e08@g3526.nemo.privat Claimed undefined 4 4
+g3526.nemo.privat slot1@nemo2_gpu-4ae8902e08@g3526.nemo.privat Unclaimed true 4 0
+g4401.nemo.privat slot1_1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed undefined 4 2
+g4401.nemo.privat slot1_2@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Claimed undefined 4 2
+g4401.nemo.privat slot1@nemo2_gpu-0edd1ccbc2@g4401.nemo.privat Unclaimed true 1 1
+g4401.nemo.privat slot1@nemo2_gpu-4b24f05ee8@g4401.nemo.privat Unclaimed true 4 0
+g4402.nemo.privat slot1@nemo2_gpu-330ec4adf8@g4402.nemo.privat Drained true 1 1
