@@ -58,8 +58,8 @@ two invented earlier trials, an incumbent and a new trial. E1 edits
 uses `1e-2` on the same recorded prefix, before its provisional result.
 The P.4 replay uses an invented eligibility metric that stays outside the
 canonical serialized bytes. The smoke makes one actual manager call in
-the harness against the registered node and runs one in-memory synthetic
-worker. The worker time measures this small engineering workload. **It
+the harness against the registered node and runs one synthetic worker that applies the typed edit in a scratch
+workspace and returns an invented metric. The worker time measures this small engineering workload. **It
 cannot estimate production `digits_mlp` training time.** Forecast checks
 use the fixed fixture independently of the manager's generated edit.
 

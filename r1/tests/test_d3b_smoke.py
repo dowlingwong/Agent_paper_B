@@ -208,16 +208,19 @@ def test_staging_manifest_matches_published_metadata():
                                   {"prompt_tokens": 7, "completion_tokens": 0, "cache_prompt": False}, {}])
 def test_charged_manager_event_comes_from_harness(tmp_path, monkeypatch, usage):
     from autoresearch.manager.base import ManagerProposal
+    from autoresearch.manager.langgraph_manager import _extract_structured_edit
     from r1.c3.d3.summary import SummaryStop
 
     class Manager:
         mode = "fake-llm-manager"
 
         def propose_next_trial(self, status, memory, node):
+            parsed = {"param": "ALPHA", "old_value": "1e-4", "new_value": "1e-3"}
+            assert "ALPHA" in status.current_constants
+            edit = _extract_structured_edit(parsed, "synthetic", status.current_constants, node, strict=True)
+            assert edit is not None
             return ManagerProposal(self.mode, "synthetic edit", "", ("train.py",), "synthetic",
-                                   {"structured_edit": {"type": "python_constant", "path": "train.py",
-                                                        "symbol": "ALPHA", "old": "1e-4", "new": "1e-3"},
-                                    "llm_call": usage})
+                                   {"structured_edit": edit, "llm_call": usage})
 
     monkeypatch.setattr(adapter, "_manager", lambda *_: Manager())
     monkeypatch.setattr(adapter, "apply_proposer_environment", lambda _: None)
@@ -227,6 +230,7 @@ def test_charged_manager_event_comes_from_harness(tmp_path, monkeypatch, usage):
         observed, timing = manager_trial(manifest, fixture, tmp_path)
         assert observed["prompt_tokens"] == 7 and observed["completion_tokens"] == 4
         assert observed["event"]["event_type"] == "llm_call"
+        assert "ALPHA = 1e-3" in (tmp_path / "synthetic-workspace" / "train.py").read_text()
         assert timing["wall_seconds"] > timing["proposer_seconds"] > 0 and timing["worker_seconds"] > 0
     else:
         with pytest.raises(SummaryStop):

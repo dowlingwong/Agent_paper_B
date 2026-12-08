@@ -29,6 +29,7 @@ from r1.c3.d3.d3b_smoke_reference import modules
 from r1.c3.d3.endpoint_guard import HostProbe, expected_route, server_route, utc_now, verify_endpoint
 from r1.c3.d3.probe import parse_gpu
 from r1.c3.d3.summary import manager_token_counts
+from r1.c3.features import apply_edit
 from r1.c3.serve import sha256_file
 from r1.c3.train import serialize
 from r1.harness import harness_commit, harness_root
@@ -81,13 +82,25 @@ def manager_trial(manifest, fixture, out, seed=91001):
 
     class Worker:
         mode = "d3b_smoke_synthetic_worker"
-        elapsed = []
+
+        def __init__(self):
+            self.elapsed = []
+            self.node_root = out / "synthetic-workspace"
+            self.node_root.mkdir()
+            for name, source in fixture.data["start_files"].items():
+                (self.node_root / name).write_text(source, encoding="utf-8")
 
         def run_trial(self, proposal, node_spec, budget_index):
             started = time.perf_counter()
-            result = WorkerResult(self.mode, tuple(proposal.target_files), True,
-                                  {node_spec.metric_name: fixture.data["worker_metric"]},
-                                  "synthetic", "synthetic", "synthetic-before", "synthetic-after")
+            edit = proposal.extra["structured_edit"]
+            name = edit["path"]
+            path = self.node_root / name
+            original = path.read_text(encoding="utf-8")
+            changed = apply_edit({name: original}, edit)[name]
+            require(changed != original, "the synthetic worker needs one valid non-no-op edit")
+            path.write_text(changed, encoding="utf-8")
+            result = WorkerResult(self.mode, (name,), True, {node_spec.metric_name: fixture.data["worker_metric"]},
+                                  "synthetic", "synthetic", digest(original.encode()), digest(changed.encode()))
             self.elapsed.append(time.perf_counter() - started)
             return result
 
