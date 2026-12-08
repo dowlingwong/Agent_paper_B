@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from contextlib import contextmanager, nullcontext
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import subprocess
 import sys
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 import numpy as np
 import pytest
@@ -163,10 +164,60 @@ def test_published_authorization_refuses_drafts_and_later_test_release(tmp_path)
         pred.binding(tmp_path, signed)
 
 
+@pytest.fixture
+def production_test_torch(monkeypatch):
+    """Keep the CLI regression runnable when only its synthetic model is available."""
+    if find_spec("torch") is not None:
+        import torch
+
+        yield torch
+        return
+
+    class ArrayTensor(np.ndarray):
+        def float(self):
+            return self.astype(np.float32, copy=False)
+
+        def cpu(self):
+            return self
+
+        def numpy(self):
+            return np.asarray(self)
+
+    @contextmanager
+    def no_grad():
+        yield
+
+    torch = ModuleType("torch")
+    torch.float32 = np.float32
+    torch.arange = lambda *args, **kwargs: np.arange(*args, **kwargs).view(ArrayTensor)
+    torch.zeros = lambda shape: np.zeros(shape, dtype=np.float32).view(ArrayTensor)
+    torch.ones = lambda shape: np.ones(shape, dtype=np.float32).view(ArrayTensor)
+    torch.no_grad = no_grad
+    torch.nn = ModuleType("torch.nn")
+    torch.nn.functional = ModuleType("torch.nn.functional")
+    with monkeypatch.context() as patch:
+        for module in (torch, torch.nn, torch.nn.functional):
+            patch.setitem(sys.modules, module.__name__, module)
+        # Clear consumers imported under the stub so later tests see the actual environment.
+        from r1.c3 import train
+        from r1 import scripts
+
+        consumers = [(train, "losses"), (train, "trainer"), (train, "sft"), (scripts, "trackp")]
+        new_imports = [(package, name) for package, name in consumers
+                       if f"{package.__name__}.{name}" not in sys.modules]
+        try:
+            yield torch
+        finally:
+            for package, name in new_imports:
+                imported = sys.modules.pop(f"{package.__name__}.{name}", None)
+                if imported is not None and getattr(package, name, None) is imported:
+                    delattr(package, name)
+
+
 @pytest.mark.parametrize("arm", ["A5", "A5-qwen3.5-0.8b-base", "A5@lono:digits_mlp", "A5@loso:MLGym"])
-def test_production_cli_writes_predictions_and_completion(arm, tmp_path, monkeypatch, capsys):
+def test_production_cli_writes_predictions_and_completion(arm, tmp_path, monkeypatch, capsys, production_test_torch):
     """Use fake inputs and a CPU forward through the signed production CLI path."""
-    torch = pytest.importorskip("torch")
+    torch = production_test_torch
     from r1.c3.train import serialize, serialize_t1
     from r1.scripts import trackp
     from r1.scripts.htcondor.trackp_p4 import p4_a5_replay_probe as probe, p4_predict_kernels as kernels
