@@ -272,3 +272,60 @@ def preflight(argv: list[str]) -> int:
                       "digest": controller.prior.digest, "record_sha256": args.record_sha256,
                       "verify_seeds": seeds}, sort_keys=True))
     return 0
+
+
+def serve_a5(argv=None):
+    """Run the exact-bound A5 service in the P.4 sidecar interpreter."""
+    import argparse
+    import os
+    from urllib.parse import urlsplit
+
+    from r1.c3.d3 import adapter, job_gpu
+    from r1.c3.d3.endpoint_guard import HostProbe
+    from r1.c3.d3_sidecar import sidecar_url
+    from r1.c3.serve import Sidecar
+
+    ap = argparse.ArgumentParser(description=serve_a5.__doc__)
+    for arg in ("manifest", "record", "artifacts", "base", "host-config"):
+        ap.add_argument(f"--{arg}", type=Path, required=True)
+    for arg in ("record-sha256", "lease", "gpu-uuid"):
+        ap.add_argument(f"--{arg}", required=True)
+    args = ap.parse_args(argv)
+    sidecar = None
+    try:
+        refuse_sealed(args.manifest)
+        arms_freeze.refuse_input_path(args.manifest)
+        manifest = adapter.load_manifest(args.manifest)
+        if manifest.stage != "b" or tuple(manifest.arms) != ("A3", "A5"):
+            raise PinError("A5 service needs the two-arm D.3b manifest")
+        route = manifest.raw["route"]
+        endpoint = urlsplit(route["sidecar_url"])
+        if sidecar_url(endpoint.port, endpoint.hostname) != route["sidecar_url"]:
+            raise PinError("A5 service requires the D.3b loopback endpoint")
+        probe = HostProbe(ss_bin="ss", nvidia_smi_bin="nvidia-smi", proc_root="/proc")
+        job_gpu.check_cpu_binding(route)
+        job_gpu.leased_environment(args.lease, args.gpu_uuid, probe=probe)
+        if (os.environ.get("CUDA_VISIBLE_DEVICES") != args.gpu_uuid
+                or os.environ.get("PYTHONPATH") != str(adapter.REPO)):
+            raise PinError("A5 must start with the lease UUID and the explicit paper checkout PYTHONPATH")
+        pin = bind_a5(args.record, args.record_sha256, args.artifacts, base=args.base,
+                      host_config=args.host_config)
+        import torch
+
+        sidecar = Sidecar(pin, FrozenA5Loader())
+        url = sidecar.start(endpoint.hostname, endpoint.port)
+        print(json.dumps({"url": url, "pid": os.getpid(), "digest": sidecar.digest,
+                          "torch_num_threads": torch.get_num_threads()}, sort_keys=True), flush=True)
+        sidecar.thread.join()
+    except KeyboardInterrupt:
+        return 0
+    except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
+        ap.exit(2, f"STOP: {exc}\n")
+    finally:
+        if sidecar is not None:
+            sidecar.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(serve_a5())

@@ -52,11 +52,11 @@
     "driver": "545.23.08",
     "environment": {
       "extension_proposal": {
-        "candidate_a3_reproduction": {
+        "code_commit": "9613641409c0a2b5e74ecdd2c231607ebde28f0e",
+        "disclosed_a3_reproduction": {
           "path": "docs/r1/reports/d3b_env_lock_20261208/captures/a3_reproduction.json",
           "sha256": "db021ddbb1ef7bafd50fe56d2560b30f89ae0a00d622bc24a55b9816acf9bf70"
         },
-        "code_commit": "9613641409c0a2b5e74ecdd2c231607ebde28f0e",
         "freeze_after_sha256": null,
         "freeze_before_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
         "layout": "overlay_after_audit_shim",
@@ -72,7 +72,7 @@
           "path": "docs/r1/reports/d3b_env_lock_20261208/captures/rehearsal.json",
           "sha256": "b6241aed40a83847a4e693602865c6535d1a80901f232c87bb9e01c9499a8d3e"
         },
-        "status": "awaiting independent lock review and disposition of the A3 reproduction receipt",
+        "status": "lock rechecked; required train/dev-only A3 reproduction receipt pending",
         "superseded_code_commit": "e99fdf3859fc8e203e99c7a2ee517669c94c4185",
         "superseded_lock": {
           "path": "docs/r1/reports/d3b_env_fix_20261208/captures/requirements.lock",

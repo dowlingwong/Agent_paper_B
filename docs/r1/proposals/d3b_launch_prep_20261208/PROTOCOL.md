@@ -3,8 +3,7 @@
 Task `local/20261208-02`, published base
 `5766d5a092d496942997fb497d95d43d95ac63ba`. These draft files prepare
 the first-priority A3/A5 stage under rev 7 and R1-D3B-SIDECAR. The existing
-production entry refuses stage b pending the signed launch and same-job
-binding. Proposed run ID `d3b-prod-20261208-a` remains unreserved.
+production entry requires a signed launch and same-job binding. Proposed run ID `d3b-prod-20261208-a` remains unreserved.
 
 ## Deployment and pairing
 
@@ -43,14 +42,15 @@ rehearsal records the pre-install freeze, corrected lock, wheel names and
 hashes, actual `sys.path`, package/module origins, LightGBM's libgomp
 resolution, and all six staged tokenizer imports.
 
-The A3 comparison receipt reports 6,658 gate-source rows, 3,697 exactly
-reproduced, and max absolute difference `1.1102230246251565e-16`. These
-counts cover the full gate-source roster, including the held-out
-proposal slots. The card requires the comparison on label-free train/dev
-rows under Python 3.11.12 and max absolute difference 0. Hold the
-environment decision for the coordinator's review and disposition of
-both the scope and the numerical result. Keep the final environment
-receipt binding open. Use the original P.4 venv for the A5 sidecar.
+The first A3 comparison reports max absolute difference
+`1.1102230246251565e-16` over the full 6,658-row gate-source roster,
+including held-out proposal features. No labels were reported read.
+Recheck `72b9a7a4` accepted the numerical criterion. The coordinator
+requires a new receipt on a train/dev-only projection for binding.
+Preserve the first receipt as a disclosed record. The successor must
+verify the frozen booster and calibration digests, show no row differs
+by more than 1e-12, and reproduce deterministically within D.3b.
+Use the original P.4 venv for the A5 sidecar.
 
 ### Draft author decision pending the corrected receipt
 
@@ -66,8 +66,11 @@ receipt binding open. Use the original P.4 venv for the A5 sidecar.
 > Accept the proposer port change from 8095 to 18087, the sidecar on
 > 18088, and A3 inference under Python 3.11.12 versus the fit under
 > 3.13.15. Require the reviewed environment and exact A3 reproduction
-> receipt in the note before the same-job smoke. Its accepted SHA-256
-> follows the coordinator’s disposition and the authorized checks.
+> train/dev receipt in the note before the same-job smoke.
+> Require the frozen booster `0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3`
+> and calibration `dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8`,
+> no row differing by more than 1e-12, and determinism within D.3b.
+> Bind the accepted successor receipt [SHA-256 pending Compute].
 
 ## GPU and CPU binding
 
@@ -109,6 +112,57 @@ service absent from the job or lease, any job PID on another card, or a
 live job process with a missing or different CUDA assignment is a STOP.
 CPU-only job processes can have no compute context. Preserve the failed
 scene and use the owning driver's STOP cleanup for its own processes.
+
+## Production entry
+
+The coordinator publishes the signed note as
+`docs/r1/authorizations/d3b_YYYYMMDD.md`. PLAN §10
+`R1-D3B-LAUNCH` binds that path, its SHA-256 and the exact code commit.
+`R1-D3B-ENV` binds the approved lock SHA-256. The signed launch note
+binds the installed campaign environment receipt SHA-256. The deployment carries the run ID, the
+frozen record and the roster pins. The note binds the deployment SHA-256.
+
+On the exact detached paper checkout, after acquiring the job leases
+and running the live reservation probe, start the A5 sidecar through
+the P.4 interpreter using `-B -m r1.c3.d3.learned`. Its flags are
+`--manifest`, `--record`, `--record-sha256`, `--artifacts`, `--base`,
+`--host-config`, `--lease` and `--gpu-uuid`. Pass the job-owned
+supervisor and service PIDs to the reviewed chunk entry, using the
+signed CPU binding and the existing 20 GiB user scope.
+
+```bash
+common=(--launch "$LAUNCH_JSON" --observed "$OBSERVED" --manifest "$MANIFEST" --out "$CHUNK_DIR"
+        --d3b-note "$D3B_NOTE" --d3b-deployment "$DEPLOYMENT" --d3b-roster "$ROSTER"
+        --d3b-record "$ARMS_FROZEN" --d3b-artifacts "$ARTIFACT_ROOT" --job-pid "$$" --proposer-pid "$SERVER_PID")
+# For A5 include:
+a5=(--d3b-base "$BASE_DIR" --d3b-host-config "$P4_HOST_CONFIG" --sidecar-pid "$SIDECAR_PID")
+scope=(systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0)
+"${gpu_guard[@]}" exec -- "${scope[@]}" taskset -c "$CPU_AFFINITY" \
+  "$CAMPAIGN_PYTHON" -B -m r1.c3.d3.campaign_chunk "${common[@]}" "${a5[@]}"
+```
+
+For A3 pass the common options with the proposer only. The driver
+holds both leases, applies the manifest scope and uses a fresh chunk
+path and the existing retry ledger. The stage entry checks the proposer
+binary and model, process-tree isolation, endpoint identity and A5
+health before each campaign and at the end. On `SidecarLost`, it seals
+the available chunk bytes and an interruption record. Exit 3 requires
+a captured end co-tenant sample. The job driver seals its own job-level
+loss receipt for the subsequent fresh attempt. Without that receipt
+the retry ledger refuses re-admission.
+
+The signed campaign environment receipt is a committed JSON object
+with schema `r1_d3b_campaign_environment/v1`. Its fields bind
+`lock_sha256`, `overlay_path`, `overlay_tree_sha256`,
+`a3_booster_sha256`, `a3_calibration_sha256`, `a3_train_dev_only`,
+`a3_deterministic` and `a3_max_abs_diff`. Use the rev 7 Ada shim
+hash method for the overlay bytes as well. The same-job smoke JSON
+authority receipt has schema `r1_d3b_same_job_smoke/v1`, status
+`PASS`, `cases_passed` 1–9, `arms_frozen_sha256`,
+`campaign_environment_receipt_sha256`, `paper_commit`, `harness_commit`
+and `manager_usage` with both positive token counts. The coordinator
+binds the installed environment and accepted real smoke receipts by
+path and SHA-256 in the signed note.
 
 ## Manager usage and frozen analysis
 

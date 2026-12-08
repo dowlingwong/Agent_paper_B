@@ -20,13 +20,16 @@ CUDA_ENTRY = b"CUDA_VISIBLE_DEVICES="
 
 def check_cpu_binding(route, *, lease_fd=8):
     """Verify the manifest's leased 16-CPU set before exec or inspection."""
+    if not isinstance(route, dict):
+        raise LaunchStop("D.3b requires a manifest route")
     spec = route.get("cpu_affinity")
     lease = route.get("cpu_lease_path")
     match = re.fullmatch(r"(\d+)-(\d+)", spec) if isinstance(spec, str) else None
     if not match or not isinstance(lease, str) or Path(lease).name != f"cpus-{spec}.lock":
         raise LaunchStop("D.3b requires a CPU range and its matching lease path")
     start, end = map(int, match.groups())
-    if end - start != 15 or os.sched_getaffinity(0) != set(range(start, end + 1)):
+    affinity = getattr(os, "sched_getaffinity", None)
+    if end - start != 15 or affinity is None or affinity(0) != set(range(start, end + 1)):
         raise LaunchStop("D.3b taskset must match the manifest's contiguous 16-CPU set")
     if any(key in os.environ for key in THREAD_VARS):
         raise LaunchStop("D.3b requires the D.3a thread environment without thread-count overrides")
@@ -100,6 +103,19 @@ def check_process_environments(pids, uuid, *, required_pids, proc=Path("/proc"))
             raise LaunchStop(f"D.3b job PID {pid} lacks the exact leased CUDA environment")
 
 
+def check_job(probe, uuid, root, required_pids, *, include_pid=None):
+    table = subprocess.run(["ps", "-eo", "pid=,ppid="], check=True, capture_output=True, text=True)
+    own = job_pids(table.stdout, root)
+    if include_pid is not None and include_pid not in own:
+        raise LaunchStop("the campaign process is outside its D.3b job tree")
+    pids = check_gpu_processes(probe.compute_apps(), own, uuid, required_pids)
+    required = {root, *pids}
+    if include_pid is not None:
+        required.add(include_pid)
+    check_process_environments(own, uuid, required_pids=required, proc=Path(probe.proc_root))
+    return pids
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -123,10 +139,7 @@ def main(argv=None):
                 parser.error("exec requires a command")
             os.execvpe(command[0], command, environment)
 
-        table = subprocess.run(["ps", "-eo", "pid=,ppid="], check=True, capture_output=True, text=True)
-        own = job_pids(table.stdout, args.job_pid)
-        pids = check_gpu_processes(probe.compute_apps(), own, args.gpu_uuid, args.gpu_pid)
-        check_process_environments(own, args.gpu_uuid, required_pids={args.job_pid, *pids})
+        pids = check_job(probe, args.gpu_uuid, args.job_pid, args.gpu_pid)
         print(json.dumps({"gpu_uuid": args.gpu_uuid, "gpu_pids": pids, "cpu_affinity": cpu_affinity,
                           "status": "pass"}, sort_keys=True))
     except (EndpointStop, LaunchStop, KeyError, TypeError, OSError, ValueError, subprocess.SubprocessError) as exc:

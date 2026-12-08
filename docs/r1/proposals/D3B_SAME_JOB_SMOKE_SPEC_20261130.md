@@ -51,7 +51,9 @@ A6 requires the corresponding checks if admitted.
    module origins in each environment. In the campaign environment
    verify imports of `transformers`, `tokenizers` and `huggingface_hub`
    at the recorded SFT serializer versions. Verify that all six staged
-   tokenizer snapshots load offline. Import LightGBM in the campaign
+   tokenizer snapshots load offline. Record one token count for each
+   tokenizer on the synthetic prompt. Verify its serialized prompt
+   bytes match P.4's serialization on the same fixture. Import LightGBM in the campaign
    environment and check its version and compatibility against the
    selected A3 artifact's recorded training environment. If a check
    fails, report the blocker and hold smoke dispatch. A changed campaign
@@ -99,6 +101,7 @@ A6 requires the corresponding checks if admitted.
    and after the final clean forecast. Require HTTP 200, status `ok`, and
    exact equality to the preflight's expected digest. Capture the HTTP
    status, digest, timestamp, PID and job and lease identity for both.
+   Record the live sidecar's `torch.get_num_threads()`.
 5. On the job's actual proposer route, make one charged manager call
    using a synthetic input. Verify the pinned harness emits its
    corresponding `llm_call` event with positive integer `prompt_tokens`
