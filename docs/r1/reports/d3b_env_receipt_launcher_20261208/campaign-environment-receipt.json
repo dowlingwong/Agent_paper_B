@@ -18,11 +18,17 @@
   "a3_calibration_sha256": "dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8",
   "a3_deterministic": true,
   "a3_deterministic_code_commit": "64e45a3ed51bc56338b3c0f86c5d6e09a9b1bdda",
+  "a3_deterministic_default_threads": {
+    "equal_to_pinned_runs": true,
+    "run_1_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
+    "run_2_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
+    "runs_identical": true
+  },
   "a3_deterministic_environment": "installed overlay /data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208 after the audit shim; campaign interpreter 3.11.12",
   "a3_deterministic_run_1_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
   "a3_deterministic_run_2_sha256": "9321457ef64632e7d0eb02befdd60bab846bf14d020fedcd88f74b9d7a63624a",
   "a3_deterministic_runs_identical": true,
-  "a3_deterministic_scope": "label-free train/dev rows only (3,355 targets); feature tables loaded in full as in the A3 fit; no labels read",
+  "a3_deterministic_scope": "scored train/dev only; the feature tables were loaded in full, as in the A3 fit; no labels read",
   "a3_max_abs_diff": 1.1102230246251565e-16,
   "a3_predictions_sha256": "ba72b524af72835f7c1014b35c8ab0101959717ae59d24c2a1857b000258e14b",
   "a3_reproduction_receipt_sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc",
@@ -31,11 +37,20 @@
     "a3_m6_receipt_sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc",
     "env_record_branch_tip": "6e0c14ecebe1db93a9b1c85d6319460893a64ba7",
     "install_binding_sha256": "bb3fb31e076c6aad38347586ef2f477da85b5e5d322d40bc1afad205cea2de68",
-    "install_env_receipt_sha256": "0c3a63e1d2a0c2e6a22195fa2c8c23e6bba5f959428988a31625168676b370a4"
+    "install_env_receipt_sha256": "0c3a63e1d2a0c2e6a22195fa2c8c23e6bba5f959428988a31625168676b370a4",
+    "install_evidence_sha256": "8a668ad016246923cde59d5a409ea3c96d725dda464b71c3ec6e5e12bc45abf6"
   },
   "executable": "/data1/zli538/paperb_d3a_20261129/venv/bin/python",
   "executable_sha256": "89b2f5166fb529c259aedd43e5f718c60e35d58e630cb40ae6accb48fc4f961a",
   "host": "ucrtasl",
+  "install_evidence": {
+    "a3_reproduction_receipt_sha256": "7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc",
+    "audit_shim_tree_sha256": "b69a44d009d204c44f6c066b630c11a7e7ec96364f421d236fd7be76ec6c0804",
+    "campaign_venv_freeze_sha256": "4dea727f9797d727a09f59cec07f199a0c2324afad9c25de76a0a8871c9930f6",
+    "overlay_path": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+    "requirements_lock_sha256": "d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06",
+    "sha256": "8a668ad016246923cde59d5a409ea3c96d725dda464b71c3ec6e5e12bc45abf6"
+  },
   "lock_sha256": "d0c167878bebf28b80979f18657f1c6d5ebdec22c944a4cc08560f137fc1ba06",
   "modules": {
     "filelock": {

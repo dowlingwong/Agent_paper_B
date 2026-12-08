@@ -78,6 +78,25 @@ echo "RUN1_SHA=$h1"
 echo "RUN2_SHA=$h2"
 ck "$h1" "$h2" deterministic_outputs
 
+# Supporting pair under default thread counts (the campaign default): same
+# script, same installed overlay, no OMP/OPENBLAS/MKL/NUMEXPR pinning.  It must
+# equal the pinned pair; this rules out thread pinning as the reason the pair
+# matched.
+for i in 1 2; do
+  ( unset OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS NUMEXPR_NUM_THREADS
+    "$PY" -B "$SCRIPT" > "$RUN/a3-traindev-defaultthreads-run-$i.json" \
+      2> "$RUN/a3-traindev-defaultthreads-run-$i.err" )
+  rc=$?
+  echo "DEFAULT_RUN${i}_RC=$rc"
+  ck "$rc" "0" "default_run${i}_rc"
+done
+d1=$(sha256sum "$RUN/a3-traindev-defaultthreads-run-1.json" | cut -d' ' -f1)
+d2=$(sha256sum "$RUN/a3-traindev-defaultthreads-run-2.json" | cut -d' ' -f1)
+echo "DEFAULT_RUN1_SHA=$d1"
+echo "DEFAULT_RUN2_SHA=$d2"
+ck "$d1" "$d2" default_threads_identical
+ck "$d1" "$h1" default_threads_equal_to_pinned
+
 if [[ -f "$W/A3_ENGINEERING_RECORD.md" ]]; then
   sha256sum "$W/A3_ENGINEERING_RECORD.md" > "$RUN/engineering-record-after.sha256"
   ck "$(cut -d' ' -f1 "$RUN/engineering-record-before.sha256")" \

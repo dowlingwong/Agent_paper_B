@@ -1,15 +1,41 @@
 {
   "environment_clause": "PASS",
   "error": null,
+  "fields_not_read_by_verify_receipts": [
+    "overlay_path",
+    "overlay_tree_sha256"
+  ],
+  "launcher_file": "/data1/zli538/paperb_d3b_env_receipt_20261208/code-483a6f42/r1/c3/d3/d3b_launch.py",
+  "launcher_sha256": "0b864cf0332aad4a88b2b4e683c42e58874bc45c21fdca2c421681208ac04bd4",
+  "launcher_sha256_expected": "0b864cf0332aad4a88b2b4e683c42e58874bc45c21fdca2c421681208ac04bd4",
+  "launcher_sha256_matches_main": true,
   "negative_controls": {
     "a3_max_abs_diff_too_large": "STOP",
     "a3_train_dev_only_false": "STOP",
     "missing_a3_deterministic": "STOP",
+    "wrong_a3_booster": "STOP",
+    "wrong_a3_calibration": "STOP",
     "wrong_a3_reproduction_receipt": "STOP",
-    "wrong_lock_sha256": "STOP"
+    "wrong_lock_sha256": "STOP",
+    "wrong_schema": "STOP"
   },
   "negative_controls_all_stop": true,
   "ok": true,
+  "overlay_path": "/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208",
+  "overlay_path_matches_install_evidence": true,
+  "overlay_tree_matches_pins_txt": true,
+  "overlay_tree_matches_receipt": true,
+  "overlay_tree_sha256_recomputed": "daece9a84e2eda0d96596e69bb9005c6824ba446861a8f9b45d7a94c69eb1528",
   "receipt": "/data1/zli538/paperb_d3b_env_receipt_20261208/run-20261208a/env-receipt-launcher.json",
-  "synthetic_smoke_disclosure": "smoke clause satisfied by a synthetic object only to reach the environment clause; the real nine-case same-job smoke has not run"
+  "synthetic_smoke_disclosure": "smoke clause satisfied by a synthetic object only to reach the environment clause; the real nine-case same-job smoke has not run",
+  "verify_receipts_fields_read": [
+    "schema",
+    "lock_sha256",
+    "a3_reproduction_receipt_sha256",
+    "a3_booster_sha256",
+    "a3_calibration_sha256",
+    "a3_train_dev_only",
+    "a3_deterministic",
+    "a3_max_abs_diff"
+  ]
 }
