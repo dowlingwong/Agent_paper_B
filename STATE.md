@@ -731,3 +731,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:25:** AUTHOR re-signed A5 predict-only -b → PLAN §10 '8 December 2026 (b)' on main `44880c72` (D8 OK; row fullmatch verified; note 2a7de336). Compute dispatched to launch -b.
 
 **14:40:** merged D.3b installed-receipt binding + torch-free A5 regression + two Claude reviews → main `04de8763` (suite base vs merge same failure IDs). A5 -b production running on Ada.
+
+**14:30:** A5 -b running on Ada since 13:19Z (authorize PASS: note 2a7de336, code eba246c2, published_main 04de8763; 13 arms over cards 0–3; no STOP). deepthought available for D.3b terminal audits.
