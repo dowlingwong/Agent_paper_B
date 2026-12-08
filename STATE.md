@@ -809,3 +809,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:40:** attempt-03 wrapper recheck ACCEPTED WITH PRE-LAUNCH CONDITIONS (W1–W3/W5 correct; W2 real worker PASS but not in the exact env -i/taskset/CUDA envelope; W4 ledgers not wired). Coordinator confirmed chunk 02 = §3.1. Carded C2 (retry-ledger option, reviewed), C3 (real worker check for all 7 nodes in the exact envelope), C4 (env -i service + preflight-only pass), C5 (host wrapper hashes), and a per-chunk zero-success halt rule. C1 = author's chunk-01 decision (pending).
 
 **01:00:** Compute delivered C2–C5 evidence (06b350e8) → quick Claude check routed. Only C1 (author's chunk-01 decision) should remain after it.
+
+**01:45:** C2–C5 closed (ACCEPTED @ 06b350e8): retry-ledger option fail-closed, 7/7 real workers success in the exact envelope, env -i service + preflight-only PASS, host wrapper d5120c4e. Launch command carded, gated on C1 (author's chunk-01 decision).
