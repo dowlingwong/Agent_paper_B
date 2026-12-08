@@ -36,15 +36,24 @@ for: coordinator
 
 ## Tests and review
 
-The static manifest checked 40/40 bytes from both the published checkout and
+All 40 manifest entries matched byte for byte in the published checkout and
 an isolated artifact root. The 13 selected checkpoint/temperature pairs
 matched their one-run P.4 pins, the A3 and A5 code commits were published
 ancestors, the committed split and G.1b pins verified, and both constants
 files checked. The A1/A2 vectors on all seven paired nodes matched the
-frozen D.3 constants bit for bit. Shell syntax and Git whitespace checks
-passed. The two authority refusals were reproduced with the published arms
-checker. A desk-suite base/branch comparison was started with the pinned
-harness after discarding an initial invocation that lacked the harness.
+frozen D.3 constants bit for bit. The published sweep-1 and sweep-2 train/dev receipt hashes and their input
+and output digests also matched the draft. Shell syntax, wrapper argument
+and refusal fixtures, and Git whitespace checks passed. The two authority refusals were reproduced with the published arms
+checker.
+
+The full suite ran serially on the published base and the exact delivery
+with `python -m pytest -q -p no:cacheprovider -rfE r1/tests`, Python 3.12.8
+with torch, LightGBM off the path, harness
+`9bb416805175149eb87b71f28d77530572aa4bce`, and fresh temporary roots.
+Both runs recorded **5,302 passed, 153 failed, 6 errors, 152 skipped**.
+All **159** failure/error IDs matched (SHA-256
+`86da267c0c15b5f693f271ea1b56ad107793b52c57902923aa5eae30da14be5f`).
+The initial collection attempt without an explicit harness root was discarded.
 
 **Independent review verdict: pending.** Please route a tier-E review of
 the exact delivery tip, especially the amendment and A4 STOPs, the roster
@@ -73,3 +82,25 @@ signature. It also checks `R1-D3B-ENV` and the installed-overlay receipt.
 The official nine-case D.3b smoke waits for the reviewed freeze. Proposed
 run IDs are `trackp-p4-p2-a5-predict-20261208-a` and
 `d3b-prod-20261208-a`.
+
+## End-of-round queue and jobs
+
+The post-delivery fetch found no other ready Local card at queue
+`1ac0bdf5261e674db4e5eb0828fb6ee1ad28d50d`. The current Compute snapshot
+is report 94 at `c5cb45262368d8e298d619decd74cacb3d2842d7`. The journal
+records zero active Paper B jobs and zero unsubmitted intents. The last
+completed run was `d3b-a5-four-arm-20261208a` (pane PID 192764). Ada cards
+0–3, TASL-2, TASL-7 and deepthought CPUs were idle for the project. Ada
+cards 4–7 and deepthought2 L40S 1 had other users' jobs. HTCondor Paper A
+`760317.0` was running and `760193.0` was held.
+
+The accepted Houseprice CPU-set procedure and its existing Compute handoff
+are closed. The three-attempt run
+`tasl2-cpuset-mlgym_houseprice-20261128` passed. Gemma attempt
+`gemma-context-retry2-20261208c` stays stopped with three completed pairs;
+the author deferred any attempt 3 until after D.3b results. Compute owns
+the pending exact archive recoveries already reported for A5 and D.3b.
+The next Local round checks the independent review, A§13 and A4, the two
+author signatures, and any newly dispatched work.
+
+[Compute report 94](https://github.com/dowlingwong/Agent_paper_B/blob/c5cb45262368d8e298d619decd74cacb3d2842d7/reports/20261208-94-round.md)
