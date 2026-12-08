@@ -83,3 +83,9 @@ D4 (start order) → see the agents row. **G.5 signed** ("签 G.5：S1–S14 按
 No author decisions open.
 
 Host owner items (not decisions): TASL-7 NVML fixed — rebooted 7 Dec ~09:45 CET, kernel module and userspace both 580.196.07, nvidia-smi works. Ada root `/` at 98 % (35 G free of 1.8 T; shared system disk; our account zli538 uses 58 G in /home, mostly miniconda3 33 G and .cache 8 G; our data are on /data1, 406 G).
+
+### Gemma context pilot after the attempt-2 STOP (8 Dec; low priority, not on the D.3b path)
+Attempt 2 stopped at `corrected/33210104` after 6/16 cells (3/8 pairs), no paired result. Cause: the coordinator-dispatched D.3b rehearsal
+started llama-server without GPU pinning and touched the Gemma worker card. The PROTOCOL's single infrastructure retry is used.
+- Recommended — Proposed reply (NOT yet given by the author): `Gemma 试点：先收尾，记为未完成，D.3b 之后再议`
+- Alternative — Proposed reply (NOT yet given by the author): `Gemma 试点：批准第 3 次尝试，等 D.3b 启动后在空闲卡上重跑，GPU 隔离检查必须先过`
