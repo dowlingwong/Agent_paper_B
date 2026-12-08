@@ -1,0 +1,25 @@
+report: 20261208-87
+time_utc: 2026-12-08T04:45Z
+base_main: 18af12b7883d55715985f4beed33b15e8f8c2cef
+queue: 685a13030a0d577a6ad60b9d40ebaf1ff27b03da
+report_parent: 68a4845eff16f748185efc8520b73c4998122613
+delivery_branch_l0: compute-20261208-01-a5-l0 e9fb18a234a4b2d4813d89de5d15882e53ca8307
+delivery_branch_env: compute-20261208-01-d3b-env-lock 1de0ac594c68975256b28a2ef363c848b62f6b79
+l0_record_sha256: c4fbdf553d11b7a4534f04c49e67d66703726f13d85930b111cf6c6882b4c430
+l0_json_sha256: 43c2daf4ac1e8db609ee08dbf24681a1ea0c049cfbfb563e44ebc1d295d40b71
+l0_script_sha256: db07ce1d899ebad2a8bbb9646a99c1cfbef6af63d30eae2e241867162b702b3b
+env_record_sha256: 4eb808ac1fc02d96169d46b7b173f099e3277a5baade54db903e80e64b47dea3
+env_traindev_receipt_sha256: 7a97751e2c82c61e177e20b764cb79f302b31350fb1595d734e46bcfe192b3dc
+env_traindev_script_sha256: ceb28bde108697f97eb9a1fce9e9922d9f6743f607c4439bc734d7859d7decd6
+l0_exact_rows: state A 0/371; state B 3/371 (368,369,370)
+l0_full_batch_max_abs_logit: 0.14102935791015625
+l0_final_batch_max: A 0.044388771057128906; B 0.0
+m6_targets: 3355 (train 2249 + dev 1106)
+m6_exact_rows: 1839
+m6_max_abs_diff: 1.1102230246251565e-16
+m6_rows_over_1e-12: 0
+host_ada: all 8 cards 5 MiB, 0%, no compute apps
+host_tasl2: 353 MiB, 0%, load 0.18
+host_tasl7: 45 MiB, 0%, load 0.00
+host_deepthought: load 1.08, 465 GiB available, /work 786G free, /ceph 335T free
+htcondor: Paper A 760315.0 running on TOpAS c03-001-175; 760193.0 held; no startable batch GPU
