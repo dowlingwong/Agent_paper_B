@@ -707,3 +707,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **09:40:** A4 analysis merged (main). A4 decision item to the author (B staged freeze recommended; C cut; A produce first +2–4 d). Pending author: A5 predict-only, R1-D3B-ENV, A4.
 
 **10:00:** Local filled the post-freeze amendment A§13 (units 1–2; 9855bc9b) → Claude review routed. Pending author: A5 predict-only, R1-D3B-ENV, A4.
+
+**10:30:** merged A§13 fill + review → main. Remaining before the freeze: author A5 predict-only signature + run; author A4 decision; then render record (frozen:true publication), host check, independent check, freeze line.
