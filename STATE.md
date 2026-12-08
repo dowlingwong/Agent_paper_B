@@ -669,3 +669,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **05:40:** D.3b stage-b launch code review ACCEPTED WITH MINORS @ ee04e1b9 (authority gate exact; design unchanged; A3/A5 pairing with D.3a via A2 controller settings; env/CPU/GPU checks; positive-token STOP; SidecarLost sealing). Minors m1–m5 carded (bind m6 receipt 7a97751e; receipt schema; sidecar P.4 interpreter pin; wording). After m1/m2 the R1-D3B-ENV line goes to the author.
 
 **05:30:** Local delivered L1/L2 fix (00de608a) and stage-b minors (5c5ef7e8; suite matched per Local); Compute m1 wording + P.4 import + GitHub reachability PASS (35e17bcf). Rechecks routed to the two Claude reviewers.
+
+**05:50:** L1/L2 recheck ACCEPTED WITH MINORS @ 00de608a → Compute admitted: discover-only → L1 → L2 (card 0, dev only). Restarting Compute for an immediate round.
