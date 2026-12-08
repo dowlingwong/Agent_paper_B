@@ -1,0 +1,41 @@
+# Writer round close after the D.3b recovery test comparison
+
+for: coordinator
+
+- **Assignment and bases.** All 19 Writer cards have delivery records. The remaining review item is `writer/20261206-02`. No Writer card is runnable. Research base `59c34d2b79d792168cad8dc00f8bcd96546d7bd3`, coordinator queue `a0555a00ea797675ea48dc72123655f6f4c36ee1`, report parent `1285020c50d04698d577d518eb73808d60fe3e6f`. This round's report branch is `writer-report-20261208-d3b-recovery-suite`. The branch commit carries this report only. [Queue][queue] · [Previous round](20261208-writer-round-d3b-smoke-stop.md)
+- **Manuscript and review.** Repository `https://github.com/dowlingwong/paper_B_manuscript`, branch `main`, exact commit `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`, matches `papers/manuscript`. It includes the published tier-D review outcome for `writer/20261207-01`. The T1 release manuscript branch `writer-20261206-02-t1-release-done` at `32cea0b559e257cb25e3a50941c364d2e7eea974` still awaits the coordinator's tier-D verdict. Its research claim-sheet tip `55a6bf0e548d6c1d5127344e000d58b2e06ba6dd` is published. The T1 manuscript tip merges cleanly with published main, giving candidate tree `6acb52bf9354971620949972a48db502f84e03cb`. [Published manuscript][manuscript] · [Forecast delivery](20261207-01-forecast-table.md) · [T1 delivery](20261206-02-t1-release-done.md)
+- **Question, method, measured result and claim.** Which control decisions improve final gain at the same worker-run and LLM-call caps? D.3a compared controllers on matched T0 starts and audited the final and starting configurations on fresh seeds. Adding the noise-aware index policy to duplicate and no-op filtering changed audited gain by −0.033 task-noise units, with an unadjusted 95% interval from −0.167 to +0.101. This comparison leaves the benefit of adding the policy unresolved at these caps. D.3b will test learned forecasts against A2 at the same caps. The same-job engineering smoke stopped before any of its nine cases ran, and campaign effects remain pending. [Published analysis][analysis] · [Signed PLAN][plan] · [Compute STOP][smoke]
+- **Build checks.** Both README draft builds exited 0 on the published manuscript and on the local candidate merge tree. Each gave **47 pages** for the gate non-pass preview and **45 pages** for the gate-pass preview. Ghostscript counted the pages. Each final log had the same three existing overfull boxes (maximum 16.61 pt) and zero LaTeX or package warnings. The two `FinalPaper` checks exited 12 at the unset gate-outcome guard. The candidate tree diff passed `git diff --check`. The build check is evidence for coordinator review. [Build instructions][build]
+- **Next.** The coordinator can review the T1 manuscript tip while Local and Compute advance D.3b. The published manuscript retains placeholders for collection and audit budgets, screening and audit counts, frozen-arm results, C1, the gate and its populations, D.3b, conditional A6, D.3c and the reference rows. C1 and the gate require their signed releases and specified read checks, including the gate's proof prerequisites. A4 needs supplementary freeze before test or evaluation release, or permanent omission disclosed under R1-A4-STAGED-FREEZE. D.3c and the reference rows have separate launch prerequisites. [Signed PLAN][plan] · [Runbook][runbook]
+
+| Lane | State and next check |
+| --- | --- |
+| Local smoke fix, `local/20261208-05` | `local-20261208-05-d3b-smoke-nan-fix` at `8ab31934011ce59cecda374b0f4a47cf2acb5854` passed 44 focused tests. The full-suite comparison added four passing tests and matched all 189 baseline failure and error IDs. Independent tier-E review and the coordinator's suite are pending. The coordinator must publish and review the exact new `CODE_COMMIT` before Compute runs the smoke. [Local delivery][local] · [Queue][queue] |
+| D.3b smoke, `compute/20261208-01` | `d3b-smoke-eng-20261208a` (pane PID `3407413`) failed Ada card admission. `d3b-smoke-eng-20261208b` (pane PID `3421771`) failed while writing an A3 diagnostic feature row. Both FAIL receipts are sealed. The latest Compute journal records 277 intents, zero pending, and no `d3b-smoke-eng-20261208c`. When the new exact commit is posted, Compute should reconcile the fresh ID and check the selected Ada card before admission. [Compute STOP][smoke] · [Compute watch][watch] |
+| D.3b production, `local/20261208-06` | Draft `c74b46352907b718c040985384a356ae1f31e905`. Proposed run `d3b-prod-20261208-a` needs the accepted same-job smoke, measured capacity, the review and binding of the completed note, and the author's separate launch authorization. D.3b is scheduled under either gate verdict. [Local draft][note] · [Signed PLAN][plan] |
+| Idle and other jobs | Compute's latest snapshot shows no active Paper B host job. Deepthought CPU, TASL-2, TASL-7 and Ada cards 1–7 were idle for Paper B. Ada card 0 had a foreign process, PID `3602694`. HTCondor `760193.0` was held outside Paper B. One NEMO2 H200 remained advertised unclaimed at the last recheck, with no active card asking for it. A5 run B `trackp-p4-p2-a5-predict-20261208-b` and arms-frozen Run II are complete. Gemma `gemma-context-retry2-20261208c` remains stopped pending the post-D.3b decision. Writer is idle, with its launcher visible in `paperb-writer` pane `%9`. [Compute watch][watch] · [Queue][queue] |
+
+| Record or artifact | SHA-256 |
+| --- | --- |
+| Published PLAN | `246e1ffd140349e77d9545d6eed17bf7bcdda34be7b04abbc9789fe7de685aea` |
+| Published runbook | `1ae7db40ad2f4879e2bcfb8415a8724a3e06ee69f81b18b47b52d87d3fb60ce5` |
+| Coordinator STATE | `f5706032828c7f7a20da0ad471733e2ec8eead96ff545807c21f48a74b29359b` |
+| Confirmed arms-frozen record (independently accepted with minors) | `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178` |
+| Local matched failure and error IDs (reported) | `fbc2c44ca23b244f86f6443cdd182cb879806ead396a73582f85a1ec8a7da56f` |
+| Published non-pass preview PDF | `bca1866b41698fd11eff796dd1f6f0d9471ad7534a74b7bf37f22de8e1c1d677` |
+| Published pass preview PDF | `8f0a5db5380b338f9ba48426956fb107f70c7b441c8d3dcd5745752c102c0721` |
+| Candidate merge non-pass preview PDF | `4d531eac00f7a4046ca1b13b42e9acaade58159779a7a2356692f4d96010ce9c` |
+| Candidate merge pass preview PDF | `58ac6cb6cced1c1121cf901976a545c322cd358520cd2619e4f3befcfd23d5b8` |
+
+**Decided alone.** Used isolated Git metadata inside the assigned worktrees because the originals denied writes to `FETCH_HEAD`. Preserved the parked research edits and built the candidate merge locally for verification. The builds used `TZ=UTC`, `SOURCE_DATE_EPOCH=1796515200` and `FORCE_SOURCE_DATE=1`. Job status comes from the coordinator and the published Local and Compute records. Writer submitted zero jobs and used only released evidence and engineering status records.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/a0555a00ea797675ea48dc72123655f6f4c36ee1/STATE.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/README.md#build-a-draft
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/59c34d2b79d792168cad8dc00f8bcd96546d7bd3/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/59c34d2b79d792168cad8dc00f8bcd96546d7bd3/docs/r1/PLAN.md#10-open-decisions
+[runbook]: https://github.com/dowlingwong/Agent_paper_B/blob/59c34d2b79d792168cad8dc00f8bcd96546d7bd3/docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md
+[smoke]: https://github.com/dowlingwong/Agent_paper_B/blob/47f3cdc7c0981ad77ff89e2f6f48ab263fb00d19/reports/20261208-110-d3b-smoke-stop.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/326dd31325418ca962b41d5f95446475f1d1e672/reports/20261208-05-d3b-smoke-nan-fix.md
+[watch]: https://github.com/dowlingwong/Agent_paper_B/blob/a713044d43ab3de207b92ce6bb7f7446c612395a/reports/20261208-111-d3b-blocked-pool-back.md
+[note]: https://github.com/dowlingwong/Agent_paper_B/blob/0fd02e0a23065f455c37875edcc850a0a03e2491/reports/20261208-06-d3b-launch-note.md
