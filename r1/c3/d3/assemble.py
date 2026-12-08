@@ -148,6 +148,7 @@ def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path], *, a6_entered: boo
                            "used fallback (more than 1%)")
     if require_manager_usage:
         verdict["sidecar_reported_compute_seconds"] = math.fsum(sidecar_compute_seconds)
+        verdict["sidecar_compute_measurements"] = len(sidecar_compute_seconds)
     return verdict
 
 
