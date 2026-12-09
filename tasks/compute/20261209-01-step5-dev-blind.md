@@ -45,3 +45,15 @@ Also: smoke marker — refuse when an orphaned pending marker exists for a diffe
 "per-task cells" in the nested-comparisons paragraph and qualify the lead sentence (cross-comparison per-task residual accepted as
 disclosed); update `OFFLINE_PREPARATION.md` (true counts 45 Step5 / 71 focused; post-fix full suite; remove "no remaining blocking").
 Then re-review; the reviewed SHA becomes PYTHONPATH for the paid run.
+
+## Recheck 3 (9 Dec 07:40; `review-20261209-step5-recheck3-claude` @ 8de2a994: CHANGES REQUIRED (narrow) @ 5d7e7c10)
+Within-comparison suppression verified. **R1 still open across comparisons:** on shared rows `U(step5,mean) = U(step5,kev) + U(kev,mean)`,
+so a fully suppressed comparison is recoverable from the other two (probe p9). Coordinator decision (no §6 weakening):
+1. one decision-suppression flag **per scope**: if any comparison in `full_181` (incl. the reference) would hide its decision values, hide
+   the decision values of **all** comparisons in that scope; same for `qwen4_124`;
+2. add p9 as a test;
+3. **end the whack-a-mole with a general guard + test:** before writing the public summary, express every published decision/RPS value as
+   a linear combination of per-row quantities and check (rank/least-squares) that no single row's value — and no hidden cell with < 5 rows —
+   lies in the span of the published values (excluding only the disclosed per-task cross-comparison residual); refuse to publish otherwise.
+   If that is impractical, publish decision values only at pooled level per scope with no task/direction breakdown and say so in §6.
+Also qualify the §6 lead sentence and cite a full suite at the final tip. Then recheck 4.

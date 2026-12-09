@@ -837,3 +837,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **06:40:** Compute pane died at 04:36 (20-min CLI limit; it was sleeping on a Step5 full-suite poll) → relaunched; card note: run long jobs detached, check next round. D.3b runs on Ada tmux, unaffected (chunk 03 in progress).
 
 **07:10:** Step5 joint-partition fix delivered (5d7e7c10) → recheck 3 routed. D.3b chunk 03 A3/openml_breast_w in progress (Compute report 128).
+
+**07:40:** Step5 recheck 3: within-comparison fix holds; cross-comparison additivity still recovers a suppressed row (p9). Carded per-scope suppression + p9 + a general linear-span publication guard (or pooled-only decision values). Paid run still gated.
