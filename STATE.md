@@ -817,3 +817,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:50 — AUTHOR REQUEST:** coordinator re-review of the latest PR heads (Agent_paper_B #1 @ 095c9cf1; manuscript #1 @ 6fca5ee5), using Writer's recheck 8b7d9dd2 as handoff; check the signed unit 5 omission path and the latest superseding D.3b classification; record verdict + remaining changes per PR on the coordinator queue (reviews/20261209-author-prs-coordinator-rereview.md); review only, PRs and heads untouched. Independent Claude re-review routed.
 
 **02:25:** coordinator re-review of the author PRs recorded at `reviews/20261209-author-prs-coordinator-rereview.md` on coord/coordinator: Agent_paper_B #1 @ 095c9cf1 ACCEPTED WITH MINORS (D.3b status refresh — HOLD, chunk 01 invalid, classification pending; conditional unit 5 wording per A§12 item 22); manuscript #1 @ 6fca5ee5 ACCEPTED. Both PRs left open.
+
+**02:45:** AUTHOR classified attempt-02 chunk 01 as §3.1 → PLAN §10 '9 December 2026 (a)' R1-D3B-CHUNK01-INFRA on main `d2ec5175c` (D8 OK). Compute authorized to launch attempt 03 from chunk 01 (reviewed wrapper d5120c4e; per-chunk worker-success halt rule).

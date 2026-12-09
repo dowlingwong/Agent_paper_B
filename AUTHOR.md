@@ -179,3 +179,4 @@ classes, or pooled worker failures above 18.53 %, is a STOP. Wrapper fixes W1–
 worker run before launch).
 - Recommended — Proposed reply (NOT yet given by the author): `D.3b chunk 01：按 rev 7 §3.1 认定为主机环境故障（PATH 未设），整块作废不计入任何表格，修好启动脚本并复核、真实 worker 验证通过后从 chunk 01 用新 attempt 重跑`
 - Alternative — Proposed reply (NOT yet given by the author): `D.3b chunk 01：按 rev 7 §10 认定为 STOP，D.3b 停止，等我另行决定`
+- **Closed 9 Dec 02:45** — author: "D.3b chunk 01：按 rev 7 §3.1 认定为主机环境故障（PATH 未设），整块作废不计入任何表格，修好启动脚本并复核、真实 worker 验证通过后从 chunk 01 用新 attempt 重跑" → R1-D3B-CHUNK01-INFRA, main d2ec5175.
