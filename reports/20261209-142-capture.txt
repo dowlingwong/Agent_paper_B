@@ -1,0 +1,150 @@
+# Capture — Compute 20261209-142
+
+Times UTC unless stated. All host commands read-only; no submission.
+
+## Git
+
+```
+origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
+origin/coord/coordinator    40a427e96  coord: shared-card admission authorized; attempt-05 prep carded
+origin/coord/compute        e1724e846  compute 141
+branch compute-20261209-d3b-shared-admission  fcba3c9ae8301fdd302d7310c2f96d31cbb2dd8f
+branch base (a04 prep)      9999c30702d08c6877d228afcb76e13e287ae526
+```
+
+## Deliverable record hashes
+
+```
+c56dbf4a9c2a7173ff4aec10b38d99a2aa8f1c9053207e695f1f97bde141ef69  docs/r1/reports/d3b_attempt05_prep_20261209/SHA256SUMS
+384f14ca20963c11fb548241fb440b3a2a2f0e245916d250f5de92a8c5308839  start_supervisor.sh
+c486f28483d9978ec9236a33e33e7c56fc7c654c14d32973bee12da838589cfa  run_d3b_prod_20261208a.sh
+a065e22f494d9498c4dfde7724a1528d551785193700066d16f1fb6593fa5b3c  expected_seals.json
+05af1e7ebc77383f0b04e505eee57cac74c84f49e57451c2a7ea44b59b3b48a8  README.md
+```
+
+`sha256sum -c --strict SHA256SUMS` rc 0 (60 files).
+
+## Accepted bases
+
+```
+f8f732811f013898a3c5347dc6bf93471fcb669bdfa1b26fc38b715e8a1ec0a8  a04 start_supervisor.sh
+f683133323e208363bb3aac635c09ba156a23edc6ab7099f9b6484205bbbb3ff  a04 host D2 wrapper
+e27ad07ef7a75419b5e8dd0d892938de98155ebcd64f5594a842bae63b98611c  a04 expected_seals.json
+```
+
+## Local checks (12:28Z)
+
+```
+bash -n start_supervisor.sh                 OK
+bash -n run_d3b_prod_20261208a.sh           OK
+python3 -m json.tool expected_seals.json    OK
+bash -n captures/stub-nvidia-smi.sh         OK
+bash captures/card_helpers_test.sh          RESULT PASS (12/12)
+git diff --check                            clean
+```
+
+Launcher stub dry runs:
+
+```
+A-empty         scenario=A mode=auto   rc=0    selected card 2 mode=empty
+B-shared        scenario=B mode=auto   rc=0    selected card 0 mode=shared free=45769 MiB
+C-wait          scenario=C mode=auto   rc=124  no_admissible_card, wait loop
+D-pinned-shared scenario=D mode=pinned rc=0    selected card 0 mode=shared
+E-pinned-busy   scenario=C mode=pinned rc=79   STOP, free=24140 MiB < 34816
+```
+
+## Real-Ada launcher prepare-only (12:26Z, tmux `d3b-a05-prep-dryrun-20261209-c`)
+
+```
+dryrun-20261209-c launch_rc=0 skip_rc=73
+gpu_index=6
+gpu_uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+card_mode=auto
+card_select_mode=empty
+min_free_mib=34816
+prior_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04
+prior_roots=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03:/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04
+prior_held=8.719179
+env_names=... D3B_CARD_WAIT_SECONDS D3B_PRIOR_ROOT D3B_PRIOR_ROOTS D3B_PRIOR_HELD
+```
+
+`launcher-card-wait.log`:
+
+```
+2026-12-09T12:26:20Z card_select_start wait_seconds=60 min_free_mib=34816
+2026-12-09T12:26:21Z card_selected index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 mode=empty used=5MiB
+```
+
+The generated `supervisor_env.sh` was not started as a supervisor; no tmux production session,
+no GPU lease.
+
+## Host wrapper skip-only dry run (test copy only)
+
+```
+dryrun-20261209-c launch_rc=0 skip_rc=73
+2026-12-09T12:26:21Z dryrun: cpu lease busy (test wrapper does not take it)
+2026-12-09T12:26:22Z checkout_pass head=ee80538c... main=8349f87e...
+2026-12-09T12:26:22Z authority_files_pass
+2026-12-09T12:26:26Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T12:26:28Z STOP code=73 detail=authority/environment preflight failed
+```
+
+`logs/preflight-authority.txt`:
+
+```
+r1.c3.d3.job_gpu.check_cpu_binding:
+  fcntl.flock(lease_fd, LOCK_EX | LOCK_NB) -> BlockingIOError: [Errno 11]
+  LaunchStop: could not confirm the inherited CPU lease
+```
+
+Test wrapper diff (only this line; not the production wrapper):
+
+```
+-flock -n 8 || { status "STOP: cpu lease busy $CPU_LEASE"; exit 75; }
++flock -n 8 || status "dryrun: cpu lease busy (test wrapper does not take it)"
+```
+
+## Ada state (12:28:57Z)
+
+```
+tmux: d3b-prod-20261208-a-a04 (created 01:22:50); perm; perm2
+PID 1278561 bash .../run_d3b_prod_20261208a.sh   (attempt 04)
+driver.log: 2026-12-09T12:28:35Z card_wait index=0 uuid=GPU-9be33fd1... used=3371 pids=1404791
+chunks: 08-A5-openml_credit_approval only
+usage.json: {"chunks_done":8,"held_device_hours_total":8.719179,"utc":"2026-12-09T10:44:05Z"}
+lsof cpus-64-79.lock: bash 1278561 fd 8w; sleep 2390811 fd 8w
+```
+
+GPU state:
+
+```
+0  49140 MiB  3371 MiB  UI  jzhan744 1404791 3352 MiB  (shared-eligible, 45769 MiB free)
+1  49140 MiB  3169 MiB  UI  jzhan744 2030809 3150 MiB  (shared-eligible, 45971 MiB free)
+2  49140 MiB  3169 MiB  UI  jzhan744 2038040 3150 MiB  (shared-eligible, 45971 MiB free)
+3  49140 MiB 22128 MiB  UI  vla-reasoning 1491207 22072 MiB  (26580 MiB free, below floor)
+4  49140 MiB 22704 MiB  UI  vla-reasoning 1408389 22648 MiB  (26436 MiB free, below floor)
+5  49140 MiB 22560 MiB  UI  vla-reasoning 1408387 22504 MiB  (26580 MiB free, below floor)
+6  49140 MiB     5 MiB  no compute apps  (empty)
+7  49140 MiB     5 MiB  no compute apps  (empty)
+```
+
+No attempt-05 root, tmux session or chunk exists. No Paper B process besides attempt-04.
+
+## deepthought (12:28:46Z)
+
+```
+STEPKEY=no
+load average 0.94 1.01 1.07
+```
+
+No paid Step5 request; accepted code `7d77b4de`, config hash PASS (inherited from report 141).
+
+## Compute journal (round 24551e7d…)
+
+- `d3b-a05-prep-dryrun-20261209` intent + submitted (launcher prepare-only; wrapper skip rc 75
+  CPU lease busy).
+- `d3b-a05-prep-dryrun-20261209-b` intent + submitted (scratch-CPU test; rc 73 signed preflight
+  CPU lock).
+- `d3b-a05-prep-dryrun-20261209-c` intent + submitted (non-fatal host flock test; rc 73 signed
+  preflight CPU lock).
+- No production a05 intent or submission.
