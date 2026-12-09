@@ -1,0 +1,109 @@
+compute/20261209-146 capture — 2026-12-09T15:20Z–15:26Z
+
+Git (origin fetch at 15:22Z; only coord/writer moved):
+  origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
+  origin/coord/coordinator    aefa9c501b3dde06f349e5c9031b4a24a7b6ef72
+  origin/coord/compute        c4768fdaaea260301538068157a9e34698d2c500
+  branch                      compute-20261209-round146 (from origin/coord/compute)
+
+Ancestry checks against origin/main:
+  166db0eb (kit c1 record)         ancestor=yes
+  cbc86fc5 (G.1b sealed record)    ancestor=yes
+  7d77b4de (Step5 accepted tip)    ancestor=yes
+  052aa576 (D.3b audit checkout)   ancestor=yes
+
+Ada — ssh ada_server (ucrtasl), 2026-12-09T15:25:26Z:
+  tmux sessions:
+    d3b-prod-20261208-a-a05: 1 windows (created Wed Dec 9 05:06:07 2026)
+    perm, perm2
+  run root /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+  chunks present: 09-A3-openml_ionosphere, 10-A5-openml_ionosphere, 11-A3-openml_sonar
+  usage.json: {"run_id":"d3b-prod-20261208-a","chunks_done":10,
+               "held_device_hours_total":10.923961,"utc":"2026-12-09T15:18:41Z"}
+  driver.log tail:
+    2026-12-09T14:11:34Z card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+      lease=/data1/zli538/r1_locks/gpu6.lock mode=shared free_mib=46067 used_mib=3073
+      co_tenants=1 co_tenant_mib=3054
+    2026-12-09T14:11:34Z chunk_start tag=10 arm=A5 node=openml_ionosphere card=6
+      uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+    2026-12-09T14:11:40Z proposer_ready tag=10 pid=3028779
+    2026-12-09T14:12:08Z sidecar_ready tag=10 pid=3029141
+      digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+    2026-12-09T15:18:41Z chunk_end tag=10 arm=A5 node=openml_ionosphere rc=0
+      held_device_hours=1.118739 total_held_device_hours=10.923961
+    2026-12-09T15:18:41Z sealed .../chunks/10-A5-openml_ionosphere
+      sha256=dc2f57069ea02817b8eeb512b15a429cef670a89574a178dd8400fc709dd7a98
+    2026-12-09T15:19:44Z card_released index=6
+    2026-12-09T15:19:45Z card_admitted index=6 mode=shared free_mib=45971 used_mib=3169
+      co_tenants=1 co_tenant_mib=3150
+    2026-12-09T15:19:45Z chunk_start tag=11 arm=A3 node=openml_sonar card=6 admit_mode=shared
+    2026-12-09T15:20:06Z proposer_ready tag=11 pid=3416624
+
+  chunk 10 seal:
+    SHA256SUMS sha256 dc2f57069ea02817b8eeb512b15a429cef670a89574a178dd8400fc709dd7a98
+    sha256sum -c --strict rc 0 over 1,230 entries
+    chunk.json status=complete arm=A5 node=openml_ionosphere stage=b
+    other_processes_start={count:1, used_memory_mib:3054}
+    other_processes_end={count:1, used_memory_mib:3150}
+    summary.json worker_runs=360 llm_calls=385 campaigns=18
+    retry_ledger.json attempts=[{attempt_id:a05,state:current}]
+    no tag-10 retry_ledger_install line
+
+  chunk 10 per-campaign (worker runs / success / invalid / precond / skips / calls):
+    s6201 20/19/1/0/1/21   s6202 20/17/3/0/2/22   s6203 20/19/1/1/1/22
+    s6204 20/18/2/1/0/21   s6205 20/18/2/0/0/20   s6206 20/14/6/0/0/20
+    s6207 20/17/3/1/2/23   s6208 20/18/2/0/1/21   s6209 20/16/4/0/1/21
+    s6210 20/17/3/1/1/22   s6211 20/16/4/0/1/21   s6212 20/18/2/0/1/21
+    s6213 20/20/0/0/5/25   s6214 20/18/2/1/1/22   s6215 20/14/6/0/1/21
+    s6216 20/17/3/0/2/22   s6217 20/18/2/0/0/20   s6218 20/19/1/0/0/20
+    total 360/313/47/5/20/385; ended_on=worker_runs for all 18
+
+  chunk 10 §10:
+    46 invalid_config (class_weight 41: 23 quoted 'None', 17 'none', 1 '1:1';
+      scaler='robust' 4; max_iter='5000' 1)
+    1 admitted ParserError (s6206 trial-018, YAML flow mapping), tagged runtime_error,
+      counted as invalid_config per the 9 Dec card
+    5 proposal_precondition_failed (no worker run), 20 rule skips (not executed)
+    no budget_hit, no OOM, no non-admitted runtime_error; max wall 10.0 s of 600 s
+    chunk-local 47/360 = 13.0556 %; cumulative 519/3,227 + 47/360 = 566/3,587 = 15.7792 %
+
+  A5 forecasts:
+    ledger keep_rule.prior.source counts: e1_forecast 295, no_features 18, None 72
+    0 prior_unavailable; cumulative 1,498 + 295 = 1,793 fresh, 0 fallback (0.000 %)
+    no SidecarLost / digest mismatch; /health ok, digest a27ed3f1…
+
+  chunk 11 progress 15:25:26Z: 2 campaign dirs (s6201, s6202) present; no seal
+  processes: supervisor pid 2612872; campaign_chunk pid 3417477; proposer pid 3416624
+  card 6: 24,858 MiB used of 49,140 MiB
+  disk: /data1 7.0T total, 2.3T free, 66 % used
+
+deepthought — ssh deepthought, 2026-12-09T15:24:29Z:
+  load average: 0.79 0.94 0.92
+  condor_q: Total for dwong 0 jobs; Total for all users 0 jobs
+  ps for paperb|d3b|step5: none
+  STEP_API_KEY:
+    non-login python3 bool = False
+    bash -lc python3 bool   = False
+  Step5 config sha256:
+    f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf
+    /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+  terminal-audit checkout: /ceph/dwong/d3b_audit_20261208/checkout-head.txt = 052aa576a3ae…
+  no Paper B HTCondor job
+
+TASL-2 — ssh tasl2, 2026-12-09T15:26:10Z:
+  TASL-2; load 0.24 0.18 0.11; RTX 4090 353 MiB, 0 %
+
+TASL-7 — ssh tasl7, 2026-12-09T15:25:30Z:
+  TASL-7; load 0.00 0.00 0.00; RTX 4090 48 MiB, 0 %
+
+Journal:
+  round 74058a4685c64a67b30de799bec98f65 phase work time 2026-12-09T15:20:26+00:00
+  key d3b-prod-20261208-a-a05, task compute/20261208-01, host Ada, kind tmux,
+  intent+submitted at 2026-12-09T13:06:11+00:00, remote_id
+  "tmux:d3b-prod-20261208-a-a05 pane_pid 2612872; root …run-20261208a-attempt-05;
+   gpu GPU-3b36edea empty card 6; prior roots attempt-03:attempt-04 prior_held 8.719179
+   start_tag 09; wrapper c486f284; launcher 384f14ca; seals a065e22f"
+  no new intent or submitted record this round
+
+No submission, stop, restart, lease, paid request or label read this round. No campaign or
+outcome value was read; counts above are directory/status metadata only.
