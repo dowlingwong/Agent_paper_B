@@ -38,6 +38,7 @@ DEV_IDS_SHA = "105473b7b3fa13b5d8dd6896ed2bc8fa27facc93c535253e90b9b3ab5d351720"
 QWEN4_DEV_SHA = "a6b40e7f647805b74d8384cf3b6a98d7de066584b557cc75edfd5152919a7e71"
 QWEN4_124_IDS_SHA = "993b17e59bf986211b0baddf8bd5893296c770940ca1befea849f6d708fe6ea1"
 KEV4B_DEV_SHA = "429bdea08c2bfc3806b980e27a106f319001105928ebe94cd4078fc3df0a8ded"
+KEV_REFERENCE_POOLED_RPS = 0.002732
 BOOTSTRAP_SEED = 20261206
 BOOTSTRAP_DRAWS = 2000
 RUN_PRICE_Z = 0.1
@@ -45,7 +46,7 @@ TRANSPORT_ATTEMPTS = 2
 DEFAULT_MAX_TOKENS = 1024
 DEFAULT_REASONING_EFFORT = "low"
 FAILURE_CODES = {"invalid_output", "request_failed", "truncated"}
-MIN_CELL_ROWS = 3
+MIN_CELL_ROWS = 5
 PENDING_NAME = "attempt.pending.json"
 CONFIG_KEYS = {
     "endpoint", "requested_model", "reasoning_effort", "max_tokens", "temperature",
@@ -440,7 +441,12 @@ def transport_failure_usage(config: dict, messages: list[dict]) -> dict:
 def smoke(args) -> None:
     config = load_config(args.config)
     messages = prompt_messages(synthetic_prompt())
-    budget = Budget(config)
+    prior_paths = [Path(path) for path in getattr(args, "prior_smoke", [])]
+    prior_receipts = [json.loads(pilot.captured_bytes(path)) for path in prior_paths]
+    if any(receipt.get("config_sha256") != config_digest(config) for receipt in prior_receipts):
+        raise ValueError("prior smoke receipt config differs from this smoke")
+    prior_cost = sum(float(receipt["cost"]) for receipt in prior_receipts)
+    budget = Budget(config, prior_cost)
     attempts = []
     outcome, vector, metadata = "request_failed", None, {}
     total_usage = Counter()
@@ -499,6 +505,10 @@ def smoke(args) -> None:
         "cost": total_cost,
         "cost_is_estimate": cost_is_estimate,
         "usage_complete": usage["usage_complete"],
+        "prior_smoke_receipts": [str(path.resolve()) for path in prior_paths],
+        "prior_smoke_receipt_sha256": [file_sha256(path) for path in prior_paths],
+        "prior_cost": prior_cost,
+        "cumulative_cost": prior_cost + total_cost,
         "currency": config["currency"],
         "code": code_hashes(),
         "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -515,10 +525,13 @@ def smoke(args) -> None:
 def _load_smoke(paths: list[Path], digest: str) -> tuple[str, float, bool, int, int]:
     served, cost, estimated = set(), 0.0, False
     failed_receipts = api_requests = 0
+    supplied = {file_sha256(path) for path in paths}
     for path in paths:
         receipt = json.loads(pilot.captured_bytes(path))
         if receipt.get("config_sha256") != digest:
             raise ValueError("smoke receipt does not match the frozen config")
+        if not set(receipt.get("prior_smoke_receipt_sha256") or []) <= supplied:
+            raise ValueError("infer must include every prior smoke receipt")
         cost += float(receipt["cost"])
         estimated = estimated or bool(receipt.get("cost_is_estimate"))
         api_requests += len(receipt.get("attempts", []))
@@ -1091,11 +1104,21 @@ def _public_directions(directions: dict) -> dict:
     return public
 
 
+def _public_case(case: dict, directions: dict) -> dict:
+    if not case:
+        return {}
+    cell = directions.get(case.get("direction"), {})
+    if cell.get("suppressed") or int(cell.get("rows", 0)) < MIN_CELL_ROWS:
+        return {"suppressed": True}
+    return dict(case)
+
+
 def _public_comparison(comparison: dict) -> dict:
     if comparison["rps"] is None:
         return {"paired_rows": 0, "paired_search_starts": 0, "tasks_in_estimate": [],
                 "single_start_tasks": [], "rps": None, "decisions": None, "note": comparison["note"]}
     rps, dec = comparison["rps"], comparison["decisions"]
+    directions = _public_directions(dec["totals_by_direction"])
     return {
         "paired_rows": rps["paired_rows"], "paired_search_starts": rps["paired_search_starts"],
         "tasks_in_estimate": rps["tasks_in_estimate"], "single_start_tasks": rps["single_start_tasks"],
@@ -1105,11 +1128,12 @@ def _public_comparison(comparison: dict) -> dict:
                 "equal_task": _public_estimate(rps["equal_task"], rps["paired_rows"])},
         "decisions": {"counts": dec["counts"], "run_table": dec["run_table"],
                       "keep_table_given_both_run": dec["keep_table_given_both_run"],
-                      "totals_by_direction": _public_directions(dec["totals_by_direction"]),
+                      "totals_by_direction": directions,
                       "by_task": _public_task(dec["by_task"]),
                       "pooled": _public_estimate(dec["pooled"], dec["paired_rows"]),
                       "equal_task": _public_estimate(dec["equal_task"], dec["paired_rows"]),
-                      "case_sensitivity": dec["case_sensitivity"]},
+                      "case_sensitivity": {name: _public_case(case, directions)
+                                            for name, case in dec["case_sensitivity"].items()}},
     }
 
 
@@ -1138,6 +1162,7 @@ def public_summary(private: dict, freeze: dict) -> dict:
         "qwen4_124": {key: value for key, value in private["qwen4_124"].items() if key != "comparisons"}
                      | {"comparisons": {name: _public_comparison(value)
                                         for name, value in private["qwen4_124"]["comparisons"].items()}},
+        "reference_check": private.get("reference_check"),
         "bootstrap_draws": private["bootstrap_draws"], "bootstrap_seed": private["bootstrap_seed"],
         "run_price": private["run_price"], "keep_observation": private["keep_observation"],
         "retained_gain": private["retained_gain"], "test_or_evaluation_rows_read": 0,
@@ -1155,6 +1180,8 @@ def score(args) -> None:
     freeze = json.loads(freeze_raw)
     if freeze.get("schema") != SCHEMA + "-freeze/1" or freeze.get("targets_read") is not False:
         raise ValueError("a valid pre-label freeze receipt is required")
+    if freeze.get("code") != code_hashes():
+        raise ValueError("scorer code differs from the frozen producer code")
     pilot.captured_bytes(run_dir / "RUN.json", freeze["run_sha256"])
     prediction_raw = pilot.captured_bytes(run_dir / "predictions.jsonl", freeze["predictions_sha256"])
     pilot.captured_bytes(run_dir / "failures.jsonl", freeze["failures_sha256"])
@@ -1185,6 +1212,20 @@ def score(args) -> None:
         raise ValueError("unexpected label partition alias")
     labels, _ = arms_freeze.load_traindev(root, "sweep2", pilot.SWEEP2_RECEIPT)
     result = score_rosters(train_targets, dev_targets, step5_rows, qwen4_rows, kev4b_rows, labels)
+    reference = result["full_181"]["reference_kev-4b_vs_train_mean"]
+    reference_pooled = ((reference.get("rps") or {}).get("pooled") or {}).get("estimate")
+    if isinstance(reference_pooled, (list, tuple)):
+        reference_pooled = reference_pooled[-1]
+    reference_ok = (reference_pooled is not None
+                    and abs(float(reference_pooled) - KEV_REFERENCE_POOLED_RPS) <= 1e-6)
+    result["reference_check"] = {
+        "contrast": reference["rps"]["left"] + " minus " + reference["rps"]["right"],
+        "expected_pooled_rps": KEV_REFERENCE_POOLED_RPS,
+        "observed_pooled_rps": reference_pooled,
+        "abs_diff": (abs(float(reference_pooled) - KEV_REFERENCE_POOLED_RPS)
+                     if reference_pooled is not None else None),
+        "ok": reference_ok,
+    }
     result |= {
         "roster_sha256": ROSTER_SHA, "predictions_sha256": freeze["predictions_sha256"],
         "freeze_sha256": args.freeze_sha256,
@@ -1203,7 +1244,8 @@ def score(args) -> None:
     print(json.dumps({"scored": True, "private_sha256": file_sha256(args.out),
                       "public_sha256": file_sha256(args.public_out),
                       "qwen4_roster_rows": result["qwen4_124"]["roster_rows"],
-                      "step5_valid": len(step5_valid), "pair_denominators": denominators}, sort_keys=True))
+                      "step5_valid": len(step5_valid), "pair_denominators": denominators,
+                      "reference_check": result["reference_check"]}, sort_keys=True))
 
 
 def estimate(args) -> None:
@@ -1245,6 +1287,7 @@ def main() -> None:
     smoke_parser = commands.add_parser("smoke", help="one synthetic label-free paid request")
     smoke_parser.add_argument("--config", type=Path, required=True)
     smoke_parser.add_argument("--out", type=Path, required=True)
+    smoke_parser.add_argument("--prior-smoke", type=Path, action="append", default=[])
     smoke_parser.add_argument("--allow-paid", action="store_true", required=True)
     smoke_parser.set_defaults(func=smoke)
     infer_parser = commands.add_parser("infer", help="resumable dev-only prediction collection")

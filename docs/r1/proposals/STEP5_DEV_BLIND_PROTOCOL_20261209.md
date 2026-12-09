@@ -138,7 +138,7 @@ The private score keeps row-level decisions and the largest positive/negative ca
 
 ### Public small-cell rule
 
-The public summary suppresses every sum, mean, estimate, interval or utility aggregate whose cell has fewer than **3** rows. Suppressed cells keep only their row and search-start counts and carry `suppressed: true`; they never expose a value that a single case could determine. This applies to `totals_by_direction`, per-task RPS and decision estimates, and the pooled/equal-task estimates. The threshold is fixed here before collection and is not changed after any score is visible.
+The public summary suppresses every sum, mean, estimate, interval or utility aggregate whose cell has fewer than **5** rows. Suppressed cells keep only their row and search-start counts and carry `suppressed: true`; they never expose a value that a single case could determine. This applies to `totals_by_direction`, per-task RPS and decision estimates, and the pooled/equal-task estimates. The threshold is fixed here before collection and is not changed after any score is visible.
 
 ## 7. Reproduction commands
 
@@ -182,5 +182,7 @@ The author-selected China-site configuration uses the public StepFun `step-5` li
 With 181 dev rows and up to two transport attempts for both the synthetic smoke and every row, the conservative reservation is 364 requests, at most 902,576 prompt tokens and 372,736 completion tokens: **CNY 13.772752**, or **CNY 16.53** with 20% headroom. This is deliberately above the historical Qwen4 prompt-token proxy and treats every input token as a cache miss. It is below the author's CNY 30.00 cap. The final estimate receipt is `/ceph/dwong/qwen4_20261206/step5-cost-estimate-cn-20261209.json`, SHA-256 `7e20dcd22ad6f37fdc90223f3e7ccc1cd50e0de59a9a32ecf5b503b4b7bb61be`. Actual cost cannot be known before the smoke usage receipt. No paid request was sent for this estimate.
 
 ## 9. Completion and stop boundaries
+
+After the paid smoke, the operator records whether the service's `completion_tokens` includes reasoning tokens and whether the account dashboard usage equals the smoke receipt; that check is part of the smoke record and precedes dev collection. The receipt already reads the top-level `cached_tokens`/`prompt_cache_hit_tokens` fields; a nested `prompt_tokens_details.cached_tokens` is ignored, which over-charges rather than under-charges. Repeated smokes use `--prior-smoke` receipts so their spend is charged against the same cap before a new request.
 
 This round ends after the blinded development readout. Training-set soft-label distillation, a Paper C fork and a formal gate are separate projects. A STOP is reported without relaxing the protocol. Code changes after this preparation but before collection require a new reviewed commit and updated hashes; prediction-protocol changes after dev scoring are forbidden.

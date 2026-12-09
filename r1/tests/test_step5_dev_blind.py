@@ -152,6 +152,19 @@ def test_synthetic_smoke_records_usage_without_raw_output(tmp_path, monkeypatch)
     assert "probabilities" not in receipt
 
 
+def test_smoke_charges_prior_receipts_before_a_new_request(tmp_path, monkeypatch):
+    _patch_safe_bytes(monkeypatch)
+    config = _config()
+    monkeypatch.setattr(step5, "load_config", lambda path: config)
+    prior = tmp_path / "prior-smoke.json"
+    prior.write_text(json.dumps({"config_sha256": step5.config_digest(config), "cost": 2.0,
+                                 "output_valid": True, "served_model": "step-5"}))
+    monkeypatch.setattr(step5, "post_chat", lambda *a: pytest.fail("request sent over the cumulative cap"))
+    with pytest.raises(RuntimeError, match="cost cap"):
+        step5.smoke(SimpleNamespace(config=tmp_path / "config.json", out=tmp_path / "smoke.json",
+                                    allow_paid=True, prior_smoke=[prior]))
+
+
 def test_smoke_transport_retry_is_billed_at_conservative_reservation(tmp_path, monkeypatch):
     _patch_safe_bytes(monkeypatch)
     monkeypatch.setattr(step5, "load_config", lambda path: _config())
@@ -586,37 +599,43 @@ def test_pending_attempt_is_charged_and_counts_against_the_cap(tmp_path, monkeyp
     assert freeze["cost_is_estimate"] is True
 
 
-def test_public_summary_suppresses_cells_below_three_rows():
+def test_public_summary_suppresses_cells_below_five_rows():
     estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
     comparison = {
-        "paired_rows": 4,
+        "paired_rows": 6,
         "rps": {
-            "paired_rows": 4, "paired_search_starts": 2, "tasks_in_estimate": ["one", "three"],
+            "paired_rows": 6, "paired_search_starts": 2, "tasks_in_estimate": ["one", "five"],
             "single_start_tasks": [], "left": "a", "right": "b", "columns": [],
             "by_task": {"one": {"rows": 1, "search_starts": 1} | estimate,
-                        "three": {"rows": 3, "search_starts": 2} | estimate},
+                        "five": {"rows": 5, "search_starts": 2} | estimate},
             "pooled": estimate, "equal_task": estimate,
         },
         "decisions": {
-            "paired_rows": 4, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
+            "paired_rows": 6, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
             "totals_by_direction": {"left_only_runs": {"rows": 1, "candidate_gain": 1.0,
                                                        "net_runs": 1, "retained_gain": 1.0,
                                                        "net_utility": 0.9},
-                                    "agree": {"rows": 3, "candidate_gain": 0.0,
+                                    "agree": {"rows": 5, "candidate_gain": 0.0,
                                               "net_runs": 0, "retained_gain": 0.0, "net_utility": 0.0}},
             "by_task": {"one": {"rows": 1, "search_starts": 1} | estimate,
-                        "three": {"rows": 3, "search_starts": 2} | estimate},
-            "pooled": estimate, "equal_task": estimate, "case_sensitivity": {},
+                        "five": {"rows": 5, "search_starts": 2} | estimate},
+            "pooled": estimate, "equal_task": estimate,
+            "case_sensitivity": {"largest_negative": {"task": "one", "direction": "left_only_runs",
+                                                       "net_utility_bin": "(-1, -0.1]"},
+                                 "largest_positive": {"task": "five", "direction": "agree",
+                                                      "net_utility_bin": "[0, 0.1)"}},
         },
     }
     public = step5._public_comparison(comparison)
     assert public["rps"]["by_task"]["one"] == {"rows": 1, "search_starts": 1, "suppressed": True}
-    assert public["rps"]["by_task"]["three"]["suppressed"] is False
+    assert public["rps"]["by_task"]["five"]["suppressed"] is False
     assert public["decisions"]["totals_by_direction"]["left_only_runs"] == {"rows": 1, "suppressed": True}
     assert public["decisions"]["totals_by_direction"]["agree"]["suppressed"] is False
     assert "net_utility" in public["decisions"]["totals_by_direction"]["agree"]
     assert public["rps"]["pooled"]["suppressed"] is False
     assert public["decisions"]["pooled"]["suppressed"] is False
+    assert public["decisions"]["case_sensitivity"]["largest_negative"] == {"suppressed": True}
+    assert public["decisions"]["case_sensitivity"]["largest_positive"]["task"] == "five"
 
 
 def test_crash_recovery_refuses_completed_response_without_served_model(tmp_path, monkeypatch):
