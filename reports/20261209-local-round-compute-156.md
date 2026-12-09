@@ -10,6 +10,11 @@ base `b6a7e4613e9262f294cac0a39e0d490e1f6ab520`, coordinator queue
 coordinator updated the Compute audit card and the Local cards stayed the same.
 [Previous checkpoint](20261209-local-round-compute-155.md) [Queue][queue]
 
+After this checkpoint was pushed, queue `aa83633afebdd8bedeba896d26b2da9b40b57afa`
+confirmed that the coordinator routed a short independent check of the K2
+supplement and K4 production environment before posting the admission digest.
+The Local task files were unchanged. [Updated queue][updated-queue]
+
 | Task | State and next action |
 | --- | --- |
 | `compute/20261208-01` · D.3b admission | Receipt `877fa9a2cb97cb918a03fd53639642fa1e261dbf` was independently **ACCEPTED WITH CONDITIONS R1–R2** at `8d06aa71bbc1bafd55c4190eb1e9354a8408c48e`. Compute's host checks are on `compute-20261210-d3b-admission-checks` at `41c105bb85c181a2d7830a7ecb5d3a84935a86fe`. K0, K1, K3 and K5–K7 matched as written. K4 matched with the production `AR_HARNESS_ROOT`. K2's exact output lacked the class and location forms required by the card. The supplement found 667 value-validation failures without Python traceback frames and six YAML `ParserError` rows at line 6, column 15. Receipt counts and bytes match the reviewed receipt. The coordinator decides whether the supplement closes R1 and the K4 capture closes R2 or routes a fix and recheck. The admission digest and explicit stage clearance are pending. [Compute 156][compute] [Independent review][receipt-review] [Compute card][compute-card] |
@@ -45,6 +50,7 @@ for the coordinator's K2/K4 disposition and stage clearance, A4 review and
 dispatch, and the Step5 key gate.
 
 [queue]: https://github.com/dowlingwong/Agent_paper_B/blob/438504d310850f0a4a3efd80173e95f7f1e1ffc8/STATE.md
+[updated-queue]: https://github.com/dowlingwong/Agent_paper_B/blob/aa83633afebdd8bedeba896d26b2da9b40b57afa/STATE.md
 [compute-card]: https://github.com/dowlingwong/Agent_paper_B/blob/438504d310850f0a4a3efd80173e95f7f1e1ffc8/tasks/compute/20261208-01-d3b-priority.md
 [compute]: https://github.com/dowlingwong/Agent_paper_B/blob/40b32969b2e4fa443ed129eb0fbccb4f988aa142/reports/20261209-156-d3b-admission-checks.md
 [compute-155]: https://github.com/dowlingwong/Agent_paper_B/blob/b787b04b9bc52df53fcedafec55c928a1e639bcf/reports/20261209-155-d3b-14-seals-completion-admission.md
