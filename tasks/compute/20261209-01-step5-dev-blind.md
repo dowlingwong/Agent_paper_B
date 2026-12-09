@@ -23,3 +23,13 @@ Fix on the task branch (no paid request until re-reviewed):
 - Minors m1 (smoke cost across runs), m3 (scorer code-hash check vs freeze), m4 (automatic Kev-4B reference check), m5 (verify
   completion_tokens includes reasoning against the dashboard after the smoke); rerun the full suite on the final commit (m2).
 The paid run still needs the author's model ID, endpoint/region, currency and cap, and `STEP_API_KEY` on the run host.
+
+## Recheck (9 Dec 04:45; `review-20261209-step5-recheck-claude` @ f0674c9e: CHANGES REQUIRED (narrow) @ 6252e706)
+B1, M1, M3 and minors m1/m3/m4/m5 verified fixed; full suite at 6252e706 vs base: no branch-only failure (reviewer's own run).
+Coordinator decision on **R1 (small-cell leak by subtraction): option (a)** — do not weaken §6. Implement complementary suppression: when a
+partition has a hidden cell, also suppress enough other cells (or the pooled value) so that no hidden cell with < 5 rows can be recovered
+by subtraction from published cells and pooled totals; add tests for the reviewer's probes p5b (single disagreeing row recovered from the
+pooled net utility) and p5c (single-row task recovered from pooled RPS) and fix the unit-test fixture shape. Also: m-new-1 (pending marker
+and malformed-reply handling in `smoke`), m-new-2 (freeze refuses a ledger with a refused 3xx), and correct the preparation record's test
+counts and full-suite citation (NIT). The scorer code is hash-bound from `infer` onward, so this must land before any paid `infer`.
+Then: re-review; config hash check (f62c8fb1…); author confirms `STEP_API_KEY` is set on deepthought; then the reviewed commands.
