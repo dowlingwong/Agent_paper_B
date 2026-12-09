@@ -1,0 +1,10 @@
+{
+ "any_not_ok": false,
+ "during_samples": 414,
+ "first_utc": "2026-12-09T21:39:29.907727+00:00",
+ "last_utc": "2026-12-09T22:14:07.948356+00:00",
+ "max_our_workers": 16,
+ "min_free_for_others": 32.2,
+ "samples": 415,
+ "samples_below_10_free": 0
+}

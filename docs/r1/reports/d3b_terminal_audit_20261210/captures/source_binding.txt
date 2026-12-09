@@ -1,0 +1,12 @@
+captured_utc 2026-12-09T22:18:10Z
+host deepthought
+code_head eb85fff43947efcdb124ac4a19e2b30a8b761ec7
+code_clean 0
+origin_main b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+harness_head 9bb416805175149eb87b71f28d77530572aa4bce
+harness_clean 0
+staged_verify_exit 0
+staged_entries 3452
+staged_seal 2d86db53f869d9479d31f04563b5b3bf0d342a226ec583a78080235344cdd04d
+staged_ok 3452
+staged_failed 0

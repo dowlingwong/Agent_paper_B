@@ -1,0 +1,8 @@
+    6298 /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/SHA256SUMS
+     252 /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/Y_final.jsonl
+    1406 /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/Y_keep.jsonl
+    1008 /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/Y_w.jsonl
+    2658 /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/g7_rows.jsonl
+   11200 /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/cache.jsonl
+     415 /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b/cotenancy.log
+   23237 total
