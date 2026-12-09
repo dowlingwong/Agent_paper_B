@@ -1,5 +1,6 @@
 """Synthetic terminal-audit checkout and no-evidence authority checks."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -84,13 +85,24 @@ def campaign(tmp_path):
     return source, receipt, manifest, binding
 
 
-def test_audit_and_frozen_reporting_path(tmp_path, monkeypatch, campaign):
+@pytest.mark.parametrize("wrapper_seal", [False, True], ids=["canonical", "a03-a04-a05"])
+def test_audit_and_frozen_reporting_path(tmp_path, monkeypatch, campaign, wrapper_seal):
     source, receipt, manifest, binding = campaign
     staged, output, audit_out = (tmp_path / name for name in ("staged", "final", "audit-attempt"))
+    if wrapper_seal:
+        for name, row in receipt["chunks"].items():
+            seal = source / name / shared.SEAL
+            raw_seal = seal.read_bytes().replace(b"  ", b"  ./")
+            seal.write_bytes(raw_seal)
+            row["seal_sha256"] = shared._sha(raw_seal)
     raw = json_bytes(receipt)
     digest = shared._sha(raw)
     audit._stage(source, raw, digest, staged, manifest, binding)
     groups, record = audit._inputs(staged, digest, manifest, binding)
+    for name, row in receipt["chunks"].items():
+        original = (source / name / shared.SEAL).read_bytes()
+        assert (staged / name / shared.SEAL).read_bytes() == original
+        assert record["chunks"][name] == row["seal_sha256"] == shared._sha(original)
 
     d3a = synthetic_table(gpu_by_node=dict.fromkeys(design.NODES, audit.launch.ADA_MODEL))
     d3a["predeclaration_sha256"] = shared.PREDECL_SHA
@@ -206,7 +218,12 @@ def test_requires_published_audit_row_for_exact_checkout(monkeypatch):
                         lambda *_: {"published_main": main, "review_sha256": ZERO_SHA})
     with pytest.raises(RuntimeError, match="R1-D3B-TERMINAL-AUDIT"):
         audit._authority(audit.REPO)
-    audit_row = (f"| {audit.AUDIT_ROW} | `{audit.NOTE}` `{note_sha}` "
+    old_row = (f"| R1-D3B-TERMINAL-AUDIT | `{audit.NOTE}` `{note_sha}` "
+               f"`{head}` `{audit.REVIEW}` `{ZERO_SHA}` |\n")
+    plan += old_row
+    with pytest.raises(RuntimeError, match="R1-D3B-TERMINAL-AUDIT-B"):
+        audit._authority(audit.REPO)
+    audit_row = (f"| R1-D3B-TERMINAL-AUDIT-B | `{audit.NOTE}` `{note_sha}` "
                  f"`{head}` `{audit.REVIEW}` `{ZERO_SHA}` |\n")
     plan += audit_row.replace(head, main)
     with pytest.raises(RuntimeError, match="R1-D3B-TERMINAL-AUDIT"):
@@ -215,3 +232,30 @@ def test_requires_published_audit_row_for_exact_checkout(monkeypatch):
     _, _, _, binding = audit._authority(audit.REPO)
     assert binding["audit_commit"] == head
     assert binding["note_sha256"] == note_sha
+
+
+def test_wrapper_generated_manifest():
+    seal = Path(__file__).with_name("fixtures") / "d3b_a05_style_chunk_sha256sums.txt"
+    data = seal.read_bytes()
+    with pytest.raises(g6.AuditStop, match="invalid or repeated source seal entry"):
+        shared._entries(data)
+    expected_names = {"chunk.json", "retry_ledger.json", *(
+        f"campaigns/digits_mlp__s6201/{name}"
+        for name in ("events.jsonl", "summary.json", "snapshots/final.json")
+    )}
+    assert shared._entries(data, allow_dot_prefix=True) == dict.fromkeys(expected_names, shared._sha(b"{}\n"))
+
+
+@pytest.mark.parametrize("name", [
+    "././chunk.json", ".//chunk.json", "./campaigns//chunk.json", "./campaigns/./chunk.json",
+    "./../chunk.json", "./campaigns/../chunk.json", "/chunk.json", "./", "./.",
+])
+def test_wrapper_prefix_does_not_allow_other_aliases(name):
+    with pytest.raises(g6.AuditStop, match="invalid or repeated source seal entry"):
+        shared._entries(f"{ZERO_SHA}  {name}\n".encode(), allow_dot_prefix=True)
+
+
+def test_wrapper_prefix_collision_refuses():
+    data = f"{ZERO_SHA}  ./chunk.json\n{ZERO_SHA}  chunk.json\n".encode()
+    with pytest.raises(g6.AuditStop, match="invalid or repeated source seal entry"):
+        shared._entries(data, allow_dot_prefix=True)

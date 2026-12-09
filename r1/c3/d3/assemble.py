@@ -86,6 +86,7 @@ def check_stage_b_fallbacks(chunk_dirs: Iterable[str | Path], *, a6_entered: boo
             sums = {}
             for line in seal.read_text().splitlines():
                 digest, name = line.split("  ", 1)
+                name = name.removeprefix("./")
                 if name in sums:
                     raise AssembleStop(f"{chunk}: repeated seal entry {name}")
                 sums[name] = digest

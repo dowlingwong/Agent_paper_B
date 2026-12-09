@@ -1976,6 +1976,14 @@ The author allows D.3b to share a card's free memory (9 Dec 2026, in the coordin
 |---|---|
 | R1-D3B-SHARED-ADMISSION | **D.3b chunks may be admitted on a shared RTX 6000 Ada card** (author, 9 Dec 2026, in the coordinator session; quoted above). This supersedes the requirement in R1-D3B-LAUNCH's prose ("8 December 2026 (d)") that the card be empty at each chunk's admission; that text stays as the historical record. Under R1-CARD-SHARE (1): take an empty RTX 6000 Ada when one exists; otherwise admit on an RTX 6000 Ada with at least 34 GiB free memory (D.3b needs ≈ 31 GiB for the proposer and the A5 sidecar), never touching another user's process. Record the card's other compute processes at chunk start and end. A worker budget hit or OOM with a co-tenant on the card is a rev 7 §3.1 infrastructure loss (whole-chunk re-attempt in a fresh attempt directory, nothing counted); wall time on a shared card is descriptive only. Signed code ee80538c is unchanged (it records co-tenants and does not refuse them); only the host-side launch wrapper changes, under independent review. No other design, cap, node, instance or seed change. |
 
+### 9 December 2026 (c) — D.3b terminal-audit binding B (coordinator, under R1-D3B-LAUNCH)
+
+Under the author's D.3b launch signature (R1-D3B-LAUNCH, "8 December 2026 (d)"), which authorizes the deepthought terminal audit, G7 assembly and one frozen paired analysis run and has the coordinator publish the audit binding after independent tier-E acceptance, the coordinator binds a corrected audit checkout. The production wrapper seals each chunk with `find . … | sha256sum`, so original seal entries carry a single leading `./`, which the audit checkout bound by R1-D3B-TERMINAL-AUDIT (`052aa576`) refuses at `stage`. The correction strips one leading `./` for D.3b chunk seals only, keeps every other check and the original seal bytes unchanged, and changes nothing else in the audit design. Review: `docs/r1/reviews/D3B_TERMINAL_AUDIT_B_REVIEW_20261209.md` (ACCEPTED @ eb85fff4; full suite base vs merge: identical failure IDs).
+
+| ID | Decision |
+|---|---|
+| R1-D3B-TERMINAL-AUDIT-B | Under the signed D.3b note `docs/r1/authorizations/d3b_20261208.md` (sha256 `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4`), which authorizes the deepthought terminal audit, G7 assembly and single frozen analysis for run `d3b-prod-20261208-a`, the coordinator binds audit code commit `eb85fff43947efcdb124ac4a19e2b30a8b761ec7` (supersedes `R1-D3B-TERMINAL-AUDIT` at `052aa576`: accepts the production wrapper's single leading `./` in original chunk seals; no other design change) and independent review `docs/r1/reviews/D3B_TERMINAL_AUDIT_B_REVIEW_20261209.md` (sha256 `f80c066df2f6721389b12ed1a4f705ec46f9ac66fb420decfb40ab02dac47bad`). |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
