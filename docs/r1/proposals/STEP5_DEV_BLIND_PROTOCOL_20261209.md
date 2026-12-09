@@ -1,6 +1,6 @@
 # Step5 immediate-edit forecast — blinded development protocol
 
-**Status:** prepared offline; **not executed**. No paid request has been sent and no target or label file has been read.
+**Status:** author parameters recorded; **not executed because `STEP_API_KEY` is still absent from the execution-process environment**. No paid request has been sent and no target or label file has been read.
 **Task branch:** `exp/step5-dev-blind-20261209`.
 **Base commit:** `04de87637c377080a5b77553ebc835851aae2a04`.
 **Implementation commit at preparation:** `150bf476045168cd386457e44e68bf0aa49c10b1`.
@@ -10,17 +10,18 @@ This protocol reuses the frozen [Qwen4/Kev Exp 1 protocol](QWEN4_KEV_EXP1_PROTOC
 
 ## 1. Author-supplied execution parameters
 
-All three fields were blank in the request. They must be filled before any paid request.
+The author supplied the following values on 9 Dec 2026.
 
-| Parameter | Required value | Status |
+| Parameter | Frozen value | Status |
 |---|---|---|
-| API host and region | Exact StepFun base URL, including region | **missing** |
-| Account-available model | Exact model ID accepted by that account/region | **missing** |
-| Total cost cap | Currency and amount, including smoke and retries | **missing** |
+| Execution host | `deepthought` | selected |
+| API host and region | `https://api.stepfun.com/v1` (China) | selected |
+| Account-available model | `step-5` | selected |
+| Total cost cap | CNY 30.00, including smoke and retries | selected |
+| Private config SHA-256 | `f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf` | recorded on data host |
+| `STEP_API_KEY` | author-injected process environment | **absent in both checked `deepthought` processes** |
 
-`STEP_API_KEY` is injected by the author into the execution-process environment. The producer checks only `bool(os.environ.get("STEP_API_KEY"))`; it never reads a secrets file and never writes the key, `Authorization` header, raw request headers or raw response text to a receipt or log. The key was absent from both the Mac process and the `deepthought` process checked on 9 Dec 2026.
-
-For the offline estimate only, the public StepFun page for `step-5` and the international endpoint were used as a **provisional** configuration. This does not select the production model or region for the blind test.
+`STEP_API_KEY` is injected by the author into the execution-process environment. The producer checks only `bool(os.environ.get("STEP_API_KEY"))`; it never reads a secrets file and never writes the key, `Authorization` header, raw request headers or raw response text to a receipt or log. The key was absent from the Mac process and from both the non-login and login-shell `deepthought` processes checked on 9 Dec 2026. Paid execution remains blocked until the author injects it and a fresh presence check passes.
 
 ## 2. Frozen roster, inputs and prompt projection
 
@@ -136,7 +137,7 @@ Run from the reviewed data-host checkout with the released roster and the accept
 ```sh
 export PYTHONPATH=<reviewed-checkout>
 export ROSTER=/ceph/dwong/qwen4_20261206/roster-decision-20261207
-export CONFIG=<author-config.json>
+export CONFIG=/ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
 export RUN=<fresh-data-host-run-directory>
 
 python3 -m r1.c3.train.step5_dev_blind audit \
@@ -166,9 +167,9 @@ python3 -m r1.c3.train.step5_dev_blind score \
 
 ## 8. Offline cost estimate
 
-The provisional estimate uses the public StepFun `step-5` list prices of USD 1.00 per million cache-miss input tokens, USD 0.10 per million cache-hit input tokens and USD 2.70 per million output tokens; output includes reasoning. See the official [Step 5 model page](https://platform.stepfun.ai/docs/en/guides/models/step-5), [Chat Completions reference](https://platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create) and [pricing table](https://platform.stepfun.ai/docs/en/guides/pricing/details). The author must confirm that these rates and the provisional model/region match the account before execution.
+The author-selected China-site configuration uses the public StepFun `step-5` list prices of CNY 7.00 per million cache-miss input tokens, CNY 0.70 per million cache-hit input tokens and CNY 20.00 per million output tokens; output includes reasoning. See the official [Step 5 model page](https://platform.stepfun.com/docs/zh/guides/models/step-5), [Chat Completions reference](https://platform.stepfun.com/docs/zh/api-reference/chat/chat-completion-create) and [pricing table](https://platform.stepfun.com/docs/zh/guides/pricing/details).
 
-With 181 dev rows and up to two transport attempts for both the synthetic smoke and every row, the conservative reservation is 364 requests, at most 902,576 prompt tokens and 372,736 completion tokens: **USD 1.9090**, or **USD 2.30** with 20% headroom. This is deliberately above the historical Qwen4 prompt-token proxy and treats every input token as a cache miss. Actual cost is expected to be lower but cannot be known before the smoke usage receipt. No paid request was sent for this estimate.
+With 181 dev rows and up to two transport attempts for both the synthetic smoke and every row, the conservative reservation is 364 requests, at most 902,576 prompt tokens and 372,736 completion tokens: **CNY 13.772752**, or **CNY 16.53** with 20% headroom. This is deliberately above the historical Qwen4 prompt-token proxy and treats every input token as a cache miss. It is below the author's CNY 30.00 cap. The final estimate receipt is `/ceph/dwong/qwen4_20261206/step5-cost-estimate-cn-20261209.json`, SHA-256 `7e20dcd22ad6f37fdc90223f3e7ccc1cd50e0de59a9a32ecf5b503b4b7bb61be`. Actual cost cannot be known before the smoke usage receipt. No paid request was sent for this estimate.
 
 ## 9. Completion and stop boundaries
 
