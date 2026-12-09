@@ -770,6 +770,10 @@ def freeze(args) -> None:
             for row in failures:
                 fh.write(canonical_json(row))
     attempts = read_jsonl(run_dir / "attempts.jsonl")
+    for row in attempts:
+        status = row.get("http_status")
+        if type(status) is int and 400 <= status < 500 and status not in (408, 429):
+            raise ValueError("attempt ledger contains a non-retryable HTTP 4xx; no freeze is permitted")
     attempts_by_id = defaultdict(list)
     for row in attempts:
         attempts_by_id[row["proposal_id"]].append(row)

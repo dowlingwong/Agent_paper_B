@@ -653,6 +653,24 @@ def test_crash_recovery_refuses_completed_response_without_served_model(tmp_path
         step5.infer(args)
 
 
+def test_freeze_refuses_a_stale_nonretryable_http_4xx_attempt(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    run_dir = _manual_run(tmp_path, config, smoke_path)
+    with (run_dir / "predictions.jsonl").open("wb") as preds, (run_dir / "attempts.jsonl").open("wb") as attempts:
+        for row in dev:
+            preds.write(step5.canonical_json({"proposal_id": row["proposal_id"], "probabilities": _valid_vector()}))
+        attempts.write(step5.canonical_json({"proposal_id": "d1", "attempt": 1, "request_sent": True,
+                                            "outcome": "request_failed", "http_status": 401,
+                                            "error_class": "HTTPError", "retryable": False,
+                                            "usage": {"cost": 0.0}}))
+        attempts.write(step5.canonical_json({"proposal_id": "d2", "attempt": 1, "request_sent": True,
+                                            "outcome": "valid", "http_status": 200,
+                                            "actual_model": "step-5", "probabilities": _valid_vector(),
+                                            "usage": {"cost": 0.0}}))
+    with pytest.raises(ValueError, match="non-retryable HTTP 4xx"):
+        step5.freeze(SimpleNamespace(roster=tmp_path / "roster", run_dir=run_dir))
+
+
 def test_freeze_independently_checks_run_prompt_binding(tmp_path, monkeypatch):
     config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
     run_dir = _manual_run(tmp_path, config, smoke_path, prompt="b" * 64)
