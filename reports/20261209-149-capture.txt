@@ -1,0 +1,93 @@
+Compute 20261209-149 capture — D.3b chunk 12 running; audit provenance preflight PASS; Step5 key absent
+Captured 2026-12-09 17:06–17:14Z by the Paper B compute worker.
+
+== Git tips ==
+origin/main                    8349f87e8cad8acfbb2b5eb644d367b313f62160
+origin/coord/coordinator       81f776ef09f9fdec13c9ad91f32c394bfdd9b85a
+origin/coord/compute (parent)  26b63ccc48b3a56d52f7df9842c5f5c276172ec4
+task branch base               26b63ccc48b3a56d52f7df9842c5f5c276172ec4
+
+== Queue / task cards (origin/coord/coordinator) ==
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+(20261126-00 takeover card read: kit c1 closed 166db0eb, G.1b sealed cbc86fc5; no pending action)
+
+== Ada: attempt-05 session and chunk 12 ==
+$ date -u
+Wed Dec  9 05:11:57 PM UTC 2026
+$ tmux list-sessions
+d3b-prod-20261208-a-a05: 1 windows (created Wed Dec  9 05:06:07 2026)
+$ tmux list-panes -t d3b-prod-20261208-a-a05 -F 'pane_pid=#{pane_pid}'
+pane_pid=2612872
+$ ls -1 $R/chunks/12-A5-openml_sonar/campaigns | wc -l
+10
+$ tail -3 $R/driver.log
+2026-12-09T16:31:50Z chunk_start tag=12 arm=A5 node=openml_sonar card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+2026-12-09T16:31:56Z proposer_ready tag=12 pid=3807470
+2026-12-09T16:32:19Z sidecar_ready tag=12 pid=3807746 digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+$ cat $R/usage.json
+{"run_id":"d3b-prod-20261208-a","chunks_done":11,"held_device_hours_total":12.124764,"utc":"2026-12-09T16:31:48Z"}
+$ nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader | sed -n '7p'
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 34220 MiB, 49140 MiB, 94 %
+
+Chunk 11 seal (last sealed):
+2026-12-09T16:31:48Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/11-A3-openml_sonar sha256=28c22029818fb0462b103d5ac8447f8ff6dea80c24125ff6f828c6c4b7e87c52
+
+Chunk-12 admission record (from driver.log at 16:31:50Z):
+card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 lease=/data1/zli538/r1_locks/gpu6.lock
+mode=shared free_mib=45971 used_mib=3169 co_tenants=1 co_tenant_mib=3150
+
+== Deepthought: terminal-audit provenance preflight ==
+$ cd /ceph/dwong/d3b_audit_20261208/code
+$ git rev-parse HEAD
+052aa576a3ae9c1a1eb998234eacf38978d0ad80
+$ git status --porcelain
+(empty)
+$ git merge-base --is-ancestor ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 HEAD; echo $?
+0
+$ git fetch origin main:refs/remotes/origin/main
+   f8c0680d..8349f87e  main       -> origin/main
+$ git rev-parse refs/remotes/origin/main
+8349f87e8cad8acfbb2b5eb644d367b313f62160
+$ git ls-remote origin refs/heads/main | cut -f1
+8349f87e8cad8acfbb2b5eb644d367b313f62160
+
+$ unset PYTHONPATH
+$ export AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=
+$ /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B -c \
+    "from pathlib import Path; from r1.c3 import audit; import json; print(json.dumps(audit.evidence_paper_provenance(Path('.'), '052aa576a3ae9c1a1eb998234eacf38978d0ad80', 'docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md'), sort_keys=True))"
+{"paper_code_clean": true, "paper_code_commit": "052aa576a3ae9c1a1eb998234eacf38978d0ad80", "published_main": "8349f87e8cad8acfbb2b5eb644d367b313f62160", "review_path": "docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md", "review_sha256": "a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922"}
+
+Published review blob check on main:
+$ git show origin/main:docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md | sha256sum
+a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922  -
+
+$ df -h /ceph | tail -1
+... 1.4P 1000T 332T 76% /ceph
+$ condor_q -all | tail -3
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+$ uptime
+18:07:56 up 112 days, 11:27, 1 user, load average: 1.13, 1.07, 1.43
+
+Staging note: /ceph/dwong/d3b_audit_20261208/STAGED says
+"STAGED 052aa576a3ae9c1a1eb998234eacf38978d0ad80 probe_rc=2"; authority-probe.txt is the
+staging script's intentional negative probe (synthetic admission digest all zeros), not a
+failed audit gate.
+
+== Deepthought: Step5 gate ==
+$ python3 -c 'import os; print("STEP_API_KEY_PRESENT", bool(os.environ.get("STEP_API_KEY")))'
+STEP_API_KEY_PRESENT False
+$ sha256sum /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf  /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+$ uptime
+18:06:59 up 112 days, 11:26, 1 user, load average: 0.94, 1.03, 1.44
+
+== Hosts (last committed observations, not re-read this round) ==
+TASL-2: load 0.06; RTX 4090 353 MiB / 0 % (report 148)
+TASL-7: load 0.00; RTX 4090 48 MiB / 0 % (report 148)
+Ada foreign cards: counts/MiB only, untouched (report 148; no account names)
+
+== Journal ==
+No new intent or submitted event this round: attempt 05 was submitted 2026-12-09T13:06:11Z
+under key d3b-prod-20261208-a-a05 (tmux pane_pid 2612872); reused unchanged.
