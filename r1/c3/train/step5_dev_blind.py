@@ -88,11 +88,31 @@ def read_jsonl(path: Path) -> list[dict]:
         return [json.loads(line) for line in fh if line.strip()]
 
 
+def rows_from_bytes(raw: bytes) -> list[dict]:
+    return [json.loads(line) for line in raw.splitlines() if line.strip()]
+
+
+def write_stop(run_dir: Path, record: dict) -> None:
+    path = run_dir / "RUN_STOPPED.json"
+    if path.exists():
+        if json.loads(path.read_text()) != record:
+            raise ValueError("existing RUN_STOPPED.json differs from the current stop")
+        return
+    write_json(path, record)
+
+
 def code_hashes() -> dict:
+    c3 = Path(__file__).resolve().parents[1]
+    train = Path(__file__).resolve().parent
     return {
         "step5_dev_blind.py": file_sha256(Path(__file__)),
         "qwen4_pilot.py": file_sha256(Path(pilot.__file__)),
-        "kev_decision_value.py": file_sha256(Path(__file__).with_name("kev_decision_value.py")),
+        "kev_decision_value.py": file_sha256(train / "kev_decision_value.py"),
+        "rules.py": file_sha256(c3 / "rules.py"),
+        "arms.py": file_sha256(c3 / "arms.py"),
+        "metrics.py": file_sha256(train / "metrics.py"),
+        "labels.py": file_sha256(c3 / "labels.py"),
+        "types.py": file_sha256(train / "types.py"),
     }
 
 
@@ -220,13 +240,17 @@ def usage_from_reply(reply: dict, messages: list[dict], config: dict) -> dict:
     prompt_actual = usage.get("prompt_tokens")
     completion_actual = usage.get("completion_tokens")
     cached = usage.get("prompt_cache_hit_tokens", usage.get("cached_tokens", 0)) or 0
-    prompt = int(prompt_actual) if prompt_actual is not None else prompt_token_upper_bound(messages)
-    completion = int(completion_actual) if completion_actual is not None else config["max_tokens"]
+    for value in (prompt_actual, completion_actual, cached):
+        if value is not None and (type(value) is not int or value < 0):
+            raise ValueError("provider token usage must be nonnegative integers")
+    prompt = prompt_actual if prompt_actual is not None else prompt_token_upper_bound(messages)
+    completion = completion_actual if completion_actual is not None else config["max_tokens"]
+    cached = min(prompt, int(cached))
     result = {
         "prompt_tokens": prompt,
         "completion_tokens": completion,
         "total_tokens": prompt + completion,
-        "cached_input_tokens": int(cached),
+        "cached_input_tokens": cached,
         "usage_complete": prompt_actual is not None and completion_actual is not None,
         "cost_is_estimate": prompt_actual is None or completion_actual is None,
     }
@@ -437,6 +461,7 @@ def infer(args) -> None:
         raise ValueError("prompt serialization differs from the reviewed digest")
     served_model, smoke_cost, smoke_estimated, smoke_failed, smoke_api_requests = _load_smoke(args.smoke, digest)
     smoke_paths = [str(path.resolve()) for path in args.smoke]
+    smoke_hashes = [file_sha256(path) for path in args.smoke]
     run_dir = args.run_dir
     freeze_path = run_dir / "FREEZE.json"
     if freeze_path.exists():
@@ -450,12 +475,13 @@ def infer(args) -> None:
             "smoke_served_model": served_model, "smoke_cost": smoke_cost,
             "smoke_cost_is_estimate": smoke_estimated, "smoke_failed_receipts": smoke_failed,
             "smoke_api_requests": smoke_api_requests, "smoke_receipts": smoke_paths,
+            "smoke_receipt_sha256": smoke_hashes,
             "code": code_hashes(), "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         })
     run = json.loads((run_dir / "RUN.json").read_text())
     if (run["config_sha256"] != digest or run["prompt_serialization_sha256"] != summary["prompt_serialization_sha256"]
             or run["smoke_receipts"] != smoke_paths or run["smoke_served_model"] != served_model
-            or float(run["smoke_cost"]) != smoke_cost):
+            or run.get("smoke_receipt_sha256") != smoke_hashes or float(run["smoke_cost"]) != smoke_cost):
         raise ValueError("resume config, prompt or smoke receipts differ from the original run")
     expected = {row["proposal_id"] for row in dev}
     predictions_path, attempts_path = run_dir / "predictions.jsonl", run_dir / "attempts.jsonl"
@@ -484,16 +510,17 @@ def infer(args) -> None:
     for pid, last in last_attempt.items():
         if pid in terminal:
             continue
-        if last.get("actual_model") not in (None, served_model):
-            raise ValueError("served model ID changed between smoke and dev; collection stopped before freeze")
         outcome = last["outcome"]
+        if outcome != "request_failed" and last.get("actual_model") != served_model:
+            raise ValueError("completed response has no matching served model ID; collection stopped before freeze")
         if outcome == "valid":
             append_jsonl(predictions_path, {"proposal_id": pid, "probabilities": last["probabilities"]})
             terminal.add(pid)
         elif outcome in {"invalid_output", "truncated"}:
             append_jsonl(predictions_path, {"proposal_id": pid, "invalid": outcome})
             terminal.add(pid)
-        elif outcome == "request_failed" and attempt_counts[pid] >= config["max_transport_attempts"]:
+        elif outcome == "request_failed" and (attempt_counts[pid] >= config["max_transport_attempts"]
+                                               or last.get("retryable") is False):
             append_jsonl(predictions_path, {"proposal_id": pid, "invalid": "request_failed"})
             terminal.add(pid)
     budget = Budget(config, smoke_cost + sum(float(row.get("usage", {}).get("cost", 0.0))
@@ -507,9 +534,9 @@ def infer(args) -> None:
             try:
                 budget.check(messages)
             except RuntimeError as exc:
-                write_json(run_dir / "RUN_STOPPED.json", {"reason": "budget_exhausted", "terminal_rows": len(terminal),
-                                                          "planned_rows": len(expected), "cost": budget.spent,
-                                                          "currency": config["currency"]})
+                write_stop(run_dir, {"reason": "budget_exhausted", "terminal_rows": len(terminal),
+                                     "planned_rows": len(expected), "cost": budget.spent,
+                                     "currency": config["currency"]})
                 raise SystemExit(str(exc)) from None
             attempt_counts[pid] += 1
             record = {"proposal_id": pid, "attempt": attempt_counts[pid], "request_sent": True}
@@ -549,14 +576,14 @@ def infer(args) -> None:
             terminal.add(pid)
             break
     if terminal != expected:
-        write_json(run_dir / "RUN_STOPPED.json", {"reason": "budget_or_incomplete", "terminal_rows": len(terminal),
-                                                  "planned_rows": len(expected), "cost": budget.spent,
-                                                  "currency": config["currency"]})
+        write_stop(run_dir, {"reason": "budget_or_incomplete", "terminal_rows": len(terminal),
+                             "planned_rows": len(expected), "cost": budget.spent,
+                             "currency": config["currency"]})
         raise SystemExit("run incomplete; no freeze is permitted")
     if budget.spent > config["max_cost"] + 1e-12:
-        write_json(run_dir / "RUN_STOPPED.json", {"reason": "budget_exceeded", "terminal_rows": len(terminal),
-                                                  "planned_rows": len(expected), "cost": budget.spent,
-                                                  "currency": config["currency"]})
+        write_stop(run_dir, {"reason": "budget_exceeded", "terminal_rows": len(terminal),
+                             "planned_rows": len(expected), "cost": budget.spent,
+                             "currency": config["currency"]})
         raise SystemExit("run exceeded the author's total cost cap; no freeze is permitted")
     ready_path = run_dir / "READY_FOR_FREEZE.json"
     ready = {"rows": len(expected), "cost": budget.spent, "currency": config["currency"],
@@ -574,10 +601,17 @@ def freeze(args) -> None:
     run_dir = args.run_dir
     if (run_dir / "FREEZE.json").exists():
         raise ValueError("run already has a FREEZE.json")
-    run = json.loads((run_dir / "RUN.json").read_text())
+    run_raw = (run_dir / "RUN.json").read_bytes()
+    run = json.loads(run_raw)
     if config_digest(run["config"]) != run["config_sha256"]:
         raise ValueError("RUN.json config digest is inconsistent")
+    if run.get("code") != code_hashes():
+        raise ValueError("producer code changed between inference and freeze")
     _, _, dev, summary = load_roster(args.roster)
+    if (run.get("schema") != SCHEMA + "-run/1" or run.get("roster_sha256") != ROSTER_SHA
+            or run.get("dev_inputs_sha256") != DEV_INPUT_SHA
+            or run.get("prompt_serialization_sha256") != summary["prompt_serialization_sha256"]):
+        raise ValueError("RUN.json roster, input or prompt binding differs from the current audited inputs")
     expected = {row["proposal_id"] for row in dev}
     dev_by_id = {row["proposal_id"]: row for row in dev}
     predictions_path = run_dir / "predictions.jsonl"
@@ -609,8 +643,11 @@ def freeze(args) -> None:
             raise ValueError("attempt ledger is not sequential by proposal ID")
         if not 1 <= len(ledger) <= run["config"]["max_transport_attempts"]:
             raise ValueError("attempt count outside the frozen transport policy")
-        if any(row.get("actual_model") not in (None, run["smoke_served_model"]) for row in ledger):
-            raise ValueError("actual served model IDs are absent or inconsistent")
+        for row in ledger:
+            if row["outcome"] != "request_failed" and row.get("actual_model") != run["smoke_served_model"]:
+                raise ValueError("completed response has no matching served model ID")
+            if row["outcome"] == "request_failed" and row.get("actual_model") not in (None, run["smoke_served_model"]):
+                raise ValueError("transport failure has an inconsistent served model ID")
         last = ledger[-1]
         if pid in valid:
             if last["outcome"] != "valid" or sum(row["outcome"] == "valid" for row in ledger) != 1:
@@ -621,11 +658,19 @@ def freeze(args) -> None:
             if last["outcome"] != by_id[pid]["invalid"] or last.get("invalid") != by_id[pid]["invalid"]:
                 raise ValueError("format failure was retried or differs from its terminal attempt")
         elif by_id[pid]["invalid"] == "request_failed":
-            if len(ledger) != run["config"]["max_transport_attempts"] or any(row["outcome"] != "request_failed" for row in ledger):
-                raise ValueError("request_failed must exhaust the capped transport attempts")
-    smoke_receipts = [json.loads(Path(path).read_text()) for path in run["smoke_receipts"]]
+            exhausted = (len(ledger) == run["config"]["max_transport_attempts"]
+                         or ledger[-1].get("retryable") is False)
+            if not exhausted or any(row["outcome"] != "request_failed" for row in ledger):
+                raise ValueError("request_failed must be non-retryable or exhaust the capped transport attempts")
+    smoke_raws = [Path(path).read_bytes() for path in run["smoke_receipts"]]
+    smoke_receipts = [json.loads(raw) for raw in smoke_raws]
+    if run.get("smoke_receipt_sha256") != [sha256_bytes(raw) for raw in smoke_raws]:
+        raise ValueError("smoke receipt bytes changed before freeze")
     if any(receipt.get("config_sha256") != run["config_sha256"] for receipt in smoke_receipts):
         raise ValueError("smoke receipt config changed before freeze")
+    passing = [receipt for receipt in smoke_receipts if receipt.get("output_valid")]
+    if not passing or {receipt.get("served_model") for receipt in passing} != {run["smoke_served_model"]}:
+        raise ValueError("smoke receipts do not establish the frozen served model")
     if sum(float(receipt["cost"]) for receipt in smoke_receipts) != float(run["smoke_cost"]):
         raise ValueError("smoke cost changed before freeze")
     smoke_tokens, dev_tokens = Counter(), Counter()
@@ -645,7 +690,7 @@ def freeze(args) -> None:
         "schema": SCHEMA + "-freeze/1",
         "label_status": "development",
         "targets_read": False,
-        "run_sha256": file_sha256(run_dir / "RUN.json"),
+        "run_sha256": sha256_bytes(run_raw),
         "config": run["config"], "config_sha256": run["config_sha256"],
         "roster_sha256": ROSTER_SHA, "dev_inputs_sha256": DEV_INPUT_SHA,
         "dev_ids_sha256": DEV_IDS_SHA, "qwen4_124_ids_sha256": QWEN4_124_IDS_SHA,
@@ -665,7 +710,8 @@ def freeze(args) -> None:
         "usage_complete": all(receipt["usage"].get("usage_complete", False) for receipt in smoke_receipts)
                           and all(row.get("usage", {}).get("usage_complete", False) for row in attempts),
         "cost": cost, "cost_is_estimate": any(receipt.get("cost_is_estimate") for receipt in smoke_receipts)
-                                   or any(row.get("usage", {}).get("cost_is_estimate", False) for row in attempts),
+                                   or any(row.get("usage", {}).get("cost_is_estimate", False) for row in attempts)
+                                   or any(row["outcome"] == "request_failed" for row in attempts),
         "currency": run["config"]["currency"], "budget": run["config"]["max_cost"],
         "requested_model": run["config"]["requested_model"], "served_model": run["smoke_served_model"],
         "code": code_hashes(), "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -726,8 +772,8 @@ def _decision_comparison(left_name: str, right_name: str, left: dict, right: dic
                          ids: set[str], dev: dict, labels: dict, draws: int) -> dict:
     values = defaultdict(lambda: defaultdict(list))
     counts = Counter()
-    run_table = Counter()
-    keep_table = Counter()
+    run_table = Counter({"both_run": 0, "left_only_run": 0, "right_only_run": 0, "both_skip": 0})
+    keep_table = Counter({"both_keep": 0, "left_only_keep": 0, "right_only_keep": 0, "both_discard": 0})
     directions = {name: Counter() for name in ("agree", "left_only_runs", "right_only_runs",
                                                "left_only_keeps", "right_only_keeps")}
     rows_private = []
@@ -781,12 +827,21 @@ def _decision_comparison(left_name: str, right_name: str, left: dict, right: dic
         raise ValueError(f"no valid paired decision rows for {left_name} vs {right_name}")
     task, pooled, equal = pilot._estimate(values, draws, np.random.default_rng(BOOTSTRAP_SEED))
     ordered = sorted(rows_private, key=lambda row: row["net_utility"])
-    total_utility = sum(row["net_utility"] for row in rows_private)
+    def utility_bin(value):
+        if value <= -1.0:
+            return "<= -1"
+        if value <= -0.1:
+            return "(-1, -0.1]"
+        if value < 0.0:
+            return "(-0.1, 0)"
+        if value < 0.1:
+            return "[0, 0.1)"
+        if value < 1.0:
+            return "[0.1, 1)"
+        return ">= 1"
     def sensitivity(case):
         return {"task": case["node"], "direction": case["direction"],
-                "pooled_net_utility_per_edit": total_utility / len(rows_private),
-                "pooled_excluding_case": ((total_utility - case["net_utility"]) / (len(rows_private) - 1)
-                                          if len(rows_private) > 1 else None)}
+                "net_utility_bin": utility_bin(case["net_utility"])}
     return {
         "left": left_name, "right": right_name, "paired_rows": len(rows_private),
         "paired_search_starts": len({row["instance"] for row in rows_private}),
@@ -888,7 +943,8 @@ def _public_task(task: dict) -> dict:
 
 def _public_comparison(comparison: dict) -> dict:
     if comparison["rps"] is None:
-        return {"paired_rows": 0, "rps": None, "decisions": None, "note": comparison["note"]}
+        return {"paired_rows": 0, "paired_search_starts": 0, "tasks_in_estimate": [],
+                "single_start_tasks": [], "rps": None, "decisions": None, "note": comparison["note"]}
     rps, dec = comparison["rps"], comparison["decisions"]
     return {
         "paired_rows": rps["paired_rows"], "paired_search_starts": rps["paired_search_starts"],
@@ -941,23 +997,32 @@ def public_summary(private: dict, freeze: dict) -> dict:
 
 def score(args) -> None:
     run_dir = args.run_dir
-    freeze = json.loads(pilot.captured_bytes(run_dir / "FREEZE.json"))
+    freeze_raw = pilot.captured_bytes(run_dir / "FREEZE.json")
+    if sha256_bytes(freeze_raw) != args.freeze_sha256:
+        raise ValueError("FREEZE.json differs from the independently accepted digest")
+    freeze = json.loads(freeze_raw)
     if freeze.get("schema") != SCHEMA + "-freeze/1" or freeze.get("targets_read") is not False:
         raise ValueError("a valid pre-label freeze receipt is required")
-    if file_sha256(run_dir / "FREEZE.json") != args.freeze_sha256:
-        raise ValueError("FREEZE.json differs from the independently accepted digest")
-    if file_sha256(run_dir / "RUN.json") != freeze["run_sha256"]:
-        raise ValueError("RUN.json changed after freeze")
-    if file_sha256(run_dir / "predictions.jsonl") != freeze["predictions_sha256"]:
-        raise ValueError("prediction bytes changed after freeze")
-    if file_sha256(run_dir / "failures.jsonl") != freeze["failures_sha256"]:
-        raise ValueError("failure bytes changed after freeze")
-    if file_sha256(run_dir / "attempts.jsonl") != freeze["attempts_sha256"]:
-        raise ValueError("attempt bytes changed after freeze")
+    pilot.captured_bytes(run_dir / "RUN.json", freeze["run_sha256"])
+    prediction_raw = pilot.captured_bytes(run_dir / "predictions.jsonl", freeze["predictions_sha256"])
+    pilot.captured_bytes(run_dir / "failures.jsonl", freeze["failures_sha256"])
+    pilot.captured_bytes(run_dir / "attempts.jsonl", freeze["attempts_sha256"])
+    step5_rows = rows_from_bytes(prediction_raw)
+    qwen4_rows = rows_from_bytes(pilot.captured_bytes(args.qwen4, QWEN4_DEV_SHA))
+    kev4b_rows = rows_from_bytes(pilot.captured_bytes(args.kev4b, KEV4B_DEV_SHA))
     manifest, train, dev, summary = load_roster(args.roster)
     if summary["prompt_serialization_sha256"] != freeze["prompt_serialization_sha256"]:
         raise ValueError("prompt bytes changed after freeze")
-    # This is the first command path that opens target/label files.
+    expected = {row["proposal_id"] for row in dev}
+    step5_valid = set(pilot.predictions(step5_rows, expected)[0])
+    qwen4_valid = set(pilot.predictions(qwen4_rows, expected)[0])
+    kev4b_valid = set(pilot.predictions(kev4b_rows, expected)[0])
+    if len(qwen4_valid) != 124 or id_set_digest(qwen4_valid) != QWEN4_124_IDS_SHA:
+        raise ValueError("Qwen4 predictions do not reproduce the frozen 124-ID subset")
+    if len(kev4b_valid) != 181 or id_set_digest(kev4b_valid) != DEV_IDS_SHA:
+        raise ValueError("Kev-4B predictions do not cover the frozen 181-ID roster")
+    # All prediction bytes and ID contracts are accepted before this first
+    # target/label read.  The parsed rows above are the exact accepted bytes.
     train_targets = pilot.read_rows(args.roster / "train.targets.jsonl", manifest["files"]["train.targets.jsonl"])
     dev_targets = pilot.read_rows(args.roster / "dev.targets.jsonl", manifest["files"]["dev.targets.jsonl"])
     root = pilot._safe_path(args.release_root)
@@ -967,13 +1032,10 @@ def score(args) -> None:
     if labels_path.resolve() != labels_path:
         raise ValueError("unexpected label partition alias")
     labels, _ = arms_freeze.load_traindev(root, "sweep2", pilot.SWEEP2_RECEIPT)
-    step5_rows = pilot.read_rows(run_dir / "predictions.jsonl", freeze["predictions_sha256"])
-    qwen4_rows = pilot.read_rows(args.qwen4, QWEN4_DEV_SHA)
-    kev4b_rows = pilot.read_rows(args.kev4b, KEV4B_DEV_SHA)
     result = score_rosters(train_targets, dev_targets, step5_rows, qwen4_rows, kev4b_rows, labels)
     result |= {
         "roster_sha256": ROSTER_SHA, "predictions_sha256": freeze["predictions_sha256"],
-        "freeze_sha256": file_sha256(run_dir / "FREEZE.json"),
+        "freeze_sha256": args.freeze_sha256,
         "qwen4_predictions_sha256": QWEN4_DEV_SHA, "kev4b_predictions_sha256": KEV4B_DEV_SHA,
         "dev_ids_sha256": DEV_IDS_SHA, "qwen4_124_ids_sha256": QWEN4_124_IDS_SHA,
         "release_sha256": pilot.SWEEP2_RECEIPT,
@@ -982,9 +1044,14 @@ def score(args) -> None:
     }
     write_json(args.out, result)
     write_json(args.public_out, public_summary(result, freeze))
+    denominators = {scope: {name: (value["rps"]["paired_rows"] if value["rps"] is not None else 0)
+                            for name, value in comparisons.items()}
+                    for scope, comparisons in (("full_181", result["full_181"]),
+                                               ("qwen4_124", result["qwen4_124"]["comparisons"]))}
     print(json.dumps({"scored": True, "private_sha256": file_sha256(args.out),
-                      "public_sha256": file_sha256(args.public_out), "common_124": result["qwen4_124"]["roster_rows"],
-                      "step5_valid": result["coverage"]["step5"]["valid"]}, sort_keys=True))
+                      "public_sha256": file_sha256(args.public_out),
+                      "qwen4_roster_rows": result["qwen4_124"]["roster_rows"],
+                      "step5_valid": len(step5_valid), "pair_denominators": denominators}, sort_keys=True))
 
 
 def estimate(args) -> None:
@@ -992,14 +1059,15 @@ def estimate(args) -> None:
     _, _, dev, summary = load_roster(args.roster)
     bounds = [prompt_token_upper_bound(prompt_messages(row["prompt"])) for row in dev]
     smoke_bound = prompt_token_upper_bound(prompt_messages(synthetic_prompt()))
-    requests = 1 + len(dev) * config["max_transport_attempts"]
-    prompt_tokens = smoke_bound + sum(bounds) * config["max_transport_attempts"]
+    smoke_attempts = config["max_transport_attempts"]
+    requests = smoke_attempts + len(dev) * config["max_transport_attempts"]
+    prompt_tokens = smoke_bound * smoke_attempts + sum(bounds) * config["max_transport_attempts"]
     completion_tokens = requests * config["max_tokens"]
     cost = request_cost(config, {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
                                   "cached_input_tokens": 0})
     result = summary | {
         "config_sha256": config_digest(config), "currency": config["currency"],
-        "worst_case": {"requests": requests, "smoke_requests": 1, "dev_rows": len(dev),
+        "worst_case": {"requests": requests, "smoke_requests": smoke_attempts, "dev_rows": len(dev),
                        "transport_attempts_per_row": config["max_transport_attempts"],
                        "prompt_token_upper_bound": prompt_tokens, "completion_token_upper_bound": completion_tokens,
                        "cost": cost, "recommended_cap_with_20pct_headroom": math.ceil(cost * 1.2 * 100) / 100},

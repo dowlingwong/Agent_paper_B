@@ -62,7 +62,12 @@ def _valid_vector():
 
 
 def _patch_safe_bytes(monkeypatch):
-    monkeypatch.setattr(pilot, "captured_bytes", lambda path, expected=None: Path(path).read_bytes())
+    def captured(path, expected=None):
+        raw = Path(path).read_bytes()
+        if expected is not None and step5.sha256_bytes(raw) != expected:
+            raise ValueError("test hash mismatch")
+        return raw
+    monkeypatch.setattr(pilot, "captured_bytes", captured)
 
 
 def test_prompt_serialization_is_the_original_teacher_projection():
@@ -168,7 +173,7 @@ def _synthetic_rosters():
     train, dev, labels = [], [], []
     low, high = np.eye(12)[[1, 10]].tolist()
     for task_index, node in enumerate(tasks):
-        train.append({"proposal_id": f"train-{node}", "node": node, "y": high})
+        train.append({"proposal_id": f"train-{node}", "node": node, "instance": f"{node}-train", "y": high})
         for start_index in range(3):
             for row_index in range(9):
                 pid = f"dev-{node}-{start_index}-{row_index}"
@@ -224,8 +229,33 @@ def test_scorer_reports_pair_denominators_and_public_summary_has_no_row_data(mon
     for forbidden in ("proposal_id", "instance", "probabilities", "delta_label", "sigma_node", "sigma_cmp"):
         assert f'"{forbidden}"' not in encoded
     assert "dev-digits_mlp" not in encoded
+    assert "-start-" not in encoded
     assert "endpoint" not in public["model"]["settings"]
     assert "gain_z" not in encoded
+    assert "pooled_excluding_case" not in encoded
+    assert isinstance(public["full_181"]["step5_vs_train_mean"]["rps"]["by_task"]["digits_mlp"]["search_starts"], int)
+
+
+def test_rps_pairwise_helper_matches_frozen_pilot_scorer_exactly():
+    train, dev, labels, low, high = _synthetic_rosters()
+    all_ids = {row["proposal_id"] for row in dev}
+    qwen_ids = set(list(sorted(all_ids))[:124])
+    qwen_rows = _prediction_rows(dev, qwen_ids, low)
+    kev_rows = _prediction_rows(dev, all_ids, high)
+    legacy = pilot.score(train, dev, {"qwen4": qwen_rows, "kev-4b": kev_rows}, draws=50)
+    dev_by_id = pilot._indexed(dev)
+    qwen = pilot.predictions(qwen_rows, all_ids)[0]
+    kev = pilot.predictions(kev_rows, all_ids)[0]
+    ours = step5._rps_comparison("qwen4", "kev-4b", qwen, kev, qwen_ids, dev_by_id, 50)
+    columns = legacy["columns"]
+    indices = [columns.index("qwen4"), columns.index("kev-4b"), columns.index("qwen4 - kev-4b")]
+    assert ours["pooled"]["estimate"] == pytest.approx([legacy["pooled"]["estimate"][i] for i in indices])
+    assert np.asarray(ours["pooled"]["ci95"]) == pytest.approx(
+        np.asarray([legacy["pooled"]["ci95"][i] for i in indices]))
+    assert ours["equal_task"]["estimate"] == pytest.approx([legacy["equal_task"]["estimate"][i] for i in indices])
+    for node in ours["by_task"]:
+        assert ours["by_task"][node]["estimate"] == pytest.approx(
+            [legacy["by_task"][node]["estimate"][i] for i in indices])
 
 
 def test_scorer_reports_zero_step5_coverage_without_imputing_estimates(monkeypatch):
@@ -264,6 +294,24 @@ def _run_fixture(tmp_path, monkeypatch):
         "attempts": [{"outcome": "valid"}],
     }))
     return config, dev, smoke_path
+
+
+def _manual_run(tmp_path, config, smoke_path, *, prompt="a" * 64):
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "RUN.json").write_text(json.dumps({
+        "schema": step5.SCHEMA + "-run/1",
+        "config": config, "config_sha256": step5.config_digest(config),
+        "roster_sha256": step5.ROSTER_SHA, "dev_inputs_sha256": step5.DEV_INPUT_SHA,
+        "prompt_serialization_sha256": prompt,
+        "smoke_receipts": [str(smoke_path)], "smoke_receipt_sha256": [step5.file_sha256(smoke_path)],
+        "smoke_cost": 0.001, "smoke_cost_is_estimate": False,
+        "smoke_api_requests": 1, "smoke_failed_receipts": 0,
+        "smoke_served_model": "step-5", "code": step5.code_hashes(),
+    }))
+    (run_dir / "predictions.jsonl").write_text("")
+    (run_dir / "attempts.jsonl").write_text("")
+    return run_dir
 
 
 def test_infer_resumes_by_id_retries_transport_only_and_freezes_before_labels(tmp_path, monkeypatch):
@@ -307,10 +355,13 @@ def test_freeze_refuses_duplicate_or_missing_prediction_ids(tmp_path, monkeypatc
     run_dir.mkdir()
     config = _config()
     (run_dir / "RUN.json").write_text(json.dumps({
+        "schema": step5.SCHEMA + "-run/1",
         "config": config, "config_sha256": step5.config_digest(config),
-        "smoke_receipts": [str(smoke_path)], "smoke_cost": 0.001,
-        "smoke_api_requests": 1, "smoke_failed_receipts": 0,
-        "smoke_served_model": "step-5",
+        "roster_sha256": step5.ROSTER_SHA, "dev_inputs_sha256": step5.DEV_INPUT_SHA,
+        "prompt_serialization_sha256": "a" * 64,
+        "smoke_receipts": [str(smoke_path)], "smoke_receipt_sha256": [step5.file_sha256(smoke_path)],
+        "smoke_cost": 0.001, "smoke_api_requests": 1, "smoke_failed_receipts": 0,
+        "smoke_served_model": "step-5", "code": step5.code_hashes(),
     }))
     (run_dir / "predictions.jsonl").write_text(json.dumps({"proposal_id": "d1", "probabilities": _valid_vector()}) + "\n")
     (run_dir / "attempts.jsonl").write_text(json.dumps({"proposal_id": "d1", "attempt": 1,
@@ -318,3 +369,86 @@ def test_freeze_refuses_duplicate_or_missing_prediction_ids(tmp_path, monkeypatc
                                                         "probabilities": _valid_vector(), "usage": {"cost": 0.0}}) + "\n")
     with pytest.raises(ValueError, match="exactly one terminal row"):
         step5.freeze(SimpleNamespace(roster=tmp_path / "roster", run_dir=run_dir))
+
+
+def test_nonretryable_http_failure_is_terminal_and_can_freeze(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    def fake_post(config, messages):
+        raise step5.TransportFailure(400, False, "HTTPError")
+    monkeypatch.setattr(step5, "post_chat", fake_post)
+    args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
+                           prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=tmp_path / "run",
+                           allow_paid=True)
+    step5.infer(args)
+    step5.freeze(SimpleNamespace(roster=args.roster, run_dir=args.run_dir))
+    freeze = json.loads((args.run_dir / "FREEZE.json").read_text())
+    assert freeze["failures"] == {"request_failed": 2}
+    assert freeze["api_requests"] == 2
+    assert freeze["transport_retries"] == 0
+
+
+def test_crash_recovery_does_not_retry_nonretryable_failure(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    run_dir = _manual_run(tmp_path, config, smoke_path)
+    with (run_dir / "attempts.jsonl").open("wb") as fh:
+        for row in dev:
+            fh.write(step5.canonical_json({"proposal_id": row["proposal_id"], "attempt": 1,
+                                           "request_sent": True, "outcome": "request_failed",
+                                           "http_status": 400, "error_class": "HTTPError",
+                                           "retryable": False}))
+    monkeypatch.setattr(step5, "post_chat", lambda *a: pytest.fail("non-retryable failure was retried"))
+    args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
+                           prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=run_dir,
+                           allow_paid=True)
+    step5.infer(args)
+    assert step5.read_jsonl(run_dir / "predictions.jsonl") == [
+        {"proposal_id": row["proposal_id"], "invalid": "request_failed"} for row in dev]
+    step5.freeze(SimpleNamespace(roster=args.roster, run_dir=run_dir))
+
+
+def test_crash_recovery_refuses_completed_response_without_served_model(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    run_dir = _manual_run(tmp_path, config, smoke_path)
+    (run_dir / "attempts.jsonl").write_text(step5.canonical_json({
+        "proposal_id": "d1", "attempt": 1, "outcome": "valid", "actual_model": None,
+        "probabilities": _valid_vector(), "usage": {"cost": 0.0},
+    }).decode())
+    monkeypatch.setattr(step5, "post_chat", lambda *a: pytest.fail("request sent before model validation"))
+    args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
+                           prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=run_dir,
+                           allow_paid=True)
+    with pytest.raises(ValueError, match="served model"):
+        step5.infer(args)
+
+
+def test_freeze_independently_checks_run_prompt_binding(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    run_dir = _manual_run(tmp_path, config, smoke_path, prompt="b" * 64)
+    with (run_dir / "predictions.jsonl").open("wb") as preds, (run_dir / "attempts.jsonl").open("wb") as attempts:
+        for row in dev:
+            pid = row["proposal_id"]
+            preds.write(step5.canonical_json({"proposal_id": pid, "probabilities": _valid_vector()}))
+            attempts.write(step5.canonical_json({"proposal_id": pid, "attempt": 1, "outcome": "valid",
+                                                 "actual_model": "step-5", "probabilities": _valid_vector(),
+                                                 "usage": {"cost": 0.0}}))
+    with pytest.raises(ValueError, match="prompt binding"):
+        step5.freeze(SimpleNamespace(roster=tmp_path / "roster", run_dir=run_dir))
+
+
+def test_score_preflights_baseline_prediction_hash_before_target_read(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    monkeypatch.setattr(step5, "post_chat", lambda *a: _reply(_valid_vector(), model="step-5"))
+    args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
+                           prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=tmp_path / "run",
+                           allow_paid=True)
+    step5.infer(args)
+    step5.freeze(SimpleNamespace(roster=args.roster, run_dir=args.run_dir))
+    freeze_hash = step5.file_sha256(args.run_dir / "FREEZE.json")
+    wrong_qwen = tmp_path / "wrong-qwen.jsonl"
+    wrong_qwen.write_text("{}\n")
+    monkeypatch.setattr(pilot, "read_rows", lambda *a, **k: pytest.fail("target read before prediction preflight"))
+    with pytest.raises(ValueError, match="test hash mismatch"):
+        step5.score(SimpleNamespace(run_dir=args.run_dir, freeze_sha256=freeze_hash,
+                                    roster=args.roster, qwen4=wrong_qwen, kev4b=tmp_path / "kev.jsonl",
+                                    release_root=tmp_path / "release", out=tmp_path / "score.json",
+                                    public_out=tmp_path / "public.json"))
