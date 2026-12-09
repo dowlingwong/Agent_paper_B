@@ -1,0 +1,88 @@
+K0 completion 922f5ae785438c0cfc69bb59c6379222ada5d8be197fa05d76b89dec5b521479
+K1 01 True
+K2 01 charged 360 succ 360 360 pre 0 0
+K3 01 calls 378 payload_keys [('cache_prompt', 378), ('completion_tokens', 378), ('latency_ms', 378), ('parse_failed', 378), ('parse_ok', 378), ('prompt_tokens', 378), ('reasoning_tokens', 378), ('response_chars', 378), ('schema_version', 378), ('seed', 378), ('transport_attempts', 378), ('transport_retry_policy', 378)]
+K5 01 [('a02', 'infrastructure_lost'), ('a03', 'current')]
+K1 02 True
+K2 02 charged 359 succ 359 359 pre 0 0
+K3 02 calls 491 payload_keys [('cache_prompt', 491), ('completion_tokens', 491), ('latency_ms', 491), ('parse_failed', 491), ('parse_ok', 491), ('prompt_tokens', 491), ('reasoning_tokens', 491), ('response_chars', 491), ('schema_version', 491), ('seed', 491), ('transport_attempts', 491), ('transport_retry_policy', 491)]
+K5 02 [('a02', 'infrastructure_lost'), ('a03', 'current')]
+K1 03 True
+K2 03 charged 360 succ 260 260 pre 12 12
+K2 03 invalid_config <unparsed> <no-traceback> 99
+K2 03 runtime_error ParserError <no-traceback> 1
+K3 03 calls 437 payload_keys [('cache_prompt', 437), ('completion_tokens', 437), ('latency_ms', 437), ('parse_failed', 437), ('parse_ok', 437), ('prompt_tokens', 437), ('reasoning_tokens', 437), ('response_chars', 437), ('schema_version', 437), ('seed', 437), ('transport_attempts', 437), ('transport_retry_policy', 437)]
+K5 03 [('a03', 'current')]
+K1 04 True
+K2 04 charged 360 succ 264 264 pre 19 19
+K2 04 invalid_config <unparsed> <no-traceback> 96
+K3 04 calls 424 payload_keys [('cache_prompt', 424), ('completion_tokens', 424), ('latency_ms', 424), ('parse_failed', 424), ('parse_ok', 424), ('prompt_tokens', 424), ('reasoning_tokens', 424), ('response_chars', 424), ('schema_version', 424), ('seed', 424), ('transport_attempts', 424), ('transport_retry_policy', 424)]
+K5 04 [('a03', 'current')]
+K1 05 True
+K2 05 charged 350 succ 292 292 pre 4 4
+K2 05 invalid_config <unparsed> <no-traceback> 58
+K3 05 calls 658 payload_keys [('cache_prompt', 658), ('completion_tokens', 658), ('latency_ms', 658), ('parse_failed', 658), ('parse_ok', 658), ('prompt_tokens', 658), ('reasoning_tokens', 658), ('response_chars', 658), ('schema_version', 658), ('seed', 658), ('transport_attempts', 658), ('transport_retry_policy', 658)]
+K5 05 [('a03', 'current')]
+K1 06 True
+K2 06 charged 358 succ 297 297 pre 1 1
+K2 06 invalid_config <unparsed> <no-traceback> 60
+K2 06 runtime_error ParserError <no-traceback> 1
+K3 06 calls 566 payload_keys [('cache_prompt', 566), ('completion_tokens', 566), ('latency_ms', 566), ('parse_failed', 566), ('parse_ok', 566), ('prompt_tokens', 566), ('reasoning_tokens', 566), ('response_chars', 566), ('schema_version', 566), ('seed', 566), ('transport_attempts', 566), ('transport_retry_policy', 566)]
+K5 06 [('a03', 'current')]
+K1 07 True
+K2 07 charged 360 succ 284 284 pre 6 6
+K2 07 invalid_config <unparsed> <no-traceback> 75
+K2 07 runtime_error ParserError <no-traceback> 1
+K3 07 calls 448 payload_keys [('cache_prompt', 448), ('completion_tokens', 448), ('latency_ms', 448), ('parse_failed', 448), ('parse_ok', 448), ('prompt_tokens', 448), ('reasoning_tokens', 448), ('response_chars', 448), ('schema_version', 448), ('seed', 448), ('transport_attempts', 448), ('transport_retry_policy', 448)]
+K5 07 [('a03', 'current')]
+K7 07 [('openml_credit_approval__s6202-trial-011', '/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/07-A3-openml_credit_approval/campaigns/openml_credit_approval__s6202/art/trial-011/run.log', '5711a23c047dbd07f343a36e1545673dab2ede5f9e2eb7d92606cb39f4370aa6')]
+K1 08 True
+K2 08 charged 360 succ 288 288 pre 6 6
+K2 08 invalid_config <unparsed> <no-traceback> 71
+K2 08 runtime_error ParserError <no-traceback> 1
+K3 08 calls 477 payload_keys [('cache_prompt', 477), ('completion_tokens', 477), ('latency_ms', 477), ('parse_failed', 477), ('parse_ok', 477), ('prompt_tokens', 477), ('reasoning_tokens', 477), ('response_chars', 477), ('schema_version', 477), ('seed', 477), ('transport_attempts', 477), ('transport_retry_policy', 477)]
+K5 08 [('a04', 'current')]
+K7 08 [('openml_credit_approval__s6202-trial-011', '/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04/chunks/08-A5-openml_credit_approval/campaigns/openml_credit_approval__s6202/art/trial-011/run.log', '5711a23c047dbd07f343a36e1545673dab2ede5f9e2eb7d92606cb39f4370aa6')]
+K1 09 True
+K2 09 charged 360 succ 304 304 pre 10 10
+K2 09 invalid_config <unparsed> <no-traceback> 56
+K3 09 calls 436 payload_keys [('cache_prompt', 436), ('completion_tokens', 436), ('latency_ms', 436), ('parse_failed', 436), ('parse_ok', 436), ('prompt_tokens', 436), ('reasoning_tokens', 436), ('response_chars', 436), ('schema_version', 436), ('seed', 436), ('transport_attempts', 436), ('transport_retry_policy', 436)]
+K5 09 [('a05', 'current')]
+K1 10 True
+K2 10 charged 360 succ 313 313 pre 5 5
+K2 10 invalid_config <unparsed> <no-traceback> 46
+K2 10 runtime_error ParserError <no-traceback> 1
+K3 10 calls 385 payload_keys [('cache_prompt', 385), ('completion_tokens', 385), ('latency_ms', 385), ('parse_failed', 385), ('parse_ok', 385), ('prompt_tokens', 385), ('reasoning_tokens', 385), ('response_chars', 385), ('schema_version', 385), ('seed', 385), ('transport_attempts', 385), ('transport_retry_policy', 385)]
+K5 10 [('a05', 'current')]
+K1 11 True
+K2 11 charged 360 succ 310 310 pre 6 6
+K2 11 invalid_config <unparsed> <no-traceback> 50
+K3 11 calls 420 payload_keys [('cache_prompt', 420), ('completion_tokens', 420), ('latency_ms', 420), ('parse_failed', 420), ('parse_ok', 420), ('prompt_tokens', 420), ('reasoning_tokens', 420), ('response_chars', 420), ('schema_version', 420), ('seed', 420), ('transport_attempts', 420), ('transport_retry_policy', 420)]
+K5 11 [('a05', 'current')]
+K1 12 True
+K2 12 charged 360 succ 303 303 pre 8 8
+K2 12 invalid_config <unparsed> <no-traceback> 56
+K2 12 runtime_error ParserError <no-traceback> 1
+K3 12 calls 417 payload_keys [('cache_prompt', 417), ('completion_tokens', 417), ('latency_ms', 417), ('parse_failed', 417), ('parse_ok', 417), ('prompt_tokens', 417), ('reasoning_tokens', 417), ('response_chars', 417), ('schema_version', 417), ('seed', 417), ('transport_attempts', 417), ('transport_retry_policy', 417)]
+K5 12 [('a05', 'current')]
+K1 13 True
+K2 13 charged 354 succ 354 354 pre 0 0
+K3 13 calls 539 payload_keys [('cache_prompt', 539), ('completion_tokens', 539), ('latency_ms', 539), ('parse_failed', 539), ('parse_ok', 539), ('prompt_tokens', 539), ('reasoning_tokens', 539), ('response_chars', 539), ('schema_version', 539), ('seed', 539), ('transport_attempts', 539), ('transport_retry_policy', 539)]
+K5 13 [('a05', 'current')]
+K1 14 True
+K2 14 charged 351 succ 351 351 pre 6 6
+K3 14 calls 535 payload_keys [('cache_prompt', 535), ('completion_tokens', 535), ('latency_ms', 535), ('parse_failed', 535), ('parse_ok', 535), ('prompt_tokens', 535), ('reasoning_tokens', 535), ('response_chars', 535), ('schema_version', 535), ('seed', 535), ('transport_attempts', 535), ('transport_retry_policy', 535)]
+K5 14 [('a05', 'current')]
+1
+DONE
+K6 no-STOP
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/data1/zli538/paperb_d3b_prod_20261208/code/r1/c3/d3_sidecar.py", line 53, in <module>
+    from r1.c3.control import RuleController
+  File "/data1/zli538/paperb_d3b_prod_20261208/code/r1/c3/control.py", line 74, in <module>
+    import_harness()
+  File "/data1/zli538/paperb_d3b_prod_20261208/code/r1/harness.py", line 25, in import_harness
+    raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+RuntimeError: harness src not found at /data1/zli538/paperb_d3b_prod_20261208/autoresearch_harness/src; set AR_HARNESS_ROOT
+EXIT=1

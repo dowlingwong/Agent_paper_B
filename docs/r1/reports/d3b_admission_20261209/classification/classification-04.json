@@ -1,0 +1,221 @@
+{
+  "arm": "A5",
+  "attempt": "run-20261208a-attempt-03",
+  "campaign_endings": {
+    "llm_call_cap": 0,
+    "no_fundable_candidate": 0,
+    "worker_runs": 18
+  },
+  "campaign_manifest_sha256": "678e4e60c1cea950937351436cf8edd4a5fd51d875ae4d6971e5b495a62cf996",
+  "charged_runs": 360,
+  "chunk_end_utc": "2026-12-09T05:02:18Z",
+  "chunk_exit": 0,
+  "chunk_path": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/04-A5-openml_breast_w",
+  "chunk_start_utc": "2026-12-09T04:11:24Z",
+  "control_plane_skips": 45,
+  "failure_categories": {
+    "invalid_config": 96
+  },
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "invalid_config": 96,
+  "llm_calls": {
+    "calls": 424,
+    "completion_tokens": 59123,
+    "parse_failures": 0,
+    "reasoning_calls": 0,
+    "reasoning_tokens": 0
+  },
+  "node": "openml_breast_w",
+  "other_worker_failures": 0,
+  "per_campaign": [
+    {
+      "campaign": "openml_breast_w__s6201",
+      "control_plane_skips": 0,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6202",
+      "control_plane_skips": 0,
+      "invalid_config": 4,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 16,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6203",
+      "control_plane_skips": 1,
+      "invalid_config": 7,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 13,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6204",
+      "control_plane_skips": 3,
+      "invalid_config": 9,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 2,
+      "runtime_errors": [],
+      "successes": 11,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6205",
+      "control_plane_skips": 1,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 15,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6206",
+      "control_plane_skips": 1,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6207",
+      "control_plane_skips": 2,
+      "invalid_config": 8,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 3,
+      "runtime_errors": [],
+      "successes": 12,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6208",
+      "control_plane_skips": 7,
+      "invalid_config": 6,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6209",
+      "control_plane_skips": 3,
+      "invalid_config": 7,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 13,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6210",
+      "control_plane_skips": 9,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6211",
+      "control_plane_skips": 4,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6212",
+      "control_plane_skips": 6,
+      "invalid_config": 8,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 3,
+      "runtime_errors": [],
+      "successes": 12,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6213",
+      "control_plane_skips": 2,
+      "invalid_config": 8,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 2,
+      "runtime_errors": [],
+      "successes": 12,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6214",
+      "control_plane_skips": 0,
+      "invalid_config": 4,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 2,
+      "runtime_errors": [],
+      "successes": 16,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6215",
+      "control_plane_skips": 0,
+      "invalid_config": 6,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6216",
+      "control_plane_skips": 2,
+      "invalid_config": 6,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6217",
+      "control_plane_skips": 4,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6218",
+      "control_plane_skips": 0,
+      "invalid_config": 4,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 16,
+      "worker_runs": 20
+    }
+  ],
+  "proposal_precondition_failed": 19,
+  "run_id": "d3b-prod-20261208-a",
+  "runtime_errors": [],
+  "schema": "r1_d3b_classification_capture/v1",
+  "seal_check": "sha256sum -c --strict PASS",
+  "seal_entries": 1247,
+  "seal_sha256": "5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519",
+  "successes": 264,
+  "tag": "04"
+}

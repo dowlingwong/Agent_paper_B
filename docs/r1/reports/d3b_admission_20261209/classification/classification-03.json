@@ -1,0 +1,244 @@
+{
+  "arm": "A3",
+  "attempt": "run-20261208a-attempt-03",
+  "campaign_endings": {
+    "llm_call_cap": 0,
+    "no_fundable_candidate": 0,
+    "worker_runs": 18
+  },
+  "campaign_manifest_sha256": "678e4e60c1cea950937351436cf8edd4a5fd51d875ae4d6971e5b495a62cf996",
+  "charged_runs": 360,
+  "chunk_end_utc": "2026-12-09T04:11:20Z",
+  "chunk_exit": 0,
+  "chunk_path": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w",
+  "chunk_start_utc": "2026-12-09T03:20:40Z",
+  "control_plane_skips": 65,
+  "failure_categories": {
+    "invalid_config": 99,
+    "runtime_error": 1
+  },
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "invalid_config": 99,
+  "llm_calls": {
+    "calls": 437,
+    "completion_tokens": 62011,
+    "parse_failures": 0,
+    "reasoning_calls": 0,
+    "reasoning_tokens": 0
+  },
+  "node": "openml_breast_w",
+  "other_worker_failures": 0,
+  "per_campaign": [
+    {
+      "campaign": "openml_breast_w__s6201",
+      "control_plane_skips": 0,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6202",
+      "control_plane_skips": 0,
+      "invalid_config": 4,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [
+        {
+          "counted_as": "invalid_config",
+          "diagnosis": "truncated_mapping_value",
+          "exception_class": "yaml.parser.ParserError",
+          "failure_message_first_line": "ParserError: while parsing a flow mapping",
+          "failure_message_sha256": "93623e48aa67db6d3f54b2c3c992d1ec57eb17f97d6a136ec8b2d1fa9bf91d4c",
+          "raw_log_ref": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w/campaigns/openml_breast_w__s6202/art/trial-012/run.log",
+          "raw_log_sha256": "bbfb14c0676a1619a512cb4de949c3c4bd37dfb51e6d9efa12837f05314d72ab",
+          "trial_id": "openml_breast_w__s6202-trial-012"
+        }
+      ],
+      "successes": 15,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6203",
+      "control_plane_skips": 3,
+      "invalid_config": 9,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 11,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6204",
+      "control_plane_skips": 3,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 15,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6205",
+      "control_plane_skips": 27,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6206",
+      "control_plane_skips": 0,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 15,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6207",
+      "control_plane_skips": 15,
+      "invalid_config": 6,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6208",
+      "control_plane_skips": 4,
+      "invalid_config": 6,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6209",
+      "control_plane_skips": 0,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 15,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6210",
+      "control_plane_skips": 2,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6211",
+      "control_plane_skips": 1,
+      "invalid_config": 8,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 12,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6212",
+      "control_plane_skips": 2,
+      "invalid_config": 7,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 13,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6213",
+      "control_plane_skips": 1,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 2,
+      "runtime_errors": [],
+      "successes": 15,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6214",
+      "control_plane_skips": 4,
+      "invalid_config": 6,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 2,
+      "runtime_errors": [],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6215",
+      "control_plane_skips": 0,
+      "invalid_config": 9,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 11,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6216",
+      "control_plane_skips": 0,
+      "invalid_config": 8,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 12,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6217",
+      "control_plane_skips": 2,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_breast_w__s6218",
+      "control_plane_skips": 1,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 15,
+      "worker_runs": 20
+    }
+  ],
+  "proposal_precondition_failed": 12,
+  "run_id": "d3b-prod-20261208-a",
+  "runtime_errors": [
+    {
+      "counted_as": "invalid_config",
+      "diagnosis": "truncated_mapping_value",
+      "exception_class": "yaml.parser.ParserError",
+      "failure_message_first_line": "ParserError: while parsing a flow mapping",
+      "failure_message_sha256": "93623e48aa67db6d3f54b2c3c992d1ec57eb17f97d6a136ec8b2d1fa9bf91d4c",
+      "raw_log_ref": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w/campaigns/openml_breast_w__s6202/art/trial-012/run.log",
+      "raw_log_sha256": "bbfb14c0676a1619a512cb4de949c3c4bd37dfb51e6d9efa12837f05314d72ab",
+      "trial_id": "openml_breast_w__s6202-trial-012"
+    }
+  ],
+  "schema": "r1_d3b_classification_capture/v1",
+  "seal_check": "sha256sum -c --strict PASS",
+  "seal_entries": 1161,
+  "seal_sha256": "18fd9a7835c0e64f8d4223aa85840efc0e6284414029d2f89ea63757feeac146",
+  "successes": 260,
+  "tag": "03"
+}

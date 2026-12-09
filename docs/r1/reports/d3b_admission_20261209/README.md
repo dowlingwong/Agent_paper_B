@@ -20,7 +20,10 @@ The full 14 per-chunk classification captures stay with the completion
 directory on Ada:
 `/data1/zli538/paperb_d3b_admission_20261209/completion-20261209T2050Z/`
 (`classification-01.json` … `classification-14.json`). The completion
-receipt binds each capture by `evidence_sha256`.
+receipt binds each capture by `evidence_sha256`. A byte-identical copy is
+committed under `classification/` on this branch; each local file's
+SHA-256 equals the corresponding `COMPLETION.chunks[tag].evidence_sha256`
+(K1, 14/14 `True`).
 
 ## Exact commands (Ada `ucrtasl`, 9 Dec 2026)
 
@@ -114,6 +117,65 @@ the runtime `run.log` of a charged failure, and the retry ledger. It
 does not open a metric value, label, prediction, audit or T1 partition.
 The builder reads the original seals and chunk summaries only and writes
 the admission outside the production tree.
+
+## Admission-review host checks K0–K7 (10 December 2026)
+
+Task `compute/20261208-01`, branch `compute-20261210-d3b-admission-checks`
+from `877fa9a2cb97cb918a03fd53639642fa1e261dbf`. The checks are the
+read-only commands in
+`docs/r1/reviews/D3B_ADMISSION_RECEIPT_CLAUDE_REVIEW_20261209.md`
+(review commit `8d06aa71`, `ACCEPTED WITH CONDITIONS R1–R2`). No receipt,
+production byte, wrapper or signed file was changed; no `stage` was
+invoked. The script is
+`checks-20261210/run_admission_review_checks.sh` SHA-256
+`056865f1ab2348f55ad8d417baf1f4966be3a8b13b4db89127e5b40037b64d33`
+(run on Ada as `zli538`; output in `captures/`).
+
+| Check | Output |
+| --- | --- |
+| K0 | `922f5ae785438c0cfc69bb59c6379222ada5d8be197fa05d76b89dec5b521479` = `COMPLETION.json` |
+| K1 | 14/14 `True`; every `classification-NN.json` hash equals its `evidence_sha256` |
+| K2 | Charged/successes/pre-execution match the receipt for all 14 tags; `invalid_config` totals match; six `runtime_error` rows are `ParserError` at the YAML config load; **no Python traceback frame anywhere**; no other category or class |
+| K3 | Calls per tag sum to **6,611**. Actual payload key names: `parse_failed`, `parse_ok`, `reasoning_tokens` (also `prompt_tokens`, `completion_tokens`, `latency_ms`, `seed`, `transport_attempts`, `transport_retry_policy`, `cache_prompt`, `response_chars`, `schema_version`). `parse_ok == true` on 6,611/6,611, `parse_failed == true` on 0, `reasoning_tokens` sum 0 |
+| K4 | Signed `fallback_stop`: `{"fallbacks": 0, "forecasts": 2675, "share": 0.0, "stop": false, "threshold": 0.01}` |
+| K5 | 01–02 `[('a02','infrastructure_lost'),('a03','current')]`; 03–07 `[('a03','current')]`; 08 `[('a04','current')]`; 09–14 `[('a05','current')]` |
+| K6 | `run_done … chunks=14` appears exactly once; `DONE`; no `STOP.json` |
+| K7 | Tag 07 log under attempt-03 and tag 08 log under attempt-04; same trial ID `openml_credit_approval__s6202-trial-011`; both SHA-256 `5711a23c047dbd07f343a36e1545673dab2ede5f9e2eb7d92606cb39f4370aa6` (the review permits equal hashes; the paths differ) |
+
+### Two deviations from the review text, both read-only
+
+1. **K2 as written does not print a value-validation class.** The
+   review's regex expects a `Class:` prefix and a Python traceback. The
+   667 `invalid_config` rows carry a value-validation *message* with no
+   exception prefix (`… is not in allowed values …` or `… outside allowed
+   range […]`) and no traceback; the six `ParserError` rows carry the
+   YAML location in the message body (`in "<unicode string>", line 6,
+   column 15`), not a Python frame. The review's exact K2 output is
+   therefore `invalid_config <unparsed> <no-traceback>` and
+   `runtime_error ParserError <no-traceback>` in
+   `captures/admission-review-checks.txt`. The read-only supplement
+   `captures/admission-review-k2-supplement.txt` classifies the same rows
+   by their actual message form and location:
+   **511** `ValueValidation:not-in-allowed-values` + **156**
+   `ValueValidation:outside-allowed-range` = **667** `invalid_config`,
+   all `<no-traceback>`; **6** `ParserError` at
+   `yaml:<unicode string>:6:15`; **no** Python traceback frame in any
+   failure log. This is the same data, classified as R1 requires; the
+   review's script (g1/g2) needs the fix before it can print it itself.
+2. **K4 as written omits `AR_HARNESS_ROOT`.** Import of
+   `r1.c3.d3_sidecar` fails at `r1/harness.py:25` without it. The
+   production wrapper `run_d3b_prod_20261208a.sh:39,78` pins
+   `AR_HARNESS_ROOT=/data1/zli538/paperb_d3a_20261129/repo/harness`.
+   `captures/admission-review-k4-production-env.txt` records the
+   identical K4 command with only that production variable added; it
+   prints the expected `forecasts 2,675`, `fallbacks 0`, `stop false`.
+
+**Status.** K0, K1, K3, K4, K5, K6, K7 print the expected values. K2's
+exact output form differs only because the review script does not
+classify message-form validation failures or YAML locations; the
+supplement closes R1 on the same data. No admission digest was posted by
+Compute and no `stage` was invoked; the coordinator decides whether the
+supplement is sufficient or routes a K2 script fix and re-check.
 
 ## Next
 
