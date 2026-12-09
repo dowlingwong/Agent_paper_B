@@ -591,3 +591,67 @@ def test_score_preflights_baseline_prediction_hash_before_target_read(tmp_path, 
                                     roster=args.roster, qwen4=wrong_qwen, kev4b=tmp_path / "kev.jsonl",
                                     release_root=tmp_path / "release", out=tmp_path / "score.json",
                                     public_out=tmp_path / "public.json"))
+
+
+def test_synthetic_end_to_end_infer_freeze_score_and_public_summary(tmp_path, monkeypatch):
+    train, dev, labels, low, high = _synthetic_rosters()
+    all_ids = {row["proposal_id"] for row in dev}
+    qwen_ids = set(list(sorted(all_ids))[:124])
+    monkeypatch.setattr(step5, "DEV_IDS_SHA", step5.id_set_digest(all_ids))
+    monkeypatch.setattr(step5, "QWEN4_124_IDS_SHA", step5.id_set_digest(qwen_ids))
+    _patch_safe_bytes(monkeypatch)
+    config = _config()
+    smoke_path = tmp_path / "smoke.json"
+    smoke_path.write_text(json.dumps({
+        "config_sha256": step5.config_digest(config), "output_valid": True,
+        "served_model": "step-5", "cost": 0.001, "cost_is_estimate": False,
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
+                  "cached_input_tokens": 0, "usage_complete": True},
+        "attempts": [{"outcome": "valid"}],
+    }))
+    roster = tmp_path / "roster"
+    roster.mkdir()
+    train_path, dev_path = roster / "train.targets.jsonl", roster / "dev.targets.jsonl"
+    train_path.write_bytes(b"".join(step5.canonical_json(row) for row in train))
+    dev_path.write_bytes(b"".join(step5.canonical_json(row) for row in dev))
+    inputs = [{"proposal_id": row["proposal_id"], "node": row["node"], "instance": row["instance"],
+               "prompt": _prompt(row["proposal_id"])} for row in dev]
+    summary = {"prompt_serialization_sha256": step5.prompt_digest(inputs),
+               "dev_by_task": {node: {"rows": sum(row["node"] == node for row in dev),
+                                      "search_starts": len({row["instance"] for row in dev if row["node"] == node})}
+                               for node in sorted({row["node"] for row in dev})}}
+    manifest = {"files": {"train.targets.jsonl": step5.file_sha256(train_path),
+                          "dev.targets.jsonl": step5.file_sha256(dev_path)},
+                "dev_starts_also_present_in_kev_phase1": [f"synthetic-{i}" for i in range(21)],
+                "exclusions": {}}
+    monkeypatch.setattr(step5, "load_config", lambda path: config)
+    monkeypatch.setattr(step5, "load_roster", lambda root: (manifest, [], inputs, summary))
+    monkeypatch.setattr(step5, "post_chat", lambda *a: _reply(high, model="step-5"))
+    infer_args = SimpleNamespace(roster=roster, config=tmp_path / "config.json",
+                                 prompt_sha256=summary["prompt_serialization_sha256"],
+                                 smoke=[smoke_path], run_dir=tmp_path / "run", allow_paid=True)
+    step5.infer(infer_args)
+    step5.freeze(SimpleNamespace(roster=roster, run_dir=infer_args.run_dir))
+    freeze_hash = step5.file_sha256(infer_args.run_dir / "FREEZE.json")
+    qwen_path, kev_path = tmp_path / "qwen.jsonl", tmp_path / "kev.jsonl"
+    qwen_path.write_bytes(b"".join(step5.canonical_json(row) for row in _prediction_rows(dev, qwen_ids, low)))
+    kev_path.write_bytes(b"".join(step5.canonical_json(row) for row in _prediction_rows(dev, all_ids, high)))
+    monkeypatch.setattr(step5, "QWEN4_DEV_SHA", step5.file_sha256(qwen_path))
+    monkeypatch.setattr(step5, "KEV4B_DEV_SHA", step5.file_sha256(kev_path))
+    monkeypatch.setattr(pilot, "_safe_path", lambda path: Path(path))
+    monkeypatch.setattr(step5.arms_freeze, "load_traindev", lambda *a, **k: (labels, {}))
+    private_path, public_path = tmp_path / "private.json", tmp_path / "public.json"
+    step5.score(SimpleNamespace(run_dir=infer_args.run_dir, freeze_sha256=freeze_hash,
+                                roster=roster, qwen4=qwen_path, kev4b=kev_path,
+                                release_root=tmp_path / "release", out=private_path,
+                                public_out=public_path))
+    private = json.loads(private_path.read_text())
+    public = json.loads(public_path.read_text())
+    assert private["full_181"]["step5_vs_train_mean"]["rps"]["paired_rows"] == 181
+    assert private["qwen4_124"]["step5_valid"] == 124
+    assert private["qwen4_124"]["step5_missing"] == 0
+    assert public["full_181"]["step5_vs_train_mean"]["paired_rows"] == 181
+    encoded = json.dumps(public, sort_keys=True)
+    assert "dev-digits_mlp" not in encoded
+    assert "synthetic-0" not in encoded
+    assert '"proposal_id"' not in encoded
