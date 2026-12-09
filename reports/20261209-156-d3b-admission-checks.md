@@ -23,7 +23,7 @@ production byte, wrapper, launch record or signed file changed. **No `stage` was
 
 ## Result (five lines)
 
-- **K0, K1, K3–K7 print the expected values.** `COMPLETION.json` is
+- **K0, K1, K3, K5–K7 print the expected values exactly; K4 prints them once the production wrapper's `AR_HARNESS_ROOT` is supplied.** `COMPLETION.json` is
   `922f5ae7…`; K1 is 14/14 `True`; K3 sums to 6,611 calls with `parse_failed` /
   `reasoning_tokens` as the real payload keys (`parse_ok` 6,611, `parse_failed` 0,
   reasoning-token sum 0); K4 is `{forecasts: 2675, fallbacks: 0, stop: false}`; K5
