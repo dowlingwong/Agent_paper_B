@@ -1,0 +1,72 @@
+Compute 20261209-120 capture — D.3b C1 gate, launch readiness, audit preflight
+read-only; no remote submission, no campaign, no label/test read
+UTC round time: 2026-12-09T00:00Z–01:10Z
+
+Base and queue
+  origin/main                 f8c0680d1cb44b3ada7c181d4627c548a72f5514
+  origin/coord/coordinator    5cb7cd0ff68228514dc018632891ec08f9614896
+  origin/coord/compute        adc1e1441f8a751f49642e109cfd1a4e738f6a1b
+  tasks/compute latest        20261208-01-d3b-priority.md (no newer card)
+  PLAN.md 9 December rows     none
+  AUTHOR.md C1                both proposed replies "NOT yet given by the author"
+
+Journal ($PAPERB_COMPUTE_STATE/round.json)
+  events 293: submitted 278, present 9, absent 6
+  unsubmitted intents 0
+  last event: d3b-c2-install-test-20261209c absent at 2026-12-08T23:59:46Z
+
+Ada (ssh ada_server, 2026-12-09T00:0xZ)
+  tmux list-sessions: perm (created 7 Dec), perm2 (created 8 Dec); no Compute session
+  nvidia-smi compute apps:
+    GPU-9be33fd1... PID 1565103 jzhan744 /data2/jzhan744/... 3216 MiB
+    GPU-aa340032... PID 1753188 jzhan744 ... 2758 MiB
+    GPU-f439cca8... PID 1753186 jzhan744 ... 2758 MiB
+    GPU-5d61f1bc... PID 1312488 jzhan744 ... 3196 MiB
+    cards 4-7 empty (5-6 MiB)
+  /data1/zli538/paperb_d3b_prod_20261208/run-20261208a            dr-xr-xr-x 555
+  /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02 dr-xr-xr-x 555
+  /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03 absent
+  no d3b/paperb_d3b process for zli538
+  attempt-02 usage.json: held_device_hours_total 0.595772 (a01 0.0203 -> total 0.616072)
+  attempt-03 host copies:
+    run_d3b_prod_20261208a.sh  d5120c4ec26f583b077a9b192a6ad70470f75a4b493317eb505b4747950011f2
+    start_supervisor.sh        e51c777b2988898abe830b12bc0ed4478991d1dd0c37819a0f196983e24ed3f7
+  bash --version: GNU bash 5.1.16(1)-release
+  card 5 GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d empty
+
+Deepthought (ssh deepthought)
+  tmux: no server running
+  audit checkout /ceph/dwong/d3b_audit_20261208/code
+    HEAD 052aa576a3ae9c1a1eb998234eacf38978d0ad80
+    origin/main refreshed fec06921 -> f8c0680d1cb44b3ada7c181d4627c548a72f5514
+    remote main f8c0680d1cb44b3ada7c181d4627c548a72f5514
+    merge-base --is-ancestor ee80538c... 052aa576... rc 0
+    git status --porcelain --untracked-files=all -- r1: empty
+    ignored executable under r1: none
+    evidence_paper_provenance:
+      {"head":"052aa576a3ae9c1a1eb998234eacf38978d0ad80",
+       "paper_code_clean":true,
+       "paper_code_commit":"052aa576a3ae9c1a1eb998234eacf38978d0ad80",
+       "published_main":"f8c0680d1cb44b3ada7c181d4627c548a72f5514",
+       "review_sha256":"a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922"}
+    authority-probe-3: probe_rc=2, "STOP: admission differs from the independent-review handoff"
+      (deliberate fake admission; negative control, authority chain had passed)
+    harness /work/dwong/d3-audit-harness-20261128 HEAD 9bb416805175149eb87b71f28d77530572aa4bce
+    audit lock /work/dwong/d3a_audit_20261130/audit.lock present
+    d3a analysis json e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3
+    d3a G7 table      85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0
+    free -g available 472 GiB; df /ceph avail 333 T
+  HTCondor condor_q: 760193.0 HOLD (Paper A route probe, container-network error), no Paper B job
+
+TASL-2 (dowling@100.120.160.70)
+  GPU 353 MiB / 24564 MiB; no tmux; load 0.34; no Compute job
+
+TASL-7 (ssh tasl7)
+  GPU 4220 MiB / 24564 MiB; PID 4113753 jiachenl /home/jiachenl/litian/isaac-6.1/bin/python 4136 MiB
+  no tmux; no Compute job
+
+Deepthought2
+  L40S 0 MiB and 13607 MiB of 46068 MiB; load 5.88; no Compute job
+
+Submission decision
+  No intent recorded; nothing submitted. D.3b is HOLD on C1.
