@@ -867,3 +867,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **12:30:** attempt-04 prep ACCEPTED WITH CONDITIONS (prior root/held through env -i; exact attempt-03 seal allowlist closes W1 and rejects void a02; any-empty-card launch + wait; held start corrected to 7.368906 h). Coordinator applied D2 (no tag-08 ledger, pre-admission convention). Compute cleared to launch attempt 04 at tag 08 after D1–D3.
 
 **12:55:** attempt 04 launched (D1–D3 applied; record 43/43 in a fresh clone) and waiting — all 8 Ada cards held by another user's jobs since ~08:50Z; re-check every 60 s; held total 7.368906 h. Informational AUTHOR item (optional: author may ask the card owner). Step5 key still absent.
+
+**13:00:** D.3b attempt 04 RUNNING chunk 08 on Ada card 0 (card freed; see Compute 138). Step5 key still absent.
