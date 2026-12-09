@@ -1,0 +1,5 @@
+ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356  ./campaigns/digits_mlp__s6201/events.jsonl
+ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356  ./campaigns/digits_mlp__s6201/snapshots/final.json
+ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356  ./campaigns/digits_mlp__s6201/summary.json
+ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356  ./chunk.json
+ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356  ./retry_ledger.json
