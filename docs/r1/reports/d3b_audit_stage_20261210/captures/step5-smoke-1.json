@@ -1,0 +1,87 @@
+{
+ "attempts": [
+  {
+   "actual_model": "step-5",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "http_status": 200,
+   "outcome": "valid",
+   "probabilities": [
+    0.7,
+    0.01,
+    0.015,
+    0.025,
+    0.04,
+    0.05,
+    0.06,
+    0.04,
+    0.025,
+    0.015,
+    0.01,
+    0.01
+   ],
+   "request_sent": true,
+   "usage": {
+    "cached_input_tokens": 0,
+    "completion_tokens": 74,
+    "cost": 0.003615,
+    "cost_is_estimate": false,
+    "prompt_tokens": 305,
+    "total_tokens": 379,
+    "usage_complete": true
+   }
+  }
+ ],
+ "bin_count": 12,
+ "code": {
+  "arms.py": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+  "kev_decision_value.py": "991df8ddc48ca0375fcab4f16d6cbe15de24315228386a56b503280fdc85a310",
+  "labels.py": "8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792",
+  "metrics.py": "3c361096f4988223b90c9e36743f799f669f286d640b13fdcf3e9bd376d1dfb3",
+  "qwen4_pilot.py": "c8c8779d2495048e0f7434d31566c3130895091f37f1fb7d5a3a268d14384ab7",
+  "rules.py": "308926c98a95b9d11e975b3ff7188d5d226d5f56ff61bd0d19bd2fbaf8f97c90",
+  "step5_dev_blind.py": "040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c",
+  "types.py": "8c235dc60366cfa6b7ba0ce3753673e0944e94a6e83000b6651501a46fb2d473"
+ },
+ "config": {
+  "cached_input_price_per_million": 0.7,
+  "currency": "CNY",
+  "endpoint": "https://co.air-outer.com/v1",
+  "input_price_per_million": 7.0,
+  "max_cost": 30.0,
+  "max_tokens": 1024,
+  "max_transport_attempts": 2,
+  "output_price_per_million": 20.0,
+  "reasoning_effort": "low",
+  "requested_model": "step-5",
+  "temperature": 0.0,
+  "timeout_seconds": 120.0,
+  "top_p": 1.0
+ },
+ "config_sha256": "3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79",
+ "cost": 0.003615,
+ "cost_is_estimate": false,
+ "created_utc": "2026-12-09T21:41:18Z",
+ "cumulative_cost": 0.003615,
+ "currency": "CNY",
+ "outcome": "valid",
+ "output_valid": true,
+ "prior_cost": 0,
+ "prior_smoke_receipt_sha256": [],
+ "prior_smoke_receipts": [],
+ "probability_sum": 1.0,
+ "requested_model": "step-5",
+ "schema": "paperb-step5-dev-blind/1-smoke/1",
+ "served_model": "step-5",
+ "synthetic_label_free": true,
+ "usage": {
+  "cached_input_tokens": 0,
+  "completion_tokens": 74,
+  "cost": 0.003615,
+  "cost_is_estimate": false,
+  "prompt_tokens": 305,
+  "total_tokens": 379,
+  "usage_complete": true
+ },
+ "usage_complete": true
+}
