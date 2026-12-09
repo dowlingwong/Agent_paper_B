@@ -1,0 +1,64 @@
+compute/20261209-145 capture — 2026-12-09T14:46Z–14:50Z
+
+Git (origin fetch at 14:46Z; no new refs):
+  origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
+  origin/coord/coordinator    aefa9c501b3dde06f349e5c9031b4a24a7b6ef72
+  origin/coord/compute        4227acaff69baa96e87229ea57125c4f453e3092
+  branch                      compute-20261209-round145 (from origin/coord/compute)
+
+Ancestry checks against origin/main:
+  166db0eb (kit c1 record)        ancestor=yes
+  cbc86fc5 (G.1b sealed record)   ancestor=yes
+  7d77b4de (Step5 accepted tip)   ancestor=yes
+  052aa576 (D.3b audit checkout)  ancestor=yes
+
+Ada — ssh ada_server (ucrtasl), 2026-12-09T14:48:15Z:
+  tmux sessions:
+    d3b-prod-20261208-a-a05: 1 windows (created Wed Dec 9 05:06:07 2026)
+    perm, perm2
+  run root /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+  chunks present: 09-A3-openml_ionosphere, 10-A5-openml_ionosphere
+  usage.json: {"run_id":"d3b-prod-20261208-a","chunks_done":9,
+               "held_device_hours_total":9.805222,"utc":"2026-12-09T14:11:31Z"}
+  driver.log tail:
+    2026-12-09T14:11:34Z card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+      lease=/data1/zli538/r1_locks/gpu6.lock mode=shared free_mib=46067 used_mib=3073
+      co_tenants=1 co_tenant_mib=3054
+    2026-12-09T14:11:34Z chunk_start tag=10 arm=A5 node=openml_ionosphere card=6
+      uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+    2026-12-09T14:11:40Z proposer_ready tag=10 pid=3028779
+    2026-12-09T14:12:08Z sidecar_ready tag=10 pid=3029141
+      digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+  processes:
+    pid 2612872 supervisor (a05)
+    pid 3028779 proposer (P.4 venv, r1.c3.d3.learned, card 6)
+    pid 3029141 A5 sidecar (P.4 venv)
+    pid 3031198 campaign_chunk (D.3a venv), chunk 10 launch/observed status
+  card 6: 34128 MiB used of 49140 MiB total (nvidia-smi query at 14:48:45Z)
+  chunk 10 progress:
+    14:48:45Z campaign_dirs=10
+    14:49:31Z campaign_dirs=11
+    14:49:46Z campaign_dirs=11 summaries=10
+    chunk seal: absent (no SHA256SUMS / sealed record under chunks/10-*)
+  campaign ids present at 14:49:31Z:
+    openml_ionosphere__s6201 ... s6211 (11 dirs)
+
+deepthought — ssh deepthought, 2026-12-09T14:48:56Z:
+  load average: 0.89 0.96 0.99
+  condor_q: Total for dwong 0 jobs; Total for all users 0 jobs
+  ps for paperb|d3b|step5: none
+  STEP_API_KEY:
+    non-login python3 bool = False
+    bash -lc python3 bool   = False
+  Step5 config sha256:
+    f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf
+    /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+
+TASL-2 — ssh tasl2, 2026-12-09T14:49:49Z:
+  TASL-2; load 0.02 0.04 0.07; RTX 4090 353 MiB, 0 %
+
+TASL-7 — ssh tasl7, 2026-12-09T14:49:00Z:
+  TASL-7; load 0.00 0.00 0.00; RTX 4090 48 MiB, 0 %
+
+No submission, stop, restart, lease, paid request or label read this round. No campaign or
+outcome value was read; counts above are directory/status metadata only.
