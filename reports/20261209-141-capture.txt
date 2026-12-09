@@ -1,0 +1,103 @@
+# Capture for compute report 141 — 2026-12-09
+
+## Local
+Wed Dec  9 11:51:20 UTC 2026
+fc5f38bc6830e02892b4cf279f37e69314766391
+c153e904c4af51d62a321a460ac2c1302f5a99ba 2026-12-09T09:31:49+01:00 Merge the author-authorized Step5 blinded dev test (exp/step5-dev-blind-20261209 → compute-20261209-01 fix chain to 7d77b4de: producer, freeze-gated scorer, protocol, tests) + seven Claude reviews (final recheck fbfdfe3e, ACCEPTED @ 7d77b4de); full suite base vs merge same failure IDs; paid run gated on the author's STEP_API_KEY
+6e85443f0192af7c609aa6b1858a32da640a9e91 2026-12-09T12:25:29+01:00 coord: chunk 08 PASS; waiting for card
+fc5f38bc6830e02892b4cf279f37e69314766391 2026-12-09T12:02:06+01:00 compute 140: D.3b attempt-04 chunk 08 PASS (72 admitted failures, pooled 16.149%); card-0 wait; Step5 key-blocked
+
+## Ada
+Wed Dec  9 11:51:37 AM UTC 2026
+---TMUX
+d3b-prod-20261208-a-a04: 1 windows (created Wed Dec  9 01:22:50 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+---DRIVER
+    PID    PPID     ELAPSED CMD
+1278561 1920140    02:28:47 bash /data1/zli538/paperb_d3b_attempt04_prep_20261209/scripts/run_d3b_prod_20261208a.sh
+    PID    PPID     ELAPSED CMD
+2211341 1278561       00:12 sleep 60
+---EVENTS
+2026-12-09T09:23:02Z chunk_skip_sealed tag=01 arm=A3 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/01-A3-digits_mlp seal=fc41de337567998f44463985243ea2d551666067f42eaa9f2db387152f8647b7
+2026-12-09T09:23:02Z chunk_skip_sealed tag=02 arm=A5 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/02-A5-digits_mlp seal=f076798757c13e172d995f4f6b73d26b936b990f223c3b27b36b27d9299c429d
+2026-12-09T09:23:02Z chunk_skip_sealed tag=03 arm=A3 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w seal=18fd9a7835c0e64f8d4223aa85840efc0e6284414029d2f89ea63757feeac146
+2026-12-09T09:23:02Z chunk_skip_sealed tag=04 arm=A5 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/04-A5-openml_breast_w seal=5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519
+2026-12-09T09:23:02Z chunk_skip_sealed tag=05 arm=A3 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/05-A3-openml_climate seal=5153ea54ef50a058b0e5bd8928947afa7f7042bd913a859f1664a5ac38eabe26
+2026-12-09T09:23:03Z chunk_skip_sealed tag=06 arm=A5 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/06-A5-openml_climate seal=f83b111f7080b5e874d361eb8b15aefbc1bf03be82ddb61ce811140aae2d0c41
+2026-12-09T09:23:03Z chunk_skip_sealed tag=07 arm=A3 node=openml_credit_approval source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/07-A3-openml_credit_approval seal=febd39fb0258dbb1173d3f7bf74722c83936c7b57ecd9e5c2bfc1ed4e2ec5e20
+2026-12-09T09:23:04Z card_admitted index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be lease=/data1/zli538/r1_locks/gpu0.lock
+2026-12-09T09:23:04Z chunk_start tag=08 arm=A5 node=openml_credit_approval card=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+2026-12-09T10:44:05Z chunk_end tag=08 arm=A5 node=openml_credit_approval rc=0 held_device_hours=1.350273 total_held_device_hours=8.719179
+2026-12-09T10:44:05Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04/chunks/08-A5-openml_credit_approval sha256=0a435dfac47f360565549277f95b29b41999d32dc1628b5da36cf97cfcf1c31b
+2026-12-09T10:45:06Z card_released index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+---WAITTAIL
+2026-12-09T11:49:24Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3371 pids=1404791 sleep=60s
+2026-12-09T11:50:25Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3371 pids=1404791 sleep=60s
+2026-12-09T11:51:25Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3371 pids=1404791 sleep=60s
+---USAGE
+{"run_id":"d3b-prod-20261208-a","chunks_done":8,"held_device_hours_total":8.719179,"utc":"2026-12-09T10:44:05Z"}
+
+---CHUNKS
+/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04/chunks/08-A5-openml_credit_approval
+---GPU
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 3371 MiB, 97 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3073 MiB, 96 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3073 MiB, 97 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 22128 MiB, 13 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 22704 MiB, 62 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 22560 MiB, 80 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 3189 MiB, 95 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 3095 MiB, 96 %
+---APPS
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1404791, 3352 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2030809, 3054 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2038040, 3054 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1491207, 22072 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 1408389, 22648 MiB
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 1408387, 22504 MiB
+GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 1384931, 3072 MiB
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 1385734, 3072 MiB
+---OWNER0
+USER         PID     ELAPSED CMD
+jzhan744 1404791    02:14:16 /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python -u dev/run_bake.py --seed 0 --out ../runs/bake_ref2.json --cam ../runs/bake_ref2_cam --record ../runs/bake_ref2_rec.npz
+
+## deepthought
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Wed Dec  9 11:51:27 UTC 2026
+ 12:51:27 up 112 days,  6:10,  1 user,  load average: 1.01, 0.92, 0.92
+key_nonlogin=False
+key_login=False
+---
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+
+## TASL
+TASL-7
+Wed Dec  9 11:51:32 AM UTC 2026
+ 03:51:32 up 2 days,  3:07,  0 users,  load average: 0.02, 0.05, 0.00
+48 MiB, 0 %
+ssh: Could not resolve hostname portal_zhixu: nodename nor servname provided, or not known
+
+## Step5 config hash and accepted tip ancestry
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf  /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+accepted_tip_ancestor_of_main=yes
+commit
+
+## TASL-2
+TASL-2
+2026年 12月 09日 星期三 11:52:34 UTC
+ 03:52:34 up 23 days, 15:01,  1 user,  load average: 0.15, 0.14, 0.15
+353 MiB, 0 %
+
+## Chunk-08 seal recheck (unchanged this round)
+0a435dfac47f360565549277f95b29b41999d32dc1628b5da36cf97cfcf1c31b  SHA256SUMS
+./chunk.json: OK
+./retry_ledger.json: OK
+./summary.json: OK
+RC=0
