@@ -4,7 +4,10 @@
 
 **Task ID.** `compute/20261208-01` (D.3b first priority; the 9 Dec 15:20 section
 "Shared-card admission authorized" of `tasks/compute/20261208-01-d3b-priority.md`). Secondary:
-`compute/20261209-01` (Step5, key-blocked, no work this round).
+`compute/20261209-01` (Step5, key-blocked, no work this round). The historical takeover card
+`compute/20261126-00` has no pending action: kit c1 closed at `166db0eb`, expansion G.1b sealed
+at `cbc86fc5`, and the inherited survey/D.3/hostconfig/TASL/houseprice/pool-watch items are
+closed or recurring only; `compute/20261126-04` and the G.1b launch card are not current.
 
 **Base SHA.** `origin/main` `8349f87e8cad8acfbb2b5eb644d367b313f62160`; task-branch base
 `origin/compute-20261209-d3b-attempt04-prep` `9999c30702d08c6877d228afcb76e13e287ae526`;
