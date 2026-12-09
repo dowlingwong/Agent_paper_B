@@ -1,0 +1,90 @@
+Compute round 153 capture — D.3b attempt-05 chunk 13 checkpoint; Step5 key-held
+Snapshot UTC: 2026-12-09T18:55:51Z (Ada) / 18:55:45Z (deepthought)
+All reads are read-only; no submission, no paid request, no outcome value read.
+
+== Git tips (fetched 2026-12-09T19:53 CET / ~18:53Z) ==
+origin/main                b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+  Merge D.3b terminal-audit binding B (R1-D3B-TERMINAL-AUDIT-B, audit commit eb85fff4)
+origin/coord/coordinator   e1e0028b199e2e66e315783549552f958d26979e
+  coord: R1-D3B-TERMINAL-AUDIT-B published
+origin/coord/compute       c6a432eb6c5d610dcb17ccb18cc108b31f1073b7
+  compute 152: record the report-content branch tip
+audit commit eb85fff43947efcdb124ac4a19e2b30a8b761ec7 is an ancestor of origin/main: YES
+review docs/r1/reviews/D3B_TERMINAL_AUDIT_B_REVIEW_20261209.md sha256:
+  f80c066df2f6721389b12ed1a4f705ec46f9ac66fb420decfb40ab02dac47bad
+
+== D.3b attempt-05 (Ada) ==
+run root   /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+session    d3b-prod-20261208-a-a05
+supervisor pid 2612872 (bash run_d3b_prod_20261208a.sh)
+chunk      tag 13, arm A3, node tabular_mlp, started 2026-12-09T17:46:39Z
+chunk proc pid 44637, elapsed 01:06:12 at 18:52Z
+card       index 6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, admit_mode=shared
+admission  free_mib=45971 used_mib=3169 co_tenants=1 co_tenant_mib=3150
+leases     /data1/zli538/r1_locks/gpu6.lock (mtime 09:46 local)
+           /data1/zli538/r1_locks/cpus-64-79.lock (mtime 05:06 local)
+card 6 compute apps: 44403 = 21,684 MiB (our proposer); 274028 = 3,054 MiB (co-tenant, untouched)
+chunk.json: no
+campaign dirs: 14 / 18
+campaign.json (sealed): 13 / 18
+s6214 ledger lines: 59 at 18:55:51Z
+STOP / HALT / RUN_STOPPED markers under the attempt root: none
+usage.json: {"run_id":"d3b-prod-20261208-a","chunks_done":12,
+             "held_device_hours_total":13.354047,"utc":"2026-12-09T17:45:36Z"}
+
+driver.log tail:
+2026-12-09T16:31:50Z chunk_start tag=12 arm=A5 node=openml_sonar ...
+2026-12-09T17:45:36Z chunk_end tag=12 arm=A5 node=openml_sonar rc=0 held_device_hours=1.229283 total_held_device_hours=13.354047
+2026-12-09T17:45:36Z sealed .../chunks/12-A5-openml_sonar sha256=8ee5b913caf177e5191ef4380bb0712957b05663177642be47db69f73446016b
+2026-12-09T17:46:38Z card_released index=6 uuid=GPU-3b36edea-...
+2026-12-09T17:46:39Z card_admitted index=6 uuid=GPU-3b36edea-... lease=/data1/zli538/r1_locks/gpu6.lock mode=shared free_mib=45971 used_mib=3169 co_tenants=1 co_tenant_mib=3150
+2026-12-09T17:46:39Z chunk_start tag=13 arm=A3 node=tabular_mlp card=6 uuid=GPU-3b36edea-... admit_mode=shared
+2026-12-09T17:46:46Z proposer_ready tag=13 pid=44403
+
+== Chunk 13 sealed prefix (13 campaigns with campaign.json) ==
+campaign            runs succ fail precond skips calls ended_on
+tabular_mlp__s6201  20   20   0    0      1    21   worker_runs
+tabular_mlp__s6202  20   20   0    0      3    23   worker_runs
+tabular_mlp__s6203  17   17   0    0     63    80   llm_call_cap
+tabular_mlp__s6204  20   20   0    0      2    22   worker_runs
+tabular_mlp__s6205  20   20   0    0      4    24   worker_runs
+tabular_mlp__s6206  20   20   0    0      6    26   worker_runs
+tabular_mlp__s6207  20   20   0    0      2    22   worker_runs
+tabular_mlp__s6208  20   20   0    0      2    22   worker_runs
+tabular_mlp__s6209  20   20   0    0      5    25   worker_runs
+tabular_mlp__s6210  20   20   0    0      1    21   worker_runs
+tabular_mlp__s6211  20   20   0    0     15    35   worker_runs
+tabular_mlp__s6212  20   20   0    0      2    22   worker_runs
+tabular_mlp__s6213  20   20   0    0      2    22   worker_runs
+TOTAL              257  257   0    0    108   365   12 W / 1 cap
+(s6214 running; s6215-s6218 not started; 18 instance seeds 6201-6218)
+
+Source: each campaign's campaign.json + events.jsonl worker_finished/control_decision
+events. runs = worker_finished count; succ = success true; fail = success false;
+precond = proposal_precondition_failed (none in A3); skips = control_decision action=skip.
+
+== Step5 (deepthought) ==
+key file        /home/dwong/STEP_API_KEY  mode 644 owner dwong size 36  -> widening of 600
+key presence    login shell False; non-login shell False (boolean only; key never read)
+clean checkout  /ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2
+                HEAD=7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6; status --porcelain lines=0
+code hash       r1/c3/train/step5_dev_blind.py 040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c
+relay config    /ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json
+                sha256 c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+offline audit   step5-offline-audit-air-outer-20261209.json
+                sha256 e2552afec96ccaf8ee7329d0a3a6a338652ac8a25d5b791d7a130a3d4cfdab46
+cost estimate   step5-cost-estimate-air-outer-20261209.json
+                sha256 d626d931d4b427888be40b63bdf0e4735f5aad3832e468fc4ceb0ad3522db55b
+paid requests   0; smoke not run; infer not run
+
+== Host state ==
+deepthought  reachable; no Step5 process; condor_q -submitter dwong empty at 18:52Z
+TASL-7       not reached this round (no Paper B job assigned)
+TASL-2       portal_zhixu alias did not resolve from this shell; not reached
+Ada          8 RTX 6000 Ada; cards 0/1/4/6 carry foreign or shared usage; card 6 holds our
+             proposer (21,684 MiB) + 1 co-tenant (3,054 MiB); other cards untouched.
+
+== No changes ==
+No code, wrapper, launch record, chunk record, note or config byte changed. No intent or
+submission recorded; the existing attempt-05 continues. Journal key d3b-prod-20261208-a-a05
+(remote_id tmux:d3b-prod-20261208-a-a05 pane_pid 2612872) unchanged.
