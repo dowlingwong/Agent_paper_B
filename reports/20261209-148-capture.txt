@@ -1,0 +1,138 @@
+Compute 20261209-148 capture — D.3b attempt-05 chunk 11 PASS; chunk 12 running
+Collected 2026-12-09T16:33–16:35Z from the worker shell, Ada (`ada_server`/`ucrtasl`),
+deepthought, TASL-2 and TASL-7. Read-only; no submission, no paid call, no label read.
+
+== Git tips ==
+origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
+origin/coord/coordinator    92e5c27df7631b1d4253d2789bff39fdbcb627c5  "coord: chunk 10 PASS"
+origin/coord/compute        ec003e4c3ae4c232fb0488ce68f18762748dfcc7  report 147
+report parent               ec003e4c3ae4c232fb0488ce68f18762748dfcc7
+branch                      compute-20261209-round148
+
+== Journal / remote IDs ==
+key        d3b-prod-20261208-a-a05
+task       compute/20261208-01
+host       Ada
+kind       tmux
+intent     2026-12-09T13:06:11+00:00
+remote_id  tmux:d3b-prod-20261208-a-a05 pane_pid 2612872
+run root   /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+No new intent or submitted event this round.
+
+== Ada session / driver ==
+date 2026-12-09T16:33:47Z
+tmux list-sessions:
+  d3b-prod-20261208-a-a05: 1 windows (created Wed Dec  9 05:06:07 2026)
+  perm: 1 windows
+  perm2: 1 windows
+tmux has-session -t =d3b-prod-20261208-a-a05 -> rc 0
+driver.log tail (chunk 11 -> 12):
+  2026-12-09T15:19:44Z card_released index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+  2026-12-09T15:19:45Z card_admitted index=6 uuid=GPU-3b36edea... mode=shared free_mib=45971 used_mib=3169 co_tenants=1 co_tenant_mib=3150
+  2026-12-09T15:19:45Z chunk_start tag=11 arm=A3 node=openml_sonar card=6 admit_mode=shared
+  2026-12-09T15:20:06Z proposer_ready tag=11 pid=3416624
+  2026-12-09T16:31:48Z chunk_end tag=11 arm=A3 node=openml_sonar rc=0 held_device_hours=1.200803 total_held_device_hours=12.124764
+  2026-12-09T16:31:48Z sealed .../chunks/11-A3-openml_sonar sha256=28c22029818fb0462b103d5ac8447f8ff6dea80c24125ff6f828c6c4b7e87c52
+  2026-12-09T16:31:49Z card_released index=6 uuid=GPU-3b36edea...
+  2026-12-09T16:31:50Z card_admitted index=6 uuid=GPU-3b36edea... mode=shared free_mib=45971 used_mib=3169 co_tenants=1 co_tenant_mib=3150
+  2026-12-09T16:31:50Z chunk_start tag=12 arm=A5 node=openml_sonar card=6 admit_mode=shared
+  2026-12-09T16:31:56Z proposer_ready tag=12 pid=3807470
+  2026-12-09T16:32:19Z sidecar_ready tag=12 pid=3807746 digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+No STOP line. chunk_end rc=0.
+
+== usage.json ==
+{"run_id":"d3b-prod-20261208-a","chunks_done":11,"held_device_hours_total":12.124764,"utc":"2026-12-09T16:31:48Z"}
+
+== Chunk 11 seal ==
+R=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/11-A3-openml_sonar
+sha256sum -c --strict SHA256SUMS -> rc 0; 1,298 entries; tail "./retry_ledger.json: OK", "./summary.json: OK"
+SHA256SUMS sha256 28c22029818fb0462b103d5ac8447f8ff6dea80c24125ff6f828c6c4b7e87c52
+chunk.json: arm=A3 node=openml_sonar stage=b status=complete W=20 llm_cap=80
+  gpu_uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 driver=545.23.08
+  memory_free=45263 memory_total=49140 memory_check=pass model_check=pass proposer_check=pass
+  other_processes_start={count:1, used_memory_mib:3150}
+  other_processes_end={count:1, used_memory_mib:3150}
+summary.json: campaigns=18, worker_runs=360, llm_calls=420, ended_on.worker_runs=18
+
+== Chunk 11 per-campaign accounting (status/class fields only) ==
+| Campaign | worker runs | success | invalid_config | precond | rule skips | calls | ended on |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 6201 | 20 | 19 | 1 | 0 | 2 | 22 | W |
+| 6202 | 20 | 19 | 1 | 1 | 0 | 21 | W |
+| 6203 | 20 | 17 | 3 | 1 | 0 | 21 | W |
+| 6204 | 20 | 18 | 2 | 0 | 0 | 20 | W |
+| 6205 | 20 | 19 | 1 | 0 | 1 | 21 | W |
+| 6206 | 20 | 18 | 2 | 0 | 7 | 27 | W |
+| 6207 | 20 | 15 | 5 | 0 | 0 | 20 | W |
+| 6208 | 20 | 17 | 3 | 0 | 1 | 21 | W |
+| 6209 | 20 | 17 | 3 | 1 | 5 | 26 | W |
+| 6210 | 20 | 19 | 1 | 0 | 1 | 21 | W |
+| 6211 | 20 | 19 | 1 | 0 | 3 | 23 | W |
+| 6212 | 20 | 11 | 9 | 1 | 4 | 25 | W |
+| 6213 | 20 | 17 | 3 | 0 | 0 | 20 | W |
+| 6214 | 20 | 18 | 2 | 1 | 2 | 23 | W |
+| 6215 | 20 | 18 | 2 | 1 | 3 | 24 | W |
+| 6216 | 20 | 18 | 2 | 0 | 22 | 42 | W |
+| 6217 | 20 | 12 | 8 | 0 | 1 | 21 | W |
+| 6218 | 20 | 19 | 1 | 0 | 2 | 22 | W |
+| total | 360 | 310 | 50 | 6 | 54 | 420 | 18 W / 0 cap |
+
+statuses: success=310, failed=110 (110 = 50 invalid_config + 54 skip records + 6 precond)
+validity_status: empty in the sealed records
+max worker wall_clock_seconds: 2.0; no budget_hit, no oom
+chunk rate 50/360 = 13.8889 %
+pooled through chunk 11 616/3,947 = 15.6068 % (< 18.53 %)
+
+== §10 invalid_config messages (50) ==
+25  class_weight='None' is not in allowed values ['None', 'balanced']
+ 6  class_weight='none' is not in allowed values ['None', 'balanced']
+ 6  scaler='robust' is not in allowed values ['minmax', 'none', 'standard']
+ 4  C=0.0005 outside allowed range [0.001, 100.0]
+ 3  C=0.0001 outside allowed range [0.001, 100.0]
+ 2  C=0.0008 outside allowed range [0.001, 100.0]
+ 2  C=0.0009 outside allowed range [0.001, 100.0]
+ 1  C=0.0007 outside allowed range [0.001, 100.0]
+ 1  model_type='svc' is not in allowed values ['gradient_boosting', 'logistic_regression', 'random_forest']
+No host_kill / connection_lost / walltime / no_progress / server_lost / reset / budget_hit / oom;
+no non-admitted runtime_error; no ParserError in chunk 11.
+
+== A5 forecast accounting ==
+Chunk 11 is A3: adds no A5 forecast / prior_unavailable count.
+Cumulative through chunk 11: 0/1,793 fresh forecasts = 0.000 % (STOP above 1 %).
+Chunk 12 sidecar ready 16:32:19Z digest a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e.
+
+== Chunk 12 progress at 16:34Z ==
+campaign dirs: 1; summary.json: 0; no SHA256SUMS; no usage update since chunk 11.
+chunk_start 16:31:50Z, proposer_ready 16:31:56Z, sidecar_ready 16:32:19Z.
+
+== Step5 gate ==
+ssh deepthought, 2026-12-09T16:33:36Z: STEP_API_KEY=ABSENT (boolean only, never printed)
+accepted tip 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6 ancestor of origin/main 8349f87e -> PASS
+config sha256 f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf -> PASS
+paid requests this round: 0
+audit checkout-head.txt: 052aa576a3ae9c1a1eb998234eacf38978d0ad80
+condor_q: Total for dwong: 1 jobs; 1 running; 0 idle (own Paper A route-smoke, not Paper B)
+
+== Host state ==
+Ada nvidia-smi index,memory.used,memory.total,utilization.gpu (16:34Z):
+  0, 26224 MiB, 49140 MiB, 84 %
+  1, 26566 MiB, 49140 MiB, 85 %
+  2, 3169 MiB, 49140 MiB, 95 %
+  3, 3054 MiB, 49140 MiB, 0 %
+  4, 25016 MiB, 49140 MiB, 67 %
+  5, 2821 MiB, 49140 MiB, 95 %
+  6, 34218 MiB, 49140 MiB, 100 %   (our chunk 12)
+  7, 3169 MiB, 49140 MiB, 96 %
+deepthought uptime: 17:34:59 up 112 days, load average: 3.44, 2.80, 2.46
+TASL-2 uptime: 08:35:45 up 23 days, load 0.06, 0.12, 0.11; RTX 4090 353 MiB / 0 %
+TASL-7 uptime: 08:35:05 up 2 days, load 0.00, 0.00, 0.00; RTX 4090 48 MiB / 0 %
+
+== Ancestry checks ==
+git merge-base --is-ancestor 166db0eb origin/main -> PASS (kit c1 closed)
+git merge-base --is-ancestor cbc86fc5 origin/main -> PASS (expansion G.1b sealed)
+git merge-base --is-ancestor 7d77b4de origin/main -> PASS (Step5 accepted)
+git merge-base --is-ancestor 052aa576 origin/main -> PASS (D.3b audit checkout)
+
+== Scope ==
+No r1/tests run: no code, wrapper or record change. No submission, no resubmission, no lease,
+no paid call, no label or outcome value read. Co-tenant untouched.
