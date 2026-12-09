@@ -1,0 +1,76 @@
+Compute 20261209-134 capture — D.3b chunk 07 PASS; chunk 08 admission STOP; Step5 key gate
+Collected 2026-12-09 08:12–08:16Z on ada_server (ucrtasl) and deepthought.
+
+== D.3b attempt-03 driver.log tail ==
+2026-12-09T07:21:01Z card_admitted index=5 uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d lease=/data1/zli538/r1_locks/gpu5.lock
+2026-12-09T07:21:01Z chunk_start tag=07 arm=A3 node=openml_credit_approval card=5 uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+2026-12-09T07:21:07Z proposer_ready tag=07 pid=541814
+2026-12-09T08:12:04Z chunk_end tag=07 arm=A3 node=openml_credit_approval rc=0 held_device_hours=0.850712 total_held_device_hours=7.368906
+2026-12-09T08:12:04Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/07-A3-openml_credit_approval sha256=febd39fb0258dbb1173d3f7bf74722c83936c7b57ecd9e5c2bfc1ed4e2ec5e20
+2026-12-09T08:12:05Z card_released index=5 uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+2026-12-09T08:12:06Z STOP code=79 detail=the pinned RTX 6000 Ada card is not empty at admission
+2026-12-09T08:12:07Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03 sha256=901cfe5e166063bf40dda7433902e26aaead578cc5767b52aa0caa6c70215cb2
+
+== attempt-03 usage.json ==
+{"run_id":"d3b-prod-20261208-a","chunks_done":7,"held_device_hours_total":7.368906,"utc":"2026-12-09T08:12:04Z"}
+
+== attempt-03 STOP.json ==
+{"schema":"r1_d3b_prod_stop/v1","utc":"2026-12-09T08:12:06Z","run_id":"d3b-prod-20261208-a","code":79,"detail":"the pinned RTX 6000 Ada card is not empty at admission","card":"","gpu_uuid":"","lease":""}
+
+== chunk 07 seal verification ==
+$ cd .../chunks/07-A3-openml_credit_approval && sha256sum -c --strict SHA256SUMS
+rc=0
+./chunk.json: OK
+./retry_ledger.json: OK
+./summary.json: OK
+1234 SHA256SUMS entries
+
+== chunk 07 status ==
+{"tag":"07","arm":"A3","node":"openml_credit_approval","card":5,"gpu_uuid":"GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d","rc":0,"held_device_hours":0.850712,"wall_seconds":3062.564,"chunk_start_utc":"2026-12-09T07:21:01Z","chunk_end_utc":"2026-12-09T08:12:04Z"}
+{"arm":"A3","campaigns":18,"node":"openml_credit_approval","out":".../chunks/07-A3-openml_credit_approval","stage":"b","worker_runs":360}
+
+== chunk 07 accounting (summary.json + runs.jsonl; counts only) ==
+worker_runs=360 success=284 invalid_config=75 runtime_error=1 (admitted YAML ParserError, s6202 trial-011)
+precondition=6 rule_skips=82 value_skips=0 llm_calls=448
+prompt_tokens=604856 completion_tokens=60679
+minimum success count per campaign=10 (s6204); all 18 ended on the worker cap (20 runs); none on the 80-call cap.
+chunk-local failure rate 76/360 = 21.111%
+cumulative 391/2507 = 15.596% (chunk 06 was 315/2147 = 14.672%)
+
+== chunk 08 admission state ==
+No chunk-08 directory, no status/08-* launch record, no campaign, no tmux session.
+nvidia-smi at 08:13Z: 8 compute PIDs listed; card 5 = jzhan744 PID 833093 (2806 MiB).
+At 08:15Z: card 4 free; cards 0–3,5–7 occupied by jzhan744 processes (2.5–3.3 GiB).
+ps -o user,cmd for the occupants: jzhan744 (/data2/jzhan744/bakery-work/...).
+tmux ls at 08:15Z: only perm and perm2; d3b-prod-20261208-a-a03 gone.
+
+== Step5 gates at 08:10Z on deepthought ==
+$ bash -lc 'python3 -c "import os; print(bool(os.environ.get(\"STEP_API_KEY\")))"'  -> False
+$ bash -c  'python3 -c "import os; print(bool(os.environ.get(\"STEP_API_KEY\")))"'  -> False
+$ sha256sum /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf
+Offline audit/estimate present: step5-offline-audit-20261209-final2.json, step5-cost-estimate-20261209-final2.json.
+No paid request, no label read.
+
+== Step5 acceptance ==
+review-20261209-step5-recheck7-claude @ fbfdfe3e8ba372a6a65ac429b77d0c3d218d9e78: ACCEPTED @ 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6 (code 7fd2d01b3).
+Queue origin/coord/coordinator @ 76acf80d298a9f5ab4be42f000352aa64fc01979 ("coord: Step5 accepted; run gated on key + config hash").
+
+== Terminal-audit pre-stage at 08:14Z ==
+/ceph/dwong/d3b_audit_20261208/code HEAD = 052aa576a3ae9c1a1eb998234eacf38978d0ad80; git status --porcelain empty.
+git merge-base --is-ancestor ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 052aa576… -> rc 0.
+Published review bytes on origin/main sha256 = a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922.
+refs/remotes/origin/main = f8c0680d1cb44b3ada7c181d4627c548a72f5514 (stale vs published d2ec5175c); runbook fetches before audit.
+Earlier authority probe stopped at the deliberately empty admission, not at authority.
+
+== env / journal ==
+No new remote submission this round; no intent/submitted event added.
+Prior running ID: tmux d3b-prod-20261208-a-a03 (ended with STOP 79).
+Report 133 parent on coord/compute: 69eaf3b2f.
+
+== disclosure ==
+Progress checks incidentally printed one s6201 trial-001 parsed_metrics sample and three
+s6218 worker log lines containing val_auc/val_acc. Those values are NOT captured here and
+were not compared, tabulated or used; the report discloses the read. No test/evaluation or
+T1 label was opened.
+
