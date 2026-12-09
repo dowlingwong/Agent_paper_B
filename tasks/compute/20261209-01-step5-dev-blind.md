@@ -87,3 +87,14 @@ counts shared rows where net utility differs, but the leak runs through the gain
 3. add a p14 test (train mean never runs; Kev-4B runs+keeps on 1 row and runs-without-keep on 4; Step5 runs+keeps on 8 → must suppress);
 4. §6: "gain-coefficient (actual-keep) supports".
 With c1, c2 and c1−c2 all checked at the gain level this gives the exact ≥ 5-row guarantee for both published values. Then recheck 7.
+
+## ACCEPTED (9 Dec 11:40; `review-20261209-step5-recheck7-claude` @ fbfdfe3e: ACCEPTED @ 7d77b4de)
+Cleared to run once both operational gates pass, with PYTHONPATH = a clean detached checkout of
+`7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6` (do not modify it between infer, freeze and score):
+1. `sha256sum` of `/ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json` = `f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf`;
+2. `STEP_API_KEY` present in the deepthought process (`python3 -c 'import os; print(bool(os.environ.get("STEP_API_KEY")))'` → True;
+   never echo/read/copy the key). **It was absent at your last check — the author sets it; check again each round and report.**
+When both pass, run exactly the review's command sequence (audit → estimate → smoke (+ §9 dashboard check) → infer → freeze →
+FREEZE.json sha to the coordinator for independent acceptance → score with the accepted freeze sha). Report after smoke, after freeze, and
+after score (public summary only; quote `reference_check.ok` and the disclosed RPS residual). Never take Ada or the deepthought capacity the
+D.3b terminal audit needs.

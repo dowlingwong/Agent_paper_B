@@ -855,3 +855,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **10:40:** Step5 recheck 6: one MAJOR left (p14: derived-contrast gate must count actual-keep differences, not net-utility differences); one-function fix carded. Then the final recheck.
 
 **10:55:** D.3b chunk 06 A5/openml_climate PASS: 297/358 successes, 60 invalid_config + 1 admitted ParserError (mis-tagged), 0 non-admitted; 566 calls; 1.088 h; sealed f83b111f. Pooled 315/2,147 = 14.67 % (< 18.53 %). A5 prior_unavailable 0/1,228 fresh forecasts (0 %); no SidecarLost/digest mismatch. Chunk 07 A3/openml_credit_approval running since 07:21Z. Step5 p14 fix (7d77b4de) → recheck 7 routed.
+
+**11:40:** Step5 ACCEPTED @ 7d77b4de (recheck 7; exact ≥5-row gain-support guarantee for both published values). Cleared to run once the config hash matches and the author's STEP_API_KEY is present on deepthought (absent at last check). Merging the code to main after my suite.
