@@ -264,3 +264,77 @@ builder, and re-review.
 `ADMISSION.json` sha256 `7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30`.
 
 FINAL VERDICT: ACCEPTED WITH CONDITIONS R1–R2 (receipt internally consistent across all 14 chunks; partition, pooled 673/5,012 = 13.4278 %, seals 01–08 = allowlist a065e22f and 09–14 = chunk reports, builder 3dbc2309 provenance met; C1 classification by exception class + location and C2 key-name/fallback/run_done/ledger attestations need the listed read-only host checks K1–K7 before the coordinator posts ADMISSION sha256 73287077…; R3 script follow-ups non-blocking) @ 877fa9a2cb97cb918a03fd53639642fa1e261dbf
+
+## Addendum (10 Dec 2026): host checks K0–K7
+
+**Reviewed.** `compute-20261210-d3b-admission-checks` @ `41c105bb85c181a2d7830a7ecb5d3a84935a86fe`,
+report 156 on `coord/compute` @ `40b32969`. These are committed bytes only. No receipt
+changed, and `ADMISSION.json` is still `73287077…`.
+
+**Independently verified from the committed captures.**
+- **Capture hashes.** The 14 committed `classification/classification-NN.json` files hash
+  to their `evidence_sha256` in `COMPLETION.json`, 14/14. This is K1, verified by me
+  rather than taken from Compute's printout.
+- **Per-campaign rows.** Across 252 campaigns the rows sum exactly to the receipt's per-tag
+  successes, `invalid_config`, pre-execution counts and runtime-error lists. Other failures
+  are 0 everywhere and every campaign has `worker_runs ≤ 20`.
+- **Campaign endings.** 246 campaigns ended on `worker_runs` and 6 on `llm_call_cap`.
+- **Categories and calls.** The categories total `invalid_config` 667 and `runtime_error` 6,
+  with no `budget_hit`/OOM. LLM calls total 6,611.
+- **Worker successes.** **No campaign has zero worker successes.** The lowest per-campaign
+  count is 8, in tag 05.
+- **Runtime errors.** All six runtime errors are `yaml.parser.ParserError` with first line
+  `ParserError: while parsing a flow mapping`.
+
+**(a) K2 deviation: benign; R1 is satisfied.** My K2 regex expected a `Class:` prefix and a
+Python frame. Its output as written is still informative:
+- **No traceback anywhere.** No failure log among the 673 contains any
+  `File "…", line N` frame. My own frame regex ran over every failed run's log and
+  returned `<no-traceback>` for all 673, so the supplement's "no traceback in any failure
+  log" claim is verified by the review's own code, not only by the supplement.
+- **How exceptions are reported.** The six exceptions are reported as `ParserError: …`.
+  That is the `Class:` form, and K2 caught all six.
+- **The 667 `invalid_config` rows.** None of them begins with an `Identifier:` exception
+  prefix (`<unparsed>` for all 667). An uncaught or caught worker exception of any other
+  class would have shown up in the same `Class:` form and been listed. None was.
+- **Coverage of the supplement.** It splits the 667 into 511 "not in allowed values" and
+  156 "outside allowed range", which is the harness's value-validation wording. Per tag the
+  splits sum exactly to the receipt's `invalid_config`: 87+12, 77+19, 16+42, 29+31, 61+14,
+  57+14, 56, 45+1, 38+12, 45+11. Together with the six ParserErrors at the YAML position
+  (`<unicode string>`, line 6, column 15) it covers **all 673** failed charged runs, with
+  no unclassified remainder.
+
+**Conclusion on (a).** No non-admitted runtime error is hidden in `invalid_config` or
+`other_worker_failures`. The supplement's source is not committed, only its output. That
+gap is a record-completeness issue, not an admission blocker, because the exclusion above
+rests on the review's own K2 output (condition A1).
+
+**(b) K4 deviation: benign; R2 is satisfied.** `fallback_stop` is a pure function over the
+event streams. The import fails only because `r1.c3.control` imports the harness at module
+load. `AR_HARNESS_ROOT=/data1/zli538/paperb_d3a_20261129/repo/harness` is the value the
+production wrapper exports (`HARNESS=…`; `export AR_HARNESS_ROOT="$HARNESS"`), so it is
+the right variable and value. It does not change any input. Result:
+`forecasts 2675, fallbacks 0, share 0.0, stop false`, and the signed consistency check
+against `prior_unavailable` events raised nothing.
+
+**Other K results.**
+- **K0.** Prints `922f5ae7…`.
+- **K3.** The real keys are `parse_failed`/`parse_ok`/`reasoning_tokens`, present on every
+  call. `parse_ok` is true on 6,611/6,611 and `parse_failed` on 0, so the 20 % gate is met.
+  The classifier counted `reasoning_tokens is not None` as 0 while the key is present on
+  every call, so the values are null. The server reports no reasoning tokens, and the
+  pinned thinking-off route holds, so thinking ≤ 1 % is met under the repository's
+  reasoning-token convention.
+- **K5.** Ledgers as expected.
+- **K6.** One `run_done … chunks=14` line, `DONE`, no STOP.
+- **K7.** The tag-07 (a03) and tag-08 (a04) incidents are distinct files with identical
+  bytes (`5711a23c…`). That is consistent with the same per-instance manager seed giving
+  the same truncated proposal at trial 11, and with logs that carry no timestamp or path.
+
+**Condition (non-blocking).**
+- **A1.** Commit the K2 supplement's classifier source next to its output, before the m5
+  handoff. Fix g1–g5 in `classify_d3b_charged_runs.py` before any reuse (R3).
+
+R1 and R2 are closed.
+
+ADMISSION DIGEST: ACCEPTED 7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30
