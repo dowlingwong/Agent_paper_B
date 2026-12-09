@@ -915,3 +915,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **00:30+:** Compute 156: K0–K7 run read-only on Ada; all expected except K2 format (supplement: 667 = 511 not-in-allowed + 156 out-of-range value-validation, 6 ParserError at yaml load, no traceback anywhere) and K4 needing the production AR_HARNESS_ROOT; no receipt number differs → routed a short check to the reviewer before posting ADMISSION 73287077.
 
 **00:45:** Author chmod 600 the Step5 key → Compute carded: verify mode, load, smoke only, hold.
+
+**01:05:** ADMISSION digest 73287077 POSTED (review 876b305d: R1–R2 closed; no hidden runtime error in all 673 failures; A5 fallback 0/2,675 via signed fallback_stop). Compute cleared for stage → run on deepthought → audit-seal review (stop there).
