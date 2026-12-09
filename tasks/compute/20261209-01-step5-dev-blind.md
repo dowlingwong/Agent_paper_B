@@ -7,3 +7,19 @@ dev rows, scored against released dev labels; no test/evaluation rows; budget-ca
 `STEP_API_KEY` is set on the run host (never read, print or copy the key). Meanwhile: nothing to run; D.3b on Ada keeps priority and this
 task must not take Ada or deepthought capacity needed by the D.3b terminal audit. The coordinator routes an independent review of the
 producer/scorer and protocol before the first paid request.
+
+## Review: CHANGES REQUIRED before any paid request (9 Dec 03:40; `review-20261209-step5-dev-blind-claude` @ b85e5b94, verdict @ 6c24484f)
+Passing: blinding/freeze order, train/dev-only labels, key handling (never on disk), budget check per attempt, prompt parity with Exp 1.
+Fix on the task branch (no paid request until re-reviewed):
+- **B1 (blocking):** a non-retryable HTTP 4xx must stop collection with no freeze (protocol §4): write `RUN_STOPPED.json` and exit without a
+  terminal row; resume and `freeze` refuse such runs; flip `test_nonretryable_http_failure_is_terminal_and_can_freeze`.
+- **M1:** write an fsynced "pending" attempt record before each send; charge a dangling reservation on resume; convert any exception after
+  the send (IncompleteRead, UnicodeDecodeError, malformed 200 body/usage) into a transport failure or `invalid_output`; never exceed the
+  two-attempt cap.
+- **M2:** suppress public-summary sums/means for cells with fewer than k rows (state k in the protocol; add a test) so no single row's
+  label-derived value can be reconstructed.
+- **M3 (protocol text):** state that the ±0.001 tolerance and 1024-token cap are kept knowingly despite Exp 1's ≈30 % invalid outputs, and
+  pre-declare how low coverage will be read. (Any label-free train-input smoke would amend the "no train row sent" rule → author decision.)
+- Minors m1 (smoke cost across runs), m3 (scorer code-hash check vs freeze), m4 (automatic Kev-4B reference check), m5 (verify
+  completion_tokens includes reasoning against the dashboard after the smoke); rerun the full suite on the final commit (m2).
+The paid run still needs the author's model ID, endpoint/region, currency and cap, and `STEP_API_KEY` on the run host.

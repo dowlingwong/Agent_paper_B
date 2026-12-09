@@ -823,3 +823,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **03:00:** D.3b ATTEMPT 03 RUNNING on Ada card 5 from chunk 01 (preflight PASS on ee80538c / main d2ec5175; wrapper d5120c4e; retry ledgers installed; sealed a01/a02 roots read-only). Unknown-origin branch `exp/step5-dev-blind-20261209` (commits as 'Paper B Compute', 02:17; 'Step5 blinded dev test', paid STEP API, offline prep only, 0 paid requests, waits for author model/region/budget) — not from a coordinator card; not merged; asked the author whether it is theirs.
 
 **03:10:** author confirmed the Step5 branch is authorized ('用step5扫标签'); waiting for model/region/budget cap + author-set STEP_API_KEY. Card compute/20261209-01 (HOLD on paid requests). Independent review of the Step5 code/protocol to be routed (D.3b first).
+
+**03:40:** Step5 code review CHANGES REQUIRED @ 6c24484f (B1 4xx doesn't stop collection; M1 billed request can escape the ledger; M2 public summary leaks single-row values; M3 known Exp 1 coverage problem undeclared). Fixes carded on compute/20261209-01; no paid request until re-review + author parameters.
