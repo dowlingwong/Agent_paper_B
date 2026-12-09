@@ -1,0 +1,68 @@
+Compute 20261209-156 capture
+============================
+
+Round base
+- origin/main: b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+- origin/coord/coordinator: 438504d310850f0a4a3efd80173e95f7f1e1ffc8
+- origin/coord/compute parent: b787b04b9bc52df53fcedafec55c928a1e639bcf (report 155)
+- deliverable branch: compute-20261210-d3b-admission-checks @
+  41c105bb85c181a2d7830a7ecb5d3a84935a86fe
+- deliverable base: 877fa9a2cb97cb918a03fd53639642fa1e261dbf
+- pushed: origin/compute-20261210-d3b-admission-checks
+
+Host check (Ada ucrtasl, user zli538, 2026-12-09T21:06Z)
+- stable session: tmux d3b-admission-checks-20261210
+- script: docs/r1/reports/d3b_admission_20261209/checks-20261210/run_admission_review_checks.sh
+  sha256 056865f1ab2348f55ad8d417baf1f4966be3a8b13b4db89127e5b40037b64d33
+- output on Ada: /data1/zli538/paperb_d3b_admission_20261209/checks-20261210/captures/
+- session finished; EXIT=1 from the as-written K4 (AR_HARNESS_ROOT absent), not from K0-K7
+
+K0-K7
+- K0 completion 922f5ae785438c0cfc69bb59c6379222ada5d8be197fa05d76b89dec5b521479
+- K1 14/14 True (capture sha256 == COMPLETION.chunks[tag].evidence_sha256)
+- K2 exact script: invalid_config <unparsed> <no-traceback> x667,
+  runtime_error ParserError <no-traceback> x6
+- K2 supplement: invalid_config ValueValidation:not-in-allowed-values x511,
+  ValueValidation:outside-allowed-range x156, all <no-traceback>;
+  runtime_error ParserError x6 at yaml:<unicode string>:6:15; no Python
+  traceback frames in any failure log
+- K3 calls 6611; payload keys parse_failed, parse_ok, reasoning_tokens
+  (plus prompt_tokens, completion_tokens, latency_ms, seed,
+  transport_attempts, transport_retry_policy, cache_prompt,
+  response_chars, schema_version); parse_ok true 6611; parse_failed
+  true 0; reasoning_tokens sum 0
+- K4 with the production wrapper's AR_HARNESS_ROOT:
+  {"fallbacks": 0, "forecasts": 2675, "share": 0.0, "stop": false,
+   "threshold": 0.01}; K4_EXIT=0
+- K5 ledgers: 01-02 [('a02','infrastructure_lost'),('a03','current')];
+  03-07 [('a03','current')]; 08 [('a04','current')];
+  09-14 [('a05','current')]
+- K6 run_done count 1; DONE; K6 no-STOP
+- K7 tag 07 a03 path and tag 08 a04 path; trial
+  openml_credit_approval__s6202-trial-011; both sha256
+  5711a23c047dbd07f343a36e1545673dab2ede5f9e2eb7d92606cb39f4370aa6
+
+Receipts (unchanged)
+- COMPLETION.json 922f5ae785438c0cfc69bb59c6379222ada5d8be197fa05d76b89dec5b521479
+- ADMISSION.json 7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30
+- builder receipt file 3dbc23094b1f9180a0c5b3fcfbf80479a8396bb51cc189a130e41eb050352b91
+- signed D.3b note 3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4
+- audit commit eb85fff43947efcdb124ac4a19e2b30a8b761ec7
+
+Step5 (blocked)
+- /home/dwong/STEP_API_KEY mode 644, owner dwong
+- STEP_API_KEY present in login shell: False
+- STEP_API_KEY present in non-login shell: False
+- /work/dwong/step5_20261209 exists; /work/dwong 58 GiB free
+- 0 paid requests this round
+
+Journal
+- key d3b-admission-checks-20261210, task compute/20261208-01, host Ada,
+  kind tmux, remote_id tmux:d3b-admission-checks-20261210 (session
+  finished; output .../checks-20261210/captures/admission-review-checks.txt)
+- no HTCondor submission, no duplicate check session
+
+Decision needed
+- K2 exact output form vs the review's expected `Class:`/traceback form;
+  supplement classifies the same 667 + 6 rows. No receipt number differs.
+  No stage invoked.
