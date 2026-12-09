@@ -13,13 +13,13 @@ successful worker runs. The Step5 branch is ready for an independent re-review; 
 ## Result (five lines)
 
 - **Step5 review fixes are on a new branch**, `compute-20261209-01-step5-fixes` @
-  `49c9f3314f3f6d322c5ed63d420b1cb17167de01`, based on the task branch head
+  `6252e7069d5613ef05cb17b1a02e26ed2dfa524d`, based on the task branch head
   `exp/step5-dev-blind-20261209` @ `5c62ca5fa6f8682363c9e2a38d0c733cbb75932a`.
 - **B1, M1, M2 and M3 are implemented**, with the reviewer's k = 5 threshold and the m1/m3/m4/m5 minors. The changed files are
   `r1/c3/train/step5_dev_blind.py`, `r1/tests/test_step5_dev_blind.py`, the protocol and the offline-preparation record.
-- **Focused suite: 65 passed** (39 Step5 tests plus the 26 existing Qwen4/Kev tests). The new tests exercise the 4xx STOP without
+- **Focused suite: 66 passed** (40 Step5 tests plus the 26 existing Qwen4/Kev tests). The new tests exercise the 4xx STOP without
   freeze, non-retryable crash recovery, pending-reservation charging against the two-attempt cap, prior-smoke charging, and
-  five-row small-cell suppression including the largest-case label.
+  five-row small-cell suppression including the largest-case label, and a stale 4xx attempt refused at freeze.
 - **No paid request, no target or label read, no Ada/deepthought GPU use** for this task. D.3b attempt 03 remains the only Compute
   job on a GPU.
 - **Review status: pending independent re-review.** This is a delivery, not a self-acceptance. The full repository suite could not
@@ -44,13 +44,14 @@ successful worker runs. The Step5 branch is ready for an independent re-review; 
 
 | Item | Value |
 |---|---|
-| Deliverable branch | `compute-20261209-01-step5-fixes` @ `49c9f3314f3f6d322c5ed63d420b1cb17167de01` |
+| Deliverable branch | `compute-20261209-01-step5-fixes` @ `6252e7069d5613ef05cb17b1a02e26ed2dfa524d` |
 | First fix commit | `cdd4b93b2e1f7469dfa7d950f642a48feb60796d` |
+| Follow-up commits | `49c9f3314f3f6d322c5ed63d420b1cb17167de01` (minors/k=5), `6252e7069d5613ef05cb17b1a02e26ed2dfa524d` (stale-4xx freeze) |
 | Task-branch base | `exp/step5-dev-blind-20261209` @ `5c62ca5fa6f8682363c9e2a38d0c733cbb75932a` |
-| `r1/c3/train/step5_dev_blind.py` | `87af60abed50a483a68c88e9c78ac1c4fd7d162c5eeb3b972461988a1883874e` |
-| `r1/tests/test_step5_dev_blind.py` | `5c18b46c9bded5191cdb3ac6aea7f80c87ae9a1a5266e2d2f3f48bb79d8b521f` |
+| `r1/c3/train/step5_dev_blind.py` | `513198f25818a5723d69e1b96c63033b2bf72e00ca2bdb7b5c24146410fdc030` |
+| `r1/tests/test_step5_dev_blind.py` | `5253768a0d5ae08cb7f76f1ac0a81671bcb42d2f568491bcf0ebbc0c103b90b6` |
 | `docs/r1/proposals/STEP5_DEV_BLIND_PROTOCOL_20261209.md` | `384604c50db7d106302ece2d4731b1f5e8872e7f74a88bcb0d9cd8449fe7b9b4` |
-| `docs/r1/reports/step5_dev_blind_20261209/OFFLINE_PREPARATION.md` | `85c6159434e374936b7d0e542c49c1e6e09af79fed3a8fb600d293a90de69be7` |
+| `docs/r1/reports/step5_dev_blind_20261209/OFFLINE_PREPARATION.md` | `89dbdd50fd5da085f885100b8d20218ce307a09a5f1455d3496cb6ceb526e628` |
 
 The deliverable is a new branch rather than a direct push to `exp/step5-dev-blind-20261209` so that the coordinator can review
 the changed bytes first. A fast-forward of the task branch to this tip is the intended adoption path; no force push was used.
@@ -61,13 +62,13 @@ the changed bytes first. A fast-forward of the task branch to this tip is the in
 PYTHONPATH=<clone> python3.11 -m pytest -q \
   r1/tests/test_step5_dev_blind.py r1/tests/test_qwen4_kev_infer.py \
   r1/tests/test_qwen4_pilot.py r1/tests/test_kev_decision_value.py
-65 passed in 2.61s
+66 passed in 2.52s
 ```
 
-- Step5 file: 39 passed. The new cases include `test_nonretryable_http_failure_stops_without_freeze`,
+- Step5 file: 40 passed. The new cases include `test_nonretryable_http_failure_stops_without_freeze`,
   `test_crash_recovery_refuses_nonretryable_failure_without_freeze`,
-  `test_pending_attempt_is_charged_and_counts_against_the_cap`, `test_smoke_charges_prior_receipts_before_a_new_request` and
-  `test_public_summary_suppresses_cells_below_five_rows`.
+  `test_pending_attempt_is_charged_and_counts_against_the_cap`, `test_smoke_charges_prior_receipts_before_a_new_request`,
+  `test_freeze_refuses_a_stale_nonretryable_http_4xx_attempt` and `test_public_summary_suppresses_cells_below_five_rows`.
 - The local loopback HTTP tests still exercise the real `urllib` path, the official `cached_tokens` field, 429/`Retry-After` and
   redirect refusal; no external request is made.
 - Full suite: not recollected (74 collection errors, environment-limited). This is the one open review condition (m2).
@@ -80,7 +81,7 @@ or list remaining changes. No paid request may run before that acceptance.
 
 ## What happens next
 
-1. Coordinator routes an independent re-review of `compute-20261209-01-step5-fixes` @ `49c9f3314`.
+1. Coordinator routes an independent re-review of `compute-20261209-01-step5-fixes` @ `6252e7069`.
 2. On acceptance, fast-forward/adopt the task branch `exp/step5-dev-blind-20261209` to the reviewed tip (coordinator action).
 3. Paid execution still needs the author's `STEP_API_KEY` in the `deepthought` execution-process environment. The protocol records
    the author-selected China endpoint, `step-5` model and CNY 30.00 cap from the prior round, but the queue card still says those
@@ -94,8 +95,8 @@ or list remaining changes. No paid request may run before that acceptance.
 - **Running here:** D.3b attempt 03, `tmux d3b-prod-20261208-a-a03` on Ada, pane `%46`, pid `2358043`, card 5
   `GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d`, root
   `/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03`. At the time of this report it is on chunk 01
-  (A3/`digits_mlp`); 13 of its 18 campaigns had sealed and the driver log showed 257 `success=True` and 0 `success=False`
-  worker lines. The chunk 01 seal report follows separately.
+  (A3/`digits_mlp`); 13 campaign directories existed (12 sealed, one running) and the driver log showed 257
+  `success=True` and 0 `success=False` worker lines. The chunk 01 seal report follows separately.
 - **Idle:** Ada cards 1, 2, 3, 4, 6, 7 are empty; card 0 carries another user's process and was not touched. deepthought,
   TASL-2 and TASL-7 are idle for Paper B. No Step5 job runs anywhere.
 - **Running elsewhere:** no Paper B GPU job besides D.3b; HTCondor holds no Paper B job from this round.
