@@ -1,0 +1,85 @@
+compute 20261209-152 capture — D.3b chunk 13 running; Step5 key mode 644
+collected 2026-12-09 18:19–18:23Z from the worker shell (Mac) and read-only SSH
+
+git tips (after `git fetch origin --prune`)
+  origin/main                      8349f87e8cad8acfbb2b5eb644d367b313f62160
+  origin/coord/coordinator         801182964be6ef965afd8907895d4243807ea707
+                                   log: "coord: Step5 key loading rule; smoke then hold"
+  origin/coord/compute             eb0a614a7b506ab4a4c3ac5aa98f14207d69cab1
+  origin/coord/local               cc3e9b025bde270af4ee5a070bb49c0e9a2d992f
+  branch                           compute-20261209-round152 (report content on eb0a614a7)
+
+local clock
+  Wed Dec  9 18:19:34 UTC 2026
+
+Ada — attempt-05 (ssh ada_server, read-only)
+  hostname: ucrtasl
+  date -u: Wed Dec  9 06:19:00 PM UTC 2026
+  tmux ls:
+    d3b-prod-20261208-a-a05: 1 windows (created Wed Dec  9 05:06:07 2026)
+    perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+    perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+
+  run root: /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+  supervisor:
+    2612872 05:13:12 bash /data1/zli538/paperb_d3b_attempt05_prep_20261209/scripts/run_d3b_prod_20261208a.sh
+  driver.log tail:
+    2026-12-09T17:46:38Z card_released index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+    2026-12-09T17:46:39Z card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 lease=/data1/zli538/r1_locks/gpu6.lock mode=shared free_mib=45971 used_mib=3169 co_tenants=1 co_tenant_mib=3150
+    2026-12-09T17:46:39Z chunk_start tag=13 arm=A3 node=tabular_mlp card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+    2026-12-09T17:46:46Z proposer_ready tag=13 pid=44403
+  chunk 13:
+    path: /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/13-A3-tabular_mlp
+    campaigns: 6 at 18:19Z, 7 at 18:23Z
+    newest campaign: tabular_mlp__s6207 (count only)
+    chunk.json: absent
+    STOP/HALT markers: none
+  card 6:
+    nvidia-smi -i 6: 6, 26735 MiB free, 79 % utilisation
+  leases:
+    /data1/zli538/r1_locks/gpu6.lock        (present)
+    /data1/zli538/r1_locks/cpus-64-79.lock  (present)
+  usage.json:
+    {"run_id":"d3b-prod-20261208-a","chunks_done":12,"held_device_hours_total":13.354047,"utc":"2026-12-09T17:45:36Z"}
+  last sealed chunk (12):
+    chunk_end 2026-12-09T17:45:36Z tag=12 arm=A5 node=openml_sonar rc=0 held_device_hours=1.229283 total_held_device_hours=13.354047
+    sealed sha256=8ee5b913caf177e5191ef4380bb0712957b05663177642be47db69f73446016b
+  45 h threshold: 45 - 13.354047 = 31.645953 h more
+
+deepthought — Step5 (ssh deepthought, read-only)
+  hostname: deepthought
+  date -u: Wed Dec  9 18:18:50 UTC 2026
+  key file: stat -c "%a %U %n" /home/dwong/STEP_API_KEY
+    644 dwong /home/dwong/STEP_API_KEY
+    -> wider than 600; reported, not used
+  key presence (boolean only):
+    LOGIN_PRESENT False
+    NONLOGIN_PRESENT False
+  clean checkout: /ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2
+    HEAD=7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6
+    STATUS=0 (git status --porcelain empty)
+    sha256 r1/c3/train/step5_dev_blind.py = 040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c
+  relay config:
+    /ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json
+    sha256 c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+  audit:    step5-offline-audit-air-outer-20261209.json @ e2552afec96ccaf8ee7329d0a3a6a338652ac8a25d5b791d7a130a3d4cfdab46
+  estimate: step5-cost-estimate-air-outer-20261209.json @ d626d931d4b427888be40b63bdf0e4735f5aad3832e468fc4ceb0ad3522db55b
+            CNY 13.772752 worst case; 364 requests; cap CNY 30; paid_requests_sent=0
+  Step5 processes: none (`pgrep -af step5` empty)
+  condor_q -submitter dwong: one unrelated running job 760333 (/home/dwong/paper-a-route-smokes/...); no Step5 job
+
+TASL-7 — idle
+  hostname TASL-7
+  nvidia-smi: 48 MiB, 0 %
+
+TASL-2
+  ssh portal_zhixu: "Could not resolve hostname portal_zhixu" this round; not used.
+
+submissions / journal
+  no new intent, no new submission, no resubmission, no stop/restart
+  existing journal entry: key d3b-prod-20261208-a-a05, task compute/20261208-01,
+  host Ada, kind tmux, remote_id "tmux:d3b-prod-20261208-a-a05 pane_pid 2612872",
+  status submitted, time 2026-12-09T13:06:11+00:00
+
+paid requests
+  0; smoke not run; infer not run; key never read/printed/copied/hashed
