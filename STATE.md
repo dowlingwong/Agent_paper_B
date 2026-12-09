@@ -849,3 +849,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **08:55+:** Step5 option (b) delivered (92203e0c; full suite 81 same IDs) → final recheck routed. D.3b chunk 05 running.
 
 **09:40:** Step5 recheck 5: BLOCKING (public_summary crashes on real output; interval shape) + MAJOR (cross-row-set remainders). Coordinator chose option (ii) publish less (pooled decisions only for full_181 step5 vs mean and vs kev-4b, support-gated; reference and qwen4_124 decisions private) + end-to-end test. Carded.
+
+**09:55:** D.3b chunk 05 A3/openml_climate PASS: 292/350 worker successes, 58 invalid_config (+4 proposal_precondition_failed pre-execution, no worker run); 658 calls; min 8 successes/campaign; 1.188 h; sealed 5153ea54. Pooled stage failure rate 254/1,789 = 14.20 % (< 18.53 %). Chunk 06 A5/openml_climate running since 06:14Z. Step5 option (ii) + p0 fix delivered (37e8a792; full suite identical IDs vs full-history base) → final recheck 6 routed.
