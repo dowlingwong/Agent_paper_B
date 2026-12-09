@@ -923,3 +923,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:30+:** D.3b terminal audit b PASS (exit 0, 35 min; 252 campaigns / 2 groups; audit seal d99f0cee; 6,298 files verify; no STOP/capacity). Audit-seal review routed (incl. 3,453 vs 3,452 staged-file count discrepancy between reports 157/158; attempt-a re-attempt legitimacy). finish NOT started. Step5 infer on HOLD for author billing check.
 
 **02:10:** Audit seal d99f0cee ACCEPTED (fd17fd5f). S1 attempt-a disposition + S4 runbook erratum recorded on the D.3b card. Compute cleared: S3 checks → m2 → m3 → finish (once) → m4 → m5.
+
+**02:20:** AUTHOR: Step5 billing confirmed ('Step5 扣费核对一致，可以跑推理') → infer + freeze cleared; stop at FREEZE.json for independent acceptance before score.

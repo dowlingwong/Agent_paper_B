@@ -138,3 +138,11 @@ smoke, confirm the output dir is writable and has ≥ 1 GiB free; record the pat
 Author: "chmod 600 /home/dwong/STEP_API_KEY执行好了". Verify mode 600 with `stat` only, then load the key into the Step5 run shell per the
 rule above (never display), run **smoke only** into `/work/dwong/step5_20261209/`, report the receipt (status, returned model ID, usage,
 computed cost) and HOLD for the author's billing check.
+
+## AUTHOR BILLING CHECK CONFIRMED (10 Dec) — infer cleared
+Author: "Step5 扣费核对一致，可以跑推理". Proceed in the reviewed order, same clean checkout 7d77b4de, relay config `c52a8902…`, key loaded
+into the run shell only (never displayed), outputs under `/work/dwong/step5_20261209/`:
+`infer --allow-paid` (cap CNY 30; the code enforces it; worst case ≈ CNY 13.77) → `freeze` → **report FREEZE.json hash + receipt summary
+(requests, tokens, cost, served model, any refusals/retries) and STOP** for the independent FREEZE.json acceptance. `score` (label read)
+only after the coordinator posts that acceptance. On any cap hit, model-ID mismatch, redirect or transport refusal: stop and report; no
+manual retry outside the code. Do not run Step5 on a D.3b host/GPU path that would compete with the D.3b `finish` (Step5 is API-only).
