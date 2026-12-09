@@ -1,0 +1,82 @@
+compute/20261209-147 capture — 2026-12-09T15:57Z–16:01Z
+
+Git (origin fetch at 15:57Z; no new queue or report refs):
+  origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
+  origin/coord/coordinator    92e5c27df7631b1d4253d2789bff39fdbcb627c5
+  origin/coord/compute        23ab57ce920d3f1146839136b6ff1dc946d49adb
+  branch                      compute-20261209-round147 (from origin/coord/compute)
+
+Ancestry checks against origin/main:
+  166db0eb (kit c1 record)        ancestor=yes
+  cbc86fc5 (G.1b sealed record)   ancestor=yes
+  7d77b4de (Step5 accepted tip)   ancestor=yes
+  052aa576 (D.3b audit checkout)  ancestor=yes
+
+Ada — ssh ada_server (ucrtasl), 2026-12-09T15:57:52Z and 16:01:11Z:
+  tmux sessions:
+    d3b-prod-20261208-a-a05: 1 windows (created Wed Dec 9 05:06:07 2026)
+  run root /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+  chunks present:
+    09-A3-openml_ionosphere   10-A5-openml_ionosphere   11-A3-openml_sonar
+  usage.json:
+    {"run_id":"d3b-prod-20261208-a","chunks_done":10,
+     "held_device_hours_total":10.923961,"utc":"2026-12-09T15:18:41Z"}
+  driver.log tail:
+    2026-12-09T15:18:41Z chunk_end tag=10 arm=A5 node=openml_ionosphere rc=0
+      held_device_hours=1.118739 total_held_device_hours=10.923961
+    2026-12-09T15:18:41Z sealed /data1/zli538/paperb_d3b_prod_20261208/
+      run-20261208a-attempt-05/chunks/10-A5-openml_ionosphere
+      sha256=dc2f57069ea02817b8eeb512b15a429cef670a89574a178dd8400fc709dd7a98
+    2026-12-09T15:19:44Z card_released index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+    2026-12-09T15:19:45Z card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+      lease=/data1/zli538/r1_locks/gpu6.lock mode=shared free_mib=45971
+      used_mib=3169 co_tenants=1 co_tenant_mib=3150
+    2026-12-09T15:19:45Z chunk_start tag=11 arm=A3 node=openml_sonar card=6
+      uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+    2026-12-09T15:20:06Z proposer_ready tag=11 pid=3416624
+  STOP scan in driver.log: none (no STOP/halt/refus/error/Traceback line)
+  processes:
+    pid 2612872 supervisor (a05, run_d3b_prod_20261208a.sh, elapsed 02:52:19)
+    pid 3417477 campaign_chunk (D.3a venv), chunk 11 launch/observed status
+    pid 3416624 proposer (P.4 venv)
+  card 6: 24,858 MiB used of 49,140 MiB total (nvidia-smi at 15:57:52Z)
+  chunk 11 progress:
+    15:57:52Z campaign_dirs=11 summaries=10
+    16:00:43Z campaign_dirs=11 summaries=10
+    16:01:11Z campaign_dirs=11 summaries=10; s6211 dir mtime 16:01Z; SHA256SUMS absent
+  campaign ids present at 16:01:11Z:
+    openml_sonar__s6201 ... s6211 (11 dirs)
+
+deepthought — ssh deepthought, 2026-12-09T15:58:08Z / 16:00:33Z / 16:01:17Z:
+  load average: 1.22 1.15 1.02 at 16:01Z
+  condor_q -all: 1 running job, owner dwong,
+    Cmd /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r25/run.sh
+    (Paper A route-smoke, not Paper B)
+  ps for paperb|d3b|step5: none
+  STEP_API_KEY:
+    non-login python3 bool = False
+  Step5 config sha256:
+    f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf
+    /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+  audit checkout:
+    /ceph/dwong/d3b_audit_20261208/checkout-head.txt
+    052aa576a3ae9c1a1eb998234eacf38978d0ad80
+
+TASL-2 — ssh tasl2, 2026-12-09T16:01:34Z:
+  TASL-2; load 0.43 0.29 0.18; RTX 4090 353 MiB of 24,564 MiB, 0 %
+
+TASL-7 — ssh tasl7, 2026-12-09T16:00:53Z:
+  TASL-7; load 0.03 0.03 0.00; RTX 4090 48 MiB of 24,564 MiB, 0 %
+
+Journal ($PAPERB_COMPUTE_STATE/round.json, 311 intents):
+  last intent/submitted (no later entries):
+    task compute/20261208-01, host Ada, kind tmux,
+    key d3b-prod-20261208-a-a05,
+    remote_id "tmux:d3b-prod-20261208-a-a05 pane_pid 2612872; root
+      /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05; gpu
+      GPU-3b36edea empty card 6; prior roots attempt-03:attempt-04 prior_held
+      8.719179 start_tag 09; wrapper c486f284; launcher 384f14ca; seals a065e22f",
+    time 2026-12-09T13:06:11+00:00
+  no new intent or submission this round; the a05 key is reused.
+
+No r1/tests run: no code, wrapper, launch or record byte changed this round.
