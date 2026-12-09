@@ -14,9 +14,10 @@ current. The live order remains D.3b, then Step5.
 report parent `origin/coord/compute` `ac297b1603972147a399aca054f8ee2ec8bbaa4f`
 (report 153 tip record).
 
-**Branch.** `compute-20261209-round154` (report-only: this report and its capture) on top
-of `origin/coord/compute` `ac297b160`; pushed to `origin/coord/compute` and as
-`origin/compute-20261209-round154`. No code, wrapper, launch or chunk-record byte is
+**Branch.** `compute-20261209-round154` @
+`94927e5ac98e48a5554cf67a8ffd9052ac3a763b` (report content), report-only (this report and
+its capture) on top of `origin/coord/compute` `ac297b160`; pushed to `origin/coord/compute`
+and as `origin/compute-20261209-round154`. No code, wrapper, launch or chunk-record byte is
 changed.
 
 **Next action (Compute).** On the chunk-14 seal, report per-campaign successes, §10 class
