@@ -1,0 +1,98 @@
+--- /tmp/wrapper-attempt03-old.sh	2026-12-09 00:18:09
++++ docs/r1/reports/d3b_attempt03_prep_20261209/run_d3b_prod_20261208a.sh	2026-12-09 00:20:40
+@@ -31,6 +31,9 @@
+ GPU_ENV=${CUDA_VISIBLE_DEVICES:-}
+ PY=/data1/zli538/paperb_d3a_20261129/venv/bin/python
+ P4PY=/data1/zli538/paperb_p4_20261127/venv/bin/python
++# W2 fix: the campaign venv must resolve `python3` (D.3a runtime driver did this):
++# the worker runs `python3 train.py`, and the inherited PATH resolved /usr/bin/python3 (3.10).
++export PATH="$(dirname "$PY"):$PATH"
+ SHIM=/data1/zli538/paperb_d3a_20261129/pydeps_audit_ada
+ OVL=/data1/zli538/paperb_d3a_20261129/pydeps_d3b_overlay_20261208
+ HARNESS=/data1/zli538/paperb_d3a_20261129/repo/harness
+@@ -50,6 +53,10 @@
+ CODE_PIN=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+ RUN_ID=d3b-prod-20261208-a
+ SESSION_NAME=${D3B_SESSION:-$RUN_ID}
++# W1 fix: start at an explicit roster tag; tags are the roster positions and never renumbered.
++START_TAG=${D3B_START_TAG:-01}
++case "$START_TAG" in 0[1-9]|1[0-4]) ;; *) echo "STOP: D3B_START_TAG must be 01..14" >&2; exit 76 ;; esac
++CHUNK_ROOTS=$RUN/chunk_roots.json
+ 
+ mkdir -p "$CHUNKS" "$LOGS" "$STATUS" "$AUTH"
+ exec >>"$RUN/driver.log" 2>&1
+@@ -66,6 +73,8 @@
+ # Attempt 03 fix: the six tokenizer snapshots live in the P.4 HF cache; the
+ # campaign workers' pool_tokenizers(local_files_only=True) reads HF_HOME.
+ export HF_HOME="$HFA"
++# W3 fix: do not let a caller inject another user cache location.
++unset HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE
+ export AR_HARNESS_ROOT="$HARNESS"
+ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+ unset OMP_NUM_THREADS MKL_NUM_THREADS OPENBLAS_NUM_THREADS NUMEXPR_NUM_THREADS
+@@ -85,6 +94,23 @@
+   status "sealed $dir sha256=$(sha256sum "$dir/SHA256SUMS" | cut -d' ' -f1)"
+ }
+ 
++record_chunk_root() {
++  # W1: one durable map from roster tag to the exact chunk run root and seal.
++  local tag=$1 arm=$2 node=$3 root=$4 state=$5 seal=$6
++  python3 - "$CHUNK_ROOTS" "$tag" "$arm" "$node" "$root" "$state" "$seal" <<'PY'
++import json, sys
++path, tag, arm, node, root, state, seal = sys.argv[1:8]
++try:
++    data = json.load(open(path))
++except FileNotFoundError:
++    data = {}
++data[tag] = {"arm": arm, "node": node, "run_root": root, "state": state, "seal_sha256": seal}
++with open(path, "w") as handle:
++    json.dump(data, handle, indent=1, sort_keys=True)
++    handle.write("\n")
++PY
++}
++
+ stop() {
+   local code=$1 detail=$2
+   status "STOP code=$code detail=$detail"
+@@ -236,6 +262,7 @@
+ # Every held lease of this run counts (signed note): attempt 01 0.0203 h +
+ # attempt 02 usage.json 0.595772 h. Attempt 03 starts from that prior total.
+ TOTAL_HELD=${D3B_PRIOR_HELD:-0.616072}
++printf '{}\n' > "$CHUNK_ROOTS"
+ for row in "${ROWS[@]}"; do
+   N=$((N+1))
+   TAG=$(printf '%02d' "$N")
+@@ -245,6 +272,23 @@
+   LAUNCH="$STATUS/${TAG}-${ARM}-${NODE}-launch.json"
+   OBSERVED="$STATUS/${TAG}-${ARM}-${NODE}-observed.json"
+   CLOG="$LOGS/${TAG}-${ARM}-${NODE}.log"
++  if [ "$((10#$TAG))" -lt "$((10#$START_TAG))" ]; then
++    # W1: earlier roster tags are read-only evidence; verify their seal, never write or resume.
++    # A fresh root may start at tag > 01; the earlier sealed chunks may live in a
++    # prior attempt root named by D3B_PRIOR_ROOT (verified there, never copied).
++    SKIP_OUT="$OUT"
++    if [ ! -f "$SKIP_OUT/SHA256SUMS" ] && [ -n "${D3B_PRIOR_ROOT:-}" ]; then
++      CAND="$D3B_PRIOR_ROOT/chunks/${TAG}-${ARM}-${NODE}"
++      if [ -f "$CAND/SHA256SUMS" ]; then SKIP_OUT="$CAND"; fi
++    fi
++    [ -f "$SKIP_OUT/SHA256SUMS" ] || stop 84 "earlier chunk $TAG is not sealed at $SKIP_OUT"
++    ( cd "$SKIP_OUT" && sha256sum -c --strict SHA256SUMS ) > "$LOGS/${TAG}-verify.txt" 2>&1 \
++      || stop 84 "earlier chunk $TAG seal verification failed"
++    SEAL=$(sha256sum "$SKIP_OUT/SHA256SUMS" | cut -d' ' -f1)
++    record_chunk_root "$TAG" "$ARM" "$NODE" "$SKIP_OUT" "sealed" "$SEAL"
++    status "chunk_skip_sealed tag=$TAG arm=$ARM node=$NODE root=$SKIP_OUT seal=$SEAL"
++    continue
++  fi
+   [ ! -e "$OUT" ] || stop 77 "chunk output already exists $OUT"
+   ports_free || stop 78 "a fixed proposer/sidecar port is already in use"
+   ( cd "$CODE" && git fetch --quiet origin main ) || stop 71 "git fetch before chunk $TAG failed"
+@@ -328,6 +372,9 @@
+ 
+   # Seal the chunk before teardown so service logs cannot change after the seal.
+   seal_dir "$OUT"
++  SEAL=$(sha256sum "$OUT/SHA256SUMS" | cut -d' ' -f1)
++  if [ "$RC" = "0" ]; then CHUNK_STATE=sealed; else CHUNK_STATE=failed; fi
++  record_chunk_root "$TAG" "$ARM" "$NODE" "$OUT" "$CHUNK_STATE" "$SEAL"
+   teardown
+ 
+   WALL=$(python3 -c "print(round(($END_NS-$START_NS)/1e9,3))")

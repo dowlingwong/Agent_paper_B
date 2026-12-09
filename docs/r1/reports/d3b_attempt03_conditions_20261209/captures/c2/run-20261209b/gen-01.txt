@@ -1,0 +1,1 @@
+{"arm": "A3", "gpu_uuid": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d", "node": "digits_mlp", "out": "/data1/zli538/paperb_d3b_attempt03_conditions_20261209/c2/run-20261209b/launch-01.json", "retry_ledger": {"attempts": 2, "installed": true}, "sha256": "994dfc187a7eac539cd0823a8d2c41280a76c5cd3d8904ce730d6f336901832e"}

@@ -1,0 +1,1 @@
+{"schema":"r1_d3b_prod_stop/v1","utc":"2026-12-08T21:32:21Z","run_id":"d3b-prod-20261208-a","code":90,"detail":"chunk 01 (A3/digits_mlp) failed rc=2","card":"5","gpu_uuid":"GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d","lease":"/data1/zli538/r1_locks/gpu5.lock"}

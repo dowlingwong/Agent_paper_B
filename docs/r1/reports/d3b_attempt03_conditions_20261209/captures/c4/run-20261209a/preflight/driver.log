@@ -1,0 +1,8 @@
+2026-12-08T23:45:13Z preflight_start host=ucrtasl user=zli538 job_pid=1712086 gpu_env=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+2026-12-08T23:45:14Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=f8c0680d1cb44b3ada7c181d4627c548a72f5514
+2026-12-08T23:45:14Z authority_files_pass
+2026-12-08T23:45:20Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T23:45:26Z authority_preflight_pass
+2026-12-08T23:45:27Z verify_namespaces_pass
+2026-12-08T23:45:31Z frozen_analysis_suite_pass
+2026-12-08T23:45:31Z preflight_only_done

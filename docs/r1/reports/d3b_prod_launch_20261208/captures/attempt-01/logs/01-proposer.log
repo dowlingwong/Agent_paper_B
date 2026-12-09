@@ -1,0 +1,15 @@
+0.00.187.230 W Setting 'enable_thinking' via --chat-template-kwargs is deprecated. Use --reasoning on / --reasoning off instead.
+0.00.188.591 I srv  llama_server: initializing ...
+0.00.188.605 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.190.779 I srv  init_listene: The UI is disabled
+0.00.190.782 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.190.866 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.201.772 I srv    load_model: loading model '/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf'
+0.01.426.509 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.427.016 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.453.674 W load: '</s>' is a normal token here, removing it from EOG list
+0.56.611.196 I cmn          init: llama threadpool init, n_threads = 48
+0.56.794.384 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.56.803.196 I srv  llama_server: model loaded
+0.56.803.202 I srv  llama_server: listening on http://127.0.0.1:18087
+1.11.960.202 I srv    operator(): operator(): cleaning up before exit...

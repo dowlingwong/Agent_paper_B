@@ -1,0 +1,42 @@
+{
+ "cache": "/data1/zli538/paperb_p4_phase2_20261206/assets/hf/hub",
+ "pass": true,
+ "tokenizers": {
+  "laya-typed-decisions": {
+   "different": [],
+   "missing": [],
+   "pass": true,
+   "unexpected": []
+  },
+  "qwen3.5-0.8b-base": {
+   "different": [],
+   "missing": [],
+   "pass": true,
+   "unexpected": []
+  },
+  "qwen3.5-4b-base": {
+   "different": [],
+   "missing": [],
+   "pass": true,
+   "unexpected": []
+  },
+  "startlux-0.8b-instant": {
+   "different": [],
+   "missing": [],
+   "pass": true,
+   "unexpected": []
+  },
+  "startlux-2b-instant": {
+   "different": [],
+   "missing": [],
+   "pass": true,
+   "unexpected": []
+  },
+  "startlux-4b-instant": {
+   "different": [],
+   "missing": [],
+   "pass": true,
+   "unexpected": []
+  }
+ }
+}

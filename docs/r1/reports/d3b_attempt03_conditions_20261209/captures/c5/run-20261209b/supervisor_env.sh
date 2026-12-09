@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -uo pipefail
+exec env -i PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/home/zli538 USER=zli538 LOGNAME=zli538 SHELL=/bin/bash LANG=en_US.UTF-8 TMPDIR=/tmp XDG_RUNTIME_DIR=/run/user/1008 HF_HOME=/data1/zli538/paperb_p4_phase2_20261206/assets/hf HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d TORCH_HOME=/data1/zli538/paperb_d3b_attempt03_conditions_20261209/c5/run-20261209b/root/cache/torch D3B_RUN_ROOT=/data1/zli538/paperb_d3b_attempt03_conditions_20261209/c5/run-20261209b/root D3B_ATTEMPT=a03 D3B_START_TAG=01 D3B_SESSION=d3b-prod-20261208-a-a03 bash /data1/zli538/paperb_d3b_attempt03_prep_20261209/scripts/run_d3b_prod_20261208a.sh

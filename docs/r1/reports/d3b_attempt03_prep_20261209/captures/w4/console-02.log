@@ -1,0 +1,3 @@
+PREPARED tag=02 arm=A5 node=digits_mlp out=/data1/zli538/paperb_d3b_attempt03_prep_20261209/w4/run-20261209a/retry-ledger-02-A5-digits_mlp.json manifest_sha256=e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f job_record_sha256=534360ac85fadc98f305b4a3413369ba62dcc52410369c70c0721f37ba8725b3
+NOT APPLIED: use only after the coordinator/author classifies the a02 loss.
+EXIT:0

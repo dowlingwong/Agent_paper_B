@@ -1,0 +1,7 @@
+utc=2026-12-08T21:55:34Z
+host=deepthought
+root=/ceph/dwong/d3b_audit_20261208
+audit_code=052aa576a3ae9c1a1eb998234eacf38978d0ad80
+paper_commit=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+harness=9bb416805175149eb87b71f28d77530572aa4bce
+python=/ceph/dwong/r1_prepare_20261025/venv/bin/python3

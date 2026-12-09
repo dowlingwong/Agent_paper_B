@@ -1,0 +1,6 @@
+fatal: Not a valid commit name ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3
+STOP: Command '['git', '-C', '/ceph/dwong/d3b_audit_20261208/code', 'merge-base', '--is-ancestor', 'ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3', '052aa576a3ae9c1a1eb998234eacf38978d0ad80']' returned non-zero exit status 128.
+probe_rc=2
+---
+STOP: admission differs from the independent-review handoff
+probe_rc=2

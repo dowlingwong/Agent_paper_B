@@ -1,0 +1,91 @@
+{
+ "W": 20,
+ "arm": "A3",
+ "campaign_model_source": {
+  "path": "docs/r1/proposals/d3_design_20261126/D3_G1_G6_DESIGN_REV6_LAUNCHERS_20261126.md",
+  "sha256": "0d696535d94395c85592c7ac9483790483966bbe0bf48961d132c50aa49b922d"
+ },
+ "hardware": {
+  "campaign_model": "NVIDIA RTX 6000 Ada Generation",
+  "cpu_affinity": "64-79",
+  "proposer_gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+  "required_memory_mib": 22000
+ },
+ "host": "ucrtasl",
+ "instance_seeds": [
+  6201,
+  6202,
+  6203,
+  6204,
+  6205,
+  6206,
+  6207,
+  6208,
+  6209,
+  6210,
+  6211,
+  6212,
+  6213,
+  6214,
+  6215,
+  6216,
+  6217,
+  6218
+ ],
+ "launcher": "ssh",
+ "lease_path": "/data1/zli538/r1_locks/gpu7.lock",
+ "llm_cap": 80,
+ "manifest": {
+  "path": "/data1/zli538/paperb_d3b_prod_20261208/code/docs/r1/proposals/d3b_launch_prep_20261208/campaign_manifest.draft.json",
+  "sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f"
+ },
+ "node": "digits_mlp",
+ "observed": {
+  "path": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02/preflight-observed.json",
+  "probe": true
+ },
+ "production_run_id": "d3b-prod-20261208-a",
+ "repetition": 0,
+ "retry_ledger": {
+  "attempts": [
+   {
+    "attempt_id": "a02",
+    "state": "current"
+   }
+  ],
+  "chunk": {
+   "arm": "A3",
+   "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+   "instance_seeds": [
+    6201,
+    6202,
+    6203,
+    6204,
+    6205,
+    6206,
+    6207,
+    6208,
+    6209,
+    6210,
+    6211,
+    6212,
+    6213,
+    6214,
+    6215,
+    6216,
+    6217,
+    6218
+   ],
+   "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+   "node": "digits_mlp",
+   "repetition": 0,
+   "stage": "b"
+  },
+  "run_id": "d3b-prod-20261208-a",
+  "schema": "r1_d3_retry_ledger/v1"
+ },
+ "schema": "r1_d3_launch/v1",
+ "scope": "systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0",
+ "stage": "b",
+ "status": "production"
+}

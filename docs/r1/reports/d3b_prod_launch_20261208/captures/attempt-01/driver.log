@@ -1,0 +1,53 @@
+2026-12-08T21:12:38Z preflight_start host=ucrtasl user=zli538 job_pid=788861
+2026-12-08T21:12:39Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=a37bce5fd14da8fe4d7d3a13ceb853a3fe4acf5e
+2026-12-08T21:12:39Z authority_files_pass
+2026-12-08T21:12:45Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:12:45Z STOP code=73 detail=authority/environment preflight failed
+2026-12-08T21:12:45Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a sha256=9a8ec36af839bac4e35000c81bb95eace21d8d824992ea2eabfb92cae23f81de
+2026-12-08T21:13:12Z preflight_start host=ucrtasl user=zli538 job_pid=794744
+2026-12-08T21:13:13Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=a37bce5fd14da8fe4d7d3a13ceb853a3fe4acf5e
+2026-12-08T21:13:13Z authority_files_pass
+2026-12-08T21:13:17Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:13:22Z authority_preflight_pass
+2026-12-08T21:13:23Z verify_namespaces_pass
+2026-12-08T21:13:23Z STOP code=75 detail=frozen synthetic analysis suite failed
+2026-12-08T21:13:23Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a sha256=413905abe7ff04972ecac2d2a55f3e232a65bde3246bce0a0cb6edefd9d1d0c2
+2026-12-08T21:13:49Z preflight_start host=ucrtasl user=zli538 job_pid=802130
+2026-12-08T21:13:49Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=a37bce5fd14da8fe4d7d3a13ceb853a3fe4acf5e
+2026-12-08T21:13:49Z authority_files_pass
+2026-12-08T21:13:53Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:13:55Z authority_preflight_pass
+2026-12-08T21:13:56Z verify_namespaces_pass
+2026-12-08T21:13:56Z STOP code=75 detail=frozen synthetic analysis suite failed
+2026-12-08T21:13:56Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a sha256=016c634c5289cafd2a94d712fb7403c2c7abe91876099077485617e9f71401ca
+2026-12-08T21:14:51Z preflight_start host=ucrtasl user=zli538 job_pid=810342
+2026-12-08T21:14:51Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=a37bce5fd14da8fe4d7d3a13ceb853a3fe4acf5e
+2026-12-08T21:14:51Z authority_files_pass
+2026-12-08T21:14:55Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:14:58Z authority_preflight_pass
+2026-12-08T21:14:59Z verify_namespaces_pass
+2026-12-08T21:15:04Z frozen_analysis_suite_pass
+2026-12-08T21:15:04Z preflight_only_done
+taskset: failed to execute run_d3b_prod_20261208a.sh: No such file or directory
+2026-12-08T21:30:26Z preflight_start host=ucrtasl user=zli538 job_pid=902981
+2026-12-08T21:30:27Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=a37bce5fd14da8fe4d7d3a13ceb853a3fe4acf5e
+2026-12-08T21:30:27Z authority_files_pass
+2026-12-08T21:30:31Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:30:33Z authority_preflight_pass
+2026-12-08T21:30:34Z verify_namespaces_pass
+2026-12-08T21:30:38Z frozen_analysis_suite_pass
+2026-12-08T21:30:38Z preflight_only_done
+2026-12-08T21:30:55Z preflight_start host=ucrtasl user=zli538 job_pid=905909
+2026-12-08T21:30:55Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=a37bce5fd14da8fe4d7d3a13ceb853a3fe4acf5e
+2026-12-08T21:30:55Z authority_files_pass
+2026-12-08T21:30:59Z staged_tree_rehash_pass static=40 stage=203
+2026-12-08T21:31:02Z authority_preflight_pass
+2026-12-08T21:31:02Z verify_namespaces_pass
+2026-12-08T21:31:07Z frozen_analysis_suite_pass
+2026-12-08T21:31:07Z run_start run_id=d3b-prod-20261208-a
+2026-12-08T21:31:08Z card_admitted index=5 uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d lease=/data1/zli538/r1_locks/gpu5.lock
+2026-12-08T21:31:08Z chunk_start tag=01 arm=A3 node=digits_mlp card=5 uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+2026-12-08T21:32:05Z proposer_ready tag=01 pid=908126
+2026-12-08T21:32:20Z chunk_end tag=01 arm=A3 node=digits_mlp rc=2 held_device_hours=0.004142
+2026-12-08T21:32:21Z STOP code=90 detail=chunk 01 (A3/digits_mlp) failed rc=2
+2026-12-08T21:32:21Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a sha256=2d1078517a8792b70f49ad02508975376630a0fee5874937d91d423a4052d552

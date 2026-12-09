@@ -1,0 +1,110 @@
+--- captures/attempt-01/scripts/run_d3b_prod_20261208a.sh.attempt-01	2026-12-08 23:29:39
++++ captures/scripts/run_d3b_prod_20261208a.sh	2026-12-08 23:29:46
+@@ -16 +16,9 @@
+-RUN=$R/run-20261208a
++# Attempt 03 fix (review R3): require explicit fresh paths and refuse a sealed root.
++: "${D3B_RUN_ROOT:?D3B_RUN_ROOT must name a fresh attempt directory}"
++: "${D3B_ATTEMPT:?D3B_ATTEMPT must name a fresh attempt id (e.g. a03)}"
++RUN=$D3B_RUN_ROOT
++ATTEMPT=$D3B_ATTEMPT
++if [ -e "$RUN/STOP.json" ] || [ -e "$RUN/SHA256SUMS" ] || [ -e "$RUN/DONE" ] || [ -e "$RUN/PREFLIGHT_ONLY_DONE" ]; then
++  echo "STOP: refusing an existing or sealed run root $RUN" >&2
++  exit 77
++fi
+@@ -21,0 +30,2 @@
++# The leased card UUID is fixed at exec: /proc/<job_pid>/environ must show it.
++GPU_ENV=${CUDA_VISIBLE_DEVICES:-}
+@@ -29,0 +40 @@
++HFA=/data1/zli538/paperb_p4_phase2_20261206/assets/hf
+@@ -40,0 +52 @@
++SESSION_NAME=${D3B_SESSION:-$RUN_ID}
+@@ -53,0 +66,3 @@
++# Attempt 03 fix: the six tokenizer snapshots live in the P.4 HF cache; the
++# campaign workers' pool_tokenizers(local_files_only=True) reads HF_HOME.
++export HF_HOME="$HFA"
+@@ -105 +120,2 @@
+-status "preflight_start host=$(hostname) user=$(id -un) job_pid=$JOB_PID"
++status "preflight_start host=$(hostname) user=$(id -un) job_pid=$JOB_PID gpu_env=${GPU_ENV:-unset}"
++[ -n "$GPU_ENV" ] || stop 70 "the job supervisor was not exec'd with a leased GPU UUID"
+@@ -135,2 +151,8 @@
+-PRE_UUID=$(nvidia-smi -i 5 --query-gpu=uuid --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d '[:space:]')
+-[ -n "$PRE_UUID" ] || stop 70 "cannot read card 5 UUID for the preflight record"
++PRE_INDEX=""
++for _i in 0 1 2 3 4 5 6 7; do
++  _u=$(nvidia-smi -i "$_i" --query-gpu=uuid --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d '[:space:]')
++  if [ "$_u" = "$GPU_ENV" ]; then PRE_INDEX=$_i; break; fi
++done
++[ -n "$PRE_INDEX" ] || stop 70 "the environment GPU UUID is not an Ada card"
++PRE_UUID=$GPU_ENV
++PRE_LEASE=/data1/zli538/r1_locks/gpu${PRE_INDEX}.lock
+@@ -138 +160 @@
+-  --lease /data1/zli538/r1_locks/gpu5.lock --gpu-uuid "$PRE_UUID" \
++  --lease "$PRE_LEASE" --gpu-uuid "$PRE_UUID" --attempt "$ATTEMPT" \
+@@ -171,7 +193,3 @@
+-  local index uuid lock
+-  for index in 5 7 0 1 2 3 4 6; do
+-    lock="/data1/zli538/r1_locks/gpu${index}.lock"
+-    [ -f "$lock" ] || continue
+-    card_free "$index" || continue
+-    exec 9>"$lock"
+-    if ! flock -n 9; then exec 9>&-; continue; fi
++  local want=$GPU_ENV index uuid lock
++  [ -n "$want" ] || return 1
++  for index in 0 1 2 3 4 5 6 7; do
+@@ -179 +197,6 @@
+-    if [ -z "$uuid" ]; then exec 9>&-; continue; fi
++    [ "$uuid" = "$want" ] || continue
++    lock="/data1/zli538/r1_locks/gpu${index}.lock"
++    [ -f "$lock" ] || return 1
++    card_free "$index" || return 1
++    exec 9>"$lock"
++    if ! flock -n 9; then exec 9>&-; return 1; fi
+@@ -181 +204 @@
+-    if ! card_free "$index"; then exec 9>&-; continue; fi
++    if ! card_free "$index"; then exec 9>&-; return 1; fi
+@@ -183 +205,0 @@
+-    export CUDA_VISIBLE_DEVICES="$UUID"
+@@ -192 +213,0 @@
+-  unset CUDA_VISIBLE_DEVICES
+@@ -202 +223,3 @@
+-status "run_start run_id=$RUN_ID"
++printf '%s\n' "$RUN_ID" > "$RUN/RUN_ID"
++printf 'tmux:%s\n' "$SESSION_NAME" > "$RUN/SESSION"
++status "run_start run_id=$RUN_ID gpu_uuid=$GPU_ENV"
+@@ -212,0 +236,3 @@
++# Every held lease of this run counts (signed note): attempt 01 0.0203 h +
++# attempt 02 usage.json 0.595772 h. Attempt 03 starts from that prior total.
++TOTAL_HELD=${D3B_PRIOR_HELD:-0.616072}
+@@ -226 +252,2 @@
+-  acquire_card || stop 79 "no empty RTX 6000 Ada card at admission"
++  acquire_card || stop 79 "the pinned RTX 6000 Ada card is not empty at admission"
++  CHUNK_START_NS=$(python3 -c 'import time; print(time.time_ns())')
+@@ -230 +257 @@
+-    --arm "$ARM" --node "$NODE" --lease "$LEASE" --gpu-uuid "$UUID" \
++    --arm "$ARM" --node "$NODE" --lease "$LEASE" --gpu-uuid "$UUID" --attempt "$ATTEMPT" \
+@@ -285 +312 @@
+-  START_NS=$(python3 -c 'import time; print(time.time_ns())')
++  START_NS=$CHUNK_START_NS
+@@ -292 +319,9 @@
+-  status "chunk_end tag=$TAG arm=$ARM node=$NODE rc=$RC held_device_hours=$HELD"
++  TOTAL_HELD=$(python3 -c "print(round(float('${TOTAL_HELD:-0}') + float('$HELD'), 6))")
++  CHUNK_END_UTC=$(date -u +%FT%TZ)
++  printf '{"run_id":"%s","chunks_done":%s,"held_device_hours_total":%s,"utc":"%s"}\n' \
++    "$RUN_ID" "$N" "$TOTAL_HELD" "$CHUNK_END_UTC" > "$RUN/usage.json"
++  if python3 -c "import sys; sys.exit(0 if float('$TOTAL_HELD') >= 45 else 1)"; then
++    printf 'held_device_hours_total=%s reached at %s\n' "$TOTAL_HELD" "$CHUNK_END_UTC" > "$RUN/THRESHOLD_45"
++    status "reporting_threshold_45 reached total_held_device_hours=$TOTAL_HELD"
++  fi
++  status "chunk_end tag=$TAG arm=$ARM node=$NODE rc=$RC held_device_hours=$HELD total_held_device_hours=$TOTAL_HELD"
+@@ -298,2 +333,5 @@
+-  printf '{"tag":"%s","arm":"%s","node":"%s","card":%s,"gpu_uuid":"%s","rc":%s,"held_device_hours":%s,"utc":"%s"}\n' \
+-    "$TAG" "$ARM" "$NODE" "$CARD" "$UUID" "$RC" "$HELD" "$(date -u +%FT%TZ)" > "$STATUS/${TAG}-status.json"
++  WALL=$(python3 -c "print(round(($END_NS-$START_NS)/1e9,3))")
++  printf '{"tag":"%s","arm":"%s","node":"%s","card":%s,"gpu_uuid":"%s","rc":%s,"held_device_hours":%s,"wall_seconds":%s,"chunk_start_utc":"%s","chunk_end_utc":"%s"}\n' \
++    "$TAG" "$ARM" "$NODE" "$CARD" "$UUID" "$RC" "$HELD" "$WALL" \
++    "$(python3 -c "import datetime; print(datetime.datetime.fromtimestamp($START_NS/1e9, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))")" \
++    "$CHUNK_END_UTC" > "$STATUS/${TAG}-status.json"
+@@ -304 +342,2 @@
+-status "run_done run_id=$RUN_ID chunks=$N"
++status "run_done run_id=$RUN_ID chunks=$N held_device_hours_total=$TOTAL_HELD"
++release_card

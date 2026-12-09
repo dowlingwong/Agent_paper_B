@@ -1,0 +1,29 @@
+{
+ "affinity": "64-79",
+ "benchmark_py": {
+  "bytes": 2978,
+  "sha256": "ce0a8288a52af8e20f00c2c9dfe5c645edbbde3a10d00ecf532d08dfdd642fc8"
+ },
+ "cuda_visible_devices": "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d",
+ "data_cache_present": false,
+ "interpreter": "/data1/zli538/paperb_d3a_20261129/venv/bin/python3",
+ "interpreter_version": "Python 3.11.12",
+ "node": "tabular_mlp",
+ "note": "worker stdout/stderr stay local; only rc, success, interpreter and hashes are recorded",
+ "rc": 0,
+ "schema": "r1_d3b_c3_worker_check/v1",
+ "success": true,
+ "train_py": {
+  "bytes": 1108,
+  "sha256": "1da87d1b7b0f4446fc437aa8b21ddd15411c5b393c5d77f48f99c29d00fde69a"
+ },
+ "wall_seconds": 0.855,
+ "worker_stderr": {
+  "bytes": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "worker_stdout": {
+  "bytes": 41,
+  "sha256": "1f982dbbb585cb7ddf769ab69abc0a50255a83a71a7fd4a41e6e66297dd7d1d7"
+ }
+}

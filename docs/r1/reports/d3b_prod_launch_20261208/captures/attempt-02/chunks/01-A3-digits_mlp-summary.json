@@ -1,0 +1,32 @@
+{
+  "schema": "r1_d3b_prod_chunk_summary/v1",
+  "run_id": "d3b-prod-20261208-a",
+  "attempt": "a02",
+  "tag": "01",
+  "arm": "A3",
+  "node": "digits_mlp",
+  "card": 7,
+  "gpu_uuid": "GPU-3719bd35-06de-4674-7c7a-e56136fed589",
+  "chunk_start_utc": "2026-12-08T21:37:41Z",
+  "chunk_end_utc": "2026-12-08T22:11:06Z",
+  "rc": 0,
+  "wall_seconds": 2004.373,
+  "held_device_hours": 0.55677,
+  "campaigns": 18,
+  "statuses": {
+    "complete": 18
+  },
+  "worker_runs": 360,
+  "llm_calls": 372,
+  "prompt_tokens": 388641,
+  "completion_tokens": 47436,
+  "rule_skips": 0,
+  "value_skips": 0,
+  "unfundable": 0,
+  "sum_campaign_wall_seconds": 1945.689,
+  "sum_worker_seconds": 34.085,
+  "chunk_seal_sha256": "6d0d6a16d779aa84ed0ce76d2d4b5f324ed6a258e542bc6bf34ceac8ae2e0be5",
+  "chunk_files": 976,
+  "captured_utc": "2026-12-08T22:12Z",
+  "notes": "Counts only. No outcome value, score, label or evaluation value is included; mechanism counts beyond the once-per-chunk reporting fields are withheld until the frozen analysis."
+}

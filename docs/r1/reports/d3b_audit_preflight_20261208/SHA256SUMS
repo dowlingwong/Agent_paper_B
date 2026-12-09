@@ -1,0 +1,8 @@
+17d0d4dbbc31e79fd173e44b3548489affbefd6554c07fb93f8d0de12bc5745c  ./captures/audit-tests.txt
+e15845d3c2a15f895e3eec0217dd9b2acea2810f07dc94e298cce6d92e4c59f6  ./captures/authority-probe-before-after.txt
+b04bf8de0b5495afd56ba40b3360c267808da12845c5405c21b895cca981ce8b  ./captures/checkout.txt
+00c64d9d7ea4ea0344c2640ce42a4e5896cb8ecbd2b2155ab1a92c95c2fc6091  ./captures/commands.txt
+bb5f178a8d793298f96be1a37b18127191dddb167a582e54cf3d9750846c6337  ./captures/context.txt
+a9358b098f4a00ba29db5bc61fc9e6dc17368286648bec98852a0637b45307f2  ./captures/prep-original.sh
+2d26376822cbb6dc814125c433435b6e793b16786369ad4bf75b7968e6fcc5e7  ./prep_audit_checkout_fixed.sh
+ced309f8bf9a20c0c5d4e113bfb02c53333249810ee7538f72b15a41c5b783e1  ./README.md
