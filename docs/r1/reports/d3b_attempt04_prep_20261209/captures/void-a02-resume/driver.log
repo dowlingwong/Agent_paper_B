@@ -1,0 +1,11 @@
+2026-12-09T08:38:49Z preflight_start host=ucrtasl user=zli538 job_pid=1013424 gpu_env=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+2026-12-09T08:38:49Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=c153e904c4af51d62a321a460ac2c1302f5a99ba
+2026-12-09T08:38:49Z authority_files_pass
+2026-12-09T08:38:53Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T08:38:55Z authority_preflight_pass
+2026-12-09T08:38:56Z verify_namespaces_pass
+2026-12-09T08:39:01Z frozen_analysis_suite_pass
+2026-12-09T08:39:01Z run_start run_id=d3b-prod-20261208-a gpu_uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+2026-12-09T08:39:01Z resume_provenance prior_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02 prior_held=0.595772 start_tag=08
+2026-12-09T08:39:01Z STOP code=84 detail=earlier chunk 01 seal 6d0d6a16d779aa84ed0ce76d2d4b5f324ed6a258e542bc6bf34ceac8ae2e0be5 differs from accepted fc41de337567998f44463985243ea2d551666067f42eaa9f2db387152f8647b7
+2026-12-09T08:39:01Z sealed /data1/zli538/paperb_d3b_attempt04_prep_20261209/dryrun-void-a02 sha256=102cb7c53e034e72028e76b68927758f2f7713dd2f0dec9af18de7869cbab885

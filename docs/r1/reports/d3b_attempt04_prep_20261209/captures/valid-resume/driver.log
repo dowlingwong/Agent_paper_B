@@ -1,0 +1,17 @@
+2026-12-09T08:38:27Z preflight_start host=ucrtasl user=zli538 job_pid=1011953 gpu_env=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+2026-12-09T08:38:27Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=c153e904c4af51d62a321a460ac2c1302f5a99ba
+2026-12-09T08:38:28Z authority_files_pass
+2026-12-09T08:38:33Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T08:38:35Z authority_preflight_pass
+2026-12-09T08:38:36Z verify_namespaces_pass
+2026-12-09T08:38:40Z frozen_analysis_suite_pass
+2026-12-09T08:38:40Z run_start run_id=d3b-prod-20261208-a gpu_uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+2026-12-09T08:38:40Z resume_provenance prior_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03 prior_held=7.368906 start_tag=08
+2026-12-09T08:38:40Z chunk_skip_sealed tag=01 arm=A3 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/01-A3-digits_mlp seal=fc41de337567998f44463985243ea2d551666067f42eaa9f2db387152f8647b7
+2026-12-09T08:38:40Z chunk_skip_sealed tag=02 arm=A5 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/02-A5-digits_mlp seal=f076798757c13e172d995f4f6b73d26b936b990f223c3b27b36b27d9299c429d
+2026-12-09T08:38:40Z chunk_skip_sealed tag=03 arm=A3 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w seal=18fd9a7835c0e64f8d4223aa85840efc0e6284414029d2f89ea63757feeac146
+2026-12-09T08:38:41Z chunk_skip_sealed tag=04 arm=A5 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/04-A5-openml_breast_w seal=5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519
+2026-12-09T08:38:41Z chunk_skip_sealed tag=05 arm=A3 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/05-A3-openml_climate seal=5153ea54ef50a058b0e5bd8928947afa7f7042bd913a859f1664a5ac38eabe26
+2026-12-09T08:38:41Z chunk_skip_sealed tag=06 arm=A5 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/06-A5-openml_climate seal=f83b111f7080b5e874d361eb8b15aefbc1bf03be82ddb61ce811140aae2d0c41
+2026-12-09T08:38:41Z chunk_skip_sealed tag=07 arm=A3 node=openml_credit_approval source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/07-A3-openml_credit_approval seal=febd39fb0258dbb1173d3f7bf74722c83936c7b57ecd9e5c2bfc1ed4e2ec5e20
+2026-12-09T08:38:41Z skip_only_done start_tag=08

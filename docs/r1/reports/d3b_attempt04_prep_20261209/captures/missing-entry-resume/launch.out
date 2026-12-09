@@ -1,0 +1,17 @@
+session=d3b-prod-20261208-a-a04
+gpu_index=1
+gpu_uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f
+card_mode=auto
+card_wait_seconds=60
+run_root=/data1/zli538/paperb_d3b_attempt04_prep_20261209/dryrun-missing-entry
+attempt=a04
+start_tag=08
+prior_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03
+prior_held=7.368906
+wrapper=/data1/zli538/paperb_d3b_attempt04_prep_20261209/scripts/run_d3b_prod_20261208a.sh
+wrapper_sha256=294f0e7be185a3f050b6400b4b17511a50da0c54b40dab457b9bc6289e9767dd
+generated_env=/data1/zli538/paperb_d3b_attempt04_prep_20261209/dryrun-missing-entry/supervisor_env.sh
+generated_env_sha256=a5a162e23df0738775a9428aa7d32881e4b9b33eb491bcdd8fc017dfd9a1d1a6
+env_names=PATH HOME USER LOGNAME SHELL LANG TMPDIR XDG_RUNTIME_DIR HF_HOME HF_HUB_OFFLINE TRANSFORMERS_OFFLINE PYTHONDONTWRITEBYTECODE CUDA_VISIBLE_DEVICES TORCH_HOME D3B_RUN_ROOT D3B_ATTEMPT D3B_START_TAG D3B_SESSION D3B_CARD_WAIT_SECONDS D3B_PRIOR_ROOT D3B_PRIOR_HELD
+env_not_passed=HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE PYTORCH_CUDA_ALLOC_CONF FLA_CACHE_MODE FLA_CONFIG_DIR CUBLAS_WORKSPACE_CONFIG TRITON_CACHE_DIR CUDA_HOME NVIDIA_VISIBLE_DEVICES
+PREPARE_ONLY: not starting tmux d3b-prod-20261208-a-a04
