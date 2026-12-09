@@ -1,0 +1,6 @@
+K4 signed A5 fallback check - production interpreter and pins
+Deviation from the review command as written: AR_HARNESS_ROOT is unset, so the import fails at r1/harness.py:25.
+The production wrapper run_d3b_prod_20261208a.sh:39,78 pins AR_HARNESS_ROOT=/data1/zli538/paperb_d3a_20261129/repo/harness.
+Below: the identical review command with only that production variable added; no input or check changed.
+K4 {"fallbacks": 0, "forecasts": 2675, "share": 0.0, "stop": false, "threshold": 0.01}
+K4_EXIT=0

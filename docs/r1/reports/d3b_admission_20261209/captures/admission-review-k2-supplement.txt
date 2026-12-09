@@ -1,0 +1,44 @@
+S2 01 charged 360 succ 360 pre 0
+S2 02 charged 359 succ 359 pre 0
+S2 03 charged 360 succ 260 pre 12
+S2 03 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 87
+S2 03 invalid_config ValueValidation:outside-allowed-range <no-traceback> 12
+S2 03 runtime_error ParserError yaml:<unicode string>:6:15 1
+S2 04 charged 360 succ 264 pre 19
+S2 04 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 77
+S2 04 invalid_config ValueValidation:outside-allowed-range <no-traceback> 19
+S2 05 charged 350 succ 292 pre 4
+S2 05 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 16
+S2 05 invalid_config ValueValidation:outside-allowed-range <no-traceback> 42
+S2 06 charged 358 succ 297 pre 1
+S2 06 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 29
+S2 06 invalid_config ValueValidation:outside-allowed-range <no-traceback> 31
+S2 06 runtime_error ParserError yaml:<unicode string>:6:15 1
+S2 07 charged 360 succ 284 pre 6
+S2 07 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 61
+S2 07 invalid_config ValueValidation:outside-allowed-range <no-traceback> 14
+S2 07 runtime_error ParserError yaml:<unicode string>:6:15 1
+S2 08 charged 360 succ 288 pre 6
+S2 08 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 57
+S2 08 invalid_config ValueValidation:outside-allowed-range <no-traceback> 14
+S2 08 runtime_error ParserError yaml:<unicode string>:6:15 1
+S2 09 charged 360 succ 304 pre 10
+S2 09 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 56
+S2 10 charged 360 succ 313 pre 5
+S2 10 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 45
+S2 10 invalid_config ValueValidation:outside-allowed-range <no-traceback> 1
+S2 10 runtime_error ParserError yaml:<unicode string>:6:15 1
+S2 11 charged 360 succ 310 pre 6
+S2 11 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 38
+S2 11 invalid_config ValueValidation:outside-allowed-range <no-traceback> 12
+S2 12 charged 360 succ 303 pre 8
+S2 12 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 45
+S2 12 invalid_config ValueValidation:outside-allowed-range <no-traceback> 11
+S2 12 runtime_error ParserError yaml:<unicode string>:6:15 1
+S2 13 charged 354 succ 354 pre 0
+S2 14 charged 351 succ 351 pre 6
+S2 TOTALS
+S2 invalid_config ValueValidation:not-in-allowed-values <no-traceback> 511
+S2 invalid_config ValueValidation:outside-allowed-range <no-traceback> 156
+S2 runtime_error ParserError yaml:<unicode string>:6:15 6
+S2 Python traceback frames in any failure log: {}
