@@ -133,3 +133,8 @@ coordinator posts it.
 Write all Step5 outputs (smoke/infer/freeze/score receipts, logs) to a fresh dir on a writable filesystem (`/work/dwong/...` or
 `/ceph/srv/dwong/paperb/...`), never into the over-quota `/ceph/dwong`. Reading the existing config/checkout there is fine. Before the
 smoke, confirm the output dir is writable and has ≥ 1 GiB free; record the path in the receipt section. Nothing in /ceph/dwong is deleted.
+
+## Author: key file chmod 600 done (10 Dec)
+Author: "chmod 600 /home/dwong/STEP_API_KEY执行好了". Verify mode 600 with `stat` only, then load the key into the Step5 run shell per the
+rule above (never display), run **smoke only** into `/work/dwong/step5_20261209/`, report the receipt (status, returned model ID, usage,
+computed cost) and HOLD for the author's billing check.

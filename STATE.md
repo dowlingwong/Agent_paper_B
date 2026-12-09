@@ -913,3 +913,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **00:30:** Admission receipt ACCEPTED WITH CONDITIONS R1–R2 @ 877fa9a2 (review 8d06aa71): all 14 chunks internally consistent; 673/5,012 = 13.4278 %; seals 01–08 = allowlist; builder provenance met. Digest 73287077… NOT posted until Compute runs host checks K0–K7 (per-run exception class + location; key names; fallback_stop; run_done; ledgers; tag-07/08 shared trial ID). Carded.
 
 **00:30+:** Compute 156: K0–K7 run read-only on Ada; all expected except K2 format (supplement: 667 = 511 not-in-allowed + 156 out-of-range value-validation, 6 ParserError at yaml load, no traceback anywhere) and K4 needing the production AR_HARNESS_ROOT; no receipt number differs → routed a short check to the reviewer before posting ADMISSION 73287077.
+
+**00:45:** Author chmod 600 the Step5 key → Compute carded: verify mode, load, smoke only, hold.
