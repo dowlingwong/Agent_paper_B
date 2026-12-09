@@ -1968,6 +1968,14 @@ The author classifies the invalid D.3b chunk (9 Dec 2026, in the coordinator ses
 |---|---|
 | R1-D3B-CHUNK01-INFRA | **D.3b attempt-02 chunk 01 (A3/digits_mlp) is a rev 7 §3.1 host-environment infrastructure failure** (author, 9 Dec 2026, in the coordinator session; quoted above): all 360 worker runs failed because the launch wrapper did not set PATH (workers ran `/usr/bin/python3` 3.10 instead of the campaign venv). The whole attempt-02 chunk 01 is void and enters no table. The run re-attempts from chunk 01 in a fresh attempt (`a03`) with the reviewed wrapper (`docs/r1/reviews/D3B_PROD_ATTEMPT03_CONDITIONS_REVIEW_20261209.md`, ACCEPTED; wrapper `d5120c4e`) after the real-worker checks passed (7/7 nodes, exact launch envelope); retry ledgers record attempt 02 of chunks 01 and 02 as infrastructure losses. No design, cap, node, instance or seed change. |
 
+### 9 December 2026 (b) — D.3b admission on a shared card (author)
+
+The author allows D.3b to share a card's free memory (9 Dec 2026, in the coordinator session: "可共用空闲显存, 你把必须用空卡那条删掉").
+
+| ID | Decision |
+|---|---|
+| R1-D3B-SHARED-ADMISSION | **D.3b chunks may be admitted on a shared RTX 6000 Ada card** (author, 9 Dec 2026, in the coordinator session; quoted above). This supersedes the requirement in R1-D3B-LAUNCH's prose ("8 December 2026 (d)") that the card be empty at each chunk's admission; that text stays as the historical record. Under R1-CARD-SHARE (1): take an empty RTX 6000 Ada when one exists; otherwise admit on an RTX 6000 Ada with at least 34 GiB free memory (D.3b needs ≈ 31 GiB for the proposer and the A5 sidecar), never touching another user's process. Record the card's other compute processes at chunk start and end. A worker budget hit or OOM with a co-tenant on the card is a rev 7 §3.1 infrastructure loss (whole-chunk re-attempt in a fresh attempt directory, nothing counted); wall time on a shared card is descriptive only. Signed code ee80538c is unchanged (it records co-tenants and does not refuse them); only the host-side launch wrapper changes, under independent review. No other design, cap, node, instance or seed change. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
