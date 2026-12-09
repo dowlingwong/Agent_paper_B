@@ -1,0 +1,169 @@
+Compute 20261209-144 capture — D.3b attempt-05 chunk 09 PASS; chunk 10 running
+Captured 2026-12-09 14:13:55Z (Ada) / 14:14:01Z (deepthought) / local round 144.
+
+GIT TIPS
+  origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
+  origin/coord/coordinator    969918196114634cb0c456b42cd216e1870c6b5f  "coord: attempt 05 launched"
+  origin/coord/compute        91ccbde56be23910f3a641944c29010fd801ed68  (report 143)
+  accepted launch code        ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3  on main
+  Step5 accepted tip          7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6  on main
+  terminal audit checkout     052aa576a3ae9c1a1eb998234eacf38978d0ad80  on main
+
+TASK / JOURNAL
+  task                        compute/20261208-01 (D.3b first priority, attempt 05 from tag 09)
+  secondary                   compute/20261209-01 (Step5, key-blocked, nothing started)
+  remote key                  d3b-prod-20261208-a-a05
+  host/kind                   Ada / tmux
+  intent+submitted            2026-12-09T13:06:11Z
+  remote_id                   tmux:d3b-prod-20261208-a-a05 pane_pid 2612872;
+                              root /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05;
+                              GPU-3b36edea empty card 6; prior roots attempt-03:attempt-04;
+                              prior_held 8.719179; start_tag 09; wrapper c486f284; launcher 384f14ca; seals a065e22f
+  new submission this round    NONE
+
+ADA
+  now 2026-12-09T14:13:55Z, hostname ucrtasl
+  tmux:
+    d3b-prod-20261208-a-a05: 1 windows (created Wed Dec  9 05:06:07 2026)
+    perm, perm2 (not Paper B)
+  driver:
+    2612872    4068 bash /data1/zli538/paperb_d3b_attempt05_prep_20261209/scripts/run_d3b_prod_20261208a.sh
+  driver.log (full):
+2026-12-09T13:06:07Z preflight_start host=ucrtasl user=zli538 job_pid=2612872 gpu_env=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+2026-12-09T13:06:07Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=8349f87e8cad8acfbb2b5eb644d367b313f62160
+2026-12-09T13:06:07Z authority_files_pass
+2026-12-09T13:06:11Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T13:06:14Z authority_preflight_pass
+2026-12-09T13:06:14Z verify_namespaces_pass
+2026-12-09T13:06:19Z frozen_analysis_suite_pass
+2026-12-09T13:06:19Z run_start run_id=d3b-prod-20261208-a gpu_uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+2026-12-09T13:06:19Z resume_provenance prior_roots=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03:/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04 prior_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04 prior_held=8.719179 start_tag=09
+2026-12-09T13:06:19Z chunk_skip_sealed tag=01 arm=A3 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/01-A3-digits_mlp seal=fc41de337567998f44463985243ea2d551666067f42eaa9f2db387152f8647b7
+2026-12-09T13:06:19Z chunk_skip_sealed tag=02 arm=A5 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/02-A5-digits_mlp seal=f076798757c13e172d995f4f6b73d26b936b990f223c3b27b36b27d9299c429d
+2026-12-09T13:06:19Z chunk_skip_sealed tag=03 arm=A3 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w seal=18fd9a7835c0e64f8d4223aa85840efc0e6284414029d2f89ea63757feeac146
+2026-12-09T13:06:19Z chunk_skip_sealed tag=04 arm=A5 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/04-A5-openml_breast_w seal=5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519
+2026-12-09T13:06:20Z chunk_skip_sealed tag=05 arm=A3 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/05-A3-openml_climate seal=5153ea54ef50a058b0e5bd8928947afa7f7042bd913a859f1664a5ac38eabe26
+2026-12-09T13:06:20Z chunk_skip_sealed tag=06 arm=A5 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/06-A5-openml_climate seal=f83b111f7080b5e874d361eb8b15aefbc1bf03be82ddb61ce811140aae2d0c41
+2026-12-09T13:06:20Z chunk_skip_sealed tag=07 arm=A3 node=openml_credit_approval source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/07-A3-openml_credit_approval seal=febd39fb0258dbb1173d3f7bf74722c83936c7b57ecd9e5c2bfc1ed4e2ec5e20
+2026-12-09T13:06:20Z chunk_skip_sealed tag=08 arm=A5 node=openml_credit_approval source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04/chunks/08-A5-openml_credit_approval seal=0a435dfac47f360565549277f95b29b41999d32dc1628b5da36cf97cfcf1c31b
+2026-12-09T13:06:21Z card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 lease=/data1/zli538/r1_locks/gpu6.lock mode=empty free_mib=49135 used_mib=5 co_tenants=0 co_tenant_mib=0
+2026-12-09T13:06:21Z chunk_start tag=09 arm=A3 node=openml_ionosphere card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=empty
+2026-12-09T13:06:27Z proposer_ready tag=09 pid=2614044
+2026-12-09T14:11:31Z chunk_end tag=09 arm=A3 node=openml_ionosphere rc=0 held_device_hours=1.086043 total_held_device_hours=9.805222
+2026-12-09T14:11:31Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/09-A3-openml_ionosphere sha256=19d2fb6d910176e1597dedbb77ad97794c795daa17d985110cedc3d88e0e0791
+2026-12-09T14:11:32Z card_released index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+2026-12-09T14:11:34Z card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 lease=/data1/zli538/r1_locks/gpu6.lock mode=shared free_mib=46067 used_mib=3073 co_tenants=1 co_tenant_mib=3054
+2026-12-09T14:11:34Z chunk_start tag=10 arm=A5 node=openml_ionosphere card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+2026-12-09T14:11:40Z proposer_ready tag=10 pid=3028779
+2026-12-09T14:12:08Z sidecar_ready tag=10 pid=3029141 digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+  usage.json:
+    {"run_id":"d3b-prod-20261208-a","chunks_done":9,"held_device_hours_total":9.805222,"utc":"2026-12-09T14:11:31Z"}
+
+CHUNK 09 METADATA (sealed)
+  arm=A3 node=openml_ionosphere stage=b status=complete
+  chunk_start_utc=2026-12-09T13:06:22Z chunk_end_utc=2026-12-09T14:11:31Z
+  gpu_uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 gpu_model=NVIDIA RTX 6000 Ada Generation driver=545.23.08
+  llm_cap=80 W=20 lease=/data1/zli538/r1_locks/gpu6.lock
+  other_processes_start {"count":0,"unknown_memory_count":0,"used_memory_mib":0}
+  other_processes_end   {"count":1,"unknown_memory_count":0,"used_memory_mib":3054}
+  memory_check=pass model_check=pass proposer_check=pass
+  summary top: arm=A3 campaigns=18 worker_runs=360 llm_calls=436 ended_on={"worker_runs":18}
+  per-campaign worker_runs: [20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20]
+  per-campaign calls:       [21,22,22,21,67,22,23,21,21,26,21,21,24,22,21,21,20,20]
+  retry_ledger attempts: [{"attempt_id":"a05","state":"current"}]
+
+CHUNK 09 PER-CAMPAIGN ACCOUNTING (from sealed runs.jsonl status/class fields only)
+  campaign worker_runs success invalid precond rule_skips calls ended_on
+  6201 20 18 2 0 1 21 worker_runs
+  6202 20 16 4 0 2 22 worker_runs
+  6203 20 19 1 1 1 22 worker_runs
+  6204 20 18 2 1 0 21 worker_runs
+  6205 20 16 4 1 46 67 worker_runs
+  6206 20 15 5 0 2 22 worker_runs
+  6207 20 17 3 1 2 23 worker_runs
+  6208 20 18 2 0 1 21 worker_runs
+  6209 20 16 4 0 1 21 worker_runs
+  6210 20 17 3 4 2 26 worker_runs
+  6211 20 12 8 1 0 21 worker_runs
+  6212 20 17 3 0 1 21 worker_runs
+  6213 20 20 0 0 4 24 worker_runs
+  6214 20 18 2 1 1 22 worker_runs
+  6215 20 14 6 0 1 21 worker_runs
+  6216 20 16 4 0 1 21 worker_runs
+  6217 20 18 2 0 0 20 worker_runs
+  6218 20 19 1 0 0 20 worker_runs
+  TOTALS {'wr': 360, 'su': 304, 'inv': 56, 'pre': 10, 'skip': 66, 'calls': 436}
+
+  invalid_config FAILURE_MESSAGE counts (all 56):
+    33  class_weight='None' is not in allowed values ['None', 'balanced']
+    18  class_weight='none' is not in allowed values ['None', 'balanced']
+     3  scaler='robust' is not in allowed values ['minmax', 'none', 'standard']
+     1  class_weight=61 is not in allowed values ['None', 'balanced']
+     1  class_weight=1.2 is not in allowed values ['None', 'balanced']
+  precond (10): structured edit is a no-op: class_weight already equals balanced
+  control_decision events: continue 1,166; skip 66
+  max worker wall 2.0 s (budget 600 s); zero budget_hit / zero oom
+  campaigns with w20_pre snapshot: 18/18
+
+  derivation: worker_runs = success + invalid_config = 304 + 56 = 360;
+  precond and rule skips have no worker run (wall 0, no patch hash) and are excluded;
+  calls = 436 = 360 + 10 + 66.
+  chunk-local failure 56/360 = 15.556 %;
+  pooled 463/2,867 (through chunk 08, report 140) + 56/360 = 519/3,227 = 16.083 %.
+
+SEAL CHECK
+  19d2fb6d910176e1597dedbb77ad97794c795daa17d985110cedc3d88e0e0791  SHA256SUMS
+  seal_check_rc=0
+  ./retry_ledger.json: OK
+  ./summary.json: OK
+  entries=1195
+
+  SHA256SUMS of attempt-05 launch record (from report 143): ab3bafae... (10/10)
+  accepted prep record 60/60 at 8886aed1; launch record review ACCEPTED @ 0143faf39.
+
+ADA HOST STATE
+  df -h /data1: /dev/sda1 7.0T 4.4T 2.3T 66%
+  GPU index, uuid, used MiB, total MiB, util:
+    0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 22120, 49140, 69
+    1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3169, 49140, 96
+    2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3169, 49140, 97
+    3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 3169, 49140, 95
+    4, GPU-379470db-a02e-893a-57a0-71b119173890, 22554, 49140, 75
+    5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 22552, 49140, 58
+    6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 34126, 49140, 98
+    7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 3054, 49140, 0
+  compute processes on the leased UUID GPU-3b36edea:
+    2685884 3054 MiB   (foreign co-tenant; count/memory only, never touched)
+    3028779 21682 MiB  (our A5 proposer, tag 10)
+    3029141 9360 MiB   (our A5 sidecar, tag 10)
+  duplicate attempt-05 root: only
+    /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+  duplicate attempt-05 session: only d3b-prod-20261208-a-a05
+  cpus-64-79.lock exists, owner zli538 (held by the running attempt; do not duplicate)
+
+DEEPTHOUGHT
+  now 2026-12-09T14:14:01Z, load average 1.25 1.16 1.09
+  STEP_API_KEY_PRESENT False  (python3 -c 'import os; print(bool(os.environ.get("STEP_API_KEY")))')
+  step5 config /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+    f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf
+  condor_q: 1 running job owned by dwong, not Paper B:
+    dwong 2 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r24/run.sh
+  audit checkout /ceph/dwong/d3b_audit_20261208:
+    checkout-head.txt = 052aa576a3ae9c1a1eb998234eacf38978d0ad80
+    STAGED 052aa576... probe_rc=2
+  no Paper B HTCondor job.
+
+TASL
+  TASL-2 load 0.35 0.27 0.18; GPU 353 MiB / 24564 MiB, 0%
+  TASL-7 load 0.00 0.00 0.00; GPU 48 MiB / 24564 MiB, 0%
+
+STEP5 GATE
+  accepted tip 7d77b4de on main: YES
+  config sha256 PASS (above)
+  STEP_API_KEY non-login False -> BLOCKED
+  paid requests this round 0
+  reviewed sequence not started.
+
+WHAT NEXT ROUND CHECKS
+  (a) chunk-10 seal and its §10/A5 counts; (b) a05 usage held total; (c) STEP_API_KEY;
+  (d) do not resubmit/duplicate attempt 05.
