@@ -77,3 +77,13 @@ Then a final recheck; the reviewed SHA is the paid-run PYTHONPATH.
   for full_181 `step5_vs_train_mean` and `step5_vs_kev-4b` (same row set), gated on the supports of c1, c2, c1−c2 and c1+c2 (each ≥ 5
   rows with nonzero contribution); keep the reference and all qwen4_124 decision values private. Add p12 and p13 as tests.
 Then the final recheck. The reviewed SHA becomes PYTHONPATH for the paid run.
+
+## Recheck 6 (9 Dec 10:40; `review-20261209-step5-recheck6-claude` @ 221471fd: CHANGES REQUIRED (one-function fix) @ 37e8a792)
+p0, p12, p13 and every earlier probe closed; nothing outside the public summary changed. **One MAJOR left, p14:** `_derived_decision_support`
+counts shared rows where net utility differs, but the leak runs through the gain coefficient. Fix exactly:
+1. count shared rows where the **right arm's actual keep (run AND keep)** differs between the two `rows_private` lists (Kev-4B vs train
+   mean on the shared rows); require ≥ 5;
+2. drop the c1+c2 check (implied) or compute it the same way;
+3. add a p14 test (train mean never runs; Kev-4B runs+keeps on 1 row and runs-without-keep on 4; Step5 runs+keeps on 8 → must suppress);
+4. §6: "gain-coefficient (actual-keep) supports".
+With c1, c2 and c1−c2 all checked at the gain level this gives the exact ≥ 5-row guarantee for both published values. Then recheck 7.
