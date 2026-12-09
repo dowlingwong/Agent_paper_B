@@ -1,0 +1,114 @@
+Compute 20261209-123 capture — D.3b attempt-03 launch (C1 = §3.1)
+Generated 2026-12-09T01:24Z on the Mac worker; all host reads are read-only.
+
+## Bases
+origin/main                 d2ec5175ca43f4a6e81e93700d87c218ae7c834c
+origin/coord/coordinator    bf2dcd69ea86e49e8d47a8d15fce2b11621f028f
+origin/coord/compute parent 9b275f4e38b5fcb36aaa045d91d7dac42172c8d4
+
+## Queue authorization read
+$ git show --stat origin/coord/coordinator
+commit bf2dcd69ea86e49e8d47a8d15fce2b11621f028f
+    coord: D.3b attempt 03 authorized (C1 = §3.1)
+ AUTHOR.md                                 |  1 +
+ STATE.md                                  |  2 ++
+ tasks/compute/20261208-01-d3b-priority.md | 12 ++++++++++++
+
+## Ada host checks (read-only, 01:22Z)
+$ ssh ada_server 'hostname; date -u +%FT%TZ; bash --version | head -1'
+ucrtasl
+2026-12-09T01:22:20Z
+GNU bash, version 5.1.16(1)-release (x86_64-pc-linux-gnu)
+
+$ tmux ls
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+
+$ nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv,noheader
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 3331 MiB, 49140 MiB, 95 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 5 MiB, 49140 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1197 MiB, 49140 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2501 MiB, 49140 MiB, 91 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 5 MiB, 49140 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 49140 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 49140 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+
+$ nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory,process_name --format=csv,noheader
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1565103, 3312 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2331176, 1080 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2331395, 2384 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+
+Card 5 was empty (5 MiB, no compute PID). Cards 0, 2, 3 carry another user's
+jzhan744 processes and were not touched. Cards 1, 4, 6, 7 were also empty.
+
+## Launch-asset checks (read-only)
+$ sha256sum .../scripts/run_d3b_prod_20261208a.sh .../paperb_d3b_prod_20261208/run_d3b_prod_20261208a.sh
+d5120c4ec26f583b077a9b192a6ad70470f75a4b493317eb505b4747950011f2  .../scripts/run_d3b_prod_20261208a.sh
+d5120c4ec26f583b077a9b192a6ad70470f75a4b493317eb505b4747950011f2  .../paperb_d3b_prod_20261208/run_d3b_prod_20261208a.sh
+$ sha256sum .../scripts/start_supervisor.sh
+e51c777b2988898abe830b12bc0ed4478991d1dd0c37819a0f196983e24ed3f7  .../scripts/start_supervisor.sh
+$ sha256sum auth/retry-ledger-01.json auth/retry-ledger-02.json
+d0efd624ca77727a1bdc501e51831d11c17780208c90f51042cb1e0f2110172b  auth/retry-ledger-01.json
+df375688174ed7901bad6b53f3b2bc1e1851edc64f4110a0f7aab99e4e6df0f0  auth/retry-ledger-02.json
+$ ls -ld run-20261208a run-20261208a-attempt-02 run-20261208a-attempt-03
+dr-xr-xr-x 5 zli538 zli538 4096 Dec  8 13:32 run-20261208a
+dr-xr-xr-x 5 zli538 zli538 4096 Dec  8 14:14 run-20261208a-attempt-02
+ls: cannot access 'run-20261208a-attempt-03': No such file or directory
+
+All four hashes equal the accepted C2–C5 record
+(docs/r1/reports/d3b_attempt03_conditions_20261209/, ACCEPTED @ 06b350e8).
+The two sealed attempts stay mode 555; attempt 03 starts in a new root.
+
+## Journal (before submission)
+$ printf '%s' '{"task":"compute/20261208-01","host":"Ada","kind":"tmux","key":"d3b-prod-20261208-a-a03"}' \
+    | python3 "$PAPERB_COMPUTE_RECORDER" --compute-event intent
+rc=0
+
+## Launch (01:23:12Z)
+$ ssh ada_server 'cd /data1/zli538/paperb_d3b_attempt03_prep_20261209/scripts && \
+    D3B_SESSION=d3b-prod-20261208-a-a03 bash start_supervisor.sh 5 \
+    GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d \
+    /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03 a03 01'
+session=d3b-prod-20261208-a-a03
+gpu_index=5
+gpu_uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+run_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03
+attempt=a03
+start_tag=01
+wrapper=/data1/zli538/paperb_d3b_attempt03_prep_20261209/scripts/run_d3b_prod_20261208a.sh
+wrapper_sha256=d5120c4ec26f583b077a9b192a6ad70470f75a4b493317eb505b4747950011f2
+generated_env=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/supervisor_env.sh
+generated_env_sha256=d890910aa2406d69d79528ba6bbbeda7aceb41975c5d1cca60f51ac7ed594ce2
+env_names=PATH HOME USER LOGNAME SHELL LANG TMPDIR XDG_RUNTIME_DIR HF_HOME HF_HUB_OFFLINE TRANSFORMERS_OFFLINE PYTHONDONTWRITEBYTECODE CUDA_VISIBLE_DEVICES TORCH_HOME D3B_RUN_ROOT D3B_ATTEMPT D3B_START_TAG D3B_SESSION
+env_not_passed=HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE PYTORCH_CUDA_ALLOC_CONF FLA_CACHE_MODE FLA_CONFIG_DIR CUBLAS_WORKSPACE_CONFIG TRITON_CACHE_DIR CUDA_HOME NVIDIA_VISIBLE_DEVICES
+started tmux:d3b-prod-20261208-a-a03
+SSH_RC=0
+
+$ tmux list-panes -t d3b-prod-20261208-a-a03 -F "#{pane_id} #{pane_pid} #{session_name} #{pane_dead}"
+%46 2358043 d3b-prod-20261208-a-a03 0
+
+## Journal (after submission)
+$ printf '%s' '{"task":"compute/20261208-01","host":"Ada","kind":"tmux","key":"d3b-prod-20261208-a-a03","remote_id":"tmux:d3b-prod-20261208-a-a03 pane %46 pid 2358043; run dir /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03"}' \
+    | python3 "$PAPERB_COMPUTE_RECORDER" --compute-event submitted
+rc=0
+
+## Driver preflight and admission (driver.log, 01:23:12–01:23:34Z)
+2026-12-09T01:23:12Z preflight_start host=ucrtasl user=zli538 job_pid=2358043 gpu_env=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+2026-12-09T01:23:13Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=d2ec5175ca43f4a6e81e93700d87c218ae7c834c
+2026-12-09T01:23:13Z authority_files_pass
+2026-12-09T01:23:19Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T01:23:26Z authority_preflight_pass
+2026-12-09T01:23:26Z verify_namespaces_pass
+2026-12-09T01:23:33Z frozen_analysis_suite_pass
+2026-12-09T01:23:33Z run_start run_id=d3b-prod-20261208-a gpu_uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+2026-12-09T01:23:34Z card_admitted index=5 uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d lease=/data1/zli538/r1_locks/gpu5.lock
+2026-12-09T01:23:34Z chunk_start tag=01 arm=A3 node=digits_mlp card=5 uuid=GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d
+2026-12-09T01:23:34Z retry_ledger_install tag=01 path=/data1/zli538/paperb_d3b_prod_20261208/auth/retry-ledger-01.json sha256=d0efd624ca77727a1bdc501e51831d11c17780208c90f51042cb1e0f2110172b
+
+$ nvidia-smi -i 5 --query-compute-apps=pid,used_memory --format=csv,noheader
+2362505, 424 MiB
+
+The GPU process is the chunk's proposer/sidecar on the leased card. Chunk 01
+(A3/digits_mlp, 18 campaigns) is running; this capture is the launch record,
+not a chunk result.
