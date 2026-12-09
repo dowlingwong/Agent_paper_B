@@ -1,0 +1,244 @@
+{
+  "arm": "A5",
+  "attempt": "run-20261208a-attempt-05",
+  "campaign_endings": {
+    "llm_call_cap": 0,
+    "no_fundable_candidate": 0,
+    "worker_runs": 18
+  },
+  "campaign_manifest_sha256": "678e4e60c1cea950937351436cf8edd4a5fd51d875ae4d6971e5b495a62cf996",
+  "charged_runs": 360,
+  "chunk_end_utc": "2026-12-09T15:18:40Z",
+  "chunk_exit": 0,
+  "chunk_path": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/10-A5-openml_ionosphere",
+  "chunk_start_utc": "2026-12-09T14:11:34Z",
+  "control_plane_skips": 20,
+  "failure_categories": {
+    "invalid_config": 46,
+    "runtime_error": 1
+  },
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "invalid_config": 46,
+  "llm_calls": {
+    "calls": 385,
+    "completion_tokens": 54230,
+    "parse_failures": 0,
+    "reasoning_calls": 0,
+    "reasoning_tokens": 0
+  },
+  "node": "openml_ionosphere",
+  "other_worker_failures": 0,
+  "per_campaign": [
+    {
+      "campaign": "openml_ionosphere__s6201",
+      "control_plane_skips": 1,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6202",
+      "control_plane_skips": 2,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6203",
+      "control_plane_skips": 1,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6204",
+      "control_plane_skips": 0,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6205",
+      "control_plane_skips": 0,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6206",
+      "control_plane_skips": 0,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [
+        {
+          "counted_as": "invalid_config",
+          "diagnosis": "truncated_mapping_value",
+          "exception_class": "yaml.parser.ParserError",
+          "failure_message_first_line": "ParserError: while parsing a flow mapping",
+          "failure_message_sha256": "93623e48aa67db6d3f54b2c3c992d1ec57eb17f97d6a136ec8b2d1fa9bf91d4c",
+          "raw_log_ref": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/10-A5-openml_ionosphere/campaigns/openml_ionosphere__s6206/art/trial-018/run.log",
+          "raw_log_sha256": "471c1381568c7902b01415fbb23f0a2519ecc8ce8416af6b3ca338d9c6252a25",
+          "trial_id": "openml_ionosphere__s6206-trial-018"
+        }
+      ],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6207",
+      "control_plane_skips": 2,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6208",
+      "control_plane_skips": 1,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6209",
+      "control_plane_skips": 1,
+      "invalid_config": 4,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 16,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6210",
+      "control_plane_skips": 1,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6211",
+      "control_plane_skips": 1,
+      "invalid_config": 4,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 16,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6212",
+      "control_plane_skips": 1,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6213",
+      "control_plane_skips": 5,
+      "invalid_config": 0,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 20,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6214",
+      "control_plane_skips": 1,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6215",
+      "control_plane_skips": 1,
+      "invalid_config": 6,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 14,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6216",
+      "control_plane_skips": 2,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6217",
+      "control_plane_skips": 0,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_ionosphere__s6218",
+      "control_plane_skips": 0,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    }
+  ],
+  "proposal_precondition_failed": 5,
+  "run_id": "d3b-prod-20261208-a",
+  "runtime_errors": [
+    {
+      "counted_as": "invalid_config",
+      "diagnosis": "truncated_mapping_value",
+      "exception_class": "yaml.parser.ParserError",
+      "failure_message_first_line": "ParserError: while parsing a flow mapping",
+      "failure_message_sha256": "93623e48aa67db6d3f54b2c3c992d1ec57eb17f97d6a136ec8b2d1fa9bf91d4c",
+      "raw_log_ref": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/10-A5-openml_ionosphere/campaigns/openml_ionosphere__s6206/art/trial-018/run.log",
+      "raw_log_sha256": "471c1381568c7902b01415fbb23f0a2519ecc8ce8416af6b3ca338d9c6252a25",
+      "trial_id": "openml_ionosphere__s6206-trial-018"
+    }
+  ],
+  "schema": "r1_d3b_classification_capture/v1",
+  "seal_check": "sha256sum -c --strict PASS",
+  "seal_entries": 1230,
+  "seal_sha256": "dc2f57069ea02817b8eeb512b15a429cef670a89574a178dd8400fc709dd7a98",
+  "successes": 313,
+  "tag": "10"
+}

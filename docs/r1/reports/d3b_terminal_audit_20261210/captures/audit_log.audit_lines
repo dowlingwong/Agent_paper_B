@@ -1,0 +1,3 @@
+AUDIT_START 2026-12-09T21:39:17Z HEAD=eb85fff43947efcdb124ac4a19e2b30a8b761ec7 origin_main=b6a7e4613e9262f294cac0a39e0d490e1f6ab520 python3=/ceph/dwong/r1_prepare_20261025/venv/bin/python3
+AUDIT_EXIT=0
+AUDIT_SEAL_PASS files=6299 seal=d99f0ceebf1cb5286bfdc39220bf112ad5c3ae36359f75a90f3df4a62fb5d780

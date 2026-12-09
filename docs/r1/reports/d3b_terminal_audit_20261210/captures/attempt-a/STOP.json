@@ -1,0 +1,5 @@
+{
+  "error": "STOP: worker interpreter, versions, or package list mismatch",
+  "run_id": "d3b-prod-20261208-a",
+  "status": "stopped"
+}

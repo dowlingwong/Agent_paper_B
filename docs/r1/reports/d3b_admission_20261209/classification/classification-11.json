@@ -1,0 +1,221 @@
+{
+  "arm": "A3",
+  "attempt": "run-20261208a-attempt-05",
+  "campaign_endings": {
+    "llm_call_cap": 0,
+    "no_fundable_candidate": 0,
+    "worker_runs": 18
+  },
+  "campaign_manifest_sha256": "678e4e60c1cea950937351436cf8edd4a5fd51d875ae4d6971e5b495a62cf996",
+  "charged_runs": 360,
+  "chunk_end_utc": "2026-12-09T16:31:47Z",
+  "chunk_exit": 0,
+  "chunk_path": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/11-A3-openml_sonar",
+  "chunk_start_utc": "2026-12-09T15:19:45Z",
+  "control_plane_skips": 54,
+  "failure_categories": {
+    "invalid_config": 50
+  },
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "invalid_config": 50,
+  "llm_calls": {
+    "calls": 420,
+    "completion_tokens": 58871,
+    "parse_failures": 0,
+    "reasoning_calls": 0,
+    "reasoning_tokens": 0
+  },
+  "node": "openml_sonar",
+  "other_worker_failures": 0,
+  "per_campaign": [
+    {
+      "campaign": "openml_sonar__s6201",
+      "control_plane_skips": 2,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6202",
+      "control_plane_skips": 0,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6203",
+      "control_plane_skips": 0,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6204",
+      "control_plane_skips": 0,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6205",
+      "control_plane_skips": 1,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6206",
+      "control_plane_skips": 7,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6207",
+      "control_plane_skips": 0,
+      "invalid_config": 5,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 15,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6208",
+      "control_plane_skips": 1,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6209",
+      "control_plane_skips": 5,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6210",
+      "control_plane_skips": 1,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6211",
+      "control_plane_skips": 3,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6212",
+      "control_plane_skips": 4,
+      "invalid_config": 9,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 11,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6213",
+      "control_plane_skips": 0,
+      "invalid_config": 3,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 17,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6214",
+      "control_plane_skips": 2,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6215",
+      "control_plane_skips": 3,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 1,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6216",
+      "control_plane_skips": 22,
+      "invalid_config": 2,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 18,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6217",
+      "control_plane_skips": 1,
+      "invalid_config": 8,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 12,
+      "worker_runs": 20
+    },
+    {
+      "campaign": "openml_sonar__s6218",
+      "control_plane_skips": 2,
+      "invalid_config": 1,
+      "other_worker_failures": 0,
+      "proposal_precondition_failed": 0,
+      "runtime_errors": [],
+      "successes": 19,
+      "worker_runs": 20
+    }
+  ],
+  "proposal_precondition_failed": 6,
+  "run_id": "d3b-prod-20261208-a",
+  "runtime_errors": [],
+  "schema": "r1_d3b_classification_capture/v1",
+  "seal_check": "sha256sum -c --strict PASS",
+  "seal_entries": 1298,
+  "seal_sha256": "28c22029818fb0462b103d5ac8447f8ff6dea80c24125ff6f828c6c4b7e87c52",
+  "successes": 310,
+  "tag": "11"
+}

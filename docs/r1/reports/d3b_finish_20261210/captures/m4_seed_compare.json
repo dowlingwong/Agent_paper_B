@@ -1,0 +1,18 @@
+{
+ "campaign_snapshots": 252,
+ "check": "m4 start-configuration seed metrics, D.3b vs D.3a",
+ "comparisons": 1260,
+ "d3a_cache_conflicts": 0,
+ "d3b_cache_conflicts": 0,
+ "instances": 126,
+ "max_abs_metric_difference": 0.0,
+ "metric_identical": 1260,
+ "metric_mismatched": 0,
+ "mismatch_rows": [],
+ "missing": 0,
+ "missing_rows": [],
+ "note": "run_sha256 hashes the whole worker result row (audit.harness_runner), so it differs across audit runs even when the metric is identical; the m4 condition is metric equality.",
+ "run_sha256_differing": 1260,
+ "run_sha256_identical": 0,
+ "verdict": "METRICS_IDENTICAL"
+}
