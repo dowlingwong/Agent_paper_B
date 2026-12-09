@@ -167,3 +167,9 @@ export PYTHONPATH=<clean 7d77b4de checkout>
 printed `scored` line + `reference_check.ok` on a new branch; the private score stays on the data host. C2: state in the readout whether
 `completion_tokens` includes reasoning tokens, or "unknown through the relay". Protocol §5: after scores are visible, no prompt/model/
 decoding/roster/prediction change and no row re-run. No interpretation in the report.
+
+## Score record ACCEPTED WITH CONDITIONS (10 Dec; `review-20261210-step5-score-claude` @ 18ce34dc) @ c1924699 — public 7411ced8
+**S1 (record correction, docs only, new commit on the score branch, no force):** replace the attempt-a sentence with: "attempt a loaded and
+hash-verified the roster train/dev target files, then stopped at the D8 check in `release.open_partition` before opening the Sweep 2 label
+partition; nothing was computed, displayed or written." Commit attempt a's stderr (no values). Do not touch the public JSON or rerun
+anything. Report the new tip; the coordinator then merges the Step5 record (amendment 660bb7be + freeze 3447f499 + reviews + score) to main.

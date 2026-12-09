@@ -941,3 +941,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **03:20:** D.3b record MERGED to main 83696b7f (admission + host checks + stage + audit seal + finish + final relay + AUTHOR_TABLE + all reviews + accepted admission builder 2fd7bb2b/review 956fdfa9); suite base vs merge SAME-FAILURE-IDS; D8 OK; SHA256SUMS on main = 14d24ef5. D.3b closed loop (author directive steps) complete; results table relayed.
 
 **03:30:** Step5 score PASS (compute 163; attempt a stopped at D8 guard pre-label (sparse checkout), attempt b exit 0; public 7411ced8; reference_check ok) → score-record review routed. Local first DSH step-5 round ended rc 0 at 00:25 (66 steps, 12.99 CNY; branch local-20261210-round-dsh-step5).
+
+**03:50:** Step5 score record ACCEPTED WITH CONDITIONS (18ce34dc): attempt b is the single scoring, §5 holds; S1 wording fix for attempt a (it loaded roster target files before the D8 stop; no Sweep 2 labels, nothing computed) carded. Readout relayed to the author. Then merge Step5 bundle (C1 amendment) to main.
