@@ -1,0 +1,9 @@
++ R=/work/dwong/d3b_audit_20261210
++ F=/work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a
+++ find /work/dwong/d3b_audit_20261210 -maxdepth 1 -name 'final-out-*'
+++ wc -l
++ test 1 = 1
++ pgrep -u dwong -f r1.c3.d3.d3b_audit
++ chmod -R a-w /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-b /work/dwong/d3b_audit_20261210/staged-d3b-audit-20261210-a /work/dwong/d3b_audit_20261210/out-d3b-terminal-audit-20261210-a
++ set +x
+F1B_REMAINING_CHECKS_AND_CHMOD_PASS

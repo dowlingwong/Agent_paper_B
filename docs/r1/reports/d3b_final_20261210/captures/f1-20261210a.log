@@ -1,0 +1,21 @@
++ R=/work/dwong/d3b_audit_20261210
++ F=/work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a
+++ sha256sum /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/SHA256SUMS
+++ cut '-d ' -f1
++ test 14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1 = 14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1
++ cd /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a
++ sha256sum --check --strict --quiet SHA256SUMS
++ test '!' -e /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/STOP.json
++ diff /dev/fd/63 /dev/fd/62
+++ cd /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a
+++ sed 's/^[0-9a-f]\{64\}  //' /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/SHA256SUMS
+++ find . -type f '!' -path ./SHA256SUMS
+++ sort
+++ sed 's|^\./||'
+++ sort
+++ find /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a -type l
+++ wc -l
++ test 0 = 0
+++ find /work/dwong -name analysis_started.json -path '*d3b*'
+++ wc -l
++ test 3 = 1
