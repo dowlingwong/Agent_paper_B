@@ -1,0 +1,79 @@
+# report 122 capture — 2026-12-09T01:15:27Z
+
+## git
+main d67ab1bea62e9b402187b26ca4ee05dbb3d851a1
+coord 3d172ff10b3c5e8962066d974828d4cebe2b85f4
+compute 2f3501ae11094baef4f8dc0237941516ad6fb3d2
+branch coord-compute-report-20261209-122
+
+## Ada (read-only)
+ucrtasl
+2026-12-09T01:15:45Z
+tmux:
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+gpus:
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 3331 MiB, 49140 MiB
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2534 MiB, 49140 MiB
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2535 MiB, 49140 MiB
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2535 MiB, 49140 MiB
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 2501 MiB, 49140 MiB
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 5 MiB, 49140 MiB
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 49140 MiB
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB
+apps:
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1565103, 3312 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2289398, 2417 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2289401, 2418 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2289402, 2418 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2289405, 2384 MiB
+attempt03:
+ls: cannot access '/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03': No such file or directory
+roots:
+555 /data1/zli538/paperb_d3b_prod_20261208/run-20261208a
+555 /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-02
+hashes:
+d5120c4ec26f583b077a9b192a6ad70470f75a4b493317eb505b4747950011f2  /data1/zli538/paperb_d3b_attempt03_prep_20261209/scripts/run_d3b_prod_20261208a.sh
+e51c777b2988898abe830b12bc0ed4478991d1dd0c37819a0f196983e24ed3f7  /data1/zli538/paperb_d3b_attempt03_prep_20261209/scripts/start_supervisor.sh
+
+## deepthought (read-only)
+deepthought
+2026-12-09T01:15:34Z
+ 02:15:34 up 111 days, 19:34,  1 user,  load average: 2.08, 1.29, 1.10
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         395           3          83         472
+no server running on /tmp/tmux-12100/default
+Total for query: 2 jobs; 0 completed, 0 removed, 1 idle, 0 running, 1 held, 0 suspended 
+Total for dwong: 2 jobs; 0 completed, 0 removed, 1 idle, 0 running, 1 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 1 idle, 0 running, 1 held, 0 suspended
+
+drwxr-xr-x 6 dwong cms 10 Dec  9 01:04 /ceph/dwong/d3b_audit_20261208
+-rw-r--r-- 1 dwong cms  0 Dec  1 03:53 /work/dwong/d3a_audit_20261130/audit.lock
+
+## TASL-2 / TASL-7 (read-only)
+TASL-2
+2026-12-09T01:16:20Z
+no server running on /tmp/tmux-1008/default
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 353 MiB, 24564 MiB
+ 17:16:20 up 23 days,  4:24,  1 user,  load average: 0.35, 0.20, 0.14
+TASL-7
+2026-12-09T01:15:39Z
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 45 MiB, 24564 MiB
+ 17:15:40 up 1 day, 16:31,  0 users,  load average: 53.85, 26.58, 10.59
+
+## audit checkout (read-only, deeper)
+deepthought:/ceph/dwong/d3b_audit_20261208/code
+052aa576a3ae9c1a1eb998234eacf38978d0ad80
+r1 status lines: 0
+
+## Ada GPU process owners (read-only)
+jzhan744 1565103 python
+jzhan744 2289398 python
+jzhan744 2289401 python
+jzhan744 2289402 python
+jzhan744 2289405 python
+
+## scheduler jobs (read-only)
+760193 0 5 dwong /home/dwong/paper-a-route-smokes/pa-34-topas-boundary-20261202-a3/run-probe.sh
+760324 0 1 dwong /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r17/run.sh
