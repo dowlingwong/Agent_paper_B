@@ -1960,6 +1960,14 @@ Under the author's D.3b launch signature (R1-D3B-LAUNCH, "8 December 2026 (d)"),
 |---|---|
 | R1-D3B-TERMINAL-AUDIT | Under the signed D.3b note `docs/r1/authorizations/d3b_20261208.md` (sha256 `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4`), which authorizes the deepthought terminal audit, G7 assembly and single frozen analysis for run `d3b-prod-20261208-a`, the coordinator binds audit code commit `052aa576a3ae9c1a1eb998234eacf38978d0ad80` and independent review `docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md` (sha256 `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922`). |
 
+### 9 December 2026 (a) — D.3b attempt-02 chunk-01 classification (author)
+
+The author classifies the invalid D.3b chunk (9 Dec 2026, in the coordinator session: "D.3b chunk 01：按 rev 7 §3.1 认定为主机环境故障（PATH 未设），整块作废不计入任何表格，修好启动脚本并复核、真实 worker 验证通过后从 chunk 01 用新 attempt 重跑").
+
+| ID | Decision |
+|---|---|
+| R1-D3B-CHUNK01-INFRA | **D.3b attempt-02 chunk 01 (A3/digits_mlp) is a rev 7 §3.1 host-environment infrastructure failure** (author, 9 Dec 2026, in the coordinator session; quoted above): all 360 worker runs failed because the launch wrapper did not set PATH (workers ran `/usr/bin/python3` 3.10 instead of the campaign venv). The whole attempt-02 chunk 01 is void and enters no table. The run re-attempts from chunk 01 in a fresh attempt (`a03`) with the reviewed wrapper (`docs/r1/reviews/D3B_PROD_ATTEMPT03_CONDITIONS_REVIEW_20261209.md`, ACCEPTED; wrapper `d5120c4e`) after the real-worker checks passed (7/7 nodes, exact launch envelope); retry ledgers record attempt 02 of chunks 01 and 02 as infrastructure losses. No design, cap, node, instance or seed change. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
