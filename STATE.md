@@ -899,3 +899,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **21:10:** Author showed the key file /home/dwong/STEP_API_KEY on deepthought → carded: load into the Step5 run shell only (never display/log/copy), mode check only, then smoke only and HOLD for the author's billing check.
 
 **21:30:** chunk 13 A3/tabular_mlp running shared (7/18 at 18:23Z); held 13.354 h. Audit seal-path fix delivered (eb85fff4; row constant R1-D3B-TERMINAL-AUDIT-B) → routed to the original audit reviewer. Step5 smoke held: /home/dwong/STEP_API_KEY mode 644 (wider than 600) → asked the author to chmod 600; key not loaded, 0 paid requests.
+
+**22:30:** Audit seal-path fix ACCEPTED (eb85fff4) → merged; PLAN §10 9 Dec (c) R1-D3B-TERMINAL-AUDIT-B published (main b6a7e461); D8 OK; gate passes on published main. D.3b chunk 13 running. Step5: waiting for the author to chmod 600 the key file.

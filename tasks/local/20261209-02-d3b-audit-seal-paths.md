@@ -12,3 +12,9 @@ Fix the audit side minimally, under review:
    author's R1-D3B-LAUNCH delegation). Nothing else changes in the audit design.
 3. Tests (incl. a real committed a05-style manifest); full suite base vs merge. The coordinator routes the independent review, then
    publishes R1-D3B-TERMINAL-AUDIT-B. Keep the stage-admission builder (local/20261209-01) consistent with the new audit commit.
+
+## Done (9 Dec 22:30) — accepted and published
+Review `review-20261209-d3b-audit-b-claude` @ 7a73f579: ACCEPTED @ eb85fff4 (3 NITs). Full suite base vs merge: same failure IDs except two
+TASL tests that differed under concurrent load and pass in isolation on both. Merged; PLAN §10 "9 December 2026 (c)" R1-D3B-TERMINAL-AUDIT-B
+published (main b6a7e461); the gate `d3b_audit._authority` passes detached at eb85fff4 against published main. Keep local/20261209-01
+(stage-admission builder) bound to eb85fff4 and record the sha256 of the original `./` seal bytes in each chunk row.
