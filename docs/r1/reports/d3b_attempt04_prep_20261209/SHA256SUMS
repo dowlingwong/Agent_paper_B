@@ -1,7 +1,10 @@
 d6567616adb58bdacbb6583d6653ab277e8fce32094b1b3b0db966be793ab949  ./captures/dryrun_skip_only.sh
 cc00667a3503332289cd41edb4ec3a590f06fddee75cbbc27dd712798b2c4a01  ./captures/expected_seals_missing_07.json
 7d1b5789145894b1d87b4ea91fc720833a797f07e274e2db61cb0860a0e34b82  ./captures/hashes.txt
+a128020805d422b4b8a42433dbaa5ad7fb450e6b0ab874e3c600841a2e241e82  ./captures/ledger-provenance.txt
+5ec71f52e5182bcd7b82f9864be32f1a2e31883a29aced685014d4d28acead9e  ./captures/make-launch-a04-tag08-rerun.json
 054f84a0e97c4be107d0fd5ab2850ccecde0c42591e293b3e551eb66a7c003cf  ./captures/make-launch-a04-tag08.json
+8947429fdd3a6d9245bda996e59c1cc6125dc13b30ed752b0e20b963f1db6893  ./captures/make-launch.stdout.txt
 6ed037d8f2d696b88431455864982259ed5933804f14a31f3b1c7c477340158b  ./captures/missing-entry-resume/chunk_roots.json
 46a73b33baea9235e133a3359e125f5fd36edb17a14ec2efae50428c7f783c1c  ./captures/missing-entry-resume/driver.log
 dcf9e9203e89f960b599f6f1751e77fb046fe598e81a860cf95f5153b85cbb1b  ./captures/missing-entry-resume/launch-env-names.txt
@@ -29,6 +32,7 @@ c848f45310fa56f1b9a0e143a01777e7afcdcf92db60a5a3f14775ba9a73570d  ./captures/voi
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./captures/void-a02-resume/skip.out
 2b705946cbc26973c4dcd7f9e8e9a4824a0e0d871683a2ed9e9a025f37969a16  ./captures/void-a02-resume/STOP.json
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./captures/wait-all-busy.out
+ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff  ./captures/wait-all-busy.rc
 94b289f29b9e77fcbde8d52bde553c4951f6e7e24804b210045cb637d21b8655  ./captures/wait-all-busy/launcher-card-wait.log
 d3ea04af23e8f5d62e8d718893ebb21edf78fe1adf7fe36881537aa745a9afde  ./captures/wrapper.diff
 e27ad07ef7a75419b5e8dd0d892938de98155ebcd64f5594a842bae63b98611c  ./expected_seals.json

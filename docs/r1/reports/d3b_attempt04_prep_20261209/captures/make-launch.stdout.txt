@@ -1,0 +1,2 @@
+{"arm": "A5", "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f", "node": "openml_credit_approval", "out": "captures/make-launch-a04-tag08-rerun.json", "retry_ledger": {"attempts": 2, "installed": true}, "sha256": "5ec71f52e5182bcd7b82f9864be32f1a2e31883a29aced685014d4d28acead9e"}
+make_launch_rc=0
