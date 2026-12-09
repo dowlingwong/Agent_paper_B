@@ -869,3 +869,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **12:55:** attempt 04 launched (D1–D3 applied; record 43/43 in a fresh clone) and waiting — all 8 Ada cards held by another user's jobs since ~08:50Z; re-check every 60 s; held total 7.368906 h. Informational AUTHOR item (optional: author may ask the card owner). Step5 key still absent.
 
 **13:00:** D.3b attempt 04 RUNNING chunk 08 on Ada card 0 (card freed; see Compute 138). Step5 key still absent.
+
+**13:55:** chunk 08 (A5/openml_credit_approval) 13/18 at 10:24Z on card 0; another user's process joined the leased card ~09:37Z (permitted share). Carded: classify budget_hit/OOM by co-tenant presence at the seal; a §3.1 infrastructure loss would force a whole-chunk re-attempt. Step5 config hash PASS; key still absent.
