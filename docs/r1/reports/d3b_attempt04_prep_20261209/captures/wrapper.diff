@@ -1,0 +1,218 @@
+--- a/run_d3b_prod_20261208a.sh
++++ b/run_d3b_prod_20261208a.sh
+@@ -57,6 +57,9 @@
+ START_TAG=${D3B_START_TAG:-01}
+ case "$START_TAG" in 0[1-9]|1[0-4]) ;; *) echo "STOP: D3B_START_TAG must be 01..14" >&2; exit 76 ;; esac
+ CHUNK_ROOTS=$RUN/chunk_roots.json
++# Attempt 04 resume guards: accepted earlier-chunk seals and a bounded card wait.
++EXPECTED_SEALS=${D3B_EXPECTED_SEALS:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/expected_seals.json}
++CARD_WAIT=${D3B_CARD_WAIT_SECONDS:-60}
+ 
+ mkdir -p "$CHUNKS" "$LOGS" "$STATUS" "$AUTH"
+ exec >>"$RUN/driver.log" 2>&1
+@@ -96,21 +99,50 @@
+ 
+ record_chunk_root() {
+   # W1: one durable map from roster tag to the exact chunk run root and seal.
+-  local tag=$1 arm=$2 node=$3 root=$4 state=$5 seal=$6
+-  python3 - "$CHUNK_ROOTS" "$tag" "$arm" "$node" "$root" "$state" "$seal" <<'PY'
++  # Attempt 04 adds the provenance of each skipped chunk: whether its bytes came
++  # from the current root or from the named prior attempt root.
++  local tag=$1 arm=$2 node=$3 root=$4 state=$5 seal=$6 source=${7:-current_root} prior=${8:-}
++  python3 - "$CHUNK_ROOTS" "$tag" "$arm" "$node" "$root" "$state" "$seal" "$source" "$prior" <<'PY'
+ import json, sys
+-path, tag, arm, node, root, state, seal = sys.argv[1:8]
++path, tag, arm, node, root, state, seal, source, prior = sys.argv[1:10]
+ try:
+     data = json.load(open(path))
+ except FileNotFoundError:
+     data = {}
+-data[tag] = {"arm": arm, "node": node, "run_root": root, "state": state, "seal_sha256": seal}
++entry = {"arm": arm, "node": node, "run_root": root, "state": state,
++         "seal_sha256": seal, "source": source}
++if prior:
++    entry["prior_root"] = prior
++data[tag] = entry
+ with open(path, "w") as handle:
+     json.dump(data, handle, indent=1, sort_keys=True)
+     handle.write("\n")
+ PY
+ }
+ 
++expected_seal() {
++  # Explicit accepted-seal allowlist for earlier chunks; exit 3 (missing file),
++  # 4 (tag not accepted) or 5 (invalid entry) is reported as STOP 84 by caller.
++  local tag=$1
++  python3 - "$EXPECTED_SEALS" "$tag" <<'PY'
++import json, sys
++path, tag = sys.argv[1:3]
++try:
++    data = json.load(open(path))
++except FileNotFoundError:
++    sys.exit(3)
++except (OSError, ValueError):
++    sys.exit(5)
++seals = data.get("seals") if isinstance(data, dict) else None
++if not isinstance(seals, dict) or tag not in seals:
++    sys.exit(4)
++value = seals[tag]
++if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
++    sys.exit(5)
++print(value)
++PY
++}
++
+ stop() {
+   local code=$1 detail=$2
+   status "STOP code=$code detail=$detail"
+@@ -216,23 +248,37 @@
+ }
+ 
+ acquire_card() {
+-  local want=$GPU_ENV index uuid lock
+-  [ -n "$want" ] || return 1
+-  for index in 0 1 2 3 4 5 6 7; do
+-    uuid=$(nvidia-smi -i "$index" --query-gpu=uuid --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d '[:space:]')
+-    [ "$uuid" = "$want" ] || continue
+-    lock="/data1/zli538/r1_locks/gpu${index}.lock"
+-    [ -f "$lock" ] || return 1
+-    card_free "$index" || return 1
+-    exec 9>"$lock"
+-    if ! flock -n 9; then exec 9>&-; return 1; fi
+-    # Re-check after taking the lock: a foreign process may have arrived meanwhile.
+-    if ! card_free "$index"; then exec 9>&-; return 1; fi
+-    CARD=$index; UUID=$uuid; LEASE=$lock
+-    status "card_admitted index=$index uuid=$uuid lease=$lock"
+-    return 0
++  # Attempt 04: wait for the pinned card instead of STOPping when a foreign
++  # process holds it.  The UUID stays fixed for the whole job: the signed
++  # protocol binds the supervisor's exec environment to one leased CUDA UUID,
++  # and job_gpu re-checks /proc/<pid>/environ for every PID in the job tree.
++  local want=$GPU_ENV index="" uuid lock used pids i
++  [ -n "$want" ] || return 2
++  for i in 0 1 2 3 4 5 6 7; do
++    uuid=$(nvidia-smi -i "$i" --query-gpu=uuid --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d '[:space:]')
++    if [ "$uuid" = "$want" ]; then index=$i; break; fi
+   done
+-  return 1
++  [ -n "$index" ] || return 3
++  lock="/data1/zli538/r1_locks/gpu${index}.lock"
++  [ -f "$lock" ] && [ -w "$lock" ] || return 4
++  while :; do
++    if card_free "$index"; then
++      exec 9>"$lock"
++      if flock -n 9; then
++        # Re-check after taking the lock: a foreign process may have arrived meanwhile.
++        if card_free "$index"; then
++          CARD=$index; UUID=$want; LEASE=$lock
++          status "card_admitted index=$index uuid=$UUID lease=$lock"
++          return 0
++        fi
++      fi
++      exec 9>&- || true
++    fi
++    used=$(nvidia-smi -i "$index" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')
++    pids=$(nvidia-smi -i "$index" --query-compute-apps=pid --format=csv,noheader 2>/dev/null | tr -d '[:space:]')
++    status "card_wait index=$index uuid=$want used=${used:-?} pids=${pids:-none} sleep=${CARD_WAIT}s"
++    sleep "$CARD_WAIT"
++  done
+ }
+ 
+ release_card() {
+@@ -260,14 +306,29 @@
+ 
+ N=0
+ # Every held lease of this run counts (signed note): attempt 01 0.0203 h +
+-# attempt 02 usage.json 0.595772 h. Attempt 03 starts from that prior total.
++# attempt 02 usage.json 0.595772 h.  Attempt 03 sealed usage.json 7.368906 h;
++# attempt 04 must pass that value as D3B_PRIOR_HELD (checked below).
+ TOTAL_HELD=${D3B_PRIOR_HELD:-0.616072}
++if [ -n "${D3B_PRIOR_ROOT:-}" ] && [ -f "$D3B_PRIOR_ROOT/usage.json" ]; then
++  PRIOR_TOTAL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["held_device_hours_total"])' "$D3B_PRIOR_ROOT/usage.json" 2>/dev/null) \
++    || stop 84 "cannot read prior attempt usage.json: $D3B_PRIOR_ROOT/usage.json"
++  python3 -c 'import sys; sys.exit(0 if abs(float(sys.argv[1])-float(sys.argv[2])) <= 1e-9 else 1)' "$TOTAL_HELD" "$PRIOR_TOTAL" \
++    || stop 84 "D3B_PRIOR_HELD $TOTAL_HELD differs from prior usage.json $PRIOR_TOTAL"
++fi
++status "resume_provenance prior_root=${D3B_PRIOR_ROOT:-none} prior_held=$TOTAL_HELD start_tag=$START_TAG"
+ printf '{}\n' > "$CHUNK_ROOTS"
+ for row in "${ROWS[@]}"; do
+   N=$((N+1))
+   TAG=$(printf '%02d' "$N")
+   ARM=${row%% *}
+   NODE=${row#* }
++  # Engineering dry-run hook (no campaign, no card lease): process and verify
++  # only the earlier chunks, then exit before the first live chunk.
++  if [ "${D3B_SKIP_ONLY:-0}" = "1" ] && [ "$((10#$TAG))" -ge "$((10#$START_TAG))" ]; then
++    status "skip_only_done start_tag=$START_TAG"
++    echo "SKIP_ONLY_DONE" > "$RUN/SKIP_ONLY_DONE"
++    exit 0
++  fi
+   OUT="$CHUNKS/${TAG}-${ARM}-${NODE}"
+   LAUNCH="$STATUS/${TAG}-${ARM}-${NODE}-launch.json"
+   OBSERVED="$STATUS/${TAG}-${ARM}-${NODE}-observed.json"
+@@ -277,23 +338,45 @@
+     # A fresh root may start at tag > 01; the earlier sealed chunks may live in a
+     # prior attempt root named by D3B_PRIOR_ROOT (verified there, never copied).
+     SKIP_OUT="$OUT"
++    SKIP_SOURCE=current_root
+     if [ ! -f "$SKIP_OUT/SHA256SUMS" ] && [ -n "${D3B_PRIOR_ROOT:-}" ]; then
+       CAND="$D3B_PRIOR_ROOT/chunks/${TAG}-${ARM}-${NODE}"
+-      if [ -f "$CAND/SHA256SUMS" ]; then SKIP_OUT="$CAND"; fi
++      if [ -f "$CAND/SHA256SUMS" ]; then SKIP_OUT="$CAND"; SKIP_SOURCE=prior_root; fi
+     fi
+     [ -f "$SKIP_OUT/SHA256SUMS" ] || stop 84 "earlier chunk $TAG is not sealed at $SKIP_OUT"
+     ( cd "$SKIP_OUT" && sha256sum -c --strict SHA256SUMS ) > "$LOGS/${TAG}-verify.txt" 2>&1 \
+       || stop 84 "earlier chunk $TAG seal verification failed"
+     SEAL=$(sha256sum "$SKIP_OUT/SHA256SUMS" | cut -d' ' -f1)
+-    record_chunk_root "$TAG" "$ARM" "$NODE" "$SKIP_OUT" "sealed" "$SEAL"
+-    status "chunk_skip_sealed tag=$TAG arm=$ARM node=$NODE root=$SKIP_OUT seal=$SEAL"
++    if [ "$((10#$START_TAG))" -gt 1 ]; then
++      # Attempt 04: a start tag > 01 must present the accepted seal, not merely
++      # an internally consistent one (closes the W1 gap; rejects the void a02
++      # chunks and any other root).
++      EXPECTED=$(expected_seal "$TAG"); ESRC=$?
++      case "$ESRC" in
++        0) ;;
++        3) stop 84 "accepted-seal allowlist is missing: $EXPECTED_SEALS" ;;
++        4) stop 84 "earlier chunk $TAG has no accepted-seal allowlist entry in $EXPECTED_SEALS" ;;
++        *) stop 84 "accepted-seal allowlist is invalid: $EXPECTED_SEALS" ;;
++      esac
++      [ "$SEAL" = "$EXPECTED" ] || stop 84 "earlier chunk $TAG seal $SEAL differs from accepted $EXPECTED"
++    fi
++    record_chunk_root "$TAG" "$ARM" "$NODE" "$SKIP_OUT" "sealed" "$SEAL" "$SKIP_SOURCE" "${D3B_PRIOR_ROOT:-}"
++    status "chunk_skip_sealed tag=$TAG arm=$ARM node=$NODE source=$SKIP_SOURCE root=$SKIP_OUT seal=$SEAL"
+     continue
+   fi
+   [ ! -e "$OUT" ] || stop 77 "chunk output already exists $OUT"
+   ports_free || stop 78 "a fixed proposer/sidecar port is already in use"
+   ( cd "$CODE" && git fetch --quiet origin main ) || stop 71 "git fetch before chunk $TAG failed"
+ 
+-  acquire_card || stop 79 "the pinned RTX 6000 Ada card is not empty at admission"
++  ACQ_RC=0
++  acquire_card || ACQ_RC=$?
++  case "$ACQ_RC" in
++    0) ;;
++    2) stop 79 "the job supervisor was not exec'd with a leased GPU UUID" ;;
++    3) stop 79 "the pinned GPU UUID is not an Ada card" ;;
++    4) stop 79 "the pinned GPU card lease file is missing" ;;
++    *) stop 79 "card admission failed rc=$ACQ_RC" ;;
++  esac
+   CHUNK_START_NS=$(python3 -c 'import time; print(time.time_ns())')
+   status "chunk_start tag=$TAG arm=$ARM node=$NODE card=$CARD uuid=$UUID"
+ 
+@@ -309,6 +392,15 @@
+       LEDGER_ARGS=(--retry-ledger "$LEDGER")
+       status "retry_ledger_install tag=$TAG path=$LEDGER sha256=$(sha256sum "$LEDGER" | cut -d' ' -f1)"
+       ;;
++    08)
++      # Attempt 04: a03 reached tag 08 and stopped at admission (STOP 79, no
++      # chunk directory or held time).  Install its reviewed infrastructure-loss
++      # receipt so the retry provenance is explicit.
++      LEDGER="$R/auth/retry-ledger-08.json"
++      [ -f "$LEDGER" ] || stop 80 "reviewed retry ledger missing for tag $TAG: $LEDGER"
++      LEDGER_ARGS=(--retry-ledger "$LEDGER")
++      status "retry_ledger_install tag=$TAG path=$LEDGER sha256=$(sha256sum "$LEDGER" | cut -d' ' -f1)"
++      ;;
+   esac
+   "$PY" -B "$R/make_launch.py" --manifest "$MANIFEST" --roster "$ROSTER" \
+     --arm "$ARM" --node "$NODE" --lease "$LEASE" --gpu-uuid "$UUID" --attempt "$ATTEMPT" \

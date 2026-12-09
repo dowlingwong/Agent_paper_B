@@ -1,0 +1,1 @@
+{"schema":"r1_d3b_prod_stop/v1","utc":"2026-12-09T08:39:14Z","run_id":"d3b-prod-20261208-a","code":84,"detail":"earlier chunk 07 has no accepted-seal allowlist entry in /data1/zli538/paperb_d3b_attempt04_prep_20261209/expected_seals_missing_07.json","card":"","gpu_uuid":"","lease":""}

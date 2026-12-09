@@ -1,0 +1,56 @@
+{
+ "01": {
+  "arm": "A3",
+  "node": "digits_mlp",
+  "prior_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03",
+  "run_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/01-A3-digits_mlp",
+  "seal_sha256": "fc41de337567998f44463985243ea2d551666067f42eaa9f2db387152f8647b7",
+  "source": "prior_root",
+  "state": "sealed"
+ },
+ "02": {
+  "arm": "A5",
+  "node": "digits_mlp",
+  "prior_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03",
+  "run_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/02-A5-digits_mlp",
+  "seal_sha256": "f076798757c13e172d995f4f6b73d26b936b990f223c3b27b36b27d9299c429d",
+  "source": "prior_root",
+  "state": "sealed"
+ },
+ "03": {
+  "arm": "A3",
+  "node": "openml_breast_w",
+  "prior_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03",
+  "run_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w",
+  "seal_sha256": "18fd9a7835c0e64f8d4223aa85840efc0e6284414029d2f89ea63757feeac146",
+  "source": "prior_root",
+  "state": "sealed"
+ },
+ "04": {
+  "arm": "A5",
+  "node": "openml_breast_w",
+  "prior_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03",
+  "run_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/04-A5-openml_breast_w",
+  "seal_sha256": "5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519",
+  "source": "prior_root",
+  "state": "sealed"
+ },
+ "05": {
+  "arm": "A3",
+  "node": "openml_climate",
+  "prior_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03",
+  "run_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/05-A3-openml_climate",
+  "seal_sha256": "5153ea54ef50a058b0e5bd8928947afa7f7042bd913a859f1664a5ac38eabe26",
+  "source": "prior_root",
+  "state": "sealed"
+ },
+ "06": {
+  "arm": "A5",
+  "node": "openml_climate",
+  "prior_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03",
+  "run_root": "/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/06-A5-openml_climate",
+  "seal_sha256": "f83b111f7080b5e874d361eb8b15aefbc1bf03be82ddb61ce811140aae2d0c41",
+  "source": "prior_root",
+  "state": "sealed"
+ }
+}
