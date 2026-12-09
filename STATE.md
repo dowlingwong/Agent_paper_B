@@ -903,3 +903,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **22:30:** Audit seal-path fix ACCEPTED (eb85fff4) → merged; PLAN §10 9 Dec (c) R1-D3B-TERMINAL-AUDIT-B published (main b6a7e461); D8 OK; gate passes on published main. D.3b chunk 13 running. Step5: waiting for the author to chmod 600 the key file.
 
 **22:55:** chunk 13 A3/tabular_mlp 13/18 sealed campaigns, 257/257 worker runs succeeded (Compute 153). Stage-admission builder + handoff on audit B (local 2fd7bb2b) → routed to the audit reviewer. Step5: key file still 644 → waiting for author chmod 600.
+
+**23:30:** Stage-admission builder ACCEPTED WITH CONDITIONS C1–C6 @ 2fd7bb2b (review 956fdfa9) — conditions + 14-step order carded on the D.3b card. Builder merge to main deferred to the admission bundle (suite then). D.3b chunk 13 running; Step5 waiting for chmod 600.
