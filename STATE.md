@@ -825,3 +825,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **03:10:** author confirmed the Step5 branch is authorized ('用step5扫标签'); waiting for model/region/budget cap + author-set STEP_API_KEY. Card compute/20261209-01 (HOLD on paid requests). Independent review of the Step5 code/protocol to be routed (D.3b first).
 
 **03:40:** Step5 code review CHANGES REQUIRED @ 6c24484f (B1 4xx doesn't stop collection; M1 billed request can escape the ledger; M2 public summary leaks single-row values; M3 known Exp 1 coverage problem undeclared). Fixes carded on compute/20261209-01; no paid request until re-review + author parameters.
+
+**03:30:** D.3b attempt-03 CHUNK 01 PASS (A3/digits_mlp): 18/18 campaigns, **20/20 successful worker runs in every campaign** (360/360), 18 rule skips, 378 manager calls, 456,692 prompt / 50,027 completion tokens; wall 3,277 s; held 0.910 h; cumulative 1.526 h (incl. a01/a02); sealed fc41de33 (1,100 files). Chunk 02 A5/digits_mlp running since 02:18Z (proposer + sidecar ready). Step5 fixes (6252e706) → re-review routed.
