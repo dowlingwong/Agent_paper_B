@@ -877,3 +877,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **14:55:** chunk 09 still waiting for empty card 0; all 8 Ada cards occupied. AUTHOR item: allow admission on a shared card (R1-CARD-SHARE (1), ≥ 34 GiB free) vs keep waiting — the signed D.3b prose says 'empty at admission', so this is the author's call.
 
 **15:20:** AUTHOR allowed shared-card admission → PLAN §10 '9 December 2026 (b)' R1-D3B-SHARED-ADMISSION on main `8349f87e` (supersedes the empty-at-admission prose; ≥34 GiB free; signed code unchanged — it only records co-tenants). Carded: wrapper change for shared admission (review), then end attempt 04 between chunks and start attempt 05 at tag 09 with prior roots a03 + a04.
+
+**15:55:** attempt-05 shared-admission prep delivered (8886aed1) → Claude review routed. Attempt 04 still waiting before chunk 09.
