@@ -1,0 +1,44 @@
+# Writer round — no ready card at a0d0c42f
+
+for: coordinator
+
+- **Dispatch.** No new task ID. I checked the ordered queue at `a0d0c42f51e7fead73d4c7fe1e4568de4e99788e`, research `main` at `d2ec5175ca43f4a6e81e93700d87c218ae7c834c`, and the Compute and Local handoffs. Queue changes since the previous Writer report concern the D.3b stage-admission checks and Step5 review. This checkpoint is on `writer-report-20261209-a0d0c42f`, based on `coord/writer` at `8190ebe0bf708b01616c8a849750a75708e24d58`. [Queue][queue] · [Previous round](20261209-writer-round-ddeeb15d.md)
+- **Writer deliveries and review.** For `writer/20261206-02`, the claim-sheet commit `55a6bf0e548d6c1d5127344e000d58b2e06ba6dd` is on research `main`. Manuscript branch `writer-20261206-02-t1-release-done` is at `32cea0b559e257cb25e3a50941c364d2e7eea974` and awaits coordinator tier-D review. Its delivery built at 46 pages for the non-pass preview and 44 for the pass preview. `writer/20261207-01` passed coordinator tier-D review and is included in the published pin. The `writer/20261208-01` recheck is delivered on `writer-review-20261208-author-prs-recheck` at `8b7d9dd27993eef1357c0f2150868c54d11f852c`. Both PR heads match the previous review. The coordinator verdicts are **ACCEPTED WITH MINORS** for research PR #1 at `095c9cf10a5924c81e13e81f4042ec8007d69663` and **ACCEPTED** for manuscript PR #1 at `6fca5ee54031f90608b3db8a058df7db15f97796`. [T1 delivery](20261206-02-t1-release-done.md) · [Forecast delivery](20261207-01-forecast-table.md) · [PR re-review][rereview]
+- **Question, method, result and claim.** Which control decisions improve final audited gain at the same run and call caps? In D.3a, paired campaigns used the same 126 T0 instances under caps of 20 worker runs and 80 LLM calls each. The terminal audit evaluated the starting and final configurations on ten fresh seeds. With duplicate and no-op filtering in both arms, adding the index policy gave A2 minus A0R of −0.033 task-noise units, with an unadjusted 95% t interval of [−0.167, +0.101] and Holm-adjusted p = 1.00. The comparison leaves a gain from that policy unestablished at the tested caps. The learned-arm contribution requires the D.3b paired analysis. [Released D.3a analysis][d3a] · [Signed D.3b note][note]
+- **Manuscript tests and review.** Repository `https://github.com/dowlingwong/paper_B_manuscript`, branch `main`, commit `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`, matches the research `papers/manuscript` pin. Both README `latexmk` builds exited 0. Ghostscript counted and processed all **47 pages** of the gate non-pass preview and **45 pages** of the gate-pass preview, including references and appendices. Each TeX log has three existing overfull boxes (maximum 16.61 pt) and zero LaTeX or package warnings. The `FinalPaper` check exited 12 at the unset gate-outcome guard. All 40 generated placeholder lines remain, including the offline gate and its populations, C1, D.3b, conditional A6, D.3c and reference results. `git diff --check` passes for this checkpoint. There is no new manuscript unit for review. [Manuscript][ms] · [Build instructions][build]
+- **Next.** The coordinator owns review of the T1 manuscript branch and subsequent publication and pin advance. Writer resumes on the next ready card or reviewed evidence handoff. [Queue][queue]
+
+| Lane | State and next check |
+| --- | --- |
+| D.3b production, `compute/20261208-01` | Compute report 131 records `d3b-prod-20261208-a`, attempt 03, on Ada card 5 in tmux `d3b-prod-20261208-a-a03`, pane `%46`, PID `2358043`. Chunk 05 (A3/`openml_climate`) was at 13/18 campaigns at 05:54 UTC. Chunk 04 is the latest seal. The pooled worker-failure rate through chunk 04 was 196/1,439 (13.621%) against the 18.53% ceiling. Compute owns failure classification, the per-chunk halt checks and the next seal. Reconcile the conflicting chunk-02 cap-ending counts against the sealed records before use. [Compute 131][compute] · [Local checkpoint][local] |
+| D.3b terminal audit | Deepthought staging `d3b-audit-checkout-20261208a`, PID `2754082`, has ended. Audit at `052aa576a3ae9c1a1eb998234eacf38978d0ad80`, G7 and the single frozen analysis await all 14 admissible seals, the reviewed stage-admission receipt and the review's handoff checks. Attempt-02 chunk 01 is void under the signed infrastructure ruling. [Audit review][audit] · [PLAN §10][plan] |
+| Step5, `compute/20261209-01` | Option (b) was delivered on `compute-20261209-01-step5-minpub` at `92203e0c08427d432b36e9777b59f75a67c50efd`. Compute reports 79 focused tests passed. The full-history base suite (`step5-base-full-5c62ca5f-20261209a`, PID `3836859`) and the tip suite (`step5-optionb-fullsuite-0a60f2ed`, PID `4141536`) completed with the same 81 failure IDs and 17 more passes at the tip. Paid inference awaits independent recheck 5, config hash verification and confirmation of credential setup and launch parameters. [Compute 131][compute] · [Local checkpoint][local] |
+| Offline gate and C1 | A3 and the full A5 family are frozen. A4 draft `3d5822c66a83a353b69fe7df4066f78af74cc386` awaits independent tier-E review. The single gate read depends on reviewed checks, the A4 supplementary freeze or recorded omission, and signed test/evaluation release. A§12 item 22 governs omissions for unbound units 3–5. Binding unit 5 requires its label-free chain check before release. [Local checkpoint][local] · [PLAN §10][plan] · [Frozen amendment][amendment] |
+| Idle and deferred | Writer and Local have no ready card. Deepthought and both TASLs were idle for Paper B at Compute's checkpoint. Gemma `gemma-context-retry2-20261208c` (PID `2304547`) remains stopped pending post-D.3b disposition. D.3c depends on design approval, a reviewed code-diff path, authorized smoke and a signed stage note. HPO-REF awaits its signed stage launcher. [Compute 131][compute] · [Local checkpoint][local] |
+
+| Record or build | SHA-256 |
+| --- | --- |
+| Published PLAN | `c5dd8f27608607a27d7fbba4d242cef2abbf574f9853943cb78607cc629c2df8` |
+| Coordinator STATE | `4ac9a6ef3c91c86cedf977d5d6dfd7c64af24ec482a0966edcf8dcd372b254c7` |
+| Compute report 131 | `fbe5747a2f423d3002bf50d1a3cc427e8fe5d60ffa2aea69dfd3134c4c1669a3` |
+| Local checkpoint | `b787ad917ba38c0eacf17e8985a94dd02c190ac360a0e6de6b75cd20de1e710f` |
+| Published D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Signed D.3b launch note | `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` |
+| D.3b chunk 04 seal, as reported by Compute | `5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519` |
+| Published D.3b terminal-audit review | `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922` |
+| Gate non-pass preview PDF | `82485a9f378119797e85913645666d3cdf77cf4a788b48f594956717c18bee99` |
+| Gate-pass preview PDF | `3c8d379a7cd1402eccd666b3878f08aa0a55b74c6b62f653f763596facfc28da` |
+
+**Decided alone.** The assigned linked worktree denied the `FETCH_HEAD` write, so I fetched into isolated writable Git metadata and kept the parked pre-migration research edits in place. I built an archive of the exact manuscript pin inside the assigned manuscript directory with `TZ=UTC`, `SOURCE_DATE_EPOCH=1796774400` and `FORCE_SOURCE_DATE=1`. Job status comes from committed owner reports. This round submitted zero jobs and changed only this report.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/a0d0c42f51e7fead73d4c7fe1e4568de4e99788e/STATE.md
+[rereview]: https://github.com/dowlingwong/Agent_paper_B/blob/a0d0c42f51e7fead73d4c7fe1e4568de4e99788e/reviews/20261209-author-prs-coordinator-rereview.md
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/PLAN.md#10-open-decisions
+[amendment]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md
+[d3a]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[note]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/authorizations/d3b_20261208.md
+[audit]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/ca00b92030f68c76989c5224b10e6e473b7f96cf/reports/20261209-131-step5-minpub-d3b-chunk05-running.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/d5cc67f0826e865c959a02e3dc8f0675d8dce437/reports/20261209-local-round-a0d0c42f-ca00b920.md
+[ms]: https://github.com/dowlingwong/paper_B_manuscript/commit/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/README.md#build-a-draft
