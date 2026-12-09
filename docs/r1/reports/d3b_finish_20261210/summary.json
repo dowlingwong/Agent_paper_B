@@ -1,0 +1,96 @@
+{
+  "task": "compute/20261208-01",
+  "stage": "D.3b terminal-audit finish, C6 steps 10-14",
+  "result": "PROCESS PASS",
+  "base_sha": "b6a7e4613e9262f294cac0a39e0d490e1f6ab520",
+  "deliverable_branch": "compute-20261210-d3b-finish",
+  "parent_branch_tip": "e8442778705bbfb1097a309280921df410cb3b15",
+  "run_id": "d3b-prod-20261208-a",
+  "signed_note_sha256": "3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4",
+  "audit_commit": "eb85fff43947efcdb124ac4a19e2b30a8b761ec7",
+  "audit_review_sha256": "f80c066df2f6721389b12ed1a4f705ec46f9ac66fb420decfb40ab02dac47bad",
+  "audit_seal_sha256": "d99f0ceebf1cb5286bfdc39220bf112ad5c3ae36359f75a90f3df4a62fb5d780",
+  "staging_seal_sha256": "2d86db53f869d9479d31f04563b5b3bf0d342a226ec583a78080235344cdd04d",
+  "admission_sha256": "7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30",
+  "final_out": "/work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a",
+  "m2": {
+    "selected_utc": "2026-12-09T22:38:31Z",
+    "record_sha256": "7469ab83d6761f5d8df2a41f9e0047753a02080208837077287e34e1201210ac",
+    "prior_final_out_dirs": 0,
+    "prior_analysis_started": 0,
+    "prior_finish_logs": 0
+  },
+  "m3": {
+    "d3a_family_equal": true,
+    "d3a_contrasts": 8,
+    "d3b_status": "not_run",
+    "d3b_reason": "not_started",
+    "output_sha256": "696477745e06e295304d75e7d3757f041b2bb99a12f4c3f3dc9540ecf4ffec9c"
+  },
+  "finish": {
+    "invocations": 1,
+    "exit": 0,
+    "start_utc": "2026-12-09T22:38:48Z",
+    "seal_utc": "2026-12-09T22:39:14Z",
+    "seal_sha256": "14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1",
+    "seal_entries": 6,
+    "seal_verify": "6/6 OK",
+    "stop_json": false,
+    "complete": {"campaigns": 252, "run_id": "d3b-prod-20261208-a", "status": "complete"},
+    "outputs": {
+      "COMPLETE.json": "c9c35c41a3b5acf5bec7cda94402cc0c74eab557c6266add99bbc99ac3cd088c",
+      "analysis_started.json": "b42015feffcbbdecd4c738820fddcb2cd36e5652d9fc87aa1b93f4437f6430ac",
+      "analysis.json": "91d50b8c12187b29ef195d8e5567251ba4f3bf8e598ecf1a5511968028018989",
+      "results.json": "a6e8839709e4da18a690e85dc5f5fa2ddcf391832f819d549ac0f112bd104be0",
+      "r1_d3_outcome_v2.json": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5",
+      "signed_d3b_note.md": "3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4"
+    },
+    "results_shape": {
+      "arm_rows": 4,
+      "arm_row_arms": ["A0", "A2", "A3", "A5"],
+      "paired_gain_intervals": 5,
+      "interval_contrasts": ["A3 - A2", "A5 - A2", "A3 - A0", "A5 - A0", "A5 - A3"]
+    },
+    "values_read_or_committed": false
+  },
+  "m4": {
+    "instances": 126,
+    "campaign_snapshots": 252,
+    "comparisons": 1260,
+    "metric_identical": 1260,
+    "metric_mismatched": 0,
+    "run_sha256_identical": 0,
+    "run_sha256_differing": 1260,
+    "missing": 0,
+    "max_abs_metric_difference": 0.0,
+    "verdict": "METRICS_IDENTICAL",
+    "result_sha256": "eb852478994c856b0e3c5962fbd02edeb1d573bfb705206b50404a070e95848a",
+    "note": "run_sha256 hashes the whole worker result row, not the metric; the m4 condition is metric equality."
+  },
+  "k2_supplement": {
+    "source": "docs/r1/reports/d3b_finish_20261210/k2_supplement.py",
+    "source_sha256": "d6ac6013a0a3e26043e317989f93203292622626e63e0e1b14ad932a3e4e9543",
+    "output_sha256": "dfe37687892eb6b7f9bb840a1792f4db213ed2567d57ba26bccef5bfc24dbb72",
+    "bytes_identical_to_accepted_supplement": true,
+    "lines": 44,
+    "invalid_config_not_in_allowed_values": 511,
+    "invalid_config_outside_allowed_range": 156,
+    "runtime_error_parsererror": 6,
+    "python_traceback_frames": 0
+  },
+  "tests": [
+    "S3 read-only checks PASS twice (before m2/m3 and before finish)",
+    "m3 exact D.3a-family equality (8 contrasts), D3b not_run",
+    "finish exit 0, seal 6/6 verify, COMPLETE 252 campaigns, no STOP",
+    "m4 1260/1260 start-config metrics identical, 0 missing",
+    "K2 supplement source reproduces the accepted output byte-for-byte"
+  ],
+  "review_verdict": "PENDING independent review of finish seal and outputs",
+  "next": [
+    "coordinator routes independent review of the finish seal and output hashes",
+    "after ACCEPTED the coordinator may relay the frozen analysis result",
+    "Step5 infer remains blocked on the author's relay-billing confirmation"
+  ],
+  "idle": ["deepthought", "Ada card lane (other users only)", "TASL-2", "TASL-7"],
+  "htcondor_jobs": 0
+}

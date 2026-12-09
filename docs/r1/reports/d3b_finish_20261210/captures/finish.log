@@ -1,0 +1,34 @@
+FINISH_START 2026-12-09T22:38:48Z
+FINAL_OUT=/work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a
+M2_SHA256 7469ab83d6761f5d8df2a41f9e0047753a02080208837077287e34e1201210ac
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch              main       -> FETCH_HEAD
+S3_PRE_FINISH_PASS 2026-12-09T22:38:55Z
+{"out": "/work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a", "sha256sums": "14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1"}
+FINISH_EXIT=0
+COMPLETE.json: OK
+analysis.json: OK
+analysis_started.json: OK
+r1_d3_outcome_v2.json: OK
+results.json: OK
+signed_d3b_note.md: OK
+FINISH_SEAL_VERIFY_PASS
+FINISH_SHA256SUMS 14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1 entries 6
+c9c35c41a3b5acf5bec7cda94402cc0c74eab557c6266add99bbc99ac3cd088c  /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/COMPLETE.json
+sha256sum: /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/PREFLIGHT.json: No such file or directory
+b42015feffcbbdecd4c738820fddcb2cd36e5652d9fc87aa1b93f4437f6430ac  /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/analysis_started.json
+91d50b8c12187b29ef195d8e5567251ba4f3bf8e598ecf1a5511968028018989  /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/analysis.json
+a6e8839709e4da18a690e85dc5f5fa2ddcf391832f819d549ac0f112bd104be0  /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/results.json
+81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5  /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/r1_d3_outcome_v2.json
+3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4  /work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a/signed_d3b_note.md
+total 18
+drwxr-xr-x  2 dwong cms      9 Dec  9 23:39 .
+drwxr-xr-x 10 dwong cms     14 Dec  9 23:39 ..
+-rw-r--r--  1 dwong cms  69747 Dec  9 23:39 analysis.json
+-rw-r--r--  1 dwong cms    580 Dec  9 23:39 analysis_started.json
+-rw-r--r--  1 dwong cms     82 Dec  9 23:39 COMPLETE.json
+-rw-r--r--  1 dwong cms 345821 Dec  9 23:39 r1_d3_outcome_v2.json
+-rw-r--r--  1 dwong cms   9758 Dec  9 23:39 results.json
+-rw-r--r--  1 dwong cms    500 Dec  9 23:39 SHA256SUMS
+-rw-r--r--  1 dwong cms  16520 Dec  9 23:39 signed_d3b_note.md
+FINISH_PASS 2026-12-09T22:39:14Z

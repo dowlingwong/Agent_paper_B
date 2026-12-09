@@ -1,0 +1,6 @@
+keys ['aggregation', 'arm_rows', 'paired_gain_intervals']
+aggregation Count and service columns sum 126 paired campaigns per arm. Gain is a mean in sigma_node units. Intervals are frozen paired contrasts.
+arm_rows 4
+paired_gain_intervals 5
+arm_row_arms ['A0', 'A2', 'A3', 'A5']
+interval_contrasts ['A3 - A2', 'A5 - A2', 'A3 - A0', 'A5 - A0', 'A5 - A3']

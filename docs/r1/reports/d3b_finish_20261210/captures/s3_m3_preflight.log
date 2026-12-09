@@ -1,0 +1,11 @@
+PREFLIGHT_START 2026-12-09T22:37:42Z
+FINAL_OUT=/work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch              main       -> FETCH_HEAD
+S3_PASS 2026-12-09T22:37:48Z
+M3_D3A_FAMILY_EQUAL True
+M3_D3A_CONTRASTS 8
+M3_STATUS analysed not_run not_started
+M3_PASS 2026-12-09T22:38:14Z
+696477745e06e295304d75e7d3757f041b2bb99a12f4c3f3dc9540ecf4ffec9c  /work/dwong/d3b_audit_20261210/preflight-m3-20261210a/d3a_only.json
+PREFLIGHT_PASS 2026-12-09T22:38:14Z

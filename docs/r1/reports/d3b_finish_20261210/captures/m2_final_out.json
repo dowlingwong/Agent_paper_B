@@ -1,0 +1,15 @@
+{
+ "admission_sha256": "7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30",
+ "audit_sha256": "d99f0ceebf1cb5286bfdc39220bf112ad5c3ae36359f75a90f3df4a62fb5d780",
+ "final_out": "/work/dwong/d3b_audit_20261210/final-out-d3b-prod-20261208-a",
+ "journal_key": "d3b-finish-20261210a",
+ "m3_receipt_sha256": "696477745e06e295304d75e7d3757f041b2bb99a12f4c3f3dc9540ecf4ffec9c",
+ "prior_analysis_started": [],
+ "prior_final_out_dirs": [],
+ "prior_finish_attempts": [],
+ "run_id": "d3b-prod-20261208-a",
+ "selected_by": "compute/20261208-01",
+ "selected_utc": "2026-12-09T22:38:31Z",
+ "staged": "/work/dwong/d3b_audit_20261210/staged-d3b-audit-20261210-a",
+ "unused_at_selection": true
+}
