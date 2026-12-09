@@ -819,3 +819,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:25:** coordinator re-review of the author PRs recorded at `reviews/20261209-author-prs-coordinator-rereview.md` on coord/coordinator: Agent_paper_B #1 @ 095c9cf1 ACCEPTED WITH MINORS (D.3b status refresh — HOLD, chunk 01 invalid, classification pending; conditional unit 5 wording per A§12 item 22); manuscript #1 @ 6fca5ee5 ACCEPTED. Both PRs left open.
 
 **02:45:** AUTHOR classified attempt-02 chunk 01 as §3.1 → PLAN §10 '9 December 2026 (a)' R1-D3B-CHUNK01-INFRA on main `d2ec5175c` (D8 OK). Compute authorized to launch attempt 03 from chunk 01 (reviewed wrapper d5120c4e; per-chunk worker-success halt rule).
+
+**03:00:** D.3b ATTEMPT 03 RUNNING on Ada card 5 from chunk 01 (preflight PASS on ee80538c / main d2ec5175; wrapper d5120c4e; retry ledgers installed; sealed a01/a02 roots read-only). Unknown-origin branch `exp/step5-dev-blind-20261209` (commits as 'Paper B Compute', 02:17; 'Step5 blinded dev test', paid STEP API, offline prep only, 0 paid requests, waits for author model/region/budget) — not from a coordinator card; not merged; asked the author whether it is theirs.
