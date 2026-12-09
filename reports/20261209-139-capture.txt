@@ -1,0 +1,86 @@
+# capture 20261209-139 (read-only; counts/timestamps only; no outcome values)
+# taken 2026-12-09T10:23:39Z from the worker shell
+
+## host: ada (ucrtasl) time
+Wed Dec  9 10:23:56 AM UTC 2026
+
+## tmux sessions
+d3b-prod-20261208-a-a04: 1 windows (created Wed Dec  9 01:22:50 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+
+## attempt-04 launch-env-names.txt
+session=d3b-prod-20261208-a-a04
+gpu_index=0
+gpu_uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+card_mode=auto
+card_wait_seconds=60
+run_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04
+attempt=a04
+start_tag=08
+prior_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03
+prior_held=7.368906
+wrapper=/data1/zli538/paperb_d3b_attempt04_prep_20261209/scripts/run_d3b_prod_20261208a.sh
+wrapper_sha256=f683133323e208363bb3aac635c09ba156a23edc6ab7099f9b6484205bbbb3ff
+generated_env=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04/supervisor_env.sh
+generated_env_sha256=fb2776b9c205fc7af56cb2cec83931024668458bb49a2aa0de5907a04c19b943
+env_names=PATH HOME USER LOGNAME SHELL LANG TMPDIR XDG_RUNTIME_DIR HF_HOME HF_HUB_OFFLINE TRANSFORMERS_OFFLINE PYTHONDONTWRITEBYTECODE CUDA_VISIBLE_DEVICES TORCH_HOME D3B_RUN_ROOT D3B_ATTEMPT D3B_START_TAG D3B_SESSION D3B_CARD_WAIT_SECONDS D3B_PRIOR_ROOT D3B_PRIOR_HELD
+env_not_passed=HF_HUB_CACHE HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE PYTORCH_CUDA_ALLOC_CONF FLA_CACHE_MODE FLA_CONFIG_DIR CUBLAS_WORKSPACE_CONFIG TRITON_CACHE_DIR CUDA_HOME NVIDIA_VISIBLE_DEVICES
+
+## attempt-04 driver.log (verbatim)
+2026-12-09T09:22:50Z preflight_start host=ucrtasl user=zli538 job_pid=1278561 gpu_env=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+2026-12-09T09:22:51Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=c153e904c4af51d62a321a460ac2c1302f5a99ba
+2026-12-09T09:22:51Z authority_files_pass
+2026-12-09T09:22:54Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T09:22:57Z authority_preflight_pass
+2026-12-09T09:22:57Z verify_namespaces_pass
+2026-12-09T09:23:02Z frozen_analysis_suite_pass
+2026-12-09T09:23:02Z run_start run_id=d3b-prod-20261208-a gpu_uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+2026-12-09T09:23:02Z resume_provenance prior_root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03 prior_held=7.368906 start_tag=08
+2026-12-09T09:23:02Z chunk_skip_sealed tag=01 arm=A3 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/01-A3-digits_mlp seal=fc41de337567998f44463985243ea2d551666067f42eaa9f2db387152f8647b7
+2026-12-09T09:23:02Z chunk_skip_sealed tag=02 arm=A5 node=digits_mlp source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/02-A5-digits_mlp seal=f076798757c13e172d995f4f6b73d26b936b990f223c3b27b36b27d9299c429d
+2026-12-09T09:23:02Z chunk_skip_sealed tag=03 arm=A3 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/03-A3-openml_breast_w seal=18fd9a7835c0e64f8d4223aa85840efc0e6284414029d2f89ea63757feeac146
+2026-12-09T09:23:02Z chunk_skip_sealed tag=04 arm=A5 node=openml_breast_w source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/04-A5-openml_breast_w seal=5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519
+2026-12-09T09:23:02Z chunk_skip_sealed tag=05 arm=A3 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/05-A3-openml_climate seal=5153ea54ef50a058b0e5bd8928947afa7f7042bd913a859f1664a5ac38eabe26
+2026-12-09T09:23:03Z chunk_skip_sealed tag=06 arm=A5 node=openml_climate source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/06-A5-openml_climate seal=f83b111f7080b5e874d361eb8b15aefbc1bf03be82ddb61ce811140aae2d0c41
+2026-12-09T09:23:03Z chunk_skip_sealed tag=07 arm=A3 node=openml_credit_approval source=prior_root root=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03/chunks/07-A3-openml_credit_approval seal=febd39fb0258dbb1173d3f7bf74722c83936c7b57ecd9e5c2bfc1ed4e2ec5e20
+2026-12-09T09:23:04Z card_admitted index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be lease=/data1/zli538/r1_locks/gpu0.lock
+2026-12-09T09:23:04Z chunk_start tag=08 arm=A5 node=openml_credit_approval card=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+2026-12-09T09:23:09Z proposer_ready tag=08 pid=1280368
+2026-12-09T09:23:32Z sidecar_ready tag=08 pid=1284848 digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+
+## chunk 08 campaign seal state (complete count only)
+campaign_dirs=14 complete=13
+no_seal_yet
+
+## leased card 0 vs our pids (nvidia-smi query-compute-apps)
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1280368, 21684 MiB
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1284848, 9360 MiB
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1404791, 3256 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 1021068, 3254 MiB
+--
+    PID    PPID USER         ELAPSED CMD
+1278561 1920140 zli538      01:01:28 bash /data1/zli538/paperb_d3b_attempt04_prep_20261209/scripts/run_d3b_pro
+1280368 1278561 zli538      01:01:14 /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m
+1284848 1278561 zli538      01:01:09 /data1/zli538/paperb_p4_20261127/venv/bin/python -B -m r1.c3.d3.learned -
+
+## Card 0 memory
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 34330 MiB, 49140 MiB, 100 %
+
+## co-tenant identity (user/process/memory only)
+    PID    PPID USER         ELAPSED CMD
+1404791 1404780 jzhan744       47:03 /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python -u dev/run_bake.py 
+
+## deepthought
+ 11:24:15 up 112 days,  4:43,  1 user,  load average: 0.96, 0.96, 1.01
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+052aa576a3ae9c1a1eb998234eacf38978d0ad80
+
+## TASL-2 / TASL-7
+TASL-2
+load average: 0.25, 0.28, 0.24
+353 MiB, 0 %
+TASL-7
+load average: 0.20, 0.20, 0.11
+48 MiB, 0 %
