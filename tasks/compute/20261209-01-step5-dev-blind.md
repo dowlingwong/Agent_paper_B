@@ -113,3 +113,18 @@ Author: "STEP_API_KEY建好了, 在/home/dwong下面，model name是step-5， ur
    `smoke --allow-paid`. Report the smoke receipt (status, returned model ID, usage, computed cost) — **then HOLD**. The author compares the
    relay's billed amount with the receipt (§9 dashboard check; the cap assumes StepFun list prices). `infer` only after the coordinator
    posts the author's confirmation.
+
+## Key location given by the author (9 Dec 19:10) — load into the run shell only
+The author showed the key file at `/home/dwong/STEP_API_KEY` on deepthought (in reply to the coordinator's request for the file and
+permission to load it). Rules: never display, print, log, copy, grep-with-output, or commit its contents; never put it in a receipt,
+report, tmux scrollback or command line argument. Report only `stat -c '%a %U' /home/dwong/STEP_API_KEY` (mode/owner) — if mode is wider
+than 600, report it (the author will chmod). Load it into the environment of the Step5 run shell only, without echo, e.g.:
+```
+if grep -q '^STEP_API_KEY=' /home/dwong/STEP_API_KEY; then set -a; . /home/dwong/STEP_API_KEY; set +a
+else STEP_API_KEY="$(tr -d '\r\n' < /home/dwong/STEP_API_KEY)"; export STEP_API_KEY; fi
+python3 -c 'import os; print(bool(os.environ.get("STEP_API_KEY")))'
+```
+(run with `set +x`; no history if interactive). Then, with PYTHONPATH = the clean 7d77b4de checkout and the relay config `c52a8902…`, run
+**smoke only** (`smoke --config <relay config> --out <fresh>/step5-smoke-1.json --allow-paid`) and report the receipt: status, returned model
+ID, usage tokens, computed cost (no key, no prompt/response text). **Then HOLD** for the author's billing check; `infer` only after the
+coordinator posts it.
