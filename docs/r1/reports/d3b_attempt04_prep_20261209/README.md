@@ -53,7 +53,9 @@ Diffs: `captures/wrapper.diff`, `captures/start_supervisor.diff`.
    hash `738a830c970e5528aad651329bcec2a3794db419829a743789367acd3095d902`, and `a04` as
    current. The wrapper installs it for tag 08 through the reviewed
    `make_launch.py --retry-ledger` path; the signed campaign code re-validates it with
-   `check_retry_ledger`.
+   `check_retry_ledger`. The exact generation command and the sealed-file hashes are in
+   `captures/ledger-provenance.txt`; the reviewed launcher's stdout is in
+   `captures/make-launch.stdout.txt` (`attempts: 2, installed: true`, rc 0).
    **Seal quirk (pre-existing, disclosed).** `seal_dir "$RUN"` writes the `sealed …` status line
    to `driver.log` *after* computing the root `SHA256SUMS`; the root manifest entry for
    `driver.log` is `bfd6ec20…` (the file before that line) and the current file is `738a830c…`.
@@ -92,8 +94,9 @@ exits before the first live chunk.
 | `captures/valid-resume/` | `start_supervisor.sh --prepare-only any any … a04 08` selected card 1 (`GPU-aa340032…`), passed the full preflight (code pin `ee80538c`, authority, 40/203 rehash, namespaces, frozen analysis suite), verified chunks 01–07 against the allowlist, and exited before tag 08. `chunk_roots.json` has 7 entries with `source: prior_root` and the exact seals. |
 | `captures/void-a02-resume/` | The **void** attempt-02 root is rejected at tag 01: `STOP 84`, seal `6d0d6a16…` differs from accepted `fc41de33…`. This is the W1 gap closed with real bytes. |
 | `captures/missing-entry-resume/` | An allowlist with tag 07 removed is rejected at tag 07: `STOP 84`, "no accepted-seal allowlist entry". |
-| `captures/wait-all-busy*` | With a test-only `nvidia-smi` stub (`captures/stub-nvidia-smi.sh`) reporting all eight cards occupied, the launcher logged six `no_empty_card` checks at 1 s intervals and never STOPped; the test harness alone ended it (`timeout`, rc 124). |
-| `captures/make-launch-a04-tag08.json` | The reviewed `make_launch.py` accepted `ledgers/retry-ledger-08.json` for tag 08 with `attempts: 2, installed: true`. |
+| `captures/wait-all-busy*` | With a test-only `nvidia-smi` stub (`captures/stub-nvidia-smi.sh`) reporting all eight cards occupied, the launcher logged six `no_empty_card` checks at 1 s intervals and never STOPped; the test harness alone ended it (`timeout`, rc 124, recorded in `wait-all-busy.rc`). |
+| `captures/make-launch-a04-tag08.json`, `captures/make-launch.stdout.txt` | The reviewed `make_launch.py` accepted `ledgers/retry-ledger-08.json` for tag 08 with `attempts: 2, installed: true` (rc 0). |
+| `captures/ledger-provenance.txt` | Exact tag-08 ledger command and the sealed a03 `driver.log`/manifest hashes. |
 | `captures/syntax.txt`, `captures/hashes.txt` | `bash -n` clean; base/modified hashes. |
 
 The valid-run wrapper was `294f0e7be185a3f050b6400b4b17511a50da0c54b40dab457b9bc6289e9767dd`
@@ -122,7 +125,9 @@ campaign, and the 45-hour reporting threshold remains in force from the sealed p
 ## Safety and disclosure
 
 - No production chunk, campaign, GPU lease, paid request or label read in this preparation.
-  The dry-run preflight is label-free; the skip-only path never enters a chunk.
+  The dry-run preflight is label-free; the skip-only path never enters a chunk. The reviewed
+  preflight does take the **CPU** lease (`cpus-64-79.lock`, fd 8) for its short run; no GPU
+  lease is taken.
 - The test-only `nvidia-smi` stub was used only with `PATH` overridden in the dry run; it is not
   installed anywhere used by production.
 - No key, token, credential, metric or outcome value is in this branch.
@@ -131,5 +136,34 @@ campaign, and the 45-hour reporting threshold remains in force from the sealed p
 
 ## Review verdict
 
-**PENDING** — independent review requested on this branch. The coordinator routes the
-authoritative review; this record does not self-accept.
+**INDEPENDENT PRE-REVIEW: ACCEPTED WITH MINORS** (`attempt04-reviewer`, anchor
+`0e0f75077`; not the authoritative coordinator review). Script bytes are unchanged from that
+anchor (`294f0e7b…`, `f8f73281…`); this revision only adds evidence and documentation. No
+blocking or major finding. The coordinator routes the authoritative review; this record does not
+self-accept.
+
+Minor findings and dispositions:
+
+1. **a03 root-seal/`driver.log` convention** — disclosed above; the accepted a02 ledger used the
+   same convention. Accepted for this prep; the terminal audit must use it consistently.
+2. **Ledger provenance not reproducible from the branch** — fixed: exact command and hashes in
+   `captures/ledger-provenance.txt`.
+3. **Wrapper `card_wait`/`flock` path not live-exercised** — code-inspected and accepted as an
+   evidence gap for this prep; the launcher wait path is exercised. A short live-card probe can
+   be carded before production if the coordinator wants it.
+4. **Auto selection does not check the GPU model name** — the host inventory is eight RTX 6000
+   Ada cards; accepted for this prep, and a name check can be added before a host with a mixed
+   inventory.
+5. **Pinned launcher mode still STOPs on a busy card** — intended fail-closed behavior; the
+   production command uses `any any`.
+6. **`SKIP_ONLY_DONE` not in the fresh-root guards** — the hook is default-off and not in the
+   `env -i` allowlist, so it cannot fire through the reviewed launcher; a guard can be added in a
+   follow-up.
+7. **Prior `usage.json` check skipped if absent** — for attempt 03 the file exists and the dry run
+   checked `7.368906`; fail-closed tightening deferred.
+8. **`prior_root` recorded for `current_root` entries** — not exercised on this path (all skipped
+   chunks are `prior_root`); cosmetic.
+9. **Wrong-shape allowlist maps to rc 4 not 5** — both are `STOP 84`; safe.
+10. **Two README claims lacked captured stdout** — fixed: `wait-all-busy.rc` and
+    `make-launch.stdout.txt`.
+11. **Dry-run preflight takes the CPU lease** — disclosed above.
