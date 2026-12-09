@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import hashlib
+from itertools import combinations
 import http.client
 import json
 import math
@@ -997,12 +998,14 @@ def _decision_comparison(left_name: str, right_name: str, left: dict, right: dic
         both_run = bool(run.all())
         run_flip = bool(run[0] != run[1])
         keep_flip = bool(both_run and keep[0] != keep[1])
+        both_actual_keep = bool(run[0] and keep[0]) and bool(run[1] and keep[1])
         counts.update({"paired_rows": 1, "both_run": both_run, "run_flips": run_flip,
                        "keep_flips_given_both_run": keep_flip,
                        "left_runs": int(run[0]), "right_runs": int(run[1]),
                        "left_skips": int(not run[0]), "right_skips": int(not run[1]),
                        "left_actual_keeps": int(run[0] and keep[0]),
                        "right_actual_keeps": int(run[1] and keep[1]),
+                       "both_actual_keeps": int(both_actual_keep),
                        "left_actual_discards": int(run[0] and not keep[0]),
                        "right_actual_discards": int(run[1] and not keep[1]),
                        "partial_label_rows": int(k_label < 5)})
@@ -1023,6 +1026,9 @@ def _decision_comparison(left_name: str, right_name: str, left: dict, right: dic
         raise ValueError(f"no valid paired decision rows for {left_name} vs {right_name}")
     task, pooled, equal = pilot._estimate(values, draws, np.random.default_rng(BOOTSTRAP_SEED))
     ordered = sorted(rows_private, key=lambda row: row["net_utility"])
+    xor_keep_rows = sum(bool(row["left_run"] and row["left_keep"])
+                        != bool(row["right_run"] and row["right_keep"])
+                        for row in rows_private)
     def utility_bin(value):
         if value <= -1.0:
             return "<= -1"
@@ -1044,6 +1050,7 @@ def _decision_comparison(left_name: str, right_name: str, left: dict, right: dic
         "tasks_in_estimate": sorted(values), "columns": ["net_runs", "retained_gain", "net_utility"],
         "counts": dict(counts), "run_table": dict(run_table),
         "keep_table_given_both_run": dict(keep_table),
+        "xor_keep_rows": xor_keep_rows,
         "totals_by_direction": {name: dict(directions[name]) for name in directions},
         "by_task": task, "pooled": pooled, "equal_task": equal,
         "single_start_tasks": [node for node, groups in values.items() if len(groups) == 1],
@@ -1145,33 +1152,58 @@ def _public_task(task: dict, *, suppress: bool = False) -> dict:
     return public
 
 
-def _public_directions(directions: dict, *, suppress: bool = False) -> dict:
-    public = {}
-    for name, value in directions.items():
-        rows = int(value.get("rows", 0))
-        cell = {"rows": rows}
-        if suppress or rows < MIN_CELL_ROWS:
-            cell["suppressed"] = True
-        else:
-            cell |= {"suppressed": False,
-                     "candidate_gain": value["candidate_gain"],
-                     "net_runs": value["net_runs"],
-                     "retained_gain": value["retained_gain"],
-                     "net_utility": value["net_utility"]}
-        public[name] = cell
-    return public
+def _decision_support(decisions: dict) -> int:
+    """Rows where exactly one arm actually keeps.
+
+    ``net_utility`` and ``retained_gain`` are structurally zero on all other
+    rows, so this xor-actual-keep count is the effective support of the pooled
+    decision value.  It is read from the private score, never published as a
+    row-level quantity.
+    """
+    if "xor_keep_rows" in decisions:
+        return int(decisions["xor_keep_rows"])
+    counts = decisions.get("counts") or {}
+    if "both_actual_keeps" in counts:
+        return (int(counts.get("left_actual_keeps", 0))
+                + int(counts.get("right_actual_keeps", 0))
+                - 2 * int(counts["both_actual_keeps"]))
+    return sum(bool(row.get("left_run") and row.get("left_keep"))
+               != bool(row.get("right_run") and row.get("right_keep"))
+               for row in decisions.get("rows_private") or [])
 
 
-def _public_case(case: dict, directions: dict) -> dict:
-    if not case:
-        return {}
-    cell = directions.get(case.get("direction"), {})
-    if cell.get("suppressed") or int(cell.get("rows", 0)) < MIN_CELL_ROWS:
-        return {"suppressed": True}
-    # The protocol allows only an anonymous coarse bin for the largest
-    # positive/negative case.  Publishing the exact task, direction, net runs,
-    # retained gain or utility would expose a single row's label-derived value.
-    return {"net_utility_bin": case["net_utility_bin"]}
+def _net_utility_by_row(decisions: dict) -> dict:
+    rows = decisions.get("rows_private") or []
+    return {row["proposal_id"]: float(row["net_utility"])
+            for row in rows if "proposal_id" in row and "net_utility" in row}
+
+
+def _derived_decision_support(left: dict, right: dict) -> int:
+    """Rows on which the difference of two pooled decision values is nonzero.
+
+    Comparisons in one scope share rows, so a reader can form an additive
+    contrast from any two published pooled values.  The contrast is useful
+    only if its own effective support is large enough; otherwise the scope
+    suppresses decisions.
+    """
+    left_rows, right_rows = _net_utility_by_row(left), _net_utility_by_row(right)
+    shared = set(left_rows) & set(right_rows)
+    return sum(left_rows[pid] != right_rows[pid] for pid in shared)
+
+
+def _net_utility_estimate(estimate) -> float:
+    """The net-utility column of a pilot estimate (index 2 of the 3-column vector)."""
+    if isinstance(estimate, (list, tuple)):
+        return float(estimate[2]) if len(estimate) >= 3 else float(estimate[-1])
+    return float(estimate)
+
+
+def _net_utility_ci(ci95) -> list[float]:
+    """The net-utility column of a pilot interval."""
+    if (isinstance(ci95, (list, tuple)) and len(ci95) == 2
+            and all(isinstance(bound, (list, tuple)) for bound in ci95)):
+        return [float(ci95[0][2]), float(ci95[1][2])]
+    return [float(ci95[0]), float(ci95[1])]
 
 
 def _hidden_cell_rows(cells: dict) -> int:
@@ -1191,44 +1223,45 @@ def _needs_complement(cells: dict) -> bool:
     return 0 < hidden < MIN_CELL_ROWS
 
 
-def _comparison_hidden(comparison: dict, metric: str) -> bool:
-    """True when this comparison must hide a metric to block subtraction.
-
-    The decision rows are split by task and by direction, and the RPS
-    difference is additive across comparisons.  A hidden 1..4-row cell in one
-    comparison can therefore be recovered from the same rows in another
-    comparison unless the whole scope hides that metric together.
-    """
-    if comparison.get(metric) is None:
+def _comparison_hidden(comparison: dict) -> bool:
+    """True when this comparison must hide its RPS values to block subtraction."""
+    if comparison.get("rps") is None:
         return False
-    if metric == "rps":
-        return _needs_complement(_public_task(comparison["rps"]["by_task"]))
-    dec = comparison["decisions"]
-    return (_needs_complement(_public_task(dec["by_task"]))
-            or _needs_complement(_public_directions(dec["totals_by_direction"])))
+    return _needs_complement(_public_task(comparison["rps"]["by_task"]))
 
 
 def _public_comparison(comparison: dict, *, suppress_rps: bool = False,
-                       suppress_decisions: bool = False) -> dict:
+                       suppress_decisions: bool = False,
+                       derived_min_rows: int | None = None) -> dict:
     if comparison["rps"] is None:
         return {"paired_rows": 0, "paired_search_starts": 0, "tasks_in_estimate": [],
                 "single_start_tasks": [], "rps": None, "decisions": None, "note": comparison["note"]}
     rps, dec = comparison["rps"], comparison["decisions"]
-    # Complementary suppression: a hidden cell of 1..4 rows must not be
-    # recoverable by subtracting the published cells from a published pooled
-    # or equal-task value.  Suppress the aggregate for that partition too.
+    # Complementary suppression for the RPS partition only.  Decisions no
+    # longer publish cells, so the task/direction subtraction channel does not
+    # exist there (see the minimal decision publication below).
     hide_rps_aggregates = suppress_rps or _needs_complement(_public_task(rps["by_task"]))
-    # The decision rows are split two ways (by task and by direction).  Hiding
-    # a 1..4-row cell in one split while publishing the other lets a joint
-    # subtraction recover it, so one flag governs the whole decision block:
-    # every decision per-task cell, the decision pooled/equal-task values and
-    # all direction value fields are suppressed together.  Row counts stay.
-    hide_decision = suppress_decisions or (
-        _needs_complement(_public_task(dec["by_task"]))
-        or _needs_complement(_public_directions(dec["totals_by_direction"])))
     rps_tasks = _public_task(rps["by_task"], suppress=suppress_rps)
-    decision_tasks = _public_task(dec["by_task"], suppress=hide_decision)
-    directions = _public_directions(dec["totals_by_direction"], suppress=hide_decision)
+    # Option (b): decisions publish only the counts and one pooled net-utility
+    # estimate.  Per-task cells, the equal-task value, all direction value
+    # fields and the per-case entries stay in the private score.  The pooled
+    # estimate is published only when its xor-actual-keep support and every
+    # derived additive contrast in the scope reach MIN_CELL_ROWS; otherwise
+    # the whole scope suppresses its decision values.
+    decisions = {"counts": dec["counts"], "run_table": dec["run_table"],
+                 "keep_table_given_both_run": dec["keep_table_given_both_run"],
+                 "pooled": {"rows": dec["paired_rows"], "suppressed": True}}
+    support = _decision_support(dec)
+    hide_decision = (suppress_decisions or support < MIN_CELL_ROWS
+                     or (derived_min_rows is not None and derived_min_rows < MIN_CELL_ROWS))
+    if not hide_decision:
+        decisions["pooled"] = {
+            "rows": dec["paired_rows"], "suppressed": False,
+            "estimate": _net_utility_estimate(dec["pooled"]["estimate"]),
+            "ci95": _net_utility_ci(dec["pooled"]["ci95"]),
+        }
+        decisions["support"] = {"xor_actual_keep_rows": support,
+                                "derived_min_rows": derived_min_rows}
     return {
         "paired_rows": rps["paired_rows"], "paired_search_starts": rps["paired_search_starts"],
         "tasks_in_estimate": rps["tasks_in_estimate"], "single_start_tasks": rps["single_start_tasks"],
@@ -1237,101 +1270,128 @@ def _public_comparison(comparison: dict, *, suppress_rps: bool = False,
                 "pooled": _public_estimate(rps["pooled"], rps["paired_rows"], suppress=hide_rps_aggregates),
                 "equal_task": _public_estimate(rps["equal_task"], rps["paired_rows"],
                                                suppress=hide_rps_aggregates)},
-        "decisions": {"counts": dec["counts"], "run_table": dec["run_table"],
-                      "keep_table_given_both_run": dec["keep_table_given_both_run"],
-                      "totals_by_direction": directions,
-                      "by_task": decision_tasks,
-                      "pooled": _public_estimate(dec["pooled"], dec["paired_rows"],
-                                                 suppress=hide_decision),
-                      "equal_task": _public_estimate(dec["equal_task"], dec["paired_rows"],
-                                                     suppress=hide_decision),
-                      "case_sensitivity": {name: _public_case(case, directions)
-                                            for name, case in dec["case_sensitivity"].items()}},
+        "decisions": decisions,
     }
 
 
 def _public_comparisons(comparisons: dict) -> dict:
-    """Build one scope's public comparisons with a single leak flag per metric.
+    """Build one scope's public comparisons under the minimal-publication rule.
 
-    Comparisons in a scope share rows, so an additive contrast on those rows
-    (for example U(step5,mean) = U(step5,kev) + U(kev,mean)) would recover a
-    fully suppressed comparison from the other two.  If any comparison must
-    hide its decision (or RPS) values, every comparison in the scope hides
-    that metric.  This is the per-scope rule; it replaces the earlier
-    per-comparison-only flags.
+    RPS keeps the earlier per-scope complementary suppression.  Decisions use
+    option (b): if any comparison's pooled net-utility has fewer than
+    ``MIN_CELL_ROWS`` xor-actual-keep rows, or any additive contrast between
+    two comparisons in the scope has fewer than ``MIN_CELL_ROWS`` nonzero rows,
+    every comparison in the scope publishes only decision counts.
     """
-    flags = {name: {metric: _comparison_hidden(comparison, metric)
-                    for metric in ("rps", "decisions")}
-             for name, comparison in comparisons.items()}
-    hide_rps = any(value["rps"] for value in flags.values())
-    hide_decisions = any(value["decisions"] for value in flags.values())
+    hide_rps = any(_comparison_hidden(comparison) for comparison in comparisons.values())
+    decision_blocks = [comparison["decisions"] for comparison in comparisons.values()
+                       if comparison.get("decisions")]
+    supports = [_decision_support(block) for block in decision_blocks]
+    derived = [_derived_decision_support(left, right)
+               for left, right in combinations(decision_blocks, 2)]
+    hide_decisions = (any(support < MIN_CELL_ROWS for support in supports)
+                      or any(support < MIN_CELL_ROWS for support in derived))
+    derived_min = min(derived) if derived else None
     return {name: _public_comparison(comparison, suppress_rps=hide_rps,
-                                     suppress_decisions=hide_decisions)
+                                     suppress_decisions=hide_decisions,
+                                     derived_min_rows=derived_min)
             for name, comparison in comparisons.items()}
 
 
-def _block_fully_suppressed(block: dict, metric: str) -> bool:
-    if metric == "rps":
-        cells = list(block["by_task"].values())
-    else:
-        cells = list(block["by_task"].values()) + list(block["totals_by_direction"].values())
+def _block_fully_suppressed(block: dict, metric: str = "rps") -> bool:
+    if metric != "rps":
+        raise ValueError("only the RPS partition has cell-level suppression")
+    cells = list(block["by_task"].values())
     aggregates = [block["pooled"], block["equal_task"]]
     values = [cell for cell in cells if int(cell.get("rows", 0)) > 0]
     return (all(cell.get("suppressed") for cell in values)
             and all(value.get("suppressed") for value in aggregates))
 
 
-def _block_fully_published(block: dict, metric: str) -> bool:
-    if metric == "rps":
-        cells = list(block["by_task"].values())
-    else:
-        cells = list(block["by_task"].values()) + list(block["totals_by_direction"].values())
+def _block_fully_published(block: dict, metric: str = "rps") -> bool:
+    if metric != "rps":
+        raise ValueError("only the RPS partition has cell-level suppression")
+    cells = list(block["by_task"].values())
     aggregates = [block["pooled"], block["equal_task"]]
     values = [cell for cell in cells if int(cell.get("rows", 0)) > 0]
     return (all(not cell.get("suppressed") for cell in values)
             and all(not value.get("suppressed") for value in aggregates))
 
 
-def _assert_publication_guard(public: dict) -> None:
-    """Refuse a summary that mixes a hidden metric with a published one.
+def _decision_published(block: dict) -> bool:
+    pooled = block.get("pooled") or {}
+    return "support" in block and pooled.get("suppressed") is False
 
-    Every published value is an aggregate over at least MIN_CELL_ROWS rows (or
-    a coarse bin), and a whole scope either publishes a metric or hides it.
-    With that invariant no single row and no 1..4-row cell is in the linear
-    span of the published values, including the additive cross-comparison
-    channel.  A partially suppressed comparison would break the invariant and
-    is refused rather than guessed at.
+
+def _decision_suppressed(block: dict) -> bool:
+    allowed = {"counts", "run_table", "keep_table_given_both_run", "pooled"}
+    return set(block) <= allowed and (block.get("pooled") or {}).get("suppressed") is True
+
+
+def _assert_publication_guard(public: dict) -> None:
+    """Refuse a public summary outside the pre-declared minimal allowlist.
+
+    RPS keeps the per-scope complementary-suppression invariant.  Decisions
+    publish only counts and one pooled net-utility estimate, and only when the
+    xor-actual-keep support and every derived additive contrast in the scope
+    reach ``MIN_CELL_ROWS``.  This is a structural allowlist, not a claim that
+    the published aggregates have no linear relation to row-level values.
     """
     scopes = (("full_181", public.get("full_181") or {}),
               ("qwen4_124", (public.get("qwen4_124") or {}).get("comparisons") or {}))
     for scope, comparisons in scopes:
-        for metric in ("rps", "decisions"):
-            states = []
-            for name, comparison in comparisons.items():
-                block = comparison.get(metric)
-                if block is None or int(comparison.get("paired_rows", 0)) <= 0:
-                    continue
-                if _block_fully_suppressed(block, metric):
-                    states.append((name, "suppressed"))
-                elif _block_fully_published(block, metric):
-                    states.append((name, "published"))
+        rps_states = []
+        decision_states = []
+        for name, comparison in comparisons.items():
+            if int(comparison.get("paired_rows", 0)) <= 0:
+                continue
+            rps = comparison.get("rps")
+            if rps is not None:
+                if _block_fully_suppressed(rps, "rps"):
+                    rps_states.append((name, "suppressed"))
+                elif _block_fully_published(rps, "rps"):
+                    rps_states.append((name, "published"))
                 else:
                     raise ValueError(
-                        f"publication guard: {scope}/{metric}/{name} is partially published")
+                        f"publication guard: {scope}/rps/{name} is partially published")
+            decisions = comparison.get("decisions")
+            if not decisions:
+                continue
+            if _decision_published(decisions):
+                if set(decisions) - {"counts", "run_table", "keep_table_given_both_run",
+                                     "pooled", "support"}:
+                    raise ValueError(
+                        f"publication guard: {scope}/decisions/{name} publishes fields "
+                        f"outside the minimal allowlist")
+                pooled = decisions["pooled"]
+                if set(pooled) != {"rows", "suppressed", "estimate", "ci95"}:
+                    raise ValueError(
+                        f"publication guard: {scope}/decisions/{name} pooled block is malformed")
+                support = decisions.get("support") or {}
+                if int(support.get("xor_actual_keep_rows", 0)) < MIN_CELL_ROWS:
+                    raise ValueError(
+                        f"publication guard: {scope}/decisions/{name} support below "
+                        f"{MIN_CELL_ROWS} rows")
+                if (support.get("derived_min_rows") is not None
+                        and int(support["derived_min_rows"]) < MIN_CELL_ROWS):
+                    raise ValueError(
+                        f"publication guard: {scope}/decisions/{name} derived contrast "
+                        f"support below {MIN_CELL_ROWS} rows")
+                if not (math.isfinite(float(pooled["estimate"]))
+                        and all(math.isfinite(float(bound)) for bound in pooled["ci95"])):
+                    raise ValueError(
+                        f"publication guard: {scope}/decisions/{name} non-finite value")
+                decision_states.append((name, "published"))
+            elif _decision_suppressed(decisions):
+                decision_states.append((name, "suppressed"))
+            else:
+                raise ValueError(
+                    f"publication guard: {scope}/decisions/{name} is partially published")
+        for metric, states in (("rps", rps_states), ("decisions", decision_states)):
             if len({state for _, state in states}) > 1:
                 raise ValueError(
                     f"publication guard: {scope}/{metric} mixes suppressed and published "
                     f"comparisons: {states}")
-        for name, comparison in comparisons.items():
-            decisions = comparison.get("decisions")
-            if not decisions:
-                continue
-            for case_name, case in (decisions.get("case_sensitivity") or {}).items():
-                if not case or case.get("suppressed"):
-                    continue
-                if set(case) != {"net_utility_bin"}:
-                    raise ValueError(
-                        f"publication guard: {scope}/{name}/{case_name} exposes a per-case value")
 
 
 def public_summary(private: dict, freeze: dict) -> dict:

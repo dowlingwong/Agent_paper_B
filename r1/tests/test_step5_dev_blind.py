@@ -665,307 +665,167 @@ def test_pending_attempt_is_charged_and_counts_against_the_cap(tmp_path, monkeyp
     assert freeze["cost_is_estimate"] is True
 
 
-def test_public_summary_suppresses_cells_below_five_rows():
-    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
-    comparison = {
-        "paired_rows": 6,
-        "rps": {
-            "paired_rows": 6, "paired_search_starts": 2, "tasks_in_estimate": ["one", "five"],
-            "single_start_tasks": [], "left": "a", "right": "b", "columns": [],
-            "by_task": {"one": {"rows": 1, "search_starts": 1} | estimate,
-                        "five": {"rows": 5, "search_starts": 2} | estimate},
-            "pooled": estimate, "equal_task": estimate,
-        },
-        "decisions": {
-            "paired_rows": 6, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
-            "totals_by_direction": {"left_only_runs": {"rows": 1, "candidate_gain": 1.0,
-                                                       "net_runs": 1, "retained_gain": 1.0,
-                                                       "net_utility": 0.9},
-                                    "agree": {"rows": 5, "candidate_gain": 0.0,
-                                              "net_runs": 0, "retained_gain": 0.0, "net_utility": 0.0}},
-            "by_task": {"one": {"rows": 1, "search_starts": 1} | estimate,
-                        "five": {"rows": 5, "search_starts": 2} | estimate},
-            "pooled": estimate, "equal_task": estimate,
-            "case_sensitivity": {"largest_negative": {"task": "one", "direction": "left_only_runs",
-                                                       "net_utility_bin": "(-1, -0.1]"},
-                                 "largest_positive": {"task": "five", "direction": "agree",
-                                                      "net_utility_bin": "[0, 0.1)"}},
-        },
-    }
-    public = step5._public_comparison(comparison)
-    assert public["rps"]["by_task"]["one"] == {"rows": 1, "search_starts": 1, "suppressed": True}
-    assert public["rps"]["by_task"]["five"]["suppressed"] is False
-    assert public["decisions"]["totals_by_direction"]["left_only_runs"] == {"rows": 1, "suppressed": True}
-    # Joint rule: a small cell in either decision partition suppresses the whole
-    # decision block, including the otherwise large direction group.
-    assert public["decisions"]["totals_by_direction"]["agree"]["suppressed"] is True
-    assert "net_utility" not in public["decisions"]["totals_by_direction"]["agree"]
-    # Complementary suppression: the one-row task and one-row direction are
-    # each 1..4 rows, so the pooled and equal-task aggregates are hidden too.
-    assert public["rps"]["pooled"] == {"rows": 6, "suppressed": True}
-    assert public["rps"]["equal_task"] == {"rows": 6, "suppressed": True}
-    assert public["decisions"]["pooled"] == {"rows": 6, "suppressed": True}
-    assert public["decisions"]["equal_task"] == {"rows": 6, "suppressed": True}
-    assert public["decisions"]["case_sensitivity"]["largest_negative"] == {"suppressed": True}
-    assert public["decisions"]["case_sensitivity"]["largest_positive"] == {"suppressed": True}
+def _estimate3(value):
+    return {"estimate": [0.0, 0.0, float(value)],
+            "ci95": [[0.0, 0.0, float(value) - 0.05], [0.0, 0.0, float(value) + 0.05]]}
 
 
-def test_public_summary_complementary_suppression_blocks_task_subtraction_p5c():
-    """p5c: pooled minus published task cells must not recover a single-row task."""
-    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
-    tasks = {f"task{i}": {"rows": 27, "search_starts": 3} | estimate for i in range(6)}
-    tasks["single"] = {"rows": 1, "search_starts": 1} | estimate
-    comparison = {
-        "paired_rows": 163,
-        "rps": {
-            "paired_rows": 163, "paired_search_starts": 19,
-            "tasks_in_estimate": [*tasks], "single_start_tasks": ["single"],
-            "left": "a", "right": "b", "columns": [],
-            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
-        },
-        "decisions": {
-            "paired_rows": 163, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
-            "totals_by_direction": {"agree": {"rows": 163, "candidate_gain": 0.0,
-                                              "net_runs": 0, "retained_gain": 0.0,
-                                              "net_utility": 0.0}},
-            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
-            "case_sensitivity": {"largest_negative": {"task": "single", "direction": "agree",
-                                                       "net_utility_bin": "[0, 0.1]"},
-                                 "largest_positive": {"task": "task0", "direction": "agree",
-                                                      "net_utility_bin": "[0, 0.1]"}},
-        },
-    }
-    public = step5._public_comparison(comparison)
-    assert public["rps"]["by_task"]["single"] == {"rows": 1, "search_starts": 1, "suppressed": True}
-    assert public["rps"]["by_task"]["task0"]["suppressed"] is False
-    assert public["rps"]["pooled"] == {"rows": 163, "suppressed": True}
-    assert public["rps"]["equal_task"] == {"rows": 163, "suppressed": True}
-    assert "estimate" not in public["rps"]["pooled"]
-    # No published aggregate can now be differenced against the six task cells.
-    assert all("estimate" not in cell for cell in public["rps"]["by_task"].values()
-               if cell["suppressed"])
+def _rps_block(rows, tasks=None):
+    tasks = tasks or {"digits_mlp": rows}
+    by_task = {name: {"rows": count, "search_starts": 1,
+                      "estimate": 0.1, "ci95": [0.0, 0.2]}
+               for name, count in tasks.items()}
+    return {"paired_rows": rows, "paired_search_starts": 1, "tasks_in_estimate": list(tasks),
+            "single_start_tasks": [], "left": "left", "right": "right", "columns": [],
+            "by_task": by_task, "pooled": {"estimate": 0.1, "ci95": [0.0, 0.2]},
+            "equal_task": {"estimate": 0.1, "ci95": [0.0, 0.2]}}
 
 
-def test_public_summary_complementary_suppression_blocks_direction_subtraction_p5b():
-    """p5b: pooled net utility minus published directions must not recover one row."""
-    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
-    tasks = {f"task{i}": {"rows": 26, "search_starts": 3} | estimate for i in range(7)}
-    tasks["task0"]["rows"] = 25  # 180 agreeing rows + 1 disagreeing row = 181
-    comparison = {
-        "paired_rows": 181,
-        "rps": {
-            "paired_rows": 181, "paired_search_starts": 21, "tasks_in_estimate": [*tasks],
-            "single_start_tasks": [], "left": "a", "right": "b", "columns": [],
-            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
-        },
-        "decisions": {
-            "paired_rows": 181, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
-            "totals_by_direction": {
-                "agree": {"rows": 180, "candidate_gain": 0.0, "net_runs": 0,
-                          "retained_gain": 0.0, "net_utility": 0.0},
-                "left_only_runs": {"rows": 1, "candidate_gain": -0.267595,
-                                   "net_runs": 1, "retained_gain": -0.167595,
-                                   "net_utility": -0.267595},
-            },
-            "by_task": tasks,
-            "pooled": {"estimate": [-1.0, -1.0, -0.267595], "ci95": [[-1.0] * 3, [0.0] * 3]},
-            "equal_task": estimate,
-            "case_sensitivity": {"largest_negative": {"task": "task0", "direction": "left_only_runs",
-                                                       "net_utility_bin": "(-1, -0.1]"},
-                                 "largest_positive": {"task": "task1", "direction": "agree",
-                                                      "net_utility_bin": "[0, 0.1]"}},
-        },
-    }
-    public = step5._public_comparison(comparison)
-    assert public["decisions"]["totals_by_direction"]["left_only_runs"] == {"rows": 1, "suppressed": True}
-    assert public["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
-    assert "estimate" not in public["decisions"]["pooled"]
-    assert public["decisions"]["case_sensitivity"]["largest_negative"] == {"suppressed": True}
-    # Joint rule: the 1-row direction hides the full task split and every direction value.
-    assert public["decisions"]["totals_by_direction"]["agree"]["suppressed"] is True
+def _decision_rows(rows, xor_rows, offset):
+    result = []
+    for index in range(rows):
+        keep = index < xor_rows
+        result.append({"proposal_id": f"p{index:03d}", "left_run": keep, "left_keep": keep,
+                       "right_run": False, "right_keep": False,
+                       "net_utility": offset + (1.0 if keep else 0.0)})
+    return result
 
 
-def test_public_summary_joint_suppression_blocks_task_partition_recovery_p5c_joint():
-    """p5c-joint: a small decision task must also hide the fully published direction split."""
-    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
-    tasks = {f"task{i}": {"rows": 26, "search_starts": 3} | estimate for i in range(6)}
-    tasks["single"] = {"rows": 1, "search_starts": 1} | estimate
-    rps_tasks = {f"task{i}": {"rows": 26, "search_starts": 3} | estimate for i in range(7)}
-    comparison = {
-        "paired_rows": 157,
-        "rps": {
-            "paired_rows": 157, "paired_search_starts": 19,
-            "tasks_in_estimate": [*rps_tasks], "single_start_tasks": [],
-            "left": "a", "right": "b", "columns": [],
-            "by_task": rps_tasks, "pooled": estimate, "equal_task": estimate,
-        },
-        "decisions": {
-            "paired_rows": 157, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
-            "totals_by_direction": {
-                "agree": {"rows": 148, "candidate_gain": 0.0, "net_runs": 0,
-                          "retained_gain": 0.0, "net_utility": 0.0},
-                "left_only_runs": {"rows": 9, "candidate_gain": 0.0, "net_runs": 9,
-                                   "retained_gain": 0.0, "net_utility": -0.9},
-            },
-            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
-            "case_sensitivity": {"largest_negative": {"task": "single", "direction": "agree",
-                                                       "net_utility_bin": "(-1, -0.1]"},
-                                 "largest_positive": {"task": "task0", "direction": "agree",
-                                                      "net_utility_bin": "[0, 0.1)"}},
-        },
-    }
-    public = step5._public_comparison(comparison)
-    # The 1-row task is hidden AND the fully published direction split is hidden,
-    # so the same rows cannot be recovered by subtracting one split from the other.
-    assert all(cell["suppressed"] is True for cell in public["decisions"]["by_task"].values())
-    for cell in public["decisions"]["totals_by_direction"].values():
-        assert set(cell) == {"rows", "suppressed"}
-        assert cell["suppressed"] is True
-    assert public["decisions"]["pooled"] == {"rows": 157, "suppressed": True}
-    assert public["decisions"]["equal_task"] == {"rows": 157, "suppressed": True}
-    # RPS is a separate partition and stays published because all its cells are large.
-    assert public["rps"]["pooled"]["suppressed"] is False
-    assert public["rps"]["by_task"]["task0"]["suppressed"] is False
+def _decision_block(rows, xor_rows, offset=0.0, value=0.1):
+    return {"paired_rows": rows,
+            "counts": {"left_actual_keeps": xor_rows, "right_actual_keeps": 0,
+                       "both_actual_keeps": 0},
+            "run_table": {}, "keep_table_given_both_run": {},
+            "xor_keep_rows": xor_rows,
+            "pooled": _estimate3(value), "equal_task": _estimate3(value),
+            "rows_private": _decision_rows(rows, xor_rows, offset)}
 
 
-def test_public_summary_joint_suppression_blocks_direction_partition_recovery_p5b_joint():
-    """p5b-joint: a small direction must also hide the fully published task split."""
-    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
-    tasks = {f"task{i}": {"rows": 26, "search_starts": 3} | estimate for i in range(6)}
-    tasks["task6"] = {"rows": 25, "search_starts": 3} | estimate
-    rps_tasks = {f"task{i}": {"rows": 26, "search_starts": 3} | estimate for i in range(6)}
-    rps_tasks["task6"] = {"rows": 25, "search_starts": 3} | estimate
-    comparison = {
-        "paired_rows": 181,
-        "rps": {
-            "paired_rows": 181, "paired_search_starts": 21, "tasks_in_estimate": [*rps_tasks],
-            "single_start_tasks": [], "left": "a", "right": "b", "columns": [],
-            "by_task": rps_tasks, "pooled": estimate, "equal_task": estimate,
-        },
-        "decisions": {
-            "paired_rows": 181, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
-            "totals_by_direction": {
-                "agree": {"rows": 180, "candidate_gain": 0.0, "net_runs": 0,
-                          "retained_gain": 0.0, "net_utility": 0.0},
-                "left_only_runs": {"rows": 1, "candidate_gain": -0.267595,
-                                   "net_runs": 1, "retained_gain": -0.167595,
-                                   "net_utility": -0.267595},
-            },
-            "by_task": tasks,
-            "pooled": {"estimate": [-1.0, -1.0, -0.267595], "ci95": [[-1.0] * 3, [0.0] * 3]},
-            "equal_task": estimate,
-            "case_sensitivity": {"largest_negative": {"task": "task0", "direction": "left_only_runs",
-                                                       "net_utility_bin": "(-1, -0.1]"},
-                                 "largest_positive": {"task": "task1", "direction": "agree",
-                                                      "net_utility_bin": "[0, 0.1)"}},
-        },
-    }
-    public = step5._public_comparison(comparison)
-    # The 1-row direction is hidden AND every fully sized task cell is hidden.
-    assert all(cell["suppressed"] is True for cell in public["decisions"]["by_task"].values())
-    for cell in public["decisions"]["totals_by_direction"].values():
-        assert set(cell) == {"rows", "suppressed"}
-        assert cell["suppressed"] is True
-    assert public["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
-    assert "estimate" not in public["decisions"]["pooled"]
-    assert public["decisions"]["case_sensitivity"]["largest_negative"] == {"suppressed": True}
-    assert public["decisions"]["case_sensitivity"]["largest_positive"] == {"suppressed": True}
+def _comparison(rows=181, xor_rows=12, offset=0.0, rps_tasks=None):
+    return {"paired_rows": rows, "rps": _rps_block(rows, rps_tasks),
+            "decisions": _decision_block(rows, xor_rows, offset)}
 
 
-def _publication_comparison(*, task_rows, direction_rows, rps_rows=None):
-    """Minimal private comparison for the public-summary scope tests."""
-    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
-    rps_rows = task_rows if rps_rows is None else rps_rows
-    tasks = {name: {"rows": rows, "search_starts": 1} | estimate
-             for name, rows in task_rows.items()}
-    rps_tasks = {name: {"rows": rows, "search_starts": 1} | estimate
-                 for name, rows in rps_rows.items()}
-    directions = {name: {"rows": rows, "candidate_gain": 0.0, "net_runs": 0,
-                         "retained_gain": 0.0, "net_utility": 0.0}
-                  for name, rows in direction_rows.items()}
-    first_direction = next(iter(directions))
-    return {
-        "paired_rows": sum(task_rows.values()),
-        "rps": {"paired_rows": sum(task_rows.values()), "paired_search_starts": 1,
-                "tasks_in_estimate": [*rps_tasks], "single_start_tasks": [],
-                "left": "left", "right": "right", "columns": [],
-                "by_task": rps_tasks, "pooled": estimate, "equal_task": estimate},
-        "decisions": {
-            "paired_rows": sum(task_rows.values()), "counts": {}, "run_table": {},
-            "keep_table_given_both_run": {},
-            "totals_by_direction": directions,
-            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
-            "case_sensitivity": {
-                "largest_negative": {"task": next(iter(tasks)), "direction": first_direction,
-                                     "net_utility_bin": "(-1, -0.1]"},
-                "largest_positive": {"task": next(iter(tasks)), "direction": first_direction,
-                                     "net_utility_bin": "[0, 0.1)"},
-            },
-        },
-    }
+def test_public_decision_block_publishes_only_counts_and_pooled_net_utility():
+    public = step5._public_comparison(_comparison())
+    decisions = public["decisions"]
+    assert set(decisions) == {"counts", "run_table", "keep_table_given_both_run",
+                              "pooled", "support"}
+    assert decisions["pooled"]["rows"] == 181
+    assert decisions["pooled"]["suppressed"] is False
+    assert decisions["pooled"]["estimate"] == pytest.approx(0.1)
+    assert decisions["pooled"]["ci95"] == pytest.approx([0.05, 0.15])
+    assert decisions["support"] == {"xor_actual_keep_rows": 12, "derived_min_rows": None}
+    for removed in ("by_task", "totals_by_direction", "equal_task", "case_sensitivity",
+                    "candidate_gain", "retained_gain", "net_runs"):
+        assert removed not in decisions
+
+
+def test_public_decision_block_suppresses_below_five_xor_keeps():
+    public = step5._public_comparison(_comparison(xor_rows=4))
+    decisions = public["decisions"]
+    assert decisions["pooled"] == {"rows": 181, "suppressed": True}
+    assert "estimate" not in decisions["pooled"]
+    assert "support" not in decisions
+    for removed in ("by_task", "totals_by_direction", "equal_task", "case_sensitivity"):
+        assert removed not in decisions
+
+
+def test_public_decision_block_publishes_at_five_xor_keeps():
+    public = step5._public_comparison(_comparison(xor_rows=5))
+    assert public["decisions"]["pooled"]["suppressed"] is False
+    assert public["decisions"]["support"]["xor_actual_keep_rows"] == 5
+
+
+def test_public_summary_scope_suppresses_decisions_when_a_derived_contrast_has_small_support():
+    # Identical per-row net utility in both comparisons: the additive contrast
+    # is structurally zero on every row, so its support is zero and the scope
+    # must not publish a pooled value that a reader could difference.
+    left = _comparison(xor_rows=20, offset=0.0)
+    right = _comparison(xor_rows=20, offset=0.0)
+    public = step5._public_comparisons({"left": left, "right": right})
+    for comparison in public.values():
+        assert comparison["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
+        assert comparison["rps"]["pooled"]["suppressed"] is False
+
+
+def test_public_summary_scope_publishes_decisions_when_derived_support_is_large():
+    left = _comparison(xor_rows=20, offset=0.0)
+    right = _comparison(xor_rows=20, offset=10.0)
+    public = step5._public_comparisons({"left": left, "right": right})
+    for comparison in public.values():
+        assert comparison["decisions"]["pooled"]["suppressed"] is False
+        assert comparison["decisions"]["support"]["derived_min_rows"] == 181
 
 
 def test_public_summary_per_scope_decision_suppression_blocks_p9_cross_comparison_recovery():
     """p9: U(step5,mean) = U(step5,kev) + U(kev,mean), so one hidden comparison hides the scope."""
-    published = _publication_comparison(task_rows={"t1": 175, "t2": 6},
-                                        direction_rows={"agree": 181})
-    hidden = _publication_comparison(task_rows={"t1": 180, "small": 1},
-                                     direction_rows={"agree": 180, "left_only_runs": 1},
-                                     rps_rows={"t1": 175, "t2": 6})
+    published = _comparison(xor_rows=20, offset=0.0)
+    hidden = _comparison(xor_rows=1, offset=10.0)
     public = step5._public_comparisons({
         "step5_vs_mean": published,
         "step5_vs_kev": hidden,
-        "reference_kev_vs_mean": published,
+        "reference_kev_vs_mean": _comparison(xor_rows=20, offset=20.0),
     })
-    # The hidden comparison forces every decision value in the scope to be hidden,
-    # so no additive cross-comparison contrast can recover it.
     for comparison in public.values():
         assert comparison["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
-        assert comparison["decisions"]["equal_task"]["suppressed"] is True
-        assert all(cell["suppressed"] for cell in comparison["decisions"]["by_task"].values())
-        assert all(cell["suppressed"] for cell in comparison["decisions"]["totals_by_direction"].values())
-    # RPS has no hidden cell here, so the same scope may publish it.
+        assert "by_task" not in comparison["decisions"]
+        assert "totals_by_direction" not in comparison["decisions"]
     assert all(not comparison["rps"]["pooled"]["suppressed"] for comparison in public.values())
+
+
+def test_public_summary_p11_zero_support_cells_are_not_published():
+    """p11: five one-row non-agree rows in five tasks must not be recoverable from task cells."""
+    private = _comparison(xor_rows=5, offset=0.0)
+    public = step5._public_comparison(private)
+    decisions = public["decisions"]
+    # The previous attack used by-task cells and direction counts.  Option (b)
+    # removes both value cells and case entries; only aggregate counts and one
+    # pooled utility remain.
+    assert decisions["pooled"]["suppressed"] is False
+    assert decisions["support"]["xor_actual_keep_rows"] == 5
+    assert decisions["counts"] == {"left_actual_keeps": 5, "right_actual_keeps": 0,
+                                   "both_actual_keeps": 0}
+    encoded = json.dumps(decisions, sort_keys=True)
+    for forbidden in ("by_task", "totals_by_direction", "equal_task", "case_sensitivity",
+                      "candidate_gain", "retained_gain", "net_runs"):
+        assert forbidden not in encoded
 
 
 def test_public_summary_per_scope_rps_suppression_blocks_additive_recovery():
     """The RPS difference is additive too; one hidden RPS cell hides the scope's RPS values."""
-    published = _publication_comparison(task_rows={"t1": 175, "t2": 6},
-                                        direction_rows={"agree": 181})
-    hidden = _publication_comparison(task_rows={"t1": 175, "t2": 6},
-                                     direction_rows={"agree": 181},
-                                     rps_rows={"t1": 180, "small": 1})
+    published = _comparison(xor_rows=20, offset=0.0, rps_tasks={"t1": 181})
+    hidden = _comparison(xor_rows=20, offset=10.0, rps_tasks={"t1": 180, "small": 1})
     public = step5._public_comparisons({
         "step5_vs_mean": hidden,
         "step5_vs_kev": published,
-        "reference_kev_vs_mean": published,
+        "reference_kev_vs_mean": _comparison(xor_rows=20, offset=20.0, rps_tasks={"t1": 181}),
     })
     for comparison in public.values():
         assert comparison["rps"]["pooled"]["suppressed"] is True
         assert comparison["rps"]["equal_task"]["suppressed"] is True
         assert all(cell["suppressed"] for cell in comparison["rps"]["by_task"].values())
-        # The decision partition is independently safe and stays published.
+        # Decisions are independently safe and stay published.
         assert comparison["decisions"]["pooled"]["suppressed"] is False
 
 
 def test_publication_guard_refuses_mixed_suppression_in_a_scope():
-    published = _publication_comparison(task_rows={"t1": 175, "t2": 6},
-                                        direction_rows={"agree": 181})
-    hidden = _publication_comparison(task_rows={"t1": 180, "small": 1},
-                                     direction_rows={"agree": 180, "left_only_runs": 1},
-                                     rps_rows={"t1": 175, "t2": 6})
-    public = {"full_181": {"a": step5._public_comparison(published),
-                           "b": step5._public_comparison(hidden)},
+    published = step5._public_comparison(_comparison())
+    hidden = step5._public_comparison(_comparison(xor_rows=1), suppress_decisions=True)
+    public = {"full_181": {"a": published, "b": hidden},
               "qwen4_124": {"comparisons": {}}}
     with pytest.raises(ValueError, match="publication guard: full_181/decisions mixes"):
         step5._assert_publication_guard(public)
 
 
-def test_public_case_publishes_only_the_coarse_bin():
-    case = {"task": "t1", "direction": "agree", "net_utility_bin": "[0.1, 1)",
-            "net_runs": 1, "retained_gain": 0.4, "net_utility": 0.3, "candidate_gain": 0.2}
-    cell = step5._public_case(case, {"agree": {"rows": 5, "suppressed": False}})
-    assert cell == {"net_utility_bin": "[0.1, 1)"}
+def test_publication_guard_refuses_extra_decision_fields():
+    published = step5._public_comparison(_comparison())
+    decisions = json.loads(json.dumps(published["decisions"]))
+    decisions["by_task"] = {"t1": {"rows": 181}}
+    public = {"full_181": {"a": {**published, "decisions": decisions}},
+              "qwen4_124": {"comparisons": {}}}
+    with pytest.raises(ValueError, match="outside the minimal allowlist"):
+        step5._assert_publication_guard(public)
 
 
 def test_crash_recovery_refuses_completed_response_without_served_model(tmp_path, monkeypatch):
