@@ -889,3 +889,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **18:55:** D.3b chunk 10 A5/openml_ionosphere PASS (first shared admission; 313/360; 47 admitted; no budget_hit/OOM; held 1.119 h; cumulative 10.924 h). Pooled 566/3,587 = 15.78 %. 10/14 sealed. Chunk 11 A3/openml_sonar running shared on card 6 since 15:19Z. A5 prior_unavailable to be reported per A5 chunk (check next report). Step5 key absent.
 
 **19:55:** D.3b chunk 11 A3/openml_sonar PASS (Compute 148; 50 invalid_config; pooled 15.61 %). 11/14 sealed. Chunk 12 running shared. Step5 key absent.
+
+**20:25:** D.3b chunk 12 A5/openml_sonar running (10/18 at 18:12 local); audit provenance pre-check PASS (Compute 149). Carded local/20261209-01: stage-admission receipt builder (exception-class counts, ParserError disclosure), audit pre-steps m2–m4, results-table template — ready for when chunk 14 seals.
