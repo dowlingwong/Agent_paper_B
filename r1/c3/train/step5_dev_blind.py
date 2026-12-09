@@ -1179,21 +1179,26 @@ def _decision_support(decisions: dict) -> int:
                for row in decisions.get("rows_private") or [])
 
 
-def _net_utility_by_row(decisions: dict) -> dict:
+def _right_actual_keep_by_row(decisions: dict) -> dict:
+    """Each row's right-arm actual keep (run AND keep), from the private score."""
     rows = decisions.get("rows_private") or []
-    return {row["proposal_id"]: float(row["net_utility"])
-            for row in rows if "proposal_id" in row and "net_utility" in row}
+    return {row["proposal_id"]: bool(row.get("right_run") and row.get("right_keep"))
+            for row in rows if "proposal_id" in row}
 
 
 def _derived_decision_support(left: dict, right: dict) -> int:
-    """Rows on which the difference of two pooled decision values is nonzero.
+    """Rows on which the two comparisons' right-arm actual keeps differ.
 
-    Comparisons in one scope share rows, so a reader can form an additive
-    contrast from any two published pooled values.  The contrast is useful
-    only if its own effective support is large enough; otherwise the scope
-    suppresses decisions.
+    Comparisons in one scope share rows, so a reader can form the additive
+    contrast ``c1 - c2`` from the two published pooled values.  Its gain
+    coefficient on a row is the difference of the right arms' actual keeps
+    (run AND keep); the known ``-0.1 * net_runs`` term does not carry a label
+    gain and must not inflate this support.  The contrast is useful only if
+    that gain-level support is large enough; otherwise the scope suppresses
+    decisions.
     """
-    left_rows, right_rows = _net_utility_by_row(left), _net_utility_by_row(right)
+    left_rows = _right_actual_keep_by_row(left)
+    right_rows = _right_actual_keep_by_row(right)
     shared = set(left_rows) & set(right_rows)
     return sum(left_rows[pid] != right_rows[pid] for pid in shared)
 
@@ -1290,13 +1295,6 @@ def _public_comparison(comparison: dict, *, suppress_rps: bool = False,
     }
 
 
-def _decision_additive_support(left: dict, right: dict, sign: int) -> int:
-    """Rows on which ``left + sign * right`` has a nonzero net utility."""
-    left_rows, right_rows = _net_utility_by_row(left), _net_utility_by_row(right)
-    shared = set(left_rows) & set(right_rows)
-    return sum(left_rows[pid] + sign * right_rows[pid] != 0.0 for pid in shared)
-
-
 def _public_comparisons(comparisons: dict, scope: str) -> dict:
     """Build one scope's public comparisons under the minimal-publication rule.
 
@@ -1304,11 +1302,12 @@ def _public_comparisons(comparisons: dict, scope: str) -> dict:
     publish only the comparisons listed in ``DECISION_PUBLICATION_ALLOWLIST``
     for this scope; every other comparison publishes counts only.  The pooled
     net-utility values of the allowlisted comparisons are published only when
-    both xor-actual-keep supports and the two additive contrasts ``c1 - c2``
-    and ``c1 + c2`` each have at least ``MIN_CELL_ROWS`` nonzero rows.  The
-    allowlisted comparisons share their paired row set, so those four
-    directions are the only ones in which a nonzero per-row pattern can
-    cancel.
+    both xor-actual-keep supports and the derived gain-level contrast
+    ``c1 - c2`` (the difference of the two right arms' actual keeps) each have
+    at least ``MIN_CELL_ROWS`` rows.  The allowlisted comparisons share their
+    paired row set, so those three directions are the only ones in which a
+    nonzero per-row gain pattern can cancel; ``c1 + c2`` is implied because it
+    is the union of the other supports.
     """
     hide_rps = any(_comparison_hidden(comparison) for comparison in comparisons.values())
     allowed = tuple(DECISION_PUBLICATION_ALLOWLIST.get(scope, ()))
@@ -1321,8 +1320,7 @@ def _public_comparisons(comparisons: dict, scope: str) -> dict:
         supports = [_decision_support(block) for block in pair]
         contrasts = []
         if len(pair) == 2:
-            contrasts = [_derived_decision_support(pair[0], pair[1]),
-                         _decision_additive_support(pair[0], pair[1], 1)]
+            contrasts = [_derived_decision_support(pair[0], pair[1])]
             derived_min = min(contrasts)
         publish = (bool(contrasts)
                    and all(support >= MIN_CELL_ROWS for support in supports)
@@ -1370,9 +1368,10 @@ def _assert_publication_guard(public: dict) -> None:
     RPS keeps the per-scope complementary-suppression invariant.  Decisions
     publish only counts plus one pooled net-utility estimate, only for the
     comparisons listed in ``DECISION_PUBLICATION_ALLOWLIST``, and only when
-    both xor-actual-keep supports and the ``c1 - c2`` and ``c1 + c2`` additive
-    supports reach ``MIN_CELL_ROWS``.  Every other comparison is fully
-    suppressed; a scope either publishes exactly its allowlist or nothing.
+    both xor-actual-keep supports and the ``c1 - c2`` gain-level
+    (right-arm actual-keep) support reach ``MIN_CELL_ROWS``.  Every other
+    comparison is fully suppressed; a scope either publishes exactly its
+    allowlist or nothing.
     """
     scopes = (("full_181", public.get("full_181") or {}),
               ("qwen4_124", (public.get("qwen4_124") or {}).get("comparisons") or {}))

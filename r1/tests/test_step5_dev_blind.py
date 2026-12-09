@@ -684,29 +684,40 @@ def _rps_block(rows, tasks=None):
             "equal_task": {"estimate": 0.1, "ci95": [0.0, 0.2]}}
 
 
-def _decision_rows(rows, xor_rows, offset):
+def _decision_rows(rows, xor_rows, offset, right_keep_rows=0, right_run_only_rows=0):
     result = []
+    right_keep_start = rows - right_keep_rows
+    right_run_start = right_keep_start - right_run_only_rows
     for index in range(rows):
         keep = index < xor_rows
+        right_keep = index >= right_keep_start
+        right_run = index >= right_run_start
         result.append({"proposal_id": f"p{index:03d}", "left_run": keep, "left_keep": keep,
-                       "right_run": False, "right_keep": False,
+                       "right_run": right_run, "right_keep": right_keep,
                        "net_utility": offset + (1.0 if keep else 0.0)})
     return result
 
 
-def _decision_block(rows, xor_rows, offset=0.0, value=0.1):
+def _decision_block(rows, xor_rows, offset=0.0, value=0.1,
+                    right_keep_rows=0, right_run_only_rows=0):
+    overlap = max(0, xor_rows - (rows - right_keep_rows))
+    xor_keep_rows = xor_rows + right_keep_rows - 2 * overlap
     return {"paired_rows": rows,
-            "counts": {"left_actual_keeps": xor_rows, "right_actual_keeps": 0,
-                       "both_actual_keeps": 0},
+            "counts": {"left_actual_keeps": xor_rows,
+                       "right_actual_keeps": right_keep_rows,
+                       "both_actual_keeps": overlap},
             "run_table": {}, "keep_table_given_both_run": {},
-            "xor_keep_rows": xor_rows,
+            "xor_keep_rows": xor_keep_rows,
             "pooled": _estimate3(value), "equal_task": _estimate3(value),
-            "rows_private": _decision_rows(rows, xor_rows, offset)}
+            "rows_private": _decision_rows(rows, xor_rows, offset, right_keep_rows,
+                                           right_run_only_rows)}
 
 
-def _comparison(rows=181, xor_rows=12, offset=0.0, rps_tasks=None):
+def _comparison(rows=181, xor_rows=12, offset=0.0, rps_tasks=None,
+                right_keep_rows=0, right_run_only_rows=0):
     return {"paired_rows": rows, "rps": _rps_block(rows, rps_tasks),
-            "decisions": _decision_block(rows, xor_rows, offset)}
+            "decisions": _decision_block(rows, xor_rows, offset, right_keep_rows=right_keep_rows,
+                                         right_run_only_rows=right_run_only_rows)}
 
 
 _ALLOWED_DECISIONS = ("step5_vs_train_mean", "step5_vs_kev-4b")
@@ -715,7 +726,7 @@ _ALLOWED_DECISIONS = ("step5_vs_train_mean", "step5_vs_kev-4b")
 def _full_181(**updates):
     comparisons = {
         "step5_vs_train_mean": _comparison(xor_rows=20, offset=0.0),
-        "step5_vs_kev-4b": _comparison(xor_rows=20, offset=10.0),
+        "step5_vs_kev-4b": _comparison(xor_rows=20, offset=10.0, right_keep_rows=20),
         "reference_kev-4b_vs_train_mean": _comparison(xor_rows=20, offset=20.0),
     }
     comparisons.update(updates)
@@ -798,12 +809,44 @@ def test_public_summary_option_ii_suppresses_both_when_a_support_is_small():
         assert comparison["rps"]["pooled"]["suppressed"] is False
 
 
-def test_public_summary_option_ii_suppresses_when_an_additive_contrast_is_small():
-    # Identical per-row utility in the two allowed comparisons: c1 - c2 is
-    # structurally zero, so the pair must not publish pooled values.
-    public = _full_181(**{"step5_vs_kev-4b": _comparison(xor_rows=20, offset=0.0)})
+def test_public_summary_option_ii_suppresses_when_the_gain_contrast_is_small():
+    # p14: the gain coefficient of c1 - c2 is the two right arms' actual-keep
+    # difference.  With no right-arm actual keep the derived support is zero
+    # even though both xor supports are 20, so the pair must publish nothing.
+    public = _full_181(**{"step5_vs_kev-4b": _comparison(xor_rows=20, offset=10.0)})
     for comparison in public.values():
         assert comparison["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
+
+
+def test_public_summary_p14_gain_support_counts_right_arm_actual_keeps():
+    """p14: net-utility rows inflate the derived support; only actual keeps carry gain.
+
+    Train mean never runs.  Kev-4B runs+keeps on one row and runs without
+    keeping on four, while Step5 runs+keeps on eight.  The old net-utility
+    count saw five contrast rows; the gain coefficient differs on exactly one,
+    so both published decision values must be suppressed.
+    """
+    train = _comparison(xor_rows=8, offset=0.0)
+    kev = _comparison(xor_rows=8, offset=10.0, right_keep_rows=1, right_run_only_rows=4)
+    assert step5._decision_support(train["decisions"]) == 8
+    assert step5._decision_support(kev["decisions"]) == 9
+    assert step5._derived_decision_support(train["decisions"], kev["decisions"]) == 1
+    # The four run-only rows do change net utility, which is exactly the false
+    # support the p14 review recovered a single-row gain from.
+    train_utility = {row["proposal_id"]: row["net_utility"]
+                     for row in train["decisions"]["rows_private"]}
+    kev_utility = {row["proposal_id"]: row["net_utility"]
+                   for row in kev["decisions"]["rows_private"]}
+    shared = set(train_utility) & set(kev_utility)
+    assert sum(train_utility[pid] != kev_utility[pid] for pid in shared) >= 5
+    public = step5._public_comparisons({
+        "step5_vs_train_mean": train,
+        "step5_vs_kev-4b": kev,
+        "reference_kev-4b_vs_train_mean": _comparison(xor_rows=20, offset=20.0),
+    }, "full_181")
+    for name in _ALLOWED_DECISIONS:
+        assert public[name]["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
+        assert "support" not in public[name]["decisions"]
 
 
 def test_public_summary_option_ii_qwen4_decisions_are_all_private():
@@ -846,7 +889,8 @@ def test_public_summary_p13_cross_scope_remainder_is_not_published():
 
 def test_public_summary_per_scope_rps_suppression_blocks_additive_recovery():
     """The RPS difference is additive too; one hidden RPS cell hides the scope's RPS values."""
-    published = _comparison(xor_rows=20, offset=0.0, rps_tasks={"t1": 181})
+    published = _comparison(xor_rows=20, offset=0.0, rps_tasks={"t1": 181},
+                            right_keep_rows=20)
     hidden = _comparison(xor_rows=20, offset=10.0, rps_tasks={"t1": 180, "small": 1})
     public = step5._public_comparisons({
         "step5_vs_train_mean": hidden,
