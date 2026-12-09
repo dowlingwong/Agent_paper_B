@@ -1,9 +1,12 @@
 """Offline tests for the Step5 blind producer and paired decision scorer."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
 import json
 from pathlib import Path
+import threading
 from types import SimpleNamespace
 import urllib.error
 
@@ -68,6 +71,19 @@ def _patch_safe_bytes(monkeypatch):
             raise ValueError("test hash mismatch")
         return raw
     monkeypatch.setattr(pilot, "captured_bytes", captured)
+
+
+@contextmanager
+def _local_server(handler):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}/v1"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
 
 
 def test_prompt_serialization_is_the_original_teacher_projection():
@@ -184,6 +200,80 @@ def test_http_failure_retry_classification(monkeypatch, status, retryable):
         step5.post_chat(_config(), step5.prompt_messages(_prompt()))
     assert caught.value.status == status
     assert caught.value.retryable is retryable
+
+
+def test_post_chat_real_local_http_contract_and_official_cache_field(monkeypatch):
+    monkeypatch.setenv("STEP_API_KEY", "local-test-key")
+    captured = {}
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            captured["path"] = self.path
+            captured["authorization"] = self.headers.get("Authorization")
+            captured["content_type"] = self.headers.get("Content-Type")
+            captured["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            reply = _reply(_valid_vector(), model="step-5")
+            reply["usage"] = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
+                              "cached_tokens": 4}
+            raw = json.dumps(reply).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+        def log_message(self, *args):
+            pass
+    with _local_server(Handler) as endpoint:
+        config = _config(endpoint=endpoint, timeout_seconds=5)
+        messages = step5.prompt_messages(_prompt())
+        reply = step5.post_chat(config, messages)
+    assert captured["path"] == "/v1/chat/completions"
+    assert captured["authorization"] == "Bearer local-test-key"
+    assert captured["content_type"] == "application/json"
+    assert captured["body"] == {"model": "step-5", "messages": messages, "temperature": 0.0,
+                                "top_p": 1.0, "max_tokens": 1024, "reasoning_effort": "low",
+                                "stream": False}
+    usage = step5.usage_from_reply(reply, messages, config)
+    assert usage["cached_input_tokens"] == 4
+    assert usage["cost"] == pytest.approx((6 * 1.0 + 4 * 0.1 + 5 * 2.7) / 1_000_000)
+
+
+def test_post_chat_real_local_http_429_is_retryable_with_retry_after(monkeypatch):
+    monkeypatch.setenv("STEP_API_KEY", "local-test-key")
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.send_response(429)
+            self.send_header("Retry-After", "2")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"{}")
+        def log_message(self, *args):
+            pass
+    with _local_server(Handler) as endpoint:
+        with pytest.raises(step5.TransportFailure) as caught:
+            step5.post_chat(_config(endpoint=endpoint, timeout_seconds=5), step5.prompt_messages(_prompt()))
+    assert caught.value.status == 429
+    assert caught.value.retryable is True
+    assert caught.value.retry_after == 2.0
+
+
+def test_post_chat_refuses_redirect_without_following_authenticated_request(monkeypatch):
+    monkeypatch.setenv("STEP_API_KEY", "local-test-key")
+    calls = []
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            calls.append(self.path)
+            self.send_response(302)
+            self.send_header("Location", "/redirected")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        def log_message(self, *args):
+            pass
+    with _local_server(Handler) as endpoint:
+        with pytest.raises(step5.TransportFailure) as caught:
+            step5.post_chat(_config(endpoint=endpoint, timeout_seconds=5), step5.prompt_messages(_prompt()))
+    assert caught.value.status == 302
+    assert caught.value.retryable is False
+    assert calls == ["/v1/chat/completions"]
 
 
 def test_config_requires_exact_schema_and_https_endpoint(tmp_path, monkeypatch):
