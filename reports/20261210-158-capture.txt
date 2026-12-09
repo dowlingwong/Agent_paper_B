@@ -1,0 +1,67 @@
+Compute 20261210-158 capture — D.3b terminal audit PASS and seal
+Captured 2026-12-09T22:19Z (Mac worker shell; remote state read-only)
+
+Base / queue
+  origin/main                 b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+  origin/coord/coordinator    ad5aaccc37f124105183647c7e3e7a871ba327f0
+  origin/coord/compute        5c136c090e1e597c2149b82072a62106c9cfc137
+  deliverable branch          e8442778705bbfb1097a309280921df410cb3b15
+                              compute-20261210-d3b-audit-seal
+
+Audit attempt b (deepthought, out-d3b-terminal-audit-20261210-b)
+  tmux / pane pid             d3b-terminal-audit-20261210b / 3771644 (session ended)
+  start                       2026-12-09T21:39:17Z
+  AUDIT_EXIT                  0
+  last cotenancy sample       2026-12-09T22:14:07Z
+  log mtime                   2026-12-09T22:14:29Z (35 m 12 s)
+  log sha256                  b956cb2847bbe4b018ea6ef032ec284e1944186b4296f8eb43ae1552364f884f
+  log lines                   33604
+  audit Python                 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 (3.13.15)
+  code / harness              eb85fff43947efcdb124ac4a19e2b30a8b761ec7 clean /
+                              9bb416805175149eb87b71f28d77530572aa4bce clean
+  origin main at launch       b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+  launch script               run_audit_b.sh 7d828bc788cb4284c74103708354eb23ca4d4f65c1cb37570bac082debce42b0
+
+Seal verification
+  out/SHA256SUMS              d99f0ceebf1cb5286bfdc39220bf112ad5c3ae36359f75a90f3df4a62fb5d780
+  sha256sum --check --strict  exit 0; 6298 OK / 0 failed
+  entries / files covered     6298 / 6299 (includes SHA256SUMS itself)
+  COMPLETE.json               a934a004cf456e30d0d490a0702c7ab18cdfeed6add8cdd17d5ebd7d8443b997
+                              {"campaigns": 252, "groups": 2, "run_id": "d3b-prod-20261208-a", "status": "complete"}
+  PREFLIGHT.json              efc52ecd06107e1500ea72e159a95e405f3a1d791347443ec01385e11091d4ca
+                              charged 5012, worker_failures 673, 14 chunks, 16 workers
+  staging seal                2d86db53f869d9479d31f04563b5b3bf0d342a226ec583a78080235344cdd04d
+  staged rehash               3452 / 3452 OK, seal unchanged
+  campaign dirs               A3 126 + A5 126 = 252
+  STOP.json / CAPACITY.json   absent
+  AUDIT_SEAL_PASS             files=6299 seal=d99f0cee...
+
+Declared outcome records (hash and line count only; no value read)
+  Y_final.jsonl   252    0df845691dc73fe5b59a8a5318e1f156717a4aa34a09cc21eb6a00776e2bdd18
+  Y_keep.jsonl    1406   561b4556e443ef6cb38412b5bf82663e84283cebb4cda8ad7cf24a9600f45ef7
+  Y_w.jsonl       1008   177cf95bafde3af286befce59d9d13be3969de5a77d3e6397120364bf821df31
+  g7_rows.jsonl   2658   51c7d7da89578eabd1337cfc64a902fc04f629b9e099925168171d08f5356866
+  cache.jsonl     11200  74adc47696170ac273b72a0fa4edf35538182b6ed8512d780a023ee560db5084
+
+Cotenancy (cotenancy.log 0d958ea1...)
+  samples 415 (1 prelaunch, 414 during); first 21:39:29Z, last 22:14:07Z
+  min free_for_others 32.2 of 40; samples below 10 free: 0
+  max our_workers 16; any_not_ok false; no breach
+
+Attempt a (kept intact, sealed STOP before any campaign)
+  STOP.json                   579bea6d7638f71cb48f1a24ca78eac945722a7f1d7490b59d3948a0f62f43a1
+  SHA256SUMS                  aa46977ecec8a9be7102b1706e082f38daca509e1d3d757328783343c1716e24
+  contents                    STOP.json + SHA256SUMS only; no PREFLIGHT/parts/scratch; held 0
+  cause                       system python3 on PATH at the worker-runtime gate
+
+Capture
+  report dir                   docs/r1/reports/d3b_terminal_audit_20261210/
+  capture files                22; captures/SHA256SUMS 6946bb96... verifies 22/22
+  capture script               capture_remote.sh 65fdd638...
+  no outcome values            no Y_*/cache/g7 content in the capture
+
+Active / next
+  running here                 none (0 d3b_audit processes at capture)
+  running elsewhere            none of ours
+  blocked                      audit-seal review; C6 10-14; Step5 infer (billing)
+  next check                   review disposition; no duplicate audit; Step5 hold
