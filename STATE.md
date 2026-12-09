@@ -917,3 +917,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **00:45:** Author chmod 600 the Step5 key → Compute carded: verify mode, load, smoke only, hold.
 
 **01:05:** ADMISSION digest 73287077 POSTED (review 876b305d: R1–R2 closed; no hidden runtime error in all 673 failures; A5 fallback 0/2,675 via signed fallback_stop). Compute cleared for stage → run on deepthought → audit-seal review (stop there).
+
+**01:30:** D.3b stage PASS (stage seal 2d86db53, 3,453 files; transfer rehash PASS). Terminal audit a STOP at worker-runtime gate (PATH, before any campaign, sealed); attempt b RUNNING on deepthought (tmux d3b-terminal-audit-20261210b). Step5 smoke PASS: served step-5, 305/74/379 tokens, computed CNY 0.003615 → author billing check pending; infer on HOLD.
