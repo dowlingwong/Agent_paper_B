@@ -8,7 +8,9 @@ Times UTC unless stated. All host commands read-only; no submission.
 origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
 origin/coord/coordinator    40a427e96  coord: shared-card admission authorized; attempt-05 prep carded
 origin/coord/compute        e1724e846  compute 141
-branch compute-20261209-d3b-shared-admission  fcba3c9ae8301fdd302d7310c2f96d31cbb2dd8f
+branch compute-20261209-d3b-shared-admission  8886aed11523cd86e3c2fce87a30d85d194cb86b
+  fcba3c9ae  record commit
+  8886aed11  force-add the 16 ignored dry-run captures (fresh-archive SHA256SUMS check)
 branch base (a04 prep)      9999c30702d08c6877d228afcb76e13e287ae526
 ```
 
@@ -22,7 +24,9 @@ a065e22f494d9498c4dfde7724a1528d551785193700066d16f1fb6593fa5b3c  expected_seals
 05af1e7ebc77383f0b04e505eee57cac74c84f49e57451c2a7ea44b59b3b48a8  README.md
 ```
 
-`sha256sum -c --strict SHA256SUMS` rc 0 (60 files).
+`sha256sum -c --strict SHA256SUMS` rc 0 (60 files) in a fresh `git archive` of `8886aed11`.
+The first record commit `fcba3c9ae` did not include the 16 ignored captures; they were
+force-added in `8886aed11` (the same D1 issue as the a04 prep).
 
 ## Accepted bases
 

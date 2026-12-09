@@ -12,7 +12,9 @@ queue `origin/coord/coordinator` `40a427e96` ("coord: shared-card admission auth
 attempt-05 prep carded"). Report parent `origin/coord/compute` `e1724e846` (report 141).
 
 **Branch and tip.** `compute-20261209-d3b-shared-admission` @
-`fcba3c9ae8301fdd302d7310c2f96d31cbb2dd8f` (pushed; one commit on the a04 prep branch).
+`8886aed11523cd86e3c2fce87a30d85d194cb86b` (pushed; two commits on the a04 prep branch:
+`fcba3c9ae` the record, `8886aed11` the force-add of 16 ignored dry-run captures so
+`SHA256SUMS` verifies in a fresh checkout).
 Deliverable record `docs/r1/reports/d3b_attempt05_prep_20261209/`.
 
 **Next action (Compute).** Await the coordinator-routed independent review of the prep branch;
@@ -50,7 +52,8 @@ gone, then launch attempt 05 at tag 09 with prior roots attempt-03 + attempt-04 
 | `expected_seals.json` | `e27ad07e…` (tags 01–07) | `a065e22f494d9498c4dfde7724a1528d551785193700066d16f1fb6593fa5b3c` (tags 01–08) |
 
 Record `SHA256SUMS` sha256 `c56dbf4a9c2a7173ff4aec10b38d99a2aa8f1c9053207e695f1f97bde141ef69`
-(60 files, `sha256sum -c --strict` rc 0). README sha256
+(60 files, `sha256sum -c --strict` rc 0 in a fresh `git archive` of the branch). The 16
+ignored captures are force-added; the first commit did not include them. README sha256
 `05af1e7ebc77383f0b04e505eee57cac74c84f49e57451c2a7ea44b59b3b48a8`.
 
 1. **Launcher selection.** `INDEX=any UUID=any` scans cards 0–7, prefers a completely empty card,
@@ -103,7 +106,7 @@ worked around. The production wrapper is unchanged by the test.
 ## Review verdict
 
 **Awaiting the coordinator-routed independent review** of
-`compute-20261209-d3b-shared-admission` @ `fcba3c9ae`. No self-acceptance is claimed; no
+`compute-20261209-d3b-shared-admission` @ `8886aed11`. No self-acceptance is claimed; no
 production launch was made. The prior a04 prep review was tier E and accepted with conditions;
 this unit changes only the host-side wrapper/launcher, the expected-seal list and the resume
 protocol, but it does change a signed admission condition (empty → ≥34 GiB free), so it needs
