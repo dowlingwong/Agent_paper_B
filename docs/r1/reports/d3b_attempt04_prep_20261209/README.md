@@ -49,10 +49,19 @@ Diffs: `captures/wrapper.diff`, `captures/start_supervisor.diff`.
    it re-checks the lock after `flock` and logs `card_wait` at the same interval. Lease and all
    isolation checks are unchanged.
 4. **a03 tag 08 loss provenance.** `ledgers/retry-ledger-08.json` records attempt `a03` for tag
-   08 (`A5`/`openml_credit_approval`) as `infrastructure_lost` with the sealed attempt-03
-   `driver.log` hash, and `a04` as current. The wrapper installs it for tag 08 through the
-   reviewed `make_launch.py --retry-ledger` path; the signed campaign code re-validates it with
+   08 (`A5`/`openml_credit_approval`) as `infrastructure_lost` with the attempt-03 `driver.log`
+   hash `738a830c970e5528aad651329bcec2a3794db419829a743789367acd3095d902`, and `a04` as
+   current. The wrapper installs it for tag 08 through the reviewed
+   `make_launch.py --retry-ledger` path; the signed campaign code re-validates it with
    `check_retry_ledger`.
+   **Seal quirk (pre-existing, disclosed).** `seal_dir "$RUN"` writes the `sealed …` status line
+   to `driver.log` *after* computing the root `SHA256SUMS`; the root manifest entry for
+   `driver.log` is `bfd6ec20…` (the file before that line) and the current file is `738a830c…`.
+   The a02 root has the same pattern (manifest `34735b5c…`, current `534360ac…`), and the
+   accepted a02 ledger used the current-file hash. This does not affect the chunk seals, which
+   are computed outside the chunk directory and verify clean; the allowlist uses those chunk
+   seals. The tag-08 ledger follows the accepted a02 convention (current sealed file), and this
+   is recorded for the reviewer rather than silently repaired.
 
 ## Card-selection interpretation (please confirm at review)
 
