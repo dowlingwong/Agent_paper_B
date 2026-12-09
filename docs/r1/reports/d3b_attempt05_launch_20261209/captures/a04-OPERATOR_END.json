@@ -1,0 +1,1 @@
+{"schema":"r1_d3b_operator_end/v1","utc":"2026-12-09T13:05:44Z","run_id":"d3b-prod-20261208-a","attempt":"a04","reason":"ended between chunks while waiting before tag 09, for R1-D3B-SHARED-ADMISSION; no chunk-09 directory","held_device_hours_total":8.719179}

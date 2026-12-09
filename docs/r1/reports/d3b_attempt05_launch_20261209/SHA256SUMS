@@ -1,0 +1,10 @@
+77079c44bbb70217e4658de4f60d196cb36542ae20316841c2afc9089615f659  ./captures/a04-OPERATOR_END.json
+c81655c94ca546feba2f76c85594744c83f556ebd7dda72632163b6841dce16b  ./captures/a05-chunk_roots.json
+21ae0a93c78b3f8092c424d62d1656e76fe0ac5dea6e90abff8a2ffe27be98ee  ./captures/a05-driver.log
+3dec0005917bd33dedee0c56a3c11ffc3d62ad656ebd2e01c3340ec3f0424762  ./captures/a05-launch-env-names.txt
+936ce3bd80351225678695e6fec434cc55edd314fc11643ba39ece5f97ade573  ./captures/a05-launcher-card-wait.log
+fcb7d6bad25a6b6fc3a66a6fbd573d87ed3dd4e8ce4ba5dc66b78022986d1dfc  ./captures/a05-preflight-authority.json
+0e96a47889ae6b56959b3916fdbe7781b5a815d8ae02b50e6de00cafecfb5a00  ./captures/a05-preflight-launch.json
+42dfcb82943ea97964a93034a8099994a312cb10212a378bbf7005fe5025ec57  ./captures/a05-supervisor_env.sh
+b2d4c33a3601c10f28ebc46b7c7652cbbcb8aad5cc91e6f4602fff99cd5648e2  ./captures/host-capture-20261209T1307Z.txt
+a3ece79da7bfe6cc1b5648c11c25324103c2461a51a40b0d2b63d5362fe483dc  ./README.md
