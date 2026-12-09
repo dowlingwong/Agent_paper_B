@@ -14,10 +14,11 @@ current. The live order remains D.3b, then Step5.
 report parent `origin/coord/compute` `c6a432eb6c5d610dcb17ccb18cc108b31f1073b7`
 (report 152).
 
-**Branch.** `compute-20261209-round153`, report-only (this report and its capture) on top
-of `origin/coord/compute` `c6a432eb6`; pushed to `origin/coord/compute` and as
-`origin/compute-20261209-round153`. No code, wrapper, launch or chunk-record byte is
-changed.
+**Branch.** `compute-20261209-round153` @
+`09874ccc6780c16fed40914060756884031a780b` (report content), report-only (this report and
+its capture) on top of `origin/coord/compute` `c6a432eb6`; pushed to
+`origin/coord/compute` and as `origin/compute-20261209-round153`. No code, wrapper, launch
+or chunk-record byte is changed.
 
 **Next action (Compute).** On the chunk-13 seal, report per-campaign successes, §10 class
 counts, pooled rate, cap-ending counts and co-tenants, then let chunk 14 run under the same
