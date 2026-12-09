@@ -845,3 +845,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **08:40:** Step5 recheck 4: structural-zero leak (p11) — coordinator chose option (b) minimal decision publication (pooled net utility + counts only, ≥5 one-arm-keep rows; rest private); carded. D.3b failure classification for chunk 03 still awaited.
 
 **08:55:** D.3b chunk 04 A5/openml_breast_w PASS: 264/360 successes, 96 invalid_config; held 0.849 h; cumulative 4.242 h; sealed 5addb46c. Chunk-03 failures classified: 99 invalid_config + 1 YAML ParserError (pre-admitted class, mis-tagged runtime_error) → no STOP; pooled 196/1,439 = 13.62 % (< 18.53 %). Chunk 05 running since 05:03Z. Coordinator finding: §10 STOPs are enforced only at the audit-side stage admission (section_10_verdict) — carded: classify by exception class, disclose the mis-tagged ParserError, halt on any other class or >18.53 %.
+
+**08:55+:** Step5 option (b) delivered (92203e0c; full suite 81 same IDs) → final recheck routed. D.3b chunk 05 running.
