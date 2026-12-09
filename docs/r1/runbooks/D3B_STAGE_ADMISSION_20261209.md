@@ -5,6 +5,16 @@ For `local/20261209-01` and `compute/20261208-01`. Use the
 the [audit runbook](D3B_TERMINAL_AUDIT_20261208.md). The admission receipt
 covers one complete production run, `d3b-prod-20261208-a`.
 
+Use the audit checkout named in [PLAN §10](../PLAN.md#10-open-decisions)
+under `R1-D3B-TERMINAL-AUDIT-B` for `stage`, `run` and `finish`.
+Fetch published main and use a clean detached checkout at
+`eb85fff43947efcdb124ac4a19e2b30a8b761ec7` on each audit host. The
+[independent B review](../reviews/D3B_TERMINAL_AUDIT_B_REVIEW_20261209.md)
+has SHA-256 `f80c066df2f6721389b12ed1a4f705ec46f9ac66fb420decfb40ab02dac47bad`.
+Use that exact commit as `AUDIT_CODE` in the audit runbook commands. The
+B review carries forward operator conditions m2–m6 from the
+[original review](../reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md).
+
 ## Assemble and review after chunk 14 seals
 
 1. Reconcile the existing Ada session and journal `d3b-prod-20261208-a-a05`.
@@ -43,8 +53,8 @@ covers one complete production run, `d3b-prod-20261208-a`.
    `yaml.parser.ParserError` / `truncated_mapping_value`. The other
    signed admission is `TypeError` /
    `max_depth_null_benchmark.py:164`. Preserve the source diagnostic for
-   each match. Include the observed incidents on tags 03, 06, 07, 08 and
-   10 and reconcile any later incidents against their captures.
+   each match. Reconcile all observed incidents against their captures,
+   including those reported on tags 03, 06, 07, 08, 10 and 12.
    Include failed charged verifies and the incurred worker runs of
    invalid proposals in the denominator. The pre-execution failures
    appear only as a separate count. The builder checks charged-run
@@ -72,11 +82,12 @@ covers one complete production run, `d3b-prod-20261208-a`.
    the other §10 checks, and records the accepted admission digest
    before any stage command. A missing record keeps staging pending.
    A §10 violation goes to the coordinator as a STOP with no outcome
-   table. Resolve the original-seal parser compatibility finding in
-   `local/20261209-01` before using the bound stage path. The admission
-   builder reads the original seals and chunk summaries only.
+   table. The admission builder reads the original seals and chunk
+   summaries only. Record each original `SHA256SUMS` digest, including
+   the bytes of its `./` prefixes. Binding B reads those original seals
+   directly.
 
-## Review conditions m2–m5
+## Review conditions m2–m6
 
 - **m2 · Once-only output.** Have the coordinator record one durable,
   unused `FINAL_OUT` on deepthought in the card and the Compute journal.
@@ -128,6 +139,32 @@ covers one complete production run, `d3b-prod-20261208-a`.
 - **m5 · Completion attestation.** Capture the independent review digest
   and the accepted completion and admission digests in the audit gate
   handoff. Preserve all original chunk seals.
+- **m6 · Ada staging preflight.** In the clean detached B checkout, use
+  `STAGE_PYTHON` with NumPy, SciPy and Pydantic installed in its
+  environment. Unset `PYTHONPATH` and set `AR_HARNESS_ROOT` to the clean
+  harness checkout at `9bb416805175149eb87b71f28d77530572aa4bce`.
+  Verify imports and the authority gate in the exact staging environment
+  before running `stage`. Archive the interpreter, module origins and
+  binding returned by the preflight.
+
+  ```bash
+  unset PYTHONPATH
+  export AR_HARNESS_ROOT PYTHONDONTWRITEBYTECODE=1
+  "$STAGE_PYTHON" -B - <<'PYTHON'
+  import sys
+
+  import numpy
+  import pydantic
+  import scipy
+  from r1.c3.d3 import d3b_audit
+
+  _, _, _, binding = d3b_audit._authority(d3b_audit.REPO)
+  print(sys.executable)
+  for module in (numpy, scipy, pydantic):
+      print(module.__name__, module.__version__, module.__file__)
+  print(binding)
+  PYTHON
+  ```
 
 | Node | Instance seed | Start config SHA-256 | Audit seed | D.3a metric and run SHA-256 | D.3b metric and run SHA-256 | Equal / unequal / unavailable |
 | --- | --- | --- | --- | --- | --- | --- |
