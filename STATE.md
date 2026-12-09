@@ -815,3 +815,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:30:** merged D.3b production records + four reviews + audit pre-stage → main `d67ab1be` (docs only; the review branches carry the attempt-03 prep/conditions records). Waiting: author C1 (chunk 01 §3.1 vs §10).
 
 **01:50 — AUTHOR REQUEST:** coordinator re-review of the latest PR heads (Agent_paper_B #1 @ 095c9cf1; manuscript #1 @ 6fca5ee5), using Writer's recheck 8b7d9dd2 as handoff; check the signed unit 5 omission path and the latest superseding D.3b classification; record verdict + remaining changes per PR on the coordinator queue (reviews/20261209-author-prs-coordinator-rereview.md); review only, PRs and heads untouched. Independent Claude re-review routed.
+
+**02:25:** coordinator re-review of the author PRs recorded at `reviews/20261209-author-prs-coordinator-rereview.md` on coord/coordinator: Agent_paper_B #1 @ 095c9cf1 ACCEPTED WITH MINORS (D.3b status refresh — HOLD, chunk 01 invalid, classification pending; conditional unit 5 wording per A§12 item 22); manuscript #1 @ 6fca5ee5 ACCEPTED. Both PRs left open.
