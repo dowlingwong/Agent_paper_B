@@ -872,6 +872,102 @@ def test_public_summary_joint_suppression_blocks_direction_partition_recovery_p5
     assert public["decisions"]["case_sensitivity"]["largest_positive"] == {"suppressed": True}
 
 
+def _publication_comparison(*, task_rows, direction_rows, rps_rows=None):
+    """Minimal private comparison for the public-summary scope tests."""
+    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
+    rps_rows = task_rows if rps_rows is None else rps_rows
+    tasks = {name: {"rows": rows, "search_starts": 1} | estimate
+             for name, rows in task_rows.items()}
+    rps_tasks = {name: {"rows": rows, "search_starts": 1} | estimate
+                 for name, rows in rps_rows.items()}
+    directions = {name: {"rows": rows, "candidate_gain": 0.0, "net_runs": 0,
+                         "retained_gain": 0.0, "net_utility": 0.0}
+                  for name, rows in direction_rows.items()}
+    first_direction = next(iter(directions))
+    return {
+        "paired_rows": sum(task_rows.values()),
+        "rps": {"paired_rows": sum(task_rows.values()), "paired_search_starts": 1,
+                "tasks_in_estimate": [*rps_tasks], "single_start_tasks": [],
+                "left": "left", "right": "right", "columns": [],
+                "by_task": rps_tasks, "pooled": estimate, "equal_task": estimate},
+        "decisions": {
+            "paired_rows": sum(task_rows.values()), "counts": {}, "run_table": {},
+            "keep_table_given_both_run": {},
+            "totals_by_direction": directions,
+            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
+            "case_sensitivity": {
+                "largest_negative": {"task": next(iter(tasks)), "direction": first_direction,
+                                     "net_utility_bin": "(-1, -0.1]"},
+                "largest_positive": {"task": next(iter(tasks)), "direction": first_direction,
+                                     "net_utility_bin": "[0, 0.1)"},
+            },
+        },
+    }
+
+
+def test_public_summary_per_scope_decision_suppression_blocks_p9_cross_comparison_recovery():
+    """p9: U(step5,mean) = U(step5,kev) + U(kev,mean), so one hidden comparison hides the scope."""
+    published = _publication_comparison(task_rows={"t1": 175, "t2": 6},
+                                        direction_rows={"agree": 181})
+    hidden = _publication_comparison(task_rows={"t1": 180, "small": 1},
+                                     direction_rows={"agree": 180, "left_only_runs": 1},
+                                     rps_rows={"t1": 175, "t2": 6})
+    public = step5._public_comparisons({
+        "step5_vs_mean": published,
+        "step5_vs_kev": hidden,
+        "reference_kev_vs_mean": published,
+    })
+    # The hidden comparison forces every decision value in the scope to be hidden,
+    # so no additive cross-comparison contrast can recover it.
+    for comparison in public.values():
+        assert comparison["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
+        assert comparison["decisions"]["equal_task"]["suppressed"] is True
+        assert all(cell["suppressed"] for cell in comparison["decisions"]["by_task"].values())
+        assert all(cell["suppressed"] for cell in comparison["decisions"]["totals_by_direction"].values())
+    # RPS has no hidden cell here, so the same scope may publish it.
+    assert all(not comparison["rps"]["pooled"]["suppressed"] for comparison in public.values())
+
+
+def test_public_summary_per_scope_rps_suppression_blocks_additive_recovery():
+    """The RPS difference is additive too; one hidden RPS cell hides the scope's RPS values."""
+    published = _publication_comparison(task_rows={"t1": 175, "t2": 6},
+                                        direction_rows={"agree": 181})
+    hidden = _publication_comparison(task_rows={"t1": 175, "t2": 6},
+                                     direction_rows={"agree": 181},
+                                     rps_rows={"t1": 180, "small": 1})
+    public = step5._public_comparisons({
+        "step5_vs_mean": hidden,
+        "step5_vs_kev": published,
+        "reference_kev_vs_mean": published,
+    })
+    for comparison in public.values():
+        assert comparison["rps"]["pooled"]["suppressed"] is True
+        assert comparison["rps"]["equal_task"]["suppressed"] is True
+        assert all(cell["suppressed"] for cell in comparison["rps"]["by_task"].values())
+        # The decision partition is independently safe and stays published.
+        assert comparison["decisions"]["pooled"]["suppressed"] is False
+
+
+def test_publication_guard_refuses_mixed_suppression_in_a_scope():
+    published = _publication_comparison(task_rows={"t1": 175, "t2": 6},
+                                        direction_rows={"agree": 181})
+    hidden = _publication_comparison(task_rows={"t1": 180, "small": 1},
+                                     direction_rows={"agree": 180, "left_only_runs": 1},
+                                     rps_rows={"t1": 175, "t2": 6})
+    public = {"full_181": {"a": step5._public_comparison(published),
+                           "b": step5._public_comparison(hidden)},
+              "qwen4_124": {"comparisons": {}}}
+    with pytest.raises(ValueError, match="publication guard: full_181/decisions mixes"):
+        step5._assert_publication_guard(public)
+
+
+def test_public_case_publishes_only_the_coarse_bin():
+    case = {"task": "t1", "direction": "agree", "net_utility_bin": "[0.1, 1)",
+            "net_runs": 1, "retained_gain": 0.4, "net_utility": 0.3, "candidate_gain": 0.2}
+    cell = step5._public_case(case, {"agree": {"rows": 5, "suppressed": False}})
+    assert cell == {"net_utility_bin": "[0.1, 1)"}
+
+
 def test_crash_recovery_refuses_completed_response_without_served_model(tmp_path, monkeypatch):
     config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
     run_dir = _manual_run(tmp_path, config, smoke_path)

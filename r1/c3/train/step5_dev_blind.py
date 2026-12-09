@@ -1168,7 +1168,10 @@ def _public_case(case: dict, directions: dict) -> dict:
     cell = directions.get(case.get("direction"), {})
     if cell.get("suppressed") or int(cell.get("rows", 0)) < MIN_CELL_ROWS:
         return {"suppressed": True}
-    return dict(case)
+    # The protocol allows only an anonymous coarse bin for the largest
+    # positive/negative case.  Publishing the exact task, direction, net runs,
+    # retained gain or utility would expose a single row's label-derived value.
+    return {"net_utility_bin": case["net_utility_bin"]}
 
 
 def _hidden_cell_rows(cells: dict) -> int:
@@ -1188,27 +1191,44 @@ def _needs_complement(cells: dict) -> bool:
     return 0 < hidden < MIN_CELL_ROWS
 
 
-def _public_comparison(comparison: dict) -> dict:
+def _comparison_hidden(comparison: dict, metric: str) -> bool:
+    """True when this comparison must hide a metric to block subtraction.
+
+    The decision rows are split by task and by direction, and the RPS
+    difference is additive across comparisons.  A hidden 1..4-row cell in one
+    comparison can therefore be recovered from the same rows in another
+    comparison unless the whole scope hides that metric together.
+    """
+    if comparison.get(metric) is None:
+        return False
+    if metric == "rps":
+        return _needs_complement(_public_task(comparison["rps"]["by_task"]))
+    dec = comparison["decisions"]
+    return (_needs_complement(_public_task(dec["by_task"]))
+            or _needs_complement(_public_directions(dec["totals_by_direction"])))
+
+
+def _public_comparison(comparison: dict, *, suppress_rps: bool = False,
+                       suppress_decisions: bool = False) -> dict:
     if comparison["rps"] is None:
         return {"paired_rows": 0, "paired_search_starts": 0, "tasks_in_estimate": [],
                 "single_start_tasks": [], "rps": None, "decisions": None, "note": comparison["note"]}
     rps, dec = comparison["rps"], comparison["decisions"]
-    directions = _public_directions(dec["totals_by_direction"])
-    rps_tasks = _public_task(rps["by_task"])
-    decision_tasks = _public_task(dec["by_task"])
     # Complementary suppression: a hidden cell of 1..4 rows must not be
     # recoverable by subtracting the published cells from a published pooled
     # or equal-task value.  Suppress the aggregate for that partition too.
-    hide_rps_aggregates = _needs_complement(rps_tasks)
+    hide_rps_aggregates = suppress_rps or _needs_complement(_public_task(rps["by_task"]))
     # The decision rows are split two ways (by task and by direction).  Hiding
     # a 1..4-row cell in one split while publishing the other lets a joint
     # subtraction recover it, so one flag governs the whole decision block:
     # every decision per-task cell, the decision pooled/equal-task values and
     # all direction value fields are suppressed together.  Row counts stay.
-    hide_decision = _needs_complement(decision_tasks) or _needs_complement(directions)
-    if hide_decision:
-        decision_tasks = _public_task(dec["by_task"], suppress=True)
-        directions = _public_directions(dec["totals_by_direction"], suppress=True)
+    hide_decision = suppress_decisions or (
+        _needs_complement(_public_task(dec["by_task"]))
+        or _needs_complement(_public_directions(dec["totals_by_direction"])))
+    rps_tasks = _public_task(rps["by_task"], suppress=suppress_rps)
+    decision_tasks = _public_task(dec["by_task"], suppress=hide_decision)
+    directions = _public_directions(dec["totals_by_direction"], suppress=hide_decision)
     return {
         "paired_rows": rps["paired_rows"], "paired_search_starts": rps["paired_search_starts"],
         "tasks_in_estimate": rps["tasks_in_estimate"], "single_start_tasks": rps["single_start_tasks"],
@@ -1230,8 +1250,92 @@ def _public_comparison(comparison: dict) -> dict:
     }
 
 
+def _public_comparisons(comparisons: dict) -> dict:
+    """Build one scope's public comparisons with a single leak flag per metric.
+
+    Comparisons in a scope share rows, so an additive contrast on those rows
+    (for example U(step5,mean) = U(step5,kev) + U(kev,mean)) would recover a
+    fully suppressed comparison from the other two.  If any comparison must
+    hide its decision (or RPS) values, every comparison in the scope hides
+    that metric.  This is the per-scope rule; it replaces the earlier
+    per-comparison-only flags.
+    """
+    flags = {name: {metric: _comparison_hidden(comparison, metric)
+                    for metric in ("rps", "decisions")}
+             for name, comparison in comparisons.items()}
+    hide_rps = any(value["rps"] for value in flags.values())
+    hide_decisions = any(value["decisions"] for value in flags.values())
+    return {name: _public_comparison(comparison, suppress_rps=hide_rps,
+                                     suppress_decisions=hide_decisions)
+            for name, comparison in comparisons.items()}
+
+
+def _block_fully_suppressed(block: dict, metric: str) -> bool:
+    if metric == "rps":
+        cells = list(block["by_task"].values())
+    else:
+        cells = list(block["by_task"].values()) + list(block["totals_by_direction"].values())
+    aggregates = [block["pooled"], block["equal_task"]]
+    values = [cell for cell in cells if int(cell.get("rows", 0)) > 0]
+    return (all(cell.get("suppressed") for cell in values)
+            and all(value.get("suppressed") for value in aggregates))
+
+
+def _block_fully_published(block: dict, metric: str) -> bool:
+    if metric == "rps":
+        cells = list(block["by_task"].values())
+    else:
+        cells = list(block["by_task"].values()) + list(block["totals_by_direction"].values())
+    aggregates = [block["pooled"], block["equal_task"]]
+    values = [cell for cell in cells if int(cell.get("rows", 0)) > 0]
+    return (all(not cell.get("suppressed") for cell in values)
+            and all(not value.get("suppressed") for value in aggregates))
+
+
+def _assert_publication_guard(public: dict) -> None:
+    """Refuse a summary that mixes a hidden metric with a published one.
+
+    Every published value is an aggregate over at least MIN_CELL_ROWS rows (or
+    a coarse bin), and a whole scope either publishes a metric or hides it.
+    With that invariant no single row and no 1..4-row cell is in the linear
+    span of the published values, including the additive cross-comparison
+    channel.  A partially suppressed comparison would break the invariant and
+    is refused rather than guessed at.
+    """
+    scopes = (("full_181", public.get("full_181") or {}),
+              ("qwen4_124", (public.get("qwen4_124") or {}).get("comparisons") or {}))
+    for scope, comparisons in scopes:
+        for metric in ("rps", "decisions"):
+            states = []
+            for name, comparison in comparisons.items():
+                block = comparison.get(metric)
+                if block is None or int(comparison.get("paired_rows", 0)) <= 0:
+                    continue
+                if _block_fully_suppressed(block, metric):
+                    states.append((name, "suppressed"))
+                elif _block_fully_published(block, metric):
+                    states.append((name, "published"))
+                else:
+                    raise ValueError(
+                        f"publication guard: {scope}/{metric}/{name} is partially published")
+            if len({state for _, state in states}) > 1:
+                raise ValueError(
+                    f"publication guard: {scope}/{metric} mixes suppressed and published "
+                    f"comparisons: {states}")
+        for name, comparison in comparisons.items():
+            decisions = comparison.get("decisions")
+            if not decisions:
+                continue
+            for case_name, case in (decisions.get("case_sensitivity") or {}).items():
+                if not case or case.get("suppressed"):
+                    continue
+                if set(case) != {"net_utility_bin"}:
+                    raise ValueError(
+                        f"publication guard: {scope}/{name}/{case_name} exposes a per-case value")
+
+
 def public_summary(private: dict, freeze: dict) -> dict:
-    return {
+    public = {
         "schema": SCHEMA + "-public-score/1", "label_status": "development",
         "roster_sha256": private["roster_sha256"], "predictions_sha256": private["predictions_sha256"],
         "failures_sha256": freeze["failures_sha256"], "freeze_sha256": private["freeze_sha256"],
@@ -1251,10 +1355,9 @@ def public_summary(private: dict, freeze: dict) -> dict:
                                           "output_price_per_million")}},
         "coverage": private["coverage"], "roster_rows": private["roster_rows"],
         "roster_search_starts": private["roster_search_starts"], "roster_by_task": private["roster_by_task"],
-        "full_181": {name: _public_comparison(value) for name, value in private["full_181"].items()},
+        "full_181": _public_comparisons(private["full_181"]),
         "qwen4_124": {key: value for key, value in private["qwen4_124"].items() if key != "comparisons"}
-                     | {"comparisons": {name: _public_comparison(value)
-                                        for name, value in private["qwen4_124"]["comparisons"].items()}},
+                     | {"comparisons": _public_comparisons(private["qwen4_124"]["comparisons"])},
         "reference_check": private.get("reference_check"),
         "bootstrap_draws": private["bootstrap_draws"], "bootstrap_seed": private["bootstrap_seed"],
         "run_price": private["run_price"], "keep_observation": private["keep_observation"],
@@ -1263,6 +1366,8 @@ def public_summary(private: dict, freeze: dict) -> dict:
         "exclusions": private["exclusions"], "code": private["code"],
         "privacy": "aggregate only; no proposal IDs, search-start IDs, prompts, predictions or label vectors",
     }
+    _assert_publication_guard(public)
+    return public
 
 
 def score(args) -> None:
