@@ -103,12 +103,14 @@ def _manifest_bytes(root):
     return data
 
 
-def _entries(data):
+def _entries(data, *, allow_dot_prefix=False):
     entries = {}
     for line in data.decode("utf-8").splitlines():
         digest, separator, name = line.partition("  ")
+        if allow_dot_prefix:
+            name = name.removeprefix("./")
         path = Path(name)
-        _check(bool(separator and SHA.fullmatch(digest) and name and not path.is_absolute()
+        _check(bool(separator and SHA.fullmatch(digest) and path.parts and not path.is_absolute()
                     and ".." not in path.parts and path.as_posix() == name and name not in entries),
                f"invalid or repeated source seal entry: {name!r}")
         entries[name] = digest
@@ -128,7 +130,7 @@ def _point_artifacts(sums, instance):
 
 
 def _chunk_files(seal, arm, node, repetition, manifest, *, stage="a", manifest_sha=MANIFEST_SHA):
-    sums = _entries(seal)
+    sums = _entries(seal, allow_dot_prefix=stage == "b")
     instances = [f"{node}__s{seed}" for seed in design.INSTANCE_SEEDS]
     identity = {"stage": stage, "arm": arm, "node": node, "repetition": repetition}
     required = ["chunk.json", "retry_ledger.json"]
