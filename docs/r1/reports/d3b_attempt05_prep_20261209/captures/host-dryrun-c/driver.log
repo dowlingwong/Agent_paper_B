@@ -1,0 +1,7 @@
+2026-12-09T12:26:21Z dryrun: cpu lease busy (test wrapper does not take it)
+2026-12-09T12:26:21Z preflight_start host=ucrtasl user=zli538 job_pid=2400345 gpu_env=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+2026-12-09T12:26:22Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=8349f87e8cad8acfbb2b5eb644d367b313f62160
+2026-12-09T12:26:22Z authority_files_pass
+2026-12-09T12:26:26Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T12:26:28Z STOP code=73 detail=authority/environment preflight failed
+2026-12-09T12:26:28Z sealed /data1/zli538/paperb_d3b_attempt05_prep_20261209/dryrun-20261209-c sha256=f17627446ddfc61b9371cb4f26777fe6683d60d7006d33f04480a4be49c978b0

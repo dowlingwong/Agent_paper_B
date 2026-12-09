@@ -1,0 +1,2 @@
+2026-12-09T12:25:20Z card_select_start wait_seconds=60 min_free_mib=34816
+2026-12-09T12:25:21Z card_selected index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 mode=empty used=5MiB

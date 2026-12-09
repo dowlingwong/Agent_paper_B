@@ -1,0 +1,6 @@
+2026-12-09T12:25:21Z preflight_start host=ucrtasl user=zli538 job_pid=2392974 gpu_env=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+2026-12-09T12:25:22Z checkout_pass head=ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3 main=8349f87e8cad8acfbb2b5eb644d367b313f62160
+2026-12-09T12:25:22Z authority_files_pass
+2026-12-09T12:25:27Z staged_tree_rehash_pass static=40 stage=203
+2026-12-09T12:25:32Z STOP code=73 detail=authority/environment preflight failed
+2026-12-09T12:25:32Z sealed /data1/zli538/paperb_d3b_attempt05_prep_20261209/dryrun-20261209-b sha256=a23cff8d136c10ee8d7115a3115d744d6078b08dd9158fc9af72cbc965e6e7c9
