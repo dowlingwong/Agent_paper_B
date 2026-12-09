@@ -119,6 +119,54 @@ def test_usage_cost_uses_cache_and_marks_missing_usage_as_estimate():
     assert usage["completion_tokens"] == 1024
 
 
+def test_synthetic_smoke_records_usage_without_raw_output(tmp_path, monkeypatch):
+    _patch_safe_bytes(monkeypatch)
+    monkeypatch.setattr(step5, "load_config", lambda path: _config())
+    monkeypatch.setattr(step5, "post_chat", lambda *a: _reply(_valid_vector(), model="step-5"))
+    out = tmp_path / "smoke.json"
+    step5.smoke(SimpleNamespace(config=tmp_path / "config.json", out=out, allow_paid=True))
+    receipt = json.loads(out.read_text())
+    assert receipt["synthetic_label_free"] is True
+    assert receipt["output_valid"] is True
+    assert receipt["served_model"] == "step-5"
+    assert receipt["usage"]["prompt_tokens"] == 10
+    encoded = json.dumps(receipt)
+    assert "synthetic reasoning" not in encoded
+    assert "Authorization" not in encoded
+    assert "probabilities" not in receipt
+
+
+def test_smoke_transport_retry_is_billed_at_conservative_reservation(tmp_path, monkeypatch):
+    _patch_safe_bytes(monkeypatch)
+    monkeypatch.setattr(step5, "load_config", lambda path: _config())
+    calls = []
+    def fake_post(*args):
+        calls.append(args)
+        if len(calls) == 1:
+            raise step5.TransportFailure(503, True, "HTTPError")
+        return _reply(_valid_vector(), model="step-5")
+    monkeypatch.setattr(step5, "post_chat", fake_post)
+    out = tmp_path / "smoke.json"
+    step5.smoke(SimpleNamespace(config=tmp_path / "config.json", out=out, allow_paid=True))
+    receipt = json.loads(out.read_text())
+    assert len(receipt["attempts"]) == 2
+    assert receipt["cost_is_estimate"] is True
+    assert receipt["usage"]["prompt_tokens"] > 10
+    assert receipt["cost"] > 0
+
+
+def test_truncated_synthetic_smoke_blocks_dev_collection(tmp_path, monkeypatch):
+    _patch_safe_bytes(monkeypatch)
+    monkeypatch.setattr(step5, "load_config", lambda path: _config())
+    monkeypatch.setattr(step5, "post_chat", lambda *a: _reply(_valid_vector(), finish="length", model="step-5"))
+    out = tmp_path / "smoke.json"
+    with pytest.raises(SystemExit, match="smoke failed"):
+        step5.smoke(SimpleNamespace(config=tmp_path / "config.json", out=out, allow_paid=True))
+    receipt = json.loads(out.read_text())
+    assert receipt["output_valid"] is False
+    assert receipt["outcome"] == "truncated"
+
+
 def test_budget_reservation_stops_before_a_request():
     budget = step5.Budget(_config(max_cost=0.000001))
     with pytest.raises(RuntimeError, match="cost cap"):
@@ -342,6 +390,7 @@ def test_infer_resumes_by_id_retries_transport_only_and_freezes_before_labels(tm
     assert freeze["failures"] == {"invalid_output": 1}
     assert freeze["api_requests"] == 3
     assert freeze["transport_retries"] == 1
+    assert freeze["cost_is_estimate"] is True
     assert freeze["valid_by_task"] == {"node": 1}
     # A wrong independently accepted digest stops before any target read.
     monkeypatch.setattr(pilot, "read_rows", lambda *a, **k: pytest.fail("target read before freeze verification"))

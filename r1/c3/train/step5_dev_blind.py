@@ -363,23 +363,37 @@ class Budget:
         self.spent += cost
 
 
+def transport_failure_usage(config: dict, messages: list[dict]) -> dict:
+    prompt = prompt_token_upper_bound(messages)
+    completion = config["max_tokens"]
+    usage = {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": prompt + completion,
+             "cached_input_tokens": 0, "usage_complete": False, "cost_is_estimate": True}
+    usage["cost"] = request_cost(config, usage)
+    return usage
+
+
 def smoke(args) -> None:
     config = load_config(args.config)
     messages = prompt_messages(synthetic_prompt())
     budget = Budget(config)
     attempts = []
     outcome, vector, metadata = "request_failed", None, {}
-    usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
-             "cached_input_tokens": 0, "usage_complete": False, "cost_is_estimate": False, "cost": 0.0}
+    total_usage = Counter()
+    total_cost = 0.0
+    cost_is_estimate = False
     for attempt in range(1, config["max_transport_attempts"] + 1):
         budget.check(messages)
         record = {"attempt": attempt, "request_sent": True}
         try:
             reply = post_chat(config, messages)
         except TransportFailure as exc:
+            usage = transport_failure_usage(config, messages)
             record |= {"outcome": "request_failed", "http_status": exc.status,
-                       "error_class": exc.error_class, "retryable": exc.retryable}
+                       "error_class": exc.error_class, "retryable": exc.retryable, "usage": usage}
             attempts.append(record)
+            total_cost += usage["cost"]
+            cost_is_estimate = True
+            budget.add(usage["cost"])
             if exc.retryable and attempt < config["max_transport_attempts"]:
                 if exc.retry_after:
                     time.sleep(exc.retry_after)
@@ -394,8 +408,15 @@ def smoke(args) -> None:
         elif outcome in FAILURE_CODES:
             record["invalid"] = outcome
         attempts.append(record)
+        total_cost += usage["cost"]
+        cost_is_estimate = cost_is_estimate or usage["cost_is_estimate"]
         budget.add(usage["cost"])
         break
+    for record in attempts:
+        for key in ("prompt_tokens", "completion_tokens", "total_tokens", "cached_input_tokens"):
+            total_usage[key] += int(record["usage"].get(key, 0))
+    usage = dict(total_usage) | {"usage_complete": not cost_is_estimate, "cost_is_estimate": cost_is_estimate,
+                                 "cost": total_cost}
     actual_model = metadata.get("actual_model")
     receipt = {
         "schema": SCHEMA + "-smoke/1",
@@ -410,8 +431,8 @@ def smoke(args) -> None:
         "probability_sum": sum(vector) if vector is not None else None,
         "attempts": attempts,
         "usage": usage,
-        "cost": usage["cost"],
-        "cost_is_estimate": usage["cost_is_estimate"],
+        "cost": total_cost,
+        "cost_is_estimate": cost_is_estimate,
         "usage_complete": usage["usage_complete"],
         "currency": config["currency"],
         "code": code_hashes(),
@@ -422,7 +443,7 @@ def smoke(args) -> None:
         raise SystemExit("synthetic smoke failed; dev collection is not allowed")
     if budget.spent > config["max_cost"] + 1e-12:
         raise SystemExit("synthetic smoke exceeded the author's total cost cap; dev collection is not allowed")
-    print(json.dumps({"smoke": "PASS", "served_model": actual_model, "cost": usage["cost"],
+    print(json.dumps({"smoke": "PASS", "served_model": actual_model, "cost": total_cost,
                       "currency": config["currency"], "usage": usage}, sort_keys=True))
 
 
@@ -543,9 +564,11 @@ def infer(args) -> None:
             try:
                 reply = post_chat(config, messages)
             except TransportFailure as exc:
+                usage = transport_failure_usage(config, messages)
                 record |= {"outcome": "request_failed", "http_status": exc.status,
-                           "error_class": exc.error_class, "retryable": exc.retryable}
+                           "error_class": exc.error_class, "retryable": exc.retryable, "usage": usage}
                 append_jsonl(attempts_path, record)
+                budget.add(usage["cost"])
                 if exc.retryable and attempt_counts[pid] < config["max_transport_attempts"]:
                     if exc.retry_after:
                         time.sleep(exc.retry_after)
