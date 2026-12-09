@@ -128,3 +128,8 @@ python3 -c 'import os; print(bool(os.environ.get("STEP_API_KEY")))'
 **smoke only** (`smoke --config <relay config> --out <fresh>/step5-smoke-1.json --allow-paid`) and report the receipt: status, returned model
 ID, usage tokens, computed cost (no key, no prompt/response text). **Then HOLD** for the author's billing check; `infer` only after the
 coordinator posts it.
+
+## /ceph/dwong out of quota (Compute 154, 9 Dec 19:44Z) — Step5 output location
+Write all Step5 outputs (smoke/infer/freeze/score receipts, logs) to a fresh dir on a writable filesystem (`/work/dwong/...` or
+`/ceph/srv/dwong/paperb/...`), never into the over-quota `/ceph/dwong`. Reading the existing config/checkout there is fine. Before the
+smoke, confirm the output dir is writable and has ≥ 1 GiB free; record the path in the receipt section. Nothing in /ceph/dwong is deleted.

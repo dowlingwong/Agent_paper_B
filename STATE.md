@@ -905,3 +905,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **22:55:** chunk 13 A3/tabular_mlp 13/18 sealed campaigns, 257/257 worker runs succeeded (Compute 153). Stage-admission builder + handoff on audit B (local 2fd7bb2b) → routed to the audit reviewer. Step5: key file still 644 → waiting for author chmod 600.
 
 **23:30:** Stage-admission builder ACCEPTED WITH CONDITIONS C1–C6 @ 2fd7bb2b (review 956fdfa9) — conditions + 14-step order carded on the D.3b card. Builder merge to main deferred to the admission bundle (suite then). D.3b chunk 13 running; Step5 waiting for chmod 600.
+
+**23:55:** chunk 13 A3/tabular_mlp PASS (354/354 succeeded, 0 failures; held 1.473 h); pooled 673/4,661 = 14.44 %. 13/14 sealed; cumulative 14.827 h. Chunk 14 A5/tabular_mlp (last) started 19:15Z shared card 6. Audit checkout B staged on deepthought /work (gate PASS; no stage). /ceph/dwong over quota (EDQUOT) → Step5 outputs moved to writable fs (carded); told the author. Step5 key still 644.
