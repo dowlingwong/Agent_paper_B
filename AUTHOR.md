@@ -188,3 +188,10 @@ worker run before launch).
   (provisional worst case USD 1.91, ≈ USD 2.30 with 20 % headroom); and `STEP_API_KEY` set by the author on the run host (agents never
   handle credentials).
 - Proposed reply (NOT yet given by the author): `Step5：模型 <model-id>，区域 <region>，预算上限 USD <cap>；密钥我已在 deepthought 设好`
+
+### D.3b capacity (9 Dec; informational, optional action)
+Attempt 04 is launched and waiting for an empty RTX 6000 Ada: since ~08:50Z all eight Ada cards are held by another user's jobs (~3 GiB,
+95 % utilisation each). We never touch other users' processes. The signed note requires the RTX 6000 Ada class (other hosts would be a
+design change). Remaining: 7 of 14 chunks (~7–8 h once a card is free).
+- Option (no reply needed): keep waiting; the launcher re-checks every 60 s.
+- Optional, author only: ask the Ada card owner to free one card for Paper B (an outward contact the coordinator does not make).
