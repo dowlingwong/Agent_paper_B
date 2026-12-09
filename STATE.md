@@ -839,3 +839,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **07:10:** Step5 joint-partition fix delivered (5d7e7c10) → recheck 3 routed. D.3b chunk 03 A3/openml_breast_w in progress (Compute report 128).
 
 **07:40:** Step5 recheck 3: within-comparison fix holds; cross-comparison additivity still recovers a suppressed row (p9). Carded per-scope suppression + p9 + a general linear-span publication guard (or pooled-only decision values). Paid run still gated.
+
+**08:00:** D.3b chunk 03 A3/openml_breast_w: 260/360 worker successes, 100 failures (min 11 successes/campaign; all 18 ended on the W cap); 437 calls; held 0.845 h; cumulative 3.394 h; sealed 18fd9a78. Chunk 04 A5/openml_breast_w running since 04:11Z. Pooled stage failure rate so far 100/1,079 = 9.3 % (< 18.53 %). URGENT carded: classify the 100 failures (admitted invalid_config classes vs other runtime_error = STOP) before chunk 05; confirm whether the entry enforces the STOPs. Step5 per-scope fix 669e3ec8 → recheck 4 next.
