@@ -98,3 +98,18 @@ When both pass, run exactly the review's command sequence (audit → estimate �
 FREEZE.json sha to the coordinator for independent acceptance → score with the accepted freeze sha). Report after smoke, after freeze, and
 after score (public summary only; quote `reference_check.ok` and the disclosed RPS residual). Never take Ada or the deepthought capacity the
 D.3b terminal audit needs.
+
+## Author update (9 Dec 18:40) — endpoint change + key placed
+Author: "STEP_API_KEY建好了, 在/home/dwong下面，model name是step-5， url is https://co.air-outer.com/v1".
+1. **Key:** never read, cat, grep, print or copy any file holding the key. Check only presence in the run shell:
+   `bash -lc 'python3 -c "import os; print(bool(os.environ.get(\"STEP_API_KEY\")))"'` (and the non-login shell). If it is not visible that
+   way, report — the coordinator will ask the author for the exact file and permission to load it into the run shell without displaying it.
+2. **New config (author's endpoint):** copy the reviewed config to `/ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json`,
+   changing ONLY `endpoint` to `https://co.air-outer.com/v1` (`requested_model` stays `step-5`; reasoning, max_tokens, temperature, top_p,
+   timeout, attempts, currency, cap and prices unchanged). Record its sha256. Amend protocol §1 on a branch quoting the author and the new
+   config hash (docs only; code unchanged at 7d77b4de). The code refuses redirects and checks the returned model ID — report exactly what
+   the endpoint returns.
+3. **Run up to and including the smoke only** (with PYTHONPATH = clean checkout of 7d77b4de and the new config): `audit`, `estimate`,
+   `smoke --allow-paid`. Report the smoke receipt (status, returned model ID, usage, computed cost) — **then HOLD**. The author compares the
+   relay's billed amount with the receipt (§9 dashboard check; the cap assumes StepFun list prices). `infer` only after the coordinator
+   posts the author's confirmation.

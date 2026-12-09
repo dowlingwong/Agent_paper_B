@@ -891,3 +891,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **19:55:** D.3b chunk 11 A3/openml_sonar PASS (Compute 148; 50 invalid_config; pooled 15.61 %). 11/14 sealed. Chunk 12 running shared. Step5 key absent.
 
 **20:25:** D.3b chunk 12 A5/openml_sonar running (10/18 at 18:12 local); audit provenance pre-check PASS (Compute 149). Carded local/20261209-01: stage-admission receipt builder (exception-class counts, ParserError disclosure), audit pre-steps m2–m4, results-table template — ready for when chunk 14 seals.
+
+**20:45:** AUTHOR: STEP_API_KEY set (under /home/dwong), model step-5, endpoint https://co.air-outer.com/v1 (a relay, not api.stepfun.com). Carded: presence check only (never read the key file); new config with only the endpoint changed + protocol §1 amendment; run audit/estimate/smoke then HOLD for the author's billing check before infer. Asked the author how the key is exposed (profile export vs file) and to confirm relay billing after the smoke.
