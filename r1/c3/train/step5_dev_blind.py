@@ -438,25 +438,68 @@ def transport_failure_usage(config: dict, messages: list[dict]) -> dict:
     return usage
 
 
+def _smoke_pending_path(out: Path) -> Path:
+    return out.parent / (out.name + ".pending.json")
+
+
 def smoke(args) -> None:
     config = load_config(args.config)
+    digest = config_digest(config)
     messages = prompt_messages(synthetic_prompt())
+    out = Path(args.out)
+    pending_path = _smoke_pending_path(out)
+    pending_cost = 0.0
+    pending_attempt = None
+    if pending_path.exists():
+        # A marker proves that a previous smoke process may have sent a billed
+        # request without writing its receipt.  Charge its reservation once
+        # and count it against the two-attempt cap before any new send.
+        pending = json.loads(pending_path.read_bytes())
+        if pending.get("config_sha256") != digest:
+            raise ValueError("pending smoke attempt belongs to a different config")
+        pending_cost = float(pending["reserved_cost"])
+        pending_prompt = int(pending["prompt_tokens"])
+        pending_completion = int(pending["completion_tokens"])
+        pending_attempt = {
+            "attempt": int(pending.get("attempt", 1)), "request_sent": True,
+            "outcome": "request_failed", "http_status": None,
+            "error_class": "PendingAttemptLost", "retryable": True,
+            "usage": {"prompt_tokens": pending_prompt, "completion_tokens": pending_completion,
+                      "total_tokens": pending_prompt + pending_completion,
+                      "cached_input_tokens": 0, "usage_complete": False,
+                      "cost_is_estimate": True, "cost": pending_cost},
+        }
+        clear_pending(pending_path)
     prior_paths = [Path(path) for path in getattr(args, "prior_smoke", [])]
     prior_receipts = [json.loads(pilot.captured_bytes(path)) for path in prior_paths]
-    if any(receipt.get("config_sha256") != config_digest(config) for receipt in prior_receipts):
+    if any(receipt.get("config_sha256") != digest for receipt in prior_receipts):
         raise ValueError("prior smoke receipt config differs from this smoke")
     prior_cost = sum(float(receipt["cost"]) for receipt in prior_receipts)
-    budget = Budget(config, prior_cost)
-    attempts = []
+    budget = Budget(config, prior_cost + pending_cost)
+    attempts = [pending_attempt] if pending_attempt else []
     outcome, vector, metadata = "request_failed", None, {}
     total_usage = Counter()
-    total_cost = 0.0
-    cost_is_estimate = False
-    for attempt in range(1, config["max_transport_attempts"] + 1):
+    total_cost = pending_cost
+    cost_is_estimate = pending_attempt is not None
+    first_attempt = pending_attempt["attempt"] + 1 if pending_attempt else 1
+    for attempt in range(first_attempt, config["max_transport_attempts"] + 1):
         budget.check(messages)
         record = {"attempt": attempt, "request_sent": True}
+        # Fsynced before the request can leave the process, exactly as in infer.
+        write_pending(pending_path, {
+            "config_sha256": digest, "attempt": attempt, "request_sent": True,
+            "reserved_cost": budget.reserve(messages),
+            "prompt_tokens": prompt_token_upper_bound(messages),
+            "completion_tokens": config["max_tokens"], "currency": config["currency"],
+            "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        })
         try:
             reply = post_chat(config, messages)
+            try:
+                usage = usage_from_reply(reply, messages, config)
+                outcome, vector, metadata = interpret_reply(reply, config, messages)
+            except (AttributeError, KeyError, TypeError, ValueError):
+                raise TransportFailure(200, True, "MalformedUsage") from None
         except TransportFailure as exc:
             usage = transport_failure_usage(config, messages)
             record |= {"outcome": "request_failed", "http_status": exc.status,
@@ -465,13 +508,12 @@ def smoke(args) -> None:
             total_cost += usage["cost"]
             cost_is_estimate = True
             budget.add(usage["cost"])
+            clear_pending(pending_path)
             if exc.retryable and attempt < config["max_transport_attempts"]:
                 if exc.retry_after:
                     time.sleep(exc.retry_after)
                 continue
             break
-        usage = usage_from_reply(reply, messages, config)
-        outcome, vector, metadata = interpret_reply(reply, config, messages)
         record |= {"outcome": outcome, "http_status": 200, "actual_model": metadata.get("actual_model"),
                    "finish_reason": metadata.get("finish_reason"), "usage": usage}
         if outcome == "valid":
@@ -482,6 +524,7 @@ def smoke(args) -> None:
         total_cost += usage["cost"]
         cost_is_estimate = cost_is_estimate or usage["cost_is_estimate"]
         budget.add(usage["cost"])
+        clear_pending(pending_path)
         break
     for record in attempts:
         for key in ("prompt_tokens", "completion_tokens", "total_tokens", "cached_input_tokens"):
@@ -493,7 +536,7 @@ def smoke(args) -> None:
         "schema": SCHEMA + "-smoke/1",
         "synthetic_label_free": True,
         "config": config,
-        "config_sha256": config_digest(config),
+        "config_sha256": digest,
         "requested_model": config["requested_model"],
         "served_model": actual_model,
         "output_valid": outcome == "valid",
@@ -513,7 +556,7 @@ def smoke(args) -> None:
         "code": code_hashes(),
         "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    write_json(args.out, receipt)
+    write_json(out, receipt)
     if outcome != "valid" or not actual_model:
         raise SystemExit("synthetic smoke failed; dev collection is not allowed")
     if budget.spent > config["max_cost"] + 1e-12:
@@ -774,6 +817,11 @@ def freeze(args) -> None:
         status = row.get("http_status")
         if type(status) is int and 400 <= status < 500 and status not in (408, 429):
             raise ValueError("attempt ledger contains a non-retryable HTTP 4xx; no freeze is permitted")
+        # Defence in depth: a refused redirect (3xx) and any other failure the
+        # transport marked non-retryable must block freeze even if the stop
+        # file was removed by hand.
+        if row.get("retryable") is False:
+            raise ValueError("attempt ledger contains a non-retryable transport failure; no freeze is permitted")
     attempts_by_id = defaultdict(list)
     for row in attempts:
         attempts_by_id[row["proposal_id"]].append(row)
@@ -1073,8 +1121,8 @@ def score_rosters(train: list[dict], dev_rows: list[dict], step5_rows: list[dict
     }
 
 
-def _public_estimate(estimate: dict, rows: int) -> dict:
-    if rows < MIN_CELL_ROWS:
+def _public_estimate(estimate: dict, rows: int, *, suppress: bool = False) -> dict:
+    if suppress or rows < MIN_CELL_ROWS:
         return {"rows": rows, "suppressed": True}
     return {"rows": rows, "suppressed": False, "estimate": estimate["estimate"], "ci95": estimate["ci95"]}
 
@@ -1117,25 +1165,52 @@ def _public_case(case: dict, directions: dict) -> dict:
     return dict(case)
 
 
+def _hidden_cell_rows(cells: dict) -> int:
+    """Rows held by suppressed cells that actually contain data.
+
+    Empty partitions (for example unused decision directions) are always
+    suppressed at zero rows and expose nothing, so they do not require a
+    complementary suppression.
+    """
+    return sum(int(cell.get("rows", 0)) for cell in cells.values()
+               if cell.get("suppressed") and int(cell.get("rows", 0)) > 0)
+
+
+def _needs_complement(cells: dict) -> bool:
+    """True when a suppressed remainder of 1..4 rows could be differenced out."""
+    hidden = _hidden_cell_rows(cells)
+    return 0 < hidden < MIN_CELL_ROWS
+
+
 def _public_comparison(comparison: dict) -> dict:
     if comparison["rps"] is None:
         return {"paired_rows": 0, "paired_search_starts": 0, "tasks_in_estimate": [],
                 "single_start_tasks": [], "rps": None, "decisions": None, "note": comparison["note"]}
     rps, dec = comparison["rps"], comparison["decisions"]
     directions = _public_directions(dec["totals_by_direction"])
+    rps_tasks = _public_task(rps["by_task"])
+    decision_tasks = _public_task(dec["by_task"])
+    # Complementary suppression: a hidden cell of 1..4 rows must not be
+    # recoverable by subtracting the published cells from a published pooled
+    # or equal-task value.  Suppress the aggregate for that partition too.
+    hide_task_aggregates = _needs_complement(rps_tasks) or _needs_complement(decision_tasks)
+    hide_decision_aggregate = hide_task_aggregates or _needs_complement(directions)
     return {
         "paired_rows": rps["paired_rows"], "paired_search_starts": rps["paired_search_starts"],
         "tasks_in_estimate": rps["tasks_in_estimate"], "single_start_tasks": rps["single_start_tasks"],
         "rps": {"left": rps["left"], "right": rps["right"], "columns": rps["columns"],
-                "by_task": _public_task(rps["by_task"]),
-                "pooled": _public_estimate(rps["pooled"], rps["paired_rows"]),
-                "equal_task": _public_estimate(rps["equal_task"], rps["paired_rows"])},
+                "by_task": rps_tasks,
+                "pooled": _public_estimate(rps["pooled"], rps["paired_rows"], suppress=hide_task_aggregates),
+                "equal_task": _public_estimate(rps["equal_task"], rps["paired_rows"],
+                                               suppress=hide_task_aggregates)},
         "decisions": {"counts": dec["counts"], "run_table": dec["run_table"],
                       "keep_table_given_both_run": dec["keep_table_given_both_run"],
                       "totals_by_direction": directions,
-                      "by_task": _public_task(dec["by_task"]),
-                      "pooled": _public_estimate(dec["pooled"], dec["paired_rows"]),
-                      "equal_task": _public_estimate(dec["equal_task"], dec["paired_rows"]),
+                      "by_task": decision_tasks,
+                      "pooled": _public_estimate(dec["pooled"], dec["paired_rows"],
+                                                 suppress=hide_decision_aggregate),
+                      "equal_task": _public_estimate(dec["equal_task"], dec["paired_rows"],
+                                                     suppress=hide_task_aggregates),
                       "case_sensitivity": {name: _public_case(case, directions)
                                             for name, case in dec["case_sensitivity"].items()}},
     }

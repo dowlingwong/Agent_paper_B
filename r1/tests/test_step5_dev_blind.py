@@ -184,6 +184,54 @@ def test_smoke_transport_retry_is_billed_at_conservative_reservation(tmp_path, m
     assert receipt["cost"] > 0
 
 
+def test_smoke_charges_a_lost_pending_attempt_before_a_new_request(tmp_path, monkeypatch):
+    config = _config()
+    monkeypatch.setattr(step5, "load_config", lambda path: config)
+    out = tmp_path / "smoke.json"
+    pending = tmp_path / "smoke.json.pending.json"
+    messages = step5.prompt_messages(step5.synthetic_prompt())
+    reservation = step5.Budget(config).reserve(messages)
+    pending.write_text(step5.canonical_json({
+        "config_sha256": step5.config_digest(config), "attempt": 1, "request_sent": True,
+        "reserved_cost": reservation, "prompt_tokens": step5.prompt_token_upper_bound(messages),
+        "completion_tokens": config["max_tokens"], "currency": config["currency"],
+    }).decode())
+    calls = []
+    def fake_post(*args):
+        calls.append(args)
+        return _reply(_valid_vector(), model="step-5")
+    monkeypatch.setattr(step5, "post_chat", fake_post)
+    step5.smoke(SimpleNamespace(config=tmp_path / "config.json", out=out, allow_paid=True))
+    receipt = json.loads(out.read_text())
+    assert len(calls) == 1  # the lost attempt consumes the first of the two allowed sends
+    assert receipt["attempts"][0]["error_class"] == "PendingAttemptLost"
+    assert receipt["attempts"][0]["attempt"] == 1
+    assert receipt["attempts"][1]["attempt"] == 2
+    assert receipt["cost"] >= reservation
+    assert receipt["cost_is_estimate"] is True
+    assert not pending.exists()
+
+
+def test_smoke_malformed_200_is_charged_and_capped(tmp_path, monkeypatch):
+    config = _config()
+    monkeypatch.setattr(step5, "load_config", lambda path: config)
+    calls = []
+    def fake_post(*args):
+        calls.append(args)
+        return []
+    monkeypatch.setattr(step5, "post_chat", fake_post)
+    out = tmp_path / "smoke.json"
+    with pytest.raises(SystemExit, match="smoke failed"):
+        step5.smoke(SimpleNamespace(config=tmp_path / "config.json", out=out, allow_paid=True))
+    receipt = json.loads(out.read_text())
+    assert len(calls) == 2
+    assert receipt["outcome"] == "request_failed"
+    assert all(attempt["error_class"] == "MalformedUsage" for attempt in receipt["attempts"])
+    assert receipt["cost_is_estimate"] is True
+    assert not (tmp_path / "smoke.json.pending.json").exists()
+
+
+
 def test_truncated_synthetic_smoke_blocks_dev_collection(tmp_path, monkeypatch):
     _patch_safe_bytes(monkeypatch)
     monkeypatch.setattr(step5, "load_config", lambda path: _config())
@@ -632,10 +680,89 @@ def test_public_summary_suppresses_cells_below_five_rows():
     assert public["decisions"]["totals_by_direction"]["left_only_runs"] == {"rows": 1, "suppressed": True}
     assert public["decisions"]["totals_by_direction"]["agree"]["suppressed"] is False
     assert "net_utility" in public["decisions"]["totals_by_direction"]["agree"]
-    assert public["rps"]["pooled"]["suppressed"] is False
-    assert public["decisions"]["pooled"]["suppressed"] is False
+    # Complementary suppression: the one-row task and one-row direction are
+    # each 1..4 rows, so the pooled and equal-task aggregates are hidden too.
+    assert public["rps"]["pooled"] == {"rows": 6, "suppressed": True}
+    assert public["rps"]["equal_task"] == {"rows": 6, "suppressed": True}
+    assert public["decisions"]["pooled"] == {"rows": 6, "suppressed": True}
+    assert public["decisions"]["equal_task"] == {"rows": 6, "suppressed": True}
     assert public["decisions"]["case_sensitivity"]["largest_negative"] == {"suppressed": True}
     assert public["decisions"]["case_sensitivity"]["largest_positive"]["task"] == "five"
+
+
+def test_public_summary_complementary_suppression_blocks_task_subtraction_p5c():
+    """p5c: pooled minus published task cells must not recover a single-row task."""
+    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
+    tasks = {f"task{i}": {"rows": 27, "search_starts": 3} | estimate for i in range(6)}
+    tasks["single"] = {"rows": 1, "search_starts": 1} | estimate
+    comparison = {
+        "paired_rows": 163,
+        "rps": {
+            "paired_rows": 163, "paired_search_starts": 19,
+            "tasks_in_estimate": [*tasks], "single_start_tasks": ["single"],
+            "left": "a", "right": "b", "columns": [],
+            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
+        },
+        "decisions": {
+            "paired_rows": 163, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
+            "totals_by_direction": {"agree": {"rows": 163, "candidate_gain": 0.0,
+                                              "net_runs": 0, "retained_gain": 0.0,
+                                              "net_utility": 0.0}},
+            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
+            "case_sensitivity": {"largest_negative": {"task": "single", "direction": "agree",
+                                                       "net_utility_bin": "[0, 0.1]"},
+                                 "largest_positive": {"task": "task0", "direction": "agree",
+                                                      "net_utility_bin": "[0, 0.1]"}},
+        },
+    }
+    public = step5._public_comparison(comparison)
+    assert public["rps"]["by_task"]["single"] == {"rows": 1, "search_starts": 1, "suppressed": True}
+    assert public["rps"]["by_task"]["task0"]["suppressed"] is False
+    assert public["rps"]["pooled"] == {"rows": 163, "suppressed": True}
+    assert public["rps"]["equal_task"] == {"rows": 163, "suppressed": True}
+    assert "estimate" not in public["rps"]["pooled"]
+    # No published aggregate can now be differenced against the six task cells.
+    assert all("estimate" not in cell for cell in public["rps"]["by_task"].values()
+               if cell["suppressed"])
+
+
+def test_public_summary_complementary_suppression_blocks_direction_subtraction_p5b():
+    """p5b: pooled net utility minus published directions must not recover one row."""
+    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
+    tasks = {f"task{i}": {"rows": 26, "search_starts": 3} | estimate for i in range(7)}
+    tasks["task0"]["rows"] = 25  # 180 agreeing rows + 1 disagreeing row = 181
+    comparison = {
+        "paired_rows": 181,
+        "rps": {
+            "paired_rows": 181, "paired_search_starts": 21, "tasks_in_estimate": [*tasks],
+            "single_start_tasks": [], "left": "a", "right": "b", "columns": [],
+            "by_task": tasks, "pooled": estimate, "equal_task": estimate,
+        },
+        "decisions": {
+            "paired_rows": 181, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
+            "totals_by_direction": {
+                "agree": {"rows": 180, "candidate_gain": 0.0, "net_runs": 0,
+                          "retained_gain": 0.0, "net_utility": 0.0},
+                "left_only_runs": {"rows": 1, "candidate_gain": -0.267595,
+                                   "net_runs": 1, "retained_gain": -0.167595,
+                                   "net_utility": -0.267595},
+            },
+            "by_task": tasks,
+            "pooled": {"estimate": [-1.0, -1.0, -0.267595], "ci95": [[-1.0] * 3, [0.0] * 3]},
+            "equal_task": estimate,
+            "case_sensitivity": {"largest_negative": {"task": "task0", "direction": "left_only_runs",
+                                                       "net_utility_bin": "(-1, -0.1]"},
+                                 "largest_positive": {"task": "task1", "direction": "agree",
+                                                      "net_utility_bin": "[0, 0.1]"}},
+        },
+    }
+    public = step5._public_comparison(comparison)
+    assert public["decisions"]["totals_by_direction"]["left_only_runs"] == {"rows": 1, "suppressed": True}
+    assert public["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
+    assert "estimate" not in public["decisions"]["pooled"]
+    assert public["decisions"]["case_sensitivity"]["largest_negative"] == {"suppressed": True}
+    assert public["decisions"]["totals_by_direction"]["agree"]["suppressed"] is False
+
 
 
 def test_crash_recovery_refuses_completed_response_without_served_model(tmp_path, monkeypatch):
@@ -668,6 +795,24 @@ def test_freeze_refuses_a_stale_nonretryable_http_4xx_attempt(tmp_path, monkeypa
                                             "actual_model": "step-5", "probabilities": _valid_vector(),
                                             "usage": {"cost": 0.0}}))
     with pytest.raises(ValueError, match="non-retryable HTTP 4xx"):
+        step5.freeze(SimpleNamespace(roster=tmp_path / "roster", run_dir=run_dir))
+
+
+def test_freeze_refuses_a_stale_nonretryable_3xx_attempt(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    run_dir = _manual_run(tmp_path, config, smoke_path)
+    with (run_dir / "predictions.jsonl").open("wb") as preds, (run_dir / "attempts.jsonl").open("wb") as attempts:
+        for row in dev:
+            preds.write(step5.canonical_json({"proposal_id": row["proposal_id"], "probabilities": _valid_vector()}))
+        attempts.write(step5.canonical_json({"proposal_id": "d1", "attempt": 1, "request_sent": True,
+                                            "outcome": "request_failed", "http_status": 302,
+                                            "error_class": "HTTPError", "retryable": False,
+                                            "usage": {"cost": 0.0}}))
+        attempts.write(step5.canonical_json({"proposal_id": "d2", "attempt": 1, "request_sent": True,
+                                            "outcome": "valid", "http_status": 200,
+                                            "actual_model": "step-5", "probabilities": _valid_vector(),
+                                            "usage": {"cost": 0.0}}))
+    with pytest.raises(ValueError, match="non-retryable transport failure"):
         step5.freeze(SimpleNamespace(roster=tmp_path / "roster", run_dir=run_dir))
 
 
