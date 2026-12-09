@@ -1,0 +1,40 @@
+date_utc=2026-12-09T12:28:18Z
+base_main=8349f87e8cad8acfbb2b5eb644d367b313f62160
+base_prep=9999c30702d08c6877d228afcb76e13e287ae526
+
+syntax_and_json:
+bash_version=GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+launcher:
+  syntax OK
+wrapper:
+  syntax OK
+expected_seals:
+  JSON OK
+stub:
+  syntax OK
+
+card_helpers:
+PASS D/card0_free                 no
+RESULT PASS
+
+launcher_stub_dryruns:
+A-empty scenario=A mode=auto rc=0
+B-shared scenario=B mode=auto rc=0
+C-wait scenario=C mode=auto rc=124
+D-pinned-shared scenario=D mode=pinned rc=0
+E-pinned-busy scenario=C mode=pinned rc=79
+
+host_launcher_prepare_only:
+dryrun-20261209-c launch_rc=0 skip_rc=73
+gpu_index=6
+card_select_mode=empty
+min_free_mib=34816
+prior_roots=/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-03:/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04
+prior_held=8.719179
+
+host_wrapper_skip_only:
+dryrun-20261209-c launch_rc=0 skip_rc=73
+  reason: attempt-04 holds cpus-64-79.lock; the signed preflight re-locks it (rc 73)
+
+git_diff_check:
+  clean

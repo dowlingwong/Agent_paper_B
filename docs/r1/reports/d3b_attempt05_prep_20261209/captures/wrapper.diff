@@ -1,0 +1,234 @@
+--- a/run_d3b_prod_20261208a.sh
++++ b/run_d3b_prod_20261208a.sh
+@@ -7,8 +7,11 @@
+ # the reviewed `d3b_launch` gate inside the chunk; this wrapper runs a no-GPU preflight
+ # of the same gate before any service starts.
+ #
+-# The run is one of the 14 signed chunks at a time, on one empty RTX 6000 Ada.  A failed
+-# chunk preserves its scene and stops the driver; the next attempt uses fresh paths.
++# The run is one of the 14 signed chunks at a time, on one RTX 6000 Ada.  An
++# empty card is taken first; under R1-D3B-SHARED-ADMISSION a card with at least
++# 34 GiB free may be shared with a foreign process, which is never touched.  A
++# failed chunk preserves its scene and stops the driver; the next attempt uses
++# fresh paths.
+ set -uo pipefail
+ 
+ R=/data1/zli538/paperb_d3b_prod_20261208
+@@ -57,9 +60,22 @@
+ START_TAG=${D3B_START_TAG:-01}
+ case "$START_TAG" in 0[1-9]|1[0-4]) ;; *) echo "STOP: D3B_START_TAG must be 01..14" >&2; exit 76 ;; esac
+ CHUNK_ROOTS=$RUN/chunk_roots.json
+-# Attempt 04 resume guards: accepted earlier-chunk seals and a bounded card wait.
++# Attempt 05 resume guards: accepted earlier-chunk seals and a bounded card wait.
+ EXPECTED_SEALS=${D3B_EXPECTED_SEALS:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/expected_seals.json}
+ CARD_WAIT=${D3B_CARD_WAIT_SECONDS:-60}
++# R1-D3B-SHARED-ADMISSION: an empty card is preferred; otherwise a card with at
++# least this much free memory may be shared.  D.3b needs ≈31 GiB for the
++# proposer and the A5 sidecar; the signed floor is 34 GiB (34816 MiB).
++MIN_FREE_MIB=34816
++# The prior roots are searched in order for already-sealed chunks.  The latest
++# root carries the cumulative held-device total.
++PRIOR_ROOTS=${D3B_PRIOR_ROOTS:-${D3B_PRIOR_ROOT:-}}
++PRIOR_ROOT=${D3B_PRIOR_ROOT:-}
++if [ -z "$PRIOR_ROOT" ] && [ -n "$PRIOR_ROOTS" ]; then PRIOR_ROOT=${PRIOR_ROOTS##*:}; fi
++PRIOR_ROOT_ARRAY=()
++if [ -n "$PRIOR_ROOTS" ]; then
++  IFS=':' read -r -a PRIOR_ROOT_ARRAY <<< "$PRIOR_ROOTS"
++fi
+ 
+ mkdir -p "$CHUNKS" "$LOGS" "$STATUS" "$AUTH"
+ exec >>"$RUN/driver.log" 2>&1
+@@ -86,6 +102,7 @@
+ SPID=""
+ SCID=""
+ CARD=""
++CARD_ADMIT_MODE=""
+ UUID=""
+ LEASE=""
+ 
+@@ -240,43 +257,94 @@
+ fi
+ 
+ # ---------------------------------------------------------------- card helpers
+-card_free() {
+-  local index=$1 used pids
++card_memory() {
++  # Print "<total> <used>" in MiB for an Ada index, or return 1 on a bad read.
++  local index=$1 total used
++  total=$(nvidia-smi -i "$index" --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')
+   used=$(nvidia-smi -i "$index" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')
+-  pids=$(nvidia-smi -i "$index" --query-compute-apps=pid --format=csv,noheader 2>/dev/null | tr -d ' ')
+-  [ -n "$used" ] && [ -z "$pids" ] && [ "$used" -le 256 ]
++  [[ "$total" =~ ^[0-9]+$ ]] && [[ "$used" =~ ^[0-9]+$ ]] || return 1
++  printf '%s %s\n' "$total" "$used"
+ }
+ 
+-acquire_card() {
+-  # Attempt 04: wait for the pinned card instead of STOPping when a foreign
+-  # process holds it.  The UUID stays fixed for the whole job: the signed
+-  # protocol binds the supervisor's exec environment to one leased CUDA UUID,
+-  # and job_gpu re-checks /proc/<pid>/environ for every PID in the job tree.
+-  local want=$GPU_ENV index="" uuid lock used pids i
++card_pids() {
++  local index=$1
++  nvidia-smi -i "$index" --query-compute-apps=pid --format=csv,noheader 2>/dev/null | tr -d '[:space:]'
++}
++
++card_free() {
++  # Completely empty: no compute PIDs and no more than 256 MiB used.
++  local index=$1 mem used pids
++  mem=$(card_memory "$index") || return 1
++  used=${mem#* }
++  pids=$(card_pids "$index")
++  [ -z "$pids" ] && [ "$used" -le 256 ]
++}
++
++card_mode() {
++  # Print the admission mode for an Ada index: "empty", "shared" or "wait".
++  # "shared" is the R1-D3B-SHARED-ADMISSION case: a foreign process is present
++  # but at least MIN_FREE_MIB (34 GiB) of card memory is free.
++  local index=$1 mem total used free pids
++  mem=$(card_memory "$index") || { echo wait; return 1; }
++  total=${mem% *}; used=${mem#* }; free=$((total-used))
++  pids=$(card_pids "$index")
++  if [ -z "$pids" ] && [ "$used" -le 256 ]; then
++    echo empty; return 0
++  fi
++  if [ "$free" -ge "$MIN_FREE_MIB" ]; then
++    echo shared; return 0
++  fi
++  echo wait; return 1
++}
++
++card_co_tenants() {
++  # Print "<count> <sum_mib>" for the foreign compute processes on the card.
++  # Count and memory only; no user or process name is recorded.
++  local index=$1 out count sum
++  out=$(nvidia-smi -i "$index" --query-compute-apps=pid,used_memory --format=csv,noheader,nounits 2>/dev/null) || true
++  count=$(printf '%s\n' "$out" | grep -c '[0-9]' || true)
++  sum=$(printf '%s\n' "$out" | awk -F, '{gsub(/ /,"",$2); if ($2 ~ /^[0-9]+$/) s+=$2} END{print s+0}')
++  printf '%s %s\n' "${count:-0}" "${sum:-0}"
++}
++
++acquire_card() {
++  # R1-D3B-SHARED-ADMISSION: prefer an empty pinned card; otherwise wait for
++  # at least MIN_FREE_MIB free and share it without touching the co-tenant.
++  # The UUID stays fixed for the whole job: the signed protocol binds the
++  # supervisor's exec environment to one leased CUDA UUID, and job_gpu re-checks
++  # /proc/<pid>/environ for every PID in the job tree.
++  local want=$GPU_ENV index="" uuid lock mode mode2 mem used free pids co
+   [ -n "$want" ] || return 2
+-  for i in 0 1 2 3 4 5 6 7; do
+-    uuid=$(nvidia-smi -i "$i" --query-gpu=uuid --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d '[:space:]')
+-    if [ "$uuid" = "$want" ]; then index=$i; break; fi
++  for index in 0 1 2 3 4 5 6 7; do
++    uuid=$(nvidia-smi -i "$index" --query-gpu=uuid --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d '[:space:]')
++    [ "$uuid" = "$want" ] && break
++    index=""
+   done
+   [ -n "$index" ] || return 3
+   lock="/data1/zli538/r1_locks/gpu${index}.lock"
+   [ -f "$lock" ] && [ -w "$lock" ] || return 4
+   while :; do
+-    if card_free "$index"; then
++    mode=$(card_mode "$index") || mode=wait
++    if [ "$mode" != "wait" ]; then
+       exec 9>"$lock"
+       if flock -n 9; then
+-        # Re-check after taking the lock: a foreign process may have arrived meanwhile.
+-        if card_free "$index"; then
+-          CARD=$index; UUID=$want; LEASE=$lock
+-          status "card_admitted index=$index uuid=$UUID lease=$lock"
++        # Re-check after taking the lock: memory or co-tenants may have changed.
++        mode2=$(card_mode "$index") || mode2=wait
++        if [ "$mode2" != "wait" ]; then
++          mem=$(card_memory "$index") || mem="0 0"
++          used=${mem#* }; free=$(( ${mem% *} - used ))
++          co=$(card_co_tenants "$index")
++          CARD=$index; UUID=$want; LEASE=$lock; CARD_ADMIT_MODE=$mode2
++          status "card_admitted index=$index uuid=$UUID lease=$lock mode=$mode2 free_mib=$free used_mib=$used co_tenants=${co% *} co_tenant_mib=${co#* }"
+           return 0
+         fi
+       fi
+       exec 9>&- || true
+     fi
+-    used=$(nvidia-smi -i "$index" --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | tr -d ' ')
+-    pids=$(nvidia-smi -i "$index" --query-compute-apps=pid --format=csv,noheader 2>/dev/null | tr -d '[:space:]')
+-    status "card_wait index=$index uuid=$want used=${used:-?} pids=${pids:-none} sleep=${CARD_WAIT}s"
++    mem=$(card_memory "$index") || mem="0 0"
++    used=${mem#* }; free=$(( ${mem% *} - used ))
++    pids=$(card_pids "$index")
++    status "card_wait index=$index uuid=$want used=${used:-?} free=${free:-?} pids=${pids:-none} need_free_mib=$MIN_FREE_MIB sleep=${CARD_WAIT}s"
+     sleep "$CARD_WAIT"
+   done
+ }
+@@ -284,7 +352,7 @@
+ release_card() {
+   exec 9>&-
+   status "card_released index=$CARD uuid=$UUID"
+-  CARD=""; UUID=""; LEASE=""
++  CARD=""; UUID=""; LEASE=""; CARD_ADMIT_MODE=""
+ }
+ 
+ ports_free() {
+@@ -306,16 +374,17 @@
+ 
+ N=0
+ # Every held lease of this run counts (signed note): attempt 01 0.0203 h +
+-# attempt 02 usage.json 0.595772 h.  Attempt 03 sealed usage.json 7.368906 h;
+-# attempt 04 must pass that value as D3B_PRIOR_HELD (checked below).
++# attempt 02 usage.json 0.595772 h, attempt 03 7.368906 h and attempt 04
++# 8.719179 h.  Attempt 05 must pass 8.719179 as D3B_PRIOR_HELD (checked below
++# against the latest prior root's usage.json).
+ TOTAL_HELD=${D3B_PRIOR_HELD:-0.616072}
+-if [ -n "${D3B_PRIOR_ROOT:-}" ] && [ -f "$D3B_PRIOR_ROOT/usage.json" ]; then
+-  PRIOR_TOTAL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["held_device_hours_total"])' "$D3B_PRIOR_ROOT/usage.json" 2>/dev/null) \
+-    || stop 84 "cannot read prior attempt usage.json: $D3B_PRIOR_ROOT/usage.json"
++if [ -n "${PRIOR_ROOT:-}" ] && [ -f "$PRIOR_ROOT/usage.json" ]; then
++  PRIOR_TOTAL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["held_device_hours_total"])' "$PRIOR_ROOT/usage.json" 2>/dev/null) \
++    || stop 84 "cannot read prior attempt usage.json: $PRIOR_ROOT/usage.json"
+   python3 -c 'import sys; sys.exit(0 if abs(float(sys.argv[1])-float(sys.argv[2])) <= 1e-9 else 1)' "$TOTAL_HELD" "$PRIOR_TOTAL" \
+     || stop 84 "D3B_PRIOR_HELD $TOTAL_HELD differs from prior usage.json $PRIOR_TOTAL"
+ fi
+-status "resume_provenance prior_root=${D3B_PRIOR_ROOT:-none} prior_held=$TOTAL_HELD start_tag=$START_TAG"
++status "resume_provenance prior_roots=${PRIOR_ROOTS:-none} prior_root=${PRIOR_ROOT:-none} prior_held=$TOTAL_HELD start_tag=$START_TAG"
+ printf '{}\n' > "$CHUNK_ROOTS"
+ for row in "${ROWS[@]}"; do
+   N=$((N+1))
+@@ -339,9 +408,15 @@
+     # prior attempt root named by D3B_PRIOR_ROOT (verified there, never copied).
+     SKIP_OUT="$OUT"
+     SKIP_SOURCE=current_root
+-    if [ ! -f "$SKIP_OUT/SHA256SUMS" ] && [ -n "${D3B_PRIOR_ROOT:-}" ]; then
+-      CAND="$D3B_PRIOR_ROOT/chunks/${TAG}-${ARM}-${NODE}"
+-      if [ -f "$CAND/SHA256SUMS" ]; then SKIP_OUT="$CAND"; SKIP_SOURCE=prior_root; fi
++    SKIP_PRIOR=""
++    if [ ! -f "$SKIP_OUT/SHA256SUMS" ]; then
++      for _pr in "${PRIOR_ROOT_ARRAY[@]}"; do
++        [ -n "$_pr" ] || continue
++        CAND="$_pr/chunks/${TAG}-${ARM}-${NODE}"
++        if [ -f "$CAND/SHA256SUMS" ]; then
++          SKIP_OUT="$CAND"; SKIP_SOURCE=prior_root; SKIP_PRIOR=$_pr; break
++        fi
++      done
+     fi
+     [ -f "$SKIP_OUT/SHA256SUMS" ] || stop 84 "earlier chunk $TAG is not sealed at $SKIP_OUT"
+     ( cd "$SKIP_OUT" && sha256sum -c --strict SHA256SUMS ) > "$LOGS/${TAG}-verify.txt" 2>&1 \
+@@ -360,7 +435,7 @@
+       esac
+       [ "$SEAL" = "$EXPECTED" ] || stop 84 "earlier chunk $TAG seal $SEAL differs from accepted $EXPECTED"
+     fi
+-    record_chunk_root "$TAG" "$ARM" "$NODE" "$SKIP_OUT" "sealed" "$SEAL" "$SKIP_SOURCE" "${D3B_PRIOR_ROOT:-}"
++    record_chunk_root "$TAG" "$ARM" "$NODE" "$SKIP_OUT" "sealed" "$SEAL" "$SKIP_SOURCE" "${SKIP_PRIOR:-}"
+     status "chunk_skip_sealed tag=$TAG arm=$ARM node=$NODE source=$SKIP_SOURCE root=$SKIP_OUT seal=$SEAL"
+     continue
+   fi
+@@ -378,7 +453,7 @@
+     *) stop 79 "card admission failed rc=$ACQ_RC" ;;
+   esac
+   CHUNK_START_NS=$(python3 -c 'import time; print(time.time_ns())')
+-  status "chunk_start tag=$TAG arm=$ARM node=$NODE card=$CARD uuid=$UUID"
++  status "chunk_start tag=$TAG arm=$ARM node=$NODE card=$CARD uuid=$UUID admit_mode=${CARD_ADMIT_MODE:-unknown}"
+ 
+   # C2: tags 01 and 02 reached a02; install its reviewed infrastructure-loss
+   # ledger for exactly those chunks.  Every other tag uses the generated

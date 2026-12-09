@@ -1,0 +1,10 @@
+date_utc=2026-12-09T12:28:01Z
+bash_version=GNU bash, version 3.2.57(1)-release (arm64-apple-darwin26)
+launcher:
+  syntax OK
+wrapper:
+  syntax OK
+expected_seals:
+  JSON OK
+stub:
+  syntax OK

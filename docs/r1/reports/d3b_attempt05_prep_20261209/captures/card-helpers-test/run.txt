@@ -1,0 +1,14 @@
+extracted_functions_sha256=8a02e128dddc0f7102fe42600fa4a24f1485c5f456836cc0c6cc66912b0fc0ac
+PASS A/card2_mode                 empty
+PASS A/card0_mode                 wait
+PASS A/card2_free                 yes
+PASS B/card0_mode                 shared
+PASS B/card3_mode                 wait
+PASS B/card6_mode                 shared
+PASS B/card0_cotenants            1 3371
+PASS C/card0_mode                 wait
+PASS C/card7_mode                 wait
+PASS D/card0_mode                 shared
+PASS D/card1_mode                 wait
+PASS D/card0_free                 no
+RESULT PASS

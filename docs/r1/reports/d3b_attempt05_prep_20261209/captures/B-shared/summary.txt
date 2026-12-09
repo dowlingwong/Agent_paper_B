@@ -1,0 +1,9 @@
+gpu_index=0
+gpu_uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+card_mode=auto
+card_select_mode=shared
+min_free_mib=34816
+prior_root=/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-a05-shared/docs/r1/reports/d3b_attempt05_prep_20261209/.dryrun-a05/B-shared/prior-04
+prior_roots=/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-a05-shared/docs/r1/reports/d3b_attempt05_prep_20261209/.dryrun-a05/B-shared/prior-03:/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-a05-shared/docs/r1/reports/d3b_attempt05_prep_20261209/.dryrun-a05/B-shared/prior-04
+prior_held=8.719179
+env_names=PATH HOME USER LOGNAME SHELL LANG TMPDIR XDG_RUNTIME_DIR HF_HOME HF_HUB_OFFLINE TRANSFORMERS_OFFLINE PYTHONDONTWRITEBYTECODE CUDA_VISIBLE_DEVICES TORCH_HOME D3B_RUN_ROOT D3B_ATTEMPT D3B_START_TAG D3B_SESSION D3B_CARD_WAIT_SECONDS D3B_PRIOR_ROOT D3B_PRIOR_ROOTS D3B_PRIOR_HELD

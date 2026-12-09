@@ -1,0 +1,1 @@
+A-empty scenario=A mode=auto rc=0

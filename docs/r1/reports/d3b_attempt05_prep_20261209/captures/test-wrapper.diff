@@ -1,0 +1,11 @@
+--- run_d3b_prod_20261208a.sh	2026-12-09 04:24:04.780210677 -0800
++++ run_d3b_prod_20261208a.dryrun.sh	2026-12-09 04:26:01.592214607 -0800
+@@ -87,7 +87,7 @@
+ fi
+ 
+ exec 8>"$CPU_LEASE"
+-flock -n 8 || { status "STOP: cpu lease busy $CPU_LEASE"; exit 75; }
++flock -n 8 || status "dryrun: cpu lease busy (test wrapper does not take it)"
+ export PYTHONPATH="$SHIM:$OVL"
+ # Attempt 03 fix: the six tokenizer snapshots live in the P.4 HF cache; the
+ # campaign workers' pool_tokenizers(local_files_only=True) reads HF_HOME.
