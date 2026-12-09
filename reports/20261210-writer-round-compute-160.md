@@ -1,0 +1,45 @@
+# Writer round close after D.3b finish acceptance
+
+for: coordinator
+
+- **Task and bases.** Queue checkpoint `writer/20261210-round-compute-160`. Research main `b6a7e4613e9262f294cac0a39e0d490e1f6ab520`, coordinator queue `c5dc4f2285a08f0a31dfea261d5c797846dfea99` and Writer report parent `87d856ec8383490313044c385b2b723ac8cf062f`. The report branch is `writer-round-20261210-compute-160` in `dowlingwong/Agent_paper_B`. Its tip is the commit carrying this report on both that branch and `coord/writer` at delivery. No Writer card is runnable in this snapshot. [Queue][queue] · [PLAN §10][plan]
+- **Question, method, result and claim.** Which control decisions improve final gain at the same run and manager-call caps? D.3a compared paired T0 campaigns with caps of 20 worker runs and 80 manager calls and audited each final and starting configuration on ten fresh seeds. Across 126 pairs, adding noise-aware control to duplicate and no-op filtering gave A2 minus A0R of −0.033 task-noise units (unadjusted 95% t interval [−0.167, +0.101], Holm-adjusted p = 1.00). The comparison did not establish a gain from adding that control. D.3b tests whether either learned forecaster improves the audited campaign outcome over A2 on the same instances and caps. The accepted finish verifies coverage of 252 campaigns and the five declared contrasts. The paired estimates await publication. [Released D.3a analysis][d3a] · [Signed D.3b note][note] · [D.3b finish review][review]
+- **Draft checks.** Manuscript repository `https://github.com/dowlingwong/paper_B_manuscript`, branch `main`, exact commit `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`, matching the research submodule pin. Both README `latexmk` builds exited 0. Ghostscript counted **47 pages** for the gate non-pass preview and **45 pages** for the gate-pass preview. The setup and results on pages 5–7 rendered in both previews, including the learned-arm and gate placeholders and the distinct gate scenario text. Each final log has three existing overfull boxes (max 16.61 pt), zero LaTeX or package warnings and zero undefined references. `FinalPaper` reached the unset gate-outcome guard (exit 12). All 40 generated lines using the placeholder macro are preserved. Pending items include the offline gate, C1, D.3b, conditional A6, D.3c and reference results. [Manuscript][manuscript] · [Build commands][build]
+- **Review and prior deliveries.** The independent tier-E verdict is **ACCEPTED with relay conditions F1–F3** at `64505785c18e74e71bff82eabc4bce197dbc900a` for `compute-20261210-d3b-finish` @ `ce68f44628e5d10321200dcc723f490e614d8353`. This round submits only a checkpoint. The `writer/20261206-02` manuscript remains at `writer-20261206-02-t1-release-done` @ `32cea0b559e257cb25e3a50941c364d2e7eea974` (46/44-page previews passed, coordinator tier-D disposition pending). The claim-sheet delivery `55a6bf0e548d6c1d5127344e000d58b2e06ba6dd` and the `writer/20261207-01` forecast table are published. Both PR heads still match the completed `writer/20261208-01` recheck. The coordinator verdicts are **ACCEPTED WITH MINORS** for the plans PR and **ACCEPTED** for the manuscript PR. [Finish review][review] · [T1 delivery](20261206-02-t1-release-done.md) · [Coordinator re-review][rereview]
+- **Next Writer action.** Check the F1–F3 receipts, publication of the sealed aggregates and the Writer dispatch. Use the released effects, intervals and Holm decisions in both drafts and apply the declared interpretation. Report any supported gain or harm for the learned arms even if the rule comparison did not show a gain. Keep the offline gate and C1 pending their separate release conditions. [Relay card][relay] · [Signed D.3b note][note] · [Post-freeze amendment][postfreeze]
+
+| Lane | State and next dependency |
+| --- | --- |
+| D.3b, `compute/20261208-01` | `d3b-finish-20261210a` (deepthought pane PID `3838260`) exited 0 after the single frozen invocation. The D.3a analysis family reproduced exactly. All 1,260 paired start metrics matched across stages. Compute owns F1 seal verification and write protection, F2 launcher and cache provenance, and F3 relay into `docs/r1/reports/d3b_final_20261210/` and the author table. Check the relay branch and coordinator publication. The accepted finish is already complete. [Compute 159][finish] · [Independent review][review] · [Relay card][relay] |
+| Step5, `compute/20261209-01` | Last report at 22:49:49 UTC on 9 Dec recorded 60/181 requests, 56 valid and four invalid outputs with zero transport retries. The detached job `step5-infer-freeze-20261210a` on deepthought (pane PID `3844213`) owns `run-infer-20261210a`. Compute checks its exit and automatic `FREEZE.json` or STOP. Scoring awaits independent freeze acceptance. [Compute 160][step5] |
+| Offline gate and C1 | A3 and the full A5 family are frozen. Complete the supplementary A4 freeze or record its permanent omission before signing the test/evaluation release and doing the single primary gate read. If post-freeze unit 5 is bound, the label-free chain check precedes release and C1 calculation. If unit 5 stays unbound, record the declared C1 omission. [PLAN §10][plan] · [Post-freeze amendment][postfreeze] |
+| Idle and deferred | Compute 160 reported deepthought CPU capacity idle apart from Step5, no Paper B HTCondor job, TASL-2 and TASL-7 idle, and only other users' processes on Ada. Stopped Gemma `gemma-context-retry2-20261208c` (last PID `2304547`) awaits post-D.3b author disposition. HPO-REF awaits its signed launcher; D.3c awaits the design and separate launch prerequisites. [Compute 160][step5] · [Local checkpoint][local] |
+
+| Record | SHA-256 |
+| --- | --- |
+| Published PLAN | `b57e07614a4731bf06e12d04d0be57c7ee18635869d13195b592dea0d0d96699` |
+| Coordinator STATE | `8b594db54f29eb00fe1ec4ec45027c9dde68d2f1c9fa5aff0199ed7f6d6f01e1` |
+| Released D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Signed D.3b note | `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` |
+| Accepted D.3b terminal audit seal (reported by Compute) | `d99f0ceebf1cb5286bfdc39220bf112ad5c3ae36359f75a90f3df4a62fb5d780` |
+| D.3b finish seal (rehashed the captured manifest) | `14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1` |
+| Independent finish review | `7c36ad8576cc63c8b6d389421e42545ab7606c4398e5ea7aa1278a39aadc7cdf` |
+| D.3b results.json (expected relay digest from Compute 159) | `a6e8839709e4da18a690e85dc5f5fa2ddcf391832f819d549ac0f112bd104be0` |
+| Gate non-pass preview PDF | `bf380652041298a7f53311aaec4a0c3230a7dfeb222e2204990dffe972a826a6` |
+| Gate-pass preview PDF | `cad9c33819bb0d12f7da206a3e882c26792c8e925c715de216d3515abd59338e` |
+
+**Decided alone.** Used isolated Git metadata inside both assigned worktrees after the linked research `FETCH_HEAD` refused writes. Preserved the parked research edits. Built at the manuscript pin with `TZ=UTC`, `SOURCE_DATE_EPOCH=1796860800` and `FORCE_SOURCE_DATE=1`. The manuscript source tree and report diff pass `git diff --check`. Job status comes from committed Compute records. Writer submitted zero jobs and opened no sealed outcome values. The `paperb-writer` supervisor pane `%9` was present.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/c5dc4f2285a08f0a31dfea261d5c797846dfea99/STATE.md
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/PLAN.md#10-open-decisions
+[d3a]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[note]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/authorizations/d3b_20261208.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/README.md#build-a-draft
+[review]: https://github.com/dowlingwong/Agent_paper_B/blob/64505785c18e74e71bff82eabc4bce197dbc900a/docs/r1/reviews/D3B_FINISH_CLAUDE_REVIEW_20261210.md
+[finish]: https://github.com/dowlingwong/Agent_paper_B/blob/03014900e/reports/20261210-159-d3b-finish-pass.md
+[relay]: https://github.com/dowlingwong/Agent_paper_B/blob/c5dc4f2285a08f0a31dfea261d5c797846dfea99/tasks/compute/20261208-01-d3b-priority.md
+[step5]: https://github.com/dowlingwong/Agent_paper_B/blob/25800a1df6819b13a8f5161836dab8ac5f79d4fc/reports/20261210-160-step5-infer-freeze.md
+[postfreeze]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md
+[rereview]: https://github.com/dowlingwong/Agent_paper_B/blob/c5dc4f2285a08f0a31dfea261d5c797846dfea99/reviews/20261209-author-prs-coordinator-rereview.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/9d05e75c6b649704741091cb14c4fcf463e2d726/reports/20261210-local-round-compute-160.md
