@@ -925,3 +925,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:10:** Audit seal d99f0cee ACCEPTED (fd17fd5f). S1 attempt-a disposition + S4 runbook erratum recorded on the D.3b card. Compute cleared: S3 checks → m2 → m3 → finish (once) → m4 → m5.
 
 **02:20:** AUTHOR: Step5 billing confirmed ('Step5 扣费核对一致，可以跑推理') → infer + freeze cleared; stop at FREEZE.json for independent acceptance before score.
+
+**02:55:** D.3b finish PASS (one invocation; FINAL_OUT seal 14d24ef5; results.json 4 arms A0/A2/A3/A5, 5 paired intervals; m3 D.3a family reproduced exactly; m4 1,260 start-config metrics identical, run_sha256 differs (whole-row digest) — disclosed). Finish review routed (+ field mapping for the author's table). Step5 infer RUNNING (60/181 at 22:49Z; 56 valid, 4 invalid_output; CNY 0.44; no retries).
