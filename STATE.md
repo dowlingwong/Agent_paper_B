@@ -859,3 +859,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **11:40:** Step5 ACCEPTED @ 7d77b4de (recheck 7; exact ≥5-row gain-support guarantee for both published values). Cleared to run once the config hash matches and the author's STEP_API_KEY is present on deepthought (absent at last check). Merging the code to main after my suite.
 
 **11:30:** D.3b chunk 07 A3/openml_credit_approval PASS (284/360; 76 admitted failures; pooled 15.60 %). Attempt 03 stopped at chunk 08 admission (card 5 busy with another user's process; 7/8 Ada cards foreign-occupied) → §3.1 host admission failure; chunks 01–07 sealed and valid. Carded attempt-04 prep: pass D3B_PRIOR_ROOT, expected-seal allowlist for chunks 01–07, wait-for-empty-card admission, ledger; review then launch from tag 08. Step5 key still absent.
+
+**11:50:** merged the Step5 code chain + reviews → main (suite base vs merge same failure IDs; 7d77b4de ancestor of main). Paid run still gated on STEP_API_KEY.
