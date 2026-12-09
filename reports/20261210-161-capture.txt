@@ -1,0 +1,23 @@
+D.3b final relay capture — 2026-12-09T23:10Z (Compute 161)
+task compute/20261208-01 (F1-F3 of review 64505785); base origin/main b6a7e461
+queue origin/coord/coordinator c5dc4f228
+deliverable compute-20261210-d3b-final @ 87c33b551 (16058618e + text-only MINOR)
+parent ce68f4462 (finish); grandparent e84427787 (audit seal)
+diff ce68f446..HEAD adds only docs/r1/reports/d3b_final_20261210/ (12 files)
+F1: SHA256SUMS 14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1
+F1: strict check 6/6 OK; exact file set; 0 symlinks; one final-out-*; no audit process
+F1: analysis_started count 3 not 1 (deviation): final-out + finish-capture-20261210a + -b
+F1: all three sha256 b42015feffcbbdecd4c738820fddcb2cd36e5652d9fc87aa1b93f4437f6430ac
+F1: remaining checks PASS; chmod -R a-w applied
+F1: FINAL_OUT/out-a/out-b dr-xr-xr-x, staged dr-x------ (verified)
+F2: m4 run.sh f3d3e4d4aa826411cc3eac58f5d5c6c1eb641c7504932108f50587ee770e4aa7
+F2: D.3a cache /work/dwong/d3a_audit_20261130/out-d3a-terminal-audit-20261201-a/cache.jsonl
+F2: 4b68950c72d325673f1c4ce9afae7021197168671651f2933fa8bbed8449d43a (published value)
+F2: D.3b cache 74adc47696170ac273b72a0fa4edf35538182b6ed8512d780a023ee560db5084
+F3: six FINAL_OUT files + SHA256SUMS copied; repo check 6/6 OK; seal 14d24ef5
+F3: AUTHOR_TABLE.md from results.json a6e88397... only; no recomputation
+F3: results.json arm rows A0/A2/A3/A5; 5 paired intervals in file order
+captures f1-20261210a.log 358fa8f7..., f1b-20261210a.log 0a74e79f...
+no value interpreted; finish not rerun; publication to main is coordinator's
+relay review ACCEPTED WITH MINORS @16058618e; MINOR infra-source label fixed; re-check ACCEPTED @87c33b551
+next Step5 FREEZE acceptance (report 162), then score; publication to main is coordinator's

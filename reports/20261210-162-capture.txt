@@ -1,0 +1,20 @@
+Step5 infer+freeze capture — 2026-12-09T23:10:09Z (Compute 162)
+task compute/20261209-01; base origin/main b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+queue origin/coord/coordinator c5dc4f228 (F1-F3 relay carded; score still gated)
+producer checkout 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6 clean (recheck 7 fbfdfe3e)
+run dir /work/dwong/step5_20261209/run-infer-20261210a
+session step5-infer-freeze-20261210a pane pid 3844213; exit 0
+start 2026-12-09T22:46:42Z; done 2026-12-09T22:55:46Z
+FREEZE.json sha256 5cdb43dc53fe7fe81ef0cc666f335e41e2f9d7ba79a6b73871a4610e8221f395
+RUN.json sha256 3259fb0dabe4fb52a875f3d697dd1e6fe7fdb72f2ddb9ed2be5d051a03cb5a84
+attempts.jsonl sha256 1cf66f4341917054c07053ebd6fef68d6e228e7bfe1a7c16cfd7e995426b19a4
+predictions.jsonl sha256 04b7a5dcca2bb1e119898619cf6092dcf0de560d1619a8dc5186c131fe5d58a4
+failures.jsonl sha256 fe4b3d4ac34fe4749569ad0bd48bd1e6c1cae0e6034710caf25bb17b539529c0
+rows 181; outcomes valid 174 invalid_output 7; row_failure_rate 0.03867403314917127
+requests 181 (+1 smoke = 182); transport_retries 0; usage_complete true
+cost_cny 1.340184 (cap 30, cost_is_estimate false); served_model step-5
+tokens dev 138947 prompt / 18197 completion / 157144 total; with smoke 139252 / 18271 / 157523
+targets_read false; label_status development; schema paperb-step5-dev-blind/1-freeze/1
+captures/SHA256SUMS verifies 10/10 in compute-20261210-step5-infer-freeze @ 3447f499a
+capture wrapper first run failed on D=$(dirname RUN) path bug, no payload; fixed run b exit 0
+next independent FREEZE.json acceptance, then score with freeze sha; no score run
