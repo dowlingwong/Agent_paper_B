@@ -811,3 +811,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **01:00:** Compute delivered C2–C5 evidence (06b350e8) → quick Claude check routed. Only C1 (author's chunk-01 decision) should remain after it.
 
 **01:45:** C2–C5 closed (ACCEPTED @ 06b350e8): retry-ledger option fail-closed, 7/7 real workers success in the exact envelope, env -i service + preflight-only PASS, host wrapper d5120c4e. Launch command carded, gated on C1 (author's chunk-01 decision).
+
+**01:30:** merged D.3b production records + four reviews + audit pre-stage → main `d67ab1be` (docs only; the review branches carry the attempt-03 prep/conditions records). Waiting: author C1 (chunk 01 §3.1 vs §10).
