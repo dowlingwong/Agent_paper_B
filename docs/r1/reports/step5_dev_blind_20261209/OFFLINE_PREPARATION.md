@@ -59,7 +59,7 @@ The focused suite is **58 passed**: 32 Step5 tests plus the 26 existing Qwen4/Ke
 
 The independent read-only reviewer first found blocking resume/freeze/privacy issues; those were fixed and the final review reported **no remaining blocking issue**. The reviewer's earlier start-ID concern was withdrawn after re-reading `_estimate`: `by_task.search_starts` is an integer count, not a list.
 
-The full repository suite was also attempted. The first run stopped at collection because this Mac lacks PyTorch. A base-worktree comparison additionally requires `AR_HARNESS_ROOT`; the final base/branch comparison is recorded with the test evidence and does not change the focused PASS above.
+The full repository suite was also attempted. The first run stopped at collection because this Mac lacks PyTorch. With the two torch-only modules excluded and the real harness checkout supplied, the preparation branch produced 206 failures, 4,937 passes, 184 skips and 25 errors; the clean base produced 207 failures, 4,917 passes, 175 skips and 25 errors. The failure/error ID comparison found **zero branch-only IDs** and one unrelated base-only ID. This full-suite comparison ran during preparation before the last transport-accounting-only change; the final focused suite above is the authoritative 58-pass check for the delivered code. The repository-wide suite is not claimed clean.
 
 ## Cost estimate
 
