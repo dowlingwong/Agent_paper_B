@@ -14,9 +14,10 @@ current.
 hold"); report parent `origin/coord/compute`
 `eb0a614a7b506ab4a4c3ac5aa98f14207d69cab1` (report 150/151 tip record).
 
-**Branch.** `compute-20261209-round152`, report-only (this report and its capture) on top of
-`origin/coord/compute` `eb0a614a7`; pushed to `origin/coord/compute` and as
-`origin/compute-20261209-round152`. No code, wrapper, launch or chunk-record byte is
+**Branch.** `compute-20261209-round152` @
+`3cb34fa8a026d79292edf210bf708df1d2af837d` (report content), report-only (this report and
+its capture) on top of `origin/coord/compute` `eb0a614a7`; pushed to `origin/coord/compute`
+and as `origin/compute-20261209-round152`. No code, wrapper, launch or chunk-record byte is
 changed.
 
 **Next action (Compute).** On the chunk-13 seal, report per-campaign successes, §10 class
