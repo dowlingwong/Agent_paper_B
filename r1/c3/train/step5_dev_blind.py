@@ -448,6 +448,12 @@ def smoke(args) -> None:
     messages = prompt_messages(synthetic_prompt())
     out = Path(args.out)
     pending_path = _smoke_pending_path(out)
+    # A marker for a different --out is an unreconciled smoke that may have
+    # been billed.  Refuse rather than silently starting a second sequence.
+    orphans = sorted(path for path in out.parent.glob("*.pending.json")
+                     if path != pending_path and path.name != PENDING_NAME)
+    if orphans:
+        raise ValueError(f"orphaned smoke pending marker for a different --out: {orphans[0]}")
     pending_cost = 0.0
     pending_attempt = None
     if pending_path.exists():
@@ -1127,11 +1133,11 @@ def _public_estimate(estimate: dict, rows: int, *, suppress: bool = False) -> di
     return {"rows": rows, "suppressed": False, "estimate": estimate["estimate"], "ci95": estimate["ci95"]}
 
 
-def _public_task(task: dict) -> dict:
+def _public_task(task: dict, *, suppress: bool = False) -> dict:
     public = {}
     for node, value in task.items():
         cell = {"rows": value["rows"], "search_starts": value["search_starts"]}
-        if value["rows"] < MIN_CELL_ROWS:
+        if suppress or value["rows"] < MIN_CELL_ROWS:
             cell["suppressed"] = True
         else:
             cell |= {"suppressed": False, "estimate": value["estimate"], "ci95": value["ci95"]}
@@ -1139,12 +1145,12 @@ def _public_task(task: dict) -> dict:
     return public
 
 
-def _public_directions(directions: dict) -> dict:
+def _public_directions(directions: dict, *, suppress: bool = False) -> dict:
     public = {}
     for name, value in directions.items():
         rows = int(value.get("rows", 0))
         cell = {"rows": rows}
-        if rows < MIN_CELL_ROWS:
+        if suppress or rows < MIN_CELL_ROWS:
             cell["suppressed"] = True
         else:
             cell |= {"suppressed": False,
@@ -1193,24 +1199,32 @@ def _public_comparison(comparison: dict) -> dict:
     # Complementary suppression: a hidden cell of 1..4 rows must not be
     # recoverable by subtracting the published cells from a published pooled
     # or equal-task value.  Suppress the aggregate for that partition too.
-    hide_task_aggregates = _needs_complement(rps_tasks) or _needs_complement(decision_tasks)
-    hide_decision_aggregate = hide_task_aggregates or _needs_complement(directions)
+    hide_rps_aggregates = _needs_complement(rps_tasks)
+    # The decision rows are split two ways (by task and by direction).  Hiding
+    # a 1..4-row cell in one split while publishing the other lets a joint
+    # subtraction recover it, so one flag governs the whole decision block:
+    # every decision per-task cell, the decision pooled/equal-task values and
+    # all direction value fields are suppressed together.  Row counts stay.
+    hide_decision = _needs_complement(decision_tasks) or _needs_complement(directions)
+    if hide_decision:
+        decision_tasks = _public_task(dec["by_task"], suppress=True)
+        directions = _public_directions(dec["totals_by_direction"], suppress=True)
     return {
         "paired_rows": rps["paired_rows"], "paired_search_starts": rps["paired_search_starts"],
         "tasks_in_estimate": rps["tasks_in_estimate"], "single_start_tasks": rps["single_start_tasks"],
         "rps": {"left": rps["left"], "right": rps["right"], "columns": rps["columns"],
                 "by_task": rps_tasks,
-                "pooled": _public_estimate(rps["pooled"], rps["paired_rows"], suppress=hide_task_aggregates),
+                "pooled": _public_estimate(rps["pooled"], rps["paired_rows"], suppress=hide_rps_aggregates),
                 "equal_task": _public_estimate(rps["equal_task"], rps["paired_rows"],
-                                               suppress=hide_task_aggregates)},
+                                               suppress=hide_rps_aggregates)},
         "decisions": {"counts": dec["counts"], "run_table": dec["run_table"],
                       "keep_table_given_both_run": dec["keep_table_given_both_run"],
                       "totals_by_direction": directions,
                       "by_task": decision_tasks,
                       "pooled": _public_estimate(dec["pooled"], dec["paired_rows"],
-                                                 suppress=hide_decision_aggregate),
+                                                 suppress=hide_decision),
                       "equal_task": _public_estimate(dec["equal_task"], dec["paired_rows"],
-                                                     suppress=hide_task_aggregates),
+                                                     suppress=hide_decision),
                       "case_sensitivity": {name: _public_case(case, directions)
                                             for name, case in dec["case_sensitivity"].items()}},
     }
