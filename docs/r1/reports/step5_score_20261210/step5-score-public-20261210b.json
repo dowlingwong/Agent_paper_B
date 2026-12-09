@@ -1,0 +1,1864 @@
+{
+ "bootstrap_draws": 2000,
+ "bootstrap_seed": 20261206,
+ "code": {
+  "arms.py": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+  "kev_decision_value.py": "991df8ddc48ca0375fcab4f16d6cbe15de24315228386a56b503280fdc85a310",
+  "labels.py": "8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792",
+  "metrics.py": "3c361096f4988223b90c9e36743f799f669f286d640b13fdcf3e9bd376d1dfb3",
+  "qwen4_pilot.py": "c8c8779d2495048e0f7434d31566c3130895091f37f1fb7d5a3a268d14384ab7",
+  "rules.py": "308926c98a95b9d11e975b3ff7188d5d226d5f56ff61bd0d19bd2fbaf8f97c90",
+  "step5_dev_blind.py": "040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c",
+  "types.py": "8c235dc60366cfa6b7ba0ce3753673e0944e94a6e83000b6651501a46fb2d473"
+ },
+ "cost": {
+  "api_requests": 181,
+  "budget": 30.0,
+  "cost": 1.3401840000000007,
+  "cost_is_estimate": false,
+  "currency": "CNY",
+  "dev_tokens": {
+   "cached_input_tokens": 0,
+   "completion_tokens": 18197,
+   "prompt_tokens": 138947,
+   "total_tokens": 157144
+  },
+  "rates_per_million": {
+   "cached_input_price_per_million": 0.7,
+   "input_price_per_million": 7.0,
+   "output_price_per_million": 20.0
+  },
+  "row_failure_rate": 0.03867403314917127,
+  "smoke_failed_receipts": 0,
+  "smoke_requests": 1,
+  "smoke_tokens": {
+   "cached_input_tokens": 0,
+   "completion_tokens": 74,
+   "prompt_tokens": 305,
+   "total_tokens": 379
+  },
+  "smoke_transport_retries": 0,
+  "tokens": {
+   "completion_tokens": 18271,
+   "prompt_tokens": 139252,
+   "total_tokens": 157523
+  },
+  "total_api_requests": 182,
+  "transport_retries": 0,
+  "usage_complete": true
+ },
+ "coverage": {
+  "kev-4b": {
+   "invalid_or_missing": {
+    "missing": 0
+   },
+   "valid": 181,
+   "valid_by_task": {
+    "digits_mlp": 19,
+    "openml_breast_w": 16,
+    "openml_climate": 29,
+    "openml_credit_approval": 29,
+    "openml_ionosphere": 23,
+    "openml_sonar": 27,
+    "tabular_mlp": 38
+   }
+  },
+  "qwen4": {
+   "invalid_or_missing": {
+    "invalid_output": 56,
+    "missing": 0,
+    "truncated": 1
+   },
+   "valid": 124,
+   "valid_by_task": {
+    "digits_mlp": 13,
+    "openml_breast_w": 7,
+    "openml_climate": 16,
+    "openml_credit_approval": 21,
+    "openml_ionosphere": 15,
+    "openml_sonar": 21,
+    "tabular_mlp": 31
+   }
+  },
+  "step5": {
+   "invalid_or_missing": {
+    "invalid_output": 7,
+    "missing": 0
+   },
+   "valid": 174,
+   "valid_by_task": {
+    "digits_mlp": 15,
+    "openml_breast_w": 16,
+    "openml_climate": 28,
+    "openml_credit_approval": 29,
+    "openml_ionosphere": 23,
+    "openml_sonar": 25,
+    "tabular_mlp": 38
+   }
+  },
+  "train_mean": {
+   "invalid_or_missing": {},
+   "valid": 181,
+   "valid_by_task": {
+    "digits_mlp": 19,
+    "openml_breast_w": 16,
+    "openml_climate": 29,
+    "openml_credit_approval": 29,
+    "openml_ionosphere": 23,
+    "openml_sonar": 27,
+    "tabular_mlp": 38
+   }
+  }
+ },
+ "dev_starts_also_present_in_kev_phase1_count": 21,
+ "exclusions": {
+  "no_audited_material_target": 1100,
+  "pre_dup_train_repeat": 180,
+  "pre_dup_train_repeat+kev_phase1_repeat": 10,
+  "wdbc_sensitivity_only": 301
+ },
+ "failures_sha256": "fe4b3d4ac34fe4749569ad0bd48bd1e6c1cae0e6034710caf25bb17b539529c0",
+ "freeze_sha256": "5cdb43dc53fe7fe81ef0cc666f335e41e2f9d7ba79a6b73871a4610e8221f395",
+ "full_181": {
+  "reference_kev-4b_vs_train_mean": {
+   "decisions": {
+    "counts": {
+     "both_actual_keeps": 30,
+     "both_run": 158,
+     "keep_flips_given_both_run": 24,
+     "left_actual_discards": 126,
+     "left_actual_keeps": 33,
+     "left_runs": 159,
+     "left_skips": 22,
+     "paired_rows": 181,
+     "partial_label_rows": 0,
+     "right_actual_discards": 126,
+     "right_actual_keeps": 54,
+     "right_runs": 180,
+     "right_skips": 1,
+     "run_flips": 23
+    },
+    "keep_table_given_both_run": {
+     "both_discard": 104,
+     "both_keep": 30,
+     "left_only_keep": 2,
+     "right_only_keep": 22
+    },
+    "pooled": {
+     "rows": 181,
+     "suppressed": true
+    },
+    "run_table": {
+     "both_run": 158,
+     "both_skip": 0,
+     "left_only_run": 1,
+     "right_only_run": 22
+    }
+   },
+   "paired_rows": 181,
+   "paired_search_starts": 21,
+   "rps": {
+    "by_task": {
+     "digits_mlp": {
+      "ci95": [
+       [
+        0.01411852517377091,
+        0.049051536125073396
+       ],
+       [
+        0.0029278865546527675,
+        0.05297305830393027
+       ],
+       [
+        -0.003921522178856867,
+        0.011190638619118143
+       ]
+      ],
+      "estimate": [
+       0.03300081814285547,
+       0.03132233749466901,
+       0.0016784806481864626
+      ],
+      "rows": 19,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_breast_w": {
+      "ci95": [
+       [
+        0.0010208504723388696,
+        0.004157749327422196
+       ],
+       [
+        0.00031266214999259355,
+        0.003881899897339457
+       ],
+       [
+        0.000275849430082739,
+        0.0010036325492888602
+       ]
+      ],
+      "estimate": [
+       0.002540785076243862,
+       0.0019478839625272375,
+       0.0005929011137166247
+      ],
+      "rows": 16,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_climate": {
+      "ci95": [
+       [
+        0.024978144784666412,
+        0.059882603253327914
+       ],
+       [
+        0.03250301725104855,
+        0.05196572161329459
+       ],
+       [
+        -0.007524872466382143,
+        0.007916881640033322
+       ]
+      ],
+      "estimate": [
+       0.04514992614434525,
+       0.04519539103486424,
+       -4.546489051899173e-05
+      ],
+      "rows": 29,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_credit_approval": {
+      "ci95": [
+       [
+        0.0014668710568702086,
+        0.004642688668543098
+       ],
+       [
+        0.001000471238942952,
+        0.005391660232532686
+       ],
+       [
+        -0.001348096073361948,
+        0.0007223542931923505
+       ]
+      ],
+      "estimate": [
+       0.003033111098332795,
+       0.003068048580224406,
+       -3.493748189161202e-05
+      ],
+      "rows": 29,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_ionosphere": {
+      "ci95": [
+       [
+        0.004198601199511269,
+        0.018112504180022374
+       ],
+       [
+        0.0028112577475760125,
+        0.018704765575374944
+       ],
+       [
+        -0.0005933637699662551,
+        0.0013873434519352564
+       ]
+      ],
+      "estimate": [
+       0.014910492779992193,
+       0.015158954364778914,
+       -0.00024846158478672274
+      ],
+      "rows": 23,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_sonar": {
+      "ci95": [
+       [
+        0.001918351985894805,
+        0.008719220990941003
+       ],
+       [
+        0.0006032954313965665,
+        0.02161483427607268
+       ],
+       [
+        -0.012895613285131677,
+        0.0013150565544982392
+       ]
+      ],
+      "estimate": [
+       0.005531636199154683,
+       0.008489494926731053,
+       -0.002957858727576369
+      ],
+      "rows": 27,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "tabular_mlp": {
+      "ci95": [
+       [
+        0.04080826245504234,
+        0.05679315562402153
+       ],
+       [
+        0.021010174549670368,
+        0.04492521737666279
+       ],
+       [
+        0.006246303860663381,
+        0.02271134609672464
+       ]
+      ],
+      "estimate": [
+       0.047350084188612515,
+       0.03311452142447816,
+       0.014235562764134367
+      ],
+      "rows": 38,
+      "search_starts": 3,
+      "suppressed": false
+     }
+    },
+    "columns": [
+     "left_rps",
+     "right_rps",
+     "left_minus_right_rps"
+    ],
+    "equal_task": {
+     "ci95": [
+      [
+       0.016879633038665326,
+       0.024840760552637363
+      ],
+      [
+       0.01461372890710852,
+       0.023532468773201216
+      ],
+      [
+       -0.0005637929236376697,
+       0.00405877743046782
+      ]
+     ],
+     "estimate": [
+      0.02164526480421954,
+      0.019756661684039004,
+      0.001888603120180537
+     ],
+     "rows": 181,
+     "suppressed": false
+    },
+    "left": "kev-4b",
+    "pooled": {
+     "ci95": [
+      [
+       0.01890197277531955,
+       0.029249225494104927
+      ],
+      [
+       0.015994549676004936,
+       0.026270586231279182
+      ],
+      [
+       0.0001794315349618271,
+       0.005268319942668439
+      ]
+     ],
+     "estimate": [
+      0.024069474566055755,
+      0.02133786979104167,
+      0.002731604775014092
+     ],
+     "rows": 181,
+     "suppressed": false
+    },
+    "right": "train_mean"
+   },
+   "single_start_tasks": [],
+   "tasks_in_estimate": [
+    "digits_mlp",
+    "openml_breast_w",
+    "openml_climate",
+    "openml_credit_approval",
+    "openml_ionosphere",
+    "openml_sonar",
+    "tabular_mlp"
+   ]
+  },
+  "step5_vs_kev-4b": {
+   "decisions": {
+    "counts": {
+     "both_actual_keeps": 14,
+     "both_run": 88,
+     "keep_flips_given_both_run": 6,
+     "left_actual_discards": 80,
+     "left_actual_keeps": 17,
+     "left_runs": 97,
+     "left_skips": 77,
+     "paired_rows": 174,
+     "partial_label_rows": 0,
+     "right_actual_discards": 121,
+     "right_actual_keeps": 32,
+     "right_runs": 153,
+     "right_skips": 21,
+     "run_flips": 74
+    },
+    "keep_table_given_both_run": {
+     "both_discard": 68,
+     "both_keep": 14,
+     "left_only_keep": 3,
+     "right_only_keep": 3
+    },
+    "pooled": {
+     "ci95": [
+      -0.048212390337212155,
+      0.09406007860203588
+     ],
+     "estimate": 0.016543455409575518,
+     "rows": 174,
+     "suppressed": false
+    },
+    "run_table": {
+     "both_run": 88,
+     "both_skip": 12,
+     "left_only_run": 9,
+     "right_only_run": 65
+    },
+    "support": {
+     "derived_min_rows": 24,
+     "xor_actual_keep_rows": 21
+    }
+   },
+   "paired_rows": 174,
+   "paired_search_starts": 21,
+   "rps": {
+    "by_task": {
+     "digits_mlp": {
+      "ci95": [
+       [
+        0.012910803971621912,
+        0.05111999319724848
+       ],
+       [
+        0.004145359272759204,
+        0.061658697292861706
+       ],
+       [
+        -0.010538704095613234,
+        0.008765444698862708
+       ]
+      ],
+      "estimate": [
+       0.034383663011893106,
+       0.03660219244580245,
+       -0.0022185294339093485
+      ],
+      "rows": 15,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_breast_w": {
+      "ci95": [
+       [
+        0.007627659447470643,
+        0.008082437519447589
+       ],
+       [
+        0.0010208504723388696,
+        0.004157749327422196
+       ],
+       [
+        0.003844624380902637,
+        0.007061587047108719
+       ]
+      ],
+      "estimate": [
+       0.007933715084087146,
+       0.002540785076243862,
+       0.005392930007843286
+      ],
+      "rows": 16,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_climate": {
+      "ci95": [
+       [
+        0.03760553017215108,
+        0.08764332315841153
+       ],
+       [
+        0.024978144784666412,
+        0.06373740319664807
+       ],
+       [
+        0.0015329039312420622,
+        0.05303325428680259
+       ]
+      ],
+      "estimate": [
+       0.06832053125383722,
+       0.046413487649851655,
+       0.021907043603985574
+      ],
+      "rows": 28,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_credit_approval": {
+      "ci95": [
+       [
+        0.008634279042398187,
+        0.01110255009970221
+       ],
+       [
+        0.0014668710568702086,
+        0.004642688668543098
+       ],
+       [
+        0.003991590373855088,
+        0.009635679042832003
+       ]
+      ],
+      "estimate": [
+       0.00993542454552489,
+       0.003033111098332795,
+       0.006902313447192097
+      ],
+      "rows": 29,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_ionosphere": {
+      "ci95": [
+       [
+        0.016221776257883284,
+        0.021778402363370593
+       ],
+       [
+        0.004198601199511269,
+        0.018112504180022374
+       ],
+       [
+        -9.166289427411829e-05,
+        0.012449575238616922
+       ]
+      ],
+      "estimate": [
+       0.018470264765290477,
+       0.014910492779992193,
+       0.0035597719852982824
+      ],
+      "rows": 23,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_sonar": {
+      "ci95": [
+       [
+        0.009317676620027839,
+        0.03747267569924265
+       ],
+       [
+        0.0016834306607263077,
+        0.008719220990941003
+       ],
+       [
+        0.007634245959301531,
+        0.028753454708301644
+       ]
+      ],
+      "estimate": [
+       0.02306956129537143,
+       0.005718885808653168,
+       0.017350675486718262
+      ],
+      "rows": 25,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "tabular_mlp": {
+      "ci95": [
+       [
+        0.024332173086174212,
+        0.05099993988649424
+       ],
+       [
+        0.04080826245504234,
+        0.05679315562402153
+       ],
+       [
+        -0.01938934756022079,
+        -0.0006613766410944901
+       ]
+      ],
+      "estimate": [
+       0.0380332996232708,
+       0.047350084188612515,
+       -0.009316784565341721
+      ],
+      "rows": 38,
+      "search_starts": 3,
+      "suppressed": false
+     }
+    },
+    "columns": [
+     "left_rps",
+     "right_rps",
+     "left_minus_right_rps"
+    ],
+    "equal_task": {
+     "ci95": [
+      [
+       0.023289055963244532,
+       0.03255852008716611
+      ],
+      [
+       0.016177895184973135,
+       0.02644146117876226
+      ],
+      [
+       0.0023165466682717236,
+       0.011135953639587666
+      ]
+     ],
+     "estimate": [
+      0.028592351368467866,
+      0.022367005578212664,
+      0.006225345790255204
+     ],
+     "rows": 174,
+     "suppressed": false
+    },
+    "left": "step5",
+    "pooled": {
+     "ci95": [
+      [
+       0.024030425859934302,
+       0.03605281151813431
+      ],
+      [
+       0.01890074046055811,
+       0.030050983848064268
+      ],
+      [
+       0.001176583175429982,
+       0.011205677528491218
+      ]
+     ],
+     "estimate": [
+      0.030405845293802945,
+      0.024496781622286558,
+      0.005909063671516384
+     ],
+     "rows": 174,
+     "suppressed": false
+    },
+    "right": "kev-4b"
+   },
+   "single_start_tasks": [],
+   "tasks_in_estimate": [
+    "digits_mlp",
+    "openml_breast_w",
+    "openml_climate",
+    "openml_credit_approval",
+    "openml_ionosphere",
+    "openml_sonar",
+    "tabular_mlp"
+   ]
+  },
+  "step5_vs_train_mean": {
+   "decisions": {
+    "counts": {
+     "both_actual_keeps": 16,
+     "both_run": 97,
+     "keep_flips_given_both_run": 16,
+     "left_actual_discards": 80,
+     "left_actual_keeps": 17,
+     "left_runs": 97,
+     "left_skips": 77,
+     "paired_rows": 174,
+     "partial_label_rows": 0,
+     "right_actual_discards": 123,
+     "right_actual_keeps": 50,
+     "right_runs": 173,
+     "right_skips": 1,
+     "run_flips": 76
+    },
+    "keep_table_given_both_run": {
+     "both_discard": 65,
+     "both_keep": 16,
+     "left_only_keep": 1,
+     "right_only_keep": 15
+    },
+    "pooled": {
+     "ci95": [
+      -0.04781520680621303,
+      0.006010303420984244
+     ],
+     "estimate": -0.019003933224369288,
+     "rows": 174,
+     "suppressed": false
+    },
+    "run_table": {
+     "both_run": 97,
+     "both_skip": 1,
+     "left_only_run": 0,
+     "right_only_run": 76
+    },
+    "support": {
+     "derived_min_rows": 24,
+     "xor_actual_keep_rows": 35
+    }
+   },
+   "paired_rows": 174,
+   "paired_search_starts": 21,
+   "rps": {
+    "by_task": {
+     "digits_mlp": {
+      "ci95": [
+       [
+        0.012910803971621912,
+        0.05111999319724848
+       ],
+       [
+        0.0027940395986981643,
+        0.06719519482889263
+       ],
+       [
+        -0.01607520163164417,
+        0.010116764372923744
+       ]
+      ],
+      "estimate": [
+       0.034383663011893106,
+       0.038822806035497565,
+       -0.004439143023604458
+      ],
+      "rows": 15,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_breast_w": {
+      "ci95": [
+       [
+        0.007627659447470643,
+        0.008082437519447589
+       ],
+       [
+        0.00031266214999259355,
+        0.003881899897339457
+       ],
+       [
+        0.0041204738109853764,
+        0.007769775369454996
+       ]
+      ],
+      "estimate": [
+       0.007933715084087146,
+       0.0019478839625272375,
+       0.005985831121559909
+      ],
+      "rows": 16,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_climate": {
+      "ci95": [
+       [
+        0.03760553017215108,
+        0.08764332315841153
+       ],
+       [
+        0.03250301725104855,
+        0.0542791205346467
+       ],
+       [
+        0.0051025129211025285,
+        0.04558020804144192
+       ]
+      ],
+      "estimate": [
+       0.06832053125383722,
+       0.046027671584833785,
+       0.022292859669003445
+      ],
+      "rows": 28,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_credit_approval": {
+      "ci95": [
+       [
+        0.008634279042398187,
+        0.01110255009970221
+       ],
+       [
+        0.001000471238942952,
+        0.005391660232532686
+       ],
+       [
+        0.003869918348279066,
+        0.010102078860759258
+       ]
+      ],
+      "estimate": [
+       0.00993542454552489,
+       0.003068048580224406,
+       0.006867375965300484
+      ],
+      "rows": 29,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_ionosphere": {
+      "ci95": [
+       [
+        0.016221776257883284,
+        0.021778402363370593
+       ],
+       [
+        0.0028112577475760125,
+        0.018704765575374944
+       ],
+       [
+        -0.0006850266642403742,
+        0.01383691869055218
+       ]
+      ],
+      "estimate": [
+       0.018470264765290477,
+       0.015158954364778914,
+       0.003311310400511559
+      ],
+      "rows": 23,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "openml_sonar": {
+      "ci95": [
+       [
+        0.009317676620027839,
+        0.03747267569924265
+       ],
+       [
+        0.000640387725602798,
+        0.02161483427607268
+       ],
+       [
+        0.008677288894425041,
+        0.016824526898627293
+       ]
+      ],
+      "estimate": [
+       0.02306956129537143,
+       0.009084155072198615,
+       0.013985406223172814
+      ],
+      "rows": 25,
+      "search_starts": 3,
+      "suppressed": false
+     },
+     "tabular_mlp": {
+      "ci95": [
+       [
+        0.024332173086174212,
+        0.05099993988649424
+       ],
+       [
+        0.021010174549670368,
+        0.04492521737666279
+       ],
+       [
+        0.003321998536503847,
+        0.006074722509831455
+       ]
+      ],
+      "estimate": [
+       0.0380332996232708,
+       0.03311452142447816,
+       0.004918778198792648
+      ],
+      "rows": 38,
+      "search_starts": 3,
+      "suppressed": false
+     }
+    },
+    "columns": [
+     "left_rps",
+     "right_rps",
+     "left_minus_right_rps"
+    ],
+    "equal_task": {
+     "ci95": [
+      [
+       0.023289055963244532,
+       0.03255852008716611
+      ],
+      [
+       0.014941564115259758,
+       0.02540535157413129
+      ],
+      [
+       0.004306227638631212,
+       0.011443339531118668
+      ]
+     ],
+     "estimate": [
+      0.028592351368467866,
+      0.021032005860648382,
+      0.007560345507819485
+     ],
+     "rows": 174,
+     "suppressed": false
+    },
+    "left": "step5",
+    "pooled": {
+     "ci95": [
+      [
+       0.024030425859934302,
+       0.03605281151813431
+      ],
+      [
+       0.016493552352704242,
+       0.027176144663196095
+      ],
+      [
+       0.004893229065507791,
+       0.012343653091203397
+      ]
+     ],
+     "estimate": [
+      0.030405845293802945,
+      0.021984874071608068,
+      0.00842097122219488
+     ],
+     "rows": 174,
+     "suppressed": false
+    },
+    "right": "train_mean"
+   },
+   "single_start_tasks": [],
+   "tasks_in_estimate": [
+    "digits_mlp",
+    "openml_breast_w",
+    "openml_climate",
+    "openml_credit_approval",
+    "openml_ionosphere",
+    "openml_sonar",
+    "tabular_mlp"
+   ]
+  }
+ },
+ "input_hashes": {
+  "dev_ids": "105473b7b3fa13b5d8dd6896ed2bc8fa27facc93c535253e90b9b3ab5d351720",
+  "dev_inputs": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+  "manifest": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+  "prompt_serialization": "f8958d67224e4523ec232cb43e941e35484a03cb079579c3bda9398dacb21515",
+  "qwen4_124_ids": "993b17e59bf986211b0baddf8bd5893296c770940ca1befea849f6d708fe6ea1",
+  "train_inputs": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f"
+ },
+ "keep_observation": "delta_hat, used only after prediction freeze",
+ "label_status": "development",
+ "model": {
+  "requested_model": "step-5",
+  "served_model": "step-5",
+  "settings": {
+   "max_tokens": 1024,
+   "max_transport_attempts": 2,
+   "reasoning_effort": "low",
+   "temperature": 0.0,
+   "timeout_seconds": 120.0,
+   "top_p": 1.0
+  }
+ },
+ "predictions_sha256": "04b7a5dcca2bb1e119898619cf6092dcf0de560d1619a8dc5186c131fe5d58a4",
+ "privacy": "aggregate only; no proposal IDs, search-start IDs, prompts, predictions or label vectors",
+ "qwen4_124": {
+  "comparisons": {
+   "step5_vs_kev-4b": {
+    "decisions": {
+     "counts": {
+      "both_actual_keeps": 10,
+      "both_run": 63,
+      "keep_flips_given_both_run": 3,
+      "left_actual_discards": 56,
+      "left_actual_keeps": 12,
+      "left_runs": 68,
+      "left_skips": 51,
+      "paired_rows": 119,
+      "partial_label_rows": 0,
+      "right_actual_discards": 85,
+      "right_actual_keeps": 22,
+      "right_runs": 107,
+      "right_skips": 12,
+      "run_flips": 49
+     },
+     "keep_table_given_both_run": {
+      "both_discard": 50,
+      "both_keep": 10,
+      "left_only_keep": 2,
+      "right_only_keep": 1
+     },
+     "pooled": {
+      "rows": 119,
+      "suppressed": true
+     },
+     "run_table": {
+      "both_run": 63,
+      "both_skip": 7,
+      "left_only_run": 5,
+      "right_only_run": 44
+     }
+    },
+    "paired_rows": 119,
+    "paired_search_starts": 21,
+    "rps": {
+     "by_task": {
+      "digits_mlp": {
+       "ci95": [
+        [
+         0.01631566804169032,
+         0.03679363030014307
+        ],
+        [
+         0.004439794320591207,
+         0.062151802645374975
+        ],
+        [
+         -0.0253581723452319,
+         0.020280504706508568
+        ]
+       ],
+       "estimate": [
+        0.030095341727168247,
+        0.032851862312926104,
+        -0.0027565205857578586
+       ],
+       "rows": 11,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_breast_w": {
+       "ci95": [
+        [
+         0.003613262503622556,
+         0.013177150022978099
+        ],
+        [
+         0.0010859855551972279,
+         0.0017114445231928089
+        ],
+        [
+         0.001901817980429747,
+         0.012091164467780873
+        ]
+       ],
+       "estimate": [
+        0.007663856782255782,
+        0.0012820693413422245,
+        0.006381787440913557
+       ],
+       "rows": 7,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_climate": {
+       "ci95": [
+        [
+         0.0017718315072152758,
+         0.10153937711850472
+        ],
+        [
+         0.0031645687608568645,
+         0.10444753499112706
+        ],
+        [
+         -0.002908157872622358,
+         0.02026793853342809
+        ]
+       ],
+       "estimate": [
+        0.07392264853453584,
+        0.06735831176220723,
+        0.0065643367723285904
+       ],
+       "rows": 15,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_credit_approval": {
+       "ci95": [
+        [
+         0.00997211967127358,
+         0.011496857402433057
+        ],
+        [
+         0.0010961836902038517,
+         0.006234332276346322
+        ],
+        [
+         0.005262525126086734,
+         0.00892409391761627
+        ]
+       ],
+       "estimate": [
+        0.010353498344995948,
+        0.0035986410537921258,
+        0.006754857291203821
+       ],
+       "rows": 21,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_ionosphere": {
+       "ci95": [
+        [
+         0.007285155010235683,
+         0.02032783930969108
+        ],
+        [
+         0.002585946929337843,
+         0.014970514046468979
+        ],
+        [
+         0.00469920808089784,
+         0.006202678340273036
+        ]
+       ],
+       "estimate": [
+        0.018156946881878258,
+        0.012492872473675623,
+        0.005664074408202635
+       ],
+       "rows": 15,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_sonar": {
+       "ci95": [
+        [
+         0.009867270083352283,
+         0.04464778956500278
+        ],
+        [
+         0.0018873552798224446,
+         0.010141855315993828
+        ],
+        [
+         0.00797991480352984,
+         0.034505934249008954
+        ]
+       ],
+       "estimate": [
+        0.02027792181902695,
+        0.005161570874281414,
+        0.01511635094474554
+       ],
+       "rows": 19,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "tabular_mlp": {
+       "ci95": [
+        [
+         0.025835650857897574,
+         0.055712172278976804
+        ],
+        [
+         0.046995091009556,
+         0.06652527433716204
+        ],
+        [
+         -0.021159440151658417,
+         0.00047732639357989597
+        ]
+       ],
+       "estimate": [
+        0.042808166368967136,
+        0.05541060378369416,
+        -0.012602437414727026
+       ],
+       "rows": 31,
+       "search_starts": 3,
+       "suppressed": false
+      }
+     },
+     "columns": [
+      "left_rps",
+      "right_rps",
+      "left_minus_right_rps"
+     ],
+     "equal_task": {
+      "ci95": [
+       [
+        0.019969151476553454,
+        0.03422455756560637
+       ],
+       [
+        0.015601292327622062,
+        0.03169621294725919
+       ],
+       [
+        -0.00044426437491540605,
+        0.00885928437421951
+       ]
+      ],
+      "estimate": [
+       0.029039768636975456,
+       0.0254508473717027,
+       0.003588921265272751
+      ],
+      "rows": 119,
+      "suppressed": false
+     },
+     "left": "step5",
+     "pooled": {
+      "ci95": [
+       [
+        0.022889416074889587,
+        0.03915980203962172
+       ],
+       [
+        0.02081595727512613,
+        0.03777622949862811
+       ],
+       [
+        -0.0025621124799827424,
+        0.006857024288176222
+       ]
+      ],
+      "estimate": [
+       0.031055855671976978,
+       0.02907128370088509,
+       0.001984571971091887
+      ],
+      "rows": 119,
+      "suppressed": false
+     },
+     "right": "kev-4b"
+    },
+    "single_start_tasks": [],
+    "tasks_in_estimate": [
+     "digits_mlp",
+     "openml_breast_w",
+     "openml_climate",
+     "openml_credit_approval",
+     "openml_ionosphere",
+     "openml_sonar",
+     "tabular_mlp"
+    ]
+   },
+   "step5_vs_qwen4": {
+    "decisions": {
+     "counts": {
+      "both_actual_keeps": 10,
+      "both_run": 66,
+      "keep_flips_given_both_run": 3,
+      "left_actual_discards": 56,
+      "left_actual_keeps": 12,
+      "left_runs": 68,
+      "left_skips": 51,
+      "paired_rows": 119,
+      "partial_label_rows": 0,
+      "right_actual_discards": 91,
+      "right_actual_keeps": 18,
+      "right_runs": 109,
+      "right_skips": 10,
+      "run_flips": 45
+     },
+     "keep_table_given_both_run": {
+      "both_discard": 53,
+      "both_keep": 10,
+      "left_only_keep": 2,
+      "right_only_keep": 1
+     },
+     "pooled": {
+      "rows": 119,
+      "suppressed": true
+     },
+     "run_table": {
+      "both_run": 66,
+      "both_skip": 8,
+      "left_only_run": 2,
+      "right_only_run": 43
+     }
+    },
+    "paired_rows": 119,
+    "paired_search_starts": 21,
+    "rps": {
+     "by_task": {
+      "digits_mlp": {
+       "ci95": [
+        [
+         0.01631566804169032,
+         0.03679363030014307
+        ],
+        [
+         0.0066163234772199965,
+         0.041573693910061875
+        ],
+        [
+         -0.004780063609918802,
+         0.011774465361370593
+        ]
+       ],
+       "estimate": [
+        0.030095341727168247,
+        0.02641160429735654,
+        0.0036837374298117035
+       ],
+       "rows": 11,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_breast_w": {
+       "ci95": [
+        [
+         0.003613262503622556,
+         0.013177150022978099
+        ],
+        [
+         0.0030476355069047555,
+         0.008716345294384123
+        ],
+        [
+         0.0005656269967178008,
+         0.0044608047285939765
+        ]
+       ],
+       "estimate": [
+        0.007663856782255782,
+        0.005074314713040877,
+        0.002589542069214905
+       ],
+       "rows": 7,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_climate": {
+       "ci95": [
+        [
+         0.0017718315072152758,
+         0.10153937711850472
+        ],
+        [
+         0.00707601463945486,
+         0.0953519001363313
+        ],
+        [
+         -0.005304183132239585,
+         0.006187476982173435
+        ]
+       ],
+       "estimate": [
+        0.07392264853453584,
+        0.07239947951344526,
+        0.0015231690210905729
+       ],
+       "rows": 15,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_credit_approval": {
+       "ci95": [
+        [
+         0.00997211967127358,
+         0.011496857402433057
+        ],
+        [
+         0.002513761712993376,
+         0.011595949985613883
+        ],
+        [
+         -0.0016238303143403035,
+         0.007506515894826746
+        ]
+       ],
+       "estimate": [
+        0.010353498344995948,
+        0.006595165321699863,
+        0.0037583330232960847
+       ],
+       "rows": 21,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_ionosphere": {
+       "ci95": [
+        [
+         0.007285155010235683,
+         0.02032783930969108
+        ],
+        [
+         0.005426330632990734,
+         0.0156497794226124
+        ],
+        [
+         0.0018588243772449482,
+         0.0052013101970826625
+        ]
+       ],
+       "estimate": [
+        0.018156946881878258,
+        0.01361060158477555,
+        0.004546345297102708
+       ],
+       "rows": 15,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_sonar": {
+       "ci95": [
+        [
+         0.009867270083352283,
+         0.04464778956500278
+        ],
+        [
+         0.008357512696743733,
+         0.043652278426648206
+        ],
+        [
+         -0.00031745110589219666,
+         0.0015097573866085497
+        ]
+       ],
+       "estimate": [
+        0.02027792181902695,
+        0.019769012204722432,
+        0.000508909614304519
+       ],
+       "rows": 19,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "tabular_mlp": {
+       "ci95": [
+        [
+         0.025835650857897574,
+         0.055712172278976804
+        ],
+        [
+         0.024715661091864287,
+         0.058102734948633
+        ],
+        [
+         -0.002390562669656201,
+         0.006122566320345014
+        ]
+       ],
+       "estimate": [
+        0.042808166368967136,
+        0.041804242438817786,
+        0.0010039239301493459
+       ],
+       "rows": 31,
+       "search_starts": 3,
+       "suppressed": false
+      }
+     },
+     "columns": [
+      "left_rps",
+      "right_rps",
+      "left_minus_right_rps"
+     ],
+     "equal_task": {
+      "ci95": [
+       [
+        0.019969151476553454,
+        0.03422455756560637
+       ],
+       [
+        0.017936989922763834,
+        0.031630158098715624
+       ],
+       [
+        0.0008547371965422407,
+        0.004402866329047021
+       ]
+      ],
+      "estimate": [
+       0.029039768636975456,
+       0.026523488581979757,
+       0.0025162800549956912
+      ],
+      "rows": 119,
+      "suppressed": false
+     },
+     "left": "step5",
+     "pooled": {
+      "ci95": [
+       [
+        0.022889416074889587,
+        0.03915980203962172
+       ],
+       [
+        0.020572374816951736,
+        0.0367161014602183
+       ],
+       [
+        0.0006218268606194215,
+        0.004055427986165664
+       ]
+      ],
+      "estimate": [
+       0.031055855671976978,
+       0.02879193517633861,
+       0.002263920495638367
+      ],
+      "rows": 119,
+      "suppressed": false
+     },
+     "right": "qwen4"
+    },
+    "single_start_tasks": [],
+    "tasks_in_estimate": [
+     "digits_mlp",
+     "openml_breast_w",
+     "openml_climate",
+     "openml_credit_approval",
+     "openml_ionosphere",
+     "openml_sonar",
+     "tabular_mlp"
+    ]
+   },
+   "step5_vs_train_mean": {
+    "decisions": {
+     "counts": {
+      "both_actual_keeps": 12,
+      "both_run": 68,
+      "keep_flips_given_both_run": 13,
+      "left_actual_discards": 56,
+      "left_actual_keeps": 12,
+      "left_runs": 68,
+      "left_skips": 51,
+      "paired_rows": 119,
+      "partial_label_rows": 0,
+      "right_actual_discards": 78,
+      "right_actual_keeps": 40,
+      "right_runs": 118,
+      "right_skips": 1,
+      "run_flips": 50
+     },
+     "keep_table_given_both_run": {
+      "both_discard": 43,
+      "both_keep": 12,
+      "left_only_keep": 0,
+      "right_only_keep": 13
+     },
+     "pooled": {
+      "rows": 119,
+      "suppressed": true
+     },
+     "run_table": {
+      "both_run": 68,
+      "both_skip": 1,
+      "left_only_run": 0,
+      "right_only_run": 50
+     }
+    },
+    "paired_rows": 119,
+    "paired_search_starts": 21,
+    "rps": {
+     "by_task": {
+      "digits_mlp": {
+       "ci95": [
+        [
+         0.01631566804169032,
+         0.03679363030014307
+        ],
+        [
+         0.002660192642743562,
+         0.04963538401254874
+        ],
+        [
+         -0.012841753712405672,
+         0.013655475398946758
+        ]
+       ],
+       "estimate": [
+        0.030095341727168247,
+        0.02954662093881837,
+        0.0005487207883498757
+       ],
+       "rows": 11,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_breast_w": {
+       "ci95": [
+        [
+         0.003613262503622556,
+         0.013177150022978099
+        ],
+        [
+         0.0003463113692741113,
+         0.0006484180712051824
+        ],
+        [
+         0.0032060978307161905,
+         0.012830838653703991
+        ]
+       ],
+       "estimate": [
+        0.007663856782255782,
+        0.000493172328282357,
+        0.007170684453973426
+       ],
+       "rows": 7,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_climate": {
+       "ci95": [
+        [
+         0.0017718315072152758,
+         0.10153937711850472
+        ],
+        [
+         0.01448069079696881,
+         0.08194408352822757
+        ],
+        [
+         -0.012708859289753537,
+         0.019595293590277143
+        ]
+       ],
+       "estimate": [
+        0.07392264853453584,
+        0.061267851819821674,
+        0.012654796714714155
+       ],
+       "rows": 15,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_credit_approval": {
+       "ci95": [
+        [
+         0.00997211967127358,
+         0.011496857402433057
+        ],
+        [
+         0.0007083559194516305,
+         0.0059230254314669405
+        ],
+        [
+         0.004049094239806639,
+         0.00931192168836849
+        ]
+       ],
+       "estimate": [
+        0.010353498344995948,
+        0.0036641340258215236,
+        0.006689364319174423
+       ],
+       "rows": 21,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_ionosphere": {
+       "ci95": [
+        [
+         0.007285155010235683,
+         0.02032783930969108
+        ],
+        [
+         0.001377294388463471,
+         0.015453973175597387
+        ],
+        [
+         0.004873866134093695,
+         0.00603393207260919
+        ]
+       ],
+       "estimate": [
+        0.018156946881878258,
+        0.01260385071145353,
+        0.005553096170424728
+       ],
+       "rows": 15,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "openml_sonar": {
+       "ci95": [
+        [
+         0.009867270083352283,
+         0.04464778956500278
+        ],
+        [
+         0.0005694883397206373,
+         0.02587302726984703
+        ],
+        [
+         0.009297781743631646,
+         0.018774762295155754
+        ]
+       ],
+       "estimate": [
+        0.02027792181902695,
+        0.007545391592560231,
+        0.012732530226466721
+       ],
+       "rows": 19,
+       "search_starts": 3,
+       "suppressed": false
+      },
+      "tabular_mlp": {
+       "ci95": [
+        [
+         0.025835650857897574,
+         0.055712172278976804
+        ],
+        [
+         0.022120229702030886,
+         0.05147424954659894
+        ],
+        [
+         0.003715421155866695,
+         0.007859710056073815
+        ]
+       ],
+       "estimate": [
+        0.042808166368967136,
+        0.03797153425687229,
+        0.004836632112094846
+       ],
+       "rows": 31,
+       "search_starts": 3,
+       "suppressed": false
+      }
+     },
+     "columns": [
+      "left_rps",
+      "right_rps",
+      "left_minus_right_rps"
+     ],
+     "equal_task": {
+      "ci95": [
+       [
+        0.019969151476553454,
+        0.03422455756560637
+       ],
+       [
+        0.014525036821445864,
+        0.02673667918211639
+       ],
+       [
+        0.0038962531073574126,
+        0.009809045804735265
+       ]
+      ],
+      "estimate": [
+       0.029039768636975456,
+       0.021870365096232858,
+       0.007169403540742596
+      ],
+      "rows": 119,
+      "suppressed": false
+     },
+     "left": "step5",
+     "pooled": {
+      "ci95": [
+       [
+        0.022889416074889587,
+        0.03915980203962172
+       ],
+       [
+        0.01659752470097404,
+        0.030876821858259677
+       ],
+       [
+        0.004821235478163254,
+        0.009522203510145297
+       ]
+      ],
+      "estimate": [
+       0.031055855671976978,
+       0.02381485202821886,
+       0.007241003643758123
+      ],
+      "rows": 119,
+      "suppressed": false
+     },
+     "right": "train_mean"
+    },
+    "single_start_tasks": [],
+    "tasks_in_estimate": [
+     "digits_mlp",
+     "openml_breast_w",
+     "openml_climate",
+     "openml_credit_approval",
+     "openml_ionosphere",
+     "openml_sonar",
+     "tabular_mlp"
+    ]
+   }
+  },
+  "roster_rows": 124,
+  "step5_missing": 5,
+  "step5_missing_by_task": {
+   "digits_mlp": 2,
+   "openml_breast_w": 0,
+   "openml_climate": 1,
+   "openml_credit_approval": 0,
+   "openml_ionosphere": 0,
+   "openml_sonar": 2,
+   "tabular_mlp": 0
+  },
+  "step5_valid": 119
+ },
+ "reference_check": {
+  "abs_diff": 3.952249859081984e-07,
+  "contrast": "kev-4b minus train_mean",
+  "expected_pooled_rps": 0.002732,
+  "observed_pooled_rps": 0.002731604775014092,
+  "ok": true
+ },
+ "retained_gain": "fresh-seed delta_label / sigma_node",
+ "roster_by_task": {
+  "digits_mlp": {
+   "rows": 19,
+   "search_starts": 3
+  },
+  "openml_breast_w": {
+   "rows": 16,
+   "search_starts": 3
+  },
+  "openml_climate": {
+   "rows": 29,
+   "search_starts": 3
+  },
+  "openml_credit_approval": {
+   "rows": 29,
+   "search_starts": 3
+  },
+  "openml_ionosphere": {
+   "rows": 23,
+   "search_starts": 3
+  },
+  "openml_sonar": {
+   "rows": 27,
+   "search_starts": 3
+  },
+  "tabular_mlp": {
+   "rows": 38,
+   "search_starts": 3
+  }
+ },
+ "roster_rows": 181,
+ "roster_search_starts": 21,
+ "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+ "run_price": "0.1 * sigma_node",
+ "schema": "paperb-step5-dev-blind/1-public-score/1",
+ "test_or_evaluation_rows_read": 0
+}

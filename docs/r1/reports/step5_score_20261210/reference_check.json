@@ -1,0 +1,7 @@
+{
+ "abs_diff": 3.952249859081984e-07,
+ "contrast": "kev-4b minus train_mean",
+ "expected_pooled_rps": 0.002732,
+ "observed_pooled_rps": 0.002731604775014092,
+ "ok": true
+}
