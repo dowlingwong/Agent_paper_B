@@ -1,0 +1,120 @@
+Compute 20261209-154 capture — D.3b chunk 13 PASS, chunk 14 running, audit checkout B, Step5 hold
+
+UTC capture window: 2026-12-09T19:28Z–19:50Z
+Base: origin/main b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+Queue: origin/coord/coordinator 834200550abc4b86a852a70e9599d134e4ef877c
+Report parent: origin/coord/compute ac297b1603972147a399aca054f8ee2ec8bbaa4f
+Report branch: compute-20261209-round154
+
+== Git tips ==
+HEAD (before report commit): ac297b1603972147a399aca054f8ee2ec8bbaa4f (origin/coord/compute)
+origin/main: b6a7e4613e9262f294cac0a39e0d490e1f6ab520 (Merge D.3b terminal-audit binding B)
+origin/coord/coordinator: 834200550 (coord: admission builder in review)
+
+== D.3b attempt-05, Ada ==
+host: ucrtasl, 2026-12-09T19:28:33Z
+session: d3b-prod-20261208-a-a05 (tmux has-session rc 0)
+supervisor: pid 2612872, elapsed 06:31:18 at 19:46Z
+run root: /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+usage.json: {"run_id":"d3b-prod-20261208-a","chunks_done":13,"held_device_hours_total":14.826739,"utc":"2026-12-09T19:15:01Z"}
+
+driver.log chunk 13:
+  2026-12-09T17:46:39Z chunk_start tag=13 arm=A3 node=tabular_mlp card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+  2026-12-09T17:46:46Z proposer_ready tag=13 pid=44403
+  2026-12-09T19:15:01Z chunk_end tag=13 arm=A3 node=tabular_mlp rc=0 held_device_hours=1.472692 total_held_device_hours=14.826739
+  2026-12-09T19:15:01Z sealed .../chunks/13-A3-tabular_mlp sha256=7ed2af8f2b49ef75a33b9cf4320c91e45bc41a426af5d5260e5b83ac501dfe44
+  2026-12-09T19:15:02Z card_released index=6
+  2026-12-09T19:15:04Z card_admitted index=6 mode=shared free_mib=46067 used_mib=3073 co_tenants=1 co_tenant_mib=3054
+  2026-12-09T19:15:04Z chunk_start tag=14 arm=A5 node=tabular_mlp card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+  2026-12-09T19:15:10Z proposer_ready tag=14 pid=598874
+  2026-12-09T19:15:31Z sidecar_ready tag=14 pid=599283 digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+
+chunk 13 records (sha256):
+  chunk.json        7e8c492d4cb2a0cbabca8de0f287e19ea0325ba5fef9725ec120aaef17ea4bee  (3051 bytes, status complete)
+  summary.json      13529bf1045a5098306970c2990e6b649428a71d2b5e6b93798f49635bc4e2c1  (22803 bytes)
+  SHA256SUMS        7ed2af8f2b49ef75a33b9cf4320c91e45bc41a426af5d5260e5b83ac501dfe44  (118926 bytes, 1004 entries)
+  retry_ledger.json f66747ef0f257b37aefc112cc8cc1da33b69df94f5cf6bd5279550ee71aeb995  (562 bytes)
+
+chunk 13 summary:
+  arm A3, node tabular_mlp, campaigns 18, worker_runs 354, llm_calls 539
+  ended_on {"llm_call_cap": 2, "worker_runs": 16}
+chunk 13 chunk.json:
+  status complete, stage b, repetition 0
+  other_processes_start {count:1, used_memory_mib:3150}
+  other_processes_end   {count:1, used_memory_mib:3054}
+  memory_free_mib_at_start 45263, memory_check pass, model_check pass, proposer_check pass
+  scope systemd-run --user --scope -p Delegate=yes -p MemoryMax=20G -p MemorySwapMax=0
+
+chunk 13 per campaign (ledger execution_status; skipped control decisions are "failed"):
+  s6201 20 success / 1 skip / 21 calls / W
+  s6202 20 / 3 / 23 / W
+  s6203 17 / 63 / 80 / cap
+  s6204 20 / 2 / 22 / W
+  s6205 20 / 4 / 24 / W
+  s6206 20 / 6 / 26 / W
+  s6207 20 / 2 / 22 / W
+  s6208 20 / 2 / 22 / W
+  s6209 20 / 5 / 25 / W
+  s6210 20 / 1 / 21 / W
+  s6211 20 / 15 / 35 / W
+  s6212 20 / 2 / 22 / W
+  s6213 20 / 2 / 22 / W
+  s6214 17 / 63 / 80 / cap
+  s6215 20 / 3 / 23 / W
+  s6216 20 / 8 / 28 / W
+  s6217 20 / 1 / 21 / W
+  s6218 20 / 2 / 22 / W
+  total 354 success / 185 skip / 539 calls / 16 W + 2 cap
+
+§10 arithmetic:
+  through chunk 12: 673 / 4,307 = 15.626 %
+  chunk 13:          0 / 354
+  through chunk 13: 673 / 4,661 = 14.439 % (< 18.53 %)
+  failure classes in chunk 13: none (no invalid_config, runtime_error, budget_hit, oom, host_kill, connection_lost)
+  A5 forecast accounting: n/a (A3 chunk)
+
+chunk 14 (in progress at 19:44Z):
+  campaigns present: 3 (s6201, s6202, s6203)
+  s6201 80 ledger entries (ended on 80-call cap), s6202 24, s6203 36
+  chunk.json: absent; STOP/HALT markers: none
+  held total: still 14.826739 h (updated only on chunk end)
+
+== Step5 on deepthought ==
+host: deepthought, 2026-12-09T19:28:41Z
+key: stat -c '%a %U %s' /home/dwong/STEP_API_KEY -> 644 dwong 36
+login shell:     LOGIN_PRESENT False
+non-login shell: NONLOGIN_PRESENT False
+config: /ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json
+  sha256 c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+clean checkout: /ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2
+  HEAD 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6
+audit    e2552afec96ccaf8ee7329d0a3a6a338652ac8a25d5b791d7a130a3d4cfdab46
+estimate d626d931d4b427888be40b63bdf0e4735f5aad3832e468fc4ceb0ad3522db55b (CNY 13.772752, 364 requests, cap CNY 30)
+paid_requests_sent: 0
+
+== Audit checkout B, deepthought ==
+root: /work/dwong/d3b_audit_20261209b
+HEAD: eb85fff43947efcdb124ac4a19e2b30a8b761ec7
+git status --porcelain: empty
+history: 4507 commits (deepened so ee80538c is an ancestor)
+harness: 9bb416805175149eb87b71f28d77530572aa4bce
+authority: rc 0
+  audit_commit       eb85fff43947efcdb124ac4a19e2b30a8b761ec7
+  review_sha256      f80c066df2f6721389b12ed1a4f705ec46f9ac66fb420decfb40ab02dac47bad
+  note_sha256        3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4
+  manifest_sha256    e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f
+stage: NOT invoked; no audit.lock; no --out; no audit job
+
+quota probes on deepthought:
+  touch /ceph/dwong/.qprobe -> EDQUOT (Disk quota exceeded)
+  touch /ceph/srv/dwong/paperb/.qprobe -> OK
+  touch /work/dwong/.qprobe -> OK
+  df -h /work/dwong -> 200G size, 142G used, 59G avail (71%)
+  /work/dwong/d3b_audit_20261209b-a01-quota-failed (190M) preserved
+  /ceph/dwong/d3b_audit_20261209b-a01-partial-quota (19M) preserved and renamed
+
+== Journal ==
+Existing key d3b-prod-20261208-a-a05 (task compute/20261208-01, host Ada, tmux,
+remote_id "tmux:d3b-prod-20261208-a-a05 pane_pid 2612872"); no new D.3b submission.
+New key d3b-audit-b-checkout-20261209a: intent + submitted; a01 failed on /ceph EDQUOT.
+New key d3b-audit-b-checkout-20261209b: intent + submitted; session ended rc 0; authority PASS.
