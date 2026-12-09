@@ -33,3 +33,15 @@ pooled net utility) and p5c (single-row task recovered from pooled RPS) and fix 
 and malformed-reply handling in `smoke`), m-new-2 (freeze refuses a ledger with a refused 3xx), and correct the preparation record's test
 counts and full-suite citation (NIT). The scorer code is hash-bound from `infer` onward, so this must land before any paid `infer`.
 Then: re-review; config hash check (f62c8fb1…); author confirms `STEP_API_KEY` is set on deepthought; then the reviewed commands.
+
+## Recheck 2 (9 Dec 06:10; `review-20261209-step5-recheck2-claude` @ ec016c7e: CHANGES REQUIRED (narrow) @ 65e36c55)
+m-new-1 and m-new-2 fixed. **R1 still open across partitions:** the decision values split the same rows by task (7) and by direction (5);
+publishing one full split undoes suppression in the other (reviewer's p5b-joint / p5c-joint recover a hidden 1-row cell exactly). Fix:
+1. one flag per comparison: `hide_decision = _needs_complement(decision_tasks) or _needs_complement(directions)`;
+2. when set, suppress the decision pooled and equal-task values, every decision task cell, and `net_runs`/`retained_gain`/`net_utility` of
+   every direction group (row counts may stay);
+3. add p5b-joint and p5c-joint tests (the current p5b test only checks the pooled value).
+Also: smoke marker — refuse when an orphaned pending marker exists for a different `--out` (or document same-`--out` re-runs); §6 wording:
+"per-task cells" in the nested-comparisons paragraph and qualify the lead sentence (cross-comparison per-task residual accepted as
+disclosed); update `OFFLINE_PREPARATION.md` (true counts 45 Step5 / 71 focused; post-fix full suite; remove "no remaining blocking").
+Then re-review; the reviewed SHA becomes PYTHONPATH for the paid run.
