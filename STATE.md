@@ -871,3 +871,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **13:00:** D.3b attempt 04 RUNNING chunk 08 on Ada card 0 (card freed; see Compute 138). Step5 key still absent.
 
 **13:55:** chunk 08 (A5/openml_credit_approval) 13/18 at 10:24Z on card 0; another user's process joined the leased card ~09:37Z (permitted share). Carded: classify budget_hit/OOM by co-tenant presence at the seal; a §3.1 infrastructure loss would force a whole-chunk re-attempt. Step5 config hash PASS; key still absent.
+
+**14:30:** D.3b chunk 08 A5/openml_credit_approval PASS (sealed 10:44Z; 288/360 successes; 71 invalid_config + 1 admitted ParserError; no timeout/OOM so no card-share case; held 1.350 h; cumulative 8.719 h). Pooled 463/2,867 = 16.15 % (< 18.53 %). 8/14 chunks sealed. Driver waiting for pinned card 0 (another user's process) before chunk 09; all 8 Ada cards occupied at 11:01Z, so switching attempts would not help — keep waiting. Step5 key still absent.
