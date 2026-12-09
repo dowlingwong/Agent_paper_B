@@ -1,0 +1,96 @@
+== Compute report 151 capture — Step5 relay config, audit/estimate, key gate ==
+Generated 2026-12-09T17:5xZ on deepthought (read-only except the new config file and the
+non-paid audit/estimate outputs). No key file read, listed or copied.
+
+== Author update (coordinator card, 9 Dec 18:40) ==
+"STEP_API_KEY建好了, 在/home/dwong下面，model name是step-5， url is https://co.air-outer.com/v1"
+Card: presence check only; new config with only endpoint changed; run audit/estimate/smoke
+then HOLD for the author's billing check before infer.
+
+== Config: only endpoint differs from the reviewed StepFun config ==
+source /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+       sha256 f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf
+new    /ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json
+       sha256 c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+       canonical config digest 3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79
+
+Changed: endpoint  https://api.stepfun.com/v1  ->  https://co.air-outer.com/v1
+Unchanged: requested_model step-5; reasoning_effort low; max_tokens 1024;
+temperature 0.0; top_p 1.0; timeout_seconds 120.0; max_transport_attempts 2;
+currency CNY; max_cost 30.0; input 7.0; cached input 0.7; output 20.0.
+
+New config bytes (secrets absent; this is the whole file):
+{
+  "endpoint": "https://co.air-outer.com/v1",
+  "requested_model": "step-5",
+  "reasoning_effort": "low",
+  "max_tokens": 1024,
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "timeout_seconds": 120.0,
+  "max_transport_attempts": 2,
+  "currency": "CNY",
+  "max_cost": 30.0,
+  "input_price_per_million": 7.0,
+  "cached_input_price_per_million": 0.7,
+  "output_price_per_million": 20.0
+}
+
+== Clean execution checkout ==
+repo /ceph/dwong/qwen4_20261206/repo-step5-prep-20261209 (partial clone, origin GitHub)
+worktree /ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2 (sparse: r1/)
+HEAD 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6
+git status --porcelain: (empty)
+code hash r1/c3/train/step5_dev_blind.py
+  040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c
+
+Interpreter /ceph/dwong/r1_prepare_20261025/venv/bin/python3; PYTHONPATH = the worktree.
+
+== audit (no target or label read) ==
+output /ceph/dwong/qwen4_20261206/step5-offline-audit-air-outer-20261209.json
+sha256 e2552afec96ccaf8ee7329d0a3a6a338652ac8a25d5b791d7a130a3d4cfdab46
+dev_rows 181
+roster_sha256 dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b
+dev_inputs_sha256 6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580
+prompt_serialization_sha256 f8958d67224e4523ec232cb43e941e35484a03cb079579c3bda9398dacb21515
+no config_sha256 field (audit takes no config); no paid request.
+
+== estimate (offline worst case) ==
+output /ceph/dwong/qwen4_20261206/step5-cost-estimate-air-outer-20261209.json
+sha256 d626d931d4b427888be40b63bdf0e4735f5aad3832e468fc4ceb0ad3522db55b
+config_sha256 3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79
+worst_case requests 364; smoke_requests 2; dev_rows 181; transport_attempts_per_row 2
+prompt_token_upper_bound 902576; completion_token_upper_bound 372736
+cost 13.772752 CNY; recommended_cap_with_20pct_headroom 16.53
+paid_requests_sent 0
+
+stdout:
+{
+ "completion_token_upper_bound": 372736,
+ "cost": 13.772752,
+ "dev_rows": 181,
+ "prompt_token_upper_bound": 902576,
+ "recommended_cap_with_20pct_headroom": 16.53,
+ "requests": 364,
+ "smoke_requests": 2,
+ "transport_attempts_per_row": 2
+}
+
+== Key-presence gate (boolean only; no file read/listed/copied) ==
+deepthought, 2026-12-09T17:44Z:
+  login shell:     LOGIN_PRESENT False
+  non-login shell: NONLOGIN_PRESENT False
+No smoke, no infer, no paid request. The author said the key is under /home/dwong; the card
+requires it to be visible to the run shell before the smoke.
+
+== Deliverable branch ==
+compute-20261209-step5-air-outer @ 660bb7be2491667a892420f19e5ba9d5eb9050c0
+  docs/r1/proposals/STEP5_DEV_BLIND_PROTOCOL_20261209.md only
+  committed on top of origin/main 8349f87e8cad8acfbb2b5eb644d367b313f62160
+
+== What remains ==
+1. Expose STEP_API_KEY to the run shell (presence check True; never read/print the key).
+2. smoke --allow-paid on the relay config; report receipt (served model, usage, cost,
+   finish reason, validity); HOLD.
+3. Author billing comparison; then infer -> freeze -> independent FREEZE.json acceptance ->
+   score with the accepted freeze sha.

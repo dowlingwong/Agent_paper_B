@@ -1,0 +1,109 @@
+== Compute report 150 capture — 2026-12-09 ==
+Generated 2026-12-09T17:5xZ from read-only queries; counts only, no outcome value read.
+
+== Git tips at report time ==
+origin/main                 8349f87e8cad8acfbb2b5eb644d367b313f62160
+origin/coord/coordinator    40a60c9813c96d7a61a097c290c5263c2cf213f0
+origin/coord/compute        9a187ba6a369eb1b1e911799646cc27012e9f962
+report branch               compute-20261209-round150 (on top of 9a187ba6a)
+
+== Ada attempt-05 chunk 12 seal (driver.log) ==
+2026-12-09T16:31:48Z chunk_end tag=11 arm=A3 node=openml_sonar rc=0 held_device_hours=1.200803 total_held_device_hours=12.124764
+2026-12-09T16:31:48Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/11-A3-openml_sonar sha256=28c22029818fb0462b103d5ac8447f8ff6dea80c24125ff6f828c6c4b7e87c52
+2026-12-09T16:31:50Z chunk_start tag=12 arm=A5 node=openml_sonar card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+2026-12-09T17:45:36Z chunk_end tag=12 arm=A5 node=openml_sonar rc=0 held_device_hours=1.229283 total_held_device_hours=13.354047
+2026-12-09T17:45:36Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05/chunks/12-A5-openml_sonar sha256=8ee5b913caf177e5191ef4380bb0712957b05663177642be47db69f73446016b
+2026-12-09T17:46:39Z card_admitted index=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 lease=/data1/zli538/r1_locks/gpu6.lock mode=shared free_mib=45971 used_mib=3169 co_tenants=1 co_tenant_mib=3150
+2026-12-09T17:46:39Z chunk_start tag=13 arm=A3 node=tabular_mlp card=6 uuid=GPU-3b36edea-1a09-a37e-aa42-8277c7319e77 admit_mode=shared
+2026-12-09T17:46:46Z proposer_ready tag=13 pid=44403
+
+== usage.json ==
+{"run_id":"d3b-prod-20261208-a","chunks_done":12,"held_device_hours_total":13.354047,"utc":"2026-12-09T17:45:36Z"}
+
+== chunk 12 chunk.json (hardware/co-tenancy excerpt) ==
+gpu_uuid GPU-3b36edea-1a09-a37e-aa42-8277c7319e77
+host ucrtasl; model NVIDIA RTX 6000 Ada Generation; driver 545.23.08
+other_processes_start {"count":1,"unknown_memory_count":0,"used_memory_mib":3150}
+other_processes_end   {"count":1,"unknown_memory_count":0,"used_memory_mib":3150}
+memory_check pass; memory_free 45263; required_memory_mib 22000
+
+== chunk 12 per-campaign counts (ledger classification) ==
+campaign runs succ invalid precond skips calls ended_on
+6201 20 16 4 0 0 20 W
+6202 20 19 1 1 0 21 W
+6203 20 18 2 1 0 21 W
+6204 20 15 5 2 3 25 W
+6205 20 18 2 0 1 21 W
+6206 20 17 3 0 1 21 W
+6207 20 15 5 1 2 23 W
+6208 20 19 1 1 0 21 W
+6209 20 15 5 0 9 29 W
+6210 20 19 1 0 1 21 W
+6211 20 19 1 0 3 23 W
+6212 20 11 9 1 4 25 W
+6213 20 16 4 0 0 20 W
+6214 20 18 2 1 0 21 W
+6215 20 18 2 0 0 20 W
+6216 20 18 2 0 22 42 W
+6217 20 13 7 0 1 21 W
+6218 20 19 1 0 2 22 W
+TOTAL 360 303 57 8 49 417 18 W / 0 cap
+
+invalid = 56 proposal-induced invalid_config + 1 admitted ParserError.
+precond = 8 proposal_precondition_failed (pre-execution; no worker run; excluded).
+skips = 49 control_decision skip (duplicate; no worker run).
+
+== §10 classification (ledger statuses) ==
+success/valid                    303
+failed/invalid/invalid_config     56
+failed/invalid/runtime_error       1  -> admitted YAML ParserError (sonar s6201 trial 020)
+failed/invalid/precondition        8
+failed/valid (rule skip)          49
+No host_kill / connection_lost / walltime / no_progress / server_lost / reset / budget_hit / oom.
+
+ParserError raw log (class/location only):
+  FAILURE_CATEGORY=runtime_error
+  FAILURE_MESSAGE=ParserError: while parsing a flow mapping
+    in "<unicode string>", line 6, column 15:
+      class_weight: {'0'
+  -> pre-admitted class; counted as invalid_config with disclosure; not a STOP.
+
+Rate arithmetic:
+  chunk-local 57/360 = 15.833 %
+  pooled through chunk 11 616/3947 = 15.607 %
+  pooled through chunk 12 673/4307 = 15.626 %  (< 18.53 %)
+
+== A5 forecast accounting (chunk 12 control_decision events) ==
+E0 decisions 417
+E1 decisions 409: 345 with scores (fresh forecasts), 18 no_features, 44 no-detail/no-score, 2 featurize_failed
+E2 decisions 368
+reply-level prior_unavailable: 0 / 345 = 0.000 %
+featurize_failed: KeyError('svm') in openml_sonar__s6204 and openml_sonar__s6209 (E1)
+SidecarLost / digest mismatch: none
+Sidecar ready 2026-12-09T16:32:19Z pid 3807746 digest a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+Cumulative fresh forecasts: 1,793 through chunk 10 + 0 (chunk 11 A3) + 345 = 2,138; prior_unavailable 0.
+
+== Ada session / process ==
+tmux d3b-prod-20261208-a-a05 (created 05:06:07 2026)
+supervisor PID 2612872 (journal remote_id)
+chunk 12 proposer PID 3807470, sidecar PID 3807746 (released at seal)
+chunk 13 proposer PID 44403
+
+== Step5 evidence (task compute/20261209-01) ==
+config /ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json
+  endpoint https://co.air-outer.com/v1; requested_model step-5
+  file sha256       c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+  canonical digest  3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79
+execution checkout 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6 (sparse, clean)
+  step5_dev_blind.py 040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c
+audit    e2552afec96ccaf8ee7329d0a3a6a338652ac8a25d5b791d7a130a3d4cfdab46
+estimate d626d931d4b427888be40b63bdf0e4735f5aad3832e468fc4ceb0ad3522db55b
+  worst_case cost CNY 13.772752; requests 364; prompt upper 902576; completion upper 372736
+  paid_requests_sent 0
+key presence on deepthought (boolean only):
+  LOGIN_PRESENT False
+  NONLOGIN_PRESENT False
+
+== Journal ==
+No new intent/submitted event this round. Attempt-05 intent/submitted at 2026-12-09T13:06:11Z,
+key d3b-prod-20261208-a-a05, remote_id tmux:d3b-prod-20261208-a-a05 pane_pid 2612872.
