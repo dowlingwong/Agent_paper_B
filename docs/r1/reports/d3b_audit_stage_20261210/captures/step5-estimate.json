@@ -1,0 +1,79 @@
+{
+ "code": {
+  "arms.py": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+  "kev_decision_value.py": "991df8ddc48ca0375fcab4f16d6cbe15de24315228386a56b503280fdc85a310",
+  "labels.py": "8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792",
+  "metrics.py": "3c361096f4988223b90c9e36743f799f669f286d640b13fdcf3e9bd376d1dfb3",
+  "qwen4_pilot.py": "c8c8779d2495048e0f7434d31566c3130895091f37f1fb7d5a3a268d14384ab7",
+  "rules.py": "308926c98a95b9d11e975b3ff7188d5d226d5f56ff61bd0d19bd2fbaf8f97c90",
+  "step5_dev_blind.py": "040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c",
+  "types.py": "8c235dc60366cfa6b7ba0ce3753673e0944e94a6e83000b6651501a46fb2d473"
+ },
+ "config_sha256": "3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79",
+ "currency": "CNY",
+ "dev_by_task": {
+  "digits_mlp": {
+   "rows": 19,
+   "search_starts": 3
+  },
+  "openml_breast_w": {
+   "rows": 16,
+   "search_starts": 3
+  },
+  "openml_climate": {
+   "rows": 29,
+   "search_starts": 3
+  },
+  "openml_credit_approval": {
+   "rows": 29,
+   "search_starts": 3
+  },
+  "openml_ionosphere": {
+   "rows": 23,
+   "search_starts": 3
+  },
+  "openml_sonar": {
+   "rows": 27,
+   "search_starts": 3
+  },
+  "tabular_mlp": {
+   "rows": 38,
+   "search_starts": 3
+  }
+ },
+ "dev_ids_sha256": "105473b7b3fa13b5d8dd6896ed2bc8fa27facc93c535253e90b9b3ab5d351720",
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_rows": 181,
+ "dev_search_starts": 21,
+ "dev_starts_also_present_in_kev_phase1_count": 21,
+ "exclusions": {
+  "no_audited_material_target": 1100,
+  "pre_dup_train_repeat": 180,
+  "pre_dup_train_repeat+kev_phase1_repeat": 10,
+  "wdbc_sensitivity_only": 301
+ },
+ "paid_requests_sent": 0,
+ "pricing_basis": "author-supplied rates; cache hits conservatively treated as misses",
+ "prompt_serialization_sha256": "f8958d67224e4523ec232cb43e941e35484a03cb079579c3bda9398dacb21515",
+ "qwen4_124_ids_sha256": "993b17e59bf986211b0baddf8bd5893296c770940ca1befea849f6d708fe6ea1",
+ "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+ "schema": "paperb-step5-dev-blind/1",
+ "target_files_present": {
+  "dev.targets.jsonl": true,
+  "train.targets.jsonl": true
+ },
+ "target_hashes_verified_pre_freeze": false,
+ "targets_read": false,
+ "train_inputs_sha256": "df983c813a81bf149327c15a42fde40607374c3a737d01b519ee842e84adb35f",
+ "train_rows": 757,
+ "worst_case": {
+  "completion_token_upper_bound": 372736,
+  "cost": 13.772752,
+  "dev_rows": 181,
+  "prompt_token_upper_bound": 902576,
+  "recommended_cap_with_20pct_headroom": 16.53,
+  "requests": 364,
+  "smoke_requests": 2,
+  "transport_attempts_per_row": 2
+ }
+}
