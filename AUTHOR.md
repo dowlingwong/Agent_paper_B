@@ -180,3 +180,11 @@ worker run before launch).
 - Recommended — Proposed reply (NOT yet given by the author): `D.3b chunk 01：按 rev 7 §3.1 认定为主机环境故障（PATH 未设），整块作废不计入任何表格，修好启动脚本并复核、真实 worker 验证通过后从 chunk 01 用新 attempt 重跑`
 - Alternative — Proposed reply (NOT yet given by the author): `D.3b chunk 01：按 rev 7 §10 认定为 STOP，D.3b 停止，等我另行决定`
 - **Closed 9 Dec 02:45** — author: "D.3b chunk 01：按 rev 7 §3.1 认定为主机环境故障（PATH 未设），整块作废不计入任何表格，修好启动脚本并复核、真实 worker 验证通过后从 chunk 01 用新 attempt 重跑" → R1-D3B-CHUNK01-INFRA, main d2ec5175.
+
+### Step5 blinded dev test (`exp/step5-dev-blind-20261209`) — authorized by the author; parameters needed (9 Dec)
+- **Closed (authorization) 9 Dec 03:10** — author: "是我授权的，用step5扫标签" (coordinator reading: run the branch's fixed blind protocol — Step5
+  forecasts over the Exp 1 dev rows, scored against released dev labels; dev only, no test/evaluation access).
+- Still needed before any paid request (from the branch's preparation record): exact model ID, endpoint/region, and a total budget cap
+  (provisional worst case USD 1.91, ≈ USD 2.30 with 20 % headroom); and `STEP_API_KEY` set by the author on the run host (agents never
+  handle credentials).
+- Proposed reply (NOT yet given by the author): `Step5：模型 <model-id>，区域 <region>，预算上限 USD <cap>；密钥我已在 deepthought 设好`
