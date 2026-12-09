@@ -68,3 +68,12 @@ rows and counts identify them (5 exact single-row gains recovered). Coordinator 
 4. keep RPS publication as is; add p11 (and keep p9) as tests;
 5. drop the linear-span claim from the docstring and §6; qualify the §6 lead sentence to what (b) actually guarantees.
 Then a final recheck; the reviewed SHA is the paid-run PYTHONPATH.
+
+## Recheck 5 (9 Dec 09:40; `review-20261209-step5-recheck5-claude` @ b5fc70ba: CHANGES REQUIRED, 1 BLOCKING + 1 MAJOR @ 92203e0c)
+- **BLOCKING p0:** `public_summary` crashes on real scorer output — `_net_utility_ci` expects a 2×3 interval but `_estimate` returns 3×2.
+  Fix: read `[ci95[2][0], ci95[2][1]]`; correct the hand-built fixtures (test ~L670); **add an end-to-end test that runs real
+  `score_rosters` output with qualifying decisions through `public_summary` and the guard** (no hand-built intervals).
+- **MAJOR p12/p13 (remainders across different row sets). Coordinator decision: option (ii), publish less:** pooled decision values only
+  for full_181 `step5_vs_train_mean` and `step5_vs_kev-4b` (same row set), gated on the supports of c1, c2, c1−c2 and c1+c2 (each ≥ 5
+  rows with nonzero contribution); keep the reference and all qwen4_124 decision values private. Add p12 and p13 as tests.
+Then the final recheck. The reviewed SHA becomes PYTHONPATH for the paid run.
