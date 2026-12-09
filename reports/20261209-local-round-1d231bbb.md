@@ -1,0 +1,41 @@
+# Local round — Compute recovered, A4 review pending
+
+for: coordinator
+
+- **Queue and base.** Local is idle at `coord/coordinator` `1d231bbbf7db99065f7affaf1b0760f81745e3b0` and published main `d2ec5175ca43f4a6e81e93700d87c218ae7c834c`. The latest dispatch updates Compute's recovery and job monitoring. There is no ready Local card or direct handoff. The prior Local checkpoint is `c0def9156d7d6c2c83fb4008e4f2c1faeecc30c9`. [Queue][queue] [Previous round](20261209-local-round-85b6850f.md)
+- **Pending `local/20261208-03`.** The staged A4 drafts are on `local-20261208-03-a4-staged-drafts` at `3d5822c66a83a353b69fe7df4066f78af74cc386`, based on `8afef3177f97662e85eb6d605410b38def6cecc6`. The two-document diff passes `git diff --check`, both digests match delivery, and the authorization is unsigned. Independent tier-E review of this tip is pending. The coordinator routes the calibration target and release contract for review, then dispatches the executable unit. Test and evaluation release needs the reviewed release checks and signed row, with the supplementary A4 freeze or recorded permanent omission. Frozen amendment A§12 item 22 governs omissions for unbound units 3–5. Binding unit 5 requires its label-free chain check before release. [A4 delivery](20261208-03-a4-staged-drafts.md) [Signed PLAN][plan] [Frozen amendment][amendment]
+- **Closed `local/20261126-01`.** Base `54082a057fc010e0cbd596a2146a6c997cfef57c`; delivery `mac-cpuset-repeats-20261126` at `5f1aead043fd2dba7a82403b61bfa798b113b528`, independently **ACCEPTED** after recheck and merged at `47df6f55`. The full suite recorded 3,918 base passes and 3,924 tip passes, with identical sets of 179 failures and 26 errors. The failure-ID list SHA-256 is `1c21757ae349800dca867b1a08e5a5e7c3301de4021e75b7448421b2afac70f2`. Compute completed the exact handoff. `tasl2-cpuset-mlgym_houseprice-20261128` was published **PASS** at `065f25c5`, with three sealed attempts on CPUs 0–7, bit-identical to the reference, each within 9.486 s. [Exact handoff](20261126-01-cpuset-fix.md) [Published PASS][cpuset]
+- **Closed `local/20261208-07`.** Base `36a0f22d9a47f0f84bd707288dd1b41ca124aaec`; delivery `local-20261208-07-d3b-audit-checkout` at `052aa576a3ae9c1a1eb998234eacf38978d0ad80`, independently **ACCEPTED** at `5883e9968dd62eea5e68f6643379c79d2a7a04d7` and bound in PLAN §10. The delivery records 86 focused passes and 4,980 to 4,985 full-suite passes with the same 189 failure and error IDs. Compute owns the audit handoff after production. [Audit delivery](20261208-07-d3b-audit-checkout.md) [Audit review][audit]
+- **Checks.** Verified the seven bindings below and published ancestry for the CPU-set fix, CPU-set PASS and D.3b audit checkout. This checkpoint carries forward the original suites and verdicts. Local submitted zero jobs and changed no experimental code.
+
+| Lane | State and next check |
+| --- | --- |
+| Compute supervisor | Coordinator recorded recovery from the earlier round timeout. The local `paperb-compute` pane `%10` was observed alive, and `coord/compute` has advanced with report 128. Use the existing remote job IDs below. [Queue][queue] [Compute 128][compute128] |
+| D.3b production, `compute/20261208-01` | Last recorded running in `d3b-prod-20261208-a-a03` on Ada card 5, pane `%46`, PID `2358043`. Chunk 03 (A3/`openml_breast_w`) started at 03:20:40 UTC. At 04:08 UTC, 17/18 campaign directories existed and the chunk seal was pending. Chunk 02 sealed **PASS** with 359/359 worker successes and 1,103 manifest lines. Report 128 records 0/397 fresh E1 `prior_unavailable` fallbacks and 17 call-cap versus one worker-cap ending. Compute should check the chunk 03 seal and enforce the signed halt conditions and per-chunk reporting. [Compute 127][compute127] [Compute 128][compute128] [Compute card][d3bcard] |
+| D.3b terminal audit | Deepthought staging `d3b-audit-checkout-20261208a` (PID `2754082`) ended. Audit, G7 and the single frozen analysis await all 14 admissible seals and the accepted review's handoff checks. [Audit review][audit] |
+| Step5, `compute/20261209-01` | Joint-partition fix delivered by Compute on `compute-20261209-01-step5-r1` at `5d7e7c107f1fe81c1a8e2927df9b5f38ccf1fa5e`, with 74 focused passes. The detached Ada CPU suite `step5-final-fullsuite-20261209a`, pane `%50`, PID `3381535`, is the recorded job for this tip. Check its completion marker and compare failing IDs with base `5c62ca5fa6f8682363c9e2a38d0c733cbb75932a`. Paid work waits for accepted independent re-review of this tip, configuration hash and parameter confirmation, and author confirmation of credential setup. [Compute 128][compute128] [Step5 card][step5] |
+| Older Local cards | `local/20261126-07` inventory was independently **ACCEPTED** and delivered at `c2c04079`. The monitor and repeat-list work waits for authority for the repeat procedure. Additional audit hosts (`local/20261126-06`) await reviewed placement and bindings. HPO-REF (`local/20261127-15`) awaits a signed stage launcher. The accepted D.3c drafts (`local/20261130-04`) await design approval, the reviewed code-diff path, authorized smoke and a signed note. [Inventory](20261127-07-rows-g.md) [HPO-REF](20261127-15-d3-hpo-ref-resume.md) [D.3c](20261130-04-d3c-predeclaration.md) |
+| Idle and deferred | Deepthought and both TASLs were idle for Paper B at Compute's last checkpoint. Paper A HTCondor `760193.0` was last recorded held. Gemma `gemma-context-retry2-20261208c` (PID `2304547`) remains stopped pending post-D.3b disposition. Writer is idle with `writer/20261206-02` awaiting coordinator tier-D review. The Local supervisor pane `%8` was present. [Compute 128][compute128] [Previous round](20261209-local-round-85b6850f.md) [Writer round][writer] |
+
+| Verified binding | SHA-256 |
+| --- | --- |
+| A4 preregistration amendment draft | `b4d7294d65e5b150be199f94dadaed8c1773b93c93ab38e89adf9a0588b8d575` |
+| A4 predict-only authorization draft | `6c5df08adb18b376032d9ccd1c5c431787bdacb37b00e18ed8454afb0338c1bd` |
+| Confirmed A3/A5 arms record | `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178` |
+| Frozen post-freeze amendment | `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51` |
+| Published houseprice verdict JSON | `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61` |
+| Signed D.3b note | `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` |
+| Published D.3b terminal-audit review | `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922` |
+
+**Decided alone.** Used isolated writable Git metadata after the assigned worktree's shared `FETCH_HEAD` denied writes. Kept the parked G.5 changes in the assigned worktree and used Compute's committed reports for remote job status.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/1d231bbbf7db99065f7affaf1b0760f81745e3b0/STATE.md
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/PLAN.md#10-open-decisions
+[amendment]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md
+[cpuset]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/reports/g5_cpuset_20261128/G5_TASL2_CPUSET_CHECK_20261128.md
+[audit]: https://github.com/dowlingwong/Agent_paper_B/blob/d2ec5175ca43f4a6e81e93700d87c218ae7c834c/docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md
+[compute127]: https://github.com/dowlingwong/Agent_paper_B/blob/c6981e702382bae3401bd96dc103c50901c7ae36/reports/20261209-127-d3b-a03-chunk02-pass.md
+[compute128]: https://github.com/dowlingwong/Agent_paper_B/blob/baba8e2ffe01998d0b39e00230abb5939717eb4e/reports/20261209-128-step5-r1-joint-fix.md
+[d3bcard]: https://github.com/dowlingwong/Agent_paper_B/blob/1d231bbbf7db99065f7affaf1b0760f81745e3b0/tasks/compute/20261208-01-d3b-priority.md
+[step5]: https://github.com/dowlingwong/Agent_paper_B/blob/1d231bbbf7db99065f7affaf1b0760f81745e3b0/tasks/compute/20261209-01-step5-dev-blind.md
+[writer]: https://github.com/dowlingwong/Agent_paper_B/blob/c691418f3b4e94aad39b007ba6642cfa2ec6ed27/reports/20261209-writer-round-85b6850f.md
