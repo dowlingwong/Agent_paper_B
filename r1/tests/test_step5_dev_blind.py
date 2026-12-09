@@ -1,0 +1,320 @@
+"""Offline tests for the Step5 blind producer and paired decision scorer."""
+from __future__ import annotations
+
+from itertools import product
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import urllib.error
+
+import numpy as np
+import pytest
+
+from r1.c3.train import kev_decision_value, qwen4_pilot as pilot
+from r1.c3.train import step5_dev_blind as step5
+from r1.c3.train.types import BIN_OPTIONS
+
+
+def _config(**updates):
+    config = {
+        "endpoint": "https://api.stepfun.ai/v1",
+        "requested_model": "step-5",
+        "reasoning_effort": "low",
+        "max_tokens": 1024,
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "timeout_seconds": 120.0,
+        "max_transport_attempts": 2,
+        "currency": "USD",
+        "max_cost": 2.0,
+        "input_price_per_million": 1.0,
+        "cached_input_price_per_million": 0.1,
+        "output_price_per_million": 2.7,
+    }
+    config.update(updates)
+    return config
+
+
+def _prompt(pid="synthetic"):
+    return {
+        "state": f"state for {pid}; previous trials only",
+        "proposal": "change one hyperparameter",
+        "question": "Forecast the immediate audited change.",
+        "options": list(BIN_OPTIONS),
+    }
+
+
+def _reply(text=None, *, finish="stop", model="step-5", prompt=10, completion=5):
+    return {
+        "id": "resp-test",
+        "model": model,
+        "choices": [{"finish_reason": finish,
+                     "message": {"content": (text if isinstance(text, str) else json.dumps(text))
+                                 if text is not None else "",
+                                 "reasoning_content": "synthetic reasoning"}}],
+        "usage": {"prompt_tokens": prompt, "completion_tokens": completion,
+                  "prompt_cache_hit_tokens": 4},
+    }
+
+
+def _valid_vector():
+    return [1.0] + [0.0] * 11
+
+
+def _patch_safe_bytes(monkeypatch):
+    monkeypatch.setattr(pilot, "captured_bytes", lambda path, expected=None: Path(path).read_bytes())
+
+
+def test_prompt_serialization_is_the_original_teacher_projection():
+    prompt = _prompt()
+    assert step5.prompt_messages(prompt) == pilot.teacher_messages(prompt)
+    assert "proposal_id" not in json.dumps(step5.prompt_messages(prompt))
+    with pytest.raises(ValueError):
+        step5.prompt_messages(prompt | {"history": []})
+
+
+@pytest.mark.parametrize("text,expected", [
+    (json.dumps(_valid_vector()), "valid"),
+    (json.dumps([0.1] * 10 + [0.0, 0.0]), "valid"),
+    ("```json\n[1.0]\n```", "invalid_output"),
+    (json.dumps([0.5, 0.5]), "invalid_output"),
+    (json.dumps([True] + [0.0] * 11), "invalid_output"),
+    (json.dumps([float("nan")] + [0.0] * 11), "invalid_output"),
+    (json.dumps([1.0] + [0.0] * 10), "invalid_output"),
+])
+def test_interpret_reply_enforces_bare_12_bin_contract(text, expected):
+    outcome, vector, metadata = step5.interpret_reply(_reply(text), _config(), step5.prompt_messages(_prompt()))
+    assert outcome == expected
+    assert metadata["reasoning_content_present"] is True
+    if expected == "valid":
+        assert len(vector) == 12
+        assert sum(vector) == pytest.approx(1.0)
+
+
+def test_truncation_precedes_parsing_and_content_filter_is_invalid():
+    outcome, _, _ = step5.interpret_reply(_reply(_valid_vector(), finish="length"), _config(),
+                                          step5.prompt_messages(_prompt()))
+    assert outcome == "truncated"
+    outcome, _, _ = step5.interpret_reply(_reply(_valid_vector(), finish="content_filter"), _config(),
+                                          step5.prompt_messages(_prompt()))
+    assert outcome == "invalid_output"
+
+
+def test_usage_cost_uses_cache_and_marks_missing_usage_as_estimate():
+    messages = step5.prompt_messages(_prompt())
+    reply = _reply(_valid_vector(), prompt=100, completion=20)
+    usage = step5.usage_from_reply(reply, messages, _config())
+    assert usage["cached_input_tokens"] == 4
+    assert usage["cost"] == pytest.approx((96 * 1.0 + 4 * 0.1 + 20 * 2.7) / 1_000_000)
+    assert usage["usage_complete"] is True
+    reply.pop("usage")
+    usage = step5.usage_from_reply(reply, messages, _config())
+    assert usage["usage_complete"] is False
+    assert usage["cost_is_estimate"] is True
+    assert usage["completion_tokens"] == 1024
+
+
+def test_budget_reservation_stops_before_a_request():
+    budget = step5.Budget(_config(max_cost=0.000001))
+    with pytest.raises(RuntimeError, match="cost cap"):
+        budget.check(step5.prompt_messages(_prompt()))
+
+
+@pytest.mark.parametrize("status,retryable", [(400, False), (401, False), (408, True), (429, True), (500, True), (503, True)])
+def test_http_failure_retry_classification(monkeypatch, status, retryable):
+    monkeypatch.setenv("STEP_API_KEY", "test-only-not-a-real-key")
+    class FakeOpener:
+        def open(self, request, timeout):
+            raise urllib.error.HTTPError(request.full_url, status, "test", {}, None)
+    monkeypatch.setattr(step5, "OPENER", FakeOpener())
+    with pytest.raises(step5.TransportFailure) as caught:
+        step5.post_chat(_config(), step5.prompt_messages(_prompt()))
+    assert caught.value.status == status
+    assert caught.value.retryable is retryable
+
+
+def test_config_requires_exact_schema_and_https_endpoint(tmp_path, monkeypatch):
+    _patch_safe_bytes(monkeypatch)
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(_config()))
+    assert step5.load_config(path)["requested_model"] == "step-5"
+    path.write_text(json.dumps(_config(endpoint="http://api.stepfun.ai/v1")))
+    with pytest.raises(ValueError, match="HTTPS"):
+        step5.load_config(path)
+    path.write_text(json.dumps(_config() | {"unexpected": 1}))
+    with pytest.raises(ValueError, match="config keys"):
+        step5.load_config(path)
+
+
+def test_decision_outcome_matches_frozen_kev_accounting_for_every_combination():
+    mapping = {
+        "agree": "agree",
+        "left_only_runs": "kev_only_runs",
+        "right_only_runs": "baseline_only_runs",
+        "left_only_keeps": "kev_only_keeps",
+        "right_only_keeps": "baseline_only_keeps",
+    }
+    for run_left, run_right, keep_left, keep_right in product((0, 1), repeat=4):
+        group, values = step5.decision_outcome(run_left, run_right, keep_left, keep_right, 0.4)
+        old_group, old_values = kev_decision_value.outcome((run_left, run_right),
+                                                          (keep_left, keep_right), 0.4)
+        assert mapping[group] == old_group
+        assert values == pytest.approx(old_values)
+
+
+def _synthetic_rosters():
+    tasks = ["digits_mlp", "openml_breast_w", "openml_climate", "openml_credit_approval",
+             "openml_ionosphere", "openml_sonar", "tabular_mlp"]
+    train, dev, labels = [], [], []
+    low, high = np.eye(12)[[1, 10]].tolist()
+    for task_index, node in enumerate(tasks):
+        train.append({"proposal_id": f"train-{node}", "node": node, "y": high})
+        for start_index in range(3):
+            for row_index in range(9):
+                pid = f"dev-{node}-{start_index}-{row_index}"
+                dev.append({"proposal_id": pid, "node": node, "instance": f"{node}-start-{start_index}",
+                            "y": low if row_index % 2 else high, "sigma_node": 2.0,
+                            "sigma_cmp": 1.0, "delta_hat": 1.0})
+                labels.append({"proposal_id": pid, "delta_label": 1.0,
+                               "soft_parameters": {"k_label": 5}})
+    # 7 tasks * 3 starts * 9 rows = 189; trim to the frozen 181 while keeping all starts.
+    dev, labels = dev[:181], labels[:181]
+    labels.append({"proposal_id": "extra-released-train-label", "delta_label": 0.0,
+                   "soft_parameters": {"k_label": 5}})
+    return train, dev, labels, low, high
+
+
+def _prediction_rows(dev, valid_ids, vector):
+    return [{"proposal_id": row["proposal_id"],
+             **({"probabilities": vector} if row["proposal_id"] in valid_ids else {"invalid": "invalid_output"})}
+            for row in dev]
+
+
+def test_scorer_reports_pair_denominators_and_public_summary_has_no_row_data(monkeypatch):
+    train, dev, labels, low, high = _synthetic_rosters()
+    all_ids = {row["proposal_id"] for row in dev}
+    qwen_ids = set(list(sorted(all_ids))[:124])
+    step5_ids = set(sorted(all_ids)[:175])
+    monkeypatch.setattr(step5, "DEV_IDS_SHA", step5.id_set_digest(all_ids))
+    monkeypatch.setattr(step5, "QWEN4_124_IDS_SHA", step5.id_set_digest(qwen_ids))
+    result = step5.score_rosters(
+        train, dev, _prediction_rows(dev, step5_ids, high), _prediction_rows(dev, qwen_ids, low),
+        _prediction_rows(dev, all_ids, high), labels, draws=50,
+    )
+    assert result["full_181"]["step5_vs_train_mean"]["rps"]["paired_rows"] == 175
+    assert result["qwen4_124"]["step5_valid"] == len(step5_ids & qwen_ids)
+    assert result["qwen4_124"]["step5_missing"] == len(qwen_ids - step5_ids)
+    decisions = result["full_181"]["step5_vs_train_mean"]["decisions"]
+    assert sum(decisions["run_table"].values()) == 175
+    assert sum(decisions["keep_table_given_both_run"].values()) == decisions["counts"]["both_run"]
+    freeze = {
+        "failures_sha256": "f" * 64, "prompt_serialization_sha256": "p" * 64,
+        "requested_model": "step-5", "served_model": "step-5", "config": _config(),
+        "api_requests": 175, "total_api_requests": 176, "transport_retries": 0,
+        "smoke_requests": 1, "smoke_failed_receipts": 0, "smoke_transport_retries": 0,
+        "tokens": {}, "dev_tokens": {}, "smoke_tokens": {}, "usage_complete": True,
+        "cost": 0.1, "cost_is_estimate": False, "currency": "USD", "budget": 2.0,
+        "row_failure_rate": 6 / 181,
+    }
+    result |= {"roster_sha256": step5.ROSTER_SHA, "predictions_sha256": "a" * 64,
+               "freeze_sha256": "0" * 64, "dev_starts_also_present_in_kev_phase1_count": 21,
+               "exclusions": {}, "code": {}}
+    public = step5.public_summary(result, freeze)
+    encoded = json.dumps(public, sort_keys=True)
+    for forbidden in ("proposal_id", "instance", "probabilities", "delta_label", "sigma_node", "sigma_cmp"):
+        assert f'"{forbidden}"' not in encoded
+    assert "dev-digits_mlp" not in encoded
+    assert "endpoint" not in public["model"]["settings"]
+    assert "gain_z" not in encoded
+
+
+def test_scorer_reports_zero_step5_coverage_without_imputing_estimates(monkeypatch):
+    train, dev, labels, low, high = _synthetic_rosters()
+    all_ids = {row["proposal_id"] for row in dev}
+    qwen_ids = set(list(sorted(all_ids))[:124])
+    monkeypatch.setattr(step5, "DEV_IDS_SHA", step5.id_set_digest(all_ids))
+    monkeypatch.setattr(step5, "QWEN4_124_IDS_SHA", step5.id_set_digest(qwen_ids))
+    result = step5.score_rosters(
+        train, dev, _prediction_rows(dev, set(), high), _prediction_rows(dev, qwen_ids, low),
+        _prediction_rows(dev, all_ids, high), labels, draws=20,
+    )
+    assert result["coverage"]["step5"]["valid"] == 0
+    assert result["full_181"]["step5_vs_train_mean"]["rps"] is None
+    assert result["qwen4_124"]["comparisons"]["step5_vs_qwen4"]["paired_rows"] == 0
+    assert result["full_181"]["reference_kev-4b_vs_train_mean"]["rps"]["paired_rows"] == 181
+
+
+def _run_fixture(tmp_path, monkeypatch):
+    _patch_safe_bytes(monkeypatch)
+    config = _config()
+    dev = [
+        {"proposal_id": "d1", "node": "node", "instance": "start", "prompt": _prompt("d1")},
+        {"proposal_id": "d2", "node": "node", "instance": "start", "prompt": _prompt("d2")},
+    ]
+    summary = {"prompt_serialization_sha256": "a" * 64,
+               "dev_by_task": {"node": {"rows": 2, "search_starts": 1}}}
+    monkeypatch.setattr(step5, "load_config", lambda path: config)
+    monkeypatch.setattr(step5, "load_roster", lambda root: ({}, [], dev, summary))
+    smoke_path = tmp_path / "smoke.json"
+    smoke_path.write_text(json.dumps({
+        "config_sha256": step5.config_digest(config), "output_valid": True,
+        "served_model": "step-5", "cost": 0.001, "cost_is_estimate": False,
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15,
+                  "cached_input_tokens": 0, "usage_complete": True},
+        "attempts": [{"outcome": "valid"}],
+    }))
+    return config, dev, smoke_path
+
+
+def test_infer_resumes_by_id_retries_transport_only_and_freezes_before_labels(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    calls = []
+    def fake_post(config, messages):
+        calls.append(messages)
+        if len(calls) == 1:
+            raise step5.TransportFailure(429, True, "HTTPError")
+        if len(calls) == 2:
+            return _reply(_valid_vector(), model="step-5")
+        return _reply("not json", model="step-5")
+    monkeypatch.setattr(step5, "post_chat", fake_post)
+    args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
+                           prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=tmp_path / "run",
+                           allow_paid=True)
+    step5.infer(args)
+    assert len(calls) == 3
+    predictions = step5.read_jsonl(tmp_path / "run" / "predictions.jsonl")
+    assert predictions[0]["probabilities"] == _valid_vector()
+    assert predictions[1] == {"proposal_id": "d2", "invalid": "invalid_output"}
+    step5.infer(args)
+    assert len(calls) == 3  # terminal IDs are not requested again
+    step5.freeze(SimpleNamespace(roster=args.roster, run_dir=args.run_dir))
+    freeze = json.loads((args.run_dir / "FREEZE.json").read_text())
+    assert freeze["targets_read"] is False
+    assert freeze["valid"] == 1
+    assert freeze["failures"] == {"invalid_output": 1}
+    assert freeze["api_requests"] == 3
+    assert freeze["transport_retries"] == 1
+    assert freeze["valid_by_task"] == {"node": 1}
+    # A wrong independently accepted digest stops before any target read.
+    monkeypatch.setattr(pilot, "read_rows", lambda *a, **k: pytest.fail("target read before freeze verification"))
+    with pytest.raises(ValueError, match="independently accepted digest"):
+        step5.score(SimpleNamespace(run_dir=args.run_dir, freeze_sha256="0" * 64))
+
+
+def test_freeze_refuses_duplicate_or_missing_prediction_ids(tmp_path, monkeypatch):
+    _config_value, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    config = _config()
+    (run_dir / "RUN.json").write_text(json.dumps({
+        "config": config, "config_sha256": step5.config_digest(config),
+        "smoke_receipts": [str(smoke_path)], "smoke_cost": 0.001,
+        "smoke_api_requests": 1, "smoke_failed_receipts": 0,
+        "smoke_served_model": "step-5",
+    }))
+    (run_dir / "predictions.jsonl").write_text(json.dumps({"proposal_id": "d1", "probabilities": _valid_vector()}) + "\n")
+    (run_dir / "attempts.jsonl").write_text(json.dumps({"proposal_id": "d1", "attempt": 1,
+                                                        "outcome": "valid", "actual_model": "step-5",
+                                                        "probabilities": _valid_vector(), "usage": {"cost": 0.0}}) + "\n")
+    with pytest.raises(ValueError, match="exactly one terminal row"):
+        step5.freeze(SimpleNamespace(roster=tmp_path / "roster", run_dir=run_dir))
