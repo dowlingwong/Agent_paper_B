@@ -1,7 +1,7 @@
 # D.3b author table (from `results.json` only)
 
 Source: `results.json` sha256 `a6e8839709e4da18a690e85dc5f5fa2ddcf391832f819d549ac0f112bd104be0`, copied from FINAL_OUT seal `14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1`.
-Filled field by field from that file; no value was recomputed, rounded or re-derived. `unmeasured` and `n/a` are written exactly as in the file.
+Arm rows and paired intervals are filled field by field from that file; no value was recomputed, rounded or re-derived. `unmeasured` and `n/a` are written exactly as in the file. The infrastructure line is labelled with its own sources below.
 
 ## Arm rows
 
@@ -24,7 +24,7 @@ Filled field by field from that file; no value was recomputed, rounded or re-der
 
 ## Infrastructure
 
-Production attempts (journal; `results.json` rows `infra_attempts`):
+Production attempts (journal; `r1_d3_outcome_v2.json` rows `infra_attempts` for A3/A5, `analysis.json` `usage.*.infra_attempts_above_one` for A0/A2):
 
 | Chunks | Attempts | Sealed root |
 | --- | --- | --- |
@@ -34,4 +34,4 @@ Production attempts (journal; `results.json` rows `infra_attempts`):
 | 08 | a03 (admission refusal, no chunk directory), a04 | a04 |
 | 09–14 | a05 | a05 |
 
-a01 (`run-20261208a`) was an admission STOP before any campaign and produced no chunk; a02 was void (§3.1); a03, a04 and a05 carry the sealed chunks. `infra_attempts` in `results.json`: A3 and A5 each list 2 for the 18 `digits_mlp` campaigns (the chunk-01/02 re-attempt) and 1 for the other 108; A0 and A2 list 1 for all 126.
+a01 (`run-20261208a`) was an admission STOP before any campaign and produced no chunk; a02 was void (§3.1); a03, a04 and a05 carry the sealed chunks. `infra_attempts` in `r1_d3_outcome_v2.json`: A3 and A5 each list 2 for the 18 `digits_mlp` campaigns (the chunk-01/02 re-attempt) and 1 for the other 108. A0 and A2 have no D.3b rows; `analysis.json` gives `infra_attempts_above_one = 0` over their 126 D.3a campaigns each, so every one of their rows is 1.
