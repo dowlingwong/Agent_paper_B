@@ -2,17 +2,20 @@
 
 for: coordinator
 
-## Current review candidate on published audit B
+## Accepted builder and handoff on published audit B
 
 - **Task and base.** `local/20261209-01`, published base `b6a7e4613e9262f294cac0a39e0d490e1f6ab520`, coordinator queue `e1e0028b199e2e66e315783549552f958d26979e`. The current branch is `local-20261209-01-d3b-admission-audit-b` at `2fd7bb2bcd2b024b77d5abf94db0468ee94b53e9`. It carries forward the original receipt builder and tests byte-for-byte and supersedes `1607eff6` as the review target. [Candidate][candidate]
 - **Handoff.** The runbook now names the published detached audit checkout `eb85fff43947efcdb124ac4a19e2b30a8b761ec7`, the independent B review and original seal digests. It carries forward m2–m5, adds the m6 Ada preflight and includes the reported tag-12 YAML incident in the reconciliation list. The publication of `R1-D3B-TERMINAL-AUDIT-B` resolves the parser STOP below. [PLAN §10][binding-b] [B review][review-b]
-- **Validation.** All three runbook shell blocks pass syntax checking. The exact m6 block passed locally in a clean detached B checkout, against published main and harness `9bb416805175149eb87b71f28d77530572aa4bce`. The authority check returned the signed note, manifest and B review digests below. Whitespace checks passed. The full-suite comparison against current main is in progress.
-- **Review verdict.** The builder and refreshed operator handoff await independent tier-E review at the exact candidate tip. Please route that review now. Compute's completion projection and the exact admission receipt will require review of their own digests after all 14 seals. The B audit checkout already has its separate **ACCEPTED** verdict.
-- **Next.** Compute 153 records production journal `d3b-prod-20261208-a-a05`, supervisor PID `2612872`, chunk 13 at 13/18 on shared Ada card 6. Compute continues chunks 13–14 in that attempt. Stage after the coordinator posts the accepted admission digest, using the B checkout and the original chunk seals. Local submitted zero jobs and used Git records and synthetic test inputs. [Compute 153][compute-153]
+- **Validation.** The serial full suite gained 14 passing tests and all 150 failure and error IDs match the current base. The focused receipt and audit suites passed 31 tests. All three runbook shell blocks pass syntax checking. The exact m6 block passed locally in a clean detached B checkout, against published main and harness `9bb416805175149eb87b71f28d77530572aa4bce`. The authority check returned the signed note, manifest and B review digests below. Whitespace checks passed.
+- **Review verdict.** Independent Claude tier E **ACCEPTED WITH CONDITIONS C1–C6** at `2fd7bb2bcd2b024b77d5abf94db0468ee94b53e9`, review branch `review-20261209-d3b-admission-claude` at `956fdfa9a462dc8480208bdb3c78daff70465690`. The reviewer passed 31 focused tests and found zero new failure or error IDs in its matched suite comparison. The coordinator recorded the six conditions and the 14-step operator order on the Compute card. [Independent builder review][review-admission] [Compute dispatch][compute-card]
+- **Next.** Once all 14 seals land, Compute builds the completion projection and runs the pinned builder. Independent review re-derives the classifications from the sealed run records, checks every signed §10 attestation and records the completion and admission digests. The coordinator posts the accepted admission digest and publishes the bundle. Compute follows the carded order for the original-seal copies, m6 preflight, audit B, and single `finish`. The m4 start-seed comparison follows the sealed `finish` as a disclosure. Local submitted zero jobs and used Git records and synthetic test inputs. [Compute dispatch][compute-card]
 
 | Binding | SHA-256 |
 | --- | --- |
 | Refreshed admission and audit handoff | `3b8c40edc7ac3f48fe60d211696624ddf7e62e9bd1145fee6c6341ffcd6ce862` |
+| Receipt builder | `3dbc23094b1f9180a0c5b3fcfbf80479a8396bb51cc189a130e41eb050352b91` |
+| Receipt tests | `6660c44d0c1e3183c5a78fa887ccdef03c28346ab87914c548433c901c7eb63d` |
+| Independent builder review | `feed95830e9ae83781996506c24ad077cf39eea8afdad249e2ed2b5f83eb2ec4` |
 | Published independent B review | `f80c066df2f6721389b12ed1a4f705ec46f9ac66fb420decfb40ab02dac47bad` |
 | Signed D.3b note | `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` |
 | Campaign manifest | `e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f` |
@@ -20,10 +23,45 @@ for: coordinator
 
 **Decided alone.** Carried forward the original review candidate on current main in a separate branch and updated its operator handoff using the published B review. Used an isolated clone inside the assigned worktree because writes to its shared `FETCH_HEAD` are blocked. The parked G.5 edits stay in the assigned worktree.
 
+### Full-suite comparison on published audit B
+
+Ran `python -m pytest -q -p no:cacheprovider -rfE r1/tests` serially with
+Python 3.12.8, pytest 9.2.0, fresh temporary directories, LightGBM absent,
+and harness `9bb416805175149eb87b71f28d77530572aa4bce`.
+
+| Revision | Passed | Failed | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Base `b6a7e4613` | 5,400 | 147 | 3 | 165 |
+| Task tip `2fd7bb2bc` | 5,414 | 147 | 3 | 165 |
+
+Both runs recorded 71 passing subtests. The sorted failure and error ID
+lists are identical, SHA-256 `cf75c3d98e9d80038a09b8ad0e13a7bbdc2baece275b6a769c9f2f8547d27f18`.
+The base log SHA-256 is `24bcac1e7a65c3cd21137a8058cad8eca55f42c5b3dc3d99eb873fe79e940fcb`
+and the tip log SHA-256 is `340e98587a0e7fc65a87944d488086c74d7983ba2979e16a649c85b6c4421c4e`.
+
+### Queue and job checkpoint
+
+Fetched published main at `b6a7e4613e9262f294cac0a39e0d490e1f6ab520`,
+the coordinator queue at `b1b25837eebe8eaf41fadb7d4a906f44d699518e`,
+and Compute at `0a96a5696dd4c40e2f9075950b41f952648b0c37`. The coordinator
+task tree has no new runnable Local card. Next Local round checks for
+the chunk-14 seal, the completion and admission review, and A4 dispatch.
+The Local worker launcher pane `%8` was present at the checkpoint.
+
+| Lane | State and next check |
+| --- | --- |
+| D.3b production | Compute 154 records 13/14 chunks sealed. Tag 13 had 354/354 successes, with original seal SHA-256 `7ed2af8f2b49ef75a33b9cf4320c91e45bc41a426af5d5260e5b83ac501dfe44` and pooled failures of 673/4,661 (14.439%). Tag 14 is running on shared Ada card 6 in `d3b-prod-20261208-a-a05`, supervisor PID `2612872`. Check its final seal, driver exit, worker classification, caps, A5 fallbacks and co-tenancy in that journal. [Compute 154][compute-154] |
+| D.3b audit | Checkout job `d3b-audit-b-checkout-20261209b` exited successfully. The detached `eb85fff4` gate passes on deepthought under `/work/dwong/d3b_audit_20261209b`. Compute waits for chunk 14 and the independently accepted admission bundle under C1–C6. [Compute 154][compute-154] [Compute dispatch][compute-card] |
+| Step5 | Deepthought has no Step5 process. Compute reports the key mode is `644`, the run shell has no exported key, and paid requests remain at zero. The author owns the mode or export step. Compute then owns the smoke and the hold for billing confirmation. [Compute 154][compute-154] |
+| A4 and deferred lanes | A4 staged drafts at `3d5822c66a83a353b69fe7df4066f78af74cc386` await tier-E review and executable dispatch. G.5 shared-card work awaits `R1-G5-SHARED-REPEAT`, HPO-REF awaits its signed launcher, D.3c awaits design and launch prerequisites, and `gemma-context-retry2-20261208c` (last PID `2304547`) awaits post-D.3b disposition. [A4 delivery](20261208-03-a4-staged-drafts.md) [Prior checkpoint](20261209-local-round-compute-149.md) |
+| Idle and closed | Deepthought has no audit job and TASL-7 has no pending Paper B assignment. Compute could not reach TASL-2 this round. The houseprice CPU-set repairs and rerun acceptance are published for `tasl2-cpuset-mlgym_houseprice-20261128`. [Compute 154][compute-154] [Houseprice rerun handoff](20261127-27-houseprice-two-attempts.md) |
+
 [candidate]: https://github.com/dowlingwong/Agent_paper_B/commit/2fd7bb2bcd2b024b77d5abf94db0468ee94b53e9
 [binding-b]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/PLAN.md#9-december-2026-c--d3b-terminal-audit-binding-b-coordinator-under-r1-d3b-launch
 [review-b]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/reviews/D3B_TERMINAL_AUDIT_B_REVIEW_20261209.md
-[compute-153]: https://github.com/dowlingwong/Agent_paper_B/blob/ac297b1603972147a399aca054f8ee2ec8bbaa4f/reports/20261209-153-d3b-chunk13-running-step5-key-644.md
+[review-admission]: https://github.com/dowlingwong/Agent_paper_B/blob/956fdfa9a462dc8480208bdb3c78daff70465690/docs/r1/reviews/D3B_STAGE_ADMISSION_CLAUDE_REVIEW_20261209.md
+[compute-card]: https://github.com/dowlingwong/Agent_paper_B/blob/b1b25837e/tasks/compute/20261208-01-d3b-priority.md
+[compute-154]: https://github.com/dowlingwong/Agent_paper_B/blob/0a96a5696/reports/20261209-154-d3b-chunk13-pass-chunk14-running-audit-checkout-b.md
 
 ## Original review handoff at `1607eff6`
 
