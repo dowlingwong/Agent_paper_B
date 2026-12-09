@@ -510,7 +510,7 @@ def test_freeze_refuses_duplicate_or_missing_prediction_ids(tmp_path, monkeypatc
         step5.freeze(SimpleNamespace(roster=tmp_path / "roster", run_dir=run_dir))
 
 
-def test_nonretryable_http_failure_is_terminal_and_can_freeze(tmp_path, monkeypatch):
+def test_nonretryable_http_failure_stops_without_freeze(tmp_path, monkeypatch):
     config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
     def fake_post(config, messages):
         raise step5.TransportFailure(400, False, "HTTPError")
@@ -518,15 +518,20 @@ def test_nonretryable_http_failure_is_terminal_and_can_freeze(tmp_path, monkeypa
     args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
                            prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=tmp_path / "run",
                            allow_paid=True)
-    step5.infer(args)
-    step5.freeze(SimpleNamespace(roster=args.roster, run_dir=args.run_dir))
-    freeze = json.loads((args.run_dir / "FREEZE.json").read_text())
-    assert freeze["failures"] == {"request_failed": 2}
-    assert freeze["api_requests"] == 2
-    assert freeze["transport_retries"] == 0
+    with pytest.raises(SystemExit, match="non-retryable"):
+        step5.infer(args)
+    stop = json.loads((args.run_dir / "RUN_STOPPED.json").read_text())
+    assert stop["reason"] == "non_retryable_http_failure"
+    assert stop["http_status"] == 400
+    assert not (args.run_dir / "FREEZE.json").exists()
+    assert step5.read_jsonl(args.run_dir / "predictions.jsonl") == []
+    with pytest.raises(ValueError, match="resume refuses"):
+        step5.infer(args)
+    with pytest.raises(ValueError, match="no freeze is permitted"):
+        step5.freeze(SimpleNamespace(roster=args.roster, run_dir=args.run_dir))
 
 
-def test_crash_recovery_does_not_retry_nonretryable_failure(tmp_path, monkeypatch):
+def test_crash_recovery_refuses_nonretryable_failure_without_freeze(tmp_path, monkeypatch):
     config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
     run_dir = _manual_run(tmp_path, config, smoke_path)
     with (run_dir / "attempts.jsonl").open("wb") as fh:
@@ -539,10 +544,79 @@ def test_crash_recovery_does_not_retry_nonretryable_failure(tmp_path, monkeypatc
     args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
                            prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=run_dir,
                            allow_paid=True)
+    with pytest.raises(SystemExit, match="non-retryable"):
+        step5.infer(args)
+    stop = json.loads((run_dir / "RUN_STOPPED.json").read_text())
+    assert stop["reason"] == "non_retryable_http_failure"
+    assert step5.read_jsonl(run_dir / "predictions.jsonl") == []
+    with pytest.raises(ValueError, match="no freeze is permitted"):
+        step5.freeze(SimpleNamespace(roster=args.roster, run_dir=run_dir))
+
+
+def test_pending_attempt_is_charged_and_counts_against_the_cap(tmp_path, monkeypatch):
+    config, dev, smoke_path = _run_fixture(tmp_path, monkeypatch)
+    run_dir = _manual_run(tmp_path, config, smoke_path)
+    messages = step5.prompt_messages(dev[0]["prompt"])
+    reservation = step5.Budget(config).reserve(messages)
+    (run_dir / step5.PENDING_NAME).write_text(json.dumps({
+        "proposal_id": "d1", "attempt": 1, "request_sent": True,
+        "reserved_cost": reservation,
+        "prompt_tokens": step5.prompt_token_upper_bound(messages),
+        "completion_tokens": config["max_tokens"], "currency": config["currency"],
+    }))
+    calls = []
+    def fake_post(config, messages):
+        calls.append(messages)
+        return _reply(_valid_vector(), model="step-5")
+    monkeypatch.setattr(step5, "post_chat", fake_post)
+    args = SimpleNamespace(roster=tmp_path / "roster", config=tmp_path / "config.json",
+                           prompt_sha256="a" * 64, smoke=[smoke_path], run_dir=run_dir,
+                           allow_paid=True)
     step5.infer(args)
-    assert step5.read_jsonl(run_dir / "predictions.jsonl") == [
-        {"proposal_id": row["proposal_id"], "invalid": "request_failed"} for row in dev]
+    attempts = step5.read_jsonl(run_dir / "attempts.jsonl")
+    d1 = [row for row in attempts if row["proposal_id"] == "d1"]
+    assert d1[0]["error_class"] == "PendingAttemptLost"
+    assert d1[0]["attempt"] == 1 and d1[0]["usage"]["cost"] == pytest.approx(reservation)
+    assert len(d1) == 2 and d1[1]["outcome"] == "valid"  # the capped retry is the second attempt
+    assert len(calls) == 2
+    assert not (run_dir / step5.PENDING_NAME).exists()
     step5.freeze(SimpleNamespace(roster=args.roster, run_dir=run_dir))
+    freeze = json.loads((run_dir / "FREEZE.json").read_text())
+    assert freeze["transport_retries"] == 1
+    assert freeze["cost_is_estimate"] is True
+
+
+def test_public_summary_suppresses_cells_below_three_rows():
+    estimate = {"estimate": 0.1, "ci95": [0.0, 0.2]}
+    comparison = {
+        "paired_rows": 4,
+        "rps": {
+            "paired_rows": 4, "paired_search_starts": 2, "tasks_in_estimate": ["one", "three"],
+            "single_start_tasks": [], "left": "a", "right": "b", "columns": [],
+            "by_task": {"one": {"rows": 1, "search_starts": 1} | estimate,
+                        "three": {"rows": 3, "search_starts": 2} | estimate},
+            "pooled": estimate, "equal_task": estimate,
+        },
+        "decisions": {
+            "paired_rows": 4, "counts": {}, "run_table": {}, "keep_table_given_both_run": {},
+            "totals_by_direction": {"left_only_runs": {"rows": 1, "candidate_gain": 1.0,
+                                                       "net_runs": 1, "retained_gain": 1.0,
+                                                       "net_utility": 0.9},
+                                    "agree": {"rows": 3, "candidate_gain": 0.0,
+                                              "net_runs": 0, "retained_gain": 0.0, "net_utility": 0.0}},
+            "by_task": {"one": {"rows": 1, "search_starts": 1} | estimate,
+                        "three": {"rows": 3, "search_starts": 2} | estimate},
+            "pooled": estimate, "equal_task": estimate, "case_sensitivity": {},
+        },
+    }
+    public = step5._public_comparison(comparison)
+    assert public["rps"]["by_task"]["one"] == {"rows": 1, "search_starts": 1, "suppressed": True}
+    assert public["rps"]["by_task"]["three"]["suppressed"] is False
+    assert public["decisions"]["totals_by_direction"]["left_only_runs"] == {"rows": 1, "suppressed": True}
+    assert public["decisions"]["totals_by_direction"]["agree"]["suppressed"] is False
+    assert "net_utility" in public["decisions"]["totals_by_direction"]["agree"]
+    assert public["rps"]["pooled"]["suppressed"] is False
+    assert public["decisions"]["pooled"]["suppressed"] is False
 
 
 def test_crash_recovery_refuses_completed_response_without_served_model(tmp_path, monkeypatch):

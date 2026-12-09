@@ -3,7 +3,7 @@
 **Status:** offline preparation complete and author parameters recorded; **paid execution is waiting for `STEP_API_KEY` in the `deepthought` process environment**. This is not a development result and does not answer the RPS or net-utility questions yet.
 **Task branch:** `exp/step5-dev-blind-20261209`.
 **Base commit:** `04de87637c377080a5b77553ebc835851aae2a04`.
-**Implementation commit:** `150bf476045168cd386457e44e68bf0aa49c10b1`.
+**Implementation commit at preparation:** `150bf476045168cd386457e44e68bf0aa49c10b1`. **Post-review fix branch:** `compute-20261209-01-step5-fixes` (based on task-branch head `5c62ca5fa`).
 **Data host:** `deepthought`; CPU-only input audit and estimate.
 **Paid API requests sent:** 0. **Target/label files read:** 0. **Test/evaluation rows read:** 0.
 
@@ -52,14 +52,25 @@ The audit verifies 757 train rows, 181 dev rows, 21 dev search starts and seven 
 New files:
 
 - `r1/c3/train/step5_dev_blind.py` — input audit, cost estimate, synthetic smoke, resumable dev inference, freeze and paired scorer;
-- `r1/tests/test_step5_dev_blind.py` — 36 offline tests;
+- `r1/tests/test_step5_dev_blind.py` — 38 offline tests;
 - `docs/r1/proposals/STEP5_DEV_BLIND_PROTOCOL_20261209.md` — frozen protocol and commands.
 
-The focused suite is **62 passed**: 36 Step5 tests plus the 26 existing Qwen4/Kev inference, pilot-scorer and decision-value tests. The Step5 tests cover the original prompt projection, bare-array validation, truncation, cache-aware cost, HTTP retry classification, budget reservation, exact agreement with the frozen Kev accounting formula, exact RPS/bootstrap agreement with `qwen4_pilot.score`, missing-pair denominators, zero coverage, public-summary privacy, ID-based resume, non-retryable failures, crash recovery, model-ID enforcement, freeze bindings and pre-label prediction preflight. Three additional tests use a local loopback HTTP server, not StepFun, to exercise the real `urllib` request path, the official `cached_tokens` usage field, HTTP 429/`Retry-After`, and refusal to follow an authenticated redirect. A full synthetic 181-row integration test also runs `infer → freeze → score → public summary` on temporary files and verifies the 181/124 denominators and absence of row IDs from the public JSON. No external request or project label read is made by these tests.
+The focused suite is **64 passed**: 38 Step5 tests plus the 26 existing Qwen4/Kev inference, pilot-scorer and decision-value tests. The Step5 tests cover the original prompt projection, bare-array validation, truncation, cache-aware cost, HTTP retry classification, budget reservation, exact agreement with the frozen Kev accounting formula, exact RPS/bootstrap agreement with `qwen4_pilot.score`, missing-pair denominators, zero coverage, public-summary privacy, ID-based resume, non-retryable failures, crash recovery, model-ID enforcement, freeze bindings and pre-label prediction preflight. Three additional tests use a local loopback HTTP server, not StepFun, to exercise the real `urllib` request path, the official `cached_tokens` usage field, HTTP 429/`Retry-After`, and refusal to follow an authenticated redirect. A full synthetic 181-row integration test also runs `infer → freeze → score → public summary` on temporary files and verifies the 181/124 denominators and absence of row IDs from the public JSON. No external request or project label read is made by these tests.
 
 The independent read-only reviewer first found blocking resume/freeze/privacy issues; those were fixed and the final review reported **no remaining blocking issue**. The reviewer's earlier start-ID concern was withdrawn after re-reading `_estimate`: `by_task.search_starts` is an integer count, not a list.
 
 The full repository suite was also attempted. The first run stopped at collection because this Mac lacks PyTorch. With the two torch-only modules excluded and the real harness checkout supplied, the preparation branch produced 206 failures, 4,937 passes, 184 skips and 25 errors; the clean base produced 207 failures, 4,917 passes, 175 skips and 25 errors. The failure/error ID comparison found **zero branch-only IDs** and one unrelated base-only ID. This full-suite comparison ran during preparation before the last transport-accounting-only change; the final focused suite above is the authoritative 62-pass check for the delivered code. The repository-wide suite is not claimed clean.
+
+## Post-review fixes (9 Dec 2026)
+
+The independent review at `6c24484f` (`review-20261209-step5-dev-blind-claude` @ `b85e5b94`) found one blocking and three major findings. The fix branch addresses them without changing the frozen roster, prompts, model settings or cap:
+
+- **B1 (blocking):** a non-retryable HTTP 4xx now writes `RUN_STOPPED.json` and exits with no terminal prediction and no `FREEZE.json`. `infer` refuses to resume the stopped run and `freeze` refuses it. The crash-recovery path applies the same rule instead of converting the failure into a terminal `request_failed` row.
+- **M1:** `infer` fsyncs `attempt.pending.json` before each send, with the proposal ID, attempt number, conservative reservation and token bounds. Resume charges that reservation as one `request_failed` attempt (`error_class: PendingAttemptLost`), so a crash after the send cannot hide a billed request and the two-attempt cap is never exceeded. If the final attempt row is already durable, only the marker is removed. `freeze` refuses an un-recovered marker. `IncompleteRead`, `UnicodeDecodeError` and malformed usage/body are converted to transport failures and count against the same cap.
+- **M2:** the public summary suppresses every sum, mean, estimate, interval or utility aggregate in a cell with fewer than **3** rows; the cell keeps only its counts and `suppressed: true`. The protocol states the threshold and its scope.
+- **M3:** the protocol now pre-declares that the `±0.001` tolerance and 1024-token cap are kept knowingly despite Exp 1's roughly 30 % invalid outputs, and that low coverage is read from valid counts, failure reasons and paired denominators without imputation or re-prompting.
+
+New tests cover the STOP without freeze, crash recovery of a non-retryable failure, pending-reservation charging against the two-attempt cap, and small-cell suppression. The focused suite is **64 passed** (`test_step5_dev_blind.py` 38, plus the 26 existing Qwen4/Kev tests). No paid request was sent and no target or label was read for these fixes.
 
 ## Cost estimate
 

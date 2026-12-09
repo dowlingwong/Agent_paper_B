@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import hashlib
+import http.client
 import json
 import math
 import os
@@ -44,6 +45,8 @@ TRANSPORT_ATTEMPTS = 2
 DEFAULT_MAX_TOKENS = 1024
 DEFAULT_REASONING_EFFORT = "low"
 FAILURE_CODES = {"invalid_output", "request_failed", "truncated"}
+MIN_CELL_ROWS = 3
+PENDING_NAME = "attempt.pending.json"
 CONFIG_KEYS = {
     "endpoint", "requested_model", "reasoning_effort", "max_tokens", "temperature",
     "top_p", "timeout_seconds", "max_transport_attempts", "currency", "max_cost",
@@ -86,6 +89,67 @@ def append_jsonl(path: Path, row: dict) -> None:
 def read_jsonl(path: Path) -> list[dict]:
     with path.open("rb") as fh:
         return [json.loads(line) for line in fh if line.strip()]
+
+
+def _fsync_dir(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def write_pending(path: Path, record: dict) -> None:
+    """Fsync one pending attempt before the request leaves the process."""
+    tmp = path.with_name(path.name + ".tmp")
+    with tmp.open("wb") as fh:
+        fh.write(canonical_json(record))
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+    _fsync_dir(path.parent)
+
+
+def clear_pending(path: Path) -> None:
+    if path.exists():
+        path.unlink()
+        _fsync_dir(path.parent)
+
+
+def recover_pending(run_dir: Path, attempts_path: Path, expected: set[str], config: dict) -> None:
+    """Charge a request that may have been billed before its final row was written.
+
+    A pending record proves only that the request may have been sent.  It is
+    converted into one conservative request_failed attempt, so the two-attempt
+    cap and the cost cap both count it.  If the final attempt row is already
+    durable, only the pending marker is removed.
+    """
+    path = run_dir / PENDING_NAME
+    if not path.exists():
+        return
+    pending = json.loads(path.read_bytes())
+    pid = pending.get("proposal_id")
+    attempt = pending.get("attempt")
+    if pid not in expected or type(attempt) is not int or attempt < 1:
+        raise ValueError("pending attempt record is inconsistent with the dev roster")
+    counts = Counter(row["proposal_id"] for row in read_jsonl(attempts_path))
+    if attempt <= counts[pid]:
+        clear_pending(path)
+        return
+    if attempt != counts[pid] + 1:
+        raise ValueError("pending attempt is not the next attempt for its proposal")
+    prompt_tokens = int(pending["prompt_tokens"])
+    completion_tokens = int(pending["completion_tokens"])
+    reservation = float(pending["reserved_cost"])
+    usage = {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+             "total_tokens": prompt_tokens + completion_tokens, "cached_input_tokens": 0,
+             "usage_complete": False, "cost_is_estimate": True, "cost": reservation}
+    append_jsonl(attempts_path, {
+        "proposal_id": pid, "attempt": attempt, "request_sent": True,
+        "outcome": "request_failed", "http_status": None,
+        "error_class": "PendingAttemptLost", "retryable": True, "usage": usage,
+    })
+    clear_pending(path)
 
 
 def rows_from_bytes(raw: bytes) -> list[dict]:
@@ -307,7 +371,8 @@ def post_chat(config: dict, messages: list[dict]) -> dict:
         exc.close()
         raise TransportFailure(return_code, return_code in {408, 429} or 500 <= return_code <= 599,
                                "HTTPError", min(max(retry_after, 0.0), 30.0)) from None
-    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError,
+            UnicodeDecodeError, http.client.IncompleteRead) as exc:
         raise TransportFailure(None, True, type(exc).__name__) from None
 
 
@@ -487,6 +552,8 @@ def infer(args) -> None:
     freeze_path = run_dir / "FREEZE.json"
     if freeze_path.exists():
         raise ValueError("run is frozen; inference cannot resume or change it")
+    if (run_dir / "RUN_STOPPED.json").exists():
+        raise ValueError("run stopped on a non-retryable provider failure; resume refuses")
     if not run_dir.exists():
         run_dir.mkdir(parents=True, exist_ok=False)
         write_json(run_dir / "RUN.json", {
@@ -508,6 +575,7 @@ def infer(args) -> None:
     predictions_path, attempts_path = run_dir / "predictions.jsonl", run_dir / "attempts.jsonl"
     predictions_path.touch(exist_ok=True)
     attempts_path.touch(exist_ok=True)
+    recover_pending(run_dir, attempts_path, expected, config)
     existing = read_jsonl(predictions_path)
     valid, invalid = _prediction_rows(predictions_path, expected)
     if invalid.get("invalid_vector"):
@@ -540,12 +608,20 @@ def infer(args) -> None:
         elif outcome in {"invalid_output", "truncated"}:
             append_jsonl(predictions_path, {"proposal_id": pid, "invalid": outcome})
             terminal.add(pid)
-        elif outcome == "request_failed" and (attempt_counts[pid] >= config["max_transport_attempts"]
-                                               or last.get("retryable") is False):
+        elif outcome == "request_failed" and last.get("retryable") is False:
+            write_stop(run_dir, {"reason": "non_retryable_http_failure", "proposal_id": pid,
+                                 "attempt": attempt_counts[pid], "http_status": last.get("http_status"),
+                                 "terminal_rows": len(terminal), "planned_rows": len(expected),
+                                 "cost": sum(float(row.get("usage", {}).get("cost", 0.0))
+                                             for row in attempt_rows),
+                                 "currency": config["currency"]})
+            raise SystemExit("non-retryable provider failure; no freeze is permitted")
+        elif outcome == "request_failed" and attempt_counts[pid] >= config["max_transport_attempts"]:
             append_jsonl(predictions_path, {"proposal_id": pid, "invalid": "request_failed"})
             terminal.add(pid)
     budget = Budget(config, smoke_cost + sum(float(row.get("usage", {}).get("cost", 0.0))
                                              for row in attempt_rows))
+    pending_path = run_dir / PENDING_NAME
     for row in dev:
         pid = row["proposal_id"]
         if pid in terminal:
@@ -561,23 +637,44 @@ def infer(args) -> None:
                 raise SystemExit(str(exc)) from None
             attempt_counts[pid] += 1
             record = {"proposal_id": pid, "attempt": attempt_counts[pid], "request_sent": True}
+            # The pending marker is fsynced before the request can leave the
+            # process, so a crash after the send cannot hide a billed attempt.
+            write_pending(pending_path, {
+                "proposal_id": pid, "attempt": attempt_counts[pid], "request_sent": True,
+                "reserved_cost": budget.reserve(messages),
+                "prompt_tokens": prompt_token_upper_bound(messages),
+                "completion_tokens": config["max_tokens"], "currency": config["currency"],
+                "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            })
             try:
                 reply = post_chat(config, messages)
+                try:
+                    usage = usage_from_reply(reply, messages, config)
+                    outcome, vector, metadata = interpret_reply(reply, config, messages)
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    raise TransportFailure(200, True, "MalformedUsage") from None
             except TransportFailure as exc:
                 usage = transport_failure_usage(config, messages)
                 record |= {"outcome": "request_failed", "http_status": exc.status,
                            "error_class": exc.error_class, "retryable": exc.retryable, "usage": usage}
                 append_jsonl(attempts_path, record)
+                clear_pending(pending_path)
                 budget.add(usage["cost"])
                 if exc.retryable and attempt_counts[pid] < config["max_transport_attempts"]:
                     if exc.retry_after:
                         time.sleep(exc.retry_after)
                     continue
+                if exc.retryable is False:
+                    # A non-retryable provider response ends the run with no
+                    # terminal prediction and no freeze (protocol §4).
+                    write_stop(run_dir, {"reason": "non_retryable_http_failure", "proposal_id": pid,
+                                         "attempt": attempt_counts[pid], "http_status": exc.status,
+                                         "terminal_rows": len(terminal), "planned_rows": len(expected),
+                                         "cost": budget.spent, "currency": config["currency"]})
+                    raise SystemExit("non-retryable provider failure; no freeze is permitted")
                 append_jsonl(predictions_path, {"proposal_id": pid, "invalid": "request_failed"})
                 terminal.add(pid)
                 break
-            usage = usage_from_reply(reply, messages, config)
-            outcome, vector, metadata = interpret_reply(reply, config, messages)
             actual_model = metadata.get("actual_model")
             record |= {"outcome": outcome, "http_status": 200, "actual_model": actual_model,
                        "finish_reason": metadata.get("finish_reason"),
@@ -589,6 +686,7 @@ def infer(args) -> None:
             elif outcome in FAILURE_CODES:
                 record["invalid"] = outcome
             append_jsonl(attempts_path, record)
+            clear_pending(pending_path)
             budget.add(usage["cost"])
             if actual_model != served_model:
                 raise ValueError("served model ID changed between smoke and dev; collection stopped before freeze")
@@ -624,6 +722,10 @@ def freeze(args) -> None:
     run_dir = args.run_dir
     if (run_dir / "FREEZE.json").exists():
         raise ValueError("run already has a FREEZE.json")
+    if (run_dir / "RUN_STOPPED.json").exists():
+        raise ValueError("run stopped on a non-retryable provider failure; no freeze is permitted")
+    if (run_dir / PENDING_NAME).exists():
+        raise ValueError("run has an un-recovered pending attempt; resume inference before freeze")
     run_raw = (run_dir / "RUN.json").read_bytes()
     run = json.loads(run_raw)
     if config_digest(run["config"]) != run["config_sha256"]:
@@ -954,14 +1056,39 @@ def score_rosters(train: list[dict], dev_rows: list[dict], step5_rows: list[dict
     }
 
 
-def _public_estimate(estimate: dict) -> dict:
-    return {"estimate": estimate["estimate"], "ci95": estimate["ci95"]}
+def _public_estimate(estimate: dict, rows: int) -> dict:
+    if rows < MIN_CELL_ROWS:
+        return {"rows": rows, "suppressed": True}
+    return {"rows": rows, "suppressed": False, "estimate": estimate["estimate"], "ci95": estimate["ci95"]}
 
 
 def _public_task(task: dict) -> dict:
-    return {node: {"rows": value["rows"], "search_starts": value["search_starts"],
-                   "estimate": value["estimate"], "ci95": value["ci95"]}
-            for node, value in task.items()}
+    public = {}
+    for node, value in task.items():
+        cell = {"rows": value["rows"], "search_starts": value["search_starts"]}
+        if value["rows"] < MIN_CELL_ROWS:
+            cell["suppressed"] = True
+        else:
+            cell |= {"suppressed": False, "estimate": value["estimate"], "ci95": value["ci95"]}
+        public[node] = cell
+    return public
+
+
+def _public_directions(directions: dict) -> dict:
+    public = {}
+    for name, value in directions.items():
+        rows = int(value.get("rows", 0))
+        cell = {"rows": rows}
+        if rows < MIN_CELL_ROWS:
+            cell["suppressed"] = True
+        else:
+            cell |= {"suppressed": False,
+                     "candidate_gain": value["candidate_gain"],
+                     "net_runs": value["net_runs"],
+                     "retained_gain": value["retained_gain"],
+                     "net_utility": value["net_utility"]}
+        public[name] = cell
+    return public
 
 
 def _public_comparison(comparison: dict) -> dict:
@@ -973,13 +1100,15 @@ def _public_comparison(comparison: dict) -> dict:
         "paired_rows": rps["paired_rows"], "paired_search_starts": rps["paired_search_starts"],
         "tasks_in_estimate": rps["tasks_in_estimate"], "single_start_tasks": rps["single_start_tasks"],
         "rps": {"left": rps["left"], "right": rps["right"], "columns": rps["columns"],
-                "by_task": _public_task(rps["by_task"]), "pooled": _public_estimate(rps["pooled"]),
-                "equal_task": _public_estimate(rps["equal_task"])},
+                "by_task": _public_task(rps["by_task"]),
+                "pooled": _public_estimate(rps["pooled"], rps["paired_rows"]),
+                "equal_task": _public_estimate(rps["equal_task"], rps["paired_rows"])},
         "decisions": {"counts": dec["counts"], "run_table": dec["run_table"],
                       "keep_table_given_both_run": dec["keep_table_given_both_run"],
-                      "totals_by_direction": dec["totals_by_direction"],
-                      "by_task": _public_task(dec["by_task"]), "pooled": _public_estimate(dec["pooled"]),
-                      "equal_task": _public_estimate(dec["equal_task"]),
+                      "totals_by_direction": _public_directions(dec["totals_by_direction"]),
+                      "by_task": _public_task(dec["by_task"]),
+                      "pooled": _public_estimate(dec["pooled"], dec["paired_rows"]),
+                      "equal_task": _public_estimate(dec["equal_task"], dec["paired_rows"]),
                       "case_sensitivity": dec["case_sensitivity"]},
     }
 

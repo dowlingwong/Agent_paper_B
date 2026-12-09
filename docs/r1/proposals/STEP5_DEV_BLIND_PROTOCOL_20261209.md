@@ -84,6 +84,8 @@ A valid response is one bare JSON array of 12 finite numbers in `[0,1]`, with su
 
 A format or truncation failure is never re-prompted. A valid forecast may have earlier transport failures, but exactly one accepted response and no attempt after the terminal response. The append-only attempt ledger stores outcome, HTTP status, actual model, finish reason, usage and cost, but no raw content. If a crash occurs after the attempt ledger is fsynced and before the prediction append, resume reconstructs the terminal prediction from that ledger.
 
+Before each request leaves the process, an `attempt.pending.json` marker is fsynced with the proposal ID, attempt number, conservative reservation and prompt/completion token bounds. A crash after the send therefore cannot hide a billed attempt: resume charges that reservation, records it as one conservative `request_failed` attempt, and then applies the same two-attempt cap. If the final attempt row is already durable, resume removes only the marker. `freeze` refuses an un-recovered pending marker. Exceptions raised while decoding a response body or its usage (for example `IncompleteRead`, `UnicodeDecodeError` or malformed usage) are treated as transport failures and count against the same cap; they never escape as an unrecorded send.
+
 Before each request, the producer reserves a conservative cost using UTF-8 message bytes plus 128 tokens of envelope headroom and the full 1024-token output cap. It treats all input as cache-miss. Reported usage is used when present; the official StepFun `cached_tokens` field is accepted, with `prompt_cache_hit_tokens` also accepted for compatibility. Missing usage and failed transport attempts are charged at the conservative reservation and marked as an estimate. A request is not sent if the reservation would exceed the cap. If a provider bill surprises the reservation, the attempt remains recorded, collection stops, and freeze refuses the over-cap run. This is a local cap enforcement, not a guarantee against provider billing reconciliation differences.
 
 ## 5. Freeze before labels
@@ -115,6 +117,10 @@ Point estimates and 95% intervals are reported per task, pooled and equal-task. 
 
 The 124-row subset is selected by Qwen4 output validity and is not the full dev population. All 21 dev starts also appeared in Kev Phase 1 selection data; no retained dev proposal repeated a Kev fit/selection configuration pair after the exact-key filter. Both limitations are disclosed in every readout.
 
+### Pre-declared coverage reading
+
+The `±0.001` parse tolerance and the 1024-token cap are kept knowingly: Exp 1 produced roughly 30 % invalid outputs under the same contract, so low coverage is an expected property of the frozen model and settings, not by itself a failed run. Coverage is read from the frozen valid counts, failure reasons, per-task valid counts and paired denominators. Missing forecasts are never imputed or re-prompted, and every contrast is limited to its declared valid-pair intersection. A low-coverage readout is reported as such and is not a STOP unless it breaches a stated stop boundary.
+
 ### One-step decisions
 
 For each valid pair, the existing prior-moment conversion and tau floor produce `(pi, mu, tau)`. The same frozen rules are used for both arms:
@@ -129,6 +135,10 @@ For each valid pair, the existing prior-moment conversion and tau floor produce 
 The current trial enters only through `delta_hat` after predictions are frozen. The scorer reports the run/skip 2×2 table, both-run keep/discard 2×2 table, directional flip counts, marginal runs/skips/keeps/discards, net runs, retained gain and net utility per edit, with the same paired start bootstrap. Agreements remain in every denominator. Monetary API cost is reported separately from this node-noise-unit decision utility.
 
 The private score keeps row-level decisions and the largest positive/negative cases on the data host. The public summary is constructed by an allowlist and contains no proposal IDs, start IDs, prompts, predictions, label vectors or exact per-case utility. It may contain direction totals and an anonymous coarse utility bin for the largest positive/negative case, not values from which the case can be reconstructed.
+
+### Public small-cell rule
+
+The public summary suppresses every sum, mean, estimate, interval or utility aggregate whose cell has fewer than **3** rows. Suppressed cells keep only their row and search-start counts and carry `suppressed: true`; they never expose a value that a single case could determine. This applies to `totals_by_direction`, per-task RPS and decision estimates, and the pooled/equal-task estimates. The threshold is fixed here before collection and is not changed after any score is visible.
 
 ## 7. Reproduction commands
 
