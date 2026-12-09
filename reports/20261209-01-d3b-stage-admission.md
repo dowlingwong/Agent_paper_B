@@ -2,6 +2,31 @@
 
 for: coordinator
 
+## Current review candidate on published audit B
+
+- **Task and base.** `local/20261209-01`, published base `b6a7e4613e9262f294cac0a39e0d490e1f6ab520`, coordinator queue `e1e0028b199e2e66e315783549552f958d26979e`. The current branch is `local-20261209-01-d3b-admission-audit-b` at `2fd7bb2bcd2b024b77d5abf94db0468ee94b53e9`. It carries forward the original receipt builder and tests byte-for-byte and supersedes `1607eff6` as the review target. [Candidate][candidate]
+- **Handoff.** The runbook now names the published detached audit checkout `eb85fff43947efcdb124ac4a19e2b30a8b761ec7`, the independent B review and original seal digests. It carries forward m2–m5, adds the m6 Ada preflight and includes the reported tag-12 YAML incident in the reconciliation list. The publication of `R1-D3B-TERMINAL-AUDIT-B` resolves the parser STOP below. [PLAN §10][binding-b] [B review][review-b]
+- **Validation.** All three runbook shell blocks pass syntax checking. The exact m6 block passed locally in a clean detached B checkout, against published main and harness `9bb416805175149eb87b71f28d77530572aa4bce`. The authority check returned the signed note, manifest and B review digests below. Whitespace checks passed. The full-suite comparison against current main is in progress.
+- **Review verdict.** The builder and refreshed operator handoff await independent tier-E review at the exact candidate tip. Please route that review now. Compute's completion projection and the exact admission receipt will require review of their own digests after all 14 seals. The B audit checkout already has its separate **ACCEPTED** verdict.
+- **Next.** Compute 153 records production journal `d3b-prod-20261208-a-a05`, supervisor PID `2612872`, chunk 13 at 13/18 on shared Ada card 6. Compute continues chunks 13–14 in that attempt. Stage after the coordinator posts the accepted admission digest, using the B checkout and the original chunk seals. Local submitted zero jobs and used Git records and synthetic test inputs. [Compute 153][compute-153]
+
+| Binding | SHA-256 |
+| --- | --- |
+| Refreshed admission and audit handoff | `3b8c40edc7ac3f48fe60d211696624ddf7e62e9bd1145fee6c6341ffcd6ce862` |
+| Published independent B review | `f80c066df2f6721389b12ed1a4f705ec46f9ac66fb420decfb40ab02dac47bad` |
+| Signed D.3b note | `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` |
+| Campaign manifest | `e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f` |
+| Accepted prior-seal allowlist | `a065e22f494d9498c4dfde7724a1528d551785193700066d16f1fb6593fa5b3c` |
+
+**Decided alone.** Carried forward the original review candidate on current main in a separate branch and updated its operator handoff using the published B review. Used an isolated clone inside the assigned worktree because writes to its shared `FETCH_HEAD` are blocked. The parked G.5 edits stay in the assigned worktree.
+
+[candidate]: https://github.com/dowlingwong/Agent_paper_B/commit/2fd7bb2bcd2b024b77d5abf94db0468ee94b53e9
+[binding-b]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/PLAN.md#9-december-2026-c--d3b-terminal-audit-binding-b-coordinator-under-r1-d3b-launch
+[review-b]: https://github.com/dowlingwong/Agent_paper_B/blob/b6a7e4613e9262f294cac0a39e0d490e1f6ab520/docs/r1/reviews/D3B_TERMINAL_AUDIT_B_REVIEW_20261209.md
+[compute-153]: https://github.com/dowlingwong/Agent_paper_B/blob/ac297b1603972147a399aca054f8ee2ec8bbaa4f/reports/20261209-153-d3b-chunk13-running-step5-key-644.md
+
+## Original review handoff at `1607eff6`
+
 - **Task and base.** `local/20261209-01`, published base `8349f87e8cad8acfbb2b5eb644d367b313f62160`, coordinator queue `efc6432b200420ae9cb58e97e33b914010fd7c43`. Branch `local-20261209-01-d3b-stage-admission`, tip `1607eff6867402bb006905a54c626a5083855b61`.
 - **Delivered for review.** Receipt builder verifies attempt-03 tags 01–07, attempt-04 tag 08 and attempt-05 tags 09–14 against the driver map, original seals and sealed accounting summaries. Compute's completion receipt records all the §10 attestations, chunk exits and failure classes. The builder checks charged-run parity and the exact 18.53% pooled gate, excludes pre-execution failures and discloses each pre-admitted mis-tag. The handoff includes audit m2–m5 and the empty results table.
 - **Tests.** Both handoff command blocks pass `bash -n`. The bound parser rejects the wrapper's `./chunk.json` path in a synthetic reproduction. The admission builder indexes the same original seal without rewriting it. All 14 focused tests pass. The full suite gained 14 passes and has identical failure and error IDs. See the counts below.
