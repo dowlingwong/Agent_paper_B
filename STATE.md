@@ -939,3 +939,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **02:55:** D.3b AUTHOR_TABLE ACCEPTED (9b22818c; every cell = results.json; coordinator cross-checked) → relayed to the author; D.3b record integration branch built, suite base vs merge running before main. Step5 FREEZE 5cdb43dc ACCEPTED (d4c38f27) → score carded (exact command). C1: merge relay amendment 660bb7be with the Step5 record.
 
 **03:20:** D.3b record MERGED to main 83696b7f (admission + host checks + stage + audit seal + finish + final relay + AUTHOR_TABLE + all reviews + accepted admission builder 2fd7bb2b/review 956fdfa9); suite base vs merge SAME-FAILURE-IDS; D8 OK; SHA256SUMS on main = 14d24ef5. D.3b closed loop (author directive steps) complete; results table relayed.
+
+**03:30:** Step5 score PASS (compute 163; attempt a stopped at D8 guard pre-label (sparse checkout), attempt b exit 0; public 7411ced8; reference_check ok) → score-record review routed. Local first DSH step-5 round ended rc 0 at 00:25 (66 steps, 12.99 CNY; branch local-20261210-round-dsh-step5).
