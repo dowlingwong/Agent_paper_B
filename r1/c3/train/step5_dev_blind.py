@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import hashlib
-from itertools import combinations
 import http.client
 import json
 import math
@@ -48,6 +47,14 @@ DEFAULT_MAX_TOKENS = 1024
 DEFAULT_REASONING_EFFORT = "low"
 FAILURE_CODES = {"invalid_output", "request_failed", "truncated"}
 MIN_CELL_ROWS = 5
+# Recheck 5, option (ii): only these comparisons, which share the full-181
+# paired row set, may publish a pooled decision value.  The frozen reference
+# and every Qwen4-124 comparison keep their decision values private because
+# differencing across different row sets leaves a remainder on the non-shared
+# rows whose support the published counts can fix at one row.
+DECISION_PUBLICATION_ALLOWLIST = {
+    "full_181": ("step5_vs_train_mean", "step5_vs_kev-4b"),
+}
 PENDING_NAME = "attempt.pending.json"
 CONFIG_KEYS = {
     "endpoint", "requested_model", "reasoning_effort", "max_tokens", "temperature",
@@ -1199,11 +1206,20 @@ def _net_utility_estimate(estimate) -> float:
 
 
 def _net_utility_ci(ci95) -> list[float]:
-    """The net-utility column of a pilot interval."""
-    if (isinstance(ci95, (list, tuple)) and len(ci95) == 2
-            and all(isinstance(bound, (list, tuple)) for bound in ci95)):
-        return [float(ci95[0][2]), float(ci95[1][2])]
-    return [float(ci95[0]), float(ci95[1])]
+    """The net-utility column of a pilot interval.
+
+    ``pilot._estimate`` stores ``np.quantile(...).T``, a 3 x 2 list holding one
+    ``[low, high]`` pair per estimate column, so the net-utility endpoints are
+    ``ci95[2][0]`` and ``ci95[2][1]``.  The older 2 x 3 layout (a low vector
+    followed by a high vector) is still read for any hand-built record.
+    """
+    seq = list(ci95)
+    if len(seq) == 3 and all(isinstance(bound, (list, tuple)) and len(bound) == 2
+                             for bound in seq):
+        return [float(seq[2][0]), float(seq[2][1])]
+    if (len(seq) == 2 and all(isinstance(bound, (list, tuple)) for bound in seq)):
+        return [float(seq[0][2]), float(seq[1][2])]
+    return [float(seq[0]), float(seq[1])]
 
 
 def _hidden_cell_rows(cells: dict) -> int:
@@ -1274,27 +1290,47 @@ def _public_comparison(comparison: dict, *, suppress_rps: bool = False,
     }
 
 
-def _public_comparisons(comparisons: dict) -> dict:
+def _decision_additive_support(left: dict, right: dict, sign: int) -> int:
+    """Rows on which ``left + sign * right`` has a nonzero net utility."""
+    left_rows, right_rows = _net_utility_by_row(left), _net_utility_by_row(right)
+    shared = set(left_rows) & set(right_rows)
+    return sum(left_rows[pid] + sign * right_rows[pid] != 0.0 for pid in shared)
+
+
+def _public_comparisons(comparisons: dict, scope: str) -> dict:
     """Build one scope's public comparisons under the minimal-publication rule.
 
-    RPS keeps the earlier per-scope complementary suppression.  Decisions use
-    option (b): if any comparison's pooled net-utility has fewer than
-    ``MIN_CELL_ROWS`` xor-actual-keep rows, or any additive contrast between
-    two comparisons in the scope has fewer than ``MIN_CELL_ROWS`` nonzero rows,
-    every comparison in the scope publishes only decision counts.
+    RPS keeps the earlier per-scope complementary suppression.  Decisions
+    publish only the comparisons listed in ``DECISION_PUBLICATION_ALLOWLIST``
+    for this scope; every other comparison publishes counts only.  The pooled
+    net-utility values of the allowlisted comparisons are published only when
+    both xor-actual-keep supports and the two additive contrasts ``c1 - c2``
+    and ``c1 + c2`` each have at least ``MIN_CELL_ROWS`` nonzero rows.  The
+    allowlisted comparisons share their paired row set, so those four
+    directions are the only ones in which a nonzero per-row pattern can
+    cancel.
     """
     hide_rps = any(_comparison_hidden(comparison) for comparison in comparisons.values())
-    decision_blocks = [comparison["decisions"] for comparison in comparisons.values()
-                       if comparison.get("decisions")]
-    supports = [_decision_support(block) for block in decision_blocks]
-    derived = [_derived_decision_support(left, right)
-               for left, right in combinations(decision_blocks, 2)]
-    hide_decisions = (any(support < MIN_CELL_ROWS for support in supports)
-                      or any(support < MIN_CELL_ROWS for support in derived))
-    derived_min = min(derived) if derived else None
-    return {name: _public_comparison(comparison, suppress_rps=hide_rps,
-                                     suppress_decisions=hide_decisions,
-                                     derived_min_rows=derived_min)
+    allowed = tuple(DECISION_PUBLICATION_ALLOWLIST.get(scope, ()))
+    blocks = {name: comparison["decisions"] for name, comparison in comparisons.items()
+              if comparison.get("decisions")}
+    publish = bool(allowed) and all(name in blocks for name in allowed)
+    derived_min = None
+    if publish:
+        pair = [blocks[name] for name in allowed]
+        supports = [_decision_support(block) for block in pair]
+        contrasts = []
+        if len(pair) == 2:
+            contrasts = [_derived_decision_support(pair[0], pair[1]),
+                         _decision_additive_support(pair[0], pair[1], 1)]
+            derived_min = min(contrasts)
+        publish = (bool(contrasts)
+                   and all(support >= MIN_CELL_ROWS for support in supports)
+                   and all(support >= MIN_CELL_ROWS for support in contrasts))
+    return {name: _public_comparison(
+                comparison, suppress_rps=hide_rps,
+                suppress_decisions=(not publish or name not in allowed),
+                derived_min_rows=derived_min)
             for name, comparison in comparisons.items()}
 
 
@@ -1332,10 +1368,11 @@ def _assert_publication_guard(public: dict) -> None:
     """Refuse a public summary outside the pre-declared minimal allowlist.
 
     RPS keeps the per-scope complementary-suppression invariant.  Decisions
-    publish only counts and one pooled net-utility estimate, and only when the
-    xor-actual-keep support and every derived additive contrast in the scope
-    reach ``MIN_CELL_ROWS``.  This is a structural allowlist, not a claim that
-    the published aggregates have no linear relation to row-level values.
+    publish only counts plus one pooled net-utility estimate, only for the
+    comparisons listed in ``DECISION_PUBLICATION_ALLOWLIST``, and only when
+    both xor-actual-keep supports and the ``c1 - c2`` and ``c1 + c2`` additive
+    supports reach ``MIN_CELL_ROWS``.  Every other comparison is fully
+    suppressed; a scope either publishes exactly its allowlist or nothing.
     """
     scopes = (("full_181", public.get("full_181") or {}),
               ("qwen4_124", (public.get("qwen4_124") or {}).get("comparisons") or {}))
@@ -1387,11 +1424,16 @@ def _assert_publication_guard(public: dict) -> None:
             else:
                 raise ValueError(
                     f"publication guard: {scope}/decisions/{name} is partially published")
-        for metric, states in (("rps", rps_states), ("decisions", decision_states)):
-            if len({state for _, state in states}) > 1:
-                raise ValueError(
-                    f"publication guard: {scope}/{metric} mixes suppressed and published "
-                    f"comparisons: {states}")
+        if len({state for _, state in rps_states}) > 1:
+            raise ValueError(
+                f"publication guard: {scope}/rps mixes suppressed and published "
+                f"comparisons: {rps_states}")
+        published = {name for name, state in decision_states if state == "published"}
+        allowed = set(DECISION_PUBLICATION_ALLOWLIST.get(scope, ()))
+        if published and published != allowed:
+            raise ValueError(
+                f"publication guard: {scope}/decisions publishes {sorted(published)} "
+                f"but the allowlist is {sorted(allowed)}")
 
 
 def public_summary(private: dict, freeze: dict) -> dict:
@@ -1415,9 +1457,9 @@ def public_summary(private: dict, freeze: dict) -> dict:
                                           "output_price_per_million")}},
         "coverage": private["coverage"], "roster_rows": private["roster_rows"],
         "roster_search_starts": private["roster_search_starts"], "roster_by_task": private["roster_by_task"],
-        "full_181": _public_comparisons(private["full_181"]),
+        "full_181": _public_comparisons(private["full_181"], "full_181"),
         "qwen4_124": {key: value for key, value in private["qwen4_124"].items() if key != "comparisons"}
-                     | {"comparisons": _public_comparisons(private["qwen4_124"]["comparisons"])},
+                     | {"comparisons": _public_comparisons(private["qwen4_124"]["comparisons"], "qwen4_124")},
         "reference_check": private.get("reference_check"),
         "bootstrap_draws": private["bootstrap_draws"], "bootstrap_seed": private["bootstrap_seed"],
         "run_price": private["run_price"], "keep_observation": private["keep_observation"],

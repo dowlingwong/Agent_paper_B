@@ -666,8 +666,11 @@ def test_pending_attempt_is_charged_and_counts_against_the_cap(tmp_path, monkeyp
 
 
 def _estimate3(value):
+    # pilot._estimate returns np.quantile(...).T: one [low, high] pair per
+    # estimate column, i.e. the real layout is 3 x 2, not 2 x 3.
     return {"estimate": [0.0, 0.0, float(value)],
-            "ci95": [[0.0, 0.0, float(value) - 0.05], [0.0, 0.0, float(value) + 0.05]]}
+            "ci95": [[0.0, 0.0], [0.0, 0.0],
+                     [float(value) - 0.05, float(value) + 0.05]]}
 
 
 def _rps_block(rows, tasks=None):
@@ -706,6 +709,33 @@ def _comparison(rows=181, xor_rows=12, offset=0.0, rps_tasks=None):
             "decisions": _decision_block(rows, xor_rows, offset)}
 
 
+_ALLOWED_DECISIONS = ("step5_vs_train_mean", "step5_vs_kev-4b")
+
+
+def _full_181(**updates):
+    comparisons = {
+        "step5_vs_train_mean": _comparison(xor_rows=20, offset=0.0),
+        "step5_vs_kev-4b": _comparison(xor_rows=20, offset=10.0),
+        "reference_kev-4b_vs_train_mean": _comparison(xor_rows=20, offset=20.0),
+    }
+    comparisons.update(updates)
+    return step5._public_comparisons(comparisons, "full_181")
+
+
+def _qwen4_scope():
+    return step5._public_comparisons({
+        "step5_vs_qwen4": _comparison(xor_rows=20, offset=0.0),
+        "step5_vs_kev-4b": _comparison(xor_rows=20, offset=10.0),
+        "step5_vs_train_mean": _comparison(xor_rows=20, offset=20.0),
+    }, "qwen4_124")
+
+
+def test_net_utility_ci_reads_the_real_three_by_two_layout():
+    assert step5._net_utility_ci([[0.0, 1.0], [2.0, 3.0], [4.0, 5.0]]) == [4.0, 5.0]
+    # The old 2 x 3 hand-built layout remains readable.
+    assert step5._net_utility_ci([[0.0, 0.0, 4.0], [0.0, 0.0, 5.0]]) == [4.0, 5.0]
+
+
 def test_public_decision_block_publishes_only_counts_and_pooled_net_utility():
     public = step5._public_comparison(_comparison())
     decisions = public["decisions"]
@@ -737,59 +767,59 @@ def test_public_decision_block_publishes_at_five_xor_keeps():
     assert public["decisions"]["support"]["xor_actual_keep_rows"] == 5
 
 
-def test_public_summary_scope_suppresses_decisions_when_a_derived_contrast_has_small_support():
-    # Identical per-row net utility in both comparisons: the additive contrast
-    # is structurally zero on every row, so its support is zero and the scope
-    # must not publish a pooled value that a reader could difference.
-    left = _comparison(xor_rows=20, offset=0.0)
-    right = _comparison(xor_rows=20, offset=0.0)
-    public = step5._public_comparisons({"left": left, "right": right})
+def test_public_summary_option_ii_publishes_only_the_two_full_roster_comparisons():
+    public = _full_181()
+    for name in _ALLOWED_DECISIONS:
+        assert public[name]["decisions"]["pooled"]["suppressed"] is False
+        assert public[name]["decisions"]["support"]["derived_min_rows"] >= 5
+    reference = public["reference_kev-4b_vs_train_mean"]["decisions"]
+    assert reference["pooled"] == {"rows": 181, "suppressed": True}
+    assert "support" not in reference
+    assert reference["counts"]
+
+
+def test_public_summary_option_ii_suppresses_both_when_a_support_is_small():
+    public = _full_181(**{"step5_vs_kev-4b": _comparison(xor_rows=4, offset=10.0)})
     for comparison in public.values():
-        assert comparison["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
+        assert comparison["decisions"]["pooled"]["suppressed"] is True
         assert comparison["rps"]["pooled"]["suppressed"] is False
 
 
-def test_public_summary_scope_publishes_decisions_when_derived_support_is_large():
-    left = _comparison(xor_rows=20, offset=0.0)
-    right = _comparison(xor_rows=20, offset=10.0)
-    public = step5._public_comparisons({"left": left, "right": right})
-    for comparison in public.values():
-        assert comparison["decisions"]["pooled"]["suppressed"] is False
-        assert comparison["decisions"]["support"]["derived_min_rows"] == 181
-
-
-def test_public_summary_per_scope_decision_suppression_blocks_p9_cross_comparison_recovery():
-    """p9: U(step5,mean) = U(step5,kev) + U(kev,mean), so one hidden comparison hides the scope."""
-    published = _comparison(xor_rows=20, offset=0.0)
-    hidden = _comparison(xor_rows=1, offset=10.0)
-    public = step5._public_comparisons({
-        "step5_vs_mean": published,
-        "step5_vs_kev": hidden,
-        "reference_kev_vs_mean": _comparison(xor_rows=20, offset=20.0),
-    })
+def test_public_summary_option_ii_suppresses_when_an_additive_contrast_is_small():
+    # Identical per-row utility in the two allowed comparisons: c1 - c2 is
+    # structurally zero, so the pair must not publish pooled values.
+    public = _full_181(**{"step5_vs_kev-4b": _comparison(xor_rows=20, offset=0.0)})
     for comparison in public.values():
         assert comparison["decisions"]["pooled"] == {"rows": 181, "suppressed": True}
-        assert "by_task" not in comparison["decisions"]
-        assert "totals_by_direction" not in comparison["decisions"]
-    assert all(not comparison["rps"]["pooled"]["suppressed"] for comparison in public.values())
 
 
-def test_public_summary_p11_zero_support_cells_are_not_published():
-    """p11: five one-row non-agree rows in five tasks must not be recoverable from task cells."""
-    private = _comparison(xor_rows=5, offset=0.0)
-    public = step5._public_comparison(private)
-    decisions = public["decisions"]
-    # The previous attack used by-task cells and direction counts.  Option (b)
-    # removes both value cells and case entries; only aggregate counts and one
-    # pooled utility remain.
-    assert decisions["pooled"]["suppressed"] is False
-    assert decisions["support"]["xor_actual_keep_rows"] == 5
-    assert decisions["counts"] == {"left_actual_keeps": 5, "right_actual_keeps": 0,
-                                   "both_actual_keeps": 0}
-    encoded = json.dumps(decisions, sort_keys=True)
-    for forbidden in ("by_task", "totals_by_direction", "equal_task", "case_sensitivity",
-                      "candidate_gain", "retained_gain", "net_runs"):
-        assert forbidden not in encoded
+def test_public_summary_option_ii_qwen4_decisions_are_all_private():
+    public = _qwen4_scope()
+    for comparison in public.values():
+        decisions = comparison["decisions"]
+        assert decisions["pooled"]["suppressed"] is True
+        assert set(decisions) <= {"counts", "run_table", "keep_table_given_both_run", "pooled"}
+        assert "support" not in decisions
+        assert "by_task" not in decisions
+
+
+def test_public_summary_p12_reference_remainder_is_not_published():
+    # p12: the reference total minus the two Step5 pooled values would leave a
+    # remainder on the rows Step5 does not pair.  The reference decision value
+    # stays private even though its own support is large.
+    public = _full_181()
+    reference = public["reference_kev-4b_vs_train_mean"]["decisions"]
+    assert reference["pooled"] == {"rows": 181, "suppressed": True}
+    assert "estimate" not in reference["pooled"]
+    for name in _ALLOWED_DECISIONS:
+        assert public[name]["decisions"]["pooled"]["suppressed"] is False
+
+
+def test_public_summary_p13_cross_scope_remainder_is_not_published():
+    # p13: the full-roster and 124-scope totals differ over different row
+    # sets; the Qwen4 scope publishes no decision value at all.
+    public = _qwen4_scope()
+    assert all(comparison["decisions"]["pooled"]["suppressed"] for comparison in public.values())
 
 
 def test_public_summary_per_scope_rps_suppression_blocks_additive_recovery():
@@ -797,25 +827,90 @@ def test_public_summary_per_scope_rps_suppression_blocks_additive_recovery():
     published = _comparison(xor_rows=20, offset=0.0, rps_tasks={"t1": 181})
     hidden = _comparison(xor_rows=20, offset=10.0, rps_tasks={"t1": 180, "small": 1})
     public = step5._public_comparisons({
-        "step5_vs_mean": hidden,
-        "step5_vs_kev": published,
-        "reference_kev_vs_mean": _comparison(xor_rows=20, offset=20.0, rps_tasks={"t1": 181}),
-    })
+        "step5_vs_train_mean": hidden,
+        "step5_vs_kev-4b": published,
+        "reference_kev-4b_vs_train_mean": _comparison(xor_rows=20, offset=20.0, rps_tasks={"t1": 181}),
+    }, "full_181")
     for comparison in public.values():
         assert comparison["rps"]["pooled"]["suppressed"] is True
         assert comparison["rps"]["equal_task"]["suppressed"] is True
         assert all(cell["suppressed"] for cell in comparison["rps"]["by_task"].values())
-        # Decisions are independently safe and stay published.
-        assert comparison["decisions"]["pooled"]["suppressed"] is False
+    # Decisions are independently safe and the two shared-row comparisons stay published.
+    assert public["step5_vs_train_mean"]["decisions"]["pooled"]["suppressed"] is False
+    assert public["step5_vs_kev-4b"]["decisions"]["pooled"]["suppressed"] is False
+    assert public["reference_kev-4b_vs_train_mean"]["decisions"]["pooled"]["suppressed"] is True
 
 
-def test_publication_guard_refuses_mixed_suppression_in_a_scope():
+def test_publication_guard_accepts_the_option_ii_pattern():
+    public = {"full_181": _full_181(), "qwen4_124": {"comparisons": _qwen4_scope()}}
+    step5._assert_publication_guard(public)
+
+
+def test_publication_guard_refuses_published_comparison_outside_the_allowlist():
     published = step5._public_comparison(_comparison())
     hidden = step5._public_comparison(_comparison(xor_rows=1), suppress_decisions=True)
     public = {"full_181": {"a": published, "b": hidden},
               "qwen4_124": {"comparisons": {}}}
-    with pytest.raises(ValueError, match="publication guard: full_181/decisions mixes"):
+    with pytest.raises(ValueError, match="allowlist"):
         step5._assert_publication_guard(public)
+
+
+def test_publication_guard_refuses_a_published_reference_decision():
+    public_full = _full_181()
+    public_full["reference_kev-4b_vs_train_mean"] = step5._public_comparison(
+        _comparison(xor_rows=20, offset=20.0))
+    public = {"full_181": public_full, "qwen4_124": {"comparisons": {}}}
+    with pytest.raises(ValueError, match="allowlist"):
+        step5._assert_publication_guard(public)
+
+
+def test_end_to_end_public_summary_publishes_real_qualifying_decision_intervals(monkeypatch):
+    """p0: real score_rosters output that qualifies must publish a finite interval.
+
+    The earlier fixtures built a 2 x 3 interval by hand and never exercised the
+    published-decision branch, so the real 3 x 2 layout crashed only in production.
+    """
+    train, dev, labels, low, high = _synthetic_rosters()
+    all_ids = {row["proposal_id"] for row in dev}
+    qwen_ids = set(sorted(all_ids)[:124])
+    step5_ids = set(sorted(all_ids)[:175])
+    monkeypatch.setattr(step5, "DEV_IDS_SHA", step5.id_set_digest(all_ids))
+    monkeypatch.setattr(step5, "QWEN4_124_IDS_SHA", step5.id_set_digest(qwen_ids))
+    vectors = [low if index % 2 else high for index in range(len(dev))]
+    step5_rows = [
+        {"proposal_id": row["proposal_id"],
+         **({"probabilities": vectors[index]} if row["proposal_id"] in step5_ids
+            else {"invalid": "invalid_output"})}
+        for index, row in enumerate(dev)
+    ]
+    kev_rows = [{"proposal_id": row["proposal_id"], "probabilities": low} for row in dev]
+    result = step5.score_rosters(
+        train, dev, step5_rows, _prediction_rows(dev, qwen_ids, low), kev_rows, labels, draws=50,
+    )
+    result |= {"roster_sha256": step5.ROSTER_SHA, "predictions_sha256": "a" * 64,
+               "freeze_sha256": "0" * 64,
+               "dev_starts_also_present_in_kev_phase1_count": 21,
+               "exclusions": {}, "code": {}}
+    freeze = {
+        "failures_sha256": "f" * 64, "prompt_serialization_sha256": "p" * 64,
+        "requested_model": "step-5", "served_model": "step-5", "config": _config(),
+        "api_requests": 175, "total_api_requests": 176, "transport_retries": 0,
+        "smoke_requests": 1, "smoke_failed_receipts": 0, "smoke_transport_retries": 0,
+        "tokens": {}, "dev_tokens": {}, "smoke_tokens": {}, "usage_complete": True,
+        "cost": 0.1, "cost_is_estimate": False, "currency": "USD", "budget": 2.0,
+        "row_failure_rate": 6 / 181,
+    }
+    public = step5.public_summary(result, freeze)
+    for name in _ALLOWED_DECISIONS:
+        pooled = public["full_181"][name]["decisions"]["pooled"]
+        assert pooled["suppressed"] is False
+        assert isinstance(pooled["estimate"], float)
+        low_bound, high_bound = pooled["ci95"]
+        assert low_bound <= pooled["estimate"] <= high_bound
+    reference = public["full_181"]["reference_kev-4b_vs_train_mean"]["decisions"]["pooled"]
+    assert reference["suppressed"] is True
+    assert all(comparison["decisions"]["pooled"]["suppressed"]
+               for comparison in public["qwen4_124"]["comparisons"].values())
 
 
 def test_publication_guard_refuses_extra_decision_fields():
