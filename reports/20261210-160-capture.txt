@@ -1,0 +1,13 @@
+Step5 infer running capture — 2026-12-09T22:49:49Z (Compute 160)
+task compute/20261209-01; base origin/main b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+queue origin/coord/coordinator d9f37e01b (Step5 infer cleared after author billing check)
+producer checkout 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6 clean
+run dir /work/dwong/step5_20261209/run-infer-20261210a
+session step5-infer-freeze-20261210a pane pid 3844213
+config /ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json sha c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+smoke receipt /work/dwong/step5_20261209/step5-smoke-1.json sha 8bb40cb0946ef09c02fdd96b82c7f47e19b989d5ebdb73e3d4501c1c544d518f; served step-5; 305/74/379 tokens; CNY 0.003615
+key mode 600 owner dwong; presence true in run shell; never displayed
+attempts 60; outcomes valid 56 invalid_output 4; http 200 on all; retries 0; cost_cny 0.438329; planned rows 181
+FREEZE.json absent; RUN_STOPPED.json absent; score not run
+prior D.3b finish report 159 @ coord/compute 03014900e; deliverable compute-20261210-d3b-finish ce68f44628e5d10321200dcc723f490e614d8353
+next round check step5-infer-freeze-20261210a.exit, then FREEZE.json sha + receipt summary; no score until independent acceptance
