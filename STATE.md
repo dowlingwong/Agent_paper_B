@@ -881,3 +881,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **15:55:** attempt-05 shared-admission prep delivered (8886aed1) → Claude review routed. Attempt 04 still waiting before chunk 09.
 
 **16:30:** attempt-05 shared-admission prep ACCEPTED WITH CONDITIONS (admission exactly per R1-D3B-SHARED-ADMISSION; signed isolation checks ignore foreign PIDs but still refuse ours off-lease; resume at tag 09 with a03+a04 seals; 45 h report after 36.280821 h more). Compute cleared: end a04 between chunks (H1), H2–H4, launch a05 at tag 09.
+
+**16:30+:** D.3b attempt 05 launched at tag 09 (a04 ended cleanly between chunks per H1–H4; see Compute 143). Step5 key still absent.
