@@ -833,3 +833,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **05:30:** D.3b chunk 02 A5/digits_mlp PASS: 359/359 worker successes (19–20 per campaign; 17 campaigns ended on the 80-call cap, 1 on the worker cap); 491 calls; wall 3,681 s; held 1.023 h; cumulative 2.549 h; sealed f0767987. Chunk 03 A3/openml_breast_w running since 03:20Z. Carded per-chunk A5 prior_unavailable fraction (signed 1 % STOP rule) + cap-ending counts. Step5 R1 fix (65e36c55) → re-review routed.
 
 **06:10:** Step5 recheck 2: R1 still open across the task/direction partitions (joint subtraction recovers a hidden 1-row cell); fix = suppress all decision cells/pooled for a comparison when either partition needs complementing + joint tests; smaller items carded. Paid run still gated.
+
+**06:40:** Compute pane died at 04:36 (20-min CLI limit; it was sleeping on a Step5 full-suite poll) → relaunched; card note: run long jobs detached, check next round. D.3b runs on Ada tmux, unaffected (chunk 03 in progress).
