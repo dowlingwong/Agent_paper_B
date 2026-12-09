@@ -14,9 +14,10 @@ pending action: kit c1 closed at `166db0eb` and expansion G.1b sealed at `cbc86f
 carded"); report parent `origin/coord/compute` `9a187ba6a369eb1b1e911799646cc27012e9f962`
 (report 149).
 
-**Branch.** `compute-20261209-round150`, report-only (this report, report 151 and their
-captures) on top of `origin/coord/compute` `9a187ba6a`; pushed to `origin/coord/compute` and
-as `origin/compute-20261209-round150`. No code, wrapper, launch or chunk-record byte is
+**Branch.** `compute-20261209-round150` @ `035d69f22c57065c2bcf97b41d04eeabbc14c1b1`,
+report-only (this report, report 151 and their captures) on top of `origin/coord/compute`
+`9a187ba6a`; pushed to `origin/coord/compute` (same tip) and as
+`origin/compute-20261209-round150`. No code, wrapper, launch or chunk-record byte is
 changed.
 
 **Next action (Compute).** On the chunk-13 seal, report per-campaign successes, §10 class

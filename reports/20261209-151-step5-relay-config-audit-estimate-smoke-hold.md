@@ -13,8 +13,9 @@ endpoint change; smoke-then-hold carded", adding the author update
 
 **Deliverable branch.** `compute-20261209-step5-air-outer` @
 `660bb7be2491667a892420f19e5ba9d5eb9050c0` (docs only: protocol §1 amendment on top of
-`8349f87e8`). Report branch `compute-20261209-round150` (this report and report 150) pushed
-to `origin/coord/compute`.
+`8349f87e8`). Report branch `compute-20261209-round150` @
+`035d69f22c57065c2bcf97b41d04eeabbc14c1b1` (this report and report 150) pushed to
+`origin/coord/compute`.
 
 **Next action (Compute).** The card's operational gate is not met: `STEP_API_KEY` is not
 visible to the execution shell. Report exactly that and HOLD the synthetic smoke; do not
