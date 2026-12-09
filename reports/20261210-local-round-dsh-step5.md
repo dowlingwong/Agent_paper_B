@@ -50,7 +50,11 @@ sandbox denied local process enumeration; remote job state below comes from
 the committed Compute records, not a fresh host probe. The refreshed Compute
 reports close both previously recorded jobs.
 
-**Independent review verdict:** pending read-only queue/evidence check.
+**Independent review verdict:** **ACCEPTED WITH ONE CORRECTION.** Fresh
+read-only reviewer `agent-1` checked candidate
+`84ba23cc3d432129e754a6cc6ecdd3d8b1fc6212` and found only the Compute 161/162
+report hashes swapped in the table below. That correction is applied here;
+all queue, link, status, ancestry, parked-blob and other hash checks passed.
 
 ## Active and blocked work
 
@@ -73,8 +77,8 @@ reports close both previously recorded jobs.
 | D.3b finish Git-bundle manifest | `970e9232df6cbe4a9a08c975a03d02b45103dd7b32da08f8262b411080804adb` |
 | Published houseprice PASS verdict | `2447e4363976b6d5565f4b49efa079d35989f8cf8a284bb8190f6a43e4665c61` |
 | Step5 `FREEZE.json` | `5cdb43dc53fe7fe81ef0cc666f335e41e2f9d7ba79a6b73871a4610e8221f395` |
-| Compute 161 relay report | `fcef01553a98b08df0bfcc09cbd0a7e53c4ea47ebbf476064dc9e852e3b8ffa3` |
-| Compute 162 freeze report | `5d8fddb6b2e9fc0f95b6a92d5384f29a345211610715183a5a8baa07de1795e5` |
+| Compute 161 relay report | `5d8fddb6b2e9fc0f95b6a92d5384f29a345211610715183a5a8baa07de1795e5` |
+| Compute 162 freeze report | `fcef01553a98b08df0bfcc09cbd0a7e53c4ea47ebbf476064dc9e852e3b8ffa3` |
 
 ## What happens next
 
