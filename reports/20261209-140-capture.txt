@@ -1,0 +1,173 @@
+Compute round 140 capture — 2026-12-09
+Mac UTC: 2026-12-09T10:59:42Z
+HEAD: 5b438096386d4ef8737cb6dc777f76879589e7ca  origin/main: c153e904c4af51d62a321a460ac2c1302f5a99ba  queue: 4901888935382c882b4a20824adcf9ab8cd9a74f  parent coord/compute: 5b438096386d4ef8737cb6dc777f76879589e7ca
+
+===== Ada (ucrtasl) =====
+UTC: 2026-12-09T10:59:59Z
+-- tmux --
+d3b-prod-20261208-a-a04: 1 windows (created Wed Dec  9 01:22:50 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+-- driver.log tail --
+2026-12-09T09:23:09Z proposer_ready tag=08 pid=1280368
+2026-12-09T09:23:32Z sidecar_ready tag=08 pid=1284848 digest=a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e
+2026-12-09T10:44:05Z chunk_end tag=08 arm=A5 node=openml_credit_approval rc=0 held_device_hours=1.350273 total_held_device_hours=8.719179
+2026-12-09T10:44:05Z sealed /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04/chunks/08-A5-openml_credit_approval sha256=0a435dfac47f360565549277f95b29b41999d32dc1628b5da36cf97cfcf1c31b
+2026-12-09T10:45:06Z card_released index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be
+2026-12-09T10:45:07Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:46:07Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:47:08Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:48:08Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:49:08Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:50:08Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:51:09Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:52:09Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:53:09Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:54:09Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:55:10Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:56:10Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:57:10Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:58:11Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T10:59:11Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+-- usage.json --
+{"run_id":"d3b-prod-20261208-a","chunks_done":8,"held_device_hours_total":8.719179,"utc":"2026-12-09T10:44:05Z"}
+-- status/08-status.json --
+{"tag":"08","arm":"A5","node":"openml_credit_approval","card":0,"gpu_uuid":"GPU-9be33fd1-8eeb-497d-772a-87362d6720be","rc":0,"held_device_hours":1.350273,"wall_seconds":4860.982,"chunk_start_utc":"2026-12-09T09:23:04Z","chunk_end_utc":"2026-12-09T10:44:05Z"}
+-- chunk 08 dir --
+total 204
+drwx------  3 zli538 zli538   4096 Dec  9 02:44 .
+drwx------  3 zli538 zli538   4096 Dec  9 01:23 ..
+drwx------ 20 zli538 zli538   4096 Dec  9 02:38 campaigns
+-rw-------  1 zli538 zli538   3254 Dec  9 02:44 chunk.json
+-rw-------  1 zli538 zli538    573 Dec  9 01:23 retry_ledger.json
+-rw-------  1 zli538 zli538 162493 Dec  9 02:44 SHA256SUMS
+-rw-------  1 zli538 zli538  23933 Dec  9 02:44 summary.json
+-- chunk 09 present? --
+ls: cannot access '/data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-04/chunks/09*': No such file or directory
+-- retry ledger --
+{
+ "attempts": [
+  {
+   "attempt_id": "a04",
+   "state": "current"
+  }
+ ],
+ "chunk": {
+  "arm": "A5",
+  "gpu_model": "NVIDIA RTX 6000 Ada Generation",
+  "instance_seeds": [
+   6201,
+   6202,
+   6203,
+   6204,
+   6205,
+   6206,
+   6207,
+   6208,
+   6209,
+   6210,
+   6211,
+   6212,
+   6213,
+   6214,
+   6215,
+   6216,
+   6217,
+   6218
+  ],
+  "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+  "node": "openml_credit_approval",
+  "repetition": 0,
+  "stage": "b"
+ },
+ "run_id": "d3b-prod-20261208-a",
+ "schema": "r1_d3_retry_ledger/v1"
+}
+-- nvidia-smi compute apps --
+pid, used_gpu_memory [MiB], process_name
+1404791, 3256 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+1021068, 3254 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+1021438, 3262 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+1491207, 22072 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+1408389, 22648 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+1408387, 22504 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+1384931, 3072 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+1385734, 3072 MiB, /data2/jzhan744/bakery-work/baguette-env/../.venv-gs/bin/python
+-- card0 --
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 3275 MiB, 49140 MiB, 72 %
+
+===== chunk 08 seal verification (Ada) =====
+SHA256SUMS lines: 1232
+sha256sum -c --strict rc=0
+./retry_ledger.json: OK
+./summary.json: OK
+SHA256SUMS sha256: 0a435dfac47f360565549277f95b29b41999d32dc1628b5da36cf97cfcf1c31b  SHA256SUMS
+files: 1251
+
+===== deepthought =====
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+UTC: 2026-12-09T10:59:52Z
+config sha256: f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf  /ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json
+STEP_API_KEY non-login: False
+STEP_API_KEY bash -lc: False
+-- condor_q --
+ ID      OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+-- condor_q -long identity --
+ 11:59:54 up 112 days,  5:19,  1 user,  load average: 1.05, 1.08, 1.04
+
+===== TASL-2 / TASL-7 =====
+TASL-2 11:00:39Z
+ 03:00:39 up 23 days, 14:09,  1 user,  load average: 0.09, 0.18, 0.17
+353 MiB, 0 %
+TASL-7 10:59:58Z
+ 02:59:58 up 2 days,  2:15,  0 users,  load average: 0.00, 0.00, 0.00
+48 MiB, 0 %
+
+===== final snapshot (Ada) 2026-12-09T11:01Z =====
+UTC 2026-12-09T11:01:37Z
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 3275 MiB, 72 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3277 MiB, 97 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3281 MiB, 97 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 22128 MiB, 75 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 22704 MiB, 33 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 22560 MiB, 75 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 3189 MiB, 95 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 3095 MiB, 92 %
+-- disk --
+/dev/sda1       7.0T  4.4T  2.3T  66% /data1
+-- driver --
+2026-12-09T11:00:11Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+2026-12-09T11:01:11Z card_wait index=0 uuid=GPU-9be33fd1-8eeb-497d-772a-87362d6720be used=3275 pids=1404791 sleep=60s
+
+===== chunk 08 per-campaign counts (from runs.jsonl / summary.json) =====
+[{"seed": 6201, "success": 14, "invalid": 6, "precond": 1, "rt": 0, "rule_skips": 8, "value_skips": 0, "calls": 29, "dups": 8, "keeps": 5, "worker_runs": 20, "wall": 178.073797257, "last_keep": 8}, {"seed": 6202, "success": 15, "invalid": 4, "precond": 0, "rt": 1, "rule_skips": 0, "value_skips": 0, "calls": 20, "dups": 0, "keeps": 6, "worker_runs": 20, "wall": 161.128893155, "last_keep": 18}, {"seed": 6203, "success": 17, "invalid": 3, "precond": 1, "rt": 0, "rule_skips": 5, "value_skips": 0, "calls": 26, "dups": 5, "keeps": 7, "worker_runs": 20, "wall": 290.315561102, "last_keep": 18}, {"seed": 6204, "success": 10, "invalid": 10, "precond": 0, "rt": 0, "rule_skips": 0, "value_skips": 0, "calls": 20, "dups": 0, "keeps": 5, "worker_runs": 20, "wall": 208.028505965, "last_keep": 8}, {"seed": 6205, "success": 17, "invalid": 3, "precond": 0, "rt": 0, "rule_skips": 5, "value_skips": 0, "calls": 25, "dups": 5, "keeps": 5, "worker_runs": 20, "wall": 256.93660105, "last_keep": 13}, {"seed": 6206, "success": 18, "invalid": 2, "precond": 0, "rt": 0, "rule_skips": 1, "value_skips": 0, "calls": 21, "dups": 1, "keeps": 9, "worker_runs": 20, "wall": 216.921076482, "last_keep": 19}, {"seed": 6207, "success": 17, "invalid": 3, "precond": 0, "rt": 0, "rule_skips": 17, "value_skips": 0, "calls": 37, "dups": 17, "keeps": 7, "worker_runs": 20, "wall": 395.916404572, "last_keep": 19}, {"seed": 6208, "success": 15, "invalid": 5, "precond": 1, "rt": 0, "rule_skips": 0, "value_skips": 0, "calls": 21, "dups": 0, "keeps": 6, "worker_runs": 20, "wall": 209.365164299, "last_keep": 20}, {"seed": 6209, "success": 18, "invalid": 2, "precond": 0, "rt": 0, "rule_skips": 2, "value_skips": 0, "calls": 22, "dups": 2, "keeps": 9, "worker_runs": 20, "wall": 225.721923708, "last_keep": 20}, {"seed": 6210, "success": 18, "invalid": 2, "precond": 0, "rt": 0, "rule_skips": 20, "value_skips": 0, "calls": 40, "dups": 20, "keeps": 5, "worker_runs": 20, "wall": 415.555468973, "last_keep": 19}, {"seed": 6211, "success": 16, "invalid": 4, "precond": 1, "rt": 0, "rule_skips": 1, "value_skips": 0, "calls": 22, "dups": 1, "keeps": 8, "worker_runs": 20, "wall": 218.821186591, "last_keep": 19}, {"seed": 6212, "success": 15, "invalid": 5, "precond": 2, "rt": 0, "rule_skips": 34, "value_skips": 0, "calls": 56, "dups": 34, "keeps": 4, "worker_runs": 20, "wall": 562.089945878, "last_keep": 12}, {"seed": 6213, "success": 11, "invalid": 9, "precond": 0, "rt": 0, "rule_skips": 2, "value_skips": 0, "calls": 22, "dups": 2, "keeps": 4, "worker_runs": 20, "wall": 252.605164893, "last_keep": 4}, {"seed": 6214, "success": 18, "invalid": 2, "precond": 0, "rt": 0, "rule_skips": 0, "value_skips": 0, "calls": 20, "dups": 0, "keeps": 7, "worker_runs": 20, "wall": 205.382207003, "last_keep": 18}, {"seed": 6215, "success": 18, "invalid": 2, "precond": 0, "rt": 0, "rule_skips": 0, "value_skips": 0, "calls": 20, "dups": 0, "keeps": 4, "worker_runs": 20, "wall": 205.339036306, "last_keep": 12}, {"seed": 6216, "success": 18, "invalid": 2, "precond": 0, "rt": 0, "rule_skips": 0, "value_skips": 0, "calls": 20, "dups": 0, "keeps": 8, "worker_runs": 20, "wall": 210.787418609, "last_keep": 20}, {"seed": 6217, "success": 18, "invalid": 2, "precond": 0, "rt": 0, "rule_skips": 2, "value_skips": 0, "calls": 22, "dups": 2, "keeps": 8, "worker_runs": 20, "wall": 227.008864881, "last_keep": 14}, {"seed": 6218, "success": 15, "invalid": 5, "precond": 0, "rt": 0, "rule_skips": 14, "value_skips": 0, "calls": 34, "dups": 14, "keeps": 6, "worker_runs": 20, "wall": 354.939975262, "last_keep": 18}]
+
+===== chunk 08 failure classes (count x first line of FAILURE_MESSAGE) =====
+3 ('invalid_config', 'C=1000.0 outside allowed range [0.001, 100.0]')
+2 ('invalid_config', 'C=120.0 outside allowed range [0.001, 100.0]')
+3 ('invalid_config', 'C=150.0 outside allowed range [0.001, 100.0]')
+2 ('invalid_config', 'C=200.0 outside allowed range [0.001, 100.0]')
+1 ('invalid_config', 'C=250.0 outside allowed range [0.001, 100.0]')
+3 ('invalid_config', 'C=500.0 outside allowed range [0.001, 100.0]')
+21 ('invalid_config', "class_weight='None' is not in allowed values ['None', 'balanced']")
+4 ('invalid_config', "class_weight='none' is not in allowed values ['None', 'balanced']")
+1 ('invalid_config', "class_weight=1 is not in allowed values ['None', 'balanced']")
+1 ('invalid_config', "class_weight=62 is not in allowed values ['None', 'balanced']")
+17 ('invalid_config', "imputer='mean' is not in allowed values ['constant', 'most_frequent']")
+5 ('invalid_config', "imputer='median' is not in allowed values ['constant', 'most_frequent']")
+1 ('invalid_config', "model_type='svc' is not in allowed values ['gradient_boosting', 'logistic_regression', 'random_forest']")
+7 ('invalid_config', "scaler='robust' is not in allowed values ['minmax', 'none', 'standard']")
+1 ('runtime_error', 'ParserError: while parsing a flow mapping')
+
+===== seal manifest note =====
+SHA256SUMS entries: 1232
+files: 1251
+SHA256SUMS files: 19
+unlisted = own + 18 campaign SHA256SUMS manifests (verified above)
