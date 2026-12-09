@@ -853,3 +853,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **09:55:** D.3b chunk 05 A3/openml_climate PASS: 292/350 worker successes, 58 invalid_config (+4 proposal_precondition_failed pre-execution, no worker run); 658 calls; min 8 successes/campaign; 1.188 h; sealed 5153ea54. Pooled stage failure rate 254/1,789 = 14.20 % (< 18.53 %). Chunk 06 A5/openml_climate running since 06:14Z. Step5 option (ii) + p0 fix delivered (37e8a792; full suite identical IDs vs full-history base) → final recheck 6 routed.
 
 **10:40:** Step5 recheck 6: one MAJOR left (p14: derived-contrast gate must count actual-keep differences, not net-utility differences); one-function fix carded. Then the final recheck.
+
+**10:55:** D.3b chunk 06 A5/openml_climate PASS: 297/358 successes, 60 invalid_config + 1 admitted ParserError (mis-tagged), 0 non-admitted; 566 calls; 1.088 h; sealed f83b111f. Pooled 315/2,147 = 14.67 % (< 18.53 %). A5 prior_unavailable 0/1,228 fresh forecasts (0 %); no SidecarLost/digest mismatch. Chunk 07 A3/openml_credit_approval running since 07:21Z. Step5 p14 fix (7d77b4de) → recheck 7 routed.
