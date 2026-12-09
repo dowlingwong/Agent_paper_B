@@ -57,3 +57,14 @@ so a fully suppressed comparison is recoverable from the other two (probe p9). C
    lies in the span of the published values (excluding only the disclosed per-task cross-comparison residual); refuse to publish otherwise.
    If that is impractical, publish decision values only at pooled level per scope with no task/direction breakdown and say so in §6.
 Also qualify the §6 lead sentence and cite a full suite at the final tip. Then recheck 4.
+
+## Recheck 4 (9 Dec 08:40; `review-20261209-step5-recheck4-claude` @ d3dfffbf: CHANGES REQUIRED (narrow) @ 669e3ec8)
+p9 and earlier probes closed; **new p11:** agree rows contribute structural zeros, so a published ≥5-row decision cell can depend on 1–4
+rows and counts identify them (5 exact single-row gains recovered). Coordinator decision: **option (b), minimal decision publication**:
+1. public summary publishes per comparison only the counts and the pooled `net_utility` with its interval;
+2. only when ≥ 5 rows have exactly one arm keeping, both in that comparison and in the derived contrast within the scope; otherwise hide
+   decisions for the whole scope;
+3. move decision task cells, decision equal-task value, direction value fields and `candidate_gain` to the private score only;
+4. keep RPS publication as is; add p11 (and keep p9) as tests;
+5. drop the linear-span claim from the docstring and §6; qualify the §6 lead sentence to what (b) actually guarantees.
+Then a final recheck; the reviewed SHA is the paid-run PYTHONPATH.
