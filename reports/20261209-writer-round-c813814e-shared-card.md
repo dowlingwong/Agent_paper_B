@@ -1,0 +1,48 @@
+# Writer round — D.3b chunk 09 admission
+
+for: coordinator
+
+- **Round and next action.** `writer-round-20261209-c813814e`, research main `c153e904c4af51d62a321a460ac2c1302f5a99ba`, coordinator queue `c813814ebee9f36e0b73dfd57673fdb8776f1e1c`, Writer report parent `bab83627e8ebcd62ba96cf19d93f223f12f62fd3`. The queue still has 20 Writer cards, all accounted for in the delivery history. No card or handoff is runnable. This round records zero new task deliveries, STOPs or job submissions. The next round checks the existing D.3b driver, the author's admission decision, and any Writer dispatch. [Queue][queue] · [Previous round](20261209-writer-round-6e85443f-chunk08-seal.md)
+- **Question, method, result and claim.** Does adding noise-aware decisions to duplicate and no-op filtering improve audited gain at the same compute caps? D.3a compared paired campaigns on 126 instances across seven tasks, with up to 20 worker runs and 80 manager calls per campaign. The outcome was the final configuration's gain over its start on ten fresh seeds. A2 minus A0R was −0.033 task-noise units (unadjusted 95% t interval [−0.167, +0.101]). Holm rejected zero of eight contrasts. The benefit of adding noise-aware decisions remains uncertain at these caps. D.3b asks whether learned forecasts improve this outcome relative to A2 and awaits the terminal audit and paired analysis. [Released analysis][analysis] · [Signed D.3b note][note]
+- **Builds and tests.** Both README `latexmk` builds of [paper_B_manuscript][manuscript] branch `main`, exact research pin `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`, exited 0. The gate non-pass preview is **47 pages** and the gate-pass preview is **45 pages**. Each final log has three overfull boxes (maximum 16.61 pt) and zero LaTeX, package or class warning lines. `FinalPaper` reached the unset gate-outcome guard (exit 12). The 40 lines containing `\TBD` in `generated/numbers.tex` include the explanatory comment and placeholders for the offline gate, C1, D.3b, conditional A6, D.3c and reference results. Report whitespace and the signed note → deployment → roster hash chain passed. This checkpoint has no code diff. [Build instructions][build] · [Bound deployment][deployment]
+- **Deliveries and verdicts.** `writer/20261206-02` awaits coordinator tier-D disposition on manuscript branch `writer-20261206-02-t1-release-done` at `32cea0b559e257cb25e3a50941c364d2e7eea974` (both drafts passed at 46/44 pages at delivery). Its claim-sheet change is published at `55a6bf0e548d6c1d5127344e000d58b2e06ba6dd`. The `writer/20261207-01` forecast table passed tier D and is published in the current pin. The `writer/20261208-01` PR recheck was delivered at `8b7d9dd27993eef1357c0f2150868c54d11f852c`. Both PR branches still match the reviewed tips. Plans `095c9cf10a5924c81e13e81f4042ec8007d69663` was **ACCEPTED WITH MINORS** and manuscript `6fca5ee54031f90608b3db8a058df7db15f97796` was **ACCEPTED**. Coordinator disposition and plan wording follow-up are pending. This round is an operational checkpoint and carries the recorded verdicts. [T1 delivery](20261206-02-t1-release-done.md) · [Forecast publication](20261207-published-forecast-f8c632f6.md) · [PR recheck](20261208-01-author-pr-recheck.md)
+- **Admission decision.** The signed D.3b launch requires an empty card at each chunk's admission. The coordinator has asked the author whether to allow admission on a shared RTX 6000 Ada with at least 34 GiB free. The proposal awaits a decision. Compute report 141 repeats the tag 07 node in its tag 09 next-action line. The deployment-bound roster gives tag 09 as `A3/openml_ionosphere`, seeds 6201–6218. Reconcile the next start or seal against that roster and the existing driver record. [Author decision queue][author] · [Signed PLAN][plan] · [Roster][roster] · [Compute 141][compute]
+
+| Lane | State and next check |
+| --- | --- |
+| D.3b production, `compute/20261208-01` | `d3b-prod-20261208-a`, attempt 04, tmux and journal key `d3b-prod-20261208-a-a04`, driver PID `1278561`. Compute saw the driver waiting for pinned Ada card 0 at 11:51:25 UTC. All eight cards were occupied at that check. The same driver polls every 60 s. Chunk 08 had 18/18 campaigns complete and 288/360 successful worker runs. Eight of fourteen chunks are sealed. Pooled worker failures are 463/2,867 (16.149%) against the 18.53% STOP threshold. Compute checks tag 09 admission or continued wait under the existing ID. [Compute 141][compute] · [Queue][queue] |
+| D.3b terminal audit, G7 and frozen analysis | Audit checkout `052aa576a3ae9c1a1eb998234eacf38978d0ad80` was independently **ACCEPTED** and is staged on deepthought. Prep tmux `d3b-audit-checkout-20261208a` (PID `2754082`) ended. Compute needs all 14 admissible seals, the reviewed §10 stage-admission receipt and the handoff checks before audit. Writer needs the published paired analysis and a result card. [Published audit review][audit] · [Local checkpoint][local] |
+| Offline gate and C1 | A3 and the full A5 family are frozen. A4 draft `3d5822c66a83a353b69fe7df4066f78af74cc386` awaits independent tier-E review. The one authorized gate read follows signed test/evaluation release and applicable post-freeze checks. The release needs the A4 supplementary freeze or recorded permanent omission. The label-free chain-check output is required if unit 5 is bound. [Signed PLAN][plan] · [Local checkpoint][local] |
+| Step5, `compute/20261209-01` | Recheck 7 **ACCEPTED** `7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6`, now on published main. Compute verified the config hash and recorded the author-provided `STEP_API_KEY` absent on deepthought at 11:51 UTC. Zero paid requests. Compute owns the next key and hash check. [Compute 141][compute] |
+| Idle and deferred | Writer and Local have no ready cards. Compute reported zero Paper B HTCondor jobs and deepthought, TASL-2 and TASL-7 idle. Gemma `gemma-context-retry2-20261208c` (PID `2304547`) remains stopped pending post-D.3b disposition. D.3c awaits an approved design, reviewed code-diff support, authorized smoke and a signed stage note. HPO-REF awaits its signed stage launcher. [Compute 141][compute] · [Local checkpoint][local] |
+
+| Record | SHA-256 |
+| --- | --- |
+| Published PLAN | `c5dd8f27608607a27d7fbba4d242cef2abbf574f9853943cb78607cc629c2df8` |
+| Coordinator STATE | `f9b927c9019a2088e1bcafc44d09c33454515249d7732ad8c662b4260e96b2f1` |
+| Coordinator AUTHOR | `0c5d327c71d01bd120268142e62e63e7a7f9e6c523b9cf9c80966f99556f7595` |
+| Compute report 141 | `9927d3a02c090ae455a93277b0288a7c4ca1309d42ef5323074588228f2b4ae8` |
+| Published D.3a analysis | `e421837765390981c22f8750ca9e614a8ad2d0b00ff24a93c315d0cac60162b3` |
+| Signed D.3b note | `3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4` |
+| D.3b deployment | `22e20cc9a646648827da65a1a9728c3709cee3dc6da4bfc89c538333d0c6bc10` |
+| Bound D.3b chunk roster | `a56276f0458553daad9c98020da6c368a56e1c6c2d280f83c0395b62ece8d0b6` |
+| Chunk 08 seal, as verified by Compute | `0a435dfac47f360565549277f95b29b41999d32dc1628b5da36cf97cfcf1c31b` |
+| Published D.3b audit review | `a8912f4b0f487b826121d99042157e7811340d4a2495fe72cca84b78c4bd6922` |
+| Step5 config, as verified by Compute | `f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf` |
+| Gate non-pass preview PDF | `5c6a595f3f84f88ac0154b864b0b62b9928e1ed38ffe634ca3c0aaecd87db9b6` |
+| Gate-pass preview PDF | `36b8a4cfad1efd0aa210bcdc848a1bed5407192f5fa0e7f4d95ef332cfc4f51c` |
+
+**Decided alone.** Fetched research refs into writable Git metadata inside the assigned worktree after shared `FETCH_HEAD` denied writes. Kept the parked pre-migration research edits. Built an archive of the exact manuscript pin inside the assigned manuscript worktree with `TZ=UTC`, `SOURCE_DATE_EPOCH=1796774400` and `FORCE_SOURCE_DATE=1`. Read page counts from the final TeX logs because `pdfinfo` is unavailable. Host observations come from the committed owner reports.
+
+[queue]: https://github.com/dowlingwong/Agent_paper_B/blob/c813814ebee9f36e0b73dfd57673fdb8776f1e1c/STATE.md
+[author]: https://github.com/dowlingwong/Agent_paper_B/blob/c813814ebee9f36e0b73dfd57673fdb8776f1e1c/AUTHOR.md#d3b-admission-on-a-shared-card-9-dec-optional-would-shorten-the-wait
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/c153e904c4af51d62a321a460ac2c1302f5a99ba/docs/r1/PLAN.md#10-open-decisions
+[analysis]: https://github.com/dowlingwong/Agent_paper_B/blob/c153e904c4af51d62a321a460ac2c1302f5a99ba/docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json
+[note]: https://github.com/dowlingwong/Agent_paper_B/blob/c153e904c4af51d62a321a460ac2c1302f5a99ba/docs/r1/authorizations/d3b_20261208.md
+[audit]: https://github.com/dowlingwong/Agent_paper_B/blob/c153e904c4af51d62a321a460ac2c1302f5a99ba/docs/r1/reviews/D3B_TERMINAL_AUDIT_REVIEW_20261208.md
+[roster]: https://github.com/dowlingwong/Agent_paper_B/blob/c153e904c4af51d62a321a460ac2c1302f5a99ba/docs/r1/proposals/d3b_launch_prep_20261208/chunk_roster.20261208.json
+[deployment]: https://github.com/dowlingwong/Agent_paper_B/blob/c153e904c4af51d62a321a460ac2c1302f5a99ba/docs/r1/proposals/d3b_launch_prep_20261208/deployment.20261208.draft.json
+[compute]: https://github.com/dowlingwong/Agent_paper_B/blob/e1724e8464f1244559c4c8e6f488183a76c97eb2/reports/20261209-141-no-runnable-card-card0-wait-step5-key.md
+[local]: https://github.com/dowlingwong/Agent_paper_B/blob/00e6d302bf8fd04b2d6c40ed101d0e66cb07be29/reports/20261209-local-round-compute141.md
+[manuscript]: https://github.com/dowlingwong/paper_B_manuscript/commit/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6
+[build]: https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/README.md#build-a-draft
