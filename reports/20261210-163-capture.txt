@@ -1,0 +1,54 @@
+# Compute 163 — Step5 score capture (20261210b)
+# Generated 2026-12-09T23:45Z by the compute worker.
+
+TASK compute/20261209-01
+BASE origin/main b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+QUEUE origin/coord/coordinator d80eb26bb ("Step5 FREEZE accepted, score carded")
+DELIVERABLE compute-20261210-step5-score @ c19246993549d97f6a5fd87bd7d86e8ae2ca4798
+PRODUCER /work/dwong/step5_score_20261210a/code @ 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6 (full worktree, git status empty)
+INTERPRETER /ceph/dwong/r1_prepare_20261025/venv/bin/python3 (Python 3.13.15)
+
+## Preflight
+D8_CONFIRMATION_OK
+CODE_HASHES_EQUAL True
+freeze sha256 5cdb43dc53fe7fe81ef0cc666f335e41e2f9d7ba79a6b73871a4610e8221f395
+private/public outputs absent before the run
+code-step5-air-outer-20261209-v2 was sparse (r1 only); it had no docs/r1/PLAN.md.
+Attempt a stopped at require_d8_confirmation() before any label read and wrote no JSON.
+A full worktree at the same 7d77b4de was created for attempt b.
+
+## Score run (tmux step5-score-20261210b, pane pid 3884172)
+STEP5_SCORE_START 2026-12-09T23:41:53Z
+SCORE_EXIT=0
+INTERPRETER=/ceph/dwong/r1_prepare_20261025/venv/bin/python3
+Python 3.13.15
+PRIVATE_SHA db41bfa15f74521434f16792676ab47364bd4b2663909b06b7ace47e23a838ab
+PUBLIC_SHA 7411ced84ba2d349f0815c7deadb7beb040011c4382160190c9ce5fd21fbe9c5
+{"pair_denominators": {"full_181": {"reference_kev-4b_vs_train_mean": 181, "step5_vs_kev-4b": 174, "step5_vs_train_mean": 174}, "qwen4_124": {"step5_vs_kev-4b": 119, "step5_vs_qwen4": 119, "step5_vs_train_mean": 119}}, "private_sha256": "db41bfa15f74521434f16792676ab47364bd4b2663909b06b7ace47e23a838ab", "public_sha256": "7411ced84ba2d349f0815c7deadb7beb040011c4382160190c9ce5fd21fbe9c5", "qwen4_roster_rows": 124, "reference_check": {"abs_diff": 3.952249859081984e-07, "contrast": "kev-4b minus train_mean", "expected_pooled_rps": 0.002732, "observed_pooled_rps": 0.002731604775014092, "ok": true}, "scored": true, "step5_valid": 174}
+STEP5_SCORE_DONE 2026-12-09T23:41:57Z
+(no stderr)
+
+## Post-run remote state
+-rw-r--r-- 1 dwong cms 470412 Dec 10 00:41 /work/dwong/step5_20261209/step5-score-private-20261210b.json
+-rw-r--r-- 1 dwong cms  39334 Dec 10 00:41 /work/dwong/step5_20261209/step5-score-public-20261210b.json
+sha256 public 7411ced84ba2d349f0815c7deadb7beb040011c4382160190c9ce5fd21fbe9c5
+sha256 private db41bfa15f74521434f16792676ab47364bd4b2663909b06b7ace47e23a838ab
+Freeze targets_read=false; test_or_evaluation_rows_read=0 in the public summary.
+
+## Attempt a failure (disclosed; no label read)
+Traceback (last line):
+RuntimeError: STOP: R1-BX-D8-CONFIRM or gate code absent
+  at r1/c3/analysis_guard.py:161 in require_d8_confirmation()
+  called from r1/c3/release.py:827 open_partition()
+  called from r1/c3/arms_freeze.py:199 load_traindev()
+  called from step5_dev_blind.py:1512 score()
+No output JSON was written; no target/label file was opened.
+
+## Idle / running elsewhere (read-only, 2026-12-09T23:43Z)
+deepthought tmux: no sessions. TASL-7 tmux: no sessions. TASL-2 (tasl2): no sessions.
+Ada tmux: pre-existing perm and perm2 sessions only; no Paper B session. Not touched.
+HTCondor: 760336.0 dwong 12/10 00:36 R run.sh
+  Cmd=/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r29/run.sh
+  This is Paper A route-smoke work, not Paper B; not submitted or touched by this round.
+portal_zhixu: DNS did not resolve from the Mac at this hour; TASL-2 was checked read-only via the tasl2 alias.
+Paper B: D.3b production, audit and finish are complete; no Paper B HTCondor/tmux job is running.
