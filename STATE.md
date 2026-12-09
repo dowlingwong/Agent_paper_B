@@ -861,3 +861,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **11:30:** D.3b chunk 07 A3/openml_credit_approval PASS (284/360; 76 admitted failures; pooled 15.60 %). Attempt 03 stopped at chunk 08 admission (card 5 busy with another user's process; 7/8 Ada cards foreign-occupied) → §3.1 host admission failure; chunks 01–07 sealed and valid. Carded attempt-04 prep: pass D3B_PRIOR_ROOT, expected-seal allowlist for chunks 01–07, wait-for-empty-card admission, ledger; review then launch from tag 08. Step5 key still absent.
 
 **11:50:** merged the Step5 code chain + reviews → main (suite base vs merge same failure IDs; 7d77b4de ancestor of main). Paid run still gated on STEP_API_KEY.
+
+**12:00:** D.3b attempt-04 prep delivered (ce34109d) → Claude review routed. All 8 Ada cards foreign-occupied at 08:50Z (capacity wait; never touch others' processes). Step5 key still absent.
