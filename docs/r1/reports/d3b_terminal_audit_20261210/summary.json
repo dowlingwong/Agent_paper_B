@@ -1,0 +1,55 @@
+{
+  "schema": "r1_d3b_audit_seal/v1",
+  "task": "compute/20261208-01",
+  "run_id": "d3b-prod-20261208-a",
+  "paper_commit": "ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3",
+  "audit_code": "eb85fff43947efcdb124ac4a19e2b30a8b761ec7",
+  "published_main": "b6a7e4613e9262f294cac0a39e0d490e1f6ab520",
+  "note_sha256": "3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4",
+  "admission_sha256": "7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30",
+  "verdict": "PASS",
+  "audit_exit": 0,
+  "campaigns": 252,
+  "groups": 2,
+  "group_campaign_counts": {
+    "A3": 126,
+    "A5": 126
+  },
+  "stop_present": false,
+  "capacity_present": false,
+  "audit_seal_sha256": "d99f0ceebf1cb5286bfdc39220bf112ad5c3ae36359f75a90f3df4a62fb5d780",
+  "seal_entries": 6298,
+  "seal_ok": 6298,
+  "seal_failed": 0,
+  "files_covered": 6299,
+  "complete_json_sha256": "a934a004cf456e30d0d490a0702c7ab18cdfeed6add8cdd17d5ebd7d8443b997",
+  "preflight_json_sha256": "efc52ecd06107e1500ea72e159a95e405f3a1d791347443ec01385e11091d4ca",
+  "stage_seal_sha256": "2d86db53f869d9479d31f04563b5b3bf0d342a226ec583a78080235344cdd04d",
+  "start_utc": "2026-12-09T21:39:17Z",
+  "last_cotenancy_utc": "2026-12-09T22:14:07Z",
+  "elapsed_seconds": 2112,
+  "attempt_a": {
+    "verdict": "STOP",
+    "reason": "worker interpreter, versions, or package list mismatch; before PREFLIGHT and any campaign",
+    "stop_sha256": "579bea6d7638f71cb48f1a24ca78eac945722a7f1d7490b59d3948a0f62f43a1",
+    "sums_sha256": "aa46977ecec8a9be7102b1706e082f38daca509e1d3d757328783343c1716e24",
+    "held": 0
+  },
+  "cotenancy": {
+    "samples": 415,
+    "during_samples": 414,
+    "min_free_for_others": 32.2,
+    "max_our_workers": 16,
+    "samples_below_10_free": 0,
+    "any_not_ok": false
+  },
+  "record_hashes": {
+    "Y_final": "0df845691dc73fe5b59a8a5318e1f156717a4aa34a09cc21eb6a00776e2bdd18",
+    "Y_keep": "561b4556e443ef6cb38412b5bf82663e84283cebb4cda8ad7cf24a9600f45ef7",
+    "Y_w": "177cf95bafde3af286befce59d9d13be3969de5a77d3e6397120364bf821df31",
+    "g7_rows": "51c7d7da89578eabd1337cfc64a902fc04f629b9e099925168171d08f5356866",
+    "cache": "74adc47696170ac273b72a0fa4edf35538182b6ed8512d780a023ee560db5084"
+  },
+  "review": "pending",
+  "next": "independent audit-seal review; then C6 steps 10-14 (FINAL_OUT, m3, finish, m4, m5)"
+}
