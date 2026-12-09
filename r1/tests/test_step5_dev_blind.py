@@ -767,6 +767,19 @@ def test_public_decision_block_publishes_at_five_xor_keeps():
     assert public["decisions"]["support"]["xor_actual_keep_rows"] == 5
 
 
+def test_public_summary_p11_zero_support_task_cells_are_not_published():
+    """p11: agree rows contribute structural zeros, so no task/direction cell may publish."""
+    private = _comparison(xor_rows=5, offset=0.0)
+    public = step5._public_comparison(private)
+    decisions = public["decisions"]
+    assert decisions["pooled"]["suppressed"] is False
+    assert decisions["support"]["xor_actual_keep_rows"] == 5
+    encoded = json.dumps(decisions, sort_keys=True)
+    for forbidden in ("by_task", "totals_by_direction", "equal_task", "case_sensitivity",
+                      "candidate_gain", "retained_gain", "net_runs"):
+        assert forbidden not in encoded
+
+
 def test_public_summary_option_ii_publishes_only_the_two_full_roster_comparisons():
     public = _full_181()
     for name in _ALLOWED_DECISIONS:
@@ -801,6 +814,15 @@ def test_public_summary_option_ii_qwen4_decisions_are_all_private():
         assert set(decisions) <= {"counts", "run_table", "keep_table_given_both_run", "pooled"}
         assert "support" not in decisions
         assert "by_task" not in decisions
+
+
+def test_public_summary_p9_triangle_needs_the_private_reference():
+    """p9: U(step5,mean) = U(step5,kev) + U(kev,mean); the reference side stays private."""
+    public = _full_181()
+    published = {name for name, comparison in public.items()
+                 if comparison["decisions"]["pooled"]["suppressed"] is False}
+    assert published == set(_ALLOWED_DECISIONS)
+    assert public["reference_kev-4b_vs_train_mean"]["decisions"]["pooled"]["suppressed"] is True
 
 
 def test_public_summary_p12_reference_remainder_is_not_published():
