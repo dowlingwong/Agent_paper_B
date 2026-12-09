@@ -1,0 +1,82 @@
+{
+  "chunks": {
+    "A3__digits_mlp__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "fc41de337567998f44463985243ea2d551666067f42eaa9f2db387152f8647b7",
+      "worker_failures": 0
+    },
+    "A3__openml_breast_w__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "18fd9a7835c0e64f8d4223aa85840efc0e6284414029d2f89ea63757feeac146",
+      "worker_failures": 100
+    },
+    "A3__openml_climate__r0": {
+      "charged_runs": 350,
+      "seal_sha256": "5153ea54ef50a058b0e5bd8928947afa7f7042bd913a859f1664a5ac38eabe26",
+      "worker_failures": 58
+    },
+    "A3__openml_credit_approval__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "febd39fb0258dbb1173d3f7bf74722c83936c7b57ecd9e5c2bfc1ed4e2ec5e20",
+      "worker_failures": 76
+    },
+    "A3__openml_ionosphere__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "19d2fb6d910176e1597dedbb77ad97794c795daa17d985110cedc3d88e0e0791",
+      "worker_failures": 56
+    },
+    "A3__openml_sonar__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "28c22029818fb0462b103d5ac8447f8ff6dea80c24125ff6f828c6c4b7e87c52",
+      "worker_failures": 50
+    },
+    "A3__tabular_mlp__r0": {
+      "charged_runs": 354,
+      "seal_sha256": "7ed2af8f2b49ef75a33b9cf4320c91e45bc41a426af5d5260e5b83ac501dfe44",
+      "worker_failures": 0
+    },
+    "A5__digits_mlp__r0": {
+      "charged_runs": 359,
+      "seal_sha256": "f076798757c13e172d995f4f6b73d26b936b990f223c3b27b36b27d9299c429d",
+      "worker_failures": 0
+    },
+    "A5__openml_breast_w__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "5addb46cf5f9857cd51e89c3bbfd87b1bcf88b9f56e41bdb2c201e06ee82e519",
+      "worker_failures": 96
+    },
+    "A5__openml_climate__r0": {
+      "charged_runs": 358,
+      "seal_sha256": "f83b111f7080b5e874d361eb8b15aefbc1bf03be82ddb61ce811140aae2d0c41",
+      "worker_failures": 61
+    },
+    "A5__openml_credit_approval__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "0a435dfac47f360565549277f95b29b41999d32dc1628b5da36cf97cfcf1c31b",
+      "worker_failures": 72
+    },
+    "A5__openml_ionosphere__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "dc2f57069ea02817b8eeb512b15a429cef670a89574a178dd8400fc709dd7a98",
+      "worker_failures": 47
+    },
+    "A5__openml_sonar__r0": {
+      "charged_runs": 360,
+      "seal_sha256": "8ee5b913caf177e5191ef4380bb0712957b05663177642be47db69f73446016b",
+      "worker_failures": 57
+    },
+    "A5__tabular_mlp__r0": {
+      "charged_runs": 351,
+      "seal_sha256": "dc3ea465fc23b6af0f50f0164319f05585d8314e8a77aef0e4608f92e37b1369",
+      "worker_failures": 0
+    }
+  },
+  "completion_receipt_sha256": "922f5ae785438c0cfc69bb59c6379222ada5d8be197fa05d76b89dec5b521479",
+  "driver_exit": 0,
+  "manifest_sha256": "e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f",
+  "note_sha256": "3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4",
+  "paper_commit": "ee80538c2ce5d21ee5118b7f9a5a3c0a1a9d14d3",
+  "run_id": "d3b-prod-20261208-a",
+  "schema": "r1_d3b_audit_admission/v1",
+  "section_10_verdict": "PASS"
+}
