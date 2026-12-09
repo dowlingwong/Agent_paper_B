@@ -146,3 +146,24 @@ into the run shell only (never displayed), outputs under `/work/dwong/step5_2026
 (requests, tokens, cost, served model, any refusals/retries) and STOP** for the independent FREEZE.json acceptance. `score` (label read)
 only after the coordinator posts that acceptance. On any cap hit, model-ID mismatch, redirect or transport refusal: stop and report; no
 manual retry outside the code. Do not run Step5 on a D.3b host/GPU path that would compete with the D.3b `finish` (Step5 is API-only).
+
+## FREEZE.json ACCEPTED (coordinator posts, 10 Dec) — run `score` once
+Review `review-20261210-step5-freeze-claude` @ d4c38f27: ACCEPTED WITH CONDITIONS @ 3447f499; accepted FREEZE sha256
+**`5cdb43dc53fe7fe81ef0cc666f335e41e2f9d7ba79a6b73871a4610e8221f395`**. Run exactly once, from the clean 7d77b4de checkout (status empty,
+HEAD 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6), output paths must not exist yet:
+```
+export PYTHONPATH=<clean 7d77b4de checkout>
+/ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.train.step5_dev_blind score \
+  --roster /ceph/dwong/qwen4_20261206/roster-decision-20261207 \
+  --run-dir /work/dwong/step5_20261209/run-infer-20261210a \
+  --freeze-sha256 5cdb43dc53fe7fe81ef0cc666f335e41e2f9d7ba79a6b73871a4610e8221f395 \
+  --release-root /work/dwong/s2_release_20261122/release_sweep2_traindev_v2 \
+  --qwen4 /ceph/dwong/qwen4_20261206/preds/pred-qwen4-dev.jsonl \
+  --kev4b /ceph/dwong/qwen4_20261206/scoring-inputs/pred-kev-4b-dev.jsonl \
+  --out /work/dwong/step5_20261209/step5-score-private-20261210a.json \
+  --public-out /work/dwong/step5_20261209/step5-score-public-20261210a.json
+```
+(If that interpreter is not the one `infer` used, use the same interpreter as `infer` and record it.) Commit ONLY the public JSON + the
+printed `scored` line + `reference_check.ok` on a new branch; the private score stays on the data host. C2: state in the readout whether
+`completion_tokens` includes reasoning tokens, or "unknown through the relay". Protocol §5: after scores are visible, no prompt/model/
+decoding/roster/prediction change and no row re-run. No interpretation in the report.
