@@ -195,3 +195,12 @@ Attempt 04 is launched and waiting for an empty RTX 6000 Ada: since ~08:50Z all 
 design change). Remaining: 7 of 14 chunks (~7–8 h once a card is free).
 - Option (no reply needed): keep waiting; the launcher re-checks every 60 s.
 - Optional, author only: ask the Ada card owner to free one card for Paper B (an outward contact the coordinator does not make).
+
+### D.3b admission on a shared card (9 Dec; optional, would shorten the wait)
+D.3b has 8/14 chunks sealed; chunk 09 waits because the signed launch prose (R1-D3B-LAUNCH, "8 December 2026 (d)") requires a card that is
+**empty** at each chunk's admission, and all 8 Ada cards are occupied (card 0: another user's job, 3.3 GiB of 49 GiB). R1-CARD-SHARE (1)
+already lets a job share a card with enough free memory when no empty card exists; D.3b needs ≈ 31 GiB (proposer 21.7 + sidecar 9.4);
+chunk 08 already ran shared mid-chunk without any timeout/OOM. Under sharing, a budget hit or OOM with a co-tenant is an infrastructure loss
+(whole-chunk re-attempt, nothing counted), and wall time is descriptive only.
+- Proposed reply (NOT yet given by the author): `D.3b 准入：按 R1-CARD-SHARE，没有空卡时允许在空闲显存 ≥ 34 GiB 的 RTX 6000 Ada 上与他人共用开跑，记录同卡进程；预算超时或 OOM 按 §3.1 整块重跑`
+- Alternative — Proposed reply (NOT yet given by the author): `D.3b 准入：继续等空卡`
