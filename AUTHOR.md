@@ -204,3 +204,4 @@ chunk 08 already ran shared mid-chunk without any timeout/OOM. Under sharing, a 
 (whole-chunk re-attempt, nothing counted), and wall time is descriptive only.
 - Proposed reply (NOT yet given by the author): `D.3b 准入：按 R1-CARD-SHARE，没有空卡时允许在空闲显存 ≥ 34 GiB 的 RTX 6000 Ada 上与他人共用开跑，记录同卡进程；预算超时或 OOM 按 §3.1 整块重跑`
 - Alternative — Proposed reply (NOT yet given by the author): `D.3b 准入：继续等空卡`
+- **Closed 9 Dec 15:20** — author: "可共用空闲显存, 你把必须用空卡那条删掉" → R1-D3B-SHARED-ADMISSION (supersedes the empty-at-admission prose; PLAN is additions-only so the old text stays as history), main 8349f87e.
