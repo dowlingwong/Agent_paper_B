@@ -146,8 +146,9 @@ re-check is required before posting the digest. **No `stage` until that decision
   /data1/zli538/paperb_d3b_admission_20261209/checks-20261210/captures/admission-review-checks.txt)`.
   No HTCondor job was submitted. **Do not resubmit or duplicate** this read-only check;
   the outputs are committed on the deliverable branch.
-- **Running elsewhere:** one foreign process on Ada card 6 (count/MiB only, untouched);
-  no Paper B HTCondor job.
+- **Running elsewhere:** other users' processes occupy several Ada cards (cards 0, 1, 2,
+  4, 5, 6 and 7 showed used memory at the check); none is ours and none was touched. No
+  Paper B HTCondor job.
 - **Idle:** deepthought (Step5 blocked; no audit job), TASL-2, TASL-7.
 - **Blocked:** the terminal audit on the coordinator's admission digest and `stage` GO;
   Step5 on the key mode/export and the author's billing check.

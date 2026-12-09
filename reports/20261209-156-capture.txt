@@ -61,6 +61,7 @@ Journal
   kind tmux, remote_id tmux:d3b-admission-checks-20261210 (session
   finished; output .../checks-20261210/captures/admission-review-checks.txt)
 - no HTCondor submission, no duplicate check session
+- Ada occupancy: cards 0,1,2,4,5,6,7 show other users' memory; no Paper B process
 
 Decision needed
 - K2 exact output form vs the review's expected `Class:`/traceback form;
