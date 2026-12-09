@@ -863,3 +863,5 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **11:50:** merged the Step5 code chain + reviews → main (suite base vs merge same failure IDs; 7d77b4de ancestor of main). Paid run still gated on STEP_API_KEY.
 
 **12:00:** D.3b attempt-04 prep delivered (ce34109d) → Claude review routed. All 8 Ada cards foreign-occupied at 08:50Z (capacity wait; never touch others' processes). Step5 key still absent.
+
+**12:30:** attempt-04 prep ACCEPTED WITH CONDITIONS (prior root/held through env -i; exact attempt-03 seal allowlist closes W1 and rejects void a02; any-empty-card launch + wait; held start corrected to 7.368906 h). Coordinator applied D2 (no tag-08 ledger, pre-admission convention). Compute cleared to launch attempt 04 at tag 08 after D1–D3.
