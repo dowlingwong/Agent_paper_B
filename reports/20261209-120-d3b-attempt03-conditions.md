@@ -11,6 +11,9 @@ report parent `origin/coord/compute`
 `adc1e1441f8a751f49642e109cfd1a4e738f6a1b`.
 **Next action (Compute).** C2–C5 are closed by the coordinator (ACCEPTED @
 `06b350e8`). **C1 remains the only gate. Attempt 03 is not launched.**
+**Historical takeover.** `compute/20261126-00`'s conditional does not fire: kit
+c1 is closed (`166db0eb`) and expansion G.1b's note, launch and four-node
+determinism PASS are merged (`cbc86fc5`); no kit-c1 or G.1b action is open.
 
 ## Result (six lines)
 
