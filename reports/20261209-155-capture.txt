@@ -1,0 +1,110 @@
+Compute 20261209-155 capture
+============================
+
+Round base
+- origin/main: b6a7e4613e9262f294cac0a39e0d490e1f6ab520
+- origin/coord/coordinator: e52116873832b6b4e17a6119001ff0a74fa04a7c
+- origin/coord/compute parent: 0a96a5696dd4c40e2f9075950b41f952648b0c37
+- deliverable branch: compute-20261209-d3b-admission-b @ 877fa9a2cb97cb918a03fd53639642fa1e261dbf
+
+D.3b attempt-05 completion (Ada ucrtasl, 2026-12-09)
+- root: /data1/zli538/paperb_d3b_prod_20261208/run-20261208a-attempt-05
+- supervisor pid 2612872; gone after run_done
+- chunk 14: tag 14 A5 tabular_mlp, 2026-12-09T19:15:04Z -> 2026-12-09T20:45:55Z, rc 0
+- chunk 14 status: {"tag":"14","arm":"A5","node":"tabular_mlp","card":6,
+  "gpu_uuid":"GPU-3b36edea-1a09-a37e-aa42-8277c7319e77","rc":0,
+  "held_device_hours":1.514187,"wall_seconds":5451.072,
+  "chunk_start_utc":"2026-12-09T19:15:04Z","chunk_end_utc":"2026-12-09T20:45:55Z"}
+- chunk 14 seal: dc3ea465fc23b6af0f50f0164319f05585d8314e8a77aef0e4608f92e37b1369 (1059 entries)
+- chunk 14 summary: 18 campaigns, worker_runs 351, llm_calls 535,
+  ended_on {worker_runs: 17, llm_call_cap: 1}; cap campaign tabular_mlp__s6201 (11 runs, 80 calls)
+- DONE: DONE
+- RUN_ID: d3b-prod-20261208-a
+- driver tail: run_done run_id=d3b-prod-20261208-a chunks=14 held_device_hours_total=16.340926
+- STOP.json: absent
+- usage.json: {"run_id":"d3b-prod-20261208-a","chunks_done":14,
+  "held_device_hours_total":16.340926,"utc":"2026-12-09T20:45:55Z"}
+- card 6 after seal: foreign process 274028, 3150 MiB only; no a05 process
+
+Cumulative completion accounting
+- charged=5012 successes=4339 failures=673 rate=0.1342777334397446
+- invalid_config=667 admitted_runtime_errors=6 other_worker_failures=0
+- proposal_precondition_failed=83 (outside denominator)
+- control-plane skips=1516
+- campaigns: 246 worker_runs, 6 llm_call_cap, 0 no_fundable_candidate (252)
+- LLM calls=6611 completion_tokens=917420 parse_failures=0 reasoning_calls=0
+- A5 forecasts=2675 fallback=0 share=0.0
+- GPU models: ["NVIDIA RTX 6000 Ada Generation"]
+- chunk campaign_manifest_sha256: 678e4e60c1cea950937351436cf8edd4a5fd51d875ae4d6971e5b495a62cf996
+  (canonical per-chunk manifest hash; signed campaign-manifest file is e3a6db2b...)
+- shared card: 01-06 empty; 07 end 1/2804; 08 end 1/3256; 09 end 1/3054;
+  10-13 start/end 1/3054-3150; 14 start 1/3054 end 1/3150
+- held 16.340926 h of 45 h reporting threshold (28.659074 h below)
+- retries: a03 tags 01-07, a04 tag 08, a05 tags 09-14; pre-admission refusals counted 0
+
+Hashes
+- completion script: b0ab7db2ed51c0ea95a52a9a42ca609d90d33bbac495a60a3c20d8fa536be646
+- COMPLETION.json: 922f5ae785438c0cfc69bb59c6379222ada5d8be197fa05d76b89dec5b521479
+- chunk_roots.json final: 6eefc3f5515215e77bfdb2b020c0227c526ab70f85cd740de374dcfe58809381
+- ADMISSION.json: 7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30
+- builder receipt file: 3dbc23094b1f9180a0c5b3fcfbf80479a8396bb51cc189a130e41eb050352b91
+- expected-seals allowlist: a065e22f494d9498c4dfde7724a1528d551785193700066d16f1fb6593fa5b3c
+- signed note: 3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4
+- signed campaign manifest file: e3a6db2be40f53c7af4fe79ca5a38a59f76e35464e8def95507d4b56672c779f
+- audit commit: eb85fff43947efcdb124ac4a19e2b30a8b761ec7
+
+Exact commands
+- completion: python3 classify.py --production-root /data1/zli538/paperb_d3b_prod_20261208 \
+    --expected-seals /data1/zli538/paperb_d3b_attempt05_prep_20261209/scripts/expected_seals.json \
+    --out-dir /data1/zli538/paperb_d3b_admission_20261209/completion-20261209T2050Z
+- builder: cd /data1/zli538/paperb_d3b_admission_20261209/code-builder-2fd7bb2b
+    unset PYTHONPATH; export PYTHONDONTWRITEBYTECODE=1
+    python3 -B -m r1.c3.d3.d3b_admission_receipt \
+      --production-root /data1/zli538/paperb_d3b_prod_20261208 \
+      --expected-seals /data1/zli538/paperb_d3b_attempt05_prep_20261209/scripts/expected_seals.json \
+      --completion .../COMPLETION.json --completion-sha256 922f5ae7... \
+      --out .../admission-20261209T2052Z/ADMISSION.json
+- builder stdout: 7328707765272348bdba725c4db4755720a216d0fdd946215404b3203389bc30  ADMISSION.json
+- builder stderr: empty; rc 0
+
+Disclosures (all counted as invalid_config)
+- tag 03 openml_breast_w__s6202-trial-012 yaml.parser.ParserError truncated_mapping_value
+- tag 06 openml_climate__s6210-trial-020 yaml.parser.ParserError truncated_mapping_value
+- tag 07 openml_credit_approval__s6202-trial-011 yaml.parser.ParserError truncated_mapping_value
+- tag 08 openml_credit_approval__s6202-trial-011 yaml.parser.ParserError truncated_mapping_value
+- tag 10 openml_ionosphere__s6206-trial-018 yaml.parser.ParserError truncated_mapping_value
+- tag 12 openml_sonar__s6201-trial-020 yaml.parser.ParserError truncated_mapping_value
+
+Seal verification
+- 14/14 original chunk roots: sha256sum --check --strict SHA256SUMS rc 0 inside the projection
+- completion capture seal_check field: "sha256sum -c --strict PASS" for every chunk
+- per-tag logs for tags 01-13 also kept at
+  /data1/zli538/paperb_d3b_admission_20261209/seals/tagNN.txt
+
+Tests
+- projection script py_compile: OK
+- builder focused tests: 13 passed, 1 failed only for missing AR_HARNESS_ROOT on Ada
+  (r1/harness.py); builder execution itself rc 0
+- projection 13-chunk dry run reproduced 673/4661 through tag 13, matching reports 150/154
+
+Audit prep state
+- deepthought checkout B: /work/dwong/d3b_audit_20261209b/code, detached eb85fff4, clean
+- authority gate PASS in report 154; no stage invoked
+- Ada stage clone attempt: /data1/zli538/paperb_d3b_stage_20261209 (pid 1106388, incomplete)
+- /ceph/dwong still EDQUOT (report 154); audit uses /work/dwong
+
+Step5 state (deepthought)
+- key: /home/dwong/STEP_API_KEY mode 644 owner dwong size 36; not loaded
+- login shell STEP_API_KEY present: False; non-login: False
+- clean checkout: /ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2
+  HEAD 7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6, status empty
+- relay config: /ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json
+  sha256 c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+- output dir: /work/dwong/step5_20261209 writable; 58 GiB free on /work/dwong
+- paid requests: 0; smoke not run; infer not run
+
+Host state
+- Ada: no Paper B process; card 6 has one foreign 3150 MiB co-tenant; no D.3b supervisor
+- deepthought: no Step5 process; no audit job; /ceph/dwong EDQUOT
+- TASL-2, TASL-7: not reached; no Paper B job
+- HTCondor: no Paper B job submitted this round
