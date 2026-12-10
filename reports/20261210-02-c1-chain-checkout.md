@@ -105,9 +105,12 @@ writes no receipt. The later `analyze` run must use this same checkout and the s
   `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
   `stage-20261210g`; campaigns are complete and audits are running with no STOP. No duplicate chain check has been
   submitted.
-- **Next:** coordinator re-review `c969939d` is **ACCEPTED WITH CONDITIONS** and Compute is **cleared** to run the
-  single label-free chain check after the prescribed data-root refresh. Commit `chain_check.json`, `SHA256SUMS`,
-  `run_record.json`, the binding and short run record on a new branch, then route the unit-5 CONFIRM row for hash
+- **Compute result:** report 184, branch `compute-20261210-c1-chain-check-r9` @
+  `f9a7111865a52257a73c0a8bbcd91850c881db39`: **PASS**, exit 0, **576/576 campaigns**, **10,011 proposals**,
+  **963 keeps**, zero failure counters, no label/evaluation reads. `chain_check.json` SHA-256
+  `c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02`; `run_record.json`
+  `f0d059917281e364d8e79784e8d6ffa32311a84e3544d04c1b58fb39d76a29cd`; binding `d17f4d22…`.
+- **Next:** coordinator verifies the receipt/binding/code hashes and brings the unit-5 CONFIRM row for hash
   `b74551a4…`. Units 3/4 remain absent and become omissions unless bound. Partial mode remains submission-assembly-only.
 
 **Decided alone:** used the receipt's release-code bytes for `dataset.py`, retained the already-identical
