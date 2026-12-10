@@ -281,3 +281,12 @@ Q6 A5 sidecar: (a) TASL-2 card beside the worker if the smoke shows it fits, els
 Q7 secondary outcomes: (a) R1-D3-OUTCOMES2 (b)+(d) only (rec.) | (b) plus Y(w) (+26 GPU-h).
 Q8 reporting threshold: 150 GPU-h, replaced by the smoke projection if higher, reported before signature (rec.).
 **Proposed reply (NOT yet given by the author):** "D.3c Q1–Q8 按备忘录建议：Q1(a) Q2(b) Q3=12 Q4(a) Q5(a) Q6(a，不够则 d) Q7(a) Q8=150 GPU 小时（smoke 投影更高则用投影，签字前报告）"
+
+## 10 Dec — HPO-REF completion attempt 2 (Level 2, author)
+Compute 195: the 36-audit completion started once and stopped 1 m 51 s later, before any audit or worker run: an operator error — the
+sparse checkout lacked the D28 noise summary that the audit reads. The sealed 252 campaigns and 216 audits are unchanged (manifest verifies);
+only two STOP receipts were added. The signed completion note says no retry without a new author row.
+Recommended: allow one completion attempt 2 after a reviewed fix — the read-only pre-check exercises the full pre-audit path (incl. the sigma
+table), the attempt-1 receipts are preserved and hash-pinned, the run uses a full (non-sparse) checkout — with the re-issued note published by
+the coordinator after independent review (as for remedy B). Alternative: report HPO-REF on six nodes with tabular_mlp disclosed as missing.
+**Proposed reply (NOT yet given by the author):** "HPO-REF 补审计允许第二次尝试：操作失误（稀疏 checkout 缺文件），审过修复后用完整 checkout 补跑 36 个审计，第一次的 STOP 收据保留并绑定；重发 note 经独立审阅后由协调者发布并推 main"
