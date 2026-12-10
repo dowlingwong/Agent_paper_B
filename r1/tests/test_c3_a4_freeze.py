@@ -6,6 +6,7 @@ synthetic and generated in pytest's temporary directory.
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -227,7 +228,50 @@ def test_supersession_resolves_a_changed_release_pin(paper, monkeypatch):
     assert result["g5_code_pin_supersession_path"] == supersession[0]
 
 
+def _ensure_code_review(p):
+    if not hasattr(p, "a4_code_commit"):
+        dirty = subprocess.check_output(["git", "-C", str(p.root), "status", "--porcelain"],
+                                        stderr=subprocess.DEVNULL).strip()
+        if dirty:
+            p.commit("synthetic A4 review base")
+        code = subprocess.check_output(["git", "-C", str(p.root), "rev-parse", "HEAD"],
+                                       stderr=subprocess.DEVNULL).decode().strip()
+        path = "docs/r1/reviews/A4_CODE_REVIEW_SYNTHETIC.md"
+        binding = {"schema": AF.C.REVIEW_SCHEMA, "verdict": "ACCEPTED", "code_commit": code}
+        p.write(path, "# Synthetic code review\n\n```json\n" + json.dumps(binding, indent=1, sort_keys=True) +
+                "\n```\n\nFINAL VERDICT: ACCEPTED @ synthetic\n")
+        review = p.commit("synthetic A4 code review")
+        p.publish()
+        p.a4_code_commit, p.a4_review_commit = code, review
+    return p.a4_code_commit, p.a4_review_commit
+
+
+def test_code_review_commit_must_follow_code_and_change_only_review_records(paper):
+    code, review = _ensure_code_review(paper)
+    AF.verify_code_review_commits(paper.root, code, review)
+    with pytest.raises(AF.A4FreezeError, match="not distinct"):
+        AF.verify_code_review_commits(paper.root, code, code)
+    paper.write("r1/c3/a4_contract.py", paper.root.joinpath("r1/c3/a4_contract.py").read_text() + "\n# tamper\n")
+    changed = paper.commit("synthetic code change after review")
+    paper.publish()
+    with pytest.raises(AF.A4FreezeError, match="only review records"):
+        AF.verify_code_review_commits(paper.root, code, changed)
+
+
+def test_code_review_commit_must_bind_the_exact_execution_code(paper):
+    code, _ = _ensure_code_review(paper)
+    path = "docs/r1/reviews/A4_CODE_REVIEW_SYNTHETIC.md"
+    binding = {"schema": AF.C.REVIEW_SCHEMA, "verdict": "ACCEPTED", "code_commit": "f" * 40}
+    paper.write(path, "# Synthetic stale code review\n\n```json\n" + json.dumps(binding, indent=1, sort_keys=True) +
+                "\n```\n\nFINAL VERDICT: ACCEPTED @ synthetic\n")
+    stale = paper.commit("synthetic stale A4 code review")
+    paper.publish()
+    with pytest.raises(AF.A4FreezeError, match="exact execution code"):
+        AF.verify_code_review_commits(paper.root, code, stale)
+
+
 def _full_artifacts(p, root, sources, rows_by_source, primary):
+    code, review = _ensure_code_review(p)
     ids = [row["proposal_id"] for source in ("sweep2", "g5") for row in rows_by_source[source]]
     inert, fallback = [ids[0]], [ids[1]]
     a1 = primary["rule_arms"]["A1"]["vectors"]
@@ -338,8 +382,8 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
         receipts[source] = {"path": rel, "sha256": write_json(root / rel, {
             "schema": R.RECEIPT_SCHEMA, "source": source, "tier": tier, "stage": "traindev",
             "split_sha256": p3_split.P3_SPLIT_V2_SHA256, "counts": {"evaluation_rows": 0}})}
-    manifest = {"schema": AF.INPUTS_SCHEMA, "development": False, "code_commit": p.code,
-                "code_review_commit": p.code,
+    manifest = {"schema": AF.INPUTS_SCHEMA, "development": False, "code_commit": code,
+                "code_review_commit": review,
                 "primary_record": {"path": AF.PRIMARY_RECORD_PATH, "sha256": AF.PRIMARY_RECORD_SHA256},
                 "split_file": primary["split_file"],
                 "sweep1_repeat_keys_path": "inputs/sweep1.jsonl",
@@ -376,7 +420,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     raw_pin = {"path": "raw_answers.jsonl", "sha256": sha(raw.read_bytes())}
     calls_pin = {"path": "calls.jsonl", "sha256": sha(calls.read_bytes())}
     prediction = {"schema": AF.PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
-                  "attempt": 1, "prior_infrastructure_stop": False, "code_commit": p.code,
+                  "attempt": 1, "prior_infrastructure_stop": False, "code_commit": code,
                   "inputs_manifest_sha256": manifest_sha, "raw_answers": raw_pin, "calls": calls_pin,
                   "process_id": 111, "server_pid": 1234, "sealed_utc": "2026-12-10T00:01:51Z",
                   "runtime": {"path": "runtime.json", "sha256": sha((root / "runtime.json").read_bytes())},
@@ -398,7 +442,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     preselect = {"choice": "A4", "dev_values": {"A4": 0.125}}
     receipt = {"schema": AF.COMPLETION_SCHEMA, "pass": True, "run_id": "synthetic-a4",
                "attempt": 1, "prior_infrastructure_stop": False,
-               "code_commit": p.code, "inputs_manifest_sha256": manifest_sha,
+               "code_commit": code, "inputs_manifest_sha256": manifest_sha,
                "primary_record_sha256": AF.PRIMARY_RECORD_SHA256,
                "counts": {"n_predictions": len(ids), "n_inert": 1, "n_fallback": 1,
                           "n_model_calls": len(ids) - 1, "n_calls": len(ids) - 1,
@@ -426,13 +470,14 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
 
 
 def _authorization(p, amendment, supersession, manifest_sha, primary, runtime=None, measurement=None):
+    code, review = _ensure_code_review(p)
     path = "docs/r1/authorizations/A4_AUTH_SYNTHETIC.md"
     runtime = runtime or {"model_sha256": AF.C.DECIDED_MODEL_SHA256,
                           "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                           "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64}
     measurement = measurement or {"path": "/measurement/preflight_measurement.json", "sha256": "4" * 64}
     fields = {"approved": "true", "plan_row": AF.AUTH_ROW, "run_id": "synthetic-a4",
-              "code_commit": p.code, "code_review_commit": p.code, "inputs_manifest_sha256": manifest_sha,
+              "code_commit": code, "code_review_commit": review, "inputs_manifest_sha256": manifest_sha,
               "a4_amendment_sha256": amendment[1], "primary_arms_record_sha256": AF.PRIMARY_RECORD_SHA256,
               "n_predictions": "6658", "calibration_target": AF.CALIBRATION_TARGET,
               "model_sha256": runtime["model_sha256"], "server_sha256": runtime["server_sha256"],
@@ -508,7 +553,7 @@ def test_synthetic_development_dry_run_record_check(paper, tmp_path, monkeypatch
     record = AF.assemble_record(amendment_path=amendment[0], authorization_path=authorization[0],
                                 inputs_manifest="inputs_manifest.json", completion_receipt="completion.json",
                                 checkpoint="runtime.json", calibration="calibration.json",
-                                predictions="predictions.json", preselect=preselect_repo, code_commit=paper.code,
+                                predictions="predictions.json", preselect=preselect_repo, code_commit=paper.a4_code_commit,
                                 root=paper.root, artefact_root=root)
     assert AF.check_record(record, root=paper.root, artefact_root=root)["artifacts_verified"] is True
     inert_tamper = json.loads((root / "inputs_manifest.json").read_text())
@@ -516,7 +561,7 @@ def test_synthetic_development_dry_run_record_check(paper, tmp_path, monkeypatch
     inert_tamper["inert_ids_sha256"] = sha(b"")
     with pytest.raises(AF.A4FreezeError, match="inert IDs differ"):
         AF._check_sources(inert_tamper, root, primary, {
-            "root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
+            "root": paper.root, "code_commit": paper.a4_code_commit, "code_review_commit": paper.a4_review_commit,
             "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": AF.C.DECIDED_MODEL_SHA256, "server_sha256": AF.C.DECIDED_SERVER_SHA256,
             "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
             "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB})
@@ -525,14 +570,14 @@ def test_synthetic_development_dry_run_record_check(paper, tmp_path, monkeypatch
     with pytest.raises(AF.A4FreezeError, match="attempt violates"):
         AF._check_completion(json.dumps(attempt_tamper).encode(), record,
                              json.loads((root / "inputs_manifest.json").read_text()), root, {
-                                 "root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
+                                 "root": paper.root, "code_commit": paper.a4_code_commit, "code_review_commit": paper.a4_review_commit,
                                  "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": AF.C.DECIDED_MODEL_SHA256,
                                  "server_sha256": AF.C.DECIDED_SERVER_SHA256, "run_id": "synthetic-a4",
                                  "signed_utc": "2026-12-10T00:01:30Z", "fallback_limit_percent": 1.0,
                                  "fallback_reasons": frozenset(AF.C.FALLBACK_REASONS), "max_attempts": 2}, json.loads((root / "calibration.json").read_text()), set(fallback),
                                  {"choice": "A4", "dev_values": preselect_obj["dev_values"]},
                                  {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]})
-    expected = {"root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
+    expected = {"root": paper.root, "code_commit": paper.a4_code_commit, "code_review_commit": paper.a4_review_commit,
                 "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": AF.C.DECIDED_MODEL_SHA256, "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                 "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
                 "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
@@ -596,12 +641,12 @@ def test_synthetic_development_dry_run_record_check(paper, tmp_path, monkeypatch
     host_path = "docs/r1/reports/a4_synthetic/HOST_CHECK.json"
     checker_sha = sha(paper.root.joinpath(AF.A4_FREEZE_PATH).read_bytes())
     host_sha = write_json(paper.root / host_path, {"schema": AF.HOST_CHECK_SCHEMA, "pass": True,
-                                                   "record_sha256": record_sha, "code_commit": paper.code,
+                                                   "record_sha256": record_sha, "code_commit": paper.a4_code_commit,
                                                    "n_predictions": 6658, "artifacts_verified": True,
                                                    "host_evidence_verified": True, "checker_code_sha256": checker_sha,
                                                    "verification_scope": AF.VERIFICATION_SCOPE})
     paper.commit("synthetic A4 host check")
-    review = _accepted_review(paper, {"record_sha256": record_sha, "code_commit": paper.code,
+    review = _accepted_review(paper, {"record_sha256": record_sha, "code_commit": paper.a4_code_commit,
                                       "checker_code_sha256": checker_sha, "host_check_sha256": host_sha})
     paper.commit("synthetic A4 independent review")
     paper.publish()
@@ -610,7 +655,7 @@ def test_synthetic_development_dry_run_record_check(paper, tmp_path, monkeypatch
     confirm = AF.supplementary_confirm_row_text(record_path=record_path, record_sha256=record_sha,
                                                 host_check_path=host_path, host_check_sha256=host_sha,
                                                 review_path=review[0], review_sha256=review[1],
-                                                implementation_commit=paper.code)
+                                                implementation_commit=paper.a4_code_commit)
     row_text = paper.row("T0", "test", arms_path=AF.PRIMARY_RECORD_PATH, arms=AF.PRIMARY_RECORD_SHA256,
                          tail_amendment=sha(paper.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_bytes()),
                          a4_path=record_path, a4=record_sha, a4_amendment_path=amendment[0],

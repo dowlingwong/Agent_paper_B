@@ -236,6 +236,52 @@ def _git(*args, root=None):
                                    stderr=subprocess.DEVNULL)
 
 
+def verify_code_review_commits(root, code_commit: str, code_review_commit: str, *, head: str | None = None,
+                               before_commit: str | None = None) -> None:
+    """Bind execution code to a later, published review-only commit.
+
+    The independent review is written after the code it accepts.  The review
+    commit must therefore descend from the execution commit and differ from it
+    only by review records under ``docs/r1/reviews/``.  This permits the normal
+    code-then-review order without allowing a later execution commit to change
+    reviewed code.  When ``head`` is supplied, the running checkout must be the
+    exact execution commit.  ``before_commit`` binds both commits before a
+    historical authority row.
+    """
+    root = Path(root or _release().REPO)
+    if not re.fullmatch(COMMIT, str(code_commit)) or not re.fullmatch(COMMIT, str(code_review_commit)) or \
+            code_commit == code_review_commit or (head is not None and str(head) != code_commit) or \
+            (before_commit is not None and not re.fullmatch(COMMIT, str(before_commit))):
+        raise A4FreezeError("A4 execution/review commits are malformed or not distinct")
+    try:
+        if head is not None and _git("rev-parse", "--verify", "HEAD", root=root).decode().strip() != head:
+            raise A4FreezeError("running HEAD differs from the signed A4 code_commit")
+        for commit in (code_commit, code_review_commit):
+            _git("merge-base", "--is-ancestor", commit, "refs/remotes/origin/main", root=root)
+            if before_commit is not None:
+                _git("merge-base", "--is-ancestor", commit, before_commit, root=root)
+        _git("merge-base", "--is-ancestor", code_commit, code_review_commit, root=root)
+        changed = _git("diff", "--name-only", code_commit, code_review_commit, root=root).decode("utf-8").splitlines()
+        if not changed or any(not path.startswith("docs/r1/reviews/") or not path.endswith(".md")
+                              for path in changed):
+            raise A4FreezeError("A4 review commit must add only review records and no code changes")
+        bindings = []
+        for path in changed:
+            data = _git("show", f"{code_review_commit}:{path}", root=root)
+            try:
+                binding = C.review_binding(data)
+            except C.ContractError:
+                continue
+            if binding.get("code_commit") == code_commit:
+                bindings.append(binding)
+        if len(bindings) != 1:
+            raise A4FreezeError("A4 review commit lacks one accepted binding to the exact execution code commit")
+    except A4FreezeError:
+        raise
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise A4FreezeError("A4 execution/review commits cannot be verified as published and ordered") from exc
+
+
 def _authority_row(root, row_id: str) -> str:
     """Return one canonical author row only when conservative presence agrees."""
     r = _release()
@@ -1264,30 +1310,18 @@ def secondary_predictions(tier: str, row: dict | None = None, *, root=None, arte
     return obj["predictions"]
 
 
-def check_run_authorization(path: str, sha256: str | None = None, *, root=None, amendment: dict | None = None,
-                            inputs_sha256: str | None = None, n_predictions: int | None = None) -> dict:
-    """Verify the signed run authorization before any feature or label access."""
-    r = _release()
-    root = Path(root or r.REPO)
-    if not re.fullmatch(A4_AMENDMENT_PATH_RE, path):
-        raise A4FreezeError("A4 authorization path is invalid")
-    data = r._committed(path, root)
-    digest = _sha(data)
-    if sha256 is not None and digest != sha256:
-        raise A4FreezeError("A4 authorization SHA-256 differs from its pin")
-    rows = _rows(root)
-    _published(root, path, data, rows, (AUTH_ROW,))
-    decision = _authority_row(root, AUTH_ROW)
-    match = re.fullmatch(_auth_pattern(), decision)
-    if match is None or match.group("path") != path or match.group("sha256") != digest:
-        raise A4FreezeError("R1-A4-PREDICT-ONLY is malformed or binds another authorization")
+def _parse_authorization(data: bytes) -> dict:
     try:
         text = data.decode("utf-8")
     except UnicodeError as exc:
         raise A4FreezeError("A4 authorization is not UTF-8") from exc
     if "**Unsigned.**" in text or "approved: false" in text:
         raise A4FreezeError("A4 authorization is not signed")
-    auth = _key_value_block(text, "A4 authorization")
+    return _key_value_block(text, "A4 authorization")
+
+
+def _validate_authorization_fields(auth: dict, *, amendment_sha256: str, inputs_sha256: str | None = None,
+                                   n_predictions: int | None = None) -> None:
     if set(auth) != AUTHORIZATION_KEYS or auth["approved"] != "true" or auth["plan_row"] != AUTH_ROW or \
             not isinstance(auth["run_id"], str) or not auth["run_id"] or auth["run_id"].startswith("<") or \
             not re.fullmatch(COMMIT, auth["code_commit"]) or not re.fullmatch(COMMIT, auth["code_review_commit"]) or \
@@ -1298,8 +1332,7 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
             auth["calibration_target"] != CALIBRATION_TARGET or \
             not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["fallback_limit_percent"]) or \
             float(auth["fallback_limit_percent"]) != 1 or auth["fallback_reasons"] != C.SIGNED_FALLBACK_REASONS or \
-            auth["max_attempts"] != "2" or \
-            not auth["retry_policy"] or auth["retry_policy"].startswith("<") or \
+            auth["max_attempts"] != "2" or not auth["retry_policy"] or auth["retry_policy"].startswith("<") or \
             not auth["template_path"] or auth["template_path"].startswith("<") or \
             not Path(auth["template_path"]).is_absolute() or "\x00" in auth["template_path"] or \
             not auth["preflight_measurement_path"] or auth["preflight_measurement_path"].startswith("<") or \
@@ -1316,36 +1349,22 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
         raise A4FreezeError("A4 authorization is unsigned or malformed")
     if auth["model_sha256"] != C.DECIDED_MODEL_SHA256 or auth["server_sha256"] != C.DECIDED_SERVER_SHA256:
         raise A4FreezeError("A4 authorization model/server digest differs from the decided pins")
-    amendment = amendment or check_amendment(root)
-    if auth["a4_amendment_sha256"] != amendment["sha256"]:
+    if auth["a4_amendment_sha256"] != amendment_sha256:
         raise A4FreezeError("A4 authorization binds another preregistration amendment")
     if inputs_sha256 is not None and auth["inputs_manifest_sha256"] != inputs_sha256:
         raise A4FreezeError("A4 authorization binds another inputs manifest")
     if n_predictions is not None and auth["n_predictions"] != str(n_predictions):
         raise A4FreezeError("A4 authorization binds another prediction roster size")
-    try:
-        _git("merge-base", "--is-ancestor", auth["code_commit"], "HEAD", root=root)
-        _git("merge-base", "--is-ancestor", auth["code_commit"], "refs/remotes/origin/main", root=root)
-        _git("merge-base", "--is-ancestor", auth["code_review_commit"], "HEAD", root=root)
-        _git("merge-base", "--is-ancestor", auth["code_review_commit"], "refs/remotes/origin/main", root=root)
-    except (OSError, subprocess.CalledProcessError) as exc:
-        raise A4FreezeError("A4 execution or review code commit is not published") from exc
-    return {"path": path, "sha256": digest, "fields": auth}
 
 
-def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict | None = None,
-                 verify_artifacts: bool = True, allow_test_release_row: bool = False,
-                 measurement_loader=None) -> dict:
-    """Check one A4 supplementary record; full checking requires its artifact root."""
-    r = _release()
-    root = Path(root or r.REPO)
-    _reject_published_omission(root)
+def _validate_record_bindings(record: dict, *, primary_path: str, primary_sha256: str,
+                              amendment: dict) -> dict:
+    """Pure structural and cross-pin checks shared by live and sealed readers."""
     if not isinstance(record, dict) or set(record) != RECORD_KEYS or record.get("schema") != SCHEMA:
         raise A4FreezeError("A4 supplementary record has the wrong schema or keys")
     _pin(record["primary_record"], "A4 primary_record", path_re=A4_RECORD_PATH_RE)
-    if record["primary_record"] != {"path": PRIMARY_RECORD_PATH, "sha256": PRIMARY_RECORD_SHA256}:
+    if record["primary_record"] != {"path": primary_path, "sha256": primary_sha256}:
         raise A4FreezeError("A4 record does not bind the confirmed primary record")
-    amendment = amendment or check_amendment(root)
     _pin(record["amendment"], "A4 amendment", path_re=A4_AMENDMENT_PATH_RE)
     if record["amendment"] != {"path": amendment["path"], "sha256": amendment["sha256"]}:
         raise A4FreezeError("A4 record binds another amendment")
@@ -1365,6 +1384,62 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
         _relative(record[key]["path"], f"A4 {key}")
     for key in ("checkpoint", "calibration", "predictions"):
         _relative(arm[key]["path"], f"A4 arm.{key}")
+    return arm
+
+
+def _validate_omission_bindings(record: dict, *, primary_path: str, primary_sha256: str,
+                                amendment: dict) -> None:
+    """Pure omission checks shared by live and sealed historical readers."""
+    if not isinstance(record, dict) or set(record) != OMISSION_KEYS or record.get("schema") != OMISSION_SCHEMA:
+        raise A4FreezeError("A4 omission record has the wrong schema or keys")
+    _pin(record["primary_record"], "A4 omission primary_record", path_re=A4_RECORD_PATH_RE)
+    if record["primary_record"] != {"path": primary_path, "sha256": primary_sha256}:
+        raise A4FreezeError("A4 omission binds another primary record")
+    _pin(record["amendment"], "A4 omission amendment", path_re=A4_AMENDMENT_PATH_RE)
+    if record["amendment"] != {"path": amendment["path"], "sha256": amendment["sha256"]}:
+        raise A4FreezeError("A4 omission binds another amendment")
+    if record.get("approved") is not True or record.get("frozen") is not True or \
+            not isinstance(record.get("reason"), str) or not record["reason"].strip() or \
+            not isinstance(record.get("signed_by"), str) or not record["signed_by"] or \
+            record["signed_by"].startswith("<") or not re.fullmatch(UTC, str(record.get("signed_utc", ""))):
+        raise A4FreezeError("A4 omission is not signed, frozen and reasoned")
+
+
+def check_run_authorization(path: str, sha256: str | None = None, *, root=None, amendment: dict | None = None,
+                            inputs_sha256: str | None = None, n_predictions: int | None = None) -> dict:
+    """Verify the signed run authorization before any feature or label access."""
+    r = _release()
+    root = Path(root or r.REPO)
+    if not re.fullmatch(A4_AMENDMENT_PATH_RE, path):
+        raise A4FreezeError("A4 authorization path is invalid")
+    data = r._committed(path, root)
+    digest = _sha(data)
+    if sha256 is not None and digest != sha256:
+        raise A4FreezeError("A4 authorization SHA-256 differs from its pin")
+    rows = _rows(root)
+    _published(root, path, data, rows, (AUTH_ROW,))
+    decision = _authority_row(root, AUTH_ROW)
+    match = re.fullmatch(_auth_pattern(), decision)
+    if match is None or match.group("path") != path or match.group("sha256") != digest:
+        raise A4FreezeError("R1-A4-PREDICT-ONLY is malformed or binds another authorization")
+    amendment = amendment or check_amendment(root)
+    auth = _parse_authorization(data)
+    _validate_authorization_fields(auth, amendment_sha256=amendment["sha256"],
+                                   inputs_sha256=inputs_sha256, n_predictions=n_predictions)
+    verify_code_review_commits(root, auth["code_commit"], auth["code_review_commit"])
+    return {"path": path, "sha256": digest, "fields": auth}
+
+
+def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict | None = None,
+                 verify_artifacts: bool = True, allow_test_release_row: bool = False,
+                 measurement_loader=None) -> dict:
+    """Check one A4 supplementary record; full checking requires its artifact root."""
+    r = _release()
+    root = Path(root or r.REPO)
+    _reject_published_omission(root)
+    amendment = amendment or check_amendment(root)
+    arm = _validate_record_bindings(record, primary_path=PRIMARY_RECORD_PATH,
+                                    primary_sha256=PRIMARY_RECORD_SHA256, amendment=amendment)
     auth_info = check_run_authorization(record["authorization"]["path"], record["authorization"]["sha256"],
                                         root=root, amendment=amendment,
                                         inputs_sha256=record["inputs_manifest"]["sha256"],
@@ -1491,21 +1566,9 @@ def _reject_published_omission(root: Path) -> None:
 def check_omission(record: dict, *, root=None, amendment: dict | None = None) -> dict:
     r = _release()
     root = Path(root or r.REPO)
-    if not isinstance(record, dict) or set(record) != OMISSION_KEYS or record.get("schema") != OMISSION_SCHEMA:
-        raise A4FreezeError("A4 omission record has the wrong schema or keys")
-    _pin(record["primary_record"], "A4 omission primary_record", path_re=A4_RECORD_PATH_RE)
-    if record["primary_record"] != {"path": PRIMARY_RECORD_PATH, "sha256": PRIMARY_RECORD_SHA256}:
-        raise A4FreezeError("A4 omission binds another primary record")
     amendment = amendment or check_amendment(root)
-    _pin(record["amendment"], "A4 omission amendment", path_re=A4_AMENDMENT_PATH_RE)
-    if record["amendment"] != {"path": amendment["path"], "sha256": amendment["sha256"]}:
-        raise A4FreezeError("A4 omission binds another amendment")
-    if record.get("approved") is not True or record.get("frozen") is not True or \
-            not isinstance(record.get("reason"), str) or not record["reason"].strip() or \
-            not isinstance(record.get("signed_by"), str) or not record["signed_by"] or \
-            record["signed_by"].startswith("<") or \
-            not re.fullmatch(UTC, str(record.get("signed_utc", ""))):
-        raise A4FreezeError("A4 omission is not signed, frozen and reasoned")
+    _validate_omission_bindings(record, primary_path=PRIMARY_RECORD_PATH,
+                                primary_sha256=PRIMARY_RECORD_SHA256, amendment=amendment)
     if _published_supplementary_records(root):
         raise A4FreezeError("A4 omission is invalid after a supplementary record was published")
     return {"schema": OMISSION_SCHEMA, "reason": record["reason"], "artifacts_verified": True}
