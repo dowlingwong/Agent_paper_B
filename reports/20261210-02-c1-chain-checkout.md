@@ -105,7 +105,8 @@ writes no receipt. The later `analyze` run must use this same checkout and the s
   `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
   `stage-20261210g`; campaigns are complete and audits are running with no STOP. No duplicate chain check has been
   submitted.
-- **Next:** hand this exact accepted checkout to Compute for the single label-free chain check. Commit
+- **Next:** worker-tier R9 acceptance is complete, but the coordinator's re-review is pending and Compute has been
+  told to **hold the run**. After coordinator acceptance only, run the single label-free chain check and commit
   `chain_check.json`, `SHA256SUMS` and `run_record.json`, then route the unit-5 CONFIRM row for hash `b74551a4…`.
   Units 3/4 remain absent and become omissions unless bound. Partial mode remains submission-assembly-only.
 
