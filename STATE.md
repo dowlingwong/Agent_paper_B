@@ -1064,3 +1064,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **06:45:** MERGED to main: R1-POSTFREEZE-C1-UNIT5-CONFIRM + R1-HPO-REF-STAGE-REMEDY-B, C1 unit 5 code (c1_rates.py b74551a4; main dataset.py/release.py unchanged), reviews, chain-check receipt; suite SAME-FAILURE-IDS; D8 OK.
 
 **07:00:** HPO remedy B prepared (compute 193; 403bbe03; completion note draft 786ceb0b; 0 new suite failures) → coordinator review routed. Local A4: n1 measure step added (ff4bdf7e), report pending. step-5 1,100.91 CNY.
+
+**08:00:** HPO remedy-B completion published (R1-HPO-REF-STAGE-COMPLETION; signed note hpo_ref_20261210c.md 9a5773d1; paper 403bbe03; review 0bfc264f) — suite SAME-FAILURE-IDS, D8 OK; Compute cleared to run the 36-audit completion once.
