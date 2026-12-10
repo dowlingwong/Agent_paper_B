@@ -581,6 +581,13 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None,
     except _GIT_ERRORS as exc:
         raise ReleaseStop(f"STOP: {rid}'s release-code commit is not a published ancestor with {RELEASE_PATH}") from exc
     if for_lock:
+        try:
+            published_plan = _git("show", "refs/remotes/origin/main:docs/r1/PLAN.md", root=root).decode("utf-8")
+        except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+            raise ReleaseStop("STOP: the test-release row is not available on published main") from exc
+        published_rows = [d for key, d in author_rows(published_plan) if key == rid]
+        if published_rows != rows:
+            raise ReleaseStop("STOP: the test-release row is not published on main")
         return {"row_id": rid, "release_commit": commit}
     # Readers bind every authority/code file to the receipt's published release commit.  A later reviewed edit may
     # govern new releases but cannot void an earlier receipt or re-lock its evaluation values.
@@ -588,8 +595,13 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None,
     legacy_historical_builder = historical and (tier, stage) == ("T0", "traindev") and \
         m.group("tail_amendment") is None
     if historical and expected is not None and expected.get("builder_sha256") is not None:
-        pre = prereg_frozen(root, check_current_a4=False,
-                            expected_builder_sha256=expected["builder_sha256"])
+        if stage == "test":
+            pre = prereg_frozen(root, check_current_a4=False,
+                                expected_builder_sha256=expected["builder_sha256"])
+        else:
+            pre = prereg_frozen(root, historical_builder_commit=commit, check_current_a4=False)
+            if pre["builder_sha256"] != expected["builder_sha256"]:
+                raise ReleaseStop("STOP: the receipt's historical builder differs from its release commit")
     else:
         pre = prereg_frozen(root, historical_builder_commit=commit if legacy_historical_builder else None,
                             check_current_a4=not historical)

@@ -765,7 +765,10 @@ def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
     row = R.release_row("T0", "test")
     result = RP.check_prerequisites("T0", row, root=paper.root)
     assert result["units"][5]["status"] == "bound" and result["unit5_chain_check"]["status"] == "committed"
-    failed_proof = copy.deepcopy(result)
+    sealed_proof = json.loads(json.dumps(result))
+    assert RP.check_prerequisite_proof("T0", row, sealed_proof, root=paper.root,
+                                       release_commit=row["release_commit"]) == sealed_proof
+    failed_proof = copy.deepcopy(sealed_proof)
     failed_proof["unit5_chain_check"]["pass"] = False
     with pytest.raises(RP.PrerequisiteStop, match="did not pass"):
         RP.check_prerequisite_proof("T0", row, failed_proof, root=paper.root,
