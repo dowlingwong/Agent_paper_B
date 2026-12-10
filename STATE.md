@@ -966,3 +966,5 @@ omission); CONFIRM row(s) for units 3–5 (unit 5 at least); signed test/evaluat
 No separate Design worker session exists; Design tasks are on Local (Q2) and Writer (diagnostics inventory).
 
 **03:55:** Writer delivered writer/20261210-01 (manuscript branch writer-20261210-01-d3b-esyn-manuscript @ 1beeae65; both builds pass, 46/45 pp) → independent review routed. Writer now on writer/20261210-02 (diagnostics inventory). Local on P0 cards (step-5: 28.77 CNY today, 155 steps). Compute on HPO-REF/D.3c prep.
+
+**04:30:** Manuscript delivery ACCEPTED (review 50a9bd97 @ 1beeae65; numbers match results.json/analysis.json; both builds rebuilt 46/45 pp). Follow-up card writer/20261210-03 (2 minors, 2 nits, §3 item 7 appendix items).
