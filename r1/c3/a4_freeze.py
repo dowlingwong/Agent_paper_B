@@ -36,6 +36,7 @@ PRED_SCHEMA = "r1_c3_arm_predictions/v1"
 
 STAGED_ROW = "R1-A4-STAGED-FREEZE"
 AMENDMENT_ROW = "R1-A4-SUPPLEMENTARY-FREEZE"
+SUPERSESSION_ROW = "R1-G5-TAILS-CODE-PIN-SUPERSESSION"
 AUTH_ROW = "R1-A4-PREDICT-ONLY"
 SUPPLEMENTARY_CONFIRM_ROW = "R1-A4-SUPPLEMENTARY-RECORD"
 OMISSION_CONFIRM_ROW = "R1-A4-OMISSION"
@@ -44,6 +45,7 @@ PRIMARY_RECORD_SHA256 = "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d6165
 A4_FREEZE_PATH = "r1/c3/a4_freeze.py"
 RELEASE_PREREQUISITES_PATH = "r1/c3/release_prerequisites.py"
 A4_AMENDMENT_PATH_RE = r"docs/r1/authorizations/[A-Za-z0-9_./-]+\.md"
+SUPERSESSION_PATH_RE = r"docs/r1/authorizations/[A-Za-z0-9_./-]+\.md"
 A4_RECORD_PATH_RE = r"docs/r1/[A-Za-z0-9_./-]+\.md"
 REVIEW_PATH = r"docs/r1/reviews/[A-Za-z0-9_./-]+\.md"
 HOST_PATH = r"(?:docs/r1/reports|results/r1/evidence)/[A-Za-z0-9_./-]+\.json"
@@ -51,17 +53,14 @@ HEX = r"[0-9a-f]{64}"
 COMMIT = r"[0-9a-f]{40}"
 UTC = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z"
 
-AMENDMENT_KEYS = {
-    "amends", "plan_row", "approved", "frozen", "primary_record", "primary_record_sha256",
-    "a4_staged_row", "implementation_commit", "release_sha256", "a4_freeze_sha256",
-    "release_prerequisites_sha256", "supersedes_release_sha256", "signed_by", "signed_utc", "frozen_utc",
-}
+SUPERSESSION_BASE_KEYS = {"frozen", "base_preregistration_sha256", "original_amendment_sha256",
+                          "implementation_commit", "code_review_commit", "a4_supplementary_sha256",
+                          "release_prerequisites_sha256", "signed_by", "frozen_utc"}
 RECORD_KEYS = {"schema", "primary_record", "amendment", "authorization", "inputs_manifest",
                "completion_receipt", "arm"}
 MANIFEST_KEYS = {"schema", "development", "code_commit", "code_review_commit", "primary_record", "split_file",
                  "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants", "t1_nodes", "n_predictions", "proposal_ids_sha256",
-                 "sources", "inert_ids", "inert_ids_sha256", "fallback_ids", "fallback_ids_sha256",
-                 "calibration", "runtime"}
+                 "sources", "inert_ids", "inert_ids_sha256", "calibration", "runtime"}
 ARM_KEYS = {"name", "role", "calibration_mode", "code_commit", "checkpoint", "calibration", "predictions",
             "n_predictions", "preselect"}
 OMISSION_KEYS = {"schema", "primary_record", "amendment", "reason", "approved", "frozen",
@@ -223,15 +222,32 @@ def staged_freeze_required(root=None) -> bool:
     return bool(_row_candidates(plan, STAGED_ROW))
 
 
-def amendment_row_text(path: str, sha256: str, commit: str) -> str:
-    return (f"Use the signed A4 preregistration amendment `{path}` sha256 `{sha256}` "
-            f"with implementation commit `{commit}` under {STAGED_ROW}.")
+def amendment_row_text(path: str, sha256: str, commit: str | None = None) -> str:
+    return (f"Under {STAGED_ROW}, use the signed A4 preregistration amendment `{path}` (sha256 `{sha256}`). "
+            "The confirmed A3/A5 record governs D.3b. A4 enters only the descriptive per-node secondary read, "
+            "with a separate independently accepted supplementary record published before either tier releases any "
+            "test label or evaluation value. Each applicable test-release row binds both record paths and SHA-256s. "
+            "If A4 is absent at the first such release, record and disclose the omission and keep A4 out thereafter. "
+            "A4 prediction and test release require separate authorization.")
 
 
 def _amendment_pattern():
-    return (rf"Use the signed A4 preregistration amendment `(?P<path>{A4_AMENDMENT_PATH_RE})` "
-            rf"sha256 `(?P<sha256>{HEX})` with implementation commit `(?P<commit>{COMMIT})` "
-            rf"under {STAGED_ROW}\.")
+    return (rf"Under {STAGED_ROW}, use the signed A4 preregistration amendment "
+            rf"`(?P<path>{A4_AMENDMENT_PATH_RE})` \(sha256 `(?P<sha256>{HEX})`\)\..+")
+
+
+def supersession_row_text(path: str, sha256: str, commit: str) -> str:
+    return (f"Use the reviewed and signed G.5 release-code pin supersession `{path}` (sha256 `{sha256}`) "
+            f"with implementation commit `{commit}` under {STAGED_ROW}. Apply its effective code pins to all "
+            "prospective partition access and release execution, including both the A4 inclusion and omission "
+            "routes. Continue to bind the original G.5 tail-law amendment for the scientific specification and "
+            "historical receipts. Test and evaluation release require their own signed rows.")
+
+
+def _supersession_pattern():
+    return (rf"Use the reviewed and signed G\.5 release-code pin supersession "
+            rf"`(?P<path>{SUPERSESSION_PATH_RE})` \(sha256 `(?P<sha256>{HEX})`\) "
+            rf"with implementation commit `(?P<commit>{COMMIT})` under {STAGED_ROW}\..+")
 
 
 def maybe_check_amendment(root=None, *, expected_g5_release_sha256: str | None = None) -> dict | None:
@@ -241,6 +257,83 @@ def maybe_check_amendment(root=None, *, expected_g5_release_sha256: str | None =
     if not _row_candidates(plan, AMENDMENT_ROW):
         return None
     return check_amendment(root, expected_g5_release_sha256=expected_g5_release_sha256)
+
+
+def release_pin_allowed(root=None) -> dict | None:
+    """Allow replacement release.py bytes only through the signed supersession."""
+    r = _release()
+    root = Path(root or r.REPO)
+    raw = r._committed(r.G5_TAILS_AMENDMENT_PATH, root)
+    fields = _key_value_block(raw.decode("utf-8"), "G.5 tail-law amendment")
+    original = fields.get("release_sha256")
+    if not re.fullmatch(HEX, str(original)):
+        raise A4FreezeError("the original G.5 tail-law amendment lacks its release.py pin")
+    if _sha(r._committed(r.RELEASE_PATH, root)) == original:
+        return None
+    return check_supersession(root)
+
+
+def maybe_check_supersession(root=None) -> dict | None:
+    """No author row means no signed supersession yet; any present invalid row is a STOP."""
+    r = _release()
+    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    if not _row_candidates(plan, SUPERSESSION_ROW):
+        return None
+    return check_supersession(root)
+
+
+def check_supersession(root=None) -> dict:
+    """Verify the separately signed G.5 code-pin supersession and every effective pin."""
+    r = _release()
+    root = Path(root or r.REPO)
+    rows = _rows(root)
+    decision = _authority_row(root, SUPERSESSION_ROW)
+    match = re.fullmatch(_supersession_pattern(), decision)
+    if match is None:
+        raise A4FreezeError(f"{SUPERSESSION_ROW}: malformed decision text")
+    path, digest, implementation = match.group("path"), match.group("sha256"), match.group("commit")
+    data = r._committed(path, root)
+    if _sha(data) != digest:
+        raise A4FreezeError("G.5 code-pin supersession SHA-256 differs from its author row")
+    try:
+        text = data.decode("utf-8")
+    except UnicodeError as exc:
+        raise A4FreezeError("G.5 code-pin supersession is not UTF-8") from exc
+    if "**Unsigned.**" in text or "approved: false" in text:
+        raise A4FreezeError("G.5 code-pin supersession is not signed")
+    fields = _key_value_block(text, "G.5 code-pin supersession")
+    pin_paths = dict(r.G5_TAILS_CODE_PINS)
+    pin_paths.update(a4_supplementary_sha256=A4_FREEZE_PATH,
+                     release_prerequisites_sha256=RELEASE_PREREQUISITES_PATH)
+    if set(fields) != SUPERSESSION_BASE_KEYS | set(pin_paths):
+        raise A4FreezeError("G.5 code-pin supersession keys differ from the signed effective pin set")
+    if fields["frozen"] != "true" or fields["base_preregistration_sha256"] != _sha(r._committed(r.PREREG_PATH, root)) or \
+            fields["original_amendment_sha256"] != _sha(r._committed(r.G5_TAILS_AMENDMENT_PATH, root)) or \
+            fields["implementation_commit"] != implementation or \
+            not fields["signed_by"] or fields["signed_by"].startswith("<") or \
+            not re.fullmatch(UTC, fields["frozen_utc"]):
+        raise A4FreezeError("G.5 code-pin supersession lacks ordered signed bindings")
+    _authority_row(root, r.G5_TAILS_AMENDMENT_ROW)
+    try:
+        _git("merge-base", "--is-ancestor", implementation, "HEAD", root=root)
+        _git("merge-base", "--is-ancestor", implementation, "refs/remotes/origin/main", root=root)
+        _git("merge-base", "--is-ancestor", fields["code_review_commit"], "HEAD", root=root)
+        _git("merge-base", "--is-ancestor", fields["code_review_commit"], "refs/remotes/origin/main", root=root)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise A4FreezeError("G.5 code-pin implementation or review commit is not published") from exc
+    for key, code_path in pin_paths.items():
+        try:
+            declared = _git("show", f"{implementation}:{code_path}", root=root)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise A4FreezeError(f"G.5 code-pin implementation lacks {code_path}") from exc
+        if not re.fullmatch(HEX, fields[key]) or _sha(declared) != fields[key] or \
+                _sha(r._committed(code_path, root)) != fields[key]:
+            raise A4FreezeError(f"G.5 code-pin supersession does not bind {code_path}")
+    _published(root, path, data, rows, (SUPERSESSION_ROW,))
+    return {"path": path, "sha256": digest, "implementation_commit": implementation,
+            "code_review_commit": fields["code_review_commit"],
+            "original_amendment_sha256": fields["original_amendment_sha256"],
+            "code_pins": {key: fields[key] for key in pin_paths}}
 
 
 def auth_row_text(path: str, sha256: str) -> str:
@@ -415,70 +508,39 @@ def _enforce_pre_release(root: Path, paths: list[str], row_ids: list[str]) -> No
 
 
 def check_amendment(root=None, *, expected_g5_release_sha256: str | None = None) -> dict:
-    """Verify the signed A4 amendment and its two exact code pins.
-
-    The A4 amendment may supersede only the G.5 tail-law amendment's
-    ``release_sha256`` pin.  Every other frozen pin stays unchanged.
-    """
+    """Verify the separately signed A4 Markdown amendment and its published row."""
     r = _release()
     root = Path(root or r.REPO)
     rows = _rows(root)
     staged = _authority_row(root, STAGED_ROW)
-    decisions = _authority_row(root, AMENDMENT_ROW)
+    decision = _authority_row(root, AMENDMENT_ROW)
     if not staged:
         raise A4FreezeError(f"{STAGED_ROW}: empty")
-    match = re.fullmatch(_amendment_pattern(), decisions)
+    match = re.fullmatch(_amendment_pattern(), decision)
     if match is None:
         raise A4FreezeError(f"{AMENDMENT_ROW}: malformed decision text")
-    path, digest, implementation = match.group("path"), match.group("sha256"), match.group("commit")
+    path, digest = match.group("path"), match.group("sha256")
     data = r._committed(path, root)
     if _sha(data) != digest:
         raise A4FreezeError("A4 amendment SHA-256 differs from its author row")
     try:
-        fields = _key_value_block(data.decode("utf-8"), "A4 amendment")
+        text = data.decode("utf-8")
     except UnicodeError as exc:
         raise A4FreezeError("A4 amendment is not UTF-8") from exc
-    if set(fields) != AMENDMENT_KEYS:
-        raise A4FreezeError(f"A4 amendment keys differ: {sorted(set(fields) ^ AMENDMENT_KEYS)}")
+    headers = [line.strip() for line in text.splitlines() if line.strip()][:5]
+    if "Unsigned" in text or not any(re.fullmatch(r"\*\*.*(?:Signed|Approved).*\*\*", line, re.I) for line in headers):
+        raise A4FreezeError("A4 amendment is not signed")
     prereg_sha = _sha(r._committed(r.PREREG_PATH, root))
-    want = {"amends": f"{r.PREREG_PATH} sha256 {prereg_sha}", "plan_row": AMENDMENT_ROW,
-            "approved": "true", "frozen": "true", "primary_record": PRIMARY_RECORD_PATH,
-            "primary_record_sha256": PRIMARY_RECORD_SHA256, "a4_staged_row": STAGED_ROW}
-    bad = sorted(key for key, value in want.items() if fields[key] != value)
-    if bad:
-        raise A4FreezeError(f"A4 amendment bindings differ: {bad}")
-    if not fields["signed_by"] or fields["signed_by"].startswith("<") or \
-            not re.fullmatch(UTC, fields["signed_utc"]) or \
-            not re.fullmatch(UTC, fields["frozen_utc"]) or _utc(fields["signed_utc"]) > _utc(fields["frozen_utc"]):
-        raise A4FreezeError("A4 amendment lacks ordered signed_utc/frozen_utc or signed_by")
-    if not re.fullmatch(HEX, fields["supersedes_release_sha256"]) or \
-            fields["supersedes_release_sha256"] == fields["release_sha256"]:
-        raise A4FreezeError("A4 amendment must name the superseded release.py pin")
-    if expected_g5_release_sha256 is not None and fields["supersedes_release_sha256"] != expected_g5_release_sha256:
-        raise A4FreezeError("A4 amendment does not supersede the frozen G.5 release.py pin")
+    postfreeze_sha = _sha(r._committed("docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md", root))
+    required_text = (r.PREREG_PATH, prereg_sha, PRIMARY_RECORD_PATH, PRIMARY_RECORD_SHA256, STAGED_ROW,
+                     "R1-A4-DECISIONS", "R1-S2-LABELS-TEST-RELEASE", "R1-T1-LABELS-TEST-RELEASE")
+    if any(token not in text for token in required_text) or postfreeze_sha not in text:
+        raise A4FreezeError("A4 amendment lacks the signed scope, release definition or base bindings")
     if _sha(r._committed(PRIMARY_RECORD_PATH, root)) != PRIMARY_RECORD_SHA256:
         raise A4FreezeError("the confirmed primary arms record is missing or changed")
-    if fields["implementation_commit"] != implementation:
-        raise A4FreezeError("A4 amendment implementation commit differs from its author row")
-    code_paths = (r.RELEASE_PATH, A4_FREEZE_PATH, RELEASE_PREREQUISITES_PATH)
-    try:
-        _git("merge-base", "--is-ancestor", implementation, "HEAD", root=root)
-        _git("merge-base", "--is-ancestor", implementation, "refs/remotes/origin/main", root=root)
-    except (OSError, subprocess.CalledProcessError) as exc:
-        raise A4FreezeError("A4 implementation commit is not published") from exc
-    for key, code_path in zip(("release_sha256", "a4_freeze_sha256", "release_prerequisites_sha256"), code_paths):
-        try:
-            declared = _git("show", f"{implementation}:{code_path}", root=root)
-        except (OSError, subprocess.CalledProcessError) as exc:
-            raise A4FreezeError(f"A4 implementation commit lacks {code_path}") from exc
-        if _sha(declared) != fields[key] or _sha(r._committed(code_path, root)) != fields[key]:
-            raise A4FreezeError(f"A4 amendment does not bind the reviewed {code_path} bytes")
     _published(root, path, data, rows, (STAGED_ROW, AMENDMENT_ROW))
     return {"path": path, "sha256": digest, "primary_record": {"path": PRIMARY_RECORD_PATH,
-            "sha256": PRIMARY_RECORD_SHA256}, "code_pins": {"release_sha256": fields["release_sha256"],
-            "a4_freeze_sha256": fields["a4_freeze_sha256"],
-            "release_prerequisites_sha256": fields["release_prerequisites_sha256"]},
-            "supersedes_release_sha256": fields["supersedes_release_sha256"]}
+            "sha256": PRIMARY_RECORD_SHA256}}
 
 
 def render_record(record: dict) -> str:
@@ -524,29 +586,35 @@ def _check_runtime(data: bytes, manifest: dict) -> None:
     if {key: runtime[key] for key in ("model", "model_sha256", "server_sha256", "flags", "request")} != \
             manifest.get("runtime"):
         raise A4FreezeError("A4 runtime manifest differs from the signed input manifest")
+    flags = runtime["flags"]
+    request = runtime["request"]
+    if not isinstance(flags, list) or any(not isinstance(flag, str) for flag in flags) or \
+            not all(flag in flags for flag in ("-c", "32768", "-ngl", "999", "-np", "1", "--jinja")) or \
+            not any("enable_thinking" in flag and "false" in flag for flag in flags) or not isinstance(request, dict) or \
+            set(request) != {"cache_prompt", "temperature", "seed", "max_tokens"} or \
+            request["cache_prompt"] is not False or request["temperature"] != 0 or request["seed"] != 0 or \
+            not _is_int(request["max_tokens"]) or request["max_tokens"] <= 0:
+        raise A4FreezeError("A4 runtime does not bind the signed thinking-off/cache-false request settings")
 
 
 def _check_calibration(data: bytes, manifest: dict) -> dict:
     cal = _json(data, "A4 calibration")
     _reject_development(cal)
     keys = {"schema", "target", "weights", "near_zero_weight_threshold", "n_rows", "positive_n_rows",
-            "skipped_near_zero", "fit_ids_sha256", "positive_fit_ids_sha256", "maps"}
+            "near_zero_skipped", "fallback_excluded", "fallback_positive_excluded", "fit_ids_sha256",
+            "positive_fit_ids_sha256", "maps"}
     if not isinstance(cal, dict) or set(cal) != keys or cal.get("schema") != CALIBRATION_SCHEMA or \
             cal.get("target") != CALIBRATION_TARGET or \
             cal.get("weights") != {"p_no_effect": "1", "p_positive": "1-soft[0]"} or \
             cal.get("near_zero_weight_threshold") != NEAR_ZERO_WEIGHT or \
             not isinstance(cal.get("maps"), dict) or set(cal["maps"]) != {"p_no_effect", "p_positive"}:
         raise A4FreezeError("A4 calibration lacks the signed targets, weights or two isotonic maps")
-    signed = manifest.get("calibration", {})
-    if cal.get("fit_ids_sha256") != signed.get("ids_sha256") or \
-            cal.get("positive_fit_ids_sha256") != signed.get("positive_ids_sha256") or \
-            not _is_int(cal.get("n_rows")) or cal["n_rows"] != signed.get("n_rows") or \
-            not _is_int(cal.get("positive_n_rows")) or cal["positive_n_rows"] != signed.get("n_positive_rows") or \
-            not _is_int(cal.get("skipped_near_zero")) or \
-            cal["skipped_near_zero"] != signed.get("skipped_near_zero") or \
+    if any(not _is_int(cal.get(key)) or cal[key] < 0 for key in
+           ("n_rows", "positive_n_rows", "near_zero_skipped", "fallback_excluded", "fallback_positive_excluded")) or \
             cal["n_rows"] < 2 or cal["positive_n_rows"] < 2 or \
-            cal["skipped_near_zero"] != cal["n_rows"] - cal["positive_n_rows"]:
-        raise A4FreezeError("A4 calibration population differs from the signed manifest")
+            cal["fallback_positive_excluded"] > cal["fallback_excluded"] or \
+            any(not re.fullmatch(HEX, str(cal.get(key, ""))) for key in ("fit_ids_sha256", "positive_fit_ids_sha256")):
+        raise A4FreezeError("A4 calibration counts or fit digests are invalid")
     for values in cal["maps"].values():
         if not isinstance(values, list) or len(values) != 2 or any(
                 not isinstance(v, list) or not v or any(not isinstance(x, (int, float)) or
@@ -559,7 +627,7 @@ def _check_calibration(data: bytes, manifest: dict) -> dict:
     return cal
 
 
-def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected: dict) -> tuple[set, dict, list, list, dict]:
+def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected: dict) -> tuple[set, dict, list, dict]:
     if not isinstance(manifest, dict) or set(manifest) != MANIFEST_KEYS or manifest.get("schema") != INPUTS_SCHEMA or \
             manifest.get("development") is not False or \
             manifest.get("primary_record") != {"path": PRIMARY_RECORD_PATH, "sha256": PRIMARY_RECORD_SHA256}:
@@ -582,8 +650,8 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         raise A4FreezeError("A4 code-review commit is not published") from exc
     cal = manifest.get("calibration")
     cal_keys = {"population", "ids", "ids_sha256", "n_rows", "positive_ids", "positive_ids_sha256",
-                "n_positive_rows", "skipped_near_zero", "target", "weights", "near_zero_weight_threshold",
-                "library_versions", "receipts"}
+                "n_positive_rows", "excluded_ids", "excluded_ids_sha256", "target", "weights",
+                "near_zero_weight_threshold", "library_versions", "receipts"}
     if not isinstance(cal, dict) or set(cal) != cal_keys or \
             cal["population"] != "PRE-DUP primary dev" or cal["target"] != CALIBRATION_TARGET or \
             expected["calibration_target"] != CALIBRATION_TARGET or \
@@ -596,9 +664,10 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
             len(set(cal["positive_ids"])) != len(cal["positive_ids"]) or \
             not _is_int(cal["n_positive_rows"]) or cal["n_positive_rows"] != len(cal["positive_ids"]) or \
             cal["positive_ids_sha256"] != _ids_sha(cal["positive_ids"]) or \
-            not _is_int(cal["skipped_near_zero"]) or \
-            cal["skipped_near_zero"] != cal["n_rows"] - cal["n_positive_rows"] or \
-            cal["n_rows"] < 2 or cal["n_positive_rows"] < 2 or cal["skipped_near_zero"] < 0 or \
+            not isinstance(cal["excluded_ids"], list) or any(not isinstance(pid, str) for pid in cal["excluded_ids"]) or \
+            len(set(cal["excluded_ids"])) != len(cal["excluded_ids"]) or \
+            cal["excluded_ids_sha256"] != _ids_sha(cal["excluded_ids"]) or \
+            cal["n_rows"] < 2 or cal["n_positive_rows"] < 2 or cal["n_positive_rows"] > cal["n_rows"] or \
             not isinstance(cal["library_versions"], dict) or not cal["library_versions"] or \
             not isinstance(cal["receipts"], dict) or set(cal["receipts"]) != {"sweep2", "g5"}:
         raise A4FreezeError("A4 calibration manifest differs from the signed target/population/support")
@@ -611,7 +680,7 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     sources = manifest.get("sources")
     if not isinstance(sources, dict) or set(sources) != {"sweep2", "g5"}:
         raise A4FreezeError("A4 input manifest must bind exactly sweep2 and g5")
-    nodes, all_ids, inert, fallback = {}, set(), set(), set()
+    nodes, all_ids, inert = {}, set(), set()
     rows_by_source, row_by_pid = {}, {}
     refused = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
                "y_eval", "y_train", "label_kind"}
@@ -711,6 +780,7 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
                 dev_ids.add(pid)
     calibration_ids = set(cal["ids"])
     positive_ids = set(cal["positive_ids"])
+    excluded_ids = set(cal["excluded_ids"])
     if not positive_ids <= calibration_ids:
         raise A4FreezeError("A4 positive-fit IDs are outside the signed calibration population")
     for pid in calibration_ids:
@@ -722,30 +792,28 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     if not _is_int(manifest.get("n_predictions")) or len(all_ids) != manifest["n_predictions"] or \
             _ids_sha(all_ids) != manifest.get("proposal_ids_sha256"):
         raise A4FreezeError("A4 full-roster digest differs from the signed manifest")
-    if not isinstance(manifest.get("inert_ids"), list) or not isinstance(manifest.get("fallback_ids"), list) or \
-            any(not isinstance(pid, str) for pid in manifest["inert_ids"] + manifest["fallback_ids"]):
-        raise A4FreezeError("A4 inert/fallback IDs must be string lists")
-    if len(set(manifest["inert_ids"])) != len(manifest["inert_ids"]) or \
-            len(set(manifest["fallback_ids"])) != len(manifest["fallback_ids"]):
-        raise A4FreezeError("A4 inert/fallback ID lists contain duplicate entries")
+    if not isinstance(manifest.get("inert_ids"), list) or \
+            any(not isinstance(pid, str) for pid in manifest["inert_ids"]):
+        raise A4FreezeError("A4 inert IDs must be a string list")
+    if len(set(manifest["inert_ids"])) != len(manifest["inert_ids"]):
+        raise A4FreezeError("A4 inert ID list contains duplicate entries")
     inert = set(manifest["inert_ids"])
-    fallback = set(manifest["fallback_ids"])
-    if not inert <= all_ids or not fallback <= all_ids or inert & fallback:
-        raise A4FreezeError("A4 inert/fallback IDs are outside the roster or overlap")
-    if manifest.get("inert_ids_sha256") != _ids_sha(inert) or manifest.get("fallback_ids_sha256") != _ids_sha(fallback):
-        raise A4FreezeError("A4 inert/fallback ID digests differ")
+    if not inert <= all_ids:
+        raise A4FreezeError("A4 inert IDs are outside the roster")
+    if manifest.get("inert_ids_sha256") != _ids_sha(inert):
+        raise A4FreezeError("A4 inert ID digest differs")
     from r1.c3.arms import rule_skip
     derived_inert = {pid for pid, row in row_by_pid.items() if rule_skip(row)}
     if inert != derived_inert:
         raise A4FreezeError("A4 inert IDs differ from the signed rule layer")
-    if calibration_ids != dev_ids - inert - fallback:
-        raise A4FreezeError("A4 calibration IDs are not the exact eligible non-inert primary-dev population")
-    return all_ids, nodes, sorted(inert), sorted(fallback), row_by_pid
+    if calibration_ids & excluded_ids or calibration_ids | excluded_ids != dev_ids - inert:
+        raise A4FreezeError("A4 calibration/excluded IDs do not partition the non-inert primary-dev population")
+    return all_ids, nodes, sorted(inert), row_by_pid
 
 
 def _check_predictions(data: bytes, manifest: dict, artefact_root: Path, primary: dict, expected: dict,
-                       calibration: dict, raw_answers: bytes) -> None:
-    ids, nodes, inert, fallback, row_by_pid = _check_sources(manifest, artefact_root, primary, expected)
+                       calibration: dict, raw_answers: bytes) -> set:
+    ids, nodes, inert, row_by_pid = _check_sources(manifest, artefact_root, primary, expected)
     obj = _json(data, "A4 predictions")
     _reject_development(obj)
     if not isinstance(obj, dict) or set(obj) != {"schema", "arm", "predictions"} or \
@@ -763,10 +831,6 @@ def _check_predictions(data: bytes, manifest: dict, artefact_root: Path, primary
     for pid in inert:
         if preds[pid] != [1.0] + [0.0] * 11:
             raise A4FreezeError(f"A4 inert prediction {pid} is not the inert point mass")
-    a1 = primary["rule_arms"]["A1"]["vectors"]
-    for pid in fallback:
-        if nodes.get(pid) not in a1 or preds[pid] != a1[nodes[pid]]:
-            raise A4FreezeError(f"A4 fallback prediction {pid} differs from the frozen A1 vector")
     try:
         raw_rows = [_strict_json(line) for line in raw_answers.decode("utf-8").splitlines() if line.strip()]
     except (UnicodeError, ValueError) as exc:
@@ -783,8 +847,11 @@ def _check_predictions(data: bytes, manifest: dict, artefact_root: Path, primary
         raw_by_pid[pid] = row
     if set(raw_by_pid) != ids - set(inert):
         raise A4FreezeError("A4 raw-answer journal does not cover exactly the non-inert roster")
-    if {pid for pid, row in raw_by_pid.items() if row.get("status") == "fallback"} != set(fallback):
-        raise A4FreezeError("A4 raw-answer fallback set differs from the signed manifest")
+    fallback = {pid for pid, row in raw_by_pid.items() if row.get("status") == "fallback"}
+    a1 = primary["rule_arms"]["A1"]["vectors"]
+    for pid in fallback:
+        if nodes.get(pid) not in a1 or preds[pid] != a1[nodes[pid]]:
+            raise A4FreezeError(f"A4 fallback prediction {pid} differs from the frozen A1 vector")
     from r1.c3.prior_model import SIZE_BUCKETS, typed_to_bins
     def apply_map(key, value):
         xs, ys = calibration["maps"][key]
@@ -820,11 +887,27 @@ def _check_predictions(data: bytes, manifest: dict, artefact_root: Path, primary
                for got, want in zip(derived, preds[pid])):
             raise A4FreezeError(f"A4 prediction {pid} is not derived from its raw answer and frozen maps")
         valid_ids.add(pid)
-    if not set(manifest["calibration"]["ids"]) <= valid_ids:
-        raise A4FreezeError("A4 calibration support includes an inert or fallback row")
+    signed = manifest["calibration"]
+    potential = set(signed["ids"])
+    potential_positive = set(signed["positive_ids"])
+    calibration_fallback = fallback & potential
+    positive_fallback = calibration_fallback & potential_positive
+    actual_fit = potential - calibration_fallback
+    actual_positive = potential_positive - positive_fallback
+    if calibration.get("n_rows") != len(actual_fit) or \
+            calibration.get("positive_n_rows") != len(actual_positive) or \
+            calibration.get("near_zero_skipped") != len(potential) - len(potential_positive) or \
+            calibration.get("fallback_excluded") != len(calibration_fallback) or \
+            calibration.get("fallback_positive_excluded") != len(positive_fallback) or \
+            calibration.get("fit_ids_sha256") != _ids_sha(actual_fit) or \
+            calibration.get("positive_fit_ids_sha256") != _ids_sha(actual_positive) or \
+            not actual_fit <= valid_ids:
+        raise A4FreezeError("A4 calibration support does not match the valid non-fallback development answers")
+    return fallback
 
 
-def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: Path, expected: dict) -> None:
+def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: Path, expected: dict,
+                      calibration: dict, fallback: set) -> None:
     receipt = _json(data, "A4 completion receipt")
     if not isinstance(receipt, dict) or set(receipt) != COMPLETION_KEYS or \
             receipt.get("schema") != COMPLETION_SCHEMA or receipt.get("pass") is not True:
@@ -850,7 +933,7 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
     count_keys = {"n_predictions", "n_inert", "n_fallback", "n_model_calls", "n_calls", "n_prompt_tokens",
                   "n_completion_tokens"}
     inert_n = len(manifest.get("inert_ids") or [])
-    fallback_n = len(manifest.get("fallback_ids") or [])
+    fallback_n = len(fallback)
     if not isinstance(counts, dict) or set(counts) != count_keys or \
             any(not _is_int(v) or v < 0 for v in counts.values()) or \
             counts["n_predictions"] != arm["n_predictions"] or counts["n_inert"] != inert_n or \
@@ -861,7 +944,7 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
         raise A4FreezeError("A4 completion counts violate the signed fallback or call accounting")
     fallbacks = receipt.get("fallbacks")
     if not isinstance(fallbacks, list) or len(fallbacks) != fallback_n or \
-            {row.get("proposal_id") for row in fallbacks if isinstance(row, dict)} != set(manifest.get("fallback_ids") or []) or \
+            {row.get("proposal_id") for row in fallbacks if isinstance(row, dict)} != fallback or \
             any(not isinstance(row, dict) or set(row) != {"proposal_id", "reason", "call_charged"} or
                 not isinstance(row["reason"], str) or not row["reason"] or row["call_charged"] is not True
                 for row in fallbacks):
@@ -869,18 +952,12 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
     _pin(receipt["raw_answers"], "A4 raw answers")
     _artifact(artefact_root, receipt["raw_answers"], "A4 raw answers")
     cal = receipt.get("calibration")
-    cal_keys = {"ids_sha256", "positive_ids_sha256", "n_rows", "n_positive_rows", "skipped_near_zero",
-                "target", "weights", "near_zero_weight_threshold"}
-    signed = manifest.get("calibration", {})
+    cal_keys = {"target", "weights", "near_zero_weight_threshold", "n_rows", "positive_n_rows",
+                "near_zero_skipped", "fallback_excluded", "fallback_positive_excluded", "fit_ids_sha256",
+                "positive_fit_ids_sha256"}
     if not isinstance(cal, dict) or set(cal) != cal_keys or \
-            cal.get("ids_sha256") != signed.get("ids_sha256") or \
-            cal.get("positive_ids_sha256") != signed.get("positive_ids_sha256") or \
-            not _is_int(cal.get("n_rows")) or cal["n_rows"] != signed.get("n_rows") or \
-            not _is_int(cal.get("n_positive_rows")) or cal["n_positive_rows"] != signed.get("n_positive_rows") or \
-            not _is_int(cal.get("skipped_near_zero")) or cal["skipped_near_zero"] != signed.get("skipped_near_zero") or \
-            cal.get("target") != signed.get("target") or cal.get("weights") != signed.get("weights") or \
-            cal.get("near_zero_weight_threshold") != signed.get("near_zero_weight_threshold"):
-        raise A4FreezeError("A4 completion calibration population is inconsistent")
+            any(cal.get(key) != calibration.get(key) for key in cal_keys):
+        raise A4FreezeError("A4 completion calibration population differs from the calibration artifact")
     if receipt.get("label_values_read") is not False or receipt.get("evaluation_values_read") is not False or \
             receipt.get("test_release_present") is not False or receipt.get("evaluation_release_present") is not False:
         raise A4FreezeError("A4 completion attestation is not values-free and pre-release")
@@ -993,9 +1070,9 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
         _reject_development(completion)
         _pin(completion.get("raw_answers"), "A4 raw answers")
         raw_answers = _artifact(artefact_root, completion["raw_answers"], "A4 raw answers")
-        _check_predictions(_artifact(artefact_root, arm["predictions"], "A4 predictions"), manifest,
-                           artefact_root, primary, expected, calibration, raw_answers)
-        _check_completion(completion_data, record, manifest, artefact_root, expected)
+        fallback = _check_predictions(_artifact(artefact_root, arm["predictions"], "A4 predictions"), manifest,
+                                      artefact_root, primary, expected, calibration, raw_answers)
+        _check_completion(completion_data, record, manifest, artefact_root, expected, calibration, fallback)
     return {"schema": SCHEMA, "n_predictions": arm["n_predictions"],
             "artifacts_verified": bool(verify_artifacts)}
 
@@ -1138,9 +1215,11 @@ def check_publication(path: str, sha256: str, kind: str, *, root=None) -> dict:
         record = parse_record(r._committed(path, root).decode("utf-8"))
         if match.group("commit") != record["arm"]["code_commit"]:
             raise A4FreezeError("A4 confirm row binds another implementation commit")
+        supersession = check_supersession(root)
         _enforce_pre_release(root, [path, match.group("host_path"), match.group("review_path"),
-                                    record["amendment"]["path"], record["authorization"]["path"]],
-                             [row_id, AUTH_ROW, AMENDMENT_ROW])
+                                    record["amendment"]["path"], record["authorization"]["path"],
+                                    supersession["path"]],
+                             [row_id, AUTH_ROW, AMENDMENT_ROW, SUPERSESSION_ROW])
         _published(root, path, r._committed(path, root), rows, (row_id,))
         host = _json(r._committed(match.group("host_path"), root), "A4 host check")
         _reject_development(host)
@@ -1168,8 +1247,10 @@ def check_publication(path: str, sha256: str, kind: str, *, root=None) -> dict:
         if match is None:
             raise A4FreezeError(f"{row_id} is malformed")
         record = parse_record(r._committed(path, root).decode("utf-8"))
-        _enforce_pre_release(root, [path, match.group("review_path"), record["amendment"]["path"]],
-                             [row_id, AMENDMENT_ROW])
+        supersession = check_supersession(root)
+        _enforce_pre_release(root, [path, match.group("review_path"), record["amendment"]["path"],
+                                    supersession["path"]],
+                             [row_id, AMENDMENT_ROW, SUPERSESSION_ROW])
         _review_accepted(match.group("review_path"), match.group("review_sha256"), root)
         _published(root, path, r._committed(path, root), rows, (row_id,))
         _published(root, match.group("review_path"), r._committed(match.group("review_path"), root), rows, (row_id,))
