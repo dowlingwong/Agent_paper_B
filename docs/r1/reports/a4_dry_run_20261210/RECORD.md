@@ -5,15 +5,16 @@ test label, evaluation value, credential, host or sealed outcome was opened. Thi
 does not authorize a run or release.
 
 **Final fixed implementation tip.** `local-20261210-01-a4-gate-release-path-v2-r2` at
-`849aa1a5c6db04a9cf62afd96d0fabf33f20ce15` (`Fix focused A4 regression fixtures and refusals`). This documentation-only follow-up does not change the
+`bf10961775cefb82f21fc84580326591e2c141b7` (`Accept annotated signed A4 amendment rows`). This documentation-only follow-up does not change the
 executable bytes at that tip.
 
 **Historical synthetic suite evidence.** The earlier synthetic focused run at `1060dc253` reported 102 passed in
 155.93 s with LightGBM absent, using generated feature rows, generated train/dev soft labels and fake
 transports/commands. That result is historical only: it is not a test result for the final fixed tip. A focused run at
-predecessor `394d03ca1` reported 129 passed, 5 failed and 1 error; the fixture/refusal regressions were fixed at
-`849aa1a5c` and have not been rerun here. At `849aa1a5c`, Python AST parsing of all changed Python files, `pyflakes`,
-and `git diff --check` were clean.
+predecessor `394d03ca1` reported 129 passed, 5 failed and 1 error; those fixture/refusal regressions were fixed at
+`849aa1a5c`. A later focused run at merged tip `24046326` reported 134 passed and 1 failed; the signed-row annotation
+regression was fixed at `bf1096177` and has not been rerun here. At `bf1096177`, Python AST parsing of all changed Python
+files, `pyflakes`, and `git diff --check` were clean.
 
 **Historical command.**
 
