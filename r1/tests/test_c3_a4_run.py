@@ -837,7 +837,8 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     host_sha = CHECK.write_json(p.root / host_path, {
         "schema": F.HOST_CHECK_SCHEMA, "pass": True, "record_sha256": record_sha,
         "code_commit": loaded.manifest["code_commit"], "n_predictions": 6658, "artifacts_verified": True,
-        "checker_code_sha256": checker_sha, "verification_scope": F.VERIFICATION_SCOPE})
+        "host_evidence_verified": True, "checker_code_sha256": checker_sha,
+        "verification_scope": F.VERIFICATION_SCOPE})
     p.commit("synthetic final A4 host check")
     p.publish()
     review = CHECK._accepted_review(p, {"record_sha256": record_sha,
@@ -886,6 +887,26 @@ def test_build_inputs_requires_signed_amendment_before_table_or_label_reads(worl
                        assignment_loader=lambda primary: world["assignments"], label_loader=load_labels,
                        amendment_checker=refuse, release_guard=lambda: EMPTY_RELEASE)
     assert accessed == [] and labels == []
+
+
+@pytest.mark.parametrize("payload", [
+    b"not json",
+    b'{"choices":[{"message":{"content":"x"},"finish_reason":"stop"}]}',
+    b'{"choices":[{"message":{"content":"x"},"finish_reason":"stop"}],"usage":{"prompt_tokens":true,"completion_tokens":1}}',
+    b'{"choices":[{"message":{"content":"x","reasoning_content":{}},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1}}',
+    b'{"choices":[],"usage":{"prompt_tokens":1,"completion_tokens":1}}',
+])
+def test_http_transport_malformed_envelopes_are_protocol_stops(monkeypatch, payload):
+    class Response:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return payload
+    monkeypatch.setattr(A.urllib.request, "urlopen", lambda request: Response())
+    with pytest.raises(A.ProtocolStop, match="HTTP completion envelope"):
+        A.HttpTransport(ENDPOINT).complete("synthetic", {"cache_prompt": False}, "synthetic-model")
 
 
 def test_prediction_malformed_http_envelope_is_protocol_stop_not_fallback(world):

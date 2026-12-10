@@ -22,6 +22,9 @@ RUNTIME_CORE_KEYS = {
 RUNTIME_KEYS = {"schema", *RUNTIME_CORE_KEYS}
 REQUEST_KEYS = {"cache_prompt", "temperature", "seed", "max_tokens", "chat_template_kwargs"}
 
+PREFLIGHT_SCHEMA = "r1_c3_a4_preflight/v1"
+PRESEAL_SCHEMA = "r1_c3_a4_preseal/v1"
+
 STOP_SCHEMA = "r1_c3_a4_stop/v1"
 STOP_KEYS = {
     "schema", "pass", "run_id", "attempt", "prior_infrastructure_stop", "kind", "reason",

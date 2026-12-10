@@ -227,6 +227,34 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     write_json(root / "runtime.json", runtime)
     write_json(root / "calibration.json", calibration)
     write_json(root / "predictions.json", predictions)
+    effective = {**runtime_core["request"], "thinking": False}
+    preflight = {"schema": AF.PREFLIGHT_SCHEMA, "pass": True, "endpoint": "http://127.0.0.1:18999",
+                 "server_pid": 1234, "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
+                 "gpu_name": "NVIDIA RTX 6000 Ada", "driver": "550.0", "free_memory_mib": 80000,
+                 "model": runtime_core["model"], "model_sha256": runtime_core["model_sha256"],
+                 "server_sha256": runtime_core["server_sha256"], "template_path": runtime_core["template_path"],
+                 "template_sha256": runtime_core["template_sha256"],
+                 "server_defaults": dict(runtime_core["request"]), "effective": effective,
+                 "effective_source": "/props.default_generation_settings",
+                 "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
+                 "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+                 "preflight_peak_mib": 0.0, "listener_pid": 1234, "co_tenant_count": 0,
+                 "co_tenant_memory_mib": 0.0, "server_args_sha256": "3" * 64,
+                 "checked_utc": "2026-12-10T00:01:40Z"}
+    preseal = {"schema": AF.PRESEAL_SCHEMA, "pass": True, "gpu_uuid": preflight["gpu_uuid"],
+               "gpu_name": preflight["gpu_name"], "driver": preflight["driver"],
+               "free_memory_mib": 80000, "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
+               "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB, "preflight_peak_mib": 0.0,
+               "listener_pid": 1234, "server_pid": 1234, "co_tenant_count": 0,
+               "co_tenant_memory_mib": 0.0, "checked_utc": "2026-12-10T00:01:50Z"}
+    replay_preflight = {**preflight, "server_pid": 5678, "listener_pid": 5678,
+                        "checked_utc": "2026-12-10T00:01:55Z"}
+    replay_preseal = {**preseal, "server_pid": 5678, "listener_pid": 5678,
+                      "checked_utc": "2026-12-10T00:01:59Z"}
+    write_json(root / "preflight.json", preflight)
+    write_json(root / "prediction_preseal.json", preseal)
+    write_json(root / "replay_preflight.json", replay_preflight)
+    write_json(root / "replay_preseal.json", replay_preseal)
     receipts = {}
     for source, tier in (("sweep2", "T0"), ("g5", "T1")):
         rel = f"receipts/{source}.json"
@@ -268,18 +296,27 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     calls.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in raw_rows))
     replay_calls = root / "replay_calls.jsonl"
     replay_calls.write_text("")
-    preflight = {"schema": "r1_c3_a4_preflight/v1", "pass": True}
-    write_json(root / "preflight.json", preflight)
     raw_pin = {"path": "raw_answers.jsonl", "sha256": sha(raw.read_bytes())}
     calls_pin = {"path": "calls.jsonl", "sha256": sha(calls.read_bytes())}
     prediction = {"schema": AF.PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
                   "attempt": 1, "prior_infrastructure_stop": False, "code_commit": p.code,
-                  "inputs_manifest_sha256": manifest_sha, "raw_answers": raw_pin, "calls": calls_pin}
+                  "inputs_manifest_sha256": manifest_sha, "raw_answers": raw_pin, "calls": calls_pin,
+                  "process_id": 111, "server_pid": 1234,
+                  "runtime": {"path": "runtime.json", "sha256": sha((root / "runtime.json").read_bytes())},
+                  "preflight": {"path": "preflight.json", "sha256": sha((root / "preflight.json").read_bytes())},
+                  "preseal": {"path": "prediction_preseal.json",
+                              "sha256": sha((root / "prediction_preseal.json").read_bytes())}}
     write_json(root / "prediction_receipt.json", prediction)
     replay = {"schema": AF.REPLAY_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
               "attempt": 1, "prior_infrastructure_stop": False, "inputs_manifest_sha256": manifest_sha,
               "fresh_process": True, "server_restarted": True, "raw_replies_identical": True,
-              "n_mismatches": 0, "max_abs_bin_probability_difference": 0.0}
+              "n_mismatches": 0, "max_abs_bin_probability_difference": 0.0,
+              "process_id": 222, "prediction_process_id": 111, "server_pid": 5678,
+              "prediction_server_pid": 1234,
+              "preflight": {"path": "replay_preflight.json",
+                            "sha256": sha((root / "replay_preflight.json").read_bytes())},
+              "preseal": {"path": "replay_preseal.json",
+                          "sha256": sha((root / "replay_preseal.json").read_bytes())}}
     write_json(root / "replay_receipt.json", replay)
     preselect = {"choice": "A4", "dev_values": {"A4": 0.125}}
     receipt = {"schema": AF.COMPLETION_SCHEMA, "pass": True, "run_id": "synthetic-a4",
@@ -475,7 +512,7 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     host_sha = write_json(paper.root / host_path, {"schema": AF.HOST_CHECK_SCHEMA, "pass": True,
                                                    "record_sha256": record_sha, "code_commit": paper.code,
                                                    "n_predictions": 6658, "artifacts_verified": True,
-                                                   "checker_code_sha256": checker_sha,
+                                                   "host_evidence_verified": True, "checker_code_sha256": checker_sha,
                                                    "verification_scope": AF.VERIFICATION_SCOPE})
     paper.commit("synthetic A4 host check")
     review = _accepted_review(paper, {"record_sha256": record_sha, "code_commit": paper.code,
@@ -502,6 +539,12 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
         AF.secondary_predictions("T0", forged, root=paper.root, artefact_root=root)
     result = RP.check_prerequisites("T0", row, root=paper.root)
     assert result["a4"]["status"] == "supplementary" and result["units"][5]["status"] == "omitted"
+    late_record_path = "docs/r1/arms_frozen/A4_LATE_SYNTHETIC.md"
+    paper.write(late_record_path, AF.render_record(record))
+    paper.commit("synthetic late A4 attachment")
+    paper.publish()
+    with pytest.raises(AF.A4FreezeError, match="exactly one published"):
+        AF.secondary_predictions("T0", root=paper.root, artefact_root=root)
     late_path = "docs/r1/reports/a4_synthetic/LATE.json"
     paper.write(late_path, "{}\n")
     paper.commit("synthetic late A4 evidence")
@@ -831,6 +874,37 @@ def test_authorization_draft_has_exact_checker_keys():
     assert set(fields) == AF.AUTHORIZATION_KEYS
     assert fields["fallback_reasons"] == AF.C.SIGNED_FALLBACK_REASONS
     assert fields["calibration_target"] == AF.CALIBRATION_TARGET
+
+
+def test_host_evidence_checker_enforces_floor_settings_and_cotenant_memory():
+    runtime = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+               "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
+               "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
+                         "--chat-template-kwargs", '{"enable_thinking":false}'],
+               "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
+                           "chat_template_kwargs": {"enable_thinking": False}}}
+    obs = {"schema": AF.PREFLIGHT_SCHEMA, "pass": True, "endpoint": "http://127.0.0.1:18999",
+           "server_pid": 1234, "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
+           "gpu_name": "NVIDIA RTX 6000 Ada", "driver": "550.0", "free_memory_mib": 80000,
+           "model": runtime["model"], "model_sha256": runtime["model_sha256"],
+           "server_sha256": runtime["server_sha256"], "template_path": runtime["template_path"],
+           "template_sha256": runtime["template_sha256"], "server_defaults": dict(runtime["request"]),
+           "effective": {**runtime["request"], "thinking": False},
+           "effective_source": "/props.default_generation_settings",
+           "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
+           "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB, "preflight_peak_mib": 0.0,
+           "listener_pid": 1234, "co_tenant_count": 0, "co_tenant_memory_mib": 0.0,
+           "server_args_sha256": "3" * 64, "checked_utc": "2026-12-10T00:01:40Z"}
+    expected = {"signed_utc": "2026-12-10T00:01:30Z"}
+    AF._host_observation(json.dumps(obs).encode(), runtime, expected, kind="preflight", server_pid=1234)
+    for change in ({"signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB - 1},
+                   {"free_memory_mib": AF.MIN_ADMISSION_FREE_MIB - 1},
+                   {"effective": {**obs["effective"], "temperature": 0.5}},
+                   {"co_tenant_count": True}, {"co_tenant_memory_mib": -1}):
+        with pytest.raises(AF.A4FreezeError, match="evidence"):
+            AF._host_observation(json.dumps({**obs, **change}).encode(), runtime, expected,
+                                 kind="preflight", server_pid=1234)
 
 
 def test_replay_max_difference_rejects_boolean_negative_and_nonfinite_values():

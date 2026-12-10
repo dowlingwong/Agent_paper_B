@@ -51,9 +51,9 @@ Attempt 2 is admissible only when ``attempt-01/STOP.json`` records an
 infrastructure STOP with ``retry_allowed: true``.  Protocol, replay, fallback-
 limit and signed-input digest STOPs are never retried; transport/server/isolation
 losses are infrastructure STOPs.  Every output is write-once; a stopped attempt
-is preserved and never reused.  ``RUNTIME.json`` uses the top-level
-``F.RUNTIME_SCHEMA`` wire format; the signed manifest carries its schema-less
-core, and the attempt checkpoint carries the full wire object.
+is preserved and never reused.  ``RUNTIME.json`` uses the shared
+``a4_contract.RUNTIME_SCHEMA`` wire format; the signed manifest carries its
+schema-less core, and the attempt checkpoint carries the full wire object.
 """
 from __future__ import annotations
 
@@ -86,8 +86,8 @@ from r1.c3.arms import rule_skip
 N_PREDICTIONS = 6658
 FALLBACK_LIMIT_PERCENT = 1
 REPLAY_TOLERANCE = 1e-4
-PREFLIGHT_SCHEMA = "r1_c3_a4_preflight/v1"
-PRESEAL_SCHEMA = "r1_c3_a4_preseal/v1"
+PREFLIGHT_SCHEMA = C.PREFLIGHT_SCHEMA
+PRESEAL_SCHEMA = C.PRESEAL_SCHEMA
 PREDICTION_RECEIPT_SCHEMA = F.PREDICTION_RECEIPT_SCHEMA
 REPLAY_RECEIPT_SCHEMA = F.REPLAY_RECEIPT_SCHEMA
 STOP_SCHEMA = C.STOP_SCHEMA
@@ -392,7 +392,7 @@ class HttpTransport:
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise InfrastructureStop("model transport/server failure") from exc
         try:
-            reply = json.loads(raw.decode())
+            reply = _strict_json(raw, "HTTP completion envelope")
             choice = reply["choices"][0]
             message = choice["message"]
             usage = reply.get("usage") or {}
@@ -412,7 +412,7 @@ class HttpTransport:
             if not isinstance(reasoning, str):
                 raise ValueError("malformed reasoning_content")
             return ModelReply(content, finish, prompt_tokens, completion_tokens, reasoning)
-        except (KeyError, IndexError, TypeError, ValueError, UnicodeError) as exc:
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError, UnicodeError) as exc:
             raise ProtocolStop(f"malformed HTTP completion envelope: {exc}") from exc
 
 
@@ -1517,8 +1517,14 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
     if not isinstance(detail, Mapping):
         raise ProtocolStop("PRE-SELECT did not return a detail object")
     expected_nodes = set(loaded.manifest["t1_nodes"]) | set(loaded.primary["t0_nodes"])
+    per_node, left_out = detail.get("per_node"), detail.get("left_out")
+    if isinstance(left_out, dict):
+        left_out = dict(left_out)
+        present = set(per_node) if isinstance(per_node, dict) else set()
+        for node in expected_nodes - present - set(left_out):
+            left_out[node] = "no labelled dev row"
     preselect = {"schema": PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": detail.get("score")},
-                 "per_node": detail.get("per_node"), "left_out": detail.get("left_out")}
+                 "per_node": per_node, "left_out": left_out}
     try:
         preselect = C.validate_preselect(preselect, expected_nodes=expected_nodes)
     except C.ContractError as exc:
