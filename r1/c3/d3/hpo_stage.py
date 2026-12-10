@@ -1293,6 +1293,7 @@ def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any
     _require(not state["code_dirty"], "the completion checkout has uncommitted or untracked R1 code")
     _require(fields["paper_commit"] == state["code_commit"],
              f"the note's paper_commit differs from the completion checkout {state['code_commit']}")
+    _pinned_harness(plan["harness_root"])
     observed_audit = _probe_audit_python(plan["audit_python"])
     _require(_same_worker(plan["audit_worker"], observed_audit),
              "the audit interpreter or packages changed since the sealed preflight")
@@ -1310,6 +1311,17 @@ def _read_outcome_row(run: Path, campaign_id: str) -> dict[str, Any]:
     _require(isinstance(row, dict) and row.get("campaign_id") == campaign_id,
              f"{campaign_id}: outcome_row.json names a different campaign")
     return row
+
+
+def _completion_code_hashes() -> dict[str, str]:
+    """Hashes of the code paths the completion itself executes (all also pinned by paper_commit)."""
+    root = Path(__file__).resolve().parents[3]
+    return {
+        "r1/c3/d3/hpo_stage.py": sha256_file(Path(__file__)),
+        "r1/c3/audit.py": sha256_file(root / "r1/c3/audit.py"),
+        "r1/c3/d3/hpo_audit_exec.py": sha256_file(root / "r1/c3/d3/hpo_audit_exec.py"),
+        "r1/c3/d3/hpo_runner.py": sha256_file(root / "r1/c3/d3/hpo_runner.py"),
+    }
 
 
 def complete_audits(stage_dir: Path | str, *, jobs: int = 1,
@@ -1419,6 +1431,7 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "code_commit": fields.get("paper_commit"), "sealed_plan_code_commit": plan["code_commit"],
             "harness_commit": plan["harness_commit"],
             "launcher_sha256": sha256_file(Path(__file__)), "note_sha256": note_sha,
+            "code_hashes": _completion_code_hashes(),
             "sealed_plan_sha256": scene["sealed_plan_sha256"],
             "sealed_preflight_sha256": scene["sealed_preflight_sha256"],
             "sealed_manifest_sha256": scene["sealed_manifest_sha256"],
@@ -1443,6 +1456,7 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "completion_of": str(stage_dir), "code_commit": fields.get("paper_commit"),
             "sealed_plan_code_commit": plan["code_commit"],
             "harness_commit": plan["harness_commit"], "note_sha256": note_sha,
+            "code_hashes": _completion_code_hashes(),
             "plan_sha256": plan["plan_sha256"],
             "preflight_sha256": sha256_file(stage_dir / "preflight.json"),
             "sealed_manifest_sha256": scene["sealed_manifest_sha256"],
