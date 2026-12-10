@@ -270,7 +270,7 @@ seed, so completing them changes no selection; treated like a §3.1 infrastructu
 unless fixed). C — report HPO-REF on six nodes with tabular_mlp disclosed as missing.
 **Proposed reply (NOT yet given by the author):** "HPO-REF 按方案 B：基础设施故障，审过后补完 tabular_mlp 的 36 个审计（保留已完成的 campaign 和 216 个审计并做哈希核对），重发 note 经独立审阅后由协调者发布并推 main"
 
-## 10 Dec — D.3c scoping choices Q1–Q8 (Level 2, author) — needed before Local builds the D.3c units (optional for submission)
+## 10 Dec — D.3c scoping choices Q1–Q8 (Level 2, author) — CLOSED: as recommended → R1-D3C-SCOPE-Q1-Q8 — needed before Local builds the D.3c units (optional for submission)
 From docs/r1/proposals/D3C_SCOPING_MEMO_20261127.md §5 (recommendations are the memo's):
 Q1 controller hook: (a) engine files of a new harness commit (rec.) | (b) wire into run_real_campaign.
 Q2 A0 on T1: (b) engine switch so A0 executes duplicates as on T0 (rec.) | (a) native loop disclosed | (c) (b) + A0R fifth arm (+25 % campaigns).

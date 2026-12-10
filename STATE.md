@@ -1080,3 +1080,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **10:30 (11 Dec):** AUTHOR allowed HPO completion attempt 2 → PLAN §10 11 Dec (a) R1-HPO-REF-STAGE-COMPLETION-RETRY merged to main (D8 OK). Compute finishing attempt-2 prep → review → coordinator publishes → run. Author asked for an explanation of D.3c Q1–Q8 (sent).
 
 **11 Dec 00:30 daily:** backup OK → /Volumes/mac_mini_backup/paperb_evidence/git/20261211 (Agent_paper_B main+coord bundle, manuscript --all bundle; verified; evidence store 0 files; drive 149 MB). Disk free 347 GiB; worktrees 135 (up from 113 — today's HPO/A4 tasks); .scratch local 5.5M, writer 9.7M. step-5 10 Dec total 1,159.94 CNY. Compute preparing HPO completion attempt 2 (39914c8f). Awaiting author: D.3c Q1–Q8.
+
+**00:50:** AUTHOR decided D.3c Q1–Q8 as recommended → PLAN §10 11 Dec (b) R1-D3C-SCOPE-Q1-Q8 on main (D8 OK); local/20261210-05 unblocked (after P0 A4).
