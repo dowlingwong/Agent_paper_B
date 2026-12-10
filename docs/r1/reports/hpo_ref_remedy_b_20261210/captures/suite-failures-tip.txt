@@ -10,8 +10,8 @@ ERROR r1/tests/test_paper_a_status.py::test_runner_accepts_only_clear
 ERROR r1/tests/test_paper_a_status.py::test_running_with_card_clears
 ERROR r1/tests/test_paper_a_status.py::test_stale_running_state_is_unknown
 ERROR r1/tests/test_paper_a_status.py::test_unknown_omits_key[kw0]
-ERROR r1/tests/test_paper_a_status.py::test_unknown_omits_key[kw1]
 ERROR r1/tests/test_paper_a_status.py::test_unknown_omits_key[kw10]
+ERROR r1/tests/test_paper_a_status.py::test_unknown_omits_key[kw1]
 ERROR r1/tests/test_paper_a_status.py::test_unknown_omits_key[kw2]
 ERROR r1/tests/test_paper_a_status.py::test_unknown_omits_key[kw3]
 ERROR r1/tests/test_paper_a_status.py::test_unknown_omits_key[kw4]
@@ -39,6 +39,7 @@ FAILED r1/tests/test_c3_arms_freeze.py::test_train_command_binds_receipts_and_fe
 FAILED r1/tests/test_c3_audit.py::test_real_worker_run_is_seed_deterministic
 FAILED r1/tests/test_c3_control_dryrun.py::test_control_dryrun_end_to_end
 FAILED r1/tests/test_c3_release.py::test_author_rows_find_what_the_analysis_guard_finds_on_the_real_plan
+FAILED r1/tests/test_c3_sweep2_audit.py::test_extract_verify_build_and_plan
 FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_llamacpp_from_the_deepthought_config
 FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_llamacpp_resumes_after_kill_mid_campaign
 FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_llamacpp_watchdog_restarts_a_killed_server
@@ -47,7 +48,6 @@ FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_retry_and_permanen
 FAILED r1/tests/test_c3_sweep_dryrun.py::test_c3_sweep_dryrun_watchdog_restarts_a_killed_runner
 FAILED r1/tests/test_c3_sweep_resume.py::test_orphaned_instance_is_stopped_only_when_it_is_provably_ours
 FAILED r1/tests/test_c3_sweep_resume.py::test_resume_refuses_while_an_earlier_runner_process_lives
-FAILED r1/tests/test_c3_sweep2_audit.py::test_extract_verify_build_and_plan
 FAILED r1/tests/test_collector_observability.py::test_failed_leaf_persists_class_traceback_and_time
 FAILED r1/tests/test_collector_observability.py::test_failed_root_is_persisted_before_it_propagates
 FAILED r1/tests/test_cooperative_lease.py::test_guardian_witness_validation_accepts_only_the_fixed_method
@@ -141,13 +141,13 @@ FAILED r1/tests/test_t1_g5_tasl.py::test_two_cards_xc3_fail_b_removes_a_failed_n
 FAILED r1/tests/test_t1_tasl_chain.py::test_the_seven_node_row_assembles_across_the_three_notes
 FAILED r1/tests/test_t1_tasl_crosscheck.py::test_default_part_on_both_hosts_seal_and_compare
 FAILED r1/tests/test_t1_tasl_crosscheck.py::test_short_job_on_tasl7_then_compare_with_the_g1b_tasl2_attempt
-FAILED r1/tests/test_t1_tasl_g1b_ar.py::test_ar_node_job_end_to_end
-FAILED r1/tests/test_t1_tasl_g1b_ar.py::test_ar_seal_assemble_summarise_are_its_own
 FAILED r1/tests/test_t1_tasl_g1b.py::test_close_attempt_for_a_crash_without_record
 FAILED r1/tests/test_t1_tasl_g1b.py::test_node_job_author_stops_end_the_node
 FAILED r1/tests/test_t1_tasl_g1b.py::test_node_job_end_to_end
 FAILED r1/tests/test_t1_tasl_g1b.py::test_refusals_before_the_run_use_up_nothing_and_infrastructure_stops_may_be_retried
 FAILED r1/tests/test_t1_tasl_g1b.py::test_seal_assemble_summarise
+FAILED r1/tests/test_t1_tasl_g1b_ar.py::test_ar_node_job_end_to_end
+FAILED r1/tests/test_t1_tasl_g1b_ar.py::test_ar_seal_assemble_summarise_are_its_own
 FAILED r1/tests/test_t1_tasl_g5_ar_projection.py::test_the_other_figures_the_draft_quotes
 FAILED r1/tests/test_t2_acceptance.py::test_expected_record_matches_simulation
 FAILED r1/tests/test_trackp_gpu_lease.py::test_ada_e0_uses_host_lock_for_standalone_and_job_lock_for_direct

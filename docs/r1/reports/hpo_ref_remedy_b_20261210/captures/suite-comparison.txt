@@ -1,7 +1,8 @@
 # Full r1/tests suite: base vs remedy-B tip
 
 Base: origin/main 0b303864d3f941c1a26f35468e72bdd882141466
-Tip:  compute-20261210-hpo-remedy-b (reviewed code tip; hash in RECORD.md)
+Tip:  compute-20261210-hpo-remedy-b at code commit f4fa34f6067676f1099491226236e626d378e9dd
+      (full suite rerun at the final code tip; branch tip advances only by docs commits)
 Harness: /Users/wongdowling/Documents/agent_paper_B-workers/compute/.harness-9bb-clone @ 9bb416805175149eb87b71f28d77530572aa4bce (clean)
 Python: /Users/wongdowling/anaconda3/bin/python (3.11.5)
 Command (both):
@@ -14,7 +15,7 @@ environment, so they fail collection identically on base and tip (ModuleNotFound
 They are Track P training tests, unrelated to this deliverable.
 
 Base summary: 145 failed, 5112 passed, 176 skipped, 2 warnings, 25 errors in 716.02s
-Tip summary:  145 failed, 5123 passed, 176 skipped, 2 warnings, 25 errors in 715.74s
+Tip summary:  145 failed, 5124 passed, 176 skipped, 2 warnings, 25 errors in 652.12s
 
 FAILED/ERROR IDs (normalised to file::test, reason stripped):
   base: 170 unique IDs (suite-failures-base.txt)
@@ -23,8 +24,9 @@ FAILED/ERROR IDs (normalised to file::test, reason stripped):
   gone in tip: 0
   identical set: yes
 
-The 11 additional passing tests are the new remedy-B tests plus the one-line NOTE_REQUIRED test
-change; no existing test ID changed state.
+The 12 additional passing tests are exactly the 12 new remedy-B tests in
+r1/tests/test_d3_hpo_completion.py (the earlier 11-test capture was taken before the 12th test
+was added); the one-line NOTE_REQUIRED test change is an existing test and did not change state.
 
 Known base environment failure also present on both:
 r1/tests/test_d3_hpo_runner.py::test_g6_default_runner_uses_the_bound_openml_cache

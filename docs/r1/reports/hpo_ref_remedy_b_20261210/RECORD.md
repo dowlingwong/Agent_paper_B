@@ -15,7 +15,7 @@ pending; this record is the remedy-B preparation the coordinator carded at
 | Queue | `origin/coord/coordinator` `3783ab9a723908fc7caa07eb24c5acb6aab366ea` |
 | Report parent | `origin/coord/compute` `2a9f76bf6eb6b6f6f031d8e1a312817a6eedbae3` (report 192) |
 | Deliverable branch | `compute-20261210-hpo-remedy-b` |
-| Code commit | `2e27088b49ca1f1982219a292b554cf7b7284b6a` |
+| Code commit (r1 code last changed) | `f4fa34f6067676f1099491226236e626d378e9dd` |
 
 ## Result
 
@@ -55,10 +55,12 @@ kept; moving it would change a signed pin. The bounded probe retry covers the tr
   the documented base environment failure
   `test_g6_default_runner_uses_the_bound_openml_cache` (local `python3` resolves elsewhere; the full
   suite comparison below shows the same ID failing on base and tip).
-- Full `r1/tests` base versus branch: `captures/suite-comparison.txt` — 145 failed, 5,112 passed,
-  176 skipped, 25 errors on base vs 145 failed, 5,123 passed, 176 skipped, 25 errors on tip; the same
-  170 failure/error IDs, **0 new**; the 11 extra passes are the new remedy-B tests and the one-line
-  `NOTE_REQUIRED` change. Two Track P modules are ignored on both sides (torch absent locally).
+- Full `r1/tests` base versus final code tip: `captures/suite-comparison.txt` — 145 failed, 5,112
+  passed, 176 skipped, 25 errors on base (`0b303864`) vs 145 failed, 5,124 passed, 176 skipped, 25
+  errors on the final code tip (`f4fa34f6`); the same 170 failure/error IDs, **0 new**; the 12 extra
+  passes are exactly the 12 new remedy-B tests. The one-line `NOTE_REQUIRED` change is an existing
+  test and did not change state. Two Track P modules are ignored on both sides (torch absent
+  locally).
 - Real read-only scene check: `captures/check-completion-20261210.json`.
 - Probe latency: `captures/probe-latency-20261210.json`; interpreter/command metadata:
   `captures/probe-latency-metadata-20261210.json`.
@@ -66,10 +68,10 @@ kept; moving it would change a signed pin. The bounded probe retry covers the tr
 ## Note draft
 
 `docs/r1/authorizations/HPO_REF_STAGE_COMPLETION_DRAFT_20261210.md`, sha256
-`263b4c2969fe03a3990282a76058009cf2b1b7a3aafd703dc9957666679b2b91`. It is a draft: `approved:
+`786ceb0b61b49c6e551682fdcc8e712f8636f40fecccfc00a001709b90c3e055`. It is a draft: `approved:
 false`, `signed_by: <pending>`, and one `<pending>` field (`paper_commit`) that the
 coordinator/author fills from the signing checklist at the exact review/merge commit; the
-`launcher_sha256` is concrete (`117dd5fa…`) and is re-hashed after any review edit. The sealed
+`launcher_sha256` is concrete (`c6610f2e…`) and is re-hashed after any review edit. The sealed
 plan, preflight, manifest and STOP hashes are concrete and must not change.
 
 ## Decisions made alone
