@@ -15,7 +15,7 @@ phase: hpo_ref_cpu
 signed_by: <pending: author>
 predeclaration: docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
 predeclaration_sha256: 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
-paper_commit: b337be755a6ec6b373894151d52a1b70166327b6
+paper_commit: <pending: preflight code commit>
 harness_commit: 9bb416805175149eb87b71f28d77530572aa4bce
 analysis_sha256: e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb
 launcher_sha256: feea6ec99c76cdf35b3f2c8ebdd15265c739dafb76003fc7e7faecbfa9bab5c3
