@@ -448,6 +448,23 @@ def _set_thread_caps() -> None:
         os.environ[key] = value
 
 
+def _lead_path_with_audit_python(python: Path | str) -> None:
+    """Put the audit interpreter's ``bin`` first on ``PATH`` for the in-process audit runner.
+
+    The G6 runner starts each node command as ``python3 ...`` and
+    :func:`r1.c3.audit.worker_runtime` resolves that name from the *current* ``PATH``.
+    The smoke runs the audit in this process, so without this the node would run under
+    whichever ``python3`` the caller's shell had (the SMAC environment, in the failed
+    attempt) and the recorded identity would not match the probed audit worker.
+    Production already sets the same prefix on the audit subprocess environment.
+    """
+    bin_dir = str(Path(python).parent)
+    current = os.environ.get("PATH", "")
+    parts = current.split(os.pathsep) if current else []
+    if not parts or Path(parts[0]) != Path(bin_dir):
+        os.environ["PATH"] = bin_dir + (os.pathsep + current if current else "")
+
+
 def _host_state(workers: int) -> dict[str, Any]:
     _require(type(workers) is int and 1 <= workers <= MAX_WORKERS,
              f"workers must be 1..{MAX_WORKERS}, not {workers!r}")
@@ -1009,6 +1026,8 @@ def engineering_smoke(*, repo_root: Path | str, harness: Path | str, data_cache_
     _set_thread_caps()
     worker = _probe_campaign_worker(worker_python)
     audit_worker = _probe_audit_python(audit_python)
+    # The smoke runs G6 in this process; its ``python3`` must resolve to the probed audit worker.
+    _lead_path_with_audit_python(audit_python)
     _host_state(MAX_WORKERS)
     cache = _cache_manifest(data_cache_root)
     _output_check(out, repo_root)

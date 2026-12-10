@@ -1,5 +1,7 @@
 import hashlib
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -351,6 +353,14 @@ def test_engineering_smoke_records_the_real_path_shape(tmp_path, monkeypatch):
                                                                    "workers": workers})
     monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
                                                                 "code_dirty": False, "docs_dirty": False})
+    # A bin directory whose python3 differs from the caller's PATH.  The in-process audit
+    # runner starts nodes as ``python3``; the smoke must lead PATH with the probed worker.
+    bindir = tmp_path / "audit-bin"
+    bindir.mkdir()
+    (bindir / "python").symlink_to(sys.executable)
+    (bindir / "python3").symlink_to(sys.executable)
+    original_path = os.environ.get("PATH", "")
+    seen = {}
 
     def campaign(payload):
         path = Path(payload["output_root"])
@@ -360,13 +370,18 @@ def test_engineering_smoke_records_the_real_path_shape(tmp_path, monkeypatch):
         return {"campaign_id": payload["campaign_id"], "path": str(path)}
 
     def audit(campaign_dir, out_dir, **kwargs):
+        seen["python3"] = shutil.which("python3")
         return [object()] * len(kwargs["seeds"])
 
-    smoke = hpo_stage.engineering_smoke(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
-                                        data_cache_root=cache, worker_python=Path(sys.executable),
-                                        audit_python=Path(sys.executable), out=out,
-                                        campaign_runner=campaign, audit_runner=audit)
+    try:
+        smoke = hpo_stage.engineering_smoke(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
+                                            data_cache_root=cache, worker_python=Path(sys.executable),
+                                            audit_python=bindir / "python", out=out,
+                                            campaign_runner=campaign, audit_runner=audit)
+    finally:
+        os.environ["PATH"] = original_path
     assert smoke["status"] == "PASS" and len(smoke["campaigns"]) == 8
     assert all(c["worker_runs"] == 21 and c["worker_successes"] == 20 for c in smoke["campaigns"])
+    assert seen["python3"] == str(bindir / "python3")
     assert smoke["projection"]["projected_total_hours"] > 0
     assert (out / "smoke.json").is_file() and (out / "SHA256SUMS").is_file()
