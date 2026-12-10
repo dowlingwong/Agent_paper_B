@@ -14,3 +14,13 @@ new checker module; T8 information-isolation clause (no D.3a/D.3b, Step5, decisi
 Leave **B1 (p_positive target), the reporting threshold, fallback limit/retry, card policy and the release-definition confirmation** as
 clearly marked `<author decision>` slots with the review's recommended values noted — the coordinator brings them to the author.
 Also draft item 7: the G.5 code-pin supersession amendment text (re-pin `release.py`/`arms_freeze.py` per `G5_TAILS_CODE_PINS`). Report tips.
+
+## Recheck ACCEPTED WITH MINORS @ 68178325 (`review-20261210-a4-drafts-claude` @ 510f1a3a, A4_STAGED_DRAFTS_CLAUDE_RECHECK_20261210.md) — next edits
+Amendment: §1.2 "including the pending calibration target" → "including the calibration target"; §2 → "a separately signed code-pin
+supersession amendment (draft: `docs/r1/proposals/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_DRAFT_20261210.md`)". Authorization: rewrite
+the D2–D5 slots in the recheck's exact filled wording, keeping each as `<author decision: …>` until the author replies (D5 card floor:
+max(34 GiB, preflight peak + 4 GiB)). Supersession draft: S1 full signed key set (base prereg digest, original amendment digest,
+implementation + review commits, all eight pins, new module pins, signer, timestamp); S2 add `a4_supplementary_sha256` (and
+`release_prerequisites_sha256` if separate); S3 sequencing — the release.py change merges to main only with/after the published signed
+supersession; until then A4 and every train/dev reader (incl. C1) run on a commit whose release.py is byte-identical to `5b5f6d4f…`; scope
+"all prospective partition access and release execution". Report tips.

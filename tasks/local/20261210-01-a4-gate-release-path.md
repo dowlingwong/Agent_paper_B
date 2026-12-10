@@ -26,3 +26,9 @@ scorer, isotonic fit, prediction writer, completion receipt, runtime/inputs mani
 assembler + checker in a **new module** (arms_freeze.py untouched) with synthetic refusal fixtures; (6) release.py two-record + omission
 grammar, A4 binding/refusal in the secondary reader, synthetic tests for both routes + a late-attach attempt. Note B4: any release.py change
 trips `G5_TAILS_CODE_PINS` — the signed pin-supersession amendment must land with it. Full suite base vs tip; tier-E review per item.
+
+## S3 sequencing (A4 recheck 510f1a3a) — binding for Local and Compute
+Every partition read (train/dev too) passes `_g5_tails_prereg`, which compares the committed `release.py` to `5b5f6d4f…`. So: develop the
+release.py two-record/omission change on its own branch; it merges to main only with or after the published signed code-pin
+supersession. Until then A4 PRE-SELECT/calibration, C1 and any other train/dev reader run on a commit whose release.py is byte-identical
+to `5b5f6d4f…`. Put the new A4 checker in its own module (to be pinned as `a4_supplementary_sha256`).

@@ -996,3 +996,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **10:15:** AUTHOR: 'step-5 去除上限，就使吧' → DAILY_CAP_CNY = inf in tools/step5_worker.py (ledger still records spend; backup _tool_backups/step5_worker.py.bak-20261210-cap170); Local round limit 90 → 180 min (rounds were cut before their report); Local restarted (was in cap wait, no round running).
 
 **11:55:** Writer delivered A4 draft revisions T1–T8 + G.5 code-pin supersession draft (writer-20261210-04 @ 68178325) → re-review routed. Local resumed (uncapped), on A4 code (branch local-round/a4-gate-20261210). step-5 today 184.10 CNY (640 steps). Awaiting author: HPO-REF approval; A4 five decisions.
+
+**12:30:** A4 drafts recheck ACCEPTED WITH MINORS (510f1a3a): amendment signable after D1 + 2 wording edits; D5 card floor made numeric (max(34 GiB, peak+4 GiB)); supersession draft needs S1–S3 (S3: release.py change merges only with/after signed supersession; train/dev readers stay on release.py 5b5f6d4f) → Writer edits carded; S3 added to Local card; AUTHOR.md reply updated.
