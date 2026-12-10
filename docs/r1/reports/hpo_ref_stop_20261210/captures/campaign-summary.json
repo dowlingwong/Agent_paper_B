@@ -1,0 +1,95 @@
+{
+ "by_arm_node": {
+  "RS/digits_mlp": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 1289.0046610000002,
+   "worker_successes": 360
+  },
+  "RS/openml_breast_w": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 722.656224,
+   "worker_successes": 360
+  },
+  "RS/openml_climate": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 775.236842,
+   "worker_successes": 360
+  },
+  "RS/openml_credit_approval": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 815.1453799999998,
+   "worker_successes": 360
+  },
+  "RS/openml_ionosphere": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 771.4039300000001,
+   "worker_successes": 360
+  },
+  "RS/openml_sonar": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 762.9428330000002,
+   "worker_successes": 360
+  },
+  "RS/tabular_mlp": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 807.7328669999998,
+   "worker_successes": 360
+  },
+  "SMAC3/digits_mlp": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 889.6789769999999,
+   "worker_successes": 360
+  },
+  "SMAC3/openml_breast_w": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 672.5551639999999,
+   "worker_successes": 360
+  },
+  "SMAC3/openml_climate": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 762.8024250000001,
+   "worker_successes": 360
+  },
+  "SMAC3/openml_credit_approval": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 811.2571199999999,
+   "worker_successes": 360
+  },
+  "SMAC3/openml_ionosphere": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 819.027185,
+   "worker_successes": 360
+  },
+  "SMAC3/openml_sonar": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 809.411382,
+   "worker_successes": 360
+  },
+  "SMAC3/tabular_mlp": {
+   "campaigns": 18,
+   "worker_failures": 0,
+   "worker_seconds": 877.6836050000001,
+   "worker_successes": 360
+  }
+ },
+ "campaigns": 252,
+ "pooled_worker_failure_rate": 0.0,
+ "worker_failures": 0,
+ "worker_hours_total": 3.2184829430555557,
+ "worker_seconds_total": 11586.538595,
+ "worker_successes": 5040,
+ "zero_success_campaigns": 0
+}
