@@ -144,7 +144,7 @@ The receipt and plan bytes are committed under
 ## Re-issued draft note
 
 `docs/r1/authorizations/HPO_REF_STAGE_REISSUE_DRAFT_20261210.md`, sha256
-`387960d24f6c9bb998b5ddff5e91994e924422cb8aa09ad546d28d8c22ed9167` at the committed
+`d3a620d8652b1769b0030fecd80d401baf3e614fcde2120d45290ee7b18e2f85` at the committed
 tip (the key block was filled from the stage-20261210g preflight after the preflight
 checkout). It is a copy of the signed 10 Dec note with only the remedy-A changes:
 
@@ -170,13 +170,60 @@ consistently with `approved: false`. The production-launch paragraph now says th
 first attempt's 3.2185 CPU-h stays charged and reported; the fresh re-run is projected at
 ≈ 9.0–13.7 CPU-h total, bounded at ≈ 37.5 h.
 
+**Review conditions R1/R2/n1 (10 Dec).** The coordinator's remedy recheck (ACCEPTED WITH CONDITIONS
+`760694d2`) asked for three changes before the author decides. They are applied in the final note:
+
+- **R1:** the signing instruction now names the **new path
+  `docs/r1/authorizations/hpo_ref_20261210b.md`** and forbids overwriting `hpo_ref_20261210.md`; that
+  path is named in the production `--note` command and in the PLAN release row.
+- **R2:** the note now states explicitly that the signed note `hpo_ref_20261210.md`
+  (`b2c4fa1f…`) is **superseded for any launch**, and that the attempt-1 campaigns under
+  `stage-20261210f/run` are **never audited, never read for an outcome and never tabled**.
+- **n1:** the stale note hash `387960d2…` in this record is replaced by the final note hash above.
+
+## Five-node audit-path smoke (R1 recommendation)
+
+The review also recommended a ≈5 CPU-min ENGINEERING_ONLY smoke on the five nodes the first smoke
+skipped, with RS and instance seed 6301, through the audit phase. It ran on deepthought in tmux
+`hpo-ref-smoke5-20261210a` (pane pid 377961), 2026-12-10T12:07:33–12:13:29Z, using the frozen launcher
+and an external driver that overrides only the in-memory smoke selection (no committed launcher byte
+changes). **Verdict: PASS.**
+
+| Node | Worker successes / runs | Failure classes | Audit runs | Audit status |
+|---|---|---|---|---|
+| `openml_climate` | 20 / 20 | none | 10 | finite, no error |
+| `openml_credit_approval` | 20 / 20 | none | 10 | finite, no error |
+| `openml_ionosphere` | 20 / 20 | none | 10 | finite, no error |
+| `openml_sonar` | 20 / 20 | none | 10 | finite, no error |
+| `tabular_mlp` | 20 / 20 | none | 10 | finite, no error |
+
+Totals: **5 campaigns / 100 charged worker runs / 100 successes, 0 failures; 50 audit seed runs, all
+finite, 0 audit errors.** The RS-only mean is 47.498 s per campaign (the first `openml_climate`
+campaign warms the cache at 86.749 s; the other four are 37.0–38.7 s) and 23.109 s per audit, a
+primary-only projection of 4.9425 h. That figure is a conservative coverage check, **not substituted**
+for the mixed-arm projection in the note; the full-stage projection and 37.54 h bound are unchanged.
+The check wrote no outcome table and computed no contrast.
+
+| Artifact | SHA-256 |
+|---|---|
+| `smoke5-20261210a/smoke.json` (PASS receipt) | `511e0891b9ad1f0220d989bf6d07ce53494b966fa35ac480dc6ccf8aa87baada` |
+| `smoke5-20261210a/cotenancy.log` | `d18b00106740490083bb9197a3e2029ccb86998a700b9588f6f508e10d653a64` |
+| `smoke5_driver.py` | `4d1e559979e2417a31fa83eb7523f90f8b2305b2fca02ba41312b34bf0a97ec1` |
+| `smoke5-20261210a/run.sh` | `6af7328b3a5edf9bf5357a263333c243719f1cfee9aac2f404d9c5547ca606bd` |
+
+The committed directory holds `smoke.json`, `cotenancy.log`, `run.sh` and a local `SHA256SUMS` over
+those three files; the remote full-output seal (328 entries over the campaign and scratch trees) has
+sha256 `42225d4e39acdc05d54ce08c197f54d538db1c11036e08780e0e1d9d0aed46bf`.
+
 ## Tests and checks
 
 | Check | Result |
 |---|---|
 | `pytest r1/tests/test_d3_hpo_stage.py` | **22 passed** |
 | `pytest r1/tests/test_d3_hpo_ref.py test_d3_hpo_runner.py test_d3_analysis.py test_d3_outcome_table.py` | **127 passed, 2 skipped, 18 subtests passed** |
+| `pytest r1/tests/test_d3_hpo_stage.py` (r2, pinned harness `9bb41680`) | **22 passed**; run locally against an extracted pinned-harness clone |
 | Full `r1/tests`, base `f09d73f1` vs code tip (code identical to `59bcae484`) | **same 136 FAILED/ERROR IDs, zero new**; base 5446 passed / 133 failed / 3 errors, tip 5450 passed / 133 failed / 3 errors (the 4 new tests pass); `captures/suite-comparison.txt` |
+| Five-node audit-path smoke (r2) | **PASS**: 5/5 campaigns, 100/100 worker successes, 0 failures, 50/50 finite audit seed runs |
 | `git diff --check`, docs-only after the code commit | clean |
 | Sealed inputs | no test/evaluation/T1 label or sealed path read; no campaign or audit run |
 
@@ -187,7 +234,12 @@ first attempt's 3.2185 CPU-h stays charged and reported; the fresh re-run is pro
 | Deliverable code commit (`r1/c3/d3/hpo_stage.py` last changed) | `59bcae484a415bcbcecfcc25556fd70aa99f9796` |
 | `r1/c3/d3/hpo_stage.py` | `b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb` |
 | `r1/tests/test_d3_hpo_stage.py` | `de25b3212dfa5e360be8356d89011f4fb63d8ca5f8636e681060c0b071412de9` |
-| Re-issued draft note | `273c796437a8ff7aa348909d436da140f2d38f5fd8b9f2f93047fad801e30e45` |
+| Re-issued draft note (final r2) | `d3a620d8652b1769b0030fecd80d401baf3e614fcde2120d45290ee7b18e2f85` |
+| Five-node smoke receipt `smoke5-20261210a/smoke.json` | `511e0891b9ad1f0220d989bf6d07ce53494b966fa35ac480dc6ccf8aa87baada` |
+| Five-node smoke `cotenancy.log` | `d18b00106740490083bb9197a3e2029ccb86998a700b9588f6f508e10d653a64` |
+| Five-node smoke driver | `4d1e559979e2417a31fa83eb7523f90f8b2305b2fca02ba41312b34bf0a97ec1` |
+| Five-node smoke wrapper | `6af7328b3a5edf9bf5357a263333c243719f1cfee9aac2f404d9c5547ca606bd` |
+| Five-node smoke remote full-output `SHA256SUMS` | `42225d4e39acdc05d54ce08c197f54d538db1c11036e08780e0e1d9d0aed46bf` |
 | `captures/preflight.json` | `f3bc87c1f2276b3d4ece6bb4487e13b63f2e07f79266b3e6eba38fd609474738` |
 | `captures/plan.json` | `f78d6ffb28848cf76e087c55bddb94becf41b014b70dfa40be5e39978612acec` |
 | Canonical `plan_sha256` | `7d831adc567c1ecbe2e2b8d0b24ab3f084c567516174404e757d45df9f76c51e` |
@@ -210,15 +262,22 @@ draft/“authorizes nothing” prose from a signed copy (M3). N1–N2 are left a
 changing the test or code would change the preflight/note binding for no evidence gain. The recheck
 verdict on the fixed tip is in the `coord/compute` report.
 
+The r2 addendum (R1/R2/n1 edits and the five-node audit-path smoke) is **submitted for the
+coordinator's short recheck**; no new tier-E review is claimed for it. The launcher, tests and
+preflight/note key block are unchanged, so the tier-E verdict on `d098cf62` still covers the code.
+
 ## What happens next
 
-1. **Coordinator:** take the STOP remedy to the author as remedy A (one line), then publish
-   the signed note and the release row. Do not launch attempt 1.
-2. **Author:** sign the re-issued note after the reviewed unit and the coordinator's check.
+1. **Coordinator:** run the short recheck of this r2 addendum (R1/R2/n1 and the five-node smoke),
+   then take remedy A to the author. On the author's row, publish the signed note at the **new path
+   `docs/r1/authorizations/hpo_ref_20261210b.md`** and the release row. Do not launch attempt 1.
+2. **Author:** sign `hpo_ref_20261210b.md` after the reviewed unit and the coordinator's check; never
+   overwrite `hpo_ref_20261210.md`.
 3. **Compute after signature:** launch exactly once with `--stage-dir
-   /work/dwong/hpo_ref_stage_20261210/stage-20261210g`, `--note` the signed copy, `--jobs 8`,
-   CPUs 0–23; report per batch; seal; independent review; then the single `d3_analysis
-   analyse --hpo-ref` run. Any STOP: report, do not relaunch without the coordinator.
+   /work/dwong/hpo_ref_stage_20261210/stage-20261210g`, `--note` the signed
+   `hpo_ref_20261210b.md`, `--jobs 8`, CPUs 0–23; report per batch; seal; independent review; then
+   the single `d3_analysis analyse --hpo-ref` run. Any STOP: report, do not relaunch without the
+   coordinator.
 4. **Blocked / unchanged:** `compute/20261210-02` D.3c stays at its six prerequisites
    (report 166). A4 item 9 waits for Local's runner and coordinator admission. Gemma
    attempt 3 waits behind HPO-REF and D.3c.

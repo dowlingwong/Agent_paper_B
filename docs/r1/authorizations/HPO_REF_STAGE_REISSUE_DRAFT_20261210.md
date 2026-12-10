@@ -3,11 +3,12 @@
 `compute/20261210-01` · Tier E draft · `approved: false` · `ENGINEERING_ONLY` until signed.
 This file authorizes nothing. It is the remedy-A re-issue prepared after the compute 179 STOP: it binds
 the fixed stage launcher, the new inert preflight and the fresh stage directory. The author signs by
-copying it to `docs/r1/authorizations/hpo_ref_<YYYYMMDD>.md`, setting `approved: true`, filling
-`signed_by: author` and recording the stage approval under
-[R1-STAGE-APPROVAL](../PLAN.md#27-november-2026--stage-approvals-and-daily-reporting-author). The
-production command names the signed copy with `--note`; the plan's bound draft path is only the fallback.
-On the signed copy, also change the title to `# HPO-REF CPU stage — authorization (EVIDENCE)` and
+copying it to the **new path `docs/r1/authorizations/hpo_ref_20261210b.md`** (never overwrite the
+existing `hpo_ref_20261210.md`), setting `approved: true`, filling `signed_by: author` and recording the
+stage approval under
+[R1-STAGE-APPROVAL](../PLAN.md#27-november-2026--stage-approvals-and-daily-reporting-author). That new
+path is the one named by `--note` and by the PLAN release row; the plan's bound draft path is only the
+fallback. On the signed copy, also change the title to `# HPO-REF CPU stage — authorization (EVIDENCE)` and
 replace the title's `re-issued draft`/opening `This file authorizes nothing` wording with the signed
 statement below, so a signed copy never shows draft prose beside `approved: true`:
 
@@ -56,6 +57,13 @@ The first production launch (compute 178/179) sealed all 252 campaigns (5,040/5,
 `results/r1/noise/D28_REPAIR_20261027/summary.json` (sha256 `3d12ce05…`); its seven values reproduce the
 D.3a `sigma_node` table. No audit, table or contrast exists, and the stopped scene is preserved and
 verified 11,757/11,757.
+
+**Supersession (R2).** The signed note `docs/r1/authorizations/hpo_ref_20261210.md`
+(sha256 `b2c4fa1fa5116ff498c2dbcc48f66ff1aa5767ab8f3ac6ea04b1a62ecc9de96e`) is **superseded for any
+launch** by this re-issue. The attempt-1 campaigns under
+`/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run` are **never audited, never read for an outcome
+and never tabled**; they are a preserved STOP scene only. Only a launch bound to the signed
+`hpo_ref_20261210b.md` and a fresh stage directory may produce the HPO-REF table.
 
 This re-issue is remedy A (the author's row): one reviewed launcher fix, this re-issued note and a fresh
 stage directory, then a full re-run of all 252 campaigns and their audits. The fix in
@@ -194,6 +202,34 @@ resolved `python3` from the SMAC environment; both had run 160/160 worker succes
 seed. Attempt c applies the PATH fix (`d3(hpo-ref): lead the smoke audit PATH with the probed interpreter`)
 and is the only PASS receipt.
 
+### Additional five-node audit-path check (R1 recommendation, 10 Dec)
+
+The remedy review recommended one further ENGINEERING_ONLY smoke on the **five nodes the first smoke
+skipped**, so the audit stage cannot fail again after a full 252-campaign production run. It uses the
+same production envelope and the frozen launcher; an external driver overrides only the in-memory smoke
+selection (RS, instance seed 6301, engineering audit seeds 6311–6320), changing no committed launcher
+byte. It ran on deepthought at 12:07:33–12:13:29Z (5.9 min wall), receipt
+`/work/dwong/hpo_ref_stage_20261210/smoke5-20261210a/smoke.json`, sha256
+`511e0891b9ad1f0220d989bf6d07ce53494b966fa35ac480dc6ccf8aa87baada`; the driver, wrapper,
+`cotenancy.log` and `SHA256SUMS` are committed under
+`docs/r1/reports/hpo_ref_remedy_20261210/smoke5-20261210a/`. **Verdict: PASS.**
+
+| Node | Worker successes / runs | Failure classes | Audit runs (engineering seeds) | Audit status |
+|---|---|---|---|---|
+| `openml_climate` | 20 / 20 | none | 10 | finite, no error |
+| `openml_credit_approval` | 20 / 20 | none | 10 | finite, no error |
+| `openml_ionosphere` | 20 / 20 | none | 10 | finite, no error |
+| `openml_sonar` | 20 / 20 | none | 10 | finite, no error |
+| `tabular_mlp` | 20 / 20 | none | 10 | finite, no error |
+
+Totals: **5 campaigns / 100 charged worker runs / 100 successes, 0 failures; 50 audit seed runs, all
+finite, 0 audit errors.** The RS-only check's mean campaign worker time is 47.498 s (the first
+`openml_climate` campaign warms the cache at 86.749 s; the other four are 37.0–38.7 s) and its mean
+audit time is 23.109 s, giving a primary-only projection of 4.9425 h. That projection is reported as a
+conservative coverage check, **not substituted** for the mixed-arm projection above; the full-stage
+projection and the 37.54 h bound are unchanged. The check is ENGINEERING_ONLY: it writes no outcome
+table and computes no contrast.
+
 ## Analysis (M3)
 
 After the sealed table exists, one later analysis run uses the frozen rev-7 §9 script at `e10118d3`:
@@ -225,7 +261,7 @@ output path is exclusive-create and is named in the stage record; it is not insi
 AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
   /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run \
   --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g \
-  --note /work/dwong/hpo_ref_stage_20261210/code-remedy/docs/r1/authorizations/hpo_ref_<YYYYMMDD>.md \
+  --note /work/dwong/hpo_ref_stage_20261210/code-remedy/docs/r1/authorizations/hpo_ref_20261210b.md \
   --jobs 8
 ```
 
