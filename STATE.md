@@ -968,3 +968,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **03:55:** Writer delivered writer/20261210-01 (manuscript branch writer-20261210-01-d3b-esyn-manuscript @ 1beeae65; both builds pass, 46/45 pp) → independent review routed. Writer now on writer/20261210-02 (diagnostics inventory). Local on P0 cards (step-5: 28.77 CNY today, 155 steps). Compute on HPO-REF/D.3c prep.
 
 **04:30:** Manuscript delivery ACCEPTED (review 50a9bd97 @ 1beeae65; numbers match results.json/analysis.json; both builds rebuilt 46/45 pp). Follow-up card writer/20261210-03 (2 minors, 2 nits, §3 item 7 appendix items).
+
+**04:25:** Writer delivered writer/20261210-02 inventory (09634f73) → review routed; Writer restarted onto writer/20261210-03. In progress (branches, no report yet): Local C1 unit 5 (ffbf05ad), Local A4 round; Compute HPO-REF (14080a6c) and D.3c prerequisite check (5c5763d2, pending). Local step-5 spend 59.84 CNY (258 steps) — on pace to reach the 170 cap in a few hours.
