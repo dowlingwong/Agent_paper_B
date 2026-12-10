@@ -50,8 +50,10 @@ preserved.
   PRE-SELECT/transitive evidence; and missing chain-row ordering.
 - The fix branch addresses R2-B1–B8 and R2-M1/M3/M4 with regressions. **R2-M2 remains open:** the production
   train/dev dry-run has not run; the record contains proposed Compute handoff text, not a coordinator scope amendment.
-- Focused/full-suite evidence is complete. Fresh exact-tip R3 review at `ab4393286` is pending; no acceptance is
-  claimed yet.
+- Fresh exact-tip R3 review `review-20261210-01-a4-gate-release-path-r3` @
+  `9c07699aac790f93cebf4c75afda0ec346d80748` returned **FINAL VERDICT: NOT ACCEPTED** on R3-B1:
+  `secondary_predictions` still verifies protected artifacts before publication/prerequisites. R2-B2–B8 and
+  R2-M1/M3/M4 are closed; R2-M2 remains open. The ordering fix and a real-path no-open regression are pending.
 
 ## Required hashes
 
@@ -72,17 +74,17 @@ preserved.
 
 ## Jobs and next
 
-- **Local jobs:** A4 final full-suite job `bash-5cb128f5ee174ad3` is complete. Diagnostics final full-suite job
-  `bash-0dd48a3b3ab34e21` is running; no evidence-run job is registered.
+- **Local jobs:** A4 and diagnostics final full-suite jobs are complete; no local suite or evidence-run job is
+  registered while the R3-B1 ordering fix is prepared.
 - **Running elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped
   after 252/252 campaigns and before any audit; do not relaunch it. Remedy A is live as
   `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
   `stage-20261210g`; 252/252 campaigns and 5,040/5,040 worker successes are complete and audits are running with no
   STOP. Paper A HTCondor work was not touched.
-- **Next:** obtain fresh exact-tip R3 tier-E review at `ab4393286`, and keep the production train/dev dry-run
-  explicitly assigned to Compute with acceptance criteria or deliver it before the task is called complete. After
-  coordinator publication, Compute owns the bound Ada dry-run and later supplementary freeze under the signed
-  amendment/authorization.
+- **Next:** fix R3-B1 ordering, rerun focused/full suites and obtain fresh exact-tip acceptance. Keep the production
+  train/dev dry-run explicitly assigned to Compute with acceptance criteria or deliver it before the task is called
+  complete. After coordinator publication, Compute owns the bound Ada dry-run and later supplementary freeze under
+  the signed amendment/authorization.
 
 **Decided alone:** resumed and pushed the existing task branch, preserved prior review evidence, and discarded the
 invalid collection-aborted suite attempt. Publication to `main` remains with the coordinator.
