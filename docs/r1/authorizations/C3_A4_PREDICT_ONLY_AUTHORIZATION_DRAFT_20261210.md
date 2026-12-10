@@ -40,11 +40,12 @@ The calibration targets, fallback and retry rules, reporting threshold and card 
 The proposed runtime is one eligible RTX 6000 Ada lease with about 3–6 held device-hours on the prior A4 analysis basis. Confirm timing, isolation, free memory and reply length in an authorized synthetic or train/dev-only preflight. Admission follows the live queue under R1-STEP-ORDER.
 
 - **Reporting threshold.** 8 held device-hours.
-- **Card policy.** Prefer an empty RTX 6000 Ada. A shared RTX 6000 Ada is eligible under R1-CARD-SHARE and R1-D3B-SHARED-ADMISSION if, at admission, it has free memory of at least the larger of 34 GiB (the D.3b shared admission floor for the same model, server and flags) and the preflight-measured peak plus 4 GiB. Bind that floor in the signed note. Never touch another user's process. The replay runs on the same build and GPU class.
+- **Card policy.** Prefer an empty RTX 6000 Ada. A shared RTX 6000 Ada is eligible under R1-CARD-SHARE and R1-D3B-SHARED-ADMISSION if, at admission, it has free memory of at least the larger of 34 GiB (the D.3b shared admission floor for the same model, server and flags) and the preflight-measured peak plus 4 GiB. Bind that floor in the signed note. The runner enforces the signed floor even if a caller supplies a lower override, records the measured peak and effective floor, and rechecks both before sealing. Never touch another user's process. The replay runs on the same build and GPU class.
+- **Runtime evidence.** `template_path` is the absolute host source that is hashed as `template_sha256`; when the template is embedded in the GGUF, both path and digest equal the model path and digest. The preflight hashes that source, compares the full server argv, and reads effective settings from `/props.default_generation_settings`; it refuses a mismatch rather than copying the intended request. Start and pre-seal host evidence record the leased card's co-tenant count and aggregate used memory. Malformed HTTP envelopes, usage, finish reasons or reasoning metadata are protocol STOPs, never charged fallbacks.
 
 Before sealing, restart the server in a fresh process and re-query every non-inert PRE-DUP primary dev proposal. Raw replies must be identical, and the final dev vectors must agree within a maximum absolute bin-probability difference of 0.0001 (the A5 signed tolerance). Otherwise the attempt is a STOP. Use the same build and GPU class (RTX 6000 Ada, sm_89) for both passes. Record replay calls in the run accounting.
 
-Before launch, publish the independently accepted executable, immutable input manifest, matching signed note and PLAN row. The launch package must prove refusal of unauthorized, stale or partial inputs, of sealed access, and of a later release. The tested implementation must preserve the one-candidate scoring order, isolate the server, account for every forecast, separate fallback from infrastructure failure, and validate both maps and exact full-coverage output. Record the full `r1/tests` comparison against the executable base, with zero new failing IDs.
+Before launch, publish the independently accepted executable, immutable input manifest, matching signed note and PLAN row. The launch package must prove refusal of unauthorized, stale or partial inputs, of sealed access, and of a later release. The tested implementation must preserve the one-candidate scoring order, isolate the server, account for every forecast, separate fallback from infrastructure failure, and validate both maps and exact full-coverage output. Record the full `r1/tests` comparison against the executable base, with zero new failing IDs. The independent review must carry one structured binding to the exact supplementary-record SHA-256, implementation commit, checker-code SHA-256 and host-check SHA-256; a verdict without that binding is refused. The host check's `verification_scope` explicitly limits its claim to core source/prediction rederivation, PRE-SELECT schema and pinned transitive file hashes; recursive journal semantics and call/token accounting are not claimed by this checker.
 
 A successful attempt seals the GGUF runtime manifest, calibration, the 6,658-row prediction file, and the completion receipt in a new run namespace. Record exact code and input pins, ID and population digests, counts for predicted/inert/fallback rows, call and token counts, dev support, timing and file digests. The coordinator routes review of the proposed supplementary record and its independent host check. Test release remains a separate decision and uses the two-record or omission path in the amendment.
 
@@ -62,7 +63,19 @@ inputs_manifest_sha256: <reviewed manifest digest>
 a4_amendment_sha256: <signed amendment digest>
 primary_arms_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
 n_predictions: 6658
+calibration_target: soft0_weighted_conditional_positive_v1
+model_sha256: 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+server_sha256: 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609
+template_path: <absolute host template source; equal to the GGUF path only when embedded>
+template_sha256: <reviewed template source SHA-256; equal to model SHA-256 only when embedded>
+admission_min_free_mib: <signed integer >= 34816, measured peak plus 4 GiB rounded up>
+a1_constants_sha256: 6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c
+fallback_limit_percent: 1
+fallback_reasons: parse_failed,truncated,reasoning
+max_attempts: 2
+retry_policy: attempt 2 only after a preserved attempt-1 infrastructure STOP; no third attempt
 reporting_threshold_held_device_hours: 8
+signed_utc: <author signature UTC timestamp>
 signed_by: <author signature and date>
 ```
 

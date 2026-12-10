@@ -13,6 +13,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from r1.c3 import a4_contract as C
+
 UNIT_PATHS = {3: "r1/c3/descriptive_rows.py", 4: "r1/c3/dispersion_estimate.py", 5: "r1/c3/c1_rates.py"}
 UNIT_ROWS = {unit: f"R1-POSTFREEZE-UNIT{unit}-CONFIRM" for unit in UNIT_PATHS}
 CHAIN_ROW = "R1-POSTFREEZE-UNIT5-CHAIN-CHECK"
@@ -121,14 +123,15 @@ def _require_row_before(row_id: str, root: Path, test_commit: str) -> None:
         raise PrerequisiteStop(f"STOP: {row_id} must predate the test-release row") from exc
 
 
-def _accepted_review(path: str, digest: str, root: Path) -> None:
+def _accepted_review(path: str, digest: str, root: Path, expected: dict) -> None:
     r = _release()
     data = r._committed(path, root)
     if _sha(data) != digest:
         raise PrerequisiteStop(f"STOP: independent review {path} differs from its CONFIRM row")
-    lines = [line.strip() for line in data.decode("utf-8").splitlines() if line.strip()]
-    if not lines or not re.fullmatch(r"FINAL VERDICT: ACCEPTED(?: WITH MINORS)?(?: @ .+)?", lines[-1]):
-        raise PrerequisiteStop(f"STOP: independent review {path} has no final accepted verdict")
+    try:
+        C.accepted_review_binding(data, expected)
+    except C.ContractError as exc:
+        raise PrerequisiteStop(f"STOP: {exc}") from exc
     try:
         if _git("show", f"refs/remotes/origin/main:{path}", root=root) != data:
             raise PrerequisiteStop(f"STOP: independent review {path} is not published")
@@ -183,7 +186,8 @@ def _unit_status(unit: int, root: Path, tier: str) -> dict:
         raise PrerequisiteStop(f"STOP: unit {unit}'s code commit is not published") from exc
     if _sha(declared) != digest or _sha(r._committed(path, root)) != digest:
         raise PrerequisiteStop(f"STOP: unit {unit} differs from its CONFIRM row")
-    _accepted_review(match.group("review_path"), match.group("review_sha256"), root)
+    _accepted_review(match.group("review_path"), match.group("review_sha256"), root,
+                     {"unit": unit, "code_commit": commit, "code_sha256": digest})
     _require_before_row(path, root, test_row_commit)
     _require_before_row(match.group("review_path"), root, test_row_commit)
     _require_row_before(UNIT_ROWS[unit], root, test_row_commit)
@@ -281,9 +285,9 @@ def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
         raise PrerequisiteStop("STOP: the unit-5 chain-check receipt lacks bindings/counts or carries outcome fields")
     from r1.c3.a4_freeze import _reject_development
     _reject_development(receipt)
-    report_text = r._committed(match.group("report_path"), root).decode("utf-8")
-    if "development: true" in report_text.lower() or "engineering_only" in report_text.lower():
-        raise PrerequisiteStop("STOP: the unit-5 chain-check report is marked development/engineering-only")
+    # The free-text report is bound by SHA-256 and publication only.  It is
+    # never decoded or inspected here; the strict JSON receipt above is the
+    # values-free machine evidence.
     campaigns = receipt["campaigns"]
     for item in campaigns:
         if not isinstance(item, dict) or set(item) != {"campaign_id", "proposal_count", "kept_count", "status", "failures"} or \
@@ -318,11 +322,13 @@ def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
     row_commit = _row_commit(root, r.ROWS[(tier, "test")])
     evidence_commits = {name: _require_before_row(name, root, row_commit) for name in
                         (path, match.group("sums_path"), match.group("report_path"), binding_path)}
+    _require_row_before(CHAIN_ROW, root, row_commit)
     return {"status": "committed", "pass": receipt["pass"], "path": path, "sha256": digest,
             "campaigns": len(campaigns), "failed_campaigns": failed,
             "sums_path": match.group("sums_path"), "report_path": match.group("report_path"),
-            "binding_path": binding_path, "binding_sha256": match.group("binding_sha256"),
-            "evidence_commits": evidence_commits, "test_row_commit": row_commit}
+             "binding_path": binding_path, "binding_sha256": match.group("binding_sha256"),
+             "chain_row_commit": _row_commit(root, CHAIN_ROW),
+             "evidence_commits": evidence_commits, "test_row_commit": row_commit}
 
 
 def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:

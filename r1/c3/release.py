@@ -730,7 +730,8 @@ def _instance_of_pid(pid) -> str:
 
 PUBLISHED_PATHS = ("docs/r1/PLAN.md", PREREG_PATH, RELEASE_PATH, CHECKS_PATH, GATE_PATH, BUILDER_PATH, SPLIT_PATH,
                    SPLIT_V2_PATH, "r1/c3/p3_split.py", "r1/c3/audit.py", "r1/c3/dataset.py",
-                   "r1/c3/analysis_guard.py", "r1/c3/a4_freeze.py", "r1/c3/release_prerequisites.py")
+                   "r1/c3/analysis_guard.py", "r1/c3/a4_contract.py", "r1/c3/a4_freeze.py",
+                   "r1/c3/release_prerequisites.py")
 
 
 def _published_clean(release_checks, extra_paths=()) -> bytes:
@@ -740,9 +741,9 @@ def _published_clean(release_checks, extra_paths=()) -> bytes:
     if Path(release_checks.__file__).resolve() != (REPO / CHECKS_PATH).resolve():
         raise ReleaseStop(f"STOP: the integrity checks imported are not this checkout's {CHECKS_PATH}")
     from r1.c3 import analysis_guard as _ag, audit as _au, dataset as _ds, p3_split as _ps
-    from r1.c3 import a4_freeze as _a4, release_prerequisites as _rp
+    from r1.c3 import a4_contract as _ac, a4_freeze as _a4, release_prerequisites as _rp
     here = Path(__file__).resolve().parent
-    for mod in (_ag, _au, _ds, _ps, _a4, _rp):
+    for mod in (_ag, _au, _ds, _ps, _ac, _a4, _rp):
         name = mod.__name__.rsplit(".", 1)[1]
         if Path(mod.__file__).resolve() != here / f"{name}.py":
             raise ReleaseStop(f"STOP: r1.c3.{name} is not the module file beside release.py (shadowed?)")

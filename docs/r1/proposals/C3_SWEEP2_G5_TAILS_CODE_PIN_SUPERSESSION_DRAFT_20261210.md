@@ -20,6 +20,7 @@ This amendment supersedes the code-pin binding of [R1-G5-TAILS-PREREG-AMEND](../
 | `sft_data_sha256` | `r1/c3/train/sft_data.py` | `148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f` |
 | `fold_analysis_sha256` | `r1/c3/fold_analysis.py` | `954799103727bfcf384ac7896f59808dbbf1a80d9a2875a8327c7eb124d0b995` |
 | `release_sha256` | `r1/c3/release.py` | `<reviewed replacement release.py digest>` (supersedes `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`) |
+| `a4_contract_sha256` | `r1/c3/a4_contract.py` | `<reviewed shared runner/checker contract digest>` |
 | `a4_supplementary_sha256` | `<reviewed A4 supplementary checker module path>` | `<reviewed new A4 checker module digest>` |
 | `release_prerequisites_sha256` (if separate) | `<reviewed release prerequisite checker module path>` | `<reviewed release prerequisite checker digest, if a separate module>` |
 
@@ -51,6 +52,7 @@ arms_constants_sha256: ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6
 sft_data_sha256: 148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f
 fold_analysis_sha256: 954799103727bfcf384ac7896f59808dbbf1a80d9a2875a8327c7eb124d0b995
 release_sha256: <reviewed replacement release.py digest>
+a4_contract_sha256: <reviewed shared runner/checker contract digest>
 a4_supplementary_sha256: <reviewed new A4 checker module digest>
 release_prerequisites_sha256: <reviewed release prerequisite checker digest, if a separate module>
 signed_by: <author signature>

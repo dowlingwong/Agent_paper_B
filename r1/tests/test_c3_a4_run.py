@@ -6,7 +6,6 @@ generated here.  LightGBM is neither needed nor imported.
 """
 import copy
 import json
-import math
 import sys
 from types import SimpleNamespace
 
@@ -14,11 +13,10 @@ import numpy as np
 import pytest
 
 import test_c3_a4_freeze as CHECK
-from test_c3_a4_freeze import paper as checker_paper
 from r1.c3 import a4_freeze as F
 from r1.c3 import a4_run as A
+from r1.c3 import release as R, release_prerequisites as RP
 from r1.c3.features import FEATURES, NODE_CODES
-from r1.c3.labels import N_BINS
 
 CODE = "a" * 40
 REVIEW = "b" * 40
@@ -34,6 +32,10 @@ REPO = "synthetic-repo"
 def auth_ok(path, sha256=None, *, root=None, inputs_sha256=None, n_predictions=None):
     assert path == AUTH and root == REPO and n_predictions == 6658
     return {"path": path, "sha256": sha256, "fields": {}}
+
+
+def amendment_ok(root):
+    return {"path": "docs/r1/authorizations/A4_SYNTHETIC_AMENDMENT.md", "sha256": "a" * 64}
 
 
 class MemoryStorage:
@@ -126,7 +128,7 @@ def _world():
                         kind["duplicate"] = True
                 key = None
                 if source == "sweep2" and split == "dev" and trial == 22:
-                    key = f"sweep2:digits_mlp__s1:t000"
+                    key = "sweep2:digits_mlp__s1:t000"
                 row = _row(source, node, seed, trial, key=key, **kind)
                 tables[source].append(row)
                 if split != "test" and not row["duplicate"]:
@@ -159,7 +161,9 @@ def _world():
                "rule_arms": {"A1": {"constants": {"path": "synthetic/a1.json", "sha256": "d" * 64},
                                       "vectors": {"digits_mlp": a1, "mlab_cifar10": a1}}}}
     runtime = {"model": "google_gemma-4-31B-it-Q4_K_M.gguf", "model_sha256": "e" * 64,
-               "server_sha256": "f" * 64, "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
+               "server_sha256": "f" * 64, "template_path": "/models/chat_template.json",
+               "template_sha256": "1" * 64, "admission_min_free_mib": F.MIN_ADMISSION_FREE_MIB,
+               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
                                                       "--chat-template-kwargs", '{"enable_thinking":false}'],
                "request": {"cache_prompt": False, "temperature": 0.0, "seed": 0, "max_tokens": 256,
                            "chat_template_kwargs": {"enable_thinking": False}}}
@@ -181,7 +185,7 @@ def _build(world, storage=None, **kwargs):
                             assignment_loader=lambda primary: world["assignments"],
                             expected_roster_sha256=world["roster_sha"],
                             library_versions={"python": "3.11.5", "numpy": "1.24.3", "sklearn": "1.3.0"},
-                            release_guard=lambda: EMPTY_RELEASE, **kwargs)
+                            amendment_checker=amendment_ok, release_guard=lambda: EMPTY_RELEASE, **kwargs)
     loaded = A.load_signed_manifest(storage=storage, expected_sha256=result["sha256"], primary=world["primary"],
                                     assignment_loader=lambda primary: world["assignments"])
     return storage, result, loaded
@@ -202,7 +206,8 @@ class FakeTransport:
             return {"status": "ok"}
         if path == "/props":
             return {"model_path": "/models/" + self.world["runtime"]["model"],
-                    "model_sha256": self.world["runtime"]["model_sha256"], "default_generation_settings": {}}
+                    "model_sha256": self.world["runtime"]["model_sha256"],
+                    "default_generation_settings": {**self.world["runtime"]["request"], "thinking": False}}
         if path == "/v1/models":
             return {"data": [{"id": self.world["runtime"]["model"]}]}
         raise AssertionError(path)
@@ -228,6 +233,8 @@ class FakeCommands:
         if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
             card = "GPU-99999999-9999-9999-9999-999999999999" if self.wrong_card else UUID
             return SimpleNamespace(returncode=0, stdout=f"{card},{self.pid},llama-server,1000\n")
+        if args[0] == "sha256sum" and args[1] == self.world["runtime"]["template_path"]:
+            return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["template_sha256"] + "  " + args[1] + "\n")
         if args[0] == "sha256sum" and args[1].startswith("/models/"):
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["model_sha256"] + "  " + args[1] + "\n")
         if args[0] == "sha256sum" and args[1].endswith("/exe"):
@@ -325,7 +332,7 @@ def test_roster_and_digest_mismatch_fail_closed(world):
                        runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
                        tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
                        assignment_loader=lambda primary: world["assignments"], expected_roster_sha256="0" * 64,
-                       release_guard=lambda: EMPTY_RELEASE)
+                       amendment_checker=amendment_ok, release_guard=lambda: EMPTY_RELEASE)
     storage, result, loaded = _build(world)
     storage.files["inputs/sweep2/proposals.jsonl"] += b" "
     with pytest.raises(A.ProtocolStop, match="feature-table digest"):
@@ -340,7 +347,8 @@ def test_malformed_test_release_guard_refuses_before_labels(world):
                        runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
                        tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
                        assignment_loader=lambda primary: world["assignments"],
-                       label_loader=lambda *args: called.append(args), release_guard=lambda: {"T0": ["malformed"], "T1": []})
+                       label_loader=lambda *args: called.append(args), amendment_checker=amendment_ok,
+                       release_guard=lambda: {"T0": ["malformed"], "T1": []})
     assert called == []
 
 
@@ -389,7 +397,6 @@ def test_predict_parse_truncation_reasoning_fallback_and_per_call_journal(world)
 def test_transport_stop_is_infrastructure_and_attempt_two_requires_it(world):
     storage, _, loaded = _build(world)
     failing = FakeTransport(world)
-    original = failing.complete
     def broken(*args, **kwargs):
         raise A.InfrastructureStop("synthetic transport loss")
     failing.complete = broken
@@ -406,7 +413,8 @@ def test_transport_stop_is_infrastructure_and_attempt_two_requires_it(world):
 def test_protocol_stop_does_not_allow_attempt_two(world):
     storage, _, loaded = _build(world)
     storage.write_once("attempt-01/STOP.json", A._json_bytes({"schema": A.STOP_SCHEMA, "pass": False,
-        "attempt": 1, "kind": "protocol", "retry_allowed": False, "reason": "synthetic protocol STOP"}))
+        "run_id": "synthetic-a4", "attempt": 1, "prior_infrastructure_stop": False, "kind": "protocol",
+        "retry_allowed": False, "reason": "synthetic protocol STOP", "sealed_utc": NOW}))
     with pytest.raises(A.ProtocolStop, match="infrastructure STOP"):
         _predict(world, storage, loaded, attempt=2)
     with pytest.raises(A.ProtocolStop, match="attempt must be 1 or 2"):
@@ -444,8 +452,8 @@ def test_replay_malformed_completed_reply_is_no_retry_stop(world):
     storage, _, loaded = _build(world)
     _predict(world, storage, loaded)
     pid = sorted(loaded.primary_dev_non_inert)[0]
-    with pytest.raises(A.ProtocolStop, match="replay mismatch"):
-        _replay(world, storage, loaded, FakeTransport(world, {pid: A.ReplyFailure("bad envelope")}))
+    with pytest.raises(A.ProtocolStop, match="malformed HTTP completion envelope"):
+        _replay(world, storage, loaded, FakeTransport(world, {pid: A.ProtocolStop("malformed HTTP completion envelope")}))
     stop = json.loads(storage.read_bytes("attempt-01/STOP.json"))
     assert stop["kind"] == "protocol" and stop["retry_allowed"] is False
 
@@ -533,7 +541,7 @@ def test_score_preselect_before_weighted_isotonic_and_near_zero_skip(world, monk
         assert not storage.exists("attempt-01/preselect.json")
         values = predict(rows)
         assert values.shape == (len(rows), 12)
-        return {"score": 0.25, "per_node": {"digits_mlp": 0.25}, "left_out": {}}
+        return {"score": 0.25, "per_node": {"digits_mlp": 0.25, "mlab_cifar10": 0.25}, "left_out": {}}
     isotonic = RecordingIsotonic(events, captured)
     class FactoryMap:
         maps = isotonic.maps
@@ -781,6 +789,8 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     monkeypatch.setattr(F, "PRIMARY_RECORD_SHA256", A._sha((p.root / F.PRIMARY_RECORD_PATH).read_bytes()))
     runtime = _world()["runtime"]
     runtime["model_sha256"], runtime["server_sha256"] = "8" * 64, "9" * 64
+    amendment = CHECK._amendment(p)
+    supersession = CHECK._supersession(p, amendment)
     storage = A.LocalStorage(root)
     built = A.build_inputs(artifact_root=root, storage=storage, primary=primary, runtime=runtime,
                            code_commit=p.code, code_review_commit=p.code, tables=table_bytes,
@@ -789,8 +799,6 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
                            release_guard=lambda: F.test_release_rows(p.root))
     loaded = A.load_signed_manifest(storage=storage, expected_sha256=built["sha256"], primary=primary,
                                     assignment_loader=lambda primary: assign)
-    amendment = CHECK._amendment(p)
-    supersession = CHECK._supersession(p, amendment)
     authorization = CHECK._authorization(p, amendment, supersession, built["sha256"], primary)
     fake_world = {"runtime": runtime, "tables": tables}
     common = dict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1,
@@ -819,6 +827,157 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
                                predictions="attempt-01/predictions.json", preselect=preselect_repo,
                                code_commit=loaded.manifest["code_commit"], root=p.root, artefact_root=root)
     assert F.check_record(record, root=p.root, artefact_root=root)["artifacts_verified"] is True
+    record_path = "docs/r1/arms_frozen/A4_SUPPLEMENTARY_E2E.md"
+    p.write(record_path, F.render_record(record))
+    record_sha = A._sha((p.root / record_path).read_bytes())
+    p.commit("synthetic final A4 supplementary record")
+    p.publish()
+    checker_sha = A._sha((p.root / F.A4_FREEZE_PATH).read_bytes())
+    host_path = "docs/r1/reports/a4_e2e/HOST_CHECK.json"
+    host_sha = CHECK.write_json(p.root / host_path, {
+        "schema": F.HOST_CHECK_SCHEMA, "pass": True, "record_sha256": record_sha,
+        "code_commit": loaded.manifest["code_commit"], "n_predictions": 6658, "artifacts_verified": True,
+        "checker_code_sha256": checker_sha, "verification_scope": F.VERIFICATION_SCOPE})
+    p.commit("synthetic final A4 host check")
+    p.publish()
+    review = CHECK._accepted_review(p, {"record_sha256": record_sha,
+                                        "code_commit": loaded.manifest["code_commit"],
+                                        "checker_code_sha256": checker_sha, "host_check_sha256": host_sha},
+                                    "docs/r1/reviews/A4_E2E_REVIEW.md")
+    p.commit("synthetic final A4 independent review")
+    p.publish()
+    confirm = F.supplementary_confirm_row_text(record_path=record_path, record_sha256=record_sha,
+                                               host_check_path=host_path, host_check_sha256=host_sha,
+                                               review_path=review[0], review_sha256=review[1],
+                                               implementation_commit=loaded.manifest["code_commit"])
+    authority_ids = {R.G5_TAILS_AMENDMENT_ROW, F.STAGED_ROW, F.AMENDMENT_ROW, F.SUPERSESSION_ROW, F.AUTH_ROW}
+    authority_rows = [(key, decision) for key, decision in R.author_rows((p.root / "docs/r1/PLAN.md").read_text())
+                      if key in authority_ids]
+    tail_sha = A._sha((p.root / R.G5_TAILS_AMENDMENT_PATH).read_bytes())
+    test_row = p.row("T0", "test", arms_path=F.PRIMARY_RECORD_PATH, arms=F.PRIMARY_RECORD_SHA256,
+                     tail_amendment=tail_sha, a4_path=record_path, a4=record_sha,
+                     a4_amendment_path=amendment[0], a4_amendment=amendment[1],
+                     supersession_path=supersession[0], supersession=supersession[1])
+    p.plan(authority_rows + [(F.SUPPLEMENTARY_CONFIRM_ROW, confirm)])
+    p.plan(authority_rows + [(F.SUPPLEMENTARY_CONFIRM_ROW, confirm), (R.ROWS[("T0", "test")], test_row)])
+    released = R.release_row("T0", "test", root=p.root)
+    assert released["a4_disposition"] == "supplementary"
+    assert len(F.secondary_predictions("T0", released, root=p.root, artefact_root=root)) == 6658
+    assert RP.check_prerequisites("T0", released, root=p.root)["a4"]["status"] == "supplementary"
+
+
+@pytest.mark.parametrize("message", ["A4 amendment is absent", "A4 amendment is not signed",
+                                     "A4 amendment SHA-256 differs"])
+def test_build_inputs_requires_signed_amendment_before_table_or_label_reads(world, message):
+    accessed, labels = [], []
+    class TrapTables(dict):
+        def __getitem__(self, key):
+            accessed.append(key)
+            raise AssertionError("table access happened before the amendment gate")
+    def refuse(root):
+        raise F.A4FreezeError(message)
+    def load_labels(*args):
+        labels.append(args)
+        raise AssertionError("label access happened before the amendment gate")
+    with pytest.raises(A.ProtocolStop, match="signed A4 amendment refused"):
+        A.build_inputs(artifact_root="synthetic", storage=MemoryStorage(), primary=world["primary"],
+                       runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
+                       tables=TrapTables(world["table_bytes"]), sweep1_rows=world["sweep1"], receipts=None,
+                       assignment_loader=lambda primary: world["assignments"], label_loader=load_labels,
+                       amendment_checker=refuse, release_guard=lambda: EMPTY_RELEASE)
+    assert accessed == [] and labels == []
+
+
+def test_prediction_malformed_http_envelope_is_protocol_stop_not_fallback(world):
+    storage, _, loaded = _build(world)
+    pid = sorted(set(loaded.row_by_pid) - loaded.inert_ids)[0]
+    transport = FakeTransport(world, {pid: A.ProtocolStop("malformed HTTP completion envelope: bad JSON")})
+    with pytest.raises(A.ProtocolStop, match="malformed HTTP completion envelope"):
+        _predict(world, storage, loaded, transport)
+    stop = json.loads(storage.read_bytes("attempt-01/STOP.json"))
+    assert stop["kind"] == "protocol" and stop["retry_allowed"] is False
+    assert not storage.exists("attempt-01/raw_answers.jsonl")
+    assert _journal(storage, "attempt-01/calls.jsonl")[0]["status"] == "protocol"
+
+
+def _prior_stop():
+    return {"schema": A.STOP_SCHEMA, "pass": False, "run_id": "synthetic-a4", "attempt": 1,
+            "prior_infrastructure_stop": False, "kind": "infrastructure", "retry_allowed": True,
+            "reason": "synthetic transport loss", "sealed_utc": NOW}
+
+
+@pytest.mark.parametrize("change", [
+    {"schema": "wrong"}, {"run_id": "foreign"}, {"pass": True}, {"attempt": True}, {"attempt": 2},
+    {"prior_infrastructure_stop": True}, {"kind": "protocol"}, {"retry_allowed": False},
+    {"sealed_utc": "not-a-time"}, {"unexpected": "forbidden"},
+])
+def test_prior_stop_contract_rejects_malformed_or_foreign_stop(change):
+    storage = MemoryStorage()
+    storage.write_once("attempt-01/STOP.json", A._json_bytes({**_prior_stop(), **change}))
+    with pytest.raises(A.ProtocolStop, match="preserved attempt-1 infrastructure STOP"):
+        A._prior_infrastructure_stop(storage, 2, "synthetic-a4")
+
+
+@pytest.mark.parametrize("operation", ["predict", "replay", "score"])
+@pytest.mark.parametrize("missing", [False, True])
+def test_attempt_two_admission_checks_full_prior_stop_in_every_operation(world, operation, missing):
+    storage, _, loaded = _build(world)
+    if not missing:
+        storage.write_once("attempt-01/STOP.json", A._json_bytes({**_prior_stop(), "run_id": "foreign"}))
+    transport = FakeTransport(world)
+    with pytest.raises(A.ProtocolStop, match="missing|preserved attempt-1 infrastructure STOP"):
+        if operation == "predict":
+            _predict(world, storage, loaded, transport, attempt=2)
+        elif operation == "replay":
+            _replay(world, storage, loaded, transport, attempt=2)
+        else:
+            _score(world, storage, loaded, attempt=2, label_loader=lambda *args: pytest.fail("labels opened"))
+    assert transport.calls == [] and transport.metadata_calls == []
+
+
+def test_preflight_binds_signed_floor_template_effective_settings_and_cotenants(world):
+    transport = FakeTransport(world)
+    result = A.preflight(**_admission_kwargs(world, transport))
+    assert result["template_path"] == world["runtime"]["template_path"]
+    assert result["template_sha256"] == world["runtime"]["template_sha256"]
+    assert result["signed_admission_min_free_mib"] == F.MIN_ADMISSION_FREE_MIB
+    assert result["effective_source"] == "/props.default_generation_settings"
+    assert result["co_tenant_count"] == 0 and result["co_tenant_memory_mib"] == 0
+    class CoTenantCommands(FakeCommands):
+        def __call__(self, args):
+            if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
+                return SimpleNamespace(returncode=0, stdout=f"{UUID},{self.pid},llama-server,1000\n"
+                                                             f"{UUID},9999,other-compute,2048\n")
+            return super().__call__(args)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = CoTenantCommands(world)
+    shared = A.preflight(**kwargs)
+    assert shared["co_tenant_count"] == 1 and shared["co_tenant_memory_mib"] == 2048
+    class WrongTemplate(FakeCommands):
+        def __call__(self, args):
+            if args[0] == "sha256sum" and args[1] == world["runtime"]["template_path"]:
+                return SimpleNamespace(returncode=0, stdout="0" * 64 + "  " + args[1] + "\n")
+            return super().__call__(args)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = WrongTemplate(world)
+    with pytest.raises(A.InfrastructureStop, match="template source digest"):
+        A.preflight(**kwargs)
+    class WrongEffective(FakeTransport):
+        def get_json(self, path):
+            value = super().get_json(path)
+            if path == "/props":
+                value = dict(value, default_generation_settings={**value["default_generation_settings"],
+                                                                  "temperature": 0.5})
+            return value
+    kwargs = _admission_kwargs(world, WrongEffective(world))
+    with pytest.raises(A.InfrastructureStop, match="effective settings"):
+        A.preflight(**kwargs)
+    high_floor = copy.deepcopy(world["runtime"])
+    high_floor["admission_min_free_mib"] = 90000
+    kwargs = _admission_kwargs(world, transport)
+    kwargs.update(runtime=high_floor, min_free_mib=0)
+    with pytest.raises(A.InfrastructureStop, match="below max"):
+        A.preflight(**kwargs)
 
 
 def test_lightgbm_not_imported():

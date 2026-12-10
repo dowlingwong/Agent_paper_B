@@ -77,6 +77,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 
+from r1.c3 import a4_contract as C
 from r1.c3 import a4_freeze as F
 from r1.c3 import prior_model as PM
 from r1.c3.analysis_guard import refuse_sealed
@@ -86,15 +87,15 @@ N_PREDICTIONS = 6658
 FALLBACK_LIMIT_PERCENT = 1
 REPLAY_TOLERANCE = 1e-4
 PREFLIGHT_SCHEMA = "r1_c3_a4_preflight/v1"
+PRESEAL_SCHEMA = "r1_c3_a4_preseal/v1"
 PREDICTION_RECEIPT_SCHEMA = F.PREDICTION_RECEIPT_SCHEMA
 REPLAY_RECEIPT_SCHEMA = F.REPLAY_RECEIPT_SCHEMA
-STOP_SCHEMA = F.STOP_SCHEMA
-PRESELECT_SCHEMA = F.PRESELECT_SCHEMA
+STOP_SCHEMA = C.STOP_SCHEMA
+PRESELECT_SCHEMA = C.PRESELECT_SCHEMA
+FALLBACK_REASONS = C.FALLBACK_REASONS
 
-# Coordinated with the final a4_freeze checker contract.  The base checker in
-# this worktree predates the fallback/excluded-population correction; the
-# schemas/constants below are the agreed final wire format, not a local edit of
-# a4_freeze.py.
+# The runner and checker import a4_contract for the runtime, STOP, fallback,
+# PRE-SELECT and review-binding wire contracts.
 MANIFEST_KEYS = {
     "schema", "development", "code_commit", "code_review_commit", "primary_record",
     "split_file", "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants",
@@ -136,10 +137,6 @@ class ProtocolStop(A4RunError):
 
 class InfrastructureStop(A4RunError):
     """A host/transport/server STOP; attempt 2 is allowed after attempt 1 only."""
-
-
-class ReplyFailure(A4RunError):
-    """A completed HTTP reply that cannot supply a usable typed answer."""
 
 
 def _sha(data: bytes) -> str:
@@ -332,35 +329,15 @@ def _check_authorization(*, authorization: str | None, repo_root: str | Path,
 
 
 def _validate_runtime(runtime: Mapping[str, Any]) -> dict:
-    """Return the signed core (the manifest omits schema; runtime.json includes it)."""
-    if not isinstance(runtime, Mapping):
-        raise ProtocolStop("runtime manifest must be an object")
-    supplied = dict(runtime)
-    if "schema" in supplied:
-        if supplied.pop("schema") != F.RUNTIME_SCHEMA:
-            raise ProtocolStop("runtime schema differs from a4_freeze.RUNTIME_SCHEMA")
-    if set(supplied) != {"model", "model_sha256", "server_sha256", "flags", "request"}:
-        raise ProtocolStop("runtime manifest must have exactly model/model_sha256/server_sha256/flags/request")
-    out = json.loads(json.dumps(supplied, allow_nan=False))
-    if not isinstance(out["model"], str) or not out["model"] or \
-            not isinstance(out["flags"], list) or any(not isinstance(x, str) for x in out["flags"]) or \
-            not HEX.fullmatch(str(out["model_sha256"])) or not HEX.fullmatch(str(out["server_sha256"])):
-        raise ProtocolStop("runtime model, flags or digests are malformed")
-    request = out["request"]
-    if not isinstance(request, dict) or set(request) != {
-            "cache_prompt", "temperature", "seed", "max_tokens", "chat_template_kwargs"}:
-        raise ProtocolStop("runtime request lacks the pinned A4 settings")
-    if request["cache_prompt"] is not False or request["temperature"] != 0 or \
-            isinstance(request["temperature"], bool) or request["seed"] != 0 or \
-            isinstance(request["seed"], bool) or not isinstance(request["max_tokens"], int) or \
-            isinstance(request["max_tokens"], bool) or request["max_tokens"] <= 0 or \
-            request["chat_template_kwargs"] != {"enable_thinking": False}:
-        raise ProtocolStop("runtime request settings differ from thinking-off/cache-off/seed-0/temperature-0")
-    return out
+    """Return the signed core through the one shared runner/checker validator."""
+    try:
+        return C.validate_runtime(runtime)
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
 
 
 def _runtime_wire(runtime: Mapping[str, Any]) -> dict:
-    return {"schema": F.RUNTIME_SCHEMA, **_validate_runtime(runtime)}
+    return C.runtime_wire(runtime)
 
 
 def _lease_uuid(lease: Mapping[str, Any] | None) -> str:
@@ -436,7 +413,7 @@ class HttpTransport:
                 raise ValueError("malformed reasoning_content")
             return ModelReply(content, finish, prompt_tokens, completion_tokens, reasoning)
         except (KeyError, IndexError, TypeError, ValueError, UnicodeError) as exc:
-            raise ReplyFailure(f"malformed completed reply: {exc}") from exc
+            raise ProtocolStop(f"malformed HTTP completion envelope: {exc}") from exc
 
 
 def _endpoint_parts(endpoint: str) -> tuple[str, int]:
@@ -460,39 +437,62 @@ def _listener_pid(run, endpoint: str, server_pid: int) -> int:
 
 
 def _recheck_isolation(*, lease: Mapping[str, Any], endpoint: str, server_pid: int, command_runner=None,
-                       environ: Mapping[str, str] | None = None, min_free_mib: int = 34 * 1024,
+                       environ: Mapping[str, str] | None = None, min_free_mib: int = C.MIN_ADMISSION_FREE_MIB,
                        preflight_peak_mib: int | None = None) -> dict:
     uuid = _lease_uuid(lease)
     env = dict(os.environ if environ is None else environ)
     if env.get("CUDA_VISIBLE_DEVICES") != uuid:
         raise InfrastructureStop("CUDA_VISIBLE_DEVICES is not exactly the leased GPU UUID")
+    if not isinstance(min_free_mib, int) or isinstance(min_free_mib, bool) or min_free_mib < C.MIN_ADMISSION_FREE_MIB:
+        raise ProtocolStop("signed Ada admission floor is below 34 GiB")
     peak = preflight_peak_mib if preflight_peak_mib is not None else lease.get("preflight_peak_mib")
     if not isinstance(peak, (int, float)) or isinstance(peak, bool) or not math.isfinite(float(peak)) or peak < 0:
         raise ProtocolStop("preflight peak memory is required from --preflight-peak-mib or the lease")
-    floor = max(34 * 1024, float(peak) + 4 * 1024)
+    floor = max(float(min_free_mib), C.MIN_ADMISSION_FREE_MIB, float(peak) + 4 * 1024)
     run = command_runner or _default_command
     gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
                                   "--format=csv,noheader,nounits"], "all-card GPU query")
     cards = _csv_rows(gpu_text, "all-card GPU query")
-    matched = [row for row in cards if len(row) >= 4 and row[0] == uuid]
+    if any(len(row) != 4 for row in cards):
+        raise InfrastructureStop("all-card GPU query is malformed")
+    matched = [row for row in cards if row[0] == uuid]
     if len(matched) != 1 or "RTX 6000 Ada" not in matched[0][1]:
         raise InfrastructureStop("leased RTX 6000 Ada UUID is absent or duplicated")
     try:
         free_mib = float(matched[0][3])
     except ValueError as exc:
         raise InfrastructureStop("GPU free-memory metadata is malformed") from exc
-    if free_mib < max(float(min_free_mib), floor):
-        raise InfrastructureStop("leased card is below max(34 GiB, preflight peak + 4 GiB)")
+    if not math.isfinite(free_mib) or free_mib < 0:
+        raise InfrastructureStop("GPU free-memory metadata is malformed")
+    if free_mib < floor:
+        raise InfrastructureStop("leased card is below max(signed floor, 34 GiB, preflight peak + 4 GiB)")
     process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
                                       "--format=csv,noheader,nounits"], "all-card process query")
-    pid_rows = [row for row in _csv_rows(process_text, "all-card process query")
-                if len(row) >= 3 and row[1] == str(server_pid)]
-    if len(pid_rows) != 1 or pid_rows[0][0] != uuid or "llama-server" not in pid_rows[0][2]:
+    process_rows = _csv_rows(process_text, "all-card process query")
+    if any(len(row) != 4 for row in process_rows):
+        raise InfrastructureStop("all-card process query is malformed")
+    card_rows = [row for row in process_rows if row[0] == uuid]
+    pid_rows = [row for row in card_rows if row[1] == str(server_pid)]
+    if len(pid_rows) != 1 or "llama-server" not in pid_rows[0][2]:
         raise InfrastructureStop("server PID is absent or not isolated on the leased UUID")
+    co_tenant_memory = 0.0
+    co_tenant_count = 0
+    for row in card_rows:
+        try:
+            used_mib = float(row[3])
+        except ValueError as exc:
+            raise InfrastructureStop("co-tenant memory metadata is malformed") from exc
+        if not math.isfinite(used_mib) or used_mib < 0:
+            raise InfrastructureStop("co-tenant memory metadata is malformed")
+        if row[1] != str(server_pid):
+            co_tenant_count += 1
+            co_tenant_memory += used_mib
     listener = _listener_pid(run, endpoint, server_pid)
     return {"gpu_uuid": uuid, "gpu_name": matched[0][1], "driver": matched[0][2],
             "free_memory_mib": free_mib, "admission_floor_mib": floor,
-            "preflight_peak_mib": float(peak), "listener_pid": listener, "server_pid": server_pid}
+            "signed_admission_min_free_mib": min_free_mib,
+            "preflight_peak_mib": float(peak), "listener_pid": listener, "server_pid": server_pid,
+            "co_tenant_count": co_tenant_count, "co_tenant_memory_mib": co_tenant_memory}
 
 
 def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: str, server_pid: int,
@@ -504,8 +504,12 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint:
     if not isinstance(server_pid, int) or isinstance(server_pid, bool) or server_pid <= 0:
         raise ProtocolStop("server PID must be a positive integer")
     run = command_runner or _default_command
+    signed_floor = runtime["admission_min_free_mib"]
+    caller_floor = signed_floor if min_free_mib is None else min_free_mib
+    if not isinstance(caller_floor, int) or isinstance(caller_floor, bool):
+        raise ProtocolStop("admission floor override must be an integer")
     host = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid, command_runner=run,
-                              environ=environ, min_free_mib=min_free_mib,
+                              environ=environ, min_free_mib=max(signed_floor, caller_floor),
                               preflight_peak_mib=preflight_peak_mib)
     uuid, name, driver, free_mib = host["gpu_uuid"], host["gpu_name"], host["driver"], host["free_memory_mib"]
     transport = transport or HttpTransport(endpoint)
@@ -534,24 +538,43 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint:
     server_sha = server_digest_text.split()[0] if server_digest_text.split() else None
     if server_sha != runtime["server_sha256"]:
         raise InfrastructureStop("server executable digest differs from the pinned runtime")
+    template_digest_text = _run_checked(run, ["sha256sum", runtime["template_path"]], "template digest")
+    template_sha = template_digest_text.split()[0] if template_digest_text.split() else None
+    if template_sha != runtime["template_sha256"]:
+        raise InfrastructureStop("template source digest differs from the pinned runtime")
     args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
     args = [line for line in args_text.replace("\0", "\n").splitlines() if line]
     if not args or Path(args[0]).name != "llama-server" or args[1:] != runtime["flags"]:
         raise ProtocolStop("full server argv/template differs from the pinned runtime flags")
 
-    # Generation settings are explicit per-request overrides.  Server defaults
-    # are recorded, but cannot override this pinned request body.
-    defaults = props.get("default_generation_settings", {})
+    # The effective settings are read back from server metadata, never copied
+    # from the intended request.  The request body must independently carry the
+    # same pinned values, so a matching server default plus explicit override
+    # admits only the signed settings.
+    defaults = props.get("default_generation_settings")
     if not isinstance(defaults, Mapping):
         raise InfrastructureStop("server generation defaults are malformed")
-    effective = dict(runtime["request"])
-    effective["thinking"] = False
+    kwargs = defaults.get("chat_template_kwargs")
+    effective = {
+        "cache_prompt": defaults.get("cache_prompt"),
+        "temperature": defaults.get("temperature"),
+        "seed": defaults.get("seed"),
+        "max_tokens": defaults.get("max_tokens", defaults.get("n_predict")),
+        "chat_template_kwargs": kwargs,
+        "thinking": kwargs.get("enable_thinking") if isinstance(kwargs, Mapping) else None,
+    }
+    if effective != {**runtime["request"], "thinking": False}:
+        raise InfrastructureStop("server-reported effective settings differ from the pinned runtime")
     return {"schema": PREFLIGHT_SCHEMA, "pass": True, "endpoint": endpoint, "server_pid": server_pid,
             "gpu_uuid": uuid, "gpu_name": name, "driver": driver, "free_memory_mib": free_mib,
             "model": runtime["model"], "model_sha256": model_sha, "server_sha256": server_sha,
+            "template_path": runtime["template_path"], "template_sha256": template_sha,
             "server_defaults": dict(defaults), "effective": effective,
+            "effective_source": "/props.default_generation_settings",
             "admission_floor_mib": host["admission_floor_mib"],
+            "signed_admission_min_free_mib": host["signed_admission_min_free_mib"],
             "preflight_peak_mib": host["preflight_peak_mib"], "listener_pid": host["listener_pid"],
+            "co_tenant_count": host["co_tenant_count"], "co_tenant_memory_mib": host["co_tenant_memory_mib"],
             "server_args_sha256": _sha(args_text.encode()), "checked_utc": now()}
 
 
@@ -735,14 +758,22 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
                  assignment_loader: Callable[[Mapping[str, Any]], dict] | None = None,
                  expected_roster_sha256: str | None = None,
                  library_versions: Mapping[str, str] | None = None,
+                 amendment_checker: Callable[[str | Path], Mapping[str, Any]] | None = None,
                  release_guard: Callable[[], Mapping[str, Sequence[str]]] | None = None) -> dict:
     """Build the exact signed-input manifest and a fresh write-once artifact bundle."""
+    repo_root = root or Path(__file__).resolve().parents[2]
+    try:
+        amendment = (amendment_checker or F.check_amendment)(repo_root)
+    except F.A4FreezeError as exc:
+        raise ProtocolStop(f"signed A4 amendment refused before table or label access: {exc}") from exc
+    if not isinstance(amendment, Mapping) or not amendment.get("path") or \
+            not re.fullmatch(HEX, str(amendment.get("sha256", ""))):
+        raise ProtocolStop("signed A4 amendment checker returned a malformed result")
     _require_pre_release(release_guard)
     runtime = _validate_runtime(runtime)
     if not COMMIT.fullmatch(str(code_commit)) or not COMMIT.fullmatch(str(code_review_commit)):
         raise ProtocolStop("code and code-review commits must be 40-hex commits")
     primary_supplied = primary is not None
-    repo_root = root or Path(__file__).resolve().parents[2]
     primary = dict(primary or _load_primary(repo_root))
     if not primary_supplied:
         _verify_code_commits(repo_root, code_commit, code_review_commit)
@@ -1039,22 +1070,29 @@ def _attempt_paths(attempt: int) -> tuple[str, bool]:
     return f"attempt-{attempt:02d}", attempt == 2
 
 
-def _prior_infrastructure_stop(storage, attempt: int) -> bool:
-    name, second = _attempt_paths(attempt)
+def _load_prior_stop(storage, run_id: str):
+    path = "attempt-01/STOP.json"
+    raw = storage.read_bytes(path)
+    stop = _strict_json(raw, "attempt-01 STOP")
+    try:
+        C.validate_prior_stop(stop, run_id)
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
+    return stop, _pin(path, raw)
+
+
+def _prior_infrastructure_stop(storage, attempt: int, run_id: str) -> bool:
+    _, second = _attempt_paths(attempt)
     if not second:
         return False
-    raw = storage.read_bytes("attempt-01/STOP.json")
-    stop = _strict_json(raw, "attempt-01 STOP")
-    if stop.get("kind") != "infrastructure" or stop.get("retry_allowed") is not True or stop.get("attempt") != 1:
-        raise ProtocolStop("attempt 2 requires a preserved attempt-1 infrastructure STOP")
+    _load_prior_stop(storage, run_id)
     return True
 
 
-def _prior_stop_pin(storage, attempt: int):
+def _prior_stop_pin(storage, attempt: int, run_id: str):
     if attempt == 1:
         return None
-    path = "attempt-01/STOP.json"
-    return _pin(path, storage.read_bytes(path))
+    return _load_prior_stop(storage, run_id)[1]
 
 
 def _write_stop(storage, run_root: str, run_id: str, attempt: int, error: A4RunError, now: Callable[[], str]) -> None:
@@ -1096,7 +1134,7 @@ def _classify_reply(reply: ModelReply) -> tuple[str | None, str | None]:
     if reply.reasoning_content:
         return "reasoning", None
     if reply.finish_reason != "stop":
-        raise InfrastructureStop(f"server finish_reason {reply.finish_reason!r} is not a completed answer")
+        raise ProtocolStop(f"server finish_reason {reply.finish_reason!r} is not a completed answer")
     return None, None
 
 
@@ -1127,7 +1165,7 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
                          authorization_sha256=authorization_sha256, checker=authorization_checker)
     _require_pre_release(release_guard)
     name, second = _attempt_paths(attempt)
-    prior = _prior_infrastructure_stop(storage, attempt)
+    prior = _prior_infrastructure_stop(storage, attempt, run_id)
     if storage.exists(name):
         raise ProtocolStop(f"attempt directory already exists: {name}")
     prefix = name + "/"
@@ -1155,17 +1193,18 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
             try:
                 reply = transport.complete(prompt, loaded.manifest["runtime"]["request"],
                                            loaded.manifest["runtime"]["model"])
-            except ReplyFailure as exc:
-                reply = ModelReply("", "malformed", 0, 0, "")
-                call_rows.append(_call_journal_row("prediction", pid, reply, "fallback", f"malformed_reply: {exc}"))
+            except ProtocolStop as exc:
+                call_rows.append(_call_journal_row("prediction", pid, None, "protocol", str(exc)))
                 calls_journal.append(call_rows[-1])
-                raw_rows.append(_raw_reply_row(pid, reply))
-                raw_journal.append(raw_rows[-1])
-                reason, answer = f"malformed_reply: {exc}", None
-            except A4RunError as exc:
+                raise
+            except InfrastructureStop as exc:
                 call_rows.append(_call_journal_row("prediction", pid, None, "infrastructure", str(exc)))
                 calls_journal.append(call_rows[-1])
-                raise InfrastructureStop(str(exc)) from exc
+                raise
+            except A4RunError as exc:
+                call_rows.append(_call_journal_row("prediction", pid, None, "protocol", str(exc)))
+                calls_journal.append(call_rows[-1])
+                raise ProtocolStop(str(exc)) from exc
             except (OSError, ConnectionError, TimeoutError) as exc:
                 call_rows.append(_call_journal_row("prediction", pid, None, "infrastructure", str(exc)))
                 calls_journal.append(call_rows[-1])
@@ -1175,19 +1214,23 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
                 raw_journal.append(raw_rows[-1])
                 try:
                     reason, answer = _classify_reply(reply)
-                except InfrastructureStop as exc:
-                    call_rows.append(_call_journal_row("prediction", pid, reply, "infrastructure", str(exc)))
+                except ProtocolStop as exc:
+                    call_rows.append(_call_journal_row("prediction", pid, reply, "protocol", str(exc)))
                     calls_journal.append(call_rows[-1])
                     raise
                 if reason is None:
                     try:
                         vector, answer = _typed_vector(reply.content)
-                    except (ValueError, KeyError, TypeError) as exc:
-                        reason, answer = f"parse_failed: {exc}", None
+                    except (ValueError, KeyError, TypeError):
+                        reason, answer = "parse_failed", None
                 status = "fallback" if reason else "valid"
                 call_rows.append(_call_journal_row("prediction", pid, reply, status, reason))
                 calls_journal.append(call_rows[-1])
             if reason:
+                try:
+                    C.validate_fallback_reason(reason)
+                except C.ContractError as exc:
+                    raise ProtocolStop(str(exc)) from exc
                 vector = _a1_vector(loaded, pid)
                 fallbacks.append({"proposal_id": pid, "reason": reason, "call_charged": True})
                 raw_answers.append({"proposal_id": pid, "status": "fallback", "reason": reason, "call_charged": True})
@@ -1207,6 +1250,12 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
                   "n_fallback": len(fallbacks), "n_model_calls": len(call_rows), "n_calls": len(call_rows),
                   "n_prompt_tokens": sum(row["prompt_tokens"] or 0 for row in call_rows),
                   "n_completion_tokens": sum(row["completion_tokens"] or 0 for row in call_rows)}
+        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
+                                     command_runner=command_runner, environ=environ,
+                                     min_free_mib=max(loaded.manifest["runtime"]["admission_min_free_mib"], min_free_mib),
+                                     preflight_peak_mib=preflight_peak_mib)
+        preseal = {"schema": PRESEAL_SCHEMA, "pass": True, **preseal, "checked_utc": now()}
+        storage.write_once(prefix + "prediction_preseal.json", _json_bytes(preseal))
         receipt = {"schema": PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": run_id, "attempt": attempt,
                    "prior_infrastructure_stop": prior, "process_id": os.getpid() if process_id is None else process_id,
                    "server_pid": server_pid, "inputs_manifest_sha256": loaded.sha256,
@@ -1219,12 +1268,8 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
                    "predictions": _pin(prefix + "uncalibrated_predictions.json", pred_data),
                    "runtime": _pin(prefix + "runtime.json", storage.read_bytes(prefix + "runtime.json")),
                    "preflight": _pin(prefix + "preflight.json", storage.read_bytes(prefix + "preflight.json")),
+                   "preseal": _pin(prefix + "prediction_preseal.json", storage.read_bytes(prefix + "prediction_preseal.json")),
                    "sealed_utc": now()}
-        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
-                                     command_runner=command_runner, environ=environ, min_free_mib=min_free_mib,
-                                     preflight_peak_mib=preflight_peak_mib)
-        preseal["checked_utc"] = now()
-        storage.write_once(prefix + "prediction_preseal.json", _json_bytes(preseal))
         storage.write_once(prefix + "prediction_receipt.json", _json_bytes(receipt))
         return receipt
     except A4RunError as exc:
@@ -1257,8 +1302,8 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
     _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
                          authorization_sha256=authorization_sha256, checker=authorization_checker)
     _require_pre_release(release_guard)
-    name, second = _attempt_paths(attempt)
-    prior = _prior_infrastructure_stop(storage, attempt)
+    name, _ = _attempt_paths(attempt)
+    prior = _prior_infrastructure_stop(storage, attempt, run_id)
     if not storage.exists(name):
         raise ProtocolStop("prediction attempt does not exist")
     prefix = name + "/"
@@ -1299,17 +1344,15 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
             try:
                 reply = transport.complete(prior_model.prompt(loaded.row_by_pid[pid]),
                                            loaded.manifest["runtime"]["request"], loaded.manifest["runtime"]["model"])
-            except ReplyFailure as exc:
-                reply = ModelReply("", "malformed", 0, 0, "")
-                calls_journal.append(_call_journal_row("replay", pid, reply, "mismatch", f"malformed_reply: {exc}"))
-                raw_journal.append(_raw_reply_row(pid, reply))
-                mismatches.append({"proposal_id": pid, "reason": "raw_reply"})
-                continue
-            except A4RunError as exc:
+            except ProtocolStop as exc:
+                calls_journal.append(_call_journal_row("replay", pid, None, "protocol", str(exc)))
+                raise
+            except InfrastructureStop as exc:
                 calls_journal.append(_call_journal_row("replay", pid, None, "infrastructure", str(exc)))
-                if isinstance(exc, InfrastructureStop):
-                    raise
-                raise InfrastructureStop(str(exc)) from exc
+                raise
+            except A4RunError as exc:
+                calls_journal.append(_call_journal_row("replay", pid, None, "protocol", str(exc)))
+                raise ProtocolStop(str(exc)) from exc
             except (OSError, ConnectionError, TimeoutError) as exc:
                 calls_journal.append(_call_journal_row("replay", pid, None, "infrastructure", str(exc)))
                 raise InfrastructureStop("model transport/server failure") from exc
@@ -1336,8 +1379,14 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
                     mismatches.append({"proposal_id": pid, "reason": "vector_tolerance"})
         if mismatches:
             raise ProtocolStop(f"replay mismatch (no retry): {mismatches[0]['reason']} {mismatches[0]['proposal_id']}")
+        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
+                                     command_runner=command_runner, environ=environ,
+                                     min_free_mib=max(loaded.manifest["runtime"]["admission_min_free_mib"], min_free_mib),
+                                     preflight_peak_mib=preflight_peak_mib)
+        preseal = {"schema": PRESEAL_SCHEMA, "pass": True, **preseal, "checked_utc": now()}
+        storage.write_once(prefix + "replay_preseal.json", _json_bytes(preseal))
         receipt = {"schema": REPLAY_RECEIPT_SCHEMA, "pass": True, "run_id": run_id, "attempt": attempt,
-                   "prior_infrastructure_stop": second, "process_id": runner_pid, "prediction_process_id":
+                   "prior_infrastructure_stop": prior, "process_id": runner_pid, "prediction_process_id":
                    prediction.get("process_id"), "server_pid": server_pid, "prediction_server_pid":
                    prediction.get("server_pid"), "fresh_process": True, "server_restarted": True,
                    "inputs_manifest_sha256": loaded.sha256, "n_calls": n_calls, "n_mismatches": 0,
@@ -1349,12 +1398,8 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
                    "raw_replies": {"path": prefix + "replay_raw_replies.jsonl",
                                    "sha256": _sha(storage.read_bytes(prefix + "replay_raw_replies.jsonl"))},
                    "preflight": _pin(prefix + "replay_preflight.json", storage.read_bytes(prefix + "replay_preflight.json")),
+                   "preseal": _pin(prefix + "replay_preseal.json", storage.read_bytes(prefix + "replay_preseal.json")),
                    "sealed_utc": now()}
-        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
-                                     command_runner=command_runner, environ=environ, min_free_mib=min_free_mib,
-                                     preflight_peak_mib=preflight_peak_mib)
-        preseal["checked_utc"] = now()
-        storage.write_once(prefix + "replay_preseal.json", _json_bytes(preseal))
         storage.write_once(prefix + "replay_receipt.json", _json_bytes(receipt))
         return receipt
     except A4RunError as exc:
@@ -1393,7 +1438,7 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
                          authorization_sha256=authorization_sha256, checker=authorization_checker)
     _require_pre_release(release_guard)
     name, second = _attempt_paths(attempt)
-    prior = _prior_infrastructure_stop(storage, attempt)
+    prior = _prior_infrastructure_stop(storage, attempt, run_id)
     prefix = name + "/"
     output_names = ("preselect.json", "calibration.json", "predictions.json", "completion_receipt.json")
     if any(storage.exists(prefix + file) for file in output_names):
@@ -1416,9 +1461,9 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
             any(row.get("call_charged") is not True or not isinstance(row.get("answer"), dict) or
                 set(row["answer"]) != {"p_no_effect", "p_positive", "size"}
                 for row in answers.values() if row.get("status") == "valid") or \
-            any(row.get("call_charged") is not True or not row.get("reason") for row in answers.values()
-                if row.get("status") == "fallback"):
-        raise ProtocolStop("raw-answer journal has malformed or uncharged rows")
+            any(row.get("call_charged") is not True or row.get("reason") not in FALLBACK_REASONS
+                for row in answers.values() if row.get("status") == "fallback"):
+        raise ProtocolStop("raw-answer journal has malformed, uncharged or unsigned fallback rows")
     enforce_fallback_limit(len(fallback_ids), prediction["counts"]["n_model_calls"])
 
     from r1.c3 import arms_freeze as AF
@@ -1469,11 +1514,15 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
         return np.asarray([uncalibrated[row["proposal_id"]] for row in rows], float)
 
     detail = (preselect_scorer or AF.preselect_score)(predict_uncalibrated, dev_rows, bases)
-    if not isinstance(detail, Mapping) or not isinstance(detail.get("per_node"), Mapping) or \
-            not isinstance(detail.get("left_out"), Mapping) or not math.isfinite(float(detail.get("score", float("nan")))):
-        raise ProtocolStop("PRE-SELECT did not return a finite score with per-node/left-out detail")
-    preselect = {"schema": PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": float(detail["score"])},
-                 "per_node": dict(detail["per_node"]), "left_out": dict(detail["left_out"])}
+    if not isinstance(detail, Mapping):
+        raise ProtocolStop("PRE-SELECT did not return a detail object")
+    expected_nodes = set(loaded.manifest["t1_nodes"]) | set(loaded.primary["t0_nodes"])
+    preselect = {"schema": PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": detail.get("score")},
+                 "per_node": detail.get("per_node"), "left_out": detail.get("left_out")}
+    try:
+        preselect = C.validate_preselect(preselect, expected_nodes=expected_nodes)
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
     preselect_data = _json_bytes(preselect)
     storage.write_once(prefix + "preselect.json", preselect_data)  # deliberately before isotonic fit
 
@@ -1532,14 +1581,14 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
                "prior_infrastructure_stop": prior, "code_commit": loaded.manifest["code_commit"],
                "inputs_manifest_sha256": loaded.sha256, "primary_record_sha256": F.PRIMARY_RECORD_SHA256,
                "counts": counts, "calibration": cal_summary,
-               "preselect": {"choice": "A4", "dev_values": {"A4": float(detail["score"])}},
-               "preselect_detail": {"per_node": dict(detail["per_node"]), "left_out": dict(detail["left_out"])},
+               "preselect": {"choice": "A4", "dev_values": preselect["dev_values"]},
+               "preselect_detail": {"per_node": preselect["per_node"], "left_out": preselect["left_out"]},
                "fallbacks": prediction["fallbacks"], "raw_answers": prediction["raw_answers"],
                "prediction_receipt": _pin(prefix + "prediction_receipt.json",
                                            storage.read_bytes(prefix + "prediction_receipt.json")),
                "replay_receipt": _pin(prefix + "replay_receipt.json",
                                       storage.read_bytes(prefix + "replay_receipt.json")),
-               "call_journal": prediction["calls"], "prior_stop": _prior_stop_pin(storage, attempt),
+               "call_journal": prediction["calls"], "prior_stop": _prior_stop_pin(storage, attempt, run_id),
                "traindev_label_values_read": True, "test_label_values_read": False,
                "evaluation_values_read": False, "test_release_present": False,
                "evaluation_release_present": False, "sealed_utc": now()}

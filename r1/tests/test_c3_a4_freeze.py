@@ -147,7 +147,8 @@ def _supersession(p, amendment, original_release=None):
         p.write(R.RELEASE_PATH, current_release.decode())
         p.code = p.commit("synthetic replacement release.py")
     pin_paths = dict(R.G5_TAILS_CODE_PINS)
-    pin_paths.update(a4_supplementary_sha256=AF.A4_FREEZE_PATH,
+    pin_paths.update(a4_contract_sha256=AF.A4_CONTRACT_PATH,
+                     a4_supplementary_sha256=AF.A4_FREEZE_PATH,
                      release_prerequisites_sha256=AF.RELEASE_PREREQUISITES_PATH)
     fields = {"frozen": "true", "base_preregistration_sha256": p.prereg_sha,
               "original_amendment_sha256": sha(p.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_bytes()),
@@ -188,14 +189,15 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                 preds[pid] = [1.0] + [0.0] * 11
             elif pid in fallback:
                 preds[pid] = a1[row["node"]]
-                raw_rows.append({"proposal_id": pid, "status": "fallback", "reason": "synthetic parse failure",
+                raw_rows.append({"proposal_id": pid, "status": "fallback", "reason": "parse_failed",
                                  "call_charged": True})
             else:
                 preds[pid] = valid_vector
                 raw_rows.append({"proposal_id": pid, "status": "valid", "call_charged": True,
                                  "answer": {"p_no_effect": 0.2, "p_positive": 0.6, "size": "tiny"}})
     runtime_core = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
-                    "template_sha256": "a" * 64, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+                    "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
+                    "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
                     "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
                               "--chat-template-kwargs", '{"enable_thinking":false}'],
                     "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
@@ -295,7 +297,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                                "near_zero_weight_threshold": AF.NEAR_ZERO_WEIGHT},
                "preselect": preselect,
                "preselect_detail": {"per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}},
-               "fallbacks": [{"proposal_id": fallback[0], "reason": "synthetic parse failure", "call_charged": True}],
+               "fallbacks": [{"proposal_id": fallback[0], "reason": "parse_failed", "call_charged": True}],
                "raw_answers": raw_pin,
                "prediction_receipt": {"path": "prediction_receipt.json",
                                       "sha256": sha((root / "prediction_receipt.json").read_bytes())},
@@ -315,10 +317,11 @@ def _authorization(p, amendment, supersession, manifest_sha, primary):
               "code_commit": p.code, "code_review_commit": p.code, "inputs_manifest_sha256": manifest_sha,
               "a4_amendment_sha256": amendment[1], "primary_arms_record_sha256": AF.PRIMARY_RECORD_SHA256,
               "n_predictions": "6658", "calibration_target": AF.CALIBRATION_TARGET,
-              "model_sha256": "8" * 64, "server_sha256": "9" * 64, "template_sha256": "a" * 64,
+              "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+              "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
               "admission_min_free_mib": str(AF.MIN_ADMISSION_FREE_MIB),
               "a1_constants_sha256": primary["rule_arms"]["A1"]["constants"]["sha256"],
-              "fallback_limit_percent": "1", "max_attempts": "2",
+              "fallback_limit_percent": "1", "fallback_reasons": AF.C.SIGNED_FALLBACK_REASONS, "max_attempts": "2",
               "retry_policy": "attempt 2 only after a recorded infrastructure STOP; no third attempt",
               "reporting_threshold_held_device_hours": "8", "signed_by": "synthetic author",
               "signed_utc": "2026-12-10T00:01:30Z"}
@@ -334,8 +337,10 @@ def _authorization(p, amendment, supersession, manifest_sha, primary):
     return path, digest
 
 
-def _accepted_review(p, path="docs/r1/reviews/A4_SYNTHETIC_REVIEW.md"):
-    p.write(path, "# Synthetic independent review\n\nFINAL VERDICT: ACCEPTED @ synthetic\n")
+def _accepted_review(p, expected, path="docs/r1/reviews/A4_SYNTHETIC_REVIEW.md"):
+    binding = {"schema": AF.C.REVIEW_SCHEMA, "verdict": "ACCEPTED", **expected}
+    p.write(path, "# Synthetic independent review\n\n```json\n" + json.dumps(binding, indent=1, sort_keys=True) +
+            "\n```\n\nFINAL VERDICT: ACCEPTED @ synthetic\n")
     return path, sha(p.root.joinpath(path).read_bytes())
 
 
@@ -390,7 +395,8 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
         AF._check_sources(inert_tamper, root, primary, {
             "root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
             "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64,
-            "template_sha256": "a" * 64, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB})
+            "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
+            "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB})
     attempt_tamper = json.loads((root / "completion.json").read_text())
     attempt_tamper["attempt"] = 2
     with pytest.raises(AF.A4FreezeError, match="attempt violates"):
@@ -400,14 +406,16 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
                                  "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64,
                                  "server_sha256": "9" * 64, "run_id": "synthetic-a4",
                                  "signed_utc": "2026-12-10T00:01:30Z", "fallback_limit_percent": 1.0,
-                                 "max_attempts": 2}, json.loads((root / "calibration.json").read_text()), set(fallback),
+                                 "fallback_reasons": frozenset(AF.C.FALLBACK_REASONS), "max_attempts": 2}, json.loads((root / "calibration.json").read_text()), set(fallback),
                                  {"choice": "A4", "dev_values": preselect_obj["dev_values"]},
                                  {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]})
     expected = {"root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
                 "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64,
-                "template_sha256": "a" * 64, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+                "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
+                "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
                 "run_id": "synthetic-a4", "signed_utc": "2026-12-10T00:01:30Z",
-                "fallback_limit_percent": 1.0, "max_attempts": 2}
+                "fallback_limit_percent": 1.0, "fallback_reasons": frozenset(AF.C.FALLBACK_REASONS),
+                "max_attempts": 2}
     manifest = json.loads((root / "inputs_manifest.json").read_text())
     completion = json.loads((root / "completion.json").read_text())
     completion["calibration"]["unexpected"] = "forbidden"
@@ -462,13 +470,18 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     paper.write(record_path, AF.render_record(record))
     record_sha = sha(paper.root.joinpath(record_path).read_bytes())
     paper.commit("synthetic A4 supplementary record")
-    review = _accepted_review(paper)
     host_path = "docs/r1/reports/a4_synthetic/HOST_CHECK.json"
+    checker_sha = sha(paper.root.joinpath(AF.A4_FREEZE_PATH).read_bytes())
     host_sha = write_json(paper.root / host_path, {"schema": AF.HOST_CHECK_SCHEMA, "pass": True,
                                                    "record_sha256": record_sha, "code_commit": paper.code,
                                                    "n_predictions": 6658, "artifacts_verified": True,
-                                                   "checker_code_sha256": sha(paper.root.joinpath(AF.A4_FREEZE_PATH).read_bytes())})
+                                                   "checker_code_sha256": checker_sha,
+                                                   "verification_scope": AF.VERIFICATION_SCOPE})
     paper.commit("synthetic A4 host check")
+    review = _accepted_review(paper, {"record_sha256": record_sha, "code_commit": paper.code,
+                                      "checker_code_sha256": checker_sha, "host_check_sha256": host_sha})
+    paper.commit("synthetic A4 independent review")
+    paper.publish()
     confirm = AF.supplementary_confirm_row_text(record_path=record_path, record_sha256=record_sha,
                                                 host_check_path=host_path, host_check_sha256=host_sha,
                                                 review_path=review[0], review_sha256=review[1],
@@ -483,7 +496,10 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     paper.plan(authority_rows + [(AF.SUPPLEMENTARY_CONFIRM_ROW, confirm), (R.ROWS[("T0", "test")], row_text)])
     row = R.release_row("T0", "test")
     assert row["a4_disposition"] == "supplementary"
-    assert len(AF.secondary_predictions(row, root=paper.root, artefact_root=root)) == 6658
+    assert len(AF.secondary_predictions("T0", row, root=paper.root, artefact_root=root)) == 6658
+    forged = dict(row, a4_disposition_sha256="0" * 64)
+    with pytest.raises(AF.A4FreezeError, match="caller-supplied"):
+        AF.secondary_predictions("T0", forged, root=paper.root, artefact_root=root)
     result = RP.check_prerequisites("T0", row, root=paper.root)
     assert result["a4"]["status"] == "supplementary" and result["units"][5]["status"] == "omitted"
     late_path = "docs/r1/reports/a4_synthetic/LATE.json"
@@ -496,6 +512,33 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
                                  (late_row, "synthetic late authority row")])
     with pytest.raises(AF.A4FreezeError, match="predate the test-release row"):
         AF._enforce_pre_release(paper.root, [], [late_row])
+
+
+def test_secondary_reader_enforces_committed_publication_and_prerequisites(monkeypatch, tmp_path):
+    row = {"a4_disposition_path": "docs/r1/arms_frozen/A4_RECORD.md", "a4_disposition_sha256": "a" * 64}
+    monkeypatch.setattr(R, "release_row", lambda tier, stage, root=None: row)
+    monkeypatch.setattr(AF, "check_disposition", lambda *args, **kwargs: {
+        "kind": "supplementary", "path": row["a4_disposition_path"], "sha256": row["a4_disposition_sha256"]})
+    opened = []
+    monkeypatch.setattr(AF, "_artifact", lambda *args, **kwargs: opened.append(args) or b"")
+    def no_publication(*args, **kwargs):
+        raise AF.A4FreezeError("host/review confirmation is absent")
+    monkeypatch.setattr(AF, "check_publication", no_publication)
+    with pytest.raises(AF.A4FreezeError, match="confirmation is absent"):
+        AF.secondary_predictions("T0", root=tmp_path, artefact_root=tmp_path)
+    assert opened == []
+    monkeypatch.setattr(AF, "check_publication", lambda *args, **kwargs: {"status": "confirmed"})
+    def no_prerequisites(*args, **kwargs):
+        raise RP.PrerequisiteStop("STOP: release prerequisites failed")
+    monkeypatch.setattr(RP, "check_prerequisites", no_prerequisites)
+    with pytest.raises(RP.PrerequisiteStop, match="prerequisites failed"):
+        AF.secondary_predictions("T0", root=tmp_path, artefact_root=tmp_path)
+    assert opened == []
+    def no_release(*args, **kwargs):
+        raise R.ReleaseStop("STOP: no committed test-release row")
+    monkeypatch.setattr(R, "release_row", no_release)
+    with pytest.raises(AF.A4FreezeError, match="no valid committed T0"):
+        AF.secondary_predictions("T0", root=tmp_path, artefact_root=tmp_path)
 
 
 def test_signed_omission_and_cross_tier_mismatch(paper, tmp_path, monkeypatch):
@@ -512,7 +555,7 @@ def test_signed_omission_and_cross_tier_mismatch(paper, tmp_path, monkeypatch):
                 "\n```\n")
     omission_sha = sha(paper.root.joinpath(omission_path).read_bytes())
     paper.commit("synthetic A4 omission")
-    review = _accepted_review(paper)
+    review = _accepted_review(paper, {"record_sha256": omission_sha, "amendment_sha256": amendment[1]})
     confirm = AF.omission_confirm_row_text(record_path=omission_path, record_sha256=omission_sha,
                                            review_path=review[0], review_sha256=review[1])
     base_rows = [(R.G5_TAILS_AMENDMENT_ROW, g5_tail_row(paper)),
@@ -539,7 +582,7 @@ def test_signed_omission_and_cross_tier_mismatch(paper, tmp_path, monkeypatch):
     row = R.release_row("T0", "test")
     assert row["a4_disposition"] == "omission"
     with pytest.raises(AF.A4FreezeError, match="omitted"):
-        AF.secondary_predictions(row, root=paper.root)
+        AF.secondary_predictions("T0", row, root=paper.root)
     assert RP.check_prerequisites("T0", row, root=paper.root)["a4"]["status"] == "omission"
 
 
@@ -548,7 +591,8 @@ def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
     paper.write(unit_path, "# synthetic unit 5\n")
     unit_commit = paper.commit("synthetic unit 5")
     unit_sha = sha(paper.root.joinpath(unit_path).read_bytes())
-    review = _accepted_review(paper, "docs/r1/reviews/C1_UNIT5_SYNTHETIC_REVIEW.md")
+    review = _accepted_review(paper, {"unit": 5, "code_commit": unit_commit, "code_sha256": unit_sha},
+                              "docs/r1/reviews/C1_UNIT5_SYNTHETIC_REVIEW.md")
     receipt_path = "docs/r1/reports/c1_synthetic/chain_check.json"
     binding_path = "docs/r1/reports/c1_synthetic/BINDING.json"
     binding_sha = write_json(paper.root / binding_path, {"schema": "r1_c3_c1_binding/v1"})
@@ -571,8 +615,10 @@ def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
     paper.write(sums_path, f"{receipt_sha}  {Path(receipt_path).name}\n")
     sums_sha = sha(paper.root.joinpath(sums_path).read_bytes())
     report_path = "docs/r1/reports/c1_synthetic/REPORT.md"
-    paper.write(report_path, "# Synthetic label-free chain check\n\nNo label or evaluation values were read.\n")
-    report_sha = sha(paper.root.joinpath(report_path).read_bytes())
+    report_file = paper.root / report_path
+    report_file.parent.mkdir(parents=True, exist_ok=True)
+    report_file.write_bytes(b"\xff\xfe synthetic opaque report; the checker must bind bytes without decoding\n")
+    report_sha = sha(report_file.read_bytes())
     paper.commit("synthetic chain evidence")
     unit_row = RP.unit_confirm_row_text(5, path=unit_path, commit=unit_commit, sha256=unit_sha,
                                         review_path=review[0], review_sha256=review[1])
@@ -591,7 +637,8 @@ def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
     paper.write(unit3_path, "# synthetic unit 3\n")
     unit3_commit = paper.commit("synthetic unit 3")
     unit3_sha = sha(paper.root.joinpath(unit3_path).read_bytes())
-    unit3_review = _accepted_review(paper, "docs/r1/reviews/UNIT3_SYNTHETIC_REVIEW.md")
+    unit3_review = _accepted_review(paper, {"unit": 3, "code_commit": unit3_commit, "code_sha256": unit3_sha},
+                                    "docs/r1/reviews/UNIT3_SYNTHETIC_REVIEW.md")
     paper.commit("synthetic unit 3 review")
     paper.publish()
     unit3_row = RP.unit_confirm_row_text(3, path=unit3_path, commit=unit3_commit, sha256=unit3_sha,
@@ -601,6 +648,12 @@ def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
         RP.check_prerequisites("T0", R.release_row("T0", "test"), root=paper.root)
     paper.plan([(RP.UNIT_ROWS[5], unit_row), (R.ROWS[("T0", "test")], paper.row("T0", "test"))])
     with pytest.raises(RP.PrerequisiteStop, match="required once"):
+        RP.check_prerequisites("T0", R.release_row("T0", "test"), root=paper.root)
+    plan_path = paper.root / "docs/r1/PLAN.md"
+    paper.write("docs/r1/PLAN.md", plan_path.read_text() + f"| {RP.CHAIN_ROW} | {chain_row} |\n")
+    paper.commit("synthetic late chain authority row")
+    paper.publish()
+    with pytest.raises(RP.PrerequisiteStop, match="CHAIN_ROW must predate"):
         RP.check_prerequisites("T0", R.release_row("T0", "test"), root=paper.root)
 
 
@@ -633,20 +686,36 @@ def test_published_record_enumeration_ignores_quotes_and_accepts_minified_json(p
 
 def test_conditional_review_verdict_is_not_final_acceptance(paper):
     path = "docs/r1/reviews/CONDITIONAL_SYNTHETIC_REVIEW.md"
-    paper.write(path, "# Synthetic review\n\nFINAL VERDICT: ACCEPTED WITH CONDITIONS\n")
+    expected = {"record_sha256": "a" * 64}
+    binding = {"schema": AF.C.REVIEW_SCHEMA, "verdict": "ACCEPTED", **expected}
+    paper.write(path, "# Synthetic review\n\n```json\n" + json.dumps(binding) +
+                "\n```\n\nFINAL VERDICT: ACCEPTED WITH CONDITIONS\n")
     paper.commit("synthetic conditional review")
     paper.publish()
     digest = sha(paper.root.joinpath(path).read_bytes())
     with pytest.raises(AF.A4FreezeError, match="no final accepted verdict"):
-        AF._review_accepted(path, digest, paper.root)
+        AF._review_accepted(path, digest, paper.root, expected)
     with pytest.raises(RP.PrerequisiteStop, match="no final accepted verdict"):
-        RP._accepted_review(path, digest, paper.root)
-    paper.write(path, "# Synthetic review\n\nFINAL VERDICT: ACCEPTED WITH MINORS @ synthetic\n")
+        RP._accepted_review(path, digest, paper.root, expected)
+    binding["verdict"] = "ACCEPTED WITH MINORS"
+    paper.write(path, "# Synthetic review\n\n```json\n" + json.dumps(binding) +
+                "\n```\n\nFINAL VERDICT: ACCEPTED WITH MINORS @ synthetic\n")
     paper.commit("synthetic accepted review")
     paper.publish()
     digest = sha(paper.root.joinpath(path).read_bytes())
-    AF._review_accepted(path, digest, paper.root)
-    RP._accepted_review(path, digest, paper.root)
+    AF._review_accepted(path, digest, paper.root, expected)
+    RP._accepted_review(path, digest, paper.root, expected)
+
+
+def test_review_binding_refuses_stale_record_code_or_host(paper):
+    expected = {"record_sha256": "a" * 64, "code_commit": "b" * 40,
+                "checker_code_sha256": "c" * 64, "host_check_sha256": "d" * 64}
+    path, digest = _accepted_review(paper, expected)
+    for key in expected:
+        with pytest.raises(AF.A4FreezeError, match="stale|binds another"):
+            AF._review_accepted(path, digest, paper.root, {**expected, key: "0" * len(expected[key])})
+        with pytest.raises(RP.PrerequisiteStop, match="stale|binds another"):
+            RP._accepted_review(path, digest, paper.root, {**expected, key: "0" * len(expected[key])})
 
 
 def test_key_value_block_allows_trailing_draft_prose_but_not_an_unclosed_block():
@@ -739,7 +808,7 @@ def test_completion_rejects_fallbacks_above_one_percent(tmp_path):
                           "n_calls": 200, "n_prompt_tokens": 0, "n_completion_tokens": 0},
                "calibration": cal, "preselect": preselect,
                "preselect_detail": {"per_node": {}, "left_out": {}},
-               "fallbacks": [{"proposal_id": pid, "reason": "synthetic", "call_charged": True}
+               "fallbacks": [{"proposal_id": pid, "reason": "parse_failed", "call_charged": True}
                              for pid in sorted(fallback)],
                "raw_answers": {"path": "raw.jsonl", "sha256": sha(raw.read_bytes())},
                "prediction_receipt": {"path": "prediction.json", "sha256": sha((tmp_path / "prediction.json").read_bytes())},
@@ -751,8 +820,62 @@ def test_completion_rejects_fallbacks_above_one_percent(tmp_path):
     with pytest.raises(AF.A4FreezeError, match="fallback or call accounting"):
         AF._check_completion(json.dumps(receipt).encode(), record, {"inert_ids": []}, tmp_path,
                              {"run_id": "synthetic-a4", "signed_utc": "2026-12-10T00:01:30Z",
-                              "fallback_limit_percent": 1.0, "max_attempts": 2}, cal, fallback,
+                              "fallback_limit_percent": 1.0, "fallback_reasons": frozenset(AF.C.FALLBACK_REASONS),
+                "max_attempts": 2}, cal, fallback,
                              preselect, {"per_node": {}, "left_out": {}})
+
+
+def test_authorization_draft_has_exact_checker_keys():
+    draft = Path(__file__).resolve().parents[2] / "docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md"
+    fields = AF._key_value_block(draft.read_text(), "A4 authorization draft")
+    assert set(fields) == AF.AUTHORIZATION_KEYS
+    assert fields["fallback_reasons"] == AF.C.SIGNED_FALLBACK_REASONS
+    assert fields["calibration_target"] == AF.CALIBRATION_TARGET
+
+
+def test_replay_max_difference_rejects_boolean_negative_and_nonfinite_values():
+    replay = {"schema": AF.REPLAY_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4", "attempt": 1,
+              "prior_infrastructure_stop": False, "inputs_manifest_sha256": "b" * 64,
+              "fresh_process": True, "server_restarted": True, "raw_replies_identical": True,
+              "n_mismatches": 0, "max_abs_bin_probability_difference": 0.0, "tolerance": 1e-4}
+    AF._check_replay_receipt(replay, expected={"run_id": "synthetic-a4"}, attempt=1, prior=False,
+                             inputs_sha256="b" * 64)
+    for bad in (True, -0.0001, float("inf"), float("nan"), 0.00011):
+        with pytest.raises(AF.A4FreezeError, match="replay receipt"):
+            AF._check_replay_receipt({**replay, "max_abs_bin_probability_difference": bad},
+                                     expected={"run_id": "synthetic-a4"}, attempt=1, prior=False,
+                                     inputs_sha256="b" * 64)
+
+
+def test_preselect_detail_schema_rejects_malformed_nodes_values_and_reasons():
+    valid = {"schema": AF.PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": 0.25},
+             "per_node": {"digits_mlp": 0.25, "mlab_cifar10": 0.25}, "left_out": {}}
+    assert AF.C.validate_preselect(valid, expected_nodes={"digits_mlp", "mlab_cifar10"}) == valid
+    bad_values = [
+        {**valid, "per_node": {"BAD NODE": 0.25}},
+        {**valid, "per_node": {"digits_mlp": True, "mlab_cifar10": 0.25}},
+        {**valid, "per_node": {"digits_mlp": float("nan"), "mlab_cifar10": 0.25}},
+        {**valid, "left_out": {"digits_mlp": "unreviewed reason"}},
+        {**valid, "left_out": {"digits_mlp": "no train base rate"}},
+        {**valid, "dev_values": {"A4": 0.5}},
+    ]
+    for bad in bad_values:
+        with pytest.raises(AF.C.ContractError):
+            AF.C.validate_preselect(bad, expected_nodes={"digits_mlp", "mlab_cifar10"})
+
+
+def test_shared_runtime_validator_accepts_manifest_and_wire_forms():
+    core = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+            "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
+            "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+            "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
+                      "--chat-template-kwargs", '{"enable_thinking":false}'],
+            "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
+                        "chat_template_kwargs": {"enable_thinking": False}}}
+    assert AF.C.validate_runtime(core) == core
+    assert AF.C.validate_runtime(AF.C.runtime_wire(core), wire=True) == core
+    with pytest.raises(AF.C.ContractError):
+        AF.C.validate_runtime({**core, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB - 1})
 
 
 def test_development_watermark_is_rejected():

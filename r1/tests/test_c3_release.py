@@ -61,7 +61,7 @@ class Paper:
         root.mkdir()
         _git(root, "init", "-q")
         for rel in (R.GATE_PATH, R.BUILDER_PATH, R.RELEASE_PATH, R.CHECKS_PATH,
-                    "r1/c3/a4_freeze.py", "r1/c3/release_prerequisites.py", RP.POSTFREEZE_PATH,
+                    "r1/c3/a4_contract.py", "r1/c3/a4_freeze.py", "r1/c3/release_prerequisites.py", RP.POSTFREEZE_PATH,
                     "r1/c3/labels.py", "r1/c3/arms_freeze.py",
                     "r1/c3/arms_constants.py", "r1/c3/train/sft_data.py", "r1/c3/fold_analysis.py",
                     "r1/c3/audit.py", "r1/c3/dataset.py", "r1/c3/features.py", "r1/c3/sweep1_compat.py",

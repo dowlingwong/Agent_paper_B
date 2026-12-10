@@ -17,19 +17,23 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
+from r1.c3 import a4_contract as C
+
 SCHEMA = "r1_c3_a4_supplementary_freeze/v1"
 OMISSION_SCHEMA = "r1_c3_a4_omission/v1"
 INPUTS_SCHEMA = "r1_c3_a4_inputs/v1"
 CALIBRATION_SCHEMA = "r1_c3_a4_calibration/v1"
 CALIBRATION_TARGET = "soft0_weighted_conditional_positive_v1"
 NEAR_ZERO_WEIGHT = 1e-12
-MIN_ADMISSION_FREE_MIB = 34 * 1024
-RUNTIME_SCHEMA = "r1_c3_a4_runtime/v1"
+MIN_ADMISSION_FREE_MIB = C.MIN_ADMISSION_FREE_MIB
+RUNTIME_SCHEMA = C.RUNTIME_SCHEMA
 COMPLETION_SCHEMA = "r1_c3_a4_completion/v1"
 HOST_CHECK_SCHEMA = "r1_c3_a4_host_check/v1"
 PREDICTION_RECEIPT_SCHEMA = "r1_c3_a4_prediction_receipt/v1"
 REPLAY_RECEIPT_SCHEMA = "r1_c3_a4_replay_receipt/v1"
-STOP_SCHEMA = "r1_c3_a4_stop/v1"
+STOP_SCHEMA = C.STOP_SCHEMA
+VERIFICATION_SCOPE = ("core source/prediction rederivation, PRE-SELECT schema and pinned transitive file hashes; "
+                      "recursive journal semantics and call/token accounting are not claimed")
 RECORD_HEADER = "# A4 supplementary freeze record (R1-A4-STAGED-FREEZE)"
 OMISSION_HEADER = "# A4 omission record (R1-A4-STAGED-FREEZE)"
 COMPLETION_KEYS = {"schema", "pass", "run_id", "attempt", "prior_infrastructure_stop", "code_commit",
@@ -39,8 +43,17 @@ COMPLETION_KEYS = {"schema", "pass", "run_id", "attempt", "prior_infrastructure_
                    "test_label_values_read", "evaluation_values_read", "test_release_present",
                    "evaluation_release_present", "sealed_utc"}
 PRED_SCHEMA = "r1_c3_arm_predictions/v1"
-PRESELECT_SCHEMA = "r1_c3_a4_preselect/v1"
+PRESELECT_SCHEMA = C.PRESELECT_SCHEMA
 PRESELECT_PATH_RE = r"docs/r1/arms_frozen/[A-Za-z0-9_./-]+\.json"
+AUTHORIZATION_KEYS = {
+    "approved", "plan_row", "run_id", "code_commit", "code_review_commit", "inputs_manifest_sha256",
+    "a4_amendment_sha256", "primary_arms_record_sha256", "n_predictions", "signed_by",
+    "calibration_target", "model_sha256", "server_sha256", "template_path", "template_sha256",
+    "admission_min_free_mib", "a1_constants_sha256", "fallback_limit_percent", "fallback_reasons",
+    "max_attempts", "retry_policy", "signed_utc", "reporting_threshold_held_device_hours",
+}
+HOST_CHECK_KEYS = {"schema", "pass", "record_sha256", "code_commit", "n_predictions",
+                   "artifacts_verified", "checker_code_sha256", "verification_scope"}
 
 STAGED_ROW = "R1-A4-STAGED-FREEZE"
 AMENDMENT_ROW = "R1-A4-SUPPLEMENTARY-FREEZE"
@@ -50,6 +63,7 @@ SUPPLEMENTARY_CONFIRM_ROW = "R1-A4-SUPPLEMENTARY-RECORD"
 OMISSION_CONFIRM_ROW = "R1-A4-OMISSION"
 PRIMARY_RECORD_PATH = "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md"
 PRIMARY_RECORD_SHA256 = "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+A4_CONTRACT_PATH = "r1/c3/a4_contract.py"
 A4_FREEZE_PATH = "r1/c3/a4_freeze.py"
 RELEASE_PREREQUISITES_PATH = "r1/c3/release_prerequisites.py"
 A4_AMENDMENT_PATH_RE = r"docs/r1/authorizations/[A-Za-z0-9_./-]+\.md"
@@ -311,7 +325,8 @@ def check_supersession(root=None) -> dict:
         raise A4FreezeError("G.5 code-pin supersession is not signed")
     fields = _key_value_block(text, "G.5 code-pin supersession")
     pin_paths = dict(r.G5_TAILS_CODE_PINS)
-    pin_paths.update(a4_supplementary_sha256=A4_FREEZE_PATH,
+    pin_paths.update(a4_contract_sha256=A4_CONTRACT_PATH,
+                     a4_supplementary_sha256=A4_FREEZE_PATH,
                      release_prerequisites_sha256=RELEASE_PREREQUISITES_PATH)
     if set(fields) != SUPERSESSION_BASE_KEYS | set(pin_paths):
         raise A4FreezeError("G.5 code-pin supersession keys differ from the signed effective pin set")
@@ -590,29 +605,14 @@ def _primary_record(root: Path) -> dict:
 def _check_runtime(data: bytes, manifest: dict) -> None:
     runtime = _json(data, "A4 runtime manifest")
     _reject_development(runtime)
-    if not isinstance(runtime, dict) or set(runtime) != {"schema", "model", "model_sha256", "server_sha256",
-                                                          "template_sha256", "admission_min_free_mib", "flags", "request"} or \
-            runtime.get("schema") != RUNTIME_SCHEMA:
-        raise A4FreezeError("A4 checkpoint is not an exact runtime manifest")
-    for key in ("model", "model_sha256", "server_sha256", "flags", "request"):
-        if key not in runtime:
-            raise A4FreezeError(f"A4 runtime manifest lacks {key}")
-    if {key: runtime[key] for key in ("model", "model_sha256", "server_sha256", "template_sha256",
-                                      "admission_min_free_mib", "flags", "request")} != manifest.get("runtime"):
+    try:
+        if not isinstance(runtime, dict) or set(runtime) != C.RUNTIME_KEYS:
+            raise C.ContractError("A4 checkpoint is not an exact runtime manifest")
+        core = C.validate_runtime(runtime, wire=True)
+    except C.ContractError as exc:
+        raise A4FreezeError(str(exc)) from exc
+    if core != manifest.get("runtime"):
         raise A4FreezeError("A4 runtime manifest differs from the signed input manifest")
-    if not re.fullmatch(HEX, str(runtime["template_sha256"])) or \
-            not _is_int(runtime["admission_min_free_mib"]) or runtime["admission_min_free_mib"] < MIN_ADMISSION_FREE_MIB:
-        raise A4FreezeError("A4 runtime lacks the pinned template or signed Ada admission floor")
-    flags = runtime["flags"]
-    request = runtime["request"]
-    if not isinstance(flags, list) or any(not isinstance(flag, str) for flag in flags) or \
-            not all(flag in flags for flag in ("-c", "32768", "-ngl", "999", "-np", "1", "--jinja")) or \
-            not any("enable_thinking" in flag and "false" in flag for flag in flags) or not isinstance(request, dict) or \
-            set(request) != {"cache_prompt", "temperature", "seed", "max_tokens", "chat_template_kwargs"} or \
-            request["cache_prompt"] is not False or request["temperature"] != 0 or request["seed"] != 0 or \
-            request["chat_template_kwargs"] != {"enable_thinking": False} or \
-            not _is_int(request["max_tokens"]) or request["max_tokens"] <= 0:
-        raise A4FreezeError("A4 runtime does not bind the signed thinking-off/cache-false request settings")
 
 
 def _check_calibration(data: bytes, manifest: dict) -> dict:
@@ -690,12 +690,15 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
             not isinstance(cal["receipts"], dict) or set(cal["receipts"]) != {"sweep2", "g5"}:
         raise A4FreezeError("A4 calibration manifest differs from the signed target/population/support")
     runtime = manifest.get("runtime")
-    if not isinstance(runtime, dict) or set(runtime) != {"model", "model_sha256", "server_sha256",
-                                                          "template_sha256", "admission_min_free_mib", "flags", "request"} or \
-            runtime.get("model_sha256") != expected["model_sha256"] or \
-            runtime.get("server_sha256") != expected["server_sha256"] or \
-            runtime.get("template_sha256") != expected["template_sha256"] or \
-            runtime.get("admission_min_free_mib") != expected["admission_min_free_mib"]:
+    try:
+        core = C.validate_runtime(runtime)
+    except C.ContractError as exc:
+        raise A4FreezeError(str(exc)) from exc
+    if core.get("model_sha256") != expected["model_sha256"] or \
+            core.get("server_sha256") != expected["server_sha256"] or \
+            core.get("template_path") != expected["template_path"] or \
+            core.get("template_sha256") != expected["template_sha256"] or \
+            core.get("admission_min_free_mib") != expected["admission_min_free_mib"]:
         raise A4FreezeError("A4 runtime pins differ from the signed authorization")
     _reject_development(manifest)
     sources = manifest.get("sources")
@@ -891,9 +894,12 @@ def _check_predictions(data: bytes, manifest: dict, artefact_root: Path, primary
     valid_ids = set()
     for pid, row in raw_by_pid.items():
         if row.get("status") == "fallback":
-            if set(row) != {"proposal_id", "status", "reason", "call_charged"} or \
-                    not isinstance(row.get("reason"), str) or not row["reason"] or row.get("call_charged") is not True:
+            if set(row) != {"proposal_id", "status", "reason", "call_charged"} or row.get("call_charged") is not True:
                 raise A4FreezeError("A4 fallback journal row lacks a charged reason")
+            try:
+                C.validate_fallback_reason(row.get("reason"), expected["fallback_reasons"])
+            except C.ContractError as exc:
+                raise A4FreezeError(str(exc)) from exc
             continue
         if row.get("status") != "valid" or set(row) != {"proposal_id", "status", "answer", "call_charged"} or \
                 row.get("call_charged") is not True or not isinstance(row.get("answer"), dict) or \
@@ -928,6 +934,20 @@ def _check_predictions(data: bytes, manifest: dict, artefact_root: Path, primary
             not actual_fit <= valid_ids:
         raise A4FreezeError("A4 calibration support does not match the valid non-fallback development answers")
     return fallback
+
+
+def _check_replay_receipt(replay: dict, *, expected: dict, attempt: int, prior: bool, inputs_sha256: str) -> None:
+    max_diff = replay.get("max_abs_bin_probability_difference") if isinstance(replay, dict) else None
+    if not isinstance(replay, dict) or replay.get("schema") != REPLAY_RECEIPT_SCHEMA or \
+            replay.get("pass") is not True or replay.get("run_id") != expected["run_id"] or \
+            replay.get("attempt") != attempt or replay.get("prior_infrastructure_stop") is not prior or \
+            replay.get("inputs_manifest_sha256") != inputs_sha256 or \
+            replay.get("fresh_process") is not True or replay.get("server_restarted") is not True or \
+            replay.get("raw_replies_identical") is not True or not _is_int(replay.get("n_mismatches")) or \
+            replay["n_mismatches"] != 0 or not isinstance(max_diff, (int, float)) or isinstance(max_diff, bool) or \
+            not math.isfinite(max_diff) or not 0 <= max_diff <= 1e-4 or \
+            ("tolerance" in replay and replay["tolerance"] != 1e-4):
+        raise A4FreezeError("A4 replay receipt is missing, changed or not a passing fresh-process replay")
 
 
 def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: Path, expected: dict,
@@ -967,9 +987,13 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
     if not isinstance(fallbacks, list) or len(fallbacks) != fallback_n or \
             {row.get("proposal_id") for row in fallbacks if isinstance(row, dict)} != fallback or \
             any(not isinstance(row, dict) or set(row) != {"proposal_id", "reason", "call_charged"} or
-                not isinstance(row["reason"], str) or not row["reason"] or row["call_charged"] is not True
-                for row in fallbacks):
+                row["call_charged"] is not True for row in fallbacks):
         raise A4FreezeError("A4 fallback receipt lacks a charged reason for every fallback")
+    try:
+        for row in fallbacks:
+            C.validate_fallback_reason(row["reason"], expected["fallback_reasons"])
+    except C.ContractError as exc:
+        raise A4FreezeError(str(exc)) from exc
     _pin(receipt["raw_answers"], "A4 raw answers")
     raw_pin = receipt["raw_answers"]
     _artifact(artefact_root, raw_pin, "A4 raw answers")
@@ -986,25 +1010,18 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
             prediction.get("inputs_manifest_sha256") != record["inputs_manifest"]["sha256"] or \
             prediction.get("raw_answers") != raw_pin or prediction.get("calls") != receipt["call_journal"]:
         raise A4FreezeError("A4 prediction receipt is missing, changed or not bound to this attempt")
-    if not isinstance(replay, dict) or replay.get("schema") != REPLAY_RECEIPT_SCHEMA or \
-            replay.get("pass") is not True or replay.get("run_id") != expected["run_id"] or \
-            replay.get("attempt") != attempt or replay.get("prior_infrastructure_stop") is not prior or \
-            replay.get("inputs_manifest_sha256") != record["inputs_manifest"]["sha256"] or \
-            replay.get("fresh_process") is not True or replay.get("server_restarted") is not True or \
-            replay.get("raw_replies_identical") is not True or replay.get("n_mismatches") != 0 or \
-            not isinstance(replay.get("max_abs_bin_probability_difference"), (int, float)) or \
-            replay["max_abs_bin_probability_difference"] > 1e-4:
-        raise A4FreezeError("A4 replay receipt is missing, changed or not a passing fresh-process replay")
+    _check_replay_receipt(replay, expected=expected, attempt=attempt, prior=prior,
+                          inputs_sha256=record["inputs_manifest"]["sha256"])
     if attempt == 1:
         if receipt.get("prior_stop") is not None:
             raise A4FreezeError("A4 attempt 1 cannot cite a prior STOP")
     else:
         _pin(receipt.get("prior_stop"), "A4 prior STOP")
         stop = _json(_artifact(artefact_root, receipt["prior_stop"], "A4 prior STOP"), "A4 prior STOP")
-        if not isinstance(stop, dict) or stop.get("schema") != STOP_SCHEMA or stop.get("pass") is not False or \
-                stop.get("run_id") != expected["run_id"] or stop.get("attempt") != 1 or \
-                stop.get("kind") != "infrastructure" or stop.get("retry_allowed") is not True:
-            raise A4FreezeError("A4 attempt 2 lacks the preserved retryable infrastructure STOP")
+        try:
+            C.validate_prior_stop(stop, expected["run_id"])
+        except C.ContractError as exc:
+            raise A4FreezeError(str(exc)) from exc
     cal = receipt.get("calibration")
     cal_keys = {"target", "weights", "near_zero_weight_threshold", "n_rows", "positive_n_rows",
                 "near_zero_skipped", "fallback_excluded", "fallback_positive_excluded", "fit_ids_sha256",
@@ -1023,15 +1040,32 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
         raise A4FreezeError("A4 completion lacks a run id or predates the signed authorization")
 
 
-def secondary_predictions(row: dict, *, root=None, artefact_root=None) -> dict:
-    """Load the bound A4 secondary predictions, or refuse the signed omission route."""
-    if row.get("a4_disposition") == "omission":
-        raise A4FreezeError("A4 is omitted by the signed disposition; the secondary reader must refuse A4")
-    if row.get("a4_disposition") != "supplementary":
-        raise A4FreezeError("the release row has no accepted A4 supplementary disposition")
-    checked = check_disposition(row["a4_disposition_path"], row["a4_disposition_sha256"], root=root,
+def secondary_predictions(tier: str, row: dict | None = None, *, root=None, artefact_root=None) -> dict:
+    """Derive committed release authority for an explicit tier, then load A4.
+
+    A caller may supply ``row`` only as a consistency assertion; it is never
+    trusted as authority.  Publication, host/review confirmation and every
+    release prerequisite must pass before the bound prediction file is opened.
+    """
+    if tier not in ("T0", "T1"):
+        raise A4FreezeError("the A4 secondary reader needs an explicit T0 or T1 tier")
+    if artefact_root is None:
+        raise A4FreezeError("the A4 secondary reader requires the protected artifact root")
+    r = _release()
+    try:
+        committed = r.release_row(tier, "test", root=root)
+    except r.ReleaseStop as exc:
+        raise A4FreezeError(f"no valid committed {tier} test-release row: {exc}") from exc
+    if row is not None and row != committed:
+        raise A4FreezeError("caller-supplied release row is not the committed authority for this tier")
+    checked = check_disposition(committed["a4_disposition_path"], committed["a4_disposition_sha256"], root=root,
                                 artefact_root=artefact_root, verify_artifacts=True, allow_test_release_row=True)
-    record = parse_record(_release()._committed(checked["path"], root).decode("utf-8"))
+    if checked["kind"] == "omission":
+        raise A4FreezeError("A4 is omitted by the signed disposition; the secondary reader must refuse A4")
+    check_publication(committed["a4_disposition_path"], committed["a4_disposition_sha256"], checked["kind"], root=root)
+    from r1.c3 import release_prerequisites
+    release_prerequisites.check_prerequisites(tier, committed, root=root)
+    record = parse_record(r._committed(checked["path"], root).decode("utf-8"))
     data = _artifact(Path(artefact_root), record["arm"]["predictions"], "A4 secondary predictions")
     obj = _json(data, "A4 secondary predictions")
     if not isinstance(obj, dict) or set(obj) != {"schema", "arm", "predictions"} or \
@@ -1065,12 +1099,7 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
     if "**Unsigned.**" in text or "approved: false" in text:
         raise A4FreezeError("A4 authorization is not signed")
     auth = _key_value_block(text, "A4 authorization")
-    required = {"approved", "plan_row", "run_id", "code_commit", "code_review_commit", "inputs_manifest_sha256",
-                "a4_amendment_sha256", "primary_arms_record_sha256", "n_predictions", "signed_by",
-                "calibration_target", "model_sha256", "server_sha256", "template_sha256", "admission_min_free_mib",
-                "a1_constants_sha256", "fallback_limit_percent", "max_attempts", "retry_policy", "signed_utc",
-                "reporting_threshold_held_device_hours"}
-    if set(auth) != required or auth["approved"] != "true" or auth["plan_row"] != AUTH_ROW or \
+    if set(auth) != AUTHORIZATION_KEYS or auth["approved"] != "true" or auth["plan_row"] != AUTH_ROW or \
             not isinstance(auth["run_id"], str) or not auth["run_id"] or auth["run_id"].startswith("<") or \
             not re.fullmatch(COMMIT, auth["code_commit"]) or not re.fullmatch(COMMIT, auth["code_review_commit"]) or \
             not re.fullmatch(HEX, auth["inputs_manifest_sha256"]) or \
@@ -1079,8 +1108,10 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
             not auth["signed_by"] or auth["signed_by"].startswith("<") or \
             auth["calibration_target"] != CALIBRATION_TARGET or \
             not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["fallback_limit_percent"]) or \
-            float(auth["fallback_limit_percent"]) != 1 or auth["max_attempts"] != "2" or \
+            float(auth["fallback_limit_percent"]) != 1 or auth["fallback_reasons"] != C.SIGNED_FALLBACK_REASONS or \
+            auth["max_attempts"] != "2" or \
             not auth["retry_policy"] or auth["retry_policy"].startswith("<") or \
+            not auth["template_path"] or auth["template_path"].startswith("<") or "\x00" in auth["template_path"] or \
             not re.fullmatch(UTC, auth["signed_utc"]) or \
             not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["reporting_threshold_held_device_hours"]) or \
             float(auth["reporting_threshold_held_device_hours"]) != 8 or \
@@ -1148,13 +1179,10 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
     if _sha(preselect_data) != arm["preselect"]["sha256"]:
         raise A4FreezeError("A4 PRE-SELECT file differs from its committed pin")
     preselect_obj = _json(preselect_data, "A4 PRE-SELECT file")
-    if not isinstance(preselect_obj, dict) or set(preselect_obj) != {"schema", "choice", "dev_values", "per_node", "left_out"} or \
-            preselect_obj.get("schema") != PRESELECT_SCHEMA or preselect_obj.get("choice") != "A4" or \
-            not isinstance(preselect_obj.get("dev_values"), dict) or set(preselect_obj["dev_values"]) != {"A4"} or \
-            not isinstance(preselect_obj["dev_values"]["A4"], (int, float)) or \
-            isinstance(preselect_obj["dev_values"]["A4"], bool) or not math.isfinite(preselect_obj["dev_values"]["A4"]) or \
-            not isinstance(preselect_obj.get("per_node"), dict) or not isinstance(preselect_obj.get("left_out"), dict):
-        raise A4FreezeError("A4 PRE-SELECT file is not the one-candidate finite committed record")
+    try:
+        preselect_obj = C.validate_preselect(preselect_obj)
+    except C.ContractError as exc:
+        raise A4FreezeError(str(exc)) from exc
     preselect_summary = {"choice": "A4", "dev_values": preselect_obj["dev_values"]}
     preselect_detail = {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]}
     releases = test_release_rows(root)
@@ -1165,6 +1193,11 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
             raise A4FreezeError("A4 artifact root is required for a full record check")
         artefact_root = Path(artefact_root)
         primary = _primary_record(root)
+        try:
+            C.validate_preselect(preselect_obj, expected_nodes=set(primary.get("t0_nodes") or []) |
+                                 set(primary.get("t1", {}).get("suites", {})))
+        except C.ContractError as exc:
+            raise A4FreezeError(str(exc)) from exc
         if auth["a1_constants_sha256"] != primary["rule_arms"]["A1"]["constants"]["sha256"]:
             raise A4FreezeError("A4 authorization binds different A1 constants")
         expected = {"root": root, "code_commit": arm["code_commit"],
@@ -1172,8 +1205,9 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
                     "signed_utc": auth["signed_utc"], "fallback_limit_percent": float(auth["fallback_limit_percent"]),
                     "max_attempts": int(auth["max_attempts"]), "calibration_target": auth["calibration_target"],
                     "model_sha256": auth["model_sha256"], "server_sha256": auth["server_sha256"],
-                    "template_sha256": auth["template_sha256"],
-                    "admission_min_free_mib": int(auth["admission_min_free_mib"])}
+                    "template_path": auth["template_path"], "template_sha256": auth["template_sha256"],
+                    "admission_min_free_mib": int(auth["admission_min_free_mib"]),
+                    "fallback_reasons": frozenset(auth["fallback_reasons"].split(","))}
         manifest = _json(_artifact(artefact_root, record["inputs_manifest"], "A4 inputs manifest"),
                          "A4 inputs manifest")
         _check_runtime(_artifact(artefact_root, arm["checkpoint"], "A4 checkpoint"), manifest)
@@ -1190,7 +1224,7 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
         _check_completion(completion_data, record, manifest, artefact_root, expected, calibration, fallback,
                           preselect_summary, preselect_detail)
     return {"schema": SCHEMA, "n_predictions": arm["n_predictions"],
-            "artifacts_verified": bool(verify_artifacts)}
+            "artifacts_verified": bool(verify_artifacts), "verification_scope": VERIFICATION_SCOPE}
 
 
 def _published_supplementary_records(root: Path) -> list[str]:
@@ -1305,13 +1339,14 @@ def check_disposition(path: str, sha256: str, *, root=None, artefact_root=None,
     raise A4FreezeError("A4 disposition schema is neither supplementary freeze nor signed omission")
 
 
-def _review_accepted(path: str, digest: str, root: Path) -> None:
+def _review_accepted(path: str, digest: str, root: Path, expected: dict) -> None:
     data = _release()._committed(path, root)
     if _sha(data) != digest:
         raise A4FreezeError("A4 independent review differs from its confirm row")
-    lines = [line.strip() for line in data.decode("utf-8").splitlines() if line.strip()]
-    if not lines or not re.fullmatch(r"FINAL VERDICT: ACCEPTED(?: WITH MINORS)?(?: @ .+)?", lines[-1]):
-        raise A4FreezeError("A4 independent review has no final accepted verdict")
+    try:
+        C.accepted_review_binding(data, expected)
+    except C.ContractError as exc:
+        raise A4FreezeError(str(exc)) from exc
 
 
 def check_publication(path: str, sha256: str, kind: str, *, root=None) -> dict:
@@ -1340,16 +1375,18 @@ def check_publication(path: str, sha256: str, kind: str, *, root=None) -> dict:
         _published(root, path, r._committed(path, root), rows, (row_id,))
         host = _json(r._committed(match.group("host_path"), root), "A4 host check")
         _reject_development(host)
-        if not isinstance(host, dict) or set(host) != {"schema", "pass", "record_sha256", "code_commit",
-                                                       "n_predictions", "artifacts_verified", "checker_code_sha256"} or \
+        checker_sha = _sha(r._committed(A4_FREEZE_PATH, root))
+        if not isinstance(host, dict) or set(host) != HOST_CHECK_KEYS or \
                 host.get("schema") != HOST_CHECK_SCHEMA or host.get("pass") is not True or \
                 host.get("record_sha256") != sha256 or host.get("code_commit") != match.group("commit") or \
                 not _is_int(host.get("n_predictions")) or host["n_predictions"] != 6658 or \
-                host.get("artifacts_verified") is not True or \
-                host.get("checker_code_sha256") != _sha(r._committed(A4_FREEZE_PATH, root)) or \
+                host.get("artifacts_verified") is not True or host.get("verification_scope") != VERIFICATION_SCOPE or \
+                host.get("checker_code_sha256") != checker_sha or \
                 _sha(r._committed(match.group("host_path"), root)) != match.group("host_sha256"):
             raise A4FreezeError("A4 host check is missing, changed, stale or not passing")
-        _review_accepted(match.group("review_path"), match.group("review_sha256"), root)
+        _review_accepted(match.group("review_path"), match.group("review_sha256"), root,
+                         {"record_sha256": sha256, "code_commit": match.group("commit"),
+                          "checker_code_sha256": checker_sha, "host_check_sha256": match.group("host_sha256")})
         _published(root, match.group("review_path"), r._committed(match.group("review_path"), root), rows, (row_id,))
         _published(root, match.group("host_path"), r._committed(match.group("host_path"), root), rows, (row_id,))
         _published(root, record["arm"]["preselect"]["path"],
@@ -1370,7 +1407,8 @@ def check_publication(path: str, sha256: str, kind: str, *, root=None) -> dict:
         _enforce_pre_release(root, [path, match.group("review_path"), record["amendment"]["path"],
                                     supersession["path"]],
                              [row_id, AMENDMENT_ROW, SUPERSESSION_ROW])
-        _review_accepted(match.group("review_path"), match.group("review_sha256"), root)
+        _review_accepted(match.group("review_path"), match.group("review_sha256"), root,
+                         {"record_sha256": sha256, "amendment_sha256": record["amendment"]["sha256"]})
         _published(root, path, r._committed(path, root), rows, (row_id,))
         _published(root, match.group("review_path"), r._committed(match.group("review_path"), root), rows, (row_id,))
         return {"status": "confirmed", "review_path": match.group("review_path")}
@@ -1389,8 +1427,8 @@ def assemble_record(*, primary_record: str | None = None, amendment_path: str, a
     def pin(path):
         file = _safe_artifact(artefact_root, path, "A4 artifact")
         return {"path": path, "sha256": _sha(file.read_bytes())}
-    manifest = _json(_safe_artifact(artefact_root, inputs_manifest, "A4 inputs manifest").read_bytes(),
-                     "A4 inputs manifest")
+    _json(_safe_artifact(artefact_root, inputs_manifest, "A4 inputs manifest").read_bytes(),
+          "A4 inputs manifest")
     preselect_data = _release()._committed(preselect, root)
     record = {"schema": SCHEMA,
               "primary_record": {"path": primary_record, "sha256": PRIMARY_RECORD_SHA256},
@@ -1474,7 +1512,8 @@ def main(argv=None) -> int:
                                            "code_commit": record["arm"]["code_commit"],
                                            "n_predictions": record["arm"]["n_predictions"],
                                            "artifacts_verified": True,
-                                           "checker_code_sha256": _sha(Path(__file__).read_bytes())},
+                                           "checker_code_sha256": _sha(Path(__file__).read_bytes()),
+                                           "verification_scope": VERIFICATION_SCOPE},
                                           indent=1, sort_keys=True) + "\n")
         elif record.get("schema") == OMISSION_SCHEMA:
             result = check_omission(record, root=root)
