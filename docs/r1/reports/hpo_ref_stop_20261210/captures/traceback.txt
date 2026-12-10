@@ -1,0 +1,32 @@
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/dwong/hpo_ref_stage_20261210/code/r1/c3/d3/hpo_stage.py", line 1229, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code/r1/c3/d3/hpo_stage.py", line 1220, in main
+    stage = run_stage(args.stage_dir, jobs=args.jobs, note_path=args.note)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code/r1/c3/d3/hpo_stage.py", line 888, in run_stage
+    return _run_stage_locked(stage_dir, plan, receipt, jobs=jobs, note_path=note_path,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code/r1/c3/d3/hpo_stage.py", line 956, in _run_stage_locked
+    sigma = _sigma_table()
+            ^^^^^^^^^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code/r1/c3/d3/hpo_stage.py", line 747, in _sigma_table
+    return {node: float(table[node]["sigma_node"]) for node in D3.NODES}
+                        ~~~~~^^^^^^
+KeyError: 'openml_climate'
+HPO_REF_PROD_END 2026-12-10T09:41:26Z
+HPO_REF_RUN_RC=1

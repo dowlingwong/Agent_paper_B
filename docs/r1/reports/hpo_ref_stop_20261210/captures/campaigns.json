@@ -1,0 +1,1766 @@
+[
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6201__r0/campaigns/digits_mlp__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 109.311125,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6202__r0/campaigns/digits_mlp__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 102.892069,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6203__r0/campaigns/digits_mlp__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 103.821491,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6204__r0/campaigns/digits_mlp__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 103.52077,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6205__r0/campaigns/digits_mlp__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 117.54984,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6206__r0/campaigns/digits_mlp__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 110.114812,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6207__r0/campaigns/digits_mlp__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 108.095334,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6208__r0/campaigns/digits_mlp__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 99.904583,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6209__r0/campaigns/digits_mlp__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 44.792463,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6210__r0/campaigns/digits_mlp__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 42.572234,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6211__r0/campaigns/digits_mlp__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 47.751906,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6212__r0/campaigns/digits_mlp__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 40.279414,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6213__r0/campaigns/digits_mlp__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 43.068721,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6214__r0/campaigns/digits_mlp__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 44.022425,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6215__r0/campaigns/digits_mlp__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 43.428299,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6216__r0/campaigns/digits_mlp__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 46.304849,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6217__r0/campaigns/digits_mlp__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 41.884133,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__digits_mlp__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__digits_mlp__s6218__r0/campaigns/digits_mlp__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 39.690193,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6201__r0/campaigns/digits_mlp__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 49.072074,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6202__r0/campaigns/digits_mlp__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 54.348536,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6203__r0/campaigns/digits_mlp__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 40.019841,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6204__r0/campaigns/digits_mlp__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 41.812709,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6205__r0/campaigns/digits_mlp__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 47.986458,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6206__r0/campaigns/digits_mlp__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 37.454291,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6207__r0/campaigns/digits_mlp__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 47.689032,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6208__r0/campaigns/digits_mlp__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 40.375729,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6209__r0/campaigns/digits_mlp__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 44.753292,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6210__r0/campaigns/digits_mlp__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 40.672025,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6211__r0/campaigns/digits_mlp__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 76.200093,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6212__r0/campaigns/digits_mlp__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 66.964509,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6213__r0/campaigns/digits_mlp__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 39.485428,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6214__r0/campaigns/digits_mlp__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 45.889044,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6215__r0/campaigns/digits_mlp__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 57.344538,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6216__r0/campaigns/digits_mlp__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 44.469973,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6217__r0/campaigns/digits_mlp__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 71.71988,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__digits_mlp__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__digits_mlp__s6218__r0/campaigns/digits_mlp__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 43.421525,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6201__r0/campaigns/openml_breast_w__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 46.248964,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6202__r0/campaigns/openml_breast_w__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 39.450356,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6203__r0/campaigns/openml_breast_w__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 41.359319,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6204__r0/campaigns/openml_breast_w__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 39.242955,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6205__r0/campaigns/openml_breast_w__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 40.169676,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6206__r0/campaigns/openml_breast_w__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 38.595287,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6207__r0/campaigns/openml_breast_w__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 38.168254,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6208__r0/campaigns/openml_breast_w__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 41.076794,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6209__r0/campaigns/openml_breast_w__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 39.767157,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6210__r0/campaigns/openml_breast_w__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 40.031583,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6211__r0/campaigns/openml_breast_w__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 37.850842,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6212__r0/campaigns/openml_breast_w__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 38.253588,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6213__r0/campaigns/openml_breast_w__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 43.42977,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6214__r0/campaigns/openml_breast_w__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 40.244838,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6215__r0/campaigns/openml_breast_w__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 40.796596,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6216__r0/campaigns/openml_breast_w__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 39.120246,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6217__r0/campaigns/openml_breast_w__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 38.05033,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_breast_w__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_breast_w__s6218__r0/campaigns/openml_breast_w__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 40.799669,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6201__r0/campaigns/openml_breast_w__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 39.220289,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6202__r0/campaigns/openml_breast_w__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 35.763143,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6203__r0/campaigns/openml_breast_w__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 36.721014,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6204__r0/campaigns/openml_breast_w__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 34.891492,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6205__r0/campaigns/openml_breast_w__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 37.801249,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6206__r0/campaigns/openml_breast_w__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 37.502597,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6207__r0/campaigns/openml_breast_w__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 35.455063,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6208__r0/campaigns/openml_breast_w__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 36.496117,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6209__r0/campaigns/openml_breast_w__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 40.242263,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6210__r0/campaigns/openml_breast_w__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 37.595522,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6211__r0/campaigns/openml_breast_w__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 36.695967,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6212__r0/campaigns/openml_breast_w__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 38.718722,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6213__r0/campaigns/openml_breast_w__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 39.460767,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6214__r0/campaigns/openml_breast_w__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 39.114484,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6215__r0/campaigns/openml_breast_w__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 34.658001,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6216__r0/campaigns/openml_breast_w__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 36.953325,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6217__r0/campaigns/openml_breast_w__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 37.104569,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_breast_w__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_breast_w__s6218__r0/campaigns/openml_breast_w__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 38.16058,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6201__r0/campaigns/openml_climate__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 45.448762,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6202__r0/campaigns/openml_climate__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 45.84469,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6203__r0/campaigns/openml_climate__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 43.618897,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6204__r0/campaigns/openml_climate__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 44.417896,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6205__r0/campaigns/openml_climate__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 43.789073,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6206__r0/campaigns/openml_climate__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 42.582959,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6207__r0/campaigns/openml_climate__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 37.974285,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6208__r0/campaigns/openml_climate__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 46.474726,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6209__r0/campaigns/openml_climate__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 41.336167,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6210__r0/campaigns/openml_climate__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 43.947724,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6211__r0/campaigns/openml_climate__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 39.02709,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6212__r0/campaigns/openml_climate__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 43.05242,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6213__r0/campaigns/openml_climate__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 49.928266,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6214__r0/campaigns/openml_climate__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 42.029753,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6215__r0/campaigns/openml_climate__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 39.245472,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6216__r0/campaigns/openml_climate__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 42.992753,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6217__r0/campaigns/openml_climate__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 40.680332,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_climate__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_climate__s6218__r0/campaigns/openml_climate__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 42.845577,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6201__r0/campaigns/openml_climate__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 47.158264,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6202__r0/campaigns/openml_climate__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 38.69479,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6203__r0/campaigns/openml_climate__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 37.444366,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6204__r0/campaigns/openml_climate__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 46.81841,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6205__r0/campaigns/openml_climate__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 36.188014,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6206__r0/campaigns/openml_climate__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 38.374614,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6207__r0/campaigns/openml_climate__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 39.084614,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6208__r0/campaigns/openml_climate__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 36.127751,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6209__r0/campaigns/openml_climate__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 50.317806,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6210__r0/campaigns/openml_climate__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 53.246435,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6211__r0/campaigns/openml_climate__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 41.06027,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6212__r0/campaigns/openml_climate__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 42.111153,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6213__r0/campaigns/openml_climate__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 43.424312,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6214__r0/campaigns/openml_climate__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 48.646555,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6215__r0/campaigns/openml_climate__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 35.843271,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6216__r0/campaigns/openml_climate__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 37.999548,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6217__r0/campaigns/openml_climate__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 48.693493,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_climate__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_climate__s6218__r0/campaigns/openml_climate__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 41.568759,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6201__r0/campaigns/openml_credit_approval__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 46.987057,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6202__r0/campaigns/openml_credit_approval__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 44.333245,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6203__r0/campaigns/openml_credit_approval__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 46.11412,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6204__r0/campaigns/openml_credit_approval__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 47.064883,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6205__r0/campaigns/openml_credit_approval__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 49.592368,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6206__r0/campaigns/openml_credit_approval__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 48.782372,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6207__r0/campaigns/openml_credit_approval__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 46.84951,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6208__r0/campaigns/openml_credit_approval__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 45.468302,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6209__r0/campaigns/openml_credit_approval__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 40.459493,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6210__r0/campaigns/openml_credit_approval__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 50.469552,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6211__r0/campaigns/openml_credit_approval__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 40.506141,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6212__r0/campaigns/openml_credit_approval__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 46.622921,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6213__r0/campaigns/openml_credit_approval__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 42.6401,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6214__r0/campaigns/openml_credit_approval__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 46.768529,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6215__r0/campaigns/openml_credit_approval__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 42.610206,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6216__r0/campaigns/openml_credit_approval__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 45.304612,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6217__r0/campaigns/openml_credit_approval__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 43.120738,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_credit_approval__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_credit_approval__s6218__r0/campaigns/openml_credit_approval__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 41.451231,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6201__r0/campaigns/openml_credit_approval__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 43.538121,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6202__r0/campaigns/openml_credit_approval__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 38.324074,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6203__r0/campaigns/openml_credit_approval__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 42.86011,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6204__r0/campaigns/openml_credit_approval__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 44.894051,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6205__r0/campaigns/openml_credit_approval__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 40.158361,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6206__r0/campaigns/openml_credit_approval__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 43.720124,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6207__r0/campaigns/openml_credit_approval__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 49.730165,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6208__r0/campaigns/openml_credit_approval__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 47.055094,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6209__r0/campaigns/openml_credit_approval__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 42.653204,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6210__r0/campaigns/openml_credit_approval__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 47.328676,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6211__r0/campaigns/openml_credit_approval__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 48.832936,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6212__r0/campaigns/openml_credit_approval__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 41.616005,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6213__r0/campaigns/openml_credit_approval__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 43.843652,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6214__r0/campaigns/openml_credit_approval__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 66.688399,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6215__r0/campaigns/openml_credit_approval__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 41.062056,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6216__r0/campaigns/openml_credit_approval__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 43.062372,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6217__r0/campaigns/openml_credit_approval__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 37.807976,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_credit_approval__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_credit_approval__s6218__r0/campaigns/openml_credit_approval__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 48.081744,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6201__r0/campaigns/openml_ionosphere__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 42.998804,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6202__r0/campaigns/openml_ionosphere__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 44.678263,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6203__r0/campaigns/openml_ionosphere__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 45.701225,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6204__r0/campaigns/openml_ionosphere__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 44.903829,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6205__r0/campaigns/openml_ionosphere__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 41.744689,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6206__r0/campaigns/openml_ionosphere__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 41.097597,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6207__r0/campaigns/openml_ionosphere__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 37.675769,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6208__r0/campaigns/openml_ionosphere__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 45.007779,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6209__r0/campaigns/openml_ionosphere__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 42.916196,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6210__r0/campaigns/openml_ionosphere__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 43.142985,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6211__r0/campaigns/openml_ionosphere__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 41.248098,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6212__r0/campaigns/openml_ionosphere__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 42.133993,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6213__r0/campaigns/openml_ionosphere__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 47.787475,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6214__r0/campaigns/openml_ionosphere__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 44.078118,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6215__r0/campaigns/openml_ionosphere__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 40.807315,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6216__r0/campaigns/openml_ionosphere__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 40.072587,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6217__r0/campaigns/openml_ionosphere__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 43.436538,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_ionosphere__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_ionosphere__s6218__r0/campaigns/openml_ionosphere__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 41.97267,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6201__r0/campaigns/openml_ionosphere__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 42.975874,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6202__r0/campaigns/openml_ionosphere__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 43.708304,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6203__r0/campaigns/openml_ionosphere__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 48.179256,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6204__r0/campaigns/openml_ionosphere__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 52.885547,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6205__r0/campaigns/openml_ionosphere__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 36.006794,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6206__r0/campaigns/openml_ionosphere__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 53.933262,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6207__r0/campaigns/openml_ionosphere__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 35.872154,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6208__r0/campaigns/openml_ionosphere__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 46.782042,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6209__r0/campaigns/openml_ionosphere__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 51.342985,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6210__r0/campaigns/openml_ionosphere__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 43.959247,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6211__r0/campaigns/openml_ionosphere__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 49.834568,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6212__r0/campaigns/openml_ionosphere__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 37.658195,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6213__r0/campaigns/openml_ionosphere__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 43.274271,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6214__r0/campaigns/openml_ionosphere__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 46.327273,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6215__r0/campaigns/openml_ionosphere__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 47.471416,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6216__r0/campaigns/openml_ionosphere__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 45.756661,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6217__r0/campaigns/openml_ionosphere__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 48.441846,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6218__r0/campaigns/openml_ionosphere__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 44.61749,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6201__r0/campaigns/openml_sonar__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 42.963987,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6202__r0/campaigns/openml_sonar__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 43.019798,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6203__r0/campaigns/openml_sonar__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 42.563431,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6204__r0/campaigns/openml_sonar__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 42.485175,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6205__r0/campaigns/openml_sonar__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 42.886995,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6206__r0/campaigns/openml_sonar__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 41.28903,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6207__r0/campaigns/openml_sonar__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 37.559163,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6208__r0/campaigns/openml_sonar__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 45.781564,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6209__r0/campaigns/openml_sonar__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 43.417658,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6210__r0/campaigns/openml_sonar__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 40.665924,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6211__r0/campaigns/openml_sonar__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 40.719507,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6212__r0/campaigns/openml_sonar__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 42.636565,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6213__r0/campaigns/openml_sonar__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 47.651247,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6214__r0/campaigns/openml_sonar__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 44.775712,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6215__r0/campaigns/openml_sonar__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 40.226072,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6216__r0/campaigns/openml_sonar__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 40.10571,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6217__r0/campaigns/openml_sonar__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 42.880714,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__openml_sonar__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__openml_sonar__s6218__r0/campaigns/openml_sonar__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 41.314581,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6201__r0/campaigns/openml_sonar__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 39.659279,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6202__r0/campaigns/openml_sonar__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 46.977038,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6203__r0/campaigns/openml_sonar__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 45.20199,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6204__r0/campaigns/openml_sonar__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 48.741701,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6205__r0/campaigns/openml_sonar__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 37.027453,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6206__r0/campaigns/openml_sonar__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 51.04541,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6207__r0/campaigns/openml_sonar__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 44.876375,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6208__r0/campaigns/openml_sonar__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 41.230729,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6209__r0/campaigns/openml_sonar__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 47.155764,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6210__r0/campaigns/openml_sonar__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 53.120948,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6211__r0/campaigns/openml_sonar__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 46.193896,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6212__r0/campaigns/openml_sonar__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 43.632436,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6213__r0/campaigns/openml_sonar__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 42.011852,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6214__r0/campaigns/openml_sonar__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 41.43064,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6215__r0/campaigns/openml_sonar__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 40.869208,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6216__r0/campaigns/openml_sonar__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 42.889662,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6217__r0/campaigns/openml_sonar__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 49.400212,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__openml_sonar__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__openml_sonar__s6218__r0/campaigns/openml_sonar__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 47.946789,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6201__r0/campaigns/tabular_mlp__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 50.752184,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6202__r0/campaigns/tabular_mlp__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 42.341375,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6203__r0/campaigns/tabular_mlp__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 42.402565,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6204__r0/campaigns/tabular_mlp__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 43.942553,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6205__r0/campaigns/tabular_mlp__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 57.243334,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6206__r0/campaigns/tabular_mlp__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 46.449484,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6207__r0/campaigns/tabular_mlp__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 50.349387,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6208__r0/campaigns/tabular_mlp__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 42.311445,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6209__r0/campaigns/tabular_mlp__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 41.774911,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6210__r0/campaigns/tabular_mlp__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 41.897882,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6211__r0/campaigns/tabular_mlp__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 47.157923,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6212__r0/campaigns/tabular_mlp__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 41.647186,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6213__r0/campaigns/tabular_mlp__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 42.106395,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6214__r0/campaigns/tabular_mlp__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 45.142441,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6215__r0/campaigns/tabular_mlp__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 44.285226,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6216__r0/campaigns/tabular_mlp__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 44.041435,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6217__r0/campaigns/tabular_mlp__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 41.90982,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__RS__tabular_mlp__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__RS__tabular_mlp__s6218__r0/campaigns/tabular_mlp__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 41.977321,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6201__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6201__r0/campaigns/tabular_mlp__s6201",
+    "worker_failures": 0,
+    "worker_seconds": 48.425307,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6202__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6202__r0/campaigns/tabular_mlp__s6202",
+    "worker_failures": 0,
+    "worker_seconds": 39.525352,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6203__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6203__r0/campaigns/tabular_mlp__s6203",
+    "worker_failures": 0,
+    "worker_seconds": 37.23219,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6204__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6204__r0/campaigns/tabular_mlp__s6204",
+    "worker_failures": 0,
+    "worker_seconds": 45.115246,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6205__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6205__r0/campaigns/tabular_mlp__s6205",
+    "worker_failures": 0,
+    "worker_seconds": 37.510876,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6206__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6206__r0/campaigns/tabular_mlp__s6206",
+    "worker_failures": 0,
+    "worker_seconds": 59.45567,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6207__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6207__r0/campaigns/tabular_mlp__s6207",
+    "worker_failures": 0,
+    "worker_seconds": 38.874043,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6208__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6208__r0/campaigns/tabular_mlp__s6208",
+    "worker_failures": 0,
+    "worker_seconds": 43.926195,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6209__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6209__r0/campaigns/tabular_mlp__s6209",
+    "worker_failures": 0,
+    "worker_seconds": 49.076254,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6210__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6210__r0/campaigns/tabular_mlp__s6210",
+    "worker_failures": 0,
+    "worker_seconds": 47.644796,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6211__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6211__r0/campaigns/tabular_mlp__s6211",
+    "worker_failures": 0,
+    "worker_seconds": 63.16305,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6212__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6212__r0/campaigns/tabular_mlp__s6212",
+    "worker_failures": 0,
+    "worker_seconds": 86.279689,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6213__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6213__r0/campaigns/tabular_mlp__s6213",
+    "worker_failures": 0,
+    "worker_seconds": 41.951693,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6214__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6214__r0/campaigns/tabular_mlp__s6214",
+    "worker_failures": 0,
+    "worker_seconds": 62.244007,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6215__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6215__r0/campaigns/tabular_mlp__s6215",
+    "worker_failures": 0,
+    "worker_seconds": 45.942978,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6216__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6216__r0/campaigns/tabular_mlp__s6216",
+    "worker_failures": 0,
+    "worker_seconds": 46.298802,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6217__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6217__r0/campaigns/tabular_mlp__s6217",
+    "worker_failures": 0,
+    "worker_seconds": 40.278219,
+    "worker_successes": 20
+  },
+  {
+    "campaign_id": "HPO-REF__SMAC3__tabular_mlp__s6218__r0",
+    "path": "/work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns/HPO-REF__SMAC3__tabular_mlp__s6218__r0/campaigns/tabular_mlp__s6218",
+    "worker_failures": 0,
+    "worker_seconds": 44.739238,
+    "worker_successes": 20
+  }
+]
