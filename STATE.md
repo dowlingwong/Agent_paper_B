@@ -1074,3 +1074,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **09:15:** A4 runner MERGED to main (suite SAME-FAILURE-IDS; D8 OK; release.py unchanged). Compute carded: Ada measure → admit → preflight → roster digest + build-inputs → train/dev dry-run (values-free); then the run note to the author.
 
 **09:45:** HPO-REF completion attempt-1 STOP (compute 195): operator error (sparse checkout missing D28 summary) after lease, before any audit; scene intact. Attempt-2 prep carded (full pre-check incl. sigma, preserve receipts, full checkout, re-issued note); author asked for a retry row (AUTHOR.md).
+
+**10:15:** Diagnostics handoff accepted (e35fbd69; worker review 090af7aa; full suite 0 new) → carded compute/20261211-01 (after HPO completion attempt 2 and A4 Ada steps). Compute preparing HPO completion attempt 2 (88f2b8b5). step-5 today 1,159.94 CNY.
