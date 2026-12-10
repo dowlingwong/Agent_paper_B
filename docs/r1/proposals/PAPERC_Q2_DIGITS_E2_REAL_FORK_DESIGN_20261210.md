@@ -323,7 +323,7 @@ late-half selection or Q2 audit/missingness structure. [Power table](../../../pa
 
 ### 10.2 Required desk-only Q2 simulation before authorization
 
-Using only the freeze receipt and released aggregate inputs, run a two-stage simulation that mirrors §§7–8:
+Using only the freeze receipt and released aggregate inputs, run a three-stage simulation that mirrors §§7–8:
 the equal-root target, root eligibility and shortfall, uniform within-root point selection, frozen actions,
 agreement zeros, two replicates, exact ties, `K = 10` audit noise, and the declared missing-pair rule. The
 final analysis keeps the 9,999-resample bootstrap-t interval; the calibration stage uses a validated normal
@@ -337,14 +337,19 @@ approximation so the full grid is computationally feasible.
 - **Sample sizes:** `n ∈ {96, 192}`. **Eligibility scenarios:** E0 makes all `n` roots eligible; E1 gives each
   root independent eligibility probability `0.88265384`, the one-sided 95% Clopper–Pearson lower bound for
   24/24 eligible development roots. Empty roots are reported and never replaced. Thus there are 108 cells.
-- **Calibration draws:** 50,000 independent root-level draws per cell (5,400,000 draws total). Each draw uses
-  the normal studentized statistic `z = theta_hat / se_hat`, rejects two-sided at `|z| > 1.959964`, and reports
-  half-width `1.959964 * se_hat`. A zero standard error is unavailable and counts as no rejection.
-- **Full-bootstrap validation:** for the center measurement cell only, run 2,000 draws for each of E0/E1 and
-  `n = 96/192` with the exact 9,999-resample bootstrap-t from §8 (four validation cells). The normal and full
-  bootstrap estimates of one-sided size and coverage must differ by at most 0.01, and power by at most 0.02.
-  Otherwise the approximation is not accepted: revise and revalidate it, or defer; do not silently authorize
-  from the normal grid.
+- **Calibration draws:** 50,000 independent simulated experiments per cell (5,400,000 experiments total). Each
+  experiment draws the root roster, actions and outcomes for all `n` roots. For the directional decision use
+  `z = theta_hat / se_hat` and reject only when `z > 1.959964`; for the two-sided 95% interval use
+  `theta_hat ± 1.959964 * se_hat` and report half-width `1.959964 * se_hat`. A zero standard error is unavailable:
+  it counts as no rejection and non-coverage, is omitted from the half-width distribution, and is reported.
+- **All-cell approximation validation:** in every one of the 108 cells, run 500 independent experiments with a
+  reduced 999-resample bootstrap-t from §8. Compare its one-sided size and coverage with the normal calibration;
+  the absolute differences must be at most 0.02, and power at +0.001 must differ by at most 0.03.
+- **Full-bootstrap validation:** in four prespecified cells—center/E0/n=192, center/E1/n=96,
+  tie=0.40/continuation=2/pairing=0/E1/n=96, and tie=0/continuation=0.5/pairing=0.75/E0/n=192—run 2,000
+  experiments with the exact 9,999-resample bootstrap-t. Compare one-sided size and coverage with the reduced
+  bootstrap within 0.02 and power within 0.03. Any failed validation in any cell rejects the approximation:
+  revise and revalidate it, or defer; do not silently authorize from the normal grid.
 
 **Coherent switch-uncertainty hierarchy.** There are `n_late = 15` late-half development roots. Let
 `k_discard_to_keep`, `k_keep_to_discard` and `k_agreement` be their frozen action-category counts, summing to
@@ -365,15 +370,16 @@ bootstrap resamples counts as no rejection for size and power and as an unavaila
 coverage/precision reporting; with 1% or fewer, omit only the undefined resamples from the quantile calculation
 and report their count.
 
-**Predeclared Monte Carlo gates.** Report Wilson 95% intervals for all rates and the draw-specific switched-root
-distribution. A cell passes only if all of the following hold:
+**Predeclared Monte Carlo gates.** Report Wilson 95% intervals for size, power and coverage rates, and the
+empirical 2.5th/97.5th percentiles of the simulated half-width distribution. More than 1% unavailable normal
+intervals in any cell fails that cell. A cell passes only if all of the following hold:
 
 - one-sided size point estimate `<= 0.025` and upper Wilson bound `<= 0.030`;
-- zero-effect 95% half-width point estimate `<= 0.00065` and upper Wilson bound `<= 0.00070`;
+- zero-effect 95% half-width median `<= 0.00065` and 97.5th percentile `<= 0.00070`;
 - power at the raw conditional changed-decision benefit of +0.001 has point estimate `>= 0.80` and lower Wilson
   bound `>= 0.75`;
-- when at least 60 changed roots are expected, changed-subgroup half-width is `<= 0.001` with upper Wilson bound
-  `<= 0.0011`;
+- when at least 60 changed roots are expected, changed-subgroup half-width median is `<= 0.001` and its 97.5th
+  percentile is `<= 0.0011`;
 - interval coverage point estimate is in `[0.94, 0.96]` and its Wilson interval is within `[0.93, 0.97]`;
 - if equivalence is later proposed, zero-effect TOST power at `delta = 0.002` is at least 0.80; otherwise the
   equivalence branch is declared untestable before collection.
