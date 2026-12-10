@@ -177,3 +177,78 @@ environments, and a fresh stage directory. It stops on any pin mismatch, an unad
 rate above 18.53 %, a failed audit seed, or any read of a sealed or test partition.
 
 FINAL VERDICT: NOT ACCEPTED — changes required (B1 campaign worker environment differs from D.3's scikit-learn 1.8.0 / NumPy 2.4.4 / pandas 3.0.3 / SciPy 1.17.1 basis; M1 real-path smoke and CPU-hour budget; M2 CPU lease, affinity and co-tenancy log on deepthought; M3 analysis section in the note; m1–m4) @ b5bf358244b9464e91e54dffadcd9cf2f12681e2
+
+## Addendum (10 Dec 2026): re-review at `c8cb8ec15db9f657d5b9f731eb33048f8d384964`
+
+**Reviewed.** `compute-20261210-hpo-ref` @ `c8cb8ec15`. The code is fixed at `e97890db7`; `git diff e97890db7 c8cb8ec15
+-- r1` is empty, so the later commits touch documents only. Report 168 is on `coord/compute`. I used committed bytes
+only.
+
+| Item | SHA-256 |
+| --- | --- |
+| `docs/r1/authorizations/HPO_REF_STAGE_DRAFT_20261210.md` | `f8b9e89eb5f0e701dc2e8756c6cee70e48667b5978f67714feda2eda9640027d` |
+| `r1/c3/d3/hpo_stage.py` (= note `launcher_sha256`) | `efb2a96641b8f376203325300db894f4588aab56bbdfbf3cd79596378c27c27d` |
+| `plan.json` (`plan_sha256` inside = note) | `b1694cd6…` (`plan_sha256` `a40e4f1a71de7be66a6c02d44be48a3d7927b68d6c5202cd6a14c75dc609c3f9`) |
+| `preflight.json` (= note `preflight_receipt_sha256`) | `83a3628a7ef1914d77ca5ebe85f6ca52307d04658a0b9a4b440b50ef329aed2e` |
+| `smoke-20261210c/smoke.json` (= note) | `3c66f1100033156b92f66cdee1000c03d2eeeca046442b57593105d4e81f673b` |
+
+**Closure.**
+- **B1 closed.** `WORKER_PINS` is {scikit-learn 1.8.0, NumPy 2.4.4, pandas 3.0.3, SciPy 1.17.1}, and its
+  `sha256_json` is `6e8e4165…`, matching the note's `worker_pins_sha256`. `_probe_campaign_worker` refuses any
+  difference at preflight (`build_plan` and the `worker_environment` check) and again at launch (`_verify_signed`),
+  and the launch also requires the identity to equal the plan and the receipt. The bound worker is the e1 venv. The
+  plan and the receipt both record exactly those four versions. The SMAC environment drives SMAC only.
+- **M1 closed.**
+  - Smoke c ran on seeds 6301–6302, on `digits_mlp` and `openml_breast_w`, with both arms: 8 campaigns, each 20/20
+    worker successes, no failure class, 80/80 audit runs. It used the e1 worker, block 0–23 and the thread caps.
+  - Attempts a and b are disclosed as engineering STOPs. Attempt a stopped on a missing audit scratch path. Attempt
+    b stopped on the audit worker-identity check, because `python3` resolved from the SMAC environment, and that
+    check correctly refused. Both are fixed by `47ba3ddde` and `e97890db7`.
+  - **Arithmetic checked.**
+    - Primary: 252 × 36.034 s = 2.5224 h, plus 2,520 × 2.0013 s = 1.4009 h, giving 3.9233 h.
+    - Upper bound: 252 × 25 × K = 63,000 audit seed runs × 2.0013 s = 35.02 h, plus 2.52 h, giving 37.54 h.
+    - The expected range of about 9.0–13.7 h applies rev 7 §11's 3.6–7× factor to the audit term.
+  - The ×25 bound (4 `Y(w)` snapshots, at most 20 keeps, 1 final) is stated in the note.
+- **M2 closed.**
+  - The CPU block is 0–23, under an `fcntl` non-blocking `cpus-0-23.lock` at the stage root.
+  - `sched_setaffinity` is applied before anything runs, and the host check confirms that the process affinity
+    covers the block and leaves at least 10 CPUs free.
+  - The thread caps are set to 1, and the launch requires `workers == --jobs == 8`.
+  - `cotenancy.log` gets a start line and an end line for every campaign and every audit, recording counts and RSS
+    only.
+  - CPUs 24–39 stay free for C1, the A4 gate and terminal audits.
+- **M3 closed.** The note gives the exact `d3_analysis analyse` command at `e10118d3`. The inputs and digests match
+  main: the D.3a table `85c28272…`, the D.3b table `81be8b5a…`, the signed D.3b note `3410b8dd…` and rev 7. It
+  states differences only, with no p-value and no verdict, and an exact D.3a/D.3b reproduction check where a
+  difference is a STOP. The output is exclusive-create.
+- **m1–m4 closed.**
+  - m1: the continuations are now a single `\`.
+  - m2: report 168 gives the full suite at code tip `e97890db7` against base `76533ec88`: 0 new FAILED/ERROR IDs,
+    and 17 base-only IDs now pass. `test_d3_hpo_stage.py` passes 18.
+  - m3: the stage halts if any campaign has zero worker successes. Per-campaign successes, failures and CPU seconds
+    are recorded.
+  - m4: the 63,000 audit bound is stated.
+- **The engineering flag stays out of production.** `run_cpu_campaign(engineering=…)` widens the seeds to the smoke
+  seeds only when `engineering=True`. The production `_campaign_job` never passes it, so production refuses smoke
+  seeds as before, and the grid check still excludes them.
+- **The production launcher still requires the signed copy:** `note_approval(require_signed=True)` with
+  `approved: true` and `signed_by: author`, plus every hash binding.
+
+**Remaining notes (non-blocking; disclose in the stage record).**
+- **n1.** Campaign workers now run one BLAS/OpenMP thread each. D.3's Ada campaign workers ran with no thread
+  override on a 16-CPU block, while the audits on both sides cap threads at 1 (`audit_launcher.py`). This is a
+  smaller difference than B1 and is disclosed here. The package basis is identical.
+- **n2.** The smoke's engineering audit seeds 6320 and 6330 fall just outside rev 7's declared smoke-replicate
+  blocks (6311–6319, 6321–6329). They are ENGINEERING_ONLY and never enter a table, but the stage record should list
+  them.
+- **n3.** `cotenancy.log` counts every non-`dwong` process, system daemons included (about 926). That figure
+  measures the background, not CPU contention. It is useful only as a before/after comparison.
+
+**Stage note accepted for the author's single approval:** `docs/r1/authorizations/HPO_REF_STAGE_DRAFT_20261210.md`,
+sha256 `f8b9e89eb5f0e701dc2e8756c6cee70e48667b5978f67714feda2eda9640027d`. The signed copy must differ from this draft
+only in `approved: true` and `signed_by: author`.
+
+**Approval line for the author (proposed reply, NOT yet given):**
+“批准 HPO-REF CPU 阶段（草案 HPO_REF_STAGE_DRAFT_20261210.md，sha256 f8b9e89eb5f0e701dc2e8756c6cee70e48667b5978f67714feda2eda9640027d）：RS 与 SMAC3 代替 manager，七个 T0 节点 × 实例 6201–6218 × 1 = 252 个 campaign，W = 20，零 LLM 调用；在 deepthought CPU 0–23 上运行，预计约 9.0–13.7 CPU 小时、上限约 37.5 CPU 小时；按已审 inert preflight（plan a40e4f1a…，receipt 83a3628a…）、工程 smoke（3c66f110…）与冻结 rev 7 运行，结果仅作描述性参考行。”
+
+FINAL VERDICT: ACCEPTED — B1, M1–M3 and m1–m4 closed; stage note f8b9e89e… ready for the author's single stage approval; n1–n3 non-blocking disclosures @ c8cb8ec15db9f657d5b9f731eb33048f8d384964
