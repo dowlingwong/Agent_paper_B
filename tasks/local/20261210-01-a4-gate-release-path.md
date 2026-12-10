@@ -59,3 +59,11 @@ now on: **push every commit to its task branch immediately**, and post a checkpo
 Then full suite base vs tip on the runner branch and a fresh re-review. Next after acceptance: Compute values-free Ada preflight (peak →
 admission floor, max reply length → max_tokens ≥ 2×, template, /props), roster digest from the A5 inputs/host tables, train/dev dry-run,
 then the run authorization to the author.
+
+## Runner re-review ACCEPTED WITH MINORS @ c33271d9 (`review-20261210-a4-code-claude` @ 8d35f00e); release branch staged only
+Before the runner merges: **n1** add a reviewed `measure` step that emits `r1_c3_a4_preflight_measurement/v1` (track the server PID's max
+memory over model load + fixed synthetic or train/dev prompts at the signed cap; this receipt sets the admission floor and is bound by the
+note); **n2** commit a matched full-suite comparison for the runner tip (zero new failures); n3/n4 optional (n4: pass the record's split
+digest for the sweep2 source). Report the new tip; the coordinator re-checks only those changes and merges the runner to main.
+The release branch (e2575bb2) is NOT for merge: it needs a full tier-E review at the code-pin supersession implementation tip (it reworks
+the partition-read lock: historical receipt checks, `prereg_frozen(expected_builder_sha256=…)` early return, `for_lock`).
