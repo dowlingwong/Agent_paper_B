@@ -39,3 +39,23 @@ Two Local rounds ended on the 180-min timeout with A4/C1 commits only local (a4-
 now on: **push every commit to its task branch immediately**, and post a checkpoint report on coord/local at least every 60 minutes
 (task, branch tip, tests, review state, next). First action this round: push the existing local commits of
 `local-20261210-01-a4-gate-release-path-v2` and `local-20261210-02-c1-unit5`, and report.
+
+## Coordinator review NOT ACCEPTED @ ab439328 (`review-20261210-a4-code-claude` @ e05e0ab6) — fix B1–B5, m1–m5; branch split (b)
+- **B1:** the free-memory floor max(34 GiB, peak + 4 GiB) is an **admission** check before the A4 server loads (R1-A4-DECISIONS (4)); after
+  load and at pre-seal check isolation only. Realistic fixture: a 49,140 MiB card.
+- **B2:** drop the top-level `/props.default_generation_settings` comparison; verify argv, the request body, per-reply evidence
+  (`finish_reason`, empty `reasoning_content`, usage) and `n_ctx`/`total_slots` as `endpoint_guard` does; store `/props` verbatim; fixture =
+  the committed real capture `d3a_driverfix_20261129/captures/success/props.json`.
+- **B3:** an admission refusal leaves the attempt unused (A5 rule) — admission before `attempt-NN/` is created.
+- **B4:** inert = no-op only (`AF.is_noop`, as the signed rule layer and A5); duplicates get a model call and enter calibration,
+  PRE-SELECT and replay.
+- **B5:** PRE-SELECT scores all labelled rows of the PRE-DUP primary dev population incl. inert rows (as A3/A5), via
+  `B.primary_dev_population` (no extra node filter).
+- m1 remove the "1-Lipschitz" claim; m2 cross-check authorization model/server/template/floor vs manifest runtime and pin 2959c1b0… /
+  1d01aca7…; m3 require q8_0 K/V flags; m4 bind `--preflight-peak-mib` to the measured preflight receipt; m5 realistic host fixtures.
+- **Split (coordinator choice (b), S3):** put `a4_contract` / `a4_freeze` / `a4_run` (+ tests) on a branch with the ORIGINAL release.py
+  (5b5f6d4f) — this is what merges to main and runs A4. Keep the release.py two-record/omission change + `release_prerequisites.py` on a
+  separate branch that lands only with the signed G.5 code-pin supersession, before any test release.
+Then full suite base vs tip on the runner branch and a fresh re-review. Next after acceptance: Compute values-free Ada preflight (peak →
+admission floor, max reply length → max_tokens ≥ 2×, template, /props), roster digest from the A5 inputs/host tables, train/dev dry-run,
+then the run authorization to the author.
