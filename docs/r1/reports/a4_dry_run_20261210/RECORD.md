@@ -1,13 +1,20 @@
-# A4 train/dev-only engineering dry-run record — 10 December 2026
+# A4 synthetic engineering dry-run record — 10 December 2026
 
-**Scope.** Synthetic, label-free-fixture engineering dry-run for `local/20261210-01`. No real proposal, train/dev label,
+**Scope.** Synthetic, label-free-fixture engineering evidence for `local/20261210-01`. No real proposal, train/dev label,
 test label, evaluation value, credential, host or sealed outcome was opened. This record is not a scientific result and
 does not authorize a run or release.
 
-**Candidate.** `local-20261210-01-a4-gate-release-path-v2` at `1060dc253d9f38c23f99b51dc2a5ffe580fa4c0b`
-(before the final secondary-reader/host-admission delta recorded below).
+**Final fixed implementation tip.** `local-20261210-01-a4-gate-release-path-v2-r2` at
+`d2c49c253b75ec3bfc241c49c7be21af3530cde1` (`Verify A4 host admission evidence and final E2E`). This documentation-only follow-up does not change the
+executable bytes at that tip.
 
-**Command.**
+**Historical synthetic suite evidence.** The earlier synthetic focused run at `1060dc253` reported 102 passed in
+155.93 s with LightGBM absent, using generated feature rows, generated train/dev soft labels and fake
+transports/commands. That result is historical only: it is not a test result for `d2c49c253`, and no pytest or other
+test suite was run for the R2 fixes. At `d2c49c253`, Python AST parsing of all changed Python files, `pyflakes`, and
+`git diff --check` were clean.
+
+**Historical command.**
 
 ```text
 TMPDIR=<fresh> PYTHONDONTWRITEBYTECODE=1 /Users/wongdowling/anaconda3/bin/python \
@@ -15,18 +22,39 @@ TMPDIR=<fresh> PYTHONDONTWRITEBYTECODE=1 /Users/wongdowling/anaconda3/bin/python
   r1/tests/test_c3_a4_freeze.py r1/tests/test_c3_a4_run.py r1/tests/test_c3_release.py
 ```
 
-**Result.** 102 passed in 155.93 s. LightGBM was absent from the path. The synthetic end-to-end path exercised
-`build-inputs -> predict -> fresh-process/fresh-server replay -> score -> committed PRE-SELECT ->
-a4_freeze.assemble_record -> a4_freeze.check_record` against a synthetic signed git authority. It used only generated
-feature rows, generated train/dev soft labels and fake transports/commands.
+**R2 regression coverage added at the final fixed tip.** One shared runtime/STOP/fallback/PRE-SELECT/review-binding
+contract is used by runner, checker and fixtures; the authorization draft has the checker's exact key set;
+`build-inputs` requires the signed amendment before table or label access; malformed HTTP envelopes are protocol
+STOPs; fallback reasons are limited to the signed allowlist; attempt 2 requires the complete prior infrastructure STOP
+in `predict`, `replay` and `score`; Ada admission verifies the signed floor, measured peak, template source, effective
+settings and start/pre-seal co-tenant count/memory; the prerequisite checker hashes but never decodes the free-text
+chain report; `CHAIN_ROW` must predate the test-release row; reviews bind the exact record/code/checker/host object;
+PRE-SELECT detail is schema-validated; the secondary reader derives committed authority for an explicit tier and
+requires publication plus prerequisites; and the synthetic E2E now proceeds through record assembly, host check,
+bound review, confirmation, test-release row, prerequisite check and secondary read.
 
-**Coverage.** Exact 6,658-ID roster and digests; malformed release-row refusal before labels; rule-inert zero-call
-behavior; parse/truncation/reasoning charged fallbacks; transport STOP; 1% fallback boundary with replay excluded;
-PRE-SELECT before fitting; weighted conditional-positive isotonic target and near-zero skip; replay raw/vector checks;
-write-once outputs; attempt-2-only-after-infrastructure; late release-state recheck; supplemental/omission release
-routes; code-pin supersession; and synthetic host-admission refusals.
+**Verification-scope limit.** The checker verifies core source/prediction rederivation, PRE-SELECT schema, signed host
+admission evidence and pinned transitive file hashes. It does not claim recursive journal semantics or call/token
+accounting; that limit is explicit in the host-check `verification_scope`.
 
-**Production development dry-run still required.** After the signed amendment, code-pin supersession and run
-authorization are published, Compute must run the same CLI on the bound released train/dev inputs and the leased Ada
-GPU, preserve the prediction/replay/completion receipts, and submit them for host check and independent review. That
-production dry-run is a `for: compute` step; it has not been submitted by Local.
+## Proposed Compute handoff and acceptance text
+
+**`for: compute` — proposed handoff only.** This text is not a coordinator scope amendment and does not close R2-M2.
+The coordinator must route it after the signed A4 amendment, signed run authorization and signed code-pin supersession
+are published, the final implementation has independent acceptance, and the full-suite comparison is available.
+
+1. Build the immutable bundle with `a4_run build-inputs` on the bound released train/dev inputs. The command must refuse
+   an absent, unsigned or mismatched amendment before opening any feature table or train/dev label block.
+2. Lease one RTX 6000 Ada, start the pinned server with the pinned GGUF/template source and flags, and run the
+   metadata-only preflight. Submit values-free evidence showing the signed admission floor, measured peak, effective
+   floor, template digest, server-reported effective settings, and co-tenant count/memory at start and pre-seal.
+3. Run `predict`, fresh-process/fresh-server `replay`, then `score` under the exact signed authorization. Preserve the
+   write-once STOP/attempt directories, call journals, raw-reply pins, PRE-SELECT, calibration, predictions and
+   completion receipt. A malformed envelope is a protocol STOP; only `parse_failed`, `truncated` and `reasoning` are
+   charged fallbacks.
+4. Submit the values-free completion/host-check package for independent review. Acceptance requires exact roster and
+   digest coverage, finite 12-bin vectors, signed fallback accounting, PRE-SELECT-before-fit, successful replay, no
+   test/evaluation read, and a review binding the exact record, implementation commit, checker hash and host-check hash.
+
+**Production development dry-run remains pending.** Compute has not been submitted this production step by Local, no
+leased-Ada train/dev run has been performed, and R2-M2 remains open.
