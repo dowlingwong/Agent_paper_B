@@ -20,9 +20,11 @@ on the remote task branch under the card's push rule.
   `1060dc253` tip. It has not yet received an exact-tip independent verdict.
 - Existing focused evidence at `1060dc253`: **102 passed in 150.48 s** under a fresh `TMPDIR`, Anaconda Python,
   no cacheprovider and LightGBM absent. The final-tip focused/full-suite evidence is being regenerated.
-- Full `r1/tests` comparison is running as local background job `bash-143eab21331c4cfc`: base `f09d73f19`, C1
-  `d23cbb2a1`, then A4 `439d17d7a`, serially with identical environment and failure-ID comparison. The earlier
-  attempt `bash-a1ee8fe6fbca4ea4` aborted during collection for lack of the harness path and is discarded.
+- Matched full `r1/tests` job `bash-143eab21331c4cfc` completed base `f09d73f19`, C1 `d23cbb2a1` and A4 `439d17d7a`
+  serially. Base: **134 failed, 3807 passed, 196 skipped, 185 errors**. Old A4 tip: **134 failed, 3852 passed,
+  196 skipped, 185 errors**, with **1 new failure** (`test_end_to_end_artifacts_pass_assemble_and_check_record`, the
+  R2-B1 runtime-schema incompatibility) and 1 baseline failure absent. The earlier attempt
+  `bash-a1ee8fe6fbca4ea4` aborted during collection for lack of the harness path and is discarded.
 - No test/evaluation label, real proposal, credential, SSH session or job was accessed. No production freeze or
   release is authorized by this checkpoint.
 
@@ -40,9 +42,17 @@ on the remote task branch under the card's push rule.
 - No acceptance is claimed. The running suite is baseline evidence for the old tip only; the fixed tip will require a
   new matched suite and exact-tip review.
 
+## Required hashes
+
+| Item | SHA-256 |
+|---|---|
+| R2 independent review | `931140c06b2c490a05cf0fe3d177cfbd7caa0d67903c35e7f725c46fc408a298` |
+| Old-tip full-suite log | `595729c49ae1e287ddb5ee0144572eb3962b3eb41ff27adc4e6b776189b99006` |
+| Failure-ID comparison | `dc05173ceb1889e5533ec181c69941b6625b98a3585eab4b6af03a85858b18ba` |
+
 ## Jobs and next
 
-- **Local jobs:** `bash-143eab21331c4cfc` is the only registered suite job. No evidence-run job was submitted.
+- **Local jobs:** `bash-143eab21331c4cfc` is complete; no suite or evidence-run job is currently registered.
 - **Running elsewhere:** Compute report 180 records no active Paper B job. HPO-REF
   `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped after 252/252 campaigns and
   before any audit; do not relaunch it. Remedy A awaits the author's signature/publication.
