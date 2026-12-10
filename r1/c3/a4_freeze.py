@@ -307,8 +307,13 @@ def check_supersession(root=None) -> dict:
                      release_prerequisites_sha256=RELEASE_PREREQUISITES_PATH)
     if set(fields) != SUPERSESSION_BASE_KEYS | set(pin_paths):
         raise A4FreezeError("G.5 code-pin supersession keys differ from the signed effective pin set")
+    original_raw = r._committed(r.G5_TAILS_AMENDMENT_PATH, root)
+    original_fields = _key_value_block(original_raw.decode("utf-8"), "G.5 tail-law amendment")
+    original_release = original_fields.get("release_sha256")
+    if not re.fullmatch(HEX, str(original_release)):
+        raise A4FreezeError("the original G.5 tail-law amendment lacks its release.py pin")
     if fields["frozen"] != "true" or fields["base_preregistration_sha256"] != _sha(r._committed(r.PREREG_PATH, root)) or \
-            fields["original_amendment_sha256"] != _sha(r._committed(r.G5_TAILS_AMENDMENT_PATH, root)) or \
+            fields["original_amendment_sha256"] != _sha(original_raw) or \
             fields["implementation_commit"] != implementation or \
             not fields["signed_by"] or fields["signed_by"].startswith("<") or \
             not re.fullmatch(UTC, fields["frozen_utc"]):
@@ -333,6 +338,7 @@ def check_supersession(root=None) -> dict:
     return {"path": path, "sha256": digest, "implementation_commit": implementation,
             "code_review_commit": fields["code_review_commit"],
             "original_amendment_sha256": fields["original_amendment_sha256"],
+            "original_release_sha256": original_release,
             "code_pins": {key: fields[key] for key in pin_paths}}
 
 

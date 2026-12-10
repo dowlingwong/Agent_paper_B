@@ -389,7 +389,7 @@ def _g5_tails_prereg(base_sha: str, original_builder: str, root=None, *, a4=None
             if key == "release_sha256" and current != fields[key]:
                 if supersession is None:
                     raise ReleaseStop("STOP: the G.5 tail-law amendment does not bind r1/c3/release.py")
-                if fields[key] != supersession["original_amendment_sha256"] or \
+                if fields[key] != supersession["original_release_sha256"] or \
                         current != supersession["code_pins"]["release_sha256"] or \
                         declared != fields[key]:
                     raise ReleaseStop("STOP: the signed G.5 code-pin supersession does not narrowly replace release.py")
