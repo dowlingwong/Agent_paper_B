@@ -33,7 +33,7 @@ successes and zero failures; the launcher then died at `_sigma_table()` with
 | Stable name / job | `tmux:hpo-ref-prod-20261210a`; pane pid `122481`, launcher pid `122485` |
 | Stage | `/work/dwong/hpo_ref_stage_20261210/stage-20261210f` |
 | Log | `/work/dwong/hpo_ref_stage_20261210/prod-20261210a.log` |
-| Started / ended (UTC) | `2026-12-10T09:15:30Z` / `2026-12-10T09:41:26Z` (wall 25 m 56 s) |
+| Started / ended (UTC) | wrapper `2026-12-10T09:15:30Z` / `2026-12-10T09:41:26Z` (wall 25 m 56 s); `STOP.json` stage times `09:15:39Z` / `09:41:11Z` |
 | Host / lease | deepthought, CPUs 0–23 (`cpus-0-23.lock`); 8 campaign jobs; CPUs 24–39 untouched; no GPU |
 | Exit | `HPO_REF_RUN_RC=1`; `prod-20261210a.rc` contains `1` |
 | Session state at read-back | no tmux server, no `hpo_stage` process, `cpus-0-23.lock` free |
@@ -44,13 +44,14 @@ successes and zero failures; the launcher then died at `_sigma_table()` with
   each with `worker_runs = 20`, `worker_successes = 20`, `worker_failures = 0`.
 - **5,040/5,040 charged worker runs succeeded; pooled failure rate 0.00 %** (limit 18.53 %).
   No zero-success campaign; no campaign over W or the 80-draw cap.
-- **3.2185 worker-CPU-hours** (11,586.538595 s), consistent with the 2.52 h smoke
-  projection and below the 37.5 h stage bound.
+- **3.2185 worker-CPU-hours** (11,586.538595 s) — 27.6 % above the 2.5224 h smoke
+  projection and far below the 37.5 h stage bound.
 - The run's `campaigns.json` has 252 rows; every campaign summary has `status: complete`.
 - **No audit ran:** `run/audits/` is empty, there is no `outcome_table.json`, no `stage.json`,
   and `STOP.json` records `records: 252`, `status: STOP`.
-- **No label, test or evaluation value was read; no GPU was used.** The campaign phase only
-  writes T0 train-side campaign records under the run directory.
+- **The campaign worker read the authorized T0 training and validation labels and
+  validation metrics; it computed no test or evaluation value, read no T1 label, and used
+  no GPU.** The campaign phase only writes T0 campaign records under the run directory.
 
 ## What failed
 
@@ -75,16 +76,19 @@ source reproduces the D.3a `sigma_node` values exactly (max difference < 1e-12):
 `openml_climate = 0.005471612522515804`, and the other six values match the sealed
 D.3a table.
 
-The inert preflight and the 6301–6302 engineering smoke exercised the campaign and audit
-paths, but neither called this stage-level `_sigma_table()`; the bug therefore escaped
-both. The signed launcher is unchanged and its sha256 still equals the note's pin.
+The inert preflight started nothing (`worker_runs: 0`, `manager_calls: 0`); the 6301–6302
+engineering smoke exercised the campaign and audit paths, but neither it nor the preflight
+called this stage-level `_sigma_table()`; the bug therefore escaped both. The signed
+launcher is unchanged and its sha256 still equals the note's pin.
 
 ## Disposition (needs an author row)
 
-The note's STOP paragraph applies: *"The stage is reported as stopped with the completed
-campaigns, no table and no contrast. The scene is preserved; any remedy needs an author
-row."* This is not a host-loss infrastructure retry: the failure is deterministic in the
-signed launcher.
+The note's STOP/acceptance section says: *"The stage is reported as stopped with the
+completed campaigns, no table and no contrast. The scene is preserved; any remedy needs an
+author row."* This failure is not one of the enumerated STOP triggers (it is a launcher
+`KeyError` after the campaign phase), but the result is the same: no table and no contrast
+can be produced. Because the failing bytes are the note-pinned launcher (`efb2a966…`), any
+fix changes a signed pin and needs an author row, not a Compute retry.
 
 | Option | Content | Assessment |
 |---|---|---|
@@ -112,7 +116,7 @@ is more review work than a clean re-run.
 | `captures/traceback.txt` | `a58d696d6bc96cf5a9543d87d17a379d6df120f2e59eb4da0db938c76be0dd79` |
 | `captures/campaign-summary.json` | `c453605640c959a9fa6f5fc6d6d0142f97b35bccc491e3443b36d47fbd7e2f7c` |
 | `captures/cotenancy-summary.json` | `066def9043b1a55573661574a0a9d72fa9ef56ceaf622726677363d724e7e8fa` |
-| `captures/root-cause.txt` | `9058e739fa94bdce0c93eabd2cca5848e76a47e1b29a3983026b594d9cad823d` |
+| `captures/root-cause.txt` | `27ded412d6b479bfd64d06ca96edee595d92cc0a20928fdb4a7b7c5a9cf9981a` |
 | `captures/SHA256SUMS` | verifies the 13 captures above |
 | Signed note | `b2c4fa1fa5116ff498c2dbcc48f66ff1aa5767ab8f3ac6ea04b1a62ecc9de96e` |
 | Launcher (buggy, note-pinned) | `efb2a96641b8f376203325300db894f4588aab56bbdfbf3cd79596378c27c27d` |
@@ -132,10 +136,29 @@ is more review work than a clean re-run.
 
 ## Independent review
 
-**Pending at this commit.** A fresh agent reviews the captures, the sealed hashes and the
-root-cause claim from the branch, with no host write and no job. Its `REVIEW.md` and the
-final verdict are added by a follow-up commit on this branch and stated in the
-`coord/compute` report; this record does not self-certify.
+Fresh agent `hpo-stop-reviewer`; no host write, no job, no sealed or test read.
+`REVIEW.md` on this branch.
+
+- **Round 1: NOT ACCEPTED** at `e3d516c6af54cb0e923980c6d067900f54712f9d`. The
+  substantive STOP and root cause recomputed exactly, but B1 found that the two `*.log`
+  captures were excluded by `.gitignore`, so `captures/SHA256SUMS` failed 2/13. M1–M3
+  and N1–N4 were wording/precision findings. All are fixed in the follow-up commit that
+  carries this section; the two logs are force-added and `sha256sum -c` is 13/13.
+- **Round 2:** the reviewer rechecks the fixed tip; the final verdict is stated in
+  `REVIEW.md` and in the `coord/compute` report.
+
+## Review response
+
+| Finding | Fix |
+|---|---|
+| B1: two `*.log` captures not committed | Both force-added; `captures/SHA256SUMS` now verifies 13/13, rc 0. |
+| M1: "no label" overclaim | Narrowed to the authorized T0 train/validation labels and metrics; no test/evaluation value, no T1 label. |
+| M2: preflight credited with paths it did not run | Says the preflight is inert; only the smoke ran campaigns/audits. |
+| M3: note prose vs key block | Disclosed as a stale-prose inconsistency in the published note; the launch used the signed key block and PLAN row. |
+| N1: cwd-dependent fix | Proposal now uses `REPO / NOISE_SOURCE_PATH` and checks `NOISE_SOURCE_SHA256`. |
+| N2: "STOP paragraph applies" | Replaced with the precise consequence and the fact that this KeyError is not an enumerated trigger. |
+| N3: loose projection comparison | States +27.6 % vs the smoke projection, below the 37.5 h bound. |
+| N4: two clock conventions | Both wrapper and `STOP.json` times are labelled. |
 
 ## What happens next
 

@@ -54,11 +54,18 @@ def _sigma_table() -> dict[str, float]:
 ```diff
  def _sigma_table() -> dict[str, float]:
      from r1.c3.dataset import noise_table
-+    from r1.c3.d3_analysis import NOISE_SOURCE_PATH
++    from r1.c3.d3_analysis import NOISE_SOURCE_PATH, NOISE_SOURCE_SHA256
++    from r1.harness import REPO
++    path = REPO / NOISE_SOURCE_PATH
++    if hashlib.sha256(path.read_bytes()).hexdigest() != NOISE_SOURCE_SHA256:
++        raise StageStop("the HPO-REF noise source differs from the pinned D.3 source")
 -    table = noise_table()
-+    table = noise_table(NOISE_SOURCE_PATH)
++    table = noise_table(path)
      return {node: float(table[node]["sigma_node"]) for node in D3.NODES}
 ```
+
+`hashlib` and `StageStop` are already imported in the module; the check mirrors
+`d3_analysis.verify_sigma_against_noise_source()` and is independent of the cwd.
 
 The fix needs an independent review, a new `launcher_sha256` and a re-issued
 signed note (the current note pins `efb2a966...`); it is therefore an author-row
