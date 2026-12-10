@@ -79,11 +79,13 @@ proposals are reported in a separate `proposals` field. No GPU is used; `gpu_mod
 
 The campaign worker and the audit worker share D.3's package basis. Python 3.13.15 differs from Ada's
 3.11.12 exactly as revision 7 §7.2(4) already discloses. The SMAC3 environment is a third, separate
-interpreter; SMAC runs only in the launcher process, never inside a worker run.
+interpreter; SMAC runs in the campaign runner's child process under that environment, while every
+node worker run uses the e1 interpreter.
 
 ## CPU lease and co-tenancy (M2)
 
-The stage holds the declared block **CPUs 0–23** (`cpus-0-23.lock` in the stage directory) with
+The stage holds the declared block **CPUs 0–23** (`cpus-0-23.lock` at the stage root,
+`/work/dwong/hpo_ref_stage_20261210/cpus-0-23.lock`) with
 `taskset`/`sched_setaffinity`; 8 campaign jobs run one thread each (the `THREAD_ENV` caps below), so 16 of
 the block's 24 CPUs stay free. CPUs 24–39 are outside the lease and remain available to a later C1,
 A4/gate or terminal-audit job; HPO-REF does not overlap those jobs. The lock is non-blocking: a second
@@ -145,11 +147,19 @@ committed under `docs/r1/reports/hpo_ref_stage_20261210/smoke-20261210c/` with `
 | Worker successes / failures | 160 succeeded / 0 failed (every campaign 20/20) |
 | Audit runs completed (engineering seeds) | 80 (8 campaigns × K = 10 engineering seeds), all finite |
 | Mean campaign worker seconds / projected campaign worker hours (252 campaigns) | 36.034 s / 2.5224 h |
-| Mean campaign audit seconds / projected audit hours (252 campaigns) | 20.013 s / 1.4009 h |
-| Projected total worker CPU hours | **3.9233 h** (campaign 2.5224 + audit 1.4009) |
+| Mean final-incumbent audit seconds / projected primary audit hours (2,520 seed runs) | 20.013 s / 1.4009 h |
+| Measured primary projection (final-incumbent audits only) | **3.9233 h** (campaign 2.5224 + primary audit 1.4009) |
+| Expected full-stage projection (secondary audits at 3.6–7× the primary audit work, rev 7 §11) | **≈ 9.0–13.7 h** (campaign 2.5224 + audit 6.444–11.207) |
+| Absolute full-stage upper bound (25 × K = 250 audit seed runs per campaign; 63,000 total) | **≈ 37.54 h** (campaign 2.5224 + audit 35.0222 at the measured 2.0013 s/seed-run) |
 | Per-campaign worker successes and failure classes | 20 successes, 0 failures, no failure class, in all 8 campaigns |
 
-The projection is in the note so the stage carries a measured CPU-hour figure, as revision 7 §11 asks.
+The smoke measures the primary terminal audit only (10 seeds per campaign). The expected full-stage
+row prices the secondary `Y(w)` and kept-incumbent audits at revision 7 §11's 3.6–7× the primary audit
+work; the absolute upper bound prices all 63,000 audit seed runs the note allows (four `Y(w)` snapshots,
+up to 20 keeps and the final record, 25 × K per campaign) at the smoke's measured 2.0013 s per seed
+run. The production stage reports the observed secondary count, which is below the bound. The measured
+primary projection is 3.9233 h; the full-stage projection is ≈ 9.0–13.7 h expected and at most 37.54 h,
+so the stage carries a measured CPU-hour figure, as revision 7 §11 asks.
 The smoke receipt, `smoke.json`, is an ENGINEERING_ONLY record; it is not a table row and no contrast is
 computed from it. Two earlier ENGINEERING_ONLY attempts are sealed and disclosed: attempt a stopped at a
 missing audit scratch path, attempt b at the audit worker-identity check because the in-process audit
@@ -194,9 +204,10 @@ AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
 
 The launcher refuses unless the published note passed with `--note` has `approved: true` and
 `signed_by: author`, its `paper_commit` is the launch commit's ancestor with only `docs/` or `r1/tests/`
-changes since, its `plan_sha256`, `launcher_sha256`, frozen pre-declaration and analysis hashes,
-`worker_pins_sha256` and `preflight_receipt_sha256` match, the campaign worker and e1 audit worker re-probe
-to the preflighted identities and `WORKER_PINS`, the declared CPU block is present and the lock is free,
+changes since, its `plan_sha256`, `launcher_sha256`, frozen pre-declaration and analysis hashes and
+`preflight_receipt_sha256` match, the campaign worker re-probes against `WORKER_PINS` (the note's
+`worker_pins_sha256` is checked at preflight), the e1 audit worker re-probes to the preflighted audit
+identity, the declared CPU block is present and the lock is free,
 `r1/` is clean including untracked files, and the stage directory has no prior `run/`.
 Every campaign writes to a fresh `run/campaigns/<campaign_id>/`; every audit writes to a fresh
 `run/audits/<campaign_id>/`. Nothing resumes. The stage writes `campaigns.json`, `cotenancy.log`,
