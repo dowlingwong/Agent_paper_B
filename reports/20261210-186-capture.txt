@@ -1,0 +1,96 @@
+# Compute 20261210-186 capture — HPO-REF audit checkpoint
+
+Worker capture time: 2026-12-10T15:40:16Z
+
+## Repository heads
+origin/main: 136976010589d2005829c740a9dbfc9149bbd21e 2026-12-10 14:13:49 +0100 Merge HPO-REF remedy A (R1-HPO-REF-STAGE-B, signed re-issue d1ca8933) and the signed A4 amendment (R1-A4-SUPPLEMENTARY-FREEZE, 139339a6)
+origin/coord/coordinator: 84af139cc2a38cb5e9af654ca85a480964b61eae 2026-12-10 16:38:41 +0100 coord: worktree cleanup done (+70 GiB)
+origin/coord/compute: 5efeb4cb859c104c13c6bc31326f66c428ed0539 2026-12-10 16:06:54 +0100 compute 185: HPO-REF audit 73/252; no runnable card
+
+## deepthought read-only
+capture_utc=2026-12-10T15:40:19Z
+== hostname
+deepthought
+== uptime
+ 16:40:19 up 113 days,  9:59,  1 user,  load average: 4.73, 3.35, 2.83
+== tmux
+hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+== launcher/audit pids
+ 449136  449132    02:16:11  0.1  0.0 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+ 721292  449136       00:21  5.0  0.0 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.d3.hpo_audit_exec --campaign-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/campaigns/HPO-REF__RS__openml_credit_approval__s6202__r0/campaigns/openml_credit_approval__s6202 --out /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audits/HPO-REF__RS__openml_credit_approval__s6202__r0 --sigma 0.014616679475904568 --scratch /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/scratch/HPO-REF__RS__openml_credit_approval__s6202__r0 --cache /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audit-cache.jsonl --expected-worker {"base_prefix": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu", "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3", "python_version": "3.13.15", "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv", "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3", "worker_versions": {"numpy": "2.4.4", "pandas": "3.0.3", "scikit-learn": "1.8.0", "scipy": "1.17.1"}} --data-cache-root /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z --data-cache-sha256 1dc25c439ca26164d3b47584d8ee70fe4427c95d224edc6bc5184546c1bc7c40
+== campaigns_dirs
+252
+== audit_dirs
+110
+== audit_complete
+109
+== outcome_rows
+109
+== complete_by_arm
+RS=55
+SMAC3=54
+== complete_by_node
+digits_mlp=36
+openml_breast_w=36
+openml_climate=36
+openml_credit_approval=1
+openml_ionosphere=0
+openml_sonar=0
+tabular_mlp=0
+== rc
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/prod-20261210b.rc': No such file or directory
+ABSENT
+== stage_json
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/stage.json': No such file or directory
+ABSENT
+== lock
+{"acquired_utc": "2026-12-10T13:24:13+00:00", "cpu_block": "0-23", "host": "deepthought", "pid": 449136}
+
+== cotenancy
+723 /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/cotenancy.log
+{"campaign_id": "HPO-REF__RS__openml_credit_approval__s6202__r0", "captured_utc": "2026-12-10T15:39:58+00:00", "cpu_block": "0-23", "foreign_processes": 962, "foreign_rss_mib": 25236.7, "host": "deepthought", "our_workers": 8, "phase": "audit_start"}
+== log
+1809 /work/dwong/hpo_ref_stage_20261210/prod-20261210b.log
+errors=0
+stops=0
+== mem
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         370           3         102         465
+== disk
+work:/work_storage/work  1.1T  385G  686G  36% /work
+== hashes
+f78d6ffb28848cf76e087c55bddb94becf41b014b70dfa40be5e39978612acec  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/plan.json
+f3bc87c1f2276b3d4ece6bb4487e13b63f2e07f79266b3e6eba38fd609474738  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/preflight.json
+864f63d95bc5e5cde0667113829c3ab778714c16a93d2d6ff00793c048806583  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/SHA256SUMS
+277036900b09e8ab98b60c4416edeeeb6cc768b2c0e69f29ade47b00720e78cc  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/campaigns.json
+
+## HTCondor (deepthought schedd)
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/10/26 16:40:24
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+
+## deepthought2
+deepthought2
+2026-12-10T15:40:27Z
+0, NVIDIA L40S, 3 MiB, 46068 MiB, 0 %
+1, NVIDIA L40S, 19057 MiB, 46068 MiB, 100 %
+-- tmux
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+
+## TASL-7
+TASL-7
+2026-12-10T15:40:29Z
+0, NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB, 0 %
+-- tmux
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+-- paperb procs
+
+## TASL-2 and Ada aliases
+portal_zhixu: ssh -o BatchMode=yes -o ConnectTimeout=12 portal_zhixu -> Could not resolve hostname portal_zhixu (worker shell)
+experiment_zhixu: ssh -o BatchMode=yes -o ConnectTimeout=12 experiment_zhixu -> Could not resolve hostname experiment_zhixu (worker shell)
