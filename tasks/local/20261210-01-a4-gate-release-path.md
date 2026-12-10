@@ -70,3 +70,12 @@ the partition-read lock: historical receipt checks, `prereg_frozen(expected_buil
 
 ## A4 runner MERGED to main 9236d17c7 (coordinator suite SAME-FAILURE-IDS; release.py 5b5f6d4f unchanged)
 Compute (card below) does the values-free Ada work; Local supports. Release split e2575bb2 stays held for the supersession.
+
+## A4 build-inputs STOP (compute 197) — fix the runner's JSON reader (top priority for Local)
+The signed sweep-2 feature table (379b17ca…, bound by the amendment and the confirmed record) contains `NaN` literals; the runner's
+`_strict_jsonl` rejects non-finite constants, so `build-inputs` stops before any label read. The table bytes must not change. Fix the
+reader to accept exactly what the A3/A5 readers accept for these tables (e.g. allow NaN/Infinity tokens where the feature schema allows
+missing values; keep strictness for every other file and refuse NaN in IDs/keys/labels), with tests on a fixture containing NaN; verify the
+table hash is still checked on the raw bytes. Tier-E review of the delta; full suite; the coordinator re-merges and Compute retries
+`build-inputs` from the new code commit (the signed A4 code_commit binding moves with it — say what changes in the draft authorization).
+Also note: run Compute steps from a detached checkout of the exact signed code_commit (attempt a refused on main HEAD — expected).

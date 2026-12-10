@@ -1082,3 +1082,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **11 Dec 00:30 daily:** backup OK → /Volumes/mac_mini_backup/paperb_evidence/git/20261211 (Agent_paper_B main+coord bundle, manuscript --all bundle; verified; evidence store 0 files; drive 149 MB). Disk free 347 GiB; worktrees 135 (up from 113 — today's HPO/A4 tasks); .scratch local 5.5M, writer 9.7M. step-5 10 Dec total 1,159.94 CNY. Compute preparing HPO completion attempt 2 (39914c8f). Awaiting author: D.3c Q1–Q8.
 
 **00:50:** AUTHOR decided D.3c Q1–Q8 as recommended → PLAN §10 11 Dec (b) R1-D3C-SCOPE-Q1-Q8 on main (D8 OK); local/20261210-05 unblocked (after P0 A4).
+
+**01:10:** HPO completion attempt-2 prep (39914c8f; worker review accepted with minors) → coordinator review routed. A4 build-inputs STOP (compute 197): runner's strict JSON rejects NaN in the signed sweep-2 table (no label read, no GPU) → reader fix carded to Local (top priority). Local was idle with D.3c now unblocked → restarted.
