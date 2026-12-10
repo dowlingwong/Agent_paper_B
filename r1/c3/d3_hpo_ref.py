@@ -485,8 +485,9 @@ class Campaign:
             self.snapshots[self.worker_runs] = self.final_config
 
 
-def _new_campaign(arm, space, start, instance_seed, repetition, hasher) -> Campaign:
-    if not isinstance(instance_seed, int) or instance_seed not in D3.INSTANCE_SEEDS:
+def _new_campaign(arm, space, start, instance_seed, repetition, hasher, *, engineering: bool = False) -> Campaign:
+    allowed = D3.INSTANCE_SEEDS if not engineering else set(D3.INSTANCE_SEEDS) | set(D3.SMOKE_SEEDS)
+    if not isinstance(instance_seed, int) or instance_seed not in allowed:
         raise HpoRefError("not a declared D.3 instance seed")
     if repetition not in range(2):
         raise HpoRefError("repetition must be 0 or 1")
@@ -524,8 +525,9 @@ def draw_configuration(space: NodeSpace, rng: np.random.Generator) -> dict:
     return values
 
 
-def _run_rs_attempt(space, start, instance_seed, repetition, evaluator, hasher, clock) -> Campaign:
-    c = _new_campaign("RS", space, start, instance_seed, repetition, hasher)
+def _run_rs_attempt(space, start, instance_seed, repetition, evaluator, hasher, clock, *,
+                    engineering: bool = False) -> Campaign:
+    c = _new_campaign("RS", space, start, instance_seed, repetition, hasher, engineering=engineering)
     t_wall = clock()
     rng = rs_generator(instance_seed, repetition)
     # Charged run 1: the start configuration (the harness's first trial of every D.3a arm).
@@ -659,8 +661,9 @@ def smac_seed(instance_seed: int, repetition: int) -> int:
     return int(instance_seed) + int(repetition)    # §4.1: Scenario(seed=<instance seed>), plus the repetition
 
 
-def _run_smac_attempt(space, start, instance_seed, repetition, evaluator, hasher, clock, backend_factory) -> Campaign:
-    c = _new_campaign("SMAC3", space, start, instance_seed, repetition, hasher)
+def _run_smac_attempt(space, start, instance_seed, repetition, evaluator, hasher, clock, backend_factory, *,
+                      engineering: bool = False) -> Campaign:
+    c = _new_campaign("SMAC3", space, start, instance_seed, repetition, hasher, engineering=engineering)
     t_wall = clock()
     t0 = clock()
     backend = backend_factory(space, c.start_config, smac_seed(instance_seed, repetition))
