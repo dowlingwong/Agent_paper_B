@@ -383,14 +383,16 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     return manifest_sha, duplicate_pid, fallback, preselect_repo, preselect_obj
 
 
-def _authorization(p, amendment, supersession, manifest_sha, primary):
+def _authorization(p, amendment, supersession, manifest_sha, primary, runtime=None):
     path = "docs/r1/authorizations/A4_AUTH_SYNTHETIC.md"
+    runtime = runtime or {"model_sha256": "8" * 64, "server_sha256": "9" * 64,
+                          "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64}
     fields = {"approved": "true", "plan_row": AF.AUTH_ROW, "run_id": "synthetic-a4",
               "code_commit": p.code, "code_review_commit": p.code, "inputs_manifest_sha256": manifest_sha,
               "a4_amendment_sha256": amendment[1], "primary_arms_record_sha256": AF.PRIMARY_RECORD_SHA256,
               "n_predictions": "6658", "calibration_target": AF.CALIBRATION_TARGET,
-              "model_sha256": "8" * 64, "server_sha256": "9" * 64,
-              "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
+              "model_sha256": runtime["model_sha256"], "server_sha256": runtime["server_sha256"],
+              "template_path": runtime["template_path"], "template_sha256": runtime["template_sha256"],
               "admission_min_free_mib": str(AF.MIN_ADMISSION_FREE_MIB),
               "a1_constants_sha256": primary["rule_arms"]["A1"]["constants"]["sha256"],
               "fallback_limit_percent": "1", "fallback_reasons": AF.C.SIGNED_FALLBACK_REASONS, "max_attempts": "2",

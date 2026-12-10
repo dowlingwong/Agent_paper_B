@@ -811,7 +811,12 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
                            release_guard=lambda: F.test_release_rows(p.root))
     loaded = A.load_signed_manifest(storage=storage, expected_sha256=built["sha256"], primary=primary,
                                     assignment_loader=lambda primary: assign)
-    authorization = CHECK._authorization(p, amendment, supersession, built["sha256"], primary)
+    authorization = CHECK._authorization(p, amendment, supersession, built["sha256"], primary, runtime=runtime)
+    auth_fields = F._key_value_block((p.root / authorization[0]).read_text(), "synthetic E2E authorization")
+    assert auth_fields["model_sha256"] == runtime["model_sha256"]
+    assert auth_fields["server_sha256"] == runtime["server_sha256"]
+    assert auth_fields["template_path"] == runtime["template_path"]
+    assert auth_fields["template_sha256"] == runtime["template_sha256"]
     fake_world = {"runtime": runtime, "tables": tables}
     common = dict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1,
                   authorization=authorization[0], repo_root=p.root,
