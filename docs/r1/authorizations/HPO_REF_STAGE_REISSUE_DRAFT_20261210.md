@@ -128,7 +128,8 @@ subprocess is one campaign at a time and inherits the same block and thread caps
 The preflight is inert: it starts no campaign, charges no worker run and makes no manager call. It checks
 the note, the code and harness pins, the frozen pre-declaration and analysis hashes, the seven configuration
 spaces and G1 start hashes, every OpenML cache tree, the pinned SMAC3 environment, the campaign worker's
-`WORKER_PINS`, the e1 audit worker, the host capacity and the fresh stage path. It writes `plan.json`,
+`WORKER_PINS`, the e1 audit worker, the host capacity, the fresh stage path, and the sigma table
+(the pinned D28 summary, all seven D.3 nodes, and every value equal to the frozen G2 constants). It writes `plan.json`,
 `preflight.json` and `SHA256SUMS` to a fresh stage directory
 (`/work/dwong/hpo_ref_stage_20261210/stage-20261210g`, which does not exist before the run); the key block
 binds the plan and the receipt.
