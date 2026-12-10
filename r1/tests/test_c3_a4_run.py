@@ -1,0 +1,595 @@
+"""Synthetic A4 runner/scorer tests: no server, real table, label block or evaluation data.
+
+Every transport, command probe, release guard and train/dev label loader is a
+fake.  The 6,658-row roster, receipts, split assignments and soft labels are
+generated here.  LightGBM is neither needed nor imported.
+"""
+import copy
+import json
+import math
+import sys
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from r1.c3 import a4_freeze as F
+from r1.c3 import a4_run as A
+from r1.c3.features import FEATURES, NODE_CODES
+from r1.c3.labels import N_BINS
+
+CODE = "a" * 40
+REVIEW = "b" * 40
+UUID = "GPU-12345678-1234-1234-1234-123456789abc"
+ENDPOINT = "http://127.0.0.1:18999"
+NOW = "2026-12-10T12:00:00Z"
+EMPTY_RELEASE = {"T0": [], "T1": []}
+VALID_TEXT = '{"p_no_effect": 0.2, "p_positive": 0.7, "size": "small"}'
+
+
+class MemoryStorage:
+    def __init__(self):
+        self.files = {}
+        self.dirs = set()
+
+    def exists(self, path):
+        return path in self.files or path in self.dirs or any(p.startswith(path + "/") for p in self.files)
+
+    def mkdir(self, path=""):
+        self.dirs.add(path)
+
+    def read_bytes(self, path):
+        if path not in self.files:
+            raise A.ProtocolStop(f"missing {path}")
+        return self.files[path]
+
+    def write_once(self, path, data):
+        if self.exists(path):
+            raise A.ProtocolStop(f"refusing to overwrite {path}")
+        self.files[path] = data
+
+    def create_journal(self, path):
+        if self.exists(path):
+            raise A.ProtocolStop(f"refusing to overwrite {path}")
+        self.files[path] = b""
+        storage = self
+
+        class Journal:
+            def append(self, row):
+                storage.files[path] += (json.dumps(row, sort_keys=True, allow_nan=False) + "\n").encode()
+
+            def close(self):
+                pass
+
+        return Journal()
+
+
+def _features(node, key_code=0, *, noop=False, duplicate=False):
+    features = {name: 0.0 for name in FEATURES}
+    features.update(node_code=NODE_CODES.get(node, 99), key_code=key_code, model_type_code=0, new_cat_code=0,
+                    active_key=1.0, cfg_equals_incumbent=0.0, active_equals_incumbent=float(noop),
+                    active_seen_before=float(duplicate), budget_frac_left=0.5)
+    return features
+
+
+def _row(source, node, seed, trial, *, noop=False, duplicate=False, key=None, divergent=False):
+    pid = f"{source}:{node}__s{seed}:t{trial:03d}"
+    return {"proposal_id": pid, "instance": f"{node}__s{seed}", "instance_seed": seed, "node": node,
+            "source": source, "memory_mode": "history", "budget_index": trial, "sigma_node": 0.01,
+            "sigma_cmp": 0.01, "delta_hat": 0.0, "noop": noop, "duplicate": duplicate,
+            "features": _features(node, trial, noop=noop, duplicate=duplicate),
+            "incumbent_hash": (key or pid) + ":i", "candidate_hash": (key or pid) + ":c"}
+
+
+def _label(row, *, divergent=False):
+    if row["noop"]:
+        return {"proposal_id": row["proposal_id"], "node": row["node"], "label_kind": "rule_noop",
+                "delta_label": 0.0, "se_label": 0.0, "soft_parameters": {"inert": True}}
+    if divergent:
+        return {"proposal_id": row["proposal_id"], "node": row["node"], "label_kind": "divergent",
+                "seeds": [7001, 7002, 7003, 7004, 7005]}
+    delta = 0.0 if row["budget_index"] == 21 else 0.01 * (1 + row["budget_index"] % 5)
+    return {"proposal_id": row["proposal_id"], "node": row["node"], "label_kind": "audit",
+            "seeds": [7001, 7002, 7003, 7004, 7005], "delta_label": delta, "se_label": 0.004,
+            "soft_parameters": {"inert": False, "sigma_node": 0.01, "k_label": 5,
+                                "delta_label": delta, "se_label": 0.004}}
+
+
+def _world():
+    assignments = {}
+    for node in ("digits_mlp", "mlab_cifar10"):
+        for seed, split in ((1, "train"), (2, "dev"), (3, "test")):
+            assignments[f"{node}__s{seed}"] = {"node": node, "tier": "T0" if node == "digits_mlp" else "T1",
+                                                "split": split}
+    tables = {"sweep2": [], "g5": []}
+    labels = {"sweep2": [], "g5": []}
+    for source, node in (("sweep2", "digits_mlp"), ("g5", "mlab_cifar10")):
+        for seed, split in ((1, "train"), (2, "dev"), (3, "test")):
+            for index in range(20):
+                trial = index + {"train": 0, "dev": 20, "test": 40}[split]
+                kind = {}
+                if source == "sweep2" and split == "dev":
+                    if trial == 20:
+                        kind["divergent"] = True
+                    elif trial == 23:
+                        kind["noop"] = True
+                    elif trial == 24:
+                        kind["duplicate"] = True
+                key = None
+                if source == "sweep2" and split == "dev" and trial == 22:
+                    key = f"sweep2:digits_mlp__s1:t000"
+                row = _row(source, node, seed, trial, key=key, **kind)
+                tables[source].append(row)
+                if split != "test" and not row["duplicate"]:
+                    labels[source].append(_label(row, divergent=kind.get("divergent", False)))
+    # Pad with 280 non-inert and the remaining inert test rows: the full signed
+    # union remains exactly 6,658 and the 1% boundary is exercisable.
+    pad = 6658 - sum(len(rows) for rows in tables.values())
+    for index in range(pad):
+        node = "digits_mlp" if index % 2 == 0 else "mlab_cifar10"
+        source = "sweep2" if node == "digits_mlp" else "g5"
+        tables[source].append(_row(source, node, 3, 1000 + index, noop=index >= 280))
+    table_bytes = {source: A._jsonl_bytes(rows) for source, rows in tables.items()}
+    sweep1 = [_row("sweep1", "digits_mlp", 1, 500)]
+    receipts = {}
+    for source, tier in (("sweep2", "T0"), ("g5", "T1")):
+        receipt = {"schema": "r1_c3_release_receipt/v2", "source": source, "tier": tier, "stage": "traindev",
+                   "split_sha256": "c" * 64, "counts": {"evaluation_rows": 0, "released_label_rows": len(labels[source])}}
+        raw = A._json_bytes(receipt)
+        receipts[source] = {"receipt": receipt, "raw": raw, "labels": labels[source]}
+    a1 = [0.0] + [1.0 / 11.0] * 11
+    primary = {"schema": "r1_c3_arms_frozen/v1",
+               "split_file": {"path": "synthetic/split.json", "sha256": "c" * 64},
+               "t0_nodes": ["digits_mlp"], "t1": {"suites": {"mlab_cifar10": "MLAgentBench"},
+                                                   "modes": ["history"], "d3_k6": False},
+               "feature_tables": {"sweep1": {"arms_proposals_sha256": A._sha(A._jsonl_bytes(sweep1))},
+                                  "sweep2": {"proposals_sha256": A._sha(table_bytes["sweep2"])},
+                                  "g5": {"proposals_sha256": A._sha(table_bytes["g5"])}},
+               "label_tables": {source: {"receipt_sha256": A._sha(receipts[source]["raw"])}
+                                for source in ("sweep2", "g5")},
+               "rule_arms": {"A1": {"constants": {"path": "synthetic/a1.json", "sha256": "d" * 64},
+                                      "vectors": {"digits_mlp": a1, "mlab_cifar10": a1}}}}
+    runtime = {"model": "google_gemma-4-31B-it-Q4_K_M.gguf", "model_sha256": "e" * 64,
+               "server_sha256": "f" * 64, "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
+                                                      "--chat-template-kwargs", '{"enable_thinking":false}'],
+               "request": {"cache_prompt": False, "temperature": 0.0, "seed": 0, "max_tokens": 256,
+                           "chat_template_kwargs": {"enable_thinking": False}}}
+    return {"assignments": assignments, "tables": tables, "table_bytes": table_bytes, "sweep1": sweep1,
+            "receipts": receipts, "labels": labels, "primary": primary, "runtime": runtime,
+            "roster_sha": A._ids_sha(row["proposal_id"] for rows in tables.values() for row in rows)}
+
+
+@pytest.fixture
+def world():
+    return _world()
+
+
+def _build(world, storage=None, **kwargs):
+    storage = storage or MemoryStorage()
+    result = A.build_inputs(artifact_root="synthetic", storage=storage, primary=world["primary"],
+                            runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
+                            tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
+                            assignment_loader=lambda primary: world["assignments"],
+                            expected_roster_sha256=world["roster_sha"],
+                            library_versions={"python": "3.11.5", "numpy": "1.24.3", "sklearn": "1.3.0"},
+                            release_guard=lambda: EMPTY_RELEASE, **kwargs)
+    loaded = A.load_signed_manifest(storage=storage, expected_sha256=result["sha256"], primary=world["primary"],
+                                    assignment_loader=lambda primary: world["assignments"])
+    return storage, result, loaded
+
+
+class FakeTransport:
+    def __init__(self, world, overrides=None):
+        self.world = world
+        self.overrides = dict(overrides or {})
+        self.calls = []
+        self.metadata_calls = []
+        prior = A.PM.ManagerQuestionPrior(llm=None, fallback=None, model_id=world["runtime"]["model"])
+        self.by_prompt = {prior.prompt(row): row["proposal_id"] for rows in world["tables"].values() for row in rows}
+
+    def get_json(self, path):
+        self.metadata_calls.append(path)
+        if path == "/health":
+            return {"status": "ok"}
+        if path == "/props":
+            return {"model_path": "/models/" + self.world["runtime"]["model"],
+                    "model_sha256": self.world["runtime"]["model_sha256"], "default_generation_settings": {}}
+        if path == "/v1/models":
+            return {"data": [{"id": self.world["runtime"]["model"]}]}
+        raise AssertionError(path)
+
+    def complete(self, prompt, request, model):
+        pid = self.by_prompt[prompt]
+        self.calls.append((pid, dict(request)))
+        value = self.overrides.get(pid, VALID_TEXT)
+        if isinstance(value, Exception):
+            raise value
+        if isinstance(value, A.ModelReply):
+            return value
+        return A.ModelReply(value, "stop", 11, 7, "")
+
+
+class FakeCommands:
+    def __init__(self, world, pid=1234, wrong_card=False):
+        self.world, self.pid, self.wrong_card = world, pid, wrong_card
+
+    def __call__(self, args):
+        if args[:2] == ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free"]:
+            return SimpleNamespace(returncode=0, stdout=f"{UUID},NVIDIA RTX 6000 Ada,550.0,80000\n")
+        if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
+            card = "GPU-99999999-9999-9999-9999-999999999999" if self.wrong_card else UUID
+            return SimpleNamespace(returncode=0, stdout=f"{card},{self.pid},llama-server,1000\n")
+        if args[0] == "sha256sum" and args[1].startswith("/models/"):
+            return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["model_sha256"] + "  " + args[1] + "\n")
+        if args[0] == "sha256sum" and args[1].endswith("/exe"):
+            return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["server_sha256"] + "  " + args[1] + "\n")
+        if args[0] == "tr":
+            return SimpleNamespace(returncode=0, stdout="/usr/bin/llama-server\0--chat-template-kwargs\0"
+                                   + '{"enable_thinking":false}' + "\0")
+        raise AssertionError(args)
+
+
+def _admission_kwargs(world, transport, pid=1234):
+    return {"runtime": world["runtime"], "lease": {"gpu_uuid": UUID}, "endpoint": ENDPOINT, "server_pid": pid,
+            "transport": transport, "command_runner": FakeCommands(world, pid=pid),
+            "environ": {"CUDA_VISIBLE_DEVICES": UUID}, "now": lambda: NOW}
+
+
+def _predict(world, storage, loaded, transport=None, **kwargs):
+    transport = transport or FakeTransport(world)
+    return A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
+                     lease={"gpu_uuid": UUID}, endpoint=ENDPOINT, server_pid=kwargs.pop("server_pid", 1234),
+                     transport=transport, command_runner=FakeCommands(world, pid=kwargs.pop("command_pid", 1234)),
+                     environ={"CUDA_VISIBLE_DEVICES": UUID}, release_guard=lambda: EMPTY_RELEASE,
+                     now=lambda: NOW, process_id=kwargs.pop("process_id", 111), **kwargs)
+
+
+def _replay(world, storage, loaded, transport=None, **kwargs):
+    transport = transport or FakeTransport(world)
+    return A.replay(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
+                    lease={"gpu_uuid": UUID}, endpoint=ENDPOINT, server_pid=kwargs.pop("server_pid", 5678),
+                    transport=transport, command_runner=FakeCommands(world, pid=kwargs.pop("command_pid", 5678)),
+                    environ={"CUDA_VISIBLE_DEVICES": UUID}, release_guard=lambda: EMPTY_RELEASE,
+                    now=lambda: NOW, process_id=kwargs.pop("process_id", 222), **kwargs)
+
+
+def _label_loader(world):
+    def load(release_root, source, receipt_sha256):
+        assert receipt_sha256 == world["primary"]["label_tables"][source]["receipt_sha256"]
+        return world["labels"][source], world["receipts"][source]["receipt"]
+    return load
+
+
+def _score(world, storage, loaded, **kwargs):
+    kwargs.setdefault("label_loader", _label_loader(world))
+    kwargs.setdefault("release_guard", lambda: EMPTY_RELEASE)
+    return A.score(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
+                   release_root="synthetic-release", now=lambda: NOW, **kwargs)
+
+
+def _journal(storage, path):
+    return [json.loads(line) for line in storage.read_bytes(path).decode().splitlines() if line.strip()]
+
+
+def _potential_fallback_ids(world, loaded, count):
+    return sorted(loaded.potential_ids - {pid for pid in loaded.potential_ids
+                                          if next(row for row in world["tables"]["sweep2"] + world["tables"]["g5"]
+                                                  if row["proposal_id"] == pid)["budget_index"] == 21})[:count]
+
+
+def test_build_inputs_exact_manifest_and_inert_rederivation(world):
+    storage, result, loaded = _build(world)
+    manifest = result["manifest"]
+    assert set(manifest) == A.MANIFEST_KEYS
+    assert set(manifest["calibration"]) == A.MANIFEST_CAL_KEYS
+    assert manifest["schema"] == F.INPUTS_SCHEMA and manifest["development"] is False
+    assert manifest["n_predictions"] == 6658 and manifest["proposal_ids_sha256"] == world["roster_sha"]
+    assert "fallback_ids" not in manifest and "fallback_ids_sha256" not in manifest
+    assert len(loaded.inert_ids) == 6260 and len(loaded.row_by_pid) == 6658
+    assert loaded.inert_ids == {pid for pid, row in loaded.row_by_pid.items() if A.rule_skip(row)}
+    assert loaded.potential_ids.isdisjoint(loaded.excluded_ids)
+    assert loaded.potential_ids | loaded.excluded_ids == loaded.primary_dev_non_inert
+    assert len(loaded.excluded_ids) == 1  # synthetic divergent primary-dev row
+    # Gaussian non-inert soft labels have soft[0] == 0; the dedicated
+    # near-zero test below injects a synthetic soft[0] == 1 row.
+    assert loaded.positive_ids == loaded.potential_ids
+    assert manifest["calibration"]["near_zero_weight_threshold"] == F.NEAR_ZERO_WEIGHT
+    assert manifest["runtime"] == world["runtime"]
+    assert manifest["sources"]["sweep2"]["sha256"] == world["primary"]["feature_tables"]["sweep2"]["proposals_sha256"]
+    assert manifest["calibration"]["receipts"]["g5"]["sha256"] == \
+        world["primary"]["label_tables"]["g5"]["receipt_sha256"]
+    assert storage.read_bytes("inputs/sweep1/repeat_keys.jsonl") == A._jsonl_bytes(world["sweep1"])
+
+
+def test_roster_and_digest_mismatch_fail_closed(world):
+    with pytest.raises(A.ProtocolStop, match="union digest"):
+        A.build_inputs(artifact_root="synthetic", storage=MemoryStorage(), primary=world["primary"],
+                       runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
+                       tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
+                       assignment_loader=lambda primary: world["assignments"], expected_roster_sha256="0" * 64,
+                       release_guard=lambda: EMPTY_RELEASE)
+    storage, result, loaded = _build(world)
+    storage.files["inputs/sweep2/proposals.jsonl"] += b" "
+    with pytest.raises(A.ProtocolStop, match="feature-table digest"):
+        A.load_signed_manifest(storage=storage, expected_sha256=result["sha256"], primary=world["primary"],
+                               assignment_loader=lambda primary: world["assignments"])
+
+
+def test_malformed_test_release_guard_refuses_before_labels(world):
+    called = []
+    with pytest.raises(A.ProtocolStop, match="release row"):
+        A.build_inputs(artifact_root="synthetic", storage=MemoryStorage(), primary=world["primary"],
+                       runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
+                       tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
+                       assignment_loader=lambda primary: world["assignments"],
+                       label_loader=lambda *args: called.append(args), release_guard=lambda: {"T0": ["malformed"], "T1": []})
+    assert called == []
+
+
+def test_preflight_checks_lease_pid_and_settings_without_model_call(world):
+    transport = FakeTransport(world)
+    result = A.preflight(**_admission_kwargs(world, transport))
+    assert result["pass"] is True and result["gpu_uuid"] == UUID
+    assert result["effective"]["cache_prompt"] is False and result["effective"]["thinking"] is False
+    assert transport.calls == [] and transport.metadata_calls == ["/health", "/props", "/v1/models"]
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["environ"] = {"CUDA_VISIBLE_DEVICES": UUID + ",GPU-99999999-9999-9999-9999-999999999999"}
+    with pytest.raises(A.InfrastructureStop, match="exactly the leased"):
+        A.preflight(**kwargs)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = FakeCommands(world, wrong_card=True)
+    with pytest.raises(A.InfrastructureStop, match="other than the leased"):
+        A.preflight(**kwargs)
+    bad = copy.deepcopy(world["runtime"])
+    bad["request"]["cache_prompt"] = True
+    with pytest.raises(A.ProtocolStop, match="settings differ"):
+        A.preflight(**{**_admission_kwargs(world, transport), "runtime": bad})
+
+
+def test_predict_parse_truncation_reasoning_fallback_and_per_call_journal(world):
+    storage, _, loaded = _build(world)
+    ids = _potential_fallback_ids(world, loaded, 3)
+    transport = FakeTransport(world, {ids[0]: "not json", ids[1]: A.ModelReply('{"p_no_effect":0.2}', "length", 4, 9),
+                                      ids[2]: A.ModelReply(VALID_TEXT, "stop", 5, 8, "private reasoning")})
+    receipt = _predict(world, storage, loaded, transport)
+    calls = _journal(storage, "attempt-01/calls.jsonl")
+    raw = {row["proposal_id"]: row for row in _journal(storage, "attempt-01/raw_answers.jsonl")}
+    predictions = json.loads(storage.read_bytes("attempt-01/uncalibrated_predictions.json"))["predictions"]
+    assert receipt["counts"]["n_model_calls"] == 398 and receipt["counts"]["n_inert"] == 6260
+    assert receipt["counts"]["n_fallback"] == 3 and receipt["counts"]["n_calls"] == 398
+    assert len(calls) == 398 and not (set(call["proposal_id"] for call in calls) & loaded.inert_ids)
+    assert all(call["call_charged"] is True and call["finish_reason"] is not None and
+               isinstance(call["prompt_tokens"], int) and isinstance(call["completion_tokens"], int) for call in calls)
+    assert raw[ids[0]]["status"] == "fallback" and raw[ids[0]]["reason"].startswith("parse_failed")
+    assert raw[ids[1]]["reason"] == "truncated" and raw[ids[2]]["reason"] == "reasoning"
+    assert predictions[ids[0]] == world["primary"]["rule_arms"]["A1"]["vectors"][loaded.nodes[ids[0]]]
+    assert predictions[next(iter(loaded.inert_ids))] == [1.0] + [0.0] * 11
+    assert all(set(row) == ({"proposal_id", "status", "reason", "call_charged"} if row["status"] == "fallback"
+                            else {"proposal_id", "status", "answer", "call_charged"}) for row in raw.values())
+
+
+def test_transport_stop_is_infrastructure_and_attempt_two_requires_it(world):
+    storage, _, loaded = _build(world)
+    failing = FakeTransport(world)
+    original = failing.complete
+    def broken(*args, **kwargs):
+        raise A.InfrastructureStop("synthetic transport loss")
+    failing.complete = broken
+    with pytest.raises(A.InfrastructureStop, match="transport loss"):
+        _predict(world, storage, loaded, failing)
+    stop = json.loads(storage.read_bytes("attempt-01/STOP.json"))
+    assert stop["kind"] == "infrastructure" and stop["retry_allowed"] is True
+    assert not storage.exists("attempt-01/raw_answers.jsonl")
+    assert _journal(storage, "attempt-01/calls.jsonl")[0]["status"] == "infrastructure"
+    receipt = _predict(world, storage, loaded, attempt=2, server_pid=2222, command_pid=2222)
+    assert receipt["attempt"] == 2 and receipt["prior_infrastructure_stop"] is True
+
+
+def test_protocol_stop_does_not_allow_attempt_two(world):
+    storage, _, loaded = _build(world)
+    storage.write_once("attempt-01/STOP.json", A._json_bytes({"schema": A.STOP_SCHEMA, "pass": False,
+        "attempt": 1, "kind": "protocol", "retry_allowed": False, "reason": "synthetic protocol STOP"}))
+    with pytest.raises(A.ProtocolStop, match="infrastructure STOP"):
+        _predict(world, storage, loaded, attempt=2)
+    with pytest.raises(A.ProtocolStop, match="attempt must be 1 or 2"):
+        _predict(world, storage, loaded, attempt=3)
+
+
+def test_one_percent_fallback_boundary_and_replay_excluded(world):
+    A.enforce_fallback_limit(1, 100)
+    with pytest.raises(A.ProtocolStop, match="exceed 1%"):
+        A.enforce_fallback_limit(2, 100)
+    storage, _, loaded = _build(world)
+    pid = _potential_fallback_ids(world, loaded, 1)[0]
+    _predict(world, storage, loaded, FakeTransport(world, {pid: "bad json"}))
+    replay = _replay(world, storage, loaded, FakeTransport(world, {pid: "bad json"}))
+    assert replay["n_calls"] == len(loaded.primary_dev_non_inert)
+    completion = _score(world, storage, loaded)
+    assert completion["counts"]["n_model_calls"] == 398 and completion["counts"]["n_fallback"] == 1
+    assert completion["counts"]["n_calls"] == 398  # replay calls are journaled separately
+
+
+def test_replay_requires_fresh_process_and_restarted_server(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    with pytest.raises(A.ProtocolStop, match="fresh process"):
+        _replay(world, storage, loaded, process_id=111)
+    stop = json.loads(storage.read_bytes("attempt-01/STOP.json"))
+    assert stop["kind"] == "protocol" and stop["retry_allowed"] is False
+    storage2, _, loaded2 = _build(world)
+    _predict(world, storage2, loaded2)
+    with pytest.raises(A.ProtocolStop, match="restarted llama-server"):
+        _replay(world, storage2, loaded2, server_pid=1234, command_pid=1234)
+
+
+def test_replay_malformed_completed_reply_is_no_retry_stop(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    pid = sorted(loaded.primary_dev_non_inert)[0]
+    with pytest.raises(A.ProtocolStop, match="replay mismatch"):
+        _replay(world, storage, loaded, FakeTransport(world, {pid: A.ReplyFailure("bad envelope")}))
+    stop = json.loads(storage.read_bytes("attempt-01/STOP.json"))
+    assert stop["kind"] == "protocol" and stop["retry_allowed"] is False
+
+
+def test_release_guard_rechecked_before_score_sealing(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    _replay(world, storage, loaded)
+    calls = []
+    def labels(*args):
+        calls.append(args)
+        return _label_loader(world)(*args)
+    guards = iter([EMPTY_RELEASE, {"T0": ["late release"], "T1": []}])
+    with pytest.raises(A.ProtocolStop, match="release row"):
+        _score(world, storage, loaded, label_loader=labels, release_guard=lambda: next(guards))
+    assert len(calls) == 2  # both receipted train/dev loaders ran before the sealing recheck
+    assert storage.exists("attempt-01/preselect.json")
+    assert not storage.exists("attempt-01/completion_receipt.json")
+    assert json.loads(storage.read_bytes("attempt-01/STOP.json"))["retry_allowed"] is False
+
+
+def test_replay_raw_mismatch_is_no_retry_stop(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    pid = sorted(loaded.primary_dev_non_inert)[0]
+    changed = '{"p_no_effect": 0.9, "p_positive": 0.1, "size": "large"}'
+    with pytest.raises(A.ProtocolStop, match="replay mismatch"):
+        _replay(world, storage, loaded, FakeTransport(world, {pid: changed}))
+    stop = json.loads(storage.read_bytes("attempt-01/STOP.json"))
+    assert stop["kind"] == "protocol" and stop["retry_allowed"] is False
+    assert not storage.exists("attempt-01/replay_receipt.json")
+
+
+def test_replay_tolerance_boundary(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    path = "attempt-01/uncalibrated_predictions.json"
+    original = json.loads(storage.read_bytes(path))
+    pid = sorted(loaded.primary_dev_non_inert)[0]
+    tampered = copy.deepcopy(original)
+    tampered["predictions"][pid][0] += A.REPLAY_TOLERANCE
+    storage.files[path] = A._json_bytes(tampered)
+    receipt = _replay(world, storage, loaded)
+    assert receipt["max_abs_bin_probability_difference"] == pytest.approx(A.REPLAY_TOLERANCE)
+    storage2, _, loaded2 = _build(world)
+    _predict(world, storage2, loaded2)
+    tampered = copy.deepcopy(original)
+    tampered["predictions"][pid][0] += A.REPLAY_TOLERANCE + 1e-9
+    storage2.files[path] = A._json_bytes(tampered)
+    with pytest.raises(A.ProtocolStop, match="replay mismatch"):
+        _replay(world, storage2, loaded2)
+
+
+class RecordingIsotonic:
+    def __init__(self, events, captured):
+        self.events, self.captured = events, captured
+        self.maps = {"p_no_effect": ([0.0, 1.0], [0.0, 1.0]), "p_positive": ([0.0, 1.0], [0.0, 1.0])}
+
+    def fit(self, raw, target, weights):
+        self.events.append("fit")
+        self.captured.update(raw=copy.deepcopy(raw), target=copy.deepcopy(target), weights=copy.deepcopy(weights))
+
+    def __call__(self, key, value):
+        return float(value)
+
+
+def test_score_preselect_before_weighted_isotonic_and_near_zero_skip(world, monkeypatch):
+    from r1.c3 import arms_freeze as AF
+    near_zero_pid = "sweep2:digits_mlp__s2:t021"
+    real_training_rows = AF.training_rows
+    def with_near_zero(*args, **kwargs):
+        rows = real_training_rows(*args, **kwargs)
+        for row in rows:
+            if row["proposal_id"] == near_zero_pid:
+                row["soft"] = np.asarray([1.0] + [0.0] * 11)
+        return rows
+    monkeypatch.setattr(AF, "training_rows", with_near_zero)
+    storage, _, loaded = _build(world)
+    assert near_zero_pid in loaded.potential_ids and near_zero_pid not in loaded.positive_ids
+    _predict(world, storage, loaded)
+    _replay(world, storage, loaded)
+    events, captured = [], {}
+    def scorer(predict, rows, bases):
+        events.append("preselect")
+        assert not storage.exists("attempt-01/preselect.json")
+        values = predict(rows)
+        assert values.shape == (len(rows), 12)
+        return {"score": 0.25, "per_node": {"digits_mlp": 0.25}, "left_out": {}}
+    isotonic = RecordingIsotonic(events, captured)
+    class FactoryMap:
+        maps = isotonic.maps
+        def fit(self, raw, target, weights):
+            assert storage.exists("attempt-01/preselect.json")
+            return isotonic.fit(raw, target, weights)
+        def __call__(self, key, value):
+            return isotonic(key, value)
+    def factory():
+        return FactoryMap()
+    completion = _score(world, storage, loaded, preselect_scorer=scorer, isotonic_factory=factory)
+    assert events == ["preselect", "fit"]
+    assert captured["weights"]["p_no_effect"] == [1.0] * len(loaded.potential_ids)
+    assert len(captured["raw"]["p_positive"]) == len(loaded.positive_ids)
+    assert len(captured["raw"]["p_no_effect"]) == len(captured["raw"]["p_positive"]) + 1
+    labels = {row["proposal_id"]: row for source in ("sweep2", "g5") for row in world["labels"][source]}
+    assert labels[near_zero_pid]["delta_label"] == 0.0
+    # Check the conditional target and sample weight on every positive-fit row.
+    training = {}
+    from r1.c3 import arms_freeze as AF
+    for source in ("sweep2", "g5"):
+        training[source] = AF.training_rows(source, world["tables"][source], world["labels"][source],
+                                            assign=world["assignments"])
+    soft = {row["proposal_id"]: np.asarray(row["soft"]) for rows in training.values() for row in rows}
+    positive_order = sorted(loaded.positive_ids)
+    for pid, target_value, weight in zip(positive_order, captured["target"]["p_positive"], captured["weights"]["p_positive"]):
+        p = soft[pid]
+        assert weight == pytest.approx(1.0 - p[0])
+        assert target_value == pytest.approx((p[7:12].sum() + 0.5 * p[6]) / (1.0 - p[0]))
+    assert set(completion) == F.COMPLETION_KEYS
+    assert set(completion["calibration"]) == A.COMPLETION_CAL_KEYS
+    assert completion["preselect"] == {"choice": "A4", "dev_values": {"A4": 0.25}}
+    assert completion["calibration"]["near_zero_skipped"] == 1
+
+
+def test_score_actual_calibration_excludes_fallbacks_and_preserves_vectors(world):
+    storage, _, loaded = _build(world)
+    fallback_ids = set(_potential_fallback_ids(world, loaded, 3))
+    transport = FakeTransport(world, {pid: "bad json" for pid in fallback_ids})
+    _predict(world, storage, loaded, transport)
+    _replay(world, storage, loaded, FakeTransport(world, {pid: "bad json" for pid in fallback_ids}))
+    completion = _score(world, storage, loaded)
+    cal = completion["calibration"]
+    assert cal["n_rows"] == len(loaded.potential_ids) - 3
+    assert cal["positive_n_rows"] == len(loaded.positive_ids) - 3
+    assert cal["fallback_excluded"] == 3 and cal["fallback_positive_excluded"] == 3
+    assert cal["near_zero_skipped"] == 0
+    assert cal["fit_ids_sha256"] == A._ids_sha(loaded.potential_ids - fallback_ids)
+    artifact = json.loads(storage.read_bytes("attempt-01/calibration.json"))
+    assert set(artifact) == A.CALIBRATION_KEYS and artifact["maps"].keys() == {"p_no_effect", "p_positive"}
+    final = json.loads(storage.read_bytes("attempt-01/predictions.json"))["predictions"]
+    assert set(final) == set(loaded.row_by_pid)
+    for pid in fallback_ids:
+        assert final[pid] == world["primary"]["rule_arms"]["A1"]["vectors"][loaded.nodes[pid]]
+    for pid in loaded.inert_ids:
+        assert final[pid] == [1.0] + [0.0] * 11
+    assert completion["counts"]["n_fallback"] == 3
+    assert {row["proposal_id"] for row in completion["fallbacks"]} == fallback_ids
+
+
+def test_write_once_and_existing_attempt_refusal(world):
+    storage, _, loaded = _build(world)
+    storage.write_once("once.json", b"{}")
+    with pytest.raises(A.ProtocolStop, match="overwrite"):
+        storage.write_once("once.json", b"{}")
+    _predict(world, storage, loaded)
+    with pytest.raises(A.ProtocolStop, match="already exists"):
+        _predict(world, storage, loaded)
+    _replay(world, storage, loaded)
+    storage.write_once("attempt-01/preselect.json", b"{}")
+    with pytest.raises(A.ProtocolStop, match="already exist"):
+        _score(world, storage, loaded)
+    assert not storage.exists("attempt-01/calibration.json")
+
+
+def test_lightgbm_not_imported():
+    assert "lightgbm" not in sys.modules
