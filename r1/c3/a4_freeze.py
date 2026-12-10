@@ -1061,7 +1061,8 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
             float(auth["reporting_threshold_held_device_hours"]) <= 0 or \
             any(not re.fullmatch(HEX, auth[key]) for key in ("model_sha256", "server_sha256", "a1_constants_sha256")):
         raise A4FreezeError("A4 authorization is unsigned or malformed")
-    if amendment is not None and auth["a4_amendment_sha256"] != amendment["sha256"]:
+    amendment = amendment or check_amendment(root)
+    if auth["a4_amendment_sha256"] != amendment["sha256"]:
         raise A4FreezeError("A4 authorization binds another preregistration amendment")
     if inputs_sha256 is not None and auth["inputs_manifest_sha256"] != inputs_sha256:
         raise A4FreezeError("A4 authorization binds another inputs manifest")
