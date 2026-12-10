@@ -21,3 +21,12 @@ conditions (review conditions 1–7; small-cluster choice (a) taken by the coord
    a branch, not in A4 materials.
 Checks 1, 2 and 5 stay pending until they carry an authority citation and a test-instance scope (review F6). Report coverage, intervals,
 cluster counts; hand to Writer after review.
+
+## Coordinator classification of the 10 Dec preflight scope incident (reports/20261210-04-theory-diagnostics-preflight.md)
+The first label-free inventory globbed all 288 committed sweep-1 root ledgers, including 144 test-instance raw search ledgers, before the
+P3 train/dev filter. No audit/test label, evaluation value or sealed path was opened; only aggregate counts and file hashes were computed,
+none retained in any output; the read was stopped and discarded. **Classification: procedural scope deviation, disclosed, no information
+exposure into any frozen arm, gate, A4 or C1 artefact (the inputs are committed, unsealed search ledgers; no value retained).** It must be
+listed in the diagnostics report's disclosures. **The train/dev-only implementation may proceed to review and a Compute handoff**, opening
+only the 144 receipted train/dev roots; add a guard that refuses any root outside the P3 train/dev list before any file is opened, with a
+test. Order unchanged: P0 cards (A4, C1 chain-check checkout) come first.
