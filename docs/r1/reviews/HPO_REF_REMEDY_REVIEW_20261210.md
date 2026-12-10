@@ -308,3 +308,106 @@ production run, audit, relaunch or signed-pin change occurred. The three minor d
 findings above should be fixed before signature, but none blocks the remedy.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ d27fee8f6d1e08db15deba781cf7b3429a8e4433
+
+## Recheck at d098cf622
+
+**Recheck tip:** `d098cf62246d34947148b286565233e59709e747` (`compute-20261210-hpo-remedy`, commit
+`d3(hpo-ref): fix remedy review minors M1–M3 (docs only)`, 2026-12-10 12:30:56 +0100)
+**Prior reviewed tip:** `d27fee8f6d1e08db15deba781cf7b3429a8e4433`
+**Review branch:** `review-20261210-hpo-remedy` (this commit)
+**Independence:** unchanged; I did not write the deliverable, ran no job, pushed nothing, and read no
+sealed/test/evaluation label or sealed path.
+
+The compute worker asked me to recheck the M1–M3 fixes. I verified the post-review commit is docs-only,
+that the launcher/tests/captures are byte-identical, that each minor is actually closed, that the note's
+bound key block is unchanged, and that the record's updated hash and review references are correct.
+
+### 1. The fix commit is docs-only and the bound bytes did not move
+
+```
+$ git diff --name-status d27fee8f6..d098cf622
+M  docs/r1/authorizations/HPO_REF_STAGE_REISSUE_DRAFT_20261210.md
+M  docs/r1/reports/hpo_ref_remedy_20261210/RECORD.md
+```
+
+Only the note and the record changed. Byte-identical at both tips:
+
+```
+r1/c3/d3/hpo_stage.py              b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb
+r1/tests/test_d3_hpo_stage.py      de25b3212dfa5e360be8356d89011f4fb63d8ca5f8636e681060c0b071412de9
+captures/preflight.json            f3bc87c1f2276b3d4ece6bb4487e13b63f2e07f79266b3e6eba38fd609474738
+captures/plan.json                 f78d6ffb28848cf76e087c55bddb94becf41b014b70dfa40be5e39978612acec
+captures/preflight-stdout.txt      fc9021be95a86fb41377aff04830f4ba68d6777171b053747ca08b53a0a3f030
+captures/suite-comparison.txt      7c9535dff4e08d78299c65d509f3243858c9084752c52414dbbdd56d135448b4
+```
+
+The committed `captures/SHA256SUMS` still verifies 4/4 from the committed bytes. No code, test,
+capture, plan/receipt binding or frozen file changed.
+
+### 2. M1 closed — the record now names the transitive HPO-sigma check
+
+`RECORD.md`'s "Later `d3_analysis analyse --hpo-ref`" row now reads:
+
+> `main()` → `verify_sigma_against_noise_source(d3a["sigma_node"])`, then `analyse()` →
+> `check_pair(d3a, hpo)` … `check_pair` requires `hpo["sigma_node"] == d3a["sigma_node"]` exactly and
+> the same `noise_source_sha256` … The frozen section-9 script is unchanged (`e10118d3…`); no rev-7
+> supersession is needed for this remedy.
+
+That matches the code: `main()` calls `verify_sigma_against_noise_source(d3a["sigma_node"])` at
+`r1/c3/d3_analysis.py:892`; `analyse()` calls `check_pair(d3a, hpo)` at line 805; `check_pair` loops
+over `("predeclaration_sha256", "noise_source_sha256", "sigma_node", "repetitions")` and raises
+`D3InputError` on any inequality at lines 476–478. The overstatement and the rev-7-supersession
+recommendation are gone. M1 is **CLOSED**. The frozen analysis script remains
+`e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb`, unchanged.
+
+### 3. M2 closed — the note points at the correct second copy
+
+The note's `stage-20261210g` receipt paragraph now says the second copy of the receipt and the plan is
+at `docs/r1/reports/hpo_ref_remedy_20261210/captures/preflight.json` and
+`docs/r1/reports/hpo_ref_remedy_20261210/captures/plan.json`. Those committed bytes hash to
+`f3bc87c1…` and `f78d6ffb…` respectively, matching the note's `preflight_receipt_sha256` and
+`plan_sha256`; `SHA256SUMS` verifies 4/4. The old `docs/r1/reports/hpo_ref_stage_20261210/` copy is no
+longer claimed. M2 is **CLOSED**.
+
+### 4. M3 closed — the note instructs the signer to remove the stale prose
+
+The note now adds, before the key block:
+
+> On the signed copy, also change the title to `# HPO-REF CPU stage — authorization (EVIDENCE)` and
+> replace the title's `re-issued draft`/opening `This file authorizes nothing` wording with the signed
+> statement below, so a signed copy never shows draft prose beside `approved: true`:
+>
+> > This file authorizes the HPO-REF CPU stage under R1-HPO-REF-STAGE as re-issued in remedy A.
+
+The record no longer claims the unsigned draft already fixed the stale prose; it now says the signed
+copy changes the title and replaces the opening wording, while the unsigned draft keeps that wording
+consistently with `approved: false`. The instruction is explicit and resolves the STOP-disclosed
+defect for a literal signed copy. M3 is **CLOSED**.
+
+### 5. The bound key block and hash chain are unchanged
+
+I extracted the fenced `text` key block from both tips and compared it byte for byte: **identical**
+(33 lines, no diff). The note text outside the key block changed only in the signing-instruction
+paragraph and the M2 copy-location sentence. The note's sha256 is now
+`273c796437a8ff7aa348909d436da140f2d38f5fd8b9f2f93047fad801e30e45`, exactly the record's updated
+"Required hashes" row; `paper_commit f2e134ced…`, `launcher_sha256 b6babb5d…`,
+`plan_sha256 7d831adc…` and `preflight_receipt_sha256 f3bc87c1…` are unchanged, so the
+preflight/plan binding still holds.
+
+The record's Review section correctly names the prior review: review branch
+`review-20261210-hpo-remedy` @ `9e897d0654c7caa9bbf75e36ef3be70a5b72d1ad`, REVIEW.md sha256
+`0ec421131828998e1a94ec806872bf6a7f92a986c1ca72267fe76c833c960061`, and the prior verdict
+**ACCEPTED WITH MINORS @ d27fee8f6**. No new finding arose in the recheck.
+
+### Remaining findings
+
+- **M1, M2, M3:** closed at `d098cf622`.
+- **N1 (test CWD-relative constants path)** and **N2 (`_sigma_table` resolves via module `REPO` rather
+  than the preflight `repo_root`)**: left as disclosed nits. They do not affect the current documented
+  invocation or the bound bytes; changing the test or code would move the launcher/preflight binding
+  without evidence gain. Acceptable as disclosed.
+
+The M1–M3 fixes are documentation-only, accurate, and do not disturb the code, tests, captures or the
+note's bound key block. The prior verdict is superseded by:
+
+FINAL VERDICT: ACCEPTED @ d098cf62246d34947148b286565233e59709e747
