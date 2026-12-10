@@ -1,0 +1,119 @@
+# Capture 20261210-195 — HPO-REF remedy-B completion STOP
+generated_utc: 2026-12-10T22:08:55Z
+
+## Bases
+$ git rev-parse HEAD
+62818b3a68f1afd32c6ca6751fe12e5209bfb484
+$ git rev-parse origin/main origin/coord/coordinator origin/coord/compute
+6a0936e671b5f4bb89e3b01b72ed1314b5f96668
+38217cee567f16ac193d82e618fe32121c8a0458
+62818b3a68f1afd32c6ca6751fe12e5209bfb484
+
+## completion-20261210a.out (full)
+START 2026-12-10T21:56:40Z
+HEAD 403bbe03f4e19354767ff46a499656e4ae5bc1d3
+r1_untracked_or_dirty_lines 0
+note_sha256 9a5773d17f9922747dfbe98cb97337d996e1309b23cd9a3eb504d02f85d48eea
+launcher_sha256 c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
+approved: true
+signed_by: author
+paper_commit: 403bbe03f4e19354767ff46a499656e4ae5bc1d3
+launcher_sha256: c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
+completion_of: /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+completion_seal_sha256: 672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012
+completion_stop_sha256: 4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226
+completion_audits: 36
+completion_nodes: tabular_mlp
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/dwong/hpo_ref_stage_20261210/code-hpo-completion/r1/c3/d3/hpo_stage.py", line 1773, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code-hpo-completion/r1/c3/d3/hpo_stage.py", line 1761, in main
+    stage = complete_audits(args.stage_dir, jobs=args.jobs, note_path=args.note)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code-hpo-completion/r1/c3/d3/hpo_stage.py", line 1371, in complete_audits
+    return _complete_audits_locked(stage_dir, plan, preflight, fields, note_sha,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code-hpo-completion/r1/c3/d3/hpo_stage.py", line 1400, in _complete_audits_locked
+    sigma = _sigma_table()
+            ^^^^^^^^^^^^^^
+  File "/work/dwong/hpo_ref_stage_20261210/code-hpo-completion/r1/c3/d3/hpo_stage.py", line 776, in _sigma_table
+    if hashlib.sha256(summary.read_bytes()).hexdigest() != D3.NOISE_SOURCE_SHA256:
+                      ^^^^^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/home/dwong/anaconda3/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/work/dwong/hpo_ref_stage_20261210/code-hpo-completion/results/r1/noise/D28_REPAIR_20261027/summary.json'
+RC 1
+END 2026-12-10T21:58:31Z
+
+## COMPLETION-STOP.json (scalar fields)
+completed_audits 0
+completion_of '/work/dwong/hpo_ref_stage_20261210/stage-20261210g'
+error "FileNotFoundError: [Errno 2] No such file or directory: '/work/dwong/hpo_ref_stage_20261210/code-hpo-completion/results/r1/noise/D28_REPAIR_20261027/summary.json'"
+mode 'audit-completion'
+note_sha256 '9a5773d17f9922747dfbe98cb97337d996e1309b23cd9a3eb504d02f85d48eea'
+plan_sha256 '7d831adc567c1ecbe2e2b8d0b24ab3f084c567516174404e757d45df9f76c51e'
+preserved_empty_audit_dirs {}
+remaining_campaign_ids 36
+schema 'r1_d3_hpo_stage_completion/v1'
+sealed_manifest_sha256 '672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012'
+stage 'HPO-REF'
+started_utc '2026-12-10T21:57:56+00:00'
+status 'STOP'
+stopped_utc '2026-12-10T21:57:56+00:00'
+
+## scene hashes, counts, new files
+672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012  SHA256SUMS
+f5c158bb0cdb671c0e553b6c922d88a8fe3c83f632dccde8aadec18460bc5edc  SHA256SUMS.completion
+2e1305fd08537e6dc2649a1514e30163465ad4512456d3d0b735d718972cf6bf  COMPLETION-STOP.json
+4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226  STOP.json
+   29937 SHA256SUMS
+   29939 SHA256SUMS.completion
+   59876 total
+audits 217 campaigns 252 scratch 217
+files newer than 21:55:
+2026-12-10 22:57 ./COMPLETION-STOP.json
+2026-12-10 22:58 ./SHA256SUMS.completion
+manifest_rc=0
+
+## corrected checkout: sigma table (read-only)
+{"digits_mlp": 0.006613322803772441, "openml_breast_w": 0.006242116126275927, "openml_climate": 0.005471612522515804, "openml_credit_approval": 0.014616679475904568, "openml_ionosphere": 0.042374963971105996, "openml_sonar": 0.046392368714306215, "tabular_mlp": 0.0035613789827285583}
+
+## corrected checkout: note/pin pre-lease check (read-only)
+{"launcher_sha256": "c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4", "note_ok": true, "note_sha256": "9a5773d17f9922747dfbe98cb97337d996e1309b23cd9a3eb504d02f85d48eea", "paper_commit": "403bbe03f4e19354767ff46a499656e4ae5bc1d3", "workers": "8"}
+
+## corrected checkout: check-completion refusal
+STOP: the completion target already carries COMPLETION-STOP.json
+
+## remote state: tmux, condor, processes
+no server running on /tmp/tmux-12100/default
+--- condor_q
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+--- hpo procs
+
+## GPU snapshot (deepthought, TASL-7, Ada)
+deepthought
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB
+TASL-7
+0, NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB
+ucrtasl
+0, NVIDIA RTX 6000 Ada Generation, 25295 MiB, 49140 MiB
+1, NVIDIA RTX 6000 Ada Generation, 31420 MiB, 49140 MiB
+2, NVIDIA RTX 6000 Ada Generation, 25923 MiB, 49140 MiB
+3, NVIDIA RTX 6000 Ada Generation, 26054 MiB, 49140 MiB
+4, NVIDIA RTX 6000 Ada Generation, 2713 MiB, 49140 MiB
+5, NVIDIA RTX 6000 Ada Generation, 4650 MiB, 49140 MiB
+6, NVIDIA RTX 6000 Ada Generation, 3025 MiB, 49140 MiB
+7, NVIDIA RTX 6000 Ada Generation, 5935 MiB, 49140 MiB
