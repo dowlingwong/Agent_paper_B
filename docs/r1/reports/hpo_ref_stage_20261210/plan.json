@@ -22,9 +22,12 @@
       "scipy": "1.17.1"
     }
   },
-  "code_commit": "d49b362600b93c1359a9ad092fb569a627afd650",
+  "code_commit": "e97890db73c04c33b69ede4de7da2dd7dde647ca",
   "code_dirty": false,
-  "created_utc": "2026-12-10T01:57:33+00:00",
+  "cpu_block": "0-23",
+  "cpu_block_size": 24,
+  "cpu_lock": "cpus-0-23.lock",
+  "created_utc": "2026-12-10T03:13:52+00:00",
   "data_cache": {
     "manifest_sha256": "1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21",
     "nodes": {
@@ -2336,7 +2339,7 @@
     6217,
     6218
   ],
-  "launcher_sha256": "5ee0920142e311984e621952ba725c950e3aaed106ec15e0f478aa8663b27ff2",
+  "launcher_sha256": "efb2a96641b8f376203325300db894f4588aab56bbdfbf3cd79596378c27c27d",
   "node_inputs": {
     "digits_mlp": {
       "data_cache_sha256": null,
@@ -2442,7 +2445,7 @@
     "tabular_mlp"
   ],
   "note_path": "docs/r1/authorizations/HPO_REF_STAGE_DRAFT_20261210.md",
-  "plan_sha256": "0a31b4857fcee87465ad49c092c9948a36d7c4e33fff5e2aa77078170ac0d59e",
+  "plan_sha256": "a40e4f1a71de7be66a6c02d44be48a3d7927b68d6c5202cd6a14c75dc609c3f9",
   "predeclaration": "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
   "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
   "proposal_cap": 80,
@@ -2487,6 +2490,33 @@
     "version": "2.4.0"
   },
   "stage": "HPO-REF",
-  "worker_python": "/home/dwong/anaconda3/bin/python3",
-  "workers": 16
+  "thread_env": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "worker": {
+    "base_prefix": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu",
+    "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
+    "python_version": "3.13.15",
+    "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
+    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
+    "worker_versions": {
+      "numpy": "2.4.4",
+      "pandas": "3.0.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.1"
+    }
+  },
+  "worker_pins": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1"
+  },
+  "worker_pins_sha256": "6e8e4165452dad03875fd1b388af8bd58e669f6cd1a322e2e33a32af1c77741f",
+  "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python",
+  "workers": 8
 }
