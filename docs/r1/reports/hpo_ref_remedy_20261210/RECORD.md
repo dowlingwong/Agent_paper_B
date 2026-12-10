@@ -138,13 +138,14 @@ relies on it.
 
 The receipt and plan bytes are committed under
 `docs/r1/reports/hpo_ref_remedy_20261210/captures/` with their own `SHA256SUMS`
-(3/3 verify). The preflight made no campaign, audit or manager call and took no CPU lease.
+(4/4 verify, including the suite comparison). The preflight made no campaign, audit or manager call and took no CPU lease.
 
 ## Re-issued draft note
 
 `docs/r1/authorizations/HPO_REF_STAGE_REISSUE_DRAFT_20261210.md`, sha256
-`b43eb9c7…` (before the field fill; the committed file is hashed in the report). It is a
-copy of the signed 10 Dec note with only the remedy-A changes:
+`387960d24f6c9bb998b5ddff5e91994e924422cb8aa09ad546d28d8c22ed9167` at the committed
+tip (the key block was filled from the stage-20261210g preflight after the preflight
+checkout). It is a copy of the signed 10 Dec note with only the remedy-A changes:
 
 | Field | Value |
 |---|---|
@@ -161,8 +162,10 @@ It adds a "Re-issue after the compute 179 STOP (remedy A)" section: all 252 camp
 stopped with `KeyError: 'openml_climate'`, no audit/table/contrast exists, the stopped scene
 is preserved and verified 11,757/11,757, and this re-issue is a full fresh re-run (no resume).
 It also fixes the signed note's stale opening prose (which said "draft" and "authorizes
-nothing" beside `approved: true`). The first attempt's 3.2185 CPU-h stays charged and
-reported; the fresh re-run is projected at ≈ 9.0–13.7 CPU-h total, bounded at ≈ 37.5 h.
+nothing" beside `approved: true`), and the production-launch paragraph now says the
+signed copy must have `approved: true` and `signed_by: author` (the draft key block itself stays
+`false`/`<pending>`). The first attempt's 3.2185 CPU-h stays charged and reported; the fresh
+re-run is projected at ≈ 9.0–13.7 CPU-h total, bounded at ≈ 37.5 h.
 
 ## Tests and checks
 
@@ -170,9 +173,25 @@ reported; the fresh re-run is projected at ≈ 9.0–13.7 CPU-h total, bounded a
 |---|---|
 | `pytest r1/tests/test_d3_hpo_stage.py` | **22 passed** |
 | `pytest r1/tests/test_d3_hpo_ref.py test_d3_hpo_runner.py test_d3_analysis.py test_d3_outcome_table.py` | **127 passed, 2 skipped, 18 subtests passed** |
-| Full `r1/tests`, base `f09d73f1` vs code tip `c05525e4` | see `captures/suite-comparison.txt` (same interpreter/env; sorted FAILED/ERROR IDs compared) |
+| Full `r1/tests`, base `f09d73f1` vs code tip (code identical to `59bcae484`) | **same 136 FAILED/ERROR IDs, zero new**; base 5446 passed / 133 failed / 3 errors, tip 5450 passed / 133 failed / 3 errors (the 4 new tests pass); `captures/suite-comparison.txt` |
 | `git diff --check`, docs-only after the code commit | clean |
 | Sealed inputs | no test/evaluation/T1 label or sealed path read; no campaign or audit run |
+
+## Required hashes
+
+| Item | SHA-256 |
+|---|---|
+| Deliverable code commit (`r1/c3/d3/hpo_stage.py` last changed) | `59bcae484a415bcbcecfcc25556fd70aa99f9796` |
+| `r1/c3/d3/hpo_stage.py` | `b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb` |
+| `r1/tests/test_d3_hpo_stage.py` | `de25b3212dfa5e360be8356d89011f4fb63d8ca5f8636e681060c0b071412de9` |
+| Re-issued draft note | `387960d24f6c9bb998b5ddff5e91994e924422cb8aa09ad546d28d8c22ed9167` |
+| `captures/preflight.json` | `f3bc87c1f2276b3d4ece6bb4487e13b63f2e07f79266b3e6eba38fd609474738` |
+| `captures/plan.json` | `f78d6ffb28848cf76e087c55bddb94becf41b014b70dfa40be5e39978612acec` |
+| Canonical `plan_sha256` | `7d831adc567c1ecbe2e2b8d0b24ab3f084c567516174404e757d45df9f76c51e` |
+| D28 noise summary | `3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310` |
+| Frozen G2 constants file | `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93` |
+| Frozen rev-7 analysis script (unchanged) | `e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb` |
+| `captures/suite-comparison.txt` | `7c9535dff4e08d78299c65d509f3243858c9084752c52414dbbdd56d135448b4` |
 
 ## Review
 

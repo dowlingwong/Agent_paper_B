@@ -222,8 +222,8 @@ AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
   --jobs 8
 ```
 
-The launcher refuses unless the published note passed with `--note` has `approved: false` and
-`signed_by: <pending>`, its `paper_commit` is the launch commit's ancestor with only `docs/` or `r1/tests/`
+The launcher refuses unless the published note passed with `--note` has `approved: true` and
+`signed_by: author`, its `paper_commit` is the launch commit's ancestor with only `docs/` or `r1/tests/`
 changes since, its `plan_sha256`, `launcher_sha256`, frozen pre-declaration and analysis hashes and
 `preflight_receipt_sha256` match, the campaign worker re-probes against `WORKER_PINS` (the note's
 `worker_pins_sha256` is checked at preflight), the e1 audit worker re-probes to the preflighted audit
