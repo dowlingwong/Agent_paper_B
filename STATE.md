@@ -1032,3 +1032,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **21:30:** HPO-REF re-run LIVE (compute 183): started 13:24:08Z under hpo_ref_20261210b.md, stage-20261210g; campaign phase complete 252/252, 5,040/5,040 worker successes, 3.15 worker-CPU-h; audit phase started, the sigma fix passed its first production audit call; no STOP. C1 B1 fix in checkout (3c5d3597; c1_rates.py b74551a4), worker review R9 pending full suite → coordinator review after. A4 dry-run refreshed (ab439328). step-5 562.32 CNY.
 
 **22:30:** C1 B1 fix (checkout 3c5d3597, c1_rates.py b74551a4; worker review accepted cfb71f6c) → coordinator re-review routed; Compute told to hold the run (it was preparing). A4 code final (ab439328; Local: full suite zero new failures) → coordinator Claude review routed (items 3–7, S3 sequencing). HPO-REF re-run auditing. step-5 610.49 CNY.
+
+**23:00:** C1 re-review ACCEPTED WITH CONDITIONS (c969939d @ 3c5d3597; c1_rates.py b74551a4). Per A§7.4(3) chain check runs before signing → Compute cleared to run it once (data-root refresh first; exact command on the card); CONFIRM row to the author afterwards with the receipt.
