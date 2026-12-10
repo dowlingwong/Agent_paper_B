@@ -22,10 +22,10 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def g5_tail_row(p):
+def g5_tail_row(p, commit=None):
     digest = sha(p.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_bytes())
     return (f"Use the reviewed G.5 tail-law amendment `{R.G5_TAILS_AMENDMENT_PATH}` "
-            f"sha256 `{digest}` with implementation commit `{p.code}`.")
+            f"sha256 `{digest}` with implementation commit `{commit or p.code}`.")
 
 
 def write_json(path, obj):
@@ -135,11 +135,17 @@ def _amendment(p):
 
 def _supersession(p, amendment, original_release=None):
     path = "docs/r1/authorizations/G5_SUPERSESSION_SYNTHETIC.md"
+    original_code = p.code
     if original_release is not None:
+        current_release = p.root.joinpath(R.RELEASE_PATH).read_bytes()
+        old_release = f"# synthetic old release.py pin {original_release}\n".encode()
+        p.write(R.RELEASE_PATH, old_release.decode())
         text = p.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_text()
-        text = re.sub(r"^release_sha256: .+$", f"release_sha256: {original_release}", text, flags=re.M)
+        text = re.sub(r"^release_sha256: .+$", f"release_sha256: {sha(old_release)}", text, flags=re.M)
         p.write(R.G5_TAILS_AMENDMENT_PATH, text)
-        p.code = p.commit("synthetic original release.py pin")
+        original_code = p.commit("synthetic original release.py pin")
+        p.write(R.RELEASE_PATH, current_release.decode())
+        p.code = p.commit("synthetic replacement release.py")
     pin_paths = dict(R.G5_TAILS_CODE_PINS)
     pin_paths.update(a4_supplementary_sha256=AF.A4_FREEZE_PATH,
                      release_prerequisites_sha256=AF.RELEASE_PREREQUISITES_PATH)
@@ -152,14 +158,16 @@ def _supersession(p, amendment, original_release=None):
             "".join(f"{key}: {value}\n" for key, value in fields.items()) + "```\n")
     digest = sha(p.root.joinpath(path).read_bytes())
     p.commit("synthetic signed G.5 code-pin supersession")
-    p.plan([(R.G5_TAILS_AMENDMENT_ROW, g5_tail_row(p)),
+    p.plan([(R.G5_TAILS_AMENDMENT_ROW, g5_tail_row(p, original_code)),
             (AF.STAGED_ROW, "synthetic staged freeze"),
             (AF.AMENDMENT_ROW, AF.amendment_row_text(amendment[0], amendment[1])),
             (AF.SUPERSESSION_ROW, AF.supersession_row_text(path, digest, p.code))])
     return path, digest
 
 
-def test_supersession_resolves_a_changed_release_pin(paper):
+def test_supersession_resolves_a_changed_release_pin(paper, monkeypatch):
+    paper.write(AF.PRIMARY_RECORD_PATH, "# synthetic confirmed primary record\n")
+    monkeypatch.setattr(AF, "PRIMARY_RECORD_SHA256", sha(paper.root.joinpath(AF.PRIMARY_RECORD_PATH).read_bytes()))
     amendment = _amendment(paper)
     supersession = _supersession(paper, amendment, original_release="0" * 64)
     result = R.prereg_frozen(paper.root)
