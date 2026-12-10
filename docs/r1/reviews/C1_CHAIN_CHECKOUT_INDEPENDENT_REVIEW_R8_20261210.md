@@ -52,4 +52,37 @@ No blocking or minor code finding remains in the reviewed delta. The C1 checkout
 
 The running full-suite job `bash-f86e7f8849ce4e71` was not polled or duplicated. No pytest or other suite was run during this review. Units 3 and 4 remain absent and unchanged; their binding-or-omission disposition remains a separate A§12 item 22 procedure.
 
-FINAL VERDICT: PENDING FULL SUITE
+R8 INITIAL VERDICT: PENDING FULL SUITE
+
+## Final addendum — full-suite deltas reviewed and conditions accepted (10 December 2026)
+
+The matched full suite has completed. The updated coordinator card's C1 condition explicitly requires the pinned historical builder checkout, focused C1 tests and the builder check; it does not require this special run checkout to have zero new full-suite IDs. The full-suite deltas were independently checked and are the expected consequence of the required byte-identical `a9d8ff5e` `dataset.py`.
+
+### Verified full-suite evidence
+
+- Base log: `/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/p0-suite-20261210-r2/base-full.log`, sha256 `b3b4e5b542b5855db573d66f632870f1e2125df8053f9e71e50708ec1ce79937`: **134 failed, 3807 passed, 196 skipped, 2 warnings, 185 errors in 476.78s**.
+- Chain-checkout log: `/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/c1-chain-suite-20261210-r2/tip-full.log`, sha256 `df9ec21aaca005298f8506ea1487f2a13f1b3a460c2f24528119a9fecb9c3bed`: **142 failed, 3864 passed, 192 skipped, 2 warnings, 187 errors in 496.91s**.
+- Comparison artifact: `/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/c1-chain-suite-20261210-r2/comparison.txt`, sha256 `dbf9ac9e57bb242520bd13909f6903320b70422dc602fca3ecc6f47e9906976c`.
+- Independent parsing found **319 unique base failure/error IDs and 329 unique tip IDs: 10 new, 0 missing**. The comparison artifact's ten listed new IDs exactly match the independent set.
+- Neither `r1/tests/test_c3_c1_rates.py` nor `r1/tests/test_c1_chain_check_run.py` has a failure or error ID. The final focused evidence remains **77/77**, exceeding the card's 73/73 C1 requirement, and the builder condition remains PASS by the byte-identity proof above.
+
+### The ten expected new IDs
+
+All ten are post-`a9d8ff5e` dataset-dependent tests, and all fail for reasons directly caused by the coordinator-required historical `dataset.py` bytes:
+
+| Count | Kind | Dataset-dependent reason |
+|---|---|---|
+| 3 | FAILED | `test_c3_evidence_guards.py` P4 cases call `evidence_classification(..., p4_plan_additions=...)`, a parameter absent from the pinned historical module |
+| 5 | 3 FAILED + 2 ERROR | P4/Track-P consumers require `P4_SOURCE_LABEL_BLOCK`, absent from the pinned historical module; the two Track-P module collection errors are included here |
+| 1 | FAILED | `test_trackp_p4_predict_only.py::test_table_bytes_and_fields_are_checked` requires `decode_g5_proposal`, absent from the pinned historical module |
+| 1 | FAILED | `test_trackp_p4_predict_only.py::test_inference_modules_match_phase2_caller` detects the intentionally different `r1/c3/dataset.py` bytes |
+
+This is **8 new failures plus 2 new collection errors**, with no missing baseline failure/error ID and no C1 or wrapper regression. These are documented expected deltas of the special chain-check checkout, not a claim of zero-new full-suite IDs and not approval to merge the historical dataset module into `main`.
+
+### Disposition
+
+The C1 chain-checkout conditions at `95a1eb173c02ecabad37138526502eb8b26fe691` are accepted: the pinned builder checkout, wrapper preflight, hash-only run record, focused tests and builder condition are satisfied, and the full-suite differences are fully accounted for by the explicit historical-builder requirement. No blocker remains for the scoped chain-check checkout conditions. Compute's real chain-check run, the author CONFIRM binding and the unit 3/4 binding-or-omission disposition remain separate procedural steps.
+
+No test suite was run and no real chain check, label/evaluation read, SSH operation or credential access was performed during this addendum review.
+
+FINAL VERDICT: ACCEPTED
