@@ -112,3 +112,23 @@ in the exact freeze/simulation package before any sample-size authorization; no 
 authorized by this review.
 
 FINAL VERDICT: ACCEPTED WITH MINORS
+
+## Final minor-only recheck — `40eb133df756cc69287c1c3cf7736cbe458bff2e`
+
+The final candidate was merged into the review worktree at
+`f6e3642ecb54b762a87069cc83333d9ddcf709dc`; the candidate file is byte-identical to the exact
+tip above. All three R5 minors are closed:
+
+- The Bonferroni family now contains 348 intervals: 324 all-cell metric intervals plus 24
+  prespecified full-validation comparisons, with the matching critical value.
+- Full validation explicitly uses the same 2,000 experiment seeds and root rosters for normal,
+  reduced, and full estimators in each cell.
+- Paired binary differences, discordance reporting, sparse/zero-variance bootstrap fallback,
+  zero-effect coverage, and the one-sided size indicator are now defined.
+
+No new blocking, major, or minor issue was found. The fallback percentile interval is governed by
+the same 348-interval family-wise rule. All 17 source hashes/commits and 14 links still verify,
+`git diff --check` passes, and no tests, collection, host access, push, or test/evaluation read was
+performed. This addendum supersedes the R5 minor verdict for the final tip.
+
+FINAL VERDICT: ACCEPTED
