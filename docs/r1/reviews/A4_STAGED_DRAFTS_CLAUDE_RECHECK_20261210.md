@@ -191,3 +191,71 @@ implementation tip.
 - The amendment is **signable once D1 is filled and the two wording edits in (4)(b) are made**.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ 681783256083360f1bc29710bbb4affb41becd9a
+
+---
+
+# Addendum: author decisions filled in, @ `28adcf515eabb74ede48a872953d5f507d19d746`
+
+**Target.** Branch `writer-20261210-04-a4-author-decisions` @ `28adcf51`, which adds `d75b69fb` and `28adcf51` on top
+of `68178325`.
+
+**Authority.** The author decisions are PLAN §10 "10 December 2026 (a)", R1-A4-DECISIONS, on main @ `f09d73f1`. I
+read the quoted text in full.
+
+## 1. Amendment: pass
+
+The diff from `68178325` to `28adcf51` changes three lines of the amendment, and nothing else:
+
+- **§1.2.** "including the pending calibration target" now reads "including the calibration target".
+- **§1.3, D1.** It reads: "**Release definition.** “Test or evaluation release” means the first published
+  R1-S2-LABELS-TEST-RELEASE or R1-T1-LABELS-TEST-RELEASE row (`release.ROWS`). D.3a/D.3b closed-loop releases fall
+  outside this definition." It cites R1-A4-DECISIONS at `f09d73f1`. This is exactly R1-A4-DECISIONS (5).
+- **§2.** "a [signed amendment](…)" now reads "a separately signed code-pin supersession amendment (draft:
+  `docs/r1/proposals/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_DRAFT_20261210.md`)".
+
+No `<author decision>`, pending or recommended slot remains. The only placeholders left are `<path>` and `<hash>` in
+the proposed PLAN row, which are filled at publication, and `<finite … score>` in the §2 field schema, which is
+schema notation.
+
+## 2. Authorization: pass
+
+Each decision slot matches R1-A4-DECISIONS:
+
+| Slot | Authorization text | R1-A4-DECISIONS |
+|---|---|---|
+| D2 | `p_no_effect` → `soft[0]`, unit weight; `p_positive` → `(soft[7:12].sum() + 0.5·soft[6]) / (1 − soft[0])`, weight `1 − soft[0]`; rows with `1 − soft[0] < 1e-12` skip the division and take zero weight | (1), including the skip rule for near-zero-weight rows |
+| D3 | STOP when fallbacks exceed 1 % of the prediction pass's model calls, replay calls excluded; attempt 2 only after a recorded infrastructure STOP of attempt 1; no third attempt | (3): at most two attempts |
+| D4 | "8 held device-hours"; `reporting_threshold_held_device_hours: 8` | (2): 8 cumulative held device-hours. The note field accumulates by construction |
+| D5 | Empty RTX 6000 Ada preferred; a shared one only with free memory ≥ max(34 GiB, preflight peak + 4 GiB) at admission; floor bound in the note | (4) |
+
+The remaining blanks are the ones expected:
+
+- the 6,658-ID roster digest, to be derived and bound in the manifest;
+- the preflight-derived cap ("proposed 256");
+- the note fields `run_id`, `code_commit`, `code_review_commit`, `inputs_manifest_sha256` and
+  `a4_amendment_sha256`, plus the signer.
+
+These all belong to items 3–11 or to signing. `d75b69fb` also applies S1–S3 to the supersession draft, which is
+outside this check: the full exact key block, the A4 module and prerequisite-checker pins, and the train/dev
+sequencing clause.
+
+## 3. What to sign
+
+**Accepted amendment bytes.** `docs/r1/proposals/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md` @
+`28adcf51`, sha256 **`13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b`**.
+
+**Publication.** Follow the post-freeze precedent:
+
+- publish to `docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md`;
+- change only the "**Unsigned.**" header line to a signed header that names this draft digest and the commit;
+- compute the published file's SHA-256;
+- write it into the R1-A4-SUPPLEMENTARY-FREEZE row exactly as proposed in §3.
+
+**Author's signature line (Chinese):**
+
+> 签 R1-A4-SUPPLEMENTARY-FREEZE：按审阅批准 A4 分阶段冻结修正案（草案 docs/r1/proposals/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md，sha256 13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b，writer 28adcf51），发布时只改签署头 + 推 main
+
+This signature authorizes neither the A4 run nor the code-pin supersession nor any release. Each needs its own
+signed row.
+
+FINAL VERDICT: ACCEPTED @ 28adcf515eabb74ede48a872953d5f507d19d746
