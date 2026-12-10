@@ -945,3 +945,22 @@ Holder confirmed. Workers restarted by the author (~03:00): Compute, Local, Writ
 **03:50:** Step5 score record ACCEPTED WITH CONDITIONS (18ce34dc): attempt b is the single scoring, §5 holds; S1 wording fix for attempt a (it loaded roster target files before the D8 stop; no Sweep 2 labels, nothing computed) carded. Readout relayed to the author. Then merge Step5 bundle (C1 amendment) to main.
 
 **04:30:** Step5 record MERGED to main 21f7051a (docs only; PLAN untouched; D8 OK). Step5 + D.3b cards closed. Local step-5 spend today 18.71 CNY (98 steps). Next: author's call on what follows D.3b (Paper C, D.3c, HPO-REF, Gemma attempt 3 per the 8 Dec order); A4 amendment before any test release.
+
+
+## 10 Dec 2026 — work order updated (author-approved runbook §2; main 76533ec8)
+Author approved the 10 Dec runbook §2; the three doc changes (canon/PAPER_B_PLAN.md, canon/PAPER_C_PLAN.md, next-phase runbook) were
+verified (bases = main; cited facts checked) and committed separately (branch coord-20261210-work-order) and merged to main 76533ec8.
+D.3b and Step5 analyses are closed.
+| Track | Owner | Card | Next milestone |
+|---|---|---|---|
+| P0 A4 + offline gate | Local → Coordinator/Author → Compute | local/20261210-01 | A4 amendment + authorization drafts, A4-only freeze checker, two-record release binding + prerequisite checker → review |
+| P0 C1 control errors | Local → Coordinator/Author → Compute | local/20261210-02 | unit 5 c1_rates.py + chain-check mode → review → CONFIRM row → chain check committed |
+| P0 manuscript D.3b + E-SYN | Writer | writer/20261210-01 | both variants filled; LADDER row; two E-SYN panels after the theorem; builds |
+| P1 theory diagnostics | Writer (Design role) → Local | writer/20261210-02 | inventory of five checks; two prioritized analyses specified |
+| P1 HPO-REF prep | Compute | compute/20261210-01 | inert preflight + stage note |
+| P1 D.3c smoke | Compute (+Local) | compute/20261210-02 | prerequisites check, engineering smoke |
+| Parallel Paper C Q2 design | Local (Design role) | local/20261210-03 | design for review; collection waits for B milestones on both tracks |
+| Deferred | — | — | Gemma attempt 3 after HPO-REF prep and the D.3c smoke |
+Known author signatures ahead (coordinator brings each as one line): A4 amendment + authorization; A4 supplementary-freeze confirm (or
+omission); CONFIRM row(s) for units 3–5 (unit 5 at least); signed test/evaluation release; HPO-REF and D.3c stage approvals.
+No separate Design worker session exists; Design tasks are on Local (Q2) and Writer (diagnostics inventory).
