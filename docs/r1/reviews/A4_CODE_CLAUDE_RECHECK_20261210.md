@@ -113,3 +113,80 @@ FINAL VERDICT: ACCEPTED WITH MINORS @ c33271d9aa2427ee7c9da63a1f93387adae398bd
 Release branch: ACCEPTED WITH MINORS @ e2575bb277600efef8889fb06495bf4962a3f6d2 — accepted only as the staged clean
 superset. It is not accepted for merge until a full tier-E review of its reworked reader lock and prerequisite
 checker at the supersession implementation tip.
+
+---
+
+# Addendum: n1 and n2 on the runner, @ `0c945b3a2d73e02381900cda3b90648885104472`
+
+**Scope.** The delta `c33271d9a..0c945b3a2` contains two commits, `ff4bdf7e` and `0c945b3a`. It changes only:
+
+- `r1/c3/a4_run.py` (+173, the `measure` step);
+- `r1/tests/test_c3_a4_run.py` (+55);
+- one paragraph of the authorization draft;
+- the dry-run record.
+
+## (2) Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file is byte-identical to main `6a0936e6`.
+- The tip merges cleanly into main.
+- `a4_run` is imported only by its own test. `a4_contract.py` mentions it only in text.
+
+## (1) The `measure` step: pass
+
+`a4_run measure --runtime --lease --endpoint --server-pid` produces the measurement receipt in four steps:
+
+1. It starts a sampler thread that polls the all-card `nvidia-smi --query-compute-apps` every 50 ms and keeps the
+   maximum `used_memory` for the server PID **on the leased UUID**. It STOPs on malformed samples and STOPs if no
+   sample was ever observed.
+2. It waits for `/health` to report `ok`. The sampler is already running, so it covers model load.
+3. It checks the server's identity before sending any prompt:
+   - `CUDA_VISIBLE_DEVICES` (the runner's and the server's `/proc/<pid>/environ`) equals the leased UUID;
+   - the endpoint port equals the signed `--port`;
+   - the server executable, GGUF and template digests equal the pins;
+   - the full argv is exact;
+   - the card is an RTX 6000 Ada;
+   - `/props` reports `n_ctx` 32768 and `total_slots` 1, and the model path and digest match;
+   - all-card isolation holds: the PID appears once, on the leased UUID;
+   - the loopback listener PID equals the server PID.
+4. It sends three fixed **synthetic** prompts, with no proposal, feature or label, using the signed request
+   (`cache_prompt: false`, temperature 0, seed 0, the signed `max_tokens` cap). It then emits
+   `r1_c3_a4_preflight_measurement/v1` with `gpu_uuid`, `peak_mib`, `admission_min_free_mib` =
+   `max(34 GiB, ceil(peak + 4 GiB))`, the three digests and `checked_utc`, and validates the receipt with the shared
+   `validate_measurement`.
+
+The step is values-free. The binding to the rest of the run was already in place at `c33271d9a` and is unchanged:
+
+- the lease's `preflight_measurement` pin;
+- the signed note's `preflight_measurement_path`/`_sha256` and `admission_min_free_mib` (at least the measured
+  floor);
+- `admit`, which re-validates the receipt and requires `--preflight-peak-mib` to equal it.
+
+The draft and the dry-run record now give the order: start the measurement server, run `measure`, bind the result
+in the note, stop that server, then `admit` before the prediction server loads.
+
+## (3) Tests and whether a full-suite re-run is needed
+
+- **My run at `0c945b3a2`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **81 passed, 7 skipped** (the skips
+  are release-branch tests). New tests: `test_measure_tracks_load_and_fixed_capped_prompts` and
+  `test_authorization_runtime_and_measured_peak_mismatches_refuse_before_attempt`.
+- **Local's report** (`coord/local` @ `23b3593a`, `reports/20261210-01-a4-runner-release-final.md`). It gives a
+  matched full suite at `c33271d9`: 0 new failures, 0 missing. It also gives one at `0c945b3a2`: **134 failed, 3888
+  passed, 203 skipped, 185 errors; 319 IDs, 0 new, 0 missing** against base `13697601`.
+- **No further full-suite run is needed.** The delta touches only `a4_run.py` and its test, nothing else imports
+  `a4_run`, and Local has already reported the full suite at this exact tip.
+
+## Remaining minors (non-blocking)
+
+- The `/health` wait loop retries with no pause. It would spin if the server never comes up. Add a short sleep.
+  There is deliberately no timeout, per R1-NO-TIMEOUT.
+- The synthetic prompts are short. llama.cpp allocates the K/V cache and compute buffers at load for `-c 32768`,
+  so the peak is dominated by load and the 4 GiB margin covers prompt-length effects. One synthetic prompt near the
+  real A4 prompt length (about 800 tokens) would make that explicit.
+- The `measure` help text says "RSS" but the step measures GPU `used_memory`.
+- The dead `ps`/`rss_kib` fixture branch was disclosed by the worker review.
+
+**Conclusion.** n1 and n2 are closed. The runner may be merged to main, and Compute may run the values-free Ada
+preflight (`measure`, then `admit`, then `preflight`) at the merged commit.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ 0c945b3a2d73e02381900cda3b90648885104472
