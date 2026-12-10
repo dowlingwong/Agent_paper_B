@@ -25,9 +25,10 @@ preserved.
 - Static checks at `ab4393286`: AST/pyflakes and `git diff --check` clean; authorization draft/checker key set
   **23/23**; `check_amendment` accepts signed amendment SHA-256
   `139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9`. Final focused suite at
-  `ab4393286`: **137 passed in 206.95 s** under a fresh `TMPDIR`, no cacheprovider and LightGBM absent. The matched
-  full suite is running as job `bash-5cb128f5ee174ad3`. The historical **102-pass** run remains labelled as
-  `1060dc253` evidence only.
+  `ab4393286`: **137 passed in 206.95 s** under a fresh `TMPDIR`, no cacheprovider and LightGBM absent. Final full
+  suite: base **134 failed, 3807 passed, 196 skipped, 185 errors**; tip **133 failed, 3888 passed, 196 skipped,
+  185 errors**; **0 new IDs**, with one known baseline failure absent. The historical **102-pass** run remains
+  labelled as `1060dc253` evidence only.
 - Matched full `r1/tests` job `bash-143eab21331c4cfc` completed base `f09d73f19`, C1 `d23cbb2a1` and A4 `439d17d7a`
   serially. Base: **134 failed, 3807 passed, 196 skipped, 185 errors**. Old A4 tip: **134 failed, 3852 passed,
   196 skipped, 185 errors**, with **1 new failure** (`test_end_to_end_artifacts_pass_assemble_and_check_record`, the
@@ -49,7 +50,8 @@ preserved.
   PRE-SELECT/transitive evidence; and missing chain-row ordering.
 - The fix branch addresses R2-B1–B8 and R2-M1/M3/M4 with regressions. **R2-M2 remains open:** the production
   train/dev dry-run has not run; the record contains proposed Compute handoff text, not a coordinator scope amendment.
-- No acceptance is claimed. The fixed tip requires focused/full-suite evidence and a fresh exact-tip tier-E review.
+- Focused/full-suite evidence is complete. Fresh exact-tip R3 review at `ab4393286` is pending; no acceptance is
+  claimed yet.
 
 ## Required hashes
 
@@ -63,21 +65,24 @@ preserved.
 | `r1/c3/release_prerequisites.py` | `769f6cfbf20cde70edb21dd09aeba6136f380b94b827e41f607a1a91f72da6a9` |
 | Synthetic dry-run record | `0cfeb6a463aaaa9bac0533e19b47f1cf44a622a79353d7cb3d638dfa6a80e830` |
 | Final focused-suite log | `545ad917da0070cfc3203b25c1ad35900f67adef56bfa5ffd94c829d154843c2` |
+| Final full-suite log | `e66a19e67e684cc40df397f4882568ff5259136aa50ae553dac4dd3440067972` |
+| Final failure-ID comparison | `b88a50cfc7390703600483ddf70bcde56bfa27166873f5a7385363366836ac63` |
 | Old-tip full-suite log | `595729c49ae1e287ddb5ee0144572eb3962b3eb41ff27adc4e6b776189b99006` |
 | Failure-ID comparison | `dc05173ceb1889e5533ec181c69941b6625b98a3585eab4b6af03a85858b18ba` |
 
 ## Jobs and next
 
-- **Local jobs:** A4 final full-suite job `bash-5cb128f5ee174ad3` is running. No evidence-run job is registered.
+- **Local jobs:** A4 final full-suite job `bash-5cb128f5ee174ad3` is complete. Diagnostics final full-suite job
+  `bash-0dd48a3b3ab34e21` is running; no evidence-run job is registered.
 - **Running elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped
   after 252/252 campaigns and before any audit; do not relaunch it. Remedy A is live as
   `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
   `stage-20261210g`; 252/252 campaigns and 5,040/5,040 worker successes are complete and audits are running with no
   STOP. Paper A HTCondor work was not touched.
-- **Next:** run A4 focused and matched full suites at `ab4393286`, obtain fresh exact-tip tier-E review, and keep the
-  production train/dev dry-run explicitly assigned to Compute with acceptance criteria or deliver it before the task
-  is called complete. After coordinator publication, Compute owns the bound Ada dry-run and later supplementary
-  freeze under the signed amendment/authorization.
+- **Next:** obtain fresh exact-tip R3 tier-E review at `ab4393286`, and keep the production train/dev dry-run
+  explicitly assigned to Compute with acceptance criteria or deliver it before the task is called complete. After
+  coordinator publication, Compute owns the bound Ada dry-run and later supplementary freeze under the signed
+  amendment/authorization.
 
 **Decided alone:** resumed and pushed the existing task branch, preserved prior review evidence, and discarded the
 invalid collection-aborted suite attempt. Publication to `main` remains with the coordinator.
