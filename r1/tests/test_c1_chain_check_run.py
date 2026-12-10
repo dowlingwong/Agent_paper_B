@@ -26,6 +26,8 @@ def _binding(tmp_path: Path) -> SimpleNamespace:
 
 def _patch_hashes(monkeypatch, binding):
     pins = {
+        Path(c1_rates.__file__): "d" * 64,
+        Path(run.__file__): "e" * 64,
         binding.sources["sweep1"]["table_dir"] / "proposals.jsonl": run.PROPOSAL_PINS["sweep1"],
         binding.sources["sweep2"]["table_dir"] / "proposals.jsonl": run.PROPOSAL_PINS["sweep2"],
         binding.receipts["sweep1"]["traindev"]["path"]: run.RECEIPT_PINS["sweep1"],

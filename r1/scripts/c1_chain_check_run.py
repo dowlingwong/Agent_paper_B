@@ -58,6 +58,8 @@ def verify_inputs(binding: Any) -> dict:
     return {
         "schema": "r1_c1_chain_check_run/v1",
         "binding_sha256": binding.sha256,
+        "c1_rates_sha256": _sha(Path(c1_rates.__file__)),
+        "runner_sha256": _sha(Path(__file__)),
         "proposal_tables": checked_tables,
         "traindev_receipts": checked_receipts,
         "label_values_read": False,
