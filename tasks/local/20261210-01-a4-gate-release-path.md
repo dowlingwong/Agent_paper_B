@@ -16,3 +16,13 @@ Deliver on task branches, each for independent review:
 **Prerequisite owners:** Local — items 1–4; Coordinator — reviews, bring the A4 amendment/authorization, the supplementary-freeze confirm
 and the signed test/evaluation release to the author; Author — those signatures; Compute — A4 inference/calibration run if needed, then
 the single preregistered gate read after release. Report blockers with the owner named; continue local/20261210-02 meanwhile.
+
+## Update 10 Dec (coordinator) — A4 drafts review NOT ACCEPTED (883aebbd); split
+Text fixes T1–T8 and the code-pin supersession draft moved to **Writer** (writer/20261210-04) so the track moves while Local is capped.
+Local keeps the code, per the review's items 3–6: (3) A4 batch runner (roster bound to the 6,658 IDs + table digests; sealed/unlisted
+refusals; release-state guard; server on leased UUID + all-card PID check; client with `cache_prompt: false`, thinking off, temperature 0,
+seed 0, cap, `finish_reason` recorded, effective-settings check; inert/fallback/truncation handling; per-call journal); (4) dev PRE-SELECT
+scorer, isotonic fit, prediction writer, completion receipt, runtime/inputs manifests, dev replay check; (5) supplementary record
+assembler + checker in a **new module** (arms_freeze.py untouched) with synthetic refusal fixtures; (6) release.py two-record + omission
+grammar, A4 binding/refusal in the secondary reader, synthetic tests for both routes + a late-attach attempt. Note B4: any release.py change
+trips `G5_TAILS_CODE_PINS` — the signed pin-supersession amendment must land with it. Full suite base vs tip; tier-E review per item.

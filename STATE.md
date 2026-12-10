@@ -990,3 +990,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **08:30:** HPO-REF stage unit merged to main (suite SAME-FAILURE-IDS; D8 OK); note draft on main still f8b9e89e (unsigned). Awaiting the author's stage approval; Local at step-5 cap.
 
 **09:30:** While Local is capped: routed Claude review of the existing 8 Dec A4 staged drafts (local-20261208-03-a4-staged-drafts @ 3d5822c6) — scope: fit to R1-A4-STAGED-FREEZE/R1-BX-D9, consistency with the A5 predict-only path, staleness, missing items + owners. Still awaiting the author: HPO-REF approval; Local cap choice.
+
+**10:00:** A4 drafts review NOT ACCEPTED (883aebbd): text fixes T1–T8 → Writer (writer/20261210-04, unblocks while Local capped); code items 3–6 stay on Local (card updated; B4: release.py change needs signed G.5 code-pin supersession); Compute item 10 host hash check now. Five A4 author decisions → AUTHOR.md with proposed reply.

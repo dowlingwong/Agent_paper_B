@@ -218,3 +218,16 @@ Options: A approve (recommended — prepared, CPU-only, does not compete with P0
 ## 10 Dec — Local step-5 daily cap reached (author choice)
 Local hit 170 CNY at ~04:20 CET; resumes after local midnight. Options: raise cap ("step-5 每日上限改为 300 元"), temporary Codex
 ("Local 暂时换回 gpt-6.2-sol"), or keep ("维持 170 元").
+
+## 10 Dec — A4 staged-freeze decisions (Level 2, author) — needed before the A4 amendment can be signed
+Review `review-20261210-a4-drafts-claude` @ 883aebbd: drafts structurally right (R1-A4-STAGED-FREEZE, R1-BX-D9); five author decisions open:
+1. `p_positive` isotonic target (B1): conditional on an effect — (soft[7:12].sum()+0.5·soft[6])/(1−soft[0]) weighted by 1−soft[0];
+   `p_no_effect` target = soft[0] (recommended; the unconditional target double-counts 1−p_no_effect).
+2. Reporting threshold: 8 held device-hours (recommended; run ≈ 3–6 device-h).
+3. Fallback limit / retry: STOP if fallbacks (parse failure, truncation, reasoning content) > 1 % of model calls; attempt 2 only after an
+   infrastructure STOP, no third (recommended).
+4. Card: same as D.3b (R1-D3B-SHARED-ADMISSION): empty RTX 6000 Ada preferred, else shared with free memory ≥ the preflight-measured need
+   plus margin (recommended).
+5. Confirm "first test or evaluation release" = the first R1-S2-LABELS-TEST-RELEASE or R1-T1-LABELS-TEST-RELEASE row; D.3 releases do not
+   count (recommended: confirm).
+**Proposed reply (NOT yet given by the author):** "A4 五项按建议：p_positive 用条件目标（除以 1−soft[0]、权重 1−soft[0]），p_no_effect=soft[0]；报告线 8 卡时；fallback 超过 1% 即 STOP、仅基础设施 STOP 后允许第二次尝试；用卡同 D.3b（优先空卡，否则空闲显存不低于预检需求加余量）；确认首个测试/评估发布指首个 R1-S2-LABELS-TEST-RELEASE 或 R1-T1-LABELS-TEST-RELEASE 行，D.3 不算"
