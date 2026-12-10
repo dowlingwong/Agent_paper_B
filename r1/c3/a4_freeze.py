@@ -1058,7 +1058,7 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
             not auth["retry_policy"] or auth["retry_policy"].startswith("<") or \
             not re.fullmatch(UTC, auth["signed_utc"]) or \
             not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["reporting_threshold_held_device_hours"]) or \
-            float(auth["reporting_threshold_held_device_hours"]) <= 0 or \
+            float(auth["reporting_threshold_held_device_hours"]) != 8 or \
             any(not re.fullmatch(HEX, auth[key]) for key in ("model_sha256", "server_sha256", "a1_constants_sha256")):
         raise A4FreezeError("A4 authorization is unsigned or malformed")
     amendment = amendment or check_amendment(root)
