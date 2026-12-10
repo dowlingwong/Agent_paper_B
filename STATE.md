@@ -1040,3 +1040,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **00:00:** C1 chain check PASS (compute 184; attempt-06 exit 0; exact; 576/576 campaigns; 10,011 proposals; 963 kept; no label/eval read; receipt SHA256SUMS verified by coordinator; code_sha256 b74551a4). Attempts 04–05 setup refusals before input read (no .git; missing AR_HARNESS_ROOT) disclosed; binding sweep-1 classification path /ceph→/work byte-identical (per B1 review). CONFIRM row → AUTHOR.md. Theory diagnostics: worker final acceptance (f98e75f3) → coordinator review next. step-5 659.57 CNY.
 
 **00:45:** AUTHOR asked about agent_paper_B-workers ('能不能删掉？未来能不能不要写这么多无用的僵尸文件'). Inventory: 393 worktrees (3 live, 381 clean+pushed, 9 keep: 7 dirty, 2 unpushed); 290 old (>24 h, not today's) safe ones = 70.2 GiB; Mac disk 100 % (7.4 GiB free). Asked the author to confirm removal of the 290. Standing hygiene rule tasks/HYGIENE_WORKTREES.md for all workers.
+
+**01:10:** HPO-REF audit 73/252 (compute 185). Local idle after its round → restarted onto the A4 B1–B5 fixes + split. Disk free 7.3 GiB; awaiting the author on the worktree cleanup and the C1 CONFIRM row.
