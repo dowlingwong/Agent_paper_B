@@ -26,6 +26,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -294,8 +295,16 @@ def _probe_worker_runtime(python: Path | str) -> dict[str, Any]:
     )
     env = dict(os.environ)
     env["PATH"] = str(python.parent) + os.pathsep + env.get("PATH", "")
+    # The audit runner starts the node command ``python3 ...`` and resolves it from
+    # this PATH (``r1.c3.audit.worker_runtime``).  Probe exactly that interpreter,
+    # not the possibly different ``python`` path the caller named, or the recorded
+    # identity would not match the one the audit observes.
+    command = shutil.which("python3", path=env["PATH"])
+    _require(command is not None, f"python3 is not available beside {python}")
+    _require(Path(command).parent == python.parent,
+             f"python3 resolves to {command}, not beside {python}")
     try:
-        raw = subprocess.check_output([str(python), "-B", "-c", code], env=env, text=True,
+        raw = subprocess.check_output([command, "-B", "-c", code], env=env, text=True,
                                       stderr=subprocess.STDOUT, timeout=60)
     except (OSError, subprocess.SubprocessError) as exc:
         raise StageStop(f"the audit interpreter probe failed: {exc}") from None

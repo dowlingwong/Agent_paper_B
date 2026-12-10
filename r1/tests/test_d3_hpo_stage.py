@@ -287,3 +287,30 @@ def test_note_requires_the_audit_and_worker_paths(tmp_path):
     path.write_text(text.replace(f"audit_python: {sys.executable}\n", ""), encoding="utf-8")
     with pytest.raises(hpo_stage.StageStop, match="lacks fields"):
         hpo_stage.read_note(path)
+
+
+def test_worker_probe_resolves_the_path_python3(monkeypatch, tmp_path):
+    """N1: the audit observes ``python3`` from PATH; the probe must record that identity."""
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    (bindir / "python").symlink_to(sys.executable)
+    (bindir / "python3").symlink_to(sys.executable)
+    seen = {}
+
+    def fake_output(command, **kwargs):
+        seen["command"] = list(command)
+        return json.dumps({
+            "worker_python": str(bindir / "python3"),
+            "worker_python_realpath": str(Path(sys.executable).resolve()),
+            "prefix": str(tmp_path / "venv"),
+            "base_prefix": str(tmp_path / "base"),
+            "version": "3.13.15",
+            "versions": {"scikit-learn": "1.8.0", "numpy": "2.4.4", "scipy": "1.17.1",
+                         "pandas": "3.0.3"},
+            "package_list_sha256": "d" * 64,
+        })
+
+    monkeypatch.setattr(hpo_stage.subprocess, "check_output", fake_output)
+    probe = hpo_stage._probe_worker_runtime(bindir / "python")
+    assert Path(seen["command"][0]) == bindir / "python3"
+    assert probe["worker_python"] == str(bindir / "python3")
