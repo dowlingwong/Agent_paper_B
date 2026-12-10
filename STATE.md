@@ -1000,3 +1000,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **12:30:** A4 drafts recheck ACCEPTED WITH MINORS (510f1a3a): amendment signable after D1 + 2 wording edits; D5 card floor made numeric (max(34 GiB, peak+4 GiB)); supersession draft needs S1–S3 (S3: release.py change merges only with/after signed supersession; train/dev readers stay on release.py 5b5f6d4f) → Writer edits carded; S3 added to Local card; AUTHOR.md reply updated.
 
 **13:00:** AUTHOR approved HPO-REF and decided A4 items → PLAN §10 10 Dec (a): R1-HPO-REF-STAGE (signed note hpo_ref_20261210.md b2c4fa1f, paper e97890db) + R1-A4-DECISIONS; main f09d73f1; D8 OK. Compute cleared to launch HPO-REF; Writer to fill A4 slots + 2 edits → recheck → amendment signature.
+
+**13:30:** HPO-REF production LAUNCHED once (compute 178; tmux hpo-ref-prod-20261210a, started 09:15:30Z; 24/252 ended at 09:20Z; cpus-0-23 lock; no STOP). A4 item 10 host check PASS (worker review accepted @ c52e5c60). Writer filled A4 slots (28adcf51) → final recheck routed before the amendment signature. Local step-5 220.76 CNY (750 steps).
