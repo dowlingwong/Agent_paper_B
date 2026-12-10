@@ -67,3 +67,6 @@ note); **n2** commit a matched full-suite comparison for the runner tip (zero ne
 digest for the sweep2 source). Report the new tip; the coordinator re-checks only those changes and merges the runner to main.
 The release branch (e2575bb2) is NOT for merge: it needs a full tier-E review at the code-pin supersession implementation tip (it reworks
 the partition-read lock: historical receipt checks, `prereg_frozen(expected_builder_sha256=…)` early return, `for_lock`).
+
+## A4 runner MERGED to main 9236d17c7 (coordinator suite SAME-FAILURE-IDS; release.py 5b5f6d4f unchanged)
+Compute (card below) does the values-free Ada work; Local supports. Release split e2575bb2 stays held for the supersession.
