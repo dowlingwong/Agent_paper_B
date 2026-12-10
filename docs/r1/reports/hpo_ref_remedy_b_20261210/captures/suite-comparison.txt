@@ -1,0 +1,33 @@
+# Full r1/tests suite: base vs remedy-B tip
+
+Base: origin/main 0b303864d3f941c1a26f35468e72bdd882141466
+Tip:  compute-20261210-hpo-remedy-b (reviewed code tip; hash in RECORD.md)
+Harness: /Users/wongdowling/Documents/agent_paper_B-workers/compute/.harness-9bb-clone @ 9bb416805175149eb87b71f28d77530572aa4bce (clean)
+Python: /Users/wongdowling/anaconda3/bin/python (3.11.5)
+Command (both):
+  AR_HARNESS_ROOT=<harness-clone> python -m pytest -q r1/tests --tb=no \
+    --ignore=r1/tests/test_trackp_p4_runner.py \
+    --ignore=r1/tests/test_trackp_sft_select_stop.py
+
+Why the two ignores: both modules import torch at collection; torch is absent from this local
+environment, so they fail collection identically on base and tip (ModuleNotFoundError: torch).
+They are Track P training tests, unrelated to this deliverable.
+
+Base summary: 145 failed, 5112 passed, 176 skipped, 2 warnings, 25 errors in 716.02s
+Tip summary:  145 failed, 5123 passed, 176 skipped, 2 warnings, 25 errors in 715.74s
+
+FAILED/ERROR IDs (normalised to file::test, reason stripped):
+  base: 170 unique IDs (suite-failures-base.txt)
+  tip:  170 unique IDs (suite-failures-tip.txt)
+  new in tip: 0
+  gone in tip: 0
+  identical set: yes
+
+The 11 additional passing tests are the new remedy-B tests plus the one-line NOTE_REQUIRED test
+change; no existing test ID changed state.
+
+Known base environment failure also present on both: 
+r1/tests/test_d3_hpo_runner.py::test_g6_default_runner_uses_the_bound_openml_cache
+(resolves python3 to a different path than the caller's sys.executable; unrelated).
+
+Conclusion: zero new failures against the base.

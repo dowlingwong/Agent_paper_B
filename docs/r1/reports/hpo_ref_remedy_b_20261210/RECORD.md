@@ -11,11 +11,11 @@ pending; this record is the remedy-B preparation the coordinator carded at
 | Item | Value |
 |---|---|
 | Task | `compute/20261210-01` — HPO-REF, remedy-B preparation |
-| Base | `origin/main` `136976010589d2005829c740a9dbfc9149bbd21e` |
-| Queue | `origin/coord/coordinator` `2f10f68507b98a37e1eb870173fe3b69cb7b3859` |
+| Base | `origin/main` `0b303864d3f941c1a26f35468e72bdd882141466` |
+| Queue | `origin/coord/coordinator` `3783ab9a723908fc7caa07eb24c5acb6aab366ea` |
 | Report parent | `origin/coord/compute` `2a9f76bf6eb6b6f6f031d8e1a312817a6eedbae3` (report 192) |
 | Deliverable branch | `compute-20261210-hpo-remedy-b` |
-| Code commit | `4acf13ba0620b023bb7eb47c3fcefd7c217ed727` |
+| Code commit | `2e27088b49ca1f1982219a292b554cf7b7284b6a` |
 
 ## Result
 
@@ -51,9 +51,14 @@ kept; moving it would change a signed pin. The bounded probe retry covers the tr
 ## Tests
 
 - Focused: `python -m pytest -q r1/tests/test_d3_hpo_stage.py r1/tests/test_d3_hpo_runner.py
-  r1/tests/test_d3_hpo_ref.py r1/tests/test_d3_hpo_completion.py` — **63 passed, 2 skipped**.
-- Full `r1/tests` base versus branch: see `captures/suite-comparison.txt` (to be completed after the
-  branch freeze). The comparison must show zero new failure IDs.
+  r1/tests/test_d3_hpo_ref.py r1/tests/test_d3_hpo_completion.py` — **63 passed, 2 skipped**, plus
+  the documented base environment failure
+  `test_g6_default_runner_uses_the_bound_openml_cache` (local `python3` resolves elsewhere; the full
+  suite comparison below shows the same ID failing on base and tip).
+- Full `r1/tests` base versus branch: `captures/suite-comparison.txt` — 145 failed, 5,112 passed,
+  176 skipped, 25 errors on base vs 145 failed, 5,123 passed, 176 skipped, 25 errors on tip; the same
+  170 failure/error IDs, **0 new**; the 11 extra passes are the new remedy-B tests and the one-line
+  `NOTE_REQUIRED` change. Two Track P modules are ignored on both sides (torch absent locally).
 - Real read-only scene check: `captures/check-completion-20261210.json`.
 - Probe latency: `captures/probe-latency-20261210.json`; interpreter/command metadata:
   `captures/probe-latency-metadata-20261210.json`.
@@ -61,10 +66,10 @@ kept; moving it would change a signed pin. The bounded probe retry covers the tr
 ## Note draft
 
 `docs/r1/authorizations/HPO_REF_STAGE_COMPLETION_DRAFT_20261210.md`, sha256
-`4cb5287b7f5de9c42fc56386a86995162ff0f7389bb803a799a68fc5ffdd57ca`. It is a draft: `approved:
+`263b4c2969fe03a3990282a76058009cf2b1b7a3aafd703dc9957666679b2b91`. It is a draft: `approved:
 false`, `signed_by: <pending>`, and one `<pending>` field (`paper_commit`) that the
 coordinator/author fills from the signing checklist at the exact review/merge commit; the
-`launcher_sha256` is concrete (`0739ecd1…`) and is re-hashed after any review edit. The sealed
+`launcher_sha256` is concrete (`117dd5fa…`) and is re-hashed after any review edit. The sealed
 plan, preflight, manifest and STOP hashes are concrete and must not change.
 
 ## Decisions made alone
