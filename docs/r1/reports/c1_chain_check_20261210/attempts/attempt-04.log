@@ -1,0 +1,4 @@
+fatal: not a git repository (or any parent up to mount point /work)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+C1 REFUSAL: sweep1: full source replay refused the table: sweep-1 compatibility builder commit ab79b4ce0e427d09e5d5b718e98882c8fbcb6e74 is not available
+return_code=1 finished_utc=2026-12-10T14:26:08Z

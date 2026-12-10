@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+    build_from_sweep(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     paper_root=pathlib.Path(sys.argv[4]), classification=pathlib.Path(sys.argv[5]))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/c1chain.QtiDR3/r1_sweep1_v2_builder_uiu6w4_v/tree/r1/c3/dataset.py", line 458, in build_from_sweep
+    specs = sweep_sources(index, Path(index_path), Path(root), source_names, decision)
+  File "/tmp/c1chain.QtiDR3/r1_sweep1_v2_builder_uiu6w4_v/tree/r1/c3/dataset.py", line 405, in sweep_sources
+    from r1.headroom.e1b_collect import node_noise
+  File "/tmp/c1chain.QtiDR3/r1_sweep1_v2_builder_uiu6w4_v/tree/r1/headroom/e1b_collect.py", line 43, in <module>
+    HARNESS = import_harness()
+  File "/tmp/c1chain.QtiDR3/r1_sweep1_v2_builder_uiu6w4_v/tree/r1/harness.py", line 25, in import_harness
+    raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+RuntimeError: harness src not found at /tmp/c1chain.QtiDR3/r1_sweep1_v2_builder_uiu6w4_v/autoresearch_harness/src; set AR_HARNESS_ROOT
+C1 REFUSAL: sweep1: full source replay refused the table: the sealed v2 builder replay failed
+return_code=1 finished_utc=2026-12-10T14:28:27Z

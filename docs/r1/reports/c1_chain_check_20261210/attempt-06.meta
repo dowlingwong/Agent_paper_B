@@ -1,0 +1,5 @@
+code_tip=3c5d359779cd903bf1a280ca828fec8743137e49 code_status=0
+data_root_head=3522e59bf52e738c92981a1ffde67527059f071b
+data_origin_main=136976010589d2005829c740a9dbfc9149bbd21e
+harness_root=/work/dwong/paperb/src/autoresearch_harness harness_commit=a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
+interpreter=/ceph/dwong/r1_prepare_20261025/venv/bin/python3 host=deepthought started_utc=2026-12-10T14:29:45Z
