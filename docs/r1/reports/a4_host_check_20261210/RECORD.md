@@ -12,9 +12,9 @@ review — split text fixes to Writer, code to Local; author decisions", 10 Dec 
 
 **Host.** Ada `ucrtasl`, account `zli538` (uid 1008), read-only checks
 `2026-12-10T08:43:38Z`–`2026-12-10T08:47Z`. The command set acquires no lease, submits no job, signals
-no process and writes nothing; it stats/hashes the listed `zli538` paths, runs `llama-server --version`,
-and parses GGUF metadata. No other user's path is named in the commands. The host check needs no card
-and uses no GPU.
+no process and writes nothing on the host; it stats/hashes the listed `zli538` paths, runs
+`llama-server --version`, and parses GGUF metadata. No other user's path is named in the commands. No
+command starts a server, takes a card or runs GPU work; no lease or GPU state is claimed.
 
 ## Result
 
@@ -25,11 +25,14 @@ it is item 9's runtime check, not inferred here. No STOP.
 
 ## Pins
 
-Expected values are from the A4 predict-only authorization draft
-(`C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261208.md`, "Draft launch bindings": GGUF and server), the
-registry (`r1/exam/registry.yaml`, `gemma4_31b.chat_template_source.sha256`: template; also
-`gemma4_31b.runtime`: GGUF path) and the frozen rev 7 declaration
-(`D3_PREDECLARATION_DRAFT_20261129_R7.md:101`: server build/version).
+Expected values are from published `origin/main`: the GGUF pin is
+`r1/exam/registry.yaml` `gemma4_31b.quant_source.sha256`, and the template pin is
+`gemma4_31b.chat_template_source.sha256` (`:146-147`); the server binary hash and version are
+`D3_PREDECLARATION_DRAFT_20261129_R7.md:101`. The A4 predict-only draft on
+`origin/writer-20261210-04-a4-draft-recheck`
+(`docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md`, "Draft launch bindings")
+restates the same GGUF and server pins. The Ada path in the table is the captured path; the registry's
+`gemma4_31b.runtime.model_path` is the Track X host path, not the Ada path.
 
 | Item | Expected | Observed on Ada | Verdict |
 |---|---|---|---|
@@ -106,7 +109,8 @@ manifest, and does not perform item 9 (preflight timing/isolation/determinism) o
 run). Those remain gated by the A4 amendment/authorization signatures and their reviews.
 
 The feature tables are the A3 train/dev environment-lock copies (`docs/r1/reports/d3b_env_lock_20261208/`),
-whose script reads tables only. The label blocks are the receipted P.4 phase-2 release blocks under
+whose script reads tables and the frozen A3 booster/calibration/predictions and records that it read no
+labels. The label blocks are the receipted P.4 phase-2 release blocks under
 `.../inputs/release/`; the A3 environment-lock rehearsal read no labels. The A4 input manifest should bind
 these exact host paths (or copies with the same hashes); no separate A4 input staging exists yet.
 
@@ -118,13 +122,13 @@ these exact host paths (or copies with the same hashes); no separate A4 input st
 | `captures/gguf_metadata.json` | GGUF header and `tokenizer.chat_template` hash/length from the read-only parser |
 | `captures/gguf_meta.py` | the read-only GGUF metadata parser used for the template check |
 | `captures/receipts.txt` | receipt hashes and their digest-only `inputs`/`outputs` fields |
-| `captures/COMMANDS.txt` | exact command lines (the receipt section is the three-source loop actually run) |
+| `captures/COMMANDS.txt` | read-only command transcript for the captures (the pins section shows the stat/hash commands; the receipt section is executable as written) |
 
 Capture hashes (SHA-256, repository-relative paths):
 
 | File | SHA-256 |
 |---|---|
-| `docs/r1/reports/a4_host_check_20261210/captures/COMMANDS.txt` | `086833b4607e420c965a379d3be8390065ad10813d5a6f2421674efefdad9e1c` |
+| `docs/r1/reports/a4_host_check_20261210/captures/COMMANDS.txt` | `87765488cef95fc3c832968689bf0751fccde7fd7af6165be45ae4d8d2bf7d49` |
 | `docs/r1/reports/a4_host_check_20261210/captures/gguf_meta.py` | `ac85032716f462f16c491f9f5e7372a774fb5417e93e53409e4d871e36c0a264` |
 | `docs/r1/reports/a4_host_check_20261210/captures/gguf_metadata.json` | `4c82c4abcb57c001f19fd259671d12ad5d3073f26c9624953358f0efc57bf5aa` |
 | `docs/r1/reports/a4_host_check_20261210/captures/pins.txt` | `4000cfcd14e9099675265b5cc61d499eb1e54aac2a8c9cdd42f0827f50c95c76` |
