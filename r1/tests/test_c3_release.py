@@ -344,7 +344,7 @@ def test_a_later_reviewed_edit_of_release_py_keeps_earlier_receipts_but_not_new_
     _release("traindev", data)
     paper.plan(T0_ROWS(paper))
     _release("test", data)
-    original_code = paper.code
+    original_code = _git(paper.root, "rev-parse", "HEAD")
     original_amendment_sha = _sha((paper.root / R.G5_TAILS_AMENDMENT_PATH).read_bytes())
     paper.write(R.RELEASE_PATH, (paper.root / R.RELEASE_PATH).read_text() + "# later reviewed edit\n")
     paper.code = paper.commit("release edited")

@@ -966,7 +966,9 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
         publication = a4_freeze.check_publication(row["a4_disposition_path"], row["a4_disposition_sha256"],
                                                   checked["kind"], root=root)
         a4_status = {"status": checked["kind"], "path": checked["path"], "sha256": checked["sha256"],
-                     "publication": publication, "preselect": checked.get("preselect")}
+                     "publication": publication}
+        if checked.get("preselect") is not None:
+            a4_status["preselect"] = checked["preselect"]
     elif a4_freeze_staged(root):
         raise PrerequisiteStop("STOP: R1-A4-STAGED-FREEZE requires an A4 supplementary record or signed omission")
     supersession = {"status": "not_required"}

@@ -105,6 +105,7 @@ def _a4_row_kwargs(p, record_path, record_sha, amendment, supersession):
 
 def _legacy_supersession(p, amendment):
     """Change release.py while keeping the original signed G.5 tail-law pin."""
+    p.code = T._git(p.root, "rev-parse", "HEAD")
     original_code = p.code
     original_release_sha = F.sha((p.root / R.RELEASE_PATH).read_bytes())
     p.write(R.RELEASE_PATH, (p.root / R.RELEASE_PATH).read_text() + "\n# signed synthetic supersession\n")
@@ -315,7 +316,7 @@ def test_consistent_failed_chain_receipt_is_committed_evidence(paper):
         RP.check_prerequisite_proof("T0", row, forged, root=paper.root, release_commit=execution)
 
 
-@pytest.mark.parametrize("case", ["missing_unit", "extra_top_level", "non_boolean_pass"])
+@pytest.mark.parametrize("case", ["missing_unit", "extra_top_level", "non_boolean_pass", "extra_unit_field"])
 def test_malformed_proof_is_refused(paper, case):
     info = _chain_evidence(paper)
     row, proof, _ = _install_chain(paper, info)
@@ -325,10 +326,38 @@ def test_malformed_proof_is_refused(paper, case):
         forged["units"].pop(3)
     elif case == "extra_top_level":
         forged["unexpected"] = "not values-free proof schema"
+    elif case == "extra_unit_field":
+        forged["units"][3]["unexpected"] = "not in the exact unit schema"
     else:
         forged["unit5_chain_check"]["pass"] = "true"
     with pytest.raises(RP.PrerequisiteStop):
         RP.check_prerequisite_proof("T0", row, forged, root=paper.root, release_commit=execution)
+
+
+def test_post_staged_no_a4_test_row_is_refused(paper):
+    paper.plan(T.T0_ROWS(paper))
+    row = R.release_row("T0", "test")
+    proof = RP.check_prerequisites("T0", row, root=paper.root)
+    plan_path = paper.root / "docs/r1/PLAN.md"
+    paper.write("docs/r1/PLAN.md", plan_path.read_text() + f"| {AF.STAGED_ROW} | synthetic staged freeze |\n")
+    authority = paper.commit("synthetic staged freeze before historical proof")
+    paper.publish()
+    forged = copy.deepcopy(proof)
+    forged["test_row_commit"] = authority
+    with pytest.raises(RP.PrerequisiteStop, match="historical A4 staged-freeze state"):
+        RP.check_prerequisite_proof("T0", row, forged, root=paper.root, release_commit=authority)
+
+
+def test_execution_head_effective_pin_change_is_refused_when_unit5_is_omitted(paper):
+    paper.plan(T.T0_ROWS(paper))
+    row = R.release_row("T0", "test")
+    proof = RP.check_prerequisites("T0", row, root=paper.root)
+    assert proof["units"][5]["status"] == "omitted"
+    paper.write(R.RELEASE_PATH, (paper.root / R.RELEASE_PATH).read_text() + "\n# execution-head pin tamper\n")
+    execution = paper.commit("synthetic execution-head release pin change")
+    paper.publish()
+    with pytest.raises(RP.PrerequisiteStop, match="effective code pin"):
+        RP.check_prerequisite_proof("T0", row, proof, root=paper.root, release_commit=execution)
 
 
 @pytest.mark.parametrize("case", ["chain_row", "evidence_commit", "missing_evidence", "extra_evidence"])
@@ -445,6 +474,6 @@ def test_legacy_chain_release_pin_requires_the_historical_signed_supersession(pa
     paper.write(R.RELEASE_PATH, (paper.root / R.RELEASE_PATH).read_text() + "\n# unsigned execution change\n")
     changed = paper.commit("synthetic unsigned release.py change after the test row")
     paper.publish()
-    with pytest.raises(RP.PrerequisiteStop, match="release changed after the test row"):
+    with pytest.raises(RP.PrerequisiteStop, match="effective code pin.*release.py|release changed after the test row"):
         RP.check_prerequisite_proof("T0", world["row"], world["proof"], root=paper.root,
                                     release_commit=changed)
