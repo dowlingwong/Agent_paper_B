@@ -8,7 +8,7 @@ for: coordinator
 `origin/main` `136976010589d2005829c740a9dbfc9149bbd21e`, including the signed A4 amendment.
 
 **Deliverable branch.** `local-20261210-01-a4-gate-release-path-v2` at
-`d574dcb5bc15ceac43e352c014189cb98d5baa5d`, pushed to GitHub. All earlier commits and review evidence remain
+`ab439328696d4e39866b0ff6b3100d741bfdbe2c`, pushed to GitHub. All earlier commits and review evidence remain
 preserved.
 
 ## Checkpoint result
@@ -16,16 +16,17 @@ preserved.
 - The branch carries the A4 batch runner, development PRE-SELECT/scorer/isotonic fit, supplementary-record
   assembler/checker, two-record/omission release grammar, prerequisite checker, secondary-reader binding/refusal,
   and synthetic regression coverage.
-- R2 fixes through `d574dcb5b` add the shared runtime/STOP/fallback/PRE-SELECT/review contract, exact 23-key
+- R2 fixes through `ab4393286` add the shared runtime/STOP/fallback/PRE-SELECT/review contract, exact 23-key
   authorization draft, committed-tier secondary reader, pre-read signed-amendment gate, malformed-envelope Protocol
   STOPs, full prior-STOP admission, signed Ada floor/template/effective-settings/co-tenant evidence, hash-only
   chain-report binding, exact structured review bindings, chain-row ordering and a final synthetic E2E. The checker
-  now accepts the published signed row's semicolon annotation and phrase-only bold signature header.
-- Static checks at `d574dcb5b`: AST/pyflakes and `git diff --check` clean; authorization draft/checker key set
+  accepts the published signed row's semicolon annotation and phrase-only bold signature header; the E2E authorization
+  now derives all runtime pins from the same runtime object.
+- Static checks at `ab4393286`: AST/pyflakes and `git diff --check` clean; authorization draft/checker key set
   **23/23**; `check_amendment` accepts signed amendment SHA-256
   `139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9`. The predecessor focused run was
-  **134 passed / 1 failed**; that signed-row compatibility failure is fixed, and the final focused/full-suite rerun
-  is pending. The historical **102-pass** run remains labelled as `1060dc253` evidence only.
+  **136 passed / 1 failed**; that E2E template-pin mismatch is fixed, and the final focused/full-suite rerun is
+  pending. The historical **102-pass** run remains labelled as `1060dc253` evidence only.
 - Matched full `r1/tests` job `bash-143eab21331c4cfc` completed base `f09d73f19`, C1 `d23cbb2a1` and A4 `439d17d7a`
   serially. Base: **134 failed, 3807 passed, 196 skipped, 185 errors**. Old A4 tip: **134 failed, 3852 passed,
   196 skipped, 185 errors**, with **1 new failure** (`test_end_to_end_artifacts_pass_assemble_and_check_record`, the
@@ -59,19 +60,19 @@ preserved.
 | `r1/c3/a4_run.py` | `ae742df39d5205863b9950b2492351c1354f846e137dfbaf048a33f3c532ea84` |
 | `r1/c3/release.py` | `e3130d5304e273da08d963edf28d077b3fd5fcd22544dba00216333cb77d47ba` |
 | `r1/c3/release_prerequisites.py` | `769f6cfbf20cde70edb21dd09aeba6136f380b94b827e41f607a1a91f72da6a9` |
-| Synthetic dry-run record | `2f6d14eb07b8651a3a56587c4f80a26ca00124c62a1e67a5cf92e92f26246996` |
+| Synthetic dry-run record | `0cfeb6a463aaaa9bac0533e19b47f1cf44a622a79353d7cb3d638dfa6a80e830` |
 | Old-tip full-suite log | `595729c49ae1e287ddb5ee0144572eb3962b3eb41ff27adc4e6b776189b99006` |
 | Failure-ID comparison | `dc05173ceb1889e5533ec181c69941b6625b98a3585eab4b6af03a85858b18ba` |
 
 ## Jobs and next
 
-- **Local jobs:** diagnostics full-suite job `bash-419d2834cc0c47ef` is running. No A4 suite or evidence-run job is
+- **Local jobs:** C1 B1 matched-suite job `bash-a98daede9afb4477` is running. No A4 suite or evidence-run job is
   currently registered; A4 tests will run serially after it.
 - **Running elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped
   after 252/252 campaigns and before any audit; do not relaunch it. Remedy A and the A4 amendment are now signed and
   published on main; Compute is cleared to launch the fresh HPO stage but has not recorded a new job ID yet. Paper A
   HTCondor work was not touched.
-- **Next:** run A4 focused and matched full suites at `d574dcb5b`, obtain fresh exact-tip tier-E review, and keep the
+- **Next:** run A4 focused and matched full suites at `ab4393286`, obtain fresh exact-tip tier-E review, and keep the
   production train/dev dry-run explicitly assigned to Compute with acceptance criteria or deliver it before the task
   is called complete. After coordinator publication, Compute owns the bound Ada dry-run and later supplementary
   freeze under the signed amendment/authorization.
