@@ -1,0 +1,89 @@
+# compute 189 capture — HPO-REF re-run monitor (read-only)
+# generated 2026-12-10T17:21:57Z from the compute worker shell
+
+## refs
+origin_main=136976010589d2005829c740a9dbfc9149bbd21e
+origin_coord_coordinator=0bb2dd05d3cfe6e624835ddca33cb86197b43be4
+origin_coord_compute_parent=63ac319c28835dc4c99f5563e495f50c5779c4ce
+
+## deepthought / HPO-REF
+sampled_utc=2026-12-10T17:22:00Z
+deepthought
+--- tmux ---
+hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+--- launcher/audit processes ---
+449136 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+798589 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.d3.hpo_audit_exec --campaign-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/campaigns/HPO-REF__SMAC3__openml_ionosphere__s6214__r0/campaigns/openml_ionosphere__s6214 --out /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audits/HPO-REF__SMAC3__openml_ionosphere__s6214__r0 --sigma 0.042374963971105996 --scratch /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/scratch/HPO-REF__SMAC3__openml_ionosphere__s6214__r0 --cache /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audit-cache.jsonl --expected-worker {"base_prefix": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu", "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3", "python_version": "3.13.15", "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv", "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3", "worker_versions": {"numpy": "2.4.4", "pandas": "3.0.3", "scikit-learn": "1.8.0", "scipy": "1.17.1"}} --data-cache-root /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z --data-cache-sha256 97951b0b5341d5a44c6e0f367c0d9cab4d46949dbd898dfc92005569725d1c6f
+799270 bash -c set -e S=/work/dwong/hpo_ref_stage_20261210/stage-20261210g date -u +sampled_utc=%Y-%m-%dT%H:%M:%SZ hostname echo "--- tmux ---"; tmux list-sessions 2>/dev/null echo "--- launcher/audit processes ---"; pgrep -af "hpo_stage run --stage-dir|hpo_audit_exec" 2>/dev/null echo "--- counts ---" echo "campaign_dirs=$(find $S/run/campaigns -mindepth 1 -maxdepth 1 -type d | wc -l)" echo "audit_dirs=$(find $S/run/audits -mindepth 1 -maxdepth 1 -type d | wc -l)" echo "g7_audit=$(find $S/run/audits -name g7_audit.json | wc -l)" echo "outcome_row=$(find $S/run/audits -name outcome_row.json | wc -l)" echo "--- completion markers ---" for f in $S/run/prod-20261210b.rc $S/run/stage.json $S/run/outcome_table.json; do if [ -e "$f" ]; then echo "PRESENT $f"; else echo "absent $f"; fi; done echo "--- per-node complete audits ---" for n in digits_mlp openml_breast_w openml_climate openml_credit_approval openml_ionosphere openml_sonar tabular_mlp; do   r=$(find $S/run/audits -path "*HPO-REF__RS__${n}__*" -name g7_audit.json | wc -l)   s=$(find $S/run/audits -path "*HPO-REF__SMAC3__${n}__*" -name g7_audit.json | wc -l)   echo "$n RS=$r SMAC3=$s" done echo "--- error/STOP scan (launcher log) ---" L=/work/dwong/hpo_ref_stage_20261210/prod-20261210b.log echo "log_lines=$(wc -l < $L)" echo "traceback=$(grep -c -i traceback $L || true) error=$(grep -c -i error $L || true) stop=$(grep -c -i stop $L || true) exception=$(grep -c -i exception $L || true)" echo "nonwarning_tail:"; grep -v "RuntimeWarning\|_methods.py\|fromnumeric.py\|return _methods\|ret = ret" $L | tail -3 echo "--- lock ---"; cat /work/dwong/hpo_ref_stage_20261210/cpus-0-23.lock echo "--- load/mem ---"; uptime; free -g | sed -n "1,2p" echo "--- co-tenancy last record ---"; tail -1 $S/run/cotenancy.log echo "--- attempt-1 scene (must be never audited) ---" echo "campaigns=$(find /work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns -mindepth 1 -maxdepth 1 -type d | wc -l)" echo "audit_campaign_dirs=$(find /work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/audits -mindepth 1 | wc -l)" echo "g7=$(find /work/dwong/hpo_ref_stage_20261210/stage-20261210f/run -name g7_audit.json | wc -l)" 
+--- counts ---
+campaign_dirs=252
+audit_dirs=176
+g7_audit=175
+outcome_row=175
+--- completion markers ---
+absent /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/prod-20261210b.rc
+absent /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/stage.json
+absent /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/outcome_table.json
+--- per-node complete audits ---
+digits_mlp RS=18 SMAC3=18
+openml_breast_w RS=18 SMAC3=18
+openml_climate RS=18 SMAC3=18
+openml_credit_approval RS=18 SMAC3=18
+openml_ionosphere RS=18 SMAC3=13
+openml_sonar RS=0 SMAC3=0
+tabular_mlp RS=0 SMAC3=0
+--- error/STOP scan (launcher log) ---
+log_lines=1809
+traceback=0 error=0 stop=0 exception=0
+nonwarning_tail:
+2026-12-10T14:26:27 [INFO] autoresearch.worker.local_worker: trial-020: run_command finished in 2.1s; success=True metrics={'val_score': 0.963788, 'train_loss': 6.144346}
+2026-12-10T14:26:28 [INFO] smac.initial_design.abstract_initial_design: Using `n_configs` and ignoring `n_configs_per_hyperparameter`.
+2026-12-10T14:26:29 [INFO] smac.initial_design.abstract_initial_design: Using `n_configs` and ignoring `n_configs_per_hyperparameter`.
+--- lock ---
+{"acquired_utc": "2026-12-10T13:24:13+00:00", "cpu_block": "0-23", "host": "deepthought", "pid": 449136}
+--- load/mem ---
+ 18:22:04 up 113 days, 11:41,  1 user,  load average: 3.00, 4.21, 4.50
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         369           3         103         465
+--- co-tenancy last record ---
+{"campaign_id": "HPO-REF__SMAC3__openml_ionosphere__s6214__r0", "captured_utc": "2026-12-10T17:21:22+00:00", "cpu_block": "0-23", "foreign_processes": 951, "foreign_rss_mib": 24858.9, "host": "deepthought", "our_workers": 8, "phase": "audit_start"}
+--- attempt-1 scene (must be never audited) ---
+campaigns=252
+audit_campaign_dirs=0
+g7=0
+
+## other hosts
+### deepthought2
+deepthought2
+0, 3 MiB, 46068 MiB, 0 %
+1, 19057 MiB, 46068 MiB, 100 %
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+### TASL-7
+TASL-7
+0, 48 MiB, 24564 MiB, 0 %
+### TASL-2 (by tailscale IP; alias portal_zhixu did not resolve)
+TASL-2
+0, 353 MiB, 24564 MiB, 0 %
+### Ada (ada_server alias)
+ucrtasl
+0, 25294 MiB, 49140 MiB, 89 %
+1, 26294 MiB, 49140 MiB, 59 %
+2, 25290 MiB, 49140 MiB, 72 %
+3, 26042 MiB, 49140 MiB, 89 %
+4, 24928 MiB, 49140 MiB, 68 %
+5, 5 MiB, 49140 MiB, 0 %
+6, 5 MiB, 49140 MiB, 0 %
+7, 5 MiB, 49140 MiB, 0 %
+
+## HTCondor
+--- queue ---
+760341.0 friemer 2 /work/friemer/tth/CMSSW_14_1_0_pre4/src/run3-eid/weaver-core-dev/jobs/lepton_part_run.sh
+--- recent history (dwong) ---
+760345.0 dwong 4 0 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r37/run.sh
+760344.0 dwong 4 0 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r36/run.sh
+760343.0 dwong 4 0 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r35/run.sh
+--- nemo g4402 slots ---
+g4402.nemo.privat 0
+g4402.nemo.privat 2
+g4402.nemo.privat 2
