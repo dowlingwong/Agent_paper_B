@@ -1,0 +1,113 @@
+Compute 20261210-194 capture — HPO-REF remedy-B completion launch
+Captured in the worker shell and on deepthought, 2026-12-10T21:57Z.
+All commands were read-only except the detached launch recorded below.
+
+== Base and queue ==
+origin/main 6a0936e671b5f4bb89e3b01b72ed1314b5f96668
+  Merge HPO-REF remedy-B completion (R1-HPO-REF-STAGE-COMPLETION, signed note 9a5773d1, paper 403bbe03)
+origin/coord/coordinator 3bc3eba98df33ef61a5c825b37a4fd01512a40f1
+  coord: diagnostics F4 decided; D.3c Q1-Q8 to the author
+origin/coord/compute 8243efa834b007982ad3118319aa858bc16155bd
+  compute 193: HPO-REF remedy B prepared and rechecked; completion waits on signed note
+
+== Signed note ==
+path docs/r1/authorizations/hpo_ref_20261210c.md
+sha256 9a5773d17f9922747dfbe98cb97337d996e1309b23cd9a3eb504d02f85d48eea
+key fields:
+  stage: hpo_ref
+  approved: true
+  label: EVIDENCE
+  phase: hpo_ref_cpu
+  signed_by: author
+  paper_commit: 403bbe03f4e19354767ff46a499656e4ae5bc1d3
+  launcher_sha256: c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
+  workers: 8
+  cpu_block: 0-23
+  completion_of: /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+  completion_seal_sha256: 672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012
+  completion_stop_sha256: 4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226
+  completion_audits: 36
+  completion_nodes: tabular_mlp
+
+== Detached completion checkout ==
+path /work/dwong/hpo_ref_stage_20261210/code-hpo-completion
+HEAD 403bbe03f4e19354767ff46a499656e4ae5bc1d3
+r1 status --porcelain --untracked-files=all -- r1: 0 lines
+sha256 r1/c3/d3/hpo_stage.py c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
+sha256 r1/c3/audit.py efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286
+sha256 docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+  259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
+note copied as an untracked file at docs/r1/authorizations/hpo_ref_20261210c.md; HEAD unchanged.
+
+== Pre-run read-only check (exact checkout) ==
+command:
+  AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
+  PYTHONPATH=/work/dwong/hpo_ref_stage_20261210/code-hpo-completion \
+  /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage check-completion \
+    --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+output:
+{"check": "audit-completion", "plan_sha256": "7d831adc567c1ecbe2e2b8d0b24ab3f084c567516174404e757d45df9f76c51e", "scene": {"campaigns": 252, "campaigns_json_sha256": "277036900b09e8ab98b60c4416edeeeb6cc768b2c0e69f29ade47b00720e78cc", "completed_audits": 216, "empty_audit_dirs": ["HPO-REF__RS__tabular_mlp__s6201__r0"], "manifest_entries": 29937, "missing_audits": 36, "missing_campaign_ids": ["HPO-REF__RS__tabular_mlp__s6201__r0", "HPO-REF__RS__tabular_mlp__s6202__r0", "HPO-REF__RS__tabular_mlp__s6203__r0", "HPO-REF__RS__tabular_mlp__s6204__r0", "HPO-REF__RS__tabular_mlp__s6205__r0", "HPO-REF__RS__tabular_mlp__s6206__r0", "HPO-REF__RS__tabular_mlp__s6207__r0", "HPO-REF__RS__tabular_mlp__s6208__r0", "HPO-REF__RS__tabular_mlp__s6209__r0", "HPO-REF__RS__tabular_mlp__s6210__r0", "HPO-REF__RS__tabular_mlp__s6211__r0", "HPO-REF__RS__tabular_mlp__s6212__r0", "HPO-REF__RS__tabular_mlp__s6213__r0", "HPO-REF__RS__tabular_mlp__s6214__r0", "HPO-REF__RS__tabular_mlp__s6215__r0", "HPO-REF__RS__tabular_mlp__s6216__r0", "HPO-REF__RS__tabular_mlp__s6217__r0", "HPO-REF__RS__tabular_mlp__s6218__r0", "HPO-REF__SMAC3__tabular_mlp__s6201__r0", "HPO-REF__SMAC3__tabular_mlp__s6202__r0", "HPO-REF__SMAC3__tabular_mlp__s6203__r0", "HPO-REF__SMAC3__tabular_mlp__s6204__r0", "HPO-REF__SMAC3__tabular_mlp__s6205__r0", "HPO-REF__SMAC3__tabular_mlp__s6206__r0", "HPO-REF__SMAC3__tabular_mlp__s6207__r0", "HPO-REF__SMAC3__tabular_mlp__s6208__r0", "HPO-REF__SMAC3__tabular_mlp__s6209__r0", "HPO-REF__SMAC3__tabular_mlp__s6210__r0", "HPO-REF__SMAC3__tabular_mlp__s6211__r0", "HPO-REF__SMAC3__tabular_mlp__s6212__r0", "HPO-REF__SMAC3__tabular_mlp__s6213__r0", "HPO-REF__SMAC3__tabular_mlp__s6214__r0", "HPO-REF__SMAC3__tabular_mlp__s6215__r0", "HPO-REF__SMAC3__tabular_mlp__s6216__r0", "HPO-REF__SMAC3__tabular_mlp__s6217__r0", "HPO-REF__SMAC3__tabular_mlp__s6218__r0"], "sealed_manifest_sha256": "672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012", "sealed_plan_sha256": "f78d6ffb28848cf76e087c55bddb94becf41b014b70dfa40be5e39978612acec", "sealed_preflight_sha256": "f3bc87c1f2276b3d4ece6bb4487e13b63f2e07f79266b3e6eba38fd609474738", "sealed_stop_sha256": "4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226", "stage_dir": "/work/dwong/hpo_ref_stage_20261210/stage-20261210g"}, "stage_dir": "/work/dwong/hpo_ref_stage_20261210/stage-20261210g"}
+
+== Launch ==
+command:
+  tmux new-session -d -s hpo-ref-completion-20261210a \
+    "bash /work/dwong/hpo_ref_stage_20261210/run_completion_20261210a.sh"
+tmux ls:
+  hpo-ref-completion-20261210a: 1 windows (created Thu Dec 10 22:56:40 2026) [80x24]
+pane pid 990992
+python pid 991037
+  /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage complete-audits
+  --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+  --note /work/dwong/hpo_ref_stage_20261210/code-hpo-completion/docs/r1/authorizations/hpo_ref_20261210c.md
+  --jobs 8
+started file 2026-12-10T21:56:40Z
+output head:
+  START 2026-12-10T21:56:40Z
+  HEAD 403bbe03f4e19354767ff46a499656e4ae5bc1d3
+  r1_untracked_or_dirty_lines 0
+  note_sha256 9a5773d17f9922747dfbe98cb97337d996e1309b23cd9a3eb504d02f85d48eea
+  launcher_sha256 c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
+  approved: true
+  signed_by: author
+  paper_commit: 403bbe03f4e19354767ff46a499656e4ae5bc1d3
+  launcher_sha256: c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
+  completion_of: /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+  completion_seal_sha256: 672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012
+  completion_stop_sha256: 4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226
+  completion_audits: 36
+  completion_nodes: tabular_mlp
+
+== State at capture 2026-12-10T21:57:29Z ==
+python 991037 alive
+completion.json absent
+stage.json absent
+SHA256SUMS.completion absent
+outcome_table.json absent
+audit dirs with outcome_row.json: 216 (unchanged)
+cpus-0-23.lock: no holder reported by fuser -v at launch; launcher holds it via flock
+SSH affinity: pid 990574 current affinity list: 0-39 (covers 0-23)
+
+== Journal (compute supervisor) ==
+task compute/20261210-01
+host deepthought
+kind tmux
+key hpo-ref-completion-20261210a
+status submitted
+time 2026-12-10T21:56:50Z
+remote_id tmux:hpo-ref-completion-20261210a pane_pid 990992; python_pid 991037;
+  script /work/dwong/hpo_ref_stage_20261210/run_completion_20261210a.sh;
+  out /work/dwong/hpo_ref_stage_20261210/completion-20261210a.out;
+  stage /work/dwong/hpo_ref_stage_20261210/stage-20261210g;
+  code detached 403bbe03f (sparse checkout code-hpo-completion);
+  signed note docs/r1/authorizations/hpo_ref_20261210c.md sha256 9a5773d1;
+  started 2026-12-10T21:56:40Z
+
+== HTCondor pool read (read-only, 22:52 CET) ==
+GPU slots by model/state (condor_status):
+  1 deepthought2.etp.kit.edu NVIDIA L40S 1 Unclaimed Idle
+  1 deepthought.etp.kit.edu NVIDIA GeForce GTX TITAN X 2 Unclaimed Idle
+  1 g4401.nemo.privat NVIDIA H200 0 Drained Retiring
+  1 g4401.nemo.privat NVIDIA H200 1 Claimed Retiring
+  1 g4402.nemo.privat NVIDIA H200 0 Unclaimed Idle
+  2 g4402.nemo.privat NVIDIA H200 2 Claimed Retiring
+own queue: 0 jobs. all users: 1 running (not ours).
