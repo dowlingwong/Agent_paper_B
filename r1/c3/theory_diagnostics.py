@@ -1743,11 +1743,11 @@ def _bootstrap_p2_nodes(
     undefined = 0
     for _ in range(replicates):
         node_values: dict[str, dict[str, float]] = {}
-        node_undefined = False
         for node in nodes:
             roots = roots_by_node[node]
             draws = rng.integers(0, len(roots), size=len(roots))
             mode_values: dict[str, dict[str, float]] = {}
+            node_valid = True
             for mode in MODES:
                 within = _weighted_pair_moments(
                     _resample_selected_pairs(
@@ -1766,14 +1766,14 @@ def _bootstrap_p2_nodes(
                     mode_arrays[(node, mode)]["boundary"].append(boundary["correlation"])
                     mode_arrays[(node, mode)]["boundary_covariance"].append(boundary["covariance"])
                 if within["status"] != "estimable" or boundary["status"] != "estimable":
-                    node_undefined = True
-                    break
+                    node_valid = False
+                    continue
                 mode_values[mode] = {
                     "within": within["correlation"],
                     "boundary": boundary["correlation"],
                 }
-            if node_undefined:
-                break
+            if not node_valid:
+                continue
             node_values[node] = {
                 "within": float(np.mean([mode_values[mode]["within"] for mode in MODES])),
                 "boundary": float(np.mean([mode_values[mode]["boundary"] for mode in MODES])),
@@ -1781,7 +1781,7 @@ def _bootstrap_p2_nodes(
             node_values[node]["difference"] = node_values[node]["within"] - node_values[node]["boundary"]
             for key in node_arrays[node]:
                 node_arrays[node][key].append(node_values[node][key])
-        if node_undefined:
+        if len(node_values) != len(nodes):
             undefined += 1
             continue
         for key in pooled:

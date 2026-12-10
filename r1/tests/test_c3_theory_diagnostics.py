@@ -550,6 +550,21 @@ def test_p2_bootstrap_uses_the_same_node_draw_for_both_modes(monkeypatch):
     assert len(set(calls)) == 1
 
 
+def test_p2_bootstrap_evaluates_later_nodes_after_an_undefined_node():
+    pairs = [pair for pair in _synthetic_p2_pairs() if pair["node"] == "node-a"]
+    roots = {"node-b": ["b0", "b1", "b2"], "node-a": ["a0", "a1", "a2"]}
+    result, node_intervals, mode_intervals = TD._bootstrap_p2_nodes(
+        pairs, roots, ["node-b", "node-a"], seed=TD.P2_BOOTSTRAP_SEED, replicates=40
+    )
+    assert result["status"] == "unavailable"
+    assert result["undefined_replicates"] == 40
+    # node-b is undefined first; node-a's auxiliary intervals must still be
+    # evaluated in every replicate rather than inheriting node-b's failure.
+    assert node_intervals["node-a"]["undefined_or_inestimable_replicates"] < 40
+    assert mode_intervals[("node-a", "none")]["within_undefined_replicates"] < 40
+    assert mode_intervals[("node-a", "append_only_summary")]["boundary_undefined_replicates"] < 40
+
+
 def test_p2_primary_averages_modes_within_node_and_excludes_incomplete_nodes(monkeypatch):
     pairs = _synthetic_p2_pairs()
     monkeypatch.setattr(TD, "PRIMARY_NODES", ("node-a", "node-b"))
@@ -572,6 +587,15 @@ def test_p2_primary_averages_modes_within_node_and_excludes_incomplete_nodes(mon
     assert node_b["status"] == "undefined"
     assert node_b["reason"] == "one_or_both_required_memory_modes_undefined"
     assert result["cells_label"].startswith("descriptive per-mode cells")
+
+
+def test_no_run_handoff_block_is_fully_commented():
+    root = Path(__file__).resolve().parents[2]
+    text = (root / "docs/r1/reports/theory_diagnostics_20261210/PREFLIGHT.md").read_text()
+    block = text.split("```text\n", 1)[1].split("\n```", 1)[0]
+    command_lines = [line for line in block.splitlines() if line.strip()]
+    assert command_lines
+    assert all(line.startswith("#") for line in command_lines)
 
 
 def test_all_unsupported_p2_renders_unavailable(monkeypatch):

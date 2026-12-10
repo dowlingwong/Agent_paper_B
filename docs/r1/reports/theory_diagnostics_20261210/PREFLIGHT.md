@@ -111,31 +111,35 @@ real run remains held.
 F4 mixed-table byte-read scope and confirms the A4 firewall/signed omission. Use a fresh output directory for each
 invocation. Do not copy or symlink the release roots; pass the documented per-source roots directly.
 
-```bash
-# Run from the audited Agent_paper_B checkout on the Compute host.
-PAPER_ROOT="$PWD"
-SWEEP1_TABLE="<receipt-bound-sweep1-table-directory>"
-SWEEP2_TABLE="<receipt-bound-sweep2-table-directory>"
-SWEEP1_RELEASE="/work/dwong/s2_release_20261123/release_sweep1_traindev"
-SWEEP2_RELEASE="/work/dwong/s2_release_20261122/release_sweep2_traindev_v2"
-SWEEP1_INDEX="$PAPER_ROOT/results/r1/pilot/C3_sweep_index_20261028T033315Z.json"
-SWEEP2_INDEX="$PAPER_ROOT/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json"
-PREFLIGHT_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-preflight.XXXXXX")"
-RUN_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-run.XXXXXX")"
+The commands below are deliberately **commented out as a whole**. Pasting this block unchanged executes nothing. The
+preflight is held too: it reads and hashes the full mixed proposal tables, which is the unresolved F4 scope decision.
+Only after the coordinator's written decision and A4-firewall confirmation may an operator uncomment the block.
 
-PYTHONDONTWRITEBYTECODE=1 python -m r1.c3.theory_diagnostics preflight \
-  --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
-  --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
-  --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
-  --output-dir "$PREFLIGHT_OUT"
-
-# Held command: execute only after the coordinator's written scope/incident decision.
-PYTHONDONTWRITEBYTECODE=1 python -m r1.c3.theory_diagnostics run \
-  --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
-  --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
-  --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
-  --sweep1-release-root "$SWEEP1_RELEASE" --sweep2-release-root "$SWEEP2_RELEASE" \
-  --output-dir "$RUN_OUT"
+```text
+# CODE_ROOT="/work/dwong/theory_diagnostics_20261210/paper"  # clean accepted code worktree
+# PAPER_ROOT="/work/dwong/s2_audit_20261122/paper"           # existing data/evidence root
+# SWEEP1_TABLE="/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table"
+# SWEEP2_TABLE="/work/dwong/s2_audit_20261122/table"
+# SWEEP1_RELEASE="/work/dwong/s2_release_20261123/release_sweep1_traindev"
+# SWEEP2_RELEASE="/work/dwong/s2_release_20261122/release_sweep2_traindev_v2"
+# SWEEP1_INDEX="$PAPER_ROOT/results/r1/pilot/C3_sweep_index_20261028T033315Z.json"
+# SWEEP2_INDEX="$PAPER_ROOT/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json"
+# PREFLIGHT_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-preflight.XXXXXX")"
+# RUN_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-run.XXXXXX")"
+# cd "$CODE_ROOT" || exit 1
+# PYTHONPATH="$CODE_ROOT" TMPDIR="$PREFLIGHT_OUT" PYTHONDONTWRITEBYTECODE=1 \
+#   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.theory_diagnostics preflight \
+#   --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
+#   --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
+#   --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
+#   --output-dir "$PREFLIGHT_OUT"
+# PYTHONPATH="$CODE_ROOT" TMPDIR="$RUN_OUT" PYTHONDONTWRITEBYTECODE=1 \
+#   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.theory_diagnostics run \
+#   --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
+#   --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
+#   --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
+#   --sweep1-release-root "$SWEEP1_RELEASE" --sweep2-release-root "$SWEEP2_RELEASE" \
+#   --output-dir "$RUN_OUT"
 ```
 
 The preflight is label-free. The run verifies both receipts and all pins before calling
