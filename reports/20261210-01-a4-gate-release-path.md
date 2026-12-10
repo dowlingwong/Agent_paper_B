@@ -69,9 +69,10 @@ preserved.
 - **Local jobs:** C1 B1 matched-suite job `bash-a98daede9afb4477` is running. No A4 suite or evidence-run job is
   currently registered; A4 tests will run serially after it.
 - **Running elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped
-  after 252/252 campaigns and before any audit; do not relaunch it. Remedy A and the A4 amendment are now signed and
-  published on main; Compute is cleared to launch the fresh HPO stage but has not recorded a new job ID yet. Paper A
-  HTCondor work was not touched.
+  after 252/252 campaigns and before any audit; do not relaunch it. Remedy A is live as
+  `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
+  `stage-20261210g`; 252/252 campaigns and 5,040/5,040 worker successes are complete and audits are running with no
+  STOP. Paper A HTCondor work was not touched.
 - **Next:** run A4 focused and matched full suites at `ab4393286`, obtain fresh exact-tip tier-E review, and keep the
   production train/dev dry-run explicitly assigned to Compute with acceptance criteria or deliver it before the task
   is called complete. After coordinator publication, Compute owns the bound Ada dry-run and later supplementary
