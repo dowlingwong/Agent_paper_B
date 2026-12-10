@@ -804,7 +804,7 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     amendment = CHECK._amendment(p)
     supersession = CHECK._supersession(p, amendment)
     storage = A.LocalStorage(root)
-    built = A.build_inputs(artifact_root=root, storage=storage, primary=primary, runtime=runtime,
+    built = A.build_inputs(artifact_root=root, storage=storage, root=p.root, primary=primary, runtime=runtime,
                            code_commit=p.code, code_review_commit=p.code, tables=table_bytes,
                            sweep1_rows=sweep1, receipts=receipts, assignment_loader=lambda primary: assign,
                            expected_roster_sha256=A._ids_sha(row["proposal_id"] for rows in tables.values() for row in rows),

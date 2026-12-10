@@ -133,6 +133,19 @@ def _amendment(p):
     return path, digest
 
 
+def test_signed_amendment_row_allows_accepted_draft_annotation(paper, tmp_path, monkeypatch):
+    _primary(paper, tmp_path, monkeypatch)
+    amendment = _amendment(paper)
+    plain = AF.amendment_row_text(amendment[0], amendment[1])
+    annotated = plain.replace(
+        f"(sha256 `{amendment[1]}`).",
+        f"(sha256 `{amendment[1]}`; accepted draft `13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b` @ `77b028dbe`).",
+        1)
+    assert annotated != plain
+    paper.plan([(AF.STAGED_ROW, "synthetic staged freeze"), (AF.AMENDMENT_ROW, annotated)])
+    assert AF.check_amendment(paper.root)["sha256"] == amendment[1]
+
+
 def _supersession(p, amendment, original_release=None):
     path = "docs/r1/authorizations/G5_SUPERSESSION_SYNTHETIC.md"
     original_code = p.code

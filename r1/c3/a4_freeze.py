@@ -267,7 +267,8 @@ def amendment_row_text(path: str, sha256: str, commit: str | None = None) -> str
 
 def _amendment_pattern():
     return (rf"Under {STAGED_ROW}, use the signed A4 preregistration amendment "
-            rf"`(?P<path>{A4_AMENDMENT_PATH_RE})` \(sha256 `(?P<sha256>{HEX})`\)\..+")
+            rf"`(?P<path>{A4_AMENDMENT_PATH_RE})` \(sha256 `(?P<sha256>{HEX})`"
+            rf"(?:; [^)\r\n]+)?\)\..+")
 
 
 def supersession_row_text(path: str, sha256: str, commit: str) -> str:
