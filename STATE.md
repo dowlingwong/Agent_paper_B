@@ -1046,3 +1046,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **01:40:** Worktree cleanup done (author: '清单删除可删的 worktree'): 281 removed with git worktree remove (each re-verified clean + pushed), 9 refused (untracked files; kept), 0 skipped; prune run. Free disk 7.3 → 77 GiB. 113 worker worktrees remain (3 live, 91 recent, 9 dirty/unpushed, 9 refused, + nested). Next: inventory local/ (205 GB) and _to_delete (90 GB) for the author.
 
 **02:30:** HPO-REF audit progressing (compute 187). Disk free 232 GiB (deletion of 159 old .local-round dirs + _to_delete in progress). Storage protocol drafted (branch coord-20261210-storage-protocol @ c7191153); external SSD /Volumes/mac_mini_backup verified (APFS, SSD, USB, empty, writable) — awaiting author confirmation. Awaiting author: C1 CONFIRM row. step-5 740.87 CNY.
+
+**02:45:** Scratch deletion done (author: '删除 .local-round 旧临时目录和 _to_delete'): old .local-round dirs deleted + _to_delete/cleanup-20261208 deleted; each re-checked (inside .local-round, not a registered worktree, no change in 48 h). Free disk now reported to the author.
