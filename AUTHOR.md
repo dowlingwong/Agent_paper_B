@@ -259,3 +259,13 @@ b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3. Label-free cha
 576/576 campaigns, 10,011 proposals, 963 kept, label/evaluation values read = false (compute-20261210-c1-chain-check-r9; receipt verified by
 the coordinator; code_sha256 in the receipt = b74551a4). Units 3 and 4 do not exist → listed as omissions under A§12 item 22 unless bound.
 **Proposed reply (NOT yet given by the author):** "签 R1-POSTFREEZE-C1-UNIT5-CONFIRM：按审阅绑定 C1 单元 5 r1/c3/c1_rates.py（sha256 b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3，chain checkout 3c5d3597），链条检查已通过（576/576），正式 C1 在 T0 测试发布行之后用同一代码计算一次；单元 3、4 按放弃处理 + 推 main"
+
+## 10 Dec — HPO-REF attempt-2 STOP remedy (Level 2, author)
+Compute 192: the re-run completed all 252 campaigns (5,040/5,040 worker successes) and 216/252 audits (six nodes 36/36), then stopped at the
+first tabular_mlp audit: the audit's worker-python probe failed (cause not preserved; the same probe passes now; interpreter lives on /ceph).
+No tabular_mlp audit ran; the scene is sealed. The signed note forbids resume, so a row is needed.
+Options: **B (recommended)** — reviewed audit-completion of exactly the 36 unaudited tabular_mlp campaigns of this attempt (campaigns and the
+216 audits kept and hash-verified; probe cause preserved; probe-only bounded retry), ≈1.5 CPU-h; audits are deterministic per campaign and
+seed, so completing them changes no selection; treated like a §3.1 infrastructure loss. A — a third full re-run (≈10 CPU-h; same probe risk
+unless fixed). C — report HPO-REF on six nodes with tabular_mlp disclosed as missing.
+**Proposed reply (NOT yet given by the author):** "HPO-REF 按方案 B：基础设施故障，审过后补完 tabular_mlp 的 36 个审计（保留已完成的 campaign 和 216 个审计并做哈希核对），重发 note 经独立审阅后由协调者发布并推 main"

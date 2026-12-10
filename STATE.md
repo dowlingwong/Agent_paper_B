@@ -1050,3 +1050,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **02:45:** Scratch deletion done (author: '删除 .local-round 旧临时目录和 _to_delete'): old .local-round dirs deleted + _to_delete/cleanup-20261208 deleted; each re-checked (inside .local-round, not a registered worktree, no change in 48 h). Free disk now reported to the author.
 
 **04:00:** HPO-REF audit 204/252 (compute 191). Local round ended on the 180-min timeout (last checkpoint 17:54; A4 split branches a4-runner-final 221d21dd, a4-release-on-runner c9f797a3 pushed) → restarted immediately (it had sat idle 30 min). step-5 896.07 CNY. Awaiting author: storage protocol; C1 CONFIRM.
+
+**04:30:** HPO-REF attempt-2 STOP (compute 192): 252/252 campaigns, 216/252 audits (6 nodes complete), worker-python probe failure at first tabular_mlp audit (transient; probe passes now; cause not preserved); sealed. Remedy prep B carded to Compute (audit-completion of 36, probe cause + bounded retry); author asked A/B/C (AUTHOR.md).
