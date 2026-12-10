@@ -216,3 +216,123 @@ unit-3/4 items are listed as omissions.
 | R1-POSTFREEZE-C1-UNIT5-CONFIRM | Post-freeze amendment unit 5 `r1/c3/c1_rates.py` @ `d23cbb2a1a906af4f5e5b4b9fbff27365536e062`, sha256 `9ca9dc66b62d57d24099f1e5dd410045f72b133e53812a9182805a954289acaf`, is bound under A§12 item 22 of `authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md` (sha256 `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51`) as the code of C1 (A§7, A§8 unit 5), reviewed `docs/r1/reviews/C1_UNIT5_CLAUDE_REVIEW_20261210.md` (accepted with conditions). Its label-free chain check (exact equality) runs before the T0 test release row, from a committed checkout whose `r1/c3/dataset.py` and `r1/c3/features.py` are byte-identical to the sweep-2 release-code commit `a9d8ff5e6964ae25730b266d854927d85dc99c94` (A§7.4 (4)) and whose `r1/c3/release.py` has sha256 `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`; its `chain_check.json` and `SHA256SUMS` (campaign ids and counts, no values) are committed with the table and receipt sha256s checked against A§7.1. The full C1 is computed once after the T0 test release row from the same code bytes; the partial mode runs only if the submission version is assembled without that row (R1-STEP-ORDER (2)(d)). |
 
 FINAL VERDICT: ACCEPTED WITH CONDITIONS @ d23cbb2a1a906af4f5e5b4b9fbff27365536e062
+
+---
+
+## Addendum (10 December 2026): chain-check checkout `c1-chain-checkout-20261210`
+
+Code-Commit: 95a1eb173c02ecabad37138526502eb8b26fe691
+Verdict: NOT ACCEPTED (the checkout is prepared correctly, but `c1_rates.py` cannot pass sweep 1 on the real inputs; the earlier verdict above is withdrawn for binding)
+
+Scope: branch `c1-chain-checkout-20261210` @ `95a1eb173c02ecabad37138526502eb8b26fe691` (commits `75931d55`, `95a1eb17`;
+parent `f09d73f1`) and Local's report `coord/local` @ `dc97fae5`. I ran only synthetic code and read only receipt
+metadata (`inputs.proposals_sha256`, `release_commit` of the two committed receipt copies).
+
+### (1) Diff and (2) pins
+
+- Against its base `f09d73f1` the branch changes five files only: `r1/c3/c1_rates.py` (added), `r1/c3/dataset.py`
+  (reverted to `a9d8ff5e`), `r1/scripts/c1_chain_check_run.py` (added), `r1/tests/test_c1_chain_check_run.py`
+  (added) and `r1/tests/test_c3_c1_rates.py` (added). Every other file is `f09d73f1`'s bytes.
+- **`origin/main` has since moved to `13697601`.** It adds the 10 Dec (b) PLAN rows (R1-HPO-REF-STAGE-B,
+  R1-A4-SUPPLEMENTARY-FREEZE), `r1/c3/d3/hpo_stage.py`, its test and HPO/A4 documents. None of these is on the C1
+  code path, and the chain check compares PLAN and gate with HEAD only (`analysis_guard.require_d8_confirmation`). So
+  being behind main does not block the chain check. Note, though, that "every other file is main's bytes" holds against
+  the base and not against current main. `release.py` and every `G5_TAILS_CODE_PINS` file are unchanged on current
+  main as well.
+- The four pinned files have the stated hashes: `c1_rates.py` `9ca9dc66…`, `dataset.py` `30a195e2…` (=
+  `a9d8ff5e`'s), `features.py` `61309a3b…` (identical at `a9d8ff5e` and main), `release.py` `5b5f6d4f…`. ✓
+
+### (3) Runner
+
+`r1/scripts/c1_chain_check_run.py` (sha256 of the branch file is in its `run_record.json` at run time) implements C2:
+- It checks both A§7.1 table pins.
+- It checks the sweep-2 train/dev receipt against `de95b218…` and against the binding's sha.
+- It checks each receipt's `inputs.proposals_sha256` against the A§7.1 pin.
+
+Both committed receipt copies carry exactly those `inputs.proposals_sha256` values (`b713c423…`, `379b17ca…`).
+`verify_inputs` runs before `c1_rates.main`. On any mismatch it raises, the output directory is never created, and no
+receipt or run record is written. It reads table bytes for hashing and receipt metadata only, never a label or value.
+
+Small points, no change required:
+- The sweep-1 receipt is checked only if the binding supplies it. Local's binding does supply it.
+- A `C1Refusal` from the runner ends in a traceback (exit 1) rather than the CLI message.
+- `run_record.json` does not cross-check `chain_check.json`'s own `table_proposals_sha256`. The hashes it records make
+  that check easy for a reviewer.
+
+### (4) Tests and builder check in that tree
+
+- `r1/tests/test_c3_c1_rates.py` + `r1/tests/test_c1_chain_check_run.py`: **77 passed**.
+- `c1_rates._assert_sweep2_builder(<committed sweep-2 receipt copy>, repo)` **passes** in this tree.
+
+### MAJOR B1 (new; a defect in `c1_rates.py`, which my first review missed): sweep 1 is refused on the real inputs
+
+`_index_binding` (`c1_rates.py:332–352`, here `:336–337` and `:348`) requires the supplied index and classification
+paths to resolve to the paths written in the table's `build.json`. Sweep 1's sealed `build.json` records
+(`SWEEP1_RELEASE_DIAGNOSIS_20261122.md` lines 58–64):
+- `classification.path` =
+  `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/paper/results/r1/evidence/C3_sweep_classification_20261028.json`;
+- a **relative** `sweep_index.path`, which `Path(...).resolve()` resolves against the process CWD.
+
+The sweep-1 replay that A§7.4 (4) requires runs `sweep1_compat.rebuild_v2_table`, and the `ab79b4ce` builder inside it
+requires the index and classification to lie **inside the supplied paper root** (`ab79b4ce:r1/c3/dataset.py:273–274`).
+The binding has one `paper_root` for both sweeps, and it must be the `/work` audit checkout for sweep 2. So no binding
+satisfies both:
+- `/work` paths fail `_index_binding`;
+- the `/ceph` classification fails the replay;
+- a `/ceph` paper root breaks sweep 2, and that root's `origin/main` is stale (diagnosis lines 75–78).
+
+I reproduced the `_index_binding` refusals synthetically with the diagnosis's path shapes:
+- `sweep1: supplied index is not the index pinned by build.json`;
+- with the index matched, `sweep1: supplied classification is not the one pinned by build.json` for a `/work`
+  classification with identical bytes.
+
+The amendment declares the opposite: A§7.4 (4) runs the sweep-1 replay "with `build.json` equal after the provenance
+normalisation of R1-SWEEP1-RELEASE-COMPAT-SCOPE (the classification and sweep-index paths removed, their sha256s still
+checked)". The release step itself ran with the `/work` paths. The Compute command below would therefore exit 1 with no
+receipt. That is fail-closed, so no harm is done, but it blocks the chain check.
+
+**Required fix (new `c1_rates.py` bytes, then re-review):**
+- For sweep 1, drop the path equality in `_index_binding`. Keep the sha256 equality of the supplied index and
+  classification with `build.json`'s pins, require both to lie inside `paper_root` (as the release check does), and
+  record the pinned and supplied paths in `input_bindings`.
+- Sweep 2's absolute `/work` pin is unaffected.
+- Add a regression with exactly these shapes (relative index pin, `/ceph` classification pin, `/work` supplied paths
+  with identical bytes → accepted; different bytes → refused).
+- The fix changes the `c1_rates.py` sha256. **Do not bring a CONFIRM row for `9ca9dc66…`.** The proposed row above
+  must cite the fixed sha, and the checkout must carry the fixed file.
+
+### (5) What Compute must do on deepthought (after the fix is reviewed and the checkout updated)
+
+1. Use a clean code worktree at the accepted checkout tip. Do not run from inside `/work/dwong/s2_audit_20261122/paper`:
+   `-m` would put that tree's `r1` package first on `sys.path`.
+2. Refresh the data root `/work/dwong/s2_audit_20261122/paper`. The `ab79b4ce` builder's `_verify_published`
+   (`ab79b4ce:r1/c3/dataset.py:221–230, 290`) requires this root's `refs/remotes/origin/main` to equal
+   `git ls-remote origin main`, and its working `docs/r1/PLAN.md`, `docs/r1/authorizations/c3_sweep1_20261027.md`, the
+   classification's source index and the sidecar to equal the published main bytes. So run `git fetch origin` and
+   bring those tracked files to current main. Also check:
+   - its HEAD has the sweep-1 ledgers as committed, clean regular blobs (`_bind_sweep1_ledger_blobs`);
+   - it holds the commit `a9d8ff5e` (for `_assert_sweep2_builder`);
+   - it holds the pinned sweep-2 collection counts (`sweep2_batch.verify`).
+3. Use the binding from Local's report. Under the fixed code the sweep-1 index and classification stay at the `/work`
+   paths, as in the release step.
+4. Command (interpreter as used by both train/dev releases), with `/tmp` on local disk (`audit._verify_replay`):
+
+```text
+cd <clean code worktree at the accepted checkout tip>
+TMPDIR=$(mktemp -d /tmp/c1chain.XXXXXX) PYTHONDONTWRITEBYTECODE=1 \
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+/ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B -m r1.scripts.c1_chain_check_run \
+  --binding /work/dwong/c1_chain_check_20261210/binding.json \
+  --out-dir /work/dwong/c1_chain_check_20261210/attempt-01
+```
+
+5. The output directory must not exist.
+   - Exit 0 means pass; exit 2 means a valid receipt with campaigns left out. Commit
+     `attempt-01/chain_check.json`, `attempt-01/SHA256SUMS` and `attempt-01/run_record.json`, plus the binding file
+     (paths and hashes only), on the checkout branch with a short run record: host, code worktree HEAD, data-root HEAD,
+     interpreter.
+   - Exit 1 means an input refusal: nothing is written. Do not edit inputs or code to get around it. Report it.
+6. Do the step-2 freshness check immediately before the run. The later `analyze` must use the same code bytes
+   (`code_bindings`).
+
+FINAL VERDICT: NOT ACCEPTED @ 95a1eb173c02ecabad37138526502eb8b26fe691
