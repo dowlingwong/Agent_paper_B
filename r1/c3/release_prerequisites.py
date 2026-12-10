@@ -665,6 +665,8 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
             raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has malformed unit {unit}")
         if status["status"] == "omitted":
             unit_keys = UNIT_OMITTED_KEYS
+            if not isinstance(status.get("reason"), str) or not status["reason"].strip():
+                raise PrerequisiteStop(f"STOP: the sealed unit {unit} omission reason is malformed")
         elif status.get("binding") == "CONFIRM":
             unit_keys = UNIT_CONFIRM_KEYS
         elif status.get("binding") == "A§13":
@@ -717,6 +719,9 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
         raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed unit-5 chain status")
     if set(chain) != (CHAIN_COMMITTED_KEYS if chain["status"] == "committed" else CHAIN_NOT_REQUIRED_KEYS):
         raise PrerequisiteStop("STOP: the sealed unit-5 chain proof has extra or missing fields")
+    if chain["status"] == "not_required" and (not isinstance(chain.get("reason"), str) or
+                                               not chain["reason"].strip()):
+        raise PrerequisiteStop("STOP: the sealed unit-5 chain omission reason is malformed")
     if (units[5]["status"] == "bound") != (chain["status"] == "committed"):
         raise PrerequisiteStop("STOP: the sealed unit-5 chain status disagrees with the unit-5 binding")
     if chain["status"] == "committed":
@@ -822,6 +827,9 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
                                                    primary_sha256=primary_pin["sha256"],
                                                    amendment={"path": amendment_pin["path"],
                                                               "sha256": amendment_pin["sha256"]})
+                af._pin(a4["preselect"], "A4 proof PRE-SELECT", path_re=af.PRESELECT_PATH_RE)
+                if a4["preselect"] != arm["preselect"]:
+                    raise af.A4FreezeError("A4 proof PRE-SELECT differs from the supplementary record")
             except (af.A4FreezeError, KeyError, TypeError, ValueError) as exc:
                 raise PrerequisiteStop(f"STOP: the sealed A4 supplementary record is malformed: {exc}") from exc
             pattern = (rf"A4 supplementary record `{re.escape(a4['path'])}` sha256 `{re.escape(a4['sha256'])}` is confirmed; "

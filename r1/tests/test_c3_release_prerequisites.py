@@ -316,7 +316,8 @@ def test_consistent_failed_chain_receipt_is_committed_evidence(paper):
         RP.check_prerequisite_proof("T0", row, forged, root=paper.root, release_commit=execution)
 
 
-@pytest.mark.parametrize("case", ["missing_unit", "extra_top_level", "non_boolean_pass", "extra_unit_field"])
+@pytest.mark.parametrize("case", ["missing_unit", "extra_top_level", "non_boolean_pass", "extra_unit_field",
+                                  "omission_reason_object"])
 def test_malformed_proof_is_refused(paper, case):
     info = _chain_evidence(paper)
     row, proof, _ = _install_chain(paper, info)
@@ -328,6 +329,8 @@ def test_malformed_proof_is_refused(paper, case):
         forged["unexpected"] = "not values-free proof schema"
     elif case == "extra_unit_field":
         forged["units"][3]["unexpected"] = "not in the exact unit schema"
+    elif case == "omission_reason_object":
+        forged["units"][3]["reason"] = {"delta": 0.123}
     else:
         forged["unit5_chain_check"]["pass"] = "true"
     with pytest.raises(RP.PrerequisiteStop):
@@ -461,6 +464,15 @@ def test_supplementary_structural_tamper_with_updated_hashes_is_refused(paper, t
     row, proof, execution = _recommit_supplementary(paper, world, record=record, preselect=preselect)
     with pytest.raises(RP.PrerequisiteStop, match="record is malformed|PRE-SELECT"):
         RP.check_prerequisite_proof("T0", row, proof, root=paper.root, release_commit=execution)
+
+
+def test_supplementary_proof_preselect_pin_rejects_extra_fields(paper, tmp_path, monkeypatch):
+    world = _supplementary_world(paper, tmp_path, monkeypatch)
+    execution = _execution_head(paper)
+    forged = copy.deepcopy(world["proof"])
+    forged["a4"]["preselect"]["delta"] = 0.123
+    with pytest.raises(RP.PrerequisiteStop, match="PRE-SELECT"):
+        RP.check_prerequisite_proof("T0", world["row"], forged, root=paper.root, release_commit=execution)
 
 
 def test_legacy_chain_release_pin_requires_the_historical_signed_supersession(paper, tmp_path, monkeypatch):
