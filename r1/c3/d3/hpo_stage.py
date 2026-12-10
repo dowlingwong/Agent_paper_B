@@ -20,16 +20,20 @@ scene and is never retried into the same directory.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import getpass
 import hashlib
 import json
+import math
 import os
 import platform
 import re
+import resource
 import shutil
 import socket
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, distributions, version
 from pathlib import Path
@@ -40,26 +44,49 @@ from r1.c3.d3 import audit as g6, hpo_runner
 from r1.harness import harness_commit, import_harness
 from r1.noise.screen_measure import read_data_cache, tree_sha256
 
+try:  # POSIX only; the stage runs on deepthought, but the tests may run on a non-POSIX host.
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None  # type: ignore[assignment]
+
 STAGE = hpo.STAGE
 PLAN_SCHEMA = "r1_d3_hpo_stage_plan/v1"
 PREFLIGHT_SCHEMA = "r1_d3_hpo_stage_preflight/v1"
 STAGE_SCHEMA = "r1_d3_hpo_stage/v1"
-MAX_WORKERS = 16
+SMOKE_SCHEMA = "r1_d3_hpo_smoke/v1"
+MAX_WORKERS = 8
 MIN_FREE_CPUS = 10
+# The operator protocol (§7.2): a declared 24-CPU block, locked on deepthought.  0-23 leaves 24-39
+# free for a later 16-worker audit (C1, the A4 gate, a terminal audit).  Campaigns run one thread
+# each; eight concurrent jobs use eight of the block's 24 CPUs.
+CPU_BLOCK = tuple(range(0, 24))
+CPU_BLOCK_LABEL = "0-23"
+CPU_BLOCK_SIZE = len(CPU_BLOCK)
+CPU_LOCK_NAME = "cpus-0-23.lock"
+THREAD_ENV = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+              "NUMEXPR_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
 OPENML_NODES = tuple(n for n in D3.NODES if n.startswith("openml_"))
+# The engineering smoke uses the declared smoke instances and two engineering-only audit blocks
+# (6311-6320, 6321-6330).  They never enter an outcome table or a production audit.
+SMOKE_NODES = ("digits_mlp", "openml_breast_w")
+SMOKE_AUDIT_SEEDS = {6301: tuple(range(6311, 6321)), 6302: tuple(range(6321, 6331))}
 # Frozen sources: the note may restate these, but a restated value never overrides the frozen constant.
 PREDECL_SHA256 = "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af"
 ANALYSIS_SHA256 = "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb"
-# Revision 7 section 7.2 e1 audit basis on deepthought ("a difference is a STOP").
+# Revision 7 section 7.2 e1 audit basis on deepthought ("a difference is a STOP").  The campaign
+# worker uses the same four package versions; Python 3.13.15 differs from Ada's 3.11.12 exactly as
+# §7.2(4) already discloses.
 AUDIT_PINS = {"python": "3.13.15", "numpy": "2.4.4", "pandas": "3.0.3", "scipy": "1.17.1",
               "scikit-learn": "1.8.0"}
+WORKER_PINS = {"numpy": "2.4.4", "pandas": "3.0.3", "scipy": "1.17.1", "scikit-learn": "1.8.0"}
 NOTE_REQUIRED = (
     "stage", "label", "phase", "approved", "signed_by", "predeclaration",
     "predeclaration_sha256", "paper_commit", "harness_commit", "analysis_sha256",
     "launcher_sha256", "data_cache_root", "data_cache_manifest_sha256",
     "data_cache_tree_sha256", "smac_pins_sha256", "preflight_receipt",
-    "preflight_receipt_sha256", "audit_python", "worker_python", "arms", "nodes",
-    "instances", "W", "proposal_cap", "repetitions", "audit", "host", "workers",
+    "preflight_receipt_sha256", "audit_python", "worker_python", "worker_pins_sha256",
+    "arms", "nodes", "instances", "W", "proposal_cap", "repetitions", "audit", "host",
+    "workers", "cpu_block",
 )
 
 
@@ -198,6 +225,8 @@ def note_approval(fields: Mapping[str, str], *, require_signed: bool) -> None:
     _require(fields["nodes"] == ", ".join(D3.NODES), "the note nodes differ from D.3's seven T0 nodes")
     _require(fields["instances"] == "6201-6218", "the note instance block is not 6201-6218")
     _require(fields["host"] == "deepthought CPU only", "the HPO-REF stage runs on deepthought CPUs only")
+    _require(fields["cpu_block"] == CPU_BLOCK_LABEL,
+             f"the note cpu_block is not the declared {CPU_BLOCK_LABEL}")
     _require("K = 10" in fields["audit"] and "6701-6880" in fields["audit"],
              "the note audit block is not K = 10, 6701-6880")
 
@@ -335,6 +364,19 @@ def _probe_audit_python(python: Path | str) -> dict[str, Any]:
     return observed
 
 
+def _probe_campaign_worker(python: Path | str) -> dict[str, Any]:
+    """Probe the campaign worker and refuse any package version that differs from ``WORKER_PINS``.
+
+    B1: every worker run that drives an HPO-REF keep/incumbent decision must run under D.3's
+    package basis (revision 7 §7.2(4)), not under the separate SMAC environment.
+    """
+    observed = _probe_worker_runtime(python)
+    wrong = {name: (observed["worker_versions"].get(name), pin) for name, pin in WORKER_PINS.items()
+             if observed["worker_versions"].get(name) != pin}
+    _require(not wrong, f"the campaign worker differs from the D.3 worker basis: {wrong}")
+    return observed
+
+
 def _same_worker(expected: Mapping[str, Any], observed: Mapping[str, Any]) -> bool:
     keys = ("worker_python", "worker_prefix", "worker_versions", "package_list_sha256")
     return all(expected.get(key) == observed.get(key) for key in keys)
@@ -363,6 +405,49 @@ def _smac_environment() -> dict[str, Any]:
             "pins_sha256": sha256_json(hpo.SMAC_PINS), "installed": installed}
 
 
+def _cotenancy_snapshot() -> dict[str, Any]:
+    """Other users' process count and resident memory only (no names, no command lines)."""
+    try:
+        raw = subprocess.check_output(["ps", "-eo", "user=,rss="], text=True, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return {"foreign_processes": None, "foreign_rss_mib": None, "captured_utc": utc_now()}
+    me = getpass.getuser()
+    foreign = 0
+    foreign_rss_kib = 0
+    for line in raw.splitlines():
+        columns = line.split()
+        if len(columns) < 2 or not columns[1].isdigit():
+            continue
+        if columns[0] != me:
+            foreign += 1
+            foreign_rss_kib += int(columns[1])
+    return {"foreign_processes": foreign, "foreign_rss_mib": round(foreign_rss_kib / 1024.0, 1),
+            "captured_utc": utc_now()}
+
+
+def _append_cotenancy(out: Path, phase: str, campaign_id: str, workers: int) -> None:
+    record = {"captured_utc": utc_now(), "phase": phase, "campaign_id": campaign_id,
+              "host": socket.gethostname(), "our_workers": workers,
+              "cpu_block": CPU_BLOCK_LABEL, **_cotenancy_snapshot()}
+    with (out / "cotenancy.log").open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, sort_keys=True) + "\n")
+
+
+def _apply_cpu_block() -> None:
+    """Pin this process (and every child it starts) to the declared CPU block."""
+    if not hasattr(os, "sched_setaffinity"):
+        return
+    current = set(os.sched_getaffinity(0))
+    _require(set(CPU_BLOCK).issubset(current),
+             f"the process affinity {sorted(current)} does not cover the declared block {CPU_BLOCK_LABEL}")
+    os.sched_setaffinity(0, set(CPU_BLOCK))
+
+
+def _set_thread_caps() -> None:
+    for key, value in THREAD_ENV.items():
+        os.environ[key] = value
+
+
 def _host_state(workers: int) -> dict[str, Any]:
     _require(type(workers) is int and 1 <= workers <= MAX_WORKERS,
              f"workers must be 1..{MAX_WORKERS}, not {workers!r}")
@@ -371,13 +456,22 @@ def _host_state(workers: int) -> dict[str, Any]:
     _require(getpass.getuser() == "dwong",
              f"the HPO-REF stage runs as dwong, not {getpass.getuser()!r}")
     cpu = os.cpu_count() or 1
-    _require(cpu - workers >= MIN_FREE_CPUS,
-             f"{workers} workers leave {cpu - workers} CPUs, less than the {MIN_FREE_CPUS} the host keeps free")
+    affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else list(range(cpu))
+    _require(CPU_BLOCK_SIZE <= len(affinity),
+             f"the {CPU_BLOCK_LABEL} block needs {CPU_BLOCK_SIZE} CPUs, the process has {len(affinity)}")
+    _require(set(CPU_BLOCK).issubset(set(affinity)),
+             f"the process affinity {affinity} does not cover the declared block {CPU_BLOCK_LABEL}")
+    _require(len(affinity) - workers >= MIN_FREE_CPUS,
+             f"{workers} workers leave {len(affinity) - workers} CPUs in the block, less than the "
+             f"{MIN_FREE_CPUS} the host keeps free")
     load = os.getloadavg()[0]
     mem = os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
     return {"hostname": socket.gethostname(), "platform": platform.platform(),
-            "cpu_count": cpu, "load1": float(load), "memory_available_bytes": int(mem),
-            "workers": workers, "free_cpus_after_workers": cpu - workers}
+            "cpu_count": cpu, "cpu_affinity": affinity, "cpu_block": CPU_BLOCK_LABEL,
+            "cpu_block_size": CPU_BLOCK_SIZE, "load1": float(load),
+            "memory_available_bytes": int(mem), "workers": workers,
+            "free_cpus_after_workers": len(affinity) - workers,
+            "cotenancy": _cotenancy_snapshot()}
 
 
 def _output_check(out: Path, repo_root: Path) -> dict[str, Any]:
@@ -389,6 +483,31 @@ def _output_check(out: Path, repo_root: Path) -> dict[str, Any]:
     _require(out.parent.is_dir(), f"the output parent does not exist: {out.parent}")
     _require(os.access(out.parent, os.W_OK), f"the output parent is not writable: {out.parent}")
     return {"path": str(out), "parent": str(out.parent)}
+
+
+@contextlib.contextmanager
+def _cpu_lock(root: Path):
+    """Exclusive non-blocking lease on the declared CPU block (``cpus-0-23.lock``)."""
+    if fcntl is None:  # pragma: no cover - the production host is POSIX
+        yield None
+        return
+    path = Path(root) / CPU_LOCK_NAME
+    handle = path.open("a+", encoding="utf-8")
+    try:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise StageStop(f"the declared CPU block {CPU_BLOCK_LABEL} is leased by another job: {path}") from exc
+        handle.seek(0)
+        handle.truncate()
+        handle.write(json.dumps({"pid": os.getpid(), "host": socket.gethostname(),
+                                 "cpu_block": CPU_BLOCK_LABEL, "acquired_utc": utc_now()},
+                                sort_keys=True) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+        yield path
+    finally:
+        handle.close()
 
 
 # ---------------------------------------------------------------------------
@@ -414,6 +533,8 @@ def build_plan(*, repo_root: Path | str, harness: Path | str, note_path: Path | 
     _pinned_harness(harness)
     _require(fields["harness_commit"] == hpo.HARNESS_PIN, "the note's harness_commit differs from the reviewed pin")
     _require(fields["workers"] == str(workers), "the note's workers differ from --workers")
+    _require(fields["cpu_block"] == CPU_BLOCK_LABEL,
+             f"the note's cpu_block is not the reviewed {CPU_BLOCK_LABEL}")
     state = _repo_state(repo_root)
     _require(not state["code_dirty"], "the R1 code tree has uncommitted changes")
     # The note's paper_commit must name this checkout (a placeholder is allowed only in the preflight draft).
@@ -427,6 +548,11 @@ def build_plan(*, repo_root: Path | str, harness: Path | str, note_path: Path | 
     declared_analysis = _note_hash(fields, "analysis_sha256")
     if declared_analysis:
         _require(analysis_sha == declared_analysis, "d3_analysis.py differs from the note")
+    worker = _probe_campaign_worker(worker_python)
+    declared_worker_pins = _note_hash(fields, "worker_pins_sha256")
+    if declared_worker_pins:
+        _require(sha256_json(WORKER_PINS) == declared_worker_pins,
+                 "WORKER_PINS differs from the note")
     audit_worker = _probe_audit_python(audit_python)
     launcher_sha = sha256_file(Path(__file__))
     declared_launcher = _note_hash(fields, "launcher_sha256")
@@ -486,7 +612,10 @@ def build_plan(*, repo_root: Path | str, harness: Path | str, note_path: Path | 
         "audit_seed_base": D3.AUDIT_SEED_BASE,
         "data_cache": cache, "smac": {"version": hpo.SMAC_VERSION_REQUIRED, "pins": dict(hpo.SMAC_PINS),
                                        "pins_sha256": sha256_json(hpo.SMAC_PINS)},
-        "worker_python": str(Path(worker_python)), "workers": workers,
+        "worker_python": str(Path(worker_python)), "worker": worker,
+        "worker_pins": dict(WORKER_PINS), "worker_pins_sha256": sha256_json(WORKER_PINS),
+        "workers": workers, "cpu_block": CPU_BLOCK_LABEL, "cpu_block_size": CPU_BLOCK_SIZE,
+        "cpu_lock": CPU_LOCK_NAME, "thread_env": dict(THREAD_ENV),
         "audit_python": str(Path(audit_python)), "audit_worker": audit_worker,
         "node_inputs": nodes, "grid": grid,
         "expected": {
@@ -540,7 +669,7 @@ def preflight(*, repo_root: Path | str, harness: Path | str, note_path: Path | s
         fields, _sha, _path = read_note(note_path)
         check("note_approval", lambda: note_approval(fields, require_signed=fields["approved"] == "true"))
         check("smac_environment", lambda: details.setdefault("smac", _smac_environment()))
-        check("worker_environment", lambda: details.setdefault("worker", _probe_worker_runtime(worker_python)))
+        check("worker_environment", lambda: details.setdefault("worker", _probe_campaign_worker(worker_python)))
         check("audit_environment", lambda: details.setdefault("audit_worker", _probe_audit_python(audit_python)))
         check("host", lambda: details.setdefault("host", _host_state(workers)))
         check("constants", lambda: _check_constants(plan))
@@ -578,8 +707,16 @@ def _check_constants(plan: Mapping[str, Any]) -> dict[str, Any]:
     wrong = {name: (versions.get(name), pin) for name, pin in AUDIT_PINS.items()
              if versions.get(name) != pin}
     _require(not wrong, f"the audit environment differs from the frozen section 7.2 e1 basis: {wrong}")
+    worker = plan.get("worker") or {}
+    worker_wrong = {name: ((worker.get("worker_versions") or {}).get(name), pin)
+                    for name, pin in WORKER_PINS.items()
+                    if (worker.get("worker_versions") or {}).get(name) != pin}
+    _require(not worker_wrong, f"the campaign worker differs from the D.3 worker basis: {worker_wrong}")
+    _require(plan.get("workers") == MAX_WORKERS and plan.get("cpu_block") == CPU_BLOCK_LABEL,
+             "the plan's worker/jobs count or CPU block differs from the reviewed operator protocol")
     return {"campaigns": 252, "worker_runs": 5_040, "audit_runs": 2_520,
-            "smac_asks": 2_520, "rs_draws_max": 10_080, "audit_pins": dict(AUDIT_PINS)}
+            "smac_asks": 2_520, "rs_draws_max": 10_080, "audit_pins": dict(AUDIT_PINS),
+            "worker_pins": dict(WORKER_PINS), "cpu_block": CPU_BLOCK_LABEL}
 
 
 # ---------------------------------------------------------------------------
@@ -595,12 +732,18 @@ def _sigma_table() -> dict[str, float]:
 
 def _campaign_job(payload: Mapping[str, Any]) -> dict[str, Any]:
     os.environ["AR_HARNESS_ROOT"] = str(payload["harness_root"])
-    path = hpo_runner.run_cpu_campaign(
-        str(payload["arm"]), str(payload["node"]), int(payload["instance_seed"]), int(payload["repetition"]),
-        Path(payload["output_root"]), expected_start_sha256=str(payload["start_config_sha256"]),
-        data_cache_root=payload.get("data_cache_root"), data_cache_sha256=payload.get("data_cache_sha256"),
-        worker_python=Path(payload["worker_python"]),
-    )
+    _set_thread_caps()
+    cotenancy_root = Path(payload["cotenancy_root"])
+    _append_cotenancy(cotenancy_root, "campaign_start", str(payload["campaign_id"]), int(payload["jobs"]))
+    try:
+        path = hpo_runner.run_cpu_campaign(
+            str(payload["arm"]), str(payload["node"]), int(payload["instance_seed"]), int(payload["repetition"]),
+            Path(payload["output_root"]), expected_start_sha256=str(payload["start_config_sha256"]),
+            data_cache_root=payload.get("data_cache_root"), data_cache_sha256=payload.get("data_cache_sha256"),
+            worker_python=Path(payload["worker_python"]),
+        )
+    finally:
+        _append_cotenancy(cotenancy_root, "campaign_end", str(payload["campaign_id"]), int(payload["jobs"]))
     return {"campaign_id": payload["campaign_id"], "path": str(path)}
 
 
@@ -662,9 +805,13 @@ def _verify_signed(plan: Mapping[str, Any], preflight_receipt: Mapping[str, Any]
     observed_audit = _probe_audit_python(plan["audit_python"])
     _require(_same_worker(plan["audit_worker"], observed_audit),
              "the audit interpreter or packages changed since the preflight")
-    observed_worker = _probe_worker_runtime(Path(plan["worker_python"]))
+    observed_worker = _probe_campaign_worker(Path(plan["worker_python"]))
     _require(_same_worker(preflight_receipt.get("worker") or {}, observed_worker),
              "the campaign worker interpreter or packages changed since the preflight")
+    _require(_same_worker(plan.get("worker") or {}, observed_worker),
+             "the campaign worker differs from the plan")
+    # M2: the launch re-checks the host, the declared CPU block and the lease before any campaign.
+    _host_state(int(plan["workers"]))
     root = Path(__file__).resolve().parents[3]
     state = _repo_state(root)
     _require(not state["code_dirty"], "the launch checkout has uncommitted or untracked R1 code")
@@ -693,6 +840,7 @@ def _subprocess_audit(plan: Mapping[str, Any], out: Path, campaign: Mapping[str,
         cmd.extend(["--data-cache-root", str(plan["data_cache"]["path"]),
                     "--data-cache-sha256", str(campaign["data_cache_sha256"])])
     env = dict(os.environ)
+    env.update(THREAD_ENV)
     env["PATH"] = str(Path(audit["worker_python"]).parent) + os.pathsep + env.get("PATH", "")
     repo_root = str(Path(__file__).resolve().parents[3])
     env["PYTHONPATH"] = repo_root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
@@ -710,10 +858,24 @@ def run_stage(stage_dir: Path | str, *, jobs: int = 1,
               audit_runner: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
     """Run every campaign and audit once.  The caller must bind an author-signed note first."""
     stage_dir = Path(stage_dir)
+    _require(1 <= jobs <= MAX_WORKERS, f"jobs must be 1..{MAX_WORKERS}")
+    _apply_cpu_block()
+    _set_thread_caps()
     plan = json.loads((stage_dir / "plan.json").read_text(encoding="utf-8"))
     receipt = json.loads((stage_dir / "preflight.json").read_text(encoding="utf-8"))
+    _require(plan.get("workers") == jobs,
+             f"--jobs {jobs} differs from the preflighted workers {plan.get('workers')}")
     fields = _verify_signed(plan, receipt, stage_dir, note_path)
-    _require(1 <= jobs <= MAX_WORKERS, f"jobs must be 1..{MAX_WORKERS}")
+    _require(fields.get("workers", str(jobs)) == str(jobs), "the note's workers differ from --jobs")
+    with _cpu_lock(stage_dir):
+        return _run_stage_locked(stage_dir, plan, receipt, jobs=jobs, note_path=note_path,
+                                 campaign_runner=campaign_runner, audit_runner=audit_runner)
+
+
+def _run_stage_locked(stage_dir: Path, plan: Mapping[str, Any], receipt: Mapping[str, Any], *,
+                      jobs: int, note_path: Path | str | None,
+                      campaign_runner: Callable[[Mapping[str, Any]], dict[str, Any]] | None,
+                      audit_runner: Callable[..., dict[str, Any]] | None) -> dict[str, Any]:
     out = stage_dir / "run"
     _require(not out.exists(), f"the production output already exists: {out}")
     analysis_guard.refuse_sealed(out)
@@ -728,6 +890,7 @@ def run_stage(stage_dir: Path | str, *, jobs: int = 1,
     (out / "campaigns").mkdir()
     (out / "audits").mkdir()
     (out / "scratch").mkdir()
+    (out / "cotenancy.log").write_text("", encoding="utf-8")
     started = utc_now()
     records: list[dict[str, Any]] = []
     runner_call = campaign_runner or _default_campaign_runner
@@ -736,25 +899,39 @@ def run_stage(stage_dir: Path | str, *, jobs: int = 1,
         payload = dict(campaign)
         payload.update({"harness_root": plan["harness_root"], "worker_python": plan["worker_python"],
                         "data_cache_root": plan["data_cache"]["path"] if campaign["node"].startswith("openml_") else None,
-                        "output_root": str(out / "campaigns" / campaign["campaign_id"])})
+                        "output_root": str(out / "campaigns" / campaign["campaign_id"]),
+                        "cotenancy_root": str(out), "jobs": jobs})
         payloads.append(payload)
     try:
         if jobs == 1 or campaign_runner is not None:
             for payload in payloads:
-                records.append(runner_call(payload))
+                _append_cotenancy(out, "campaign_start", str(payload["campaign_id"]), jobs)
+                try:
+                    records.append(runner_call(payload))
+                finally:
+                    _append_cotenancy(out, "campaign_end", str(payload["campaign_id"]), jobs)
         else:
             from concurrent.futures import ProcessPoolExecutor
 
             with ProcessPoolExecutor(max_workers=jobs) as pool:
                 for record in pool.map(_campaign_job, payloads):
                     records.append(record)
-        (out / "campaigns.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         failed = 0
         total = 0
+        worker_seconds = 0.0
         for record in records:
             charged = json.loads((Path(record["path"]) / "charged_runs.json").read_text(encoding="utf-8"))
+            successes = sum(1 for run in charged if run.get("success") is True)
+            failures = sum(1 for run in charged if run.get("success") is False)
+            record["worker_successes"] = successes
+            record["worker_failures"] = failures
+            record["worker_seconds"] = round(sum(float(run.get("seconds") or 0.0) for run in charged), 6)
             total += len(charged)
-            failed += sum(1 for run in charged if run.get("success") is False)
+            failed += failures
+            worker_seconds += float(record["worker_seconds"])
+            if successes == 0:
+                raise StageStop(f"{record['campaign_id']}: no successful worker run; the table is not built")
+        (out / "campaigns.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         rate = (failed / total) if total else 0.0
         if rate > 0.1853:
             raise StageStop(f"the pooled worker-failure rate is {rate:.4%} ({failed}/{total}), above 18.53%")
@@ -762,16 +939,21 @@ def run_stage(stage_dir: Path | str, *, jobs: int = 1,
         sigma = _sigma_table()
         for campaign, record in zip(plan["grid"], records):
             campaign_dir = Path(record["path"])
-            if audit_runner is not None:
-                row = audit_runner(campaign_dir, out / "audits" / campaign["campaign_id"],
-                                   sigma_node=sigma[campaign["node"]],
-                                   scratch=out / "scratch" / campaign["campaign_id"],
-                                   data_cache_root=plan["data_cache"]["path"]
-                                   if campaign["node"].startswith("openml_") else None,
-                                   data_cache_sha256=campaign["data_cache_sha256"],
-                                   expected_audit_worker=receipt["audit_worker"])
-            else:
-                row = _subprocess_audit(plan, out, campaign, campaign_dir, sigma[campaign["node"]])
+            campaign_id = str(campaign["campaign_id"])
+            _append_cotenancy(out, "audit_start", campaign_id, jobs)
+            try:
+                if audit_runner is not None:
+                    row = audit_runner(campaign_dir, out / "audits" / campaign_id,
+                                       sigma_node=sigma[campaign["node"]],
+                                       scratch=out / "scratch" / campaign_id,
+                                       data_cache_root=plan["data_cache"]["path"]
+                                       if campaign["node"].startswith("openml_") else None,
+                                       data_cache_sha256=campaign["data_cache_sha256"],
+                                       expected_audit_worker=receipt["audit_worker"])
+                else:
+                    row = _subprocess_audit(plan, out, campaign, campaign_dir, sigma[campaign["node"]])
+            finally:
+                _append_cotenancy(out, "audit_end", campaign_id, jobs)
             rows.append(row)
         table = hpo.build_table(rows, predeclaration_sha256=plan["predeclaration_sha256"],
                                 sigma_node=sigma, repetitions=plan["repetitions"])
@@ -782,10 +964,14 @@ def run_stage(stage_dir: Path | str, *, jobs: int = 1,
             "note_sha256": sha256_file(note_file), "plan_sha256": plan["plan_sha256"],
             "preflight_sha256": sha256_file(stage_dir / "preflight.json"),
             "campaigns": len(records), "audits": len(rows),
-            "failed_worker_runs": failed, "worker_runs": sum(int(r["worker_runs"]) for r in rows),
+            "worker_successes": total - failed, "failed_worker_runs": failed, "worker_runs": total,
+            "worker_seconds": round(worker_seconds, 6),
+            "worker_hours": round(worker_seconds / 3600.0, 6),
             "pooled_failure_rate": rate,
             "proposals": sum(int(r["proposals"]) for r in rows),
             "manager_calls": 0,
+            "jobs": jobs, "workers": plan.get("workers"), "cpu_block": plan.get("cpu_block"),
+            "cotenancy_sha256": sha256_file(out / "cotenancy.log"),
             "outcome_table_sha256": sha256_file(out / "outcome_table.json"),
             "status": "complete",
         }
@@ -802,6 +988,167 @@ def run_stage(stage_dir: Path | str, *, jobs: int = 1,
         except Exception:  # noqa: BLE001 - preserve the scene even if the seal is incomplete
             pass
         raise
+
+# ---------------------------------------------------------------------------
+# engineering smoke (M1): the real worker and audit path on the smoke instances
+# ---------------------------------------------------------------------------
+
+def engineering_smoke(*, repo_root: Path | str, harness: Path | str, data_cache_root: Path | str,
+                      worker_python: Path | str, audit_python: Path | str, out: Path | str,
+                      campaign_runner: Callable[[Mapping[str, Any]], dict[str, Any]] | None = None,
+                      audit_runner: Callable[..., list[Any]] | None = None) -> dict[str, Any]:
+    """Run the real campaign and audit path on seeds 6301-6302; no production instance or table.
+
+    This is ENGINEERING_ONLY.  It exercises the exact production envelope (same worker
+    interpreter, thread caps, CPU block, cache staging, campaign unit and §7.2 audit runner),
+    records per-campaign worker successes and failure classes, and measures the CPU-hour
+    projection that the stage note must carry.  It writes no outcome table.
+    """
+    repo_root, harness, out = Path(repo_root), Path(harness), Path(out)
+    _apply_cpu_block()
+    _set_thread_caps()
+    worker = _probe_campaign_worker(worker_python)
+    audit_worker = _probe_audit_python(audit_python)
+    _host_state(MAX_WORKERS)
+    cache = _cache_manifest(data_cache_root)
+    _output_check(out, repo_root)
+    with _cpu_lock(out.parent):
+        out.mkdir(parents=True, exist_ok=False)
+        analysis_guard.refuse_sealed(out)
+        (out / "cotenancy.log").write_text("", encoding="utf-8")
+        started = utc_now()
+        grid = []
+        for node in SMOKE_NODES:
+            for arm in D3.ARMS_HPO:
+                for seed in D3.SMOKE_SEEDS:
+                    grid.append({"campaign_id": D3.campaign_id(STAGE, arm, node, seed, 0),
+                                 "arm": arm, "node": node, "instance_seed": int(seed),
+                                 "repetition": 0, "start_config_sha256": None,
+                                 "data_cache_sha256": cache["nodes"].get(node)})
+        records: list[dict[str, Any]] = []
+        failures: list[str] = []
+        for campaign in grid:
+            cid = str(campaign["campaign_id"])
+            node = str(campaign["node"])
+            payload = dict(campaign)
+            payload.update({"harness_root": str(harness), "worker_python": str(worker_python),
+                            "data_cache_root": str(data_cache_root) if node.startswith("openml_") else None,
+                            "output_root": str(out / "campaigns" / cid)})
+            _append_cotenancy(out, "campaign_start", cid, 1)
+            child_start = resource.getrusage(resource.RUSAGE_CHILDREN)
+            wall_start = time.perf_counter()
+            try:
+                if campaign_runner is not None:
+                    result = campaign_runner(payload)
+                    campaign_dir = Path(result["path"])
+                else:
+                    campaign_dir = hpo_runner.run_cpu_campaign(
+                        str(campaign["arm"]), node, int(campaign["instance_seed"]), 0,
+                        Path(payload["output_root"]), expected_start_sha256=_start_hash(
+                            hpo_runner._start_config(harness / "nodes" / node,
+                                                     hpo_runner.load_registered_node(node, repo_root=harness),
+                                                     hpo.load_node_space(node, harness_root=harness))[0]),
+                        data_cache_root=payload.get("data_cache_root"),
+                        data_cache_sha256=campaign["data_cache_sha256"],
+                        worker_python=Path(worker_python), engineering=True)
+            except Exception as exc:  # noqa: BLE001 - the smoke records the exact failure
+                failures.append(f"{cid}: campaign {type(exc).__name__}: {exc}")
+                records.append({"campaign_id": cid, "status": "STOP", "error": str(exc)})
+                _append_cotenancy(out, "campaign_end", cid, 1)
+                continue
+            finally:
+                wall_seconds = time.perf_counter() - wall_start
+                child_end = resource.getrusage(resource.RUSAGE_CHILDREN)
+                _append_cotenancy(out, "campaign_end", cid, 1)
+            charged = json.loads((campaign_dir / "charged_runs.json").read_text(encoding="utf-8"))
+            successes = sum(1 for run in charged if run.get("success") is True)
+            failures_n = sum(1 for run in charged if run.get("success") is False)
+            audit_seeds = SMOKE_AUDIT_SEEDS[int(campaign["instance_seed"])]
+            audit_start = time.perf_counter()
+            _append_cotenancy(out, "audit_start", cid, 1)
+            audit_error = None
+            audit_runs = 0
+            try:
+                if audit_runner is not None:
+                    observed = audit_runner(campaign_dir, out / "audits" / cid,
+                                            seeds=audit_seeds, node=node,
+                                            expected_audit_worker=audit_worker)
+                    audit_runs = len(observed)
+                else:
+                    final = json.loads((campaign_dir / "snapshots" / "final.json").read_text(encoding="utf-8"))
+                    stage_cache = hpo_runner._cache_stager(node, payload.get("data_cache_root"),
+                                                           campaign["data_cache_sha256"])
+                    runner = g6.harness_runner(out / "scratch" / cid, prepare_cache=stage_cache,
+                                               expected_worker=audit_worker)
+                    observed = runner(node, dict(final["incumbent_config"]), list(audit_seeds))
+                    audit_runs = len(observed)
+                    if audit_runs != len(audit_seeds):
+                        raise StageStop(f"{cid}: the audit returned {audit_runs} of {len(audit_seeds)} seeds")
+                    for run in observed:
+                        if not math.isfinite(float(run.metric)):
+                            raise StageStop(f"{cid}: the audit returned a non-finite metric")
+            except Exception as exc:  # noqa: BLE001 - a smoke failure is reported, not hidden
+                audit_error = f"{type(exc).__name__}: {exc}"
+                failures.append(f"{cid}: audit {audit_error}")
+            finally:
+                audit_seconds = time.perf_counter() - audit_start
+                _append_cotenancy(out, "audit_end", cid, 1)
+            record = {
+                "campaign_id": cid, "arm": campaign["arm"], "node": node,
+                "instance_seed": int(campaign["instance_seed"]),
+                "status": "STOP" if audit_error else "PASS",
+                "worker_runs": len(charged), "worker_successes": successes,
+                "worker_failures": failures_n,
+                "worker_failure_classes": _failure_classes(charged),
+                "worker_seconds": round(sum(float(r.get("seconds") or 0.0) for r in charged), 6),
+                "campaign_child_cpu_seconds": round(
+                    (child_end.ru_utime + child_end.ru_stime)
+                    - (child_start.ru_utime + child_start.ru_stime), 6),
+                "campaign_wall_seconds": round(wall_seconds, 6),
+                "audit_seeds": list(audit_seeds), "audit_runs": audit_runs,
+                "audit_seconds": round(audit_seconds, 6), "audit_error": audit_error,
+            }
+            records.append(record)
+        campaign_seconds = [float(r["worker_seconds"]) for r in records if r.get("status") != "STOP"]
+        audit_seconds_all = [float(r["audit_seconds"]) for r in records
+                             if r.get("audit_error") is None and "audit_seconds" in r]
+        mean_campaign = (sum(campaign_seconds) / len(campaign_seconds)) if campaign_seconds else None
+        mean_audit = (sum(audit_seconds_all) / len(audit_seconds_all)) if audit_seconds_all else None
+        projection = {
+            "campaigns": 252,
+            "mean_campaign_worker_seconds": mean_campaign,
+            "projected_campaign_worker_hours": round(mean_campaign * 252 / 3600.0, 4)
+            if mean_campaign is not None else None,
+            "mean_campaign_audit_seconds": mean_audit,
+            "projected_audit_hours": round(mean_audit * 252 / 3600.0, 4) if mean_audit is not None else None,
+            "projected_total_hours": round((mean_campaign + (mean_audit or 0.0)) * 252 / 3600.0, 4)
+            if mean_campaign is not None else None,
+            "audit_seed_runs_upper_bound": 252 * (len(D3.BUDGET_POINTS) + D3.W + 1) * D3.K_AUDIT,
+        }
+        smoke = {
+            "schema": SMOKE_SCHEMA, "stage": STAGE, "engineering_only": True,
+            "started_utc": started, "finished_utc": utc_now(),
+            "code_commit": _repo_state(repo_root)["code_commit"],
+            "harness_commit": hpo.HARNESS_PIN,
+            "worker": worker, "audit_worker": audit_worker,
+            "worker_pins": dict(WORKER_PINS), "cpu_block": CPU_BLOCK_LABEL,
+            "thread_env": dict(THREAD_ENV), "campaigns": records, "projection": projection,
+            "failures": failures, "status": "PASS" if not failures else "STOP",
+        }
+        write_json(out / "smoke.json", smoke)
+        write_sha256sums(out)
+        if failures:
+            raise StageStop("engineering smoke FAIL: " + " | ".join(failures))
+        return smoke
+
+
+def _failure_classes(charged: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """Count charged worker failures by the only admitted class the sealed run records."""
+    classes: dict[str, int] = {}
+    for run in charged:
+        if run.get("success") is False:
+            classes["admitted_invalid_config"] = classes.get("admitted_invalid_config", 0) + 1
+    return classes
 
 
 # ---------------------------------------------------------------------------
@@ -823,9 +1170,12 @@ def _parser() -> argparse.ArgumentParser:
     pre.add_argument("--out", type=Path, required=True)
     run = sub.add_parser("run", help="run a signed stage from a PASS preflight directory")
     run.add_argument("--stage-dir", type=Path, required=True)
-    run.add_argument("--jobs", type=int, default=1)
+    run.add_argument("--jobs", type=int, default=MAX_WORKERS)
     run.add_argument("--note", type=Path, default=None,
                      help="the author-signed note (default: the plan's bound path)")
+    smoke = sub.add_parser("smoke", parents=[common],
+                           help="ENGINEERING_ONLY real-path smoke on seeds 6301-6302; no outcome table")
+    smoke.add_argument("--out", type=Path, required=True)
     return parser
 
 
@@ -838,6 +1188,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                                 audit_python=args.audit_python, out=args.out, workers=args.workers)
             print(json.dumps({"verdict": receipt["verdict"], "plan_sha256": receipt["plan_sha256"],
                               "out": str(args.out)}, sort_keys=True))
+            return 0
+        if args.command == "smoke":
+            receipt = engineering_smoke(repo_root=args.repo, harness=args.harness,
+                                        data_cache_root=args.data_cache_root,
+                                        worker_python=args.worker_python,
+                                        audit_python=args.audit_python, out=args.out)
+            print(json.dumps({"verdict": receipt["status"], "out": str(args.out),
+                              "projection": receipt["projection"]}, sort_keys=True))
             return 0
         stage = run_stage(args.stage_dir, jobs=args.jobs, note_path=args.note)
         print(json.dumps(stage, sort_keys=True))

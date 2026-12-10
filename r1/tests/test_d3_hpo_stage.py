@@ -41,7 +41,9 @@ def note_text(root: Path, *, approved="false", signed_by="<pending>", **override
         "repetitions": "1",
         "audit": "K = 10, seeds 6701-6880",
         "host": "deepthought CPU only",
-        "workers": "16",
+        "workers": "8",
+        "cpu_block": "0-23",
+        "worker_pins_sha256": "<pending>",
     }
     fields.update(overrides)
     return "# draft\n\n```text\n" + "".join(f"{k}: {v}\n" for k, v in fields.items()) + "```\n"
@@ -71,7 +73,7 @@ def synthetic_cache(monkeypatch, tmp_path):
 def test_parse_note_requires_one_block(tmp_path):
     path = write_note(tmp_path)
     fields, sha, _ = hpo_stage.read_note(path)
-    assert fields["stage"] == "hpo_ref" and fields["workers"] == "16"
+    assert fields["stage"] == "hpo_ref" and fields["workers"] == "8"
     assert len(sha) == 64
     path.write_text(path.read_text() + "\n```text\napproved: true\n```\n", encoding="utf-8")
     with pytest.raises(hpo_stage.StageStop, match="exactly one text key block"):
@@ -106,12 +108,13 @@ def test_build_plan_has_the_matched_grid_and_matched_starts(tmp_path, monkeypatc
     cache = synthetic_cache(monkeypatch, tmp_path)
     note = write_note(tmp_path)
     monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_probe_campaign_worker", _fake_audit_worker)
     monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
                                                                 "code_dirty": False, "docs_dirty": False})
     plan = hpo_stage.build_plan(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
                                 note_path=note, data_cache_root=cache,
                                 worker_python=Path(sys.executable),
-                                audit_python=Path(sys.executable), workers=16)
+                                audit_python=Path(sys.executable), workers=8)
     assert len(plan["grid"]) == 252
     assert len({c["campaign_id"] for c in plan["grid"]}) == 252
     assert plan["expected"] == {"campaigns": 252, "worker_runs": 5040, "rs_draws_max": 10080,
@@ -130,6 +133,7 @@ def test_preflight_is_inert_and_seals_zero_usage(tmp_path, monkeypatch):
     monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "test", "cpu_count": 40,
                                                                    "workers": workers})
     monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_probe_campaign_worker", _fake_audit_worker)
     monkeypatch.setattr(hpo_stage, "_probe_worker_runtime", _fake_audit_worker)
     monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
                                                                 "code_dirty": False, "docs_dirty": False})
@@ -137,7 +141,7 @@ def test_preflight_is_inert_and_seals_zero_usage(tmp_path, monkeypatch):
     receipt = hpo_stage.preflight(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
                                   note_path=note, data_cache_root=cache,
                                   worker_python=Path(hpo_stage.sys.executable),
-                                  audit_python=Path(hpo_stage.sys.executable), out=out, workers=16)
+                                  audit_python=Path(hpo_stage.sys.executable), out=out, workers=8)
     assert receipt["verdict"] == "PASS" and receipt["inert"] is True
     assert receipt["worker_runs"] == 0 and receipt["manager_calls"] == 0
     assert (out / "plan.json").is_file() and (out / "preflight.json").is_file()
@@ -165,7 +169,7 @@ def test_run_stage_uses_campaign_and_audit_runners(tmp_path, monkeypatch):
     note = write_note(tmp_path)
     plan = {"schema": "r1_d3_hpo_stage_plan/v1", "stage": "HPO-REF", "code_commit": "a" * 40,
             "harness_commit": "b" * 40, "predeclaration_sha256": "c" * 64, "plan_sha256": "e" * 64,
-            "harness_root": str(HARNESS), "worker_python": str(hpo_stage.sys.executable),
+            "harness_root": str(HARNESS), "worker_python": str(hpo_stage.sys.executable), "workers": 8,
             "note_path": str(note),
             "data_cache": {"path": "/synthetic/cache"}, "repetitions": 1,
             "grid": [{"campaign_id": "HPO-REF__RS__digits_mlp__s6201__r0", "arm": "RS",
@@ -191,7 +195,7 @@ def test_run_stage_uses_campaign_and_audit_runners(tmp_path, monkeypatch):
         out_dir.mkdir(parents=True)
         return {"worker_runs": 20, "proposals": 80}
 
-    result = hpo_stage.run_stage(stage, campaign_runner=campaign, audit_runner=audit)
+    result = hpo_stage.run_stage(stage, jobs=8, campaign_runner=campaign, audit_runner=audit)
     assert result["status"] == "complete" and result["campaigns"] == 1
     assert result["worker_runs"] == 20 and result["manager_calls"] == 0
     assert result["proposals"] == 80
@@ -203,7 +207,7 @@ def test_run_stage_stop_preserves_the_scene(tmp_path, monkeypatch):
     stage = tmp_path / "stage"
     stage.mkdir()
     note = write_note(tmp_path)
-    plan = {"note_path": str(note),
+    plan = {"note_path": str(note), "workers": 8,
             "harness_root": str(HARNESS), "worker_python": str(hpo_stage.sys.executable),
             "data_cache": {"path": "/synthetic/cache"}, "grid": [
                 {"campaign_id": "c", "arm": "RS", "node": "digits_mlp", "instance_seed": 6201,
@@ -220,7 +224,7 @@ def test_run_stage_stop_preserves_the_scene(tmp_path, monkeypatch):
         raise RuntimeError("synthetic campaign failure")
 
     with pytest.raises(RuntimeError, match="synthetic campaign failure"):
-        hpo_stage.run_stage(stage, campaign_runner=campaign)
+        hpo_stage.run_stage(stage, jobs=8, campaign_runner=campaign)
     stop = json.loads((stage / "run" / "STOP.json").read_text())
     assert stop["status"] == "STOP" and "synthetic campaign failure" in stop["error"]
     assert not (stage / "run" / "stage.json").exists()
@@ -314,3 +318,55 @@ def test_worker_probe_resolves_the_path_python3(monkeypatch, tmp_path):
     probe = hpo_stage._probe_worker_runtime(bindir / "python")
     assert Path(seen["command"][0]) == bindir / "python3"
     assert probe["worker_python"] == str(bindir / "python3")
+
+
+def test_campaign_worker_requires_the_d3_package_basis(monkeypatch):
+    def wrong(python):
+        return {"worker_python": "/fake/python3", "worker_prefix": "/fake", "base_prefix": "/fake-base",
+                "worker_versions": {"scikit-learn": "1.5.1", "numpy": "2.4.4", "scipy": "1.17.1",
+                                    "pandas": "3.0.3"}, "package_list_sha256": "d" * 64,
+                "python_version": "3.13.15"}
+
+    monkeypatch.setattr(hpo_stage, "_probe_worker_runtime", wrong)
+    with pytest.raises(hpo_stage.StageStop, match="campaign worker differs"):
+        hpo_stage._probe_campaign_worker(Path("/fake/python3"))
+
+
+def test_cpu_lock_is_exclusive(tmp_path):
+    pytest.importorskip("fcntl")
+    with hpo_stage._cpu_lock(tmp_path):
+        with pytest.raises(hpo_stage.StageStop, match="leased by another job"):
+            with hpo_stage._cpu_lock(tmp_path):
+                pass
+
+
+def test_engineering_smoke_records_the_real_path_shape(tmp_path, monkeypatch):
+    out = tmp_path / "smoke"
+    cache = synthetic_cache(monkeypatch, tmp_path)
+    monkeypatch.setattr(hpo_stage, "_apply_cpu_block", lambda: None)
+    monkeypatch.setattr(hpo_stage, "_set_thread_caps", lambda: None)
+    monkeypatch.setattr(hpo_stage, "_probe_campaign_worker", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "test", "cpu_count": 40,
+                                                                   "workers": workers})
+    monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
+                                                                "code_dirty": False, "docs_dirty": False})
+
+    def campaign(payload):
+        path = Path(payload["output_root"])
+        path.mkdir(parents=True)
+        (path / "charged_runs.json").write_text(json.dumps(
+            [{"success": True, "seconds": 1.0}] * 20 + [{"success": False, "seconds": 0.5}]))
+        return {"campaign_id": payload["campaign_id"], "path": str(path)}
+
+    def audit(campaign_dir, out_dir, **kwargs):
+        return [object()] * len(kwargs["seeds"])
+
+    smoke = hpo_stage.engineering_smoke(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
+                                        data_cache_root=cache, worker_python=Path(sys.executable),
+                                        audit_python=Path(sys.executable), out=out,
+                                        campaign_runner=campaign, audit_runner=audit)
+    assert smoke["status"] == "PASS" and len(smoke["campaigns"]) == 8
+    assert all(c["worker_runs"] == 21 and c["worker_successes"] == 20 for c in smoke["campaigns"])
+    assert smoke["projection"]["projected_total_hours"] > 0
+    assert (out / "smoke.json").is_file() and (out / "SHA256SUMS").is_file()
