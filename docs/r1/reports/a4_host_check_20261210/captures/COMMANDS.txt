@@ -36,14 +36,21 @@ Output: `captures/pins.txt`.
 ## Release receipts and their recorded block digests
 
 ```bash
-ssh ada_server "sha256sum \
+ssh ada_server 'bash -s' > docs/r1/reports/a4_host_check_20261210/captures/receipts.txt 2>&1 <<'REMOTE'
+set -u
+echo "=== release receipt hashes ==="
+sha256sum \
   /data1/zli538/paperb_p4_phase2_20261206/inputs/release/g5/traindev/RECEIPT.json \
   /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep1/traindev/RECEIPT.json \
-  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/RECEIPT.json"
-
-ssh ada_server "/data1/zli538/paperb_d3a_20261129/venv/bin/python -c \
-  'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({k:d.get(k) for k in (\"outputs\",\"inputs\",\"schema\")}, sort_keys=True))' \
-  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/<source>/traindev/RECEIPT.json"
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/RECEIPT.json
+echo
+echo "=== receipt schema/inputs/outputs (digest fields only; no label rows) ==="
+for r in g5 sweep1 sweep2; do
+  echo "-- $r"
+  /data1/zli538/paperb_d3a_20261129/venv/bin/python -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({k:d.get(k) for k in (\"inputs\",\"outputs\",\"schema\")}, sort_keys=True))' \
+    /data1/zli538/paperb_p4_phase2_20261206/inputs/release/$r/traindev/RECEIPT.json
+done
+REMOTE
 ```
 
 Output: `captures/receipts.txt`. The receipt hashes are in `RECORD.md`; the `outputs` field names the

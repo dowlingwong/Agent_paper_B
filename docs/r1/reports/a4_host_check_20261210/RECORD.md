@@ -11,16 +11,25 @@ stage unit, 10 Dec 06:17 CET).
 review — split text fixes to Writer, code to Local; author decisions", 10 Dec 09:31 CET).
 
 **Host.** Ada `ucrtasl`, account `zli538` (uid 1008), read-only checks
-`2026-12-10T08:43:38Z`–`2026-12-10T08:47Z`. No GPU or CPU lease was taken, no job was submitted, and
-no other user's process or file was touched. The host check needs no card and uses no GPU.
+`2026-12-10T08:43:38Z`–`2026-12-10T08:47Z`. The command set acquires no lease, submits no job, signals
+no process and writes nothing; it stats/hashes the listed `zli538` paths, runs `llama-server --version`,
+and parses GGUF metadata. No other user's path is named in the commands. The host check needs no card
+and uses no GPU.
 
 ## Result
 
-**PASS.** Every A4 runtime pin and every feature/label table digest named by the confirmed arms-frozen
-record `4818c70b…` matches on the Ada host. The chat template is embedded in the GGUF metadata and its
-SHA-256 is the registry pin `ae53464b…`; no separate template file is required at run time. No STOP.
+**PASS.** The item-10 pins (GGUF, server binary, embedded template) and the six feature/train-dev table
+digests named by the confirmed arms-frozen record `4818c70b…` match on the Ada host. The chat template
+is embedded in the GGUF metadata and hashes to the registry pin `ae53464b…`; whether `--jinja` consumes
+it is item 9's runtime check, not inferred here. No STOP.
 
 ## Pins
+
+Expected values are from the A4 predict-only authorization draft
+(`C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261208.md`, "Draft launch bindings": GGUF and server), the
+registry (`r1/exam/registry.yaml`, `gemma4_31b.chat_template_source.sha256`: template; also
+`gemma4_31b.runtime`: GGUF path) and the frozen rev 7 declaration
+(`D3_PREDECLARATION_DRAFT_20261129_R7.md:101`: server build/version).
 
 | Item | Expected | Observed on Ada | Verdict |
 |---|---|---|---|
@@ -85,7 +94,8 @@ The three release receipts beside those blocks hash to the record's `receipt_sha
 
 Each receipt's `outputs["label_block.traindev.jsonl"]` equals the observed label-block SHA-256 above; the
 label-block bytes were read only by `sha256sum`. No label row was parsed, selected or printed. The
-feature tables are label-free by construction.
+feature tables are proposal tables; `r1/c3/arms_freeze.py` refuses label/evaluation keys (a repository
+fact, not a host observation).
 
 ## What this does and does not establish
 
@@ -95,8 +105,9 @@ take place. It does not authorize a run, does not validate the not-yet-reviewed 
 manifest, and does not perform item 9 (preflight timing/isolation/determinism) or item 12 (prediction
 run). Those remain gated by the A4 amendment/authorization signatures and their reviews.
 
-The feature tables and label blocks found here are copies already used by the accepted A3 train/dev
-environment-lock rehearsal (`docs/r1/reports/d3b_env_lock_20261208/`). The A4 input manifest should bind
+The feature tables are the A3 train/dev environment-lock copies (`docs/r1/reports/d3b_env_lock_20261208/`),
+whose script reads tables only. The label blocks are the receipted P.4 phase-2 release blocks under
+`.../inputs/release/`; the A3 environment-lock rehearsal read no labels. The A4 input manifest should bind
 these exact host paths (or copies with the same hashes); no separate A4 input staging exists yet.
 
 ## Captures
@@ -107,13 +118,13 @@ these exact host paths (or copies with the same hashes); no separate A4 input st
 | `captures/gguf_metadata.json` | GGUF header and `tokenizer.chat_template` hash/length from the read-only parser |
 | `captures/gguf_meta.py` | the read-only GGUF metadata parser used for the template check |
 | `captures/receipts.txt` | receipt hashes and their digest-only `inputs`/`outputs` fields |
-| `captures/COMMANDS.txt` | exact command lines |
+| `captures/COMMANDS.txt` | exact command lines (the receipt section is the three-source loop actually run) |
 
 Capture hashes (SHA-256, repository-relative paths):
 
 | File | SHA-256 |
 |---|---|
-| `docs/r1/reports/a4_host_check_20261210/captures/COMMANDS.txt` | `9ea2c7942647f7e812297151a4bdb2f15e7803663e4aabdcd8781e162e7aef6d` |
+| `docs/r1/reports/a4_host_check_20261210/captures/COMMANDS.txt` | `086833b4607e420c965a379d3be8390065ad10813d5a6f2421674efefdad9e1c` |
 | `docs/r1/reports/a4_host_check_20261210/captures/gguf_meta.py` | `ac85032716f462f16c491f9f5e7372a774fb5417e93e53409e4d871e36c0a264` |
 | `docs/r1/reports/a4_host_check_20261210/captures/gguf_metadata.json` | `4c82c4abcb57c001f19fd259671d12ad5d3073f26c9624953358f0efc57bf5aa` |
 | `docs/r1/reports/a4_host_check_20261210/captures/pins.txt` | `4000cfcd14e9099675265b5cc61d499eb1e54aac2a8c9cdd42f0827f50c95c76` |
@@ -121,8 +132,9 @@ Capture hashes (SHA-256, repository-relative paths):
 
 ## Decisions made alone
 
-Read-only host inspection and the choice of the existing accepted A3 table/label copies; no host state,
-lease, job, request, note or pin was changed. No test, evaluation or sealed value was read.
+Read-only host inspection and the choice of the existing feature-table and label-block copies; the
+commands used read only the listed `zli538` paths and created no lease, job, request, note or pin.
+No test label or evaluation value was read.
 
 ## What happens next
 
