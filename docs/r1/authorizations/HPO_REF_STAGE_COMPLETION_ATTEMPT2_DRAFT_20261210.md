@@ -157,8 +157,8 @@ pre-lease refusal; `--note` is omitted only before the note is signed.
 2. Fill `paper_commit:` with that exact commit. `check-completion --preserved-attempt <dir>
    --note <signed note copy>` must pass on it, and `_sigma_table()` must return the seven frozen
    values.
-3. Re-hash `launcher_sha256:` with `sha256sum r1/c3/d3/hpo_stage.py` at that commit (the draft
-   carries the candidate `126d27e4…`; re-hash after any review edit).
+3. Re-hash `launcher_sha256:` with `sha256sum r1/c3/d3/hpo_stage.py` at that commit (this draft
+   carries `5711c268…`, the launcher hash at the preparation tip; re-hash after any review edit).
 4. Do **not** change `plan_sha256`, `preflight_receipt_sha256`, `completion_seal_sha256`,
    `completion_stop_sha256`, the attempt-1 hashes, the grid or any pin above.
 5. Copy to `docs/r1/authorizations/hpo_ref_20261210d.md`, set `approved: true` and

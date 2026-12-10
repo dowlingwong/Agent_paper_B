@@ -100,8 +100,8 @@ checkout. Any STOP there is before the lease and writes nothing.
 | D28 noise summary | `3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310` |
 | G2 constants | `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93` |
 | Launcher at `199c7992` | `5711c268a3363fceea2d7d4db9669eebdba48036cb495df6b994fb93d5e22973` |
-| Attempt-2 note draft | `0e4860ccf3fb66e7f8fd3309e9a4fe5600665faddefb57e23e800b2a1567feee` |
-| Focused tests | 20 passed (`captures/focused-tests.txt`) |
+| Attempt-2 note draft | `1c212a3a3311bf87d0289256e18f2ecc479432d58e8f125cb2de21f8aa66a101` |
+| Focused tests | 21 passed (`captures/focused-tests.txt`) |
 | Full suite | base `403bbe03` 239 failed / 5,022 passed / 27 errors; tip `199c7992` 239 failed / 5,031 passed / 27 errors; 266 identical failure/error IDs, 0 new (`captures/suite-comparison.txt`) |
 
 ## What waits
