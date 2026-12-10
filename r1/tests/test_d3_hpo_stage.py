@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -30,6 +31,8 @@ def note_text(root: Path, *, approved="false", signed_by="<pending>", **override
         "smac_pins_sha256": "<pending>",
         "preflight_receipt": "<pending>",
         "preflight_receipt_sha256": "<pending>",
+        "audit_python": str(Path(sys.executable)),
+        "worker_python": str(Path(sys.executable)),
         "arms": "RS, SMAC3",
         "nodes": "digits_mlp, openml_breast_w, openml_climate, openml_credit_approval, openml_ionosphere, openml_sonar, tabular_mlp",
         "instances": "6201-6218",
@@ -91,13 +94,24 @@ def test_note_approval_rejects_a_draft_for_production(tmp_path):
     hpo_stage.note_approval(fields, require_signed=False)
 
 
+def _fake_audit_worker(python):
+    return {"worker_python": str(Path(python)), "worker_prefix": "/fake-e1",
+            "worker_versions": {"scikit-learn": "1.8.0", "numpy": "2.4.4", "scipy": "1.17.1",
+                                "pandas": "3.0.3"}, "package_list_sha256": "d" * 64,
+            "python_version": "3.13.15"}
+
+
 def test_build_plan_has_the_matched_grid_and_matched_starts(tmp_path, monkeypatch):
     monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
     cache = synthetic_cache(monkeypatch, tmp_path)
     note = write_note(tmp_path)
+    monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
+                                                                "code_dirty": False, "docs_dirty": False})
     plan = hpo_stage.build_plan(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
-                                note_path=note, data_cache_root=cache, worker_python=Path("/bin/sh"),
-                                workers=16)
+                                note_path=note, data_cache_root=cache,
+                                worker_python=Path(sys.executable),
+                                audit_python=Path(sys.executable), workers=16)
     assert len(plan["grid"]) == 252
     assert len({c["campaign_id"] for c in plan["grid"]}) == 252
     assert plan["expected"] == {"campaigns": 252, "worker_runs": 5040, "rs_draws_max": 10080,
@@ -115,10 +129,15 @@ def test_preflight_is_inert_and_seals_zero_usage(tmp_path, monkeypatch):
     monkeypatch.setattr(hpo_stage, "_smac_environment", lambda: {"version": "2.4.0", "pins_sha256": "c" * 64})
     monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "test", "cpu_count": 40,
                                                                    "workers": workers})
+    monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_probe_worker_runtime", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
+                                                                "code_dirty": False, "docs_dirty": False})
     out = tmp_path / "preflight"
     receipt = hpo_stage.preflight(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
                                   note_path=note, data_cache_root=cache,
-                                  worker_python=Path(hpo_stage.sys.executable), out=out, workers=16)
+                                  worker_python=Path(hpo_stage.sys.executable),
+                                  audit_python=Path(hpo_stage.sys.executable), out=out, workers=16)
     assert receipt["verdict"] == "PASS" and receipt["inert"] is True
     assert receipt["worker_runs"] == 0 and receipt["manager_calls"] == 0
     assert (out / "plan.json").is_file() and (out / "preflight.json").is_file()
@@ -174,7 +193,8 @@ def test_run_stage_uses_campaign_and_audit_runners(tmp_path, monkeypatch):
 
     result = hpo_stage.run_stage(stage, campaign_runner=campaign, audit_runner=audit)
     assert result["status"] == "complete" and result["campaigns"] == 1
-    assert result["worker_runs"] == 20 and result["manager_calls"] == 80
+    assert result["worker_runs"] == 20 and result["manager_calls"] == 0
+    assert result["proposals"] == 80
     assert (stage / "run" / "outcome_table.json").is_file()
     assert (stage / "run" / "SHA256SUMS").is_file()
 
@@ -204,3 +224,66 @@ def test_run_stage_stop_preserves_the_scene(tmp_path, monkeypatch):
     stop = json.loads((stage / "run" / "STOP.json").read_text())
     assert stop["status"] == "STOP" and "synthetic campaign failure" in stop["error"]
     assert not (stage / "run" / "stage.json").exists()
+
+
+def test_resolve_note_uses_the_run_override(tmp_path):
+    plan = {"note_path": "docs/r1/authorizations/bound.md"}
+    assert hpo_stage._resolve_note(plan) == Path(__file__).resolve().parents[2] / "docs/r1/authorizations/bound.md"
+    override = tmp_path / "signed.md"
+    assert hpo_stage._resolve_note(plan, override) == override
+
+
+def test_output_check_rejects_an_output_inside_the_repo(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    out = repo / "out"
+    with pytest.raises(hpo_stage.StageStop, match="inside the checkout"):
+        hpo_stage._output_check(out, repo)
+
+
+def test_docs_or_tests_only():
+    assert hpo_stage._docs_or_tests_only(["docs/r1/a.md", "r1/tests/test_a.py"])
+    assert not hpo_stage._docs_or_tests_only(["r1/c3/d3/hpo_runner.py"])
+    assert not hpo_stage._docs_or_tests_only(["canon/README.md"])
+
+
+def test_changed_paths_and_the_docs_only_rule(tmp_path):
+    import subprocess
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "t@example.com"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "t"], cwd=repo, check=True)
+    (repo / "code.py").write_text("x\n")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "base"], cwd=repo, check=True)
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    (repo / "docs").mkdir()
+    (repo / "docs" / "a.md").write_text("doc\n")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "docs"], cwd=repo, check=True)
+    assert hpo_stage._docs_or_tests_only(hpo_stage._changed_paths(repo, base))
+    (repo / "code.py").write_text("changed\n")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "code"], cwd=repo, check=True)
+    changed = hpo_stage._changed_paths(repo, base)
+    assert "code.py" in changed and not hpo_stage._docs_or_tests_only(changed)
+
+
+def test_probe_audit_python_rejects_a_wrong_pin(monkeypatch):
+    monkeypatch.setattr(hpo_stage, "_probe_worker_runtime", lambda python: {
+        "worker_python": "/fake/python3", "worker_prefix": "/fake", "base_prefix": "/fake-base",
+        "worker_versions": {"scikit-learn": "1.6.1", "numpy": "2.4.4", "scipy": "1.18.1",
+                            "pandas": "2.2.2"},
+        "package_list_sha256": "d" * 64, "python_version": "3.13.15"})
+    with pytest.raises(hpo_stage.StageStop, match="frozen section 7.2 e1 basis"):
+        hpo_stage._probe_audit_python(Path("/fake/python3"))
+
+
+def test_note_requires_the_audit_and_worker_paths(tmp_path):
+    path = write_note(tmp_path)
+    text = path.read_text()
+    path.write_text(text.replace(f"audit_python: {sys.executable}\n", ""), encoding="utf-8")
+    with pytest.raises(hpo_stage.StageStop, match="lacks fields"):
+        hpo_stage.read_note(path)
