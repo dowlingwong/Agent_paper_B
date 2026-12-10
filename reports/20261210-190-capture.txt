@@ -1,0 +1,102 @@
+Compute round 190 capture — read-only evidence
+captured_utc: 2026-12-10T17:57:33Z
+
+=== local git tips ===
+136976010589d2005829c740a9dbfc9149bbd21e 2026-12-10 14:13:49 +0100 Merge HPO-REF remedy A (R1-HPO-REF-STAGE-B, signed re-issue d1ca8933) and the signed A4 amendment (R1-A4-SUPPLEMENTARY-FREEZE, 139339a6)
+0bb2dd05d3cfe6e624835ddca33cb86197b43be4 2026-12-10 17:43:04 +0100 coord: scratch deletion done
+930993ceb7a5c47c36fb1006b51383e1568a36f5 2026-12-10 18:23:29 +0100 compute 189: record Ada occupancy accurately (account zli538; other project)
+
+=== deepthought: session, processes, lease ===
+Thu Dec 10 17:57:36 UTC 2026
+hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+449131 tmux new-session -d -s hpo-ref-prod-20261210b bash /work/dwong/hpo_ref_stage_20261210/run_prod_20261210b.sh
+449136 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+lock:
+{"acquired_utc": "2026-12-10T13:24:13+00:00", "cpu_block": "0-23", "host": "deepthought", "pid": 449136}
+
+=== deepthought: audit counts ===
+g7_audit 188 / 252
+outcome_row 188
+per arm/node:
+     18 RS__digits_mlp
+     18 RS__openml_breast_w
+     18 RS__openml_climate
+     18 RS__openml_credit_approval
+     18 RS__openml_ionosphere
+      8 RS__openml_sonar
+     18 SMAC3__digits_mlp
+     18 SMAC3__openml_breast_w
+     18 SMAC3__openml_climate
+     18 SMAC3__openml_credit_approval
+     18 SMAC3__openml_ionosphere
+in-progress:
+/work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audits/HPO-REF__RS__openml_sonar__s6209__r0/
+status files:
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/../prod-20261210b.rc': No such file or directory
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/../stage.json': No such file or directory
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/outcome_table.json': No such file or directory
+traceback/error/STOP count:
+0
+log tail:
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+
+=== deepthought: load, memory, GPUs ===
+ 18:58:05 up 113 days, 12:17,  1 user,  load average: 3.59, 3.87, 3.95
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         368           3         103         465
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 1 %
+
+=== pool ===
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+
+  X86_64/LINUX   184     9     164        10       0          0      1        0      0
+
+         Total   184     9     164        10       0          0      1        0      0
+
+=== other hosts ===
+deepthought2
+0, NVIDIA L40S, 3 MiB, 0 %
+1, NVIDIA L40S, 19057 MiB, 100 %
+TASL-7
+0, NVIDIA GeForce RTX 4090, 48 MiB, 0 %
+TASL-2
+0, NVIDIA GeForce RTX 4090, 353 MiB, 0 %
+ucrtasl
+0, NVIDIA RTX 6000 Ada Generation, 25294 MiB, 93 %
+1, NVIDIA RTX 6000 Ada Generation, 26294 MiB, 90 %
+2, NVIDIA RTX 6000 Ada Generation, 25290 MiB, 86 %
+3, NVIDIA RTX 6000 Ada Generation, 26042 MiB, 84 %
+4, NVIDIA RTX 6000 Ada Generation, 24930 MiB, 72 %
+5, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+6, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+7, NVIDIA RTX 6000 Ada Generation, 5 MiB, 0 %
+
+=== bound input hashes on origin/main ===
+85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0  docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json
+81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5  docs/r1/reports/d3b_final_20261210/r1_d3_outcome_v2.json
+3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4  docs/r1/reports/d3b_final_20261210/signed_d3b_note.md
+e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb  r1/c3/d3_analysis.py
+b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb  r1/c3/d3/hpo_stage.py
+259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af  docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+d1ca8933f4370f30bd912a62a8f75ae22f1167f877108c21912bf6e4ebcccb5d  docs/r1/authorizations/hpo_ref_20261210b.md
+
+=== D.3c prerequisites (origin/main draft) ===
+11:approved: false
+21:arms_frozen_record_sha256: <pending>
+22:g5_completion_and_cross_host_receipts: <pending>
+23:paper_and_harness_pins: <pending: reviewed code-diff controller, runner and smoke>
+24:analysis_sha256: <pending>
+26:smoke_receipt_sha256: <pending>
+27:signed_by: <pending: author>
+
+=== journal last event ===
+2026-12-10T14:29:46+00:00 submitted c1-chain-check-20261210f | local/20261210-02
+remote_id: tmux:c1-chain-check-20261210f pane_pid 640593; script /work/dwong/c1_chain_check_20261210/run_c1_chain_check_20261210f.sh; code-r9b worktree tip 3c5d3597; binding-r9.json; AR_HARNESS_ROOT=/work/dwong/paperb/src/autoresearch_harness; out attempt-06; log attempt-06.log; started 2026-12-10T14:49Z
