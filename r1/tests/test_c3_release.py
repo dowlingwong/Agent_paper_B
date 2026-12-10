@@ -341,13 +341,16 @@ def test_traindev_then_test_release_and_the_builder_reads_them(paper, data, worl
 def test_a_later_reviewed_edit_of_release_py_keeps_earlier_receipts_but_not_new_releases(paper, data):
     paper.plan(T0_ROWS(paper)[:1])
     _release("traindev", data)
+    paper.plan(T0_ROWS(paper))
+    _release("test", data)
     paper.write(R.RELEASE_PATH, (paper.root / R.RELEASE_PATH).read_text() + "# later reviewed edit\n")
-    paper.commit("release edited")
+    paper.code = paper.commit("release edited")
     paper.publish()
     R.open_partition(data[2] / "sweep2" / "traindev", expect_source="sweep2", expect_stage="traindev")
-    paper.plan(T0_ROWS(paper))
+    R.open_partition(data[2] / "sweep2" / "test", expect_source="sweep2", expect_stage="test")
+    assert R.test_released("T0") is True
     with pytest.raises(R.ReleaseStop, match="running r1/c3/release.py"):
-        _release("test", data)
+        R.release_row("T0", "test", writing=True)
 
 
 def test_tampered_partitions_and_receipts_are_refused(paper, data):

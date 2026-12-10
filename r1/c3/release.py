@@ -231,6 +231,18 @@ def _committed(path: str, root=None) -> bytes:
     return data
 
 
+def _committed_at(path: str, commit: str, root=None) -> bytes:
+    """Read one file at a published release-code commit, never at later HEAD bytes."""
+    try:
+        return _git("show", f"{commit}:{path}", root=root)
+    except _GIT_ERRORS as exc:
+        raise ReleaseStop(f"STOP: historical {path} is unavailable at release commit {commit}") from exc
+
+
+def _sha_at(path: str, commit: str, root=None) -> str:
+    return _sha(_committed_at(path, commit, root))
+
+
 def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
@@ -402,9 +414,11 @@ def _g5_tails_prereg(base_sha: str, original_builder: str, root=None, *, a4=None
             "builder_sha256": fields["gate_input_builder_sha256"], "gate_sha256": fields["gate_sha256"]}
 
 
-def prereg_frozen(root=None, *, historical_builder_commit: str | None = None) -> dict:
+def prereg_frozen(root=None, *, historical_builder_commit: str | None = None,
+                  check_current_a4: bool = True, expected_builder_sha256: str | None = None) -> dict:
     """The committed preregistration, refused unless its final fenced block says it is frozen with the pinned split
-    file, PRE-STAGE A and the committed builder and gate sha256s (each key exactly once)."""
+    file, PRE-STAGE A and the committed builder and gate sha256s (each key exactly once).  Historical readers may
+    skip current A4/supersession checks; the receipt's sealed proof binds those files at its release commit."""
     data = _committed(PREREG_PATH, root)
     try:
         lines = _final_block(data.decode("utf-8"))
@@ -434,13 +448,18 @@ def prereg_frozen(root=None, *, historical_builder_commit: str | None = None) ->
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z", block["frozen_utc"]):
         raise ReleaseStop("STOP: the preregistration has no frozen_utc (YYYY-MM-DDTHH:MM[:SS]Z)")
     base_sha = _sha(data)
+    if expected_builder_sha256 is not None:
+        if not re.fullmatch(_HEX, expected_builder_sha256):
+            raise ReleaseStop("STOP: the receipt's historical builder SHA-256 is malformed")
+        return {"sha256": base_sha, "builder_sha256": expected_builder_sha256, "gate_sha256": gate}
     if historical_builder_commit is not None:
-        from r1.c3 import a4_freeze
-        try:
-            if a4_freeze.maybe_check_supersession(root) is not None:
-                a4_freeze.release_pin_allowed(root)
-        except a4_freeze.A4FreezeError as exc:
-            raise ReleaseStop(str(exc)) from exc
+        if check_current_a4:
+            from r1.c3 import a4_freeze
+            try:
+                if a4_freeze.maybe_check_supersession(root) is not None:
+                    a4_freeze.release_pin_allowed(root)
+            except a4_freeze.A4FreezeError as exc:
+                raise ReleaseStop(str(exc)) from exc
         try:
             builder = _sha(_git("show", f"{historical_builder_commit}:{BUILDER_PATH}", root=root))
         except _GIT_ERRORS as exc:
@@ -449,6 +468,8 @@ def prereg_frozen(root=None, *, historical_builder_commit: str | None = None) ->
             raise ReleaseStop("STOP: the historical gate-input builder is not the one the preregistration binds")
         return {"sha256": base_sha, "builder_sha256": builder, "gate_sha256": gate}
     builder = _sha(_committed(BUILDER_PATH, root))
+    if not check_current_a4:
+        return {"sha256": base_sha, "builder_sha256": builder, "gate_sha256": gate}
     from r1.c3 import a4_freeze
     a4 = a4_freeze.maybe_check_amendment(root)
     supersession = a4_freeze.maybe_check_supersession(root)
@@ -533,9 +554,11 @@ def _a4_cross_tier(plan: str, tier: str, match) -> None:
         raise ReleaseStop("STOP: T0 and T1 test-release rows bind different primary/A4 dispositions")
 
 
-def release_row(tier: str, stage: str, *, writing: bool = False, root=None) -> dict:
+def release_row(tier: str, stage: str, *, writing: bool = False, root=None,
+                expected: dict | None = None, for_lock: bool = False) -> dict:
     """The exact release row of (tier, stage) in the committed PLAN, with every cited binding checked. ``writing``:
-    the running ``release.py`` must also be the cited commit's (the release step itself)."""
+    the running ``release.py`` must also be the cited commit's (the release step itself).  ``expected`` is a sealed
+    receipt used by historical readers; ``for_lock`` is the lightweight published-row check used by raw-data locks."""
     if (tier, stage) not in ROWS:
         raise ReleaseStop(f"STOP: unknown tier/stage {tier}/{stage}")
     rid = ROWS[(tier, stage)]
@@ -557,9 +580,23 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None) -> d
         declared = _git("show", f"{commit}:{RELEASE_PATH}", root=root)
     except _GIT_ERRORS as exc:
         raise ReleaseStop(f"STOP: {rid}'s release-code commit is not a published ancestor with {RELEASE_PATH}") from exc
-    # Legacy read-only T0 train/dev receipts retain the builder from their published release commit.
-    historical = (tier, stage) == ("T0", "traindev") and not writing and m.group("tail_amendment") is None
-    pre = prereg_frozen(root, historical_builder_commit=commit if historical else None)
+    if for_lock:
+        return {"row_id": rid, "release_commit": commit}
+    # Readers bind every authority/code file to the receipt's published release commit.  A later reviewed edit may
+    # govern new releases but cannot void an earlier receipt or re-lock its evaluation values.
+    historical = not writing
+    legacy_historical_builder = historical and (tier, stage) == ("T0", "traindev") and \
+        m.group("tail_amendment") is None
+    if historical and expected is not None and expected.get("builder_sha256") is not None:
+        pre = prereg_frozen(root, check_current_a4=False,
+                            expected_builder_sha256=expected["builder_sha256"])
+    else:
+        pre = prereg_frozen(root, historical_builder_commit=commit if legacy_historical_builder else None,
+                            check_current_a4=not historical)
+    if historical and m.group("tail_amendment") is not None:
+        if _sha(_committed(G5_TAILS_AMENDMENT_PATH, root)) != m.group("tail_amendment"):
+            raise ReleaseStop(f"STOP: {rid}'s historical G.5 tail-law amendment differs from its pin")
+        pre["g5_tail_amendment_sha256"] = m.group("tail_amendment")
     if m.group("prereg") != pre["sha256"]:
         raise ReleaseStop(f"STOP: {rid} cites another preregistration sha256")
     amendment = pre.get("g5_tail_amendment_sha256")
@@ -568,7 +605,13 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None) -> d
     if m.group("split") not in p3_split.VERSION_OF_SHA:
         raise ReleaseStop(f"STOP: {rid} cites another split file")
     if m.group("split") == p3_split.P3_SPLIT_V2_SHA256:
-        split_v2_amendment(root)
+        if historical:
+            try:
+                _committed(SPLIT_AMENDMENT_PATH, root)
+            except ReleaseStop as exc:
+                raise ReleaseStop(f"STOP: the historical PRE-SPLIT amendment is unavailable: {exc}") from exc
+        else:
+            split_v2_amendment(root)
     if writing and declared != _committed(RELEASE_PATH, root):
         raise ReleaseStop(f"STOP: the running {RELEASE_PATH} is not the one {rid} cites")
     out = {"row_id": rid, "decision_sha256": _sha(rows[0].encode()), "prereg_sha256": pre["sha256"],
@@ -577,28 +620,44 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None) -> d
     if amendment is not None:
         out["g5_tail_amendment_sha256"] = amendment
     if stage == "test":
-        if _sha(_committed(m.group("arms_path"), root)) != m.group("arms"):
+        arms_sha = _sha(_committed(m.group("arms_path"), root))
+        if arms_sha != m.group("arms"):
             raise ReleaseStop(f"STOP: the arms-frozen record cited by {rid} is missing or changed")
         out.update(arms_frozen_path=m.group("arms_path"), arms_frozen_sha256=m.group("arms"))
         from r1.c3 import a4_freeze
         a4_values = (m.group("a4_path"), m.group("a4"), m.group("a4_amendment_path"), m.group("a4_amendment"),
                      m.group("supersession_path"), m.group("supersession"))
-        a4_required = pre.get("a4_amendment_sha256") is not None or a4_freeze.staged_freeze_required(root)
+        a4_required = any(value is not None for value in a4_values) if historical and expected is not None else \
+            pre.get("a4_amendment_sha256") is not None or a4_freeze.staged_freeze_required(root)
         if a4_required:
             if not all(isinstance(value, str) and value for value in a4_values):
                 raise ReleaseStop("STOP: R1-A4-STAGED-FREEZE requires an A4 supplementary record or signed omission")
             if m.group("arms_path") != a4_freeze.PRIMARY_RECORD_PATH or \
                     m.group("arms") != a4_freeze.PRIMARY_RECORD_SHA256:
                 raise ReleaseStop("STOP: the A4 test-release row must bind the confirmed primary record")
-            if m.group("a4_amendment_path") != pre.get("a4_amendment_path") or \
-                    m.group("a4_amendment") != pre.get("a4_amendment_sha256"):
-                raise ReleaseStop("STOP: the A4 disposition does not cite the effective signed amendment")
-            if m.group("supersession_path") != pre.get("g5_code_pin_supersession_path") or \
-                    m.group("supersession") != pre.get("g5_code_pin_supersession_sha256"):
-                raise ReleaseStop("STOP: the A4 disposition does not cite the effective signed code-pin supersession")
-            _a4_cross_tier(plan, tier, m)
-            checked = a4_freeze.check_disposition(m.group("a4_path"), m.group("a4"), root=root,
-                                                  verify_artifacts=False, allow_test_release_row=True)
+            if expected is None:
+                _a4_cross_tier(plan, tier, m)
+            if historical:
+                for path, digest, label in ((m.group("a4_amendment_path"), m.group("a4_amendment"), "amendment"),
+                                            (m.group("supersession_path"), m.group("supersession"), "supersession"),
+                                            (m.group("a4_path"), m.group("a4"), "disposition")):
+                    if _sha(_committed(path, root)) != digest:
+                        raise ReleaseStop(f"STOP: the historical A4 {label} differs from its release-row pin")
+                record = a4_freeze.parse_record(_committed(m.group("a4_path"), root).decode("utf-8"))
+                kind = {"r1_c3_a4_supplementary_freeze/v1": "supplementary",
+                        "r1_c3_a4_omission/v1": "omission"}.get(record.get("schema"))
+                if kind is None:
+                    raise ReleaseStop("STOP: the historical A4 disposition has an unknown schema")
+                checked = {"kind": kind}
+            else:
+                if m.group("a4_amendment_path") != pre.get("a4_amendment_path") or \
+                        m.group("a4_amendment") != pre.get("a4_amendment_sha256"):
+                    raise ReleaseStop("STOP: the A4 disposition does not cite the effective signed amendment")
+                if m.group("supersession_path") != pre.get("g5_code_pin_supersession_path") or \
+                        m.group("supersession") != pre.get("g5_code_pin_supersession_sha256"):
+                    raise ReleaseStop("STOP: the A4 disposition does not cite the effective signed code-pin supersession")
+                checked = a4_freeze.check_disposition(m.group("a4_path"), m.group("a4"), root=root,
+                                                      verify_artifacts=False, allow_test_release_row=True)
             out.update(a4_disposition_path=m.group("a4_path"), a4_disposition_sha256=m.group("a4"),
                        a4_disposition=checked["kind"], a4_amendment_path=m.group("a4_amendment_path"),
                        a4_amendment_sha256=m.group("a4_amendment"),
@@ -610,7 +669,8 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None) -> d
         g1b = {}
         for node, path, digest in re.findall(r"`([a-z0-9_]+)`: `([A-Za-z0-9_./-]+)` \(sha256 `(" + _HEX + r")`\)",
                                              m.group("g1b")):
-            if node in g1b or _sha(_committed(path, root)) != digest:
+            summary_sha = _sha(_committed(path, root))
+            if node in g1b or summary_sha != digest:
                 raise ReleaseStop(f"STOP: {rid}'s G.1b summary for {node} is repeated, missing or changed")
             g1b[node] = {"path": path, "sha256": digest}
         out["g1b_summaries"] = g1b
@@ -628,11 +688,13 @@ def _row_assignment(row: dict) -> dict:
 
 
 def test_released(tier: str = "T0", root=None) -> bool:
-    """True only when the row and every pre-release prerequisite pass; locks fail closed."""
+    """True once a valid published test-release row exists; locks fail closed.
+
+    The release step checks every prerequisite before writing the receipt.  Readers bind the row to its published
+    release commit, so later reviewed code edits neither void the receipt nor re-lock evaluation values.
+    """
     try:
-        row = release_row(tier, "test", root=root)
-        from r1.c3 import release_prerequisites
-        release_prerequisites.check_prerequisites(tier, row, root=root)
+        release_row(tier, "test", root=root, for_lock=True)
         return True
     except (ReleaseStop, RuntimeError, ValueError):
         return False
@@ -885,6 +947,8 @@ def release(stage: str, *, source: str, table_dir, audit_dir, out_root, integrit
                                                      if (k == "test") == (stage == "test")),
                           "evaluation_rows": len(evals)},
                "integrity": integrity, "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if preconditions is not None:
+        receipt["prerequisites"] = preconditions
     if _head() != head:
         raise ReleaseStop("STOP: the checkout HEAD changed during the release")
     (tmp / "RECEIPT.json").write_text(json.dumps(receipt, indent=1, sort_keys=True) + "\n")
@@ -957,7 +1021,7 @@ def open_partition(part_dir, *, expect_source: str, expect_stage: str,
         raise ReleaseStop(f"STOP: {rp} is not the {expect_source}/{expect_stage} release receipt")
     if set(receipt.get("outputs", {})) != set(PARTITIONS[expect_stage]):
         raise ReleaseStop(f"STOP: {rp} lists other partition files")
-    row = release_row(receipt["tier"], expect_stage)
+    row = release_row(receipt["tier"], expect_stage, expected=receipt)
     if receipt.get("g5_tail_amendment_sha256") != row.get("g5_tail_amendment_sha256"):
         raise ReleaseStop(f"STOP: {rp} no longer matches {row['row_id']} (g5_tail_amendment_sha256)")
     for k, v in row.items():
@@ -965,7 +1029,9 @@ def open_partition(part_dir, *, expect_source: str, expect_stage: str,
             raise ReleaseStop(f"STOP: {rp} no longer matches {row['row_id']} ({k})")
     if expect_stage == "test":
         from r1.c3 import release_prerequisites
-        release_prerequisites.check_prerequisites(receipt["tier"], row)
+        release_prerequisites.check_prerequisite_proof(
+            receipt["tier"], row, receipt.get("prerequisites"), root=REPO,
+            release_commit=row["release_commit"])
     assign = _row_assignment(row)
     out = {}
     for name, digest in receipt["outputs"].items():

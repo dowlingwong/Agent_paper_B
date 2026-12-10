@@ -3,6 +3,7 @@
 No real label, evaluation, prediction or credential is opened. The full roster is
 synthetic and generated in pytest's temporary directory.
 """
+import copy
 import hashlib
 import json
 import re
@@ -43,7 +44,8 @@ def paper(tmp_path, monkeypatch):
     postfreeze = Path(__file__).resolve().parents[2] / "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md"
     p.write("docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md", postfreeze.read_text())
     tails = Path(__file__).resolve().parents[2] / "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md"
-    p.write("docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md", tails.read_text())
+    if not (p.root / "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md").exists():
+        p.write("docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md", tails.read_text())
     for code_path in (AF.A4_CONTRACT_PATH, AF.A4_FREEZE_PATH):
         p.write(code_path, (Path(__file__).resolve().parents[2] / code_path).read_text())
     monkeypatch.setattr(R, "REPO", p.root)
@@ -763,6 +765,11 @@ def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
     row = R.release_row("T0", "test")
     result = RP.check_prerequisites("T0", row, root=paper.root)
     assert result["units"][5]["status"] == "bound" and result["unit5_chain_check"]["status"] == "committed"
+    failed_proof = copy.deepcopy(result)
+    failed_proof["unit5_chain_check"]["pass"] = False
+    with pytest.raises(RP.PrerequisiteStop, match="did not pass"):
+        RP.check_prerequisite_proof("T0", row, failed_proof, root=paper.root,
+                                    release_commit=row["release_commit"])
     unit3_path = RP.UNIT_PATHS[3]
     paper.write(unit3_path, "# synthetic unit 3\n")
     unit3_commit = paper.commit("synthetic unit 3")

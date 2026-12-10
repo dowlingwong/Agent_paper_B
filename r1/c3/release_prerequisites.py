@@ -319,16 +319,144 @@ def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
             counts["kept_proposals"] != sum(item["kept_count"] for item in campaigns) or \
             counts["failures"] != expected_failures:
         raise PrerequisiteStop("STOP: the unit-5 chain-check pass/count fields disagree with its campaigns")
+    if receipt["pass"] is not True:
+        raise PrerequisiteStop("STOP: the bound unit-5 chain check did not pass")
     row_commit = _row_commit(root, r.ROWS[(tier, "test")])
     evidence_commits = {name: _require_before_row(name, root, row_commit) for name in
                         (path, match.group("sums_path"), match.group("report_path"), binding_path)}
     _require_row_before(CHAIN_ROW, root, row_commit)
     return {"status": "committed", "pass": receipt["pass"], "path": path, "sha256": digest,
             "campaigns": len(campaigns), "failed_campaigns": failed,
-            "sums_path": match.group("sums_path"), "report_path": match.group("report_path"),
+            "sums_path": match.group("sums_path"), "sums_sha256": match.group("sums_sha256"),
+             "report_path": match.group("report_path"), "report_sha256": match.group("report_sha256"),
              "binding_path": binding_path, "binding_sha256": match.group("binding_sha256"),
              "chain_row_commit": _row_commit(root, CHAIN_ROW),
              "evidence_commits": evidence_commits, "test_row_commit": row_commit}
+
+
+def _proof_file(pin: dict, commit: str, root: Path, what: str) -> bytes:
+    r = _release()
+    if not isinstance(pin, dict) or set(pin) != {"path", "sha256"} or \
+            not isinstance(pin.get("path"), str) or not pin["path"] or \
+            not re.fullmatch(HEX, str(pin.get("sha256", ""))):
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has a malformed {what} pin")
+    data = r._committed_at(pin["path"], commit, root)
+    if _sha(data) != pin["sha256"]:
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof's {what} differs at the release commit")
+    return data
+
+
+def _proof_nested_pins(obj, commit: str, root: Path) -> None:
+    if isinstance(obj, dict):
+        if "path" in obj and "sha256" in obj:
+            _proof_file(obj, commit, root, "nested evidence")
+        for key, value in obj.items():
+            if isinstance(key, str) and key.endswith("_path") and key[:-5] + "_sha256" in obj:
+                _proof_file({"path": value, "sha256": obj[key[:-5] + "_sha256"]}, commit, root, key[:-5])
+            _proof_nested_pins(value, commit, root)
+    elif isinstance(obj, list):
+        for value in obj:
+            _proof_nested_pins(value, commit, root)
+
+
+def _proof_ancestor(commit: str, ancestor: str, root: Path, what: str) -> None:
+    if not re.fullmatch(COMMIT, str(commit)) or not re.fullmatch(COMMIT, str(ancestor)):
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has a malformed {what} commit")
+    try:
+        _git("merge-base", "--is-ancestor", commit, ancestor, root=root)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof's {what} has the wrong commit order") from exc
+
+
+def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
+                             release_commit: str) -> dict:
+    """Re-check a test receipt's sealed, values-free prerequisite proof at its release commit.
+
+    This never compares against later HEAD code.  The release step produced the proof before writing the receipt;
+    readers verify its structure, all cited file hashes and commit order at the receipt's published release commit.
+    """
+    r = _release()
+    if tier not in ("T0", "T1") or row.get("row_id") != r.ROWS[(tier, "test")] or \
+            not re.fullmatch(COMMIT, str(release_commit)):
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof needs a matching test row and release commit")
+    if not isinstance(proof, dict) or set(proof) != {"tier", "gate_sha256", "builder_sha256", "test_row_commit",
+                                                     "units", "unit5_chain_check", "a4",
+                                                     "g5_code_pin_supersession"} or \
+            proof.get("tier") != tier or _no_outcome_fields(proof) is False:
+        raise PrerequisiteStop("STOP: the test receipt lacks a valid values-free prerequisite proof")
+    authority_commit = proof.get("test_row_commit")
+    if not re.fullmatch(COMMIT, str(authority_commit)):
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof lacks its test-row commit")
+    _proof_ancestor(release_commit, authority_commit, root, "release/test row")
+    _proof_ancestor(authority_commit, r._head(root), root, "test row/HEAD")
+    _proof_ancestor(authority_commit, r._git("rev-parse", "refs/remotes/origin/main", root=root).decode().strip(),
+                    root, "test row/published-main")
+    historical_plan = r._committed_at("docs/r1/PLAN.md", authority_commit, root).decode("utf-8")
+    historical_rows = [d for key, d in r.author_rows(historical_plan) if key == row["row_id"]]
+    if len(historical_rows) != 1 or r._sha(historical_rows[0].encode()) != row.get("decision_sha256"):
+        raise PrerequisiteStop("STOP: the test receipt's row text differs at its test-row commit")
+    if proof.get("gate_sha256") != row.get("gate_sha256") or \
+            proof.get("builder_sha256") != row.get("builder_sha256") or \
+            r._sha_at(r.GATE_PATH, authority_commit, root) != proof.get("gate_sha256") or \
+            r._sha_at(r.BUILDER_PATH, authority_commit, root) != proof.get("builder_sha256"):
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof binds different gate/builder code")
+    if r._sha_at(POSTFREEZE_PATH, authority_commit, root) != POSTFREEZE_SHA256:
+        raise PrerequisiteStop("STOP: the frozen post-freeze amendment changed at the release commit")
+    units = proof.get("units")
+    if isinstance(units, dict) and set(units) == {"3", "4", "5"}:
+        units = {int(key): value for key, value in units.items()}
+        proof["units"] = units
+    if not isinstance(units, dict) or set(units) != {3, 4, 5}:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof does not cover units 3-5")
+    for unit, status in units.items():
+        if not isinstance(status, dict) or status.get("unit") != unit or status.get("path") != UNIT_PATHS[unit] or \
+                status.get("status") not in {"bound", "omitted"}:
+            raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has malformed unit {unit}")
+        if status["status"] == "bound":
+            _proof_file({"path": status["path"], "sha256": status.get("sha256")}, authority_commit, root,
+                        f"unit {unit}")
+            if "code_commit" in status:
+                _proof_file({"path": status["path"], "sha256": status["sha256"]}, status["code_commit"], root,
+                            f"unit {unit} code")
+                _proof_ancestor(status["code_commit"], authority_commit, root, f"unit {unit} code/test row")
+    chain = proof.get("unit5_chain_check")
+    if not isinstance(chain, dict) or chain.get("status") not in {"not_required", "committed"}:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed unit-5 chain status")
+    if chain["status"] == "committed":
+        if chain.get("pass") is not True or chain.get("unit5_sha256", units[5].get("sha256")) != units[5].get("sha256"):
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain check did not pass for the bound code")
+        data = _proof_file({"path": chain.get("path"), "sha256": chain.get("sha256")}, authority_commit, root,
+                           "unit-5 chain receipt")
+        from r1.c3.a4_freeze import _strict_json
+        try:
+            receipt = _strict_json(data.decode("utf-8"))
+        except (UnicodeError, ValueError) as exc:
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain receipt is invalid") from exc
+        expected_code = {name: r._sha_at(f"r1/c3/{name}.py", authority_commit, root) for name in
+                         ("c1_rates", "audit", "dataset", "features", "release", "sweep1_compat", "sweep2_batch",
+                          "gate", "arms", "p3_split")}
+        if not isinstance(receipt, dict) or receipt.get("schema") != CHAIN_SCHEMA or receipt.get("pass") is not True or \
+                receipt.get("mode") != "exact" or receipt.get("label_values_read") is not False or \
+                receipt.get("evaluation_values_read") is not False or receipt.get("code_sha256") != units[5]["sha256"] or \
+                receipt.get("code_bindings") != expected_code:
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain receipt binds stale or different code")
+        _proof_ancestor(chain.get("chain_row_commit"), chain.get("test_row_commit"), root, "chain/test row")
+        if chain.get("test_row_commit") != authority_commit:
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain proof binds another test-row commit")
+        evidence = chain.get("evidence_commits")
+        if not isinstance(evidence, dict) or not evidence or any(
+                not isinstance(value, str) for value in evidence.values()):
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain proof lacks evidence commit order")
+        for value in evidence.values():
+            _proof_ancestor(value, chain["test_row_commit"], root, "chain evidence/test row")
+    a4 = proof.get("a4")
+    if not isinstance(a4, dict) or a4.get("status") not in {"not_required", "supplementary", "omission"}:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed A4 status")
+    supersession = proof.get("g5_code_pin_supersession")
+    if not isinstance(supersession, dict) or supersession.get("status") not in {"not_required", "bound"}:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed supersession status")
+    _proof_nested_pins(proof, authority_commit, root)
+    return proof
 
 
 def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
@@ -378,6 +506,7 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
         cited.append(supersession["path"])
     r._published_clean(release_checks, sorted(set(cited)))
     return {"tier": tier, "gate_sha256": gate_sha, "builder_sha256": builder_sha,
+            "test_row_commit": _row_commit(root, r.ROWS[(tier, "test")]),
             "units": units, "unit5_chain_check": chain, "a4": a4_status,
             "g5_code_pin_supersession": supersession}
 
