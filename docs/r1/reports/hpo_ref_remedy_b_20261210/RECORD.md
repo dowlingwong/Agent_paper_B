@@ -15,7 +15,7 @@ pending; this record is the remedy-B preparation the coordinator carded at
 | Queue | `origin/coord/coordinator` `2f10f68507b98a37e1eb870173fe3b69cb7b3859` |
 | Report parent | `origin/coord/compute` `2a9f76bf6eb6b6f6f031d8e1a312817a6eedbae3` (report 192) |
 | Deliverable branch | `compute-20261210-hpo-remedy-b` |
-| Code commit | filled at the branch tip in the report (see `CODE_COMMIT` below) |
+| Code commit | `4acf13ba0620b023bb7eb47c3fcefd7c217ed727` |
 
 ## Result
 
@@ -55,7 +55,8 @@ kept; moving it would change a signed pin. The bounded probe retry covers the tr
 - Full `r1/tests` base versus branch: see `captures/suite-comparison.txt` (to be completed after the
   branch freeze). The comparison must show zero new failure IDs.
 - Real read-only scene check: `captures/check-completion-20261210.json`.
-- Probe latency: `captures/probe-latency-20261210.json`.
+- Probe latency: `captures/probe-latency-20261210.json`; interpreter/command metadata:
+  `captures/probe-latency-metadata-20261210.json`.
 
 ## Note draft
 
@@ -88,4 +89,5 @@ plan, preflight, manifest and STOP hashes are concrete and must not change.
 ## Captures
 
 `captures/check-completion-20261210.json`, `captures/probe-latency-20261210.json`,
-`captures/suite-comparison.txt`, `captures/SHA256SUMS`.
+`captures/probe-latency-metadata-20261210.json`, `captures/suite-comparison.txt`,
+`captures/SHA256SUMS`.
