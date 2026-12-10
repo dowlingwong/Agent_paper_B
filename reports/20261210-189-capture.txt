@@ -87,3 +87,13 @@ ucrtasl
 g4402.nemo.privat 0
 g4402.nemo.privat 2
 g4402.nemo.privat 2
+
+## Ada occupancy detail (read-only; account zli538; alias ada_server)
+user=zli538
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, pid 543673, 25242 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, pid 2834583, 26240 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, pid 2835694, 25238 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, pid 543676, 25988 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+GPU-379470db-a02e-893a-57a0-71b119173890, pid 2836570, 24876 MiB, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python
+Idle: GPU 5, GPU 6, GPU 7 (5 MiB, 0 %)
+Note: the `experiment_zhixu` alias did not resolve from this worker shell; `ada_server` (100.79.185.61) did.

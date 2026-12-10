@@ -62,10 +62,11 @@ is changed.
 - **Host capacity observed, nothing reserved.** deepthought load `3.00` and
   465 GiB available (CPUs 24–39 left free); deepthought2 GPU 0 free / GPU 1
   foreign-busy; TASL-7 and TASL-2 RTX 4090s idle (48 MiB and 353 MiB, 0 %);
-  Ada shows 3 idle RTX 6000 Ada cards (GPUs 5–7, 5 MiB) and 5 busy cards that
-  are not ours. HTCondor holds one foreign running job (`friemer` 760341, state
-  2) and **no `dwong` job**: the Paper A route smoke 760345 completed exit 0.
-  No Paper B job elsewhere and no new submission.
+  Ada (SSH `ada_server`, account `zli538`) shows 3 idle RTX 6000 Ada cards
+  (GPUs 5–7, 5 MiB); GPUs 0–4 are busy with another project's `vla-reasoning`
+  processes (~25 GB each), not Paper B. HTCondor holds one foreign running job
+  (`friemer` 760341, state 2) and **no `dwong` job**: the Paper A route smoke
+  760345 completed exit 0. No Paper B job elsewhere and no new submission.
 
 ## Queue check at `origin/main` `136976010` / queue `0bb2dd05d`
 
