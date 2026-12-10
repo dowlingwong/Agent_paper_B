@@ -1014,3 +1014,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **16:30:** HPO-REF remedy review ACCEPTED WITH CONDITIONS (760694d2): fix verified; R1 new signed path hpo_ref_20261210b.md, R2 supersession + attempt-1 never audited, n1, + recommended 5-node engineering smoke → carded. Author still to choose remedy A.
 
 **17:00:** Compute 181: HPO remedy R1/R2/n1 applied (note d3a620d8; signed path hpo_ref_20261210b.md) + five-node audit smoke PASS (100/100, 50/50) → short recheck routed. Local pushed A4 branch (local-20261210-01-a4-gate-release-path-v2 @ 439d17d7; runner, PRE-SELECT/isotonic, supplementary assembler/checker, two-record release grammar, prerequisite checker; full suite running) and C1 unit 5 (worker review accepted b5323870) → coordinator Claude review of C1 unit 5 routed (for the CONFIRM row). step-5 443.81 CNY.
+
+**17:30:** HPO-REF remedy recheck ACCEPTED (1ea5f05b @ f31f1825; note d3a620d8 re-hashed). Ready to sign to hpo_ref_20261210b.md + publish R1-HPO-REF-STAGE-B the moment the author chooses A with delegation.

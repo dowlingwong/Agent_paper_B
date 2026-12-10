@@ -248,3 +248,7 @@ directory, full re-run of all 252 campaigns (≈3.2 CPU-h + audits; clean "never
 sealed campaigns (saves ≈3.2 CPU-h but breaks the signed never-resume rule and needs a design change).
 **Proposed reply (NOT yet given by the author):** "HPO-REF 按方案 A：修正 sigma 来源（改读冻结的 D28 noise summary 3d12ce05），审过后重发 note、新目录完整重跑 252 个 campaign；重发 note 经独立审阅通过后由协调者发布并推 main，其余条件同 R1-HPO-REF-STAGE"
 Update (remedy review 760694d2 ACCEPTED WITH CONDITIONS): the fix is verified (D28 summary, 7 nodes bit-identical to D.3a; preflight now checks it). If the author delegates publication, the coordinator signs the re-issue to the new path docs/r1/authorizations/hpo_ref_20261210b.md after the R1/R2 edits + recheck, and publishes R1-HPO-REF-STAGE-B (attempt-1 campaigns never audited; b2c4fa1f superseded).
+
+Update 10 Dec 17:30 — HPO-REF remedy A fully ready: recheck `review-20261210-hpo-remedy-claude` @ 1ea5f05b ACCEPTED @ f31f1825; re-issue draft
+sha256 d3a620d8652b1769b0030fecd80d401baf3e614fcde2120d45290ee7b18e2f85 (coordinator re-hashed); audit stage smoke-tested on all seven nodes.
+Proposed reply unchanged (choose A with delegated publication).
