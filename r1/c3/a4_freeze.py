@@ -1232,6 +1232,16 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
         raise A4FreezeError("A4 prediction receipt is missing, changed or not bound to this attempt")
     _check_replay_receipt(replay, expected=expected, attempt=attempt, prior=prior,
                           inputs_sha256=record["inputs_manifest"]["sha256"])
+    for source_receipt, keys in ((prediction, ("raw_answers", "raw_replies", "calls", "predictions", "runtime",
+                                               "preflight", "preseal")),
+                                 (replay, ("calls", "raw_replies", "preflight", "preseal"))):
+        for key in keys:
+            _pin(source_receipt.get(key), f"A4 {source_receipt.get('schema')} {key}")
+            _artifact(artefact_root, source_receipt[key], f"A4 {source_receipt.get('schema')} {key}")
+    _pin(replay.get("prediction_receipt"), "A4 replay prediction receipt")
+    if replay["prediction_receipt"] != receipt["prediction_receipt"]:
+        raise A4FreezeError("A4 replay binds another prediction receipt")
+    _artifact(artefact_root, replay["prediction_receipt"], "A4 replay prediction receipt")
     if attempt == 1:
         if receipt.get("prior_stop") is not None:
             raise A4FreezeError("A4 attempt 1 cannot cite a prior STOP")

@@ -154,6 +154,13 @@ def validate_runtime(runtime: Mapping[str, Any], *, wire: bool = False) -> dict:
     flags = out["flags"]
     if not isinstance(flags, list) or any(not isinstance(flag, str) or not flag for flag in flags):
         raise ContractError("runtime flags must be a string list")
+    if _flag_values(flags, "-m", "--model") != [out["model"]]:
+        raise ContractError("runtime flags must bind the exact model path with one -m/--model")
+    if _flag_values(flags, "--host", "--hostname") != ["127.0.0.1"]:
+        raise ContractError("runtime flags must bind the loopback host exactly once")
+    ports = _flag_values(flags, "--port")
+    if len(ports) != 1 or not ports[0].isdigit() or not 0 < int(ports[0]) < 65536:
+        raise ContractError("runtime flags must bind one valid loopback port")
     for name, expected in (("-c", "32768"), ("-ngl", "999"), ("-np", "1")):
         values = _flag_values(flags, name)
         if values != [expected]:

@@ -36,6 +36,12 @@ REAL_PROPS = json.loads((Path(__file__).resolve().parents[2] /
                          "docs/r1/reports/d3a_driverfix_20261129/captures/success/props.json").read_text())
 
 
+def runtime_flags(model, port=ENDPOINT.rsplit(":", 1)[1]):
+    return ["-m", model, "--host", "127.0.0.1", "--port", str(port),
+            "-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
+            "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}', "--no-webui"]
+
+
 def auth_ok(path, sha256=None, *, root=None, inputs_sha256=None, n_predictions=None):
     assert path == AUTH and root == REPO and n_predictions == 6658
     return {"path": path, "sha256": sha256, "fields": {
@@ -198,8 +204,7 @@ def _world():
                "server_sha256": F.C.DECIDED_SERVER_SHA256,
                "template_path": "/models/chat_template.json",
                "template_sha256": "1" * 64, "admission_min_free_mib": F.MIN_ADMISSION_FREE_MIB,
-               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
-                         "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
+               "flags": runtime_flags("google_gemma-4-31B-it-Q4_K_M.gguf"),
                "request": {"cache_prompt": False, "temperature": 0.0, "seed": 0, "max_tokens": 256,
                            "chat_template_kwargs": {"enable_thinking": False}}}
     return {"assignments": assignments, "tables": tables, "table_bytes": table_bytes, "sweep1": sweep1,
@@ -664,6 +669,11 @@ def test_replay_raw_mismatch_is_no_retry_stop(world):
 
 
 def test_replay_tolerance_boundary(world):
+    def refresh_prediction_pin(storage):
+        receipt = json.loads(storage.read_bytes("attempt-01/prediction_receipt.json"))
+        receipt["predictions"]["sha256"] = A._sha(storage.read_bytes(path))
+        storage.files["attempt-01/prediction_receipt.json"] = A._json_bytes(receipt)
+
     storage, _, loaded = _build(world)
     _predict(world, storage, loaded)
     path = "attempt-01/uncalibrated_predictions.json"
@@ -672,6 +682,7 @@ def test_replay_tolerance_boundary(world):
     tampered = copy.deepcopy(original)
     tampered["predictions"][pid][0] += A.REPLAY_TOLERANCE
     storage.files[path] = A._json_bytes(tampered)
+    refresh_prediction_pin(storage)
     receipt = _replay(world, storage, loaded)
     assert receipt["max_abs_bin_probability_difference"] == pytest.approx(A.REPLAY_TOLERANCE)
     storage2, _, loaded2 = _build(world)
@@ -679,6 +690,7 @@ def test_replay_tolerance_boundary(world):
     tampered = copy.deepcopy(original)
     tampered["predictions"][pid][0] += A.REPLAY_TOLERANCE + 1e-9
     storage2.files[path] = A._json_bytes(tampered)
+    refresh_prediction_pin(storage2)
     with pytest.raises(A.ProtocolStop, match="replay mismatch"):
         _replay(world, storage2, loaded2)
 
@@ -1038,6 +1050,20 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
               server_pid=1234, process_id=111, transport=FakeTransport(fake_world),
               command_runner=FakeCommands(fake_world, pid=1234), environ={"CUDA_VISIBLE_DEVICES": UUID},
               now=lambda: NOW)
+    uncalibrated_path = root / "attempt-01" / "uncalibrated_predictions.json"
+    original_uncalibrated = uncalibrated_path.read_bytes()
+    tampered = json.loads(original_uncalibrated)
+    first_pid = sorted(tampered["predictions"])[0]
+    tampered["predictions"][first_pid] = [1.0] + [0.0] * 11
+    uncalibrated_path.write_text(json.dumps(tampered, sort_keys=True))
+    with pytest.raises(A.ProtocolStop, match="differs from its receipt pin"):
+        A.replay(**common, lease=replay_lease, preflight_peak_mib=20000,
+                 measurement_loader=lambda path: replay_measurement_raw,
+                 admission_loader=lambda path: replay_admission_raw,
+                 server_pid=5678, process_id=222, transport=FakeTransport(fake_world),
+                 command_runner=FakeCommands(fake_world, pid=5678), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                 now=lambda: "2026-12-10T12:00:02Z")
+    uncalibrated_path.write_bytes(original_uncalibrated)
     A.replay(**common, lease=replay_lease, preflight_peak_mib=20000,
              measurement_loader=lambda path: replay_measurement_raw,
              admission_loader=lambda path: replay_admission_raw,
