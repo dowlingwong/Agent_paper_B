@@ -4,7 +4,7 @@
     "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
     "python_version": "3.13.15",
     "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
-    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python",
+    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
     "worker_versions": {
       "numpy": "2.4.4",
       "pandas": "3.0.3",
@@ -54,8 +54,8 @@
       "status": "PASS"
     }
   ],
-  "code_commit": "7830acd4fa3750dcc8fe346e448e23613226ad65",
-  "created_utc": "2026-12-10T01:35:04+00:00",
+  "code_commit": "d49b362600b93c1359a9ad092fb569a627afd650",
+  "created_utc": "2026-12-10T01:57:36+00:00",
   "data_cache": {
     "manifest_sha256": "1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21",
     "nodes": {
@@ -80,8 +80,8 @@
     "cpu_count": 40,
     "free_cpus_after_workers": 24,
     "hostname": "deepthought",
-    "load1": 1.46,
-    "memory_available_bytes": 407829635072,
+    "load1": 1.78,
+    "memory_available_bytes": 407555678208,
     "platform": "Linux-4.18.0-553.156.1.el8_10.x86_64-x86_64-with-glibc2.28",
     "workers": 16
   },
@@ -92,7 +92,7 @@
     "path": "/work/dwong/hpo_ref_stage_20261210/code/docs/r1/authorizations/HPO_REF_STAGE_DRAFT_20261210.md",
     "signed_by": "<pending: author>"
   },
-  "plan_sha256": "246641f47585e7050230f831bee8144ae9573a59ac220b3fb1100214788c2544",
+  "plan_sha256": "0a31b4857fcee87465ad49c092c9948a36d7c4e33fff5e2aa77078170ac0d59e",
   "schema": "r1_d3_hpo_stage_preflight/v1",
   "smac": {
     "installed": {

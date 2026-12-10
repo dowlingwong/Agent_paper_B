@@ -15,7 +15,7 @@ phase: hpo_ref_cpu
 signed_by: <pending: author>
 predeclaration: docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
 predeclaration_sha256: 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
-paper_commit: <pending: preflight code commit>
+paper_commit: d49b362600b93c1359a9ad092fb569a627afd650
 harness_commit: 9bb416805175149eb87b71f28d77530572aa4bce
 analysis_sha256: e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb
 launcher_sha256: 5ee0920142e311984e621952ba725c950e3aaed106ec15e0f478aa8663b27ff2
@@ -23,9 +23,9 @@ data_cache_root: /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z
 data_cache_manifest_sha256: 1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21
 data_cache_tree_sha256: 3843b53cddca6c32f00f5a1eeb96f34a78ca2871720900f4e6b8c0f724130d07
 smac_pins_sha256: f2362f0c15703610ed9202343f635f16d3e55caac1de388ea8a7cf8812a6392c
-preflight_receipt: /work/dwong/hpo_ref_stage_20261210/stage/preflight.json
-preflight_receipt_sha256: 04ae00e8dde6af57823f0759ced477f070f83c1bdf2cdda2d9d21b6df5c70519
-plan_sha256: 246641f47585e7050230f831bee8144ae9573a59ac220b3fb1100214788c2544
+preflight_receipt: /work/dwong/hpo_ref_stage_20261210/stage-20261210e-20261210e/preflight.json
+preflight_receipt_sha256: ddea02ee4480f75bea8401f952861e80714912541dce04c052a8d2a39450260e
+plan_sha256: 0a31b4857fcee87465ad49c092c9948a36d7c4e33fff5e2aa77078170ac0d59e
 audit_python: /ceph/dwong/r1_prepare_20261025/venv/bin/python
 worker_python: /home/dwong/anaconda3/bin/python3
 arms: RS, SMAC3
@@ -84,7 +84,7 @@ The preflight is inert: it starts no campaign, charges no worker run and makes n
 the note, the code and harness pins, the frozen pre-declaration and analysis hashes, the seven configuration
 spaces and G1 start hashes, every OpenML cache tree, the pinned SMAC3 environment, the campaign worker and
 the e1 audit worker, the host capacity and the fresh stage path. It writes `plan.json`, `preflight.json` and
-`SHA256SUMS` to a fresh stage directory (`/work/dwong/hpo_ref_stage_20261210/stage`, which does not exist
+`SHA256SUMS` to a fresh stage directory (`/work/dwong/hpo_ref_stage_20261210/stage-20261210e`, which does not exist
 before the run); the key block binds the plan and the receipt.
 
 ```bash
@@ -96,10 +96,10 @@ AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \\
   --data-cache-root /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z \\
   --worker-python /home/dwong/anaconda3/bin/python3 \\
   --audit-python /ceph/dwong/r1_prepare_20261025/venv/bin/python \\
-  --workers 16 --out /work/dwong/hpo_ref_stage_20261210/stage
+  --workers 16 --out /work/dwong/hpo_ref_stage_20261210/stage-20261210e
 ```
 
-The receipt is `/work/dwong/hpo_ref_stage_20261210/stage/preflight.json`; `verdict: PASS`, `inert: true`,
+The receipt is `/work/dwong/hpo_ref_stage_20261210/stage-20261210e/preflight.json`; `verdict: PASS`, `inert: true`,
 `worker_runs: 0`, `manager_calls: 0`. A second copy with the same bytes is kept under
 `docs/r1/reports/hpo_ref_stage_20261210/` for review.
 
@@ -108,7 +108,7 @@ The receipt is `/work/dwong/hpo_ref_stage_20261210/stage/preflight.json`; `verdi
 ```bash
 AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \\
   /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run \\
-  --stage-dir /work/dwong/hpo_ref_stage_20261210/stage \\
+  --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210e \\
   --note /work/dwong/hpo_ref_stage_20261210/code/docs/r1/authorizations/hpo_ref_<YYYYMMDD>.md \\
   --jobs 8
 ```

@@ -14,7 +14,7 @@
     "package_list_sha256": "a089bbf1fc7522a596631f4dd9535a18866336ff18edbbae14932106d94f16d3",
     "python_version": "3.13.15",
     "worker_prefix": "/ceph/dwong/r1_prepare_20261025/venv",
-    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python",
+    "worker_python": "/ceph/dwong/r1_prepare_20261025/venv/bin/python3",
     "worker_versions": {
       "numpy": "2.4.4",
       "pandas": "3.0.3",
@@ -22,9 +22,9 @@
       "scipy": "1.17.1"
     }
   },
-  "code_commit": "7830acd4fa3750dcc8fe346e448e23613226ad65",
+  "code_commit": "d49b362600b93c1359a9ad092fb569a627afd650",
   "code_dirty": false,
-  "created_utc": "2026-12-10T01:35:01+00:00",
+  "created_utc": "2026-12-10T01:57:33+00:00",
   "data_cache": {
     "manifest_sha256": "1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21",
     "nodes": {
@@ -2336,7 +2336,7 @@
     6217,
     6218
   ],
-  "launcher_sha256": "feea6ec99c76cdf35b3f2c8ebdd15265c739dafb76003fc7e7faecbfa9bab5c3",
+  "launcher_sha256": "5ee0920142e311984e621952ba725c950e3aaed106ec15e0f478aa8663b27ff2",
   "node_inputs": {
     "digits_mlp": {
       "data_cache_sha256": null,
@@ -2442,7 +2442,7 @@
     "tabular_mlp"
   ],
   "note_path": "docs/r1/authorizations/HPO_REF_STAGE_DRAFT_20261210.md",
-  "plan_sha256": "246641f47585e7050230f831bee8144ae9573a59ac220b3fb1100214788c2544",
+  "plan_sha256": "0a31b4857fcee87465ad49c092c9948a36d7c4e33fff5e2aa77078170ac0d59e",
   "predeclaration": "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md",
   "predeclaration_sha256": "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af",
   "proposal_cap": 80,
