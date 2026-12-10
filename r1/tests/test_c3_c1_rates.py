@@ -498,6 +498,18 @@ def test_t0_release_state_refuses_malformed_row_after_comment_prefixed_fence(tmp
         C._t0_test_release_state(tmp_path)
 
 
+def test_t0_release_state_refuses_canonical_presence_mismatch(tmp_path, monkeypatch):
+    row_id = release.ROWS[("T0", "test")]
+    plan = ("# PLAN\n\n## 10. Open decisions\n\n### 22 November 2026 — synthetic (author)\n\n"
+            "| ID | Decision |\n|---|---|\n" + f"| {row_id} | synthetic valid row |\n").encode()
+    assert release.author_rows(plan.decode()) == [(row_id, "synthetic valid row")]
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(C, "_release_row_presence", lambda *_: 0)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: pytest.fail("mismatch reached release_row"))
+    with pytest.raises(C.C1Refusal, match="canonical/presence mismatch"):
+        C._t0_test_release_state(tmp_path)
+
+
 def test_t0_release_state_ignores_fully_commented_out_row(tmp_path, monkeypatch):
     plan = b"# PLAN\n<!-- | R1-S2-LABELS-TEST-RELEASE | synthetic commented row | -->\n"
     assert release.author_rows(plan.decode()) == []
