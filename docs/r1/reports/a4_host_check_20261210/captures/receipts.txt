@@ -1,0 +1,12 @@
+=== release receipt hashes ===
+aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/g5/traindev/RECEIPT.json
+f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep1/traindev/RECEIPT.json
+de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/RECEIPT.json
+
+=== receipt schema/inputs/outputs (digest fields only; no label rows) ===
+-- g5
+{"inputs": {"label_block_sha256": "1e7b7b714e907a97e361b647934ec39b46647afb32c5476eb45d28195c6736b8", "proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88"}, "outputs": {"label_block.traindev.jsonl": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"}, "schema": "r1_c3_release_receipt/v2"}
+-- sweep1
+{"inputs": {"label_block_sha256": "cdae9c3f16d08d7db6309590384db9c390598947a58fea80f5c5c2e250cf9aca", "proposals_sha256": "b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4"}, "outputs": {"label_block.traindev.jsonl": "6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a"}, "schema": "r1_c3_release_receipt/v2"}
+-- sweep2
+{"inputs": {"label_block_sha256": "9ab3cb26aaa83ec7ed2acb9f6993e5735aad7da7cee75fe1b709ab22e782529e", "proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9"}, "outputs": {"label_block.traindev.jsonl": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"}, "schema": "r1_c3_release_receipt/v2"}

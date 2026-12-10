@@ -1,0 +1,27 @@
+=== A4 host check: pins ===
+utc_start=2026-12-10T08:43:38Z
+host=ucrtasl user=zli538 uid=1008
+
+=== file stats ===
+/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf 19598489952 2026-11-28 18:02:45.965890023 -0800
+/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server 17864 2026-11-28 17:46:37.277857434 -0800
+
+=== sha256 (GGUF and server) ===
+2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server
+
+=== llama-server --version ===
+version: 0.7.0-dev (build 11669, commit 620d2225c)
+built with GNU 11.4.0 for Linux x86_64
+
+=== sha256 (feature tables) ===
+e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88  /data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/a3_tables/g5/proposals.jsonl
+d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5  /data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/a3_tables/sweep1/proposals.jsonl
+379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9  /data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/a3_tables/sweep2/proposals.jsonl
+
+=== sha256 (train/dev label blocks; hashes only) ===
+08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/g5/traindev/label_block.traindev.jsonl
+6a6327a3731dc2d874822e009f3b2d84fbf1a6cbabfef505c657f90b14fd7b2a  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep1/traindev/label_block.traindev.jsonl
+7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/label_block.traindev.jsonl
+
+utc_end=2026-12-10T08:46:54Z

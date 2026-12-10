@@ -1,0 +1,15 @@
+{
+  "general.architecture": "gemma4",
+  "general.name": "Gemma 4 31B It",
+  "magic": "GGUF",
+  "metadata_kv_count": 51,
+  "path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "tensor_count": 833,
+  "tokenizer.chat_template": {
+    "bytes": 18683,
+    "first_line": "{#",
+    "last_32_bytes_hex": "202020207b252d20656e646966202d257d0a7b252d20656e646966202d257d0a",
+    "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+  },
+  "version": 3
+}

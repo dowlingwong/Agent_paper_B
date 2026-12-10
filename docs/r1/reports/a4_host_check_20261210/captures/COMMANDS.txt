@@ -1,0 +1,61 @@
+# Exact read-only commands used for the A4 host check (item 10)
+
+Host: `ada_server` (`ucrtasl`), account `zli538` (uid 1008).
+Window: `2026-12-10T08:43:38Z`–`2026-12-10T08:47Z`.
+Nothing below writes to the host, starts a server, takes a lease or touches another user's process.
+
+## Pins, feature tables and label blocks
+
+```bash
+ssh ada_server 'bash -s' <<'REMOTE'
+set -u
+echo "=== A4 host check: pins ==="
+echo "utc_start=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "host=$(hostname) user=$(id -un) uid=$(id -u)"
+stat -c '%n %s %y' \
+  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf \
+  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server
+sha256sum \
+  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf \
+  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server
+/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server --version 2>&1 | head -12
+sha256sum \
+  /data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/a3_tables/g5/proposals.jsonl \
+  /data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/a3_tables/sweep1/proposals.jsonl \
+  /data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/a3_tables/sweep2/proposals.jsonl
+sha256sum \
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/g5/traindev/label_block.traindev.jsonl \
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep1/traindev/label_block.traindev.jsonl \
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/label_block.traindev.jsonl
+echo "utc_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+REMOTE
+```
+
+Output: `captures/pins.txt`.
+
+## Release receipts and their recorded block digests
+
+```bash
+ssh ada_server "sha256sum \
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/g5/traindev/RECEIPT.json \
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep1/traindev/RECEIPT.json \
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/RECEIPT.json"
+
+ssh ada_server "/data1/zli538/paperb_d3a_20261129/venv/bin/python -c \
+  'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({k:d.get(k) for k in (\"outputs\",\"inputs\",\"schema\")}, sort_keys=True))' \
+  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/<source>/traindev/RECEIPT.json"
+```
+
+Output: `captures/receipts.txt`. The receipt hashes are in `RECORD.md`; the `outputs` field names the
+label-block digest. No label row was parsed or printed.
+
+## Embedded chat template
+
+```bash
+ssh ada_server '/data1/zli538/paperb_d3a_20261129/venv/bin/python -' \
+  < docs/r1/reports/a4_host_check_20261210/captures/gguf_meta.py \
+  > docs/r1/reports/a4_host_check_20261210/captures/gguf_metadata.json
+```
+
+`gguf_meta.py` reads only the GGUF header and key/value metadata; it seeks past tensor data and hashes
+the UTF-8 bytes of `tokenizer.chat_template`.
