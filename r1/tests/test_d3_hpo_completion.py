@@ -245,6 +245,35 @@ def test_check_completion_refuses_a_prior_completion_manifest_in_the_sealed_tree
         hpo_stage.check_completion(stage)
 
 
+def test_full_checkout_requirement_rejects_a_sparse_checkout(monkeypatch, tmp_path):
+    monkeypatch.setattr(hpo_stage, "_is_sparse_checkout", lambda root: True)
+    with pytest.raises(hpo_stage.StageStop, match="sparse"):
+        hpo_stage._require_full_checkout(tmp_path)
+
+
+def test_full_checkout_requirement_needs_the_pinned_inputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(hpo_stage, "_is_sparse_checkout", lambda root: False)
+    with pytest.raises(hpo_stage.StageStop, match="pinned input"):
+        hpo_stage._require_full_checkout(tmp_path)
+
+
+def test_check_completion_runs_the_signed_note_check_when_given(tmp_path, monkeypatch):
+    stage = _synthetic_stage(tmp_path)
+    seen = {"note": None}
+
+    def fake_note(plan, preflight, stage_dir, note_path):
+        seen["note"] = note_path
+        return {"completion_attempt": "2"}, "f" * 64
+
+    monkeypatch.setattr(hpo_stage, "_verify_completion_note", fake_note)
+    monkeypatch.setattr(hpo_stage, "_sigma_table", lambda: {node: 0.1 for node in D3.NODES})
+    note = tmp_path / "note.md"
+    note.write_text("synthetic signed note\n", encoding="utf-8")
+    checked = hpo_stage.check_completion(stage, note_path=note)
+    assert seen["note"] == note
+    assert checked["note_sha256"] == "f" * 64
+
+
 def test_note_requires_plan_sha256(tmp_path):
     fields = {key: "x" for key in hpo_stage.NOTE_REQUIRED if key != "plan_sha256"}
     note = tmp_path / "note.md"

@@ -168,6 +168,31 @@ def _repo_state(root: Path) -> dict[str, Any]:
     }
 
 
+def _is_sparse_checkout(root: Path) -> bool:
+    """True when the checkout has a sparse index (a partial working tree)."""
+    root = Path(root)
+    config = subprocess.run(["git", "-C", str(root), "config", "--bool", "core.sparseCheckout"],
+                            capture_output=True, text=True)
+    if config.returncode == 0 and config.stdout.strip() == "true":
+        return True
+    listing = subprocess.run(["git", "-C", str(root), "sparse-checkout", "list"],
+                             capture_output=True, text=True)
+    return listing.returncode == 0 and bool(listing.stdout.strip())
+
+
+def _require_full_checkout(root: Path) -> None:
+    """Attempt 2 runs only from a full (non-sparse) checkout with the two pinned audit inputs.
+
+    The failed attempt 1 used a sparse checkout that omitted the D28 noise summary and the G2
+    constants; ``_sigma_table()`` then raised only after the CPU lease.  This check is read-only.
+    """
+    root = Path(root)
+    _require(not _is_sparse_checkout(root),
+             "the completion checkout is sparse; attempt 2 needs a full non-sparse checkout")
+    for rel in (D3.NOISE_SOURCE_PATH, D3_CONSTANTS_PATH):
+        _require((root / rel).is_file(), f"the completion checkout lacks the pinned input {rel}")
+
+
 def _changed_paths(root: Path, base: str, head: str = "HEAD") -> list[str]:
     """Files changed between ``base`` and ``head`` (committed tree, no working tree)."""
     raw = _git(root, "diff", "--name-only", f"{base}..{head}")
@@ -1269,11 +1294,14 @@ def _completion_scene(stage_dir: Path | str, plan: Mapping[str, Any], *,
 
 
 def check_completion(stage_dir: Path | str,
-                     preserved_attempt: Path | str | None = None) -> dict[str, Any]:
+                     preserved_attempt: Path | str | None = None,
+                     note_path: Path | str | None = None) -> dict[str, Any]:
     """Read-only check of a sealed stage's completion set; writes nothing.
 
     It exercises the repository inputs the audit phase reads as well as the sealed scene, so a
     checkout that lacks the D28 noise summary or the G2 constants fails before any CPU lease.
+    With ``--note`` it also runs the signed-note check (pins, full checkout, host state) that
+    ``complete-audits`` performs before taking the CPU lease.
     """
     stage_dir = Path(stage_dir).expanduser().resolve()
     _require((stage_dir / "plan.json").is_file(), f"the sealed stage lacks plan.json: {stage_dir}")
@@ -1283,11 +1311,14 @@ def check_completion(stage_dir: Path | str,
     _require(preflight.get("verdict") == "PASS", "the sealed preflight did not PASS")
     _require(preflight.get("plan_sha256") == plan.get("plan_sha256"),
              "the sealed preflight plan hash differs")
+    note_sha: str | None = None
+    if note_path is not None:
+        _, note_sha = _verify_completion_note(plan, preflight, stage_dir, note_path)
     sigma = _sigma_table()
     code_hashes = _completion_code_hashes()
     scene = _completion_scene(stage_dir, plan, preserved_attempt=preserved_attempt)
     return {"check": "audit-completion", "stage_dir": str(stage_dir),
-            "plan_sha256": plan.get("plan_sha256"),
+            "plan_sha256": plan.get("plan_sha256"), "note_sha256": note_sha,
             "sigma_source": {node: sigma[node] for node in D3.NODES},
             "code_hashes": code_hashes,
             "scene": scene}
@@ -1355,13 +1386,20 @@ def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any
              "the note's launcher_sha256 differs from this completion launcher")
     _require(fields["launcher_sha256"] != plan["launcher_sha256"],
              "the completion note did not bind a new launcher")
+    root = Path(__file__).resolve().parents[3]
     attempt = fields.get("completion_attempt", "1")
     _require(attempt in {"1", "2"}, f"the completion attempt is {attempt!r}, not 1 or 2")
     if attempt == "2":
+        _require(fields.get("checkout_mode") == "full",
+                 "the attempt-2 completion note must bind checkout_mode: full")
+        _require_full_checkout(root)
         for key in ("completion_preserved_attempt_dir", "completion_attempt1_stop_sha256",
                     "completion_attempt1_manifest_sha256"):
             _require(key in fields, f"the attempt-2 completion note lacks {key}")
-        preserved = _preserved_attempt_files(fields["completion_preserved_attempt_dir"])
+        preserved_dir = Path(fields["completion_preserved_attempt_dir"])
+        _require(preserved_dir.is_absolute(),
+                 "the note's completion_preserved_attempt_dir must be an absolute path")
+        preserved = _preserved_attempt_files(preserved_dir)
         _require(preserved["stop_sha256"] == fields["completion_attempt1_stop_sha256"],
                  "the note's completion_attempt1_stop_sha256 differs from the preserved receipt")
         _require(preserved["manifest_sha256"] == fields["completion_attempt1_manifest_sha256"],
@@ -1370,7 +1408,6 @@ def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any
                  "the note does not bind the attempt-1 COMPLETION-STOP.json hash")
         _require(fields["completion_attempt1_manifest_sha256"] == COMPLETION_ATTEMPT1_MANIFEST_SHA256,
                  "the note does not bind the attempt-1 SHA256SUMS.completion hash")
-    root = Path(__file__).resolve().parents[3]
     state = _repo_state(root)
     _require(not state["code_dirty"], "the completion checkout has uncommitted or untracked R1 code")
     _require(fields["paper_commit"] == state["code_commit"],
@@ -1547,6 +1584,10 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "sealed_manifest_entries": scene["manifest_entries"],
             "sealed_note_sha256": sha256_file(sealed_note),
             "sealed_stop_sha256": scene["sealed_stop_sha256"],
+            "completion_attempt": fields.get("completion_attempt", "1"),
+            "checkout_mode": fields.get("checkout_mode"),
+            "preserved_attempt": scene["preserved_attempt"],
+            "sigma_node": {node: sigma[node] for node in D3.NODES},
             "manifest_reverified_after": (not recheck["missing"] and not recheck["changed"]),
             "campaigns": len(records), "existing_audits": scene["completed_audits"],
             "completed_audits": len(new_receipts), "audit_parallelism": 1,
@@ -1574,6 +1615,10 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "sealed_manifest_entries": scene["manifest_entries"],
             "sealed_note_sha256": sha256_file(sealed_note),
             "sealed_stop_sha256": scene["sealed_stop_sha256"],
+            "completion_attempt": fields.get("completion_attempt", "1"),
+            "checkout_mode": fields.get("checkout_mode"),
+            "preserved_attempt": scene["preserved_attempt"],
+            "sigma_node": {node: sigma[node] for node in D3.NODES},
             "campaigns": len(records), "audits": len(rows),
             "existing_audits": scene["completed_audits"],
             "completed_audits": len(new_receipts), "audit_parallelism": 1,
@@ -1804,6 +1849,8 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("--stage-dir", type=Path, required=True)
     check.add_argument("--preserved-attempt", type=Path, default=None,
                        help="attempt-2 only: the sibling directory holding the attempt-1 receipts")
+    check.add_argument("--note", type=Path, default=None,
+                       help="signed attempt-2 note; when given, also run the full pre-lease note check")
     complete = sub.add_parser("complete-audits",
                                help="complete the missing tabular_mlp audits of a sealed stage (remedy B)")
     complete.add_argument("--stage-dir", type=Path, required=True)
@@ -1833,7 +1880,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "check-completion":
             print(json.dumps(check_completion(args.stage_dir,
-                                              preserved_attempt=args.preserved_attempt),
+                                              preserved_attempt=args.preserved_attempt,
+                                              note_path=args.note),
                              sort_keys=True))
             return 0
         if args.command == "complete-audits":
