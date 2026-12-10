@@ -177,6 +177,18 @@ def world():
     return _world()
 
 
+@pytest.fixture
+def checker_paper(tmp_path, monkeypatch):
+    """Share the freeze test's synthetic Git authority setup with the E2E."""
+    p = CHECK.T.Paper(tmp_path / "paper")
+    monkeypatch.setattr(R, "REPO", p.root)
+    monkeypatch.setattr(CHECK.analysis_guard, "REPO", p.root)
+    monkeypatch.setattr(CHECK.release_checks, "INTEGRITY_CHECKS",
+                        {"sweep2": CHECK.T._fake_integrity, "sweep1": CHECK.T._fake_integrity})
+    monkeypatch.setattr(CHECK.release_checks, "__file__", str(p.root / R.CHECKS_PATH))
+    return p
+
+
 def _build(world, storage=None, **kwargs):
     storage = storage or MemoryStorage()
     result = A.build_inputs(artifact_root="synthetic", storage=storage, primary=world["primary"],
@@ -368,7 +380,7 @@ def test_preflight_checks_lease_pid_and_settings_without_model_call(world):
         A.preflight(**kwargs)
     bad = copy.deepcopy(world["runtime"])
     bad["request"]["cache_prompt"] = True
-    with pytest.raises(A.ProtocolStop, match="settings differ"):
+    with pytest.raises(A.ProtocolStop, match="runtime request differs"):
         A.preflight(**{**_admission_kwargs(world, transport), "runtime": bad})
 
 

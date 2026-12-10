@@ -696,7 +696,7 @@ def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
     paper.write("docs/r1/PLAN.md", plan_path.read_text() + f"| {RP.CHAIN_ROW} | {chain_row} |\n")
     paper.commit("synthetic late chain authority row")
     paper.publish()
-    with pytest.raises(RP.PrerequisiteStop, match="CHAIN_ROW must predate"):
+    with pytest.raises(RP.PrerequisiteStop, match=f"{RP.CHAIN_ROW} must predate"):
         RP.check_prerequisites("T0", R.release_row("T0", "test"), root=paper.root)
 
 
@@ -754,6 +754,8 @@ def test_review_binding_refuses_stale_record_code_or_host(paper):
     expected = {"record_sha256": "a" * 64, "code_commit": "b" * 40,
                 "checker_code_sha256": "c" * 64, "host_check_sha256": "d" * 64}
     path, digest = _accepted_review(paper, expected)
+    paper.commit("synthetic bound independent review")
+    paper.publish()
     for key in expected:
         with pytest.raises(AF.A4FreezeError, match="stale|binds another"):
             AF._review_accepted(path, digest, paper.root, {**expected, key: "0" * len(expected[key])})

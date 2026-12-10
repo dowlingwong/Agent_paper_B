@@ -1133,8 +1133,6 @@ def secondary_predictions(tier: str, row: dict | None = None, *, root=None, arte
     """
     if tier not in ("T0", "T1"):
         raise A4FreezeError("the A4 secondary reader needs an explicit T0 or T1 tier")
-    if artefact_root is None:
-        raise A4FreezeError("the A4 secondary reader requires the protected artifact root")
     r = _release()
     try:
         committed = r.release_row(tier, "test", root=root)
@@ -1143,9 +1141,13 @@ def secondary_predictions(tier: str, row: dict | None = None, *, root=None, arte
     if row is not None and row != committed:
         raise A4FreezeError("caller-supplied release row is not the committed authority for this tier")
     checked = check_disposition(committed["a4_disposition_path"], committed["a4_disposition_sha256"], root=root,
-                                artefact_root=artefact_root, verify_artifacts=True, allow_test_release_row=True)
+                                verify_artifacts=False, allow_test_release_row=True)
     if checked["kind"] == "omission":
         raise A4FreezeError("A4 is omitted by the signed disposition; the secondary reader must refuse A4")
+    if artefact_root is None:
+        raise A4FreezeError("the A4 secondary reader requires the protected artifact root")
+    checked = check_disposition(committed["a4_disposition_path"], committed["a4_disposition_sha256"], root=root,
+                                artefact_root=artefact_root, verify_artifacts=True, allow_test_release_row=True)
     check_publication(committed["a4_disposition_path"], committed["a4_disposition_sha256"], checked["kind"], root=root)
     from r1.c3 import release_prerequisites
     release_prerequisites.check_prerequisites(tier, committed, root=root)

@@ -1077,7 +1077,7 @@ def _load_prior_stop(storage, run_id: str):
     try:
         C.validate_prior_stop(stop, run_id)
     except C.ContractError as exc:
-        raise ProtocolStop(str(exc)) from exc
+        raise ProtocolStop(f"attempt 2 requires a preserved attempt-1 infrastructure STOP: {exc}") from exc
     return stop, _pin(path, raw)
 
 
