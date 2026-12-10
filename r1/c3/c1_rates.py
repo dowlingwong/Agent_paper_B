@@ -1150,11 +1150,31 @@ def _assignment(receipt: dict) -> dict:
         raise C1Refusal(f"receipt split assignment refused: {exc}") from exc
 
 
-def _strip_comments_preserving_lines(plan: str) -> str:
-    """Apply release.author_rows' HTML-comment state machine without joining lines."""
-    out = []
+def _release_row_presence(plan: str, row_id: str) -> int:
+    """Count row-id candidates even on malformed table lines, outside comments/fences/HTML.
+
+    The state-machine order matches ``release.author_rows``: raw fence/HTML
+    markers are handled before per-line HTML-comment removal.  The scan is
+    deliberately conservative and covers the whole PLAN, so a malformed row
+    that the canonical parser skips still blocks partial mode.
+    """
+    fenced = None
+    html = None
     comment = False
+    count = 0
     for raw in plan.splitlines():
+        if html:
+            if re.search(r"</" + re.escape(html) + r"\s*>", raw, re.I):
+                html = None
+            continue
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", raw)
+        if fenced:
+            if re.match(r"^ {0,3}" + re.escape(fenced[0]) + r"{" + str(len(fenced)) + r",}\s*$", raw):
+                fenced = None
+            continue
+        if marker:
+            fenced = marker.group(1)
+            continue
         line, rest = "", raw
         while rest:
             if comment:
@@ -1172,43 +1192,16 @@ def _strip_comments_preserving_lines(plan: str) -> str:
             line += rest[:pos]
             rest = rest[pos + 4:]
             comment = True
-        out.append(line)
-    return "\n".join(out)
-
-
-def _release_row_presence(plan: str, row_id: str) -> int:
-    """Count row-id candidates even on malformed table lines, outside comments/fences/HTML.
-
-    ``release.author_rows`` intentionally skips malformed lines. Partial C1 therefore needs a separate,
-    conservative presence scan: a missing leading pipe or wrong cell count must still block the fallback.
-    """
-    lines = _strip_comments_preserving_lines(plan).splitlines()
-    fenced = None
-    html = None
-    count = 0
-    for raw in lines:
-        if html:
-            if re.search(r"</" + re.escape(html) + r"\s*>", raw, re.I):
-                html = None
+        if not line.strip() or line.expandtabs(4).startswith("    "):
             continue
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", raw)
-        if fenced:
-            if re.match(r"^ {0,3}" + re.escape(fenced[0]) + r"{" + str(len(fenced)) + r",}\s*$", raw):
-                fenced = None
-            continue
-        if marker:
-            fenced = marker.group(1)
-            continue
-        if raw.expandtabs(4).startswith("    "):
-            continue
-        tag = re.match(r"^ {0,3}<([A-Za-z][\w-]*)\b[^>]*>", raw)
+        tag = re.match(r"^ {0,3}<([A-Za-z][\w-]*)\b[^>]*>", line)
         if tag:
-            if not re.search(r"</" + re.escape(tag.group(1)) + r"\s*>", raw, re.I):
+            if not re.search(r"</" + re.escape(tag.group(1)) + r"\s*>", line, re.I):
                 html = tag.group(1)
             continue
-        if "|" not in raw:
+        if "|" not in line:
             continue
-        body = raw.lstrip()
+        body = line.lstrip()
         if body.startswith("|"):
             body = body[1:]
         first_cell = body.split("|", 1)[0]
@@ -1232,12 +1225,14 @@ def _t0_test_release_state(root: Path | None = None) -> str:
     # Two independent views are required. The conservative scan sees malformed candidate lines that the
     # canonical parser skips; the canonical parser then proves the one candidate is a fully valid release row.
     presence = _release_row_presence(plan, row_id)
-    if presence == 0:
-        return "absent"
     try:
         candidates = [decision for key, decision in release.author_rows(plan) if key == row_id]
     except Exception as exc:
         raise C1Refusal(f"{row_id}: present-but-malformed test-release row") from exc
+    if presence == 0:
+        if candidates:
+            _refuse(f"{row_id}: canonical/presence mismatch for a present test-release row")
+        return "absent"
     if presence != 1 or len(candidates) != 1:
         _refuse(f"{row_id}: present-but-invalid malformed or non-unique test-release row")
     try:
