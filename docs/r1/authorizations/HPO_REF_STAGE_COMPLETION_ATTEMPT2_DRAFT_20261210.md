@@ -14,7 +14,7 @@ The author signs by copying this file to the **new path
 the one named by `--note` and by the PLAN row.
 
 > This file authorizes the HPO-REF CPU stage audit-completion attempt 2 of the sealed
-> `stage-20261210g` scene under R1-HPO-REF-STAGE-B and the author's attempt-2 retry row.
+> `stage-20261210g` scene under R1-HPO-REF-STAGE-B and the published author row `R1-HPO-REF-STAGE-COMPLETION-RETRY` (main `420266e22`).
 
 ```text
 stage: hpo_ref
@@ -87,8 +87,10 @@ exercise `_sigma_table()`, so the omission was invisible before the lease. The s
 252 campaign directories and 216 completed audits are unchanged. The only new files are
 `COMPLETION-STOP.json` (`2e1305fd…`) and `SHA256SUMS.completion` (`f5c158bb…`, 29,939 entries).
 
-The once-signed note says no retry without a new author row; the author's attempt-2 retry row is the
-authority for this draft.
+The once-signed note says no retry without a new author row. The author gave that row on 11 Dec
+(`R1-HPO-REF-STAGE-COMPLETION-RETRY`, main `420266e22`); it allows one further attempt after a
+reviewed fix and delegates publication of the re-issued note to the coordinator. This draft is that
+re-issue.
 
 ## What changes in code (attempt-2 preparation)
 

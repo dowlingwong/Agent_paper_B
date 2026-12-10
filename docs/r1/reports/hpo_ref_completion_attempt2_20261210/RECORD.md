@@ -3,15 +3,15 @@
 `compute/20261210-01` · ENGINEERING_ONLY · no completion run · 10 December 2026
 
 This record prepares the second completion attempt for the sealed HPO-REF stage after the compute
-195 STOP. It runs no audit, moves no sealed file and does not touch the sealed scene. The author's
-retry row is still a proposal in `AUTHOR.md`; the completion may start only after that row is given,
-the attempt-2 note is published and the reviewed code is merged.
+195 STOP. It runs no audit, moves no sealed file and does not touch the sealed scene. The author gave
+the retry row on 11 December (`R1-HPO-REF-STAGE-COMPLETION-RETRY`, main `420266e22`); the completion
+may start only after the re-issued note is published and the reviewed code is merged.
 
 ## Base and branches
 
 | Item | Value |
 |---|---|
-| `origin/main` read for the queue | `9236d17c705817bb9cee51aa9d17acdfbf239d9c` |
+| `origin/main` read for the queue | `9236d17c705817bb9cee51aa9d17acdfbf239d9c`; the author row merged at `420266e22dde91d73a34ca5f9e06c1ccede2d5a8` |
 | Queue `origin/coord/coordinator` | `f32256c73cfbfcecb80c320e6bcadd16cc020016` |
 | Task code branch | `compute-20261210-hpo-completion2b` |
 | Existing WIP resumed | `fcc19bca889591f3d036703e8756a6f7c11f9e2d` (attempt-2 code and tests; note draft untracked) |
@@ -100,14 +100,14 @@ checkout. Any STOP there is before the lease and writes nothing.
 | D28 noise summary | `3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310` |
 | G2 constants | `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93` |
 | Launcher at `199c7992` | `5711c268a3363fceea2d7d4db9669eebdba48036cb495df6b994fb93d5e22973` |
-| Attempt-2 note draft | `82c5ae26e08dc6f4725852ff5d6cd0acf5581d4c2b88d8c544c517f200fe39ed` |
+| Attempt-2 note draft | `0e4860ccf3fb66e7f8fd3309e9a4fe5600665faddefb57e23e800b2a1567feee` |
 | Focused tests | 20 passed (`captures/focused-tests.txt`) |
 | Full suite | base `403bbe03` 239 failed / 5,022 passed / 27 errors; tip `199c7992` 239 failed / 5,031 passed / 27 errors; 266 identical failure/error IDs, 0 new (`captures/suite-comparison.txt`) |
 
 ## What waits
 
-- **Author row:** the retry decision in `AUTHOR.md` (`10 Dec — HPO-REF completion attempt 2`) is
-  still a proposal. No run starts before it is given.
+- **Author row:** given 11 Dec (`R1-HPO-REF-STAGE-COMPLETION-RETRY`, main `420266e22`). The run is
+  no longer waiting for a decision.
 - **Coordinator:** publish the attempt-2 note from the reviewed draft, fill `paper_commit`, record
   the stage row, merge the reviewed code. The run uses a detached checkout of the branch tip, not
   the main merge.
