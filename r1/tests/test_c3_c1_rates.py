@@ -400,6 +400,61 @@ def test_t0_release_state_refuses_invalid_comment_wrapped_candidates(tmp_path, m
         C._t0_test_release_state(tmp_path)
 
 
+@pytest.mark.parametrize("shape", ["no_leading_pipe", "wrong_cell_count"])
+@pytest.mark.parametrize("shown", ["R1-S2-LABELS-TEST-RELEASE",
+                                  "<!-- prefix -->R1-S2-LABELS-TEST-RELEASE<!-- suffix -->"])
+def test_t0_release_state_refuses_malformed_candidate_lines(tmp_path, monkeypatch, shape, shown):
+    row_id = release.ROWS[("T0", "test")]
+    row = (f"{shown} | synthetic malformed row |" if shape == "no_leading_pipe" else
+           f"| {shown} | synthetic malformed row | extra |")
+    plan = ("# PLAN\n\n## 10. Open decisions\n\n### 22 November 2026 — synthetic (author)\n\n"
+            "| ID | Decision |\n|---|---|\n" + row + "\n").encode()
+    assert release.author_rows(plan.decode()) == []
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: pytest.fail("malformed row reached release_row"))
+    with pytest.raises(C.C1Refusal, match="present-but-invalid"):
+        C._t0_test_release_state(tmp_path)
+
+
+def test_t0_release_state_refuses_valid_plus_malformed_duplicate(tmp_path, monkeypatch):
+    row_id = release.ROWS[("T0", "test")]
+    plan = ("# PLAN\n\n## 10. Open decisions\n\n### 22 November 2026 — synthetic (author)\n\n"
+            "| ID | Decision |\n|---|---|\n"
+            f"| {row_id} | synthetic valid row |\n"
+            f"{row_id} | synthetic malformed duplicate |\n").encode()
+    assert release.author_rows(plan.decode()) == [(row_id, "synthetic valid row")]
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: pytest.fail("duplicate reached release_row"))
+    with pytest.raises(C.C1Refusal, match="non-unique"):
+        C._t0_test_release_state(tmp_path)
+
+
+@pytest.mark.parametrize("placement", ["before", "after"])
+def test_t0_release_state_refuses_malformed_candidates_outside_section_10(tmp_path, monkeypatch, placement):
+    row_id = release.ROWS[("T0", "test")]
+    malformed = f"{row_id} | synthetic malformed row |\n"
+    section = ("## 10. Open decisions\n\n### 22 November 2026 — synthetic (author)\n\n"
+               "| ID | Decision |\n|---|---|\n"
+               f"| {row_id} | synthetic valid row |\n")
+    plan = ("# PLAN\n\n" + (malformed + section if placement == "before" else section + malformed)).encode()
+    assert release.author_rows(plan.decode()) == [(row_id, "synthetic valid row")]
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: pytest.fail("out-of-section duplicate reached release_row"))
+    with pytest.raises(C.C1Refusal, match="non-unique"):
+        C._t0_test_release_state(tmp_path)
+
+
+def test_t0_release_state_refuses_malformed_row_after_fenced_fake_section_heading(tmp_path, monkeypatch):
+    row_id = release.ROWS[("T0", "test")]
+    plan = ("# PLAN\n\n```text\n## 10. Open decisions\n```\n\n"
+            f"{row_id} | synthetic malformed row |\n").encode()
+    assert release.author_rows(plan.decode()) == []
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: pytest.fail("malformed row reached release_row"))
+    with pytest.raises(C.C1Refusal, match="present-but-invalid"):
+        C._t0_test_release_state(tmp_path)
+
+
 def test_t0_release_state_ignores_fully_commented_out_row(tmp_path, monkeypatch):
     plan = b"# PLAN\n<!-- | R1-S2-LABELS-TEST-RELEASE | synthetic commented row | -->\n"
     assert release.author_rows(plan.decode()) == []

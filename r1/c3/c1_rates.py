@@ -1150,6 +1150,48 @@ def _assignment(receipt: dict) -> dict:
         raise C1Refusal(f"receipt split assignment refused: {exc}") from exc
 
 
+def _release_row_presence(plan: str, row_id: str) -> int:
+    """Count row-id candidates even on malformed table lines, outside comments/fences/HTML.
+
+    ``release.author_rows`` intentionally skips malformed lines. Partial C1 therefore needs a separate,
+    conservative presence scan: a missing leading pipe or wrong cell count must still block the fallback.
+    """
+    text = release._strip_comments(plan)
+    lines = text.splitlines()
+    fenced = None
+    html = None
+    count = 0
+    for raw in lines:
+        if html:
+            if re.search(r"</" + re.escape(html) + r"\s*>", raw, re.I):
+                html = None
+            continue
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", raw)
+        if fenced:
+            if re.match(r"^ {0,3}" + re.escape(fenced[0]) + r"{" + str(len(fenced)) + r",}\s*$", raw):
+                fenced = None
+            continue
+        if marker:
+            fenced = marker.group(1)
+            continue
+        if raw.expandtabs(4).startswith("    "):
+            continue
+        tag = re.match(r"^ {0,3}<([A-Za-z][\w-]*)\b[^>]*>", raw)
+        if tag:
+            if not re.search(r"</" + re.escape(tag.group(1)) + r"\s*>", raw, re.I):
+                html = tag.group(1)
+            continue
+        if "|" not in raw:
+            continue
+        body = raw.lstrip()
+        if body.startswith("|"):
+            body = body[1:]
+        first_cell = body.split("|", 1)[0]
+        if first_cell.strip().strip("*` ") == row_id:
+            count += 1
+    return count
+
+
 def _t0_test_release_state(root: Path | None = None) -> str:
     """Return ``absent`` or ``released``; every present-but-invalid authority condition is a refusal.
 
@@ -1162,17 +1204,17 @@ def _t0_test_release_state(root: Path | None = None) -> str:
     except Exception as exc:
         raise C1Refusal(f"T0 test-release authority cannot be validated: {exc}") from exc
     row_id = release.ROWS[("T0", "test")]
-    # Presence and row-ID normalisation come from the canonical parser itself: it handles Markdown emphasis,
-    # backticks and HTML comments exactly as release validation does. Only a nonempty candidate list can be a
-    # present row; it must then resolve to exactly one fully valid release row.
+    # Two independent views are required. The conservative scan sees malformed candidate lines that the
+    # canonical parser skips; the canonical parser then proves the one candidate is a fully valid release row.
+    presence = _release_row_presence(plan, row_id)
+    if presence == 0:
+        return "absent"
     try:
         candidates = [decision for key, decision in release.author_rows(plan) if key == row_id]
     except Exception as exc:
         raise C1Refusal(f"{row_id}: present-but-malformed test-release row") from exc
-    if not candidates:
-        return "absent"
-    if len(candidates) != 1:
-        _refuse(f"{row_id}: present-but-invalid non-unique test-release row")
+    if presence != 1 or len(candidates) != 1:
+        _refuse(f"{row_id}: present-but-invalid malformed or non-unique test-release row")
     try:
         row = release.release_row("T0", "test", root=root)
     except Exception as exc:
