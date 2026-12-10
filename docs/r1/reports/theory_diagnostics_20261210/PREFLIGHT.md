@@ -43,8 +43,9 @@ The first local inventory globbed all 288 committed sweep-1 ledgers before apply
 included 144 test-instance raw search ledgers. It opened no audit label, test label, evaluation value, sealed path or
 credential, and no test-root value was retained in a diagnostic output; only aggregate counts and hashes were computed.
 The broad inventory was stopped and discarded. The table and corpus digests above are from a fresh train/dev-only
-preflight, and the implementation opens only the 144 train/dev roots. The coordinator must classify this scope
-deviation before any real diagnostic run; Local does not self-admit it.
+preflight, and the implementation opens only the 144 train/dev roots. The coordinator classified this at
+`origin/coord/coordinator` `b0af9911f` as a disclosed procedural deviation with no exposure and allowed the
+train/dev-only implementation to proceed with a pre-open root guard. Local does not self-admit any broader read.
 
 **Sweep 1 full chronology is therefore available locally.** The raw ledgers retain invalid/failed attempts that the
 proposal table drops, so they are required for proposal-attempt ordinals, causal history and spell boundaries.
@@ -106,8 +107,8 @@ real run remains held.
 
 ## Paste-ready Compute handoff (review F5)
 
-**Status: NO RUN.** Start only after the coordinator classifies the disclosed sweep-1 inventory incident, decides the
-F4 mixed-table byte-read scope, and confirms the A4 firewall/signed omission. Use a fresh output directory for each
+**Status: NO RUN.** The sweep-1 incident is classified, but the real run remains held until the coordinator decides the
+F4 mixed-table byte-read scope and confirms the A4 firewall/signed omission. Use a fresh output directory for each
 invocation. Do not copy or symlink the release roots; pass the documented per-source roots directly.
 
 ```bash
