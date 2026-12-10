@@ -978,3 +978,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **05:30:** HPO-REF stage unit ready (compute 167: inert preflight PASS; 252 campaigns, ≤5,040 worker runs; pins bound; worker re-review ACCEPTED @ b5bf358) → coordinator Claude review routed (incl. stage note for the author's stage approval). C1 unit 5: Local fixed majors (dbce2723), worker re-review still flags comment normalization (297b56d7). Local's step-5 round hit the 90-min timeout without a coord/local report (work on branches); spend 131.26 CNY (431 steps) — cap 170 likely reached next round. Writer idle (queue empty except future items).
 
 **06:00:** HPO-REF coordinator review NOT ACCEPTED @ b5bf3582 (2a8a773d): B1 worker stack differs from D.3 (sklearn 1.5.1/NumPy 1.26 vs 1.8.0/2.4.4); M1 engineering smoke (6301–6302) + CPU-hour projection; M2 CPU lease/co-tenancy; M3 analysis section; m1–m4 → carded to Compute.
+
+**06:00+:** No new deliveries. Compute fixing HPO-REF (47ba3ddd: shared CPU lease root, smoke audit scratch; 20-min round limit hit, retrying). Local on C1/A4 (step-5 137.37 CNY). Writer idle.
