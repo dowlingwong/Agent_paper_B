@@ -13,7 +13,7 @@ This amendment specifies the A4 exception to PRE-SECONDARY A and §§4, 6–8 of
 
 3. If both records are published at the first test or evaluation release, the test-release row for each applicable tier binds the path and SHA-256 of both. If the supplementary record is absent at the first release, the release records `A4 omitted` and the reason. The same disposition carries through both tiers. The preregistered per-node A4 comparison is disclosed as omitted, and A4 may never enter the test read or acquire a supplementary freeze afterwards. A4's staging or omission is disclosed in the manuscript either way.
 
-   **Release definition `<author decision>`.** Recommended definition. “Test or evaluation release” means the first published R1-S2-LABELS-TEST-RELEASE or R1-T1-LABELS-TEST-RELEASE row (`release.ROWS`). D.3a/D.3b closed-loop releases fall outside this definition.
+   **Release definition.** “Test or evaluation release” means the first published R1-S2-LABELS-TEST-RELEASE or R1-T1-LABELS-TEST-RELEASE row (`release.ROWS`). D.3a/D.3b closed-loop releases fall outside this definition. [PLAN §10, 10 December 2026 (a), R1-A4-DECISIONS](https://github.com/dowlingwong/Agent_paper_B/blob/f09d73f19b1470de4467d15b4cf90609a0993201/docs/r1/PLAN.md#10-december-2026-a--hpo-ref-stage-approval-and-a4-staged-freeze-decisions-author)
 
 ## §2. Supplementary record and release checks
 

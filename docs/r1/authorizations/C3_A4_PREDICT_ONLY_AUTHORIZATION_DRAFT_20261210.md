@@ -2,12 +2,14 @@
 
 **Unsigned.** Companion to the [A4 preregistration amendment draft](../proposals/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md). The launch package, full suite comparison and independent tier-E acceptance precede the signature. D.3b is complete (runbook §2, 10 Dec 2026). A4 and the offline gate share P0 with C1. Schedule hosts under the 10 December work order.
 
+The calibration targets, fallback and retry rules, reporting threshold and card policy follow [PLAN §10, 10 December 2026 (a), R1-A4-DECISIONS](https://github.com/dowlingwong/Agent_paper_B/blob/f09d73f19b1470de4467d15b4cf90609a0993201/docs/r1/PLAN.md#10-december-2026-a--hpo-ref-stage-approval-and-a4-staged-freeze-decisions-author).
+
 ## Population and access
 
 - Forecast every proposal in the exact union of the signed Sweep 2 and admitted G.5 feature rows used by the confirmed full A3/A5 arms (6,658 IDs). Bind the confirmed record's `feature_tables` and `label_tables` metadata for Sweep 2 and G.5, the admitted node set, and the 6,658-ID set digest of the A5 predict-only roster. Derive and verify that digest from the roster specified by the [A5 input manifest](../proposals/trackp_p4_predict_only_20261208/INPUTS.json) and the host-verified feature tables, then bind it in the reviewed A4 manifest. Reject duplicate IDs within or across sources, a mismatch with the bound roster, any Sweep 1 proposal, or a request for fold predictions.
 - Proposal features include test-proposal features and FEAT-ONE search history. The caller derives the prompt from the existing typed question in `r1/c3/prior_model.py` and the v3 FEAT-ONE fields, with the proposal's node and edit. The scorer opens only the bound feature inputs. Calibration and PRE-SELECT use the receipted train/dev **label blocks** of those same gate sources. Train supplies the PRE-SELECT per-node base rate. Only the PRE-DUP primary dev rows enter scoring and calibration. Test labels and all evaluation-seed values remain sealed throughout this stage.
 - The launch guard verifies the signed note and matching PLAN row, the code commit and all source/receipt digests before feature or label-block access. It refuses to run once any test-label or evaluation release as defined in the signed amendment is published. Verify the release state again at sealing and at supplementary publication.
-- A4's model, prompt, baseline server settings, calibration approach, PRE-SELECT form and fallback follow R1-BX-D9, `r1/c3/prior_model.py` and the [readiness report](../reports/arms_readiness_20261123/T0_ARMS_READINESS_20261123.md), which predate the D.3a/D.3b, Step5, decision-value and A5 diagnostic outputs. Those outputs and all test or evaluation values are excluded from every A4 choice, including the pending calibration target and the preflight-derived cap. The inputs manifest lists every input file the run opens, and the launch guard refuses any other input path.
+- A4's model, prompt, baseline server settings, calibration approach, PRE-SELECT form and fallback follow R1-BX-D9, `r1/c3/prior_model.py` and the [readiness report](../reports/arms_readiness_20261123/T0_ARMS_READINESS_20261123.md), which predate the D.3a/D.3b, Step5, decision-value and A5 diagnostic outputs. Those outputs and all test or evaluation values are excluded from every A4 choice, including the calibration target and the preflight-derived cap. The inputs manifest lists every input file the run opens, and the launch guard refuses any other input path.
 
 | Confirmed record field | SHA-256 |
 | --- | --- |
@@ -25,11 +27,11 @@
 
    Every call records `finish_reason`. The completion cap is set from the train/dev preflight's maximum reply length with at least 2× headroom (proposed 256 tokens) and bound in the manifest. A reply with `finish_reason` `length` or with reasoning content is a fallback with reason `truncated` or `reasoning`, charged and counted.
 
-   **Fallback and retry.** <author decision: If fallbacks of any reason exceed **1%** of the prediction pass's model calls (replay calls excluded), the attempt is a protocol STOP. Attempt 2 is allowed only after a recorded infrastructure STOP of attempt 1 with the scene preserved. There is no third attempt.>
+   **Fallback and retry.** If fallbacks of any reason exceed **1%** of the prediction pass's model calls (replay calls excluded), the attempt is a protocol STOP. Attempt 2 is allowed only after a recorded infrastructure STOP of attempt 1 with the scene preserved. There is no third attempt.
 3. Score the uncalibrated vectors (`typed_to_bins` on raw answers, identity `IsotonicMap`) first on the PRE-DUP primary dev population using the existing PRE-SELECT A reference (each node's own train base rate) and node exclusions (ARMS-LEFTOUT A). Record the finite node-equal dev RPS skill in `choice: A4`, `dev_values: {A4: <score>}`. Record per-node scores and exclusions. Commit the PRE-SELECT file for the supplementary record. There is one candidate and no model, prompt or policy search.
 4. After PRE-SELECT, fit two pooled isotonic maps on eligible non-inert primary dev proposals with valid raw answers. Use `IsotonicMap` with clipped extrapolation.
 
-   **Calibration target.** <author decision: For each fitting row, `soft` is that row's 12-bin soft label from the receipted train/dev label block. Fit `p_no_effect` to `soft[0]` with unit weight. Fit `p_positive` to `(soft[7:12].sum() + 0.5 * soft[6]) / (1 - soft[0])` with weight `1 - soft[0]`. Rows with `1 - soft[0] < 1e-12` skip the division and take zero weight in the `p_positive` fit. This target conditions on some effect, as the question and `typed_to_bins` require, and keeps the half-central-bin convention.>
+   **Calibration target.** For each fitting row, `soft` is that row's 12-bin soft label from the receipted train/dev label block. Fit `p_no_effect` to `soft[0]` with unit weight. Fit `p_positive` to `(soft[7:12].sum() + 0.5 * soft[6]) / (1 - soft[0])` with weight `1 - soft[0]`. Rows with `1 - soft[0] < 1e-12` skip the division and take zero weight in the `p_positive` fit. This target conditions on some effect, as the question and `typed_to_bins` require, and keeps the half-central-bin convention.
 
    Bind the approved targets, fitting library versions, input ID sets, weights and formula in the reviewed manifest. Insufficient support for either map is a STOP. Apply the frozen maps and bin mapping, preserving the declared inert and A1 rows. Publish aggregate coverage and calibration provenance while keeping predictions and raw answers on the protected host.
 
@@ -37,8 +39,8 @@
 
 The proposed runtime is one eligible RTX 6000 Ada lease with about 3–6 held device-hours on the prior A4 analysis basis. Confirm timing, isolation, free memory and reply length in an authorized synthetic or train/dev-only preflight. Admission follows the live queue under R1-STEP-ORDER.
 
-- **Reporting threshold.** <author decision: 8 held device-hours.>
-- **Card policy.** <author decision: Prefer an empty RTX 6000 Ada. A shared RTX 6000 Ada is eligible under R1-CARD-SHARE and R1-D3B-SHARED-ADMISSION if, at admission, it has free memory of at least the larger of 34 GiB (the D.3b shared admission floor for the same model, server and flags) and the preflight-measured peak plus 4 GiB. Bind that floor in the signed note. Never touch another user's process. The replay runs on the same build and GPU class.>
+- **Reporting threshold.** 8 held device-hours.
+- **Card policy.** Prefer an empty RTX 6000 Ada. A shared RTX 6000 Ada is eligible under R1-CARD-SHARE and R1-D3B-SHARED-ADMISSION if, at admission, it has free memory of at least the larger of 34 GiB (the D.3b shared admission floor for the same model, server and flags) and the preflight-measured peak plus 4 GiB. Bind that floor in the signed note. Never touch another user's process. The replay runs on the same build and GPU class.
 
 Before sealing, restart the server in a fresh process and re-query every non-inert PRE-DUP primary dev proposal. Raw replies must be identical, and the final dev vectors must agree within a maximum absolute bin-probability difference of 0.0001 (the A5 signed tolerance). Otherwise the attempt is a STOP. Use the same build and GPU class (RTX 6000 Ada, sm_89) for both passes. Record replay calls in the run accounting.
 
@@ -60,7 +62,7 @@ inputs_manifest_sha256: <reviewed manifest digest>
 a4_amendment_sha256: <signed amendment digest>
 primary_arms_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
 n_predictions: 6658
-reporting_threshold_held_device_hours: <author decision: 8>
+reporting_threshold_held_device_hours: 8
 signed_by: <author signature and date>
 ```
 
