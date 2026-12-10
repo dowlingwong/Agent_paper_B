@@ -1,0 +1,76 @@
+# HPO-REF remedy-B preparation capture
+# captured_utc: 2026-12-10T21:07:22Z
+# host: Mac compute worktree; read-only SSH to deepthought
+
+## task, base and tips
+$ git rev-parse origin/main origin/coord/coordinator origin/coord/compute
+0b303864d3f941c1a26f35468e72bdd882141466
+fb4390f6686aabf2e8187cf0f92d00d55051ef6c
+2a9f76bf6eb6b6f6f031d8e1a312817a6eedbae3
+$ git rev-parse origin/compute-20261210-hpo-remedy-b origin/review-20261210-hpo-remedy-b
+403bbe03f4e19354767ff46a499656e4ae5bc1d3
+8c32c0bca65a0b91ead65d327a30750ac2dd52ae
+
+## deliverable scope (origin/main...remedy-b)
+$ git diff --name-status origin/main...origin/compute-20261210-hpo-remedy-b
+A	docs/r1/authorizations/HPO_REF_STAGE_COMPLETION_DRAFT_20261210.md
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/RECORD.md
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/captures/SHA256SUMS
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/captures/check-completion-20261210.json
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/captures/probe-latency-20261210.json
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/captures/probe-latency-metadata-20261210.json
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/captures/suite-comparison.txt
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/captures/suite-failures-base.txt
+A	docs/r1/reports/hpo_ref_remedy_b_20261210/captures/suite-failures-tip.txt
+M	r1/c3/audit.py
+M	r1/c3/d3/hpo_stage.py
+A	r1/tests/test_d3_hpo_completion.py
+M	r1/tests/test_d3_hpo_stage.py
+$ git diff --check origin/main...origin/compute-20261210-hpo-remedy-b
+clean
+
+## required hashes at remedy-b tip
+c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4  r1/c3/d3/hpo_stage.py
+efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286  r1/c3/audit.py
+786ceb0b61b49c6e551682fdcc8e712f8636f40fecccfc00a001709b90c3e055  docs/r1/authorizations/HPO_REF_STAGE_COMPLETION_DRAFT_20261210.md
+2610fd24f2803642dc6c9e05458e05e1ff416b8547c03e95fd3df5986365e04e  docs/r1/reports/hpo_ref_remedy_b_20261210/RECORD.md
+
+## captures manifest verify (in .wt-hpo-remedy-b)
+check-completion-20261210.json: OK
+probe-latency-20261210.json: OK
+probe-latency-metadata-20261210.json: OK
+suite-comparison.txt: OK
+suite-failures-base.txt: OK
+suite-failures-tip.txt: OK
+
+## note draft state (must be unsigned)
+17:approved: false
+20:signed_by: <pending>
+23:paper_commit: <pending: the exact clean remedy-B code commit used for the completion checkout>
+26:launcher_sha256: c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
+
+## sealed scene check (read-only, deepthought)
+$ ssh deepthought '...ls stage; test completion/table; tmux ls|grep hpo; pgrep hpo_stage|hpo_audit'
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+plan.json
+preflight.json
+run
+SHA256SUMS
+NO_COMPLETION
+NO_TABLE
+NO_HPO_TMUX
+956923 bash -c S=/work/dwong/hpo_ref_stage_20261210/stage-20261210g; ls "$S"; test -e "$S/completion.json" && echo COMPLETION_EXISTS || echo NO_COMPLETION; test -e "$S/outcome_table.json" && echo TABLE_EXISTS || echo NO_TABLE; tmux ls 2>/dev/null | grep -i hpo || echo NO_HPO_TMUX; pgrep -af "hpo_stage|hpo_audit" || echo NO_HPO_AUDIT_PROC
+
+## focused tests at remedy-b tip
+.......................s......F.............s.....................       [100%]
+=========================== short test summary info ============================
+FAILED r1/tests/test_d3_hpo_runner.py::test_g6_default_runner_uses_the_bound_openml_cache
+1 failed, 63 passed, 2 skipped in 6.50s
+
+## journal (no submission this round)
+round f38c9ac51a8346d399f846958589fb84 phase work time 2026-12-10T21:01:14+00:00 intents 345
+submitted local/20261210-02 c1-chain-check-20261210d
+submitted local/20261210-02 c1-chain-check-20261210e
+submitted local/20261210-02 c1-chain-check-20261210f
