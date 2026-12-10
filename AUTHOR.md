@@ -282,7 +282,7 @@ Q7 secondary outcomes: (a) R1-D3-OUTCOMES2 (b)+(d) only (rec.) | (b) plus Y(w) (
 Q8 reporting threshold: 150 GPU-h, replaced by the smoke projection if higher, reported before signature (rec.).
 **Proposed reply (NOT yet given by the author):** "D.3c Q1–Q8 按备忘录建议：Q1(a) Q2(b) Q3=12 Q4(a) Q5(a) Q6(a，不够则 d) Q7(a) Q8=150 GPU 小时（smoke 投影更高则用投影，签字前报告）"
 
-## 10 Dec — HPO-REF completion attempt 2 (Level 2, author)
+## 10 Dec — HPO-REF completion attempt 2 (Level 2, author) — CLOSED: allowed → R1-HPO-REF-STAGE-COMPLETION-RETRY
 Compute 195: the 36-audit completion started once and stopped 1 m 51 s later, before any audit or worker run: an operator error — the
 sparse checkout lacked the D28 noise summary that the audit reads. The sealed 252 campaigns and 216 audits are unchanged (manifest verifies);
 only two STOP receipts were added. The signed completion note says no retry without a new author row.
