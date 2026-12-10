@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -179,6 +180,69 @@ def test_check_completion_finds_exactly_the_36_tabular_audits(tmp_path):
     assert checked["scene"]["missing_audits"] == 36
     assert checked["scene"]["empty_audit_dirs"] == [checked["scene"]["missing_campaign_ids"][0]]
     assert all("__tabular_mlp__" in cid for cid in checked["scene"]["missing_campaign_ids"])
+
+
+def test_check_completion_exercises_the_sigma_source_before_any_lease(tmp_path, monkeypatch):
+    stage = _synthetic_stage(tmp_path)
+
+    def missing_sigma():
+        raise hpo_stage.StageStop("the noise summary's sha256 differs from the pinned D28 noise source")
+
+    monkeypatch.setattr(hpo_stage, "_sigma_table", missing_sigma)
+    with pytest.raises(hpo_stage.StageStop, match="noise summary"):
+        hpo_stage.check_completion(stage)
+
+
+def _preserve_attempt1(stage: Path) -> tuple[Path, str, str]:
+    run = stage / "run"
+    stop = run / hpo_stage.COMPLETION_STOP_NAME
+    manifest = run / hpo_stage.COMPLETION_MANIFEST_NAME
+    stop.write_bytes(b'{"status": "STOP", "attempt": 1}\n')
+    manifest.write_bytes(b"attempt-1 completion manifest\n")
+    preserved = stage / "completion-attempt-20261210a"
+    preserved.mkdir()
+    shutil.move(str(stop), str(preserved / stop.name))
+    shutil.move(str(manifest), str(preserved / manifest.name))
+    return preserved, _sha(preserved / stop.name), _sha(preserved / manifest.name)
+
+
+def test_check_completion_verifies_moved_attempt1_receipts(tmp_path, monkeypatch):
+    stage = _synthetic_stage(tmp_path)
+    preserved, stop_sha, manifest_sha = _preserve_attempt1(stage)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_STOP_SHA256", stop_sha)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_MANIFEST_SHA256", manifest_sha)
+    checked = hpo_stage.check_completion(stage, preserved_attempt=preserved)
+    assert checked["scene"]["preserved_attempt"]["stop_sha256"] == stop_sha
+    assert checked["scene"]["preserved_attempt"]["manifest_sha256"] == manifest_sha
+    # The sealed run tree still verifies exactly; the two receipts are outside it.
+    hpo_stage._verify_manifest(stage / "run", stage / "run" / "SHA256SUMS", allow_extra=False)
+
+
+def test_check_completion_refuses_an_extra_file_in_the_preserved_attempt(tmp_path, monkeypatch):
+    stage = _synthetic_stage(tmp_path)
+    preserved, stop_sha, manifest_sha = _preserve_attempt1(stage)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_STOP_SHA256", stop_sha)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_MANIFEST_SHA256", manifest_sha)
+    (preserved / "unexpected.txt").write_text("x", encoding="utf-8")
+    with pytest.raises(hpo_stage.StageStop, match="exactly"):
+        hpo_stage.check_completion(stage, preserved_attempt=preserved)
+
+
+def test_check_completion_refuses_a_changed_preserved_attempt_receipt(tmp_path, monkeypatch):
+    stage = _synthetic_stage(tmp_path)
+    preserved, stop_sha, manifest_sha = _preserve_attempt1(stage)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_STOP_SHA256", stop_sha)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_MANIFEST_SHA256", manifest_sha)
+    (preserved / hpo_stage.COMPLETION_STOP_NAME).write_bytes(b"changed\n")
+    with pytest.raises(hpo_stage.StageStop, match="attempt-1 hash"):
+        hpo_stage.check_completion(stage, preserved_attempt=preserved)
+
+
+def test_check_completion_refuses_a_prior_completion_manifest_in_the_sealed_tree(tmp_path):
+    stage = _synthetic_stage(tmp_path)
+    (stage / "run" / hpo_stage.COMPLETION_MANIFEST_NAME).write_text("x", encoding="utf-8")
+    with pytest.raises(hpo_stage.StageStop, match="already carries"):
+        hpo_stage.check_completion(stage)
 
 
 def test_note_requires_plan_sha256(tmp_path):

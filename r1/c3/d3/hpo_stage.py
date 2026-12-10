@@ -65,6 +65,12 @@ COMPLETION_RECEIPT_NAME = "completion.json"
 COMPLETION_MANIFEST_NAME = "SHA256SUMS.completion"
 COMPLETION_STOP_NAME = "COMPLETION-STOP.json"
 PRESERVED_EMPTY_AUDIT_DIR = "preserved-empty-audit-dirs"
+# Attempt 1 of the completion stopped before any audit (compute 195).  Its two receipts live
+# outside the sealed ``run/`` tree for attempt 2, so the original 29,937-entry manifest stays exact.
+# These are the only two extra files attempt 2 may carry; the note binds the same hashes and the
+# directory that holds them, and the sealed run tree must no longer hold either file.
+COMPLETION_ATTEMPT1_STOP_SHA256 = "2e1305fd08537e6dc2649a1514e30163465ad4512456d3d0b735d718972cf6bf"
+COMPLETION_ATTEMPT1_MANIFEST_SHA256 = "f5c158bb0cdb671c0e553b6c922d88a8fe3c83f632dccde8aadec18460bc5edc"
 MAX_WORKERS = 8
 MIN_FREE_CPUS = 10
 # The operator protocol (§7.2): a declared 24-CPU block, locked on deepthought.  0-23 leaves 24-39
@@ -1136,18 +1142,53 @@ def _audit_dir_files(path: Path) -> list[Path]:
     return [item for item in path.rglob("*") if item.is_file()]
 
 
+def _preserved_attempt_files(path: Path | str) -> dict[str, str]:
+    """Verify the preserved attempt-1 receipts: exactly the two known files, exact hashes.
+
+    Attempt 2 carries no third extra file.  The directory is a sibling of the sealed ``run/``,
+    never inside it, so no entry of the original manifest changes.
+    """
+    path = Path(path).expanduser().resolve()
+    _require(path.is_dir(), f"the preserved attempt directory is missing: {path}")
+    items = list(path.rglob("*"))
+    _require(not any(item.is_symlink() for item in items),
+             "the preserved attempt directory contains a symlink")
+    files = sorted(item.relative_to(path).as_posix() for item in items if item.is_file())
+    expected = sorted([COMPLETION_STOP_NAME, COMPLETION_MANIFEST_NAME])
+    _require(files == expected,
+             f"the preserved attempt directory must hold exactly {expected}, found {files}")
+    stop_sha = sha256_file(path / COMPLETION_STOP_NAME)
+    manifest_sha = sha256_file(path / COMPLETION_MANIFEST_NAME)
+    _require(stop_sha == COMPLETION_ATTEMPT1_STOP_SHA256,
+             f"the preserved {COMPLETION_STOP_NAME} is {stop_sha}, not the attempt-1 hash")
+    _require(manifest_sha == COMPLETION_ATTEMPT1_MANIFEST_SHA256,
+             f"the preserved {COMPLETION_MANIFEST_NAME} is {manifest_sha}, not the attempt-1 hash")
+    return {"dir": str(path), "stop_sha256": stop_sha, "manifest_sha256": manifest_sha}
+
+
 def _completion_scene(stage_dir: Path | str, plan: Mapping[str, Any], *,
                       verify_manifest: bool = True,
-                      allow_extra: bool = False) -> dict[str, Any]:
+                      allow_extra: bool = False,
+                      preserved_attempt: Path | str | None = None) -> dict[str, Any]:
     """Check the sealed attempt-2 scene and return the exact 36-audit completion set.
 
     The campaign scene and the 216 completed audits must be byte-identical to the sealed manifest;
     the only admissible missing audits are the whole ``tabular_mlp`` node.  Any other missing audit,
     any existing file in a missing audit directory, or any completed audit byte difference is a STOP.
+
+    For attempt 2, the two receipts of the stopped attempt 1 must be outside ``run/`` and verified
+    against the exact attempt-1 hashes; no other extra file is admissible.
     """
     stage_dir = Path(stage_dir)
     run = stage_dir / "run"
     _require(stage_dir.is_dir() and run.is_dir(), f"the sealed stage is missing: {stage_dir}")
+    preserved = (_preserved_attempt_files(preserved_attempt)
+                 if preserved_attempt is not None else None)
+    if preserved is not None:
+        preserved_dir = Path(preserved["dir"])
+        _require(preserved_dir.is_relative_to(stage_dir.resolve()) and
+                 not preserved_dir.is_relative_to(run.resolve()),
+                 "the preserved attempt directory must be inside the stage but outside run/")
     declared_plan_sha = plan.get("plan_sha256")
     plan_body = dict(plan)
     plan_body.pop("plan_sha256", None)
@@ -1158,7 +1199,8 @@ def _completion_scene(stage_dir: Path | str, plan: Mapping[str, Any], *,
     _require((run / "STOP.json").is_file(), "the completion target has no sealed STOP.json")
     stop = json.loads((run / "STOP.json").read_text(encoding="utf-8"))
     _require(stop.get("status") == "STOP", "the completion target is not a STOP scene")
-    for name in ("outcome_table.json", "stage.json", COMPLETION_RECEIPT_NAME, COMPLETION_STOP_NAME):
+    for name in ("outcome_table.json", "stage.json", COMPLETION_RECEIPT_NAME,
+                 COMPLETION_STOP_NAME, COMPLETION_MANIFEST_NAME):
         _require(not (run / name).exists(), f"the completion target already carries {name}")
     manifest = run / "SHA256SUMS"
     _require(manifest.is_file(), "the sealed scene has no SHA256SUMS")
@@ -1222,11 +1264,17 @@ def _completion_scene(stage_dir: Path | str, plan: Mapping[str, Any], *,
         "missing_audits": len(missing),
         "missing_campaign_ids": missing,
         "empty_audit_dirs": empty_dirs,
+        "preserved_attempt": preserved,
     }
 
 
-def check_completion(stage_dir: Path | str) -> dict[str, Any]:
-    """Read-only check of a sealed stage's completion set; writes nothing."""
+def check_completion(stage_dir: Path | str,
+                     preserved_attempt: Path | str | None = None) -> dict[str, Any]:
+    """Read-only check of a sealed stage's completion set; writes nothing.
+
+    It exercises the repository inputs the audit phase reads as well as the sealed scene, so a
+    checkout that lacks the D28 noise summary or the G2 constants fails before any CPU lease.
+    """
     stage_dir = Path(stage_dir).expanduser().resolve()
     _require((stage_dir / "plan.json").is_file(), f"the sealed stage lacks plan.json: {stage_dir}")
     _require((stage_dir / "preflight.json").is_file(), f"the sealed stage lacks preflight.json: {stage_dir}")
@@ -1235,9 +1283,14 @@ def check_completion(stage_dir: Path | str) -> dict[str, Any]:
     _require(preflight.get("verdict") == "PASS", "the sealed preflight did not PASS")
     _require(preflight.get("plan_sha256") == plan.get("plan_sha256"),
              "the sealed preflight plan hash differs")
-    scene = _completion_scene(stage_dir, plan)
+    sigma = _sigma_table()
+    code_hashes = _completion_code_hashes()
+    scene = _completion_scene(stage_dir, plan, preserved_attempt=preserved_attempt)
     return {"check": "audit-completion", "stage_dir": str(stage_dir),
-            "plan_sha256": plan.get("plan_sha256"), "scene": scene}
+            "plan_sha256": plan.get("plan_sha256"),
+            "sigma_source": {node: sigma[node] for node in D3.NODES},
+            "code_hashes": code_hashes,
+            "scene": scene}
 
 
 def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any],
@@ -1302,6 +1355,21 @@ def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any
              "the note's launcher_sha256 differs from this completion launcher")
     _require(fields["launcher_sha256"] != plan["launcher_sha256"],
              "the completion note did not bind a new launcher")
+    attempt = fields.get("completion_attempt", "1")
+    _require(attempt in {"1", "2"}, f"the completion attempt is {attempt!r}, not 1 or 2")
+    if attempt == "2":
+        for key in ("completion_preserved_attempt_dir", "completion_attempt1_stop_sha256",
+                    "completion_attempt1_manifest_sha256"):
+            _require(key in fields, f"the attempt-2 completion note lacks {key}")
+        preserved = _preserved_attempt_files(fields["completion_preserved_attempt_dir"])
+        _require(preserved["stop_sha256"] == fields["completion_attempt1_stop_sha256"],
+                 "the note's completion_attempt1_stop_sha256 differs from the preserved receipt")
+        _require(preserved["manifest_sha256"] == fields["completion_attempt1_manifest_sha256"],
+                 "the note's completion_attempt1_manifest_sha256 differs from the preserved receipt")
+        _require(fields["completion_attempt1_stop_sha256"] == COMPLETION_ATTEMPT1_STOP_SHA256,
+                 "the note does not bind the attempt-1 COMPLETION-STOP.json hash")
+        _require(fields["completion_attempt1_manifest_sha256"] == COMPLETION_ATTEMPT1_MANIFEST_SHA256,
+                 "the note does not bind the attempt-1 SHA256SUMS.completion hash")
     root = Path(__file__).resolve().parents[3]
     state = _repo_state(root)
     _require(not state["code_dirty"], "the completion checkout has uncommitted or untracked R1 code")
@@ -1364,22 +1432,29 @@ def complete_audits(stage_dir: Path | str, *, jobs: int = 1,
              "the completion target is not an HPO-REF stage plan")
     fields, note_sha = _verify_completion_note(plan, preflight, stage_dir, note_path)
     _require(fields.get("workers", str(jobs)) == str(jobs), "the note's workers differ from --jobs")
+    preserved_attempt = fields.get("completion_preserved_attempt_dir")
+    # Exercise the repository inputs the audit phase reads before taking the CPU lease; a sparse
+    # checkout that lacks the D28 summary used to fail only after the lease (compute 195).
+    sigma = _sigma_table()
     _apply_cpu_block()
     _set_thread_caps()
-    scene = _completion_scene(stage_dir, plan)
+    scene = _completion_scene(stage_dir, plan, preserved_attempt=preserved_attempt)
     with _cpu_lock(stage_dir.parent):
         return _complete_audits_locked(stage_dir, plan, preflight, fields, note_sha,
                                        jobs=jobs, audit_runner=audit_runner,
-                                       expected_scene=scene)
+                                       expected_scene=scene, sigma_table=sigma,
+                                       preserved_attempt=preserved_attempt)
 
 
 def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight: Mapping[str, Any],
                             fields: Mapping[str, str], note_sha: str, *,
                             jobs: int,
                             audit_runner: Callable[..., dict[str, Any]] | None,
-                            expected_scene: Mapping[str, Any]) -> dict[str, Any]:
+                            expected_scene: Mapping[str, Any],
+                            sigma_table: Mapping[str, float] | None = None,
+                            preserved_attempt: Path | str | None = None) -> dict[str, Any]:
     run = stage_dir / "run"
-    scene = _completion_scene(stage_dir, plan)
+    scene = _completion_scene(stage_dir, plan, preserved_attempt=preserved_attempt)
     for key in ("sealed_plan_sha256", "sealed_preflight_sha256", "sealed_stop_sha256",
                 "campaigns_json_sha256", "sealed_manifest_sha256", "completed_audits",
                 "missing_audits", "empty_audit_dirs", "missing_campaign_ids"):
@@ -1397,7 +1472,7 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
     new_receipts: list[dict[str, Any]] = []
     started = utc_now()
     try:
-        sigma = _sigma_table()
+        sigma = sigma_table if sigma_table is not None else _sigma_table()
         for cid in missing:
             audit_dir = run / "audits" / cid
             if audit_dir.is_dir():
@@ -1727,6 +1802,8 @@ def _parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check-completion",
                            help="read-only check of a sealed stage's audit-completion set")
     check.add_argument("--stage-dir", type=Path, required=True)
+    check.add_argument("--preserved-attempt", type=Path, default=None,
+                       help="attempt-2 only: the sibling directory holding the attempt-1 receipts")
     complete = sub.add_parser("complete-audits",
                                help="complete the missing tabular_mlp audits of a sealed stage (remedy B)")
     complete.add_argument("--stage-dir", type=Path, required=True)
@@ -1755,7 +1832,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                               "projection": receipt["projection"]}, sort_keys=True))
             return 0
         if args.command == "check-completion":
-            print(json.dumps(check_completion(args.stage_dir), sort_keys=True))
+            print(json.dumps(check_completion(args.stage_dir,
+                                              preserved_attempt=args.preserved_attempt),
+                             sort_keys=True))
             return 0
         if args.command == "complete-audits":
             stage = complete_audits(args.stage_dir, jobs=args.jobs, note_path=args.note)
