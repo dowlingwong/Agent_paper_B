@@ -90,10 +90,18 @@ def _primary(p, tmp_path, monkeypatch):
     a1 = {"digits_mlp": [0.2] + [0.8 / 11] * 11, "mlab_cifar10": [0.1] + [0.9 / 11] * 11}
     split = {"path": "r1/c3/splits/c3_p3_split_v2.json", "sha256": p3_split.P3_SPLIT_V2_SHA256}
     constants = {"path": "synthetic/a1.json", "sha256": "5" * 64}
+    receipts = {}
+    for source, tier in (("sweep2", "T0"), ("g5", "T1")):
+        rel = f"receipts/{source}.json"
+        receipts[source] = {"path": rel, "sha256": write_json(root / rel, {
+            "schema": R.RECEIPT_SCHEMA, "source": source, "tier": tier, "stage": "traindev",
+            "split_sha256": p3_split.P3_SPLIT_V2_SHA256, "counts": {"evaluation_rows": 0}})}
     primary = {"schema": "r1_c3_arms_frozen/v1", "secondary_arms": [], "arms": {},
                "decisions": {"ARMS-SECONDARY": AF.STAGED_ROW}, "rule_arms": {"A1": {"constants": constants,
                                                                                  "vectors": a1}},
-               "label_tables": {source: {"proposals_sha256": entry["sha256"]} for source, entry in sources.items()},
+               "label_tables": {source: {"proposals_sha256": entry["sha256"],
+                                          "receipt_sha256": receipts[source]["sha256"]}
+                                 for source, entry in sources.items()},
                "feature_tables": {"sweep1": {"arms_proposals_sha256": sweep1_sha}},
                "t0_nodes": ["digits_mlp"], "t1": {"suites": {"mlab_cifar10": "MLAgentBench"}},
                "split_file": split}
@@ -167,7 +175,8 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     runtime_core = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
                     "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
                               "--chat-template-kwargs", '{"enable_thinking":false}'],
-                    "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64}}
+                    "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
+                                "chat_template_kwargs": {"enable_thinking": False}}}
     runtime = {"schema": AF.RUNTIME_SCHEMA, **runtime_core}
     sweep1_rows = [AF._strict_json(line) for line in (root / "inputs" / "sweep1.jsonl").read_text().splitlines() if line]
     predup_key = tuple(sweep1_rows[0][key] for key in ("node", "incumbent_hash", "candidate_hash"))
@@ -224,6 +233,29 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     manifest_sha = write_json(root / "inputs_manifest.json", manifest)
     raw = root / "raw_answers.jsonl"
     raw.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in raw_rows))
+    preselect_obj = {"schema": AF.PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": 0.125},
+                     "per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}}
+    write_json(root / "preselect.json", preselect_obj)
+    preselect_repo = "docs/r1/arms_frozen/A4_PRESELECT_SYNTHETIC.json"
+    p.write(preselect_repo, (root / "preselect.json").read_text())
+    p.commit("synthetic A4 PRE-SELECT file")
+    calls = root / "calls.jsonl"
+    calls.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in raw_rows))
+    replay_calls = root / "replay_calls.jsonl"
+    replay_calls.write_text("")
+    preflight = {"schema": "r1_c3_a4_preflight/v1", "pass": True}
+    write_json(root / "preflight.json", preflight)
+    raw_pin = {"path": "raw_answers.jsonl", "sha256": sha(raw.read_bytes())}
+    calls_pin = {"path": "calls.jsonl", "sha256": sha(calls.read_bytes())}
+    prediction = {"schema": AF.PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
+                  "attempt": 1, "prior_infrastructure_stop": False, "code_commit": p.code,
+                  "inputs_manifest_sha256": manifest_sha, "raw_answers": raw_pin, "calls": calls_pin}
+    write_json(root / "prediction_receipt.json", prediction)
+    replay = {"schema": AF.REPLAY_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
+              "attempt": 1, "prior_infrastructure_stop": False, "inputs_manifest_sha256": manifest_sha,
+              "fresh_process": True, "server_restarted": True, "raw_replies_identical": True,
+              "n_mismatches": 0, "max_abs_bin_probability_difference": 0.0}
+    write_json(root / "replay_receipt.json", replay)
     preselect = {"choice": "A4", "dev_values": {"A4": 0.125}}
     receipt = {"schema": AF.COMPLETION_SCHEMA, "pass": True, "run_id": "synthetic-a4",
                "attempt": 1, "prior_infrastructure_stop": False,
@@ -241,12 +273,17 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                "preselect": preselect,
                "preselect_detail": {"per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}},
                "fallbacks": [{"proposal_id": fallback[0], "reason": "synthetic parse failure", "call_charged": True}],
-               "raw_answers": {"path": "raw_answers.jsonl", "sha256": sha(raw.read_bytes())},
-               "label_values_read": False, "evaluation_values_read": False,
-               "test_release_present": False, "evaluation_release_present": False,
-               "sealed_utc": "2026-12-10T00:02:00Z"}
+               "raw_answers": raw_pin,
+               "prediction_receipt": {"path": "prediction_receipt.json",
+                                      "sha256": sha((root / "prediction_receipt.json").read_bytes())},
+               "replay_receipt": {"path": "replay_receipt.json",
+                                  "sha256": sha((root / "replay_receipt.json").read_bytes())},
+               "call_journal": calls_pin, "prior_stop": None,
+               "traindev_label_values_read": True, "test_label_values_read": False,
+               "evaluation_values_read": False, "test_release_present": False,
+               "evaluation_release_present": False, "sealed_utc": "2026-12-10T00:02:00Z"}
     write_json(root / "completion.json", receipt)
-    return manifest_sha, duplicate_pid, fallback
+    return manifest_sha, duplicate_pid, fallback, preselect_repo, preselect_obj
 
 
 def _authorization(p, amendment, supersession, manifest_sha, primary):
@@ -308,7 +345,8 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     root, sources, rows_by_source, primary, _ = _primary(paper, tmp_path, monkeypatch)
     amendment = _amendment(paper)
     supersession = _supersession(paper, amendment)
-    manifest_sha, duplicate_pid, fallback = _full_artifacts(paper, root, sources, rows_by_source, primary)
+    manifest_sha, duplicate_pid, fallback, preselect_repo, preselect_obj = _full_artifacts(
+        paper, root, sources, rows_by_source, primary)
     authorization = _authorization(paper, amendment, supersession, manifest_sha, primary)
     authority_rows = [(R.G5_TAILS_AMENDMENT_ROW, g5_tail_row(paper)),
                       (AF.STAGED_ROW, "synthetic staged freeze"),
@@ -318,7 +356,7 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     record = AF.assemble_record(amendment_path=amendment[0], authorization_path=authorization[0],
                                 inputs_manifest="inputs_manifest.json", completion_receipt="completion.json",
                                 checkpoint="runtime.json", calibration="calibration.json",
-                                predictions="predictions.json", code_commit=paper.code,
+                                predictions="predictions.json", preselect=preselect_repo, code_commit=paper.code,
                                 root=paper.root, artefact_root=root)
     assert AF.check_record(record, root=paper.root, artefact_root=root)["artifacts_verified"] is True
     inert_tamper = json.loads((root / "inputs_manifest.json").read_text())
@@ -337,7 +375,9 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
                                  "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64,
                                  "server_sha256": "9" * 64, "run_id": "synthetic-a4",
                                  "signed_utc": "2026-12-10T00:01:30Z", "fallback_limit_percent": 1.0,
-                                 "max_attempts": 2}, json.loads((root / "calibration.json").read_text()), set(fallback))
+                                 "max_attempts": 2}, json.loads((root / "calibration.json").read_text()), set(fallback),
+                                 {"choice": "A4", "dev_values": preselect_obj["dev_values"]},
+                                 {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]})
     expected = {"root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
                 "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64,
                 "run_id": "synthetic-a4", "signed_utc": "2026-12-10T00:01:30Z",
@@ -347,7 +387,9 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     completion["calibration"]["unexpected"] = "forbidden"
     with pytest.raises(AF.A4FreezeError, match="calibration population"):
         AF._check_completion(json.dumps(completion).encode(), record, manifest, root, expected,
-                             json.loads((root / "calibration.json").read_text()), set(fallback))
+                             json.loads((root / "calibration.json").read_text()), set(fallback),
+                             {"choice": "A4", "dev_values": preselect_obj["dev_values"]},
+                             {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]})
     bad_receipt_manifest = json.loads((root / "inputs_manifest.json").read_text())
     receipt_file = root / bad_receipt_manifest["calibration"]["receipts"]["sweep2"]["path"]
     original_receipt_bytes = receipt_file.read_bytes()
@@ -636,6 +678,19 @@ def test_authority_row_refuses_valid_plus_malformed_duplicate(paper):
 def test_completion_rejects_fallbacks_above_one_percent(tmp_path):
     raw = tmp_path / "raw.jsonl"
     raw.write_text("{}\n")
+    calls = tmp_path / "calls.jsonl"
+    calls.write_text("")
+    prediction = {"schema": AF.PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
+                  "attempt": 1, "prior_infrastructure_stop": False, "code_commit": "a" * 40,
+                  "inputs_manifest_sha256": "b" * 64,
+                  "raw_answers": {"path": "raw.jsonl", "sha256": sha(raw.read_bytes())},
+                  "calls": {"path": "calls.jsonl", "sha256": sha(calls.read_bytes())}}
+    write_json(tmp_path / "prediction.json", prediction)
+    replay = {"schema": AF.REPLAY_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
+              "attempt": 1, "prior_infrastructure_stop": False, "inputs_manifest_sha256": "b" * 64,
+              "fresh_process": True, "server_restarted": True, "raw_replies_identical": True,
+              "n_mismatches": 0, "max_abs_bin_probability_difference": 0.0}
+    write_json(tmp_path / "replay.json", replay)
     cal = {"target": AF.CALIBRATION_TARGET, "weights": {"p_no_effect": "1", "p_positive": "1-soft[0]"},
            "near_zero_weight_threshold": AF.NEAR_ZERO_WEIGHT, "n_rows": 2, "positive_n_rows": 2,
            "near_zero_skipped": 0, "fallback_excluded": 0, "fallback_positive_excluded": 0,
@@ -654,13 +709,17 @@ def test_completion_rejects_fallbacks_above_one_percent(tmp_path):
                "fallbacks": [{"proposal_id": pid, "reason": "synthetic", "call_charged": True}
                              for pid in sorted(fallback)],
                "raw_answers": {"path": "raw.jsonl", "sha256": sha(raw.read_bytes())},
-               "label_values_read": False, "evaluation_values_read": False,
-               "test_release_present": False, "evaluation_release_present": False,
-               "sealed_utc": "2026-12-10T00:02:00Z"}
+               "prediction_receipt": {"path": "prediction.json", "sha256": sha((tmp_path / "prediction.json").read_bytes())},
+               "replay_receipt": {"path": "replay.json", "sha256": sha((tmp_path / "replay.json").read_bytes())},
+               "call_journal": {"path": "calls.jsonl", "sha256": sha(calls.read_bytes())}, "prior_stop": None,
+               "traindev_label_values_read": True, "test_label_values_read": False,
+               "evaluation_values_read": False, "test_release_present": False,
+               "evaluation_release_present": False, "sealed_utc": "2026-12-10T00:02:00Z"}
     with pytest.raises(AF.A4FreezeError, match="fallback or call accounting"):
         AF._check_completion(json.dumps(receipt).encode(), record, {"inert_ids": []}, tmp_path,
                              {"run_id": "synthetic-a4", "signed_utc": "2026-12-10T00:01:30Z",
-                              "fallback_limit_percent": 1.0, "max_attempts": 2}, cal, fallback)
+                              "fallback_limit_percent": 1.0, "max_attempts": 2}, cal, fallback,
+                             preselect, {"per_node": {}, "left_out": {}})
 
 
 def test_development_watermark_is_rejected():

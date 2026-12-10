@@ -435,6 +435,12 @@ def prereg_frozen(root=None, *, historical_builder_commit: str | None = None) ->
         raise ReleaseStop("STOP: the preregistration has no frozen_utc (YYYY-MM-DDTHH:MM[:SS]Z)")
     base_sha = _sha(data)
     if historical_builder_commit is not None:
+        from r1.c3 import a4_freeze
+        try:
+            if a4_freeze.maybe_check_supersession(root) is not None:
+                a4_freeze.release_pin_allowed(root)
+        except a4_freeze.A4FreezeError as exc:
+            raise ReleaseStop(str(exc)) from exc
         try:
             builder = _sha(_git("show", f"{historical_builder_commit}:{BUILDER_PATH}", root=root))
         except _GIT_ERRORS as exc:

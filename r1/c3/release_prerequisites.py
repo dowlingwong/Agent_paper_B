@@ -79,6 +79,8 @@ def _git(*args, root):
 
 
 def _row_commit(root: Path, row_id: str) -> str:
+    from r1.c3 import a4_freeze
+    a4_freeze._authority_row(root, row_id)
     plan = _release()._committed("docs/r1/PLAN.md", root).decode("utf-8")
     line_no = None
     for number, line in enumerate(plan.splitlines(), 1):
@@ -141,6 +143,10 @@ def _unit_status(unit: int, root: Path, tier: str) -> dict:
     if _sha(r._committed(POSTFREEZE_PATH, root)) != POSTFREEZE_SHA256:
         raise PrerequisiteStop("STOP: the frozen post-freeze amendment changed")
     rows = [d for key, d in r.author_rows(plan) if key == UNIT_ROWS[unit]]
+    from r1.c3 import a4_freeze
+    candidates = a4_freeze._row_candidates(plan, UNIT_ROWS[unit])
+    if candidates and len(rows) != 1:
+        raise PrerequisiteStop(f"STOP: {UNIT_ROWS[unit]} is malformed or not unique")
     try:
         block = dict(line.split(": ", 1) for line in r._final_block(r._committed(POSTFREEZE_PATH, root).decode("utf-8")))
     except (UnicodeError, ValueError, r.ReleaseStop) as exc:
@@ -205,10 +211,14 @@ def _no_outcome_fields(obj) -> bool:
 
 def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
     r = _release()
-    rows = [d for key, d in r.author_rows(r._committed("docs/r1/PLAN.md", root).decode("utf-8"))
-            if key == CHAIN_ROW]
+    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    rows = [d for key, d in r.author_rows(plan) if key == CHAIN_ROW]
+    from r1.c3 import a4_freeze
+    candidates = a4_freeze._row_candidates(plan, CHAIN_ROW)
+    if candidates and len(rows) != 1:
+        raise PrerequisiteStop(f"STOP: {CHAIN_ROW} is malformed or not unique")
     if unit5["status"] == "omitted":
-        if rows:
+        if candidates:
             raise PrerequisiteStop("STOP: a unit-5 chain-check row exists but unit 5 is not bound")
         return {"status": "not_required", "reason": "unit 5 omitted under A§12 item 22"}
     if len(rows) != 1:
@@ -337,7 +347,7 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
         publication = a4_freeze.check_publication(row["a4_disposition_path"], row["a4_disposition_sha256"],
                                                   checked["kind"], root=root)
         a4_status = {"status": checked["kind"], "path": checked["path"], "sha256": checked["sha256"],
-                     "publication": publication}
+                     "publication": publication, "preselect": checked.get("preselect")}
     elif a4_freeze_staged(root):
         raise PrerequisiteStop("STOP: R1-A4-STAGED-FREEZE requires an A4 supplementary record or signed omission")
     supersession = {"status": "not_required"}
@@ -354,6 +364,8 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
         cited += [chain["path"], chain["sums_path"], chain["report_path"], chain["binding_path"]]
     if "a4_disposition_path" in row:
         cited += [row["a4_disposition_path"], row["a4_amendment_path"]]
+        if a4_status.get("preselect"):
+            cited.append(a4_status["preselect"]["path"])
         publication = a4_status.get("publication") or {}
         cited += [publication[key] for key in ("host_check_path", "review_path") if key in publication]
     if supersession["status"] == "bound":
