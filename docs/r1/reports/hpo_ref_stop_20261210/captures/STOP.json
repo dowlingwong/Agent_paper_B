@@ -1,0 +1,11 @@
+{
+  "error": "KeyError: 'openml_climate'",
+  "note_sha256": "b2c4fa1fa5116ff498c2dbcc48f66ff1aa5767ab8f3ac6ea04b1a62ecc9de96e",
+  "plan_sha256": "a40e4f1a71de7be66a6c02d44be48a3d7927b68d6c5202cd6a14c75dc609c3f9",
+  "records": 252,
+  "schema": "r1_d3_hpo_stage/v1",
+  "stage": "HPO-REF",
+  "started_utc": "2026-12-10T09:15:39+00:00",
+  "status": "STOP",
+  "stopped_utc": "2026-12-10T09:41:11+00:00"
+}

@@ -1,0 +1,65 @@
+# HPO-REF STOP root cause: _sigma_table() reads the wrong pinned noise source
+
+Read-only check run on deepthought at 2026-12-10T~09:52Z in the launch checkout
+/work/dwong/hpo_ref_stage_20261210/code (commit f09d73f19), with the stage interpreter
+/work/dwong/hpo_ref_smac_20261210/bin/python. It reads JSON only; no campaign, audit, or label read.
+
+## Command
+```
+python - <<PY
+from r1.c3.dataset import noise_table
+from r1.c3.d3_analysis import NOISE_SOURCE_PATH, NOISE_SOURCE_SHA256, NODES
+...
+PY
+```
+
+## Output
+```
+noise_source_path: results/r1/noise/D28_REPAIR_20261027/summary.json
+exists: True
+sha256: 3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310
+pinned: 3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310
+nodes_in_table: ['digits_mlp', 'openml_breast_w', 'openml_climate', 'openml_credit_approval', 'openml_ionosphere', 'openml_sonar', 'openml_wdbc', 'tabular_mlp']
+sigma_node:
+  digits_mlp 0.006613322803772441
+  openml_breast_w 0.006242116126275927
+  openml_climate 0.005471612522515804
+  openml_credit_approval 0.014616679475904568
+  openml_ionosphere 0.042374963971105996
+  openml_sonar 0.046392368714306215
+  tabular_mlp 0.0035613789827285583
+matches_d3a_sigma_node: True
+default_source_has_openml_climate: False
+default_source_nodes: ['digits_mlp', 'openml_blood_transfusion', 'openml_breast_w', 'openml_credit_approval', 'openml_credit_g', 'openml_ionosphere', 'openml_qsar_biodeg', 'openml_sonar', 'openml_wdbc', 'tabular_mlp']
+```
+
+## Bug
+
+`r1/c3/d3/hpo_stage.py` `_sigma_table()` calls `noise_table()` with its default
+argument, the 22 Oct E1 summary `results/r1/pilot/E1_20261022T214606Z/summary.json`,
+which has no `openml_climate` row. The D.3 analysis pins the merged D28 repair
+summary `results/r1/noise/D28_REPAIR_20261027/summary.json`
+(sha256 `3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310`),
+which has all seven D.3 nodes and reproduces the D.3a `sigma_node` values exactly.
+
+```text
+def _sigma_table() -> dict[str, float]:
+    from r1.c3.dataset import noise_table
+    table = noise_table()
+    return {node: float(table[node]["sigma_node"]) for node in D3.NODES}
+```
+
+## Proposed minimal fix (not applied; changes the note-pinned launcher sha256)
+
+```diff
+ def _sigma_table() -> dict[str, float]:
+     from r1.c3.dataset import noise_table
++    from r1.c3.d3_analysis import NOISE_SOURCE_PATH
+-    table = noise_table()
++    table = noise_table(NOISE_SOURCE_PATH)
+     return {node: float(table[node]["sigma_node"]) for node in D3.NODES}
+```
+
+The fix needs an independent review, a new `launcher_sha256` and a re-issued
+signed note (the current note pins `efb2a966...`); it is therefore an author-row
+remedy, not a Compute retry.
