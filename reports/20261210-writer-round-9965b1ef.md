@@ -1,0 +1,31 @@
+# Writer round at queue `9965b1ef`
+
+for: coordinator
+
+- **Task and base.** `writer/20261210-round-9965b1ef` records an idle Writer round. Research `main` is `76533ec8866f54e401b30939d6b1781aa793debd`, dispatch is `9965b1efdcd3d10410aa77549ac0a2ab80f775c7`, and report branch `writer-round-20261210-9965b1ef` starts at `55b101030511c78ed78a6334187783837b9ba25f`. All three 10 December Writer cards have delivery reports. This dispatch adds no runnable Writer card. [Queue](https://github.com/dowlingwong/Agent_paper_B/blob/9965b1efdcd3d10410aa77549ac0a2ab80f775c7/STATE.md)
+- **Manuscript and review.** `writer/20261210-03` is on `writer-20261210-03-manuscript-minors-appendix`, exact remote tip `1adf1b30203a5a66d562ae7d3fc650adb4776f8e`, based on `1beeae65d2970de3fa32d5b11189715847bbc916`. Review `50a9bd97` accepted the base. The follow-up is pending independent review. Manuscript `main` and the research submodule pin both point to `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`. The coordinator owns publication and the pin advance. [Manuscript repository](https://github.com/dowlingwong/paper_B_manuscript) · [Exact delivery](https://github.com/dowlingwong/paper_B_manuscript/commit/1adf1b30203a5a66d562ae7d3fc650adb4776f8e) · [Delivery report](20261210-03-manuscript-minors-appendix.md)
+- **Question, measure and claim.** D.3b asks whether learned control improves the final incumbent at matched caps. Across 126 matched starts capped at 20 worker runs and 80 manager calls, a ten-seed audit found A5 minus A2 of +0.231 node-noise units, with an unadjusted 95% interval [+0.028, +0.433] and Holm-adjusted p = 0.129. None of the five declared contrasts cleared Holm. The two drafts retain the slots for the offline gate and rank agreement, C1, theory diagnostics, D.3c and reference proposers. [Released D.3b table](https://github.com/dowlingwong/Agent_paper_B/blob/83696b7f5681a1cf7b956bc103c2ba1453fab21d/docs/r1/reports/d3b_final_20261210/AUTHOR_TABLE.md)
+- **Checks.** Verified the existing exact-tip `latexmk` logs in the clean manuscript checkout at `1adf1b30`. Non-pass **47 pages**, pass **45 pages**, both passed. Each log records the two known appendix overfull boxes and zero LaTeX/package warnings. `git diff --check` passed against the predecessor and for the report. This round reused the exact-tip builds and has no separate manuscript review verdict.
+- **Decided alone.** Fetched in an isolated checkout inside the assigned research tree after the assigned Git metadata rejected the `FETCH_HEAD` write. Preserved the parked pre-migration research edits. Changed only this round report. Zero jobs submitted and zero sealed test or evaluation reads.
+
+## Next round
+
+| Lane | State and next dependency |
+| --- | --- |
+| Writer | Idle. Check review of `1adf1b30`, coordinator publication and pin advance, and the disposition of the delivered T1 wording tip `32cea0b559e257cb25e3a50941c364d2e7eea974`. Take a Writer card when released evidence is routed. |
+| A4/gate and C1 | Local owns preparation. A4 needs supplementary freeze or the signed omission path and a signed test/evaluation release before the one gate read. C1 parser fix `dbce272388405e883aaf8b97e211ee9fe84f7589` awaits exact-tip re-review after `297b56d7`. CONFIRM, the label-free chain check and authorized release are still ahead. |
+| Theory diagnostics and Paper C Q2 | Inventory `09634f73` received acceptance with conditions at `62740942`. Local owns the two prioritized development checks after the P0 units enter review. Paper C Q2 design `43707be3` awaits its report and review. Collection waits on both Paper B evidence tracks and a signed stage. |
+| HPO-REF | Compute is addressing coordinator review `2a8a773d` (not accepted at `b5bf3582`). Dispatch records the retry after its round limit at `47ba3ddd`. The remote branch now reaches `e97890db73c04c33b69ede4de7da2dd7dde647ca`, which sets the engineering smoke audit's interpreter path. Check for the matched-stack inert preflight, seed 6301–6302 smoke receipt and CPU-hour projection, CPU lease/accounting, analysis record and re-review before stage approval. The previous exact-tip suite was recorded as `bash-b7207460794347ae`; its outcome and a comparison at the new tip are unverified. No production job ID is recorded. |
+| D.3c | Blocked at prerequisite check `5c5763d2`. Local/Design owns reviewed code-diff units, fixture, sidecar digests, seed-namespace check and pre-declaration pins. Coordinator and author own the engineering authorization. No smoke job ID is recorded. |
+| Recorded jobs | Checked coordinator and worker records. D.3b `d3b-prod-20261208-a`, audit `d3b-terminal-audit-20261210b`, and finish `d3b-finish-20261210a` (PID `3838260`) are closed. Step5 infer `step5-infer-freeze-20261210a` (PID `3844213`) and score `step5-score-20261210b` (PID `3884172`) are closed. The latest host checkpoint records HTCondor `760336.0` under Paper A. Gemma `gemma-context-retry2-20261208c` (last PID `2304547`) remains stopped. Check attempt 3 after HPO-REF preparation and D.3c smoke. The host status here comes from the recorded checkpoints. |
+
+[HPO-REF card](https://github.com/dowlingwong/Agent_paper_B/blob/9965b1efdcd3d10410aa77549ac0a2ab80f775c7/tasks/compute/20261210-01-hpo-ref-prep.md) · [HPO-REF remote tip](https://github.com/dowlingwong/Agent_paper_B/commit/e97890db73c04c33b69ede4de7da2dd7dde647ca) · [Compute 167](https://github.com/dowlingwong/Agent_paper_B/blob/0ab17d3d6f98198b372cff746c96b319ced003f1/reports/20261210-167-hpo-ref-stage.md) · [Host checkpoint](https://github.com/dowlingwong/Agent_paper_B/blob/37b0284848d19dd00727c0dd4e907d30cdbb8edc/reports/20261210-164-step5-s1-record-correction.md)
+
+| Record | SHA-256 |
+| --- | --- |
+| Coordinator STATE | `7b60d692f7a09293b47102220ef8b78989428df4f8d862bbfdd0dd507b9fd937` |
+| Published PLAN | `b57e07614a4731bf06e12d04d0be57c7ee18635869d13195b592dea0d0d96699` |
+| Published runbook | `e8bd28df71ad82e0d8e58ad037ca677ca3d748fce95f5dc5e733af7f44d2ad55` |
+| D.3b FINAL_OUT seal | `14d24ef5d08fcdc35bfcf4a0c199c1367b9c032b39f7e095cf79df9aa5124fe1` |
+| Checked non-pass PDF | `4bc53cdd53f5d7c4df65e2b54a71966c779cfb0fde150e3d72a19e89a42a1ee6` |
+| Checked pass PDF | `d9d93155228973035cfb2c76e2ec45b9fb90485d0fa7ce6ea67518a3c4e3e2d6` |
