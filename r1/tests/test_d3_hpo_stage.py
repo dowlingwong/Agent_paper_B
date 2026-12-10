@@ -1,0 +1,201 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from r1.c3.d3 import hpo_stage
+
+HARNESS = Path(__file__).resolve().parents[2] / ".harness-9bb41680"
+PREDECL = "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md"
+
+
+def note_text(root: Path, *, approved="false", signed_by="<pending>", **overrides):
+    fields = {
+        "stage": "hpo_ref",
+        "label": "EVIDENCE",
+        "phase": "hpo_ref_cpu",
+        "approved": approved,
+        "signed_by": signed_by,
+        "predeclaration": PREDECL,
+        "predeclaration_sha256": "<pending>",
+        "paper_commit": "<pending>",
+        "harness_commit": "<pending>",
+        "analysis_sha256": "<pending>",
+        "launcher_sha256": "<pending>",
+        "data_cache_root": str(root),
+        "data_cache_manifest_sha256": "<pending>",
+        "data_cache_tree_sha256": "<pending>",
+        "smac_pins_sha256": "<pending>",
+        "preflight_receipt": "<pending>",
+        "preflight_receipt_sha256": "<pending>",
+        "arms": "RS, SMAC3",
+        "nodes": "digits_mlp, openml_breast_w, openml_climate, openml_credit_approval, openml_ionosphere, openml_sonar, tabular_mlp",
+        "instances": "6201-6218",
+        "W": "20",
+        "proposal_cap": "80",
+        "repetitions": "1",
+        "audit": "K = 10, seeds 6701-6880",
+        "host": "deepthought CPU only",
+        "workers": "16",
+    }
+    fields.update(overrides)
+    return "# draft\n\n```text\n" + "".join(f"{k}: {v}\n" for k, v in fields.items()) + "```\n"
+
+
+def write_note(tmp_path, **kwargs):
+    path = tmp_path / "note.md"
+    path.write_text(note_text(tmp_path / "cache", **kwargs), encoding="utf-8")
+    return path
+
+
+def synthetic_cache(monkeypatch, tmp_path):
+    root = tmp_path / "cache"
+    root.mkdir()
+    nodes = {node: {"files": {}, "tree_sha256": "a" * 64} for node in hpo_stage.OPENML_NODES}
+    (root / "MANIFEST.json").write_text(json.dumps({"schema": "r1_screen_measure_data_cache/1",
+                                                     "nodes": nodes, "tree_sha256": "b" * 64}))
+
+    def read_data_cache(path, nodes_arg):
+        assert sorted(nodes_arg) == sorted(hpo_stage.OPENML_NODES)
+        return {"tree_sha256": "b" * 64, "nodes": {node: "a" * 64 for node in hpo_stage.OPENML_NODES}}
+
+    monkeypatch.setattr(hpo_stage, "read_data_cache", read_data_cache)
+    return root
+
+
+def test_parse_note_requires_one_block(tmp_path):
+    path = write_note(tmp_path)
+    fields, sha, _ = hpo_stage.read_note(path)
+    assert fields["stage"] == "hpo_ref" and fields["workers"] == "16"
+    assert len(sha) == 64
+    path.write_text(path.read_text() + "\n```text\napproved: true\n```\n", encoding="utf-8")
+    with pytest.raises(hpo_stage.StageStop, match="exactly one text key block"):
+        hpo_stage.read_note(path)
+
+
+def test_parse_note_requires_every_field(tmp_path):
+    path = write_note(tmp_path)
+    text = path.read_text().replace("W: 20\n", "")
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(hpo_stage.StageStop, match="lacks fields"):
+        hpo_stage.read_note(path)
+
+
+def test_note_approval_rejects_a_draft_for_production(tmp_path):
+    path = write_note(tmp_path, approved="false", signed_by="<pending>")
+    fields, _, _ = hpo_stage.read_note(path)
+    with pytest.raises(hpo_stage.StageStop, match="approved: true"):
+        hpo_stage.note_approval(fields, require_signed=True)
+    hpo_stage.note_approval(fields, require_signed=False)
+
+
+def test_build_plan_has_the_matched_grid_and_matched_starts(tmp_path, monkeypatch):
+    monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
+    cache = synthetic_cache(monkeypatch, tmp_path)
+    note = write_note(tmp_path)
+    plan = hpo_stage.build_plan(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
+                                note_path=note, data_cache_root=cache, worker_python=Path("/bin/sh"),
+                                workers=16)
+    assert len(plan["grid"]) == 252
+    assert len({c["campaign_id"] for c in plan["grid"]}) == 252
+    assert plan["expected"] == {"campaigns": 252, "worker_runs": 5040, "rs_draws_max": 10080,
+                                "smac_asks": 2520, "audit_runs": 2520}
+    starts = {node: value["start_config_sha256"] for node, value in plan["node_inputs"].items()}
+    for campaign in plan["grid"]:
+        assert campaign["start_config_sha256"] == starts[campaign["node"]]
+    assert not set(hpo_stage.D3.SMOKE_SEEDS) & {c["instance_seed"] for c in plan["grid"]}
+
+
+def test_preflight_is_inert_and_seals_zero_usage(tmp_path, monkeypatch):
+    monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
+    cache = synthetic_cache(monkeypatch, tmp_path)
+    note = write_note(tmp_path)
+    monkeypatch.setattr(hpo_stage, "_smac_environment", lambda: {"version": "2.4.0", "pins_sha256": "c" * 64})
+    monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "test", "cpu_count": 40,
+                                                                   "workers": workers})
+    out = tmp_path / "preflight"
+    receipt = hpo_stage.preflight(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
+                                  note_path=note, data_cache_root=cache,
+                                  worker_python=Path(hpo_stage.sys.executable), out=out, workers=16)
+    assert receipt["verdict"] == "PASS" and receipt["inert"] is True
+    assert receipt["worker_runs"] == 0 and receipt["manager_calls"] == 0
+    assert (out / "plan.json").is_file() and (out / "preflight.json").is_file()
+    manifest = (out / "SHA256SUMS").read_text().splitlines()
+    assert any(line.endswith("  preflight.json") for line in manifest)
+    for line in manifest:
+        digest, name = line.split("  ", 1)
+        assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
+
+
+def test_run_stage_requires_a_signed_note(tmp_path, monkeypatch):
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    (stage / "plan.json").write_text(json.dumps({"note_path": str(tmp_path / "note.md")}))
+    (stage / "preflight.json").write_text(json.dumps({"verdict": "PASS", "inert": True, "worker_runs": 0,
+                                                      "plan_sha256": "x"}))
+    note = write_note(tmp_path)
+    with pytest.raises(hpo_stage.StageStop):
+        hpo_stage.run_stage(stage)
+
+
+def test_run_stage_uses_campaign_and_audit_runners(tmp_path, monkeypatch):
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    note = write_note(tmp_path)
+    plan = {"schema": "r1_d3_hpo_stage_plan/v1", "stage": "HPO-REF", "code_commit": "a" * 40,
+            "harness_commit": "b" * 40, "predeclaration_sha256": "c" * 64, "plan_sha256": "e" * 64,
+            "harness_root": str(HARNESS), "worker_python": str(hpo_stage.sys.executable),
+            "note_path": str(note),
+            "data_cache": {"path": "/synthetic/cache"}, "repetitions": 1,
+            "grid": [{"campaign_id": "HPO-REF__RS__digits_mlp__s6201__r0", "arm": "RS",
+                      "node": "digits_mlp", "instance_seed": 6201, "repetition": 0,
+                      "start_config_sha256": "d" * 64, "data_cache_sha256": None}]}
+    receipt = {"verdict": "PASS", "inert": True, "worker_runs": 0, "manager_calls": 0,
+               "plan_sha256": "e" * 64, "audit_worker": {}}
+    (stage / "plan.json").write_text(json.dumps(plan))
+    (stage / "preflight.json").write_text(json.dumps(receipt))
+    monkeypatch.setattr(hpo_stage, "_verify_signed", lambda *a, **k: {})
+    monkeypatch.setattr(hpo_stage, "_sigma_table", lambda: {"digits_mlp": 0.1})
+    monkeypatch.setattr(hpo_stage.hpo, "build_table", lambda rows, **k: {"schema": "r1_d3_outcome/v2", "rows": rows})
+
+    def campaign(payload):
+        path = Path(payload["output_root"])
+        path.mkdir(parents=True)
+        (path / "charged_runs.json").write_text(json.dumps([{"success": True}] * 20))
+        return {"campaign_id": payload["campaign_id"], "path": str(path)}
+
+    def audit(campaign_dir, out_dir, **kwargs):
+        out_dir.mkdir(parents=True)
+        return {"worker_runs": 20, "proposals": 80}
+
+    result = hpo_stage.run_stage(stage, campaign_runner=campaign, audit_runner=audit)
+    assert result["status"] == "complete" and result["campaigns"] == 1
+    assert result["worker_runs"] == 20 and result["manager_calls"] == 80
+    assert (stage / "run" / "outcome_table.json").is_file()
+    assert (stage / "run" / "SHA256SUMS").is_file()
+
+
+def test_run_stage_stop_preserves_the_scene(tmp_path, monkeypatch):
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    note = write_note(tmp_path)
+    plan = {"note_path": str(note),
+            "harness_root": str(HARNESS), "worker_python": str(hpo_stage.sys.executable),
+            "data_cache": {"path": "/synthetic/cache"}, "grid": [
+                {"campaign_id": "c", "arm": "RS", "node": "digits_mlp", "instance_seed": 6201,
+                 "repetition": 0, "start_config_sha256": "d" * 64, "data_cache_sha256": None}],
+            "predeclaration_sha256": "c" * 64, "repetitions": 1, "plan_sha256": "e" * 64}
+    (stage / "plan.json").write_text(json.dumps(plan))
+    (stage / "preflight.json").write_text(json.dumps({"verdict": "PASS", "inert": True, "worker_runs": 0,
+                                                      "plan_sha256": "e" * 64, "audit_worker": {}}))
+    monkeypatch.setattr(hpo_stage, "_verify_signed", lambda *a, **k: {})
+
+    def campaign(payload):
+        raise RuntimeError("synthetic campaign failure")
+
+    with pytest.raises(RuntimeError, match="synthetic campaign failure"):
+        hpo_stage.run_stage(stage, campaign_runner=campaign)
+    stop = json.loads((stage / "run" / "STOP.json").read_text())
+    assert stop["status"] == "STOP" and "synthetic campaign failure" in stop["error"]
+    assert not (stage / "run" / "stage.json").exists()
