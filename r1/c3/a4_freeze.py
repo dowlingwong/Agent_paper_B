@@ -570,7 +570,7 @@ def check_amendment(root=None, *, expected_g5_release_sha256: str | None = None)
     except UnicodeError as exc:
         raise A4FreezeError("A4 amendment is not UTF-8") from exc
     headers = [line.strip() for line in text.splitlines() if line.strip()][:5]
-    if "Unsigned" in text or not any(re.fullmatch(r"\*\*.*(?:Signed|Approved).*\*\*", line, re.I) for line in headers):
+    if "Unsigned" in text or not any(re.search(r"\*\*.*(?:Signed|Approved).*\*\*", line, re.I) for line in headers):
         raise A4FreezeError("A4 amendment is not signed")
     prereg_sha = _sha(r._committed(r.PREREG_PATH, root))
     postfreeze_sha = _sha(r._committed("docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md", root))

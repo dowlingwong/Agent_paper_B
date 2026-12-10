@@ -146,6 +146,28 @@ def test_signed_amendment_row_allows_accepted_draft_annotation(paper, tmp_path, 
     assert AF.check_amendment(paper.root)["sha256"] == amendment[1]
 
 
+def test_signed_amendment_header_allows_bold_signature_phrase_only(paper, tmp_path, monkeypatch):
+    _primary(paper, tmp_path, monkeypatch)
+    path, _ = _amendment(paper)
+    text = (paper.root / path).read_text()
+    original = "**Signed by the synthetic author.**"
+    signed = '**Signed by the author on 10 Dec 2026** ("synthetic author quote") and published under the signed row.'
+    assert original in text
+    paper.write(path, text.replace(original, signed, 1))
+    digest = sha((paper.root / path).read_bytes())
+    paper.commit("synthetic actual-shape signed amendment header")
+    paper.plan([(AF.STAGED_ROW, "synthetic staged freeze"),
+                (AF.AMENDMENT_ROW, AF.amendment_row_text(path, digest))])
+    assert AF.check_amendment(paper.root)["sha256"] == digest
+    paper.write(path, text.replace(original, "**Unsigned.**", 1))
+    unsigned_digest = sha((paper.root / path).read_bytes())
+    paper.commit("synthetic unsigned amendment header")
+    paper.plan([(AF.STAGED_ROW, "synthetic staged freeze"),
+                (AF.AMENDMENT_ROW, AF.amendment_row_text(path, unsigned_digest))])
+    with pytest.raises(AF.A4FreezeError, match="not signed"):
+        AF.check_amendment(paper.root)
+
+
 def _supersession(p, amendment, original_release=None):
     path = "docs/r1/authorizations/G5_SUPERSESSION_SYNTHETIC.md"
     original_code = p.code
