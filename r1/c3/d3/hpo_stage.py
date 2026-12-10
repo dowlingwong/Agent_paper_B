@@ -867,7 +867,7 @@ def run_stage(stage_dir: Path | str, *, jobs: int = 1,
              f"--jobs {jobs} differs from the preflighted workers {plan.get('workers')}")
     fields = _verify_signed(plan, receipt, stage_dir, note_path)
     _require(fields.get("workers", str(jobs)) == str(jobs), "the note's workers differ from --jobs")
-    with _cpu_lock(stage_dir):
+    with _cpu_lock(stage_dir.parent):
         return _run_stage_locked(stage_dir, plan, receipt, jobs=jobs, note_path=note_path,
                                  campaign_runner=campaign_runner, audit_runner=audit_runner)
 
@@ -1054,7 +1054,6 @@ def engineering_smoke(*, repo_root: Path | str, harness: Path | str, data_cache_
             except Exception as exc:  # noqa: BLE001 - the smoke records the exact failure
                 failures.append(f"{cid}: campaign {type(exc).__name__}: {exc}")
                 records.append({"campaign_id": cid, "status": "STOP", "error": str(exc)})
-                _append_cotenancy(out, "campaign_end", cid, 1)
                 continue
             finally:
                 wall_seconds = time.perf_counter() - wall_start
@@ -1078,7 +1077,9 @@ def engineering_smoke(*, repo_root: Path | str, harness: Path | str, data_cache_
                     final = json.loads((campaign_dir / "snapshots" / "final.json").read_text(encoding="utf-8"))
                     stage_cache = hpo_runner._cache_stager(node, payload.get("data_cache_root"),
                                                            campaign["data_cache_sha256"])
-                    runner = g6.harness_runner(out / "scratch" / cid, prepare_cache=stage_cache,
+                    scratch = out / "scratch" / cid
+                    scratch.mkdir(parents=True, exist_ok=True)
+                    runner = g6.harness_runner(scratch, prepare_cache=stage_cache,
                                                expected_worker=audit_worker)
                     observed = runner(node, dict(final["incumbent_config"]), list(audit_seeds))
                     audit_runs = len(observed)
