@@ -477,6 +477,27 @@ def test_t0_release_state_refuses_valid_plus_multiline_comment_duplicate(tmp_pat
         C._t0_test_release_state(tmp_path)
 
 
+def test_t0_release_state_accepts_valid_row_after_comment_prefixed_fence(tmp_path, monkeypatch):
+    row_id = release.ROWS[("T0", "test")]
+    plan = ("# PLAN\n\n## 10. Open decisions\n\n### 22 November 2026 — synthetic (author)\n\n"
+            "<!-- -->```text\n| ID | Decision |\n|---|---|\n" + f"| {row_id} | synthetic valid row |\n").encode()
+    assert release.author_rows(plan.decode()) == [(row_id, "synthetic valid row")]
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: {"row_id": row_id})
+    assert C._t0_test_release_state(tmp_path) == "released"
+
+
+def test_t0_release_state_refuses_malformed_row_after_comment_prefixed_fence(tmp_path, monkeypatch):
+    row_id = release.ROWS[("T0", "test")]
+    plan = ("# PLAN\n\n## 10. Open decisions\n\n### 22 November 2026 — synthetic (author)\n\n"
+            "<!-- -->```text\n| ID | Decision |\n|---|---|\n" + f"{row_id} | synthetic malformed row |\n").encode()
+    assert release.author_rows(plan.decode()) == []
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: pytest.fail("malformed row reached release_row"))
+    with pytest.raises(C.C1Refusal, match="present-but-invalid"):
+        C._t0_test_release_state(tmp_path)
+
+
 def test_t0_release_state_ignores_fully_commented_out_row(tmp_path, monkeypatch):
     plan = b"# PLAN\n<!-- | R1-S2-LABELS-TEST-RELEASE | synthetic commented row | -->\n"
     assert release.author_rows(plan.decode()) == []
