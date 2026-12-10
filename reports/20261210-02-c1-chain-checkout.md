@@ -32,10 +32,17 @@ return status and false label/evaluation-read attestations only.
   `PYTHONDONTWRITEBYTECODE=1`, Anaconda Python and LightGBM absent.
 - Builder check: `c1_rates._assert_sweep2_builder(RECEIPT_sweep2_traindev_v2.json, paper_root)` **PASS**.
 - `py_compile`, `pyflakes` and `git diff --check`: **PASS**.
-- Full `r1/tests` base-vs-tip comparison is running as local job `bash-f86e7f8849ce4e71`; final counts and failure-ID
-  delta will be added before delivery. The earlier `bash-b15a547504d14123` run was killed and discarded because the
-  working tree changed after it started.
-- Independent delta review of C1–C3 is pending. No acceptance is claimed yet.
+- Full `r1/tests`: base **134 failed, 3807 passed, 196 skipped, 185 errors**; special checkout **142 failed,
+  3864 passed, 192 skipped, 187 errors**. ID sets are 319 base / 329 tip with **10 new, 0 missing**. All 10 are
+  expected historical-dataset deltas in post-`a9d8ff5e` P4/dataset tests (8 failures + 2 collection errors); no C1 or
+  wrapper test failed. This is scoped acceptance of the special checkout, not zero-new full-suite performance and not
+  approval to merge the historical dataset into main. Log SHA-256
+  `df9ec21aaca005298f8506ea1487f2a13f1b3a460c2f24528119a9fecb9c3bed`; comparison SHA-256
+  `dbf9ac9e57bb242520bd13909f6903320b70422dc602fca3ecc6f47e9906976c`.
+- Independent R8 review `docs/r1/reviews/C1_CHAIN_CHECKOUT_INDEPENDENT_REVIEW_R8_20261210.md`, review tip
+  `bf9f70b9f55a5c31096fc8ee4766ee1b267603c6`, returned **FINAL VERDICT: ACCEPTED** for the C1 chain-checkout
+  conditions. Review SHA-256 `9e56aa2c25bffaf551dc02e92b85f4e947e1f9d4a56607f74ec54e43086afe6a`.
+- The earlier `bash-b15a547504d14123` run was killed and discarded because the working tree changed after it started.
 
 ## Compute handoff (after acceptance)
 
@@ -92,11 +99,12 @@ writes no receipt. The later `analyze` run must use this same checkout and the s
 
 ## Jobs and next
 
-- **Local:** full-suite job `bash-f86e7f8849ce4e71` only; no evidence-run job submitted.
-- **Elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` remains stopped before audit; Compute report 181 prepared the
-  remedy but no new production launch is recorded. No duplicate chain check has been submitted.
-- **Next:** finish the full suite and independent delta review, push any fix immediately, then hand this exact checkout
-  to Compute. Units 3/4 remain absent and become omissions unless bound. Partial mode remains submission-assembly-only.
+- **Local:** full-suite job `bash-f86e7f8849ce4e71` is complete; no evidence-run job submitted.
+- **Elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` remains stopped before audit; the author selected remedy A and
+  signed the re-issue, with coordinator publication pending. No duplicate chain check has been submitted.
+- **Next:** hand this exact accepted checkout to Compute for the single label-free chain check. Commit its
+  `chain_check.json`, `SHA256SUMS` and `run_record.json`, then route the unit-5 CONFIRM row. Units 3/4 remain absent and
+  become omissions unless bound. Partial mode remains submission-assembly-only.
 
 **Decided alone:** used the receipt's release-code bytes for `dataset.py`, retained the already-identical
 `features.py`/`release.py`, and added the C2 hash-check wrapper without modifying accepted `c1_rates.py`.
