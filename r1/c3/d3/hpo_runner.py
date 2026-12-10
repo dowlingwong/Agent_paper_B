@@ -188,9 +188,10 @@ def _seal(c: hpo.Campaign, render, root: Path, *, worker_python, data_cache_sha2
 def run_cpu_campaign(arm: str, node: str, seed: int, repetition: int, output_root: Path, *,
                      expected_start_sha256: str, data_cache_root: str | None = None,
                      data_cache_sha256: str | None = None, worker_python: Path | None = None,
-                     worker_factory=LocalWorker) -> Path:
+                     worker_factory=LocalWorker, engineering: bool = False) -> Path:
     """Run one CPU reference campaign from the byte-identical G1 start, in a fresh attempt tree."""
-    if arm not in hpo.ARMS or node not in D3.NODES or type(seed) is not int or seed not in D3.INSTANCE_SEEDS:
+    allowed_seeds = set(D3.INSTANCE_SEEDS) | (set(D3.SMOKE_SEEDS) if engineering else set())
+    if arm not in hpo.ARMS or node not in D3.NODES or type(seed) is not int or seed not in allowed_seeds:
         raise hpo.HpoRefError("invalid HPO-REF arm, node or instance seed")
     if type(repetition) is not int or not 0 <= repetition < D3.REPETITIONS:
         raise hpo.HpoRefError("invalid HPO-REF repetition")
@@ -240,8 +241,8 @@ def run_cpu_campaign(arm: str, node: str, seed: int, repetition: int, output_roo
 
         try:
             if arm == "RS":
-                return hpo._run_rs_attempt(*args)
-            return hpo._run_smac_attempt(*args, backend)
+                return hpo._run_rs_attempt(*args, engineering=engineering)
+            return hpo._run_smac_attempt(*args, backend, engineering=engineering)
         except hpo.InfrastructureFailure as exc:
             _write(directory / "infrastructure.json", {"failure": str(exc)})
             raise
