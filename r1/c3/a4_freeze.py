@@ -404,13 +404,7 @@ def check_supersession(root=None) -> dict:
             not re.fullmatch(UTC, fields["frozen_utc"]):
         raise A4FreezeError("G.5 code-pin supersession lacks ordered signed bindings")
     _authority_row(root, r.G5_TAILS_AMENDMENT_ROW)
-    try:
-        _git("merge-base", "--is-ancestor", implementation, "HEAD", root=root)
-        _git("merge-base", "--is-ancestor", implementation, "refs/remotes/origin/main", root=root)
-        _git("merge-base", "--is-ancestor", fields["code_review_commit"], "HEAD", root=root)
-        _git("merge-base", "--is-ancestor", fields["code_review_commit"], "refs/remotes/origin/main", root=root)
-    except (OSError, subprocess.CalledProcessError) as exc:
-        raise A4FreezeError("G.5 code-pin implementation or review commit is not published") from exc
+    verify_code_review_commits(root, implementation, fields["code_review_commit"])
     for key, code_path in pin_paths.items():
         try:
             declared = _git("show", f"{implementation}:{code_path}", root=root)

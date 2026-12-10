@@ -206,9 +206,16 @@ def _supersession(p, amendment, original_release=None):
     pin_paths.update(a4_contract_sha256=AF.A4_CONTRACT_PATH,
                      a4_supplementary_sha256=AF.A4_FREEZE_PATH,
                      release_prerequisites_sha256=AF.RELEASE_PREREQUISITES_PATH)
+    review_path = "docs/r1/reviews/G5_SUPERSESSION_CODE_REVIEW_SYNTHETIC.md"
+    review_binding = {"schema": AF.C.REVIEW_SCHEMA, "verdict": "ACCEPTED", "code_commit": p.code}
+    p.write(review_path, "# Synthetic supersession code review\n\n```json\n" +
+            json.dumps(review_binding, indent=1, sort_keys=True) +
+            "\n```\n\nFINAL VERDICT: ACCEPTED @ synthetic\n")
+    review_commit = p.commit("synthetic G.5 supersession code review")
+    p.publish()
     fields = {"frozen": "true", "base_preregistration_sha256": p.prereg_sha,
               "original_amendment_sha256": sha(p.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_bytes()),
-              "implementation_commit": p.code, "code_review_commit": p.code,
+              "implementation_commit": p.code, "code_review_commit": review_commit,
               **{key: sha(p.root.joinpath(code_path).read_bytes()) if p.root.joinpath(code_path).is_file()
                  else "f" * 64 for key, code_path in pin_paths.items()},
               "signed_by": "synthetic author", "frozen_utc": "2026-12-10T00:00:30Z"}
