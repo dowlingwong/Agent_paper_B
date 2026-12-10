@@ -23,6 +23,7 @@ INPUTS_SCHEMA = "r1_c3_a4_inputs/v1"
 CALIBRATION_SCHEMA = "r1_c3_a4_calibration/v1"
 CALIBRATION_TARGET = "soft0_weighted_conditional_positive_v1"
 NEAR_ZERO_WEIGHT = 1e-12
+MIN_ADMISSION_FREE_MIB = 34 * 1024
 RUNTIME_SCHEMA = "r1_c3_a4_runtime/v1"
 COMPLETION_SCHEMA = "r1_c3_a4_completion/v1"
 HOST_CHECK_SCHEMA = "r1_c3_a4_host_check/v1"
@@ -590,15 +591,18 @@ def _check_runtime(data: bytes, manifest: dict) -> None:
     runtime = _json(data, "A4 runtime manifest")
     _reject_development(runtime)
     if not isinstance(runtime, dict) or set(runtime) != {"schema", "model", "model_sha256", "server_sha256",
-                                                          "flags", "request"} or \
+                                                          "template_sha256", "admission_min_free_mib", "flags", "request"} or \
             runtime.get("schema") != RUNTIME_SCHEMA:
         raise A4FreezeError("A4 checkpoint is not an exact runtime manifest")
     for key in ("model", "model_sha256", "server_sha256", "flags", "request"):
         if key not in runtime:
             raise A4FreezeError(f"A4 runtime manifest lacks {key}")
-    if {key: runtime[key] for key in ("model", "model_sha256", "server_sha256", "flags", "request")} != \
-            manifest.get("runtime"):
+    if {key: runtime[key] for key in ("model", "model_sha256", "server_sha256", "template_sha256",
+                                      "admission_min_free_mib", "flags", "request")} != manifest.get("runtime"):
         raise A4FreezeError("A4 runtime manifest differs from the signed input manifest")
+    if not re.fullmatch(HEX, str(runtime["template_sha256"])) or \
+            not _is_int(runtime["admission_min_free_mib"]) or runtime["admission_min_free_mib"] < MIN_ADMISSION_FREE_MIB:
+        raise A4FreezeError("A4 runtime lacks the pinned template or signed Ada admission floor")
     flags = runtime["flags"]
     request = runtime["request"]
     if not isinstance(flags, list) or any(not isinstance(flag, str) for flag in flags) or \
@@ -686,9 +690,12 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
             not isinstance(cal["receipts"], dict) or set(cal["receipts"]) != {"sweep2", "g5"}:
         raise A4FreezeError("A4 calibration manifest differs from the signed target/population/support")
     runtime = manifest.get("runtime")
-    if not isinstance(runtime, dict) or set(runtime) != {"model", "model_sha256", "server_sha256", "flags", "request"} or \
+    if not isinstance(runtime, dict) or set(runtime) != {"model", "model_sha256", "server_sha256",
+                                                          "template_sha256", "admission_min_free_mib", "flags", "request"} or \
             runtime.get("model_sha256") != expected["model_sha256"] or \
-            runtime.get("server_sha256") != expected["server_sha256"]:
+            runtime.get("server_sha256") != expected["server_sha256"] or \
+            runtime.get("template_sha256") != expected["template_sha256"] or \
+            runtime.get("admission_min_free_mib") != expected["admission_min_free_mib"]:
         raise A4FreezeError("A4 runtime pins differ from the signed authorization")
     _reject_development(manifest)
     sources = manifest.get("sources")
@@ -1016,6 +1023,24 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
         raise A4FreezeError("A4 completion lacks a run id or predates the signed authorization")
 
 
+def secondary_predictions(row: dict, *, root=None, artefact_root=None) -> dict:
+    """Load the bound A4 secondary predictions, or refuse the signed omission route."""
+    if row.get("a4_disposition") == "omission":
+        raise A4FreezeError("A4 is omitted by the signed disposition; the secondary reader must refuse A4")
+    if row.get("a4_disposition") != "supplementary":
+        raise A4FreezeError("the release row has no accepted A4 supplementary disposition")
+    checked = check_disposition(row["a4_disposition_path"], row["a4_disposition_sha256"], root=root,
+                                artefact_root=artefact_root, verify_artifacts=True, allow_test_release_row=True)
+    record = parse_record(_release()._committed(checked["path"], root).decode("utf-8"))
+    data = _artifact(Path(artefact_root), record["arm"]["predictions"], "A4 secondary predictions")
+    obj = _json(data, "A4 secondary predictions")
+    if not isinstance(obj, dict) or set(obj) != {"schema", "arm", "predictions"} or \
+            obj.get("schema") != PRED_SCHEMA or obj.get("arm") != "A4" or \
+            not isinstance(obj.get("predictions"), dict) or len(obj["predictions"]) != 6658:
+        raise A4FreezeError("A4 secondary predictions do not match the bound record")
+    return obj["predictions"]
+
+
 def check_run_authorization(path: str, sha256: str | None = None, *, root=None, amendment: dict | None = None,
                             inputs_sha256: str | None = None, n_predictions: int | None = None) -> dict:
     """Verify the signed run authorization before any feature or label access."""
@@ -1042,8 +1067,8 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
     auth = _key_value_block(text, "A4 authorization")
     required = {"approved", "plan_row", "run_id", "code_commit", "code_review_commit", "inputs_manifest_sha256",
                 "a4_amendment_sha256", "primary_arms_record_sha256", "n_predictions", "signed_by",
-                "calibration_target", "model_sha256", "server_sha256", "a1_constants_sha256",
-                "fallback_limit_percent", "max_attempts", "retry_policy", "signed_utc",
+                "calibration_target", "model_sha256", "server_sha256", "template_sha256", "admission_min_free_mib",
+                "a1_constants_sha256", "fallback_limit_percent", "max_attempts", "retry_policy", "signed_utc",
                 "reporting_threshold_held_device_hours"}
     if set(auth) != required or auth["approved"] != "true" or auth["plan_row"] != AUTH_ROW or \
             not isinstance(auth["run_id"], str) or not auth["run_id"] or auth["run_id"].startswith("<") or \
@@ -1059,7 +1084,10 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
             not re.fullmatch(UTC, auth["signed_utc"]) or \
             not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["reporting_threshold_held_device_hours"]) or \
             float(auth["reporting_threshold_held_device_hours"]) != 8 or \
-            any(not re.fullmatch(HEX, auth[key]) for key in ("model_sha256", "server_sha256", "a1_constants_sha256")):
+            not re.fullmatch(r"\d+", auth["admission_min_free_mib"]) or \
+            int(auth["admission_min_free_mib"]) < MIN_ADMISSION_FREE_MIB or \
+            any(not re.fullmatch(HEX, auth[key]) for key in
+                ("model_sha256", "server_sha256", "template_sha256", "a1_constants_sha256")):
         raise A4FreezeError("A4 authorization is unsigned or malformed")
     amendment = amendment or check_amendment(root)
     if auth["a4_amendment_sha256"] != amendment["sha256"]:
@@ -1143,7 +1171,9 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
                     "code_review_commit": auth["code_review_commit"], "run_id": auth["run_id"],
                     "signed_utc": auth["signed_utc"], "fallback_limit_percent": float(auth["fallback_limit_percent"]),
                     "max_attempts": int(auth["max_attempts"]), "calibration_target": auth["calibration_target"],
-                    "model_sha256": auth["model_sha256"], "server_sha256": auth["server_sha256"]}
+                    "model_sha256": auth["model_sha256"], "server_sha256": auth["server_sha256"],
+                    "template_sha256": auth["template_sha256"],
+                    "admission_min_free_mib": int(auth["admission_min_free_mib"])}
         manifest = _json(_artifact(artefact_root, record["inputs_manifest"], "A4 inputs manifest"),
                          "A4 inputs manifest")
         _check_runtime(_artifact(artefact_root, arm["checkpoint"], "A4 checkpoint"), manifest)

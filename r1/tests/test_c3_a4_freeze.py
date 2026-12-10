@@ -195,6 +195,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                 raw_rows.append({"proposal_id": pid, "status": "valid", "call_charged": True,
                                  "answer": {"p_no_effect": 0.2, "p_positive": 0.6, "size": "tiny"}})
     runtime_core = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+                    "template_sha256": "a" * 64, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
                     "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
                               "--chat-template-kwargs", '{"enable_thinking":false}'],
                     "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
@@ -314,7 +315,8 @@ def _authorization(p, amendment, supersession, manifest_sha, primary):
               "code_commit": p.code, "code_review_commit": p.code, "inputs_manifest_sha256": manifest_sha,
               "a4_amendment_sha256": amendment[1], "primary_arms_record_sha256": AF.PRIMARY_RECORD_SHA256,
               "n_predictions": "6658", "calibration_target": AF.CALIBRATION_TARGET,
-              "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+              "model_sha256": "8" * 64, "server_sha256": "9" * 64, "template_sha256": "a" * 64,
+              "admission_min_free_mib": str(AF.MIN_ADMISSION_FREE_MIB),
               "a1_constants_sha256": primary["rule_arms"]["A1"]["constants"]["sha256"],
               "fallback_limit_percent": "1", "max_attempts": "2",
               "retry_policy": "attempt 2 only after a recorded infrastructure STOP; no third attempt",
@@ -387,7 +389,8 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     with pytest.raises(AF.A4FreezeError, match="inert IDs differ"):
         AF._check_sources(inert_tamper, root, primary, {
             "root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
-            "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64})
+            "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+            "template_sha256": "a" * 64, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB})
     attempt_tamper = json.loads((root / "completion.json").read_text())
     attempt_tamper["attempt"] = 2
     with pytest.raises(AF.A4FreezeError, match="attempt violates"):
@@ -402,6 +405,7 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
                                  {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]})
     expected = {"root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
                 "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+                "template_sha256": "a" * 64, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
                 "run_id": "synthetic-a4", "signed_utc": "2026-12-10T00:01:30Z",
                 "fallback_limit_percent": 1.0, "max_attempts": 2}
     manifest = json.loads((root / "inputs_manifest.json").read_text())
@@ -479,6 +483,7 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     paper.plan(authority_rows + [(AF.SUPPLEMENTARY_CONFIRM_ROW, confirm), (R.ROWS[("T0", "test")], row_text)])
     row = R.release_row("T0", "test")
     assert row["a4_disposition"] == "supplementary"
+    assert len(AF.secondary_predictions(row, root=paper.root, artefact_root=root)) == 6658
     result = RP.check_prerequisites("T0", row, root=paper.root)
     assert result["a4"]["status"] == "supplementary" and result["units"][5]["status"] == "omitted"
     late_path = "docs/r1/reports/a4_synthetic/LATE.json"
@@ -533,6 +538,8 @@ def test_signed_omission_and_cross_tier_mismatch(paper, tmp_path, monkeypatch):
     paper.plan(base_rows + [(R.ROWS[("T0", "test")], t0)])
     row = R.release_row("T0", "test")
     assert row["a4_disposition"] == "omission"
+    with pytest.raises(AF.A4FreezeError, match="omitted"):
+        AF.secondary_predictions(row, root=paper.root)
     assert RP.check_prerequisites("T0", row, root=paper.root)["a4"]["status"] == "omission"
 
 
