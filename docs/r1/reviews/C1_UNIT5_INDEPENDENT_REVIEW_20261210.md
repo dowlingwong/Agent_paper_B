@@ -1,109 +1,90 @@
-# C1 unit 5 independent tier-E review — 10 December 2026
+# C1 unit 5 independent tier-E review — delta re-review 10 December 2026
 
 ## Reviewed scope
 
 - Task: `local/20261210-02-c1-unit5` (`origin/coord/coordinator:tasks/local/20261210-02-c1-unit5.md`, sha256 `e7e55808afb43c5591966df6b78c51bcfad84cef82176ebd3cd77667fd2e890d`).
 - Base: `76533ec8866f54e401b30939d6b1781aa793debd` (`origin/main`).
-- Reviewed implementation tip: `ffbf05ad9da14bdb7280b9b66f743066f50faedb` (`origin/local-20261210-02-c1-unit5`).
-- Review worktree: `/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/c1-review-20261210`.
-- Review branch created at the reviewed tip: `review-20261210-02-c1-unit5`.
-- Diff scope: exactly two added files, `r1/c3/c1_rates.py` and `r1/tests/test_c3_c1_rates.py`; no implementation files were edited by this review.
-- Reviewed file sha256s:
-  - `r1/c3/c1_rates.py`: `a5a866e8a48f1f02830be12f1b2333947155a23a6f20cd57fafaf7cb55f0faa6`
-  - `r1/tests/test_c3_c1_rates.py`: `3d15f5918e6148e485bf4903ceef17beeb4bb0a5e0df830d9fcde963396576e2`
-- Signed amendment reviewed: `docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md`, sha256 `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51`, especially A§7, A§8 unit 5, A§12 items 4–10 and 22, and A§13.
-- PLAN rows reviewed: `R1-POSTFREEZE-READS-CHOICES`, `R1-STEP-ORDER`, and `R1-SUBMISSION-MIN`. `canon/README.md` and `canon/agents/local_worker/SOUL.md` were also read.
+- Initial reviewed implementation tip: `ffbf05ad9da14bdb7280b9b66f743066f50faedb`; initial review commit `187f8b80a1227e591237c90541ea91108600cb88` on `review-20261210-02-c1-unit5`.
+- Corrected implementation tip reviewed here: `7989083816f79354dd5624377dfd4eb7a3cacd91`, whose parent is `ffbf05ad9da14bdb7280b9b66f743066f50faedb`.
+- Delta scope: only `r1/c3/c1_rates.py` and `r1/tests/test_c3_c1_rates.py` changed.
+- Delta-review worktree: `/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/c1-review-20261210-r2` (detached at the corrected tip).
+- Review branch remains `review-20261210-02-c1-unit5`; this update is a new non-force commit on that branch.
+- Corrected file sha256s:
+  - `r1/c3/c1_rates.py`: `135ebe979a183edcccad9e864c49fa9c6468c42f12558456695f32df9898df57`
+  - `r1/tests/test_c3_c1_rates.py`: `3c466803faa31415364d052b82033ab2f3ee2b93b5de709bdd36d44d888a38f6`
+- Authorities re-checked: the signed post-freeze amendment (sha256 `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51`), A§7/A§8 unit 5/A§12/A§13, and PLAN `R1-STEP-ORDER`, `R1-POSTFREEZE-READS-CHOICES`, and `R1-SUBMISSION-MIN`.
 
-No test or evaluation label/value file was opened. Inspection used code, signed/planning documents, repository metadata, and synthetic fixtures only. No SSH, job submission, or `main` push was performed.
+No test or evaluation label/value file was opened. The re-review used code, documents, repository metadata, and synthetic fixtures only. No implementation file was edited; no SSH, job submission, or `main` push was performed.
 
 ## Checks performed
 
-1. Confirmed the base/tip diff contains only the two declared files and passes `git diff --check`.
-2. Audited the four rate definitions, denominators, secondary δ_n readings, record-bias aggregation, wasted-run accounting, coverage fields, and full/partial instance selection against A§7.
-3. Audited the chain-check exact-equality comparisons, campaign eligibility, values-free receipt schema, and receipt loader.
-4. Audited full/partial release guards against the current `R1-STEP-ORDER`, including its replacement of the historical calendar fallback.
-5. Audited sweep-1/sweep-2 replay dispatch, table/index/receipt bindings, ledger discovery, and ledger hashing against A§7.4.
-6. Audited bootstrap generator, seed, node/instance ordering, shared draws, linear 95% intervals, and zero-denominator handling.
-7. Audited CLI output schemas, `SHA256SUMS`, write-once directory behavior, and exit behavior.
-8. Ran the focused suite once, serially, with the Anaconda Python, a fresh `TMPDIR`, bytecode/cache writes disabled, and LightGBM confirmed absent:
+1. Confirmed the corrected commit has the intended single parent and changes only the two unit-5 files; `git diff --check` passes.
+2. Re-checked M1–M4 and the committed-ledger addendum against the prior review.
+3. Ran the corrected focused suite once, serially, with Anaconda Python, a fresh `TMPDIR`, bytecode/cache writes disabled, and LightGBM absent:
 
    ```text
-   TMPDIR=/tmp/c1-unit5-review-20261210.ciyC5P PYTHONDONTWRITEBYTECODE=1 \
+   TMPDIR=/tmp/c1-unit5-r2-tests-20261210.332uM4 PYTHONDONTWRITEBYTECODE=1 \
      /Users/wongdowling/anaconda3/bin/python -m pytest -q -p no:cacheprovider -rfE \
      r1/tests/test_c3_c1_rates.py
    ```
 
-   Result: **36 passed in 1.07s**. `importlib.util.find_spec("lightgbm")` returned `None` before and after the run. The full `r1/tests` base-vs-tip suite was not run, as instructed; the parent is running it separately.
-9. Ran independent synthetic probes for the findings below. No real ledger, label, evaluation, or evidence-value file was opened.
+   Result: **55 passed in 5.66s**. `importlib.util.find_spec("lightgbm")` returned `None`. The full `r1/tests` base-vs-tip comparisons were not run; the parent is running them separately.
+4. Ran synthetic probes for the prior failures and for formatted release-row ids. Also applied the new sweep-1 classification remap to the real frozen index/classification metadata and enumerated the resulting ledger paths without opening ledger rows: 288 active ledgers across the two memory modes were found under the evidence roots.
 
 ## Findings by severity
 
-### MAJOR M1 — Partial-mode release guarding is fail-open and omits the current assembly condition
+### MAJOR M1 — Still open: a present-but-invalid release row can be misclassified as absent
 
-`release.test_released()` (`r1/c3/release.py:533-538`) converts **every** `ReleaseStop` into `False`, including a malformed or non-unique test row, an unpublished release-code commit, dirty committed authority, a changed arms-frozen record, or a HEAD change during the check. `run_analysis` (`r1/c3/c1_rates.py:1050-1055`) treats that `False` as permission to run partial mode.
+The corrected code replaces `release.test_released()` with `_t0_test_release_state`, preserves invalid-row STOPs for the row forms its presence regex recognizes, and adds the required explicit `--assembly-fallback` context for partial mode. However, the presence test at `r1/c3/c1_rates.py:1165` is a raw regex over the exact unformatted id. It does not apply the table-cell normalization used by `release.author_rows`, which strips Markdown emphasis and backticks from the first cell (`r1/c3/release.py:265`).
 
-A synthetic probe made `release.release_row` raise a `ReleaseStop` for a malformed/unpublished/dirty test row. `release.test_released("T0")` returned `False`, and partial mode proceeded to source loading instead of preserving the STOP. Full mode refuses in this situation, but it also misreports a validity STOP as simple row absence.
+A synthetic committed PLAN author table containing:
 
-This is not the current fallback rule. `R1-STEP-ORDER (2)(d)` says the C1 fallback applies if the test release row does not exist **when the submission version is assembled**. The implementation has no assembly-context guard or authority record, so a clean but merely absent row also permits partial C1 immediately. The existing test `test_full_and_partial_release_guards_and_no_calendar_fallback` enshrines that premature partial path.
+```text
+| **R1-S2-LABELS-TEST-RELEASE** | synthetic malformed release row |
+```
 
-**Required change:** distinguish a proven absent row from every invalid/unpublished/dirty-row STOP and propagate the latter. Add an explicit, reviewable submission-assembly trigger for partial mode under `R1-STEP-ORDER`; refuse partial mode without it. Add synthetic tests for malformed, unpublished, dirty, absent-at-assembly, and absent-before-assembly cases.
+was returned by `release.author_rows` as a present row, but `_t0_test_release_state` returned `absent`. Partial mode with an assembly-fallback string then reached source loading. The malformed row would have failed `release.release_row`, but that validator is never called because the raw presence regex misses the row. Backticked or comment-wrapped ids can create the same fail-open class. The new tests cover plain malformed/duplicate rows but not formatted ids.
 
-### MAJOR M2 — The first kept proposal's incumbent is never checked against `r_c`
+This remains a blocker: a present-but-invalid test row must never authorize the partial fallback.
 
-A§7.4 requires the campaign chain to start from `r_c`, the incumbent of the first table proposal. `chain_check_campaign` (`r1/c3/c1_rates.py:515-526`) checks pre-keep rows and consecutive kept rows, but it never compares the **first kept** proposal's `incumbent_hash` with `r_c` when earlier proposals were discarded.
+**Required change:** determine row presence with the same table-cell normalization/parser as `release.author_rows`, or an equivalently robust fail-closed scan. If any candidate row is present but is not exactly one valid `release.release_row` result, refuse. Add regression tests for bold, backticked, and comment-wrapped ids, including duplicates and malformed decisions.
 
-A synthetic exact-binary campaign with a discarded first row followed by a kept row whose `incumbent_hash` was wrong returned `eligible: true` with no failures. Its Δ̂ identity and later-chain checks can all pass, so the campaign receives a `B_c` even though its audited increments telescope from the wrong starting incumbent. This can change the headline record-bias rate.
+### MAJOR M2 — Resolved: first kept incumbent is now checked
 
-**Required change:** check the first kept proposal against `r_c` (and retain the existing pre-keep and consecutive-keep checks). Add a regression test with one or more discards before the first keep and a mismatched first-kept incumbent.
+`chain_check_campaign` now compares the first kept proposal's `incumbent_hash` with `r_c` and records `first_keep_incumbent_mismatch` (`r1/c3/c1_rates.py:613-617`). The prior synthetic wrong-first-kept-incumbent campaign now returns `eligible: false` with that failure code, and the test suite includes the regression case.
 
-### MAJOR M3 — Sweep-1 ledger binding does not implement A§7.4
+### MAJOR M3 — Resolved: sweep-1 classification remap and committed-ledger binding are implemented
 
-Two defects affect the signed sweep-1 ledger path:
+- `_apply_sweep1_classification_remap` applies the `old_dir` → `new_dir` mapping for `out`, `manifest`, and `ledgers` (`r1/c3/c1_rates.py:356-392`).
+- `load_source` remaps before ledger discovery and binds the ledgers before replay or row parsing (`:574-586`).
+- `_bind_sweep1_ledger_blobs` requires each active ledger to be a clean regular committed blob, records the HEAD commit, blob sha1, and ledger sha256, and refuses dirty bytes before `_ledger_rows` (`:395-437`).
+- `_source_bindings_match` permits a later HEAD only when the committed blob sha1 and ledger sha256 are unchanged (`:686-706`).
+- Metadata-only application to the real frozen sweep-1 index/classification found all 288 expected active ledgers under the evidence roots. Synthetic tests cover remapping, HEAD advance with identical bytes, and refusal of a dirty WR-relevant ledger before row reads.
 
-1. `_active_ledger_paths` (`r1/c3/c1_rates.py:379-423`) uses the raw `sweeps[*].ledgers` paths from the index and never applies the sweep-1 classification's `old_dir` → `new_dir` mapping. The real frozen index points at `results/r1/pilot/.../provenance/ledgers/roots`; those directories are absent in the reviewed checkout, while A§7.4's `results/r1/evidence/.../provenance/ledgers/roots` directories are present. A synthetic probe with the same old-index/new-evidence layout refused with `ledger directory is missing`. The synthetic end-to-end test misses this because its index already uses evidence-style paths and its classification is a stub.
-2. `load_source` (`r1/c3/c1_rates.py:492-496`) hashes the working ledger files into the receipt but never verifies that their bytes equal a committed blob at a named commit. A§7.4 explicitly says the sweep-1 ledgers are committed files bound by their commit. The replay binds the rebuilt proposal table, but it does not bind every ledger field used by wasted-run accounting (for example `worker_mode`/control fields), so a dirty sweep-1 ledger can alter WR without necessarily changing the replayed table.
+### MAJOR M4 — Resolved: chain-receipt campaign items are recomputed
 
-**Required change:** resolve sweep-1 ledger locations through the same classification mapping used by `dataset.sweep_sources`, and bind every active sweep-1 ledger to a committed regular blob (named commit plus sha256, with working bytes equal to committed bytes) before reading any ledger row. Add synthetic tests for the old-index/new-evidence mapping and for a dirty WR-relevant ledger field.
+`_load_chain_receipt` now rebuilds the expected label-free receipt from the current bound table rows and requires exact equality of every campaign item, the pass field, and all counts (`r1/c3/c1_rates.py:754-772`). The prior status-flip tamper is refused with `chain-check campaign items disagree with recomputed counts, statuses or failures`. Tests cover status flips, failure-code removal, and per-campaign count redistribution with unchanged totals.
 
-### MAJOR M4 — The chain-receipt loader accepts tampered per-campaign status and counts
+## Other re-checked behavior
 
-`_load_chain_receipt` (`r1/c3/c1_rates.py:616-665`) validates schema, hashes, aggregate counts, and status/failure consistency, but it does not compare each campaign's `proposal_count`/`kept_count` with the current label-free table rows and does not recompute campaign chain eligibility. In particular, `expected_counts["proposals"]` and `["kept_proposals"]` are summed from the receipt's own campaign items (`:644-649`), not independently from the bound tables.
+- Partial mode now requires a non-empty assembly-fallback context, full mode rejects it, and the context is recorded in the output. This supplies an explicit caller attestation under `R1-STEP-ORDER`; it does not cure M1's row-presence bypass.
+- The chain receipt remains values-free, and exact Δ̂ equality remains exact with no tolerance.
+- FK/MK denominators, δ_n readings, near-zero share, RB eligibility, wasted-run accounting, bootstrap draw order, intervals, coverage, and write-once CLI behavior remain consistent with the signed unit and the prior passing checks.
+- Sweep-1 replay still dispatches through `sweep1_compat.rebuild_v2_table`; sweep-2 still checks the receipt builder bytes, verifies the batch, and replays the table.
 
-A synthetic probe flipped a genuinely failed campaign to `status: "pass"`, removed its failure code, repaired the aggregate pass/fail counts, rebound the receipt hash in the binding, and `_load_chain_receipt` accepted it. Analysis would then include that campaign in RB despite its failed exact chain check. Per-campaign count redistribution is likewise invisible when totals are preserved.
-
-**Required change:** validate every campaign's counts against the current bound table rows and validate every campaign's status/failures against the label-free chain check before using the receipt. This reads no audit value and preserves the requirement that the omission set be fixed before C1 statistics. Add tests for status flips, failure-code removal, and per-campaign count redistribution with unchanged totals.
-
-## Checks that matched the signed unit
-
-- FK/MK numerators and denominators, δ_n secondary readings, near-zero share, and other-decision handling match A§7.4 and the hand-computed synthetic fixtures.
-- RB uses σ_node units, excludes chain-failed campaigns, includes eligible no-keep campaigns as zero, and reports the declared per-keep secondary reading.
-- Wasted-run accounting uses `features.row_worker_runs`, includes all instances in both modes, and reports invalid zero-run rows.
-- The chain receipt itself is values-free: campaign ids, counts, statuses, failure codes, and hashes only; no metric, increment, label, or evaluation value is emitted.
-- Exact Δ̂ equality is implemented as exact numeric equality with no tolerance.
-- Bootstrap uses `Generator(PCG64(20261108))`, 2,000 draws, sorted node/instance order, shared draws, linear quantiles, and counted zero-denominator drops.
-- The CLI refuses an existing output directory and writes the declared JSON plus `SHA256SUMS`; input refusals write no receipt.
-- Sweep-1 replay dispatch uses `sweep1_compat.rebuild_v2_table`; sweep-2 dispatch checks the receipt's builder bytes, verifies the batch, and then replays the table.
-
-These passes do not offset the major findings above.
-
-## Unit 3 / unit 4 status at the reviewed tip
+## Unit 3 / unit 4 status at the corrected tip
 
 - `r1/c3/descriptive_rows.py` (unit 3): absent; no reachable commit or independent review file found; no sha256 to report.
 - `r1/c3/dispersion_estimate.py` (unit 4): absent; no reachable commit or independent review file found; no sha256 to report.
 
-The coordinator therefore has no reviewed unit-3 or unit-4 bytes to bind at this tip.
-
 ## A§13 / release status
 
-A§13 still has `c1_rates_sha256: <pending: unit 5>`. The sha256 above identifies the reviewed bytes only; it is **not** acceptable for binding because this review is not accepted. After correction, a new tip and a fresh tier-E review are required before the coordinator seeks the author's CONFIRM-type binding and before Compute runs the bound C1 analysis.
+A§13 still has `c1_rates_sha256: <pending: unit 5>`. The corrected sha256 above identifies the bytes reviewed here, but they are **not** acceptable for binding while M1 remains open. A further corrected tip and fresh tier-E review are required before the coordinator seeks the author's CONFIRM-type binding and before Compute runs the bound C1 analysis.
 
 ## Required changes before acceptance
 
-1. Fix M1: tri-state release validation, preserve invalid-row STOPs, and require the current submission-assembly context for partial mode.
-2. Fix M2: validate the first kept incumbent against `r_c`.
-3. Fix M3: apply sweep-1 classification remapping and committed-ledger binding before ledger reads.
-4. Fix M4: validate per-campaign chain-receipt counts and statuses against current label-free sources.
-5. Add regression tests for each finding, rerun the focused suite, and provide the full `r1/tests` base-vs-tip comparison with zero new failures.
-6. Submit the corrected tip for a new independent tier-E review.
+1. Fix M1 with normalized, fail-closed release-row presence detection; add formatted-id and duplicate/malformed regression tests.
+2. Re-run the focused suite and provide the full `r1/tests` base-vs-tip comparison with zero new failures.
+3. Submit the next corrected tip for another independent tier-E delta review. M2–M4 require no further changes from this review.
 
 FINAL VERDICT: NOT ACCEPTED
