@@ -26,6 +26,11 @@ its capture and `SHA256SUMS-191`) on top of `origin/coord/compute`
 to `origin/coord/compute`. No code, note, pin, run directory, request or host
 state is changed.
 
+**Report-content commit.** `86e24c7fff9ae30e0b5d144afc1c045c7b4c561a` (this
+report, its capture and `SHA256SUMS-191`, as first committed); the branch tip
+after the tip-record line below is the pushed `compute-20261210-round191`
+head.
+
 ## Result (six lines)
 
 - **HPO-REF re-run is live and healthy.** Exactly one production session,
