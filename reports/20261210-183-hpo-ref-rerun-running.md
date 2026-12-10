@@ -39,8 +39,10 @@ No code, note, pin, run directory, request or host state is changed.
   `HPO-REF__RS__digits_mlp__s6201__r0`). The former `KeyError: 'openml_climate'`
   did **not** recur, so the `_sigma_table()` remedy passed its first production
   audit call. No `prod-20261210b.rc`, `outcome_table.json` or `stage.json` yet.
-- **No duplicate and no STOP.** The only `hpo_stage run` processes are the one
-  launcher and its 8 workers; the `cpus-0-23` lock is held by pid `449136`. The
+- **No duplicate and no STOP.** At capture time (campaign phase) the only
+  `hpo_stage run` processes were the one launcher and its 8 workers; now the launcher
+  (`449136`) runs one serial `hpo_audit_exec` child per campaign. The `cpus-0-23`
+  lock is held by pid `449136`. The
   attempt-1 scene `stage-20261210f/run` is untouched (`run` mtime 10:41, 0 audit
   directories, 252 summaries, 11,757-line `SHA256SUMS`), consistent with note R2.
 - **No other runnable Compute card.** D.3c remains blocked at all six prerequisites
