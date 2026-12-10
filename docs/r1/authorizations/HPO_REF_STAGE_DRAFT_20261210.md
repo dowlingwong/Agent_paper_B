@@ -7,6 +7,7 @@ by copying it to `docs/r1/authorizations/hpo_ref_<YYYYMMDD>.md`, setting `approv
 [R1-STAGE-APPROVAL](../PLAN.md#27-november-2026--stage-approvals-and-daily-reporting-author).
 
 ```text
+stage: hpo_ref
 approved: false
 label: EVIDENCE
 phase: hpo_ref_cpu
