@@ -1,0 +1,72 @@
+# Compute round 165 capture
+# Generated: 2026-12-10T00:39:18Z
+
+## Repository refs (origin, read after fetch)
+origin/main 21f7051a5ccafb319cbcd00c06c5be77aa7eacb7
+origin/coord/coordinator f14e7eb3555afad6e37546076d6f6795cc8b3d2c
+origin/coord/compute 37b0284848d19dd00727c0dd4e907d30cdbb8edc
+
+## tasks/compute tree and latest card
+040000 tree 6306fb735dc236af5d60701f51a0783275a03e7a	tasks/compute
+f14e7eb3555afad6e37546076d6f6795cc8b3d2c 2026-12-10 01:25:36 +0100 coord: Step5 record on main; Step5 and D.3b cards closed
+
+## Journal
+f8511b7ff7e2ee2be30636ade39374fe5f08d3f09b9be7f72f9c1e90be5a0811  /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/round.json
+round f7491575358a4570882231ac1a445ce5 phase work time 2026-12-10T00:36:48+00:00
+events 326 statuses {'submitted': 311, 'present': 9, 'absent': 6}
+last 2026-12-09T23:41:56+00:00 submitted deepthought tmux step5-score-20261210b
+
+## deepthought (read-only)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+Thu Dec 10 00:39:21 UTC 2026
+no server running on /tmp/tmux-12100/default
+CONDOR
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+LOAD
+ 01:39:21 up 112 days, 18:58,  1 user,  load average: 0.92, 0.86, 0.96
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         381           3          90         465
+
+## Ada (read-only; aggregate GPU memory only)
+ucrtasl
+Thu Dec 10 12:39:38 AM UTC 2026
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+GPU
+0, 3062 MiB, 49140 MiB, 0 %
+1, 26542 MiB, 49140 MiB, 61 %
+2, 32028 MiB, 49140 MiB, 73 %
+3, 3169 MiB, 49140 MiB, 95 %
+4, 26268 MiB, 49140 MiB, 64 %
+5, 3169 MiB, 49140 MiB, 96 %
+6, 5533 MiB, 49140 MiB, 99 %
+7, 3169 MiB, 49140 MiB, 97 %
+LOAD
+ 16:39:38 up 69 days,  3:03,  0 users,  load average: 19.38, 19.27, 19.54
+
+## TASL-2 (read-only)
+TASL-2
+2026年 12月 10日 星期四 00:40:11 UTC
+no server running on /tmp/tmux-1008/default
+GPU
+0, 353 MiB, 24564 MiB, 0 %
+LOAD
+ 16:40:11 up 24 days,  3:48,  1 user,  load average: 0.16, 0.18, 0.18
+
+## TASL-7 (read-only)
+TASL-7
+Thu Dec 10 12:39:30 AM UTC 2026
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+GPU
+0, 48 MiB, 24564 MiB, 0 %
+LOAD
+ 16:39:31 up 2 days, 15:55,  0 users,  load average: 0.00, 0.01, 0.00
+
+## Worktree state of this report branch
+## coord-compute-report-20261210-165...origin/coord/compute
+?? reports/20261210-165-capture.txt
