@@ -34,6 +34,20 @@ CHAIN_RECEIPT_KEYS = {"schema", "pass", "mode", "label_values_read", "evaluation
 CHAIN_CAMPAIGN_KEYS = {"campaign_id", "proposal_count", "kept_count", "status", "failures"}
 CHAIN_COUNT_KEYS = {"campaigns", "proposals", "kept_proposals", "kept_duplicates", "kept_noops", "other_decisions",
                     "campaigns_passed", "campaigns_failed", "failures"}
+UNIT_OMITTED_KEYS = {"unit", "status", "path", "reason"}
+UNIT_CONFIRM_KEYS = {"unit", "status", "path", "code_commit", "sha256", "review_path", "review_sha256", "binding"}
+UNIT_A13_KEYS = {"unit", "status", "path", "sha256", "binding"}
+CHAIN_NOT_REQUIRED_KEYS = {"status", "reason"}
+CHAIN_COMMITTED_KEYS = {"status", "pass", "path", "sha256", "unit5_sha256", "campaigns", "failed_campaigns",
+                        "sums_path", "sums_sha256", "report_path", "report_sha256", "binding_path",
+                        "binding_sha256", "chain_row_commit", "evidence_commits", "test_row_commit"}
+A4_NOT_REQUIRED_KEYS = {"status"}
+A4_OMISSION_KEYS = {"status", "path", "sha256", "publication"}
+A4_SUPPLEMENTARY_KEYS = {"status", "path", "sha256", "publication", "preselect"}
+A4_PUBLICATION_OMISSION_KEYS = {"status", "review_path"}
+A4_PUBLICATION_SUPPLEMENTARY_KEYS = {"status", "host_check_path", "review_path", "implementation_commit"}
+SUPERSESSION_NOT_REQUIRED_KEYS = {"status"}
+SUPERSESSION_BOUND_KEYS = {"status", "path", "sha256"}
 
 
 class PrerequisiteStop(RuntimeError):
@@ -512,13 +526,17 @@ def _proof_supersession(row: dict, proof: dict, plan: str, rows: list[tuple[str,
     except (af.A4FreezeError, UnicodeError, ValueError, KeyError, TypeError, r.ReleaseStop) as exc:
         raise PrerequisiteStop(f"STOP: the historical G.5 code-pin supersession is invalid: {exc}") from exc
     _proof_row_commit(plan, rows, r.G5_TAILS_AMENDMENT_ROW, authority_commit, root)
-    _proof_file_before_row(info["path"], authority_commit, root, "G.5 code-pin supersession")
+    supersession_file_commit = _proof_file_before_row(info["path"], authority_commit, root,
+                                                       "G.5 code-pin supersession")
     implementation = fields["implementation_commit"]
     review = fields["code_review_commit"]
     _proof_ancestor(implementation, supersession_row_commit, root, "supersession implementation/row")
-    for commit, label in ((implementation, "implementation"), (review, "review")):
-        _proof_ancestor(commit, authority_commit, root, f"supersession {label}/test row")
-        _proof_ancestor(commit, published_commit, root, f"supersession {label}/published-main")
+    try:
+        af.verify_code_review_commits(root, implementation, review, before_commit=authority_commit)
+    except af.A4FreezeError as exc:
+        raise PrerequisiteStop(f"STOP: the historical supersession review commit is invalid: {exc}") from exc
+    _proof_ancestor(implementation, published_commit, root, "supersession implementation/published-main")
+    _proof_ancestor(review, published_commit, root, "supersession review/published-main")
     for key, code_path in pin_paths.items():
         try:
             declared = r._committed_at(code_path, implementation, root)
@@ -527,7 +545,8 @@ def _proof_supersession(row: dict, proof: dict, plan: str, rows: list[tuple[str,
             raise PrerequisiteStop(f"STOP: the historical supersession lacks {code_path}") from exc
         if not re.fullmatch(HEX, fields[key]) or _sha(declared) != fields[key] or _sha(effective) != fields[key]:
             raise PrerequisiteStop(f"STOP: the historical supersession does not bind {code_path}")
-    return {**fields, "original_release_sha256": original_release}
+    return {**fields, "original_release_sha256": original_release,
+            "_file_commit": supersession_file_commit, "_row_commit": supersession_row_commit}
 
 
 def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
@@ -579,15 +598,47 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
             r._sha_at(r.RELEASE_PATH, row["release_commit"], root) != \
             r._sha_at(r.RELEASE_PATH, authority_commit, root):
         raise PrerequisiteStop("STOP: the sealed prerequisite proof binds different gate/builder/release code")
+    from r1.c3 import a4_freeze as af
+    effective_pins = set(r.G5_TAILS_CODE_PINS.values()) | {
+        af.A4_CONTRACT_PATH, af.A4_FREEZE_PATH, af.RELEASE_PREREQUISITES_PATH,
+    }
+    for path in sorted(effective_pins):
+        try:
+            if r._sha_at(path, release_commit, root) != r._sha_at(path, authority_commit, root):
+                raise PrerequisiteStop(f"STOP: effective code pin {path} changed after the test row")
+        except r.ReleaseStop as exc:
+            raise PrerequisiteStop(f"STOP: effective code pin {path} is unavailable at the execution head") from exc
     a4 = proof.get("a4")
     if not isinstance(a4, dict) or a4.get("status") not in {"not_required", "supplementary", "omission"}:
         raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed A4 status")
+    row_has_a4 = "a4_disposition_path" in row
+    a4_keys = {"not_required": A4_NOT_REQUIRED_KEYS, "omission": A4_OMISSION_KEYS,
+               "supplementary": A4_SUPPLEMENTARY_KEYS}[a4["status"]]
+    if set(a4) != a4_keys:
+        raise PrerequisiteStop("STOP: the sealed A4 proof has extra or missing fields")
+    if a4["status"] != "not_required":
+        publication = a4.get("publication")
+        publication_keys = A4_PUBLICATION_SUPPLEMENTARY_KEYS if a4["status"] == "supplementary" else \
+            A4_PUBLICATION_OMISSION_KEYS
+        if not isinstance(publication, dict) or set(publication) != publication_keys or \
+                publication.get("status") != "confirmed":
+            raise PrerequisiteStop("STOP: the sealed A4 publication proof has extra or missing fields")
     supersession = proof.get("g5_code_pin_supersession")
     if not isinstance(supersession, dict) or supersession.get("status") not in {"not_required", "bound"}:
         raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed supersession status")
-    row_has_a4 = "a4_disposition_path" in row
+    if set(supersession) != (SUPERSESSION_BOUND_KEYS if supersession["status"] == "bound" else
+                             SUPERSESSION_NOT_REQUIRED_KEYS):
+        raise PrerequisiteStop("STOP: the sealed supersession proof has extra or missing fields")
+    staged_at_authority = bool(af._row_candidates(historical_plan, af.STAGED_ROW))
+    if staged_at_authority != row_has_a4:
+        raise PrerequisiteStop("STOP: the sealed test row disagrees with the historical A4 staged-freeze state")
     supersession_info = None
     if row_has_a4:
+        try:
+            r._a4_cross_tier(historical_plan, tier,
+                             re.fullmatch(r.row_pattern(tier, "test"), historical_rows[0]))
+        except r.ReleaseStop as exc:
+            raise PrerequisiteStop(f"STOP: the historical cross-tier A4 disposition is invalid: {exc}") from exc
         if a4["status"] not in {"supplementary", "omission"} or a4.get("path") != row.get("a4_disposition_path") or \
                 a4.get("sha256") != row.get("a4_disposition_sha256"):
             raise PrerequisiteStop("STOP: the sealed A4 proof disagrees with the test-release row")
@@ -612,6 +663,16 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
         if not isinstance(status, dict) or status.get("unit") != unit or status.get("path") != UNIT_PATHS[unit] or \
                 status.get("status") not in {"bound", "omitted"}:
             raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has malformed unit {unit}")
+        if status["status"] == "omitted":
+            unit_keys = UNIT_OMITTED_KEYS
+        elif status.get("binding") == "CONFIRM":
+            unit_keys = UNIT_CONFIRM_KEYS
+        elif status.get("binding") == "A§13":
+            unit_keys = UNIT_A13_KEYS
+        else:
+            raise PrerequisiteStop(f"STOP: the sealed unit {unit} proof has an unknown binding")
+        if set(status) != unit_keys:
+            raise PrerequisiteStop(f"STOP: the sealed unit {unit} proof has extra or missing fields")
         unit_rows = [d for key, d in historical_author_rows if key == UNIT_ROWS[unit]]
         field = {3: "descriptive_rows_sha256", 4: "dispersion_estimate_sha256", 5: "c1_rates_sha256"}[unit]
         if status["status"] == "bound":
@@ -645,6 +706,7 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
             elif status.get("binding") == "A§13":
                 if unit_rows or postfreeze_block.get(field) != status.get("sha256"):
                     raise PrerequisiteStop(f"STOP: the sealed unit {unit} proof differs from its A§13 binding")
+                _proof_file_before_row(status["path"], authority_commit, root, f"unit {unit} A§13 code")
             else:
                 raise PrerequisiteStop(f"STOP: the sealed unit {unit} proof has an unknown binding")
         else:
@@ -653,6 +715,8 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
     chain = proof.get("unit5_chain_check")
     if not isinstance(chain, dict) or chain.get("status") not in {"not_required", "committed"}:
         raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed unit-5 chain status")
+    if set(chain) != (CHAIN_COMMITTED_KEYS if chain["status"] == "committed" else CHAIN_NOT_REQUIRED_KEYS):
+        raise PrerequisiteStop("STOP: the sealed unit-5 chain proof has extra or missing fields")
     if (units[5]["status"] == "bound") != (chain["status"] == "committed"):
         raise PrerequisiteStop("STOP: the sealed unit-5 chain status disagrees with the unit-5 binding")
     if chain["status"] == "committed":
@@ -712,6 +776,15 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
         evidence = chain.get("evidence_commits")
         if not isinstance(evidence, dict) or evidence != expected_evidence:
             raise PrerequisiteStop("STOP: the sealed unit-5 evidence commit map differs from historical file order")
+        if supersession_info is not None and \
+                receipt["code_bindings"]["release"] == supersession_info["original_release_sha256"] and \
+                receipt["code_bindings"]["release"] != _chain_code_at(release_commit, root)["release"]:
+            for commit in expected_evidence.values():
+                _proof_ancestor(commit, supersession_info["_file_commit"], root,
+                                "legacy chain evidence/supersession", strict=True)
+            receipt_commit = expected_evidence[chain["path"]]
+            if r._sha_at(r.RELEASE_PATH, receipt_commit, root) != supersession_info["original_release_sha256"]:
+                raise PrerequisiteStop("STOP: the legacy unit-5 chain receipt was not produced on the original release pin")
     if row_has_a4:
         from r1.c3 import a4_freeze as af
         primary_pin = {"path": af.PRIMARY_RECORD_PATH, "sha256": af.PRIMARY_RECORD_SHA256}
@@ -872,6 +945,11 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
         raise PrerequisiteStop("STOP: release prerequisites need the matching test-release row")
     r = _release()
     root = Path(root or r.REPO)
+    from r1.c3 import a4_freeze
+    try:
+        a4_freeze.release_pin_allowed(root)
+    except a4_freeze.A4FreezeError as exc:
+        raise PrerequisiteStop(f"STOP: the current release.py pin is not allowed: {exc}") from exc
     from r1.c3 import analysis_guard
     analysis_guard.require_d8_confirmation()
     gate_sha = _sha(r._committed(r.GATE_PATH, root))

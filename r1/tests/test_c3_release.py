@@ -344,6 +344,8 @@ def test_a_later_reviewed_edit_of_release_py_keeps_earlier_receipts_but_not_new_
     _release("traindev", data)
     paper.plan(T0_ROWS(paper))
     _release("test", data)
+    original_code = paper.code
+    original_amendment_sha = _sha((paper.root / R.G5_TAILS_AMENDMENT_PATH).read_bytes())
     paper.write(R.RELEASE_PATH, (paper.root / R.RELEASE_PATH).read_text() + "# later reviewed edit\n")
     paper.code = paper.commit("release edited")
     paper.publish()
@@ -351,13 +353,20 @@ def test_a_later_reviewed_edit_of_release_py_keeps_earlier_receipts_but_not_new_
         R.open_partition(data[2] / "sweep2" / "traindev", expect_source="sweep2", expect_stage="traindev")
     assert R.test_released("T0") is False
 
+    review_path = "docs/r1/reviews/G5_RELEASE_EDIT_REVIEW_SYNTHETIC.md"
+    review_binding = {"schema": AF.C.REVIEW_SCHEMA, "verdict": "ACCEPTED", "code_commit": paper.code}
+    paper.write(review_path, "# Synthetic release edit review\n\n```json\n" +
+                json.dumps(review_binding, indent=1, sort_keys=True) +
+                "\n```\n\nFINAL VERDICT: ACCEPTED @ synthetic\n")
+    review_commit = paper.commit("synthetic release edit review")
+    paper.publish()
     pin_paths = dict(R.G5_TAILS_CODE_PINS)
     pin_paths.update(a4_contract_sha256=AF.A4_CONTRACT_PATH,
                      a4_supplementary_sha256=AF.A4_FREEZE_PATH,
                      release_prerequisites_sha256=AF.RELEASE_PREREQUISITES_PATH)
     fields = {"frozen": "true", "base_preregistration_sha256": paper.prereg_sha,
               "original_amendment_sha256": _sha((paper.root / R.G5_TAILS_AMENDMENT_PATH).read_bytes()),
-              "implementation_commit": paper.code, "code_review_commit": paper.code,
+              "implementation_commit": paper.code, "code_review_commit": review_commit,
               **{key: _sha((paper.root / path).read_bytes()) for key, path in pin_paths.items()},
               "signed_by": "synthetic author", "frozen_utc": "2026-12-10T00:00:30Z"}
     path = "docs/r1/authorizations/G5_SUPERSESSION_SYNTHETIC.md"
@@ -366,14 +375,17 @@ def test_a_later_reviewed_edit_of_release_py_keeps_earlier_receipts_but_not_new_
     digest = _sha((paper.root / path).read_bytes())
     paper.commit("synthetic signed release.py supersession")
     plan_path = paper.root / "docs/r1/PLAN.md"
+    tail_row = (f"Use the reviewed G.5 tail-law amendment `{R.G5_TAILS_AMENDMENT_PATH}` "
+                f"sha256 `{original_amendment_sha}` with implementation commit `{original_code}`.")
     paper.write("docs/r1/PLAN.md", plan_path.read_text() +
+                f"| {R.G5_TAILS_AMENDMENT_ROW} | {tail_row} |\n"
                 f"| {AF.SUPERSESSION_ROW} | {AF.supersession_row_text(path, digest, paper.code)} |\n")
     paper.commit("synthetic supersession authority row")
     paper.publish()
     R.open_partition(data[2] / "sweep2" / "traindev", expect_source="sweep2", expect_stage="traindev")
     R.open_partition(data[2] / "sweep2" / "test", expect_source="sweep2", expect_stage="test")
     assert R.test_released("T0") is True
-    with pytest.raises(R.ReleaseStop, match="running r1/c3/release.py"):
+    with pytest.raises(R.ReleaseStop, match="running r1/c3/release.py|does not cite the effective G.5 tail-law amendment"):
         R.release_row("T0", "test", writing=True)
 
 

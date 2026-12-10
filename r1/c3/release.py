@@ -596,7 +596,7 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None,
     # Readers bind every authority/code file to the receipt's published release commit.  A later reviewed edit may
     # govern new releases but cannot void an earlier receipt or re-lock its evaluation values.
     historical = not writing
-    if historical:
+    if historical and expected is not None:
         from r1.c3 import a4_freeze
         try:
             a4_freeze.release_pin_allowed(root)
