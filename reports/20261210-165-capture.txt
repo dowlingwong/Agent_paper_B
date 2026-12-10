@@ -24,7 +24,7 @@ deepthought
 Thu Dec 10 00:39:21 UTC 2026
 no server running on /tmp/tmux-12100/default
 CONDOR
-Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
 Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
 
 LOAD
