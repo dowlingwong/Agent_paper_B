@@ -15,6 +15,8 @@ author's worktree was not used as evidence: every check below was run independen
 `docs/r1/authorizations/hpo_ref_20261210.md`, so the authorities used below are unchanged).
 **Date.** 2026-12-10 (UTC). **Scope.** `git diff --name-status 346562a..HEAD` adds exactly
 the record and its five captures; the reviewed tree was clean apart from this new file.
+**Recheck tip (2026-12-10).** `c52e5c609f20ec61d981054cbc6907613200a28a`; see
+"Recheck after M1–M4" below.
 
 ## Checks performed
 
@@ -130,4 +132,32 @@ F6 and F8 are fixed; F3 is only partially fixed (M2/M3); F4 is qualified (M4); F
 rewrite is present but not executable as written (M1). No blocking defect was found; the
 remaining issues are provenance/documentation/wording minors.
 
-FINAL VERDICT: ACCEPTED WITH MINORS @ b298f7ea8faec50893fe335e5ce4c38cd48beabb
+Prior verdict at b298f7e: ACCEPTED WITH MINORS (superseded by the recheck below).
+
+## Recheck after M1–M4
+
+**Recheck tip.** `c52e5c609f20ec61d981054cbc6907613200a28a` on
+`compute-20261210-a4-host-check`, one commit after
+`b298f7ea8faec50893fe335e5ce4c38cd48beabb`; base unchanged
+`346562a0ab2d632ec1134f906b848732b2ada9e6`. **Date.** 2026-12-10 (UTC). I used a
+separate read-only worktree at `c52e5c609`; no SSH, no host access, no jobs. Only
+`RECORD.md` and `captures/COMMANDS.txt` changed between the two tips
+(`git diff --name-status b298f7e..c52e5c609`); the other four captures are byte-unchanged.
+
+| Check | Evidence | Result |
+|---|---|---|
+| Diff scope and new COMMANDS hash | `git diff --stat b298f7e..c52e5c609` = `RECORD.md` 26 lines changed, `COMMANDS.txt` 35 lines; no other file. Recomputed `shasum -a 256 captures/COMMANDS.txt` = `87765488cef95fc3c832968689bf0751fccde7fd7af6165be45ae4d8d2bf7d49`, exactly `RECORD.md:131`; the other four capture hashes are unchanged and still match `RECORD.md:132-135`. | PASS |
+| M1 — receipt section executable | `bash -n` passes for both the pins block (`COMMANDS.txt:16-48`) and the receipt block (`:56-78`). The receipt Python is now a real heredoc (`:67-76`), with no `\"` escapes; run against a mock receipt tree it printed `{"inputs": …, "outputs": …, "schema": …}` exactly in the sorted form used by `receipts.txt`. The committed `receipts.txt` hash is unchanged (`f4dfee29…`). The pins block now carries its own headings, `stat`/`sha256sum` commands and the note that re-running changes timestamps (`:6-9`); the record calls it a transcript, not "exact command lines" (`RECORD.md:125`). | PASS |
+| M2 — A4 draft provenance | No `_20261208.md` citation remains in the directory. `RECORD.md:28-35` cites the published `origin/main` fields `gemma4_31b.quant_source.sha256` (`registry.yaml:178`), `gemma4_31b.chat_template_source.sha256` (`registry.yaml:146-147`) and `D3_PREDECLARATION_DRAFT_20261129_R7.md:101`; it cites the `_20261210.md` A4 draft on `origin/writer-20261210-04-a4-draft-recheck`, whose `## Draft launch bindings` (`:49-51`) restates the same GGUF/server pins. | PASS |
+| M3 — registry path | `RECORD.md:28-35` names `quant_source.sha256` for the GGUF hash and explicitly says the registry's `gemma4_31b.runtime.model_path` (`registry.yaml:186`, `/home/dowling/exam-x/...`) is the Track X host path, not the captured Ada path (`RECORD.md:48`). | PASS |
+| M4 — negative host claims | The old "needs no card / uses no GPU" assertion is gone. `RECORD.md:13-17` says the command set acquires no lease, submits no job, signals no process and writes nothing on the host, and that no command starts a server, takes a card or runs GPU work; no lease or GPU state is claimed. This is supported by `COMMANDS.txt`. | PASS |
+| Nits 1–3 | `RECORD.md:111-113` now says the env-lock script reads tables and the frozen A3 booster/calibration/predictions and records no labels read; `:15` says "writes nothing on the host"; `:125` calls `COMMANDS.txt` a "read-only command transcript". | PASS |
+| No new issue | The PASS values, the other four captures, `gguf_meta.py`, the label/test/evaluation wording and the no-run-authorization statement are unchanged from the previously reviewed tip. The only new text is the provenance/host-claim wording and the COMMANDS transcript; no new path, data claim or authorization claim was introduced. | PASS |
+
+The M1–M4 findings and the three nits are closed. The receipt section is executable and
+its output form matches the committed capture; the pins section is now honestly described
+as a transcript with a timestamp caveat; the citations point at published `origin/main`
+fields and the actual `_20261210` draft; and the host-state paragraph no longer asserts
+unobserved card/GPU state. No remaining blocker was found.
+
+FINAL VERDICT: ACCEPTED @ c52e5c609f20ec61d981054cbc6907613200a28a
