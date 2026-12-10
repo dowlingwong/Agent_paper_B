@@ -54,6 +54,17 @@ PLAN_SCHEMA = "r1_d3_hpo_stage_plan/v1"
 PREFLIGHT_SCHEMA = "r1_d3_hpo_stage_preflight/v1"
 STAGE_SCHEMA = "r1_d3_hpo_stage/v1"
 SMOKE_SCHEMA = "r1_d3_hpo_smoke/v1"
+COMPLETION_SCHEMA = "r1_d3_hpo_stage_completion/v1"
+# Remedy B: complete only the audits a sealed stage did not reach.  The campaign scene and every
+# completed audit stay byte-identical; the completion writes new files only.
+COMPLETION_NODE = "tabular_mlp"
+COMPLETION_CACHE_NAME = "audit-cache-completion.jsonl"
+COMPLETION_SCRATCH_NAME = "scratch-completion"
+COMPLETION_COTENANCY_NAME = "completion-cotenancy.log"
+COMPLETION_RECEIPT_NAME = "completion.json"
+COMPLETION_MANIFEST_NAME = "SHA256SUMS.completion"
+COMPLETION_STOP_NAME = "COMPLETION-STOP.json"
+PRESERVED_EMPTY_AUDIT_DIR = "preserved-empty-audit-dirs"
 MAX_WORKERS = 8
 MIN_FREE_CPUS = 10
 # The operator protocol (§7.2): a declared 24-CPU block, locked on deepthought.  0-23 leaves 24-39
@@ -124,9 +135,9 @@ def write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def write_sha256sums(root: Path) -> Path:
+def write_sha256sums(root: Path, *, name: str = "SHA256SUMS") -> Path:
     root = Path(root)
-    manifest = root / "SHA256SUMS"
+    manifest = root / name
     entries = {}
     for path in sorted(root.rglob("*")):
         analysis_guard.refuse_sealed(path)
@@ -134,7 +145,7 @@ def write_sha256sums(root: Path) -> Path:
             raise StageStop(f"{path}: a sealed stage cannot contain a symlink")
         if path.is_file() and path != manifest:
             entries[path.relative_to(root).as_posix()] = sha256_file(path)
-    manifest.write_text("".join(f"{sha}  {name}\n" for name, sha in sorted(entries.items())), encoding="utf-8")
+    manifest.write_text("".join(f"{sha}  {entry}\n" for entry, sha in sorted(entries.items())), encoding="utf-8")
     return manifest
 
 
@@ -431,12 +442,16 @@ def _cotenancy_snapshot() -> dict[str, Any]:
             "captured_utc": utc_now()}
 
 
-def _append_cotenancy(out: Path, phase: str, campaign_id: str, workers: int) -> None:
+def _append_cotenancy_at(path: Path, phase: str, campaign_id: str, workers: int) -> None:
     record = {"captured_utc": utc_now(), "phase": phase, "campaign_id": campaign_id,
               "host": socket.gethostname(), "our_workers": workers,
               "cpu_block": CPU_BLOCK_LABEL, **_cotenancy_snapshot()}
-    with (out / "cotenancy.log").open("a", encoding="utf-8") as handle:
+    with Path(path).open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, sort_keys=True) + "\n")
+
+
+def _append_cotenancy(out: Path, phase: str, campaign_id: str, workers: int) -> None:
+    _append_cotenancy_at(Path(out) / "cotenancy.log", phase, campaign_id, workers)
 
 
 def _apply_cpu_block() -> None:
@@ -878,17 +893,25 @@ def _verify_signed(plan: Mapping[str, Any], preflight_receipt: Mapping[str, Any]
     return fields
 
 def _subprocess_audit(plan: Mapping[str, Any], out: Path, campaign: Mapping[str, Any],
-                      campaign_dir: Path, sigma: float) -> dict[str, Any]:
-    """Run one campaign's G6 audit under the frozen section 7.2 e1 interpreter (a separate process)."""
+                      campaign_dir: Path, sigma: float, *,
+                      cache_path: Path | str | None = None,
+                      scratch_root: Path | str | None = None) -> dict[str, Any]:
+    """Run one campaign's G6 audit under the frozen section 7.2 e1 interpreter (a separate process).
+
+    ``cache_path`` and ``scratch_root`` let the remedy-B completion use fresh paths so the sealed
+    attempt's cache, scratch tree and manifest stay byte-identical.
+    """
     audit = plan["audit_worker"]
     campaign_id = str(campaign["campaign_id"])
+    cache = Path(cache_path) if cache_path is not None else out / "audit-cache.jsonl"
+    scratch = (Path(scratch_root) if scratch_root is not None else out / "scratch") / campaign_id
     cmd = [
         str(audit["worker_python"]), "-m", "r1.c3.d3.hpo_audit_exec",
         "--campaign-dir", str(campaign_dir),
         "--out", str(out / "audits" / campaign_id),
         "--sigma", repr(float(sigma)),
-        "--scratch", str(out / "scratch" / campaign_id),
-        "--cache", str(out / "audit-cache.jsonl"),
+        "--scratch", str(scratch),
+        "--cache", str(cache),
         "--expected-worker", json.dumps(audit, sort_keys=True),
     ]
     if str(campaign["node"]).startswith("openml_"):
@@ -900,10 +923,25 @@ def _subprocess_audit(plan: Mapping[str, Any], out: Path, campaign: Mapping[str,
     repo_root = str(Path(__file__).resolve().parents[3])
     env["PYTHONPATH"] = repo_root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     env["AR_HARNESS_ROOT"] = str(plan["harness_root"])
+    started = time.perf_counter()
     proc = subprocess.run(cmd, cwd=repo_root, env=env, capture_output=True, text=True)
+    elapsed = time.perf_counter() - started
     if proc.returncode != 0:
-        raise StageStop(f"{campaign_id}: the section 7.2 audit subprocess failed rc={proc.returncode}: "
-                        f"{proc.stderr[-800:]}")
+        audit_dir = out / "audits" / campaign_id
+        audit_dir.mkdir(parents=True, exist_ok=True)
+        failure = {
+            "schema": "r1_d3_hpo_audit_subprocess_failure/v1",
+            "campaign_id": campaign_id, "returncode": int(proc.returncode),
+            "elapsed_seconds": round(elapsed, 6),
+            "cache": str(cache), "scratch": str(scratch),
+            "campaign_dir": str(campaign_dir), "command": cmd,
+            "stdout_tail": proc.stdout[-4000:], "stderr_tail": proc.stderr[-8000:],
+            "captured_utc": utc_now(),
+        }
+        write_json(audit_dir / "probe_failure.json", failure)
+        raise StageStop(f"{campaign_id}: the section 7.2 audit subprocess failed rc={proc.returncode} "
+                        f"after {elapsed:.3f}s; the cause is preserved in "
+                        f"{audit_dir / 'probe_failure.json'}: {proc.stderr[-800:]}")
     return json.loads((out / "audits" / campaign_id / "outcome_row.json").read_text(encoding="utf-8"))
 
 
@@ -1040,6 +1078,406 @@ def _run_stage_locked(stage_dir: Path, plan: Mapping[str, Any], receipt: Mapping
         write_json(out / "STOP.json", stop)
         try:
             write_sha256sums(out)
+        except Exception:  # noqa: BLE001 - preserve the scene even if the seal is incomplete
+            pass
+        raise
+
+# ---------------------------------------------------------------------------
+# remedy B: audit-completion of a sealed stage
+# ---------------------------------------------------------------------------
+
+def _manifest_entries(manifest: Path) -> dict[str, str]:
+    entries: dict[str, str] = {}
+    for line in Path(manifest).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("  ", 1)
+        _require(len(parts) == 2 and re.fullmatch(r"[a-f0-9]{64}", parts[0]),
+                 f"{manifest}: malformed manifest line {line!r}")
+        name, digest = parts[1], parts[0]
+        _require(name and name not in entries, f"{manifest}: duplicate manifest entry {name!r}")
+        entries[name] = digest
+    return entries
+
+
+def _verify_manifest(root: Path | str, manifest: Path | str, *, allow_extra: bool) -> dict[str, Any]:
+    """Verify a sha256sum manifest without touching the tree; return counts and the exact failures."""
+    root, manifest = Path(root), Path(manifest)
+    entries = _manifest_entries(manifest)
+    missing: list[str] = []
+    changed: list[str] = []
+    for name, digest in entries.items():
+        path = root / name
+        if not path.is_file() or path.is_symlink():
+            missing.append(name)
+        elif sha256_file(path) != digest:
+            changed.append(name)
+    extra: list[str] = []
+    if not allow_extra:
+        listed = set(entries)
+        for path in root.rglob("*"):
+            if path.is_file() and path != manifest:
+                name = path.relative_to(root).as_posix()
+                if name not in listed:
+                    extra.append(name)
+    _require(not missing, f"{manifest}: {len(missing)} sealed file(s) are missing, first {missing[:5]}")
+    _require(not changed, f"{manifest}: {len(changed)} sealed file(s) changed, first {changed[:5]}")
+    _require(not extra, f"{manifest}: {len(extra)} unexpected file(s) in the sealed tree, first {extra[:5]}")
+    return {"manifest": str(manifest), "entries": len(entries), "missing": missing,
+            "changed": changed, "extra": extra}
+
+
+def _audit_dir_files(path: Path) -> list[Path]:
+    if not path.is_dir():
+        return []
+    return [item for item in path.rglob("*") if item.is_file()]
+
+
+def _completion_scene(stage_dir: Path | str, plan: Mapping[str, Any], *,
+                      verify_manifest: bool = True,
+                      allow_extra: bool = False) -> dict[str, Any]:
+    """Check the sealed attempt-2 scene and return the exact 36-audit completion set.
+
+    The campaign scene and the 216 completed audits must be byte-identical to the sealed manifest;
+    the only admissible missing audits are the whole ``tabular_mlp`` node.  Any other missing audit,
+    any existing file in a missing audit directory, or any completed audit byte difference is a STOP.
+    """
+    stage_dir = Path(stage_dir)
+    run = stage_dir / "run"
+    _require(stage_dir.is_dir() and run.is_dir(), f"the sealed stage is missing: {stage_dir}")
+    declared_plan_sha = plan.get("plan_sha256")
+    plan_body = dict(plan)
+    plan_body.pop("plan_sha256", None)
+    _require(declared_plan_sha == sha256_json(plan_body),
+             "the sealed plan's plan_sha256 does not hash the sealed plan")
+    for name in ("plan.json", "preflight.json"):
+        _require((stage_dir / name).is_file(), f"the sealed stage lacks {name}")
+    _require((run / "STOP.json").is_file(), "the completion target has no sealed STOP.json")
+    stop = json.loads((run / "STOP.json").read_text(encoding="utf-8"))
+    _require(stop.get("status") == "STOP", "the completion target is not a STOP scene")
+    for name in ("outcome_table.json", "stage.json", COMPLETION_RECEIPT_NAME, COMPLETION_STOP_NAME):
+        _require(not (run / name).exists(), f"the completion target already carries {name}")
+    manifest = run / "SHA256SUMS"
+    _require(manifest.is_file(), "the sealed scene has no SHA256SUMS")
+    manifest_info = (_verify_manifest(run, manifest, allow_extra=allow_extra)
+                     if verify_manifest else {"manifest": str(manifest), "entries": None,
+                                              "missing": [], "changed": [], "extra": []})
+    campaigns_path = run / "campaigns.json"
+    _require(campaigns_path.is_file(), "the sealed scene has no campaigns.json")
+    campaigns = json.loads(campaigns_path.read_text(encoding="utf-8"))
+    _require(isinstance(campaigns, list), "campaigns.json is not a list")
+    grid = list(plan["grid"])
+    _require(len(grid) == 252, f"the plan grid is {len(grid)}, not 252")
+    _require(len(campaigns) == 252, f"campaigns.json has {len(campaigns)} records, not 252")
+    by_id = {str(record["campaign_id"]): record for record in campaigns}
+    _require(len(by_id) == 252 and set(by_id) == {str(c["campaign_id"]) for c in grid},
+             "campaigns.json and the plan grid name different campaigns")
+    audits_root = run / "audits"
+    _require(audits_root.is_dir(), "the sealed scene has no audits directory")
+    audit_dirs = {path.name for path in audits_root.iterdir() if path.is_dir()}
+    _require(audit_dirs <= {str(c["campaign_id"]) for c in grid},
+             "the audits directory holds a directory outside the plan grid")
+    completed: list[str] = []
+    missing: list[str] = []
+    empty_dirs: list[str] = []
+    for campaign in grid:
+        cid = str(campaign["campaign_id"])
+        record = by_id[cid]
+        campaign_path = Path(record["path"])
+        _require(campaign_path.is_dir(), f"{cid}: the sealed campaign directory is missing")
+        _require((campaign_path / "charged_runs.json").is_file(),
+                 f"{cid}: the sealed campaign has no charged_runs.json")
+        audit_dir = audits_root / cid
+        if campaign["node"] == COMPLETION_NODE:
+            files = _audit_dir_files(audit_dir)
+            _require(not files, f"{cid}: the missing audit directory already holds {len(files)} file(s)")
+            if audit_dir.is_dir():
+                empty_dirs.append(cid)
+            missing.append(cid)
+        else:
+            _require(audit_dir.is_dir(), f"{cid}: a completed audit directory is missing")
+            for name in ("outcome_row.json", "g7_audit.json", "SHA256SUMS"):
+                _require((audit_dir / name).is_file(), f"{cid}: the completed audit lacks {name}")
+            completed.append(cid)
+    _require(len(completed) == 216, f"{len(completed)} completed audits, not the sealed 216")
+    _require(len(missing) == 36, f"{len(missing)} missing audits, not the expected 36")
+    _require(all(str(c["node"]) == COMPLETION_NODE for c in grid
+                 if str(c["campaign_id"]) in set(missing)),
+             "a missing audit is outside tabular_mlp")
+    return {
+        "stage_dir": str(stage_dir),
+        "sealed_plan_sha256": sha256_file(stage_dir / "plan.json"),
+        "sealed_preflight_sha256": sha256_file(stage_dir / "preflight.json"),
+        "sealed_manifest_sha256": sha256_file(manifest),
+        "sealed_stop_sha256": sha256_file(run / "STOP.json"),
+        "campaigns_json_sha256": sha256_file(campaigns_path),
+        "manifest_entries": manifest_info["entries"],
+        "campaigns": len(campaigns),
+        "completed_audits": len(completed),
+        "missing_audits": len(missing),
+        "missing_campaign_ids": missing,
+        "empty_audit_dirs": empty_dirs,
+    }
+
+
+def check_completion(stage_dir: Path | str) -> dict[str, Any]:
+    """Read-only check of a sealed stage's completion set; writes nothing."""
+    stage_dir = Path(stage_dir)
+    plan = json.loads((stage_dir / "plan.json").read_text(encoding="utf-8"))
+    preflight = json.loads((stage_dir / "preflight.json").read_text(encoding="utf-8"))
+    _require(preflight.get("verdict") == "PASS", "the sealed preflight did not PASS")
+    _require(preflight.get("plan_sha256") == plan.get("plan_sha256"),
+             "the sealed preflight plan hash differs")
+    scene = _completion_scene(stage_dir, plan)
+    return {"check": "audit-completion", "stage_dir": str(stage_dir),
+            "plan_sha256": plan.get("plan_sha256"), "scene": scene}
+
+
+def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any],
+                            stage_dir: Path, note_path: Path | str | None) -> tuple[dict[str, str], str]:
+    """The remedy-B note binds the sealed plan/preflight and the new completion launcher.
+
+    The completion does not re-run the campaign stage, so it uses the sealed stage's plan and
+    preflight as data.  Its note must therefore bind those two hashes unchanged and add the new
+    code commit and launcher hash plus the completion scope.
+    """
+    note_path = _resolve_note(plan, note_path)
+    fields, note_sha, _ = read_note(note_path)
+    note_approval(fields, require_signed=True)
+    for key in ("completion_of", "completion_seal_sha256", "completion_stop_sha256",
+                "completion_nodes", "completion_audits"):
+        _require(key in fields, f"the completion note lacks {key}")
+    _require(fields["plan_sha256"] == plan["plan_sha256"], "the note's plan_sha256 differs from the sealed plan")
+    _require(preflight.get("verdict") == "PASS", "the sealed preflight did not PASS")
+    _require(preflight.get("inert") is True and preflight.get("worker_runs") == 0,
+             "the sealed preflight is not inert")
+    _require(preflight.get("manager_calls") == 0, "the sealed preflight made a manager call")
+    _require(preflight.get("plan_sha256") == plan["plan_sha256"], "the sealed preflight plan hash differs")
+    _require(plan.get("audit_worker") == preflight.get("audit_worker"),
+             "the sealed plan's audit worker differs from the receipt")
+    receipt_sha = sha256_file(stage_dir / "preflight.json")
+    _require(fields["preflight_receipt_sha256"] == receipt_sha,
+             "the note's preflight_receipt_sha256 differs from the sealed receipt")
+    _require(fields["preflight_receipt"] == str(stage_dir / "preflight.json"),
+             "the note's preflight_receipt path differs from the sealed stage directory")
+    _require(Path(fields["completion_of"]).resolve() == stage_dir.resolve(),
+             "the note's completion_of differs from --stage-dir")
+    _require(fields["completion_seal_sha256"] == sha256_file(stage_dir / "run" / "SHA256SUMS"),
+             "the note's completion_seal_sha256 differs from the sealed manifest")
+    _require(fields["completion_stop_sha256"] == sha256_file(stage_dir / "run" / "STOP.json"),
+             "the note's completion_stop_sha256 differs from the sealed STOP")
+    _note_int(fields, "completion_audits", 36)
+    _require(fields["completion_nodes"] == COMPLETION_NODE,
+             f"the note's completion node is not {COMPLETION_NODE}")
+    _require(fields["analysis_sha256"] == plan["analysis_sha256"],
+             "the note's analysis_sha256 differs from the sealed plan")
+    _require(fields["predeclaration_sha256"] == plan["predeclaration_sha256"],
+             "the note's predeclaration_sha256 differs from the sealed plan")
+    _require(fields["data_cache_tree_sha256"] == plan["data_cache"]["tree_sha256"],
+             "the note's data_cache_tree_sha256 differs from the sealed plan")
+    _require(fields["data_cache_manifest_sha256"] == plan["data_cache"]["manifest_sha256"],
+             "the note's data_cache_manifest_sha256 differs from the sealed plan")
+    _require(fields["smac_pins_sha256"] == plan["smac"]["pins_sha256"],
+             "the note's smac_pins_sha256 differs from the sealed plan")
+    _require(fields["audit_python"] == plan["audit_python"],
+             "the note's audit_python differs from the sealed plan")
+    _require(fields["worker_python"] == plan["worker_python"],
+             "the note's worker_python differs from the sealed plan")
+    _require(fields["harness_commit"] == plan["harness_commit"],
+             "the note's harness_commit differs from the sealed plan")
+    _require(fields["launcher_sha256"] == sha256_file(Path(__file__)),
+             "the note's launcher_sha256 differs from this completion launcher")
+    _require(fields["launcher_sha256"] != plan["launcher_sha256"],
+             "the completion note did not bind a new launcher")
+    state = _repo_state(Path(__file__).resolve().parents[3])
+    _require(not state["code_dirty"], "the completion checkout has uncommitted or untracked R1 code")
+    _require(fields["paper_commit"] == state["code_commit"],
+             f"the note's paper_commit differs from the completion checkout {state['code_commit']}")
+    observed_audit = _probe_audit_python(plan["audit_python"])
+    _require(_same_worker(plan["audit_worker"], observed_audit),
+             "the audit interpreter or packages changed since the sealed preflight")
+    observed_worker = _probe_campaign_worker(Path(plan["worker_python"]))
+    _require(_same_worker(preflight.get("worker") or {}, observed_worker),
+             "the campaign worker interpreter or packages changed since the sealed preflight")
+    _host_state(int(plan["workers"]))
+    return fields, note_sha
+
+
+def _read_outcome_row(run: Path, campaign_id: str) -> dict[str, Any]:
+    path = run / "audits" / campaign_id / "outcome_row.json"
+    _require(path.is_file(), f"{campaign_id}: the audit did not write outcome_row.json")
+    row = json.loads(path.read_text(encoding="utf-8"))
+    _require(isinstance(row, dict) and row.get("campaign_id") == campaign_id,
+             f"{campaign_id}: outcome_row.json names a different campaign")
+    return row
+
+
+def complete_audits(stage_dir: Path | str, *, jobs: int = 1,
+                    note_path: Path | str | None = None,
+                    audit_runner: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Complete exactly the missing tabular_mlp audits of a sealed HPO-REF stage (remedy B)."""
+    stage_dir = Path(stage_dir)
+    _require(1 <= jobs <= MAX_WORKERS, f"jobs must be 1..{MAX_WORKERS}")
+    plan = json.loads((stage_dir / "plan.json").read_text(encoding="utf-8"))
+    preflight = json.loads((stage_dir / "preflight.json").read_text(encoding="utf-8"))
+    _require(plan.get("stage") == STAGE and plan.get("schema") == PLAN_SCHEMA,
+             "the completion target is not an HPO-REF stage plan")
+    fields, note_sha = _verify_completion_note(plan, preflight, stage_dir, note_path)
+    _require(fields.get("workers", str(jobs)) == str(jobs), "the note's workers differ from --jobs")
+    _apply_cpu_block()
+    _set_thread_caps()
+    scene = _completion_scene(stage_dir, plan)
+    with _cpu_lock(stage_dir.parent):
+        return _complete_audits_locked(stage_dir, plan, preflight, fields, note_sha,
+                                       jobs=jobs, audit_runner=audit_runner,
+                                       expected_scene=scene)
+
+
+def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight: Mapping[str, Any],
+                            fields: Mapping[str, str], note_sha: str, *,
+                            jobs: int,
+                            audit_runner: Callable[..., dict[str, Any]] | None,
+                            expected_scene: Mapping[str, Any]) -> dict[str, Any]:
+    run = stage_dir / "run"
+    scene = _completion_scene(stage_dir, plan)
+    _require(scene["sealed_manifest_sha256"] == expected_scene["sealed_manifest_sha256"],
+             "the sealed manifest changed between the check and the lease")
+    _require(scene["missing_campaign_ids"] == expected_scene["missing_campaign_ids"],
+             "the missing audit set changed between the check and the lease")
+    for name in (COMPLETION_CACHE_NAME, COMPLETION_SCRATCH_NAME, COMPLETION_COTENANCY_NAME):
+        _require(not (run / name).exists(), f"a previous completion already wrote {name}")
+    missing = list(scene["missing_campaign_ids"])
+    grid = list(plan["grid"])
+    by_id = {str(c["campaign_id"]): c for c in grid}
+    records = {str(r["campaign_id"]): r for r in
+               json.loads((run / "campaigns.json").read_text(encoding="utf-8"))}
+    _require(set(missing) <= set(by_id), "a missing audit is outside the plan grid")
+    sigma = _sigma_table()
+    preserved: dict[str, str] = {}
+    for cid in missing:
+        audit_dir = run / "audits" / cid
+        if audit_dir.is_dir():
+            _require(not _audit_dir_files(audit_dir),
+                     f"{cid}: the empty audit directory holds files before completion")
+            target = run / PRESERVED_EMPTY_AUDIT_DIR / f"{cid}-empty-probe"
+            _require(not target.exists(), f"{cid}: the preservation target already exists: {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(audit_dir), str(target))
+            preserved[cid] = target.relative_to(run).as_posix()
+    cache = run / COMPLETION_CACHE_NAME
+    scratch_root = run / COMPLETION_SCRATCH_NAME
+    cotenancy = run / COMPLETION_COTENANCY_NAME
+    cotenancy.write_text("", encoding="utf-8")
+    started = utc_now()
+    new_receipts: list[dict[str, Any]] = []
+    try:
+        for cid in missing:
+            campaign = by_id[cid]
+            campaign_dir = Path(records[cid]["path"])
+            audit_dir = run / "audits" / cid
+            _append_cotenancy_at(cotenancy, "audit_start", cid, jobs)
+            t0 = time.perf_counter()
+            if audit_runner is not None:
+                row = audit_runner(campaign_dir, audit_dir,
+                                   sigma_node=sigma[campaign["node"]],
+                                   scratch=scratch_root / cid,
+                                   cache=cache,
+                                   data_cache_root=plan["data_cache"]["path"]
+                                   if str(campaign["node"]).startswith("openml_") else None,
+                                   data_cache_sha256=campaign["data_cache_sha256"],
+                                   expected_audit_worker=preflight["audit_worker"])
+            else:
+                row = _subprocess_audit(plan, run, campaign, campaign_dir, sigma[campaign["node"]],
+                                        cache_path=cache, scratch_root=scratch_root)
+            elapsed = time.perf_counter() - t0
+            _append_cotenancy_at(cotenancy, "audit_end", cid, jobs)
+            _require(isinstance(row, dict) and row.get("campaign_id") == cid,
+                     f"{cid}: the audit returned a different campaign")
+            row = _read_outcome_row(run, cid)
+            new_receipts.append({
+                "campaign_id": cid,
+                "seconds": round(elapsed, 6),
+                "outcome_row_sha256": sha256_file(audit_dir / "outcome_row.json"),
+                "audit_sha256sums_sha256": sha256_file(audit_dir / "SHA256SUMS"),
+            })
+        rows = [_read_outcome_row(run, str(c["campaign_id"])) for c in grid]
+        table = hpo.build_table(rows, predeclaration_sha256=plan["predeclaration_sha256"],
+                                sigma_node=sigma, repetitions=plan["repetitions"])
+        # The original manifest ignores the new files but must still verify byte-for-byte.
+        recheck = _verify_manifest(run, run / "SHA256SUMS", allow_extra=True)
+        write_json(run / "outcome_table.json", table)
+        totals = {"worker_runs": 0, "worker_successes": 0, "worker_failures": 0, "worker_seconds": 0.0}
+        for record in records.values():
+            charged = json.loads((Path(record["path"]) / "charged_runs.json").read_text(encoding="utf-8"))
+            totals["worker_runs"] += len(charged)
+            totals["worker_successes"] += sum(1 for item in charged if item.get("success") is True)
+            totals["worker_failures"] += sum(1 for item in charged if item.get("success") is False)
+            totals["worker_seconds"] += float(record.get("worker_seconds") or 0.0)
+        completion = {
+            "schema": COMPLETION_SCHEMA, "stage": STAGE, "mode": "audit-completion",
+            "completion_of": str(stage_dir), "started_utc": started, "finished_utc": utc_now(),
+            "code_commit": fields.get("paper_commit"), "sealed_plan_code_commit": plan["code_commit"],
+            "harness_commit": plan["harness_commit"],
+            "launcher_sha256": sha256_file(Path(__file__)), "note_sha256": note_sha,
+            "sealed_plan_sha256": scene["sealed_plan_sha256"],
+            "sealed_preflight_sha256": scene["sealed_preflight_sha256"],
+            "sealed_manifest_sha256": scene["sealed_manifest_sha256"],
+            "sealed_stop_sha256": scene["sealed_stop_sha256"],
+            "manifest_reverified_after": (not recheck["missing"] and not recheck["changed"]),
+            "campaigns": len(records), "existing_audits": scene["completed_audits"],
+            "completed_audits": len(new_receipts),
+            "completed_campaign_ids": missing,
+            "preserved_empty_audit_dirs": preserved,
+            "completion_cache": COMPLETION_CACHE_NAME,
+            "completion_cache_sha256": sha256_file(cache),
+            "completion_cotenancy": COMPLETION_COTENANCY_NAME,
+            "completion_cotenancy_sha256": sha256_file(cotenancy),
+            "new_audit_receipts": new_receipts,
+            "outcome_table_sha256": sha256_file(run / "outcome_table.json"),
+            "status": "complete",
+        }
+        write_json(run / COMPLETION_RECEIPT_NAME, completion)
+        stage = {
+            "schema": STAGE_SCHEMA, "stage": STAGE, "mode": "audit-completion",
+            "started_utc": started, "finished_utc": utc_now(),
+            "completion_of": str(stage_dir), "code_commit": fields.get("paper_commit"),
+            "sealed_plan_code_commit": plan["code_commit"],
+            "harness_commit": plan["harness_commit"], "note_sha256": note_sha,
+            "plan_sha256": plan["plan_sha256"],
+            "preflight_sha256": sha256_file(stage_dir / "preflight.json"),
+            "sealed_manifest_sha256": scene["sealed_manifest_sha256"],
+            "sealed_stop_sha256": scene["sealed_stop_sha256"],
+            "campaigns": len(records), "audits": len(rows),
+            "existing_audits": scene["completed_audits"],
+            "completed_audits": len(new_receipts),
+            **totals,
+            "pooled_failure_rate": (totals["worker_failures"] / totals["worker_runs"]
+                                    if totals["worker_runs"] else 0.0),
+            "proposals": sum(int(row.get("proposals") or 0) for row in rows),
+            "manager_calls": 0, "jobs": jobs, "workers": plan.get("workers"),
+            "cpu_block": plan.get("cpu_block"),
+            "cotenancy_sha256": sha256_file(cotenancy),
+            "outcome_table_sha256": sha256_file(run / "outcome_table.json"),
+            "completion_receipt_sha256": sha256_file(run / COMPLETION_RECEIPT_NAME),
+            "status": "complete",
+        }
+        write_json(run / "stage.json", stage)
+        write_sha256sums(run, name=COMPLETION_MANIFEST_NAME)
+        return stage
+    except Exception as exc:
+        stop = {
+            "schema": COMPLETION_SCHEMA, "stage": STAGE, "mode": "audit-completion",
+            "completion_of": str(stage_dir), "started_utc": started, "stopped_utc": utc_now(),
+            "error": f"{type(exc).__name__}: {exc}", "status": "STOP",
+            "completed_audits": len(new_receipts),
+            "remaining_campaign_ids": missing[len(new_receipts):],
+            "preserved_empty_audit_dirs": preserved,
+            "note_sha256": note_sha, "plan_sha256": plan.get("plan_sha256"),
+            "sealed_manifest_sha256": scene["sealed_manifest_sha256"],
+        }
+        write_json(run / COMPLETION_STOP_NAME, stop)
+        try:
+            write_sha256sums(run, name=COMPLETION_MANIFEST_NAME)
         except Exception:  # noqa: BLE001 - preserve the scene even if the seal is incomplete
             pass
         raise
@@ -1234,6 +1672,15 @@ def _parser() -> argparse.ArgumentParser:
     smoke = sub.add_parser("smoke", parents=[common],
                            help="ENGINEERING_ONLY real-path smoke on seeds 6301-6302; no outcome table")
     smoke.add_argument("--out", type=Path, required=True)
+    check = sub.add_parser("check-completion",
+                           help="read-only check of a sealed stage's audit-completion set")
+    check.add_argument("--stage-dir", type=Path, required=True)
+    complete = sub.add_parser("complete-audits",
+                               help="complete the missing tabular_mlp audits of a sealed stage (remedy B)")
+    complete.add_argument("--stage-dir", type=Path, required=True)
+    complete.add_argument("--jobs", type=int, default=MAX_WORKERS)
+    complete.add_argument("--note", type=Path, default=None,
+                          help="the author-signed remedy-B note (default: the sealed plan's path)")
     return parser
 
 
@@ -1254,6 +1701,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                                         audit_python=args.audit_python, out=args.out)
             print(json.dumps({"verdict": receipt["status"], "out": str(args.out),
                               "projection": receipt["projection"]}, sort_keys=True))
+            return 0
+        if args.command == "check-completion":
+            print(json.dumps(check_completion(args.stage_dir), sort_keys=True))
+            return 0
+        if args.command == "complete-audits":
+            stage = complete_audits(args.stage_dir, jobs=args.jobs, note_path=args.note)
+            print(json.dumps(stage, sort_keys=True))
             return 0
         stage = run_stage(args.stage_dir, jobs=args.jobs, note_path=args.note)
         print(json.dumps(stage, sort_keys=True))
