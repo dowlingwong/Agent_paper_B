@@ -43,7 +43,8 @@ def paper(tmp_path, monkeypatch):
     postfreeze = Path(__file__).resolve().parents[2] / "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md"
     p.write("docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md", postfreeze.read_text())
     tails = Path(__file__).resolve().parents[2] / "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md"
-    p.write("docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md", tails.read_text())
+    if not (p.root / "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md").exists():
+        p.write("docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md", tails.read_text())
     for code_path in (AF.A4_CONTRACT_PATH, AF.A4_FREEZE_PATH):
         p.write(code_path, (Path(__file__).resolve().parents[2] / code_path).read_text())
     monkeypatch.setattr(R, "REPO", p.root)
