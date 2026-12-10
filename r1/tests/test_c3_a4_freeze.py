@@ -493,7 +493,7 @@ def test_staged_row_requires_a4_disposition(paper):
         R.release_row("T0", "test")
 
 
-def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_path, monkeypatch):
+def test_synthetic_development_dry_run_record_check(paper, tmp_path, monkeypatch):
     root, sources, rows_by_source, primary, _ = _primary(paper, tmp_path, monkeypatch)
     amendment = _amendment(paper)
     supersession = _supersession(paper, amendment)

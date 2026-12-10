@@ -38,8 +38,9 @@ in `predict`, `replay` and `score`; Ada admission verifies the signed floor, mea
 `/props` route and admission/pre-seal co-tenant count/memory; the prerequisite checker hashes but never decodes the free-text
 chain report; `CHAIN_ROW` must predate the test-release row; reviews bind the exact record/code/checker/host object;
 PRE-SELECT detail is schema-validated; the secondary reader derives committed authority for an explicit tier and
-requires publication plus prerequisites; and the synthetic E2E now proceeds through record assembly, host check,
-bound review, confirmation, test-release row, prerequisite check and secondary read. Within-campaign duplicates are
+requires publication plus prerequisites; and the runner synthetic E2E proceeds through record assembly, host check
+and bound review. The confirmation/test-release/prerequisite/secondary-read lifecycle is executed on the separate
+release branch, where it has zero skips. Within-campaign duplicates are
 non-inert and receive prediction/replay calls; the signed train/dev reader forbids duplicate audit labels, so they stay
 outside label-gated PRE-SELECT/isotonic fitting exactly as in A3/A5.
 
@@ -51,8 +52,10 @@ accounting; that limit is explicit in the host-check `verification_scope`.
 ## Proposed Compute handoff and acceptance text
 
 **`for: compute` — proposed handoff only.** This text is not a coordinator scope amendment and does not close R2-M2.
-The coordinator must route it after the signed A4 amendment, signed run authorization and signed code-pin supersession
-are published, the final implementation has independent acceptance, and the full-suite comparison is available.
+The coordinator must route it after the signed A4 amendment is published, the runner has independent acceptance,
+and the matched full-suite comparison is available. The A4 run authorization is signed separately. The G.5 code-pin
+supersession is not a prerequisite for this values-free preflight or for A4 prediction/calibration on the original
+`release.py`; it gates only the later two-record release-code branch and the first test/evaluation release.
 
 1. Build the immutable bundle with `a4_run build-inputs` on the bound released train/dev inputs. The command must refuse
    an absent, unsigned or mismatched amendment before opening any feature table or train/dev label block.
