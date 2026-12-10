@@ -18,7 +18,8 @@ A later fresh-reference/fork/audit stage must wait for a recorded milestone on e
 and C1 tracks, a Coordinator resource check, independent review of the exact stage, and a separate author
 signature under `R1-STAGE-APPROVAL`. The present decision is whether this design is ready for that review
 path. [Task card](https://github.com/dowlingwong/Agent_paper_B/blob/926be7e6473fd76a2779c638fe0d561943cecf63/tasks/local/20261210-03-paperc-q2-design.md)
-· [Runbook §2/§6](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership)
+· [Runbook §2](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership)
+· [Runbook §6](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#6-final-handoff-before-the-next-evidence-runbook)
 · [Governing PLAN rows](../PLAN.md#10-open-decisions)
 
 ## 1. Recommendation and claim boundary
@@ -27,7 +28,8 @@ Recommend a **digits-only, late-budget E2, forced-paired-fork test of one direct
 
 > Under the fixed N0/default continuation, a low-capacity continuation-aware action rule frozen on the
 > released development roots has a positive average audited terminal advantage over the frozen immediate
-> one-step comparator on the supported late-budget digits E2 population.
+> one-step comparator on fresh `digits_mlp` roots with at least one eligible late-budget E2 state, averaging
+> those roots equally.
 
 The comparator is fixed now: keep iff `m_hat > 0`, with `m_hat = 0` discarded. The proposed action is the
 output of one predeclared one-split model of the terminal keep-minus-discard difference. The model,
@@ -86,14 +88,20 @@ and two from reference-keep roots), versus 18 early pairs and no early reference
 actions were forced at every selected point, so the late-half forced contrast has two-action outcome
 coverage even though natural keep support is sparse.
 
-This is a **state-visitation target under `bayes_threshold/v1`**, not a claim about the comparator's own
-on-policy visitation distribution. The restriction supports a **pooled late-half Q2 statement only**.
-It does not support an early-half claim, a natural-support/OPE claim, or a claim for a particular
-forecast-sign cell. Within the late-half population, report `m_hat > 0` and `m_hat <= 0` separately. A
-stratum-specific directional statement requires at least 30 independent fresh roots with a changed
-decision in that stratum; otherwise the stratum is descriptive. The 30-root floor is a proposed Q2
-reporting floor, not a replacement for the signed OPE requirement of 30 training observations per action
-per applicable stratum and FQE ESS >= 200.
+This is a **conditional equal-root target**: the fresh cohort is fixed, but the estimand is the mean over
+feature-complete fresh roots with at least one eligible late-half point (`m_i > 0`). Roots with no eligible
+late-half point remain in the cohort, are reported as shortfall, and are not replaced or imputed. The target
+is not a mean over all charged visits and makes no claim about empty roots. Within each eligible root, one
+late-half point is selected uniformly before any fork outcome; each root then contributes one equally weighted
+root-level estimate. The selection probability `p_i = 1/m_i` is retained as design metadata, but it is not a
+multiplicity weight in the equal-root estimator.
+
+The restriction supports a **late-half Q2 statement across the eligible-root population only**. It does not support an early-half claim, a
+natural-support/OPE claim, or a claim for a particular forecast-sign cell. Within the late-half population,
+report `m_hat > 0` and `m_hat <= 0` separately. All stratum and direction results are descriptive: report a
+30-changed-root floor for interpretability, but do not make a stratum-specific confirmatory claim or open a
+second family. The 30-root floor is not a power calculation and does not replace the signed OPE requirement
+of 30 training observations per action per applicable stratum and FQE ESS >= 200.
 
 An all-eligible-state or early-half confirmatory population would need a separately reviewed support
 stage or a larger prospectively authorized design. It is not the recommended current target.
@@ -109,10 +117,14 @@ outcome.
 | `z_immediate` | `m_hat / sigma_node` | Frozen C3 constant prior and observed paired campaign increment, as in the released stage |
 | `worker_fraction` | Remaining charged candidate runs divided by 20 | Debited ledger counter |
 | `manager_fraction` | Remaining manager calls divided by 80 | Debited call counter |
-| `trial_index` | Number of charged candidate trials so far | Ledger |
-| `keep_fraction` | Keeps so far divided by trials so far; 0 when trials = 0 | Ledger action history |
-| `incumbent_age` | Charged trials since the most recent keep; 0 at a newly measured start | Ledger action history |
+| `trial_index` | Number of charged candidate trials so far | Ledger / released selected-point metadata |
 | `exact_tie` | 1 when candidate and incumbent campaign measurements are exactly equal, else 0 | Pending paired measurements |
+
+The five-feature vector is deliberately limited to fields present in the released selected-point metadata or
+derivable from it. `keep_fraction` and `incumbent_age` are not used: the released repository metadata for roots
+54072–54095 does not contain the prefix action history needed to reconstruct them, and the task authorizes no
+new collection or additional sealed read. The future live extractor may record richer history for diagnostics,
+but the frozen Q2 rule uses only these five features.
 
 The frozen immediate forecast remains the released C3 constant-prior calculation, with
 `sigma_cmp = sigma_node = 0.006613322803772441` for digits and `h = 0`; no D.3 outcome or audit value
@@ -121,7 +133,9 @@ enters it. The feature extractor must record prior, conversion and comparison-sc
 Excluded from the feature vector: terminal configurations or scores, either branch's future proposals,
 fork outcomes, audit outcomes, test/evaluation values, root ID, root seed and any post-action field.
 Missing or non-finite required features exclude the root from the freeze or primary fresh analysis with a
-recorded reason; there is no imputation. Root ID and seed are retained only for pairing, clustering and
+recorded reason; there is no imputation. In the fresh stage, completeness of all five features is decided
+before point selection and before any fork outcome; a missing pre-action feature is a roster/coverage failure,
+never a post-outcome analysis exclusion. Root ID and seed are retained only for pairing, clustering and
 seed-collision checks.
 
 ## 5. Fixed continuation
@@ -155,7 +169,7 @@ The tie is discard. It is not tuned on the 24 development roots and is not chang
 ### 6.2 Proposed rule frozen on development roots
 
 Use the 24 released development roots `54072–54095` only. Fit one **weighted depth-1 regression tree**
-to the root-level mean terminal difference `q_i`, using the seven features in §4 and normalized inverse
+to the root-level mean terminal difference `q_i`, using the five features in §4 and normalized inverse
 selection weights. The released selection probability was 1/20 at every selected point, so the weights
 are equal there; the extractor must nevertheless carry the published weights rather than assume them.
 The fit uses all 24 released roots, including the budget features, because the late-half restriction is
@@ -199,12 +213,15 @@ roots, all prior Paper C development and audit blocks, Paper B D.3 and all prosp
    Natural actions and propensities are logged but do not enter the Q2 score as behavior-support counts.
 2. Form the complete late-half eligible roster. Sample one eligible late-half point uniformly within
    each root before inspecting any fork outcome. If `m_i` is the number of eligible late-half points on
-   root `i`, publish `p_i = 1/m_i` and weight `w_i = m_i`; normalize weights to mean one in the estimator.
-   A root with no eligible late-half point contributes no point and is reported. Do not substitute roots
-   or add roots after seeing outcomes.
-3. Perform 12 predeclared A/A restore checks on the fresh reference roster before opposite-action forks.
-   Require 12/12 stepwise matches on the pinned deterministic CPU layout. A/A continuations are not
-   scored as Q2 pairs.
+   root `i`, publish `p_i = 1/m_i` as design metadata. A root with `m_i > 0` contributes one equally weighted
+   root-level estimate; a root with `m_i = 0` contributes no point and is reported as shortfall. Do not
+   substitute roots, add roots after seeing outcomes, or weight roots by `m_i`.
+3. Perform 12 predeclared A/A restore checks on 12 distinct fresh reference roots before opposite-action
+   forks. Restore the same action twice from the same selected-point snapshot and RNG positions. Require
+   stepwise parity of the edit/action/keep sequence, debited budgets, next incumbent and bitwise key-metric
+   values through termination. Require 12/12 matches; fewer than 12 qualifying roots is a reference shortfall
+   and no opposite-action fork starts. Any parity divergence is `FIDELITY_STOP`, preserves the attempt and
+   blocks pooled inference. A/A continuations are not scored as Q2 pairs.
 4. At each selected point, restore both legal actions from the same snapshot and run two matched
    N0/default replicates with the common `K = 10` validation audits.
 5. Seal the roster, selection record, feature/action freeze, branch outputs, audit joins and charge
@@ -228,32 +245,41 @@ predicted direction. If `a1_i = a0_i`, then `s_ij = 0`: **agreements are zero an
 denominator**. Average the two replicates within root, `s_i = (s_i1 + s_i2)/2`, so replicates are never
 treated as independent roots.
 
-The primary estimand is the normalized design-weighted mean over fresh roots with at least one
-eligible late-half point,
+The primary estimand is the equal-root mean over feature-complete fresh roots with at least one eligible
+late-half point:
 
 ```text
-theta_hat = sum_i w_i * s_i / sum_i w_i.
+theta_hat = sum_i s_i / n_eligible,  i = 1..n_eligible with m_i > 0.
 ```
 
-The target is an **equal-root mean** over the fixed fresh root cohort. Within-root inverse selection
-weights prevent a root with more eligible late-half points from dominating. Report the number of roots
-with no eligible late-half point and the eligibility rate beside the estimate.
+The target is conditional on root eligibility. The fixed fresh cohort and all `m_i = 0` roots remain in the
+coverage report; they are not imputed, replaced, or silently dropped from the denominator description. Within
+an eligible root, uniform point selection estimates that root's eligible-state mean, and equal root weights
+prevent roots with more eligible points from dominating. Report the number of roots with no eligible late-half
+point and the eligibility rate beside the estimate. The published `p_i = 1/m_i` values document the within-root
+design; they are not multiplicity weights.
 
 Report:
 
-- the overall weighted estimate and 95% root-cluster interval;
-- the changed-decision subgroup (`a1_i != a0_i`) with its own root-cluster interval;
+- the overall equal-root estimate and 95% root-cluster interval;
+- the changed-decision subgroup (`a1_i != a0_i`) with its own descriptive root-cluster interval;
 - weighted and unweighted switch rates, counts by `discard -> keep` and `keep -> discard`, and counts by
-  late-half forecast stratum;
+  late-half forecast stratum; here “weighted” uses the published `p_i` only as a descriptive visit-weighted
+  sensitivity and never replaces the equal-root primary;
 - the number of roots, replicates, agreements, changed roots, exact ties and missing pairs;
-- the weight effective sample size `(sum w_i)^2 / sum w_i^2`, weight range and selection probabilities;
+- `m_i`, selection probabilities, eligibility/shortfall counts and the root-level effective sample size;
 - immediate and continuation-residual summaries as secondary mechanism diagnostics.
 
-Use a prespecified 95% **root-cluster bootstrap-t interval with 9,999 root resamples**. Average
-replicates before resampling, keep design weights fixed, renormalize weights within each resample, and
-studentize by the resampled root-level standard error. If more than 1% of resamples have zero studentizing
-variance, mark the interval unavailable and the result inconclusive. A root-percentile interval is a
-sensitivity analysis, not a substitute for the primary procedure.
+Use a prespecified 95% **root-cluster bootstrap-t interval with 9,999 root resamples**. For a root set of
+size `n`, let `theta*_b` be the equal-root mean in resample `b` and let `se*_b` be the sample standard deviation
+of that resample's root values divided by `sqrt(n)`. The studentized statistic is
+`t*_b = (theta*_b - theta_hat) / se*_b`; the interval is
+`theta_hat - q_(0.975)(t*) se_hat` to `theta_hat - q_(0.025)(t*) se_hat`, where `se_hat` is the original
+sample standard deviation divided by `sqrt(n)` and quantiles use linear interpolation. Replicates are averaged
+within root before resampling. For the changed-decision subgroup, apply the same procedure to changed roots
+only and label the interval descriptive. If more than 1% of resamples have zero studentizing variance, mark
+the interval unavailable and the result inconclusive; an unavailable interval is never treated as a rejection.
+A root-percentile interval is a sensitivity analysis, not a substitute for the primary procedure.
 
 There is one primary directional family. Stratum and direction intervals are descriptive; they do not
 open additional confirmatory tests. Do not select a favorable stratum after the read.
@@ -267,7 +293,7 @@ Let `[L, U]` be the primary 95% root-cluster interval for `theta`.
 | `L > 0` | Supports the frozen directional prediction for the locked late-half digits population and N0/default continuation. It does not establish Q1 policy superiority, equivalence, early-half behavior or transfer to another continuation. |
 | `U < 0` | **Contradicts the directional prediction.** Report the signed result and preserve the frozen rule; do not rescue it by changing the population, comparator or score. |
 | `L <= 0 <= U` | Inconclusive. Do not call the one-step rule sufficient. |
-| Fewer than 30 changed roots | The overall interval may be reported, but no localized switching claim is made; the changed-decision subgroup is descriptive. |
+| Fewer than 30 changed roots | The overall interval may be reported, but no stratum-specific confirmatory claim is made; the changed-decision subgroup is descriptive. |
 | No changed roots | The design did not test a switch. Report inconclusive, not evidence for sufficiency. |
 | Protocol, restore, seal, join or truncation-integrity STOP | Suspend pooled inference and preserve the partial record under the signed stage's STOP procedure. |
 
@@ -294,27 +320,46 @@ late-half selection or Q2 audit/missingness structure. [Power table](../../../pa
 
 ### 10.2 Required desk-only Q2 simulation before authorization
 
-Using only the freeze receipt and released aggregate inputs, run a fixed 12,000-draw Monte Carlo study
-that mirrors §7–§8: root eligibility and shortfall, within-root point selection and weights, frozen
-actions, agreement zeros, two replicates, exact ties, `K = 10` audit noise, and the declared missing-pair
-rule. Use the released sensitivity axes: tie mass 0, 10/48 and 0.40; continuation variance 0.5x, 1x and
-2x; and pairing correlation 0, 0.50 and 0.75. Report the frozen development switch rate and its
-uncertainty rather than assuming all roots change.
+Using only the freeze receipt and released aggregate inputs, run a fixed 12,000-draw Monte Carlo study that
+mirrors §§7–8: the equal-root target, root eligibility and shortfall, uniform within-root point selection,
+frozen actions, agreement zeros, two replicates, exact ties, `K = 10` audit noise, and the declared missing-pair
+rule. The simulation grid is fixed before any read:
+
+- **Measurement cells:** all 27 combinations of tie mass `{0, 10/48, 0.40}`, continuation variance multiplier
+  `{0.5, 1, 2}` and pairing correlation `{0, 0.50, 0.75}`. The center cell is tie mass `10/48`, multiplier `1`
+  and correlation `0.50`.
+- **Eligibility scenarios:** (E0) all 192 roots eligible, matching the released 24/24 experience; (E1) independent
+  root eligibility with probability equal to the one-sided 95% Clopper–Pearson lower bound for 24/24 eligible
+  roots, with empty roots reported and no replacement. E0 and E1 are both simulated for every measurement cell.
+- **Switch-rate uncertainty:** in each draw, draw the changed-root count from
+  `Beta(k_changed + 1, 24 - k_changed + 1)`, where `k_changed` is the number of changed late-half development
+  roots. If both switch directions occur, draw their shares from
+  `Dirichlet(k_discard_to_keep + 1, k_keep_to_discard + 1, k_agreement + 1)`; otherwise put all changed roots in
+  the observed direction. Do not plug in a point switch rate.
+- **Oriented effect:** for power at a conditional changed-decision benefit of `+0.001`, every changed root has
+  terminal difference `+0.001` in the frozen proposed action's predicted direction; agreements remain exactly
+  zero. Overall oriented-effect power curves use mean effects `+0.001` and `+0.002` under the same draw-specific
+  switch rate. Opposite-direction changes, if modeled in a sensitivity, receive the opposite sign and are
+  reported separately.
+- **Unresolved intervals:** a draw with more than 1% zero-studentizing-variance resamples counts as no rejection
+  for size and power and as an unavailable interval for coverage/precision reporting.
 
 Predeclare these targets before the simulation read:
 
-- nominal one-sided size at zero no greater than 0.025 for the directional rule;
-- overall zero-effect 95% half-width no greater than 0.00065 in the center scenario;
-- power at least 0.80 at a raw conditional changed-decision terminal benefit of +0.001, using the
-  development-predicted switch rate, and power curves for overall oriented effects +0.001 and +0.002;
-- changed-subgroup half-width no greater than 0.001 when at least 60 changed roots are expected;
-- interval coverage between 0.94 and 0.96 in the center scenario;
+- nominal one-sided size at zero no greater than 0.025 in every one of the 54 measurement/eligibility cells;
+- overall zero-effect 95% half-width no greater than 0.00065 in every cell;
+- power at least 0.80 at the raw conditional changed-decision terminal benefit of +0.001 in every cell, using
+  the draw-specific development switch rate, and power curves for overall oriented effects +0.001 and +0.002;
+- changed-subgroup half-width no greater than 0.001 when at least 60 changed roots are expected in that cell;
+- interval coverage between 0.94 and 0.96 in every cell;
 - if equivalence is later proposed, zero-effect TOST power at `delta = 0.002` at least 0.80; otherwise
   declare that equivalence branch untestable before collection.
 
-If a target fails, the choices are a larger prospectively authorized root count, a narrower population
-fixed before collection, or deferral. Do not change `n`, the rule, the margin or the population after a
-fresh outcome. The simulation code, seed, inputs and output hashes belong in the reviewed stage package.
+Report all 54 cells and both eligibility scenarios; none is selected after the read. The 96-root option is
+admissible only if every target passes at 96 roots. If any target fails, the choices are a larger prospectively
+authorized root count, a narrower population fixed before collection, or deferral. Do not change `n`, the rule,
+the margin or the population after a fresh outcome. The simulation code, seed, inputs and output hashes belong
+in the reviewed stage package.
 
 ## 11. Audit, integrity and stop conditions
 
@@ -409,13 +454,13 @@ Paper C Q2 design: approve the late-half digits E2 directional fork design for r
 
 **Proposed PLAN row wording (not adopted by this document):**
 
-> R1-PAPERC-Q2-DESIGN-REVIEW — Approve the Paper C Q2 digits E2 real-fork design at the reviewed candidate commit named by the Coordinator for independent review and desk-only development freeze only. The primary population is late-budget eligible digits E2 states visited by `bayes_threshold/v1`; the comparator is keep iff `m_hat > 0`; the continuation is N0/default; the endpoint is the design-weighted, root-clustered terminal proposed-minus-comparator difference with agreements scored zero; 192 fresh roots is a costing anchor subject to Q2-specific precision and power. This row authorizes no collection, launch, resource reservation, test/evaluation read, Q1 comparison or equivalence claim. Any fresh reference/fork/audit collection requires a later separately reviewed and signed stage after recorded milestones on both Paper B A4/gate and C1 and a Coordinator resource check.
+> R1-PAPERC-Q2-DESIGN-REVIEW — Approve the Paper C Q2 digits E2 real-fork design at the reviewed candidate commit named by the Coordinator for independent review and desk-only development freeze only. The primary population is late-budget eligible digits E2 states visited by `bayes_threshold/v1`; the comparator is keep iff `m_hat > 0`; the continuation is N0/default; the endpoint is the equal-root mean terminal proposed-minus-comparator difference over feature-complete fresh roots with at least one eligible late-half point, with agreements scored zero and empty roots reported as shortfall; 192 fresh roots is a costing anchor subject to Q2-specific precision and power. This row authorizes no collection, launch, resource reservation, test/evaluation read, Q1 comparison or equivalence claim. Any fresh reference/fork/audit collection requires a later separately reviewed and signed stage after recorded milestones on both Paper B A4/gate and C1 and a Coordinator resource check.
 
 ### 13.2 Next owners and done-when
 
 | Owner | Next action | Done when |
 |---|---|---|
-| Local / Design | Extract the seven features and root-level `q` from released development metadata; implement the deterministic tree and Q2-specific simulation; write the freeze receipt. | Inputs, code, split, actions, weights, simulation and hashes are committed; no fresh outcome or test/evaluation label was used. |
+| Local / Design | Extract the five features and root-level `q` from released development metadata; implement the deterministic tree and Q2-specific simulation; write the freeze receipt. | Inputs, code, split, actions, selection probabilities, simulation and hashes are committed; no fresh outcome or test/evaluation label was used. |
 | Independent reviewer | Review this design and then the exact freeze/simulation package. | Review says accepted; all Level 2 choices and blockers are explicit. |
 | Coordinator | Keep the task visible; wait for recorded A4/gate and C1 milestones; check resources; prepare the stage decision sheet. | Both milestones and the resource check are recorded, or the design is deferred with the concrete blocker. |
 | Author | Decide the design now; later sign or decline the exact fresh-collection stage. | A PLAN §10 row records the decision and exact document version. |
@@ -440,12 +485,13 @@ file, and “release” is an explicitly recorded development release commit whe
 | `canon/agents/local_worker/SOUL.md` | `66e85e0b3d81d835cb35784f868e9e3997cbecdd` | `6da7813e12f1802df20fd3fb25aa420dd9cb3a3e6b059e4aeeeb256c74bcd937` | No signatures, sealed reads or main push |
 | `docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md` | `acde228263c8e77dd15ffe2fe383d909d66500c8` | `e8bd28df71ad82e0d8e58ad037ca677ca3d748fce95f5dc5e733af7f44d2ad55` | §2/§6 Q2 work order and stage approval |
 | `docs/r1/PLAN.md` | `7a1b9402e486e5a63206702badea8e79cfaf0608` | `b57e07614a4731bf06e12d04d0be57c7ee18635869d13195b592dea0d0d96699` | Governing Paper C rows |
+| `paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md` | `ddecdbf220a93ff64c1d90697a3d588bb8bdfbf4` | `377e069bba6f6e5f683ba9e1739a330c79444f4720011d85905d4454b16ef95e` | Digits-only development route and no-collection boundary |
 | `paperC/docs/PAPERC_DIGITS_E2_STAGE_DRAFT_20261201.md` | `8686b90dc84db195a7afd1b75244abbb05104e52` | `45b65e1cc6395c5eadf4e8f0aca3c1cfd222f319e047f098a3da2db9fdb91f37` | Eligible E2, forecast, restore and seed definitions |
 | `paperC/docs/PAPERC_DIGITS_E2_PAIRED_FORK_DECISION_DRAFT_20261205.md` | `dc218498054f43a77a0227e00fd76c41081f7f97` | `b94d356b479ad6e04ff574c4453e68e46ec71081410a5167244f7200ca427c8c` | Fixed N0/default paired-fork design |
 | `paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md` | `3fe3b4a063fc445332c1ab6cfc9a3f8fed73277e`; release `03f9b24792d5ef7d2b42c35e9f53f2cab61cc4b4` | `9660158dfe27f5afb6b6ed02968cd5358590b989b7d6551d088b70aa3b1b105d` | Support limits and precision proxy |
 | `paperC/docs/proposals/digits_e2_support_precision_20261206/simulate.py` | `dc786942ecc95e67db24fcafc622c5f6c0922e7a` | `c0669c97910cc68c61523ee8c7c4dcfbdc0d8a603d875320f62e98d60292b37a` | Released planning simulation, not run for this design |
-| `paperC/docs/proposals/digits_e2_support_precision_20261206/support.tsv` | `3fe3b4a063fc445332c1ab6cfc9a3f8fed73277e` | `2e8742369d056888f31f2f95ff83e6f0f669186a0885d7f72e8a7b5c3d1f5672` | Released support sensitivity |
-| `paperC/docs/proposals/digits_e2_support_precision_20261206/power.tsv` | `3fe3b4a063fc445332c1ab6cfc9a3f8fed73277e` | `e12d93bdb3fe3674ed104152dc17bee2dd6ce9bd2556b5ebae82e29bdba3d419` | Released proxy power grid |
+| `paperC/docs/proposals/digits_e2_support_precision_20261206/support.tsv` | `dc786942ecc95e67db24fcafc622c5f6c0922e7a` | `2e8742369d056888f31f2f95ff83e6f0f669186a0885d7f72e8a7b5c3d1f5672` | Released support sensitivity |
+| `paperC/docs/proposals/digits_e2_support_precision_20261206/power.tsv` | `dc786942ecc95e67db24fcafc622c5f6c0922e7a` | `e12d93bdb3fe3674ed104152dc17bee2dd6ce9bd2556b5ebae82e29bdba3d419` | Released proxy power grid |
 | `docs/r1/reports/paperc_digits_e2_fork_20261206/RESULT.md` | `3b9f8f1b5d031fb7d050836fa07306e22e034482`; release `90af5ebaeeb07eec4d78360620827d8963a42b8e` | `5e7e467fdc4138e53650d72057e245558d1eb0fcadc2b299ed8cc480a9db822b` | Released development feasibility result |
 | `docs/r1/reviews/PAPERC_DIGITS_E2_FORK_RESULT_REVIEW_20261206.md` | `02e6839afac52173198d9d98681778ce8285411b` | `1992d59cdbfa6b3da11444e1d004f88b705aaf8a57e8d0a7b543b36e1e6f5fcd` | Accepted-with-minors result review and tie/support disclosures |
 | `docs/r1/reviews/PAPERC_DIGITS_E2_SUPPORT_PRECISION_REVIEW_20261206.md` | `207f6ad81d1a956ac559a9c4f665cf24d9630631` | `12d03f8700d79efdd69a9471797bf2330225232ea7030ab6d508b9abd80dc5f6` | Accepted support/precision design review |
