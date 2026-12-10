@@ -66,3 +66,19 @@ The runner branch is the A4 execution candidate: its `release.py` is byte-identi
 - Coordinator: merge the runner and its review; keep the release branch held until the signed G.5 code-pin supersession is published. The A4 run authorization and supplementary-freeze confirmation remain separate author decisions.
 
 **Decided alone:** preserved and resumed the existing split branches; fixed review findings in place; kept the release branch held; used serial matched suites and fresh review-only descendants. Publication to `main` remains with the coordinator.
+
+## n1 addendum — measurement step accepted (runner tip superseded)
+
+The coordinator's runner re-review required n1 before merge. The runner branch is now
+`local-20261210-01-a4-runner-final` @ **`0c945b3a2d73e02381900cda3b90648885104472`**, with review branch
+`review-20261210-01-a4-runner-final-n1` @ **`df5a67d544184540bfa23b717b2d3dd7b50428a5`**. This supersedes
+runner tip `c33271d9a`; the held release branch remains at `e2575bb2` and is not for merge.
+
+- `a4_run measure` samples the server PID's used memory on the leased RTX 6000 Ada over model load and three fixed synthetic prompts at the signed completion cap. It verifies full argv, model/server/template digests, `/props`, `/v1/models`, Ada identity, server `CUDA_VISIBLE_DEVICES`, exactly one all-card PID row on the leased UUID, and listener PID. It emits `r1_c3_a4_preflight_measurement/v1` with the measured `max(34 GiB, peak + 4 GiB)` admission floor.
+- Focused suite at `0c945b3a2`: **81 passed, 7 skipped**.
+- Full suite at `0c945b3a2`: **134 failed, 3888 passed, 203 skipped, 185 errors**; **319 IDs, 0 new, 0 missing** against base `136976010`.
+- Independent re-review: `docs/r1/reviews/A4_RUNNER_N1_INDEPENDENT_REVIEW_20261210.md`, **FINAL VERDICT: ACCEPTED** @ `0c945b3a2`; SHA-256 `5160ff9f8c0463a8ee439b41cffc79d8e9be789a232111d273fe2c2b48787ee6`. One non-blocking minor is disclosed there: a dead `ps` branch in `FakeCommands` references the removed `rss_kib` attribute; no current test path reaches it.
+- `a4_run.py` SHA-256 `009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1`; authorization draft SHA-256 `4fd48f994f28ca6cb2d7c369a257d4214cde850052e7a5f1e432207ac60dd91b`.
+- n1 full-suite log SHA-256 `20d645b510fb0e92a06e6722cf896a2bb10ede942648e9efbe909d29fe837332`; ID comparison `316d8ab2d38fb0c1e2a4cd08f242ceb459c83f34c2b9826b9842c6c59a7b32c4`; focused log `05b07b281f424482b16327f0169b19d4bcdac4ff477ec76865edd67461123439`.
+
+**Next:** coordinator re-checks/merges the n1 runner and review. Compute then runs the values-free Ada `measure` → `admit` → preflight → roster digest → train/dev dry-run sequence under the separately signed authorization. No host job was submitted by Local.
