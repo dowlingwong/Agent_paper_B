@@ -24,9 +24,10 @@ preserved.
   now derives all runtime pins from the same runtime object.
 - Static checks at `ab4393286`: AST/pyflakes and `git diff --check` clean; authorization draft/checker key set
   **23/23**; `check_amendment` accepts signed amendment SHA-256
-  `139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9`. The predecessor focused run was
-  **136 passed / 1 failed**; that E2E template-pin mismatch is fixed, and the final focused/full-suite rerun is
-  pending. The historical **102-pass** run remains labelled as `1060dc253` evidence only.
+  `139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9`. Final focused suite at
+  `ab4393286`: **137 passed in 206.95 s** under a fresh `TMPDIR`, no cacheprovider and LightGBM absent. The matched
+  full suite is running as job `bash-5cb128f5ee174ad3`. The historical **102-pass** run remains labelled as
+  `1060dc253` evidence only.
 - Matched full `r1/tests` job `bash-143eab21331c4cfc` completed base `f09d73f19`, C1 `d23cbb2a1` and A4 `439d17d7a`
   serially. Base: **134 failed, 3807 passed, 196 skipped, 185 errors**. Old A4 tip: **134 failed, 3852 passed,
   196 skipped, 185 errors**, with **1 new failure** (`test_end_to_end_artifacts_pass_assemble_and_check_record`, the
@@ -61,13 +62,13 @@ preserved.
 | `r1/c3/release.py` | `e3130d5304e273da08d963edf28d077b3fd5fcd22544dba00216333cb77d47ba` |
 | `r1/c3/release_prerequisites.py` | `769f6cfbf20cde70edb21dd09aeba6136f380b94b827e41f607a1a91f72da6a9` |
 | Synthetic dry-run record | `0cfeb6a463aaaa9bac0533e19b47f1cf44a622a79353d7cb3d638dfa6a80e830` |
+| Final focused-suite log | `545ad917da0070cfc3203b25c1ad35900f67adef56bfa5ffd94c829d154843c2` |
 | Old-tip full-suite log | `595729c49ae1e287ddb5ee0144572eb3962b3eb41ff27adc4e6b776189b99006` |
 | Failure-ID comparison | `dc05173ceb1889e5533ec181c69941b6625b98a3585eab4b6af03a85858b18ba` |
 
 ## Jobs and next
 
-- **Local jobs:** C1 B1 matched-suite job `bash-a98daede9afb4477` is running. No A4 suite or evidence-run job is
-  currently registered; A4 tests will run serially after it.
+- **Local jobs:** A4 final full-suite job `bash-5cb128f5ee174ad3` is running. No evidence-run job is registered.
 - **Running elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped
   after 252/252 campaigns and before any audit; do not relaunch it. Remedy A is live as
   `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
