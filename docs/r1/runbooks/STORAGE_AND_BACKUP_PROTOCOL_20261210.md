@@ -1,6 +1,6 @@
 # Storage and backup protocol for the Mac workers (10 Dec 2026)
 
-**Status.** Requested by the author on 10 Dec 2026 ("本地worker一些垃圾文件不要存本地/用完后删掉。只有运行后原始结果，ledger和重要的analysis留下。这些重要的结果，在我的nvme外接硬盘上，还要备份一份").
+**Status.** Adopted by the author on 10 Dec 2026. Requested by the author on 10 Dec 2026 ("本地worker一些垃圾文件不要存本地/用完后删掉。只有运行后原始结果，ledger和重要的analysis留下。这些重要的结果，在我的nvme外接硬盘上，还要备份一份").
 Applies to every worker on the Mac (Local, Writer, the Mac side of Compute) and to the coordinator. Remote hosts keep their own
 run directories under the signed notes; this protocol covers what lands on the Mac and the external backup.
 
@@ -27,7 +27,7 @@ note says so.
 
 ## 3. Backup to the external drive
 
-- Target: the author's external NVMe drive, `/Volumes/mac_mini_backup/paperb_evidence/` (to be confirmed by the author).
+- Target: the author's external NVMe SSD, `/Volumes/mac_mini_backup/paperb_evidence/` (confirmed by the author, 10 Dec 2026: "协议按草稿执行，备份到 /Volumes/mac_mini_backup/paperb_evidence/").
 - The coordinator runs `rsync -a` (never `--delete`) from `~/PaperB_evidence/` to the target once a day and after each sealed run,
   then verifies every `SHA256SUMS` on the drive and records the date, file count and bytes in STATE.md.
 - Git evidence is backed up by a `git bundle` of `main` and the coord branches to the same drive once a day.
