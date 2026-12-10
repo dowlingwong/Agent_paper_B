@@ -7,8 +7,8 @@ for: coordinator; compute after acceptance
 **Base.** `origin/main` `f09d73f19b1470de4467d15b4cf90609a0993201`.
 
 **Deliverable branch.** `c1-chain-checkout-20261210` at
-`3c5d359779cd903bf1a280ca828fec8743137e49`, pushed to GitHub. The earlier `95a1eb17` acceptance is superseded
-for binding by coordinator B1 (`a8c09964`); do not run the chain check until this revision is accepted.
+`3c5d359779cd903bf1a280ca828fec8743137e49`, pushed and independently **ACCEPTED** for the chain-check conditions.
+The earlier `95a1eb17` acceptance is superseded by coordinator B1 (`a8c09964`).
 
 ## Pinned checkout
 
@@ -34,16 +34,15 @@ return status and false label/evaluation-read attestations only.
 - Builder check: `c1_rates._assert_sweep2_builder(RECEIPT_sweep2_traindev_v2.json, paper_root)` **PASS**.
 - `py_compile`, `pyflakes` and `git diff --check`: **PASS**.
 - Full `r1/tests`: base **134 failed, 3807 passed, 196 skipped, 185 errors**; special checkout **142 failed,
-  3864 passed, 192 skipped, 187 errors**. ID sets are 319 base / 329 tip with **10 new, 0 missing**. All 10 are
+  3867 passed, 192 skipped, 187 errors**. ID sets are 319 base / 329 tip with **10 new, 0 missing**. All 10 are
   expected historical-dataset deltas in post-`a9d8ff5e` P4/dataset tests (8 failures + 2 collection errors); no C1 or
   wrapper test failed. This is scoped acceptance of the special checkout, not zero-new full-suite performance and not
   approval to merge the historical dataset into main. Log SHA-256
-  `df9ec21aaca005298f8506ea1487f2a13f1b3a460c2f24528119a9fecb9c3bed`; comparison SHA-256
-  `dbf9ac9e57bb242520bd13909f6903320b70422dc602fca3ecc6f47e9906976c`.
-- R8's earlier acceptance is superseded for binding by coordinator B1. Fresh R9 review
-  `review-20261210-02-c1-b1-index-binding-r9` @ `323f71b1ddf1d4c2c0e8ec6a01534a86a298b8ca` found no B1 findings
-  and is **PENDING FULL SUITE** for the new tips. The matched original/chain suites are running as job
-  `bash-a98daede9afb4477`; the full-suite counts above are predecessor evidence only.
+  `5839f2d09fca6ad6f0b036088adbe593796907c03efb4f941365f1f63c2222ac`; comparison SHA-256
+  `7d62a5a639cea5448753ffd028bd28c3b4067bcc01960e09d8912e2016e356e5`.
+- Fresh R9 review `review-20261210-02-c1-b1-index-binding-r9` @
+  `cfb71f6cb803d06077f34d31e5e002af349a7199` returned **FINAL VERDICT: ACCEPTED** after verifying both B1 suites.
+  Review SHA-256 `1aeab9235451dde4758baa12e7f499467290b093cc603009dbbecbaf0efb7434`.
 - The earlier `bash-b15a547504d14123` run was killed and discarded because the working tree changed after it started.
 
 ## Compute handoff (after acceptance)
@@ -101,14 +100,14 @@ writes no receipt. The later `analyze` run must use this same checkout and the s
 
 ## Jobs and next
 
-- **Local:** matched B1 suites `bash-a98daede9afb4477` are running; no evidence-run job submitted.
-- **Elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` remains stopped before audit; remedy A is signed/published and
-  Compute is cleared to launch the fresh stage, but no new job ID is recorded yet. No duplicate chain check has been
+- **Local:** matched B1 suites `bash-a98daede9afb4477` are complete; no evidence-run job submitted.
+- **Elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` remains stopped before audit. Remedy A is live as
+  `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
+  `stage-20261210g`; campaigns are complete and audits are running with no STOP. No duplicate chain check has been
   submitted.
-- **Next:** finish the matched suites and R9 acceptance, then hand this exact revised checkout to Compute for the
-  single label-free chain check. Commit `chain_check.json`, `SHA256SUMS` and `run_record.json`, then route the
-  unit-5 CONFIRM row for hash `b74551a4…`. Units 3/4 remain absent and become omissions unless bound. Partial mode
-  remains submission-assembly-only.
+- **Next:** hand this exact accepted checkout to Compute for the single label-free chain check. Commit
+  `chain_check.json`, `SHA256SUMS` and `run_record.json`, then route the unit-5 CONFIRM row for hash `b74551a4…`.
+  Units 3/4 remain absent and become omissions unless bound. Partial mode remains submission-assembly-only.
 
 **Decided alone:** used the receipt's release-code bytes for `dataset.py`, retained the already-identical
 `features.py`/`release.py`, added the C2 hash-check wrapper, and applied the coordinator's B1 path-binding fix to
