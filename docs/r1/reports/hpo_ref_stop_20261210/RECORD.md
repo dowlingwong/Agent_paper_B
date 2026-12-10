@@ -92,7 +92,7 @@ fix changes a signed pin and needs an author row, not a Compute retry.
 
 | Option | Content | Assessment |
 |---|---|---|
-| **A (recommended)** | Author row re-issues HPO-REF with a reviewed one-line launcher fix (`noise_table(NOISE_SOURCE_PATH)`), a new `launcher_sha256`, and a fresh stage directory; full 252-campaign re-run plus audits. | Restores the two reference rows at ≈ 3.2 CPU-h campaigns + ≈ 6.4–11.2 CPU-h audits (expected full ≈ 9.0–13.7 CPU-h; bound 37.5). |
+| **A (recommended)** | Author row re-issues HPO-REF with a reviewed launcher fix (read `REPO / NOISE_SOURCE_PATH` after the pinned `NOISE_SOURCE_SHA256` check), a new `launcher_sha256`, and a fresh stage directory; full 252-campaign re-run plus audits. | Restores the two reference rows at ≈ 3.2 CPU-h campaigns + ≈ 6.4–11.2 CPU-h audits (expected full ≈ 9.0–13.7 CPU-h; bound 37.5). |
 | B | Report HPO-REF as stopped and omit the RS/SMAC3 reference rows. | No fabricated or partial contrast; loses a planned descriptive reference. |
 | C | Audit-only continuation from the sealed campaigns. | Needs new loader code, a review and an explicit exception to "Nothing resumes"; not recommended for a 3.2 CPU-h saving. |
 
