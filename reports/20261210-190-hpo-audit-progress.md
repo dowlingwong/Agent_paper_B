@@ -25,6 +25,9 @@ its capture and `SHA256SUMS-190`) on top of `origin/coord/compute`
 to `origin/coord/compute`. No code, note, pin, run directory, request or host
 state is changed.
 
+**Report-content commit.** `36bce9c0b5bb486ff95ba2208ccd3ddfdb7964b6` (this
+report plus its capture; the tip-record commit follows it).
+
 ## Result (six lines)
 
 - **HPO-REF re-run is live and healthy.** Exactly one production session,
