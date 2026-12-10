@@ -1,0 +1,53 @@
+Report 20261210-184 capture — 2026-12-10T14:32Z
+
+== Accepted code checkout (local)
+$ git log -1 --format='%H %s' 3c5d359779cd903bf1a280ca828fec8743137e49
+3c5d359779cd903bf1a280ca828fec8743137e49 Update C1 chain checkout with sweep-1 path fix
+$ git show 3c5d3597:r1/c3/c1_rates.py | sha256sum
+b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3
+$ git show 3c5d3597:r1/c3/dataset.py | sha256sum
+30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1
+$ git show 3c5d3597:r1/c3/features.py | sha256sum
+61309a3b834e8a0902dfcbda904b43cea4ba40790bd0b4dfca69d4e96dc9be33
+$ git show 3c5d3597:r1/c3/release.py | sha256sum
+5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993
+
+== Chain-check output (attempt-06)
+$ cat /work/dwong/c1_chain_check_20261210/attempt-06.rc
+0
+$ cat /work/dwong/c1_chain_check_20261210/attempt-06.log
+fatal: not a git repository (or any of the parent directories): .git
+{"output": "/work/dwong/c1_chain_check_20261210/attempt-06/chain_check.json", "pass": true, "schema": "r1_c3_c1_chain_check/v1", "sha256": "c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02"}
+{"return_code": 0, "run_record": {"path": "/work/dwong/c1_chain_check_20261210/attempt-06/run_record.json", "sha256": "f0d059917281e364d8e79784e8d6ffa32311a84e3544d04c1b58fb39d76a29cd"}}
+return_code=0 finished_utc=2026-12-10T14:30:27Z
+$ python3 -c '... assertions ...'
+artifact assertions PASS
+chain_check sha256 c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02
+$ sha256sum -c SHA256SUMS
+chain_check.json: OK
+
+== Attempt metadata
+code_tip=3c5d359779cd903bf1a280ca828fec8743137e49 code_status=0
+data_root_head=3522e59bf52e738c92981a1ffde67527059f071b
+data_origin_main=136976010589d2005829c740a9dbfc9149bbd21e
+harness_root=/work/dwong/paperb/src/autoresearch_harness harness_commit=a3fedbbd44309b3fdf99d853ad841b9ec2c299e2
+interpreter=/ceph/dwong/r1_prepare_20261025/venv/bin/python3 host=deepthought started_utc=2026-12-10T14:29:45Z
+
+== Failed setup attempts (no output directory, no input read)
+attempt-04.rc: 1 — git-archive code tree had no .git; sweep-1 builder ab79b4ce unavailable.
+attempt-05.rc: 1 — real worktree but AR_HARNESS_ROOT unset; builder harness import refused.
+
+== HPO-REF live state at 2026-12-10T14:32:41Z
+$ tmux ls
+hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+$ ps -o pid,ppid,etime,stat,cmd -p 449132,449136
+449132 449131 01:08:33 Ss+ bash /work/dwong/hpo_ref_stage_20261210/run_prod_20261210b.sh
+449136 449132 01:08:33 S+  /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir ... --jobs 8
+prod-20261210b.rc: NONE
+audits: 35
+c1_chain_check_run processes: NONE
+cpus-0-23.lock: {"acquired_utc": "2026-12-10T13:24:13+00:00", "cpu_block": "0-23", "host": "deepthought", "pid": 449136}
+
+== Manifest
+Deliverable branch compute-20261210-c1-chain-check-r9 @ f9a7111865a52257a73c0a8bbcd91850c881db39
+Report branch report-20261210-184 on parent 25b6f1c84f7a21227a871db07918ad0459cda2d8
