@@ -15,17 +15,17 @@ phase: hpo_ref_cpu
 signed_by: <pending: author>
 predeclaration: docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
 predeclaration_sha256: 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af
-paper_commit: <pending: the preflight commit>
+paper_commit: 7830acd4fa3750dcc8fe346e448e23613226ad65
 harness_commit: 9bb416805175149eb87b71f28d77530572aa4bce
 analysis_sha256: e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb
-launcher_sha256: <pending: the preflighted launcher sha256>
+launcher_sha256: feea6ec99c76cdf35b3f2c8ebdd15265c739dafb76003fc7e7faecbfa9bab5c3
 data_cache_root: /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z
 data_cache_manifest_sha256: 1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21
 data_cache_tree_sha256: 3843b53cddca6c32f00f5a1eeb96f34a78ca2871720900f4e6b8c0f724130d07
 smac_pins_sha256: f2362f0c15703610ed9202343f635f16d3e55caac1de388ea8a7cf8812a6392c
 preflight_receipt: /work/dwong/hpo_ref_stage_20261210/stage/preflight.json
-preflight_receipt_sha256: <pending: the PASS receipt sha256>
-plan_sha256: <pending: the canonical plan sha256>
+preflight_receipt_sha256: 04ae00e8dde6af57823f0759ced477f070f83c1bdf2cdda2d9d21b6df5c70519
+plan_sha256: 246641f47585e7050230f831bee8144ae9573a59ac220b3fb1100214788c2544
 audit_python: /ceph/dwong/r1_prepare_20261025/venv/bin/python
 worker_python: /home/dwong/anaconda3/bin/python3
 arms: RS, SMAC3
