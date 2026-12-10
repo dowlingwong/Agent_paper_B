@@ -45,4 +45,21 @@ No pytest invocation, focused test, full suite or other test suite was run in R7
 
 Final acceptance remains conditional on a matched full `r1/tests` base-versus-tip result for `d23cbb2a1a906af4f5e5b4b9fbff27365536e062` showing zero new failures. The author CONFIRM-type binding of the final unit-5 sha256 (and the unit 3/4 binding-or-omission disposition) remains a separate pre-test-release procedural requirement under A§12 item 22.
 
-FINAL VERDICT: PENDING FULL SUITE
+R7 INITIAL VERDICT: PENDING FULL SUITE
+
+## Final addendum — matched full-suite condition met (10 December 2026)
+
+The coordinator subsequently completed the required serial matched full-suite comparison. This addendum verifies that evidence and supersedes the initial pending verdict; the reviewer did not run any suite.
+
+- Base: `f09d73f19b1470de4467d15b4cf90609a0993201`; log `/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/p0-suite-20261210-r2/base-full.log`, sha256 `b3b4e5b542b5855db573d66f632870f1e2125df8053f9e71e50708ec1ce79937`.
+- Candidate: `d23cbb2a1a906af4f5e5b4b9fbff27365536e062`; log `/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/p0-suite-20261210-r2/c1-full.log`, sha256 `721d63e9d79d2dcc4f1b0ee2ffe3263779a470b199afcd501ff0c2b107e7ee01`.
+- The matched-run record reports identical conditions: Anaconda Python 3.11.5, LightGBM absent, fresh `TMPDIR`, `PYTHONDONTWRITEBYTECODE=1`, `COLUMNS=1000`, `-p no:cacheprovider`, and `--continue-on-collection-errors`. The logs corroborate Python 3.11/Anaconda tracebacks, LightGBM-absent errors and distinct fresh temporary directories (`/tmp/base-full-r2-20261210.fS13vN` and `/tmp/c1-full-r2-20261210.c4EIvy`).
+- Base summary: **134 failed, 3807 passed, 196 skipped, 2 warnings, 185 errors in 476.78s**.
+- Candidate summary: **134 failed, 3880 passed, 196 skipped, 2 warnings, 185 errors in 484.12s**.
+- Both recorded exit codes are `1`, as expected with the unchanged baseline failures/errors.
+- Independent parse of each short-test-summary section found 134 `FAILED` IDs plus 185 `ERROR` IDs: **319 unique IDs at base and 319 unique IDs at tip**, with no duplicate or malformed parsed IDs. The two ID sets are identical: **0 new, 0 missing**.
+- Neither log contains a `FAILED` or `ERROR` ID for `r1/tests/test_c3_c1_rates.py`. The candidate has exactly 73 more passing tests and no change in failures, errors or skips, consistent with the complete C1 test file's 73 cases.
+
+The matched full-suite condition in this review is therefore met at the exact candidate tip `d23cbb2a1a906af4f5e5b4b9fbff27365536e062`. No new finding was introduced by this evidence check. The author CONFIRM-type sha256 binding and the unit 3/4 binding-or-omission disposition remain separate pre-test-release procedural requirements under A§12 item 22; they do not alter this code-review acceptance. No pytest or other suite was run during this addendum review, and the concurrently running A4 suite was not read, polled or disturbed.
+
+FINAL VERDICT: ACCEPTED
