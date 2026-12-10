@@ -1068,3 +1068,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **08:00:** HPO remedy-B completion published (R1-HPO-REF-STAGE-COMPLETION; signed note hpo_ref_20261210c.md 9a5773d1; paper 403bbe03; review 0bfc264f) — suite SAME-FAILURE-IDS, D8 OK; Compute cleared to run the 36-audit completion once.
 
 **08:15:** A4 runner: n1 measure step added (0c945b3a; worker review accepted) → short coordinator recheck routed; full suite at c33271d9 0 new. Diagnostics: coordinator decided F4 (hash-only full-table byte read authorized; train/dev rows only parsed) and confirmed the A4 firewall is not a run blocker → Local/Compute may run P1/P2. D.3c: Local blocked on an author row for scoping-memo Q1–Q8 → AUTHOR.md.
+
+**08:45:** A4 runner recheck ACCEPTED WITH MINORS (46154a37 @ 0c945b3a): measure step correct; release.py 5b5f6d4f; Local full suite at tip 0 new. Integration branch coord-20261210-a4-runner (runner + n1 review merged; other review branches docs-only — they sit on the old combined tree); coordinator suite running before main. Then Compute: measure → admit → preflight on Ada.
