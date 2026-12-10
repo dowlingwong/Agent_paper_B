@@ -28,11 +28,17 @@ on the remote task branch under the card's push rule.
 
 ## Independent review state
 
-- Review `docs/r1/reviews/A4_GATE_RELEASE_PATH_INDEPENDENT_REVIEW_20261210.md` at `1060dc253` returned
+- R1 review `docs/r1/reviews/A4_GATE_RELEASE_PATH_INDEPENDENT_REVIEW_20261210.md` at `1060dc253` returned
   **FINAL VERDICT: NOT ACCEPTED** (B1–B6, M1–M3).
-- The final branch delta is intended to answer the reader, authorization, malformed-reply, prior-STOP,
-  host-evidence and chain-report findings. A fresh exact-tip review is required before delivery; no acceptance is
-  claimed here.
+- Fresh exact-tip R2 review `docs/r1/reviews/A4_GATE_RELEASE_PATH_INDEPENDENT_REVIEW_R2_20261210.md`, review tip
+  `389401677bfce6802cabb12f1f9d34c224526a4c`, returned **FINAL VERDICT: NOT ACCEPTED** at `439d17d7a`.
+  R2-B1–B8 and M1–M4 remain: incompatible runner/checker runtime schemas; an authorization draft that fails its
+  checker; secondary-reader authority bypass; missing signed-amendment gate in `build-inputs`; malformed-envelope
+  fallbacks; incomplete attempt-2 STOP admission; unenforced signed Ada floor/template/effective settings/co-tenant
+  evidence; free-text chain-report reads; verdict-only review binding; synthetic-only dry-run; under-validated
+  PRE-SELECT/transitive evidence; and missing chain-row ordering.
+- No acceptance is claimed. The running suite is baseline evidence for the old tip only; the fixed tip will require a
+  new matched suite and exact-tip review.
 
 ## Jobs and next
 
@@ -40,9 +46,10 @@ on the remote task branch under the card's push rule.
 - **Running elsewhere:** Compute report 180 records no active Paper B job. HPO-REF
   `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped after 252/252 campaigns and
   before any audit; do not relaunch it. Remedy A awaits the author's signature/publication.
-- **Next:** finish the matched suite, obtain exact-tip tier-E review, fix any findings, push each new commit
-  immediately, and replace this checkpoint with the finished-task report. After coordinator publication, Compute
-  owns the bound Ada train/dev dry-run and later supplementary freeze under the signed amendment/authorization.
+- **Next:** fix R2-B1–B8/M1–M4 on the task branch, push each commit immediately, rerun focused and matched full suites,
+  and obtain a fresh exact-tip tier-E review. The production train/dev dry-run must be explicitly assigned to Compute
+  with acceptance criteria or delivered before the task is called complete. After coordinator publication, Compute
+  owns the bound Ada dry-run and later supplementary freeze under the signed amendment/authorization.
 
 **Decided alone:** resumed and pushed the existing task branch, preserved prior review evidence, and discarded the
 invalid collection-aborted suite attempt. Publication to `main` remains with the coordinator.
