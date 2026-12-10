@@ -269,4 +269,80 @@ successes, 0 failures, 3.218482943 worker-hours, no audit/table/contrast, and th
 `_sigma_table()` `KeyError: 'openml_climate'` root cause. The blocking issue is the
 incomplete capture bundle, not the reported STOP result.
 
-FINAL VERDICT: NOT ACCEPTED
+FINAL VERDICT (ROUND 1): NOT ACCEPTED
+
+## Round 2 recheck
+
+**Rechecked tip:** `ec52519f59742aae7eece61a7bdd9525006a565a`, the current
+`compute-20261210-hpo-stop`. Its parent is `f6adf35539ed1f71ccc5a3054a1f18d1dc3eac38`
+and that parent's parent is my Round 1 review commit
+`c8d222da171c5643f6419ad22ddc43398db84f5d`. I used a fresh detached worktree
+`.wt-review-hpo-stop-20261210-r2`; no host write, no job, no sealed/test data.
+
+`ec52519f5` changes only `RECORD.md`, `captures/SHA256SUMS`,
+`captures/cotenancy.log`, `captures/prod-20261210a.log` and
+`captures/root-cause.txt` relative to Round 1 (2,384 insertions, 20 deletions). The
+one-line follow-up from `f6adf3553` to `ec52519f5` changes only Option A to the
+`REPO / NOISE_SOURCE_PATH` + hash-check wording.
+
+### B1 — closed
+
+`git ls-tree` now shows both logs in the commit. From a clean checkout of `ec52519f5`:
+
+```text
+STOP.json: OK
+campaigns.json: OK
+cotenancy.log: OK
+plan.json: OK
+preflight.json: OK
+prod-20261210a.log: OK
+prod-20261210a.rc: OK
+run-SHA256SUMS.txt: OK
+stage-SHA256SUMS.txt: OK
+traceback.txt: OK
+campaign-summary.json: OK
+cotenancy-summary.json: OK
+root-cause.txt: OK
+```
+
+`sha256sum -c SHA256SUMS` returns **rc 0**, **13/13 OK**. The two log hashes are the
+Round 1 values (`a054158b…` and `0452833c…`); the changed `root-cause.txt` hash
+`27ded412…` is updated in both `captures/SHA256SUMS` and the RECORD Required-hashes
+table. Both logs are still matched by `.gitignore:*.log` but are now tracked
+(force-added); `git ls-files` and `git ls-tree` confirm them. B1 is fixed.
+
+### M1–M3 and N1–N4 — closure check
+
+| Finding | Recheck against `ec52519f5` | Status |
+|---|---|---|
+| **M1** label/eval overclaim | RECORD lines 52–55 now say the campaign worker read the authorized T0 training/validation labels and validation metrics, computed no test or evaluation value, read no T1 label, and used no GPU. This matches the code path (`hpo_runner.py:141,150-152`; harness `benchmark.py` computes `val_auc`/`val_accuracy`) and the host summaries (`gpu_model: null`, `proposer_gpu_seconds: 0.0` for all 252). | Resolved; one wording nit remains (M1r). |
+| **M2** preflight credited with campaign/audit paths | RECORD lines 79–81 now state the preflight started nothing (`worker_runs: 0`, `manager_calls: 0`), and that the 6301–6302 smoke exercised the campaign/audit paths; neither called `_sigma_table()`. This matches `preflight.json` and the smoke description. | Resolved. |
+| **M3** note prose vs key block | RECORD lines 86–90 + Review response now disclose that the note's prose is a stale-prose inconsistency, that the launch used the signed key block, and that the PLAN row binds it. PLAN §10 10 Dec (a) line 1989 records the author's approval and line 1993 `R1-HPO-REF-STAGE` binds the signed note sha `b2c4fa1f…`. The note itself still says “draft authorization / approved: false / authorizes nothing” at lines 1–4 while its key block says `approved: true`, `signed_by: author`. The record now discloses this honestly; the note prose should be cleaned when it is re-issued (M3r). | Resolved by disclosure; note cleanup remains for the reissue. |
+| **N1** cwd-dependent fix | Option A now says the fix reads `REPO / NOISE_SOURCE_PATH` after the pinned `NOISE_SOURCE_SHA256` check; `captures/root-cause.txt` contains the matching diff (`from r1.harness import REPO`, hash check, `noise_table(path)`). `hashlib` and `StageStop` are already imported in `hpo_stage.py`; `REPO` is the repo root. This matches `d3_analysis.verify_sigma_against_noise_source()` and is cwd-independent. | Resolved. |
+| **N2** STOP paragraph claim | RECORD lines 86–90 now explicitly say the `KeyError` is not an enumerated STOP trigger, but that no table/contrast can be produced and the signed-launcher pin still requires an author row. This matches the note's lines 225–230. | Resolved. |
+| **N3** projection comparison | RECORD lines 47–48 now state 3.2185 h is **27.6 % above** the 2.5224 h smoke projection and far below the 37.5 h bound. Arithmetic: 3.218482943 / 2.5224 − 1 = 27.60 %. | Resolved. |
+| **N4** clock conventions | RECORD line 36 now labels the wrapper times (`09:15:30Z` / `09:41:26Z`) and the `STOP.json` stage times (`09:15:39Z` / `09:41:11Z`) separately. Both match the Round 1 host/read-back evidence. | Resolved. |
+
+### Residual observations
+
+- **M1r (minor wording):** “computed no test or evaluation value” is still broader than
+  the evidence: the campaign computes and reads validation metrics (`val_auc`,
+  `val_accuracy`), as the new sentence itself says. The precise wording is “no
+  test-split or sealed evaluation value”; the current sentence is understandable in
+  context but should be tightened.
+- **M3r (nit):** the signed note on disk still contains the contradictory draft header.
+  The record now discloses this and the key block/PLAN row are authoritative, but the
+  reissued note should remove the stale “draft / approved: false / authorizes nothing”
+  prose.
+- **Process note:** `ec52519f5` still carries the Round 1 `REVIEW.md` (whose final line
+  is `NOT ACCEPTED`), because the Round 2 update is on the review branch. The updated
+  `REVIEW.md` must be merged or cherry-picked into the report branch before publication;
+  otherwise the record's “final verdict ... in `REVIEW.md`” would point at the Round 1
+  text.
+
+No blocking issue remains: B1 is fixed 13/13, and M1–M3/N1–N4 are addressed in the text
+against the evidence. The Round 1 substantive verification (252/5,040/0, 3.218482943
+worker-hours, no audit/table/contrast, exact `_sigma_table()` `KeyError` root cause,
+11,757/11,757 run checksum and 2/2 stage checksum) is unchanged.
+
+FINAL VERDICT: ACCEPTED WITH MINORS

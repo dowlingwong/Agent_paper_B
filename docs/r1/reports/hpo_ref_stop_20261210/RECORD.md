@@ -50,8 +50,8 @@ successes and zero failures; the launcher then died at `_sigma_table()` with
 - **No audit ran:** `run/audits/` is empty, there is no `outcome_table.json`, no `stage.json`,
   and `STOP.json` records `records: 252`, `status: STOP`.
 - **The campaign worker read the authorized T0 training and validation labels and
-  validation metrics; it computed no test or evaluation value, read no T1 label, and used
-  no GPU.** The campaign phase only writes T0 campaign records under the run directory.
+  validation metrics; it computed no test-split or sealed evaluation value, read no T1
+  label, and used no GPU.** The campaign phase only writes T0 campaign records under the run directory.
 
 ## What failed
 
@@ -144,8 +144,11 @@ Fresh agent `hpo-stop-reviewer`; no host write, no job, no sealed or test read.
   captures were excluded by `.gitignore`, so `captures/SHA256SUMS` failed 2/13. M1–M3
   and N1–N4 were wording/precision findings. All are fixed in the follow-up commit that
   carries this section; the two logs are force-added and `sha256sum -c` is 13/13.
-- **Round 2:** the reviewer rechecks the fixed tip; the final verdict is stated in
-  `REVIEW.md` and in the `coord/compute` report.
+- **Round 2: ACCEPTED WITH MINORS** at `ec52519f59742aae7eece61a7bdd9525006a565a`
+  (review tip `2939893f132140be20b9b659648115a15d94778a`). B1 is fixed 13/13 and
+  M1–M3/N1–N4 are resolved; the two residual items are the M1 wording (tightened in the
+  commit carrying this section) and the note's stale draft prose (for the re-issued
+  note). The Round 1 substantive verification is unchanged.
 
 ## Review response
 
@@ -159,6 +162,7 @@ Fresh agent `hpo-stop-reviewer`; no host write, no job, no sealed or test read.
 | N2: "STOP paragraph applies" | Replaced with the precise consequence and the fact that this KeyError is not an enumerated trigger. |
 | N3: loose projection comparison | States +27.6 % vs the smoke projection, below the 37.5 h bound. |
 | N4: two clock conventions | Both wrapper and `STOP.json` times are labelled. |
+| M1r (round-2 minor): "no evaluation value" was broad | Tightened to "no test-split or sealed evaluation value"; the validation metrics read by the campaign are stated. |
 
 ## What happens next
 
