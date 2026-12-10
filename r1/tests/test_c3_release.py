@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from r1.c3 import analysis_guard, audit, gate_input_builder as B, p3_split, release as R, release_checks
+from r1.c3 import release_prerequisites as RP
 from r1.harness import REPO
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -59,12 +60,24 @@ class Paper:
         self.root = root
         root.mkdir()
         _git(root, "init", "-q")
-        for rel in (R.GATE_PATH, R.BUILDER_PATH, R.RELEASE_PATH, R.CHECKS_PATH):
+        for rel in (R.GATE_PATH, R.BUILDER_PATH, R.RELEASE_PATH, R.CHECKS_PATH,
+                    "r1/c3/a4_contract.py", "r1/c3/a4_freeze.py", "r1/c3/release_prerequisites.py", RP.POSTFREEZE_PATH,
+                    "r1/c3/labels.py", "r1/c3/arms_freeze.py",
+                    "r1/c3/arms_constants.py", "r1/c3/train/sft_data.py", "r1/c3/fold_analysis.py",
+                    "r1/c3/audit.py", "r1/c3/dataset.py", "r1/c3/features.py", "r1/c3/sweep1_compat.py",
+                    "r1/c3/sweep2_batch.py", "r1/c3/arms.py", "r1/c3/p3_split.py"):
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / rel, root / rel)
         self.gate_sha = _sha((root / R.GATE_PATH).read_bytes())
         self.builder_sha = _sha((root / R.BUILDER_PATH).read_bytes())
         self.write(R.PREREG_PATH, self.prereg())
+        self.prereg_sha = _sha((root / R.PREREG_PATH).read_bytes())
+        tail_fields = {"frozen": "true", "base_preregistration_sha256": self.prereg_sha,
+                       "original_gate_input_builder_sha256": self.builder_sha,
+                       "signed_by": "synthetic author", "frozen_utc": "2026-11-27T00:00:00Z",
+                       **{key: _sha((root / path).read_bytes()) for key, path in R.G5_TAILS_CODE_PINS.items()}}
+        self.write(R.G5_TAILS_AMENDMENT_PATH, "# synthetic G.5 tail-law amendment\n\n```text\n" +
+                   "".join(f"{key}: {value}\n" for key, value in tail_fields.items()) + "```\n")
         self.write(ARMS, "arms frozen (synthetic)\n")
         self.write(G1B, '{"synthetic": true}\n')
         self.code = self.commit("code")
@@ -109,6 +122,12 @@ class Paper:
             args.update(g1b={"mlab_cifar10": (G1B, self.g1b_sha)})
         args.update(kw)
         return R.row_text(tier, stage, **args)
+
+    def g5_row(self):
+        digest = _sha((self.root / R.G5_TAILS_AMENDMENT_PATH).read_bytes())
+        return (R.G5_TAILS_AMENDMENT_ROW,
+                f"Use the reviewed G.5 tail-law amendment `{R.G5_TAILS_AMENDMENT_PATH}` "
+                f"sha256 `{digest}` with implementation commit `{self.code}`.")
 
     def plan(self, rows, *, raw=None, v31=True, publish=True):
         body = "".join(f"| {i} | {d} |\n" for i, d in ([("R1-BX-D8-CONFIRM-V31", self.v31())] if v31 else []) + rows)
@@ -191,10 +210,11 @@ def test_author_rows_find_what_the_analysis_guard_finds_on_the_real_plan():
     gate_sha = _sha((REPO / "r1/c3/gate.py").read_bytes())
     rows = [d for i, d in R.author_rows(plan) if i == analysis_guard.CONFIRM_V31_ID]
     assert len(rows) == 1 and re.fullmatch(analysis_guard._confirm_v31_pattern(gate_sha), rows[0])
-    # main 985dd45d signed the T0 train/dev row; the test rows and the T1 rows are not on the plan yet. The signed
-    # row parses as the release step reads it (prereg, split and release commit as published).
+    # Published main has the T0 train/dev release and the T1 train/dev unseal; neither test-release row is signed yet.
+    # Historical train/dev receipts keep their original builder path.  Card S3 is a merge gate: this replacement
+    # release.py is not published until the separately signed code-pin supersession exists.
     released = [i for i, _ in R.author_rows(plan) if i in R.ROWS.values()]
-    assert released == [R.ROWS[("T0", "traindev")]]
+    assert released == [R.ROWS[("T0", "traindev")], R.ROWS[("T1", "traindev")]]
     row = R.release_row("T0", "traindev")
     assert row["row_id"] == "R1-S2-LABELS-TRAINDEV-RELEASE"
 

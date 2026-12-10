@@ -52,6 +52,11 @@ instance**. Mechanism:
   reader re-derives P3 membership, by the split file the row cites (the receipt's ``split_sha256``), so a v1 row never
   admits a joining node's instance.
 
+* **A4 staged freeze** (R1-A4-STAGED-FREEZE). A test row also binds one signed A4 disposition record
+  (supplementary freeze or omission) and the amendment authorising the release-code pin update. The release
+  prerequisite checker verifies the A4 confirm/host-review evidence and post-freeze units 3--5 (or their A§12
+  item 22 omissions) before any protected input is opened. A4 artifacts stay on the protected Compute host.
+
 What may be read before release: counts and divergence diagnostics without values (the receipts' counts).
 A lock forbids reads; it cannot prevent a deliberate read (copying a block elsewhere, editing a receipt), which is a
 STOP (§6).
@@ -134,6 +139,13 @@ def row_pattern(tier: str, stage: str) -> str:
     pre += (r"(?: and the G\.5 tail-law amendment \(`" + re.escape(G5_TAILS_AMENDMENT_PATH) +
             r"`, sha256 `(?P<tail_amendment>" + _HEX + r")`\))?")
     arms = r", after the arms-frozen record `(?P<arms_path>docs/r1/[A-Za-z0-9_./-]+\.md)` \(sha256 `(?P<arms>" + _HEX + r")`\)"
+    a4 = (r"(?: and the signed A4 disposition record `(?P<a4_path>docs/r1/[A-Za-z0-9_./-]+\.md)` "
+          r"\(sha256 `(?P<a4>" + _HEX + r")`\) under the A4 preregistration amendment "
+          r"`(?P<a4_amendment_path>docs/r1/authorizations/[A-Za-z0-9_./-]+\.md)` "
+          r"\(sha256 `(?P<a4_amendment>" + _HEX + r")`\))?")
+    supersession = (r"(?: and the G\.5 code-pin supersession "
+                    r"`(?P<supersession_path>docs/r1/authorizations/[A-Za-z0-9_./-]+\.md)` "
+                    r"\(sha256 `(?P<supersession>" + _HEX + r")`\))?")
     tail = (r", partitioned by the P3 split file \(sha256 `(?P<split>" + _HEX + r")`\) with the release step "
             r"`r1/c3/release\.py` @ `(?P<commit>" + _COMMIT + r")`\.")
     what = re.escape(WHAT[tier])
@@ -143,18 +155,25 @@ def row_pattern(tier: str, stage: str) -> str:
             g1b = r", with the T1 nodes' G\.1b noise summaries (?P<g1b>" + _G1B_ITEM + r"(?:; " + _G1B_ITEM + r")*)"
         return (pre + r": the train and dev label blocks of " + what + g1b + tail +
                 r" No test label and no evaluation value is released by this row\.")
-    return pre + arms + r": the test label blocks and every evaluation block of " + what + tail
+    return pre + arms + a4 + supersession + r": the test label blocks and every evaluation block of " + what + tail
 
 
 def row_text(tier: str, stage: str, *, prereg: str, split: str, commit: str, arms_path: str | None = None,
-             arms: str | None = None, g1b: dict | None = None, tail_amendment: str | None = None) -> str:
+             arms: str | None = None, g1b: dict | None = None, tail_amendment: str | None = None,
+             a4_path: str | None = None, a4: str | None = None,
+             a4_amendment_path: str | None = None, a4_amendment: str | None = None,
+             supersession_path: str | None = None, supersession: str | None = None) -> str:
     """The decision text of a release row with the values filled in (for the drafts and tests). ``g1b``:
-    {node: (path, sha256)} for the T1 train/dev row (PRE-DELTA)."""
+    {node: (path, sha256)} for the T1 train/dev row (PRE-DELTA).  A test row may bind the signed A4
+    supplementary-freeze or omission record and the amendment that authorises the release-code pin update."""
     head = (f"Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`{PREREG_PATH}`, "
             f"sha256 `{prereg}`)")
     if tail_amendment is not None:
         head += f" and the G.5 tail-law amendment (`{G5_TAILS_AMENDMENT_PATH}`, sha256 `{tail_amendment}`)"
     tail = f", partitioned by the P3 split file (sha256 `{split}`) with the release step `r1/c3/release.py` @ `{commit}`."
+    supplied = (a4_path, a4, a4_amendment_path, a4_amendment, supersession_path, supersession)
+    if stage != "test" and any(value is not None for value in supplied):
+        raise ReleaseStop("STOP: A4 disposition arguments belong only to a test-release row")
     if stage == "traindev":
         mid = ""
         if tier == "T1":
@@ -162,8 +181,15 @@ def row_text(tier: str, stage: str, *, prereg: str, split: str, commit: str, arm
                 f"`{n}`: `{p}` (sha256 `{h}`)" for n, (p, h) in sorted((g1b or {}).items()))
         return (head + f": the train and dev label blocks of {WHAT[tier]}" + mid + tail +
                 " No test label and no evaluation value is released by this row.")
-    return (head + f", after the arms-frozen record `{arms_path}` (sha256 `{arms}`): the test label blocks and every "
-            f"evaluation block of {WHAT[tier]}" + tail)
+    if any(value is not None for value in supplied) and not all(isinstance(value, str) and value for value in supplied):
+        raise ReleaseStop("STOP: an A4 test-release disposition needs all six path/digest arguments")
+    a4_text = ""
+    if a4_path is not None:
+        a4_text = (f" and the signed A4 disposition record `{a4_path}` (sha256 `{a4}`) under the A4 "
+                   f"preregistration amendment `{a4_amendment_path}` (sha256 `{a4_amendment}`) "
+                   f"and the G.5 code-pin supersession `{supersession_path}` (sha256 `{supersession}`)")
+    return (head + f", after the arms-frozen record `{arms_path}` (sha256 `{arms}`)" + a4_text +
+            f": the test label blocks and every evaluation block of {WHAT[tier]}" + tail)
 
 
 # ---------------------------------------------------------------------------------------- committed authority
@@ -320,7 +346,7 @@ def g5_tail_amendment_published(root=None) -> bool:
     return any(key == G5_TAILS_AMENDMENT_ROW for key, _ in author_rows(data))
 
 
-def _g5_tails_prereg(base_sha: str, original_builder: str, root=None) -> dict:
+def _g5_tails_prereg(base_sha: str, original_builder: str, root=None, *, a4=None, supersession=None) -> dict:
     """Resolve an exact author-approved amendment before accepting a replacement builder."""
     rows = [decision for key, decision in author_rows(_committed("docs/r1/PLAN.md", root).decode())
             if key == G5_TAILS_AMENDMENT_ROW]
@@ -358,8 +384,17 @@ def _g5_tails_prereg(base_sha: str, original_builder: str, root=None) -> dict:
         _git("merge-base", "--is-ancestor", commit, "HEAD", root=root)
         _git("merge-base", "--is-ancestor", commit, published, root=root)
         for key, path in G5_TAILS_CODE_PINS.items():
-            if fields[key] != _sha(_committed(path, root)) or fields[key] != _sha(
-                    _git("show", f"{commit}:{path}", root=root)):
+            current = _sha(_committed(path, root))
+            declared = _sha(_git("show", f"{commit}:{path}", root=root))
+            if key == "release_sha256" and current != fields[key]:
+                if supersession is None:
+                    raise ReleaseStop("STOP: the G.5 tail-law amendment does not bind r1/c3/release.py")
+                if fields[key] != supersession["original_release_sha256"] or \
+                        current != supersession["code_pins"]["release_sha256"] or \
+                        declared != fields[key]:
+                    raise ReleaseStop("STOP: the signed G.5 code-pin supersession does not narrowly replace release.py")
+                continue
+            if fields[key] != current or fields[key] != declared:
                 raise ReleaseStop(f"STOP: the G.5 tail-law amendment does not bind {path}")
     except _GIT_ERRORS as exc:
         raise ReleaseStop("STOP: the G.5 tail-law implementation is not the reviewed published commit") from exc
@@ -400,6 +435,12 @@ def prereg_frozen(root=None, *, historical_builder_commit: str | None = None) ->
         raise ReleaseStop("STOP: the preregistration has no frozen_utc (YYYY-MM-DDTHH:MM[:SS]Z)")
     base_sha = _sha(data)
     if historical_builder_commit is not None:
+        from r1.c3 import a4_freeze
+        try:
+            if a4_freeze.maybe_check_supersession(root) is not None:
+                a4_freeze.release_pin_allowed(root)
+        except a4_freeze.A4FreezeError as exc:
+            raise ReleaseStop(str(exc)) from exc
         try:
             builder = _sha(_git("show", f"{historical_builder_commit}:{BUILDER_PATH}", root=root))
         except _GIT_ERRORS as exc:
@@ -408,9 +449,20 @@ def prereg_frozen(root=None, *, historical_builder_commit: str | None = None) ->
             raise ReleaseStop("STOP: the historical gate-input builder is not the one the preregistration binds")
         return {"sha256": base_sha, "builder_sha256": builder, "gate_sha256": gate}
     builder = _sha(_committed(BUILDER_PATH, root))
+    from r1.c3 import a4_freeze
+    a4 = a4_freeze.maybe_check_amendment(root)
+    supersession = a4_freeze.maybe_check_supersession(root)
     if block["gate_input_builder_sha256"] != builder or g5_tail_amendment_published(root):
-        return _g5_tails_prereg(base_sha, block["gate_input_builder_sha256"], root)
-    return {"sha256": base_sha, "builder_sha256": builder, "gate_sha256": gate}
+        out = _g5_tails_prereg(base_sha, block["gate_input_builder_sha256"], root, a4=a4,
+                               supersession=supersession)
+    else:
+        out = {"sha256": base_sha, "builder_sha256": builder, "gate_sha256": gate}
+    if a4 is not None:
+        out.update(a4_amendment_sha256=a4["sha256"], a4_amendment_path=a4["path"])
+    if supersession is not None:
+        out.update(g5_code_pin_supersession_sha256=supersession["sha256"],
+                   g5_code_pin_supersession_path=supersession["path"])
+    return out
 
 
 def split_v2_amendment(root=None) -> dict:
@@ -462,6 +514,25 @@ def split_v2_amendment(root=None) -> dict:
     return {"path": SPLIT_AMENDMENT_PATH, "sha256": _sha(data)}
 
 
+def _a4_cross_tier(plan: str, tier: str, match) -> None:
+    """Both tier rows, when present, must carry the identical A4 disposition tuple."""
+    tuples = {}
+    for t in TIERS:
+        rows = [d for i, d in author_rows(plan) if i == ROWS[(t, "test")]]
+        if not rows:
+            continue
+        if len(rows) != 1:
+            raise ReleaseStop(f"STOP: {ROWS[(t, 'test')]} is not unique")
+        m = re.fullmatch(row_pattern(t, "test"), rows[0])
+        if m is None:
+            raise ReleaseStop(f"STOP: {ROWS[(t, 'test')]} does not have the exact release text (§8 draft)")
+        tuples[t] = (m.group("arms_path"), m.group("arms"), m.group("a4_path"), m.group("a4"),
+                     m.group("a4_amendment_path"), m.group("a4_amendment"),
+                     m.group("supersession_path"), m.group("supersession"))
+    if len(set(tuples.values())) > 1:
+        raise ReleaseStop("STOP: T0 and T1 test-release rows bind different primary/A4 dispositions")
+
+
 def release_row(tier: str, stage: str, *, writing: bool = False, root=None) -> dict:
     """The exact release row of (tier, stage) in the committed PLAN, with every cited binding checked. ``writing``:
     the running ``release.py`` must also be the cited commit's (the release step itself)."""
@@ -509,6 +580,32 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None) -> d
         if _sha(_committed(m.group("arms_path"), root)) != m.group("arms"):
             raise ReleaseStop(f"STOP: the arms-frozen record cited by {rid} is missing or changed")
         out.update(arms_frozen_path=m.group("arms_path"), arms_frozen_sha256=m.group("arms"))
+        from r1.c3 import a4_freeze
+        a4_values = (m.group("a4_path"), m.group("a4"), m.group("a4_amendment_path"), m.group("a4_amendment"),
+                     m.group("supersession_path"), m.group("supersession"))
+        a4_required = pre.get("a4_amendment_sha256") is not None or a4_freeze.staged_freeze_required(root)
+        if a4_required:
+            if not all(isinstance(value, str) and value for value in a4_values):
+                raise ReleaseStop("STOP: R1-A4-STAGED-FREEZE requires an A4 supplementary record or signed omission")
+            if m.group("arms_path") != a4_freeze.PRIMARY_RECORD_PATH or \
+                    m.group("arms") != a4_freeze.PRIMARY_RECORD_SHA256:
+                raise ReleaseStop("STOP: the A4 test-release row must bind the confirmed primary record")
+            if m.group("a4_amendment_path") != pre.get("a4_amendment_path") or \
+                    m.group("a4_amendment") != pre.get("a4_amendment_sha256"):
+                raise ReleaseStop("STOP: the A4 disposition does not cite the effective signed amendment")
+            if m.group("supersession_path") != pre.get("g5_code_pin_supersession_path") or \
+                    m.group("supersession") != pre.get("g5_code_pin_supersession_sha256"):
+                raise ReleaseStop("STOP: the A4 disposition does not cite the effective signed code-pin supersession")
+            _a4_cross_tier(plan, tier, m)
+            checked = a4_freeze.check_disposition(m.group("a4_path"), m.group("a4"), root=root,
+                                                  verify_artifacts=False, allow_test_release_row=True)
+            out.update(a4_disposition_path=m.group("a4_path"), a4_disposition_sha256=m.group("a4"),
+                       a4_disposition=checked["kind"], a4_amendment_path=m.group("a4_amendment_path"),
+                       a4_amendment_sha256=m.group("a4_amendment"),
+                       g5_code_pin_supersession_path=m.group("supersession_path"),
+                       g5_code_pin_supersession_sha256=m.group("supersession"))
+        elif any(value is not None for value in a4_values):
+            raise ReleaseStop("STOP: an A4 disposition is present without the signed staged-freeze amendment")
     if tier == "T1" and stage == "traindev":
         g1b = {}
         for node, path, digest in re.findall(r"`([a-z0-9_]+)`: `([A-Za-z0-9_./-]+)` \(sha256 `(" + _HEX + r")`\)",
@@ -531,10 +628,13 @@ def _row_assignment(row: dict) -> dict:
 
 
 def test_released(tier: str = "T0", root=None) -> bool:
+    """True only when the row and every pre-release prerequisite pass; locks fail closed."""
     try:
-        release_row(tier, "test", root=root)
+        row = release_row(tier, "test", root=root)
+        from r1.c3 import release_prerequisites
+        release_prerequisites.check_prerequisites(tier, row, root=root)
         return True
-    except ReleaseStop:
+    except (ReleaseStop, RuntimeError, ValueError):
         return False
 
 
@@ -629,7 +729,9 @@ def _instance_of_pid(pid) -> str:
 
 
 PUBLISHED_PATHS = ("docs/r1/PLAN.md", PREREG_PATH, RELEASE_PATH, CHECKS_PATH, GATE_PATH, BUILDER_PATH, SPLIT_PATH,
-                   SPLIT_V2_PATH, "r1/c3/p3_split.py", "r1/c3/audit.py", "r1/c3/dataset.py", "r1/c3/analysis_guard.py")
+                   SPLIT_V2_PATH, "r1/c3/p3_split.py", "r1/c3/audit.py", "r1/c3/dataset.py",
+                   "r1/c3/analysis_guard.py", "r1/c3/a4_contract.py", "r1/c3/a4_freeze.py",
+                   "r1/c3/release_prerequisites.py")
 
 
 def _published_clean(release_checks, extra_paths=()) -> bytes:
@@ -639,8 +741,9 @@ def _published_clean(release_checks, extra_paths=()) -> bytes:
     if Path(release_checks.__file__).resolve() != (REPO / CHECKS_PATH).resolve():
         raise ReleaseStop(f"STOP: the integrity checks imported are not this checkout's {CHECKS_PATH}")
     from r1.c3 import analysis_guard as _ag, audit as _au, dataset as _ds, p3_split as _ps
+    from r1.c3 import a4_contract as _ac, a4_freeze as _a4, release_prerequisites as _rp
     here = Path(__file__).resolve().parent
-    for mod in (_ag, _au, _ds, _ps):
+    for mod in (_ag, _au, _ds, _ps, _ac, _a4, _rp):
         name = mod.__name__.rsplit(".", 1)[1]
         if Path(mod.__file__).resolve() != here / f"{name}.py":
             raise ReleaseStop(f"STOP: r1.c3.{name} is not the module file beside release.py (shadowed?)")
@@ -687,9 +790,31 @@ def release(stage: str, *, source: str, table_dir, audit_dir, out_root, integrit
     head = _head()
     require_d8_confirmation()
     row = release_row(tier, stage, writing=True)
+    preconditions = None
+    if stage == "test":
+        from r1.c3 import release_prerequisites
+        preconditions = release_prerequisites.check_prerequisites(tier, row)
     out = out_root / source / stage
     if out.exists():
         raise ReleaseStop(f"STOP: {out} exists; a release is written once")
+    cited = ([row["arms_frozen_path"]] if "arms_frozen_path" in row else []) + \
+        ([row["a4_disposition_path"], row["a4_amendment_path"]] if "a4_disposition_path" in row else []) + \
+        [v["path"] for v in (row.get("g1b_summaries") or {}).values()] + \
+        ([SPLIT_AMENDMENT_PATH] if row["split_sha256"] == p3_split.P3_SPLIT_V2_SHA256 else [])
+    if preconditions is not None:
+        cited += [u["review_path"] for u in preconditions["units"].values() if u["status"] == "bound" and
+                  "review_path" in u]
+        chain = preconditions["unit5_chain_check"]
+        if chain["status"] == "committed":
+            cited += [chain["path"], chain["sums_path"], chain["report_path"], chain["binding_path"]]
+        publication = preconditions["a4"].get("publication") or {}
+        cited += [publication[key] for key in ("host_check_path", "review_path") if key in publication]
+    cited = sorted(set(cited))
+    checks_bytes = _published_clean(release_checks, cited)
+    check = release_checks.INTEGRITY_CHECKS.get(source)
+    if check is None:
+        raise ReleaseStop(f"STOP: no reviewed integrity check for {source} (§6 carve-out); add one to "
+                          f"{CHECKS_PATH} before its release")
     proposals = (table_dir / "proposals.jsonl").read_bytes()
     label_bytes = (audit_dir / "label_block.jsonl").read_bytes()
     if stage == "test":
@@ -697,14 +822,6 @@ def release(stage: str, *, source: str, table_dir, audit_dir, out_root, integrit
         if prior["inputs"]["label_block_sha256"] != _sha(label_bytes) or \
                 prior["inputs"]["proposals_sha256"] != _sha(proposals):
             raise ReleaseStop("STOP: the test release must use the label block and table of the traindev release")
-    cited = ([row["arms_frozen_path"]] if "arms_frozen_path" in row else []) + \
-        [v["path"] for v in (row.get("g1b_summaries") or {}).values()] + \
-        ([SPLIT_AMENDMENT_PATH] if row["split_sha256"] == p3_split.P3_SPLIT_V2_SHA256 else [])
-    checks_bytes = _published_clean(release_checks, cited)
-    check = release_checks.INTEGRITY_CHECKS.get(source)
-    if check is None:
-        raise ReleaseStop(f"STOP: no reviewed integrity check for {source} (§6 carve-out); add one to "
-                          f"{CHECKS_PATH} before its release")
     failure = None
     try:
         integrity = check(table_dir, audit_dir, **integrity_args)
@@ -846,6 +963,9 @@ def open_partition(part_dir, *, expect_source: str, expect_stage: str,
     for k, v in row.items():
         if receipt.get(k) != v:
             raise ReleaseStop(f"STOP: {rp} no longer matches {row['row_id']} ({k})")
+    if expect_stage == "test":
+        from r1.c3 import release_prerequisites
+        release_prerequisites.check_prerequisites(receipt["tier"], row)
     assign = _row_assignment(row)
     out = {}
     for name, digest in receipt["outputs"].items():
