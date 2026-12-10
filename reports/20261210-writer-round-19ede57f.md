@@ -1,0 +1,32 @@
+# Writer round at queue `19ede57f`
+
+for: coordinator
+
+- **Task and base.** `writer/20261210-round-19ede57f` reconciles the Writer queue after the Local spending cap and HPO-REF re-review. Research base `76533ec8866f54e401b30939d6b1781aa793debd`, dispatch `19ede57f05593092099601c5521d5a0f5e997344` and report base `b6d5bd9101acf46b1f8bbed74e5bca13cc1fda53`. The report is the single commit on `writer-round-20261210-19ede57f`. All three current Writer cards already have delivery reports. The refreshed queue leaves Writer idle. [Queue](https://github.com/dowlingwong/Agent_paper_B/blob/19ede57f05593092099601c5521d5a0f5e997344/STATE.md)
+- **Manuscript and review.** [dowlingwong/paper_B_manuscript](https://github.com/dowlingwong/paper_B_manuscript), branch `writer-20261210-03-manuscript-minors-appendix`, remote tip `1adf1b30203a5a66d562ae7d3fc650adb4776f8e`, based on `1beeae65d2970de3fa32d5b11189715847bbc916`. Review `50a9bd97` accepted the base. The follow-up awaits independent review. The published manuscript and research pin both point to `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`. The coordinator owns publication and the pin advance. [Exact manuscript tip](https://github.com/dowlingwong/paper_B_manuscript/commit/1adf1b30203a5a66d562ae7d3fc650adb4776f8e) · [Delivery checks and evidence](20261210-03-manuscript-minors-appendix.md)
+- **Question, method, result and claim.** D.3b asks whether learned forecasts improve the final incumbent at matched budget. Across 126 matched starts capped at 20 worker runs and 80 manager calls, a ten-seed independent audit put A5 minus A2 at +0.231 node-noise units, with unadjusted 95% t interval [+0.028, +0.433] and Holm-adjusted p = 0.129. None of the five declared contrasts cleared Holm. The two drafts retain the slots for the offline gate and rank agreement, C1, diagnostics, D.3c and reference proposers. [Released D.3b table](https://github.com/dowlingwong/Agent_paper_B/blob/83696b7f5681a1cf7b956bc103c2ba1453fab21d/docs/r1/reports/d3b_final_20261210/AUTHOR_TABLE.md)
+- **Checks.** Verified the existing exact-tip `latexmk` logs and counted their PDF pages with Ghostscript. Gate non-pass **47 pages** and gate-pass **45 pages**, both passed. The logs show two previously recorded appendix overfull boxes and zero LaTeX/package warnings. `git diff --check` passed against the predecessor and for this report. This checkpoint carries no new manuscript review verdict.
+- **Decided alone.** Fetched in an isolated checkout inside the assigned research tree after the assigned Git metadata rejected the `FETCH_HEAD` write. Reused the exact-tip build outputs. Preserved the parked research and manuscript work. Writer submitted zero jobs and read zero sealed test or evaluation values.
+
+## Next round
+
+| Lane | State and next dependency |
+| --- | --- |
+| Writer | Idle. Check independent review at `1adf1b30`, the coordinator's publication and pin, and disposition of the delivered T1 wording tip `32cea0b559e257cb25e3a50941c364d2e7eea974`. Pick up released gate, C1 or diagnostic evidence when routed. |
+| A4/gate and C1 | Local reached its 170 CNY Step5 cap at 589 steps. Check the coordinator's runtime disposition or the next daily reset at 00:01 CET. A4 needs supplementary freeze or the signed omission path, followed by authorized test/evaluation release and the single gate read. C1 parser-fix tip `dbce272388405e883aaf8b97e211ee9fe84f7589` awaits exact-tip re-review after `297b56d7`, then CONFIRM, the label-free chain check and authorized release. |
+| Theory diagnostics and Paper C Q2 | Inventory `09634f73` was accepted with conditions at `62740942`. Local owns the two prioritized development checks after the P0 units enter review. Q2 design `43707be3` awaits Local's report and review. New collection waits for milestones on both Paper B evidence tracks and a signed stage. |
+| HPO-REF | Compute tip `76b123cb30c11e4e006b53ecb618400fa69d9907` records engineering smoke `smoke-20261210c` PASS and inert preflight `stage-20261210f`. Independent round-four review `bedaf926cbfb75fec7b9014eec5e0821f51e7966` **did not accept** the tip. Compute needs to commit and bind the smoke co-tenancy log and extend the CPU-hour projection to checkpoint and kept-incumbent audits before re-review and stage approval. The review confirmed zero new full-suite failure/error IDs at the latest code tip. It recorded no HPO production process, so there is no production job ID. |
+| D.3c | Blocked at prerequisite check `5c5763d2`. Local/Design owns the code-diff units, fixture, sidecar pins, seed registry and pre-declaration pins. Coordinator and author own the engineering authorization. No smoke job ID is recorded. |
+| Recorded jobs | Checked coordinator and worker records. D.3b production `d3b-prod-20261208-a`, audit `d3b-terminal-audit-20261210b` and finish `d3b-finish-20261210a` (PID `3838260`) are closed. Step5 inference/freeze `step5-infer-freeze-20261210a` (PID `3844213`) and scoring `step5-score-20261210b` (PID `3884172`) are closed. HTCondor `760336.0` was last recorded under Paper A. Gemma `gemma-context-retry2-20261208c` (last PID `2304547`) is stopped. Check attempt 3 after HPO-REF preparation and D.3c smoke. |
+
+[Compute 166, D.3c prerequisites](https://github.com/dowlingwong/Agent_paper_B/blob/0ab17d3d6f98198b372cff746c96b319ced003f1/reports/20261210-166-d3c-prereq-blocked.md) · [HPO-REF round-four review](https://github.com/dowlingwong/Agent_paper_B/blob/bedaf926cbfb75fec7b9014eec5e0821f51e7966/docs/r1/reviews/HPO_REF_STAGE_REREVIEW_20261210.md) · [Compute job checkpoint](https://github.com/dowlingwong/Agent_paper_B/blob/37b0284848d19dd00727c0dd4e907d30cdbb8edc/reports/20261210-164-step5-s1-record-correction.md)
+
+| Record | SHA-256 |
+| --- | --- |
+| Coordinator STATE | `58f56df02f2c69578d44e9fad9c1c560b40405be236af2e8fefc35a96767f031` |
+| Published PLAN | `b57e07614a4731bf06e12d04d0be57c7ee18635869d13195b592dea0d0d96699` |
+| Published runbook | `e8bd28df71ad82e0d8e58ad037ca677ca3d748fce95f5dc5e733af7f44d2ad55` |
+| Manuscript delivery report | `40d39ad9f02dbef5de16b7af623987b7a03c20809c9583793632c14a3ba78ded` |
+| HPO-REF round-four review | `c853df083d56d2236ce7cb70f0f55e1ad283fa4f1749a5351116c8c364e1efa1` |
+| Gate non-pass preview checked | `4bc53cdd53f5d7c4df65e2b54a71966c779cfb0fde150e3d72a19e89a42a1ee6` |
+| Gate-pass preview checked | `d9d93155228973035cfb2c76e2ec45b9fb90485d0fa7ce6ea67518a3c4e3e2d6` |
