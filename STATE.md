@@ -1026,3 +1026,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **19:45:** MERGED to main: R1-HPO-REF-STAGE-B (signed re-issue hpo_ref_20261210b.md d1ca8933) + R1-A4-SUPPLEMENTARY-FREEZE (signed A4 amendment 139339a6) + HPO stop/remedy branches + reviews + A4 drafts; suite SAME-FAILURE-IDS; D8 OK. Compute cleared to launch the HPO-REF re-run at stage-20261210g.
 
 **20:30:** Local delivered C1 chain-check checkout (95a1eb17; pinned files + hash-checked runner) → short coordinator check routed (17c97078 reviewer). Compute: prepare clone; run after verdict. HPO re-run cleared (Compute busy, will pick up). A4 R2 branch refreshed (2ff2d6f4). step-5 516.24 CNY.
+
+**21:00:** C1 checkout check NOT ACCEPTED (a8c09964): c1_rates.py B1 — sweep-1 index/classification path equality can't pass on real inputs (A§7.4(4) says paths set aside, sha only). Fix carded to Local; 9ca9dc66 withdrawn as CONFIRM basis; chain check waits for the fixed, re-reviewed file.
