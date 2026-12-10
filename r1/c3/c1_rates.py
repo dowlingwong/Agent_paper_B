@@ -329,12 +329,22 @@ def _verify_replay(source: str, table_dir: Path, paper_root: Path, index: Path,
         raise C1Refusal(f"{source}: full source replay refused the table: {exc}") from exc
 
 
-def _index_binding(source: str, build: dict, index_path: Path, classification: Path | None) -> tuple[dict, dict]:
+def _index_binding(source: str, build: dict, index_path: Path, classification: Path | None,
+                   paper_root: Path) -> tuple[dict, dict]:
     pinned = build.get("sweep_index")
     if not isinstance(pinned, dict) or not _valid_sha(pinned.get("sha256")):
         _refuse(f"{source}: build.json does not pin a sweep index")
     pinned_path = pinned.get("path")
-    if not isinstance(pinned_path, str) or Path(pinned_path).resolve() != index_path.resolve():
+    if not isinstance(pinned_path, str):
+        _refuse(f"{source}: build.json has a malformed sweep-index path")
+    if source == "sweep1":
+        # R1-SWEEP1-RELEASE-COMPAT-SCOPE / A§7.4 (4): the sealed build records
+        # /ceph paths and a relative index path, while the replay uses one
+        # /work paper root.  Paths are provenance only for sweep 1; the pinned
+        # SHA-256s remain mandatory and both supplied files must be in-root.
+        if not index_path.resolve().is_relative_to(paper_root.resolve()):
+            _refuse("sweep1: supplied index is outside the paper root")
+    elif Path(pinned_path).resolve() != index_path.resolve():
         _refuse(f"{source}: supplied index is not the index pinned by build.json")
     if _sha_file(index_path) != pinned["sha256"]:
         _refuse(f"{source}: sweep index sha256 mismatch")
@@ -345,11 +355,15 @@ def _index_binding(source: str, build: dict, index_path: Path, classification: P
     if source == "sweep1":
         c = build.get("classification")
         if not isinstance(c, dict) or not _valid_sha(c.get("sha256")) or classification is None or \
-                not isinstance(c.get("path"), str) or Path(c["path"]).resolve() != classification.resolve():
+                not isinstance(c.get("path"), str):
             _refuse("sweep1: supplied classification is not the one pinned by build.json")
+        if not classification.resolve().is_relative_to(paper_root.resolve()):
+            _refuse("sweep1: supplied classification is outside the paper root")
         if _sha_file(classification) != c["sha256"]:
             _refuse("sweep1: classification sha256 mismatch")
         out["classification_sha256"] = c["sha256"]
+        out["sweep_index_paths"] = {"pinned": pinned_path, "supplied": str(index_path)}
+        out["classification_paths"] = {"pinned": c["path"], "supplied": str(classification)}
     return index, out
 
 
@@ -570,7 +584,8 @@ def load_source(binding: Binding, source: str) -> SourceData:
             _refuse("sweep2: a pinned train/dev receipt is required")
         receipt = _pinned_receipt(td, source, "traindev")
         hashes["traindev_receipt_sha256"] = td["sha256"]
-    index, index_hashes = _index_binding(source, build, spec["index"], spec.get("classification"))
+    index, index_hashes = _index_binding(source, build, spec["index"], spec.get("classification"),
+                                         binding.paper_root)
     prebound_paths = None
     if source == "sweep1":
         index = _apply_sweep1_classification_remap(index, spec["classification"], binding.paper_root)
