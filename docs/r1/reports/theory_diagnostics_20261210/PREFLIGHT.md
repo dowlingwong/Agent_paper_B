@@ -96,6 +96,53 @@ scikit-learn 1.3.0. The execution host must record its own versions; the fixed l
 4. `sigma_node` must match exactly between each label row and proposal row. Labels are opened only through
    `r1.c3.release.traindev_labels`; test/evaluation files and `r1/c3/ni_masking.py` remain outside this unit.
 
+## Proposal-table byte-scope disclosure (review F4)
+
+The receipt pin is the SHA-256 of the complete mixed `proposals.jsonl`. Verifying that pin necessarily reads the full
+file bytes. The implementation skips non-train/dev lines by proposal id before JSON row parsing and does not retain
+those rows, but this is **not byte-strict train/dev-only table access**. No test label or evaluation value is read.
+The coordinator must decide whether this full-byte integrity read is within the authorized run scope; until then the
+real run remains held.
+
+## Paste-ready Compute handoff (review F5)
+
+**Status: NO RUN.** Start only after the coordinator classifies the disclosed sweep-1 inventory incident, decides the
+F4 mixed-table byte-read scope, and confirms the A4 firewall/signed omission. Use a fresh output directory for each
+invocation. Do not copy or symlink the release roots; pass the documented per-source roots directly.
+
+```bash
+# Run from the audited Agent_paper_B checkout on the Compute host.
+PAPER_ROOT="$PWD"
+SWEEP1_TABLE="<receipt-bound-sweep1-table-directory>"
+SWEEP2_TABLE="<receipt-bound-sweep2-table-directory>"
+SWEEP1_RELEASE="/work/dwong/s2_release_20261123/release_sweep1_traindev"
+SWEEP2_RELEASE="/work/dwong/s2_release_20261122/release_sweep2_traindev_v2"
+SWEEP1_INDEX="$PAPER_ROOT/results/r1/pilot/C3_sweep_index_20261028T033315Z.json"
+SWEEP2_INDEX="$PAPER_ROOT/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json"
+PREFLIGHT_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-preflight.XXXXXX")"
+RUN_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-run.XXXXXX")"
+
+PYTHONDONTWRITEBYTECODE=1 python -m r1.c3.theory_diagnostics preflight \
+  --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
+  --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
+  --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
+  --output-dir "$PREFLIGHT_OUT"
+
+# Held command: execute only after the coordinator's written scope/incident decision.
+PYTHONDONTWRITEBYTECODE=1 python -m r1.c3.theory_diagnostics run \
+  --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
+  --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
+  --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
+  --sweep1-release-root "$SWEEP1_RELEASE" --sweep2-release-root "$SWEEP2_RELEASE" \
+  --output-dir "$RUN_OUT"
+```
+
+The preflight is label-free. The run verifies both receipts and all pins before calling
+`r1.c3.release.traindev_labels`; it opens no test label or evaluation file. Record the printed JSON/Markdown paths and
+SHA-256 values, the host environment, and the checkout revision in the Compute handoff. If raw chronology is missing or
+has budget gaps, the fixed table-only fallback is reported and P2 is unavailable; corrupt duplicate, nonmonotonic or
+identity-mismatched raw ledgers refuse before any label read.
+
 ## Firewall
 
 These diagnostics stay on `local-20261210-04-theory-diagnostics`. Their outputs go to the coordinator and Writer after

@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -108,6 +109,15 @@ def test_preflight_mode_never_invokes_receipted_label_reader(monkeypatch, tmp_pa
     assert report["mode"] == "preflight"
     assert report["sources"]["sweep1"]["label_reads"] == 0
     assert report["sources"]["sweep1"]["status"] == "blocked"
+
+
+def test_chronology_budget_gaps_fall_back_but_corruption_refuses():
+    assert TD._chronology_mode({}, Counter({"budget_gap": 1}), 144, 144) == "table_only_fallback"
+    assert TD._chronology_mode({}, Counter({"missing_ledger": 1}), 144, 143) == "table_only_fallback"
+    assert TD._chronology_mode({}, Counter(), 144, 144) == "raw_ledger"
+    for key in ("identity_mismatch", "invalid_budget", "duplicate_budget", "nonmonotonic_budget"):
+        with pytest.raises(TD.DiagnosticsError, match="before label read"):
+            TD._chronology_mode({}, Counter({key: 1}), 144, 144)
 
 
 def test_preflight_never_opens_test_instance_ledger_paths(monkeypatch, tmp_path):
@@ -294,6 +304,7 @@ def test_missing_proposal_marker_and_fixed_fallback_gap_markers():
     assert "gap:after_budget=2:before_budget=5:missing=2" in fallback_tokens
     assert "table_slot0:symbol=B" in fallback_tokens
     assert "cur:position" not in fallback_numeric
+    assert TD._fallback_campaign(current, [current, first]) == [current, first]
 
     fallback_preflight = _preflight([first, current], {}, chronology="table_only_fallback")
     pairs, pair_report, losses = TD.build_pairs([current], fallback_preflight)
@@ -302,10 +313,18 @@ def test_missing_proposal_marker_and_fixed_fallback_gap_markers():
     assert losses["p2_rows_lost_to_fallback"] == 1
 
 
-def test_proposal_table_pin_is_checked_before_row_use(tmp_path):
+def test_proposal_table_pin_and_order_are_checked_before_row_use(monkeypatch, tmp_path):
     table = _table_row(INSTANCE, MODE, 2)
     (tmp_path / "proposals.jsonl").write_text(json.dumps(table) + "\n", encoding="utf-8")
     with pytest.raises(TD.DiagnosticsError, match="proposal table hash"):
+        TD._read_table_traindev(tmp_path, "sweep1", _assignment(), {MODE: SOURCE})
+
+    later = _table_row(INSTANCE, MODE, 5)
+    earlier = _table_row(INSTANCE, MODE, 2)
+    path = tmp_path / "proposals.jsonl"
+    path.write_text(json.dumps(later) + "\n" + json.dumps(earlier) + "\n", encoding="utf-8")
+    monkeypatch.setitem(TD.PROPOSAL_PINS, "sweep1", hashlib.sha256(path.read_bytes()).hexdigest())
+    with pytest.raises(TD.DiagnosticsError, match="not strictly monotonic"):
         TD._read_table_traindev(tmp_path, "sweep1", _assignment(), {MODE: SOURCE})
 
 
@@ -462,23 +481,129 @@ def test_bootstrap_duplicate_draws_are_distinct_and_undefined_fraction_is_report
     assert TD._weighted_pair_moments(resampled)["roots"] == 2
 
     pairs = []
-    for root, shift in (("root-a", 0.0), ("root-b", 0.2)):
-        for group, values in (("within", ((0.0, 0.1), (1.0, 0.8))), ("boundary", ((0.2, 0.4), (0.9, 0.7)))):
-            for earlier, later in values:
-                pairs.append(
-                    {
-                        "node": NODE, "memory_mode": MODE, "instance": root, "group": group,
-                        "earlier_residual": earlier + shift, "later_residual": later + shift,
-                    }
-                )
-    pooled, intervals = TD._bootstrap_p2_cells(
-        pairs, {NODE: ["root-a", "root-b", "empty-root"]}, [(NODE, MODE)],
+    for mode in TD.MODES:
+        for root, shift in (("root-a", 0.0), ("root-b", 0.2)):
+            for group, values in (("within", ((0.0, 0.1), (1.0, 0.8))), ("boundary", ((0.2, 0.4), (0.9, 0.7)))):
+                for earlier, later in values:
+                    pairs.append(
+                        {
+                            "node": NODE, "memory_mode": mode, "instance": root, "group": group,
+                            "earlier_residual": earlier + shift, "later_residual": later + shift,
+                        }
+                    )
+    pooled, node_intervals, mode_intervals = TD._bootstrap_p2_nodes(
+        pairs, {NODE: ["root-a", "root-b", "empty-root"]}, [NODE],
         seed=TD.P2_BOOTSTRAP_SEED, replicates=200,
     )
     assert pooled["undefined_fraction"] > 0
     assert pooled["undefined_fraction"] < 1
     assert pooled["within_minus_boundary"]["ci95"] is not None
-    assert intervals[(NODE, MODE)]["undefined_or_inestimable_replicates"] > 0
+    assert node_intervals[NODE]["undefined_or_inestimable_replicates"] > 0
+    assert mode_intervals[(NODE, MODE)]["within_undefined_replicates"] > 0
+
+
+def _synthetic_p2_pairs():
+    pairs = []
+
+    def add_group(node, mode, group, kind):
+        for root_index, root in enumerate(("root-0", "root-1")):
+            for k in (0, 1):
+                x = float(root_index + k)
+                if kind == "positive":
+                    y = x
+                elif kind == "negative":
+                    y = -x
+                else:
+                    y = float(k if root_index == 0 else 1 - k)
+                pairs.append(
+                    {
+                        "node": node, "memory_mode": mode, "instance": root, "group": group,
+                        "earlier_residual": x, "later_residual": y,
+                        "distinct_candidates": True, "first_after_keep": False,
+                    }
+                )
+
+    for mode in TD.MODES:
+        add_group("node-a", mode, "within", "positive" if mode == "none" else "negative")
+        add_group("node-a", mode, "boundary", "zero")
+    add_group("node-b", "none", "within", "positive")
+    add_group("node-b", "none", "boundary", "zero")
+    return pairs
+
+
+def test_p2_bootstrap_uses_the_same_node_draw_for_both_modes(monkeypatch):
+    pairs = _synthetic_p2_pairs()
+    pairs = [pair for pair in pairs if pair["node"] == "node-a"]
+    calls = []
+    original = TD._resample_selected_pairs
+
+    def recording_resample(selected, draws, roots):
+        calls.append(tuple(int(draw) for draw in draws))
+        return original(selected, draws, roots)
+
+    monkeypatch.setattr(TD, "_resample_selected_pairs", recording_resample)
+    TD._bootstrap_p2_nodes(
+        pairs, {"node-a": ["root-0", "root-1", "root-2"]}, ["node-a"],
+        seed=TD.P2_BOOTSTRAP_SEED, replicates=1,
+    )
+    assert len(calls) == 4  # within/boundary for each of the two modes
+    assert len(set(calls)) == 1
+
+
+def test_p2_primary_averages_modes_within_node_and_excludes_incomplete_nodes(monkeypatch):
+    pairs = _synthetic_p2_pairs()
+    monkeypatch.setattr(TD, "PRIMARY_NODES", ("node-a", "node-b"))
+    monkeypatch.setattr(TD, "build_pairs", lambda *args: (pairs, {"status": "available"}, {}))
+    assignment = {
+        f"{node}__s{index}": {"node": node, "split": "train"}
+        for node in ("node-a", "node-b")
+        for index in range(3)
+    }
+    preflight = TD.SourcePreflight(
+        source="synthetic", report={}, assignment=assignment, index={}, table_rows=[],
+        campaigns={}, chronology="raw_ledger", source_names={},
+    )
+    result = TD.analyze_p2([], preflight, assignment, replicates=80)
+    assert result["pooled"]["included_nodes"] == ["node-a"]
+    assert result["pooled"]["excluded_nodes"] == ["node-b"]
+    assert result["pooled"]["within_correlation"]["point"] == pytest.approx(0.0)
+    assert result["pooled"]["boundary_correlation"]["point"] == pytest.approx(0.0)
+    node_b = next(item for item in result["node_summaries"] if item["node"] == "node-b")
+    assert node_b["status"] == "undefined"
+    assert node_b["reason"] == "one_or_both_required_memory_modes_undefined"
+    assert result["cells_label"].startswith("descriptive per-mode cells")
+
+
+def test_all_unsupported_p2_renders_unavailable(monkeypatch):
+    monkeypatch.setattr(TD, "PRIMARY_NODES", ("node-a",))
+    monkeypatch.setattr(TD, "build_pairs", lambda *args: ([], {"status": "available"}, {}))
+    assignment = {f"node-a__s{index}": {"node": "node-a", "split": "train"} for index in range(3)}
+    preflight = TD.SourcePreflight(
+        source="synthetic", report={}, assignment=assignment, index={}, table_rows=[],
+        campaigns={}, chronology="raw_ledger", source_names={},
+    )
+    p2 = TD.analyze_p2([], preflight, assignment, replicates=10)
+    assert p2["pooled"]["status"] == "unavailable"
+    unavailable_p1 = {"pooled": {"status": "unavailable", "reason": "synthetic"}, "nodes": {}}
+    report = {
+        "mode": "run", "status": "complete", "environment": {},
+        "code": {"sha256": "0" * 64, "revision": "synthetic", "dirty": False},
+        "sources": {
+            "synthetic": {
+                "status": "complete",
+                "p1": {
+                    "chronology": "raw_ledger", "position": "synthetic",
+                    "primary_crossfit": unavailable_p1,
+                    "train_to_dev_sensitivity": unavailable_p1,
+                    "unseen_pair_sensitivity": unavailable_p1,
+                },
+                "p2": p2,
+            }
+        },
+    }
+    markdown = TD.render_markdown(report)
+    assert "Pooled P2 unavailable" in markdown
+    assert "NA" in markdown
 
 
 def _integration_world():
@@ -544,6 +669,8 @@ def test_synthetic_integration_and_output_boundary(tmp_path):
     assert analysis["p1"]["train_to_dev_sensitivity"]["nodes"][NODE]["dev_roots"] == 3
     assert analysis["p2"]["pair_construction"]["within_pairs"] > 0
     assert analysis["p2"]["pair_construction"]["boundary_pairs"] > 0
+    assert analysis["p2"]["pooled"]["included_nodes"] == [NODE]
+    assert set(analysis["p2"]["pooled"]["excluded_nodes"]) == set(TD.PRIMARY_NODES) - {NODE}
 
     report = {
         "schema": TD.SCHEMA, "mode": "run", "status": "complete", "methods": TD.METHODS,
@@ -568,6 +695,60 @@ def test_synthetic_integration_and_output_boundary(tmp_path):
     assert b"digits_mlp__s134" not in markdown_bytes
     assert b'"delta_label":' not in json_bytes
     assert (SOURCE + ":" + INSTANCE + ":t002").encode() not in json_bytes
+
+
+def _minimal_output_report():
+    return {
+        "mode": "preflight", "status": "blocked", "environment": {},
+        "code": {"sha256": "0" * 64, "revision": "synthetic", "dirty": False},
+        "sources": {},
+    }
+
+
+@pytest.mark.parametrize("stem", ["../escape", "a/b", ".", "..", ""])
+def test_output_stem_must_be_a_safe_basename(tmp_path, stem):
+    with pytest.raises(TD.DiagnosticsError, match="safe basename"):
+        TD.write_outputs(_minimal_output_report(), tmp_path / "out", stem=stem)
+
+
+def test_output_publication_refuses_existing_pair_without_changes(tmp_path):
+    out = tmp_path / "out"
+    TD.write_outputs(_minimal_output_report(), out, stem="safe")
+    json_path, markdown_path = out / "safe.json", out / "safe.md"
+    before = (json_path.read_bytes(), markdown_path.read_bytes())
+    with pytest.raises(TD.DiagnosticsError, match="already exists"):
+        TD.write_outputs(_minimal_output_report(), out, stem="safe")
+    assert (json_path.read_bytes(), markdown_path.read_bytes()) == before
+
+
+def test_output_publication_refuses_symlink_without_partial_pair(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    target = tmp_path / "target"
+    target.write_text("unchanged", encoding="utf-8")
+    (out / "safe.md").symlink_to(target)
+    with pytest.raises(TD.DiagnosticsError, match="already exists"):
+        TD.write_outputs(_minimal_output_report(), out, stem="safe")
+    assert not (out / "safe.json").exists()
+    assert target.read_text(encoding="utf-8") == "unchanged"
+
+
+def test_output_publication_rolls_back_a_partial_pair(monkeypatch, tmp_path):
+    real_link = TD.os.link
+    calls = []
+
+    def fail_second_link(source, destination):
+        calls.append((source, destination))
+        if len(calls) == 2:
+            raise OSError("synthetic second-publication failure")
+        return real_link(source, destination)
+
+    monkeypatch.setattr(TD.os, "link", fail_second_link)
+    with pytest.raises(TD.DiagnosticsError, match="no partial pair"):
+        TD.write_outputs(_minimal_output_report(), tmp_path / "out", stem="safe")
+    assert not (tmp_path / "out" / "safe.json").exists()
+    assert not (tmp_path / "out" / "safe.md").exists()
+    assert list((tmp_path / "out").iterdir()) == []
 
 
 def test_run_orders_preflight_and_receipt_before_any_label_read(monkeypatch, tmp_path):

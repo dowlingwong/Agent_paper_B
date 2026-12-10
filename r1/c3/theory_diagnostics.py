@@ -10,6 +10,12 @@ This module deliberately has two entry modes:
   pin, and only then obtains labels through
   :func:`r1.c3.release.traindev_labels`.  It emits aggregate JSON/Markdown only.
 
+The required proposal-table SHA-256 pin necessitates reading the full bytes of
+the mixed ``proposals.jsonl`` file.  Only P3 train/dev rows are JSON-parsed and
+retained; other lines are skipped by proposal id before row parsing.  This is
+not byte-strict train/dev-only table access and remains subject to the
+coordinator's scope decision.
+
 The primary P1 estimand is the equal-node mean of instance-balanced OOF
 squared-error reduction over the seven primary T0 nodes, separately per sweep.
 Three instance-grouped folds are fixed by
@@ -21,8 +27,10 @@ PCG64 instance resamples (seed 20261210).  Train->dev is a sensitivity.
 P2 uses all nine P3 train+dev instances per node.  Its primary summaries are the
 within-spell Pearson correlation and the within-minus-boundary difference,
 with root-equal pair weights and 10,000 node-stratified PCG64 resamples (seed
-20261211).  These are descriptive diagnostics, not confirmatory tests and not
-inputs to A4 arm design or selection before the A4 freeze/signed omission.
+20261211).  Both memory modes are required within a node; their correlations
+are averaged within node and supported primary nodes are then averaged equally.
+These are descriptive diagnostics, not confirmatory tests and not inputs to A4
+arm design or selection before the A4 freeze/signed omission.
 
 Exact P1 token templates (1-based proposal-attempt ordinal ``p``; ``j < p``)::
 
@@ -66,6 +74,7 @@ import platform
 import re
 import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -412,6 +421,7 @@ def _read_table_traindev(
     rows: list[dict] = []
     counts: Counter = Counter()
     ids: set[str] = set()
+    last_budget: dict[tuple[str, str], int] = {}
     try:
         lines = raw.decode("utf-8").splitlines()
     except UnicodeError as exc:
@@ -434,13 +444,20 @@ def _read_table_traindev(
             raise DiagnosticsError(f"{source} train/dev proposal row is not an object")
         pid = row.get("proposal_id")
         if pid in ids:
-            counts["duplicate_proposal_ids"] += 1
+            raise DiagnosticsError(f"{source} proposal table has an ambiguous proposal id")
         ids.add(pid)
         if row.get("instance") != instance or row.get("node") != assignment[instance]["node"]:
             raise DiagnosticsError(f"{source} proposal table identity mismatch")
         mode = row.get("memory_mode")
         if mode not in MODES or row.get("source") != expected_source_names[mode]:
             raise DiagnosticsError(f"{source} proposal table source or memory-mode mismatch")
+        budget = _positive_int(row.get("budget_index"))
+        if budget is None or pid != _expected_pid(expected_source_names[mode], instance, budget):
+            raise DiagnosticsError(f"{source} proposal id and budget index disagree")
+        campaign = (mode, instance)
+        if campaign in last_budget and budget <= last_budget[campaign]:
+            raise DiagnosticsError(f"{source} proposal table order is not strictly monotonic")
+        last_budget[campaign] = budget
         rows.append(row)
         counts[f"mode:{mode}"] += 1
         counts[f"split:{assignment[instance]['split']}"] += 1
@@ -473,6 +490,13 @@ def _new_mode_node_counts() -> dict:
     }
 
 
+def _chronology_mode(counts: Mapping[str, dict], errors: Counter, expected: int, readable: int) -> str:
+    corrupt_keys = ("identity_mismatch", "invalid_budget", "duplicate_budget", "nonmonotonic_budget")
+    if any(errors[key] for key in corrupt_keys):
+        raise DiagnosticsError("raw train/dev ledger chronology is corrupt; refusing before label read")
+    return "raw_ledger" if readable == expected and not errors else "table_only_fallback"
+
+
 def preflight_source(
     source: str,
     paper_root: Path | str = REPO,
@@ -499,6 +523,10 @@ def preflight_source(
         table_report = {
             "available": True,
             "sha256": PROPOSAL_PINS[source],
+            "byte_read_scope": (
+                "full mixed proposals.jsonl bytes are read for the required SHA-256 pin; "
+                "only train/dev rows are JSON-parsed and retained, and other lines are skipped by proposal id"
+            ),
             **table_report,
         }
 
@@ -567,6 +595,7 @@ def preflight_source(
                             chronology_errors["nonmonotonic_budget"] += 1
                         elif budget > previous_budget + 1:
                             cell["budget_gaps"] += 1
+                            chronology_errors["budget_gap"] += 1
                     previous_budget = budget
                     if _structured_edit(row) is None:
                         cell["missing_structured_edits"] += 1
@@ -581,8 +610,7 @@ def preflight_source(
 
     expected = len(MODES) * len(p3_split.T0_NODES) * 9
     readable = sum(c["readable_ledgers"] for c in counts.values())
-    hard_errors = sum(v for k, v in chronology_errors.items() if k != "missing_ledger")
-    chronology = "raw_ledger" if readable == expected and hard_errors == 0 else "table_only_fallback"
+    chronology = _chronology_mode(counts, chronology_errors, expected, readable)
     ledger_tree_sha = _sha_bytes(
         "\n".join(f"{root}:{digest}" for root, digest in sorted(ledger_hashes)).encode("utf-8")
     )
@@ -601,7 +629,10 @@ def preflight_source(
         "manifests_sha256": manifest_hashes,
         "ledger_tree_sha256": ledger_tree_sha,
         "chronology": chronology,
-        "fallback_reason": None if chronology == "raw_ledger" else "raw_train_dev_ledgers_incomplete",
+        "fallback_scope": None if chronology == "raw_ledger" else "entire_source",
+        "fallback_reason": None if chronology == "raw_ledger" else (
+            "raw_budget_gaps" if chronology_errors["budget_gap"] else "raw_train_dev_ledgers_incomplete"
+        ),
         "chronology_losses": dict(sorted(chronology_errors.items())),
         "expected_traindev_roots": expected,
         "readable_traindev_roots": readable,
@@ -819,7 +850,8 @@ def join_labels(
                 r for r in table_rows
                 if r.get("memory_mode") == mode and r.get("instance") == instance
             ]
-            campaign = sorted(campaign, key=lambda r: int(r["budget_index"]))
+            # _read_table_traindev verified strict per-campaign monotonicity;
+            # preserve the pinned table order rather than reconstructing it.
         edit = _structured_edit(row)
         if edit is None:
             losses["missing_current_structured_edit"] += 1
@@ -903,11 +935,10 @@ def _raw_feature_record(item: Mapping[str, Any], campaign: Sequence[dict]) -> tu
 
 
 def _fallback_campaign(item: Mapping[str, Any], table_rows: Sequence[dict]) -> list[dict]:
-    rows = [
+    return [
         r for r in table_rows
         if r.get("memory_mode") == item["memory_mode"] and r.get("instance") == item["instance"]
     ]
-    return sorted(rows, key=lambda r: int(r["budget_index"]))
 
 
 def _fallback_feature_record(
@@ -1297,7 +1328,7 @@ def _fallback_loss_report(preflight: SourcePreflight, joined: Sequence[dict]) ->
     gap_attempts = 0
     for rows in campaigns.values():
         previous = 0
-        for row in sorted(rows, key=lambda item: int(item["budget_index"])):
+        for row in rows:
             budget = int(row["budget_index"])
             if budget > previous + 1:
                 gap_markers += 1
@@ -1644,95 +1675,163 @@ def _pair_index(pairs: Sequence[dict]) -> dict[tuple[str, str, str], list[dict]]
     return index
 
 
-def _bootstrap_p2_cells(
+def _p2_node_summary(cells: Sequence[dict], node: str) -> dict:
+    """Average the two required memory modes within one node, never across nodes."""
+    mode_cells = {cell["memory_mode"]: cell for cell in cells if cell["node"] == node}
+    supported = all(
+        mode in mode_cells and mode_cells[mode]["supported"]
+        for mode in MODES
+    )
+    if not supported:
+        return {
+            "node": node,
+            "status": "undefined",
+            "reason": "one_or_both_required_memory_modes_undefined",
+            "within_correlation": None,
+            "boundary_correlation": None,
+            "within_minus_boundary": None,
+            "memory_modes": {
+                mode: {
+                    "supported": mode in mode_cells and mode_cells[mode]["supported"],
+                    "within_correlation": (mode_cells.get(mode) or {}).get("within", {}).get("correlation"),
+                    "boundary_correlation": (mode_cells.get(mode) or {}).get("boundary", {}).get("correlation"),
+                }
+                for mode in MODES
+            },
+        }
+    within = float(np.mean([mode_cells[mode]["within"]["correlation"] for mode in MODES]))
+    boundary = float(np.mean([mode_cells[mode]["boundary"]["correlation"] for mode in MODES]))
+    return {
+        "node": node,
+        "status": "estimable",
+        "within_correlation": within,
+        "boundary_correlation": boundary,
+        "within_minus_boundary": within - boundary,
+        "memory_modes": {
+            mode: {
+                "supported": True,
+                "within_correlation": mode_cells[mode]["within"]["correlation"],
+                "boundary_correlation": mode_cells[mode]["boundary"]["correlation"],
+            }
+            for mode in MODES
+        },
+    }
+
+
+def _bootstrap_p2_nodes(
     pairs: Sequence[dict],
     roots_by_node: Mapping[str, Sequence[str]],
-    cells: Sequence[tuple[str, str]],
+    nodes: Sequence[str],
     *,
     seed: int,
     replicates: int,
-) -> tuple[dict, dict]:
-    """Node-stratified root bootstrap; a pooled replicate is undefined if any cell is."""
-    if not cells:
-        return {"status": "unavailable", "reason": "no_supported_cells"}, {}
+) -> tuple[dict, dict, dict]:
+    """Equal-node bootstrap; both modes share a draw and either mode can undefined a node."""
+    if not nodes:
+        return {"status": "unavailable", "reason": "no_supported_nodes"}, {}, {}
     rng = np.random.default_rng(seed)
     indexed_pairs = _pair_index(pairs)
-    arrays = {cell: {"correlation": [], "covariance": []} for cell in cells}
-    pooled_within: list[float] = []
-    pooled_boundary: list[float] = []
-    pooled_difference: list[float] = []
+    node_arrays = {
+        node: {key: [] for key in ("within", "boundary", "difference")} for node in nodes
+    }
+    mode_arrays = {
+        (node, mode): {key: [] for key in ("within", "boundary", "within_covariance", "boundary_covariance")}
+        for node in nodes
+        for mode in MODES
+    }
+    pooled = {key: [] for key in ("within", "boundary", "difference")}
     undefined = 0
     for _ in range(replicates):
-        draws_by_node = {
-            node: rng.integers(0, len(roots), size=len(roots))
-            for node, roots in sorted(roots_by_node.items())
-        }
-        values: dict[tuple[str, str], dict] = {}
-        within_undefined = False
-        for node, mode in cells:
-            selected = _resample_selected_pairs(
-                indexed_pairs.get((node, mode, "within"), ()),
-                draws_by_node[node], roots_by_node[node],
-            )
-            values[(node, mode)] = _weighted_pair_moments(selected)
-            if values[(node, mode)]["status"] == "estimable":
-                arrays[(node, mode)]["correlation"].append(values[(node, mode)]["correlation"])
-                arrays[(node, mode)]["covariance"].append(values[(node, mode)]["covariance"])
-            else:
-                within_undefined = True
-        # Boundary is required for the fixed supported cell set.  A replicate
-        # with any undefined required cell is counted once and never zero-filled.
-        boundary_values = []
-        boundary_undefined = False
-        for node, mode in cells:
-            selected = _resample_selected_pairs(
-                indexed_pairs.get((node, mode, "boundary"), ()),
-                draws_by_node[node], roots_by_node[node],
-            )
-            moment = _weighted_pair_moments(selected)
-            if moment["status"] != "estimable":
-                boundary_undefined = True
+        node_values: dict[str, dict[str, float]] = {}
+        node_undefined = False
+        for node in nodes:
+            roots = roots_by_node[node]
+            draws = rng.integers(0, len(roots), size=len(roots))
+            mode_values: dict[str, dict[str, float]] = {}
+            for mode in MODES:
+                within = _weighted_pair_moments(
+                    _resample_selected_pairs(
+                        indexed_pairs.get((node, mode, "within"), ()), draws, roots
+                    )
+                )
+                boundary = _weighted_pair_moments(
+                    _resample_selected_pairs(
+                        indexed_pairs.get((node, mode, "boundary"), ()), draws, roots
+                    )
+                )
+                if within["status"] == "estimable":
+                    mode_arrays[(node, mode)]["within"].append(within["correlation"])
+                    mode_arrays[(node, mode)]["within_covariance"].append(within["covariance"])
+                if boundary["status"] == "estimable":
+                    mode_arrays[(node, mode)]["boundary"].append(boundary["correlation"])
+                    mode_arrays[(node, mode)]["boundary_covariance"].append(boundary["covariance"])
+                if within["status"] != "estimable" or boundary["status"] != "estimable":
+                    node_undefined = True
+                    break
+                mode_values[mode] = {
+                    "within": within["correlation"],
+                    "boundary": boundary["correlation"],
+                }
+            if node_undefined:
                 break
-            boundary_values.append(moment["correlation"])
-        if within_undefined or boundary_undefined:
+            node_values[node] = {
+                "within": float(np.mean([mode_values[mode]["within"] for mode in MODES])),
+                "boundary": float(np.mean([mode_values[mode]["boundary"] for mode in MODES])),
+            }
+            node_values[node]["difference"] = node_values[node]["within"] - node_values[node]["boundary"]
+            for key in node_arrays[node]:
+                node_arrays[node][key].append(node_values[node][key])
+        if node_undefined:
             undefined += 1
             continue
-        within_values = [values[cell]["correlation"] for cell in cells]
-        pooled_within.append(float(np.mean(within_values)))
-        pooled_boundary.append(float(np.mean(boundary_values)))
-        pooled_difference.append(float(np.mean(np.asarray(within_values) - np.asarray(boundary_values))))
-    intervals = {
-        cell: {
-            "correlation_ci95": _percentile(arrays[cell]["correlation"]),
-            "covariance_ci95": _percentile(arrays[cell]["covariance"]),
-            "undefined_or_inestimable_replicates": replicates - len(arrays[cell]["correlation"]),
+        for key in pooled:
+            pooled[key].append(float(np.mean([node_values[node][key] for node in nodes])))
+    node_intervals = {
+        node: {
+            "within_ci95": _percentile(node_arrays[node]["within"]),
+            "boundary_ci95": _percentile(node_arrays[node]["boundary"]),
+            "difference_ci95": _percentile(node_arrays[node]["difference"]),
+            "undefined_or_inestimable_replicates": replicates - len(node_arrays[node]["within"]),
         }
-        for cell in cells
+        for node in nodes
+    }
+    mode_intervals = {
+        (node, mode): {
+            "within_ci95": _percentile(mode_arrays[(node, mode)]["within"]),
+            "boundary_ci95": _percentile(mode_arrays[(node, mode)]["boundary"]),
+            "within_covariance_ci95": _percentile(mode_arrays[(node, mode)]["within_covariance"]),
+            "boundary_covariance_ci95": _percentile(mode_arrays[(node, mode)]["boundary_covariance"]),
+            "within_undefined_replicates": replicates - len(mode_arrays[(node, mode)]["within"]),
+            "boundary_undefined_replicates": replicates - len(mode_arrays[(node, mode)]["boundary"]),
+        }
+        for node in nodes
+        for mode in MODES
     }
     result = {
-        "status": "available" if pooled_difference else "unavailable",
+        "status": "available" if pooled["difference"] else "unavailable",
         "replicates": replicates,
         "undefined_replicates": undefined,
         "undefined_fraction": undefined / replicates,
         "within_correlation": {
             "point": None,
-            "ci95": _percentile(pooled_within),
+            "ci95": _percentile(pooled["within"]),
             "conditional_on_estimability": True,
         },
         "boundary_correlation": {
             "point": None,
-            "ci95": _percentile(pooled_boundary),
+            "ci95": _percentile(pooled["boundary"]),
             "conditional_on_estimability": True,
         },
         "within_minus_boundary": {
             "point": None,
-            "ci95": _percentile(pooled_difference),
+            "ci95": _percentile(pooled["difference"]),
             "conditional_on_estimability": True,
         },
-        "supported_cells": [{"node": n, "memory_mode": m} for n, m in cells],
-        "cluster_counts": {n: len(r) for n, r in roots_by_node.items()},
+        "included_nodes": list(nodes),
+        "cluster_counts": {node: len(roots_by_node[node]) for node in nodes},
+        "resampling": "P3 instances within node; both modes share each draw; modes averaged within node; nodes averaged equally",
     }
-    return result, intervals
+    return result, node_intervals, mode_intervals
 
 
 def _p2_distinct_sensitivity(
@@ -1777,7 +1876,6 @@ def analyze_p2(
         for node in PRIMARY_NODES
     }
     observed_cells = []
-    supported_cells: list[tuple[str, str]] = []
     for node in PRIMARY_NODES:
         for mode in MODES:
             within = _p2_cell(pairs, node, mode, "within")
@@ -1803,24 +1901,36 @@ def analyze_p2(
                 "supported": within["status"] == "estimable" and boundary["status"] == "estimable",
             }
             observed_cells.append(cell)
-            if cell["supported"]:
-                supported_cells.append((node, mode))
-    bootstrap, cell_intervals = _bootstrap_p2_cells(
-        pairs, roots_by_node, supported_cells, seed=P2_BOOTSTRAP_SEED, replicates=replicates
+    node_summaries = [_p2_node_summary(observed_cells, node) for node in PRIMARY_NODES]
+    supported_nodes = [summary["node"] for summary in node_summaries if summary["status"] == "estimable"]
+    excluded_nodes = [node for node in PRIMARY_NODES if node not in supported_nodes]
+    bootstrap, node_intervals, mode_intervals = _bootstrap_p2_nodes(
+        pairs, roots_by_node, supported_nodes, seed=P2_BOOTSTRAP_SEED, replicates=replicates
     )
-    if supported_cells:
-        within_points = [c["within"]["correlation"] for c in observed_cells if c["supported"]]
-        boundary_points = [c["boundary"]["correlation"] for c in observed_cells if c["supported"]]
-        bootstrap["within_correlation"]["point"] = float(np.mean(within_points))
-        bootstrap["boundary_correlation"]["point"] = float(np.mean(boundary_points))
-        bootstrap["within_minus_boundary"]["point"] = float(np.mean(np.asarray(within_points) - np.asarray(boundary_points)))
+    bootstrap["included_nodes"] = supported_nodes
+    bootstrap["excluded_nodes"] = excluded_nodes
+    bootstrap["cluster_counts"] = {node: len(roots) for node, roots in roots_by_node.items()}
+    if supported_nodes:
+        supported_summaries = [summary for summary in node_summaries if summary["status"] == "estimable"]
+        bootstrap["within_correlation"]["point"] = float(
+            np.mean([summary["within_correlation"] for summary in supported_summaries])
+        )
+        bootstrap["boundary_correlation"]["point"] = float(
+            np.mean([summary["boundary_correlation"] for summary in supported_summaries])
+        )
+        bootstrap["within_minus_boundary"]["point"] = float(
+            np.mean([summary["within_minus_boundary"] for summary in supported_summaries])
+        )
+    for summary in node_summaries:
+        if summary["node"] in node_intervals:
+            summary["bootstrap"] = node_intervals[summary["node"]]
     for cell in observed_cells:
         key = (cell["node"], cell["memory_mode"])
-        if key in cell_intervals:
-            cell["bootstrap"] = cell_intervals[key]
+        if key in mode_intervals:
+            cell["bootstrap"] = mode_intervals[key]
     wdbc_pairs = [p for p in pairs if p["node"] == "openml_wdbc"]
     return {
-        "primary_estimand": "equal-cell within-spell Pearson correlation and within-minus-boundary difference over supported primary node/mode cells",
+        "primary_estimand": "equal-node within-spell Pearson correlation and within-minus-boundary difference; average the two memory modes within node, then average supported primary nodes",
         "reading_rule": "report within correlation and within-minus-boundary difference with conditional percentile intervals; no combined verdict",
         "bootstrap": {
             "replicates": replicates,
@@ -1829,10 +1939,12 @@ def analyze_p2(
             "strata": "node; both modes, all pairs and spells carried together",
             "cluster_counts": {n: len(r) for n, r in roots_by_node.items()},
             "duplicate_draws": "distinct bootstrap roots",
-            "undefined_rule": "pooled replicate undefined if any fixed supported cell is undefined",
+            "undefined_rule": "a node is undefined if either required mode is undefined; a pooled replicate is undefined if any required node is undefined",
         },
         "pair_construction": pair_report,
         "cells": observed_cells,
+        "cells_label": "descriptive per-mode cells; not the primary pooling unit",
+        "node_summaries": node_summaries,
         "pooled": bootstrap,
         "distinct_candidate_sensitivity": _p2_distinct_sensitivity(
             pairs, [(node, mode) for node in PRIMARY_NODES for mode in MODES]
@@ -1944,7 +2056,8 @@ def run_all(
         "code": code_record(),
         "sources": results,
         "label_reader": "r1.c3.release.traindev_labels with pinned receipt sha256",
-        "test_or_evaluation_data_read": False,
+        "test_label_or_evaluation_value_read": False,
+        "proposal_table_byte_scope": METHODS["scope"],
     }
 
 
@@ -1984,7 +2097,11 @@ def code_record() -> dict:
 
 
 METHODS = {
-    "scope": "released P3 train/dev labels and train/dev root ledgers only; no test or evaluation data",
+    "scope": (
+        "released P3 train/dev labels and train/dev root ledgers only; no test label or evaluation value. "
+        "The full mixed proposal-table bytes are read only for the required SHA-256 pin; non-train/dev "
+        "lines are skipped by proposal id before JSON row parsing and are not retained"
+    ),
     "p1": {
         "primary": "three-fold instance-grouped OOF over nine train+dev instances per node; both modes together",
         "fold_rule": "int(sha256('theory_diagnostics_p1/v1:' + instance_id).hexdigest(), 16) % 3",
@@ -2007,7 +2124,7 @@ METHODS = {
     },
     "p2": {
         "primary": "train+dev; adjacent full-ledger proposal ordinals; within-spell and one-keep boundary pairs",
-        "estimand": "within Pearson correlation and within-minus-boundary difference; equal-cell pool over supported cells",
+        "estimand": "within Pearson correlation and within-minus-boundary difference; average both memory modes within node, then average supported primary nodes equally",
         "weights": "each root has total weight one within each group via reciprocal root pair count",
         "bootstrap": {"replicates": BOOTSTRAP_REPLICATES, "seed": P2_BOOTSTRAP_SEED, "generator": "PCG64"},
         "estimability": "at least two represented roots and nonzero variance at both positions; undefined never zero-filled",
@@ -2015,7 +2132,7 @@ METHODS = {
         "sensitivities": ["distinct active candidates", "openml_wdbc", "first after logged keep"],
     },
     "fallback": {
-        "trigger": "complete raw train/dev ledgers unavailable outside sealed paths",
+        "trigger": "complete raw train/dev ledgers unavailable outside sealed paths or raw budget gaps; corrupt duplicate/nonmonotonic/identity ledgers refuse instead",
         "p1": "table order plus explicit budget-gap markers; attempt position remains unknown",
         "p2": "unavailable; chronology and spells are never invented",
         "gap_template": "gap:after_budget=<a>:before_budget=<b>:missing=<n>",
@@ -2156,21 +2273,81 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 )
                 lines.append("")
                 pooled = p2["pooled"]
-                lines += _md_table(
-                    ["Pooled within r", "Within 95% interval", "Pooled difference", "Difference 95% interval", "Undefined fraction"],
-                    [[pooled["within_correlation"].get("point"), pooled["within_correlation"].get("ci95"),
-                      pooled["within_minus_boundary"].get("point"), pooled["within_minus_boundary"].get("ci95"),
-                      pooled.get("undefined_fraction")]],
-                )
-                lines.append("")
+                if pooled.get("status") == "available":
+                    lines += _md_table(
+                        ["Pooled within r", "Within 95% interval", "Pooled difference", "Difference 95% interval", "Undefined fraction"],
+                        [[pooled["within_correlation"].get("point"), pooled["within_correlation"].get("ci95"),
+                          pooled["within_minus_boundary"].get("point"), pooled["within_minus_boundary"].get("ci95"),
+                          pooled.get("undefined_fraction")]],
+                    )
+                else:
+                    lines += [f"Pooled P2 unavailable: {pooled.get('reason', 'undefined')}", ""]
+                lines += [
+                    f"Included nodes: {_md_value(pooled.get('included_nodes', []))}; "
+                    f"excluded nodes: {_md_value(pooled.get('excluded_nodes', []))}.",
+                    "",
+                ]
     lines += ["## Limitations", ""]
     lines += [f"- {item}" for item in METHODS["limitations"]]
     lines.append("")
     return "\n".join(lines)
 
 
+def _validate_output_stem(stem: str) -> None:
+    if (not isinstance(stem, str) or len(stem) > 128
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", stem)
+            or stem in {".", ".."}):
+        raise DiagnosticsError("output stem must be a safe basename")
+
+
+def _atomic_publish_pair(
+    output_dir: Path, stem: str, payloads: Sequence[tuple[str, bytes]]
+) -> list[Path]:
+    """Publish fully written files with no-replace hard links, rolling back a partial pair."""
+    root = output_dir.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    finals = [root / f"{stem}.{suffix}" for suffix, _ in payloads]
+    for path in finals:
+        refuse_sealed(path)
+        if path.exists() or path.is_symlink():
+            raise DiagnosticsError("diagnostic output already exists; refusing to overwrite evidence")
+    temporary: list[Path] = []
+    published: list[Path] = []
+    try:
+        for _, data in payloads:
+            fd, raw_temp = tempfile.mkstemp(prefix=f".{stem}.", suffix=".tmp", dir=root)
+            temp_path = Path(raw_temp)
+            temporary.append(temp_path)
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+                handle.flush()
+                os.fsync(handle.fileno())
+        for final, temp_path in zip(finals, temporary):
+            os.link(temp_path, final)  # atomic no-replace publication of complete bytes
+            published.append(final)
+        return finals
+    except Exception as exc:
+        for final in reversed(published):
+            try:
+                if final.resolve().parent == root and (final.exists() or final.is_symlink()):
+                    final.unlink()
+            except OSError:
+                pass
+        if isinstance(exc, DiagnosticsError):
+            raise
+        raise DiagnosticsError("diagnostic output publication failed; no partial pair was retained") from exc
+    finally:
+        for temp_path in temporary:
+            try:
+                if temp_path.exists():
+                    temp_path.unlink()
+            except OSError:
+                pass
+
+
 def write_outputs(report: Mapping[str, Any], output_dir: Path | str, *, stem: str = "theory_diagnostics") -> dict:
     """Write aggregate JSON/Markdown once; JSON records the Markdown output hash."""
+    _validate_output_stem(stem)
     clean = _sanitize_aggregate(report)
     markdown = render_markdown(clean)
     markdown_bytes = markdown.encode("utf-8")
@@ -2179,18 +2356,11 @@ def write_outputs(report: Mapping[str, Any], output_dir: Path | str, *, stem: st
         "json": {"sha256": "self-hash reported by CLI and delivery evidence"},
     }
     json_bytes = (json.dumps(clean, indent=1, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n").encode("utf-8")
-    json_path = Path(output_dir) / f"{stem}.json"
-    markdown_path = Path(output_dir) / f"{stem}.md"
-    refuse_sealed(json_path, markdown_path)
-    Path(output_dir).mkdir(parents=True, exist_ok=True)
-    if json_path.exists() or markdown_path.exists() or json_path.is_symlink() or markdown_path.is_symlink():
-        raise DiagnosticsError("diagnostic output already exists; refusing to overwrite evidence")
-    for path, data in ((json_path, json_bytes), (markdown_path, markdown_bytes)):
-        try:
-            with path.open("xb") as handle:
-                handle.write(data)
-        except FileExistsError as exc:
-            raise DiagnosticsError("diagnostic output already exists; refusing to overwrite evidence") from exc
+    output_dir = Path(output_dir)
+    refuse_sealed(output_dir / f"{stem}.json", output_dir / f"{stem}.md")
+    json_path, markdown_path = _atomic_publish_pair(
+        output_dir, stem, [("json", json_bytes), ("md", markdown_bytes)]
+    )
     return {
         "json": str(json_path),
         "json_sha256": _sha_bytes(json_bytes),
