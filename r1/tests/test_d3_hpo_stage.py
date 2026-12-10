@@ -127,6 +127,36 @@ def test_build_plan_has_the_matched_grid_and_matched_starts(tmp_path, monkeypatc
     assert not set(hpo_stage.D3.SMOKE_SEEDS) & {c["instance_seed"] for c in plan["grid"]}
 
 
+def test_sigma_table_matches_the_frozen_d3a_values():
+    sigma = hpo_stage._sigma_table()
+    assert set(sigma) == set(hpo_stage.D3.NODES)
+    assert sigma["openml_climate"] == 0.005471612522515804
+    assert sigma["digits_mlp"] == 0.006613322803772441
+    assert sigma["openml_sonar"] == 0.046392368714306215
+    constants = json.loads((Path(hpo_stage.D3_CONSTANTS_PATH)).read_text())
+    for node in hpo_stage.D3.NODES:
+        assert float(constants["nodes"][node]["sigma_node"]).hex() == sigma[node].hex()
+
+
+def test_sigma_table_refuses_the_e1_default(monkeypatch):
+    from r1.c3 import dataset
+
+    real = dataset.noise_table
+
+    def old_default(_path):
+        return real(dataset.REPO / dataset.E1_SUMMARY)
+
+    monkeypatch.setattr(dataset, "noise_table", old_default)
+    with pytest.raises(hpo_stage.StageStop, match="lacks the D.3 nodes"):
+        hpo_stage._sigma_table()
+
+
+def test_sigma_table_refuses_a_wrong_noise_source_sha(monkeypatch):
+    monkeypatch.setattr(hpo_stage.D3, "NOISE_SOURCE_SHA256", "0" * 64)
+    with pytest.raises(hpo_stage.StageStop, match="noise summary"):
+        hpo_stage._sigma_table()
+
+
 def test_preflight_is_inert_and_seals_zero_usage(tmp_path, monkeypatch):
     monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
     cache = synthetic_cache(monkeypatch, tmp_path)
@@ -152,6 +182,30 @@ def test_preflight_is_inert_and_seals_zero_usage(tmp_path, monkeypatch):
     for line in manifest:
         digest, name = line.split("  ", 1)
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
+
+
+def test_preflight_records_a_sigma_source_failure(tmp_path, monkeypatch):
+    monkeypatch.setenv("AR_HARNESS_ROOT", str(HARNESS))
+    cache = synthetic_cache(monkeypatch, tmp_path)
+    note = write_note(tmp_path)
+    monkeypatch.setattr(hpo_stage, "_smac_environment", lambda: {"version": "2.4.0", "pins_sha256": "c" * 64})
+    monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "test", "cpu_count": 40,
+                                                                   "workers": workers})
+    monkeypatch.setattr(hpo_stage, "_probe_audit_python", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_probe_campaign_worker", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_probe_worker_runtime", _fake_audit_worker)
+    monkeypatch.setattr(hpo_stage, "_repo_state", lambda root: {"code_commit": "a" * 40,
+                                                                "code_dirty": False, "docs_dirty": False})
+    monkeypatch.setattr(hpo_stage, "_sigma_table", lambda: (_ for _ in ()).throw(KeyError("openml_climate")))
+    out = tmp_path / "preflight-fail"
+    with pytest.raises(hpo_stage.StageStop, match="sigma_source"):
+        hpo_stage.preflight(repo_root=Path(__file__).resolve().parents[2], harness=HARNESS,
+                            note_path=note, data_cache_root=cache,
+                            worker_python=Path(hpo_stage.sys.executable),
+                            audit_python=Path(hpo_stage.sys.executable), out=out, workers=8)
+    receipt = json.loads((out / "preflight.json").read_text())
+    assert receipt["verdict"] == "FAIL"
+    assert any(c["name"] == "sigma_source" and c["status"] == "FAIL" for c in receipt["checks"])
 
 
 def test_run_stage_requires_a_signed_note(tmp_path, monkeypatch):

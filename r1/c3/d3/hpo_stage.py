@@ -73,6 +73,12 @@ SMOKE_AUDIT_SEEDS = {6301: tuple(range(6311, 6321)), 6302: tuple(range(6321, 633
 # Frozen sources: the note may restate these, but a restated value never overrides the frozen constant.
 PREDECL_SHA256 = "259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af"
 ANALYSIS_SHA256 = "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb"
+# The audit phase standardises Y by the D.3a sigma_node.  Its only source is the pinned D28
+# summary (r1.c3.d3_analysis.NOISE_SOURCE_*), cross-checked against the frozen G2 constants file.
+# dataset.noise_table()'s default is the 22 Oct E1 summary and has no openml_climate row; calling it
+# with no argument stopped the first HPO-REF production launch before the first audit (compute 179).
+D3_CONSTANTS_PATH = "docs/r1/reports/d3_g2_20261127/d3_constants.json"
+D3_CONSTANTS_SHA256 = "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93"
 # Revision 7 section 7.2 e1 audit basis on deepthought ("a difference is a STOP").  The campaign
 # worker uses the same four package versions; Python 3.13.15 differs from Ada's 3.11.12 exactly as
 # §7.2(4) already discloses.
@@ -690,6 +696,7 @@ def preflight(*, repo_root: Path | str, harness: Path | str, note_path: Path | s
         check("audit_environment", lambda: details.setdefault("audit_worker", _probe_audit_python(audit_python)))
         check("host", lambda: details.setdefault("host", _host_state(workers)))
         check("constants", lambda: _check_constants(plan))
+        check("sigma_source", _sigma_source_check)
     verdict = "PASS" if all(item["status"] == "PASS" for item in checks) else "FAIL"
     receipt = {
         "schema": PREFLIGHT_SCHEMA, "stage": STAGE, "created_utc": utc_now(),
@@ -699,7 +706,7 @@ def preflight(*, repo_root: Path | str, harness: Path | str, note_path: Path | s
         "plan_sha256": plan.get("plan_sha256"),
         "data_cache": plan.get("data_cache"), "smac": details.get("smac"),
         "host": details.get("host"), "worker": details.get("worker"),
-        "audit_worker": details.get("audit_worker"),
+        "audit_worker": details.get("audit_worker"), "sigma_source": details.get("sigma_source"),
         "expected": plan.get("expected"), "checks": checks,
     }
     out.mkdir(parents=True, exist_ok=False)
@@ -741,10 +748,41 @@ def _check_constants(plan: Mapping[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def _sigma_table() -> dict[str, float]:
-    from r1.c3.dataset import noise_table
+    """The D.3a sigma_node of every node from the pinned D28 summary, never a helper default.
 
-    table = noise_table()
-    return {node: float(table[node]["sigma_node"]) for node in D3.NODES}
+    The table must cover all seven D3 nodes (the 22 Oct E1 default does not) and reproduce the frozen
+    G2 constants bit for bit.  A mismatch is a STOP, not a substituted value.
+    """
+    from r1.c3.dataset import noise_table
+    from r1.harness import REPO
+
+    summary = REPO / D3.NOISE_SOURCE_PATH
+    analysis_guard.refuse_sealed(summary)
+    if hashlib.sha256(summary.read_bytes()).hexdigest() != D3.NOISE_SOURCE_SHA256:
+        raise StageStop("the noise summary's sha256 differs from the pinned D28 noise source")
+    table = noise_table(summary)
+    missing = [node for node in D3.NODES if node not in table]
+    if missing:
+        raise StageStop(f"the pinned D28 noise summary lacks the D.3 nodes {missing}")
+    sigma = {node: float(table[node]["sigma_node"]) for node in D3.NODES}
+    constants_path = REPO / D3_CONSTANTS_PATH
+    analysis_guard.refuse_sealed(constants_path)
+    if hashlib.sha256(constants_path.read_bytes()).hexdigest() != D3_CONSTANTS_SHA256:
+        raise StageStop("the frozen G2 constants file's sha256 differs from the pinned constants file")
+    frozen = json.loads(constants_path.read_text(encoding="utf-8"))["nodes"]
+    wrong = {node: (sigma[node], frozen[node]["sigma_node"]) for node in D3.NODES
+             if float(frozen[node]["sigma_node"]).hex() != sigma[node].hex()}
+    if wrong:
+        raise StageStop(f"sigma_node does not reproduce the frozen D.3a values: {wrong}")
+    return sigma
+
+
+def _sigma_source_check() -> dict[str, Any]:
+    """Inert preflight check: the sigma table is complete and reproduces the frozen D.3a values."""
+    sigma = _sigma_table()
+    return {"noise_source_path": D3.NOISE_SOURCE_PATH, "noise_source_sha256": D3.NOISE_SOURCE_SHA256,
+            "constants_path": D3_CONSTANTS_PATH, "constants_sha256": D3_CONSTANTS_SHA256,
+            "sigma_node": {node: sigma[node] for node in D3.NODES}}
 
 
 def _campaign_job(payload: Mapping[str, Any]) -> dict[str, Any]:
