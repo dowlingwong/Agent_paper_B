@@ -169,7 +169,7 @@ def test_preflight_never_opens_test_instance_ledger_paths(monkeypatch, tmp_path)
         "sweeps": classification_sweeps,
     }
     classification_path = tmp_path / TD.SWEEP1_CLASSIFICATION_PATH
-    classification_path.parent.mkdir(parents=True)
+    classification_path.parent.mkdir(parents=True, exist_ok=True)
     classification_path.write_text(json.dumps(classification) + "\n", encoding="utf-8")
     index_sha = hashlib.sha256(index_path.read_bytes()).hexdigest()
     monkeypatch.setattr(TD, "SWEEP1_INDEX_SHA256", index_sha)
@@ -536,6 +536,7 @@ def test_synthetic_integration_and_output_boundary(tmp_path):
         "int(sha256('theory_diagnostics_p1/v1:' + instance_id).hexdigest(), 16) % 3"
     )
     assert sum(analysis["p1"]["primary_crossfit"]["nodes"][NODE]["fold_cluster_counts"].values()) == 9
+    assert sum(analysis["p1"]["primary_crossfit"]["pooled"]["fold_cluster_counts"][NODE].values()) == 9
     assert analysis["p1"]["train_to_dev_sensitivity"]["pooled"]["cluster_counts"][NODE] == 3
     assert analysis["p1"]["train_to_dev_sensitivity"]["nodes"][NODE]["train_roots"] == 6
     assert analysis["p1"]["train_to_dev_sensitivity"]["nodes"][NODE]["dev_roots"] == 3

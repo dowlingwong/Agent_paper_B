@@ -1338,6 +1338,12 @@ def analyze_p1(joined: Sequence[dict], preflight: SourcePreflight, *, replicates
     pooled_crossfit = _pool_p1_scored(
         all_oof, PRIMARY_NODES, seed=P1_BOOTSTRAP_SEED, replicates=replicates
     )
+    if crossfit:
+        pooled_crossfit["fold_rule"] = next(iter(crossfit.values()))["fold_rule"]
+        pooled_crossfit["fold_rule_version"] = next(iter(crossfit.values()))["fold_rule_version"]
+        pooled_crossfit["fold_cluster_counts"] = {
+            node: summary["fold_cluster_counts"] for node, summary in crossfit.items()
+        }
     pooled_traindev = _pool_p1_scored(
         all_dev_scored, PRIMARY_NODES, seed=P1_BOOTSTRAP_SEED, replicates=replicates
     )
