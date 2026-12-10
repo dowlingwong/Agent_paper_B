@@ -1,0 +1,86 @@
+# Compute 20261210-185 capture — HPO-REF audit phase and host survey
+
+All commands are read-only. Captured from the worker shell at
+`2026-12-10T15:05:59Z` (deepthought) and `15:05–15:06Z` (pool/hosts).
+
+## deepthought — HPO-REF production re-run
+
+```text
+capture_utc=2026-12-10T15:05:59Z
+host=deepthought
+== tmux
+hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+== launcher
+    PID    PPID     ELAPSED %CPU %MEM COMMAND
+ 449132  449131    01:41:51  0.0  0.0 bash /work/dwong/hpo_ref_stage_20261210/run_prod_20261210b.sh
+ 449136  449132    01:41:51  0.1  0.0 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+== audit_procs
+2
+== campaigns_dirs
+252
+== audit_dirs
+74
+== audit_complete
+73
+== outcome_rows
+73
+== rc
+ABSENT
+== lock
+{"acquired_utc": "2026-12-10T13:24:13+00:00", "cpu_block": "0-23", "host": "deepthought", "pid": 449136}
+== load_mem_disk
+ 16:05:59 up 113 days,  9:25,  1 user,  load average: 1.99, 2.07, 2.32
+              total        used        free      shared  buff/cache   available
+Mem:            503          29         371           3         102         466
+work:/work_storage/work                                             1.1T  385G  691G  36% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  331T  76% /ceph
+== hashes
+f78d6ffb28848cf76e087c55bddb94becf41b014b70dfa40be5e39978612acec  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/plan.json
+f3bc87c1f2276b3d4ece6bb4487e13b63f2e07f79266b3e6eba38fd609474738  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/preflight.json
+864f63d95bc5e5cde0667113829c3ab778714c16a93d2d6ff00793c048806583  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/SHA256SUMS
+277036900b09e8ab98b60c4416edeeeb6cc768b2c0e69f29ade47b00720e78cc  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/campaigns.json
+d1ca8933f4370f30bd912a62a8f75ae22f1167f877108c21912bf6e4ebcccb5d  /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md
+== log_errors
+0
+0
+== log_size
+1809 /work/dwong/hpo_ref_stage_20261210/prod-20261210b.log
+== attempt1
+campaigns=252 audits=0
+-rw-r--r-- 1 dwong cms 78426 Dec 10 10:41 /work/dwong/hpo_ref_stage_20261210/stage-20261210f/run/campaigns.json
+-rw-r--r-- 1 dwong cms 2 Dec 10 10:41 /work/dwong/hpo_ref_stage_20261210/prod-20261210a.rc
+```
+
+The `audit_procs` count of 2 is the `pgrep` pattern line plus the one serial
+`hpo_audit_exec` child observed in `ps`; there is one launcher and no second
+`hpo_stage run`.
+
+## Pool and other hosts (read-only)
+
+```text
+== HTCondor (deepthought schedd)
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/10/26 16:05:27
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== deepthought2
+deepthought2
+Thu Dec 10 03:05:21 PM UTC 2026
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+0, NVIDIA L40S, 3 MiB, 46068 MiB, 0 %
+1, NVIDIA L40S, 19057 MiB, 46068 MiB, 100 %
+
+== TASL-7
+TASL-7
+Thu Dec 10 03:05:24 PM UTC 2026
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+0, NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB, 0 %
+```
+
+`portal_zhixu` (TASL-2) and `experiment_zhixu` (Ada) did not resolve from this
+worker shell; their state is the last published read (reports 181/182), not a
+new observation.
