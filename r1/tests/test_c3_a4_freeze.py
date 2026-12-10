@@ -5,6 +5,7 @@ synthetic and generated in pytest's temporary directory.
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -132,8 +133,13 @@ def _amendment(p):
     return path, digest
 
 
-def _supersession(p, amendment):
+def _supersession(p, amendment, original_release=None):
     path = "docs/r1/authorizations/G5_SUPERSESSION_SYNTHETIC.md"
+    if original_release is not None:
+        text = p.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_text()
+        text = re.sub(r"^release_sha256: .+$", f"release_sha256: {original_release}", text, flags=re.M)
+        p.write(R.G5_TAILS_AMENDMENT_PATH, text)
+        p.code = p.commit("synthetic original release.py pin")
     pin_paths = dict(R.G5_TAILS_CODE_PINS)
     pin_paths.update(a4_supplementary_sha256=AF.A4_FREEZE_PATH,
                      release_prerequisites_sha256=AF.RELEASE_PREREQUISITES_PATH)
@@ -151,6 +157,14 @@ def _supersession(p, amendment):
             (AF.AMENDMENT_ROW, AF.amendment_row_text(amendment[0], amendment[1])),
             (AF.SUPERSESSION_ROW, AF.supersession_row_text(path, digest, p.code))])
     return path, digest
+
+
+def test_supersession_resolves_a_changed_release_pin(paper):
+    amendment = _amendment(paper)
+    supersession = _supersession(paper, amendment, original_release="0" * 64)
+    result = R.prereg_frozen(paper.root)
+    assert result["g5_code_pin_supersession_sha256"] == supersession[1]
+    assert result["g5_code_pin_supersession_path"] == supersession[0]
 
 
 def _full_artifacts(p, root, sources, rows_by_source, primary):
