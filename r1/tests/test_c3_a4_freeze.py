@@ -39,6 +39,12 @@ def write_json(path, obj):
     return sha(path.read_bytes())
 
 
+def runtime_flags(model="synthetic-gemma", port=18999):
+    return ["-m", model, "--host", "127.0.0.1", "--port", str(port),
+            "-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
+            "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}', "--no-webui"]
+
+
 @pytest.fixture
 def paper(tmp_path, monkeypatch):
     p = T.Paper(tmp_path / "paper")
@@ -201,9 +207,16 @@ def _supersession(p, amendment, original_release=None):
     pin_paths.update(a4_contract_sha256=AF.A4_CONTRACT_PATH,
                      a4_supplementary_sha256=AF.A4_FREEZE_PATH,
                      release_prerequisites_sha256=AF.RELEASE_PREREQUISITES_PATH)
+    review_path = "docs/r1/reviews/G5_SUPERSESSION_CODE_REVIEW_SYNTHETIC.md"
+    review_binding = {"schema": AF.C.REVIEW_SCHEMA, "verdict": "ACCEPTED", "code_commit": p.code}
+    p.write(review_path, "# Synthetic supersession code review\n\n```json\n" +
+            json.dumps(review_binding, indent=1, sort_keys=True) +
+            "\n```\n\nFINAL VERDICT: ACCEPTED @ synthetic\n")
+    review_commit = p.commit("synthetic G.5 supersession code review")
+    p.publish()
     fields = {"frozen": "true", "base_preregistration_sha256": p.prereg_sha,
               "original_amendment_sha256": sha(p.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_bytes()),
-              "implementation_commit": p.code, "code_review_commit": p.code,
+              "implementation_commit": p.code, "code_review_commit": review_commit,
               **{key: sha(p.root.joinpath(code_path).read_bytes()) if p.root.joinpath(code_path).is_file()
                  else "f" * 64 for key, code_path in pin_paths.items()},
               "signed_by": "synthetic author", "frozen_utc": "2026-12-10T00:00:30Z"}
@@ -295,8 +308,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                     "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                     "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
                     "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
-                    "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
-                              "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
+                    "flags": runtime_flags(),
                     "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
                                 "chat_template_kwargs": {"enable_thinking": False}}}
     runtime = {"schema": AF.RUNTIME_SCHEMA, **runtime_core}
@@ -418,11 +430,20 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     calls.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in raw_rows))
     replay_calls = root / "replay_calls.jsonl"
     replay_calls.write_text("")
+    replay_raw_replies = root / "replay_raw_replies.jsonl"
+    replay_raw_replies.write_text("")
     raw_pin = {"path": "raw_answers.jsonl", "sha256": sha(raw.read_bytes())}
     calls_pin = {"path": "calls.jsonl", "sha256": sha(calls.read_bytes())}
+    raw_replies = root / "raw_replies.jsonl"
+    raw_replies.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in raw_rows))
+    uncalibrated = root / "uncalibrated_predictions.json"
+    write_json(uncalibrated, {"schema": AF.PRED_SCHEMA, "arm": "A4", "predictions": preds})
     prediction = {"schema": AF.PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
                   "attempt": 1, "prior_infrastructure_stop": False, "code_commit": code,
                   "inputs_manifest_sha256": manifest_sha, "raw_answers": raw_pin, "calls": calls_pin,
+                  "raw_replies": {"path": "raw_replies.jsonl", "sha256": sha(raw_replies.read_bytes())},
+                  "predictions": {"path": "uncalibrated_predictions.json",
+                                  "sha256": sha(uncalibrated.read_bytes())},
                   "process_id": 111, "server_pid": 1234, "sealed_utc": "2026-12-10T00:01:51Z",
                   "runtime": {"path": "runtime.json", "sha256": sha((root / "runtime.json").read_bytes())},
                   "preflight": {"path": "preflight.json", "sha256": sha((root / "preflight.json").read_bytes())},
@@ -435,6 +456,11 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
               "n_mismatches": 0, "max_abs_bin_probability_difference": 0.0,
               "process_id": 222, "prediction_process_id": 111, "server_pid": 5678,
               "prediction_server_pid": 1234, "sealed_utc": "2026-12-10T00:01:59Z",
+              "prediction_receipt": {"path": "prediction_receipt.json",
+                                     "sha256": sha((root / "prediction_receipt.json").read_bytes())},
+              "calls": {"path": "replay_calls.jsonl", "sha256": sha(replay_calls.read_bytes())},
+              "raw_replies": {"path": "replay_raw_replies.jsonl",
+                              "sha256": sha(replay_raw_replies.read_bytes())},
               "preflight": {"path": "replay_preflight.json",
                             "sha256": sha((root / "replay_preflight.json").read_bytes())},
               "preseal": {"path": "replay_preseal.json",
@@ -1030,8 +1056,8 @@ def test_host_evidence_checker_enforces_admission_props_and_cotenant_memory():
                "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
                "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
-               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
-                         "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
+               "flags": runtime_flags(),
+
                "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
                            "chat_template_kwargs": {"enable_thinking": False}}}
     measurement = {"schema": AF.C.PREFLIGHT_MEASUREMENT_SCHEMA, "pass": True,
@@ -1117,8 +1143,8 @@ def test_shared_runtime_validator_accepts_manifest_and_wire_forms():
             "server_sha256": AF.C.DECIDED_SERVER_SHA256,
             "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
             "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
-            "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
-                      "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
+            "flags": runtime_flags(),
+
             "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
                         "chat_template_kwargs": {"enable_thinking": False}}}
     assert AF.C.validate_runtime(core) == core
@@ -1128,7 +1154,10 @@ def test_shared_runtime_validator_accepts_manifest_and_wire_forms():
     long_flags[long_flags.index("-ctv")] = "--cache-type-v"
     assert AF.C.validate_runtime({**core, "flags": long_flags})["flags"] == long_flags
     for flags in (core["flags"] + ["-ctk", "f16", "-ctv", "f16"],
-                  core["flags"] + ["--chat-template-kwargs", '{"enable_thinking":false}']):
+                  core["flags"] + ["--chat-template-kwargs", '{"enable_thinking":false}'],
+                  core["flags"][2:],
+                  ["0" if flag == "18999" else flag for flag in core["flags"]],
+                  [("0.0.0.0" if flag == "127.0.0.1" else flag) for flag in core["flags"]]):
         with pytest.raises(AF.C.ContractError):
             AF.C.validate_runtime({**core, "flags": flags})
     with pytest.raises(AF.C.ContractError):

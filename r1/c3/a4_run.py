@@ -202,6 +202,16 @@ def _pin(path: str, data: bytes) -> dict:
     return {"path": path, "sha256": _sha(data)}
 
 
+def _verify_pinned(storage, pin: Mapping[str, Any], what: str, *, expected_path: str) -> bytes:
+    if not isinstance(pin, Mapping) or set(pin) != {"path", "sha256"} or pin.get("path") != expected_path or \
+            not isinstance(pin.get("sha256"), str) or not HEX.fullmatch(pin["sha256"]):
+        raise ProtocolStop(f"{what} pin is malformed or names another path")
+    data = storage.read_bytes(expected_path)
+    if _sha(data) != pin["sha256"]:
+        raise ProtocolStop(f"{what} differs from its receipt pin")
+    return data
+
+
 def _read_external(path: str | Path) -> bytes:
     p = Path(path).expanduser()
     refuse_sealed(p)
@@ -670,6 +680,9 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], admission
               environ: Mapping[str, str] | None = None, now: Callable[[], str] = _utc_now) -> dict:
     """Verify post-load isolation, endpoint identity and verbatim `/props` without a model call."""
     runtime = _validate_runtime(runtime)
+    _, endpoint_port = _endpoint_parts(endpoint)
+    if int(C._flag_values(runtime["flags"], "--port")[0]) != endpoint_port:
+        raise ProtocolStop("endpoint port differs from the pinned server argv")
     if not isinstance(server_pid, int) or isinstance(server_pid, bool) or server_pid <= 0:
         raise ProtocolStop("server PID must be a positive integer")
     run = command_runner or _default_command
@@ -1452,8 +1465,16 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
     if any(storage.exists(prefix + file) for file in ("replay_calls.jsonl", "replay_raw_replies.jsonl",
                                                        "replay_preflight.json", "replay_receipt.json", "STOP.json")):
         raise ProtocolStop("replay outputs already exist; replay is write-once")
-    prediction_preflight = _read_json(storage, prefix + "preflight.json", "prediction preflight")
-    prediction_preseal = _read_json(storage, prefix + "prediction_preseal.json", "prediction preseal")
+    prediction_files = {
+        key: _verify_pinned(storage, prediction.get(key), f"prediction {key}",
+                            expected_path=prefix + filename)
+        for key, filename in (("raw_answers", "raw_answers.jsonl"), ("raw_replies", "raw_replies.jsonl"),
+                              ("calls", "calls.jsonl"), ("predictions", "uncalibrated_predictions.json"),
+                              ("runtime", "runtime.json"), ("preflight", "preflight.json"),
+                              ("preseal", "prediction_preseal.json"))
+    }
+    prediction_preflight = _strict_json(prediction_files["preflight"], "prediction preflight")
+    prediction_preseal = _strict_json(prediction_files["preseal"], "prediction preseal")
     runner_pid = os.getpid() if process_id is None else process_id
     if runner_pid == prediction.get("process_id"):
         raise ProtocolStop("replay must run in a fresh process")
@@ -1477,11 +1498,11 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
         storage.write_once(prefix + "replay_preflight.json", _json_bytes(preflight_receipt))
         prior_model = PM.ManagerQuestionPrior(llm=None, fallback=None, model_id=loaded.manifest["runtime"]["model"])
         transport = transport or HttpTransport(endpoint)
-        raw_pred = {row["proposal_id"]: row for row in _journal_rows(storage, prefix + "raw_replies.jsonl",
+        raw_pred = {row["proposal_id"]: row for row in _strict_jsonl(prediction_files["raw_replies"],
                                                                     "prediction raw replies")}
-        answers = {row["proposal_id"]: row for row in _journal_rows(storage, prefix + "raw_answers.jsonl",
+        answers = {row["proposal_id"]: row for row in _strict_jsonl(prediction_files["raw_answers"],
                                                                    "prediction raw answers")}
-        uncalibrated = _read_json(storage, prefix + "uncalibrated_predictions.json", "uncalibrated predictions")
+        uncalibrated = _strict_json(prediction_files["predictions"], "uncalibrated predictions")
         if set(raw_pred) != set(loaded.row_by_pid) - loaded.inert_ids or \
                 set(answers) != set(raw_pred) or set(uncalibrated.get("predictions", {})) != set(loaded.row_by_pid):
             raise ProtocolStop("prediction journals do not cover the exact roster")
@@ -1539,6 +1560,8 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
                    prediction.get("process_id"), "server_pid": server_pid, "prediction_server_pid":
                    prediction.get("server_pid"), "fresh_process": True, "server_restarted": True,
                    "inputs_manifest_sha256": loaded.sha256, "n_calls": n_calls, "n_mismatches": 0,
+                   "prediction_receipt": _pin(prefix + "prediction_receipt.json",
+                                              storage.read_bytes(prefix + "prediction_receipt.json")),
                    "raw_replies_identical": True, "max_abs_bin_probability_difference": max_diff,
                    "tolerance": REPLAY_TOLERANCE,
                    "comparison": "raw replies are identical; uncalibrated dev vectors agree within tolerance and final vectors are identical",
@@ -1595,10 +1618,30 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
         raise ProtocolStop("score outputs already exist; scoring is write-once")
     prediction = _read_json(storage, prefix + "prediction_receipt.json", "prediction receipt")
     replay_receipt = _read_json(storage, prefix + "replay_receipt.json", "replay receipt")
+    prediction_receipt_data = _verify_pinned(storage, replay_receipt.get("prediction_receipt"),
+                                             "replay prediction receipt",
+                                             expected_path=prefix + "prediction_receipt.json")
+    if _strict_json(prediction_receipt_data, "prediction receipt") != prediction:
+        raise ProtocolStop("replay binds a different prediction receipt")
+    prediction_files = {
+        key: _verify_pinned(storage, prediction.get(key), f"prediction {key}",
+                            expected_path=prefix + filename)
+        for key, filename in (("raw_answers", "raw_answers.jsonl"), ("raw_replies", "raw_replies.jsonl"),
+                              ("calls", "calls.jsonl"), ("predictions", "uncalibrated_predictions.json"),
+                              ("runtime", "runtime.json"), ("preflight", "preflight.json"),
+                              ("preseal", "prediction_preseal.json"))
+    }
+    replay_files = {
+        key: _verify_pinned(storage, replay_receipt.get(key), f"replay {key}",
+                            expected_path=prefix + filename)
+        for key, filename in (("calls", "replay_calls.jsonl"), ("raw_replies", "replay_raw_replies.jsonl"),
+                              ("preflight", "replay_preflight.json"), ("preseal", "replay_preseal.json"))
+    }
     signed_measurement = {"path": auth["fields"].get("preflight_measurement_path"),
                           "sha256": auth["fields"].get("preflight_measurement_sha256")}
-    for host_file in ("preflight.json", "replay_preflight.json"):
-        host = _read_json(storage, prefix + host_file, host_file)
+    for host_file, raw in (("preflight.json", prediction_files["preflight"]),
+                           ("replay_preflight.json", replay_files["preflight"])):
+        host = _strict_json(raw, host_file)
         if not isinstance(host, Mapping) or not isinstance(host.get("admission"), Mapping) or \
                 host["admission"].get("preflight_measurement") != signed_measurement:
             raise ProtocolStop(f"{host_file} differs from the signed preflight measurement")
@@ -1609,7 +1652,7 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
             replay_receipt.get("inputs_manifest_sha256") != loaded.sha256 or \
             replay_receipt.get("fresh_process") is not True or replay_receipt.get("server_restarted") is not True:
         raise ProtocolStop("score requires a passing fresh-process/fresh-server replay for this attempt")
-    answers = {row["proposal_id"]: row for row in _journal_rows(storage, prefix + "raw_answers.jsonl", "raw answers")}
+    answers = {row["proposal_id"]: row for row in _strict_jsonl(prediction_files["raw_answers"], "raw answers")}
     if set(answers) != set(loaded.row_by_pid) - loaded.inert_ids:
         raise ProtocolStop("raw answers do not cover exactly the non-inert roster")
     fallback_ids = {pid for pid, row in answers.items() if row.get("status") == "fallback"}
@@ -1661,7 +1704,7 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
     if not fit_ids <= valid_ids:
         raise ProtocolStop("potential calibration support includes a row without a valid raw answer")
     bases = (base_rate_builder or AF.base_rates)(trows)
-    uncalibrated = _read_json(storage, prefix + "uncalibrated_predictions.json", "uncalibrated predictions")["predictions"]
+    uncalibrated = _strict_json(prediction_files["predictions"], "uncalibrated predictions")["predictions"]
     dev_rows = [row for row in trows if row["proposal_id"] in loaded.primary_dev and
                 row["soft"] is not None and row["source"] in ("sweep2", "g5") and row["split"] == "dev"]
     if not dev_rows:
