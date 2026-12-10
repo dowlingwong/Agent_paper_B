@@ -1,0 +1,37 @@
+{
+ "binding_sha256": "d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f",
+ "c1_rates_sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+ "chain_check": {
+  "path": "/work/dwong/c1_chain_check_20261210/attempt-06/chain_check.json",
+  "sha256": "c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02"
+ },
+ "evaluation_values_read": false,
+ "label_values_read": false,
+ "proposal_tables": {
+  "sweep1": {
+   "path": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table/proposals.jsonl",
+   "sha256": "b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4"
+  },
+  "sweep2": {
+   "path": "/work/dwong/s2_audit_20261122/table/proposals.jsonl",
+   "sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9"
+  }
+ },
+ "return_code": 0,
+ "runner_sha256": "5351b9413c960baa95a5014c7403912c463ad5c3a3d3bdf49fcdb9bb3e43d33d",
+ "schema": "r1_c1_chain_check_run/v1",
+ "sha256sums": {
+  "path": "/work/dwong/c1_chain_check_20261210/attempt-06/SHA256SUMS",
+  "sha256": "a674c4b510cf9311ae3f662c00aac1e762b8bd2d041a9e6810974f5f43429d62"
+ },
+ "traindev_receipts": {
+  "sweep1": {
+   "path": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json",
+   "sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1"
+  },
+  "sweep2": {
+   "path": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json",
+   "sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c"
+  }
+ }
+}

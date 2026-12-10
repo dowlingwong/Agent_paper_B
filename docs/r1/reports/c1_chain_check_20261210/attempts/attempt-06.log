@@ -1,0 +1,4 @@
+fatal: not a git repository (or any of the parent directories): .git
+{"output": "/work/dwong/c1_chain_check_20261210/attempt-06/chain_check.json", "pass": true, "schema": "r1_c3_c1_chain_check/v1", "sha256": "c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02"}
+{"return_code": 0, "run_record": {"path": "/work/dwong/c1_chain_check_20261210/attempt-06/run_record.json", "sha256": "f0d059917281e364d8e79784e8d6ffa32311a84e3544d04c1b58fb39d76a29cd"}}
+return_code=0 finished_utc=2026-12-10T14:30:27Z

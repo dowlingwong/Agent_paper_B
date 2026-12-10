@@ -1,0 +1,30 @@
+{
+ "noise_summary": "/work/dwong/s2_audit_20261122/paper/results/r1/noise/D28_REPAIR_20261027/summary.json",
+ "paper_root": "/work/dwong/s2_audit_20261122/paper",
+ "receipts": {
+  "sweep1": {
+   "traindev": {
+    "path": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json",
+    "sha256": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1"
+   }
+  },
+  "sweep2": {
+   "traindev": {
+    "path": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json",
+    "sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c"
+   }
+  }
+ },
+ "schema": "r1_c3_c1_binding/v1",
+ "sources": {
+  "sweep1": {
+   "classification": "/work/dwong/s2_audit_20261122/paper/results/r1/evidence/C3_sweep_classification_20261028.json",
+   "index": "/work/dwong/s2_audit_20261122/paper/results/r1/pilot/C3_sweep_index_20261028T033315Z.json",
+   "table_dir": "/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table"
+  },
+  "sweep2": {
+   "index": "/work/dwong/s2_audit_20261122/paper/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json",
+   "table_dir": "/work/dwong/s2_audit_20261122/table"
+  }
+ }
+}
