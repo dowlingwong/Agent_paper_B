@@ -118,3 +118,45 @@ and `<sha256>` from the signed copy):
 | R1-HPO-REF-STAGE-B | **Remedy A after the compute 179 STOP (author).** The first HPO-REF production launch under R1-HPO-REF-STAGE sealed all 252 campaigns (5,040/5,040 worker successes, 3.2185 worker-CPU-h, charged and reported) and stopped before the first audit (`KeyError: 'openml_climate'`: the launcher read the 22 Oct E1 noise summary instead of the pinned D28 source). No audit, table or contrast exists. That attempt's campaigns (`stage-20261210f/run`) are a sealed, disclosed loss and are never audited, read for outcome or tabled. The signed note `docs/r1/authorizations/hpo_ref_20261210.md` (`b2c4fa1f…`) is superseded for any launch. Use the re-issued signed note `<signed path>` (sha256 `<sha256>`), signed from the reviewed draft `HPO_REF_STAGE_REISSUE_DRAFT_20261210.md` (`273c7964…`): paper commit `f2e134ced83e859811b4c505326794a7e9ea9fbf`, launcher `b6babb5d…` (the sigma table is read only from the pinned D28 summary `3d12ce05…` and equals the frozen D.3a values bit for bit), fresh stage `stage-20261210g` (plan `7d831adc…`, inert preflight `f3bc87c1…`), launched once with `--jobs 8`. A full fresh re-run of all 252 campaigns and their audits, with no resume. Scope, pins, CPUs 0–23, STOPs and the analysis are unchanged from R1-HPO-REF-STAGE: RS and SMAC3 replace the manager on the seven T0 nodes × 6201–6218 × 1, W = 20, zero LLM calls; expected ≈ 9.0–13.7 CPU-h for the re-run, bound ≈ 37.5 CPU-h; descriptive reference rows only (R1-D3-HPO-REF). |
 
 FINAL VERDICT: ACCEPTED WITH CONDITIONS R1–R2 (fix reads only the hash-checked D28 summary and reproduces the D.3a sigma_node bit for bit; preflight now fails closed on it; input audit including the analysis path complete; re-issue note 273c7964… identical to R1-HPO-REF-STAGE except the remedy bindings; R1 sign to a new path, not over hpo_ref_20261210.md; R2 state supersession of b2c4fa1f… and that attempt-1 campaigns are never audited; n1 stale hash in RECORD; five-node smoke recommended) @ d098cf62246d34947148b286565233e59709e747
+
+## Addendum (10 Dec 2026): recheck at `f31f1825220e8ad83819e65859f6cc452b98d49d`
+
+**Reviewed.** `compute-20261210-hpo-remedy` @ `f31f18252` (report 181). This is one docs-only commit on
+`d098cf622`: `git diff d098cf622 f31f18252 -- r1` is empty, so no code byte has changed. `hpo_stage.py` is still
+`b6babb5d…`.
+
+- **R1 closed.** The note now tells the signer to copy it to the **new path
+  `docs/r1/authorizations/hpo_ref_20261210b.md`** and never to overwrite `hpo_ref_20261210.md`. The production
+  `--note` names `…/hpo_ref_20261210b.md`.
+- **R2 closed.** A new "Supersession (R2)" paragraph states three things:
+  - `hpo_ref_20261210.md` (`b2c4fa1f…`) is superseded for any launch;
+  - the attempt-1 campaigns under `stage-20261210f/run` are never audited, read for outcome or tabled;
+  - only a launch bound to the signed `hpo_ref_20261210b.md` and a fresh stage may produce the table.
+- **n1 closed.** `RECORD.md` now carries the final note hash and records the stale value as replaced.
+- **Bindings unchanged.** The note's key block still reads `paper_commit f2e134ced…`, `launcher_sha256 b6babb5d…`,
+  `plan_sha256 7d831adc…` and `preflight_receipt …/stage-20261210g/preflight.json` with
+  `preflight_receipt_sha256 f3bc87c1…`, with `approved: false` and `signed_by: <pending>`.
+- **The recommended five-node smoke passed.** The committed `smoke5-20261210a/smoke.json` hashes to `511e0891…`
+  (its `SHA256SUMS` verifies).
+  - It ran `code_commit f2e134ced` with the D.3 worker pins, on CPU block 0–23, with `engineering_only: true`.
+  - All five campaigns passed: RS on `openml_climate`, `openml_credit_approval`, `openml_ionosphere`,
+    `openml_sonar` and `tabular_mlp`, seed 6301.
+  - Every campaign had 20/20 worker successes, no failure class, and 10/10 audits on engineering seeds 6311–6320
+    with no audit error.
+  - The driver overrides only the in-memory smoke selection and imports the frozen launcher unchanged.
+
+  Together with smoke c, the audit stage has now run on all seven nodes in the production setup.
+- **Minor (no action).** `run.sh` invokes the host copy `…/smoke5_driver_20261210.py`, while the committed copy is
+  `smoke5_driver.py`. The committed bytes match the described override. Seed 6320 again sits outside rev 7's smoke
+  replicate blocks; it is engineering-only, as disclosed earlier (n2 of the stage review).
+
+**Final re-issue note:** `docs/r1/authorizations/HPO_REF_STAGE_REISSUE_DRAFT_20261210.md`, sha256
+`d3a620d8652b1769b0030fecd80d401baf3e614fcde2120d45290ee7b18e2f85`. The author signs it by copying it to
+`docs/r1/authorizations/hpo_ref_20261210b.md` and changing only the title and opening sentence (as instructed),
+`approved: true` and `signed_by: author`.
+
+**Final PLAN row (if the author delegates publication):**
+
+| R1-HPO-REF-STAGE-B | **Remedy A after the compute 179 STOP (author).** The first HPO-REF production launch under R1-HPO-REF-STAGE sealed all 252 campaigns (5,040/5,040 worker successes, 3.2185 worker-CPU-h, charged and reported) and stopped before the first audit (`KeyError: 'openml_climate'`: the launcher read the 22 Oct E1 noise summary instead of the pinned D28 source). No audit, table or contrast exists. That attempt's campaigns (`stage-20261210f/run`) are a sealed, disclosed loss and are never audited, read for outcome or tabled. The signed note `docs/r1/authorizations/hpo_ref_20261210.md` (`b2c4fa1f…`) is superseded for any launch. Use the re-issued signed note `docs/r1/authorizations/hpo_ref_20261210b.md` (sha256 = the sha256 of that signed copy, recorded when it is published), signed from the reviewed draft `HPO_REF_STAGE_REISSUE_DRAFT_20261210.md` (`d3a620d8…`): paper commit `f2e134ced83e859811b4c505326794a7e9ea9fbf`, launcher `b6babb5d…` (the sigma table is read only from the pinned D28 summary `3d12ce05…` and equals the frozen D.3a values bit for bit), fresh stage `stage-20261210g` (plan `7d831adc…`, inert preflight `f3bc87c1…`), launched once with `--jobs 8`. A full fresh re-run of all 252 campaigns and their audits, with no resume. The audit stage was checked beforehand on all seven nodes in engineering smokes (smoke c `3c66f110…`, five-node smoke `511e0891…`). Scope, pins, CPUs 0–23, STOPs and the analysis are unchanged from R1-HPO-REF-STAGE: RS and SMAC3 replace the manager on the seven T0 nodes × 6201–6218 × 1, W = 20, zero LLM calls; expected ≈ 9.0–13.7 CPU-h for the re-run, bound ≈ 37.5 CPU-h; descriptive reference rows only (R1-D3-HPO-REF). |
+
+FINAL VERDICT: ACCEPTED — R1, R2 and n1 closed; no code change since d098cf62; note d3a620d8… binds launcher b6babb5d, plan 7d831adc, preflight f3bc87c1 and paper f2e134ce; five-node audit-path smoke PASS (511e0891…) @ f31f1825220e8ad83819e65859f6cc452b98d49d
