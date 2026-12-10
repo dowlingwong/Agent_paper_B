@@ -1353,6 +1353,9 @@ def complete_audits(stage_dir: Path | str, *, jobs: int = 1,
     """Complete exactly the missing tabular_mlp audits of a sealed HPO-REF stage (remedy B)."""
     stage_dir = Path(stage_dir).expanduser().resolve()
     _require(1 <= jobs <= MAX_WORKERS, f"jobs must be 1..{MAX_WORKERS}")
+    _require(note_path is not None,
+             "complete-audits needs --note (the remedy-B completion note); "
+             "the sealed plan names the prior production note, not a completion note")
     _require((stage_dir / "plan.json").is_file(), f"the sealed stage lacks plan.json: {stage_dir}")
     _require((stage_dir / "preflight.json").is_file(), f"the sealed stage lacks preflight.json: {stage_dir}")
     plan = json.loads((stage_dir / "plan.json").read_text(encoding="utf-8"))

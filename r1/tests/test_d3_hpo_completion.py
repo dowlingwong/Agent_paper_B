@@ -197,6 +197,12 @@ def test_check_completion_refuses_an_extra_sealed_file(tmp_path):
         hpo_stage.check_completion(stage)
 
 
+def test_complete_audits_requires_a_completion_note(tmp_path):
+    stage = _synthetic_stage(tmp_path)
+    with pytest.raises(hpo_stage.StageStop, match="needs --note"):
+        hpo_stage.complete_audits(stage, jobs=hpo_stage.MAX_WORKERS, note_path=None)
+
+
 def test_check_completion_refuses_a_missing_completed_audit(tmp_path):
     stage = _synthetic_stage(tmp_path)
     run = stage / "run"
