@@ -964,3 +964,5 @@ D.3b and Step5 analyses are closed.
 Known author signatures ahead (coordinator brings each as one line): A4 amendment + authorization; A4 supplementary-freeze confirm (or
 omission); CONFIRM row(s) for units 3–5 (unit 5 at least); signed test/evaluation release; HPO-REF and D.3c stage approvals.
 No separate Design worker session exists; Design tasks are on Local (Q2) and Writer (diagnostics inventory).
+
+**03:55:** Writer delivered writer/20261210-01 (manuscript branch writer-20261210-01-d3b-esyn-manuscript @ 1beeae65; both builds pass, 46/45 pp) → independent review routed. Writer now on writer/20261210-02 (diagnostics inventory). Local on P0 cards (step-5: 28.77 CNY today, 155 steps). Compute on HPO-REF/D.3c prep.
