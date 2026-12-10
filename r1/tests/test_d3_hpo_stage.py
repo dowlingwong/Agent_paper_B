@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from r1.c3.d3 import hpo_stage
+from r1.harness import harness_root
 
-HARNESS = Path(__file__).resolve().parents[2] / ".harness-9bb41680"
+HARNESS = harness_root()
 PREDECL = "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md"
 
 
@@ -156,6 +157,8 @@ def test_run_stage_uses_campaign_and_audit_runners(tmp_path, monkeypatch):
     (stage / "plan.json").write_text(json.dumps(plan))
     (stage / "preflight.json").write_text(json.dumps(receipt))
     monkeypatch.setattr(hpo_stage, "_verify_signed", lambda *a, **k: {})
+    monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "deepthought", "cpu_count": 40,
+                                                                  "load1": 1.0, "workers": workers})
     monkeypatch.setattr(hpo_stage, "_sigma_table", lambda: {"digits_mlp": 0.1})
     monkeypatch.setattr(hpo_stage.hpo, "build_table", lambda rows, **k: {"schema": "r1_d3_outcome/v2", "rows": rows})
 
@@ -190,6 +193,8 @@ def test_run_stage_stop_preserves_the_scene(tmp_path, monkeypatch):
     (stage / "preflight.json").write_text(json.dumps({"verdict": "PASS", "inert": True, "worker_runs": 0,
                                                       "plan_sha256": "e" * 64, "audit_worker": {}}))
     monkeypatch.setattr(hpo_stage, "_verify_signed", lambda *a, **k: {})
+    monkeypatch.setattr(hpo_stage, "_host_state", lambda workers: {"hostname": "deepthought", "cpu_count": 40,
+                                                                  "load1": 1.0, "workers": workers})
 
     def campaign(payload):
         raise RuntimeError("synthetic campaign failure")
