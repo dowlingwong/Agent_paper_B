@@ -1,0 +1,81 @@
+# Compute 20261210-188 capture — HPO-REF production re-run (R1-HPO-REF-STAGE-B)
+# captured_utc=2026-12-10T16:47:15Z
+# local=2026-12-10T17:47:15+0100
+
+## deepthought
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+utc=2026-12-10T16:47:17Z
+session:
+hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+session_count=1
+python_procs:
+ 449136 python          /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+ 771509 python3         /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.d3.hpo_audit_exec --campaign-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/campaigns/HPO-REF__RS__openml_ionosphere__s6209__r0/campaigns/openml_ionosphere__s6209 --out /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audits/HPO-REF__RS__openml_ionosphere__s6209__r0 --sigma 0.042374963971105996 --scratch /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/scratch/HPO-REF__RS__openml_ionosphere__s6209__r0 --cache /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audit-cache.jsonl
+python_proc_count=2
+launcher_elapsed=03:23:09
+campaign_dirs=252
+audit_dirs=153
+completed_g7_audit=152
+completed_outcome_row=152
+by_node_arm:
+     18 RS digits_mlp
+     18 RS openml_breast_w
+     18 RS openml_climate
+     18 RS openml_credit_approval
+      8 RS openml_ionosphere
+     18 SMAC3 digits_mlp
+     18 SMAC3 openml_breast_w
+     18 SMAC3 openml_climate
+     18 SMAC3 openml_credit_approval
+in_progress:
+  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audits/HPO-REF__RS__openml_ionosphere__s6209__r0/
+terminal_files:
+  ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/*.rc': No such file or directory
+  ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/stage.json': No such file or directory
+  ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/outcome_table.json': No such file or directory
+lock:
+{"acquired_utc": "2026-12-10T13:24:13+00:00", "cpu_block": "0-23", "host": "deepthought", "pid": 449136}
+log_error_scan=0
+log_tail:
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+code_head=136976010589d2005829c740a9dbfc9149bbd21e
+code_status_lines=0
+note_sha256=d1ca8933f4370f30bd912a62a8f75ae22f1167f877108c21912bf6e4ebcccb5d
+launcher_sha256=b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb
+load=2.98, 2.89, 2.71
+mem_available_g=465
+condor_dwong:
+  dwong 2 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r37/run.sh 760345 0
+condor_running_total=2
+
+## deepthought2
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+0, 3 MiB, 46068 MiB, 0 %
+1, 19057 MiB, 46068 MiB, 100 %
+tmux_sessions=2
+
+## TASL-7
+TASL-7
+0, 48 MiB, 24564 MiB, 0 %
+tmux_sessions=0
+
+## TASL-2
+TASL-2
+0, 353 MiB, 24564 MiB, 0 %
+tmux_sessions=0
+
+## Ada
+ssh: Could not resolve hostname experiment_zhixu: nodename nor servname provided, or not known
+
+## queue refs (local worker checkout)
+origin_main=136976010589d2005829c740a9dbfc9149bbd21e
+origin_coord_coordinator=0bb2dd05d3cfe6e624835ddca33cb86197b43be4
+origin_coord_compute_parent=19bfa89ecf09745f31b7f54093e2c208182c06fb
