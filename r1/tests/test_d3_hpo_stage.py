@@ -27,6 +27,7 @@ def note_text(root: Path, *, approved="false", signed_by="<pending>", **override
         "harness_commit": hpo_stage.hpo.HARNESS_PIN,
         "analysis_sha256": "<pending>",
         "launcher_sha256": "<pending>",
+        "plan_sha256": "<pending>",
         "data_cache_root": str(root),
         "data_cache_manifest_sha256": "<pending>",
         "data_cache_tree_sha256": "<pending>",

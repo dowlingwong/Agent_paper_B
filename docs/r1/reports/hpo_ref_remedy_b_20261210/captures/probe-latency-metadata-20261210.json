@@ -1,0 +1,38 @@
+{
+  "audit_py_sha256": "efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286",
+  "captured_utc": "2026-12-10T19:52:30Z",
+  "host": "deepthought.etp.kit.edu",
+  "interpreter": "/ceph/dwong/r1_prepare_20261025/venv/bin/python",
+  "interpreter_realpath": "/ceph/dwong/r1_prepare_20261025/python/cpython-3.13.15-linux-x86_64-gnu/bin/python3.13",
+  "measurement": "10 consecutive launches; each launch imports importlib.metadata, computes the package-list hash and the four pinned versions, prints JSON",
+  "note": "The measured 0.14 s is far below the 30 s probe timeout; a transient stall, not steady /ceph latency, is the consistent explanation for compute 192.",
+  "probe_argv": [
+    "<interpreter>",
+    "-B",
+    "-c",
+    "<worker_runtime probe code>"
+  ],
+  "probe_timeout_seconds": 30,
+  "python_version": "3.13.15",
+  "retries_in_this_measurement": 0,
+  "summary": {
+    "max_s": 0.1478,
+    "mean_s": 0.1413,
+    "median_s": 0.1411,
+    "min_s": 0.1365,
+    "n": 10
+  },
+  "timings_s": [
+    0.14231877215206623,
+    0.13996823504567146,
+    0.1411693524569273,
+    0.13806764781475067,
+    0.13647848181426525,
+    0.13819310069084167,
+    0.141046404838562,
+    0.1452493593096733,
+    0.14775314927101135,
+    0.14240851998329163
+  ],
+  "user": "dwong"
+}

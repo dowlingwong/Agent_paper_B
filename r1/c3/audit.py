@@ -180,8 +180,26 @@ def _package_list_hash(packages: dict[str, str]) -> str:
     return hashlib.sha256(json.dumps(packages, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def worker_runtime(expected: dict, run_command: str, env: dict) -> dict:
-    """Probe the same PATH and command interpreter the pinned worker will execute."""
+# The §7.2 probe is an infrastructure check, not a result.  A transient interpreter launch
+# failure (a slow /ceph read, a fork failure under load, a killed child) must not stop a stage
+# that has already produced evidence: retry the probe alone, a bounded number of times.  The
+# probe's identity check below is never retried -- a version or path mismatch is a protocol STOP.
+WORKER_PROBE_ATTEMPTS = 3
+WORKER_PROBE_RETRY_SECONDS = 30.0
+
+
+def worker_runtime(expected: dict, run_command: str, env: dict, *,
+                   attempts: int = WORKER_PROBE_ATTEMPTS,
+                   retry_seconds: float = WORKER_PROBE_RETRY_SECONDS) -> dict:
+    """Probe the same PATH and command interpreter the pinned worker will execute.
+
+    The probe command is retried only for a transient launch/decode failure, at most ``attempts``
+    times and ``retry_seconds`` apart.  Its identity comparison is not retried.  A final failure
+    names the exception class, message, elapsed time and command so a sealed STOP preserves the
+    cause that the first HPO-REF audit lost (compute 192).
+    """
+    if attempts < 1:
+        raise ValueError('STOP: worker probe attempts must be at least 1')
     try:
         tokens = shlex.split(run_command)
     except ValueError as exc:
@@ -202,10 +220,36 @@ print(json.dumps({'worker_python':sys.executable,'worker_python_realpath':os.pat
  'prefix':sys.prefix,'base_prefix':sys.base_prefix,
  'versions':v,'package_list_sha256':hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':')).encode()).hexdigest()}))
 """
-    try:
-        observed = json.loads(subprocess.check_output([command, '-B', '-c', code], env=env, text=True, timeout=30))
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        raise ValueError('STOP: worker python probe failed') from exc
+    started = time.perf_counter()
+    observed = None
+    last_error: BaseException | None = None
+    failed_attempt = 0
+    for attempt in range(1, attempts + 1):
+        try:
+            observed = json.loads(subprocess.check_output(
+                [command, '-B', '-c', code], env=env, text=True, timeout=30))
+        except (subprocess.CalledProcessError, PermissionError) as exc:
+            # The interpreter ran and refused/failed, or the filesystem refused: a pin or
+            # permission problem, not a transient launch.  Do not retry it.
+            last_error = exc
+            failed_attempt = attempt
+            break
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            last_error = exc
+            failed_attempt = attempt
+            if attempt < attempts:
+                time.sleep(max(0.0, float(retry_seconds)))
+                continue
+            break
+        break
+    if observed is None:
+        elapsed = time.perf_counter() - started
+        cause = (f'{type(last_error).__name__}: {last_error}' if last_error is not None
+                 else 'the probe returned no JSON object')
+        detail = (f'STOP: worker python probe failed after {failed_attempt} attempt(s) '
+                  f'in {elapsed:.3f}s (including retry waits): {cause}; '
+                  f'command={command!r}; timeout=30s; retries={attempts - 1}')
+        raise ValueError(detail) from last_error
     observed['worker_command_python'] = command
     if not observed.get('worker_python_realpath') or observed.get('prefix') == observed.get('base_prefix') or \
             observed.get('worker_python') != expected.get('worker_python') or \
