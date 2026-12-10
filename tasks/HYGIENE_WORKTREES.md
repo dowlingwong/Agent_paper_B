@@ -10,3 +10,9 @@ From now on:
 4. Large outputs (suite basetemps, logs) go to your scratch dir and are deleted at the end of the round unless they are evidence.
 5. Never remove another role's worktree or anything with uncommitted/unpushed work; report it instead.
 The coordinator checks worktree count and free disk every day and reports it in one line.
+
+## Superseded by the adopted protocol (10 Dec 2026)
+Follow `docs/r1/runbooks/STORAGE_AND_BACKUP_PROTOCOL_20261210.md` on main (0b303864): evidence vs scratch; scratch only in
+`agent_paper_B-workers/<role>/.scratch/`, removed when pushed and by the end of each round; non-git evidence in
+`~/PaperB_evidence/<YYYYMMDD>/<task-id>/` with SHA256SUMS, named under `Evidence:` in reports; the coordinator backs up to
+`/Volumes/mac_mini_backup/paperb_evidence/` daily. Workers never write to the external drive.

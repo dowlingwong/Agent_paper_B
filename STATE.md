@@ -1052,3 +1052,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **04:00:** HPO-REF audit 204/252 (compute 191). Local round ended on the 180-min timeout (last checkpoint 17:54; A4 split branches a4-runner-final 221d21dd, a4-release-on-runner c9f797a3 pushed) → restarted immediately (it had sat idle 30 min). step-5 896.07 CNY. Awaiting author: storage protocol; C1 CONFIRM.
 
 **04:30:** HPO-REF attempt-2 STOP (compute 192): 252/252 campaigns, 216/252 audits (6 nodes complete), worker-python probe failure at first tabular_mlp audit (transient; probe passes now; cause not preserved); sealed. Remedy prep B carded to Compute (audit-completion of 36, probe cause + bounded retry); author asked A/B/C (AUTHOR.md).
+
+**05:10:** AUTHOR adopted the storage protocol ('协议按草稿执行，备份到 /Volumes/mac_mini_backup/paperb_evidence/') → merged to main 0b303864 (D8 OK); workers pointed to it (tasks/HYGIENE_WORKTREES.md). First backup done: git bundles (Agent_paper_B main + coord branches 72 MB; manuscript --all) verified with git bundle verify + SHA256SUMS on the SSD; ~/PaperB_evidence created and synced (empty). Daily: bundle + rsync + verify, one line in STATE.
