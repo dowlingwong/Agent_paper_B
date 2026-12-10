@@ -1028,3 +1028,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **20:30:** Local delivered C1 chain-check checkout (95a1eb17; pinned files + hash-checked runner) → short coordinator check routed (17c97078 reviewer). Compute: prepare clone; run after verdict. HPO re-run cleared (Compute busy, will pick up). A4 R2 branch refreshed (2ff2d6f4). step-5 516.24 CNY.
 
 **21:00:** C1 checkout check NOT ACCEPTED (a8c09964): c1_rates.py B1 — sweep-1 index/classification path equality can't pass on real inputs (A§7.4(4) says paths set aside, sha only). Fix carded to Local; 9ca9dc66 withdrawn as CONFIRM basis; chain check waits for the fixed, re-reviewed file.
+
+**21:30:** HPO-REF re-run LIVE (compute 183): started 13:24:08Z under hpo_ref_20261210b.md, stage-20261210g; campaign phase complete 252/252, 5,040/5,040 worker successes, 3.15 worker-CPU-h; audit phase started, the sigma fix passed its first production audit call; no STOP. C1 B1 fix in checkout (3c5d3597; c1_rates.py b74551a4), worker review R9 pending full suite → coordinator review after. A4 dry-run refreshed (ab439328). step-5 562.32 CNY.
