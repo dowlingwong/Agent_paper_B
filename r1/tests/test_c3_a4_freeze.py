@@ -190,6 +190,8 @@ def test_signed_amendment_header_allows_bold_signature_phrase_only(paper, tmp_pa
 
 
 def _supersession(p, amendment, original_release=None):
+    p.code = subprocess.check_output(["git", "-C", str(p.root), "rev-parse", "HEAD"],
+                                     stderr=subprocess.DEVNULL).decode().strip()
     path = "docs/r1/authorizations/G5_SUPERSESSION_SYNTHETIC.md"
     original_code = p.code
     if original_release is not None:
