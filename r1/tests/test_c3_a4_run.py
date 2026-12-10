@@ -13,6 +13,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+import test_c3_a4_freeze as CHECK
+from test_c3_a4_freeze import paper as checker_paper
 from r1.c3 import a4_freeze as F
 from r1.c3 import a4_run as A
 from r1.c3.features import FEATURES, NODE_CODES
@@ -25,6 +27,13 @@ ENDPOINT = "http://127.0.0.1:18999"
 NOW = "2026-12-10T12:00:00Z"
 EMPTY_RELEASE = {"T0": [], "T1": []}
 VALID_TEXT = '{"p_no_effect": 0.2, "p_positive": 0.7, "size": "small"}'
+AUTH = "docs/r1/authorizations/A4_SYNTHETIC.md"
+REPO = "synthetic-repo"
+
+
+def auth_ok(path, sha256=None, *, root=None, inputs_sha256=None, n_predictions=None):
+    assert path == AUTH and root == REPO and n_predictions == 6658
+    return {"path": path, "sha256": sha256, "fields": {}}
 
 
 class MemoryStorage:
@@ -223,14 +232,17 @@ class FakeCommands:
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["model_sha256"] + "  " + args[1] + "\n")
         if args[0] == "sha256sum" and args[1].endswith("/exe"):
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["server_sha256"] + "  " + args[1] + "\n")
+        if args[0] == "ss":
+            return SimpleNamespace(returncode=0, stdout=f'LISTEN 0 128 127.0.0.1:18999 0.0.0.0:* users:(("llama-server",pid={self.pid},fd=7))\n')
         if args[0] == "tr":
-            return SimpleNamespace(returncode=0, stdout="/usr/bin/llama-server\0--chat-template-kwargs\0"
-                                   + '{"enable_thinking":false}' + "\0")
+            argv = ["/usr/bin/llama-server", *self.world["runtime"]["flags"]]
+            return SimpleNamespace(returncode=0, stdout="\0".join(argv) + "\0")
         raise AssertionError(args)
 
 
 def _admission_kwargs(world, transport, pid=1234):
-    return {"runtime": world["runtime"], "lease": {"gpu_uuid": UUID}, "endpoint": ENDPOINT, "server_pid": pid,
+    return {"runtime": world["runtime"], "lease": {"gpu_uuid": UUID, "preflight_peak_mib": 0},
+            "endpoint": ENDPOINT, "server_pid": pid,
             "transport": transport, "command_runner": FakeCommands(world, pid=pid),
             "environ": {"CUDA_VISIBLE_DEVICES": UUID}, "now": lambda: NOW}
 
@@ -238,7 +250,9 @@ def _admission_kwargs(world, transport, pid=1234):
 def _predict(world, storage, loaded, transport=None, **kwargs):
     transport = transport or FakeTransport(world)
     return A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
-                     lease={"gpu_uuid": UUID}, endpoint=ENDPOINT, server_pid=kwargs.pop("server_pid", 1234),
+                     lease={"gpu_uuid": UUID, "preflight_peak_mib": 0}, endpoint=ENDPOINT,
+                     server_pid=kwargs.pop("server_pid", 1234), authorization=AUTH, repo_root=REPO,
+                     authorization_checker=auth_ok,
                      transport=transport, command_runner=FakeCommands(world, pid=kwargs.pop("command_pid", 1234)),
                      environ={"CUDA_VISIBLE_DEVICES": UUID}, release_guard=lambda: EMPTY_RELEASE,
                      now=lambda: NOW, process_id=kwargs.pop("process_id", 111), **kwargs)
@@ -247,7 +261,9 @@ def _predict(world, storage, loaded, transport=None, **kwargs):
 def _replay(world, storage, loaded, transport=None, **kwargs):
     transport = transport or FakeTransport(world)
     return A.replay(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
-                    lease={"gpu_uuid": UUID}, endpoint=ENDPOINT, server_pid=kwargs.pop("server_pid", 5678),
+                    lease={"gpu_uuid": UUID, "preflight_peak_mib": 0}, endpoint=ENDPOINT,
+                    server_pid=kwargs.pop("server_pid", 5678), authorization=AUTH, repo_root=REPO,
+                    authorization_checker=auth_ok,
                     transport=transport, command_runner=FakeCommands(world, pid=kwargs.pop("command_pid", 5678)),
                     environ={"CUDA_VISIBLE_DEVICES": UUID}, release_guard=lambda: EMPTY_RELEASE,
                     now=lambda: NOW, process_id=kwargs.pop("process_id", 222), **kwargs)
@@ -264,7 +280,8 @@ def _score(world, storage, loaded, **kwargs):
     kwargs.setdefault("label_loader", _label_loader(world))
     kwargs.setdefault("release_guard", lambda: EMPTY_RELEASE)
     return A.score(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
-                   release_root="synthetic-release", now=lambda: NOW, **kwargs)
+                   release_root="synthetic-release", authorization=AUTH, repo_root=REPO,
+                   authorization_checker=auth_ok, now=lambda: NOW, **kwargs)
 
 
 def _journal(storage, path):
@@ -295,6 +312,7 @@ def test_build_inputs_exact_manifest_and_inert_rederivation(world):
     assert loaded.positive_ids == loaded.potential_ids
     assert manifest["calibration"]["near_zero_weight_threshold"] == F.NEAR_ZERO_WEIGHT
     assert manifest["runtime"] == world["runtime"]
+    assert json.loads(storage.read_bytes("runtime.json")) == {"schema": F.RUNTIME_SCHEMA, **world["runtime"]}
     assert manifest["sources"]["sweep2"]["sha256"] == world["primary"]["feature_tables"]["sweep2"]["proposals_sha256"]
     assert manifest["calibration"]["receipts"]["g5"]["sha256"] == \
         world["primary"]["label_tables"]["g5"]["receipt_sha256"]
@@ -338,7 +356,7 @@ def test_preflight_checks_lease_pid_and_settings_without_model_call(world):
         A.preflight(**kwargs)
     kwargs = _admission_kwargs(world, transport)
     kwargs["command_runner"] = FakeCommands(world, wrong_card=True)
-    with pytest.raises(A.InfrastructureStop, match="other than the leased"):
+    with pytest.raises(A.InfrastructureStop, match="not isolated"):
         A.preflight(**kwargs)
     bad = copy.deepcopy(world["runtime"])
     bad["request"]["cache_prompt"] = True
@@ -589,6 +607,218 @@ def test_write_once_and_existing_attempt_refusal(world):
     with pytest.raises(A.ProtocolStop, match="already exist"):
         _score(world, storage, loaded)
     assert not storage.exists("attempt-01/calibration.json")
+
+
+def test_host_policy_peak_listener_loopback_and_full_argv(world):
+    transport = FakeTransport(world)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["lease"] = {"gpu_uuid": UUID}
+    with pytest.raises(A.ProtocolStop, match="peak memory is required"):
+        A.preflight(**kwargs)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["lease"] = {"gpu_uuid": UUID, "preflight_peak_mib": 80000}
+    with pytest.raises(A.InfrastructureStop, match="below max"):
+        A.preflight(**kwargs)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["endpoint"] = "http://192.0.2.1:18999"
+    with pytest.raises(A.ProtocolStop, match="loopback"):
+        A.preflight(**kwargs)
+    class WrongListener(FakeCommands):
+        def __call__(self, args):
+            if args[0] == "ss":
+                return SimpleNamespace(returncode=0, stdout='users:(("llama-server",pid=9999,fd=7))')
+            return super().__call__(args)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = WrongListener(world)
+    with pytest.raises(A.InfrastructureStop, match="listener PID"):
+        A.preflight(**kwargs)
+    class WrongArgv(FakeCommands):
+        def __call__(self, args):
+            if args[0] == "tr":
+                return SimpleNamespace(returncode=0, stdout="/usr/bin/llama-server\0-c\032768\0")
+            return super().__call__(args)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = WrongArgv(world)
+    with pytest.raises(A.ProtocolStop, match="full server argv"):
+        A.preflight(**kwargs)
+
+
+def test_authorization_refusals_happen_before_feature_reads(world):
+    storage, result, _ = _build(world)
+    reads = []
+    original = storage.read_bytes
+    def tracked(path):
+        reads.append(path)
+        return original(path)
+    storage.read_bytes = tracked
+    with pytest.raises(A.ProtocolStop, match="--authorization"):
+        A.load_authorized_inputs(storage=storage, repo_root=REPO, authorization=None,
+                                 expected_sha256=result["sha256"], authorization_checker=auth_ok)
+    assert reads == ["inputs_manifest.json"]
+    def wrong(path, sha256=None, *, root=None, inputs_sha256=None, n_predictions=None):
+        raise F.A4FreezeError("authorization binds another inputs manifest")
+    with pytest.raises(A.ProtocolStop, match="another inputs manifest"):
+        A.load_authorized_inputs(storage=storage, repo_root=REPO, authorization=AUTH,
+                                 expected_sha256=result["sha256"], authorization_checker=wrong)
+    def unsigned(*args, **kwargs):
+        raise F.A4FreezeError("A4 authorization is not signed")
+    with pytest.raises(A.ProtocolStop, match="not signed"):
+        A.load_authorized_inputs(storage=storage, repo_root=REPO, authorization=AUTH,
+                                 expected_sha256=result["sha256"], authorization_checker=unsigned)
+    assert reads == ["inputs_manifest.json"] * 3
+
+
+def test_score_refuses_positive_population_tamper(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    _replay(world, storage, loaded)
+    omitted = sorted(loaded.positive_ids)[0]
+    loaded.positive_ids.remove(omitted)
+    loaded.manifest["calibration"]["positive_ids"] = sorted(loaded.positive_ids)
+    loaded.manifest["calibration"]["positive_ids_sha256"] = A._ids_sha(loaded.positive_ids)
+    loaded.manifest["calibration"]["n_positive_rows"] = len(loaded.positive_ids)
+    with pytest.raises(A.ProtocolStop, match="rederive"):
+        _score(world, storage, loaded)
+
+
+def test_score_refuses_omitted_receipted_label(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    _replay(world, storage, loaded)
+    victim = sorted(loaded.potential_ids)[0]
+    def omitted_loader(release_root, source, receipt_sha256):
+        labels, receipt = _label_loader(world)(release_root, source, receipt_sha256)
+        return [row for row in labels if row["proposal_id"] != victim], receipt
+    with pytest.raises(A.ProtocolStop, match="without its label row"):
+        _score(world, storage, loaded, label_loader=omitted_loader)
+
+
+def test_completion_evidence_pins_and_attempt_two_prior_stop(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    _replay(world, storage, loaded)
+    completion = _score(world, storage, loaded)
+    assert completion["prior_stop"] is None
+    assert completion["traindev_label_values_read"] is True
+    assert completion["test_label_values_read"] is False
+    for key in ("prediction_receipt", "replay_receipt", "call_journal"):
+        pin = completion[key]
+        assert A._sha(storage.read_bytes(pin["path"])) == pin["sha256"]
+    storage2, _, loaded2 = _build(world)
+    failing = FakeTransport(world)
+    def broken(*args, **kwargs):
+        raise A.InfrastructureStop("synthetic loss")
+    failing.complete = broken
+    with pytest.raises(A.InfrastructureStop):
+        _predict(world, storage2, loaded2, failing)
+    _predict(world, storage2, loaded2, attempt=2, server_pid=2222, command_pid=2222)
+    _replay(world, storage2, loaded2, attempt=2, server_pid=7777, command_pid=7777)
+    completion2 = _score(world, storage2, loaded2, attempt=2)
+    assert completion2["prior_stop"]["path"] == "attempt-01/STOP.json"
+    assert A._sha(storage2.read_bytes(completion2["prior_stop"]["path"])) == completion2["prior_stop"]["sha256"]
+
+
+def test_g5_tail_laws_real_receipt_shape():
+    storage = MemoryStorage()
+    build = {"source": "g5", "schema": "g5_t1_table/2", "proposals_sha256": "a" * 64,
+             "nodes": {"mlgym_titanic": {"tails": "student_t", "nu": 5, "t_scale": "sd_matched"}}}
+    raw = A._json_bytes(build)
+    storage.write_once("inputs/g5/build.json", raw)
+    receipt = {"inputs": {"proposals_sha256": "a" * 64},
+               "integrity": {"completion": {"build_sha256": A._sha(raw)}}}
+    assert A._g5_tail_laws(storage, receipt) == {"mlgym_titanic": ("student_t", 5)}
+
+
+def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_path, monkeypatch):
+    """Real synthetic git authority + real checker; only transport/commands/labels are fake."""
+    p = checker_paper
+    CHECK._primary(p, tmp_path, monkeypatch)
+    root = tmp_path / "a4-run-artifacts"
+    root.mkdir()
+    from r1.c3 import p3_split
+    assign = p3_split.assignment(p3_split.load_pinned(p3_split.pin_of_sha(p3_split.P3_SPLIT_V2_SHA256)))
+    tables = {"sweep2": [], "g5": []}
+    labels = {"sweep2": [], "g5": []}
+    for source, node in (("sweep2", "digits_mlp"), ("g5", "mlab_cifar10")):
+        train_instance, dev_instance = CHECK._instance(node, "train"), CHECK._instance(node, "dev")
+        for i in range(3329):
+            instance = train_instance if i < 1664 else dev_instance
+            seed = int(instance.rsplit("__s", 1)[1])
+            row = _row(source, node, seed, i, noop=source == "sweep2" and i == 0)
+            row["proposal_id"] = f"{source}:{instance}:t{i:04d}"
+            row["instance"] = instance
+            tables[source].append(row)
+            labels[source].append(_label(row, divergent=source == "sweep2" and i == 1665))
+    table_bytes = {source: A._jsonl_bytes(rows) for source, rows in tables.items()}
+    train_instance = CHECK._instance("digits_mlp", "train")
+    sweep1 = [{"proposal_id": f"sweep1:{train_instance}:t9999", "instance": train_instance,
+               "node": "digits_mlp", "incumbent_hash": "s1-i", "candidate_hash": "s1-c", "features": {}}]
+    receipts = {}
+    for source, tier in (("sweep2", "T0"), ("g5", "T1")):
+        receipt = {"schema": "r1_c3_release_receipt/v2", "source": source, "tier": tier, "stage": "traindev",
+                   "split_sha256": p3_split.P3_SPLIT_V2_SHA256,
+                   "counts": {"evaluation_rows": 0, "released_label_rows": len(labels[source])}}
+        raw = A._json_bytes(receipt)
+        receipts[source] = {"receipt": receipt, "raw": raw, "labels": labels[source]}
+    a1 = [0.0] + [1.0 / 11.0] * 11
+    primary = {"schema": "r1_c3_arms_frozen/v1", "secondary_arms": [], "arms": {},
+               "decisions": {"ARMS-SECONDARY": F.STAGED_ROW},
+               "rule_arms": {"A1": {"constants": {"path": "synthetic/a1.json", "sha256": "d" * 64},
+                                      "vectors": {"digits_mlp": a1, "mlab_cifar10": a1}}},
+               "label_tables": {source: {"proposals_sha256": A._sha(table_bytes[source]),
+                                          "receipt_sha256": A._sha(receipts[source]["raw"])}
+                                for source in ("sweep2", "g5")},
+               "feature_tables": {"sweep1": {"arms_proposals_sha256": A._sha(A._jsonl_bytes(sweep1))},
+                                  **{source: {"proposals_sha256": A._sha(table_bytes[source])}
+                                     for source in ("sweep2", "g5")}},
+               "t0_nodes": ["digits_mlp"], "t1": {"suites": {"mlab_cifar10": "MLAgentBench"},
+                                                   "modes": ["history"], "d3_k6": False},
+               "split_file": {"path": "r1/c3/splits/c3_p3_split_v2.json", "sha256": p3_split.P3_SPLIT_V2_SHA256}}
+    p.write(F.PRIMARY_RECORD_PATH, "```json\n" + json.dumps(primary, indent=1, sort_keys=True) + "\n```\n")
+    p.commit("synthetic A4 runner primary")
+    p.publish()
+    p.plan([])
+    monkeypatch.setattr(F, "PRIMARY_RECORD_SHA256", A._sha((p.root / F.PRIMARY_RECORD_PATH).read_bytes()))
+    runtime = _world()["runtime"]
+    runtime["model_sha256"], runtime["server_sha256"] = "8" * 64, "9" * 64
+    storage = A.LocalStorage(root)
+    built = A.build_inputs(artifact_root=root, storage=storage, primary=primary, runtime=runtime,
+                           code_commit=p.code, code_review_commit=p.code, tables=table_bytes,
+                           sweep1_rows=sweep1, receipts=receipts, assignment_loader=lambda primary: assign,
+                           expected_roster_sha256=A._ids_sha(row["proposal_id"] for rows in tables.values() for row in rows),
+                           release_guard=lambda: F.test_release_rows(p.root))
+    loaded = A.load_signed_manifest(storage=storage, expected_sha256=built["sha256"], primary=primary,
+                                    assignment_loader=lambda primary: assign)
+    amendment = CHECK._amendment(p)
+    supersession = CHECK._supersession(p, amendment)
+    authorization = CHECK._authorization(p, amendment, supersession, built["sha256"], primary)
+    fake_world = {"runtime": runtime, "tables": tables}
+    common = dict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1,
+                  authorization=authorization[0], repo_root=p.root,
+                  lease={"gpu_uuid": UUID, "preflight_peak_mib": 0}, endpoint=ENDPOINT,
+                  release_guard=lambda: F.test_release_rows(p.root), now=lambda: NOW)
+    A.predict(**common, server_pid=1234, process_id=111, transport=FakeTransport(fake_world),
+              command_runner=FakeCommands(fake_world, pid=1234), environ={"CUDA_VISIBLE_DEVICES": UUID})
+    A.replay(**common, server_pid=5678, process_id=222, transport=FakeTransport(fake_world),
+             command_runner=FakeCommands(fake_world, pid=5678), environ={"CUDA_VISIBLE_DEVICES": UUID})
+    def label_loader(release_root, source, receipt_sha256):
+        assert receipt_sha256 == primary["label_tables"][source]["receipt_sha256"]
+        return labels[source], receipts[source]["receipt"]
+    completion = A.score(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1,
+                         authorization=authorization[0], repo_root=p.root, release_root="synthetic-release",
+                         label_loader=label_loader, release_guard=lambda: F.test_release_rows(p.root), now=lambda: NOW)
+    assert set(completion) == F.COMPLETION_KEYS
+    preselect_repo = "docs/r1/arms_frozen/A4_PRESELECT_E2E.json"
+    p.write(preselect_repo, storage.read_bytes("attempt-01/preselect.json").decode())
+    p.commit("synthetic A4 runner PRE-SELECT")
+    p.publish()
+    record = F.assemble_record(amendment_path=amendment[0], authorization_path=authorization[0],
+                               inputs_manifest="inputs_manifest.json",
+                               completion_receipt="attempt-01/completion_receipt.json",
+                               checkpoint="attempt-01/runtime.json", calibration="attempt-01/calibration.json",
+                               predictions="attempt-01/predictions.json", preselect=preselect_repo,
+                               code_commit=loaded.manifest["code_commit"], root=p.root, artefact_root=root)
+    assert F.check_record(record, root=p.root, artefact_root=root)["artifacts_verified"] is True
 
 
 def test_lightgbm_not_imported():

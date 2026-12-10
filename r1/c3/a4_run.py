@@ -28,8 +28,8 @@ Exact Compute handoff
 
        export CUDA_VISIBLE_DEVICES=GPU-...
        python -m r1.c3.a4_run preflight --runtime RUN/runtime.json \
-         --lease LEASE.json --endpoint http://127.0.0.1:PORT --server-pid PID
-       python -m r1.c3.a4_run predict --run-root RUN --attempt 1 \
+         --lease LEASE.json --endpoint http://127.0.0.1:PORT --server-pid PID --preflight-peak-mib PEAK_MIB
+       python -m r1.c3.a4_run predict --run-root RUN --repo-root ROOT --attempt 1 --run-id ID --authorization docs/r1/authorizations/A4.md \
          --inputs-sha256 SIGNED_SHA --lease LEASE.json \
          --endpoint http://127.0.0.1:PORT --server-pid PID
 
@@ -37,20 +37,23 @@ Exact Compute handoff
    UUID.  Invoke replay in a *new runner process* (never by calling ``replay``
    inside the prediction process)::
 
-       python -m r1.c3.a4_run replay --run-root RUN --attempt 1 \
+       python -m r1.c3.a4_run replay --run-root RUN --repo-root ROOT --attempt 1 --run-id ID --authorization docs/r1/authorizations/A4.md \
          --inputs-sha256 SIGNED_SHA --lease LEASE.json \
          --endpoint http://127.0.0.1:PORT --server-pid NEW_PID
 
 4. Score only after replay passes.  The scorer reads receipted train/dev labels,
    writes PRE-SELECT before fitting, and seals completion last::
 
-       python -m r1.c3.a4_run score --run-root RUN --attempt 1 \
+       python -m r1.c3.a4_run score --run-root RUN --repo-root ROOT --attempt 1 --run-id ID --authorization docs/r1/authorizations/A4.md \
          --inputs-sha256 SIGNED_SHA --release-root /path/released
 
 Attempt 2 is admissible only when ``attempt-01/STOP.json`` records an
 infrastructure STOP with ``retry_allowed: true``.  Protocol, replay, fallback-
-limit, digest and isolation STOPs are never retried.  Every output is write-once;
-a stopped attempt is preserved and never reused.
+limit and signed-input digest STOPs are never retried; transport/server/isolation
+losses are infrastructure STOPs.  Every output is write-once; a stopped attempt
+is preserved and never reused.  ``RUNTIME.json`` uses the top-level
+``F.RUNTIME_SCHEMA`` wire format; the signed manifest carries its schema-less
+core, and the attempt checkpoint carries the full wire object.
 """
 from __future__ import annotations
 
@@ -65,6 +68,7 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -82,10 +86,10 @@ N_PREDICTIONS = 6658
 FALLBACK_LIMIT_PERCENT = 1
 REPLAY_TOLERANCE = 1e-4
 PREFLIGHT_SCHEMA = "r1_c3_a4_preflight/v1"
-PREDICTION_RECEIPT_SCHEMA = "r1_c3_a4_prediction_receipt/v1"
-REPLAY_RECEIPT_SCHEMA = "r1_c3_a4_replay_receipt/v1"
-STOP_SCHEMA = "r1_c3_a4_stop/v1"
-PRESELECT_SCHEMA = "r1_c3_a4_preselect/v1"
+PREDICTION_RECEIPT_SCHEMA = F.PREDICTION_RECEIPT_SCHEMA
+REPLAY_RECEIPT_SCHEMA = F.REPLAY_RECEIPT_SCHEMA
+STOP_SCHEMA = F.STOP_SCHEMA
+PRESELECT_SCHEMA = F.PRESELECT_SCHEMA
 
 # Coordinated with the final a4_freeze checker contract.  The base checker in
 # this worktree predates the fallback/excluded-population correction; the
@@ -315,10 +319,29 @@ def _require_pre_release(release_guard: Callable[[], Mapping[str, Sequence[str]]
         raise ProtocolStop("a test/evaluation release row is present; A4 is refused")
 
 
+def _check_authorization(*, authorization: str | None, repo_root: str | Path,
+                         inputs_sha256: str, authorization_sha256: str | None = None,
+                         checker=None) -> dict:
+    if not isinstance(authorization, str) or not authorization:
+        raise ProtocolStop("--authorization PATH is required before feature or label access")
+    try:
+        return (checker or F.check_run_authorization)(authorization, authorization_sha256, root=repo_root,
+                                                       inputs_sha256=inputs_sha256, n_predictions=N_PREDICTIONS)
+    except F.A4FreezeError as exc:
+        raise ProtocolStop(f"run authorization refused: {exc}") from exc
+
+
 def _validate_runtime(runtime: Mapping[str, Any]) -> dict:
-    if not isinstance(runtime, Mapping) or set(runtime) != {"model", "model_sha256", "server_sha256", "flags", "request"}:
+    """Return the signed core (the manifest omits schema; runtime.json includes it)."""
+    if not isinstance(runtime, Mapping):
+        raise ProtocolStop("runtime manifest must be an object")
+    supplied = dict(runtime)
+    if "schema" in supplied:
+        if supplied.pop("schema") != F.RUNTIME_SCHEMA:
+            raise ProtocolStop("runtime schema differs from a4_freeze.RUNTIME_SCHEMA")
+    if set(supplied) != {"model", "model_sha256", "server_sha256", "flags", "request"}:
         raise ProtocolStop("runtime manifest must have exactly model/model_sha256/server_sha256/flags/request")
-    out = json.loads(json.dumps(dict(runtime), allow_nan=False))
+    out = json.loads(json.dumps(supplied, allow_nan=False))
     if not isinstance(out["model"], str) or not out["model"] or \
             not isinstance(out["flags"], list) or any(not isinstance(x, str) for x in out["flags"]) or \
             not HEX.fullmatch(str(out["model_sha256"])) or not HEX.fullmatch(str(out["server_sha256"])):
@@ -334,6 +357,10 @@ def _validate_runtime(runtime: Mapping[str, Any]) -> dict:
             request["chat_template_kwargs"] != {"enable_thinking": False}:
         raise ProtocolStop("runtime request settings differ from thinking-off/cache-off/seed-0/temperature-0")
     return out
+
+
+def _runtime_wire(runtime: Mapping[str, Any]) -> dict:
+    return {"schema": F.RUNTIME_SCHEMA, **_validate_runtime(runtime)}
 
 
 def _lease_uuid(lease: Mapping[str, Any] | None) -> str:
@@ -367,13 +394,12 @@ class ModelReply:
 class HttpTransport:
     """OpenAI-compatible client; only ``complete`` performs a model call."""
 
-    def __init__(self, base_url: str, *, timeout_s: float = 120.0):
+    def __init__(self, base_url: str):
         self.base_url = base_url.rstrip("/")
-        self.timeout_s = timeout_s
 
     def get_json(self, path: str):
         try:
-            with urllib.request.urlopen(self.base_url + path, timeout=self.timeout_s) as response:  # noqa: S310 - operator endpoint
+            with urllib.request.urlopen(self.base_url + path) as response:  # noqa: S310 - operator endpoint; R1-NO-TIMEOUT
                 return json.loads(response.read().decode())
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             raise InfrastructureStop(f"endpoint metadata {path} is unavailable") from exc
@@ -384,7 +410,7 @@ class HttpTransport:
         req = urllib.request.Request(self.base_url + "/chat/completions", data=body, method="POST",
                                      headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout_s) as response:  # noqa: S310 - operator endpoint
+            with urllib.request.urlopen(req) as response:  # noqa: S310 - operator endpoint; R1-NO-TIMEOUT
                 raw = response.read()
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise InfrastructureStop("model transport/server failure") from exc
@@ -413,45 +439,76 @@ class HttpTransport:
             raise ReplyFailure(f"malformed completed reply: {exc}") from exc
 
 
-def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: str, server_pid: int,
-              transport=None, command_runner: Callable[[Sequence[str]], Any] | None = None,
-              environ: Mapping[str, str] | None = None, min_free_mib: int = 34 * 1024,
-              now: Callable[[], str] = _utc_now) -> dict:
-    """Verify lease, all-card PID isolation, endpoint and effective settings without a model call."""
-    runtime = _validate_runtime(runtime)
+def _endpoint_parts(endpoint: str) -> tuple[str, int]:
+    try:
+        parsed = urllib.parse.urlsplit(endpoint)
+        host, port = parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80)
+    except ValueError as exc:
+        raise ProtocolStop("endpoint is malformed") from exc
+    if parsed.scheme not in ("http", "https") or host not in ("127.0.0.1", "localhost", "::1"):
+        raise ProtocolStop("A4 endpoint must be loopback")
+    return host, port
+
+
+def _listener_pid(run, endpoint: str, server_pid: int) -> int:
+    _, port = _endpoint_parts(endpoint)
+    text = _run_checked(run, ["ss", "-ltnp", f"sport = :{port}"], "loopback listener query")
+    pids = [int(value) for value in re.findall(r"pid=(\d+)", text)]
+    if pids != [server_pid]:
+        raise InfrastructureStop("loopback listener PID does not equal --server-pid")
+    return pids[0]
+
+
+def _recheck_isolation(*, lease: Mapping[str, Any], endpoint: str, server_pid: int, command_runner=None,
+                       environ: Mapping[str, str] | None = None, min_free_mib: int = 34 * 1024,
+                       preflight_peak_mib: int | None = None) -> dict:
     uuid = _lease_uuid(lease)
     env = dict(os.environ if environ is None else environ)
     if env.get("CUDA_VISIBLE_DEVICES") != uuid:
         raise InfrastructureStop("CUDA_VISIBLE_DEVICES is not exactly the leased GPU UUID")
-    if not isinstance(server_pid, int) or isinstance(server_pid, bool) or server_pid <= 0:
-        raise ProtocolStop("server PID must be a positive integer")
+    peak = preflight_peak_mib if preflight_peak_mib is not None else lease.get("preflight_peak_mib")
+    if not isinstance(peak, (int, float)) or isinstance(peak, bool) or not math.isfinite(float(peak)) or peak < 0:
+        raise ProtocolStop("preflight peak memory is required from --preflight-peak-mib or the lease")
+    floor = max(34 * 1024, float(peak) + 4 * 1024)
     run = command_runner or _default_command
-    transport = transport or HttpTransport(endpoint)
-
     gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
                                   "--format=csv,noheader,nounits"], "all-card GPU query")
     cards = _csv_rows(gpu_text, "all-card GPU query")
     matched = [row for row in cards if len(row) >= 4 and row[0] == uuid]
-    if len(matched) != 1:
-        raise InfrastructureStop("leased UUID is absent or duplicated in the all-card GPU query")
-    _, name, driver, free_text = matched[0][:4]
-    if "RTX 6000 Ada" not in name:
-        raise ProtocolStop("leased UUID is not an RTX 6000 Ada")
+    if len(matched) != 1 or "RTX 6000 Ada" not in matched[0][1]:
+        raise InfrastructureStop("leased RTX 6000 Ada UUID is absent or duplicated")
     try:
-        free_mib = float(free_text)
+        free_mib = float(matched[0][3])
     except ValueError as exc:
         raise InfrastructureStop("GPU free-memory metadata is malformed") from exc
-    if not math.isfinite(free_mib) or free_mib < min_free_mib:
-        raise InfrastructureStop("leased card does not meet the admission free-memory floor")
-
+    if free_mib < max(float(min_free_mib), floor):
+        raise InfrastructureStop("leased card is below max(34 GiB, preflight peak + 4 GiB)")
     process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
                                       "--format=csv,noheader,nounits"], "all-card process query")
-    processes = _csv_rows(process_text, "all-card process query")
-    pid_rows = [row for row in processes if len(row) >= 3 and row[1] == str(server_pid)]
-    if len(pid_rows) != 1 or pid_rows[0][0] != uuid:
-        raise InfrastructureStop("server PID is absent or appears on a CUDA card other than the leased UUID")
-    if "llama-server" not in pid_rows[0][2]:
-        raise InfrastructureStop("server PID does not name llama-server")
+    pid_rows = [row for row in _csv_rows(process_text, "all-card process query")
+                if len(row) >= 3 and row[1] == str(server_pid)]
+    if len(pid_rows) != 1 or pid_rows[0][0] != uuid or "llama-server" not in pid_rows[0][2]:
+        raise InfrastructureStop("server PID is absent or not isolated on the leased UUID")
+    listener = _listener_pid(run, endpoint, server_pid)
+    return {"gpu_uuid": uuid, "gpu_name": matched[0][1], "driver": matched[0][2],
+            "free_memory_mib": free_mib, "admission_floor_mib": floor,
+            "preflight_peak_mib": float(peak), "listener_pid": listener, "server_pid": server_pid}
+
+
+def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: str, server_pid: int,
+              transport=None, command_runner: Callable[[Sequence[str]], Any] | None = None,
+              environ: Mapping[str, str] | None = None, min_free_mib: int = 34 * 1024,
+              preflight_peak_mib: int | None = None, now: Callable[[], str] = _utc_now) -> dict:
+    """Verify lease, all-card PID/listener isolation, endpoint and effective settings without a model call."""
+    runtime = _validate_runtime(runtime)
+    if not isinstance(server_pid, int) or isinstance(server_pid, bool) or server_pid <= 0:
+        raise ProtocolStop("server PID must be a positive integer")
+    run = command_runner or _default_command
+    host = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid, command_runner=run,
+                              environ=environ, min_free_mib=min_free_mib,
+                              preflight_peak_mib=preflight_peak_mib)
+    uuid, name, driver, free_mib = host["gpu_uuid"], host["gpu_name"], host["driver"], host["free_memory_mib"]
+    transport = transport or HttpTransport(endpoint)
 
     health = transport.get_json("/health")
     if not isinstance(health, Mapping) or health.get("status") != "ok":
@@ -479,20 +536,8 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint:
         raise InfrastructureStop("server executable digest differs from the pinned runtime")
     args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
     args = [line for line in args_text.replace("\0", "\n").splitlines() if line]
-    thinking_off = False
-    for index, arg in enumerate(args):
-        if arg == "--chat-template-kwargs" and index + 1 < len(args):
-            try:
-                thinking_off = json.loads(args[index + 1]).get("enable_thinking") is False
-            except (ValueError, AttributeError):
-                thinking_off = False
-        elif arg.startswith("--chat-template-kwargs="):
-            try:
-                thinking_off = json.loads(arg.split("=", 1)[1]).get("enable_thinking") is False
-            except (ValueError, AttributeError):
-                thinking_off = False
-    if not thinking_off:
-        raise ProtocolStop("server command line does not enforce thinking off")
+    if not args or Path(args[0]).name != "llama-server" or args[1:] != runtime["flags"]:
+        raise ProtocolStop("full server argv/template differs from the pinned runtime flags")
 
     # Generation settings are explicit per-request overrides.  Server defaults
     # are recorded, but cannot override this pinned request body.
@@ -505,6 +550,8 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint:
             "gpu_uuid": uuid, "gpu_name": name, "driver": driver, "free_memory_mib": free_mib,
             "model": runtime["model"], "model_sha256": model_sha, "server_sha256": server_sha,
             "server_defaults": dict(defaults), "effective": effective,
+            "admission_floor_mib": host["admission_floor_mib"],
+            "preflight_peak_mib": host["preflight_peak_mib"], "listener_pid": host["listener_pid"],
             "server_args_sha256": _sha(args_text.encode()), "checked_utc": now()}
 
 
@@ -643,12 +690,12 @@ def _g5_tail_laws(storage, receipt: Mapping[str, Any]) -> dict:
             build.get("proposals_sha256") != receipt.get("inputs", {}).get("proposals_sha256") or \
             not isinstance(build.get("nodes"), dict) or not build["nodes"]:
         raise ProtocolStop("G.5 build metadata is malformed or does not identify the receipted table")
-    from r1.c3 import release
+    from r1.c3.labels import STUDENT_T_SCALE, check_tail_law
     laws = {}
     for node, entry in build["nodes"].items():
         tails, nu = (entry or {}).get("tails", "gaussian"), (entry or {}).get("nu")
-        release.check_tail_law(tails, nu)
-        if tails == "student_t" and (entry or {}).get("t_scale") != release.STUDENT_T_SCALE:
+        check_tail_law(tails, nu)
+        if tails == "student_t" and (entry or {}).get("t_scale") != STUDENT_T_SCALE:
             raise ProtocolStop("G.5 Student-t build does not record sd matching")
         if tails == "gaussian" and {"nu", "t_scale"} & set(entry or {}):
             raise ProtocolStop("G.5 Gaussian build carries Student-t metadata")
@@ -840,7 +887,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
     if g5_build is not None:
         storage.write_once("inputs/g5/build.json", g5_build)
     storage.write_once("inputs/sweep1/repeat_keys.jsonl", raw_sweep1)
-    storage.write_once("runtime.json", _json_bytes(runtime))
+    storage.write_once("runtime.json", _json_bytes(_runtime_wire(runtime)))
     data = _json_bytes(manifest)
     storage.write_once("inputs_manifest.json", data)
     return {"manifest": manifest, "path": "inputs_manifest.json", "sha256": _sha(data)}
@@ -967,6 +1014,18 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
                         _g5_tail_laws(storage, g5_receipt or {}))
 
 
+def load_authorized_inputs(*, storage, repo_root: str | Path, authorization: str | None,
+                           authorization_sha256: str | None = None, expected_sha256: str,
+                           authorization_checker=None, **manifest_kwargs) -> LoadedInputs:
+    """Authorize the manifest digest before opening any feature or receipt artifact."""
+    data = storage.read_bytes("inputs_manifest.json")
+    if _sha(data) != expected_sha256:
+        raise ProtocolStop("signed input-manifest digest differs")
+    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=expected_sha256,
+                         authorization_sha256=authorization_sha256, checker=authorization_checker)
+    return load_signed_manifest(storage=storage, expected_sha256=expected_sha256, root=repo_root, **manifest_kwargs)
+
+
 def enforce_fallback_limit(n_fallbacks: int, n_model_calls: int, *, limit_percent: int = FALLBACK_LIMIT_PERCENT) -> None:
     if any(not isinstance(v, int) or isinstance(v, bool) or v < 0 for v in (n_fallbacks, n_model_calls)):
         raise ProtocolStop("fallback/call counts must be non-negative integers")
@@ -989,6 +1048,13 @@ def _prior_infrastructure_stop(storage, attempt: int) -> bool:
     if stop.get("kind") != "infrastructure" or stop.get("retry_allowed") is not True or stop.get("attempt") != 1:
         raise ProtocolStop("attempt 2 requires a preserved attempt-1 infrastructure STOP")
     return True
+
+
+def _prior_stop_pin(storage, attempt: int):
+    if attempt == 1:
+        return None
+    path = "attempt-01/STOP.json"
+    return _pin(path, storage.read_bytes(path))
 
 
 def _write_stop(storage, run_root: str, run_id: str, attempt: int, error: A4RunError, now: Callable[[], str]) -> None:
@@ -1050,10 +1116,15 @@ def _raw_reply_row(pid: str, reply: ModelReply) -> dict:
 
 
 def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: Mapping[str, Any],
-            endpoint: str, server_pid: int, transport=None, command_runner=None, environ=None,
-            min_free_mib: int = 34 * 1024, release_guard=None, now: Callable[[], str] = _utc_now,
+            endpoint: str, server_pid: int, authorization: str | None, repo_root: str | Path,
+            authorization_sha256: str | None = None, authorization_checker=None,
+            transport=None, command_runner=None, environ=None,
+            min_free_mib: int = 34 * 1024, preflight_peak_mib: int | None = None,
+            release_guard=None, now: Callable[[], str] = _utc_now,
             process_id: int | None = None) -> dict:
     """One prediction-pass call per non-inert ID; inert rows are point masses with zero calls."""
+    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
+                         authorization_sha256=authorization_sha256, checker=authorization_checker)
     _require_pre_release(release_guard)
     name, second = _attempt_paths(attempt)
     prior = _prior_infrastructure_stop(storage, attempt)
@@ -1068,8 +1139,9 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
     try:
         admission = preflight(runtime=loaded.manifest["runtime"], lease=lease, endpoint=endpoint,
                               server_pid=server_pid, transport=transport, command_runner=command_runner,
-                              environ=environ, min_free_mib=min_free_mib, now=now)
-        storage.write_once(prefix + "runtime.json", _json_bytes(loaded.manifest["runtime"]))
+                              environ=environ, min_free_mib=min_free_mib,
+                              preflight_peak_mib=preflight_peak_mib, now=now)
+        storage.write_once(prefix + "runtime.json", _json_bytes(_runtime_wire(loaded.manifest["runtime"])))
         storage.write_once(prefix + "preflight.json", _json_bytes(admission))
         prior_model = PM.ManagerQuestionPrior(llm=None, fallback=None, model_id=loaded.manifest["runtime"]["model"])
         transport = transport or HttpTransport(endpoint)
@@ -1148,6 +1220,11 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
                    "runtime": _pin(prefix + "runtime.json", storage.read_bytes(prefix + "runtime.json")),
                    "preflight": _pin(prefix + "preflight.json", storage.read_bytes(prefix + "preflight.json")),
                    "sealed_utc": now()}
+        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
+                                     command_runner=command_runner, environ=environ, min_free_mib=min_free_mib,
+                                     preflight_peak_mib=preflight_peak_mib)
+        preseal["checked_utc"] = now()
+        storage.write_once(prefix + "prediction_preseal.json", _json_bytes(preseal))
         storage.write_once(prefix + "prediction_receipt.json", _json_bytes(receipt))
         return receipt
     except A4RunError as exc:
@@ -1170,10 +1247,15 @@ def _journal_rows(storage, path: str, what: str) -> list[dict]:
 
 
 def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: Mapping[str, Any],
-           endpoint: str, server_pid: int, transport=None, command_runner=None, environ=None,
-           min_free_mib: int = 34 * 1024, release_guard=None, now: Callable[[], str] = _utc_now,
+           endpoint: str, server_pid: int, authorization: str | None, repo_root: str | Path,
+           authorization_sha256: str | None = None, authorization_checker=None,
+           transport=None, command_runner=None, environ=None,
+           min_free_mib: int = 34 * 1024, preflight_peak_mib: int | None = None,
+           release_guard=None, now: Callable[[], str] = _utc_now,
            process_id: int | None = None) -> dict:
     """Fresh-process/fresh-server replay of every non-inert PRE-DUP primary-dev ID."""
+    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
+                         authorization_sha256=authorization_sha256, checker=authorization_checker)
     _require_pre_release(release_guard)
     name, second = _attempt_paths(attempt)
     prior = _prior_infrastructure_stop(storage, attempt)
@@ -1191,7 +1273,8 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
     try:
         admission = preflight(runtime=loaded.manifest["runtime"], lease=lease, endpoint=endpoint,
                               server_pid=server_pid, transport=transport, command_runner=command_runner,
-                              environ=environ, min_free_mib=min_free_mib, now=now)
+                              environ=environ, min_free_mib=min_free_mib,
+                              preflight_peak_mib=preflight_peak_mib, now=now)
         runner_pid = os.getpid() if process_id is None else process_id
         if runner_pid == prediction.get("process_id"):
             raise ProtocolStop("replay must run in a fresh process")
@@ -1267,6 +1350,11 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
                                    "sha256": _sha(storage.read_bytes(prefix + "replay_raw_replies.jsonl"))},
                    "preflight": _pin(prefix + "replay_preflight.json", storage.read_bytes(prefix + "replay_preflight.json")),
                    "sealed_utc": now()}
+        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
+                                     command_runner=command_runner, environ=environ, min_free_mib=min_free_mib,
+                                     preflight_peak_mib=preflight_peak_mib)
+        preseal["checked_utc"] = now()
+        storage.write_once(prefix + "replay_preseal.json", _json_bytes(preseal))
         storage.write_once(prefix + "replay_receipt.json", _json_bytes(receipt))
         return receipt
     except A4RunError as exc:
@@ -1297,9 +1385,12 @@ def _calibration_population(loaded: LoadedInputs, fallback_ids: set[str]) -> tup
 
 
 def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, release_root: str | Path | None = None,
-          label_loader: Callable | None = None, release_guard=None, isotonic_factory=None,
+          authorization: str | None, repo_root: str | Path, authorization_sha256: str | None = None,
+          authorization_checker=None, label_loader: Callable | None = None, release_guard=None, isotonic_factory=None,
           preselect_scorer=None, base_rate_builder=None, now: Callable[[], str] = _utc_now) -> dict:
     """Receipted train/dev PRE-SELECT, then weighted isotonic fit, final predictions and completion."""
+    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
+                         authorization_sha256=authorization_sha256, checker=authorization_checker)
     _require_pre_release(release_guard)
     name, second = _attempt_paths(attempt)
     prior = _prior_infrastructure_stop(storage, attempt)
@@ -1329,9 +1420,6 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
                 if row.get("status") == "fallback"):
         raise ProtocolStop("raw-answer journal has malformed or uncharged rows")
     enforce_fallback_limit(len(fallback_ids), prediction["counts"]["n_model_calls"])
-    fit_ids, positive_ids, cal_summary = _calibration_population(loaded, fallback_ids)
-    if not fit_ids <= valid_ids:
-        raise ProtocolStop("potential calibration support includes a row without a valid raw answer")
 
     from r1.c3 import arms_freeze as AF
     training = {}
@@ -1353,8 +1441,23 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
             raise ProtocolStop(str(exc)) from exc
     trows = [row for source in ("sweep2", "g5") for row in training[source]]
     by_pid = {row["proposal_id"]: row for row in trows}
-    if not fit_ids <= set(by_pid) or any(by_pid[pid]["soft"] is None for pid in fit_ids):
-        raise ProtocolStop("calibration labels no longer match the signed potential population")
+    rederived_potential = {pid for pid in loaded.primary_dev_non_inert
+                           if pid in by_pid and by_pid[pid]["soft"] is not None}
+    rederived_positive = {pid for pid in rederived_potential
+                          if 1.0 - float(by_pid[pid]["soft"][0]) >= F.NEAR_ZERO_WEIGHT}
+    rederived_excluded = loaded.primary_dev_non_inert - rederived_potential
+    signed_cal = loaded.manifest["calibration"]
+    if rederived_potential != loaded.potential_ids or rederived_positive != loaded.positive_ids or \
+            rederived_excluded != loaded.excluded_ids or \
+            signed_cal["ids_sha256"] != _ids_sha(rederived_potential) or \
+            signed_cal["positive_ids_sha256"] != _ids_sha(rederived_positive) or \
+            signed_cal["excluded_ids_sha256"] != _ids_sha(rederived_excluded) or \
+            signed_cal["n_rows"] != len(rederived_potential) or \
+            signed_cal["n_positive_rows"] != len(rederived_positive):
+        raise ProtocolStop("receipted soft labels do not rederive the signed potential/positive/excluded populations")
+    fit_ids, positive_ids, cal_summary = _calibration_population(loaded, fallback_ids)
+    if not fit_ids <= valid_ids:
+        raise ProtocolStop("potential calibration support includes a row without a valid raw answer")
     bases = (base_rate_builder or AF.base_rates)(trows)
     uncalibrated = _read_json(storage, prefix + "uncalibrated_predictions.json", "uncalibrated predictions")["predictions"]
     dev_rows = [row for row in trows if row["proposal_id"] in loaded.primary_dev_non_inert and
@@ -1432,10 +1535,14 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
                "preselect": {"choice": "A4", "dev_values": {"A4": float(detail["score"])}},
                "preselect_detail": {"per_node": dict(detail["per_node"]), "left_out": dict(detail["left_out"])},
                "fallbacks": prediction["fallbacks"], "raw_answers": prediction["raw_answers"],
-               # The frozen checker's attestation means no test/evaluation label
-               # values.  Receipted train/dev soft labels are the authorized input.
-               "label_values_read": False, "evaluation_values_read": False,
-               "test_release_present": False, "evaluation_release_present": False, "sealed_utc": now()}
+               "prediction_receipt": _pin(prefix + "prediction_receipt.json",
+                                           storage.read_bytes(prefix + "prediction_receipt.json")),
+               "replay_receipt": _pin(prefix + "replay_receipt.json",
+                                      storage.read_bytes(prefix + "replay_receipt.json")),
+               "call_journal": prediction["calls"], "prior_stop": _prior_stop_pin(storage, attempt),
+               "traindev_label_values_read": True, "test_label_values_read": False,
+               "evaluation_values_read": False, "test_release_present": False,
+               "evaluation_release_present": False, "sealed_utc": now()}
     if set(receipt) != F.COMPLETION_KEYS or set(receipt["calibration"]) != COMPLETION_CAL_KEYS:
         raise ProtocolStop("internal completion schema differs from a4_freeze.COMPLETION_KEYS")
     storage.write_once(prefix + "completion_receipt.json", _json_bytes(receipt))
@@ -1443,12 +1550,15 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
 
 
 def score(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, release_root: str | Path | None = None,
-          label_loader: Callable | None = None, release_guard=None, isotonic_factory=None,
+          authorization: str | None, repo_root: str | Path, authorization_sha256: str | None = None,
+          authorization_checker=None, label_loader: Callable | None = None, release_guard=None, isotonic_factory=None,
           preselect_scorer=None, base_rate_builder=None, now: Callable[[], str] = _utc_now) -> dict:
     """Score with STOP preservation; completion is the final write-once artifact."""
     try:
         return _score_impl(storage=storage, loaded=loaded, run_id=run_id, attempt=attempt,
-                           release_root=release_root, label_loader=label_loader, release_guard=release_guard,
+                           release_root=release_root, authorization=authorization, repo_root=repo_root,
+                           authorization_sha256=authorization_sha256, authorization_checker=authorization_checker,
+                           label_loader=label_loader, release_guard=release_guard,
                            isotonic_factory=isotonic_factory, preselect_scorer=preselect_scorer,
                            base_rate_builder=base_rate_builder, now=now)
     except A4RunError as exc:
@@ -1505,25 +1615,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--endpoint", required=True)
     p.add_argument("--server-pid", required=True, type=int)
     p.add_argument("--min-free-mib", type=int, default=34 * 1024)
+    p.add_argument("--preflight-peak-mib", type=int)
 
     for name in ("predict", "replay"):
         q = sub.add_parser(name, help=name + " one write-once attempt")
         q.add_argument("--run-root", required=True)
-        q.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[2]))
+        q.add_argument("--repo-root", required=True)
         q.add_argument("--attempt", required=True, type=int, choices=(1, 2))
         q.add_argument("--inputs-sha256", required=True)
         q.add_argument("--run-id", required=True)
+        q.add_argument("--authorization", required=True)
+        q.add_argument("--authorization-sha256")
         q.add_argument("--lease", required=True)
         q.add_argument("--endpoint", required=True)
         q.add_argument("--server-pid", required=True, type=int)
         q.add_argument("--min-free-mib", type=int, default=34 * 1024)
+        q.add_argument("--preflight-peak-mib", type=int)
 
     s = sub.add_parser("score", help="receipted train/dev PRE-SELECT, isotonic fit and completion")
     s.add_argument("--run-root", required=True)
-    s.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[2]))
+    s.add_argument("--repo-root", required=True)
     s.add_argument("--attempt", required=True, type=int, choices=(1, 2))
     s.add_argument("--inputs-sha256", required=True)
     s.add_argument("--run-id", required=True)
+    s.add_argument("--authorization", required=True)
+    s.add_argument("--authorization-sha256")
     s.add_argument("--release-root", required=True)
 
     args = ap.parse_args(argv)
@@ -1541,21 +1657,26 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.cmd == "preflight":
             result = preflight(runtime=_read_runtime(args.runtime), lease=_read_lease(args.lease),
-                               endpoint=args.endpoint, server_pid=args.server_pid, min_free_mib=args.min_free_mib)
+                               endpoint=args.endpoint, server_pid=args.server_pid, min_free_mib=args.min_free_mib,
+                               preflight_peak_mib=args.preflight_peak_mib)
             print(json.dumps(result, indent=1, sort_keys=True))
             return 0
         storage = LocalStorage(args.run_root)
-        loaded = load_signed_manifest(storage=storage, expected_sha256=args.inputs_sha256, root=args.repo_root)
+        loaded = load_authorized_inputs(storage=storage, expected_sha256=args.inputs_sha256,
+                                        repo_root=args.repo_root, authorization=args.authorization,
+                                        authorization_sha256=args.authorization_sha256)
+        auth_kwargs = dict(authorization=args.authorization, repo_root=args.repo_root,
+                           authorization_sha256=args.authorization_sha256)
         if args.cmd in ("predict", "replay"):
             kwargs = dict(storage=storage, loaded=loaded, run_id=args.run_id, attempt=args.attempt,
                           lease=_read_lease(args.lease), endpoint=args.endpoint, server_pid=args.server_pid,
-                          min_free_mib=args.min_free_mib,
-                          release_guard=lambda: F.test_release_rows(Path(args.repo_root)))
+                          min_free_mib=args.min_free_mib, preflight_peak_mib=args.preflight_peak_mib,
+                          release_guard=lambda: F.test_release_rows(Path(args.repo_root)), **auth_kwargs)
             result = predict(**kwargs) if args.cmd == "predict" else replay(**kwargs)
         else:
             result = score(storage=storage, loaded=loaded, run_id=args.run_id, attempt=args.attempt,
                            release_root=args.release_root,
-                           release_guard=lambda: F.test_release_rows(Path(args.repo_root)))
+                           release_guard=lambda: F.test_release_rows(Path(args.repo_root)), **auth_kwargs)
         print(json.dumps(result, indent=1, sort_keys=True))
         return 0
     except A4RunError as exc:
