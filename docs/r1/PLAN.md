@@ -2019,6 +2019,14 @@ Under the author's remedy-B row, which delegates publication of the reviewed re-
 |---|---|
 | R1-HPO-REF-STAGE-COMPLETION | **HPO-REF audit completion under remedy B (R1-HPO-REF-STAGE-REMEDY-B).** Use the signed completion note `docs/r1/authorizations/hpo_ref_20261210c.md` (sha256 `9a5773d17f9922747dfbe98cb97337d996e1309b23cd9a3eb504d02f85d48eea`), signed from the reviewed draft `HPO_REF_STAGE_COMPLETION_DRAFT_20261210.md` (`786ceb0b…`; review `review-20261210-hpo-remedy-b-claude` @ `0bfc264f`, ACCEPTED WITH CONDITIONS C1–C2 applied: `paper_commit` filled, detached checkout only, `--note` = the published main copy), paper commit `403bbe03f4e19354767ff46a499656e4ae5bc1d3` (a detached checkout; production code changed since the stage commit `f2e134ce` only in `r1/c3/audit.py`, a bounded 3 × 30 s retry of the §7.2 interpreter probe alone with its cause recorded, and `r1/c3/d3/hpo_stage.py`, launcher `c6610f2e…`). It audits exactly the 36 unaudited `tabular_mlp` campaigns of the sealed `stage-20261210g` (manifest `672ad65f…`, STOP `4062d1c3…`, plan `7d831adc…`, preflight `f3bc87c1…`) with the same frozen §7.2 interpreter, seeds 6701–6880 (K = 10), cache and D28 sigma. The 252 sealed campaigns and the 216 completed audits are kept byte-identical, re-verified before and after, and never re-audited. The 252-row HPO-REF table is built from all audits in plan order. About 1.5 CPU-h, no new worker runs, deepthought CPUs 0–23. A STOP preserves the scene, and there is no retry without a new author row. Scope, pins, STOPs and the single later `d3_analysis analyse --hpo-ref` run are unchanged from R1-HPO-REF-STAGE-B; descriptive reference rows only (R1-D3-HPO-REF). |
 
+### 11 December 2026 (a) — HPO-REF completion attempt 2 (author)
+
+The author allows a second completion attempt (11 Dec 2026, in the coordinator session, quoted in full: "HPO-REF 补审计允许第二次尝试：操作失误（稀疏 checkout 缺文件），审过修复后用完整 checkout 补跑 36 个审计，第一次的 STOP 收据保留并绑定；重发 note 经独立审阅后由协调者发布并推 main").
+
+| ID | Decision |
+|---|---|
+| R1-HPO-REF-STAGE-COMPLETION-RETRY | **HPO-REF completion attempt 2 (author).** The completion under R1-HPO-REF-STAGE-COMPLETION started once and stopped before any audit or worker run (compute 195): an operator error — the sparse checkout lacked `results/r1/noise/D28_REPAIR_20261027/summary.json`, which the audit reads. The sealed 252 campaigns and 216 audits are unchanged; the attempt-1 receipts (`COMPLETION-STOP.json` `2e1305fd…`, `SHA256SUMS.completion` `f5c158bb…`) are preserved and bound. One further completion attempt is allowed after a reviewed fix: the read-only pre-check exercises the full pre-audit path including the sigma table, the run uses a full (non-sparse) clean detached checkout, and everything else is as R1-HPO-REF-STAGE-COMPLETION. The coordinator publishes the re-issued completion note after independent tier-E review and pushes main. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
