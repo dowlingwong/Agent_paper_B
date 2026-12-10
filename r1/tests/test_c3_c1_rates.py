@@ -681,6 +681,55 @@ def _sweep1_remap_world(tmp_path, monkeypatch):
     return binding, paper, index_obj, classification, ledger_paths
 
 
+def test_sweep1_index_binding_uses_hashes_not_sealed_paths(tmp_path):
+    paper = tmp_path / "paper"
+    index = paper / "results/r1/pilot/index.json"
+    classification = paper / "results/r1/evidence/classification.json"
+    _write_json(index, {"schema": dataset.SWEEP_INDEX_SCHEMA})
+    _write_json(classification, {"schema": "r1.c3_classification/1"})
+    build = {
+        "sweep_index": {"path": "/ceph/srv/dwong/paperb/sealed/table/index.json",
+                        "sha256": _sha(index.read_bytes())},
+        "classification": {"path": "/ceph/srv/dwong/paperb/sealed/table/classification.json",
+                           "sha256": _sha(classification.read_bytes())},
+    }
+    parsed, bindings = C._index_binding("sweep1", build, index, classification, paper)
+    assert parsed["schema"] == dataset.SWEEP_INDEX_SCHEMA
+    assert bindings["sweep_index_paths"] == {
+        "pinned": build["sweep_index"]["path"], "supplied": str(index)}
+    assert bindings["classification_paths"] == {
+        "pinned": build["classification"]["path"], "supplied": str(classification)}
+
+
+def test_sweep1_index_binding_refuses_files_outside_paper_root(tmp_path):
+    paper = tmp_path / "paper"
+    paper.mkdir()
+    index = tmp_path / "outside-index.json"
+    classification = paper / "classification.json"
+    _write_json(index, {"schema": dataset.SWEEP_INDEX_SCHEMA})
+    _write_json(classification, {"schema": "r1.c3_classification/1"})
+    build = {
+        "sweep_index": {"path": "relative-index.json", "sha256": _sha(index.read_bytes())},
+        "classification": {"path": "classification.json", "sha256": _sha(classification.read_bytes())},
+    }
+    with pytest.raises(C.C1Refusal, match="outside the paper root"):
+        C._index_binding("sweep1", build, index, classification, paper)
+    inside = paper / "index.json"
+    inside.write_bytes(index.read_bytes())
+    with pytest.raises(C.C1Refusal, match="outside the paper root"):
+        C._index_binding("sweep1", build, inside, tmp_path / "outside-classification.json", paper)
+
+
+def test_sweep2_index_binding_keeps_path_equality(tmp_path):
+    paper = tmp_path / "paper"
+    paper.mkdir()
+    index = paper / "index.json"
+    _write_json(index, {"schema": dataset.SWEEP_INDEX_SCHEMA})
+    build = {"sweep_index": {"path": "/another/root/index.json", "sha256": _sha(index.read_bytes())}}
+    with pytest.raises(C.C1Refusal, match="not the index pinned"):
+        C._index_binding("sweep2", build, index, None, paper)
+
+
 def test_sweep1_remapped_ledgers_are_discovered_and_git_bound(tmp_path, monkeypatch):
     binding, paper, _, _, ledger_paths = _sweep1_remap_world(tmp_path, monkeypatch)
     data = C.load_source(binding, "sweep1")
