@@ -1145,13 +1145,13 @@ def secondary_predictions(tier: str, row: dict | None = None, *, root=None, arte
                                 verify_artifacts=False, allow_test_release_row=True)
     if checked["kind"] == "omission":
         raise A4FreezeError("A4 is omitted by the signed disposition; the secondary reader must refuse A4")
+    check_publication(committed["a4_disposition_path"], committed["a4_disposition_sha256"], checked["kind"], root=root)
+    from r1.c3 import release_prerequisites
+    release_prerequisites.check_prerequisites(tier, committed, root=root)
     if artefact_root is None:
         raise A4FreezeError("the A4 secondary reader requires the protected artifact root")
     checked = check_disposition(committed["a4_disposition_path"], committed["a4_disposition_sha256"], root=root,
                                 artefact_root=artefact_root, verify_artifacts=True, allow_test_release_row=True)
-    check_publication(committed["a4_disposition_path"], committed["a4_disposition_sha256"], checked["kind"], root=root)
-    from r1.c3 import release_prerequisites
-    release_prerequisites.check_prerequisites(tier, committed, root=root)
     record = parse_record(r._committed(checked["path"], root).decode("utf-8"))
     data = _artifact(Path(artefact_root), record["arm"]["predictions"], "A4 secondary predictions")
     obj = _json(data, "A4 secondary predictions")

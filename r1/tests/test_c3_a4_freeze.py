@@ -560,13 +560,20 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
                                                 host_check_path=host_path, host_check_sha256=host_sha,
                                                 review_path=review[0], review_sha256=review[1],
                                                 implementation_commit=paper.code)
-    paper.plan(authority_rows + [(AF.SUPPLEMENTARY_CONFIRM_ROW, confirm)])
-    assert AF.check_publication(record_path, record_sha, "supplementary", root=paper.root)["status"] == "confirmed"
     row_text = paper.row("T0", "test", arms_path=AF.PRIMARY_RECORD_PATH, arms=AF.PRIMARY_RECORD_SHA256,
                          tail_amendment=sha(paper.root.joinpath(R.G5_TAILS_AMENDMENT_PATH).read_bytes()),
                          a4_path=record_path, a4=record_sha, a4_amendment_path=amendment[0],
                          a4_amendment=amendment[1], supersession_path=supersession[0],
                          supersession=supersession[1])
+    protected = {str(root / name) for name in ("predictions.json", "inputs_manifest.json", "runtime.json",
+                                               "calibration.json", "completion.json")}
+    paper.plan(authority_rows + [(R.ROWS[("T0", "test")], row_text)])
+    with T.recording() as opened:
+        with pytest.raises(AF.A4FreezeError):
+            AF.secondary_predictions("T0", root=paper.root, artefact_root=root)
+    assert protected.isdisjoint(opened)
+    paper.plan(authority_rows + [(AF.SUPPLEMENTARY_CONFIRM_ROW, confirm)])
+    assert AF.check_publication(record_path, record_sha, "supplementary", root=paper.root)["status"] == "confirmed"
     paper.plan(authority_rows + [(AF.SUPPLEMENTARY_CONFIRM_ROW, confirm), (R.ROWS[("T0", "test")], row_text)])
     row = R.release_row("T0", "test")
     assert row["a4_disposition"] == "supplementary"
@@ -576,6 +583,24 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
         AF.secondary_predictions("T0", forged, root=paper.root, artefact_root=root)
     result = RP.check_prerequisites("T0", row, root=paper.root)
     assert result["a4"]["status"] == "supplementary" and result["units"][5]["status"] == "omitted"
+    unit3_path = RP.UNIT_PATHS[3]
+    paper.write(unit3_path, "# synthetic late unit 3\n")
+    unit3_commit = paper.commit("synthetic late unit 3 code")
+    unit3_sha = sha(paper.root.joinpath(unit3_path).read_bytes())
+    unit3_review = _accepted_review(paper, {"unit": 3, "code_commit": unit3_commit, "code_sha256": unit3_sha},
+                                    "docs/r1/reviews/UNIT3_LATE_SYNTHETIC_REVIEW.md")
+    paper.commit("synthetic late unit 3 review")
+    paper.publish()
+    unit3_row = RP.unit_confirm_row_text(3, path=unit3_path, commit=unit3_commit, sha256=unit3_sha,
+                                         review_path=unit3_review[0], review_sha256=unit3_review[1])
+    plan_path = paper.root / "docs/r1/PLAN.md"
+    paper.write("docs/r1/PLAN.md", plan_path.read_text() + f"| {RP.UNIT_ROWS[3]} | {unit3_row} |\n")
+    paper.commit("synthetic late unit 3 authority row")
+    paper.publish()
+    with T.recording() as opened:
+        with pytest.raises(RP.PrerequisiteStop):
+            AF.secondary_predictions("T0", root=paper.root, artefact_root=root)
+    assert protected.isdisjoint(opened)
     late_record_path = "docs/r1/arms_frozen/A4_LATE_SYNTHETIC.md"
     paper.write(late_record_path, AF.render_record(record))
     paper.commit("synthetic late A4 attachment")
@@ -592,33 +617,6 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
                                  (late_row, "synthetic late authority row")])
     with pytest.raises(AF.A4FreezeError, match="predate the test-release row"):
         AF._enforce_pre_release(paper.root, [], [late_row])
-
-
-def test_secondary_reader_enforces_committed_publication_and_prerequisites(monkeypatch, tmp_path):
-    row = {"a4_disposition_path": "docs/r1/arms_frozen/A4_RECORD.md", "a4_disposition_sha256": "a" * 64}
-    monkeypatch.setattr(R, "release_row", lambda tier, stage, root=None: row)
-    monkeypatch.setattr(AF, "check_disposition", lambda *args, **kwargs: {
-        "kind": "supplementary", "path": row["a4_disposition_path"], "sha256": row["a4_disposition_sha256"]})
-    opened = []
-    monkeypatch.setattr(AF, "_artifact", lambda *args, **kwargs: opened.append(args) or b"")
-    def no_publication(*args, **kwargs):
-        raise AF.A4FreezeError("host/review confirmation is absent")
-    monkeypatch.setattr(AF, "check_publication", no_publication)
-    with pytest.raises(AF.A4FreezeError, match="confirmation is absent"):
-        AF.secondary_predictions("T0", root=tmp_path, artefact_root=tmp_path)
-    assert opened == []
-    monkeypatch.setattr(AF, "check_publication", lambda *args, **kwargs: {"status": "confirmed"})
-    def no_prerequisites(*args, **kwargs):
-        raise RP.PrerequisiteStop("STOP: release prerequisites failed")
-    monkeypatch.setattr(RP, "check_prerequisites", no_prerequisites)
-    with pytest.raises(RP.PrerequisiteStop, match="prerequisites failed"):
-        AF.secondary_predictions("T0", root=tmp_path, artefact_root=tmp_path)
-    assert opened == []
-    def no_release(*args, **kwargs):
-        raise R.ReleaseStop("STOP: no committed test-release row")
-    monkeypatch.setattr(R, "release_row", no_release)
-    with pytest.raises(AF.A4FreezeError, match="no valid committed T0"):
-        AF.secondary_predictions("T0", root=tmp_path, artefact_root=tmp_path)
 
 
 def test_signed_omission_and_cross_tier_mismatch(paper, tmp_path, monkeypatch):
