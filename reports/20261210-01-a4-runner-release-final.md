@@ -82,3 +82,5 @@ runner tip `c33271d9a`; the held release branch remains at `e2575bb2` and is not
 - n1 full-suite log SHA-256 `20d645b510fb0e92a06e6722cf896a2bb10ede942648e9efbe909d29fe837332`; ID comparison `316d8ab2d38fb0c1e2a4cd08f242ceb459c83f34c2b9826b9842c6c59a7b32c4`; focused log `05b07b281f424482b16327f0169b19d4bcdac4ff477ec76865edd67461123439`.
 
 **Next:** coordinator re-checks/merges the n1 runner and review. Compute then runs the values-free Ada `measure` → `admit` → preflight → roster digest → train/dev dry-run sequence under the separately signed authorization. No host job was submitted by Local.
+
+**Evidence:** `/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/a4-final-evidence.VuHbcw/` with `SHA256SUMS` (60 entries, verified). The session sandbox permits writes only under the assigned worktree and repository `.git`, so Local could not copy non-git evidence to `~/PaperB_evidence`; it is retained in the role scratch directory for coordinator backup.
