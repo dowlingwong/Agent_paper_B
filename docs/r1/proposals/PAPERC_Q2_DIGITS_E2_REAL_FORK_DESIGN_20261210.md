@@ -342,14 +342,18 @@ approximation so the full grid is computationally feasible.
   `z = theta_hat / se_hat` and reject only when `z > 1.959964`; for the two-sided 95% interval use
   `theta_hat ± 1.959964 * se_hat` and report half-width `1.959964 * se_hat`. A zero standard error is unavailable:
   it counts as no rejection and non-coverage, is omitted from the half-width distribution, and is reported.
-- **All-cell approximation validation:** in every one of the 108 cells, run 500 independent experiments with a
-  reduced 999-resample bootstrap-t from §8. Compare its one-sided size and coverage with the normal calibration;
-  the absolute differences must be at most 0.02, and power at +0.001 must differ by at most 0.03.
+- **All-cell approximation validation:** in every one of the 108 cells, run 1,000 independent experiments with a
+  reduced 999-resample bootstrap-t from §8. For each cell, form the paired experiment-level differences between
+  normal and reduced-bootstrap estimates of one-sided size, coverage and power at +0.001. Use a two-sided 99.9%
+  normal-approximation confidence interval for the mean paired difference with the Bonferroni critical value
+  `z_(1 - 0.001/(2*108))`; the entire interval must lie within `±0.03` for size/coverage and `±0.05` for power.
+  This family-wise rule replaces noisy raw point-difference thresholds.
 - **Full-bootstrap validation:** in four prespecified cells—center/E0/n=192, center/E1/n=96,
   tie=0.40/continuation=2/pairing=0/E1/n=96, and tie=0/continuation=0.5/pairing=0.75/E0/n=192—run 2,000
-  experiments with the exact 9,999-resample bootstrap-t. Compare one-sided size and coverage with the reduced
-  bootstrap within 0.02 and power within 0.03. Any failed validation in any cell rejects the approximation:
-  revise and revalidate it, or defer; do not silently authorize from the normal grid.
+  experiments with the exact 9,999-resample bootstrap-t. Compare it directly with the normal calibration using
+  the same 99.9% Bonferroni interval and `±0.03` size/coverage, `±0.05` power tolerances. Also compare full with
+  the reduced bootstrap under the same rule. Any interval outside tolerance rejects the approximation: revise
+  and revalidate it, or defer; do not silently authorize from the normal grid.
 
 **Coherent switch-uncertainty hierarchy.** There are `n_late = 15` late-half development roots. Let
 `k_discard_to_keep`, `k_keep_to_discard` and `k_agreement` be their frozen action-category counts, summing to
@@ -384,7 +388,9 @@ intervals in any cell fails that cell. A cell passes only if all of the followin
 - if equivalence is later proposed, zero-effect TOST power at `delta = 0.002` is at least 0.80; otherwise the
   equivalence branch is declared untestable before collection.
 
-Report all 108 cells and both eligibility scenarios; none is selected after the read. The 96-root option is
+Report all 108 cells and both eligibility scenarios; none is selected after the read. Record wall time, CPU time,
+peak RSS, bootstrap-resample count, batch size and implementation versions for the roughly 188 million validation
+resamples; the coordinator must accept the measured desk cost before the stage proceeds. The 96-root option is
 admissible only if every target passes at 96 roots. If any target fails, the choices are a larger prospectively
 authorized root count, a narrower population fixed before collection, or deferral. Do not change `n`, the rule,
 the margin or the population after a fresh outcome. The simulation code, seed, inputs, approximation-validation
