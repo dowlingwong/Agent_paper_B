@@ -517,7 +517,7 @@ def _synthetic_p2_pairs():
                     y = float(k if root_index == 0 else 1 - k)
                 pairs.append(
                     {
-                        "node": node, "memory_mode": mode, "instance": root, "group": group,
+                        "node": node, "memory_mode": mode, "instance": root, "bootstrap_root": root, "group": group,
                         "earlier_residual": x, "later_residual": y,
                         "distinct_candidates": True, "first_after_keep": False,
                     }
