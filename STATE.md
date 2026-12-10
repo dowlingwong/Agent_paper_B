@@ -970,3 +970,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **04:30:** Manuscript delivery ACCEPTED (review 50a9bd97 @ 1beeae65; numbers match results.json/analysis.json; both builds rebuilt 46/45 pp). Follow-up card writer/20261210-03 (2 minors, 2 nits, §3 item 7 appendix items).
 
 **04:25:** Writer delivered writer/20261210-02 inventory (09634f73) → review routed; Writer restarted onto writer/20261210-03. In progress (branches, no report yet): Local C1 unit 5 (ffbf05ad), Local A4 round; Compute HPO-REF (14080a6c) and D.3c prerequisite check (5c5763d2, pending). Local step-5 spend 59.84 CNY (258 steps) — on pace to reach the 170 cap in a few hours.
+
+**04:55:** Diagnostics inventory ACCEPTED WITH CONDITIONS (62740942). Coordinator took small-cluster option (a) (instance-grouped cross-fit over train+dev; P2 on train+dev) — engineering/analysis choice within the authorized descriptive scope. Card local/20261210-04 (after P0 units) with conditions 1–7 incl. A4 firewall and no ni_masking.
