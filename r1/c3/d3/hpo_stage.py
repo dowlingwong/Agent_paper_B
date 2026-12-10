@@ -1302,10 +1302,20 @@ def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any
              "the note's launcher_sha256 differs from this completion launcher")
     _require(fields["launcher_sha256"] != plan["launcher_sha256"],
              "the completion note did not bind a new launcher")
-    state = _repo_state(Path(__file__).resolve().parents[3])
+    root = Path(__file__).resolve().parents[3]
+    state = _repo_state(root)
     _require(not state["code_dirty"], "the completion checkout has uncommitted or untracked R1 code")
     _require(fields["paper_commit"] == state["code_commit"],
              f"the note's paper_commit differs from the completion checkout {state['code_commit']}")
+    # Remedy B is an audit-only completion: the only production code that may differ from the
+    # sealed stage's paper commit is the two files this remedy reviewed (probe diagnostics and the
+    # completion command).  Tests and docs may differ; any other code change is a STOP.
+    _require(_is_ancestor(root, plan["code_commit"], fields["paper_commit"]),
+             "the completion checkout is not descended from the sealed stage's paper commit")
+    code_changed = [path for path in _changed_paths(root, plan["code_commit"], fields["paper_commit"])
+                    if not path.startswith("docs/") and not path.startswith("r1/tests/")]
+    _require(set(code_changed) <= {"r1/c3/audit.py", "r1/c3/d3/hpo_stage.py"},
+             f"the completion checkout changes unauthorised production code: {code_changed}")
     _pinned_harness(plan["harness_root"])
     observed_audit = _probe_audit_python(plan["audit_python"])
     _require(_same_worker(plan["audit_worker"], observed_audit),
@@ -1436,6 +1446,8 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
         _require(sha256_file(run / "SHA256SUMS") == scene["sealed_manifest_sha256"],
                  "the sealed SHA256SUMS file changed during the completion")
         recheck = _verify_manifest(run, run / "SHA256SUMS", allow_extra=True)
+        sealed_note = run / "inputs" / "note.md"
+        _require(sealed_note.is_file(), "the sealed stage has no inputs/note.md")
         write_json(run / "outcome_table.json", table)
         totals = {"worker_runs": 0, "worker_successes": 0, "worker_failures": 0, "worker_seconds": 0.0}
         for record in records.values():
@@ -1454,6 +1466,8 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "sealed_plan_sha256": scene["sealed_plan_sha256"],
             "sealed_preflight_sha256": scene["sealed_preflight_sha256"],
             "sealed_manifest_sha256": scene["sealed_manifest_sha256"],
+            "sealed_manifest_entries": scene["manifest_entries"],
+            "sealed_note_sha256": sha256_file(sealed_note),
             "sealed_stop_sha256": scene["sealed_stop_sha256"],
             "manifest_reverified_after": (not recheck["missing"] and not recheck["changed"]),
             "campaigns": len(records), "existing_audits": scene["completed_audits"],
@@ -1479,6 +1493,8 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "plan_sha256": plan["plan_sha256"],
             "preflight_sha256": sha256_file(stage_dir / "preflight.json"),
             "sealed_manifest_sha256": scene["sealed_manifest_sha256"],
+            "sealed_manifest_entries": scene["manifest_entries"],
+            "sealed_note_sha256": sha256_file(sealed_note),
             "sealed_stop_sha256": scene["sealed_stop_sha256"],
             "campaigns": len(records), "audits": len(rows),
             "existing_audits": scene["completed_audits"],

@@ -145,6 +145,8 @@ def _synthetic_stage(tmp_path: Path) -> Path:
     # one missing tabular audit already has an empty directory, the other 35 do not exist
     tabular = [row for row in grid if row["node"] == hpo_stage.COMPLETION_NODE]
     (run / "audits" / tabular[0]["campaign_id"]).mkdir()
+    (run / "inputs").mkdir()
+    (run / "inputs" / "note.md").write_text("synthetic prior note\n", encoding="utf-8")
     (run / "campaigns.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
     (run / "STOP.json").write_text(json.dumps({"status": "STOP", "error": "synthetic"}), encoding="utf-8")
     plan = {
