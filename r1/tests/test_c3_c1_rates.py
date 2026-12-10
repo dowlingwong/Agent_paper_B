@@ -11,6 +11,7 @@ import copy
 import hashlib
 import json
 import math
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -85,6 +86,19 @@ def _binding(tmp_path: Path, **changes) -> C.Binding:
     return C.Binding(**base)
 
 
+def _git(root: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True,
+                          text=True).stdout.strip()
+
+
+def _commit_synthetic_repo(root: Path) -> str:
+    _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid",
+         "commit", "-q", "-m", "synthetic C1 fixture")
+    return _git(root, "rev-parse", "HEAD")
+
+
 def test_ten_seed_identity_matches_audit_paired_with_stated_tolerance():
     incumbent = np.linspace(0.50, 0.56, 10)
     candidate = incumbent + np.asarray([0.01, -0.02, 0.03, 0.04, -0.01, 0.02, 0.05, -0.03, 0.01, 0.00])
@@ -130,6 +144,7 @@ def test_chain_check_valid_and_no_keep_campaigns():
 
 @pytest.mark.parametrize("case,code", [
     ("pre_keep", "pre_keep_incumbent_mismatch"),
+    ("first_keep", "first_keep_incumbent_mismatch"),
     ("incumbent", "kept_incumbent_hash_mismatch"),
     ("current_best", "kept_current_best_mismatch"),
     ("delta", "kept_delta_identity_mismatch"),
@@ -143,6 +158,10 @@ def test_chain_failures_are_counted_not_raised(case, code):
                 _proposal(b=3, decision="discarded", metric=0.45, before=0.5, delta=-0.05,
                           incumbent="wrong", candidate="c0b"),
                 _proposal(b=4, metric=0.6, before=0.5, delta=0.1, incumbent="r", candidate="c1")]
+    elif case == "first_keep":
+        rows = [_proposal(b=2, decision="discarded", metric=0.4, before=0.5, delta=-0.1,
+                          incumbent="r", candidate="c0"),
+                _proposal(b=3, metric=0.75, before=0.5, delta=0.25, incumbent="wrong", candidate="c1")]
     else:
         rows = _two_keep_chain()
         if case == "incumbent":
@@ -326,21 +345,63 @@ def test_bootstrap_reproducible_and_zero_denominator_drops_are_counted():
     assert interval["low"] is None and interval["high"] is None
 
 
-def test_full_and_partial_release_guards_and_no_calendar_fallback(tmp_path, monkeypatch):
+def test_t0_release_state_distinguishes_absent_from_released(tmp_path, monkeypatch):
+    row_id = release.ROWS[("T0", "test")]
+    monkeypatch.setattr(release, "_committed", lambda *_: b"# PLAN\n")
+    assert C._t0_test_release_state(tmp_path) == "absent"
+    plan = f"# PLAN\n| {row_id} | synthetic valid row |\n".encode()
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "author_rows", lambda _: [(row_id, "synthetic valid row")])
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: {"row_id": row_id})
+    assert C._t0_test_release_state(tmp_path) == "released"
+
+
+@pytest.mark.parametrize("case", ["malformed", "malformed_no_pipe", "duplicate", "unpublished", "dirty", "invalid"])
+def test_t0_release_state_refuses_every_present_invalid_row(tmp_path, monkeypatch, case):
+    row_id = release.ROWS[("T0", "test")]
+    plan = (f"# PLAN\n{row_id} | synthetic row |\n" if case == "malformed_no_pipe" else
+            f"# PLAN\n| {row_id} | synthetic row |\n").encode()
+    if case == "duplicate":
+        plan += f"| {row_id} | synthetic duplicate |\n".encode()
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "author_rows", lambda _: [] if case.startswith("malformed") else [(row_id, "row")])
+
+    def invalid_row(*args, **kwargs):
+        raise release.ReleaseStop(f"synthetic {case} release authority")
+
+    monkeypatch.setattr(release, "release_row", invalid_row)
+    with pytest.raises(C.C1Refusal, match="present-but"):
+        C._t0_test_release_state(tmp_path)
+
+
+def test_t0_release_state_refuses_dirty_plan_authority(tmp_path, monkeypatch):
+    def dirty(*_):
+        raise release.ReleaseStop("synthetic dirty PLAN authority")
+
+    monkeypatch.setattr(release, "_committed", dirty)
+    with pytest.raises(C.C1Refusal, match="authority cannot be validated"):
+        C._t0_test_release_state(tmp_path)
+
+
+def test_partial_requires_submission_assembly_context_and_full_rejects_it(tmp_path, monkeypatch):
     binding = _binding(tmp_path)
-    monkeypatch.setattr(release, "test_released", lambda *_: False)
-    with pytest.raises(C.C1Refusal, match="full mode requires"):
-        C.run_analysis(binding, "full")
+    monkeypatch.setattr(C, "_t0_test_release_state", lambda *_: "absent")
+    with pytest.raises(C.C1Refusal, match="submission-assembly fallback context"):
+        C.run_analysis(binding, "partial")
 
     def reached_source_loading(*_):
         raise C.C1Refusal("reached source loading")
 
     monkeypatch.setattr(C, "load_source", reached_source_loading)
     with pytest.raises(C.C1Refusal, match="reached source loading"):
-        C.run_analysis(binding, "partial")
-    monkeypatch.setattr(release, "test_released", lambda *_: True)
+        C.run_analysis(binding, "partial", assembly_fallback="synthetic submission assembly")
+    with pytest.raises(C.C1Refusal, match="valid only for partial"):
+        C.run_analysis(binding, "full", assembly_fallback="synthetic submission assembly")
+    with pytest.raises(C.C1Refusal, match="full mode requires"):
+        C.run_analysis(binding, "full")
+    monkeypatch.setattr(C, "_t0_test_release_state", lambda *_: "released")
     with pytest.raises(C.C1Refusal, match="partial mode is refused"):
-        C.run_analysis(binding, "partial")
+        C.run_analysis(binding, "partial", assembly_fallback="synthetic submission assembly")
 
 
 def test_raw_evidence_directory_is_never_a_c1_partition_input(tmp_path):
@@ -420,6 +481,96 @@ def test_sweep1_wrong_sealed_builder_commit_is_refused_before_replay(tmp_path, m
         C.load_source(binding, "sweep1")
 
 
+def _sweep1_remap_world(tmp_path, monkeypatch):
+    paper = tmp_path / "paper"
+    paper.mkdir()
+    old = Path("results/r1/pilot/C3_sweep_old")
+    new = Path("results/r1/evidence") / old.name
+    modes = ("none", "append_only_summary")
+    instance = "digits_mlp__s100"
+    ledger_paths = {}
+    for mode in modes:
+        path = paper / new / "provenance/ledgers/roots" / instance / "root_trials.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+        ledger_paths[mode] = path
+    index = paper / "index.json"
+    index_obj = {"schema": dataset.SWEEP_INDEX_SCHEMA, "nodes": ["digits_mlp"], "instances": 1, "runs": 1,
+                 "sweeps": [{"memory_mode": mode, "out": str(old), "manifest": str(old / "manifest.json"),
+                             "ledgers": str(old / "provenance/ledgers/roots")} for mode in modes]}
+    _write_json(index, index_obj)
+    classification = paper / "classification.json"
+    _write_json(classification, {"schema": "r1.c3_classification/1",
+                                 "sweeps": [{"memory_mode": mode, "old_dir": str(old), "new_dir": str(new)}
+                                            for mode in modes]})
+    table = paper / "table"
+    table.mkdir()
+    (table / "proposals.jsonl").write_text("")
+    (table / "configs.json").write_text("{}\n")
+    _write_json(table / "build.json", {
+        "commit": sweep1_compat.V2_BUILDER_COMMIT,
+        "sweep_index": {"path": str(index), "sha256": _sha(index.read_bytes())},
+        "classification": {"path": str(classification), "sha256": _sha(classification.read_bytes())},
+        "table_sha256": {"proposals.jsonl": _sha((table / "proposals.jsonl").read_bytes()),
+                         "configs.json": _sha((table / "configs.json").read_bytes())},
+    })
+    binding = _binding(tmp_path, paper_root=paper)
+    binding.sources["sweep1"] = {"table_dir": table, "index": index, "classification": classification}
+    monkeypatch.setattr(audit, "_verify_replay", lambda *a, **k: None)
+    monkeypatch.setattr(dataset, "load_table", lambda *_: [])
+    _commit_synthetic_repo(paper)
+    return binding, paper, index_obj, classification, ledger_paths
+
+
+def test_sweep1_remapped_ledgers_are_discovered_and_git_bound(tmp_path, monkeypatch):
+    binding, paper, _, _, ledger_paths = _sweep1_remap_world(tmp_path, monkeypatch)
+    data = C.load_source(binding, "sweep1")
+    assert set(data.ledgers) == {("digits_mlp__s100", mode) for mode in ("none", "append_only_summary")}
+    for mode, path in ledger_paths.items():
+        assert data.ledgers[("digits_mlp__s100", mode)] == []
+        bound = data.bindings["ledger_git_bindings"][C.campaign_id("sweep1", "digits_mlp__s100", mode)]
+        assert bound["commit"] == _git(paper, "rev-parse", "HEAD")
+        assert bound["sha256"] == _sha(path.read_bytes())
+        assert len(bound["blob_sha1"]) == 40
+
+
+def test_sweep1_receipt_binding_survives_head_advance_with_identical_ledger_bytes(tmp_path, monkeypatch):
+    binding, paper, _, _, _ = _sweep1_remap_world(tmp_path, monkeypatch)
+    before = C.load_source(binding, "sweep1")
+    (paper / "unrelated.txt").write_text("new commit\n")
+    _git(paper, "add", "unrelated.txt")
+    _git(paper, "-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid",
+         "commit", "-q", "-m", "advance HEAD without changing ledgers")
+    after = C.load_source(binding, "sweep1")
+    old_commit = before.bindings["ledger_git_bindings"][C.campaign_id("sweep1", "digits_mlp__s100", "none")]["commit"]
+    new_commit = after.bindings["ledger_git_bindings"][C.campaign_id("sweep1", "digits_mlp__s100", "none")]["commit"]
+    assert old_commit != new_commit
+    assert C._source_bindings_match("sweep1", before.bindings, after.bindings)
+
+
+def test_sweep1_dirty_remapped_ledger_is_refused_before_ledger_rows(tmp_path, monkeypatch):
+    binding, _, _, _, ledger_paths = _sweep1_remap_world(tmp_path, monkeypatch)
+    ledger_paths["none"].write_text('{"budget_index": 2, "worker_mode": "changed"}\n')
+    monkeypatch.setattr(C, "_ledger_rows", lambda *_: pytest.fail("dirty ledger rows must not be read"))
+    with pytest.raises(C.C1Refusal, match="dirty or differs"):
+        C.load_source(binding, "sweep1")
+
+
+@pytest.mark.parametrize("case", ["duplicate", "missing", "extra"])
+def test_sweep1_classification_requires_one_entry_per_mode(tmp_path, monkeypatch, case):
+    _, _, index, classification, _ = _sweep1_remap_world(tmp_path, monkeypatch)
+    obj = json.loads(classification.read_text())
+    if case == "duplicate":
+        obj["sweeps"].append(copy.deepcopy(obj["sweeps"][0]))
+    elif case == "missing":
+        obj["sweeps"].pop()
+    else:
+        obj["sweeps"][1]["memory_mode"] = "other"
+    _write_json(classification, obj)
+    with pytest.raises(C.C1Refusal, match="exactly one entry"):
+        C._apply_sweep1_classification_remap(index, classification, tmp_path / "paper")
+
+
 def _synthetic_world(tmp_path, monkeypatch):
     """Eight T0 nodes x one instance x two modes; all authority/replay boundaries are synthetic stubs."""
     paper = tmp_path / "paper"
@@ -436,8 +587,8 @@ def _synthetic_world(tmp_path, monkeypatch):
     monkeypatch.setattr(dataset, "load_table", lambda table: [json.loads(line) for line in
                                                               (Path(table) / "proposals.jsonl").read_text().splitlines()
                                                               if line.strip()])
-    released = [False]
-    monkeypatch.setattr(release, "test_released", lambda *_: released[0])
+    released = ["absent"]
+    monkeypatch.setattr(C, "_t0_test_release_state", lambda *_: released[0])
     source_rows = {}
     partitions = {}
     for source in C.SOURCES:
@@ -474,16 +625,20 @@ def _synthetic_world(tmp_path, monkeypatch):
         index_obj = {"schema": dataset.SWEEP_INDEX_SCHEMA, "nodes": nodes, "instances": 2, "runs": 3,
                      "sweeps": [{"memory_mode": mode, "out": f"{source}/sweep",
                                  "manifest": f"{source}/sweep/manifest.json",
-                                 "ledgers": f"{source}/ledgers/{mode}"} for mode in ("none", "append_only_summary")]}
+                                 "ledgers": f"{source}/sweep/ledgers/{mode}"}
+                                for mode in ("none", "append_only_summary")]}
         _write_json(index, index_obj)
         for (instance, mode), records in ledgers.items():
-            path = paper / source / "ledgers" / mode / instance / "root_trials.jsonl"
+            path = paper / source / "sweep/ledgers" / mode / instance / "root_trials.jsonl"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in records))
         classification = None
         if source == "sweep1":
             classification = paper / source / "classification.json"
-            _write_json(classification, {"synthetic": True})
+            _write_json(classification, {"schema": "r1.c3_classification/1",
+                                         "sweeps": [{"memory_mode": mode, "old_dir": f"{source}/sweep",
+                                                     "new_dir": f"{source}/sweep"}
+                                                    for mode in ("none", "append_only_summary")]})
         build = {"commit": sweep1_compat.V2_BUILDER_COMMIT if source == "sweep1" else "c" * 40,
                  "sweep_index": {"path": str(index), "sha256": _sha(index.read_bytes())},
                  "table_sha256": {"proposals.jsonl": _sha(raw_rows.encode()),
@@ -524,6 +679,7 @@ def _synthetic_world(tmp_path, monkeypatch):
         return copy.deepcopy(partitions[expect_source][expect_stage]), json.loads(receipt_path.read_text())
 
     monkeypatch.setattr(release, "open_partition", open_partition)
+    _commit_synthetic_repo(paper)
     return paper, binding_obj, released, source_rows
 
 
@@ -543,11 +699,12 @@ def test_synthetic_end_to_end_chain_check_full_and_partial(tmp_path, monkeypatch
     binding_obj["chain_check"] = {"path": str(chain_dir / "chain_check.json"),
                                   "sha256": _sha((chain_dir / "chain_check.json").read_bytes())}
     _write_json(binding_path, binding_obj)
-    released[0] = True
+    released[0] = "released"
     full_dir = tmp_path / "full"
     assert C.main(["analyze", "--binding", str(binding_path), "--mode", "full", "--out-dir", str(full_dir)]) == 0
     full = json.loads((full_dir / "c1_rates.json").read_text())
     assert full["schema"] == C.SCHEMA and full["mode"] == "full" and full["partial"] is False
+    assert full["release_state"] == "released" and full["assembly_fallback"] is None
     assert full["chain_check"]["counts"] == {"campaigns": 64, "passed": 64, "failed": 0}
     for source in C.SOURCES:
         assert full["sources"][source]["pooled"]["all_eight"]["rates"]["FK"]["denominator"] == 32
@@ -555,11 +712,14 @@ def test_synthetic_end_to_end_chain_check_full_and_partial(tmp_path, monkeypatch
         assert full["sources"][source]["pooled"]["all_eight"]["rates"]["WR"]["value"] == 0
     capsys.readouterr()
 
-    released[0] = False
+    released[0] = "absent"
     partial_dir = tmp_path / "partial"
-    assert C.main(["analyze", "--binding", str(binding_path), "--mode", "partial", "--out-dir", str(partial_dir)]) == 0
+    assert C.main(["analyze", "--binding", str(binding_path), "--mode", "partial",
+                   "--assembly-fallback", "synthetic submission assembly", "--out-dir", str(partial_dir)]) == 0
     partial = json.loads((partial_dir / "c1_rates.json").read_text())
     assert partial["mode"] == "partial" and partial["partial"] is True
+    assert partial["release_state"] == "absent"
+    assert partial["assembly_fallback"] == "synthetic submission assembly"
     assert partial["sources"]["sweep1"]["instances"]["wasted_run_population"] == 16
     assert partial["sources"]["sweep1"]["instances"]["audit_population"] == 8
     assert partial["sources"]["sweep1"]["pooled"]["all_eight"]["audit_rows"]["expected_evaluations"] == 0
@@ -581,6 +741,19 @@ def test_cli_input_refusal_writes_no_receipt(tmp_path, capsys):
     assert "C1 REFUSAL" in capsys.readouterr().err
 
 
+def test_partial_cli_requires_assembly_fallback(tmp_path, capsys):
+    binding_obj = {"schema": C.BINDING_SCHEMA, "paper_root": str(tmp_path),
+                   "sources": {source: {"table_dir": str(tmp_path / source), "index": str(tmp_path / f"{source}.json"),
+                                        **({"classification": str(tmp_path / "class.json")} if source == "sweep1" else {})}
+                               for source in C.SOURCES}}
+    binding_path = tmp_path / "binding.json"
+    _write_json(binding_path, binding_obj)
+    out = tmp_path / "out"
+    assert C.main(["analyze", "--binding", str(binding_path), "--mode", "partial", "--out-dir", str(out)]) == 1
+    assert not out.exists()
+    assert "submission-assembly fallback context" in capsys.readouterr().err
+
+
 def test_chain_receipt_loader_rejects_missing_attestation_and_tampered_counts(tmp_path):
     row = _proposal(metric=0.75, before=0.5, delta=0.25)
     data = _source([row], {("digits_mlp__s100", "none"): [_ledger(row)]})
@@ -597,6 +770,41 @@ def test_chain_receipt_loader_rejects_missing_attestation_and_tampered_counts(tm
         binding = _binding(tmp_path, chain_check={"path": path, "sha256": digest})
         with pytest.raises(C.C1Refusal):
             C._load_chain_receipt(binding, sources)
+
+
+@pytest.mark.parametrize("tamper", ["flip_status", "remove_failure", "redistribute_counts"])
+def test_chain_receipt_loader_recomputes_every_campaign_item(tmp_path, tamper):
+    bad_rows = [_proposal(b=2, metric=0.75, before=0.5, delta=0.3, incumbent="r", candidate="c1"),
+                _proposal(b=3, metric=1.0, before=0.75, delta=0.25, incumbent="wrong", candidate="c2")]
+    good_row = _proposal(metric=0.75, before=0.5, delta=0.25)
+    sources = {
+        "sweep1": _source(bad_rows, {("digits_mlp__s100", "none"): [_ledger(row) for row in bad_rows]}),
+        "sweep2": _source([good_row], {("digits_mlp__s100", "none"): [_ledger(good_row)]}, source="sweep2"),
+    }
+    receipt = C.build_chain_receipt(_binding(tmp_path), sources)
+    bad = copy.deepcopy(receipt)
+    failed = next(item for item in bad["campaigns"] if item["status"] == "fail")
+    passed = next(item for item in bad["campaigns"] if item["status"] == "pass")
+    if tamper == "flip_status":
+        failed["status"] = "pass"
+        failed["failures"] = []
+        bad["pass"] = True
+        bad["counts"]["campaigns_failed"] = 0
+        bad["counts"]["campaigns_passed"] = 2
+        bad["counts"]["failures"] = {code: 0 for code in C.FAILURE_CODES}
+    elif tamper == "remove_failure":
+        removed = failed["failures"].pop()
+        bad["counts"]["failures"][removed] -= 1
+    else:
+        failed["proposal_count"] -= 1
+        failed["kept_count"] -= 1
+        passed["proposal_count"] += 1
+        passed["kept_count"] += 1
+    path = tmp_path / "chain.json"
+    digest = _write_json(path, bad)
+    binding = _binding(tmp_path, chain_check={"path": path, "sha256": digest})
+    with pytest.raises(C.C1Refusal, match="campaign items disagree"):
+        C._load_chain_receipt(binding, sources)
 
 
 def test_chain_cli_exit_two_for_valid_failed_chain(tmp_path, monkeypatch, capsys):

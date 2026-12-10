@@ -7,9 +7,10 @@ subcommand reads tables, root ledgers and receipt metadata only; its receipt con
 failure codes and sha256 bindings, never a label, evaluation value, metric or increment.
 
 The current PLAN row R1-STEP-ORDER withdrew the amendment's historical calendar fallback. Accordingly ``analyze``
-has two explicit modes: ``full`` requires the T0 test-release row; ``partial`` is allowed only when that row does not
-exist and reads the receipted train/dev label partition only. No date is consulted. Wasted-run accounting uses all
-instances in both modes, as A§12 item 4 declares.
+has two explicit modes: ``full`` requires one valid T0 test-release row; ``partial`` is allowed only when that row is
+provably absent and the caller supplies an explicit submission-assembly fallback context under R1-STEP-ORDER (2)(d).
+A present-but-malformed, non-unique, unpublished, dirty or otherwise invalid row is always a refusal, never "absent".
+No date is consulted. Wasted-run accounting uses all instances in both modes, as A§12 item 4 declares.
 
 Binding file (schema ``r1_c3_c1_binding/v1``). Relative paths are resolved against the binding file's directory::
 
@@ -52,7 +53,8 @@ author row together with the receipt path and sha256; its hash is not embedded i
 self-referential. The tier-E run/review report required by A§8 is likewise an external committed record.
 ``input_bindings`` is a nested hash-only map:
 ``binding_sha256`` plus one object per source containing table/index/classification/receipt hashes and a ``ledgers``
-map from campaign id to ledger sha256. Each ``campaigns`` item has only ``campaign_id``, ``proposal_count``,
+map from campaign id to ledger sha256; sweep-1 also carries ``ledger_git_bindings`` with the named commit, regular
+blob sha1 and ledger sha256 for every active remapped ledger. Each ``campaigns`` item has only ``campaign_id``, ``proposal_count``,
 ``kept_count``, ``status`` and ``failures``. Campaign ids are ``<sweep1|sweep2>:<instance>:<memory_mode>``.
 ``counts`` contains campaign/proposal/keep totals and failure-category counts. ``pass`` is true exactly when every
 campaign is chain-eligible; a campaign failure is reported in the receipt and is not an input refusal. Exit codes are
@@ -61,7 +63,8 @@ campaign is chain-eligible; a campaign failure is reported in the receipt and is
 Full/partial analysis CLI::
 
     python -m r1.c3.c1_rates analyze --binding C1_BINDING.json --mode full --out-dir C1_FULL
-    python -m r1.c3.c1_rates analyze --binding C1_BINDING.json --mode partial --out-dir C1_PARTIAL
+    python -m r1.c3.c1_rates analyze --binding C1_BINDING.json --mode partial \
+        --assembly-fallback "submission assembly: full T0 release unavailable" --out-dir C1_PARTIAL
 
 It writes ``c1_rates.json`` (schema ``r1_c3_c1_rates/v1``) and ``SHA256SUMS``. The chain-check receipt is sha256-bound
 and its per-campaign eligibility is used unchanged, so the set of campaigns omitted from record bias is fixed before
@@ -106,6 +109,7 @@ QUANTILE_METHOD = gate.QUANTILE_METHOD
 FAILURE_CODES = (
     "missing_incumbent_hash",
     "pre_keep_incumbent_mismatch",
+    "first_keep_incumbent_mismatch",
     "kept_incumbent_hash_mismatch",
     "kept_current_best_mismatch",
     "kept_delta_identity_mismatch",
@@ -349,6 +353,90 @@ def _index_binding(source: str, build: dict, index_path: Path, classification: P
     return index, out
 
 
+def _apply_sweep1_classification_remap(index: dict, classification_path: Path, paper_root: Path) -> dict:
+    """Apply the classification old_dir -> new_dir mapping exactly as dataset.sweep_sources does."""
+    classification = _read_json(classification_path, "sweep-1 classification")
+    if not isinstance(classification, dict) or classification.get("schema") != "r1.c3_classification/1" or \
+            not isinstance(classification.get("sweeps"), list):
+        _refuse("sweep1: classification has the wrong schema or no sweeps list")
+    entries = classification["sweeps"]
+    if not isinstance(index.get("sweeps"), list) or not all(isinstance(sweep, dict) for sweep in index["sweeps"]):
+        _refuse("sweep1: sweep index has malformed sweeps")
+    indexed_modes = [sweep.get("memory_mode") for sweep in index["sweeps"]]
+    entry_modes = [entry.get("memory_mode") if isinstance(entry, dict) else None for entry in entries]
+    if not all(isinstance(mode, str) and mode for mode in (*indexed_modes, *entry_modes)) or \
+            len(entry_modes) != len(indexed_modes) or len(set(entry_modes)) != len(entry_modes) or \
+            set(entry_modes) != set(indexed_modes):
+        _refuse("sweep1: classification must contain exactly one entry per indexed memory mode")
+    by_mode = {entry["memory_mode"]: entry for entry in entries}
+    remapped = dict(index)
+    remapped["sweeps"] = []
+    for sweep in index["sweeps"]:
+        if not isinstance(sweep, dict):
+            _refuse("sweep1: malformed sweep entry")
+        entry = by_mode[sweep["memory_mode"]]
+        old_raw, new_raw = entry.get("old_dir"), entry.get("new_dir")
+        if not isinstance(old_raw, str) or not isinstance(new_raw, str):
+            _refuse("sweep1: classification paths must be strings")
+        old, new = Path(old_raw), Path(new_raw)
+        if old.is_absolute() or ".." in old.parts or str(old) != sweep.get("out"):
+            _refuse("sweep1: classification old_dir differs from the indexed sweep directory")
+        _safe_relative(paper_root, new_raw, "sweep1 classified directory")
+        moved = dict(sweep)
+        try:
+            for key in ("out", "manifest", "ledgers"):
+                moved[key] = str(new / Path(sweep[key]).relative_to(old))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise C1Refusal("sweep1: classified path is not relative to old_dir") from exc
+        remapped["sweeps"].append(moved)
+    return remapped
+
+
+def _bind_sweep1_ledger_blobs(paths: dict[tuple[str, str], Path], paper_root: Path) -> dict[str, dict[str, str]]:
+    """Bind every active sweep-1 ledger to a clean regular blob at the named HEAD commit before reading rows."""
+    root = paper_root.resolve()
+    try:
+        commit = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
+                                check=True, capture_output=True, text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise C1Refusal("sweep1: cannot resolve the committed ledger binding") from exc
+    if _COMMIT.fullmatch(commit) is None:
+        _refuse("sweep1: invalid HEAD for ledger binding")
+    bindings: dict[str, dict[str, str]] = {}
+    for key, path in sorted(paths.items()):
+        try:
+            rel = path.resolve().relative_to(root)
+        except ValueError as exc:
+            raise C1Refusal("sweep1: active ledger escapes the paper root") from exc
+        rel_text = rel.as_posix()
+        try:
+            tree = subprocess.run(["git", "-C", str(root), "ls-tree", "-z", commit, "--", rel_text],
+                                  check=True, capture_output=True, timeout=60).stdout
+            diff = subprocess.run(["git", "-C", str(root), "diff", "--quiet", commit, "--", rel_text],
+                                  capture_output=True, timeout=60)
+            committed = subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"{commit}:{rel_text}"],
+                                       check=True, capture_output=True, timeout=60).stdout
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise C1Refusal(f"sweep1: active ledger is not a committed blob: {rel_text}") from exc
+        records = [record for record in tree.split(b"\0") if record]
+        if len(records) != 1:
+            _refuse(f"sweep1: active ledger is not exactly one committed entry: {rel_text}")
+        meta, name = records[0].split(b"\t", 1)
+        mode, kind, blob = meta.decode("ascii").split()
+        if name.decode("utf-8") != rel_text or mode not in {"100644", "100755"} or kind != "blob" or \
+                _COMMIT.fullmatch(blob) is None:
+            _refuse(f"sweep1: active ledger is not a committed regular blob: {rel_text}")
+        try:
+            working = path.read_bytes()
+        except OSError as exc:
+            raise C1Refusal(f"sweep1: active ledger is unreadable: {rel_text}") from exc
+        if diff.returncode != 0 or working != committed:
+            _refuse(f"sweep1: active ledger is dirty or differs from its committed blob: {rel_text}")
+        bindings[campaign_id("sweep1", *key)] = {"commit": commit, "blob_sha1": blob,
+                                                  "sha256": _sha(working)}
+    return bindings
+
+
 def _validate_table_rows(source: str, rows: list[dict]) -> None:
     seen: set[str] = set()
     for row in rows:
@@ -483,13 +571,19 @@ def load_source(binding: Binding, source: str) -> SourceData:
         receipt = _pinned_receipt(td, source, "traindev")
         hashes["traindev_receipt_sha256"] = td["sha256"]
     index, index_hashes = _index_binding(source, build, spec["index"], spec.get("classification"))
+    prebound_paths = None
+    if source == "sweep1":
+        index = _apply_sweep1_classification_remap(index, spec["classification"], binding.paper_root)
+        # A§7.4: bind the committed bytes, including WR-only fields, before replay or C1 reads any ledger row.
+        prebound_paths = _active_ledger_paths(source, index, binding.paper_root)
+        hashes["ledger_git_bindings"] = _bind_sweep1_ledger_blobs(prebound_paths, binding.paper_root)
     _verify_replay(source, table_dir, binding.paper_root, spec["index"], spec.get("classification"), receipt)
     try:
         rows = dataset.load_table(table_dir)
     except Exception as exc:
         raise C1Refusal(f"{source}: released table loader refused the input: {exc}") from exc
     _validate_table_rows(source, rows)
-    paths = _active_ledger_paths(source, index, binding.paper_root)
+    paths = prebound_paths if prebound_paths is not None else _active_ledger_paths(source, index, binding.paper_root)
     ledgers = {key: _ledger_rows(path) for key, path in sorted(paths.items())}
     _bind_table_to_ledgers(source, rows, ledgers)
     hashes.update(index_hashes)
@@ -519,6 +613,8 @@ def chain_check_campaign(proposals: list[dict]) -> dict:
             first_keep = next((i for i, row in enumerate(ordered) if row.get("decision") == "kept"), len(ordered))
             if any(row.get("incumbent_hash") != reference for row in ordered[:first_keep]):
                 failures.add("pre_keep_incumbent_mismatch")
+            if first_keep < len(ordered) and ordered[first_keep].get("incumbent_hash") != reference:
+                failures.add("first_keep_incumbent_mismatch")
         for earlier, later in zip(kept, kept[1:]):
             if later.get("incumbent_hash") != earlier.get("candidate_hash"):
                 failures.add("kept_incumbent_hash_mismatch")
@@ -587,6 +683,29 @@ def build_chain_receipt(binding: Binding, sources: dict[str, SourceData]) -> dic
     }
 
 
+def _source_bindings_match(source: str, received: Any, current: dict) -> bool:
+    """Compare input hashes; a later HEAD may advance while the committed ledger bytes stay identical."""
+    if source != "sweep1":
+        return received == current
+    if not isinstance(received, dict) or set(received) != set(current):
+        return False
+    if any(received[key] != current[key] for key in current if key != "ledger_git_bindings"):
+        return False
+    old_git, new_git = received.get("ledger_git_bindings"), current.get("ledger_git_bindings")
+    if old_git is None and new_git is None:
+        return True
+    if not isinstance(old_git, dict) or not isinstance(new_git, dict) or set(old_git) != set(new_git):
+        return False
+    for campaign, old in old_git.items():
+        new = new_git[campaign]
+        if not isinstance(old, dict) or set(old) != {"commit", "blob_sha1", "sha256"} or \
+                not isinstance(old.get("commit"), str) or _COMMIT.fullmatch(old["commit"]) is None or \
+                old.get("blob_sha1") != new.get("blob_sha1") or \
+                old.get("sha256") != new.get("sha256"):
+            return False
+    return True
+
+
 def _load_chain_receipt(binding: Binding, sources: dict[str, SourceData]) -> dict:
     if binding.chain_check is None:
         _refuse("analyze requires the committed chain-check receipt")
@@ -611,13 +730,12 @@ def _load_chain_receipt(binding: Binding, sources: dict[str, SourceData]) -> dic
     if not isinstance(bindings, dict) or not _valid_sha(bindings.get("binding_sha256")):
         _refuse("chain-check receipt has no valid input_bindings")
     for source in SOURCES:
-        if bindings.get(source) != sources[source].bindings:
+        if not _source_bindings_match(source, bindings.get(source), sources[source].bindings):
             _refuse(f"{source}: chain-check input bindings differ from the current bound source")
     campaigns = receipt.get("campaigns")
     if not isinstance(campaigns, list) or not campaigns:
         _refuse("chain-check receipt has no campaigns")
     seen: set[str] = set()
-    statuses: dict[str, bool] = {}
     for item in campaigns:
         if not isinstance(item, dict) or set(item) != {"campaign_id", "proposal_count", "kept_count", "status", "failures"}:
             _refuse("chain-check campaign has a malformed schema")
@@ -633,26 +751,13 @@ def _load_chain_receipt(binding: Binding, sources: dict[str, SourceData]) -> dic
         if (item["status"] == "pass") != (not item["failures"]):
             _refuse("chain-check campaign status disagrees with its failure codes")
         seen.add(cid)
-        statuses[cid] = item["status"] == "pass"
-    expected = {campaign_id(source, *key) for source in SOURCES for key in sources[source].ledgers}
-    if seen != expected:
-        _refuse("chain-check campaign set differs from the bound ledgers")
-    if receipt.get("pass") is not all(statuses.values()):
-        _refuse("chain-check pass field disagrees with campaign statuses")
-    failure_counts = {code: sum(code in item["failures"] for item in campaigns) for code in FAILURE_CODES}
-    failed = sum(item["status"] == "fail" for item in campaigns)
-    expected_counts = {
-        "campaigns": len(campaigns), "proposals": sum(item["proposal_count"] for item in campaigns),
-        "kept_proposals": sum(item["kept_count"] for item in campaigns),
-        "kept_duplicates": 0, "kept_noops": 0, "other_decisions": 0,
-        "campaigns_passed": len(campaigns) - failed, "campaigns_failed": failed, "failures": failure_counts,
-    }
-    all_rows = [row for source in SOURCES for row in sources[source].rows]
-    expected_counts.update({
-        "kept_duplicates": sum(row.get("decision") == "kept" and is_duplicate(row) for row in all_rows),
-        "kept_noops": sum(row.get("decision") == "kept" and is_noop(row) for row in all_rows),
-        "other_decisions": sum(row.get("decision") not in {"kept", "discarded"} for row in all_rows),
-    })
+    # Recompute every campaign from the bound label-free table rows. A receipt is evidence of an earlier check, not
+    # an authority to include a campaign in RB; status/count tampering must fail even when aggregates are repaired.
+    expected_receipt = build_chain_receipt(binding, sources)
+    if campaigns != expected_receipt["campaigns"]:
+        _refuse("chain-check campaign items disagree with recomputed counts, statuses or failures")
+    if receipt.get("pass") is not expected_receipt["pass"]:
+        _refuse("chain-check pass field disagrees with recomputed campaign statuses")
     counts = receipt.get("counts")
     if not isinstance(counts, dict) or any(
             isinstance(value, bool) or not isinstance(value, int) or value < 0
@@ -661,9 +766,10 @@ def _load_chain_receipt(binding: Binding, sources: dict[str, SourceData]) -> dic
                 isinstance(value, bool) or not isinstance(value, int) or value < 0
                 for value in counts["failures"].values()):
         _refuse("chain-check receipt counts have an invalid schema")
-    if counts != expected_counts:
-        _refuse("chain-check receipt counts disagree with campaigns or bound table rows")
-    receipt["_statuses"] = statuses
+    if counts != expected_receipt["counts"]:
+        _refuse("chain-check receipt counts disagree with recomputed campaigns or bound table rows")
+    receipt["_statuses"] = {item["campaign_id"]: item["status"] == "pass"
+                            for item in expected_receipt["campaigns"]}
     return receipt
 
 
@@ -1044,13 +1150,50 @@ def _assignment(receipt: dict) -> dict:
         raise C1Refusal(f"receipt split assignment refused: {exc}") from exc
 
 
-def run_analysis(binding: Binding, mode: str) -> dict:
+def _t0_test_release_state(root: Path | None = None) -> str:
+    """Return ``absent`` or ``released``; every present-but-invalid authority condition is a refusal.
+
+    ``release.test_released`` deliberately collapses all ReleaseStops to False, which is not safe for the partial C1
+    path. Here a table row must be provably absent before partial mode is considered; a malformed, non-unique,
+    unpublished, dirty or otherwise invalid row preserves the STOP.
+    """
+    try:
+        plan = release._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    except Exception as exc:
+        raise C1Refusal(f"T0 test-release authority cannot be validated: {exc}") from exc
+    row_id = release.ROWS[("T0", "test")]
+    row_lines = re.findall(rf"(?m)^\s*(?:\|\s*)?{re.escape(row_id)}(?:\s*\||\s+:|\s*$).*$", plan)
+    if not row_lines:
+        return "absent"
+    if len(row_lines) != 1:
+        _refuse(f"{row_id}: present-but-invalid non-unique test-release row")
+    try:
+        rows = [decision for key, decision in release.author_rows(plan) if key == row_id]
+    except Exception as exc:
+        raise C1Refusal(f"{row_id}: present-but-malformed test-release row") from exc
+    if len(rows) != 1:
+        _refuse(f"{row_id}: present-but-malformed test-release row")
+    try:
+        row = release.release_row("T0", "test", root=root)
+    except Exception as exc:
+        raise C1Refusal(f"{row_id}: present-but-invalid test-release row: {exc}") from exc
+    if not isinstance(row, dict) or row.get("row_id") != row_id:
+        _refuse(f"{row_id}: present-but-invalid test-release row result")
+    return "released"
+
+
+def run_analysis(binding: Binding, mode: str, *, assembly_fallback: str | None = None) -> dict:
     if mode not in {"full", "partial"}:
         _refuse("mode must be full or partial")
-    released = release.test_released("T0")
-    if mode == "full" and not released:
+    if mode == "partial":
+        if not isinstance(assembly_fallback, str) or not assembly_fallback.strip():
+            _refuse("partial mode requires an explicit submission-assembly fallback context")
+    elif assembly_fallback is not None:
+        _refuse("assembly_fallback is valid only for partial mode")
+    release_state = _t0_test_release_state(binding.paper_root)
+    if mode == "full" and release_state != "released":
         _refuse("full mode requires the T0 test-release row")
-    if mode == "partial" and released:
+    if mode == "partial" and release_state != "absent":
         _refuse("partial mode is refused once the T0 test-release row exists")
     sources = {source: load_source(binding, source) for source in SOURCES}
     chain = _load_chain_receipt(binding, sources)
@@ -1060,6 +1203,8 @@ def run_analysis(binding: Binding, mode: str) -> dict:
         "descriptive": True,
         "mode": mode,
         "partial": mode == "partial",
+        "release_state": release_state,
+        "assembly_fallback": assembly_fallback if mode == "partial" else None,
         "code_sha256": _code_sha256(),
         "amendment_sha256": AMENDMENT_SHA256,
         "chain_check_sha256": binding.chain_check["sha256"] if binding.chain_check else None,
@@ -1145,6 +1290,8 @@ def _parser() -> argparse.ArgumentParser:
     analyze = sub.add_parser("analyze", help="bound full or partial C1 analysis after the release guard")
     analyze.add_argument("--binding", required=True, type=Path)
     analyze.add_argument("--mode", required=True, choices=("full", "partial"))
+    analyze.add_argument("--assembly-fallback", default=None,
+                         help="required for partial mode: explicit submission-assembly fallback context")
     analyze.add_argument("--out-dir", required=True, type=Path)
     return parser
 
@@ -1159,7 +1306,7 @@ def main(argv: list[str] | None = None) -> int:
             written = _write_outputs(args.out_dir, "chain_check.json", receipt)
             print(json.dumps({"schema": CHAIN_SCHEMA, "pass": receipt["pass"], **written}, sort_keys=True))
             return 0 if receipt["pass"] else 2
-        result = run_analysis(binding, args.mode)
+        result = run_analysis(binding, args.mode, assembly_fallback=args.assembly_fallback)
         written = _write_outputs(args.out_dir, "c1_rates.json", result)
         print(json.dumps({"schema": SCHEMA, "mode": args.mode, **written}, sort_keys=True))
         return 0
