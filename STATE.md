@@ -1024,3 +1024,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **19:00:** Local reported a diagnostics preflight scope incident (globbed 144 test-instance sweep-1 raw search ledgers before filtering; counts/hashes only, discarded; no labels/sealed paths) → coordinator classified: disclosed procedural deviation, no exposure; train/dev-only implementation may proceed with a pre-open root guard. Local also pushed A4 R2 fixes (6a62988a). C1 chain-check checkout not yet pushed. HPO-B/A4 suite still running. step-5 483.90 CNY.
 
 **19:45:** MERGED to main: R1-HPO-REF-STAGE-B (signed re-issue hpo_ref_20261210b.md d1ca8933) + R1-A4-SUPPLEMENTARY-FREEZE (signed A4 amendment 139339a6) + HPO stop/remedy branches + reviews + A4 drafts; suite SAME-FAILURE-IDS; D8 OK. Compute cleared to launch the HPO-REF re-run at stage-20261210g.
+
+**20:30:** Local delivered C1 chain-check checkout (95a1eb17; pinned files + hash-checked runner) → short coordinator check routed (17c97078 reviewer). Compute: prepare clone; run after verdict. HPO re-run cleared (Compute busy, will pick up). A4 R2 branch refreshed (2ff2d6f4). step-5 516.24 CNY.
