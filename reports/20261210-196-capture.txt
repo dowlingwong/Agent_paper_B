@@ -1,0 +1,82 @@
+# Compute 196 capture — HPO-REF completion attempt-2 preparation
+
+utc=2026-12-10T23:34:05Z
+main=969c9ba03ba8820788db12d077dc2f9ddbaac7c0
+queue=30d4a978b5a68fd6facca4b0c3bae5b9b1310d7a
+report_parent=9a9c7f3a16b2bb5904314f3084e48998a41bad45
+retry_row_commit=420266e22dde91d73a34ca5f9e06c1ccede2d5a8
+
+## deliverable branch
+39914c8f54992549d3c06a017c118c7c2a8e6782
+39914c8f5 docs(hpo): correct the attempt-2 launcher and focused-test references
+bb0a8a504 docs(hpo): bind the published attempt-2 retry row
+ac674fe0b docs(hpo): record the attempt-2 note hash
+4d75b4749 docs(hpo): prepare the attempt-2 completion note and record
+199c79925 fix(hpo): reject non-file entries in the preserved attempt directory
+c5e29d71e fix(hpo): require a full checkout and exercise the full pre-lease path for attempt 2
+status:
+
+## hashes at the deliverable tip
+1c212a3a3311bf87d0289256e18f2ecc479432d58e8f125cb2de21f8aa66a101  docs/r1/authorizations/HPO_REF_STAGE_COMPLETION_ATTEMPT2_DRAFT_20261210.md
+5711c268a3363fceea2d7d4db9669eebdba48036cb495df6b994fb93d5e22973  r1/c3/d3/hpo_stage.py
+25345550fc8dad0e681813114f5f0fd979a7ff95e1b402d40040b6143aa6e0fd  r1/tests/test_d3_hpo_completion.py
+code_diff_199c_to_tip:
+
+## focused tests
+.....................                                                    [100%]
+21 passed in 9.32s
+
+## captured full-suite comparison
+HPO-REF completion attempt-2 preparation — full-suite comparison
+=================================================================
+
+Base:  403bbe03f4e19354767ff46a499656e4ae5bc1d3 (reviewed remedy-B tip)
+Tip:   199c79925e7649a80314b7f086f10fd33017ea2b (attempt-2 code tip; later commits docs only)
+Harness: 9bb416805175149eb87b71f28d77530572aa4bce (clean archive)
+Host:  Mac (same machine for both runs)
+
+Command (both trees):
+  AR_HARNESS_ROOT=/tmp/pb-harness-9bb-clean PYTHONDONTWRITEBYTECODE=1 \
+    python -B -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors \
+    --basetemp=<separate> r1/tests
+
+Base summary: 239 failed, 5022 passed, 184 skipped, 2 warnings, 27 errors in 722.42s
+Tip summary:  239 failed, 5031 passed, 184 skipped, 2 warnings, 27 errors in 694.52s
+
+Failure/error identity:
+  base IDs: 266
+  tip IDs:  266
+  new at tip: 0
+  gone at tip: 0
+  (identical sets; see suite-failures-base.txt and suite-failures-tip.txt)
+
+Delta: +9 passed, exactly the nine new tests in r1/tests/test_d3_hpo_completion.py.
+The remaining 239 failures / 27 errors are the same environment-limited tests on both trees;
+this comparison decides only "zero new failure IDs", not an absolute pass count.
+
+Note: the base is the reviewed remedy-B tip, not current main. Current main adds the A4 and C1
+production files, which the completion checkout must not carry (the note's code whitelist allows
+only r1/c3/audit.py and r1/c3/d3/hpo_stage.py to differ from the sealed stage commit). The
+coordinator's merge-to-main suite is separate.
+
+## independent review
+d0567ee4e430d048b5e29a9ba5fdd8cdd6ca6a8f
+d0567ee4e430d048b5e29a9ba5fdd8cdd6ca6a8f review(hpo): independent tier-E review of completion attempt 2
+review verdict:
+
+## Verdict
+
+**ACCEPTED WITH MINORS.**
+
+## remote sealed scene (read-only, deepthought)
+2e1305fd08537e6dc2649a1514e30163465ad4512456d3d0b735d718972cf6bf  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/COMPLETION-STOP.json
+f5c158bb0cdb671c0e553b6c922d88a8fe3c83f632dccde8aadec18460bc5edc  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/SHA256SUMS.completion
+preserved=NO
+completion.json=absent
+outcome_table.json=absent
+stage.json=absent
+29937 /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/SHA256SUMS
+rc=0
+29937
+old_completion=absent
+1057912 bash -c set -e stage=/work/dwong/hpo_ref_stage_20261210/stage-20261210g sha256sum "$stage/run/COMPLETION-STOP.json" "$stage/run/SHA256SUMS.completion" test -e "$stage/completion-attempt-20261210a" && echo preserved=YES || echo preserved=NO for f in completion.json outcome_table.json stage.json; do test -e "$stage/run/$f" && echo "$f=PRESENT" || echo "$f=absent"; done wc -l "$stage/run/SHA256SUMS" (cd "$stage/run" && sha256sum -c SHA256SUMS >/tmp/hpo196check.$$ 2>&1; echo rc=$?; grep -c OK /tmp/hpo196check.$$; rm -f /tmp/hpo196check.$$) tmux has-session -t =hpo-ref-completion-20261210a 2>/dev/null && echo old_completion=PRESENT || echo old_completion=absent pgrep -u dwong -af "hpo_stage|hpo_audit_exec" || true
