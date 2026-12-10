@@ -59,10 +59,12 @@ supersession is not a prerequisite for this values-free preflight or for A4 pred
 
 1. Build the immutable bundle with `a4_run build-inputs` on the bound released train/dev inputs. The command must refuse
    an absent, unsigned or mismatched amendment before opening any feature table or train/dev label block.
-2. Lease one RTX 6000 Ada and run `admit` before the pinned server loads. The values-free measurement receipt binds the
-   model/server/template digests and measured peak; the signed authorization binds that receipt's path/SHA-256. Save the
-   admission receipt, pin it in the lease, start the pinned server, then run the metadata-only post-load preflight. Submit
-   values-free evidence showing the signed admission floor, measured peak, template digest, verbatim `/props` with
+2. Lease one RTX 6000 Ada and start the pinned server. Run `a4_run measure` while it loads and through three fixed
+   synthetic prompts at the signed cap; save the emitted `r1_c3_a4_preflight_measurement/v1` receipt and bind its
+   path/SHA-256 plus admission floor in the signed authorization. Stop the measurement server. Run `admit` before the
+   pinned prediction server loads; it must refuse before any attempt directory is created. Save the admission receipt,
+   pin it in the lease, start the pinned server, then run the metadata-only post-load preflight. Submit values-free
+   evidence showing the signed admission floor, measured peak, template digest, verbatim `/props` with
    `n_ctx`/`total_slots`, and co-tenant count/memory at admission and pre-seal. Run `admit` again before the replay server loads.
 3. Run `predict`, fresh-process/fresh-server `replay`, then `score` under the exact signed authorization. Preserve the
    write-once STOP/attempt directories, call journals, raw-reply pins, PRE-SELECT, calibration, predictions and

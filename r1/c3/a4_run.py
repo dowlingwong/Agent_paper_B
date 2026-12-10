@@ -75,6 +75,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -94,6 +95,11 @@ from r1.c3.arms import is_noop
 N_PREDICTIONS = 6658
 FALLBACK_LIMIT_PERCENT = 1
 REPLAY_TOLERANCE = 1e-4
+MEASUREMENT_PROMPTS = (
+    'Return only JSON with numeric p_no_effect, numeric p_positive and size "tiny" for a synthetic no-change edit.',
+    'Return only JSON with numeric p_no_effect, numeric p_positive and size "small" for a synthetic one-line edit.',
+    'Return only JSON with numeric p_no_effect, numeric p_positive and size "large" for a synthetic two-line edit.',
+)
 PREFLIGHT_SCHEMA = C.PREFLIGHT_SCHEMA
 PRESEAL_SCHEMA = C.PRESEAL_SCHEMA
 PREDICTION_RECEIPT_SCHEMA = F.PREDICTION_RECEIPT_SCHEMA
@@ -540,6 +546,145 @@ def _load_admission(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], pre
                                     measurement_pin=_measurement_pin(lease, "preflight_measurement"))
     except C.ContractError as exc:
         raise ProtocolStop(str(exc)) from exc
+
+
+class _RSSSampler:
+    """Sample one server PID's RSS until the caller closes the measurement."""
+
+    def __init__(self, run, pid: int):
+        self.run, self.pid = run, pid
+        self.peak_kib = 0
+        self.error = None
+        self.stop_event = threading.Event()
+        self.thread = threading.Thread(target=self._sample, daemon=True)
+
+    def _sample_once(self) -> None:
+        text = _run_checked(self.run, ["ps", "-o", "rss=", "-p", str(self.pid)], "server RSS query")
+        try:
+            rss_kib = int(text.strip())
+        except ValueError as exc:
+            raise InfrastructureStop("server RSS query did not return one integer") from exc
+        if rss_kib <= 0:
+            raise InfrastructureStop("server RSS query returned no resident memory")
+        self.peak_kib = max(self.peak_kib, rss_kib)
+
+    def _sample(self) -> None:
+        try:
+            while not self.stop_event.is_set():
+                self._sample_once()
+                self.stop_event.wait(0.05)
+        except Exception as exc:  # propagated in the caller thread
+            self.error = exc
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def raise_if_failed(self) -> None:
+        if self.error is not None:
+            raise self.error
+
+    def finish(self) -> float:
+        self.stop_event.set()
+        self.thread.join()
+        self.raise_if_failed()
+        return self.peak_kib / 1024.0
+
+    def abort(self) -> None:
+        self.stop_event.set()
+        self.thread.join()
+
+
+def _measurement_identity(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: str,
+                          server_pid: int, transport, run, environ: Mapping[str, str] | None) -> dict:
+    uuid = _lease_uuid(lease)
+    env = dict(os.environ if environ is None else environ)
+    if env.get("CUDA_VISIBLE_DEVICES") != uuid:
+        raise ProtocolStop("CUDA_VISIBLE_DEVICES differs from the leased UUID")
+    _, endpoint_port = _endpoint_parts(endpoint)
+    if int(C._flag_values(runtime["flags"], "--port")[0]) != endpoint_port:
+        raise ProtocolStop("endpoint port differs from the pinned server argv")
+    server_digest = _run_checked(run, ["sha256sum", f"/proc/{server_pid}/exe"], "server digest").split()[0]
+    model_digest = _run_checked(run, ["sha256sum", runtime["model"]], "model digest").split()[0]
+    template_digest = _run_checked(run, ["sha256sum", runtime["template_path"]], "template digest").split()[0]
+    if server_digest != runtime["server_sha256"] or model_digest != runtime["model_sha256"] or \
+            template_digest != runtime["template_sha256"]:
+        raise ProtocolStop("measurement server/model/template digest differs from the pinned runtime")
+    args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
+    args = [line for line in args_text.replace("\0", "\n").splitlines() if line]
+    if not args or Path(args[0]).name != "llama-server" or args[1:] != runtime["flags"]:
+        raise ProtocolStop("measurement full server argv differs from the pinned runtime")
+    props = transport.get_json("/props")
+    models = transport.get_json("/v1/models")
+    if not isinstance(props, Mapping) or not isinstance(models, Mapping):
+        raise InfrastructureStop("llama-server metadata is malformed")
+    model_path = props.get("model_path") or props.get("model")
+    if not isinstance(model_path, str) or Path(model_path).name != Path(runtime["model"]).name:
+        raise InfrastructureStop("endpoint model differs from the pinned runtime model")
+    model_sha = props.get("model_sha256")
+    if model_sha is None:
+        model_sha = _run_checked(run, ["sha256sum", model_path], "endpoint model digest").split()[0]
+    if model_sha != runtime["model_sha256"]:
+        raise InfrastructureStop("endpoint/model digest differs from the pinned runtime")
+    model_data = models.get("data")
+    if not isinstance(model_data, list) or any(not isinstance(item, Mapping) for item in model_data):
+        raise InfrastructureStop("llama-server /v1/models data is malformed")
+    model_ids = [item.get("id") for item in model_data]
+    if model_ids and runtime["model"] not in model_ids and Path(runtime["model"]).name not in model_ids:
+        raise InfrastructureStop("endpoint model id differs from the pinned runtime")
+    generation = props.get("default_generation_settings")
+    if not isinstance(generation, Mapping) or generation.get("n_ctx") != 32768 or props.get("total_slots") != 1:
+        raise InfrastructureStop("/props n_ctx/total_slots differ from the pinned server route")
+    apps = _csv_rows(_run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+                                        "--format=csv,noheader,nounits"], "GPU compute-app query"), "GPU compute apps")
+    if sum(len(row) >= 2 and row[0] == uuid and row[1] == str(server_pid) for row in apps) != 1:
+        raise InfrastructureStop("measurement server PID is not isolated on the leased UUID")
+    if _listener_pid(run, endpoint, server_pid) != server_pid:
+        raise InfrastructureStop("measurement listener PID differs from the server PID")
+    return {"model_sha256": model_digest, "server_sha256": server_digest,
+            "template_sha256": template_digest}
+
+
+def measure(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: str, server_pid: int,
+            transport=None, command_runner: Callable[[Sequence[str]], Any] | None = None,
+            environ: Mapping[str, str] | None = None,
+            now: Callable[[], str] = _utc_now) -> dict:
+    """Measure peak server RSS over model load and fixed synthetic capped prompts."""
+    runtime = _validate_runtime(runtime)
+    if not isinstance(server_pid, int) or isinstance(server_pid, bool) or server_pid <= 0:
+        raise ProtocolStop("server PID must be a positive integer")
+    run = command_runner or _default_command
+    transport = transport or HttpTransport(endpoint)
+    sampler = _RSSSampler(run, server_pid)
+    sampler.start()
+    try:
+        while True:
+            sampler.raise_if_failed()
+            try:
+                health = transport.get_json("/health")
+            except InfrastructureStop:
+                continue
+            if isinstance(health, Mapping) and health.get("status") == "ok":
+                break
+        identity = _measurement_identity(runtime=runtime, lease=lease, endpoint=endpoint,
+                                         server_pid=server_pid, transport=transport, run=run,
+                                         environ=environ)
+        for prompt in MEASUREMENT_PROMPTS:
+            transport.complete(prompt, runtime["request"], runtime["model"])
+        peak = sampler.finish()
+    except Exception:
+        sampler.abort()
+        raise
+    floor = C._measured_floor(peak)
+    receipt = {"schema": C.PREFLIGHT_MEASUREMENT_SCHEMA, "pass": True,
+               "gpu_uuid": _lease_uuid(lease), "peak_mib": peak, "admission_min_free_mib": floor,
+               **identity, "checked_utc": now()}
+    C.validate_measurement(receipt, gpu_uuid=receipt["gpu_uuid"],
+                           runtime={**runtime, "admission_min_free_mib": max(runtime["admission_min_free_mib"], floor)},
+                           preflight_peak_mib=peak)
+    return receipt
+
+
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
 def _is_nonnegative_int(value) -> bool:
@@ -1864,6 +2009,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--code-review-commit", required=True)
     b.add_argument("--roster-sha256", required=True)
 
+    m = sub.add_parser("measure", help="measure peak server RSS over load and fixed synthetic capped prompts")
+    m.add_argument("--runtime", required=True)
+    m.add_argument("--lease", required=True)
+    m.add_argument("--endpoint", required=True)
+    m.add_argument("--server-pid", required=True, type=int)
+
     a = sub.add_parser("admit", help="pre-load Ada admission; print the receipt before starting llama-server")
     a.add_argument("--runtime", required=True)
     a.add_argument("--lease", required=True)
@@ -1912,6 +2063,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                                   sweep1_path=args.sweep1_repeat_keys, receipt_paths=receipt_paths,
                                   release_root=args.release_root, expected_roster_sha256=args.roster_sha256,
                                   release_guard=lambda: F.test_release_rows(Path(args.repo_root)))
+            print(json.dumps(result, indent=1, sort_keys=True))
+            return 0
+        if args.cmd == "measure":
+            result = measure(runtime=_read_runtime(args.runtime), lease=_read_lease(args.lease),
+                             endpoint=args.endpoint, server_pid=args.server_pid)
             print(json.dumps(result, indent=1, sort_keys=True))
             return 0
         if args.cmd == "admit":

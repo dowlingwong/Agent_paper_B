@@ -286,11 +286,14 @@ class FakeTransport:
 
 
 class FakeCommands:
-    def __init__(self, world, pid=1234, wrong_card=False, free_mib=49140, co_tenants=""):
+    def __init__(self, world, pid=1234, wrong_card=False, free_mib=49140, co_tenants="", rss_kib=20000 * 1024):
         self.world, self.pid, self.wrong_card = world, pid, wrong_card
         self.free_mib, self.co_tenants = free_mib, co_tenants
+        self.rss_kib = rss_kib
 
     def __call__(self, args):
+        if args[0] == "ps":
+            return SimpleNamespace(returncode=0, stdout=f"{self.rss_kib}\n")
         if args[:2] == ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free"]:
             return SimpleNamespace(returncode=0, stdout=f"{UUID},NVIDIA RTX 6000 Ada,550.0,{self.free_mib}\n")
         if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
@@ -458,6 +461,47 @@ def test_malformed_test_release_guard_refuses_before_labels(world):
                        label_loader=lambda *args: called.append(args), amendment_checker=amendment_ok,
                        release_guard=lambda: {"T0": ["malformed"], "T1": []})
     assert called == []
+
+
+class MeasurementTransport(FakeTransport):
+    def __init__(self, world):
+        super().__init__(world)
+        self.health_calls = 0
+
+    def get_json(self, path):
+        if path == "/health":
+            self.health_calls += 1
+            if self.health_calls == 1:
+                raise A.InfrastructureStop("server still loading")
+        return super().get_json(path)
+
+    def complete(self, prompt, request, model):
+        self.calls.append((prompt, dict(request), model))
+        return A.ModelReply('{"p_no_effect":0.2,"p_positive":0.7,"size":"tiny"}', "stop", 11, 7, "")
+
+
+def test_measure_tracks_load_and_fixed_capped_prompts(world):
+    transport = MeasurementTransport(world)
+    receipt = A.measure(runtime=world["runtime"], lease={"gpu_uuid": UUID}, endpoint=ENDPOINT,
+                        server_pid=1234, transport=transport,
+                        command_runner=FakeCommands(world, rss_kib=21000 * 1024),
+                        environ={"CUDA_VISIBLE_DEVICES": UUID}, now=lambda: NOW)
+    assert receipt["schema"] == F.C.PREFLIGHT_MEASUREMENT_SCHEMA and receipt["pass"] is True
+    assert receipt["gpu_uuid"] == UUID and receipt["peak_mib"] == 21000.0
+    assert receipt["admission_min_free_mib"] == F.C._measured_floor(21000.0)
+    assert receipt["model_sha256"] == world["runtime"]["model_sha256"]
+    assert receipt["server_sha256"] == world["runtime"]["server_sha256"]
+    assert receipt["template_sha256"] == world["runtime"]["template_sha256"]
+    assert len(transport.calls) == len(A.MEASUREMENT_PROMPTS)
+    assert [prompt for prompt, _, _ in transport.calls] == list(A.MEASUREMENT_PROMPTS)
+    assert all(request == world["runtime"]["request"] and model == world["runtime"]["model"]
+               for _, request, model in transport.calls)
+    assert transport.health_calls == 2
+    with pytest.raises(A.InfrastructureStop, match="not isolated"):
+        A.measure(runtime=world["runtime"], lease={"gpu_uuid": UUID}, endpoint=ENDPOINT,
+                  server_pid=1234, transport=MeasurementTransport(world),
+                  command_runner=FakeCommands(world, wrong_card=True),
+                  environ={"CUDA_VISIBLE_DEVICES": UUID}, now=lambda: NOW)
 
 
 def test_preflight_checks_lease_pid_and_settings_without_model_call(world):
