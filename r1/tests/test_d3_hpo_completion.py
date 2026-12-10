@@ -228,6 +228,16 @@ def test_check_completion_refuses_an_extra_file_in_the_preserved_attempt(tmp_pat
         hpo_stage.check_completion(stage, preserved_attempt=preserved)
 
 
+def test_check_completion_refuses_a_directory_in_the_preserved_attempt(tmp_path, monkeypatch):
+    stage = _synthetic_stage(tmp_path)
+    preserved, stop_sha, manifest_sha = _preserve_attempt1(stage)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_STOP_SHA256", stop_sha)
+    monkeypatch.setattr(hpo_stage, "COMPLETION_ATTEMPT1_MANIFEST_SHA256", manifest_sha)
+    (preserved / "subdir").mkdir()
+    with pytest.raises(hpo_stage.StageStop, match="only the two receipt files"):
+        hpo_stage.check_completion(stage, preserved_attempt=preserved)
+
+
 def test_check_completion_refuses_a_changed_preserved_attempt_receipt(tmp_path, monkeypatch):
     stage = _synthetic_stage(tmp_path)
     preserved, stop_sha, manifest_sha = _preserve_attempt1(stage)

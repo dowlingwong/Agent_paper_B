@@ -1178,7 +1178,9 @@ def _preserved_attempt_files(path: Path | str) -> dict[str, str]:
     items = list(path.rglob("*"))
     _require(not any(item.is_symlink() for item in items),
              "the preserved attempt directory contains a symlink")
-    files = sorted(item.relative_to(path).as_posix() for item in items if item.is_file())
+    _require(all(item.is_file() for item in items),
+             "the preserved attempt directory must hold only the two receipt files")
+    files = sorted(item.relative_to(path).as_posix() for item in items)
     expected = sorted([COMPLETION_STOP_NAME, COMPLETION_MANIFEST_NAME])
     _require(files == expected,
              f"the preserved attempt directory must hold exactly {expected}, found {files}")
