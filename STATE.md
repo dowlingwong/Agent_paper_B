@@ -980,3 +980,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **06:00:** HPO-REF coordinator review NOT ACCEPTED @ b5bf3582 (2a8a773d): B1 worker stack differs from D.3 (sklearn 1.5.1/NumPy 1.26 vs 1.8.0/2.4.4); M1 engineering smoke (6301–6302) + CPU-hour projection; M2 CPU lease/co-tenancy; M3 analysis section; m1–m4 → carded to Compute.
 
 **06:00+:** No new deliveries. Compute fixing HPO-REF (47ba3ddd: shared CPU lease root, smoke audit scratch; 20-min round limit hit, retrying). Local on C1/A4 (step-5 137.37 CNY). Writer idle.
+
+**06:30:** Local hit the step-5 170 CNY daily cap at ~04:20 (589 steps) and waits ~19.6 h until the next local day (00:01 CET). P0 A4/C1 stalled on Local until then — asked the author (raise cap / temporary Codex). Compute HPO-REF fixes progressing (76b123cb: smoke-c PASS, new preflight, worker-env note; report pending).
