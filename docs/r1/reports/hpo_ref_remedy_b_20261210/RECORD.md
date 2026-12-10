@@ -1,8 +1,10 @@
 # HPO-REF remedy B — audit-completion preparation (compute/20261210-01)
 
-**Status: PREPARED, not run.** ENGINEERING_ONLY. No campaign, audit or label was read or written on
-the production scene. The author decision (A/B/C) is pending; this record is the remedy-B preparation
-the coordinator carded at `origin/coord/coordinator` `2f10f685`.
+**Status: PREPARED, not run.** ENGINEERING_ONLY. No campaign or audit was written; the only
+production-scene access was a read-only check of the sealed manifest, campaign/audit presence and
+hashes (counts and hashes only; no label, metric or evaluation value). The author decision (A/B/C) is
+pending; this record is the remedy-B preparation the coordinator carded at
+`origin/coord/coordinator` `2f10f685`.
 
 ## Task and base
 
@@ -49,7 +51,7 @@ kept; moving it would change a signed pin. The bounded probe retry covers the tr
 ## Tests
 
 - Focused: `python -m pytest -q r1/tests/test_d3_hpo_stage.py r1/tests/test_d3_hpo_runner.py
-  r1/tests/test_d3_hpo_ref.py r1/tests/test_d3_hpo_completion.py` — **58 passed, 2 skipped**.
+  r1/tests/test_d3_hpo_ref.py r1/tests/test_d3_hpo_completion.py` — **63 passed, 2 skipped**.
 - Full `r1/tests` base versus branch: see `captures/suite-comparison.txt` (to be completed after the
   branch freeze). The comparison must show zero new failure IDs.
 - Real read-only scene check: `captures/check-completion-20261210.json`.
@@ -58,9 +60,10 @@ kept; moving it would change a signed pin. The bounded probe retry covers the tr
 ## Note draft
 
 `docs/r1/authorizations/HPO_REF_STAGE_COMPLETION_DRAFT_20261210.md`, sha256
-`47c43a2bba759c0847d3eeb2c12ca1ea47427ff9699e892427524ced9eb2f5d4`. It is a draft: `approved:
-false`, `signed_by: <pending>`, and two `<pending>` fields (`paper_commit`, `launcher_sha256`) that
-the coordinator/author fill from the signing checklist at the exact review/merge commit. The sealed
+`4cb5287b7f5de9c42fc56386a86995162ff0f7389bb803a799a68fc5ffdd57ca`. It is a draft: `approved:
+false`, `signed_by: <pending>`, and one `<pending>` field (`paper_commit`) that the
+coordinator/author fills from the signing checklist at the exact review/merge commit; the
+`launcher_sha256` is concrete (`0739ecd1…`) and is re-hashed after any review edit. The sealed
 plan, preflight, manifest and STOP hashes are concrete and must not change.
 
 ## Decisions made alone

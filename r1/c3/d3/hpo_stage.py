@@ -99,7 +99,7 @@ WORKER_PINS = {"numpy": "2.4.4", "pandas": "3.0.3", "scipy": "1.17.1", "scikit-l
 NOTE_REQUIRED = (
     "stage", "label", "phase", "approved", "signed_by", "predeclaration",
     "predeclaration_sha256", "paper_commit", "harness_commit", "analysis_sha256",
-    "launcher_sha256", "data_cache_root", "data_cache_manifest_sha256",
+    "launcher_sha256", "plan_sha256", "data_cache_root", "data_cache_manifest_sha256",
     "data_cache_tree_sha256", "smac_pins_sha256", "preflight_receipt",
     "preflight_receipt_sha256", "audit_python", "worker_python", "worker_pins_sha256",
     "arms", "nodes", "instances", "W", "proposal_cap", "repetitions", "audit", "host",
@@ -1095,7 +1095,10 @@ def _manifest_entries(manifest: Path) -> dict[str, str]:
         _require(len(parts) == 2 and re.fullmatch(r"[a-f0-9]{64}", parts[0]),
                  f"{manifest}: malformed manifest line {line!r}")
         name, digest = parts[1], parts[0]
-        _require(name and name not in entries, f"{manifest}: duplicate manifest entry {name!r}")
+        name_path = Path(name)
+        _require(name and not name_path.is_absolute() and ".." not in name_path.parts,
+                 f"{manifest}: manifest entry escapes the sealed root: {name!r}")
+        _require(name not in entries, f"{manifest}: duplicate manifest entry {name!r}")
         entries[name] = digest
     return entries
 
@@ -1185,6 +1188,8 @@ def _completion_scene(stage_dir: Path | str, plan: Mapping[str, Any], *,
         record = by_id[cid]
         campaign_path = Path(record["path"])
         _require(campaign_path.is_dir(), f"{cid}: the sealed campaign directory is missing")
+        _require(campaign_path.resolve().is_relative_to((run / "campaigns").resolve()),
+                 f"{cid}: the sealed campaign path is outside the stage: {campaign_path}")
         _require((campaign_path / "charged_runs.json").is_file(),
                  f"{cid}: the sealed campaign has no charged_runs.json")
         audit_dir = audits_root / cid
@@ -1222,7 +1227,9 @@ def _completion_scene(stage_dir: Path | str, plan: Mapping[str, Any], *,
 
 def check_completion(stage_dir: Path | str) -> dict[str, Any]:
     """Read-only check of a sealed stage's completion set; writes nothing."""
-    stage_dir = Path(stage_dir)
+    stage_dir = Path(stage_dir).expanduser().resolve()
+    _require((stage_dir / "plan.json").is_file(), f"the sealed stage lacks plan.json: {stage_dir}")
+    _require((stage_dir / "preflight.json").is_file(), f"the sealed stage lacks preflight.json: {stage_dir}")
     plan = json.loads((stage_dir / "plan.json").read_text(encoding="utf-8"))
     preflight = json.loads((stage_dir / "preflight.json").read_text(encoding="utf-8"))
     _require(preflight.get("verdict") == "PASS", "the sealed preflight did not PASS")
@@ -1271,8 +1278,14 @@ def _verify_completion_note(plan: Mapping[str, Any], preflight: Mapping[str, Any
              f"the note's completion node is not {COMPLETION_NODE}")
     _require(fields["analysis_sha256"] == plan["analysis_sha256"],
              "the note's analysis_sha256 differs from the sealed plan")
+    _require(plan["analysis_sha256"] == ANALYSIS_SHA256,
+             "the sealed plan's analysis is not the frozen revision-7 section 9 script")
     _require(fields["predeclaration_sha256"] == plan["predeclaration_sha256"],
              "the note's predeclaration_sha256 differs from the sealed plan")
+    _require(plan["predeclaration_sha256"] == PREDECL_SHA256,
+             "the sealed plan's pre-declaration is not frozen revision 7")
+    _require(plan["harness_commit"] == hpo.HARNESS_PIN,
+             "the sealed plan's harness is not the reviewed pin")
     _require(fields["data_cache_tree_sha256"] == plan["data_cache"]["tree_sha256"],
              "the note's data_cache_tree_sha256 differs from the sealed plan")
     _require(fields["data_cache_manifest_sha256"] == plan["data_cache"]["manifest_sha256"],
@@ -1328,8 +1341,10 @@ def complete_audits(stage_dir: Path | str, *, jobs: int = 1,
                     note_path: Path | str | None = None,
                     audit_runner: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
     """Complete exactly the missing tabular_mlp audits of a sealed HPO-REF stage (remedy B)."""
-    stage_dir = Path(stage_dir)
+    stage_dir = Path(stage_dir).expanduser().resolve()
     _require(1 <= jobs <= MAX_WORKERS, f"jobs must be 1..{MAX_WORKERS}")
+    _require((stage_dir / "plan.json").is_file(), f"the sealed stage lacks plan.json: {stage_dir}")
+    _require((stage_dir / "preflight.json").is_file(), f"the sealed stage lacks preflight.json: {stage_dir}")
     plan = json.loads((stage_dir / "plan.json").read_text(encoding="utf-8"))
     preflight = json.loads((stage_dir / "preflight.json").read_text(encoding="utf-8"))
     _require(plan.get("stage") == STAGE and plan.get("schema") == PLAN_SCHEMA,
@@ -1352,10 +1367,11 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
                             expected_scene: Mapping[str, Any]) -> dict[str, Any]:
     run = stage_dir / "run"
     scene = _completion_scene(stage_dir, plan)
-    _require(scene["sealed_manifest_sha256"] == expected_scene["sealed_manifest_sha256"],
-             "the sealed manifest changed between the check and the lease")
-    _require(scene["missing_campaign_ids"] == expected_scene["missing_campaign_ids"],
-             "the missing audit set changed between the check and the lease")
+    for key in ("sealed_plan_sha256", "sealed_preflight_sha256", "sealed_stop_sha256",
+                "campaigns_json_sha256", "sealed_manifest_sha256", "completed_audits",
+                "missing_audits", "empty_audit_dirs", "missing_campaign_ids"):
+        _require(scene[key] == expected_scene[key],
+                 f"the sealed scene changed between the check and the lease: {key}")
     for name in (COMPLETION_CACHE_NAME, COMPLETION_SCRATCH_NAME, COMPLETION_COTENANCY_NAME):
         _require(not (run / name).exists(), f"a previous completion already wrote {name}")
     missing = list(scene["missing_campaign_ids"])
@@ -1364,25 +1380,25 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
     records = {str(r["campaign_id"]): r for r in
                json.loads((run / "campaigns.json").read_text(encoding="utf-8"))}
     _require(set(missing) <= set(by_id), "a missing audit is outside the plan grid")
-    sigma = _sigma_table()
     preserved: dict[str, str] = {}
-    for cid in missing:
-        audit_dir = run / "audits" / cid
-        if audit_dir.is_dir():
-            _require(not _audit_dir_files(audit_dir),
-                     f"{cid}: the empty audit directory holds files before completion")
-            target = run / PRESERVED_EMPTY_AUDIT_DIR / f"{cid}-empty-probe"
-            _require(not target.exists(), f"{cid}: the preservation target already exists: {target}")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(audit_dir), str(target))
-            preserved[cid] = target.relative_to(run).as_posix()
-    cache = run / COMPLETION_CACHE_NAME
-    scratch_root = run / COMPLETION_SCRATCH_NAME
-    cotenancy = run / COMPLETION_COTENANCY_NAME
-    cotenancy.write_text("", encoding="utf-8")
-    started = utc_now()
     new_receipts: list[dict[str, Any]] = []
+    started = utc_now()
     try:
+        sigma = _sigma_table()
+        for cid in missing:
+            audit_dir = run / "audits" / cid
+            if audit_dir.is_dir():
+                _require(not _audit_dir_files(audit_dir),
+                         f"{cid}: the empty audit directory holds files before completion")
+                target = run / PRESERVED_EMPTY_AUDIT_DIR / f"{cid}-empty-probe"
+                _require(not target.exists(), f"{cid}: the preservation target already exists: {target}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(audit_dir), str(target))
+                preserved[cid] = target.relative_to(run).as_posix()
+        cache = run / COMPLETION_CACHE_NAME
+        scratch_root = run / COMPLETION_SCRATCH_NAME
+        cotenancy = run / COMPLETION_COTENANCY_NAME
+        cotenancy.write_text("", encoding="utf-8")
         for cid in missing:
             campaign = by_id[cid]
             campaign_dir = Path(records[cid]["path"])
@@ -1415,7 +1431,10 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
         rows = [_read_outcome_row(run, str(c["campaign_id"])) for c in grid]
         table = hpo.build_table(rows, predeclaration_sha256=plan["predeclaration_sha256"],
                                 sigma_node=sigma, repetitions=plan["repetitions"])
-        # The original manifest ignores the new files but must still verify byte-for-byte.
+        # The original manifest file itself must be unchanged, and every entry it lists must still
+        # verify byte-for-byte; the new completion files are additional only.
+        _require(sha256_file(run / "SHA256SUMS") == scene["sealed_manifest_sha256"],
+                 "the sealed SHA256SUMS file changed during the completion")
         recheck = _verify_manifest(run, run / "SHA256SUMS", allow_extra=True)
         write_json(run / "outcome_table.json", table)
         totals = {"worker_runs": 0, "worker_successes": 0, "worker_failures": 0, "worker_seconds": 0.0}
@@ -1438,7 +1457,7 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "sealed_stop_sha256": scene["sealed_stop_sha256"],
             "manifest_reverified_after": (not recheck["missing"] and not recheck["changed"]),
             "campaigns": len(records), "existing_audits": scene["completed_audits"],
-            "completed_audits": len(new_receipts),
+            "completed_audits": len(new_receipts), "audit_parallelism": 1,
             "completed_campaign_ids": missing,
             "preserved_empty_audit_dirs": preserved,
             "completion_cache": COMPLETION_CACHE_NAME,
@@ -1463,7 +1482,7 @@ def _complete_audits_locked(stage_dir: Path, plan: Mapping[str, Any], preflight:
             "sealed_stop_sha256": scene["sealed_stop_sha256"],
             "campaigns": len(records), "audits": len(rows),
             "existing_audits": scene["completed_audits"],
-            "completed_audits": len(new_receipts),
+            "completed_audits": len(new_receipts), "audit_parallelism": 1,
             **totals,
             "pooled_failure_rate": (totals["worker_failures"] / totals["worker_runs"]
                                     if totals["worker_runs"] else 0.0),

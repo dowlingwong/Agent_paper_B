@@ -23,7 +23,7 @@ predeclaration_sha256: 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86ae
 paper_commit: <pending: the exact clean remedy-B code commit used for the completion checkout>
 harness_commit: 9bb416805175149eb87b71f28d77530572aa4bce
 analysis_sha256: e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb
-launcher_sha256: 4e52450b900a76a827e6d2998321be1ec6b77152b35bb543affbae89e394ab08
+launcher_sha256: 0739ecd1d3aa4269dcf96e7bcf0f15b4d7b32b7547bbbd44994390abf59e68ce
 data_cache_root: /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z
 data_cache_manifest_sha256: 1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21
 data_cache_tree_sha256: 3843b53cddca6c32f00f5a1eeb96f34a78ca2871720900f4e6b8c0f724130d07
@@ -104,8 +104,9 @@ interpreter and the same sealed campaign paths.
   would change a signed pin and is not proposed.
 - The remedy-B branch carries focused tests for the bounded retry, the no-retry identity mismatch,
   the preserved cause, the 216/36 scene check, the refusal of a changed completed audit, and a
-  synthetic 36-audit completion that preserves the original manifest. The full `r1/tests` suite is
-  compared base versus branch with zero new failure IDs.
+  synthetic 36-audit completion that preserves the original manifest. The full `r1/tests` suite
+  comparison (base versus branch, zero new failure IDs) is recorded in the remedy-B record before
+  the note is signed.
 
 ## Signing checklist (fill before publication)
 
@@ -113,7 +114,7 @@ interpreter and the same sealed campaign paths.
    `paper_commit` **equal to the checkout HEAD**, with `r1/` clean including untracked files.
 2. Fill `paper_commit:` with that exact commit.
 3. Fill `launcher_sha256:` with `sha256sum r1/c3/d3/hpo_stage.py` at that commit. The draft value
-   `4e52450b…` is the reviewed candidate; re-hash after any review edit.
+   `fb0bcb26…` is the reviewed candidate; re-hash after any review edit.
 4. Do **not** change `plan_sha256`, `preflight_receipt_sha256`, `completion_seal_sha256`,
    `completion_stop_sha256`, the grid or any pin above.
 5. Copy to `docs/r1/authorizations/hpo_ref_20261210c.md`, set `approved: true` and
@@ -134,7 +135,9 @@ AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
 The launcher refuses unless the signed note matches the sealed plan/preflight and the completion
 code/launcher; the sealed manifest verifies; the completed set is exactly 216; the missing set is
 exactly the 36 `tabular_mlp` campaigns; no missing audit directory holds a file; no prior completion
-output exists; and the CPU block is free. It writes no campaign and makes no manager call.
+output exists; and the CPU block is free. It writes no campaign and makes no manager call. The 36
+audits run serially (as the signed stage's audits did); `--jobs 8` records the declared worker/CPU
+envelope, not audit parallelism (`audit_parallelism: 1` in the receipts).
 
 ## Accounting, STOPs and acceptance
 

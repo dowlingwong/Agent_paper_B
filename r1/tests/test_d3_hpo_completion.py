@@ -83,6 +83,21 @@ def test_worker_probe_does_not_retry_an_identity_mismatch(monkeypatch):
     assert calls["n"] == 1
 
 
+def test_worker_probe_does_not_retry_a_nonzero_interpreter(monkeypatch):
+    calls = {"n": 0}
+
+    def fake(*args, **kwargs):
+        calls["n"] += 1
+        raise subprocess.CalledProcessError(7, ["python3", "-c", "pass"])
+
+    monkeypatch.setattr(audit.subprocess, "check_output", fake)
+    with pytest.raises(ValueError, match="CalledProcessError"):
+        audit.worker_runtime(_probe_expected(), "python3 -c pass",
+                             {"PATH": os.environ.get("PATH", "")},
+                             attempts=3, retry_seconds=0)
+    assert calls["n"] == 1
+
+
 def test_worker_probe_failure_preserves_the_cause(monkeypatch):
     calls = {"n": 0}
 
@@ -164,6 +179,32 @@ def test_check_completion_finds_exactly_the_36_tabular_audits(tmp_path):
     assert all("__tabular_mlp__" in cid for cid in checked["scene"]["missing_campaign_ids"])
 
 
+def test_note_requires_plan_sha256(tmp_path):
+    fields = {key: "x" for key in hpo_stage.NOTE_REQUIRED if key != "plan_sha256"}
+    note = tmp_path / "note.md"
+    note.write_text("# draft\n\n```text\n" + "".join(f"{k}: {v}\n" for k, v in fields.items()) + "```\n",
+                    encoding="utf-8")
+    with pytest.raises(hpo_stage.StageStop, match="lacks fields"):
+        hpo_stage.read_note(note)
+
+
+def test_check_completion_refuses_an_extra_sealed_file(tmp_path):
+    stage = _synthetic_stage(tmp_path)
+    (stage / "run" / "unexpected.txt").write_text("x", encoding="utf-8")
+    with pytest.raises(hpo_stage.StageStop, match="unexpected file"):
+        hpo_stage.check_completion(stage)
+
+
+def test_check_completion_refuses_a_missing_completed_audit(tmp_path):
+    stage = _synthetic_stage(tmp_path)
+    run = stage / "run"
+    target = next(path for path in (run / "audits").iterdir()
+                  if path.is_dir() and path.name.endswith("__digits_mlp__s6201__r0"))
+    (target / "outcome_row.json").unlink()
+    with pytest.raises(hpo_stage.StageStop, match="missing"):
+        hpo_stage.check_completion(stage)
+
+
 def test_check_completion_refuses_a_changed_completed_audit(tmp_path):
     stage = _synthetic_stage(tmp_path)
     run = stage / "run"
@@ -180,6 +221,7 @@ def test_complete_audits_writes_36_rows_and_preserves_the_sealed_manifest(tmp_pa
     plan = json.loads((stage / "plan.json").read_text(encoding="utf-8"))
     preflight = json.loads((stage / "preflight.json").read_text(encoding="utf-8"))
     before = json.loads(json.dumps(hpo_stage.check_completion(stage)["scene"]))
+    original_manifest = (run / "SHA256SUMS").read_bytes()
     monkeypatch.setattr(hpo_stage, "_sigma_table", lambda: {node: 0.1 for node in D3.NODES})
     monkeypatch.setattr(hpo_stage.hpo, "build_table",
                         lambda rows, **kwargs: {"schema": "synthetic", "rows": rows})
@@ -202,5 +244,37 @@ def test_complete_audits_writes_36_rows_and_preserves_the_sealed_manifest(tmp_pa
     assert (run / "outcome_table.json").is_file()
     assert (run / "SHA256SUMS.completion").is_file()
     assert (run / hpo_stage.PRESERVED_EMPTY_AUDIT_DIR).is_dir()
-    # The attempt-2 manifest still verifies; new completion files are additional only.
+    # The attempt-2 manifest bytes are unchanged and still verify; new files are additional only.
+    assert (run / "SHA256SUMS").read_bytes() == original_manifest
     hpo_stage._verify_manifest(run, run / "SHA256SUMS", allow_extra=True)
+
+
+def test_complete_audits_refuses_a_manifest_replaced_mid_run(tmp_path, monkeypatch):
+    stage = _synthetic_stage(tmp_path)
+    run = stage / "run"
+    plan = json.loads((stage / "plan.json").read_text(encoding="utf-8"))
+    preflight = json.loads((stage / "preflight.json").read_text(encoding="utf-8"))
+    before = json.loads(json.dumps(hpo_stage.check_completion(stage)["scene"]))
+    monkeypatch.setattr(hpo_stage, "_sigma_table", lambda: {node: 0.1 for node in D3.NODES})
+    monkeypatch.setattr(hpo_stage.hpo, "build_table",
+                        lambda rows, **kwargs: {"schema": "synthetic", "rows": rows})
+    calls = {"n": 0}
+
+    def fake_audit(campaign_dir, out_dir, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            (run / "SHA256SUMS").write_text("", encoding="utf-8")
+        out_dir.mkdir(parents=True)
+        row = {"campaign_id": out_dir.name, "proposals": 80, "worker_runs": D3.W}
+        (out_dir / "outcome_row.json").write_text(json.dumps(row), encoding="utf-8")
+        (out_dir / "g7_audit.json").write_text("{}", encoding="utf-8")
+        (out_dir / "SHA256SUMS").write_text("synthetic\n", encoding="utf-8")
+        Path(kwargs["cache"]).write_text("", encoding="utf-8")
+        return row
+
+    with pytest.raises(hpo_stage.StageStop, match="sealed SHA256SUMS file changed"):
+        hpo_stage._complete_audits_locked(
+            stage, plan, preflight, {}, "b" * 64, jobs=hpo_stage.MAX_WORKERS,
+            audit_runner=fake_audit, expected_scene=before)
+    assert (run / hpo_stage.COMPLETION_STOP_NAME).is_file()
+    assert not (run / "stage.json").exists()

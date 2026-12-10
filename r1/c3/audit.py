@@ -228,6 +228,12 @@ print(json.dumps({'worker_python':sys.executable,'worker_python_realpath':os.pat
         try:
             observed = json.loads(subprocess.check_output(
                 [command, '-B', '-c', code], env=env, text=True, timeout=30))
+        except (subprocess.CalledProcessError, PermissionError) as exc:
+            # The interpreter ran and refused/failed, or the filesystem refused: a pin or
+            # permission problem, not a transient launch.  Do not retry it.
+            last_error = exc
+            failed_attempt = attempt
+            break
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             last_error = exc
             failed_attempt = attempt
@@ -241,7 +247,7 @@ print(json.dumps({'worker_python':sys.executable,'worker_python_realpath':os.pat
         cause = (f'{type(last_error).__name__}: {last_error}' if last_error is not None
                  else 'the probe returned no JSON object')
         detail = (f'STOP: worker python probe failed after {failed_attempt} attempt(s) '
-                  f'in {elapsed:.3f}s: {cause}; '
+                  f'in {elapsed:.3f}s (including retry waits): {cause}; '
                   f'command={command!r}; timeout=30s; retries={attempts - 1}')
         raise ValueError(detail) from last_error
     observed['worker_command_python'] = command
