@@ -239,3 +239,11 @@ sha256 13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b (coordin
 docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md changing only the "Unsigned." header; PLAN row R1-A4-SUPPLEMENTARY-FREEZE.
 Does not authorize the A4 run, the code-pin supersession or any release.
 **Proposed reply (NOT yet given by the author):** "签 R1-A4-SUPPLEMENTARY-FREEZE：按审阅批准 A4 分阶段冻结修正案（草案 docs/r1/proposals/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md，sha256 13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b，writer 28adcf51），发布时只改签署头 + 推 main"
+
+## 10 Dec — HPO-REF STOP remedy (Level 2, author)
+Compute 179 (worker review round 2 ACCEPTED WITH MINORS): all 252 campaigns sealed (5,040/5,040 worker successes, 0 failures, 3.22 worker-CPU-h), then
+the signed launcher crashed before the first audit (it read the wrong noise summary, which lacks `openml_climate`). No audit, no result, no relaunch.
+A fix changes a signed pin (launcher efb2a966…), so a row is needed. Options: A (recommended) — reviewed fix, re-issued note, fresh stage
+directory, full re-run of all 252 campaigns (≈3.2 CPU-h + audits; clean "never resumes" rule kept); B — reviewed fix and audit-only on the
+sealed campaigns (saves ≈3.2 CPU-h but breaks the signed never-resume rule and needs a design change).
+**Proposed reply (NOT yet given by the author):** "HPO-REF 按方案 A：修正 sigma 来源（改读冻结的 D28 noise summary 3d12ce05），审过后重发 note、新目录完整重跑 252 个 campaign；重发 note 经独立审阅通过后由协调者发布并推 main，其余条件同 R1-HPO-REF-STAGE"

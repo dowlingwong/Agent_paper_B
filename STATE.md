@@ -1004,3 +1004,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **13:30:** HPO-REF production LAUNCHED once (compute 178; tmux hpo-ref-prod-20261210a, started 09:15:30Z; 24/252 ended at 09:20Z; cpus-0-23 lock; no STOP). A4 item 10 host check PASS (worker review accepted @ c52e5c60). Writer filled A4 slots (28adcf51) → final recheck routed before the amendment signature. Local step-5 220.76 CNY (750 steps).
 
 **14:00:** A4 amendment recheck ACCEPTED (77b028db @ 28adcf51; sha 13dce2d2 re-hashed) → signature item in AUTHOR.md.
+
+**14:30:** HPO-REF STOP (compute 179): 252/252 campaigns sealed, 5,040/5,040 worker successes, 3.22 worker-CPU-h; launcher KeyError openml_climate in _sigma_table (wrong noise summary) before any audit. No relaunch. Remedy prep carded to Compute (fix + coverage preflight + re-issued note draft + review); author asked for remedy A/B (AUTHOR.md). Local step-5 301.99 CNY.
