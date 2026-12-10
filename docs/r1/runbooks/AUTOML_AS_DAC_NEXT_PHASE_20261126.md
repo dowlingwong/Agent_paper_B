@@ -1,8 +1,8 @@
 # AutoML as DAC — next-phase runbook
 
-**Design draft for review, 26 Nov 2026.** The author selected the fixed-memory, variable-length training task for
-the Paper C development census. Follow [PLAN §10](../PLAN.md#10-open-decisions) and the existing signed notes for
-execution. This draft proposes a work order and defines what each handoff must establish.
+**Work order updated 10 December 2026.** The dated [PLAN decisions](../PLAN.md#10-open-decisions)
+and signed stage notes govern execution. Use §2 for the current priorities and the live queue for
+assignments and blockers.
 
 **Start here.** [Paper B](../../../canon/PAPER_B_PLAN.md), [Paper C](../../../canon/PAPER_C_PLAN.md),
 [compute](../../../canon/COMPUTE.md), and [design agent](../../../canon/agents/design/SOUL.md).
@@ -28,14 +28,19 @@ proposal process and prices the remaining runs and calls. A sequential controlle
 action changes future proposals, incumbent-dependent edits or information. SFT and distillation are ways to
 implement a controller with a specified target.
 
-**Evidence status on 27 Nov.** Both T0 sweeps are audited. Train/dev releases contain 850/422 labels from sweep 2
-and 593/276 from sweep 1, with A3 reviewed on T0. G.4b passed for its pilot nodes. G.5 awaits reviewed assembly
-and the launch note checks. D.3 rev 4 and its verify-seed option are signed, with engineering work still in progress.
-The gate is unread and the campaign result tables are placeholders. Run the frozen A3/A5 arms after arms freeze
-regardless of the gate verdict (R1-D3B-UNCONDITIONAL). Paper C has engineering runs and E-SYN tooling, with real-node
-evidence still to collect.
-Sources are the [current B plan](../../../canon/PAPER_B_PLAN.md), [A3 review](../reviews/ARMS_A3_RUN_REVIEW_20261123.md),
-[Track S stop](../reports/TRACKS_PILOT_FINDINGS_APPENDIX_DRAFT_20261115.md), and the [C plan](../../../canon/PAPER_C_PLAN.md).
+**Evidence status, 10 December.** B's D.3a and D.3b are complete and released (882 and 252
+campaigns, respectively, with no Holm rejections in either family). The preregistered offline gate
+and formal C1 rates are pending. A3 and the full A5 family are frozen. A4's supplementary work
+precedes test release. The T1 train/dev release contains 487/216 labels. The Step5 blinded
+development study is complete under its frozen protocol.
+[D.3a record](../reports/d3a_analysis_20261201/RECORD.md) · [D.3b final table](https://github.com/dowlingwong/Agent_paper_B/blob/83696b7f/docs/r1/reports/d3b_final_20261210/AUTHOR_TABLE.md) · [Step5 score record](https://github.com/dowlingwong/Agent_paper_B/blob/21f7051a/docs/r1/reports/step5_score_20261210/RECORD.md)
+
+Paper C has completed the E-SYN verification study, CPU census, digits E2 relevance check, A/A
+restore and 48 paired fork repetitions. E-INT's feasibility boundary failed its replication check.
+The current digits stage is a reviewed support/precision *design*. Its future Q1 pairs the strongest
+eligible frozen sequential controller with budget-aware one-step control; tuned static is secondary.
+[Core decision](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md) ·
+[Support and precision design](../../../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
 
 ## 2. Work order and ownership
 
@@ -44,6 +49,34 @@ agent supplies the claim, comparator, estimand and acceptance check. The writer 
 Local and Compute implement their assigned units and a fresh reviewer checks each at its required tier.
 Compute operates the live hosts in [COMPUTE.md](../../../canon/COMPUTE.md) and inherits the open cluster
 and experiment cards under R1-AGENT-COMPUTE.
+
+### Current work order (10 December)
+
+Start the three P0 tracks together. Compute can prepare HPO-REF and the D.3c smoke alongside
+them when the work fits around A4/gate and C1. Use authorized development data for design work and
+the signed release for any test or evaluation read.
+
+| Priority | Task and owner | Next step and delivery |
+|---|---|---|
+| P0 | **A4 and the offline gate** · Local, Coordinator, Compute | Review the A4 amendment and authorization drafts and prepare the executable supplementary freeze and test-release checks. Complete the supplementary freeze or record the signed omission path under R1-A4-STAGED-FREEZE before test release. Once all release prerequisites pass, publish the signed test/evaluation release and read the preregistered gate once. Report its verdict or STOP, effects, intervals and coverage. |
+| P0 | **C1 control errors** · Local, Coordinator, Compute | In parallel with A4, prepare and review the formal C1 analysis (post-freeze unit 5), arrange its binding under the existing pre-release procedure, and complete its label-free chain check before test release. Run the bound C1 analysis only after the authorized release. Deliver the declared rates, denominators and intervals with coverage. Track C1 as required submission evidence and raise any unresolved binding before release. [Post-freeze procedure](../authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md) |
+| P0 | **D.3b and E-SYN in the manuscript** · Writer, with Design | Fill the D.3b arm rows and five declared paired contrasts in both draft variants from the released files. Use the declared reading and show LADDER in the main table as descriptive context. Place the two E-SYN panels immediately after the fixed-price theorem, with their original attribution. Verify both builds and record the manuscript commit and remaining result slots. |
+| P1 | **HPO-REF preparation** · Compute, with Local | Prepare the CPU launcher for de-duplicated random search and SMAC3, check the matched T0 spaces, starts, seeds, 20-run cap and independent terminal audit, and deliver an inert preflight and the note for stage review. Production follows the signed stage launcher. Report worker runs and manager usage separately. |
+| P1 | **D.3c engineering smoke** · Compute, with Local/Design | Implement and run the code-diff sidecar smoke within the approved engineering scope after its prerequisites pass. Record proposal handling, arm parity, accounting, audit readiness and resource use. Review whether a simple task-level margin reference fits the T1 design before any production declaration. Production follows its own approved design and signed launch. [Smoke spec](../proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md) |
+| P1 | **Theory diagnostics from existing logs** · Design, with Local | Inventory the five planned offline checks. Prioritize whether executed-result history adds out-of-sample predictive value given proposal history and whether residuals are correlated within incumbent spells. Use the existing data permissions, report coverage and uncertainty, and hand the supported readout to Writer. |
+| Parallel design | **Paper C Q2** · Design, with Local | Prepare the real digits fork design in §6 using released development evidence. Send the proposed population, decision rule, continuation, precision and cost for review. Revisit collection after both B evidence tracks show concrete progress and the Coordinator has checked resource availability. A separately reviewed and signed stage governs any new collection. |
+
+In the live queue, record an actual milestone on each of B's A4/gate and C1 tracks before proposing
+a Paper C collection slot. For example, record an accepted release-path review on the A4/gate track
+and an accepted C1 implementation or chain-check receipt on the C1 track. Keep the remaining
+dependency and owner visible for each. HPO-REF and D.3c remain optional for submission under
+R1-STEP-ORDER. Queue Gemma attempt 3 after those preparation and smoke tasks. Keep the D.3b
+and Step5 analyses closed under their respective protocols.
+
+### Original dependency map (26 November)
+
+The original order below records prerequisites and earlier deliverables. Dispatch current work from
+the 10 December table above.
 
 | Order | Task and owner | Depends on | Done when |
 |---|---|---|---|
@@ -54,18 +87,12 @@ and experiment cards under R1-AGENT-COMPUTE.
 | 2C | **D.3c descriptive transfer**, compute + design | G.5 completion, frozen arms, own pre-declaration and authorization, code-diff sidecar smoke | New disjoint instances of CIFAR-10, Fashion-MNIST and MinAtar Breakout use the approved D.3c arms. Report cost and paired outcomes with descriptive scope. |
 | 3A | **Paper C E-SYN and CPU census**, local worker + design | Consolidate Paper C work and the existing PLAN rows, then apply R1-PAPERC-MEASURE-FIRST | An exact or certified oracle checks each synthetic channel. CPU report measures retention stakes and decision relevance before fixing the real-node design. |
 | 3B | **Paper C fixed-memory census**, design + compute | One approved development task, cap, pin, and a host lease that fits Paper B's schedule | Reproducible baseline, measured headroom and evidence about whether the first edit changes follow-up feasibility or quality. See §5. |
-| 4 | **Paper C core decision and new trajectories**, design + coordinator + author | CPU census and, where available, development results from E-INT | Approve R1-PAPERC-CORE with eligible nodes/actions, frozen comparators, practical margin, supported interventions, audit, budget/power statement and test split. Then collect evidence under the signed runbooks. |
+| 4 | **Paper C core decision and conditional new trajectories**, design + coordinator + author | CPU census and, where available, development results from E-INT | Option 1 selected digits E2 development. The support/precision desk design is complete. Any collection or confirmatory policy comparison requires its own scope, support checks, power calculation and signed note. |
 
-Run the manuscript correction, CPU runner work and resource checks in parallel. The compute agent advances the
-Ada P.4 probe and the D.3 HTCondor preflight in parallel under R1-P4-D3-GPU-PREFLIGHT. The D.3 preflight can
-start while G1/G6 are being implemented. Paper B remains the first call on its signed devices and budget.
-Paper C's CPU work and task specification can proceed while the batch GPU is unavailable. The coordinator
-tracks departures in the existing queue.
-
-Advance by reviewed prerequisites under R1-STEP-ORDER. Complete the G.5 labels for the eligible set, publish the
-train/dev release, freeze the trained and calibrated arms and then read the gate once. Include optional evidence
-when it is complete and reviewed at the submission decision. Venue dates govern submission scheduling.
-Apply the constraints in the signed notes. Record which dependency blocks a step and who owns the next action.
+R1-P4-D3-GPU-PREFLIGHT allowed the original Ada P.4 probe and D.3 HTCondor preflight to proceed in
+parallel with runner preparation. Paper B has first claim on its signed devices and budget.
+R1-STEP-ORDER governs the reviewed prerequisites and inclusion of optional evidence. Record any
+departure, blocked dependency and next owner in the live queue.
 
 ### Qwen4 and Kev priority experiments (6 Dec 2026)
 
@@ -113,24 +140,8 @@ SFT. Record Qwen4 forecasting, Qwen4-to-Kev distillation and the CIFAR-10 propos
 development experiments. Retain the frozen D.3 arms and gate. The [dev scoring report](../reports/qwen4_kev_scoring_20261206/REPORT.md)
 gives the task-mean reference and paired uncertainty.
 
-1. **Writer — main-text forecast table.** Report pooled RPS on the 124 common Sweep 2 dev edits and
-   the 181-edit post-hoc check, with the per-task training-label mean, frozen Kev-4B, Kev-0.8B
-   and Qwen4 where available. Disclose the 57 missing Qwen4 predictions and the overlap in
-   checkpoint-selection starts. Describe Sweep 1 SFT improvement against initialization separately
-   from the comparison with the task mean after changing proposer.
-2. **Local — value of changed decisions, first CPU follow-up.** Run
-   `python -m r1.c3.train.kev_decision_value ROSTER RELEASE_ROOT KEV_DEV OUTPUT` on deepthought.
-   Use the [Exp 1 inputs](../reports/qwen4_kev_scoring_20261206/COMMANDS.md), released
-   Sweep 2 train/dev partition and a fresh output path. Under the fixed run/keep rule compare
-   Kev-4B with the task mean across all 181 dev edits (21 starts). Verify 23 run flips and
-   24 keep flips among the 158 edits both would run. For each edit score
-   `run × (keep × delta_label / sigma_node − 0.1)` with the five released label seeds.
-   Report extra runs, saved runs, measured candidate and retained gains, and the difference in
-   utility (Kev minus baseline). Break out Kev-only run, baseline-only run, and the two directions
-   of keep flips when both run. Include agreements in the overall mean. Report counts and sums
-   by direction and paired start-bootstrap intervals by task, pooled and equal-task. Release
-   aggregates. These are one-step values at the logged states. D.3 measures the return from
-   spending a saved run elsewhere in a new trajectory.
+1. **Forecast table delivered.** The [published manuscript table](https://github.com/dowlingwong/paper_B_manuscript/blob/0e910ea076c68a74ee22a3b95e0a0732f3ee86b6/sections/results.tex#L131-L152) distinguishes Sweep 1 SFT versus initialization from Sweep 2 versus task mean. Use the 124 common edits and the post-hoc 181-edit check with the missing Qwen4 outputs and checkpoint-selection overlap disclosed.
+2. **Decision-value analysis completed.** On 181 Sweep 2 dev edits (21 starts), Kev-4B changed 23 execute decisions and 24 keep decisions among the 158 edits both policies would run. Against task mean the net was 21 fewer runs and −0.0336 priced utility per edit [−0.1035, +0.0084] (pooled 95% paired start-bootstrap interval). The [released analysis](../reports/kev_decision_value_20261207/REPORT.md) includes direction, coverage and sensitivity to the single high-loss Kev-only run. The gate uses A2; D.3 measures the return when the search spends saved runs elsewhere.
 3. **Local + Compute — Gemma diff-interface follow-up.** The
    [development patch](../proposals/cifar10_context_dev_20261207/context_only.patch)
    corrects one missing closing quote on one unchanged context line only when the old patch fails
@@ -164,7 +175,8 @@ Build both drafts there. Put the manuscript branch, commit and build results on 
    A0R−A0 measures the rules layer under default keep, and A2−A0R measures the incremental index policy under
    the same rules layer. Add A3/A5 versus A2 and A5 versus A3 as specified by D.3b. Interpret A5−A3 as the
    difference between the full forecasting arms, which also use different input representations. Keep the
-   replication, commit gate and margin rule comparisons declared for D.3a.
+   replication, commit gate and margin rule comparisons declared for D.3a. Give LADDER a main-table
+   row with measured usage, as descriptive context alongside A5.
 3. **Keep the theory at its proved scope.** Present the one-step rule and exact fixed-price reduction as a short
    pair of results. Explain how reused incumbent scores violate the simple model and why a hard-budget campaign
    is measured directly. Main-text statements follow R1-PROOF-POLICY. Put long proofs and pilot details in the
@@ -182,9 +194,18 @@ Build both drafts there. Put the manuscript branch, commit and build results on 
    test-time compute in harness search. Use those results as motivation. For D.3, use the fresh-seed terminal
    gain for the primary comparison. At each secondary `Y(w)` checkpoint, report the mean over campaigns
    that reached it and the count, by arm and node. Record unreached checkpoints as `missing_w` under
-   [the frozen pre-declaration, §7.5](../authorizations/D3_PREDECLARATION_DRAFT_20261128_R5.md#75-secondary-outcomes-r1-d3-outcomes2-descriptive-no-p-value-no-verdict).
+   [frozen rev 7, §7.5](../authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md#75-secondary-outcomes-r1-d3-outcomes2-descriptive-no-p-value-no-verdict).
    Interpret the curve as progress under the declared caps. Use authorized development records for the
    search-versus-audit comparison in §8.
+
+7. **Put the two E-SYN panels immediately after the theorem in B's main text.** Show exact agreement
+   under fixed-price NF/NI at both prices and all 32 paired cases. Show the hard-cap boundary with
+   early signal (planner 9/16, one-step 3/8) and late signal (both 3/8) as a constructed example.
+   In the audit appendix, cite the stratified recorded-versus-fresh Sweep 1 summary as a descriptive
+   diagnostic with its original Paper C attribution. Cite the published digits E2 forks briefly as
+   feasibility evidence under a fixed continuation. B's C1, gate and D.3 retain their declared
+   populations and outcomes. C reports the full sensitivity sweep, real-fork tests and whole-policy
+   comparisons. [B evidence plan](../../../canon/PAPER_B_PLAN.md#when-one-step-decisions-suffice) · [C census and audit populations](../../../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md)
 
 ## 4. Experiments and resource assignment
 
@@ -214,6 +235,8 @@ Apply R1-HOST-FREE to placement decisions and the published authorization to sig
 queue for host availability and launch dependencies.
 
 ## 5. Fixed-memory, variable-length sequence census
+
+**Disposition.** The development census ran. At 2176 MiB the B-versus-A+B feasibility split failed the two-seed confirmation. The [cap-check record](../reports/paperc_eint_cap_check_20261130/RECORD.md) closes this calibration. The following is the original census design.
 
 Use one small, naturally variable-length training workload. First check whether `autoresearch_fixedtokens` can
 retain meaningful document lengths and a common validation evaluator under a new development-only adapter.
@@ -256,6 +279,16 @@ The design agent delivers one sheet to the coordinator with the claim, comparato
 support, output schema, hardware options, cost, precision and interpretation for each outcome. Keep the existing
 Paper C RL go/no-go. A small or imprecise contrast supports a claim only at the declared margin and for the
 measured policies.
+
+For the **Q2** design handoff, specify the supported E2 population, decision-time features and fixed
+continuation. Freeze the predicted switch and its comparator on development roots before evaluating
+fresh paired forks. Score the terminal difference in the predicted direction, include agreements as
+zero, carry selection weights and root-level uncertainty, and state what result contradicts the prediction.
+Include sampling, audit, power or precision, and resource estimates for stage review. Follow the
+collection priority and authorization in §2. Use fresh paired campaigns for Q1. For **Q3**, retain the
+RL go/no-go and compare the eligible RL and non-RL sequential methods at matched budgets. Report the paired gain and uncertainty alongside
+training interactions, tuning and training device-hours, and incremental deployment cost per campaign.
+Report research-only audit costs separately. [Q2 and Q3 design](../../../canon/PAPER_C_PLAN.md#3-theory-and-the-experimental-test)
 
 ### Stage approval and reporting
 
@@ -325,20 +358,12 @@ cited in §3 give the context for the Paper B diagnostics.
 
 ### Paper C verification value
 
-1. **Design** specifies one E-SYN world with an exact or certified oracle. Pin the initial states, paired
-   seeds, immediate-value forecast, available actions, verification signal and cost, and the timing of
-   observations. Use an oracle for the independent terminal readout and keep oracle-only values out of the
-   controller's observations.
-2. **Design and Local** pre-check the two policies on the fixed-price NF/NI reduction case with matched
-   tie-breaking. In the informative world, let both policies use verification when deciding on the current
-   edit. The sequential policy additionally accounts for how the result changes the value of future
-   actions. Vary cost, delivery delay or signal informativeness separately. Match the ex ante information,
-   worker-run and manager-call caps. Charge each verification to the campaign when requested.
-3. **Local with independent review** reports paired audited terminal gain with uncertainty, outstanding
-   or unused verifications, and the decisions changed at the current edit and at later steps. Check where the
-   terminal difference tracks the predicted change in later decisions. Report the regimes where the
-   policies choose the same actions, or where the comparison is inconclusive. Include findings in the
-   Paper C core decision sheet where relevant.
+**Completed development study.** The [exact readout](../../../paperC/docs/reports/ESYN_VERIFICATION_VALUE_20261129.md)
+reports agreement in the fixed-price NF/NI control and isolates signal cost, timing and informativeness
+in the finite hard-cap world. With a one-run signal of accuracy 3/4, the planner's excess gain over
+budget-aware one-step was +3/16 before decision D, +1/8 before E, and zero after E. Use the existing
+results for the B illustration (§3) and C mechanism comparison (§6). A real-task verification
+intervention needs its own support and stage design.
 
 ### Paper B diagnostics and engineering replay
 
