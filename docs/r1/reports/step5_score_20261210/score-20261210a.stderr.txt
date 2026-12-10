@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2/r1/c3/train/step5_dev_blind.py", line 1614, in <module>
+    main()
+    ~~~~^^
+  File "/ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2/r1/c3/train/step5_dev_blind.py", line 1610, in main
+    args.func(args)
+    ~~~~~~~~~^^^^^^
+  File "/ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2/r1/c3/train/step5_dev_blind.py", line 1512, in score
+    labels, _ = arms_freeze.load_traindev(root, "sweep2", pilot.SWEEP2_RECEIPT)
+                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2/r1/c3/arms_freeze.py", line 199, in load_traindev
+    labels, receipt = release.traindev_labels(release_root, source, receipt_sha256=receipt_sha256)
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2/r1/c3/release.py", line 872, in traindev_labels
+    parts, receipt = open_partition(Path(release_root) / source / "traindev", expect_source=source,
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                    expect_stage="traindev", receipt_sha256=receipt_sha256)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2/r1/c3/release.py", line 827, in open_partition
+    require_d8_confirmation()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/ceph/dwong/qwen4_20261206/code-step5-air-outer-20261209-v2/r1/c3/analysis_guard.py", line 161, in require_d8_confirmation
+    raise RuntimeError('STOP: R1-BX-D8-CONFIRM or gate code absent')
+RuntimeError: STOP: R1-BX-D8-CONFIRM or gate code absent

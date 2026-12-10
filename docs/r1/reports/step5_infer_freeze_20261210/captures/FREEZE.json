@@ -1,0 +1,86 @@
+{
+ "api_requests": 181,
+ "attempts_sha256": "1cf66f4341917054c07053ebd6fef68d6e228e7bfe1a7c16cfd7e995426b19a4",
+ "budget": 30.0,
+ "code": {
+  "arms.py": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+  "kev_decision_value.py": "991df8ddc48ca0375fcab4f16d6cbe15de24315228386a56b503280fdc85a310",
+  "labels.py": "8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792",
+  "metrics.py": "3c361096f4988223b90c9e36743f799f669f286d640b13fdcf3e9bd376d1dfb3",
+  "qwen4_pilot.py": "c8c8779d2495048e0f7434d31566c3130895091f37f1fb7d5a3a268d14384ab7",
+  "rules.py": "308926c98a95b9d11e975b3ff7188d5d226d5f56ff61bd0d19bd2fbaf8f97c90",
+  "step5_dev_blind.py": "040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c",
+  "types.py": "8c235dc60366cfa6b7ba0ce3753673e0944e94a6e83000b6651501a46fb2d473"
+ },
+ "config": {
+  "cached_input_price_per_million": 0.7,
+  "currency": "CNY",
+  "endpoint": "https://co.air-outer.com/v1",
+  "input_price_per_million": 7.0,
+  "max_cost": 30.0,
+  "max_tokens": 1024,
+  "max_transport_attempts": 2,
+  "output_price_per_million": 20.0,
+  "reasoning_effort": "low",
+  "requested_model": "step-5",
+  "temperature": 0.0,
+  "timeout_seconds": 120.0,
+  "top_p": 1.0
+ },
+ "config_sha256": "3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79",
+ "cost": 1.3401840000000007,
+ "cost_is_estimate": false,
+ "created_utc": "2026-12-09T22:55:46Z",
+ "currency": "CNY",
+ "dev_ids_sha256": "105473b7b3fa13b5d8dd6896ed2bc8fa27facc93c535253e90b9b3ab5d351720",
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "dev_tokens": {
+  "cached_input_tokens": 0,
+  "completion_tokens": 18197,
+  "prompt_tokens": 138947,
+  "total_tokens": 157144
+ },
+ "failures": {
+  "invalid_output": 7
+ },
+ "failures_sha256": "fe4b3d4ac34fe4749569ad0bd48bd1e6c1cae0e6034710caf25bb17b539529c0",
+ "label_status": "development",
+ "predictions_sha256": "04b7a5dcca2bb1e119898619cf6092dcf0de560d1619a8dc5186c131fe5d58a4",
+ "prompt_serialization_sha256": "f8958d67224e4523ec232cb43e941e35484a03cb079579c3bda9398dacb21515",
+ "qwen4_124_ids_sha256": "993b17e59bf986211b0baddf8bd5893296c770940ca1befea849f6d708fe6ea1",
+ "requested_model": "step-5",
+ "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+ "row_failure_rate": 0.03867403314917127,
+ "rows": 181,
+ "run_sha256": "3259fb0dabe4fb52a875f3d697dd1e6fe7fdb72f2ddb9ed2be5d051a03cb5a84",
+ "schema": "paperb-step5-dev-blind/1-freeze/1",
+ "served_model": "step-5",
+ "smoke_failed_receipts": 0,
+ "smoke_requests": 1,
+ "smoke_tokens": {
+  "cached_input_tokens": 0,
+  "completion_tokens": 74,
+  "prompt_tokens": 305,
+  "total_tokens": 379
+ },
+ "smoke_transport_retries": 0,
+ "targets_read": false,
+ "tokens": {
+  "completion_tokens": 18271,
+  "prompt_tokens": 139252,
+  "total_tokens": 157523
+ },
+ "total_api_requests": 182,
+ "transport_retries": 0,
+ "usage_complete": true,
+ "valid": 174,
+ "valid_by_task": {
+  "digits_mlp": 15,
+  "openml_breast_w": 16,
+  "openml_climate": 28,
+  "openml_credit_approval": 29,
+  "openml_ionosphere": 23,
+  "openml_sonar": 25,
+  "tabular_mlp": 38
+ }
+}

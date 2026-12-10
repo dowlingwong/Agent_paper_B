@@ -1,0 +1,44 @@
+{
+ "code": {
+  "arms.py": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+  "kev_decision_value.py": "991df8ddc48ca0375fcab4f16d6cbe15de24315228386a56b503280fdc85a310",
+  "labels.py": "8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792",
+  "metrics.py": "3c361096f4988223b90c9e36743f799f669f286d640b13fdcf3e9bd376d1dfb3",
+  "qwen4_pilot.py": "c8c8779d2495048e0f7434d31566c3130895091f37f1fb7d5a3a268d14384ab7",
+  "rules.py": "308926c98a95b9d11e975b3ff7188d5d226d5f56ff61bd0d19bd2fbaf8f97c90",
+  "step5_dev_blind.py": "040a2e231b0399b1e22243b50da9ccd3e6b49bc7ae22fbce0d526136315a1b1c",
+  "types.py": "8c235dc60366cfa6b7ba0ce3753673e0944e94a6e83000b6651501a46fb2d473"
+ },
+ "config": {
+  "cached_input_price_per_million": 0.7,
+  "currency": "CNY",
+  "endpoint": "https://co.air-outer.com/v1",
+  "input_price_per_million": 7.0,
+  "max_cost": 30.0,
+  "max_tokens": 1024,
+  "max_transport_attempts": 2,
+  "output_price_per_million": 20.0,
+  "reasoning_effort": "low",
+  "requested_model": "step-5",
+  "temperature": 0.0,
+  "timeout_seconds": 120.0,
+  "top_p": 1.0
+ },
+ "config_sha256": "3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79",
+ "created_utc": "2026-12-09T22:46:44Z",
+ "dev_inputs_sha256": "6e9f43553195db6a3501eec07e3081779c908d06bad67a271bf8b5e902664580",
+ "prompt_serialization_sha256": "f8958d67224e4523ec232cb43e941e35484a03cb079579c3bda9398dacb21515",
+ "roster_sha256": "dd10715af6c5b79fd81c16ed65a5be7654a89e0669a6c05d2b794db08573eb9b",
+ "schema": "paperb-step5-dev-blind/1-run/1",
+ "smoke_api_requests": 1,
+ "smoke_cost": 0.003615,
+ "smoke_cost_is_estimate": false,
+ "smoke_failed_receipts": 0,
+ "smoke_receipt_sha256": [
+  "8bb40cb0946ef09c02fdd96b82c7f47e19b989d5ebdb73e3d4501c1c544d518f"
+ ],
+ "smoke_receipts": [
+  "/work/dwong/step5_20261209/step5-smoke-1.json"
+ ],
+ "smoke_served_model": "step-5"
+}

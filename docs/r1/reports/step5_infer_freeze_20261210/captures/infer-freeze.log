@@ -1,0 +1,8 @@
+STEP5_INFER_START 2026-12-09T22:46:42Z
+KEY_MODE 600 dwong
+KEY_PRESENT True
+INFER_EXIT=0
+FREEZE_EXIT=0
+5cdb43dc53fe7fe81ef0cc666f335e41e2f9d7ba79a6b73871a4610e8221f395  /work/dwong/step5_20261209/run-infer-20261210a/FREEZE.json
+STEP5_FREEZE_SUMMARY {"cost_cny": 1.336569, "freeze_keys": ["api_requests", "attempts_sha256", "budget", "code", "config", "config_sha256", "cost", "cost_is_estimate", "created_utc", "currency", "dev_ids_sha256", "dev_inputs_sha256", "dev_tokens", "failures", "failures_sha256", "label_status", "predictions_sha256", "prompt_serialization_sha256", "qwen4_124_ids_sha256", "requested_model", "roster_sha256", "row_failure_rate", "rows", "run_sha256", "schema", "served_model", "smoke_failed_receipts", "smoke_requests", "smoke_tokens", "smoke_transport_retries", "targets_read", "tokens", "total_api_requests", "transport_retries", "usage_complete", "valid", "valid_by_task"], "outcomes": {"invalid_output": 7, "valid": 174}, "predictions_invalid": 7, "predictions_valid": 174, "requests": 181, "retries": 0, "served_models": ["step-5"], "unique_proposal_ids": 181, "usage": {"cached_input_tokens": 0, "completion_tokens": 18197, "prompt_tokens": 138947, "total_tokens": 157144}}
+STEP5_INFER_FREEZE_DONE 2026-12-09T22:55:46Z

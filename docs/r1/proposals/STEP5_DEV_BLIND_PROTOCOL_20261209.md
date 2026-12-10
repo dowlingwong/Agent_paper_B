@@ -1,9 +1,10 @@
 # Step5 immediate-edit forecast — blinded development protocol
 
-**Status:** author parameters recorded; **not executed because `STEP_API_KEY` is still absent from the execution-process environment**. No paid request has been sent and no target or label file has been read.
+**Status:** author parameters recorded; the author's relay endpoint and its config are recorded in §1. Audit and cost estimate PASS at the accepted execution commit; **the synthetic smoke is still held because `STEP_API_KEY` is not visible in the checked `deepthought` process environments**. No paid request has been sent and no target or label file has been read.
 **Task branch:** `exp/step5-dev-blind-20261209`.
 **Base commit:** `04de87637c377080a5b77553ebc835851aae2a04`.
 **Implementation commit at preparation:** `150bf476045168cd386457e44e68bf0aa49c10b1`.
+**Accepted execution commit:** `7d77b4de3410daa6b5658b3b0f36f4c6783ea5e6` (review `fbfdfe3e`, ACCEPTED).
 **Scope:** Paper B development diagnostic only; 181 released dev edits, never the 757 train rows, test rows, evaluation values, canonical arms or a formal gate.
 
 This protocol reuses the frozen [Qwen4/Kev Exp 1 protocol](QWEN4_KEV_EXP1_PROTOCOL_20261206.md), its [run record](../reports/qwen4_kev_exp1_20261206/REPORT.md), the [accepted scoring record](../reports/qwen4_kev_scoring_20261206/REPORT.md), and the [Kev-4B decision-value record](../reports/kev_decision_value_20261207/REPORT.md). Where this file is silent, those records and `canon/COMPUTE.md` apply.
@@ -15,13 +16,33 @@ The author supplied the following values on 9 Dec 2026.
 | Parameter | Frozen value | Status |
 |---|---|---|
 | Execution host | `deepthought` | selected |
-| API host and region | `https://api.stepfun.com/v1` (China) | selected |
+| API host and region | `https://co.air-outer.com/v1` (author relay, not `api.stepfun.com`) | selected 9 Dec, supersedes the earlier StepFun host |
 | Account-available model | `step-5` | selected |
 | Total cost cap | CNY 30.00, including smoke and retries | selected |
-| Private config SHA-256 | `f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf` | recorded on data host |
-| `STEP_API_KEY` | author-injected process environment | **absent in both checked `deepthought` processes** |
+| Private config path (data host) | `/ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json` | recorded on data host |
+| Private config file SHA-256 | `c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d` | recorded on data host |
+| Private config canonical digest | `3da8a04e72afb3c8bac0ae91878f5a05d3979e07a165e9a81e27d0c639cc3f79` | recorded on data host |
+| Earlier StepFun config (superseded) | `/ceph/dwong/qwen4_20261206/step5-config-cn-20261209.json`, SHA-256 `f62c8fb1661a540ba1605921e1a462d6bb461c0791b21221bf39626d98d1ecbf` | kept unchanged as the earlier record |
+| `STEP_API_KEY` | author-injected process environment | **not visible in either checked `deepthought` process on 9 Dec 2026** |
 
-`STEP_API_KEY` is injected by the author into the execution-process environment. The producer checks only `bool(os.environ.get("STEP_API_KEY"))`; it never reads a secrets file and never writes the key, `Authorization` header, raw request headers or raw response text to a receipt or log. The key was absent from the Mac process and from both the non-login and login-shell `deepthought` processes checked on 9 Dec 2026. Paid execution remains blocked until the author injects it and a fresh presence check passes.
+`STEP_API_KEY` is injected by the author into the execution-process environment. The producer checks only `bool(os.environ.get("STEP_API_KEY"))`; it never reads a secrets file and never writes the key, `Authorization` header, raw request headers or raw response text to a receipt or log. The key was absent from the Mac process and from both the non-login and login-shell `deepthought` processes checked on 9 Dec 2026. Paid execution remains blocked until the author exposes it to the run shell and a fresh presence check passes.
+
+### Relay-endpoint amendment (9 Dec 2026, author)
+
+Author: "STEP_API_KEY建好了, 在/home/dwong下面，model name是step-5， url is https://co.air-outer.com/v1".
+
+The author replaced the StepFun direct endpoint with the relay `https://co.air-outer.com/v1`. A new private config was written at the data-host path above by copying `step5-config-cn-20261209.json` and changing **only** `endpoint`; `requested_model`, reasoning effort, token cap, temperature, top-p, timeout, transport attempts, currency, total cap and prices are unchanged. The code is unchanged at the accepted execution commit; only the config differs, so the earlier config remains the byte record for the StepFun route.
+
+The relay is an author-supplied service, not a StepFun-operated region. The code still refuses redirects, checks the returned model ID against the passing smoke and logs the served model ID; the smoke receipt is the evidence of what the relay actually served. The §9 dashboard check now compares the relay's billed amount with the receipt, while the cap arithmetic still uses the author-supplied StepFun-list prices above.
+
+Pre-smoke checks at `7d77b4de`, under the data-host interpreter `/ceph/dwong/r1_prepare_20261025/venv/bin/python3` with `PYTHONPATH` set to a clean sparse checkout (`git status --porcelain` empty):
+
+| Check | Result | SHA-256 |
+|---|---|---|
+| `audit` (roster manifest and train/dev inputs only; no target or label read) | PASS, 181 dev rows; code hashes include `step5_dev_blind.py` `040a2e23…` | `e2552afec96ccaf8ee7329d0a3a6a338652ac8a25d5b791d7a130a3d4cfdab46` |
+| `estimate` (offline worst case, `paid_requests_sent=0`) | CNY 13.772752 worst case; 364 requests, 902,576 prompt and 372,736 completion token upper bounds; cap CNY 30 unchanged | `d626d931d4b427888be40b63bdf0e4735f5aad3832e468fc4ceb0ad3522db55b` |
+
+Audit and estimate ran with no API key and sent zero paid requests. The synthetic smoke (`smoke --allow-paid`), and every later step, stays held until the key-presence gate passes.
 
 ## 2. Frozen roster, inputs and prompt projection
 
