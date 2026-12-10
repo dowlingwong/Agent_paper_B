@@ -1413,7 +1413,12 @@ def analyze_p1(joined: Sequence[dict], preflight: SourcePreflight, *, replicates
 
 def _weighted_pair_moments(pairs: Sequence[dict]) -> dict:
     if not pairs:
-        return {"status": "undefined", "reason": "no_pairs", "roots": 0, "pairs": 0}
+        return {
+            "status": "undefined", "reason": "no_pairs", "roots": 0, "pairs": 0,
+            "correlation": None, "covariance": None,
+            "variance_earlier": None, "variance_later": None,
+            "weights": "each represented root has total weight one within the group",
+        }
     per_root: Counter = Counter(p["bootstrap_root"] for p in pairs)
     weights = np.asarray([1.0 / per_root[p["bootstrap_root"]] for p in pairs], dtype=float)
     x = np.asarray([p["earlier_residual"] for p in pairs], dtype=float)
@@ -1725,7 +1730,7 @@ def _p2_distinct_sensitivity(
         cell_pairs = [p for p in distinct if p["node"] == node and p["memory_mode"] == mode]
         moment = _weighted_pair_moments(cell_pairs)
         if moment["status"] == "estimable":
-            points.append(moment["correlation"])
+            points.append(moment.get("correlation"))
         all_within = [p for p in pairs if p["node"] == node and p["memory_mode"] == mode and p["group"] == "within"]
         coverage.append(
             {
@@ -1734,7 +1739,7 @@ def _p2_distinct_sensitivity(
                 "within_pairs": len(all_within),
                 "distinct_candidate_pairs": len(cell_pairs),
                 "coverage_fraction": len(cell_pairs) / len(all_within) if all_within else None,
-                "correlation": moment["correlation"],
+                "correlation": moment.get("correlation"),
                 "status": moment["status"],
             }
         )

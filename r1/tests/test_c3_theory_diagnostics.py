@@ -110,6 +110,89 @@ def test_preflight_mode_never_invokes_receipted_label_reader(monkeypatch, tmp_pa
     assert report["sources"]["sweep1"]["status"] == "blocked"
 
 
+def test_preflight_never_opens_test_instance_ledger_paths(monkeypatch, tmp_path):
+    split_path = tmp_path / TD.SPLIT_PATH
+    split_path.parent.mkdir(parents=True)
+    split_path.write_bytes(p3_split.DEFAULT_PATH.read_bytes())
+    assignment = TD._assignment(tmp_path)
+    split = p3_split.load()
+    test_instances = set(split["t0"]["nodes"][NODE]["test"])
+    provenance = {"synthetic": True}
+    index_sweeps = []
+    classification_sweeps = []
+    for mode in TD.MODES:
+        name = f"C3_sweep_{mode}_synthetic"
+        old = Path("results/r1/pilot") / name
+        new = Path("results/r1/evidence") / name
+        manifest_rel = old / "manifest.json"
+        ledgers_rel = old / "provenance/ledgers/roots"
+        index_sweeps.append(
+            {"memory_mode": mode, "out": str(old), "manifest": str(manifest_rel), "ledgers": str(ledgers_rel)}
+        )
+        manifest_path = tmp_path / new / "manifest.json"
+        manifest_path.parent.mkdir(parents=True)
+        manifest_path.write_text(
+            json.dumps(
+                {
+                    "memory_mode": mode, "nodes": list(p3_split.T0_NODES),
+                    "root_failures": 0, "launch_provenance": provenance,
+                }
+            ) + "\n",
+            encoding="utf-8",
+        )
+        classification_sweeps.append(
+            {
+                "memory_mode": mode, "old_dir": str(old), "new_dir": str(new),
+                "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+            }
+        )
+        for node in p3_split.T0_NODES:
+            blocks = split["t0"]["nodes"][node]
+            for instance in blocks["test"] + blocks["dev"] + blocks["train"]:
+                path = tmp_path / new / "provenance/ledgers/roots" / instance / "root_trials.jsonl"
+                path.parent.mkdir(parents=True)
+                if instance in test_instances:
+                    path.write_text("TEST_INSTANCE_SENTINEL_MUST_NOT_BE_OPENED\n", encoding="utf-8")
+                else:
+                    path.write_text("", encoding="utf-8")
+    index = {
+        "schema": "r1.c3_sweep_index/1", "written_utc": "20261028T033315Z",
+        "nodes": list(p3_split.T0_NODES), "instances": 18, "runs": 20,
+        "sweeps": index_sweeps, "launch_provenance": provenance,
+    }
+    index_path = tmp_path / TD.SWEEP1_INDEX_PATH
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(json.dumps(index) + "\n", encoding="utf-8")
+    classification = {
+        "schema": "r1.c3_classification/1", "label": "EVIDENCE", "decision_id": "R1-SWEEP1-CLASSIFY",
+        "index": {"path": TD.SWEEP1_INDEX_PATH, "sha256": hashlib.sha256(index_path.read_bytes()).hexdigest()},
+        "sweeps": classification_sweeps,
+    }
+    classification_path = tmp_path / TD.SWEEP1_CLASSIFICATION_PATH
+    classification_path.parent.mkdir(parents=True)
+    classification_path.write_text(json.dumps(classification) + "\n", encoding="utf-8")
+    index_sha = hashlib.sha256(index_path.read_bytes()).hexdigest()
+    monkeypatch.setattr(TD, "SWEEP1_INDEX_SHA256", index_sha)
+    monkeypatch.setitem(TD.INDEX_PINS, "sweep1", index_sha)
+    monkeypatch.setattr(
+        TD, "SWEEP1_CLASSIFICATION_SHA256", hashlib.sha256(classification_path.read_bytes()).hexdigest()
+    )
+    opened = []
+    original = TD._read_ledger
+
+    def recording_read(path):
+        opened.append(path)
+        assert path.parent.name in assignment
+        assert path.parent.name not in test_instances
+        return original(path)
+
+    monkeypatch.setattr(TD, "_read_ledger", recording_read)
+    preflight = TD.preflight_source("sweep1", tmp_path)
+    assert preflight.report["status"] == "available"
+    assert len(opened) == 144
+    assert all(path.parent.name in assignment for path in opened)
+
+
 def test_sweep1_classification_sidecar_is_pinned_before_path_mapping(monkeypatch, tmp_path):
     index = {
         "sweeps": [
@@ -359,6 +442,13 @@ def test_root_equal_weighted_moments_and_undefined_are_not_zero_filled():
     assert undefined["reason"] == "zero_residual_variance"
     assert undefined["correlation"] is None
     assert TD._weighted_pair_moments(pairs[:1])["reason"] == "fewer_than_two_represented_roots"
+    empty = TD._weighted_pair_moments([])
+    assert empty["status"] == "undefined"
+    assert empty["correlation"] is None and empty["covariance"] is None
+    distinct = TD._p2_distinct_sensitivity([], [(NODE, MODE)])
+    assert distinct["pooled_point"] is None
+    assert distinct["coverage"][0]["correlation"] is None
+    assert distinct["coverage"][0]["status"] == "undefined"
 
 
 def test_bootstrap_duplicate_draws_are_distinct_and_undefined_fraction_is_reported():
