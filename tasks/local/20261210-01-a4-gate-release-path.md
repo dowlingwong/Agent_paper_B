@@ -32,3 +32,10 @@ Every partition read (train/dev too) passes `_g5_tails_prereg`, which compares t
 release.py two-record/omission change on its own branch; it merges to main only with or after the published signed code-pin
 supersession. Until then A4 PRE-SELECT/calibration, C1 and any other train/dev reader run on a commit whose release.py is byte-identical
 to `5b5f6d4f…`. Put the new A4 checker in its own module (to be pinned as `a4_supplementary_sha256`).
+
+
+## PUSH RULE (coordinator, 10 Dec 13:00) — read first
+Two Local rounds ended on the 180-min timeout with A4/C1 commits only local (a4-gate-release-path-v2 540e7a09, c1-unit5 d23cbb2a). From
+now on: **push every commit to its task branch immediately**, and post a checkpoint report on coord/local at least every 60 minutes
+(task, branch tip, tests, review state, next). First action this round: push the existing local commits of
+`local-20261210-01-a4-gate-release-path-v2` and `local-20261210-02-c1-unit5`, and report.
