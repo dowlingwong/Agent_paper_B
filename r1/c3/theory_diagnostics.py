@@ -1372,7 +1372,16 @@ def analyze_p1(joined: Sequence[dict], preflight: SourcePreflight, *, replicates
         "chronology": preflight.chronology,
         "position": "1-based proposal-attempt ordinal in raw ledger" if preflight.chronology == "raw_ledger" else "unknown in table-only fallback",
         "fallback_losses": _fallback_loss_report(preflight, joined),
-        "primary_crossfit": {"pooled": pooled_crossfit, "nodes": crossfit, "node_intervals": crossfit_intervals},
+        "primary_crossfit": {
+            "pooled": pooled_crossfit,
+            "nodes": crossfit,
+            "node_intervals": crossfit_intervals,
+            "fold_rule": pooled_crossfit.get(
+                "fold_rule", "int(sha256('theory_diagnostics_p1/v1:' + instance_id).hexdigest(), 16) % 3"
+            ),
+            "fold_rule_version": pooled_crossfit.get("fold_rule_version", "theory_diagnostics_p1/v1"),
+            "fold_cluster_counts": pooled_crossfit.get("fold_cluster_counts", {}),
+        },
         "train_to_dev_sensitivity": {
             "pooled": pooled_traindev,
             "nodes": traindev,

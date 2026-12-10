@@ -537,6 +537,8 @@ def test_synthetic_integration_and_output_boundary(tmp_path):
     )
     assert sum(analysis["p1"]["primary_crossfit"]["nodes"][NODE]["fold_cluster_counts"].values()) == 9
     assert sum(analysis["p1"]["primary_crossfit"]["pooled"]["fold_cluster_counts"][NODE].values()) == 9
+    assert sum(analysis["p1"]["primary_crossfit"]["fold_cluster_counts"][NODE].values()) == 9
+    assert analysis["p1"]["primary_crossfit"]["fold_rule_version"] == "theory_diagnostics_p1/v1"
     assert analysis["p1"]["train_to_dev_sensitivity"]["pooled"]["cluster_counts"][NODE] == 3
     assert analysis["p1"]["train_to_dev_sensitivity"]["nodes"][NODE]["train_roots"] == 6
     assert analysis["p1"]["train_to_dev_sensitivity"]["nodes"][NODE]["dev_roots"] == 3
