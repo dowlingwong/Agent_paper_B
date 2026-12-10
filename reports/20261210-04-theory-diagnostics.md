@@ -42,7 +42,9 @@ for: coordinator; compute only after scope decision and acceptance
 - R2 re-review `review-20261210-04-theory-diagnostics-r2` @ `070a1b2c8`: F1–F3/F6 primary issues closed, but
   **NOT ACCEPTED** on R1 (active held commands) and R2 (auxiliary bootstrap order dependence).
 - `b570fc3ca` comments the entire held handoff, adds a regression that pasting it executes nothing, and evaluates
-  every node/mode before marking a pooled replicate undefined. Fresh exact-tip R3 review is pending.
+  every node/mode before marking a pooled replicate undefined. Final R3 review
+  `review-20261210-04-theory-diagnostics-r3` @ `f98e75f361c50b2ef7ca1a2c8318a0e4d70229a9` returned
+  **FINAL VERDICT: ACCEPTED**, with **NO RUN** retained pending the coordinator's F4 mixed-table scope decision.
 
 ## Required hashes
 
@@ -51,6 +53,7 @@ for: coordinator; compute only after scope decision and acceptance
 | `r1/c3/theory_diagnostics.py` | `3ca473f3549387abc176520acbda90864febfc679083a7370a0bdccd206cd601` |
 | `r1/tests/test_c3_theory_diagnostics.py` | `e0454534a1ecd26e015d1fba89981c74c1946b4d8120c9aa7704e3b2958c33c8` |
 | `PREFLIGHT.md` | `82ad8be0a250bfdc680b14ebf9f103afa6262070291bd0a25c60e458e2d75d95` |
+| Final independent review | `9daf690f4bc2c0f6020f6a59625b8911aac8bf22a694417ca9613cdc8b2ef304` |
 
 ## Jobs and next
 
@@ -58,9 +61,9 @@ for: coordinator; compute only after scope decision and acceptance
 - **Elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) is live on
   deepthought CPUs 0–23, stage `stage-20261210g`; campaigns are complete and audits are running with no STOP. Do not
   launch a duplicate.
-- **Next:** finish final full-suite and exact-tip review. The coordinator must then decide F4 (full mixed-table byte
-  read) and confirm the A4 firewall. Only after that may Compute uncomment the documented per-source command, run the
-  preflight and real analysis once, and return aggregate JSON/Markdown plus hashes for review.
+- **Next:** the coordinator must decide F4 (full mixed-table byte read) and confirm the A4 firewall. Only after that
+  may Compute uncomment the documented per-source command, run the preflight and real analysis once, and return
+  aggregate JSON/Markdown plus hashes for review.
 
 **Decided alone:** kept the real run on the Compute host, used the fixed table-only fallback only for unavailable raw
 chronology, disabled held commands against accidental paste, and removed bootstrap order dependence. Publication to

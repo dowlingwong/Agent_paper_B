@@ -60,6 +60,7 @@ preserved.
 | Item | SHA-256 |
 |---|---|
 | R2 independent review | `931140c06b2c490a05cf0fe3d177cfbd7caa0d67903c35e7f725c46fc408a298` |
+| R3 independent review | `40754ee159a77fbc0b160fb1f76fd4ef5e38b4bd356978ed457d0bb071ce3f1c` |
 | `r1/c3/a4_contract.py` | `b52cf9b09639639fa492c2c698653aa0cc1a1ada157beb8d97150a78db80b050` |
 | `r1/c3/a4_freeze.py` | `9aaec5c4d4ef98bce42c533dfbbf0f07cc904bd48f6483aa9538c5c896b4340c` |
 | `r1/c3/a4_run.py` | `ae742df39d5205863b9950b2492351c1354f846e137dfbaf048a33f3c532ea84` |
