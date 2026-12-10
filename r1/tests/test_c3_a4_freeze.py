@@ -64,6 +64,7 @@ def _primary(p, tmp_path, monkeypatch):
         for i in range(3329):
             instance = train_instance if i < 1664 else dev_instance
             rows.append({"proposal_id": f"{source}:{instance}:t{i:04d}", "instance": instance,
+                         "instance_seed": int(instance.rsplit("__s", 1)[1]),
                          "node": node, "incumbent_hash": f"{node}-r", "candidate_hash": f"{node}-c{i}",
                          "noop": source == "sweep2" and i == 0, "duplicate": False,
                          "features": {"budget_frac_left": 1.0}})
@@ -77,12 +78,15 @@ def _primary(p, tmp_path, monkeypatch):
         rows_by_source[source] = rows
     dev_rows = [row for row in rows_by_source["sweep2"] if row["instance"] == _instance("digits_mlp", "dev")]
     duplicate_row = dev_rows[1]
+    dev_rows[2]["duplicate"] = True
     sweep1_train_instance = _instance("digits_mlp", "train")
     wdbc_train_instance = _instance("openml_wdbc", "train")
     sweep1_rows = [{"proposal_id": f"sweep1:{sweep1_train_instance}:t9999", "instance": sweep1_train_instance,
+                    "instance_seed": int(sweep1_train_instance.rsplit("__s", 1)[1]),
                     "node": duplicate_row["node"], "incumbent_hash": duplicate_row["incumbent_hash"],
                     "candidate_hash": duplicate_row["candidate_hash"], "features": {}},
                    {"proposal_id": f"sweep1:{wdbc_train_instance}:t9999", "instance": wdbc_train_instance,
+                    "instance_seed": int(wdbc_train_instance.rsplit("__s", 1)[1]),
                     "node": "openml_wdbc", "incumbent_hash": "wdbc-r", "candidate_hash": "wdbc-c",
                     "features": {}}]
     sweep1_path = root / "inputs" / "sweep1.jsonl"
@@ -230,22 +234,37 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                 preds[pid] = valid_vector
                 raw_rows.append({"proposal_id": pid, "status": "valid", "call_charged": True,
                                  "answer": {"p_no_effect": 0.2, "p_positive": 0.6, "size": "tiny"}})
-    runtime_core = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+    runtime_core = {"model": "synthetic-gemma", "model_sha256": AF.C.DECIDED_MODEL_SHA256,
+                    "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                     "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
                     "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
-                    "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
-                              "--chat-template-kwargs", '{"enable_thinking":false}'],
+                    "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
+                              "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
                     "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
                                 "chat_template_kwargs": {"enable_thinking": False}}}
     runtime = {"schema": AF.RUNTIME_SCHEMA, **runtime_core}
+    measurement = {"schema": AF.C.PREFLIGHT_MEASUREMENT_SCHEMA, "pass": True,
+                   "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
+                   "peak_mib": 20000.0, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+                   "model_sha256": runtime_core["model_sha256"],
+                   "server_sha256": runtime_core["server_sha256"],
+                   "template_sha256": runtime_core["template_sha256"],
+                   "checked_utc": "2026-12-10T00:01:00Z"}
+    measurement_raw = (json.dumps(measurement, indent=1, sort_keys=True) + "\n").encode()
+    measurement_path = root / "preflight_measurement.json"
+    measurement_path.write_bytes(measurement_raw)
+    measurement_pin = {"path": str(measurement_path), "sha256": sha(measurement_raw)}
     sweep1_rows = [AF._strict_json(line) for line in (root / "inputs" / "sweep1.jsonl").read_text().splitlines() if line]
     predup_key = tuple(sweep1_rows[0][key] for key in ("node", "incumbent_hash", "candidate_hash"))
     predup_pid = next(row["proposal_id"] for source in ("sweep2", "g5") for row in rows_by_source[source]
                       if row["instance"] == _instance(row["node"], "dev") and
                       tuple(row[key] for key in ("node", "incumbent_hash", "candidate_hash")) == predup_key)
+    unlabelled_duplicate_pid = next(row["proposal_id"] for row in rows_by_source["sweep2"]
+                                    if row["instance"] == _instance("digits_mlp", "dev") and row["duplicate"])
     calibration_ids = [row["proposal_id"] for source in ("sweep2", "g5") for row in rows_by_source[source]
-                       if row["instance"] == _instance(row["node"], "dev") and row["proposal_id"] != predup_pid]
-    excluded_ids = [predup_pid]
+                       if row["instance"] == _instance(row["node"], "dev") and
+                       row["proposal_id"] not in {predup_pid, unlabelled_duplicate_pid}]
+    excluded_ids = [unlabelled_duplicate_pid]
     fit_ids_sha = sha("".join(f"{pid}\n" for pid in sorted(calibration_ids)).encode())
     duplicate_pid = next(row["proposal_id"] for row in rows_by_source["sweep2"]
                          if row["instance"] == _instance("digits_mlp", "train"))
@@ -262,30 +281,41 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     write_json(root / "runtime.json", runtime)
     write_json(root / "calibration.json", calibration)
     write_json(root / "predictions.json", predictions)
-    effective = {**runtime_core["request"], "thinking": False}
-    preflight = {"schema": AF.PREFLIGHT_SCHEMA, "pass": True, "endpoint": "http://127.0.0.1:18999",
-                 "server_pid": 1234, "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
-                 "gpu_name": "NVIDIA RTX 6000 Ada", "driver": "550.0", "free_memory_mib": 80000,
-                 "model": runtime_core["model"], "model_sha256": runtime_core["model_sha256"],
-                 "server_sha256": runtime_core["server_sha256"], "template_path": runtime_core["template_path"],
-                 "template_sha256": runtime_core["template_sha256"],
-                 "server_defaults": dict(runtime_core["request"]), "effective": effective,
-                 "effective_source": "/props.default_generation_settings",
+    admission = {"schema": AF.C.ADMISSION_SCHEMA, "pass": True,
+                 "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
+                 "gpu_name": "NVIDIA RTX 6000 Ada", "driver": "550.0", "free_memory_mib": 49140,
                  "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
                  "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
-                 "preflight_peak_mib": 0.0, "listener_pid": 1234, "co_tenant_count": 0,
+                 "preflight_peak_mib": 20000.0, "preflight_measurement": measurement_pin,
+                 "co_tenant_count": 0, "co_tenant_memory_mib": 0.0,
+                 "checked_utc": "2026-12-10T00:01:30Z"}
+    props = {"default_generation_settings": {"params": {"temperature": 1.0}, "n_ctx": 32768},
+             "total_slots": 1}
+    preflight = {"schema": AF.PREFLIGHT_SCHEMA, "pass": True, "endpoint": "http://127.0.0.1:18999",
+                 "server_pid": 1234, "gpu_uuid": admission["gpu_uuid"],
+                 "gpu_name": admission["gpu_name"], "driver": admission["driver"], "free_memory_mib": 20000,
+                 "model": runtime_core["model"], "model_sha256": runtime_core["model_sha256"],
+                 "server_sha256": runtime_core["server_sha256"], "template_path": runtime_core["template_path"],
+                 "template_sha256": runtime_core["template_sha256"], "props": props, "n_ctx": 32768,
+                 "total_slots": 1, "admission": admission,
+                 "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
+                 "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+                 "preflight_peak_mib": 20000.0, "listener_pid": 1234, "co_tenant_count": 0,
                  "co_tenant_memory_mib": 0.0, "server_args_sha256": "3" * 64,
                  "checked_utc": "2026-12-10T00:01:40Z"}
     preseal = {"schema": AF.PRESEAL_SCHEMA, "pass": True, "gpu_uuid": preflight["gpu_uuid"],
                "gpu_name": preflight["gpu_name"], "driver": preflight["driver"],
-               "free_memory_mib": 80000, "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
-               "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB, "preflight_peak_mib": 0.0,
+               "free_memory_mib": 20000, "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
+               "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB, "preflight_peak_mib": 20000.0,
                "listener_pid": 1234, "server_pid": 1234, "co_tenant_count": 0,
-               "co_tenant_memory_mib": 0.0, "checked_utc": "2026-12-10T00:01:50Z"}
+               "co_tenant_memory_mib": 0.0, "admission": admission,
+               "checked_utc": "2026-12-10T00:01:50Z"}
+    replay_admission = json.loads(json.dumps(admission))
+    replay_admission["checked_utc"] = "2026-12-10T00:01:52Z"
     replay_preflight = {**preflight, "server_pid": 5678, "listener_pid": 5678,
-                        "checked_utc": "2026-12-10T00:01:55Z"}
+                        "admission": replay_admission, "checked_utc": "2026-12-10T00:01:55Z"}
     replay_preseal = {**preseal, "server_pid": 5678, "listener_pid": 5678,
-                      "checked_utc": "2026-12-10T00:01:59Z"}
+                      "admission": replay_admission, "checked_utc": "2026-12-10T00:01:59Z"}
     write_json(root / "preflight.json", preflight)
     write_json(root / "prediction_preseal.json", preseal)
     write_json(root / "replay_preflight.json", replay_preflight)
@@ -336,7 +366,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     prediction = {"schema": AF.PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": "synthetic-a4",
                   "attempt": 1, "prior_infrastructure_stop": False, "code_commit": p.code,
                   "inputs_manifest_sha256": manifest_sha, "raw_answers": raw_pin, "calls": calls_pin,
-                  "process_id": 111, "server_pid": 1234,
+                  "process_id": 111, "server_pid": 1234, "sealed_utc": "2026-12-10T00:01:51Z",
                   "runtime": {"path": "runtime.json", "sha256": sha((root / "runtime.json").read_bytes())},
                   "preflight": {"path": "preflight.json", "sha256": sha((root / "preflight.json").read_bytes())},
                   "preseal": {"path": "prediction_preseal.json",
@@ -347,7 +377,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
               "fresh_process": True, "server_restarted": True, "raw_replies_identical": True,
               "n_mismatches": 0, "max_abs_bin_probability_difference": 0.0,
               "process_id": 222, "prediction_process_id": 111, "server_pid": 5678,
-              "prediction_server_pid": 1234,
+              "prediction_server_pid": 1234, "sealed_utc": "2026-12-10T00:01:59Z",
               "preflight": {"path": "replay_preflight.json",
                             "sha256": sha((root / "replay_preflight.json").read_bytes())},
               "preseal": {"path": "replay_preseal.json",
@@ -380,13 +410,15 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                "evaluation_values_read": False, "test_release_present": False,
                "evaluation_release_present": False, "sealed_utc": "2026-12-10T00:02:00Z"}
     write_json(root / "completion.json", receipt)
-    return manifest_sha, duplicate_pid, fallback, preselect_repo, preselect_obj
+    return manifest_sha, duplicate_pid, fallback, preselect_repo, preselect_obj, measurement_pin
 
 
-def _authorization(p, amendment, supersession, manifest_sha, primary, runtime=None):
+def _authorization(p, amendment, supersession, manifest_sha, primary, runtime=None, measurement=None):
     path = "docs/r1/authorizations/A4_AUTH_SYNTHETIC.md"
-    runtime = runtime or {"model_sha256": "8" * 64, "server_sha256": "9" * 64,
+    runtime = runtime or {"model_sha256": AF.C.DECIDED_MODEL_SHA256,
+                          "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                           "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64}
+    measurement = measurement or {"path": "/measurement/preflight_measurement.json", "sha256": "4" * 64}
     fields = {"approved": "true", "plan_row": AF.AUTH_ROW, "run_id": "synthetic-a4",
               "code_commit": p.code, "code_review_commit": p.code, "inputs_manifest_sha256": manifest_sha,
               "a4_amendment_sha256": amendment[1], "primary_arms_record_sha256": AF.PRIMARY_RECORD_SHA256,
@@ -394,6 +426,8 @@ def _authorization(p, amendment, supersession, manifest_sha, primary, runtime=No
               "model_sha256": runtime["model_sha256"], "server_sha256": runtime["server_sha256"],
               "template_path": runtime["template_path"], "template_sha256": runtime["template_sha256"],
               "admission_min_free_mib": str(AF.MIN_ADMISSION_FREE_MIB),
+              "preflight_measurement_path": measurement["path"],
+              "preflight_measurement_sha256": measurement["sha256"],
               "a1_constants_sha256": primary["rule_arms"]["A1"]["constants"]["sha256"],
               "fallback_limit_percent": "1", "fallback_reasons": AF.C.SIGNED_FALLBACK_REASONS, "max_attempts": "2",
               "retry_policy": "attempt 2 only after a recorded infrastructure STOP; no third attempt",
@@ -448,9 +482,10 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     root, sources, rows_by_source, primary, _ = _primary(paper, tmp_path, monkeypatch)
     amendment = _amendment(paper)
     supersession = _supersession(paper, amendment)
-    manifest_sha, duplicate_pid, fallback, preselect_repo, preselect_obj = _full_artifacts(
+    manifest_sha, duplicate_pid, fallback, preselect_repo, preselect_obj, measurement_pin = _full_artifacts(
         paper, root, sources, rows_by_source, primary)
-    authorization = _authorization(paper, amendment, supersession, manifest_sha, primary)
+    authorization = _authorization(paper, amendment, supersession, manifest_sha, primary,
+                                   measurement=measurement_pin)
     authority_rows = [(R.G5_TAILS_AMENDMENT_ROW, g5_tail_row(paper)),
                       (AF.STAGED_ROW, "synthetic staged freeze"),
                       (AF.AMENDMENT_ROW, AF.amendment_row_text(amendment[0], amendment[1])),
@@ -468,7 +503,7 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     with pytest.raises(AF.A4FreezeError, match="inert IDs differ"):
         AF._check_sources(inert_tamper, root, primary, {
             "root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
-            "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+            "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": AF.C.DECIDED_MODEL_SHA256, "server_sha256": AF.C.DECIDED_SERVER_SHA256,
             "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
             "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB})
     attempt_tamper = json.loads((root / "completion.json").read_text())
@@ -477,14 +512,14 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
         AF._check_completion(json.dumps(attempt_tamper).encode(), record,
                              json.loads((root / "inputs_manifest.json").read_text()), root, {
                                  "root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
-                                 "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64,
-                                 "server_sha256": "9" * 64, "run_id": "synthetic-a4",
+                                 "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": AF.C.DECIDED_MODEL_SHA256,
+                                 "server_sha256": AF.C.DECIDED_SERVER_SHA256, "run_id": "synthetic-a4",
                                  "signed_utc": "2026-12-10T00:01:30Z", "fallback_limit_percent": 1.0,
                                  "fallback_reasons": frozenset(AF.C.FALLBACK_REASONS), "max_attempts": 2}, json.loads((root / "calibration.json").read_text()), set(fallback),
                                  {"choice": "A4", "dev_values": preselect_obj["dev_values"]},
                                  {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]})
     expected = {"root": paper.root, "code_commit": paper.code, "code_review_commit": paper.code,
-                "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+                "calibration_target": AF.CALIBRATION_TARGET, "model_sha256": AF.C.DECIDED_MODEL_SHA256, "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                 "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
                 "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
                 "run_id": "synthetic-a4", "signed_utc": "2026-12-10T00:01:30Z",
@@ -913,35 +948,60 @@ def test_authorization_draft_has_exact_checker_keys():
     assert fields["calibration_target"] == AF.CALIBRATION_TARGET
 
 
-def test_host_evidence_checker_enforces_floor_settings_and_cotenant_memory():
-    runtime = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+def test_host_evidence_checker_enforces_admission_props_and_cotenant_memory():
+    runtime = {"model": "synthetic-gemma", "model_sha256": AF.C.DECIDED_MODEL_SHA256,
+               "server_sha256": AF.C.DECIDED_SERVER_SHA256,
                "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
                "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
-               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
-                         "--chat-template-kwargs", '{"enable_thinking":false}'],
+               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
+                         "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
                "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
                            "chat_template_kwargs": {"enable_thinking": False}}}
+    measurement = {"schema": AF.C.PREFLIGHT_MEASUREMENT_SCHEMA, "pass": True,
+                   "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
+                   "peak_mib": 20000.0, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+                   "model_sha256": runtime["model_sha256"], "server_sha256": runtime["server_sha256"],
+                   "template_sha256": runtime["template_sha256"], "checked_utc": "2026-12-10T00:01:00Z"}
+    measurement_raw = (json.dumps(measurement, indent=1, sort_keys=True) + "\n").encode()
+    measurement_pin = {"path": "/measurement/preflight_measurement.json", "sha256": sha(measurement_raw)}
+    admission = {"schema": AF.C.ADMISSION_SCHEMA, "pass": True,
+                 "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
+                 "gpu_name": "NVIDIA RTX 6000 Ada", "driver": "550.0", "free_memory_mib": 49140,
+                 "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
+                 "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
+                 "preflight_peak_mib": 20000.0,
+                 "preflight_measurement": measurement_pin,
+                 "co_tenant_count": 0, "co_tenant_memory_mib": 0.0,
+                 "checked_utc": "2026-12-10T00:01:30Z"}
+    props = {"default_generation_settings": {"params": {"temperature": 1.0}, "n_ctx": 32768},
+             "total_slots": 1}
     obs = {"schema": AF.PREFLIGHT_SCHEMA, "pass": True, "endpoint": "http://127.0.0.1:18999",
-           "server_pid": 1234, "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
-           "gpu_name": "NVIDIA RTX 6000 Ada", "driver": "550.0", "free_memory_mib": 80000,
+           "server_pid": 1234, "gpu_uuid": admission["gpu_uuid"], "gpu_name": admission["gpu_name"],
+           "driver": admission["driver"], "free_memory_mib": 20000,
            "model": runtime["model"], "model_sha256": runtime["model_sha256"],
            "server_sha256": runtime["server_sha256"], "template_path": runtime["template_path"],
-           "template_sha256": runtime["template_sha256"], "server_defaults": dict(runtime["request"]),
-           "effective": {**runtime["request"], "thinking": False},
-           "effective_source": "/props.default_generation_settings",
+           "template_sha256": runtime["template_sha256"], "props": props, "n_ctx": 32768,
+           "total_slots": 1, "admission": admission,
            "admission_floor_mib": float(AF.MIN_ADMISSION_FREE_MIB),
-           "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB, "preflight_peak_mib": 0.0,
+           "signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB, "preflight_peak_mib": 20000.0,
            "listener_pid": 1234, "co_tenant_count": 0, "co_tenant_memory_mib": 0.0,
            "server_args_sha256": "3" * 64, "checked_utc": "2026-12-10T00:01:40Z"}
-    expected = {"signed_utc": "2026-12-10T00:01:30Z"}
-    AF._host_observation(json.dumps(obs).encode(), runtime, expected, kind="preflight", server_pid=1234)
+    expected = {"signed_utc": "2026-12-10T00:01:30Z",
+                "preflight_measurement_path": "/measurement/preflight_measurement.json",
+                "preflight_measurement_sha256": measurement_pin["sha256"]}
+    loader = lambda path: measurement_raw
+    AF._host_observation(json.dumps(obs).encode(), runtime, expected, kind="preflight", server_pid=1234,
+                         measurement_loader=loader)
+    bad_admission = {**admission, "free_memory_mib": 1000}
     for change in ({"signed_admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB - 1},
-                   {"free_memory_mib": AF.MIN_ADMISSION_FREE_MIB - 1},
-                   {"effective": {**obs["effective"], "temperature": 0.5}},
+                   {"admission": bad_admission},
+                   {"preflight_peak_mib": 0.0,
+                    "admission": {**admission, "preflight_peak_mib": 0.0}},
+                   {"props": {"default_generation_settings": {"n_ctx": 4096}, "total_slots": 1}},
                    {"co_tenant_count": True}, {"co_tenant_memory_mib": -1}):
         with pytest.raises(AF.A4FreezeError, match="evidence"):
             AF._host_observation(json.dumps({**obs, **change}).encode(), runtime, expected,
-                                 kind="preflight", server_pid=1234)
+                                 kind="preflight", server_pid=1234, measurement_loader=loader)
 
 
 def test_replay_max_difference_rejects_boolean_negative_and_nonfinite_values():
@@ -976,17 +1036,41 @@ def test_preselect_detail_schema_rejects_malformed_nodes_values_and_reasons():
 
 
 def test_shared_runtime_validator_accepts_manifest_and_wire_forms():
-    core = {"model": "synthetic-gemma", "model_sha256": "8" * 64, "server_sha256": "9" * 64,
+    core = {"model": "synthetic-gemma", "model_sha256": AF.C.DECIDED_MODEL_SHA256,
+            "server_sha256": AF.C.DECIDED_SERVER_SHA256,
             "template_path": "/models/synthetic-template.json", "template_sha256": "a" * 64,
             "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB,
-            "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
-                      "--chat-template-kwargs", '{"enable_thinking":false}'],
+            "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
+                      "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
             "request": {"cache_prompt": False, "temperature": 0, "seed": 0, "max_tokens": 64,
                         "chat_template_kwargs": {"enable_thinking": False}}}
     assert AF.C.validate_runtime(core) == core
     assert AF.C.validate_runtime(AF.C.runtime_wire(core), wire=True) == core
+    long_flags = [flag for flag in core["flags"]]
+    long_flags[long_flags.index("-ctk")] = "--cache-type-k"
+    long_flags[long_flags.index("-ctv")] = "--cache-type-v"
+    assert AF.C.validate_runtime({**core, "flags": long_flags})["flags"] == long_flags
+    for flags in (core["flags"] + ["-ctk", "f16", "-ctv", "f16"],
+                  core["flags"] + ["--chat-template-kwargs", '{"enable_thinking":false}']):
+        with pytest.raises(AF.C.ContractError):
+            AF.C.validate_runtime({**core, "flags": flags})
     with pytest.raises(AF.C.ContractError):
         AF.C.validate_runtime({**core, "admission_min_free_mib": AF.MIN_ADMISSION_FREE_MIB - 1})
+
+
+def test_measured_floor_rounds_up_and_allows_a_higher_signed_floor():
+    runtime = {"admission_min_free_mib": 45000, "model_sha256": "1" * 64,
+               "server_sha256": "2" * 64, "template_sha256": "3" * 64}
+    measurement = {"schema": AF.C.PREFLIGHT_MEASUREMENT_SCHEMA, "pass": True,
+                   "gpu_uuid": "GPU-12345678-1234-1234-1234-123456789abc",
+                   "peak_mib": 40000.25, "admission_min_free_mib": 44097,
+                   "model_sha256": "1" * 64, "server_sha256": "2" * 64,
+                   "template_sha256": "3" * 64, "checked_utc": "2026-12-10T00:00:00Z"}
+    assert AF.C.validate_measurement(measurement, gpu_uuid=measurement["gpu_uuid"], runtime=runtime,
+                                     preflight_peak_mib=40000.25) == 40000.25
+    with pytest.raises(AF.C.ContractError):
+        AF.C.validate_measurement(measurement, gpu_uuid=measurement["gpu_uuid"],
+                                  runtime={"admission_min_free_mib": 44096}, preflight_peak_mib=40000.25)
 
 
 def test_development_watermark_is_rejected():

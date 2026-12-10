@@ -21,25 +21,32 @@ Exact Compute handoff
          --code-commit CODE --code-review-commit REVIEW \
          --roster-sha256 A5_FULL_ROSTER_SHA256
 
-2. The host operator, not this runner, leases one RTX 6000 Ada, exports exactly
-   ``CUDA_VISIBLE_DEVICES=<leased GPU UUID>`` and starts llama-server separately
-   with the pinned GGUF/server bytes and flags.  Run the metadata-only admission
-   check (no model call), then the prediction pass::
+2. The host operator, not this runner, leases one RTX 6000 Ada and exports exactly
+   ``CUDA_VISIBLE_DEVICES=<leased GPU UUID>``.  The lease pins the values-free
+   preflight measurement, and the signed authorization must bind the same path
+   and SHA-256.  Run admission before llama-server loads, save its
+   receipt, add that receipt's path/SHA-256 to the lease, then start the pinned
+   server and run the metadata-only post-load preflight (no model call)::
 
        export CUDA_VISIBLE_DEVICES=GPU-...
-       python -m r1.c3.a4_run preflight --runtime RUN/runtime.json \
-         --lease LEASE.json --endpoint http://127.0.0.1:PORT --server-pid PID --preflight-peak-mib PEAK_MIB
+       python -m r1.c3.a4_run admit --runtime RUN/runtime.json \
+          --lease LEASE.json --preflight-peak-mib PEAK_MIB > ADMISSION.json
+        # add {"path": "ADMISSION.json", "sha256": ...} as lease.admission
+        python -m r1.c3.a4_run preflight --runtime RUN/runtime.json \
+         --lease LEASE.json --admission ADMISSION.json \
+          --endpoint http://127.0.0.1:PORT --server-pid PID --preflight-peak-mib PEAK_MIB
        python -m r1.c3.a4_run predict --run-root RUN --repo-root ROOT --attempt 1 --run-id ID --authorization docs/r1/authorizations/A4.md \
          --inputs-sha256 SIGNED_SHA --lease LEASE.json \
-         --endpoint http://127.0.0.1:PORT --server-pid PID
+         --endpoint http://127.0.0.1:PORT --server-pid PID --preflight-peak-mib PEAK_MIB
 
-3. The operator restarts llama-server as a fresh process on the same leased
-   UUID.  Invoke replay in a *new runner process* (never by calling ``replay``
-   inside the prediction process)::
+3. Run ``admit`` again before the replay server loads and pin the distinct
+   admission receipt in the lease.  The operator then restarts llama-server as a
+   fresh process on the same leased UUID.  Invoke replay in a *new runner process*
+   (never by calling ``replay`` inside the prediction process)::
 
        python -m r1.c3.a4_run replay --run-root RUN --repo-root ROOT --attempt 1 --run-id ID --authorization docs/r1/authorizations/A4.md \
          --inputs-sha256 SIGNED_SHA --lease LEASE.json \
-         --endpoint http://127.0.0.1:PORT --server-pid NEW_PID
+         --endpoint http://127.0.0.1:PORT --server-pid NEW_PID --preflight-peak-mib PEAK_MIB
 
 4. Score only after replay passes.  The scorer reads receipted train/dev labels,
    writes PRE-SELECT before fitting, and seals completion last::
@@ -47,8 +54,9 @@ Exact Compute handoff
        python -m r1.c3.a4_run score --run-root RUN --repo-root ROOT --attempt 1 --run-id ID --authorization docs/r1/authorizations/A4.md \
          --inputs-sha256 SIGNED_SHA --release-root /path/released
 
-Attempt 2 is admissible only when ``attempt-01/STOP.json`` records an
-infrastructure STOP with ``retry_allowed: true``.  Protocol, replay, fallback-
+Admission and post-load preflight run before ``attempt-NN`` is created; their
+refusal leaves the attempt unused.  Attempt 2 is admissible only when
+``attempt-01/STOP.json`` records an infrastructure STOP with ``retry_allowed: true``.  Protocol, replay, fallback-
 limit and signed-input digest STOPs are never retried; transport/server/isolation
 losses are infrastructure STOPs.  Every output is write-once; a stopped attempt
 is preserved and never reused.  ``RUNTIME.json`` uses the shared
@@ -81,7 +89,7 @@ from r1.c3 import a4_contract as C
 from r1.c3 import a4_freeze as F
 from r1.c3 import prior_model as PM
 from r1.c3.analysis_guard import refuse_sealed
-from r1.c3.arms import rule_skip
+from r1.c3.arms import is_noop
 
 N_PREDICTIONS = 6658
 FALLBACK_LIMIT_PERCENT = 1
@@ -93,6 +101,8 @@ REPLAY_RECEIPT_SCHEMA = F.REPLAY_RECEIPT_SCHEMA
 STOP_SCHEMA = C.STOP_SCHEMA
 PRESELECT_SCHEMA = C.PRESELECT_SCHEMA
 FALLBACK_REASONS = C.FALLBACK_REASONS
+ADMISSION_SCHEMA = C.ADMISSION_SCHEMA
+PREFLIGHT_MEASUREMENT_SCHEMA = C.PREFLIGHT_MEASUREMENT_SCHEMA
 
 # The runner and checker import a4_contract for the runtime, STOP, fallback,
 # PRE-SELECT and review-binding wire contracts.
@@ -328,6 +338,42 @@ def _check_authorization(*, authorization: str | None, repo_root: str | Path,
         raise ProtocolStop(f"run authorization refused: {exc}") from exc
 
 
+def _check_runtime_authorization(authorization: Mapping[str, Any], runtime: Mapping[str, Any], *,
+                                 loaded: LoadedInputs | None = None, run_id: str | None = None,
+                                 lease: Mapping[str, Any] | None = None) -> None:
+    """Cross-check the signed authorization and manifest before any host or label work."""
+    fields = authorization.get("fields") if isinstance(authorization, Mapping) else None
+    if not isinstance(fields, Mapping):
+        raise ProtocolStop("run authorization did not return its signed fields")
+    for key in ("model_sha256", "server_sha256", "template_path", "template_sha256"):
+        if fields.get(key) != runtime[key]:
+            raise ProtocolStop(f"run authorization {key} differs from the inputs manifest")
+    if loaded is not None:
+        for key in ("code_commit", "code_review_commit"):
+            if fields.get(key) != loaded.manifest[key]:
+                raise ProtocolStop(f"run authorization {key} differs from the inputs manifest")
+        if fields.get("a1_constants_sha256") != loaded.manifest["a1_constants"]["sha256"]:
+            raise ProtocolStop("run authorization A1 constants digest differs from the inputs manifest")
+    if run_id is not None and fields.get("run_id") != run_id:
+        raise ProtocolStop("run authorization run_id differs from the requested run")
+    try:
+        floor = int(fields.get("admission_min_free_mib"))
+    except (TypeError, ValueError) as exc:
+        raise ProtocolStop("run authorization admission floor is malformed") from exc
+    if floor != runtime["admission_min_free_mib"]:
+        raise ProtocolStop("run authorization admission floor differs from the inputs manifest")
+    if lease is not None:
+        try:
+            measurement = _measurement_pin(lease, "preflight_measurement")
+        except ProtocolStop as exc:
+            raise ProtocolStop(f"run authorization measurement binding refused: {exc}") from exc
+        if measurement != {"path": fields.get("preflight_measurement_path"),
+                           "sha256": fields.get("preflight_measurement_sha256")}:
+            raise ProtocolStop("lease preflight measurement differs from the signed authorization")
+    if runtime["model_sha256"] != C.DECIDED_MODEL_SHA256 or runtime["server_sha256"] != C.DECIDED_SERVER_SHA256:
+        raise ProtocolStop("runtime model/server digest differs from the decided A4 pins")
+
+
 def _validate_runtime(runtime: Mapping[str, Any]) -> dict:
     """Return the signed core through the one shared runner/checker validator."""
     try:
@@ -349,12 +395,12 @@ def _lease_uuid(lease: Mapping[str, Any] | None) -> str:
     return uuid
 
 
-def _csv_rows(text: str, what: str) -> list[list[str]]:
+def _csv_rows(text: str, what: str, *, allow_empty: bool = False) -> list[list[str]]:
     try:
         rows = [row for row in csv.reader(_io.StringIO(text)) if row and any(cell.strip() for cell in row)]
     except csv.Error as exc:
         raise InfrastructureStop(f"{what}: malformed CSV") from exc
-    if not rows:
+    if not rows and not allow_empty:
         raise InfrastructureStop(f"{what}: empty query")
     return [[cell.strip() for cell in row] for row in rows]
 
@@ -377,7 +423,9 @@ class HttpTransport:
     def get_json(self, path: str):
         try:
             with urllib.request.urlopen(self.base_url + path) as response:  # noqa: S310 - operator endpoint; R1-NO-TIMEOUT
-                return json.loads(response.read().decode())
+                return _strict_json(response.read(), f"endpoint metadata {path}")
+        except ProtocolStop as exc:
+            raise InfrastructureStop(str(exc)) from exc
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             raise InfrastructureStop(f"endpoint metadata {path} is unavailable") from exc
 
@@ -430,25 +478,78 @@ def _endpoint_parts(endpoint: str) -> tuple[str, int]:
 def _listener_pid(run, endpoint: str, server_pid: int) -> int:
     _, port = _endpoint_parts(endpoint)
     text = _run_checked(run, ["ss", "-ltnp", f"sport = :{port}"], "loopback listener query")
-    pids = [int(value) for value in re.findall(r"pid=(\d+)", text)]
+    rows = [line for line in text.splitlines()
+            if re.search(rf"pid={server_pid}(?:,|\))", line)]
+    if len(rows) != 1:
+        raise InfrastructureStop("loopback listener PID does not equal --server-pid exactly once")
+    columns = rows[0].split()
+    if len(columns) < 4 or not re.fullmatch(rf"(?:127\.0\.0\.1|\[::1\]):{port}", columns[3]):
+        raise InfrastructureStop("server listener is not bound to a loopback address")
+    pids = [int(value) for value in re.findall(r"pid=(\d+)", rows[0])]
     if pids != [server_pid]:
         raise InfrastructureStop("loopback listener PID does not equal --server-pid")
     return pids[0]
 
 
-def _recheck_isolation(*, lease: Mapping[str, Any], endpoint: str, server_pid: int, command_runner=None,
-                       environ: Mapping[str, str] | None = None, min_free_mib: int = C.MIN_ADMISSION_FREE_MIB,
-                       preflight_peak_mib: int | None = None) -> dict:
+def _measurement_pin(lease: Mapping[str, Any], key: str) -> dict:
+    pin = lease.get(key)
+    if not isinstance(pin, Mapping) or set(pin) != {"path", "sha256"} or \
+            not isinstance(pin.get("path"), str) or not pin["path"] or not HEX.fullmatch(str(pin.get("sha256", ""))):
+        raise ProtocolStop(f"lease lacks a valid {key} pin")
+    return dict(pin)
+
+
+def _measured_peak(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], preflight_peak_mib: int | None,
+                   measurement_loader: Callable[[str | Path], bytes] | None = None) -> tuple[float, dict]:
+    pin = _measurement_pin(lease, "preflight_measurement")
+    raw = (measurement_loader or _read_external)(pin["path"])
+    if _sha(raw) != pin["sha256"]:
+        raise ProtocolStop("measured preflight receipt differs from its lease pin")
+    receipt = _strict_json(raw, "measured preflight receipt")
+    try:
+        peak = C.validate_measurement(receipt, gpu_uuid=_lease_uuid(lease), runtime=runtime,
+                                      preflight_peak_mib=preflight_peak_mib)
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
+    return peak, pin
+
+
+def _load_admission(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], preflight_peak_mib: int | None,
+                    measurement_loader: Callable[[str | Path], bytes] | None = None,
+                    admission_loader: Callable[[str | Path], bytes] | None = None) -> dict:
+    pin = _measurement_pin(lease, "admission")
+    raw = (admission_loader or _read_external)(pin["path"])
+    if _sha(raw) != pin["sha256"]:
+        raise ProtocolStop("admission receipt differs from its lease pin")
+    receipt = _strict_json(raw, "A4 admission receipt")
+    _measured_peak(runtime=runtime, lease=lease, preflight_peak_mib=preflight_peak_mib,
+                   measurement_loader=measurement_loader)
+    try:
+        return C.validate_admission(receipt, gpu_uuid=_lease_uuid(lease), runtime=runtime,
+                                    preflight_peak_mib=preflight_peak_mib,
+                                    measurement_pin=_measurement_pin(lease, "preflight_measurement"))
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
+
+
+def _is_nonnegative_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def admit(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], preflight_peak_mib: int | None,
+          command_runner: Callable[[Sequence[str]], Any] | None = None,
+          environ: Mapping[str, str] | None = None,
+          measurement_loader: Callable[[str | Path], bytes] | None = None,
+          now: Callable[[], str] = _utc_now) -> dict:
+    """Admit a leased Ada before the A4 server loads; this is the only free-floor check."""
+    runtime = _validate_runtime(runtime)
     uuid = _lease_uuid(lease)
     env = dict(os.environ if environ is None else environ)
     if env.get("CUDA_VISIBLE_DEVICES") != uuid:
         raise InfrastructureStop("CUDA_VISIBLE_DEVICES is not exactly the leased GPU UUID")
-    if not isinstance(min_free_mib, int) or isinstance(min_free_mib, bool) or min_free_mib < C.MIN_ADMISSION_FREE_MIB:
-        raise ProtocolStop("signed Ada admission floor is below 34 GiB")
-    peak = preflight_peak_mib if preflight_peak_mib is not None else lease.get("preflight_peak_mib")
-    if not isinstance(peak, (int, float)) or isinstance(peak, bool) or not math.isfinite(float(peak)) or peak < 0:
-        raise ProtocolStop("preflight peak memory is required from --preflight-peak-mib or the lease")
-    floor = max(float(min_free_mib), C.MIN_ADMISSION_FREE_MIB, float(peak) + 4 * 1024)
+    peak, measurement = _measured_peak(runtime=runtime, lease=lease, preflight_peak_mib=preflight_peak_mib,
+                                       measurement_loader=measurement_loader)
+    floor = max(float(runtime["admission_min_free_mib"]), float(C._measured_floor(peak)))
     run = command_runner or _default_command
     gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
                                   "--format=csv,noheader,nounits"], "all-card GPU query")
@@ -465,16 +566,84 @@ def _recheck_isolation(*, lease: Mapping[str, Any], endpoint: str, server_pid: i
     if not math.isfinite(free_mib) or free_mib < 0:
         raise InfrastructureStop("GPU free-memory metadata is malformed")
     if free_mib < floor:
-        raise InfrastructureStop("leased card is below max(signed floor, 34 GiB, preflight peak + 4 GiB)")
+        raise InfrastructureStop("leased card is below the signed admission floor before server load")
     process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
                                       "--format=csv,noheader,nounits"], "all-card process query")
-    process_rows = _csv_rows(process_text, "all-card process query")
+    process_rows = _csv_rows(process_text, "all-card process query", allow_empty=True)
+    if any(len(row) != 4 for row in process_rows):
+        raise InfrastructureStop("all-card process query is malformed")
+    co_tenant_count, co_tenant_memory = 0, 0.0
+    for row in (row for row in process_rows if row[0] == uuid):
+        if "llama-server" in row[2]:
+            raise InfrastructureStop("admission requires no llama-server already loaded on the leased card")
+        try:
+            used_mib = float(row[3])
+        except ValueError as exc:
+            raise InfrastructureStop("co-tenant memory metadata is malformed") from exc
+        if not math.isfinite(used_mib) or used_mib < 0:
+            raise InfrastructureStop("co-tenant memory metadata is malformed")
+        co_tenant_count += 1
+        co_tenant_memory += used_mib
+    receipt = {"schema": ADMISSION_SCHEMA, "pass": True, "gpu_uuid": uuid, "gpu_name": matched[0][1],
+               "driver": matched[0][2], "free_memory_mib": free_mib, "admission_floor_mib": floor,
+               "signed_admission_min_free_mib": runtime["admission_min_free_mib"],
+               "preflight_peak_mib": peak, "preflight_measurement": measurement,
+               "co_tenant_count": co_tenant_count, "co_tenant_memory_mib": co_tenant_memory,
+               "checked_utc": now()}
+    try:
+        return C.validate_admission(receipt, gpu_uuid=uuid, runtime=runtime,
+                                    preflight_peak_mib=preflight_peak_mib, measurement_pin=measurement)
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
+
+
+def _recheck_isolation(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: str,
+                       server_pid: int, admission: Mapping[str, Any],
+                       command_runner=None, environ: Mapping[str, str] | None = None) -> dict:
+    uuid = _lease_uuid(lease)
+    env = dict(os.environ if environ is None else environ)
+    if env.get("CUDA_VISIBLE_DEVICES") != uuid:
+        raise InfrastructureStop("CUDA_VISIBLE_DEVICES is not exactly the leased GPU UUID")
+    if not isinstance(admission, Mapping):
+        raise ProtocolStop("post-load isolation requires a valid pre-load admission receipt")
+    try:
+        admission = C.validate_admission(admission, gpu_uuid=uuid, runtime=_validate_runtime(runtime),
+                                         preflight_peak_mib=admission.get("preflight_peak_mib"),
+                                         measurement_pin=admission.get("preflight_measurement"))
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
+    run = command_runner or _default_command
+    server_env = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"],
+                              "server environment query")
+    visible = [line.split("=", 1)[1] for line in server_env.splitlines()
+               if line.startswith("CUDA_VISIBLE_DEVICES=")]
+    if visible != [uuid]:
+        raise InfrastructureStop("server CUDA_VISIBLE_DEVICES is not exactly the leased GPU UUID")
+    gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+                                  "--format=csv,noheader,nounits"], "all-card GPU query")
+    cards = _csv_rows(gpu_text, "all-card GPU query")
+    if any(len(row) != 4 for row in cards):
+        raise InfrastructureStop("all-card GPU query is malformed")
+    matched = [row for row in cards if row[0] == uuid]
+    if len(matched) != 1 or "RTX 6000 Ada" not in matched[0][1]:
+        raise InfrastructureStop("leased RTX 6000 Ada UUID is absent or duplicated")
+    try:
+        free_mib = float(matched[0][3])
+    except ValueError as exc:
+        raise InfrastructureStop("GPU free-memory metadata is malformed") from exc
+    if not math.isfinite(free_mib) or free_mib < 0:
+        raise InfrastructureStop("GPU free-memory metadata is malformed")
+    # The signed free-memory floor was enforced before server load.  Post-load
+    # and pre-seal checks are isolation/co-tenancy observations only.
+    process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+                                      "--format=csv,noheader,nounits"], "all-card process query")
+    process_rows = _csv_rows(process_text, "all-card process query", allow_empty=True)
     if any(len(row) != 4 for row in process_rows):
         raise InfrastructureStop("all-card process query is malformed")
     card_rows = [row for row in process_rows if row[0] == uuid]
-    pid_rows = [row for row in card_rows if row[1] == str(server_pid)]
-    if len(pid_rows) != 1 or "llama-server" not in pid_rows[0][2]:
-        raise InfrastructureStop("server PID is absent or not isolated on the leased UUID")
+    pid_rows = [row for row in process_rows if row[1] == str(server_pid)]
+    if len(pid_rows) != 1 or pid_rows[0][0] != uuid or "llama-server" not in pid_rows[0][2]:
+        raise InfrastructureStop("server PID is absent, duplicated or not isolated on the leased UUID")
     co_tenant_memory = 0.0
     co_tenant_count = 0
     for row in card_rows:
@@ -489,29 +658,23 @@ def _recheck_isolation(*, lease: Mapping[str, Any], endpoint: str, server_pid: i
             co_tenant_memory += used_mib
     listener = _listener_pid(run, endpoint, server_pid)
     return {"gpu_uuid": uuid, "gpu_name": matched[0][1], "driver": matched[0][2],
-            "free_memory_mib": free_mib, "admission_floor_mib": floor,
-            "signed_admission_min_free_mib": min_free_mib,
-            "preflight_peak_mib": float(peak), "listener_pid": listener, "server_pid": server_pid,
+            "free_memory_mib": free_mib, "admission_floor_mib": admission["admission_floor_mib"],
+            "signed_admission_min_free_mib": admission["signed_admission_min_free_mib"],
+            "preflight_peak_mib": admission["preflight_peak_mib"], "listener_pid": listener, "server_pid": server_pid,
             "co_tenant_count": co_tenant_count, "co_tenant_memory_mib": co_tenant_memory}
 
 
-def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: str, server_pid: int,
-              transport=None, command_runner: Callable[[Sequence[str]], Any] | None = None,
-              environ: Mapping[str, str] | None = None, min_free_mib: int = 34 * 1024,
-              preflight_peak_mib: int | None = None, now: Callable[[], str] = _utc_now) -> dict:
-    """Verify lease, all-card PID/listener isolation, endpoint and effective settings without a model call."""
+def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], admission: Mapping[str, Any],
+              endpoint: str, server_pid: int, transport=None,
+              command_runner: Callable[[Sequence[str]], Any] | None = None,
+              environ: Mapping[str, str] | None = None, now: Callable[[], str] = _utc_now) -> dict:
+    """Verify post-load isolation, endpoint identity and verbatim `/props` without a model call."""
     runtime = _validate_runtime(runtime)
     if not isinstance(server_pid, int) or isinstance(server_pid, bool) or server_pid <= 0:
         raise ProtocolStop("server PID must be a positive integer")
     run = command_runner or _default_command
-    signed_floor = runtime["admission_min_free_mib"]
-    caller_floor = signed_floor if min_free_mib is None else min_free_mib
-    if not isinstance(caller_floor, int) or isinstance(caller_floor, bool):
-        raise ProtocolStop("admission floor override must be an integer")
-    host = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid, command_runner=run,
-                              environ=environ, min_free_mib=max(signed_floor, caller_floor),
-                              preflight_peak_mib=preflight_peak_mib)
-    uuid, name, driver, free_mib = host["gpu_uuid"], host["gpu_name"], host["driver"], host["free_memory_mib"]
+    host = _recheck_isolation(runtime=runtime, lease=lease, endpoint=endpoint, server_pid=server_pid,
+                              admission=admission, command_runner=run, environ=environ)
     transport = transport or HttpTransport(endpoint)
 
     health = transport.get_json("/health")
@@ -521,10 +684,18 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint:
     models = transport.get_json("/v1/models")
     if not isinstance(props, Mapping) or not isinstance(models, Mapping):
         raise InfrastructureStop("llama-server metadata is malformed")
+    try:
+        _json_bytes(dict(props))
+        _json_bytes(dict(models))
+    except (TypeError, ValueError) as exc:
+        raise InfrastructureStop("llama-server metadata is not strict JSON") from exc
+    model_data = models.get("data")
+    if not isinstance(model_data, list) or any(not isinstance(item, Mapping) for item in model_data):
+        raise InfrastructureStop("llama-server /v1/models data is malformed")
     model_path = props.get("model_path") or props.get("model")
     if not isinstance(model_path, str) or Path(model_path).name != Path(runtime["model"]).name:
         raise InfrastructureStop("endpoint model differs from the pinned runtime model")
-    model_ids = [item.get("id") for item in models.get("data", []) if isinstance(item, Mapping)]
+    model_ids = [item.get("id") for item in model_data]
     if model_ids and runtime["model"] not in model_ids and Path(runtime["model"]).name not in model_ids:
         raise InfrastructureStop("endpoint model id differs from the pinned runtime model")
 
@@ -546,36 +717,19 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint:
     args = [line for line in args_text.replace("\0", "\n").splitlines() if line]
     if not args or Path(args[0]).name != "llama-server" or args[1:] != runtime["flags"]:
         raise ProtocolStop("full server argv/template differs from the pinned runtime flags")
-
-    # The effective settings are read back from server metadata, never copied
-    # from the intended request.  The request body must independently carry the
-    # same pinned values, so a matching server default plus explicit override
-    # admits only the signed settings.
-    defaults = props.get("default_generation_settings")
-    if not isinstance(defaults, Mapping):
-        raise InfrastructureStop("server generation defaults are malformed")
-    kwargs = defaults.get("chat_template_kwargs")
-    effective = {
-        "cache_prompt": defaults.get("cache_prompt"),
-        "temperature": defaults.get("temperature"),
-        "seed": defaults.get("seed"),
-        "max_tokens": defaults.get("max_tokens", defaults.get("n_predict")),
-        "chat_template_kwargs": kwargs,
-        "thinking": kwargs.get("enable_thinking") if isinstance(kwargs, Mapping) else None,
-    }
-    if effective != {**runtime["request"], "thinking": False}:
-        raise InfrastructureStop("server-reported effective settings differ from the pinned runtime")
+    generation = props.get("default_generation_settings")
+    if not isinstance(generation, Mapping) or generation.get("n_ctx") != 32768 or props.get("total_slots") != 1:
+        raise InfrastructureStop("/props n_ctx/total_slots differ from the pinned server route")
+    try:
+        if C.utc_datetime(admission["checked_utc"]) > C.utc_datetime(now()):
+            raise ProtocolStop("post-load preflight predates the pre-load admission receipt")
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
     return {"schema": PREFLIGHT_SCHEMA, "pass": True, "endpoint": endpoint, "server_pid": server_pid,
-            "gpu_uuid": uuid, "gpu_name": name, "driver": driver, "free_memory_mib": free_mib,
-            "model": runtime["model"], "model_sha256": model_sha, "server_sha256": server_sha,
+            **host, "model": runtime["model"], "model_sha256": model_sha, "server_sha256": server_sha,
             "template_path": runtime["template_path"], "template_sha256": template_sha,
-            "server_defaults": dict(defaults), "effective": effective,
-            "effective_source": "/props.default_generation_settings",
-            "admission_floor_mib": host["admission_floor_mib"],
-            "signed_admission_min_free_mib": host["signed_admission_min_free_mib"],
-            "preflight_peak_mib": host["preflight_peak_mib"], "listener_pid": host["listener_pid"],
-            "co_tenant_count": host["co_tenant_count"], "co_tenant_memory_mib": host["co_tenant_memory_mib"],
-            "server_args_sha256": _sha(args_text.encode()), "checked_utc": now()}
+            "props": dict(props), "n_ctx": generation["n_ctx"], "total_slots": props["total_slots"],
+            "admission": dict(admission), "server_args_sha256": _sha(args_text.encode()), "checked_utc": now()}
 
 
 @dataclass
@@ -588,6 +742,7 @@ class LoadedInputs:
     row_by_pid: dict[str, dict]
     nodes: dict[str, str]
     inert_ids: set[str]
+    primary_dev: set[str]
     primary_dev_non_inert: set[str]
     potential_ids: set[str]
     positive_ids: set[str]
@@ -630,36 +785,18 @@ def _default_assignment(primary: Mapping[str, Any]) -> dict:
         raise ProtocolStop("primary split cannot be loaded") from exc
 
 
-def _row_instance(row: Mapping[str, Any]) -> str:
-    parts = str(row.get("proposal_id", "")).split(":")
-    return row.get("instance") or (parts[1] if len(parts) == 3 else "")
-
-
-def _split_of(row: Mapping[str, Any], assignments: Mapping[str, Mapping[str, str]]) -> str:
-    instance = _row_instance(row)
-    if instance not in assignments or assignments[instance].get("node") != row.get("node"):
-        raise ProtocolStop(f"{row.get('proposal_id')}: row is outside the pinned split or names another node")
-    return assignments[instance]["split"]
-
-
-def _repeat_key(row: Mapping[str, Any]):
-    return row.get("node"), row.get("incumbent_hash"), row.get("candidate_hash")
-
-
-def _primary_dev(rows_by_source: Mapping[str, Sequence[Mapping[str, Any]]], sweep1_rows,
-                 assignments: Mapping[str, Mapping[str, str]], allowed_nodes: set[str]) -> set[str]:
-    train_keys, dev = set(), []
-    for source, rows in rows_by_source.items():
-        for row in rows:
-            split = _split_of(row, assignments)
-            if split == "train":
-                train_keys.add(_repeat_key(row))
-            elif split == "dev" and row.get("node") in allowed_nodes:
-                dev.append(row)
-    for row in sweep1_rows:
-        if _split_of(row, assignments) == "train":
-            train_keys.add(_repeat_key(row))
-    return {row["proposal_id"] for row in dev if _repeat_key(row) not in train_keys}
+def _builder_primary_dev(rows_by_source: Mapping[str, Sequence[Mapping[str, Any]]], sweep1_rows,
+                         primary: Mapping[str, Any]) -> set[str]:
+    """Use the builder's signed PRE-DUP primary-dev population, without a node filter."""
+    from r1.c3 import gate_input_builder as B
+    split_sha = primary["split_file"]["sha256"]
+    sources = [B.Source("sweep2", list(rows_by_source["sweep2"])),
+               B.Source("g5", list(rows_by_source["g5"]), split_sha256=split_sha),
+               B.Source("sweep1", list(sweep1_rows))]
+    try:
+        return B.primary_dev_population(sources)
+    except B.BuilderError as exc:
+        raise ProtocolStop(f"PRE-DUP primary-dev population cannot be derived: {exc}") from exc
 
 
 def _validate_table_rows(source: str, rows: Sequence[Mapping[str, Any]], primary: Mapping[str, Any]) -> None:
@@ -756,6 +893,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
                  sweep1_path: str | Path | None = None, receipt_paths: Mapping[str, str | Path] | None = None,
                  release_root: str | Path | None = None, label_loader: Callable | None = None,
                  assignment_loader: Callable[[Mapping[str, Any]], dict] | None = None,
+                 population_loader: Callable[[Mapping[str, Sequence[Mapping[str, Any]]], Sequence[Mapping[str, Any]], Mapping[str, Any]], set[str]] | None = None,
                  expected_roster_sha256: str | None = None,
                  library_versions: Mapping[str, str] | None = None,
                  amendment_checker: Callable[[str | Path], Mapping[str, Any]] | None = None,
@@ -827,10 +965,9 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
         seen_sweep1.add(pid)
 
     assignments = (assignment_loader or _default_assignment)(primary)
-    allowed_nodes = set(primary["t0_nodes"]) | set(primary["t1"]["suites"])
-    primary_dev = _primary_dev(rows_by_source, sweep1, assignments, allowed_nodes)
+    primary_dev = (population_loader or _builder_primary_dev)(rows_by_source, sweep1, primary)
     row_by_pid = {row["proposal_id"]: row for rows in rows_by_source.values() for row in rows}
-    inert = {pid for pid, row in row_by_pid.items() if rule_skip(row)}
+    inert = {pid for pid, row in row_by_pid.items() if is_noop(row)}
     non_inert_dev = primary_dev - inert
 
     receipt_pins, raw_receipts, training = {}, {}, {}
@@ -933,6 +1070,7 @@ def _library_versions() -> dict:
 def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expected_sha256: str,
                          primary: Mapping[str, Any] | None = None, root: str | Path | None = None,
                          assignment_loader: Callable[[Mapping[str, Any]], dict] | None = None,
+                         population_loader: Callable[[Mapping[str, Sequence[Mapping[str, Any]]], Sequence[Mapping[str, Any]], Mapping[str, Any]], set[str]] | None = None,
                          expected_runtime: Mapping[str, Any] | None = None,
                          expected_roster_sha256: str | None = None) -> LoadedInputs:
     """Load and re-derive every roster, digest, split, inert and population binding without labels."""
@@ -1026,10 +1164,9 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
                 len(set(cal[key])) != len(cal[key]):
             raise ProtocolStop(f"calibration {key} must be a unique string list")
     assignments = (assignment_loader or _default_assignment)(primary)
-    allowed_nodes = set(primary["t0_nodes"]) | set(primary["t1"]["suites"])
-    primary_dev = _primary_dev(rows_by_source, sweep1, assignments, allowed_nodes)
+    primary_dev = (population_loader or _builder_primary_dev)(rows_by_source, sweep1, primary)
     row_by_pid = {row["proposal_id"]: row for rows in rows_by_source.values() for row in rows}
-    inert = {pid for pid, row in row_by_pid.items() if rule_skip(row)}
+    inert = {pid for pid, row in row_by_pid.items() if is_noop(row)}
     if sorted(inert) != manifest["inert_ids"] or _ids_sha(inert) != manifest["inert_ids_sha256"]:
         raise ProtocolStop("inert IDs differ from the rederived signed rule layer")
     potential, positive, excluded = set(cal["ids"]), set(cal["positive_ids"]), set(cal["excluded_ids"])
@@ -1041,7 +1178,7 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
             _ids_sha(excluded) != cal["excluded_ids_sha256"] or len(potential) < 2 or len(positive) < 2:
         raise ProtocolStop("calibration potential/excluded/positive populations differ from the signed partition")
     return LoadedInputs(manifest, expected_sha256, primary, rows_by_source, sweep1, row_by_pid, nodes,
-                        inert, primary_dev - inert, potential, positive, excluded, assignments,
+                        inert, primary_dev, primary_dev - inert, potential, positive, excluded, assignments,
                         _g5_tail_laws(storage, g5_receipt or {}))
 
 
@@ -1156,13 +1293,15 @@ def _raw_reply_row(pid: str, reply: ModelReply) -> dict:
 def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: Mapping[str, Any],
             endpoint: str, server_pid: int, authorization: str | None, repo_root: str | Path,
             authorization_sha256: str | None = None, authorization_checker=None,
-            transport=None, command_runner=None, environ=None,
-            min_free_mib: int = 34 * 1024, preflight_peak_mib: int | None = None,
+            transport=None, command_runner=None, environ=None, preflight_peak_mib: int | None = None,
+            measurement_loader: Callable[[str | Path], bytes] | None = None,
+            admission_loader: Callable[[str | Path], bytes] | None = None,
             release_guard=None, now: Callable[[], str] = _utc_now,
             process_id: int | None = None) -> dict:
     """One prediction-pass call per non-inert ID; inert rows are point masses with zero calls."""
-    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
-                         authorization_sha256=authorization_sha256, checker=authorization_checker)
+    auth = _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
+                                authorization_sha256=authorization_sha256, checker=authorization_checker)
+    _check_runtime_authorization(auth, loaded.manifest["runtime"], loaded=loaded, run_id=run_id, lease=lease)
     _require_pre_release(release_guard)
     name, second = _attempt_paths(attempt)
     prior = _prior_infrastructure_stop(storage, attempt, run_id)
@@ -1173,14 +1312,19 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
                     "uncalibrated_predictions.json", "prediction_receipt.json")]
     if any(storage.exists(path) for path in final_names):
         raise ProtocolStop("prediction outputs already exist; attempt directories are write-once")
+    # Admission and post-load preflight are pre-attempt checks.  A refusal here
+    # leaves attempt-NN absent and therefore does not consume either attempt.
+    admission = _load_admission(runtime=loaded.manifest["runtime"], lease=lease,
+                                preflight_peak_mib=preflight_peak_mib,
+                                measurement_loader=measurement_loader, admission_loader=admission_loader)
+    preflight_receipt = preflight(runtime=loaded.manifest["runtime"], lease=lease, admission=admission,
+                                  endpoint=endpoint, server_pid=server_pid, transport=transport,
+                                  command_runner=command_runner, environ=environ, now=now)
     calls_journal = raw_journal = None
     try:
-        admission = preflight(runtime=loaded.manifest["runtime"], lease=lease, endpoint=endpoint,
-                              server_pid=server_pid, transport=transport, command_runner=command_runner,
-                              environ=environ, min_free_mib=min_free_mib,
-                              preflight_peak_mib=preflight_peak_mib, now=now)
+        storage.mkdir(name)
         storage.write_once(prefix + "runtime.json", _json_bytes(_runtime_wire(loaded.manifest["runtime"])))
-        storage.write_once(prefix + "preflight.json", _json_bytes(admission))
+        storage.write_once(prefix + "preflight.json", _json_bytes(preflight_receipt))
         prior_model = PM.ManagerQuestionPrior(llm=None, fallback=None, model_id=loaded.manifest["runtime"]["model"])
         transport = transport or HttpTransport(endpoint)
         predictions = {pid: [1.0] + [0.0] * 11 for pid in sorted(loaded.inert_ids)}
@@ -1250,11 +1394,11 @@ def predict(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: 
                   "n_fallback": len(fallbacks), "n_model_calls": len(call_rows), "n_calls": len(call_rows),
                   "n_prompt_tokens": sum(row["prompt_tokens"] or 0 for row in call_rows),
                   "n_completion_tokens": sum(row["completion_tokens"] or 0 for row in call_rows)}
-        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
-                                     command_runner=command_runner, environ=environ,
-                                     min_free_mib=max(loaded.manifest["runtime"]["admission_min_free_mib"], min_free_mib),
-                                     preflight_peak_mib=preflight_peak_mib)
-        preseal = {"schema": PRESEAL_SCHEMA, "pass": True, **preseal, "checked_utc": now()}
+        preseal = _recheck_isolation(runtime=loaded.manifest["runtime"], lease=lease, endpoint=endpoint,
+                                     server_pid=server_pid, admission=admission,
+                                     command_runner=command_runner, environ=environ)
+        preseal = {"schema": PRESEAL_SCHEMA, "pass": True, **preseal, "admission": dict(admission),
+                   "checked_utc": now()}
         storage.write_once(prefix + "prediction_preseal.json", _json_bytes(preseal))
         receipt = {"schema": PREDICTION_RECEIPT_SCHEMA, "pass": True, "run_id": run_id, "attempt": attempt,
                    "prior_infrastructure_stop": prior, "process_id": os.getpid() if process_id is None else process_id,
@@ -1294,13 +1438,15 @@ def _journal_rows(storage, path: str, what: str) -> list[dict]:
 def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: Mapping[str, Any],
            endpoint: str, server_pid: int, authorization: str | None, repo_root: str | Path,
            authorization_sha256: str | None = None, authorization_checker=None,
-           transport=None, command_runner=None, environ=None,
-           min_free_mib: int = 34 * 1024, preflight_peak_mib: int | None = None,
+           transport=None, command_runner=None, environ=None, preflight_peak_mib: int | None = None,
+           measurement_loader: Callable[[str | Path], bytes] | None = None,
+           admission_loader: Callable[[str | Path], bytes] | None = None,
            release_guard=None, now: Callable[[], str] = _utc_now,
            process_id: int | None = None) -> dict:
     """Fresh-process/fresh-server replay of every non-inert PRE-DUP primary-dev ID."""
-    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
-                         authorization_sha256=authorization_sha256, checker=authorization_checker)
+    auth = _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
+                                authorization_sha256=authorization_sha256, checker=authorization_checker)
+    _check_runtime_authorization(auth, loaded.manifest["runtime"], loaded=loaded, run_id=run_id, lease=lease)
     _require_pre_release(release_guard)
     name, _ = _attempt_paths(attempt)
     prior = _prior_infrastructure_stop(storage, attempt, run_id)
@@ -1314,18 +1460,29 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
     if any(storage.exists(prefix + file) for file in ("replay_calls.jsonl", "replay_raw_replies.jsonl",
                                                        "replay_preflight.json", "replay_receipt.json", "STOP.json")):
         raise ProtocolStop("replay outputs already exist; replay is write-once")
+    prediction_preflight = _read_json(storage, prefix + "preflight.json", "prediction preflight")
+    prediction_preseal = _read_json(storage, prefix + "prediction_preseal.json", "prediction preseal")
+    runner_pid = os.getpid() if process_id is None else process_id
+    if runner_pid == prediction.get("process_id"):
+        raise ProtocolStop("replay must run in a fresh process")
+    if server_pid == prediction.get("server_pid"):
+        raise ProtocolStop("replay requires a restarted llama-server process")
+    admission = _load_admission(runtime=loaded.manifest["runtime"], lease=lease,
+                                preflight_peak_mib=preflight_peak_mib,
+                                measurement_loader=measurement_loader, admission_loader=admission_loader)
+    try:
+        if C.utc_datetime(admission["checked_utc"]) < C.utc_datetime(prediction_preseal.get("checked_utc")):
+            raise ProtocolStop("replay admission predates the prediction pre-seal check")
+    except C.ContractError as exc:
+        raise ProtocolStop(str(exc)) from exc
+    if admission == prediction_preflight.get("admission"):
+        raise ProtocolStop("replay requires a distinct pre-load admission receipt")
+    preflight_receipt = preflight(runtime=loaded.manifest["runtime"], lease=lease, admission=admission,
+                                  endpoint=endpoint, server_pid=server_pid, transport=transport,
+                                  command_runner=command_runner, environ=environ, now=now)
     calls_journal = raw_journal = None
     try:
-        admission = preflight(runtime=loaded.manifest["runtime"], lease=lease, endpoint=endpoint,
-                              server_pid=server_pid, transport=transport, command_runner=command_runner,
-                              environ=environ, min_free_mib=min_free_mib,
-                              preflight_peak_mib=preflight_peak_mib, now=now)
-        runner_pid = os.getpid() if process_id is None else process_id
-        if runner_pid == prediction.get("process_id"):
-            raise ProtocolStop("replay must run in a fresh process")
-        if server_pid == prediction.get("server_pid"):
-            raise ProtocolStop("replay requires a restarted llama-server process")
-        storage.write_once(prefix + "replay_preflight.json", _json_bytes(admission))
+        storage.write_once(prefix + "replay_preflight.json", _json_bytes(preflight_receipt))
         prior_model = PM.ManagerQuestionPrior(llm=None, fallback=None, model_id=loaded.manifest["runtime"]["model"])
         transport = transport or HttpTransport(endpoint)
         raw_pred = {row["proposal_id"]: row for row in _journal_rows(storage, prefix + "raw_replies.jsonl",
@@ -1379,11 +1536,11 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
                     mismatches.append({"proposal_id": pid, "reason": "vector_tolerance"})
         if mismatches:
             raise ProtocolStop(f"replay mismatch (no retry): {mismatches[0]['reason']} {mismatches[0]['proposal_id']}")
-        preseal = _recheck_isolation(lease=lease, endpoint=endpoint, server_pid=server_pid,
-                                     command_runner=command_runner, environ=environ,
-                                     min_free_mib=max(loaded.manifest["runtime"]["admission_min_free_mib"], min_free_mib),
-                                     preflight_peak_mib=preflight_peak_mib)
-        preseal = {"schema": PRESEAL_SCHEMA, "pass": True, **preseal, "checked_utc": now()}
+        preseal = _recheck_isolation(runtime=loaded.manifest["runtime"], lease=lease, endpoint=endpoint,
+                                     server_pid=server_pid, admission=admission,
+                                     command_runner=command_runner, environ=environ)
+        preseal = {"schema": PRESEAL_SCHEMA, "pass": True, **preseal, "admission": dict(admission),
+                   "checked_utc": now()}
         storage.write_once(prefix + "replay_preseal.json", _json_bytes(preseal))
         receipt = {"schema": REPLAY_RECEIPT_SCHEMA, "pass": True, "run_id": run_id, "attempt": attempt,
                    "prior_infrastructure_stop": prior, "process_id": runner_pid, "prediction_process_id":
@@ -1392,7 +1549,7 @@ def replay(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, lease: M
                    "inputs_manifest_sha256": loaded.sha256, "n_calls": n_calls, "n_mismatches": 0,
                    "raw_replies_identical": True, "max_abs_bin_probability_difference": max_diff,
                    "tolerance": REPLAY_TOLERANCE,
-                   "comparison": "uncalibrated dev vectors; frozen clipped isotonic maps are 1-Lipschitz, so this bounds final vectors",
+                   "comparison": "raw replies are identical; uncalibrated dev vectors agree within tolerance and final vectors are identical",
                    "calls": {"path": prefix + "replay_calls.jsonl",
                              "sha256": _sha(storage.read_bytes(prefix + "replay_calls.jsonl"))},
                    "raw_replies": {"path": prefix + "replay_raw_replies.jsonl",
@@ -1434,8 +1591,9 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
           authorization_checker=None, label_loader: Callable | None = None, release_guard=None, isotonic_factory=None,
           preselect_scorer=None, base_rate_builder=None, now: Callable[[], str] = _utc_now) -> dict:
     """Receipted train/dev PRE-SELECT, then weighted isotonic fit, final predictions and completion."""
-    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
-                         authorization_sha256=authorization_sha256, checker=authorization_checker)
+    auth = _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=loaded.sha256,
+                                authorization_sha256=authorization_sha256, checker=authorization_checker)
+    _check_runtime_authorization(auth, loaded.manifest["runtime"], loaded=loaded, run_id=run_id)
     _require_pre_release(release_guard)
     name, second = _attempt_paths(attempt)
     prior = _prior_infrastructure_stop(storage, attempt, run_id)
@@ -1445,6 +1603,13 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
         raise ProtocolStop("score outputs already exist; scoring is write-once")
     prediction = _read_json(storage, prefix + "prediction_receipt.json", "prediction receipt")
     replay_receipt = _read_json(storage, prefix + "replay_receipt.json", "replay receipt")
+    signed_measurement = {"path": auth["fields"].get("preflight_measurement_path"),
+                          "sha256": auth["fields"].get("preflight_measurement_sha256")}
+    for host_file in ("preflight.json", "replay_preflight.json"):
+        host = _read_json(storage, prefix + host_file, host_file)
+        if not isinstance(host, Mapping) or not isinstance(host.get("admission"), Mapping) or \
+                host["admission"].get("preflight_measurement") != signed_measurement:
+            raise ProtocolStop(f"{host_file} differs from the signed preflight measurement")
     if prediction.get("pass") is not True or replay_receipt.get("pass") is not True or \
             prediction.get("run_id") != run_id or replay_receipt.get("run_id") != run_id or \
             prediction.get("attempt") != attempt or replay_receipt.get("attempt") != attempt or \
@@ -1505,7 +1670,7 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
         raise ProtocolStop("potential calibration support includes a row without a valid raw answer")
     bases = (base_rate_builder or AF.base_rates)(trows)
     uncalibrated = _read_json(storage, prefix + "uncalibrated_predictions.json", "uncalibrated predictions")["predictions"]
-    dev_rows = [row for row in trows if row["proposal_id"] in loaded.primary_dev_non_inert and
+    dev_rows = [row for row in trows if row["proposal_id"] in loaded.primary_dev and
                 row["soft"] is not None and row["source"] in ("sweep2", "g5") and row["split"] == "dev"]
     if not dev_rows:
         raise ProtocolStop("PRE-SELECT has no labelled primary-dev row")
@@ -1664,13 +1829,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     b.add_argument("--code-review-commit", required=True)
     b.add_argument("--roster-sha256", required=True)
 
-    p = sub.add_parser("preflight", help="metadata-only lease/PID/endpoint/effective-settings check")
+    a = sub.add_parser("admit", help="pre-load Ada admission; print the receipt before starting llama-server")
+    a.add_argument("--runtime", required=True)
+    a.add_argument("--lease", required=True)
+    a.add_argument("--preflight-peak-mib", required=True, type=int)
+
+    p = sub.add_parser("preflight", help="post-load metadata-only lease/PID/endpoint/props check")
     p.add_argument("--runtime", required=True)
     p.add_argument("--lease", required=True)
+    p.add_argument("--admission", required=True)
     p.add_argument("--endpoint", required=True)
     p.add_argument("--server-pid", required=True, type=int)
-    p.add_argument("--min-free-mib", type=int, default=34 * 1024)
-    p.add_argument("--preflight-peak-mib", type=int)
+    p.add_argument("--preflight-peak-mib", required=True, type=int)
 
     for name in ("predict", "replay"):
         q = sub.add_parser(name, help=name + " one write-once attempt")
@@ -1684,8 +1854,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         q.add_argument("--lease", required=True)
         q.add_argument("--endpoint", required=True)
         q.add_argument("--server-pid", required=True, type=int)
-        q.add_argument("--min-free-mib", type=int, default=34 * 1024)
-        q.add_argument("--preflight-peak-mib", type=int)
+        q.add_argument("--preflight-peak-mib", required=True, type=int)
 
     s = sub.add_parser("score", help="receipted train/dev PRE-SELECT, isotonic fit and completion")
     s.add_argument("--run-root", required=True)
@@ -1710,10 +1879,21 @@ def main(argv: Sequence[str] | None = None) -> int:
                                   release_guard=lambda: F.test_release_rows(Path(args.repo_root)))
             print(json.dumps(result, indent=1, sort_keys=True))
             return 0
+        if args.cmd == "admit":
+            result = admit(runtime=_read_runtime(args.runtime), lease=_read_lease(args.lease),
+                           preflight_peak_mib=args.preflight_peak_mib)
+            print(json.dumps(result, indent=1, sort_keys=True))
+            return 0
         if args.cmd == "preflight":
-            result = preflight(runtime=_read_runtime(args.runtime), lease=_read_lease(args.lease),
-                               endpoint=args.endpoint, server_pid=args.server_pid, min_free_mib=args.min_free_mib,
-                               preflight_peak_mib=args.preflight_peak_mib)
+            runtime, lease = _read_runtime(args.runtime), _read_lease(args.lease)
+            admission_raw = _read_external(args.admission)
+            admission_pin = _measurement_pin(lease, "admission")
+            if admission_pin["path"] != args.admission or _sha(admission_raw) != admission_pin["sha256"]:
+                raise ProtocolStop("--admission differs from the lease admission pin")
+            admission = _load_admission(runtime=runtime, lease=lease,
+                                        preflight_peak_mib=args.preflight_peak_mib)
+            result = preflight(runtime=runtime, lease=lease, admission=admission,
+                               endpoint=args.endpoint, server_pid=args.server_pid)
             print(json.dumps(result, indent=1, sort_keys=True))
             return 0
         storage = LocalStorage(args.run_root)
@@ -1725,7 +1905,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.cmd in ("predict", "replay"):
             kwargs = dict(storage=storage, loaded=loaded, run_id=args.run_id, attempt=args.attempt,
                           lease=_read_lease(args.lease), endpoint=args.endpoint, server_pid=args.server_pid,
-                          min_free_mib=args.min_free_mib, preflight_peak_mib=args.preflight_peak_mib,
+                          preflight_peak_mib=args.preflight_peak_mib,
                           release_guard=lambda: F.test_release_rows(Path(args.repo_root)), **auth_kwargs)
             result = predict(**kwargs) if args.cmd == "predict" else replay(**kwargs)
         else:

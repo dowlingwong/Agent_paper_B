@@ -4,9 +4,11 @@
 test label, evaluation value, credential, host or sealed outcome was opened. This record is not a scientific result and
 does not authorize a run or release.
 
-**Final fixed implementation tip.** `local-20261210-01-a4-gate-release-path-v2-r2` at
-`23c9acd33c401abca53330720ff544a99fa13ee8` (`Check A4 publication before protected artifact reads`). This documentation-only follow-up does not change the
-executable bytes at that tip.
+**Current B1–B5/m1–m5 checkpoint.** The resumed source branch
+`local-20261210-01-a4-gate-release-path-v2-r2` contains the admission/preflight split, realistic `/props`, no-op-only
+inert handling, builder-derived PRE-DUP population, signed measurement binding and host-evidence chronology fixes.
+The final focused suite at this checkpoint is **142 passed in 245.83 s** with LightGBM absent. Final split branch
+tips and matched full-suite evidence are recorded in the `coord/local` delivery report.
 
 **Historical synthetic suite evidence.** The earlier synthetic focused run at `1060dc253` reported 102 passed in
 155.93 s with LightGBM absent, using generated feature rows, generated train/dev soft labels and fake
@@ -31,15 +33,18 @@ TMPDIR=<fresh> PYTHONDONTWRITEBYTECODE=1 /Users/wongdowling/anaconda3/bin/python
 contract is used by runner, checker and fixtures; the authorization draft has the checker's exact key set;
 `build-inputs` requires the signed amendment before table or label access; malformed HTTP envelopes are protocol
 STOPs; fallback reasons are limited to the signed allowlist; attempt 2 requires the complete prior infrastructure STOP
-in `predict`, `replay` and `score`; Ada admission verifies the signed floor, measured peak, template source, effective
-settings and start/pre-seal co-tenant count/memory; the prerequisite checker hashes but never decodes the free-text
+in `predict`, `replay` and `score`; Ada admission verifies the signed floor, measured peak, template source, verbatim
+`/props` route and admission/pre-seal co-tenant count/memory; the prerequisite checker hashes but never decodes the free-text
 chain report; `CHAIN_ROW` must predate the test-release row; reviews bind the exact record/code/checker/host object;
 PRE-SELECT detail is schema-validated; the secondary reader derives committed authority for an explicit tier and
 requires publication plus prerequisites; and the synthetic E2E now proceeds through record assembly, host check,
-bound review, confirmation, test-release row, prerequisite check and secondary read.
+bound review, confirmation, test-release row, prerequisite check and secondary read. Within-campaign duplicates are
+non-inert and receive prediction/replay calls; the signed train/dev reader forbids duplicate audit labels, so they stay
+outside label-gated PRE-SELECT/isotonic fitting exactly as in A3/A5.
 
 **Verification-scope limit.** The checker verifies core source/prediction rederivation, PRE-SELECT schema, signed host
-admission evidence and pinned transitive file hashes. It does not claim recursive journal semantics or call/token
+admission evidence, the signed values-free measurement receipt (path/SHA-256, runtime build, GPU and peak), full
+host-evidence chronology and pinned transitive file hashes. It does not claim recursive journal semantics or call/token
 accounting; that limit is explicit in the host-check `verification_scope`.
 
 ## Proposed Compute handoff and acceptance text
@@ -50,9 +55,11 @@ are published, the final implementation has independent acceptance, and the full
 
 1. Build the immutable bundle with `a4_run build-inputs` on the bound released train/dev inputs. The command must refuse
    an absent, unsigned or mismatched amendment before opening any feature table or train/dev label block.
-2. Lease one RTX 6000 Ada, start the pinned server with the pinned GGUF/template source and flags, and run the
-   metadata-only preflight. Submit values-free evidence showing the signed admission floor, measured peak, effective
-   floor, template digest, server-reported effective settings, and co-tenant count/memory at start and pre-seal.
+2. Lease one RTX 6000 Ada and run `admit` before the pinned server loads. The values-free measurement receipt binds the
+   model/server/template digests and measured peak; the signed authorization binds that receipt's path/SHA-256. Save the
+   admission receipt, pin it in the lease, start the pinned server, then run the metadata-only post-load preflight. Submit
+   values-free evidence showing the signed admission floor, measured peak, template digest, verbatim `/props` with
+   `n_ctx`/`total_slots`, and co-tenant count/memory at admission and pre-seal. Run `admit` again before the replay server loads.
 3. Run `predict`, fresh-process/fresh-server `replay`, then `score` under the exact signed authorization. Preserve the
    write-once STOP/attempt directories, call journals, raw-reply pins, PRE-SELECT, calibration, predictions and
    completion receipt. A malformed envelope is a protocol STOP; only `parse_failed`, `truncated` and `reasoning` are

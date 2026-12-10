@@ -14,7 +14,16 @@ from datetime import datetime
 from typing import Any, Mapping
 
 RUNTIME_SCHEMA = "r1_c3_a4_runtime/v1"
+DECIDED_MODEL_SHA256 = "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+DECIDED_SERVER_SHA256 = "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609"
 MIN_ADMISSION_FREE_MIB = 34 * 1024
+ADMISSION_SCHEMA = "r1_c3_a4_admission/v1"
+ADMISSION_KEYS = {"schema", "pass", "gpu_uuid", "gpu_name", "driver", "free_memory_mib",
+                  "admission_floor_mib", "signed_admission_min_free_mib", "preflight_peak_mib",
+                  "preflight_measurement", "co_tenant_count", "co_tenant_memory_mib", "checked_utc"}
+PREFLIGHT_MEASUREMENT_SCHEMA = "r1_c3_a4_preflight_measurement/v1"
+PREFLIGHT_MEASUREMENT_KEYS = {"schema", "pass", "gpu_uuid", "peak_mib", "admission_min_free_mib",
+                             "model_sha256", "server_sha256", "template_sha256", "checked_utc"}
 RUNTIME_CORE_KEYS = {
     "model", "model_sha256", "server_sha256", "template_path", "template_sha256",
     "admission_min_free_mib", "flags", "request",
@@ -83,21 +92,32 @@ def strict_json(data: bytes, what: str) -> Any:
         raise ContractError(f"{what}: invalid strict JSON") from exc
 
 
+def _flag_values(flags: list[str], *names: str) -> list[str]:
+    values = []
+    for index, flag in enumerate(flags):
+        for name in names:
+            if flag == name:
+                if index + 1 >= len(flags):
+                    raise ContractError(f"runtime {name} lacks a value")
+                values.append(flags[index + 1])
+            elif flag.startswith(name + "="):
+                values.append(flag.split("=", 1)[1])
+    return values
+
+
 def _chat_template_flag(flags: list[str]) -> dict:
-    value = None
+    values = []
     for index, flag in enumerate(flags):
         if flag == "--chat-template-kwargs":
             if index + 1 >= len(flags):
                 raise ContractError("runtime --chat-template-kwargs lacks a value")
-            value = flags[index + 1]
-            break
-        if flag.startswith("--chat-template-kwargs="):
-            value = flag.split("=", 1)[1]
-            break
-    if value is None:
-        raise ContractError("runtime flags lack --chat-template-kwargs")
+            values.append(flags[index + 1])
+        elif flag.startswith("--chat-template-kwargs="):
+            values.append(flag.split("=", 1)[1])
+    if len(values) != 1:
+        raise ContractError("runtime flags need exactly one --chat-template-kwargs")
     try:
-        parsed = json.loads(value)
+        parsed = json.loads(values[0])
     except ValueError as exc:
         raise ContractError("runtime chat-template flags are malformed") from exc
     if not isinstance(parsed, dict) or parsed != {"enable_thinking": False}:
@@ -135,8 +155,13 @@ def validate_runtime(runtime: Mapping[str, Any], *, wire: bool = False) -> dict:
     if not isinstance(flags, list) or any(not isinstance(flag, str) or not flag for flag in flags):
         raise ContractError("runtime flags must be a string list")
     for name, expected in (("-c", "32768"), ("-ngl", "999"), ("-np", "1")):
-        if name not in flags or flags.index(name) + 1 >= len(flags) or flags[flags.index(name) + 1] != expected:
-            raise ContractError(f"runtime flags lack the signed {name} {expected}")
+        values = _flag_values(flags, name)
+        if values != [expected]:
+            raise ContractError(f"runtime flags lack exactly one signed {name} {expected}")
+    for short, long in (("-ctk", "--cache-type-k"), ("-ctv", "--cache-type-v")):
+        values = _flag_values(flags, short, long)
+        if values != ["q8_0"]:
+            raise ContractError(f"runtime flags lack exactly one signed {short}/{long} q8_0")
     if "--jinja" not in flags:
         raise ContractError("runtime flags lack --jinja")
     _chat_template_flag(flags)
@@ -153,6 +178,66 @@ def validate_runtime(runtime: Mapping[str, Any], *, wire: bool = False) -> dict:
 
 def runtime_wire(runtime: Mapping[str, Any]) -> dict:
     return {"schema": RUNTIME_SCHEMA, **validate_runtime(runtime)}
+
+
+def _measured_floor(peak: float) -> int:
+    return max(MIN_ADMISSION_FREE_MIB, math.ceil(float(peak) + 4 * 1024))
+
+
+def _admission_floor(runtime: Mapping[str, Any], peak: float) -> int:
+    return max(int(runtime["admission_min_free_mib"]), _measured_floor(peak))
+
+
+def validate_measurement(receipt: Any, *, gpu_uuid: str, runtime: Mapping[str, Any],
+                         preflight_peak_mib: Any) -> float:
+    """Validate the values-free preflight measurement that fixes the admission floor."""
+    if not isinstance(receipt, dict) or set(receipt) != PREFLIGHT_MEASUREMENT_KEYS or \
+            receipt.get("schema") != PREFLIGHT_MEASUREMENT_SCHEMA or receipt.get("pass") is not True or \
+            receipt.get("gpu_uuid") != gpu_uuid:
+        raise ContractError("measured preflight receipt is malformed or names another card")
+    peak = receipt.get("peak_mib")
+    if not _finite_number(peak) or peak < 0:
+        raise ContractError("measured preflight peak is invalid")
+    measured_floor = _measured_floor(float(peak))
+    if receipt.get("admission_min_free_mib") != measured_floor or \
+            runtime["admission_min_free_mib"] < measured_floor:
+        raise ContractError("signed admission floor is below max(34 GiB, measured peak + 4 GiB)")
+    if any(receipt.get(key) != runtime[key] for key in ("model_sha256", "server_sha256", "template_sha256")):
+        raise ContractError("measured preflight receipt names another runtime build")
+    if not _finite_number(preflight_peak_mib) or float(preflight_peak_mib) != float(peak):
+        raise ContractError("--preflight-peak-mib differs from the measured preflight receipt")
+    utc_datetime(receipt.get("checked_utc"))
+    return float(peak)
+
+
+def validate_admission(receipt: Any, *, gpu_uuid: str, runtime: Mapping[str, Any],
+                       preflight_peak_mib: Any, measurement_pin: Mapping[str, Any]) -> dict:
+    """Validate one pre-load admission receipt and its measured-peak binding."""
+    if not isinstance(receipt, dict) or set(receipt) != ADMISSION_KEYS or \
+            receipt.get("schema") != ADMISSION_SCHEMA or receipt.get("pass") is not True or \
+            receipt.get("gpu_uuid") != gpu_uuid:
+        raise ContractError("A4 admission receipt is malformed or names another card")
+    if not isinstance(measurement_pin, Mapping) or set(measurement_pin) != {"path", "sha256"} or \
+            not isinstance(measurement_pin.get("path"), str) or not measurement_pin["path"] or \
+            not isinstance(measurement_pin.get("sha256"), str) or not HEX.fullmatch(measurement_pin["sha256"]):
+        raise ContractError("A4 admission receipt lacks a valid preflight measurement pin")
+    peak = receipt.get("preflight_peak_mib")
+    if not _finite_number(peak) or peak < 0 or not _finite_number(preflight_peak_mib) or \
+            float(preflight_peak_mib) != float(peak):
+        raise ContractError("A4 admission peak differs from the measured preflight peak")
+    floor = _admission_floor(runtime, float(peak))
+    if receipt.get("admission_floor_mib") != floor or \
+            receipt.get("signed_admission_min_free_mib") != runtime["admission_min_free_mib"] or \
+            runtime["admission_min_free_mib"] < _measured_floor(float(peak)) or \
+            receipt.get("preflight_measurement") != dict(measurement_pin):
+        raise ContractError("A4 admission receipt does not bind the measured peak and signed floor")
+    if not _finite_number(receipt.get("free_memory_mib")) or receipt["free_memory_mib"] < floor:
+        raise ContractError("A4 admission receipt violates the signed Ada admission floor")
+    if not _is_int(receipt.get("co_tenant_count")) or receipt["co_tenant_count"] < 0 or \
+            not _finite_number(receipt.get("co_tenant_memory_mib")) or receipt["co_tenant_memory_mib"] < 0:
+        raise ContractError("A4 admission receipt has invalid co-tenant evidence")
+    utc_datetime(receipt.get("checked_utc"))
+    return _copy_json(dict(receipt), "A4 admission receipt")
 
 
 def validate_fallback_reason(reason: Any, allowed=FALLBACK_REASONS) -> str:

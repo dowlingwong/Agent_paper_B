@@ -7,6 +7,7 @@ generated here.  LightGBM is neither needed nor imported.
 import copy
 import json
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -27,11 +28,29 @@ EMPTY_RELEASE = {"T0": [], "T1": []}
 VALID_TEXT = '{"p_no_effect": 0.2, "p_positive": 0.7, "size": "small"}'
 AUTH = "docs/r1/authorizations/A4_SYNTHETIC.md"
 REPO = "synthetic-repo"
+REAL_PROPS = json.loads((Path(__file__).resolve().parents[2] /
+                         "docs/r1/reports/d3a_driverfix_20261129/captures/success/props.json").read_text())
 
 
 def auth_ok(path, sha256=None, *, root=None, inputs_sha256=None, n_predictions=None):
     assert path == AUTH and root == REPO and n_predictions == 6658
-    return {"path": path, "sha256": sha256, "fields": {}}
+    return {"path": path, "sha256": sha256, "fields": {
+        "model_sha256": F.C.DECIDED_MODEL_SHA256, "server_sha256": F.C.DECIDED_SERVER_SHA256,
+        "template_path": "/models/chat_template.json", "template_sha256": "1" * 64,
+        "admission_min_free_mib": str(F.MIN_ADMISSION_FREE_MIB),
+        "code_commit": CODE, "code_review_commit": REVIEW, "run_id": "synthetic-a4",
+        "a1_constants_sha256": "d" * 64,
+        "preflight_measurement_path": "/measurement/preflight_measurement.json",
+        "preflight_measurement_sha256": "0" * 64}}
+
+
+def _auth_for_lease(lease):
+    def check(*args, **kwargs):
+        result = auth_ok(*args, **kwargs)
+        result["fields"]["preflight_measurement_path"] = lease["preflight_measurement"]["path"]
+        result["fields"]["preflight_measurement_sha256"] = lease["preflight_measurement"]["sha256"]
+        return result
+    return check
 
 
 def amendment_ok(root):
@@ -106,6 +125,16 @@ def _label(row, *, divergent=False):
                                 "delta_label": delta, "se_label": 0.004}}
 
 
+def _synthetic_primary_dev(rows_by_source, sweep1_rows, primary):
+    """Unit-fixture equivalent of the builder's PRE-DUP population (no node filter)."""
+    train_keys = {(row["node"], row["incumbent_hash"], row["candidate_hash"])
+                  for row in list(sweep1_rows) + [row for rows in rows_by_source.values() for row in rows]
+                  if row["instance_seed"] == 1}
+    return {row["proposal_id"] for rows in rows_by_source.values() for row in rows
+            if row["instance_seed"] == 2 and
+            (row["node"], row["incumbent_hash"], row["candidate_hash"]) not in train_keys}
+
+
 def _world():
     assignments = {}
     for node in ("digits_mlp", "mlab_cifar10"):
@@ -160,11 +189,13 @@ def _world():
                                 for source in ("sweep2", "g5")},
                "rule_arms": {"A1": {"constants": {"path": "synthetic/a1.json", "sha256": "d" * 64},
                                       "vectors": {"digits_mlp": a1, "mlab_cifar10": a1}}}}
-    runtime = {"model": "google_gemma-4-31B-it-Q4_K_M.gguf", "model_sha256": "e" * 64,
-               "server_sha256": "f" * 64, "template_path": "/models/chat_template.json",
+    runtime = {"model": "google_gemma-4-31B-it-Q4_K_M.gguf",
+               "model_sha256": F.C.DECIDED_MODEL_SHA256,
+               "server_sha256": F.C.DECIDED_SERVER_SHA256,
+               "template_path": "/models/chat_template.json",
                "template_sha256": "1" * 64, "admission_min_free_mib": F.MIN_ADMISSION_FREE_MIB,
-               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "--jinja",
-                                                      "--chat-template-kwargs", '{"enable_thinking":false}'],
+               "flags": ["-c", "32768", "-ngl", "999", "-np", "1", "-ctk", "q8_0", "-ctv", "q8_0",
+                         "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}'],
                "request": {"cache_prompt": False, "temperature": 0.0, "seed": 0, "max_tokens": 256,
                            "chat_template_kwargs": {"enable_thinking": False}}}
     return {"assignments": assignments, "tables": tables, "table_bytes": table_bytes, "sweep1": sweep1,
@@ -195,11 +226,13 @@ def _build(world, storage=None, **kwargs):
                             runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
                             tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
                             assignment_loader=lambda primary: world["assignments"],
-                            expected_roster_sha256=world["roster_sha"],
+                            population_loader=_synthetic_primary_dev,
+                             expected_roster_sha256=world["roster_sha"],
                             library_versions={"python": "3.11.5", "numpy": "1.24.3", "sklearn": "1.3.0"},
                             amendment_checker=amendment_ok, release_guard=lambda: EMPTY_RELEASE, **kwargs)
     loaded = A.load_signed_manifest(storage=storage, expected_sha256=result["sha256"], primary=world["primary"],
-                                    assignment_loader=lambda primary: world["assignments"])
+                                    assignment_loader=lambda primary: world["assignments"],
+                                    population_loader=_synthetic_primary_dev)
     return storage, result, loaded
 
 
@@ -217,9 +250,10 @@ class FakeTransport:
         if path == "/health":
             return {"status": "ok"}
         if path == "/props":
-            return {"model_path": "/models/" + self.world["runtime"]["model"],
-                    "model_sha256": self.world["runtime"]["model_sha256"],
-                    "default_generation_settings": {**self.world["runtime"]["request"], "thinking": False}}
+            props = copy.deepcopy(REAL_PROPS)
+            props["model_path"] = "/models/" + self.world["runtime"]["model"]
+            props["model_alias"] = props["model_path"]
+            return props
         if path == "/v1/models":
             return {"data": [{"id": self.world["runtime"]["model"]}]}
         raise AssertionError(path)
@@ -236,31 +270,58 @@ class FakeTransport:
 
 
 class FakeCommands:
-    def __init__(self, world, pid=1234, wrong_card=False):
+    def __init__(self, world, pid=1234, wrong_card=False, free_mib=49140, co_tenants=""):
         self.world, self.pid, self.wrong_card = world, pid, wrong_card
+        self.free_mib, self.co_tenants = free_mib, co_tenants
 
     def __call__(self, args):
         if args[:2] == ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free"]:
-            return SimpleNamespace(returncode=0, stdout=f"{UUID},NVIDIA RTX 6000 Ada,550.0,80000\n")
+            return SimpleNamespace(returncode=0, stdout=f"{UUID},NVIDIA RTX 6000 Ada,550.0,{self.free_mib}\n")
         if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
             card = "GPU-99999999-9999-9999-9999-999999999999" if self.wrong_card else UUID
-            return SimpleNamespace(returncode=0, stdout=f"{card},{self.pid},llama-server,1000\n")
+            rows = "" if self.pid is None else f"{card},{self.pid},llama-server,1000\n"
+            return SimpleNamespace(returncode=0, stdout=rows + self.co_tenants)
         if args[0] == "sha256sum" and args[1] == self.world["runtime"]["template_path"]:
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["template_sha256"] + "  " + args[1] + "\n")
-        if args[0] == "sha256sum" and args[1].startswith("/models/"):
+        if args[0] == "sha256sum" and Path(args[1]).name == self.world["runtime"]["model"]:
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["model_sha256"] + "  " + args[1] + "\n")
         if args[0] == "sha256sum" and args[1].endswith("/exe"):
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["server_sha256"] + "  " + args[1] + "\n")
         if args[0] == "ss":
             return SimpleNamespace(returncode=0, stdout=f'LISTEN 0 128 127.0.0.1:18999 0.0.0.0:* users:(("llama-server",pid={self.pid},fd=7))\n')
+        if args[0] == "tr" and args[-1].endswith("/environ"):
+            return SimpleNamespace(returncode=0, stdout=f"CUDA_VISIBLE_DEVICES={UUID}\n")
         if args[0] == "tr":
             argv = ["/usr/bin/llama-server", *self.world["runtime"]["flags"]]
             return SimpleNamespace(returncode=0, stdout="\0".join(argv) + "\0")
         raise AssertionError(args)
 
 
-def _admission_kwargs(world, transport, pid=1234):
-    return {"runtime": world["runtime"], "lease": {"gpu_uuid": UUID, "preflight_peak_mib": 0},
+def _lease_bundle(world, *, peak=20000, free_mib=49140, co_tenants="", checked_utc=NOW):
+    measured_floor = F.C._measured_floor(peak)
+    floor = max(float(world["runtime"]["admission_min_free_mib"]), float(measured_floor))
+    measurement = {"schema": F.C.PREFLIGHT_MEASUREMENT_SCHEMA, "pass": True, "gpu_uuid": UUID,
+                   "peak_mib": peak, "admission_min_free_mib": measured_floor,
+                   "model_sha256": world["runtime"]["model_sha256"],
+                   "server_sha256": world["runtime"]["server_sha256"],
+                   "template_sha256": world["runtime"]["template_sha256"], "checked_utc": NOW}
+    measurement_raw = A._json_bytes(measurement)
+    measurement_pin = {"path": "/measurement/preflight_measurement.json", "sha256": A._sha(measurement_raw)}
+    admission = {"schema": F.C.ADMISSION_SCHEMA, "pass": True, "gpu_uuid": UUID,
+                 "gpu_name": "NVIDIA RTX 6000 Ada", "driver": "550.0", "free_memory_mib": free_mib,
+                 "admission_floor_mib": floor, "signed_admission_min_free_mib": F.MIN_ADMISSION_FREE_MIB,
+                 "preflight_peak_mib": peak, "preflight_measurement": measurement_pin,
+                 "co_tenant_count": 1 if co_tenants else 0, "co_tenant_memory_mib": 2048.0 if co_tenants else 0.0,
+                 "checked_utc": checked_utc}
+    admission_raw = A._json_bytes(admission)
+    lease = {"gpu_uuid": UUID, "preflight_measurement": measurement_pin,
+             "admission": {"path": "admission.json", "sha256": A._sha(admission_raw)}}
+    return lease, measurement_raw, admission_raw, admission
+
+
+def _admission_kwargs(world, transport, pid=1234, **lease_kwargs):
+    lease, measurement_raw, admission_raw, admission = _lease_bundle(world, **lease_kwargs)
+    return {"runtime": world["runtime"], "lease": lease, "admission": admission,
             "endpoint": ENDPOINT, "server_pid": pid,
             "transport": transport, "command_runner": FakeCommands(world, pid=pid),
             "environ": {"CUDA_VISIBLE_DEVICES": UUID}, "now": lambda: NOW}
@@ -268,24 +329,28 @@ def _admission_kwargs(world, transport, pid=1234):
 
 def _predict(world, storage, loaded, transport=None, **kwargs):
     transport = transport or FakeTransport(world)
+    lease, measurement_raw, admission_raw, _ = _lease_bundle(world)
     return A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
-                     lease={"gpu_uuid": UUID, "preflight_peak_mib": 0}, endpoint=ENDPOINT,
-                     server_pid=kwargs.pop("server_pid", 1234), authorization=AUTH, repo_root=REPO,
-                     authorization_checker=auth_ok,
+                     lease=lease, endpoint=ENDPOINT, server_pid=kwargs.pop("server_pid", 1234),
+                     authorization=AUTH, repo_root=REPO, authorization_checker=_auth_for_lease(lease),
                      transport=transport, command_runner=FakeCommands(world, pid=kwargs.pop("command_pid", 1234)),
                      environ={"CUDA_VISIBLE_DEVICES": UUID}, release_guard=lambda: EMPTY_RELEASE,
+                     preflight_peak_mib=20000, measurement_loader=lambda path: measurement_raw,
+                     admission_loader=lambda path: admission_raw,
                      now=lambda: NOW, process_id=kwargs.pop("process_id", 111), **kwargs)
 
 
 def _replay(world, storage, loaded, transport=None, **kwargs):
     transport = transport or FakeTransport(world)
+    lease, measurement_raw, admission_raw, _ = _lease_bundle(world, checked_utc="2026-12-10T12:00:01Z")
     return A.replay(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
-                    lease={"gpu_uuid": UUID, "preflight_peak_mib": 0}, endpoint=ENDPOINT,
-                    server_pid=kwargs.pop("server_pid", 5678), authorization=AUTH, repo_root=REPO,
-                    authorization_checker=auth_ok,
+                    lease=lease, endpoint=ENDPOINT, server_pid=kwargs.pop("server_pid", 5678),
+                    authorization=AUTH, repo_root=REPO, authorization_checker=_auth_for_lease(lease),
                     transport=transport, command_runner=FakeCommands(world, pid=kwargs.pop("command_pid", 5678)),
                     environ={"CUDA_VISIBLE_DEVICES": UUID}, release_guard=lambda: EMPTY_RELEASE,
-                    now=lambda: NOW, process_id=kwargs.pop("process_id", 222), **kwargs)
+                    preflight_peak_mib=20000, measurement_loader=lambda path: measurement_raw,
+                    admission_loader=lambda path: admission_raw,
+                    now=lambda: "2026-12-10T12:00:02Z", process_id=kwargs.pop("process_id", 222), **kwargs)
 
 
 def _label_loader(world):
@@ -298,9 +363,17 @@ def _label_loader(world):
 def _score(world, storage, loaded, **kwargs):
     kwargs.setdefault("label_loader", _label_loader(world))
     kwargs.setdefault("release_guard", lambda: EMPTY_RELEASE)
-    return A.score(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=kwargs.pop("attempt", 1),
+    attempt = kwargs.pop("attempt", 1)
+    def checker(*args, **check_kwargs):
+        result = auth_ok(*args, **check_kwargs)
+        host = json.loads(storage.read_bytes(f"attempt-{attempt:02d}/preflight.json"))
+        pin = host["admission"]["preflight_measurement"]
+        result["fields"]["preflight_measurement_path"] = pin["path"]
+        result["fields"]["preflight_measurement_sha256"] = pin["sha256"]
+        return result
+    return A.score(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=attempt,
                    release_root="synthetic-release", authorization=AUTH, repo_root=REPO,
-                   authorization_checker=auth_ok, now=lambda: NOW, **kwargs)
+                   authorization_checker=checker, now=lambda: "2026-12-10T12:00:03Z", **kwargs)
 
 
 def _journal(storage, path):
@@ -321,11 +394,15 @@ def test_build_inputs_exact_manifest_and_inert_rederivation(world):
     assert manifest["schema"] == F.INPUTS_SCHEMA and manifest["development"] is False
     assert manifest["n_predictions"] == 6658 and manifest["proposal_ids_sha256"] == world["roster_sha"]
     assert "fallback_ids" not in manifest and "fallback_ids_sha256" not in manifest
-    assert len(loaded.inert_ids) == 6260 and len(loaded.row_by_pid) == 6658
-    assert loaded.inert_ids == {pid for pid, row in loaded.row_by_pid.items() if A.rule_skip(row)}
+    assert len(loaded.inert_ids) == 6259 and len(loaded.row_by_pid) == 6658
+    assert loaded.inert_ids == {pid for pid, row in loaded.row_by_pid.items() if A.is_noop(row)}
+    duplicate_pid = "sweep2:digits_mlp__s2:t024"
+    assert duplicate_pid in loaded.primary_dev and duplicate_pid not in loaded.inert_ids
+    assert duplicate_pid in loaded.primary_dev_non_inert and duplicate_pid in loaded.excluded_ids
+    assert duplicate_pid not in loaded.potential_ids  # signed training rows carry no duplicate audit label
     assert loaded.potential_ids.isdisjoint(loaded.excluded_ids)
     assert loaded.potential_ids | loaded.excluded_ids == loaded.primary_dev_non_inert
-    assert len(loaded.excluded_ids) == 1  # synthetic divergent primary-dev row
+    assert len(loaded.excluded_ids) == 2  # synthetic divergent row and unlabelled within-campaign duplicate
     # Gaussian non-inert soft labels have soft[0] == 0; the dedicated
     # near-zero test below injects a synthetic soft[0] == 1 row.
     assert loaded.positive_ids == loaded.potential_ids
@@ -343,13 +420,15 @@ def test_roster_and_digest_mismatch_fail_closed(world):
         A.build_inputs(artifact_root="synthetic", storage=MemoryStorage(), primary=world["primary"],
                        runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
                        tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
-                       assignment_loader=lambda primary: world["assignments"], expected_roster_sha256="0" * 64,
+                       assignment_loader=lambda primary: world["assignments"],
+                       population_loader=_synthetic_primary_dev, expected_roster_sha256="0" * 64,
                        amendment_checker=amendment_ok, release_guard=lambda: EMPTY_RELEASE)
     storage, result, loaded = _build(world)
     storage.files["inputs/sweep2/proposals.jsonl"] += b" "
     with pytest.raises(A.ProtocolStop, match="feature-table digest"):
         A.load_signed_manifest(storage=storage, expected_sha256=result["sha256"], primary=world["primary"],
-                               assignment_loader=lambda primary: world["assignments"])
+                               assignment_loader=lambda primary: world["assignments"],
+                               population_loader=_synthetic_primary_dev)
 
 
 def test_malformed_test_release_guard_refuses_before_labels(world):
@@ -359,6 +438,7 @@ def test_malformed_test_release_guard_refuses_before_labels(world):
                        runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
                        tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
                        assignment_loader=lambda primary: world["assignments"],
+                       population_loader=_synthetic_primary_dev,
                        label_loader=lambda *args: called.append(args), amendment_checker=amendment_ok,
                        release_guard=lambda: {"T0": ["malformed"], "T1": []})
     assert called == []
@@ -368,7 +448,10 @@ def test_preflight_checks_lease_pid_and_settings_without_model_call(world):
     transport = FakeTransport(world)
     result = A.preflight(**_admission_kwargs(world, transport))
     assert result["pass"] is True and result["gpu_uuid"] == UUID
-    assert result["effective"]["cache_prompt"] is False and result["effective"]["thinking"] is False
+    assert result["props"]["default_generation_settings"]["n_ctx"] == 32768
+    assert result["props"]["total_slots"] == 1 and result["n_ctx"] == 32768
+    assert result["admission"]["free_memory_mib"] == 49140
+    assert result["free_memory_mib"] == 49140
     assert transport.calls == [] and transport.metadata_calls == ["/health", "/props", "/v1/models"]
     kwargs = _admission_kwargs(world, transport)
     kwargs["environ"] = {"CUDA_VISIBLE_DEVICES": UUID + ",GPU-99999999-9999-9999-9999-999999999999"}
@@ -384,6 +467,60 @@ def test_preflight_checks_lease_pid_and_settings_without_model_call(world):
         A.preflight(**{**_admission_kwargs(world, transport), "runtime": bad})
 
 
+def test_admission_or_preflight_refusal_leaves_attempt_unused(world):
+    storage, _, loaded = _build(world)
+    lease, measurement_raw, admission_raw, _ = _lease_bundle(world)
+    with pytest.raises(A.InfrastructureStop, match="not isolated"):
+        A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1, lease=lease,
+                  endpoint=ENDPOINT, server_pid=1234, authorization=AUTH, repo_root=REPO,
+                  authorization_checker=_auth_for_lease(lease), transport=FakeTransport(world),
+                  command_runner=FakeCommands(world, wrong_card=True),
+                  environ={"CUDA_VISIBLE_DEVICES": UUID}, preflight_peak_mib=20000,
+                  measurement_loader=lambda path: measurement_raw, admission_loader=lambda path: admission_raw,
+                  release_guard=lambda: EMPTY_RELEASE)
+    assert not storage.exists("attempt-01") and not storage.exists("attempt-01/STOP.json")
+
+
+def test_authorization_runtime_and_measured_peak_mismatches_refuse_before_attempt(world):
+    storage, _, loaded = _build(world)
+    lease, measurement_raw, admission_raw, _ = _lease_bundle(world)
+    wrong_auth = lambda *args, **kwargs: {"fields": {**auth_ok(*args, **kwargs)["fields"],
+                                                      "model_sha256": "0" * 64}}
+    with pytest.raises(A.ProtocolStop, match="authorization model_sha256"):
+        A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1, lease=lease,
+                  endpoint=ENDPOINT, server_pid=1234, authorization=AUTH, repo_root=REPO,
+                  authorization_checker=wrong_auth, transport=FakeTransport(world),
+                  command_runner=FakeCommands(world), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                  preflight_peak_mib=20000, measurement_loader=lambda path: measurement_raw,
+                  admission_loader=lambda path: admission_raw, release_guard=lambda: EMPTY_RELEASE)
+    wrong_code = lambda *args, **kwargs: {"fields": {**auth_ok(*args, **kwargs)["fields"],
+                                                      "code_commit": "0" * 40}}
+    with pytest.raises(A.ProtocolStop, match="authorization code_commit"):
+        A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1, lease=lease,
+                  endpoint=ENDPOINT, server_pid=1234, authorization=AUTH, repo_root=REPO,
+                  authorization_checker=wrong_code, transport=FakeTransport(world),
+                  command_runner=FakeCommands(world), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                  preflight_peak_mib=20000, measurement_loader=lambda path: measurement_raw,
+                  admission_loader=lambda path: admission_raw, release_guard=lambda: EMPTY_RELEASE)
+    wrong_measurement = lambda *args, **kwargs: {"fields": {
+        **auth_ok(*args, **kwargs)["fields"], "preflight_measurement_sha256": "0" * 64}}
+    with pytest.raises(A.ProtocolStop, match="lease preflight measurement differs"):
+        A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1, lease=lease,
+                  endpoint=ENDPOINT, server_pid=1234, authorization=AUTH, repo_root=REPO,
+                  authorization_checker=wrong_measurement, transport=FakeTransport(world),
+                  command_runner=FakeCommands(world), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                  preflight_peak_mib=20000, measurement_loader=lambda path: measurement_raw,
+                  admission_loader=lambda path: admission_raw, release_guard=lambda: EMPTY_RELEASE)
+    with pytest.raises(A.ProtocolStop, match="preflight-peak-mib differs"):
+        A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1, lease=lease,
+                  endpoint=ENDPOINT, server_pid=1234, authorization=AUTH, repo_root=REPO,
+                  authorization_checker=_auth_for_lease(lease), transport=FakeTransport(world),
+                  command_runner=FakeCommands(world), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                  preflight_peak_mib=19999, measurement_loader=lambda path: measurement_raw,
+                  admission_loader=lambda path: admission_raw, release_guard=lambda: EMPTY_RELEASE)
+    assert not storage.exists("attempt-01")
+
+
 def test_predict_parse_truncation_reasoning_fallback_and_per_call_journal(world):
     storage, _, loaded = _build(world)
     ids = _potential_fallback_ids(world, loaded, 3)
@@ -393,9 +530,10 @@ def test_predict_parse_truncation_reasoning_fallback_and_per_call_journal(world)
     calls = _journal(storage, "attempt-01/calls.jsonl")
     raw = {row["proposal_id"]: row for row in _journal(storage, "attempt-01/raw_answers.jsonl")}
     predictions = json.loads(storage.read_bytes("attempt-01/uncalibrated_predictions.json"))["predictions"]
-    assert receipt["counts"]["n_model_calls"] == 398 and receipt["counts"]["n_inert"] == 6260
-    assert receipt["counts"]["n_fallback"] == 3 and receipt["counts"]["n_calls"] == 398
-    assert len(calls) == 398 and not (set(call["proposal_id"] for call in calls) & loaded.inert_ids)
+    assert receipt["counts"]["n_model_calls"] == 399 and receipt["counts"]["n_inert"] == 6259
+    assert receipt["counts"]["n_fallback"] == 3 and receipt["counts"]["n_calls"] == 399
+    assert len(calls) == 399 and not (set(call["proposal_id"] for call in calls) & loaded.inert_ids)
+    assert "sweep2:digits_mlp__s2:t024" in {call["proposal_id"] for call in calls}
     assert all(call["call_charged"] is True and call["finish_reason"] is not None and
                isinstance(call["prompt_tokens"], int) and isinstance(call["completion_tokens"], int) for call in calls)
     assert raw[ids[0]]["status"] == "fallback" and raw[ids[0]]["reason"].startswith("parse_failed")
@@ -443,8 +581,8 @@ def test_one_percent_fallback_boundary_and_replay_excluded(world):
     replay = _replay(world, storage, loaded, FakeTransport(world, {pid: "bad json"}))
     assert replay["n_calls"] == len(loaded.primary_dev_non_inert)
     completion = _score(world, storage, loaded)
-    assert completion["counts"]["n_model_calls"] == 398 and completion["counts"]["n_fallback"] == 1
-    assert completion["counts"]["n_calls"] == 398  # replay calls are journaled separately
+    assert completion["counts"]["n_model_calls"] == 399 and completion["counts"]["n_fallback"] == 1
+    assert completion["counts"]["n_calls"] == 399  # replay calls are journaled separately
 
 
 def test_replay_requires_fresh_process_and_restarted_server(world):
@@ -452,12 +590,27 @@ def test_replay_requires_fresh_process_and_restarted_server(world):
     _predict(world, storage, loaded)
     with pytest.raises(A.ProtocolStop, match="fresh process"):
         _replay(world, storage, loaded, process_id=111)
-    stop = json.loads(storage.read_bytes("attempt-01/STOP.json"))
-    assert stop["kind"] == "protocol" and stop["retry_allowed"] is False
+    assert not storage.exists("attempt-01/STOP.json") and not storage.exists("attempt-01/replay_preflight.json")
     storage2, _, loaded2 = _build(world)
     _predict(world, storage2, loaded2)
     with pytest.raises(A.ProtocolStop, match="restarted llama-server"):
         _replay(world, storage2, loaded2, server_pid=1234, command_pid=1234)
+    assert not storage2.exists("attempt-01/STOP.json") and not storage2.exists("attempt-01/replay_preflight.json")
+
+
+def test_replay_requires_distinct_preload_admission_without_stop(world):
+    storage, _, loaded = _build(world)
+    _predict(world, storage, loaded)
+    lease, measurement_raw, admission_raw, _ = _lease_bundle(world)
+    with pytest.raises(A.ProtocolStop, match="distinct pre-load admission"):
+        A.replay(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1, lease=lease,
+                 endpoint=ENDPOINT, server_pid=5678, authorization=AUTH, repo_root=REPO,
+                 authorization_checker=_auth_for_lease(lease), transport=FakeTransport(world),
+                 command_runner=FakeCommands(world, pid=5678), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                 preflight_peak_mib=20000, measurement_loader=lambda path: measurement_raw,
+                 admission_loader=lambda path: admission_raw, release_guard=lambda: EMPTY_RELEASE,
+                 now=lambda: "2026-12-10T12:00:02Z", process_id=222)
+    assert not storage.exists("attempt-01/STOP.json") and not storage.exists("attempt-01/replay_preflight.json")
 
 
 def test_replay_malformed_completed_reply_is_no_retry_stop(world):
@@ -551,6 +704,9 @@ def test_score_preselect_before_weighted_isotonic_and_near_zero_skip(world, monk
     def scorer(predict, rows, bases):
         events.append("preselect")
         assert not storage.exists("attempt-01/preselect.json")
+        row_ids = {row["proposal_id"] for row in rows}
+        assert "sweep2:digits_mlp__s2:t023" in row_ids  # labelled inert no-op is scored
+        assert "sweep2:digits_mlp__s2:t024" not in row_ids  # duplicate has no signed audit label
         values = predict(rows)
         assert values.shape == (len(rows), 12)
         return {"score": 0.25, "per_node": {"digits_mlp": 0.25, "mlab_cifar10": 0.25}, "left_out": {}}
@@ -631,14 +787,19 @@ def test_write_once_and_existing_attempt_refusal(world):
 
 def test_host_policy_peak_listener_loopback_and_full_argv(world):
     transport = FakeTransport(world)
-    kwargs = _admission_kwargs(world, transport)
-    kwargs["lease"] = {"gpu_uuid": UUID}
-    with pytest.raises(A.ProtocolStop, match="peak memory is required"):
-        A.preflight(**kwargs)
-    kwargs = _admission_kwargs(world, transport)
-    kwargs["lease"] = {"gpu_uuid": UUID, "preflight_peak_mib": 80000}
-    with pytest.raises(A.InfrastructureStop, match="below max"):
-        A.preflight(**kwargs)
+    lease, measurement_raw, _, _ = _lease_bundle(world)
+    with pytest.raises(A.ProtocolStop, match="preflight_measurement pin"):
+        A.admit(runtime=world["runtime"], lease={"gpu_uuid": UUID}, preflight_peak_mib=20000,
+                command_runner=FakeCommands(world, pid=None), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                measurement_loader=lambda path: measurement_raw)
+    with pytest.raises(A.InfrastructureStop, match="below the signed admission floor"):
+        A.admit(runtime=world["runtime"], lease=lease, preflight_peak_mib=20000,
+                command_runner=FakeCommands(world, pid=None, free_mib=30000),
+                environ={"CUDA_VISIBLE_DEVICES": UUID}, measurement_loader=lambda path: measurement_raw)
+    with pytest.raises(A.InfrastructureStop, match="no llama-server already loaded"):
+        A.admit(runtime=world["runtime"], lease=lease, preflight_peak_mib=20000,
+                command_runner=FakeCommands(world, pid=1234), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                measurement_loader=lambda path: measurement_raw)
     kwargs = _admission_kwargs(world, transport)
     kwargs["endpoint"] = "http://192.0.2.1:18999"
     with pytest.raises(A.ProtocolStop, match="loopback"):
@@ -646,7 +807,7 @@ def test_host_policy_peak_listener_loopback_and_full_argv(world):
     class WrongListener(FakeCommands):
         def __call__(self, args):
             if args[0] == "ss":
-                return SimpleNamespace(returncode=0, stdout='users:(("llama-server",pid=9999,fd=7))')
+                return SimpleNamespace(returncode=0, stdout='LISTEN 0 128 127.0.0.1:18999 0.0.0.0:* users:(("llama-server",pid=9999,fd=7))\n')
             return super().__call__(args)
     kwargs = _admission_kwargs(world, transport)
     kwargs["command_runner"] = WrongListener(world)
@@ -654,12 +815,42 @@ def test_host_policy_peak_listener_loopback_and_full_argv(world):
         A.preflight(**kwargs)
     class WrongArgv(FakeCommands):
         def __call__(self, args):
-            if args[0] == "tr":
+            if args[0] == "tr" and args[-1].endswith("/cmdline"):
                 return SimpleNamespace(returncode=0, stdout="/usr/bin/llama-server\0-c\032768\0")
             return super().__call__(args)
     kwargs = _admission_kwargs(world, transport)
     kwargs["command_runner"] = WrongArgv(world)
     with pytest.raises(A.ProtocolStop, match="full server argv"):
+        A.preflight(**kwargs)
+    class WrongServerEnv(FakeCommands):
+        def __call__(self, args):
+            if args[0] == "tr" and args[-1].endswith("/environ"):
+                return SimpleNamespace(returncode=0, stdout="CUDA_VISIBLE_DEVICES=GPU-99999999-9999-9999-9999-999999999999\n")
+            return super().__call__(args)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = WrongServerEnv(world)
+    with pytest.raises(A.InfrastructureStop, match="server CUDA_VISIBLE_DEVICES"):
+        A.preflight(**kwargs)
+    class MultiCardPid(FakeCommands):
+        def __call__(self, args):
+            if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
+                return SimpleNamespace(returncode=0, stdout=f"{UUID},{self.pid},llama-server,1000\n"
+                                                             "GPU-99999999-9999-9999-9999-999999999999,"
+                                                             f"{self.pid},llama-server,1000\n")
+            return super().__call__(args)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = MultiCardPid(world)
+    with pytest.raises(A.InfrastructureStop, match="duplicated or not isolated"):
+        A.preflight(**kwargs)
+    class WildcardListener(FakeCommands):
+        def __call__(self, args):
+            if args[0] == "ss":
+                return SimpleNamespace(returncode=0, stdout='LISTEN 0 128 0.0.0.0:18999 0.0.0.0:* users:(("llama-server",pid=1234,fd=7))\n'
+                                                             'LISTEN 0 128 127.0.0.1:18999 0.0.0.0:*\n')
+            return super().__call__(args)
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = WildcardListener(world)
+    with pytest.raises(A.InfrastructureStop, match="loopback address"):
         A.preflight(**kwargs)
 
 
@@ -772,6 +963,7 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     table_bytes = {source: A._jsonl_bytes(rows) for source, rows in tables.items()}
     train_instance = CHECK._instance("digits_mlp", "train")
     sweep1 = [{"proposal_id": f"sweep1:{train_instance}:t9999", "instance": train_instance,
+               "instance_seed": int(train_instance.rsplit("__s", 1)[1]),
                "node": "digits_mlp", "incumbent_hash": "s1-i", "candidate_hash": "s1-c", "features": {}}]
     receipts = {}
     for source, tier in (("sweep2", "T0"), ("g5", "T1")):
@@ -800,7 +992,6 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     p.plan([])
     monkeypatch.setattr(F, "PRIMARY_RECORD_SHA256", A._sha((p.root / F.PRIMARY_RECORD_PATH).read_bytes()))
     runtime = _world()["runtime"]
-    runtime["model_sha256"], runtime["server_sha256"] = "8" * 64, "9" * 64
     amendment = CHECK._amendment(p)
     supersession = CHECK._supersession(p, amendment)
     storage = A.LocalStorage(root)
@@ -811,27 +1002,43 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
                            release_guard=lambda: F.test_release_rows(p.root))
     loaded = A.load_signed_manifest(storage=storage, expected_sha256=built["sha256"], primary=primary,
                                     assignment_loader=lambda primary: assign)
-    authorization = CHECK._authorization(p, amendment, supersession, built["sha256"], primary, runtime=runtime)
+    fake_world = {"runtime": runtime, "tables": tables}
+    lease, measurement_raw, admission_raw, _ = _lease_bundle(fake_world)
+    def measurement_loader(path, sha256, loader=None):
+        if sha256 != A._sha(measurement_raw):
+            raise F.A4FreezeError("synthetic measurement digest differs")
+        return measurement_raw
+    monkeypatch.setattr(F, "_read_measurement", measurement_loader)
+    authorization = CHECK._authorization(p, amendment, supersession, built["sha256"], primary, runtime=runtime,
+                                         measurement=lease["preflight_measurement"])
     auth_fields = F._key_value_block((p.root / authorization[0]).read_text(), "synthetic E2E authorization")
     assert auth_fields["model_sha256"] == runtime["model_sha256"]
     assert auth_fields["server_sha256"] == runtime["server_sha256"]
     assert auth_fields["template_path"] == runtime["template_path"]
     assert auth_fields["template_sha256"] == runtime["template_sha256"]
-    fake_world = {"runtime": runtime, "tables": tables}
+    replay_lease, replay_measurement_raw, replay_admission_raw, _ = _lease_bundle(
+        fake_world, checked_utc="2026-12-10T12:00:01Z")
     common = dict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1,
-                  authorization=authorization[0], repo_root=p.root,
-                  lease={"gpu_uuid": UUID, "preflight_peak_mib": 0}, endpoint=ENDPOINT,
-                  release_guard=lambda: F.test_release_rows(p.root), now=lambda: NOW)
-    A.predict(**common, server_pid=1234, process_id=111, transport=FakeTransport(fake_world),
-              command_runner=FakeCommands(fake_world, pid=1234), environ={"CUDA_VISIBLE_DEVICES": UUID})
-    A.replay(**common, server_pid=5678, process_id=222, transport=FakeTransport(fake_world),
-             command_runner=FakeCommands(fake_world, pid=5678), environ={"CUDA_VISIBLE_DEVICES": UUID})
+                  authorization=authorization[0], repo_root=p.root, endpoint=ENDPOINT,
+                  release_guard=lambda: F.test_release_rows(p.root))
+    A.predict(**common, lease=lease, preflight_peak_mib=20000,
+              measurement_loader=lambda path: measurement_raw, admission_loader=lambda path: admission_raw,
+              server_pid=1234, process_id=111, transport=FakeTransport(fake_world),
+              command_runner=FakeCommands(fake_world, pid=1234), environ={"CUDA_VISIBLE_DEVICES": UUID},
+              now=lambda: NOW)
+    A.replay(**common, lease=replay_lease, preflight_peak_mib=20000,
+             measurement_loader=lambda path: replay_measurement_raw,
+             admission_loader=lambda path: replay_admission_raw,
+             server_pid=5678, process_id=222, transport=FakeTransport(fake_world),
+             command_runner=FakeCommands(fake_world, pid=5678), environ={"CUDA_VISIBLE_DEVICES": UUID},
+             now=lambda: "2026-12-10T12:00:02Z")
     def label_loader(release_root, source, receipt_sha256):
         assert receipt_sha256 == primary["label_tables"][source]["receipt_sha256"]
         return labels[source], receipts[source]["receipt"]
     completion = A.score(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1,
                          authorization=authorization[0], repo_root=p.root, release_root="synthetic-release",
-                         label_loader=label_loader, release_guard=lambda: F.test_release_rows(p.root), now=lambda: NOW)
+                         label_loader=label_loader, release_guard=lambda: F.test_release_rows(p.root),
+                         now=lambda: "2026-12-10T12:00:03Z")
     assert set(completion) == F.COMPLETION_KEYS
     preselect_repo = "docs/r1/arms_frozen/A4_PRESELECT_E2E.json"
     p.write(preselect_repo, storage.read_bytes("attempt-01/preselect.json").decode())
@@ -901,7 +1108,8 @@ def test_build_inputs_requires_signed_amendment_before_table_or_label_reads(worl
         A.build_inputs(artifact_root="synthetic", storage=MemoryStorage(), primary=world["primary"],
                        runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
                        tables=TrapTables(world["table_bytes"]), sweep1_rows=world["sweep1"], receipts=None,
-                       assignment_loader=lambda primary: world["assignments"], label_loader=load_labels,
+                       assignment_loader=lambda primary: world["assignments"],
+                       population_loader=_synthetic_primary_dev, label_loader=load_labels,
                        amendment_checker=refuse, release_guard=lambda: EMPTY_RELEASE)
     assert accessed == [] and labels == []
 
@@ -924,6 +1132,36 @@ def test_http_transport_malformed_envelopes_are_protocol_stops(monkeypatch, payl
     monkeypatch.setattr(A.urllib.request, "urlopen", lambda request: Response())
     with pytest.raises(A.ProtocolStop, match="HTTP completion envelope"):
         A.HttpTransport(ENDPOINT).complete("synthetic", {"cache_prompt": False}, "synthetic-model")
+
+
+def test_http_metadata_rejects_nonfinite_json(monkeypatch):
+    class Response:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return b'{"value": NaN}'
+    monkeypatch.setattr(A.urllib.request, "urlopen", lambda request: Response())
+    with pytest.raises(A.InfrastructureStop, match="invalid strict JSON"):
+        A.HttpTransport(ENDPOINT).get_json("/props")
+
+
+def test_preflight_refuses_malformed_models_data_before_attempt(world):
+    storage, _, loaded = _build(world)
+    class BadModels(FakeTransport):
+        def get_json(self, path):
+            value = super().get_json(path)
+            return {**value, "data": None} if path == "/v1/models" else value
+    lease, measurement_raw, admission_raw, _ = _lease_bundle(world)
+    with pytest.raises(A.InfrastructureStop, match="/v1/models data is malformed"):
+        A.predict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1, lease=lease,
+                  endpoint=ENDPOINT, server_pid=1234, authorization=AUTH, repo_root=REPO,
+                  authorization_checker=_auth_for_lease(lease), transport=BadModels(world),
+                  command_runner=FakeCommands(world), environ={"CUDA_VISIBLE_DEVICES": UUID},
+                  preflight_peak_mib=20000, measurement_loader=lambda path: measurement_raw,
+                  admission_loader=lambda path: admission_raw, release_guard=lambda: EMPTY_RELEASE)
+    assert not storage.exists("attempt-01")
 
 
 def test_prediction_malformed_http_envelope_is_protocol_stop_not_fallback(world):
@@ -973,14 +1211,18 @@ def test_attempt_two_admission_checks_full_prior_stop_in_every_operation(world, 
     assert transport.calls == [] and transport.metadata_calls == []
 
 
-def test_preflight_binds_signed_floor_template_effective_settings_and_cotenants(world):
+def test_preflight_binds_real_props_template_admission_and_cotenants(world):
     transport = FakeTransport(world)
     result = A.preflight(**_admission_kwargs(world, transport))
     assert result["template_path"] == world["runtime"]["template_path"]
     assert result["template_sha256"] == world["runtime"]["template_sha256"]
     assert result["signed_admission_min_free_mib"] == F.MIN_ADMISSION_FREE_MIB
-    assert result["effective_source"] == "/props.default_generation_settings"
+    assert result["props"]["default_generation_settings"]["params"]["temperature"] == 1.0
+    assert result["props"]["default_generation_settings"]["n_ctx"] == 32768
     assert result["co_tenant_count"] == 0 and result["co_tenant_memory_mib"] == 0
+    kwargs = _admission_kwargs(world, transport)
+    kwargs["command_runner"] = FakeCommands(world, free_mib=20000)
+    assert A.preflight(**kwargs)["free_memory_mib"] == 20000  # no post-load floor recheck
     class CoTenantCommands(FakeCommands):
         def __call__(self, args):
             if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
@@ -1000,21 +1242,21 @@ def test_preflight_binds_signed_floor_template_effective_settings_and_cotenants(
     kwargs["command_runner"] = WrongTemplate(world)
     with pytest.raises(A.InfrastructureStop, match="template source digest"):
         A.preflight(**kwargs)
-    class WrongEffective(FakeTransport):
+    class WrongContext(FakeTransport):
         def get_json(self, path):
             value = super().get_json(path)
             if path == "/props":
-                value = dict(value, default_generation_settings={**value["default_generation_settings"],
-                                                                  "temperature": 0.5})
+                value = copy.deepcopy(value)
+                value["default_generation_settings"]["n_ctx"] = 4096
             return value
-    kwargs = _admission_kwargs(world, WrongEffective(world))
-    with pytest.raises(A.InfrastructureStop, match="effective settings"):
+    kwargs = _admission_kwargs(world, WrongContext(world))
+    with pytest.raises(A.InfrastructureStop, match="n_ctx/total_slots"):
         A.preflight(**kwargs)
     high_floor = copy.deepcopy(world["runtime"])
     high_floor["admission_min_free_mib"] = 90000
     kwargs = _admission_kwargs(world, transport)
-    kwargs.update(runtime=high_floor, min_free_mib=0)
-    with pytest.raises(A.InfrastructureStop, match="below max"):
+    kwargs["runtime"] = high_floor
+    with pytest.raises(A.ProtocolStop, match="does not bind the measured peak"):
         A.preflight(**kwargs)
 
 

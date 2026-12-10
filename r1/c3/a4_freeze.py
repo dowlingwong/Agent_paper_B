@@ -34,8 +34,9 @@ REPLAY_RECEIPT_SCHEMA = "r1_c3_a4_replay_receipt/v1"
 STOP_SCHEMA = C.STOP_SCHEMA
 PREFLIGHT_SCHEMA = C.PREFLIGHT_SCHEMA
 PRESEAL_SCHEMA = C.PRESEAL_SCHEMA
-VERIFICATION_SCOPE = ("core source/prediction rederivation, PRE-SELECT schema, signed host admission evidence and "
-                      "pinned transitive file hashes; recursive journal semantics and call/token accounting are not claimed")
+VERIFICATION_SCOPE = ("core source/prediction rederivation, PRE-SELECT schema, signed host admission and measured-peak "
+                      "evidence, host-evidence chronology and pinned transitive file hashes; recursive journal semantics "
+                      "and call/token accounting are not claimed")
 RECORD_HEADER = "# A4 supplementary freeze record (R1-A4-STAGED-FREEZE)"
 OMISSION_HEADER = "# A4 omission record (R1-A4-STAGED-FREEZE)"
 COMPLETION_KEYS = {"schema", "pass", "run_id", "attempt", "prior_infrastructure_stop", "code_commit",
@@ -51,7 +52,8 @@ AUTHORIZATION_KEYS = {
     "approved", "plan_row", "run_id", "code_commit", "code_review_commit", "inputs_manifest_sha256",
     "a4_amendment_sha256", "primary_arms_record_sha256", "n_predictions", "signed_by",
     "calibration_target", "model_sha256", "server_sha256", "template_path", "template_sha256",
-    "admission_min_free_mib", "a1_constants_sha256", "fallback_limit_percent", "fallback_reasons",
+    "admission_min_free_mib", "preflight_measurement_path", "preflight_measurement_sha256",
+    "a1_constants_sha256", "fallback_limit_percent", "fallback_reasons",
     "max_attempts", "retry_policy", "signed_utc", "reporting_threshold_held_device_hours",
 }
 HOST_CHECK_KEYS = {"schema", "pass", "record_sha256", "code_commit", "n_predictions",
@@ -59,13 +61,14 @@ HOST_CHECK_KEYS = {"schema", "pass", "record_sha256", "code_commit", "n_predicti
                    "verification_scope"}
 PREFLIGHT_KEYS = {"schema", "pass", "endpoint", "server_pid", "gpu_uuid", "gpu_name", "driver",
                   "free_memory_mib", "model", "model_sha256", "server_sha256", "template_path",
-                  "template_sha256", "server_defaults", "effective", "effective_source",
+                  "template_sha256", "props", "n_ctx", "total_slots", "admission",
                   "admission_floor_mib", "signed_admission_min_free_mib", "preflight_peak_mib",
                   "listener_pid", "co_tenant_count", "co_tenant_memory_mib", "server_args_sha256",
                   "checked_utc"}
 PRESEAL_KEYS = {"schema", "pass", "gpu_uuid", "gpu_name", "driver", "free_memory_mib",
                 "admission_floor_mib", "signed_admission_min_free_mib", "preflight_peak_mib",
-                "listener_pid", "server_pid", "co_tenant_count", "co_tenant_memory_mib", "checked_utc"}
+                "listener_pid", "server_pid", "co_tenant_count", "co_tenant_memory_mib",
+                "admission", "checked_utc"}
 
 STAGED_ROW = "R1-A4-STAGED-FREEZE"
 AMENDMENT_ROW = "R1-A4-SUPPLEMENTARY-FREEZE"
@@ -460,6 +463,27 @@ def _artifact(root: Path, pin: dict, what: str) -> bytes:
     return data
 
 
+def _read_measurement(path: str, sha256: str, loader=None) -> bytes:
+    from r1.c3.analysis_guard import refuse_sealed
+    if not isinstance(path, str) or not Path(path).is_absolute() or "\x00" in path or \
+            not re.fullmatch(HEX, str(sha256)):
+        raise A4FreezeError("signed preflight measurement path/SHA-256 is malformed")
+    if loader is None:
+        candidate = Path(path)
+        refuse_sealed(candidate)
+        if candidate.is_symlink() or not candidate.is_file():
+            raise A4FreezeError("signed preflight measurement is absent or redirected")
+        try:
+            data = candidate.read_bytes()
+        except OSError as exc:
+            raise A4FreezeError("signed preflight measurement cannot be read") from exc
+    else:
+        data = loader(path)
+    if not isinstance(data, bytes) or _sha(data) != sha256:
+        raise A4FreezeError("signed preflight measurement SHA-256 differs")
+    return data
+
+
 def _strict_json(text: str):
     def pairs(items):
         out = {}
@@ -626,6 +650,8 @@ def _check_runtime(data: bytes, manifest: dict) -> None:
         raise A4FreezeError(str(exc)) from exc
     if core != manifest.get("runtime"):
         raise A4FreezeError("A4 runtime manifest differs from the signed input manifest")
+    if core["model_sha256"] != C.DECIDED_MODEL_SHA256 or core["server_sha256"] != C.DECIDED_SERVER_SHA256:
+        raise A4FreezeError("A4 runtime model/server digest differs from the decided pins")
 
 
 def _check_calibration(data: bytes, manifest: dict) -> dict:
@@ -720,7 +746,7 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     nodes, all_ids, inert = {}, set(), set()
     rows_by_source, row_by_pid = {}, {}
     refused = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
-               "y_eval", "y_train", "label_kind"}
+               "y_eval", "y_train", "label_kind", "evaluation", "metric", "value"}
     for source, entry in sources.items():
         if not isinstance(entry, dict) or set(entry) != {"path", "sha256", "n_rows", "ids_sha256"}:
             raise A4FreezeError(f"A4 manifest source {source} is malformed")
@@ -744,6 +770,17 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         from r1.c3 import p3_split
         if any(row.get("node") in p3_split.T1_EXTRA_TASKS for row in rows):
             raise A4FreezeError(f"A4 {source} roster contains a 1GC extra task")
+        expected_tier = "T0" if source == "sweep2" else "T1"
+        expected_nodes = set(primary.get("t0_nodes") or []) if source == "sweep2" else \
+            set(primary["t1"]["suites"])
+        for row in rows:
+            node = row.get("node")
+            if node not in expected_nodes or (node in p3_split.T0_NODES) != (expected_tier == "T0"):
+                raise A4FreezeError(f"A4 {source} proposal node is outside the signed node/tier set")
+            if any(row.get(key) in (None, "") for key in ("incumbent_hash", "candidate_hash")):
+                raise A4FreezeError(f"A4 {source} proposal lacks PRE-DUP repeat-key fields")
+            if any(key in row and not isinstance(row[key], bool) for key in ("noop", "duplicate")):
+                raise A4FreezeError(f"A4 {source} rule flags must be booleans when present")
         expected_table_sha = primary.get("label_tables", {}).get(source, {}).get("proposals_sha256")
         if entry["sha256"] != expected_table_sha:
             raise A4FreezeError(f"A4 {source} table differs from the primary record")
@@ -797,7 +834,6 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
             raise A4FreezeError("A4 Sweep 1 repeat-key table has a malformed, duplicate or out-of-scope row")
         sweep1_ids.add(pid)
     train_keys, dev_ids = set(), set()
-    allowed_nodes = set(primary.get("t0_nodes") or []) | set(primary.get("t1", {}).get("suites", {}))
     for row in sweep1_rows:
         parts = row["proposal_id"].split(":")
         instance = row.get("instance") or (parts[1] if len(parts) == 3 else None)
@@ -812,12 +848,18 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
             instance = row.get("instance") or (parts[1] if len(parts) == 3 else None)
             if instance not in assignments[source]:
                 raise A4FreezeError(f"A4 {source} proposal {pid} is outside the receipt split")
-            split = assignments[source][instance]["split"]
-            key = (row.get("node"), row.get("incumbent_hash"), row.get("candidate_hash"))
-            if split == "train":
-                train_keys.add(key)
-            elif split == "dev" and row.get("node") in allowed_nodes:
-                dev_ids.add(pid)
+            if assignments[source][instance]["split"] == "train":
+                train_keys.add((row.get("node"), row.get("incumbent_hash"), row.get("candidate_hash")))
+    from r1.c3 import gate_input_builder as B
+    split_sha = primary["split_file"]["sha256"]
+    try:
+        dev_ids = B.primary_dev_population([
+            B.Source("sweep2", list(rows_by_source["sweep2"])),
+            B.Source("g5", list(rows_by_source["g5"]), split_sha256=split_sha),
+            B.Source("sweep1", list(sweep1_rows)),
+        ])
+    except (B.BuilderError, KeyError, TypeError, ValueError) as exc:
+        raise A4FreezeError(f"A4 PRE-DUP primary-dev population cannot be derived: {exc}") from exc
     calibration_ids = set(cal["ids"])
     positive_ids = set(cal["positive_ids"])
     excluded_ids = set(cal["excluded_ids"])
@@ -829,8 +871,8 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
             raise A4FreezeError("A4 calibration row lacks the PRE-DUP repeat-key fields")
         if (row.get("node"), row.get("incumbent_hash"), row.get("candidate_hash")) in train_keys:
             raise A4FreezeError("A4 calibration IDs are not the PRE-DUP primary-dev population")
-    if not _is_int(manifest.get("n_predictions")) or len(all_ids) != manifest["n_predictions"] or \
-            _ids_sha(all_ids) != manifest.get("proposal_ids_sha256"):
+    if not _is_int(manifest.get("n_predictions")) or manifest["n_predictions"] != 6658 or \
+            len(all_ids) != manifest["n_predictions"] or _ids_sha(all_ids) != manifest.get("proposal_ids_sha256"):
         raise A4FreezeError("A4 full-roster digest differs from the signed manifest")
     if not isinstance(manifest.get("inert_ids"), list) or \
             any(not isinstance(pid, str) for pid in manifest["inert_ids"]):
@@ -842,8 +884,8 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         raise A4FreezeError("A4 inert IDs are outside the roster")
     if manifest.get("inert_ids_sha256") != _ids_sha(inert):
         raise A4FreezeError("A4 inert ID digest differs")
-    from r1.c3.arms import rule_skip
-    derived_inert = {pid for pid, row in row_by_pid.items() if rule_skip(row)}
+    from r1.c3.arms import is_noop
+    derived_inert = {pid for pid, row in row_by_pid.items() if is_noop(row)}
     if inert != derived_inert:
         raise A4FreezeError("A4 inert IDs differ from the signed rule layer")
     if calibration_ids & excluded_ids or calibration_ids | excluded_ids != dev_ids - inert:
@@ -964,7 +1006,8 @@ def _check_replay_receipt(replay: dict, *, expected: dict, attempt: int, prior: 
         raise A4FreezeError("A4 replay receipt is missing, changed or not a passing fresh-process replay")
 
 
-def _host_observation(data: bytes, runtime: dict, expected: dict, *, kind: str, server_pid: int) -> dict:
+def _host_observation(data: bytes, runtime: dict, expected: dict, *, kind: str, server_pid: int,
+                      measurement_loader=None) -> dict:
     obs = _json(data, f"A4 {kind} host evidence")
     keys = PREFLIGHT_KEYS if kind == "preflight" else PRESEAL_KEYS
     schema = PREFLIGHT_SCHEMA if kind == "preflight" else PRESEAL_SCHEMA
@@ -977,9 +1020,35 @@ def _host_observation(data: bytes, runtime: dict, expected: dict, *, kind: str, 
     peak, floor, free = obs.get("preflight_peak_mib"), obs.get("admission_floor_mib"), obs.get("free_memory_mib")
     if any(not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value)
            for value in (peak, floor, free)) or peak < 0 or free < 0 or \
-            floor != max(float(runtime["admission_min_free_mib"]), MIN_ADMISSION_FREE_MIB, float(peak) + 4 * 1024) or \
-            free < floor:
-        raise A4FreezeError(f"A4 {kind} host evidence violates the signed Ada admission floor")
+            floor != max(float(runtime["admission_min_free_mib"]), float(C._measured_floor(peak))):
+        raise A4FreezeError(f"A4 {kind} host evidence has invalid admission metadata")
+    try:
+        measurement_data = _read_measurement(expected.get("preflight_measurement_path"),
+                                            expected.get("preflight_measurement_sha256"),
+                                            loader=measurement_loader)
+        measurement = _json(measurement_data, "signed preflight measurement")
+        measured_peak = C.validate_measurement(measurement, gpu_uuid=obs.get("gpu_uuid"), runtime=runtime,
+                                               preflight_peak_mib=peak)
+        if measured_peak != peak:
+            raise A4FreezeError(f"A4 {kind} host evidence differs from the measured peak")
+        admission = C.validate_admission(obs.get("admission"), gpu_uuid=obs.get("gpu_uuid"), runtime=runtime,
+                                         preflight_peak_mib=peak,
+                                         measurement_pin=(obs.get("admission") or {}).get("preflight_measurement"))
+    except (C.ContractError, AttributeError, TypeError) as exc:
+        raise A4FreezeError(f"A4 {kind} host evidence lacks valid pre-load admission: {exc}") from exc
+    if admission["admission_floor_mib"] != floor or \
+            admission["signed_admission_min_free_mib"] != runtime["admission_min_free_mib"] or \
+            admission["preflight_peak_mib"] != peak:
+        raise A4FreezeError(f"A4 {kind} host evidence differs from its pre-load admission")
+    signed_measurement = {"path": expected.get("preflight_measurement_path"),
+                          "sha256": expected.get("preflight_measurement_sha256")}
+    if admission["preflight_measurement"] != signed_measurement:
+        raise A4FreezeError(f"A4 {kind} host evidence differs from the signed preflight measurement")
+    try:
+        if C.utc_datetime(admission["checked_utc"]) > C.utc_datetime(obs.get("checked_utc")):
+            raise A4FreezeError(f"A4 {kind} host evidence predates its pre-load admission")
+    except C.ContractError as exc:
+        raise A4FreezeError(f"A4 {kind} host evidence has an invalid admission timestamp") from exc
     if not _is_int(obs.get("co_tenant_count")) or obs["co_tenant_count"] < 0 or \
             not isinstance(obs.get("co_tenant_memory_mib"), (int, float)) or \
             isinstance(obs["co_tenant_memory_mib"], bool) or not math.isfinite(obs["co_tenant_memory_mib"]) or \
@@ -991,21 +1060,24 @@ def _host_observation(data: bytes, runtime: dict, expected: dict, *, kind: str, 
     except C.ContractError as exc:
         raise A4FreezeError(f"A4 {kind} host evidence has an invalid timestamp") from exc
     if kind == "preflight":
+        props = obs.get("props")
+        generation = props.get("default_generation_settings") if isinstance(props, dict) else None
         if obs.get("model") != runtime["model"] or obs.get("model_sha256") != runtime["model_sha256"] or \
                 obs.get("server_sha256") != runtime["server_sha256"] or \
                 obs.get("template_path") != runtime["template_path"] or \
                 obs.get("template_sha256") != runtime["template_sha256"] or \
-                obs.get("effective") != {**runtime["request"], "thinking": False} or \
-                obs.get("effective_source") != "/props.default_generation_settings" or \
-                not isinstance(obs.get("server_defaults"), dict) or \
+                not isinstance(props, dict) or not isinstance(generation, dict) or \
+                generation.get("n_ctx") != 32768 or props.get("total_slots") != 1 or \
+                obs.get("n_ctx") != 32768 or obs.get("total_slots") != 1 or \
                 not re.fullmatch(HEX, str(obs.get("server_args_sha256", ""))) or \
                 not isinstance(obs.get("endpoint"), str) or \
                 not re.fullmatch(r"https?://(?:127\.0\.0\.1|localhost|\[::1\]):\d+", obs["endpoint"]):
-            raise A4FreezeError("A4 preflight evidence does not verify the pinned runtime and effective settings")
+            raise A4FreezeError("A4 preflight evidence does not verify the pinned runtime and /props route")
     return obs
 
 
-def _check_host_evidence(prediction: dict, replay: dict, manifest: dict, artefact_root: Path, expected: dict) -> None:
+def _check_host_evidence(prediction: dict, replay: dict, manifest: dict, artefact_root: Path, expected: dict,
+                         measurement_loader=None) -> tuple[dict, dict, dict]:
     for key in ("runtime", "preflight", "preseal"):
         _pin(prediction.get(key), f"A4 prediction {key}")
     for key in ("preflight", "preseal"):
@@ -1020,22 +1092,40 @@ def _check_host_evidence(prediction: dict, replay: dict, manifest: dict, artefac
             replay.get("prediction_process_id") != prediction_process:
         raise A4FreezeError("A4 replay host evidence does not bind fresh processes and a restarted server")
     preflight = _host_observation(_artifact(artefact_root, prediction["preflight"], "A4 prediction preflight"),
-                                  runtime, expected, kind="preflight", server_pid=prediction_pid)
+                                  runtime, expected, kind="preflight", server_pid=prediction_pid,
+                                  measurement_loader=measurement_loader)
     preseal = _host_observation(_artifact(artefact_root, prediction["preseal"], "A4 prediction preseal"),
-                                runtime, expected, kind="preseal", server_pid=prediction_pid)
+                                runtime, expected, kind="preseal", server_pid=prediction_pid,
+                                measurement_loader=measurement_loader)
     replay_preflight = _host_observation(_artifact(artefact_root, replay["preflight"], "A4 replay preflight"),
-                                         runtime, expected, kind="preflight", server_pid=replay_pid)
+                                         runtime, expected, kind="preflight", server_pid=replay_pid,
+                                         measurement_loader=measurement_loader)
     replay_preseal = _host_observation(_artifact(artefact_root, replay["preseal"], "A4 replay preseal"),
-                                       runtime, expected, kind="preseal", server_pid=replay_pid)
+                                       runtime, expected, kind="preseal", server_pid=replay_pid,
+                                       measurement_loader=measurement_loader)
     if preflight["gpu_uuid"] != preseal["gpu_uuid"] or preflight["gpu_uuid"] != replay_preflight["gpu_uuid"] or \
             preflight["gpu_uuid"] != replay_preseal["gpu_uuid"] or \
             preflight["preflight_peak_mib"] != replay_preflight["preflight_peak_mib"] or \
             preflight["admission_floor_mib"] != replay_preflight["admission_floor_mib"]:
         raise A4FreezeError("A4 host evidence changes the leased card or signed admission basis")
+    if preflight["admission"] == replay_preflight["admission"]:
+        raise A4FreezeError("A4 replay reuses the prediction pre-load admission receipt")
+    try:
+        for first, last in ((preflight, preseal), (replay_preflight, replay_preseal)):
+            if first["admission"] != last["admission"]:
+                raise A4FreezeError("A4 pre-seal evidence changes its pre-load admission receipt")
+            if C.utc_datetime(first["checked_utc"]) > C.utc_datetime(last["checked_utc"]):
+                raise A4FreezeError("A4 pre-seal evidence predates its post-load preflight")
+        if C.utc_datetime(replay_preflight["admission"]["checked_utc"]) < C.utc_datetime(preseal["checked_utc"]):
+            raise A4FreezeError("A4 replay admission predates the prediction pre-seal check")
+    except C.ContractError as exc:
+        raise A4FreezeError("A4 host-evidence timestamp is invalid") from exc
+    return preseal, replay_preflight, replay_preseal
 
 
 def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: Path, expected: dict,
-                      calibration: dict, fallback: set, preselect_summary: dict, preselect_detail: dict) -> None:
+                      calibration: dict, fallback: set, preselect_summary: dict, preselect_detail: dict,
+                      measurement_loader=None) -> None:
     receipt = _json(data, "A4 completion receipt")
     if not isinstance(receipt, dict) or set(receipt) != COMPLETION_KEYS or \
             receipt.get("schema") != COMPLETION_SCHEMA or receipt.get("pass") is not True:
@@ -1122,7 +1212,19 @@ def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: 
             not re.fullmatch(UTC, str(receipt.get("sealed_utc", ""))) or \
             _utc(receipt["sealed_utc"]) < _utc(expected["signed_utc"]):
         raise A4FreezeError("A4 completion lacks a run id or predates the signed authorization")
-    _check_host_evidence(prediction, replay, manifest, artefact_root, expected)
+    prediction_preseal, replay_preflight, replay_preseal = _check_host_evidence(
+        prediction, replay, manifest, artefact_root, expected, measurement_loader=measurement_loader)
+    try:
+        for host_receipt, host_preseal in ((prediction, prediction_preseal), (replay, replay_preseal)):
+            if not re.fullmatch(UTC, str(host_receipt.get("sealed_utc", ""))) or \
+                    _utc(host_receipt["sealed_utc"]) < _utc(host_preseal["checked_utc"]):
+                raise A4FreezeError("A4 host receipt seal predates its pre-seal evidence")
+        if _utc(prediction["sealed_utc"]) > _utc(replay_preflight["admission"]["checked_utc"]):
+            raise A4FreezeError("A4 replay admission predates the prediction receipt seal")
+        if _utc(receipt["sealed_utc"]) < _utc(replay["sealed_utc"]):
+            raise A4FreezeError("A4 completion seal predates the replay receipt seal")
+    except (A4FreezeError, KeyError, TypeError) as exc:
+        raise A4FreezeError(f"A4 host-evidence chronology is invalid: {exc}") from exc
 
 
 def secondary_predictions(tier: str, row: dict | None = None, *, root=None, artefact_root=None) -> dict:
@@ -1200,14 +1302,20 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
             not auth["retry_policy"] or auth["retry_policy"].startswith("<") or \
             not auth["template_path"] or auth["template_path"].startswith("<") or \
             not Path(auth["template_path"]).is_absolute() or "\x00" in auth["template_path"] or \
+            not auth["preflight_measurement_path"] or auth["preflight_measurement_path"].startswith("<") or \
+            not Path(auth["preflight_measurement_path"]).is_absolute() or \
+            "\x00" in auth["preflight_measurement_path"] or \
             not re.fullmatch(UTC, auth["signed_utc"]) or \
             not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["reporting_threshold_held_device_hours"]) or \
             float(auth["reporting_threshold_held_device_hours"]) != 8 or \
             not re.fullmatch(r"\d+", auth["admission_min_free_mib"]) or \
             int(auth["admission_min_free_mib"]) < MIN_ADMISSION_FREE_MIB or \
             any(not re.fullmatch(HEX, auth[key]) for key in
-                ("model_sha256", "server_sha256", "template_sha256", "a1_constants_sha256")):
+                ("model_sha256", "server_sha256", "template_sha256", "a1_constants_sha256",
+                 "preflight_measurement_sha256")):
         raise A4FreezeError("A4 authorization is unsigned or malformed")
+    if auth["model_sha256"] != C.DECIDED_MODEL_SHA256 or auth["server_sha256"] != C.DECIDED_SERVER_SHA256:
+        raise A4FreezeError("A4 authorization model/server digest differs from the decided pins")
     amendment = amendment or check_amendment(root)
     if auth["a4_amendment_sha256"] != amendment["sha256"]:
         raise A4FreezeError("A4 authorization binds another preregistration amendment")
@@ -1226,7 +1334,8 @@ def check_run_authorization(path: str, sha256: str | None = None, *, root=None, 
 
 
 def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict | None = None,
-                 verify_artifacts: bool = True, allow_test_release_row: bool = False) -> dict:
+                 verify_artifacts: bool = True, allow_test_release_row: bool = False,
+                 measurement_loader=None) -> dict:
     """Check one A4 supplementary record; full checking requires its artifact root."""
     r = _release()
     root = Path(root or r.REPO)
@@ -1295,6 +1404,8 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
                     "model_sha256": auth["model_sha256"], "server_sha256": auth["server_sha256"],
                     "template_path": auth["template_path"], "template_sha256": auth["template_sha256"],
                     "admission_min_free_mib": int(auth["admission_min_free_mib"]),
+                    "preflight_measurement_path": auth["preflight_measurement_path"],
+                    "preflight_measurement_sha256": auth["preflight_measurement_sha256"],
                     "fallback_reasons": frozenset(auth["fallback_reasons"].split(","))}
         manifest = _json(_artifact(artefact_root, record["inputs_manifest"], "A4 inputs manifest"),
                          "A4 inputs manifest")
@@ -1310,7 +1421,7 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
         fallback = _check_predictions(_artifact(artefact_root, arm["predictions"], "A4 predictions"), manifest,
                                       artefact_root, primary, expected, calibration, raw_answers)
         _check_completion(completion_data, record, manifest, artefact_root, expected, calibration, fallback,
-                          preselect_summary, preselect_detail)
+                          preselect_summary, preselect_detail, measurement_loader=measurement_loader)
     return {"schema": SCHEMA, "n_predictions": arm["n_predictions"],
             "artifacts_verified": bool(verify_artifacts),
             "host_evidence_verified": bool(verify_artifacts), "verification_scope": VERIFICATION_SCOPE}
