@@ -10,6 +10,8 @@ for: coordinator
 
 ## Queue after the second delivery
 
+The post-delivery fetch advanced `coord/coordinator` to `0806ba1e2085a233b80b51011032b6044831fe73` (STATE SHA-256 `91e204d9e515121cc68559b6c97c4840e05276d255d5a757a9e4bde8ae9e1889`). It records the manuscript review as routed, Local working on the P0 cards, and Compute preparing HPO-REF and D.3c. No new Writer card was added. [Updated queue](https://github.com/dowlingwong/Agent_paper_B/blob/0806ba1e2085a233b80b51011032b6044831fe73/STATE.md)
+
 | Lane | State and next dependency |
 | --- | --- |
 | Writer | Idle after the two current cards. Coordinator owns review and publication. Diagnostics results and the gate/C1 release or their declared dispositions will trigger dependent manuscript work. |
