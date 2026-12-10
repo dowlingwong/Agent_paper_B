@@ -588,20 +588,27 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None,
         published_rows = [d for key, d in author_rows(published_plan) if key == rid]
         if published_rows != rows:
             raise ReleaseStop("STOP: the test-release row is not published on main")
-        return {"row_id": rid, "release_commit": commit}
+        full = release_row(tier, stage, root=root)
+        if stage == "test":
+            from r1.c3 import release_prerequisites
+            release_prerequisites.check_prerequisites(tier, full, root=root)
+        return full
     # Readers bind every authority/code file to the receipt's published release commit.  A later reviewed edit may
     # govern new releases but cannot void an earlier receipt or re-lock its evaluation values.
     historical = not writing
+    if historical:
+        from r1.c3 import a4_freeze
+        try:
+            a4_freeze.release_pin_allowed(root)
+        except a4_freeze.A4FreezeError as exc:
+            raise ReleaseStop(f"STOP: the current release.py pin is not allowed: {exc}") from exc
     legacy_historical_builder = historical and (tier, stage) == ("T0", "traindev") and \
         m.group("tail_amendment") is None
     if historical and expected is not None and expected.get("builder_sha256") is not None:
-        if stage == "test":
-            pre = prereg_frozen(root, check_current_a4=False,
-                                expected_builder_sha256=expected["builder_sha256"])
-        else:
-            pre = prereg_frozen(root, historical_builder_commit=commit, check_current_a4=False)
-            if pre["builder_sha256"] != expected["builder_sha256"]:
-                raise ReleaseStop("STOP: the receipt's historical builder differs from its release commit")
+        if _sha_at(BUILDER_PATH, commit, root) != expected["builder_sha256"]:
+            raise ReleaseStop("STOP: the receipt's historical builder differs from its release commit")
+        pre = prereg_frozen(root, check_current_a4=False,
+                            expected_builder_sha256=expected["builder_sha256"])
     else:
         pre = prereg_frozen(root, historical_builder_commit=commit if legacy_historical_builder else None,
                             check_current_a4=not historical)
@@ -1043,7 +1050,7 @@ def open_partition(part_dir, *, expect_source: str, expect_stage: str,
         from r1.c3 import release_prerequisites
         release_prerequisites.check_prerequisite_proof(
             receipt["tier"], row, receipt.get("prerequisites"), root=REPO,
-            release_commit=row["release_commit"])
+            release_commit=receipt["head"])
     assign = _row_assignment(row)
     out = {}
     for name, digest in receipt["outputs"].items():

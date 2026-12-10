@@ -27,6 +27,13 @@ REVIEW_PATH = r"docs/r1/reviews/[A-Za-z0-9_./-]+\.md"
 RECEIPT_PATH = r"(?:docs/r1/reports|results/r1/evidence)/[A-Za-z0-9_./-]+\.json"
 REPORT_PATH = r"(?:docs/r1/reports|results/r1/evidence)/[A-Za-z0-9_./-]+\.(?:md|json)"
 SUMS_PATH = r"(?:docs/r1/reports|results/r1/evidence)/[A-Za-z0-9_./-]+/SHA256SUMS"
+CHAIN_CODE_NAMES = ("c1_rates", "audit", "dataset", "features", "release", "sweep1_compat", "sweep2_batch",
+                    "gate", "arms", "p3_split")
+CHAIN_RECEIPT_KEYS = {"schema", "pass", "mode", "label_values_read", "evaluation_values_read", "code_sha256",
+                      "amendment_sha256", "code_bindings", "input_bindings", "campaigns", "counts"}
+CHAIN_CAMPAIGN_KEYS = {"campaign_id", "proposal_count", "kept_count", "status", "failures"}
+CHAIN_COUNT_KEYS = {"campaigns", "proposals", "kept_proposals", "kept_duplicates", "kept_noops", "other_decisions",
+                    "campaigns_passed", "campaigns_failed", "failures"}
 
 
 class PrerequisiteStop(RuntimeError):
@@ -213,6 +220,94 @@ def _no_outcome_fields(obj) -> bool:
     return True
 
 
+def _chain_code_at(commit: str, root: Path) -> dict:
+    r = _release()
+    return {name: r._sha_at(f"r1/c3/{name}.py", commit, root) for name in CHAIN_CODE_NAMES}
+
+
+def _chain_code_bindings(receipt: dict, *, execution_commit: str, authority_commit: str, root: Path,
+                         supersession: dict | None = None) -> dict:
+    """Expected dependency hashes, with the signed release-pin supersession exception.
+
+    Dependency code is immutable between the scientific test-row commit and
+    the actual execution receipt head.  A valid signed supersession permits an
+    older chain receipt to name the original G.5 tail-law release.py pin (or
+    the execution bytes); it does not permit a later execution-head change.
+    """
+    expected = _chain_code_at(execution_commit, root)
+    historical = _chain_code_at(authority_commit, root)
+    bindings = receipt.get("code_bindings") if isinstance(receipt, dict) else None
+    if not isinstance(bindings, dict):
+        raise PrerequisiteStop("STOP: the unit-5 chain receipt has malformed dependency bindings")
+    for name in CHAIN_CODE_NAMES:
+        if expected[name] != historical[name]:
+            raise PrerequisiteStop(f"STOP: unit-5 chain dependency {name} changed after the test row")
+        if name == "release" and supersession is not None:
+            allowed = {expected[name], supersession["original_release_sha256"]}
+        else:
+            allowed = {expected[name]}
+        if bindings.get(name) not in allowed:
+            raise PrerequisiteStop(f"STOP: the unit-5 chain receipt binds stale or different {name} code")
+        expected[name] = bindings[name]
+    return expected
+
+
+def _validate_chain_receipt(receipt, *, unit5_sha256: str, expected_code: dict,
+                            binding_sha256: str) -> int:
+    """Validate the values-free machine receipt; failed campaigns are evidence, not a STOP."""
+    from r1.c3 import a4_freeze
+    if not isinstance(receipt, dict) or set(receipt) != CHAIN_RECEIPT_KEYS or \
+            receipt.get("schema") != CHAIN_SCHEMA or not isinstance(receipt.get("pass"), bool) or \
+            receipt.get("mode") != "exact" or receipt.get("label_values_read") is not False or \
+            receipt.get("evaluation_values_read") is not False or receipt.get("code_sha256") != unit5_sha256 or \
+            receipt.get("amendment_sha256") != POSTFREEZE_SHA256 or \
+            receipt.get("code_bindings") != expected_code or _no_outcome_fields(receipt) is False:
+        raise PrerequisiteStop("STOP: the unit-5 chain receipt is not an exact values-free receipt for the bound code")
+    try:
+        a4_freeze._reject_development(receipt)
+    except a4_freeze.A4FreezeError as exc:
+        raise PrerequisiteStop(f"STOP: the unit-5 chain receipt is invalid: {exc}") from exc
+    inputs = receipt.get("input_bindings")
+    if not _hash_only_tree(inputs) or not isinstance(inputs, dict) or not inputs or \
+            inputs.get("binding_sha256") != binding_sha256:
+        raise PrerequisiteStop("STOP: the unit-5 chain input binding is malformed or differs")
+    campaigns = receipt.get("campaigns")
+    if not isinstance(campaigns, list) or not campaigns:
+        raise PrerequisiteStop("STOP: the unit-5 chain receipt has no campaigns")
+    for item in campaigns:
+        if not isinstance(item, dict) or set(item) != CHAIN_CAMPAIGN_KEYS or \
+                not isinstance(item.get("campaign_id"), str) or not item["campaign_id"] or \
+                any(isinstance(item.get(key), bool) or not isinstance(item.get(key), int) or item[key] < 0
+                    for key in ("proposal_count", "kept_count")) or item["kept_count"] > item["proposal_count"] or \
+                item.get("status") not in {"pass", "fail"} or not isinstance(item.get("failures"), list) or \
+                any(not isinstance(code, str) or not code for code in item["failures"]) or \
+                len(set(item["failures"])) != len(item["failures"]) or \
+                (item["status"] == "pass") != (not item["failures"]):
+            raise PrerequisiteStop("STOP: a unit-5 chain-check campaign has an invalid schema/status")
+    if len({item["campaign_id"] for item in campaigns}) != len(campaigns):
+        raise PrerequisiteStop("STOP: the unit-5 chain-check receipt repeats a campaign id")
+    counts = receipt.get("counts")
+    if not isinstance(counts, dict) or set(counts) != CHAIN_COUNT_KEYS or \
+            any(isinstance(value, bool) or not isinstance(value, int) or value < 0
+                for key, value in counts.items() if key != "failures") or \
+            not isinstance(counts.get("failures"), dict) or any(
+                not isinstance(code, str) or not code or isinstance(value, bool) or
+                not isinstance(value, int) or value < 0 for code, value in counts["failures"].items()):
+        raise PrerequisiteStop("STOP: the unit-5 chain-check counts have an invalid schema")
+    failed = sum(item["status"] == "fail" for item in campaigns)
+    expected_failures = {}
+    for item in campaigns:
+        for code in item["failures"]:
+            expected_failures[code] = expected_failures.get(code, 0) + 1
+    if receipt["pass"] is not (failed == 0) or counts["campaigns"] != len(campaigns) or \
+            counts["campaigns_passed"] != len(campaigns) - failed or counts["campaigns_failed"] != failed or \
+            counts["proposals"] != sum(item["proposal_count"] for item in campaigns) or \
+            counts["kept_proposals"] != sum(item["kept_count"] for item in campaigns) or \
+            counts["failures"] != expected_failures:
+        raise PrerequisiteStop("STOP: the unit-5 chain-check pass/count fields disagree with its campaigns")
+    return failed
+
+
 def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
     r = _release()
     plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
@@ -254,78 +349,35 @@ def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
         receipt = _strict_json(data.decode("utf-8"))
     except (OSError, subprocess.CalledProcessError, UnicodeError, ValueError) as exc:
         raise PrerequisiteStop("STOP: the unit-5 chain-check receipt or companion is unavailable or invalid") from exc
-    chain_keys = {"schema", "pass", "mode", "label_values_read", "evaluation_values_read", "code_sha256",
-                  "amendment_sha256", "code_bindings", "input_bindings", "campaigns", "counts"}
-    if not isinstance(receipt, dict) or set(receipt) != chain_keys or receipt.get("schema") != CHAIN_SCHEMA or \
-            not isinstance(receipt.get("pass"), bool) or \
-            receipt.get("code_sha256") != unit5["sha256"] or receipt.get("amendment_sha256") != POSTFREEZE_SHA256 or \
-            receipt.get("label_values_read") is not False or receipt.get("evaluation_values_read") is not False or \
-            receipt.get("mode") != "exact":
-        raise PrerequisiteStop("STOP: the unit-5 chain-check receipt is not an exact values-free receipt for the bound code")
-    expected_code = {name: _sha(r._committed(f"r1/c3/{name}.py", root)) for name in
-                     ("c1_rates", "audit", "dataset", "features", "release", "sweep1_compat", "sweep2_batch",
-                      "gate", "arms", "p3_split")}
-    if receipt.get("code_bindings") != expected_code:
-        raise PrerequisiteStop("STOP: the unit-5 chain-check receipt binds stale or different dependency code")
     binding_path = match.group("binding_path")
     binding_data = r._committed(binding_path, root)
-    if _sha(binding_data) != match.group("binding_sha256") or \
-            receipt.get("input_bindings", {}).get("binding_sha256") != match.group("binding_sha256"):
+    if _sha(binding_data) != match.group("binding_sha256"):
         raise PrerequisiteStop("STOP: the unit-5 chain-check input binding is missing or differs")
     try:
         if _git("show", f"refs/remotes/origin/main:{binding_path}", root=root) != binding_data:
             raise PrerequisiteStop("STOP: the unit-5 chain-check input binding is not published")
     except (OSError, subprocess.CalledProcessError) as exc:
         raise PrerequisiteStop("STOP: the unit-5 chain-check input binding is unpublished") from exc
-    if not _hash_only_tree(receipt.get("input_bindings")):
-        raise PrerequisiteStop("STOP: the unit-5 chain-check input bindings are not hash-only")
-    if not isinstance(receipt.get("input_bindings"), dict) or not receipt["input_bindings"] or \
-            not isinstance(receipt.get("campaigns"), list) or not receipt["campaigns"] or \
-            not isinstance(receipt.get("counts"), dict) or not _no_outcome_fields(receipt):
-        raise PrerequisiteStop("STOP: the unit-5 chain-check receipt lacks bindings/counts or carries outcome fields")
-    from r1.c3.a4_freeze import _reject_development
-    _reject_development(receipt)
+    row_commit = _row_commit(root, r.ROWS[(tier, "test")])
+    supersession = None
+    if a4_freeze.staged_freeze_required(root):
+        try:
+            supersession = a4_freeze.check_supersession(root)
+        except a4_freeze.A4FreezeError as exc:
+            raise PrerequisiteStop(f"STOP: the unit-5 chain release-pin exception is unsigned: {exc}") from exc
+    expected_code = _chain_code_bindings(receipt, execution_commit=r._head(root), authority_commit=row_commit,
+                                         root=root, supersession=supersession)
+    failed = _validate_chain_receipt(receipt, unit5_sha256=unit5["sha256"], expected_code=expected_code,
+                                     binding_sha256=match.group("binding_sha256"))
     # The free-text report is bound by SHA-256 and publication only.  It is
     # never decoded or inspected here; the strict JSON receipt above is the
     # values-free machine evidence.
     campaigns = receipt["campaigns"]
-    for item in campaigns:
-        if not isinstance(item, dict) or set(item) != {"campaign_id", "proposal_count", "kept_count", "status", "failures"} or \
-                not isinstance(item.get("campaign_id"), str) or not item["campaign_id"] or \
-                any(isinstance(item.get(key), bool) or not isinstance(item.get(key), int) or item[key] < 0
-                    for key in ("proposal_count", "kept_count")) or item.get("status") not in {"pass", "fail"} or \
-                not isinstance(item.get("failures"), list) or any(not isinstance(code, str) or not code for code in item["failures"]) or \
-                len(set(item["failures"])) != len(item["failures"]) or \
-                (item["status"] == "pass") != (not item["failures"]):
-            raise PrerequisiteStop("STOP: a unit-5 chain-check campaign has an invalid schema/status")
-    if len({item["campaign_id"] for item in campaigns}) != len(campaigns):
-        raise PrerequisiteStop("STOP: the unit-5 chain-check receipt repeats a campaign id")
-    counts = receipt["counts"]
-    count_keys = {"campaigns", "proposals", "kept_proposals", "kept_duplicates", "kept_noops", "other_decisions",
-                  "campaigns_passed", "campaigns_failed", "failures"}
-    if set(counts) != count_keys or any(isinstance(value, bool) or not isinstance(value, int) or value < 0
-                                        for key, value in counts.items() if key != "failures") or \
-            not isinstance(counts.get("failures"), dict) or any(
-                isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in counts["failures"].values()):
-        raise PrerequisiteStop("STOP: the unit-5 chain-check counts have an invalid schema")
-    failed = sum(item["status"] == "fail" for item in campaigns)
-    expected_failures = {}
-    for item in campaigns:
-        for code in item["failures"]:
-            expected_failures[code] = expected_failures.get(code, 0) + 1
-    if receipt["pass"] is not (failed == 0) or counts["campaigns"] != len(campaigns) or \
-            counts["campaigns_passed"] != len(campaigns) - failed or counts["campaigns_failed"] != failed or \
-            counts["proposals"] != sum(item["proposal_count"] for item in campaigns) or \
-            counts["kept_proposals"] != sum(item["kept_count"] for item in campaigns) or \
-            counts["failures"] != expected_failures:
-        raise PrerequisiteStop("STOP: the unit-5 chain-check pass/count fields disagree with its campaigns")
-    if receipt["pass"] is not True:
-        raise PrerequisiteStop("STOP: the bound unit-5 chain check did not pass")
-    row_commit = _row_commit(root, r.ROWS[(tier, "test")])
     evidence_commits = {name: _require_before_row(name, root, row_commit) for name in
                         (path, match.group("sums_path"), match.group("report_path"), binding_path)}
     _require_row_before(CHAIN_ROW, root, row_commit)
     return {"status": "committed", "pass": receipt["pass"], "path": path, "sha256": digest,
+            "unit5_sha256": unit5["sha256"],
             "campaigns": len(campaigns), "failed_campaigns": failed,
             "sums_path": match.group("sums_path"), "sums_sha256": match.group("sums_sha256"),
              "report_path": match.group("report_path"), "report_sha256": match.group("report_sha256"),
@@ -340,9 +392,12 @@ def _proof_file(pin: dict, commit: str, root: Path, what: str) -> bytes:
             not isinstance(pin.get("path"), str) or not pin["path"] or \
             not re.fullmatch(HEX, str(pin.get("sha256", ""))):
         raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has a malformed {what} pin")
-    data = r._committed_at(pin["path"], commit, root)
+    try:
+        data = r._committed_at(pin["path"], commit, root)
+    except r.ReleaseStop as exc:
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof's {what} is unavailable: {exc}") from exc
     if _sha(data) != pin["sha256"]:
-        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof's {what} differs at the release commit")
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof's {what} differs at the historical commit")
     return data
 
 
@@ -359,8 +414,25 @@ def _proof_nested_pins(obj, commit: str, root: Path) -> None:
             _proof_nested_pins(value, commit, root)
 
 
-def _proof_ancestor(commit: str, ancestor: str, root: Path, what: str) -> None:
-    if not re.fullmatch(COMMIT, str(commit)) or not re.fullmatch(COMMIT, str(ancestor)):
+def _proof_decision(rows: list[tuple[str, str]], row_id: str) -> str:
+    values = [decision for key, decision in rows if key == row_id]
+    if len(values) != 1:
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof lacks a unique {row_id} row")
+    return values[0]
+
+
+def _proof_file_before_row(path: str, row_commit: str, root: Path, what: str) -> str:
+    try:
+        commit = _git("log", "-1", "--format=%H", row_commit, "--", path, root=root).decode().strip()
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise PrerequisiteStop(f"STOP: the sealed {what} has no committed history") from exc
+    _proof_ancestor(commit, row_commit, root, f"{what}/test row", strict=True)
+    return commit
+
+
+def _proof_ancestor(commit: str, ancestor: str, root: Path, what: str, *, strict: bool = False) -> None:
+    if not re.fullmatch(COMMIT, str(commit)) or not re.fullmatch(COMMIT, str(ancestor)) or \
+            (strict and commit == ancestor):
         raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has a malformed {what} commit")
     try:
         _git("merge-base", "--is-ancestor", commit, ancestor, root=root)
@@ -368,12 +440,103 @@ def _proof_ancestor(commit: str, ancestor: str, root: Path, what: str) -> None:
         raise PrerequisiteStop(f"STOP: the sealed prerequisite proof's {what} has the wrong commit order") from exc
 
 
+def _proof_row_commit(plan: str, rows: list[tuple[str, str]], row_id: str, authority_commit: str,
+                      root: Path) -> str:
+    """Blame one unique canonical authority row in the historical PLAN, not at HEAD."""
+    from r1.c3 import a4_freeze
+    _proof_decision(rows, row_id)
+    candidates = a4_freeze._row_candidates(plan, row_id)
+    if len(candidates) != 1:
+        raise PrerequisiteStop(f"STOP: the sealed prerequisite proof has a malformed or duplicate {row_id} row")
+    lines = [(number, line) for number, line in enumerate(plan.splitlines(), 1) if line.strip() == candidates[0]]
+    if len(lines) != 1:
+        raise PrerequisiteStop(f"STOP: cannot locate the historical {row_id} row")
+    line_no = lines[0][0]
+    try:
+        blame = _git("blame", "--porcelain", "-L", f"{line_no},{line_no}", authority_commit,
+                     "--", "docs/r1/PLAN.md", root=root)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise PrerequisiteStop(f"STOP: cannot establish the historical {row_id} commit order") from exc
+    match = re.match(rb"([0-9a-f]{40}) \d+ \d+(?: \d+)?\n", blame)
+    if match is None:
+        raise PrerequisiteStop(f"STOP: malformed historical git blame for {row_id}")
+    commit = match.group(1).decode("ascii")
+    _proof_ancestor(commit, authority_commit, root, f"{row_id}/test row", strict=True)
+    return commit
+
+
+def _proof_supersession(row: dict, proof: dict, plan: str, rows: list[tuple[str, str]], authority_commit: str,
+                        root: Path, published_commit: str) -> dict:
+    """Validate the signed supersession entirely at the historical authority commit."""
+    from r1.c3 import a4_freeze as af
+    r = _release()
+    info = proof.get("g5_code_pin_supersession")
+    if not isinstance(info, dict) or info.get("status") != "bound" or \
+            info.get("path") != row.get("g5_code_pin_supersession_path") or \
+            info.get("sha256") != row.get("g5_code_pin_supersession_sha256"):
+        raise PrerequisiteStop("STOP: the sealed supersession proof disagrees with the test-release row")
+    decision = _proof_decision(rows, af.SUPERSESSION_ROW)
+    if decision != af.supersession_row_text(info["path"], info["sha256"], row["release_commit"]):
+        raise PrerequisiteStop("STOP: the sealed A4 supersession authority row differs from the test row")
+    match = re.fullmatch(af._supersession_pattern(), decision)
+    if match is None or match.group("path") != info["path"] or match.group("sha256") != info["sha256"] or \
+            match.group("commit") != row.get("release_commit"):
+        raise PrerequisiteStop("STOP: the sealed A4 supersession authority row differs from the test row")
+    supersession_row_commit = _proof_row_commit(plan, rows, af.SUPERSESSION_ROW, authority_commit, root)
+    data = _proof_file({"path": info["path"], "sha256": info["sha256"]}, authority_commit, root,
+                       "G.5 code-pin supersession")
+    try:
+        text = data.decode("utf-8")
+        if "**Unsigned.**" in text or "approved: false" in text:
+            raise af.A4FreezeError("G.5 code-pin supersession is not signed")
+        fields = af._key_value_block(text, "G.5 code-pin supersession")
+        pin_paths = dict(r.G5_TAILS_CODE_PINS)
+        pin_paths.update(a4_contract_sha256=af.A4_CONTRACT_PATH,
+                         a4_supplementary_sha256=af.A4_FREEZE_PATH,
+                         release_prerequisites_sha256=af.RELEASE_PREREQUISITES_PATH)
+        if set(fields) != af.SUPERSESSION_BASE_KEYS | set(pin_paths):
+            raise af.A4FreezeError("G.5 code-pin supersession keys differ from the signed effective pin set")
+        original_raw = r._committed_at(r.G5_TAILS_AMENDMENT_PATH, authority_commit, root)
+        original_fields = af._key_value_block(original_raw.decode("utf-8"), "G.5 tail-law amendment")
+        original_release = original_fields.get("release_sha256")
+        if not re.fullmatch(HEX, str(original_release)):
+            raise af.A4FreezeError("the original G.5 tail-law amendment lacks its release.py pin")
+        if fields["frozen"] != "true" or fields["base_preregistration_sha256"] != row.get("prereg_sha256") or \
+                fields["base_preregistration_sha256"] != r._sha_at(r.PREREG_PATH, authority_commit, root) or \
+                fields["original_amendment_sha256"] != _sha(original_raw) or \
+                fields["implementation_commit"] != row["release_commit"] or \
+                not isinstance(fields["signed_by"], str) or not fields["signed_by"] or \
+                fields["signed_by"].startswith("<") or not re.fullmatch(af.UTC, fields["frozen_utc"]):
+            raise af.A4FreezeError("G.5 code-pin supersession lacks ordered signed bindings")
+        af._utc(fields["frozen_utc"])
+    except (af.A4FreezeError, UnicodeError, ValueError, KeyError, TypeError, r.ReleaseStop) as exc:
+        raise PrerequisiteStop(f"STOP: the historical G.5 code-pin supersession is invalid: {exc}") from exc
+    _proof_row_commit(plan, rows, r.G5_TAILS_AMENDMENT_ROW, authority_commit, root)
+    _proof_file_before_row(info["path"], authority_commit, root, "G.5 code-pin supersession")
+    implementation = fields["implementation_commit"]
+    review = fields["code_review_commit"]
+    _proof_ancestor(implementation, supersession_row_commit, root, "supersession implementation/row")
+    for commit, label in ((implementation, "implementation"), (review, "review")):
+        _proof_ancestor(commit, authority_commit, root, f"supersession {label}/test row")
+        _proof_ancestor(commit, published_commit, root, f"supersession {label}/published-main")
+    for key, code_path in pin_paths.items():
+        try:
+            declared = r._committed_at(code_path, implementation, root)
+            effective = r._committed_at(code_path, authority_commit, root)
+        except r.ReleaseStop as exc:
+            raise PrerequisiteStop(f"STOP: the historical supersession lacks {code_path}") from exc
+        if not re.fullmatch(HEX, fields[key]) or _sha(declared) != fields[key] or _sha(effective) != fields[key]:
+            raise PrerequisiteStop(f"STOP: the historical supersession does not bind {code_path}")
+    return {**fields, "original_release_sha256": original_release}
+
+
 def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
                              release_commit: str) -> dict:
-    """Re-check a test receipt's sealed, values-free prerequisite proof at its release commit.
+    """Re-check a test receipt's sealed, values-free proof at its actual execution head.
 
-    This never compares against later HEAD code.  The release step produced the proof before writing the receipt;
-    readers verify its structure, all cited file hashes and commit order at the receipt's published release commit.
+    Scientific authority and evidence order come from the historical test-row
+    commit; dependency code is also bound to the receipt's published execution
+    head.  No later HEAD bytes are used.
     """
     r = _release()
     if tier not in ("T0", "T1") or row.get("row_id") != r.ROWS[(tier, "test")] or \
@@ -387,11 +550,20 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
     authority_commit = proof.get("test_row_commit")
     if not re.fullmatch(COMMIT, str(authority_commit)):
         raise PrerequisiteStop("STOP: the sealed prerequisite proof lacks its test-row commit")
-    _proof_ancestor(release_commit, authority_commit, root, "release/test row")
+    try:
+        published_commit = _git("rev-parse", "refs/remotes/origin/main", root=root).decode().strip()
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof cannot read published main") from exc
+    _proof_ancestor(authority_commit, release_commit, root, "test row/release")
+    _proof_ancestor(release_commit, published_commit, root, "release/published-main")
     _proof_ancestor(authority_commit, r._head(root), root, "test row/HEAD")
-    _proof_ancestor(authority_commit, r._git("rev-parse", "refs/remotes/origin/main", root=root).decode().strip(),
-                    root, "test row/published-main")
-    historical_plan = r._committed_at("docs/r1/PLAN.md", authority_commit, root).decode("utf-8")
+    _proof_ancestor(authority_commit, published_commit, root, "test row/published-main")
+    _proof_ancestor(row.get("release_commit"), authority_commit, root, "signed release code/test row")
+    _proof_ancestor(row.get("release_commit"), published_commit, root, "signed release code/published-main")
+    try:
+        historical_plan = r._committed_at("docs/r1/PLAN.md", authority_commit, root).decode("utf-8")
+    except (UnicodeError, r.ReleaseStop) as exc:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof lacks its historical PLAN") from exc
     historical_author_rows = r.author_rows(historical_plan)
     historical_rows = [d for key, d in historical_author_rows if key == row["row_id"]]
     if len(historical_rows) != 1 or r._sha(historical_rows[0].encode()) != row.get("decision_sha256"):
@@ -399,10 +571,32 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
     if proof.get("gate_sha256") != row.get("gate_sha256") or \
             proof.get("builder_sha256") != row.get("builder_sha256") or \
             r._sha_at(r.GATE_PATH, authority_commit, root) != proof.get("gate_sha256") or \
-            r._sha_at(r.BUILDER_PATH, authority_commit, root) != proof.get("builder_sha256"):
-        raise PrerequisiteStop("STOP: the sealed prerequisite proof binds different gate/builder code")
+            r._sha_at(r.BUILDER_PATH, authority_commit, root) != proof.get("builder_sha256") or \
+            r._sha_at(r.GATE_PATH, release_commit, root) != proof.get("gate_sha256") or \
+            r._sha_at(r.BUILDER_PATH, release_commit, root) != proof.get("builder_sha256") or \
+            r._sha_at(r.GATE_PATH, row["release_commit"], root) != row.get("gate_sha256") or \
+            r._sha_at(r.BUILDER_PATH, row["release_commit"], root) != row.get("builder_sha256") or \
+            r._sha_at(r.RELEASE_PATH, row["release_commit"], root) != \
+            r._sha_at(r.RELEASE_PATH, authority_commit, root):
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof binds different gate/builder/release code")
+    a4 = proof.get("a4")
+    if not isinstance(a4, dict) or a4.get("status") not in {"not_required", "supplementary", "omission"}:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed A4 status")
+    supersession = proof.get("g5_code_pin_supersession")
+    if not isinstance(supersession, dict) or supersession.get("status") not in {"not_required", "bound"}:
+        raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed supersession status")
+    row_has_a4 = "a4_disposition_path" in row
+    supersession_info = None
+    if row_has_a4:
+        if a4["status"] not in {"supplementary", "omission"} or a4.get("path") != row.get("a4_disposition_path") or \
+                a4.get("sha256") != row.get("a4_disposition_sha256"):
+            raise PrerequisiteStop("STOP: the sealed A4 proof disagrees with the test-release row")
+        supersession_info = _proof_supersession(row, proof, historical_plan, historical_author_rows,
+                                                authority_commit, root, published_commit)
+    elif a4["status"] != "not_required" or supersession["status"] != "not_required":
+        raise PrerequisiteStop("STOP: the sealed A4/supersession proof is present without a test-release binding")
     if r._sha_at(POSTFREEZE_PATH, authority_commit, root) != POSTFREEZE_SHA256:
-        raise PrerequisiteStop("STOP: the frozen post-freeze amendment changed at the release commit")
+        raise PrerequisiteStop("STOP: the frozen post-freeze amendment changed at the test-row commit")
     try:
         postfreeze_block = dict(line.split(": ", 1) for line in
                                 r._final_block(r._committed_at(POSTFREEZE_PATH, authority_commit, root).decode("utf-8")))
@@ -423,6 +617,8 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
         if status["status"] == "bound":
             _proof_file({"path": status["path"], "sha256": status.get("sha256")}, authority_commit, root,
                         f"unit {unit}")
+            _proof_file({"path": status["path"], "sha256": status.get("sha256")}, release_commit, root,
+                        f"unit {unit} execution code")
             if status.get("binding") == "CONFIRM":
                 if len(unit_rows) != 1:
                     raise PrerequisiteStop(f"STOP: the sealed unit {unit} proof lacks its unique CONFIRM row")
@@ -434,7 +630,18 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
                     raise PrerequisiteStop(f"STOP: the sealed unit {unit} proof differs from its CONFIRM row")
                 _proof_file({"path": status["path"], "sha256": status["sha256"]}, status["code_commit"], root,
                             f"unit {unit} code")
-                _proof_ancestor(status["code_commit"], authority_commit, root, f"unit {unit} code/test row")
+                _proof_ancestor(status["code_commit"], authority_commit, root, f"unit {unit} code/test row",
+                                strict=True)
+                _proof_row_commit(historical_plan, historical_author_rows, UNIT_ROWS[unit], authority_commit, root)
+                review_data = _proof_file({"path": status["review_path"], "sha256": status["review_sha256"]},
+                                          authority_commit, root, f"unit {unit} review")
+                try:
+                    C.accepted_review_binding(review_data, {"unit": unit, "code_commit": status["code_commit"],
+                                                            "code_sha256": status["sha256"]})
+                except C.ContractError as exc:
+                    raise PrerequisiteStop(f"STOP: the sealed unit {unit} review is not accepted: {exc}") from exc
+                _proof_file_before_row(status["path"], authority_commit, root, f"unit {unit} code")
+                _proof_file_before_row(status["review_path"], authority_commit, root, f"unit {unit} review")
             elif status.get("binding") == "A§13":
                 if unit_rows or postfreeze_block.get(field) != status.get("sha256"):
                     raise PrerequisiteStop(f"STOP: the sealed unit {unit} proof differs from its A§13 binding")
@@ -449,8 +656,8 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
     if (units[5]["status"] == "bound") != (chain["status"] == "committed"):
         raise PrerequisiteStop("STOP: the sealed unit-5 chain status disagrees with the unit-5 binding")
     if chain["status"] == "committed":
-        if chain.get("pass") is not True or chain.get("unit5_sha256", units[5].get("sha256")) != units[5].get("sha256"):
-            raise PrerequisiteStop("STOP: the sealed unit-5 chain check did not pass for the bound code")
+        if chain.get("unit5_sha256") != units[5].get("sha256"):
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain proof binds another unit-5 code hash")
         chain_rows = [d for key, d in historical_author_rows if key == CHAIN_ROW]
         if len(chain_rows) != 1:
             raise PrerequisiteStop("STOP: the sealed unit-5 chain proof lacks its unique authority row")
@@ -463,6 +670,12 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
                               "unit5_sha256": units[5]["sha256"]}
         if match is None or any(match.group(key) != value for key, value in proof_chain_values.items()):
             raise PrerequisiteStop("STOP: the sealed unit-5 chain proof differs from its authority row")
+        chain_row_commit = _proof_row_commit(historical_plan, historical_author_rows, CHAIN_ROW,
+                                             authority_commit, root)
+        if chain.get("chain_row_commit") != chain_row_commit:
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain row commit differs from historical PLAN")
+        if chain.get("test_row_commit") != authority_commit:
+            raise PrerequisiteStop("STOP: the sealed unit-5 chain proof binds another test-row commit")
         data = _proof_file({"path": chain.get("path"), "sha256": chain.get("sha256")}, authority_commit, root,
                            "unit-5 chain receipt")
         from r1.c3.a4_freeze import _strict_json
@@ -470,55 +683,185 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
             receipt = _strict_json(data.decode("utf-8"))
         except (UnicodeError, ValueError) as exc:
             raise PrerequisiteStop("STOP: the sealed unit-5 chain receipt is invalid") from exc
-        expected_code = {name: r._sha_at(f"r1/c3/{name}.py", authority_commit, root) for name in
-                         ("c1_rates", "audit", "dataset", "features", "release", "sweep1_compat", "sweep2_batch",
-                          "gate", "arms", "p3_split")}
-        if not isinstance(receipt, dict) or receipt.get("schema") != CHAIN_SCHEMA or receipt.get("pass") is not True or \
-                receipt.get("mode") != "exact" or receipt.get("label_values_read") is not False or \
-                receipt.get("evaluation_values_read") is not False or receipt.get("code_sha256") != units[5]["sha256"] or \
-                receipt.get("code_bindings") != expected_code:
-            raise PrerequisiteStop("STOP: the sealed unit-5 chain receipt binds stale or different code")
-        _proof_ancestor(chain.get("chain_row_commit"), chain.get("test_row_commit"), root, "chain/test row")
-        if chain.get("test_row_commit") != authority_commit:
-            raise PrerequisiteStop("STOP: the sealed unit-5 chain proof binds another test-row commit")
+        if not isinstance(chain.get("pass"), bool) or chain["pass"] is not receipt.get("pass"):
+            raise PrerequisiteStop("STOP: the sealed unit-5 proof pass differs from its chain receipt")
+        expected_code = _chain_code_bindings(receipt, execution_commit=release_commit,
+                                             authority_commit=authority_commit, root=root,
+                                             supersession=supersession_info)
+        _validate_chain_receipt(receipt, unit5_sha256=units[5]["sha256"], expected_code=expected_code,
+                                binding_sha256=chain["binding_sha256"])
+        evidence_pins = {
+            "path": {"path": chain["path"], "sha256": chain["sha256"]},
+            "sums_path": {"path": chain["sums_path"], "sha256": chain["sums_sha256"]},
+            "report_path": {"path": chain["report_path"], "sha256": chain["report_sha256"]},
+            "binding_path": {"path": chain["binding_path"], "sha256": chain["binding_sha256"]},
+        }
+        for key, pin in evidence_pins.items():
+            _proof_file(pin, authority_commit, root, f"unit-5 chain {key}")
+        try:
+            sums = r._committed_at(chain["sums_path"], authority_commit, root).decode("utf-8")
+        except (UnicodeError, r.ReleaseStop) as exc:
+            raise PrerequisiteStop("STOP: the sealed unit-5 SHA256SUMS is unavailable or invalid") from exc
+        if not any(line.split()[:1] == [chain["sha256"]] and
+                   line.split()[1:2] in ([Path(chain["path"]).name], ["*" + Path(chain["path"]).name])
+                   for line in sums.splitlines() if line.strip()):
+            raise PrerequisiteStop("STOP: the sealed unit-5 SHA256SUMS does not bind the chain receipt")
+        expected_evidence = {pin["path"]: _proof_file_before_row(pin["path"], authority_commit, root,
+                                                                f"unit-5 chain {key}")
+                             for key, pin in evidence_pins.items()}
         evidence = chain.get("evidence_commits")
-        if not isinstance(evidence, dict) or not evidence or any(
-                not isinstance(value, str) for value in evidence.values()):
-            raise PrerequisiteStop("STOP: the sealed unit-5 chain proof lacks evidence commit order")
-        for value in evidence.values():
-            _proof_ancestor(value, chain["test_row_commit"], root, "chain evidence/test row")
-    a4 = proof.get("a4")
-    if not isinstance(a4, dict) or a4.get("status") not in {"not_required", "supplementary", "omission"}:
-        raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed A4 status")
-    supersession = proof.get("g5_code_pin_supersession")
-    if not isinstance(supersession, dict) or supersession.get("status") not in {"not_required", "bound"}:
-        raise PrerequisiteStop("STOP: the sealed prerequisite proof has a malformed supersession status")
-    from r1.c3 import a4_freeze
-    row_has_a4 = "a4_disposition_path" in row
+        if not isinstance(evidence, dict) or evidence != expected_evidence:
+            raise PrerequisiteStop("STOP: the sealed unit-5 evidence commit map differs from historical file order")
     if row_has_a4:
-        if a4["status"] not in {"supplementary", "omission"} or a4.get("path") != row.get("a4_disposition_path") or \
-                a4.get("sha256") != row.get("a4_disposition_sha256"):
-            raise PrerequisiteStop("STOP: the sealed A4 proof disagrees with the test-release row")
-        if supersession["status"] != "bound" or \
-                supersession.get("path") != row.get("g5_code_pin_supersession_path") or \
-                supersession.get("sha256") != row.get("g5_code_pin_supersession_sha256"):
-            raise PrerequisiteStop("STOP: the sealed supersession proof disagrees with the test-release row")
-        _proof_file({"path": a4["path"], "sha256": a4["sha256"]}, authority_commit, root, "A4 disposition")
-        _proof_file({"path": supersession["path"], "sha256": supersession["sha256"]}, authority_commit, root,
-                    "G.5 code-pin supersession")
-        _proof_file({"path": row.get("a4_amendment_path"), "sha256": row.get("a4_amendment_sha256")},
-                    authority_commit, root, "A4 amendment")
-        record = a4_freeze.parse_record(r._committed_at(a4["path"], authority_commit, root).decode("utf-8"))
-        expected_schema = a4_freeze.SCHEMA if a4["status"] == "supplementary" else a4_freeze.OMISSION_SCHEMA
-        if record.get("schema") != expected_schema:
+        from r1.c3 import a4_freeze as af
+        primary_pin = {"path": af.PRIMARY_RECORD_PATH, "sha256": af.PRIMARY_RECORD_SHA256}
+        amendment_pin = {"path": row.get("a4_amendment_path"), "sha256": row.get("a4_amendment_sha256")}
+        if row.get("arms_frozen_path") != primary_pin["path"] or \
+                row.get("arms_frozen_sha256") != primary_pin["sha256"]:
+            raise PrerequisiteStop("STOP: the sealed A4 test row does not bind the confirmed primary record")
+        record_data = _proof_file({"path": a4["path"], "sha256": a4["sha256"]}, authority_commit, root,
+                                  "A4 disposition")
+        _proof_file(amendment_pin, authority_commit, root, "A4 amendment")
+        try:
+            record = af.parse_record(record_data.decode("utf-8"))
+        except (UnicodeError, af.A4FreezeError) as exc:
+            raise PrerequisiteStop(f"STOP: the sealed A4 disposition is invalid: {exc}") from exc
+        expected_schema = af.SCHEMA if a4["status"] == "supplementary" else af.OMISSION_SCHEMA
+        if not isinstance(record, dict) or record.get("schema") != expected_schema:
             raise PrerequisiteStop("STOP: the sealed A4 disposition schema disagrees with its proof status")
-        confirm_row = a4_freeze.SUPPLEMENTARY_CONFIRM_ROW if a4["status"] == "supplementary" else \
-            a4_freeze.OMISSION_CONFIRM_ROW
-        required_rows = {a4_freeze.AMENDMENT_ROW, a4_freeze.SUPERSESSION_ROW, confirm_row}
-        if not required_rows <= {key for key, _ in historical_author_rows}:
-            raise PrerequisiteStop("STOP: the sealed A4 proof lacks its historical authority rows")
-    elif a4["status"] != "not_required" or supersession["status"] != "not_required":
-        raise PrerequisiteStop("STOP: the sealed A4/supersession proof is present without a test-release binding")
+        confirm_row = af.SUPPLEMENTARY_CONFIRM_ROW if a4["status"] == "supplementary" else af.OMISSION_CONFIRM_ROW
+        required_rows = {af.STAGED_ROW, af.AMENDMENT_ROW, af.SUPERSESSION_ROW, confirm_row}
+        if a4["status"] == "supplementary":
+            required_rows.add(af.AUTH_ROW)
+        for row_id in sorted(required_rows):
+            _proof_row_commit(historical_plan, historical_author_rows, row_id, authority_commit, root)
+        amendment_decision = _proof_decision(historical_author_rows, af.AMENDMENT_ROW)
+        if amendment_decision != af.amendment_row_text(amendment_pin["path"], amendment_pin["sha256"]):
+            raise PrerequisiteStop("STOP: the sealed A4 amendment authority row differs from the test row")
+        amendment_row = re.fullmatch(af._amendment_pattern(), amendment_decision)
+        if amendment_row is None or amendment_row.group("path") != amendment_pin["path"] or \
+                amendment_row.group("sha256") != amendment_pin["sha256"]:
+            raise PrerequisiteStop("STOP: the sealed A4 amendment authority row differs from the test row")
+        confirm_decision = _proof_decision(historical_author_rows, confirm_row)
+        if a4["status"] == "supplementary":
+            try:
+                arm = af._validate_record_bindings(record, primary_path=primary_pin["path"],
+                                                   primary_sha256=primary_pin["sha256"],
+                                                   amendment={"path": amendment_pin["path"],
+                                                              "sha256": amendment_pin["sha256"]})
+            except (af.A4FreezeError, KeyError, TypeError, ValueError) as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 supplementary record is malformed: {exc}") from exc
+            pattern = (rf"A4 supplementary record `{re.escape(a4['path'])}` sha256 `{re.escape(a4['sha256'])}` is confirmed; "
+                       rf"host check `(?P<host_path>{af.HOST_PATH})` sha256 `(?P<host_sha256>{HEX})` and "
+                       rf"independent review `(?P<review_path>{af.REVIEW_PATH})` sha256 `(?P<review_sha256>{HEX})` "
+                       rf"accepted it; implementation commit `(?P<commit>{COMMIT})`\.")
+            match = re.fullmatch(pattern, confirm_decision)
+            if match is None or arm["code_commit"] != match.group("commit"):
+                raise PrerequisiteStop("STOP: the sealed A4 confirmation row is malformed or binds another implementation")
+            auth_decision = _proof_decision(historical_author_rows, af.AUTH_ROW)
+            if auth_decision != af.auth_row_text(record["authorization"]["path"],
+                                                 record["authorization"]["sha256"]):
+                raise PrerequisiteStop("STOP: the sealed A4 authorization row differs from the record")
+            auth_row = re.fullmatch(af._auth_pattern(), auth_decision)
+            if auth_row is None or auth_row.group("path") != record["authorization"]["path"] or \
+                    auth_row.group("sha256") != record["authorization"]["sha256"]:
+                raise PrerequisiteStop("STOP: the sealed A4 authorization row differs from the record")
+            auth_data = _proof_file(record["authorization"], authority_commit, root, "A4 authorization")
+            try:
+                auth = af._parse_authorization(auth_data)
+                af._validate_authorization_fields(auth, amendment_sha256=amendment_pin["sha256"],
+                                                  inputs_sha256=record["inputs_manifest"]["sha256"],
+                                                  n_predictions=arm["n_predictions"])
+                if arm["code_commit"] != auth["code_commit"]:
+                    raise af.A4FreezeError("A4 authorization and record bind different code commits")
+                af.verify_code_review_commits(root, auth["code_commit"], auth["code_review_commit"],
+                                              before_commit=authority_commit)
+            except (af.A4FreezeError, KeyError, TypeError, ValueError) as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 authorization is invalid: {exc}") from exc
+            primary_data = _proof_file(primary_pin, authority_commit, root, "A4 primary record")
+            try:
+                primary = af.parse_record(primary_data.decode("utf-8"))
+                if not isinstance(primary, dict) or primary.get("schema") != "r1_c3_arms_frozen/v1" or \
+                        not isinstance(primary.get("rule_arms"), dict) or \
+                        not isinstance(primary.get("decisions"), dict) or \
+                        "A4" in primary.get("secondary_arms", []) or "A4" in primary.get("arms", {}) or \
+                        primary["decisions"].get("ARMS-SECONDARY") != af.STAGED_ROW:
+                    raise af.A4FreezeError("the historical primary record is not the confirmed A3/A5-only record")
+                t0_nodes, t1 = primary.get("t0_nodes"), primary.get("t1")
+                suites = t1.get("suites") if isinstance(t1, dict) else None
+                if not isinstance(t0_nodes, list) or any(not isinstance(node, str) or not node for node in t0_nodes) or \
+                        not isinstance(suites, dict) or any(not isinstance(node, str) or not node for node in suites):
+                    raise af.A4FreezeError("the historical primary record has a malformed node set")
+                expected_nodes = set(t0_nodes) | set(suites)
+            except (UnicodeError, af.A4FreezeError, KeyError, TypeError, ValueError) as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 primary record is invalid: {exc}") from exc
+            preselect_data = _proof_file(arm["preselect"], authority_commit, root, "A4 PRE-SELECT")
+            try:
+                preselect = af._json(preselect_data, "A4 PRE-SELECT file")
+                C.validate_preselect(preselect, expected_nodes=expected_nodes)
+            except (af.A4FreezeError, C.ContractError, KeyError, TypeError, ValueError) as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 PRE-SELECT is invalid: {exc}") from exc
+            host_data = _proof_file({"path": match.group("host_path"), "sha256": match.group("host_sha256")},
+                                    authority_commit, root, "A4 host check")
+            try:
+                host = af._json(host_data, "A4 host check")
+            except af.A4FreezeError as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 host check is invalid: {exc}") from exc
+            checker_sha = r._sha_at(af.A4_FREEZE_PATH, authority_commit, root)
+            if not isinstance(host, dict) or set(host) != af.HOST_CHECK_KEYS or \
+                    host.get("schema") != af.HOST_CHECK_SCHEMA or host.get("pass") is not True or \
+                    host.get("record_sha256") != a4["sha256"] or host.get("code_commit") != match.group("commit") or \
+                    not af._is_int(host.get("n_predictions")) or host["n_predictions"] != 6658 or \
+                    host.get("artifacts_verified") is not True or \
+                    host.get("host_evidence_verified") is not True or \
+                    host.get("verification_scope") != af.VERIFICATION_SCOPE or \
+                    host.get("checker_code_sha256") != checker_sha:
+                raise PrerequisiteStop("STOP: the sealed A4 host check is malformed, stale or not passing")
+            review_data = _proof_file({"path": match.group("review_path"), "sha256": match.group("review_sha256")},
+                                      authority_commit, root, "A4 independent review")
+            try:
+                C.accepted_review_binding(review_data, {"record_sha256": a4["sha256"],
+                                                        "code_commit": match.group("commit"),
+                                                        "checker_code_sha256": checker_sha,
+                                                        "host_check_sha256": match.group("host_sha256")})
+            except C.ContractError as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 independent review is not accepted: {exc}") from exc
+            for pin, label in ((primary_pin, "A4 primary record"), (amendment_pin, "A4 record amendment"),
+                               (record["authorization"], "A4 authorization"),
+                               (arm["preselect"], "A4 PRE-SELECT")):
+                _proof_file(pin, authority_commit, root, label)
+            for path in (a4["path"], match.group("host_path"), match.group("review_path"),
+                         record["primary_record"]["path"], record["amendment"]["path"],
+                         record["authorization"]["path"], arm["preselect"]["path"],
+                         row["a4_amendment_path"], row["g5_code_pin_supersession_path"]):
+                _proof_file_before_row(path, authority_commit, root, "A4 evidence")
+        else:
+            try:
+                af._validate_omission_bindings(record, primary_path=primary_pin["path"],
+                                               primary_sha256=primary_pin["sha256"],
+                                               amendment={"path": amendment_pin["path"],
+                                                          "sha256": amendment_pin["sha256"]})
+                af._utc(record["signed_utc"])
+            except (af.A4FreezeError, KeyError, TypeError, ValueError) as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 omission record is malformed or unsigned: {exc}") from exc
+            pattern = (rf"A4 omission record `{re.escape(a4['path'])}` sha256 `{re.escape(a4['sha256'])}` is confirmed "
+                       rf"before the first test-label or evaluation-value release; independent review "
+                       rf"`(?P<review_path>{af.REVIEW_PATH})` sha256 `(?P<review_sha256>{HEX})` accepted the omission\.")
+            match = re.fullmatch(pattern, confirm_decision)
+            if match is None:
+                raise PrerequisiteStop("STOP: the sealed A4 omission confirmation is malformed")
+            review_data = _proof_file({"path": match.group("review_path"), "sha256": match.group("review_sha256")},
+                                      authority_commit, root, "A4 omission review")
+            try:
+                C.accepted_review_binding(review_data, {"record_sha256": a4["sha256"],
+                                                        "amendment_sha256": record["amendment"]["sha256"]})
+            except C.ContractError as exc:
+                raise PrerequisiteStop(f"STOP: the sealed A4 omission review is not accepted: {exc}") from exc
+            for pin, label in ((primary_pin, "A4 primary record"), (amendment_pin, "A4 record amendment")):
+                _proof_file(pin, authority_commit, root, label)
+            for path in (a4["path"], match.group("review_path"), primary_pin["path"], row["a4_amendment_path"],
+                         row["g5_code_pin_supersession_path"]):
+                _proof_file_before_row(path, authority_commit, root, "A4 omission evidence")
     _proof_nested_pins(proof, authority_commit, root)
     return proof
 

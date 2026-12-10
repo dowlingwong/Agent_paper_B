@@ -752,19 +752,11 @@ class LoadedInputs:
 
 
 def _verify_code_commits(root: str | Path, code_commit: str, code_review_commit: str) -> None:
-    """Production admission: run the signed code commit with a published review ancestor."""
+    """Run the exact code commit accepted by a later published review-only commit."""
     try:
-        head = subprocess.check_output(["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
-                                       stderr=subprocess.DEVNULL).decode().strip()
-        if head != code_commit:
-            raise ProtocolStop("running HEAD differs from the signed A4 code_commit")
-        for ancestor in (code_review_commit,):
-            subprocess.check_call(["git", "-C", str(root), "merge-base", "--is-ancestor", ancestor, "HEAD"],
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            subprocess.check_call(["git", "-C", str(root), "merge-base", "--is-ancestor", ancestor,
-                                   "refs/remotes/origin/main"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
-        raise ProtocolStop("signed code/review commits cannot be verified as published") from exc
+        F.verify_code_review_commits(root, code_commit, code_review_commit, head=code_commit)
+    except F.A4FreezeError as exc:
+        raise ProtocolStop(str(exc)) from exc
 
 
 def _load_primary(root: str | Path) -> dict:

@@ -339,12 +339,36 @@ def test_traindev_then_test_release_and_the_builder_reads_them(paper, data, worl
 
 
 def test_a_later_reviewed_edit_of_release_py_keeps_earlier_receipts_but_not_new_releases(paper, data):
+    from r1.c3 import a4_freeze as AF
     paper.plan(T0_ROWS(paper)[:1])
     _release("traindev", data)
     paper.plan(T0_ROWS(paper))
     _release("test", data)
     paper.write(R.RELEASE_PATH, (paper.root / R.RELEASE_PATH).read_text() + "# later reviewed edit\n")
     paper.code = paper.commit("release edited")
+    paper.publish()
+    with pytest.raises(R.ReleaseStop, match="current release.py pin"):
+        R.open_partition(data[2] / "sweep2" / "traindev", expect_source="sweep2", expect_stage="traindev")
+    assert R.test_released("T0") is False
+
+    pin_paths = dict(R.G5_TAILS_CODE_PINS)
+    pin_paths.update(a4_contract_sha256=AF.A4_CONTRACT_PATH,
+                     a4_supplementary_sha256=AF.A4_FREEZE_PATH,
+                     release_prerequisites_sha256=AF.RELEASE_PREREQUISITES_PATH)
+    fields = {"frozen": "true", "base_preregistration_sha256": paper.prereg_sha,
+              "original_amendment_sha256": _sha((paper.root / R.G5_TAILS_AMENDMENT_PATH).read_bytes()),
+              "implementation_commit": paper.code, "code_review_commit": paper.code,
+              **{key: _sha((paper.root / path).read_bytes()) for key, path in pin_paths.items()},
+              "signed_by": "synthetic author", "frozen_utc": "2026-12-10T00:00:30Z"}
+    path = "docs/r1/authorizations/G5_SUPERSESSION_SYNTHETIC.md"
+    paper.write(path, "# Synthetic signed G.5 supersession\n\n**Signed by the synthetic author.**\n\n```text\n" +
+                "".join(f"{key}: {value}\n" for key, value in fields.items()) + "```\n")
+    digest = _sha((paper.root / path).read_bytes())
+    paper.commit("synthetic signed release.py supersession")
+    plan_path = paper.root / "docs/r1/PLAN.md"
+    paper.write("docs/r1/PLAN.md", plan_path.read_text() +
+                f"| {AF.SUPERSESSION_ROW} | {AF.supersession_row_text(path, digest, paper.code)} |\n")
+    paper.commit("synthetic supersession authority row")
     paper.publish()
     R.open_partition(data[2] / "sweep2" / "traindev", expect_source="sweep2", expect_stage="traindev")
     R.open_partition(data[2] / "sweep2" / "test", expect_source="sweep2", expect_stage="test")
@@ -438,15 +462,39 @@ def test_sweep1_integrity_wraps_the_completion_verifier(monkeypatch, tmp_path):
     assert seen["replay_builder"] is sweep1_compat.rebuild_v2_table
 
 
-def test_t1_rows_bind_the_g1b_summaries_and_sources_without_checks_stop(paper, data):
+def test_t1_rows_bind_the_g1b_summaries_and_sources_without_checks_stop(paper, data, monkeypatch):
     paper.plan([("R1-T1-LABELS-UNSEAL", paper.row("T1", "traindev"))])
     assert R.release_row("T1", "traindev")["g1b_summaries"] == {"mlab_cifar10": {"path": G1B, "sha256": paper.g1b_sha}}
+    monkeypatch.setitem(release_checks.INTEGRITY_CHECKS, "g5", _fake_integrity)
+    monkeypatch.delitem(release_checks.INTEGRITY_CHECKS, "g5")
     with pytest.raises(R.ReleaseStop, match="no reviewed integrity check for g5"):
         _release("traindev", data, source="g5")
     paper.write(G1B, '{"changed": true}\n')
     paper.commit("g1b changed")
     with pytest.raises(R.ReleaseStop, match="G.1b summary"):
         R.release_row("T1", "traindev")
+
+
+def test_historical_reader_refuses_modified_release_code_without_signed_supersession(paper, data, monkeypatch):
+    paper.plan([("R1-T1-LABELS-UNSEAL", paper.row("T1", "traindev"))])
+    monkeypatch.setitem(release_checks.INTEGRITY_CHECKS, "g5", _fake_integrity)
+    _release("traindev", data, source="g5")
+    part = data[2] / "g5" / "traindev"
+    assert R.open_partition(part, expect_source="g5", expect_stage="traindev")[1]["stage"] == "traindev"
+    paper.write(R.RELEASE_PATH, paper.root.joinpath(R.RELEASE_PATH).read_text() + "\n# unsigned replacement\n")
+    paper.commit("unsigned release.py replacement")
+    paper.publish()
+    with pytest.raises(R.ReleaseStop, match="current release.py pin"):
+        R.open_partition(part, expect_source="g5", expect_stage="traindev")
+
+
+def test_raw_lock_requires_valid_test_release_prerequisites(paper):
+    paper.plan(T0_ROWS(paper))
+    assert R.test_released("T0") is True
+    paper.write(ARMS, "changed arms record without a new signed row\n")
+    paper.commit("change cited arms record")
+    paper.publish()
+    assert R.test_released("T0") is False
 
 
 def test_partition_readers_check_d8_before_opening(paper, data):

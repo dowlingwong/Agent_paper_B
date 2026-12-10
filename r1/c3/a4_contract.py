@@ -296,8 +296,8 @@ def validate_preselect(obj: Mapping[str, Any], *, expected_nodes: set[str] | Non
     return _copy_json(dict(obj), "PRE-SELECT")
 
 
-def accepted_review_binding(data: bytes, expected: Mapping[str, Any]) -> dict:
-    """Verify a final accepted verdict plus one exact structured review binding."""
+def review_binding(data: bytes) -> dict:
+    """Parse one accepted structured review binding and its final verdict."""
     try:
         text = data.decode("utf-8")
     except UnicodeError as exc:
@@ -313,11 +313,17 @@ def accepted_review_binding(data: bytes, expected: Mapping[str, Any]) -> dict:
     if len(bindings) != 1:
         raise ContractError("independent review needs exactly one structured binding")
     binding = bindings[0]
-    if set(binding) != {"schema", "verdict", *expected} or any(binding.get(key) != value for key, value in expected.items()):
-        raise ContractError("independent review is stale or binds another object")
     if binding.get("verdict") not in ACCEPTED_VERDICTS:
         raise ContractError("independent review binding is not accepted")
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines or not re.fullmatch(r"FINAL VERDICT: ACCEPTED(?: WITH MINORS)?(?: @ .+)?", lines[-1]):
         raise ContractError("independent review has no final accepted verdict")
+    return binding
+
+
+def accepted_review_binding(data: bytes, expected: Mapping[str, Any]) -> dict:
+    """Verify a final accepted verdict plus one exact structured review binding."""
+    binding = review_binding(data)
+    if set(binding) != {"schema", "verdict", *expected} or any(binding.get(key) != value for key, value in expected.items()):
+        raise ContractError("independent review is stale or binds another object")
     return binding

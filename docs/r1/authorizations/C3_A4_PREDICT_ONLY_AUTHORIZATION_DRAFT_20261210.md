@@ -58,7 +58,7 @@ approved: false
 plan_row: R1-A4-PREDICT-ONLY
 run_id: <unused reviewed A4 runtime identifier>
 code_commit: <published reviewed execution commit>
-code_review_commit: <independently accepted review commit>
+code_review_commit: <later published review-only commit; descends from code_commit and changes only docs/r1/reviews/*.md>
 inputs_manifest_sha256: <reviewed manifest digest>
 a4_amendment_sha256: <signed amendment digest>
 primary_arms_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
