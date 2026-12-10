@@ -5,7 +5,7 @@ test label, evaluation value, credential, host or sealed outcome was opened. Thi
 does not authorize a run or release.
 
 **Final fixed implementation tip.** `local-20261210-01-a4-gate-release-path-v2-r2` at
-`f7661efb203ca0aa77e42e34bfb4bdc131244134` (`Bind E2E authorization to runtime template pins`). This documentation-only follow-up does not change the
+`23c9acd33c401abca53330720ff544a99fa13ee8` (`Check A4 publication before protected artifact reads`). This documentation-only follow-up does not change the
 executable bytes at that tip.
 
 **Historical synthetic suite evidence.** The earlier synthetic focused run at `1060dc253` reported 102 passed in
@@ -15,8 +15,9 @@ predecessor `394d03ca1` reported 129 passed, 5 failed and 1 error; those fixture
 `849aa1a5c`. A later focused run at merged tip `24046326` reported 134 passed and 1 failed; the signed-row annotation
 regression was fixed at `bf1096177`, and the phrase-only bold signature-header compatibility issue was fixed at
 `02461e4c`. A focused run at `d574dcb5b` then reported 136 passed and 1 failed; the E2E authorization fixture was bound
-to the runtime template path/hash at `f7661efb2`, which has not been rerun here. At `f7661efb2`, Python AST parsing of
-the changed Python files, `pyflakes`, and `git diff --check` were clean.
+to the runtime template path/hash at `f7661efb2`. R3 then reported 137 focused passes but a pre-access ordering blocker; publication and prerequisite checks
+now precede full artifact verification at `23c9acd33`, with real-path no-open refusal coverage, and have not been rerun
+here. At `23c9acd33`, Python AST parsing of the changed Python files, `pyflakes`, and `git diff --check` were clean.
 
 **Historical command.**
 
