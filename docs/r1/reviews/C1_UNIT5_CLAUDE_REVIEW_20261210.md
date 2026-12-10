@@ -1,0 +1,218 @@
+# C1 unit 5 (`r1/c3/c1_rates.py`) — independent tier-E review (Claude), 10 December 2026
+
+Code-Commit: d23cbb2a1a906af4f5e5b4b9fbff27365536e062
+Verdict: ACCEPTED WITH CONDITIONS
+
+## Scope
+
+- Delivery branch `local-20261210-02-c1-unit5`, remote tip `d23cbb2a1a906af4f5e5b4b9fbff27365536e062` (reviewed
+  from a fresh clone; detached checkout byte-identical to the remote tip). Base `origin/main` @
+  `f09d73f19b1470de4467d15b4cf90609a0993201` is an ancestor. The base→tip delta adds two files only:
+  `r1/c3/c1_rates.py` (sha256 `9ca9dc66b62d57d24099f1e5dd410045f72b133e53812a9182805a954289acaf`, 1,381 lines) and
+  `r1/tests/test_c3_c1_rates.py` (sha256 `1403a58520dc41273bff0325e50b20358c71f353f38953d9437c7d528f385bc0`).
+- Task card `tasks/local/20261210-02-c1-unit5.md` on `coord/coordinator`.
+- Governing text on `main` @ `f09d73f1`: the frozen post-freeze amendment
+  `docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md` (sha256 `ef35a349…8a51`, re-hashed),
+  A§2, A§7.1–A§7.4, A§8 unit 5, A§12 items 1–10, 14, 22, A§13; `docs/r1/PLAN.md` §10 rows R1-SUBMISSION-MIN (line 1493),
+  R1-POSTFREEZE-READS (1509), R1-POSTFREEZE-READS-CHOICES (1511), R1-STEP-ORDER (1632), R1-A4-DECISIONS (1994).
+- Worker reviews read (not relied on): `review-20261210-02-c1-unit5` @ `297b56d7` (initial review, re-reviews R2/R3),
+  `review-20261210-02-c1-unit5-r2` @ `b5323870` (R4–R7, final "ACCEPTED" after matched full suite). There is no remote
+  branch `review-20261210-02-c1-unit5-final`; its R5–R7 commits are on `-r2`.
+- No credential file, label block, evaluation block, partition file, run log or ledger was opened. The only release
+  artefact read was the committed train/dev receipt copy `RECEIPT_sweep2_traindev_v2.json` (metadata; field
+  `release_commit` only). All code executed was the unit's tests, synthetic fixtures and the scripts listed below.
+
+## Verdict in one paragraph
+
+The unit computes the declared C1 rates, denominators, secondaries, record bias, wasted-run share, aggregation and
+intervals and adds no analysis choice that changes a headline number. The chain-check mode reads tables, ledgers and
+receipt metadata only, writes campaign ids, counts, statuses, failure codes and sha256s, and fails closed. Release
+guarding is sound: full mode needs a valid `R1-S2-LABELS-TEST-RELEASE` row through `release.release_row` (the same
+check behind `release.test_released`), and partial mode is refused unless the canonical parser and a stricter
+whole-PLAN scan both find no candidate; I could not fool it with fenced, commented, HTML-block or malformed text
+(600,000 differential fuzz cases, 0 misses). It does not touch `release.py`, `arms_freeze.py` or any
+`G5_TAILS_CODE_PINS` file. **One operational blocker none of the worker reviews caught:** as A§7.4 (4) requires, the
+sweep-2 replay refuses unless the in-tree `r1/c3/dataset.py` is byte-identical to the receipt's release-code commit
+`a9d8ff5e`. `main`'s `dataset.py` (and so the reviewed tree's) is not, so the chain check **cannot run on `main`'s
+tree as it is** (verified: `C1Refusal: sweep2: dataset.py differs from the receipt's release-code commit`). This is the
+code doing what the amendment says, not a defect. It does mean the chain-check run needs a dedicated, committed run
+checkout (condition C1 below).
+
+## 1. Declared rates, denominators, intervals, coverage
+
+| Declared (amendment) | Implementation | Result |
+|---|---|---|
+| A ⊂ P: no no-ops (`arms.is_noop`), no within-campaign duplicates (`arms.is_duplicate`) (A§7.4, lines 458–462) | `prepare_audit_values` `audited` set (`c1_rates.py:829`); `compute_source` skips noop/duplicate (`:969–970`) | ✓ |
+| No weights, no PRE-DUP exclusion; other decisions counted, in neither FK nor MK (A§7.4, A§12 item 6) | plain integer counts; `other_decisions` counted (`:964–965`), only `kept`/`discarded` branches enter FK/MK (`:979–991`) | ✓ |
+| FK = #{kept, Δ^aud ≤ 0}/#{kept} (A§7.4 1.; item 7) | `fk_num += delta <= 0.0`, `fk_den` over kept p ∈ A (`:979–981`) | ✓ |
+| MK = #{discarded, Δ^aud > 0}/#{discarded} (A§7.4 2.) | `:988–991` | ✓ |
+| Kept duplicates counted and reported | `coverage.kept_duplicates`/`kept_noops` (`:966–968`) | ✓ |
+| Δ^aud = (Δ_label + Δ_evaluation)/2 full; Δ_label partial (A§7.3) | `:868–874` | ✓ |
+| Refuse incomplete rows: `k_label`≠5, non-`audit` kind on audited, `divergent_seeds`, `k_evaluation`≠5 (A§7.3) | `_validate_audit_label`/`_validate_audit_evaluation` (`:780–822`); schema matches the evidence writer at both sweeps' code (`audit.py:1043–1049`; same at `ab79b4ce`) | ✓ |
+| Ten-seed identity vs `audit.paired`, stated tolerance (A§7.3, A§8) | `IDENTITY_REL_TOL = IDENTITY_ABS_TOL = 1e-12` (`:103–104`); test `:102` | ✓ |
+| RB = mean over campaigns of B_c, B_c = Σ_{K_c}(Δ̂ − Δ^aud)/σ_node, 0 without keep; chain-failed campaigns get no B_c (A§7.4 3.; items 3, 8) | `rb_denom += 1` per chain-eligible campaign in the population (`:957–958`); `rb_sum` only if eligible (`:986–987`); σ from pinned source, checked equal to each row's `sigma_node` (`_noise`) | ✓ |
+| Secondary per-keep RB over kept p ∈ A | `rb_keep_*` over all kept p ∈ A (`:984–985`) | ✓ (literal reading) |
+| WR = Σ W_c / Σ R_c via `features.row_worker_runs`; wasted = table no-op/duplicate or invalid (`skipped` or no parsed metric); all instances in both modes (A§7.4 4.; item 4) | `_wasted_runs` (`:891–908`); added for every campaign before the population filter (`:944–950`) | ✓ |
+| FK_δ (Δ < δ_n), MK_δ (Δ ≥ δ_n), Z = #{|Δ| < δ_n}/#A; δ_n unscaled from the pinned noise source (A§7.4 secondaries; A§7.3) | `:977–991`; `NOISE_SHA256 = 3d12ce05…4310` checked (`_noise`) | ✓ |
+| Per node and sweep, both modes; wdbc own row; pooled = ratio of summed counts, RB mean over all campaigns, WR ratio of runs; seven primary + eight-node beside (A§7.4 Aggregation; item 2) | `summarize_source` (`:1047–1074`): per node, `primary_seven`, `all_eight` | ✓ |
+| Intervals: per sweep, PCG64(20261108), 2,000 resamples, nodes sorted, one `integers(0,n,(2000,n))` per node over sorted instances, instance carries both campaigns; all statistics from the same draws; two-sided 95 % linear percentile; zero-denominator resamples dropped and counted (A§7.4 Intervals; items 9, 14) | `_bootstrap` (`:1012–1024`), `_interval` (`:999–1009`), pooled draws summed per resample (`_cell`) | ✓ |
+| Full: all instances, seeds 7001–7010, only receipted partitions via `open_partition` with pinned receipt sha; never a raw block or evidence directory; refuse unless T0 test release (A§7.2) | `_partition_dir` refuses `RAW_NAMES` and evidence roots before any read and calls `guard_raw_label_path(tier="T0")` (`:1077–1086`); `_load_partitions` checks the pinned receipt sha before `open_partition` and binds `inputs.proposals_sha256` to the table (`:1089–1128`) | ✓ |
+
+No extra analysis choice affects a declared number. Two implementation readings need disclosure (N1, N2).
+
+## 2. Chain-check mode: label-free, fail-closed, output format
+
+- Inputs: `load_source` (`:559–595`) reads `build.json`, the table (rows carrying any of `TABLE_VALUE_KEYS` are
+  refused, `:449–451`), the sweep index, the classification, the root ledgers and, for sweep 2, the train/dev receipt
+  JSON as metadata (to pin the replay builder). No partition file is opened. The replays (`audit._verify_replay`,
+  `sweep2_batch.verify`, `sweep1_compat.rebuild_v2_table`) read ledgers and manifests only. Ledger metrics are the
+  default loop's logged values, which A§7.4 (3) names as the check's inputs ("reads tables and ledgers only").
+- Checks (`chain_check_campaign`, `:598–636`): every pre-keep proposal has incumbent r_c; consecutive keeps chain
+  `incumbent_hash`→`candidate_hash` and `current_best_before`→`metric`; Δ̂ = metric − current_best_before by exact
+  float equality; a kept no-op or duplicate fails. Failures are counted, never raised. A§12 item 8 / R1-POSTFREEZE-READS-
+  CHOICES: exact at signing ✓.
+- Output (`build_chain_receipt`, `:639–683`): per campaign only `campaign_id`, `proposal_count`, `kept_count`,
+  `status`, `failures`; totals and failure-code counts; code, amendment and input sha256s. This matches A§7.4 (3)
+  ("campaign ids and counts, no values"). The schema is closed both ways: the loader refuses extra keys, including a
+  smuggled `metric` field (my tamper test). Exit codes: 0 pass, 2 valid receipt with failures, 1 refusal with no file
+  written; the output directory must not exist (`_write_outputs`).
+
+## 3. Release guarding
+
+- Full mode: `_t0_test_release_state` (`:1213–1244`) returns `released` only if the whole-PLAN presence scan counts
+  exactly 1, `release.author_rows` gives exactly 1 candidate, and `release.release_row("T0","test")` passes. This is
+  stricter than `release.test_released` (A§7.2's wording), never weaker. The test partitions are then opened by
+  `release.open_partition`, which calls `release_row` again with release.py's own root. That is an independent second
+  guard.
+- Partial mode: `absent` only when presence = 0 **and** canonical = 0. A canonical/presence mismatch refuses
+  (`:1232–1234`).
+- Canonical parser: the row ids come from `release.author_rows` and `release.ROWS`. The scanner `_release_row_presence`
+  (`:1153–1210`) uses the same state-machine order: HTML block, raw fence, per-line comment removal, indent, HTML tag.
+- My own tests against the tip, with synthetic PLAN text only:
+  - Differential fuzz, `author_rows` vs the scanner: 200,000 random-fragment PLANs plus 600,000 skeleton-mutation
+    PLANs (fences of both kinds, unclosed fences, single- and multi-line comments, comment-prefixed fences and
+    separators, HTML blocks, indented rows, bold/backtick ids, malformed and wrong-width rows, rows outside §10). In
+    0 cases did the canonical count exceed the presence count, and canonical = presence in about 67 % of
+    skeleton cases. So `absent` can never hide a canonically present row.
+  - Directed cases: a fenced-only, tilde-fenced, multi-line-commented or `<details>`-wrapped row gives `absent`. A
+    valid row with a fenced duplicate gives `released`. Two valid rows, or a malformed candidate outside §10, give a
+    refusal. With `release_row` raising, every present form is refused. A row hidden by an unclosed fence or comment,
+    or an id with a suffix or zero-width character, gives `absent`. In each such case `release.author_rows`, and so
+    release.py itself, cannot see a release either, so the result agrees with the release authority.
+  - The worker findings M1 (and M1-R4, M1-R5: comment normalization and fence ordering), M2 (first-keep incumbent),
+    M3 (sweep-1 remap and ledger blob binding) and M4 (receipt recomputation) are fixed at this tip. The direct
+    mismatch regression is `test_c3_c1_rates.py:501`.
+
+## 4. Sweep-1 ledger binding and chain receipts
+
+- Sweep 1: the sealed table must carry `commit == sweep1_compat.V2_BUILDER_COMMIT` (`:563–565`). The index and
+  classification must be the ones `build.json` pins, by path and sha256 (`_index_binding`). The classification remap
+  is applied as `dataset.sweep_sources` does. Every active ledger is bound to a clean regular blob at HEAD before any
+  row is read (`_bind_sweep1_ledger_blobs`, `:395–437`). Replay goes through `sweep1_compat.rebuild_v2_table`
+  (`_verify_replay`, `:312–330`). The ledger count must equal instances × nodes per mode. ✓ A§7.4 (4).
+- Sweep 2: `_assert_sweep2_builder` (`:273–289`) compares in-tree `dataset.py` and `features.py` with
+  `git show <receipt.release_commit>:…`, then runs `sweep2_batch.verify` and the in-tree replay. ✓ A§7.4 (4). See C1
+  for the consequence.
+- The table is checked against the root ledgers field by field (decision, Δ̂, current_best_before, metric;
+  `_bind_table_to_ledgers`).
+- Tampered receipts: `_load_chain_receipt` (`:709–775`) refuses a wrong sha, different `c1_rates.py` bytes, different
+  dependency code sha256s, another amendment, non-`exact` mode, a false attestation, extra or missing keys, changed
+  input bindings (a later HEAD is allowed only with identical sweep-1 blob and sha256), and any campaign item, `pass`
+  or count that differs from a full recomputation. I confirmed code-sha, dependency-binding, ledger-sha, mode,
+  extra-key, smuggled-field, dropped-campaign and binding-sha tampering with my own script. The untampered receipt is
+  accepted. RB eligibility comes from the recomputed statuses, which must equal the committed ones.
+
+## 5. Frozen files untouched
+
+`release.py` sha256 `5b5f6d4f…b993` at the tip equals `main`'s. `gate.py`, `gate_input_builder.py`, `labels.py`,
+`arms_freeze.py`, `arms_constants.py`, `train/sft_data.py` and `fold_analysis.py` have the same blobs as `main`. The
+delta has two added files and no modification.
+
+## 6. Tests
+
+- Focused: `python -m pytest -q -p no:cacheprovider r1/tests/test_c3_c1_rates.py` (Anaconda Python 3.11.5) gave
+  **73 passed** at the tip. It also gave 73 passed in a scratch tree with `dataset.py` replaced by `a9d8ff5e`'s bytes
+  (C1).
+- Full suite, matched (`-p no:cacheprovider --continue-on-collection-errors`, fresh TMPDIR, same interpreter): base
+  `f09d73f1` vs tip `d23cbb2a`, run by me, concurrently.
+  Base: **126 failed, 3815 passed, 196 skipped, 185 errors** (rc 1). Tip: **125 failed, 3889 passed, 196 skipped, 185
+  errors** (rc 1). Unique FAILED/ERROR ids: 311 at base, 310 at tip. **New at tip: 0.** One id fails only at base,
+  `r1/tests/test_t1_tasl_g1b.py::test_seal_assemble_summarise`. That is an unrelated module, and the base and tip runs
+  were concurrent, so I treat it as flaky. No id from `test_c3_c1_rates.py` fails. The tip has 74 more passes: the 73
+  C1 tests plus that one flipped test.
+- The worker claim (R7 addendum): base 134 failed / 3807 passed / 196 skipped / 185 errors, tip the same plus 73
+  passes, 0 new IDs.
+  My absolute counts differ from the worker's (134/185 there, 126/185 here) because the environment differs (a fresh
+  clone, no local untracked inputs). The conclusion the worker drew is the same: zero new failures at the tip.
+
+## Findings
+
+### MAJOR (operational; condition, not a code defect) C1: the chain check cannot run on `main`'s tree
+
+`_assert_sweep2_builder` (`c1_rates.py:273–289`) refuses because the in-tree `r1/c3/dataset.py` (sha256
+`60e8ac92…e3dd`, blob `66a6536b`, changed after `a9d8ff5e` by the P.4/G.5 commits `a9bcd053…0d9d07c6`) differs from
+the sweep-2 train/dev receipt's `release_commit` `a9d8ff5e6964ae25730b266d854927d85dc99c94` (sha256
+`30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1`, blob `c9506d48`). `features.py` is identical.
+A§7.4 (4) requires exactly this refusal. As things stand, a chain-check run at `main` or at this tip exits 1 with no
+receipt, so the A§7.4 (3) output cannot be committed before the release row. **Condition:** Compute runs chain-check
+(and later `analyze`, because `code_bindings` must match the receipt) from one committed run checkout in which:
+`r1/c3/dataset.py` = `a9d8ff5e`'s bytes; `c1_rates.py` = `9ca9dc66…`; `release.py` = `5b5f6d4f…` (A4 recheck); and
+every other file = `main`'s. Nothing else in the C1 path needs the newer `dataset.py`: the post-`a9d8ff5e` additions are
+used only by P.4/G.5 paths and their tests, and the focused suite passes in such a tree. One real production-path
+chain-check run on the host must succeed before the receipt is relied on. The CONFIRM row should name this
+arrangement, so that no one later "fixes" it by editing the comparison.
+
+### MINOR C2: chain-check does not bind the tables to A§7.1's pins
+
+In chain-check mode the sweep-2 receipt is used only for `release_commit`. Its `inputs.proposals_sha256` and the
+A§7.1 table pins (`b713c423…7c4` sweep 1, `379b17ca…9d7` sweep 2) are not compared with the table. `analyze` does bind
+the table to the receipts (`:1108–1110`), and its input-binding equality would then refuse a mismatched chain receipt.
+That refusal would come after the release row, when a valid re-run of the chain check is no longer possible.
+**Condition:** the chain-check run record checks `input_bindings.<source>.table_proposals_sha256` against A§7.1 and
+the sweep-2 `traindev_receipt_sha256` against `de95b218…d2d9c` before the receipt is committed.
+
+### MINOR C3: the partial-mode guard is a free-text attestation
+
+`run_analysis` (`:1250–1252`) accepts any non-empty `--assembly-fallback` string. Dropping the date guard follows
+R1-STEP-ORDER (1)/(2)(d), which withdrew the dated fallback of R1-POSTFREEZE-READS(-CHOICES). It supersedes the
+A§7.2/A§8 "refuse before 2027-01-04T12:00Z" test. The remaining guard (row provably absent) is sound. Running partial
+mode early would compute a C1 statistic, though, and close item 8's window for a tolerance switch.
+**Condition:** partial mode is run only when the submission version is assembled without the T0 test row, as
+R1-STEP-ORDER (2)(d) says. The CONFIRM row says so.
+
+### NIT N1: an extra chain-check part
+
+`first_keep_incumbent_mismatch` (`:616–617`) checks the first keep's incumbent against r_c. A§7.4 (3) literally lists
+only proposals *before* the first keep. The extra check is label-free and is fixed before any value is read. It is
+what the telescoping claim "Σ Δ̂ = recorded metric(final) − metric(r_c)" needs. Disclose it in the C1 report as part
+of the implemented check.
+
+### NIT N2: the partial-mode bootstrap draws over all instances
+
+The bootstrap draws over all instances of a node (`:1012–1024`). In partial mode, test instances add only WR, and zeros
+to the other rates' numerators and denominators. Full mode is unaffected (all instances selected). If partial is ever
+run, disclose this.
+
+### NIT N3: the unit does not self-check its binding
+
+`AMENDMENT_PATH` (`:95`) is unused. The unit neither re-hashes the committed amendment nor checks A§13 or a CONFIRM row
+for its own sha256. The A§12 item 22 rule "a unit bound by neither is not run" therefore rests on the run record. It is
+not enforced in code.
+
+### NIT N4: exact mode only
+
+The receipt loader accepts only `mode: "exact"`. If exact equality leaves campaigns out and the author switches to a
+tolerance (R1-POSTFREEZE-READS-CHOICES), that needs a code change, a re-review and a new CONFIRM row before any C1
+statistic is computed.
+
+## Units 3 and 4
+
+`r1/c3/descriptive_rows.py` and `r1/c3/dispersion_estimate.py` do not exist on the tip or on `main`. A§13 still shows
+all three unit 3–5 fields pending. Under A§12 item 22, unless they are bound before the test release row, (a)–(d)'s
+unit-3/4 items are listed as omissions.
+
+## Proposed CONFIRM-type row (A§12 item 22) — Proposed row (NOT yet given by the author)
+
+| R1-POSTFREEZE-C1-UNIT5-CONFIRM | Post-freeze amendment unit 5 `r1/c3/c1_rates.py` @ `d23cbb2a1a906af4f5e5b4b9fbff27365536e062`, sha256 `9ca9dc66b62d57d24099f1e5dd410045f72b133e53812a9182805a954289acaf`, is bound under A§12 item 22 of `authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md` (sha256 `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51`) as the code of C1 (A§7, A§8 unit 5), reviewed `docs/r1/reviews/C1_UNIT5_CLAUDE_REVIEW_20261210.md` (accepted with conditions). Its label-free chain check (exact equality) runs before the T0 test release row, from a committed checkout whose `r1/c3/dataset.py` and `r1/c3/features.py` are byte-identical to the sweep-2 release-code commit `a9d8ff5e6964ae25730b266d854927d85dc99c94` (A§7.4 (4)) and whose `r1/c3/release.py` has sha256 `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`; its `chain_check.json` and `SHA256SUMS` (campaign ids and counts, no values) are committed with the table and receipt sha256s checked against A§7.1. The full C1 is computed once after the T0 test release row from the same code bytes; the partial mode runs only if the submission version is assembled without that row (R1-STEP-ORDER (2)(d)). |
+
+FINAL VERDICT: ACCEPTED WITH CONDITIONS @ d23cbb2a1a906af4f5e5b4b9fbff27365536e062
