@@ -1048,3 +1048,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **02:30:** HPO-REF audit progressing (compute 187). Disk free 232 GiB (deletion of 159 old .local-round dirs + _to_delete in progress). Storage protocol drafted (branch coord-20261210-storage-protocol @ c7191153); external SSD /Volumes/mac_mini_backup verified (APFS, SSD, USB, empty, writable) — awaiting author confirmation. Awaiting author: C1 CONFIRM row. step-5 740.87 CNY.
 
 **02:45:** Scratch deletion done (author: '删除 .local-round 旧临时目录和 _to_delete'): old .local-round dirs deleted + _to_delete/cleanup-20261208 deleted; each re-checked (inside .local-round, not a registered worktree, no change in 48 h). Free disk now reported to the author.
+
+**04:00:** HPO-REF audit 204/252 (compute 191). Local round ended on the 180-min timeout (last checkpoint 17:54; A4 split branches a4-runner-final 221d21dd, a4-release-on-runner c9f797a3 pushed) → restarted immediately (it had sat idle 30 min). step-5 896.07 CNY. Awaiting author: storage protocol; C1 CONFIRM.
