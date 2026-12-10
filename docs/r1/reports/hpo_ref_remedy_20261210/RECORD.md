@@ -13,7 +13,8 @@ decision"). **Report parent.** `origin/coord/compute`
 `a02d1db4b1bae4ab3cc2d8f85e58568254616252` (report 179).
 
 **Deliverable branch.** `compute-20261210-hpo-remedy`, based on `f09d73f1`.
-Its commits are the code fix, the re-issued draft note, and this record. The launch checkout
+Its commits are the code fix, the re-issued draft note, this record, and the docs-only post-review
+fixes for the tier-E minors. The launch checkout
 used for the inert preflight is detached at `f2e134ced83e859811b4c505326794a7e9ea9fbf`
 (the note-draft commit); later commits on the branch are `docs/`-only.
 
@@ -100,7 +101,7 @@ The run path was read end to end; the only such default was `_sigma_table()`.
 | OpenML cache | `_cache_manifest`, `data_cache_tree_sha256`, per-node hashes | tree and manifest sha256; campaigns and audits pass the expected hash |
 | Audit subprocess | `hpo_audit_exec --sigma … --cache … --expected-worker …` | receives sigma, cache and worker identity explicitly; reads no noise default |
 | `d3_outcome_table.sigma_from_noise_source` | not called by HPO-REF | explicit `D3.NOISE_SOURCE_PATH` and sha256 check |
-| Later `d3_analysis analyse --hpo-ref` | `main()` → `verify_sigma_against_noise_source(d3a["sigma_node"])` | verifies the **D.3a** header against the D28; `validate_table(hpo)` checks the HPO header's `noise_source_sha256` equals the constant and its `sigma_node` keys/positivity but does not re-derive the HPO values. The HPO header is now produced only by the verified `_sigma_table`, and the sealed table sha256 is recorded. Closing this residual read-side gap would need a change to the frozen section-9 analysis script and therefore a rev-7 supersession; **recommended to the coordinator as a separate decision, not done here.** |
+| Later `d3_analysis analyse --hpo-ref` | `main()` → `verify_sigma_against_noise_source(d3a["sigma_node"])`, then `analyse()` → `check_pair(d3a, hpo)` | `check_pair` requires `hpo["sigma_node"] == d3a["sigma_node"]` exactly and the same `noise_source_sha256`, so the HPO header is validated transitively against the pinned D28 through the directly verified D.3a header; it does not re-derive the HPO values separately. The HPO header is produced only by the verified `_sigma_table()` and its sealed table sha256 is recorded. The frozen section-9 script is unchanged (`e10118d3…`); no rev-7 supersession is needed for this remedy. |
 
 `dataset.noise_table()` keeps its historical E1 default for legacy callers; changing that
 default would change other stages' tables and is outside this card. The HPO stage no longer
@@ -161,11 +162,13 @@ It adds a "Re-issue after the compute 179 STOP (remedy A)" section: all 252 camp
 (5,040/5,040 worker successes, 0 failures, 3.218482943 worker-CPU-h), the launcher then
 stopped with `KeyError: 'openml_climate'`, no audit/table/contrast exists, the stopped scene
 is preserved and verified 11,757/11,757, and this re-issue is a full fresh re-run (no resume).
-It also fixes the signed note's stale opening prose (which said "draft" and "authorizes
-nothing" beside `approved: true`), and the production-launch paragraph now says the
-signed copy must have `approved: true` and `signed_by: author` (the draft key block itself stays
-`false`/`<pending>`). The first attempt's 3.2185 CPU-h stays charged and reported; the fresh
-re-run is projected at ≈ 9.0–13.7 CPU-h total, bounded at ≈ 37.5 h.
+It also adds an explicit signing instruction: the signed copy changes the title and replaces the
+opening "re-issued draft"/"This file authorizes nothing" wording, so the signed copy never carries the
+stale draft prose that the STOP report disclosed. The unsigned draft itself keeps that wording
+consistently with `approved: false`. The production-launch paragraph now says the signed copy must have
+`approved: true` and `signed_by: author` (the draft key block itself stays `false`/`<pending>`). The
+first attempt's 3.2185 CPU-h stays charged and reported; the fresh re-run is projected at
+≈ 9.0–13.7 CPU-h total, bounded at ≈ 37.5 h.
 
 ## Tests and checks
 
@@ -184,7 +187,7 @@ re-run is projected at ≈ 9.0–13.7 CPU-h total, bounded at ≈ 37.5 h.
 | Deliverable code commit (`r1/c3/d3/hpo_stage.py` last changed) | `59bcae484a415bcbcecfcc25556fd70aa99f9796` |
 | `r1/c3/d3/hpo_stage.py` | `b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb` |
 | `r1/tests/test_d3_hpo_stage.py` | `de25b3212dfa5e360be8356d89011f4fb63d8ca5f8636e681060c0b071412de9` |
-| Re-issued draft note | `387960d24f6c9bb998b5ddff5e91994e924422cb8aa09ad546d28d8c22ed9167` |
+| Re-issued draft note | `273c796437a8ff7aa348909d436da140f2d38f5fd8b9f2f93047fad801e30e45` |
 | `captures/preflight.json` | `f3bc87c1f2276b3d4ece6bb4487e13b63f2e07f79266b3e6eba38fd609474738` |
 | `captures/plan.json` | `f78d6ffb28848cf76e087c55bddb94becf41b014b70dfa40be5e39978612acec` |
 | Canonical `plan_sha256` | `7d831adc567c1ecbe2e2b8d0b24ab3f084c567516174404e757d45df9f76c51e` |
@@ -195,9 +198,17 @@ re-run is projected at ≈ 9.0–13.7 CPU-h total, bounded at ≈ 37.5 h.
 
 ## Review
 
-Tier-E independent review is on `review-20261210-hpo-remedy`; verdict and the review branch
-tip are in `REVIEW.md` and the `coord/compute` report. Any accepted-with-minors fixes are
-committed on the deliverable branch after the reviewed tip; the recheck names the new tip.
+Tier-E independent review: `review-20261210-hpo-remedy` @
+`9e897d0654c7caa9bbf75e36ef3be70a5b72d1ad`,
+`docs/r1/reviews/HPO_REF_REMEDY_REVIEW_20261210.md` sha256
+`0ec421131828998e1a94ec806872bf6a7f92a986c1ca72267fe76c833c960061`:
+**ACCEPTED WITH MINORS @ `d27fee8f6`** (M1–M3 documentation/wording; N1–N2 test/root-resolution
+nits). M1–M3 are fixed in the post-review commit on this branch: this record names the existing
+`check_pair(d3a, hpo)` transitive sigma check (M1), the note points at the correct second copy of the
+stage-20261210g receipt/plan (M2), and the note adds the signing instruction that removes the stale
+draft/“authorizes nothing” prose from a signed copy (M3). N1–N2 are left as disclosed nits because
+changing the test or code would change the preflight/note binding for no evidence gain. The recheck
+verdict on the fixed tip is in the `coord/compute` report.
 
 ## What happens next
 

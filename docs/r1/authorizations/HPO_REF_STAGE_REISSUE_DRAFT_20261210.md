@@ -7,6 +7,11 @@ copying it to `docs/r1/authorizations/hpo_ref_<YYYYMMDD>.md`, setting `approved:
 `signed_by: author` and recording the stage approval under
 [R1-STAGE-APPROVAL](../PLAN.md#27-november-2026--stage-approvals-and-daily-reporting-author). The
 production command names the signed copy with `--note`; the plan's bound draft path is only the fallback.
+On the signed copy, also change the title to `# HPO-REF CPU stage — authorization (EVIDENCE)` and
+replace the title's `re-issued draft`/opening `This file authorizes nothing` wording with the signed
+statement below, so a signed copy never shows draft prose beside `approved: true`:
+
+> This file authorizes the HPO-REF CPU stage under R1-HPO-REF-STAGE as re-issued in remedy A.
 
 ```text
 stage: hpo_ref
@@ -147,8 +152,10 @@ AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128 \
 ```
 
 The receipt is `/work/dwong/hpo_ref_stage_20261210/stage-20261210g/preflight.json`; `verdict: PASS`,
-`inert: true`, `worker_runs: 0`, `manager_calls: 0`. A second copy with the same bytes is kept under
-`docs/r1/reports/hpo_ref_stage_20261210/` for review.
+`inert: true`, `worker_runs: 0`, `manager_calls: 0`. A second copy of the receipt and of the plan,
+with the same bytes, is kept at
+`docs/r1/reports/hpo_ref_remedy_20261210/captures/preflight.json` and
+`docs/r1/reports/hpo_ref_remedy_20261210/captures/plan.json` for review.
 
 ## Engineering smoke (M1, before signature)
 
