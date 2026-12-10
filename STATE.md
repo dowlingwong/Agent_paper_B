@@ -998,3 +998,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **11:55:** Writer delivered A4 draft revisions T1–T8 + G.5 code-pin supersession draft (writer-20261210-04 @ 68178325) → re-review routed. Local resumed (uncapped), on A4 code (branch local-round/a4-gate-20261210). step-5 today 184.10 CNY (640 steps). Awaiting author: HPO-REF approval; A4 five decisions.
 
 **12:30:** A4 drafts recheck ACCEPTED WITH MINORS (510f1a3a): amendment signable after D1 + 2 wording edits; D5 card floor made numeric (max(34 GiB, peak+4 GiB)); supersession draft needs S1–S3 (S3: release.py change merges only with/after signed supersession; train/dev readers stay on release.py 5b5f6d4f) → Writer edits carded; S3 added to Local card; AUTHOR.md reply updated.
+
+**13:00:** AUTHOR approved HPO-REF and decided A4 items → PLAN §10 10 Dec (a): R1-HPO-REF-STAGE (signed note hpo_ref_20261210.md b2c4fa1f, paper e97890db) + R1-A4-DECISIONS; main f09d73f1; D8 OK. Compute cleared to launch HPO-REF; Writer to fill A4 slots + 2 edits → recheck → amendment signature.

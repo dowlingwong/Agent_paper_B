@@ -206,7 +206,7 @@ chunk 08 already ran shared mid-chunk without any timeout/OOM. Under sharing, a 
 - Alternative — Proposed reply (NOT yet given by the author): `D.3b 准入：继续等空卡`
 - **Closed 9 Dec 15:20** — author: "可共用空闲显存, 你把必须用空卡那条删掉" → R1-D3B-SHARED-ADMISSION (supersedes the empty-at-admission prose; PLAN is additions-only so the old text stays as history), main 8349f87e.
 
-## 10 Dec — HPO-REF CPU stage approval (Level 2, author)
+## 10 Dec — HPO-REF CPU stage approval (Level 2, author) — CLOSED: approved → R1-HPO-REF-STAGE (f09d73f1)
 Review `review-20261210-hpo-ref-claude` @ 6662ee1a: ACCEPTED @ compute-20261210-hpo-ref c8cb8ec1. Draft note
 `docs/r1/authorizations/HPO_REF_STAGE_DRAFT_20261210.md` sha256 f8b9e89eb5f0e701dc2e8756c6cee70e48667b5978f67714feda2eda9640027d (coordinator re-hashed).
 Scope: RS (rule-layer de-dup) and SMAC3 replace the manager on D.3's 7 T0 nodes × instances 6201–6218 × 1 = 252 campaigns, W = 20, zero
@@ -219,7 +219,7 @@ Options: A approve (recommended — prepared, CPU-only, does not compete with P0
 Local hit 170 CNY at ~04:20 CET; resumes after local midnight. Options: raise cap ("step-5 每日上限改为 300 元"), temporary Codex
 ("Local 暂时换回 gpt-6.2-sol"), or keep ("维持 170 元").
 
-## 10 Dec — A4 staged-freeze decisions (Level 2, author) — needed before the A4 amendment can be signed
+## 10 Dec — A4 staged-freeze decisions — CLOSED: decided → R1-A4-DECISIONS (f09d73f1); next author item: sign the A4 amendment
 Review `review-20261210-a4-drafts-claude` @ 883aebbd: drafts structurally right (R1-A4-STAGED-FREEZE, R1-BX-D9); five author decisions open:
 1. `p_positive` isotonic target (B1): conditional on an effect — (soft[7:12].sum()+0.5·soft[6])/(1−soft[0]) weighted by 1−soft[0];
    `p_no_effect` target = soft[0] (recommended; the unconditional target double-counts 1−p_no_effect).

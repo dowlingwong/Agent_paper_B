@@ -24,3 +24,9 @@ implementation + review commits, all eight pins, new module pins, signer, timest
 `release_prerequisites_sha256` if separate); S3 sequencing — the release.py change merges to main only with/after the published signed
 supersession; until then A4 and every train/dev reader (incl. C1) run on a commit whose release.py is byte-identical to `5b5f6d4f…`; scope
 "all prospective partition access and release execution". Report tips.
+
+## Author decided (10 Dec; PLAN §10 "10 December 2026 (a)" R1-A4-DECISIONS, main f09d73f1) — fill the slots now
+Fill every `<author decision>` slot with the recheck's filled wording as decided in R1-A4-DECISIONS (cite the row), make the amendment's two
+wording edits (§1.2, §2), and keep S1–S3 work on the supersession draft. Deliver the final amendment (and authorization, still unsigned) on
+a new tip; the coordinator routes a short recheck and then brings the **amendment** to the author for signature. The run authorization
+completes later with the roster digest, the preflight cap and Local's code (items 3–11).
