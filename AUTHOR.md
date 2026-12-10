@@ -253,14 +253,14 @@ Update 10 Dec 17:30 — HPO-REF remedy A fully ready: recheck `review-20261210-h
 sha256 d3a620d8652b1769b0030fecd80d401baf3e614fcde2120d45290ee7b18e2f85 (coordinator re-hashed); audit stage smoke-tested on all seven nodes.
 Proposed reply unchanged (choose A with delegated publication).
 
-## 10 Dec — C1 unit 5 CONFIRM row (Level 2, author) — binds the C1 code before any test release (A§12 item 22)
+## 10 Dec — C1 unit 5 CONFIRM row (Level 2, author) — CLOSED: signed → R1-POSTFREEZE-C1-UNIT5-CONFIRM — binds the C1 code before any test release (A§12 item 22)
 Reviews: `review-20261210-c1-unit5-claude` @ c969939d (accepted with conditions) + worker R9 @ cfb71f6c. `r1/c3/c1_rates.py` sha256
 b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3. Label-free chain check run first as A§7.4 (3) requires: PASS, exact mode,
 576/576 campaigns, 10,011 proposals, 963 kept, label/evaluation values read = false (compute-20261210-c1-chain-check-r9; receipt verified by
 the coordinator; code_sha256 in the receipt = b74551a4). Units 3 and 4 do not exist → listed as omissions under A§12 item 22 unless bound.
 **Proposed reply (NOT yet given by the author):** "签 R1-POSTFREEZE-C1-UNIT5-CONFIRM：按审阅绑定 C1 单元 5 r1/c3/c1_rates.py（sha256 b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3，chain checkout 3c5d3597），链条检查已通过（576/576），正式 C1 在 T0 测试发布行之后用同一代码计算一次；单元 3、4 按放弃处理 + 推 main"
 
-## 10 Dec — HPO-REF attempt-2 STOP remedy (Level 2, author)
+## 10 Dec — HPO-REF attempt-2 STOP remedy (Level 2, author) — CLOSED: remedy B → R1-HPO-REF-STAGE-REMEDY-B
 Compute 192: the re-run completed all 252 campaigns (5,040/5,040 worker successes) and 216/252 audits (six nodes 36/36), then stopped at the
 first tabular_mlp audit: the audit's worker-python probe failed (cause not preserved; the same probe passes now; interpreter lives on /ceph).
 No tabular_mlp audit ran; the scene is sealed. The signed note forbids resume, so a row is needed.

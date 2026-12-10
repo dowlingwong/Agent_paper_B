@@ -1060,3 +1060,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **06:00:** A4 split delivered (runner-final c33271d9 on original release.py; release-on-runner e2575bb2), worker reviews accept → coordinator re-review routed. HPO remedy-B branch at 403bbe03 (report pending). C1/HPO-B merge suite still running. step-5 1,068.32 CNY.
 
 **06:30:** A4 runner re-review ACCEPTED WITH MINORS (8d35f00e @ c33271d9): B1–B5/m1–m5 closed; release.py on runner = 5b5f6d4f, prereg_frozen passes (A4 + C1 can read train/dev). Before merge: n1 measure step (peak receipt), n2 matched full suite. Release branch staged only (full review at supersession tip). Next after merge: Compute Ada preflight → roster digest → dry-run → run authorization to the author.
+
+**06:45:** MERGED to main: R1-POSTFREEZE-C1-UNIT5-CONFIRM + R1-HPO-REF-STAGE-REMEDY-B, C1 unit 5 code (c1_rates.py b74551a4; main dataset.py/release.py unchanged), reviews, chain-check receipt; suite SAME-FAILURE-IDS; D8 OK.
