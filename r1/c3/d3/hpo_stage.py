@@ -140,6 +140,11 @@ def read_note(path: Path | str) -> tuple[dict[str, str], str, str]:
     return parse_note(raw.decode("utf-8")), sha256_bytes(raw), str(path)
 
 
+def _is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
+    return subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", ancestor, descendant],
+                          capture_output=True).returncode == 0
+
+
 def _note_hash(fields: Mapping[str, str], key: str) -> str:
     value = fields[key].strip()
     if value.startswith("<") and value.endswith(">"):
@@ -310,6 +315,8 @@ def build_plan(*, repo_root: Path | str, harness: Path | str, note_path: Path | 
         _require(predecl_sha == declared_predecl, "the pre-declaration sha256 differs from the note")
 
     _pinned_harness(harness)
+    _require(fields["harness_commit"] == hpo.HARNESS_PIN, "the note's harness_commit differs from the reviewed pin")
+    _require(fields["workers"] == str(workers), "the note's workers differ from --workers")
     state = _repo_state(repo_root)
     _require(not state["code_dirty"], "the R1 code tree has uncommitted changes")
     cache = _cache_manifest(data_cache_root)
@@ -514,8 +521,21 @@ def _verify_signed(plan: Mapping[str, Any], preflight_receipt: Mapping[str, Any]
     _require(fields["preflight_receipt"] == str(stage_dir / "preflight.json"),
              "the note's preflight_receipt path differs from the stage directory")
     _require(fields["paper_commit"] == plan["code_commit"], "the note's paper_commit differs from the plan")
-    _require(sha256_file(Path(__file__)) == fields["launcher_sha256"], "the launcher differs from the note")
-    _require(sha256_json(hpo.SMAC_PINS) == fields["smac_pins_sha256"], "SMAC_PINS differs from the note")
+    _require(sha256_file(Path(__file__)) == plan["launcher_sha256"], "the launcher differs from the plan")
+    _require(fields["launcher_sha256"] == plan["launcher_sha256"], "the note's launcher_sha256 differs from the plan")
+    _require(fields["analysis_sha256"] == plan["analysis_sha256"], "the note's analysis_sha256 differs from the plan")
+    _require(fields["predeclaration_sha256"] == plan["predeclaration_sha256"],
+             "the note's predeclaration_sha256 differs from the plan")
+    _require(fields["data_cache_tree_sha256"] == plan["data_cache"]["tree_sha256"],
+             "the note's data_cache_tree_sha256 differs from the plan")
+    _require(fields["data_cache_manifest_sha256"] == plan["data_cache"]["manifest_sha256"],
+             "the note's data_cache_manifest_sha256 differs from the plan")
+    _require(fields["smac_pins_sha256"] == plan["smac"]["pins_sha256"], "SMAC_PINS differs from the plan")
+    root = Path(__file__).resolve().parents[3]
+    state = _repo_state(root)
+    _require(not state["code_dirty"], "the launch checkout has uncommitted R1 code")
+    _require(_is_ancestor(root, plan["code_commit"], "HEAD"),
+             "the note's paper_commit is not an ancestor of the launch checkout")
     return fields
 
 def run_stage(stage_dir: Path | str, *, jobs: int = 1,
