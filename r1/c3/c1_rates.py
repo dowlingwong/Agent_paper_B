@@ -1150,14 +1150,39 @@ def _assignment(receipt: dict) -> dict:
         raise C1Refusal(f"receipt split assignment refused: {exc}") from exc
 
 
+def _strip_comments_preserving_lines(plan: str) -> str:
+    """Apply release.author_rows' HTML-comment state machine without joining lines."""
+    out = []
+    comment = False
+    for raw in plan.splitlines():
+        line, rest = "", raw
+        while rest:
+            if comment:
+                pos = rest.find("-->")
+                if pos < 0:
+                    rest = ""
+                    break
+                rest = rest[pos + 3:]
+                comment = False
+                continue
+            pos = rest.find("<!--")
+            if pos < 0:
+                line += rest
+                break
+            line += rest[:pos]
+            rest = rest[pos + 4:]
+            comment = True
+        out.append(line)
+    return "\n".join(out)
+
+
 def _release_row_presence(plan: str, row_id: str) -> int:
     """Count row-id candidates even on malformed table lines, outside comments/fences/HTML.
 
     ``release.author_rows`` intentionally skips malformed lines. Partial C1 therefore needs a separate,
     conservative presence scan: a missing leading pipe or wrong cell count must still block the fallback.
     """
-    text = release._strip_comments(plan)
-    lines = text.splitlines()
+    lines = _strip_comments_preserving_lines(plan).splitlines()
     fenced = None
     html = None
     count = 0
