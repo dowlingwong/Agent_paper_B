@@ -2027,6 +2027,14 @@ The author allows a second completion attempt (11 Dec 2026, in the coordinator s
 |---|---|
 | R1-HPO-REF-STAGE-COMPLETION-RETRY | **HPO-REF completion attempt 2 (author).** The completion under R1-HPO-REF-STAGE-COMPLETION started once and stopped before any audit or worker run (compute 195): an operator error — the sparse checkout lacked `results/r1/noise/D28_REPAIR_20261027/summary.json`, which the audit reads. The sealed 252 campaigns and 216 audits are unchanged; the attempt-1 receipts (`COMPLETION-STOP.json` `2e1305fd…`, `SHA256SUMS.completion` `f5c158bb…`) are preserved and bound. One further completion attempt is allowed after a reviewed fix: the read-only pre-check exercises the full pre-audit path including the sigma table, the run uses a full (non-sparse) clean detached checkout, and everything else is as R1-HPO-REF-STAGE-COMPLETION. The coordinator publishes the re-issued completion note after independent tier-E review and pushes main. |
 
+### 11 December 2026 (b) — D.3c scoping choices (author)
+
+The author decides the D.3c scoping questions as recommended (11 Dec 2026, in the coordinator session, quoted in full: "D.3c 的 Q1–Q8我阅读过了，按照建议决策").
+
+| ID | Decision |
+|---|---|
+| R1-D3C-SCOPE-Q1-Q8 | **D.3c scoping choices (author)**, as recommended in `docs/r1/proposals/D3C_SCOPING_MEMO_20261127.md` §6 and explained to the author on 11 Dec 2026: **Q1 (a)** the controller hook lives in the engine files of a new harness commit (base files and `noise_floor`'s import closure unchanged); **Q2 (b)** an engine switch so A0 executes duplicates, keeping the four arms' T0 meanings ((a) only if (b) cannot be built without touching `noise_floor`'s closure, disclosed); **Q3** 12 instances per node (3 × 12 × 4 = 144 campaigns); **Q4 (a)** W = 20 worker runs plus the 80-call cap, as D.3; **Q5 (a)** `history` memory, disclosed as different from T0; **Q6 (a)** the A5 sidecar on the TASL-2 card beside the worker if the smoke shows the memory fits and the sidecar idles while a run trains, else **(d)** another card fixed for all A5 campaigns; **Q7 (a)** secondary outcomes R1-D3-OUTCOMES2 (b) and (d) only, no Y(w); **Q8** reporting threshold 150 GPU-h, replaced by the smoke projection if higher and reported before signature. D.3c stays descriptive and optional for submission (R1-STEP-ORDER); its pre-declaration, engineering-scope authorization and launch note each need their own review and signature. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
