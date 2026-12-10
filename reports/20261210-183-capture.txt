@@ -1,0 +1,151 @@
+# Compute 20261210-183 capture — HPO-REF stage-20261210g (production re-run)
+# generated: 2026-12-10T13:39:33Z on Wongs-Mac-mini.local
+
+## Local git
+$ git rev-parse HEAD
+a0b554f19750cab47718479bda316a84c2cd55ae
+
+## origin refs
+$ git log -1 --format='%H %ci %s' origin/main
+136976010589d2005829c740a9dbfc9149bbd21e 2026-12-10 14:13:49 +0100 Merge HPO-REF remedy A (R1-HPO-REF-STAGE-B, signed re-issue d1ca8933) and the signed A4 amendment (R1-A4-SUPPLEMENTARY-FREEZE, 139339a6)
+$ git log -1 --format='%H %ci %s' origin/coord/coordinator
+2ca668d8a7591ca2a95dc43ab391578a245c96ff 2026-12-10 14:30:30 +0100 coord: C1 checkout not accepted — c1_rates sweep-1 path fix carded
+$ git log -1 --format='%H %ci %s' origin/coord/compute
+a0b554f19750cab47718479bda316a84c2cd55ae 2026-12-10 13:51:00 +0100 compute 182: no runnable card; HPO-REF remedy awaits author; C1 chain-checkout not pushed
+
+## signed note on main
+$ git show origin/main:docs/r1/authorizations/hpo_ref_20261210b.md | sha256sum
+d1ca8933f4370f30bd912a62a8f75ae22f1167f877108c21912bf6e4ebcccb5d  -
+$ git show origin/main:r1/c3/d3/hpo_stage.py | sha256sum
+b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb  -
+
+## ancestry
+paper_commit f2e134c is an ancestor of checkout HEAD 136976010
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+## Remote host deepthought
+$ hostname; date -u
+deepthought
+Thu Dec 10 13:39:39 UTC 2026
+
+$ tmux ls
+hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+
+$ pgrep -u dwong -af 'hpo_stage run|run_prod_20261210b'
+449131 tmux new-session -d -s hpo-ref-prod-20261210b bash /work/dwong/hpo_ref_stage_20261210/run_prod_20261210b.sh
+449132 bash /work/dwong/hpo_ref_stage_20261210/run_prod_20261210b.sh
+449136 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449327 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449328 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449329 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449330 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449331 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449332 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449333 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+449334 /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage run --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g --note /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md --jobs 8
+
+## checkout and note
+$ git -C /work/dwong/hpo_ref_stage_20261210/code-hpo-b rev-parse HEAD
+136976010589d2005829c740a9dbfc9149bbd21e
+$ git -C /work/dwong/hpo_ref_stage_20261210/code-hpo-b status --porcelain | wc -l
+0
+$ sha256sum /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md
+d1ca8933f4370f30bd912a62a8f75ae22f1167f877108c21912bf6e4ebcccb5d  /work/dwong/hpo_ref_stage_20261210/code-hpo-b/docs/r1/authorizations/hpo_ref_20261210b.md
+
+## stage
+$ find /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/campaigns -maxdepth 1 -mindepth 1 | wc -l
+164
+$ find /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/audits -maxdepth 1 -mindepth 1 | wc -l
+0
+$ ls -la /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+total 68
+drwxr-xr-x  3 dwong cms     6 Dec 10 14:24 .
+drwxr-xr-x 18 dwong cms    30 Dec 10 14:24 ..
+-rw-r--r--  1 dwong cms 97499 Dec 10 11:40 plan.json
+-rw-r--r--  1 dwong cms  6868 Dec 10 11:40 preflight.json
+drwxr-xr-x  6 dwong cms     7 Dec 10 14:24 run
+-rw-r--r--  1 dwong cms   157 Dec 10 11:40 SHA256SUMS
+
+## CPU lock
+$ ls -l /work/dwong/hpo_ref_stage_20261210/cpus-0-23.lock
+-rw-r--r-- 1 dwong cms 105 Dec 10 14:24 /work/dwong/hpo_ref_stage_20261210/cpus-0-23.lock
+
+## log tail (40)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/work/dwong/hpo_ref_smac_20261210/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+
+## condor_q
+760344 0 2 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r36/run.sh
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+## Progress accounting (summary.json only; statuses and counts, no outcome values)
+# read at 2026-12-10T13:39:59Z
+summary_files 161
+statuses {'complete': 161}
+total_worker_runs 3220
+arms {'RS': 89, 'SMAC3': 72}
+nodes {'openml_breast_w': 36, 'openml_climate': 36, 'digits_mlp': 36, 'openml_credit_approval': 36, 'openml_ionosphere': 17}
+bad_campaigns 0
+campaign_dirs 169
+audit_dirs 0
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+## Campaign-phase completion and audit start
+# read at 2026-12-10T13:49:50Z
+campaign_dirs 252
+audit_dirs 1
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/outcome_table.json': No such file or directory
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/stage.json': No such file or directory
+-rw-r--r-- 1 dwong cms 78415 Dec 10 14:49 /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/campaigns.json
+no prod-20261210b.rc
+campaign_records 252
+worker_successes 5040
+worker_failures 0
+worker_hours 3.145106
+zero_success_campaigns 0
+## first audit directory
+HPO-REF__RS__digits_mlp__s6201__r0
