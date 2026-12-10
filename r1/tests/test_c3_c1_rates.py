@@ -356,6 +356,31 @@ def test_t0_release_state_distinguishes_absent_from_released(tmp_path, monkeypat
     assert C._t0_test_release_state(tmp_path) == "released"
 
 
+@pytest.mark.parametrize("decorate", ["bold", "backtick"])
+def test_t0_release_state_recognizes_valid_emphasized_row_ids(tmp_path, monkeypatch, decorate):
+    row_id = release.ROWS[("T0", "test")]
+    shown = f"**{row_id}**" if decorate == "bold" else f"`{row_id}`"
+    plan = ("# PLAN\n\n## 10. Open decisions\n\n### 22 November 2026 — synthetic (author)\n\n"
+            "| ID | Decision |\n|---|---|\n"
+            f"| {shown} | synthetic valid row |\n").encode()
+    assert release.author_rows(plan.decode()) == [(row_id, "synthetic valid row")]
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: {"row_id": row_id})
+    assert C._t0_test_release_state(tmp_path) == "released"
+
+
+@pytest.mark.parametrize("decorate", ["bold", "backtick"])
+def test_t0_release_state_refuses_malformed_emphasized_row_ids(tmp_path, monkeypatch, decorate):
+    row_id = release.ROWS[("T0", "test")]
+    shown = f"**{row_id}**" if decorate == "bold" else f"`{row_id}`"
+    plan = f"# PLAN\n| {shown} | synthetic malformed row |\n".encode()
+    assert release.author_rows(plan.decode()) == []
+    monkeypatch.setattr(release, "_committed", lambda *_: plan)
+    monkeypatch.setattr(release, "release_row", lambda *a, **k: pytest.fail("malformed row must not reach release_row"))
+    with pytest.raises(C.C1Refusal, match="present-but-malformed"):
+        C._t0_test_release_state(tmp_path)
+
+
 @pytest.mark.parametrize("case", ["malformed", "malformed_no_pipe", "duplicate", "unpublished", "dirty", "invalid"])
 def test_t0_release_state_refuses_every_present_invalid_row(tmp_path, monkeypatch, case):
     row_id = release.ROWS[("T0", "test")]

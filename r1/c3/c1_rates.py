@@ -1162,7 +1162,17 @@ def _t0_test_release_state(root: Path | None = None) -> str:
     except Exception as exc:
         raise C1Refusal(f"T0 test-release authority cannot be validated: {exc}") from exc
     row_id = release.ROWS[("T0", "test")]
-    row_lines = re.findall(rf"(?m)^\s*(?:\|\s*)?{re.escape(row_id)}(?:\s*\||\s+:|\s*$).*$", plan)
+    # Presence detection uses the same first-cell normalisation as release.author_rows (strip Markdown emphasis and
+    # backticks), but scans even malformed table lines so an invalid row can never be mistaken for an absent row.
+    row_lines = []
+    for raw in plan.splitlines():
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        body = stripped[1:] if stripped.startswith("|") else stripped
+        first_cell = body.split("|", 1)[0]
+        if first_cell.strip().strip("*` ") == row_id:
+            row_lines.append(raw)
     if not row_lines:
         return "absent"
     if len(row_lines) != 1:
