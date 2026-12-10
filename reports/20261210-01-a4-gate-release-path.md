@@ -7,9 +7,10 @@ for: coordinator
 **Base.** Card base `76533ec8866f54e401b30939d6b1781aa793debd`; delivery branch merges published
 `origin/main` `136976010589d2005829c740a9dbfc9149bbd21e`, including the signed A4 amendment.
 
-**Deliverable branch.** `local-20261210-01-a4-gate-release-path-v2` at
-`b684781b36f45b045141abb7397e8f7eb526cf06`, pushed to GitHub. All earlier commits and review evidence remain
-preserved.
+**Deliverable branches.** The combined `local-20261210-01-a4-gate-release-path-v2` at
+`b684781b36f45b045141abb7397e8f7eb526cf06` is superseded for delivery but preserved. Coordinator split (b) requires
+`local-20261210-01-a4-runner` (original `release.py`) and `local-20261210-01-a4-release-binding` (modified release
+grammar/prerequisites); their tips are pending.
 
 ## Checkpoint result
 
@@ -50,11 +51,13 @@ preserved.
   PRE-SELECT/transitive evidence; and missing chain-row ordering.
 - The fix branch addresses R2-B1–B8 and R2-M1/M3/M4 with regressions. **R2-M2 remains open:** the production
   train/dev dry-run has not run; the record contains proposed Compute handoff text, not a coordinator scope amendment.
-- Fresh exact-tip R3 review `review-20261210-01-a4-gate-release-path-r3` @
-  `9c07699aac790f93cebf4c75afda0ec346d80748` returned **FINAL VERDICT: NOT ACCEPTED** on R3-B1:
-  `secondary_predictions` verified protected artifacts before publication/prerequisites. `b684781b3` moves those
-  checks ahead of artifact verification and replaces the mocked ordering test with real synthetic-authority audit
-  hooks. R2-B2–B8 and R2-M1/M3/M4 are closed; R2-M2 remains open. R4 exact-tip review is pending.
+- Worker R3 review `review-20261210-01-a4-gate-release-path-r3` @
+  `9c07699aac790f93cebf4c75afda0ec346d80748` found the protected-read ordering blocker; `b684781b3` fixes it.
+  The coordinator's later review `review-20261210-a4-code-claude` @ `e05e0ab6` then returned **NOT ACCEPTED** on
+  B1–B5/m1–m5 and required split (b): admission-only memory floor before server load, real `/props` evidence,
+  no-attempt-burn admission refusal, no-op-only inertness, full PRE-DUP dev scoring, runtime/flag/population fixes,
+  and separate runner versus release-binding branches. The combined `b684781b3` tree is superseded for delivery;
+  new branch tips are pending. M2 remains open.
 
 ## Required hashes
 
@@ -76,16 +79,17 @@ preserved.
 
 ## Jobs and next
 
-- **Local jobs:** A4 post-R3 full-suite job `bash-e1d43cec6ef84312` is running. No evidence-run job is registered.
+- **Local jobs:** the superseded `b684781b3` suite `bash-e1d43cec6ef84312` was killed and discarded after the
+  coordinator's split decision. No local suite or evidence-run job is registered while the two branches are prepared.
 - **Running elsewhere:** HPO-REF `tmux:hpo-ref-prod-20261210a` (pane PID `122481`, launcher PID `122485`) stopped
   after 252/252 campaigns and before any audit; do not relaunch it. Remedy A is live as
   `tmux:hpo-ref-prod-20261210b` (pane PID `449132`, launcher PID `449136`) on deepthought CPUs 0–23, stage
   `stage-20261210g`; 252/252 campaigns and 5,040/5,040 worker successes are complete and audits are running with no
   STOP. Paper A HTCondor work was not touched.
-- **Next:** finish the post-R3 full suite and obtain fresh exact-tip R4 acceptance. Keep the production train/dev
-  dry-run explicitly assigned to Compute with acceptance criteria or deliver it before the task is called complete.
-  After coordinator publication, Compute owns the bound Ada dry-run and later supplementary freeze under the signed
-  amendment/authorization.
+- **Next:** finish the coordinator's B1–B5/m1–m5 fixes on the two split branches, run focused/full suites on the
+  runner branch, and obtain fresh exact-tip review. Keep the production train/dev dry-run explicitly assigned to
+  Compute with acceptance criteria or deliver it before the task is called complete. The release-binding branch lands
+  only with the signed G.5 code-pin supersession and before any test release.
 
 **Decided alone:** resumed and pushed the existing task branch, preserved prior review evidence, and discarded the
 invalid collection-aborted suite attempt. Publication to `main` remains with the coordinator.
