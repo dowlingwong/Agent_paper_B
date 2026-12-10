@@ -397,8 +397,12 @@ def test_synthetic_development_dry_run_record_check_and_publication(paper, tmp_p
     bad_receipt["counts"]["evaluation_rows"] = False
     receipt_file.write_text(json.dumps(bad_receipt))
     bad_receipt_manifest["calibration"]["receipts"]["sweep2"]["sha256"] = sha(receipt_file.read_bytes())
+    with pytest.raises(AF.A4FreezeError, match="receipt differs from the confirmed primary record"):
+        AF._check_sources(bad_receipt_manifest, root, primary, expected)
+    primary["label_tables"]["sweep2"]["receipt_sha256"] = sha(receipt_file.read_bytes())
     with pytest.raises(AF.A4FreezeError, match="values-free train/dev receipt"):
         AF._check_sources(bad_receipt_manifest, root, primary, expected)
+    primary["label_tables"]["sweep2"]["receipt_sha256"] = sha(original_receipt_bytes)
     receipt_file.write_bytes(original_receipt_bytes)
     tampered_manifest = json.loads((root / "inputs_manifest.json").read_text())
     tampered_manifest["calibration"]["ids"] = [duplicate_pid] + tampered_manifest["calibration"]["ids"][1:]
