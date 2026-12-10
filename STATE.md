@@ -986,3 +986,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **07:00:** Compute 168: HPO-REF fixes answered (tip c8cb8ec1; smoke c PASS 160/160; projection 3.92 CPU-h primary, ≈9–14 h expected, ≤37.5 h bound; new inert preflight PASS) → coordinator re-review routed (with draft approval line). Local still at step-5 cap.
 
 **07:30:** HPO-REF re-review ACCEPTED (6662ee1a @ c8cb8ec1); note sha f8b9e89e re-hashed by coordinator → AUTHOR.md stage-approval item with proposed reply. Local still at cap.
+
+**08:30:** HPO-REF stage unit merged to main (suite SAME-FAILURE-IDS; D8 OK); note draft on main still f8b9e89e (unsigned). Awaiting the author's stage approval; Local at step-5 cap.
