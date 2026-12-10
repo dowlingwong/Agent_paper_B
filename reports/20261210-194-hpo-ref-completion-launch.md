@@ -7,8 +7,9 @@
 
 **Base.** `origin/main` `6a0936e671b5f4bb89e3b01b72ed1314b5f96668`
 ("Merge HPO-REF remedy-B completion (R1-HPO-REF-STAGE-COMPLETION, signed note 9a5773d1,
-paper 403bbe03)", 22:53 +0100), which is also the base named by report 193 and by the
-coordinator's run instruction.
+paper 403bbe03)", 22:53 +0100), the base named by the coordinator's completion
+instruction and by the PLAN §10 row `R1-HPO-REF-STAGE-COMPLETION`. Report 193 was
+prepared before this merge on `0b303864`.
 
 **Queue.** `origin/coord/coordinator` `3bc3eba98df33ef61a5c825b37a4fd01512a40f1`
 ("coord: diagnostics F4 decided; D.3c Q1–Q8 to the author", 22:55 +0100). The completion
