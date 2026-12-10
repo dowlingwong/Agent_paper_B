@@ -1,0 +1,1288 @@
+"""A4 staged-freeze records and release dispositions (R1-A4-STAGED-FREEZE).
+
+The confirmed A3/A5 record is immutable.  A4 may enter only through one
+supplementary record published before the first test/evaluation release, or
+through a signed omission record.  This module checks those records and the
+signed amendment that authorises the narrowly scoped ``release.py`` pin update.
+It reads metadata, feature rows and predictions only; it never opens a label or
+evaluation partition.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+SCHEMA = "r1_c3_a4_supplementary_freeze/v1"
+OMISSION_SCHEMA = "r1_c3_a4_omission/v1"
+INPUTS_SCHEMA = "r1_c3_a4_inputs/v1"
+CALIBRATION_SCHEMA = "r1_c3_a4_calibration/v1"
+CALIBRATION_TARGET = "soft0_weighted_conditional_positive_v1"
+NEAR_ZERO_WEIGHT = 1e-12
+RUNTIME_SCHEMA = "r1_c3_a4_runtime/v1"
+COMPLETION_SCHEMA = "r1_c3_a4_completion/v1"
+HOST_CHECK_SCHEMA = "r1_c3_a4_host_check/v1"
+RECORD_HEADER = "# A4 supplementary freeze record (R1-A4-STAGED-FREEZE)"
+OMISSION_HEADER = "# A4 omission record (R1-A4-STAGED-FREEZE)"
+COMPLETION_KEYS = {"schema", "pass", "run_id", "attempt", "prior_infrastructure_stop", "code_commit",
+                   "inputs_manifest_sha256", "primary_record_sha256", "counts", "calibration", "preselect",
+                   "preselect_detail", "fallbacks", "raw_answers", "label_values_read",
+                   "evaluation_values_read", "test_release_present", "evaluation_release_present", "sealed_utc"}
+PRED_SCHEMA = "r1_c3_arm_predictions/v1"
+
+STAGED_ROW = "R1-A4-STAGED-FREEZE"
+AMENDMENT_ROW = "R1-A4-SUPPLEMENTARY-FREEZE"
+AUTH_ROW = "R1-A4-PREDICT-ONLY"
+SUPPLEMENTARY_CONFIRM_ROW = "R1-A4-SUPPLEMENTARY-RECORD"
+OMISSION_CONFIRM_ROW = "R1-A4-OMISSION"
+PRIMARY_RECORD_PATH = "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md"
+PRIMARY_RECORD_SHA256 = "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+A4_FREEZE_PATH = "r1/c3/a4_freeze.py"
+RELEASE_PREREQUISITES_PATH = "r1/c3/release_prerequisites.py"
+A4_AMENDMENT_PATH_RE = r"docs/r1/authorizations/[A-Za-z0-9_./-]+\.md"
+A4_RECORD_PATH_RE = r"docs/r1/[A-Za-z0-9_./-]+\.md"
+REVIEW_PATH = r"docs/r1/reviews/[A-Za-z0-9_./-]+\.md"
+HOST_PATH = r"(?:docs/r1/reports|results/r1/evidence)/[A-Za-z0-9_./-]+\.json"
+HEX = r"[0-9a-f]{64}"
+COMMIT = r"[0-9a-f]{40}"
+UTC = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z"
+
+AMENDMENT_KEYS = {
+    "amends", "plan_row", "approved", "frozen", "primary_record", "primary_record_sha256",
+    "a4_staged_row", "implementation_commit", "release_sha256", "a4_freeze_sha256",
+    "release_prerequisites_sha256", "supersedes_release_sha256", "signed_by", "signed_utc", "frozen_utc",
+}
+RECORD_KEYS = {"schema", "primary_record", "amendment", "authorization", "inputs_manifest",
+               "completion_receipt", "arm"}
+MANIFEST_KEYS = {"schema", "development", "code_commit", "code_review_commit", "primary_record", "split_file",
+                 "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants", "t1_nodes", "n_predictions", "proposal_ids_sha256",
+                 "sources", "inert_ids", "inert_ids_sha256", "fallback_ids", "fallback_ids_sha256",
+                 "calibration", "runtime"}
+ARM_KEYS = {"name", "role", "calibration_mode", "code_commit", "checkpoint", "calibration", "predictions",
+            "n_predictions", "preselect"}
+OMISSION_KEYS = {"schema", "primary_record", "amendment", "reason", "approved", "frozen",
+                 "signed_by", "signed_utc"}
+
+
+class A4FreezeError(ValueError):
+    """A fail-closed refusal: no record is accepted or written."""
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _ids_sha(ids) -> str:
+    return _sha("".join(f"{pid}\n" for pid in sorted(ids)).encode())
+
+
+def _is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _utc(value: str) -> datetime:
+    for fmt in ("%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%MZ"):
+        try:
+            return datetime.strptime(value, fmt)
+        except ValueError:
+            pass
+    raise A4FreezeError("invalid UTC timestamp")
+
+
+def _reject_outcome_fields(obj) -> None:
+    forbidden = {"delta_label", "delta_true", "delta_evaluation", "metric", "value", "evaluation",
+                 "soft", "y_eval", "y_train", "se_label", "label_kind"}
+    if isinstance(obj, dict):
+        if forbidden & set(obj) or ("label" in obj and obj["label"] != "EVIDENCE"):
+            raise A4FreezeError("A4 evidence carries a label/evaluation outcome field")
+        for value in obj.values():
+            _reject_outcome_fields(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            _reject_outcome_fields(value)
+
+
+def _reject_development(obj) -> None:
+    if isinstance(obj, dict):
+        if obj.get("development") is True or obj.get("engineering_only") is True or \
+                obj.get("label") == "ENGINEERING_ONLY":
+            raise A4FreezeError("development/engineering artifacts cannot enter a production A4 record")
+        for value in obj.values():
+            _reject_development(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            _reject_development(value)
+
+
+def _row_candidates(plan: str, row_id: str) -> list[str]:
+    """Conservative row-id presence scan, including malformed table candidates.
+
+    Raw fence/HTML markers are handled before per-line comment removal, matching
+    ``release.author_rows``.  A4's pre-release guard must still see a
+    present-but-invalid candidate that the canonical parser skips.
+    """
+    fenced = None
+    html = None
+    comment = False
+    out = []
+    for raw in plan.splitlines():
+        if html:
+            if re.search(r"</" + re.escape(html) + r"\s*>", raw, re.I):
+                html = None
+            continue
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", raw)
+        if fenced:
+            if re.match(r"^ {0,3}" + re.escape(fenced[0]) + r"{" + str(len(fenced)) + r",}\s*$", raw):
+                fenced = None
+            continue
+        if marker:
+            fenced = marker.group(1)
+            continue
+        line, rest = "", raw
+        while rest:
+            if comment:
+                pos = rest.find("-->")
+                if pos < 0:
+                    rest = ""
+                    break
+                rest = rest[pos + 3:]
+                comment = False
+                continue
+            pos = rest.find("<!--")
+            if pos < 0:
+                line += rest
+                break
+            line += rest[:pos]
+            rest = rest[pos + 4:]
+            comment = True
+        if not line.strip() or line.expandtabs(4).startswith("    "):
+            continue
+        tag = re.match(r"^ {0,3}<([A-Za-z][\w-]*)\b[^>]*>", line)
+        if tag:
+            if not re.search(r"</" + re.escape(tag.group(1)) + r"\s*>", line, re.I):
+                html = tag.group(1)
+            continue
+        if "|" not in line:
+            continue
+        body = line.lstrip()
+        if body.startswith("|"):
+            body = body[1:]
+        first_cell = body.split("|", 1)[0]
+        if first_cell.strip().strip("*` ") == row_id:
+            out.append(line.strip())
+    return out
+
+
+def test_release_rows(root=None) -> dict:
+    """Raw committed test-row candidates by tier; any present row blocks A4 freezing.
+
+    This deliberately does not call ``release.test_released``: that helper maps
+    malformed or unpublished authority to ``False`` and is therefore fail-open
+    as a freeze guard.  The conservative scan also sees malformed rows that
+    ``release.author_rows`` skips.
+    """
+    r = _release()
+    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    return {tier: _row_candidates(plan, r.ROWS[(tier, "test")]) for tier in ("T0", "T1")}
+
+
+def _release():
+    from r1.c3 import release
+    return release
+
+
+def _git(*args, root=None):
+    return subprocess.check_output(["git", "-C", str(root or _release().REPO), *args],
+                                   stderr=subprocess.DEVNULL)
+
+
+def _authority_row(root, row_id: str) -> str:
+    """Return one canonical author row only when conservative presence agrees."""
+    r = _release()
+    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    candidates = _row_candidates(plan, row_id)
+    canonical = [decision for key, decision in r.author_rows(plan) if key == row_id]
+    if len(candidates) != 1 or len(canonical) != 1:
+        raise A4FreezeError(f"{row_id}: absent, malformed, duplicated or not uniquely canonical")
+    return canonical[0]
+
+
+def _rows(root=None):
+    r = _release()
+    return r.author_rows(r._committed("docs/r1/PLAN.md", root).decode("utf-8"))
+
+
+def staged_freeze_required(root=None) -> bool:
+    """Whether the signed staged-freeze row is present (duplicates fail closed later)."""
+    r = _release()
+    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    return bool(_row_candidates(plan, STAGED_ROW))
+
+
+def amendment_row_text(path: str, sha256: str, commit: str) -> str:
+    return (f"Use the signed A4 preregistration amendment `{path}` sha256 `{sha256}` "
+            f"with implementation commit `{commit}` under {STAGED_ROW}.")
+
+
+def _amendment_pattern():
+    return (rf"Use the signed A4 preregistration amendment `(?P<path>{A4_AMENDMENT_PATH_RE})` "
+            rf"sha256 `(?P<sha256>{HEX})` with implementation commit `(?P<commit>{COMMIT})` "
+            rf"under {STAGED_ROW}\.")
+
+
+def maybe_check_amendment(root=None, *, expected_g5_release_sha256: str | None = None) -> dict | None:
+    """No author row means no amendment yet; a present but invalid row is a STOP."""
+    r = _release()
+    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    if not _row_candidates(plan, AMENDMENT_ROW):
+        return None
+    return check_amendment(root, expected_g5_release_sha256=expected_g5_release_sha256)
+
+
+def auth_row_text(path: str, sha256: str) -> str:
+    return f"Use the signed A4 predict-only and dev-calibration authorization `{path}` sha256 `{sha256}`."
+
+
+def _auth_pattern():
+    return (rf"Use the signed A4 predict-only and dev-calibration authorization "
+            rf"`(?P<path>{A4_AMENDMENT_PATH_RE})` sha256 `(?P<sha256>{HEX})`\.")
+
+
+def supplementary_confirm_row_text(*, record_path: str, record_sha256: str, host_check_path: str,
+                                   host_check_sha256: str, review_path: str, review_sha256: str,
+                                   implementation_commit: str) -> str:
+    return (f"A4 supplementary record `{record_path}` sha256 `{record_sha256}` is confirmed; host check "
+            f"`{host_check_path}` sha256 `{host_check_sha256}` and independent review `{review_path}` "
+            f"sha256 `{review_sha256}` accepted it; implementation commit `{implementation_commit}`.")
+
+
+def omission_confirm_row_text(*, record_path: str, record_sha256: str, review_path: str,
+                              review_sha256: str) -> str:
+    return (f"A4 omission record `{record_path}` sha256 `{record_sha256}` is confirmed before the first "
+            f"test-label or evaluation-value release; independent review `{review_path}` sha256 "
+            f"`{review_sha256}` accepted the omission.")
+
+
+def _key_value_block(text: str, what: str) -> dict:
+    lines = [line for line in text.splitlines() if line.strip()]
+    blocks = []
+    start = None
+    fence = None
+    for i, line in enumerate(lines):
+        m = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if fence is None:
+            if m:
+                start, fence = i + 1, m.group(1)
+        elif re.fullmatch(r" {0,3}(`{3,}|~{3,})\s*", line) and line.strip()[0] == fence[0] and \
+                len(line.strip()) >= len(fence):
+            blocks.append(lines[start:i])
+            fence = None
+    if fence is not None or not blocks:
+        raise A4FreezeError(f"{what}: needs a closed fenced block")
+    out = {}
+    for line in blocks[-1]:
+        m = re.fullmatch(r"([a-z_0-9]+): (.*)", line)
+        if not m or m.group(1) in out:
+            raise A4FreezeError(f"{what}: malformed or duplicate key")
+        out[m.group(1)] = m.group(2).strip()
+    return out
+
+
+def _pin(obj, what: str, *, path_re: str | None = None) -> None:
+    if not isinstance(obj, dict) or set(obj) != {"path", "sha256"} or \
+            not isinstance(obj.get("path"), str) or not re.fullmatch(HEX, str(obj.get("sha256", ""))):
+        raise A4FreezeError(f"{what}: needs {{path, sha256}}")
+    if path_re is not None and not re.fullmatch(path_re, obj["path"]):
+        raise A4FreezeError(f"{what}: invalid repository-relative path")
+    if "draft" in obj["path"].lower():
+        raise A4FreezeError(f"{what}: a draft cannot bind a published record")
+
+
+def _relative(path: str, what: str) -> None:
+    if not path or path.startswith("/") or "\\" in path or ".." in path.split("/"):
+        raise A4FreezeError(f"{what}: path must be relative without '..'")
+
+
+def _safe_artifact(root: Path, path: str, what: str) -> Path:
+    from r1.c3.analysis_guard import refuse_sealed
+    _relative(path, what)
+    candidate = root / path
+    refuse_sealed(candidate)
+    if candidate.is_symlink() or not candidate.is_file() or not candidate.resolve().is_relative_to(root.resolve()):
+        raise A4FreezeError(f"{what}: artifact is absent, redirected or outside its root")
+    return candidate
+
+
+def _artifact(root: Path, pin: dict, what: str) -> bytes:
+    path = _safe_artifact(root, pin["path"], what)
+    data = path.read_bytes()
+    if _sha(data) != pin["sha256"]:
+        raise A4FreezeError(f"{what}: artifact SHA-256 differs")
+    return data
+
+
+def _strict_json(text: str):
+    def pairs(items):
+        out = {}
+        for key, value in items:
+            if key in out:
+                raise ValueError(f"duplicate JSON key {key}")
+            out[key] = value
+        return out
+    def constant(value):
+        raise ValueError(f"non-finite JSON constant {value}")
+    return json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+
+
+def _json(data: bytes, what: str):
+    try:
+        return _strict_json(data.decode("utf-8"))
+    except (UnicodeError, ValueError) as exc:
+        raise A4FreezeError(f"{what}: invalid JSON") from exc
+
+
+def _published(root: Path, path: str, data: bytes, rows: list[tuple[str, str]], ids: tuple[str, ...]) -> None:
+    try:
+        if _git("show", f"refs/remotes/origin/main:{path}", root=root) != data:
+            raise A4FreezeError(f"{path}: differs from published main")
+        plan = _git("show", "refs/remotes/origin/main:docs/r1/PLAN.md", root=root).decode("utf-8")
+        published_rows = [d for key, d in _release().author_rows(plan) if key in ids]
+        if published_rows != [d for key, d in rows if key in ids]:
+            raise A4FreezeError(f"{path}: author rows differ from published main")
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise A4FreezeError(f"{path}: published authority is unavailable") from exc
+
+
+def _row_commit(root: Path, row_id: str) -> str:
+    _authority_row(root, row_id)
+    plan = _release()._committed("docs/r1/PLAN.md", root).decode("utf-8")
+    line_no = next((number for number, line in enumerate(plan.splitlines(), 1)
+                    if len(cells := line.strip().split("|")) >= 3 and
+                    cells[1].strip().strip("*` ") == row_id), None)
+    if line_no is None:
+        raise A4FreezeError(f"cannot locate {row_id} in committed PLAN")
+    try:
+        blame = _git("blame", "--porcelain", "-L", f"{line_no},{line_no}", "--", "docs/r1/PLAN.md",
+                     root=root).decode("utf-8")
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise A4FreezeError(f"cannot establish the commit order of {row_id}") from exc
+    match = re.match(r"([0-9a-f]{40}) \d+ \d+(?: \d+)?\n", blame)
+    if match is None:
+        raise A4FreezeError(f"malformed git blame for {row_id}")
+    return match.group(1)
+
+
+def _require_before_row(path: str, root: Path, row_commit: str) -> None:
+    try:
+        commit = _git("log", "-1", "--format=%H", "--", path, root=root).decode().strip()
+        if not re.fullmatch(COMMIT, commit) or commit == row_commit:
+            raise A4FreezeError(f"{path} was not committed before the test-release row")
+        _git("merge-base", "--is-ancestor", commit, row_commit, root=root)
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise A4FreezeError(f"{path} was not committed before the test-release row") from exc
+
+
+def _require_row_before(row_id: str, root: Path, test_commit: str) -> None:
+    commit = _row_commit(root, row_id)
+    if commit == test_commit:
+        raise A4FreezeError(f"{row_id} must predate the test-release row")
+    try:
+        _git("merge-base", "--is-ancestor", commit, test_commit, root=root)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise A4FreezeError(f"{row_id} must predate the test-release row") from exc
+
+
+def _enforce_pre_release(root: Path, paths: list[str], row_ids: list[str]) -> None:
+    rows = _rows(root)
+    releases = test_release_rows(root)
+    for tier in ("T0", "T1"):
+        test_id = _release().ROWS[(tier, "test")]
+        candidates = releases[tier]
+        if not candidates:
+            continue
+        canonical = [d for key, d in rows if key == test_id]
+        if len(candidates) != 1 or len(canonical) != 1:
+            raise A4FreezeError(f"{test_id} is present-but-invalid or not unique")
+        test_commit = _row_commit(root, test_id)
+        for path in paths:
+            _require_before_row(path, root, test_commit)
+        for row_id in row_ids:
+            _require_row_before(row_id, root, test_commit)
+
+
+def check_amendment(root=None, *, expected_g5_release_sha256: str | None = None) -> dict:
+    """Verify the signed A4 amendment and its two exact code pins.
+
+    The A4 amendment may supersede only the G.5 tail-law amendment's
+    ``release_sha256`` pin.  Every other frozen pin stays unchanged.
+    """
+    r = _release()
+    root = Path(root or r.REPO)
+    rows = _rows(root)
+    staged = _authority_row(root, STAGED_ROW)
+    decisions = _authority_row(root, AMENDMENT_ROW)
+    if not staged:
+        raise A4FreezeError(f"{STAGED_ROW}: empty")
+    match = re.fullmatch(_amendment_pattern(), decisions)
+    if match is None:
+        raise A4FreezeError(f"{AMENDMENT_ROW}: malformed decision text")
+    path, digest, implementation = match.group("path"), match.group("sha256"), match.group("commit")
+    data = r._committed(path, root)
+    if _sha(data) != digest:
+        raise A4FreezeError("A4 amendment SHA-256 differs from its author row")
+    try:
+        fields = _key_value_block(data.decode("utf-8"), "A4 amendment")
+    except UnicodeError as exc:
+        raise A4FreezeError("A4 amendment is not UTF-8") from exc
+    if set(fields) != AMENDMENT_KEYS:
+        raise A4FreezeError(f"A4 amendment keys differ: {sorted(set(fields) ^ AMENDMENT_KEYS)}")
+    prereg_sha = _sha(r._committed(r.PREREG_PATH, root))
+    want = {"amends": f"{r.PREREG_PATH} sha256 {prereg_sha}", "plan_row": AMENDMENT_ROW,
+            "approved": "true", "frozen": "true", "primary_record": PRIMARY_RECORD_PATH,
+            "primary_record_sha256": PRIMARY_RECORD_SHA256, "a4_staged_row": STAGED_ROW}
+    bad = sorted(key for key, value in want.items() if fields[key] != value)
+    if bad:
+        raise A4FreezeError(f"A4 amendment bindings differ: {bad}")
+    if not fields["signed_by"] or fields["signed_by"].startswith("<") or \
+            not re.fullmatch(UTC, fields["signed_utc"]) or \
+            not re.fullmatch(UTC, fields["frozen_utc"]) or _utc(fields["signed_utc"]) > _utc(fields["frozen_utc"]):
+        raise A4FreezeError("A4 amendment lacks ordered signed_utc/frozen_utc or signed_by")
+    if not re.fullmatch(HEX, fields["supersedes_release_sha256"]) or \
+            fields["supersedes_release_sha256"] == fields["release_sha256"]:
+        raise A4FreezeError("A4 amendment must name the superseded release.py pin")
+    if expected_g5_release_sha256 is not None and fields["supersedes_release_sha256"] != expected_g5_release_sha256:
+        raise A4FreezeError("A4 amendment does not supersede the frozen G.5 release.py pin")
+    if _sha(r._committed(PRIMARY_RECORD_PATH, root)) != PRIMARY_RECORD_SHA256:
+        raise A4FreezeError("the confirmed primary arms record is missing or changed")
+    if fields["implementation_commit"] != implementation:
+        raise A4FreezeError("A4 amendment implementation commit differs from its author row")
+    code_paths = (r.RELEASE_PATH, A4_FREEZE_PATH, RELEASE_PREREQUISITES_PATH)
+    try:
+        _git("merge-base", "--is-ancestor", implementation, "HEAD", root=root)
+        _git("merge-base", "--is-ancestor", implementation, "refs/remotes/origin/main", root=root)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise A4FreezeError("A4 implementation commit is not published") from exc
+    for key, code_path in zip(("release_sha256", "a4_freeze_sha256", "release_prerequisites_sha256"), code_paths):
+        try:
+            declared = _git("show", f"{implementation}:{code_path}", root=root)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise A4FreezeError(f"A4 implementation commit lacks {code_path}") from exc
+        if _sha(declared) != fields[key] or _sha(r._committed(code_path, root)) != fields[key]:
+            raise A4FreezeError(f"A4 amendment does not bind the reviewed {code_path} bytes")
+    _published(root, path, data, rows, (STAGED_ROW, AMENDMENT_ROW))
+    return {"path": path, "sha256": digest, "primary_record": {"path": PRIMARY_RECORD_PATH,
+            "sha256": PRIMARY_RECORD_SHA256}, "code_pins": {"release_sha256": fields["release_sha256"],
+            "a4_freeze_sha256": fields["a4_freeze_sha256"],
+            "release_prerequisites_sha256": fields["release_prerequisites_sha256"]},
+            "supersedes_release_sha256": fields["supersedes_release_sha256"]}
+
+
+def render_record(record: dict) -> str:
+    body = json.dumps(record, indent=1, sort_keys=True, allow_nan=False)
+    return (RECORD_HEADER + "\n\n"
+            "Written by `r1.c3.a4_freeze`. Immutable after publication; the test-release row binds its SHA-256.\n\n"
+            "```json\n" + body + "\n```\n")
+
+
+def parse_record(text: str) -> dict:
+    stripped = text.rstrip()
+    matches = list(re.finditer(r"^```json\n(.*?)\n```\s*$", stripped, flags=re.S | re.M))
+    if len(matches) != 1 or matches[0].end() != len(stripped):
+        raise A4FreezeError("the record needs exactly one fenced JSON block at the end")
+    try:
+        return _strict_json(matches[0].group(1))
+    except ValueError as exc:
+        raise A4FreezeError("the record JSON does not parse") from exc
+
+
+def _primary_record(root: Path) -> dict:
+    text = _release()._committed(PRIMARY_RECORD_PATH, root).decode("utf-8")
+    record = parse_record(text)
+    if not isinstance(record, dict) or record.get("schema") != "r1_c3_arms_frozen/v1" or \
+            not isinstance(record.get("rule_arms"), dict):
+        raise A4FreezeError("the primary record lacks its frozen schema or rule_arms")
+    if "A4" in record.get("secondary_arms", []) or "A4" in record.get("arms", {}) or \
+            record.get("decisions", {}).get("ARMS-SECONDARY") != STAGED_ROW:
+        raise A4FreezeError("the primary record is not the confirmed A3/A5-only staged-freeze record")
+    return record
+
+
+def _check_runtime(data: bytes, manifest: dict) -> None:
+    runtime = _json(data, "A4 runtime manifest")
+    _reject_development(runtime)
+    if not isinstance(runtime, dict) or set(runtime) != {"schema", "model", "model_sha256", "server_sha256",
+                                                          "flags", "request"} or \
+            runtime.get("schema") != RUNTIME_SCHEMA:
+        raise A4FreezeError("A4 checkpoint is not an exact runtime manifest")
+    for key in ("model", "model_sha256", "server_sha256", "flags", "request"):
+        if key not in runtime:
+            raise A4FreezeError(f"A4 runtime manifest lacks {key}")
+    if {key: runtime[key] for key in ("model", "model_sha256", "server_sha256", "flags", "request")} != \
+            manifest.get("runtime"):
+        raise A4FreezeError("A4 runtime manifest differs from the signed input manifest")
+
+
+def _check_calibration(data: bytes, manifest: dict) -> dict:
+    cal = _json(data, "A4 calibration")
+    _reject_development(cal)
+    keys = {"schema", "target", "weights", "near_zero_weight_threshold", "n_rows", "positive_n_rows",
+            "skipped_near_zero", "fit_ids_sha256", "positive_fit_ids_sha256", "maps"}
+    if not isinstance(cal, dict) or set(cal) != keys or cal.get("schema") != CALIBRATION_SCHEMA or \
+            cal.get("target") != CALIBRATION_TARGET or \
+            cal.get("weights") != {"p_no_effect": "1", "p_positive": "1-soft[0]"} or \
+            cal.get("near_zero_weight_threshold") != NEAR_ZERO_WEIGHT or \
+            not isinstance(cal.get("maps"), dict) or set(cal["maps"]) != {"p_no_effect", "p_positive"}:
+        raise A4FreezeError("A4 calibration lacks the signed targets, weights or two isotonic maps")
+    signed = manifest.get("calibration", {})
+    if cal.get("fit_ids_sha256") != signed.get("ids_sha256") or \
+            cal.get("positive_fit_ids_sha256") != signed.get("positive_ids_sha256") or \
+            not _is_int(cal.get("n_rows")) or cal["n_rows"] != signed.get("n_rows") or \
+            not _is_int(cal.get("positive_n_rows")) or cal["positive_n_rows"] != signed.get("n_positive_rows") or \
+            not _is_int(cal.get("skipped_near_zero")) or \
+            cal["skipped_near_zero"] != signed.get("skipped_near_zero") or \
+            cal["n_rows"] < 2 or cal["positive_n_rows"] < 2 or \
+            cal["skipped_near_zero"] != cal["n_rows"] - cal["positive_n_rows"]:
+        raise A4FreezeError("A4 calibration population differs from the signed manifest")
+    for values in cal["maps"].values():
+        if not isinstance(values, list) or len(values) != 2 or any(
+                not isinstance(v, list) or not v or any(not isinstance(x, (int, float)) or
+                isinstance(x, bool) or not math.isfinite(x) for x in v) for v in values):
+            raise A4FreezeError("A4 isotonic map is malformed")
+        xs, ys = values
+        if len(xs) != len(ys) or any(a >= b for a, b in zip(xs, xs[1:])) or \
+                any(a > b for a, b in zip(ys, ys[1:])) or any(not 0 <= y <= 1 for y in ys):
+            raise A4FreezeError("A4 isotonic map is not finite, monotone and bounded")
+    return cal
+
+
+def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected: dict) -> tuple[set, dict, list, list, dict]:
+    if not isinstance(manifest, dict) or set(manifest) != MANIFEST_KEYS or manifest.get("schema") != INPUTS_SCHEMA or \
+            manifest.get("development") is not False or \
+            manifest.get("primary_record") != {"path": PRIMARY_RECORD_PATH, "sha256": PRIMARY_RECORD_SHA256}:
+        raise A4FreezeError("A4 input manifest has the wrong schema, keys, development status or primary record")
+    if manifest.get("code_commit") != expected["code_commit"] or \
+            manifest.get("code_review_commit") != expected["code_review_commit"] or \
+            not re.fullmatch(COMMIT, str(manifest.get("code_review_commit", ""))) or \
+            manifest.get("split_file") != primary.get("split_file") or \
+            manifest.get("sweep1_repeat_keys") != primary.get("feature_tables", {}).get("sweep1", {}).get(
+                "arms_proposals_sha256"):
+        raise A4FreezeError("A4 input manifest code, split or repeat-key binding differs")
+    if manifest.get("a1_constants") != primary.get("rule_arms", {}).get("A1", {}).get("constants") or \
+            manifest.get("t1_nodes") != sorted(primary.get("t1", {}).get("suites", {})):
+        raise A4FreezeError("A4 input manifest A1 constants or T1 node set differs")
+    try:
+        _git("merge-base", "--is-ancestor", manifest["code_review_commit"], "HEAD", root=expected["root"])
+        _git("merge-base", "--is-ancestor", manifest["code_review_commit"], "refs/remotes/origin/main",
+             root=expected["root"])
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise A4FreezeError("A4 code-review commit is not published") from exc
+    cal = manifest.get("calibration")
+    cal_keys = {"population", "ids", "ids_sha256", "n_rows", "positive_ids", "positive_ids_sha256",
+                "n_positive_rows", "skipped_near_zero", "target", "weights", "near_zero_weight_threshold",
+                "library_versions", "receipts"}
+    if not isinstance(cal, dict) or set(cal) != cal_keys or \
+            cal["population"] != "PRE-DUP primary dev" or cal["target"] != CALIBRATION_TARGET or \
+            expected["calibration_target"] != CALIBRATION_TARGET or \
+            cal["weights"] != {"p_no_effect": "1", "p_positive": "1-soft[0]"} or \
+            cal["near_zero_weight_threshold"] != NEAR_ZERO_WEIGHT or \
+            not isinstance(cal["ids"], list) or any(not isinstance(pid, str) for pid in cal["ids"]) or \
+            len(set(cal["ids"])) != len(cal["ids"]) or not _is_int(cal["n_rows"]) or cal["n_rows"] != len(cal["ids"]) or \
+            cal["ids_sha256"] != _ids_sha(cal["ids"]) or \
+            not isinstance(cal["positive_ids"], list) or any(not isinstance(pid, str) for pid in cal["positive_ids"]) or \
+            len(set(cal["positive_ids"])) != len(cal["positive_ids"]) or \
+            not _is_int(cal["n_positive_rows"]) or cal["n_positive_rows"] != len(cal["positive_ids"]) or \
+            cal["positive_ids_sha256"] != _ids_sha(cal["positive_ids"]) or \
+            not _is_int(cal["skipped_near_zero"]) or \
+            cal["skipped_near_zero"] != cal["n_rows"] - cal["n_positive_rows"] or \
+            cal["n_rows"] < 2 or cal["n_positive_rows"] < 2 or cal["skipped_near_zero"] < 0 or \
+            not isinstance(cal["library_versions"], dict) or not cal["library_versions"] or \
+            not isinstance(cal["receipts"], dict) or set(cal["receipts"]) != {"sweep2", "g5"}:
+        raise A4FreezeError("A4 calibration manifest differs from the signed target/population/support")
+    runtime = manifest.get("runtime")
+    if not isinstance(runtime, dict) or set(runtime) != {"model", "model_sha256", "server_sha256", "flags", "request"} or \
+            runtime.get("model_sha256") != expected["model_sha256"] or \
+            runtime.get("server_sha256") != expected["server_sha256"]:
+        raise A4FreezeError("A4 runtime pins differ from the signed authorization")
+    _reject_development(manifest)
+    sources = manifest.get("sources")
+    if not isinstance(sources, dict) or set(sources) != {"sweep2", "g5"}:
+        raise A4FreezeError("A4 input manifest must bind exactly sweep2 and g5")
+    nodes, all_ids, inert, fallback = {}, set(), set(), set()
+    rows_by_source, row_by_pid = {}, {}
+    refused = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
+               "y_eval", "y_train", "label_kind"}
+    for source, entry in sources.items():
+        if not isinstance(entry, dict) or set(entry) != {"path", "sha256", "n_rows", "ids_sha256"}:
+            raise A4FreezeError(f"A4 manifest source {source} is malformed")
+        data = _artifact(artefact_root, {"path": entry["path"], "sha256": entry["sha256"]},
+                         f"A4 {source} feature table")
+        try:
+            rows = [_strict_json(line) for line in data.decode("utf-8").splitlines() if line.strip()]
+        except (UnicodeError, ValueError) as exc:
+            raise A4FreezeError(f"A4 {source} feature table is not strict JSON lines") from exc
+        if any(not isinstance(row, dict) for row in rows):
+            raise A4FreezeError(f"A4 {source} feature table has a non-object row")
+        for row in rows:
+            _reject_development(row)
+        ids = [row.get("proposal_id") for row in rows]
+        if not _is_int(entry["n_rows"]) or len(ids) != entry["n_rows"] or _ids_sha(ids) != entry["ids_sha256"] or \
+                any(not isinstance(pid, str) or not pid for pid in ids) or len(set(ids)) != len(ids) or \
+                any(pid in all_ids for pid in ids):
+            raise A4FreezeError(f"A4 {source} roster count, digest or uniqueness differs (duplicate IDs refused)")
+        if any(refused & set(row) for row in rows):
+            raise A4FreezeError(f"A4 {source} feature table carries a label/evaluation field")
+        from r1.c3 import p3_split
+        if any(row.get("node") in p3_split.T1_EXTRA_TASKS for row in rows):
+            raise A4FreezeError(f"A4 {source} roster contains a 1GC extra task")
+        expected_table_sha = primary.get("label_tables", {}).get(source, {}).get("proposals_sha256")
+        if entry["sha256"] != expected_table_sha:
+            raise A4FreezeError(f"A4 {source} table differs from the primary record")
+        for row in rows:
+            nodes[row["proposal_id"]] = row.get("node")
+            row_by_pid[row["proposal_id"]] = row
+        rows_by_source[source] = rows
+        all_ids.update(ids)
+    assignments = {}
+    for source, pin in cal["receipts"].items():
+        _pin(pin, f"A4 {source} traindev receipt")
+        receipt = _json(_artifact(artefact_root, pin, f"A4 {source} traindev receipt"), f"A4 {source} receipt")
+        if not isinstance(receipt, dict) or receipt.get("source") != source or receipt.get("stage") != "traindev" or \
+                receipt.get("tier") != ("T0" if source == "sweep2" else "T1") or \
+                not isinstance(receipt.get("counts"), dict) or \
+                not _is_int(receipt["counts"].get("evaluation_rows")) or receipt["counts"]["evaluation_rows"] != 0 or \
+                receipt.get("split_sha256") != primary.get("split_file", {}).get("sha256"):
+            raise A4FreezeError(f"A4 {source} receipt is not a values-free train/dev receipt for the primary split")
+        _reject_outcome_fields(receipt)
+        _reject_development(receipt)
+        try:
+            assignments[source] = p3_split.assignment(p3_split.load_pinned(p3_split.pin_of_sha(receipt["split_sha256"])))
+        except p3_split.SplitError as exc:
+            raise A4FreezeError(f"A4 {source} receipt split cannot be loaded") from exc
+    sweep1_path = manifest.get("sweep1_repeat_keys_path")
+    if not isinstance(sweep1_path, str) or not sweep1_path:
+        raise A4FreezeError("A4 input manifest lacks the Sweep 1 repeat-key table path")
+    sweep1_data = _artifact(artefact_root, {"path": sweep1_path, "sha256": manifest["sweep1_repeat_keys"]},
+                            "A4 Sweep 1 repeat-key table")
+    try:
+        sweep1_rows = [_strict_json(line) for line in sweep1_data.decode("utf-8").splitlines() if line.strip()]
+    except (UnicodeError, ValueError) as exc:
+        raise A4FreezeError("A4 Sweep 1 repeat-key table is not strict JSON lines") from exc
+    if any(not isinstance(row, dict) for row in sweep1_rows):
+        raise A4FreezeError("A4 Sweep 1 repeat-key table has a non-object row")
+    for row in sweep1_rows:
+        _reject_development(row)
+    try:
+        sweep1_assignment = p3_split.assignment(p3_split.load_pinned(primary["split_file"]))
+    except p3_split.SplitError as exc:
+        raise A4FreezeError("A4 Sweep 1 repeat-key split cannot be loaded") from exc
+    sweep1_ids, sweep1_nodes = set(), set(p3_split.T0_NODES)
+    for row in sweep1_rows:
+        pid = row.get("proposal_id")
+        if not isinstance(pid, str) or not pid or pid in sweep1_ids or row.get("node") not in sweep1_nodes or \
+                any(not isinstance(row.get(key), str) or not row[key]
+                    for key in ("incumbent_hash", "candidate_hash")) or refused & set(row):
+            raise A4FreezeError("A4 Sweep 1 repeat-key table has a malformed, duplicate or out-of-scope row")
+        sweep1_ids.add(pid)
+    train_keys, dev_ids = set(), set()
+    allowed_nodes = set(primary.get("t0_nodes") or []) | set(primary.get("t1", {}).get("suites", {}))
+    for row in sweep1_rows:
+        parts = row["proposal_id"].split(":")
+        instance = row.get("instance") or (parts[1] if len(parts) == 3 else None)
+        if instance not in sweep1_assignment:
+            raise A4FreezeError("A4 Sweep 1 repeat-key proposal is outside the primary split")
+        if sweep1_assignment[instance]["split"] == "train":
+            train_keys.add((row["node"], row["incumbent_hash"], row["candidate_hash"]))
+    for source, rows in rows_by_source.items():
+        for row in rows:
+            pid = row["proposal_id"]
+            parts = pid.split(":")
+            instance = row.get("instance") or (parts[1] if len(parts) == 3 else None)
+            if instance not in assignments[source]:
+                raise A4FreezeError(f"A4 {source} proposal {pid} is outside the receipt split")
+            split = assignments[source][instance]["split"]
+            key = (row.get("node"), row.get("incumbent_hash"), row.get("candidate_hash"))
+            if split == "train":
+                train_keys.add(key)
+            elif split == "dev" and row.get("node") in allowed_nodes:
+                dev_ids.add(pid)
+    calibration_ids = set(cal["ids"])
+    positive_ids = set(cal["positive_ids"])
+    if not positive_ids <= calibration_ids:
+        raise A4FreezeError("A4 positive-fit IDs are outside the signed calibration population")
+    for pid in calibration_ids:
+        row = row_by_pid[pid]
+        if any(row.get(key) in (None, "") for key in ("node", "incumbent_hash", "candidate_hash")):
+            raise A4FreezeError("A4 calibration row lacks the PRE-DUP repeat-key fields")
+        if (row.get("node"), row.get("incumbent_hash"), row.get("candidate_hash")) in train_keys:
+            raise A4FreezeError("A4 calibration IDs are not the PRE-DUP primary-dev population")
+    if not _is_int(manifest.get("n_predictions")) or len(all_ids) != manifest["n_predictions"] or \
+            _ids_sha(all_ids) != manifest.get("proposal_ids_sha256"):
+        raise A4FreezeError("A4 full-roster digest differs from the signed manifest")
+    if not isinstance(manifest.get("inert_ids"), list) or not isinstance(manifest.get("fallback_ids"), list) or \
+            any(not isinstance(pid, str) for pid in manifest["inert_ids"] + manifest["fallback_ids"]):
+        raise A4FreezeError("A4 inert/fallback IDs must be string lists")
+    if len(set(manifest["inert_ids"])) != len(manifest["inert_ids"]) or \
+            len(set(manifest["fallback_ids"])) != len(manifest["fallback_ids"]):
+        raise A4FreezeError("A4 inert/fallback ID lists contain duplicate entries")
+    inert = set(manifest["inert_ids"])
+    fallback = set(manifest["fallback_ids"])
+    if not inert <= all_ids or not fallback <= all_ids or inert & fallback:
+        raise A4FreezeError("A4 inert/fallback IDs are outside the roster or overlap")
+    if manifest.get("inert_ids_sha256") != _ids_sha(inert) or manifest.get("fallback_ids_sha256") != _ids_sha(fallback):
+        raise A4FreezeError("A4 inert/fallback ID digests differ")
+    from r1.c3.arms import rule_skip
+    derived_inert = {pid for pid, row in row_by_pid.items() if rule_skip(row)}
+    if inert != derived_inert:
+        raise A4FreezeError("A4 inert IDs differ from the signed rule layer")
+    if calibration_ids != dev_ids - inert - fallback:
+        raise A4FreezeError("A4 calibration IDs are not the exact eligible non-inert primary-dev population")
+    return all_ids, nodes, sorted(inert), sorted(fallback), row_by_pid
+
+
+def _check_predictions(data: bytes, manifest: dict, artefact_root: Path, primary: dict, expected: dict,
+                       calibration: dict, raw_answers: bytes) -> None:
+    ids, nodes, inert, fallback, row_by_pid = _check_sources(manifest, artefact_root, primary, expected)
+    obj = _json(data, "A4 predictions")
+    _reject_development(obj)
+    if not isinstance(obj, dict) or set(obj) != {"schema", "arm", "predictions"} or \
+            obj.get("schema") != PRED_SCHEMA or obj.get("arm") != "A4" or \
+            not isinstance(obj.get("predictions"), dict):
+        raise A4FreezeError("A4 predictions have the wrong schema or arm")
+    preds = obj["predictions"]
+    if set(preds) != ids:
+        raise A4FreezeError("A4 predictions do not cover the exact signed roster")
+    for pid, vector in preds.items():
+        if not isinstance(vector, list) or len(vector) != 12 or any(
+                not isinstance(x, (int, float)) or isinstance(x, bool) or not math.isfinite(x) or x < 0
+                for x in vector) or not math.isclose(sum(vector), 1.0, abs_tol=1e-12):
+            raise A4FreezeError(f"A4 prediction {pid} is not a finite 12-bin probability vector")
+    for pid in inert:
+        if preds[pid] != [1.0] + [0.0] * 11:
+            raise A4FreezeError(f"A4 inert prediction {pid} is not the inert point mass")
+    a1 = primary["rule_arms"]["A1"]["vectors"]
+    for pid in fallback:
+        if nodes.get(pid) not in a1 or preds[pid] != a1[nodes[pid]]:
+            raise A4FreezeError(f"A4 fallback prediction {pid} differs from the frozen A1 vector")
+    try:
+        raw_rows = [_strict_json(line) for line in raw_answers.decode("utf-8").splitlines() if line.strip()]
+    except (UnicodeError, ValueError) as exc:
+        raise A4FreezeError("A4 raw-answer journal is not strict JSON lines") from exc
+    if any(not isinstance(row, dict) for row in raw_rows):
+        raise A4FreezeError("A4 raw-answer journal has a non-object row")
+    for row in raw_rows:
+        _reject_development(row)
+    raw_by_pid = {}
+    for row in raw_rows:
+        pid = row.get("proposal_id")
+        if not isinstance(pid, str) or pid in raw_by_pid or pid not in ids or pid in inert:
+            raise A4FreezeError("A4 raw-answer journal has a duplicate, inert or out-of-roster id")
+        raw_by_pid[pid] = row
+    if set(raw_by_pid) != ids - set(inert):
+        raise A4FreezeError("A4 raw-answer journal does not cover exactly the non-inert roster")
+    if {pid for pid, row in raw_by_pid.items() if row.get("status") == "fallback"} != set(fallback):
+        raise A4FreezeError("A4 raw-answer fallback set differs from the signed manifest")
+    from r1.c3.prior_model import SIZE_BUCKETS, typed_to_bins
+    def apply_map(key, value):
+        xs, ys = calibration["maps"][key]
+        if value <= xs[0]:
+            return float(ys[0])
+        if value >= xs[-1]:
+            return float(ys[-1])
+        for i in range(1, len(xs)):
+            if value <= xs[i]:
+                fraction = (value - xs[i - 1]) / (xs[i] - xs[i - 1])
+                return float(ys[i - 1] + fraction * (ys[i] - ys[i - 1]))
+        return float(ys[-1])
+    valid_ids = set()
+    for pid, row in raw_by_pid.items():
+        if row.get("status") == "fallback":
+            if set(row) != {"proposal_id", "status", "reason", "call_charged"} or \
+                    not isinstance(row.get("reason"), str) or not row["reason"] or row.get("call_charged") is not True:
+                raise A4FreezeError("A4 fallback journal row lacks a charged reason")
+            continue
+        if row.get("status") != "valid" or set(row) != {"proposal_id", "status", "answer", "call_charged"} or \
+                row.get("call_charged") is not True or not isinstance(row.get("answer"), dict) or \
+                set(row["answer"]) != {"p_no_effect", "p_positive", "size"}:
+            raise A4FreezeError("A4 valid-answer journal row is malformed")
+        answer = row["answer"]
+        if any(isinstance(answer[key], bool) or not isinstance(answer[key], (int, float)) or
+               not math.isfinite(answer[key]) or not 0 <= answer[key] <= 1
+               for key in ("p_no_effect", "p_positive")) or answer["size"] not in SIZE_BUCKETS:
+            raise A4FreezeError("A4 valid-answer journal row has an invalid typed answer")
+        p0 = apply_map("p_no_effect", float(answer["p_no_effect"]))
+        pp = apply_map("p_positive", float(answer["p_positive"]))
+        derived = typed_to_bins(p0, pp, answer["size"])
+        if any(not math.isclose(float(got), want, rel_tol=0.0, abs_tol=1e-12)
+               for got, want in zip(derived, preds[pid])):
+            raise A4FreezeError(f"A4 prediction {pid} is not derived from its raw answer and frozen maps")
+        valid_ids.add(pid)
+    if not set(manifest["calibration"]["ids"]) <= valid_ids:
+        raise A4FreezeError("A4 calibration support includes an inert or fallback row")
+
+
+def _check_completion(data: bytes, record: dict, manifest: dict, artefact_root: Path, expected: dict) -> None:
+    receipt = _json(data, "A4 completion receipt")
+    if not isinstance(receipt, dict) or set(receipt) != COMPLETION_KEYS or \
+            receipt.get("schema") != COMPLETION_SCHEMA or receipt.get("pass") is not True:
+        raise A4FreezeError("A4 completion receipt is not a passing record with the exact schema")
+    _reject_development(receipt)
+    arm = record["arm"]
+    if receipt.get("code_commit") != arm["code_commit"] or receipt.get("run_id") != expected["run_id"] or \
+            receipt.get("inputs_manifest_sha256") != record["inputs_manifest"]["sha256"] or \
+            receipt.get("primary_record_sha256") != PRIMARY_RECORD_SHA256:
+        raise A4FreezeError("A4 completion receipt binds different code or inputs")
+    attempt = receipt.get("attempt")
+    prior = receipt.get("prior_infrastructure_stop")
+    if not _is_int(attempt) or not 1 <= attempt <= expected["max_attempts"] or \
+            not isinstance(prior, bool) or prior is not (attempt == 2):
+        raise A4FreezeError("A4 completion attempt violates the signed two-attempt infrastructure retry rule")
+    if receipt.get("preselect") != arm["preselect"] or not isinstance(receipt.get("preselect_detail"), dict) or \
+            set(receipt["preselect_detail"]) != {"per_node", "left_out"} or \
+            not isinstance(receipt["preselect_detail"].get("per_node"), dict) or \
+            not isinstance(receipt["preselect_detail"].get("left_out"), dict):
+        raise A4FreezeError("A4 completion PRE-SELECT detail is missing or differs from the record")
+    _reject_outcome_fields(receipt)
+    counts = receipt.get("counts")
+    count_keys = {"n_predictions", "n_inert", "n_fallback", "n_model_calls", "n_calls", "n_prompt_tokens",
+                  "n_completion_tokens"}
+    inert_n = len(manifest.get("inert_ids") or [])
+    fallback_n = len(manifest.get("fallback_ids") or [])
+    if not isinstance(counts, dict) or set(counts) != count_keys or \
+            any(not _is_int(v) or v < 0 for v in counts.values()) or \
+            counts["n_predictions"] != arm["n_predictions"] or counts["n_inert"] != inert_n or \
+            counts["n_fallback"] != fallback_n or \
+            fallback_n * 100 > counts["n_model_calls"] * expected["fallback_limit_percent"] or \
+            counts["n_model_calls"] != arm["n_predictions"] - inert_n or \
+            counts["n_calls"] != counts["n_model_calls"]:
+        raise A4FreezeError("A4 completion counts violate the signed fallback or call accounting")
+    fallbacks = receipt.get("fallbacks")
+    if not isinstance(fallbacks, list) or len(fallbacks) != fallback_n or \
+            {row.get("proposal_id") for row in fallbacks if isinstance(row, dict)} != set(manifest.get("fallback_ids") or []) or \
+            any(not isinstance(row, dict) or set(row) != {"proposal_id", "reason", "call_charged"} or
+                not isinstance(row["reason"], str) or not row["reason"] or row["call_charged"] is not True
+                for row in fallbacks):
+        raise A4FreezeError("A4 fallback receipt lacks a charged reason for every fallback")
+    _pin(receipt["raw_answers"], "A4 raw answers")
+    _artifact(artefact_root, receipt["raw_answers"], "A4 raw answers")
+    cal = receipt.get("calibration")
+    cal_keys = {"ids_sha256", "positive_ids_sha256", "n_rows", "n_positive_rows", "skipped_near_zero",
+                "target", "weights", "near_zero_weight_threshold"}
+    signed = manifest.get("calibration", {})
+    if not isinstance(cal, dict) or set(cal) != cal_keys or \
+            cal.get("ids_sha256") != signed.get("ids_sha256") or \
+            cal.get("positive_ids_sha256") != signed.get("positive_ids_sha256") or \
+            not _is_int(cal.get("n_rows")) or cal["n_rows"] != signed.get("n_rows") or \
+            not _is_int(cal.get("n_positive_rows")) or cal["n_positive_rows"] != signed.get("n_positive_rows") or \
+            not _is_int(cal.get("skipped_near_zero")) or cal["skipped_near_zero"] != signed.get("skipped_near_zero") or \
+            cal.get("target") != signed.get("target") or cal.get("weights") != signed.get("weights") or \
+            cal.get("near_zero_weight_threshold") != signed.get("near_zero_weight_threshold"):
+        raise A4FreezeError("A4 completion calibration population is inconsistent")
+    if receipt.get("label_values_read") is not False or receipt.get("evaluation_values_read") is not False or \
+            receipt.get("test_release_present") is not False or receipt.get("evaluation_release_present") is not False:
+        raise A4FreezeError("A4 completion attestation is not values-free and pre-release")
+    if not isinstance(receipt.get("run_id"), str) or not receipt["run_id"] or \
+            not re.fullmatch(UTC, str(receipt.get("sealed_utc", ""))) or \
+            _utc(receipt["sealed_utc"]) < _utc(expected["signed_utc"]):
+        raise A4FreezeError("A4 completion lacks a run id or predates the signed authorization")
+
+
+def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict | None = None,
+                 verify_artifacts: bool = True, allow_test_release_row: bool = False) -> dict:
+    """Check one A4 supplementary record; full checking requires its artifact root."""
+    r = _release()
+    root = Path(root or r.REPO)
+    _reject_published_omission(root)
+    if not isinstance(record, dict) or set(record) != RECORD_KEYS or record.get("schema") != SCHEMA:
+        raise A4FreezeError("A4 supplementary record has the wrong schema or keys")
+    _pin(record["primary_record"], "A4 primary_record", path_re=A4_RECORD_PATH_RE)
+    if record["primary_record"] != {"path": PRIMARY_RECORD_PATH, "sha256": PRIMARY_RECORD_SHA256}:
+        raise A4FreezeError("A4 record does not bind the confirmed primary record")
+    amendment = amendment or check_amendment(root)
+    _pin(record["amendment"], "A4 amendment", path_re=A4_AMENDMENT_PATH_RE)
+    if record["amendment"] != {"path": amendment["path"], "sha256": amendment["sha256"]}:
+        raise A4FreezeError("A4 record binds another amendment")
+    _pin(record["authorization"], "A4 authorization", path_re=A4_AMENDMENT_PATH_RE)
+    _pin(record["inputs_manifest"], "A4 inputs_manifest")
+    _pin(record["completion_receipt"], "A4 completion_receipt")
+    arm = record["arm"]
+    if not isinstance(arm, dict) or set(arm) != ARM_KEYS or arm.get("name") != "A4" or \
+            arm.get("role") != "secondary" or arm.get("calibration_mode") != "isotonic" or \
+            not re.fullmatch(COMMIT, str(arm.get("code_commit", ""))) or \
+            not _is_int(arm.get("n_predictions")) or arm["n_predictions"] != 6658:
+        raise A4FreezeError("A4 record arm has the wrong identity, role, commit or roster size")
+    for key in ("checkpoint", "calibration", "predictions"):
+        _pin(arm[key], f"A4 arm.{key}")
+    for key in ("inputs_manifest", "completion_receipt"):
+        _relative(record[key]["path"], f"A4 {key}")
+    for key in ("checkpoint", "calibration", "predictions"):
+        _relative(arm[key]["path"], f"A4 arm.{key}")
+    auth_data = r._committed(record["authorization"]["path"], root)
+    auth = _key_value_block(auth_data.decode("utf-8"), "A4 authorization")
+    rows = _rows(root)
+    _published(root, record["authorization"]["path"], auth_data, rows, (AUTH_ROW,))
+    auth_rows = _authority_row(root, AUTH_ROW)
+    if re.fullmatch(_auth_pattern(), auth_rows) is None:
+        raise A4FreezeError("R1-A4-PREDICT-ONLY is malformed")
+    auth_match = re.fullmatch(_auth_pattern(), auth_rows)
+    if auth_match.group("path") != record["authorization"]["path"] or \
+            auth_match.group("sha256") != record["authorization"]["sha256"]:
+        raise A4FreezeError("R1-A4-PREDICT-ONLY binds another authorization")
+    required = {"approved", "plan_row", "run_id", "code_commit", "code_review_commit", "inputs_manifest_sha256",
+                "a4_amendment_sha256", "primary_arms_record_sha256", "n_predictions", "signed_by",
+                "calibration_target", "model_sha256", "server_sha256", "a1_constants_sha256",
+                "fallback_limit_percent", "max_attempts", "retry_policy", "signed_utc",
+                "reporting_threshold_held_device_hours"}
+    if set(auth) != required or auth["approved"] != "true" or auth["plan_row"] != AUTH_ROW or \
+            not isinstance(auth["run_id"], str) or not auth["run_id"] or auth["run_id"].startswith("<") or \
+            not re.fullmatch(COMMIT, auth["code_review_commit"]) or \
+            auth["a4_amendment_sha256"] != amendment["sha256"] or \
+            auth["primary_arms_record_sha256"] != PRIMARY_RECORD_SHA256 or \
+            auth["inputs_manifest_sha256"] != record["inputs_manifest"]["sha256"] or \
+            auth["n_predictions"] != str(record["arm"]["n_predictions"]) or not auth["signed_by"] or \
+            auth["signed_by"].startswith("<") or auth["calibration_target"] != CALIBRATION_TARGET or \
+            not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["fallback_limit_percent"]) or \
+            float(auth["fallback_limit_percent"]) != 1 or auth["max_attempts"] != "2" or \
+            not auth["retry_policy"] or auth["retry_policy"].startswith("<") or \
+            not re.fullmatch(UTC, auth["signed_utc"]) or \
+            not re.fullmatch(r"(?:\d+(?:\.\d+)?|\.\d+)", auth["reporting_threshold_held_device_hours"]) or \
+            float(auth["reporting_threshold_held_device_hours"]) <= 0 or \
+            any(not re.fullmatch(HEX, auth[key]) for key in ("model_sha256", "server_sha256", "a1_constants_sha256")):
+        raise A4FreezeError("A4 authorization is unsigned or binds different inputs")
+    if arm["code_commit"] != auth["code_commit"]:
+        raise A4FreezeError("A4 authorization and record bind different code commits")
+    try:
+        _git("merge-base", "--is-ancestor", arm["code_commit"], "HEAD", root=root)
+        _git("merge-base", "--is-ancestor", arm["code_commit"], "refs/remotes/origin/main", root=root)
+        _git("merge-base", "--is-ancestor", auth["code_review_commit"], "HEAD", root=root)
+        _git("merge-base", "--is-ancestor", auth["code_review_commit"], "refs/remotes/origin/main", root=root)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise A4FreezeError("A4 execution or review code commit is not published") from exc
+    preselect = arm.get("preselect")
+    if not isinstance(preselect, dict) or set(preselect) != {"choice", "dev_values"} or \
+            preselect.get("choice") != "A4" or not isinstance(preselect.get("dev_values"), dict) or \
+            set(preselect["dev_values"]) != {"A4"} or not isinstance(preselect["dev_values"]["A4"], (int, float)) or \
+            isinstance(preselect["dev_values"]["A4"], bool) or not math.isfinite(preselect["dev_values"]["A4"]):
+        raise A4FreezeError("A4 PRE-SELECT must be the one-candidate finite A4 score")
+    releases = test_release_rows(root)
+    if any(releases.values()) and not allow_test_release_row:
+        raise A4FreezeError("A4 supplementary record cannot be accepted after any test-release row is present")
+    if verify_artifacts:
+        if artefact_root is None:
+            raise A4FreezeError("A4 artifact root is required for a full record check")
+        artefact_root = Path(artefact_root)
+        primary = _primary_record(root)
+        if auth["a1_constants_sha256"] != primary["rule_arms"]["A1"]["constants"]["sha256"]:
+            raise A4FreezeError("A4 authorization binds different A1 constants")
+        expected = {"root": root, "code_commit": arm["code_commit"],
+                    "code_review_commit": auth["code_review_commit"], "run_id": auth["run_id"],
+                    "signed_utc": auth["signed_utc"], "fallback_limit_percent": float(auth["fallback_limit_percent"]),
+                    "max_attempts": int(auth["max_attempts"]), "calibration_target": auth["calibration_target"],
+                    "model_sha256": auth["model_sha256"], "server_sha256": auth["server_sha256"]}
+        manifest = _json(_artifact(artefact_root, record["inputs_manifest"], "A4 inputs manifest"),
+                         "A4 inputs manifest")
+        _check_runtime(_artifact(artefact_root, arm["checkpoint"], "A4 checkpoint"), manifest)
+        calibration = _check_calibration(_artifact(artefact_root, arm["calibration"], "A4 calibration"), manifest)
+        completion_data = _artifact(artefact_root, record["completion_receipt"], "A4 completion receipt")
+        completion = _json(completion_data, "A4 completion receipt")
+        if not isinstance(completion, dict) or set(completion) != COMPLETION_KEYS:
+            raise A4FreezeError("A4 completion receipt has the wrong keys")
+        _reject_development(completion)
+        _pin(completion.get("raw_answers"), "A4 raw answers")
+        raw_answers = _artifact(artefact_root, completion["raw_answers"], "A4 raw answers")
+        _check_predictions(_artifact(artefact_root, arm["predictions"], "A4 predictions"), manifest,
+                           artefact_root, primary, expected, calibration, raw_answers)
+        _check_completion(completion_data, record, manifest, artefact_root, expected)
+    return {"schema": SCHEMA, "n_predictions": arm["n_predictions"],
+            "artifacts_verified": bool(verify_artifacts)}
+
+
+def _published_supplementary_records(root: Path) -> list[str]:
+    try:
+        matches = _git("grep", "-l", "-F", RECORD_HEADER, "refs/remotes/origin/main", "--",
+                       "docs/r1", root=root).decode().splitlines()
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 1:
+            return []
+        raise A4FreezeError("cannot enumerate published A4 records") from exc
+    except (OSError, UnicodeError) as exc:
+        raise A4FreezeError("cannot enumerate published A4 records") from exc
+    out = []
+    for match in matches:
+        prefix = "refs/remotes/origin/main:"
+        if not match.startswith(prefix):
+            raise A4FreezeError("unexpected published A4 record path")
+        name = match[len(prefix):]
+        try:
+            text = _git("show", f"refs/remotes/origin/main:{name}", root=root).decode("utf-8")
+            if not text.startswith(RECORD_HEADER):
+                continue
+            record = parse_record(text)
+        except (A4FreezeError, UnicodeError, ValueError, subprocess.CalledProcessError) as exc:
+            raise A4FreezeError(f"published A4 record {name} is malformed") from exc
+        if record.get("schema") == SCHEMA:
+            out.append(name)
+    return sorted(out)
+
+
+def _published_omission_records(root: Path) -> list[str]:
+    try:
+        matches = _git("grep", "-l", "-F", OMISSION_HEADER, "refs/remotes/origin/main", "--",
+                       "docs/r1", root=root).decode().splitlines()
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 1:
+            return []
+        raise A4FreezeError("cannot enumerate published A4 omission records") from exc
+    except (OSError, UnicodeError) as exc:
+        raise A4FreezeError("cannot enumerate published A4 omission records") from exc
+    out = []
+    for match in matches:
+        prefix = "refs/remotes/origin/main:"
+        if not match.startswith(prefix):
+            raise A4FreezeError("unexpected published A4 omission path")
+        name = match[len(prefix):]
+        try:
+            text = _git("show", f"refs/remotes/origin/main:{name}", root=root).decode("utf-8")
+            if not text.startswith(OMISSION_HEADER):
+                continue
+            record = parse_record(text)
+        except (A4FreezeError, UnicodeError, ValueError, subprocess.CalledProcessError) as exc:
+            raise A4FreezeError(f"published A4 omission {name} is malformed") from exc
+        if record.get("schema") == OMISSION_SCHEMA:
+            out.append(name)
+    return sorted(out)
+
+
+def _reject_published_omission(root: Path) -> None:
+    if _published_omission_records(root) or any(key == OMISSION_CONFIRM_ROW for key, _ in _rows(root)):
+        raise A4FreezeError("A4 cannot be included after a signed omission was published")
+
+
+def check_omission(record: dict, *, root=None, amendment: dict | None = None) -> dict:
+    r = _release()
+    root = Path(root or r.REPO)
+    if not isinstance(record, dict) or set(record) != OMISSION_KEYS or record.get("schema") != OMISSION_SCHEMA:
+        raise A4FreezeError("A4 omission record has the wrong schema or keys")
+    _pin(record["primary_record"], "A4 omission primary_record", path_re=A4_RECORD_PATH_RE)
+    if record["primary_record"] != {"path": PRIMARY_RECORD_PATH, "sha256": PRIMARY_RECORD_SHA256}:
+        raise A4FreezeError("A4 omission binds another primary record")
+    amendment = amendment or check_amendment(root)
+    _pin(record["amendment"], "A4 omission amendment", path_re=A4_AMENDMENT_PATH_RE)
+    if record["amendment"] != {"path": amendment["path"], "sha256": amendment["sha256"]}:
+        raise A4FreezeError("A4 omission binds another amendment")
+    if record.get("approved") is not True or record.get("frozen") is not True or \
+            not isinstance(record.get("reason"), str) or not record["reason"].strip() or \
+            not isinstance(record.get("signed_by"), str) or not record["signed_by"] or \
+            record["signed_by"].startswith("<") or \
+            not re.fullmatch(UTC, str(record.get("signed_utc", ""))):
+        raise A4FreezeError("A4 omission is not signed, frozen and reasoned")
+    if _published_supplementary_records(root):
+        raise A4FreezeError("A4 omission is invalid after a supplementary record was published")
+    return {"schema": OMISSION_SCHEMA, "reason": record["reason"], "artifacts_verified": True}
+
+
+def check_disposition(path: str, sha256: str, *, root=None, artefact_root=None,
+                      verify_artifacts: bool = True, allow_test_release_row: bool = False) -> dict:
+    """Check a committed supplementary record or signed omission bound by a release row."""
+    r = _release()
+    root = Path(root or r.REPO)
+    if not re.fullmatch(A4_RECORD_PATH_RE, path) or not re.fullmatch(HEX, str(sha256)) or \
+            "draft" in path.lower():
+        raise A4FreezeError("A4 disposition path or SHA-256 is malformed or names a draft")
+    data = r._committed(path, root)
+    if _sha(data) != sha256:
+        raise A4FreezeError("A4 disposition record differs from its release-row pin")
+    _published(root, path, data, _rows(root), ())
+    record = parse_record(data.decode("utf-8"))
+    if not isinstance(record, dict):
+        raise A4FreezeError("A4 disposition is not an object")
+    if record.get("schema") == SCHEMA:
+        if _published_supplementary_records(root) != [path]:
+            raise A4FreezeError("exactly one published A4 supplementary record is allowed")
+        result = check_record(record, root=root, artefact_root=artefact_root, verify_artifacts=verify_artifacts,
+                              allow_test_release_row=allow_test_release_row)
+        return {**result, "kind": "supplementary", "path": path, "sha256": sha256}
+    if record.get("schema") == OMISSION_SCHEMA:
+        result = check_omission(record, root=root)
+        return {**result, "kind": "omission", "path": path, "sha256": sha256}
+    raise A4FreezeError("A4 disposition schema is neither supplementary freeze nor signed omission")
+
+
+def _review_accepted(path: str, digest: str, root: Path) -> None:
+    data = _release()._committed(path, root)
+    if _sha(data) != digest:
+        raise A4FreezeError("A4 independent review differs from its confirm row")
+    lines = [line.strip() for line in data.decode("utf-8").splitlines() if line.strip()]
+    if not lines or not re.fullmatch(r"FINAL VERDICT: ACCEPTED(?: WITH MINORS)?(?: @ .+)?", lines[-1]):
+        raise A4FreezeError("A4 independent review has no final accepted verdict")
+
+
+def check_publication(path: str, sha256: str, kind: str, *, root=None) -> dict:
+    """Verify the non-circular author confirm row for a published A4 disposition."""
+    r = _release()
+    root = Path(root or r.REPO)
+    rows = _rows(root)
+    if kind == "supplementary":
+        row_id = SUPPLEMENTARY_CONFIRM_ROW
+        decisions = _authority_row(root, row_id)
+        pattern = (rf"A4 supplementary record `{re.escape(path)}` sha256 `{re.escape(sha256)}` is confirmed; "
+                   rf"host check `(?P<host_path>{HOST_PATH})` "
+                   rf"sha256 `(?P<host_sha256>{HEX})` and independent review `(?P<review_path>{REVIEW_PATH})` "
+                   rf"sha256 `(?P<review_sha256>{HEX})` accepted it; implementation commit `(?P<commit>{COMMIT})`\.")
+        match = re.fullmatch(pattern, decisions)
+        if match is None:
+            raise A4FreezeError(f"{row_id} is malformed")
+        record = parse_record(r._committed(path, root).decode("utf-8"))
+        if match.group("commit") != record["arm"]["code_commit"]:
+            raise A4FreezeError("A4 confirm row binds another implementation commit")
+        _enforce_pre_release(root, [path, match.group("host_path"), match.group("review_path"),
+                                    record["amendment"]["path"], record["authorization"]["path"]],
+                             [row_id, AUTH_ROW, AMENDMENT_ROW])
+        _published(root, path, r._committed(path, root), rows, (row_id,))
+        host = _json(r._committed(match.group("host_path"), root), "A4 host check")
+        _reject_development(host)
+        if not isinstance(host, dict) or set(host) != {"schema", "pass", "record_sha256", "code_commit",
+                                                       "n_predictions", "artifacts_verified", "checker_code_sha256"} or \
+                host.get("schema") != HOST_CHECK_SCHEMA or host.get("pass") is not True or \
+                host.get("record_sha256") != sha256 or host.get("code_commit") != match.group("commit") or \
+                not _is_int(host.get("n_predictions")) or host["n_predictions"] != 6658 or \
+                host.get("artifacts_verified") is not True or \
+                host.get("checker_code_sha256") != _sha(r._committed(A4_FREEZE_PATH, root)) or \
+                _sha(r._committed(match.group("host_path"), root)) != match.group("host_sha256"):
+            raise A4FreezeError("A4 host check is missing, changed, stale or not passing")
+        _review_accepted(match.group("review_path"), match.group("review_sha256"), root)
+        _published(root, match.group("review_path"), r._committed(match.group("review_path"), root), rows, (row_id,))
+        _published(root, match.group("host_path"), r._committed(match.group("host_path"), root), rows, (row_id,))
+        return {"status": "confirmed", "host_check_path": match.group("host_path"),
+                "review_path": match.group("review_path"), "implementation_commit": match.group("commit")}
+    if kind == "omission":
+        row_id = OMISSION_CONFIRM_ROW
+        decisions = _authority_row(root, row_id)
+        pattern = (rf"A4 omission record `{re.escape(path)}` sha256 `{re.escape(sha256)}` is confirmed before the first "
+                   rf"test-label or evaluation-value release; independent review `(?P<review_path>{REVIEW_PATH})` "
+                   rf"sha256 `(?P<review_sha256>{HEX})` accepted the omission\.")
+        match = re.fullmatch(pattern, decisions)
+        if match is None:
+            raise A4FreezeError(f"{row_id} is malformed")
+        record = parse_record(r._committed(path, root).decode("utf-8"))
+        _enforce_pre_release(root, [path, match.group("review_path"), record["amendment"]["path"]],
+                             [row_id, AMENDMENT_ROW])
+        _review_accepted(match.group("review_path"), match.group("review_sha256"), root)
+        _published(root, path, r._committed(path, root), rows, (row_id,))
+        _published(root, match.group("review_path"), r._committed(match.group("review_path"), root), rows, (row_id,))
+        return {"status": "confirmed", "review_path": match.group("review_path")}
+    raise A4FreezeError("unknown A4 disposition kind")
+
+
+def assemble_record(*, primary_record: str | None = None, amendment_path: str, authorization_path: str,
+                    inputs_manifest: str, completion_receipt: str, checkpoint: str, calibration: str,
+                    predictions: str, code_commit: str, root=None, artefact_root=None) -> dict:
+    """Assemble a supplementary record from sealed artifacts, then fully check it."""
+    if artefact_root is None:
+        raise A4FreezeError("artefact_root is required to assemble an A4 record")
+    artefact_root = Path(artefact_root)
+    root = Path(root or _release().REPO)
+    primary_record = primary_record or PRIMARY_RECORD_PATH
+    def pin(path):
+        file = _safe_artifact(artefact_root, path, "A4 artifact")
+        return {"path": path, "sha256": _sha(file.read_bytes())}
+    manifest = _json(_safe_artifact(artefact_root, inputs_manifest, "A4 inputs manifest").read_bytes(),
+                     "A4 inputs manifest")
+    receipt = _json(_safe_artifact(artefact_root, completion_receipt, "A4 completion receipt").read_bytes(),
+                    "A4 completion receipt")
+    record = {"schema": SCHEMA,
+              "primary_record": {"path": primary_record, "sha256": PRIMARY_RECORD_SHA256},
+              "amendment": {"path": amendment_path, "sha256": _sha(_release()._committed(amendment_path, root))},
+              "authorization": {"path": authorization_path,
+                                "sha256": _sha(_release()._committed(authorization_path, root))},
+              "inputs_manifest": pin(inputs_manifest), "completion_receipt": pin(completion_receipt),
+              "arm": {"name": "A4", "role": "secondary", "calibration_mode": "isotonic",
+                      "code_commit": code_commit, "checkpoint": pin(checkpoint), "calibration": pin(calibration),
+                      "predictions": pin(predictions), "n_predictions": 6658,
+                      "preselect": receipt.get("preselect")}}
+    check_record(record, root=root, artefact_root=artefact_root)
+    return record
+
+
+def main(argv=None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description="A4 supplementary freeze assembler/checker")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("render", "dry-run"):
+        p = sub.add_parser(name)
+        p.add_argument("--amendment", required=True)
+        p.add_argument("--authorization", required=True)
+        p.add_argument("--inputs-manifest", required=True)
+        p.add_argument("--completion-receipt", required=True)
+        p.add_argument("--checkpoint", required=True)
+        p.add_argument("--calibration", required=True)
+        p.add_argument("--predictions", required=True)
+        p.add_argument("--code-commit", required=True)
+        p.add_argument("--artefact-root", required=True)
+        p.add_argument("--repo-root", default=str(_release().REPO))
+        if name == "render":
+            p.add_argument("--out", required=True)
+    p = sub.add_parser("check")
+    p.add_argument("--record", required=True)
+    p.add_argument("--artefact-root", required=True)
+    p.add_argument("--repo-root", default=str(_release().REPO))
+    p.add_argument("--published", action="store_true")
+    p.add_argument("--host-check-out")
+    a = ap.parse_args(argv)
+    root = Path(a.repo_root)
+    if a.cmd in ("render", "dry-run"):
+        record = assemble_record(amendment_path=a.amendment, authorization_path=a.authorization,
+                                 inputs_manifest=a.inputs_manifest, completion_receipt=a.completion_receipt,
+                                 checkpoint=a.checkpoint, calibration=a.calibration, predictions=a.predictions,
+                                 code_commit=a.code_commit, root=root, artefact_root=a.artefact_root)
+        if a.cmd == "dry-run":
+            print(json.dumps(record, indent=1, sort_keys=True))
+        else:
+            out = Path(a.out)
+            if out.exists():
+                raise A4FreezeError(f"refusing to overwrite {out}")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(render_record(record))
+            check_record(parse_record(out.read_text()), root=root, artefact_root=a.artefact_root)
+            print(json.dumps({"record": str(out), "sha256": _sha(out.read_bytes())}, indent=1))
+    else:
+        if a.published:
+            data = _release()._committed(a.record, root)
+        else:
+            from r1.c3.analysis_guard import refuse_sealed
+            record_path = Path(a.record)
+            if not record_path.is_absolute():
+                record_path = root / record_path
+            refuse_sealed(record_path)
+            if record_path.is_symlink() or not record_path.is_file() or \
+                    not record_path.resolve().is_relative_to(root.resolve()):
+                raise A4FreezeError("A4 record is absent, redirected or outside the repository root")
+            data = record_path.read_bytes()
+        record = parse_record(data.decode("utf-8"))
+        if record.get("schema") == SCHEMA:
+            result = check_record(record, root=root, artefact_root=a.artefact_root)
+            if a.host_check_out:
+                out = Path(a.host_check_out)
+                if out.exists():
+                    raise A4FreezeError(f"refusing to overwrite {out}")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps({"schema": HOST_CHECK_SCHEMA, "pass": True,
+                                           "record_sha256": _sha(data),
+                                           "code_commit": record["arm"]["code_commit"],
+                                           "n_predictions": record["arm"]["n_predictions"],
+                                           "artifacts_verified": True,
+                                           "checker_code_sha256": _sha(Path(__file__).read_bytes())},
+                                          indent=1, sort_keys=True) + "\n")
+        elif record.get("schema") == OMISSION_SCHEMA:
+            result = check_omission(record, root=root)
+        else:
+            raise A4FreezeError("unknown A4 record schema")
+        print(json.dumps(result, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
