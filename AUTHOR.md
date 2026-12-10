@@ -205,3 +205,16 @@ chunk 08 already ran shared mid-chunk without any timeout/OOM. Under sharing, a 
 - Proposed reply (NOT yet given by the author): `D.3b 准入：按 R1-CARD-SHARE，没有空卡时允许在空闲显存 ≥ 34 GiB 的 RTX 6000 Ada 上与他人共用开跑，记录同卡进程；预算超时或 OOM 按 §3.1 整块重跑`
 - Alternative — Proposed reply (NOT yet given by the author): `D.3b 准入：继续等空卡`
 - **Closed 9 Dec 15:20** — author: "可共用空闲显存, 你把必须用空卡那条删掉" → R1-D3B-SHARED-ADMISSION (supersedes the empty-at-admission prose; PLAN is additions-only so the old text stays as history), main 8349f87e.
+
+## 10 Dec — HPO-REF CPU stage approval (Level 2, author)
+Review `review-20261210-hpo-ref-claude` @ 6662ee1a: ACCEPTED @ compute-20261210-hpo-ref c8cb8ec1. Draft note
+`docs/r1/authorizations/HPO_REF_STAGE_DRAFT_20261210.md` sha256 f8b9e89eb5f0e701dc2e8756c6cee70e48667b5978f67714feda2eda9640027d (coordinator re-hashed).
+Scope: RS (rule-layer de-dup) and SMAC3 replace the manager on D.3's 7 T0 nodes × instances 6201–6218 × 1 = 252 campaigns, W = 20, zero
+LLM calls; deepthought CPUs 0–23 (24–39 left for C1/A4/gate/audits); expected ≈ 9.0–13.7 CPU-h, bound ≈ 37.5 CPU-h; descriptive reference
+rows (differences vs A0/A2, no p, no verdict; D.3a/D.3b must reproduce exactly). Disclosures n1–n3 (single-threaded workers; smoke audit
+seeds 6320/6330; co-tenancy counts system daemons). Optional for submission (R1-STEP-ORDER).
+Options: A approve (recommended — prepared, CPU-only, does not compete with P0); B defer until A4/C1 progress.
+**Proposed reply (NOT yet given by the author):** "批准 HPO-REF CPU 阶段（草案 HPO_REF_STAGE_DRAFT_20261210.md，sha256 f8b9e89eb5f0e701dc2e8756c6cee70e48667b5978f67714feda2eda9640027d）：RS 与 SMAC3 代替 manager，七个 T0 节点 × 实例 6201–6218 × 1 = 252 个 campaign，W = 20，零 LLM 调用；在 deepthought CPU 0–23 上运行，预计约 9.0–13.7 CPU 小时、上限约 37.5 CPU 小时；按已审 inert preflight（plan a40e4f1a…，receipt 83a3628a…）、工程 smoke（3c66f110…）与冻结 rev 7 运行，结果仅作描述性参考行"
+## 10 Dec — Local step-5 daily cap reached (author choice)
+Local hit 170 CNY at ~04:20 CET; resumes after local midnight. Options: raise cap ("step-5 每日上限改为 300 元"), temporary Codex
+("Local 暂时换回 gpt-6.2-sol"), or keep ("维持 170 元").

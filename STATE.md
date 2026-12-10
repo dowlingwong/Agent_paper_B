@@ -984,3 +984,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **06:30:** Local hit the step-5 170 CNY daily cap at ~04:20 (589 steps) and waits ~19.6 h until the next local day (00:01 CET). P0 A4/C1 stalled on Local until then — asked the author (raise cap / temporary Codex). Compute HPO-REF fixes progressing (76b123cb: smoke-c PASS, new preflight, worker-env note; report pending).
 
 **07:00:** Compute 168: HPO-REF fixes answered (tip c8cb8ec1; smoke c PASS 160/160; projection 3.92 CPU-h primary, ≈9–14 h expected, ≤37.5 h bound; new inert preflight PASS) → coordinator re-review routed (with draft approval line). Local still at step-5 cap.
+
+**07:30:** HPO-REF re-review ACCEPTED (6662ee1a @ c8cb8ec1); note sha f8b9e89e re-hashed by coordinator → AUTHOR.md stage-approval item with proposed reply. Local still at cap.
