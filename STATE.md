@@ -1010,3 +1010,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **15:00:** Local active but unpushed since 03:11: local commits on a4-gate-release-path-v2 (540e7a09: A4 runner, signed decisions, supersession checks, PRE-SELECT evidence) and c1-unit5 (d23cbb2a; worker reviews R5/R6). Compute preparing HPO-REF remedy A (f68dab6c: fix, input audit, stage-20261210g preflight). step-5 360.14 CNY (1,052 steps). Awaiting author: A4 amendment signature; HPO-REF remedy.
 
 **15:55:** HPO-REF remedy A ready (compute 180; reissue draft; worker review ACCEPTED @ d098cf62) → coordinator Claude review routed. Local round 2 ended on timeout again without pushing A4/C1 → push-every-commit + hourly checkpoint rule added to both P0 cards. Q2 design final (40eb133d; worker review accepted 46eb22ec) — coordinator review after Local reports. step-5 414.29 CNY.
+
+**16:30:** HPO-REF remedy review ACCEPTED WITH CONDITIONS (760694d2): fix verified; R1 new signed path hpo_ref_20261210b.md, R2 supersession + attempt-1 never audited, n1, + recommended 5-node engineering smoke → carded. Author still to choose remedy A.
