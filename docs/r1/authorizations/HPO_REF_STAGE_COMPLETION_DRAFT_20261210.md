@@ -23,7 +23,7 @@ predeclaration_sha256: 259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86ae
 paper_commit: <pending: the exact clean remedy-B code commit used for the completion checkout>
 harness_commit: 9bb416805175149eb87b71f28d77530572aa4bce
 analysis_sha256: e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb
-launcher_sha256: 117dd5fa18bad6b31e4d505e03a2425f590a72eda25d093091eb33f604766e8d
+launcher_sha256: c6610f2e8f8360e9e01844c5faf8215cde2880556c0c074ab44ecc4af32d1af4
 data_cache_root: /work/dwong/screen_fix_20261127/data_cache_20261127T134927Z
 data_cache_manifest_sha256: 1987cc004aba9ead9705788d98cf05720855c5c0977be5c8eb3404f375382c21
 data_cache_tree_sha256: 3843b53cddca6c32f00f5a1eeb96f34a78ca2871720900f4e6b8c0f724130d07
@@ -114,7 +114,7 @@ interpreter and the same sealed campaign paths.
    `paper_commit` **equal to the checkout HEAD**, with `r1/` clean including untracked files.
 2. Fill `paper_commit:` with that exact commit.
 3. Fill `launcher_sha256:` with `sha256sum r1/c3/d3/hpo_stage.py` at that commit. The draft value
-   `117dd5fa…` is the reviewed candidate; re-hash after any review edit.
+   `c6610f2e…` is the reviewed candidate; re-hash after any review edit.
 4. Do **not** change `plan_sha256`, `preflight_receipt_sha256`, `completion_seal_sha256`,
    `completion_stop_sha256`, the grid or any pin above.
 5. Copy to `docs/r1/authorizations/hpo_ref_20261210c.md`, set `approved: true` and
@@ -151,5 +151,7 @@ envelope, not audit parallelism (`audit_parallelism: 1` in the receipts).
 - **STOP:** any sealed-manifest mismatch (missing or changed file), any extra file in a missing audit
   directory, a missing set other than the 36 `tabular_mlp` campaigns, a probe failure after the three
   bounded attempts, a non-finite audit, a table-validation failure, a prior completion output, or a
-  held CPU lease. The completion writes `COMPLETION-STOP.json`, preserves the original scene and
-  reports; no retry without a new author row.
+  held CPU lease. Pre-lease refusals (the note/plan/preflight/manifest/scope checks and the CPU-lock
+  acquisition) fail before the completion writes anything and print `STOP:` only; a failure after
+  the lease and the completion start writes `COMPLETION-STOP.json`, preserves the original scene and
+  reports. No retry without a new author row.

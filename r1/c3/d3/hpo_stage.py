@@ -1732,7 +1732,7 @@ def _parser() -> argparse.ArgumentParser:
     complete.add_argument("--stage-dir", type=Path, required=True)
     complete.add_argument("--jobs", type=int, default=MAX_WORKERS)
     complete.add_argument("--note", type=Path, default=None,
-                          help="the author-signed remedy-B note (default: the sealed plan's path)")
+                          help="the author-signed remedy-B note (required)")
     return parser
 
 
