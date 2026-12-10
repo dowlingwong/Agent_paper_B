@@ -336,3 +336,111 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
    (`code_bindings`).
 
 FINAL VERDICT: NOT ACCEPTED @ 95a1eb173c02ecabad37138526502eb8b26fe691
+
+---
+
+## Addendum 2 (10 December 2026): B1 fix re-review
+
+Code-Commit: 3c5d359779cd903bf1a280ca828fec8743137e49
+Verdict: ACCEPTED WITH CONDITIONS (B1 resolved; conditions C1–C3 and nits N1–N4 carried over, C1 and C2 now met by the checkout and its runner)
+
+Scope:
+- Chain checkout `c1-chain-checkout-20261210` @ `3c5d359779cd903bf1a280ca828fec8743137e49` (parent `95a1eb17`).
+- Unit branch `local-20261210-02-c1-unit5` @ `459ca166b7f2c9c34de84f35e2ab5521cea08058` (parent `d23cbb2a`).
+- Both carry `r1/c3/c1_rates.py` sha256 **`b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3`**.
+- The two fix commits have identical diffs: `c1_rates.py` +19/−4 and `test_c3_c1_rates.py` +49.
+- Worker review `review-20261210-02-c1-b1-index-binding-r9` @ `cfb71f6c` was read (FINAL VERDICT: ACCEPTED). I did
+  not re-run the full suites; its matched results are 0 new at `459ca166`, and at `3c5d3597` only the 10
+  historical-`dataset.py` ids already accepted at `95a1eb17`.
+
+### (1) The fix
+
+`_index_binding` (`c1_rates.py:332–367`) now takes `paper_root`.
+
+- **Sweep 1:**
+  - The path equality with `build.json` is dropped for both the index and the classification.
+  - The supplied index must resolve inside `paper_root` (`:345–346`), and so must the supplied classification
+    (`:360–361`). Symlinks are resolved first.
+  - The sha256 equality with `build.json`'s pins is unchanged for both (`:349–350`, `:362–363`). A non-string pinned
+    path, or a missing classification pin, still refuses.
+  - The pinned and supplied paths are recorded as `sweep_index_paths` and `classification_paths` in the source's
+    input bindings (`:365–366`).
+- **Sweep 2:** unchanged. Path equality and sha256 are both required (`:347–348`).
+- The only other change is the call site in `load_source` (`:587–588`).
+
+This is exactly A§7.4 (4)'s "paths removed, their sha256s still checked". The in-root rule matches the `ab79b4ce`
+builder's own rule, so the sweep-1 replay sees the same files.
+
+### (2) Regressions and my own checks
+
+- **New tests.** Three new tests (`test_c3_c1_rates.py:684–731`): sealed `/ceph` pins with in-root supplied files are
+  accepted and the paths recorded; files outside the root are refused; sweep 2 keeps path equality.
+- **My synthetic check** reproduced the diagnosis's real shapes: a **relative** index pin and an **absolute `/ceph`**
+  classification pin, with identical bytes supplied from the `/work` root. This is now **accepted**, with pinned and
+  supplied paths recorded. All of the following still **refuse**:
+  - a wrong classification sha;
+  - a wrong index sha;
+  - a classification outside the root;
+  - an index outside the root;
+  - an in-root symlink pointing outside;
+  - a malformed index path;
+  - no classification pin;
+  - sweep 2 with a non-matching pin.
+- **Chain-receipt tampering** (code sha, dependency sha, ledger sha, mode, extra key, smuggled field, dropped campaign,
+  binding sha): all still refused, and the untampered receipt is accepted.
+- **Release-row fuzz:** 200,000 more cases, 0 misses.
+
+### (3) Scope of the diff
+
+The diff against `9ca9dc66` is limited to the above. The release guard, the rates, the chain check, the receipt loader,
+the bootstrap and the partial-mode guard are byte-unchanged. C3 and N1–N4 stand as written.
+
+New NIT N5: the sweep-1 input bindings now include the supplied absolute paths, and `_source_bindings_match` compares
+them exactly. So the later `analyze` must use the same index and classification paths as the chain check (it must
+anyway use the same binding inputs).
+
+### (4) Checkout pins and tests
+
+- Against `f09d73f1` the checkout still changes only `c1_rates.py`, `dataset.py`, the runner, the runner test and
+  `test_c3_c1_rates.py`.
+- Pinned file hashes:
+  - `dataset.py` `30a195e2…` (= `a9d8ff5e`);
+  - `features.py` `61309a3b…`;
+  - `release.py` `5b5f6d4f…`;
+  - runner `5351b941…` (unchanged since `95a1eb17`).
+- Focused `test_c3_c1_rates.py` + `test_c1_chain_check_run.py`: **80 passed**.
+- `_assert_sweep2_builder` against the committed sweep-2 receipt copy: **PASS**.
+
+### (5) Compute: may it run?
+
+**Yes on the code, from this checkout exactly (`3c5d3597`, `c1_rates.py` `b74551a4…`).** Sequencing note: the task card
+puts the author's CONFIRM row binding `b74551a4…` before Compute's chain check. The amendment itself only requires the
+chain check before the test release row, and the run is label-free. If it runs before the CONFIRM row, the row must
+bind these same bytes; otherwise the receipt (`code_sha256`) is void. Which order to use is the coordinator's call.
+
+Run steps 1–6 of Addendum 1 still apply unchanged, in particular:
+- the data root `/work/dwong/s2_audit_20261122/paper` must be fetched;
+- its `PLAN.md`, the c3_sweep1 authorization, the classification's source index and the sidecar must equal published
+  main (`ab79b4ce` `_verify_published`);
+- its HEAD must hold the sweep-1 ledgers committed and clean, the commit `a9d8ff5e`, and the pinned sweep-2 counts;
+- the run goes from a clean code worktree.
+
+Same command:
+
+```text
+cd <clean code worktree at 3c5d359779cd903bf1a280ca828fec8743137e49>
+TMPDIR=$(mktemp -d /tmp/c1chain.XXXXXX) PYTHONDONTWRITEBYTECODE=1 \
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+/ceph/dwong/r1_prepare_20261025/venv/bin/python3 -B -m r1.scripts.c1_chain_check_run \
+  --binding /work/dwong/c1_chain_check_20261210/binding.json \
+  --out-dir /work/dwong/c1_chain_check_20261210/attempt-01
+```
+
+- Exit 0 or 2: commit `chain_check.json`, `SHA256SUMS`, `run_record.json`, the binding file and a short run record.
+- Exit 1: nothing is written. Report it; change neither inputs nor code.
+
+### Updated proposed CONFIRM-type row (A§12 item 22) — Proposed row (NOT yet given by the author); replaces the one above
+
+| R1-POSTFREEZE-C1-UNIT5-CONFIRM | Post-freeze amendment unit 5 `r1/c3/c1_rates.py`, sha256 `b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3` (unit branch `local-20261210-02-c1-unit5` @ `459ca166b7f2c9c34de84f35e2ab5521cea08058`; chain checkout `c1-chain-checkout-20261210` @ `3c5d359779cd903bf1a280ca828fec8743137e49`), is bound under A§12 item 22 of `authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md` (sha256 `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51`) as the code of C1 (A§7, A§8 unit 5), reviewed `docs/r1/reviews/C1_UNIT5_CLAUDE_REVIEW_20261210.md` (addendum 2, accepted with conditions) and `C1_B1_INDEX_BINDING_INDEPENDENT_REVIEW_R9_20261210.md` (accepted). Its label-free chain check (exact equality) runs before the T0 test release row from that checkout, whose `r1/c3/dataset.py` (sha256 `30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1`) and `r1/c3/features.py` are byte-identical to the sweep-2 release-code commit `a9d8ff5e6964ae25730b266d854927d85dc99c94` (A§7.4 (4)) and whose `r1/c3/release.py` has sha256 `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`, through `r1/scripts/c1_chain_check_run.py`, which checks the A§7.1 table and receipt sha256s first; its `chain_check.json`, `SHA256SUMS` and `run_record.json` (campaign ids and counts, no values) are committed. The full C1 is computed once after the T0 test release row from the same code bytes; the partial mode runs only if the submission version is assembled without that row (R1-STEP-ORDER (2)(d)). |
+
+FINAL VERDICT: ACCEPTED WITH CONDITIONS @ 3c5d359779cd903bf1a280ca828fec8743137e49
