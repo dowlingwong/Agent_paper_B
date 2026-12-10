@@ -28,7 +28,7 @@ Recommend a **digits-only, late-budget E2, forced-paired-fork test of one direct
 
 > Under the fixed N0/default continuation, a low-capacity continuation-aware action rule frozen on the
 > released development roots has a positive average audited terminal advantage over the frozen immediate
-> one-step comparator on fresh `digits_mlp` roots with at least one eligible late-budget E2 state, averaging
+> one-step comparator on feature-complete fresh `digits_mlp` roots with at least one eligible late-budget E2 state, averaging
 > those roots equally.
 
 The comparator is fixed now: keep iff `m_hat > 0`, with `m_hat = 0` discarded. The proposed action is the
@@ -263,11 +263,12 @@ Report:
 
 - the overall equal-root estimate and 95% root-cluster interval;
 - the changed-decision subgroup (`a1_i != a0_i`) with its own descriptive root-cluster interval;
-- weighted and unweighted switch rates, counts by `discard -> keep` and `keep -> discard`, and counts by
-  late-half forecast stratum; here “weighted” uses the published `p_i` only as a descriptive visit-weighted
-  sensitivity and never replaces the equal-root primary;
+- unweighted and visit-weighted switch rates, counts by `discard -> keep` and `keep -> discard`, and counts by
+  late-half forecast stratum; the descriptive visit-weighted sensitivity uses `m_i = 1/p_i` and never replaces
+  the equal-root primary;
 - the number of roots, replicates, agreements, changed roots, exact ties and missing pairs;
-- `m_i`, selection probabilities, eligibility/shortfall counts and the root-level effective sample size;
+- `m_i`, selection probabilities, eligibility/shortfall counts, the equal-root ESS `n_eligible`, and the
+  visit-weighted sensitivity ESS `(sum m_i)^2 / sum m_i^2`;
 - immediate and continuation-residual summaries as secondary mechanism diagnostics.
 
 Use a prespecified 95% **root-cluster bootstrap-t interval with 9,999 root resamples**. For a root set of
@@ -279,7 +280,9 @@ sample standard deviation divided by `sqrt(n)` and quantiles use linear interpol
 within root before resampling. For the changed-decision subgroup, apply the same procedure to changed roots
 only and label the interval descriptive. If more than 1% of resamples have zero studentizing variance, mark
 the interval unavailable and the result inconclusive; an unavailable interval is never treated as a rejection.
-A root-percentile interval is a sensitivity analysis, not a substitute for the primary procedure.
+With 1% or fewer, omit only the undefined `t*` resamples from the quantile calculation, renormalize over the
+defined resamples, and report the omitted count; if none remain, the interval is unavailable. A root-percentile
+interval is a sensitivity analysis, not a substitute for the primary procedure.
 
 There is one primary directional family. Stratum and direction intervals are descriptive; they do not
 open additional confirmatory tests. Do not select a favorable stratum after the read.
@@ -320,46 +323,66 @@ late-half selection or Q2 audit/missingness structure. [Power table](../../../pa
 
 ### 10.2 Required desk-only Q2 simulation before authorization
 
-Using only the freeze receipt and released aggregate inputs, run a fixed 12,000-draw Monte Carlo study that
-mirrors §§7–8: the equal-root target, root eligibility and shortfall, uniform within-root point selection,
-frozen actions, agreement zeros, two replicates, exact ties, `K = 10` audit noise, and the declared missing-pair
-rule. The simulation grid is fixed before any read:
+Using only the freeze receipt and released aggregate inputs, run a two-stage simulation that mirrors §§7–8:
+the equal-root target, root eligibility and shortfall, uniform within-root point selection, frozen actions,
+agreement zeros, two replicates, exact ties, `K = 10` audit noise, and the declared missing-pair rule. The
+final analysis keeps the 9,999-resample bootstrap-t interval; the calibration stage uses a validated normal
+approximation so the full grid is computationally feasible.
+
+**Fixed grid and draw allocation.**
 
 - **Measurement cells:** all 27 combinations of tie mass `{0, 10/48, 0.40}`, continuation variance multiplier
   `{0.5, 1, 2}` and pairing correlation `{0, 0.50, 0.75}`. The center cell is tie mass `10/48`, multiplier `1`
   and correlation `0.50`.
-- **Eligibility scenarios:** (E0) all 192 roots eligible, matching the released 24/24 experience; (E1) independent
-  root eligibility with probability equal to the one-sided 95% Clopper–Pearson lower bound for 24/24 eligible
-  roots, with empty roots reported and no replacement. E0 and E1 are both simulated for every measurement cell.
-- **Switch-rate uncertainty:** in each draw, draw the changed-root count from
-  `Beta(k_changed + 1, 24 - k_changed + 1)`, where `k_changed` is the number of changed late-half development
-  roots. If both switch directions occur, draw their shares from
-  `Dirichlet(k_discard_to_keep + 1, k_keep_to_discard + 1, k_agreement + 1)`; otherwise put all changed roots in
-  the observed direction. Do not plug in a point switch rate.
-- **Oriented effect:** for power at a conditional changed-decision benefit of `+0.001`, every changed root has
-  terminal difference `+0.001` in the frozen proposed action's predicted direction; agreements remain exactly
-  zero. Overall oriented-effect power curves use mean effects `+0.001` and `+0.002` under the same draw-specific
-  switch rate. Opposite-direction changes, if modeled in a sensitivity, receive the opposite sign and are
-  reported separately.
-- **Unresolved intervals:** a draw with more than 1% zero-studentizing-variance resamples counts as no rejection
-  for size and power and as an unavailable interval for coverage/precision reporting.
+- **Sample sizes:** `n ∈ {96, 192}`. **Eligibility scenarios:** E0 makes all `n` roots eligible; E1 gives each
+  root independent eligibility probability `0.88265384`, the one-sided 95% Clopper–Pearson lower bound for
+  24/24 eligible development roots. Empty roots are reported and never replaced. Thus there are 108 cells.
+- **Calibration draws:** 50,000 independent root-level draws per cell (5,400,000 draws total). Each draw uses
+  the normal studentized statistic `z = theta_hat / se_hat`, rejects two-sided at `|z| > 1.959964`, and reports
+  half-width `1.959964 * se_hat`. A zero standard error is unavailable and counts as no rejection.
+- **Full-bootstrap validation:** for the center measurement cell only, run 2,000 draws for each of E0/E1 and
+  `n = 96/192` with the exact 9,999-resample bootstrap-t from §8 (four validation cells). The normal and full
+  bootstrap estimates of one-sided size and coverage must differ by at most 0.01, and power by at most 0.02.
+  Otherwise the approximation is not accepted: revise and revalidate it, or defer; do not silently authorize
+  from the normal grid.
 
-Predeclare these targets before the simulation read:
+**Coherent switch-uncertainty hierarchy.** There are `n_late = 15` late-half development roots. Let
+`k_discard_to_keep`, `k_keep_to_discard` and `k_agreement` be their frozen action-category counts, summing to
+15. If both switch directions occur, draw category probabilities from
+`Dirichlet(k_discard_to_keep + 1, k_keep_to_discard + 1, k_agreement + 1)` and then draw the `n_eligible` root
+categories multinomially. If only one direction occurs, draw `p_changed ~ Beta(k_changed + 1, n_late -
+k_changed + 1)`, draw the changed-root count binomially for `n_eligible`, and assign every changed root to the
+observed direction. If no development root changes, the development stop rule already prevents collection; the
+simulation records an all-agreement null rather than inventing a switch. Every count uses the late-half
+denominator 15.
 
-- nominal one-sided size at zero no greater than 0.025 in every one of the 54 measurement/eligibility cells;
-- overall zero-effect 95% half-width no greater than 0.00065 in every cell;
-- power at least 0.80 at the raw conditional changed-decision terminal benefit of +0.001 in every cell, using
-  the draw-specific development switch rate, and power curves for overall oriented effects +0.001 and +0.002;
-- changed-subgroup half-width no greater than 0.001 when at least 60 changed roots are expected in that cell;
-- interval coverage between 0.94 and 0.96 in every cell;
-- if equivalence is later proposed, zero-effect TOST power at `delta = 0.002` at least 0.80; otherwise
-  declare that equivalence branch untestable before collection.
+**Oriented effect and unresolved intervals.** For power at a conditional changed-decision benefit of
+`+0.001`, every changed root has terminal difference `+0.001` in the frozen proposed action's predicted
+direction; agreements remain exactly zero. Overall oriented-effect power curves use mean effects `+0.001` and
+`+0.002` under the same draw-specific switch rate. Opposite-direction changes, if modeled in a sensitivity,
+receive the opposite sign and are reported separately. A draw with more than 1% zero-studentizing-variance
+bootstrap resamples counts as no rejection for size and power and as an unavailable interval for
+coverage/precision reporting; with 1% or fewer, omit only the undefined resamples from the quantile calculation
+and report their count.
 
-Report all 54 cells and both eligibility scenarios; none is selected after the read. The 96-root option is
+**Predeclared Monte Carlo gates.** Report Wilson 95% intervals for all rates and the draw-specific switched-root
+distribution. A cell passes only if all of the following hold:
+
+- one-sided size point estimate `<= 0.025` and upper Wilson bound `<= 0.030`;
+- zero-effect 95% half-width point estimate `<= 0.00065` and upper Wilson bound `<= 0.00070`;
+- power at the raw conditional changed-decision benefit of +0.001 has point estimate `>= 0.80` and lower Wilson
+  bound `>= 0.75`;
+- when at least 60 changed roots are expected, changed-subgroup half-width is `<= 0.001` with upper Wilson bound
+  `<= 0.0011`;
+- interval coverage point estimate is in `[0.94, 0.96]` and its Wilson interval is within `[0.93, 0.97]`;
+- if equivalence is later proposed, zero-effect TOST power at `delta = 0.002` is at least 0.80; otherwise the
+  equivalence branch is declared untestable before collection.
+
+Report all 108 cells and both eligibility scenarios; none is selected after the read. The 96-root option is
 admissible only if every target passes at 96 roots. If any target fails, the choices are a larger prospectively
 authorized root count, a narrower population fixed before collection, or deferral. Do not change `n`, the rule,
-the margin or the population after a fresh outcome. The simulation code, seed, inputs and output hashes belong
-in the reviewed stage package.
+the margin or the population after a fresh outcome. The simulation code, seed, inputs, approximation-validation
+results and output hashes belong in the reviewed stage package.
 
 ## 11. Audit, integrity and stop conditions
 
