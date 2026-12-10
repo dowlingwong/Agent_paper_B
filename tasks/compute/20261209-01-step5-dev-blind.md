@@ -173,3 +173,8 @@ decoding/roster/prediction change and no row re-run. No interpretation in the re
 hash-verified the roster train/dev target files, then stopped at the D8 check in `release.open_partition` before opening the Sweep 2 label
 partition; nothing was computed, displayed or written." Commit attempt a's stderr (no values). Do not touch the public JSON or rerun
 anything. Report the new tip; the coordinator then merges the Step5 record (amendment 660bb7be + freeze 3447f499 + reviews + score) to main.
+
+## DONE (10 Dec) — Step5 record on main 21f7051a
+Relay amendment 660bb7be (C1) + freeze 3447f499 + freeze review d4c38f27 + score c1924699/S1 91a9082e + score review 18ce34dc merged;
+public score 7411ced8. Readout relayed to the author. Protocol §5 in force: no prompt/model/decoding/roster/prediction change and no row
+re-run. Card closed.
