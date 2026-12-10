@@ -25,11 +25,11 @@
 
    Every call records `finish_reason`. The completion cap is set from the train/dev preflight's maximum reply length with at least 2× headroom (proposed 256 tokens) and bound in the manifest. A reply with `finish_reason` `length` or with reasoning content is a fallback with reason `truncated` or `reasoning`, charged and counted.
 
-   **Fallback and retry: `<author decision>`.** Recommended rule. If fallbacks of any reason exceed **1%** of model calls, the attempt is a protocol STOP. Attempt 2 is allowed only after a recorded infrastructure STOP of attempt 1 with the scene preserved. There is no third attempt.
+   **Fallback and retry.** <author decision: If fallbacks of any reason exceed **1%** of the prediction pass's model calls (replay calls excluded), the attempt is a protocol STOP. Attempt 2 is allowed only after a recorded infrastructure STOP of attempt 1 with the scene preserved. There is no third attempt.>
 3. Score the uncalibrated vectors (`typed_to_bins` on raw answers, identity `IsotonicMap`) first on the PRE-DUP primary dev population using the existing PRE-SELECT A reference (each node's own train base rate) and node exclusions (ARMS-LEFTOUT A). Record the finite node-equal dev RPS skill in `choice: A4`, `dev_values: {A4: <score>}`. Record per-node scores and exclusions. Commit the PRE-SELECT file for the supplementary record. There is one candidate and no model, prompt or policy search.
 4. After PRE-SELECT, fit two pooled isotonic maps on eligible non-inert primary dev proposals with valid raw answers. Use `IsotonicMap` with clipped extrapolation.
 
-   **Calibration target `<author decision>`.** The review recommends `soft[0]` (unit weight) for `p_no_effect`, and `(soft[7:12].sum() + 0.5 * soft[6]) / (1 - soft[0])` with weight `1 - soft[0]` for `p_positive`. Skip the division for rows with `1 - soft[0] < 1e-12` and give them zero weight in the `p_positive` fit. This target conditions on some effect, as the question and `typed_to_bins` require, and keeps the half-central-bin convention.
+   **Calibration target.** <author decision: For each fitting row, `soft` is that row's 12-bin soft label from the receipted train/dev label block. Fit `p_no_effect` to `soft[0]` with unit weight. Fit `p_positive` to `(soft[7:12].sum() + 0.5 * soft[6]) / (1 - soft[0])` with weight `1 - soft[0]`. Rows with `1 - soft[0] < 1e-12` skip the division and take zero weight in the `p_positive` fit. This target conditions on some effect, as the question and `typed_to_bins` require, and keeps the half-central-bin convention.>
 
    Bind the approved targets, fitting library versions, input ID sets, weights and formula in the reviewed manifest. Insufficient support for either map is a STOP. Apply the frozen maps and bin mapping, preserving the declared inert and A1 rows. Publish aggregate coverage and calibration provenance while keeping predictions and raw answers on the protected host.
 
@@ -37,8 +37,8 @@
 
 The proposed runtime is one eligible RTX 6000 Ada lease with about 3–6 held device-hours on the prior A4 analysis basis. Confirm timing, isolation, free memory and reply length in an authorized synthetic or train/dev-only preflight. Admission follows the live queue under R1-STEP-ORDER.
 
-- **Reporting threshold `<author decision>`.** The review recommends 8 held device-hours.
-- **Card policy `<author decision>`.** The review recommends the D.3b admission policy as the model for A4. Prefer an empty RTX 6000 Ada. A shared card is eligible only with free memory at or above the preflight-measured requirement plus the reviewed margin. Bind the resulting floor in the signed note.
+- **Reporting threshold.** <author decision: 8 held device-hours.>
+- **Card policy.** <author decision: Prefer an empty RTX 6000 Ada. A shared RTX 6000 Ada is eligible under R1-CARD-SHARE and R1-D3B-SHARED-ADMISSION if, at admission, it has free memory of at least the larger of 34 GiB (the D.3b shared admission floor for the same model, server and flags) and the preflight-measured peak plus 4 GiB. Bind that floor in the signed note. Never touch another user's process. The replay runs on the same build and GPU class.>
 
 Before sealing, restart the server in a fresh process and re-query every non-inert PRE-DUP primary dev proposal. Raw replies must be identical, and the final dev vectors must agree within a maximum absolute bin-probability difference of 0.0001 (the A5 signed tolerance). Otherwise the attempt is a STOP. Use the same build and GPU class (RTX 6000 Ada, sm_89) for both passes. Record replay calls in the run accounting.
 
@@ -60,7 +60,7 @@ inputs_manifest_sha256: <reviewed manifest digest>
 a4_amendment_sha256: <signed amendment digest>
 primary_arms_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
 n_predictions: 6658
-reporting_threshold_held_device_hours: <author decision> (proposed 8)
+reporting_threshold_held_device_hours: <author decision: 8>
 signed_by: <author signature and date>
 ```
 
