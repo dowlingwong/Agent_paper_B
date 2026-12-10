@@ -552,7 +552,7 @@ def test_p2_bootstrap_uses_the_same_node_draw_for_both_modes(monkeypatch):
 
 def test_p2_bootstrap_evaluates_later_nodes_after_an_undefined_node():
     pairs = [pair for pair in _synthetic_p2_pairs() if pair["node"] == "node-a"]
-    roots = {"node-b": ["b0", "b1", "b2"], "node-a": ["a0", "a1", "a2"]}
+    roots = {"node-b": ["b0", "b1", "b2"], "node-a": ["root-0", "root-1", "root-2"]}
     result, node_intervals, mode_intervals = TD._bootstrap_p2_nodes(
         pairs, roots, ["node-b", "node-a"], seed=TD.P2_BOOTSTRAP_SEED, replicates=40
     )
@@ -592,7 +592,8 @@ def test_p2_primary_averages_modes_within_node_and_excludes_incomplete_nodes(mon
 def test_no_run_handoff_block_is_fully_commented():
     root = Path(__file__).resolve().parents[2]
     text = (root / "docs/r1/reports/theory_diagnostics_20261210/PREFLIGHT.md").read_text()
-    block = text.split("```text\n", 1)[1].split("\n```", 1)[0]
+    handoff = text.split("Paste-ready Compute handoff", 1)[1]
+    block = handoff.split("```text\n", 1)[1].split("\n```", 1)[0]
     command_lines = [line for line in block.splitlines() if line.strip()]
     assert command_lines
     assert all(line.startswith("#") for line in command_lines)
