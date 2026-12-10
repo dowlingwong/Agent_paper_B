@@ -1,0 +1,45 @@
+# capture 191 — HPO-REF monitor, 2026-12-10T18:35:08Z
+
+## local refs
+origin/main 136976010589d2005829c740a9dbfc9149bbd21e
+origin/coord/coordinator 0bb2dd05d3cfe6e624835ddca33cb86197b43be4
+origin/coord/compute 30a7eacdd582cadd714df231a422da6b486d27ad
+report parent 30a7eacdd582cadd714df231a422da6b486d27ad
+
+## bound input hashes (origin/main)
+85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0  docs/r1/reports/d3a_g7_20261201/r1_d3_outcome_v2.json
+81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5  docs/r1/reports/d3b_final_20261210/r1_d3_outcome_v2.json
+3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4  docs/r1/reports/d3b_final_20261210/signed_d3b_note.md
+e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb  r1/c3/d3_analysis.py
+b6babb5df75de6c64306be9f77d2a3461a3ac173e4292bf123ee39e81f7116bb  r1/c3/d3/hpo_stage.py
+259605367d9b9569e3d7fdc72574b0e37ea9f63f451c46cbacdcb86aeeb293af  docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md
+d1ca8933f4370f30bd912a62a8f75ae22f1167f877108c21912bf6e4ebcccb5d  docs/r1/authorizations/hpo_ref_20261210b.md
+
+## remote
+CAPTURE_UTC 2026-12-10T18:35:10Z
+HOST deepthought USER dwong
+SESSION hpo-ref-prod-20261210b: 1 windows (created Thu Dec 10 14:24:08 2026) [80x24]
+PROC_LAUNCHER 1 PROC_AUDIT 1
+G7_COUNT 204
+ROW_COUNT 204
+CAMPAIGN_DIRS 252
+AUDIT_DIRS 205
+NODE digits_mlp RS_g7=18 SMAC3_g7=18
+NODE openml_breast_w RS_g7=18 SMAC3_g7=18
+NODE openml_climate RS_g7=18 SMAC3_g7=18
+NODE openml_credit_approval RS_g7=18 SMAC3_g7=18
+NODE openml_ionosphere RS_g7=18 SMAC3_g7=18
+NODE openml_sonar RS_g7=18 SMAC3_g7=6
+NODE tabular_mlp RS_g7=0 SMAC3_g7=0
+ARM_TOTALS RS_g7=108 SMAC3_g7=96
+ABSENT /work/dwong/hpo_ref_stage_20261210/prod-20261210b.rc
+ABSENT /work/dwong/hpo_ref_stage_20261210/stage-20261210g/stage.json
+ABSENT /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/outcome_table.json
+LOCK {"acquired_utc": "2026-12-10T13:24:13+00:00", "cpu_block": "0-23", "host": "deepthought", "pid": 449136}
+STARTED HPO_REF_PROD_START 2026-12-10T13:24:08Z
+LOG_SCAN traceback=0 error=0 stop=0
+ATTEMPT1_G7 0 ATTEMPT1_STOP yes
+LOAD 3.13 4.53 4.93 MEMAVAIL_GB 465.3
+COTENANCY_LAST {"campaign_id": "HPO-REF__SMAC3__openml_sonar__s6207__r0", "captured_utc": "2026-12-10T18:34:41+00:00", "cpu_block": "0-23", "foreign_processes": 947, "foreign_rss_mib": 25376.9, "host": "deepthought", "our_workers": 8, "phase": "audit_start"}
+CONDOR_Q       1 dwong       1 friemer 
+CONDOR_TOTALS  X86_64/LINUX 233 1 207 22 0 0 3 0 0
