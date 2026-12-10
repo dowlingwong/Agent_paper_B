@@ -589,14 +589,18 @@ def test_p2_primary_averages_modes_within_node_and_excludes_incomplete_nodes(mon
     assert result["cells_label"].startswith("descriptive per-mode cells")
 
 
-def test_no_run_handoff_block_is_fully_commented():
+def test_authorized_handoff_block_is_active():
     root = Path(__file__).resolve().parents[2]
     text = (root / "docs/r1/reports/theory_diagnostics_20261210/PREFLIGHT.md").read_text()
     handoff = text.split("Paste-ready Compute handoff", 1)[1]
+    assert "Status: AUTHORIZED FOR COMPUTE; NO LOCAL RUN." in handoff
+    assert "3bc3eba98df33ef61a5c825b37a4fd01512a40f1" in handoff
     block = handoff.split("```text\n", 1)[1].split("\n```", 1)[0]
     command_lines = [line for line in block.splitlines() if line.strip()]
     assert command_lines
-    assert all(line.startswith("#") for line in command_lines)
+    assert all(not line.startswith("#") for line in command_lines)
+    assert any(line.startswith("PYTHONPATH=") for line in command_lines)
+    assert any("theory_diagnostics run" in line for line in command_lines)
 
 
 def test_all_unsupported_p2_renders_unavailable(monkeypatch):

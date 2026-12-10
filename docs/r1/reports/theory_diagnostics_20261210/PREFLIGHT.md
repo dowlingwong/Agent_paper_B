@@ -92,54 +92,59 @@ scikit-learn 1.3.0. The execution host must record its own versions; the fixed l
    output reports the affected campaigns/rows and excludes unresolved spell/boundary claims; it never invents missing
    attempts or treats table adjacency as ledger adjacency.
 3. The real P1/P2 run must execute where the receipted release roots and sweep-2 index/table/ledgers are mounted. The
-   exact command and `for: compute` handoff are added with the implementation delivery. Local validates the code and
-   evidence boundary with synthetic fixtures first.
+   coordinator authorized this route at `origin/coord/coordinator` `3bc3eba98df33ef61a5c825b37a4fd01512a40f1`;
+   the exact `for: compute` handoff is active below. Local validates the code and evidence boundary with synthetic
+   fixtures first and submits no host job.
 4. `sigma_node` must match exactly between each label row and proposal row. Labels are opened only through
    `r1.c3.release.traindev_labels`; test/evaluation files and `r1/c3/ni_masking.py` remain outside this unit.
 
-## Proposal-table byte-scope disclosure (review F4)
+## Proposal-table byte-scope disclosure (review F4; coordinator-authorized)
 
 The receipt pin is the SHA-256 of the complete mixed `proposals.jsonl`. Verifying that pin necessarily reads the full
 file bytes. The implementation skips non-train/dev lines by proposal id before JSON row parsing and does not retain
 those rows, but this is **not byte-strict train/dev-only table access**. No test label or evaluation value is read.
-The coordinator must decide whether this full-byte integrity read is within the authorized run scope; until then the
-real run remains held.
+At `origin/coord/coordinator` `3bc3eba98df33ef61a5c825b37a4fd01512a40f1` the coordinator authorized this full-byte
+integrity read: only P3 train/dev rows may be parsed and retained, and labels still come only through the receipted
+`traindev_labels` reader. The same decision confirms the A4 firewall; these outputs stay on the diagnostics branch and
+in its evidence store and do not inform A4 design or selection before the supplementary record or signed omission.
 
-## Paste-ready Compute handoff (review F5)
+## Paste-ready Compute handoff (activated by coordinator; review F5 closed)
 
-**Status: NO RUN.** The sweep-1 incident is classified, but the real run remains held until the coordinator decides the
-F4 mixed-table byte-read scope and confirms the A4 firewall/signed omission. Use a fresh output directory for each
-invocation. Do not copy or symlink the release roots; pass the documented per-source roots directly.
-
-The commands below are deliberately **commented out as a whole**. Pasting this block unchanged executes nothing. The
-preflight is held too: it reads and hashes the full mixed proposal tables, which is the unresolved F4 scope decision.
-Only after the coordinator's written decision and A4-firewall confirmation may an operator uncomment the block.
+**Status: AUTHORIZED FOR COMPUTE; NO LOCAL RUN.** Authorization:
+`origin/coord/coordinator` `3bc3eba98df33ef61a5c825b37a4fd01512a40f1`. Before submission, Compute must reconcile its
+journal and check the recorded active job IDs; if an equivalent P1/P2 diagnostics job is already running, do not submit
+a duplicate. Use a
+clean detached code checkout at the accepted handoff tip named in the delivery report, the existing data/evidence root,
+and a fresh output directory for each invocation. Do not copy or symlink the release roots; pass the documented
+per-source roots directly. Local has no SSH and submits no host job.
 
 ```text
-# CODE_ROOT="/work/dwong/theory_diagnostics_20261210/paper"  # clean accepted code worktree
-# PAPER_ROOT="/work/dwong/s2_audit_20261122/paper"           # existing data/evidence root
-# SWEEP1_TABLE="/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table"
-# SWEEP2_TABLE="/work/dwong/s2_audit_20261122/table"
-# SWEEP1_RELEASE="/work/dwong/s2_release_20261123/release_sweep1_traindev"
-# SWEEP2_RELEASE="/work/dwong/s2_release_20261122/release_sweep2_traindev_v2"
-# SWEEP1_INDEX="$PAPER_ROOT/results/r1/pilot/C3_sweep_index_20261028T033315Z.json"
-# SWEEP2_INDEX="$PAPER_ROOT/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json"
-# PREFLIGHT_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-preflight.XXXXXX")"
-# RUN_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-run.XXXXXX")"
-# cd "$CODE_ROOT" || exit 1
-# PYTHONPATH="$CODE_ROOT" TMPDIR="$PREFLIGHT_OUT" PYTHONDONTWRITEBYTECODE=1 \
-#   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.theory_diagnostics preflight \
-#   --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
-#   --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
-#   --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
-#   --output-dir "$PREFLIGHT_OUT"
-# PYTHONPATH="$CODE_ROOT" TMPDIR="$RUN_OUT" PYTHONDONTWRITEBYTECODE=1 \
-#   /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.theory_diagnostics run \
-#   --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
-#   --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
-#   --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
-#   --sweep1-release-root "$SWEEP1_RELEASE" --sweep2-release-root "$SWEEP2_RELEASE" \
-#   --output-dir "$RUN_OUT"
+CODE_ROOT="/work/dwong/theory_diagnostics_20261210/paper"  # clean accepted code worktree
+PAPER_ROOT="/work/dwong/s2_audit_20261122/paper"           # existing data/evidence root
+SWEEP1_TABLE="/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table"
+SWEEP2_TABLE="/work/dwong/s2_audit_20261122/table"
+SWEEP1_RELEASE="/work/dwong/s2_release_20261123/release_sweep1_traindev"
+SWEEP2_RELEASE="/work/dwong/s2_release_20261122/release_sweep2_traindev_v2"
+SWEEP1_INDEX="$PAPER_ROOT/results/r1/pilot/C3_sweep_index_20261028T033315Z.json"
+SWEEP2_INDEX="$PAPER_ROOT/results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json"
+PREFLIGHT_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-preflight.XXXXXX")"
+RUN_OUT="$(mktemp -d "${TMPDIR:-/tmp}/paperb-theory-run.XXXXXX")"
+cd "$CODE_ROOT" || exit 1
+test -z "$(git status --porcelain)" || { echo "REFUSE: code checkout is dirty" >&2; exit 1; }
+git rev-parse HEAD
+PYTHONPATH="$CODE_ROOT" TMPDIR="$PREFLIGHT_OUT" PYTHONDONTWRITEBYTECODE=1 \
+  /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.theory_diagnostics preflight \
+  --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
+  --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
+  --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
+  --output-dir "$PREFLIGHT_OUT"
+PYTHONPATH="$CODE_ROOT" TMPDIR="$RUN_OUT" PYTHONDONTWRITEBYTECODE=1 \
+  /ceph/dwong/r1_prepare_20261025/venv/bin/python3 -m r1.c3.theory_diagnostics run \
+  --paper-root "$PAPER_ROOT" --sweep sweep1 sweep2 \
+  --sweep1-index "$SWEEP1_INDEX" --sweep2-index "$SWEEP2_INDEX" \
+  --sweep1-table "$SWEEP1_TABLE" --sweep2-table "$SWEEP2_TABLE" \
+  --sweep1-release-root "$SWEEP1_RELEASE" --sweep2-release-root "$SWEEP2_RELEASE" \
+  --output-dir "$RUN_OUT"
 ```
 
 The preflight is label-free. The run verifies both receipts and all pins before calling
