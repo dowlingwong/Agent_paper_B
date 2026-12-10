@@ -1066,3 +1066,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **07:00:** HPO remedy B prepared (compute 193; 403bbe03; completion note draft 786ceb0b; 0 new suite failures) → coordinator review routed. Local A4: n1 measure step added (ff4bdf7e), report pending. step-5 1,100.91 CNY.
 
 **08:00:** HPO remedy-B completion published (R1-HPO-REF-STAGE-COMPLETION; signed note hpo_ref_20261210c.md 9a5773d1; paper 403bbe03; review 0bfc264f) — suite SAME-FAILURE-IDS, D8 OK; Compute cleared to run the 36-audit completion once.
+
+**08:15:** A4 runner: n1 measure step added (0c945b3a; worker review accepted) → short coordinator recheck routed; full suite at c33271d9 0 new. Diagnostics: coordinator decided F4 (hash-only full-table byte read authorized; train/dev rows only parsed) and confirmed the A4 firewall is not a run blocker → Local/Compute may run P1/P2. D.3c: Local blocked on an author row for scoping-memo Q1–Q8 → AUTHOR.md.

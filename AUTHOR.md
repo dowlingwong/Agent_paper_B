@@ -269,3 +269,15 @@ Options: **B (recommended)** — reviewed audit-completion of exactly the 36 una
 seed, so completing them changes no selection; treated like a §3.1 infrastructure loss. A — a third full re-run (≈10 CPU-h; same probe risk
 unless fixed). C — report HPO-REF on six nodes with tabular_mlp disclosed as missing.
 **Proposed reply (NOT yet given by the author):** "HPO-REF 按方案 B：基础设施故障，审过后补完 tabular_mlp 的 36 个审计（保留已完成的 campaign 和 216 个审计并做哈希核对），重发 note 经独立审阅后由协调者发布并推 main"
+
+## 10 Dec — D.3c scoping choices Q1–Q8 (Level 2, author) — needed before Local builds the D.3c units (optional for submission)
+From docs/r1/proposals/D3C_SCOPING_MEMO_20261127.md §5 (recommendations are the memo's):
+Q1 controller hook: (a) engine files of a new harness commit (rec.) | (b) wire into run_real_campaign.
+Q2 A0 on T1: (b) engine switch so A0 executes duplicates as on T0 (rec.) | (a) native loop disclosed | (c) (b) + A0R fifth arm (+25 % campaigns).
+Q3 instances per node: 12 (rec.) | 6 | 18.
+Q4 W: (a) 20 worker runs + 80-call cap as D.3 (rec.) | (b) 20 manager calls as G.5.
+Q5 memory mode: (a) history, as G.5 and the A3/A5 T1 inputs, disclosed (rec.) | (b) new append_only_summary rendering.
+Q6 A5 sidecar: (a) TASL-2 card beside the worker if the smoke shows it fits, else (d) another fixed card (rec.) | (b) TASL-7 | (c) CPU.
+Q7 secondary outcomes: (a) R1-D3-OUTCOMES2 (b)+(d) only (rec.) | (b) plus Y(w) (+26 GPU-h).
+Q8 reporting threshold: 150 GPU-h, replaced by the smoke projection if higher, reported before signature (rec.).
+**Proposed reply (NOT yet given by the author):** "D.3c Q1–Q8 按备忘录建议：Q1(a) Q2(b) Q3=12 Q4(a) Q5(a) Q6(a，不够则 d) Q7(a) Q8=150 GPU 小时（smoke 投影更高则用投影，签字前报告）"

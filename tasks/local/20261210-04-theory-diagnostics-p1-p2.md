@@ -30,3 +30,13 @@ exposure into any frozen arm, gate, A4 or C1 artefact (the inputs are committed,
 listed in the diagnostics report's disclosures. **The train/dev-only implementation may proceed to review and a Compute handoff**, opening
 only the 144 receipted train/dev roots; add a guard that refuses any root outside the P3 train/dev list before any file is opened, with a
 test. Order unchanged: P0 cards (A4, C1 chain-check checkout) come first.
+
+## Coordinator decisions (10 Dec 23:15) — F4 and the A4 firewall; diagnostics may run
+- **F4 (mixed-table byte read) — authorized:** reading the full bytes of the receipted proposal tables (b713c423…, 379b17ca…) only to verify
+  their SHA pins is allowed; only P3 train/dev rows are parsed and retained; no label/evaluation value of a test instance is read (labels
+  only through the receipted `traindev_labels` reader). Keep the disclosure in the methods.
+- **A4 firewall — confirmed, not a blocker for running:** the A4 design is fixed by the signed amendment (R1-A4-SUPPLEMENTARY-FREEZE) and
+  R1-A4-DECISIONS; the diagnostics outputs stay on their branch/evidence store, are not read by anyone working on A4, and are not cited in
+  any A4 material until the A4 supplementary record or signed omission is published.
+Uncomment the Compute handoff block (label-free preflight first, then the real run) on the accepted tip b570fc3c; card Compute to run it
+from a detached checkout; report coverage, intervals and cluster counts; no test data.
