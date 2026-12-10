@@ -1162,27 +1162,17 @@ def _t0_test_release_state(root: Path | None = None) -> str:
     except Exception as exc:
         raise C1Refusal(f"T0 test-release authority cannot be validated: {exc}") from exc
     row_id = release.ROWS[("T0", "test")]
-    # Presence detection uses the same first-cell normalisation as release.author_rows (strip Markdown emphasis and
-    # backticks), but scans even malformed table lines so an invalid row can never be mistaken for an absent row.
-    row_lines = []
-    for raw in plan.splitlines():
-        stripped = raw.strip()
-        if not stripped:
-            continue
-        body = stripped[1:] if stripped.startswith("|") else stripped
-        first_cell = body.split("|", 1)[0]
-        if first_cell.strip().strip("*` ") == row_id:
-            row_lines.append(raw)
-    if not row_lines:
-        return "absent"
-    if len(row_lines) != 1:
-        _refuse(f"{row_id}: present-but-invalid non-unique test-release row")
+    # Presence and row-ID normalisation come from the canonical parser itself: it handles Markdown emphasis,
+    # backticks and HTML comments exactly as release validation does. Only a nonempty candidate list can be a
+    # present row; it must then resolve to exactly one fully valid release row.
     try:
-        rows = [decision for key, decision in release.author_rows(plan) if key == row_id]
+        candidates = [decision for key, decision in release.author_rows(plan) if key == row_id]
     except Exception as exc:
         raise C1Refusal(f"{row_id}: present-but-malformed test-release row") from exc
-    if len(rows) != 1:
-        _refuse(f"{row_id}: present-but-malformed test-release row")
+    if not candidates:
+        return "absent"
+    if len(candidates) != 1:
+        _refuse(f"{row_id}: present-but-invalid non-unique test-release row")
     try:
         row = release.release_row("T0", "test", root=root)
     except Exception as exc:
