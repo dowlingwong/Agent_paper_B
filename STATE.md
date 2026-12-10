@@ -1042,3 +1042,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **00:45:** AUTHOR asked about agent_paper_B-workers ('能不能删掉？未来能不能不要写这么多无用的僵尸文件'). Inventory: 393 worktrees (3 live, 381 clean+pushed, 9 keep: 7 dirty, 2 unpushed); 290 old (>24 h, not today's) safe ones = 70.2 GiB; Mac disk 100 % (7.4 GiB free). Asked the author to confirm removal of the 290. Standing hygiene rule tasks/HYGIENE_WORKTREES.md for all workers.
 
 **01:10:** HPO-REF audit 73/252 (compute 185). Local idle after its round → restarted onto the A4 B1–B5 fixes + split. Disk free 7.3 GiB; awaiting the author on the worktree cleanup and the C1 CONFIRM row.
+
+**01:40:** Worktree cleanup done (author: '清单删除可删的 worktree'): 281 removed with git worktree remove (each re-verified clean + pushed), 9 refused (untracked files; kept), 0 skipped; prune run. Free disk 7.3 → 77 GiB. 113 worker worktrees remain (3 live, 91 recent, 9 dirty/unpushed, 9 refused, + nested). Next: inventory local/ (205 GB) and _to_delete (90 GB) for the author.
