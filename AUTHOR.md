@@ -232,3 +232,10 @@ Review `review-20261210-a4-drafts-claude` @ 883aebbd: drafts structurally right 
 **Proposed reply (NOT yet given by the author):** "A4 五项按建议：p_positive 用条件目标（除以 1−soft[0]、权重 1−soft[0]），p_no_effect=soft[0]；报告线 8 卡时；fallback 超过 1% 即 STOP、仅基础设施 STOP 后允许第二次尝试；用卡优先空 RTX 6000 Ada，共用时空闲显存不低于 max(34 GiB, 预检峰值+4 GiB)；确认首个测试/评估发布指首个 R1-S2-LABELS-TEST-RELEASE 或 R1-T1-LABELS-TEST-RELEASE 行，D.3 不算"
 
 Note (recheck 510f1a3a): the amendment itself needs only decision 5 (release definition) plus two wording edits (Writer); decisions 1–4 sit in the authorization.
+
+## 10 Dec — Sign the A4 staged-freeze amendment (Level 2, author)
+Recheck `review-20261210-a4-drafts-claude` @ 77b028db: ACCEPTED @ writer 28adcf51. Draft `docs/r1/proposals/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md`
+sha256 13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b (coordinator re-hashed). Publication: copy to
+docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md changing only the "Unsigned." header; PLAN row R1-A4-SUPPLEMENTARY-FREEZE.
+Does not authorize the A4 run, the code-pin supersession or any release.
+**Proposed reply (NOT yet given by the author):** "签 R1-A4-SUPPLEMENTARY-FREEZE：按审阅批准 A4 分阶段冻结修正案（草案 docs/r1/proposals/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md，sha256 13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b，writer 28adcf51），发布时只改签署头 + 推 main"
