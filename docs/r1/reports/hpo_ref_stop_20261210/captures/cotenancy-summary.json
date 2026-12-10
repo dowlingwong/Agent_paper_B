@@ -1,0 +1,22 @@
+{
+ "cpu_block": [
+  "0-23"
+ ],
+ "first_utc": "2026-12-10T09:15:39+00:00",
+ "foreign_processes_max": 970,
+ "foreign_processes_min": 923,
+ "foreign_rss_mib_max": 20793.1,
+ "foreign_rss_mib_min": 20278.3,
+ "hosts": [
+  "deepthought"
+ ],
+ "last_utc": "2026-12-10T09:41:10+00:00",
+ "our_workers": [
+  8
+ ],
+ "phase_counts": {
+  "campaign_end": 252,
+  "campaign_start": 252
+ },
+ "records": 504
+}
