@@ -346,14 +346,24 @@ approximation so the full grid is computationally feasible.
   reduced 999-resample bootstrap-t from §8. For each cell, form the paired experiment-level differences between
   normal and reduced-bootstrap estimates of one-sided size, coverage and power at +0.001. Use a two-sided 99.9%
   normal-approximation confidence interval for the mean paired difference with the Bonferroni critical value
-  `z_(1 - 0.001/(2*108))`; the entire interval must lie within `±0.03` for size/coverage and `±0.05` for power.
-  This family-wise rule replaces noisy raw point-difference thresholds.
+  `z_(1 - 0.001/(2*348))`, covering 108 cells × 3 metrics plus 24 prespecified full-validation comparisons in one
+  family; the entire interval must lie within `±0.03` for size/coverage and `±0.05` for power. This family-wise
+  rule replaces noisy raw point-difference thresholds.
 - **Full-bootstrap validation:** in four prespecified cells—center/E0/n=192, center/E1/n=96,
   tie=0.40/continuation=2/pairing=0/E1/n=96, and tie=0/continuation=0.5/pairing=0.75/E0/n=192—run 2,000
-  experiments with the exact 9,999-resample bootstrap-t. Compare it directly with the normal calibration using
-  the same 99.9% Bonferroni interval and `±0.03` size/coverage, `±0.05` power tolerances. Also compare full with
-  the reduced bootstrap under the same rule. Any interval outside tolerance rejects the approximation: revise
-  and revalidate it, or defer; do not silently authorize from the normal grid.
+  experiments with the exact 9,999-resample bootstrap-t. Use the same 2,000 experiment seeds and root rosters for
+  the normal, reduced and full estimators in each cell. Compare full directly with the normal calibration and
+  also with the reduced bootstrap under the same 348-interval family-wise rule and `±0.03` size/coverage, `±0.05`
+  power tolerances. Any interval outside tolerance rejects the approximation: revise and revalidate it, or defer;
+  do not silently authorize from the normal grid.
+
+For each paired experiment, encode rejection and coverage as binary indicators and form the paired difference
+`D = I_first - I_second ∈ {-1,0,1}`. Report the mean difference, its normal interval, and the two discordance
+counts. If fewer than 30 experiments are discordant or the paired-difference variance is zero, replace the normal
+interval with a 9,999-resample experiment-level bootstrap percentile interval for the mean difference; zero
+discordance gives the degenerate interval `[0,0]`. At zero effect, the coverage indicator is 1 exactly when the
+two-sided interval contains zero; an unavailable interval counts as non-coverage. The directional size indicator
+is 1 exactly for the prespecified one-sided rejection.
 
 **Coherent switch-uncertainty hierarchy.** There are `n_late = 15` late-half development roots. Let
 `k_discard_to_keep`, `k_keep_to_discard` and `k_agreement` be their frozen action-category counts, summing to
