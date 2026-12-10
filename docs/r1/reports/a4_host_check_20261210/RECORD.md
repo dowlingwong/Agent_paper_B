@@ -12,8 +12,7 @@ review — split text fixes to Writer, code to Local; author decisions", 10 Dec 
 
 **Host.** Ada `ucrtasl`, account `zli538` (uid 1008), read-only checks
 `2026-12-10T08:43:38Z`–`2026-12-10T08:47Z`. No GPU or CPU lease was taken, no job was submitted, and
-no other user's process or file was touched. Cards 0 and 7 were idle; cards 1–6 were held by other
-users' jobs. The host check needs no card and uses no GPU.
+no other user's process or file was touched. The host check needs no card and uses no GPU.
 
 ## Result
 
