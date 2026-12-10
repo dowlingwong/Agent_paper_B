@@ -548,25 +548,31 @@ def _load_admission(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], pre
         raise ProtocolStop(str(exc)) from exc
 
 
-class _RSSSampler:
-    """Sample one server PID's RSS until the caller closes the measurement."""
+class _GPUMemorySampler:
+    """Sample one server PID's used memory on the leased GPU until closed."""
 
-    def __init__(self, run, pid: int):
-        self.run, self.pid = run, pid
-        self.peak_kib = 0
+    def __init__(self, run, pid: int, uuid: str):
+        self.run, self.pid, self.uuid = run, pid, uuid
+        self.peak_mib = 0.0
         self.error = None
         self.stop_event = threading.Event()
         self.thread = threading.Thread(target=self._sample, daemon=True)
 
     def _sample_once(self) -> None:
-        text = _run_checked(self.run, ["ps", "-o", "rss=", "-p", str(self.pid)], "server RSS query")
-        try:
-            rss_kib = int(text.strip())
-        except ValueError as exc:
-            raise InfrastructureStop("server RSS query did not return one integer") from exc
-        if rss_kib <= 0:
-            raise InfrastructureStop("server RSS query returned no resident memory")
-        self.peak_kib = max(self.peak_kib, rss_kib)
+        text = _run_checked(self.run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+                                       "--format=csv,noheader,nounits"], "GPU compute-app query")
+        rows = _csv_rows(text, "GPU compute apps", allow_empty=True)
+        values = []
+        for row in rows:
+            if len(row) >= 4 and row[0] == self.uuid and row[1] == str(self.pid):
+                try:
+                    values.append(float(row[3]))
+                except ValueError as exc:
+                    raise InfrastructureStop("server GPU memory sample is not numeric") from exc
+        if any(not math.isfinite(value) or value < 0 for value in values):
+            raise InfrastructureStop("server GPU memory sample is invalid")
+        if values:
+            self.peak_mib = max(self.peak_mib, *values)
 
     def _sample(self) -> None:
         try:
@@ -587,7 +593,9 @@ class _RSSSampler:
         self.stop_event.set()
         self.thread.join()
         self.raise_if_failed()
-        return self.peak_kib / 1024.0
+        if self.peak_mib <= 0:
+            raise InfrastructureStop("no server GPU memory sample was observed")
+        return self.peak_mib
 
     def abort(self) -> None:
         self.stop_event.set()
@@ -613,6 +621,16 @@ def _measurement_identity(*, runtime: Mapping[str, Any], lease: Mapping[str, Any
     args = [line for line in args_text.replace("\0", "\n").splitlines() if line]
     if not args or Path(args[0]).name != "llama-server" or args[1:] != runtime["flags"]:
         raise ProtocolStop("measurement full server argv differs from the pinned runtime")
+    env_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"], "server environment")
+    env_lines = [line for line in env_text.replace("\0", "\n").splitlines() if line]
+    cuda_lines = [line for line in env_lines if line.startswith("CUDA_VISIBLE_DEVICES=")]
+    if cuda_lines != [f"CUDA_VISIBLE_DEVICES={uuid}"]:
+        raise ProtocolStop("measurement server CUDA_VISIBLE_DEVICES differs from the leased UUID")
+    gpu_rows = _csv_rows(_run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+                                            "--format=csv,noheader,nounits"], "GPU identity query"), "GPU identity")
+    leased = [row for row in gpu_rows if len(row) >= 2 and row[0] == uuid]
+    if len(leased) != 1 or "RTX 6000 Ada" not in leased[0][1]:
+        raise InfrastructureStop("measurement lease does not name one RTX 6000 Ada")
     props = transport.get_json("/props")
     models = transport.get_json("/v1/models")
     if not isinstance(props, Mapping) or not isinstance(models, Mapping):
@@ -636,7 +654,8 @@ def _measurement_identity(*, runtime: Mapping[str, Any], lease: Mapping[str, Any
         raise InfrastructureStop("/props n_ctx/total_slots differ from the pinned server route")
     apps = _csv_rows(_run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
                                         "--format=csv,noheader,nounits"], "GPU compute-app query"), "GPU compute apps")
-    if sum(len(row) >= 2 and row[0] == uuid and row[1] == str(server_pid) for row in apps) != 1:
+    pid_rows = [row for row in apps if len(row) >= 2 and row[1] == str(server_pid)]
+    if len(pid_rows) != 1 or pid_rows[0][0] != uuid:
         raise InfrastructureStop("measurement server PID is not isolated on the leased UUID")
     if _listener_pid(run, endpoint, server_pid) != server_pid:
         raise InfrastructureStop("measurement listener PID differs from the server PID")
@@ -648,13 +667,14 @@ def measure(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: s
             transport=None, command_runner: Callable[[Sequence[str]], Any] | None = None,
             environ: Mapping[str, str] | None = None,
             now: Callable[[], str] = _utc_now) -> dict:
-    """Measure peak server RSS over model load and fixed synthetic capped prompts."""
+    """Measure peak server GPU memory over model load and fixed synthetic capped prompts."""
     runtime = _validate_runtime(runtime)
+    uuid = _lease_uuid(lease)
     if not isinstance(server_pid, int) or isinstance(server_pid, bool) or server_pid <= 0:
         raise ProtocolStop("server PID must be a positive integer")
     run = command_runner or _default_command
     transport = transport or HttpTransport(endpoint)
-    sampler = _RSSSampler(run, server_pid)
+    sampler = _GPUMemorySampler(run, server_pid, uuid)
     sampler.start()
     try:
         while True:
@@ -682,9 +702,6 @@ def measure(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], endpoint: s
                            runtime={**runtime, "admission_min_free_mib": max(runtime["admission_min_free_mib"], floor)},
                            preflight_peak_mib=peak)
     return receipt
-
-
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
 def _is_nonnegative_int(value) -> bool:

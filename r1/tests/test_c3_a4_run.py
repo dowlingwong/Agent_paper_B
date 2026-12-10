@@ -286,19 +286,19 @@ class FakeTransport:
 
 
 class FakeCommands:
-    def __init__(self, world, pid=1234, wrong_card=False, free_mib=49140, co_tenants="", rss_kib=20000 * 1024):
+    def __init__(self, world, pid=1234, wrong_card=False, free_mib=49140, co_tenants="", gpu_memory_mib=1000):
         self.world, self.pid, self.wrong_card = world, pid, wrong_card
         self.free_mib, self.co_tenants = free_mib, co_tenants
-        self.rss_kib = rss_kib
+        self.gpu_memory_mib = gpu_memory_mib
 
     def __call__(self, args):
         if args[0] == "ps":
             return SimpleNamespace(returncode=0, stdout=f"{self.rss_kib}\n")
         if args[:2] == ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free"]:
             return SimpleNamespace(returncode=0, stdout=f"{UUID},NVIDIA RTX 6000 Ada,550.0,{self.free_mib}\n")
-        if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
+        if args[0] == "nvidia-smi" and args[1].startswith("--query-compute-apps="):
             card = "GPU-99999999-9999-9999-9999-999999999999" if self.wrong_card else UUID
-            rows = "" if self.pid is None else f"{card},{self.pid},llama-server,1000\n"
+            rows = "" if self.pid is None else f"{card},{self.pid},llama-server,{self.gpu_memory_mib}\n"
             return SimpleNamespace(returncode=0, stdout=rows + self.co_tenants)
         if args[0] == "sha256sum" and args[1] == self.world["runtime"]["template_path"]:
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["template_sha256"] + "  " + args[1] + "\n")
@@ -484,7 +484,7 @@ def test_measure_tracks_load_and_fixed_capped_prompts(world):
     transport = MeasurementTransport(world)
     receipt = A.measure(runtime=world["runtime"], lease={"gpu_uuid": UUID}, endpoint=ENDPOINT,
                         server_pid=1234, transport=transport,
-                        command_runner=FakeCommands(world, rss_kib=21000 * 1024),
+                        command_runner=FakeCommands(world, gpu_memory_mib=21000),
                         environ={"CUDA_VISIBLE_DEVICES": UUID}, now=lambda: NOW)
     assert receipt["schema"] == F.C.PREFLIGHT_MEASUREMENT_SCHEMA and receipt["pass"] is True
     assert receipt["gpu_uuid"] == UUID and receipt["peak_mib"] == 21000.0
@@ -501,6 +501,11 @@ def test_measure_tracks_load_and_fixed_capped_prompts(world):
         A.measure(runtime=world["runtime"], lease={"gpu_uuid": UUID}, endpoint=ENDPOINT,
                   server_pid=1234, transport=MeasurementTransport(world),
                   command_runner=FakeCommands(world, wrong_card=True),
+                  environ={"CUDA_VISIBLE_DEVICES": UUID}, now=lambda: NOW)
+    with pytest.raises(A.InfrastructureStop, match="not isolated"):
+        A.measure(runtime=world["runtime"], lease={"gpu_uuid": UUID}, endpoint=ENDPOINT,
+                  server_pid=1234, transport=MeasurementTransport(world),
+                  command_runner=FakeCommands(world, co_tenants="GPU-99999999-9999-9999-9999-999999999999,1234,llama-server,1\n"),
                   environ={"CUDA_VISIBLE_DEVICES": UUID}, now=lambda: NOW)
 
 
