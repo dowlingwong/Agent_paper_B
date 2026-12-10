@@ -120,6 +120,24 @@ No signed note, pre-declaration, label, sealed path or `main` file changes.
 - **m2 (cosmetic).** Three CRLF lines in `captures/remote-scene-20261210.txt`;
   the capture hash verifies.
 
+## Idle, running elsewhere, blocked
+
+Read at `2026-12-10T23:36Z`, after the A4 STOP and the final queue fetch
+(`origin/main` `969c9ba0`, queue `30d4a978`):
+
+| Item | State |
+|---|---|
+| HPO-REF completion attempt 2 | **blocked on the coordinator** — signed `hpo_ref_20261210d.md` not yet on main; no session, no lease, no run |
+| A4 Ada preflight | **blocked on a reviewed runner fix** — report 197; build jobs `a4-preflight-build-20261211a`/`b` ended rc 2, no artifact, no GPU |
+| D.3c | **blocked** — author scope answered (main `969c9ba0`), but the compute smoke still needs its six prerequisites and the Local-side scoping memo; no compute card change |
+| `compute/20261211-01` theory diagnostics | **waits** — the card puts it after HPO completion attempt 2 and the A4 Ada steps |
+| C1 full analysis | **waits** — T0 test/evaluation release |
+| Gemma attempt 3 | **deferred** — behind HPO-REF and D.3c |
+| Other hosts | deepthought: no tmux session, 0 `dwong` batch jobs, TITAN X idle; TASL-2/TASL-7: no Paper B tmux session, only foreign GPU memory; Ada: only foreign sessions/processes, no Paper B server |
+
+The only live HPC job visible is another user's HTCondor job (1 running,
+0 `dwong`); it is not ours and was not touched. No Compute job is running.
+
 ## What happens next
 
 1. **Coordinator:** verify this report and the review; publish the signed
