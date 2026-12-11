@@ -1,0 +1,262 @@
+A4 values-free checks — capture (2026-12-11)
+produced by: compute/20261210-01 support (task branch compute-20261211-round206)
+host: ada_server (ucrtasl), account zli538
+source directory: /data1/zli538/a4_valuesfree_20261211b
+
+===== run.meta =====
+host=ucrtasl
+user=zli538
+utc_start=2026-12-11T04:25:38Z
+python=Python 3.10.12
+script_sha256=4a6c009ed043cb0cec1c24214989bde5456edd96ba49c745f8a8bf9b6d778cc9
+rc=0
+utc_end=2026-12-11T04:25:40Z
+summary_sha256=dbd5f2d43c70c71896b20348c4e74be2609cf778b788a9e77813c8d1ce413a5b
+
+===== run.err (empty = no stderr) =====
+0
+
+===== exit.txt =====
+0
+
+===== summary.json (counts/hashes only; no feature value or label) =====
+{
+ "checks": {
+  "a4_build_inputs_blocker": "A4 _validate_table_rows rejects FORBIDDEN_TABLE_FIELDS; 'metric' is in that set and appears in 5012/5012 Sweep 2 rows and 4999/4999 Sweep 1 rows. build-inputs stops at the first Sweep 2 row after the NaN/strict-JSON fix unless the reader drops/ignores 'metric' or a reviewed validator change admits it.",
+  "a4_build_inputs_ready": false,
+  "g5_t1_expected_8": [
+   "mlab_cifar10",
+   "mlab_imdb",
+   "mlab_ogbn_arxiv",
+   "mlgym_breakout_minatar",
+   "mlgym_cifar10",
+   "mlgym_fmnist",
+   "mlgym_houseprice",
+   "mlgym_titanic"
+  ],
+  "g5_t1_extra_vs_expected8": [],
+  "g5_t1_missing_vs_expected8": [],
+  "g5_t1_nodes": [
+   "mlab_cifar10",
+   "mlab_imdb",
+   "mlab_ogbn_arxiv",
+   "mlgym_breakout_minatar",
+   "mlgym_cifar10",
+   "mlgym_fmnist",
+   "mlgym_houseprice",
+   "mlgym_titanic"
+  ],
+  "requested_checks_ok": true,
+  "sweep1_node_count": 8,
+  "sweep1_nodes": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "openml_wdbc",
+   "tabular_mlp"
+  ],
+  "sweep1_rows": 4999,
+  "sweep2_t0_extra": [],
+  "sweep2_t0_missing": [],
+  "sweep2_t0_nodes": [
+   "digits_mlp",
+   "openml_breast_w",
+   "openml_climate",
+   "openml_credit_approval",
+   "openml_ionosphere",
+   "openml_sonar",
+   "openml_wdbc",
+   "tabular_mlp"
+  ],
+  "sweep2_wdbc_rows": 616
+ },
+ "roster": {
+  "count_ok": true,
+  "digest": "9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010",
+  "digest_expected_A5": "9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010",
+  "digest_ok": true,
+  "g5_rows": 1646,
+  "intersection_ids": 0,
+  "n_predictions_expected": 6658,
+  "sweep2_rows": 5012,
+  "union_unique_ids": 6658
+ },
+ "schema": "a4_valuesfree_checks/v2",
+ "tables": {
+  "g5": {
+   "a4_forbidden_field_rows": {},
+   "a4_forbidden_fields_present": [],
+   "duplicate_ids_within": 0,
+   "node_count": 8,
+   "node_counts": {
+    "mlab_cifar10": 202,
+    "mlab_imdb": 202,
+    "mlab_ogbn_arxiv": 137,
+    "mlgym_breakout_minatar": 237,
+    "mlgym_cifar10": 204,
+    "mlgym_fmnist": 240,
+    "mlgym_houseprice": 235,
+    "mlgym_titanic": 189
+   },
+   "nonfinite_accounting_ok": true,
+   "nonfinite_feature_names": [],
+   "nonfinite_in_strings": {
+    "-Infinity": 61
+   },
+   "nonfinite_numeric_by_feature": {},
+   "nonfinite_numeric_non_feature": {},
+   "nonfinite_parsed_numeric": {},
+   "nonfinite_raw_token_counts": {
+    "-Infinity": 61,
+    "Infinity": 0,
+    "NaN": 0
+   },
+   "nonfinite_string_by_field": {
+    "delta_hat": {
+     "-Infinity": 61
+    }
+   },
+   "path": "/data1/zli538/paperb_p4_phase2_20261206/inputs/tables/g5/proposals.jsonl",
+   "rows": 1646,
+   "sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+   "sha256_expected": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+   "sha256_ok": true,
+   "unique_ids": 1646
+  },
+  "sweep1": {
+   "a4_forbidden_field_rows": {
+    "metric": 4999
+   },
+   "a4_forbidden_fields_present": [
+    "metric"
+   ],
+   "duplicate_ids_within": 0,
+   "node_count": 8,
+   "node_counts": {
+    "digits_mlp": 684,
+    "openml_breast_w": 642,
+    "openml_climate": 535,
+    "openml_credit_approval": 636,
+    "openml_ionosphere": 514,
+    "openml_sonar": 651,
+    "openml_wdbc": 653,
+    "tabular_mlp": 684
+   },
+   "nonfinite_accounting_ok": true,
+   "nonfinite_feature_names": [
+    "direction",
+    "last_key_delta_z",
+    "last_key_kept",
+    "log_ratio",
+    "new_num",
+    "old_num"
+   ],
+   "nonfinite_in_strings": {},
+   "nonfinite_numeric_by_feature": {
+    "direction": {
+     "NaN": 15
+    },
+    "last_key_delta_z": {
+     "NaN": 491
+    },
+    "last_key_kept": {
+     "NaN": 229
+    },
+    "log_ratio": {
+     "NaN": 15
+    },
+    "new_num": {
+     "NaN": 15
+    },
+    "old_num": {
+     "NaN": 15
+    }
+   },
+   "nonfinite_numeric_non_feature": {},
+   "nonfinite_parsed_numeric": {
+    "NaN": 780
+   },
+   "nonfinite_raw_token_counts": {
+    "-Infinity": 0,
+    "Infinity": 0,
+    "NaN": 780
+   },
+   "nonfinite_string_by_field": {},
+   "path": "/data1/zli538/paperb_p4_phase2_20261206/inputs/tables/sweep1/proposals.jsonl",
+   "rows": 4999,
+   "sha256": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+   "sha256_expected": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+   "sha256_ok": true,
+   "unique_ids": 4999
+  },
+  "sweep2": {
+   "a4_forbidden_field_rows": {
+    "metric": 5012
+   },
+   "a4_forbidden_fields_present": [
+    "metric"
+   ],
+   "duplicate_ids_within": 0,
+   "node_count": 8,
+   "node_counts": {
+    "digits_mlp": 684,
+    "openml_breast_w": 596,
+    "openml_climate": 600,
+    "openml_credit_approval": 585,
+    "openml_ionosphere": 610,
+    "openml_sonar": 637,
+    "openml_wdbc": 616,
+    "tabular_mlp": 684
+   },
+   "nonfinite_accounting_ok": true,
+   "nonfinite_feature_names": [
+    "direction",
+    "last_key_delta_z",
+    "last_key_kept",
+    "log_ratio",
+    "new_num",
+    "old_num"
+   ],
+   "nonfinite_in_strings": {},
+   "nonfinite_numeric_by_feature": {
+    "direction": {
+     "NaN": 240
+    },
+    "last_key_delta_z": {
+     "NaN": 766
+    },
+    "last_key_kept": {
+     "NaN": 478
+    },
+    "log_ratio": {
+     "NaN": 240
+    },
+    "new_num": {
+     "NaN": 240
+    },
+    "old_num": {
+     "NaN": 240
+    }
+   },
+   "nonfinite_numeric_non_feature": {},
+   "nonfinite_parsed_numeric": {
+    "NaN": 2204
+   },
+   "nonfinite_raw_token_counts": {
+    "-Infinity": 0,
+    "Infinity": 0,
+    "NaN": 2204
+   },
+   "nonfinite_string_by_field": {},
+   "path": "/data1/zli538/paperb_p4_phase2_20261206/inputs/tables/sweep2/proposals.jsonl",
+   "rows": 5012,
+   "sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+   "sha256_expected": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+   "sha256_ok": true,
+   "unique_ids": 5012
+  }
+ }
+}
