@@ -22,8 +22,9 @@ def _compute(arm="A5", *, separate=False):
             "controller_seconds": 0.0 if arm == "A0" else 0.5, "wall_seconds": 20.0}
 
 
-def _verify(step, instance_seed):
-    seeds = [N.verify_seed(instance_seed, step, 0), N.verify_seed(instance_seed, step, 1)]
+def _verify(step, instance_seed, declared_seeds=None):
+    seeds = list(declared_seeds) if declared_seeds is not None else [
+        N.verify_seed(instance_seed, step, 0), N.verify_seed(instance_seed, step, 1)]
     planned, runs, pairs = [], [], []
     for pair_index, seed in enumerate(seeds, start=1):
         records = {}
@@ -44,7 +45,8 @@ def _verify(step, instance_seed):
 
 def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9, skips=69,
               verifies=1, invalid=1, keeps=3, unfundable=False, gpu="NVIDIA RTX 4090",
-              metric_direction="maximize", controller_calls=1, failed=0):
+              metric_direction="maximize", controller_calls=1, failed=0,
+              verify_seed_policy="per_call", verify_seeds=None):
     if policy == "separate_shared_setup":
         baseline = 0
     if arm == "A0":
@@ -67,7 +69,7 @@ def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9,
             entry["runs"] = [{"executed": True}]
             entry["final_outcome"] = {"kind": "ok", "code_state_sha256": _h(f"executed:{arm}:{node}:{seed}:{step}")}
             if step in verify_positions:
-                entry["verify"] = _verify(step, seed)
+                entry["verify"] = _verify(step, seed, verify_seeds)
         elif step <= executes + skips:
             entry["decision"] = "skipped"
             offset = step - executes - 1
@@ -98,7 +100,8 @@ def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9,
     return {"schema": O.CAMPAIGN_SCHEMA, "arm": arm, "node": node, "instance_seed": seed,
             "gpu_model": gpu, "infra_attempts": 1, "start_config_hash": start, "final_config_hash": final,
             "baseline_worker_runs": baseline, "compute": _compute(arm, separate=policy == "separate_shared_setup"),
-            "summary": summary, "ledger": entries, "metric_direction": metric_direction}
+            "summary": summary, "ledger": entries, "metric_direction": metric_direction,
+            "verify_seed_policy": verify_seed_policy, "verify_seeds": verify_seeds}
 
 
 def _audit(campaign, *, delta=0.01):
@@ -275,6 +278,26 @@ def test_sigma_source_bytes_and_values_are_pinned():
                       baseline_policy="counted_in_w")
 
 
+def test_fixed_pair_verify_policy_is_explicit_and_bound():
+    campaign = _campaign("A2", "mlab_cifar10", 71001, verify_seed_policy="fixed_pair",
+                         verify_seeds=[201, 202])
+    row = O.build_row(campaign, _audit(campaign), "counted_in_w")
+    assert row["verifies"] == 1
+    bad = copy.deepcopy(campaign)
+    bad["ledger"][9]["verify"]["seeds"] = [203, 204]
+    with pytest.raises(O.D3COutcomeError, match="fixed pair"):
+        O.build_row(bad, _audit(bad), "counted_in_w")
+
+
+def test_verify_cannot_attach_to_a_terminal_proposal():
+    campaign = _campaign("A2", "mlab_cifar10", 71001)
+    bad = copy.deepcopy(campaign)
+    _make_last_proposal_executed_terminal(bad, "no_fundable_candidate")
+    bad["ledger"][-2]["verify"] = bad["ledger"][9].pop("verify")
+    with pytest.raises(O.D3COutcomeError, match="non-terminal"):
+        O.build_row(bad, _audit(bad), "counted_in_w")
+
+
 def test_verify_schema_and_pair_bindings_are_checked():
     campaign = _campaign("A2", "mlab_cifar10", 71001)
     bad = copy.deepcopy(campaign)
@@ -336,7 +359,7 @@ def test_executed_terminal_decisions_are_counted_once():
     _make_last_proposal_executed_terminal(campaign, "no_fundable_candidate")
     row = O.build_row(campaign, _audit(campaign), "counted_in_w")
     assert row["ended_on"] == "no_fundable_candidate" and row["terminal_no_run"] == 0
-    assert row["executes"] == 2 and row["skips"] == 3
+    assert row["unfundable"] == 1 and row["executes"] == 2 and row["skips"] == 3
 
     campaign = _campaign("A2", "mlab_cifar10", 71001)
     _make_last_proposal_executed_terminal(campaign, "llm_call_cap")
@@ -350,11 +373,11 @@ def test_executed_terminal_decisions_are_counted_once():
     assert row["ended_on"] == "worker_runs" and row["worker_runs"] == 20 and row["terminal_no_run"] == 0
 
 
-def test_unfundable_verify_is_a_declared_terminal_reason():
+def test_no_run_unfundable_terminal_is_refused():
     campaign = _campaign("A5", "mlgym_fmnist", 71013, executes=1, skips=3, verifies=0,
                          invalid=0, keeps=1, unfundable=True)
-    row = O.build_row(campaign, _audit(campaign), "counted_in_w")
-    assert row["ended_on"] == "no_fundable_candidate" and row["unfundable"] == 1
+    with pytest.raises(O.D3COutcomeError, match="non-executed proposal"):
+        O.build_row(campaign, _audit(campaign), "counted_in_w")
 
 
 @pytest.mark.parametrize("mutate,match", [
@@ -521,7 +544,7 @@ def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
                 "start_config_hash": expected["states"]["start"]["code_state_sha256"],
                 "final_config_hash": expected["states"]["lr_0_2"]["code_state_sha256"],
                 "baseline_worker_runs": 1, "compute": _compute("A0"), "summary": summary, "ledger": entries,
-                "metric_direction": "maximize"}
+                "metric_direction": "maximize", "verify_seed_policy": "per_call", "verify_seeds": None}
     account = O._account_campaign(campaign, "counted_in_w", production=False)
     assert (account["worker_runs"], account["executes"], account["skips"], account["verifies"]) == (3, 2, 1, 0)
 

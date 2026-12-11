@@ -32,8 +32,8 @@ from r1.c3.analysis_guard import refuse_sealed
 STAGE = "D.3c"
 SCHEMA = "r1_d3c_outcome/v1"
 ANALYSIS_SCHEMA = "r1_d3c_analysis/v1"
-ANALYSIS_KEYS = frozenset({"schema", "stage", "baseline_policy", "bootstrap", "per_node", "coverage",
-                           "compute_and_mechanisms", "charges", "shared_baseline_charges"})
+ANALYSIS_KEYS = frozenset({"schema", "stage", "baseline_policy", "verify_seed_policy", "bootstrap", "per_node",
+                           "coverage", "compute_and_mechanisms", "charges", "shared_baseline_charges"})
 CAMPAIGN_SCHEMA = "r1_d3c_campaign_input/v1"
 CAMPAIGNS_SCHEMA = "r1_d3c_campaigns/v1"
 AUDIT_SCHEMA = "r1_d3c_y_audit/v1"
@@ -52,6 +52,7 @@ LLM_CALL_CAP = 80
 AUDIT_K = 10
 BOOT = 10_000
 BASELINE_POLICIES = ("counted_in_w", "separate_shared_setup")
+VERIFY_SEED_POLICIES = ("per_call", "fixed_pair")
 CONTRASTS = (("A2", "A0"), ("A3", "A2"), ("A5", "A2"), ("A3", "A0"), ("A5", "A0"))
 SUMMARY_KEYS = frozenset({
     "schema", "worker_run_cap", "worker_runs", "worker_runs_remaining", "llm_call_cap", "llm_calls",
@@ -60,6 +61,7 @@ SUMMARY_KEYS = frozenset({
 CAMPAIGN_KEYS = frozenset({
     "schema", "arm", "node", "instance_seed", "gpu_model", "infra_attempts", "start_config_hash",
     "final_config_hash", "baseline_worker_runs", "compute", "summary", "ledger", "metric_direction",
+    "verify_seed_policy", "verify_seeds",
 })
 COMPUTE_KEYS = frozenset({
     "worker_seconds", "baseline_worker_seconds", "proposer_gpu_seconds", "sidecar_gpu_seconds",
@@ -74,7 +76,7 @@ BASELINE_KEYS = frozenset({"schema", "node", "instance_seed", "instance_id", "co
                            "worker_runs", "worker_seconds", "gpu_model"})
 TABLE_KEYS = frozenset({
     "schema", "stage", "arms", "nodes", "instances_per_node", "worker_run_budget", "proposer_call_cap",
-    "memory_mode", "audit_k", "baseline_policy", "sigma_node", "shared_baselines", "rows",
+    "memory_mode", "audit_k", "baseline_policy", "verify_seed_policy", "sigma_node", "shared_baselines", "rows",
 })
 ROW_KEYS = frozenset({
     "campaign_id", "stage", "arm", "node", "instance_id", "instance_seed", "memory_mode", "status",
@@ -304,7 +306,8 @@ def _entry_config(entry: Mapping[str, Any]) -> str | None:
     return None
 
 
-def _check_verify(verify: Any, step: int, instance_seed: int, *, production: bool = True) -> None:
+def _check_verify(verify: Any, step: int, instance_seed: int, *, verify_seed_policy: str,
+                  declared_verify_seeds: Any, production: bool = True) -> None:
     keys = {"schema", "r", "seeds", "planned_runs", "runs", "pairs", "charged_worker_runs", "complete"}
     if not isinstance(verify, dict) or set(verify) != keys or verify.get("schema") != VERIFY_SCHEMA or \
             verify.get("complete") is not True or verify.get("r") != 2 or verify.get("charged_worker_runs") != 4:
@@ -313,8 +316,11 @@ def _check_verify(verify: Any, step: int, instance_seed: int, *, production: boo
     if not isinstance(seeds, list) or len(seeds) != 2 or any(type(seed) is not int for seed in seeds) or \
             not seeds[0] < seeds[1]:
         raise D3COutcomeError("D.3c verify seeds must be two strictly increasing integers")
-    if production and seeds != [N.verify_seed(instance_seed, step, 0), N.verify_seed(instance_seed, step, 1)]:
+    if production and verify_seed_policy == "per_call" and \
+            seeds != [N.verify_seed(instance_seed, step, 0), N.verify_seed(instance_seed, step, 1)]:
         raise D3COutcomeError("D.3c verify seeds differ from the declared instance/call namespace")
+    if production and verify_seed_policy == "fixed_pair" and seeds != declared_verify_seeds:
+        raise D3COutcomeError("D.3c verify seeds differ from the campaign's declared fixed pair")
     planned, runs, pairs = verify.get("planned_runs"), verify.get("runs"), verify.get("pairs")
     if not isinstance(planned, list) or len(planned) != 4 or not isinstance(runs, list) or len(runs) != 4 or \
             not isinstance(pairs, list) or len(pairs) != 2:
@@ -379,6 +385,16 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         raise D3COutcomeError("D.3c campaign input has the wrong schema or keys")
     arm, node, seed = campaign["arm"], campaign["node"], campaign["instance_seed"]
     cid = campaign_id(arm, node, seed)
+    if campaign.get("verify_seed_policy") not in VERIFY_SEED_POLICIES:
+        raise D3COutcomeError(f"{cid}: verify_seed_policy must be per_call or fixed_pair")
+    declared_verify_seeds = campaign.get("verify_seeds")
+    if campaign["verify_seed_policy"] == "fixed_pair" and (
+            not isinstance(declared_verify_seeds, list) or len(declared_verify_seeds) != 2 or
+            any(type(seed) is not int for seed in declared_verify_seeds) or
+            not declared_verify_seeds[0] < declared_verify_seeds[1]):
+        raise D3COutcomeError(f"{cid}: fixed_pair verify seeds must be two strictly increasing integers")
+    if campaign["verify_seed_policy"] == "per_call" and declared_verify_seeds is not None:
+        raise D3COutcomeError(f"{cid}: per_call verify seeds must be derived, not separately declared")
     if campaign.get("metric_direction") != NODE_METRIC_DIRECTIONS[node]:
         raise D3COutcomeError(f"{cid}: metric_direction differs from the pinned node specification")
     if not isinstance(campaign["gpu_model"], str) or not campaign["gpu_model"].strip() or \
@@ -444,7 +460,7 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         decision = entry["decision"]
         ran_decisions = {"kept", "discarded", "discarded_divergent", "infrastructure_failure_final",
                          "no_fundable_candidate", "llm_call_cap", "worker_runs"}
-        no_run_decisions = {"skipped", "invalid_proposal", "no_fundable_candidate", "llm_call_cap", "worker_runs"}
+        no_run_decisions = {"skipped", "invalid_proposal", "llm_call_cap", "worker_runs"}
         if ran:
             if decision not in ran_decisions or rule_action == "skip":
                 raise D3COutcomeError(f"{cid}: executed proposal has an invalid decision/rule combination")
@@ -456,8 +472,8 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         is_skip = decision == "skipped" or rule_action == "skip"
         skips += is_skip
         invalid += decision == "invalid_proposal"
-        terminal_no_run += not ran and decision in ("no_fundable_candidate", "llm_call_cap", "worker_runs")
-        unfundable += not ran and decision in ("no_fundable_candidate", "worker_runs")
+        terminal_no_run += not ran and decision in ("llm_call_cap", "worker_runs")
+        unfundable += decision == "no_fundable_candidate"
         failed += decision == "infrastructure_failure_final"
         rule_skips += rule_action == "skip"
         value_skips += entry["decision"] == "skipped" and rule_action != "skip"
@@ -467,9 +483,11 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         verify = entry.get("verify")
         if verify is not None:
             outcome = entry.get("final_outcome")
-            if not ran or not isinstance(outcome, Mapping) or outcome.get("kind") != "ok":
-                raise D3COutcomeError(f"{cid}: verify requires an executed OK proposal")
-            _check_verify(verify, entry["step"], seed, production=production)
+            if not ran or not isinstance(outcome, Mapping) or outcome.get("kind") != "ok" or \
+                    decision not in ("kept", "discarded"):
+                raise D3COutcomeError(f"{cid}: verify requires an executed OK non-terminal proposal")
+            _check_verify(verify, entry["step"], seed, verify_seed_policy=campaign["verify_seed_policy"],
+                          declared_verify_seeds=declared_verify_seeds, production=production)
             verify_runs += 4
             verifies += 1
         config = _entry_config(entry) if ran else None
@@ -627,7 +645,7 @@ def _check_row(row: Any) -> None:
     if row["verify_worker_runs"] != 4 * row["verifies"] or row["trial_worker_runs"] < row["executes"] or \
             row["executes"] + row["skips"] + row["invalid_proposals"] + row["terminal_no_run"] != row["proposals"] or \
             row["proposals"] > row["llm_calls"] or row["failed_proposals"] > row["executes"] or \
-            row["unfundable"] > row["terminal_no_run"] or row["keeps"] > row["executes"] or \
+            row["unfundable"] > row["executes"] or row["keeps"] > row["executes"] or \
             row["duplicates_executed"] > min(row["duplicates_proposed"], row["executes"]) or \
             row["rule_skips"] + row["value_skips"] > row["skips"] or \
             row["distinct_configs_executed"] > row["executes"]:
@@ -657,6 +675,8 @@ def validate_table(table: Any, *, sigma_source: bytes) -> dict:
             table.get("audit_k") != AUDIT_K:
         raise D3COutcomeError("D.3c outcome table has the wrong schema or design constants")
     _check_policy(table["baseline_policy"])
+    if table.get("verify_seed_policy") not in VERIFY_SEED_POLICIES:
+        raise D3COutcomeError("D.3c outcome table verify_seed_policy is invalid")
     _check_sigma(table["sigma_node"], sigma_source)
     shared_baselines = _check_shared_baselines(table.get("shared_baselines"), table["baseline_policy"])
     baseline_by_instance = {row["instance_id"]: row for row in shared_baselines}
@@ -697,8 +717,10 @@ def build_table(campaigns: Iterable[Mapping[str, Any]], audits: Iterable[Mapping
     baselines = _check_shared_baselines(list(shared_baselines), baseline_policy)
     by_audit = _audits_by_campaign(audits)
     rows, used = [], set()
+    verify_policies = set()
     for campaign in campaigns:
         account = _account_campaign(campaign, baseline_policy)
+        verify_policies.add(campaign["verify_seed_policy"])
         cid = account["campaign_id"]
         if cid in used:
             raise D3COutcomeError(f"{cid}: duplicate campaign input")
@@ -708,10 +730,13 @@ def build_table(campaigns: Iterable[Mapping[str, Any]], audits: Iterable[Mapping
         raise D3COutcomeError(f"{len(set(by_audit) - used)} Y-audit rows have no campaign input")
     order = {arm: index for index, arm in enumerate(ARMS)}
     rows.sort(key=lambda row: (order[row["arm"]], NODES.index(row["node"]), row["instance_seed"]))
+    if len(verify_policies) != 1:
+        raise D3COutcomeError("D.3c outcome table must use one verify_seed_policy for every campaign")
     table = {
         "schema": SCHEMA, "stage": STAGE, "arms": list(ARMS), "nodes": list(NODES),
         "instances_per_node": 12, "worker_run_budget": W, "proposer_call_cap": LLM_CALL_CAP,
         "memory_mode": "history", "audit_k": AUDIT_K, "baseline_policy": baseline_policy,
+        "verify_seed_policy": next(iter(verify_policies)),
         "sigma_node": sigma, "shared_baselines": baselines, "rows": rows,
     }
     return validate_table(table, sigma_source=sigma_source)
@@ -788,6 +813,7 @@ def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT,
     }
     return {
         "schema": ANALYSIS_SCHEMA, "stage": STAGE, "baseline_policy": table["baseline_policy"],
+        "verify_seed_policy": table["verify_seed_policy"],
         "bootstrap": {"replicates": boot, "seed": bootstrap_seed, "generator": "numpy.random.Generator(PCG64)",
                       "interval": "95% percentile bootstrap, linear quantile",
                       "resampling": "paired whole instances within node; duplicate draws are distinct"},
@@ -809,7 +835,7 @@ def _contains_confirmatory_key(value: Any) -> bool:
 def _validate_analysis(report: Any) -> None:
     if not isinstance(report, dict) or set(report) != ANALYSIS_KEYS or report.get("schema") != ANALYSIS_SCHEMA or \
             report.get("stage") != STAGE or report.get("baseline_policy") not in BASELINE_POLICIES or \
-            _contains_confirmatory_key(report):
+            report.get("verify_seed_policy") not in VERIFY_SEED_POLICIES or _contains_confirmatory_key(report):
         raise D3COutcomeError("D.3c analysis report has the wrong schema or a confirmatory verdict")
     bootstrap = report["bootstrap"]
     if not isinstance(bootstrap, dict) or set(bootstrap) != {"replicates", "seed", "generator", "interval", "resampling"} or \
