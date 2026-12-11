@@ -97,7 +97,7 @@ RECORD_KEYS = {"schema", "primary_record", "amendment", "authorization", "inputs
                "completion_receipt", "arm"}
 MANIFEST_KEYS = {"schema", "development", "code_commit", "code_review_commit", "primary_record", "split_file",
                  "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants", "t1_nodes", "n_predictions", "proposal_ids_sha256",
-                 "sources", "inert_ids", "inert_ids_sha256", "calibration", "runtime"}
+                 "sources", "inert_ids", "inert_ids_sha256", "sweep1_excluded_nodes", "calibration", "runtime"}
 ARM_KEYS = {"name", "role", "calibration_mode", "code_commit", "checkpoint", "calibration", "predictions",
             "n_predictions", "preselect"}
 OMISSION_KEYS = {"schema", "primary_record", "amendment", "reason", "approved", "frozen",
@@ -793,9 +793,10 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         data = _artifact(artefact_root, {"path": entry["path"], "sha256": entry["sha256"]},
                          f"A4 {source} feature table")
         try:
-            rows = [_strict_json(line) for line in data.decode("utf-8").splitlines() if line.strip()]
-        except (UnicodeError, ValueError) as exc:
-            raise A4FreezeError(f"A4 {source} feature table is not strict JSON lines") from exc
+            from r1.c3.a4_run import _feature_table_jsonl
+            rows = _feature_table_jsonl(data, f"A4 {source} feature table", source=source)
+        except Exception as exc:  # noqa: BLE001 - converted to a fail-closed refusal
+            raise A4FreezeError(f"A4 {source} feature table is not valid source-schema JSON lines: {exc}") from exc
         if any(not isinstance(row, dict) for row in rows):
             raise A4FreezeError(f"A4 {source} feature table has a non-object row")
         for row in rows:
@@ -854,13 +855,17 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     sweep1_data = _artifact(artefact_root, {"path": sweep1_path, "sha256": manifest["sweep1_repeat_keys"]},
                             "A4 Sweep 1 repeat-key table")
     try:
-        sweep1_rows = [_strict_json(line) for line in sweep1_data.decode("utf-8").splitlines() if line.strip()]
-    except (UnicodeError, ValueError) as exc:
-        raise A4FreezeError("A4 Sweep 1 repeat-key table is not strict JSON lines") from exc
+        from r1.c3.a4_run import _feature_table_jsonl, _sweep1_primary_rows
+        sweep1_rows = _feature_table_jsonl(sweep1_data, "A4 Sweep 1 repeat-key table", source="sweep1")
+    except Exception as exc:  # noqa: BLE001 - converted to a fail-closed refusal
+        raise A4FreezeError(f"A4 Sweep 1 repeat-key table is not valid source-schema JSON lines: {exc}") from exc
     if any(not isinstance(row, dict) for row in sweep1_rows):
         raise A4FreezeError("A4 Sweep 1 repeat-key table has a non-object row")
     for row in sweep1_rows:
         _reject_development(row)
+    sweep1_rows, excluded_nodes = _sweep1_primary_rows(sweep1_rows, primary)
+    if manifest.get("sweep1_excluded_nodes") != excluded_nodes:
+        raise A4FreezeError("A4 Sweep 1 excluded sensitivity-node accounting differs")
     try:
         sweep1_assignment = p3_split.assignment(p3_split.load_pinned(primary["split_file"]))
     except p3_split.SplitError as exc:

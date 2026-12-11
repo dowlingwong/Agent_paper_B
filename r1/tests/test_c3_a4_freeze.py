@@ -287,6 +287,8 @@ def test_code_review_commit_must_bind_the_exact_execution_code(paper):
 
 def _full_artifacts(p, root, sources, rows_by_source, primary):
     code, review = _ensure_code_review(p)
+    sweep1_fixture_rows = [json.loads(line) for line in (root / "inputs/sweep1.jsonl").read_text().splitlines()
+                           if line.strip()]
     ids = [row["proposal_id"] for source in ("sweep2", "g5") for row in rows_by_source[source]]
     inert, fallback = [ids[0]], [ids[1]]
     a1 = primary["rule_arms"]["A1"]["vectors"]
@@ -407,6 +409,10 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                 "proposal_ids_sha256": sha("".join(f"{pid}\n" for pid in sorted(ids)).encode()),
                 "sources": sources, "inert_ids": inert,
                 "inert_ids_sha256": sha("".join(f"{pid}\n" for pid in sorted(inert)).encode()),
+                "sweep1_excluded_nodes": {"n_rows": sum(row["node"] not in primary["t0_nodes"]
+                                                          for row in sweep1_fixture_rows),
+                                          "nodes": sorted({row["node"] for row in sweep1_fixture_rows
+                                                           if row["node"] not in primary["t0_nodes"]})},
                 "calibration": {"population": "PRE-DUP primary dev", "ids": calibration_ids,
                                 "ids_sha256": fit_ids_sha, "n_rows": len(calibration_ids),
                                 "positive_ids": calibration_ids, "positive_ids_sha256": fit_ids_sha,

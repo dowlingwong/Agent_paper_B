@@ -116,7 +116,7 @@ MANIFEST_KEYS = {
     "schema", "development", "code_commit", "code_review_commit", "primary_record",
     "split_file", "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants",
     "t1_nodes", "n_predictions", "proposal_ids_sha256", "sources", "inert_ids",
-    "inert_ids_sha256", "calibration", "runtime",
+    "inert_ids_sha256", "sweep1_excluded_nodes", "calibration", "runtime",
 }
 MANIFEST_CAL_KEYS = {
     "population", "ids", "ids_sha256", "n_rows", "positive_ids", "positive_ids_sha256",
@@ -142,6 +142,10 @@ FORBIDDEN_TABLE_FIELDS = {
 # cfg_equals_incumbent and full_seen_before must be finite 0/1 in its table.
 NAN_FEATURE_FIELDS = {
     "sweep2": frozenset({
+        "old_num", "new_num", "log_ratio", "direction", "last_key_delta_z",
+        "last_key_kept", "recorded_gain_z",
+    }),
+    "sweep1": frozenset({
         "old_num", "new_num", "log_ratio", "direction", "last_key_delta_z",
         "last_key_kept", "recorded_gain_z",
     }),
@@ -1050,6 +1054,19 @@ def _builder_primary_dev(rows_by_source: Mapping[str, Sequence[Mapping[str, Any]
         raise ProtocolStop(f"PRE-DUP primary-dev population cannot be derived: {exc}") from exc
 
 
+def _sweep1_primary_rows(rows: Sequence[Mapping[str, Any]], primary: Mapping[str, Any]):
+    """Keep the seven primary T0 nodes; account for the sensitivity-node rows."""
+    t0_nodes = set(primary["t0_nodes"])
+    kept, excluded = [], []
+    for row in rows:
+        node = row.get("node")
+        if isinstance(node, str) and node and node not in t0_nodes:
+            excluded.append(node)
+            continue
+        kept.append(row)
+    return kept, {"n_rows": len(excluded), "nodes": sorted(set(excluded))}
+
+
 def _validate_table_rows(source: str, rows: Sequence[Mapping[str, Any]], primary: Mapping[str, Any]) -> None:
     from r1.c3 import p3_split
     expected_tier = "T0" if source == "sweep2" else "T1"
@@ -1179,15 +1196,15 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
             supplied = tables[source]
             if isinstance(supplied, bytes):
                 raw = supplied
-                rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
             else:
                 rows = list(supplied)
                 raw = _jsonl_bytes(rows)
         else:
             raw = _read_external(table_paths[source])
-            rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
         if _sha(raw) != expected:
             raise ProtocolStop(f"{source}: feature-table digest differs from the signed primary record")
+        if tables is None or isinstance(tables[source], bytes):
+            rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
         _validate_table_rows(source, rows, primary)
         rows_by_source[source], raw_tables[source] = rows, raw
     all_ids = [row["proposal_id"] for rows in rows_by_source.values() for row in rows]
@@ -1200,12 +1217,13 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
     repeat_sha = primary["feature_tables"]["sweep1"]["arms_proposals_sha256"]
     if sweep1_rows is not None:
         raw_sweep1 = _jsonl_bytes(sweep1_rows)
-        sweep1 = _strict_jsonl(raw_sweep1, "Sweep 1 repeat keys")
     else:
         raw_sweep1 = _read_external(sweep1_path)
-        sweep1 = _strict_jsonl(raw_sweep1, "Sweep 1 repeat keys")
     if _sha(raw_sweep1) != repeat_sha:
         raise ProtocolStop("Sweep 1 repeat-key table digest differs from the signed primary record")
+    parsed_sweep1 = list(sweep1_rows) if sweep1_rows is not None else \
+        _feature_table_jsonl(raw_sweep1, "Sweep 1 repeat keys", source="sweep1")
+    sweep1, sweep1_excluded_nodes = _sweep1_primary_rows(parsed_sweep1, primary)
     seen_sweep1 = set()
     for row in sweep1:
         pid = row.get("proposal_id")
@@ -1288,7 +1306,8 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
         "sweep1_repeat_keys": repeat_sha, "a1_constants": primary["rule_arms"]["A1"]["constants"],
         "t1_nodes": sorted(primary["t1"]["suites"]), "n_predictions": N_PREDICTIONS,
         "proposal_ids_sha256": roster_sha, "sources": sources, "inert_ids": sorted(inert),
-        "inert_ids_sha256": _ids_sha(inert), "calibration": calibration, "runtime": runtime,
+        "inert_ids_sha256": _ids_sha(inert), "sweep1_excluded_nodes": sweep1_excluded_nodes,
+        "calibration": calibration, "runtime": runtime,
     }
     if set(manifest) != MANIFEST_KEYS or set(calibration) != MANIFEST_CAL_KEYS:
         raise ProtocolStop("internal input-manifest schema mismatch")
@@ -1384,7 +1403,10 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
     raw_sweep1 = storage.read_bytes(manifest["sweep1_repeat_keys_path"])
     if _sha(raw_sweep1) != manifest["sweep1_repeat_keys"]:
         raise ProtocolStop("Sweep 1 repeat-key table digest differs")
-    sweep1 = _strict_jsonl(raw_sweep1, "Sweep 1 repeat keys")
+    parsed_sweep1 = _feature_table_jsonl(raw_sweep1, "Sweep 1 repeat keys", source="sweep1")
+    sweep1, sweep1_excluded_nodes = _sweep1_primary_rows(parsed_sweep1, primary)
+    if manifest.get("sweep1_excluded_nodes") != sweep1_excluded_nodes:
+        raise ProtocolStop("Sweep 1 excluded sensitivity-node accounting differs")
     seen = set()
     for row in sweep1:
         pid = row.get("proposal_id")
