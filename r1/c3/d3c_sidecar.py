@@ -73,6 +73,10 @@ def _load_manifest(path: Path | str | None = None) -> dict[str, Any]:
     manifest_path = Path(path or DEFAULT_MANIFEST)
     refuse_sealed(manifest_path)
     arms_freeze.refuse_input_path(manifest_path)
+    lower_name = manifest_path.name.lower()
+    if any(token in lower_name for token in ("test", "eval", "label", "sealed")) or \
+            manifest_path.parent.name.lower() in {"test", "tests", "eval", "evaluation", "label", "labels", "sealed"}:
+        raise D3CSidecarError("D.3c A5 manifest path names a test/evaluation/label/sealed input")
     raw = manifest_path.read_bytes()
     try:
         manifest = json.loads(raw)

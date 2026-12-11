@@ -354,7 +354,9 @@ def test_mutated_model_row_or_feature_bytes_refuse_before_io(deployment):
     dep = deployment[0]
     online = _online(21, dep.digest)
     prior = C.make_prior(dep, "http://127.0.0.1:9", FixedPrior(A1, "A1"))
-    online.model_row["prompt"]["state"] = "mutated"
+    mutated_row = copy.deepcopy(online.model_row)
+    mutated_row["prompt"]["state"] = "mutated"
+    online = replace(online, model_row=mutated_row, model_input_bytes=DS._body(mutated_row))
     with pytest.raises(C.D3CSidecarError, match="model input bytes"):
         C.forecast_online(dep, prior, online)
     online = replace(_online(21, dep.digest), features_bytes=b"{}")
@@ -365,3 +367,7 @@ def test_mutated_model_row_or_feature_bytes_refuse_before_io(deployment):
 def test_manifest_path_is_guarded_before_read(tmp_path):
     with pytest.raises((RuntimeError, ValueError), match="sealed|not allowed|refus|evaluation"):
         C._load_manifest(tmp_path / "evaluation_block.jsonl")
+    with pytest.raises(C.D3CSidecarError, match="test/evaluation/label/sealed"):
+        C._load_manifest(tmp_path / "test_labels.json")
+    with pytest.raises(C.D3CSidecarError, match="test/evaluation/label/sealed"):
+        C._load_manifest(tmp_path / "tests" / "data.json")
