@@ -1,0 +1,16 @@
+{
+ "constants_path": "docs/r1/reports/d3_g2_20261127/d3_constants.json",
+ "constants_sha256": "4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93",
+ "noise_source_path": "results/r1/noise/D28_REPAIR_20261027/summary.json",
+ "noise_source_sha256": "3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310",
+ "sigma_node": {
+  "digits_mlp": 0.006613322803772441,
+  "openml_breast_w": 0.006242116126275927,
+  "openml_climate": 0.005471612522515804,
+  "openml_credit_approval": 0.014616679475904568,
+  "openml_ionosphere": 0.042374963971105996,
+  "openml_sonar": 0.046392368714306215,
+  "tabular_mlp": 0.0035613789827285583
+ }
+}
+exit=0

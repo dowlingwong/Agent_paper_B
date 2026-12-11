@@ -1,0 +1,43 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+host: deepthought
+utc: 2026-12-10T22:56:12Z
+ 23:56:12 up 113 days, 17:15,  1 user,  load average: 0.76, 0.87, 0.98
+--- tmux ---
+no server running on /tmp/tmux-12100/default
+--- hpo processes ---
+--- stage paths ---
+drwxr-xr-x 3 dwong cms  6 Dec 10 14:24 /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+drwxr-xr-x 6 dwong cms 13 Dec 10 22:58 /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run
+--- receipts ---
+2e1305fd08537e6dc2649a1514e30163465ad4512456d3d0b735d718972cf6bf  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/COMPLETION-STOP.json
+f5c158bb0cdb671c0e553b6c922d88a8fe3c83f632dccde8aadec18460bc5edc  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/SHA256SUMS.completion
+672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/SHA256SUMS
+4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226  /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run/STOP.json
+--- preserved dir ---
+ls: cannot access '/work/dwong/hpo_ref_stage_20261210/stage-20261210g/completion-attempt-20261210a': No such file or directory
+--- manifest verify ---
+manifest_rc=0
+29937
+29937
+scratch/HPO-REF__SMAC3__openml_sonar__s6218__r0/c3a_openml_sonar_lmqpgmmz/preexisting_data_cache/.gitignore: OK
+scratch/HPO-REF__SMAC3__openml_sonar__s6218__r0/c3a_openml_sonar_lmqpgmmz/preexisting_data_cache/.gitkeep: OK
+--- counts ---
+campaign_dirs=252
+audit_dirs=217
+outcome_rows=216
+completion_manifest_entries=29939
+completed_receipts=0
+--- failed checkout ---
+403bbe03f4e19354767ff46a499656e4ae5bc1d3
+0
+true
+canon
+docs/r1/authorizations
+r1
+--- resources ---
+              total        used        free      shared  buff/cache   available
+Mem:            503          30         367           3         105         466
+work:/work_storage/work                                             1.1T  385G  674G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1001T  331T  76% /ceph

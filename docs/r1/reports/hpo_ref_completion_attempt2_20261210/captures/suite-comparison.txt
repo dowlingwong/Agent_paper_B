@@ -1,0 +1,31 @@
+HPO-REF completion attempt-2 preparation — full-suite comparison
+=================================================================
+
+Base:  403bbe03f4e19354767ff46a499656e4ae5bc1d3 (reviewed remedy-B tip)
+Tip:   199c79925e7649a80314b7f086f10fd33017ea2b (attempt-2 code tip; later commits docs only)
+Harness: 9bb416805175149eb87b71f28d77530572aa4bce (clean archive)
+Host:  Mac (same machine for both runs)
+
+Command (both trees):
+  AR_HARNESS_ROOT=/tmp/pb-harness-9bb-clean PYTHONDONTWRITEBYTECODE=1 \
+    python -B -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors \
+    --basetemp=<separate> r1/tests
+
+Base summary: 239 failed, 5022 passed, 184 skipped, 2 warnings, 27 errors in 722.42s
+Tip summary:  239 failed, 5031 passed, 184 skipped, 2 warnings, 27 errors in 694.52s
+
+Failure/error identity:
+  base IDs: 266
+  tip IDs:  266
+  new at tip: 0
+  gone at tip: 0
+  (identical sets; see suite-failures-base.txt and suite-failures-tip.txt)
+
+Delta: +9 passed, exactly the nine new tests in r1/tests/test_d3_hpo_completion.py.
+The remaining 239 failures / 27 errors are the same environment-limited tests on both trees;
+this comparison decides only "zero new failure IDs", not an absolute pass count.
+
+Note: the base is the reviewed remedy-B tip, not current main. Current main adds the A4 and C1
+production files, which the completion checkout must not carry (the note's code whitelist allows
+only r1/c3/audit.py and r1/c3/d3/hpo_stage.py to differ from the sealed stage commit). The
+coordinator's merge-to-main suite is separate.
