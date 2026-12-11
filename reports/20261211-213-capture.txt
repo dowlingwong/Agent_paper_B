@@ -1,0 +1,80 @@
+# Compute 213 capture — read-only reconciliation at 2026-12-11T08:49:54Z
+
+## Repository refs (origin fetched immediately before this capture)
+origin/main              1aa8a6a7c05096ba8410159537dc5dfc22b84ace
+origin/coord/coordinator 5f6c8b658e155e603bd1654a7ef9204ad0a3eafe
+origin/coord/compute     1aa260bd356051cfd55ccc5b976a432859199c60
+HEAD of delivery worktree 1aa260bd356051cfd55ccc5b976a432859199c60
+
+## A4 code hashes on origin/main
+r1/c3/a4_run.py    ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe
+r1/c3/a4_freeze.py c1056a486aa31f6ec13ab84489392ef3891066bd5039078f02be505b53082c36
+r1/c3/p3_split.py  fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207
+
+## Newest origin refs (any A4 split fix would be a new branch here)
+2026-12-11 09:49:24 +0100 origin/coord/writer 9fdb579e3
+2026-12-11 09:49:24 +0100 origin/writer-report-20261211-compute-212-c4 9fdb579e3
+2026-12-11 09:42:32 +0100 origin/local-report-20261211-d3c-c4 aa9e5d6b5
+2026-12-11 09:39:41 +0100 origin/review-20261211-d3c-c4-featurizer bb349135f
+2026-12-11 09:23:43 +0100 origin/local-20261211-d3c-c4-featurizer 6210b29a2
+2026-12-11 09:15:57 +0100 origin/compute-20261211-round212 1aa260bd3
+2026-12-11 09:15:57 +0100 origin/coord/compute 1aa260bd3
+2026-12-11 08:55:42 +0100 origin/coord/coordinator 5f6c8b658
+2026-12-11 08:43:11 +0100 origin/writer-report-20261211-compute-211 f4b57a106
+2026-12-11 08:41:16 +0100 origin/compute-20261211-round211 96751af9c
+2026-12-11 08:09:31 +0100 origin/writer-report-20261211-compute-210 dee6c4496
+2026-12-11 08:03:20 +0100 origin/compute-20261211-round210 3854d80ac
+
+## A4 branch tips with a4_run.py different from main (all are pre-fix or old bases)
+2026-12-11 07:27:49 +0100 origin/review-20261210-a4-code-claude 76c88f1042fd61f6ccb1c4924527108e284e5bcc a4_run=ae742df39d5205863b9950b2492351c1354f846e137dfbaf048a33f3c532ea84
+2026-12-11 05:29:52 +0100 origin/review-20261211-a4-sweep1-reader 6a1281fc8613a80804407095bde11a080e4299de a4_run=4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41
+2026-12-11 05:28:12 +0100 origin/coord-20261211-a4-reader 8e5521cfc9ccc3e3cdbe89b0dad263680b98f31f a4_run=4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41
+2026-12-11 05:11:43 +0100 origin/local-20261211-a4-sweep1-reader 33861bf905f93c1ef0375faf8a2797a91c2cc74f a4_run=4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41
+2026-12-11 04:57:38 +0100 origin/coord-20261211-diagnostics 9ea4d3ebe3734077e40c7079ad7885ed71a59721 a4_run=009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1
+2026-12-11 04:57:02 +0100 origin/review-20261211-diagnostics-result-claude c9e5d69ab9e1a0aae78402b554da71ac4ff10930 a4_run=009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1
+2026-12-11 04:49:57 +0100 origin/compute-20261211-addendum-205 af46ec21fa3b79d5385d07a7ee58ddf186b46cae a4_run=009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1
+2026-12-11 04:10:28 +0100 origin/compute-20261211-round204 4d1c36728a6c0aaf482e76a62071355be7554bb3 a4_run=009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1
+
+## D.3c units on origin/main (only the memo/draft/spec/review exist)
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md
+docs/r1/proposals/D3C_SCOPING_MEMO_20261127.md
+docs/r1/reviews/D3C_PREDECLARATION_DRAFT_REVIEW_20261130.md
+
+## D.3c review verdicts (C1-C4)
+--- origin/review-20261211-d3c-c4-featurizer
++  "verdict": "ACCEPTED",
+
+## Host snapshot: deepthought
+deepthought
+dwong
+ 09:50:43 up 114 days,  3:10,  1 user,  load average: 1.40, 1.30, 1.09
+no server running on /tmp/tmux-12100/default
+760352 1 1796978882 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r44/run.sh
+
+## Host snapshot: ada_server
+ucrtasl
+zli538
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+0, 31536 MiB, 49140 MiB, 73 %
+1, 9145 MiB, 49140 MiB, 100 %
+2, 3634 MiB, 49140 MiB, 0 %
+3, 25175 MiB, 49140 MiB, 82 %
+4, 26937 MiB, 49140 MiB, 77 %
+5, 26140 MiB, 49140 MiB, 77 %
+6, 25930 MiB, 49140 MiB, 82 %
+7, 9662 MiB, 49140 MiB, 100 %
+
+## Host snapshot: tasl2
+TASL-2
+dowling
+no server running on /tmp/tmux-1008/default
+353 MiB, 24564 MiB, 0 %
+
+## Host snapshot: tasl7
+TASL-7
+dowling
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+48 MiB, 24564 MiB, 0 %
