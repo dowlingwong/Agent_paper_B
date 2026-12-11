@@ -21,10 +21,10 @@ ACCEPTED_C1_C3 = (
     "6228840445490527768513207b5a4af0ddd88866",
     "3e25782732103c85ebf5114ec830732582b56a7f",
 )
-# The harness hashes Python semantic forms with ast.dump.  CPython 3.11 and
-# 3.12 emit different AST text for this fixture while the raw bytes hashes stay
-# fixed.  Pin both supported interpreter goldens instead of treating the 3.11
-# values as interpreter-independent.
+# The harness hashes Python semantic forms with ast.dump.  CPython 3.11, 3.12
+# and 3.13 emit different AST text for this fixture while the raw bytes hashes
+# stay fixed.  Pin the supported interpreter goldens instead of treating the
+# 3.11 values as interpreter-independent.
 NORMALIZED_STATES_BY_PYTHON = {
     (3, 11): {
         "start": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
@@ -36,7 +36,22 @@ NORMALIZED_STATES_BY_PYTHON = {
         "lr_0_2": "a5ce1d8e79be321c01a514bda8be65ab373b4d94c31ed6136db8a1bd112769ff",
         "lr_0_3": "8797aa3d26ffcbae273e0196bc8cfe6120be683a89fef98719a4219d4e9f4cf2",
     },
+    (3, 13): {
+        "start": "65a3ac43482e74279fb9330126dbc8e5d29c787744ba42dd4075062bb1b53cd1",
+        "lr_0_2": "babaadd7324679d9bffb8714be3e9839f343241b23d42724f3b1eee50fe7f287",
+        "lr_0_3": "1c5d63841decd0ff879b29570dd9cf2c3a3cded90e63e054047525696a6b037e",
+    },
 }
+
+
+def normalized_states():
+    """Return the fixture goldens for this CPython minor, or fail clearly."""
+    try:
+        return NORMALIZED_STATES_BY_PYTHON[sys.version_info[:2]]
+    except KeyError as exc:
+        raise AssertionError(
+            f"fixture normalized goldens are not recorded for Python {sys.version_info.major}.{sys.version_info.minor}"
+        ) from exc
 
 if not (HARNESS / "src").is_dir():
     pytest.skip(f"set AR_HARNESS_ROOT to the pinned D.3c harness: {HARNESS}", allow_module_level=True)
@@ -149,10 +164,7 @@ def assert_baseline(entry):
     assert entry["best_after"] == pytest.approx(BASELINE["value"])
     assert entry["final_outcome"]["value"] == pytest.approx(BASELINE["value"])
     assert run["executed"] is True
-    expected_normalized = NORMALIZED_STATES_BY_PYTHON.get(sys.version_info[:2], {}).get("start")
-    assert expected_normalized is not None, \
-        f"fixture normalized golden is not recorded for Python {sys.version_info.major}.{sys.version_info.minor}"
-    assert run["code_state_sha256"] == expected_normalized
+    assert run["code_state_sha256"] == normalized_states()["start"]
     assert run["code_state_raw_sha256"] == BASELINE["start_code_state_raw_sha256"]
     assert run["seeds"] == {"train": BASELINE["train_seed"], "split": BASELINE["split_seed"]}
     if "incumbent_tree_sha256" in entry:
@@ -180,7 +192,7 @@ def test_normalized_start_golden_tracks_python_ast_version():
     spec = TrackGNodeSpec.from_mapping(json.loads((FIXTURE / "node_spec.json").read_text(encoding="utf-8")))
     normalized, raw = code_state_hashes(FIXTURE / "node", spec.to_base_node_spec())
     assert raw == BASELINE["start_code_state_raw_sha256"]
-    assert normalized == NORMALIZED_STATES_BY_PYTHON[sys.version_info[:2]]["start"]
+    assert normalized == normalized_states()["start"]
 
 
 def test_a0_executes_applicable_duplicate_and_accounts_noop(tmp_path):

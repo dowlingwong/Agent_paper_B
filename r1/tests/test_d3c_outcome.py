@@ -4,7 +4,6 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import sys
 
 import numpy as np
 import pytest
@@ -579,13 +578,12 @@ def test_path_guard_refuses_label_eval_split_and_sealed_names(tmp_path):
 
 def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
     fixture = pytest.importorskip("test_d3c_fixed_smoke_fixture")
-    expected = fixture.EXPECTED
     entries, summary = fixture.run_fixture(tmp_path, "a0", execute_duplicates=True)
     # C7 binds campaign metadata to the actual harness ledger state.  The
     # normalized Python code-state hash is interpreter-specific (ast.dump),
     # so the fixture test pins its per-version goldens while this accounting
     # test uses the records produced by the same pinned harness run.
-    normalized = fixture.NORMALIZED_STATES_BY_PYTHON[sys.version_info[:2]]
+    normalized = fixture.normalized_states()
     start_config_hash = entries[0]["runs"][0]["code_state_sha256"]
     final_config_hash = next(entry["runs"][0]["code_state_sha256"] for entry in reversed(entries)
                              if entry["decision"] == "kept")
