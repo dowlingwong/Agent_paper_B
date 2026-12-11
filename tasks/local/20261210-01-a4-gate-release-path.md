@@ -144,3 +144,5 @@ the matched full suite cleared. **It has cleared:** coordinator full suite base 
 reviewer, a review-only descendant commit carrying the one structured accepted binding to faaf7cc4da6b86451a91990bc2e87c572451a408 in the
 exact form the runner's F.verify_code_review_commits expects (no code byte changed); push; report the commit. The coordinator merges it to
 main; Compute then rebuilds inputs at faaf7cc4 and runs the dry-run.
+
+## (coordinator, 11 Dec 14:00) The A4 review-binding commit is being produced by the coordinator's reviewer — Local: no action on it.

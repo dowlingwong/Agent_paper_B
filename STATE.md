@@ -1140,3 +1140,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **15:30:** A4 /proc fix MERGED to main (0 new failures; base had one flaky test_t1_g5_job failure). Compute cleared: measure → admit → preflight → dry-run.
 
 **16:00:** A4 Ada steps PASS (compute 218: peak 21,676 MiB; admit 39,418 free vs 34,816 floor; preflight PASS; ≈0.10 GPU-h). Rebuild of inputs at faaf7cc4 blocked only on the missing structured accepted-review binding (deferred until suite cleared — now cleared) → carded to Local (review-only commit).
+
+**16:30:** Local on D.3c sidecar digests again (d514a625) while the A4 review-binding paperwork was open → coordinator assigned the binding commit to the Claude A4 reviewer instead (review-only, no code change). step-5 478.11 CNY.
