@@ -8,7 +8,14 @@ raw table bytes remain pinned.  Test labels, evaluation values and
 ``r1_sealed`` paths are refused.
 
 Exact Compute handoff
----------------------
+----------------------
+Run ``build-inputs`` from the execution checkout.  Run ``predict``, ``replay`` and
+``score`` from a clean detached checkout of ``CODE``; ``--repo-root`` names a
+separate published main checkout carrying the signed note, PLAN row, amendment
+and confirmed record.  Authority reads and the release guard use ``--repo-root``;
+the executing checkout's HEAD is verified against ``CODE``.  Run the post-run
+``a4_freeze.check_record`` from the authority checkout.
+
 1. Review and sign the A4 amendment first.  Build the immutable input bundle
    on the execution host, then publish/sign the run authorization binding its
    SHA-256::
@@ -1064,12 +1071,25 @@ class LoadedInputs:
     g5_tail_laws: dict[str, Any]
 
 
-def _verify_code_commits(root: str | Path, code_commit: str, code_review_commit: str) -> None:
-    """Run the exact code commit accepted by a later published review-only commit."""
+def _execution_root() -> Path:
+    """Repository containing the executing A4 runner module."""
+    return Path(__file__).resolve().parents[2]
+
+
+def _verify_code_commits(root: str | Path, code_commit: str, code_review_commit: str, *,
+                         execution_root: str | Path | None = None) -> None:
+    """Verify the published review at the authority root and the exact executing checkout."""
     try:
-        F.verify_code_review_commits(root, code_commit, code_review_commit, head=code_commit)
+        F.verify_code_review_commits(root, code_commit, code_review_commit)
+        execution_root = Path(execution_root or _execution_root())
+        head = subprocess.check_output(["git", "-C", str(execution_root), "rev-parse", "--verify", "HEAD"],
+                                       stderr=subprocess.DEVNULL).decode().strip()
+        if head != code_commit:
+            raise ProtocolStop("running HEAD differs from the signed A4 code_commit")
     except F.A4FreezeError as exc:
         raise ProtocolStop(str(exc)) from exc
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise ProtocolStop("executing A4 code checkout HEAD cannot be verified") from exc
 
 
 def _load_primary(root: str | Path) -> dict:
@@ -1239,7 +1259,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
                  amendment_checker: Callable[[str | Path], Mapping[str, Any]] | None = None,
                  release_guard: Callable[[], Mapping[str, Sequence[str]]] | None = None) -> dict:
     """Build the exact signed-input manifest and a fresh write-once artifact bundle."""
-    repo_root = root or Path(__file__).resolve().parents[2]
+    repo_root = root or _execution_root()
     try:
         amendment = (amendment_checker or F.check_amendment)(repo_root)
     except F.A4FreezeError as exc:
@@ -1254,7 +1274,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
     primary_supplied = primary is not None
     primary = dict(primary or _load_primary(repo_root))
     if not primary_supplied:
-        _verify_code_commits(repo_root, code_commit, code_review_commit)
+        _verify_code_commits(repo_root, code_commit, code_review_commit, execution_root=repo_root)
     if primary.get("rule_arms", {}).get("A1", {}).get("constants") is None:
         raise ProtocolStop("primary record lacks frozen A1 constants")
     storage = storage or LocalStorage(artifact_root)
@@ -1429,7 +1449,7 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
             manifest.get("development") is not False:
         raise ProtocolStop("input manifest has the wrong schema, keys or development status")
     primary_supplied = primary is not None
-    repo_root = root or Path(__file__).resolve().parents[2]
+    repo_root = root or _execution_root()
     primary = dict(primary or _load_primary(repo_root))
     if not primary_supplied:
         _verify_code_commits(repo_root, manifest["code_commit"], manifest["code_review_commit"])
@@ -1535,7 +1555,7 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
 def load_authorized_inputs(*, storage, repo_root: str | Path, authorization: str | None,
                            authorization_sha256: str | None = None, expected_sha256: str,
                            authorization_checker=None, **manifest_kwargs) -> LoadedInputs:
-    """Authorize the manifest digest before opening any feature or receipt artifact."""
+    """Authorize at the published authority root, then verify the executing checkout."""
     data = storage.read_bytes("inputs_manifest.json")
     if _sha(data) != expected_sha256:
         raise ProtocolStop("signed input-manifest digest differs")
@@ -2199,7 +2219,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     b = sub.add_parser("build-inputs", help="build the immutable 6,658-ID input bundle and manifest")
     b.add_argument("--artifact-root", required=True)
-    b.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[2]))
+    b.add_argument("--repo-root", default=str(_execution_root()))
     b.add_argument("--sweep2-table", required=True)
     b.add_argument("--g5-table", required=True)
     b.add_argument("--sweep1-repeat-keys", required=True)
