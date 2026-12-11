@@ -529,3 +529,161 @@ The new test asserts that no forbidden field remains in any loaded row, and that
   as Local's report states.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ 0a050c22a8a84b2f5babab483354a71f6e0a4bee
+
+---
+
+# Addendum: P3 split admissibility, @ `c04ffc2aeba790d4dd75382d16e298504229363d`
+
+## Scope
+
+**Target.** One commit on main `1aa8a6a7`, which already carries the projection fix. It changes `a4_run.py`
+(+49/−?), `a4_freeze.py` (+20/−?) and two test files.
+
+**Trigger.** Compute reports 210 and 211: the signed Sweep 2 receipt `de95b218` cites P3 **v1** (`b5967dd7`), while
+the record pins **v2** (`4dd46796`).
+
+## (4) Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main `1aa8a6a7`.
+- The branch merges cleanly.
+
+## (1) Both sites accept exactly v1 and v2, with assignment identity checked: pass
+
+The two equality gates are replaced by `_receipt_split_assignment`:
+
+- `a4_run._validate_receipt`;
+- `a4_freeze._check_sources`, with its exceptions converted to `A4FreezeError`.
+
+`_receipt_split_assignment` does five things:
+
+1. It refuses a missing, non-string or unpinned `split_sha256` unless the digest is in `p3_split.VERSION_OF_SHA`,
+   which is exactly {v1, v2}.
+2. It loads the receipt's split and the primary record's split through `load_pinned`, which checks the bytes.
+3. It requires the complete assignment rows (instance, node, tier, split) of **every instance of the source's
+   nodes** to be identical. That is all eight `T0_NODES` for Sweep 2, or the record's T1 suites for G.5.
+4. Any missing node or differing row STOPs.
+5. Otherwise it returns the receipt's assignment.
+
+I checked independently that the v1 and v2 T0 assignments are identical (144 instances).
+
+**G.5.** Its release row R1-T1-LABELS-UNSEAL cites v2, so the G.5 receipt equals the primary split, and the path
+behaves as before. A v1 G.5 receipt would fail the T1 coverage check, because v1 lacks the joining nodes. That is
+correct and fail-closed.
+
+**Other receipt checks are unchanged:** source, stage `traindev`, tier, `evaluation_rows == 0`, forbidden outcome
+fields, and the receipt hash against the record pin.
+
+## (2) n4: done, identical to A3
+
+The runner and the checker share `_primary_dev_sources`, which passes split digests `[v1, record G.5 pin, v1]` for
+`[sweep2, g5, sweep1]`.
+
+- This is exactly what `arms_freeze` passes for A3: `source_splits[src] = receipt["split_sha256"]`
+  (`arms_freeze.py:~1263, 1270`).
+- The committed Sweep 1 receipt `f06e37a9` and Sweep 2 receipt both cite v1
+  (`docs/r1/reports/release_20261122/RECEIPT_sweep{1,2}_traindev.json`).
+- The new test pins that digest vector and keeps a WDBC repeat-key row.
+
+## (3) Sweep for other over-strict checks: done
+
+Compute 211's AST sweep and the worker review (`review-20261211-a4-split-admissibility` @ `35e29160`, item 7) both
+found only these two gates. My grep agrees.
+
+- The one remaining `manifest["split_file"] != primary["split_file"]` (`a4_run.py:1425`) is a self-consistency check
+  on a manifest written from the same primary value. It is not a receipt gate.
+- The other primary comparisons are strict pins: tables, receipts, record, A1, and the repeat-key table.
+
+Nothing else in this delta's scope would STOP `build-inputs` on the reported host inputs. The remaining unexercised
+host paths are the standard A3 ones:
+
+- `release.traindev_labels` partition locks;
+- G.5 tail-law binding (`release.g5_tail_laws`, which needs the G.5 table directory's `build.json`);
+- `AF.training_rows`.
+
+The `measure`, `admit` and `preflight` steps were reviewed earlier and are unaffected.
+
+## (5) Tests and full suite
+
+- **My run at `c04ffc2a`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **116 passed, 7 skipped**.
+- **Local's report** (`local-report-20261211-a4-split` @ `5ff439d7`) and the worker review give a matched full
+  suite of 199/199 FAILED/ERROR IDs, **0 new and 0 missing**. The five extra passes are the new tests.
+
+**Minor.** `_primary_dev_sources` hard-codes v1 for Sweep 1 and Sweep 2. Reading the digest from each loaded receipt,
+as `arms_freeze` does, would remove the assumption, though the result is identical today.
+
+**Compute next.** After the merge and its review-only commit, run a fresh-checkout `build-inputs`. Confirm
+`dropped_forbidden_fields` = `{"sweep1":{"metric":4999},"sweep2":{"metric":5012},"g5":{}}`. Then run `measure`,
+`admit`, `preflight` and the train/dev dry-run.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ c04ffc2aeba790d4dd75382d16e298504229363d
+
+---
+
+# Addendum: reading /proc fields directly, @ `faaf7cc4da6b86451a91990bc2e87c572451a408`
+
+## Scope
+
+**Target.** One commit on main `673d5ff6`, which already carries the split fix. It changes `a4_run.py` (+?/−?, 28
+lines) and `test_c3_a4_run.py`.
+
+**Trigger.** Compute report 215: `build-inputs` passed, then `measure` STOPped because GNU `tr` refuses a file
+operand.
+
+## Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main.
+- The branch merges cleanly.
+
+## All four call sites are converted, with identical comparisons: pass
+
+The four sites are:
+
+- `_measurement_identity`: the server's `cmdline` and its `environ`;
+- `_recheck_isolation`: the server's `environ`;
+- `preflight`: the server's `cmdline`.
+
+Each now calls `_read_proc_text`, which:
+
+- reads `/proc/<pid>/<name>` as bytes, accepting only `cmdline` or `environ` and a positive integer PID;
+- replaces NUL with newline and decodes the result as UTF-8. That is the same wire form the old `tr` pipe produced.
+
+The callers keep their comparisons unchanged:
+
+- `splitlines()` and dropping empty lines;
+- argv `[0]` must be named `llama-server`, and `args[1:] == runtime["flags"]` must hold exactly;
+- exactly one `CUDA_VISIBLE_DEVICES=<leased UUID>` line.
+
+No `tr` invocation remains in `r1/c3`. The remaining subprocesses take plain arguments:
+
+- `nvidia-smi` with query flags;
+- `sha256sum` with file operands;
+- `ss -ltnp` with one filter argument, `"sport = :<port>"`, which is the documented quoted-filter form.
+
+None of them passes a file operand to a filter-only tool.
+
+## Failure handling: pass
+
+An unreadable, missing or invalid field raises `InfrastructureStop`: `OSError` covers permission denied and ENOENT,
+and `UnicodeError` covers bad bytes. An invalid request raises `ProtocolStop`. These reads happen in `measure` and in
+the pre-attempt `preflight`, or in a pre-seal isolation check. That matches the previous fail-closed behaviour, and
+an admission or preflight refusal still leaves the attempt unused.
+
+**Minor.** A non-UTF-8 byte anywhere in the server's environment would now STOP the run. The old path could also
+fail, at decode. Decoding with `errors="surrogateescape"` and comparing only the ASCII `CUDA_VISIBLE_DEVICES` line
+would avoid a spurious STOP. This does not block.
+
+## Tests
+
+- **My run at `faaf7cc4`** on macOS: `test_c3_a4_run.py` and `test_c3_a4_freeze.py` give **118 passed, 8
+  skipped**. The extra skip is the live-Linux test.
+- **New tests:**
+  - a process-generated NUL fixture, and a check that the legacy `tr` operand form is no longer issued;
+  - refusal of missing or invalid fields;
+  - a live Linux `/proc` read. On macOS it is skipped, so it needs Compute's Linux run (report 217) to pass.
+
+**Condition.** Compute's Linux focused run (report 217) must pass, including the live `/proc` test, and the usual
+matched full-suite comparison must show 0 new failures before the merge. After that, `measure` can rerun on Ada.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ faaf7cc4da6b86451a91990bc2e87c572451a408
