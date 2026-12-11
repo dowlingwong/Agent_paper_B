@@ -1120,3 +1120,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **08:45:** Local pane died (dsh exit 1): the relay returned 400 'Function tools with reasoning_effort are not supported for MaaS_GP_6.2_astra_20261117_OFF in /v1/chat/completions'. Retry smoke via the same patch works now (transient); relay /v1/models lists only step-5. The upstream name in the error is not StepFun-like → flagged to the author (bears on what the relay's 'step-5' is; Step5 test disclosed served model = relay label). Local restarted.
 
 **09:30:** A4 forbidden-field projection delivered (0a050c22; worker review accepted 883ae23c) → coordinator recheck routed; Compute 209 tried build-inputs on the unmerged branch and was refused by the publication guard (expected — code must be on main). step-5 236.51 CNY.
+
+**10:15:** A4 forbidden-field projection MERGED to main (suite SAME-FAILURE-IDS; D8 OK; release.py unchanged). Compute cleared: build-inputs (dropped fields must equal sweep1 metric 4,999 / sweep2 metric 5,012 / g5 none) → measure/admit/preflight → dry-run.
