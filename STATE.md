@@ -1160,3 +1160,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **20:45:** A4 inputs rebuilt at 265d1616/0ea2bc48 (compute 223; manifest 5977d2ce; 6,658; dropped fields exact). Writer refreshed the run authorization (be937a72; draft c8e65edc; 3 fields) → final coordinator recheck (with publication simulation) routed; then the author's signature. step-5 585.60 CNY.
 
 **21:00:** A4 run authorization final recheck ACCEPTED (939b2f80 @ be937a72; draft c8e65edc re-hashed; publication simulation PASS up to host-only files). Signature item → AUTHOR.md.
+
+**21:45:** Local has no runnable card (D.3c C7 accepted; pre-declaration waits on C5/C6/C8 + two policies). Carded Compute C5/C6/C8 (engineering only). Two D.3c policy choices (baseline counted_in_w vs separate; verify per_call vs fixed_pair) → AUTHOR.md with recommendations. A4 still awaits the author's signature.

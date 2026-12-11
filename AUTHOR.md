@@ -300,3 +300,13 @@ A4 on the 6,658 IDs, dev-only isotonic calibration (R1-A4-DECISIONS). Expected �
 Publication: signed copy docs/r1/authorizations/c3_a4_predict_only_20261211.md (only approved/signed_utc/signed_by change) + PLAN row
 R1-A4-PREDICT-ONLY in a dated (author) table.
 **Proposed reply (NOT yet given by the author):** "签 A4 运行授权：按审阅包批准草案 c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648（执行 code 265d16162c1e1738d5677dcf0b1894fb7d18cb64、审阅 0ea2bc48317156956ac015093f90efaac908065d、输入清单 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6，准入空闲显存 34816 MiB，max_tokens 256，报告线 8 卡时，最多两次尝试；发布时只改 approved/signed_utc/signed_by）+ 推 main"
+
+## 11 Dec — D.3c: two policy choices for the pre-declaration (Level 2, author; D.3c is optional for submission)
+From the accepted C7 outcome unit (review 2caad032): the D.3c pre-declaration must fix
+1. **baseline_policy** — (a) `counted_in_w`: the start configuration's baseline run is one of the W = 20 worker runs (what the accepted C2
+   harness already does; no new code) — **recommended**; (b) `separate_shared_setup`: a shared per-instance baseline outside W (needs a
+   reviewed harness adaptation).
+2. **verify-seed policy** — (a) `per_call`: fresh verify seed pair per call, as in D.3's signed verify-seed option and the D.3c draft
+   (needs a small harness unit for per-step seed selection) — **recommended**; (b) `fixed_pair`: one authorized pair reused for all calls
+   (no new code, but a deviation from the draft).
+**Proposed reply (NOT yet given by the author):** "D.3c 两项按建议：baseline 计入 W（counted_in_w）；verify 种子按调用取新对（per_call）"
