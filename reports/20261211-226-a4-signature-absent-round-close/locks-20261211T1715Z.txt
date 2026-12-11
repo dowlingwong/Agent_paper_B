@@ -1,0 +1,55 @@
+== Ada locks ==
+/data1/zli538/paperb_p4_20261127/gpu2.lock
+/data1/zli538/e2_preflight_20261202/lease.lock
+/data1/zli538/r1_locks/cpus-64-79.lock
+/data1/zli538/r1_locks/gpu2.lock
+/data1/zli538/r1_locks/gpu7.lock
+/data1/zli538/r1_locks/gpu6.lock
+/data1/zli538/r1_locks/gpu0.lock
+/data1/zli538/r1_locks/gpu3.lock
+/data1/zli538/r1_locks/cpus-64-79.dryrun-a05.lock
+/data1/zli538/r1_locks/gpu5.lock
+/data1/zli538/paperb_p4_20261127/gpu2.lock fuser=
+/data1/zli538/e2_preflight_20261202/lease.lock fuser=
+/data1/zli538/r1_locks/cpus-64-79.lock fuser=
+/data1/zli538/r1_locks/gpu2.lock fuser=
+/data1/zli538/r1_locks/gpu7.lock fuser=
+/data1/zli538/r1_locks/gpu6.lock fuser=
+/data1/zli538/r1_locks/gpu0.lock fuser=
+/data1/zli538/r1_locks/gpu3.lock fuser=
+/data1/zli538/r1_locks/cpus-64-79.dryrun-a05.lock fuser=
+/data1/zli538/r1_locks/gpu5.lock fuser=
+/data1/zli538/r1_locks/gpu1.lock fuser=
+/data1/zli538/r1_locks/gpu4.lock fuser=
+== TASL-2 locks ==
+/home/dowling/r1_tracks/venv/.lock
+/home/dowling/r1_tracks/venv_audit/.lock
+/home/dowling/r1_locks/cpus-12-15.lock
+/home/dowling/r1_locks/cpus-0-3.lock
+/home/dowling/r1_locks/cpus-16-31.lock
+/home/dowling/r1_locks/cpus-4-7.lock
+/home/dowling/r1_locks/gpu0.lock
+/home/dowling/autoresearch_harness/uv.lock
+/home/dowling/r1_tracks/venv/.lock fuser=
+/home/dowling/r1_tracks/venv_audit/.lock fuser=
+/home/dowling/r1_locks/cpus-12-15.lock fuser=
+/home/dowling/r1_locks/cpus-0-3.lock fuser=
+/home/dowling/r1_locks/cpus-16-31.lock fuser=
+/home/dowling/r1_locks/cpus-4-7.lock fuser=
+/home/dowling/r1_locks/gpu0.lock fuser=
+/home/dowling/autoresearch_harness/uv.lock fuser=
+== TASL-7 locks ==
+/home/dowling/r1_tracks/venv/.lock
+/home/dowling/autoresearch_harness/uv.lock
+/home/dowling/r1_locks/cpus-4-7.lock
+/home/dowling/r1_locks/gpu0.lock
+/home/dowling/r1_locks/cpus-0-3.lock
+/home/dowling/r1_locks/cpus-16-31.lock
+/home/dowling/r1_locks/cpus-12-15.lock
+/home/dowling/r1_tracks/venv/.lock fuser=
+/home/dowling/autoresearch_harness/uv.lock fuser=
+/home/dowling/r1_locks/cpus-4-7.lock fuser=
+/home/dowling/r1_locks/gpu0.lock fuser=
+/home/dowling/r1_locks/cpus-0-3.lock fuser=
+/home/dowling/r1_locks/cpus-16-31.lock fuser=
+/home/dowling/r1_locks/cpus-12-15.lock fuser=

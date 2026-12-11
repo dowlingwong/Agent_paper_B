@@ -1,0 +1,43 @@
+# Queue and signature state at 2026-12-11T17:14:13Z
+-- refs --
+origin/main dfe9668299392abab03a6e05b081f450bf3e6dce 2026-12-11 16:24:30 +0100
+origin/coord/coordinator 321ec898ce6c2c9b82d249ce5b2d9e0bc5466837 2026-12-11 16:56:33 +0100
+origin/coord/compute 931a6a11f6b9bc6e40806dc244185e59bf90564a 2026-12-11 17:41:04 +0100
+-- A4 signed note ever reachable from any origin ref (commit count) --
+       0
+-- A4 row count in main PLAN --
+-- A4 authorizations on main --
+docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md
+docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md
+docs/r1/authorizations/TRACKP_P4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261208.md
+docs/r1/authorizations/TRACKP_P4_PREDICT_ONLY_REISSUE_B_DRAFT_20261208.md
+docs/r1/authorizations/trackp_p4_predict_only_20261208.md
+docs/r1/authorizations/trackp_p4_predict_only_b_20261208.md
+-- writer A4 draft hash --
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+-- D3c prerequisite commits on main --
+6210b29a NOT-on-main
+b8081b6a NOT-on-main
+d514a625 NOT-on-main
+7cfb99b4 NOT-on-main
+c9d26a8d NOT-on-main
+-- D3c pre-declaration keys on main --
+approved: false
+frozen: false
+arms_frozen_record_sha256: <pending>
+analysis_sha256: <pending>
+smoke_receipt_sha256: <pending>
+signed_by: <pending: author>
+-- AUTHOR A4 item marker --
+261:**Proposed reply (NOT yet given by the author):** "签 R1-POSTFREEZE-C1-UNIT5-CONFIRM：按审阅绑定 C1 单元 5 r1/c3/c1_rates.py（sha256 b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3，chain checkout 3c5d3597），链条检查已通过（576/576），正式 C1 在 T0 测试发布行之后用同一代码计算一次；单元 3、4 按放弃处理 + 推 main"
+271:**Proposed reply (NOT yet given by the author):** "HPO-REF 按方案 B：基础设施故障，审过后补完 tabular_mlp 的 36 个审计（保留已完成的 campaign 和 216 个审计并做哈希核对），重发 note 经独立审阅后由协调者发布并推 main"
+283:**Proposed reply (NOT yet given by the author):** "D.3c Q1–Q8 按备忘录建议：Q1(a) Q2(b) Q3=12 Q4(a) Q5(a) Q6(a，不够则 d) Q7(a) Q8=150 GPU 小时（smoke 投影更高则用投影，签字前报告）"
+292:**Proposed reply (NOT yet given by the author):** "HPO-REF 补审计允许第二次尝试：操作失误（稀疏 checkout 缺文件），审过修复后用完整 checkout 补跑 36 个审计，第一次的 STOP 收据保留并绑定；重发 note 经独立审阅后由协调者发布并推 main"
+294:## 11 Dec — Sign the A4 predict-only run authorization (Level 2, author)
+302:**Proposed reply (NOT yet given by the author):** "签 A4 运行授权：按审阅包批准草案 c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648（执行 code 265d16162c1e1738d5677dcf0b1894fb7d18cb64、审阅 0ea2bc48317156956ac015093f90efaac908065d、输入清单 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6，准入空闲显存 34816 MiB，max_tokens 256，报告线 8 卡时，最多两次尝试；发布时只改 approved/signed_utc/signed_by）+ 推 main"
+-- writer refreshed A4 draft --
+c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648  -
+-- main unsigned A4 draft --
+4727cb4d00e590bf430a52c3fffe59613ee25934924edf10f3c3b4a17786452a  -
+-- A4 row count in main PLAN --
+0

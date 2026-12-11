@@ -1,0 +1,42 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== host ==
+deepthought
+Fri Dec 11 17:13:39 UTC 2026
+== load ==
+ 18:13:39 up 114 days, 11:32,  2 users,  load average: 1.33, 1.41, 1.52
+== mem ==
+              total        used        free      shared  buff/cache   available
+Mem:            503          74         298           3         130         421
+Swap:             3           3           0
+== pool ==
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   562     9     520        32       0          0      1        0      0
+
+         Total   562     9     520        32       0          0      1        0      0
+== jobs ==
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/11/26 18:13:39
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== tmux ==
+no server running on /tmp/tmux-12100/default
+== paperb proc ==
+311398 /home/sweber/.vscode-server/code-c4453f8ea430795f941c1b2ff6c9321135a74a02 --cli-data-dir /home/sweber/.vscode-server/cli agent host
+1042883 /home/friemer/.vscode-server/code-dcd3ad6e368fbe19d03f37054a40dbaf40d676f4 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+1238928 /home/friemer/.vscode-server/code-c4453f8ea430795f941c1b2ff6c9321135a74a02 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+1407004 sh /home/amonsch/.vscode-server/cli/servers/Stable-8a14f0cc1b08d531eb83255ea3764ae22aa932b5/server/bin/code-server --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-79a96f6b-d46e-436a-9c86-e158efa3aa40
+1407011 /home/amonsch/.vscode-server/cli/servers/Stable-8a14f0cc1b08d531eb83255ea3764ae22aa932b5/server/node /home/amonsch/.vscode-server/cli/servers/Stable-8a14f0cc1b08d531eb83255ea3764ae22aa932b5/server/out/server-main.js --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-79a96f6b-d46e-436a-9c86-e158efa3aa40
+1651721 sh /work/sweber/vscode-server/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/bin/code-server --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-d3cc121f-9374-4038-b77d-805a446e0349
+1651727 /work/sweber/vscode-server/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /work/sweber/vscode-server/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/server-main.js --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-d3cc121f-9374-4038-b77d-805a446e0349
+1808407 bash -c echo "== host =="; hostname; date -u; echo "== load =="; uptime; echo "== mem =="; free -g; echo "== pool =="; condor_status -total 2>&1; echo "== jobs =="; condor_q -allusers 2>&1 | tail -15; echo "== tmux =="; tmux ls 2>&1; echo "== paperb proc =="; pgrep -af "a4|paperb|hpo|d3b|d3a" 2>/dev/null | head -20
+2484344 /home/friemer/.vscode-server/code-c4453f8ea430795f941c1b2ff6c9321135a74a02 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+4060220 /home/amonsch/.vscode-server/code-2d0b7506a36c1d6db9a466440131a8e01eab2289 --cli-data-dir /home/amonsch/.vscode-server/cli agent host

@@ -1,0 +1,17 @@
+== host ==
+TASL-2
+2026年 12月 11日 星期五 17:14:24 UTC
+== gpu ==
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 24564 MiB, 353 MiB, 23830 MiB, 0 %
+== apps ==
+== tmux ==
+no server running on /tmp/tmux-1008/default
+== paperb proc ==
+3206 /usr/bin/containerd-shim-runc-v2 -namespace moby -id f7e03e8493a0f2ecede69f17eb28ac4995fe0a43a8df7ca1aa340b0f521f3a04 -address /run/containerd/containerd.sock
+3208 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 02ecca211e08081ebcf284a6187f66a9d7bcd07f7580c729ef792cab427dbda4 -address /run/containerd/containerd.sock
+3278 redis-server *:6379
+1689270 /home/zhixu/.local/bin/herdr server
+1883517 /home/zhixu/.nvm/versions/node/v24.19.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex -c features.code_mode_host=true app-server --listen unix://
+3685178 /home/zhixu/.nvm/versions/node/v24.19.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex app-server proxy
+3735590 bash -c echo "== host =="; hostname; date -u; echo "== gpu =="; nvidia-smi --query-gpu=index,uuid,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader; echo "== apps =="; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader; echo "== tmux =="; tmux ls 2>&1; echo "== paperb proc =="; pgrep -af "a4|paperb|g5|g1b|serve" 2>/dev/null | head -20; echo "== locks =="; for l in ~/r1_tracks/*.lock ~/*.lock; do [ -e "$l" ] && echo "$l $(fuser "$l" 2>&1)"; done
+== locks ==

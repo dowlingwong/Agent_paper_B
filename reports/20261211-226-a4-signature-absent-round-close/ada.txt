@@ -1,0 +1,59 @@
+== host ==
+ucrtasl
+Fri Dec 11 05:13:53 PM UTC 2026
+== gpu ==
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 49140 MiB, 6 MiB, 48427 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 49140 MiB, 7954 MiB, 40478 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 49140 MiB, 8878 MiB, 39554 MiB, 100 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 49140 MiB, 26294 MiB, 22139 MiB, 71 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 49140 MiB, 9475 MiB, 38957 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 49140 MiB, 26624 MiB, 21808 MiB, 76 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 49140 MiB, 5 MiB, 48427 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 49140 MiB, 8505 MiB, 39928 MiB, 100 %
+== apps ==
+2526053, nvidia-cuda-mps-server, 28 MiB
+3095640, /data2/jzhan744/bakery-work/baguette-env-t1/../.venv-gs/bin/python, 2567 MiB
+3194969, /data2/jzhan744/bakery-work/baguette-env-t1/../.venv-gs/bin/python, 2806 MiB
+3195730, /data2/jzhan744/bakery-work/baguette-env-t1/../.venv-gs/bin/python, 2488 MiB
+2633739, nvidia-cuda-mps-server, 28 MiB
+2633279, ../.venv-gs/bin/python, 3054 MiB
+2633529, ../.venv-gs/bin/python, 2842 MiB
+2633810, ../.venv-gs/bin/python, 2840 MiB
+1373064, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26240 MiB
+2633689, nvidia-cuda-mps-server, 28 MiB
+2633266, ../.venv-gs/bin/python, 3268 MiB
+2633521, ../.venv-gs/bin/python, 2840 MiB
+2633792, ../.venv-gs/bin/python, 2840 MiB
+1590702, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26570 MiB
+3071768, nvidia-cuda-mps-server, 28 MiB
+2216932, ../.venv-gs/bin/python, 3150 MiB
+2698391, ../.venv-gs/bin/python, 2840 MiB
+3226039, /data2/jzhan744/bakery-work/baguette-env-t1/../.venv-gs/bin/python, 2406 MiB
+== tmux ==
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+== paperb proc ==
+6584 next-server (v16.3.4)
+7207 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 0bceb4ed06900a8689ff3b0c707296e96d7d73e69a4a2b7bdc87c35afead778b -address /run/containerd/containerd.sock
+7252 /usr/bin/containerd-shim-runc-v2 -namespace moby -id a96071fd3cd2670905c439ed450b9737cd64632b1db453b381ba48258a7ac8be -address /run/containerd/containerd.sock
+7382 ./server --port 8080
+7541 redis-server *:6379
+16567 /home/shuohantao/.vscode-server/code-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1 --cli-data-dir /home/shuohantao/.vscode-server/cli agent host
+145747 /home/dijiezhu/.vscode-server/code-07f806f999227108933c2e30515b26eecc1fda74 --cli-data-dir /home/dijiezhu/.vscode-server/cli agent host
+163671 /home/jzhan744/.vscode-server/code-07f806f999227108933c2e30515b26eecc1fda74 --cli-data-dir /home/jzhan744/.vscode-server/cli agent host
+262057 /home/asif/.vscode-server/code-04c0d99f4fb0d8afe6ce4f0c58e31e183ac3e4b1 --cli-data-dir /home/asif/.vscode-server/cli agent host
+305196 /home/zizheng/.vscode-server/code-7debcd0e2acdea1c52de81bf9ee1620444407dda --cli-data-dir /home/zizheng/.vscode-server/cli agent host
+317785 bash -c read -r HF_TOKEN; export HF_TOKEN HF_HUB_ENABLE_HF_TRANSFER=1 HF_HOME=/data4/mingxuan/data/axis-bench/data/hf_mirror/.hf_home; mkdir -p /data4/mingxuan/data/axis-bench/data/hf_mirror; cd ~/axis_backup && nohup $(cat runner/python_path) -u hf_mirror.py /data4/mingxuan/data/axis-bench/data/hf_mirror > hf_mirror.log 2>&1 < /dev/null & echo $! > ~/axis_backup/hf_mirror.pid; echo STARTED
+317787 /data4/mingxuan/home/miniconda3/bin/python3 -u hf_mirror.py /data4/mingxuan/data/axis-bench/data/hf_mirror
+423192 /home/xzhan006/.vscode-server/code-2a59476c9bfcb90b3ddc372c36762471b7dfad1c --cli-data-dir /home/xzhan006/.vscode-server/cli agent host
+429894 /home/yuanliu/.vscode-server/code-07f806f999227108933c2e30515b26eecc1fda74 --cli-data-dir /home/yuanliu/.vscode-server/cli agent host
+475550 /usr/lib/openssh/sftp-server
+671702 /home/zihaozhao/.codex/packages/app-server-daemon/releases/0.177.1-x86_64-unknown-linux-musl/bin/codex app-server daemon pid-update-loop
+783875 /home/xzhan006/.local/bin/herdr server
+1219483 tmux new-session -d -s validation -n slurm -c /data4/jzhan744/yjia/DriveRecon
+1237020 /home/zehaowang/.local/bin/herdr server
+1298402 /home/zli538/.local/bin/herdr server
+== root ==
+ls: cannot access '/data1/zli538/a4-predict-20261211a': No such file or directory
+== locks ==

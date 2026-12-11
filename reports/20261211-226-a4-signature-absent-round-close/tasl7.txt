@@ -1,0 +1,15 @@
+== host ==
+TASL-7
+Fri Dec 11 05:13:39 PM UTC 2026
+== gpu ==
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 24564 MiB, 48 MiB, 24025 MiB, 0 %
+== apps ==
+== tmux ==
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+== paperb proc ==
+2272 /usr/local/bin/ollama serve
+1349162 /home/tianyu/.local/bin/herdr-core serve
+2818210 bash -c echo "== host =="; hostname; date -u; echo "== gpu =="; nvidia-smi --query-gpu=index,uuid,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader; echo "== apps =="; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader; echo "== tmux =="; tmux ls 2>&1; echo "== paperb proc =="; pgrep -af "a4|paperb|g5|g1b|serve" 2>/dev/null | head -20; echo "== locks =="; for l in ~/r1_tracks/*.lock ~/*.lock; do [ -e "$l" ] && echo "$l $(fuser "$l" 2>&1)"; done
+4096173 codex -c features.code_mode_host=true app-server --listen unix://
+4102729 /home/zhixu/.local/bin/herdr server
+== locks ==
