@@ -1,0 +1,4 @@
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 24564 MiB, 48 MiB, 24025 MiB, 0 %
+---
+---
+/dev/nvme0n1p2  1.9T  1.4T  447G  75% /

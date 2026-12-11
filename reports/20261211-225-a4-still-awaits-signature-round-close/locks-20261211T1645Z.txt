@@ -1,0 +1,31 @@
+=== tasl2 ===
+总计 16
+drwxrwxr-x  4 dowling dowling 4096 11月 26 14:53 .
+drwxr-x--- 23 dowling dowling 4096 11月 28 17:52 ..
+drwxrwxr-x  2 dowling dowling 4096 11月 17 15:42 bin
+-rw-rw-r--  1 dowling dowling    0 12月  3 08:30 cpus-0-3.lock
+-rw-------  1 dowling dowling    0 11月 27 18:57 cpus-12-15.lock
+-rw-rw-r--  1 dowling dowling    0 11月 28 15:49 cpus-16-31.lock
+-rw-rw-r--  1 dowling dowling    0 12月  3 08:30 cpus-4-7.lock
+-rw-rw-r--  1 dowling dowling    0 12月  3 08:30 gpu0.lock
+drwx------  2 dowling dowling 4096 11月 16 01:54 _to_delete
+--- held locks
+=== tasl7 ===
+total 20
+drwxrwxr-x  4 dowling dowling 4096 Dec  3 20:12 .
+drwxr-xr-x 21 dowling dowling 4096 Nov 25 22:52 ..
+drwxrwxr-x  2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 08:29 gpu0.lock
+drwx------  2 dowling dowling 4096 Nov 15 13:24 _to_delete
+-rw-rw-r--  1 dowling dowling   76 Nov 18 17:18 trackp_evidence.log
+--- held locks
+=== ada_server ===
+total 8
+drwx------  2 zli538 zli538 4096 Dec  8 18:30 .
+drwxr-x--- 44 zli538 zli538 4096 Dec 11 02:34 ..
+-rw-------  1 zli538 zli538    0 Dec  8 18:30 gpu0.lock
+--- held locks

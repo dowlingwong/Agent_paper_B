@@ -1,0 +1,22 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== condor_status -total ==
+  X86_64/LINUX   571     9     529        32       0          0      1        0      0
+
+         Total   571     9     529        32       0          0      1        0      0
+== CUDADeviceName histogram ==
+    571 undefined
+== condor_q -allusers ==
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/11/26 17:39:52
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+dwong   ID: 760355  12/11 17:26      _      1      _      1 760355.0
+
+Total for query: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+== free/load ==
+              total        used        free      shared  buff/cache   available
+Mem:            503          74         299           3         129         422
+ 17:39:52 up 114 days, 10:59,  2 users,  load average: 1.73, 1.54, 1.46

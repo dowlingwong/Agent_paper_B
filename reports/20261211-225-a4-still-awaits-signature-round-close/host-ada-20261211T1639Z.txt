@@ -1,0 +1,46 @@
+ucrtasl
+2026-12-11T16:39:35Z
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+7207 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 0bceb4ed06900a8689ff3b0c707296e96d7d73e69a4a2b7bdc87c35afead778b -address /run/containerd/containerd.sock
+7252 /usr/bin/containerd-shim-runc-v2 -namespace moby -id a96071fd3cd2670905c439ed450b9737cd64632b1db453b381ba48258a7ac8be -address /run/containerd/containerd.sock
+317785 bash -c read -r HF_TOKEN; export HF_TOKEN HF_HUB_ENABLE_HF_TRANSFER=1 HF_HOME=/data4/mingxuan/data/axis-bench/data/hf_mirror/.hf_home; mkdir -p /data4/mingxuan/data/axis-bench/data/hf_mirror; cd ~/axis_backup && nohup $(cat runner/python_path) -u hf_mirror.py /data4/mingxuan/data/axis-bench/data/hf_mirror > hf_mirror.log 2>&1 < /dev/null & echo $! > ~/axis_backup/hf_mirror.pid; echo STARTED
+317787 /data4/mingxuan/home/miniconda3/bin/python3 -u hf_mirror.py /data4/mingxuan/data/axis-bench/data/hf_mirror
+1219483 tmux new-session -d -s validation -n slurm -c /data4/jzhan744/yjia/DriveRecon
+2521332 claude --resume 64de1a4f-03ed-42d5-be8e-0f3717d43f3d --dangerously-skip-permissions
+2853012 /home/xzhan006/.local/share/codex-fleet/node-v24.22.0-linux-x64/bin/node /home/xzhan006/.local/share/clausona/index.js run codex:CodexA -- resume 01a14f90-bd51-7361-a4b6-60ac97defe73 -m gpt-6.1-sol -c model_reasoning_effort=max --dangerously-bypass-approvals-and-sandbox
+2853197 /home/xzhan006/.local/share/codex-fleet/node-v24.22.0-linux-x64/bin/node /home/xzhan006/.local/share/codex-fleet/npm/lib/node_modules/@openai/codex/bin/codex.js resume 01a14f90-bd51-7361-a4b6-60ac97defe73 -m gpt-6.1-sol -c model_reasoning_effort=max --dangerously-bypass-approvals-and-sandbox
+2853221 /home/xzhan006/.local/share/codex-fleet/npm/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex resume 01a14f90-bd51-7361-a4b6-60ac97defe73 -m gpt-6.1-sol -c model_reasoning_effort=max --dangerously-bypass-approvals-and-sandbox
+3000405 bash -c hostname; date -u +%FT%TZ; tmux ls 2>&1 | head -20; pgrep -af "a4|hpo|theory-diagnostics|g1b|g5" 2>/dev/null | head -10; echo "--- gpu"; nvidia-smi --query-gpu=index,uuid,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader 2>&1; echo "--- compute procs"; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader 2>&1 | head -20; echo "--- df"; df -h /data1 2>/dev/null | tail -1
+--- gpu
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 49140 MiB, 26406 MiB, 22027 MiB, 89 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 49140 MiB, 9010 MiB, 39422 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 49140 MiB, 8664 MiB, 39768 MiB, 100 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 49140 MiB, 26294 MiB, 22139 MiB, 83 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 49140 MiB, 9008 MiB, 39425 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 49140 MiB, 26624 MiB, 21808 MiB, 86 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 49140 MiB, 5 MiB, 48427 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 49140 MiB, 9151 MiB, 39282 MiB, 100 %
+--- compute procs
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 916883, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26352 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2526053, nvidia-cuda-mps-server, 28 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2449472, ../.venv-gs/bin/python, 2840 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2514740, ../.venv-gs/bin/python, 3052 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2579240, ../.venv-gs/bin/python, 3052 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633739, nvidia-cuda-mps-server, 28 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633279, ../.venv-gs/bin/python, 2840 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633529, ../.venv-gs/bin/python, 2842 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633810, ../.venv-gs/bin/python, 2840 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 1373064, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26240 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633689, nvidia-cuda-mps-server, 28 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633266, ../.venv-gs/bin/python, 3268 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633521, ../.venv-gs/bin/python, 2840 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633792, ../.venv-gs/bin/python, 2840 MiB
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 1590702, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26570 MiB
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 3071768, nvidia-cuda-mps-server, 28 MiB
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 2216932, ../.venv-gs/bin/python, 3150 MiB
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 2626505, ../.venv-gs/bin/python, 3052 MiB
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 2698391, ../.venv-gs/bin/python, 2840 MiB
+--- df
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1

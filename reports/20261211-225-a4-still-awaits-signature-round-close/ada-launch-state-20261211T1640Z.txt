@@ -1,0 +1,8 @@
+== run root ==
+ls: cannot access '/data1/zli538/a4-predict-20261211a': No such file or directory
+== gpu1 ==
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 39352 MiB, 100 %
+== tmux ==
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)

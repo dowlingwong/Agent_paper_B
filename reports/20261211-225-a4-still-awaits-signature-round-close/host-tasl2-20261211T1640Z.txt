@@ -1,0 +1,10 @@
+TASL-2
+2026-12-11T16:40:10Z
+no server running on /tmp/tmux-1008/default
+3206 /usr/bin/containerd-shim-runc-v2 -namespace moby -id f7e03e8493a0f2ecede69f17eb28ac4995fe0a43a8df7ca1aa340b0f521f3a04 -address /run/containerd/containerd.sock
+3208 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 02ecca211e08081ebcf284a6187f66a9d7bcd07f7580c729ef792cab427dbda4 -address /run/containerd/containerd.sock
+3720852 bash -c hostname; date -u +%FT%TZ; tmux ls 2>&1 | head -20; pgrep -af "a4|hpo|theory-diagnostics|g1b|g5" 2>/dev/null | head -10; echo "--- gpu"; nvidia-smi --query-gpu=index,uuid,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader 2>&1; echo "--- compute procs"; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader 2>&1 | head -20; echo "--- df"; df -h /data1 2>/dev/null | tail -1
+--- gpu
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 24564 MiB, 353 MiB, 23830 MiB, 0 %
+--- compute procs
+--- df

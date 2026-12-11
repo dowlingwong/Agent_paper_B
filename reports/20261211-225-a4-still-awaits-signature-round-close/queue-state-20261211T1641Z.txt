@@ -1,0 +1,27 @@
+# Queue and signature state at 2026-12-11T16:41Z
+-- refs --
+origin/main dfe9668299392abab03a6e05b081f450bf3e6dce 2026-12-11 16:24:30 +0100
+origin/coord/coordinator 321ec898ce6c2c9b82d249ce5b2d9e0bc5466837 2026-12-11 16:56:33 +0100
+origin/coord/compute 5208368bb1c1ea380529e381366369726409158f 2026-12-11 17:07:24 +0100
+-- signed A4 note paths on main --
+docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md
+-- R1-A4-PREDICT-ONLY count in main PLAN: 0
+-- refreshed draft sha256 --
+c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648  -
+-- D3c prerequisite commits --
+6210b29a NOT-on-main
+b8081b6a NOT-on-main
+d514a625 NOT-on-main
+7cfb99b4 NOT-on-main
+c9d26a8d NOT-on-main
+-- D3c pre-declaration keys --
+approved: false
+frozen: false
+arms_frozen_record_sha256: <pending>
+analysis_sha256: <pending>
+smoke_receipt_sha256: <pending>
+signed_by: <pending: author>
+-- Local D3c branch tips --
+local-20261211-d3c-c7-outcome d68f361955e094c78b6f3a24b5103436e23fcc6e 2026-12-11 17:30:20 +0100
+local-report-20261211-d3c-seed-namespaces 3e9fbb48b289d29d06c6f73648b30efda44fea8f 2026-12-11 17:01:08 +0100
+review-20261211-d3c-seed-namespaces e0d52f10865fa57c177522dd4d3ba79dd3b30a9b 2026-12-11 16:57:28 +0100
