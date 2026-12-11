@@ -46,11 +46,16 @@ def _verify(step, instance_seed, declared_seeds=None):
 def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9, skips=69,
               verifies=1, invalid=1, keeps=3, unfundable=False, gpu="NVIDIA RTX 4090",
               metric_direction="maximize", controller_calls=1, failed=0,
-              verify_seed_policy="per_call", verify_seeds=None):
+              verify_seed_policy="per_call", verify_seeds=None, verify_call_index=None):
     if policy == "separate_shared_setup":
         baseline = 0
     if arm == "A0":
         controller_calls = 0
+        verify_seed_policy, verify_seeds, verify_call_index = "none", None, None
+    if verify_seed_policy == "fixed_pair":
+        verify_call_index = 1 if verify_call_index is None else verify_call_index
+        if verify_seeds is None:
+            verify_seeds = [N.verify_seed(seed, verify_call_index, 0), N.verify_seed(seed, verify_call_index, 1)]
     calls = executes + skips + invalid + int(unfundable) + failed
     start = _h(f"start:{node}:{seed}")
     effective_keeps = min(keeps, executes)
@@ -101,7 +106,8 @@ def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9,
             "gpu_model": gpu, "infra_attempts": 1, "start_config_hash": start, "final_config_hash": final,
             "baseline_worker_runs": baseline, "compute": _compute(arm, separate=policy == "separate_shared_setup"),
             "summary": summary, "ledger": entries, "metric_direction": metric_direction,
-            "verify_seed_policy": verify_seed_policy, "verify_seeds": verify_seeds}
+            "verify_seed_policy": verify_seed_policy, "verify_seeds": verify_seeds,
+            "verify_call_index": verify_call_index}
 
 
 def _audit(campaign, *, delta=0.01):
@@ -139,12 +145,12 @@ def _shared_baselines(campaigns):
             for seed in range(O.INSTANCE_BLOCKS[node][0], O.INSTANCE_BLOCKS[node][1] + 1)]
 
 
-def _design(policy="counted_in_w"):
+def _design(policy="counted_in_w", verify_seed_policy="per_call"):
     campaigns, audits = [], []
     for arm in O.ARMS:
         for node in O.NODES:
             for seed in range(O.INSTANCE_BLOCKS[node][0], O.INSTANCE_BLOCKS[node][1] + 1):
-                campaign = _campaign(arm, node, seed, policy=policy,
+                campaign = _campaign(arm, node, seed, policy=policy, verify_seed_policy=verify_seed_policy,
                                      executes=10 if arm == "A0" else 9, verifies=0 if arm == "A0" else 1)
                 campaigns.append(campaign)
                 audits.append(_audit(campaign))
@@ -280,13 +286,27 @@ def test_sigma_source_bytes_and_values_are_pinned():
 
 def test_fixed_pair_verify_policy_is_explicit_and_bound():
     campaign = _campaign("A2", "mlab_cifar10", 71001, verify_seed_policy="fixed_pair",
-                         verify_seeds=[201, 202])
+                         verify_seeds=[N.verify_seed(71001, 1, 0), N.verify_seed(71001, 1, 1)],
+                         verify_call_index=1)
     row = O.build_row(campaign, _audit(campaign), "counted_in_w")
     assert row["verifies"] == 1
     bad = copy.deepcopy(campaign)
     bad["ledger"][9]["verify"]["seeds"] = [203, 204]
     with pytest.raises(O.D3COutcomeError, match="fixed pair"):
         O.build_row(bad, _audit(bad), "counted_in_w")
+    bad = copy.deepcopy(campaign)
+    bad["verify_seeds"] = [79001, 79002]
+    with pytest.raises(O.D3COutcomeError, match="namespace"):
+        O.build_row(bad, _audit(bad), "counted_in_w")
+
+
+def test_full_fixed_pair_table_includes_verify_less_a0():
+    campaigns, audits = _design(verify_seed_policy="fixed_pair")
+    table = O.build_table(campaigns, audits, sigma_node=_sigma(), sigma_source=_sigma_source(),
+                          baseline_policy="counted_in_w")
+    assert table["verify_seed_policy"] == "fixed_pair" and len(table["fixed_verify_pairs"]) == 36
+    assert table["rows"][0]["arm"] == "A0" and table["rows"][0]["verify_seed_policy"] == "none"
+    assert table["rows"][36]["verify_seed_policy"] == "fixed_pair"
 
 
 def test_verify_cannot_attach_to_a_terminal_proposal():
@@ -544,7 +564,8 @@ def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
                 "start_config_hash": expected["states"]["start"]["code_state_sha256"],
                 "final_config_hash": expected["states"]["lr_0_2"]["code_state_sha256"],
                 "baseline_worker_runs": 1, "compute": _compute("A0"), "summary": summary, "ledger": entries,
-                "metric_direction": "maximize", "verify_seed_policy": "per_call", "verify_seeds": None}
+                "metric_direction": "maximize", "verify_seed_policy": "none", "verify_seeds": None,
+                "verify_call_index": None}
     account = O._account_campaign(campaign, "counted_in_w", production=False)
     assert (account["worker_runs"], account["executes"], account["skips"], account["verifies"]) == (3, 2, 1, 0)
 
@@ -553,6 +574,7 @@ def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
     entries, summary = fixture.run_fixture(controlled_root, "controlled",
                                            controller=fixture.FixtureController(), keep_rule=fixture.FixtureKeepRule())
     campaign.update(arm="A2", final_config_hash=expected["states"]["lr_0_3"]["code_state_sha256"],
-                    summary=summary, ledger=entries)
+                    summary=summary, ledger=entries, verify_seed_policy="per_call",
+                    verify_seeds=None, verify_call_index=None)
     account = O._account_campaign(campaign, "counted_in_w", production=False)
     assert (account["worker_runs"], account["executes"], account["skips"], account["verifies"]) == (6, 1, 2, 1)

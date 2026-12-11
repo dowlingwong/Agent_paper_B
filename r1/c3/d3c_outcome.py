@@ -32,8 +32,9 @@ from r1.c3.analysis_guard import refuse_sealed
 STAGE = "D.3c"
 SCHEMA = "r1_d3c_outcome/v1"
 ANALYSIS_SCHEMA = "r1_d3c_analysis/v1"
-ANALYSIS_KEYS = frozenset({"schema", "stage", "baseline_policy", "verify_seed_policy", "bootstrap", "per_node",
-                           "coverage", "compute_and_mechanisms", "charges", "shared_baseline_charges"})
+ANALYSIS_KEYS = frozenset({"schema", "stage", "baseline_policy", "verify_seed_policy", "fixed_verify_pairs",
+                           "bootstrap", "per_node", "coverage", "compute_and_mechanisms", "charges",
+                           "shared_baseline_charges"})
 CAMPAIGN_SCHEMA = "r1_d3c_campaign_input/v1"
 CAMPAIGNS_SCHEMA = "r1_d3c_campaigns/v1"
 AUDIT_SCHEMA = "r1_d3c_y_audit/v1"
@@ -52,7 +53,7 @@ LLM_CALL_CAP = 80
 AUDIT_K = 10
 BOOT = 10_000
 BASELINE_POLICIES = ("counted_in_w", "separate_shared_setup")
-VERIFY_SEED_POLICIES = ("per_call", "fixed_pair")
+VERIFY_SEED_POLICIES = ("none", "per_call", "fixed_pair")
 CONTRASTS = (("A2", "A0"), ("A3", "A2"), ("A5", "A2"), ("A3", "A0"), ("A5", "A0"))
 SUMMARY_KEYS = frozenset({
     "schema", "worker_run_cap", "worker_runs", "worker_runs_remaining", "llm_call_cap", "llm_calls",
@@ -61,7 +62,7 @@ SUMMARY_KEYS = frozenset({
 CAMPAIGN_KEYS = frozenset({
     "schema", "arm", "node", "instance_seed", "gpu_model", "infra_attempts", "start_config_hash",
     "final_config_hash", "baseline_worker_runs", "compute", "summary", "ledger", "metric_direction",
-    "verify_seed_policy", "verify_seeds",
+    "verify_seed_policy", "verify_seeds", "verify_call_index",
 })
 COMPUTE_KEYS = frozenset({
     "worker_seconds", "baseline_worker_seconds", "proposer_gpu_seconds", "sidecar_gpu_seconds",
@@ -76,7 +77,8 @@ BASELINE_KEYS = frozenset({"schema", "node", "instance_seed", "instance_id", "co
                            "worker_runs", "worker_seconds", "gpu_model"})
 TABLE_KEYS = frozenset({
     "schema", "stage", "arms", "nodes", "instances_per_node", "worker_run_budget", "proposer_call_cap",
-    "memory_mode", "audit_k", "baseline_policy", "verify_seed_policy", "sigma_node", "shared_baselines", "rows",
+    "memory_mode", "audit_k", "baseline_policy", "verify_seed_policy", "fixed_verify_pairs", "sigma_node",
+    "shared_baselines", "rows",
 })
 ROW_KEYS = frozenset({
     "campaign_id", "stage", "arm", "node", "instance_id", "instance_seed", "memory_mode", "status",
@@ -85,6 +87,7 @@ ROW_KEYS = frozenset({
     "gpu_model", "infra_attempts", "audit_worker_seconds", *COMPUTE_KEYS, "executes", "skips",
     "verifies", "keeps", "invalid_proposals", "failed_proposals", "duplicates_proposed", "duplicates_executed",
     "rule_skips", "value_skips", "distinct_configs_executed", "unfundable", "terminal_no_run", "metric_direction",
+    "verify_seed_policy",
 })
 MECHANISM_KEYS = (
     "executes", "skips", "verifies", "keeps", "invalid_proposals", "failed_proposals", "duplicates_proposed",
@@ -247,6 +250,28 @@ def _check_shared_baselines(rows: list[dict], baseline_policy: str) -> list[dict
     return rows
 
 
+def _check_fixed_verify_pairs(policy: str, pairs: Any) -> dict:
+    if policy == "per_call":
+        if pairs != {}:
+            raise D3COutcomeError("per_call tables must not carry fixed verify pairs")
+        return {}
+    if policy != "fixed_pair" or not isinstance(pairs, dict):
+        raise D3COutcomeError("fixed_pair tables need an instance-to-pair mapping")
+    expected = {f"{node}__s{seed}" for node in NODES
+                for seed in range(INSTANCE_BLOCKS[node][0], INSTANCE_BLOCKS[node][1] + 1)}
+    if set(pairs) != expected:
+        raise D3COutcomeError("fixed verify pairs must cover exactly the 36 D.3c instances")
+    for instance, value in pairs.items():
+        node, seed_text = instance.rsplit("__s", 1)
+        seed = int(seed_text)
+        if not isinstance(value, list) or len(value) != 3 or not _is_int(value[0]) or \
+                not 1 <= value[0] <= LLM_CALL_CAP or not _is_int(value[1]) or not _is_int(value[2]):
+            raise D3COutcomeError("fixed verify pair entry is malformed")
+        if value[1:] != [N.verify_seed(seed, value[0], 0), N.verify_seed(seed, value[0], 1)]:
+            raise D3COutcomeError("fixed verify pair is outside the authorized instance namespace")
+    return pairs
+
+
 def _check_compute(compute: Any) -> dict:
     if not isinstance(compute, dict) or set(compute) != COMPUTE_KEYS or \
             any(not _is_num(compute[key]) or float(compute[key]) < 0 for key in COMPUTE_KEYS):
@@ -386,14 +411,25 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
     arm, node, seed = campaign["arm"], campaign["node"], campaign["instance_seed"]
     cid = campaign_id(arm, node, seed)
     if campaign.get("verify_seed_policy") not in VERIFY_SEED_POLICIES:
-        raise D3COutcomeError(f"{cid}: verify_seed_policy must be per_call or fixed_pair")
+        raise D3COutcomeError(f"{cid}: verify_seed_policy must be none, per_call or fixed_pair")
     declared_verify_seeds = campaign.get("verify_seeds")
-    if campaign["verify_seed_policy"] == "fixed_pair" and (
-            not isinstance(declared_verify_seeds, list) or len(declared_verify_seeds) != 2 or
-            any(type(seed) is not int for seed in declared_verify_seeds) or
-            not declared_verify_seeds[0] < declared_verify_seeds[1]):
-        raise D3COutcomeError(f"{cid}: fixed_pair verify seeds must be two strictly increasing integers")
-    if campaign["verify_seed_policy"] == "per_call" and declared_verify_seeds is not None:
+    verify_call_index = campaign.get("verify_call_index")
+    if arm == "A0":
+        if campaign["verify_seed_policy"] != "none" or declared_verify_seeds is not None or verify_call_index is not None:
+            raise D3COutcomeError(f"{cid}: A0 is verify-less and cannot declare verify seeds")
+    elif campaign["verify_seed_policy"] == "none":
+        raise D3COutcomeError(f"{cid}: controlled arms need per_call or fixed_pair verify seeds")
+    if campaign["verify_seed_policy"] == "fixed_pair":
+        if not isinstance(declared_verify_seeds, list) or len(declared_verify_seeds) != 2 or \
+                any(type(seed) is not int for seed in declared_verify_seeds) or \
+                not declared_verify_seeds[0] < declared_verify_seeds[1] or \
+                not _is_int(verify_call_index) or not 1 <= verify_call_index <= LLM_CALL_CAP:
+            raise D3COutcomeError(f"{cid}: fixed_pair verify seeds/call index are malformed")
+        if declared_verify_seeds != [N.verify_seed(seed, verify_call_index, 0),
+                                     N.verify_seed(seed, verify_call_index, 1)]:
+            raise D3COutcomeError(f"{cid}: fixed_pair verify seeds are outside the authorized instance namespace")
+    elif campaign["verify_seed_policy"] == "per_call" and \
+            (declared_verify_seeds is not None or verify_call_index is not None):
         raise D3COutcomeError(f"{cid}: per_call verify seeds must be derived, not separately declared")
     if campaign.get("metric_direction") != NODE_METRIC_DIRECTIONS[node]:
         raise D3COutcomeError(f"{cid}: metric_direction differs from the pinned node specification")
@@ -422,6 +458,8 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
             raise D3COutcomeError(f"{cid}: malformed ledger entry")
         if entry["decision"].startswith("stop_"):
             raise D3COutcomeError(f"{cid}: a stopped campaign cannot enter an outcome table")
+        if arm == "A0" and entry.get("verify") is not None:
+            raise D3COutcomeError(f"{cid}: A0 cannot carry a verify block")
 
     baseline = [entry for entry in ledger if entry["step"] == 0]
     summaries = [entry for entry in ledger if entry["decision"] == "campaign_summary"]
@@ -603,7 +641,7 @@ def build_row(campaign: Mapping[str, Any], audit: Mapping[str, Any] | None, base
         "campaign_id": cid, "stage": STAGE, "arm": account["arm"], "node": account["node"],
         "instance_id": account["instance_id"], "instance_seed": account["instance_seed"],
         "memory_mode": "history", "status": "complete", "y_raw": y_raw,
-        "metric_direction": account["metric_direction"],
+        "metric_direction": account["metric_direction"], "verify_seed_policy": campaign["verify_seed_policy"],
         "worker_runs": account["worker_runs"], "baseline_worker_runs": account["baseline_worker_runs"],
         "trial_worker_runs": account["trial_worker_runs"], "verify_worker_runs": account["verify_worker_runs"],
         "llm_calls": account["llm_calls"], "proposals": account["proposals"], "ended_on": account["ended_on"],
@@ -624,6 +662,7 @@ def _check_row(row: Any) -> None:
         raise D3COutcomeError("D.3c outcome row has the wrong keys")
     if row["stage"] != STAGE or row["arm"] not in ARMS or row["memory_mode"] != "history" or \
             row["status"] != "complete" or row["metric_direction"] not in ("maximize", "minimize") or \
+            row["verify_seed_policy"] not in VERIFY_SEED_POLICIES or \
             row["campaign_id"] != campaign_id(row["arm"], row["node"], row["instance_seed"]) or \
             row["instance_id"] != instance_id(row["node"], row["instance_seed"]):
         raise D3COutcomeError("D.3c outcome row identity is invalid")
@@ -659,6 +698,10 @@ def _check_row(row: Any) -> None:
         raise D3COutcomeError("D.3c row metric direction differs from the pinned node specification")
     if row["arm"] != "A5" and float(row["sidecar_gpu_seconds"]) != 0:
         raise D3COutcomeError("only A5 may charge sidecar GPU time")
+    if row["arm"] == "A0" and row["verify_seed_policy"] != "none":
+        raise D3COutcomeError("A0 outcome rows must be verify-less")
+    if row["arm"] != "A0" and row["verify_seed_policy"] == "none":
+        raise D3COutcomeError("controlled D.3c outcome rows need a verify seed policy")
     if row["arm"] == "A0" and (float(row["controller_seconds"]) != 0 or row["verifies"] != 0 or
                                row["unfundable"] != 0 or row["value_skips"] != 0):
         raise D3COutcomeError("A0 cannot have controller, verify, unfundable or value-skip charges")
@@ -675,8 +718,9 @@ def validate_table(table: Any, *, sigma_source: bytes) -> dict:
             table.get("audit_k") != AUDIT_K:
         raise D3COutcomeError("D.3c outcome table has the wrong schema or design constants")
     _check_policy(table["baseline_policy"])
-    if table.get("verify_seed_policy") not in VERIFY_SEED_POLICIES:
+    if table.get("verify_seed_policy") not in ("per_call", "fixed_pair"):
         raise D3COutcomeError("D.3c outcome table verify_seed_policy is invalid")
+    _check_fixed_verify_pairs(table["verify_seed_policy"], table.get("fixed_verify_pairs"))
     _check_sigma(table["sigma_node"], sigma_source)
     shared_baselines = _check_shared_baselines(table.get("shared_baselines"), table["baseline_policy"])
     baseline_by_instance = {row["instance_id"]: row for row in shared_baselines}
@@ -692,6 +736,11 @@ def validate_table(table: Any, *, sigma_source: bytes) -> dict:
     direction_by_instance: dict[str, str] = {}
     for row in rows:
         _check_row(row)
+        if row["arm"] == "A0":
+            if row["verify_seed_policy"] != "none":
+                raise D3COutcomeError("A0 outcome rows must be verify-less")
+        elif row["verify_seed_policy"] != table["verify_seed_policy"]:
+            raise D3COutcomeError("D.3c controlled outcome row verify policy differs from the table")
         baseline_expected = row["trial_worker_runs"] + row["verify_worker_runs"] + \
             (row["baseline_worker_runs"] if table["baseline_policy"] == "counted_in_w" else 0)
         if row["worker_runs"] != baseline_expected:
@@ -718,9 +767,16 @@ def build_table(campaigns: Iterable[Mapping[str, Any]], audits: Iterable[Mapping
     by_audit = _audits_by_campaign(audits)
     rows, used = [], set()
     verify_policies = set()
+    fixed_pairs: dict[str, list[int]] = {}
     for campaign in campaigns:
         account = _account_campaign(campaign, baseline_policy)
-        verify_policies.add(campaign["verify_seed_policy"])
+        if campaign["arm"] != "A0":
+            verify_policies.add(campaign["verify_seed_policy"])
+        if campaign["verify_seed_policy"] == "fixed_pair":
+            key = account["instance_id"]
+            pair = [campaign["verify_call_index"], *campaign["verify_seeds"]]
+            if fixed_pairs.setdefault(key, pair) != pair:
+                raise D3COutcomeError("D.3c arms of one instance must share one fixed verify pair")
         cid = account["campaign_id"]
         if cid in used:
             raise D3COutcomeError(f"{cid}: duplicate campaign input")
@@ -731,12 +787,14 @@ def build_table(campaigns: Iterable[Mapping[str, Any]], audits: Iterable[Mapping
     order = {arm: index for index, arm in enumerate(ARMS)}
     rows.sort(key=lambda row: (order[row["arm"]], NODES.index(row["node"]), row["instance_seed"]))
     if len(verify_policies) != 1:
-        raise D3COutcomeError("D.3c outcome table must use one verify_seed_policy for every campaign")
+        raise D3COutcomeError("D.3c controlled arms must use one verify_seed_policy")
+    verify_policy = next(iter(verify_policies))
+    fixed_verify_pairs = _check_fixed_verify_pairs(verify_policy, fixed_pairs if verify_policy == "fixed_pair" else {})
     table = {
         "schema": SCHEMA, "stage": STAGE, "arms": list(ARMS), "nodes": list(NODES),
         "instances_per_node": 12, "worker_run_budget": W, "proposer_call_cap": LLM_CALL_CAP,
         "memory_mode": "history", "audit_k": AUDIT_K, "baseline_policy": baseline_policy,
-        "verify_seed_policy": next(iter(verify_policies)),
+        "verify_seed_policy": verify_policy, "fixed_verify_pairs": fixed_verify_pairs,
         "sigma_node": sigma, "shared_baselines": baselines, "rows": rows,
     }
     return validate_table(table, sigma_source=sigma_source)
@@ -814,6 +872,7 @@ def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT,
     return {
         "schema": ANALYSIS_SCHEMA, "stage": STAGE, "baseline_policy": table["baseline_policy"],
         "verify_seed_policy": table["verify_seed_policy"],
+        "fixed_verify_pairs": table["fixed_verify_pairs"],
         "bootstrap": {"replicates": boot, "seed": bootstrap_seed, "generator": "numpy.random.Generator(PCG64)",
                       "interval": "95% percentile bootstrap, linear quantile",
                       "resampling": "paired whole instances within node; duplicate draws are distinct"},
@@ -835,8 +894,9 @@ def _contains_confirmatory_key(value: Any) -> bool:
 def _validate_analysis(report: Any) -> None:
     if not isinstance(report, dict) or set(report) != ANALYSIS_KEYS or report.get("schema") != ANALYSIS_SCHEMA or \
             report.get("stage") != STAGE or report.get("baseline_policy") not in BASELINE_POLICIES or \
-            report.get("verify_seed_policy") not in VERIFY_SEED_POLICIES or _contains_confirmatory_key(report):
+            report.get("verify_seed_policy") not in ("per_call", "fixed_pair") or _contains_confirmatory_key(report):
         raise D3COutcomeError("D.3c analysis report has the wrong schema or a confirmatory verdict")
+    _check_fixed_verify_pairs(report["verify_seed_policy"], report["fixed_verify_pairs"])
     bootstrap = report["bootstrap"]
     if not isinstance(bootstrap, dict) or set(bootstrap) != {"replicates", "seed", "generator", "interval", "resampling"} or \
             not _is_int(bootstrap["replicates"]) or bootstrap["replicates"] < 1000 or \
