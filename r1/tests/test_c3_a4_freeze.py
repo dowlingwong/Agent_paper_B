@@ -115,9 +115,10 @@ def _primary(p, tmp_path, monkeypatch):
     receipts = {}
     for source, tier in (("sweep2", "T0"), ("g5", "T1")):
         rel = f"receipts/{source}.json"
+        split_sha = p3_split.P3_SPLIT_SHA256 if source == "sweep2" else p3_split.P3_SPLIT_V2_SHA256
         receipts[source] = {"path": rel, "sha256": write_json(root / rel, {
             "schema": R.RECEIPT_SCHEMA, "source": source, "tier": tier, "stage": "traindev",
-            "split_sha256": p3_split.P3_SPLIT_V2_SHA256, "counts": {"evaluation_rows": 0}})}
+            "split_sha256": split_sha, "counts": {"evaluation_rows": 0}})}
     primary = {"schema": "r1_c3_arms_frozen/v1", "secondary_arms": [], "arms": {},
                "decisions": {"ARMS-SECONDARY": AF.STAGED_ROW}, "rule_arms": {"A1": {"constants": constants,
                                                                                  "vectors": a1}},
@@ -393,9 +394,10 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     receipts = {}
     for source, tier in (("sweep2", "T0"), ("g5", "T1")):
         rel = f"receipts/{source}.json"
+        split_sha = p3_split.P3_SPLIT_SHA256 if source == "sweep2" else p3_split.P3_SPLIT_V2_SHA256
         receipts[source] = {"path": rel, "sha256": write_json(root / rel, {
             "schema": R.RECEIPT_SCHEMA, "source": source, "tier": tier, "stage": "traindev",
-            "split_sha256": p3_split.P3_SPLIT_V2_SHA256, "counts": {"evaluation_rows": 0}})}
+            "split_sha256": split_sha, "counts": {"evaluation_rows": 0}})}
     dropped_forbidden = {source: {"metric": len(rows_by_source[source])} for source in ("sweep2", "g5")}
     dropped_forbidden["sweep1"] = {"metric": len(sweep1_rows)}
     manifest = {"schema": AF.INPUTS_SCHEMA, "development": False, "code_commit": code,

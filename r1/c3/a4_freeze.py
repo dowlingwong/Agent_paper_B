@@ -784,7 +784,9 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     sources = manifest.get("sources")
     if not isinstance(sources, dict) or set(sources) != {"sweep2", "g5"}:
         raise A4FreezeError("A4 input manifest must bind exactly sweep2 and g5")
-    from r1.c3.a4_run import _feature_table_jsonl, _project_table_rows, _validate_dropped_field_counts
+    from r1.c3.a4_run import (ProtocolStop as A4RunProtocolStop, _feature_table_jsonl,
+                              _primary_dev_sources, _project_table_rows, _receipt_split_assignment,
+                              _validate_dropped_field_counts)
     nodes, all_ids, inert = {}, set(), set()
     rows_by_source, row_by_pid, dropped_by_source = {}, {}, {}
     refused = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
@@ -842,15 +844,14 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         if not isinstance(receipt, dict) or receipt.get("source") != source or receipt.get("stage") != "traindev" or \
                 receipt.get("tier") != ("T0" if source == "sweep2" else "T1") or \
                 not isinstance(receipt.get("counts"), dict) or \
-                not _is_int(receipt["counts"].get("evaluation_rows")) or receipt["counts"]["evaluation_rows"] != 0 or \
-                receipt.get("split_sha256") != primary.get("split_file", {}).get("sha256"):
+                not _is_int(receipt["counts"].get("evaluation_rows")) or receipt["counts"]["evaluation_rows"] != 0:
             raise A4FreezeError(f"A4 {source} receipt is not a values-free train/dev receipt for the primary split")
         _reject_outcome_fields(receipt)
         _reject_development(receipt)
         try:
-            assignments[source] = p3_split.assignment(p3_split.load_pinned(p3_split.pin_of_sha(receipt["split_sha256"])))
-        except p3_split.SplitError as exc:
-            raise A4FreezeError(f"A4 {source} receipt split cannot be loaded") from exc
+            assignments[source] = _receipt_split_assignment(receipt, source, primary)
+        except (p3_split.SplitError, A4RunProtocolStop) as exc:
+            raise A4FreezeError(f"A4 {source} receipt split cannot be loaded: {exc}") from exc
     sweep1_path = manifest.get("sweep1_repeat_keys_path")
     if not isinstance(sweep1_path, str) or not sweep1_path:
         raise A4FreezeError("A4 input manifest lacks the Sweep 1 repeat-key table path")
@@ -901,13 +902,8 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
             if assignments[source][instance]["split"] == "train":
                 train_keys.add((row.get("node"), row.get("incumbent_hash"), row.get("candidate_hash")))
     from r1.c3 import gate_input_builder as B
-    split_sha = primary["split_file"]["sha256"]
     try:
-        dev_ids = B.primary_dev_population([
-            B.Source("sweep2", list(rows_by_source["sweep2"])),
-            B.Source("g5", list(rows_by_source["g5"]), split_sha256=split_sha),
-            B.Source("sweep1", list(sweep1_rows)),
-        ])
+        dev_ids = B.primary_dev_population(_primary_dev_sources(rows_by_source, sweep1_rows, primary))
     except (B.BuilderError, KeyError, TypeError, ValueError) as exc:
         raise A4FreezeError(f"A4 PRE-DUP primary-dev population cannot be derived: {exc}") from exc
     calibration_ids = set(cal["ids"])
