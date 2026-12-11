@@ -1084,3 +1084,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **00:50:** AUTHOR decided D.3c Q1–Q8 as recommended → PLAN §10 11 Dec (b) R1-D3C-SCOPE-Q1-Q8 on main (D8 OK); local/20261210-05 unblocked (after P0 A4).
 
 **01:10:** HPO completion attempt-2 prep (39914c8f; worker review accepted with minors) → coordinator review routed. A4 build-inputs STOP (compute 197): runner's strict JSON rejects NaN in the signed sweep-2 table (no label read, no GPU) → reader fix carded to Local (top priority). Local was idle with D.3c now unblocked → restarted.
+
+**01:50:** HPO completion attempt-2 note published (R1-HPO-REF-STAGE-COMPLETION-B; hpo_ref_20261210d.md 13e3e8ab; suite SAME-FAILURE-IDS; D8 OK). Compute cleared: move receipts → clean full checkout → pre-check with --note/--preserved-attempt → complete-audits once. A4 NaN-reader fix in progress (0d89bf89).
