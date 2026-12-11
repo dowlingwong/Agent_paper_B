@@ -134,3 +134,13 @@ operand (exit 1 "extra operand"). Four sites: a4_run.py ~746, ~750 (`_measuremen
 environ), ~1017 (`preflight` cmdline). Fix: read `/proc/<pid>/cmdline` and `/proc/<pid>/environ` directly in Python (bytes split on NUL; no
 subprocess), with a test using a real NUL-separated fixture and a test that fails on the old operand form. Grep the whole A4 runner for any
 other shell command built with operand assumptions (tr/ps/nvidia-smi/ss/lsof) and report. Tests, matched suite, coordinator recheck.
+
+## A4 Ada measure/admit/preflight PASSED (compute 218) — one paperwork blocker: the accepted review binding for faaf7cc4
+measure peak 21,676 MiB; admit 39,418 MiB free vs floor 34,816 MiB; preflight PASS (n_ctx 32768, total_slots 1, listener = server PID,
+server_args 6963c435…); ≈0.10 GPU-h; no prediction/label read. build-inputs at faaf7cc4 STOPs: "A4 review commit lacks one accepted binding
+to the exact execution code commit" — the merged review `A4_PROC_READER_REVIEW_20261211.md` deferred its structured accepted binding until
+the matched full suite cleared. **It has cleared:** coordinator full suite base vs merge, 0 new failures (main 1353f8fb); Linux focused 94/94
+(compute 217); coordinator Claude review ACCEPTED WITH MINORS (`review-20261210-a4-code-claude` @ 13c8750c). Add, as the worker
+reviewer, a review-only descendant commit carrying the one structured accepted binding to faaf7cc4da6b86451a91990bc2e87c572451a408 in the
+exact form the runner's F.verify_code_review_commits expects (no code byte changed); push; report the commit. The coordinator merges it to
+main; Compute then rebuilds inputs at faaf7cc4 and runs the dry-run.
