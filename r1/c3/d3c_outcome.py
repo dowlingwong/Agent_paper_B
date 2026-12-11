@@ -319,20 +319,34 @@ def _executed(records: Iterable[Mapping[str, Any]]) -> int:
 
 
 def _entry_config(entry: Mapping[str, Any]) -> str | None:
-    outcome = entry.get("final_outcome")
-    if isinstance(outcome, dict) and isinstance(outcome.get("code_state_sha256"), str) and \
-            outcome["code_state_sha256"]:
-        return outcome["code_state_sha256"]
     records = entry.get("runs")
     if isinstance(records, list):
         for record in reversed(records):
             if isinstance(record, dict) and record.get("executed") is True and \
                     isinstance(record.get("code_state_sha256"), str) and record["code_state_sha256"]:
                 return record["code_state_sha256"]
-    tree = entry.get("promoted_tree_sha256")
-    if isinstance(tree, str) and tree:
-        return tree
     return None
+
+
+def _check_outcome(decision: str, outcome: Any, *, ran: bool) -> None:
+    if isinstance(outcome, Mapping) and "code_state_sha256" in outcome:
+        raise D3COutcomeError("D.3c final_outcome must not carry a configuration hash outside the run record")
+    if not ran:
+        if outcome is not None:
+            raise D3COutcomeError("a non-executed D.3c proposal must not carry a final outcome")
+        return
+    if decision == "worker_runs" and outcome is None:
+        return
+    if not isinstance(outcome, Mapping):
+        raise D3COutcomeError("an executed D.3c proposal needs a final outcome")
+    expected = {"baseline": "ok", "kept": "ok", "discarded": "ok", "discarded_divergent": "divergent",
+                "infrastructure_failure_final": "infrastructure_failure", "no_fundable_candidate": "ok",
+                "llm_call_cap": "ok"}
+    if decision == "worker_runs":
+        if outcome.get("kind") not in ("ok", "infrastructure_failure"):
+            raise D3COutcomeError("worker_runs terminal outcome kind is invalid")
+    elif outcome.get("kind") != expected.get(decision):
+        raise D3COutcomeError(f"D.3c decision {decision!r} is incompatible with its outcome kind")
 
 
 def _check_verify(verify: Any, step: int, instance_seed: int, *, verify_seed_policy: str,
@@ -484,6 +498,8 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         raise D3COutcomeError(f"{cid}: counted_in_w requires an executed baseline")
     if baseline and _entry_config(baseline[0]) != campaign["start_config_hash"]:
         raise D3COutcomeError(f"{cid}: start configuration hash differs from the baseline ledger state")
+    if baseline:
+        _check_outcome("baseline", baseline[0].get("final_outcome"), ran=baseline_runs > 0)
     if summary["ended_on"] == "no_fundable_candidate" and \
             (not proposals or proposals[-1]["decision"] != "no_fundable_candidate"):
         raise D3COutcomeError(f"{cid}: no_fundable_candidate is not the final ledger decision")
@@ -500,6 +516,7 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         rule = entry.get("rule_layer") if isinstance(entry.get("rule_layer"), dict) else {}
         rule_action = rule.get("action")
         decision = entry["decision"]
+        _check_outcome(decision, entry.get("final_outcome"), ran=ran)
         ran_decisions = {"kept", "discarded", "discarded_divergent", "infrastructure_failure_final",
                          "no_fundable_candidate", "llm_call_cap", "worker_runs"}
         no_run_decisions = {"skipped", "invalid_proposal", "llm_call_cap", "worker_runs"}

@@ -63,16 +63,16 @@ def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9,
     entries = []
     if policy == "counted_in_w":
         entries.append({"schema": O.LEDGER_SCHEMA, "step": 0, "decision": "baseline",
-                        "final_outcome": {"kind": "ok", "code_state_sha256": start},
-                        "runs": [{"executed": True} for _ in range(baseline)]})
+                        "final_outcome": {"kind": "ok"},
+                        "runs": [{"executed": True, "code_state_sha256": start} for _ in range(baseline)]})
     verify_positions = set(range(executes - verifies + 1, executes + 1))
     failed_positions = set(range(executes + skips + invalid + 1, executes + skips + invalid + failed + 1))
     for step in range(1, calls + 1):
         entry = {"schema": O.LEDGER_SCHEMA, "step": step, "runs": []}
         if step <= executes:
             entry["decision"] = "kept" if step <= effective_keeps else "discarded"
-            entry["runs"] = [{"executed": True}]
-            entry["final_outcome"] = {"kind": "ok", "code_state_sha256": _h(f"executed:{arm}:{node}:{seed}:{step}")}
+            entry["runs"] = [{"executed": True, "code_state_sha256": _h(f"executed:{arm}:{node}:{seed}:{step}")}]
+            entry["final_outcome"] = {"kind": "ok"}
             if step in verify_positions:
                 entry["verify"] = _verify(step, seed, verify_seeds)
         elif step <= executes + skips:
@@ -88,9 +88,8 @@ def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9,
             entry["decision"] = "invalid_proposal"
         elif step in failed_positions:
             entry["decision"] = "infrastructure_failure_final"
-            entry["runs"] = [{"executed": True}]
-            entry["final_outcome"] = {"kind": "infrastructure_failure",
-                                      "code_state_sha256": _h(f"failed:{arm}:{node}:{seed}:{step}")}
+            entry["runs"] = [{"executed": True, "code_state_sha256": _h(f"failed:{arm}:{node}:{seed}:{step}")}]
+            entry["final_outcome"] = {"kind": "infrastructure_failure"}
         else:
             entry["decision"] = "no_fundable_candidate"
         entries.append(entry)
@@ -365,8 +364,8 @@ def _make_last_proposal_executed_terminal(campaign, decision):
     last = campaign["ledger"][-2]
     last["decision"] = decision
     last.pop("rule_layer", None)
-    last["runs"] = [{"executed": True}]
-    last["final_outcome"] = {"kind": "ok", "code_state_sha256": _h(f"terminal:{decision}:{last['step']}")}
+    last["runs"] = [{"executed": True, "code_state_sha256": _h(f"terminal:{decision}:{last['step']}")}]
+    last["final_outcome"] = {"kind": "ok"}
     campaign["summary"]["worker_runs"] += 1
     campaign["summary"]["worker_runs_remaining"] -= 1
     campaign["summary"]["ended_on"] = decision
@@ -415,11 +414,33 @@ def test_campaign_refusals(mutate, match):
         O.build_row(campaign, _audit(campaign), "counted_in_w")
 
 
+def test_outcome_kind_and_config_hash_are_bound_to_run_records():
+    campaign = _campaign("A2", "mlab_cifar10", 71001)
+    bad = copy.deepcopy(campaign)
+    bad["ledger"][0]["final_outcome"]["code_state_sha256"] = bad["start_config_hash"]
+    with pytest.raises(O.D3COutcomeError, match="outside the run record"):
+        O.build_row(bad, _audit(bad), "counted_in_w")
+    bad = copy.deepcopy(campaign)
+    bad["ledger"][1]["final_outcome"]["kind"] = "divergent"
+    with pytest.raises(O.D3COutcomeError, match="incompatible"):
+        O.build_row(bad, _audit(bad), "counted_in_w")
+    bad = copy.deepcopy(campaign)
+    bad["ledger"][0]["final_outcome"]["kind"] = "divergent"
+    with pytest.raises(O.D3COutcomeError, match="incompatible"):
+        O.build_row(bad, _audit(bad), "counted_in_w")
+    failed = _campaign("A2", "mlab_cifar10", 71001, executes=9, skips=69, invalid=0,
+                       failed=1, controller_calls=1)
+    failed["ledger"][-2]["final_outcome"]["kind"] = "ok"
+    with pytest.raises(O.D3COutcomeError, match="incompatible"):
+        O.build_row(failed, _audit(failed), "counted_in_w")
+
+
 def test_proposal_decisions_are_strictly_partitioned():
     campaign = _campaign("A2", "mlab_cifar10", 71001)
     bad = copy.deepcopy(campaign)
     bad["ledger"][10]["runs"] = [{"executed": True}]
-    with pytest.raises(O.D3COutcomeError, match="executed proposal"):
+    bad["ledger"][10]["final_outcome"] = {"kind": "ok"}
+    with pytest.raises(O.D3COutcomeError, match="incompatible"):
         O.build_row(bad, _audit(bad), "counted_in_w")
     bad = copy.deepcopy(campaign)
     bad["ledger"][10]["decision"] = "unknown_no_run"
@@ -427,7 +448,7 @@ def test_proposal_decisions_are_strictly_partitioned():
         O.build_row(bad, _audit(bad), "counted_in_w")
     bad = copy.deepcopy(campaign)
     bad["ledger"][9]["final_outcome"]["kind"] = "divergent"
-    with pytest.raises(O.D3COutcomeError, match="verify requires an executed OK"):
+    with pytest.raises(O.D3COutcomeError, match="incompatible"):
         O.build_row(bad, _audit(bad), "counted_in_w")
 
 
