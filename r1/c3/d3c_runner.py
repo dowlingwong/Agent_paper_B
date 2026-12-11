@@ -9,17 +9,16 @@ call itself is injected, so the record/layout half can be tested without a GPU,
 a model or a host.
 
 The accepted engine interfaces are harness C1/C2/C3 (controller hook, W = 20 /
-80-call caps, A0 duplicate switch).  C5 passes exactly those arguments.  Two
-author choices remain open; this module names the runnable default and refuses
-the other until its harness unit exists:
+80-call caps, A0 duplicate switch) plus the per-call verify-seed provider.  C5
+passes exactly those arguments.  The author selected ``counted_in_w`` and
+``per_call`` in R1-D3C-POLICIES:
 
-* ``baseline_policy``: ``counted_in_w`` (recommended; the C2 baseline is one of
-  the 20 worker runs) is runnable.  ``separate_shared_setup`` needs a reviewed
-  harness baseline adaptation and is refused before any call.
-* ``verify_seed_policy``: ``fixed_pair`` is runnable with C1-C3.  ``per_call``
-  (recommended in the 11 Dec AUTHOR item) needs the pending harness per-step
-  verify-seed unit; C5 computes and validates the declared seed law but refuses
-  to start a campaign that the engine cannot honour.
+* ``baseline_policy``: ``counted_in_w`` (the C2 baseline is one of the 20 worker
+  runs) is runnable.  ``separate_shared_setup`` still needs a reviewed harness
+  baseline adaptation and is refused before any call.
+* ``verify_seed_policy``: ``per_call`` passes the declared namespace provider to
+  the harness; ``fixed_pair`` remains supported through the original static-pair
+  path.  A0 is verify-less under either policy.
 
 No D.3c smoke, production campaign, host lease or model call is authorised by
 this module.  It opens no label, test or evaluation value.
