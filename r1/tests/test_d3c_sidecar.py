@@ -341,6 +341,13 @@ def test_cache_key_and_prior_identity_are_bound(deployment):
     other.digest = "0" * 64
     with pytest.raises(C.D3CSidecarError, match="prior"):
         C.forecast_online(dep, other, online)
+    a6 = DS.D3SidecarPrior(prior.url, FixedPrior(A1, "A1"), name="A6", expected_digest=dep.digest)
+    with pytest.raises(C.D3CSidecarError, match="prior"):
+        C.forecast_online(dep, a6, online)
+    other = C.make_prior(dep, prior.url, FixedPrior(A1, "A1"))
+    other.expected_digest = "0" * 64
+    with pytest.raises(C.D3CSidecarError, match="prior"):
+        C.forecast_online(dep, other, online)
 
 
 def test_mutated_model_row_or_feature_bytes_refuse_before_io(deployment):

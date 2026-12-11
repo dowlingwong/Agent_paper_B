@@ -32,7 +32,7 @@
     }
   },
   "code": {
-    "r1/c3/d3c_sidecar.py": "d6a3ad438722588651601c6d30fba9824e90e11c0f0feb0d2eb36b23df6a2185",
+    "r1/c3/d3c_sidecar.py": "6c69a6731996756265c2886b928e41e649fe38722f8ceb869c441d3b882af741",
     "r1/c3/d3c_features.py": "4a296bf35c1985021e1c9ca9a5043c75ad54cfc918b6be6cf5c2811862be729e",
     "r1/c3/d3_sidecar.py": "dd35e2e687927d36253635bdfb17f0fc028c96ab7caacb78d48d2eb256ce813e",
     "r1/c3/serve.py": "70062c60e2d987d7b2368e12965d48ff9f08819e64e20840150d1ce30ba73a5e",

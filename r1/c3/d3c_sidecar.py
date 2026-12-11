@@ -233,7 +233,8 @@ def check_health(deployment: D3CDeployment, url: str) -> dict[str, Any]:
 def forecast_online(deployment: D3CDeployment, prior: DS.D3SidecarPrior,
                     online: OnlineT1Proposal):
     """Send C4's exact T1 row/bytes through the pinned D.3 sidecar client."""
-    if not isinstance(prior, DS.D3SidecarPrior) or prior.digest != deployment.digest:
+    if not isinstance(prior, DS.D3SidecarPrior) or prior.name != "A5" or \
+            prior.expected_digest != deployment.digest or prior.digest != deployment.digest:
         raise D3CSidecarError("D.3c A5 prior is not bound to this deployment")
     expected_model_row = {
         "node": online.row["node"], "features": online.row["features"],
