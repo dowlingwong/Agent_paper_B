@@ -1164,3 +1164,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **21:45:** Local has no runnable card (D.3c C7 accepted; pre-declaration waits on C5/C6/C8 + two policies). Carded Compute C5/C6/C8 (engineering only). Two D.3c policy choices (baseline counted_in_w vs separate; verify per_call vs fixed_pair) → AUTHOR.md with recommendations. A4 still awaits the author's signature.
 
 **22:45:** D.3c C5/C6/C8 delivered and worker-accepted (Compute 227). Carded Writer D.3c smoke authorization draft (writer/20261211-03) and Local pre-declaration pins (policy slots marked). Awaiting author: A4 run authorization signature; D.3c two policies.
+
+**23:30:** Built coord-20261211-d3c-units (all worker-accepted D.3c units + pins; 41 files; touches sweep2/t1_tasl/g5_features.py additively; release/dataset/a4/c1 unchanged) → full suite running + coordinator Claude bundle review (focus: g5_features blast radius on A3/A5/G.5, isolation, no run authority) before main. Awaiting author: A4 signature; D.3c two policies.
