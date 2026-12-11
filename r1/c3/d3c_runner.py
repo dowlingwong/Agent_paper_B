@@ -1,10 +1,12 @@
 """D.3c C5: the launcher-neutral campaign runner (ENGINEERING code).
 
 The unit is the G1 analogue for the T1 code-diff closed loop.  It validates the
-signed launch roster, refuses a resumed directory, records one complete-tree
-snapshot for every charged run, reads the harness ledger and summary back, and
-seals a C7-shaped campaign record.  The harness call itself is injected, so the
-record/layout half can be tested without a GPU, a model or a host.
+signed launch roster and its C9 seed namespaces, refuses a resumed directory,
+records exactly one pre-run code-tree snapshot for every executed ledger run,
+reads the harness ledger and summary back, validates the finished campaign with
+the accepted C7 contract, and seals a C7-shaped campaign record.  The harness
+call itself is injected, so the record/layout half can be tested without a GPU,
+a model or a host.
 
 The accepted engine interfaces are harness C1/C2/C3 (controller hook, W = 20 /
 80-call caps, A0 duplicate switch).  C5 passes exactly those arguments.  Two
@@ -62,13 +64,14 @@ REQUIRED_LAUNCH = frozenset({
     "schema", "stage", "launch_id", "attempt", "paper_commit", "harness_commit", "pins",
     "node_spec_sha256", "gpu_models", "metric_directions", "nodes", "instance_seeds", "arms",
     "W", "llm_call_cap", "memory_mode", "audit_k", "baseline_policy", "verify_seed_policy",
-    "fixed_verify_call_index",
+    "fixed_verify_call_index", "worker",
 })
 OPTIONAL_LAUNCH = frozenset({"notes"})
 REQUIRED_PINS = frozenset({
     "arms_frozen_record", "analysis", "smoke_receipt", "a2_constants", "a3_model", "a5_model",
     "sidecar", "worker_runtime", "dataset", "start_code",
 })
+SMOKE_REQUIRED_PINS = REQUIRED_PINS - {"smoke_receipt"}
 _HEX = re.compile(r"[0-9a-f]{64}")
 _SHA = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.\-]{0,127}")
@@ -112,7 +115,17 @@ def _safe_dir(path: str | Path) -> Path:
     return path
 
 
+def _safe_file(path: str | Path) -> Path:
+    path = _safe_dir(path)
+    if not path.is_file() or path.is_symlink():
+        raise D3CRunnerError(f"D.3c input is absent or not a regular file: {path}")
+    if path.stat().st_size > 64 * 1024 * 1024:
+        raise D3CRunnerError("D.3c input is too large")
+    return path
+
+
 def _read_json(path: Path) -> Any:
+    path = _safe_file(path)
     try:
         return json.loads(path.read_text())
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -120,6 +133,7 @@ def _read_json(path: Path) -> Any:
 
 
 def _read_jsonl(path: Path) -> list[dict]:
+    path = _safe_file(path)
     try:
         rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -141,6 +155,20 @@ def _last_state(entry: Mapping[str, Any]) -> str | None:
                 value = row.get("code_state_sha256")
                 return value if isinstance(value, str) else None
     return None
+
+
+def _executed_run_ids(ledger: Sequence[Mapping[str, Any]]) -> set[str]:
+    """Every charged run id in the ledger, including verify runs and infrastructure reruns."""
+    out: set[str] = set()
+    for entry in ledger:
+        rows = list(entry.get("runs") or [])
+        verify = entry.get("verify")
+        if isinstance(verify, Mapping):
+            rows.extend(verify.get("runs") or [])
+        for row in rows:
+            if isinstance(row, Mapping) and row.get("executed") is True and isinstance(row.get("run_id"), str):
+                out.add(row["run_id"])
+    return out
 
 
 @dataclass(frozen=True)
@@ -166,6 +194,7 @@ class LaunchSpec:
     baseline_policy: str
     verify_seed_policy: str
     fixed_verify_call_index: int | None
+    worker: Mapping[str, Any]
     notes: Mapping[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -187,8 +216,9 @@ class LaunchSpec:
         harness = _commit(payload["harness_commit"], "harness_commit")
 
         pins = payload["pins"]
-        if not isinstance(pins, dict) or set(pins) != set(REQUIRED_PINS):
-            raise D3CRunnerError(f"D.3c pins must be exactly {sorted(REQUIRED_PINS)}")
+        required_pins = SMOKE_REQUIRED_PINS if stage == SMOKE_STAGE else REQUIRED_PINS
+        if not isinstance(pins, dict) or set(pins) != set(required_pins):
+            raise D3CRunnerError(f"D.3c pins must be exactly {sorted(required_pins)}")
         for name, value in pins.items():
             _hex64(value, f"pin {name}")
 
@@ -245,6 +275,16 @@ class LaunchSpec:
                 raise D3CRunnerError("fixed_pair needs a call index in 1..80")
         elif index is not None:
             raise D3CRunnerError("per_call must not declare a fixed verify call index")
+        worker = payload["worker"]
+        if not isinstance(worker, dict) or set(worker) != {"host", "gpu_uuid", "required_mib"}:
+            raise D3CRunnerError("D.3c worker must carry exactly host, gpu_uuid and required_mib")
+        if not isinstance(worker["host"], str) or not worker["host"].strip():
+            raise D3CRunnerError("D.3c worker host must be a non-empty string")
+        if not isinstance(worker["gpu_uuid"], str) or not re.fullmatch(
+                r"(GPU|MIG)-[0-9A-Za-z][0-9A-Za-z/\-]{7,}", worker["gpu_uuid"]):
+            raise D3CRunnerError("D.3c worker gpu_uuid must be a GPU UUID")
+        if type(worker["required_mib"]) is not int or worker["required_mib"] < 1:
+            raise D3CRunnerError("D.3c worker required_mib must be a positive integer")
         notes = payload.get("notes", {})
         if not isinstance(notes, Mapping):
             raise D3CRunnerError("D.3c notes must be an object")
@@ -254,7 +294,8 @@ class LaunchSpec:
                    gpu_models=dict(payload["gpu_models"]), metric_directions=dict(payload["metric_directions"]),
                    nodes=nodes, instance_seeds=parsed, arms=expected_arms, W=W, llm_call_cap=LLM_CALL_CAP,
                    memory_mode="history", audit_k=AUDIT_K, baseline_policy=baseline,
-                   verify_seed_policy=policy, fixed_verify_call_index=index, notes=dict(notes))
+                   verify_seed_policy=policy, fixed_verify_call_index=index, worker=dict(worker),
+                   notes=dict(notes))
 
     def campaign_ids(self) -> list[str]:
         return [campaign_id(self, arm, node, seed) for arm in self.arms for node in self.nodes
@@ -288,13 +329,7 @@ def instance_id(_spec: LaunchSpec, node: str, instance_seed: int) -> str:
 def check_preconditions(spec: LaunchSpec, *, registry_path: Path | str = N.REGISTRY_PATH,
                         extension_path: Path | str = N.EXTENSION_PATH) -> dict[str, Any]:
     """The value-free checks a launch must pass before a campaign directory exists."""
-    if spec.stage == STAGE:
-        names = N.check_d3c_namespaces(registry_path=registry_path, extension_path=extension_path)
-    else:
-        # The smoke block is checked by the C9 module and the smoke spec; production
-        # namespaces must still not collide with it.
-        names = {"verdict": "PASS", "blocks": {"smoke": [N.SMOKE_INSTANCE_SEEDS[0], N.SMOKE_INSTANCE_SEEDS[-1],
-                                                         len(N.SMOKE_INSTANCE_SEEDS)]}}
+    names = N.check_d3c_namespaces(registry_path=registry_path, extension_path=extension_path)
     if spec.baseline_policy == "separate_shared_setup":
         raise D3CRunnerError("separate_shared_setup needs a reviewed harness baseline adaptation; "
                              "use counted_in_w (recommended)")
@@ -386,21 +421,27 @@ def require_worker_admitted(record: Mapping[str, Any]) -> dict[str, Any]:
 
 
 class SnapshotRecorder:
-    """Record one complete-tree snapshot for every charged run.
+    """Record one pre-run code-tree snapshot for every charged run.
 
-    The harness calls :meth:`record` through ``record_gate``.  The run's
-    ``work`` tree still exists at that point (the runner never deletes it), so
-    the snapshot is a byte-for-byte copy, not a reconstruction from a diff.
+    The harness calls :meth:`record` through ``record_gate``.  For a baseline or
+    proposal run the runner keeps the pre-run copy at ``run_dir/code``; that
+    exact tree is copied, so no run output (checkpoints, logs) can enter it.
+    The accepted harness keeps no pre-run copy for verify runs; a verify run
+    executes a code state that an earlier charged run already snapshotted, so
+    the exact earlier pre-run tree is reused and the reuse is recorded.  A
+    verify state without such a snapshot fails closed instead of falling back
+    to the post-run ``work`` tree.
     """
 
     def __init__(self, campaign_dir: Path, runs_root: Path, spec: LaunchSpec, arm: str, node: str,
-                 instance_seed: int) -> None:
+                 instance_seed: int, code_state_hasher: Callable[[str, Path], str] | None = None) -> None:
         self.campaign_dir = Path(campaign_dir)
         self.runs_root = Path(runs_root)
         self.spec = spec
         self.arm = arm
         self.node = node
         self.instance_seed = instance_seed
+        self.code_state_hasher = code_state_hasher
         self.snapshots = self.campaign_dir / "snapshots"
         self.snapshots.mkdir(parents=True, exist_ok=True)
         self.rows: dict[str, dict[str, Any]] = {}
@@ -425,26 +466,50 @@ class SnapshotRecorder:
             raise RunnerStop(f"D.3c run {run_id} was recorded twice")
         code_state = record.get("code_state_sha256")
         _hex64(code_state, f"{run_id} code_state_sha256")
-        work = self.runs_root / run_id / "work"
-        if not work.is_dir():
-            raise RunnerStop(f"D.3c run {run_id} has no work tree to snapshot")
+        elapsed = record.get("elapsed_seconds_info_only")
+        if elapsed is None:
+            raise RunnerStop(f"D.3c run {run_id} has no elapsed_seconds_info_only")
+        code = self.runs_root / run_id / "code"
+        reused_from = None
+        if code.is_dir() and not code.is_symlink():
+            tree, tree_role = code, "pre_run_code"
+        else:
+            source = next((row for row in self.rows.values()
+                           if row["code_state_sha256"] == code_state
+                           and row["tree_role"] == "pre_run_code"), None)
+            if source is None:
+                raise RunnerStop(f"D.3c run {run_id} has no pre-run code tree and no earlier "
+                                 f"snapshot of code state {code_state}")
+            tree, tree_role = self.snapshots / source["path"], "pre_run_code"
+            reused_from = source["run_id"]
+        if self.code_state_hasher is not None:
+            got = self.code_state_hasher(self.node, tree)
+            if got != code_state:
+                raise RunnerStop(f"D.3c run {run_id} tree code state {got} differs from the "
+                                 f"harness record {code_state}")
         target = self.snapshots / "runs" / run_id
-        tree_sha, tree_manifest = T.copy_tree(work, target)
+        tree_sha, tree_manifest = T.copy_tree(tree, target)
         match = _STEP.match(run_id)
         step = int(match.group(1)) if match else 0
         meta = {
             "schema": SNAPSHOT_SCHEMA, "run_id": run_id, "step": step,
             "kind": "verify" if "_verify_" in run_id else ("baseline" if step == 0 else "proposal"),
+            "tree_role": tree_role,
             "code_state_sha256": code_state,
             "code_state_raw_sha256": record.get("code_state_raw_sha256"),
             "tree_sha256": tree_sha, "manifest": tree_manifest,
-            "elapsed_seconds": _number(record.get("elapsed_seconds_info_only"), f"{run_id} elapsed"),
+            "elapsed_seconds": _number(elapsed, f"{run_id} elapsed"),
             "seeds": record.get("seeds"), "outcome": record.get("outcome"),
         }
+        if reused_from is not None:
+            meta["reused_from_run_id"] = reused_from
         T.write_json_once(self.snapshots / "runs" / f"{run_id}.json", meta)
         self.rows[run_id] = {"run_id": run_id, "step": step, "kind": meta["kind"],
-                             "code_state_sha256": code_state, "tree_sha256": tree_sha,
-                             "elapsed_seconds": meta["elapsed_seconds"], "path": f"runs/{run_id}"}
+                             "tree_role": tree_role, "code_state_sha256": code_state,
+                             "tree_sha256": tree_sha, "elapsed_seconds": meta["elapsed_seconds"],
+                             "path": f"runs/{run_id}"}
+        if reused_from is not None:
+            self.rows[run_id]["reused_from_run_id"] = reused_from
         self._write_index()
 
     def finalize(self, ledger: Sequence[Mapping[str, Any]], summary: Mapping[str, Any]) -> tuple[dict, dict]:
@@ -460,6 +525,8 @@ class SnapshotRecorder:
             raise RunnerStop("separate_shared_setup is refused at C5 until its harness adaptation exists")
         if start_state is None or start_run not in self.rows:
             raise RunnerStop("the baseline code state has no recorded snapshot")
+        if self.rows[start_run].get("tree_role") != "pre_run_code":
+            raise RunnerStop("the baseline snapshot is not the pre-run code tree")
         kept = [entry for entry in ledger if entry.get("decision") == "kept"]
         if kept:
             final_state = _last_state(kept[-1])
@@ -470,15 +537,17 @@ class SnapshotRecorder:
             final_state, final_run, final_step = start_state, start_run, 0
         if final_state is None or final_run not in self.rows:
             raise RunnerStop("the final code state has no recorded snapshot")
+        if self.rows[final_run].get("tree_role") != "pre_run_code":
+            raise RunnerStop("the final snapshot is not the pre-run code tree")
         if self.rows[start_run]["code_state_sha256"] != start_state or \
                 self.rows[final_run]["code_state_sha256"] != final_state:
             raise RunnerStop("snapshot code state differs from the ledger")
         start = {"schema": SNAPSHOT_SCHEMA, "role": "start", "step": 0, "run_id": start_run,
-                 "code_state_sha256": start_state, "tree_sha256": self.rows[start_run]["tree_sha256"],
-                 "path": self.rows[start_run]["path"]}
+                 "tree_role": "pre_run_code", "code_state_sha256": start_state,
+                 "tree_sha256": self.rows[start_run]["tree_sha256"], "path": self.rows[start_run]["path"]}
         final = {"schema": SNAPSHOT_SCHEMA, "role": "final", "step": final_step, "run_id": final_run,
-                 "code_state_sha256": final_state, "tree_sha256": self.rows[final_run]["tree_sha256"],
-                 "path": self.rows[final_run]["path"]}
+                 "tree_role": "pre_run_code", "code_state_sha256": final_state,
+                 "tree_sha256": self.rows[final_run]["tree_sha256"], "path": self.rows[final_run]["path"]}
         T.write_json_once(self.snapshots / "start.json", start)
         T.write_json_once(self.snapshots / "final.json", final)
         return start, final
@@ -499,7 +568,10 @@ def _charges(value: Mapping[str, Any] | None, *, arm: str, derived: Mapping[str,
         if not isinstance(value, Mapping) or set(value) - set(O.COMPUTE_KEYS):
             raise D3CRunnerError("D.3c charges must be a subset of the six compute fields")
         for key, item in value.items():
-            base[key] = _number(item, f"charge {key}")
+            number = _number(item, f"charge {key}")
+            if key in ("worker_seconds", "baseline_worker_seconds") and number != base[key]:
+                raise D3CRunnerError(f"{key} is derived from the run records and cannot be overridden")
+            base[key] = number
     if arm != "A5" and base["sidecar_gpu_seconds"] != 0:
         raise D3CRunnerError("only A5 may charge sidecar GPU time")
     if arm == "A0" and base["controller_seconds"] != 0:
@@ -524,6 +596,15 @@ def build_campaign_record(spec: LaunchSpec, arm: str, node: str, instance_seed: 
         raise D3CRunnerError("D.3c ledger does not end in its exact campaign summary")
     if type(infra_attempts) is not int or infra_attempts < 1:
         raise D3CRunnerError("infra_attempts must be a positive integer")
+    charged = _executed_run_ids(ledger)
+    snapshotted = set(recorder.rows)
+    if charged != snapshotted:
+        missing = sorted(charged - snapshotted)
+        extra = sorted(snapshotted - charged)
+        raise RunnerStop(f"charged-run snapshot mismatch: missing={missing[:5]} extra={extra[:5]}")
+    if len(charged) != summary["worker_runs"]:
+        raise RunnerStop(f"charged-run count {len(charged)} differs from summary worker_runs "
+                         f"{summary['worker_runs']}")
     start, final = recorder.finalize(ledger, summary)
     baseline = [entry for entry in ledger if entry.get("step") == 0 and entry.get("decision") == "baseline"]
     baseline_runs = _executed(baseline[0]) if baseline else 0
@@ -552,12 +633,30 @@ def build_campaign_record(spec: LaunchSpec, arm: str, node: str, instance_seed: 
     return campaign
 
 
+def _check_worker_binding(spec: LaunchSpec, worker_admission: Mapping[str, Any] | None) -> dict[str, Any]:
+    if worker_admission is None:
+        raise RunnerStop("a worker-card admission is required before a campaign starts")
+    record = require_worker_admitted(worker_admission)
+    if record.get("host") != spec.worker["host"]:
+        raise RunnerStop(f"worker admission host {record.get('host')!r} differs from {spec.worker['host']!r}")
+    if record.get("gpu_uuid") != spec.worker["gpu_uuid"]:
+        raise RunnerStop("worker admission GPU UUID differs from the launch's worker card")
+    if int(record.get("required_mib", 0)) < spec.worker["required_mib"]:
+        raise RunnerStop("worker admission reserved less memory than the launch declares")
+    return record
+
+
 def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_dir: str | Path, *,
                  campaign: Callable[..., Any], charges: Mapping[str, Any] | None = None,
-                 infra_attempts: int = 1, worker_admission: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                 infra_attempts: int = 1, worker_admission: Mapping[str, Any] | None = None,
+                 prechecked: bool = False,
+                 code_state_hasher: Callable[[str, Path], str] | None = None) -> dict[str, Any]:
     """Run and seal one campaign in an absent directory (no resume)."""
-    if worker_admission is not None:
-        require_worker_admitted(worker_admission)
+    admission = _check_worker_binding(spec, worker_admission)
+    if charges is not None and set(charges) & {"worker_seconds", "baseline_worker_seconds"}:
+        raise D3CRunnerError("worker seconds are derived from the run records and cannot be overridden")
+    if not prechecked:
+        check_preconditions(spec)
     out = _safe_dir(out_dir)
     if out.exists() or out.is_symlink():
         raise RunnerStop(f"D.3c campaign directory exists; attempts never resume: {out}")
@@ -569,7 +668,8 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
         raise RunnerStop("separate_shared_setup needs its reviewed harness adaptation")
     out.mkdir(parents=True, exist_ok=False)
     runs_root = out / "runs"
-    recorder = SnapshotRecorder(out, runs_root, spec, arm, node, instance_seed)
+    recorder = SnapshotRecorder(out, runs_root, spec, arm, node, instance_seed,
+                                code_state_hasher=code_state_hasher)
     started = time.monotonic()
     try:
         campaign(runs_root=runs_root, record_gate=recorder.record)
@@ -585,6 +685,15 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
                "start_config_hash": record["start_config_hash"], "final_config_hash": record["final_config_hash"],
                "memory_mode": spec.memory_mode, "W": W, "llm_call_cap": LLM_CALL_CAP,
                "baseline_policy": spec.baseline_policy, "verify_seed_policy": record["verify_seed_policy"]}
+        run["worker_admission"] = dict(admission)
+        if spec.stage == STAGE:
+            # C7 validates the production roster; the eight-campaign smoke block is
+            # outside that roster and is checked structurally by this runner only.
+            try:
+                account = O._account_campaign(record, spec.baseline_policy)
+                O._check_ended_on(account)
+            except O.D3COutcomeError as exc:
+                raise RunnerStop(f"C7 refuses the campaign before sealing: {exc}") from exc
         T.write_json_once(out / "run.json", run)
         T.write_json_once(out / "campaign.json", record)
         T.seal(out, sums_name=SEAL)
@@ -606,8 +715,13 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
 def run_launch(spec: LaunchSpec, out_root: str | Path, *,
                factory: Callable[[str, str, int], Callable[..., Any]],
                charges: Mapping[str, Any] | None = None, infra_attempts: int = 1,
-               worker_admission: Mapping[str, Any] | None = None) -> dict[str, Any]:
+               worker_admission: Mapping[str, Any] | None = None,
+               code_state_hasher: Callable[[str, Path], str] | None = None) -> dict[str, Any]:
     """Run every declared campaign in roster order under one absent attempt root."""
+    check_preconditions(spec)
+    admission = _check_worker_binding(spec, worker_admission)
+    if charges is not None and set(charges) & {"worker_seconds", "baseline_worker_seconds"}:
+        raise D3CRunnerError("worker seconds are derived from the run records and cannot be overridden")
     root = _safe_dir(out_root)
     if root.exists() or root.is_symlink():
         raise RunnerStop(f"D.3c attempt root exists; attempts never resume: {root}")
@@ -621,7 +735,8 @@ def run_launch(spec: LaunchSpec, out_root: str | Path, *,
                     target = root / arm / node / instance_id(spec, node, seed)
                     run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
                                  charges=charges, infra_attempts=infra_attempts,
-                                 worker_admission=worker_admission)
+                                 worker_admission=admission, prechecked=True,
+                                 code_state_hasher=code_state_hasher)
                     done.append(cid)
     except BaseException as exc:
         stop = {"schema": STOP_SCHEMA, "stage": spec.stage, "launch_id": spec.launch_id,
@@ -664,6 +779,9 @@ class HarnessCampaign:
             raise D3CRunnerError(f"unknown arm {arm!r}")
         if arm != "A0" and self.launch.verify_seed_policy == "per_call":
             raise RunnerStop(f"per_call needs the {PER_CALL_HARNESS_UNIT}")
+        raw = getattr(self.node_spec, "raw_sha256", None)
+        if raw is not None and raw != self.launch.node_spec_sha256[node]:
+            raise RunnerStop(f"node spec {node} sha256 differs from the launch pin")
 
         def run(*, runs_root: Path, record_gate: Callable[[Mapping[str, Any]], None]) -> Any:
             controller = None if arm == "A0" else self.controllers.get(arm)
@@ -679,7 +797,7 @@ class HarnessCampaign:
                 "verify_seeds": verify_seeds, "worker_run_cap": self.launch.W,
                 "llm_call_cap": self.launch.llm_call_cap, "execute_duplicates": arm == "A0",
                 "record_gate": record_gate, "unisolated_reason": self.unisolated_reason,
-                "interpreter": self.interpreter,
+                "interpreter": self.interpreter, "train_seed": instance_seed, "split_seed": instance_seed,
             }
             if self.runner_factory is not None:
                 kwargs["runner_factory"] = self.runner_factory
@@ -699,7 +817,8 @@ __all__ = [
     "ARMS", "AUDIT_K", "BASELINE_POLICIES", "D3CRunnerError", "HarnessCampaign", "LAUNCH_SCHEMA",
     "LLM_CALL_CAP", "LaunchSpec", "PER_CALL_HARNESS_UNIT", "RECOMMENDED_BASELINE_POLICY",
     "RECOMMENDED_VERIFY_SEED_POLICY", "RUNNABLE_VERIFY_SEED_POLICY", "RUN_SCHEMA", "RunnerStop",
-    "SNAPSHOT_SCHEMA", "SnapshotRecorder", "STOP_SCHEMA", "VERIFY_SEED_POLICIES", "W", "WORKER_CARD_SCHEMA",
+    "SNAPSHOT_SCHEMA", "SMOKE_REQUIRED_PINS", "SnapshotRecorder", "STOP_SCHEMA", "VERIFY_SEED_POLICIES",
+    "W", "WORKER_CARD_SCHEMA",
     "WorkerCard", "admit_worker_card", "build_campaign_record", "campaign_id", "check_preconditions",
     "instance_id", "load_launch", "require_worker_admitted", "run_campaign", "run_launch", "sha256_json",
 ]

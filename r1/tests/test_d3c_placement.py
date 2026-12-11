@@ -53,6 +53,32 @@ def test_fixed_card_passes_and_does_not_require_the_worker_card():
     assert record["verdict"] == "PASS" and record["required_mib"] == 6000 + 2000
 
 
+def test_fixed_card_must_not_be_the_worker_card():
+    with pytest.raises(P.D3CPlacementError, match="other than the worker"):
+        P.from_payloads(request(mode="fixed_card", worker_gpu_uuid=UUID_S), observation())
+
+
+def test_lease_and_deployment_digest_are_required():
+    with pytest.raises(P.D3CPlacementError, match="deployment_digest"):
+        P.from_payloads(request(deployment_digest=None), observation())
+    with pytest.raises(P.D3CPlacementError, match="lease_path"):
+        P.from_payloads(request(lease_path=None), observation())
+
+
+def test_beside_worker_needs_a_positive_worker_reserve():
+    with pytest.raises(P.D3CPlacementError, match="positive worker reserve"):
+        P.from_payloads(request(required_worker_mib=0), observation())
+
+
+def test_forged_pass_receipt_is_refused():
+    forged = P.from_payloads(request(), observation())
+    forged["checks"]["memory"] = False
+    with pytest.raises(P.D3CPlacementError, match="does not recompute"):
+        P.require_admitted(forged)
+    with pytest.raises(P.D3CPlacementError, match="does not recompute"):
+        P.write_admission(forged, "unused.json")
+
+
 def test_free_memory_shortfall_fails_closed():
     record = P.from_payloads(request(), observation(memory_free_mib=1000))
     assert record["verdict"] == "FAIL"
@@ -116,3 +142,17 @@ def test_malformed_request_and_observation_are_refused():
         P.from_payloads(request(extra=1), observation())
     with pytest.raises(P.D3CPlacementError, match="free memory exceeds"):
         P.from_payloads(request(), observation(memory_free_mib=30000))
+
+
+def test_receipt_under_a_sealed_path_is_refused(tmp_path):
+    record = P.from_payloads(request(), observation())
+    sealed = tmp_path / "r1_sealed" / "placement.json"
+    sealed.parent.mkdir(parents=True)
+    with pytest.raises(P.D3CPlacementError, match="r1_sealed"):
+        P.write_admission(record, sealed)
+
+
+def test_failed_receipt_is_not_admitted():
+    record = P.from_payloads(request(), observation(memory_free_mib=1000))
+    with pytest.raises(P.D3CPlacementError, match="not admitted"):
+        P.require_admitted(record)

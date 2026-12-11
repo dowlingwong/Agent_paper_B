@@ -8,9 +8,11 @@ canonical, fail-closed way to copy and hash such a tree.
 The hash is over regular files only, with relative POSIX paths sorted and the
 bytes of each file hashed.  ``.git``, ``__pycache__`` and ``*.pyc`` are ignored
 exactly as the harness runner's working-copy copy ignores them, so a copy of a
-run's ``work`` tree has the same digest after it is moved.  Symlinks are never
-followed; a link is recorded by its target and a target that escapes the root
-is refused.  No label, test, evaluation or sealed file may be read.
+run's pre-run ``code`` tree has the same digest after it is moved.  Symlinks are
+never followed; a link, including a symlinked directory, is recorded by its
+target and a target that escapes the root is refused.  Every entry is checked
+against the sealed-path guard; no label, test, evaluation or sealed file may be
+read.
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ import json
 import os
 import shutil
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from r1.c3.analysis_guard import refuse_sealed
 
@@ -57,26 +59,52 @@ def _ignored(name: str) -> bool:
     return name in IGNORED_DIRS or name.endswith(IGNORED_SUFFIXES)
 
 
+def _link_record(path: Path, root: Path) -> dict[str, Any]:
+    rel = _rel(path, root)
+    try:
+        target = os.readlink(path)
+    except OSError as exc:
+        raise D3CTreeError(f"cannot read D.3c tree symlink {rel}") from exc
+    resolved = (path.parent / target).resolve()
+    if os.path.isabs(target) or not str(resolved).startswith(str(root) + os.sep):
+        raise D3CTreeError(f"D.3c tree symlink escapes the root: {rel}")
+    return {"type": "symlink", "target": target}
+
+
 def manifest(root: str | Path) -> dict[str, Any]:
     """Return the canonical manifest of *root* (regular files and symlinks)."""
     root_path = _safe_root(root)
     files: dict[str, dict[str, Any]] = {}
     dirs: list[str] = []
     for dirpath, dirnames, filenames in os.walk(root_path, followlinks=False):
-        dirnames[:] = sorted(name for name in dirnames if not _ignored(name))
         current = Path(dirpath)
+        try:
+            refuse_sealed(current)
+        except RuntimeError as exc:
+            raise D3CTreeError("D.3c tree refuses an r1_sealed entry") from exc
+        kept: list[str] = []
+        for name in sorted(dirnames):
+            if _ignored(name):
+                continue
+            path = current / name
+            if path.is_symlink():
+                # A directory symlink is part of the tree; record it and never descend.
+                files[_rel(path, root_path)] = _link_record(path, root_path)
+                continue
+            kept.append(name)
+        dirnames[:] = kept
         dirs.append(_rel(current, root_path))
         for name in sorted(filenames):
             if _ignored(name):
                 continue
             path = current / name
             rel = _rel(path, root_path)
+            try:
+                refuse_sealed(path)
+            except RuntimeError as exc:
+                raise D3CTreeError("D.3c tree refuses an r1_sealed entry") from exc
             if path.is_symlink():
-                target = os.readlink(path)
-                resolved = (path.parent / target).resolve()
-                if os.path.isabs(target) or not str(resolved).startswith(str(root_path) + os.sep):
-                    raise D3CTreeError(f"D.3c tree symlink escapes the root: {rel}")
-                files[rel] = {"type": "symlink", "target": target}
+                files[rel] = _link_record(path, root_path)
                 continue
             if not path.is_file():
                 raise D3CTreeError(f"D.3c tree contains a special file: {rel}")
@@ -114,12 +142,19 @@ def copy_tree(src: str | Path, dst: str | Path) -> tuple[str, dict[str, Any]]:
     target = Path(dst)
     if target.exists() or target.is_symlink():
         raise D3CTreeError(f"D.3c snapshot target already exists (no overwrite): {target}")
+    try:
+        refuse_sealed(target)
+    except RuntimeError as exc:
+        raise D3CTreeError("D.3c tree refuses an r1_sealed destination") from exc
     target.parent.mkdir(parents=True, exist_ok=True)
+    before, _ = digest(source)
     shutil.copytree(source, target, symlinks=True,
                     ignore=shutil.ignore_patterns(*IGNORED_DIRS, *IGNORED_SUFFIXES))
-    expected, data = digest(source)
-    verify(target, expected)
-    return expected, data
+    after, data = digest(source)
+    if before != after:
+        raise D3CTreeError("D.3c source tree changed while it was copied")
+    verify(target, before)
+    return before, data
 
 
 def file_map(root: str | Path) -> dict[str, str]:
@@ -128,9 +163,51 @@ def file_map(root: str | Path) -> dict[str, str]:
     return {rel: row["sha256"] for rel, row in data["files"].items() if row["type"] == "file"}
 
 
+def verify_seal(root: str | Path, *, sums_name: str = "SHA256SUMS",
+                required: Sequence[str] = ()) -> dict[str, str]:
+    """Verify a C5/C6 seal: every listed file matches, no regular file is unlisted."""
+    root_path = Path(root)
+    try:
+        refuse_sealed(root_path)
+    except RuntimeError as exc:
+        raise D3CTreeError("D.3c tree refuses an r1_sealed seal root") from exc
+    sums = root_path / sums_name
+    if not sums.is_file() or sums.is_symlink():
+        raise D3CTreeError(f"D.3c seal is absent: {sums}")
+    entries: dict[str, str] = {}
+    for line in sums.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("  ", 1)
+        if len(parts) != 2 or len(parts[0]) != 64 or any(c not in "0123456789abcdef" for c in parts[0]):
+            raise D3CTreeError("D.3c seal line is malformed")
+        rel = parts[1]
+        if rel.startswith("/") or ".." in Path(rel).parts:
+            raise D3CTreeError("D.3c seal path is unsafe")
+        path = root_path / rel
+        if not path.is_file() or path.is_symlink():
+            raise D3CTreeError(f"D.3c sealed file is absent or a symlink: {rel}")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != parts[0]:
+            raise D3CTreeError(f"D.3c sealed file differs: {rel}")
+        entries[rel] = parts[0]
+    for rel in required:
+        if rel not in entries:
+            raise D3CTreeError(f"D.3c seal does not list required file {rel}")
+    actual = {path.relative_to(root_path).as_posix() for path in root_path.rglob("*")
+              if path.is_file() and not path.is_symlink() and path.name != sums_name}
+    extra = sorted(actual - set(entries))
+    if extra:
+        raise D3CTreeError(f"D.3c seal does not cover {extra[:5]}")
+    return entries
+
+
 def write_json_once(path: str | Path, payload: Mapping[str, Any]) -> str:
     """Write canonical JSON once; return its sha256."""
     path = Path(path)
+    try:
+        refuse_sealed(path)
+    except RuntimeError as exc:
+        raise D3CTreeError("D.3c tree refuses an r1_sealed record destination") from exc
     if path.exists() or path.is_symlink():
         raise D3CTreeError(f"D.3c record already exists (no overwrite): {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,6 +225,10 @@ def write_json_once(path: str | Path, payload: Mapping[str, Any]) -> str:
 def seal(root: str | Path, *, sums_name: str = "SHA256SUMS") -> dict[str, str]:
     """Write sorted ``SHA256SUMS`` over every regular file below *root*."""
     root_path = Path(root)
+    try:
+        refuse_sealed(root_path)
+    except RuntimeError as exc:
+        raise D3CTreeError("D.3c tree refuses an r1_sealed seal root") from exc
     entries: dict[str, str] = {}
     for path in sorted(root_path.rglob("*")):
         if not path.is_file() or path.is_symlink() or path.name == sums_name:
@@ -160,4 +241,4 @@ def seal(root: str | Path, *, sums_name: str = "SHA256SUMS") -> dict[str, str]:
 
 
 __all__ = ["D3CTreeError", "SCHEMA", "copy_tree", "digest", "file_map", "manifest", "seal", "verify",
-           "write_json_once"]
+           "verify_seal", "write_json_once"]

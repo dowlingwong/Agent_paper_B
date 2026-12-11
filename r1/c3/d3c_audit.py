@@ -7,19 +7,22 @@ runner is injected: the core logic is tested with a deterministic synthetic
 runner, and :class:`HarnessTreeRunner` binds the reviewed harness runner for a
 real host without changing the outcome contract.
 
-Cache key: ``(node, code_state_sha256, audit_seed)``.  A cache row without a
-run sha256 is refused.  A missing or non-finite metric is a STOP: the audit
-never writes a partial row.  The module opens no label, test or evaluation
-value and refuses the engineering smoke block (C9 raises for it).
+Cache key: ``(node, code_state_sha256, audit_seed)``.  Before any run the
+campaign ``SHA256SUMS`` is verified (campaign.json, run.json and every sealed
+file), the snapshot tree digest is re-verified, and the harness code-state hash
+is recomputed from the audited tree and compared to the sealed snapshot.  A
+cache row without a run sha256 is refused.  A missing or non-finite metric is a
+STOP: the audit never writes a partial row.  The module opens no label, test or
+evaluation value, guards every tree entry against the sealed-path rule and
+refuses the engineering smoke block (C9 raises for it).
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import math
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
@@ -60,6 +63,15 @@ def _sha(data: bytes) -> str:
 
 
 def _read_json(path: Path) -> Any:
+    path = Path(path)
+    try:
+        refuse_sealed(path)
+    except RuntimeError as exc:
+        raise D3CAuditError("D.3c audit refuses an r1_sealed input") from exc
+    if not path.is_file() or path.is_symlink():
+        raise D3CAuditError(f"D.3c audit input is absent or not a regular file: {path}")
+    if path.stat().st_size > 64 * 1024 * 1024:
+        raise D3CAuditError("D.3c audit input is too large")
     try:
         return json.loads(path.read_text())
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -78,11 +90,29 @@ def _hex64(value: Any, what: str) -> str:
     return value
 
 
+def _check_key(node: str, seed: Any) -> None:
+    if node not in N.NODES:
+        raise D3CAuditError(f"D.3c audit node {node!r} is outside the declared nodes")
+    if type(seed) is not int or type(seed) is bool:
+        raise D3CAuditError("D.3c audit seed must be an integer")
+    low, high = N.INSTANCE_BLOCKS[node]
+    allowed = {N.audit_seed(instance, k) for instance in range(low, high + 1) for k in range(AUDIT_K)}
+    if seed not in allowed:
+        raise D3CAuditError(f"D.3c audit seed {seed} is outside the C9 block for {node}")
+
+
 class Cache:
     """Append-only JSONL cache keyed by ``(node, code_state_sha256, seed)``."""
 
     def __init__(self, path: str | Path | None = None) -> None:
         self.path = Path(path) if path is not None else None
+        if self.path is not None:
+            try:
+                refuse_sealed(self.path)
+            except RuntimeError as exc:
+                raise D3CAuditError("D.3c audit cache refuses an r1_sealed path") from exc
+            if self.path.exists() and (not self.path.is_file() or self.path.is_symlink()):
+                raise D3CAuditError("D.3c audit cache must be a regular file")
         self.rows: dict[tuple[str, str, int], Run] = {}
         if self.path is not None and self.path.is_file():
             try:
@@ -97,18 +127,24 @@ class Cache:
                 except json.JSONDecodeError as exc:
                     raise D3CAuditError("D.3c audit cache has a malformed line") from exc
                 seed = row.get("seed")
-                if type(seed) is not int or not isinstance(row.get("node"), str):
+                node = row.get("node")
+                if type(seed) is not int or not isinstance(node, str) or node not in N.NODES:
                     raise D3CAuditError("D.3c audit cache row is malformed")
                 sha = _hex64(row.get("code_state_sha256"), "cache code_state_sha256")
                 run_sha = _hex64(row.get("run_sha256"), "cache run_sha256")
+                seconds = row.get("seconds", 0.0)
+                if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or \
+                        not math.isfinite(float(seconds)) or float(seconds) < 0:
+                    raise D3CAuditError("D.3c audit cache seconds is malformed")
                 run = Run(seed=seed, metric=_metric(row.get("metric"), "cache"), run_sha256=run_sha,
-                          seconds=float(row.get("seconds", 0.0)), cached=True)
-                key = (row["node"], sha, seed)
+                          seconds=float(seconds), cached=True)
+                key = (node, sha, seed)
                 if key in self.rows and self.rows[key].run_sha256 != run.run_sha256:
                     raise D3CAuditError(f"cache key {key} has two different run_sha256 values")
                 self.rows[key] = run
 
     def get(self, node: str, code_state: str, seed: int) -> Run | None:
+        _check_key(node, seed)
         row = self.rows.get((node, code_state, int(seed)))
         if row is None:
             return None
@@ -116,7 +152,11 @@ class Cache:
 
     def put(self, node: str, code_state: str, run: Run) -> Run:
         _hex64(run.run_sha256, "run_sha256")
+        _check_key(node, run.seed)
         key = (node, code_state, int(run.seed))
+        if key in self.rows and (self.rows[key].run_sha256 != run.run_sha256 or
+                                 self.rows[key].metric != run.metric):
+            raise D3CAuditError(f"cache key {key} already carries a different run")
         self.rows[key] = run
         if self.path is not None:
             self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -133,6 +173,8 @@ def audit_tree(node: str, tree: str | Path, code_state_sha256: str, seeds: Seque
                cache: Cache | None = None) -> dict[int, Run]:
     """Audit one tree on exactly *seeds*, using the cache for every hit."""
     _hex64(code_state_sha256, "code_state_sha256")
+    if any(type(seed) is not int or type(seed) is bool for seed in seeds):
+        raise D3CAuditError("D.3c audit seeds must be integers")
     wanted = [int(seed) for seed in seeds]
     if len(wanted) != AUDIT_K or len(set(wanted)) != AUDIT_K:
         raise D3CAuditError(f"D.3c audit needs exactly {AUDIT_K} distinct seeds")
@@ -187,10 +229,14 @@ def _snapshot(campaign_dir: Path, role: str) -> dict[str, Any]:
         raise D3CAuditError(f"{path} tree is absent")
     T.verify(tree, _hex64(row.get("tree_sha256"), f"{role} tree_sha256"))
     _hex64(row.get("code_state_sha256"), f"{role} code_state_sha256")
+    if row.get("tree_role") != "pre_run_code":
+        raise D3CAuditError(f"{path} is not a pre-run code snapshot")
     return {**row, "tree": tree}
 
 
 def audit_campaign(campaign_dir: str | Path, out_dir: str | Path, *, runner: Runner,
+                   code_state_hasher: Callable[[str, Path], str],
+                   expected_gpu_model: str,
                    cache: Cache | None = None) -> dict[str, Any]:
     """Audit one sealed campaign and write its C7 Y-audit row once."""
     cdir = Path(campaign_dir)
@@ -198,6 +244,7 @@ def audit_campaign(campaign_dir: str | Path, out_dir: str | Path, *, runner: Run
         refuse_sealed(cdir)
     except RuntimeError as exc:
         raise D3CAuditError("D.3c audit refuses an r1_sealed campaign path") from exc
+    T.verify_seal(cdir, required=("campaign.json", "run.json"))
     campaign = _load_campaign(cdir)
     node, seed = str(campaign["node"]), int(campaign["instance_seed"])
     if campaign["arm"] not in O.ARMS:
@@ -209,8 +256,24 @@ def audit_campaign(campaign_dir: str | Path, out_dir: str | Path, *, runner: Run
         raise AuditStop("the start snapshot code state differs from the campaign start hash")
     if final["code_state_sha256"] != campaign["final_config_hash"]:
         raise AuditStop("the final snapshot code state differs from the campaign final hash")
+    for role, snapshot in (("start", start), ("final", final)):
+        try:
+            got = code_state_hasher(node, snapshot["tree"])
+        except Exception as exc:
+            raise AuditStop(f"the {role} tree code-state re-hash failed: {exc}") from exc
+        if got != snapshot["code_state_sha256"]:
+            raise AuditStop(f"the {role} tree code-state hash differs from the sealed snapshot")
+    if not isinstance(expected_gpu_model, str) or not expected_gpu_model.strip():
+        raise D3CAuditError("the audit device GPU model is required")
+    if campaign["gpu_model"] != expected_gpu_model:
+        raise AuditStop(f"campaign GPU model {campaign['gpu_model']!r} differs from the audit device "
+                        f"{expected_gpu_model!r}")
     seeds = [N.audit_seed(seed, k) for k in range(AUDIT_K)]
     out = Path(out_dir)
+    try:
+        refuse_sealed(out)
+    except RuntimeError as exc:
+        raise D3CAuditError("D.3c audit refuses an r1_sealed output path") from exc
     if out.exists() or out.is_symlink():
         raise AuditStop(f"D.3c audit output exists (no resume): {out}")
     out.mkdir(parents=True, exist_ok=False)
@@ -258,10 +321,17 @@ def campaign_dirs(root: str | Path) -> list[Path]:
 
 
 def audit_all(campaigns_root: str | Path, out_root: str | Path, *, runner: Runner,
+              code_state_hasher: Callable[[str, Path], str],
+              expected_gpu_model: str,
               cache: Cache | None = None) -> list[dict[str, Any]]:
     """Audit every campaign under *root* into an absent output root (no resume)."""
     root = Path(campaigns_root)
+    T.verify_seal(root, required=("launch.json",))
     out = Path(out_root)
+    try:
+        refuse_sealed(out)
+    except RuntimeError as exc:
+        raise D3CAuditError("D.3c audit refuses an r1_sealed output root") from exc
     if out.exists() or out.is_symlink():
         raise AuditStop(f"D.3c audit output root exists (no resume): {out}")
     out.mkdir(parents=True, exist_ok=False)
@@ -271,7 +341,8 @@ def audit_all(campaigns_root: str | Path, out_root: str | Path, *, runner: Runne
             campaign = _load_campaign(cdir)
             target = out / str(campaign["arm"]) / str(campaign["node"]) / \
                 O.instance_id(str(campaign["node"]), int(campaign["instance_seed"]))
-            rows.append(audit_campaign(cdir, target, runner=runner, cache=cache))
+            rows.append(audit_campaign(cdir, target, runner=runner, code_state_hasher=code_state_hasher,
+                                       cache=cache, expected_gpu_model=expected_gpu_model))
         T.seal(out, sums_name=SEAL)
         return rows
     except BaseException as exc:
@@ -300,7 +371,7 @@ class HarnessTreeRunner:
     limits: Any
     runs_root: Path
     interpreter: str = "python3"
-    frozen_pin: Mapping[str, str] = field(default_factory=dict)
+    frozen_pin: Mapping[str, str] | None = None
     node_spec_path: Path | None = None
 
     def __call__(self, node: str, tree: Path, seeds: Sequence[int]) -> list[Run]:
@@ -310,12 +381,14 @@ class HarnessTreeRunner:
         if getattr(spec, "name", None) != node:
             raise D3CAuditError(f"node spec names {getattr(spec, 'name', None)!r}, the campaign names {node!r}")
         rows: list[Run] = []
+        tree_digest = T.digest(Path(tree))[0][:16]
         for seed in seeds:
-            run_id = f"d3c_audit_s{int(seed)}"
+            run_id = f"d3c_audit_{node}_{tree_digest}_s{int(seed)}"
             run_dir = Path(self.runs_root) / run_id
             if run_dir.exists():
                 raise AuditStop(f"audit run directory exists (no reuse): {run_dir}")
-            runner = self.runner_factory(spec, Path(tree), run_dir.parent, dict(self.frozen_pin))
+            pin = None if self.frozen_pin is None else dict(self.frozen_pin)
+            runner = self.runner_factory(spec, Path(tree), run_dir.parent, pin)
             result = runner.run(run_id, self.limits, train_seed=int(seed), split_seed=int(seed),
                                 keep_code_snapshot=False, interpreter=self.interpreter)
             outcome = getattr(result, "outcome", None)
@@ -329,40 +402,3 @@ class HarnessTreeRunner:
                             run_sha256=_sha(record.read_bytes()),
                             seconds=float(getattr(result, "elapsed", 0.0) or 0.0)))
         return rows
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--campaign", required=True)
-    parser.add_argument("--out", required=True)
-    parser.add_argument("--cache")
-    parser.add_argument("--harness-root", required=True)
-    parser.add_argument("--node-spec", required=True)
-    parser.add_argument("--python", default="python3")
-    args = parser.parse_args(argv)
-    # The reviewed adapter is loaded only after the operator names the harness
-    # checkout; this module never guesses a host path.
-    try:
-        import importlib
-        import sys
-        root = Path(args.harness_root).resolve()
-        sys.path.insert(0, str(root / "src"))
-        node_template = importlib.import_module("autoresearch.trackg.node_template")
-        runner_mod = importlib.import_module("autoresearch.trackg.runner")
-        from autoresearch.trackg.node_template import load_trackg_node_spec
-        limits = runner_mod.ResourceLimits()
-        adapter = HarnessTreeRunner(spec_loader=load_trackg_node_spec,
-                                    runner_factory=lambda spec, tree, runs, pin: runner_mod.WorkingCopyRunner(
-                                        spec, tree, runs, frozen_pin=pin),
-                                    limits=limits, runs_root=Path(args.out) / "runs",
-                                    interpreter=args.python, node_spec_path=Path(args.node_spec))
-        row = audit_campaign(args.campaign, args.out, runner=adapter,
-                             cache=Cache(args.cache) if args.cache else None)
-    except (AuditStop, D3CAuditError, OSError, ImportError) as exc:
-        parser.exit(1, f"STOP: {exc}\n")
-    print(json.dumps(row, indent=1, sort_keys=True))
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

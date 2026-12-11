@@ -17,11 +17,12 @@ import hashlib
 import json
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from r1.c3.d3.launch import memory_fit, parse_other_processes
+from r1.c3.analysis_guard import refuse_sealed
+from r1.c3.d3.launch import memory_fit
 
 SCHEMA = "r1_d3c_sidecar_placement/v1"
 REQUEST_SCHEMA = "r1_d3c_sidecar_request/v1"
@@ -71,15 +72,16 @@ class Request:
                 raise D3CPlacementError(f"D.3c {key} must be a non-negative integer")
         if payload["required_sidecar_mib"] < 1:
             raise D3CPlacementError("D.3c sidecar reserve must be positive")
+        if payload["mode"] == "beside_worker" and payload["required_worker_mib"] < 1:
+            raise D3CPlacementError("D.3c beside_worker needs a positive worker reserve")
         if type(payload["max_foreign_processes"]) is not int or payload["max_foreign_processes"] < 0:
             raise D3CPlacementError("D.3c max_foreign_processes must be a non-negative integer")
         digest = payload["deployment_digest"]
-        if digest is not None and (not isinstance(digest, str) or len(digest) != 64 or
-                                   any(c not in _HEX for c in digest)):
-            raise D3CPlacementError("D.3c deployment_digest must be a sha256 or null")
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in _HEX for c in digest):
+            raise D3CPlacementError("D.3c deployment_digest must be a pinned sha256")
         lease = payload["lease_path"]
-        if lease is not None and not isinstance(lease, str):
-            raise D3CPlacementError("D.3c lease_path must be a string or null")
+        if not isinstance(lease, str) or not lease.strip():
+            raise D3CPlacementError("D.3c lease_path must be a non-empty string")
         return cls(host=payload["host"], mode=payload["mode"],
                    worker_gpu_uuid=payload["worker_gpu_uuid"], sidecar_gpu_uuid=payload["sidecar_gpu_uuid"],
                    endpoint_gpu_uuid=payload["endpoint_gpu_uuid"],
@@ -93,8 +95,11 @@ class Request:
         if self.mode == "beside_worker" and not (
                 self.worker_gpu_uuid == self.sidecar_gpu_uuid == self.endpoint_gpu_uuid):
             raise D3CPlacementError("beside_worker needs the worker, sidecar and endpoint on one GPU UUID")
-        if self.mode == "fixed_card" and not (self.sidecar_gpu_uuid == self.endpoint_gpu_uuid):
-            raise D3CPlacementError("fixed_card needs the sidecar and endpoint on the fixed GPU UUID")
+        if self.mode == "fixed_card":
+            if self.sidecar_gpu_uuid != self.endpoint_gpu_uuid:
+                raise D3CPlacementError("fixed_card needs the sidecar and endpoint on the fixed GPU UUID")
+            if self.sidecar_gpu_uuid == self.worker_gpu_uuid:
+                raise D3CPlacementError("fixed_card must use a card other than the worker's; use beside_worker")
 
 
 @dataclass(frozen=True)
@@ -209,49 +214,73 @@ def _foreign_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     return {"count": len(rows), "used_memory_mib": total, "unknown_memory_count": unknown}
 
 
-def admit(request: Request, observation: Observation) -> dict[str, Any]:
-    """Return a fail-closed admission record (``verdict`` is PASS or FAIL)."""
-    request.validate()
+def _evaluate(request: Request, *, host: str, gpu_uuid: str, endpoint_gpu_uuid: str,
+              endpoint_digest: str | None, sidecar_idle: bool, lease_held: bool,
+              memory_total_mib: int, memory_free_mib: int,
+              foreign: Mapping[str, Any]) -> dict[str, Any]:
+    """Recompute every admission check from the stored values (no identities)."""
     reasons: list[str] = []
-    if request.host != observation.host:
-        reasons.append(f"host mismatch: request {request.host!r}, observation {observation.host!r}")
-    if observation.endpoint_gpu_uuid != request.endpoint_gpu_uuid:
+    if request.host != host:
+        reasons.append(f"host mismatch: request {request.host!r}, observation {host!r}")
+    if endpoint_gpu_uuid != request.endpoint_gpu_uuid:
         reasons.append("endpoint GPU UUID differs from the request")
-    if observation.gpu_uuid != request.sidecar_gpu_uuid:
+    if gpu_uuid != request.sidecar_gpu_uuid:
         reasons.append("the observed card is not the requested sidecar card")
-    if request.deployment_digest is not None and observation.endpoint_digest != request.deployment_digest:
+    if endpoint_digest != request.deployment_digest:
         reasons.append("the endpoint deployment digest differs from the pinned A5 deployment")
-    if request.mode == "beside_worker" and not observation.sidecar_idle:
+    if request.mode == "beside_worker" and not sidecar_idle:
         reasons.append("the sidecar is not idle while the worker trains (Q6(a) condition)")
-    if request.lease_path is not None and not observation.lease_held:
+    if not lease_held:
         reasons.append("the per-card lease is not held")
-
-    _own, foreign = _apps_on_card(observation, request.sidecar_gpu_uuid)
-    summary = _foreign_summary(foreign)
-    if summary["count"] > request.max_foreign_processes:
-        reasons.append(f"foreign process count {summary['count']} > {request.max_foreign_processes}")
-    if summary["unknown_memory_count"]:
+    count = foreign.get("count")
+    unknown = foreign.get("unknown_memory_count")
+    if type(count) is not int or count < 0 or type(unknown) is not int or unknown < 0 or unknown > count:
+        raise D3CPlacementError("D.3c placement foreign summary is malformed")
+    if count > request.max_foreign_processes:
+        reasons.append(f"foreign process count {count} > {request.max_foreign_processes}")
+    if unknown:
         reasons.append("a foreign process has unknown memory (fail closed)")
 
     if request.mode == "beside_worker":
         required = request.required_worker_mib + request.required_sidecar_mib + request.headroom_mib
-        card_free = observation.memory_free_mib
-        card_total = observation.memory_total_mib
         free_basis = "worker+sidecar+headroom"
     else:
         required = request.required_sidecar_mib + request.headroom_mib
-        card_free = observation.memory_free_mib
-        card_total = observation.memory_total_mib
         free_basis = "sidecar+headroom"
-    if card_total < required:
-        reasons.append(f"card total {card_total} MiB < required {required} MiB")
-    if memory_fit(required, card_free) != "pass":
-        reasons.append(f"free memory {card_free} MiB < required {required} MiB ({free_basis})")
+    if memory_total_mib < required:
+        reasons.append(f"card total {memory_total_mib} MiB < required {required} MiB")
+    if memory_fit(required, memory_free_mib) != "pass":
+        reasons.append(f"free memory {memory_free_mib} MiB < required {required} MiB ({free_basis})")
+    checks = {
+        "host": request.host == host,
+        "same_card": request.mode != "beside_worker" or
+        request.worker_gpu_uuid == request.sidecar_gpu_uuid == request.endpoint_gpu_uuid,
+        "endpoint_uuid": endpoint_gpu_uuid == request.endpoint_gpu_uuid,
+        "deployment_digest": endpoint_digest == request.deployment_digest,
+        "sidecar_idle": request.mode != "beside_worker" or sidecar_idle,
+        "lease": lease_held,
+        "foreign_processes": count <= request.max_foreign_processes and unknown == 0,
+        "memory": memory_total_mib >= required and memory_fit(required, memory_free_mib) == "pass",
+    }
+    return {"reasons": reasons, "checks": checks, "required_mib": required,
+            "free_basis": free_basis, "verdict": "PASS" if not reasons else "FAIL"}
 
-    verdict = "PASS" if not reasons else "FAIL"
+
+def admit(request: Request, observation: Observation) -> dict[str, Any]:
+    """Return a fail-closed admission record (``verdict`` is PASS or FAIL)."""
+    request.validate()
+    _own, foreign_rows = _apps_on_card(observation, request.sidecar_gpu_uuid)
+    summary = _foreign_summary(foreign_rows)
+    evaluated = _evaluate(
+        request, host=observation.host, gpu_uuid=observation.gpu_uuid,
+        endpoint_gpu_uuid=observation.endpoint_gpu_uuid,
+        endpoint_digest=observation.endpoint_digest, sidecar_idle=observation.sidecar_idle,
+        lease_held=observation.lease_held, memory_total_mib=observation.memory_total_mib,
+        memory_free_mib=observation.memory_free_mib, foreign=summary)
     return {
-        "schema": SCHEMA, "verdict": verdict, "reasons": reasons,
-        "request": {**request.__dict__, "deployment_digest": request.deployment_digest,
+        "schema": SCHEMA, "verdict": evaluated["verdict"], "reasons": evaluated["reasons"],
+        "request": {"schema": REQUEST_SCHEMA, **request.__dict__,
+                    "deployment_digest": request.deployment_digest,
                     "lease_path": request.lease_path},
         "observation": {
             "host": observation.host, "gpu_uuid": observation.gpu_uuid,
@@ -262,38 +291,83 @@ def admit(request: Request, observation: Observation) -> dict[str, Any]:
             "endpoint_digest": observation.endpoint_digest, "timestamp": observation.timestamp,
         },
         "foreign": summary,
-        "required_mib": required, "free_mib": card_free, "free_basis": free_basis,
-        "checks": {
-            "host": request.host == observation.host,
-            "same_card": request.mode != "beside_worker" or
-            request.worker_gpu_uuid == request.sidecar_gpu_uuid == request.endpoint_gpu_uuid,
-            "endpoint_uuid": observation.endpoint_gpu_uuid == request.endpoint_gpu_uuid,
-            "deployment_digest": request.deployment_digest is None or
-            observation.endpoint_digest == request.deployment_digest,
-            "sidecar_idle": request.mode != "beside_worker" or observation.sidecar_idle,
-            "lease": request.lease_path is None or observation.lease_held,
-            "foreign_processes": summary["count"] <= request.max_foreign_processes and
-            summary["unknown_memory_count"] == 0,
-            "memory": card_total >= required and memory_fit(required, card_free) == "pass",
-        },
+        "required_mib": evaluated["required_mib"], "free_mib": observation.memory_free_mib,
+        "free_basis": evaluated["free_basis"], "checks": evaluated["checks"],
     }
 
 
-def require_admitted(record: Mapping[str, Any]) -> dict[str, Any]:
-    """Raise unless an admission record is a PASS."""
-    if not isinstance(record, Mapping) or record.get("schema") != SCHEMA or record.get("verdict") != "PASS":
-        reasons = record.get("reasons") if isinstance(record, Mapping) else None
-        raise D3CPlacementError(f"D.3c sidecar placement is not admitted: {reasons}")
+def _validate_record(record: Mapping[str, Any]) -> dict[str, Any]:
+    if not isinstance(record, Mapping) or record.get("schema") != SCHEMA:
+        raise D3CPlacementError("D.3c placement receipt has the wrong schema")
+    verdict, reasons, checks = record.get("verdict"), record.get("reasons"), record.get("checks")
+    if verdict not in ("PASS", "FAIL") or not isinstance(reasons, list) or not isinstance(checks, dict):
+        raise D3CPlacementError("D.3c placement receipt is malformed")
+    if any(not isinstance(reason, str) for reason in reasons) or \
+            any(type(value) is not bool for value in checks.values()):
+        raise D3CPlacementError("D.3c placement receipt reasons/checks are malformed")
+    request = Request.from_mapping(record.get("request"))
+    request.validate()
+    observation = record.get("observation")
+    foreign = record.get("foreign")
+    if not isinstance(observation, Mapping) or not isinstance(foreign, Mapping):
+        raise D3CPlacementError("D.3c placement receipt is missing its observation or foreign summary")
+    for key in ("memory_total_mib", "memory_free_mib"):
+        if type(observation.get(key)) is not int or observation[key] < 0:
+            raise D3CPlacementError(f"D.3c placement receipt observation {key} is malformed")
+    if observation["memory_free_mib"] > observation["memory_total_mib"]:
+        raise D3CPlacementError("D.3c placement receipt free memory exceeds total memory")
+    for key in ("sidecar_idle", "lease_held"):
+        if type(observation.get(key)) is not bool:
+            raise D3CPlacementError(f"D.3c placement receipt observation {key} is malformed")
+    for key in ("host", "gpu_uuid", "endpoint_gpu_uuid", "timestamp"):
+        if not isinstance(observation.get(key), str) or not observation[key].strip():
+            raise D3CPlacementError(f"D.3c placement receipt observation {key} is malformed")
+    for key in ("gpu_uuid", "endpoint_gpu_uuid"):
+        if not _UUID.fullmatch(observation[key]):
+            raise D3CPlacementError(f"D.3c placement receipt observation {key} is not a GPU UUID")
+    digest = observation.get("endpoint_digest")
+    if digest is not None and (not isinstance(digest, str) or len(digest) != 64 or
+                               any(c not in _HEX for c in digest)):
+        raise D3CPlacementError("D.3c placement receipt observation endpoint_digest is malformed")
+    evaluated = _evaluate(
+        request, host=observation.get("host"), gpu_uuid=observation.get("gpu_uuid"),
+        endpoint_gpu_uuid=observation.get("endpoint_gpu_uuid"),
+        endpoint_digest=observation.get("endpoint_digest"),
+        sidecar_idle=observation.get("sidecar_idle"), lease_held=observation.get("lease_held"),
+        memory_total_mib=observation.get("memory_total_mib"),
+        memory_free_mib=observation.get("memory_free_mib"), foreign=foreign)
+    if verdict != evaluated["verdict"] or reasons != evaluated["reasons"] or checks != evaluated["checks"] or \
+            record.get("required_mib") != evaluated["required_mib"] or \
+            record.get("free_mib") != observation.get("memory_free_mib") or \
+            record.get("free_basis") != evaluated["free_basis"]:
+        raise D3CPlacementError("D.3c placement receipt does not recompute to its own verdict")
+    if verdict == "PASS" and (reasons or not all(checks.values())):
+        raise D3CPlacementError("D.3c PASS receipt carries a failed check or a reason")
+    if verdict == "FAIL" and (not reasons or all(checks.values())):
+        raise D3CPlacementError("D.3c FAIL receipt is not tied to a failed check")
     return dict(record)
 
 
+def require_admitted(record: Mapping[str, Any]) -> dict[str, Any]:
+    """Raise unless an admission record is a validated PASS."""
+    checked = _validate_record(record)
+    if checked["verdict"] != "PASS":
+        raise D3CPlacementError(f"D.3c sidecar placement is not admitted: {checked['reasons']}")
+    return checked
+
+
 def write_admission(record: Mapping[str, Any], path: str | Path) -> str:
-    """Write one admission receipt once; return its sha256."""
+    """Write one validated admission receipt once; return its sha256."""
+    checked = _validate_record(record)
     path = Path(path)
+    try:
+        refuse_sealed(path)
+    except RuntimeError as exc:
+        raise D3CPlacementError("D.3c placement refuses an r1_sealed receipt path") from exc
     if path.exists() or path.is_symlink():
         raise D3CPlacementError(f"D.3c placement receipt already exists: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    text = json.dumps(checked, indent=1, sort_keys=True, allow_nan=False) + "\n"
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
