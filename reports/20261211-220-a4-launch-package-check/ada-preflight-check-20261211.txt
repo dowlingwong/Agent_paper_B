@@ -1,0 +1,101 @@
+== host/time
+Fri Dec 11 01:36:53 PM UTC 2026
+ucrtasl
+zli538
+== file hashes (sha256sum)
+99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85  /data1/zli538/a4_preflight_20261211i/measurement-20261211i.json
+aad9bb17e9e328b6a12730dd5764d3b28471a71a636443e97cd6ede38c43086f  /data1/zli538/a4_build_inputs_20261211k/inputs-20261211k/inputs_manifest.json
+2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75  /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609  /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server
+== file stats
+/data1/zli538/a4_preflight_20261211i/measurement-20261211i.json 478 2026-12-11 04:09:12.489993964 -0800
+/data1/zli538/a4_build_inputs_20261211k/inputs-20261211k/inputs_manifest.json 53622 2026-12-11 05:00:34.238097640 -0800
+/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf 19598489952 2026-11-28 18:02:45.965890023 -0800
+/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server 17864 2026-11-28 17:46:37.277857434 -0800
+== run root candidates
+ABSENT /data1/zli538/a4-predict-20261211a
+ABSENT /data1/zli538/a4_predict_20261211a
+ABSENT /data1/zli538/a4_predict_20261211
+== manifest subset and measurement
+{
+ "a1_constants": {
+  "path": "docs/r1/reports/arms_t1_20261206/a1_a2_constants.json",
+  "sha256": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c"
+ },
+ "code_commit": "faaf7cc4da6b86451a91990bc2e87c572451a408",
+ "code_review_commit": "e5d177409973b461ca84f4221a16480213fb0cf9",
+ "dropped_forbidden_fields": {
+  "g5": {},
+  "sweep1": {
+   "metric": 4999
+  },
+  "sweep2": {
+   "metric": 5012
+  }
+ },
+ "n_predictions": 6658,
+ "proposal_ids_sha256": "9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010",
+ "runtime": {
+  "admission_min_free_mib": 34816,
+  "flags": [
+   "-m",
+   "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "18080",
+   "-c",
+   "32768",
+   "-ngl",
+   "999",
+   "-np",
+   "1",
+   "--jinja",
+   "--chat-template-kwargs",
+   "{\"enable_thinking\":false}",
+   "-ctk",
+   "q8_0",
+   "-ctv",
+   "q8_0",
+   "--no-webui"
+  ],
+  "model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+  "request": {
+   "cache_prompt": false,
+   "chat_template_kwargs": {
+    "enable_thinking": false
+   },
+   "max_tokens": 256,
+   "seed": 0,
+   "temperature": 0
+  },
+  "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+  "template_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+  "template_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+ },
+ "schema": "r1_c3_a4_inputs/v1"
+}
+MEASUREMENT {
+ "admission_min_free_mib": 34816,
+ "checked_utc": "2026-12-11T12:09:12Z",
+ "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "pass": true,
+ "peak_mib": 21676.0,
+ "schema": "r1_c3_a4_preflight_measurement/v1",
+ "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+ "template_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+}
+argv_sha256_recomputed 6963c4353a6e0bfa698833bb8cae2708c1eb98deb4ff3dc940037d618117b136
+runtime_request_max_tokens 256
+floor_recomputed 34816
+== gguf metadata (read-only header/KV)
+{
+ "version": 3,
+ "tensor_count": 833,
+ "metadata_kv_count": 51,
+ "template_bytes": 18683,
+ "template_sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+}
+== done

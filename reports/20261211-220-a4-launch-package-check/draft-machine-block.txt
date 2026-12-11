@@ -1,0 +1,25 @@
+approved: false
+plan_row: R1-A4-PREDICT-ONLY
+run_id: a4-predict-20261211a
+code_commit: faaf7cc4da6b86451a91990bc2e87c572451a408
+code_review_commit: e5d177409973b461ca84f4221a16480213fb0cf9
+inputs_manifest_sha256: aad9bb17e9e328b6a12730dd5764d3b28471a71a636443e97cd6ede38c43086f
+a4_amendment_sha256: 139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+primary_arms_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
+n_predictions: 6658
+calibration_target: soft0_weighted_conditional_positive_v1
+model_sha256: 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+server_sha256: 1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609
+template_path: /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf
+template_sha256: 2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75
+admission_min_free_mib: 34816
+preflight_measurement_path: /data1/zli538/a4_preflight_20261211i/measurement-20261211i.json
+preflight_measurement_sha256: 99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85
+a1_constants_sha256: 6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c
+fallback_limit_percent: 1
+fallback_reasons: parse_failed,truncated,reasoning
+max_attempts: 2
+retry_policy: attempt 2 only after a preserved attempt-1 infrastructure STOP; no third attempt
+reporting_threshold_held_device_hours: 8
+signed_utc: <pending>
+signed_by: <pending>

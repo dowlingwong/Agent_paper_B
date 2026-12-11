@@ -1,0 +1,27 @@
+== refs at check time
+origin/main 8ca9f302cff69940f9906e5aaa5addea28f0a00b
+origin/coord/coordinator c8cc67cd0369d8500d253edf2314bd36561e6995
+origin/coord/compute 95c0d2c23e45ec2504002a77e7cec40d379b2f3a
+writer draft branch 60a52a35ef23657cd903a46653f4aea601ba747d
+
+== writer draft
+cdc99d4330d506518da7af0e3b667237466f09c4336f67445bcc344cf4c46de6  /tmp/a4draft220.md
+scope vs main:
+M	docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md
+
+== code/doc hashes
+r1/c3/a4_run.py 1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0
+r1/c3/a4_freeze.py c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8
+r1/c3/p3_split.py fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207
+docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md 139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
+docs/r1/reports/arms_t1_20261206/a1_a2_constants.json 6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c
+
+== ancestry and review-only diff
+faaf7cc4 ON_MAIN
+e5d17740 ON_MAIN
+A	docs/r1/reviews/A4_PROC_READER_CLAUDE_BINDING_20261211.md
+A	docs/r1/reviews/A4_PROC_READER_REVIEW_20261211.md
+
+== PLAN row present?
+ABSENT on origin/main

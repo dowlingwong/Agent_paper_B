@@ -1,0 +1,4 @@
+unsigned_refused: A4FreezeError A4 authorization is not signed
+parsed_keys 25
+keys_equal_production True
+SCHEMA_PASS

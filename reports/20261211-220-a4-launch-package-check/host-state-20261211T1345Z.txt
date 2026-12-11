@@ -1,0 +1,87 @@
+== cutoff
+Fri Dec 11 13:38:38 UTC 2026
+== deepthought
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+ 14:38:41 up 114 days,  7:58,  2 users,  load average: 4.33, 4.45, 4.14
+no server running on /tmp/tmux-12100/default
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/11/26 14:38:41
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== deepthought2
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+ 14:38:44 up 70 days, 21:42, 19 users,  load average: 38.47, 39.76, 32.65
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+0, 803 MiB, 44666 MiB, 0 %
+1, 40339 MiB, 5129 MiB, 100 %
+== tasl2
+TASL-2
+ 05:39:32 up 25 days, 16:48,  1 user,  load average: 0.06, 0.14, 0.12
+no server running on /tmp/tmux-1008/default
+353 MiB, 23830 MiB, 0 %
+== tasl7
+TASL-7
+ 05:38:50 up 4 days,  4:54,  0 users,  load average: 0.01, 0.01, 0.00
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+48 MiB, 24025 MiB, 0 %
+== ada
+ucrtasl
+ 05:39:07 up 70 days, 16:03,  1 user,  load average: 38.58, 40.69, 37.64
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+0, 26406 MiB, 22027 MiB, 76 %
+1, 9462 MiB, 38970 MiB, 100 %
+2, 31772 MiB, 16661 MiB, 77 %
+3, 25808 MiB, 22625 MiB, 81 %
+4, 15997 MiB, 32436 MiB, 74 %
+5, 31754 MiB, 16678 MiB, 91 %
+6, 26426 MiB, 22006 MiB, 87 %
+7, 9841 MiB, 38591 MiB, 100 %
+== pool
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+      1 bms1.etp.kit.edu undefined Owner
+      1 bms2.etp.kit.edu undefined Owner
+      1 bms3.etp.kit.edu undefined Owner
+      1 deepthought2.etp.kit.edu undefined Owner
+      1 deepthought.etp.kit.edu undefined Owner
+      1 g4401.nemo.privat undefined Claimed
+      1 g4401.nemo.privat undefined Drained
+      2 g4402.nemo.privat undefined Claimed
+      1 g4402.nemo.privat undefined Unclaimed
+      1 lx88.etp.kit.edu undefined Owner
+    121 mdm1.etp.kit.edu undefined Claimed
+      1 mdm1.etp.kit.edu undefined Unclaimed
+    119 mdm2.etp.kit.edu undefined Claimed
+      1 mdm2.etp.kit.edu undefined Unclaimed
+     17 ms02.etp.kit.edu undefined Claimed
+      1 ms02.etp.kit.edu undefined Unclaimed
+     22 ms03.etp.kit.edu undefined Claimed
+      1 ms03.etp.kit.edu undefined Unclaimed
+     32 ms04.etp.kit.edu undefined Claimed
+      1 ms04.etp.kit.edu undefined Unclaimed
+      9 n3114.nemo.privat undefined Claimed
+      3 n3114.nemo.privat undefined Unclaimed
+     16 n3121.nemo.privat undefined Claimed
+      1 n3121.nemo.privat undefined Unclaimed
+     16 n3122.nemo.privat undefined Claimed
+      1 n3122.nemo.privat undefined Unclaimed
+     16 n3125.nemo.privat undefined Claimed
+      1 n3125.nemo.privat undefined Unclaimed
+     22 n3203.nemo.privat undefined Claimed
+      3 n3203.nemo.privat undefined Unclaimed
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
