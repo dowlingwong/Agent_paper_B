@@ -422,7 +422,10 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     raw = root / "raw_answers.jsonl"
     raw.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in raw_rows))
     preselect_obj = {"schema": AF.PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": 0.125},
-                     "per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}}
+                     "per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125},
+                     "left_out": {node: "no labelled dev row" for node in
+                                  (set(p3_split.T0_NODES) | set(primary["t1"]["suites"])) -
+                                  {"digits_mlp", "mlab_cifar10"}}}
     write_json(root / "preselect.json", preselect_obj)
     preselect_repo = "docs/r1/arms_frozen/A4_PRESELECT_SYNTHETIC.json"
     p.write(preselect_repo, (root / "preselect.json").read_text())
@@ -482,7 +485,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                                "weights": {"p_no_effect": "1", "p_positive": "1-soft[0]"},
                                "near_zero_weight_threshold": AF.NEAR_ZERO_WEIGHT},
                "preselect": preselect,
-               "preselect_detail": {"per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}},
+               "preselect_detail": {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]},
                "fallbacks": [{"proposal_id": fallback[0], "reason": "parse_failed", "call_charged": True}],
                "raw_answers": raw_pin,
                "prediction_receipt": {"path": "prediction_receipt.json",

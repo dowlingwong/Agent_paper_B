@@ -190,3 +190,272 @@ in the note, stop that server, then `admit` before the prediction server loads.
 preflight (`measure`, then `admit`, then `preflight`) at the merged commit.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ 0c945b3a2d73e02381900cda3b90648885104472
+
+---
+
+# Addendum: the NaN feature-table reader, @ `0d89bf898059453559a3341282c77e7d3ae8703f`
+
+## Scope
+
+**Target.** Branch `local-20261211-a4-nan-reader`, two commits on main `969c9ba0`: `9db8011f` and `0d89bf89`. The
+delta changes only:
+
+- `r1/c3/a4_run.py` (+90/−3);
+- `r1/tests/test_c3_a4_run.py` (+72);
+- one paragraph of the authorization draft.
+
+**Trigger.** Compute's `build-inputs` STOP (`reports/20261210-197-a4-preflight-build-stop.md`): the signed Sweep 2
+table `379b17ca…` carries `NaN` literals.
+
+## (4) Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file is byte-identical to main `cddfdf26`.
+- The tip merges cleanly into main.
+- The draft now requires `code_commit` to contain this reader fix, keeps `code_review_commit` as a later
+  review-only descendant, and leaves the table pins unchanged.
+
+## (1) Scope of NaN acceptance: correct for Sweep 2 and G.5
+
+`_feature_table_jsonl` accepts the `NaN` token only as a top-level value of `row.features[k]`, and only for
+`k ∈ NAN_FEATURE_FIELDS[source]`. It refuses `Infinity`, `-Infinity`, `1e999` overflow, nested non-finite values,
+duplicate keys and any non-finite value outside `features` (IDs, hashes, nodes and so on).
+
+I checked both nullable lists against the featurizers:
+
+- **Sweep 2.** `{old_num, new_num, log_ratio, direction, last_key_delta_z, last_key_kept, recorded_gain_z}` is
+  exactly the set of `c3_features/v3` fields that `features.py` can set to `nan`: `_num`, `log_ratio`, `direction`
+  (`:176–181, 408–409`); `last_key_*` and `recorded_gain_z` (`:428–432`).
+- **G.5.** The G.5 set equals `g5_features.NO_T1_SOURCE` minus its three categorical fields
+  (`sweep2/t1_tasl/g5_features.py:66–68`). The raw-state flags `cfg_equals_incumbent` and `full_seen_before` stay
+  finite, per D2 A and D9 B.
+
+A3/A5 read these tables with plain `json.loads`, which accepts NaN anywhere. A4 is stricter but admits the same
+legitimate encodings. Manifests, receipts, outputs and HTTP metadata keep `_strict_json` and `_strict_jsonl`
+(`test_non_table_json_readers_remain_strict`).
+
+## B1 (blocking): the Sweep 1 repeat-key table is still read strictly
+
+`build_inputs` (`a4_run.py`, the `_strict_jsonl(raw_sweep1, "Sweep 1 repeat keys")` read) and `load_signed_manifest`
+(`:1387`) still parse the Sweep 1 table with the strict reader.
+
+That table is pinned as `feature_tables.sweep1.arms_proposals_sha256` `d0048567…`. It is the re-derived Sweep 1
+**arms** table written by the same `c3_features/v3` featurizer, and the record's FEAT-ONE identity check describes
+its comparison as "NaN-aware". It will almost certainly contain the same `NaN` literals. `build-inputs` would then
+STOP again, now on the Sweep 1 table, after the Sweep 2 table passes.
+
+**Fix.**
+
+- Read the Sweep 1 table with `_feature_table_jsonl`, using a `sweep1` schema equal to the Sweep 2 v3 nullable set,
+  in both places. Keep `proposal_id`, `node`, `incumbent_hash` and `candidate_hash` strict.
+- Add a regression with a NaN-bearing Sweep 1 row.
+
+Also confirm against the host table, values-free, that every Sweep 1 row's `node` is in `t0_nodes`. The existing
+"out of scope" check would refuse, for example, an `openml_wdbc` Sweep 1 row, and the builder does not need that
+filter for repeat keys. I could not confirm the Sweep 1 node set from committed bytes.
+
+## (2) Hash before parse: minor
+
+`load_signed_manifest` checks the SHA-256 before parsing. `build_inputs` parses the raw bytes and then compares the
+raw-byte SHA-256 with the record before accepting any row. That is the same order as before. It is still
+fail-closed and the hash is over the raw bytes, but hashing first would avoid interpreting unsigned bytes at all.
+Swap the two lines.
+
+## (3) Prompt rendering: no change introduced
+
+A4 prompts come only from the unchanged `prior_model.ManagerQuestionPrior.prompt`, which renders the features with
+`json.dumps(..., default=str)`. A missing numeric feature appears as the JSON token `NaN`. That is the existing A4
+template the signed amendment fixes. Before this fix no prompt could be built, so nothing earlier is altered.
+
+It is not the A5 text, by design:
+
+- A5's Kev serializers print `nan` (T0, `serialize.py:90`) and `n/a` for fields without a T1 source
+  (`serialize_t1.py`);
+- A4 shows `NaN` for the same fields.
+
+In both cases no T0 value is shown for a T1 field without a source. The HTTP body is built with `allow_nan=False`,
+but the prompt is a string, so this is safe. No runner output serializes feature rows.
+
+## (5) Tests
+
+- **My run at `0d89bf898`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **101 passed, 7 skipped**. The new
+  regressions cover:
+  - preserved NaN bytes for each source and field;
+  - refusals outside `features` and outside each source's nullable set;
+  - refusals of Infinity, overflow and duplicate keys;
+  - strict non-table readers.
+- **Local's report** (`local-report-20261211-a4-nan-reader` @ `a12cf2d8`) gives a matched full suite of 336/336
+  failure IDs, 0 new and 0 missing.
+
+## Verdict
+
+The Sweep 2 and G.5 reader is correct and properly scoped. The same fix must also cover the Sweep 1 repeat-key
+table, or the next `build-inputs` will STOP. That is a one-line reader change in two places plus a test, and a
+re-check of that delta is enough. After that, `build-inputs` can proceed.
+
+FINAL VERDICT: NOT ACCEPTED @ 0d89bf898059453559a3341282c77e7d3ae8703f
+
+---
+
+# Addendum: the Sweep 1 reader and the WDBC rule, @ `b41e16ed6e7b027d392910749e757119ba7432e5`
+
+## Scope
+
+**Target.** Branch `local-20261211-a4-sweep1-reader`. It is rebased onto main `394e6102`, and `a4947ea8` is
+byte-identical in the A4 files to the reviewed `0d89bf89`. The A4 delta `a4947ea8..b41e16ed` changes `a4_run.py`
+(+36/−?), `a4_freeze.py` (+19/−?), two test files and one draft paragraph.
+
+**Checks.**
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main `394e6102`, and the branch merges cleanly.
+- Focused tests (`test_c3_a4_run.py`, `test_c3_a4_freeze.py`) at `b41e16ed`: **108 passed, 7 skipped**.
+
+## What the delta does correctly
+
+**(1) Sweep 1 reader.**
+
+- `build_inputs`, `load_signed_manifest` and the record checker (`a4_freeze._check_sources`, for both the source
+  tables and Sweep 1) now parse with `_feature_table_jsonl`, using a `sweep1` nullable set identical to Sweep 2's.
+- Kept rows still pass the strict loop: unique string `proposal_id`, `node ∈ t0_nodes`, non-empty
+  `incumbent_hash` and `candidate_hash`, no label fields.
+- A row whose `node` is missing or not a string is not skipped; it fails the strict loop.
+
+**(2) Hash before parse.** The raw-byte SHA-256 is now checked **before** parsing in `build_inputs`. That fixes the
+minor from my previous addendum. `load_signed_manifest` and the checker already worked this way.
+
+**(4) Draft.** The authorization draft states the Sweep 1 rule and the hash-first order.
+
+**(3) The skip is implemented exactly as decided.**
+
+- `_sweep1_primary_rows` drops rows whose `node` is a non-empty string outside `primary["t0_nodes"]`, and only
+  those.
+- It records `{n_rows, nodes}` in the manifest as `sweep1_excluded_nodes`.
+- The manifest load and the checker re-derive that value and compare it.
+
+## B2 (blocking): the coordinator rule conflicts with the signed population and ARMS-WDBC A
+
+The rule assumes the 6,658 IDs are seven-node T0 plus T1. They are not:
+
+- **The roster includes WDBC.** The A5 predict-only protocol, which supplies the 6,658-ID roster that A4 binds,
+  says: "Full arms cover the eight T0 nodes (including the WDBC sensitivity row) and the eight admitted G.5 nodes"
+  (`proposals/trackp_p4_predict_only_20261208/PROTOCOL.md:12–13`). So the Sweep 2 table, and the 6,658, contain
+  `openml_wdbc` rows.
+- **The gate needs them.** The gate builds a `wdbc_sensitivity` run on all eight T0 nodes
+  (`gate_input_builder.py:80–81, 547–557`). The confirmed record carries A1 and A2 vectors for `openml_wdbc`.
+- **ARMS-WDBC A says A3 trains and selects on all eight.** R1-ARMS-DECISIONS: "A3 trains and selects on all eight T0
+  nodes plus T1; the T0 node set governs evaluation only." `t0_nodes` (seven) is the **evaluation** set, not the arm
+  population or the PRE-SELECT set.
+
+Three consequences at `b41e16ed`, none exercised yet on the host (Compute's runs stopped earlier):
+
+1. **The Sweep 2 table will refuse.** `_validate_table_rows("sweep2")` requires `node ∈ t0_nodes`. The
+   `openml_wdbc` rows in the signed Sweep 2 table make `build-inputs` STOP with "proposal node is outside the signed
+   A4 node set", right after the Sweep 1 table passes.
+2. **The WDBC population will diverge from A3/A5.** Skipping the 653 Sweep 1 WDBC rows removes WDBC train repeat
+   keys. Repeat keys are node-scoped (`repeat_key = node|incumbent|candidate`), so this changes only WDBC Sweep 2 dev
+   rows. Those rows would enter A4's PRE-DUP primary dev population although A3/A5's
+   `B.primary_dev_population`, built over the full Sweep 1 table, excludes them.
+3. **PRE-SELECT will refuse or drop WDBC.** `validate_preselect` requires the per-node keys to equal `t0_nodes ∪ t1`
+   (seven T0 nodes). Labelled WDBC dev rows would add an `openml_wdbc` per-node score, which STOPs. Filtering them
+   instead would contradict ARMS-WDBC A.
+
+**Required change (coordinator rule, then Local).** For the arm population, Sweep 1 repeat keys and PRE-SELECT, A4
+should use the **eight** T0 nodes (`p3_split.T0_NODES` / `gate_input_builder.ALL_T0`), exactly as A3/A5 do under
+ARMS-WDBC A:
+
+- accept `openml_wdbc` rows in Sweep 2 and Sweep 1, so there is no Sweep 1 skip (`sweep1_excluded_nodes` would be
+  `{n_rows: 0, nodes: []}` or can be dropped);
+- set the PRE-SELECT expected nodes to all eight T0 nodes plus the T1 nodes;
+- keep `t0_nodes` (seven) only where evaluation uses it.
+
+**Pre-run check for Compute (values-free).** On Ada, read only `proposal_id` and `node` from the signed Sweep 2
+table and report the node counts, as was done for Sweep 1 in 201. This confirms the WDBC rows and that
+8 + 8 nodes give exactly 6,658.
+
+## Infinity tokens (condition)
+
+Compute 201 counted 494 Sweep 1 lines with "`NaN`/`Infinity`" without separating the two. The reader refuses
+`Infinity`; the A3/A5 readers (`json.loads`) would accept it. The v3 featurizer has no path that writes ±inf for
+the nullable fields under finite `sigma_node`, so these are probably all `NaN`. Before the next `build-inputs`, have
+Compute report, values-free, the counts of `NaN`, `Infinity` and `-Infinity` tokens and the feature key names they
+occur under, for all three tables. If an `Infinity` occurs in a declared nullable field, admitting it needs an
+explicit coordinator or author decision.
+
+## Verdict
+
+The reader mechanics are correct: the Sweep 1 NaN reader in all three places, hash before parse, explicit counted
+exclusion. The decided WDBC rule, however, is inconsistent with the 6,658 roster and with ARMS-WDBC A. As built,
+`build-inputs` will STOP on the Sweep 2 WDBC rows, and even if it passed, A4's WDBC population and PRE-SELECT set
+would diverge from A3/A5. Revise the rule to the eight-node T0 arm population, apply it in Local's code, and
+re-check that delta.
+
+FINAL VERDICT: NOT ACCEPTED @ b41e16ed6e7b027d392910749e757119ba7432e5
+
+---
+
+# Addendum: the eight-node T0 arm population, @ `33861bf905f93c1ef0375faf8a2797a91c2cc74f`
+
+## Scope
+
+**Target.** One commit, `33861bf9`, on the reviewed `b41e16ed`. It changes `a4_run.py` (+?/−?, net −22),
+`a4_freeze.py`, two test files and one draft paragraph. The rule follows the corrected card.
+
+## (4) Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main `8df52bf7`.
+- The branch merges cleanly into main.
+
+## (1) The eight-node set is used in all three places, with nothing skipped: pass
+
+- `_validate_table_rows("sweep2")`, the Sweep 1 loops in `build_inputs` and `load_signed_manifest`, and the
+  checker's `_check_sources` all use `p3_split.T0_NODES`. That is the eight T0 nodes including `openml_wdbc`, the
+  same set as `gate_input_builder.ALL_T0`.
+- `_sweep1_primary_rows` is removed. No Sweep 1 or Sweep 2 row is skipped by node.
+- A node outside the eight T0 or the T1 suites is still a STOP ("out of scope"; tested).
+- `sweep1_excluded_nodes` is removed consistently from `a4_run.MANIFEST_KEYS`, `a4_freeze.MANIFEST_KEYS`, the
+  builder, the manifest load and the checker, and a test asserts it is absent.
+- The Sweep 1 NaN reader, hash-before-parse, and strict IDs, nodes and hashes are unchanged.
+- No `primary["t0_nodes"]` use remains in `a4_run.py` or `a4_freeze.py`. A4 has no evaluation step, so nothing
+  needs the seven-node set.
+
+## (2) PRE-SELECT keys: pass
+
+The expected PRE-SELECT nodes are now `T0_NODES ∪ t1_nodes`, in the scorer (`a4_run.py:1971–1972`) and in the
+record checker (`a4_freeze.py:1474–1476`). Nodes without a labelled dev row are listed in `left_out` as "no labelled
+dev row", so the score is the node-equal mean over eight T0 plus T1 nodes, as ARMS-WDBC A prescribes for A3.
+
+## (3) Population identity with A3/A5: pass by construction, with one minor
+
+- The population comes from the same function, `gate_input_builder.primary_dev_population`. It is called over the
+  full Sweep 2, G.5 and Sweep 1 tables, WDBC included, with node-scoped repeat keys.
+- WDBC dev rows are therefore treated exactly as in A3/A5.
+- The checker's end-to-end fixture now uses a real WDBC train instance.
+- The synthetic 6,658-row roster test passes (`test_c3_a4_run.py:178, 416–418`), and Sweep 2 WDBC rows are accepted
+  (`test_sweep2_wdbc_is_in_the_arm_population_not_just_evaluation`).
+
+**Minor (carried over, n4).** `_builder_primary_dev` passes `split_sha256` only for G.5, while the A3 builder passes
+each source's digest. T0 assignments are the same in v1 and v2, so the result does not change. Even so, passing the
+record's split digest for Sweep 2 and Sweep 1, plus one test asserting equality with the `arms_freeze` call on a
+fixture with a WDBC train/dev repeat-key pair, would make the identity explicit.
+
+## (5) Tests and full-suite status
+
+- **My run at `33861bf9`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **109 passed, 7 skipped**. This matches
+  Local's checkpoint.
+- **Matched full suite: not yet reported.** Local's checkpoint (`local-report-20261211-a4-sweep1-reader` @
+  `2dca3d39`, `reports/20261211-a4-eight-node-correction-checkpoint.md`) says it "is running".
+- **Condition.** Before the merge, Local must commit the matched full-suite comparison at `33861bf9` with 0 new
+  FAILED/ERROR IDs. The delta is confined to the A4 modules and their tests, so a clean focused suite plus that
+  matched comparison is enough.
+
+## Before Compute reruns `build-inputs`
+
+Two values-free checks are still recommended:
+
+- the Sweep 2 node counts, which should be 8 T0 plus 8 T1 nodes giving 6,658;
+- separate counts of `NaN`, `Infinity` and `-Infinity` tokens per feature key, for all three tables. The reader
+  admits only `NaN`, in the declared nullable fields.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ 33861bf905f93c1ef0375faf8a2797a91c2cc74f
