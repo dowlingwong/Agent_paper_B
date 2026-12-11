@@ -1,0 +1,88 @@
+===== 20261211-198 capture 1: pre-signature full-checkout / sigma / scene check =====
+=== START 2026-12-11T00:09:23Z ===
++ test '!' -e /work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full
++ cd /work/dwong/hpo_ref_stage_20261210/code
++ git fetch origin compute-20261210-hpo-completion2b
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch                compute-20261210-hpo-completion2b -> FETCH_HEAD
++ git cat-file -e '39914c8f54992549d3c06a017c118c7c2a8e6782^{commit}'
++ git worktree add --detach /work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full 39914c8f54992549d3c06a017c118c7c2a8e6782
+Preparing worktree (detached HEAD 39914c8f5)
+HEAD is now at 39914c8f5 docs(hpo): correct the attempt-2 launcher and focused-test references
++ cd /work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full
++ echo '--- HEAD/STATUS/SPARSE ---'
+--- HEAD/STATUS/SPARSE ---
++ git rev-parse HEAD
+39914c8f54992549d3c06a017c118c7c2a8e6782
+++ git status --porcelain
+++ wc -l
++ echo status_lines=0
+status_lines=0
++ echo sparse_list:
+sparse_list:
++ git sparse-checkout list
+fatal: this worktree is not sparse
++ echo sparse_rc=128
+sparse_rc=128
++ echo '--- HASHES ---'
+--- HASHES ---
++ sha256sum results/r1/noise/D28_REPAIR_20261027/summary.json docs/r1/reports/d3_g2_20261127/d3_constants.json r1/c3/d3/hpo_stage.py
+3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310  results/r1/noise/D28_REPAIR_20261027/summary.json
+4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93  docs/r1/reports/d3_g2_20261127/d3_constants.json
+5711c268a3363fceea2d7d4db9669eebdba48036cb495df6b994fb93d5e22973  r1/c3/d3/hpo_stage.py
++ echo '--- SIGMA ---'
+--- SIGMA ---
++ export AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128
++ AR_HARNESS_ROOT=/work/dwong/d3-audit-harness-20261128
++ export PYTHONPATH=/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full
++ PYTHONPATH=/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full
++ PY=/work/dwong/hpo_ref_smac_20261210/bin/python
++ /work/dwong/hpo_ref_smac_20261210/bin/python -c 'from r1.c3.d3 import hpo_stage; print(hpo_stage._sigma_table())'
+{'digits_mlp': 0.006613322803772441, 'openml_breast_w': 0.006242116126275927, 'openml_climate': 0.005471612522515804, 'openml_credit_approval': 0.014616679475904568, 'openml_ionosphere': 0.042374963971105996, 'openml_sonar': 0.046392368714306215, 'tabular_mlp': 0.0035613789827285583}
++ echo sigma_rc=0
+sigma_rc=0
++ echo '--- CHECK-COMPLETION (no note; expect STOP at receipts still in run/) ---'
+--- CHECK-COMPLETION (no note; expect STOP at receipts still in run/) ---
++ /work/dwong/hpo_ref_smac_20261210/bin/python -m r1.c3.d3.hpo_stage check-completion --stage-dir /work/dwong/hpo_ref_stage_20261210/stage-20261210g
+STOP: the completion target already carries COMPLETION-STOP.json
++ echo check_rc=2
+check_rc=2
+++ date -u +%FT%TZ
++ echo '=== DONE 2026-12-11T00:11:50Z ==='
+
+===== 20261211-198 capture 2: host state =====
+=== deepthought 2026-12-11T00:12:59Z ===
+deepthought
+ 01:13:02 up 113 days, 18:32,  1 user,  load average: 1.29, 1.42, 1.28
+hpo-completion2-fullcheck-20261211a: 1 windows (created Fri Dec 11 01:09:23 2026) [80x24]
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 2 %
+WORKTREES
+/work/dwong/hpo_ref_stage_20261210/code                       f09d73f19 (detached HEAD)
+/work/dwong/hpo_ref_stage_20261210/code-hpo-b                 136976010 (detached HEAD)
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion        403bbe03f (detached HEAD)
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2       403bbe03f (detached HEAD)
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full  39914c8f5 (detached HEAD)
+/work/dwong/hpo_ref_stage_20261210/code-remedy                f2e134ced (detached HEAD)
+
+=== tasl2 ===
+0, 353 MiB, 24564 MiB, 0 %
+no server running on /tmp/tmux-1008/default
+
+=== tasl7 ===
+0, 48 MiB, 24564 MiB, 0 %
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+
+=== ada ===
+0, 31759 MiB, 49140 MiB, 57 %
+1, 3321 MiB, 49140 MiB, 96 %
+2, 27033 MiB, 49140 MiB, 89 %
+3, 18 MiB, 49140 MiB, 0 %
+4, 3341 MiB, 49140 MiB, 97 %
+5, 3375 MiB, 49140 MiB, 95 %
+6, 8 MiB, 49140 MiB, 0 %
+7, 633 MiB, 49140 MiB, 0 %
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
