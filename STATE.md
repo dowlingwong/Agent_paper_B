@@ -1134,3 +1134,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **14:00:** A4 build-inputs PASS (compute 215; manifest ab6d8239; 6,658 = roster; dropped fields exact). measure STOP before any model call: runner calls 'tr' with a file operand (GNU tr rejects) at four sites → P0 fix carded to Local (read /proc in Python). ~0.04 GPU-h used. step-5 374.38 CNY.
 
 **14:30:** Local pane died again on a dsh error (relay) → step5_worker now retries dsh failures after 120 s, up to 5 in a row (backup _tool_backups/step5_worker.py.bak-20261211-noretry); Local restarted (≈2 min into its round). Compute 216: A4 blocked on the tr fix; runner shell-command audit otherwise clean. D.3c fixture accepted (worker review). step-5 377.94 CNY.
+
+**14:45:** A4 /proc reader fix delivered (faaf7cc4; worker review ecf829cc; Compute running Linux focused tests) → coordinator recheck routed. step-5 394.17 CNY.
