@@ -21,6 +21,22 @@ ACCEPTED_C1_C3 = (
     "6228840445490527768513207b5a4af0ddd88866",
     "3e25782732103c85ebf5114ec830732582b56a7f",
 )
+# The harness hashes Python semantic forms with ast.dump.  CPython 3.11 and
+# 3.12 emit different AST text for this fixture while the raw bytes hashes stay
+# fixed.  Pin both supported interpreter goldens instead of treating the 3.11
+# values as interpreter-independent.
+NORMALIZED_STATES_BY_PYTHON = {
+    (3, 11): {
+        "start": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+        "lr_0_2": "0665ad64be5c66d48bccbfb30e7802fc1c2b6ce8f75b4929ad5047fc8c15feb4",
+        "lr_0_3": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+    },
+    (3, 12): {
+        "start": "6dab2c2554b889f08c1398890eb40837fe4b2251091f77587fc4e859cf6ae368",
+        "lr_0_2": "a5ce1d8e79be321c01a514bda8be65ab373b4d94c31ed6136db8a1bd112769ff",
+        "lr_0_3": "8797aa3d26ffcbae273e0196bc8cfe6120be683a89fef98719a4219d4e9f4cf2",
+    },
+}
 
 if not (HARNESS / "src").is_dir():
     pytest.skip(f"set AR_HARNESS_ROOT to the pinned D.3c harness: {HARNESS}", allow_module_level=True)
@@ -35,6 +51,7 @@ for accepted in ACCEPTED_C1_C3:
 sys.path.insert(0, str(HARNESS / "src"))
 from autoresearch.trackg import controller_v2_diff as d3c
 from autoresearch.trackg.campaign_v2_diff import run_v2_diff_campaign
+from autoresearch.trackg.diff_support import code_state_hashes
 from autoresearch.trackg.manager_v2_diff import V2DiffManager
 from autoresearch.trackg.node_template import TrackGNodeSpec
 from autoresearch.trackg.runner import ResourceLimits
@@ -89,10 +106,10 @@ def verify_fixture_digests():
 def pin_fixture_modes(root):
     """Pin the modes that the golden complete-tree hashes were generated from.
 
-    The harness tree digest includes each entry's mode.  The fixture was first
-    recorded with 0600 files and 0755 directories (a 077 checkout umask), while
-    a normal 022 checkout produces 0644 files.  Normalize only the temporary
-    copy so the reviewed golden bytes stay independent of the caller's umask.
+    The harness tree digest includes each entry's mode.  The fixture goldens
+    correspond to 0600 files and 0755 directories, while a normal 022 checkout
+    produces 0644 files.  Normalize only the temporary copy so the reviewed
+    golden bytes stay independent of the checkout's file modes.
     """
     for path in [root, *root.rglob("*")]:
         if path.is_symlink():
@@ -132,7 +149,10 @@ def assert_baseline(entry):
     assert entry["best_after"] == pytest.approx(BASELINE["value"])
     assert entry["final_outcome"]["value"] == pytest.approx(BASELINE["value"])
     assert run["executed"] is True
-    assert run["code_state_sha256"] == BASELINE["start_code_state_sha256"]
+    expected_normalized = NORMALIZED_STATES_BY_PYTHON.get(sys.version_info[:2], {}).get("start")
+    assert expected_normalized is not None, \
+        f"fixture normalized golden is not recorded for Python {sys.version_info.major}.{sys.version_info.minor}"
+    assert run["code_state_sha256"] == expected_normalized
     assert run["code_state_raw_sha256"] == BASELINE["start_code_state_raw_sha256"]
     assert run["seeds"] == {"train": BASELINE["train_seed"], "split": BASELINE["split_seed"]}
     if "incumbent_tree_sha256" in entry:
@@ -148,8 +168,19 @@ def test_fixture_mode_normalization_matches_golden_tree(tmp_path, source_file_mo
         if path.is_symlink():
             continue
         path.chmod(0o755 if path.is_dir() else source_file_mode)
+    before = d3c.pin_tree(node).sha256
     pin_fixture_modes(node)
-    assert d3c.pin_tree(node).sha256 == EXPECTED["states"]["start"]["tree_sha256"]
+    after = d3c.pin_tree(node).sha256
+    assert after == EXPECTED["states"]["start"]["tree_sha256"]
+    assert (before == after) is (source_file_mode == 0o600)
+
+
+def test_normalized_start_golden_tracks_python_ast_version():
+    """D3C-B2: raw bytes are stable; ast.dump's normalized hash is versioned."""
+    spec = TrackGNodeSpec.from_mapping(json.loads((FIXTURE / "node_spec.json").read_text(encoding="utf-8")))
+    normalized, raw = code_state_hashes(FIXTURE / "node", spec.to_base_node_spec())
+    assert raw == BASELINE["start_code_state_raw_sha256"]
+    assert normalized == NORMALIZED_STATES_BY_PYTHON[sys.version_info[:2]]["start"]
 
 
 def test_a0_executes_applicable_duplicate_and_accounts_noop(tmp_path):
