@@ -137,6 +137,20 @@ FORBIDDEN_TABLE_FIELDS = {
     "delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation",
     "soft", "y_eval", "y_train", "label_kind", "evaluation", "metric", "value",
 }
+# Nullable numeric fields in each signed featurizer schema.  G.5's raw-state
+# flags are deliberately absent: D2 A/D9 B admit only complete code state, so
+# cfg_equals_incumbent and full_seen_before must be finite 0/1 in its table.
+NAN_FEATURE_FIELDS = {
+    "sweep2": frozenset({
+        "old_num", "new_num", "log_ratio", "direction", "last_key_delta_z",
+        "last_key_kept", "recorded_gain_z",
+    }),
+    "g5": frozenset({
+        "rows_log", "n_features", "n_classes", "minority", "old_num", "new_num",
+        "log_ratio", "direction", "structural", "active_key", "key_edit_count",
+        "last_key_delta_z", "last_key_kept", "same_edit_count", "reverse_of_last_key_edit",
+    }),
+}
 HEX = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 GPU_UUID = re.compile(r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
@@ -201,6 +215,76 @@ def _strict_jsonl(data: bytes, what: str) -> list[dict]:
         raise ProtocolStop(f"{what}: not UTF-8") from exc
     if any(not isinstance(row, dict) for row in rows):
         raise ProtocolStop(f"{what}: every row must be an object")
+    return rows
+
+
+def _nonfinite_paths(value: Any, path: str = "row"):
+    """Yield non-finite numbers, including overflow such as JSON ``1e999``."""
+    if isinstance(value, float) and not math.isfinite(value):
+        yield path
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _nonfinite_paths(item, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _nonfinite_paths(item, f"{path}[{index}]")
+
+
+def _feature_table_jsonl(data: bytes, what: str, *, source: str) -> list[dict]:
+    """Read a signed proposal table without rewriting its NaN-bearing raw bytes.
+
+    A3/A5 table readers admit the featurizers' numeric missing-value encoding
+    (NaN).  Only the source schema's declared nullable numeric fields may carry
+    it; IDs, keys, labels, categorical/code-state flags and every other JSON
+    document remain strict.  Infinity is never a missing-value encoding.  The
+    caller still verifies the SHA-256 of ``data`` before accepting any row.
+    """
+    if source not in NAN_FEATURE_FIELDS:
+        raise ProtocolStop(f"{what}: unknown feature-table source")
+    nullable = NAN_FEATURE_FIELDS[source]
+
+    def pairs(items):
+        out = {}
+        for key, value in items:
+            if key in out:
+                raise ValueError(f"duplicate key {key}")
+            out[key] = value
+        return out
+
+    def constant(value):
+        if value != "NaN":
+            raise ValueError(f"non-finite constant {value}")
+        return math.nan
+
+    try:
+        lines = data.decode("utf-8").splitlines()
+    except UnicodeError as exc:
+        raise ProtocolStop(f"{what}: not UTF-8") from exc
+    rows = []
+    for line_number, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line, object_pairs_hook=pairs, parse_constant=constant)
+        except ValueError as exc:
+            raise ProtocolStop(f"{what}: invalid feature-table JSON on line {line_number}") from exc
+        if not isinstance(row, dict):
+            raise ProtocolStop(f"{what}: every row must be an object")
+        features = row.get("features")
+        if isinstance(features, dict):
+            for key, value in features.items():
+                if isinstance(value, float) and not math.isfinite(value) and \
+                        key in nullable and math.isnan(value):
+                    continue
+                yield_paths = _nonfinite_paths(value, f"row.features.{key}")
+                for path in yield_paths:
+                    raise ProtocolStop(f"{what}: non-finite value outside a numeric feature field on line "
+                                       f"{line_number} ({path})")
+        outside = {key: value for key, value in row.items() if key != "features"} \
+            if isinstance(features, dict) else row
+        for path in _nonfinite_paths(outside):
+            raise ProtocolStop(f"{what}: non-finite value outside numeric features on line {line_number} ({path})")
+        rows.append(row)
     return rows
 
 
@@ -1095,13 +1179,13 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
             supplied = tables[source]
             if isinstance(supplied, bytes):
                 raw = supplied
-                rows = _strict_jsonl(raw, f"{source} feature table")
+                rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
             else:
                 rows = list(supplied)
                 raw = _jsonl_bytes(rows)
         else:
             raw = _read_external(table_paths[source])
-            rows = _strict_jsonl(raw, f"{source} feature table")
+            rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
         if _sha(raw) != expected:
             raise ProtocolStop(f"{source}: feature-table digest differs from the signed primary record")
         _validate_table_rows(source, rows, primary)
@@ -1282,7 +1366,7 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
         raw = storage.read_bytes(entry["path"])
         if _sha(raw) != entry["sha256"] or entry["sha256"] != primary["feature_tables"][source]["proposals_sha256"]:
             raise ProtocolStop(f"{source}: signed feature-table digest differs")
-        rows = _strict_jsonl(raw, f"{source} feature table")
+        rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
         _validate_table_rows(source, rows, primary)
         ids = [row["proposal_id"] for row in rows]
         if not isinstance(entry["n_rows"], int) or isinstance(entry["n_rows"], bool) or \
