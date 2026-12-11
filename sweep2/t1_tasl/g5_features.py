@@ -105,6 +105,7 @@ T1_NODE_CODES = {n: v["code"] for n, v in T1_NODE_INFO.items()}
 assert len(set(T1_NODE_CODES.values())) == len(T1_NODE_CODES) and min(T1_NODE_CODES.values()) == FIRST_T1_CODE
 
 RAN = ("kept", "discarded", "discarded_divergent")          # executed; the harness registers the code state
+TABLED = ("kept", "discarded", "discarded_divergent", "not_run_inert", "not_run_duplicate")
 # Steps that leave no metric (the T0 ``invalid_so_far`` counts trials without a metric): an unparseable reply, a
 # refused diff, a run that diverged or timed out, an infrastructure failure after the reruns. Inert and duplicate
 # diffs are valid proposals that the harness does not run; they are not counted.
@@ -179,7 +180,12 @@ def proposal_side(entry: dict) -> dict | None:
         # D.3c's controller path records an E1 skip's apply-check provenance at
         # the top level because no worker run exists.  G.5 rows never carry
         # this field, so their proposal-side behaviour is unchanged.
-        provenance = (entry.get("diff_application") or {}).get("provenance") or {}
+        application = entry.get("diff_application")
+        if application is not None and not isinstance(application, dict):
+            raise FeatureError("diff_application must be an object")
+        provenance = (application or {}).get("provenance") or {}
+        if not isinstance(provenance, dict):
+            raise FeatureError("diff_application provenance must be an object")
         norm = provenance.get("code_state_sha256")
         raw = provenance.get("code_state_raw_sha256")
     if not norm:
@@ -293,14 +299,15 @@ def featurize_ledger(entries: list[dict], *, node: str, spec_suite: str, sign: f
 
 
 def validate_prefix(entries: list[dict], *, node: str, spec_suite: str, sign: float,
-                    sigma_node: float, budget_w: int) -> dict:
-    """Validate a finalized prior-ledger prefix even when no candidate is featurized.
+                    sigma_node: float, budget_w: int, memory_mode: str = "history") -> dict:
+    """Validate every prior candidate row even when no current candidate exists.
 
-    This is the no-current-proposal counterpart of :func:`featurize_next`: it
-    checks the same node, budget, sign, sigma, contiguous baseline/history and
-    raw-state completeness rules without reading a current or later entry.
+    The walk mirrors :func:`featurize_ledger`: candidate-bearing rows are
+    featurized before their entry updates the history.  Effective tabled rows
+    also carry the D9 flag relations checked by ``g5_assemble.node_rows``.
+    Controlled E1 skips use their top-level apply-check provenance.
     """
-    check_node(node, spec_suite)
+    code = check_node(node, spec_suite)
     if isinstance(budget_w, bool) or not isinstance(budget_w, int) or budget_w < 1:
         raise FeatureError("W must be a positive integer")
     if sign not in (1.0, -1.0) or not _finite(sigma_node) or sigma_node <= 0:
@@ -309,6 +316,50 @@ def validate_prefix(entries: list[dict], *, node: str, spec_suite: str, sign: fl
         raise FeatureError("an empty ledger prefix")
     hist = _History(entries[0])
     for entry in entries[1:]:
+        side = proposal_side(entry)
+        decision = entry.get("decision")
+        effective = decision
+        if decision == "skipped":
+            rule = (entry.get("rule_layer") or {}).get("rule")
+            if rule == "rule_noop":
+                effective = "not_run_inert"
+            elif rule == "rule_duplicate":
+                effective = "not_run_duplicate"
+        if side is None:
+            if effective in TABLED:
+                raise FeatureError(f"tabled ledger step {entry.get('step')} has no candidate code state")
+        else:
+            if not isinstance(side["cand"], str) or not side["cand"]:
+                raise FeatureError(f"ledger step {entry.get('step')} has no text candidate code state")
+            if not isinstance(side["cand_raw"], str) or not side["cand_raw"]:
+                raise FeatureError(f"ledger step {entry.get('step')} has no text raw code state")
+            features = hist.features(side, code=code, sign=sign, sigma=float(sigma_node), budget_w=budget_w,
+                                     memory_on=float(memory_mode != "none"))
+            if any(math.isnan(features[key]) for key in RAW_STATE_FIELDS):
+                raise FeatureError(f"ledger step {entry.get('step')} has incomplete raw code states")
+            if effective == "not_run_inert" and features["active_equals_incumbent"] != 1.0:
+                raise FeatureError(f"ledger step {entry.get('step')} inert flag disagrees with its code state")
+            if effective == "not_run_duplicate" and features["active_seen_before"] != 1.0:
+                raise FeatureError(f"ledger step {entry.get('step')} duplicate flag disagrees with its code state")
+            if effective in RAN and (features["active_equals_incumbent"] != 0.0 or
+                                     features["active_seen_before"] != 0.0):
+                raise FeatureError(f"ledger step {entry.get('step')} executed flag disagrees with its code state")
+            application = entry.get("diff_application")
+            if application is not None:
+                if not isinstance(application, dict):
+                    raise FeatureError("diff_application must be an object")
+                status = application.get("status")
+                if status == "refused":
+                    raise FeatureError(f"ledger step {entry.get('step')} refused diff has a candidate state")
+                if status == "inert" and features["active_equals_incumbent"] != 1.0:
+                    raise FeatureError(f"ledger step {entry.get('step')} inert status disagrees with its code state")
+                if status == "duplicate" and features["active_seen_before"] != 1.0:
+                    raise FeatureError(f"ledger step {entry.get('step')} duplicate status disagrees with its code state")
+                if status == "applied" and (features["active_equals_incumbent"] != 0.0 or
+                                            features["active_seen_before"] != 0.0):
+                    raise FeatureError(f"ledger step {entry.get('step')} applied status disagrees with its code state")
+                if status not in {None, "applied", "inert", "duplicate", "refused"}:
+                    raise FeatureError(f"ledger step {entry.get('step')} has unknown diff status")
         hist.observe(entry)
     if hist.steps_seen >= budget_w:
         raise FeatureError(f"the prior ledger has {hist.steps_seen} charged steps, not before W = {budget_w}")

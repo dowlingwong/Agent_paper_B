@@ -194,7 +194,7 @@ def test_missing_candidate_returns_none_but_missing_raw_state_refuses():
     assert online(prefix, 20, provenance={"code_state_sha256": None}, diff_status="refused") is None
     with pytest.raises(D.D3CFeatureError, match="raw code state"):
         online(prefix, 20, raw=None, provenance={"code_state_sha256": "C", "code_state_raw_sha256": None})
-    with pytest.raises(D.D3CFeatureError, match="raw states"):
+    with pytest.raises(D.D3CFeatureError, match="raw code state"):
         bad = copy.deepcopy(prefix)
         for entry in bad:
             for record in entry.get("runs") or []:
@@ -229,10 +229,54 @@ def test_empty_or_non_text_baseline_raw_state_is_not_treated_as_complete():
         baseline = prefix[0]["runs"][0]
         baseline["code_state_raw_sha256"] = bad_raw
         baseline["diff"]["code_state_raw_sha256"] = bad_raw
-        with pytest.raises(D.D3CFeatureError, match="raw states"):
+        with pytest.raises(D.D3CFeatureError, match="raw code state"):
             online(prefix, 20)
-        with pytest.raises(D.D3CFeatureError, match="raw states"):
+        with pytest.raises(D.D3CFeatureError, match="raw code state"):
             online(prefix, 20, provenance={"code_state_sha256": None}, diff_status="refused")
+
+
+def test_prior_not_run_and_controlled_skip_rows_are_validated():
+    prefix = copy.deepcopy(ledger()[:20])
+    prefix[3]["runs"][0]["code_state_raw_sha256"] = None
+    prefix[3]["runs"][0]["diff"]["code_state_raw_sha256"] = None
+    with pytest.raises(D.D3CFeatureError, match="raw code state"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    prefix[3]["runs"][0]["code_state_sha256"] = 123
+    prefix[3]["runs"][0]["diff"]["code_state_sha256"] = 123
+    with pytest.raises(D.D3CFeatureError, match="text candidate code state"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    prefix[3]["runs"][0]["code_state_sha256"] = "NEVER_SEEN"
+    prefix[3]["runs"][0]["diff"]["code_state_sha256"] = "NEVER_SEEN"
+    with pytest.raises(D.D3CFeatureError, match="duplicate flag disagrees"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    skip = prefix[10]
+    skip["rule_layer"] = {"rule": "rule_noop"}
+    skip["diff_application"]["status"] = "inert"
+    skip["diff_application"]["provenance"] = {"code_state_sha256": "K6", "code_state_raw_sha256": None}
+    with pytest.raises(D.D3CFeatureError, match="raw code state"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    skip = prefix[10]
+    skip["rule_layer"] = {"rule": "rule_noop"}
+    skip["diff_application"]["status"] = "inert"
+    skip["diff_application"]["provenance"] = {"code_state_sha256": 123, "code_state_raw_sha256": "K6r"}
+    with pytest.raises(D.D3CFeatureError, match="text candidate code state"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    skip = prefix[10]
+    skip["rule_layer"] = {"rule": "rule_noop"}
+    skip["diff_application"]["status"] = "applied"
+    skip["diff_application"]["provenance"] = {"code_state_sha256": "K6", "code_state_raw_sha256": "K6r"}
+    with pytest.raises(D.D3CFeatureError, match="applied status disagrees"):
+        online(prefix, 20)
 
 
 def test_non_text_prior_and_current_code_states_are_refused():
@@ -240,14 +284,14 @@ def test_non_text_prior_and_current_code_states_are_refused():
     prior = prefix[1]["runs"][0]
     prior["code_state_raw_sha256"] = 123
     prior["diff"]["code_state_raw_sha256"] = 123
-    with pytest.raises(D.D3CFeatureError, match="raw states"):
+    with pytest.raises(D.D3CFeatureError, match="raw code state"):
         online(prefix, 20)
 
     prefix = copy.deepcopy(ledger()[:20])
     prior = prefix[1]["runs"][0]
     prior["code_state_sha256"] = 123
     prior["diff"]["code_state_sha256"] = 123
-    with pytest.raises(D.D3CFeatureError, match="text code state"):
+    with pytest.raises(D.D3CFeatureError, match="text candidate code state"):
         online(prefix, 20)
 
     with pytest.raises(D.D3CFeatureError, match="candidate code state must be text"):

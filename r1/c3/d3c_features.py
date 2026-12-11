@@ -31,7 +31,7 @@ CACHE_SCHEMA = "d3c_t1_cache/v1"
 # Same decisions as g5_assemble.TABLED; a test pins equality.  Other ledger
 # decisions remain visible to the featurizer's invalid counter but get no
 # history line, exactly as the offline table path.
-TABLED = ("kept", "discarded", "discarded_divergent", "not_run_inert", "not_run_duplicate")
+TABLED = G5F.TABLED
 
 
 class D3CFeatureError(ValueError):
@@ -216,7 +216,7 @@ def build_online_t1(prefix: Sequence[Mapping[str, Any]], *, campaign_id: str, no
     try:
         prefix_info = G5F.validate_prefix(
             list(prefix), node=node, spec_suite=spec_suite, sign=sign,
-            sigma_node=float(sigma_node), budget_w=D3C_CALL_CAP)
+            sigma_node=float(sigma_node), budget_w=D3C_CALL_CAP, memory_mode=memory_mode)
     except G5F.FeatureError as exc:
         raise D3CFeatureError(str(exc)) from exc
     if prefix_info["raw_state_missing"]:
