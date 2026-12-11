@@ -8,8 +8,9 @@ evaluation file and never reads a sealed tree.
 The author has not yet chosen whether the shared baseline is charged inside
 ``W = 20`` (the accepted C2 harness behaviour) or is a separate setup charge
 (the current draft proposal).  ``baseline_policy`` is therefore explicit and
-required; both policies are validated, neither is silently selected, and the
-chosen policy is copied into the outcome table and analysis report.
+required.  The separate policy uses one receipt per instance, forbids per-arm
+baseline charges and accounts the shared setup once; neither policy is silently
+selected.
 """
 from __future__ import annotations
 
@@ -31,10 +32,15 @@ from r1.c3.analysis_guard import refuse_sealed
 STAGE = "D.3c"
 SCHEMA = "r1_d3c_outcome/v1"
 ANALYSIS_SCHEMA = "r1_d3c_analysis/v1"
+ANALYSIS_KEYS = frozenset({"schema", "stage", "baseline_policy", "bootstrap", "per_node", "coverage",
+                           "compute_and_mechanisms", "charges", "shared_baseline_charges"})
 CAMPAIGN_SCHEMA = "r1_d3c_campaign_input/v1"
 CAMPAIGNS_SCHEMA = "r1_d3c_campaigns/v1"
 AUDIT_SCHEMA = "r1_d3c_y_audit/v1"
 SIGMA_SCHEMA = "r1_d3c_sigma_node/v1"
+SIGMA_SOURCE_SCHEMA = "r1_d3c_sigma_source/v1"
+BASELINE_SCHEMA = "r1_d3c_shared_baseline/v1"
+VERIFY_SCHEMA = "trackg_d3c_verify/v1"
 SUMMARY_SCHEMA = "trackg_v2_diff_campaign_summary/v1"
 LEDGER_SCHEMA = "trackg_v2_diff_campaign_ledger/v1"
 ARMS = ("A0", "A2", "A3", "A5")
@@ -52,7 +58,7 @@ SUMMARY_KEYS = frozenset({
 })
 CAMPAIGN_KEYS = frozenset({
     "schema", "arm", "node", "instance_seed", "gpu_model", "infra_attempts", "start_config_hash",
-    "final_config_hash", "baseline_worker_runs", "compute", "summary", "ledger",
+    "final_config_hash", "baseline_worker_runs", "compute", "summary", "ledger", "metric_direction",
 })
 COMPUTE_KEYS = frozenset({
     "worker_seconds", "baseline_worker_seconds", "proposer_gpu_seconds", "sidecar_gpu_seconds",
@@ -63,20 +69,22 @@ AUDIT_KEYS = frozenset({
     "start_metrics", "final_metrics", "worker_seconds",
 })
 SIGMA_KEYS = frozenset({"schema", "source_sha256", "values"})
+BASELINE_KEYS = frozenset({"schema", "node", "instance_seed", "instance_id", "config_hash", "metric",
+                           "worker_runs", "worker_seconds", "gpu_model"})
 TABLE_KEYS = frozenset({
     "schema", "stage", "arms", "nodes", "instances_per_node", "worker_run_budget", "proposer_call_cap",
-    "memory_mode", "audit_k", "baseline_policy", "sigma_node", "rows",
+    "memory_mode", "audit_k", "baseline_policy", "sigma_node", "shared_baselines", "rows",
 })
 ROW_KEYS = frozenset({
     "campaign_id", "stage", "arm", "node", "instance_id", "instance_seed", "memory_mode", "status",
     "y_raw", "worker_runs", "baseline_worker_runs", "trial_worker_runs", "verify_worker_runs",
     "llm_calls", "proposals", "ended_on", "audit_seeds", "start_config_hash", "final_config_hash",
     "gpu_model", "infra_attempts", "audit_worker_seconds", *COMPUTE_KEYS, "executes", "skips",
-    "verifies", "keeps", "invalid_proposals", "duplicates_proposed", "duplicates_executed",
-    "rule_skips", "value_skips", "distinct_configs_executed", "unfundable",
+    "verifies", "keeps", "invalid_proposals", "failed_proposals", "duplicates_proposed", "duplicates_executed",
+    "rule_skips", "value_skips", "distinct_configs_executed", "unfundable", "metric_direction",
 })
 MECHANISM_KEYS = (
-    "executes", "skips", "verifies", "keeps", "invalid_proposals", "duplicates_proposed",
+    "executes", "skips", "verifies", "keeps", "invalid_proposals", "failed_proposals", "duplicates_proposed",
     "duplicates_executed", "rule_skips", "value_skips", "distinct_configs_executed", "unfundable",
 )
 _HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -117,6 +125,18 @@ def _safe_path(path: str | Path) -> Path:
     if _FORBIDDEN_NAME.search(path.name):
         raise D3COutcomeError("C7 refuses label, test, evaluation, split and sealed file names")
     return path
+
+
+def _read_bytes(path: str | Path) -> bytes:
+    path = _safe_path(path)
+    if not path.is_file() or path.is_symlink():
+        raise D3COutcomeError(f"C7 byte input is absent or not a regular file: {path}")
+    if path.stat().st_size > _MAX_BYTES:
+        raise D3COutcomeError("C7 byte input is too large")
+    try:
+        return path.read_bytes()
+    except OSError as exc:
+        raise D3COutcomeError(f"cannot read C7 byte input {path}") from exc
 
 
 def _read_json(path: str | Path) -> Any:
@@ -181,14 +201,47 @@ def _check_policy(policy: str) -> None:
         raise D3COutcomeError(f"baseline_policy must be one of {BASELINE_POLICIES}")
 
 
-def _check_sigma(sigma: Any) -> dict:
+def _check_sigma(sigma: Any, sigma_source: bytes | None = None) -> dict:
     if not isinstance(sigma, dict) or set(sigma) != SIGMA_KEYS or sigma.get("schema") != SIGMA_SCHEMA or \
             not _hex64(sigma.get("source_sha256")) or not isinstance(sigma.get("values"), dict) or \
             set(sigma["values"]) != set(NODES):
         raise D3COutcomeError("D.3c sigma object has the wrong schema, source pin or node set")
     if any(not _is_num(sigma["values"][node]) or float(sigma["values"][node]) <= 0 for node in NODES):
         raise D3COutcomeError("every D.3c sigma_node must be finite and positive")
+    if sigma_source is not None:
+        if not isinstance(sigma_source, bytes) or _sha(sigma_source) != sigma["source_sha256"]:
+            raise D3COutcomeError("D.3c sigma source bytes differ from the pinned SHA-256")
+        try:
+            source = json.loads(sigma_source)
+        except (UnicodeError, json.JSONDecodeError) as exc:
+            raise D3COutcomeError("D.3c sigma source is not valid JSON") from exc
+        if not isinstance(source, dict) or set(source) != {"schema", "values"} or \
+                source.get("schema") != SIGMA_SOURCE_SCHEMA or source.get("values") != sigma["values"]:
+            raise D3COutcomeError("D.3c sigma source values differ from the outcome table")
     return sigma
+
+
+def _check_shared_baselines(rows: list[dict], baseline_policy: str) -> list[dict]:
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise D3COutcomeError("D.3c shared baselines must be a list of objects")
+    if baseline_policy == "counted_in_w":
+        if rows:
+            raise D3COutcomeError("counted_in_w tables must not carry shared baseline receipts")
+        return []
+    expected = [(node, seed) for node in NODES
+                for seed in range(INSTANCE_BLOCKS[node][0], INSTANCE_BLOCKS[node][1] + 1)]
+    if [(row.get("node"), row.get("instance_seed")) for row in rows] != expected:
+        raise D3COutcomeError("separate_shared_setup needs exactly one ordered baseline receipt per instance")
+    for baseline in rows:
+        if not isinstance(baseline, dict) or set(baseline) != BASELINE_KEYS or \
+                baseline.get("schema") != BASELINE_SCHEMA or baseline["instance_id"] != \
+                instance_id(baseline["node"], baseline["instance_seed"]) or not _hex64(baseline["config_hash"]) or \
+                not _is_num(baseline["metric"]) or not _is_int(baseline["worker_runs"]) or \
+                baseline["worker_runs"] < 1 or not _is_num(baseline["worker_seconds"]) or \
+                float(baseline["worker_seconds"]) < 0 or not isinstance(baseline["gpu_model"], str) or \
+                not baseline["gpu_model"].strip():
+            raise D3COutcomeError("D.3c shared baseline receipt is malformed")
+    return rows
 
 
 def _check_compute(compute: Any) -> dict:
@@ -212,7 +265,7 @@ def _check_summary(summary: Any, *, production: bool = True) -> dict:
             summary["worker_runs"] < 0 or summary["llm_calls"] < 0 or \
             summary["worker_runs_remaining"] != summary["worker_run_cap"] - summary["worker_runs"] or \
             summary["llm_calls_remaining"] != summary["llm_call_cap"] - summary["llm_calls"] or \
-            summary["proposals"] != summary["llm_calls"]:
+            summary["proposals"] > summary["llm_calls"]:
         raise D3COutcomeError("D.3c campaign summary counters are inconsistent")
     if summary["ended_on"] not in ("worker_runs", "llm_call_cap", "no_fundable_candidate"):
         raise D3COutcomeError("D.3c campaign summary ended_on is invalid")
@@ -234,14 +287,80 @@ def _executed(records: Iterable[Mapping[str, Any]]) -> int:
 
 
 def _entry_config(entry: Mapping[str, Any]) -> str | None:
-    tree = entry.get("promoted_tree_sha256")
-    if isinstance(tree, str) and tree:
-        return tree
     outcome = entry.get("final_outcome")
     if isinstance(outcome, dict) and isinstance(outcome.get("code_state_sha256"), str) and \
             outcome["code_state_sha256"]:
         return outcome["code_state_sha256"]
+    tree = entry.get("promoted_tree_sha256")
+    if isinstance(tree, str) and tree:
+        return tree
     return None
+
+
+def _check_verify(verify: Any) -> None:
+    keys = {"schema", "r", "seeds", "planned_runs", "runs", "pairs", "charged_worker_runs", "complete"}
+    if not isinstance(verify, dict) or set(verify) != keys or verify.get("schema") != VERIFY_SCHEMA or \
+            verify.get("complete") is not True or verify.get("r") != 2 or verify.get("charged_worker_runs") != 4:
+        raise D3COutcomeError("D.3c verify block does not use the accepted complete r=2 schema")
+    seeds = verify.get("seeds")
+    if not isinstance(seeds, list) or len(seeds) != 2 or any(type(seed) is not int for seed in seeds) or \
+            not seeds[0] < seeds[1]:
+        raise D3COutcomeError("D.3c verify seeds must be two strictly increasing integers")
+    planned, runs, pairs = verify.get("planned_runs"), verify.get("runs"), verify.get("pairs")
+    if not isinstance(planned, list) or len(planned) != 4 or not isinstance(runs, list) or len(runs) != 4 or \
+            not isinstance(pairs, list) or len(pairs) != 2:
+        raise D3COutcomeError("D.3c verify needs four planned/actual runs and two pairs")
+    expected = []
+    prefixes = set()
+    for index in range(4):
+        pair_index, role_index = divmod(index, 2)
+        pair_number, seed = pair_index + 1, seeds[pair_index]
+        role = "candidate" if role_index == 0 else "incumbent"
+        run = planned[index]
+        if not isinstance(run, dict) or set(run) != {"run_id", "pair_index", "seed", "role"}:
+            raise D3COutcomeError("D.3c verify planned run is malformed")
+        match = re.fullmatch(r"(.+)_verify_([ci])([12])", run["run_id"]) if isinstance(run["run_id"], str) else None
+        if match is None or match.group(2) != ("c" if role == "candidate" else "i") or \
+                match.group(3) != str(pair_number) or run["pair_index"] != pair_number or \
+                run["seed"] != seed or run["role"] != role:
+            raise D3COutcomeError("D.3c verify planned runs do not bind the declared pairs")
+        prefixes.add(match.group(1))
+        expected.append(run)
+    if len(prefixes) != 1:
+        raise D3COutcomeError("D.3c verify planned runs do not share one step prefix")
+    by_id = {row.get("run_id"): row for row in runs if isinstance(row, dict)}
+    if len(by_id) != 4:
+        raise D3COutcomeError("D.3c verify actual run IDs are duplicated or malformed")
+    for pair_index, pair in enumerate(pairs, start=1):
+        if not isinstance(pair, dict) or set(pair) != {"seed", "candidate", "incumbent", "candidate_value",
+                                                       "incumbent_value", "delta"} or pair["seed"] != seeds[pair_index - 1]:
+            raise D3COutcomeError("D.3c verify pair is malformed or names another seed")
+        for role, planned_index in (("candidate", 2 * (pair_index - 1)), ("incumbent", 2 * (pair_index - 1) + 1)):
+            record = pair[role]
+            planned_run = expected[planned_index]
+            if not isinstance(record, dict) or record.get("run_id") != planned_run["run_id"] or \
+                    record.get("executed") is not True or record.get("charged_worker_run") is not True or \
+                    record.get("verify_role") != role or record.get("verify_pair") != pair_index or \
+                    record.get("verify_seed") != planned_run["seed"] or by_id.get(planned_run["run_id"]) != record:
+                raise D3COutcomeError("D.3c verify pair record is not bound to its planned charged run")
+            record_seeds = record.get("seeds")
+            if not isinstance(record_seeds, Mapping) or record_seeds.get("train") != planned_run["seed"] or \
+                    record_seeds.get("split") != planned_run["seed"]:
+                raise D3COutcomeError("D.3c verify pair record does not use the declared seed")
+            outcome = record.get("outcome")
+            value = pair["candidate_value"] if role == "candidate" else pair["incumbent_value"]
+            if not isinstance(outcome, Mapping) or outcome.get("kind") not in {"ok", "divergent"}:
+                raise D3COutcomeError("completed D.3c verify cannot contain an infrastructure outcome")
+            if outcome.get("kind") == "ok":
+                if not _is_num(value) or outcome.get("value") != value:
+                    raise D3COutcomeError("D.3c verify pair value does not match its ok run record")
+            elif value is not None:
+                raise D3COutcomeError("a divergent D.3c verify run must have no comparison value")
+        if (pair["candidate_value"] is None) != (pair["incumbent_value"] is None) or \
+                (pair["delta"] is None) != (pair["candidate_value"] is None or pair["incumbent_value"] is None):
+            raise D3COutcomeError("D.3c verify delta requires both finite candidate and incumbent values")
+        if pair["candidate_value"] is not None and pair["delta"] != pair["candidate_value"] - pair["incumbent_value"]:
+            raise D3COutcomeError("D.3c verify delta must equal candidate minus incumbent")
 
 
 def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, production: bool = True) -> dict:
@@ -251,6 +370,8 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         raise D3COutcomeError("D.3c campaign input has the wrong schema or keys")
     arm, node, seed = campaign["arm"], campaign["node"], campaign["instance_seed"]
     cid = campaign_id(arm, node, seed)
+    if campaign.get("metric_direction") not in ("maximize", "minimize"):
+        raise D3COutcomeError(f"{cid}: metric_direction must be maximize or minimize")
     if not isinstance(campaign["gpu_model"], str) or not campaign["gpu_model"].strip() or \
             len(campaign["gpu_model"]) > 128:
         raise D3COutcomeError(f"{cid}: gpu_model must be a non-empty short string")
@@ -259,6 +380,9 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
             not _hex64(campaign["start_config_hash"]) or not _hex64(campaign["final_config_hash"]):
         raise D3COutcomeError(f"{cid}: metadata, baseline charge or config hashes are malformed")
     compute = _check_compute(campaign["compute"])
+    if baseline_policy == "separate_shared_setup" and (campaign["baseline_worker_runs"] != 0 or
+            float(compute["baseline_worker_seconds"]) != 0):
+        raise D3COutcomeError(f"{cid}: separate_shared_setup campaigns must not carry baseline charges")
     if arm != "A5" and float(compute["sidecar_gpu_seconds"]) != 0:
         raise D3COutcomeError(f"{cid}: only A5 may charge sidecar GPU time")
     if arm == "A0" and float(compute["controller_seconds"]) != 0:
@@ -271,12 +395,14 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         if entry.get("schema") != LEDGER_SCHEMA or not _is_int(entry.get("step")) or entry["step"] < 0 or \
                 not isinstance(entry.get("decision"), str):
             raise D3COutcomeError(f"{cid}: malformed ledger entry")
-        if entry["decision"].startswith("stop_") or entry["decision"] == "infrastructure_failure_final":
+        if entry["decision"].startswith("stop_"):
             raise D3COutcomeError(f"{cid}: a stopped campaign cannot enter an outcome table")
 
     baseline = [entry for entry in ledger if entry["step"] == 0]
     summaries = [entry for entry in ledger if entry["decision"] == "campaign_summary"]
     proposals = [entry for entry in ledger if entry["step"] >= 1 and entry["decision"] != "campaign_summary"]
+    if baseline_policy == "separate_shared_setup" and baseline:
+        raise D3COutcomeError(f"{cid}: separate_shared_setup campaigns must reference the shared receipt, not a baseline ledger entry")
     if (baseline_policy == "counted_in_w" and len(baseline) != 1) or len(baseline) > 1 or \
             (baseline and baseline[0]["decision"] != "baseline") or len(summaries) != 1 or \
             summaries[0]["step"] != summary["proposals"] or summaries[0].get("summary") != summary or \
@@ -287,13 +413,16 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
     baseline_runs = _executed(_run_records(baseline[0])) if baseline else campaign["baseline_worker_runs"]
     if baseline_runs != campaign["baseline_worker_runs"]:
         raise D3COutcomeError(f"{cid}: baseline worker-run charge differs from its ledger entry")
+    if baseline and _entry_config(baseline[0]) != campaign["start_config_hash"]:
+        raise D3COutcomeError(f"{cid}: start configuration hash differs from the baseline ledger state")
     if summary["ended_on"] == "no_fundable_candidate" and \
             (not proposals or proposals[-1]["decision"] != "no_fundable_candidate"):
         raise D3COutcomeError(f"{cid}: no_fundable_candidate is not the final ledger decision")
 
-    trial_runs = verify_runs = executes = skips = verifies = keeps = invalid = unfundable = 0
+    trial_runs = verify_runs = executes = skips = verifies = keeps = invalid = unfundable = failed = 0
     duplicates_proposed = duplicates_executed = rule_skips = value_skips = 0
     configs: set[str] = set()
+    last_kept_config = None
     for entry in proposals:
         records = _run_records(entry)
         ran = _executed(records)
@@ -305,6 +434,7 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         skips += is_skip
         invalid += entry["decision"] == "invalid_proposal"
         unfundable += entry["decision"] == "no_fundable_candidate"
+        failed += entry["decision"] == "infrastructure_failure_final"
         rule_skips += rule_action == "skip"
         value_skips += entry["decision"] == "skipped" and rule_action != "skip"
         if rule.get("rule") == "rule_duplicate":
@@ -312,24 +442,26 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
             duplicates_executed += rule_action == "execute" and ran > 0
         verify = entry.get("verify")
         if verify is not None:
-            if not isinstance(verify, dict) or verify.get("complete") is not True or verify.get("r") != 2 or \
-                    verify.get("charged_worker_runs") != 4 or not isinstance(verify.get("pairs"), list) or \
-                    len(verify["pairs"]) != 2:
-                raise D3COutcomeError(f"{cid}: an incomplete or malformed verify cannot enter an outcome table")
+            _check_verify(verify)
             verify_runs += 4
             verifies += 1
+        config = _entry_config(entry) if ran else None
         if ran:
-            config = _entry_config(entry)
             if not _hex64(config):
                 raise D3COutcomeError(f"{cid}: an executed proposal has no canonical configuration hash")
             configs.add(config)
         keeps += entry["decision"] == "kept"
+        if entry["decision"] == "kept":
+            last_kept_config = config
 
     if executes + skips + invalid + unfundable != summary["proposals"]:
-        raise D3COutcomeError(f"{cid}: execute/skip/invalid/unfundable counts do not cover every proposal")
-    if keeps > executes or duplicates_executed > executes or duplicates_executed > duplicates_proposed or \
+        raise D3COutcomeError(f"{cid}: proposal outcome counts do not cover every proposal")
+    if failed > executes or keeps > executes or duplicates_executed > executes or duplicates_executed > duplicates_proposed or \
             rule_skips > skips or value_skips > skips or len(configs) > executes:
         raise D3COutcomeError(f"{cid}: mechanism counts are internally inconsistent")
+    derived_final = last_kept_config or campaign["start_config_hash"]
+    if derived_final != campaign["final_config_hash"]:
+        raise D3COutcomeError(f"{cid}: final configuration hash differs from the last kept ledger state")
     expected_runs = trial_runs + verify_runs + (campaign["baseline_worker_runs"]
                                                 if baseline_policy == "counted_in_w" else 0)
     if summary["worker_runs"] != expected_runs:
@@ -342,9 +474,10 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         "worker_runs": summary["worker_runs"], "trial_worker_runs": trial_runs, "verify_worker_runs": verify_runs,
         "llm_calls": summary["llm_calls"], "proposals": summary["proposals"], "ended_on": summary["ended_on"],
         "compute": compute, "executes": executes, "skips": skips, "verifies": verifies, "keeps": keeps,
-        "invalid_proposals": invalid, "duplicates_proposed": duplicates_proposed,
+        "invalid_proposals": invalid, "failed_proposals": failed, "duplicates_proposed": duplicates_proposed,
         "duplicates_executed": duplicates_executed, "rule_skips": rule_skips, "value_skips": value_skips,
         "distinct_configs_executed": len(configs), "unfundable": unfundable,
+        "metric_direction": campaign["metric_direction"],
     }
 
 
@@ -412,6 +545,8 @@ def build_row(campaign: Mapping[str, Any], audit: Mapping[str, Any] | None, base
                 audit["final_config_hash"] != account["final_config_hash"]:
             raise D3COutcomeError(f"{cid}: Y-audit configuration hashes differ from the campaign")
         deltas = np.asarray(audit["final_metrics"], dtype=float) - np.asarray(audit["start_metrics"], dtype=float)
+        if account["metric_direction"] == "minimize":
+            deltas = -deltas
         y_raw = float(np.mean(deltas))
         if account["start_config_hash"] == account["final_config_hash"] and y_raw != 0:
             raise D3COutcomeError(f"{cid}: identical start/final configurations must have zero Y")
@@ -421,6 +556,7 @@ def build_row(campaign: Mapping[str, Any], audit: Mapping[str, Any] | None, base
         "campaign_id": cid, "stage": STAGE, "arm": account["arm"], "node": account["node"],
         "instance_id": account["instance_id"], "instance_seed": account["instance_seed"],
         "memory_mode": "history", "status": "complete", "y_raw": y_raw,
+        "metric_direction": account["metric_direction"],
         "worker_runs": account["worker_runs"], "baseline_worker_runs": account["baseline_worker_runs"],
         "trial_worker_runs": account["trial_worker_runs"], "verify_worker_runs": account["verify_worker_runs"],
         "llm_calls": account["llm_calls"], "proposals": account["proposals"], "ended_on": account["ended_on"],
@@ -440,7 +576,8 @@ def _check_row(row: Any) -> None:
     if not isinstance(row, dict) or set(row) != ROW_KEYS:
         raise D3COutcomeError("D.3c outcome row has the wrong keys")
     if row["stage"] != STAGE or row["arm"] not in ARMS or row["memory_mode"] != "history" or \
-            row["status"] != "complete" or row["campaign_id"] != campaign_id(row["arm"], row["node"], row["instance_seed"]) or \
+            row["status"] != "complete" or row["metric_direction"] not in ("maximize", "minimize") or \
+            row["campaign_id"] != campaign_id(row["arm"], row["node"], row["instance_seed"]) or \
             row["instance_id"] != instance_id(row["node"], row["instance_seed"]):
         raise D3COutcomeError("D.3c outcome row identity is invalid")
     if not _is_num(row["y_raw"]):
@@ -460,7 +597,8 @@ def _check_row(row: Any) -> None:
         raise D3COutcomeError("D.3c outcome row audit seeds differ from the namespace law")
     if row["verify_worker_runs"] != 4 * row["verifies"] or row["trial_worker_runs"] < row["executes"] or \
             row["executes"] + row["skips"] + row["invalid_proposals"] + row["unfundable"] != row["proposals"] or \
-            row["proposals"] != row["llm_calls"] or row["keeps"] > row["executes"] or \
+            row["proposals"] > row["llm_calls"] or row["failed_proposals"] > row["executes"] or \
+            row["keeps"] > row["executes"] or \
             row["duplicates_executed"] > min(row["duplicates_proposed"], row["executes"]) or \
             row["rule_skips"] + row["value_skips"] > row["skips"] or \
             row["distinct_configs_executed"] > row["executes"]:
@@ -480,7 +618,7 @@ def _check_row(row: Any) -> None:
     _check_ended_on(row)
 
 
-def validate_table(table: Any) -> dict:
+def validate_table(table: Any, *, sigma_source: bytes | None = None) -> dict:
     if not isinstance(table, dict) or set(table) != TABLE_KEYS or table.get("schema") != SCHEMA or \
             table.get("stage") != STAGE or table.get("arms") != list(ARMS) or table.get("nodes") != list(NODES) or \
             table.get("instances_per_node") != 12 or table.get("worker_run_budget") != W or \
@@ -488,7 +626,9 @@ def validate_table(table: Any) -> dict:
             table.get("audit_k") != AUDIT_K:
         raise D3COutcomeError("D.3c outcome table has the wrong schema or design constants")
     _check_policy(table["baseline_policy"])
-    _check_sigma(table["sigma_node"])
+    _check_sigma(table["sigma_node"], sigma_source)
+    shared_baselines = _check_shared_baselines(table.get("shared_baselines"), table["baseline_policy"])
+    baseline_by_instance = {row["instance_id"]: row for row in shared_baselines}
     rows = table.get("rows")
     if not isinstance(rows, list) or len(rows) != len(ARMS) * len(NODES) * 12 or \
             any(not isinstance(row, dict) for row in rows):
@@ -498,6 +638,7 @@ def validate_table(table: Any) -> dict:
     if [(row.get("arm"), row.get("node"), row.get("instance_seed")) for row in rows] != expected:
         raise D3COutcomeError("D.3c outcome table is duplicate, partial, out of order or off-roster")
     gpu_by_instance: dict[str, str] = {}
+    direction_by_instance: dict[str, str] = {}
     for row in rows:
         _check_row(row)
         baseline_expected = row["trial_worker_runs"] + row["verify_worker_runs"] + \
@@ -507,13 +648,22 @@ def validate_table(table: Any) -> dict:
         key = row["instance_id"]
         if gpu_by_instance.setdefault(key, row["gpu_model"]) != row["gpu_model"]:
             raise D3COutcomeError("D.3c arms of one instance must share one GPU model")
+        if direction_by_instance.setdefault(key, row["metric_direction"]) != row["metric_direction"]:
+            raise D3COutcomeError("D.3c arms of one instance must share one metric direction")
+        if table["baseline_policy"] == "separate_shared_setup":
+            baseline = baseline_by_instance[key]
+            if row["baseline_worker_runs"] != 0 or float(row["baseline_worker_seconds"]) != 0 or \
+                    row["start_config_hash"] != baseline["config_hash"] or row["gpu_model"] != baseline["gpu_model"]:
+                raise D3COutcomeError("D.3c shared baseline receipt does not bind this campaign's start/GPU/charge")
     return table
 
 
 def build_table(campaigns: Iterable[Mapping[str, Any]], audits: Iterable[Mapping[str, Any]], *,
-                sigma_node: Mapping[str, Any], baseline_policy: str) -> dict:
+                sigma_node: Mapping[str, Any], sigma_source: bytes, baseline_policy: str,
+                shared_baselines: Iterable[Mapping[str, Any]] = ()) -> dict:
     _check_policy(baseline_policy)
-    sigma = _check_sigma(sigma_node)
+    sigma = _check_sigma(sigma_node, sigma_source)
+    baselines = _check_shared_baselines(list(shared_baselines), baseline_policy)
     by_audit = _audits_by_campaign(audits)
     rows, used = [], set()
     for campaign in campaigns:
@@ -531,17 +681,17 @@ def build_table(campaigns: Iterable[Mapping[str, Any]], audits: Iterable[Mapping
         "schema": SCHEMA, "stage": STAGE, "arms": list(ARMS), "nodes": list(NODES),
         "instances_per_node": 12, "worker_run_budget": W, "proposer_call_cap": LLM_CALL_CAP,
         "memory_mode": "history", "audit_k": AUDIT_K, "baseline_policy": baseline_policy,
-        "sigma_node": sigma, "rows": rows,
+        "sigma_node": sigma, "shared_baselines": baselines, "rows": rows,
     }
-    return validate_table(table)
+    return validate_table(table, sigma_source=sigma_source)
 
 
-def load_table(path: str | Path) -> dict:
-    return validate_table(_read_json(path))
+def load_table(path: str | Path, *, sigma_source: bytes | None = None) -> dict:
+    return validate_table(_read_json(path), sigma_source=sigma_source)
 
 
-def write_table(table: Mapping[str, Any], path: str | Path) -> Path:
-    validate_table(table)
+def write_table(table: Mapping[str, Any], path: str | Path, *, sigma_source: bytes | None = None) -> Path:
+    validate_table(table, sigma_source=sigma_source)
     return _write_json(table, path)
 
 
@@ -554,8 +704,9 @@ def _bootstrap_contrast(diffs: np.ndarray, rng: np.random.Generator, boot: int) 
             "ci95_bootstrap": [float(lo), float(hi)]}
 
 
-def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT) -> dict:
-    validate_table(table)
+def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT,
+            sigma_source: bytes | None = None) -> dict:
+    validate_table(table, sigma_source=sigma_source)
     if type(bootstrap_seed) is not int or bootstrap_seed < 0 or type(boot) is not int or boot < 1000:
         raise D3COutcomeError("bootstrap_seed must be a non-negative integer and boot must be at least 1000")
     rng = np.random.Generator(np.random.PCG64(bootstrap_seed))
@@ -599,19 +750,33 @@ def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT) 
     coverage = {node: {"campaigns_per_arm": 12,
                        "complete_pairs": {f"{arm}-{reference}": 12 for arm, reference in CONTRASTS}}
                 for node in NODES}
+    shared_charges = {
+        "campaigns": len(table["shared_baselines"]),
+        "worker_runs": int(sum(row["worker_runs"] for row in table["shared_baselines"])),
+        "worker_seconds": float(sum(row["worker_seconds"] for row in table["shared_baselines"])),
+    }
     return {
         "schema": ANALYSIS_SCHEMA, "stage": STAGE, "baseline_policy": table["baseline_policy"],
         "bootstrap": {"replicates": boot, "seed": bootstrap_seed, "generator": "numpy.random.Generator(PCG64)",
                       "interval": "95% percentile bootstrap, linear quantile",
                       "resampling": "paired whole instances within node; duplicate draws are distinct"},
         "per_node": per_node, "coverage": coverage, "compute_and_mechanisms": compute_and_mechanisms,
-        "charges": charges,
+        "charges": charges, "shared_baseline_charges": shared_charges,
     }
 
 
+def _contains_confirmatory_key(value: Any) -> bool:
+    if isinstance(value, dict):
+        forbidden = {"verdict", "p_two_sided", "p_holm", "reject_holm", "holm_direction", "t"}
+        return any(key in forbidden or _contains_confirmatory_key(item) for key, item in value.items())
+    if isinstance(value, list):
+        return any(_contains_confirmatory_key(item) for item in value)
+    return False
+
+
 def write_analysis(report: Mapping[str, Any], path: str | Path) -> Path:
-    if not isinstance(report, dict) or report.get("schema") != ANALYSIS_SCHEMA or report.get("stage") != STAGE or \
-            "verdict" in report or "p_two_sided" in report or "p_holm" in report:
+    if not isinstance(report, dict) or set(report) != ANALYSIS_KEYS or report.get("schema") != ANALYSIS_SCHEMA or \
+            report.get("stage") != STAGE or _contains_confirmatory_key(report):
         raise D3COutcomeError("D.3c analysis report has the wrong schema or a confirmatory verdict")
     return _write_json(report, path)
 
@@ -631,21 +796,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     build.add_argument("--campaigns", required=True)
     build.add_argument("--audits", required=True)
     build.add_argument("--sigma-node", required=True)
+    build.add_argument("--sigma-source", required=True)
+    build.add_argument("--shared-baselines", help="JSON list of once-per-instance baseline receipts for separate_shared_setup")
     build.add_argument("--baseline-policy", required=True, choices=BASELINE_POLICIES)
     build.add_argument("--out", required=True)
     run = sub.add_parser("analyse", help="descriptive per-node paired bootstrap analysis; no verdict")
     run.add_argument("--table", required=True)
+    run.add_argument("--sigma-source", required=True)
     run.add_argument("--bootstrap-seed", required=True, type=int)
     run.add_argument("--boot", type=int, default=BOOT)
     run.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     try:
         if args.cmd == "build":
+            baselines = _read_json(args.shared_baselines) if args.shared_baselines else []
+            if not isinstance(baselines, list):
+                raise D3COutcomeError("shared baselines file must contain a JSON list")
             table = build_table(_load_campaigns(args.campaigns), _read_jsonl(args.audits),
-                                sigma_node=_read_json(args.sigma_node), baseline_policy=args.baseline_policy)
-            out = write_table(table, args.out)
+                                sigma_node=_read_json(args.sigma_node), sigma_source=_read_bytes(args.sigma_source),
+                                baseline_policy=args.baseline_policy, shared_baselines=baselines)
+            out = write_table(table, args.out, sigma_source=_read_bytes(args.sigma_source))
         else:
-            report = analyse(load_table(args.table), bootstrap_seed=args.bootstrap_seed, boot=args.boot)
+            report = analyse(load_table(args.table, sigma_source=_read_bytes(args.sigma_source)),
+                             bootstrap_seed=args.bootstrap_seed, boot=args.boot,
+                             sigma_source=_read_bytes(args.sigma_source))
             out = write_analysis(report, args.out)
         print(json.dumps({"pass": True, "path": str(out), "sha256": _sha(out.read_bytes())}, sort_keys=True))
         return 0
