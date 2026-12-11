@@ -122,8 +122,8 @@ so the analysis is not a STOP.
 | Campaigns with an improving keep | RS 89/126; SMAC3 122/126 |
 
 The completion ran on CPUs 0–23 of `deepthought` with `--jobs 8`, audit parallelism 1, and no GPU. The
-completion co-tenancy log records 8 workers beside foreign processes (901–940 processes, 17.9–24.1 GiB; counts
-and memory only). No other user's process was touched.
+completion co-tenancy log records 8 workers per capture and foreign occupancy of 898–940 processes and
+17,916.6–24,114.2 MiB RSS (17.50–23.55 GiB); counts and memory only. No other user's process was touched.
 
 ## 5. Files, sources and hashes
 
