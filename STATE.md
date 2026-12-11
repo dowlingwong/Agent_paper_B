@@ -1162,3 +1162,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **21:00:** A4 run authorization final recheck ACCEPTED (939b2f80 @ be937a72; draft c8e65edc re-hashed; publication simulation PASS up to host-only files). Signature item → AUTHOR.md.
 
 **21:45:** Local has no runnable card (D.3c C7 accepted; pre-declaration waits on C5/C6/C8 + two policies). Carded Compute C5/C6/C8 (engineering only). Two D.3c policy choices (baseline counted_in_w vs separate; verify per_call vs fixed_pair) → AUTHOR.md with recommendations. A4 still awaits the author's signature.
+
+**22:45:** D.3c C5/C6/C8 delivered and worker-accepted (Compute 227). Carded Writer D.3c smoke authorization draft (writer/20261211-03) and Local pre-declaration pins (policy slots marked). Awaiting author: A4 run authorization signature; D.3c two policies.
