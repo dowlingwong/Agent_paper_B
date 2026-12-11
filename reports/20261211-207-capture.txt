@@ -1,0 +1,52 @@
+# compute 207 capture — 2026-12-11T05:03:24Z
+
+## repository
+origin/main e2fceb08d605fb26fbab086b166c4923242f11d3
+origin/coord/coordinator 378ea5909fd556596006305a9a766411288029cb
+origin/coord/compute 8fd05e3cedacdcd772a12481092801c8d60e0c5e
+origin/coord/local ca973c9ec437a370a361382ae9cadd99c53a3e84
+
+## A4 blocker at origin/main
+136:FORBIDDEN_TABLE_FIELDS = {
+137-    "delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation",
+138-    "soft", "y_eval", "y_train", "label_kind", "evaluation", "metric", "value",
+139-}
+140-# Nullable numeric fields in each signed featurizer schema.  G.5's raw-state
+--
+a4_run.py sha256 4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41
+
+## D3c delivered units (harness repo, reports on coord/local)
+**Review branch.** `review-20261211-d3c-c1-r4` @ `b3eba6d873e3158f593a4cfe8ceab0c54f4755be`, **FINAL VERDICT: ACCEPTED**.
+- R4 `review-20261211-d3c-c1-r4` @ `b3eba6d873`: **FINAL VERDICT: ACCEPTED** at `c9d26a8`; no blocking or major findings. One non-blocking minor remains: `pin_tree` accepts a symlink root and hashes the link; campaign-created roots are ordinary directories.
+| C1 commit | `c9d26a8decd7c7f7e1dfc5502fe20bac338ee48e` |
+**Review branch.** `review-20261211-d3c-c2` @ `821000c27493f1b96cd3305a9e6e386eb8ad40e1`, **FINAL VERDICT: ACCEPTED**.
+| C2 commit | `6228840445490527768513207b5a4af0ddd88866` |
+**Review branch.** `review-20261211-d3c-c3` @ `69c90990b2c59b7c25198f3a12bcfd8a248c66d3`, **FINAL VERDICT: ACCEPTED**.
+| C3 commit | `3e25782732103c85ebf5114ec830732582b56a7f` |
+
+## host sessions and matching processes (read-only)
+--- ada_server
+ucrtasl
+Fri Dec 11 05:03:40 AM UTC 2026
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--- deepthought
+deepthought
+Fri Dec 11 05:03:31 UTC 2026
+no tmux sessions
+--- deepthought2
+deepthought2
+Fri Dec 11 05:03:34 AM UTC 2026
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+--- tasl2
+TASL-2
+2026年 12月 11日 星期五 05:04:21 UTC
+no tmux sessions
+--- tasl7
+TASL-7
+Fri Dec 11 05:03:39 AM UTC 2026
+no tmux sessions
+
+## no submission
+No intent or submitted record was created for this round; no job, lease or scheduler request was made.
