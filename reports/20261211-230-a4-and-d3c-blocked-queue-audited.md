@@ -106,7 +106,7 @@ finished read-only artifacts, not live jobs.
 | Seed-namespace check | `7cfb99b4`, review `e0d52f10` final | done |
 | C7 outcome/analysis | `21405d93`, review `2caad032` | done |
 | C5 runner / C6 Y audit / C8 sidecar | `717f5450`, review `a79fabfd` accepted with minors; file bytes unchanged on `main` | done |
-| Integration bundle | **merged to `main` `d25185cd5`** (4 minutes after report 229's cutoff); review `529d7ff8` accepted with conditions | done |
+| Integration bundle | **merged to `main` `d25185cd5`** (20 minutes after report 229's cutoff); review `529d7ff8` accepted with conditions | done |
 | Pinned pre-declaration | `docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md` SHA-256 `fb663aa9`; `approved: false`, `frozen: false`; `launch_paper_commit: <pending>`; `paper_code_candidate: 717f5450` must be re-bound to the merged `main` commit; both policies `<author decision>` | Author (policies); Local/Coordinator (rebind + merge) |
 | Local pre-smoke conditions | **B2** fixture tests fail on a fresh clone with the pinned harness `0af0a49c`; **B1** `featurize_ledger` guard for G.5 `diff_application` still to do | Local |
 | Engineering-scope authorization | draft `b330e078` on `origin/writer-20261211-03-d3c-smoke-authorization` @ `b060b0c0d`; `approved: false`; `paper_commit`, `harness_commit`, `launch_spec_sha256`, `independent_review_commit`, launch root all `<pin>`; both policies `<author decision>` | Writer (pins); Coordinator (review/publication); Author (signature) |
