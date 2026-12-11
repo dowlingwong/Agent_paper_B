@@ -6,6 +6,7 @@ generated here.  LightGBM is neither needed nor imported.
 """
 import copy
 import json
+import math
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -238,9 +239,10 @@ def checker_paper(tmp_path, monkeypatch):
 
 def _build(world, storage=None, **kwargs):
     storage = storage or MemoryStorage()
+    sweep1_rows = kwargs.pop("sweep1_rows", world["sweep1"])
     result = A.build_inputs(artifact_root="synthetic", storage=storage, primary=world["primary"],
                             runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
-                            tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
+                            tables=world["table_bytes"], sweep1_rows=sweep1_rows, receipts=world["receipts"],
                             assignment_loader=lambda primary: world["assignments"],
                             population_loader=_synthetic_primary_dev,
                              expected_roster_sha256=world["roster_sha"],
@@ -432,6 +434,140 @@ def test_build_inputs_exact_manifest_and_inert_rederivation(world):
     assert manifest["calibration"]["receipts"]["g5"]["sha256"] == \
         world["primary"]["label_tables"]["g5"]["receipt_sha256"]
     assert storage.read_bytes("inputs/sweep1/repeat_keys.jsonl") == A._jsonl_bytes(world["sweep1"])
+
+
+def _raw_table_bytes(rows):
+    """The table format used by A3/A5: Python's NaN token is preserved verbatim."""
+    return b"".join((json.dumps(row, sort_keys=True, allow_nan=True) + "\n").encode() for row in rows)
+
+
+def test_sweep1_nan_rows_and_wdbc_sensitivity_node_are_accepted(world, tmp_path):
+    primary_row = copy.deepcopy(world["sweep1"][0])
+    primary_row["features"]["last_key_delta_z"] = math.nan
+    sensitivity = _row("sweep1", "openml_wdbc", 1, 501)
+    sensitivity["features"]["recorded_gain_z"] = math.nan
+    raw = _raw_table_bytes([primary_row, sensitivity])
+    path = tmp_path / "sweep1.jsonl"
+    path.write_bytes(raw)
+    world["primary"]["feature_tables"]["sweep1"]["arms_proposals_sha256"] = A._sha(raw)
+    storage, result, loaded = _build(world, sweep1_rows=None, sweep1_path=path)
+    assert storage.read_bytes("inputs/sweep1/repeat_keys.jsonl") == raw
+    assert "sweep1_excluded_nodes" not in result["manifest"]
+    assert [row["proposal_id"] for row in loaded.sweep1_rows] == [primary_row["proposal_id"], sensitivity["proposal_id"]]
+    assert math.isnan(loaded.sweep1_rows[0]["features"]["last_key_delta_z"])
+
+
+@pytest.mark.parametrize("field", ["proposal_id", "node", "incumbent_hash", "candidate_hash"])
+def test_sweep1_primary_rows_keep_identity_fields_strict(world, tmp_path, field):
+    row = copy.deepcopy(world["sweep1"][0])
+    row[field] = math.nan
+    raw = _raw_table_bytes([row])
+    path = tmp_path / "sweep1.jsonl"
+    path.write_bytes(raw)
+    world["primary"]["feature_tables"]["sweep1"]["arms_proposals_sha256"] = A._sha(raw)
+    with pytest.raises(A.ProtocolStop, match="non-finite value outside numeric features"):
+        _build(world, sweep1_rows=None, sweep1_path=path)
+
+
+def test_sweep1_unknown_node_is_refused(world, tmp_path):
+    row = _row("sweep1", "not_a_t0_node", 1, 501)
+    raw = _raw_table_bytes([row])
+    path = tmp_path / "sweep1.jsonl"
+    path.write_bytes(raw)
+    world["primary"]["feature_tables"]["sweep1"]["arms_proposals_sha256"] = A._sha(raw)
+    with pytest.raises(A.ProtocolStop, match="out of scope"):
+        _build(world, sweep1_rows=None, sweep1_path=path)
+
+
+def test_sweep2_wdbc_is_in_the_arm_population_not_just_evaluation(world):
+    from r1.c3.p3_split import T0_NODES
+    assert "openml_wdbc" in T0_NODES
+    assert "openml_wdbc" not in world["primary"]["t0_nodes"]
+    A._validate_table_rows("sweep2", [_row("sweep2", "openml_wdbc", 1, 500)], world["primary"])
+
+
+def test_feature_table_digest_precedes_parsing(world, monkeypatch):
+    world["table_bytes"]["sweep2"] = b"not json\n"
+
+    def must_not_parse(*args, **kwargs):
+        raise AssertionError("parser ran before the raw-byte digest check")
+
+    monkeypatch.setattr(A, "_feature_table_jsonl", must_not_parse)
+    with pytest.raises(A.ProtocolStop, match="digest differs"):
+        A.build_inputs(artifact_root="synthetic", storage=MemoryStorage(), primary=world["primary"],
+                       runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
+                       tables=world["table_bytes"], sweep1_rows=world["sweep1"], receipts=world["receipts"],
+                       assignment_loader=lambda primary: world["assignments"],
+                       population_loader=_synthetic_primary_dev,
+                       expected_roster_sha256=world["roster_sha"],
+                       library_versions={"python": "3.11.5", "numpy": "1.24.3", "sklearn": "1.3.0"},
+                       amendment_checker=amendment_ok, release_guard=lambda: EMPTY_RELEASE)
+
+
+def _replace_table_bytes(world, source):
+    raw = _raw_table_bytes(world["tables"][source])
+    world["table_bytes"][source] = raw
+    world["primary"]["feature_tables"][source]["proposals_sha256"] = A._sha(raw)
+    return raw
+
+
+@pytest.mark.parametrize(("source", "field"), [
+    ("sweep2", "last_key_delta_z"),
+    ("g5", "rows_log"),
+])
+def test_build_inputs_preserves_signed_nan_feature_bytes(world, source, field):
+    row = world["tables"][source][0]
+    row["features"][field] = math.nan
+    raw = _replace_table_bytes(world, source)
+    storage, result, loaded = _build(world)
+    assert storage.read_bytes(f"inputs/{source}/proposals.jsonl") == raw
+    assert result["manifest"]["sources"][source]["sha256"] == A._sha(raw)
+    assert math.isnan(loaded.row_by_pid[row["proposal_id"]]["features"][field])
+
+
+@pytest.mark.parametrize("field", ["proposal_id", "incumbent_hash", "soft"])
+def test_build_inputs_refuses_nan_outside_numeric_features(world, field):
+    world["tables"]["sweep2"][0][field] = math.nan
+    _replace_table_bytes(world, "sweep2")
+    with pytest.raises(A.ProtocolStop, match="non-finite value outside numeric features"):
+        _build(world)
+
+
+@pytest.mark.parametrize(("source", "field"), [
+    ("sweep2", "rows_log"),
+    ("g5", "recorded_gain_z"),
+    ("g5", "cfg_equals_incumbent"),
+    ("g5", "active_equals_incumbent"),
+    ("g5", "active_seen_before"),
+    ("g5", "full_seen_before"),
+])
+def test_build_inputs_refuses_nan_outside_source_nullable_schema(world, source, field):
+    world["tables"][source][0]["features"][field] = math.nan
+    _replace_table_bytes(world, source)
+    with pytest.raises(A.ProtocolStop, match="non-finite value outside a numeric feature field"):
+        _build(world)
+
+
+@pytest.mark.parametrize("raw", [
+    b'{"features":{"last_key_delta_z":Infinity}}',
+    b'{"features":{"last_key_delta_z":-Infinity}}',
+    b'{"features":{"last_key_delta_z":1e999}}',
+    b'{"features":{"node_code":NaN}}',
+    b'{"features":{"unknown_numeric_field":NaN}}',
+    b'{"features":NaN}',
+    b'{"edit":{"nested":NaN}}',
+    b'{"features":{"last_key_delta_z":NaN},"proposal_id":"x","proposal_id":"y"}',
+])
+def test_feature_table_reader_refuses_nonfinite_or_duplicate_fields(raw):
+    with pytest.raises(A.ProtocolStop):
+        A._feature_table_jsonl(raw, "synthetic feature table", source="sweep2")
+
+
+def test_non_table_json_readers_remain_strict():
+    with pytest.raises(A.ProtocolStop, match="invalid strict JSON"):
+        A._strict_json(b'{"value":NaN}', "synthetic JSON")
+    with pytest.raises(A.ProtocolStop, match="invalid strict JSON"):
+        A._strict_jsonl(b'{"value":NaN}\n', "synthetic JSONL")
 
 
 def test_roster_and_digest_mismatch_fail_closed(world):
@@ -1032,11 +1168,21 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
             row["instance"] = instance
             tables[source].append(row)
             labels[source].append(_label(row, divergent=source == "sweep2" and i == 1665))
-    table_bytes = {source: A._jsonl_bytes(rows) for source, rows in tables.items()}
+    tables["sweep2"][1]["features"]["last_key_delta_z"] = math.nan
+    table_bytes = {source: _raw_table_bytes(rows) for source, rows in tables.items()}
     train_instance = CHECK._instance("digits_mlp", "train")
+    wdbc_instance = next(inst for inst, meta in assign.items()
+                         if meta["node"] == "openml_wdbc" and meta["split"] == "train")
+    wdbc_seed = int(wdbc_instance.rsplit("__s", 1)[1])
     sweep1 = [{"proposal_id": f"sweep1:{train_instance}:t9999", "instance": train_instance,
                "instance_seed": int(train_instance.rsplit("__s", 1)[1]),
-               "node": "digits_mlp", "incumbent_hash": "s1-i", "candidate_hash": "s1-c", "features": {}}]
+               "node": "digits_mlp", "incumbent_hash": "s1-i", "candidate_hash": "s1-c",
+               "features": {}},
+              {"proposal_id": f"sweep1:{wdbc_instance}:t9999", "instance": wdbc_instance,
+               "instance_seed": wdbc_seed, "node": "openml_wdbc", "incumbent_hash": "s2-i",
+               "candidate_hash": "s2-c", "features": {}}]
+    sweep1_path = tmp_path / "sweep1.jsonl"
+    sweep1_path.write_bytes(_raw_table_bytes(sweep1))
     receipts = {}
     for source, tier in (("sweep2", "T0"), ("g5", "T1")):
         receipt = {"schema": "r1_c3_release_receipt/v2", "source": source, "tier": tier, "stage": "traindev",
@@ -1058,6 +1204,9 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
                "t0_nodes": ["digits_mlp"], "t1": {"suites": {"mlab_cifar10": "MLAgentBench"},
                                                    "modes": ["history"], "d3_k6": False},
                "split_file": {"path": "r1/c3/splits/c3_p3_split_v2.json", "sha256": p3_split.P3_SPLIT_V2_SHA256}}
+    sweep1[0]["features"]["last_key_delta_z"] = math.nan
+    sweep1_path.write_bytes(_raw_table_bytes(sweep1))
+    primary["feature_tables"]["sweep1"]["arms_proposals_sha256"] = A._sha(sweep1_path.read_bytes())
     p.write(F.PRIMARY_RECORD_PATH, "```json\n" + json.dumps(primary, indent=1, sort_keys=True) + "\n```\n")
     p.commit("synthetic A4 runner primary")
     p.publish()
@@ -1070,7 +1219,7 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     storage = A.LocalStorage(root)
     built = A.build_inputs(artifact_root=root, storage=storage, root=p.root, primary=primary, runtime=runtime,
                            code_commit=p.a4_code_commit, code_review_commit=p.a4_review_commit, tables=table_bytes,
-                           sweep1_rows=sweep1, receipts=receipts, assignment_loader=lambda primary: assign,
+                           sweep1_rows=None, sweep1_path=sweep1_path, receipts=receipts, assignment_loader=lambda primary: assign,
                            expected_roster_sha256=A._ids_sha(row["proposal_id"] for rows in tables.values() for row in rows),
                            release_guard=lambda: F.test_release_rows(p.root))
     loaded = A.load_signed_manifest(storage=storage, expected_sha256=built["sha256"], primary=primary,

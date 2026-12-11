@@ -793,9 +793,10 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         data = _artifact(artefact_root, {"path": entry["path"], "sha256": entry["sha256"]},
                          f"A4 {source} feature table")
         try:
-            rows = [_strict_json(line) for line in data.decode("utf-8").splitlines() if line.strip()]
-        except (UnicodeError, ValueError) as exc:
-            raise A4FreezeError(f"A4 {source} feature table is not strict JSON lines") from exc
+            from r1.c3.a4_run import _feature_table_jsonl
+            rows = _feature_table_jsonl(data, f"A4 {source} feature table", source=source)
+        except Exception as exc:  # noqa: BLE001 - converted to a fail-closed refusal
+            raise A4FreezeError(f"A4 {source} feature table is not valid source-schema JSON lines: {exc}") from exc
         if any(not isinstance(row, dict) for row in rows):
             raise A4FreezeError(f"A4 {source} feature table has a non-object row")
         for row in rows:
@@ -811,7 +812,7 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         if any(row.get("node") in p3_split.T1_EXTRA_TASKS for row in rows):
             raise A4FreezeError(f"A4 {source} roster contains a 1GC extra task")
         expected_tier = "T0" if source == "sweep2" else "T1"
-        expected_nodes = set(primary.get("t0_nodes") or []) if source == "sweep2" else \
+        expected_nodes = set(p3_split.T0_NODES) if source == "sweep2" else \
             set(primary["t1"]["suites"])
         for row in rows:
             node = row.get("node")
@@ -854,9 +855,10 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     sweep1_data = _artifact(artefact_root, {"path": sweep1_path, "sha256": manifest["sweep1_repeat_keys"]},
                             "A4 Sweep 1 repeat-key table")
     try:
-        sweep1_rows = [_strict_json(line) for line in sweep1_data.decode("utf-8").splitlines() if line.strip()]
-    except (UnicodeError, ValueError) as exc:
-        raise A4FreezeError("A4 Sweep 1 repeat-key table is not strict JSON lines") from exc
+        from r1.c3.a4_run import _feature_table_jsonl
+        sweep1_rows = _feature_table_jsonl(sweep1_data, "A4 Sweep 1 repeat-key table", source="sweep1")
+    except Exception as exc:  # noqa: BLE001 - converted to a fail-closed refusal
+        raise A4FreezeError(f"A4 Sweep 1 repeat-key table is not valid source-schema JSON lines: {exc}") from exc
     if any(not isinstance(row, dict) for row in sweep1_rows):
         raise A4FreezeError("A4 Sweep 1 repeat-key table has a non-object row")
     for row in sweep1_rows:
@@ -1469,8 +1471,9 @@ def check_record(record: dict, *, root=None, artefact_root=None, amendment: dict
             raise A4FreezeError("A4 artifact root is required for a full record check")
         artefact_root = Path(artefact_root)
         primary = _primary_record(root)
+        from r1.c3.p3_split import T0_NODES
         try:
-            C.validate_preselect(preselect_obj, expected_nodes=set(primary.get("t0_nodes") or []) |
+            C.validate_preselect(preselect_obj, expected_nodes=set(T0_NODES) |
                                  set(primary.get("t1", {}).get("suites", {})))
         except C.ContractError as exc:
             raise A4FreezeError(str(exc)) from exc
