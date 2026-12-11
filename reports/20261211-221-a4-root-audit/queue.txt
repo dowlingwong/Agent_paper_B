@@ -1,0 +1,17 @@
+== cutoff ==
+Fri Dec 11 14:15:10 UTC 2026
+== origin tips ==
+main 8ca9f302cff69940f9906e5aaa5addea28f0a00b
+coordinator 850feb5729d9f6efe0af322eb9295d2984dd5b2f
+compute 56d697260c8110a27ff3de76e9d67d0e84288858
+== newest compute report ==
+56d697260 2026-12-11 14:39:47 +0100 compute 220: A4 launch-package pre-signature check PASS; D3c seed-namespace review changes requested; no job
+== newest coordinator queue ==
+850feb572 2026-12-11 14:59:17 +0100 coord: A4 runner repo-root fix carded
+== a4 files on main ==
+1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0  .rr-221-main/r1/c3/a4_run.py
+c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8  .rr-221-main/r1/c3/a4_freeze.py
+8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287  .rr-221-main/r1/c3/a4_contract.py
+== A4 run root on Ada ==
+absent /data1/zli538/a4-predict-20261211a
+absent /data1/zli538/a4_predict_20261211a

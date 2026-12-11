@@ -1,0 +1,23 @@
+== host ==
+Wongs-Mac-mini.local
+Fri Dec 11 14:15:20 UTC 2026
+== checkouts ==
+main_root 8ca9f302cff69940f9906e5aaa5addea28f0a00b
+code_root faaf7cc4da6b86451a91990bc2e87c572451a408
+== published pair ==
+code_commit faaf7cc4da6b86451a91990bc2e87c572451a408
+review_commit e5d177409973b461ca84f4221a16480213fb0cf9
+== (A) verify_code_review_commits(..., head=code_commit) ==
+main: A4FreezeError: running HEAD differs from the signed A4 code_commit
+code_commit: PASS head==code_commit
+== (B) verify_code_review_commits(... no head) ==
+main: PASS ancestry/review-only
+code_commit: PASS ancestry/review-only
+== (C) check_amendment on both roots ==
+main: PASS 139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+code_commit: PASS 139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+== (D) note at the code_commit root ==
+code_commit note: ReleaseStop: STOP: docs/r1/authorizations/c3_a4_predict_only_20261211.md is absent or a symlink
+== (E) review-commit HEAD ancestry used by _check_sources ==
+code_root rc=1
+main_root rc=0

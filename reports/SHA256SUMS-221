@@ -1,0 +1,5 @@
+eb912ca05642c72f85512c2682ae71e63842220bc8246ead53c9a567ed982823  reports/20261211-221-a4-root-audit-queue-close.md
+7f808c65e08bba4e8f174fb274ff0551cf84b1171d59cddab23c4c58535199a2  reports/20261211-221-a4-root-audit/host-state.txt
+0cc1f2ffcc23acd60a9f21fe559aaccfa25c38e36f194ef8ea6cf9325cb74a0c  reports/20261211-221-a4-root-audit/queue.txt
+28c7c9a775c2e520ab5d02ea231dfcdba06ac9c51d16869e171b82b6ea2e7333  reports/20261211-221-a4-root-audit/repro.txt
+1b5318dcf0e73f5c13fa7401d7394ade53e9f2b70ccbb9bb03d82fa148327b93  reports/20261211-221-a4-root-audit/static-map.txt

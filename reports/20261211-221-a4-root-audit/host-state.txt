@@ -1,0 +1,40 @@
+== Ada ucrtasl ==
+ucrtasl
+Fri Dec 11 02:15:09 PM UTC 2026
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+no-paperb-proc
+0, 26406 MiB, 49140 MiB
+1, 9462 MiB, 49140 MiB
+2, 437 MiB, 49140 MiB
+3, 26294 MiB, 49140 MiB
+4, 437 MiB, 49140 MiB
+5, 26624 MiB, 49140 MiB
+6, 3453 MiB, 49140 MiB
+7, 9409 MiB, 49140 MiB
+== deepthought ==
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+Fri Dec 11 14:15:00 UTC 2026
+no-tmux
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+
+         Total   550     9     515        25       0          0      1        0      0
+ 15:15:00 up 114 days,  8:34,  2 users,  load average: 1.27, 2.01, 3.21
+== TASL-2 ==
+TASL-2
+2026年 12月 11日 星期五 14:15:47 UTC
+no-tmux
+0, 353 MiB, 24564 MiB, 0 %
+ 06:15:47 up 25 days, 17:24,  1 user,  load average: 0.30, 0.20, 0.13
+== TASL-7 ==
+TASL-7
+Fri Dec 11 02:15:06 PM UTC 2026
+no-tmux
+0, 48 MiB, 24564 MiB, 0 %
+ 06:15:06 up 4 days,  5:30,  0 users,  load average: 0.01, 0.00, 0.00

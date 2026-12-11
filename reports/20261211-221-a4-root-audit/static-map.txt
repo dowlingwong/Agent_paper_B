@@ -1,0 +1,70 @@
+== a4 module bytes: code_commit vs main ==
+(empty above means identical)
+
+== _verify_code_commits callers ==
+1067:def _verify_code_commits(root: str | Path, code_commit: str, code_review_commit: str) -> None:
+1257:        _verify_code_commits(repo_root, code_commit, code_review_commit)
+1435:        _verify_code_commits(repo_root, manifest["code_commit"], manifest["code_review_commit"])
+
+== one-root gate in load_authorized_inputs ==
+def load_authorized_inputs(*, storage, repo_root: str | Path, authorization: str | None,
+                           authorization_sha256: str | None = None, expected_sha256: str,
+                           authorization_checker=None, **manifest_kwargs) -> LoadedInputs:
+    """Authorize the manifest digest before opening any feature or receipt artifact."""
+    data = storage.read_bytes("inputs_manifest.json")
+    if _sha(data) != expected_sha256:
+        raise ProtocolStop("signed input-manifest digest differs")
+    _check_authorization(authorization=authorization, repo_root=repo_root, inputs_sha256=expected_sha256,
+                         authorization_sha256=authorization_sha256, checker=authorization_checker)
+    return load_signed_manifest(storage=storage, expected_sha256=expected_sha256, root=repo_root, **manifest_kwargs)
+
+
+== authority reads at HEAD (a4_freeze/release) ==
+185:def _committed(path: str, root=None) -> bytes:
+193:        head = _head(root)
+198:        same = data == f.read_bytes()
+471:    head = _head(root)
+226:    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+289:    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+299:    return r.author_rows(r._committed("docs/r1/PLAN.md", root).decode("utf-8"))
+305:    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+341:    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+364:    plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+380:    data = r._committed(path, root)
+562:    plan = _release()._committed("docs/r1/PLAN.md", root).decode("utf-8")
+630:    data = r._committed(path, root)
+672:    text = _release()._committed(PRIMARY_RECORD_PATH, root).decode("utf-8")
+1425:    data = r._committed(path, root)
+1596:    data = r._committed(path, root)
+1617:    data = _release()._committed(path, root)
+1641:        record = parse_record(r._committed(path, root).decode("utf-8"))
+1649:        _published(root, path, r._committed(path, root), rows, (row_id,))
+1680:        record = parse_record(r._committed(path, root).decode("utf-8"))
+1687:        _published(root, path, r._committed(path, root), rows, (row_id,))
+1707:    preselect_data = _release()._committed(preselect, root)
+1710:              "amendment": {"path": amendment_path, "sha256": _sha(_release()._committed(amendment_path, root))},
+1712:                                "sha256": _sha(_release()._committed(authorization_path, root))},
+
+== head= uses ==
+r1/c3/a4_run.py:1070:        F.verify_code_review_commits(root, code_commit, code_review_commit, head=code_commit)
+
+== HEAD ancestry checks in a4_freeze ==
+r1/c3/a4_freeze.py:258:        if head is not None and _git("rev-parse", "--verify", "HEAD", root=root).decode().strip() != head:
+r1/c3/a4_freeze.py:744:        _git("merge-base", "--is-ancestor", manifest["code_review_commit"], "HEAD", root=expected["root"])
+r1/c3/release.py:177:        head = _git("rev-parse", "--verify", "HEAD", root=root).decode().strip()
+r1/c3/release.py:358:        _git("merge-base", "--is-ancestor", commit, "HEAD", root=root)
+r1/c3/release.py:484:        _git("merge-base", "--is-ancestor", commit, "HEAD", root=root)
+r1/c3/release.py:650:        differs = subprocess.run(["git", "-C", str(REPO), "diff", "--quiet", "refs/remotes/origin/main", "HEAD", "--",
+
+== CLI root plumbing ==
+2202:    b.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[2]))
+2207:    b.add_argument("--release-root", required=True)
+2235:        q.add_argument("--repo-root", required=True)
+2248:    s.add_argument("--repo-root", required=True)
+2254:    s.add_argument("--release-root", required=True)
+2266:                                  release_guard=lambda: F.test_release_rows(Path(args.repo_root)))
+2301:                          release_guard=lambda: F.test_release_rows(Path(args.repo_root)), **auth_kwargs)
+2306:                           release_guard=lambda: F.test_release_rows(Path(args.repo_root)), **auth_kwargs)
+
+== check_record expected root ==
+1486:        expected = {"root": root, "code_commit": arm["code_commit"],
