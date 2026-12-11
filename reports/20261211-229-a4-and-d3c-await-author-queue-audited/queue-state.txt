@@ -1,0 +1,30 @@
+# Compute queue state, 2026-12-11T20:02Z
+--branch tips--
+origin/main dfe9668299392abab03a6e05b081f450bf3e6dce 2026-12-11 16:24:30 +0100 Merge the reviewed A4 authority/execution-root fix (265d1616) and its review-only binding (0ea2bc48)
+origin/coord/coordinator f0ca902a2db76f0ba6a0998bdf6f0417c3241bcd 2026-12-11 20:55:40 +0100 coord: D.3c bundle review + suite
+origin/coord/compute 13cd74c3457f96d7b5706cc3be4b048b5479199f 2026-12-11 20:28:17 +0100 compute 228: A4 unsigned; D.3c units accepted, smoke authorization unsigned; no job
+
+--recent coordinator commits--
+f0ca902a2 coord: D.3c bundle review + suite
+49c5c4c60 coord: D.3c smoke authorization + pins carded
+8219be631 coord: D.3c C5/C6/C8 carded; two policy choices to the author
+321ec898c coord: A4 run authorization ready for signature
+646e39f01 coord: A4 authorization final recheck routed
+da6e5a42a coord: A4 root fix on main; rebuild + note update carded
+
+--Compute-relevant cards on coord/coordinator--
+tasks/compute/20261210-01-hpo-ref-prep.md  [     180 lines]  last: ## A4 root fix + binding on main — rebuild inputs at 265d1616 (values-free)
+tasks/compute/20261210-02-d3c-smoke.md  [      16 lines]  last: ## (11 Dec 18:45) Interfaces now exist — start the Compute units C5 / C6 / C8
+tasks/compute/20261211-01-theory-diagnostics-run.md  [      17 lines]  last: ## Result review ACCEPTED WITH CONDITIONS @ 4d1c3672 (`review-20261211-diagnostics-result-claude` @ de8be21a) — docs-only addendum
+tasks/cluster/20261126-03-pool-watch.md  [       8 lines]  last: 
+
+--latest coord/compute reports--
+reports/20261211-225-a4-still-awaits-signature-round-close.md
+reports/20261211-226-a4-signature-absent-round-close.md
+reports/20261211-227-d3c-c5-c6-c8-engineering.md
+reports/20261211-228-a4-unsigned-d3c-smoke-blocked.md
+
+--open author items relevant to Compute--
+A4 R1-A4-PREDICT-ONLY: AUTHOR.md section "11 Dec - Sign the A4 predict-only run authorization" still says "Proposed reply (NOT yet given by the author)".
+D.3c two policies: AUTHOR.md section "11 Dec - D.3c: two policy choices" still says "Proposed reply (NOT yet given by the author)".
+The HPO-REF items that also carry that marker were closed by PLAN rows R1-HPO-REF-STAGE-COMPLETION-B etc.; they are not open.

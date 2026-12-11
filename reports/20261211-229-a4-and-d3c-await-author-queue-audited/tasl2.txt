@@ -1,0 +1,12 @@
+2026年 12月 11日 星期五 20:01:31 UTC
+TASL-2
+--tmux--
+no server running on /tmp/tmux-1008/default
+--gpu compute apps--
+--locks--
+cpus-0-3 free
+cpus-4-7 free
+cpus-12-15 free
+cpus-16-31 free
+gpu0 free
+--paperB procs--

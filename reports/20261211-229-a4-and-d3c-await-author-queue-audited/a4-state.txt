@@ -1,0 +1,26 @@
+# A4 launch-readiness state (read-only)
+Fri Dec 11 20:02:03 UTC 2026
+--main--
+dfe9668299392abab03a6e05b081f450bf3e6dce
+dfe9668299392abab03a6e05b081f450bf3e6dce 2026-12-11 16:24:30 +0100 Merge the reviewed A4 authority/execution-root fix (265d1616) and its review-only binding (0ea2bc48)
+--signed note--
+ABSENT
+--PLAN row count--
+R1-A4-PREDICT-ONLY rows: 0
+--writer tip--
+be937a725f37078882306e9d48f370b5a4793e92 2026-12-11 16:43:08 +0100 Refresh the A4 run authorization after the two-root fix
+--draft sha256--
+c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648  -
+--draft key fields--
+approved: false
+code_commit: 265d16162c1e1738d5677dcf0b1894fb7d18cb64
+code_review_commit: 0ea2bc48317156956ac015093f90efaac908065d
+inputs_manifest_sha256: 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6
+preflight_measurement_sha256: 99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85
+signed_utc: <pending>
+signed_by: <pending>
+--pins on main--
+265d16162c1e1738d5677dcf0b1894fb7d18cb64 ancestor
+0ea2bc48317156956ac015093f90efaac908065d ancestor
+--AUTHOR status--
+Final recheck `review-20261210-a4-code-claude` @ 939b2f80: ACCEPTED @ writer be937a72. Draft sha256

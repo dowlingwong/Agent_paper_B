@@ -1,0 +1,37 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Fri Dec 11 20:00:25 UTC 2026
+deepthought
+--condor_q dwong--
+
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/11/26 21:00:25
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+--condor_q allusers--
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/11/26 21:00:25
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+--condor_status total--
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   700     1     657        41       0          0      1        0      0
+
+         Total   700     1     657        41       0          0      1        0      0
+--GPU device names--
+--nvidia--
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 12104 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 12204 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 12204 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 12204 MiB, 0 %

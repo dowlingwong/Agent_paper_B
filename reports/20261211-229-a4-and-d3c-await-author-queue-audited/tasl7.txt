@@ -1,0 +1,12 @@
+Fri Dec 11 08:00:29 PM UTC 2026
+TASL-7
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--gpu compute apps--
+--locks--
+cpus-0-3 free
+cpus-4-7 free
+cpus-12-15 free
+cpus-16-31 free
+gpu0 free
+--paperB procs--

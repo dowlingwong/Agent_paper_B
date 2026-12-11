@@ -1,0 +1,58 @@
+# D.3c prerequisite state (read-only)
+Fri Dec 11 20:02:07 UTC 2026
+--main / bundle--
+main dfe9668299392abab03a6e05b081f450bf3e6dce
+bundle 318fb9a74c67c69839b6626584f20d7ec8440eac
+bundle NOT on main
+--bundle tip--
+318fb9a74c67c69839b6626584f20d7ec8440eac 2026-12-11 20:55:02 +0100 Merge review-20261211-d3c-predeclaration-pins (D.3c engineering unit + worker review)
+--bundle diff vs main--
+ 41 files changed, 8908 insertions(+), 10 deletions(-)
+--predecl draft--
+fb663aa94a698e13ecb9b05e4dfa9a2ce55444f5ab74df9ac9128b8d9de31c01  -
+approved: false
+frozen: false
+baseline_policy: <author decision: counted_in_w | separate_shared_setup>
+verify_seed_policy: <author decision: per_call | fixed_pair>
+paper_code_candidate: 717f54500c4a30dc8d184e4d3de195fef35406fa
+paper_code_tree: 276e6d92e833852700bdc4dca0022bc924943e15
+launch_paper_commit: <pending: coordinator-published integration commit with the pinned code bytes>
+harness_commit: 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+smoke_receipt_sha256: <pending: separately authorized engineering smoke has not run>
+signed_by: <pending: author>
+--smoke auth draft--
+b330e078f34b9f675227036d09158b70bcd737084328a44f4f720c4043ad3686  -
+approved: false
+stage: d3c_smoke
+classification: ENGINEERING_ONLY
+signed_by: <author signature>
+signed_utc: <author signature>
+paper_commit: <pin>
+harness_commit: <pin>
+launch_spec_sha256: <pin>
+independent_review_commit: <pin>
+launch_id_and_fresh_attempt_root: <pin>
+baseline_policy: <author decision>  # recommended counted_in_w
+verify_seed_policy: <author decision>  # recommended per_call
+```
+--review tips--
+review-20261211-d3c-c4-featurizer bb349135fba1ce84caebfc92d97013ad3203e680 docs(r1): record independent D.3c C4 featurizer review
+review-20261211-d3c-fixed-fixture 2fc387b06687635e0628de583919391b2e664462 docs(r1): accept D.3c fixed smoke fixture
+review-20261211-d3c-sidecar-digests 40d8b61238f9ff16825d8b0015b284cdb0ce8bab docs(r1): finalize D3c sidecar review after matched suite
+review-20261211-d3c-seed-namespaces e0d52f10865fa57c177522dd4d3ba79dd3b30a9b docs(r1): finalize D3c seed namespace review
+review-20261211-d3c-c7-outcome 2caad0326f4e0fdb122932e68fc4368993feb83c Review: D3c C7 outcome independent tier-E review
+review-20261211-d3c-c5-c6-c8 a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc docs(r1): record independent D.3c C5/C6/C8 review (accepted with minors)
+review-20261211-d3c-predeclaration-pins 4950c36e860277aa2c68e5ed0e9a1ff4546d7990 review(r1): independently accept D.3c pre-declaration pins
+--unit tips--
+local-20261211-d3c-c4-featurizer 6210b29a261a793b731bc7a079ffd044fedaec33
+local-20261211-d3c-fixed-fixture b8081b6a4477dc9cb045430a935b90f085ec245f
+local-20261211-d3c-sidecar-digests d514a6259e3aadc717361bf84b414b29f32decb2
+local-20261211-d3c-seed-namespaces 7cfb99b4c87f3ccf76748a16a3595e7870e7c883
+local-20261211-d3c-c7-outcome 21405d93905037a0f9c739d1327efb56b0d3b44d
+local-20261211-d3c-predeclaration-pins 6424341a36a68a3b8d8dc1b165cb9739b42b4bad
+compute-20261211-d3c-c5-c6-c8 717f54500c4a30dc8d184e4d3de195fef35406fa
+--auth/policy presence on origin--
+--D.3C authorization files on main--
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+--non-draft D3C smoke authorization on any origin ref--
+none

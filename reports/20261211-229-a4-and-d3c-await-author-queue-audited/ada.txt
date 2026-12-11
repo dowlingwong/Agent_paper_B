@@ -1,0 +1,47 @@
+Fri Dec 11 08:01:03 PM UTC 2026
+ucrtasl
+zli538
+--tmux--
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--gpu--
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 49140 MiB, 48427 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 49140 MiB, 39265 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 49140 MiB, 39932 MiB, 100 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 49140 MiB, 48427 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 49140 MiB, 39313 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 49140 MiB, 48427 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 49140 MiB, 48427 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 49140 MiB, 48427 MiB, 0 %
+--compute apps--
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3719724, nvidia-cuda-mps-server, 28 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3719635, ../.venv-gs/bin/python, 3020 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3803647, ../.venv-gs/bin/python, 3010 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3843893, ../.venv-gs/bin/python, 3014 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633739, nvidia-cuda-mps-server, 28 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633529, ../.venv-gs/bin/python, 3054 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3561106, ../.venv-gs/bin/python, 2840 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 4189391, ../.venv-gs/bin/python, 2534 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633689, nvidia-cuda-mps-server, 28 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633266, ../.venv-gs/bin/python, 3380 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 3607156, ../.venv-gs/bin/python, 2840 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 3636982, ../.venv-gs/bin/python, 2840 MiB
+--paperB/d3c/a4 processes--
+3796690  400086 /bin/bash -c source /home/zli538/.claude-calt-200/shell-snapshots/snapshot-bash-1796547389654-ut4041.sh 2>/dev/null || true && \builtin shopt -u extglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && { 'eval' 'case ":${LD_LIBRARY_PATH:-/}:" in *[:\;][!/]*) __cc_lib_rest="${LD_LIBRARY_PATH}:"; __cc_lib_kept=; __cc_lib_drop=; while :; do case "$__cc_lib_rest" in '"'"''"'"') break;; esac; __cc_lib_size=${#__cc_lib_rest}; __cc_lib_entry="${__cc_lib_rest%%[:;]*}"; __cc_lib_rest="${__cc_lib_rest#"$__cc_lib_entry"?}"; case $((${#__cc_lib_rest} < __cc_lib_size)) in 0*) __cc_lib_drop=1; break;; esac; case "$__cc_lib_entry" in /*|'"'"'$ORIGIN'"'"'|'"'"'$ORIGIN/'"'"'*|'"'"'${ORIGIN}'"'"'|'"'"'${ORIGIN}/'"'"'*) __cc_lib_kept="${__cc_lib_kept:+${__cc_lib_kept}:}$__cc_lib_entry";; *) __cc_lib_drop=1;; esac; done; case "$__cc_lib_drop" in '"'"''"'"') ;; *) ( LD_LIBRARY_PATH= ) 2>/dev/null && LD_LIBRARY_PATH="${__cc_lib_kept:-/dev/null/none}";; esac; unset -v __cc_lib_rest __cc_lib_kept __cc_lib_entry __cc_lib_size __cc_lib_drop;; esac' 2>/dev/null || :; } && eval 'tail -2 /data3/zhixu/LIBERO-PeRM/.local/topup/move_replaced_bulk_20261206.log; df -BG --output=avail /data3 | tail -1; cat > /data3/zhixu/LIBERO-PeRM/.local/topup/move_fail_case_20261206.sh <<'"'"'EOF'"'"' #!/usr/bin/env bash # 2026-12-06 20:58: /data3 is full (failed rollouts are ~55 MB each; 4-8_034_combo_B runs at ~19% success). Every 2 min, move # finished fail_case rollouts (untouched for 90 s) of the missions regenerated today to /data4. Nothing reads them back # (concatenate_hdf5.py only counts them; names are rollout_<attempt>). Stops when .local/topup/STOP_FAIL_MOVE exists. # Log .local/topup/move_fail_case_20261206.log D=/data3/zhixu/LIBERO-PeRM/LIBERO/dataset; T=/data4/zhixu/PeRM_bulk/fail_case_20261206 MS="series_4/perm_4_8/libero_034_combo_B series_4/perm_4_8/libero_001_combo_AB series_4/perm_4_8/libero_034_combo_AB series_4/perm_4_8/libero_001_combo_B series_1/perm_1_4/libero_034 series_1/perm_1_4/libero_070" while [ ! -e /data3/zhixu/LIBERO-PeRM/.local/topup/STOP_FAIL_MOVE ]; do   n=0   for m in $MS; do     s=$D/$m/HDF5/fail_case; [ -d "$s" ] || continue     t=$T/${m//\//__}; mkdir -p "$t"     while IFS= read -r -d '"'"''"'"' f; do       b=$(basename "$f"); [ -e "$t/$b" ] && b="${b%.hdf5}_$(date +%s%N).hdf5"       mv "$f" "$t/$b" && n=$((n+1))     done < <(find "$s" -maxdepth 1 -name '"'"'rollout_*.hdf5'"'"' -mmin +1.5 -print0)   done   [ $n -gt 0 ] && echo "$(date +%H:%M) moved $n, /data3 free $(df --output=avail -BG /data3 | tail -1 | tr -d '"'"' '"'"')"   sleep 120 done echo "===== FAIL MOVE STOPPED $(date +%H:%M) =====" EOF cd /data3/zhixu/LIBERO-PeRM/.local/topup && bash -n move_fail_case_20261206.sh && setsid nohup nice -n 10 bash move_fail_case_20261206.sh > move_fail_case_20261206.log 2>&1 < /dev/null & sleep 3; echo started' && pwd -P >| /tmp/claude-ae27-cwd
+--roots--
+/data1/zli538/a4_build_inputs_20261211j
+/data1/zli538/a4_build_inputs_20261211k
+/data1/zli538/a4_build_inputs_20261211l
+/data1/zli538/a4_preflight_20261211
+/data1/zli538/a4_preflight_20261211c
+/data1/zli538/a4_preflight_20261211d
+/data1/zli538/a4_preflight_20261211e
+/data1/zli538/a4_preflight_20261211f
+/data1/zli538/a4_preflight_20261211g
+/data1/zli538/a4_preflight_20261211h
+/data1/zli538/a4_preflight_20261211i
+/data1/zli538/a4_valuesfree_20261211
+/data1/zli538/a4_valuesfree_20261211b
+(end)
+--locks--
