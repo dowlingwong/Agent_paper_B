@@ -1,0 +1,1911 @@
+........................................................................ [  6%]
+..................................................... [ 11%]
+..........................................EEF........F. [ 16%]
+FF....FF...................................................................................F..............................FFF.. [ 27%]
+.........F...........FFFFF.................................................................................................................... [ 40%]
+.................................................sssssssssssssssss..s... [ 47%]
+...........FsF........................FFss........s..................... [ 53%]
+.......................................sFs.............................. [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+......FFFFFFFF.FFssss...s.FsFFF......................................... [ 86%]
+.........................F.........................................F.... [ 92%]
+.F................................F...F.................F..........F.... [ 99%]
+........F.                                                               [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of TestResumedCommitSemantics.test_continue_commits_like_the_live_loop _
+
+cls = <class 'stage2.test_r1_l7_commit_fix.TestResumedCommitSemantics'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = Path(tempfile.mkdtemp())
+        spec = load_registered_node("digits_mlp", repo_root=ROOT)
+        node = cls.tmp / "node"
+        shutil.copytree(ROOT / "nodes" / "digits_mlp", node)
+        cls.rec = AllE2()
+        run_real_campaign(node_spec=spec, campaign_id="l7fix", budget=6, manager_mode="baseline_manager",
+                          memory_mode="none", records_path=cls.tmp / "t.jsonl",
+                          worker=LocalWorker(node_root=node, artifact_dir=cls.tmp / "art"),
+                          compute_budget=ComputeBudget(max_worker_runs=30), snapshot_hook=cls.rec)
+>       assert cls.rec.snaps, "no E2 snapshot captured"
+E       AssertionError: no E2 snapshot captured
+E       assert []
+E        +  where [] = <stage2.test_r1_l7_commit_fix.AllE2 object at 0x10d0524e0>.snaps
+E        +    where <stage2.test_r1_l7_commit_fix.AllE2 object at 0x10d0524e0> = <class 'stage2.test_r1_l7_commit_fix.TestResumedCommitSemantics'>.rec
+
+tests/stage2/test_r1_l7_commit_fix.py:48: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-001: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-002: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-003: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-004: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-005: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-005: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-005: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-006: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-006: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-006: run_command finished in 0.1s; success=False metrics={}
+------------------------------ Captured log setup ------------------------------
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-001: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-001: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-001: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-002: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-002: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-002: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-003: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-003: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-003: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-004: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-004: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-004: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-005: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-005: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-005: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-006: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-006: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-006: run_command finished in 0.1s; success=False metrics={}
+_ ERROR at setup of TestResumedCommitSemantics.test_verify_records_evidence_and_charges_runs _
+
+cls = <class 'stage2.test_r1_l7_commit_fix.TestResumedCommitSemantics'>
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = Path(tempfile.mkdtemp())
+        spec = load_registered_node("digits_mlp", repo_root=ROOT)
+        node = cls.tmp / "node"
+        shutil.copytree(ROOT / "nodes" / "digits_mlp", node)
+        cls.rec = AllE2()
+        run_real_campaign(node_spec=spec, campaign_id="l7fix", budget=6, manager_mode="baseline_manager",
+                          memory_mode="none", records_path=cls.tmp / "t.jsonl",
+                          worker=LocalWorker(node_root=node, artifact_dir=cls.tmp / "art"),
+                          compute_budget=ComputeBudget(max_worker_runs=30), snapshot_hook=cls.rec)
+>       assert cls.rec.snaps, "no E2 snapshot captured"
+E       AssertionError: no E2 snapshot captured
+E       assert []
+E        +  where [] = <stage2.test_r1_l7_commit_fix.AllE2 object at 0x10d0524e0>.snaps
+E        +    where <stage2.test_r1_l7_commit_fix.AllE2 object at 0x10d0524e0> = <class 'stage2.test_r1_l7_commit_fix.TestResumedCommitSemantics'>.rec
+
+tests/stage2/test_r1_l7_commit_fix.py:48: AssertionError
+=================================== FAILURES ===================================
+_ TestResumedE1AndMask.test_forced_verify_without_budget_falls_back_to_continue _
+
+self = <stage2.test_r1_l7_commit_fix.TestResumedE1AndMask testMethod=test_forced_verify_without_budget_falls_back_to_continue>
+
+    def test_forced_verify_without_budget_falls_back_to_continue(self) -> None:
+        late = [s for s in self.e2.snaps
+                if 5 - int(s.compute_budget_state.get("worker_runs", 0)) < 2 * s.verify_runs]
+>       self.assertTrue(late, "need an E2 snapshot with fewer than 2r runs left")
+E       AssertionError: [] is not true : need an E2 snapshot with fewer than 2r runs left
+
+tests/stage2/test_r1_l7_commit_fix.py:128: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-001: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-002: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-002: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-002: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-003: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-003: running: python3 train.py
+2026-12-12T00:17:53 [INFO] autoresearch.worker.local_worker: trial-003: run_command finished in 0.1s; success=False metrics={}
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-004: applied edit BATCH_SIZE: 64 → 16
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-004: running: python3 train.py
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-004: run_command finished in 0.1s; success=False metrics={}
+------------------------------ Captured log setup ------------------------------
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-001: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-001: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-001: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-002: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-002: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-002: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-003: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-003: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-003: run_command finished in 0.1s; success=False metrics={}
+INFO     autoresearch.worker.local_worker:local_worker.py:188 trial-004: applied edit BATCH_SIZE: 64 → 16
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-004: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-004: run_command finished in 0.1s; success=False metrics={}
+_ TestOpenmlPool22Oct.test_dataset_json_and_template_files (node='openml_sonar') _
+
+self = <stage2.test_r1_l8.TestOpenmlPool22Oct testMethod=test_dataset_json_and_template_files>
+
+    def test_dataset_json_and_template_files(self) -> None:
+        for name, (dataset_id, dataset_name, target) in POOL_22OCT.items():
+            with self.subTest(node=name):
+                node_dir = ROOT / "nodes" / name
+                meta = json.loads((node_dir / "dataset.json").read_text())
+                self.assertEqual(meta, {"node_name": name, "dataset_id": dataset_id,
+                                        "dataset_name": dataset_name, "target": target})
+                for filename in TEMPLATE_FILES:
+>                   self.assertEqual((node_dir / filename).read_bytes(),
+                                     (ROOT / "nodes" / "openml_template" / filename).read_bytes(), filename)
+E                   AssertionError: b'mod[30 chars]C: 0.01\nmax_depth: 5\nn_estimators: 100\nlear[94 chars]00\n' != b'mod[30 chars]C: 0.15\nmax_depth: 5\nn_estimators: 100\nlear[95 chars]00\n' : config.yaml
+
+tests/stage2/test_r1_l8.py:114: AssertionError
+_ TestOpenmlPool22Oct.test_dataset_json_and_template_files (node='openml_blood_transfusion') _
+
+self = <stage2.test_r1_l8.TestOpenmlPool22Oct testMethod=test_dataset_json_and_template_files>
+
+    def test_dataset_json_and_template_files(self) -> None:
+        for name, (dataset_id, dataset_name, target) in POOL_22OCT.items():
+            with self.subTest(node=name):
+                node_dir = ROOT / "nodes" / name
+                meta = json.loads((node_dir / "dataset.json").read_text())
+                self.assertEqual(meta, {"node_name": name, "dataset_id": dataset_id,
+                                        "dataset_name": dataset_name, "target": target})
+                for filename in TEMPLATE_FILES:
+>                   self.assertEqual((node_dir / filename).read_bytes(),
+                                     (ROOT / "nodes" / "openml_template" / filename).read_bytes(), filename)
+E                   AssertionError: b'mod[30 chars]C: 0.01\nmax_depth: 5\nn_estimators: 100\nlear[94 chars]00\n' != b'mod[30 chars]C: 0.15\nmax_depth: 5\nn_estimators: 100\nlear[95 chars]00\n' : config.yaml
+
+tests/stage2/test_r1_l8.py:114: AssertionError
+_ TestOpenmlPool22Oct.test_positive_class_and_inactive_imputer_on_synthetic_frames (node='openml_sonar') _
+
+self = <stage2.test_r1_l8.TestOpenmlPool22Oct testMethod=test_positive_class_and_inactive_imputer_on_synthetic_frames>
+
+    def test_positive_class_and_inactive_imputer_on_synthetic_frames(self) -> None:
+        # No OpenML access: replace the loader with a synthetic frame shaped like
+        # the dataset (numeric features, OpenML target labels) and check the
+        # frozen pipeline.  LabelEncoder sorts the labels, so the positive class
+        # (classes_[1], scored by val_auc) is 'Rock' for sonar and '2' for the
+        # '1'/'2'-encoded targets.  Binary AUC is invariant to which label is
+        # positive, so this is a naming convention, not a metric choice.
+        labels = {"openml_sonar": ("Rock", "Mine"), "openml_blood_transfusion": ("1", "2"),
+                  "openml_qsar_biodeg": ("1", "2"), "openml_climate": ("1", "2")}
+        rng = np.random.default_rng(0)
+        for name, (a, b) in labels.items():
+            with self.subTest(node=name), tempfile.TemporaryDirectory() as tmp:
+                node_dir = Path(tmp) / name
+                shutil.copytree(ROOT / "nodes" / name, node_dir, ignore=shutil.ignore_patterns("data_cache", "__pycache__"))
+>               module = _load_benchmark(node_dir)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_l8.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/stage2/test_r1_l8.py:44: in _load_benchmark
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   ModuleNotFoundError: No module named 'sklearn'
+
+/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmptne4c5qa/openml_sonar/benchmark.py:9: ModuleNotFoundError
+_ TestOpenmlPool22Oct.test_positive_class_and_inactive_imputer_on_synthetic_frames (node='openml_blood_transfusion') _
+
+self = <stage2.test_r1_l8.TestOpenmlPool22Oct testMethod=test_positive_class_and_inactive_imputer_on_synthetic_frames>
+
+    def test_positive_class_and_inactive_imputer_on_synthetic_frames(self) -> None:
+        # No OpenML access: replace the loader with a synthetic frame shaped like
+        # the dataset (numeric features, OpenML target labels) and check the
+        # frozen pipeline.  LabelEncoder sorts the labels, so the positive class
+        # (classes_[1], scored by val_auc) is 'Rock' for sonar and '2' for the
+        # '1'/'2'-encoded targets.  Binary AUC is invariant to which label is
+        # positive, so this is a naming convention, not a metric choice.
+        labels = {"openml_sonar": ("Rock", "Mine"), "openml_blood_transfusion": ("1", "2"),
+                  "openml_qsar_biodeg": ("1", "2"), "openml_climate": ("1", "2")}
+        rng = np.random.default_rng(0)
+        for name, (a, b) in labels.items():
+            with self.subTest(node=name), tempfile.TemporaryDirectory() as tmp:
+                node_dir = Path(tmp) / name
+                shutil.copytree(ROOT / "nodes" / name, node_dir, ignore=shutil.ignore_patterns("data_cache", "__pycache__"))
+>               module = _load_benchmark(node_dir)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_l8.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/stage2/test_r1_l8.py:44: in _load_benchmark
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   ModuleNotFoundError: No module named 'sklearn'
+
+/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmp50fu7t1q/openml_blood_transfusion/benchmark.py:9: ModuleNotFoundError
+_ TestOpenmlPool22Oct.test_positive_class_and_inactive_imputer_on_synthetic_frames (node='openml_qsar_biodeg') _
+
+self = <stage2.test_r1_l8.TestOpenmlPool22Oct testMethod=test_positive_class_and_inactive_imputer_on_synthetic_frames>
+
+    def test_positive_class_and_inactive_imputer_on_synthetic_frames(self) -> None:
+        # No OpenML access: replace the loader with a synthetic frame shaped like
+        # the dataset (numeric features, OpenML target labels) and check the
+        # frozen pipeline.  LabelEncoder sorts the labels, so the positive class
+        # (classes_[1], scored by val_auc) is 'Rock' for sonar and '2' for the
+        # '1'/'2'-encoded targets.  Binary AUC is invariant to which label is
+        # positive, so this is a naming convention, not a metric choice.
+        labels = {"openml_sonar": ("Rock", "Mine"), "openml_blood_transfusion": ("1", "2"),
+                  "openml_qsar_biodeg": ("1", "2"), "openml_climate": ("1", "2")}
+        rng = np.random.default_rng(0)
+        for name, (a, b) in labels.items():
+            with self.subTest(node=name), tempfile.TemporaryDirectory() as tmp:
+                node_dir = Path(tmp) / name
+                shutil.copytree(ROOT / "nodes" / name, node_dir, ignore=shutil.ignore_patterns("data_cache", "__pycache__"))
+>               module = _load_benchmark(node_dir)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_l8.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/stage2/test_r1_l8.py:44: in _load_benchmark
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   ModuleNotFoundError: No module named 'sklearn'
+
+/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmpowk1s4ie/openml_qsar_biodeg/benchmark.py:9: ModuleNotFoundError
+_ TestOpenmlPool22Oct.test_positive_class_and_inactive_imputer_on_synthetic_frames (node='openml_climate') _
+
+self = <stage2.test_r1_l8.TestOpenmlPool22Oct testMethod=test_positive_class_and_inactive_imputer_on_synthetic_frames>
+
+    def test_positive_class_and_inactive_imputer_on_synthetic_frames(self) -> None:
+        # No OpenML access: replace the loader with a synthetic frame shaped like
+        # the dataset (numeric features, OpenML target labels) and check the
+        # frozen pipeline.  LabelEncoder sorts the labels, so the positive class
+        # (classes_[1], scored by val_auc) is 'Rock' for sonar and '2' for the
+        # '1'/'2'-encoded targets.  Binary AUC is invariant to which label is
+        # positive, so this is a naming convention, not a metric choice.
+        labels = {"openml_sonar": ("Rock", "Mine"), "openml_blood_transfusion": ("1", "2"),
+                  "openml_qsar_biodeg": ("1", "2"), "openml_climate": ("1", "2")}
+        rng = np.random.default_rng(0)
+        for name, (a, b) in labels.items():
+            with self.subTest(node=name), tempfile.TemporaryDirectory() as tmp:
+                node_dir = Path(tmp) / name
+                shutil.copytree(ROOT / "nodes" / name, node_dir, ignore=shutil.ignore_patterns("data_cache", "__pycache__"))
+>               module = _load_benchmark(node_dir)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_l8.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/stage2/test_r1_l8.py:44: in _load_benchmark
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   ModuleNotFoundError: No module named 'sklearn'
+
+/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmpjx2wk5nr/openml_climate/benchmark.py:9: ModuleNotFoundError
+_______________ TestMLAgentBenchSeed.test_seed_env_reaches_node ________________
+
+self = <stage2.test_r1_l8.TestMLAgentBenchSeed testMethod=test_seed_env_reaches_node>
+
+    def test_seed_env_reaches_node(self) -> None:
+        spec = load_registered_node("mlagentbench_vectorization", repo_root=ROOT)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            node = tmp / "node"
+            shutil.copytree(ROOT / "nodes" / "mlagentbench_vectorization", node)
+            worker = LocalWorker(node_root=node, artifact_dir=tmp / "art", split_seed=123)
+            proposal = ManagerProposal(
+                manager_mode="test",
+                proposal_summary="base",
+                proposal_rationale="",
+                target_files=spec.editable_paths,
+                objective="Run baseline; no change.",
+            )
+            result = worker.run_trial(proposal, spec, 1)
+>           self.assertTrue(result.success, result.failure_message)
+E           AssertionError: False is not true : exit code 1
+
+tests/stage2/test_r1_l8.py:175: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: no Change directive found; running without edit
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py --config config.yaml
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.1s; success=False metrics={}
+------------------------------ Captured log call -------------------------------
+INFO     autoresearch.worker.local_worker:local_worker.py:141 trial-001: no Change directive found; running without edit
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-001: running: python3 train.py --config config.yaml
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-001: run_command finished in 0.1s; success=False metrics={}
+___ TestNoisyNodes.test_same_seeds_reproduce_and_each_seed_moves_the_metric ____
+
+self = <stage2.test_r1_l8b.TestNoisyNodes testMethod=test_same_seeds_reproduce_and_each_seed_moves_the_metric>
+
+    def test_same_seeds_reproduce_and_each_seed_moves_the_metric(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for node in NOISY_NODES:
+>               base = _run(node, tmp)
+                       ^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_l8b.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = 'digits_mlp'
+tmp = PosixPath('/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmp_3972xj4')
+
+    def _run(node: str, tmp: Path, *, train_seed=None, split_seed=None, objective=None) -> float:
+        spec = load_registered_node(node, repo_root=ROOT)
+        node_dir = tmp / f"{node}_{train_seed}_{split_seed}_{abs(hash(objective)) % 10_000}"
+        shutil.copytree(ROOT / "nodes" / node, node_dir)
+        worker = LocalWorker(node_root=node_dir, artifact_dir=node_dir / "_art",
+                             train_seed=train_seed, split_seed=split_seed)
+        proposal = _baseline_proposal(spec)
+        if objective is not None:
+            proposal = ManagerProposal(manager_mode="test", proposal_summary="edit", proposal_rationale="",
+                                       target_files=spec.editable_paths, objective=objective)
+        result = worker.run_trial(proposal, spec, 1)
+>       assert result.success, result.failure_message
+E       AssertionError: exit code 1
+E       assert False
+E        +  where False = WorkerResult(worker_mode='local_worker', changed_files=(), success=False, parsed_metrics={}, raw_log_ref='/private/tmp...ode 1', extra={'node_root': '/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmp_3972xj4/digits_mlp_None_None_4112'}).success
+
+tests/stage2/test_r1_l8b.py:41: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: no Change directive found; running without edit
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.1s; success=False metrics={}
+------------------------------ Captured log call -------------------------------
+INFO     autoresearch.worker.local_worker:local_worker.py:141 trial-001: no Change directive found; running without edit
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-001: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-001: run_command finished in 0.1s; success=False metrics={}
+________________ TestNoisyNodes.test_worker_edit_changes_config ________________
+
+self = <stage2.test_r1_l8b.TestNoisyNodes testMethod=test_worker_edit_changes_config>
+
+    def test_worker_edit_changes_config(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+>           base = _run("digits_mlp", tmp)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_l8b.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+node = 'digits_mlp'
+tmp = PosixPath('/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmp6pvtq53f')
+
+    def _run(node: str, tmp: Path, *, train_seed=None, split_seed=None, objective=None) -> float:
+        spec = load_registered_node(node, repo_root=ROOT)
+        node_dir = tmp / f"{node}_{train_seed}_{split_seed}_{abs(hash(objective)) % 10_000}"
+        shutil.copytree(ROOT / "nodes" / node, node_dir)
+        worker = LocalWorker(node_root=node_dir, artifact_dir=node_dir / "_art",
+                             train_seed=train_seed, split_seed=split_seed)
+        proposal = _baseline_proposal(spec)
+        if objective is not None:
+            proposal = ManagerProposal(manager_mode="test", proposal_summary="edit", proposal_rationale="",
+                                       target_files=spec.editable_paths, objective=objective)
+        result = worker.run_trial(proposal, spec, 1)
+>       assert result.success, result.failure_message
+E       AssertionError: exit code 1
+E       assert False
+E        +  where False = WorkerResult(worker_mode='local_worker', changed_files=(), success=False, parsed_metrics={}, raw_log_ref='/private/tmp...ode 1', extra={'node_root': '/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/tmp6pvtq53f/digits_mlp_None_None_4112'}).success
+
+tests/stage2/test_r1_l8b.py:41: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: no Change directive found; running without edit
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: running: python3 train.py
+2026-12-12T00:17:54 [INFO] autoresearch.worker.local_worker: trial-001: run_command finished in 0.1s; success=False metrics={}
+------------------------------ Captured log call -------------------------------
+INFO     autoresearch.worker.local_worker:local_worker.py:141 trial-001: no Change directive found; running without edit
+INFO     autoresearch.worker.local_worker:local_worker.py:289 trial-001: running: python3 train.py
+INFO     autoresearch.worker.local_worker:local_worker.py:196 trial-001: run_command finished in 0.1s; success=False metrics={}
+___ TestLlamaCppManagerRequests.test_connection_refused_is_a_transport_error ___
+
+self = <stage2.test_r1_llamacpp_provider.TestLlamaCppManagerRequests testMethod=test_connection_refused_is_a_transport_error>
+
+    def test_connection_refused_is_a_transport_error(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]  # closed again: nothing listens there
+        with self.assertRaises(Exception) as ctx:
+            _propose(self._manager(f"http://127.0.0.1:{port}"), self.spec)
+        attempts = ctx.exception.llm_call_attempts
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual({a["error_class"] for a in attempts}, {"connection_refused"})  # as for Ollama
+>       self.assertEqual({a["error_type"] for a in attempts}, {"APIConnectionError"})
+E       AssertionError: Items in the first set but not the second:
+E       'OpenAIConnectionError'
+E       Items in the second set but not the first:
+E       'APIConnectionError'
+
+tests/stage2/test_r1_llamacpp_provider.py:182: AssertionError
+_ TestLlamaCppManagerRequests.test_dropped_request_is_retried_once_with_the_same_seed _
+
+self = <stage2.test_r1_llamacpp_provider.TestLlamaCppManagerRequests testMethod=test_dropped_request_is_retried_once_with_the_same_seed>
+
+    def test_dropped_request_is_retried_once_with_the_same_seed(self):
+        with _Server(["drop", "ok"]) as url:
+            proposal = _propose(self._manager(url + "/v1"), self.spec)
+        requests = _LlamaServerStandIn.requests
+        # Exactly two requests: the harness retry, and no hidden retry inside the OpenAI client.
+        self.assertEqual([r["body"]["seed"] for r in requests], [self.seed, self.seed])
+        attempts = proposal.extra["llm_call"]["transport_attempts"]
+        self.assertEqual([a["error_class"] for a in attempts], ["server_disconnected", None])
+>       self.assertEqual(attempts[0]["error_type"], "APIConnectionError")
+E       AssertionError: 'OpenAIConnectionError' != 'APIConnectionError'
+E       - OpenAIConnectionError
+E       ? ----
+E       + APIConnectionError
+E       ?  +
+
+tests/stage2/test_r1_llamacpp_provider.py:163: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-12T00:17:54 [INFO] httpx2: HTTP Request: POST http://127.0.0.1:51706/v1/chat/completions "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://127.0.0.1:51706/v1/chat/completions "HTTP/1.1 200 OK"
+_ TestF4IndependentSeeds.test_openml_split_seed_defaults_independently (node='openml_bank_marketing') _
+
+self = <stage2.test_r1_review_fixes.TestF4IndependentSeeds testMethod=test_openml_split_seed_defaults_independently>
+
+    def test_openml_split_seed_defaults_independently(self) -> None:
+        for node in ("openml_bank_marketing", "openml_credit_g"):
+            path = ROOT / "nodes" / node / "benchmark.py"
+            with self.subTest(node=node):
+>               default = _load_node_module(path, {})
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_review_fixes.py:441: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/stage2/test_r1_review_fixes.py:393: in _load_node_module
+    module_spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    from __future__ import annotations
+    
+    import json
+    import os
+    from pathlib import Path
+    from typing import Any
+    
+    import yaml
+>   from sklearn.compose import ColumnTransformer
+E   ModuleNotFoundError: No module named 'sklearn'
+
+nodes/openml_bank_marketing/benchmark.py:9: ModuleNotFoundError
+_ TestF4IndependentSeeds.test_openml_split_seed_defaults_independently (node='openml_credit_g') _
+
+self = <stage2.test_r1_review_fixes.TestF4IndependentSeeds testMethod=test_openml_split_seed_defaults_independently>
+
+    def test_openml_split_seed_defaults_independently(self) -> None:
+        for node in ("openml_bank_marketing", "openml_credit_g"):
+            path = ROOT / "nodes" / node / "benchmark.py"
+            with self.subTest(node=node):
+>               default = _load_node_module(path, {})
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/stage2/test_r1_review_fixes.py:441: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/stage2/test_r1_review_fixes.py:393: in _load_node_module
+    module_spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:999: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    from __future__ import annotations
+    
+    import json
+    import os
+    from pathlib import Path
+    from typing import Any
+    
+    import yaml
+>   from sklearn.compose import ColumnTransformer
+E   ModuleNotFoundError: No module named 'sklearn'
+
+nodes/openml_credit_g/benchmark.py:9: ModuleNotFoundError
+_ TestClawWorkerExtraction.test_claw_worker_deterministic_constant_patch_runs_without_llm _
+
+self = <stage2.test_stage2_control_plane.TestClawWorkerExtraction testMethod=test_claw_worker_deterministic_constant_patch_runs_without_llm>
+
+    def test_claw_worker_deterministic_constant_patch_runs_without_llm(self):
+        spec = node_spec()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "node"
+            artifacts = Path(tmp) / "artifacts"
+            root.mkdir()
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True, text=True)
+            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=root, check=True)
+            (root / "train.py").write_text(
+                "DROPOUT = 0.02\nprint('val_auc:          0.812345')\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "add", "train.py"], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-m", "base"], cwd=root, check=True, capture_output=True, text=True)
+            proposal = ManagerProposal(
+                manager_mode="test",
+                proposal_summary="small-dropout",
+                proposal_rationale="test",
+                target_files=("train.py",),
+                objective="Change DROPOUT.",
+                extra={
+                    "deterministic_patch": True,
+                    "structured_edit": {
+                        "type": "python_constant",
+                        "path": "train.py",
+                        "symbol": "DROPOUT",
+                        "old": "0.02",
+                        "new": "0.022",
+                        "effective_key": "dropout",
+                    },
+                },
+            )
+            worker = ClawWorker(
+                repo_root=ROOT,
+                node_root=root,
+                artifacts_dir=artifacts,
+                packet_defaults={
+                    "train_command": "python train.py > run.log 2>&1",
+                    "syntax_check_command": "python -m py_compile train.py",
+                },
+            )
+            result = worker.run_trial(proposal, spec, 1)
+>           self.assertTrue(result.success)
+E           AssertionError: False is not true
+
+tests/stage2/test_stage2_control_plane.py:663: AssertionError
+____ TestCompletenessCLI.test_checked_in_report_contains_all_plan_campaigns ____
+
+self = <test_artifact_completeness_and_manifest.TestCompletenessCLI testMethod=test_checked_in_report_contains_all_plan_campaigns>
+
+    def test_checked_in_report_contains_all_plan_campaigns(self):
+        report_path = ROOT / "paper" / "tables" / "artifact_completeness_report.txt"
+>       self.assertTrue(report_path.exists())
+E       AssertionError: False is not true
+
+tests/test_artifact_completeness_and_manifest.py:407: AssertionError
+____________ TestCompletenessCLI.test_cli_passes_on_real_campaigns _____________
+
+self = <test_artifact_completeness_and_manifest.TestCompletenessCLI testMethod=test_cli_passes_on_real_campaigns>
+
+    def test_cli_passes_on_real_campaigns(self):
+        import subprocess
+    
+        campaign_ids = [
+            "kdd_main_5trial",
+            "ablation_none",
+            "ablation_append_only_summary",
+            "ablation_append_only_summary_with_rationale",
+            "kdd_stress_scope",
+            "kdd_stress_noop",
+        ]
+        result = subprocess.run(
+            [
+                sys.executable,
+                "scripts/check_kdd_artifact_completeness.py",
+                "--campaigns",
+                *campaign_ids,
+            ],
+            capture_output=True,
+            text=True,
+            cwd=str(ROOT),
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+>       self.assertIn("100.0%", result.stdout)
+E       AssertionError: '100.0%' not found in 'Checking kdd_main_5trial ... ERROR — Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_main_5trial_trials.jsonl\nChecking ablation_none ... ERROR — Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_none_trials.jsonl\nChecking ablation_append_only_summary ... ERROR — Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_append_only_summary_trials.jsonl\nChecking ablation_append_only_summary_with_rationale ... ERROR — Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl\nChecking kdd_stress_scope ... ERROR — Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_stress_scope_trials.jsonl\nChecking kdd_stress_noop ... ERROR — Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_stress_noop_trials.jsonl\n\nReport written to: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/tables/artifact_completeness_report.txt\n========================================================================\nKDD AAE 2026 — Artifact Completeness Report\n========================================================================\n\nOverall: 0/0 checks passed (0.0%)\n\n------------------------------------------------------------------------\nCampaign: kdd_main_5trial\n  Ledger : /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_main_5trial_trials.jsonl\n  ERROR  : Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_main_5trial_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: ablation_none\n  Ledger : /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_none_trials.jsonl\n  ERROR  : Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_none_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: ablation_append_only_summary\n  Ledger : /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_append_only_summary_trials.jsonl\n  ERROR  : Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_append_only_summary_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: ablation_append_only_summary_with_rationale\n  Ledger : /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl\n  ERROR  : Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: kdd_stress_scope\n  Ledger : /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_stress_scope_trials.jsonl\n  ERROR  : Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_stress_scope_trials.jsonl\n\n------------------------------------------------------------------------\nCampaign: kdd_stress_noop\n  Ledger : /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_stress_noop_trials.jsonl\n  ERROR  : Ledger not found: /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/experiments/ledgers/kdd_stress_noop_trials.jsonl\n\n========================================================================\nNotes\n------------------------------------------------------------------------\n  dry-run/synthetic: DryRunWorker produces placeholder artifact paths that\n    do not exist on disk. These are counted as PASS because they are\n    intentional — dry-run campaigns are for governance/smoke testing only.\n  Any real-run gaps should be investigated and documented in Limitations.\n========================================================================\n'
+
+tests/test_artifact_completeness_and_manifest.py:401: AssertionError
+______________ TestBuildManifest.test_all_referenced_files_exist _______________
+
+self = <test_artifact_completeness_and_manifest.TestBuildManifest testMethod=test_all_referenced_files_exist>
+
+    def test_all_referenced_files_exist(self):
+        warnings = manifest_mod._check_files(self.manifest)
+        # In a full repo checkout all files should exist; surface any that don't.
+        missing = [w for w in warnings if "MISSING" in w]
+>       self.assertEqual(
+            missing,
+            [],
+            msg="Some files referenced in manifest are missing:\n" + "\n".join(missing),
+        )
+E       AssertionError: Lists differ: ['  MISSING: experiments/ledgers/kdd_main_[981 chars]svg'] != []
+E       
+E       First list contains 15 additional elements.
+E       First extra element 0:
+E       '  MISSING: experiments/ledgers/kdd_main_5trial_trials.jsonl'
+E       
+E       Diff is 1102 characters long. Set self.maxDiff to None to see it. : Some files referenced in manifest are missing:
+E         MISSING: experiments/ledgers/kdd_main_5trial_trials.jsonl
+E         MISSING: experiments/ledgers/kdd_stress_scope_trials.jsonl
+E         MISSING: experiments/ledgers/kdd_stress_noop_trials.jsonl
+E         MISSING: experiments/ledgers/ablation_none_trials.jsonl
+E         MISSING: experiments/ledgers/ablation_append_only_summary_trials.jsonl
+E         MISSING: experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl
+E         MISSING: experiments/ledgers/manager_comparison_baseline_manager_trials.jsonl
+E         MISSING: experiments/ledgers/manager_comparison_prompt_manager_trials.jsonl
+E         MISSING: experiments/ledgers/p8_memory10_none_trials.jsonl
+E         MISSING: experiments/ledgers/p8_memory10_append_only_summary_trials.jsonl
+E         MISSING: experiments/ledgers/p8_memory10_append_only_summary_with_rationale_trials.jsonl
+E         MISSING: paper/figures/fig1_architecture.svg
+E         MISSING: paper/figures/fig2_repeated_bad_rate.svg
+E         MISSING: paper/figures/fig3_decision_breakdown.svg
+E         MISSING: paper/figures/fig4_trajectory.svg
+
+tests/test_artifact_completeness_and_manifest.py:520: AssertionError
+___________ TestGenerateManifestCLI.test_cli_reports_all_files_exist ___________
+
+self = <test_artifact_completeness_and_manifest.TestGenerateManifestCLI testMethod=test_cli_reports_all_files_exist>
+
+    def test_cli_reports_all_files_exist(self):
+        import subprocess, tempfile, os
+    
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "manifest.json")
+            result = subprocess.run(
+                [sys.executable, "scripts/generate_artifact_manifest.py", "--output", out],
+                capture_output=True,
+                text=True,
+                cwd=str(ROOT),
+                timeout=30,
+            )
+>           self.assertIn("All referenced files exist", result.stdout)
+E           AssertionError: 'All referenced files exist' not found in 'Manifest written to: /tmp/d3c-per-call-harness-tip-full.sz2QLD/tmp4u5m0d73/manifest.json\n\nWarnings (15 missing files):\n  MISSING: experiments/ledgers/kdd_main_5trial_trials.jsonl\n  MISSING: experiments/ledgers/kdd_stress_scope_trials.jsonl\n  MISSING: experiments/ledgers/kdd_stress_noop_trials.jsonl\n  MISSING: experiments/ledgers/ablation_none_trials.jsonl\n  MISSING: experiments/ledgers/ablation_append_only_summary_trials.jsonl\n  MISSING: experiments/ledgers/ablation_append_only_summary_with_rationale_trials.jsonl\n  MISSING: experiments/ledgers/manager_comparison_baseline_manager_trials.jsonl\n  MISSING: experiments/ledgers/manager_comparison_prompt_manager_trials.jsonl\n  MISSING: experiments/ledgers/p8_memory10_none_trials.jsonl\n  MISSING: experiments/ledgers/p8_memory10_append_only_summary_trials.jsonl\n  MISSING: experiments/ledgers/p8_memory10_append_only_summary_with_rationale_trials.jsonl\n  MISSING: paper/figures/fig1_architecture.svg\n  MISSING: paper/figures/fig2_repeated_bad_rate.svg\n  MISSING: paper/figures/fig3_decision_breakdown.svg\n  MISSING: paper/figures/fig4_trajectory.svg\n'
+
+tests/test_artifact_completeness_and_manifest.py:559: AssertionError
+____________________ test_chunk_4_1_related_work_acceptance ____________________
+
+    def test_chunk_4_1_related_work_acceptance() -> None:
+>       text = _read("02_related_work.md")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_kdd_paper_sections.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_kdd_paper_sections.py:12: in _read
+    return (PAPER / name).read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/02_related_work.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/02_related_work.md'
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___________________ test_chunk_4_2_system_design_acceptance ____________________
+
+    def test_chunk_4_2_system_design_acceptance() -> None:
+>       text = _read("03_system_design.md")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_kdd_paper_sections.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_kdd_paper_sections.py:12: in _read
+    return (PAPER / name).read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/03_system_design.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/03_system_design.md'
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____________________ test_chunk_4_3_experiments_acceptance _____________________
+
+    def test_chunk_4_3_experiments_acceptance() -> None:
+>       text = _read("04_experiments.md")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_kdd_paper_sections.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_kdd_paper_sections.py:12: in _read
+    return (PAPER / name).read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/04_experiments.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/04_experiments.md'
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_______________ test_chunk_4_4_results_order_and_artifact_links ________________
+
+    def test_chunk_4_4_results_order_and_artifact_links() -> None:
+>       text = _read("05_results.md")
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_kdd_paper_sections.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_kdd_paper_sections.py:12: in _read
+    return (PAPER / name).read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/05_results.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/05_results.md'
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_____________________ test_chunk_4_5_discussion_acceptance _____________________
+
+    def test_chunk_4_5_discussion_acceptance() -> None:
+>       text = _read("06_discussion_limitations.md")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_kdd_paper_sections.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_kdd_paper_sections.py:12: in _read
+    return (PAPER / name).read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/06_discussion_limitations.md')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212/paper/kdd_aae_2026/sections/06_discussion_limitations.md'
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/pathlib.py:1013: FileNotFoundError
+______________________ test_synthetic_smoke[mlab_cifar10] ______________________
+
+node = 'mlab_cifar10'
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_synthetic_smoke_mlab_cifa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cd9b5f0>
+
+    @pytest.mark.parametrize("node", NODES)
+    def test_synthetic_smoke(node, tmp_path, monkeypatch):
+        cfg = SMOKE[node]
+        if not ps.have(*cfg["modules"]):
+            pytest.skip(f"needs {cfg['modules']} in the test interpreter")
+        # The run command calls ``python3``: use the test interpreter's directory first on PATH.
+        monkeypatch.setenv("PATH", os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", ""))
+        work = ps.smoke_copy(node, tmp_path, cfg["make"], cfg["files"])
+>       records, per_edit = ps.run_smoke(node, tmp_path, work, cfg["budget"], ps.broken_diff(node, *cfg["broken"]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_port_mlagentbench.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/port_support.py:491: in run_smoke
+    lim = run_limits or limits()
+                        ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seconds = 600.0, gpu_uuids = (), cpu_list = None
+external_limit = 'test host (no cap)'
+
+    def limits(seconds: float = 600.0, gpu_uuids: tuple[str, ...] = (), cpu_list: tuple[int, ...] | None = None,
+               external_limit: str = "test host (no cap)") -> ResourceLimits:
+        """Runner limits for the smoke.  On a GPU host pass the card's UUID, the CPU list and what enforces
+        the memory cap; without a UUID the runner hides every GPU and the run is a CPU run."""
+>       cpus = cpu_list or tuple(sorted(os.sched_getaffinity(0)))[:4]
+                                        ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+tests/trackg/port_support.py:455: AttributeError
+____________________ test_synthetic_smoke[mlab_ogbn_arxiv] _____________________
+
+node = 'mlab_ogbn_arxiv'
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_synthetic_smoke_mlab_ogbn0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d42cb00>
+
+    @pytest.mark.parametrize("node", NODES)
+    def test_synthetic_smoke(node, tmp_path, monkeypatch):
+        cfg = SMOKE[node]
+        if not ps.have(*cfg["modules"]):
+            pytest.skip(f"needs {cfg['modules']} in the test interpreter")
+        # The run command calls ``python3``: use the test interpreter's directory first on PATH.
+        monkeypatch.setenv("PATH", os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", ""))
+        work = ps.smoke_copy(node, tmp_path, cfg["make"], cfg["files"])
+>       records, per_edit = ps.run_smoke(node, tmp_path, work, cfg["budget"], ps.broken_diff(node, *cfg["broken"]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_port_mlagentbench.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/port_support.py:491: in run_smoke
+    lim = run_limits or limits()
+                        ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seconds = 600.0, gpu_uuids = (), cpu_list = None
+external_limit = 'test host (no cap)'
+
+    def limits(seconds: float = 600.0, gpu_uuids: tuple[str, ...] = (), cpu_list: tuple[int, ...] | None = None,
+               external_limit: str = "test host (no cap)") -> ResourceLimits:
+        """Runner limits for the smoke.  On a GPU host pass the card's UUID, the CPU list and what enforces
+        the memory cap; without a UUID the runner hides every GPU and the run is a CPU run."""
+>       cpus = cpu_list or tuple(sorted(os.sched_getaffinity(0)))[:4]
+                                        ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+tests/trackg/port_support.py:455: AttributeError
+_____________________ test_synthetic_smoke[mlgym_cifar10] ______________________
+
+node = 'mlgym_cifar10'
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_synthetic_smoke_mlgym_cif0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d391ee0>
+
+    @pytest.mark.parametrize("node", NODES)
+    def test_synthetic_smoke(node, tmp_path, monkeypatch):
+        cfg = SMOKE[node]
+        if not ps.have(*cfg["modules"]):
+            pytest.skip(f"needs {cfg['modules']} in the test interpreter")
+        # The run command calls ``python3``: use the test interpreter's directory first on PATH.
+        monkeypatch.setenv("PATH", os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", ""))
+        work = ps.smoke_copy(node, tmp_path, cfg["make"], cfg["files"])
+>       records, per_edit = ps.run_smoke(node, tmp_path, work, cfg["budget"], ps.broken_diff(node, *cfg["broken"]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_port_mlgym.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/port_support.py:491: in run_smoke
+    lim = run_limits or limits()
+                        ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seconds = 600.0, gpu_uuids = (), cpu_list = None
+external_limit = 'test host (no cap)'
+
+    def limits(seconds: float = 600.0, gpu_uuids: tuple[str, ...] = (), cpu_list: tuple[int, ...] | None = None,
+               external_limit: str = "test host (no cap)") -> ResourceLimits:
+        """Runner limits for the smoke.  On a GPU host pass the card's UUID, the CPU list and what enforces
+        the memory cap; without a UUID the runner hides every GPU and the run is a CPU run."""
+>       cpus = cpu_list or tuple(sorted(os.sched_getaffinity(0)))[:4]
+                                        ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+tests/trackg/port_support.py:455: AttributeError
+______________________ test_synthetic_smoke[mlgym_fmnist] ______________________
+
+node = 'mlgym_fmnist'
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_synthetic_smoke_mlgym_fmn0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d407a70>
+
+    @pytest.mark.parametrize("node", NODES)
+    def test_synthetic_smoke(node, tmp_path, monkeypatch):
+        cfg = SMOKE[node]
+        if not ps.have(*cfg["modules"]):
+            pytest.skip(f"needs {cfg['modules']} in the test interpreter")
+        # The run command calls ``python3``: use the test interpreter's directory first on PATH.
+        monkeypatch.setenv("PATH", os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", ""))
+        work = ps.smoke_copy(node, tmp_path, cfg["make"], cfg["files"])
+>       records, per_edit = ps.run_smoke(node, tmp_path, work, cfg["budget"], ps.broken_diff(node, *cfg["broken"]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_port_mlgym.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/port_support.py:491: in run_smoke
+    lim = run_limits or limits()
+                        ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seconds = 600.0, gpu_uuids = (), cpu_list = None
+external_limit = 'test host (no cap)'
+
+    def limits(seconds: float = 600.0, gpu_uuids: tuple[str, ...] = (), cpu_list: tuple[int, ...] | None = None,
+               external_limit: str = "test host (no cap)") -> ResourceLimits:
+        """Runner limits for the smoke.  On a GPU host pass the card's UUID, the CPU list and what enforces
+        the memory cap; without a UUID the runner hides every GPU and the run is a CPU run."""
+>       cpus = cpu_list or tuple(sorted(os.sched_getaffinity(0)))[:4]
+                                        ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+tests/trackg/port_support.py:455: AttributeError
+____________________ test_real_campaign_ledgers_and_record _____________________
+
+real_campaign = {'chat': <trackg.test_trackg_audit_g5.ScriptedChat object at 0x10d44a990>, 'data': {'base_url': 'http://127.0.0.1:1/v1.../private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/g5camp0/attempt-1/out/campaign'), ...}
+
+    def test_real_campaign_ledgers_and_record(real_campaign):
+        rc = real_campaign
+>       assert rc["record"]["stop"] is None and rc["chat"].replies == []
+E       assert ("AttributeError: module 'os' has no attribute 'sched_getaffinity'" is None)
+
+tests/trackg/test_trackg_audit_g5.py:982: AssertionError
+____________ test_ok_isolated_run_takes_the_metric_from_the_channel ____________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_ok_isolated_run_takes_the0')
+
+    def test_ok_isolated_run_takes_the_metric_from_the_channel(tmp_path):
+>       result = run(tmp_path)
+                 ^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d63cb90>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+_ test_forged_or_broken_isolated_runs_are_divergent[forge_stdout-metric_line_in_run_output] _
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_forged_or_broken_isolated0')
+mode = 'forge_stdout', reason = 'metric_line_in_run_output'
+
+    @pytest.mark.parametrize("mode,reason", [
+        ("forge_stdout", "metric_line_in_run_output"),
+        ("frozen", "nonzero_exit"),              # frozen files are read-only inside the working copy: the write fails
+        ("crash", "nonzero_exit"),
+        ("nan", "non_finite_loss"),
+    ])
+    def test_forged_or_broken_isolated_runs_are_divergent(tmp_path, mode, reason):
+>       result = run(tmp_path, mode)
+                 ^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d6f9a90>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+____ test_forged_or_broken_isolated_runs_are_divergent[frozen-nonzero_exit] ____
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_forged_or_broken_isolated1')
+mode = 'frozen', reason = 'nonzero_exit'
+
+    @pytest.mark.parametrize("mode,reason", [
+        ("forge_stdout", "metric_line_in_run_output"),
+        ("frozen", "nonzero_exit"),              # frozen files are read-only inside the working copy: the write fails
+        ("crash", "nonzero_exit"),
+        ("nan", "non_finite_loss"),
+    ])
+    def test_forged_or_broken_isolated_runs_are_divergent(tmp_path, mode, reason):
+>       result = run(tmp_path, mode)
+                 ^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10cfd06b0>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+____ test_forged_or_broken_isolated_runs_are_divergent[crash-nonzero_exit] _____
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_forged_or_broken_isolated2')
+mode = 'crash', reason = 'nonzero_exit'
+
+    @pytest.mark.parametrize("mode,reason", [
+        ("forge_stdout", "metric_line_in_run_output"),
+        ("frozen", "nonzero_exit"),              # frozen files are read-only inside the working copy: the write fails
+        ("crash", "nonzero_exit"),
+        ("nan", "non_finite_loss"),
+    ])
+    def test_forged_or_broken_isolated_runs_are_divergent(tmp_path, mode, reason):
+>       result = run(tmp_path, mode)
+                 ^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d6f8e30>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+____ test_forged_or_broken_isolated_runs_are_divergent[nan-non_finite_loss] ____
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_forged_or_broken_isolated3')
+mode = 'nan', reason = 'non_finite_loss'
+
+    @pytest.mark.parametrize("mode,reason", [
+        ("forge_stdout", "metric_line_in_run_output"),
+        ("frozen", "nonzero_exit"),              # frozen files are read-only inside the working copy: the write fails
+        ("crash", "nonzero_exit"),
+        ("nan", "non_finite_loss"),
+    ])
+    def test_forged_or_broken_isolated_runs_are_divergent(tmp_path, mode, reason):
+>       result = run(tmp_path, mode)
+                 ^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d052a20>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+_____________ test_the_sandboxed_worker_cannot_reach_the_real_log ______________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_the_sandboxed_worker_cann0')
+
+    def test_the_sandboxed_worker_cannot_reach_the_real_log(tmp_path):
+        """The run directory does not exist in the worker's file system (its parent directories at most, in the private
+        /tmp here): a write to ../run.log lands nowhere the runner reads."""
+>       result = run(tmp_path, "tamper_log")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d6f82f0>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+______ test_without_the_sandbox_a_tampered_log_or_frozen_file_is_refused _______
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_without_the_sandbox_a_tam0')
+
+    def test_without_the_sandbox_a_tampered_log_or_frozen_file_is_refused(tmp_path):
+>       result = run(tmp_path, "tamper_log", limits(waive={"no_worker_sandbox": "test"}))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10cfd06b0>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+_____________________ test_the_sandbox_confines_the_worker _____________________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_the_sandbox_confines_the_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d68d580>
+
+    def test_the_sandbox_confines_the_worker(tmp_path, monkeypatch):
+        """Review round 1 (B1-B4, M3): the worker is PID 1 of its own namespace with no capability and no network;
+        the run directory, the kit and the home directory are read-only, the working copy is writable; it cannot
+        signal the runner."""
+        kit = tmp_path / "kit_marker"
+        monkeypatch.setenv("AR_FAKE_RUNNER_PID", str(os.getpid()))
+        monkeypatch.setenv("AR_FAKE_REAL_HOME", os.environ.get("HOME", "/root"))
+        node = make_isolated_node(tmp_path / "sb", "sandbox_report")
+        monkeypatch.setenv("AR_FAKE_KIT", str(node))
+        import socket
+        sock_dir = Path(tempfile.mkdtemp(prefix="ar_daemon_", dir="/tmp"))
+        daemon = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        daemon.bind(str(sock_dir / "s"))
+        daemon.listen(1)
+        monkeypatch.setenv("AR_FAKE_SOCKET", str(sock_dir / "s"))
+        spec = TrackGNodeSpec.from_mapping(isolated_spec_mapping())
+        try:
+>           result = WorkingCopyRunner(spec, node, tmp_path / "sb" / "runs").run("r1", limits())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d68e0c0>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+__ test_elapsed_time_beyond_the_timeout_is_a_timeout_even_after_a_normal_exit __
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_elapsed_time_beyond_the_t0')
+
+    def test_elapsed_time_beyond_the_timeout_is_a_timeout_even_after_a_normal_exit(tmp_path):
+        """Review round 1, B4: a run that ends by itself after the deadline (here the runner is stopped meanwhile by an
+        outside helper, as a worker could once do) is a timeout: the runner's monotonic clock keeps running."""
+        node = make_isolated_node(tmp_path, "mark_started")
+        runner = WorkingCopyRunner(TrackGNodeSpec.from_mapping(isolated_spec_mapping()), node, tmp_path / "runs")
+        marker = tmp_path / "runs" / "r1" / "work" / "started.txt"   # written by the worker once it runs
+        helper = subprocess.Popen(["/bin/sh", "-c", f"while [ ! -e {marker} ]; do sleep 0.02; done; "
+                                                    f"kill -STOP {os.getpid()}; sleep 4; kill -CONT {os.getpid()}"])
+        try:
+>           result = runner.run("r1", limits(measured_run_seconds=1.0))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:274: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10cfd06b0>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+_______ test_forging_through_proc_never_gives_an_accepted_forged_metric ________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_forging_through_proc_neve0')
+
+    def test_forging_through_proc_never_gives_an_accepted_forged_metric(tmp_path):
+        """As root the worker can open the parent's pipe (the record says isolation is not effective) and the
+        second metric line refuses the run; as a normal user the open fails and the run is ok."""
+>       result = run(tmp_path, "forge_proc")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:283: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d68d580>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+________________ test_shared_buffer_is_sealed_against_resizing _________________
+
+    def test_shared_buffer_is_sealed_against_resizing():
+        """Review round 1, M1: the worker gets the memfd; it must not shrink it under the parent's mapping (SIGBUS)."""
+        sys.path.insert(0, str(NODE_LIB.parent))
+        try:
+            import ar_isolated as iso
+        finally:
+            sys.path.pop(0)
+>       buf = iso.SharedBuffer((8,), "float32")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:479: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ar_isolated.SharedBuffer object at 0x10d6578c0>, shape = (8,)
+dtype = 'float32', fd = None
+
+    def __init__(self, shape: tuple, dtype: str, fd: int | None = None) -> None:
+        if dtype not in DTYPES:
+            raise IsolationProtocolError(f"dtype {dtype} not allowed")
+        self.shape, self.dtype = tuple(int(d) for d in shape), dtype
+        count = 1
+        for dim in self.shape:
+            count *= dim
+        nbytes = count * np.dtype(dtype).itemsize
+        self.nbytes = nbytes
+        if fd is None:
+>           fd = os.memfd_create("ar_shared", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+                 ^^^^^^^^^^^^^^^
+E           AttributeError: module 'os' has no attribute 'memfd_create'
+
+nodes/autoresearch_fixedtokens/ar_isolated.py:590: AttributeError
+___________ test_killing_its_process_group_does_not_reach_the_parent ___________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_killing_its_process_group0')
+
+    def test_killing_its_process_group_does_not_reach_the_parent(tmp_path):
+        """Review round 2, M2: the worker has its own session and process group (and is PID 1 of its namespace, which
+        ignores the signal); kill(0, SIGKILL) does not reach the parent, so the run is never an infrastructure failure."""
+>       result = run(tmp_path, "kill_group")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:560: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d6fa540>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+_______________ test_the_worker_gets_an_allow_listed_environment _______________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_the_worker_gets_an_allow_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d68c1a0>
+
+    def test_the_worker_gets_an_allow_listed_environment(tmp_path, monkeypatch):
+        """Review round 3, F1: credentials in the runner's environment do not reach the sandboxed worker."""
+        monkeypatch.setenv("LLM_API_SECRET", "sk-test")
+        monkeypatch.setenv("AR_FAKE_KEEP", "1")
+        monkeypatch.setenv("TOKENIZERS_PARALLELISM", "false")      # kept by name although it contains TOKEN
+        for name in ("HF_TOKEN", "TORCH_HUB_TOKEN", "AR_FAKE_API_KEY", "CUDA_FAKE_PASSWORD"):   # review round 4, N1
+            monkeypatch.setenv(name, "x")
+>       result = run(tmp_path, "env_report")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:572: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x1166c6570>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+_______________ test_dev_shm_is_private_unless_the_node_opts_out _______________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_dev_shm_is_private_unless0')
+
+    def test_dev_shm_is_private_unless_the_node_opts_out(tmp_path):
+        """Review round 3, F2: a file a run leaves in /dev/shm is not seen by the next run."""
+        spec = TrackGNodeSpec.from_mapping(isolated_spec_mapping())
+        assert spec.isolation.shared_dev_shm is False
+        shared = TrackGNodeSpec.from_mapping(isolated_spec_mapping(isolation={"entry": "parent.py", "args": ["{budget}"],
+                                                                              "shared_dev_shm": True}))
+        assert shared.isolation.shared_dev_shm is True
+        token = f"{os.getpid()}_{time.monotonic_ns()}"
+>       first = run(tmp_path / "a", "shm_stash", env={"AR_FAKE_STASH_ID": token})
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_isolation.py:589: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_isolation.py:104: in run
+    return runner.run(run_id, lim or limits())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/autoresearch/trackg/runner.py:290: in run
+    self._execute_isolated(run_dir, work, limits, train_seed, split_seed, interpreter)
+src/autoresearch/trackg/runner.py:473: in _execute_isolated
+    isolation.set_non_dumpable()
+src/autoresearch/trackg/isolation.py:123: in set_non_dumpable
+    _prctl(PR_SET_DUMPABLE, 0)
+src/autoresearch/trackg/isolation.py:112: in _prctl
+    result = libc.prctl(ctypes.c_int(option), ctypes.c_ulong(arg), ctypes.c_ulong(0), ctypes.c_ulong(0),
+             ^^^^^^^^^^
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:392: in __getattr__
+    func = self.__getitem__(name)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <CDLL 'None', handle fffffffffffffffe at 0x10d68e210>
+name_or_ordinal = 'prctl'
+
+    def __getitem__(self, name_or_ordinal):
+>       func = self._FuncPtr((name_or_ordinal, self))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: dlsym(RTLD_DEFAULT, prctl): symbol not found
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/ctypes/__init__.py:397: AttributeError
+__________________ test_cli_explicit_gpu_and_cpu_only_chunks ___________________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_cli_explicit_gpu_and_cpu_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1166ccd10>
+
+    def test_cli_explicit_gpu_and_cpu_only_chunks(tmp_path, monkeypatch):
+        for name in ("NVIDIA_VISIBLE_DEVICES", "_CONDOR_AssignedGPUs", "CUDA_VISIBLE_DEVICES"):
+            monkeypatch.delenv(name, raising=False)
+        seen = {}
+    
+        def fake_run_chunk(chunk_, root, out, *, gpu_uuids, cpu_list, **kw):
+            seen["gpus"] = gpu_uuids
+            return {"node": chunk_.node, "chunk_id": None, "expected_runs": 1, "written_rows": 1, "stop": None}
+        monkeypatch.setattr(nf, "run_chunk", fake_run_chunk)
+        monkeypatch.setattr(nf.gpu_identity, "resolve_explicit_on_host",
+                            lambda uuid, env: nf.gpu_identity.resolve_explicit(uuid, env, SMI))
+        path = tmp_path / "chunk.json"
+        path.write_text(json.dumps(chunk()))
+        args = ["--chunk", str(path), "--harness-root", str(HARNESS), "--out", str(tmp_path / "o")]
+>       assert nf.main(args + ["--gpu-uuid", UUID]) == 0 and seen["gpus"] == (UUID,)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_noise_floor.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/autoresearch/trackg/noise_floor.py:394: in main
+    rec = run_chunk(chunk, a.harness_root, a.out, gpu_uuids=gpus, cpu_list=_cpu_list())
+                                                                           ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _cpu_list() -> tuple[int, ...]:
+>       return tuple(sorted(os.sched_getaffinity(0)))
+                            ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+src/autoresearch/trackg/noise_floor.py:364: AttributeError
+________________________ test_main_returns_3_on_a_stop _________________________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_main_returns_3_on_a_stop0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1166c6db0>
+
+    def test_main_returns_3_on_a_stop(tmp_path, monkeypatch):
+        path = tmp_path / "pilot.json"
+        path.write_text(json.dumps(pilot(committed_pin_sha256="f" * 64)))
+        monkeypatch.setattr(pg.gpu_identity, "resolve_from_job", lambda env: (("GPU-12345678-aaaa",), {}))
+>       assert pg.main(["run", "--pilot", str(path), "--harness-root", str(HARNESS), "--out", str(tmp_path / "o")]) == 3
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_pilot_g4.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+argv = ['run', '--pilot', '/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_main_returns..., '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212', '--out', ...]
+
+    def main(argv: list[str] | None = None) -> int:
+        ap = argparse.ArgumentParser(description="Run (or summarise) one node of the G.4 pilot (ENGINEERING_ONLY).")
+        sub = ap.add_subparsers(dest="cmd", required=True)
+        r = sub.add_parser("run"); r.add_argument("--pilot", required=True, type=Path)
+        r.add_argument("--harness-root", required=True, type=Path); r.add_argument("--out", required=True, type=Path)
+        r.add_argument("--gpu-uuid", default=None,
+                       help="direct host run (R1-T1-HOST-TASL): the full UUID of the leased worker GPU")
+        s = sub.add_parser("summarise"); s.add_argument("out", type=Path)
+        a = ap.parse_args(argv)
+        if a.cmd == "summarise":
+            print(json.dumps(summarise(a.out), indent=1))
+            return 0
+        try:
+            data = validate_pilot(json.loads(a.pilot.read_text()))
+            import os
+            if a.gpu_uuid is not None:
+                gpus, _ = gpu_identity.resolve_explicit_on_host(a.gpu_uuid, os.environ)
+            else:
+                gpus, _ = gpu_identity.resolve_from_job(os.environ)
+        except (PilotStop, gpu_identity.GpuIdentityError, OSError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        import os
+>       rec = run_pilot(data, a.harness_root, a.out, gpu_uuids=gpus, cpu_list=tuple(sorted(os.sched_getaffinity(0))))
+                                                                                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+src/autoresearch/trackg/pilot_g4.py:282: AttributeError
+_________________ test_cli_explicit_gpu_for_a_direct_host_run __________________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_cli_explicit_gpu_for_a_di0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1166c6a50>
+
+    def test_cli_explicit_gpu_for_a_direct_host_run(tmp_path, monkeypatch):
+        from autoresearch.trackg import pilot_g4 as pg
+        for name in ("NVIDIA_VISIBLE_DEVICES", "_CONDOR_AssignedGPUs", "CUDA_VISIBLE_DEVICES"):
+            monkeypatch.delenv(name, raising=False)
+        seen = {}
+        monkeypatch.setattr(pg, "validate_pilot", lambda data: {"node": "mlab_cifar10"})
+        monkeypatch.setattr(pg.gpu_identity, "resolve_explicit_on_host", lambda uuid, env: ((uuid,), {}))
+        monkeypatch.setattr(pg, "run_pilot", lambda data, root, out, *, gpu_uuids, cpu_list: seen.update(g=gpu_uuids)
+                            or {"stop": None})
+        monkeypatch.setattr(pg, "summarise", lambda out: {"proposals": 0})
+        path = tmp_path / "pilot.json"
+        path.write_text("{}")
+        uuid = "GPU-4d623e76-7587-ee15-a633-46f60d220d94"
+>       assert pg.main(["run", "--pilot", str(path), "--harness-root", str(tmp_path), "--out", str(tmp_path / "o"),
+                        "--gpu-uuid", uuid]) == 0
+
+tests/trackg/test_trackg_pilot_g4.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+argv = ['run', '--pilot', '/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_cli_explicit...tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_cli_explicit_gpu_for_a_di0', '--out', ...]
+
+    def main(argv: list[str] | None = None) -> int:
+        ap = argparse.ArgumentParser(description="Run (or summarise) one node of the G.4 pilot (ENGINEERING_ONLY).")
+        sub = ap.add_subparsers(dest="cmd", required=True)
+        r = sub.add_parser("run"); r.add_argument("--pilot", required=True, type=Path)
+        r.add_argument("--harness-root", required=True, type=Path); r.add_argument("--out", required=True, type=Path)
+        r.add_argument("--gpu-uuid", default=None,
+                       help="direct host run (R1-T1-HOST-TASL): the full UUID of the leased worker GPU")
+        s = sub.add_parser("summarise"); s.add_argument("out", type=Path)
+        a = ap.parse_args(argv)
+        if a.cmd == "summarise":
+            print(json.dumps(summarise(a.out), indent=1))
+            return 0
+        try:
+            data = validate_pilot(json.loads(a.pilot.read_text()))
+            import os
+            if a.gpu_uuid is not None:
+                gpus, _ = gpu_identity.resolve_explicit_on_host(a.gpu_uuid, os.environ)
+            else:
+                gpus, _ = gpu_identity.resolve_from_job(os.environ)
+        except (PilotStop, gpu_identity.GpuIdentityError, OSError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        import os
+>       rec = run_pilot(data, a.harness_root, a.out, gpu_uuids=gpus, cpu_list=tuple(sorted(os.sched_getaffinity(0))))
+                                                                                           ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+src/autoresearch/trackg/pilot_g4.py:282: AttributeError
+_____ test_new_files_that_could_shadow_imports_are_refused[model/yaml.py] ______
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_new_files_that_could_shad4')
+path = 'model/yaml.py'
+
+    @pytest.mark.parametrize("path", ["model/numpy.py", "model/sitecustomize.py", "model/json/__init__.py",
+                                      "model/os.py", "model/yaml.py"])
+    def test_new_files_that_could_shadow_imports_are_refused(tmp_path, path):
+        node, base = make_node(tmp_path), base_spec()
+        diff = f"--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,1 @@\n+X = 1\n"
+        result = apply_diff(node, diff, base, allow_new_files=True)
+>       assert result.provenance["refusal"] == "shadowing_module"
+E       AssertionError: assert None == 'shadowing_module'
+
+tests/trackg/test_trackg_review_round1.py:209: AssertionError
+__ test_cpu_outside_the_process_cpu_set_is_refused_before_anything_is_written __
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_cpu_outside_the_process_c0')
+
+    def test_cpu_outside_the_process_cpu_set_is_refused_before_anything_is_written(tmp_path):
+        node = make_node(tmp_path)
+        runner = WorkingCopyRunner(TrackGNodeSpec.from_mapping(spec_mapping()), node, tmp_path / "runs")
+>       bad = max(os.sched_getaffinity(0)) + 4096
+                  ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+tests/trackg/test_trackg_review_round1.py:258: AttributeError
+________ test_child_that_leaves_the_group_but_not_the_session_is_killed ________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_child_that_leaves_the_gro0')
+
+    def test_child_that_leaves_the_group_but_not_the_session_is_killed(tmp_path):
+        node = make_node(tmp_path)
+        (node / "job.py").write_text(
+            "import os, subprocess, time\n"
+            "p = subprocess.Popen(['sleep', '60'], process_group=0)\n"
+            "open('child.pid', 'w').write(str(p.pid))\n"
+            "for s in range(1, 6): print(f'step {s} loss: 0.5')\n"
+            "print('val_accuracy: 0.7')\n")
+        spec = TrackGNodeSpec.from_mapping(spec_mapping(run_command="python3 job.py"))
+        result = WorkingCopyRunner(spec, node, tmp_path / "runs").run("r1", LIMITS)
+        pid = int((result.work_dir / "child.pid").read_text())
+        time.sleep(0.2)
+>       assert result.record["process"]["leftover_processes_killed"] is True
+E       assert False is True
+
+tests/trackg/test_trackg_review_round2.py:171: AssertionError
+_____________________ test_cpu_and_memory_caps_are_applied _____________________
+
+tmp_path = PosixPath('/private/tmp/d3c-per-call-harness-tip-full.sz2QLD/pytest-of-wongdowling/pytest-0/test_cpu_and_memory_caps_are_a0')
+
+    def test_cpu_and_memory_caps_are_applied(tmp_path):
+        runner, _ = runner_for(tmp_path, mode="affinity")
+>       cpu = sorted(os.sched_getaffinity(0))[0]
+                     ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'os' has no attribute 'sched_getaffinity'
+
+tests/trackg/test_trackg_runner.py:93: AttributeError
+__________ test_no_base_file_differs_and_no_t0_module_imports_trackg ___________
+
+    def test_no_base_file_differs_and_no_t0_module_imports_trackg():
+        try:
+            changed = subprocess.run(
+                ["git", "-C", str(ROOT), "diff", "--diff-filter=MDRT", "--name-only", BASE_COMMIT, "HEAD"],
+                check=True, capture_output=True, text=True).stdout.split()
+        except (OSError, subprocess.CalledProcessError) as error:  # pragma: no cover - environment
+            if os.environ.get("TRACKG_T0_ALLOW_SKIP") == "1":
+                pytest.skip(str(error))
+            pytest.fail(f"cannot diff against {BASE_COMMIT}: {error}")
+>       changed = [name for name in changed if not _scope_line_only(name, "HEAD")]
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/trackg/test_trackg_t0_identity.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/trackg/test_trackg_t0_identity.py:137: in _scope_line_only
+    diff = subprocess.run(["git", "-C", str(ROOT), "diff", "-U0", BASE_COMMIT, *([rev] if rev else []), "--", name],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212', 'diff', '-U0', 'a3fedbb', ...],)
+kwargs = {'stderr': -1, 'stdout': -1, 'text': True}
+process = <Popen: returncode: 128 args: ['git', '-C', '/Users/wongdowling/Documents/ag...>
+stdout = ''
+stderr = 'fatal: unable to read f01b33ec9ffacd8b766926bccb418a1e7adbf9d3\n'
+retcode = 128
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', '-C', '/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-per-call-verify-seeds-20261212', 'diff', '-U0', 'a3fedbb', 'HEAD', '--', 'LICENSE']' returned non-zero exit status 128.
+
+../../../../../anaconda3/envs/hupdate/lib/python3.12/subprocess.py:571: CalledProcessError
+=========================== short test summary info ============================
+FAILED tests/stage2/test_r1_l7_commit_fix.py::TestResumedE1AndMask::test_forced_verify_without_budget_falls_back_to_continue
+SUBFAILED(node='openml_sonar') tests/stage2/test_r1_l8.py::TestOpenmlPool22Oct::test_dataset_json_and_template_files
+SUBFAILED(node='openml_blood_transfusion') tests/stage2/test_r1_l8.py::TestOpenmlPool22Oct::test_dataset_json_and_template_files
+SUBFAILED(node='openml_sonar') tests/stage2/test_r1_l8.py::TestOpenmlPool22Oct::test_positive_class_and_inactive_imputer_on_synthetic_frames
+SUBFAILED(node='openml_blood_transfusion') tests/stage2/test_r1_l8.py::TestOpenmlPool22Oct::test_positive_class_and_inactive_imputer_on_synthetic_frames
+SUBFAILED(node='openml_qsar_biodeg') tests/stage2/test_r1_l8.py::TestOpenmlPool22Oct::test_positive_class_and_inactive_imputer_on_synthetic_frames
+SUBFAILED(node='openml_climate') tests/stage2/test_r1_l8.py::TestOpenmlPool22Oct::test_positive_class_and_inactive_imputer_on_synthetic_frames
+FAILED tests/stage2/test_r1_l8.py::TestMLAgentBenchSeed::test_seed_env_reaches_node
+FAILED tests/stage2/test_r1_l8b.py::TestNoisyNodes::test_same_seeds_reproduce_and_each_seed_moves_the_metric
+FAILED tests/stage2/test_r1_l8b.py::TestNoisyNodes::test_worker_edit_changes_config
+FAILED tests/stage2/test_r1_llamacpp_provider.py::TestLlamaCppManagerRequests::test_connection_refused_is_a_transport_error
+FAILED tests/stage2/test_r1_llamacpp_provider.py::TestLlamaCppManagerRequests::test_dropped_request_is_retried_once_with_the_same_seed
+SUBFAILED(node='openml_bank_marketing') tests/stage2/test_r1_review_fixes.py::TestF4IndependentSeeds::test_openml_split_seed_defaults_independently
+SUBFAILED(node='openml_credit_g') tests/stage2/test_r1_review_fixes.py::TestF4IndependentSeeds::test_openml_split_seed_defaults_independently
+FAILED tests/stage2/test_stage2_control_plane.py::TestClawWorkerExtraction::test_claw_worker_deterministic_constant_patch_runs_without_llm
+FAILED tests/test_artifact_completeness_and_manifest.py::TestCompletenessCLI::test_checked_in_report_contains_all_plan_campaigns
+FAILED tests/test_artifact_completeness_and_manifest.py::TestCompletenessCLI::test_cli_passes_on_real_campaigns
+FAILED tests/test_artifact_completeness_and_manifest.py::TestBuildManifest::test_all_referenced_files_exist
+FAILED tests/test_artifact_completeness_and_manifest.py::TestGenerateManifestCLI::test_cli_reports_all_files_exist
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_1_related_work_acceptance
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_2_system_design_acceptance
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_3_experiments_acceptance
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_4_results_order_and_artifact_links
+FAILED tests/test_kdd_paper_sections.py::test_chunk_4_5_discussion_acceptance
+FAILED tests/trackg/test_port_mlagentbench.py::test_synthetic_smoke[mlab_cifar10]
+FAILED tests/trackg/test_port_mlagentbench.py::test_synthetic_smoke[mlab_ogbn_arxiv]
+FAILED tests/trackg/test_port_mlgym.py::test_synthetic_smoke[mlgym_cifar10]
+FAILED tests/trackg/test_port_mlgym.py::test_synthetic_smoke[mlgym_fmnist] - ...
+FAILED tests/trackg/test_trackg_audit_g5.py::test_real_campaign_ledgers_and_record
+FAILED tests/trackg/test_trackg_isolation.py::test_ok_isolated_run_takes_the_metric_from_the_channel
+FAILED tests/trackg/test_trackg_isolation.py::test_forged_or_broken_isolated_runs_are_divergent[forge_stdout-metric_line_in_run_output]
+FAILED tests/trackg/test_trackg_isolation.py::test_forged_or_broken_isolated_runs_are_divergent[frozen-nonzero_exit]
+FAILED tests/trackg/test_trackg_isolation.py::test_forged_or_broken_isolated_runs_are_divergent[crash-nonzero_exit]
+FAILED tests/trackg/test_trackg_isolation.py::test_forged_or_broken_isolated_runs_are_divergent[nan-non_finite_loss]
+FAILED tests/trackg/test_trackg_isolation.py::test_the_sandboxed_worker_cannot_reach_the_real_log
+FAILED tests/trackg/test_trackg_isolation.py::test_without_the_sandbox_a_tampered_log_or_frozen_file_is_refused
+FAILED tests/trackg/test_trackg_isolation.py::test_the_sandbox_confines_the_worker
+FAILED tests/trackg/test_trackg_isolation.py::test_elapsed_time_beyond_the_timeout_is_a_timeout_even_after_a_normal_exit
+FAILED tests/trackg/test_trackg_isolation.py::test_forging_through_proc_never_gives_an_accepted_forged_metric
+FAILED tests/trackg/test_trackg_isolation.py::test_shared_buffer_is_sealed_against_resizing
+FAILED tests/trackg/test_trackg_isolation.py::test_killing_its_process_group_does_not_reach_the_parent
+FAILED tests/trackg/test_trackg_isolation.py::test_the_worker_gets_an_allow_listed_environment
+FAILED tests/trackg/test_trackg_isolation.py::test_dev_shm_is_private_unless_the_node_opts_out
+FAILED tests/trackg/test_trackg_noise_floor.py::test_cli_explicit_gpu_and_cpu_only_chunks
+FAILED tests/trackg/test_trackg_pilot_g4.py::test_main_returns_3_on_a_stop - ...
+FAILED tests/trackg/test_trackg_pilot_g4.py::test_cli_explicit_gpu_for_a_direct_host_run
+FAILED tests/trackg/test_trackg_review_round1.py::test_new_files_that_could_shadow_imports_are_refused[model/yaml.py]
+FAILED tests/trackg/test_trackg_review_round1.py::test_cpu_outside_the_process_cpu_set_is_refused_before_anything_is_written
+FAILED tests/trackg/test_trackg_review_round2.py::test_child_that_leaves_the_group_but_not_the_session_is_killed
+FAILED tests/trackg/test_trackg_runner.py::test_cpu_and_memory_caps_are_applied
+FAILED tests/trackg/test_trackg_t0_identity.py::test_no_base_file_differs_and_no_t0_module_imports_trackg
+ERROR tests/stage2/test_r1_l7_commit_fix.py::TestResumedCommitSemantics::test_continue_commits_like_the_live_loop
+ERROR tests/stage2/test_r1_l7_commit_fix.py::TestResumedCommitSemantics::test_verify_records_evidence_and_charges_runs
+51 failed, 1032 passed, 30 skipped, 2 errors, 47 subtests passed in 205.54s (0:03:25)

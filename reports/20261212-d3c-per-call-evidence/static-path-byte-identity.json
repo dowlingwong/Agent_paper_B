@@ -1,0 +1,11 @@
+{
+  "schema": "d3c_static_path_byte_identity/v1",
+  "base_head": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
+  "tip_head": "100dd560a3819853aebe2d366eca581e0bd3014a",
+  "runtime_compare_head": "dca9a3966db110e9ffb7693dd8e21c8f6b6de9f9",
+  "provenance_note": "The byte comparison ran on the dca9a39 runtime tree; 100dd56 changes only the module docstring and adds a test, so the reviewed runtime bytes carry forward.",
+  "comparison": "same absolute output path, sequential base then tip campaigns",
+  "clock_normalization": "WorkingCopyRunner.run sets elapsed_seconds_info_only=1.0 in both lanes",
+  "ledger_byte_identical": true,
+  "ledger_sha256": "8574fc2a28a6b128ec37bfd54e62e5b8e22ad45bc1f4470d1f18fdaef5fa3a6e"
+}

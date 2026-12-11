@@ -1,0 +1,9 @@
+Harness suite watchdog note
+===========================
+
+Base lane: job bash-d143c573ed134709, pytest PID 82148.
+The pre-existing test_elapsed_time_beyond_the_t0 spawned helper PID 86429:
+  while [ ! -e .../test_elapsed_time_beyond_the_t0/runs/r1/work/started.txt ]; do sleep 0.02; done; kill -STOP 82148; sleep 4; kill -CONT 82148
+The helper waited for a file that the stopped pytest parent had to create. After no log progress from 23:16 to 00:02 CET, Local terminated only helper PID 86429 with SIGTERM. Pytest then recorded the failure and completed. No candidate process or unrelated user process was signalled.
+
+Tip lane: the same helper is terminated after 120 seconds if it appears, so the matched lane records the same pre-existing failure without the long deadlock.

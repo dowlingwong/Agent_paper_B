@@ -1,0 +1,5 @@
+Paper B first tip full-suite run (bash-bb1eb58356c64d09) was discarded as non-matched.
+
+The harness full suite had generated an untracked paper/tables/artifact_completeness_report.txt in the harness checkout. B1 batch-verification tests require a clean pinned harness and therefore refused, producing 57 new failures. One T1 test also hit its known timestamp-substring flake (the string 7006 appeared inside an elapsed-time value).
+
+The generated reports were moved to harness-base-artifact_completeness_report.txt and harness-tip-artifact_completeness_report.txt, both harness checkouts were verified clean, and the matched clean rerun bash-c70bb6da90aa48ac produced exactly the base 89 failure/error IDs with zero new IDs.
