@@ -6,6 +6,7 @@ generated here.  LightGBM is neither needed nor imported.
 """
 import copy
 import json
+import math
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -432,6 +433,62 @@ def test_build_inputs_exact_manifest_and_inert_rederivation(world):
     assert manifest["calibration"]["receipts"]["g5"]["sha256"] == \
         world["primary"]["label_tables"]["g5"]["receipt_sha256"]
     assert storage.read_bytes("inputs/sweep1/repeat_keys.jsonl") == A._jsonl_bytes(world["sweep1"])
+
+
+def _raw_table_bytes(rows):
+    """The table format used by A3/A5: Python's NaN token is preserved verbatim."""
+    return b"".join((json.dumps(row, sort_keys=True, allow_nan=True) + "\n").encode() for row in rows)
+
+
+def _replace_table_bytes(world, source):
+    raw = _raw_table_bytes(world["tables"][source])
+    world["table_bytes"][source] = raw
+    world["primary"]["feature_tables"][source]["proposals_sha256"] = A._sha(raw)
+    return raw
+
+
+@pytest.mark.parametrize(("source", "field"), [
+    ("sweep2", "last_key_delta_z"),
+    ("g5", "cfg_equals_incumbent"),
+])
+def test_build_inputs_preserves_signed_nan_feature_bytes(world, source, field):
+    row = world["tables"][source][0]
+    row["features"][field] = math.nan
+    raw = _replace_table_bytes(world, source)
+    storage, result, loaded = _build(world)
+    assert storage.read_bytes(f"inputs/{source}/proposals.jsonl") == raw
+    assert result["manifest"]["sources"][source]["sha256"] == A._sha(raw)
+    assert math.isnan(loaded.row_by_pid[row["proposal_id"]]["features"][field])
+
+
+@pytest.mark.parametrize("field", ["proposal_id", "incumbent_hash", "soft"])
+def test_build_inputs_refuses_nan_outside_numeric_features(world, field):
+    world["tables"]["sweep2"][0][field] = math.nan
+    _replace_table_bytes(world, "sweep2")
+    with pytest.raises(A.ProtocolStop, match="non-finite value outside numeric features"):
+        _build(world)
+
+
+@pytest.mark.parametrize("raw", [
+    b'{"features":{"last_key_delta_z":Infinity}}',
+    b'{"features":{"last_key_delta_z":-Infinity}}',
+    b'{"features":{"last_key_delta_z":1e999}}',
+    b'{"features":{"node_code":NaN}}',
+    b'{"features":{"unknown_numeric_field":NaN}}',
+    b'{"features":NaN}',
+    b'{"edit":{"nested":NaN}}',
+    b'{"features":{"last_key_delta_z":NaN},"proposal_id":"x","proposal_id":"y"}',
+])
+def test_feature_table_reader_refuses_nonfinite_or_duplicate_fields(raw):
+    with pytest.raises(A.ProtocolStop):
+        A._feature_table_jsonl(raw, "synthetic feature table")
+
+
+def test_non_table_json_readers_remain_strict():
+    with pytest.raises(A.ProtocolStop, match="invalid strict JSON"):
+        A._strict_json(b'{"value":NaN}', "synthetic JSON")
+    with pytest.raises(A.ProtocolStop, match="invalid strict JSON"):
+        A._strict_jsonl(b'{"value":NaN}\n', "synthetic JSONL")
 
 
 def test_roster_and_digest_mismatch_fail_closed(world):
