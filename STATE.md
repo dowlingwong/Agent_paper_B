@@ -1116,3 +1116,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **08:00:** A4 reader fixes MERGED to main (suite SAME-FAILURE-IDS; D8 OK; release.py unchanged). Compute cleared to rerun the A4 Ada steps (counts → build-inputs → measure/admit/preflight → dry-run).
 
 **08:15:** Compute 206 values-free counts PASS (6,658 IDs = A5 roster digest 9ebc6139; WDBC 616 rows in Sweep 2; NaN only numeric features; no numeric ±Inf; G.5 has 61 string "-Infinity" in delta_hat). New A4 blocker: forbidden field 'metric' present in all Sweep 1/2 rows → coordinator decision: project to allowed fields at load (drop + record), carded to Local. Local idle → restarted.
+
+**08:45:** Local pane died (dsh exit 1): the relay returned 400 'Function tools with reasoning_effort are not supported for MaaS_GP_6.2_astra_20261117_OFF in /v1/chat/completions'. Retry smoke via the same patch works now (transient); relay /v1/models lists only step-5. The upstream name in the error is not StepFun-like → flagged to the author (bears on what the relay's 'step-5' is; Step5 test disclosed served model = relay label). Local restarted.
