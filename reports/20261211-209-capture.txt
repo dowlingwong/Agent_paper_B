@@ -1,0 +1,144 @@
+# Compute 20261211-209 capture — read-only queue and host reconciliation
+# UTC cutoff: 2026-12-11T06:11:27Z (plus the fetches below)
+# No submission, no lease, no data/model read. Counts, refs and hashes only.
+
+## Git refs at the cutoff (fetch origin --prune run twice)
+
+$ date -u
+Fri Dec 11 06:11:27 UTC 2026
+
+$ git rev-parse origin/main
+e2fceb08d605fb26fbab086b166c4923242f11d3
+$ git rev-parse origin/coord/coordinator
+f75fbaa1e2a41cb487c3d68ca0dcf00049893a4d
+$ git rev-parse origin/coord/compute
+910cf2a6b752721b79b4b8c21eaf7708d734fe75
+
+$ git log -1 --format='%h %ci %s' origin/coord/coordinator
+f75fbaa1e 2026-12-11 06:25:56 +0100 coord: relay upstream-name anomaly; Local restarted
+
+$ git log -1 --format='%h %ci %s' origin/local-20261211-a4-forbidden-field-projection
+0a050c22a 2026-12-11 06:51:21 +0100 fix(r1): project forbidden A4 table fields at load
+
+$ git branch -r --contains 0a050c22a8a84b2f5babab483354a71f6e0a4bee
+  origin/local-20261211-a4-forbidden-field-projection
+# No review branch, review-only descendant or merged ref contains the tip.
+
+$ git diff --stat origin/main...origin/local-20261211-a4-forbidden-field-projection
+ docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md | 2 +-
+ r1/c3/a4_freeze.py                                                       | 16 +++--
+ r1/c3/a4_run.py                                                          | 58 ++++++++++++++++--
+ r1/tests/test_c3_a4_freeze.py                                            | 15 ++++-
+ r1/tests/test_c3_a4_run.py                                               | 71 ++++++++++++++++++++++
+ 5 files changed, 148 insertions(+), 14 deletions(-)
+
+$ git show origin/main:r1/c3/a4_run.py | shasum -a 256
+4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41  -
+
+$ git show origin/local-20261211-a4-forbidden-field-projection:r1/c3/a4_run.py | shasum -a 256
+ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe  -
+
+$ git show origin/local-20261211-a4-forbidden-field-projection:r1/c3/a4_freeze.py | shasum -a 256
+c1056a486aa31f6ec13ab84489392ef3891066bd5039078f02be505b53082c36  -
+
+# A4 draft at the projection tip still carries:
+#   approved: false
+#   code_commit: <published reviewed execution commit>
+# The branch is pushed but unreviewed and is not on main; main's a4_run.py is
+# still 4aaa4879… (the FORBIDDEN_TABLE_FIELDS `metric` blocker from report 206).
+
+## Queue: only two open Compute cards
+
+- compute/20261210-01 — A4 values-free Ada steps: BLOCKED at step (1)
+  build-inputs on the unreviewed projection branch; no run.
+- compute/20261210-02 — D.3c engineering smoke: BLOCKED on absent C4/C7/C9,
+  fixture, sidecar digests, seed-namespace check, filled pins/signature and
+  engineering authorization; no run.
+- Inherited kit c1 / compute/20261126-04, G.1b, REL-T1-G1B copy, survey,
+  houseprice, screening: closed (no rerun).
+- HPO-REF and theory diagnostics: closed (no rerun).
+
+## Journal ($PAPERB_COMPUTE_STATE/round.json)
+
+round = a789a0a585634eeca3b3b2f685c6ff42
+intents = 356 carried from earlier rounds
+intents with time >= 2026-12-11: 8, all already-completed submissions:
+  00:09Z hpo-completion2-fullcheck-20261211a
+  00:32Z hpo-completion2-20261211b
+  01:44Z hpo-ref-analyse-20261211a
+  02:20Z hpo-final-verify-20261211a
+  03:04Z theory-diagnostics-20261211a
+  03:07Z theory-diagnostics-20261211b
+  04:23Z a4-valuesfree-20261211a (superseded, rc 3)
+  04:25Z a4-valuesfree-20261211b (complete, rc 0)
+No intent and no submitted record was written this round: nothing was submitted.
+
+## Hosts (read-only; other users' processes reported as counts/memory only)
+
+### Ada `ucrtasl` (ssh ada_server, user zli538), 06:09Z
+$ hostname; whoami
+ucrtasl
+zli538
+$ tmux ls
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+$ nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
+0, 26406 MiB, 83 %
+1, 9376 MiB, 100 %
+2, 31759 MiB, 65 %
+3, 26919 MiB, 71 %
+4, 32055 MiB, 82 %
+5, 27107 MiB, 79 %
+6, 31542 MiB, 80 %
+7, 9213 MiB, 26 %
+# All eight cards carry foreign memory use; none of the memory is ours.
+# No a4_*, llama-server, HPO, theory or D.3 process of ours.
+
+### deepthought (user dwong), 06:11Z
+$ hostname; whoami; tmux ls
+deepthought
+dwong
+no server running on /tmp/tmux-12100/default
+$ uptime
+07:11:30 up 114 days, 30 min,  1 user,  load average: 0.83, 0.92, 0.97
+$ condor_q -submitter dwong
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+# No Paper B process of ours.
+
+### deepthought2 (user dwong), 06:11Z
+$ hostname; whoami; tmux ls
+deepthought2
+dwong
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+$ uptime
+07:11:33 up 70 days, 14:15, 11 users,  load average: 7.26, 6.29, 6.11
+# Old shells only; no Paper B process of ours.
+
+### TASL-2 (user dowling), 06:11Z
+$ hostname; whoami; tmux ls
+TASL-2
+dowling
+no server running on /tmp/tmux-1008/default
+$ nvidia-smi ... ; uptime
+0, 353 MiB, 0 %
+22:12:20 up 25 days,  9:20,  1 user,  load average: 0.09, 0.09, 0.09
+# No Paper B process of ours.
+
+### TASL-7 (user dowling), 06:11Z
+$ hostname; whoami; tmux ls
+TASL-7
+dowling
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+$ nvidia-smi ... ; uptime
+0, 48 MiB, 0 %
+22:11:38 up 3 days, 21:27,  0 users,  load average: 0.01, 0.00, 0.00
+# No Paper B process of ours.
+
+## Conclusion
+
+No runnable Compute card: A4 waits on the independent review/publication of
+0a050c22a; D.3c waits on absent interfaces and pins. Nothing is active; no
+intent/submitted record; no lease or GPU use.
