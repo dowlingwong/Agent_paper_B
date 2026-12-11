@@ -13,7 +13,7 @@ I did not write or edit the candidate code or tests. I inspected the exact diff 
 
 ## Findings and disposition
 
-1. **Blocking: none. Major: none. Minor: none.**
+1. **Blocking: none. Major: none. Minor: one non-blocking decoder-robustness issue (M1 below).**
 2. **All four faulty sites are replaced — accepted.** The candidate has exactly four direct-reader call sites: `_measurement_identity` reads `cmdline` at line 759 and `environ` at line 763; `preflight` reads `cmdline` at line 1029; `_recheck_isolation` reads `environ` at line 927. The old four `_run_checked(..., ["tr", "\\0", "\\n", "/proc/..."])` expressions are gone. There is no production `tr` subprocess, shell pipeline, stdin redirection, or other subprocess path for either proc field.
 3. **Reader behavior is fail-closed and wire-compatible — accepted.** `_read_proc_text` allows only `cmdline`/`environ`, requires a positive non-boolean integer PID, and raises `ProtocolStop` for an invalid request. It reads bytes with `Path.read_bytes`, performs the byte-for-byte NUL-to-newline substitution, and decodes strict UTF-8. `OSError` and `UnicodeError` become `InfrastructureStop`; no missing or undecodable field is treated as empty success. A terminal NUL remains a terminal newline. `preflight` still computes `server_args_sha256` as `_sha(args_text.encode())`, so the hash includes that trailing newline exactly as the intended `tr` wire form did.
 4. **Identity and isolation checks are preserved — accepted.** Measurement still compares the complete argv vector to `runtime["flags"]`, checks the `llama-server` basename, and requires exactly one `CUDA_VISIBLE_DEVICES=<leased UUID>` environment line. Preflight retains the same full-argv comparison. Post-load and pre-seal isolation still require exactly one leased-UUID environment line. Executable/model/template digest checks, GPU UUID/name checks, PID isolation, co-tenant accounting, listener PID/loopback checks, and runtime validation are unchanged.
@@ -21,9 +21,10 @@ I did not write or edit the candidate code or tests. I inspected the exact diff 
 6. **Legacy failure is reproduced for the correct reason — accepted.** The old expression passes the proc pathname as a third operand to `tr`. `tr` accepts two set operands and reads the data from stdin; it does not accept a data-file operand. Independent spot checks with both GNU `tr` (`/opt/homebrew/bin/gtr`) and macOS `/usr/bin/tr` against the same file-operand form exited 1 with an extra-operand error, while the stdin form translated the bytes successfully. The regression is therefore not dependent on a platform-specific interpretation of `\0`.
 7. **Existing wrong-argv/wrong-environment refusals still work — accepted.** The former fake-command overrides were replaced by writes to the synthetic proc tree. The wrong-argv case still raises `ProtocolStop` matching `full server argv`; the wrong-environment case still raises `InfrastructureStop` matching `server CUDA_VISIBLE_DEVICES`. The successful preflight test also retains the exact expected `server_args_sha256`, including the final newline.
 8. **Missing/invalid reader requests are covered — accepted.** The focused regressions cover a missing proc file, PID 0, and a disallowed field name. Static inspection confirms that invalid UTF-8 is also converted to `InfrastructureStop`; empty argv and absent, duplicated, or nonmatching CUDA environment lines are rejected by the unchanged exact-match consumers. The live Linux test is explicitly skipped when `/proc/self/cmdline` is absent, which is the macOS case here.
-9. **Frozen and signed scope is clean — accepted.** The candidate changes only the runner and its test file. `a4_freeze.py`, `a4_contract.py`, `release.py`, split files, primary/signed records, authorizations, evidence, and test/evaluation label data are unchanged. `release.py` has the same SHA-256 at base and candidate: `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`.
+9. **Minor M1 — a non-UTF-8 byte anywhere in `environ` causes an infrastructure STOP.** `_read_proc_text` strictly decodes the whole field, so an unrelated non-UTF-8 environment value can stop a run even when the ASCII `CUDA_VISIBLE_DEVICES` line is valid. The coordinator's addendum notes that the old text-mode subprocess path could also fail during decode, so this is not a new fail-open path. Decoding with `errors="surrogateescape"` and comparing only the ASCII CUDA line would be more robust. This is explicitly non-blocking and is retained as the minor accompanying acceptance.
+10. **Frozen and signed scope is clean — accepted.** The candidate changes only the runner and its test file. `a4_freeze.py`, `a4_contract.py`, `release.py`, split files, primary/signed records, authorizations, evidence, and test/evaluation label data are unchanged. `release.py` has the same SHA-256 at base and candidate: `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`.
 
-This verdict accepts the code delta only, subject to the pending matched-full-suite condition below. It does not authorize an A4 run, a supplementary freeze, or any test/evaluation release.
+This verdict accepts the exact candidate with minor M1. The coordinator's published recheck and Compute's Linux live-`/proc` evidence clear the conditions stated in the first version of this review. It does not authorize an A4 run, a supplementary freeze, or any test/evaluation release.
 
 ## Independent operand audit
 
@@ -80,15 +81,19 @@ Result: **93 passed, 1 skipped in 40.08s**. The single skip is the live Linux `/
 
 ### Static checks
 
-- `git diff --check origin/main...faaf7cc4da6b86451a91990bc2e87c572451a408` passed.
+- `git diff --check 673d5ff6317fa18571ceb20ade4dfe83d49727b6..faaf7cc4da6b86451a91990bc2e87c572451a408` passed.
 - Exact changed-path list: `r1/c3/a4_run.py`, `r1/tests/test_c3_a4_run.py`.
 - Candidate production search found no `tr` command; the only `tr` text in `a4_run.py` is the reader docstring describing the former wire form.
 
-### Matched full suite — pending
+### Matched full suite and disclosed G.5 flake — condition cleared
 
-The valid matched base/tip `r1/tests` run is **pending**. The earlier run discarded for an unset `AR_HARNESS_ROOT` produced collection errors and ran no tests; it is not evidence and is not used here. I did not duplicate or poll the replacement job.
+The first valid matched attempt produced base **162 failed / 5336 passed / 183 skipped / 27 errors (189 FAILED/ERROR IDs)** and tip **163 failed / 5337 passed / 184 skipped / 27 errors (190 IDs)**. The sole extra tip ID was `r1/tests/test_t1_g5_job.py::test_job_stops_and_refusals`. That test rejects the literal substring `7006` anywhere in its JSON, and a generated epoch value contained the substring. It then failed alone **2/2 on base and 2/2 on tip**, establishing that the failure is pre-existing and time/value-sensitive rather than caused by the A4 delta. A same-window full base rerun remained at 189 IDs and did not reproduce it.
 
-Acceptance remains conditional on the valid matched run showing **zero new FAILED/ERROR IDs** at the candidate tip relative to base. No full-suite pass claim is made in this document.
+The coordinator subsequently rechecked and published the fix. Its tier-E addendum `docs/r1/reviews/A4_CODE_CLAUDE_RECHECK_20261210.md` lines 623–689 records `FINAL VERDICT: ACCEPTED WITH MINORS @ faaf7cc4da6b86451a91990bc2e87c572451a408`; the coordinator's STATE line-1140 recheck, as relayed by the lead, records **0 new failures**, with the base carrying the one flaky G.5 failure. The coordinator merge `1353f8fb2d75151983749a45772816a4e09218db` contains both the exact candidate and the first review-only commit, and its `a4_run.py`/test bytes are identical to the candidate. This published recheck clears the matched-suite condition. The lead's redundant local tip rerun was cancelled; no clean local tip full-suite run is claimed here.
+
+### Linux live-`/proc` evidence
+
+Compute report 217 ran the focused suite twice on Linux: **94/94 both times**, including the live `/proc` test that skips on macOS. This independently clears the platform condition left by the coordinator addendum. Together with the coordinator recheck, it resolves both conditions under which the first version of this review was accepted.
 
 ## Required hashes
 
@@ -97,12 +102,35 @@ Acceptance remains conditional on the valid matched run showing **zero new FAILE
 | Base commit | `673d5ff6317fa18571ceb20ade4dfe83d49727b6` |
 | Exact reviewed candidate | `faaf7cc4da6b86451a91990bc2e87c572451a408` |
 | Candidate tree | `51390821a53211404fcff6e8aabff7cda7fc55cf` |
+| Coordinator merge containing candidate + first review | `1353f8fb2d75151983749a45772816a4e09218db` |
+| Coordinator recheck addendum at `origin/main` | SHA-256 `b7495917942565c64aa6d20be57a8bf0018449e18da94cc3c9947cae7014b0d8` |
 | `r1/c3/a4_run.py` at candidate | `1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0` |
 | `r1/c3/a4_freeze.py` at candidate | `c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8` |
 | `r1/c3/a4_contract.py` at candidate | `8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287` |
 | `r1/tests/test_c3_a4_run.py` at candidate | `1d48e41bd0d979cc46a76f497908c413a94076a048043a00e3e254e14707acd9` |
 | `r1/c3/release.py` at base and candidate | `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993` |
 
-The structured accepted binding is intentionally deferred until the matched-full-suite condition is cleared.
+## Structured binding
 
-FINAL VERDICT: ACCEPTED CONDITIONAL ON MATCHED FULL SUITE
+```json
+{
+  "schema": "r1_c3_independent_review_binding/v1",
+  "verdict": "ACCEPTED WITH MINORS",
+  "task": "local/20261210-01",
+  "code_commit": "faaf7cc4da6b86451a91990bc2e87c572451a408",
+  "base_commit": "673d5ff6317fa18571ceb20ade4dfe83d49727b6",
+  "candidate_branch": "origin/local-20261211-a4-proc-read",
+  "a4_run_sha256": "1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0",
+  "a4_freeze_sha256": "c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8",
+  "minors": [
+    "M1: strict whole-field UTF-8 decoding can STOP on an unrelated non-UTF-8 environ byte; non-blocking."
+  ],
+  "test_evidence": {
+    "independent_macos_focused": "93 passed, 1 skipped in 40.08s",
+    "compute_linux_report_217": "94 passed, 0 skipped, twice; live /proc included",
+    "coordinator_matched_recheck": "0 new failures; one pre-existing timestamp-sensitive G.5 flake disclosed"
+  }
+}
+```
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ faaf7cc4da6b86451a91990bc2e87c572451a408
