@@ -21,9 +21,9 @@ authority/execution-root fix (265d1616) and its review-only binding
 `13cd74c3457f96d7b5706cc3be4b048b5479199f` (report 228, 20:28:17 +0100).
 
 **Deliverable branch.** `compute-20261211-round229`, based on
-`origin/coord/compute` @ `13cd74c34`. Its tip is the commit that adds this
-report, the captures and `reports/SHA256SUMS-229`; the delivery line states the
-full tip. `coord/compute` is advanced by fast-forward; no history is rewritten.
+`origin/coord/compute` @ `13cd74c34`. The branch carries this report, the
+captures and `reports/SHA256SUMS-229`; the delivery line states the full tip.
+`coord/compute` is advanced by fast-forward; no history is rewritten.
 
 ## Result (six lines)
 
