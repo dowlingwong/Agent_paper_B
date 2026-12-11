@@ -8,10 +8,11 @@ author amended it through `c98e9186`, `d50c94cd`, and final candidate
 `d514a6259e3aadc717361bf84b414b29f32decb2`. This verdict applies to that
 final tip. The original `fc57b8e0` is not accepted as-is.
 
-FINAL VERDICT: ACCEPTED CONDITIONAL ON MATCHED FULL SUITE
+FINAL VERDICT: ACCEPTED
 
 There is no open blocking or major issue at `d514a6259`. The matched full
-`r1/tests` base/tip run remains the final gate and was not duplicated here.
+`r1/tests` base/tip run completed with zero new and zero missing
+FAILED/ERROR IDs; the only pass-count change is the 25 new tests.
 
 ## Findings and disposition
 
@@ -162,7 +163,17 @@ one-thread limits, Anaconda Python, and
 25 passed in 6.30s
 ```
 
-The matched full `r1/tests` base/tip run is pending from the parent. The
-author-reported related run's fixed-smoke tree-hash failure is pre-existing
-on the base worktree; this review does not re-adjudicate it. Final acceptance
-remains conditional on the matched full-suite result.
+The parent completed the matched full `r1/tests` base/tip run at exact
+candidate `d514a6259` with accepted harness `0af0a49c`, a fresh `TMPDIR`,
+serial execution, no cacheprovider, and one-thread limits:
+
+| Run | Failed | Passed | Skipped | Errors | FAILED/ERROR IDs |
+|---|---:|---:|---:|---:|---:|
+| Base `9f7732dc` | 173 | 5348 | 183 | 27 | 200 |
+| Tip `d514a6259` | 173 | 5373 | 183 | 27 | 200 |
+
+The exact ID comparison found **0 new and 0 missing** failures/errors. The
+`+25` passes are precisely the new focused tests. The pre-existing failures,
+including the fixed-smoke tree-hash mismatch reported on the base worktree,
+are unchanged and are not regressions from this delta. The matched-suite
+condition is cleared.
