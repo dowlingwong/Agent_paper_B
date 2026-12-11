@@ -1,0 +1,17 @@
+{
+ "base": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.local-round/round-main-88821f86/sweep2/t1_tasl/g5_features.py",
+ "base_commit": "88821f8647346cc7f120683336a62dd9d918a5cc",
+ "base_outcome_stream_sha256": "e42f48bd6bdf1aa7a9bb254db38376acaa075b80b589b15d1911dc68bbd34a07",
+ "cases": 30000,
+ "counts": {
+  "error": 12127,
+  "ok": 17873
+ },
+ "expected_stop_text_restorations": 0,
+ "schema": "d3c_b1_g5_current_main_differential_fuzz/v1",
+ "seed": 20261212,
+ "tip": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-bundle-b1-b2-20261212/sweep2/t1_tasl/g5_features.py",
+ "tip_commit": "dbad0b6c53e65af6117ef05d4be2ca89773c0406",
+ "unexpected_mismatches": [],
+ "verdict": "EQUIVALENT_MODULO_RESTORED_STOP_TEXTS"
+}

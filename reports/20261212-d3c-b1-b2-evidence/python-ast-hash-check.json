@@ -1,0 +1,18 @@
+{
+  "schema": "d3c_b2_python_ast_hash_check/v1",
+  "harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
+  "fixture": "r1/tests/fixtures/d3c_fixed_smoke/node",
+  "python_3_11_5": {
+    "start_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+    "start_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296"
+  },
+  "python_3_12_8": {
+    "start_code_state_sha256": "6dab2c2554b889f08c1398890eb40837fe4b2251091f77587fc4e859cf6ae368",
+    "start_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296"
+  },
+  "python_3_13_4": {
+    "start_code_state_sha256": "65a3ac43482e74279fb9330126dbc8e5d29c787744ba42dd4075062bb1b53cd1",
+    "start_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296"
+  },
+  "conclusion": "The raw byte hash is interpreter-independent; the normalized hash changes because diff_support.semantic_form uses ast.dump for Python files."
+}

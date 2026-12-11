@@ -1,0 +1,14 @@
+{
+ "base": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/orient-current-main/sweep2/t1_tasl/g5_features.py",
+ "cases": 30000,
+ "counts": {
+  "error": 12127,
+  "ok": 17873
+ },
+ "mismatches": [],
+ "outcome_stream_sha256": "e42f48bd6bdf1aa7a9bb254db38376acaa075b80b589b15d1911dc68bbd34a07",
+ "schema": "d3c_b1_g5_differential_fuzz/v1",
+ "seed": 20261212,
+ "tip": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-bundle-b1-b2-20261212/sweep2/t1_tasl/g5_features.py",
+ "verdict": "IDENTICAL"
+}
