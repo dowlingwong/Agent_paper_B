@@ -1150,3 +1150,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **18:00:** A4 run authorization assembled (writer 60a52a35; draft cdc99d43; Compute 220 pre-signature check PASS) → coordinator review routed (signature line for the author to follow). D.3c: seed-namespace unit — worker review requested changes, Local fixing (7cfb99b4). step-5 511.37 CNY.
 
 **18:30:** A4 run authorization review NOT ACCEPTED (4f295e71): fields all correct, but the runner can't consume any published note (one repo-root for note-at-HEAD and HEAD==code_commit) → P0 runner fix carded to Local; then new review binding + values-free rebuild + note refresh → signature.
+
+**18:45:** Compute 221 reproduced the A4 one-root blocker and noted the fix must keep build-inputs' head check and use the authority root for the record. Local idle → restarted onto the P0 runner fix.
