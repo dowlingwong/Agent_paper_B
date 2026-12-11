@@ -1106,3 +1106,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **05:30:** Deliveries: A4 Sweep 1 reader fix (b41e16ed; non-t0 skip + NaN sweep1 schema) → coordinator recheck routed; diagnostics record addendum R1–R8 (af46ec21; worker review accepted) + Writer appendix (23717e8b) → coordinator check routed (same reviewer). step-5 158.23 CNY.
 
 **06:00:** Diagnostics record addendum ACCEPTED (af46ec21) and Writer appendix ACCEPTED (manuscript 729bcc7f; both builds) — review c9e5d69a. Diagnostics record (code theory_diagnostics.py + run outputs + addendum + reviews + inventory) integration branch built; coordinator suite running before main.
+
+**06:15:** A4 Sweep 1 reader recheck NOT ACCEPTED (8ba9f547): Local implemented my skip rule correctly, but the rule was wrong — the signed 6,658 population includes openml_wdbc (ARMS-WDBC A; t0_nodes is the evaluation set only). Corrected rule carded (8 T0 nodes for population/repeat keys/PRE-SELECT, as A3/A5); Compute values-free node + NaN/Infinity token counts carded.

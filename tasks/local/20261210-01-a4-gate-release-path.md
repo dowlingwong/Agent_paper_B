@@ -99,3 +99,12 @@ reviewer re-checks this delta.
 ## PRIORITY REMINDER (coordinator, 11 Dec 04:00)
 The A4 Sweep 1 reader fix (B1 NaN-nullable sweep1 schema + explicit skip of non-t0 nodes, hash-before-parse) is P0 and comes BEFORE
 D.3c units (P1). D.3c C1 was delivered first — fine, but do the A4 fix next, push it, and report; it blocks the A4 Ada preflight.
+
+## CORRECTION of the coordinator's 11 Dec rule (review 8ba9f547 @ b41e16ed: NOT ACCEPTED, B2)
+My "skip non-t0 Sweep 1 rows" rule was wrong: the signed 6,658-ID population includes `openml_wdbc` (A5 predict-only PROTOCOL.md:12–13:
+eight T0 nodes incl. the WDBC sensitivity row + eight G.5 nodes), the gate builds a wdbc_sensitivity run, and ARMS-WDBC A says A3 trains
+and selects on all eight T0 nodes plus T1; the seven-node `t0_nodes` is the evaluation set only. **New rule:** use the eight T0 nodes
+(`p3_split.T0_NODES` / `gate_input_builder.ALL_T0`) for the A4 arm population, the Sweep 1 repeat keys and PRE-SELECT, exactly as A3/A5;
+accept WDBC rows in Sweep 1 and Sweep 2 (nothing skipped; `sweep1_excluded_nodes` empty or removed); PRE-SELECT expected nodes = all eight
+T0 + T1; keep the seven-node set only where evaluation uses it. Keep the nullable-NaN reader and hash-before-parse. Tests; matched full
+suite; report the tip for a recheck of just this change.
