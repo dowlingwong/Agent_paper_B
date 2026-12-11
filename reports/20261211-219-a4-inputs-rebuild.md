@@ -40,18 +40,22 @@ rewritten.
   clone's `main_head` was `8ca9f302c…`; `a4_run 1c7542d6…`, `a4_freeze
   c9bee210…`, signed amendment `139339a6…`; review scope is two review records,
   carrying exactly one structured accepted binding to `faaf7cc4`.
-- **No prediction, label, test or evaluation read occurred.** No model call, no
-  GPU lease, no `predict`/`replay`/`score`, no run namespace. The artifact root
-  holds only the manifest, its derived input files (18 MB), receipts and runtime.
+- **No prediction, test or evaluation value was read.** `build-inputs` read only
+  the bound feature tables and the receipted train/dev label blocks (to derive
+  the PRE-SELECT/calibration ID sets); there was no model call, no GPU lease, no
+  `predict`/`replay`/`score`, no run namespace. The artifact root holds only the
+  manifest, its derived input files (18 MB), receipts and runtime.
 - **The old manifest `ab6d8239…` is superseded.** It binds
   `code_commit=c04ffc2a` and cannot be loaded from `faaf7cc4`; the new manifest
   binds the fixed `/proc` code, so the train/dev dry-run no longer has an input
   blocker. It still needs the signed `R1-A4-PREDICT-ONLY` authorization.
 - **D.3c remains blocked at its named prerequisites; the pool now runs one
-  Paper A job under `dwong` (not ours).** C4/fixture/sidecar are accepted but
-  unmerged; C5/C6/C9, pins, seed check, filled pre-declaration, smoke-spec
-  approval and engineering authorization are absent. HTCondor `760353` is a
-  Paper A fastText smoke on TOpAS, started 12:38Z; it is not touched.
+  Paper A job under `dwong` (not ours).** C4/fixture are accepted but unmerged;
+  the sidecar digest unit is accepted only conditionally on the matched full
+  suite; C5/C6/C9, pins, seed check, filled pre-declaration, smoke-spec approval
+  and engineering authorization are absent. HTCondor `760353` is a Paper A route
+  smoke (`pa-19-ft-…`, fastText image) on TOpAS, started 12:38Z; it is not
+  touched.
 
 ## Attempt `k` — the rebuild
 
