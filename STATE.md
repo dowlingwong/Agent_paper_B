@@ -1124,3 +1124,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **10:15:** A4 forbidden-field projection MERGED to main (suite SAME-FAILURE-IDS; D8 OK; release.py unchanged). Compute cleared: build-inputs (dropped fields must equal sweep1 metric 4,999 / sweep2 metric 5,012 / g5 none) → measure/admit/preflight → dry-run.
 
 **10:45:** A4 build-inputs STOP #3 (compute 210): receipt cites P3 split v1, record pins v2; a4_run demands equality though p3_split admits both → fix carded to Local (+ sweep for similar over-strict checks). Local pane died again on the relay 400 naming upstream 'MaaS_GP_6.2_astra_20261117_OFF' (second time); a reasoning_effort=none patch is rejected by dsh's validator → reverted to the working patch, Local restarted. Relay backend identity re-flagged to the author.
+
+**11:00:** Compute 211 audited A4 split admissibility (two blocking equality sites). Local again working on D.3c C4 while the P0 A4 split fix is open → tasks/local/00-PRIORITY.md added. step-5 285.35 CNY.
