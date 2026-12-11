@@ -1154,3 +1154,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **18:45:** Compute 221 reproduced the A4 one-root blocker and noted the fix must keep build-inputs' head check and use the authority root for the record. Local idle → restarted onto the P0 runner fix.
 
 **19:15:** A4 authority/execution-root fix delivered (265d1616; checkpoint) → coordinator review routed. step-5 532.47 CNY.
+
+**20:15:** A4 root fix (265d1616) + review binding (0ea2bc48) MERGED to main (suite 0 new; D8 OK). Compute: values-free build-inputs at 265d1616 → new manifest; Writer: update 3 fields + two operator minors; then recheck → author signature.

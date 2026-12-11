@@ -14,3 +14,9 @@ published records, values only, no new choices:
 - state that the train/dev dry-run (R2-M2) runs under this signed note before the prediction pass, if the runner requires the signature.
 Leave only `approved: false` / `signed_by: <pending>` / `signed_utc` for the signature. Report the draft path + sha256; the coordinator routes
 a short review and then brings one signature line to the author.
+
+## Update after the root fix (11 Dec): change exactly three fields once Compute reports the new manifest
+code_commit → 265d16162c1e1738d5677dcf0b1894fb7d18cb64; code_review_commit → 0ea2bc48317156956ac015093f90efaac908065d;
+inputs_manifest_sha256 → <Compute's new manifest>. Everything else unchanged (measurement 99afd702, floor 34,816, template, argv, run_id,
+root, max_tokens 256, threshold, attempts). Add the two operator minors from review 4514f256 to the launch steps: clean execution checkout
+(git status empty) and fetch/checkout origin/main in the authority checkout before each of predict/replay/score. Report the new draft sha.
