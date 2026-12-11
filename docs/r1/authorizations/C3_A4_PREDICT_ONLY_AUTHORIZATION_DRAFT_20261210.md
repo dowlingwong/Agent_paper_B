@@ -56,8 +56,8 @@ A successful attempt seals the GGUF runtime manifest, calibration, the 6,658-row
 ## Launch bindings
 
 [Compute 218][compute218] records the passed attempt-i measurement, admission and metadata-only preflight.
-[Compute 219][compute219] records the attempt-k rebuild at the published execution and review commits. Its
-immutable bundle is `/data1/zli538/a4_build_inputs_20261211k/inputs-20261211k`. The 6,658 proposal IDs match
+[Compute 223][compute223] records the attempt-l rebuild at the published execution and review commits. Its
+immutable bundle is `/data1/zli538/a4_build_inputs_20261211l/inputs-20261211l`. The 6,658 proposal IDs match
 the A5 roster SHA-256 `9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010`.
 The dropped-field counts are 4,999 Sweep 1 `metric` fields, 5,012 Sweep 2 `metric` fields and none for G.5.
 
@@ -81,11 +81,16 @@ GGUF path below. The embedded template matches the registry's `chat_template.jin
 reported 18,682 template bytes with SHA-256 `6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82`.
 Append one newline to those UTF-8 bytes to recover the exact 18,683-byte registry digest. The runner's
 `template_path` and `template_sha256` bind the entire source file, so the machine-readable fields below
-use the GGUF path and file digest verified in Compute 218 and 219.
+use the GGUF path and file digest verified in Compute 218 and 223.
 
 After the signed note and its PLAN row are published, Compute runs the R2-M2 train/dev dry-run under this
 authorization before the production prediction pass. Keep the dry-run within the bound feature and train/dev
 scope and report the check with counts and hashes. A failed check blocks prediction.
+
+Run the A4 modules from a clean execution checkout detached at `code_commit`. Verify that
+`git rev-parse HEAD` equals that commit and `git status --porcelain` is empty. Use a separate authority
+checkout as `--repo-root`. In that checkout, fetch `origin` and check out the freshly fetched
+`origin/main` before each of `predict`, `replay` and `score`.
 
 The `code_commit` below must name the published execution commit containing the A4 `build-inputs` feature-table reader fix: the signed tables' raw `NaN` tokens are accepted only in each source schema's declared nullable numeric feature fields. The Sweep 1 arms table uses the same nullable set as Sweep 2. The A4 arm population, Sweep 1 repeat keys and PRE-SELECT use all eight T0 nodes (`p3_split.T0_NODES` / `gate_input_builder.ALL_T0`), including the `openml_wdbc` sensitivity row, exactly as A3/A5; the seven-node `t0_nodes` set is retained only for evaluation. No Sweep 1 or Sweep 2 row is skipped by node. In-scope IDs, nodes and repeat-key hashes remain strict, as do all other JSON files. G.5 code-state flags remain finite under D2 A/D9 B. Raw-byte SHA-256 checks precede parsing and the signed feature-table and label-table pins above do not change. Before row validation, the reader projects every Sweep 1, Sweep 2 and G.5 row by dropping top-level fields in `FORBIDDEN_TABLE_FIELDS`, including the signed tables' `metric` provenance field. The raw table bytes and pins stay unchanged; the input manifest binds per-source dropped-field names and row counts as `dropped_forbidden_fields`, and both the loader and supplementary checker rederive that accounting. No dropped field enters features, prompts, PRE-SELECT or calibration. G.5's string `"-Infinity"` in `delta_hat` is not read by any A4 feature, prompt, PRE-SELECT or calibration path; it remains in the raw and projected row for provenance, with A3/A5 sentinel handling unchanged. The review-only `code_review_commit` remains a later descendant that changes only review documents.
 
@@ -95,9 +100,9 @@ The `code_commit` below must name the published execution commit containing the 
 approved: false
 plan_row: R1-A4-PREDICT-ONLY
 run_id: a4-predict-20261211a
-code_commit: faaf7cc4da6b86451a91990bc2e87c572451a408
-code_review_commit: e5d177409973b461ca84f4221a16480213fb0cf9
-inputs_manifest_sha256: aad9bb17e9e328b6a12730dd5764d3b28471a71a636443e97cd6ede38c43086f
+code_commit: 265d16162c1e1738d5677dcf0b1894fb7d18cb64
+code_review_commit: 0ea2bc48317156956ac015093f90efaac908065d
+inputs_manifest_sha256: 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6
 a4_amendment_sha256: 139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
 primary_arms_record_sha256: 4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178
 n_predictions: 6658
@@ -124,5 +129,5 @@ signed note path and its SHA-256. The row binds this authorization's access limi
 under R1-A4-SUPPLEMENTARY-FREEZE.
 
 [compute218]: https://github.com/dowlingwong/Agent_paper_B/blob/7d5f2a21e32548b96d48e2c8bbca8cc77e28f683/reports/20261211-218-a4-preflight.md
-[compute219]: https://github.com/dowlingwong/Agent_paper_B/blob/95c0d2c23e45ec2504002a77e7cec40d379b2f3a/reports/20261211-219-a4-inputs-rebuild.md
+[compute223]: https://github.com/dowlingwong/Agent_paper_B/blob/d84960d3e64a3818b89e3efe9f26c0632f5b25e0/reports/20261211-223-a4-root-inputs-rebuild.md
 [host-check]: https://github.com/dowlingwong/Agent_paper_B/blob/7ceb4ce100541cb3c0eb0b75ac6e2c6e5bcf5f1b/docs/r1/reports/a4_host_check_20261210/RECORD.md
