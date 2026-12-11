@@ -578,12 +578,21 @@ def test_path_guard_refuses_label_eval_split_and_sealed_names(tmp_path):
 
 def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
     fixture = pytest.importorskip("test_d3c_fixed_smoke_fixture")
-    expected = fixture.EXPECTED
     entries, summary = fixture.run_fixture(tmp_path, "a0", execute_duplicates=True)
+    # C7 binds campaign metadata to the actual harness ledger state.  The
+    # normalized Python code-state hash is interpreter-specific (ast.dump),
+    # so the fixture test pins its per-version goldens while this accounting
+    # test uses the records produced by the same pinned harness run.
+    normalized = fixture.normalized_states()
+    start_config_hash = entries[0]["runs"][0]["code_state_sha256"]
+    final_config_hash = next(entry["runs"][0]["code_state_sha256"] for entry in reversed(entries)
+                             if entry["decision"] == "kept")
+    assert start_config_hash == normalized["start"]
+    assert final_config_hash == normalized["lr_0_2"]
     campaign = {"schema": O.CAMPAIGN_SCHEMA, "arm": "A0", "node": "mlgym_fmnist", "instance_seed": 71013,
                 "gpu_model": "NVIDIA RTX 4090", "infra_attempts": 1,
-                "start_config_hash": expected["states"]["start"]["code_state_sha256"],
-                "final_config_hash": expected["states"]["lr_0_2"]["code_state_sha256"],
+                "start_config_hash": start_config_hash,
+                "final_config_hash": final_config_hash,
                 "baseline_worker_runs": 1, "compute": _compute("A0"), "summary": summary, "ledger": entries,
                 "metric_direction": "maximize", "verify_seed_policy": "none", "verify_seeds": None,
                 "verify_call_index": None}
@@ -594,7 +603,11 @@ def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
     controlled_root.mkdir()
     entries, summary = fixture.run_fixture(controlled_root, "controlled",
                                            controller=fixture.FixtureController(), keep_rule=fixture.FixtureKeepRule())
-    campaign.update(arm="A2", final_config_hash=expected["states"]["lr_0_3"]["code_state_sha256"],
+    assert entries[0]["runs"][0]["code_state_sha256"] == start_config_hash
+    controlled_final_hash = next(entry["runs"][0]["code_state_sha256"] for entry in reversed(entries)
+                                 if entry["decision"] == "kept")
+    assert controlled_final_hash == normalized["lr_0_3"]
+    campaign.update(arm="A2", final_config_hash=controlled_final_hash,
                     summary=summary, ledger=entries, verify_seed_policy="per_call",
                     verify_seeds=None, verify_call_index=None)
     account = O._account_campaign(campaign, "counted_in_w", production=False)

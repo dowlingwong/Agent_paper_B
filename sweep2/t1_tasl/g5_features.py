@@ -46,7 +46,9 @@ record, which the harness computes from the diff before anything runs). Step n's
 D.3c C4 adds :func:`featurize_next` for the same arithmetic at E1 from a
 finalized prior-ledger prefix.  A controlled E1 skip has no worker run, so
 :func:`proposal_side` also accepts its top-level ``diff_application``
-provenance; G.5 ledger rows never carry that field and are unchanged.
+provenance.  :func:`featurize_ledger` is the G.5 entry point and refuses that
+D.3c-only field structurally, so the G.5 input contract does not depend on
+harness history.
 """
 from __future__ import annotations
 
@@ -205,7 +207,7 @@ class _History:
         norm, raw = _states(runs[-1]) if runs else (None, None)
         value = baseline.get("best_after")
         if not isinstance(norm, str) or not norm or not _finite(value):
-            raise FeatureError("the baseline line has no text code state or no finite value")
+            raise FeatureError("the baseline line has no code state or no finite value")
         self.inc, self.inc_raw = norm, raw
         self.evaluated, self.evaluated_raw = {norm}, ({raw} if raw else set())
         self.raw_complete = isinstance(raw, str) and bool(raw)
@@ -225,7 +227,7 @@ class _History:
         if dec in RAN:
             norm, raw = _states((entry.get("runs") or [{}])[-1])
             if not isinstance(norm, str) or not norm:
-                raise FeatureError(f"ledger step {step} ran without a text code state")
+                raise FeatureError(f"ledger step {step} ran without a code state")
             self.evaluated.add(norm)
             if isinstance(raw, str) and raw:
                 self.evaluated_raw.add(raw)
@@ -272,7 +274,26 @@ def featurize_ledger(entries: list[dict], *, node: str, spec_suite: str, sign: f
     info). ``sign`` is +1 for a maximised metric and -1 for a minimised one (as the table's Δ̂); ``sigma_node`` is the
     table's σ_node; ``budget_w`` the campaign's W under ``w_semantics`` ``manager_calls`` (G5-W A; B is not built in
     the engine either). ``info["raw_state_missing"]`` counts the featurised steps whose two raw-state fields are NaN
-    because a record lacks raw code states."""
+    because a record lacks raw code states.  The G.5 entry point refuses the D.3c-only ``diff_application`` field."""
+    return _featurize_ledger(entries, node=node, spec_suite=spec_suite, sign=sign, sigma_node=sigma_node,
+                             budget_w=budget_w, w_semantics=w_semantics, memory_mode=memory_mode,
+                             allow_diff_application=False)
+
+
+def featurize_d3c_ledger(entries: list[dict], *, node: str, spec_suite: str, sign: float, sigma_node: float,
+                         budget_w: int, w_semantics: str, memory_mode: str) -> tuple[dict, dict]:
+    """D.3c offline oracle; unlike G.5, controlled E1 skips carry ``diff_application``."""
+    return _featurize_ledger(entries, node=node, spec_suite=spec_suite, sign=sign, sigma_node=sigma_node,
+                             budget_w=budget_w, w_semantics=w_semantics, memory_mode=memory_mode,
+                             allow_diff_application=True)
+
+
+def _featurize_ledger(entries: list[dict], *, node: str, spec_suite: str, sign: float, sigma_node: float,
+                      budget_w: int, w_semantics: str, memory_mode: str,
+                      allow_diff_application: bool) -> tuple[dict, dict]:
+    if not allow_diff_application and any(isinstance(entry, dict) and "diff_application" in entry
+                                          for entry in entries):
+        raise FeatureError("G.5 ledger entries must not carry diff_application (D.3c only)")
     code = check_node(node, spec_suite)
     if w_semantics != "manager_calls":
         raise FeatureError("budget_frac_left is defined for W counting manager calls (G5-W A) only")
