@@ -391,3 +391,71 @@ would diverge from A3/A5. Revise the rule to the eight-node T0 arm population, a
 re-check that delta.
 
 FINAL VERDICT: NOT ACCEPTED @ b41e16ed6e7b027d392910749e757119ba7432e5
+
+---
+
+# Addendum: the eight-node T0 arm population, @ `33861bf905f93c1ef0375faf8a2797a91c2cc74f`
+
+## Scope
+
+**Target.** One commit, `33861bf9`, on the reviewed `b41e16ed`. It changes `a4_run.py` (+?/−?, net −22),
+`a4_freeze.py`, two test files and one draft paragraph. The rule follows the corrected card.
+
+## (4) Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main `8df52bf7`.
+- The branch merges cleanly into main.
+
+## (1) The eight-node set is used in all three places, with nothing skipped: pass
+
+- `_validate_table_rows("sweep2")`, the Sweep 1 loops in `build_inputs` and `load_signed_manifest`, and the
+  checker's `_check_sources` all use `p3_split.T0_NODES`. That is the eight T0 nodes including `openml_wdbc`, the
+  same set as `gate_input_builder.ALL_T0`.
+- `_sweep1_primary_rows` is removed. No Sweep 1 or Sweep 2 row is skipped by node.
+- A node outside the eight T0 or the T1 suites is still a STOP ("out of scope"; tested).
+- `sweep1_excluded_nodes` is removed consistently from `a4_run.MANIFEST_KEYS`, `a4_freeze.MANIFEST_KEYS`, the
+  builder, the manifest load and the checker, and a test asserts it is absent.
+- The Sweep 1 NaN reader, hash-before-parse, and strict IDs, nodes and hashes are unchanged.
+- No `primary["t0_nodes"]` use remains in `a4_run.py` or `a4_freeze.py`. A4 has no evaluation step, so nothing
+  needs the seven-node set.
+
+## (2) PRE-SELECT keys: pass
+
+The expected PRE-SELECT nodes are now `T0_NODES ∪ t1_nodes`, in the scorer (`a4_run.py:1971–1972`) and in the
+record checker (`a4_freeze.py:1474–1476`). Nodes without a labelled dev row are listed in `left_out` as "no labelled
+dev row", so the score is the node-equal mean over eight T0 plus T1 nodes, as ARMS-WDBC A prescribes for A3.
+
+## (3) Population identity with A3/A5: pass by construction, with one minor
+
+- The population comes from the same function, `gate_input_builder.primary_dev_population`. It is called over the
+  full Sweep 2, G.5 and Sweep 1 tables, WDBC included, with node-scoped repeat keys.
+- WDBC dev rows are therefore treated exactly as in A3/A5.
+- The checker's end-to-end fixture now uses a real WDBC train instance.
+- The synthetic 6,658-row roster test passes (`test_c3_a4_run.py:178, 416–418`), and Sweep 2 WDBC rows are accepted
+  (`test_sweep2_wdbc_is_in_the_arm_population_not_just_evaluation`).
+
+**Minor (carried over, n4).** `_builder_primary_dev` passes `split_sha256` only for G.5, while the A3 builder passes
+each source's digest. T0 assignments are the same in v1 and v2, so the result does not change. Even so, passing the
+record's split digest for Sweep 2 and Sweep 1, plus one test asserting equality with the `arms_freeze` call on a
+fixture with a WDBC train/dev repeat-key pair, would make the identity explicit.
+
+## (5) Tests and full-suite status
+
+- **My run at `33861bf9`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **109 passed, 7 skipped**. This matches
+  Local's checkpoint.
+- **Matched full suite: not yet reported.** Local's checkpoint (`local-report-20261211-a4-sweep1-reader` @
+  `2dca3d39`, `reports/20261211-a4-eight-node-correction-checkpoint.md`) says it "is running".
+- **Condition.** Before the merge, Local must commit the matched full-suite comparison at `33861bf9` with 0 new
+  FAILED/ERROR IDs. The delta is confined to the A4 modules and their tests, so a clean focused suite plus that
+  matched comparison is enough.
+
+## Before Compute reruns `build-inputs`
+
+Two values-free checks are still recommended:
+
+- the Sweep 2 node counts, which should be 8 T0 plus 8 T1 nodes giving 6,658;
+- separate counts of `NaN`, `Infinity` and `-Infinity` tokens per feature key, for all three tables. The reader
+  admits only `NaN`, in the declared nullable fields.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ 33861bf905f93c1ef0375faf8a2797a91c2cc74f
