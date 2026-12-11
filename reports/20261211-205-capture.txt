@@ -1,0 +1,49 @@
+# compute/20261211-01 addendum — capture 20261211-205
+# generated 2026-12-11 (UTC)
+
+$ git rev-parse origin/main origin/coord/coordinator origin/coord/compute origin/compute-20261211-addendum-205
+394e6102951508511ee57c9c7287f128f5269f0c
+a24c3f48057ec01cfdc5f3b514f30214ee311764
+988e3196e79af1937ff5b8af6234940a7083e8d0
+af46ec21fa3b79d5385d07a7ee58ddf186b46cae
+
+$ git log --format="%H %ad %s" --date=iso -3 origin/compute-20261211-addendum-205
+af46ec21fa3b79d5385d07a7ee58ddf186b46cae 2026-12-11 04:49:57 +0100 compute(20261211-01): fix R8 location wording in addendum (review minor)
+2eeba5e1e62675f322387a39d5b17b5ea83bc37c 2026-12-11 04:47:40 +0100 compute(20261211-01): clarify train/dev root count in addendum
+5fcc25d5f5cbb980c8f56c126684c756b559a29c 2026-12-11 04:44:17 +0100 compute(20261211-01): docs-only diagnostics record addendum (R1-R8 conditions)
+
+$ git diff --stat 4d1c36728a6c0aaf482e76a62071355be7554bb3..af46ec21fa3b79d5385d07a7ee58ddf186b46cae
+ .../ADDENDUM_20261211.md                           | 105 +++++++++++++++++++++
+ .../SHA256SUMS.addendum                            |   1 +
+ 2 files changed, 106 insertions(+)
+
+$ git diff --name-status 4d1c3672..af46ec21f
+A	docs/r1/reports/theory_diagnostics_20261211/ADDENDUM_20261211.md
+A	docs/r1/reports/theory_diagnostics_20261211/SHA256SUMS.addendum
+
+$ cd docs/r1/reports/theory_diagnostics_20261211 && shasum -a 256 -c SHA256SUMS
+./attempt-a-setup-refusal/diagnostics.log: OK
+./attempt-a-setup-refusal/preflight/theory_diagnostics_preflight.json: OK
+./attempt-a-setup-refusal/preflight/theory_diagnostics_preflight.md: OK
+./attempt-a-setup-refusal/run/theory_diagnostics_run.json: OK
+./attempt-a-setup-refusal/run/theory_diagnostics_run.md: OK
+./attempt-a-setup-refusal/SETUP-REFUSAL.md: OK
+./diagnostics.log: OK
+./preflight/theory_diagnostics_preflight.json: OK
+./preflight/theory_diagnostics_preflight.md: OK
+./RECORD.md: OK
+./run/theory_diagnostics_run.json: OK
+./run/theory_diagnostics_run.md: OK
+
+$ shasum -a 256 -c SHA256SUMS.addendum
+./ADDENDUM_20261211.md: OK
+
+$ shasum -a 256 ADDENDUM_20261211.md SHA256SUMS.addendum
+169e34299f98df4c11f9ef0b9a05e74a9e1b85202658fe4ba9d9dba7ef8e81da  ADDENDUM_20261211.md
+58ca7322dc5667d183577982fef8490eb2377abf570d5130e40dc5035fd4e5ee  SHA256SUMS.addendum
+
+$ git show 4d1c3672:docs/r1/reports/theory_diagnostics_20261211/RECORD.md | shasum -a 256
+0ada8915a72c2f1f16598db42db41dfd2bb2f8313729c0f25aee1a8be3872e7b  -
+
+$ git show 4d1c3672:docs/r1/reports/theory_diagnostics_20261211/SHA256SUMS | shasum -a 256
+41ca89e6552b367dc1e5f2da3fe909976bf53dc35893e14507dd2b195f2f28e8  -
