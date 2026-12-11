@@ -10,7 +10,11 @@ The author has not yet chosen whether the shared baseline is charged inside
 (the current draft proposal).  ``baseline_policy`` is therefore explicit and
 required.  The separate policy uses one receipt per instance, forbids per-arm
 baseline charges and accounts the shared setup once; neither policy is silently
-selected.
+selected.  ``verify_seed_policy`` is likewise explicit: A0 is verify-less,
+controlled arms use either fresh per-call pairs or one authorized fixed pair per
+instance.  Reusing a fixed pair instead of the draft's fresh per-call pairs, and
+adapting the accepted C2 harness to the separate-baseline policy, remain
+pre-launch author/engineering decisions.
 """
 from __future__ import annotations
 
