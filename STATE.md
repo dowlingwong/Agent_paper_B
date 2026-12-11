@@ -1098,3 +1098,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **03:45:** HPO-REF record branch (ea434425) verifies except a missing completion-cotenancy.log (gitignored) → Compute to force-add; then merge. Local on A4 Sweep 1 fix (step 408). step-5 100.57 CNY.
 
 **04:05:** HPO-REF final record MERGED to main (a8371656; 13/13 SHA256SUMS incl. cotenancy log) + review files. HPO-REF stage closed. Local delivered D.3c C1 controller hook (harness branch local-20261211-d3c-c1 @ c9d26a8d; worker review accepted) but the P0 A4 Sweep 1 fix is not yet pushed → priority reminder carded.
+
+**04:30:** Diagnostics P1/P2 ran (compute 204; attempt a shallow-clone setup refusal preserved; attempt b complete; train/dev only) → coordinator review routed. Local round timed out and sat idle → restarted (A4 Sweep 1 fix first).
