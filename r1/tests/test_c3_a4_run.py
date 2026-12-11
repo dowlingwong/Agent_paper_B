@@ -511,6 +511,77 @@ def _replace_table_bytes(world, source):
     return raw
 
 
+def test_forbidden_fields_are_projected_accounted_and_never_reach_a4_consumers(world, tmp_path):
+    _, baseline_result, baseline_loaded = _build(world)
+    metric_sentinel = "FORBIDDEN_METRIC_SENTINEL"
+    value_sentinel = "FORBIDDEN_VALUE_SENTINEL"
+    for source in ("sweep2", "g5"):
+        for row in world["tables"][source]:
+            row["metric"] = metric_sentinel
+    world["tables"]["g5"][0]["value"] = value_sentinel
+    world["tables"]["g5"][1]["delta_hat"] = "-Infinity"  # signed T1 sentinel; not an A4 input
+    raw_sweep2 = _replace_table_bytes(world, "sweep2")
+    raw_g5 = _replace_table_bytes(world, "g5")
+    for row in world["sweep1"]:
+        row["metric"] = metric_sentinel
+    raw_sweep1 = _raw_table_bytes(world["sweep1"])
+    sweep1_path = tmp_path / "sweep1.jsonl"
+    sweep1_path.write_bytes(raw_sweep1)
+    world["primary"]["feature_tables"]["sweep1"]["arms_proposals_sha256"] = A._sha(raw_sweep1)
+
+    storage, result, loaded = _build(world, sweep1_rows=None, sweep1_path=sweep1_path)
+    expected_drops = {
+        "sweep1": {"metric": len(world["sweep1"])},
+        "sweep2": {"metric": len(world["tables"]["sweep2"])},
+        "g5": {"metric": len(world["tables"]["g5"]), "value": 1},
+    }
+    assert result["manifest"]["dropped_forbidden_fields"] == expected_drops
+    assert loaded.manifest["dropped_forbidden_fields"] == expected_drops
+    assert storage.read_bytes("inputs/sweep2/proposals.jsonl") == raw_sweep2
+    assert storage.read_bytes("inputs/g5/proposals.jsonl") == raw_g5
+    assert storage.read_bytes("inputs/sweep1/repeat_keys.jsonl") == raw_sweep1
+    assert result["manifest"]["sources"]["sweep2"]["sha256"] == A._sha(raw_sweep2)
+    assert result["manifest"]["sources"]["g5"]["sha256"] == A._sha(raw_g5)
+    assert all(not (A.FORBIDDEN_TABLE_FIELDS & set(row)) for row in loaded.row_by_pid.values())
+    assert all(not (A.FORBIDDEN_TABLE_FIELDS & set(row)) for row in loaded.sweep1_rows)
+    assert loaded.row_by_pid[world["tables"]["g5"][1]["proposal_id"]]["delta_hat"] == "-Infinity"
+    assert loaded.manifest["calibration"] == baseline_result["manifest"]["calibration"]
+    assert loaded.primary_dev == baseline_loaded.primary_dev
+    assert loaded.inert_ids == baseline_loaded.inert_ids
+    prior = A.PM.ManagerQuestionPrior(llm=None, fallback=None, model_id=world["runtime"]["model"])
+    for pid, row in loaded.row_by_pid.items():
+        assert prior.prompt(row) == prior.prompt(baseline_loaded.row_by_pid[pid])
+
+    _predict(world, storage, loaded)
+    _replay(world, storage, loaded)
+
+    def scorer(predict, rows, bases):
+        assert all("metric" not in row and "value" not in row for row in rows)
+        assert all(not (A.FORBIDDEN_TABLE_FIELDS & set(row["features"])) for row in rows)
+        return {"score": 0.25, "per_node": {"digits_mlp": 0.25, "mlab_cifar10": 0.25}, "left_out": {}}
+
+    _score(world, storage, loaded, preselect_scorer=scorer)
+    for path in ("attempt-01/calls.jsonl", "attempt-01/replay_calls.jsonl", "attempt-01/preselect.json",
+                 "attempt-01/calibration.json", "attempt-01/predictions.json"):
+        text = storage.read_bytes(path).decode()
+        assert metric_sentinel not in text and value_sentinel not in text
+
+
+def test_load_signed_manifest_rederives_forbidden_field_drop_accounting(world):
+    for row in world["tables"]["sweep2"]:
+        row["metric"] = "FORBIDDEN_METRIC_SENTINEL"
+    _replace_table_bytes(world, "sweep2")
+    storage, _, _ = _build(world)
+    tampered = json.loads(storage.read_bytes("inputs_manifest.json"))
+    tampered["dropped_forbidden_fields"]["sweep2"]["metric"] += 1
+    raw = A._json_bytes(tampered)
+    storage.files["inputs_manifest.json"] = raw
+    with pytest.raises(A.ProtocolStop, match="dropped-forbidden-field accounting differs"):
+        A.load_signed_manifest(storage=storage, expected_sha256=A._sha(raw), primary=world["primary"],
+                               assignment_loader=lambda primary: world["assignments"],
+                               population_loader=_synthetic_primary_dev)
+
+
 @pytest.mark.parametrize(("source", "field"), [
     ("sweep2", "last_key_delta_z"),
     ("g5", "rows_log"),

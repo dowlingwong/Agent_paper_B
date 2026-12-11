@@ -84,7 +84,7 @@ def _primary(p, tmp_path, monkeypatch):
                          "instance_seed": int(instance.rsplit("__s", 1)[1]),
                          "node": node, "incumbent_hash": f"{node}-r", "candidate_hash": f"{node}-c{i}",
                          "noop": source == "sweep2" and i == 0, "duplicate": False,
-                         "features": {"budget_frac_left": 1.0}})
+                         "metric": "FORBIDDEN_METRIC_SENTINEL", "features": {"budget_frac_left": 1.0}})
         path = root / "inputs" / f"{source}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         data = "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows).encode()
@@ -101,11 +101,11 @@ def _primary(p, tmp_path, monkeypatch):
     sweep1_rows = [{"proposal_id": f"sweep1:{sweep1_train_instance}:t9999", "instance": sweep1_train_instance,
                     "instance_seed": int(sweep1_train_instance.rsplit("__s", 1)[1]),
                     "node": duplicate_row["node"], "incumbent_hash": duplicate_row["incumbent_hash"],
-                    "candidate_hash": duplicate_row["candidate_hash"], "features": {}},
+                    "candidate_hash": duplicate_row["candidate_hash"], "metric": "FORBIDDEN_METRIC_SENTINEL", "features": {}},
                    {"proposal_id": f"sweep1:{wdbc_train_instance}:t9999", "instance": wdbc_train_instance,
                     "instance_seed": int(wdbc_train_instance.rsplit("__s", 1)[1]),
                     "node": "openml_wdbc", "incumbent_hash": "wdbc-r", "candidate_hash": "wdbc-c",
-                    "features": {}}]
+                    "metric": "FORBIDDEN_METRIC_SENTINEL", "features": {}}]
     sweep1_path = root / "inputs" / "sweep1.jsonl"
     sweep1_path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in sweep1_rows))
     sweep1_sha = sha(sweep1_path.read_bytes())
@@ -396,6 +396,8 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
         receipts[source] = {"path": rel, "sha256": write_json(root / rel, {
             "schema": R.RECEIPT_SCHEMA, "source": source, "tier": tier, "stage": "traindev",
             "split_sha256": p3_split.P3_SPLIT_V2_SHA256, "counts": {"evaluation_rows": 0}})}
+    dropped_forbidden = {source: {"metric": len(rows_by_source[source])} for source in ("sweep2", "g5")}
+    dropped_forbidden["sweep1"] = {"metric": len(sweep1_rows)}
     manifest = {"schema": AF.INPUTS_SCHEMA, "development": False, "code_commit": code,
                 "code_review_commit": review,
                 "primary_record": {"path": AF.PRIMARY_RECORD_PATH, "sha256": AF.PRIMARY_RECORD_SHA256},
@@ -406,6 +408,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                 "t1_nodes": sorted(primary["t1"]["suites"]), "n_predictions": len(ids),
                 "proposal_ids_sha256": sha("".join(f"{pid}\n" for pid in sorted(ids)).encode()),
                 "sources": sources, "inert_ids": inert,
+                 "dropped_forbidden_fields": dropped_forbidden,
                 "inert_ids_sha256": sha("".join(f"{pid}\n" for pid in sorted(inert)).encode()),
                 "calibration": {"population": "PRE-DUP primary dev", "ids": calibration_ids,
                                 "ids_sha256": fit_ids_sha, "n_rows": len(calibration_ids),
@@ -616,6 +619,12 @@ def test_synthetic_development_dry_run_record_check(paper, tmp_path, monkeypatch
                 "fallback_limit_percent": 1.0, "fallback_reasons": frozenset(AF.C.FALLBACK_REASONS),
                 "max_attempts": 2}
     manifest = json.loads((root / "inputs_manifest.json").read_text())
+    _, _, _, checked_rows = AF._check_sources(manifest, root, primary, expected)
+    assert all("metric" not in row for row in checked_rows.values())
+    drop_tamper = json.loads((root / "inputs_manifest.json").read_text())
+    drop_tamper["dropped_forbidden_fields"]["sweep2"]["metric"] += 1
+    with pytest.raises(AF.A4FreezeError, match="dropped-forbidden-field accounting differs"):
+        AF._check_sources(drop_tamper, root, primary, expected)
     completion = json.loads((root / "completion.json").read_text())
     completion["calibration"]["unexpected"] = "forbidden"
     with pytest.raises(AF.A4FreezeError, match="calibration population"):
