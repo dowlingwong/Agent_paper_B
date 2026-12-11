@@ -1,0 +1,27 @@
+# D.3c state, 2026-12-11T20:37:30Z
+main tip: d25185cd5bbba4eadeae1f74c93f59f9810f2487
+pre-declaration sha256 on main:
+fb663aa94a698e13ecb9b05e4dfa9a2ce55444f5ab74df9ac9128b8d9de31c01  -
+predecl key fields:
+20:approved: false
+21:frozen: false
+39:paper_code_candidate: 717f54500c4a30dc8d184e4d3de195fef35406fa
+40:paper_code_tree: 276e6d92e833852700bdc4dca0022bc924943e15
+41:launch_paper_commit: <pending: coordinator-published integration commit with the pinned code bytes>
+42:harness_commit: 0af0a49c4bee598231ab6f2193d3e25a93838a9b
+C5/C6/C8 file hashes on main:
+r1/c3/d3c_runner.py  b2faf8db86295bda239a01599e42f90823293bf26b40e6157ecf87bb2e7b59c9
+r1/c3/d3c_audit.py  dc7493f26c53187a95248d14e0afed90bf1f7004bfd86f18481498c5c479825e
+r1/c3/d3c_placement.py  2e5d82fe5281e2862882ae793b3307ce3d83f964b3e8939739b1015acedf6743
+r1/c3/d3c_tree.py  863bb247e31d65aeaa74d5ae56de9c18e71a237b19bf14aa5a87043bc3e591cd
+authorization draft sha256 (writer-20261211-03):
+b330e078f34b9f675227036d09158b70bcd737084328a44f4f720c4043ad3686  -
+authorization draft approved/pin lines:
+10:approved: false
+15:paper_commit: <pin>
+16:harness_commit: <pin>
+17:launch_spec_sha256: <pin>
+20:baseline_policy: <author decision>  # recommended counted_in_w
+21:verify_seed_policy: <author decision>  # recommended per_call
+bundle review sha256:
+81173334022056b0a0caf64a872e0969c9000a0466d76a90ec54dd7200f3ef7d  -

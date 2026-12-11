@@ -1,0 +1,8 @@
+# Compute journal tail, 2026-12-11T20:37:30Z
+round: ae8af218bd224d00b6a16d57e7f44fc9 phase: work journal time: 2026-12-11T20:34:01+00:00
+intents: 366
+2026-12-11T10:08:20+00:00 | compute/20261210-01 | submitted | a4-preflight-20261211h | tmux:a4-preflight-20261211h pane_pid 25659; root /data1/zli538/a4_preflight_20261211h; log a4-preflight-20261211h.log; code c04ffc2a detached; measure->admit->p
+2026-12-11T12:03:45+00:00 | compute/20261210-01 | submitted | a4-preflight-20261211i | tmux:a4-preflight-20261211i pane_pid 874551; root /data1/zli538/a4_preflight_20261211i; script /data1/zli538/run_a4_preflight_i.sh; log a4-preflight-20261211i.l
+2026-12-11T12:16:20+00:00 | compute/20261210-01 | submitted | a4-build-inputs-20261211j | tmux:a4-build-inputs-20261211j pane_pid 967750; root /data1/zli538/a4_build_inputs_20261211j; script /data1/zli538/run_build_inputs_j.sh; log build-inputs-20261
+2026-12-11T13:00:11+00:00 | compute/20261210-01 | submitted | a4-build-inputs-20261211k | tmux:a4-build-inputs-20261211k pane_pid 1276409; root /data1/zli538/a4_build_inputs_20261211k; script sha256 d962d4c8c512db0616b92f0e98cfa1ed30f80c449492b495f28
+2026-12-11T15:27:33+00:00 | compute/20261210-01 | submitted | a4-build-inputs-20261211l | tmux:a4-build-inputs-20261211l pane_pid 2467940; root /data1/zli538/a4_build_inputs_20261211l; script /data1/zli538/run_build_inputs_l.sh sha256 9cece4586604852

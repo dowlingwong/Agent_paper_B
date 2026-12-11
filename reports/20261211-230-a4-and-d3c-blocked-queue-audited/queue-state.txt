@@ -1,0 +1,25 @@
+# Compute queue state, 2026-12-11T20:37:30Z
+--branch tips--
+origin/main d25185cd5bbba4eadeae1f74c93f59f9810f2487 2026-12-11 21:24:15 +0100 Merge the reviewed D.3c engineering units (C4, fixture, sidecar, seed namespaces, C7, C5/C6/C8, draft pins; no run authority)
+origin/coord/coordinator d309709b45ab3cd8536c966293c9f7da77001832 2026-12-11 21:24:18 +0100 coord: D.3c bundle on main
+origin/coord/compute ed7df798b8e9174e4891670c66de4b42d3ed82f6 2026-12-11 21:03:46 +0100 compute 229: state branch tip without self-reference
+
+--recent coordinator commits--
+d309709b4 coord: D.3c bundle on main
+5992e8012 coord: D.3c bundle conditions carded
+f0ca902a2 coord: D.3c bundle review + suite
+49c5c4c60 coord: D.3c smoke authorization + pins carded
+8219be631 coord: D.3c C5/C6/C8 carded; two policy choices to the author
+321ec898c coord: A4 run authorization ready for signature
+646e39f01 coord: A4 authorization final recheck routed
+da6e5a42a coord: A4 root fix on main; rebuild + note update carded
+
+--Compute cards--
+tasks/compute/20261210-01-hpo-ref-prep.md  [180 lines]
+tasks/compute/20261210-02-d3c-smoke.md  [16 lines]
+tasks/compute/20261211-01-theory-diagnostics-run.md  [17 lines]
+
+--A4/D3c signatures on any ref--
+A4 signed path commits: 0
+A4 PLAN rows: 0
+D3c signed auth path commits: 0

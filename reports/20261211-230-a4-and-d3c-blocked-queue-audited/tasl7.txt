@@ -1,0 +1,54 @@
+## date
+2026-12-11T20:36:18Z
+## host
+TASL-7
+## tmux
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+## gpu
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 24564 MiB, 48 MiB, 24025 MiB, 0 %
+## gpu apps
+## locks
+/home/dowling/r1_tracks/bin/
+/home/dowling/r1_tracks/launch/
+/home/dowling/r1_tracks/logs/
+/home/dowling/r1_tracks/models/
+/home/dowling/r1_tracks/opt/
+/home/dowling/r1_tracks/out/
+/home/dowling/r1_tracks/remotes/
+/home/dowling/r1_tracks/scratch/
+/home/dowling/r1_tracks/t1_tasl/
+/home/dowling/r1_tracks/venv/
+/home/dowling/r1_tracks/work/
+/home/dowling/r1_tracks/venv/.lock
+## paperb procs
+2832158 bash -c echo "## date"; date -u +%FT%TZ; echo "## host"; hostname; echo "## tmux"; tmux ls 2>&1; echo "## gpu"; nvidia-smi --query-gpu=index,uuid,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader 2>&1; echo "## gpu apps"; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader 2>&1; echo "## locks"; ls -d /home/dowling/r1_tracks/*/ 2>/dev/null | head -20; find /home/dowling/r1_tracks -maxdepth 2 -name "*.lock" 2>/dev/null | head -10; echo "## paperb procs"; pgrep -u dowling -af "paperb|d3c|a4_|g5_|llama-server|p4_job" 2>/dev/null | head -10
+/home/dowling/r1_tracks/t1_tasl/paper_note2/archive/old_b_2026-10-09/code/requirements.lock free
+/home/dowling/r1_tracks/t1_tasl/paper_g4.old_9c2979a2_20261122T224911Z/archive/old_b_2026-10-09/code/requirements.lock free
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add1_20261201/archive/old_b_2026-10-09/code/requirements.lock free
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add1_20261201/docs/r1/reports/g5_p11_engineering_20261128_rerun/tasl2/runs/g5-p11-20261128T033600Z-infra/_remote/claims.lock free
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add1_20261201/docs/r1/reports/g5_p11_engineering_20261128_rerun/tasl2/runs/g5-p11-20261128T033600Z-lease/_remote/claims.lock free
+/home/dowling/r1_tracks/t1_tasl/data/mlab_imdb/pretrained/.cache/huggingface/download/tokenizer_config.json.lock free
+/home/dowling/r1_tracks/t1_tasl/data/mlab_imdb/pretrained/.cache/huggingface/download/config.json.lock free
+/home/dowling/r1_tracks/t1_tasl/data/mlab_imdb/pretrained/.cache/huggingface/download/model.safetensors.lock free
+/home/dowling/r1_tracks/t1_tasl/data/mlab_imdb/pretrained/.cache/huggingface/download/tokenizer.json.lock free
+/home/dowling/r1_tracks/t1_tasl/data/mlab_imdb/pretrained/.cache/huggingface/download/vocab.txt.lock free
+/home/dowling/r1_tracks/t1_tasl/paper_xc2/archive/old_b_2026-10-09/code/requirements.lock free
+/home/dowling/r1_tracks/t1_tasl/paper_g4/archive/old_b_2026-10-09/code/requirements.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--stanfordnlp--imdb/db47d16b5c297cc0dd625e519c81319c24c9149e70e8496de5475f6fa928342c.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--stanfordnlp--imdb/9efdff48906733be2fa05e4538f017d2fbec7afc.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--stanfordnlp--imdb/b52e26e2f872d282ffac460bf9770b25ac6f102cda0e6ca7158df98c94e8b3da.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--stanfordnlp--imdb/74d14fbfcbb39fb7d299c38ca9f0ae6d231bf97108da85d620027ba437b6d52e.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--zalando-datasets--fashion_mnist/fb36d8b5b74a491bce99357dcee62a32d347a356ea2a35d1c9057e7a7435ca5a.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--zalando-datasets--fashion_mnist/acdf0b8d2f7e1a4663ec762f3c1072a6ef8c2b16.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--zalando-datasets--fashion_mnist/a5769a70af055b15ada8bd3dad9057557554fdd30e17cba45e7ef0f8bf79c5bb.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--uoft-cs--cifar10/1bde2d4f7fb386ce419b1176a402a367371ad025.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--uoft-cs--cifar10/8428b53a88a11ac374111006708df51469e315a22ac6d66470afd9c78d2ae883.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/hub/.locks/datasets--uoft-cs--cifar10/841389e6f2d64f28bf17310e430aebac20ec3ba611a3c5e231dc93c645ce84de.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/_home_dowling_r1_tracks_t1_tasl_hf_datasets_uoft-cs___cifar10_plain_text_0.0.0_0b2714987fa478483af9968de7c934580d0bb9a2.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/_home_dowling_r1_tracks_t1_tasl_hf_datasets_zalando-datasets___fashion_mnist_fashion_mnist_0.0.0_531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/uoft-cs___cifar10/plain_text/0.0.0/0b2714987fa478483af9968de7c934580d0bb9a2.incomplete_info.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/uoft-cs___cifar10/plain_text/0.0.0/0b2714987fa478483af9968de7c934580d0bb9a2_builder.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/stanfordnlp___imdb/plain_text/0.0.0/e6281661ce1c48d982bc483cf8a173c1bbeb5d31.incomplete_info.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/stanfordnlp___imdb/plain_text/0.0.0/e6281661ce1c48d982bc483cf8a173c1bbeb5d31_builder.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/_home_dowling_r1_tracks_t1_tasl_hf_datasets_stanfordnlp___imdb_plain_text_0.0.0_e6281661ce1c48d982bc483cf8a173c1bbeb5d31.lock free
+/home/dowling/r1_tracks/t1_tasl/hf/datasets/zalando-datasets___fashion_mnist/fashion_mnist/0.0.0/531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2_builder.lock free

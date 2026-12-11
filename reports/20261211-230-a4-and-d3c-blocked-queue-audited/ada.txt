@@ -1,0 +1,39 @@
+## date
+2026-12-11T20:36:37Z
+## host
+ucrtasl
+zli538
+## tmux
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+## gpu
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 49140 MiB, 5 MiB, 48427 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 49140 MiB, 9171 MiB, 39261 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 49140 MiB, 8914 MiB, 39518 MiB, 100 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 49140 MiB, 5 MiB, 48427 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 49140 MiB, 9120 MiB, 39313 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 49140 MiB, 5 MiB, 48427 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 49140 MiB, 3747 MiB, 44685 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 49140 MiB, 5 MiB, 48427 MiB, 0 %
+## gpu apps
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3719724, nvidia-cuda-mps-server, 28 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3719635, ../.venv-gs/bin/python, 3020 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3803647, ../.venv-gs/bin/python, 3012 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3843893, ../.venv-gs/bin/python, 3016 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633739, nvidia-cuda-mps-server, 28 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633529, ../.venv-gs/bin/python, 3054 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3561106, ../.venv-gs/bin/python, 2840 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 4189391, ../.venv-gs/bin/python, 2840 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633689, nvidia-cuda-mps-server, 28 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 2633266, ../.venv-gs/bin/python, 3380 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 3607156, ../.venv-gs/bin/python, 2840 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 3636982, ../.venv-gs/bin/python, 2840 MiB
+GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 248241, /data2/yuanliu/forgersi/venvs/isaacsim51/bin/python, 3706 MiB
+## paperb/a4/d3c procs
+268295 bash -c echo "## date"; date -u +%FT%TZ; echo "## host"; hostname; id -un; echo "## tmux"; tmux ls 2>&1; echo "## gpu"; nvidia-smi --query-gpu=index,uuid,memory.total,memory.used,memory.free,utilization.gpu --format=csv,noheader 2>&1; echo "## gpu apps"; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader 2>&1; echo "## paperb/a4/d3c procs"; pgrep -u zli538 -af "paperb|a4_|a4-|d3c|llama-server" 2>/dev/null | head -10; echo "## roots"; ls -d /data1/zli538/a4-predict* /data1/zli538/*d3c* /data1/zli538/a4_build_inputs_20261211l /data1/zli538/a4_preflight_20261211i 2>/dev/null; echo "## free"; df -BG /data1 | tail -1
+## roots
+/data1/zli538/a4_build_inputs_20261211l
+/data1/zli538/a4_preflight_20261211i
+## free
+/dev/sda1          7097G 4599G     2141G  69% /data1

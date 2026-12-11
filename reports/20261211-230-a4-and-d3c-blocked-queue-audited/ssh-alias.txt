@@ -1,0 +1,7 @@
+# SSH aliases and reachability, 2026-12-11T20:37:31Z
+tasl2       -> TASL-2 (direct IP 100.120.160.70)
+tasl7       -> TASL-7 (direct IP 100.106.74.51)
+ada_server  -> ucrtasl/Ada (direct IP 100.79.185.61)
+deepthought -> deepthought.etp.kit.edu
+MagicDNS aliases portal_zhixu / experiment_zhixu remain unresolved from this session (report 228);
+direct-IP aliases answered read-only commands for all four hosts.

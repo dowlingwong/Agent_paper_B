@@ -1,0 +1,13 @@
+# A4 state, 2026-12-11T20:37:30Z
+A4 draft (writer-20261211-02-a4-run-authorization) sha256:
+c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648  -
+approved/signed lines:
+100:approved: false
+123:signed_utc: <pending>
+124:signed_by: <pending>
+code 265d1616 ancestor of main: yes
+review 0ea2bc48 ancestor of main: yes
+signed note path commits on any ref: 0
+main PLAN rows R1-A4-PREDICT-ONLY: 0
+5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6  /data1/zli538/a4_build_inputs_20261211l/inputs-20261211l/inputs_manifest.json
+99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85  /data1/zli538/a4_preflight_20261211i/measurement-20261211i.json
