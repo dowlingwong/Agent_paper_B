@@ -19,7 +19,7 @@
   **616 `openml_wdbc` rows**. Sweep 2 (5,012) ∪ G.5 (1,646) is **6,658 unique IDs**, intersection
   **0**, and the ID-set digest **`9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010`**
   equals the A5 roster digest. The eight T1 population nodes are exactly the expected eight.
-- **The non-finite tokens are finite and located.** `NaN` appears only as numeric feature values:
+- **The non-finite token counts are exact and located.** `NaN` appears only as numeric feature values:
   **780** tokens in Sweep 1 and **2,204** in Sweep 2 (per-feature counts below); **0** in G.5.
   `Infinity` is **0** in all three tables. `-Infinity` is **0** in Sweep 1/Sweep 2 and **61** in
   G.5, all as the *string* value `"-Infinity"` in field `delta_hat`, not as a numeric token.
@@ -31,7 +31,8 @@
   scope change; **A4 Ada preflight remains blocked**.
 - **No values were read.** The check read only `proposal_id`, `node`, field names, JSON numeric
   types and token counts. No feature value, `delta_hat` value, metric value, label, model, GPU or
-  sealed partition was read or written; nothing on Ada was written.
+  sealed partition was read or written; no table, label or data value was written on Ada (only the
+  run's own script, meta and summary files).
 
 ## Requested checks (all pass)
 
@@ -95,6 +96,9 @@ not say what `metric` contains; the code decision is whether the reader must pro
 admissible feature keys (preferred, no signed-table change) or whether the validator is amended.
 
 As a consequence `build-inputs` will still STOP after Local's NaN/strict-JSON and eight-node fixes.
+The pending Local branch `33861bf909` (`local-20261211-a4-sweep1-reader`, reviewed separately) keeps
+`metric` in the same `FORBIDDEN_TABLE_FIELDS` set and its `_validate_table_rows` still tests the full
+row, so that fix alone does not clear this blocker.
 The values-free `build-inputs` retry should wait for that reviewed reader change.
 
 ## Evidence
@@ -118,6 +122,9 @@ The values-free `build-inputs` retry should wait for that reviewed reader change
 
 - No repository code, test, input, table, label or signed file was changed; a docs-only report
   branch has no `r1/tests` base-vs-tip suite.
+- The checker script is not committed (only its sha256 `4a6c009e…` is recorded); the committed
+  capture itself contains only counts, paths and hashes, so the "no values read" process claim
+  rests on the reviewed script design plus that capture.
 - Table hashes were checked inside the run against the expected signed hashes (3/3 OK).
 - The non-finite accounting was checked to equal the raw token counts for each table
   (`nonfinite_accounting_ok` = true for all three).
@@ -126,9 +133,14 @@ The values-free `build-inputs` retry should wait for that reviewed reader change
 
 ## Review verdict
 
-Pending: an independent read-only reviewer will check this report, the capture and the arithmetic
-against the committed bytes and the main `a4_run.py` before the report is pushed to
-`origin/coord/compute`.
+**Independent read-only review: ACCEPTED** (fresh reviewer, did not write the check; reviewed only
+the committed bytes, the capture, the card and `origin/main:r1/c3/a4_run.py`; no host access and no
+data read). It recomputed every total and per-node sum, verified the roster digest, verified that
+`metric` is in `FORBIDDEN_TABLE_FIELDS` and that `_validate_table_rows` (line 979) and the Sweep 1
+loop (line 1130) reject it, checked `SHA256SUMS-206`, and confirmed the capture leaks no value.
+Non-blocking wording notes were applied: "finite" → "exact", the "nothing written on Ada" phrase
+narrowed to data values, the checker-source caveat and the live-host-check caveat added, and the
+pending Local `metric` note added. The verdict stands on the corrected bytes.
 
 ## What happens next
 
@@ -137,6 +149,6 @@ against the committed bytes and the main `a4_run.py` before the report is pushed
    nullable JSON reader must land in the same reviewed `code_commit`.
 2. Compute then retries the values-free `build-inputs` from that exact commit with
    `--roster-sha256 9ebc6139…`; no prediction run before the A4 authorizations.
-3. No remote work is running for this task. Ada/deepthought/TASL-2/TASL-7 were idle for our
-   account at the time of this report; Ada GPU 7 was empty and the others carried other users'
-   processes.
+3. No remote work is running for this task. A live check at 04:41Z (not part of the committed
+   evidence) found Ada/deepthought/TASL-2/TASL-7 idle for our account; Ada GPU 7 was empty and
+   the others carried other users' processes.
