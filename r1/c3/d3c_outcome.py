@@ -45,6 +45,7 @@ SUMMARY_SCHEMA = "trackg_v2_diff_campaign_summary/v1"
 LEDGER_SCHEMA = "trackg_v2_diff_campaign_ledger/v1"
 ARMS = ("A0", "A2", "A3", "A5")
 NODES = N.NODES
+NODE_METRIC_DIRECTIONS = {node: "maximize" for node in NODES}
 INSTANCE_BLOCKS = N.INSTANCE_BLOCKS
 W = 20
 LLM_CALL_CAP = 80
@@ -66,7 +67,7 @@ COMPUTE_KEYS = frozenset({
 })
 AUDIT_KEYS = frozenset({
     "schema", "campaign_id", "start_config_hash", "final_config_hash", "audit_seeds",
-    "start_metrics", "final_metrics", "worker_seconds",
+    "start_metrics", "final_metrics", "worker_seconds", "gpu_model",
 })
 SIGMA_KEYS = frozenset({"schema", "source_sha256", "values"})
 BASELINE_KEYS = frozenset({"schema", "node", "instance_seed", "instance_id", "config_hash", "metric",
@@ -291,21 +292,29 @@ def _entry_config(entry: Mapping[str, Any]) -> str | None:
     if isinstance(outcome, dict) and isinstance(outcome.get("code_state_sha256"), str) and \
             outcome["code_state_sha256"]:
         return outcome["code_state_sha256"]
+    records = entry.get("runs")
+    if isinstance(records, list):
+        for record in reversed(records):
+            if isinstance(record, dict) and record.get("executed") is True and \
+                    isinstance(record.get("code_state_sha256"), str) and record["code_state_sha256"]:
+                return record["code_state_sha256"]
     tree = entry.get("promoted_tree_sha256")
     if isinstance(tree, str) and tree:
         return tree
     return None
 
 
-def _check_verify(verify: Any) -> None:
+def _check_verify(verify: Any, step: int, instance_seed: int, *, production: bool = True) -> None:
     keys = {"schema", "r", "seeds", "planned_runs", "runs", "pairs", "charged_worker_runs", "complete"}
     if not isinstance(verify, dict) or set(verify) != keys or verify.get("schema") != VERIFY_SCHEMA or \
             verify.get("complete") is not True or verify.get("r") != 2 or verify.get("charged_worker_runs") != 4:
-        raise D3COutcomeError("D.3c verify block does not use the accepted complete r=2 schema")
+        raise D3COutcomeError("malformed or incomplete D.3c verify block does not use the accepted complete r=2 schema")
     seeds = verify.get("seeds")
     if not isinstance(seeds, list) or len(seeds) != 2 or any(type(seed) is not int for seed in seeds) or \
             not seeds[0] < seeds[1]:
         raise D3COutcomeError("D.3c verify seeds must be two strictly increasing integers")
+    if production and seeds != [N.verify_seed(instance_seed, step, 0), N.verify_seed(instance_seed, step, 1)]:
+        raise D3COutcomeError("D.3c verify seeds differ from the declared instance/call namespace")
     planned, runs, pairs = verify.get("planned_runs"), verify.get("runs"), verify.get("pairs")
     if not isinstance(planned, list) or len(planned) != 4 or not isinstance(runs, list) or len(runs) != 4 or \
             not isinstance(pairs, list) or len(pairs) != 2:
@@ -326,8 +335,8 @@ def _check_verify(verify: Any) -> None:
             raise D3COutcomeError("D.3c verify planned runs do not bind the declared pairs")
         prefixes.add(match.group(1))
         expected.append(run)
-    if len(prefixes) != 1:
-        raise D3COutcomeError("D.3c verify planned runs do not share one step prefix")
+    if len(prefixes) != 1 or next(iter(prefixes)) != f"s{step:03d}":
+        raise D3COutcomeError("D.3c verify planned runs do not share the campaign step prefix")
     by_id = {row.get("run_id"): row for row in runs if isinstance(row, dict)}
     if len(by_id) != 4:
         raise D3COutcomeError("D.3c verify actual run IDs are duplicated or malformed")
@@ -370,8 +379,8 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         raise D3COutcomeError("D.3c campaign input has the wrong schema or keys")
     arm, node, seed = campaign["arm"], campaign["node"], campaign["instance_seed"]
     cid = campaign_id(arm, node, seed)
-    if campaign.get("metric_direction") not in ("maximize", "minimize"):
-        raise D3COutcomeError(f"{cid}: metric_direction must be maximize or minimize")
+    if campaign.get("metric_direction") != NODE_METRIC_DIRECTIONS[node]:
+        raise D3COutcomeError(f"{cid}: metric_direction differs from the pinned node specification")
     if not isinstance(campaign["gpu_model"], str) or not campaign["gpu_model"].strip() or \
             len(campaign["gpu_model"]) > 128:
         raise D3COutcomeError(f"{cid}: gpu_model must be a non-empty short string")
@@ -413,6 +422,8 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
     baseline_runs = _executed(_run_records(baseline[0])) if baseline else campaign["baseline_worker_runs"]
     if baseline_runs != campaign["baseline_worker_runs"]:
         raise D3COutcomeError(f"{cid}: baseline worker-run charge differs from its ledger entry")
+    if baseline_policy == "counted_in_w" and baseline_runs < 1:
+        raise D3COutcomeError(f"{cid}: counted_in_w requires an executed baseline")
     if baseline and _entry_config(baseline[0]) != campaign["start_config_hash"]:
         raise D3COutcomeError(f"{cid}: start configuration hash differs from the baseline ledger state")
     if summary["ended_on"] == "no_fundable_candidate" and \
@@ -430,11 +441,22 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         executes += ran > 0
         rule = entry.get("rule_layer") if isinstance(entry.get("rule_layer"), dict) else {}
         rule_action = rule.get("action")
-        is_skip = entry["decision"] == "skipped" or rule_action == "skip"
+        decision = entry["decision"]
+        ran_decisions = {"kept", "discarded", "discarded_divergent", "infrastructure_failure_final"}
+        no_run_decisions = {"skipped", "invalid_proposal", "no_fundable_candidate", "worker_runs"}
+        if ran:
+            if decision not in ran_decisions or rule_action == "skip":
+                raise D3COutcomeError(f"{cid}: executed proposal has an invalid decision/rule combination")
+        else:
+            if decision not in no_run_decisions and not (decision.startswith("not_run_") and rule_action == "skip"):
+                raise D3COutcomeError(f"{cid}: non-executed proposal has an invalid decision/rule combination")
+            if rule_action == "execute":
+                raise D3COutcomeError(f"{cid}: a non-executed proposal cannot carry an execute rule")
+        is_skip = decision == "skipped" or rule_action == "skip"
         skips += is_skip
-        invalid += entry["decision"] == "invalid_proposal"
-        unfundable += entry["decision"] == "no_fundable_candidate"
-        failed += entry["decision"] == "infrastructure_failure_final"
+        invalid += decision == "invalid_proposal"
+        unfundable += decision in ("no_fundable_candidate", "worker_runs")
+        failed += decision == "infrastructure_failure_final"
         rule_skips += rule_action == "skip"
         value_skips += entry["decision"] == "skipped" and rule_action != "skip"
         if rule.get("rule") == "rule_duplicate":
@@ -442,7 +464,10 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
             duplicates_executed += rule_action == "execute" and ran > 0
         verify = entry.get("verify")
         if verify is not None:
-            _check_verify(verify)
+            outcome = entry.get("final_outcome")
+            if not ran or not isinstance(outcome, Mapping) or outcome.get("kind") != "ok":
+                raise D3COutcomeError(f"{cid}: verify requires an executed OK proposal")
+            _check_verify(verify, entry["step"], seed, production=production)
             verify_runs += 4
             verifies += 1
         config = _entry_config(entry) if ran else None
@@ -511,8 +536,9 @@ def _audits_by_campaign(audits: Iterable[Mapping[str, Any]]) -> dict[str, dict]:
             values = audit.get(key)
             if not isinstance(values, list) or len(values) != AUDIT_K or any(not _is_num(v) for v in values):
                 raise D3COutcomeError("D.3c Y-audit metrics must be ten finite values")
-        if not _is_num(audit.get("worker_seconds")) or float(audit["worker_seconds"]) < 0:
-            raise D3COutcomeError("D.3c Y-audit worker_seconds must be finite and non-negative")
+        if not _is_num(audit.get("worker_seconds")) or float(audit["worker_seconds"]) < 0 or \
+                not isinstance(audit.get("gpu_model"), str) or not audit["gpu_model"].strip():
+            raise D3COutcomeError("D.3c Y-audit worker_seconds/GPU metadata is malformed")
         if audit["campaign_id"] in by:
             raise D3COutcomeError(f"{audit['campaign_id']}: duplicate Y-audit row")
         by[audit["campaign_id"]] = audit
@@ -542,14 +568,15 @@ def build_row(campaign: Mapping[str, Any], audit: Mapping[str, Any] | None, base
         if audit["audit_seeds"] != expected_seeds:
             raise D3COutcomeError(f"{cid}: Y-audit seeds differ from the declared namespace law")
         if audit["start_config_hash"] != account["start_config_hash"] or \
-                audit["final_config_hash"] != account["final_config_hash"]:
-            raise D3COutcomeError(f"{cid}: Y-audit configuration hashes differ from the campaign")
+                audit["final_config_hash"] != account["final_config_hash"] or \
+                audit["gpu_model"] != account["gpu_model"]:
+            raise D3COutcomeError(f"{cid}: Y-audit configuration/GPU hashes differ from the campaign")
         deltas = np.asarray(audit["final_metrics"], dtype=float) - np.asarray(audit["start_metrics"], dtype=float)
         if account["metric_direction"] == "minimize":
             deltas = -deltas
         y_raw = float(np.mean(deltas))
-        if account["start_config_hash"] == account["final_config_hash"] and y_raw != 0:
-            raise D3COutcomeError(f"{cid}: identical start/final configurations must have zero Y")
+        if account["start_config_hash"] == account["final_config_hash"] and not np.all(deltas == 0):
+            raise D3COutcomeError(f"{cid}: identical start/final configurations must have zero Y for every seed")
         audit_seconds = float(audit["worker_seconds"])
         audit_seeds = expected_seeds
     row = {
@@ -608,6 +635,8 @@ def _check_row(row: Any) -> None:
         raise D3COutcomeError("a zero-run D.3c row must have zero Y, zero audit charge and unchanged config")
     if row["start_config_hash"] == row["final_config_hash"] and row["y_raw"] != 0:
         raise D3COutcomeError("identical D.3c start/final configurations must have zero Y")
+    if row["metric_direction"] != NODE_METRIC_DIRECTIONS[row["node"]]:
+        raise D3COutcomeError("D.3c row metric direction differs from the pinned node specification")
     if row["arm"] != "A5" and float(row["sidecar_gpu_seconds"]) != 0:
         raise D3COutcomeError("only A5 may charge sidecar GPU time")
     if row["arm"] == "A0" and (float(row["controller_seconds"]) != 0 or row["verifies"] != 0 or
@@ -618,7 +647,7 @@ def _check_row(row: Any) -> None:
     _check_ended_on(row)
 
 
-def validate_table(table: Any, *, sigma_source: bytes | None = None) -> dict:
+def validate_table(table: Any, *, sigma_source: bytes) -> dict:
     if not isinstance(table, dict) or set(table) != TABLE_KEYS or table.get("schema") != SCHEMA or \
             table.get("stage") != STAGE or table.get("arms") != list(ARMS) or table.get("nodes") != list(NODES) or \
             table.get("instances_per_node") != 12 or table.get("worker_run_budget") != W or \
@@ -686,11 +715,11 @@ def build_table(campaigns: Iterable[Mapping[str, Any]], audits: Iterable[Mapping
     return validate_table(table, sigma_source=sigma_source)
 
 
-def load_table(path: str | Path, *, sigma_source: bytes | None = None) -> dict:
+def load_table(path: str | Path, *, sigma_source: bytes) -> dict:
     return validate_table(_read_json(path), sigma_source=sigma_source)
 
 
-def write_table(table: Mapping[str, Any], path: str | Path, *, sigma_source: bytes | None = None) -> Path:
+def write_table(table: Mapping[str, Any], path: str | Path, *, sigma_source: bytes) -> Path:
     validate_table(table, sigma_source=sigma_source)
     return _write_json(table, path)
 
@@ -705,7 +734,7 @@ def _bootstrap_contrast(diffs: np.ndarray, rng: np.random.Generator, boot: int) 
 
 
 def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT,
-            sigma_source: bytes | None = None) -> dict:
+            sigma_source: bytes) -> dict:
     validate_table(table, sigma_source=sigma_source)
     if type(bootstrap_seed) is not int or bootstrap_seed < 0 or type(boot) is not int or boot < 1000:
         raise D3COutcomeError("bootstrap_seed must be a non-negative integer and boot must be at least 1000")
@@ -767,17 +796,81 @@ def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT,
 
 def _contains_confirmatory_key(value: Any) -> bool:
     if isinstance(value, dict):
-        forbidden = {"verdict", "p_two_sided", "p_holm", "reject_holm", "holm_direction", "t"}
+        forbidden = {"verdict", "p", "p_value", "p_two_sided", "p_holm", "reject", "reject_holm",
+                     "holm_direction", "holm", "alpha", "t"}
         return any(key in forbidden or _contains_confirmatory_key(item) for key, item in value.items())
     if isinstance(value, list):
         return any(_contains_confirmatory_key(item) for item in value)
     return False
 
 
-def write_analysis(report: Mapping[str, Any], path: str | Path) -> Path:
+def _validate_analysis(report: Any) -> None:
     if not isinstance(report, dict) or set(report) != ANALYSIS_KEYS or report.get("schema") != ANALYSIS_SCHEMA or \
-            report.get("stage") != STAGE or _contains_confirmatory_key(report):
+            report.get("stage") != STAGE or report.get("baseline_policy") not in BASELINE_POLICIES or \
+            _contains_confirmatory_key(report):
         raise D3COutcomeError("D.3c analysis report has the wrong schema or a confirmatory verdict")
+    bootstrap = report["bootstrap"]
+    if not isinstance(bootstrap, dict) or set(bootstrap) != {"replicates", "seed", "generator", "interval", "resampling"} or \
+            not _is_int(bootstrap["replicates"]) or bootstrap["replicates"] < 1000 or \
+            not _is_int(bootstrap["seed"]) or bootstrap["seed"] < 0:
+        raise D3COutcomeError("D.3c analysis bootstrap metadata is malformed")
+    contrast_names = {f"{arm}-{reference}" for arm, reference in CONTRASTS}
+    if not isinstance(report["per_node"], dict) or set(report["per_node"]) != set(NODES) or \
+            not isinstance(report["coverage"], dict) or set(report["coverage"]) != set(NODES):
+        raise D3COutcomeError("D.3c analysis node coverage is malformed")
+    for node in NODES:
+        cell = report["per_node"][node]
+        if not isinstance(cell, dict) or set(cell) != {"arm_means", "contrasts"} or \
+                not isinstance(cell["arm_means"], dict) or set(cell["arm_means"]) != set(ARMS) or \
+                not isinstance(cell["contrasts"], dict) or set(cell["contrasts"]) != contrast_names:
+            raise D3COutcomeError("D.3c analysis per-node schema is malformed")
+        for arm in ARMS:
+            mean = cell["arm_means"][arm]
+            if not isinstance(mean, dict) or set(mean) != {"mean", "sd", "n"} or \
+                    not _is_num(mean["mean"]) or not _is_num(mean["sd"]) or mean["sd"] < 0 or mean["n"] != 12:
+                raise D3COutcomeError("D.3c analysis arm mean is malformed")
+        for contrast in cell["contrasts"].values():
+            if not isinstance(contrast, dict) or set(contrast) != {"estimate", "sd", "n", "ci95_bootstrap"} or \
+                    not _is_num(contrast["estimate"]) or not _is_num(contrast["sd"]) or contrast["sd"] < 0 or \
+                    contrast["n"] != 12 or not isinstance(contrast["ci95_bootstrap"], list) or \
+                    len(contrast["ci95_bootstrap"]) != 2 or any(not _is_num(v) for v in contrast["ci95_bootstrap"]) or \
+                    contrast["ci95_bootstrap"][0] > contrast["ci95_bootstrap"][1]:
+                raise D3COutcomeError("D.3c analysis contrast is malformed")
+        coverage = report["coverage"][node]
+        if not isinstance(coverage, dict) or set(coverage) != {"campaigns_per_arm", "complete_pairs"} or \
+                coverage["campaigns_per_arm"] != 12 or not isinstance(coverage["complete_pairs"], dict) or \
+                set(coverage["complete_pairs"]) != contrast_names or any(v != 12 for v in coverage["complete_pairs"].values()):
+            raise D3COutcomeError("D.3c analysis coverage cell is malformed")
+    mean_keys = {f"mean_{key}" for key in ("worker_runs", "baseline_worker_runs", "trial_worker_runs",
+                                           "verify_worker_runs", "llm_calls", "proposals", *MECHANISM_KEYS)}
+    sum_keys = {f"sum_{key}" for key in ("audit_worker_seconds", *COMPUTE_KEYS)}
+    if not isinstance(report["compute_and_mechanisms"], dict) or \
+            set(report["compute_and_mechanisms"]) != set(ARMS) or not isinstance(report["charges"], dict) or \
+            set(report["charges"]) != set(ARMS):
+        raise D3COutcomeError("D.3c analysis compute/charge arms are malformed")
+    for arm in ARMS:
+        cell = report["compute_and_mechanisms"][arm]
+        if not isinstance(cell, dict) or set(cell) != {"campaigns", "ended_on", *mean_keys, *sum_keys} or \
+                cell["campaigns"] != 36 or not isinstance(cell["ended_on"], dict) or \
+                set(cell["ended_on"]) != {"worker_runs", "llm_call_cap", "no_fundable_candidate"} or \
+                any(not _is_int(v) or v < 0 for v in cell["ended_on"].values()) or \
+                any(not _is_num(cell[key]) for key in mean_keys | sum_keys):
+            raise D3COutcomeError("D.3c analysis compute/mechanism cell is malformed")
+        charge = report["charges"][arm]
+        charge_keys = {"baseline_worker_seconds", "worker_seconds", "audit_worker_seconds",
+                       "proposer_gpu_seconds", "sidecar_gpu_seconds", "controller_seconds", "wall_seconds"}
+        if not isinstance(charge, dict) or set(charge) != charge_keys or \
+                any(not _is_num(charge[key]) or charge[key] < 0 for key in charge_keys):
+            raise D3COutcomeError("D.3c analysis charge cell is malformed")
+    shared = report["shared_baseline_charges"]
+    if not isinstance(shared, dict) or set(shared) != {"campaigns", "worker_runs", "worker_seconds"} or \
+            not _is_int(shared["campaigns"]) or not _is_int(shared["worker_runs"]) or \
+            not _is_num(shared["worker_seconds"]):
+        raise D3COutcomeError("D.3c shared baseline charge summary is malformed")
+
+
+def write_analysis(report: Mapping[str, Any], path: str | Path) -> Path:
+    _validate_analysis(report)
     return _write_json(report, path)
 
 
