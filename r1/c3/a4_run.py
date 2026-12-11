@@ -111,6 +111,7 @@ PRESELECT_SCHEMA = C.PRESELECT_SCHEMA
 FALLBACK_REASONS = C.FALLBACK_REASONS
 ADMISSION_SCHEMA = C.ADMISSION_SCHEMA
 PREFLIGHT_MEASUREMENT_SCHEMA = C.PREFLIGHT_MEASUREMENT_SCHEMA
+PROC_ROOT = Path("/proc")
 
 # The runner and checker import a4_contract for the runtime, STOP, fallback,
 # PRE-SELECT and review-binding wire contracts.
@@ -459,6 +460,18 @@ def _run_checked(run, args, what: str) -> str:
         raise InfrastructureStop(f"{what}: command is unavailable") from exc
 
 
+def _read_proc_text(server_pid: int, name: str, what: str) -> str:
+    """Read one NUL-separated proc field, preserving the former ``tr`` wire form."""
+    if name not in ("cmdline", "environ") or not isinstance(server_pid, int) or \
+            isinstance(server_pid, bool) or server_pid <= 0:
+        raise ProtocolStop("invalid /proc field request")
+    try:
+        raw = (PROC_ROOT / str(server_pid) / name).read_bytes()
+        return raw.replace(b"\0", b"\n").decode("utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise InfrastructureStop(f"{what}: cannot read /proc/{server_pid}/{name}") from exc
+
+
 def _require_pre_release(release_guard: Callable[[], Mapping[str, Sequence[str]]] | None) -> None:
     rows = (release_guard or F.test_release_rows)()
     if not isinstance(rows, Mapping) or set(rows) != {"T0", "T1"} or \
@@ -743,12 +756,12 @@ def _measurement_identity(*, runtime: Mapping[str, Any], lease: Mapping[str, Any
     if server_digest != runtime["server_sha256"] or model_digest != runtime["model_sha256"] or \
             template_digest != runtime["template_sha256"]:
         raise ProtocolStop("measurement server/model/template digest differs from the pinned runtime")
-    args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
-    args = [line for line in args_text.replace("\0", "\n").splitlines() if line]
+    args_text = _read_proc_text(server_pid, "cmdline", "server command line")
+    args = [line for line in args_text.splitlines() if line]
     if not args or Path(args[0]).name != "llama-server" or args[1:] != runtime["flags"]:
         raise ProtocolStop("measurement full server argv differs from the pinned runtime")
-    env_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"], "server environment")
-    env_lines = [line for line in env_text.replace("\0", "\n").splitlines() if line]
+    env_text = _read_proc_text(server_pid, "environ", "server environment")
+    env_lines = [line for line in env_text.splitlines() if line]
     cuda_lines = [line for line in env_lines if line.startswith("CUDA_VISIBLE_DEVICES=")]
     if cuda_lines != [f"CUDA_VISIBLE_DEVICES={uuid}"]:
         raise ProtocolStop("measurement server CUDA_VISIBLE_DEVICES differs from the leased UUID")
@@ -911,8 +924,7 @@ def _recheck_isolation(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], 
     except C.ContractError as exc:
         raise ProtocolStop(str(exc)) from exc
     run = command_runner or _default_command
-    server_env = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"],
-                              "server environment query")
+    server_env = _read_proc_text(server_pid, "environ", "server environment query")
     visible = [line.split("=", 1)[1] for line in server_env.splitlines()
                if line.startswith("CUDA_VISIBLE_DEVICES=")]
     if visible != [uuid]:
@@ -1014,8 +1026,8 @@ def preflight(*, runtime: Mapping[str, Any], lease: Mapping[str, Any], admission
     template_sha = template_digest_text.split()[0] if template_digest_text.split() else None
     if template_sha != runtime["template_sha256"]:
         raise InfrastructureStop("template source digest differs from the pinned runtime")
-    args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
-    args = [line for line in args_text.replace("\0", "\n").splitlines() if line]
+    args_text = _read_proc_text(server_pid, "cmdline", "server command line")
+    args = [line for line in args_text.splitlines() if line]
     if not args or Path(args[0]).name != "llama-server" or args[1:] != runtime["flags"]:
         raise ProtocolStop("full server argv/template differs from the pinned runtime flags")
     generation = props.get("default_generation_settings")
