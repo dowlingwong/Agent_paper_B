@@ -1,0 +1,25 @@
+{
+  "base_rerun_commit": "673d5ff6317fa18571ceb20ade4dfe83d49727b6",
+  "base_rerun_failure_error_ids": 189,
+  "base_rerun_ids_sha256": "fbc2c44ca23b244f86f6443cdd182cb879806ead396a73582f85a1ec8a7da56f",
+  "base_rerun_log_sha256": "a72d8b2f01c733985514754d0faacb6017ac162fbe4d7e73367ce9667d998d67",
+  "base_rerun_returncode": 1,
+  "command": [
+    "/Users/wongdowling/anaconda3/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rfE",
+    "--continue-on-collection-errors",
+    "r1/tests"
+  ],
+  "harness": "/Users/wongdowling/.paperb-coordinator/harness9b",
+  "missing_failure_ids_at_tip": [],
+  "new_failure_ids_at_tip": [
+    "FAILED r1/tests/test_t1_g5_job.py::test_job_stops_and_refusals"
+  ],
+  "tip_commit": "faaf7cc4da6b86451a91990bc2e87c572451a408",
+  "tip_failure_error_ids": 190
+}
