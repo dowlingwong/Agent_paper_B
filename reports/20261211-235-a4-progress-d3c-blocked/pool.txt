@@ -1,0 +1,44 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+2026-12-11T23:32:48Z
+deepthought
+==Q_DWONG
+
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/12/26 00:32:48
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+==Q_ALL
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 00:32:48
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+==STATUS
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Busy     0     0         0       1          0       0      0        0      0
+          Idle     0     0         3       0          0       0      0        0      0
+      Retiring     0     0         0       2          0       0      1        0      0
+
+         Total     0     0         3       3          0       0      1        0      0
+
+==COUNTS
+      2 Total
+      1 slot1@nemo2_gpu-a2bb737863@g4401.nemo.privat
+      1 slot1@nemo2_gpu-592e35035c@g4402.nemo.privat
+      1 slot1@deepthought2.etp.kit.edu
+      1 slot1_2@nemo2_gpu-592e35035c@g4402.nemo.privat
+      1 slot1_1@nemo2_gpu-a2bb737863@g4401.nemo.privat
+      1 slot1_1@nemo2_gpu-592e35035c@g4402.nemo.privat
+      1 Retiring
+      1 Idle
+      1 Busy

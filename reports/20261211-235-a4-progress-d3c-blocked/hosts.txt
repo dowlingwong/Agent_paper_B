@@ -1,0 +1,19 @@
+== tasl2
+2026-12-11T23:33:36Z
+TASL-2
+353 MiB, 24564 MiB, 0 %
+--apps
+--tmux
+no server running on /tmp/tmux-1008/default
+--procs
+3922004 bash -c date -u +%Y-%m-%dT%H:%M:%SZ; hostname; nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader; echo "--apps"; nvidia-smi --query-compute-apps=pid,used_memory,process_name --format=csv,noheader; echo "--tmux"; tmux ls 2>&1; echo "--procs"; pgrep -af "paperb|r1_tracks|g1b|g5_" 2>/dev/null | head
+== tasl7
+2026-12-11T23:32:54Z
+TASL-7
+12512 MiB, 24564 MiB, 95 %
+--apps
+2842491, 12454 MiB, /home/tianyu/react-retarget/openpi/.venv/bin/python
+--tmux
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--procs
+2850462 bash -c date -u +%Y-%m-%dT%H:%M:%SZ; hostname; nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader; echo "--apps"; nvidia-smi --query-compute-apps=pid,used_memory,process_name --format=csv,noheader; echo "--tmux"; tmux ls 2>&1; echo "--procs"; pgrep -af "paperb|r1_tracks|g1b|g5_" 2>/dev/null | head

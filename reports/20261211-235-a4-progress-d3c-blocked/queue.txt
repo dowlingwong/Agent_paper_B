@@ -1,0 +1,26 @@
+== MAIN
+c0dc5297b07d5ab4546f1496d677de0a17fd1356 2026-12-11 23:21:58 +0100 Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+9fb25f4f1dcb6bd1c17d572c143c47f037904e7c 2026-12-11 22:54:53 +0100 Merge review-20261212-d3c-b1-b2
+cfe33731ed76913ca78dc711b992079f99f872e4 2026-12-11 22:54:53 +0100 Merge local-20261212-d3c-bundle-b1-b2
+== COORD/COMPUTE
+ee8588b61a3b04da355cf10c04d45f049e19396e 2026-12-12 00:00:52 +0100 compute 234: A4 live at 3,627/6,655 valid, 0 fallbacks; D.3c blocked; pool watch
+fceaeb01534464ae9048482e222381686bb03c35 2026-12-11 23:26:51 +0100 compute 233: A4 live at 2,478/6,655; D.3c blocked; pool watch
+a68e1e0040325bc3f1888b34902e19f4094223fd 2026-12-11 22:53:41 +0100 compute 232: correct pool tally to GPU-only slots
+== NEW REPORTS ON COORD/COMPUTE SINCE 234
+reports/SHA256SUMS-227
+reports/SHA256SUMS-228
+reports/SHA256SUMS-229
+reports/SHA256SUMS-230
+reports/SHA256SUMS-231
+reports/SHA256SUMS-232
+reports/SHA256SUMS-233
+reports/SHA256SUMS-234
+== LATEST COMPUTE CARDS
+tasks/compute/20261207-04-p4-grid-relaunch.md
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md

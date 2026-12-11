@@ -1,0 +1,44 @@
+2026-12-11T23:33:25Z
+==DONE
+NO_DONE
+==COUNTS
+4789 /data1/zli538/a4-predict-20261211a/attempt-01/calls.jsonl
+rows 4789 status {'valid': 4789} finish {'stop': 4789} fallback 0 unique 4789
+last prediction c3_20261121T013137Z_none:tabular_mlp__s162:t006
+==SHA
+9659390df081b47a93e9e44f1ad7b3d9033c76064448a109a0bf567f00646f8e  /data1/zli538/a4-predict-20261211a/attempt-01/calls.jsonl
+c027a076152defa15524761b5434f47be596dad5a4c8400e1d07739515ba9716  /data1/zli538/a4-predict-20261211a/run.log
+==PREDICTJSON
+-rw------- 1 zli538 zli538 0 Dec 11 13:03 /data1/zli538/a4-predict-20261211a/predict.json
+==LSROOT
+admission-predict.err
+admission-predict.json
+attempt-01
+authority
+calls.count.txt
+calls.head.jsonl
+calls.status.json
+checkout-authority.log
+checkout-code.log
+clone-authority.log
+clone-code.log
+code
+fetch-authority.log
+fetch-code.log
+inputs
+inputs_manifest.json
+lease.json
+precheck.err
+precheck.json
+predict.err
+predict.json
+raw_replies.head.jsonl
+receipts
+run.log
+runtime.json
+server-predict.log
+==ATTEMPT
+calls.jsonl
+preflight.json
+raw_replies.jsonl
+runtime.json
