@@ -687,3 +687,199 @@ would avoid a spurious STOP. This does not block.
 matched full-suite comparison must show 0 new failures before the merge. After that, `measure` can rerun on Ada.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ faaf7cc4da6b86451a91990bc2e87c572451a408
+
+---
+
+# Addendum: the A4 run authorization package, @ `60a52a35ef23657cd903a46653f4aea601ba747d`
+
+## Scope
+
+**Target.** Branch `writer-20261211-02-a4-run-authorization` @ `60a52a35`, on main `8ca9f302`. It changes only
+`docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md`, sha256 **`cdc99d43…`** (verified).
+
+**Evidence.** Compute 218 (measurement, admission, preflight), 219 (inputs rebuild) and 220 (launch-package check,
+`coord/compute` @ `56d69726`).
+
+## (1)–(2) Fields and pending items: pass
+
+Each key-block field matches its source:
+
+| Field | Value | Source |
+|---|---|---|
+| `code_commit` | `faaf7cc4…` | the accepted execution commit |
+| `code_review_commit` | `e5d17740…` | my binding, on main `8ca9f302`; the verifier accepts the pair |
+| `inputs_manifest_sha256` | `aad9bb17…` | Compute 219: 6,658 IDs, roster `9ebc6139…`, dropped `metric` counts 4,999 and 5,012, G.5 none |
+| `a4_amendment_sha256` | `139339a6…` | the signed amendment |
+| `primary_arms_record_sha256` | `4818c70b…` | the confirmed record |
+| `model_sha256` / `server_sha256` | `2959c1b0…` / `1d01aca7…` | the decided pins |
+| `template_path` / `template_sha256` | GGUF path / `2959c1b0…` | the embedded template, as the runtime contract requires. The host check found the embedded 18,683-byte template equal to the registry's `ae53464b…` |
+| `admission_min_free_mib` | `34816` | `max(34×1024, 21,676 + 4,096)`, from the measured peak |
+| `preflight_measurement_path` / `_sha256` | attempt-i path / `99afd702…` | Compute 218 |
+| `a1_constants_sha256` | `6cb2199b…` | the confirmed record |
+
+The remaining values match R1-A4-DECISIONS and the signed amendment:
+
+- `calibration_target` `soft0_weighted_conditional_positive_v1`;
+- fallback limit 1 % with the three signed reasons;
+- `max_attempts` 2 and the retry policy;
+- reporting threshold 8.
+
+The server argv digest `6963c435…` and the run ID and root `a4-predict-20261211a` are stated. The explicit
+`max_tokens = 256` is approved by the signature; it is not a note key and is bound through the manifest runtime.
+Only `approved`, `signed_utc` and `signed_by` are pending. The draft has no `**Unsigned.**` marker, so flipping
+those three lines is enough for the parser.
+
+## (3) Parser check: the note parses, but the runner cannot consume it (B1, blocking)
+
+I simulated publication at the faaf7cc4 code:
+
+- a signed copy at `docs/r1/authorizations/c3_a4_predict_only_20261211.md`, changing only the three lines;
+- a dated `(author)` §10 row with `a4_freeze.auth_row_text`;
+- `origin/main` set to that commit.
+
+**Result.** `a4_freeze.check_run_authorization(path, sha, root=<main + note>, inputs_sha256=aad9bb17…,
+n_predictions=6658)` **passes**. It accepts every field, including the measurement pin and the floor 34816, and
+`verify_code_review_commits(faaf7cc4, e5d17740)` passes.
+
+**The blocker: no single `--repo-root` satisfies both checks.** `predict`, `replay` and `score` (and therefore the
+R2-M2 dry-run) take one `--repo-root`. `load_authorized_inputs` runs two checks against it:
+
+1. `check_run_authorization`. It reads the signed note through `release._committed`, which requires the note to be
+   committed at `repo_root`'s **HEAD** and published on main. So HEAD must be a main commit **after** the note is
+   published.
+2. `load_signed_manifest`, which calls `_verify_code_commits(repo_root, code_commit, …)` with **`head=code_commit`**
+   (`a4_run.py:1067–1072, 1435`). That requires `repo_root` HEAD **== `faaf7cc4`**.
+
+No checkout satisfies both. The simulation reproduces it:
+
+- with `repo_root` at main plus the note, step 2 raises `ProtocolStop: running HEAD differs from the signed A4
+  code_commit`;
+- with `repo_root` at `faaf7cc4`, step 1 raises `ReleaseStop: …c3_a4_predict_only_20261211.md is absent`.
+
+`build-inputs` passed only because it checks the amendment, which predates `faaf7cc4`, and not the run note.
+Compute 220 validated the note's schema in memory only, so it could not hit this.
+
+**Fix (Local; no change to the note's substance).** Separate the two roots:
+
+- Read authority (PLAN, the note, the amendment, the record) from `repo_root`, which is a published main checkout.
+- Verify the *executing* code by its own checkout: the repository of `Path(__file__)` must have HEAD equal to
+  `code_commit`, or, equivalently, the A4 module blobs must equal `code_commit`'s.
+- Call `verify_code_review_commits` without `head` against `repo_root` for ancestry and review-only.
+- Add a test that publishes a synthetic note after the execution commit and runs the
+  `load_authorized_inputs` → `predict` admission path end to end.
+
+**Consequences of the fix.**
+
+- It creates a new execution commit. That needs a review-only binding commit, as for `e5d17740`.
+- The inputs manifest embeds `code_commit`, so `build-inputs` must be rebuilt (values-free, minutes). The note's
+  `code_commit`, `code_review_commit` and `inputs_manifest_sha256` then change.
+- The measurement receipt, floor, template, argv and every other field stay valid.
+
+Signing now would bind a note that `faaf7cc4` can never execute.
+
+## (4) Run and attempt rules: pass
+
+- The run root `/data1/zli538/a4-predict-20261211a` is fresh (Compute 220).
+- Outputs go only to write-once attempt directories, and admission refusal leaves the attempt unused.
+- There are at most two attempts, and attempt 2 needs a preserved infrastructure STOP.
+- The release guard refuses once any T0 or T1 test-release row exists, and nothing in the package reads test or
+  evaluation partitions.
+- R2-M2 precedes prediction, and a failed dry-run blocks it.
+
+## (5) Publication text, for use after the B1 fix
+
+- **Signed copy.** `docs/r1/authorizations/c3_a4_predict_only_20261211.md`: byte-identical to the accepted draft
+  except `approved: true`, `signed_utc: <UTC>` and `signed_by: <author>`.
+- **PLAN row.** It goes under a dated `### … (author)` heading in §10. Its exact text, required by `_auth_pattern`,
+  is:
+  `| R1-A4-PREDICT-ONLY | Use the signed A4 predict-only and dev-calibration authorization `docs/r1/authorizations/c3_a4_predict_only_20261211.md` sha256 `<signed sha256>`. |`
+- **Signature sentence (Chinese; fill the post-fix commits and manifest).**
+  签 A4 运行授权：按审阅包批准草案 `<draft sha256>`（执行 code `<new code_commit>`、审阅 `<new review commit>`、输入清单 `<new manifest sha256>`，准入空闲显存 34816 MiB，max_tokens 256，报告线 8 卡时，最多两次尝试）+ 推 main
+
+FINAL VERDICT: NOT ACCEPTED @ 60a52a35ef23657cd903a46653f4aea601ba747d
+
+---
+
+# Addendum: separate authority and execution roots, @ `265d16162c1e1738d5677dcf0b1894fb7d18cb64`
+
+## Scope
+
+**Target.** One commit on main `8ca9f302`. It changes `a4_run.py` (+38/−12) and `test_c3_a4_run.py`. It fixes
+my B1 at `60a52a35`.
+
+## (4) Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main `8ca9f302`.
+- The branch merges cleanly.
+
+## (1) Roots: pass
+
+**`predict`, `replay` and `score`.** `load_authorized_inputs` keeps `_check_authorization(repo_root)` first. That
+reads PLAN, the signed note, the amendment and the publication check from the authority `--repo-root`. Then
+`load_signed_manifest(root=repo_root)` reads the confirmed record from the same authority root. Its
+`_verify_code_commits` now does two separate things:
+
+- `verify_code_review_commits(repo_root, code, review)` **without `head`**. That covers both commits being
+  ancestors of `origin/main`, the review descending from the code, a review-only diff, and exactly one accepted
+  binding.
+- A separate `git rev-parse HEAD` on the **executing** checkout (`_execution_root()`, the repository of
+  `a4_run.py`), which must equal `code_commit`. Any git error is a `ProtocolStop`.
+
+**Per-call checks.** `predict`, `replay` and `score` still re-run `_check_authorization(repo_root)` and
+`_check_runtime_authorization`. The release guard reads `--repo-root`.
+
+**`build-inputs`.** It keeps its HEAD check. It passes `execution_root=repo_root`, so the run root must be the
+execution checkout at `code_commit`, as before (`test_build_inputs_keeps_execution_root_head_check`).
+
+## (2) End-to-end test: pass
+
+The extended `test_end_to_end_artifacts_pass_assemble_and_check_record` does the following:
+
+1. It clones the synthetic paper repository and checks out the A4 code commit detached as the execution root.
+2. It asserts that the signed note is **absent** from the execution checkout, and that the authority HEAD is
+   **not** the code commit. So the note is published after the execution commit.
+3. It runs `load_authorized_inputs(repo_root=<authority>)` with `_execution_root` pointed at the clone. This passes.
+4. It continues through `predict`, `replay` (including its refusal cases) and `score`, with `repo_root=<authority>`,
+   then record assembly and the checker.
+5. It asserts that `_verify_code_commits(..., execution_root=<authority root>)` STOPs with "running HEAD differs".
+
+## (3) No weakening: pass
+
+- The signed note and its PLAN row are still required and must be published on `origin/main`.
+- The manifest's `code_commit` and `code_review_commit` must equal the note's.
+- The review-only rule and the binding are unchanged.
+- The release guard, write-once attempts and admission-before-attempt are unchanged.
+
+**Minors (non-blocking).**
+
+- The execution check compares HEAD only, as the old `head=` check did. Also require a clean execution checkout
+  (`git status --porcelain --untracked-files=no` empty), or compare the A4 module blobs with `code_commit`, so that
+  local edits at the right HEAD cannot run.
+- The authority checkout must be current main for every step. The release guard and `_committed` read its HEAD,
+  while the publication check uses `refs/remotes/origin/main`. The Compute command should `git fetch` and check out
+  `origin/main` there before each of `predict`, `replay` and `score`.
+
+## (5) Tests and status
+
+- **My run at `265d1616`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **119 passed, 8 skipped**.
+- **Local's checkpoint** (`local-report-20261211-a4-authority-root` @ `c21f7a50`) says the matched full suite is
+  **still running**, and the worker review is pending.
+- **Condition.** The matched full suite must show 0 new FAILED/ERROR IDs before the merge.
+
+## What the coordinator does next
+
+1. When the suite is clean, merge `265d1616`.
+2. Publish a **review-only** commit descending from `265d1616` that adds exactly one structured binding. The format
+   is as for `e5d17740`: a fenced `json` block
+   `{"schema": "r1_c3_independent_review_binding/v1", "verdict": "ACCEPTED WITH MINORS", "code_commit": "265d16162c1e1738d5677dcf0b1894fb7d18cb64"}`,
+   with the file's last line `FINAL VERDICT: ACCEPTED WITH MINORS @ 265d1616…`. I can produce it on request.
+3. Compute rebuilds the inputs values-free at the new execution commit: `build-inputs` from a clean checkout at
+   `265d1616`, with `--code-commit 265d1616…`, `--code-review-commit <new review-only>` and a fresh artifact root.
+   - Expect 6,658 IDs, roster `9ebc6139…`, and drops `{"sweep1":{"metric":4999},"sweep2":{"metric":5012},"g5":{}}`.
+   - It yields a new `inputs_manifest_sha256`.
+4. Writer updates the note's `code_commit`, `code_review_commit` and `inputs_manifest_sha256`. Everything else stays:
+   measurement `99afd702…`, floor 34816, template, argv, run ID and root.
+5. A short recheck, then the author's signature as in my 60a52a35 addendum.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ 265d16162c1e1738d5677dcf0b1894fb7d18cb64
