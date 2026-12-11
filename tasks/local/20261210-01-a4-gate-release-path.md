@@ -127,3 +127,10 @@ the v1 nodes … keeps its meaning"). Fix: accept the receipt's split if it is o
 A3/A5 (`arms_freeze`) do, and check the T0 assignments are identical; also carry n4 (pass the record's split digest for Sweep 2/Sweep 1).
 Tests incl. a v1-receipt fixture; matched full suite; coordinator recheck of just this delta. Before finishing, grep a4_run/a4_freeze for any
 other exact-equality check against the primary record that A3/A5 treat as an admissible set, and report them together.
+
+## build-inputs PASSED (compute 215; manifest ab6d8239…, 6,658, roster 9ebc6139, dropped fields exactly as expected) — next blocker: `tr` file operand (P0, do first)
+`measure` STOPped before any model call: a4_run.py runs `tr "\0" "\n" /proc/<pid>/cmdline` with the file as an operand; GNU tr takes no file
+operand (exit 1 "extra operand"). Four sites: a4_run.py ~746, ~750 (`_measurement_identity` cmdline/environ), ~914 (`_recheck_isolation`
+environ), ~1017 (`preflight` cmdline). Fix: read `/proc/<pid>/cmdline` and `/proc/<pid>/environ` directly in Python (bytes split on NUL; no
+subprocess), with a test using a real NUL-separated fixture and a test that fails on the old operand form. Grep the whole A4 runner for any
+other shell command built with operand assumptions (tr/ps/nvidia-smi/ss/lsof) and report. Tests, matched suite, coordinator recheck.

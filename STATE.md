@@ -1130,3 +1130,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **12:30:** A4 split-admissibility fix delivered (c04ffc2a; worker review accepted 35e29160) → coordinator recheck routed (incl. a sweep for any other host-input STOP). step-5 345.91 CNY.
 
 **13:30:** A4 split-admissibility fix MERGED to main (suite SAME-FAILURE-IDS; D8 OK). Compute cleared: build-inputs (dropped fields check) → measure/admit/preflight → dry-run.
+
+**14:00:** A4 build-inputs PASS (compute 215; manifest ab6d8239; 6,658 = roster; dropped fields exact). measure STOP before any model call: runner calls 'tr' with a file operand (GNU tr rejects) at four sites → P0 fix carded to Local (read /proc in Python). ~0.04 GPU-h used. step-5 374.38 CNY.
