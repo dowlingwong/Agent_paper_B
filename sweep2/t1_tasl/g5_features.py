@@ -181,11 +181,13 @@ def proposal_side(entry: dict) -> dict | None:
         # the top level because no worker run exists.  G.5 rows never carry
         # this field, so their proposal-side behaviour is unchanged.
         application = entry.get("diff_application")
-        if application is not None and not isinstance(application, dict):
+        if application is None:
+            return None
+        if not isinstance(application, dict):
             raise FeatureError("diff_application must be an object")
-        provenance = (application or {}).get("provenance") or {}
-        if not isinstance(provenance, dict):
+        if "provenance" not in application or not isinstance(application["provenance"], dict):
             raise FeatureError("diff_application provenance must be an object")
+        provenance = application["provenance"]
         norm = provenance.get("code_state_sha256")
         raw = provenance.get("code_state_raw_sha256")
     if not norm:
@@ -339,7 +341,8 @@ def validate_prefix(entries: list[dict], *, node: str, spec_suite: str, sign: fl
                 raise FeatureError(f"ledger step {entry.get('step')} has incomplete raw code states")
             if effective == "not_run_inert" and features["active_equals_incumbent"] != 1.0:
                 raise FeatureError(f"ledger step {entry.get('step')} inert flag disagrees with its code state")
-            if effective == "not_run_duplicate" and features["active_seen_before"] != 1.0:
+            if effective == "not_run_duplicate" and (features["active_seen_before"] != 1.0 or
+                                                     features["active_equals_incumbent"] != 0.0):
                 raise FeatureError(f"ledger step {entry.get('step')} duplicate flag disagrees with its code state")
             if effective in RAN and (features["active_equals_incumbent"] != 0.0 or
                                      features["active_seen_before"] != 0.0):
@@ -349,17 +352,20 @@ def validate_prefix(entries: list[dict], *, node: str, spec_suite: str, sign: fl
                 if not isinstance(application, dict):
                     raise FeatureError("diff_application must be an object")
                 status = application.get("status")
+                if status not in {"applied", "inert", "duplicate", "refused"}:
+                    raise FeatureError(f"ledger step {entry.get('step')} has missing or unknown diff status")
+                if not isinstance(application.get("provenance"), dict):
+                    raise FeatureError(f"ledger step {entry.get('step')} diff provenance must be an object")
                 if status == "refused":
                     raise FeatureError(f"ledger step {entry.get('step')} refused diff has a candidate state")
                 if status == "inert" and features["active_equals_incumbent"] != 1.0:
                     raise FeatureError(f"ledger step {entry.get('step')} inert status disagrees with its code state")
-                if status == "duplicate" and features["active_seen_before"] != 1.0:
+                if status == "duplicate" and (features["active_seen_before"] != 1.0 or
+                                              features["active_equals_incumbent"] != 0.0):
                     raise FeatureError(f"ledger step {entry.get('step')} duplicate status disagrees with its code state")
                 if status == "applied" and (features["active_equals_incumbent"] != 0.0 or
                                             features["active_seen_before"] != 0.0):
                     raise FeatureError(f"ledger step {entry.get('step')} applied status disagrees with its code state")
-                if status not in {None, "applied", "inert", "duplicate", "refused"}:
-                    raise FeatureError(f"ledger step {entry.get('step')} has unknown diff status")
         hist.observe(entry)
     if hist.steps_seen >= budget_w:
         raise FeatureError(f"the prior ledger has {hist.steps_seen} charged steps, not before W = {budget_w}")

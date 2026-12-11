@@ -178,8 +178,9 @@ def _check_status_flags(features: Mapping[str, Any], diff_status: str | None) ->
         raise D3CFeatureError("a refused diff cannot carry a candidate feature row")
     if diff_status == "inert" and features["active_equals_incumbent"] != 1.0:
         raise D3CFeatureError("inert diff status disagrees with active_equals_incumbent")
-    if diff_status == "duplicate" and features["active_seen_before"] != 1.0:
-        raise D3CFeatureError("duplicate diff status disagrees with active_seen_before")
+    if diff_status == "duplicate" and (features["active_seen_before"] != 1.0 or
+                                        features["active_equals_incumbent"] != 0.0):
+        raise D3CFeatureError("duplicate diff status disagrees with the D9 code-state flags")
     if diff_status == "applied" and (features["active_equals_incumbent"] != 0.0 or
                                      features["active_seen_before"] != 0.0):
         raise D3CFeatureError("applied diff status disagrees with the D9 code-state flags")

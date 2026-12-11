@@ -255,6 +255,12 @@ def test_prior_not_run_and_controlled_skip_rows_are_validated():
         online(prefix, 20)
 
     prefix = copy.deepcopy(ledger()[:20])
+    prefix[3]["runs"][0]["code_state_sha256"] = "K1"
+    prefix[3]["runs"][0]["diff"]["code_state_sha256"] = "K1"
+    with pytest.raises(D.D3CFeatureError, match="duplicate flag disagrees"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
     skip = prefix[10]
     skip["rule_layer"] = {"rule": "rule_noop"}
     skip["diff_application"]["status"] = "inert"
@@ -276,6 +282,31 @@ def test_prior_not_run_and_controlled_skip_rows_are_validated():
     skip["diff_application"]["status"] = "applied"
     skip["diff_application"]["provenance"] = {"code_state_sha256": "K6", "code_state_raw_sha256": "K6r"}
     with pytest.raises(D.D3CFeatureError, match="applied status disagrees"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    skip = prefix[10]
+    skip["rule_layer"] = {"rule": "rule_duplicate"}
+    skip["diff_application"]["status"] = "duplicate"
+    skip["diff_application"]["provenance"] = {"code_state_sha256": "K6", "code_state_raw_sha256": "K6r"}
+    with pytest.raises(D.D3CFeatureError, match="duplicate (flag|status) disagrees"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    prefix[10]["rule_layer"] = {"rule": "rule_noop"}
+    prefix[10]["diff_application"]["status"] = None
+    prefix[10]["diff_application"]["provenance"] = {"code_state_sha256": "K6", "code_state_raw_sha256": "K6r"}
+    with pytest.raises(D.D3CFeatureError, match="missing or unknown diff status"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    prefix[1]["diff_application"] = {"status": "applied", "provenance": []}
+    with pytest.raises(D.D3CFeatureError, match="provenance must be an object"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    prefix[10]["diff_application"]["provenance"] = []
+    with pytest.raises(D.D3CFeatureError, match="provenance must be an object"):
         online(prefix, 20)
 
 
@@ -349,6 +380,11 @@ def test_status_flag_mismatch_and_controlled_skip_history_are_explicit():
         D.build_online_t1(prefix, campaign_id=CAMPAIGN, node=NODE, spec_suite=SUITE,
                           metric_direction="maximize", sigma_node=SIGMA, step=20, proposal_diff=DIFF,
                           provenance={"code_state_sha256": "C", "code_state_raw_sha256": "Cr"},
+                          model_digest=MODEL_DIGEST, diff_status="duplicate", tokenizers=TOKS)
+    with pytest.raises(D.D3CFeatureError, match="duplicate diff status disagrees"):
+        D.build_online_t1(prefix, campaign_id=CAMPAIGN, node=NODE, spec_suite=SUITE,
+                          metric_direction="maximize", sigma_node=SIGMA, step=20, proposal_diff=DIFF,
+                          provenance={"code_state_sha256": "K16", "code_state_raw_sha256": "K16r"},
                           model_digest=MODEL_DIGEST, diff_status="duplicate", tokenizers=TOKS)
     skipped = copy.deepcopy(ledger()[:11])
     assert 10 not in [row["budget_index"] for row in D.history_rows_from_prefix(
