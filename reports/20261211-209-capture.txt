@@ -137,6 +137,93 @@ $ nvidia-smi ... ; uptime
 22:11:38 up 3 days, 21:27,  0 users,  load average: 0.01, 0.00, 0.00
 # No Paper B process of ours.
 
+## Independent review published after the host cutoff
+
+$ git log -1 --format='%H %ci %s' origin/review-20261211-a4-forbidden-field-projection
+883ae23c015d8125e8cfdbb475a139a06bcb0ba2 2026-12-11 07:11:16 +0100 docs(r1): record independent A4 projection review
+
+$ git log --oneline 0a050c22a..origin/review-20261211-a4-forbidden-field-projection
+883ae23c0 docs(r1): record independent A4 projection review
+
+$ git diff --name-only 0a050c22a..883ae23c0
+docs/r1/reviews/A4_FORBIDDEN_FIELD_PROJECTION_INDEPENDENT_REVIEW_20261211.md
+
+# Review doc sha256:
+4b4001454769780826115486ec19e2d248e18e6348a0762c33dea32ec3939c0e
+# Verdict: FINAL VERDICT: ACCEPTED @ 0a050c22a8a84b2f5babab483354a71f6e0a4bee
+# Focused 111 passed / 7 skipped; matched full suite 0 new / 0 missing failure IDs.
+
+$ git rev-parse origin/main
+e2fceb08d605fb26fbab086b166c4923242f11d3
+$ git merge-base --is-ancestor 0a050c22a8a84b2f5babab483354a71f6e0a4bee origin/main
+(exit 1)  # not on main
+$ git merge-base --is-ancestor 883ae23c015d8125e8cfdbb475a139a06bcb0ba2 origin/main
+(exit 1)  # not on main
+
+# Publication condition remains open: the reviewed execution commit and its
+# review-only descendant are pushed on review/local branches but are not
+# ancestors of origin/main yet.
+
+## A4 build-inputs attempt 20261211c (the only job this round)
+
+$ python3 "$PAPERB_COMPUTE_RECORDER" --compute-event intent
+{"task":"compute/20261210-01","host":"ada_server","kind":"tmux","key":"a4-build-inputs-20261211c"}
+# -> intent recorded 2026-12-11T06:15:03Z
+
+$ ssh ada_server tmux new-session -d -s a4-build-inputs-20261211c ...
+pane_pid=2471911
+
+$ python3 "$PAPERB_COMPUTE_RECORDER" --compute-event submitted
+{"task":"compute/20261210-01","host":"ada_server","kind":"tmux","key":"a4-build-inputs-20261211c",
+ "remote_id":"tmux:a4-build-inputs-20261211c pane_pid 2471911; ... code 0a050c22a; out .../inputs-20261211c"}
+# -> submitted recorded 2026-12-11T06:15:54Z
+
+# Full job log, /data1/zli538/a4_preflight_20261211c/build-inputs-20261211c.log:
+utc_start=2026-12-11T06:15:54Z
+host=ucrtasl
+user=zli538
+runtime=a3cba915dfdce818937ef36a91dcbae7b10dd87e04fc4ded12d8b127dd6c5a99  /data1/zli538/a4_preflight_20261211c/runtime.json
+From https://github.com/dowlingwong/Agent_paper_B
+ * [new branch]        local-20261211-a4-forbidden-field-projection -> origin/local-20261211-a4-forbidden-field-projection
+ * [new branch]        review-20261211-a4-forbidden-field-projection -> origin/review-20261211-a4-forbidden-field-projection
+Previous HEAD position was 0c945b3a fix(r1): measure leased-GPU memory with all-card isolation
+HEAD is now at 0a050c22 fix(r1): project forbidden A4 table fields at load
+code_head=0a050c22a8a84b2f5babab483354a71f6e0a4bee
+code_status_after=0
+review_descendant_ok 883ae23c0
+amendment=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9  docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md
+a4_run=ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe  r1/c3/a4_run.py
+a4_freeze=c1056a486aa31f6ec13ab84489392ef3891066bd5039078f02be505b53082c36  r1/c3/a4_freeze.py
+rc=2
+utc_end=2026-12-11T06:16:08Z
+
+# stderr / -err file:
+{"kind": "protocol", "pass": false, "reason": "A4 execution/review commits cannot be verified as published and ordered", "schema": "r1_c3_a4_stop/v1"}
+
+# Attempt directory after the STOP:
+build-inputs-20261211c.err   151 B
+build-inputs-20261211c.json    0 B
+build-inputs-20261211c.log  1292 B
+code/                        fresh full detached checkout at 0a050c22a
+code-status-before.txt        0 B
+run_build_inputs_20261211c.sh
+runtime.json                 945 B, a3cba915...
+# inputs-20261211c/ does not exist: no manifest, no artifact.
+# No feature table, train/dev label, test/evaluation value or GPU was opened.
+
+# Guard implementation at 0a050c22a (r1/c3/a4_freeze.py:
+# verify_code_review_commits): for both code_commit and code_review_commit it
+# runs `git merge-base --is-ancestor <commit> refs/remotes/origin/main`; the
+# clone's origin/main is e2fceb08d, so the guard refused.
+$ git rev-parse origin/main
+e2fceb08d605fb26fbab086b166c4923242f11d3
+$ git merge-base --is-ancestor 0a050c22a8a84b2f5babab483354a71f6e0a4bee origin/main
+(exit 1)
+$ git merge-base --is-ancestor 883ae23c015d8125e8cfdbb475a139a06bcb0ba2 origin/main
+(exit 1)
+
+# The only job is finished (rc 2); no tmux session remains.
+
 ## Conclusion
 
 No runnable Compute card: A4 waits on the independent review/publication of
