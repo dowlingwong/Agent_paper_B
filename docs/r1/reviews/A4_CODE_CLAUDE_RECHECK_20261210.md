@@ -883,3 +883,86 @@ The extended `test_end_to_end_artifacts_pass_assemble_and_check_record` does the
 5. A short recheck, then the author's signature as in my 60a52a35 addendum.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ 265d16162c1e1738d5677dcf0b1894fb7d18cb64
+
+---
+
+# Addendum: the refreshed A4 run authorization, @ `be937a725f37078882306e9d48f370b5a4793e92`
+
+## Scope
+
+**Target.** `writer-20261211-02-a4-run-authorization` @ `be937a72`, the file
+`docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md`, sha256
+**`c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648`** (verified).
+
+**State of main.** Main `dfe96682` contains both `265d1616` and `0ea2bc48`.
+
+## (1) Diff against the `60a52a35` draft: pass
+
+| Change | Detail |
+|---|---|
+| Key block | `code_commit` → `265d1616…`; `code_review_commit` → `0ea2bc48…`; `inputs_manifest_sha256` → `5977d2ce…` (Compute 223) |
+| New operator paragraph | A clean execution checkout detached at `code_commit`, with HEAD verified and `git status --porcelain` empty. A separate authority checkout as `--repo-root`, where `origin` is fetched and `origin/main` checked out before each of `predict`, `replay` and `score`. These are my two minors |
+| Provenance refresh | Compute 219 → 223 and bundle `…20261211k` → `…20261211l` in the prose and links |
+
+Every other field and every other sentence is unchanged:
+
+- run ID and root;
+- amendment, record, model, server and template pins;
+- admission floor 34816 and measurement `99afd702…`;
+- A1 constants;
+- calibration target, fallback limit and reasons, attempts and retry policy, threshold 8;
+- `max_tokens 256` and the server argv.
+
+Only `approved`, `signed_utc` and `signed_by` are pending.
+
+## (2) Publication simulation: pass, as far as committed bytes allow
+
+**Setup.**
+
+- **Authority clone.** At main `dfe96682`:
+  - a signed copy at `docs/r1/authorizations/c3_a4_predict_only_20261211.md`. It differs from the draft only in
+    the three signature lines (6 diff lines);
+  - a dated `### … (author)` §10 row in the exact `auth_row_text` form;
+  - `refs/remotes/origin/main` set to that commit.
+- **Execution clone.** A clean, detached checkout of `265d1616`; `git status --porcelain` is empty. The A4 modules
+  were imported from it.
+
+**Results.**
+
+- `a4_run._check_authorization(authorization=<signed copy>, repo_root=<authority>, inputs_sha256=5977d2ce…,
+  authorization_sha256=<signed sha>)` **PASS**. That is `check_run_authorization`, with every field, the floor
+  34816, the measurement pin and the amendment.
+- `a4_run._verify_code_commits(<authority>, 265d1616…, 0ea2bc48…)` **PASS**. That is the `load_signed_manifest`
+  code check: review-only and binding at the authority root, plus the executing checkout's HEAD equal to
+  `265d1616`, resolved through `_execution_root()`.
+- The release guard returns no test-release rows.
+
+**Limit.** The rest of `load_authorized_inputs`, and the admission inside `predict`, read the host bundle
+(manifest bytes `5977d2ce…`, tables, receipts), the measurement receipt and a lease. Those exist only on Ada.
+Compute 223 built that bundle at these exact commits. The E2E test at `265d1616` exercises the same path
+synthetically through `predict`, `replay` and `score`. The first real exercise is the R2-M2 train/dev dry-run
+under the signed note, which the note requires before prediction.
+
+## (3) Signature and publication
+
+**Signed copy.** `docs/r1/authorizations/c3_a4_predict_only_20261211.md`. It is byte-identical to draft
+`c8e65edc…` except:
+
+- `approved: true`;
+- `signed_utc: <YYYY-MM-DDTHH:MM:SSZ>`;
+- `signed_by: <author>`.
+
+Its sha256 is computed after those edits, and it is published on main in the same push as the PLAN row.
+
+**PLAN row.** It goes under a dated `### 11 December 2026 (x) — A4 predict-only authorization (author)` heading in
+§10. Its exact text, required by `_auth_pattern`, is:
+
+```text
+| R1-A4-PREDICT-ONLY | Use the signed A4 predict-only and dev-calibration authorization `docs/r1/authorizations/c3_a4_predict_only_20261211.md` sha256 `<signed-copy sha256>`. |
+```
+
+**Author signature sentence.**
+
+> 签 A4 运行授权：按审阅包批准草案 c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648（执行 code 265d16162c1e1738d5677dcf0b1894fb7d18cb64、审阅 0ea2bc48317156956ac015093f90efaac908065d、输入清单 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6，准入空闲显存 34816 MiB，max_tokens 256，报告线 8 卡时，最多两次尝试；发布时只改 approved/signed_utc/signed_by）+ 推 main
+
+FINAL VERDICT: ACCEPTED @ be937a725f37078882306e9d48f370b5a4793e92
