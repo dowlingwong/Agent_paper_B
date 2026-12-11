@@ -1148,3 +1148,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **17:30:** A4 build-inputs PASS at the published pair (compute 219; manifest aad9bb17; 6,658 = roster; dropped fields exact). Dry-run needs the signed run note. Carded writer/20261211-02 to assemble the final A4 run authorization (code faaf7cc4, review e5d17740, manifest aad9bb17, measurement 99afd702, floor 34,816 MiB, max_tokens 256 explicit since preflight does not derive it). step-5 497.55 CNY.
 
 **18:00:** A4 run authorization assembled (writer 60a52a35; draft cdc99d43; Compute 220 pre-signature check PASS) → coordinator review routed (signature line for the author to follow). D.3c: seed-namespace unit — worker review requested changes, Local fixing (7cfb99b4). step-5 511.37 CNY.
+
+**18:30:** A4 run authorization review NOT ACCEPTED (4f295e71): fields all correct, but the runner can't consume any published note (one repo-root for note-at-HEAD and HEAD==code_commit) → P0 runner fix carded to Local; then new review binding + values-free rebuild + note refresh → signature.

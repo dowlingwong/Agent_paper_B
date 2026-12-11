@@ -146,3 +146,14 @@ exact form the runner's F.verify_code_review_commits expects (no code byte chang
 main; Compute then rebuilds inputs at faaf7cc4 and runs the dry-run.
 
 ## (coordinator, 11 Dec 14:00) The A4 review-binding commit is being produced by the coordinator's reviewer — Local: no action on it.
+
+## A4 run-authorization review NOT ACCEPTED @ writer 60a52a35 (`review-20261210-a4-code-claude` @ 4f295e71) — B1 runner fix (P0, do FIRST)
+The note is correct, but `predict`/`replay`/`score` cannot run under ANY published note: `load_authorized_inputs` uses one `--repo-root`
+for two incompatible checks — `check_run_authorization` reads the note via `release._committed` (HEAD must be a main commit after the note),
+while `load_signed_manifest` → `_verify_code_commits(..., head=code_commit)` (a4_run.py ~1067–1072, ~1435) requires HEAD == faaf7cc4.
+Fix: read authority files (PLAN, note, amendment, record) from the published main checkout given as `--repo-root`; verify the executing
+code from its own checkout (repo of `Path(__file__)` HEAD == code_commit, or A4 module bytes equal code_commit's); check ancestry and the
+review-only rule without `head`; add an end-to-end test that publishes a synthetic note AFTER the execution commit and runs
+load_authorized_inputs → predict admission (and replay/score). New execution commit → then (coordinator) a new review-only binding,
+(Compute) a values-free build-inputs rebuild; the note's code_commit, code_review_commit and inputs_manifest_sha256 change; everything else
+stays. Push, tests, matched suite, report.
