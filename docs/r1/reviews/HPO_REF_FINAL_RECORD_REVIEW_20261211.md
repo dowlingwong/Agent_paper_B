@@ -1,8 +1,9 @@
 # HPO-REF final record review — independent, fresh reviewer
 
-**Reviewed.** `compute-20261211-round203` @ `ea4344254220df6f9873d41c050d986482f32232`, base
-`origin/main` `cddfdf26dfc74c91da8fa438725ad7bc27c1af3c`; one commit (`ea4344254`). The diff against
-`origin/main` adds only `docs/r1/reports/hpo_ref_final_20261211/`.
+**Reviewed.** `compute-20261211-round203` @ `ea4344254220df6f9873d41c050d986482f32232` (first review),
+re-reviewed after fixes at `99b8938ed9473b45abf53f9bc82a10eb9301b84a`; base `origin/main`
+`cddfdf26dfc74c91da8fa438725ad7bc27c1af3c`; one commit at first review, two at re-review. The diff against
+`origin/main` adds only `docs/r1/reports/hpo_ref_final_20261211/` (13 files at first review, 14 after fixes).
 
 **Authority used.** Accepted result review `review-20261211-hpo-result-claude` @ `c19c68aa`
 (`docs/r1/reviews/HPO_REF_RESULT_CLAUDE_REVIEW_20261211.md`); completion result review
@@ -225,4 +226,37 @@ correct.
 3. Optionally correct M1 in `RECORD.md` and regenerate its `SHA256SUMS` line, then re-run the check.
 4. Re-review only the delta: no analysis re-run and no stage-tree change are needed.
 
-FINAL VERDICT: NOT ACCEPTED
+FINAL VERDICT (first review, tip `ea4344254`): NOT ACCEPTED
+
+## Re-review after fixes (tip `99b8938e`)
+
+**Reviewed.** `origin/compute-20261211-round203` @ `99b8938ed9473b45abf53f9bc82a10eb9301b84a`
+(previous `ea4344254`), two commits on `cddfdf26d`. Read-only re-check from a fresh `git archive` of the new
+tip; no record, stage, or branch writes.
+
+- **B1 closed.** `completion-cotenancy.log` is now committed as the exact copied file: 17,316 bytes, sha256
+  `720ac8e27a4737256784a1ce615126a7d7c8e2a4d79d6fce1010e5fc0ec2753c`, equal to the deepthought original. A
+  clean checkout of the new tip runs `sha256sum -c SHA256SUMS` with **13/13 entries OK, exit 0**. The
+  regenerated `SHA256SUMS` has sha256
+  `f95c3b4fddffc79dcc708426bcc0aa0a97310b874f64ebe0a830b26203c591eb` and 13 entries.
+- **M1 closed.** `RECORD.md` §4 now says 8 workers per capture and foreign occupancy of **898–940 processes**
+  and **17,916.6–24,114.2 MiB RSS (17.50–23.55 GiB)**, matching the 72-capture log.
+- **Diff scope.** Against `origin/main`, the branch still only adds the **14 files** under
+  `docs/r1/reports/hpo_ref_final_20261211/` (13 manifest-listed files including the log, plus `SHA256SUMS`);
+  no modification outside the directory, no strays, no duplicates.
+- **Every evidence hash still matches.** All 11 deepthought originals re-hashed read-only over ssh equal the
+  manifest values; `reproduction.json` still equals
+  `origin/coord/compute:reports/20261211-202-reproduction.json` (`619294f3…`, 1,014 bytes). `report.json`
+  (`6547c280…`), `stage.json` (`5b033fca…`), `completion.json` (`3ab26844…`) and `outcome_table.json`
+  (`cdd4f29f…`) are unchanged.
+- **W1–W4 unchanged.** Canonical `(arm, node, seed, repetition)` / not “plan order”; additive
+  `usage["HPO-REF"]`, `secondary["HPO-REF"]` and `runs_to_match` `RS`/`SMAC3` listed; “no GPU” for `["None"]`;
+  the descriptive/unadjusted/no-p/no-verdict sentence still sits beside both tables with the per-node means
+  beside the pooled row.
+- **Numbers unchanged.** Recomputed four pooled rows, SEs and t-intervals are identical to the first review
+  (e.g. RS − A0 −0.209338428, se 0.225529788, t [−0.655910, +0.237233]); 252 rows / 126 RS + 126 SMAC3 / 36
+  per node / 0 non-finite; 5,040 worker runs; 2,394 RS draws; 2,520 SMAC3 asks; 3.1451 h campaign CPU;
+  0.9318 h completion CPU; mean Y 0.295 / 0.558; improving keeps 89/126 and 122/126. The old→new diff is only
+  `RECORD.md` §4 (M1), the regenerated `SHA256SUMS`, and the added log.
+
+FINAL VERDICT: ACCEPTED
