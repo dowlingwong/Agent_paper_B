@@ -166,10 +166,9 @@ def test_launch_spec_refuses_bad_caps_roster_pins_and_worker():
         R.LaunchSpec.from_launch(payload)
 
 
-def test_open_policy_choices_and_smoke_pins_fail_closed():
+def test_per_call_is_runnable_and_unsupported_choices_fail_closed():
     per_call = R.LaunchSpec.from_launch(_launch_payload(policy="per_call"))
-    with pytest.raises(R.D3CRunnerError, match="per_call"):
-        R.check_preconditions(per_call)
+    assert R.check_preconditions(per_call)["verdict"] == "PASS"
     separate = R.LaunchSpec.from_launch(_launch_payload(baseline="separate_shared_setup"))
     with pytest.raises(R.D3CRunnerError, match="separate_shared_setup"):
         R.check_preconditions(separate)
@@ -326,12 +325,22 @@ def test_harness_adapter_passes_c1_c2_c3_contract_and_a0_switch(tmp_path):
     a2 = harness.calls[-1]
     assert a2["controller"] == "controller" and a2["keep_rule"] == "keep"
     assert a2["execute_duplicates"] is False and a2["verify_seeds"] == spec.verify_seeds(71013, 3)
-    with pytest.raises(R.RunnerStop, match="per_call"):
-        per_call = R.LaunchSpec.from_launch(_launch_payload(policy="per_call"))
-        R.HarnessCampaign(harness=harness, launch=per_call, node_spec=_NodeSpec(), node_dir=node_dir,
-                          manager="manager", limits="limits", controllers={"A2": "controller"},
-                          keep_rules={"A2": "keep"}, unisolated_reason="synthetic").campaign(
-            "A2", "mlgym_fmnist", 71013)
+    assert "verify_seed_provider" not in a0 and "verify_seed_provider" not in a2
+    per_call = R.LaunchSpec.from_launch(_launch_payload(policy="per_call"))
+    assert R.check_preconditions(per_call)["verdict"] == "PASS"
+    per_call_adapter = R.HarnessCampaign(
+        harness=harness, launch=per_call, node_spec=_NodeSpec(), node_dir=node_dir,
+        manager="manager", limits="limits", controllers={"A2": "controller"},
+        keep_rules={"A2": "keep"}, unisolated_reason="synthetic")
+    _run_campaign(per_call, "A2", "mlgym_fmnist", 71013, tmp_path / "h2-per-call",
+                   campaign=per_call_adapter.campaign("A2", "mlgym_fmnist", 71013),
+                   worker_admission=_admission())
+    per_call_kwargs = harness.calls[-1]
+    assert per_call_kwargs["verify_seeds"] is None
+    provider = per_call_kwargs["verify_seed_provider"]
+    assert callable(provider)
+    assert provider(71013, 1) == per_call.verify_seeds(71013, 1)
+    assert provider(71013, 80) == per_call.verify_seeds(71013, 80)
     bad_spec = type("S", (), {"raw_sha256": "0" * 64})()
     with pytest.raises(R.RunnerStop, match="node spec"):
         R.HarnessCampaign(harness=harness, launch=spec, node_spec=bad_spec, node_dir=node_dir,

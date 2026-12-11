@@ -58,8 +58,7 @@ BASELINE_POLICIES = O.BASELINE_POLICIES
 VERIFY_SEED_POLICIES = O.VERIFY_SEED_POLICIES
 RECOMMENDED_BASELINE_POLICY = "counted_in_w"
 RECOMMENDED_VERIFY_SEED_POLICY = "per_call"
-RUNNABLE_VERIFY_SEED_POLICY = "fixed_pair"
-PER_CALL_HARNESS_UNIT = "pending harness per-step verify-seed selection unit (AUTHOR 11 Dec item 2a)"
+RUNNABLE_VERIFY_SEED_POLICIES = ("fixed_pair", "per_call")
 REQUIRED_LAUNCH = frozenset({
     "schema", "stage", "launch_id", "attempt", "paper_commit", "harness_commit", "pins",
     "node_spec_sha256", "gpu_models", "metric_directions", "nodes", "instance_seeds", "arms",
@@ -333,9 +332,6 @@ def check_preconditions(spec: LaunchSpec, *, registry_path: Path | str = N.REGIS
     if spec.baseline_policy == "separate_shared_setup":
         raise D3CRunnerError("separate_shared_setup needs a reviewed harness baseline adaptation; "
                              "use counted_in_w (recommended)")
-    if spec.verify_seed_policy == "per_call":
-        raise D3CRunnerError(f"per_call is the recommended policy but needs the {PER_CALL_HARNESS_UNIT}; "
-                             f"the runnable policy at C1-C3 is {RUNNABLE_VERIFY_SEED_POLICY}")
     return {"verdict": "PASS", "namespaces": names, "launch_id": spec.launch_id,
             "campaigns": len(spec.campaign_ids())}
 
@@ -699,8 +695,6 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
         raise RunnerStop(f"D.3c campaign directory exists; attempts never resume: {out}")
     if arm not in ARMS or node not in spec.nodes or instance_seed not in spec.instance_seeds[node]:
         raise D3CRunnerError("campaign is outside the declared launch roster")
-    if arm != "A0" and spec.verify_seed_policy == "per_call":
-        raise RunnerStop(f"per_call needs the {PER_CALL_HARNESS_UNIT}")
     if spec.baseline_policy != "counted_in_w":
         raise RunnerStop("separate_shared_setup needs its reviewed harness adaptation")
     out.mkdir(parents=True, exist_ok=False)
@@ -820,8 +814,6 @@ class HarnessCampaign:
     def campaign(self, arm: str, node: str, instance_seed: int) -> Callable[..., Any]:
         if arm not in self.launch.arms:
             raise D3CRunnerError(f"unknown arm {arm!r}")
-        if arm != "A0" and self.launch.verify_seed_policy == "per_call":
-            raise RunnerStop(f"per_call needs the {PER_CALL_HARNESS_UNIT}")
         raw = getattr(self.node_spec, "raw_sha256", None)
         if raw is not None and raw != self.launch.node_spec_sha256[node]:
             raise RunnerStop(f"node spec {node} sha256 differs from the launch pin")
@@ -830,9 +822,7 @@ class HarnessCampaign:
             controller = None if arm == "A0" else self.controllers.get(arm)
             keep_rule = None if arm == "A0" else self.keep_rules.get(arm)
             verify_seeds = None
-            if arm != "A0":
-                if self.launch.verify_seed_policy == "per_call":
-                    raise RunnerStop(f"per_call needs the {PER_CALL_HARNESS_UNIT}")
+            if arm != "A0" and self.launch.verify_seed_policy == "fixed_pair":
                 assert self.launch.fixed_verify_call_index is not None
                 verify_seeds = self.launch.verify_seeds(instance_seed, self.launch.fixed_verify_call_index)
             kwargs: dict[str, Any] = {
@@ -842,6 +832,8 @@ class HarnessCampaign:
                 "record_gate": record_gate, "unisolated_reason": self.unisolated_reason,
                 "interpreter": self.interpreter, "train_seed": instance_seed, "split_seed": instance_seed,
             }
+            if arm != "A0" and self.launch.verify_seed_policy == "per_call":
+                kwargs["verify_seed_provider"] = self.launch.verify_seeds
             if self.runner_factory is not None:
                 kwargs["runner_factory"] = self.runner_factory
             return self.harness.run_v2_diff_campaign(
@@ -858,8 +850,8 @@ def load_launch(path: str | Path) -> LaunchSpec:
 
 __all__ = [
     "ARMS", "AUDIT_K", "BASELINE_POLICIES", "D3CRunnerError", "HarnessCampaign", "LAUNCH_SCHEMA",
-    "LLM_CALL_CAP", "LaunchSpec", "PER_CALL_HARNESS_UNIT", "RECOMMENDED_BASELINE_POLICY",
-    "RECOMMENDED_VERIFY_SEED_POLICY", "RUNNABLE_VERIFY_SEED_POLICY", "RUN_SCHEMA", "RunnerStop",
+    "LLM_CALL_CAP", "LaunchSpec", "RECOMMENDED_BASELINE_POLICY",
+    "RECOMMENDED_VERIFY_SEED_POLICY", "RUNNABLE_VERIFY_SEED_POLICIES", "RUN_SCHEMA", "RunnerStop",
     "SNAPSHOT_SCHEMA", "SMOKE_REQUIRED_PINS", "SnapshotRecorder", "STOP_SCHEMA", "VERIFY_SEED_POLICIES",
     "W", "WORKER_CARD_SCHEMA",
     "WorkerCard", "admit_worker_card", "build_campaign_record", "campaign_id", "check_preconditions",
