@@ -287,8 +287,6 @@ def test_code_review_commit_must_bind_the_exact_execution_code(paper):
 
 def _full_artifacts(p, root, sources, rows_by_source, primary):
     code, review = _ensure_code_review(p)
-    sweep1_fixture_rows = [json.loads(line) for line in (root / "inputs/sweep1.jsonl").read_text().splitlines()
-                           if line.strip()]
     ids = [row["proposal_id"] for source in ("sweep2", "g5") for row in rows_by_source[source]]
     inert, fallback = [ids[0]], [ids[1]]
     a1 = primary["rule_arms"]["A1"]["vectors"]
@@ -409,10 +407,6 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                 "proposal_ids_sha256": sha("".join(f"{pid}\n" for pid in sorted(ids)).encode()),
                 "sources": sources, "inert_ids": inert,
                 "inert_ids_sha256": sha("".join(f"{pid}\n" for pid in sorted(inert)).encode()),
-                "sweep1_excluded_nodes": {"n_rows": sum(row["node"] not in primary["t0_nodes"]
-                                                          for row in sweep1_fixture_rows),
-                                          "nodes": sorted({row["node"] for row in sweep1_fixture_rows
-                                                           if row["node"] not in primary["t0_nodes"]})},
                 "calibration": {"population": "PRE-DUP primary dev", "ids": calibration_ids,
                                 "ids_sha256": fit_ids_sha, "n_rows": len(calibration_ids),
                                 "positive_ids": calibration_ids, "positive_ids_sha256": fit_ids_sha,
@@ -428,7 +422,10 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
     raw = root / "raw_answers.jsonl"
     raw.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in raw_rows))
     preselect_obj = {"schema": AF.PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": 0.125},
-                     "per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}}
+                     "per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125},
+                     "left_out": {node: "no labelled dev row" for node in
+                                  (set(p3_split.T0_NODES) | set(primary["t1"]["suites"])) -
+                                  {"digits_mlp", "mlab_cifar10"}}}
     write_json(root / "preselect.json", preselect_obj)
     preselect_repo = "docs/r1/arms_frozen/A4_PRESELECT_SYNTHETIC.json"
     p.write(preselect_repo, (root / "preselect.json").read_text())
@@ -488,7 +485,7 @@ def _full_artifacts(p, root, sources, rows_by_source, primary):
                                "weights": {"p_no_effect": "1", "p_positive": "1-soft[0]"},
                                "near_zero_weight_threshold": AF.NEAR_ZERO_WEIGHT},
                "preselect": preselect,
-               "preselect_detail": {"per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}},
+               "preselect_detail": {"per_node": preselect_obj["per_node"], "left_out": preselect_obj["left_out"]},
                "fallbacks": [{"proposal_id": fallback[0], "reason": "parse_failed", "call_charged": True}],
                "raw_answers": raw_pin,
                "prediction_receipt": {"path": "prediction_receipt.json",
