@@ -1,0 +1,54 @@
+# Read-only audit of A4 runner subprocess command sites
+# source: origin/main 673d5ff6317fa18571ceb20ade4dfe83d49727b6
+
+## file hashes
+2c3d7c1c4869b94c7aab3e7a2f03854e122f1cd0d0468394307ca278d3ed8056  r1/c3/a4_run.py
+c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8  r1/c3/a4_freeze.py
+8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287  r1/c3/a4_contract.py
+
+## every _run_checked / subprocess site in a4_run.py
+446:    return subprocess.run(list(args), capture_output=True, text=True, check=False)
+455:def _run_checked(run, args, what: str) -> str:
+622:    text = _run_checked(run, ["ss", "-ltnp", f"sport = :{port}"], "loopback listener query")
+688:        text = _run_checked(self.run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+740:    server_digest = _run_checked(run, ["sha256sum", f"/proc/{server_pid}/exe"], "server digest").split()[0]
+741:    model_digest = _run_checked(run, ["sha256sum", runtime["model"]], "model digest").split()[0]
+742:    template_digest = _run_checked(run, ["sha256sum", runtime["template_path"]], "template digest").split()[0]
+746:    args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
+750:    env_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"], "server environment")
+755:    gpu_rows = _csv_rows(_run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+769:        model_sha = _run_checked(run, ["sha256sum", model_path], "endpoint model digest").split()[0]
+781:    apps = _csv_rows(_run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+852:    gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+868:    process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+914:    server_env = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"],
+920:    gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+936:    process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+1005:        text = _run_checked(run, ["sha256sum", model_path], "model digest")
+1009:    server_digest_text = _run_checked(run, ["sha256sum", f"/proc/{server_pid}/exe"], "server digest")
+1013:    template_digest_text = _run_checked(run, ["sha256sum", runtime["template_path"]], "template digest")
+1017:    args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
+
+## every subprocess site in a4_freeze.py and a4_contract.py
+/tmp/a4_freeze.py:236:    return subprocess.check_output(["git", "-C", str(root or _release().REPO), *args],
+
+## operand-style command search (tr/ps/lsof/ss/nvidia-smi/sha256sum)
+/tmp/a4_run.py:622:    text = _run_checked(run, ["ss", "-ltnp", f"sport = :{port}"], "loopback listener query")
+/tmp/a4_run.py:688:        text = _run_checked(self.run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+/tmp/a4_run.py:740:    server_digest = _run_checked(run, ["sha256sum", f"/proc/{server_pid}/exe"], "server digest").split()[0]
+/tmp/a4_run.py:741:    model_digest = _run_checked(run, ["sha256sum", runtime["model"]], "model digest").split()[0]
+/tmp/a4_run.py:742:    template_digest = _run_checked(run, ["sha256sum", runtime["template_path"]], "template digest").split()[0]
+/tmp/a4_run.py:746:    args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")
+/tmp/a4_run.py:750:    env_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"], "server environment")
+/tmp/a4_run.py:755:    gpu_rows = _csv_rows(_run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+/tmp/a4_run.py:769:        model_sha = _run_checked(run, ["sha256sum", model_path], "endpoint model digest").split()[0]
+/tmp/a4_run.py:781:    apps = _csv_rows(_run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+/tmp/a4_run.py:852:    gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+/tmp/a4_run.py:868:    process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+/tmp/a4_run.py:914:    server_env = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/environ"],
+/tmp/a4_run.py:920:    gpu_text = _run_checked(run, ["nvidia-smi", "--query-gpu=uuid,name,driver_version,memory.free",
+/tmp/a4_run.py:936:    process_text = _run_checked(run, ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory",
+/tmp/a4_run.py:1005:        text = _run_checked(run, ["sha256sum", model_path], "model digest")
+/tmp/a4_run.py:1009:    server_digest_text = _run_checked(run, ["sha256sum", f"/proc/{server_pid}/exe"], "server digest")
+/tmp/a4_run.py:1013:    template_digest_text = _run_checked(run, ["sha256sum", runtime["template_path"]], "template digest")
+/tmp/a4_run.py:1017:    args_text = _run_checked(run, ["tr", "\\0", "\\n", f"/proc/{server_pid}/cmdline"], "server command line")

@@ -1,0 +1,15 @@
+# GNU tr behaviour on deepthought (read-only, no repo state touched)
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+tr-version: tr (GNU coreutils) 8.30
+--file operand--
+rc=1
+tr: extra operand ‘/proc/self/cmdline’
+Try 'tr --help' for more information.
+--stdin form--
+tr
+\0
+\n
+
+rc=0

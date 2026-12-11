@@ -1,0 +1,15 @@
+# Round 216 live-state and queue capture
+# captured 2026-12-11T10:47:02Z
+
+## refs
+12a039470b31cd0302662790121793618f75ba5b	refs/heads/coord/compute
+00a1b21dd5de8bb7577ad3fba9040bd9e772aab9	refs/heads/coord/coordinator
+c9495e97031b4f2e96ffc7400638d722b4793e50	refs/heads/coord/local
+673d5ff6317fa18571ceb20ade4dfe83d49727b6	refs/heads/main
+
+## main tip
+673d5ff6317fa18571ceb20ade4dfe83d49727b6 2026-12-11 10:54:18 +0100 Merge the reviewed A4 split-admissibility fix (c04ffc2a + review-only 35e29160; release.py unchanged)
+## coordinator tip
+00a1b21dd5de8bb7577ad3fba9040bd9e772aab9 2026-12-11 11:25:34 +0100 coord: A4 build-inputs PASS; tr-operand fix carded
+## compute tip
+12a039470b31cd0302662790121793618f75ba5b 2026-12-11 11:14:26 +0100 compute 215: A4 build-inputs PASS; measure STOP on runner tr defect; D3c blocked

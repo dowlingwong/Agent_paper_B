@@ -1,0 +1,46 @@
+# D.3c prerequisite re-check (read-only, at origin/main 673d5ff63)
+
+## merge status (is ancestor of origin/main?)
+NOT MAIN 6210b29a261a793b731bc7a079ffd044fedaec33
+NOT MAIN b8081b6a4477dc9cb045430a935b90f085ec245f
+NOT MAIN 2fc387b06687635e0628de583919391b2e664462
+
+## D.3c authorization files on main
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+
+## pre-declaration status
+approved: false
+frozen: false
+arms_frozen_record_sha256: <pending>
+g5_completion_and_cross_host_receipts: <pending>
+paper_and_harness_pins: <pending: reviewed code-diff controller, runner and smoke>
+analysis_sha256: <pending>
+smoke_receipt_sha256: <pending>
+signed_by: <pending: author>
+
+## smoke spec approval markers
+# D.3c code-diff sidecar engineering smoke specification
+
+`local/20261130-04` · Tier E draft · `approved: false` · `ENGINEERING_ONLY`.
+Companion to the [D.3c draft](../authorizations/D3C_PREDECLARATION_DRAFT_20261130.md).
+
+## arms-frozen / G.5 completion presence on main
+docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md
+docs/r1/proposals/arms_frozen_assembly_20261208/README.md
+docs/r1/proposals/arms_frozen_assembly_20261208/STATIC.sha256
+docs/r1/proposals/arms_frozen_assembly_20261208/check.sh
+docs/r1/proposals/arms_frozen_assembly_20261208/check_a5.py
+docs/r1/proposals/arms_frozen_assembly_20261208/record-draft.json
+docs/r1/reports/arms_frozen_20261208/ARMS_FROZEN_RUN_20261208.md
+docs/r1/reports/arms_frozen_20261208/captures/II-P2-sha256sums.txt
+docs/r1/reports/arms_frozen_20261208/captures/checker-commit.txt
+docs/r1/reports/arms_frozen_20261208/captures/p4-supplementary.json
+docs/r1/reports/arms_frozen_20261208/captures/p4-supplementary.sha256
+docs/r1/reports/arms_frozen_20261208/captures/postfreeze-check.json
+docs/r1/reports/arms_frozen_20261208/captures/render-sha256.txt
+docs/r1/reports/arms_frozen_20261208/captures/strict-check.json
+
+## C4 and fixture commits (subjects)
+6210b29a261a793b731bc7a079ffd044fedaec33 2026-12-11 09:23:43 +0100 fix(r1): align D.3c duplicate and application schema checks
+b8081b6a4477dc9cb045430a935b90f085ec245f 2026-12-11 11:15:53 +0100 test(r1): add fixed D.3c code-diff smoke fixture
+2fc387b06687635e0628de583919391b2e664462 2026-12-11 11:27:38 +0100 docs(r1): accept D.3c fixed smoke fixture
