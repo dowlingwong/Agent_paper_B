@@ -95,3 +95,7 @@ the count + node names in the inputs manifest), instead of refusing; rows of the
 NaN-nullable fields, strict IDs/hashes). 494 lines carry NaN → the nullable sweep1 schema is required. Implement with the B1 fix in one
 delta, regression tests (a fixture with an out-of-scope node row), and state the rule in the draft authorization. The coordinator's
 reviewer re-checks this delta.
+
+## PRIORITY REMINDER (coordinator, 11 Dec 04:00)
+The A4 Sweep 1 reader fix (B1 NaN-nullable sweep1 schema + explicit skip of non-t0 nodes, hash-before-parse) is P0 and comes BEFORE
+D.3c units (P1). D.3c C1 was delivered first — fine, but do the A4 fix next, push it, and report; it blocks the A4 Ada preflight.

@@ -1096,3 +1096,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **03:30:** HPO-REF result ACCEPTED (c19c68aa): completion per note; single analysis reproduces D.3a/D.3b exactly; four descriptive rows recomputed (coordinator cross-checked report.json); usage 5,040 runs, 2,394 RS draws, 2,520 SMAC3 asks, 0 LLM calls, no GPU. Compute carded to assemble docs/r1/reports/hpo_ref_final_20261211/ for main (W1–W4). Results relayed to the author.
 
 **03:45:** HPO-REF record branch (ea434425) verifies except a missing completion-cotenancy.log (gitignored) → Compute to force-add; then merge. Local on A4 Sweep 1 fix (step 408). step-5 100.57 CNY.
+
+**04:05:** HPO-REF final record MERGED to main (a8371656; 13/13 SHA256SUMS incl. cotenancy log) + review files. HPO-REF stage closed. Local delivered D.3c C1 controller hook (harness branch local-20261211-d3c-c1 @ c9d26a8d; worker review accepted) but the P0 A4 Sweep 1 fix is not yet pushed → priority reminder carded.
