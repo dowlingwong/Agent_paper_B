@@ -21,6 +21,20 @@ def _hex(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _state_hasher(node, tree):
+    return (Path(tree).parent / "code_state.txt").read_text()
+
+
+def _run_campaign(*args, **kwargs):
+    kwargs.setdefault("code_state_hasher", _state_hasher)
+    return R.run_campaign(*args, **kwargs)
+
+
+def _run_launch(*args, **kwargs):
+    kwargs.setdefault("code_state_hasher", _state_hasher)
+    return R.run_launch(*args, **kwargs)
+
+
 def _tree(root: Path) -> Path:
     (root / "model").mkdir(parents=True)
     (root / "train.py").write_text("print('train')\n", encoding="utf-8")
@@ -94,6 +108,7 @@ def _write_run(runs_root: Path, node_dir: Path, run_id: str, state: str, record_
     shutil.copytree(node_dir, code)
     work = runs_root / run_id / "work"
     shutil.copytree(code, work)
+    (runs_root / run_id / "code_state.txt").write_text(state, encoding="utf-8")
     # A run output must never enter the code-state snapshot.
     (work / "checkpoint.pt").write_text("run output\n", encoding="utf-8")
     record_gate({"run_id": run_id, "executed": True, "code_state_sha256": state,
@@ -170,7 +185,7 @@ def test_campaign_is_recorded_sealed_and_accepted_by_c7(tmp_path):
     node_dir = _tree(tmp_path / "node")
     spec = R.LaunchSpec.from_launch(_launch_payload())
     out = tmp_path / "attempt" / "A2"
-    record = R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
+    record = _run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
                             campaign=_fake_campaign(node_dir), worker_admission=_admission())
     assert record["start_config_hash"] == START and record["final_config_hash"] == FINAL
     assert record["summary"]["worker_runs"] == 20 and record["compute"]["worker_seconds"] == 20.0
@@ -188,14 +203,14 @@ def test_campaign_is_recorded_sealed_and_accepted_by_c7(tmp_path):
     account = O._account_campaign(record, "counted_in_w")
     assert account["executes"] == 19 and account["keeps"] == 19
     with pytest.raises(R.RunnerStop, match="never resume"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
                        campaign=_fake_campaign(node_dir), worker_admission=_admission())
 
 
 def test_a0_record_has_no_verify_or_controller_charge(tmp_path):
     node_dir = _tree(tmp_path / "node")
     spec = R.LaunchSpec.from_launch(_launch_payload())
-    record = R.run_campaign(spec, "A0", "mlgym_fmnist", 71013, tmp_path / "a0",
+    record = _run_campaign(spec, "A0", "mlgym_fmnist", 71013, tmp_path / "a0",
                             campaign=_fake_campaign(node_dir), worker_admission=_admission())
     assert record["verify_seed_policy"] == "none" and record["verify_seeds"] is None
     assert record["compute"]["controller_seconds"] == 0
@@ -225,7 +240,7 @@ def test_missing_charged_run_snapshot_is_refused_before_sealing(tmp_path):
 
     out = tmp_path / "missing"
     with pytest.raises(R.RunnerStop, match="snapshot mismatch"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
                        campaign=missing, worker_admission=_admission())
     assert (out / "STOP.json").is_file()
 
@@ -244,7 +259,7 @@ def test_inconsistent_summary_is_refused_by_c7_before_sealing(tmp_path):
 
     out = tmp_path / "bad_summary"
     with pytest.raises(R.RunnerStop, match="C7 refuses"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, out,
                        campaign=bad, worker_admission=_admission())
     assert (out / "STOP.json").is_file()
 
@@ -253,11 +268,11 @@ def test_worker_admission_is_required_and_bound_to_the_launch_card(tmp_path):
     node_dir = _tree(tmp_path / "node")
     spec = R.LaunchSpec.from_launch(_launch_payload())
     with pytest.raises(R.RunnerStop, match="admission is required"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "no_admission",
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "no_admission",
                        campaign=_fake_campaign(node_dir))
     wrong = _admission(gpu_uuid="GPU-22222222-2222-2222-2222-222222222222")
     with pytest.raises(R.RunnerStop, match="GPU UUID"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "wrong",
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "wrong",
                        campaign=_fake_campaign(node_dir), worker_admission=wrong)
     assert not (tmp_path / "wrong").exists()
 
@@ -272,7 +287,7 @@ def test_failed_campaign_preserves_a_stop_scene(tmp_path):
 
     out = tmp_path / "broken"
     with pytest.raises(R.RunnerStop, match="worker lost"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, out, campaign=broken,
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, out, campaign=broken,
                        worker_admission=_admission())
     assert json.loads((out / "STOP.json").read_text())["error"].startswith("RuntimeError")
     assert (out / "SHA256SUMS").is_file()
@@ -300,13 +315,13 @@ def test_harness_adapter_passes_c1_c2_c3_contract_and_a0_switch(tmp_path):
                                 manager="manager", limits="limits",
                                 controllers={"A2": "controller"}, keep_rules={"A2": "keep"},
                                 unisolated_reason="synthetic")
-    R.run_campaign(spec, "A0", "mlgym_fmnist", 71013, tmp_path / "h0",
+    _run_campaign(spec, "A0", "mlgym_fmnist", 71013, tmp_path / "h0",
                    campaign=adapter.campaign("A0", "mlgym_fmnist", 71013), worker_admission=_admission())
     a0 = harness.calls[-1]
     assert a0["controller"] is None and a0["keep_rule"] is None and a0["execute_duplicates"] is True
     assert a0["worker_run_cap"] == 20 and a0["llm_call_cap"] == 80 and a0["verify_seeds"] is None
     assert a0["train_seed"] == 71013 and a0["split_seed"] == 71013
-    R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "h2",
+    _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "h2",
                    campaign=adapter.campaign("A2", "mlgym_fmnist", 71013), worker_admission=_admission())
     a2 = harness.calls[-1]
     assert a2["controller"] == "controller" and a2["keep_rule"] == "keep"
@@ -333,7 +348,7 @@ def test_smoke_launch_runs_eight_campaigns_and_seals_the_root(tmp_path):
         return _fake_campaign(node_dir, complete=False)
 
     root = tmp_path / "smoke"
-    launch = R.run_launch(spec, root, factory=factory, worker_admission=_admission())
+    launch = _run_launch(spec, root, factory=factory, worker_admission=_admission())
     assert len(launch["campaigns"]) == 8 and (root / "launch.json").is_file()
     assert (root / "SHA256SUMS").is_file()
     assert len(list(root.glob("*/*/*/campaign.json"))) == 8
@@ -355,7 +370,7 @@ def test_charges_cannot_override_the_derived_worker_seconds(tmp_path):
     node_dir = _tree(tmp_path / "node")
     spec = R.LaunchSpec.from_launch(_launch_payload())
     with pytest.raises(R.D3CRunnerError, match="derived from the run records"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "charges",
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "charges",
                        campaign=_fake_campaign(node_dir), worker_admission=_admission(),
                        charges={"worker_seconds": 0.0})
     assert not (tmp_path / "charges").exists()
@@ -373,7 +388,7 @@ def test_missing_elapsed_time_is_a_stop(tmp_path):
 
     out = tmp_path / "no_elapsed"
     with pytest.raises(R.RunnerStop, match="elapsed_seconds_info_only"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, out, campaign=no_elapsed,
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, out, campaign=no_elapsed,
                        worker_admission=_admission())
     assert (out / "STOP.json").is_file()
 
@@ -382,7 +397,7 @@ def test_code_state_hasher_binds_the_snapshot_tree(tmp_path):
     node_dir = _tree(tmp_path / "node")
     spec = R.LaunchSpec.from_launch(_launch_payload())
     with pytest.raises(R.RunnerStop, match="tree code state"):
-        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "hashed",
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "hashed",
                        campaign=_fake_campaign(node_dir), worker_admission=_admission(),
                        code_state_hasher=lambda node, tree: "0" * 64)
 
@@ -393,3 +408,41 @@ def test_sealed_launch_path_is_refused(tmp_path):
     sealed.write_text(json.dumps(_launch_payload()), encoding="utf-8")
     with pytest.raises(R.D3CRunnerError, match="r1_sealed"):
         R.load_launch(sealed)
+
+
+def test_production_run_refuses_a_missing_code_state_hasher(tmp_path):
+    node_dir = _tree(tmp_path / "node")
+    spec = R.LaunchSpec.from_launch(_launch_payload())
+    with pytest.raises(R.D3CRunnerError, match="code-state hasher"):
+        R.run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "no_hasher",
+                       campaign=_fake_campaign(node_dir), worker_admission=_admission())
+    assert not (tmp_path / "no_hasher").exists()
+
+
+def test_forged_worker_admission_is_refused(tmp_path):
+    node_dir = _tree(tmp_path / "node")
+    spec = R.LaunchSpec.from_launch(_launch_payload())
+    forged = dict(_admission())
+    forged["verdict"] = "PASS"
+    forged["reasons"] = []
+    forged["lease_held"] = False
+    with pytest.raises(R.RunnerStop, match="does not recompute"):
+        R.require_worker_admitted(forged)
+    with pytest.raises(R.RunnerStop, match="does not recompute"):
+        _run_campaign(spec, "A2", "mlgym_fmnist", 71013, tmp_path / "forged",
+                      campaign=_fake_campaign(node_dir), worker_admission=forged)
+    assert not (tmp_path / "forged").exists()
+
+
+def test_verify_state_without_an_earlier_pre_run_tree_fails_closed(tmp_path):
+    spec = R.LaunchSpec.from_launch(_launch_payload())
+    recorder = R.SnapshotRecorder(tmp_path / "campaign", tmp_path / "runs", spec, "A2",
+                                  "mlgym_fmnist", 71013)
+    run_dir = tmp_path / "runs" / "s001_verify_candidate"
+    (run_dir / "work").mkdir(parents=True)
+    (run_dir / "work" / "checkpoint.pt").write_text("output\n", encoding="utf-8")
+    with pytest.raises(R.RunnerStop, match="no earlier snapshot"):
+        recorder.record({"run_id": "s001_verify_candidate", "executed": True,
+                         "code_state_sha256": _hex("unseen"), "elapsed_seconds_info_only": 1.0,
+                         "seeds": {"train": 71013, "split": 71013},
+                         "outcome": {"kind": "ok", "value": 0.5}})

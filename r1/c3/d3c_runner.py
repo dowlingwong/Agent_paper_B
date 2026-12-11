@@ -409,13 +409,42 @@ def admit_worker_card(card: WorkerCard, required_mib: int, *, max_foreign_proces
     return {"schema": WORKER_CARD_SCHEMA, "verdict": "PASS" if not reasons else "FAIL", "reasons": reasons,
             "required_mib": required_mib, "free_mib": card.memory_free_mib,
             "total_mib": card.memory_total_mib, "foreign": summary,
+            "max_foreign_processes": max_foreign_processes,
             "host": card.host, "gpu_uuid": card.gpu_uuid, "timestamp": card.timestamp,
             "lease_held": card.lease_held}
 
 
 def require_worker_admitted(record: Mapping[str, Any]) -> dict[str, Any]:
-    if not isinstance(record, Mapping) or record.get("schema") != WORKER_CARD_SCHEMA or             record.get("verdict") != "PASS":
-        reasons = record.get("reasons") if isinstance(record, Mapping) else None
+    """Re-derive the admission from its stored observation; never trust a PASS label."""
+    if not isinstance(record, Mapping) or record.get("schema") != WORKER_CARD_SCHEMA:
+        raise RunnerStop("D.3c worker card is not an admission record")
+    required, total, free = record.get("required_mib"), record.get("total_mib"), record.get("free_mib")
+    if type(required) is not int or required < 1 or type(total) is not int or type(free) is not int or \
+            total < 0 or free < 0 or free > total:
+        raise RunnerStop("D.3c worker admission memory fields are malformed")
+    lease, foreign = record.get("lease_held"), record.get("foreign")
+    max_foreign = record.get("max_foreign_processes", 0)
+    if type(lease) is not bool or type(max_foreign) is not int or max_foreign < 0 or \
+            not isinstance(foreign, Mapping):
+        raise RunnerStop("D.3c worker admission lease/foreign fields are malformed")
+    count, unknown = foreign.get("count"), foreign.get("unknown_memory_count")
+    if type(count) is not int or count < 0 or type(unknown) is not int or unknown < 0 or unknown > count:
+        raise RunnerStop("D.3c worker admission foreign summary is malformed")
+    reasons: list[str] = []
+    if not lease:
+        reasons.append("the per-card lease is not held")
+    if count > max_foreign:
+        reasons.append(f"foreign process count {count} > {max_foreign}")
+    if unknown:
+        reasons.append("a foreign process has unknown memory (fail closed)")
+    if total < required:
+        reasons.append(f"card total {total} MiB < required {required} MiB")
+    if free < required:
+        reasons.append(f"free memory {free} MiB < required {required} MiB")
+    verdict = "PASS" if not reasons else "FAIL"
+    if record.get("verdict") != verdict or record.get("reasons") != reasons:
+        raise RunnerStop("D.3c worker admission does not recompute to its own verdict")
+    if verdict != "PASS":
         raise RunnerStop(f"D.3c worker card is not admitted: {reasons}")
     return dict(record)
 
@@ -430,7 +459,9 @@ class SnapshotRecorder:
     executes a code state that an earlier charged run already snapshotted, so
     the exact earlier pre-run tree is reused and the reuse is recorded.  A
     verify state without such a snapshot fails closed instead of falling back
-    to the post-run ``work`` tree.
+    to the post-run ``work`` tree.  A production (``STAGE``) campaign requires
+    a ``code_state_hasher`` so the snapshot bytes are re-derived, not copied
+    on trust from the harness record.
     """
 
     def __init__(self, campaign_dir: Path, runs_root: Path, spec: LaunchSpec, arm: str, node: str,
@@ -482,7 +513,7 @@ class SnapshotRecorder:
                                  f"snapshot of code state {code_state}")
             tree, tree_role = self.snapshots / source["path"], "pre_run_code"
             reused_from = source["run_id"]
-        if self.code_state_hasher is not None:
+        if self.code_state_hasher is not None and reused_from is None:
             got = self.code_state_hasher(self.node, tree)
             if got != code_state:
                 raise RunnerStop(f"D.3c run {run_id} tree code state {got} differs from the "
@@ -651,8 +682,14 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
                  infra_attempts: int = 1, worker_admission: Mapping[str, Any] | None = None,
                  prechecked: bool = False,
                  code_state_hasher: Callable[[str, Path], str] | None = None) -> dict[str, Any]:
-    """Run and seal one campaign in an absent directory (no resume)."""
+    """Run and seal one campaign in an absent directory (no resume).
+
+    A production (``STAGE``) campaign needs ``code_state_hasher``; omitting it
+    fails closed before the scene exists.
+    """
     admission = _check_worker_binding(spec, worker_admission)
+    if code_state_hasher is None and spec.stage == STAGE:
+        raise D3CRunnerError("a production snapshot needs a code-state hasher; refusing a fail-open tree")
     if charges is not None and set(charges) & {"worker_seconds", "baseline_worker_seconds"}:
         raise D3CRunnerError("worker seconds are derived from the run records and cannot be overridden")
     if not prechecked:
@@ -717,9 +754,15 @@ def run_launch(spec: LaunchSpec, out_root: str | Path, *,
                charges: Mapping[str, Any] | None = None, infra_attempts: int = 1,
                worker_admission: Mapping[str, Any] | None = None,
                code_state_hasher: Callable[[str, Path], str] | None = None) -> dict[str, Any]:
-    """Run every declared campaign in roster order under one absent attempt root."""
+    """Run every declared campaign in roster order under one absent attempt root.
+
+    A production (``STAGE``) launch needs ``code_state_hasher``; omitting it
+    fails closed before the attempt root exists.
+    """
     check_preconditions(spec)
     admission = _check_worker_binding(spec, worker_admission)
+    if code_state_hasher is None and spec.stage == STAGE:
+        raise D3CRunnerError("a production snapshot needs a code-state hasher; refusing a fail-open tree")
     if charges is not None and set(charges) & {"worker_seconds", "baseline_worker_seconds"}:
         raise D3CRunnerError("worker seconds are derived from the run records and cannot be overridden")
     root = _safe_dir(out_root)

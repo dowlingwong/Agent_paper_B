@@ -22,6 +22,15 @@ def _hex(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _state_hasher(node, tree):
+    return (Path(tree).parent / "code_state.txt").read_text()
+
+
+def _run_campaign(*args, **kwargs):
+    kwargs.setdefault("code_state_hasher", _state_hasher)
+    return R.run_campaign(*args, **kwargs)
+
+
 def _admission():
     card = R.WorkerCard.from_mapping({
         "schema": R.WORKER_CARD_SCHEMA, "host": "tasl2", "gpu_uuid": WORKER_UUID,
@@ -56,6 +65,7 @@ def _campaign(tmp_path: Path, *, final_state: str | None = None, seed: int = 710
             shutil.copytree(node_dir, code)
             work = runs_root / run_id / "work"
             shutil.copytree(code, work)
+            (runs_root / run_id / "code_state.txt").write_text(state, encoding="utf-8")
             (work / "checkpoint.pt").write_text("output\n", encoding="utf-8")
             record_gate({"run_id": run_id, "executed": True, "code_state_sha256": state,
                          "code_state_raw_sha256": state, "elapsed_seconds_info_only": 1.0,
@@ -79,7 +89,7 @@ def _campaign(tmp_path: Path, *, final_state: str | None = None, seed: int = 710
             "".join(json.dumps(entry, sort_keys=True) + "\n" for entry in entries), encoding="utf-8")
         (runs_root / "campaign_summary.json").write_text(json.dumps(summary), encoding="utf-8")
 
-    R.run_campaign(spec, "A2", "mlgym_fmnist", seed, cdir, campaign=run, worker_admission=_admission())
+    _run_campaign(spec, "A2", "mlgym_fmnist", seed, cdir, campaign=run, worker_admission=_admission())
     return cdir
 
 
@@ -285,3 +295,53 @@ def test_frozen_pin_is_passed_through_when_declared(tmp_path):
     assert made[0].frozen_pin == {"a.py": "f" * 64}
     with pytest.raises(A.AuditStop, match="no reuse"):
         adapter("mlgym_fmnist", tmp_path / "tree", [101])
+
+
+def test_audit_all_audits_two_arms_that_share_a_start_tree(tmp_path):
+    first = _campaign(tmp_path / "one")
+    second = _campaign(tmp_path / "two")
+    campaign = json.loads((second / "campaign.json").read_text())
+    campaign["arm"] = "A3"
+    (second / "campaign.json").write_text(json.dumps(campaign), encoding="utf-8")
+    T.seal(second)
+
+    root = tmp_path / "campaigns"
+    for arm, cdir in (("A2", first), ("A3", second)):
+        target = root / arm / "mlgym_fmnist" / cdir.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        import shutil
+        shutil.copytree(cdir, target)
+    (root / "launch.json").write_text(json.dumps({"schema": "test"}), encoding="utf-8")
+    T.seal(root)
+
+    made = []
+
+    def factory(spec, tree, runs_root, pin):
+        runner = _FakeWorkingRunner(spec, tree, runs_root, pin)
+        made.append(runner)
+        return runner
+
+    adapter = A.HarnessTreeRunner(spec_loader=lambda path: _FakeSpec(), runner_factory=factory,
+                                  limits="limits", runs_root=tmp_path / "aruns",
+                                  node_spec_path=Path("spec.json"))
+    rows = A.audit_all(root, tmp_path / "audit", runner=adapter,
+                       code_state_hasher=_hasher(first), expected_gpu_model=GPU_MODEL)
+    assert len(rows) == 2 and {row["campaign_id"].split(":")[1] for row in rows} == {"A2", "A3"}
+    assert len(list((tmp_path / "aruns").iterdir())) == 40
+
+
+def test_identical_trees_at_different_paths_do_not_collide(tmp_path):
+    made = []
+
+    def factory(spec, tree, runs_root, pin):
+        runner = _FakeWorkingRunner(spec, tree, runs_root, pin)
+        made.append(runner)
+        return runner
+
+    adapter = A.HarnessTreeRunner(spec_loader=lambda path: _FakeSpec(), runner_factory=factory,
+                                  limits="limits", runs_root=tmp_path / "runs",
+                                  node_spec_path=Path("spec.json"))
+    adapter("mlgym_fmnist", _tree(tmp_path / "a", "final"), [101])
+    adapter("mlgym_fmnist", _tree(tmp_path / "b", "final"), [101])
+    assert len(made) == 2
+    assert made[0].calls[0]["run_id"] != made[1].calls[0]["run_id"]

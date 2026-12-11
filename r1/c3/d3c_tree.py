@@ -143,6 +143,15 @@ def copy_tree(src: str | Path, dst: str | Path) -> tuple[str, dict[str, Any]]:
     if target.exists() or target.is_symlink():
         raise D3CTreeError(f"D.3c snapshot target already exists (no overwrite): {target}")
     try:
+        resolved_target = target.resolve()
+        resolved_target.relative_to(source)
+    except ValueError:
+        pass
+    else:
+        raise D3CTreeError("D.3c snapshot target must not be inside its source tree")
+    if source.is_relative_to(target.resolve()):
+        raise D3CTreeError("D.3c snapshot target must not contain its source tree")
+    try:
         refuse_sealed(target)
     except RuntimeError as exc:
         raise D3CTreeError("D.3c tree refuses an r1_sealed destination") from exc

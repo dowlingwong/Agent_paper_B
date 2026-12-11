@@ -5,7 +5,9 @@ campaign it audits the start tree and the final tree on the instance's ten
 joint C9 audit seeds and writes the exact C7 ``r1_d3c_y_audit/v1`` row.  The
 runner is injected: the core logic is tested with a deterministic synthetic
 runner, and :class:`HarnessTreeRunner` binds the reviewed harness runner for a
-real host without changing the outcome contract.
+real host without changing the outcome contract.  Its audit run directory is
+keyed by node, tree digest, the tree's campaign-specific path and seed, so two
+campaigns that share a start code tree never reuse each other's run ids.
 
 Cache key: ``(node, code_state_sha256, audit_seed)``.  Before any run the
 campaign ``SHA256SUMS`` is verified (campaign.json, run.json and every sealed
@@ -197,8 +199,12 @@ def audit_tree(node: str, tree: str | Path, code_state_sha256: str, seeds: Seque
             row = by_seed[seed]
             metric = _metric(row.metric, f"{node} seed {seed}")
             _hex64(row.run_sha256, f"{node} seed {seed} run_sha256")
+            seconds = row.seconds if row.seconds is not None else 0.0
+            if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or \
+                    not math.isfinite(float(seconds)) or float(seconds) < 0:
+                raise AuditStop(f"D.3c audit {node} seed {seed} has malformed seconds")
             value = Run(seed=seed, metric=metric, run_sha256=row.run_sha256,
-                        seconds=float(row.seconds or 0.0), cached=False)
+                        seconds=float(seconds), cached=False)
             out[seed] = cache.put(node, code_state_sha256, value) if cache is not None else value
     return out
 
@@ -382,8 +388,12 @@ class HarnessTreeRunner:
             raise D3CAuditError(f"node spec names {getattr(spec, 'name', None)!r}, the campaign names {node!r}")
         rows: list[Run] = []
         tree_digest = T.digest(Path(tree))[0][:16]
+        # Two campaigns can start from the same code tree.  The tree path is the
+        # campaign-specific identity (its snapshot lives under that campaign), so
+        # keying the run directory by it keeps the runs of different campaigns apart.
+        tree_key = _sha(str(Path(tree).resolve()).encode())[:12]
         for seed in seeds:
-            run_id = f"d3c_audit_{node}_{tree_digest}_s{int(seed)}"
+            run_id = f"d3c_audit_{node}_{tree_digest}_{tree_key}_s{int(seed)}"
             run_dir = Path(self.runs_root) / run_id
             if run_dir.exists():
                 raise AuditStop(f"audit run directory exists (no reuse): {run_dir}")
