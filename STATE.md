@@ -1156,3 +1156,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **19:15:** A4 authority/execution-root fix delivered (265d1616; checkpoint) → coordinator review routed. step-5 532.47 CNY.
 
 **20:15:** A4 root fix (265d1616) + review binding (0ea2bc48) MERGED to main (suite 0 new; D8 OK). Compute: values-free build-inputs at 265d1616 → new manifest; Writer: update 3 fields + two operator minors; then recheck → author signature.
+
+**20:45:** A4 inputs rebuilt at 265d1616/0ea2bc48 (compute 223; manifest 5977d2ce; 6,658; dropped fields exact). Writer refreshed the run authorization (be937a72; draft c8e65edc; 3 fields) → final coordinator recheck (with publication simulation) routed; then the author's signature. step-5 585.60 CNY.
