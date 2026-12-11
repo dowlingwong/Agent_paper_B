@@ -1128,3 +1128,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **11:00:** Compute 211 audited A4 split admissibility (two blocking equality sites). Local again working on D.3c C4 while the P0 A4 split fix is open → tasks/local/00-PRIORITY.md added. step-5 285.35 CNY.
 
 **12:30:** A4 split-admissibility fix delivered (c04ffc2a; worker review accepted 35e29160) → coordinator recheck routed (incl. a sweep for any other host-input STOP). step-5 345.91 CNY.
+
+**13:30:** A4 split-admissibility fix MERGED to main (suite SAME-FAILURE-IDS; D8 OK). Compute cleared: build-inputs (dropped fields check) → measure/admit/preflight → dry-run.
