@@ -1104,3 +1104,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **05:00:** Diagnostics result ACCEPTED WITH CONDITIONS (de8be21a): P1 'no improvement' = estimation failure (uninformative about NI); P2 not estimable by declared rule; missing 10 Dec incident disclosure → Compute docs-only addendum carded; Writer card writer/20261211-01 with the review's allowed wording (after addendum).
 
 **05:30:** Deliveries: A4 Sweep 1 reader fix (b41e16ed; non-t0 skip + NaN sweep1 schema) → coordinator recheck routed; diagnostics record addendum R1–R8 (af46ec21; worker review accepted) + Writer appendix (23717e8b) → coordinator check routed (same reviewer). step-5 158.23 CNY.
+
+**06:00:** Diagnostics record addendum ACCEPTED (af46ec21) and Writer appendix ACCEPTED (manuscript 729bcc7f; both builds) — review c9e5d69a. Diagnostics record (code theory_diagnostics.py + run outputs + addendum + reviews + inventory) integration branch built; coordinator suite running before main.

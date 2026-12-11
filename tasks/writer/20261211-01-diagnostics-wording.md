@@ -8,3 +8,7 @@ estimation failure of the fixed recipe → no evidence against (NI), and (NI) no
 history is uninformative/harmful, anything about residual correlation within spells, a seven-node P2 summary, the sensitivity values as
 effects, any A4 use, or test/confirm/significant language. Descriptive, train/dev only, cite the record. Build both variants; report.
 Wait until Compute's docs-only record addendum (R1–R8) is on its branch/main.
+
+## ACCEPTED (11 Dec; `review-20261211-diagnostics-result-claude` @ c9e5d69a) @ manuscript 729bcc7f
+Optional text fix: in the P2 sentence add "conditional on estimability" after "(95% interval [−1.01, 0.73])" (2.75 % of bootstrap
+replicates undefined). Keep the branch for the next manuscript integration.
