@@ -1,12 +1,15 @@
 """Synthetic A4 runner/scorer tests: no server, real table, label block or evaluation data.
 
-Every transport, command probe, release guard and train/dev label loader is a
-fake.  The 6,658-row roster, receipts, split assignments and soft labels are
-generated here.  LightGBM is neither needed nor imported.
+Transports, host command probes, release guards and train/dev label loaders are
+fake.  The proc-reader regressions use real subprocesses and NUL-separated bytes.
+The 6,658-row roster, receipts, split assignments and soft labels are generated
+here.  LightGBM is neither needed nor imported.
 """
 import copy
 import json
 import math
+import os
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -215,9 +218,24 @@ def _world():
             "roster_sha": A._ids_sha(row["proposal_id"] for rows in tables.values() for row in rows)}
 
 
+def _install_synthetic_proc(root, runtime, pids):
+    root.mkdir(parents=True, exist_ok=True)
+    argv = ["/usr/bin/llama-server", *runtime["flags"]]
+    for pid in pids:
+        process = root / str(pid)
+        process.mkdir(parents=True, exist_ok=True)
+        (process / "cmdline").write_bytes(b"\0".join(os.fsencode(arg) for arg in argv) + b"\0")
+        (process / "environ").write_bytes(f"CUDA_VISIBLE_DEVICES={UUID}\0".encode())
+    return root
+
+
 @pytest.fixture
-def world():
-    return _world()
+def world(tmp_path, monkeypatch):
+    result = _world()
+    result["proc_root"] = _install_synthetic_proc(
+        tmp_path / "proc", result["runtime"], (1234, 2222, 5678, 7777))
+    monkeypatch.setattr(A, "PROC_ROOT", result["proc_root"])
+    return result
 
 
 def test_receipt_v1_is_admissible_against_v2_primary(world):
@@ -348,11 +366,8 @@ class FakeCommands:
             return SimpleNamespace(returncode=0, stdout=self.world["runtime"]["server_sha256"] + "  " + args[1] + "\n")
         if args[0] == "ss":
             return SimpleNamespace(returncode=0, stdout=f'LISTEN 0 128 127.0.0.1:18999 0.0.0.0:* users:(("llama-server",pid={self.pid},fd=7))\n')
-        if args[0] == "tr" and args[-1].endswith("/environ"):
-            return SimpleNamespace(returncode=0, stdout=f"CUDA_VISIBLE_DEVICES={UUID}\n")
         if args[0] == "tr":
-            argv = ["/usr/bin/llama-server", *self.world["runtime"]["flags"]]
-            return SimpleNamespace(returncode=0, stdout="\0".join(argv) + "\0")
+            raise AssertionError("proc fields must be read directly in Python")
         raise AssertionError(args)
 
 
@@ -762,6 +777,8 @@ def test_preflight_checks_lease_pid_and_settings_without_model_call(world):
     assert result["props"]["total_slots"] == 1 and result["n_ctx"] == 32768
     assert result["admission"]["free_memory_mib"] == 49140
     assert result["free_memory_mib"] == 49140
+    expected_args_text = "\n".join(["/usr/bin/llama-server", *world["runtime"]["flags"]]) + "\n"
+    assert result["server_args_sha256"] == A._sha(expected_args_text.encode())
     assert transport.calls == [] and transport.metadata_calls == ["/health", "/props", "/v1/models"]
     kwargs = _admission_kwargs(world, transport)
     kwargs["environ"] = {"CUDA_VISIBLE_DEVICES": UUID + ",GPU-99999999-9999-9999-9999-999999999999"}
@@ -1102,6 +1119,54 @@ def test_write_once_and_existing_attempt_refusal(world):
     assert not storage.exists("attempt-01/calibration.json")
 
 
+def test_proc_reader_uses_process_generated_nul_fixture_and_rejects_legacy_tr_operand(tmp_path, monkeypatch):
+    process = tmp_path / "4242"
+    process.mkdir()
+    cmdline, environ = process / "cmdline", process / "environ"
+    script = (
+        "import os, pathlib, sys\n"
+        "cmdline, environ = sys.argv[1:3]\n"
+        "pathlib.Path(cmdline).write_bytes(b'\\0'.join(os.fsencode(value) for value in sys.argv[3:]) + b'\\0')\n"
+        "pathlib.Path(environ).write_bytes(b'\\0'.join(os.fsencode(key) + b'=' + os.fsencode(value) "
+        "for key, value in os.environ.items()) + b'\\0')\n"
+    )
+    argv = ["/usr/bin/llama-server", "--port", "18999", "flag with spaces"]
+    subprocess.run([sys.executable, "-c", script, str(cmdline), str(environ), *argv],
+                   check=True, env={**os.environ, "CUDA_VISIBLE_DEVICES": UUID})
+    monkeypatch.setattr(A, "PROC_ROOT", tmp_path)
+    assert A._read_proc_text(4242, "cmdline", "server command line") == "\n".join(argv) + "\n"
+    env_text = A._read_proc_text(4242, "environ", "server environment")
+    assert [line for line in env_text.splitlines() if line.startswith("CUDA_VISIBLE_DEVICES=")] == [
+        f"CUDA_VISIBLE_DEVICES={UUID}"]
+    legacy = A._default_command(["tr", "\\0", "\\n", str(cmdline)])
+    assert legacy.returncode != 0
+
+
+@pytest.mark.skipif(not Path("/proc/self/cmdline").exists(), reason="requires Linux /proc")
+def test_proc_reader_reads_live_linux_process():
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"],
+                               env={**os.environ, "CUDA_VISIBLE_DEVICES": UUID})
+    try:
+        args_text = A._read_proc_text(process.pid, "cmdline", "server command line")
+        assert args_text.splitlines()[0] == sys.executable
+        env_text = A._read_proc_text(process.pid, "environ", "server environment")
+        assert [line for line in env_text.splitlines() if line.startswith("CUDA_VISIBLE_DEVICES=")] == [
+            f"CUDA_VISIBLE_DEVICES={UUID}"]
+    finally:
+        process.terminate()
+        process.wait(timeout=5)
+
+
+def test_proc_reader_refuses_missing_or_invalid_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "PROC_ROOT", tmp_path)
+    with pytest.raises(A.InfrastructureStop, match="cannot read /proc/4242/cmdline"):
+        A._read_proc_text(4242, "cmdline", "server command line")
+    with pytest.raises(A.ProtocolStop, match="invalid /proc field request"):
+        A._read_proc_text(0, "cmdline", "server command line")
+    with pytest.raises(A.ProtocolStop, match="invalid /proc field request"):
+        A._read_proc_text(4242, "exe", "server executable")
+
+
 def test_host_policy_peak_listener_loopback_and_full_argv(world):
     transport = FakeTransport(world)
     lease, measurement_raw, _, _ = _lease_bundle(world)
@@ -1130,24 +1195,18 @@ def test_host_policy_peak_listener_loopback_and_full_argv(world):
     kwargs["command_runner"] = WrongListener(world)
     with pytest.raises(A.InfrastructureStop, match="listener PID"):
         A.preflight(**kwargs)
-    class WrongArgv(FakeCommands):
-        def __call__(self, args):
-            if args[0] == "tr" and args[-1].endswith("/cmdline"):
-                return SimpleNamespace(returncode=0, stdout="/usr/bin/llama-server\0-c\032768\0")
-            return super().__call__(args)
+    process = world["proc_root"] / "1234"
+    (process / "cmdline").write_bytes(b"/usr/bin/llama-server\0-c\032768\0")
     kwargs = _admission_kwargs(world, transport)
-    kwargs["command_runner"] = WrongArgv(world)
     with pytest.raises(A.ProtocolStop, match="full server argv"):
         A.preflight(**kwargs)
-    class WrongServerEnv(FakeCommands):
-        def __call__(self, args):
-            if args[0] == "tr" and args[-1].endswith("/environ"):
-                return SimpleNamespace(returncode=0, stdout="CUDA_VISIBLE_DEVICES=GPU-99999999-9999-9999-9999-999999999999\n")
-            return super().__call__(args)
+    _install_synthetic_proc(world["proc_root"], world["runtime"], (1234,))
+    (process / "environ").write_bytes(
+        b"CUDA_VISIBLE_DEVICES=GPU-99999999-9999-9999-9999-999999999999\0")
     kwargs = _admission_kwargs(world, transport)
-    kwargs["command_runner"] = WrongServerEnv(world)
     with pytest.raises(A.InfrastructureStop, match="server CUDA_VISIBLE_DEVICES"):
         A.preflight(**kwargs)
+    _install_synthetic_proc(world["proc_root"], world["runtime"], (1234,))
     class MultiCardPid(FakeCommands):
         def __call__(self, args):
             if args[:2] == ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,process_name,used_memory"]:
@@ -1322,6 +1381,8 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     p.plan([])
     monkeypatch.setattr(F, "PRIMARY_RECORD_SHA256", A._sha((p.root / F.PRIMARY_RECORD_PATH).read_bytes()))
     runtime = _world()["runtime"]
+    monkeypatch.setattr(A, "PROC_ROOT", _install_synthetic_proc(
+        tmp_path / "proc", runtime, (1234, 5678)))
     amendment = CHECK._amendment(p)
     supersession = CHECK._supersession(p, amendment)
     CHECK._ensure_code_review(p)
