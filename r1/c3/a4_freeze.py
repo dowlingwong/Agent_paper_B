@@ -97,7 +97,8 @@ RECORD_KEYS = {"schema", "primary_record", "amendment", "authorization", "inputs
                "completion_receipt", "arm"}
 MANIFEST_KEYS = {"schema", "development", "code_commit", "code_review_commit", "primary_record", "split_file",
                  "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants", "t1_nodes", "n_predictions", "proposal_ids_sha256",
-                 "sources", "inert_ids", "inert_ids_sha256", "calibration", "runtime"}
+                 "sources", "inert_ids", "inert_ids_sha256", "calibration", "runtime",
+                  "dropped_forbidden_fields"}
 ARM_KEYS = {"name", "role", "calibration_mode", "code_commit", "checkpoint", "calibration", "predictions",
             "n_predictions", "preselect"}
 OMISSION_KEYS = {"schema", "primary_record", "amendment", "reason", "approved", "frozen",
@@ -783,8 +784,9 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     sources = manifest.get("sources")
     if not isinstance(sources, dict) or set(sources) != {"sweep2", "g5"}:
         raise A4FreezeError("A4 input manifest must bind exactly sweep2 and g5")
+    from r1.c3.a4_run import _feature_table_jsonl, _project_table_rows, _validate_dropped_field_counts
     nodes, all_ids, inert = {}, set(), set()
-    rows_by_source, row_by_pid = {}, {}
+    rows_by_source, row_by_pid, dropped_by_source = {}, {}, {}
     refused = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
                "y_eval", "y_train", "label_kind", "evaluation", "metric", "value"}
     for source, entry in sources.items():
@@ -793,8 +795,8 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
         data = _artifact(artefact_root, {"path": entry["path"], "sha256": entry["sha256"]},
                          f"A4 {source} feature table")
         try:
-            from r1.c3.a4_run import _feature_table_jsonl
             rows = _feature_table_jsonl(data, f"A4 {source} feature table", source=source)
+            rows, dropped_by_source[source] = _project_table_rows(rows, source=source)
         except Exception as exc:  # noqa: BLE001 - converted to a fail-closed refusal
             raise A4FreezeError(f"A4 {source} feature table is not valid source-schema JSON lines: {exc}") from exc
         if any(not isinstance(row, dict) for row in rows):
@@ -855,8 +857,8 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
     sweep1_data = _artifact(artefact_root, {"path": sweep1_path, "sha256": manifest["sweep1_repeat_keys"]},
                             "A4 Sweep 1 repeat-key table")
     try:
-        from r1.c3.a4_run import _feature_table_jsonl
         sweep1_rows = _feature_table_jsonl(sweep1_data, "A4 Sweep 1 repeat-key table", source="sweep1")
+        sweep1_rows, dropped_by_source["sweep1"] = _project_table_rows(sweep1_rows, source="sweep1")
     except Exception as exc:  # noqa: BLE001 - converted to a fail-closed refusal
         raise A4FreezeError(f"A4 Sweep 1 repeat-key table is not valid source-schema JSON lines: {exc}") from exc
     if any(not isinstance(row, dict) for row in sweep1_rows):
@@ -875,6 +877,12 @@ def _check_sources(manifest: dict, artefact_root: Path, primary: dict, expected:
                     for key in ("incumbent_hash", "candidate_hash")) or refused & set(row):
             raise A4FreezeError("A4 Sweep 1 repeat-key table has a malformed, duplicate or out-of-scope row")
         sweep1_ids.add(pid)
+    try:
+        accounted = _validate_dropped_field_counts(manifest.get("dropped_forbidden_fields"))
+    except Exception as exc:  # noqa: BLE001 - converted to a fail-closed refusal
+        raise A4FreezeError("A4 dropped-forbidden-field accounting is malformed") from exc
+    if accounted != dropped_by_source:
+        raise A4FreezeError("A4 dropped-forbidden-field accounting differs from the signed tables")
     train_keys, dev_ids = set(), set()
     for row in sweep1_rows:
         parts = row["proposal_id"].split(":")
