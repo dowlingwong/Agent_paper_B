@@ -1,0 +1,288 @@
+"""D.3c C7 outcome/accounting/analysis tests. Synthetic only; no label or evaluation data."""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+
+import numpy as np
+import pytest
+
+from r1.c3 import d3c_namespaces as N
+from r1.c3 import d3c_outcome as O
+
+
+def _h(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _compute():
+    return {"worker_seconds": 12.0, "baseline_worker_seconds": 1.0, "proposer_gpu_seconds": 4.0,
+            "sidecar_gpu_seconds": 2.0, "controller_seconds": 0.5, "wall_seconds": 20.0}
+
+
+def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9, skips=69,
+              verifies=1, invalid=1, keeps=3, unfundable=False, gpu="NVIDIA RTX 4090"):
+    calls = executes + skips + invalid + int(unfundable)
+    start, final = _h(f"start:{arm}:{node}:{seed}"), _h(f"final:{arm}:{node}:{seed}")
+    baseline_entry = {"schema": O.LEDGER_SCHEMA, "step": 0, "decision": "baseline",
+                      "runs": [{"executed": True} for _ in range(baseline)]}
+    entries = [baseline_entry]
+    verify_positions = set(range(executes - verifies + 1, executes + 1))
+    for step in range(1, calls + 1):
+        entry = {"schema": O.LEDGER_SCHEMA, "step": step, "runs": []}
+        if step <= executes:
+            entry["decision"] = "kept" if step <= keeps else "discarded"
+            entry["runs"] = [{"executed": True}]
+            entry["final_outcome"] = {"code_state_sha256": _h(f"executed:{arm}:{node}:{seed}:{step}")}
+            if step in verify_positions:
+                entry["verify"] = {"complete": True, "r": 2, "charged_worker_runs": 4,
+                                   "pairs": [{"pair_index": 1}, {"pair_index": 2}]}
+        elif step <= executes + skips:
+            entry["decision"] = "skipped"
+            offset = step - executes - 1
+            if arm != "A0" and offset == 0:
+                entry["rule_layer"] = {"rule": "rule_duplicate", "action": "skip"}
+            elif arm != "A0" and offset == 1:
+                pass  # value skip: no rule-layer record
+            else:
+                entry["rule_layer"] = {"rule": "rule_noop", "action": "skip"}
+        elif step <= executes + skips + invalid:
+            entry["decision"] = "invalid_proposal"
+        else:
+            entry["decision"] = "no_fundable_candidate"
+        entries.append(entry)
+    runs = executes + 4 * verifies + (baseline if policy == "counted_in_w" else 0)
+    ended = "worker_runs" if runs == O.W else ("no_fundable_candidate" if unfundable else "llm_call_cap")
+    summary = {"schema": O.SUMMARY_SCHEMA, "worker_run_cap": O.W, "worker_runs": runs,
+               "worker_runs_remaining": O.W - runs, "llm_call_cap": O.LLM_CALL_CAP, "llm_calls": calls,
+               "llm_calls_remaining": O.LLM_CALL_CAP - calls, "proposal_cap": O.LLM_CALL_CAP,
+               "proposals": calls, "ended_on": ended, "incumbent": "/synthetic/final", "best": 0.8}
+    entries.append({"schema": O.LEDGER_SCHEMA, "step": calls, "decision": "campaign_summary", "summary": summary})
+    return {"schema": O.CAMPAIGN_SCHEMA, "arm": arm, "node": node, "instance_seed": seed,
+            "gpu_model": gpu, "infra_attempts": 1, "start_config_hash": start, "final_config_hash": final,
+            "baseline_worker_runs": baseline, "compute": _compute(), "summary": summary, "ledger": entries}
+
+
+def _audit(campaign, *, delta=0.01):
+    node, seed = campaign["node"], campaign["instance_seed"]
+    arm_index = O.ARMS.index(campaign["arm"])
+    value = delta * (arm_index + 1) + (seed - O.INSTANCE_BLOCKS[node][0]) * 0.0001
+    return {"schema": O.AUDIT_SCHEMA, "campaign_id": O.campaign_id(campaign["arm"], node, seed),
+            "start_config_hash": campaign["start_config_hash"], "final_config_hash": campaign["final_config_hash"],
+            "audit_seeds": [N.audit_seed(seed, k) for k in range(O.AUDIT_K)],
+            "start_metrics": [0.5] * O.AUDIT_K, "final_metrics": [0.5 + value] * O.AUDIT_K,
+            "worker_seconds": 1.0}
+
+
+def _sigma():
+    return {"schema": O.SIGMA_SCHEMA, "source_sha256": "a" * 64,
+            "values": {node: 0.1 for node in O.NODES}}
+
+
+def _design(policy="counted_in_w"):
+    campaigns, audits = [], []
+    for arm in O.ARMS:
+        for node in O.NODES:
+            for seed in range(O.INSTANCE_BLOCKS[node][0], O.INSTANCE_BLOCKS[node][1] + 1):
+                campaign = _campaign(arm, node, seed, policy=policy,
+                                     executes=10 if arm == "A0" else 9, verifies=0 if arm == "A0" else 1)
+                campaigns.append(campaign)
+                audits.append(_audit(campaign))
+    return campaigns, audits
+
+
+def test_full_design_builds_valid_144_row_table_and_write_once(tmp_path):
+    campaigns, audits = _design()
+    table = O.build_table(campaigns, audits, sigma_node=_sigma(), baseline_policy="counted_in_w")
+    assert len(table["rows"]) == 144 and O.validate_table(table) is table
+    row = table["rows"][0]
+    assert row["arm"] == "A0" and row["worker_runs"] == 11 and row["ended_on"] == "llm_call_cap"
+    assert row["audit_seeds"] == list(range(72001, 72011))
+    out = O.write_table(table, tmp_path / "table.json")
+    with pytest.raises(FileExistsError):
+        O.write_table(table, out)
+    assert O.load_table(out) == table
+
+
+def test_baseline_policy_is_explicit_and_changes_only_the_baseline_charge():
+    counted = _campaign("A2", "mlab_cifar10", 71001, policy="counted_in_w")
+    separate = _campaign("A2", "mlab_cifar10", 71001, policy="separate_shared_setup")
+    row_counted = O.build_row(counted, _audit(counted), "counted_in_w")
+    row_separate = O.build_row(separate, _audit(separate), "separate_shared_setup")
+    assert row_counted["worker_runs"] == row_separate["worker_runs"] + 1
+    assert row_counted["baseline_worker_runs"] == row_separate["baseline_worker_runs"] == 1
+    with pytest.raises(O.D3COutcomeError, match="baseline_policy"):
+        O._check_policy("silent")
+
+
+def test_separate_shared_baseline_may_be_absent_from_the_campaign_ledger():
+    campaign = _campaign("A2", "mlab_cifar10", 71001, policy="separate_shared_setup")
+    campaign["ledger"] = campaign["ledger"][1:]
+    row = O.build_row(campaign, _audit(campaign), "separate_shared_setup")
+    assert row["baseline_worker_runs"] == 1 and row["worker_runs"] == 13
+
+
+def test_zero_run_campaign_has_zero_y_and_no_audit():
+    campaign = _campaign("A0", "mlab_cifar10", 71001, baseline=0, executes=0, skips=80,
+                         verifies=0, invalid=0, keeps=0)
+    campaign["final_config_hash"] = campaign["start_config_hash"]
+    row = O.build_row(campaign, None, "counted_in_w")
+    assert row["worker_runs"] == row["y_raw"] == row["audit_worker_seconds"] == 0
+    assert row["ended_on"] == "llm_call_cap"
+
+
+def test_unfundable_verify_is_a_declared_terminal_reason():
+    campaign = _campaign("A5", "mlgym_fmnist", 71013, executes=1, skips=3, verifies=0,
+                         invalid=0, keeps=1, unfundable=True)
+    row = O.build_row(campaign, _audit(campaign), "counted_in_w")
+    assert row["ended_on"] == "no_fundable_candidate" and row["unfundable"] == 1
+
+
+@pytest.mark.parametrize("mutate,match", [
+    (lambda c: c["summary"].update(worker_run_cap=19), "caps differ"),
+    (lambda c: c.update(baseline_worker_runs=2), "baseline worker-run"),
+    (lambda c: c["ledger"].pop(), "one baseline and one exact final summary"),
+    (lambda c: c["ledger"][2].update(step=1), "steps are not exactly"),
+    (lambda c: c["ledger"][9]["verify"].update(charged_worker_runs=3), "malformed verify"),
+    (lambda c: c["summary"].update(ended_on="worker_runs"), "ended_on differs"),
+])
+def test_campaign_refusals(mutate, match):
+    campaign = _campaign("A2", "mlab_cifar10", 71001)
+    mutate(campaign)
+    with pytest.raises(O.D3COutcomeError, match=match):
+        O.build_row(campaign, _audit(campaign), "counted_in_w")
+
+
+def test_final_summary_must_be_last_and_baseline_first():
+    campaign = _campaign("A2", "mlab_cifar10", 71001)
+    campaign["ledger"][1], campaign["ledger"][-1] = campaign["ledger"][-1], campaign["ledger"][1]
+    with pytest.raises(O.D3COutcomeError, match="one baseline and one exact final summary"):
+        O.build_row(campaign, _audit(campaign), "counted_in_w")
+
+
+def test_below_both_caps_and_over_budget_refuse():
+    campaign = _campaign("A2", "mlab_cifar10", 71001, executes=1, skips=3, verifies=0, invalid=1)
+    with pytest.raises(O.D3COutcomeError, match="has not ended"):
+        O.build_row(campaign, _audit(campaign), "counted_in_w")
+    with pytest.raises(O.D3COutcomeError, match="over W"):
+        O._check_ended_on({"campaign_id": "synthetic", "worker_runs": 21, "llm_calls": 0,
+                           "ended_on": "worker_runs", "arm": "A0"})
+
+
+@pytest.mark.parametrize("mutate,match", [
+    (lambda a: a.update(audit_seeds=[1] * 10), "seeds differ"),
+    (lambda a: a["final_metrics"].__setitem__(0, float("nan")), "finite"),
+    (lambda a: a.update(start_config_hash="b" * 64), "configuration hashes"),
+    (lambda a: a.update(worker_seconds=-1), "non-negative"),
+    (lambda a: a.update(campaign_id="d3c:A0:mlab_cifar10__s71002"), "another campaign"),
+])
+def test_audit_refusals(mutate, match):
+    campaign = _campaign("A2", "mlab_cifar10", 71001)
+    audit = _audit(campaign)
+    mutate(audit)
+    with pytest.raises(O.D3COutcomeError, match=match):
+        O.build_row(campaign, audit, "counted_in_w")
+
+
+def test_duplicate_orphan_missing_and_off_roster_tables_refuse():
+    campaigns, audits = _design()
+    with pytest.raises(O.D3COutcomeError, match="duplicate campaign"):
+        O.build_table(campaigns + [campaigns[0]], audits, sigma_node=_sigma(), baseline_policy="counted_in_w")
+    with pytest.raises(O.D3COutcomeError, match="no campaign input"):
+        O.build_table(campaigns[:-1], audits, sigma_node=_sigma(), baseline_policy="counted_in_w")
+    with pytest.raises(O.D3COutcomeError, match="exactly 144"):
+        O.build_table(campaigns[:-1], audits[:-1], sigma_node=_sigma(), baseline_policy="counted_in_w")
+    table = O.build_table(campaigns, audits, sigma_node=_sigma(), baseline_policy="counted_in_w")
+    table["rows"][0]["instance_seed"] = 79001
+    with pytest.raises(O.D3COutcomeError, match="off-roster"):
+        O.validate_table(table)
+
+
+def test_loaded_table_refuses_accounting_and_gpu_tampering():
+    campaigns, audits = _design()
+    table = O.build_table(campaigns, audits, sigma_node=_sigma(), baseline_policy="counted_in_w")
+    bad = copy.deepcopy(table)
+    bad["rows"][0]["worker_runs"] += 1
+    with pytest.raises(O.D3COutcomeError, match="baseline policy"):
+        O.validate_table(bad)
+    bad = copy.deepcopy(table)
+    bad["rows"][1]["gpu_model"] = "NVIDIA H200"
+    with pytest.raises(O.D3COutcomeError, match="share one GPU model"):
+        O.validate_table(bad)
+    bad = copy.deepcopy(table)
+    bad["rows"][0]["instance_id"] = "mlab_cifar10__s71002"
+    with pytest.raises(O.D3COutcomeError, match="identity is invalid"):
+        O.validate_table(bad)
+
+
+def test_analysis_is_descriptive_paired_deterministic_and_complete():
+    campaigns, audits = _design()
+    table = O.build_table(campaigns, audits, sigma_node=_sigma(), baseline_policy="counted_in_w")
+    report = O.analyse(table, bootstrap_seed=123, boot=1000)
+    assert report["schema"] == O.ANALYSIS_SCHEMA and report["baseline_policy"] == "counted_in_w"
+    assert "verdict" not in report and "p_holm" not in report
+    node = "mlab_cifar10"
+    diffs = []
+    for seed in range(71001, 71013):
+        a2 = next(row for row in table["rows"] if row["arm"] == "A2" and row["node"] == node and
+                  row["instance_seed"] == seed)
+        a0 = next(row for row in table["rows"] if row["arm"] == "A0" and row["node"] == node and
+                  row["instance_seed"] == seed)
+        diffs.append((a2["y_raw"] - a0["y_raw"]) / 0.1)
+    cell = report["per_node"][node]["contrasts"]["A2-A0"]
+    assert cell["estimate"] == pytest.approx(float(np.mean(diffs)))
+    assert cell["n"] == 12 and len(cell["ci95_bootstrap"]) == 2
+    assert all(key not in cell for key in ("p_two_sided", "p_holm", "reject_holm", "t"))
+    assert report["coverage"][node]["complete_pairs"]["A2-A0"] == 12
+    assert report == O.analyse(table, bootstrap_seed=123, boot=1000)
+    assert report["per_node"][node]["contrasts"]["A2-A0"]["ci95_bootstrap"] != \
+        O.analyse(table, bootstrap_seed=124, boot=1000)["per_node"][node]["contrasts"]["A2-A0"]["ci95_bootstrap"]
+    assert report["charges"]["A0"]["baseline_worker_seconds"] == 36.0
+
+
+def test_cli_build_and_analyse_round_trip(tmp_path):
+    campaigns, audits = _design()
+    campaigns_path = tmp_path / "campaigns.json"
+    audits_path = tmp_path / "y_audits.jsonl"
+    sigma_path = tmp_path / "sigma.json"
+    table_path = tmp_path / "table.json"
+    analysis_path = tmp_path / "analysis.json"
+    campaigns_path.write_text(json.dumps({"schema": O.CAMPAIGNS_SCHEMA, "campaigns": campaigns}))
+    audits_path.write_text("".join(json.dumps(row) + "\n" for row in audits))
+    sigma_path.write_text(json.dumps(_sigma()))
+    argv = ["build", "--campaigns", str(campaigns_path), "--audits", str(audits_path),
+            "--sigma-node", str(sigma_path), "--baseline-policy", "counted_in_w", "--out", str(table_path)]
+    assert O.main(argv) == 0
+    assert O.main(argv) == 2
+    assert O.main(["analyse", "--table", str(table_path), "--bootstrap-seed", "123", "--boot", "1000",
+                   "--out", str(analysis_path)]) == 0
+    assert json.loads(analysis_path.read_text())["stage"] == O.STAGE
+
+
+def test_path_guard_refuses_label_eval_split_and_sealed_names(tmp_path):
+    for name in ("labels.json", "evaluation.json", "split.json", "r1_sealed.json"):
+        with pytest.raises(O.D3COutcomeError):
+            O._safe_path(tmp_path / name)
+
+
+def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
+    fixture = pytest.importorskip("test_d3c_fixed_smoke_fixture")
+    expected = fixture.EXPECTED
+    entries, summary = fixture.run_fixture(tmp_path, "a0", execute_duplicates=True)
+    campaign = {"schema": O.CAMPAIGN_SCHEMA, "arm": "A0", "node": "mlgym_fmnist", "instance_seed": 71013,
+                "gpu_model": "NVIDIA RTX 4090", "infra_attempts": 1,
+                "start_config_hash": expected["states"]["start"]["tree_sha256"],
+                "final_config_hash": expected["states"]["lr_0_2"]["tree_sha256"],
+                "baseline_worker_runs": 1, "compute": _compute(), "summary": summary, "ledger": entries}
+    account = O._account_campaign(campaign, "counted_in_w", production=False)
+    assert (account["worker_runs"], account["executes"], account["skips"], account["verifies"]) == (3, 2, 1, 0)
+
+    controlled_root = tmp_path / "controlled"
+    controlled_root.mkdir()
+    entries, summary = fixture.run_fixture(controlled_root, "controlled",
+                                           controller=fixture.FixtureController(), keep_rule=fixture.FixtureKeepRule())
+    campaign.update(arm="A2", final_config_hash=expected["states"]["lr_0_3"]["tree_sha256"],
+                    summary=summary, ledger=entries)
+    account = O._account_campaign(campaign, "counted_in_w", production=False)
+    assert (account["worker_runs"], account["executes"], account["skips"], account["verifies"]) == (6, 1, 2, 1)
