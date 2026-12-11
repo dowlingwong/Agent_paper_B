@@ -1,0 +1,14 @@
+# HTCondor GPU pool read, 2026-12-11T11:26:25Z, from deepthought
+## all GPU-bearing slots
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu Owner Idle 1 GPU-201a1f72, GPU-6db8ffb7 NVIDIA L40S false
+deepthought.etp.kit.edu slot1@deepthought.etp.kit.edu Owner Idle 2 GPU-c89fb4b0, GPU-2516f262, GPU-28a7bb92, GPU-98767fc6 NVIDIA GeForce GTX TITAN X false
+g4401.nemo.privat slot1_1@nemo2_gpu-a2bb737863@g4401.nemo.privat Claimed Retiring 1 GPU-424f4b2c NVIDIA H200 undefined
+g4401.nemo.privat slot1@nemo2_gpu-a2bb737863@g4401.nemo.privat Drained Retiring 0 GPU-424f4b2c NVIDIA H200 undefined
+g4402.nemo.privat slot1_1@nemo2_gpu-592e35035c@g4402.nemo.privat Claimed Retiring 2 GPU-a853e181, GPU-7aa615c3, GPU-fb004d35, GPU-ae60c045 NVIDIA H200 false
+g4402.nemo.privat slot1_2@nemo2_gpu-592e35035c@g4402.nemo.privat Claimed Retiring 2 GPU-a853e181, GPU-7aa615c3, GPU-fb004d35, GPU-ae60c045 NVIDIA H200 false
+g4402.nemo.privat slot1@nemo2_gpu-592e35035c@g4402.nemo.privat Unclaimed Idle 0 GPU-a853e181, GPU-7aa615c3, GPU-fb004d35, GPU-ae60c045 NVIDIA H200 false
+
+## submitter dwong
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+

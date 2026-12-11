@@ -1,0 +1,11 @@
+# Independent cross-host focused check of A4 proc-reader candidate faaf7cc4d on deepthought (Linux)
+# UTC: 2026-12-11T11:24:57Z
+# checkout: /work/dwong/a4_proc_verify_20261211 (HEAD faaf7cc4da6b86451a91990bc2e87c572451a408)
+# command: AR_HARNESS_ROOT=<checkout> python3 -m pytest -q -p no:cacheprovider r1/tests/test_c3_a4_run.py
+
+HEAD=faaf7cc4da6b86451a91990bc2e87c572451a408
+1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0  r1/c3/a4_run.py
+1d48e41bd0d979cc46a76f497908c413a94076a048043a00e3e254e14707acd9  r1/tests/test_c3_a4_run.py
+........................................................................ [ 76%]
+......................                                                   [100%]
+94 passed in 77.58s (0:01:17)
