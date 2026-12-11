@@ -42,6 +42,11 @@ and no dataset descriptor.
 and, of step n itself, only ``proposal_side`` (its step number and the candidate's code-state hashes from the run
 record, which the harness computes from the diff before anything runs). Step n's decision, outcome, metric and
 ``best_after`` and every later line are not read.
+
+D.3c C4 adds :func:`featurize_next` for the same arithmetic at E1 from a
+finalized prior-ledger prefix.  A controlled E1 skip has no worker run, so
+:func:`proposal_side` also accepts its top-level ``diff_application``
+provenance; G.5 ledger rows never carry that field and are unchanged.
 """
 from __future__ import annotations
 
@@ -100,6 +105,7 @@ T1_NODE_CODES = {n: v["code"] for n, v in T1_NODE_INFO.items()}
 assert len(set(T1_NODE_CODES.values())) == len(T1_NODE_CODES) and min(T1_NODE_CODES.values()) == FIRST_T1_CODE
 
 RAN = ("kept", "discarded", "discarded_divergent")          # executed; the harness registers the code state
+TABLED = ("kept", "discarded", "discarded_divergent", "not_run_inert", "not_run_duplicate")
 # Steps that leave no metric (the T0 ``invalid_so_far`` counts trials without a metric): an unparseable reply, a
 # refused diff, a run that diverged or timed out, an infrastructure failure after the reruns. Inert and duplicate
 # diffs are valid proposals that the harness does not run; they are not counted.
@@ -168,9 +174,22 @@ def proposal_side(entry: dict) -> dict | None:
     states (computed by the harness from the diff before the run). None when the step has no candidate state (an
     invalid reply, a refused diff)."""
     runs = entry.get("runs") or []
-    if not runs:
-        return None
-    norm, raw = _states(runs[-1])
+    if runs:
+        norm, raw = _states(runs[-1])
+    else:
+        # D.3c's controller path records an E1 skip's apply-check provenance at
+        # the top level because no worker run exists.  G.5 rows never carry
+        # this field, so their proposal-side behaviour is unchanged.
+        application = entry.get("diff_application")
+        if application is None:
+            return None
+        if not isinstance(application, dict):
+            raise FeatureError("diff_application must be an object")
+        if "provenance" not in application or not isinstance(application["provenance"], dict):
+            raise FeatureError("diff_application provenance must be an object")
+        provenance = application["provenance"]
+        norm = provenance.get("code_state_sha256")
+        raw = provenance.get("code_state_raw_sha256")
     if not norm:
         return None
     return {"step": entry.get("step"), "cand": norm, "cand_raw": raw}
@@ -185,11 +204,11 @@ class _History:
         runs = baseline.get("runs") or []
         norm, raw = _states(runs[-1]) if runs else (None, None)
         value = baseline.get("best_after")
-        if not norm or not _finite(value):
-            raise FeatureError("the baseline line has no code state or no finite value")
+        if not isinstance(norm, str) or not norm or not _finite(value):
+            raise FeatureError("the baseline line has no text code state or no finite value")
         self.inc, self.inc_raw = norm, raw
         self.evaluated, self.evaluated_raw = {norm}, ({raw} if raw else set())
-        self.raw_complete = raw is not None
+        self.raw_complete = isinstance(raw, str) and bool(raw)
         self.base_value = self.best = float(value)
         self.steps_seen = 0
         self.keeps = self.last_keep = self.invalid = 0
@@ -205,10 +224,10 @@ class _History:
         self.best = float(best)
         if dec in RAN:
             norm, raw = _states((entry.get("runs") or [{}])[-1])
-            if not norm:
-                raise FeatureError(f"ledger step {step} ran without a code state")
+            if not isinstance(norm, str) or not norm:
+                raise FeatureError(f"ledger step {step} ran without a text code state")
             self.evaluated.add(norm)
-            if raw:
+            if isinstance(raw, str) and raw:
                 self.evaluated_raw.add(raw)
             else:
                 self.raw_complete = False
@@ -224,7 +243,8 @@ class _History:
         if n != self.steps_seen + 1:
             raise FeatureError(f"features of step {n} asked after step {self.steps_seen}")
         nan = math.nan
-        raw_ok = side["cand_raw"] is not None and self.inc_raw is not None
+        raw_ok = (isinstance(side["cand_raw"], str) and bool(side["cand_raw"]) and
+                  isinstance(self.inc_raw, str) and bool(self.inc_raw))
         vals = {f: nan for f in NUM_FEATURES_V3}
         vals.update({f: MISSING_CATEGORICAL for f in CAT_FEATURES_V3})
         vals.update({
@@ -278,3 +298,108 @@ def featurize_ledger(entries: list[dict], *, node: str, spec_suite: str, sign: f
     if hist.steps_seen > budget_w:
         raise FeatureError(f"the ledger has {hist.steps_seen} charged steps, more than W = {budget_w}")
     return out, {"raw_state_missing": missing}
+
+
+def validate_prefix(entries: list[dict], *, node: str, spec_suite: str, sign: float,
+                    sigma_node: float, budget_w: int, memory_mode: str = "history") -> dict:
+    """Validate every prior candidate row even when no current candidate exists.
+
+    The walk mirrors :func:`featurize_ledger`: candidate-bearing rows are
+    featurized before their entry updates the history.  Effective tabled rows
+    also carry the D9 flag relations checked by ``g5_assemble.node_rows``.
+    Controlled E1 skips use their top-level apply-check provenance.
+    """
+    code = check_node(node, spec_suite)
+    if isinstance(budget_w, bool) or not isinstance(budget_w, int) or budget_w < 1:
+        raise FeatureError("W must be a positive integer")
+    if sign not in (1.0, -1.0) or not _finite(sigma_node) or sigma_node <= 0:
+        raise FeatureError("sign must be +1 or -1 and sigma_node positive")
+    if not entries:
+        raise FeatureError("an empty ledger prefix")
+    hist = _History(entries[0])
+    for entry in entries[1:]:
+        side = proposal_side(entry)
+        decision = entry.get("decision")
+        effective = decision
+        if decision == "skipped":
+            rule = (entry.get("rule_layer") or {}).get("rule")
+            if rule == "rule_noop":
+                effective = "not_run_inert"
+            elif rule == "rule_duplicate":
+                effective = "not_run_duplicate"
+        if side is None:
+            if effective in TABLED:
+                raise FeatureError(f"tabled ledger step {entry.get('step')} has no candidate code state")
+        else:
+            if not isinstance(side["cand"], str) or not side["cand"]:
+                raise FeatureError(f"ledger step {entry.get('step')} has no text candidate code state")
+            if not isinstance(side["cand_raw"], str) or not side["cand_raw"]:
+                raise FeatureError(f"ledger step {entry.get('step')} has no text raw code state")
+            features = hist.features(side, code=code, sign=sign, sigma=float(sigma_node), budget_w=budget_w,
+                                     memory_on=float(memory_mode != "none"))
+            if any(math.isnan(features[key]) for key in RAW_STATE_FIELDS):
+                raise FeatureError(f"ledger step {entry.get('step')} has incomplete raw code states")
+            if effective == "not_run_inert" and features["active_equals_incumbent"] != 1.0:
+                raise FeatureError(f"ledger step {entry.get('step')} inert flag disagrees with its code state")
+            if effective == "not_run_duplicate" and (features["active_seen_before"] != 1.0 or
+                                                     features["active_equals_incumbent"] != 0.0):
+                raise FeatureError(f"ledger step {entry.get('step')} duplicate flag disagrees with its code state")
+            if effective in RAN and (features["active_equals_incumbent"] != 0.0 or
+                                     features["active_seen_before"] != 0.0):
+                raise FeatureError(f"ledger step {entry.get('step')} executed flag disagrees with its code state")
+            application = entry.get("diff_application")
+            if application is not None:
+                if not isinstance(application, dict):
+                    raise FeatureError("diff_application must be an object")
+                status = application.get("status")
+                if status not in {"applied", "inert", "duplicate", "refused"}:
+                    raise FeatureError(f"ledger step {entry.get('step')} has missing or unknown diff status")
+                if not isinstance(application.get("provenance"), dict):
+                    raise FeatureError(f"ledger step {entry.get('step')} diff provenance must be an object")
+                if status == "refused":
+                    raise FeatureError(f"ledger step {entry.get('step')} refused diff has a candidate state")
+                if status == "inert" and features["active_equals_incumbent"] != 1.0:
+                    raise FeatureError(f"ledger step {entry.get('step')} inert status disagrees with its code state")
+                if status == "duplicate" and (features["active_seen_before"] != 1.0 or
+                                              features["active_equals_incumbent"] != 0.0):
+                    raise FeatureError(f"ledger step {entry.get('step')} duplicate status disagrees with its code state")
+                if status == "applied" and (features["active_equals_incumbent"] != 0.0 or
+                                            features["active_seen_before"] != 0.0):
+                    raise FeatureError(f"ledger step {entry.get('step')} applied status disagrees with its code state")
+        hist.observe(entry)
+    if hist.steps_seen >= budget_w:
+        raise FeatureError(f"the prior ledger has {hist.steps_seen} charged steps, not before W = {budget_w}")
+    return {"raw_state_missing": int(not hist.raw_complete)}
+
+
+def featurize_next(entries: list[dict], side: dict, *, node: str, spec_suite: str, sign: float,
+                   sigma_node: float, budget_w: int, memory_mode: str) -> tuple[dict, dict]:
+    """Features for one pre-execution proposal from the complete prior ledger.
+
+    ``entries`` must contain exactly steps ``0..step-1``.  ``side`` is the
+    current proposal's step and candidate code states, before any current
+    outcome exists.  The function never reads a current or later ledger entry.
+    ``budget_w`` is the manager-call horizon used by ``budget_frac_left``; for
+    D.3c it is the accepted draft's 80-call cap, not the separate worker-run budget.
+    """
+    code = check_node(node, spec_suite)
+    if isinstance(budget_w, bool) or not isinstance(budget_w, int) or budget_w < 1:
+        raise FeatureError("W must be a positive integer")
+    if sign not in (1.0, -1.0) or not _finite(sigma_node) or sigma_node <= 0:
+        raise FeatureError("sign must be +1 or -1 and sigma_node positive")
+    if not entries:
+        raise FeatureError("an empty ledger prefix")
+    if not isinstance(side, dict) or type(side.get("step")) is not int or not side.get("cand"):
+        raise FeatureError("the current proposal has no candidate code state")
+    hist = _History(entries[0])
+    for entry in entries[1:]:
+        hist.observe(entry)
+    step = side["step"]
+    if step != hist.steps_seen + 1:
+        raise FeatureError(f"features of step {step} asked after step {hist.steps_seen}")
+    if step > budget_w:
+        raise FeatureError(f"the next step {step} is beyond W = {budget_w}")
+    features = hist.features(side, code=code, sign=sign, sigma=float(sigma_node), budget_w=budget_w,
+                             memory_on=float(memory_mode != "none"))
+    missing = int(any(math.isnan(features[key]) for key in RAW_STATE_FIELDS))
+    return features, {"raw_state_missing": missing}

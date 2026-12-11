@@ -1,0 +1,181 @@
+"""D.3c fixed smoke fixture: parse/apply/rules/E1/verify/E2 and accounting."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+FIXTURE = Path(__file__).with_name("fixtures") / "d3c_fixed_smoke"
+HARNESS = Path(os.environ.get("AR_HARNESS_ROOT", REPO.parent / "autoresearch_harness"))
+EXPECTED = json.loads((FIXTURE / "expected.json").read_text(encoding="utf-8"))
+BASELINE = json.loads((FIXTURE / "baseline_receipt.json").read_text(encoding="utf-8"))
+ACCEPTED_C1_C3 = (
+    "c9d26a8decd7c7f7e1dfc5502fe20bac338ee48e",
+    "6228840445490527768513207b5a4af0ddd88866",
+    "3e25782732103c85ebf5114ec830732582b56a7f",
+)
+
+if not (HARNESS / "src").is_dir():
+    pytest.skip(f"set AR_HARNESS_ROOT to the pinned D.3c harness: {HARNESS}", allow_module_level=True)
+HARNESS_HEAD = subprocess.check_output(["git", "-C", str(HARNESS), "rev-parse", "HEAD"], text=True).strip()
+if HARNESS_HEAD != EXPECTED["harness_commit"]:
+    pytest.skip(
+        f"D.3c fixture needs harness {EXPECTED['harness_commit']}; found {HARNESS_HEAD}",
+        allow_module_level=True)
+for accepted in ACCEPTED_C1_C3:
+    subprocess.run(["git", "-C", str(HARNESS), "merge-base", "--is-ancestor", accepted, HARNESS_HEAD], check=True)
+
+sys.path.insert(0, str(HARNESS / "src"))
+from autoresearch.trackg import controller_v2_diff as d3c
+from autoresearch.trackg.campaign_v2_diff import run_v2_diff_campaign
+from autoresearch.trackg.manager_v2_diff import V2DiffManager
+from autoresearch.trackg.node_template import TrackGNodeSpec
+from autoresearch.trackg.runner import ResourceLimits
+
+LIMITS = ResourceLimits(uncapped_reason="synthetic D.3c fixed smoke fixture", measured_run_seconds=10)
+
+
+class ScriptedChat:
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.payloads = []
+
+    def __call__(self, payload):
+        self.payloads.append(payload)
+        return self.replies.pop(0), {"prompt_tokens": 1, "completion_tokens": 1}
+
+
+class FixtureController:
+    def __init__(self):
+        self.e1_contexts = []
+        self.e2_contexts = []
+
+    def decide_e1(self, context):
+        self.e1_contexts.append(context)
+        action = "skip" if context.step == 1 else "execute"
+        return d3c.D3CDecision(
+            action, 0 if action == "skip" else 1,
+            forecast={"mu": 0.2, "tau": 0.05, "source": "d3c-fixed-fixture"},
+            controller_version="d3c-fixed-fixture-controller/v1", input_hash=context.input_hash())
+
+    def decide_e2(self, context):
+        self.e2_contexts.append(context)
+        action = "verify" if context.e1.step == 2 and context.verify is None else "continue"
+        return d3c.D3CDecision(
+            action, 4 if action == "verify" else 0,
+            controller_version="d3c-fixed-fixture-controller/v1", input_hash=context.input_hash())
+
+
+class FixtureKeepRule:
+    def decide(self, context):
+        return d3c.D3CDecision(
+            "keep", 0, controller_version="d3c-fixed-fixture-keep/v1", input_hash=context.input_hash())
+
+
+def verify_fixture_digests():
+    for line in (FIXTURE / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        digest, relative = line.split("  ", 1)
+        path = FIXTURE / relative
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
+
+
+def run_fixture(tmp_path, scenario, *, controller=None, keep_rule=None, execute_duplicates=False):
+    verify_fixture_digests()
+    spec = TrackGNodeSpec.from_mapping(json.loads((FIXTURE / "node_spec.json").read_text(encoding="utf-8")))
+    node = tmp_path / "node"
+    shutil.copytree(FIXTURE / "node", node)
+    document = json.loads((FIXTURE / EXPECTED[scenario]["proposals_file"]).read_text(encoding="utf-8"))
+    replies = [json.dumps({key: proposal[key] for key in ("rationale", "summary", "objective", "diff")})
+               for proposal in document["proposals"]]
+    chat = ScriptedChat(replies)
+    entries = run_v2_diff_campaign(
+        spec, node, tmp_path / "runs", V2DiffManager(chat, "d3c-fixed-fixture"), LIMITS, len(replies),
+        enable_v2_diff=True, unisolated_reason="synthetic D.3c fixed smoke fixture",
+        train_seed=BASELINE["train_seed"], split_seed=BASELINE["split_seed"],
+        worker_run_cap=EXPECTED[scenario]["worker_runs"] + 1,
+        llm_call_cap=EXPECTED[scenario]["llm_calls"],
+        controller=controller, keep_rule=keep_rule,
+        verify_seeds=tuple(EXPECTED[scenario]["verify_seeds"]) if controller is not None else None,
+        execute_duplicates=execute_duplicates)
+    ledger = [json.loads(line) for line in (tmp_path / "runs" / "campaign_ledger.jsonl").read_text().splitlines()]
+    summary = json.loads((tmp_path / "runs" / "campaign_summary.json").read_text())
+    assert ledger == entries
+    assert len(chat.payloads) == EXPECTED[scenario]["llm_calls"]
+    return entries, summary
+
+
+def assert_baseline(entry):
+    run = entry["runs"][0]
+    assert entry["decision"] == "baseline"
+    assert entry["best_after"] == pytest.approx(BASELINE["value"])
+    assert entry["final_outcome"]["value"] == pytest.approx(BASELINE["value"])
+    assert run["executed"] is True
+    assert run["code_state_raw_sha256"] == BASELINE["start_code_state_raw_sha256"]
+    assert run["seeds"] == {"train": BASELINE["train_seed"], "split": BASELINE["split_seed"]}
+
+
+def test_a0_executes_applicable_duplicate_and_accounts_noop(tmp_path):
+    expected = EXPECTED["a0"]
+    entries, summary = run_fixture(tmp_path, "a0", execute_duplicates=True)
+
+    assert [entry["decision"] for entry in entries] == expected["decisions"]
+    assert_baseline(entries[0])
+    steps = entries[1:-1]
+    assert [step["runs"][0]["diff"]["status"] for step in steps] == expected["diff_statuses"]
+    assert [step.get("rule_layer", {}).get("action") for step in steps] == expected["rule_actions"]
+    assert steps[0]["runs"][0]["code_state_raw_sha256"] == EXPECTED["states"]["lr_0_2"]["code_state_raw_sha256"]
+    assert steps[1]["runs"][0]["executed"] is False
+    assert steps[2]["runs"][0]["executed"] is True
+    assert steps[2]["runs"][0]["diff"]["duplicate_executed"] is True
+    assert steps[2]["runs"][0]["code_state_raw_sha256"] == BASELINE["start_code_state_raw_sha256"]
+    assert steps[2]["rule_layer"]["duplicate_of"] == "s000_baseline"
+    assert summary["worker_runs"] == expected["worker_runs"]
+    assert summary["llm_calls"] == expected["llm_calls"]
+    assert summary["ended_on"] == expected["ended_on"]
+    assert summary["best"] == pytest.approx(expected["best"])
+
+
+def test_controlled_fixture_exercises_e1_skip_verify_e2_and_duplicate_skip(tmp_path):
+    expected = EXPECTED["controlled"]
+    controller = FixtureController()
+    entries, summary = run_fixture(
+        tmp_path, "controlled", controller=controller, keep_rule=FixtureKeepRule())
+
+    assert [entry["decision"] for entry in entries] == expected["decisions"]
+    assert_baseline(entries[0])
+    steps = entries[1:-1]
+    assert [step["diff_application"]["status"] for step in steps] == expected["diff_statuses"]
+    assert [step["control"]["e1"]["action"] for step in steps] == expected["e1_actions"]
+    assert [step.get("rule_layer", {}).get("action") for step in steps] == expected["rule_actions"]
+    assert [step["e1_candidate_tree_sha256"] for step in steps] == [
+        EXPECTED["states"]["lr_0_2"]["tree_sha256"],
+        EXPECTED["states"]["lr_0_3"]["tree_sha256"],
+        EXPECTED["states"]["lr_0_3"]["tree_sha256"],
+    ]
+    assert steps[2]["diff_application"]["provenance"]["code_state_raw_sha256"] == \
+        BASELINE["start_code_state_raw_sha256"]
+    assert steps[0]["runs"] == []
+    assert steps[1]["control"]["e2"][0]["action"] == "verify"
+    assert steps[1]["control"]["e2"][1]["action"] == "continue"
+    assert steps[1]["control"]["keep"]["action"] == "keep"
+    verify = steps[1]["verify"]
+    assert verify["r"] == 2 and verify["seeds"] == expected["verify_seeds"]
+    assert verify["charged_worker_runs"] == 4 and verify["complete"] is True
+    assert len(verify["pairs"]) == len(expected["verify_pairs"])
+    for pair, expected_pair in zip(verify["pairs"], expected["verify_pairs"]):
+        assert (pair["candidate_value"], pair["incumbent_value"], pair["delta"]) == \
+            pytest.approx(expected_pair)
+    assert steps[2]["runs"][0]["executed"] is False
+    assert steps[2]["rule_layer"]["duplicate_of"] == "s000_baseline"
+    assert len(controller.e2_contexts) == 2
+    assert summary["worker_runs"] == expected["worker_runs"]
+    assert summary["llm_calls"] == expected["llm_calls"]
+    assert summary["ended_on"] == expected["ended_on"]
+    assert summary["best"] == pytest.approx(expected["best"])
