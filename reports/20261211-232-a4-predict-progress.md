@@ -53,8 +53,9 @@ history is rewritten.
   no GPU lease, no resource use.
 - **No other Compute card is runnable.** HPO-REF and theory diagnostics are
   closed. The deepthought schedd has one running `dwong` job, `760357.0`
-  (Paper A route smoke), and no Paper B batch job; 44 GPU slots were unclaimed.
-  No label, evaluation or test value was read.
+  (Paper A route smoke), and no Paper B batch job; 3 GPU slots were unclaimed
+  (2 TITAN X on deepthought, 1 L40S on deepthought2). No label, evaluation or
+  test value was read.
 
 ## A4 live run
 
@@ -102,9 +103,10 @@ made from the measured rate, not this projection.
   `slot1_28@c03-001-175.gridka.de`, command
   `/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r47/run.sh` — Paper A, not
   Paper B.
-- `condor_status` GPU slots: 522 claimed, 44 unclaimed, 2 drained, 1 owner
-  (the `CUDADeviceName` query leaves the model attribute undefined for these
-  slots).
+- `condor_status -gpus` GPU slots: 7 listed — 3 Unclaimed (2 × TITAN X on
+  deepthought, 1 × L40S on deepthought2), 3 Claimed (H200 on NEMO2), 1 Drained
+  (H200 on NEMO2). The earlier all-slot tally (522 claimed / 44 unclaimed) was
+  not GPU-only and is corrected here.
 - No Paper B batch job was submitted or resubmitted.
 
 ## Evidence and required hashes
