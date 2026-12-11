@@ -449,7 +449,7 @@ def _replace_table_bytes(world, source):
 
 @pytest.mark.parametrize(("source", "field"), [
     ("sweep2", "last_key_delta_z"),
-    ("g5", "cfg_equals_incumbent"),
+    ("g5", "rows_log"),
 ])
 def test_build_inputs_preserves_signed_nan_feature_bytes(world, source, field):
     row = world["tables"][source][0]
@@ -469,6 +469,21 @@ def test_build_inputs_refuses_nan_outside_numeric_features(world, field):
         _build(world)
 
 
+@pytest.mark.parametrize(("source", "field"), [
+    ("sweep2", "rows_log"),
+    ("g5", "recorded_gain_z"),
+    ("g5", "cfg_equals_incumbent"),
+    ("g5", "active_equals_incumbent"),
+    ("g5", "active_seen_before"),
+    ("g5", "full_seen_before"),
+])
+def test_build_inputs_refuses_nan_outside_source_nullable_schema(world, source, field):
+    world["tables"][source][0]["features"][field] = math.nan
+    _replace_table_bytes(world, source)
+    with pytest.raises(A.ProtocolStop, match="non-finite value outside a numeric feature field"):
+        _build(world)
+
+
 @pytest.mark.parametrize("raw", [
     b'{"features":{"last_key_delta_z":Infinity}}',
     b'{"features":{"last_key_delta_z":-Infinity}}',
@@ -481,7 +496,7 @@ def test_build_inputs_refuses_nan_outside_numeric_features(world, field):
 ])
 def test_feature_table_reader_refuses_nonfinite_or_duplicate_fields(raw):
     with pytest.raises(A.ProtocolStop):
-        A._feature_table_jsonl(raw, "synthetic feature table")
+        A._feature_table_jsonl(raw, "synthetic feature table", source="sweep2")
 
 
 def test_non_table_json_readers_remain_strict():

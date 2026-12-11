@@ -51,7 +51,7 @@ A successful attempt seals the GGUF runtime manifest, calibration, the 6,658-row
 
 ## Draft launch bindings
 
-The `code_commit` below must name the published execution commit containing the A4 `build-inputs` feature-table reader fix: the signed Sweep 2 table's raw `NaN` tokens are accepted only in declared numeric feature fields, while raw-byte SHA-256 checks and strict JSON for all other files remain unchanged. The signed feature-table and label-table pins above do not change. The review-only `code_review_commit` remains a later descendant that changes only review documents.
+The `code_commit` below must name the published execution commit containing the A4 `build-inputs` feature-table reader fix: the signed tables' raw `NaN` tokens are accepted only in each source schema's declared nullable numeric feature fields. G.5 code-state flags remain finite under D2 A/D9 B. Raw-byte SHA-256 checks and strict JSON for all other files remain unchanged. The signed feature-table and label-table pins above do not change. The review-only `code_review_commit` remains a later descendant that changes only review documents.
 
 `google_gemma-4-31B-it-Q4_K_M.gguf` SHA-256 is `2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75`. The rev 7 Ada server binary SHA-256 is `1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609`. Confirm both on the host. A1 constants SHA-256 is `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c`, identical to the A1 pin in the confirmed record.
 
