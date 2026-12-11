@@ -6,7 +6,7 @@ JSON facts into the same ``g5_t1_features/1`` row and ``trackp_prompt_t1/1``
 prompt that the offline table path builds.  It imports no harness module and
 reads no file, label, evaluation value or current/later outcome.
 
-The signed D.3c proposal uses ``history`` memory and an 80-manager-call feature
+The accepted D.3c draft uses ``history`` memory and an 80-manager-call feature
 horizon.  The separate 20-worker-run budget is intentionally not used as the
 ``budget_frac_left`` denominator; calls 21--80 are the declared transfer beyond
 the frozen G.5 20-call training horizon.
@@ -172,8 +172,6 @@ def history_rows_from_prefix(prefix: Sequence[Mapping[str, Any]], *, campaign_id
 
 
 def _check_status_flags(features: Mapping[str, Any], diff_status: str | None) -> None:
-    if diff_status is None:
-        return
     if diff_status not in {"applied", "inert", "duplicate", "refused"}:
         raise D3CFeatureError(f"unknown diff status {diff_status!r}")
     if diff_status == "refused":
@@ -214,12 +212,23 @@ def build_online_t1(prefix: Sequence[Mapping[str, Any]], *, campaign_id: str, no
     sign = _sign(metric_direction)
     if not isinstance(provenance, Mapping):
         raise D3CFeatureError("diff provenance must be an object")
+    history = history_rows_from_prefix(prefix, campaign_id=campaign_id, sign=sign)
+    try:
+        prefix_info = G5F.validate_prefix(
+            list(prefix), node=node, spec_suite=spec_suite, sign=sign,
+            sigma_node=float(sigma_node), budget_w=D3C_CALL_CAP)
+    except G5F.FeatureError as exc:
+        raise D3CFeatureError(str(exc)) from exc
+    if prefix_info["raw_state_missing"]:
+        raise D3CFeatureError("D.3c D9 B requires complete raw states in the prior ledger")
     candidate = provenance.get("code_state_sha256")
     candidate_raw = provenance.get("code_state_raw_sha256")
-    if not candidate:
+    if candidate is None or candidate == "":
         if diff_status not in (None, "refused"):
             raise D3CFeatureError("a non-refused diff has no candidate code state")
         return None
+    if not isinstance(candidate, str):
+        raise D3CFeatureError("candidate code state must be text")
     if not isinstance(candidate_raw, str) or not candidate_raw:
         raise D3CFeatureError("D.3c D9 B requires the candidate raw code state")
     try:
@@ -235,7 +244,6 @@ def build_online_t1(prefix: Sequence[Mapping[str, Any]], *, campaign_id: str, no
         row = {"proposal_id": proposal_id, "node": node, "memory_mode": memory_mode,
                "budget_index": step, "sigma_node": float(sigma_node), "features": features,
                S1.DIFF_FIELD: proposal_diff, S1.DIFF_SHA_FIELD: diff_sha}
-        history = history_rows_from_prefix(prefix, campaign_id=campaign_id, sign=sign)
         node_info = {"metric_direction": metric_direction,
                      "gate_suite": G5F.gate_suite(spec_suite), "sigma_node": float(sigma_node)}
         prompt = S1.t1_prompt(row, history, node_info, budget_w=D3C_CALL_CAP, tokenizers=tokenizers,
@@ -260,7 +268,11 @@ def build_online_t1_from_record(record: Mapping[str, Any], *, instance_seed: int
                                 spec_suite: str, sigma_node: float, model_digest: str,
                                 tokenizers: Mapping[str, Any] | None = None,
                                 max_tokens: int = MAX_TOKENS) -> OnlineT1Proposal | None:
-    """Thin adapter for ``E1Context.to_record()`` with no harness import."""
+    """Thin adapter for ``E1Context.to_record()`` with no harness import.
+
+    The harness record carries no campaign or instance identifier, so
+    ``instance_seed`` is the runner's required external identity binding.
+    """
     if not isinstance(record, Mapping) or record.get("epoch") != "E1":
         raise D3CFeatureError("an E1 context record is required")
     if type(instance_seed) is not int or instance_seed < 0:

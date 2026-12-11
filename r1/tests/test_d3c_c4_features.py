@@ -5,6 +5,7 @@ import copy
 import hashlib
 import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -20,6 +21,7 @@ SUITE = "mlgym"
 SIGMA = 0.05
 CAMPAIGN = "g5.history:mlgym_fmnist__s79001"
 MODEL_DIGEST = "a" * 64
+LEDGER_SCHEMA = "trackg_v2_diff_campaign_ledger/v1"
 DIFF = "--- a/train.py\n+++ b/train.py\n@@ -8,1 +8,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.2\n"
 
 
@@ -135,6 +137,11 @@ def test_online_offline_features_prompt_and_cache_key_are_byte_identical(step):
         diff_sha256_expected=S1.diff_sha256(DIFF), group=offline_row["proposal_id"])
     assert S.render_text(live.prompt) == S.render_text(offline_prompt)
     assert live.prompt.meta == offline_prompt.meta
+    expected_features_bytes = json.dumps(
+        {key: None if isinstance(value, float) and math.isnan(value) else value
+         for key, value in offline_row["features"].items()},
+        sort_keys=True, allow_nan=False).encode("utf-8")
+    assert live.features_bytes == expected_features_bytes
     assert live.features_bytes == D.strict_features_bytes(offline_row["features"])
     assert live.prompt_bytes == D.prompt_bytes(offline_prompt)
     assert live.model_input_bytes == D._sidecar_request_bytes({
@@ -202,6 +209,8 @@ def test_prefix_and_scope_refusals_are_fail_closed():
         online(full[:21], 20)
     with pytest.raises(D.D3CFeatureError, match="step must be"):
         online(full[:80], 81)
+    with pytest.raises(D.D3CFeatureError, match="unknown diff status"):
+        online(full[:20], 20, diff_status=None)
     with pytest.raises(D.D3CFeatureError, match="history"):
         D.build_online_t1(full[:20], campaign_id=CAMPAIGN, node=NODE, spec_suite=SUITE,
                           metric_direction="maximize", sigma_node=SIGMA, step=20, proposal_diff=DIFF,
@@ -212,6 +221,38 @@ def test_prefix_and_scope_refusals_are_fail_closed():
                           metric_direction="sideways", sigma_node=SIGMA, step=20, proposal_diff=DIFF,
                           provenance={"code_state_sha256": "C", "code_state_raw_sha256": "Cr"},
                           model_digest=MODEL_DIGEST, tokenizers=TOKS)
+
+
+def test_empty_or_non_text_baseline_raw_state_is_not_treated_as_complete():
+    for bad_raw in ("", 0, False, 123):
+        prefix = copy.deepcopy(ledger()[:20])
+        baseline = prefix[0]["runs"][0]
+        baseline["code_state_raw_sha256"] = bad_raw
+        baseline["diff"]["code_state_raw_sha256"] = bad_raw
+        with pytest.raises(D.D3CFeatureError, match="raw states"):
+            online(prefix, 20)
+        with pytest.raises(D.D3CFeatureError, match="raw states"):
+            online(prefix, 20, provenance={"code_state_sha256": None}, diff_status="refused")
+
+
+def test_non_text_prior_and_current_code_states_are_refused():
+    prefix = copy.deepcopy(ledger()[:20])
+    prior = prefix[1]["runs"][0]
+    prior["code_state_raw_sha256"] = 123
+    prior["diff"]["code_state_raw_sha256"] = 123
+    with pytest.raises(D.D3CFeatureError, match="raw states"):
+        online(prefix, 20)
+
+    prefix = copy.deepcopy(ledger()[:20])
+    prior = prefix[1]["runs"][0]
+    prior["code_state_sha256"] = 123
+    prior["diff"]["code_state_sha256"] = 123
+    with pytest.raises(D.D3CFeatureError, match="text code state"):
+        online(prefix, 20)
+
+    with pytest.raises(D.D3CFeatureError, match="candidate code state must be text"):
+        online(ledger()[:20], 20, provenance={"code_state_sha256": 123,
+                                              "code_state_raw_sha256": "Cr"})
 
 
 def test_online_sidecar_request_preserves_exact_frozen_bytes():
@@ -287,3 +328,157 @@ def test_cache_key_changes_with_model_input_or_features():
     assert D.model_input_cache_key(row, first.prompt, model_digest=MODEL_DIGEST) != first.cache_key
     assert D.t1_cache_key(features_bytes=first.features_bytes, prompt_bytes_=first.prompt_bytes,
                           diff_sha256=first.row[S1.DIFF_SHA_FIELD], model_digest="b" * 64) != first.cache_key
+
+
+def oracle_ledger(wave):
+    """A G.5-shaped ledger plus the raw D.3c controlled-skip records."""
+    suffix = f"w{wave}"
+    baseline, baseline_raw = f"B{suffix}", f"B{suffix}r"
+    kept, kept_raw = f"K{suffix}", f"K{suffix}r"
+    discarded, discarded_raw = f"D2{suffix}", f"D2{suffix}r"
+    divergent, divergent_raw = f"V{suffix}", f"V{suffix}r"
+    current, current_raw = f"D7{suffix}", f"D7{suffix}r"
+
+    def run(state, raw, *, incumbent=None, executed=True):
+        record = {"executed": executed, "code_state_sha256": state, "code_state_raw_sha256": raw,
+                  "diff": {"code_state_sha256": state, "code_state_raw_sha256": raw}}
+        if incumbent is not None:
+            record["incumbent_code_state_sha256"] = incumbent
+        return record
+
+    def entry(step, decision, *, state=None, raw=None, value=None, best=0.45, status="applied",
+              rule=None, incumbent=None, executed=True):
+        item = {"schema": LEDGER_SCHEMA, "step": step, "decision": decision, "best_after": best,
+                "proposal": {"diff": f"--- a/train.py\n+++ b/train.py\n@@ wave {wave} step {step}\n"
+                                      f"-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.{step}\n"},
+                "diff_application": {"status": status, "provenance": {
+                    "code_state_sha256": state, "code_state_raw_sha256": raw}}}
+        if rule is not None:
+            item["rule_layer"] = {"rule": rule}
+        if executed:
+            item["runs"] = [run(state, raw, incumbent=incumbent)]
+        else:
+            item["runs"] = []
+        if decision == "kept":
+            item["final_outcome"] = {"kind": "ok", "value": value}
+        elif decision == "discarded":
+            item["final_outcome"] = {"kind": "ok", "value": value}
+        elif decision == "discarded_divergent":
+            item["final_outcome"] = {"kind": "divergent"}
+        return item
+
+    return [
+        {"schema": LEDGER_SCHEMA, "step": 0, "decision": "baseline", "best_after": 0.40,
+         "runs": [run(baseline, baseline_raw)], "final_outcome": {"kind": "ok", "value": 0.40}},
+        entry(1, "kept", state=kept, raw=kept_raw, value=0.45, incumbent=baseline),
+        entry(2, "discarded", state=discarded, raw=discarded_raw, value=0.40, incumbent=kept),
+        entry(3, "skipped", state=kept, raw=kept_raw, status="inert", rule="rule_noop", executed=False),
+        entry(4, "skipped", state=discarded, raw=discarded_raw, status="duplicate",
+              rule="rule_duplicate", executed=False),
+        entry(5, "skipped", state=f"P{suffix}", raw=f"P{suffix}r", executed=False),
+        entry(6, "discarded_divergent", state=divergent, raw=divergent_raw, incumbent=kept),
+        entry(7, "discarded", state=current, raw=current_raw, value=0.43, incumbent=kept),
+    ]
+
+
+def normalize_oracle_ledger(entries):
+    """Independent offline normalization of controlled skips to G.5 table rows."""
+    normalized = copy.deepcopy(entries)
+    for item in normalized[1:]:
+        if item["decision"] != "skipped":
+            continue
+        rule = (item.get("rule_layer") or {}).get("rule")
+        if rule == "rule_noop":
+            item["decision"] = "not_run_inert"
+        elif rule == "rule_duplicate":
+            item["decision"] = "not_run_duplicate"
+        else:
+            continue
+        provenance = item["diff_application"]["provenance"]
+        item["runs"] = [{"executed": False,
+                         "code_state_sha256": provenance["code_state_sha256"],
+                         "code_state_raw_sha256": provenance["code_state_raw_sha256"],
+                         "diff": dict(provenance)}]
+    return normalized
+
+
+def test_online_matches_actual_node_rows_bytes_for_controlled_skips(monkeypatch):
+    """Independent oracle through g5_assemble.node_rows, not the online history mapper."""
+    from sweep2.t1_tasl import g5_assemble as GA
+
+    spec = json.loads((Path(__file__).resolve().parents[2] / "sweep2/t1_tasl/g5_tasl_spec.json").read_text())
+    spec["instances"]["seeds"] = [5101, 5102]
+    spec["memory"]["modes"] = ["history"]
+    spec["campaign"]["W"] = 80
+    spec["campaign"]["W_semantics"] = "manager_calls"
+    monkeypatch.setattr(GA.J, "WAVE_INSTANCES", {1: [1], 2: [2]})
+
+    raw = {1: oracle_ledger(1), 2: oracle_ledger(2)}
+    normalized = {wave: normalize_oracle_ledger(entries) for wave, entries in raw.items()}
+    ledgers = {wave: {f"instance_{wave}_history": [json.dumps(item) for item in entries]}
+               for wave, entries in normalized.items()}
+    plans, units = {}, set()
+    for wave, entries in normalized.items():
+        incumbent = entries[0]["runs"][0]["code_state_sha256"]
+        units.add(incumbent)
+        groups = []
+        for item in entries[1:]:
+            if item["decision"] not in GA.J.RAN:
+                continue
+            candidate = item["runs"][-1]["code_state_sha256"]
+            groups.append({"parent_state": incumbent, "candidate_state": candidate,
+                           "parent_unit": incumbent, "candidate_unit": candidate,
+                           "group": f"wave{wave}-step{item['step']}"})
+            units.update((incumbent, candidate))
+            if item["decision"] == "kept":
+                incumbent = candidate
+        plans[wave] = {"groups": groups}
+    label_seeds = [7001, 7002]
+    data = {"ledgers": ledgers, "plans": plans,
+            "values": {(unit, seed): ("ok", 0.5) for unit in units for seed in label_seeds},
+            "seeds": {"label": label_seeds, "evaluation": []}}
+    result = GA.node_rows(spec, NODE, data, {"sign": 1.0, "suite": SUITE}, SIGMA,
+                          "traindev", "neg_inf")
+    campaign = f"g5.history:{NODE}__s5101"
+    offline = next(row for row in result["table"] if row["proposal_id"] == f"{campaign}:t007")
+    offline_history = []
+    for row in result["table"]:
+        if row["proposal_id"].startswith(campaign + ":") and row["budget_index"] < 7:
+            delta = "-Infinity" if row["decision"] == "discarded_divergent" else row["delta_hat"]
+            offline_history.append({"proposal_id": row["proposal_id"], "budget_index": row["budget_index"],
+                                    "decision": row["decision"], "delta_hat": delta})
+
+    live = D.build_online_t1(
+        raw[1][:7], campaign_id=campaign, node=NODE, spec_suite=SUITE, metric_direction="maximize",
+        sigma_node=SIGMA, step=7, proposal_diff=raw[1][7]["proposal"]["diff"],
+        provenance=raw[1][7]["diff_application"]["provenance"], model_digest=MODEL_DIGEST,
+        diff_status="applied", tokenizers=TOKS)
+    assert live is not None
+    assert [row["budget_index"] for row in live.history_rows] == [1, 2, 3, 4, 6]
+    assert [row["decision"] for row in live.history_rows] == ["kept", "discarded", "not_run_inert",
+                                                               "not_run_duplicate", "discarded_divergent"]
+    assert len(offline_history) == len(live.history_rows)
+    for online_row, offline_row in zip(live.history_rows, offline_history):
+        assert online_row["proposal_id"] == offline_row["proposal_id"]
+        assert online_row["budget_index"] == offline_row["budget_index"]
+        assert online_row["decision"] == offline_row["decision"]
+        if online_row["decision"] == "discarded_divergent":
+            assert online_row["delta_hat"] == offline_row["delta_hat"] == "-Infinity"
+        else:
+            assert online_row["delta_hat"] == pytest.approx(offline_row["delta_hat"])
+    assert same(live.row["features"], offline["features"])
+    expected_features_bytes = json.dumps(
+        {key: None if isinstance(value, float) and math.isnan(value) else value
+         for key, value in offline["features"].items()}, sort_keys=True, allow_nan=False).encode("utf-8")
+    assert live.features_bytes == expected_features_bytes
+    offline_prompt = S1.t1_prompt(
+        offline, offline_history, {"metric_direction": "maximize", "gate_suite": "MLGym", "sigma_node": SIGMA},
+        budget_w=80, tokenizers=TOKS, diff=offline[S1.DIFF_FIELD],
+        diff_sha256_expected=offline[S1.DIFF_SHA_FIELD], group=offline["proposal_id"])
+    assert S.render_text(live.prompt) == S.render_text(offline_prompt)
+    assert live.prompt.meta == offline_prompt.meta
+    assert live.prompt_bytes == D.prompt_bytes(offline_prompt)
+    assert live.model_input_bytes == D._sidecar_request_bytes({
+        "node": NODE, "features": offline["features"],
+        "prompt": {"state": offline_prompt.state, "proposal": offline_prompt.proposal}})
+    assert live.cache_key == D.model_input_cache_key(offline, offline_prompt, model_digest=MODEL_DIGEST)

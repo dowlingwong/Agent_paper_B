@@ -196,11 +196,11 @@ class _History:
         runs = baseline.get("runs") or []
         norm, raw = _states(runs[-1]) if runs else (None, None)
         value = baseline.get("best_after")
-        if not norm or not _finite(value):
-            raise FeatureError("the baseline line has no code state or no finite value")
+        if not isinstance(norm, str) or not norm or not _finite(value):
+            raise FeatureError("the baseline line has no text code state or no finite value")
         self.inc, self.inc_raw = norm, raw
         self.evaluated, self.evaluated_raw = {norm}, ({raw} if raw else set())
-        self.raw_complete = raw is not None
+        self.raw_complete = isinstance(raw, str) and bool(raw)
         self.base_value = self.best = float(value)
         self.steps_seen = 0
         self.keeps = self.last_keep = self.invalid = 0
@@ -216,10 +216,10 @@ class _History:
         self.best = float(best)
         if dec in RAN:
             norm, raw = _states((entry.get("runs") or [{}])[-1])
-            if not norm:
-                raise FeatureError(f"ledger step {step} ran without a code state")
+            if not isinstance(norm, str) or not norm:
+                raise FeatureError(f"ledger step {step} ran without a text code state")
             self.evaluated.add(norm)
-            if raw:
+            if isinstance(raw, str) and raw:
                 self.evaluated_raw.add(raw)
             else:
                 self.raw_complete = False
@@ -235,7 +235,8 @@ class _History:
         if n != self.steps_seen + 1:
             raise FeatureError(f"features of step {n} asked after step {self.steps_seen}")
         nan = math.nan
-        raw_ok = side["cand_raw"] is not None and self.inc_raw is not None
+        raw_ok = (isinstance(side["cand_raw"], str) and bool(side["cand_raw"]) and
+                  isinstance(self.inc_raw, str) and bool(self.inc_raw))
         vals = {f: nan for f in NUM_FEATURES_V3}
         vals.update({f: MISSING_CATEGORICAL for f in CAT_FEATURES_V3})
         vals.update({
@@ -291,6 +292,29 @@ def featurize_ledger(entries: list[dict], *, node: str, spec_suite: str, sign: f
     return out, {"raw_state_missing": missing}
 
 
+def validate_prefix(entries: list[dict], *, node: str, spec_suite: str, sign: float,
+                    sigma_node: float, budget_w: int) -> dict:
+    """Validate a finalized prior-ledger prefix even when no candidate is featurized.
+
+    This is the no-current-proposal counterpart of :func:`featurize_next`: it
+    checks the same node, budget, sign, sigma, contiguous baseline/history and
+    raw-state completeness rules without reading a current or later entry.
+    """
+    check_node(node, spec_suite)
+    if isinstance(budget_w, bool) or not isinstance(budget_w, int) or budget_w < 1:
+        raise FeatureError("W must be a positive integer")
+    if sign not in (1.0, -1.0) or not _finite(sigma_node) or sigma_node <= 0:
+        raise FeatureError("sign must be +1 or -1 and sigma_node positive")
+    if not entries:
+        raise FeatureError("an empty ledger prefix")
+    hist = _History(entries[0])
+    for entry in entries[1:]:
+        hist.observe(entry)
+    if hist.steps_seen >= budget_w:
+        raise FeatureError(f"the prior ledger has {hist.steps_seen} charged steps, not before W = {budget_w}")
+    return {"raw_state_missing": int(not hist.raw_complete)}
+
+
 def featurize_next(entries: list[dict], side: dict, *, node: str, spec_suite: str, sign: float,
                    sigma_node: float, budget_w: int, memory_mode: str) -> tuple[dict, dict]:
     """Features for one pre-execution proposal from the complete prior ledger.
@@ -299,7 +323,7 @@ def featurize_next(entries: list[dict], side: dict, *, node: str, spec_suite: st
     current proposal's step and candidate code states, before any current
     outcome exists.  The function never reads a current or later ledger entry.
     ``budget_w`` is the manager-call horizon used by ``budget_frac_left``; for
-    D.3c it is the signed 80-call cap, not the separate worker-run budget.
+    D.3c it is the accepted draft's 80-call cap, not the separate worker-run budget.
     """
     code = check_node(node, spec_suite)
     if isinstance(budget_w, bool) or not isinstance(budget_w, int) or budget_w < 1:
