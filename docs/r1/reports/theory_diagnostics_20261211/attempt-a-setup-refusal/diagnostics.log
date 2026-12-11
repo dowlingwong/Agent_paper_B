@@ -1,0 +1,64 @@
+START 2026-12-11T03:04:11Z
+KEY theory-diagnostics-20261211a
+HEAD e35fbd69b9e88d9c2180c91e603d0c9a39e3e14c
+PREFLIGHT_START 2026-12-11T03:04:13Z
+{
+ "mode": "preflight",
+ "outputs": {
+  "json": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211a/preflight/theory_diagnostics_preflight.json",
+  "json_sha256": "712cdaf54f01c3f86a27aebd58653f1368a5ce8ea8638681986c154120789e33",
+  "markdown": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211a/preflight/theory_diagnostics_preflight.md",
+  "markdown_sha256": "62484f70d71ae1fe6434ae975a993a91297c942047be6d037d812952dcf3fe4d"
+ },
+ "sources": {
+  "sweep1": {
+   "chronology": "raw_ledger",
+   "expected_traindev_roots": 144,
+   "label_reads": 0,
+   "readable_traindev_roots": 144,
+   "reason": null,
+   "status": "available"
+  },
+  "sweep2": {
+   "chronology": "raw_ledger",
+   "expected_traindev_roots": 144,
+   "label_reads": 0,
+   "readable_traindev_roots": 144,
+   "reason": null,
+   "status": "available"
+  }
+ },
+ "status": "available"
+}
+PREFLIGHT_RC 0
+RUN_START 2026-12-11T03:04:17Z
+{
+ "mode": "run",
+ "outputs": {
+  "json": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211a/run/theory_diagnostics_run.json",
+  "json_sha256": "f35ffbd52abf184759a590ddbbbe59aa6ab730830da6ccc5d4ce8d26d22f6a99",
+  "markdown": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211a/run/theory_diagnostics_run.md",
+  "markdown_sha256": "6f560619332f8a877e88e86d74419a9600d12526dc23c862d69ee4d2148d1efb"
+ },
+ "sources": {
+  "sweep1": {
+   "chronology": null,
+   "expected_traindev_roots": null,
+   "label_reads": 1,
+   "readable_traindev_roots": null,
+   "reason": "sweep1 receipted train/dev labels are unavailable",
+   "status": "blocked"
+  },
+  "sweep2": {
+   "chronology": null,
+   "expected_traindev_roots": null,
+   "label_reads": 1,
+   "readable_traindev_roots": null,
+   "reason": "sweep2 receipted train/dev labels are unavailable",
+   "status": "blocked"
+  }
+ },
+ "status": "blocked"
+}
+RUN_RC 2
+END 2026-12-11T03:04:21Z RC=2
