@@ -1078,16 +1078,51 @@ def _default_assignment(primary: Mapping[str, Any]) -> dict:
         raise ProtocolStop("primary split cannot be loaded") from exc
 
 
+def _receipt_split_assignment(receipt: Mapping[str, Any], source: str,
+                              primary: Mapping[str, Any]) -> dict[str, dict]:
+    """Load a receipt's admissible P3 split and bind its source-node assignments.
+
+    P3 v1 and v2 are both admissible.  The receipt may therefore cite v1 while
+    the confirmed primary record cites v2, but every instance of the source's
+    nodes must have exactly the primary assignment.
+    """
+    from r1.c3 import p3_split
+    split_sha = receipt.get("split_sha256")
+    if not isinstance(split_sha, str) or split_sha not in p3_split.VERSION_OF_SHA:
+        raise ProtocolStop(f"{source}: receipt split is not an admissible P3 split")
+    try:
+        receipt_split = p3_split.load_pinned(p3_split.pin_of_sha(split_sha))
+        primary_split = p3_split.load_pinned(primary["split_file"])
+        receipt_assignment = p3_split.assignment(receipt_split)
+        primary_assignment = p3_split.assignment(primary_split)
+    except (KeyError, TypeError, p3_split.SplitError) as exc:
+        raise ProtocolStop(f"{source}: receipt or primary split cannot be loaded") from exc
+    expected_nodes = set(p3_split.T0_NODES) if source == "sweep2" else set(primary["t1"]["suites"])
+    receipt_source = {inst: row for inst, row in receipt_assignment.items() if row["node"] in expected_nodes}
+    primary_source = {inst: row for inst, row in primary_assignment.items() if row["node"] in expected_nodes}
+    if receipt_source != primary_source:
+        raise ProtocolStop(f"{source}: receipt split assignments differ from the primary split")
+    return receipt_assignment
+
+
+def _primary_dev_sources(rows_by_source: Mapping[str, Sequence[Mapping[str, Any]]], sweep1_rows,
+                         primary: Mapping[str, Any]):
+    """The shared A4 runner/checker PRE-DUP sources with explicit split pins."""
+    from r1.c3 import gate_input_builder as B
+    from r1.c3 import p3_split
+    # The signed Sweep 1/2 receipts cite v1; its T0 block is byte-identical in v2.
+    t0_split_sha = p3_split.P3_SPLIT_SHA256
+    return [B.Source("sweep2", list(rows_by_source["sweep2"]), split_sha256=t0_split_sha),
+            B.Source("g5", list(rows_by_source["g5"]), split_sha256=primary["split_file"]["sha256"]),
+            B.Source("sweep1", list(sweep1_rows), split_sha256=t0_split_sha)]
+
+
 def _builder_primary_dev(rows_by_source: Mapping[str, Sequence[Mapping[str, Any]]], sweep1_rows,
                          primary: Mapping[str, Any]) -> set[str]:
     """Use the builder's signed PRE-DUP primary-dev population, without a node filter."""
     from r1.c3 import gate_input_builder as B
-    split_sha = primary["split_file"]["sha256"]
-    sources = [B.Source("sweep2", list(rows_by_source["sweep2"])),
-               B.Source("g5", list(rows_by_source["g5"]), split_sha256=split_sha),
-               B.Source("sweep1", list(sweep1_rows))]
     try:
-        return B.primary_dev_population(sources)
+        return B.primary_dev_population(_primary_dev_sources(rows_by_source, sweep1_rows, primary))
     except B.BuilderError as exc:
         raise ProtocolStop(f"PRE-DUP primary-dev population cannot be derived: {exc}") from exc
 
@@ -1118,13 +1153,13 @@ def _validate_table_rows(source: str, rows: Sequence[Mapping[str, Any]], primary
 def _validate_receipt(receipt: Mapping[str, Any], source: str, primary: Mapping[str, Any]) -> None:
     if not isinstance(receipt, Mapping) or receipt.get("source") != source or receipt.get("stage") != "traindev" or \
             receipt.get("tier") != ("T0" if source == "sweep2" else "T1") or \
-            not isinstance(receipt.get("counts"), Mapping) or receipt.get("counts", {}).get("evaluation_rows") != 0 or \
-            receipt.get("split_sha256") != primary["split_file"]["sha256"]:
+            not isinstance(receipt.get("counts"), Mapping) or receipt.get("counts", {}).get("evaluation_rows") != 0:
         raise ProtocolStop(f"{source}: not a values-free train/dev receipt for the primary split")
     forbidden = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
                  "y_eval", "y_train", "label_kind", "evaluation", "metric", "value"}
     if forbidden & set(receipt):
         raise ProtocolStop(f"{source}: receipt carries a label/evaluation outcome field")
+    _receipt_split_assignment(receipt, source, primary)
 
 
 def _g5_tail_laws(storage, receipt: Mapping[str, Any]) -> dict:

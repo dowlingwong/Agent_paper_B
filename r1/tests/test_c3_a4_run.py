@@ -17,6 +17,7 @@ import pytest
 import test_c3_a4_freeze as CHECK
 from r1.c3 import a4_freeze as F
 from r1.c3 import a4_run as A
+from r1.c3 import p3_split
 from r1.c3 import release as R
 try:
     from r1.c3 import release_prerequisites as RP
@@ -184,13 +185,14 @@ def _world():
     sweep1 = [_row("sweep1", "digits_mlp", 1, 500)]
     receipts = {}
     for source, tier in (("sweep2", "T0"), ("g5", "T1")):
+        split_sha = p3_split.P3_SPLIT_SHA256 if source == "sweep2" else p3_split.P3_SPLIT_V2_SHA256
         receipt = {"schema": "r1_c3_release_receipt/v2", "source": source, "tier": tier, "stage": "traindev",
-                   "split_sha256": "c" * 64, "counts": {"evaluation_rows": 0, "released_label_rows": len(labels[source])}}
+                   "split_sha256": split_sha, "counts": {"evaluation_rows": 0, "released_label_rows": len(labels[source])}}
         raw = A._json_bytes(receipt)
         receipts[source] = {"receipt": receipt, "raw": raw, "labels": labels[source]}
     a1 = [0.0] + [1.0 / 11.0] * 11
     primary = {"schema": "r1_c3_arms_frozen/v1",
-               "split_file": {"path": "synthetic/split.json", "sha256": "c" * 64},
+               "split_file": {"path": "r1/c3/splits/c3_p3_split_v2.json", "sha256": p3_split.P3_SPLIT_V2_SHA256},
                "t0_nodes": ["digits_mlp"], "t1": {"suites": {"mlab_cifar10": "MLAgentBench"},
                                                    "modes": ["history"], "d3_k6": False},
                "feature_tables": {"sweep1": {"arms_proposals_sha256": A._sha(A._jsonl_bytes(sweep1))},
@@ -216,6 +218,42 @@ def _world():
 @pytest.fixture
 def world():
     return _world()
+
+
+def test_receipt_v1_is_admissible_against_v2_primary(world):
+    receipt = world["receipts"]["sweep2"]["receipt"]
+    assert receipt["split_sha256"] == p3_split.P3_SPLIT_SHA256
+    assert world["primary"]["split_file"]["sha256"] == p3_split.P3_SPLIT_V2_SHA256
+    A._validate_receipt(receipt, "sweep2", world["primary"])
+    assignment = A._receipt_split_assignment(receipt, "sweep2", world["primary"])
+    primary_assignment = p3_split.assignment(p3_split.load_pinned(world["primary"]["split_file"]))
+    assert {inst: row for inst, row in assignment.items() if row["node"] in p3_split.T0_NODES} == \
+        {inst: row for inst, row in primary_assignment.items() if row["node"] in p3_split.T0_NODES}
+
+
+@pytest.mark.parametrize("bad_split", ["c" * 64, []])
+def test_receipt_refuses_an_unpinned_split(world, bad_split):
+    receipt = dict(world["receipts"]["sweep2"]["receipt"], split_sha256=bad_split)
+    with pytest.raises(A.ProtocolStop, match="not an admissible P3 split"):
+        A._validate_receipt(receipt, "sweep2", world["primary"])
+
+
+def test_receipt_split_must_cover_the_primary_source_nodes(world):
+    receipt = dict(world["receipts"]["g5"]["receipt"], split_sha256=p3_split.P3_SPLIT_SHA256)
+    primary = copy.deepcopy(world["primary"])
+    primary["t1"]["suites"]["mlgym_titanic"] = "MLGym"
+    with pytest.raises(A.ProtocolStop, match="assignments differ"):
+        A._validate_receipt(receipt, "g5", primary)
+
+
+def test_primary_dev_sources_carry_each_signed_split_digest(world):
+    rows = world["tables"]
+    sweep1 = world["sweep1"] + [_row("sweep1", "openml_wdbc", 1, 501)]
+    sources = A._primary_dev_sources(rows, sweep1, world["primary"])
+    assert [source.name for source in sources] == ["sweep2", "g5", "sweep1"]
+    assert [source.split_sha256 for source in sources] == [
+        p3_split.P3_SPLIT_SHA256, p3_split.P3_SPLIT_V2_SHA256, p3_split.P3_SPLIT_SHA256]
+    assert any(row["node"] == "openml_wdbc" for row in sources[2].rows)
 
 
 @pytest.fixture
