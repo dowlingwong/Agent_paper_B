@@ -1100,3 +1100,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **04:05:** HPO-REF final record MERGED to main (a8371656; 13/13 SHA256SUMS incl. cotenancy log) + review files. HPO-REF stage closed. Local delivered D.3c C1 controller hook (harness branch local-20261211-d3c-c1 @ c9d26a8d; worker review accepted) but the P0 A4 Sweep 1 fix is not yet pushed → priority reminder carded.
 
 **04:30:** Diagnostics P1/P2 ran (compute 204; attempt a shallow-clone setup refusal preserved; attempt b complete; train/dev only) → coordinator review routed. Local round timed out and sat idle → restarted (A4 Sweep 1 fix first).
+
+**05:00:** Diagnostics result ACCEPTED WITH CONDITIONS (de8be21a): P1 'no improvement' = estimation failure (uninformative about NI); P2 not estimable by declared rule; missing 10 Dec incident disclosure → Compute docs-only addendum carded; Writer card writer/20261211-01 with the review's allowed wording (after addendum).
