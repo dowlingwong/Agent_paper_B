@@ -294,3 +294,100 @@ table, or the next `build-inputs` will STOP. That is a one-line reader change in
 re-check of that delta is enough. After that, `build-inputs` can proceed.
 
 FINAL VERDICT: NOT ACCEPTED @ 0d89bf898059453559a3341282c77e7d3ae8703f
+
+---
+
+# Addendum: the Sweep 1 reader and the WDBC rule, @ `b41e16ed6e7b027d392910749e757119ba7432e5`
+
+## Scope
+
+**Target.** Branch `local-20261211-a4-sweep1-reader`. It is rebased onto main `394e6102`, and `a4947ea8` is
+byte-identical in the A4 files to the reviewed `0d89bf89`. The A4 delta `a4947ea8..b41e16ed` changes `a4_run.py`
+(+36/−?), `a4_freeze.py` (+19/−?), two test files and one draft paragraph.
+
+**Checks.**
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main `394e6102`, and the branch merges cleanly.
+- Focused tests (`test_c3_a4_run.py`, `test_c3_a4_freeze.py`) at `b41e16ed`: **108 passed, 7 skipped**.
+
+## What the delta does correctly
+
+**(1) Sweep 1 reader.**
+
+- `build_inputs`, `load_signed_manifest` and the record checker (`a4_freeze._check_sources`, for both the source
+  tables and Sweep 1) now parse with `_feature_table_jsonl`, using a `sweep1` nullable set identical to Sweep 2's.
+- Kept rows still pass the strict loop: unique string `proposal_id`, `node ∈ t0_nodes`, non-empty
+  `incumbent_hash` and `candidate_hash`, no label fields.
+- A row whose `node` is missing or not a string is not skipped; it fails the strict loop.
+
+**(2) Hash before parse.** The raw-byte SHA-256 is now checked **before** parsing in `build_inputs`. That fixes the
+minor from my previous addendum. `load_signed_manifest` and the checker already worked this way.
+
+**(4) Draft.** The authorization draft states the Sweep 1 rule and the hash-first order.
+
+**(3) The skip is implemented exactly as decided.**
+
+- `_sweep1_primary_rows` drops rows whose `node` is a non-empty string outside `primary["t0_nodes"]`, and only
+  those.
+- It records `{n_rows, nodes}` in the manifest as `sweep1_excluded_nodes`.
+- The manifest load and the checker re-derive that value and compare it.
+
+## B2 (blocking): the coordinator rule conflicts with the signed population and ARMS-WDBC A
+
+The rule assumes the 6,658 IDs are seven-node T0 plus T1. They are not:
+
+- **The roster includes WDBC.** The A5 predict-only protocol, which supplies the 6,658-ID roster that A4 binds,
+  says: "Full arms cover the eight T0 nodes (including the WDBC sensitivity row) and the eight admitted G.5 nodes"
+  (`proposals/trackp_p4_predict_only_20261208/PROTOCOL.md:12–13`). So the Sweep 2 table, and the 6,658, contain
+  `openml_wdbc` rows.
+- **The gate needs them.** The gate builds a `wdbc_sensitivity` run on all eight T0 nodes
+  (`gate_input_builder.py:80–81, 547–557`). The confirmed record carries A1 and A2 vectors for `openml_wdbc`.
+- **ARMS-WDBC A says A3 trains and selects on all eight.** R1-ARMS-DECISIONS: "A3 trains and selects on all eight T0
+  nodes plus T1; the T0 node set governs evaluation only." `t0_nodes` (seven) is the **evaluation** set, not the arm
+  population or the PRE-SELECT set.
+
+Three consequences at `b41e16ed`, none exercised yet on the host (Compute's runs stopped earlier):
+
+1. **The Sweep 2 table will refuse.** `_validate_table_rows("sweep2")` requires `node ∈ t0_nodes`. The
+   `openml_wdbc` rows in the signed Sweep 2 table make `build-inputs` STOP with "proposal node is outside the signed
+   A4 node set", right after the Sweep 1 table passes.
+2. **The WDBC population will diverge from A3/A5.** Skipping the 653 Sweep 1 WDBC rows removes WDBC train repeat
+   keys. Repeat keys are node-scoped (`repeat_key = node|incumbent|candidate`), so this changes only WDBC Sweep 2 dev
+   rows. Those rows would enter A4's PRE-DUP primary dev population although A3/A5's
+   `B.primary_dev_population`, built over the full Sweep 1 table, excludes them.
+3. **PRE-SELECT will refuse or drop WDBC.** `validate_preselect` requires the per-node keys to equal `t0_nodes ∪ t1`
+   (seven T0 nodes). Labelled WDBC dev rows would add an `openml_wdbc` per-node score, which STOPs. Filtering them
+   instead would contradict ARMS-WDBC A.
+
+**Required change (coordinator rule, then Local).** For the arm population, Sweep 1 repeat keys and PRE-SELECT, A4
+should use the **eight** T0 nodes (`p3_split.T0_NODES` / `gate_input_builder.ALL_T0`), exactly as A3/A5 do under
+ARMS-WDBC A:
+
+- accept `openml_wdbc` rows in Sweep 2 and Sweep 1, so there is no Sweep 1 skip (`sweep1_excluded_nodes` would be
+  `{n_rows: 0, nodes: []}` or can be dropped);
+- set the PRE-SELECT expected nodes to all eight T0 nodes plus the T1 nodes;
+- keep `t0_nodes` (seven) only where evaluation uses it.
+
+**Pre-run check for Compute (values-free).** On Ada, read only `proposal_id` and `node` from the signed Sweep 2
+table and report the node counts, as was done for Sweep 1 in 201. This confirms the WDBC rows and that
+8 + 8 nodes give exactly 6,658.
+
+## Infinity tokens (condition)
+
+Compute 201 counted 494 Sweep 1 lines with "`NaN`/`Infinity`" without separating the two. The reader refuses
+`Infinity`; the A3/A5 readers (`json.loads`) would accept it. The v3 featurizer has no path that writes ±inf for
+the nullable fields under finite `sigma_node`, so these are probably all `NaN`. Before the next `build-inputs`, have
+Compute report, values-free, the counts of `NaN`, `Infinity` and `-Infinity` tokens and the feature key names they
+occur under, for all three tables. If an `Infinity` occurs in a declared nullable field, admitting it needs an
+explicit coordinator or author decision.
+
+## Verdict
+
+The reader mechanics are correct: the Sweep 1 NaN reader in all three places, hash before parse, explicit counted
+exclusion. The decided WDBC rule, however, is inconsistent with the 6,658 roster and with ARMS-WDBC A. As built,
+`build-inputs` will STOP on the Sweep 2 WDBC rows, and even if it passed, A4's WDBC population and PRE-SELECT set
+would diverge from A3/A5. Revise the rule to the eight-node T0 arm population, apply it in Local's code, and
+re-check that delta.
+
+FINAL VERDICT: NOT ACCEPTED @ b41e16ed6e7b027d392910749e757119ba7432e5
