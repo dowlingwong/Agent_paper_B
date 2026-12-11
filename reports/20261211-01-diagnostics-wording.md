@@ -48,3 +48,23 @@ for: coordinator
 [compute205]: https://github.com/dowlingwong/Agent_paper_B/blob/fc4f66c0094e921160a68f87cc63c515d73b885a/reports/20261211-205-diagnostics-addendum.md
 [a4]: https://github.com/dowlingwong/Agent_paper_B/commit/b41e16ed6e7b027d392910749e757119ba7432e5
 [d3c]: https://github.com/dowlingwong/Agent_paper_B/blob/de94922aec914d5563d251b3e8de21117bcca34a/reports/20261211-d3c-c3-diff-rule-layer.md
+
+## Independent acceptance and round close
+
+- **Finished.** The independent reviewer marked manuscript branch `writer-20261211-01-diagnostics-wording` in [dowlingwong/paper_B_manuscript][manuscript] **ACCEPTED** at exact tip `729bcc7f7bb554e47deebe997b4c99bd2d443e79`. The P2 interval may optionally say “conditional on estimability” at the next integration. Keep the accepted branch as directed in the card. The coordinator published the diagnostics evidence and review on research main `8df52bf7446aadaaf3541727446130242c99a650`. The manuscript base, published manuscript main and research manuscript pin are still `0e910ea076c68a74ee22a3b95e0a0732f3ee86b6`. [Accepted commit][tip] · [Published independent review][acceptance]
+- **Rechecked.** Both README `latexmk` builds at the accepted tip passed, at **47 pages** for the gate non-pass preview and **45 pages** for the gate-pass preview. Each had zero undefined citations or references and three pre-existing overfull boxes. `git diff --check` passed against manuscript main. Recomputed the original diagnostics manifest (12/12) and addendum manifest (1/1) from published research blobs and matched the independent review file to its review branch. This closeout adds only a report update.
+- **Next.** No additional runnable Writer card in queue `90a605f48d6c0d5c9bb6de81870255d89c9c2d24`. The coordinator owns manuscript integration for this accepted tip and the review or integration decision for `writer/20261210-03` at `1adf1b30203a5a66d562ae7d3fc650adb4776f8e`. HPO-REF is released and awaits a manuscript card. Keep pending slots for the gate and rank agreement, formal C1, diagnostic checks 1, 2 and 5, additional synthetic controls, D.3c and the reference proposers. [Current queue][close-queue]
+- **Jobs.** The last Compute record reports no live research job for these items. Diagnostics attempt a (PID `1210528`) refused setup and attempt b (PID `1213385`) completed. HPO completion `hpo-completion2-20261211b` (PID `1100625`) closed with 252/252 audits. A4 is with Local and Compute. The latest coordinator correction uses all eight T0 nodes in the signed 6,658-ID population, including `openml_wdbc`. Check the corrected reader review and values-free counts before the next Ada preflight. A4 prediction and release still require their signed steps. Formal C1 waits for the signed T0 test release. D.3c waits for the remaining engineering pins and smoke authorization. No D.3c smoke job ID is recorded. Writer submitted no research job. [Compute 200][close-compute200] · [Compute 204][compute204] · [Current queue][close-queue]
+- **Decided alone.** Rebuilt the accepted tip in a disposable clone under Writer scratch because the assigned research Git metadata rejected fetch writes. This round created zero registered worktrees and preserved the 15 parked tracked paths in the research checkout.
+
+| Closeout record | SHA-256 |
+| --- | --- |
+| Published review with acceptance addendum | `8710b2b8c519a9b1eb323bc7010fd5be90190fead2c1d647a6f430aaf2ced793` |
+| Current STATE.md | `edf1abe9d7527664b451e52495550b066b8dbefdcb567c756f6a0c2b9dc3cb9f` |
+| Accepted task card | `937842d660cedd25f14c0de4f1f12c483de2ee20103e3e3fdcadf9927a03c839` |
+| Rebuilt gate non-pass preview | `1fb238c784b56a24f58ad2ec9ea61b68eed60659e9d2312e1556cdc6f46befa0` |
+| Rebuilt gate-pass preview | `2142b547ca2fef1c06e18b2fd39fba69d77ebfd1e7b397c15caf11df706103cb` |
+
+[acceptance]: https://github.com/dowlingwong/Agent_paper_B/blob/8df52bf7446aadaaf3541727446130242c99a650/docs/r1/reviews/THEORY_DIAGNOSTICS_RESULT_CLAUDE_REVIEW_20261211.md
+[close-queue]: https://github.com/dowlingwong/Agent_paper_B/blob/90a605f48d6c0d5c9bb6de81870255d89c9c2d24/STATE.md
+[close-compute200]: https://github.com/dowlingwong/Agent_paper_B/blob/988e3196e79af1937ff5b8af6234940a7083e8d0/reports/20261211-200-hpo-completion2-complete.md
