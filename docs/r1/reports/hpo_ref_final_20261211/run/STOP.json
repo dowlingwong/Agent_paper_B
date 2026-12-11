@@ -1,0 +1,11 @@
+{
+  "error": "StageStop: HPO-REF__RS__tabular_mlp__s6201__r0: the section 7.2 audit subprocess failed rc=1:   rows = list(runner(node, files, missing))\n                ~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/work/dwong/hpo_ref_stage_20261210/code-hpo-b/r1/c3/d3/audit.py\", line 466, in runner\n    rows = run_config(node, dict(files), [int(s) for s in seeds], str(tmp),\n                      stop_on_failure=True, stop_on_invalid=True, **runner_kwargs)\n  File \"/work/dwong/hpo_ref_stage_20261210/code-hpo-b/r1/c3/audit.py\", line 320, in run_config\n    runtime = worker_runtime((journal_identity or {}).get('expected_worker', {}),\n                             spec.run_command, seed_environment(s, s))\n  File \"/work/dwong/hpo_ref_stage_20261210/code-hpo-b/r1/c3/audit.py\", line 208, in worker_runtime\n    raise ValueError('STOP: worker python probe failed') from exc\nValueError: STOP: worker python probe failed\n",
+  "note_sha256": "d1ca8933f4370f30bd912a62a8f75ae22f1167f877108c21912bf6e4ebcccb5d",
+  "plan_sha256": "7d831adc567c1ecbe2e2b8d0b24ab3f084c567516174404e757d45df9f76c51e",
+  "records": 252,
+  "schema": "r1_d3_hpo_stage/v1",
+  "stage": "HPO-REF",
+  "started_utc": "2026-12-10T13:24:13+00:00",
+  "status": "STOP",
+  "stopped_utc": "2026-12-10T18:58:32+00:00"
+}

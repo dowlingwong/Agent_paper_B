@@ -1,0 +1,22 @@
+{
+ "analysis_output_sha256": "6547c2804d61038170d4f1a71502341de3e611ec0bec319979bbef7687e7267a",
+ "compared_against": "docs/r1/reports/d3b_final_20261210/analysis.json",
+ "d3a_family_exact": true,
+ "d3a_family_exact_vs_d3a_analysis": true,
+ "d3a_secondary_exact": true,
+ "d3a_usage_exact": true,
+ "d3b_family_exact": true,
+ "d3b_secondary_exact": true,
+ "d3b_usage_exact": true,
+ "design_exact": true,
+ "inputs": {
+  "analysis_sha256": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb",
+  "d3a_sha256": "85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0",
+  "d3b_note_sha256": "3410b8dda31ec21f60ebd87380035593267229791c66961cc76a8a22a673e7a4",
+  "d3b_sha256": "81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5",
+  "hpo_ref_sha256": "cdd4f29fa3920dc66a1f603e42284b1ca934eb433504031db99f72def0d6e4bc",
+  "predeclaration": "docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md"
+ },
+ "readings_exact": true,
+ "schema": "compute_20261211_202_reproduction/v1"
+}
