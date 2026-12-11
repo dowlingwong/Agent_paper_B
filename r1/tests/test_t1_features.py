@@ -244,6 +244,31 @@ def test_t1_featurizer_refusals():
         featurize(t1_ledger()[1:])
 
 
+@pytest.mark.parametrize("entry_index", [0, 1])
+@pytest.mark.parametrize("application", [None, {}, {"status": "applied"}])
+def test_g5_featurizer_refuses_d3c_diff_application(entry_index, application):
+    """D3C-B1: the G.5 entry point fences the D.3c-only top-level field by key presence."""
+    led = t1_ledger()
+    led[entry_index]["diff_application"] = application
+    with pytest.raises(F.FeatureError, match="G.5 ledger entries must not carry diff_application"):
+        featurize(led)
+
+
+def test_g5_featurizer_preserves_the_two_original_stop_texts():
+    led = t1_ledger()
+    led[0]["runs"][0]["code_state_sha256"] = 7
+    with pytest.raises(F.FeatureError) as baseline_error:
+        featurize(led)
+    assert str(baseline_error.value) == "the baseline line has no code state or no finite value"
+
+    led = t1_ledger()
+    led[1]["runs"][0]["code_state_sha256"] = 7
+    led[1]["runs"][0]["diff"]["code_state_sha256"] = 7
+    with pytest.raises(F.FeatureError) as run_error:
+        featurize(led)
+    assert str(run_error.value) == "ledger step 1 ran without a code state"
+
+
 def test_one_model_over_both_tiers():
     """A T0 row and T1 rows go through the arms' feature matrix together; with LightGBM present, A3 fits on them
     (the -1 categorical values are LightGBM's missing values)."""

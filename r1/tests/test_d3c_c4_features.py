@@ -118,7 +118,7 @@ def test_online_offline_features_prompt_and_cache_key_are_byte_identical(step):
     prefix = full[:step]
     state, raw = f"ONLINE{step}", f"ONLINE{step}r"
     full = prefix + [current_entry(step, state=state, raw=raw)]
-    offline_features, _ = G5F.featurize_ledger(
+    offline_features, _ = G5F.featurize_d3c_ledger(
         full, node=NODE, spec_suite=SUITE, sign=1.0, sigma_node=SIGMA,
         budget_w=80, w_semantics="manager_calls", memory_mode="history")
     live = online(prefix, step, state=state, raw=raw)
@@ -171,7 +171,7 @@ def test_current_and_later_outcomes_cannot_change_online_features_or_prompt():
     changed[-1]["decision"] = "kept"
     changed[-1]["best_after"] = 99.0
     changed[-1]["final_outcome"] = {"kind": "ok", "value": 99.0}
-    offline_features, _ = G5F.featurize_ledger(
+    offline_features, _ = G5F.featurize_d3c_ledger(
         changed, node=NODE, spec_suite=SUITE, sign=1.0, sigma_node=SIGMA,
         budget_w=80, w_semantics="manager_calls", memory_mode="history")
     assert same(before.row["features"], offline_features[step])
@@ -486,6 +486,10 @@ def test_online_matches_actual_node_rows_bytes_for_controlled_skips(monkeypatch)
     """Independent oracle through g5_assemble.node_rows, not the online history mapper."""
     from sweep2.t1_tasl import g5_assemble as GA
 
+    # This oracle deliberately routes D.3c controlled-skip ledgers through the
+    # G.5 row assembler.  Use the explicit D.3c featurizer entry point; the G.5
+    # entry point must refuse diff_application (D3C-B1).
+    monkeypatch.setattr(GA.F, "featurize_ledger", GA.F.featurize_d3c_ledger)
     spec = json.loads((Path(__file__).resolve().parents[2] / "sweep2/t1_tasl/g5_tasl_spec.json").read_text())
     spec["instances"]["seeds"] = [5101, 5102]
     spec["memory"]["modes"] = ["history"]

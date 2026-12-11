@@ -86,11 +86,26 @@ def verify_fixture_digests():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
 
 
+def pin_fixture_modes(root):
+    """Pin the modes that the golden complete-tree hashes were generated from.
+
+    The harness tree digest includes each entry's mode.  The fixture was first
+    recorded with 0600 files and 0755 directories (a 077 checkout umask), while
+    a normal 022 checkout produces 0644 files.  Normalize only the temporary
+    copy so the reviewed golden bytes stay independent of the caller's umask.
+    """
+    for path in [root, *root.rglob("*")]:
+        if path.is_symlink():
+            continue
+        path.chmod(0o755 if path.is_dir() else 0o600)
+
+
 def run_fixture(tmp_path, scenario, *, controller=None, keep_rule=None, execute_duplicates=False):
     verify_fixture_digests()
     spec = TrackGNodeSpec.from_mapping(json.loads((FIXTURE / "node_spec.json").read_text(encoding="utf-8")))
     node = tmp_path / "node"
     shutil.copytree(FIXTURE / "node", node)
+    pin_fixture_modes(node)
     document = json.loads((FIXTURE / EXPECTED[scenario]["proposals_file"]).read_text(encoding="utf-8"))
     replies = [json.dumps({key: proposal[key] for key in ("rationale", "summary", "objective", "diff")})
                for proposal in document["proposals"]]
@@ -117,8 +132,24 @@ def assert_baseline(entry):
     assert entry["best_after"] == pytest.approx(BASELINE["value"])
     assert entry["final_outcome"]["value"] == pytest.approx(BASELINE["value"])
     assert run["executed"] is True
+    assert run["code_state_sha256"] == BASELINE["start_code_state_sha256"]
     assert run["code_state_raw_sha256"] == BASELINE["start_code_state_raw_sha256"]
     assert run["seeds"] == {"train": BASELINE["train_seed"], "split": BASELINE["split_seed"]}
+    if "incumbent_tree_sha256" in entry:
+        assert entry["incumbent_tree_sha256"] == BASELINE["start_tree_sha256"]
+
+
+@pytest.mark.parametrize("source_file_mode", [0o600, 0o644])
+def test_fixture_mode_normalization_matches_golden_tree(tmp_path, source_file_mode):
+    """D3C-B2: both checkout umasks normalize to the reviewed golden tree digest."""
+    node = tmp_path / "node"
+    shutil.copytree(FIXTURE / "node", node)
+    for path in [node, *node.rglob("*")]:
+        if path.is_symlink():
+            continue
+        path.chmod(0o755 if path.is_dir() else source_file_mode)
+    pin_fixture_modes(node)
+    assert d3c.pin_tree(node).sha256 == EXPECTED["states"]["start"]["tree_sha256"]
 
 
 def test_a0_executes_applicable_duplicate_and_accounts_noop(tmp_path):
