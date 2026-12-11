@@ -1,0 +1,16 @@
+review_record: docs/r1/reviews/D3C_C5_C6_C8_INDEPENDENT_REVIEW_20261211.md
+review_record_sha256: a3d7505c7c49af1a95cff782f2b360522d179e70b49d13ba1d50af4810c16cdd
+review_branch: review-20261211-d3c-c5-c6-c8
+review_tip: a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc
+reviewed_tip: 717f54500c4a30dc8d184e4d3de195fef35406fa
+
+===== verdict lines =====
+366:## FINAL VERDICT
+367-
+368-- **C5: ACCEPTED WITH MINORS** — C5-F1b and C5-F5b are closed with negative tests; C5-F10/
+369-  F11/F12 and C5-N1 are non-blocking minors.
+370-- **C6: ACCEPTED WITH MINORS** — C6-F1b is closed (two-arm `audit_all`, default cache=None,
+371-  40 unique run ids); C6-F5/F6/F7/F8 residuals are non-blocking minors.
+372-- **C8: ACCEPTED** — file and tests unchanged from the round-2 accepted state; one accepted
+373-  minor (`lease_path`) remains.
+374-- **OVERALL: ACCEPTED WITH MINORS.**

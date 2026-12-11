@@ -1,0 +1,10 @@
+origin/main: dfe9668299392abab03a6e05b081f450bf3e6dce
+origin/coord/coordinator: 8219be6315d94836743114d79b28f65cdf344ad2
+origin/coord/compute: e0595ddda583e924ac203ae53390d6f250143d5f
+origin/compute-20261211-d3c-c5-c6-c8: 717f54500c4a30dc8d184e4d3de195fef35406fa
+origin/review-20261211-d3c-c5-c6-c8: a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc
+-- A4 signed note path on main --
+docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md
+docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md
+-- R1-A4-PREDICT-ONLY rows in main PLAN --
+NONE

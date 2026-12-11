@@ -1,0 +1,26 @@
+802dbc834 Merge remote-tracking branch 'origin/main' into compute-20261211-d3c-c5-c6-c8
+21405d939 fix(r1): bind D3c outcomes to executed run records
+d68f36195 docs(r1): state D3c policy launch conditions
+154494071 fix(r1): bind D3c fixed verify pairs and exempt A0
+e1637d794 fix(r1): make D3c verify seed policy explicit
+8186fe536 fix(r1): accept executed D3c terminal decisions
+adc4d83d3 fix(r1): harden D3c outcome contracts
+8f49d7eb6 fix(r1): bind D3c baselines verify and provenance
+d089394c5 fix(r1): tighten D3c outcome invariants
+40925b5a8 feat(r1): add D3c outcome accounting and analysis
+7cfb99b4c fix(r1): validate full D3c seed registry structure
+546ae9bf6 feat(r1): check D3c seed namespaces against full registries
+831672570 Merge remote-tracking branch 'origin/main' into local-20261211-d3c-seed-namespaces
+d514a6259 fix(r1): guard D3c manifest paths and strengthen binding tests
+d50c94cd5 fix(r1): require A5 identity in D3c forecasts
+c98e91867 fix(r1): harden D3c sidecar pin and input bindings
+fc57b8e0c feat(r1): bind D3c A5 sidecar deployment and C4 bytes
+9f7732dcb Merge remote-tracking branch 'origin/main' into local-20261211-d3c-sidecar-digests
+b8081b6a4 test(r1): add fixed D.3c code-diff smoke fixture
+6210b29a2 fix(r1): align D.3c duplicate and application schema checks
+13daca97c fix(r1): validate every prior D.3c candidate row
+484328b0c fix(r1): close D.3c C4 fail-closed review findings
+e12684703 fix(r1): preserve frozen sidecar bytes in D.3c C4
+2962fa063 test(r1): correct D.3c C4 fixtures and document E1 provenance
+36fed00ac Merge current main into D.3c C4 branch
+f326405dd feat(r1): add D.3c online T1 feature and prompt identity

@@ -1,0 +1,47 @@
+origin/coord/coordinator: 8219be6315d94836743114d79b28f65cdf344ad2
+subject: coord: D.3c C5/C6/C8 carded; two policy choices to the author
+author_date: 2026-12-11 18:25:23 +0100
+
+===== STATE.md tail =====
+
+**17:00:** A4 review binding (e5d17740, coordinator reviewer; docs-only) MERGED to main (D8 OK). Compute cleared: rebuild inputs at faaf7cc4 with the review commit → dry-run.
+
+**17:30:** A4 build-inputs PASS at the published pair (compute 219; manifest aad9bb17; 6,658 = roster; dropped fields exact). Dry-run needs the signed run note. Carded writer/20261211-02 to assemble the final A4 run authorization (code faaf7cc4, review e5d17740, manifest aad9bb17, measurement 99afd702, floor 34,816 MiB, max_tokens 256 explicit since preflight does not derive it). step-5 497.55 CNY.
+
+**18:00:** A4 run authorization assembled (writer 60a52a35; draft cdc99d43; Compute 220 pre-signature check PASS) → coordinator review routed (signature line for the author to follow). D.3c: seed-namespace unit — worker review requested changes, Local fixing (7cfb99b4). step-5 511.37 CNY.
+
+**18:30:** A4 run authorization review NOT ACCEPTED (4f295e71): fields all correct, but the runner can't consume any published note (one repo-root for note-at-HEAD and HEAD==code_commit) → P0 runner fix carded to Local; then new review binding + values-free rebuild + note refresh → signature.
+
+**18:45:** Compute 221 reproduced the A4 one-root blocker and noted the fix must keep build-inputs' head check and use the authority root for the record. Local idle → restarted onto the P0 runner fix.
+
+**19:15:** A4 authority/execution-root fix delivered (265d1616; checkpoint) → coordinator review routed. step-5 532.47 CNY.
+
+**20:15:** A4 root fix (265d1616) + review binding (0ea2bc48) MERGED to main (suite 0 new; D8 OK). Compute: values-free build-inputs at 265d1616 → new manifest; Writer: update 3 fields + two operator minors; then recheck → author signature.
+
+**20:45:** A4 inputs rebuilt at 265d1616/0ea2bc48 (compute 223; manifest 5977d2ce; 6,658; dropped fields exact). Writer refreshed the run authorization (be937a72; draft c8e65edc; 3 fields) → final coordinator recheck (with publication simulation) routed; then the author's signature. step-5 585.60 CNY.
+
+**21:00:** A4 run authorization final recheck ACCEPTED (939b2f80 @ be937a72; draft c8e65edc re-hashed; publication simulation PASS up to host-only files). Signature item → AUTHOR.md.
+
+**21:45:** Local has no runnable card (D.3c C7 accepted; pre-declaration waits on C5/C6/C8 + two policies). Carded Compute C5/C6/C8 (engineering only). Two D.3c policy choices (baseline counted_in_w vs separate; verify per_call vs fixed_pair) → AUTHOR.md with recommendations. A4 still awaits the author's signature.
+
+===== task card compute/20261210-02 (C5/C6/C8 paragraph) =====
+## (11 Dec 18:45) Interfaces now exist — start the Compute units C5 / C6 / C8
+Accepted by worker tier-E reviews: C1 controller hook (harness local-20261211-d3c-c1 @ c9d26a8d), C4 featurizer, fixed fixture, A5 sidecar
+digests, seed-namespace check, C7 outcome/analysis (local-20261211-d3c-c7-outcome @ 21405d93). Per the scoping memo §2 and
+R1-D3C-SCOPE-Q1-Q8: implement C5 (D.3c runner on the Q1(a) engine hook, W = 20 + 80-call cap, 12 instances/node, history memory),
+C6 (Y audit adapter, same method as D.3 Y), C8 (A5 sidecar placement per Q6(a)/(d), free-memory check per R1-CARD-SHARE). Each with tests and
+its own tier-E review; engineering only — no smoke or production run until the engineering-scope authorization is signed. The two
+policy choices (baseline_policy, verify-seed policy) are with the author; write code that supports the recommended defaults first.
+
+===== AUTHOR.md open items (headings, last 12) =====
+## 10 Dec — HPO-REF CPU stage approval (Level 2, author) — CLOSED: approved → R1-HPO-REF-STAGE (f09d73f1)
+## 10 Dec — Local step-5 daily cap reached (author choice) — CLOSED 10 Dec: author removed the cap ("step-5 去除上限，就使吧")
+## 10 Dec — A4 staged-freeze decisions — CLOSED: decided → R1-A4-DECISIONS (f09d73f1); next author item: sign the A4 amendment
+## 10 Dec — Sign the A4 staged-freeze amendment (Level 2, author)
+## 10 Dec — HPO-REF STOP remedy (Level 2, author)
+## 10 Dec — C1 unit 5 CONFIRM row (Level 2, author) — CLOSED: signed → R1-POSTFREEZE-C1-UNIT5-CONFIRM — binds the C1 code before any test release (A§12 item 22)
+## 10 Dec — HPO-REF attempt-2 STOP remedy (Level 2, author) — CLOSED: remedy B → R1-HPO-REF-STAGE-REMEDY-B
+## 10 Dec — D.3c scoping choices Q1–Q8 (Level 2, author) — CLOSED: as recommended → R1-D3C-SCOPE-Q1-Q8 — needed before Local builds the D.3c units (optional for submission)
+## 10 Dec — HPO-REF completion attempt 2 (Level 2, author) — CLOSED: allowed → R1-HPO-REF-STAGE-COMPLETION-RETRY
+## 11 Dec — Sign the A4 predict-only run authorization (Level 2, author)
+## 11 Dec — D.3c: two policy choices for the pre-declaration (Level 2, author; D.3c is optional for submission)

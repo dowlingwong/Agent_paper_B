@@ -1,0 +1,138 @@
+...................F.................................................... [ 67%]
+.........F.........................                                      [100%]
+=================================== FAILURES ===================================
+____ test_controlled_fixture_exercises_e1_skip_verify_e2_and_duplicate_skip ____
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1110/test_controlled_fixture_exerci0')
+
+    def test_controlled_fixture_exercises_e1_skip_verify_e2_and_duplicate_skip(tmp_path):
+        expected = EXPECTED["controlled"]
+        controller = FixtureController()
+        entries, summary = run_fixture(
+            tmp_path, "controlled", controller=controller, keep_rule=FixtureKeepRule())
+    
+        assert [entry["decision"] for entry in entries] == expected["decisions"]
+        assert_baseline(entries[0])
+        steps = entries[1:-1]
+        assert [step["diff_application"]["status"] for step in steps] == expected["diff_statuses"]
+        assert [step["control"]["e1"]["action"] for step in steps] == expected["e1_actions"]
+        assert [step.get("rule_layer", {}).get("action") for step in steps] == expected["rule_actions"]
+>       assert [step["e1_candidate_tree_sha256"] for step in steps] == [
+            EXPECTED["states"]["lr_0_2"]["tree_sha256"],
+            EXPECTED["states"]["lr_0_3"]["tree_sha256"],
+            EXPECTED["states"]["lr_0_3"]["tree_sha256"],
+        ]
+E       AssertionError: assert ['209849c24bc...6f729f67d097'] == ['2a4d32a7def...6d780d9611b4']
+E         
+E         At index 0 diff: '209849c24bc56bb0890cb1eb99e1cdb44a385d86096a7d28af5a06caddfd2941' != '2a4d32a7defe9d32e3df7d4fe623f876a574013e7876c563a3db93d5f5f47fe9'
+E         Use -v to get more diff
+
+r1/tests/test_d3c_fixed_smoke_fixture.py:157: AssertionError
+_____________ test_accepted_harness_fixture_accounting_matches_c7 ______________
+
+tmp_path = PosixPath('/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1110/test_accepted_harness_fixture_0')
+
+    def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
+        fixture = pytest.importorskip("test_d3c_fixed_smoke_fixture")
+        expected = fixture.EXPECTED
+        entries, summary = fixture.run_fixture(tmp_path, "a0", execute_duplicates=True)
+        campaign = {"schema": O.CAMPAIGN_SCHEMA, "arm": "A0", "node": "mlgym_fmnist", "instance_seed": 71013,
+                    "gpu_model": "NVIDIA RTX 4090", "infra_attempts": 1,
+                    "start_config_hash": expected["states"]["start"]["code_state_sha256"],
+                    "final_config_hash": expected["states"]["lr_0_2"]["code_state_sha256"],
+                    "baseline_worker_runs": 1, "compute": _compute("A0"), "summary": summary, "ledger": entries,
+                    "metric_direction": "maximize", "verify_seed_policy": "none", "verify_seeds": None,
+                    "verify_call_index": None}
+>       account = O._account_campaign(campaign, "counted_in_w", production=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3c_outcome.py:590: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+campaign = {'schema': 'r1_d3c_campaign_input/v1', 'arm': 'A0', 'node': 'mlgym_fmnist', 'instance_seed': 71013, ...}
+baseline_policy = 'counted_in_w', production = False
+
+    def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, production: bool = True) -> dict:
+        """Validate one raw harness campaign and derive C7 accounting without deciding termination."""
+        _check_policy(baseline_policy)
+        if not isinstance(campaign, dict) or set(campaign) != CAMPAIGN_KEYS or campaign.get("schema") != CAMPAIGN_SCHEMA:
+            raise D3COutcomeError("D.3c campaign input has the wrong schema or keys")
+        arm, node, seed = campaign["arm"], campaign["node"], campaign["instance_seed"]
+        cid = campaign_id(arm, node, seed)
+        if campaign.get("verify_seed_policy") not in VERIFY_SEED_POLICIES:
+            raise D3COutcomeError(f"{cid}: verify_seed_policy must be none, per_call or fixed_pair")
+        declared_verify_seeds = campaign.get("verify_seeds")
+        verify_call_index = campaign.get("verify_call_index")
+        if arm == "A0":
+            if campaign["verify_seed_policy"] != "none" or declared_verify_seeds is not None or verify_call_index is not None:
+                raise D3COutcomeError(f"{cid}: A0 is verify-less and cannot declare verify seeds")
+        elif campaign["verify_seed_policy"] == "none":
+            raise D3COutcomeError(f"{cid}: controlled arms need per_call or fixed_pair verify seeds")
+        if campaign["verify_seed_policy"] == "fixed_pair":
+            if not isinstance(declared_verify_seeds, list) or len(declared_verify_seeds) != 2 or \
+                    any(type(seed) is not int for seed in declared_verify_seeds) or \
+                    not declared_verify_seeds[0] < declared_verify_seeds[1] or \
+                    not _is_int(verify_call_index) or not 1 <= verify_call_index <= LLM_CALL_CAP:
+                raise D3COutcomeError(f"{cid}: fixed_pair verify seeds/call index are malformed")
+            if declared_verify_seeds != [N.verify_seed(seed, verify_call_index, 0),
+                                         N.verify_seed(seed, verify_call_index, 1)]:
+                raise D3COutcomeError(f"{cid}: fixed_pair verify seeds are outside the authorized instance namespace")
+        elif campaign["verify_seed_policy"] == "per_call" and \
+                (declared_verify_seeds is not None or verify_call_index is not None):
+            raise D3COutcomeError(f"{cid}: per_call verify seeds must be derived, not separately declared")
+        if campaign.get("metric_direction") != NODE_METRIC_DIRECTIONS[node]:
+            raise D3COutcomeError(f"{cid}: metric_direction differs from the pinned node specification")
+        if not isinstance(campaign["gpu_model"], str) or not campaign["gpu_model"].strip() or \
+                len(campaign["gpu_model"]) > 128:
+            raise D3COutcomeError(f"{cid}: gpu_model must be a non-empty short string")
+        if not _is_int(campaign["infra_attempts"]) or campaign["infra_attempts"] < 1 or \
+                not _is_int(campaign["baseline_worker_runs"]) or campaign["baseline_worker_runs"] < 0 or \
+                not _hex64(campaign["start_config_hash"]) or not _hex64(campaign["final_config_hash"]):
+            raise D3COutcomeError(f"{cid}: metadata, baseline charge or config hashes are malformed")
+        compute = _check_compute(campaign["compute"])
+        if baseline_policy == "separate_shared_setup" and (campaign["baseline_worker_runs"] != 0 or
+                float(compute["baseline_worker_seconds"]) != 0):
+            raise D3COutcomeError(f"{cid}: separate_shared_setup campaigns must not carry baseline charges")
+        if arm != "A5" and float(compute["sidecar_gpu_seconds"]) != 0:
+            raise D3COutcomeError(f"{cid}: only A5 may charge sidecar GPU time")
+        if arm == "A0" and float(compute["controller_seconds"]) != 0:
+            raise D3COutcomeError(f"{cid}: A0 has no controller charge")
+        summary = _check_summary(campaign["summary"], production=production)
+        ledger = campaign["ledger"]
+        if not isinstance(ledger, list) or any(not isinstance(entry, dict) for entry in ledger):
+            raise D3COutcomeError(f"{cid}: ledger must be a list of objects")
+        for entry in ledger:
+            if entry.get("schema") != LEDGER_SCHEMA or not _is_int(entry.get("step")) or entry["step"] < 0 or \
+                    not isinstance(entry.get("decision"), str):
+                raise D3COutcomeError(f"{cid}: malformed ledger entry")
+            if entry["decision"].startswith("stop_"):
+                raise D3COutcomeError(f"{cid}: a stopped campaign cannot enter an outcome table")
+            if arm == "A0" and entry.get("verify") is not None:
+                raise D3COutcomeError(f"{cid}: A0 cannot carry a verify block")
+    
+        baseline = [entry for entry in ledger if entry["step"] == 0]
+        summaries = [entry for entry in ledger if entry["decision"] == "campaign_summary"]
+        proposals = [entry for entry in ledger if entry["step"] >= 1 and entry["decision"] != "campaign_summary"]
+        if baseline_policy == "separate_shared_setup" and baseline:
+            raise D3COutcomeError(f"{cid}: separate_shared_setup campaigns must reference the shared receipt, not a baseline ledger entry")
+        if (baseline_policy == "counted_in_w" and len(baseline) != 1) or len(baseline) > 1 or \
+                (baseline and baseline[0]["decision"] != "baseline") or len(summaries) != 1 or \
+                summaries[0]["step"] != summary["proposals"] or summaries[0].get("summary") != summary or \
+                ledger[-1] is not summaries[0] or (baseline and ledger[0] is not baseline[0]):
+            raise D3COutcomeError(f"{cid}: ledger needs one baseline and one exact final summary")
+        if [entry["step"] for entry in proposals] != list(range(1, summary["proposals"] + 1)):
+            raise D3COutcomeError(f"{cid}: proposal ledger steps are not exactly 1..proposals in order")
+        baseline_runs = _executed(_run_records(baseline[0])) if baseline else campaign["baseline_worker_runs"]
+        if baseline_runs != campaign["baseline_worker_runs"]:
+            raise D3COutcomeError(f"{cid}: baseline worker-run charge differs from its ledger entry")
+        if baseline_policy == "counted_in_w" and baseline_runs < 1:
+            raise D3COutcomeError(f"{cid}: counted_in_w requires an executed baseline")
+        if baseline and _entry_config(baseline[0]) != campaign["start_config_hash"]:
+>           raise D3COutcomeError(f"{cid}: start configuration hash differs from the baseline ledger state")
+E           r1.c3.d3c_outcome.D3COutcomeError: d3c:A0:mlgym_fmnist__s71013: start configuration hash differs from the baseline ledger state
+
+r1/c3/d3c_outcome.py:500: D3COutcomeError
+=========================== short test summary info ============================
+FAILED r1/tests/test_d3c_fixed_smoke_fixture.py::test_controlled_fixture_exercises_e1_skip_verify_e2_and_duplicate_skip
+FAILED r1/tests/test_d3c_outcome.py::test_accepted_harness_fixture_accounting_matches_c7
+2 failed, 105 passed in 9.05s

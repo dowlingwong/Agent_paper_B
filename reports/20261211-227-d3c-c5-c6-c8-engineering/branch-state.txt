@@ -1,0 +1,22 @@
+branch: compute-20261211-d3c-c5-c6-c8
+tip: 717f54500c4a30dc8d184e4d3de195fef35406fa
+tip_tree: 276e6d92e833852700bdc4dca0022bc924943e15
+base: 802dbc8340693ee622780bcd8ab68a267646f082
+base_tree: ad2f69b4c520249d3a8e0354a02f39e616b8bb52
+origin_tip: 717f54500c4a30dc8d184e4d3de195fef35406fa
+main_is_ancestor: yes
+behind_main: 0
+status_porcelain_lines: 0
+-- log --
+717f54500 fix(r1): close the re-review fail-opens on D.3c C5/C6
+4dd071365 fix(r1): close tier-E findings on D.3c C5/C6/C8
+7f140aa6f feat(r1): add D.3c C5 runner, C6 Y audit and C8 sidecar placement
+-- files changed vs base --
+A	r1/c3/d3c_audit.py
+A	r1/c3/d3c_placement.py
+A	r1/c3/d3c_runner.py
+A	r1/c3/d3c_tree.py
+A	r1/tests/test_d3c_audit.py
+A	r1/tests/test_d3c_placement.py
+A	r1/tests/test_d3c_runner.py
+A	r1/tests/test_d3c_tree.py

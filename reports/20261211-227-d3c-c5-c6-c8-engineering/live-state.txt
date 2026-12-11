@@ -1,0 +1,85 @@
+captured_utc: 2026-12-11T18:52:38Z
+===== ADA =====
+ucrtasl
+2026-12-11T18:52:56Z
+zli538
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 26167 MiB, 49140 MiB, 100 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 8407 MiB, 49140 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 9026 MiB, 49140 MiB, 100 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 5 MiB, 49140 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 9120 MiB, 49140 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 26624 MiB, 49140 MiB, 77 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 5 MiB, 49140 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+--tmux--
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--procs--
+--locks--
+total 8
+drwx------  2 zli538 zli538 4096 Dec  8 18:30 .
+drwxr-x--- 44 zli538 zli538 4096 Dec 11 10:29 ..
+-rw-------  1 zli538 zli538    0 Dec  8 18:30 gpu0.lock
+===== DEEPTHOUGHT =====
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+2026-12-11T18:52:47Z
+dwong
+ 19:52:47 up 114 days, 13:12,  2 users,  load average: 1.88, 1.55, 1.50
+              total        used        free      shared  buff/cache   available
+Mem:            503          74         298           3         130         421
+--tmux--
+no server running on /tmp/tmux-12100/default
+--procs--
+--condor--
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+--condor-running-any--
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/11/26 19:52:47
+ ID        OWNER            SUBMITTED     RUN_TIME HOST(S)
+760341.0   friemer        12/10 09:47   1+10:03:42 slot1_1@nemo2_gpu-a2bb737863@g4401.nemo.privat
+===== TASL2 =====
+TASL-2
+2026-12-11T18:53:35Z
+dowling
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 353 MiB, 24564 MiB, 0 %
+--tmux--
+no server running on /tmp/tmux-1008/default
+--procs--
+--locks--
+总计 16
+drwxrwxr-x  4 dowling dowling 4096 11月 26 14:53 .
+drwxr-x--- 23 dowling dowling 4096 11月 28 17:52 ..
+drwxrwxr-x  2 dowling dowling 4096 11月 17 15:42 bin
+-rw-rw-r--  1 dowling dowling    0 12月  3 08:30 cpus-0-3.lock
+-rw-------  1 dowling dowling    0 11月 27 18:57 cpus-12-15.lock
+-rw-rw-r--  1 dowling dowling    0 11月 28 15:49 cpus-16-31.lock
+-rw-rw-r--  1 dowling dowling    0 12月  3 08:30 cpus-4-7.lock
+-rw-rw-r--  1 dowling dowling    0 12月  3 08:30 gpu0.lock
+drwx------  2 dowling dowling 4096 11月 16 01:54 _to_delete
+===== TASL7 =====
+TASL-7
+2026-12-11T18:52:52Z
+dowling
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 48 MiB, 24564 MiB, 0 %
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--procs--
+--locks--
+total 20
+drwxrwxr-x  4 dowling dowling 4096 Dec  3 20:12 .
+drwxr-xr-x 21 dowling dowling 4096 Nov 25 22:52 ..
+drwxrwxr-x  2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 08:29 gpu0.lock
+drwx------  2 dowling dowling 4096 Nov 15 13:24 _to_delete
