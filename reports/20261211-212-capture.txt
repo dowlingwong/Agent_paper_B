@@ -1,0 +1,93 @@
+# Compute 20261211-212 capture — round-close reconciliation
+# generated 2026-12-11T08:15:04Z on Wongs-Mac-mini.local
+
+## published refs (origin)
+1aa8a6a7c05096ba8410159537dc5dfc22b84ace
+5f6c8b658e155e603bd1654a7ef9204ad0a3eafe
+910cf2a6b752721b79b4b8c21eaf7708d734fe75
+484328b0ce22a100affd5795831b1675c463898c
+
+## A4 code on main
+r1/c3/a4_run.py sha256: ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe
+1123:        raise ProtocolStop(f"{source}: not a values-free train/dev receipt for the primary split")
+
+## a4_run.py hash across remote a4 refs (distinct)
+009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1 origin/coord-20261210-a4-runner
+009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1 origin/local-20261210-01-a4-runner-final
+009ae26e4d73e93230d7301daf1549a794a9c926a6014d8d4d2363d8e3a37dc1 origin/review-20261210-01-a4-runner-final-n1
+04bfee890e242a1f0ca5a65e2bb94470762e022d4c4f12c6e24b68d6047d38b1 origin/local-20261211-a4-nan-reader
+04bfee890e242a1f0ca5a65e2bb94470762e022d4c4f12c6e24b68d6047d38b1 origin/review-20261211-a4-nan-reader-r2
+4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41 origin/coord-20261211-a4-reader
+4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41 origin/local-20261211-a4-sweep1-reader
+4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41 origin/review-20261211-a4-sweep1-reader
+a862b90d0efbd0d9797b5aa2e316dff13b74ec91c0bcbfd493740c276642c48c origin/local-20261210-01-a4-gate-release-path-v2-r2
+ae742df39d5205863b9950b2492351c1354f846e137dfbaf048a33f3c532ea84 origin/local-20261210-01-a4-gate-release-path-v2
+ae742df39d5205863b9950b2492351c1354f846e137dfbaf048a33f3c532ea84 origin/review-20261210-01-a4-gate-release-path-r3
+ae742df39d5205863b9950b2492351c1354f846e137dfbaf048a33f3c532ea84 origin/review-20261210-a4-code-claude
+c5db4b1f922590a4734c17af39f968591ff5979fa675175537ce2ae69e240d27 origin/review-20261210-01-a4-gate-release-path-r2
+cd8abcec0a43f285124eb7d87daac72c43dba64dd1e238aff64d0de9c5643add origin/review-20261211-a4-nan-reader
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/compute-20261210-a4-host-check
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/coord-20261210-hpo-b-a4-sign
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/coord-20261210-hpo-sign-a4-decisions
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/local-20261208-03-a4-staged-drafts
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/local-20261211-a4-metric-report
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/local-report-20261211-a4-nan-reader
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/local-report-20261211-a4-sweep1-reader
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/review-20261208-a4-freeze-blocker
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/review-20261210-a4-drafts-claude
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/review-20261210-a4-host-check-final
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-20261210-04-a4-author-decisions
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-20261210-04-a4-draft-recheck
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-20261210-04-a4-draft-text-fixes
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-report-20261203-compute-27-232b2a44
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-report-20261209-40a427e9
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-report-20261210-04-a4-author-decisions
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-report-20261210-04-a4-draft-recheck
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-report-20261210-04-a4-draft-text-fixes
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-report-20261210-a4-n1-hpo-review
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-report-20261210-round-3fb4a43f
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-round-20261201-compute-56a4b1a8
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 origin/writer-round-20261203-coordinator-48440a45-compute-af747c46
+ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe origin/coord-20261211-a4-projection
+ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe origin/local-20261211-a4-forbidden-field-projection
+ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe origin/review-20261211-a4-forbidden-field-projection
+f543e8af8d143c3c11f77fc85e5cb0da1b2ac1d6dbf5ecd12a789e29d3ddd74f origin/local-20261210-01-a4-release-on-runner
+f543e8af8d143c3c11f77fc85e5cb0da1b2ac1d6dbf5ecd12a789e29d3ddd74f origin/review-20261210-01-a4-release-final
+f543e8af8d143c3c11f77fc85e5cb0da1b2ac1d6dbf5ecd12a789e29d3ddd74f origin/review-20261210-01-a4-runner-final
+
+## D3c refs
+origin/compute-20261210-02-d3c-prereq
+origin/coord-20261211-d3c-scope
+origin/local-20261130-04-d3c-predeclaration
+origin/local-20261211-d3c-c4-featurizer
+origin/local-report-20261211-d3c-c1-c3
+origin/mac-d3c-memo-20261127
+
+## Local priority file head
+# Local priority (coordinator, 11 Dec 09:00) — read before choosing a card
+
+1. **P0 A4 split-admissibility fix** (card 20261210-01, sections "Next A4 blocker (compute 210)" + Compute 211's audit of the two blocking
+   equality sites) — do this FIRST in every round until it is merged; it blocks the A4 Ada preflight and the run authorization.
+2. Then D.3c units (card 20261210-05).
+Twice now a round went to D.3c while the P0 A4 fix was open. If the A4 fix is truly blocked, say why in the report before starting D.3c.
+
+## live host check (read-only, 2026-12-11T08:15:09Z)
+### deepthought
+host=deepthought user=dwong
+tmux:
+matching-procs:
+### ada_server
+host=ucrtasl user=zli538
+tmux: hfup: 1 windows (created Thu Dec 10 21:16:32 2026);perm: 1 windows (created Mon Dec  7 14:43:10 2026);perm2: 1 windows (created Tue Dec  8 11:53:05 2026);
+matching-procs:
+### tasl2
+host=TASL-2 user=dowling
+tmux:
+matching-procs:
+### tasl7
+host=TASL-7 user=dowling
+tmux:
+matching-procs:
+### HTCondor (from deepthought)
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
