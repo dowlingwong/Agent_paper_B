@@ -118,3 +118,12 @@ allowed fields before the forbidden-field check** — drop `metric` (and any oth
 dropped and their counts in the inputs manifest, and assert by test that no dropped field can reach the features, prompt, PRE-SELECT or
 calibration; the table hash stays checked on the raw bytes. Confirm the G.5 string "-Infinity" in `delta_hat` is handled exactly as A3/A5
 handle it (or that delta_hat is not an A4 input). Push, tests, matched full suite; coordinator recheck of just this delta.
+
+## Next A4 blocker (compute 210) — split v1/v2 equality is stricter than the signed contract
+build-inputs (fresh full checkout of 0a050c22 on Ada) STOPped in `_validate_receipt` before any label read: the signed sweep-2 train/dev
+receipt de95b218… records split_sha256 b5967dd7… (P3 split v1) while the confirmed primary record pins split_file 4dd46796… (v2); a4_run
+requires exact equality. `r1/c3/p3_split.py` states both split files stay admissible wherever a split file is pinned ("v1 is v2 restricted to
+the v1 nodes … keeps its meaning"). Fix: accept the receipt's split if it is one of the admissible P3 split files (v1 or v2) exactly as
+A3/A5 (`arms_freeze`) do, and check the T0 assignments are identical; also carry n4 (pass the record's split digest for Sweep 2/Sweep 1).
+Tests incl. a v1-receipt fixture; matched full suite; coordinator recheck of just this delta. Before finishing, grep a4_run/a4_freeze for any
+other exact-equality check against the primary record that A3/A5 treat as an admissible set, and report them together.
