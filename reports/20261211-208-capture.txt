@@ -1,0 +1,55 @@
+# Compute round 208 capture (read-only reconciliation)
+# generated 2026-12-11T05:38:24Z
+
+## Git refs at cutoff
+main e2fceb08d605fb26fbab086b166c4923242f11d3 2026-12-11 05:54:25 +0100 Merge the reviewed A4 reader fixes (33861bf9; release.py unchanged)
+coord/coordinator f75fbaa1e2a41cb487c3d68ca0dcf00049893a4d 2026-12-11 06:25:56 +0100 coord: relay upstream-name anomaly; Local restarted
+coord/compute d5f1145ec86192a42609becc0f8a24f506120ac6 2026-12-11 06:04:02 +0100 compute 207: round close; A4 metric block, D3c prerequisites, no job
+
+## A4 blocker at main
+r1/c3/a4_run.py sha256: 4aaa48798198fa57299e3b889ba4242b8cc0d06c35362afe6b21f94e070a5a41
+136:FORBIDDEN_TABLE_FIELDS = {
+137-    "delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation",
+138-    "soft", "y_eval", "y_train", "label_kind", "evaluation", "metric", "value",
+139-}
+1067:        if FORBIDDEN_TABLE_FIELDS & set(row):
+
+## Local A4 projection branch
+local ref: e2fceb08d605fb26fbab086b166c4923242f11d3
+origin ref: 0 match(es)
+
+## D3c harness remote branches
+c9d26a8decd7c7f7e1dfc5502fe20bac338ee48e	local-20261211-d3c-c1
+6228840445490527768513207b5a4af0ddd88866	local-20261211-d3c-c2
+3e25782732103c85ebf5114ec830732582b56a7f	local-20261211-d3c-c3
+95581bca6ae526494ebe5e15242645d0e5d921d1	review-20261211-d3c-c1
+7254ba578a8a76cdc372c89bfb437bbac20fad86	review-20261211-d3c-c1-r2
+e2aeee78b0e6c484a420477a55ff9857e66ef15b	review-20261211-d3c-c1-r3
+b3eba6d873e3158f593a4cfe8ceab0c54f4755be	review-20261211-d3c-c1-r4
+821000c27493f1b96cd3305a9e6e386eb8ad40e1	review-20261211-d3c-c2
+69c90990b2c59b7c25198f3a12bcfd8a248c66d3	review-20261211-d3c-c3
+
+## D3c draft pins
+21:arms_frozen_record_sha256: <pending>
+22:g5_completion_and_cross_host_receipts: <pending>
+23:paper_and_harness_pins: <pending: reviewed code-diff controller, runner and smoke>
+24:analysis_sha256: <pending>
+26:smoke_receipt_sha256: <pending>
+27:signed_by: <pending: author>
+66:A pre-execution skip can spend a call without spending a run. Under
+predeclaration sha256: 588c7d6e19e2fd0e2e1e659a9d41851c1c4858b9a83751a8bd57cd8993d22b4a
+smoke spec sha256: 7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9
+
+## Journal
+round 88fb2e6954be43d2a4b364b2bffeef05 phase work time 2026-12-11T05:34:27+00:00 intents 356
+compute/20261211-01 deepthought tmux theory-diagnostics-20261211b submitted 2026-12-11T03:07:12+00:00
+compute/20261210-01 ada_server tmux a4-valuesfree-20261211a submitted 2026-12-11T04:23:55+00:00
+compute/20261210-01 ada_server tmux a4-valuesfree-20261211b submitted 2026-12-11T04:25:26+00:00
+
+## Hosts at 2026-12-11T05:36Z (read-only)
+deepthought: reachable; no tmux; no Paper B process; load average 1.23/1.34/1.27
+deepthought2: reachable; only old mem_sample_G1_jobA/jobB shells; no Paper B process; load 6.59/6.26/6.50
+Ada ucrtasl: reachable; tmux hfup/perm/perm2 (old shells); no A4/HPO/D3/theory process; 8 RTX 6000 Ada, all with foreign memory use (used MiB 26406,9376,31759,26919,32055,28084,31542,9213)
+TASL-2: reachable; no tmux; no Paper B process; GPU used 353 MiB, 0% util
+TASL-7: reachable; no tmux; no Paper B process; GPU used 48 MiB, 0% util
+HTCondor from deepthought: condor_q -submitter dwong -> 0 jobs
