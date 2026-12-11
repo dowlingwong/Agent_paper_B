@@ -1108,3 +1108,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **06:00:** Diagnostics record addendum ACCEPTED (af46ec21) and Writer appendix ACCEPTED (manuscript 729bcc7f; both builds) — review c9e5d69a. Diagnostics record (code theory_diagnostics.py + run outputs + addendum + reviews + inventory) integration branch built; coordinator suite running before main.
 
 **06:15:** A4 Sweep 1 reader recheck NOT ACCEPTED (8ba9f547): Local implemented my skip rule correctly, but the rule was wrong — the signed 6,658 population includes openml_wdbc (ARMS-WDBC A; t0_nodes is the evaluation set only). Corrected rule carded (8 T0 nodes for population/repeat keys/PRE-SELECT, as A3/A5); Compute values-free node + NaN/Infinity token counts carded.
+
+**06:45:** Theory diagnostics record MERGED to main (suite SAME-FAILURE-IDS; D8 OK): theory_diagnostics.py + run outputs (round204) + addendum (af46ec21) + inventory + reviews. Manuscript appendix on writer-20261211-01 (729bcc7f), accepted.
