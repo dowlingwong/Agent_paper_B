@@ -123,8 +123,9 @@ Still **BLOCKED**; no job, no lease:
   `approved: false`, `frozen: false`, with `arms_frozen_record_sha256`,
   `analysis_sha256`, `smoke_receipt_sha256` and `signed_by` pending.
 - No reviewed D.3c engineering-scope authorization file exists on `main`.
-- The Compute-owned C5/C6/C8 interfaces therefore still do not exist; TASL-2 /
-  TASL-7 capacity is observed idle but not reserved.
+- The Compute-owned C5/C6/C8 interfaces therefore still do not exist; no
+  Paper B process or lease was observed on TASL-2/TASL-7, and GPU memory was
+  not re-measured or reserved this round.
 
 ### Host state (read-only, 14:52Z)
 
