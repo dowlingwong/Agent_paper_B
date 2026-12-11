@@ -459,3 +459,73 @@ Two values-free checks are still recommended:
   admits only `NaN`, in the declared nullable fields.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ 33861bf905f93c1ef0375faf8a2797a91c2cc74f
+
+---
+
+# Addendum: forbidden-field projection, @ `0a050c22a8a84b2f5babab483354a71f6e0a4bee`
+
+## Scope
+
+**Target.** One commit on main `e2fceb08`, which already carries the eight-node fix. It changes `a4_run.py`
+(+58/−?), `a4_freeze.py` (+16/−?), two test files and the draft paragraph.
+
+**Trigger.** Compute report 206: `metric` appears in every Sweep 1 and Sweep 2 row, and G.5 has 61 **string**
+`"-Infinity"` values in `delta_hat`.
+
+## Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main `e2fceb08`.
+- The branch merges cleanly.
+
+## Projection, as decided: pass
+
+- `_project_table_rows` removes every top-level field in `FORBIDDEN_TABLE_FIELDS` from the in-memory rows of all
+  three tables. It runs after the strict reader and the raw-byte SHA-256 check, and before row validation, in three
+  places:
+  - `build_inputs`;
+  - `load_signed_manifest`;
+  - the checker's `_check_sources`, for the source tables and for Sweep 1.
+- The raw bytes are stored unchanged and still pinned. The test asserts byte equality and the source digests.
+- Per-source drop counts are bound in the manifest as `dropped_forbidden_fields`, with exactly the keys `sweep1`,
+  `sweep2` and `g5`, field names restricted to the forbidden set, and positive integer counts. The manifest load and
+  the checker re-derive the counts and STOP on a mismatch.
+- The strict reader still runs first over the whole row, so a non-finite number in a dropped field would still
+  STOP.
+- The forbidden-field checks after projection remain as backstops.
+
+**Nothing dropped reaches A4.** A4 consumes only:
+
+- `proposal_id`, `node`, `incumbent_hash`, `candidate_hash` and the `noop` flag;
+- `features` restricted to `FEATURES` (`prior_model.ManagerQuestionPrior.prompt`);
+- `edit`;
+- the receipted train/dev labels, through `AF.training_rows`.
+
+The new test asserts that no forbidden field remains in any loaded row, and that the calibration contract,
+`primary_dev` and `inert_ids` are identical to a baseline without `metric`.
+
+## G.5 `delta_hat` `"-Infinity"` strings: not an A4 input
+
+- `delta_hat` is not read by any A4 feature, prompt, PRE-SELECT or calibration path (`git grep`: no use in
+  `a4_run.py`).
+- It is a string, so the NaN reader leaves it alone, and it stays in the row as provenance. The test asserts it
+  survives unchanged.
+- The A3/A5 handling is untouched.
+
+## Tests and full suite
+
+- **My run at `0a050c22`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **111 passed, 7 skipped**.
+- **Local's report** (`local-20261211-a4-metric-report` @ `7b5d96bb`). The matched full suite has 257 FAILED/ERROR
+  IDs on both base `e2fceb08` and tip, **0 new and 0 missing**. The two extra passes are the new projection tests.
+
+## Minor and Compute check
+
+- The projection drops **any** forbidden field, which is the decided rule. The forbidden set includes label-like
+  names (`delta_true`, `soft`, `evaluation`, …), and in a signed table their presence would be a provenance
+  anomaly worth seeing. When Compute runs `build-inputs`, it should confirm that `dropped_forbidden_fields` is
+  exactly `{"sweep1": {"metric": 4999}, "sweep2": {"metric": 5012}, "g5": {}}`, as Local predicts. Any other field
+  name should be a STOP for coordinator review before the run authorization.
+- Run the Compute handoff from a fresh full checkout after both `0a050c22` and the review-only commit are on main,
+  as Local's report states.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ 0a050c22a8a84b2f5babab483354a71f6e0a4bee
