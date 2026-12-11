@@ -1,0 +1,160 @@
+# Compute 20261211-210 capture — A4 build-inputs STOP at the receipt/split check
+# UTC: 2026-12-11T07:02:12Z
+
+## Git refs
+
+$ git rev-parse origin/main origin/coord/coordinator origin/coord/compute
+1aa8a6a7c05096ba8410159537dc5dfc22b84ace
+9d24bc9c057097da9002f7f19ec3896e5ba215e9
+910cf2a6b752721b79b4b8c21eaf7708d734fe75
+
+$ git log -1 --format="%h %ci %s" origin/main
+1aa8a6a7c 2026-12-11 07:54:06 +0100 Merge the reviewed A4 forbidden-field projection (0a050c22 + review-only 883ae23c; release.py unchanged)
+
+$ git merge-base --is-ancestor 0a050c22 origin/main
+YES
+$ git merge-base --is-ancestor 883ae23c0 origin/main
+YES
+
+## A4 code and review
+
+0a050c22a8a84b2f5babab483354a71f6e0a4bee 2026-12-11 06:51:21 +0100 fix(r1): project forbidden A4 table fields at load
+883ae23c015d8125e8cfdbb475a139a06bcb0ba2 2026-12-11 07:11:16 +0100 docs(r1): record independent A4 projection review
+
+$ git show origin/main:r1/c3/a4_run.py | sha256sum
+ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe  -
+$ git show origin/main:r1/c3/a4_freeze.py | sha256sum
+c1056a486aa31f6ec13ab84489392ef3891066bd5039078f02be505b53082c36  -
+$ git show origin/main:docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md | sha256sum
+4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178  -
+
+## Primary record split
+
+2316: "split_file": {
+2317-  "path": "r1/c3/splits/c3_p3_split_v2.json",
+2318-  "sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"
+2319- },
+2320- "static_artefacts": {
+
+## Sweep2 receipt (on Ada)
+
+de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/RECEIPT.json
+schema = "r1_c3_release_receipt/v2"
+source = "sweep2"
+stage = "traindev"
+tier = "T0"
+split_sha256 = "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569"
+decision_sha256 = "860a50e2bf076b6b86b72956d9251bf3430c76a80a74e860523db3ae30ef7fde"
+counts = {"evaluation_rows": 0, "label_kinds": {"dev": {"audit": 422}, "test": {"audit": 1228}, "train": {"audit": 850}}, "label_rows": {"dev": 422, "test": 1228, "train": 850}, "released_label_rows": 1272}
+outputs = {"label_block.traindev.jsonl": "7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82"}
+7487b627e40edae37022f4467a60867b09bdbd395e61caa20302c090d8e5fe82  /data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/label_block.traindev.jsonl
+
+## p3_split semantics (main)
+
+40:Both files stay admissible wherever a split file is pinned (``SPLIT_FILES``): v1 is v2 restricted to the v1 nodes, so a
+97:P3_SPLIT_SHA256 = "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569"   # v1, the committed file; test_p3_split checks it
+98:P3_SPLIT_V2_SHA256 = "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"   # v2 (R1-G5-S9 (1)), the committed file; test_p3_split checks it
+
+## A4 runner check (main 1aa8a6a7c)
+
+def _validate_receipt(receipt: Mapping[str, Any], source: str, primary: Mapping[str, Any]) -> None:
+    if not isinstance(receipt, Mapping) or receipt.get("source") != source or receipt.get("stage") != "traindev" or \
+            receipt.get("tier") != ("T0" if source == "sweep2" else "T1") or \
+            not isinstance(receipt.get("counts"), Mapping) or receipt.get("counts", {}).get("evaluation_rows") != 0 or \
+            receipt.get("split_sha256") != primary["split_file"]["sha256"]:
+        raise ProtocolStop(f"{source}: not a values-free train/dev receipt for the primary split")
+    forbidden = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
+
+## Attempt d (operator failure, no artifact)
+
+DONE: DONE rc=4
+code_commit=0a050c22a8a84b2f5babab483354a71f6e0a4bee
+review_commit=883ae23c015d8125e8cfdbb475a139a06bcb0ba2
+wait_start=2026-12-11T06:51:56Z
+waiting main=e2fceb08d605fb26fbab086b166c4923242f11d3 at 2026-12-11T06:51:57Z
+waiting main=e2fceb08d605fb26fbab086b166c4923242f11d3 at 2026-12-11T06:52:57Z
+waiting main=e2fceb08d605fb26fbab086b166c4923242f11d3 at 2026-12-11T06:53:58Z
+publication_ok main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T06:54:59Z
+CLONE_FAILED
+ls: cannot access '/data1/zli538/a4_preflight_20261211d/inputs-20261211d': No such file or directory
+
+## Attempt e (protocol STOP, no artifact)
+
+DONE: DONE rc=2
+utc_start=2026-12-11T06:58:20Z
+host=ucrtasl
+user=zli538
+runtime=a3cba915dfdce818937ef36a91dcbae7b10dd87e04fc4ded12d8b127dd6c5a99  /data1/zli538/a4_preflight_20261211e/runtime.json
+code_commit=0a050c22a8a84b2f5babab483354a71f6e0a4bee
+review_commit=883ae23c015d8125e8cfdbb475a139a06bcb0ba2
+clone_rc=0
+HEAD is now at 0a050c22 fix(r1): project forbidden A4 table fields at load
+code_head=0a050c22a8a84b2f5babab483354a71f6e0a4bee
+main_head=1aa8a6a7c05096ba8410159537dc5dfc22b84ace
+code_status_after=0
+review_descendant_ok 883ae23c01
+amendment=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9  docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md
+a4_run=ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe  r1/c3/a4_run.py
+a4_freeze=c1056a486aa31f6ec13ab84489392ef3891066bd5039078f02be505b53082c36  r1/c3/a4_freeze.py
+rc=2
+utc_end=2026-12-11T06:58:27Z
+--- stderr ---
+{"kind": "protocol", "pass": false, "reason": "sweep2: not a values-free train/dev receipt for the primary split", "schema": "r1_c3_a4_stop/v1"}
+DONE rc=2
+--- stderr ---
+{"kind": "protocol", "pass": false, "reason": "sweep2: not a values-free train/dev receipt for the primary split", "schema": "r1_c3_a4_stop/v1"}
+--- artifact ---
+ls: cannot access '/data1/zli538/a4_preflight_20261211e/inputs-20261211e': No such file or directory
+
+## Journal records
+
+round c3794f1b7ca94147a2c163b097abe2fd phase work time 2026-12-11T06:47:43+00:00
+{"host": "ada_server", "key": "a4-build-inputs-20261211c", "kind": "tmux", "remote_id": "tmux:a4-build-inputs-20261211c pane_pid 2471911; script /data1/zli538/a4_preflight_20261211c/run_build_inputs_20261211c.sh; code 0a050c22a; log /data1/zli538/a4_preflight_20261211c/build-inputs-20261211c.log; out /data1/zli538/a4_preflight_20261211c/inputs-20261211c", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-11T06:15:46+00:00"}
+{"host": "ada_server", "key": "a4-build-inputs-20261211d", "kind": "tmux", "remote_id": "tmux:a4-build-inputs-20261211d pane_pid 2714912; script /data1/zli538/a4_preflight_20261211d/run_build_inputs_20261211d.sh; log /data1/zli538/a4_preflight_20261211d/build-inputs-20261211d.log; artifact /data1/zli538/a4_preflight_20261211d/inputs-20261211d; code 0a050c22a; review 883ae23c0; guarded wait for both to be ancestors of origin/main", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-11T06:51:48+00:00"}
+{"host": "ada_server", "key": "a4-build-inputs-20261211e", "kind": "tmux", "remote_id": "tmux:a4-build-inputs-20261211e pane_pid 2757523; script /data1/zli538/a4_preflight_20261211e/run_build_inputs_20261211e.sh; log /data1/zli538/a4_preflight_20261211e/build-inputs-20261211e.log; artifact /data1/zli538/a4_preflight_20261211e/inputs-20261211e; code 0a050c22a; review 883ae23c0; main 1aa8a6a7c; retry after d rc4 (no artifact)", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-11T06:58:12+00:00"}
+
+## D3c harness branches
+
+local-20261211-d3c-c1
+local-20261211-d3c-c2
+local-20261211-d3c-c3
+local-20261211-d3c-c4-ledger-prefix
+review-20261211-d3c-c1
+review-20261211-d3c-c1-r2
+review-20261211-d3c-c1-r3
+review-20261211-d3c-c1-r4
+review-20261211-d3c-c2
+review-20261211-d3c-c3
+
+## Hosts (read-only)
+
+ucrtasl
+zli538
+Fri Dec 11 07:02:42 AM UTC 2026
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+0, 25296 MiB, 81 %
+1, 9145 MiB, 100 %
+2, 31759 MiB, 61 %
+3, 26919 MiB, 81 %
+4, 32055 MiB, 81 %
+5, 26624 MiB, 63 %
+6, 31542 MiB, 82 %
+7, 9214 MiB, 0 %
+
+deepthought
+dwong
+Fri Dec 11 07:02:32 UTC 2026
+ 08:02:32 up 114 days,  1:21,  1 user,  load average: 1.12, 1.02, 1.02
+no server running on /tmp/tmux-12100/default
+
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/11/26 08:02:32
+
+deepthought2
+dwong
+Fri Dec 11 07:02:35 AM UTC 2026
+ 08:02:35 up 70 days, 15:06, 11 users,  load average: 22.94, 16.52, 13.04
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
