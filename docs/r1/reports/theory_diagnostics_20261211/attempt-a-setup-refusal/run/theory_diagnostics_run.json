@@ -1,0 +1,132 @@
+{
+ "authority": {
+  "firewall": "Diagnostic outputs do not inform A4 arm design or selection before the A4 freeze or signed omission is recorded.",
+  "labels": "R1-S2-LABELS-TRAINDEV-RELEASE",
+  "resampling_unit": "P3 instance <node>__s<seed>, both memory modes together",
+  "sweep1": "R1-SWEEP1-RELEASE-COMPAT; R1-SWEEP1-CLASSIFY",
+  "sweep2": "R1-SWEEP2-LABELS-FREEZE"
+ },
+ "code": {
+  "dirty": false,
+  "path": "r1/c3/theory_diagnostics.py",
+  "revision": "e35fbd69b9e88d9c2180c91e603d0c9a39e3e14c",
+  "sha256": "3ca473f3549387abc176520acbda90864febfc679083a7370a0bdccd206cd601"
+ },
+ "environment": {
+  "blas_threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "numpy": "2.4.4",
+  "platform": "Linux-4.18.0-553.156.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.13.15",
+  "scikit_learn": "1.8.0",
+  "scipy": "1.17.1"
+ },
+ "label_reader": "r1.c3.release.traindev_labels with pinned receipt sha256",
+ "methods": {
+  "fallback": {
+   "gap_template": "gap:after_budget=<a>:before_budget=<b>:missing=<n>",
+   "p1": "table order plus explicit budget-gap markers; attempt position remains unknown",
+   "p2": "unavailable; chronology and spells are never invented",
+   "trigger": "complete raw train/dev ledgers unavailable outside sealed paths or raw budget gaps; corrupt duplicate/nonmonotonic/identity ledgers refuse instead"
+  },
+  "limitations": [
+   "Descriptive, unadjusted diagnostics; no combined verdict across sweeps.",
+   "P1 encoding approximates the full NI conditioning history and cannot identify a controller replacement effect.",
+   "P2 associations can reflect reused incumbent scores, reused audit means, selection, or stable task effects.",
+   "Released audit means do not identify the shared audit-mean component or a fresh comparator remeasurement.",
+   "Table-only fallback loses attempt position, unlogged intervening attempts, and all P2 spell information."
+  ],
+  "p1": {
+   "bootstrap": {
+    "generator": "PCG64",
+    "replicates": 10000,
+    "seed": 20261210
+   },
+   "estimand": "equal-node pooled root-balanced squared-error reduction over seven primary nodes, per sweep",
+   "fold_rule": "int(sha256('theory_diagnostics_p1/v1:' + instance_id).hexdigest(), 16) % 3",
+   "fold_rule_version": "theory_diagnostics_p1/v1",
+   "hasher": {
+    "alternate_sign": false,
+    "input_type": "string",
+    "n_features": 16384
+   },
+   "learner": {
+    "alpha": 1.0,
+    "class": "Ridge",
+    "fit_intercept": true,
+    "solver": "lsqr"
+   },
+   "primary": "three-fold instance-grouped OOF over nine train+dev instances per node; both modes together",
+   "reading": "lower 95% percentile bound > 0",
+   "sensitivity": "six train fits -> three dev scores; sparse if fewer than two dev roots",
+   "standardization": "train-only mean/population sd; unavailable earlier results zero-filled after scaling",
+   "standardized_continuous_inputs": [
+    "cur:position",
+    "aug:slot<j>:delta_z"
+   ],
+   "tokens": [
+    "node=<node>",
+    "mode=<memory_mode>",
+    "chronology=raw_ledger",
+    "cur:position_available=1",
+    "cur:position=<p>",
+    "cur:symbol=<symbol>",
+    "cur:value=<canonical-json-literal>",
+    "slot<j>:position=<j>",
+    "slot<j>:present=0|1",
+    "slot<j>:symbol=<symbol>",
+    "slot<j>:value=<canonical-json-literal>",
+    "slot<j>:missing=1",
+    "aug:slot<j>:available=0|1"
+   ]
+  },
+  "p2": {
+   "bootstrap": {
+    "generator": "PCG64",
+    "replicates": 10000,
+    "seed": 20261211
+   },
+   "covariance": "scale-sensitive companion in squared node-noise units",
+   "estimability": "at least two represented roots and nonzero variance at both positions; undefined never zero-filled",
+   "estimand": "within Pearson correlation and within-minus-boundary difference; average both memory modes within node, then average supported primary nodes equally",
+   "primary": "train+dev; adjacent full-ledger proposal ordinals; within-spell and one-keep boundary pairs",
+   "sensitivities": [
+    "distinct active candidates",
+    "openml_wdbc",
+    "first after logged keep"
+   ],
+   "weights": "each root has total weight one within each group via reciprocal root pair count"
+  },
+  "scope": "released P3 train/dev labels and train/dev root ledgers only; no test label or evaluation value. The full mixed proposal-table bytes are read only for the required SHA-256 pin; non-train/dev lines are skipped by proposal id before JSON row parsing and are not retained"
+ },
+ "mode": "run",
+ "outputs": {
+  "json": {
+   "sha256": "self-hash reported by CLI and delivery evidence"
+  },
+  "markdown": {
+   "sha256": "6f560619332f8a877e88e86d74419a9600d12526dc23c862d69ee4d2148d1efb"
+  }
+ },
+ "proposal_table_byte_scope": "released P3 train/dev labels and train/dev root ledgers only; no test label or evaluation value. The full mixed proposal-table bytes are read only for the required SHA-256 pin; non-train/dev lines are skipped by proposal id before JSON row parsing and are not retained",
+ "schema": "r1.c3_theory_diagnostics/v1",
+ "sources": {
+  "sweep1": {
+   "label_reads": 1,
+   "reason": "sweep1 receipted train/dev labels are unavailable",
+   "source": "sweep1",
+   "status": "blocked"
+  },
+  "sweep2": {
+   "label_reads": 1,
+   "reason": "sweep2 receipted train/dev labels are unavailable",
+   "source": "sweep2",
+   "status": "blocked"
+  }
+ },
+ "status": "blocked",
+ "test_label_or_evaluation_value_read": false
+}
