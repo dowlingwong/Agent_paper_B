@@ -291,7 +291,7 @@ table), the attempt-1 receipts are preserved and hash-pinned, the run uses a ful
 the coordinator after independent review (as for remedy B). Alternative: report HPO-REF on six nodes with tabular_mlp disclosed as missing.
 **Proposed reply (NOT yet given by the author):** "HPO-REF 补审计允许第二次尝试：操作失误（稀疏 checkout 缺文件），审过修复后用完整 checkout 补跑 36 个审计，第一次的 STOP 收据保留并绑定；重发 note 经独立审阅后由协调者发布并推 main"
 
-## 11 Dec — Sign the A4 predict-only run authorization (Level 2, author)
+## 11 Dec — Sign the A4 predict-only run authorization (Level 2, author) — CLOSED: signed → R1-A4-PREDICT-ONLY (88821f86)
 Final recheck `review-20261210-a4-code-claude` @ 939b2f80: ACCEPTED @ writer be937a72. Draft sha256
 c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648 (coordinator re-hashed). Execution code 265d1616 (root fix), review-only
 0ea2bc48, inputs manifest 5977d2ce (6,658 = roster; values-free), measurement 99afd702 (peak 21,676 MiB) → admission floor 34,816 MiB,
@@ -301,7 +301,7 @@ Publication: signed copy docs/r1/authorizations/c3_a4_predict_only_20261211.md (
 R1-A4-PREDICT-ONLY in a dated (author) table.
 **Proposed reply (NOT yet given by the author):** "签 A4 运行授权：按审阅包批准草案 c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648（执行 code 265d16162c1e1738d5677dcf0b1894fb7d18cb64、审阅 0ea2bc48317156956ac015093f90efaac908065d、输入清单 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6，准入空闲显存 34816 MiB，max_tokens 256，报告线 8 卡时，最多两次尝试；发布时只改 approved/signed_utc/signed_by）+ 推 main"
 
-## 11 Dec — D.3c: two policy choices for the pre-declaration (Level 2, author; D.3c is optional for submission)
+## 11 Dec — D.3c: two policy choices — CLOSED: as recommended → R1-D3C-POLICIES (88821f86)
 From the accepted C7 outcome unit (review 2caad032): the D.3c pre-declaration must fix
 1. **baseline_policy** — (a) `counted_in_w`: the start configuration's baseline run is one of the W = 20 worker runs (what the accepted C2
    harness already does; no new code) — **recommended**; (b) `separate_shared_setup`: a shared per-instance baseline outside W (needs a

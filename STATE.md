@@ -1170,3 +1170,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **00:00 (12 Dec):** D.3c bundle review ACCEPTED WITH CONDITIONS (529d7ff8): g5_features change provably byte-identical for G.5 (30k-ledger differential fuzz; no pins); D.3c modules isolated; no run authority; policies required launch fields. Two D.3c fixture tests fail on a fresh clone (B2) → must fix before main; B1 guard in featurize_ledger. Carded to Local; bundle merge waits.
 
 **00:30:** D.3c engineering bundle MERGED to main (suite 0 new failures; D8 OK; review 529d7ff8 says conditions don't block merge). B2 (fixture tests fail with the pinned harness) + B1 guard remain pre-smoke conditions for Local.
+
+**22:00 (11 Dec):** AUTHOR signed the A4 run authorization and decided the D.3c policies → signed note c3_a4_predict_only_20261211.md (5f2075b7; only approved/signed_utc/signed_by changed; row cell = a4_freeze.auth_row_text verified) + PLAN §10 11 Dec (d) R1-A4-PREDICT-ONLY and R1-D3C-POLICIES on main 88821f86 (D8 OK). Compute cleared: dry-run → admit → predict → replay → score. Local: D.3c per_call seed unit after B1/B2.
