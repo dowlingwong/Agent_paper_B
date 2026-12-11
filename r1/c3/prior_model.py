@@ -77,18 +77,6 @@ class PriorModel(Protocol):
     def forecast(self, row: Mapping[str, Any]) -> Forecast: ...
 
 
-def sidecar_request_bytes(row: Mapping[str, Any]) -> bytes:
-    """Canonical ``POST /forecast`` body shared by the live and D.3 sidecars.
-
-    Keep the existing ``default=str`` NaN representation: this is the HTTP
-    contract, not the strict ``null`` feature-table representation.
-    """
-    return json.dumps({"row": {"node": row["node"], "features": row["features"],
-                               **({"edit": row["edit"]} if row.get("edit") is not None else {}),
-                               **({"prompt": row["prompt"]} if row.get("prompt") is not None else {})}},
-                      sort_keys=True, default=str).encode()
-
-
 def proposal_row(node: str, features: Mapping[str, Any], edit: Mapping | None = None) -> dict:
     """The row a ``PriorModel`` reads, from the online featurizer's output."""
     row = {"node": node, "features": dict(features)}
@@ -348,7 +336,10 @@ class SidecarPrior:
         self.digest = expected_digest or "unpinned"
 
     def _post(self, row: Mapping[str, Any]) -> dict:
-        body = sidecar_request_bytes(row)
+        body = json.dumps({"row": {"node": row["node"], "features": row["features"],
+                                   **({"edit": row["edit"]} if row.get("edit") is not None else {}),
+                                   **({"prompt": row["prompt"]} if row.get("prompt") is not None else {})}},
+                          sort_keys=True, default=str).encode()
         req = urllib.request.Request(f"{self.url}/forecast", data=body, method="POST",
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:  # noqa: S310 - local sidecar only
@@ -374,5 +365,4 @@ class SidecarPrior:
 
 
 __all__ = ["BIN_NAMES", "Forecast", "PriorModel", "TableArmPrior", "FixedPrior", "ManagerQuestionPrior",
-           "SidecarPrior", "IsotonicMap", "offline_arm", "proposal_row", "sidecar_request_bytes",
-           "typed_to_bins", "parse_typed_answer"]
+           "SidecarPrior", "IsotonicMap", "offline_arm", "proposal_row", "typed_to_bins", "parse_typed_answer"]

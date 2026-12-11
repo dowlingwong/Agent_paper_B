@@ -20,7 +20,6 @@ import re
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
-from r1.c3 import prior_model as PM
 from r1.c3.train import serialize as S
 from r1.c3.train import serialize_t1 as S1
 from r1.c3.train.types import MAX_TOKENS, DecisionPrompt
@@ -79,6 +78,19 @@ def prompt_bytes(prompt: DecisionPrompt) -> bytes:
     """Canonical model-visible prompt content, excluding meta/group/paths."""
     return json.dumps({"state": prompt.state, "proposal": prompt.proposal},
                       sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _sidecar_request_bytes(row: Mapping[str, Any]) -> bytes:
+    """The existing ``POST /forecast`` body, pinned to ``d3_sidecar._body``.
+
+    Keep the HTTP contract's ``default=str`` NaN representation; this is not
+    the strict ``null`` feature-table representation.  The frozen prior and
+    sidecar modules stay byte-unchanged.
+    """
+    return json.dumps({"row": {"node": row["node"], "features": row["features"],
+                               **({"edit": row["edit"]} if row.get("edit") is not None else {}),
+                               **({"prompt": row["prompt"]} if row.get("prompt") is not None else {})}},
+                      sort_keys=True, default=str).encode("utf-8")
 
 
 def t1_cache_key(*, features_bytes: bytes, prompt_bytes_: bytes, diff_sha256: str,
@@ -234,7 +246,7 @@ def build_online_t1(prefix: Sequence[Mapping[str, Any]], *, campaign_id: str, no
         return OnlineT1Proposal(
             row=row, history_rows=history, feature_info=info, prompt=prompt,
             features_bytes=strict_features_bytes(features), prompt_bytes=prompt_bytes(prompt),
-            model_row=model_row, model_input_bytes=PM.sidecar_request_bytes(model_row),
+            model_row=model_row, model_input_bytes=_sidecar_request_bytes(model_row),
             cache_key=t1_cache_key(features_bytes=strict_features_bytes(features),
                                    prompt_bytes_=prompt_bytes(prompt), diff_sha256=diff_sha,
                                    model_digest=model_digest, budget_w=D3C_CALL_CAP))
@@ -275,9 +287,15 @@ def build_online_t1_from_record(record: Mapping[str, Any], *, instance_seed: int
     application = record.get("diff_application")
     if not isinstance(proposal, Mapping) or not isinstance(application, Mapping):
         raise D3CFeatureError("E1 record lacks proposal or diff application state")
+    proposal_diff = proposal.get("diff")
+    if not isinstance(proposal_diff, str):
+        raise D3CFeatureError("E1 proposal diff must be text")
+    diff_status = application.get("status")
+    if diff_status not in {"applied", "inert", "duplicate", "refused"}:
+        raise D3CFeatureError("E1 diff application status is missing or unknown")
     return build_online_t1(
         prefix, campaign_id=f"g5.history:{node}__s{instance_seed}", node=node, spec_suite=spec_suite,
         metric_direction=node_record.get("metric_direction"), sigma_node=sigma_node, step=step,
-        proposal_diff=proposal.get("diff"), provenance=application.get("provenance"),
-        model_digest=model_digest, diff_status=application.get("status"), tokenizers=tokenizers,
+        proposal_diff=proposal_diff, provenance=application.get("provenance"),
+        model_digest=model_digest, diff_status=diff_status, tokenizers=tokenizers,
         max_tokens=max_tokens)

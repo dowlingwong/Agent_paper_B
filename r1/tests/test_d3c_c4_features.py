@@ -10,7 +10,6 @@ import pytest
 
 from r1.c3 import d3c_features as D
 from r1.c3 import d3_sidecar as DS
-from r1.c3 import prior_model as PM
 from r1.c3.features import features_hash
 from r1.c3.train import serialize as S
 from r1.c3.train import serialize_t1 as S1
@@ -138,7 +137,7 @@ def test_online_offline_features_prompt_and_cache_key_are_byte_identical(step):
     assert live.prompt.meta == offline_prompt.meta
     assert live.features_bytes == D.strict_features_bytes(offline_row["features"])
     assert live.prompt_bytes == D.prompt_bytes(offline_prompt)
-    assert live.model_input_bytes == PM.sidecar_request_bytes({
+    assert live.model_input_bytes == D._sidecar_request_bytes({
         "node": NODE, "features": offline_row["features"],
         "prompt": {"state": offline_prompt.state, "proposal": offline_prompt.proposal}})
     assert live.model_input_bytes == DS._body(live.model_row)
@@ -215,11 +214,16 @@ def test_prefix_and_scope_refusals_are_fail_closed():
                           model_digest=MODEL_DIGEST, tokenizers=TOKS)
 
 
-def test_sidecar_request_refactor_preserves_exact_bytes():
+def test_online_sidecar_request_preserves_exact_frozen_bytes():
     row = {"node": NODE, "features": {"x": math.nan}, "prompt": {"state": "s", "proposal": "p"}}
     expected = json.dumps({"row": row}, sort_keys=True, default=str).encode()
-    assert PM.sidecar_request_bytes(row) == expected
+    assert D._sidecar_request_bytes(row) == expected
     assert DS._body(row) == expected
+
+
+def test_tabled_decisions_match_the_offline_assembly():
+    from sweep2.t1_tasl import g5_assemble as GA
+    assert D.TABLED == GA.TABLED
 
 
 def test_record_adapter_binds_node_budget_best_and_original_diff():
@@ -237,14 +241,18 @@ def test_record_adapter_binds_node_budget_best_and_original_diff():
                                          sigma_node=SIGMA, model_digest=MODEL_DIGEST, tokenizers=TOKS)
     assert live.row["proposal_id"] == f"{CAMPAIGN}:t021"
     assert live.row[S1.DIFF_FIELD] == DIFF
-    for mutate in ("budget", "best", "node"):
+    for mutate in ("budget", "best", "node", "diff", "status"):
         bad = copy.deepcopy(record)
         if mutate == "budget":
             bad["budget"]["llm_call_cap"] = 79
         elif mutate == "best":
             bad["best"] += 1.0
-        else:
+        elif mutate == "node":
             bad["node"]["name"] = "mlab_cifar10"
+        elif mutate == "diff":
+            bad["proposal"]["diff"] = None
+        else:
+            bad["diff_application"]["status"] = "unknown"
         with pytest.raises(D.D3CFeatureError):
             D.build_online_t1_from_record(bad, instance_seed=79001, node=NODE, spec_suite=SUITE,
                                           sigma_node=SIGMA, model_digest=MODEL_DIGEST, tokenizers=TOKS)

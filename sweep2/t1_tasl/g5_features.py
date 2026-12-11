@@ -320,5 +320,5 @@ def featurize_next(entries: list[dict], side: dict, *, node: str, spec_suite: st
         raise FeatureError(f"the next step {step} is beyond W = {budget_w}")
     features = hist.features(side, code=code, sign=sign, sigma=float(sigma_node), budget_w=budget_w,
                              memory_on=float(memory_mode != "none"))
-    missing = any(math.isnan(features[key]) for key in RAW_STATE_FIELDS)
+    missing = int(any(math.isnan(features[key]) for key in RAW_STATE_FIELDS))
     return features, {"raw_state_missing": missing}
