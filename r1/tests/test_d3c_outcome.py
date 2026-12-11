@@ -318,6 +318,38 @@ def test_identical_config_rejects_per_seed_cancellation():
         O.build_row(campaign, audit, "counted_in_w")
 
 
+def _make_last_proposal_executed_terminal(campaign, decision):
+    last = campaign["ledger"][-2]
+    last["decision"] = decision
+    last.pop("rule_layer", None)
+    last["runs"] = [{"executed": True}]
+    last["final_outcome"] = {"kind": "ok", "code_state_sha256": _h(f"terminal:{decision}:{last['step']}")}
+    campaign["summary"]["worker_runs"] += 1
+    campaign["summary"]["worker_runs_remaining"] -= 1
+    campaign["summary"]["ended_on"] = decision
+    return campaign
+
+
+def test_executed_terminal_decisions_are_counted_once():
+    campaign = _campaign("A2", "mlab_cifar10", 71001, executes=1, skips=3, verifies=0,
+                         invalid=0, keeps=1, unfundable=True, controller_calls=0)
+    _make_last_proposal_executed_terminal(campaign, "no_fundable_candidate")
+    row = O.build_row(campaign, _audit(campaign), "counted_in_w")
+    assert row["ended_on"] == "no_fundable_candidate" and row["terminal_no_run"] == 0
+    assert row["executes"] == 2 and row["skips"] == 3
+
+    campaign = _campaign("A2", "mlab_cifar10", 71001)
+    _make_last_proposal_executed_terminal(campaign, "llm_call_cap")
+    row = O.build_row(campaign, _audit(campaign), "counted_in_w")
+    assert row["ended_on"] == "llm_call_cap" and row["terminal_no_run"] == 0
+
+    campaign = _campaign("A2", "mlab_cifar10", 71001, executes=18, skips=61, verifies=0,
+                         invalid=0, keeps=3, controller_calls=1)
+    _make_last_proposal_executed_terminal(campaign, "worker_runs")
+    row = O.build_row(campaign, _audit(campaign), "counted_in_w")
+    assert row["ended_on"] == "worker_runs" and row["worker_runs"] == 20 and row["terminal_no_run"] == 0
+
+
 def test_unfundable_verify_is_a_declared_terminal_reason():
     campaign = _campaign("A5", "mlgym_fmnist", 71013, executes=1, skips=3, verifies=0,
                          invalid=0, keeps=1, unfundable=True)

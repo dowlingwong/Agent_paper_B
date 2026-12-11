@@ -82,11 +82,11 @@ ROW_KEYS = frozenset({
     "llm_calls", "proposals", "ended_on", "audit_seeds", "start_config_hash", "final_config_hash",
     "gpu_model", "infra_attempts", "audit_worker_seconds", *COMPUTE_KEYS, "executes", "skips",
     "verifies", "keeps", "invalid_proposals", "failed_proposals", "duplicates_proposed", "duplicates_executed",
-    "rule_skips", "value_skips", "distinct_configs_executed", "unfundable", "metric_direction",
+    "rule_skips", "value_skips", "distinct_configs_executed", "unfundable", "terminal_no_run", "metric_direction",
 })
 MECHANISM_KEYS = (
     "executes", "skips", "verifies", "keeps", "invalid_proposals", "failed_proposals", "duplicates_proposed",
-    "duplicates_executed", "rule_skips", "value_skips", "distinct_configs_executed", "unfundable",
+    "duplicates_executed", "rule_skips", "value_skips", "distinct_configs_executed", "unfundable", "terminal_no_run",
 )
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _FORBIDDEN_NAME = re.compile(r"(label|evaluation|eval_block|test_block|_test\.|split|sealed)", re.I)
@@ -430,7 +430,7 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
             (not proposals or proposals[-1]["decision"] != "no_fundable_candidate"):
         raise D3COutcomeError(f"{cid}: no_fundable_candidate is not the final ledger decision")
 
-    trial_runs = verify_runs = executes = skips = verifies = keeps = invalid = unfundable = failed = 0
+    trial_runs = verify_runs = executes = skips = verifies = keeps = invalid = unfundable = failed = terminal_no_run = 0
     duplicates_proposed = duplicates_executed = rule_skips = value_skips = 0
     configs: set[str] = set()
     last_kept_config = None
@@ -442,8 +442,9 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         rule = entry.get("rule_layer") if isinstance(entry.get("rule_layer"), dict) else {}
         rule_action = rule.get("action")
         decision = entry["decision"]
-        ran_decisions = {"kept", "discarded", "discarded_divergent", "infrastructure_failure_final"}
-        no_run_decisions = {"skipped", "invalid_proposal", "no_fundable_candidate", "worker_runs"}
+        ran_decisions = {"kept", "discarded", "discarded_divergent", "infrastructure_failure_final",
+                         "no_fundable_candidate", "llm_call_cap", "worker_runs"}
+        no_run_decisions = {"skipped", "invalid_proposal", "no_fundable_candidate", "llm_call_cap", "worker_runs"}
         if ran:
             if decision not in ran_decisions or rule_action == "skip":
                 raise D3COutcomeError(f"{cid}: executed proposal has an invalid decision/rule combination")
@@ -455,7 +456,8 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         is_skip = decision == "skipped" or rule_action == "skip"
         skips += is_skip
         invalid += decision == "invalid_proposal"
-        unfundable += decision in ("no_fundable_candidate", "worker_runs")
+        terminal_no_run += not ran and decision in ("no_fundable_candidate", "llm_call_cap", "worker_runs")
+        unfundable += not ran and decision in ("no_fundable_candidate", "worker_runs")
         failed += decision == "infrastructure_failure_final"
         rule_skips += rule_action == "skip"
         value_skips += entry["decision"] == "skipped" and rule_action != "skip"
@@ -479,7 +481,7 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         if entry["decision"] == "kept":
             last_kept_config = config
 
-    if executes + skips + invalid + unfundable != summary["proposals"]:
+    if executes + skips + invalid + terminal_no_run != summary["proposals"]:
         raise D3COutcomeError(f"{cid}: proposal outcome counts do not cover every proposal")
     if failed > executes or keeps > executes or duplicates_executed > executes or duplicates_executed > duplicates_proposed or \
             rule_skips > skips or value_skips > skips or len(configs) > executes:
@@ -502,7 +504,7 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
         "invalid_proposals": invalid, "failed_proposals": failed, "duplicates_proposed": duplicates_proposed,
         "duplicates_executed": duplicates_executed, "rule_skips": rule_skips, "value_skips": value_skips,
         "distinct_configs_executed": len(configs), "unfundable": unfundable,
-        "metric_direction": campaign["metric_direction"],
+        "terminal_no_run": terminal_no_run, "metric_direction": campaign["metric_direction"],
     }
 
 
@@ -623,9 +625,9 @@ def _check_row(row: Any) -> None:
     if row["audit_seeds"] != expected_seeds:
         raise D3COutcomeError("D.3c outcome row audit seeds differ from the namespace law")
     if row["verify_worker_runs"] != 4 * row["verifies"] or row["trial_worker_runs"] < row["executes"] or \
-            row["executes"] + row["skips"] + row["invalid_proposals"] + row["unfundable"] != row["proposals"] or \
+            row["executes"] + row["skips"] + row["invalid_proposals"] + row["terminal_no_run"] != row["proposals"] or \
             row["proposals"] > row["llm_calls"] or row["failed_proposals"] > row["executes"] or \
-            row["keeps"] > row["executes"] or \
+            row["unfundable"] > row["terminal_no_run"] or row["keeps"] > row["executes"] or \
             row["duplicates_executed"] > min(row["duplicates_proposed"], row["executes"]) or \
             row["rule_skips"] + row["value_skips"] > row["skips"] or \
             row["distinct_configs_executed"] > row["executes"]:
