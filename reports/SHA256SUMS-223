@@ -1,0 +1,15 @@
+5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6  reports/20261211-223-a4-root-inputs-rebuild/artifact/inputs_manifest.json
+aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604  reports/20261211-223-a4-root-inputs-rebuild/artifact/receipts/g5.json
+de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c  reports/20261211-223-a4-root-inputs-rebuild/artifact/receipts/sweep2.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  reports/20261211-223-a4-root-inputs-rebuild/build-inputs-20261211l.err
+41c6aafd84a129e4c9bc3b7e95d143997e06dac4612a18c947b744932ce29804  reports/20261211-223-a4-root-inputs-rebuild/build-inputs-20261211l.json
+9ddbb739af36f81199f283fd6b1dc2a059f56a21b49941fc77980abb43ca03da  reports/20261211-223-a4-root-inputs-rebuild/build-inputs-20261211l.log
+420a058c11645198ad22f7055a4f3c1750a3bef7e36d9da0c01a2c6859fce08f  reports/20261211-223-a4-root-inputs-rebuild/clone-authority.log
+40242e3c97fd8bbc5fc0a74c441c1e836309bb4c461915b0964d1ee28013f088  reports/20261211-223-a4-root-inputs-rebuild/clone-code.log
+57417b9cb719220488e7061b3d914a2e18569942b1e4aead1d4a23baf22e88a6  reports/20261211-223-a4-root-inputs-rebuild/DONE
+bc173bb625eb4a8aa639fa6ca036b6896572d07cead6931f0eb7912215a0a40d  reports/20261211-223-a4-root-inputs-rebuild/host-state-after-l.txt
+21694674507b150880ee82f2d0783859d3c923ac6b85837569e3b326e046ae7a  reports/20261211-223-a4-root-inputs-rebuild/host-state-cutoff.txt
+9cece45866048522717daf2f32aca118ce1b7b2c480aad2f04308cccdeccde74  reports/20261211-223-a4-root-inputs-rebuild/run_build_inputs_l.sh
+a3cba915dfdce818937ef36a91dcbae7b10dd87e04fc4ded12d8b127dd6c5a99  reports/20261211-223-a4-root-inputs-rebuild/runtime.json
+3ac7682bd43ae9da89dbba8b8d2224ee837ebfc82c3efbdcaa65297d33c61bdc  reports/20261211-223-a4-root-inputs-rebuild/two-root-check.txt
+b83a065ee7aecde6f2701d2c0f362f738e2121329c40ee2e2c6c5c17bc5afb8f  reports/20261211-223-a4-root-inputs-rebuild.md

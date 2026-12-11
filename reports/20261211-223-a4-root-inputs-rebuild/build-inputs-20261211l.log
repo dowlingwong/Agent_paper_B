@@ -1,0 +1,48 @@
+utc_start=2026-12-11T15:27:41Z
+host=ucrtasl user=zli538
+root=/data1/zli538/a4_build_inputs_20261211l code_commit=265d16162c1e1738d5677dcf0b1894fb7d18cb64 review_commit=0ea2bc48317156956ac015093f90efaac908065d
+artifact_root=/data1/zli538/a4_build_inputs_20261211l/inputs-20261211l
+code_head=265d16162c1e1738d5677dcf0b1894fb7d18cb64 authority_head=dfe9668299392abab03a6e05b081f450bf3e6dce main_ref=dfe9668299392abab03a6e05b081f450bf3e6dce
+code_status_after=0 authority_status_after=0
+review_scope=docs/r1/reviews/A4_AUTHORITY_ROOT_CLAUDE_BINDING_20261211.md 
+a4_run=8e9345fe252f9a2ee0cf3ac919eccc89776cce38abb7b91021029ac4855f4332 a4_freeze=c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8 amendment=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+two_root_rc=0
+authority_review_binding=PASS
+two_root_commit_check=PASS
+runtime=a3cba915dfdce818937ef36a91dcbae7b10dd87e04fc4ded12d8b127dd6c5a99
+rc=0
+utc_end=2026-12-11T15:29:05Z
+manifest_sha256=5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6  /data1/zli538/a4_build_inputs_20261211l/inputs-20261211l/inputs_manifest.json
+total 68
+drwx------ 5 zli538 zli538  4096 Dec 11 07:29 inputs
+-rw------- 1 zli538 zli538 53622 Dec 11 07:29 inputs_manifest.json
+drwx------ 2 zli538 zli538  4096 Dec 11 07:29 receipts
+-rw------- 1 zli538 zli538  1008 Dec 11 07:29 runtime.json
+manifest_code_commit=265d16162c1e1738d5677dcf0b1894fb7d18cb64
+manifest_code_review_commit=0ea2bc48317156956ac015093f90efaac908065d
+dropped_forbidden_fields={"g5": {}, "sweep1": {"metric": 4999}, "sweep2": {"metric": 5012}}
+n_predictions=6658
+proposal_ids_sha256=9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010
+development=False
+--- stdout tail ---
+  "split_file": {
+   "path": "r1/c3/splits/c3_p3_split_v2.json",
+   "sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"
+  },
+  "sweep1_repeat_keys": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+  "sweep1_repeat_keys_path": "inputs/sweep1/repeat_keys.jsonl",
+  "t1_nodes": [
+   "mlab_cifar10",
+   "mlab_imdb",
+   "mlab_ogbn_arxiv",
+   "mlgym_breakout_minatar",
+   "mlgym_cifar10",
+   "mlgym_fmnist",
+   "mlgym_houseprice",
+   "mlgym_titanic"
+  ]
+ },
+ "path": "inputs_manifest.json",
+ "sha256": "5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6"
+}
+DONE rc=0

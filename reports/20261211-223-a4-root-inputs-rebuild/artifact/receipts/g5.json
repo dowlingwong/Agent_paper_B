@@ -1,0 +1,241 @@
+{
+ "builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e",
+ "counts": {
+  "evaluation_rows": 0,
+  "label_kinds": {
+   "dev": {
+    "audit": 207,
+    "divergent": 9
+   },
+   "test": {
+    "audit": 602,
+    "divergent": 26,
+    "rule_noop": 1
+   },
+   "train": {
+    "audit": 459,
+    "divergent": 26,
+    "rule_noop": 2
+   }
+  },
+  "label_rows": {
+   "dev": 216,
+   "test": 629,
+   "train": 487
+  },
+  "released_label_rows": 703
+ },
+ "decision_sha256": "554cb59a595d0d1d93d6e145ed19d974c683d9d32f9de55007cf5304671b9e18",
+ "g1b_summaries": {
+  "mlab_cifar10": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+   "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+  },
+  "mlab_imdb": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+   "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+  },
+  "mlab_ogbn_arxiv": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+   "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+  },
+  "mlgym_breakout_minatar": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+   "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+  },
+  "mlgym_cifar10": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+   "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+  },
+  "mlgym_fmnist": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+   "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+  },
+  "mlgym_houseprice": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261126/seven/summary.json",
+   "sha256": "945abc0a7ced28a7ffa27905c3282b7ad4b25ed6f9c49de01ca7c595491e7a67"
+  },
+  "mlgym_titanic": {
+   "path": "docs/r1/reports/g5_rel_t1_g1b_20261128/x/summary.json",
+   "sha256": "67355b668aad1d930814b51e91ccd76620bdad349516d7d630a467d884feaa10"
+  }
+ },
+ "g5_tail_amendment_sha256": "edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d",
+ "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+ "head": "83803af7b8ffd3bf6954673251f4e695ccb39e85",
+ "inputs": {
+  "label_block_sha256": "1e7b7b714e907a97e361b647934ec39b46647afb32c5476eb45d28195c6736b8",
+  "proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88"
+ },
+ "integrity": {
+  "check": "g5_assemble.verify_evidence",
+  "completion": {
+   "build_sha256": "9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4",
+   "counts": {
+    "mlab_cifar10": {
+     "audited_members": 194,
+     "divergent_in_campaign": 12,
+     "duplicate": 8,
+     "excluded": {
+      "not_run_refused": 38
+     },
+     "groups_labelled": 153,
+     "label_kinds": {
+      "audit": 182,
+      "divergent": 12,
+      "rule_noop": 0
+     },
+     "label_partial": 0,
+     "noop": 0,
+     "rows": 202
+    },
+    "mlab_imdb": {
+     "audited_members": 114,
+     "divergent_in_campaign": 0,
+     "duplicate": 88,
+     "excluded": {
+      "not_run_refused": 38
+     },
+     "groups_labelled": 91,
+     "label_kinds": {
+      "audit": 114,
+      "divergent": 0,
+      "rule_noop": 0
+     },
+     "label_partial": 0,
+     "noop": 0,
+     "rows": 202
+    },
+    "mlab_ogbn_arxiv": {
+     "audited_members": 137,
+     "divergent_in_campaign": 20,
+     "duplicate": 0,
+     "excluded": {
+      "not_run_refused": 103
+     },
+     "groups_labelled": 124,
+     "label_kinds": {
+      "audit": 117,
+      "divergent": 20,
+      "rule_noop": 0
+     },
+     "label_partial": 0,
+     "noop": 0,
+     "rows": 137
+    },
+    "mlgym_breakout_minatar": {
+     "audited_members": 201,
+     "divergent_in_campaign": 0,
+     "duplicate": 36,
+     "excluded": {
+      "not_run_refused": 3
+     },
+     "groups_labelled": 173,
+     "label_kinds": {
+      "audit": 201,
+      "divergent": 0,
+      "rule_noop": 0
+     },
+     "label_partial": 0,
+     "noop": 0,
+     "rows": 237
+    },
+    "mlgym_cifar10": {
+     "audited_members": 187,
+     "divergent_in_campaign": 13,
+     "duplicate": 16,
+     "excluded": {
+      "not_run_refused": 36
+     },
+     "groups_labelled": 146,
+     "label_kinds": {
+      "audit": 174,
+      "divergent": 13,
+      "rule_noop": 1
+     },
+     "label_partial": 0,
+     "noop": 1,
+     "rows": 204
+    },
+    "mlgym_fmnist": {
+     "audited_members": 197,
+     "divergent_in_campaign": 2,
+     "duplicate": 42,
+     "excluded": {},
+     "groups_labelled": 166,
+     "label_kinds": {
+      "audit": 195,
+      "divergent": 2,
+      "rule_noop": 1
+     },
+     "label_partial": 0,
+     "noop": 1,
+     "rows": 240
+    },
+    "mlgym_houseprice": {
+     "audited_members": 165,
+     "divergent_in_campaign": 14,
+     "duplicate": 69,
+     "excluded": {
+      "not_run_refused": 5
+     },
+     "groups_labelled": 137,
+     "label_kinds": {
+      "audit": 151,
+      "divergent": 14,
+      "rule_noop": 1
+     },
+     "label_partial": 0,
+     "noop": 1,
+     "rows": 235
+    },
+    "mlgym_titanic": {
+     "audited_members": 134,
+     "divergent_in_campaign": 0,
+     "duplicate": 55,
+     "excluded": {
+      "not_run_refused": 51
+     },
+     "groups_labelled": 132,
+     "label_kinds": {
+      "audit": 134,
+      "divergent": 0,
+      "rule_noop": 0
+     },
+     "label_partial": 0,
+     "noop": 0,
+     "rows": 189
+    }
+   },
+   "label": "EVIDENCE",
+   "label_block_sha256": "1e7b7b714e907a97e361b647934ec39b46647afb32c5476eb45d28195c6736b8",
+   "label_seeds": [
+    7001,
+    7002,
+    7003,
+    7004,
+    7005
+   ],
+   "proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+   "schema": "g5_t1_evidence_completion/1",
+   "source": "g5"
+  },
+  "completion_sha256": "8e2be370147ed0788fd044c44f5e244d396a8528e9baed09c31a0699bf42d8e3",
+  "pass": true,
+  "stage": "traindev"
+ },
+ "outputs": {
+  "label_block.traindev.jsonl": "08db6e051f3f9ee624207052b01219cc56a1d2f95d7e179b45bb5d1c67ab99f2"
+ },
+ "prereg_sha256": "aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5",
+ "published": "83803af7b8ffd3bf6954673251f4e695ccb39e85",
+ "release_checks_sha256": "d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b",
+ "release_commit": "8af98215ef10558d3aef944ba84ffe71ff260fa3",
+ "row_id": "R1-T1-LABELS-UNSEAL",
+ "schema": "r1_c3_release_receipt/v2",
+ "source": "g5",
+ "split_sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a",
+ "stage": "traindev",
+ "tier": "T1",
+ "utc": "2026-12-06T14:52:49Z"
+}

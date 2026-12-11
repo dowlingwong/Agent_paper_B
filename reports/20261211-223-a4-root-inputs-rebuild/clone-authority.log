@@ -1,0 +1,22 @@
+Cloning into '/data1/zli538/a4_build_inputs_20261211l/authority'...
+done.
+Note: switching to 'faaf7cc4da6b86451a91990bc2e87c572451a408'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Updating files:  28% (7174/25036)Updating files:  29% (7261/25036)Updating files:  30% (7511/25036)Updating files:  31% (7762/25036)Updating files:  32% (8012/25036)Updating files:  33% (8262/25036)Updating files:  34% (8513/25036)Updating files:  35% (8763/25036)Updating files:  36% (9013/25036)Updating files:  37% (9264/25036)Updating files:  38% (9514/25036)Updating files:  39% (9765/25036)Updating files:  40% (10015/25036)Updating files:  41% (10265/25036)Updating files:  42% (10516/25036)Updating files:  43% (10766/25036)Updating files:  44% (11016/25036)Updating files:  44% (11189/25036)Updating files:  45% (11267/25036)Updating files:  46% (11517/25036)Updating files:  47% (11767/25036)Updating files:  48% (12018/25036)Updating files:  49% (12268/25036)Updating files:  50% (12518/25036)Updating files:  51% (12769/25036)Updating files:  52% (13019/25036)Updating files:  53% (13270/25036)Updating files:  54% (13520/25036)Updating files:  55% (13770/25036)Updating files:  56% (14021/25036)Updating files:  57% (14271/25036)Updating files:  58% (14521/25036)Updating files:  59% (14772/25036)Updating files:  60% (15022/25036)Updating files:  61% (15272/25036)Updating files:  62% (15523/25036)Updating files:  63% (15773/25036)Updating files:  63% (15876/25036)Updating files:  64% (16024/25036)Updating files:  65% (16274/25036)Updating files:  66% (16524/25036)Updating files:  67% (16775/25036)Updating files:  68% (17025/25036)Updating files:  69% (17275/25036)Updating files:  70% (17526/25036)Updating files:  71% (17776/25036)Updating files:  72% (18026/25036)Updating files:  73% (18277/25036)Updating files:  74% (18527/25036)Updating files:  75% (18777/25036)Updating files:  75% (18976/25036)Updating files:  76% (19028/25036)Updating files:  77% (19278/25036)Updating files:  78% (19529/25036)Updating files:  79% (19779/25036)Updating files:  80% (20029/25036)Updating files:  81% (20280/25036)Updating files:  82% (20530/25036)Updating files:  83% (20780/25036)Updating files:  84% (21031/25036)Updating files:  85% (21281/25036)Updating files:  86% (21531/25036)Updating files:  87% (21782/25036)Updating files:  88% (22032/25036)Updating files:  89% (22283/25036)Updating files:  90% (22533/25036)Updating files:  90% (22568/25036)Updating files:  91% (22783/25036)Updating files:  92% (23034/25036)Updating files:  93% (23284/25036)Updating files:  94% (23534/25036)Updating files:  95% (23785/25036)Updating files:  96% (24035/25036)Updating files:  97% (24285/25036)Updating files:  98% (24536/25036)Updating files:  99% (24786/25036)Updating files: 100% (25036/25036)Updating files: 100% (25036/25036), done.
+Previous HEAD position was faaf7cc4d fix(r1): read A4 proc fields without tr operands
+HEAD is now at dfe966829 Merge the reviewed A4 authority/execution-root fix (265d1616) and its review-only binding (0ea2bc48)
