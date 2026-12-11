@@ -283,7 +283,7 @@ def checker_paper(tmp_path, monkeypatch):
     tails = Path(__file__).resolve().parents[2] / "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md"
     if not (p.root / "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md").exists():
         p.write("docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md", tails.read_text())
-    for code_path in (F.A4_CONTRACT_PATH, F.A4_FREEZE_PATH):
+    for code_path in (F.A4_CONTRACT_PATH, F.A4_FREEZE_PATH, "r1/c3/a4_run.py"):
         p.write(code_path, (Path(__file__).resolve().parents[2] / code_path).read_text())
     monkeypatch.setattr(R, "REPO", p.root)
     monkeypatch.setattr(CHECK.analysis_guard, "REPO", p.root)
@@ -308,6 +308,23 @@ def _build(world, storage=None, **kwargs):
                                     assignment_loader=lambda primary: world["assignments"],
                                     population_loader=_synthetic_primary_dev)
     return storage, result, loaded
+
+
+def test_build_inputs_keeps_execution_root_head_check(world, monkeypatch):
+    calls = []
+
+    def verify(root, code_commit, code_review_commit, *, execution_root=None):
+        calls.append((root, execution_root))
+        raise A.ProtocolStop("execution head check reached")
+
+    monkeypatch.setattr(A, "_verify_code_commits", verify)
+    monkeypatch.setattr(A, "_load_primary", lambda root: world["primary"])
+    with pytest.raises(A.ProtocolStop, match="execution head check reached"):
+        A.build_inputs(artifact_root="synthetic", storage=MemoryStorage(), root="execution-root",
+                       primary=None, runtime=world["runtime"], code_commit=CODE, code_review_commit=REVIEW,
+                       tables={}, sweep1_rows=[], receipts={}, amendment_checker=amendment_ok,
+                       release_guard=lambda: EMPTY_RELEASE)
+    assert calls == [("execution-root", "execution-root")]
 
 
 class FakeTransport:
@@ -1386,14 +1403,15 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     amendment = CHECK._amendment(p)
     supersession = CHECK._supersession(p, amendment)
     CHECK._ensure_code_review(p)
+    execution_root = tmp_path / "a4-execution"
+    subprocess.run(["git", "clone", "-q", "--no-hardlinks", str(p.root), str(execution_root)], check=True)
+    subprocess.run(["git", "-C", str(execution_root), "checkout", "-q", "--detach", p.a4_code_commit], check=True)
     storage = A.LocalStorage(root)
     built = A.build_inputs(artifact_root=root, storage=storage, root=p.root, primary=primary, runtime=runtime,
                            code_commit=p.a4_code_commit, code_review_commit=p.a4_review_commit, tables=table_bytes,
                            sweep1_rows=None, sweep1_path=sweep1_path, receipts=receipts, assignment_loader=lambda primary: assign,
                            expected_roster_sha256=A._ids_sha(row["proposal_id"] for rows in tables.values() for row in rows),
                            release_guard=lambda: F.test_release_rows(p.root))
-    loaded = A.load_signed_manifest(storage=storage, expected_sha256=built["sha256"], primary=primary,
-                                    assignment_loader=lambda primary: assign)
     fake_world = {"runtime": runtime, "tables": tables}
     lease, measurement_raw, admission_raw, _ = _lease_bundle(fake_world)
     def measurement_loader(path, sha256, loader=None):
@@ -1408,6 +1426,16 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     assert auth_fields["server_sha256"] == runtime["server_sha256"]
     assert auth_fields["template_path"] == runtime["template_path"]
     assert auth_fields["template_sha256"] == runtime["template_sha256"]
+    assert not (execution_root / authorization[0]).exists()
+    authority_head = subprocess.check_output(["git", "-C", str(p.root), "rev-parse", "HEAD"],
+                                             stderr=subprocess.DEVNULL).decode().strip()
+    assert authority_head != p.a4_code_commit
+    monkeypatch.setattr(A, "_execution_root", lambda: execution_root)
+    loaded = A.load_authorized_inputs(storage=storage, repo_root=p.root, authorization=authorization[0],
+                                      expected_sha256=built["sha256"], assignment_loader=lambda primary: assign)
+    assert loaded.manifest["code_commit"] == p.a4_code_commit
+    with pytest.raises(A.ProtocolStop, match="running HEAD differs"):
+        A._verify_code_commits(p.root, p.a4_code_commit, p.a4_review_commit, execution_root=p.root)
     replay_lease, replay_measurement_raw, replay_admission_raw, _ = _lease_bundle(
         fake_world, checked_utc="2026-12-10T12:00:01Z")
     common = dict(storage=storage, loaded=loaded, run_id="synthetic-a4", attempt=1,
