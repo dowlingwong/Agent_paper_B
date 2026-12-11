@@ -441,7 +441,7 @@ def _raw_table_bytes(rows):
     return b"".join((json.dumps(row, sort_keys=True, allow_nan=True) + "\n").encode() for row in rows)
 
 
-def test_sweep1_nan_rows_and_sensitivity_nodes_are_accounted(world, tmp_path):
+def test_sweep1_nan_rows_and_wdbc_sensitivity_node_are_accepted(world, tmp_path):
     primary_row = copy.deepcopy(world["sweep1"][0])
     primary_row["features"]["last_key_delta_z"] = math.nan
     sensitivity = _row("sweep1", "openml_wdbc", 1, 501)
@@ -452,8 +452,8 @@ def test_sweep1_nan_rows_and_sensitivity_nodes_are_accounted(world, tmp_path):
     world["primary"]["feature_tables"]["sweep1"]["arms_proposals_sha256"] = A._sha(raw)
     storage, result, loaded = _build(world, sweep1_rows=None, sweep1_path=path)
     assert storage.read_bytes("inputs/sweep1/repeat_keys.jsonl") == raw
-    assert result["manifest"]["sweep1_excluded_nodes"] == {"n_rows": 1, "nodes": ["openml_wdbc"]}
-    assert [row["proposal_id"] for row in loaded.sweep1_rows] == [primary_row["proposal_id"]]
+    assert "sweep1_excluded_nodes" not in result["manifest"]
+    assert [row["proposal_id"] for row in loaded.sweep1_rows] == [primary_row["proposal_id"], sensitivity["proposal_id"]]
     assert math.isnan(loaded.sweep1_rows[0]["features"]["last_key_delta_z"])
 
 
@@ -469,21 +469,21 @@ def test_sweep1_primary_rows_keep_identity_fields_strict(world, tmp_path, field)
         _build(world, sweep1_rows=None, sweep1_path=path)
 
 
-def test_sweep1_excluded_accounting_is_rederived(world, tmp_path):
-    sensitivity = _row("sweep1", "openml_wdbc", 1, 501)
-    raw = _raw_table_bytes([world["sweep1"][0], sensitivity])
+def test_sweep1_unknown_node_is_refused(world, tmp_path):
+    row = _row("sweep1", "not_a_t0_node", 1, 501)
+    raw = _raw_table_bytes([row])
     path = tmp_path / "sweep1.jsonl"
     path.write_bytes(raw)
     world["primary"]["feature_tables"]["sweep1"]["arms_proposals_sha256"] = A._sha(raw)
-    storage, result, _ = _build(world, sweep1_rows=None, sweep1_path=path)
-    manifest = copy.deepcopy(result["manifest"])
-    manifest["sweep1_excluded_nodes"] = {"n_rows": 0, "nodes": []}
-    tampered = A._json_bytes(manifest)
-    storage.files["inputs_manifest.json"] = tampered
-    with pytest.raises(A.ProtocolStop, match="excluded sensitivity-node accounting"):
-        A.load_signed_manifest(storage=storage, expected_sha256=A._sha(tampered), primary=world["primary"],
-                               assignment_loader=lambda primary: world["assignments"],
-                               population_loader=_synthetic_primary_dev)
+    with pytest.raises(A.ProtocolStop, match="out of scope"):
+        _build(world, sweep1_rows=None, sweep1_path=path)
+
+
+def test_sweep2_wdbc_is_in_the_arm_population_not_just_evaluation(world):
+    from r1.c3.p3_split import T0_NODES
+    assert "openml_wdbc" in T0_NODES
+    assert "openml_wdbc" not in world["primary"]["t0_nodes"]
+    A._validate_table_rows("sweep2", [_row("sweep2", "openml_wdbc", 1, 500)], world["primary"])
 
 
 def test_feature_table_digest_precedes_parsing(world, monkeypatch):
@@ -1171,12 +1171,15 @@ def test_end_to_end_artifacts_pass_assemble_and_check_record(checker_paper, tmp_
     tables["sweep2"][1]["features"]["last_key_delta_z"] = math.nan
     table_bytes = {source: _raw_table_bytes(rows) for source, rows in tables.items()}
     train_instance = CHECK._instance("digits_mlp", "train")
+    wdbc_instance = next(inst for inst, meta in assign.items()
+                         if meta["node"] == "openml_wdbc" and meta["split"] == "train")
+    wdbc_seed = int(wdbc_instance.rsplit("__s", 1)[1])
     sweep1 = [{"proposal_id": f"sweep1:{train_instance}:t9999", "instance": train_instance,
                "instance_seed": int(train_instance.rsplit("__s", 1)[1]),
                "node": "digits_mlp", "incumbent_hash": "s1-i", "candidate_hash": "s1-c",
                "features": {}},
-              {"proposal_id": "sweep1:openml_wdbc__s1:t9999", "instance": "openml_wdbc__s1",
-               "instance_seed": 1, "node": "openml_wdbc", "incumbent_hash": "s2-i",
+              {"proposal_id": f"sweep1:{wdbc_instance}:t9999", "instance": wdbc_instance,
+               "instance_seed": wdbc_seed, "node": "openml_wdbc", "incumbent_hash": "s2-i",
                "candidate_hash": "s2-c", "features": {}}]
     sweep1_path = tmp_path / "sweep1.jsonl"
     sweep1_path.write_bytes(_raw_table_bytes(sweep1))

@@ -116,7 +116,7 @@ MANIFEST_KEYS = {
     "schema", "development", "code_commit", "code_review_commit", "primary_record",
     "split_file", "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants",
     "t1_nodes", "n_predictions", "proposal_ids_sha256", "sources", "inert_ids",
-    "inert_ids_sha256", "sweep1_excluded_nodes", "calibration", "runtime",
+    "inert_ids_sha256", "calibration", "runtime",
 }
 MANIFEST_CAL_KEYS = {
     "population", "ids", "ids_sha256", "n_rows", "positive_ids", "positive_ids_sha256",
@@ -1054,23 +1054,10 @@ def _builder_primary_dev(rows_by_source: Mapping[str, Sequence[Mapping[str, Any]
         raise ProtocolStop(f"PRE-DUP primary-dev population cannot be derived: {exc}") from exc
 
 
-def _sweep1_primary_rows(rows: Sequence[Mapping[str, Any]], primary: Mapping[str, Any]):
-    """Keep the seven primary T0 nodes; account for the sensitivity-node rows."""
-    t0_nodes = set(primary["t0_nodes"])
-    kept, excluded = [], []
-    for row in rows:
-        node = row.get("node")
-        if isinstance(node, str) and node and node not in t0_nodes:
-            excluded.append(node)
-            continue
-        kept.append(row)
-    return kept, {"n_rows": len(excluded), "nodes": sorted(set(excluded))}
-
-
 def _validate_table_rows(source: str, rows: Sequence[Mapping[str, Any]], primary: Mapping[str, Any]) -> None:
     from r1.c3 import p3_split
     expected_tier = "T0" if source == "sweep2" else "T1"
-    expected_nodes = set(primary.get("t0_nodes") or []) if source == "sweep2" else set(primary["t1"]["suites"])
+    expected_nodes = set(p3_split.T0_NODES) if source == "sweep2" else set(primary["t1"]["suites"])
     seen = set()
     for row in rows:
         pid = row.get("proposal_id")
@@ -1214,6 +1201,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
     if expected_roster_sha256 is not None and roster_sha != expected_roster_sha256:
         raise ProtocolStop("6,658-ID union digest differs from the signed A5 roster")
 
+    from r1.c3.p3_split import T0_NODES
     repeat_sha = primary["feature_tables"]["sweep1"]["arms_proposals_sha256"]
     if sweep1_rows is not None:
         raw_sweep1 = _jsonl_bytes(sweep1_rows)
@@ -1221,13 +1209,12 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
         raw_sweep1 = _read_external(sweep1_path)
     if _sha(raw_sweep1) != repeat_sha:
         raise ProtocolStop("Sweep 1 repeat-key table digest differs from the signed primary record")
-    parsed_sweep1 = list(sweep1_rows) if sweep1_rows is not None else \
+    sweep1 = list(sweep1_rows) if sweep1_rows is not None else \
         _feature_table_jsonl(raw_sweep1, "Sweep 1 repeat keys", source="sweep1")
-    sweep1, sweep1_excluded_nodes = _sweep1_primary_rows(parsed_sweep1, primary)
     seen_sweep1 = set()
     for row in sweep1:
         pid = row.get("proposal_id")
-        if not isinstance(pid, str) or not pid or pid in seen_sweep1 or row.get("node") not in primary["t0_nodes"] or \
+        if not isinstance(pid, str) or not pid or pid in seen_sweep1 or row.get("node") not in T0_NODES or \
                 any(not isinstance(row.get(k), str) or not row[k] for k in ("incumbent_hash", "candidate_hash")) or \
                 FORBIDDEN_TABLE_FIELDS & set(row):
             raise ProtocolStop("Sweep 1 repeat-key table is malformed, duplicated or out of scope")
@@ -1306,8 +1293,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
         "sweep1_repeat_keys": repeat_sha, "a1_constants": primary["rule_arms"]["A1"]["constants"],
         "t1_nodes": sorted(primary["t1"]["suites"]), "n_predictions": N_PREDICTIONS,
         "proposal_ids_sha256": roster_sha, "sources": sources, "inert_ids": sorted(inert),
-        "inert_ids_sha256": _ids_sha(inert), "sweep1_excluded_nodes": sweep1_excluded_nodes,
-        "calibration": calibration, "runtime": runtime,
+        "inert_ids_sha256": _ids_sha(inert), "calibration": calibration, "runtime": runtime,
     }
     if set(manifest) != MANIFEST_KEYS or set(calibration) != MANIFEST_CAL_KEYS:
         raise ProtocolStop("internal input-manifest schema mismatch")
@@ -1400,17 +1386,15 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
         raise ProtocolStop("full roster is not the signed 6,658-ID union")
     if expected_roster_sha256 is not None and manifest["proposal_ids_sha256"] != expected_roster_sha256:
         raise ProtocolStop("full roster differs from the signed A5 roster")
+    from r1.c3.p3_split import T0_NODES
     raw_sweep1 = storage.read_bytes(manifest["sweep1_repeat_keys_path"])
     if _sha(raw_sweep1) != manifest["sweep1_repeat_keys"]:
         raise ProtocolStop("Sweep 1 repeat-key table digest differs")
-    parsed_sweep1 = _feature_table_jsonl(raw_sweep1, "Sweep 1 repeat keys", source="sweep1")
-    sweep1, sweep1_excluded_nodes = _sweep1_primary_rows(parsed_sweep1, primary)
-    if manifest.get("sweep1_excluded_nodes") != sweep1_excluded_nodes:
-        raise ProtocolStop("Sweep 1 excluded sensitivity-node accounting differs")
+    sweep1 = _feature_table_jsonl(raw_sweep1, "Sweep 1 repeat keys", source="sweep1")
     seen = set()
     for row in sweep1:
         pid = row.get("proposal_id")
-        if not isinstance(pid, str) or not pid or pid in seen or row.get("node") not in primary["t0_nodes"] or \
+        if not isinstance(pid, str) or not pid or pid in seen or row.get("node") not in T0_NODES or \
                 any(not isinstance(row.get(k), str) or not row[k] for k in ("incumbent_hash", "candidate_hash")) or \
                 FORBIDDEN_TABLE_FIELDS & set(row):
             raise ProtocolStop("Sweep 1 repeat-key table is malformed or out of scope")
@@ -1984,7 +1968,8 @@ def _score_impl(*, storage, loaded: LoadedInputs, run_id: str, attempt: int, rel
     detail = (preselect_scorer or AF.preselect_score)(predict_uncalibrated, dev_rows, bases)
     if not isinstance(detail, Mapping):
         raise ProtocolStop("PRE-SELECT did not return a detail object")
-    expected_nodes = set(loaded.manifest["t1_nodes"]) | set(loaded.primary["t0_nodes"])
+    from r1.c3.p3_split import T0_NODES
+    expected_nodes = set(T0_NODES) | set(loaded.manifest["t1_nodes"])
     per_node, left_out = detail.get("per_node"), detail.get("left_out")
     if isinstance(left_out, dict):
         left_out = dict(left_out)
