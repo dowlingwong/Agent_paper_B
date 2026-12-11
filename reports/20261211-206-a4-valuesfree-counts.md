@@ -32,7 +32,7 @@
 - **No values were read.** The check read only `proposal_id`, `node`, field names, JSON numeric
   types and token counts. No feature value, `delta_hat` value, metric value, label, model, GPU or
   sealed partition was read or written; no table, label or data value was written on Ada (only the
-  run's own script, meta and summary files).
+  run's own script, meta, error log and summary files).
 
 ## Requested checks (all pass)
 
@@ -96,7 +96,7 @@ not say what `metric` contains; the code decision is whether the reader must pro
 admissible feature keys (preferred, no signed-table change) or whether the validator is amended.
 
 As a consequence `build-inputs` will still STOP after Local's NaN/strict-JSON and eight-node fixes.
-The pending Local branch `33861bf909` (`local-20261211-a4-sweep1-reader`, reviewed separately) keeps
+The pending Local branch `33861bf905` (`local-20261211-a4-sweep1-reader`, reviewed separately) keeps
 `metric` in the same `FORBIDDEN_TABLE_FIELDS` set and its `_validate_table_rows` still tests the full
 row, so that fix alone does not clear this blocker.
 The values-free `build-inputs` retry should wait for that reviewed reader change.
@@ -123,7 +123,7 @@ The values-free `build-inputs` retry should wait for that reviewed reader change
 - No repository code, test, input, table, label or signed file was changed; a docs-only report
   branch has no `r1/tests` base-vs-tip suite.
 - The checker script is not committed (only its sha256 `4a6c009e…` is recorded); the committed
-  capture itself contains only counts, paths and hashes, so the "no values read" process claim
+  capture itself contains only counts, node/feature names, token labels, paths and hashes, so the "no values read" process claim
   rests on the reviewed script design plus that capture.
 - Table hashes were checked inside the run against the expected signed hashes (3/3 OK).
 - The non-finite accounting was checked to equal the raw token counts for each table
