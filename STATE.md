@@ -1136,3 +1136,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **14:30:** Local pane died again on a dsh error (relay) → step5_worker now retries dsh failures after 120 s, up to 5 in a row (backup _tool_backups/step5_worker.py.bak-20261211-noretry); Local restarted (≈2 min into its round). Compute 216: A4 blocked on the tr fix; runner shell-command audit otherwise clean. D.3c fixture accepted (worker review). step-5 377.94 CNY.
 
 **14:45:** A4 /proc reader fix delivered (faaf7cc4; worker review ecf829cc; Compute running Linux focused tests) → coordinator recheck routed. step-5 394.17 CNY.
+
+**15:30:** A4 /proc fix MERGED to main (0 new failures; base had one flaky test_t1_g5_job failure). Compute cleared: measure → admit → preflight → dry-run.
