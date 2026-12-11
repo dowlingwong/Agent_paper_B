@@ -15,6 +15,9 @@ REPO = Path(__file__).resolve().parents[2]
 def _registry(rows=None):
     return {"schema": N.REGISTRY_SCHEMA, "paper_b": rows or [], "paper_c": [
         {"name": "paperc_instances", "lo": 50000, "hi": 60000},
+        {"name": "paperc_rng_keys", "lo": 60000, "hi": 61000},
+    ], "paper_c_claims": [
+        {"name": "fixture_claim", "block": "paperc_rng_keys", "value": 60001},
     ]}
 
 
@@ -41,7 +44,7 @@ def test_production_and_smoke_blocks_are_disjoint():
         "smoke_instance:mlgym_fmnist": [79001, 79002, 2],
         "smoke_verify": [79201, 79520, 320],
     }
-    assert verdict["registry"]["ranges_checked"] == 72
+    assert verdict["registry"]["ranges_checked"] == 81
     assert verdict["node_mapping"] == {
         "mlab_cifar10": "MLAgentBench", "mlgym_fmnist": "MLGym",
         "mlgym_breakout_minatar": "MLGym",
@@ -98,8 +101,35 @@ def test_registry_ranges_are_half_open(tmp_path):
 
 def test_extension_reservation_collision_refuses(tmp_path):
     extension = _extension({"fixture": {"lo": 72001, "hi": 72002, "parent": "paperc_instances"}})
+    registry = _registry()
+    registry["paper_c"][0]["hi"] = 80000
+    paths = _write(tmp_path, registry, extension)
+    with pytest.raises(N.D3CNamespaceError, match="paperc_instances|extension:fixture"):
+        N.check_d3c_namespaces(registry_path=paths[0], extension_path=paths[1])
+
+
+def test_missing_claims_and_out_of_parent_claim_value_refuse(tmp_path):
+    registry = _registry()
+    registry.pop("paper_c_claims")
+    paths = _write(tmp_path, registry, _extension())
+    with pytest.raises(N.D3CNamespaceError, match="claims section"):
+        N.check_d3c_namespaces(registry_path=paths[0], extension_path=paths[1])
+    registry = _registry()
+    registry["paper_c_claims"][0]["value"] = 71001
+    paths = _write(tmp_path, registry, _extension())
+    with pytest.raises(N.D3CNamespaceError, match="outside its parent"):
+        N.check_d3c_namespaces(registry_path=paths[0], extension_path=paths[1])
+
+
+def test_extension_requires_a_paper_c_parent_and_contained_range(tmp_path):
+    registry = _registry([{"name": "paper_b_parent", "lo": 1, "hi": 2}])
+    extension = _extension({"bad": {"lo": 1, "hi": 2, "parent": "paper_b_parent"}})
+    paths = _write(tmp_path, registry, extension)
+    with pytest.raises(N.D3CNamespaceError, match="unknown Paper C parent"):
+        N.check_d3c_namespaces(registry_path=paths[0], extension_path=paths[1])
+    extension = _extension({"bad": {"lo": 60000, "hi": 60001, "parent": "paperc_instances"}})
     paths = _write(tmp_path, _registry(), extension)
-    with pytest.raises(N.D3CNamespaceError, match="extension:fixture"):
+    with pytest.raises(N.D3CNamespaceError, match="outside its parent"):
         N.check_d3c_namespaces(registry_path=paths[0], extension_path=paths[1])
 
 
@@ -108,7 +138,7 @@ def test_malformed_registry_and_extension_refuse(tmp_path):
     with pytest.raises(N.D3CNamespaceError, match="malformed"):
         N.check_d3c_namespaces(registry_path=paths[0], extension_path=paths[1])
     paths = _write(tmp_path, _registry(), _extension({"bad": {"lo": 1, "hi": 2, "parent": "missing"}}))
-    with pytest.raises(N.D3CNamespaceError, match="unknown parent"):
+    with pytest.raises(N.D3CNamespaceError, match="unknown Paper C parent"):
         N.check_d3c_namespaces(registry_path=paths[0], extension_path=paths[1])
     paths[0].write_text(json.dumps({"schema": "wrong", "paper_b": [], "paper_c": []}))
     with pytest.raises(N.D3CNamespaceError, match="does not use"):

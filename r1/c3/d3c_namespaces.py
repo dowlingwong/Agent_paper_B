@@ -129,21 +129,33 @@ def _registry_ranges(data: Mapping[str, Any], extension: Mapping[str, Any]) -> l
     reservations = extension.get("paper_c_real_reservations")
     if not isinstance(reservations, dict):
         raise D3CNamespaceError("seed registry extension lacks real reservations")
-    known = {row["name"] for section in ("paper_b", "paper_c") for row in data[section]}
+    paper_c_names = {row["name"] for row in data["paper_c"]}
     for name, row in reservations.items():
-        if not isinstance(name, str) or not isinstance(row, dict) or row.get("parent") not in known:
-            raise D3CNamespaceError(f"seed extension reservation {name!r} has an unknown parent")
+        if not isinstance(name, str) or not isinstance(row, dict) or row.get("parent") not in paper_c_names:
+            raise D3CNamespaceError(f"seed extension reservation {name!r} has an unknown Paper C parent")
         lo, hi = _range(row, f"extension:{name}")
+        parent = next(item for item in data["paper_c"] if item["name"] == row["parent"])
+        parent_lo, parent_hi = _range(parent, f"paper_c:{parent['name']}")
+        if lo < parent_lo or hi > parent_hi:
+            raise D3CNamespaceError(f"seed extension reservation {name!r} lies outside its parent")
         ranges.append((f"extension:{name}", lo, hi))
-    claims = data.get("paper_c_claims", [])
+    claims = data.get("paper_c_claims")
     if not isinstance(claims, list):
-        raise D3CNamespaceError("seed registry claims section is malformed")
+        raise D3CNamespaceError("seed registry claims section is missing or malformed")
     for claim in claims:
         if not isinstance(claim, dict) or not isinstance(claim.get("index_ranges", {}), dict):
             raise D3CNamespaceError("seed registry claim row is malformed")
         claim_name = claim.get("claim") or claim.get("name")
         if not isinstance(claim_name, str):
             raise D3CNamespaceError("seed registry claim has no name")
+        block, value = claim.get("block"), claim.get("value")
+        if block not in paper_c_names or type(value) is not int:
+            raise D3CNamespaceError(f"seed registry claim {claim_name!r} has an invalid parent/value")
+        parent = next(item for item in data["paper_c"] if item["name"] == block)
+        parent_lo, parent_hi = _range(parent, f"paper_c:{block}")
+        if not parent_lo <= value < parent_hi:
+            raise D3CNamespaceError(f"seed registry claim {claim_name!r} value lies outside its parent")
+        ranges.append((f"claim:{claim_name}:value", value, value + 1))
         for name, interval in claim.get("index_ranges", {}).items():
             if not isinstance(name, str) or not isinstance(interval, list) or len(interval) != 2 or \
                     any(type(value) is not int for value in interval) or interval[1] <= interval[0]:

@@ -38,7 +38,7 @@
  },
  "code": {
   "r1/c3/d3_analysis.py": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb",
-  "r1/c3/d3c_namespaces.py": "61d69df463f7ebbf97e511ae4c9432a4e52829a5b427fd1281dd42fba93371a5",
+  "r1/c3/d3c_namespaces.py": "72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165",
   "r1/c3/p3_split.py": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207"
  },
  "extension": {
@@ -52,7 +52,7 @@
  },
  "registry": {
   "path": "paperC/seeds/registry_v1.json",
-  "ranges_checked": 72,
+  "ranges_checked": 81,
   "sha256": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
  },
  "reserved": {
