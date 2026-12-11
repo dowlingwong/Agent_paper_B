@@ -188,3 +188,75 @@ All statements are descriptive, on released development (P3 train + dev) data, w
 - Any "test", "confirm" or "significant" language.
 
 FINAL VERDICT: ACCEPTED WITH CONDITIONS @ 4d1c36728a6c0aaf482e76a62071355be7554bb3
+
+## Addendum (11 Dec 2026): Compute record addendum and Writer appendix text
+
+Scope. This is a follow-up check of the two items below.
+
+(a) The Compute docs-only addendum: branch `compute-20261211-addendum-205` @
+`af46ec21fa3b79d5385d07a7ee58ddf186b46cae`, with report `coord-compute-report-20261211-205` @ `fc4f66c0`.
+
+(b) The Writer appendix change: manuscript `dowlingwong/paper_B_manuscript`, branch
+`writer-20261211-01-diagnostics-wording` @ `729bcc7f7bb554e47deebe997b4c99bd2d443e79`, based on manuscript
+main `0e910ea0`, as named in the Writer report `writer-report-20261211-01-diagnostics-wording` @ `23717e8b`.
+
+As before, I read committed bytes only and opened no label, test or evaluation data.
+
+### (a) Compute record addendum @ af46ec21
+
+The branch adds exactly two files to `4d1c3672`: `ADDENDUM_20261211.md` and `SHA256SUMS.addendum`. The
+addendum's sha256 `169e3429…81da` matches its manifest. The original record files are unchanged.
+
+| Finding | Addressed? | Evidence |
+|---|---|---|
+| R1 | Yes | L33–L44: "not evidence that ... history is uninformative or harmful", "does not establish (NI)", read as an estimation failure of the fixed recipe. |
+| R2 | Yes | L17–L31: the 10 Dec incident (288 sweep-1 root ledgers, 144 of them test-instance, globbed before the P3 filter; counts and hashes only, nothing retained). The coordinator's classification is quoted. The addendum states that the recorded run opened only the 144 train/dev roots. The cited test `test_preflight_never_opens_test_instance_ledger_paths` exists at `e35fbd69` (`r1/tests/test_c3_theory_diagnostics.py` L123). |
+| R3 | Yes | L46–L57: the dominant-node table (−18.2 of −20.3; −17.6 of −21.2). "Five of seven below 4, four below 0.03." Sensitivity magnitudes are not effect sizes. |
+| R4 | Yes | L59–L65: P2 is a single-node estimate; the append-only cell pattern is post hoc and not the result. |
+| R5 | Yes | L67–L71: per-node fitting is disclosed. |
+| R6 | Yes | L73–L85. I checked the numbers against the run JSON: wdbc append-only within 0.157399 (52 pairs, 9 roots) / −0.178630 (66, 9); boundary 0.281078 (9, 7) / 0.186847 (11, 5); none-mode reasons; distinct-candidate pooled points 0.272194 (7 cells) and −0.008313 (8 cells). All match. |
+| R7 | Yes | L94–L98 |
+| R8 | Yes | L87–L92: fold sizes 1–5, `openml_climate` {3, 1, 5}. |
+
+Text fix (Low, not blocking). L41 says "one sensitivity column per earlier slot". It should read "one
+standardized history column per earlier slot". "Sensitivity" is the wrong word there.
+
+### (b) Writer appendix @ 729bcc7f
+
+The diff against manuscript main touches `sections/appendix.tex` L499–L518, `generated/numbers.tex` (11
+macros, with a source comment citing `af46ec21`) and `refs/anonymous.bib` (an anonymized `@misc`).
+
+The wording follows the "What Writer may state" text in substance:
+
+- It names the data as released training and development data.
+- It states the pre-specified ridge comparison, with per-node fits, three-fold instance-grouped
+  cross-fitting, 9 instances and 7 nodes (this adds the R5 disclosure).
+- The values and intervals −20.3 [−49.9, −3.8] and −21.2 [−51.0, −1.5] are in squared node-noise units, and
+  "negative = higher error for the augmented forecaster" is stated.
+- It says the error was higher at every node and that a few heavy-tailed nodes drove the pooled means.
+- It reads the result as "an estimation failure of the augmented linear forecaster" and says it gives "no
+  evidence against (NI) under this encoding and leaves (NI) unresolved".
+- It reports P2 as not estimable under the both-modes rule: no Sweep 1 node, and one Sweep 2 node at −0.34
+  [−1.01, 0.73].
+- Checks 1, 2 and 5 keep a pending slot.
+- The list item "Masking test" is renamed "Masking check", which removes test language.
+
+None of the "must not be claimed" items appear. There is no (NI) or (NF) support, no "uninformative" or
+"harmful" claim, no shared-error claim, no seven-node P2, no sensitivity magnitudes, no A4 use, and no
+test, confirm or significant language. All macro values match RECORD and the addendum.
+
+Builds. I ran the README commands at `729bcc7f` with local TeX Live and `latexmk`:
+
+| Variant | Result | Pages (Ghostscript) | Undefined references | Overfull boxes |
+|---|---|---|---|---|
+| Gate non-pass | rc 0 | 47 | 0 | 3 |
+| Gate pass (`\DraftGatePassed`) | rc 0 | 45 | 0 | 3 |
+
+This matches the Writer report. In both PDFs the extracted text shows the paragraph, the citation
+"(Anonymous, 2026)", −20.3 [−49.9, −3.8], [−51.0, −1.5] and −0.34 [−1.01, 0.73].
+
+Optional text fix (not required). After "(95% interval [−1.01, 0.73])" one could add "conditional on
+estimability". 2.75% of the bootstrap replicates were undefined.
+
+ADDENDUM VERDICT: ACCEPTED @ af46ec21fa3b79d5385d07a7ee58ddf186b46cae
+MANUSCRIPT VERDICT: ACCEPTED @ 729bcc7f7bb554e47deebe997b4c99bd2d443e79
