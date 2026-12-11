@@ -68,20 +68,20 @@ Keep production writes in the run's write-once attempt directories.
 The attempt-i measurement peak was 21,676 MiB. The shared-card admission floor is
 `max(34 × 1024, 21676 + 4 × 1024) = 34816` MiB. The runner checks that the lease UUID matches the
 bound measurement's GPU UUID. Run fresh admission checks before the production and replay servers load.
-Use these exact arguments. The preflight captured the full server argv SHA-256
-`6963c4353a6e0bfa698833bb8cae2708c1eb98deb4ff3dc940037d618117b136`.
+Use this full server argv. Its newline-delimited bytes, including the final newline, hash to the
+preflight's `6963c4353a6e0bfa698833bb8cae2708c1eb98deb4ff3dc940037d618117b136`.
 
 ```text
--m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18080 -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs '{"enable_thinking":false}' -ctk q8_0 -ctv q8_0 --no-webui
+/data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18080 -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs '{"enable_thinking":false}' -ctk q8_0 -ctv q8_0 --no-webui
 ```
 
-The runtime and both Compute records bind the embedded template source as the GGUF file. The
-registry's vendor `chat_template.jinja` SHA-256 is
-`ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4`. The UTF-8 bytes of the
-effective `chat_template` in the preserved preflight `/props` hash to
-`6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82`.
-The tier-E reviewer and coordinator must reconcile this provenance with the registry pin before signature.
-The machine-readable template fields below match the existing manifest and host receipt.
+The [accepted host check][host-check] extracted the 18,683-byte `tokenizer.chat_template` from the exact
+GGUF path below. The embedded template matches the registry's `chat_template.jinja` SHA-256
+`ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4`. The preflight `/props`
+reported 18,682 template bytes with SHA-256 `6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82`.
+Append one newline to those UTF-8 bytes to recover the exact 18,683-byte registry digest. The runner's
+`template_path` and `template_sha256` bind the entire source file, so the machine-readable fields below
+use the GGUF path and file digest verified in Compute 218 and 219.
 
 After the signed note and its PLAN row are published, Compute runs the R2-M2 train/dev dry-run under this
 authorization before the production prediction pass. Keep the dry-run within the bound feature and train/dev
@@ -125,3 +125,4 @@ under R1-A4-SUPPLEMENTARY-FREEZE.
 
 [compute218]: https://github.com/dowlingwong/Agent_paper_B/blob/7d5f2a21e32548b96d48e2c8bbca8cc77e28f683/reports/20261211-218-a4-preflight.md
 [compute219]: https://github.com/dowlingwong/Agent_paper_B/blob/95c0d2c23e45ec2504002a77e7cec40d379b2f3a/reports/20261211-219-a4-inputs-rebuild.md
+[host-check]: https://github.com/dowlingwong/Agent_paper_B/blob/7ceb4ce100541cb3c0eb0b75ac6e2c6e5bcf5f1b/docs/r1/reports/a4_host_check_20261210/RECORD.md
