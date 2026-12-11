@@ -168,9 +168,15 @@ def proposal_side(entry: dict) -> dict | None:
     states (computed by the harness from the diff before the run). None when the step has no candidate state (an
     invalid reply, a refused diff)."""
     runs = entry.get("runs") or []
-    if not runs:
-        return None
-    norm, raw = _states(runs[-1])
+    if runs:
+        norm, raw = _states(runs[-1])
+    else:
+        # D.3c's controller path records an E1 skip's apply-check provenance at
+        # the top level because no worker run exists.  G.5 rows never carry
+        # this field, so their proposal-side behaviour is unchanged.
+        provenance = (entry.get("diff_application") or {}).get("provenance") or {}
+        norm = provenance.get("code_state_sha256")
+        raw = provenance.get("code_state_raw_sha256")
     if not norm:
         return None
     return {"step": entry.get("step"), "cand": norm, "cand_raw": raw}
@@ -278,3 +284,36 @@ def featurize_ledger(entries: list[dict], *, node: str, spec_suite: str, sign: f
     if hist.steps_seen > budget_w:
         raise FeatureError(f"the ledger has {hist.steps_seen} charged steps, more than W = {budget_w}")
     return out, {"raw_state_missing": missing}
+
+
+def featurize_next(entries: list[dict], side: dict, *, node: str, spec_suite: str, sign: float,
+                   sigma_node: float, budget_w: int, memory_mode: str) -> tuple[dict, dict]:
+    """Features for one pre-execution proposal from the complete prior ledger.
+
+    ``entries`` must contain exactly steps ``0..step-1``.  ``side`` is the
+    current proposal's step and candidate code states, before any current
+    outcome exists.  The function never reads a current or later ledger entry.
+    ``budget_w`` is the manager-call horizon used by ``budget_frac_left``; for
+    D.3c it is the signed 80-call cap, not the separate worker-run budget.
+    """
+    code = check_node(node, spec_suite)
+    if isinstance(budget_w, bool) or not isinstance(budget_w, int) or budget_w < 1:
+        raise FeatureError("W must be a positive integer")
+    if sign not in (1.0, -1.0) or not _finite(sigma_node) or sigma_node <= 0:
+        raise FeatureError("sign must be +1 or -1 and sigma_node positive")
+    if not entries:
+        raise FeatureError("an empty ledger prefix")
+    if not isinstance(side, dict) or type(side.get("step")) is not int or not side.get("cand"):
+        raise FeatureError("the current proposal has no candidate code state")
+    hist = _History(entries[0])
+    for entry in entries[1:]:
+        hist.observe(entry)
+    step = side["step"]
+    if step != hist.steps_seen + 1:
+        raise FeatureError(f"features of step {step} asked after step {hist.steps_seen}")
+    if step > budget_w:
+        raise FeatureError(f"the next step {step} is beyond W = {budget_w}")
+    features = hist.features(side, code=code, sign=sign, sigma=float(sigma_node), budget_w=budget_w,
+                             memory_on=float(memory_mode != "none"))
+    missing = any(math.isnan(features[key]) for key in RAW_STATE_FIELDS)
+    return features, {"raw_state_missing": missing}

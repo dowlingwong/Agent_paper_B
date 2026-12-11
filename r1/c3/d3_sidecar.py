@@ -51,7 +51,7 @@ from typing import Any, Callable, Iterable, Mapping
 from urllib.parse import urlparse
 
 from r1.c3.control import RuleController
-from r1.c3.prior_model import Forecast, SidecarPrior
+from r1.c3.prior_model import Forecast, SidecarPrior, sidecar_request_bytes
 
 SIDECAR_FAILURE_RULE = "d3_sidecar_failures/v2"   # wait (no read limit); lost -> infrastructure; error -> fallback;
                                                   # pin -> STOP
@@ -101,10 +101,7 @@ def sidecar_url(port: int, host: str = "127.0.0.1") -> str:
 
 def _body(row: Mapping[str, Any]) -> bytes:
     """The request body of ``SidecarPrior._post`` (same row fields)."""
-    return json.dumps({"row": {"node": row["node"], "features": row["features"],
-                               **({"edit": row["edit"]} if row.get("edit") is not None else {}),
-                               **({"prompt": row["prompt"]} if row.get("prompt") is not None else {})}},
-                      sort_keys=True, default=str).encode()
+    return sidecar_request_bytes(row)
 
 
 class D3SidecarPrior(SidecarPrior):
