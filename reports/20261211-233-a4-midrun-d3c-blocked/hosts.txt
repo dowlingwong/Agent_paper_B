@@ -1,0 +1,11 @@
+== tasl2 ==
+2026年 12月 11日 星期五 22:27:01 UTC
+TASL-2
+353 MiB, 24564 MiB, 23830 MiB
+no server running on /tmp/tmux-1008/default
+== tasl7 ==
+Fri Dec 11 10:26:18 PM UTC 2026
+TASL-7
+12512 MiB, 24564 MiB, 11561 MiB
+2842491, 12454 MiB
+error connecting to /tmp/tmux-1011/default (No such file or directory)

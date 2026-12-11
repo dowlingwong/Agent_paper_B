@@ -1,0 +1,28 @@
+== main
+c0dc5297b07d5ab4546f1496d677de0a17fd1356 2026-12-11 23:21:58 +0100 Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+== predeclaration on main
+fb663aa94a698e13ecb9b05e4dfa9a2ce55444f5ab74df9ac9128b8d9de31c01  -
+3:`local/20261210-05` · pin-fill unit · Tier E · `approved: false` · `frozen: false`.
+20:approved: false
+21:frozen: false
+32:baseline_policy: <author decision: counted_in_w | separate_shared_setup>
+33:verify_seed_policy: <author decision: per_call | fixed_pair>
+39:paper_code_candidate: 717f54500c4a30dc8d184e4d3de195fef35406fa
+41:launch_paper_commit: <pending: coordinator-published integration commit with the pinned code bytes>
+75:`baseline_policy: <author decision: counted_in_w | separate_shared_setup>`
+86:`verify_seed_policy: <author decision: per_call | fixed_pair>`
+== auth draft branch
+b060b0c0df5d1dbba4c3e9830fc2aeae80cd70fb 2026-12-11 19:59:06 +0100 Draft D.3c engineering smoke authorization
+b330e078f34b9f675227036d09158b70bcd737084328a44f4f720c4043ad3686  -
+10:approved: false
+13:signed_by: <author signature>
+15:paper_commit: <pin>
+16:harness_commit: <pin>
+17:launch_spec_sha256: <pin>
+18:independent_review_commit: <pin>
+20:baseline_policy: <author decision>  # recommended counted_in_w
+21:verify_seed_policy: <author decision>  # recommended per_call
+== per-call runner branch
+61714aac7a59af108577a3a7e917d54ef07afcca 2026-12-11 23:11:09 +0100 feat(d3c): wire per-call verify-seed provider into C5
+== launch card search
+none

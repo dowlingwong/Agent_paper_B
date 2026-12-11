@@ -1,0 +1,15 @@
+== main
+c0dc5297b07d5ab4546f1496d677de0a17fd1356 2026-12-11 23:21:58 +0100 Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+== coord/coordinator
+eb5dd196dbefdbac9b8edfecee0eada8a2d8fc65 2026-12-11 23:22:01 +0100 coord: D.3c B1/B2 on main
+== coord/compute
+a68e1e0040325bc3f1888b34902e19f4094223fd 2026-12-11 22:53:41 +0100 compute 232: correct pool tally to GPU-only slots
+== release rows after A4 authority 88821f86
+c0dc5297b Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+9fb25f4f1 Merge review-20261212-d3c-b1-b2
+cfe33731e Merge local-20261212-d3c-bundle-b1-b2
+a3dd35dc8 review(r1): independent D3C-B1/B2 tier-E review
+dbad0b6c5 test(d3c): cover repository-default Python 3.13 fixture hashes
+ff3ba4985 Merge remote-tracking branch 'origin/main' into local-20261212-d3c-bundle-b1-b2
+994d4d615 test(d3c): pin normalized fixture hashes by Python version
+217c0b8d0 fix(d3c): fence G.5 featurizer and stabilize fixture modes

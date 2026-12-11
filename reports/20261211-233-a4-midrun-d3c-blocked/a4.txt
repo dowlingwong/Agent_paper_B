@@ -1,0 +1,67 @@
+2026-12-11T22:26:22Z
+ucrtasl
+===TMUX
+a4-predict-20261211b: 1 windows (created Fri Dec 11 13:01:37 2026)
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+===DONE
+ls: cannot access '/data1/zli538/a4-predict-20261211a/DONE': No such file or directory
+===RUNLOG
+utc_start=2026-12-11T21:01:37Z
+host=ucrtasl user=zli538 root=/data1/zli538/a4-predict-20261211a run_id=a4-predict-20261211a
+code=265d16162c1e1738d5677dcf0b1894fb7d18cb64 review=0ea2bc48317156956ac015093f90efaac908065d manifest=5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6
+execution_head=265d16162c1e1738d5677dcf0b1894fb7d18cb64 execution_status=0
+authority_head=88821f8647346cc7f120683336a62dd9d918a5cc authority_origin_main=88821f8647346cc7f120683336a62dd9d918a5cc
+precheck_rc=0
+{"free_mib_at_selection": 39261.0, "gpu_index": 1, "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f", "host": "ucrtasl", "preflight_measurement": {"path": "/data1/zli538/a4_preflight_20261211i/measurement-20261211i.json", "sha256": "99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85"}, "selected_utc": "2026-12-11T21:03:29+00:00"}
+admission_predict_rc=0
+admission_pin {'path': '/data1/zli538/a4-predict-20261211a/admission-predict.json', 'sha256': '3f5db4a5cef82ccc1b5709a4e11d6fa76ead0fbede3992d26a8850b3713d5a96'}
+predict_server_pid=483496
+health_ok tag=predict iter=3
+===COUNTS
+rows=2478 status={'valid': 2478} fallback=0 dup=0 unique=2478
+mtime=2026-12-11T22:26:22Z
+===SHA
+c650ccf7d7ec9a5f3e5ed6a5bcab7d0a5d00a5c622b2a3db3871c85808dbb55c  /data1/zli538/a4-predict-20261211a/attempt-01/calls.jsonl
+c027a076152defa15524761b5434f47be596dad5a4c8400e1d07739515ba9716  /data1/zli538/a4-predict-20261211a/run.log
+===LEASE
+{
+ "admission": {
+  "path": "/data1/zli538/a4-predict-20261211a/admission-predict.json",
+  "sha256": "3f5db4a5cef82ccc1b5709a4e11d6fa76ead0fbede3992d26a8850b3713d5a96"
+ },
+ "free_mib_at_selection": 39261.0,
+ "gpu_index": 1,
+ "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "host": "ucrtasl",
+ "preflight_measurement": {
+  "path": "/data1/zli538/a4_preflight_20261211i/measurement-20261211i.json",
+  "sha256": "99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85"
+ },
+ "selected_utc": "2026-12-11T21:03:29+00:00"
+}===GPU
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 49140 MiB, 33332 MiB, 15100 MiB
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 49140 MiB, 22935 MiB, 25498 MiB
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 49140 MiB, 3105 MiB, 45327 MiB
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 49140 MiB, 6159 MiB, 42273 MiB
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 49140 MiB, 6187 MiB, 42246 MiB
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 49140 MiB, 3234 MiB, 45198 MiB
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 49140 MiB, 5616 MiB, 42817 MiB
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 49140 MiB, 3707 MiB, 44725 MiB
+===APPS
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 971383, 26298 MiB
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1055972, 6995 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 483496, 21684 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 1153449, 1141 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633739, 28 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 408858, 3016 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 842141, 28 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 841918, 3014 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 842097, 3014 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 842143, 28 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 841920, 3017 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 892539, 3052 MiB
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 1148291, 3193 MiB
+GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 1144515, 5566 MiB
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 1146776, 3666 MiB
