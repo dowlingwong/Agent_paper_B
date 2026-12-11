@@ -259,6 +259,10 @@ def _account_campaign(campaign: Mapping[str, Any], baseline_policy: str, *, prod
             not _hex64(campaign["start_config_hash"]) or not _hex64(campaign["final_config_hash"]):
         raise D3COutcomeError(f"{cid}: metadata, baseline charge or config hashes are malformed")
     compute = _check_compute(campaign["compute"])
+    if arm != "A5" and float(compute["sidecar_gpu_seconds"]) != 0:
+        raise D3COutcomeError(f"{cid}: only A5 may charge sidecar GPU time")
+    if arm == "A0" and float(compute["controller_seconds"]) != 0:
+        raise D3COutcomeError(f"{cid}: A0 has no controller charge")
     summary = _check_summary(campaign["summary"], production=production)
     ledger = campaign["ledger"]
     if not isinstance(ledger, list) or any(not isinstance(entry, dict) for entry in ledger):
@@ -409,6 +413,8 @@ def build_row(campaign: Mapping[str, Any], audit: Mapping[str, Any] | None, base
             raise D3COutcomeError(f"{cid}: Y-audit configuration hashes differ from the campaign")
         deltas = np.asarray(audit["final_metrics"], dtype=float) - np.asarray(audit["start_metrics"], dtype=float)
         y_raw = float(np.mean(deltas))
+        if account["start_config_hash"] == account["final_config_hash"] and y_raw != 0:
+            raise D3COutcomeError(f"{cid}: identical start/final configurations must have zero Y")
         audit_seconds = float(audit["worker_seconds"])
         audit_seeds = expected_seeds
     row = {
@@ -462,6 +468,15 @@ def _check_row(row: Any) -> None:
     if row["worker_runs"] == 0 and (row["y_raw"] != 0 or row["audit_worker_seconds"] != 0 or \
             row["final_config_hash"] != row["start_config_hash"]):
         raise D3COutcomeError("a zero-run D.3c row must have zero Y, zero audit charge and unchanged config")
+    if row["start_config_hash"] == row["final_config_hash"] and row["y_raw"] != 0:
+        raise D3COutcomeError("identical D.3c start/final configurations must have zero Y")
+    if row["arm"] != "A5" and float(row["sidecar_gpu_seconds"]) != 0:
+        raise D3COutcomeError("only A5 may charge sidecar GPU time")
+    if row["arm"] == "A0" and (float(row["controller_seconds"]) != 0 or row["verifies"] != 0 or
+                               row["unfundable"] != 0 or row["value_skips"] != 0):
+        raise D3COutcomeError("A0 cannot have controller, verify, unfundable or value-skip charges")
+    if row["arm"] != "A0" and row["duplicates_executed"] != 0:
+        raise D3COutcomeError("controlled D.3c arms must skip rule-layer duplicates")
     _check_ended_on(row)
 
 
@@ -587,6 +602,7 @@ def analyse(table: Mapping[str, Any], *, bootstrap_seed: int, boot: int = BOOT) 
     return {
         "schema": ANALYSIS_SCHEMA, "stage": STAGE, "baseline_policy": table["baseline_policy"],
         "bootstrap": {"replicates": boot, "seed": bootstrap_seed, "generator": "numpy.random.Generator(PCG64)",
+                      "interval": "95% percentile bootstrap, linear quantile",
                       "resampling": "paired whole instances within node; duplicate draws are distinct"},
         "per_node": per_node, "coverage": coverage, "compute_and_mechanisms": compute_and_mechanisms,
         "charges": charges,

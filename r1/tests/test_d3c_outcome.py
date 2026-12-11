@@ -16,9 +16,10 @@ def _h(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def _compute():
+def _compute(arm="A5"):
     return {"worker_seconds": 12.0, "baseline_worker_seconds": 1.0, "proposer_gpu_seconds": 4.0,
-            "sidecar_gpu_seconds": 2.0, "controller_seconds": 0.5, "wall_seconds": 20.0}
+            "sidecar_gpu_seconds": 2.0 if arm == "A5" else 0.0,
+            "controller_seconds": 0.0 if arm == "A0" else 0.5, "wall_seconds": 20.0}
 
 
 def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9, skips=69,
@@ -61,7 +62,7 @@ def _campaign(arm, node, seed, *, policy="counted_in_w", baseline=1, executes=9,
     entries.append({"schema": O.LEDGER_SCHEMA, "step": calls, "decision": "campaign_summary", "summary": summary})
     return {"schema": O.CAMPAIGN_SCHEMA, "arm": arm, "node": node, "instance_seed": seed,
             "gpu_model": gpu, "infra_attempts": 1, "start_config_hash": start, "final_config_hash": final,
-            "baseline_worker_runs": baseline, "compute": _compute(), "summary": summary, "ledger": entries}
+            "baseline_worker_runs": baseline, "compute": _compute(arm), "summary": summary, "ledger": entries}
 
 
 def _audit(campaign, *, delta=0.01):
@@ -130,6 +131,13 @@ def test_zero_run_campaign_has_zero_y_and_no_audit():
     row = O.build_row(campaign, None, "counted_in_w")
     assert row["worker_runs"] == row["y_raw"] == row["audit_worker_seconds"] == 0
     assert row["ended_on"] == "llm_call_cap"
+
+
+def test_identical_start_and_final_config_must_have_zero_y():
+    campaign = _campaign("A2", "mlab_cifar10", 71001)
+    campaign["final_config_hash"] = campaign["start_config_hash"]
+    with pytest.raises(O.D3COutcomeError, match="zero Y"):
+        O.build_row(campaign, _audit(campaign), "counted_in_w")
 
 
 def test_unfundable_verify_is_a_declared_terminal_reason():
@@ -214,6 +222,14 @@ def test_loaded_table_refuses_accounting_and_gpu_tampering():
     bad["rows"][0]["instance_id"] = "mlab_cifar10__s71002"
     with pytest.raises(O.D3COutcomeError, match="identity is invalid"):
         O.validate_table(bad)
+    bad = copy.deepcopy(table)
+    bad["rows"][0]["sidecar_gpu_seconds"] = 1.0
+    with pytest.raises(O.D3COutcomeError, match="only A5"):
+        O.validate_table(bad)
+    bad = copy.deepcopy(table)
+    bad["rows"][36]["duplicates_executed"] = 1
+    with pytest.raises(O.D3COutcomeError, match="controlled D.3c arms"):
+        O.validate_table(bad)
 
 
 def test_analysis_is_descriptive_paired_deterministic_and_complete():
@@ -274,7 +290,7 @@ def test_accepted_harness_fixture_accounting_matches_c7(tmp_path):
                 "gpu_model": "NVIDIA RTX 4090", "infra_attempts": 1,
                 "start_config_hash": expected["states"]["start"]["tree_sha256"],
                 "final_config_hash": expected["states"]["lr_0_2"]["tree_sha256"],
-                "baseline_worker_runs": 1, "compute": _compute(), "summary": summary, "ledger": entries}
+                "baseline_worker_runs": 1, "compute": _compute("A0"), "summary": summary, "ledger": entries}
     account = O._account_campaign(campaign, "counted_in_w", production=False)
     assert (account["worker_runs"], account["executes"], account["skips"], account["verifies"]) == (3, 2, 1, 0)
 
