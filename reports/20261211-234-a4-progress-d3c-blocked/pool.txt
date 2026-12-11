@@ -1,0 +1,62 @@
+2026-12-11T22:59:34Z
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+===DATE
+Fri Dec 11 22:59:46 UTC 2026
+===CONDOR_Q_DWONG
+
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/11/26 23:59:46
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+===CONDOR_Q_ALL
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+===CONDOR_STATUS_GPUS_TAIL
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Busy     0     0         0       1          0       0      0        0      0
+          Idle     0     0         3       0          0       0      0        0      0
+      Retiring     0     0         0       2          0       0      1        0      0
+
+         Total     0     0         3       3          0       0      1        0      0
+
+===GPU_STATE_COUNTS
+    184 Claimed
+     15 Drained
+      1 Owner
+     21 Unclaimed
+===UNCLAIMED
+bms1.etp.kit.edu undefined
+bms2.etp.kit.edu undefined
+bms3.etp.kit.edu undefined
+deepthought2.etp.kit.edu undefined
+deepthought.etp.kit.edu undefined
+g4402.nemo.privat undefined
+lx88.etp.kit.edu undefined
+mdm1.etp.kit.edu undefined
+mdm2.etp.kit.edu undefined
+ms02.etp.kit.edu undefined
+ms03.etp.kit.edu undefined
+ms04.etp.kit.edu undefined
+n3125.nemo.privat undefined
+n3126.nemo.privat undefined
+n3126.nemo.privat undefined
+n3320.nemo.privat undefined
+n4202.nemo.privat undefined
+n4202.nemo.privat undefined
+n4211.nemo.privat undefined
+portal1.etp.kit.edu undefined
+portal2.etp.kit.edu undefined
+===LOAD
+ 23:59:46 up 114 days, 17:19,  1 user,  load average: 0.94, 2.07, 2.51
+              total        used        free      shared  buff/cache   available
+Mem:            503          24         349           3         129         471

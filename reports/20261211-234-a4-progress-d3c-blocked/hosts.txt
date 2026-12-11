@@ -1,0 +1,29 @@
+2026-12-11T22:59:34Z
+== tasl2 ==
+2026年 12月 11日 星期五 23:00:36 UTC
+TASL-2
+353 MiB, 24564 MiB, 0 %
+---apps---
+---tmux---
+no server running on /tmp/tmux-1008/default
+== tasl7 ==
+Fri Dec 11 10:59:53 PM UTC 2026
+TASL-7
+12512 MiB, 24564 MiB, 90 %
+---apps---
+2842491, 12454 MiB, /home/tianyu/react-retarget/openpi/.venv/bin/python
+---tmux---
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+== ada ==
+Fri Dec 11 11:00:10 PM UTC 2026
+ucrtasl
+0, 8 MiB, 49140 MiB, 0 %
+1, 21762 MiB, 49140 MiB, 98 %
+2, 3317 MiB, 49140 MiB, 96 %
+3, 6307 MiB, 49140 MiB, 99 %
+4, 6495 MiB, 49140 MiB, 100 %
+5, 8 MiB, 49140 MiB, 0 %
+6, 8 MiB, 49140 MiB, 0 %
+7, 5 MiB, 49140 MiB, 0 %
+---df---
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1

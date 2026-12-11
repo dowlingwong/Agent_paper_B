@@ -1,0 +1,68 @@
+2026-12-11T22:59:34Z
+ucrtasl
+===TMUX
+a4-predict-20261211b: 1 windows (created Fri Dec 11 13:01:37 2026)
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+===DONE
+ls: cannot access '/data1/zli538/a4-predict-20261211a/DONE': No such file or directory
+===RUNLOG
+utc_start=2026-12-11T21:01:37Z
+host=ucrtasl user=zli538 root=/data1/zli538/a4-predict-20261211a run_id=a4-predict-20261211a
+code=265d16162c1e1738d5677dcf0b1894fb7d18cb64 review=0ea2bc48317156956ac015093f90efaac908065d manifest=5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6
+execution_head=265d16162c1e1738d5677dcf0b1894fb7d18cb64 execution_status=0
+authority_head=88821f8647346cc7f120683336a62dd9d918a5cc authority_origin_main=88821f8647346cc7f120683336a62dd9d918a5cc
+precheck_rc=0
+{"free_mib_at_selection": 39261.0, "gpu_index": 1, "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f", "host": "ucrtasl", "preflight_measurement": {"path": "/data1/zli538/a4_preflight_20261211i/measurement-20261211i.json", "sha256": "99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85"}, "selected_utc": "2026-12-11T21:03:29+00:00"}
+admission_predict_rc=0
+admission_pin {'path': '/data1/zli538/a4-predict-20261211a/admission-predict.json', 'sha256': '3f5db4a5cef82ccc1b5709a4e11d6fa76ead0fbede3992d26a8850b3713d5a96'}
+predict_server_pid=483496
+health_ok tag=predict iter=3
+===COUNTS
+rows=3627 status={'valid': 3627} finish={'stop': 3627} fallback=0 dup=0 unique=3627
+mtime=2026-12-11T22:59:49Z
+===SHA
+7a13205df1eee3a81d0e181e3f52f2ad920675dc653f841bf95756d4925233f1  /data1/zli538/a4-predict-20261211a/attempt-01/calls.jsonl
+c027a076152defa15524761b5434f47be596dad5a4c8400e1d07739515ba9716  /data1/zli538/a4-predict-20261211a/run.log
+===LEASE
+{
+ "admission": {
+  "path": "/data1/zli538/a4-predict-20261211a/admission-predict.json",
+  "sha256": "3f5db4a5cef82ccc1b5709a4e11d6fa76ead0fbede3992d26a8850b3713d5a96"
+ },
+ "free_mib_at_selection": 39261.0,
+ "gpu_index": 1,
+ "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "host": "ucrtasl",
+ "preflight_measurement": {
+  "path": "/data1/zli538/a4_preflight_20261211i/measurement-20261211i.json",
+  "sha256": "99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85"
+ },
+ "selected_utc": "2026-12-11T21:03:29+00:00"
+}===GPU
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 8 MiB, 49140 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 21762 MiB, 49140 MiB, 97 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3317 MiB, 49140 MiB, 96 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 6307 MiB, 49140 MiB, 99 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 6495 MiB, 49140 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 8 MiB, 49140 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 8 MiB, 49140 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 483496, 21684 MiB, /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 2633739, 28 MiB, nvidia-cuda-mps-server
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 408858, 3228 MiB, ../.venv-gs/bin/python
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 842141, 28 MiB, nvidia-cuda-mps-server
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 841918, 3016 MiB, ../.venv-gs/bin/python
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 842097, 3226 MiB, ../.venv-gs/bin/python
+GPU-379470db-a02e-893a-57a0-71b119173890, 842143, 28 MiB, nvidia-cuda-mps-server
+GPU-379470db-a02e-893a-57a0-71b119173890, 841920, 3227 MiB, ../.venv-gs/bin/python
+GPU-379470db-a02e-893a-57a0-71b119173890, 892539, 3150 MiB, ../.venv-gs/bin/python
+===DRIVER
+    PID    PPID     ELAPSED   RSS STAT CMD
+ 467366 1920140    01:58:14  3532 Ss+  bash -c bash /data1/zli538/run_a4_predict_20261211a.sh; echo EXIT:$? >> /data1/zli538/a4-predict-20261211a/tmux.exit 2>/dev/null
+ 467370  467366    01:58:14  4128 S+   bash /data1/zli538/run_a4_predict_20261211a.sh
+ 483496       1    01:56:20 10390888 Rl+ /data1/zli538/paperb_d3a_20261129/opt/llama.cpp/build/bin/llama-server -m /data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf --host 127.0.0.1 --port 18080 -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} -ctk q8_0 -ctv q8_0 --no-webui
+ 485017  467370    01:56:10 214768 Sl+ /data1/zli538/paperb_p4_20261127/venv/bin/python -m r1.c3.a4_run predict --run-root /data1/zli538/a4-predict-20261211a --repo-root /data1/zli538/a4-predict-20261211a/authority --attempt 1 --inputs-sha256 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6 --run-id a4-predict-20261211a --authorization docs/r1/authorizations/c3_a4_predict_only_20261211.md --authorization-sha256 5f2075b7fc25b7cfede8bc4ba32b09df24fa278fbe4634f603118336cd34c0e6 --lease /data1/zli538/a4-predict-20261211a/lease.json --endpoint http://127.0.0.1:18080 --server-pid 483496 --preflight-peak-mib 21676
+===DF
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1

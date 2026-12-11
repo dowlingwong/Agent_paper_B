@@ -1,0 +1,32 @@
+2026-12-11T22:59:34Z
+== main
+c0dc5297b07d5ab4546f1496d677de0a17fd1356 2026-12-11 23:21:58 +0100 Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+== coord/coordinator
+eb5dd196dbefdbac9b8edfecee0eada8a2d8fc65 2026-12-11 23:22:01 +0100 coord: D.3c B1/B2 on main
+== coord/compute
+fceaeb01534464ae9048482e222381686bb03c35 2026-12-11 23:26:51 +0100 compute 233: A4 live at 2,478/6,655; D.3c blocked; pool watch
+== latest compute task cards (commit date)
+2026-12-07 22:31:28 +0100 d2999abdb  tasks/compute/20261207-06-p4-grid-exports.md
+2026-12-10 01:25:36 +0100 f14e7eb35  tasks/compute/20261208-01-d3b-priority.md
+2026-12-10 01:25:36 +0100 f14e7eb35  tasks/compute/20261209-01-step5-dev-blind.md
+2026-12-11 22:25:15 +0100 f5baa001d  tasks/compute/20261210-01-hpo-ref-prep.md
+2026-12-11 18:25:23 +0100 8219be631  tasks/compute/20261210-02-d3c-smoke.md
+2026-12-11 04:30:24 +0100 a24c3f480  tasks/compute/20261211-01-theory-diagnostics-run.md
+== queue commits after 20261211-01 card
+f5baa001d coord: A4 predict live; deviations dispositioned
+041d2bac1 coord: A4 signed and launched; D.3c policies recorded
+8219be631 coord: D.3c C5/C6/C8 carded; two policy choices to the author
+da6e5a42a coord: A4 root fix on main; rebuild + note update carded
+f91e021ff coord: A4 review binding on main; rebuild cleared
+86f3da2f2 coord: A4 proc fix on main; Ada steps cleared
+ee19f980a coord: A4 split fix on main; build-inputs cleared
+== commits on main after A4 authority 88821f86
+c0dc5297b Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+9fb25f4f1 Merge review-20261212-d3c-b1-b2
+cfe33731e Merge local-20261212-d3c-bundle-b1-b2
+a3dd35dc8 review(r1): independent D3C-B1/B2 tier-E review
+dbad0b6c5 test(d3c): cover repository-default Python 3.13 fixture hashes
+ff3ba4985 Merge remote-tracking branch 'origin/main' into local-20261212-d3c-bundle-b1-b2
+994d4d615 test(d3c): pin normalized fixture hashes by Python version
+217c0b8d0 fix(d3c): fence G.5 featurizer and stabilize fixture modes
+== release-row search after 88821f86

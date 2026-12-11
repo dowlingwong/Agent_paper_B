@@ -1,0 +1,42 @@
+2026-12-11T22:59:34Z
+== main
+c0dc5297b07d5ab4546f1496d677de0a17fd1356 2026-12-11 23:21:58 +0100 Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+== predeclaration on main
+fb663aa94a698e13ecb9b05e4dfa9a2ce55444f5ab74df9ac9128b8d9de31c01  -
+3:`local/20261210-05` · pin-fill unit · Tier E · `approved: false` · `frozen: false`.
+20:approved: false
+21:frozen: false
+32:baseline_policy: <author decision: counted_in_w | separate_shared_setup>
+33:verify_seed_policy: <author decision: per_call | fixed_pair>
+39:paper_code_candidate: 717f54500c4a30dc8d184e4d3de195fef35406fa
+41:launch_paper_commit: <pending: coordinator-published integration commit with the pinned code bytes>
+75:`baseline_policy: <author decision: counted_in_w | separate_shared_setup>`
+86:`verify_seed_policy: <author decision: per_call | fixed_pair>`
+346:  `launch_paper_commit` with a commit carrying the exact pinned bytes;
+== auth draft branch
+b060b0c0df5d1dbba4c3e9830fc2aeae80cd70fb 2026-12-11 19:59:06 +0100 Draft D.3c engineering smoke authorization
+b330e078f34b9f675227036d09158b70bcd737084328a44f4f720c4043ad3686  -
+10:approved: false
+15:paper_commit: <pin>
+16:harness_commit: <pin>
+17:launch_spec_sha256: <pin>
+18:independent_review_commit: <pin>
+20:baseline_policy: <author decision>  # recommended counted_in_w
+21:verify_seed_policy: <author decision>  # recommended per_call
+== per-call runner branch
+61714aac7a59af108577a3a7e917d54ef07afcca 2026-12-11 23:11:09 +0100 feat(d3c): wire per-call verify-seed provider into C5
+per_call_in_main=NO
+== per-call review branch search
+origin/local-20261212-d3c-per-call-runner 61714aac7
+== launch card search
+tasks/compute/20261210-02-d3c-smoke.md
+== signed d3c notes
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md
+== coordinator state tail
+
+**22:00 (11 Dec):** AUTHOR signed the A4 run authorization and decided the D.3c policies → signed note c3_a4_predict_only_20261211.md (5f2075b7; only approved/signed_utc/signed_by changed; row cell = a4_freeze.auth_row_text verified) + PLAN §10 11 Dec (d) R1-A4-PREDICT-ONLY and R1-D3C-POLICIES on main 88821f86 (D8 OK). Compute cleared: dry-run → admit → predict → replay → score. Local: D.3c per_call seed unit after B1/B2.
+
+**22:30:** A4 predict attempt 1 LIVE (compute 231): R2-M2 dry-run PASS (receipt ca281803; 6,658 / 3 inert / 470 primary-dev / 3,355 training; no test/eval read); 175/6,655 calls valid, 0 fallbacks at 21:18Z; projection ≈9.1 held device-h (crosses the 8 h reporting line; report not stop). Launch-1 pre-attempt STOP (runtime/manifest check defect) preserved; authority-bundle deviation accepted with a live release check at sealing. Told the author.
+
+**23:30:** D.3c B1/B2 fixes MERGED to main (suite 0 new failures; D8 OK; worker review a3dd35dc accepted). A4 predict 1,300/6,655 at 0 fallbacks (compute 232; ~28 calls/min).
