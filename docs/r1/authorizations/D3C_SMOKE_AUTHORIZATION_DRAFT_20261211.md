@@ -1,0 +1,194 @@
+# D.3c code-diff engineering smoke authorization draft
+
+Task `writer/20261211-03` · Tier E · `ENGINEERING_ONLY`.
+Authority is published [PLAN §10](../PLAN.md#10-open-decisions), especially
+R1-D3C-SCOPE-Q1-Q8, R1-D3-ORDER and R1-STAGE-APPROVAL. Scope follows the
+[reviewed smoke specification](../proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md).
+Its SHA-256 is `7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9`.
+
+```text
+approved: false
+stage: d3c_smoke
+classification: ENGINEERING_ONLY
+signed_by: <author signature>
+signed_utc: <author signature>
+paper_commit: <pin>
+harness_commit: <pin>
+launch_spec_sha256: <pin>
+independent_review_commit: <pin>
+launch_id_and_fresh_attempt_root: <pin>
+baseline_policy: <author decision>  # recommended counted_in_w
+verify_seed_policy: <author decision>  # recommended per_call
+```
+
+Can the four controllers run on the T1 code-diff interface under the same
+worker-run and call caps, with the frozen A5 forecaster sharing the worker
+card? A fixed fixture tests the decisions and accounting. Eight Fashion-MNIST
+campaigns test the live paths and measure resource use. A PASS establishes
+engineering readiness on that configuration. The smoke records no terminal
+audit gain, arm-performance contrast or scientific verdict. All smoke outputs
+stay outside training, tuning, arm selection and evidence analysis. Keep
+sealed labels, test partitions and evaluation values sealed.
+
+## 1. Roster and accounting
+
+| Field | Draft scope |
+|---|---|
+| Live node and roster | `mlgym_fmnist` only, with A0, A2, A3 and A5 at each of instance seeds 79,001 and 79,002, eight campaigns. Use the same initial code and dataset fingerprint, train/split and manager seed per instance, initialization contract and proposer settings across arms. Keep separate ledgers. |
+| Proposer and memory | `gemma4_31b` thinking off, `manager_proposal/v2-diff`, `history`, as in the T1 design. Bind the GGUF, server, flags and schema to the reviewed launch manifest. |
+| Arm paths | A0 has no controller and executes applicable duplicates with the strict-improvement keep rule. A2 uses the diff rule layer and table prior. A3 and A5 use their frozen T1 forecasters with the A2 control logic. |
+| Charged caps | W = 20 worker runs and at most 80 charged LLM calls per campaign. Aggregate maxima are 160 worker runs and 640 charged calls across the smoke. A pre-execution skip charges its call and no worker run. A two-pair verification charges up to four worker runs, one candidate and one incumbent per pair. Report A5 inference separately. Record the end reason and preserve attempted-versus-charged accounting, including R1-NO-TIMEOUT treatment of infrastructure reissues. |
+| Baseline | `<author decision>` (recommended `counted_in_w`). Under this recommendation, each campaign charges its baseline inside W and binds the same start identity across the arms on its instance. The specification's alternative shared setup uses one separately receipted and metered start evaluation per seed, outside W. If chosen, bind the reviewed harness/C5 adaptation and reconcile aggregate setup charges separately. |
+| Verify selection | `<author decision>` (recommended `per_call`). With the recommendation, instance index `i = seed − 79001`, call index `j = 1…80`, and pair index `p = 0,1` select `79201 + 160i + 2(j−1) + p`. The two inclusive reservations are 79,201–79,360 and 79,361–79,520. A0 has no verify action. If the author chooses `fixed_pair`, bind the authorized call index and its pair for each instance and document the reuse. |
+| Audit readiness | Exercise start/final snapshot reconstruction, paired-seed mapping, hardware pairing, cache identity, and smoke-seed refusal by the evidence path on fixed fixtures. The live smoke uses validation runner status and accounting. No terminal Y audit or Y(w) collection is in scope. |
+
+Re-run the seed-namespace checker on the published launch tree. The accepted
+candidate receipt covers the two smoke instances and 320 verify reservations.
+The current C5 and harness integration support `counted_in_w` and `fixed_pair`
+and explicitly refuse `per_call`. If the recommendation is approved, bind the
+reviewed per-step harness and C5 wiring and show that two calls use their two
+distinct pairs before live launch. Keep the two author slots open until the
+choices appear in the signed record.
+
+## 2. Launch bindings
+
+The coordinator resolves every `<pin>` against the published, reviewed trees
+and stages the final note for Tier E review and author signature. Compute
+checks the exact note, commits and launch manifest before taking a lease or
+starting a model. The candidate commits below identify review provenance.
+Their corresponding launch pins remain open until publication and verification.
+
+| Unit | Published launch pin | Engineering candidate and independent review |
+|---|---|---|
+| Harness C1 controller hook | `<pin>` | `c9d26a8decd7c7f7e1dfc5502fe20bac338ee48e` · review `b3eba6d873e3158f593a4cfe8ceab0c54f4755be` |
+| Harness C2 run and call caps | `<pin>` | `6228840445490527768513207b5a4af0ddd88866` · review `821000c27493f1b96cd3305a9e6e386eb8ad40e1` |
+| Harness C3 diff rule and A0 switch | `<pin>` | `3e25782732103c85ebf5114ec830732582b56a7f` · review `69c90990b2c59b7c25198f3a12bcfd8a248c66d3` |
+| Harness integration and fixed fixture | `<pin>` | Harness `0af0a49c4bee598231ab6f2193d3e25a93838a9b` and research `b8081b6a4477dc9cb045430a935b90f085ec245f` · joint review `2fc387b06687635e0628de583919391b2e664462` · fixture manifest SHA-256 `bcc3a2409e174540b5564594c288ab292288b34cf6b1c2d4b1c9ee9570f1afb9` |
+| C4 online/offline features | `<pin>` | `6210b29a261a793b731bc7a079ffd044fedaec33` · review `bb349135fba1ce84caebfc92d97013ad3203e680` |
+| A5 deployment binder | `<pin>` | `d514a6259e3aadc717361bf84b414b29f32decb2` · review `40d8b61238f9ff16825d8b0015b284cdb0ce8bab` |
+| C9 seed namespaces | `<pin>` | `7cfb99b4c87f3ccf76748a16a3595e7870e7c883` · review `e0d52f10865fa57c177522dd4d3ba79dd3b30a9b` · candidate PASS receipt SHA-256 `ca8bdb13b8d7d3efb4099bbdf7bfd8a206911f5574e760bebc30291c10e0c4c0` |
+| C7 accounting and analysis | `<pin>` | `21405d93905037a0f9c739d1327efb56b0d3b44d` · review `2caad0326f4e0fdb122932e68fc4368993feb83c` |
+| C5 runner, C6 audit adapter, C8 placement | `<pin>` | `717f54500c4a30dc8d184e4d3de195fef35406fa` · review `a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc`, ACCEPTED WITH MINORS overall |
+| Policy adapters, if required by the signed choices | `<pin>` | Exact code, independent review and fixture receipt `<pin>` |
+
+Before launch, bind the following inputs as well.
+
+- **Release basis.** Bind the applicable G.5 completion and host-release receipts
+  `<pin>`, the T1 train/dev release receipt SHA-256
+  `aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604`, and the
+  [confirmed arms-frozen record](../arms_frozen/C3_ARMS_FROZEN_20261208.md)
+  SHA-256 `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178`.
+  Record the node-specific cross-host PASS if a paired readiness check uses a
+  second host and the first host's noise floor.
+- **A2/A3.** Bind the Fashion-MNIST entry of
+  `docs/r1/reports/arms_t1_20261206/a1_a2_constants.json` from SHA-256
+  `6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c`.
+  The frozen A3 T1 checkpoint and calibration SHA-256s are
+  `0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3` and
+  `dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8`.
+  Rehash the staged artifacts against the frozen entries.
+- **A5.** The accepted deployment manifest is
+  `docs/r1/proposals/d3c_sidecar_20261211/DEPLOYMENT_PINS.json`, candidate
+  SHA-256 `8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd`.
+  In the published manifest `<pin>`, bind and rehash the frozen base files,
+  checkpoint tree and manifest, adapter, head, temperature calibration, P.4
+  pin and host configuration. The candidate composite deployment digest is
+  `a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e`.
+  Bind the actual TASL serving runtime and image `<pin>` and verify the live
+  endpoint exposes the same deployment identity and device UUID.
+- **Runtime and snapshots.** Bind the Fashion-MNIST node spec, metric direction,
+  dataset manifest and snapshot, start tree and per-seed initialization,
+  benchmark-worker interpreter and environment, T1 census run-budget basis,
+  proposer file/server/flags/schema and network endpoint, sidecar runtime,
+  fixture tree and checkers, C7 analysis bytes, host/card UUIDs, driver, worker
+  CPU set and memory reserves `<pin>`. Bind the exact `r1_d3c_launch/v1`
+  smoke manifest to the note. C5's audit-K field is a schema binding. The fixture
+  alone exercises paired audit logic.
+- **Preflight tests.** Verify the noise-floor import closure and T0 loop
+  identity on the final harness. Record fixture, focused and matched full
+  `r1/tests` comparisons with zero new failures against the base, and use a
+  clean detached checkout of the exact reviewed launch commits. Compute 227
+  reports 51 focused passes and two broader-suite failures reproduced on its
+  base, but has no full-suite comparison for C5/C6/C8. The two fixture/accounting
+  failures share a baseline-tree identity error. Demonstrate a PASS for the
+  required fixture and identity checks on the final launch environment before
+  admission and record the disposition of both failure IDs.
+
+## 3. Placement and resource accounting
+
+Use the TASL-7 RTX 4090 for the proposer and the TASL-2 RTX 4090 for the worker.
+Use a reviewed, fixed-seed-checked TASL-2 CPU set excluding CPUs 8–11. The
+first A5 placement check is Q6(a), beside the worker on TASL-2. Verify the
+worker, sidecar and endpoint UUIDs agree, acquire the GPU and CPU leases, and
+bind the measured worker reserve, sidecar peak, headroom and free-memory
+receipt. Measure overlap and show the sidecar idles while training runs.
+Record other compute processes as counts and memory at start and end. If the
+co-resident fit or idle check fails, seal the result and route Q6(d) for a
+separately bound smoke on a fixed A5 card. Bind the alternate placement before
+using it. The two other T1 pilot nodes each need a separately bound worker and
+sidecar memory/runtime preflight before production can be considered.
+
+The proposed smoke planning bound is **6.2 held GPU-h** for the two-card,
+co-resident path with `counted_in_w`. The scoping memo's Fashion-MNIST timing
+basis gives `2 × 8 × (80 × 10.87 + 20 × 13.03 × 1.25) / 3600 = 5.31 GPU-h`
+for the campaigns. One staging session at the memo's 1,500 s per card adds
+0.83 GPU-h. Record actual staging and failed attempts separately. If the
+signed baseline or placement changes, include the shared setup or distinct
+sidecar card in the projection before signature. GPU-hours are a reporting
+line under R1-NO-TIMEOUT. Count held time once per physical card and record
+active sidecar time and peak memory separately. Report charged work, tokens,
+proposal overhead, worker seconds, sidecar inference and idle overlap, actual
+lease duration, and call/run ratios by arm. Use the observations and bound
+node-specific preflights to update the 144-campaign projection. Q8 sets that
+later stage's reporting line at 150 GPU-h or the higher smoke-backed
+projection, reported before production signature.
+
+## 4. Acceptance record and STOP rules
+
+1. Reproduce the fixed diff fixture through parse, apply-check, equivalent
+   no-op, duplicate, E1 execute/skip, two-pair verify and E2 keep. Assert the
+   applicable A0 duplicate executes and the controlled duplicate skips.
+   Reconcile charged calls and runs, the baseline and the actual post-edit
+   state hashes. Bind matching start identities across arms on each seed.
+2. Compare the offline and live feature bytes, diff excerpt, model input and
+   cache key on identical fixtures at calls 20, 21, 79 and 80. The D.3c
+   horizon uses `1 − prior charged manager calls/80` and the charged manager
+   call index. Record that calls 21–80 are beyond the G.5 training index range.
+3. Exercise the live A5 serving path on the fixed fixture before campaigns.
+   It must return 12 finite, calibrated, normalized bin probabilities with
+   the pinned output identities. On the stub endpoint inject a malformed
+   response, digest mismatch and disconnect. Verify fallback logging, the
+   reviewed protocol STOP and preservation of infrastructure failures.
+   Bind the reviewed live fallback disposition before admission.
+4. Seal eight completion receipts. Each arm on each seed must reach its
+   intended controller path and complete at least one valid worker execution.
+   On both seeds A5 must log an accepted response from the real sidecar with
+   the pinned calibration identity. Match execution records and snapshots to
+   ledger entries and charges by reason. Verify the cap and end reason for
+   every campaign. Seal missing coverage with its reason if a check fails.
+5. Record a desk-only assessment of a simple task-level margin reference.
+   Check on the fixed fixture whether one node-level margin in the oriented
+   validation metric could be expressed with the same keep interface and
+   accounted runs. Record the prospective source of a frozen development-only
+   margin, comparability with the existing arms, any added campaign cost, and
+   the recommendation for the coordinator and author. The smoke roster stays
+   at four arms. The check fits no margin on smoke outputs and makes no
+   performance claim.
+6. Seal the manifest and checksums, namespace and fixed-fixture records,
+   identity and sidecar checks, roster and ledger counts, snapshot and audit
+   readiness checks, host and lease records, resource projection and margin
+   assessment, with an explicit PASS or exact failed check. Bind the reviewed
+   engineering summary and seal digest before the author considers the
+   separate production pre-declaration and launch note.
+
+A missing or mismatched pin, unsupported policy, seed collision, data-boundary
+breach, wrong state or pairing, protocol failure, cap/accounting violation,
+failed required fixture or unchecked admission prevents launch or stops the
+attempt. Preserve and report the scene and unresolved coverage. Apply the
+R1-G1B-TIMEOUT proposal run budget only on a card that had the run to itself.
+Shared-card budget hits or OOM, resets and host/transport losses follow the
+infrastructure rule in R1-CARD-SHARE. Seal their charges and run records, and
+retry the same authorized affected unit in a fresh attempt directory on the
+same hardware class. An infrastructure loss supplies no outcome. Keep each
+attempt's recorded ID and verify earlier IDs before retry. Wall time decides
+no acceptance or outcome.
