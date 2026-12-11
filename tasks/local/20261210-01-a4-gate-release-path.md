@@ -79,3 +79,11 @@ missing values; keep strictness for every other file and refuse NaN in IDs/keys/
 table hash is still checked on the raw bytes. Tier-E review of the delta; full suite; the coordinator re-merges and Compute retries
 `build-inputs` from the new code commit (the signed A4 code_commit binding moves with it — say what changes in the draft authorization).
 Also note: run Compute steps from a detached checkout of the exact signed code_commit (attempt a refused on main HEAD — expected).
+
+## NaN-reader review NOT ACCEPTED @ 0d89bf89 (`review-20261210-a4-code-claude` @ b2fa040a) — one more fix
+**B1:** the Sweep 1 table (d0048567…, same c3_features/v3 featurizer) is still read with `_strict_jsonl` in `build_inputs`
+(a4_run.py:1203/1206) and `load_signed_manifest` (:1387) → the next build-inputs will STOP on it. Read it with `_feature_table_jsonl` and a
+`sweep1` schema equal to the Sweep 2 nullable set, in both places; keep proposal_id, node and the two hash fields strict; regression test.
+Minor: in `build_inputs`, check the raw-byte SHA-256 before parsing (swap the two lines). Compute (values-free) should confirm every Sweep 1
+row's `node` is in `t0_nodes` (the out-of-scope check would refuse e.g. openml_wdbc). Report the new tip; the coordinator re-checks only
+that change, then merges.
