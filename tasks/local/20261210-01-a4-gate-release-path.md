@@ -108,3 +108,13 @@ and selects on all eight T0 nodes plus T1; the seven-node `t0_nodes` is the eval
 accept WDBC rows in Sweep 1 and Sweep 2 (nothing skipped; `sweep1_excluded_nodes` empty or removed); PRE-SELECT expected nodes = all eight
 T0 + T1; keep the seven-node set only where evaluation uses it. Keep the nullable-NaN reader and hash-before-parse. Tests; matched full
 suite; report the tip for a recheck of just this change.
+
+## Next A4 blocker (compute 206, values-free) — `metric` in the signed tables
+Counts confirmed: Sweep 2 5,012 rows incl. 616 openml_wdbc; Sweep 2 ∪ G.5 = 6,658 unique IDs, ID-set digest 9ebc6139… = the A5 roster
+digest; NaN only as numeric feature values (Sweep 1 780, Sweep 2 2,204, G.5 0); no numeric ±Infinity; G.5 has 61 *string* "-Infinity"
+values in `delta_hat`. **Blocker:** `metric` is in `FORBIDDEN_TABLE_FIELDS` (a4_run.py) and is present in every Sweep 1/Sweep 2 row, so
+build-inputs STOPs at the first row. Coordinator decision (engineering, no scope change): the reader must **project the rows to the
+allowed fields before the forbidden-field check** — drop `metric` (and any other forbidden field) at load, record which fields were
+dropped and their counts in the inputs manifest, and assert by test that no dropped field can reach the features, prompt, PRE-SELECT or
+calibration; the table hash stays checked on the raw bytes. Confirm the G.5 string "-Infinity" in `delta_hat` is handled exactly as A3/A5
+handle it (or that delta_hat is not an A4 input). Push, tests, matched full suite; coordinator recheck of just this delta.

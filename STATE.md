@@ -1114,3 +1114,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **07:00:** Local delivered the corrected eight-T0-node A4 rule (33861bf9) → coordinator recheck routed. Compute doing the values-free node/NaN-Infinity counts. step-5 172.59 CNY.
 
 **08:00:** A4 reader fixes MERGED to main (suite SAME-FAILURE-IDS; D8 OK; release.py unchanged). Compute cleared to rerun the A4 Ada steps (counts → build-inputs → measure/admit/preflight → dry-run).
+
+**08:15:** Compute 206 values-free counts PASS (6,658 IDs = A5 roster digest 9ebc6139; WDBC 616 rows in Sweep 2; NaN only numeric features; no numeric ±Inf; G.5 has 61 string "-Infinity" in delta_hat). New A4 blocker: forbidden field  present in all Sweep 1/2 rows → coordinator decision: project to allowed fields at load (drop + record), carded to Local. Local idle → restarted.
