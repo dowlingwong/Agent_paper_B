@@ -1,0 +1,86 @@
+Compute 20261211-215 capture — A4 build-inputs PASS; measure STOP on runner tr defect
+Collected 2026-12-11T10:15Z by the Compute worker on the Mac; host evidence from Ada (ucrtasl).
+
+== refs at cutoff ==
+origin/main                 673d5ff6317fa18571ceb20ade4dfe83d49727b6
+origin/coord/coordinator    ee19f980a46ae810c2b91f735524624fc0c72338
+origin/coord/compute        6d59d067934a9fabc56e3205574abea46da2a6bf
+
+== attempt f (a4-build-inputs-20261211f, Ada) ==
+DONE rc=0
+utc_end=2026-12-11T09:55:23Z
+manifest_sha256=ab6d82394bdc02da2dd0ed9651b82553fdc052fc19ae46cf859fc5a509583b23
+dropped_forbidden_fields={"g5": {}, "sweep1": {"metric": 4999}, "sweep2": {"metric": 5012}}
+n_predictions=6658
+proposal_ids_sha256=9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010
+code/head checks before the run:
+  code_head=c04ffc2aeba790d4dd75382d16e298504229363d code_status_after=0
+  a4_run=2c3d7c1c4869b94c7aab3e7a2f03854e122f1cd0d0468394307ca278d3ed8056
+  a4_freeze=c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8
+  amendment=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+Full log preserved at reports/20261211-215-a4-preflight-stop/attempt-f-build-inputs.log;
+manifest at reports/20261211-215-a4-preflight-stop/attempt-f-inputs-manifest.json.
+
+== attempt h (a4-preflight-20261211h, Ada) ==
+tmux pane_pid=25659; root /data1/zli538/a4_preflight_20261211h; started 2026-12-11T10:08:28Z
+leased_uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f gpu_index=1 free_mib=39328
+  gpu_name=NVIDIA_RTX_6000_Ada_Generation driver=545.23.08
+measure_server_pid=31602
+health_ok tag=measure iter=5
+measure_rc=2
+--- measure stderr ---
+{"kind": "infrastructure", "pass": false, "reason": "server command line: command failed", "schema": "r1_c3_a4_stop/v1"}
+server log (pinned argv, load only; no forecast call):
+  llm_load_model ... model loaded
+  srv llama_server: listening on http://127.0.0.1:18080
+  operator(): cleaning up before exit...
+server_stopped tag=measure
+DONE rc=2
+The measurement JSON is empty (0 bytes); no measurement receipt exists and the lease has no
+preflight_measurement pin. No attempt-NN, admission, post-load preflight or prediction ran.
+
+== deterministic defect: tr gets the /proc file as an operand ==
+$ sleep 120 & p=$!
+$ /usr/bin/tr "\0" "\n" /proc/$p/cmdline
+/usr/bin/tr: extra operand ‘/proc/55578/cmdline’
+Try '/usr/bin/tr --help' for more information.
+tr_with_file_rc=1
+$ /usr/bin/tr "\0" "\n" < /proc/$p/cmdline
+sleep
+120
+tr_stdin_rc=0
+$ /usr/bin/tr --version | head -1
+tr (GNU coreutils) 8.32
+The reviewed r1/c3/a4_run.py has the same file-operand form at:
+  746  _measurement_identity  /proc/<pid>/cmdline  ("server command line")
+  750  _measurement_identity  /proc/<pid>/environ  ("server environment")
+  914  _recheck_isolation     /proc/<pid>/environ  ("server environment query")
+  1017 preflight              /proc/<pid>/cmdline  ("server command line")
+
+== attempt g (operator picker error, disclosed) ==
+a4-preflight-20261211g, Ada, started 2026-12-11T10:06:15Z, pane_pid 9941
+rc=7: the wrapper's pick.py used subprocess.run(...).stdout without capture_output=True,
+so stdout was None and no candidate card was selected. No server, port or GPU was touched;
+the attempt directory preserves the rc-7 scene. Attempt h fixed only the wrapper picker.
+
+== live state after the STOP (Ada, 2026-12-11T10:12Z) ==
+tmux a4-preflight-20261211h: absent (script exited rc 2)
+llama-server for this model: absent
+ss -ltn sport = :18080: free
+No HTCondor job submitted by this round.
+
+== GPU selection at the cutoff ==
+index 0 free 16897 MiB; 1 free 39328 MiB; 2 free 16661 MiB; 3 free 23256 MiB;
+index 4 free 21493 MiB; 5 free 16678 MiB; 6 free 22006 MiB; 7 free 39291 MiB.
+All eight are RTX 6000 Ada, driver 545.23.08; all were shared (no empty card). GPU 1 was
+chosen by largest free memory (>= the 34,816 MiB signed floor); the existing co-tenants are
+other users' processes and were never touched.
+
+== hashes of preserved evidence ==
+d0b64128716ff75b553070cee36fe4b26f4276a3bbd1c264bdcece88ddf8b6d7  attempt-h-preflight.log
+590645acac493ff4694296516a6e6f06f8a2afa358bcb2860f8168f0eac39011  attempt-h-measure-stop.json
+b690a36a3f6e2b2941e5189715d4dc420671151b4cb911d8cfdd52f802300a50  attempt-h-server-measure.log
+a3cba915dfdce818937ef36a91dcbae7b10dd87e04fc4ded12d8b127dd6c5a99  attempt-h-runtime.json
+a26db37443bbb0bfac72997a79eea2ed62350b75221de323d149abe636c24762  attempt-h-lease.json
+ab6d82394bdc02da2dd0ed9651b82553fdc052fc19ae46cf859fc5a509583b23  attempt-f-inputs-manifest.json
+364e9df9908297b58c2228c6c76166ecea40a2793e6c24e571b37c677faa1428  attempt-f-build-inputs.log

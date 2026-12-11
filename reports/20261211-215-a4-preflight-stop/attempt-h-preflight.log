@@ -1,0 +1,28 @@
+utc_start=2026-12-11T10:08:28Z
+host=ucrtasl user=zli538
+root=/data1/zli538/a4_preflight_20261211h code_commit=c04ffc2aeba790d4dd75382d16e298504229363d review_commit=35e29160521be08307cfcfedf1d9f9f6c96357bb
+HEAD is now at c04ffc2a fix(r1): accept admissible P3 splits in A4 receipts
+code_head=c04ffc2aeba790d4dd75382d16e298504229363d code_status_after=0
+runtime_ok admission_min_free_mib=34816 port=18080
+leased_uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f gpu_index=1 free_mib=39328 gpu_name=NVIDIA_RTX_6000_Ada_Generation
+lease_written /data1/zli538/a4_preflight_20261211h/lease.json
+measure_server_pid=31602
+health_ok tag=measure iter=5
+measure_rc=2
+--- measure stderr ---
+{"kind": "infrastructure", "pass": false, "reason": "server command line: command failed", "schema": "r1_c3_a4_stop/v1"}
+0.00.169.837 W Setting 'enable_thinking' via --chat-template-kwargs is deprecated. Use --reasoning on / --reasoning off instead.
+0.00.171.227 I srv  llama_server: initializing ...
+0.00.171.239 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.173.308 I srv  init_listene: The UI is disabled
+0.00.173.311 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.173.385 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.184.790 I srv    load_model: loading model '/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf'
+0.01.901.782 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.902.513 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.946.553 W load: '</s>' is a normal token here, removing it from EOG list
+0.18.241.928 I cmn          init: llama threadpool init, n_threads = 48
+0.18.587.225 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.18.596.473 I srv  llama_server: model loaded
+0.18.596.487 I srv  llama_server: listening on http://127.0.0.1:18080
+server_stopped tag=measure

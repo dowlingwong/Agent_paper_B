@@ -1,0 +1,108 @@
+utc_start=2026-12-11T09:25:50Z
+host=ucrtasl
+user=zli538
+root=/data1/zli538/a4_preflight_20261211f
+code_commit=c04ffc2aeba790d4dd75382d16e298504229363d
+review_commit=35e29160521be08307cfcfedf1d9f9f6c96357bb
+artifact_root=/data1/zli538/a4_preflight_20261211f/inputs-20261211f
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+waiting main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T09:25:54Z iter=1
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+waiting main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T09:29:57Z iter=5
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+waiting main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T09:35:00Z iter=10
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+waiting main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T09:40:02Z iter=15
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+waiting main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T09:45:05Z iter=20
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+waiting main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T09:50:08Z iter=25
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+publication_ok main=673d5ff6317fa18571ceb20ade4dfe83d49727b6 at 2026-12-11T09:55:11Z wait_iter=30
+clone_rc=0
+Previous HEAD position was 0a050c22 fix(r1): project forbidden A4 table fields at load
+HEAD is now at c04ffc2a fix(r1): accept admissible P3 splits in A4 receipts
+code_head=c04ffc2aeba790d4dd75382d16e298504229363d
+main_head=673d5ff6317fa18571ceb20ade4dfe83d49727b6
+code_status_after=0
+review_descendant_ok 35e2916052
+review_scope=docs/r1/reviews/A4_SPLIT_ADMISSIBILITY_INDEPENDENT_REVIEW_20261211.md 
+amendment=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9  docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md
+a4_run=2c3d7c1c4869b94c7aab3e7a2f03854e122f1cd0d0468394307ca278d3ed8056  r1/c3/a4_run.py
+a4_freeze=c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8  r1/c3/a4_freeze.py
+primary_record=4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178  docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md
+rc=0
+utc_end=2026-12-11T09:55:23Z
+manifest_sha256=ab6d82394bdc02da2dd0ed9651b82553fdc052fc19ae46cf859fc5a509583b23  /data1/zli538/a4_preflight_20261211f/inputs-20261211f/inputs_manifest.json
+total 68
+drwx------ 5 zli538 zli538  4096 Dec 11 01:55 inputs
+-rw------- 1 zli538 zli538 53622 Dec 11 01:55 inputs_manifest.json
+drwx------ 2 zli538 zli538  4096 Dec 11 01:55 receipts
+-rw------- 1 zli538 zli538  1008 Dec 11 01:55 runtime.json
+dropped_forbidden_fields={"g5": {}, "sweep1": {"metric": 4999}, "sweep2": {"metric": 5012}}
+n_predictions=6658
+proposal_ids_sha256=9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010
+--- stdout ---
+   },
+   "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+   "template_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+   "template_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75"
+  },
+  "schema": "r1_c3_a4_inputs/v1",
+  "sources": {
+   "g5": {
+    "ids_sha256": "2a90f92d39f4f0b577be4294302b143403ba84840e44d791c1883c6c433b8775",
+    "n_rows": 1646,
+    "path": "inputs/g5/proposals.jsonl",
+    "sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88"
+   },
+   "sweep2": {
+    "ids_sha256": "e684073a9b2786474a15669a826e94a80325f2093e276a2497807a2614bf3ff1",
+    "n_rows": 5012,
+    "path": "inputs/sweep2/proposals.jsonl",
+    "sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9"
+   }
+  },
+  "split_file": {
+   "path": "r1/c3/splits/c3_p3_split_v2.json",
+   "sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"
+  },
+  "sweep1_repeat_keys": "d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5",
+  "sweep1_repeat_keys_path": "inputs/sweep1/repeat_keys.jsonl",
+  "t1_nodes": [
+   "mlab_cifar10",
+   "mlab_imdb",
+   "mlab_ogbn_arxiv",
+   "mlgym_breakout_minatar",
+   "mlgym_cifar10",
+   "mlgym_fmnist",
+   "mlgym_houseprice",
+   "mlgym_titanic"
+  ]
+ },
+ "path": "inputs_manifest.json",
+ "sha256": "ab6d82394bdc02da2dd0ed9651b82553fdc052fc19ae46cf859fc5a509583b23"
+}
+DONE rc=0
