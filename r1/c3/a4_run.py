@@ -1,9 +1,11 @@
 """A4 batch runner, dev replay and PRE-SELECT/isotonic scorer (R1-A4-DECISIONS).
 
 ENGINEERING_ONLY; AI-assisted (Claude).  This module never starts a server and
-never submits a job.  It opens only the bound proposal features, Sweep 1 repeat
-keys, release receipts and receipted train/dev label blocks.  Test labels,
-evaluation values and ``r1_sealed`` paths are refused.
+never submits a job.  It opens only the bound proposal tables, Sweep 1 repeat
+keys, release receipts and receipted train/dev label blocks.  Forbidden
+top-level table fields are projected out before any A4 consumer sees a row;
+raw table bytes remain pinned.  Test labels, evaluation values and
+``r1_sealed`` paths are refused.
 
 Exact Compute handoff
 ---------------------
@@ -116,7 +118,7 @@ MANIFEST_KEYS = {
     "schema", "development", "code_commit", "code_review_commit", "primary_record",
     "split_file", "sweep1_repeat_keys_path", "sweep1_repeat_keys", "a1_constants",
     "t1_nodes", "n_predictions", "proposal_ids_sha256", "sources", "inert_ids",
-    "inert_ids_sha256", "calibration", "runtime",
+    "inert_ids_sha256", "calibration", "runtime", "dropped_forbidden_fields",
 }
 MANIFEST_CAL_KEYS = {
     "population", "ids", "ids_sha256", "n_rows", "positive_ids", "positive_ids_sha256",
@@ -290,6 +292,42 @@ def _feature_table_jsonl(data: bytes, what: str, *, source: str) -> list[dict]:
             raise ProtocolStop(f"{what}: non-finite value outside numeric features on line {line_number} ({path})")
         rows.append(row)
     return rows
+
+
+def _project_table_rows(rows: Sequence[Mapping[str, Any]], *, source: str) -> tuple[list[dict], dict[str, int]]:
+    """Drop forbidden top-level table fields before any A4 consumer sees a row.
+
+    The signed tables carry ``metric`` as provenance.  It is not an A4 feature,
+    prompt, PRE-SELECT or calibration input.  Raw table bytes remain pinned and
+    stored unchanged; only the in-memory rows are projected.  The returned counts
+    are bound into the input manifest and rederived on every load.
+    """
+    if source not in NAN_FEATURE_FIELDS:
+        raise ProtocolStop(f"{source}: unknown feature-table source")
+    projected, dropped = [], {}
+    for row in rows:
+        fields = FORBIDDEN_TABLE_FIELDS & set(row)
+        if fields:
+            projected.append({key: value for key, value in row.items() if key not in FORBIDDEN_TABLE_FIELDS})
+            for field in fields:
+                dropped[field] = dropped.get(field, 0) + 1
+        else:
+            projected.append(dict(row))
+    return projected, dict(sorted(dropped.items()))
+
+
+def _validate_dropped_field_counts(value: Any) -> dict[str, dict[str, int]]:
+    """Validate the exact per-source forbidden-field drop accounting."""
+    if not isinstance(value, dict) or set(value) != {"sweep1", "sweep2", "g5"}:
+        raise ProtocolStop("dropped-forbidden-field accounting has the wrong sources")
+    for source, counts in value.items():
+        if not isinstance(counts, dict):
+            raise ProtocolStop(f"{source}: dropped-forbidden-field accounting is malformed")
+        for field, count in counts.items():
+            if field not in FORBIDDEN_TABLE_FIELDS or not isinstance(count, int) or \
+                    isinstance(count, bool) or count <= 0:
+                raise ProtocolStop(f"{source}: dropped-forbidden-field accounting is malformed")
+    return value
 
 
 def _pin(path: str, data: bytes) -> dict:
@@ -1176,7 +1214,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
     if storage.exists("inputs_manifest.json"):
         raise ProtocolStop("refusing to reuse an input artifact root")
 
-    rows_by_source, raw_tables = {}, {}
+    rows_by_source, raw_tables, dropped_by_source = {}, {}, {}
     for source in ("sweep2", "g5"):
         expected = primary["feature_tables"][source]["proposals_sha256"]
         if tables is not None:
@@ -1192,6 +1230,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
             raise ProtocolStop(f"{source}: feature-table digest differs from the signed primary record")
         if tables is None or isinstance(tables[source], bytes):
             rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
+        rows, dropped_by_source[source] = _project_table_rows(rows, source=source)
         _validate_table_rows(source, rows, primary)
         rows_by_source[source], raw_tables[source] = rows, raw
     all_ids = [row["proposal_id"] for rows in rows_by_source.values() for row in rows]
@@ -1211,6 +1250,7 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
         raise ProtocolStop("Sweep 1 repeat-key table digest differs from the signed primary record")
     sweep1 = list(sweep1_rows) if sweep1_rows is not None else \
         _feature_table_jsonl(raw_sweep1, "Sweep 1 repeat keys", source="sweep1")
+    sweep1, dropped_by_source["sweep1"] = _project_table_rows(sweep1, source="sweep1")
     seen_sweep1 = set()
     for row in sweep1:
         pid = row.get("proposal_id")
@@ -1294,7 +1334,9 @@ def build_inputs(*, artifact_root: str | Path, storage=None, root: str | Path | 
         "t1_nodes": sorted(primary["t1"]["suites"]), "n_predictions": N_PREDICTIONS,
         "proposal_ids_sha256": roster_sha, "sources": sources, "inert_ids": sorted(inert),
         "inert_ids_sha256": _ids_sha(inert), "calibration": calibration, "runtime": runtime,
+        "dropped_forbidden_fields": dropped_by_source,
     }
+    _validate_dropped_field_counts(manifest["dropped_forbidden_fields"])
     if set(manifest) != MANIFEST_KEYS or set(calibration) != MANIFEST_CAL_KEYS:
         raise ProtocolStop("internal input-manifest schema mismatch")
     g5_build = None
@@ -1363,7 +1405,7 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
             not isinstance(cal["library_versions"], dict) or not cal["library_versions"] or \
             not isinstance(cal["receipts"], dict) or set(cal["receipts"]) != {"sweep2", "g5"}:
         raise ProtocolStop("input manifest calibration contract differs")
-    rows_by_source, all_ids, nodes = {}, set(), {}
+    rows_by_source, all_ids, nodes, dropped_by_source = {}, set(), {}, {}
     for source in ("sweep2", "g5"):
         entry = manifest["sources"].get(source) if isinstance(manifest.get("sources"), dict) else None
         if not isinstance(entry, dict) or set(entry) != {"path", "sha256", "n_rows", "ids_sha256"}:
@@ -1372,6 +1414,7 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
         if _sha(raw) != entry["sha256"] or entry["sha256"] != primary["feature_tables"][source]["proposals_sha256"]:
             raise ProtocolStop(f"{source}: signed feature-table digest differs")
         rows = _feature_table_jsonl(raw, f"{source} feature table", source=source)
+        rows, dropped_by_source[source] = _project_table_rows(rows, source=source)
         _validate_table_rows(source, rows, primary)
         ids = [row["proposal_id"] for row in rows]
         if not isinstance(entry["n_rows"], int) or isinstance(entry["n_rows"], bool) or \
@@ -1391,6 +1434,7 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
     if _sha(raw_sweep1) != manifest["sweep1_repeat_keys"]:
         raise ProtocolStop("Sweep 1 repeat-key table digest differs")
     sweep1 = _feature_table_jsonl(raw_sweep1, "Sweep 1 repeat keys", source="sweep1")
+    sweep1, dropped_by_source["sweep1"] = _project_table_rows(sweep1, source="sweep1")
     seen = set()
     for row in sweep1:
         pid = row.get("proposal_id")
@@ -1399,6 +1443,8 @@ def load_signed_manifest(*, storage, path: str = "inputs_manifest.json", expecte
                 FORBIDDEN_TABLE_FIELDS & set(row):
             raise ProtocolStop("Sweep 1 repeat-key table is malformed or out of scope")
         seen.add(pid)
+    if _validate_dropped_field_counts(manifest["dropped_forbidden_fields"]) != dropped_by_source:
+        raise ProtocolStop("input manifest dropped-forbidden-field accounting differs from the signed tables")
     g5_receipt = None
     for source, pin in cal["receipts"].items():
         if not isinstance(pin, dict) or set(pin) != {"path", "sha256"} or \
