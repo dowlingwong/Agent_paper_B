@@ -1,0 +1,7 @@
+A._execution_root() = /Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-222-fix
+authority verify at main, no head: PASS
+two-root execution=code checkout: PASS
+two-root execution=fix checkout (must STOP): ProtocolStop: running HEAD differs from the signed A4 code_commit
+authority HEAD = 8ca9f302cff69940f9906e5aaa5addea28f0a00b
+code HEAD      = faaf7cc4da6b86451a91990bc2e87c572451a408
+fix HEAD       = 265d16162c1e1738d5677dcf0b1894fb7d18cb64

@@ -1,0 +1,24 @@
+== fix commit ==
+265d16162c1e1738d5677dcf0b1894fb7d18cb64
+== main base ==
+8ca9f302cff69940f9906e5aaa5addea28f0a00b
+== hashes: fix vs main ==
+r1/c3/a4_run.py
+  fix  8e9345fe252f9a2ee0cf3ac919eccc89776cce38abb7b91021029ac4855f4332
+  main 1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0
+r1/tests/test_c3_a4_run.py
+  fix  9c4f36800afeef8405d8974a0d7c4769416eb7e78e70ece93132339e5f756d2d
+  main 1d48e41bd0d979cc46a76f497908c413a94076a048043a00e3e254e14707acd9
+r1/c3/release.py
+  fix  5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993
+  main 5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993
+r1/c3/a4_freeze.py
+  fix  c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8
+  main c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8
+r1/c3/a4_contract.py
+  fix  8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287
+  main 8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287
+== diffstat ==
+ r1/c3/a4_run.py            | 38 +++++++++++++++++++++++++++++---------
+ r1/tests/test_c3_a4_run.py | 34 +++++++++++++++++++++++++++++++---
+ 2 files changed, 60 insertions(+), 12 deletions(-)

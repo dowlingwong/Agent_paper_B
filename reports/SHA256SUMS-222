@@ -1,0 +1,9 @@
+be27100087c31c36af350170b3def48af7dc09e7c166869524e889a590350e30  reports/20261211-222-a4-authority-root-check.md
+5e66a593f96c138650e2b3ecd58ab7da6746f2f2b2f3158096440d3c5693b490  reports/20261211-222-a4-authority-root-check/fix.patch
+b67e64afec499c40ddf341f97bbe535fed96fe35331b2d6ebabcde5fec3e6356  reports/20261211-222-a4-authority-root-check/focused-test.log
+e7a2d4e33ea51859908867ae6ca5b684a51edc4626681baa14cc77f251d8cf39  reports/20261211-222-a4-authority-root-check/hashes.txt
+f83acb45003d582950a9abf20988f8f6f473b3c73740461f608631bc750cf48b  reports/20261211-222-a4-authority-root-check/host-active.txt
+52961bfe3ec5dbc9e210d2cc5de45655a2ca1b37a8ce4d4fd52a50c8a678bea8  reports/20261211-222-a4-authority-root-check/host-state.txt
+a55cb92e89842020b9d47f286d3513741b81588117d09d0ef0b26d29438d0949  reports/20261211-222-a4-authority-root-check/scenario.py
+c42b640bad9cf12e431fa0044112b9e50b65492f6f7c3e1d9cc84c079af0044c  reports/20261211-222-a4-authority-root-check/scenario.txt
+57d306611986d8125f3065df03fd927d767ab772986459949df5f35e88f17aa5  reports/20261211-222-a4-authority-root-check/targeted-test.log

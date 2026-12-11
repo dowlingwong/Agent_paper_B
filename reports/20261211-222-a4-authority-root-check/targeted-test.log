@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.5, pytest-7.4.0, pluggy-1.0.0
+rootdir: /Users/wongdowling/Documents/agent_paper_B-workers/compute/.wt-222-fix
+configfile: pyproject.toml
+plugins: anyio-3.5.0
+collected 95 items / 93 deselected / 2 selected
+
+r1/tests/test_c3_a4_run.py ..                                            [100%]
+
+====================== 2 passed, 93 deselected in 13.03s =======================

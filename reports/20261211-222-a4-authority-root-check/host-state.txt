@@ -1,0 +1,12 @@
+== host ==
+Darwin Wongs-Mac-mini.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:46:57 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8103 arm64
+Fri Dec 11 14:52:59 UTC 2026
+== python ==
+Python 3.11.5
+== fix checkout ==
+265d16162c1e1738d5677dcf0b1894fb7d18cb64
+(status above excludes the evidence directory)
+== authority main checkout ==
+8ca9f302cff69940f9906e5aaa5addea28f0a00b
+== execution code checkout ==
+faaf7cc4da6b86451a91990bc2e87c572451a408

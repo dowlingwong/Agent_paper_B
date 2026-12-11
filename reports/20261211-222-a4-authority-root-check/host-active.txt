@@ -1,0 +1,24 @@
+== Fri Dec 11 14:52:36 UTC 2026 ==
+== deepthought condor_q ==
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/11/26 15:52:39
+ ID        OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+760354.0   dwong          12/11 15:50   0+00:00:00 I  0    0.0 run.sh
+
+Total for query: 1 jobs; 0 completed, 0 removed, 1 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 1 jobs; 0 completed, 0 removed, 1 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 1 idle, 1 running, 0 held, 0 suspended
+
+--- details ---
+760354 0 1 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r45/run.sh undefined
+== ada_server ==
+ucrtasl
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+== tasl2 ==
+TASL-2
+no server running on /tmp/tmux-1008/default
+3668603 bash -c hostname; tmux ls 2>&1 | head -10; pgrep -u dowling -af "a4|paperb|hpo" | head -8 || true
