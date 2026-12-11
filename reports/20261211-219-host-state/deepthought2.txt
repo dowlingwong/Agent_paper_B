@@ -1,0 +1,23 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+2026-12-11T12:51:31Z
+## tmux
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+## procs
+869770 bash -c hostname; date -u +%FT%TZ; echo "## tmux"; tmux ls 2>&1; echo "## procs"; pgrep -u $(id -u) -af "a4_run|d3_|hpo_|paperb|theory_diag|step5|llama-server|c1_" 2>/dev/null | head -10; echo "## gpu"; nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader; echo "## compute apps"; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>&1 | head -10; echo "## load"; uptime
+## gpu
+0, 747 MiB, 46068 MiB, 0 %
+1, 36513 MiB, 46068 MiB, 99 %
+## compute apps
+847971, 738 MiB
+3517113, 5012 MiB
+3517103, 5700 MiB
+3581806, 5286 MiB
+3581792, 5422 MiB
+3581824, 5664 MiB
+361675, 9394 MiB
+## load
+ 13:51:31 up 70 days, 20:55, 15 users,  load average: 13.35, 12.37, 11.97

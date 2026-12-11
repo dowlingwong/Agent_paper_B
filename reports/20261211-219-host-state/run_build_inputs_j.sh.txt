@@ -1,0 +1,83 @@
+#!/bin/bash
+# A4 step (1) build-inputs, attempt j: rebuild the immutable input bundle at the
+# reviewed /proc-reader execution commit faaf7cc4 (review-only ecf829cc on main).
+# Values-free: reads the bound feature tables and the receipted train/dev label
+# blocks only; no GPU, no test/evaluation value, no prediction run.
+set -uo pipefail
+root=/data1/zli538/a4_build_inputs_20261211j
+code_commit=faaf7cc4da6b86451a91990bc2e87c572451a408
+review_commit=ecf829ccfac38147a6ec679d5a3190391e14a827
+a4_run_expect=1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0
+a4_freeze_expect=c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8
+amendment_expect=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+mkdir -p "$root" || exit 3
+exec > "$root/build-inputs-20261211j.log" 2>&1
+echo "utc_start=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "host=$(hostname) user=$(id -un)"
+echo "root=$root code_commit=$code_commit review_commit=$review_commit"
+echo "artifact_root=$root/inputs-20261211j"
+cd "$root" || { echo MISSING_ROOT; echo "DONE rc=3" > "$root/DONE"; exit 3; }
+
+# --- fresh full detached checkout of the reviewed execution commit ---
+rm -rf "$root/code"
+git clone --no-hardlinks /data1/zli538/a4_preflight_20261211h/code "$root/code" > "$root/clone.log" 2>&1 || { echo CLONE_FAILED; echo "DONE rc=4" > "$root/DONE"; exit 4; }
+cd "$root/code" || { echo MISSING_CODE; echo "DONE rc=3" > "$root/DONE"; exit 3; }
+git remote set-url origin https://github.com/dowlingwong/Agent_paper_B.git
+git fetch -q origin +refs/heads/main:refs/remotes/origin/main >> "$root/fetch.log" 2>&1
+git checkout --detach -f "$code_commit" || { echo CHECKOUT_FAILED; echo "DONE rc=5" > "$root/DONE"; exit 5; }
+echo "code_head=$(git rev-parse HEAD) main_head=$(git rev-parse refs/remotes/origin/main) code_status_after=$(git status --porcelain | wc -l)"
+[ "$(git rev-parse HEAD)" = "$code_commit" ] || { echo HEAD_MISMATCH; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+[ "$(git status --porcelain | wc -l)" = "0" ] || { echo DIRTY_CHECKOUT; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+git merge-base --is-ancestor "$code_commit" "$review_commit" || { echo REVIEW_NOT_DESCENDANT; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+git merge-base --is-ancestor "$code_commit" refs/remotes/origin/main || { echo CODE_NOT_ON_MAIN; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+git merge-base --is-ancestor "$review_commit" refs/remotes/origin/main || { echo REVIEW_NOT_ON_MAIN; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+review_scope=$(git diff --name-only "$code_commit" "$review_commit" | tr '\n' ' ')
+echo "review_scope=$review_scope"
+a4_run_hash=$(sha256sum r1/c3/a4_run.py | awk '{print $1}')
+a4_freeze_hash=$(sha256sum r1/c3/a4_freeze.py | awk '{print $1}')
+amendment_hash=$(sha256sum docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md | awk '{print $1}')
+echo "a4_run=$a4_run_hash a4_freeze=$a4_freeze_hash amendment=$amendment_hash"
+[ "$a4_run_hash" = "$a4_run_expect" ] || { echo A4_RUN_HASH_MISMATCH; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+[ "$a4_freeze_hash" = "$a4_freeze_expect" ] || { echo A4_FREEZE_HASH_MISMATCH; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+[ "$amendment_hash" = "$amendment_expect" ] || { echo AMENDMENT_HASH_MISMATCH; echo "DONE rc=2" > "$root/DONE"; exit 2; }
+
+cp /data1/zli538/a4_preflight_20261211i/runtime.json "$root/runtime.json"
+
+set +e
+PYTHONPATH="$root/code" PYTHONDONTWRITEBYTECODE=1 \
+  /data1/zli538/paperb_p4_20261127/venv/bin/python -m r1.c3.a4_run build-inputs \
+  --repo-root "$root/code" \
+  --artifact-root "$root/inputs-20261211j" \
+  --sweep2-table /data1/zli538/paperb_p4_phase2_20261206/inputs/tables/sweep2/proposals.jsonl \
+  --g5-table /data1/zli538/paperb_p4_phase2_20261206/inputs/tables/g5/proposals.jsonl \
+  --sweep1-repeat-keys /data1/zli538/paperb_d3b_smoke_20261208/env-lock-20261208b/a3_tables/sweep1/proposals.jsonl \
+  --receipt sweep2=/data1/zli538/paperb_p4_phase2_20261206/inputs/release/sweep2/traindev/RECEIPT.json \
+  --receipt g5=/data1/zli538/paperb_p4_phase2_20261206/inputs/release/g5/traindev/RECEIPT.json \
+  --release-root /data1/zli538/paperb_p4_phase2_20261206/inputs/release \
+  --runtime "$root/runtime.json" \
+  --code-commit "$code_commit" \
+  --code-review-commit "$review_commit" \
+  --roster-sha256 9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010 \
+  > "$root/build-inputs-20261211j.json" 2> "$root/build-inputs-20261211j.err"
+rc=$?
+set -e
+echo "rc=$rc"
+echo "utc_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+if [ -f "$root/inputs-20261211j/inputs_manifest.json" ]; then
+  echo "manifest_sha256=$(sha256sum "$root/inputs-20261211j/inputs_manifest.json")"
+  ls -l "$root/inputs-20261211j" >> "$root/build-inputs-20261211j.log" 2>&1
+  /data1/zli538/paperb_p4_20261127/venv/bin/python - "$root/inputs-20261211j/inputs_manifest.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1]))
+print("code_commit=" + str(m.get("code_commit")))
+print("code_review_commit=" + str(m.get("code_review_commit")))
+print("dropped_forbidden_fields=" + json.dumps(m.get("dropped_forbidden_fields"), sort_keys=True))
+print("n_predictions=" + str(m.get("n_predictions")))
+print("proposal_ids_sha256=" + str(m.get("proposal_ids_sha256")))
+PY
+fi
+if [ -s "$root/build-inputs-20261211j.err" ]; then echo "--- stderr ---"; tail -40 "$root/build-inputs-20261211j.err"; fi
+if [ -s "$root/build-inputs-20261211j.json" ]; then echo "--- stdout tail ---"; tail -20 "$root/build-inputs-20261211j.json"; fi
+echo "DONE rc=$rc" > "$root/DONE"
+echo "DONE rc=$rc"
+exit "$rc"

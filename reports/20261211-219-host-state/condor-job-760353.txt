@@ -1,0 +1,35 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## condor_q long
+ClusterId = 760353
+Cmd = "/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r44-retry01/run.sh"
+CommittedTime = 0
+EnteredCurrentStatus = 1796992689
+Environment = ""
+Err = "scheduler.760353.0.err"
+Iwd = "/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r44-retry01"
+JobPrio = 0
+JobStartDate = 1796992689
+JobStatus = 2
+JobUniverse = 5
+Out = "scheduler.760353.0.out"
+Owner = "dwong"
+ProcId = 0
+RemoteHost = "slot1_28@c03-001-107"
+RemoteSlotID = 1
+RequestCpus = 1
+RequestDisk = 9000000
+RequestDisk_RAW = 8388608
+RequestMemory = 4100
+RequestMemory_RAW = 4096
+Requirements = ((TARGET.Arch == "X86_64") && (TARGET.OpSys == "LINUX") && (TARGET.CloudSite =?= "topas") && (TARGET.HasContainer =?= true) && (TARGET.HasSingularity =?= true) && (TARGET.HasSshd =?= true) && (TARGET.HasPerFileEncryption =?= true)) && TARGET.HasContainer && TARGET.HasSIF && (TARGET.Disk >= RequestDisk) && (TARGET.Memory >= RequestMemory) && (TARGET.HasFileTransfer)
+ShouldTransferFiles = "YES"
+TransferInput = "runtime.tar.gz,smoke-overlay.tar.gz,worker-owner.sh,run-id.txt,image.sha256,TRANSFER.sha256,/work/dwong/paper-a-route-smokes/pa-17-sif-20261205/train-fasttext-3c77da96.sif"
+TransferInputFileCounts = [ CEDAR = 8 ]
+TransferInputSizeMB = 630
+TransferInputStats = [ CedarSizeBytesTotal = 661629022; CedarFilesCountTotal = 2; CedarSizeBytesLastRun = 661629022; CedarFilesCountLastRun = 2; ContainerDurationTotal = 4; ContainerDurationLastRun = 4 ]
+User = "dwong@etp.kit.edu"
+UserLog = "/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r44-retry01/scheduler.760353.0.log"
+## condor_q global
+760353 0 2 1796992589 slot1_28@c03-001-107

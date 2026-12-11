@@ -1,0 +1,45 @@
+## find scripts
+/data1/zli538/run_a4_preflight_i.sh
+/data1/zli538/run_build_inputs_j.sh
+/data1/zli538/a4_preflight_20261211d/run_build_inputs_20261211d.sh
+/data1/zli538/a4_preflight_20261211e/run_build_inputs_20261211e.sh
+/data1/zli538/run_build_inputs_j.sh
+/data1/zli538/a4_preflight_20261211/run_build_inputs_20261211b.sh
+/data1/zli538/a4_preflight_20261211/run_build_inputs_20261211a.sh
+/data1/zli538/a4_preflight_20261211c/run_build_inputs_20261211c.sh
+/data1/zli538/a4_preflight_20261211f/run_build_inputs_20261211f.sh
+## j log
+utc_start=2026-12-11T12:16:28Z
+host=ucrtasl user=zli538
+root=/data1/zli538/a4_build_inputs_20261211j code_commit=faaf7cc4da6b86451a91990bc2e87c572451a408 review_commit=ecf829ccfac38147a6ec679d5a3190391e14a827
+artifact_root=/data1/zli538/a4_build_inputs_20261211j/inputs-20261211j
+Previous HEAD position was c04ffc2ae fix(r1): accept admissible P3 splits in A4 receipts
+HEAD is now at faaf7cc4d fix(r1): read A4 proc fields without tr operands
+code_head=faaf7cc4da6b86451a91990bc2e87c572451a408 main_head=1353f8fb2d75151983749a45772816a4e09218db code_status_after=0
+review_scope=docs/r1/reviews/A4_PROC_READER_REVIEW_20261211.md 
+a4_run=1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0 a4_freeze=c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8 amendment=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+rc=2
+utc_end=2026-12-11T12:16:45Z
+--- stderr ---
+{"kind": "protocol", "pass": false, "reason": "A4 review commit lacks one accepted binding to the exact execution code commit", "schema": "r1_c3_a4_stop/v1"}
+DONE rc=2
+## j err
+{"kind": "protocol", "pass": false, "reason": "A4 review commit lacks one accepted binding to the exact execution code commit", "schema": "r1_c3_a4_stop/v1"}
+## clone.log head
+Cloning into '/data1/zli538/a4_build_inputs_20261211j/code'...
+done.
+Note: switching to 'c04ffc2aeba790d4dd75382d16e298504229363d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+## runtime
+{
+ "schema": "r1_c3_a4_runtime/v1",
+ "model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+ "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+ "template_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+ "template_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "admission_min_free_mib": 34816,
+ "flags": ["-m", "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf", "--host", "127.0.0.1", "--port", "18080", "-c", "32768", "-ngl", "999", "-np", "1", "--jinja", "--chat-template-kwargs", "{\"enable_thinking\":false}", "-ctk", "q8_0", "-ctv", "q8_0", "--no-webui"],
+ "request": {"cache_prompt": false, "temperature": 0, "seed": 0, "max_tokens": 256, "chat_template_kwargs": {"enable_thinking": false}}
+}

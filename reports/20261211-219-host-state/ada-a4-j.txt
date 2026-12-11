@@ -1,0 +1,16 @@
+## attempt j root
+total 32
+drwx------  3 zli538 zli538 4096 Dec 11 04:16 .
+drwxrwxr-x 43 zli538 zli538 4096 Dec 11 04:16 ..
+-rw-------  1 zli538 zli538  158 Dec 11 04:16 build-inputs-20261211j.err
+-rw-------  1 zli538 zli538    0 Dec 11 04:16 build-inputs-20261211j.json
+-rw-------  1 zli538 zli538 1068 Dec 11 04:16 build-inputs-20261211j.log
+-rw-------  1 zli538 zli538 3373 Dec 11 04:16 clone.log
+drwx------ 16 zli538 zli538 4096 Dec 11 04:16 code
+-rw-------  1 zli538 zli538   10 Dec 11 04:16 DONE
+-rw-------  1 zli538 zli538    0 Dec 11 04:16 fetch.log
+-rw-------  1 zli538 zli538  945 Dec 11 04:16 runtime.json
+## script
+cat: /data1/zli538/run_build_inputs_20261211j.sh: No such file or directory
+## top-level scripts
+/data1/zli538/run_a4_preflight_i.sh

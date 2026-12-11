@@ -1,0 +1,11 @@
+TASL-2
+2026-12-11T12:52:10Z
+## tmux
+no server running on /tmp/tmux-1008/default
+## procs
+3608208 bash -c hostname; date -u +%FT%TZ; echo "## tmux"; tmux ls 2>&1; echo "## procs"; pgrep -u $(id -u) -af "a4_run|d3_|hpo_|paperb|theory_diag|step5|llama-server|c1_" 2>/dev/null | head -10; echo "## gpu"; nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader; echo "## compute apps"; nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>&1 | head -10; echo "## load"; uptime
+## gpu
+0, 353 MiB, 24564 MiB, 0 %
+## compute apps
+## load
+ 04:52:10 up 25 days, 16:00,  1 user,  load average: 0.06, 0.14, 0.16

@@ -1,0 +1,30 @@
+# A4 published review-binding check (read-only), 2026-12-11T13:02:10Z
+## main
+8ca9f302cff69940f9906e5aaa5addea28f0a00b
+## coordinator queue
+f91e021ff5b5eb0a3b396ef9b7620632adc67be8
+## review commit
+e5d177409973b461ca84f4221a16480213fb0cf9
+## changed paths code..review
+docs/r1/reviews/A4_PROC_READER_CLAUDE_BINDING_20261211.md
+docs/r1/reviews/A4_PROC_READER_REVIEW_20261211.md
+## diff --check
+CLEAN
+## ancestor checks
+faaf7cc4da6b86451a91990bc2e87c572451a408 ancestor-of-main: yes
+e5d177409973b461ca84f4221a16480213fb0cf9 ancestor-of-main: yes
+## review_binding parse (module at main)
+changed ['docs/r1/reviews/A4_PROC_READER_CLAUDE_BINDING_20261211.md', 'docs/r1/reviews/A4_PROC_READER_REVIEW_20261211.md']
+no binding in docs/r1/reviews/A4_PROC_READER_REVIEW_20261211.md
+BINDING docs/r1/reviews/A4_PROC_READER_CLAUDE_BINDING_20261211.md
+ schema r1_c3_independent_review_binding/v1
+ verdict ACCEPTED WITH MINORS
+ code_commit faaf7cc4da6b86451a91990bc2e87c572451a408
+ final FINAL VERDICT: ACCEPTED WITH MINORS @ faaf7cc4da6b86451a91990bc2e87c572451a408
+binding_count 1
+## binding hashes vs files at code commit
+r1/c3/a4_run.py 1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0  -
+r1/c3/a4_freeze.py c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8  -
+r1/tests/test_c3_a4_run.py 1d48e41bd0d979cc46a76f497908c413a94076a048043a00e3e254e14707acd9  -
+## amendment at main
+139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9  -

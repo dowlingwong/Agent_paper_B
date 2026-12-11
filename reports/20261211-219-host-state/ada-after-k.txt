@@ -1,0 +1,29 @@
+## pane tail
+
+
+
+
+
+
+
+
+## kill completed session
+KILLED
+## sessions now
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+## root size
+568M	/data1/zli538/a4_build_inputs_20261211k
+18M	/data1/zli538/a4_build_inputs_20261211k/inputs-20261211k/inputs
+## gpu
+0, 26406 MiB, 49140 MiB, 92 %
+1, 9266 MiB, 49140 MiB, 100 %
+2, 31772 MiB, 49140 MiB, 85 %
+3, 25177 MiB, 49140 MiB, 90 %
+4, 26939 MiB, 49140 MiB, 78 %
+5, 31754 MiB, 49140 MiB, 77 %
+6, 26426 MiB, 49140 MiB, 78 %
+7, 9310 MiB, 49140 MiB, 100 %
+## load
+ 05:02:13 up 70 days, 15:26,  1 user,  load average: 28.29, 30.82, 33.07

@@ -1,0 +1,26 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## hostname
+deepthought
+2026-12-11T12:51:23Z
+## tmux
+no server running on /tmp/tmux-12100/default
+## paperb procs
+1640919 bash -c echo "## hostname"; hostname; date -u +%FT%TZ; echo "## tmux"; tmux ls 2>&1; echo "## paperb procs"; pgrep -u dwong -af "a4_run|d3_|hpo_|paperb|theory_diag|step5|llama-server|c1_" 2>/dev/null | head -20; echo "## condor_q"; condor_q -submitter dwong 2>&1 | tail -5; echo "## condor status gpu"; condor_status -af Name State Activity GPUs_DeviceName 2>/dev/null | grep -i -E "h200|l40|titan|a100|v100" | head -20; echo "## load"; uptime
+## condor_q
+dwong ID: 760353  12/11 13:36      _      1      _      1 760353.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+## condor status gpu
+slot1@deepthought.etp.kit.edu Owner Idle NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu Owner Idle NVIDIA L40S
+slot1@nemo2_gpu-a2bb737863@g4401.nemo.privat Drained Retiring NVIDIA H200
+slot1_1@nemo2_gpu-a2bb737863@g4401.nemo.privat Claimed Retiring NVIDIA H200
+slot1@nemo2_gpu-592e35035c@g4402.nemo.privat Unclaimed Idle NVIDIA H200
+slot1_1@nemo2_gpu-592e35035c@g4402.nemo.privat Claimed Retiring NVIDIA H200
+slot1_2@nemo2_gpu-592e35035c@g4402.nemo.privat Claimed Retiring NVIDIA H200
+## load
+ 13:51:23 up 114 days,  7:10,  2 users,  load average: 2.62, 2.56, 3.46
