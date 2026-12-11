@@ -1,0 +1,143 @@
+# Compute 20261211-214 capture — A4 split-admissibility publication wait and attempt f
+# UTC: 2026-12-11T09:26:04Z
+
+## Git refs
+
+$ git rev-parse origin/main origin/coord/coordinator origin/coord/compute
+1aa8a6a7c05096ba8410159537dc5dfc22b84ace
+132e3e0ad63786c0bbf784b4cdde82be982b4ae0
+f276cdc70ee70e195cfd2350f7ce954f2491831a
+
+$ git log -1 --format="%h %ci %s" origin/main
+1aa8a6a7c 2026-12-11 07:54:06 +0100 Merge the reviewed A4 forbidden-field projection (0a050c22 + review-only 883ae23c; release.py unchanged)
+
+$ git log --oneline -3 origin/coord/coordinator
+132e3e0ad coord: A4 split fix recheck routed
+5f6c8b658 coord: Local priority file (A4 first)
+c467c9ce2 coord: A4 split-version fix carded; relay anomaly recurs
+
+## A4 fix and independent review
+
+$ git log --oneline -3 origin/local-20261211-a4-split-admissibility
+c04ffc2ae fix(r1): accept admissible P3 splits in A4 receipts
+1aa8a6a7c Merge the reviewed A4 forbidden-field projection (0a050c22 + review-only 883ae23c; release.py unchanged)
+696e10a17 Update the A4 code recheck record (docs only)
+
+$ git log --oneline -3 origin/review-20261211-a4-split-admissibility
+35e291605 Add independent A4 split-admissibility review
+c04ffc2ae fix(r1): accept admissible P3 splits in A4 receipts
+1aa8a6a7c Merge the reviewed A4 forbidden-field projection (0a050c22 + review-only 883ae23c; release.py unchanged)
+
+$ git diff --name-only c04ffc2ae..35e291605
+docs/r1/reviews/A4_SPLIT_ADMISSIBILITY_INDEPENDENT_REVIEW_20261211.md
+
+$ git show c04ffc2ae:r1/c3/a4_run.py | shasum -a 256
+2c3d7c1c4869b94c7aab3e7a2f03854e122f1cd0d0468394307ca278d3ed8056  -
+$ git show c04ffc2ae:r1/c3/a4_freeze.py | shasum -a 256
+c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8  -
+$ git show c04ffc2ae:docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md | shasum -a 256
+139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9  -
+
+## Review binding
+
+```json
+{
+  "schema": "r1_c3_independent_review_binding/v1",
+  "verdict": "ACCEPTED",
+  "task": "local/20261210-01",
+  "code_commit": "c04ffc2aeba790d4dd75382d16e298504229363d",
+  "base_commit": "1aa8a6a7c05096ba8410159537dc5dfc22b84ace",
+  "a4_run_sha256": "2c3d7c1c4869b94c7aab3e7a2f03854e122f1cd0d0468394307ca278d3ed8056",
+  "a4_freeze_sha256": "c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8",
+  "test_evidence": {
+    "focused": {
+      "summary": "134 passed, 7 skipped in 59.31s",
+      "sha256": "560cd05270b257799387a9fb9d2f15bb790ec31ca89262b90deb1cc97606a920"
+    },
+    "full_suite": {
+      "base": {
+        "summary": "172 failed, 5322 passed, 182 skipped, 2 warnings, 27 errors in 757.92s",
+        "failure_error_ids": 199,
+        "sha256": "f5a7ff0d9450cf52ce15d0e18f9acca91effe65e37fed4984bd176def47cb4ee"
+      },
+      "tip": {
+        "summary": "172 failed, 5327 passed, 182 skipped, 2 warnings, 27 errors in 758.49s",
+        "failure_error_ids": 199,
+        "sha256": "753282b973f69dce554015d8c9862d429657b5b8ecc2b0fe04e67b673bb946eb"
+      },
+      "new_failure_error_ids": 0,
+      "missing_failure_error_ids": 0,
+      "comparison_sha256": "281352b32949a67a90837b64abc1a49628fcaecaac4d1e4310c518b9f289aa12"
+    }
+  }
+}
+```
+
+## Live host checks (read-only)
+
+# UTC 2026-12-11T09:26:08Z
+
+$ ssh ada_server  # tmux ls; nvidia-smi
+ucrtasl
+zli538
+Fri Dec 11 09:26:25 AM UTC 2026
+a4-build-inputs-20261211f: 1 windows (created Fri Dec 11 01:25:50 2026)
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+0, 31536 MiB, 49140 MiB, 76 %
+1, 9047 MiB, 49140 MiB, 100 %
+2, 31772 MiB, 49140 MiB, 97 %
+3, 25177 MiB, 49140 MiB, 74 %
+4, 26939 MiB, 49140 MiB, 79 %
+5, 31754 MiB, 49140 MiB, 86 %
+6, 26426 MiB, 49140 MiB, 64 %
+7, 9994 MiB, 49140 MiB, 100 %
+
+$ ssh deepthought  # uptime; condor_q -submitter dwong
+deepthought
+Fri Dec 11 09:26:15 UTC 2026
+ 10:26:15 up 114 days,  3:45,  1 user,  load average: 0.98, 1.35, 1.39
+---
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+---all---
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+
+$ ssh tasl2  # tmux ls; nvidia-smi
+TASL-2
+2026年 12月 11日 星期五 09:27:02 UTC
+no server running on /tmp/tmux-1008/default
+353 MiB, 24564 MiB, 0 %
+
+$ ssh tasl7  # tmux ls; nvidia-smi
+TASL-7
+Fri Dec 11 09:26:20 AM UTC 2026
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+48 MiB, 24564 MiB, 0 %
+
+## Compute journal (this round)
+
+round=1067afa44114456b9e57c946d132c7f4 phase=work
+{"host": "ada_server", "key": "a4-build-inputs-20261211e", "kind": "tmux", "remote_id": "tmux:a4-build-inputs-20261211e pane_pid 2757523; script /data1/zli538/a4_preflight_20261211e/run_build_inputs_20261211e.sh; log /data1/zli538/a4_preflight_20261211e/build-inputs-20261211e.log; artifact /data1/zli538/a4_preflight_20261211e/inputs-20261211e; code 0a050c22a; review 883ae23c0; main 1aa8a6a7c; retry after d rc4 (no artifact)", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-11T06:58:12+00:00"}
+{"host": "ada_server", "key": "a4-build-inputs-20261211f", "kind": "tmux", "remote_id": "tmux:a4-build-inputs-20261211f pane_pid 3906118; root /data1/zli538/a4_preflight_20261211f; waits for main to contain c04ffc2ae + 35e291605, then build-inputs into inputs-20261211f", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-11T09:25:41+00:00"}
+
+## Attempt f submission
+
+$ ssh ada_server tmux list-panes -t a4-build-inputs-20261211f
+pane_pid=3906118 pane_start="bash /data1/zli538/a4_preflight_20261211f/run_build_inputs_20261211f.sh"
+---
+NO_DONE
+--- log tail ---
+utc_start=2026-12-11T09:25:50Z
+host=ucrtasl
+user=zli538
+root=/data1/zli538/a4_preflight_20261211f
+code_commit=c04ffc2aeba790d4dd75382d16e298504229363d
+review_commit=35e29160521be08307cfcfedf1d9f9f6c96357bb
+artifact_root=/data1/zli538/a4_preflight_20261211f/inputs-20261211f
+fatal: Not a valid commit name c04ffc2aeba790d4dd75382d16e298504229363d
+waiting main=1aa8a6a7c05096ba8410159537dc5dfc22b84ace at 2026-12-11T09:25:54Z iter=1
