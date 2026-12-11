@@ -1,0 +1,4 @@
+deepthought schedd, 2026-12-11T21:51Z
+condor_q -submitter dwong: 760357.0 running on slot1_28@c03-001-175.gridka.de, /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r47/run.sh (Paper A, not Paper B)
+condor_status GPU slots: 522 claimed, 44 unclaimed, 2 drained, 1 owner
+no Paper B batch job; no new submission this round

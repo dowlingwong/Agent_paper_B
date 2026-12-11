@@ -1,0 +1,41 @@
+{
+  "snapshot_utc": "2026-12-11T21:51:59Z",
+  "run_id": "a4-predict-20261211a",
+  "attempt": 1,
+  "host": "ucrtasl (ada_server)",
+  "tmux": "a4-predict-20261211b",
+  "driver_pid": 467366,
+  "predict_pid": 485017,
+  "server_pid": 483496,
+  "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+  "gpu_index": 1,
+  "gpu_model": "RTX 6000 Ada",
+  "gpu_memory_total_mib": 49140,
+  "gpu_memory_used_mib": 24988,
+  "gpu_utilization_pct": 98,
+  "expected_prediction_calls": 6655,
+  "prediction_calls_at_snapshot": 1300,
+  "fraction_pct": 19.5,
+  "status_counts": {"valid": 1300},
+  "finish_reason_counts": {"stop": 1300},
+  "fallbacks": 0,
+  "duplicate_proposal_ids": 0,
+  "passes": {"prediction": 1300},
+  "nodes_seen": {
+    "digits_mlp": 342,
+    "openml_breast_w": 254,
+    "openml_climate": 258,
+    "openml_credit_approval": 271,
+    "openml_ionosphere": 180
+  },
+  "done_present": false,
+  "calls_jsonl_sha256": "7139e15b5b2b1f9fad5d0b85786459d5aaecb5ebbbc318adcd9fe82449a461bf",
+  "run_log_sha256": "c027a076152defa15524761b5434f47be596dad5a4c8400e1d07739515ba9716",
+  "observed_rate_calls_per_min": 28.1,
+  "projection": {
+    "prediction_finish_utc": "~2026-12-12T01:03Z",
+    "replay_and_score_finish_utc": "~2026-12-12T01:45Z",
+    "held_device_hours_range": "4.3-5.6",
+    "eight_hour_threshold_expected": false
+  }
+}
