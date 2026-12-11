@@ -1090,3 +1090,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **02:00:** HPO completion attempt 2 LAUNCHED (compute 199; D1 pre-check PASS). A4 NaN-reader fix (0d89bf89; worker review accepted; matched suite 0 new) → coordinator review routed.
 
 **02:30:** A4 NaN-reader review NOT ACCEPTED (b2fa040a @ 0d89bf89): Sweep 1 table still read strictly (would STOP build-inputs) → fix carded to Local; minor hash-before-parse; Compute to confirm Sweep 1 node set values-free.
+
+**03:00:** HPO-REF COMPLETE: completion attempt 2 PASS (252/252 audits; 0.93 audit-CPU-h; scene intact); worker result review accepted with minors (1862b3d3); single analysis ran once, D.3a/D.3b families reproduced exactly; 4 descriptive reference rows (RS−A0, SMAC3−A0, RS−A2, SMAC3−A2) → coordinator result review routed before relay/merge. A4: Sweep 1 table has 653 openml_wdbc rows → coordinator decided explicit skip of non-t0 nodes (consistent with the signed 6,658-ID population), carded with B1.

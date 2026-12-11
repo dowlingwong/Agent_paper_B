@@ -87,3 +87,11 @@ Also note: run Compute steps from a detached checkout of the exact signed code_c
 Minor: in `build_inputs`, check the raw-byte SHA-256 before parsing (swap the two lines). Compute (values-free) should confirm every Sweep 1
 row's `node` is in `t0_nodes` (the out-of-scope check would refuse e.g. openml_wdbc). Report the new tip; the coordinator re-checks only
 that change, then merges.
+
+## Compute 201: the Sweep 1 table has 653 `openml_wdbc` rows (sensitivity node, not in t0_nodes) → coordinator decision
+The signed A4 population is the 6,658 primary IDs (no Sweep 1 rows, seven t0_nodes); `openml_wdbc` is the PAPER_B_PLAN §2 sensitivity node
+and is outside it. So the reader must **explicitly skip** Sweep 1 rows whose node is not in `primary["t0_nodes"]` (count them and record
+the count + node names in the inputs manifest), instead of refusing; rows of the seven t0 nodes stay fully checked (duplicates, schema,
+NaN-nullable fields, strict IDs/hashes). 494 lines carry NaN → the nullable sweep1 schema is required. Implement with the B1 fix in one
+delta, regression tests (a fixture with an out-of-scope node row), and state the rule in the draft authorization. The coordinator's
+reviewer re-checks this delta.
