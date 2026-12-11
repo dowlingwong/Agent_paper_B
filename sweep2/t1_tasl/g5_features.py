@@ -42,6 +42,11 @@ and no dataset descriptor.
 and, of step n itself, only ``proposal_side`` (its step number and the candidate's code-state hashes from the run
 record, which the harness computes from the diff before anything runs). Step n's decision, outcome, metric and
 ``best_after`` and every later line are not read.
+
+D.3c C4 adds :func:`featurize_next` for the same arithmetic at E1 from a
+finalized prior-ledger prefix.  A controlled E1 skip has no worker run, so
+:func:`proposal_side` also accepts its top-level ``diff_application``
+provenance; G.5 ledger rows never carry that field and are unchanged.
 """
 from __future__ import annotations
 

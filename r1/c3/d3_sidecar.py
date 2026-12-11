@@ -25,7 +25,8 @@ an author item: the unit report's draft row R1-D3B-SIDECAR-FAILURES):
   is logged (§6), counted against the 1 % STOP (``fallback_stop``);
 * **a well-formed answer whose digest differs from the pin** -> ``SidecarPinMismatch``: a STOP (§10).
 
-``prior_model.SidecarPrior`` is unchanged.  ``D3SidecarRuleController`` is ``RuleController`` with the client's wait
+``prior_model.SidecarPrior`` keeps the same request bytes and forecast behaviour; both clients share
+``prior_model.sidecar_request_bytes``.  ``D3SidecarRuleController`` is ``RuleController`` with the client's wait
 record (``sidecar_wait_polls``, ``sidecar_wait_s``, ``failure_rule``) copied into the E1 decision detail, so it
 reaches the ledger.
 

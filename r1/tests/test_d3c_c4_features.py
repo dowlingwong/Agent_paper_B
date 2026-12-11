@@ -56,7 +56,7 @@ def ledger():
         entry = {"step": step, "best_after": best}
         if kind == 1:
             state, raw, value = f"K{step}", f"K{step}r", best + 0.05
-            entry.update(decision="kept", runs=[run(state, raw)],
+            entry.update(decision="kept", runs=[run(state, raw)], best_after=value,
                          final_outcome={"kind": "ok", "value": value})
             best, incumbent = value, state
         elif kind == 2:
@@ -71,7 +71,7 @@ def ledger():
             entry.update(decision="invalid_proposal", runs=[])
         elif kind == 6:
             state, raw, value = f"K{step}", f"K{step}r", best + 0.05
-            entry.update(decision="kept", runs=[run(state, raw)],
+            entry.update(decision="kept", runs=[run(state, raw)], best_after=value,
                          final_outcome={"kind": "ok", "value": value})
             best, incumbent = value, state
         elif kind == 7:
@@ -101,14 +101,14 @@ def current_entry(step, *, state, raw):
             "runs": [run(state, raw)], "final_outcome": {"kind": "ok", "value": 0.40}}
 
 
-def online(prefix, step, *, state=None, raw=None, provenance=None):
+def online(prefix, step, *, state=None, raw=None, provenance=None, diff_status="applied", proposal_diff=DIFF):
     state = state or f"ONLINE{step}"
     raw = raw or state + "r"
     provenance = provenance or {"code_state_sha256": state, "code_state_raw_sha256": raw}
     return D.build_online_t1(
         prefix, campaign_id=CAMPAIGN, node=NODE, spec_suite=SUITE, metric_direction="maximize",
-        sigma_node=SIGMA, step=step, proposal_diff=DIFF, provenance=provenance,
-        model_digest=MODEL_DIGEST, diff_status="applied", tokenizers=TOKS)
+        sigma_node=SIGMA, step=step, proposal_diff=proposal_diff, provenance=provenance,
+        model_digest=MODEL_DIGEST, diff_status=diff_status, tokenizers=TOKS)
 
 
 @pytest.mark.parametrize("step", [20, 21, 79, 80])
@@ -185,7 +185,7 @@ def test_history_rows_match_the_offline_table_delta_rule():
 
 def test_missing_candidate_returns_none_but_missing_raw_state_refuses():
     prefix = ledger()[:20]
-    assert online(prefix, 20, provenance={"code_state_sha256": None}) is None
+    assert online(prefix, 20, provenance={"code_state_sha256": None}, diff_status="refused") is None
     with pytest.raises(D.D3CFeatureError, match="raw code state"):
         online(prefix, 20, raw=None, provenance={"code_state_sha256": "C", "code_state_raw_sha256": None})
     with pytest.raises(D.D3CFeatureError, match="raw states"):
@@ -271,7 +271,7 @@ def test_status_flag_mismatch_and_controlled_skip_history_are_explicit():
 def test_cache_key_changes_with_model_input_or_features():
     full = ledger()
     first = online(full[:20], 20)
-    second = online(full[:20], 20, state="OTHER", raw="OTHERr")
+    second = online(full[:20], 20, proposal_diff=DIFF.replace("LEARNING_RATE = 0.2", "LEARNING_RATE = 0.3"))
     assert first.cache_key != second.cache_key
     row = dict(first.row)
     row["features"] = dict(row["features"])
