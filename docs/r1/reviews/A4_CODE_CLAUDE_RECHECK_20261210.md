@@ -190,3 +190,107 @@ in the note, stop that server, then `admit` before the prediction server loads.
 preflight (`measure`, then `admit`, then `preflight`) at the merged commit.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ 0c945b3a2d73e02381900cda3b90648885104472
+
+---
+
+# Addendum: the NaN feature-table reader, @ `0d89bf898059453559a3341282c77e7d3ae8703f`
+
+## Scope
+
+**Target.** Branch `local-20261211-a4-nan-reader`, two commits on main `969c9ba0`: `9db8011f` and `0d89bf89`. The
+delta changes only:
+
+- `r1/c3/a4_run.py` (+90/−3);
+- `r1/tests/test_c3_a4_run.py` (+72);
+- one paragraph of the authorization draft.
+
+**Trigger.** Compute's `build-inputs` STOP (`reports/20261210-197-a4-preflight-build-stop.md`): the signed Sweep 2
+table `379b17ca…` carries `NaN` literals.
+
+## (4) Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file is byte-identical to main `cddfdf26`.
+- The tip merges cleanly into main.
+- The draft now requires `code_commit` to contain this reader fix, keeps `code_review_commit` as a later
+  review-only descendant, and leaves the table pins unchanged.
+
+## (1) Scope of NaN acceptance: correct for Sweep 2 and G.5
+
+`_feature_table_jsonl` accepts the `NaN` token only as a top-level value of `row.features[k]`, and only for
+`k ∈ NAN_FEATURE_FIELDS[source]`. It refuses `Infinity`, `-Infinity`, `1e999` overflow, nested non-finite values,
+duplicate keys and any non-finite value outside `features` (IDs, hashes, nodes and so on).
+
+I checked both nullable lists against the featurizers:
+
+- **Sweep 2.** `{old_num, new_num, log_ratio, direction, last_key_delta_z, last_key_kept, recorded_gain_z}` is
+  exactly the set of `c3_features/v3` fields that `features.py` can set to `nan`: `_num`, `log_ratio`, `direction`
+  (`:176–181, 408–409`); `last_key_*` and `recorded_gain_z` (`:428–432`).
+- **G.5.** The G.5 set equals `g5_features.NO_T1_SOURCE` minus its three categorical fields
+  (`sweep2/t1_tasl/g5_features.py:66–68`). The raw-state flags `cfg_equals_incumbent` and `full_seen_before` stay
+  finite, per D2 A and D9 B.
+
+A3/A5 read these tables with plain `json.loads`, which accepts NaN anywhere. A4 is stricter but admits the same
+legitimate encodings. Manifests, receipts, outputs and HTTP metadata keep `_strict_json` and `_strict_jsonl`
+(`test_non_table_json_readers_remain_strict`).
+
+## B1 (blocking): the Sweep 1 repeat-key table is still read strictly
+
+`build_inputs` (`a4_run.py`, the `_strict_jsonl(raw_sweep1, "Sweep 1 repeat keys")` read) and `load_signed_manifest`
+(`:1387`) still parse the Sweep 1 table with the strict reader.
+
+That table is pinned as `feature_tables.sweep1.arms_proposals_sha256` `d0048567…`. It is the re-derived Sweep 1
+**arms** table written by the same `c3_features/v3` featurizer, and the record's FEAT-ONE identity check describes
+its comparison as "NaN-aware". It will almost certainly contain the same `NaN` literals. `build-inputs` would then
+STOP again, now on the Sweep 1 table, after the Sweep 2 table passes.
+
+**Fix.**
+
+- Read the Sweep 1 table with `_feature_table_jsonl`, using a `sweep1` schema equal to the Sweep 2 v3 nullable set,
+  in both places. Keep `proposal_id`, `node`, `incumbent_hash` and `candidate_hash` strict.
+- Add a regression with a NaN-bearing Sweep 1 row.
+
+Also confirm against the host table, values-free, that every Sweep 1 row's `node` is in `t0_nodes`. The existing
+"out of scope" check would refuse, for example, an `openml_wdbc` Sweep 1 row, and the builder does not need that
+filter for repeat keys. I could not confirm the Sweep 1 node set from committed bytes.
+
+## (2) Hash before parse: minor
+
+`load_signed_manifest` checks the SHA-256 before parsing. `build_inputs` parses the raw bytes and then compares the
+raw-byte SHA-256 with the record before accepting any row. That is the same order as before. It is still
+fail-closed and the hash is over the raw bytes, but hashing first would avoid interpreting unsigned bytes at all.
+Swap the two lines.
+
+## (3) Prompt rendering: no change introduced
+
+A4 prompts come only from the unchanged `prior_model.ManagerQuestionPrior.prompt`, which renders the features with
+`json.dumps(..., default=str)`. A missing numeric feature appears as the JSON token `NaN`. That is the existing A4
+template the signed amendment fixes. Before this fix no prompt could be built, so nothing earlier is altered.
+
+It is not the A5 text, by design:
+
+- A5's Kev serializers print `nan` (T0, `serialize.py:90`) and `n/a` for fields without a T1 source
+  (`serialize_t1.py`);
+- A4 shows `NaN` for the same fields.
+
+In both cases no T0 value is shown for a T1 field without a source. The HTTP body is built with `allow_nan=False`,
+but the prompt is a string, so this is safe. No runner output serializes feature rows.
+
+## (5) Tests
+
+- **My run at `0d89bf898`.** `test_c3_a4_run.py` and `test_c3_a4_freeze.py`: **101 passed, 7 skipped**. The new
+  regressions cover:
+  - preserved NaN bytes for each source and field;
+  - refusals outside `features` and outside each source's nullable set;
+  - refusals of Infinity, overflow and duplicate keys;
+  - strict non-table readers.
+- **Local's report** (`local-report-20261211-a4-nan-reader` @ `a12cf2d8`) gives a matched full suite of 336/336
+  failure IDs, 0 new and 0 missing.
+
+## Verdict
+
+The Sweep 2 and G.5 reader is correct and properly scoped. The same fix must also cover the Sweep 1 repeat-key
+table, or the next `build-inputs` will STOP. That is a one-line reader change in two places plus a test, and a
+re-check of that delta is enough. After that, `build-inputs` can proceed.
+
+FINAL VERDICT: NOT ACCEPTED @ 0d89bf898059453559a3341282c77e7d3ae8703f
