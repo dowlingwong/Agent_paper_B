@@ -1,0 +1,131 @@
+compute 211 capture — A4 split-admissibility read-only audit
+generated_utc: 2026-12-11T07:38:42Z
+assigned_worktree: /Users/wongdowling/Documents/agent_paper_B-workers/compute (preserved Dec-9 checkout, not modified)
+read_worktree: /Users/wongdowling/Documents/agent_paper_B-workers/compute/.round-20261211T073418Z/main
+deliverable_worktree: /Users/wongdowling/Documents/agent_paper_B-workers/compute/.round-20261211T073418Z/deliver211
+
+== published refs ==
+origin/main: 1aa8a6a7c05096ba8410159537dc5dfc22b84ace
+origin/coord/coordinator: c467c9ce22480bb02ff00fee1e29ca5efd742e3a
+origin/coord/compute: 910cf2a6b752721b79b4b8c21eaf7708d734fe75
+origin/compute-20261211-round210: 3854d80acce0b10f21a2c0e664a00caed1b69cc3
+
+== code and artifact hashes at origin/main ==
+ef6e4933fe08eaaffb7af3ac46872e42184fff93c2880ed1a115c8c35a9f58fe  r1/c3/a4_run.py
+c1056a486aa31f6ec13ab84489392ef3891066bd5039078f02be505b53082c36  r1/c3/a4_freeze.py
+fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207  r1/c3/p3_split.py
+2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd  r1/c3/arms_freeze.py
+4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178  docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md
+4727cb4d00e590bf430a52c3fffe59613ee25934924edf10f3c3b4a17786452a  docs/r1/authorizations/C3_A4_PREDICT_ONLY_AUTHORIZATION_DRAFT_20261210.md
+
+== exact-equality sites (blocking) ==
+-- a4_run.py:1118-1124 --
+def _validate_receipt(receipt: Mapping[str, Any], source: str, primary: Mapping[str, Any]) -> None:
+    if not isinstance(receipt, Mapping) or receipt.get("source") != source or receipt.get("stage") != "traindev" or \
+            receipt.get("tier") != ("T0" if source == "sweep2" else "T1") or \
+            not isinstance(receipt.get("counts"), Mapping) or receipt.get("counts", {}).get("evaluation_rows") != 0 or \
+            receipt.get("split_sha256") != primary["split_file"]["sha256"]:
+        raise ProtocolStop(f"{source}: not a values-free train/dev receipt for the primary split")
+    forbidden = {"delta_true", "delta_audit", "delta_label", "se_label", "delta_evaluation", "soft",
+-- a4_freeze.py:843-849 --
+                receipt.get("tier") != ("T0" if source == "sweep2" else "T1") or \
+                not isinstance(receipt.get("counts"), dict) or \
+                not _is_int(receipt["counts"].get("evaluation_rows")) or receipt["counts"]["evaluation_rows"] != 0 or \
+                receipt.get("split_sha256") != primary.get("split_file", {}).get("sha256"):
+            raise A4FreezeError(f"A4 {source} receipt is not a values-free train/dev receipt for the primary split")
+        _reject_outcome_fields(receipt)
+        _reject_development(receipt)
+
+== admissibility contract ==
+Both files stay admissible wherever a split file is pinned (``SPLIT_FILES``): v1 is v2 restricted to the v1 nodes, so a
+record, receipt or note that cites v1 (the frozen preregistration's block, the signed G.5 note's ``instance_split``, the
+train/dev receipts, the P.4 phase-1 spec) keeps its meaning. ``load(path)`` accepts either file by its sha256 and
+compares it with the generator output of its version; ``DEFAULT_PATH`` stays v1, so a caller that names no file is
+unchanged. A consumer that needs a joining node names v2 (``V2_PATH``, ``load_pinned``).
+V2_PATH = SPLITS_DIR / "c3_p3_split_v2.json"
+P3_SPLIT_SHA256 = "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569"   # v1, the committed file; test_p3_split checks it
+P3_SPLIT_V2_SHA256 = "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"   # v2 (R1-G5-S9 (1)), the committed file; test_p3_split checks it
+SPLIT_FILES = {1: {"path": V1_REL, "sha256": P3_SPLIT_SHA256}, 2: {"path": V2_REL, "sha256": P3_SPLIT_V2_SHA256}}
+VERSION_OF_SHA = {v["sha256"]: k for k, v in SPLIT_FILES.items()}
+-- arms_freeze.py:1046-1053 --
+    _pin(record["gate_input_builder"], "gate_input_builder", "r1/c3/gate_input_builder.py",
+         pre["gate_input_builder_sha256"])
+    _pin(record["split_file"], "split_file")
+    if dict(record["split_file"]) not in p3_split.SPLIT_FILES.values():
+        raise ArmsFreezeError(f"split_file must be one of {list(p3_split.SPLIT_FILES.values())} (PRE-SPLIT A, "
+                              "R1-G5-S9 (1))")
+    if verify_committed and record["split_file"]["sha256"] == p3_split.P3_SPLIT_V2_SHA256:
+        from r1.c3.release import ReleaseStop as _RS, split_v2_amendment
+
+== values-free train/dev receipts fetched read-only from Ada (hash-only; no label block opened) ==
+-- sweep2 --
+de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c  a4_sweep2_receipt.json
+{'schema': 'r1_c3_release_receipt/v2', 'source': 'sweep2', 'stage': 'traindev', 'tier': 'T0', 'split_sha256': 'b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569', 'counts': {'evaluation_rows': 0, 'label_kinds': {'dev': {'audit': 422}, 'test': {'audit': 1228}, 'train': {'audit': 850}}, 'label_rows': {'dev': 422, 'test': 1228, 'train': 850}, 'released_label_rows': 1272}}
+-- g5 --
+aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604  a4_g5_receipt.json
+{'schema': 'r1_c3_release_receipt/v2', 'source': 'g5', 'stage': 'traindev', 'tier': 'T1', 'split_sha256': '4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a', 'counts': {'evaluation_rows': 0, 'label_kinds': {'dev': {'audit': 207, 'divergent': 9}, 'test': {'audit': 602, 'divergent': 26, 'rule_noop': 1}, 'train': {'audit': 459, 'divergent': 26, 'rule_noop': 2}}, 'label_rows': {'dev': 216, 'test': 629, 'train': 487}, 'released_label_rows': 703}}
+-- sweep1 --
+f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1  a4_sweep1_receipt.json
+{'schema': 'r1_c3_release_receipt/v2', 'source': 'sweep1', 'stage': 'traindev', 'tier': 'T0', 'split_sha256': 'b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569', 'counts': {'evaluation_rows': 0, 'label_kinds': {'dev': {'audit': 276}, 'test': {'audit': 856}, 'train': {'audit': 593}}, 'label_rows': {'dev': 276, 'test': 856, 'train': 593}, 'released_label_rows': 869}}
+(A4 build-inputs validates receipts for sweep2 and g5 only; sweep1 supplies repeat keys, no receipt check.)
+
+== local reproduction of the A4 _validate_receipt STOP ==
+primary split sha: 4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a
+-- sweep2: receipt split b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569
+   current check: ProtocolStop: sweep2: not a values-free train/dev receipt for the primary split
+   admissible pin: {'path': 'r1/c3/splits/c3_p3_split_v1.json', 'sha256': 'b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569'}
+-- g5: receipt split 4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a
+   current check: ACCEPTED
+   admissible pin: {'path': 'r1/c3/splits/c3_p3_split_v2.json', 'sha256': '4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a'}
+-- proposed admissibility check (not applied) --
+sweep2 admissible: True
+g5 admissible: True
+sweep1 admissible: True
+
+== v1/v2 assignment identity ==
+v1 sha256: b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569
+v2 sha256: 4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a
+t0 block byte-identical: True
+v1 T1 node entries byte-identical in v2: True
+T0 instances: 144
+T0 assignment differences: 0
+all common-instance differences: 0
+
+== focused tests (local read worktree, origin/main 1aa8a6a7c) ==
+..s...............                                                       [100%]
+17 passed, 1 skipped in 0.70s
+........................................................................ [ 61%]
+................s..ss.ss...ss.................                           [100%]
+111 passed, 7 skipped in 66.85s (0:01:06)
+
+== read-only host state at 2026-12-11T07:40:06Z ==
+-- ada_server --
+ucrtasl
+zli538
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+-- deepthought --
+deepthought
+dwong
+-- tasl2 --
+TASL-2
+dowling
+-- tasl7 --
+TASL-7
+dowling
+-- HTCondor (deepthought) --
+(empty condor_q output = zero jobs)
+
+== D.3c harness remote heads (https://github.com/dowlingwong/autoresearch_harness) ==
+3f92d3c3fa9a6c41e583bb6075e3f92f8caed685	refs/heads/local-20261128-14-g5-mlgym_metamaze
+c9d26a8decd7c7f7e1dfc5502fe20bac338ee48e	refs/heads/local-20261211-d3c-c1
+6228840445490527768513207b5a4af0ddd88866	refs/heads/local-20261211-d3c-c2
+3e25782732103c85ebf5114ec830732582b56a7f	refs/heads/local-20261211-d3c-c3
+2cef634673b87c8f1bf89e774ff5cec89d1bdc08	refs/heads/local-20261211-d3c-c4-ledger-prefix
+95581bca6ae526494ebe5e15242645d0e5d921d1	refs/heads/review-20261211-d3c-c1
+7254ba578a8a76cdc372c89bfb437bbac20fad86	refs/heads/review-20261211-d3c-c1-r2
+e2aeee78b0e6c484a420477a55ff9857e66ef15b	refs/heads/review-20261211-d3c-c1-r3
+b3eba6d873e3158f593a4cfe8ceab0c54f4755be	refs/heads/review-20261211-d3c-c1-r4
+821000c27493f1b96cd3305a9e6e386eb8ad40e1	refs/heads/review-20261211-d3c-c2
+69c90990b2c59b7c25198f3a12bcfd8a248c66d3	refs/heads/review-20261211-d3c-c3
