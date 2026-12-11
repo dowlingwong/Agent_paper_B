@@ -1112,3 +1112,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **06:45:** Theory diagnostics record MERGED to main (suite SAME-FAILURE-IDS; D8 OK): theory_diagnostics.py + run outputs (round204) + addendum (af46ec21) + inventory + reviews. Manuscript appendix on writer-20261211-01 (729bcc7f), accepted.
 
 **07:00:** Local delivered the corrected eight-T0-node A4 rule (33861bf9) → coordinator recheck routed. Compute doing the values-free node/NaN-Infinity counts. step-5 172.59 CNY.
+
+**08:00:** A4 reader fixes MERGED to main (suite SAME-FAILURE-IDS; D8 OK; release.py unchanged). Compute cleared to rerun the A4 Ada steps (counts → build-inputs → measure/admit/preflight → dry-run).
