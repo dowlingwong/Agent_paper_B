@@ -1,0 +1,23 @@
+{
+  "schema": "d3c_fixed_smoke_proposals/v1",
+  "proposals": [
+    {
+      "summary": "applicable edit",
+      "rationale": "move from the fixed start to learning rate 0.2",
+      "objective": "exercise parse, apply and execution",
+      "diff": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.2\n"
+    },
+    {
+      "summary": "equivalent no-op",
+      "rationale": "preserve the current learning rate",
+      "objective": "exercise inert detection",
+      "diff": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.2\n+LEARNING_RATE = 0.2\n"
+    },
+    {
+      "summary": "duplicate baseline",
+      "rationale": "return to the already evaluated start state",
+      "objective": "exercise A0 duplicate execution",
+      "diff": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.2\n+LEARNING_RATE = 0.1\n"
+    }
+  ]
+}

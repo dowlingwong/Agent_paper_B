@@ -1,0 +1,12 @@
+{
+  "schema": "d3c_fixed_smoke_baseline/v1",
+  "harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
+  "train_seed": 101,
+  "split_seed": 102,
+  "metric_name": "val_accuracy",
+  "metric_direction": "maximize",
+  "value": 0.6,
+  "start_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
+  "start_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+  "start_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296"
+}

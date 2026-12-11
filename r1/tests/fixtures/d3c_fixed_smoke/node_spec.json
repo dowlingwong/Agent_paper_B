@@ -1,0 +1,20 @@
+{
+  "schema": "trackg_node/v1",
+  "name": "d3c_fixed_smoke",
+  "description": "fixed synthetic node for D.3c code-diff smoke acceptance",
+  "suite": "test",
+  "editable_paths": ["train.py", "model/"],
+  "frozen_paths": ["evaluate.py", "data/", "model/metric.py"],
+  "run_command": "python3 train.py",
+  "metric_name": "val_accuracy",
+  "metric_direction": "maximize",
+  "metric": {
+    "metric_regex": "^val_accuracy:\\s*(\\S+)",
+    "loss_regex": "^step\\s+\\d+\\s+loss:\\s*(\\S+)",
+    "steps_regex": "^step\\s+(\\d+)\\b",
+    "test_metric_regex": "^test_accuracy:\\s*(\\S+)"
+  },
+  "run_budget": {"kind": "steps", "value": 5},
+  "workers": {"dataloader_workers": 0, "threads": 1},
+  "selection": {"test_scored": true, "selection_split": "validation", "test_metric_name": "test_accuracy"}
+}
