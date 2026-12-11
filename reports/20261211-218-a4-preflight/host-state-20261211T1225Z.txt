@@ -1,0 +1,72 @@
+utc=2026-12-11T12:18:42Z
+host=ucrtasl user=zli538
+=== gpu ===
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 24550, 23883
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 8764, 39668
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 31772, 16661
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 25177, 23256
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 26939, 21493
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 31754, 16678
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 26426, 22006
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140, 8962, 39470
+=== apps ===
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 916883, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 24498
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2526053, nvidia-cuda-mps-server, 28
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 879559, ../.venv-gs/bin/python, 3016
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 879701, ../.venv-gs/bin/python, 2802
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 946501, ../.venv-gs/bin/python, 2800
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3603087, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 31718
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 3102130, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 25124
+GPU-379470db-a02e-893a-57a0-71b119173890, 3126195, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26884
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 3409923, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 31700
+GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 3418367, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26370
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 3071768, nvidia-cuda-mps-server, 28
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 638226, ../.venv-gs/bin/python, 3052
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 879587, ../.venv-gs/bin/python, 3018
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 879656, ../.venv-gs/bin/python, 2802
+=== our llama-server ===
+984429 bash -c echo "utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "host=$(hostname) user=$(id -un)"; echo "=== gpu ==="; nvidia-smi --query-gpu=index,uuid,name,driver_version,memory.total,memory.used,memory.free --format=csv,noheader,nounits; echo "=== apps ==="; nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader,nounits; echo "=== our llama-server ==="; pgrep -af "llama-server.*paperb_d3a_20261129" || echo NONE; echo "=== port 18080 ==="; ss -ltn | grep ":18080" || echo PORT_FREE; echo "=== attempt i ==="; ls -la /data1/zli538/a4_preflight_20261211i; echo "=== rebuild j ==="; ls -la /data1/zli538/a4_build_inputs_20261211j; echo "=== rebuild checkout ==="; git -C /data1/zli538/a4_build_inputs_20261211j/code rev-parse HEAD; git -C /data1/zli538/a4_build_inputs_20261211j/code status --porcelain | wc -l; echo "=== tmux ==="; tmux ls 2>&1
+=== port 18080 ===
+PORT_FREE
+=== attempt i ===
+total 92
+drwx------  3 zli538 zli538  4096 Dec 11 04:11 .
+drwxrwxr-x 43 zli538 zli538  4096 Dec 11 04:16 ..
+-rw-------  1 zli538 zli538  2370 Dec 11 04:11 a4-preflight-20261211i.log
+-rw-------  1 zli538 zli538   601 Dec 11 04:09 admission-20261211i.json
+-rw-------  1 zli538 zli538     0 Dec 11 04:09 admit.err
+-rw-------  1 zli538 zli538  1413 Dec 11 04:11 apps-after.txt
+-rw-------  1 zli538 zli538  3404 Dec 11 04:05 clone.log
+drwx------ 16 zli538 zli538  4096 Dec 11 04:05 code
+-rw-------  1 zli538 zli538    10 Dec 11 04:11 DONE
+-rw-------  1 zli538 zli538     0 Dec 11 04:05 fetch.log
+-rw-------  1 zli538 zli538   516 Dec 11 04:11 gpu-after.txt
+-rw-------  1 zli538 zli538   862 Dec 11 04:05 gpu-before.txt
+-rw-------  1 zli538 zli538   539 Dec 11 04:09 lease.json
+-rw-------  1 zli538 zli538     0 Dec 11 04:06 measure.err
+-rw-------  1 zli538 zli538   478 Dec 11 04:09 measurement-20261211i.json
+-rw-------  1 zli538 zli538    80 Dec 11 04:05 pick.txt
+-rw-------  1 zli538 zli538 23211 Dec 11 04:11 preflight-20261211i.json
+-rw-------  1 zli538 zli538     0 Dec 11 04:09 preflight.err
+-rw-------  1 zli538 zli538   945 Dec 11 04:05 runtime.json
+-rw-------  1 zli538 zli538  4209 Dec 11 04:09 server-measure.log
+-rw-------  1 zli538 zli538  1459 Dec 11 04:11 server-preflight.log
+=== rebuild j ===
+total 32
+drwx------  3 zli538 zli538 4096 Dec 11 04:16 .
+drwxrwxr-x 43 zli538 zli538 4096 Dec 11 04:16 ..
+-rw-------  1 zli538 zli538  158 Dec 11 04:16 build-inputs-20261211j.err
+-rw-------  1 zli538 zli538    0 Dec 11 04:16 build-inputs-20261211j.json
+-rw-------  1 zli538 zli538 1068 Dec 11 04:16 build-inputs-20261211j.log
+-rw-------  1 zli538 zli538 3373 Dec 11 04:16 clone.log
+drwx------ 16 zli538 zli538 4096 Dec 11 04:16 code
+-rw-------  1 zli538 zli538   10 Dec 11 04:16 DONE
+-rw-------  1 zli538 zli538    0 Dec 11 04:16 fetch.log
+-rw-------  1 zli538 zli538  945 Dec 11 04:16 runtime.json
+=== rebuild checkout ===
+faaf7cc4da6b86451a91990bc2e87c572451a408
+0
+=== tmux ===
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)

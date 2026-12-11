@@ -1,0 +1,37 @@
+utc_start=2026-12-11T12:03:54Z
+host=ucrtasl user=zli538
+root=/data1/zli538/a4_preflight_20261211i code_commit=faaf7cc4da6b86451a91990bc2e87c572451a408 review_commit=ecf829ccfac38147a6ec679d5a3190391e14a827
+Previous HEAD position was c04ffc2ae fix(r1): accept admissible P3 splits in A4 receipts
+HEAD is now at faaf7cc4d fix(r1): read A4 proc fields without tr operands
+origin_main=1353f8fb2d75151983749a45772816a4e09218db
+code_head=faaf7cc4da6b86451a91990bc2e87c572451a408 code_status_after=0
+a4_run_sha256=1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0 amendment_sha256=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+runtime_ok admission_min_free_mib=34816 port=18080
+leased_uuid=GPU-aa340032-6f94-9783-8f3d-50a15da47a6f gpu_index=1 free_mib=39420 gpu_name=NVIDIA_RTX_6000_Ada_Generation
+lease_written /data1/zli538/a4_preflight_20261211i/lease.json
+measure_server_pid=887253
+health_ok tag=measure iter=6
+measure_rc=0
+server_stopped tag=measure
+measurement_sha256=99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85 peak_mib=21676.0 admission_min_free_mib=34816
+peak_mib=21676
+admit_rc=0
+admission_sha256=d29d54476af90b7bc7146be214ac298ccc612f06fd330712d312f26ba9f3b291 free_memory_mib=39418.0 admission_floor_mib=34816.0 co_tenant_count=4 co_tenant_memory_mib=8896.0
+preflight_server_pid=916522
+health_ok tag=preflight iter=3
+preflight_rc=0
+server_stopped tag=preflight
+=== receipts ===
+99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85  /data1/zli538/a4_preflight_20261211i/measurement-20261211i.json
+d29d54476af90b7bc7146be214ac298ccc612f06fd330712d312f26ba9f3b291  /data1/zli538/a4_preflight_20261211i/admission-20261211i.json
+c197be722f57c651f5cf1837346e36fa10d908f5f898a88703f17ffae3ea853d  /data1/zli538/a4_preflight_20261211i/preflight-20261211i.json
+f1b73a983cd385ccc19e10760abf0837153f9bc01ef78a9e6ca442101fb69775  /data1/zli538/a4_preflight_20261211i/lease.json
+a3cba915dfdce818937ef36a91dcbae7b10dd87e04fc4ded12d8b127dd6c5a99  /data1/zli538/a4_preflight_20261211i/runtime.json
+=== summary ===
+measure_pass=True peak_mib=21676.0 floor=34816
+admit_pass=True free_mib=39418.0 floor=34816.0 co_tenants=4 co_tenant_mib=8896.0
+preflight_pass=True server_pid=916522 listener_pid=916522 co_tenants=4
+props_n_ctx=32768 total_slots=1
+max_tokens=see preflight json
+utc_end=2026-12-11T12:11:26Z
+DONE rc=0

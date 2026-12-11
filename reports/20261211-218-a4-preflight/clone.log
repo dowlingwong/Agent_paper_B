@@ -1,0 +1,20 @@
+Cloning into '/data1/zli538/a4_preflight_20261211i/code'...
+done.
+Note: switching to 'c04ffc2aeba790d4dd75382d16e298504229363d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Updating files:  26% (6582/25035)Updating files:  27% (6760/25035)Updating files:  28% (7010/25035)Updating files:  29% (7261/25035)Updating files:  30% (7511/25035)Updating files:  31% (7761/25035)Updating files:  32% (8012/25035)Updating files:  33% (8262/25035)Updating files:  34% (8512/25035)Updating files:  35% (8763/25035)Updating files:  36% (9013/25035)Updating files:  37% (9263/25035)Updating files:  38% (9514/25035)Updating files:  39% (9764/25035)Updating files:  40% (10014/25035)Updating files:  41% (10265/25035)Updating files:  42% (10515/25035)Updating files:  43% (10766/25035)Updating files:  44% (11016/25035)Updating files:  45% (11266/25035)Updating files:  46% (11517/25035)Updating files:  47% (11767/25035)Updating files:  48% (12017/25035)Updating files:  49% (12268/25035)Updating files:  49% (12448/25035)Updating files:  50% (12518/25035)Updating files:  51% (12768/25035)Updating files:  52% (13019/25035)Updating files:  53% (13269/25035)Updating files:  54% (13519/25035)Updating files:  55% (13770/25035)Updating files:  56% (14020/25035)Updating files:  57% (14270/25035)Updating files:  58% (14521/25035)Updating files:  59% (14771/25035)Updating files:  60% (15021/25035)Updating files:  61% (15272/25035)Updating files:  62% (15522/25035)Updating files:  63% (15773/25035)Updating files:  64% (16023/25035)Updating files:  65% (16273/25035)Updating files:  66% (16524/25035)Updating files:  67% (16774/25035)Updating files:  68% (17024/25035)Updating files:  69% (17275/25035)Updating files:  70% (17525/25035)Updating files:  71% (17775/25035)Updating files:  72% (18026/25035)Updating files:  73% (18276/25035)Updating files:  73% (18512/25035)Updating files:  74% (18526/25035)Updating files:  75% (18777/25035)Updating files:  76% (19027/25035)Updating files:  77% (19277/25035)Updating files:  78% (19528/25035)Updating files:  79% (19778/25035)Updating files:  80% (20028/25035)Updating files:  81% (20279/25035)Updating files:  82% (20529/25035)Updating files:  83% (20780/25035)Updating files:  84% (21030/25035)Updating files:  85% (21280/25035)Updating files:  86% (21531/25035)Updating files:  87% (21781/25035)Updating files:  88% (22031/25035)Updating files:  89% (22282/25035)Updating files:  90% (22532/25035)Updating files:  91% (22782/25035)Updating files:  92% (23033/25035)Updating files:  93% (23283/25035)Updating files:  94% (23533/25035)Updating files:  95% (23784/25035)Updating files:  96% (24034/25035)Updating files:  97% (24284/25035)Updating files:  97% (24310/25035)Updating files:  98% (24535/25035)Updating files:  99% (24785/25035)Updating files: 100% (25035/25035)Updating files: 100% (25035/25035), done.

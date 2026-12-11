@@ -1,0 +1,18 @@
+{
+ "admission_floor_mib": 34816.0,
+ "checked_utc": "2026-12-11T12:09:18Z",
+ "co_tenant_count": 4,
+ "co_tenant_memory_mib": 8896.0,
+ "driver": "545.23.08",
+ "free_memory_mib": 39418.0,
+ "gpu_name": "NVIDIA RTX 6000 Ada Generation",
+ "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "pass": true,
+ "preflight_measurement": {
+  "path": "/data1/zli538/a4_preflight_20261211i/measurement-20261211i.json",
+  "sha256": "99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85"
+ },
+ "preflight_peak_mib": 21676.0,
+ "schema": "r1_c3_a4_admission/v1",
+ "signed_admission_min_free_mib": 34816
+}

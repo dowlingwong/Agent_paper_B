@@ -1,0 +1,11 @@
+{
+ "schema": "r1_c3_a4_runtime/v1",
+ "model": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+ "model_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "server_sha256": "1d01aca71c670ddf8a11034ed072c02d1684bc690c0e82f2855421638d356609",
+ "template_path": "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf",
+ "template_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "admission_min_free_mib": 34816,
+ "flags": ["-m", "/data1/zli538/paperb_d3a_20261129/models/google_gemma-4-31B-it-Q4_K_M.gguf", "--host", "127.0.0.1", "--port", "18080", "-c", "32768", "-ngl", "999", "-np", "1", "--jinja", "--chat-template-kwargs", "{\"enable_thinking\":false}", "-ctk", "q8_0", "-ctv", "q8_0", "--no-webui"],
+ "request": {"cache_prompt": false, "temperature": 0, "seed": 0, "max_tokens": 256, "chat_template_kwargs": {"enable_thinking": false}}
+}

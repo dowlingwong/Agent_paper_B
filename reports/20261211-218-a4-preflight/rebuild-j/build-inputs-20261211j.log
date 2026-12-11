@@ -1,0 +1,14 @@
+utc_start=2026-12-11T12:16:28Z
+host=ucrtasl user=zli538
+root=/data1/zli538/a4_build_inputs_20261211j code_commit=faaf7cc4da6b86451a91990bc2e87c572451a408 review_commit=ecf829ccfac38147a6ec679d5a3190391e14a827
+artifact_root=/data1/zli538/a4_build_inputs_20261211j/inputs-20261211j
+Previous HEAD position was c04ffc2ae fix(r1): accept admissible P3 splits in A4 receipts
+HEAD is now at faaf7cc4d fix(r1): read A4 proc fields without tr operands
+code_head=faaf7cc4da6b86451a91990bc2e87c572451a408 main_head=1353f8fb2d75151983749a45772816a4e09218db code_status_after=0
+review_scope=docs/r1/reviews/A4_PROC_READER_REVIEW_20261211.md 
+a4_run=1c7542d64bd38c04b20dd36a166375d55fce02cfb0c0c019ac11930e753e49a0 a4_freeze=c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8 amendment=139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9
+rc=2
+utc_end=2026-12-11T12:16:45Z
+--- stderr ---
+{"kind": "protocol", "pass": false, "reason": "A4 review commit lacks one accepted binding to the exact execution code commit", "schema": "r1_c3_a4_stop/v1"}
+DONE rc=2

@@ -1,0 +1,15 @@
+{
+ "admission": {
+  "path": "/data1/zli538/a4_preflight_20261211i/admission-20261211i.json",
+  "sha256": "d29d54476af90b7bc7146be214ac298ccc612f06fd330712d312f26ba9f3b291"
+ },
+ "free_mib_at_selection": 39420.0,
+ "gpu_index": 1,
+ "gpu_uuid": "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f",
+ "host": "ucrtasl",
+ "preflight_measurement": {
+  "path": "/data1/zli538/a4_preflight_20261211i/measurement-20261211i.json",
+  "sha256": "99afd70282974768dca3b7080253b30a1ae4a00b72752246876eccb54f8e5f85"
+ },
+ "selected_utc": "2026-12-11T12:05:39+00:00"
+}

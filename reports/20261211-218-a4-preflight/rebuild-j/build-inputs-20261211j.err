@@ -1,0 +1,1 @@
+{"kind": "protocol", "pass": false, "reason": "A4 review commit lacks one accepted binding to the exact execution code commit", "schema": "r1_c3_a4_stop/v1"}
