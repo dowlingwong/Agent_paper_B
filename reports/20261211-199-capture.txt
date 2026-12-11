@@ -1,0 +1,55 @@
+Compute 20261211-199 capture — HPO-REF audit-completion attempt 2 (compute/20261210-01)
+Collected 2026-12-11T00:36Z by the Compute worker. Host: deepthought (deepthought.etp.kit.edu, dwong).
+
+== 1. Published note copied to deepthought (outside the completion checkout) ==
+source: origin/main docs/r1/authorizations/hpo_ref_20261210d.md
+target: /work/dwong/hpo_ref_stage_20261210/notes/hpo_ref_20261210d.md
+sha256 13e3e8ab159087cb1418a6fa11d2fef69c42a7642a077de3a755aa6c27cbc77e  (PLAN row R1-HPO-REF-STAGE-COMPLETION-B)
+note PLAN row on origin/main cddfdf26dfc74c91da8fa438725ad7bc27c1af3c
+
+== 2. Operator move of the attempt-1 receipts (after the author row, per the note) ==
+preserved dir: /work/dwong/hpo_ref_stage_20261210/stage-20261210g/completion-attempt-20261210a
+before move:
+  2e1305fd08537e6dc2649a1514e30163465ad4512456d3d0b735d718972cf6bf  run/COMPLETION-STOP.json
+  f5c158bb0cdb671c0e553b6c922d88a8fe3c83f632dccde8aadec18460bc5edc  run/SHA256SUMS.completion
+after move: same two hashes at the preserved path; neither file remains under run/
+sealed manifest before move: sha256sum -c SHA256SUMS rc 0, 29937 OK
+sealed manifest after move:  sha256sum -c SHA256SUMS rc 0, 29937 OK
+sealed SHA256SUMS / STOP.json:
+  672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012  run/SHA256SUMS
+  4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226  run/STOP.json
+
+== 3. D2 — full, non-sparse, clean detached checkout ==
+/work/dwong/hpo_ref_stage_20261210/code-hpo-completion2-full
+HEAD 39914c8f54992549d3c06a017c118c7c2a8e6782
+git status --porcelain: 0 lines
+git sparse-checkout list: rc 128, "fatal: this worktree is not sparse"
+launcher r1/c3/d3/hpo_stage.py sha256 5711c268a3363fceea2d7d4db9669eebdba48036cb495df6b994fb93d5e22973
+D28 results/r1/noise/D28_REPAIR_20261027/summary.json sha256 3d12ce058c584d862b683bf9e0c79b8c1f7609343c7b62b839c00c4a83c34310
+G2 docs/r1/reports/d3_g2_20261127/d3_constants.json sha256 4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93
+
+== 4. D1 — check-completion with --note and --preserved-attempt ==
+CHECK_RC 0 at 2026-12-11T00:32:40Z
+note_sha256 13e3e8ab159087cb1418a6fa11d2fef69c42a7642a077de3a755aa6c27cbc77e
+plan_sha256 7d831adc567c1ecbe2e2b8d0b24ab3f084c567516174404e757d45df9f76c51e
+scene: 252 campaigns, 216 completed audits, 36 missing audits (RS and SMAC3 tabular_mlp s6201-s6218),
+       manifest_entries 29937, campaigns_json_sha256 277036900b09e8ab98b60c4416edeeeb6cc768b2c0e69f29ade47b00720e78cc
+       preserved_attempt stop 2e1305fd... and manifest f5c158bb... verified
+sigma_source (7 nodes, frozen): digits_mlp 0.006613322803772441; openml_breast_w 0.006242116126275927;
+  openml_climate 0.005471612522515804; openml_credit_approval 0.014616679475904568;
+  openml_ionosphere 0.042374963971105996; openml_sonar 0.046392368714306215;
+  tabular_mlp 0.0035613789827285583
+raw: reports/20261211-199-check.json sha256 b008e3278efac6bbb403470961b6c9c59acf25034a7db48f7ef8f022070e3671
+
+== 5. Completion launch ==
+tmux:hpo-completion2-20261211b, pane pid 1100625, session started 2026-12-11T00:32:06Z
+script /work/dwong/hpo_ref_stage_20261210/run_completion2_20261211b.sh
+log /work/dwong/hpo_ref_stage_20261210/completion2-20261211b.out
+command: complete-audits --stage-dir .../stage-20261210g --note .../notes/hpo_ref_20261210d.md --jobs 8
+checked: launcher hash, note hash, D2 clean checkout, D1 check rc 0, then COMPLETE_START 2026-12-11T00:32:40Z
+
+== 6. First audit in flight (sampled 2026-12-11T00:36Z) ==
+cotenancy: 1 line, phase audit_start for HPO-REF__RS__tabular_mlp__s6201__r0 at 2026-12-11T00:33:39Z
+  cpu_block 0-23, our_workers 8, foreign_processes 940, foreign_rss_mib 24111.6
+processes: hpo_stage complete-audits pid 1101418; hpo_audit_exec pid 1102066 (worker 3.13.15, sklearn 1.8.0)
+deepthought: 0 dwong HTCondor jobs; other users' 1 job running; TITAN X cards 0 MiB (ignored, CPU-only run)
