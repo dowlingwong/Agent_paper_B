@@ -1144,3 +1144,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **16:30:** Local on D.3c sidecar digests again (d514a625) while the A4 review-binding paperwork was open → coordinator assigned the binding commit to the Claude A4 reviewer instead (review-only, no code change). step-5 478.11 CNY.
 
 **17:00:** A4 review binding (e5d17740, coordinator reviewer; docs-only) MERGED to main (D8 OK). Compute cleared: rebuild inputs at faaf7cc4 with the review commit → dry-run.
+
+**17:30:** A4 build-inputs PASS at the published pair (compute 219; manifest aad9bb17; 6,658 = roster; dropped fields exact). Dry-run needs the signed run note. Carded writer/20261211-02 to assemble the final A4 run authorization (code faaf7cc4, review e5d17740, manifest aad9bb17, measurement 99afd702, floor 34,816 MiB, max_tokens 256 explicit since preflight does not derive it). step-5 497.55 CNY.
