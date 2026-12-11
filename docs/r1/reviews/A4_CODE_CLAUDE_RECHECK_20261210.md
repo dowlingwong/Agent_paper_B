@@ -617,3 +617,73 @@ as `arms_freeze` does, would remove the assumption, though the result is identic
 `admit`, `preflight` and the train/dev dry-run.
 
 FINAL VERDICT: ACCEPTED WITH MINORS @ c04ffc2aeba790d4dd75382d16e298504229363d
+
+---
+
+# Addendum: reading /proc fields directly, @ `faaf7cc4da6b86451a91990bc2e87c572451a408`
+
+## Scope
+
+**Target.** One commit on main `673d5ff6`, which already carries the split fix. It changes `a4_run.py` (+?/−?, 28
+lines) and `test_c3_a4_run.py`.
+
+**Trigger.** Compute report 215: `build-inputs` passed, then `measure` STOPped because GNU `tr` refuses a file
+operand.
+
+## Nothing else changed: pass
+
+- `release.py` is still `5b5f6d4f`.
+- Every `G5_TAILS_CODE_PINS` file equals main.
+- The branch merges cleanly.
+
+## All four call sites are converted, with identical comparisons: pass
+
+The four sites are:
+
+- `_measurement_identity`: the server's `cmdline` and its `environ`;
+- `_recheck_isolation`: the server's `environ`;
+- `preflight`: the server's `cmdline`.
+
+Each now calls `_read_proc_text`, which:
+
+- reads `/proc/<pid>/<name>` as bytes, accepting only `cmdline` or `environ` and a positive integer PID;
+- replaces NUL with newline and decodes the result as UTF-8. That is the same wire form the old `tr` pipe produced.
+
+The callers keep their comparisons unchanged:
+
+- `splitlines()` and dropping empty lines;
+- argv `[0]` must be named `llama-server`, and `args[1:] == runtime["flags"]` must hold exactly;
+- exactly one `CUDA_VISIBLE_DEVICES=<leased UUID>` line.
+
+No `tr` invocation remains in `r1/c3`. The remaining subprocesses take plain arguments:
+
+- `nvidia-smi` with query flags;
+- `sha256sum` with file operands;
+- `ss -ltnp` with one filter argument, `"sport = :<port>"`, which is the documented quoted-filter form.
+
+None of them passes a file operand to a filter-only tool.
+
+## Failure handling: pass
+
+An unreadable, missing or invalid field raises `InfrastructureStop`: `OSError` covers permission denied and ENOENT,
+and `UnicodeError` covers bad bytes. An invalid request raises `ProtocolStop`. These reads happen in `measure` and in
+the pre-attempt `preflight`, or in a pre-seal isolation check. That matches the previous fail-closed behaviour, and
+an admission or preflight refusal still leaves the attempt unused.
+
+**Minor.** A non-UTF-8 byte anywhere in the server's environment would now STOP the run. The old path could also
+fail, at decode. Decoding with `errors="surrogateescape"` and comparing only the ASCII `CUDA_VISIBLE_DEVICES` line
+would avoid a spurious STOP. This does not block.
+
+## Tests
+
+- **My run at `faaf7cc4`** on macOS: `test_c3_a4_run.py` and `test_c3_a4_freeze.py` give **118 passed, 8
+  skipped**. The extra skip is the live-Linux test.
+- **New tests:**
+  - a process-generated NUL fixture, and a check that the legacy `tr` operand form is no longer issued;
+  - refusal of missing or invalid fields;
+  - a live Linux `/proc` read. On macOS it is skipped, so it needs Compute's Linux run (report 217) to pass.
+
+**Condition.** Compute's Linux focused run (report 217) must pass, including the live `/proc` test, and the usual
+matched full-suite comparison must show 0 new failures before the merge. After that, `measure` can rerun on Ada.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ faaf7cc4da6b86451a91990bc2e87c572451a408
