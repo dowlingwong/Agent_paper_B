@@ -1,0 +1,51 @@
+{
+ "authority_head": "88821f8647346cc7f120683336a62dd9d918a5cc",
+ "authorization": {
+  "path": "docs/r1/authorizations/c3_a4_predict_only_20261211.md",
+  "plan_row": "R1-A4-PREDICT-ONLY",
+  "sha256": "5f2075b7fc25b7cfede8bc4ba32b09df24fa278fbe4634f603118336cd34c0e6"
+ },
+ "checks": {
+  "excluded": true,
+  "excluded_sha256": true,
+  "n_positive_rows": true,
+  "n_rows": true,
+  "positive": true,
+  "positive_sha256": true,
+  "potential": true,
+  "potential_sha256": true
+ },
+ "code_commit": "265d16162c1e1738d5677dcf0b1894fb7d18cb64",
+ "code_review_commit": "0ea2bc48317156956ac015093f90efaac908065d",
+ "excluded_ids_sha256": "42542e4cd87c1d479acb28b371dd983cac52aa9d4a62f027944f99090ad55c1c",
+ "execution_head": "265d16162c1e1738d5677dcf0b1894fb7d18cb64",
+ "inputs_manifest_sha256": "5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6",
+ "label_values_read": "train_dev_only",
+ "n_excluded": 99,
+ "n_inert": 3,
+ "n_positive": 371,
+ "n_potential": 371,
+ "n_predictions": 6658,
+ "n_primary_dev": 470,
+ "n_primary_dev_non_inert": 470,
+ "n_training_rows": 3355,
+ "pass": true,
+ "positive_ids_sha256": "fa4bccac6200f8b256f8f4bf2a2249629382e5a5fd8baecf1b42092fccb43f37",
+ "potential_ids_sha256": "fa4bccac6200f8b256f8f4bf2a2249629382e5a5fd8baecf1b42092fccb43f37",
+ "proposal_ids_sha256": "9ebc6139ad95c4caec847c5feeabef1ecb800e8d93e639fb102ff4439391e010",
+ "release_root": "/data1/zli538/paperb_p4_phase2_20261206/inputs/release",
+ "run_id": "a4-predict-20261211a",
+ "schema": "r1_c3_a4_traindev_dry_run/v1",
+ "scope": "train/dev label-read path used by score; counts and digests only",
+ "sources": {
+  "g5": {
+   "n_soft_present": 668,
+   "n_training_rows": 826
+  },
+  "sweep2": {
+   "n_soft_present": 1272,
+   "n_training_rows": 2529
+  }
+ },
+ "test_or_evaluation_values_read": false
+}

@@ -1,0 +1,48 @@
+{
+ "cutoff_utc": "2026-12-11T21:18:04Z",
+ "run_id": "a4-predict-20261211a",
+ "host": "ada_server (ucrtasl)",
+ "predict_pid": 485017,
+ "predict_started_utc": "2026-12-11T21:03:40Z",
+ "elapsed_seconds": 864.0,
+ "decode_estimate_seconds": 774.0,
+ "n_calls": 175,
+ "n_expected_calls": 6655,
+ "n_predictions": 6658,
+ "n_inert": 3,
+ "fraction_done": 0.0263,
+ "status": {
+  "valid": 175
+ },
+ "reason": {
+  "None": 175
+ },
+ "finish_reason": {
+  "stop": 175
+ },
+ "rate_calls_per_min_incl_load": 12.15,
+ "rate_calls_per_min_decode": 13.57,
+ "projected_predict_hours_remaining": 7.96,
+ "projected_replay_hours": 0.58,
+ "projected_held_hours_remaining": 8.84,
+ "projected_total_held_hours_from_lease": 9.08,
+ "projected_total_held_hours_range": [
+  8.17,
+  10.44
+ ],
+ "held_device_hours_to_cutoff": 0.24,
+ "reporting_threshold_hours": 8,
+ "threshold_crossing_projection": "expected about 7.5 h after this cutoff, near the end of the prediction pass or at the start of replay; R1-NO-TIMEOUT (3) makes this a report, not a stop",
+ "fallback_limit_percent": 1,
+ "fallback_count": 0,
+ "calls_jsonl_sha256_at_cutoff": "8fd93828a6a67b347736479c8df8c135886545e633d1016399092813539d0b47",
+ "raw_replies_jsonl_sha256_at_cutoff": "6bcca77073165c9129dfce5a6cbd78e00828645f53b80c55997f6176491a94c2",
+ "preflight_sha256": "f743b3dc9171a07a0b2120bcf3874cd0297d18cc49926c1f2bd872abbd13b910",
+ "server_predict_log_sha256_at_cutoff": "fe18ed012d630707477ec879326a38edfd939ab4cf4084177b7e821e0c4ac08a",
+ "run_log_sha256": "c027a076152defa15524761b5434f47be596dad5a4c8400e1d07739515ba9716",
+ "lease_sha256": "c32fa543c57d45bc4568a538a025669c6d71c12da840fdc8e10b0d03334c10db",
+ "admission_predict_sha256": "3f5db4a5cef82ccc1b5709a4e11d6fa76ead0fbede3992d26a8850b3713d5a96",
+ "runtime_sha256": "7fbfdca10e958cc7e6a87639213749dc970e6ea89714bfb241b20ed8c25bddc8",
+ "runner_status_file_note": "calls.status.json and calls.count.txt are the runner's checkpoint at 21:08Z (45 calls); the live count above is from attempt-01/calls.jsonl",
+ "note": "aggregate counts and hashes only; raw replies and full journals remain on the protected host"
+}

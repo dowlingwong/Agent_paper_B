@@ -1,0 +1,7 @@
+utc_start=2026-12-11T21:00:42Z
+host=ucrtasl user=zli538 root=/data1/zli538/a4-predict-20261211a run_id=a4-predict-20261211a
+code=265d16162c1e1738d5677dcf0b1894fb7d18cb64 review=0ea2bc48317156956ac015093f90efaac908065d manifest=5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError
+STOP RUNTIME_MANIFEST_MISMATCH
