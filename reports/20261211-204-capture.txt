@@ -1,0 +1,125 @@
+# Compute 204 capture — P1/P2 theory diagnostics
+
+BASE_MAIN                394e6102951508511ee57c9c7287f128f5269f0c
+QUEUE_COORD_COORDINATOR  5f234c2386e9fc89765dcb0b61e934a0540ac6b4
+REPORT_PARENT            0ac6e31c9d130cb154f96a93757aef462f7f9c97
+HANDOFF_TIP              e35fbd69b9e88d9c2180c91e603d0c9a39e3e14c
+DELIVERABLE_BRANCH       4d1c36728a6c0aaf482e76a62071355be7554bb3
+
+## Clean record checkout
+
+$ cd docs/r1/reports/theory_diagnostics_20261211 && shasum -a 256 -c SHA256SUMS
+attempt-a-setup-refusal/diagnostics.log: OK
+attempt-a-setup-refusal/preflight/theory_diagnostics_preflight.json: OK
+attempt-a-setup-refusal/preflight/theory_diagnostics_preflight.md: OK
+attempt-a-setup-refusal/run/theory_diagnostics_run.json: OK
+attempt-a-setup-refusal/run/theory_diagnostics_run.md: OK
+attempt-a-setup-refusal/SETUP-REFUSAL.md: OK
+diagnostics.log: OK
+preflight/theory_diagnostics_preflight.json: OK
+preflight/theory_diagnostics_preflight.md: OK
+RECORD.md: OK
+run/theory_diagnostics_run.json: OK
+run/theory_diagnostics_run.md: OK
+
+$ shasum -a 256 SHA256SUMS
+41ca89e6552b367dc1e5f2da3fe909976bf53dc35893e14507dd2b195f2f28e8  SHA256SUMS
+
+$ git diff --name-only origin/main...HEAD | grep -v '^docs/r1/reports/theory_diagnostics_20261211/'
+(no output: the record directory is the only change)
+
+## Attempt a — shallow-checkout setup refusal
+
+Stable name: tmux:theory-diagnostics-20261211a; pane %0; PID 1210528
+Started/ended: 2026-12-11T03:04:11Z / 03:04:21Z; RC 2
+Script: /work/dwong/theory_diagnostics_20261210/run_theory-diagnostics-20261211a.sh
+Outputs: /work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211a/
+
+$ cd /work/dwong/theory_diagnostics_20261210/paper
+$ git rev-parse --is-shallow-repository
+true
+$ git cat-file -t a9d8ff5e6964ae25730b266d854927d85dc99c94
+fatal: git cat-file: could not get object info
+
+Run stop (from the run JSON):
+  "sweep1": {"status": "blocked", "reason": "sweep1 receipted train/dev labels are unavailable"}
+  "sweep2": {"status": "blocked", "reason": "sweep2 receipted train/dev labels are unavailable"}
+  "status": "blocked"
+
+Exact guard exceptions from a read-only diagnosis:
+  r1.c3.release.ReleaseStop: STOP: R1-S2-LABELS-TRAINDEV-RELEASE's release-code commit is not a
+  published ancestor with r1/c3/release.py
+  RuntimeError: STOP: committed PLAN or regular gate code unavailable
+
+Preflight in attempt a: status available; sweep1 144/144 readable train/dev roots, 0 label reads;
+sweep2 144/144, 0 label reads; raw_ledger.
+Preflight JSON / Markdown: 712cdaf5… / 62484f70… (identical to attempt b).
+
+## Repair
+
+$ git fetch --unshallow origin
+$ git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+$ git rev-parse --is-shallow-repository
+false
+$ git merge-base --is-ancestor a9d8ff5e6964ae25730b266d854927d85dc99c94 origin/main && echo ANCESTOR_MAIN_OK
+ANCESTOR_MAIN_OK
+$ git rev-parse HEAD
+e35fbd69b9e88d9c2180c91e603d0c9a39e3e14c
+$ git status --porcelain
+(empty)
+
+## Attempt b — the recorded run
+
+Stable name: tmux:theory-diagnostics-20261211b; pane %1; PID 1213385
+Started/ended: 2026-12-11T03:07:04Z / 03:08:07Z; RC 0
+Script: /work/dwong/theory_diagnostics_20261210/run_theory-diagnostics-20261211b.sh
+Outputs: /work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211b/
+Command shape: same handoff block; PYTHONPATH=checkout, PYTHONDONTWRITEBYTECODE=1,
+OPENBLAS/OMP/MKL_NUM_THREADS=1, taskset -c 24-39, run venv
+/ceph/dwong/r1_prepare_20261025/venv/bin/python3, fresh preflight/ and run/ output dirs.
+
+Preflight (log): PREFLIGHT_RC 0; status available; sweep1 144/144, sweep2 144/144, label_reads 0.
+Run (log): RUN_RC 0; status complete; test_label_or_evaluation_value_read=false.
+
+Run environment (from the JSON):
+  python 3.13.15; numpy 2.4.4; scikit-learn 1.8.0; scipy 1.17.1
+  Linux-4.18.0-553.156.1.el8_10.x86_64-x86_64-with-glibc2.28
+  code revision e35fbd69b9e88d9c2180c91e603d0c9a39e3e14c; dirty false
+
+Hash of r1/c3/theory_diagnostics.py:
+  3ca473f3549387abc176520acbda90864febfc679083a7370a0bdccd206cd601
+
+## Focused suite on deepthought
+
+$ cd /work/dwong/theory_diagnostics_20261210/paper
+$ PYTHONPATH=$PWD PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  MKL_NUM_THREADS=1 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 \
+  -m pytest -q r1/tests/test_c3_theory_diagnostics.py
+............................                                             [100%]
+28 passed in 6.28s
+
+$ git status --porcelain
+(empty)
+$ git rev-parse HEAD
+e35fbd69b9e88d9c2180c91e603d0c9a39e3e14c
+
+## Result values (from the committed run JSON/Markdown)
+
+P1 primary 3-fold OOF:
+  sweep1 improvement -20.2975, 95% [-49.8765, -3.7852], adds_value_beyond_estimation_error=false
+  sweep2 improvement -21.1940, 95% [-51.0014, -1.5355], adds_value_beyond_estimation_error=false
+
+P2:
+  sweep1 pooled unavailable (no_supported_nodes)
+  sweep2 pooled openml_sonar only:
+    within r -0.006707 [-0.511897, 0.562941]
+    boundary r 0.335532 [-0.379269, 0.747627]
+    within - boundary -0.342239 [-1.013992, 0.726346]
+    undefined 275/10000 = 2.75%
+
+## Clean record checkout re-check
+
+$ git show HEAD:docs/r1/reports/theory_diagnostics_20261211/RECORD.md | shasum -a 256
+0ada8915a72c2f1f16598db42db41dfd2bb2f8313729c0f25aee1a8be3872e7b
+$ git rev-parse HEAD
+4d1c36728a6c0aaf482e76a62071355be7554bb3
