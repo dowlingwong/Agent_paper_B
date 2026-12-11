@@ -1094,3 +1094,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **03:00:** HPO-REF COMPLETE: completion attempt 2 PASS (252/252 audits; 0.93 audit-CPU-h; scene intact); worker result review accepted with minors (1862b3d3); single analysis ran once, D.3a/D.3b families reproduced exactly; 4 descriptive reference rows (RS−A0, SMAC3−A0, RS−A2, SMAC3−A2) → coordinator result review routed before relay/merge. A4: Sweep 1 table has 653 openml_wdbc rows → coordinator decided explicit skip of non-t0 nodes (consistent with the signed 6,658-ID population), carded with B1.
 
 **03:30:** HPO-REF result ACCEPTED (c19c68aa): completion per note; single analysis reproduces D.3a/D.3b exactly; four descriptive rows recomputed (coordinator cross-checked report.json); usage 5,040 runs, 2,394 RS draws, 2,520 SMAC3 asks, 0 LLM calls, no GPU. Compute carded to assemble docs/r1/reports/hpo_ref_final_20261211/ for main (W1–W4). Results relayed to the author.
+
+**03:45:** HPO-REF record branch (ea434425) verifies except a missing completion-cotenancy.log (gitignored) → Compute to force-add; then merge. Local on A4 Sweep 1 fix (step 408). step-5 100.57 CNY.
