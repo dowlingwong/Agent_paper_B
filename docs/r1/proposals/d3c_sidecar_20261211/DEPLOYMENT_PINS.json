@@ -1,0 +1,41 @@
+{
+  "schema": "d3c_a5_deployment/v1",
+  "arms_frozen_record": {
+    "path": "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+    "sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178"
+  },
+  "a5": {
+    "base": "Qwen/Qwen3.5-4B-Base@1001bb4d826a52d1f399e183466143f4da7b741b",
+    "checkpoint_tree_sha256": "868413fab4b89da4670ec7f8fd34905324cb811997cf983cb94f58cb4564a4ed",
+    "manifest_sha256": "395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779",
+    "adapter_file_sha256": "6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8",
+    "heads_file_sha256": "df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f",
+    "calibration_sha256": "51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551",
+    "temperature": 1.0392511862253513,
+    "p4_arm_pin_sha256": "5b2f9da7cafd6d1a2d84185f558d4daef81a72d91d01e28aca05c45aba93a5ee",
+    "host_config_sha256": "bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908",
+    "composite_digest": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+    "base_files": {
+      ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "LICENSE": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+      "README.md": "76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e",
+      "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+      "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+      "model.safetensors-00001-of-00002.safetensors": "df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712",
+      "model.safetensors-00002-of-00002.safetensors": "590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef",
+      "model.safetensors.index.json": "eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb",
+      "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "tokenizer.json": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+      "tokenizer_config.json": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c",
+      "video_preprocessor_config.json": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085",
+      "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+    }
+  },
+  "code": {
+    "r1/c3/d3c_sidecar.py": "a5840468c763e2b6ed0b88a7869104105e42ae1b8114cfa1dc2ed0fc680b968f",
+    "r1/c3/d3c_features.py": "4a296bf35c1985021e1c9ca9a5043c75ad54cfc918b6be6cf5c2811862be729e",
+    "r1/c3/d3_sidecar.py": "dd35e2e687927d36253635bdfb17f0fc028c96ab7caacb78d48d2eb256ce813e",
+    "r1/c3/serve.py": "70062c60e2d987d7b2368e12965d48ff9f08819e64e20840150d1ce30ba73a5e",
+    "r1/c3/d3/learned.py": "edc3a2aada2e9d7c1d8ff5692da83349743c7be8733033b915003e34f4bc3f71"
+  }
+}
