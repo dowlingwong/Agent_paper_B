@@ -1,0 +1,65 @@
+START 2026-12-11T03:07:04Z
+KEY theory-diagnostics-20261211b
+HEAD e35fbd69b9e88d9c2180c91e603d0c9a39e3e14c
+SHALLOW false
+PREFLIGHT_START 2026-12-11T03:07:06Z
+{
+ "mode": "preflight",
+ "outputs": {
+  "json": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211b/preflight/theory_diagnostics_preflight.json",
+  "json_sha256": "712cdaf54f01c3f86a27aebd58653f1368a5ce8ea8638681986c154120789e33",
+  "markdown": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211b/preflight/theory_diagnostics_preflight.md",
+  "markdown_sha256": "62484f70d71ae1fe6434ae975a993a91297c942047be6d037d812952dcf3fe4d"
+ },
+ "sources": {
+  "sweep1": {
+   "chronology": "raw_ledger",
+   "expected_traindev_roots": 144,
+   "label_reads": 0,
+   "readable_traindev_roots": 144,
+   "reason": null,
+   "status": "available"
+  },
+  "sweep2": {
+   "chronology": "raw_ledger",
+   "expected_traindev_roots": 144,
+   "label_reads": 0,
+   "readable_traindev_roots": 144,
+   "reason": null,
+   "status": "available"
+  }
+ },
+ "status": "available"
+}
+PREFLIGHT_RC 0
+RUN_START 2026-12-11T03:07:09Z
+{
+ "mode": "run",
+ "outputs": {
+  "json": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211b/run/theory_diagnostics_run.json",
+  "json_sha256": "a8a756c324def0b1436068b70c4e6f9bd72fdda327970e84701c68a69950fdbd",
+  "markdown": "/work/dwong/theory_diagnostics_20261210/theory-diagnostics-20261211b/run/theory_diagnostics_run.md",
+  "markdown_sha256": "e67b1c3ef148da73bc1af0fd14760a9fdaf94eb027390d02cc2af8eb3e22e799"
+ },
+ "sources": {
+  "sweep1": {
+   "chronology": "raw_ledger",
+   "expected_traindev_roots": null,
+   "label_reads": null,
+   "readable_traindev_roots": null,
+   "reason": null,
+   "status": "complete"
+  },
+  "sweep2": {
+   "chronology": "raw_ledger",
+   "expected_traindev_roots": null,
+   "label_reads": null,
+   "readable_traindev_roots": null,
+   "reason": null,
+   "status": "complete"
+  }
+ },
+ "status": "complete"
+}
+RUN_RC 0
+END 2026-12-11T03:08:07Z RC=0
