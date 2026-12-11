@@ -1,0 +1,21 @@
+# A4 pre-signature state at 2026-12-11T16:06:40Z
+--refreshed draft sha256 (writer-20261211-02-a4-run-authorization @ be937a72)--
+c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648  -
+--key fields--
+approved: false
+run_id: a4-predict-20261211a
+code_commit: 265d16162c1e1738d5677dcf0b1894fb7d18cb64
+code_review_commit: 0ea2bc48317156956ac015093f90efaac908065d
+inputs_manifest_sha256: 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6
+admission_min_free_mib: 34816
+reporting_threshold_held_device_hours: 8
+signed_utc: <pending>
+signed_by: <pending>
+--signed note on main--
+ABSENT
+--R1-A4-PREDICT-ONLY row on main (count)--
+0
+--coordinator AUTHOR item--
+## 11 Dec — Sign the A4 predict-only run authorization (Level 2, author)
+Final recheck `review-20261210-a4-code-claude` @ 939b2f80: ACCEPTED @ writer be937a72. Draft sha256
+c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648 (coordinator re-hashed). Execution code 265d1616 (root fix), review-only

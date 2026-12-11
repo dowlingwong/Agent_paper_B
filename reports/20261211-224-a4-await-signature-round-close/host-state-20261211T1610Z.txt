@@ -1,0 +1,50 @@
+# Live read-only host state, 2026-12-11T16:06:20Z
+===== ada_server =====
+ucrtasl
+2026-12-11T16:06:37Z
+--tmux--
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--paperb-processes--
+--gpu--
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 49140 MiB, 26406 MiB, 22027 MiB, 85 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 49140 MiB, 9070 MiB, 39362 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 49140 MiB, 8662 MiB, 39770 MiB, 100 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 49140 MiB, 26294 MiB, 22139 MiB, 68 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 49140 MiB, 8752 MiB, 39680 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 49140 MiB, 26624 MiB, 21808 MiB, 73 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 49140 MiB, 5 MiB, 48427 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 49140 MiB, 9486 MiB, 38946 MiB, 100 %
+===== deepthought =====
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+2026-12-11T16:06:28Z
+--tmux--
+no server running on /tmp/tmux-12100/default
+--paperb-processes--
+--gpu--
+0, GPU-c89fb4b0-1365-2f30-ba0b-4008046662ca, 12288 MiB, 102 MiB, 12104 MiB, 0 %
+1, GPU-2516f262-6a75-eee3-26ee-b2e8d908c07d, 12288 MiB, 3 MiB, 12204 MiB, 0 %
+2, GPU-28a7bb92-7c7f-cad2-9f46-e1fae6bb3cd2, 12288 MiB, 3 MiB, 12204 MiB, 0 %
+3, GPU-98767fc6-6702-5acc-dcd6-55411f572d80, 12288 MiB, 3 MiB, 12204 MiB, 0 %
+===== tasl2 =====
+TASL-2
+2026-12-11T16:07:15Z
+--tmux--
+no server running on /tmp/tmux-1008/default
+--paperb-processes--
+--gpu--
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 24564 MiB, 353 MiB, 23830 MiB, 0 %
+===== tasl7 =====
+TASL-7
+2026-12-11T16:06:33Z
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--paperb-processes--
+--gpu--
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 24564 MiB, 48 MiB, 24025 MiB, 0 %
+===== ada run root =====
+ls: cannot access '/data1/zli538/a4-predict-20261211a': No such file or directory

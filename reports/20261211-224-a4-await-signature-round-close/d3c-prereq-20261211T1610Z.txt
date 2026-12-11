@@ -1,0 +1,13 @@
+# D.3c prerequisite check at 2026-12-11T16:06:40Z
+6210b29a NOT on main
+b8081b6a NOT on main
+d514a625 NOT on main
+7cfb99b4 NOT on main
+c9d26a8d NOT FETCHED/absent
+--pre-declaration approval--
+approved: false
+frozen: false
+arms_frozen_record_sha256: <pending>
+analysis_sha256: <pending>
+smoke_receipt_sha256: <pending>
+signed_by: <pending: author>
