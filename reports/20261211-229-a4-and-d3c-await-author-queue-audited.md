@@ -168,6 +168,15 @@ after the MagicDNS names in report 228 failed to resolve; this changed no host
 or evidence binding. The read-only checks are within the Compute SOUL's allowed
 diagnostics; no assertion was relaxed and no waiting step was bypassed.
 
+**Tests.** None run: no code changed, and the round consists of hash and host
+reads only. The last code delivery (report 227) recorded focused 51 passed and
+the nine-file D.3c suite 156 passed / 2 pre-existing failures.
+
+**Review verdict.** Not applicable to this read-only report; it changes no code,
+pin, evidence or host state, so no independent review is required. The last code
+review that bears on the idle state is C5/C6/C8, ACCEPTED WITH MINORS
+(`a79fabfd`).
+
 ## What happens next
 
 - **A4:** on the author's signature of the run authorization and its PLAN row,
@@ -194,7 +203,4 @@ diagnostics; no assertion was relaxed and no waiting step was bypassed.
 
 `queue-state.txt`, `deepthought.txt`, `deepthought-gpu.txt`, `tasl2.txt`,
 `tasl7.txt`, `ada.txt`, `a4-state.txt`, `d3c-state.txt`, `journal-tail.txt`,
-`ssh-alias.txt`. Checksums are in `reports/SHA256SUMS-229`. No test suite was
-run this round because no code changed; the last code delivery (report 227)
-recorded focused 51 passed and the nine-file D.3c suite 156 passed / 2
-pre-existing failures.
+`ssh-alias.txt`. Checksums are in `reports/SHA256SUMS-229`.
