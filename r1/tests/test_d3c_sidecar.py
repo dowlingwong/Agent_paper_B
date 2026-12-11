@@ -6,6 +6,7 @@ import hashlib
 import json
 import socket
 import threading
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -53,7 +54,7 @@ def _manifest_for(pin, record_sha256: str, root: Path) -> dict:
             "base_files": {key[len("base/"):]: value["sha256"]
                            for key, value in pin.files.items() if key.startswith("base/")},
         },
-        "code": {},
+        "code": {relative: C._sha(C.REPO_ROOT / relative) for relative in C.REQUIRED_CODE_PATHS},
     }
 
 
@@ -296,7 +297,9 @@ def test_changed_base_file_temperature_or_record_refuses(deployment):
     dep, args, kwargs, path = deployment
     for mutate in (
         lambda m: m["a5"]["base_files"].__setitem__("config.json", "0" * 64),
-        lambda m: m["a5"].__setitem__("temperature", 0.0),
+        lambda m: m["a5"]["base_files"].pop("config.json"),
+        lambda m: m["a5"]["base_files"].__setitem__("extra.json", "0" * 64),
+        lambda m: m["a5"].__setitem__("temperature", 2.0),
         lambda m: m["arms_frozen_record"].__setitem__("sha256", "0" * 64),
     ):
         manifest = copy.deepcopy(dep.manifest)
@@ -306,12 +309,18 @@ def test_changed_base_file_temperature_or_record_refuses(deployment):
             C.bind_d3c_a5(*args, **kwargs, manifest_path=path)
 
 
-def test_code_pin_escape_and_mismatch_refuse(deployment):
+def test_code_pin_set_escape_and_mismatch_refuse(deployment, monkeypatch):
     manifest = copy.deepcopy(deployment[0].manifest)
-    manifest["code"] = {"../outside": "0" * 64}
-    with pytest.raises(C.D3CSidecarError, match="escapes"):
+    manifest["code"].pop("r1/c3/d3c_sidecar.py")
+    with pytest.raises(C.D3CSidecarError, match="exact production code pin set"):
         C._check_code_pins(manifest)
-    manifest["code"] = {"r1/c3/d3c_sidecar.py": "0" * 64}
+    with monkeypatch.context() as patch:
+        patch.setattr(C, "REQUIRED_CODE_PATHS", ("../outside",))
+        manifest["code"] = {"../outside": "0" * 64}
+        with pytest.raises(C.D3CSidecarError, match="escapes"):
+            C._check_code_pins(manifest)
+    manifest = copy.deepcopy(deployment[0].manifest)
+    manifest["code"]["r1/c3/d3c_sidecar.py"] = "0" * 64
     with pytest.raises(C.D3CSidecarError, match="code pin differs"):
         C._check_code_pins(manifest)
 
@@ -332,3 +341,20 @@ def test_cache_key_and_prior_identity_are_bound(deployment):
     other.digest = "0" * 64
     with pytest.raises(C.D3CSidecarError, match="prior"):
         C.forecast_online(dep, other, online)
+
+
+def test_mutated_model_row_or_feature_bytes_refuse_before_io(deployment):
+    dep = deployment[0]
+    online = _online(21, dep.digest)
+    prior = C.make_prior(dep, "http://127.0.0.1:9", FixedPrior(A1, "A1"))
+    online.model_row["prompt"]["state"] = "mutated"
+    with pytest.raises(C.D3CSidecarError, match="model input bytes"):
+        C.forecast_online(dep, prior, online)
+    online = replace(_online(21, dep.digest), features_bytes=b"{}")
+    with pytest.raises(C.D3CSidecarError, match="feature/prompt bytes"):
+        C.forecast_online(dep, prior, online)
+
+
+def test_manifest_path_is_guarded_before_read(tmp_path):
+    with pytest.raises((RuntimeError, ValueError), match="sealed|not allowed|refus|evaluation"):
+        C._load_manifest(tmp_path / "evaluation_block.jsonl")
