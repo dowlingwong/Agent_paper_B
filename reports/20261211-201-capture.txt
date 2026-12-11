@@ -1,0 +1,19 @@
+# Remote evidence for compute 20261211-201 — A4 Sweep 1 node-set check (values-free)
+
+Collected 2026-12-11T01:36:52Z on Ada (`ada_server`, host `ucrtasl`, user `zli538`). Read-only: hashed the table, parsed it, and read only `proposal_id` and `node`; no feature value, label, model or GPU was touched.
+
+```text
+ucrtasl
+zli538
+-rw------- 1 zli538 zli538 7467270 Dec  6 15:04 /data1/zli538/paperb_p4_phase2_20261206/inputs/tables/sweep1/proposals.jsonl
+d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5  /data1/zli538/paperb_p4_phase2_20261206/inputs/tables/sweep1/proposals.jsonl
+rows 4999
+unique_proposal_ids 4999
+duplicate_pids 0
+missing_pids 0
+out_of_scope_rows 653
+out_of_scope_examples [(1759, 'openml_wdbc'), (1760, 'openml_wdbc'), (1761, 'openml_wdbc'), (1762, 'openml_wdbc'), (1763, 'openml_wdbc')]
+node_counts {'digits_mlp': 684, 'openml_breast_w': 642, 'openml_climate': 535, 'openml_credit_approval': 636, 'openml_ionosphere': 514, 'openml_sonar': 651, 'openml_wdbc': 653, 'tabular_mlp': 684}
+nodes_all_in_t0 False
+lines_with_NaN_or_Infinity_token 494
+```
