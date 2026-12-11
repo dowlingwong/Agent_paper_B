@@ -1,0 +1,82 @@
+# Compute 203 capture — HPO-REF final record assembly and verification
+
+BASE_MAIN              cddfdf26dfc74c91da8fa438725ad7bc27c1af3c
+QUEUE_COORD_COORDINATOR 59c40828ff3371d6fa56e33714d584128a03e73b
+REPORT_PARENT         065b7435471fb972389218f4c96f04b0aaa6bdfb
+RECORD_BRANCH         99b8938ed9473b45abf53f9bc82a10eb9301b84a
+REVIEW_BRANCH         18ea58173c60af63dc0d4005ce3bc1009afa09b1
+
+## Clean checkout of the record branch
+
+$ git ls-files docs/r1/reports/hpo_ref_final_20261211 | wc -l
+14
+
+$ cd docs/r1/reports/hpo_ref_final_20261211 && shasum -a 256 -c SHA256SUMS
+completion-attempt-20261210a/COMPLETION-STOP.json: OK
+completion-attempt-20261210a/SHA256SUMS.completion: OK
+completion-cotenancy.log: OK
+completion.json: OK
+outcome_table.json: OK
+RECORD.md: OK
+report.json: OK
+reproduction.json: OK
+run/campaigns.json: OK
+run/SHA256SUMS: OK
+run/STOP.json: OK
+SHA256SUMS.completion: OK
+stage.json: OK
+
+$ shasum -a 256 SHA256SUMS
+f95c3b4fddffc79dcc708426bcc0aa0a97310b874f64ebe0a830b26203c591eb
+
+$ git diff --name-only origin/main...HEAD | grep -v '^docs/r1/reports/hpo_ref_final_20261211/'
+(no output: the record directory is the only change)
+
+## Read-only re-verification on deepthought
+
+Stable name: tmux:hpo-final-verify-20261211a; pane 1180946.
+Script: /work/dwong/hpo_final_verify_20261211a.sh
+Outputs: /work/dwong/hpo_final_verify_20261211a/{verify-sealed.txt,verify-completion.txt,done}
+
+--- verify-sealed.txt ---
+START_UTC 2026-12-11T02:20:23Z
+DIR /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run
+MANIFEST_SHA256 672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012
+ENTRIES 29937
+RC_SEALED 0
+END_UTC 2026-12-11T02:20:39Z
+
+--- verify-completion.txt ---
+START_UTC 2026-12-11T02:20:39Z
+DIR /work/dwong/hpo_ref_stage_20261210/stage-20261210g/run
+MANIFEST_SHA256 6029600500002d6a75f656988b572d23b030af16df65fdcd49bbe35cc697bc31
+ENTRIES 32280
+RC_COMPLETION 0
+END_UTC 2026-12-11T02:20:48Z
+
+`sha256sum -c --quiet` prints only failures; no failure line appears, and each rc is 0.
+No tmux server and no `dwong` compute Condor job remained after the verification. The one
+`dwong` Condor job seen at 03:17 CET (760349.0) was a Paper A route smoke, not this task.
+
+## Evidence hashes (source -> record)
+
+report.json             6547c2804d61038170d4f1a71502341de3e611ec0bec319979bbef7687e7267a
+reproduction.json       619294f35ca57705533f22df2890677525c5b610997ad5a20720becd0243f1b4
+outcome_table.json      cdd4f29fa3920dc66a1f603e42284b1ca934eb433504031db99f72def0d6e4bc
+stage.json              5b033fcae58e53e35a72f68af09139554c9a62eaa359bd87d317722c05df3cf6
+completion.json         3ab2684460074436db63f5b23ff8e329f140afb9e37f49c4da24c494e958c0ed
+SHA256SUMS.completion   6029600500002d6a75f656988b572d23b030af16df65fdcd49bbe35cc697bc31
+completion-cotenancy.log 720ac8e27a4737256784a1ce615126a7d7c8e2a4d79d6fce1010e5fc0ec2753c
+run/STOP.json           4062d1c3c3c6b283a78c827e5baffd20ca3d75c8003fda65e0c80936cdacb226
+run/SHA256SUMS          672ad65fbb4f980edc5e00c46009018e293d5bab373bcfdea982635ef922a012
+run/campaigns.json      277036900b09e8ab98b60c4416edeeeb6cc768b2c0e69f29ade47b00720e78cc
+attempt-1 STOP          2e1305fd08537e6dc2649a1514e30163465ad4512456d3d0b735d718972cf6bf
+attempt-1 manifest      f5c158bb0cdb671c0e553b6c922d88a8fe3c83f632dccde8aadec18460bc5edc
+
+## Independent review
+
+First pass: NOT ACCEPTED @ c4fd36b5 (B1: completion-cotenancy.log ignored by `.gitignore:3:*.log` and missing
+from the commit; M1: co-tenancy units stated as 17.9-24.1 GiB from MiB values).
+Fix commit: 99b8938ed (force-add the exact log; correct RECORD.md; regenerate SHA256SUMS).
+Re-review: ACCEPTED @ 18ea58173; review file sha256
+703d58e0b65ef6a33776cb73265374b84071335abeb831fd0a632dd79a8c9359.
