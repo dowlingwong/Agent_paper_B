@@ -1,0 +1,12 @@
+# fetch and refs at round 228 start
+Fri Dec 11 19:27:15 UTC 2026
+main        dfe9668299392abab03a6e05b081f450bf3e6dce
+coord       49c5c4c60c8e3f237508c91dbdaef8856754e0d5
+compute     e501a89c616f87683aa540466950edb470985921
+report_parent e501a89c616f87683aa540466950edb470985921
+--- latest main ---
+dfe9668299392abab03a6e05b081f450bf3e6dce 2026-12-11 16:24:30 +0100 Merge the reviewed A4 authority/execution-root fix (265d1616) and its review-only binding (0ea2bc48)
+--- latest coord ---
+49c5c4c60c8e3f237508c91dbdaef8856754e0d5 2026-12-11 19:55:05 +0100 coord: D.3c smoke authorization + pins carded
+--- latest compute ---
+e501a89c616f87683aa540466950edb470985921 2026-12-11 19:53:47 +0100 compute 227: D.3c C5/C6/C8 delivered; tier-E review accepted with minors; no job

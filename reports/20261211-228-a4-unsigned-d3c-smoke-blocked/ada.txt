@@ -1,0 +1,28 @@
+# Ada read-only check
+Fri Dec 11 07:27:47 PM UTC 2026
+ucrtasl
+zli538
+--tmux--
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--gpu index,uuid,total,free,util--
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 49140 MiB, 48427 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 49140 MiB, 39287 MiB, 100 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 49140 MiB, 39406 MiB, 100 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 49140 MiB, 48427 MiB, 0 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 49140 MiB, 39313 MiB, 100 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 49140 MiB, 21808 MiB, 80 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 49140 MiB, 48427 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 49140 MiB, 48427 MiB, 0 %
+--our paperB/d3c/a4 processes--
+(end)
+--A4 prediction roots--
+none
+--D3c roots--
+none
+--locks--
+total 8
+drwx------  2 zli538 zli538 4096 Dec  8 18:30 .
+drwxr-x--- 44 zli538 zli538 4096 Dec 11 10:29 ..
+-rw-------  1 zli538 zli538    0 Dec  8 18:30 gpu0.lock

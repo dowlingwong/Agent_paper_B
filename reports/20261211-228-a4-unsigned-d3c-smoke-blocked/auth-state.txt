@@ -1,0 +1,59 @@
+# authorization and queue state
+Fri Dec 11 19:27:38 UTC 2026
+== A4 signed note: commits reachable from any origin ref ==
+(count: 0)
+== A4 PLAN row count on origin/main ==
+0
+== D.3c engineering-scope authorization: commits reachable from any origin ref ==
+b060b0c0d Draft D.3c engineering smoke authorization
+== D.3c draft branch ==
+  origin/writer-20261211-03-d3c-smoke-authorization
+== D.3c draft key block and policy slots ==
+# D.3c code-diff engineering smoke authorization draft
+
+Task `writer/20261211-03` · Tier E · `ENGINEERING_ONLY`.
+Authority is published [PLAN §10](../PLAN.md#10-open-decisions), especially
+R1-D3C-SCOPE-Q1-Q8, R1-D3-ORDER and R1-STAGE-APPROVAL. Scope follows the
+[reviewed smoke specification](../proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md).
+Its SHA-256 is `7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9`.
+
+```text
+approved: false
+stage: d3c_smoke
+classification: ENGINEERING_ONLY
+signed_by: <author signature>
+signed_utc: <author signature>
+paper_commit: <pin>
+harness_commit: <pin>
+launch_spec_sha256: <pin>
+independent_review_commit: <pin>
+launch_id_and_fresh_attempt_root: <pin>
+baseline_policy: <author decision>  # recommended counted_in_w
+verify_seed_policy: <author decision>  # recommended per_call
+```
+
+Can the four controllers run on the T1 code-diff interface under the same
+worker-run and call caps, with the frozen A5 forecaster sharing the worker
+card? A fixed fixture tests the decisions and accounting. Eight Fashion-MNIST
+campaigns test the live paths and measure resource use. A PASS establishes
+engineering readiness on that configuration. The smoke records no terminal
+audit gain, arm-performance contrast or scientific verdict. All smoke outputs
+stay outside training, tuning, arm selection and evidence analysis. Keep
+== D.3c unit branch tips ==
+21405d93905037a0f9c739d1327efb56b0d3b44d	refs/heads/local-20261211-d3c-c7-outcome
+6210b29a261a793b731bc7a079ffd044fedaec33	refs/heads/local-20261211-d3c-c4-featurizer
+6424341a36a68a3b8d8dc1b165cb9739b42b4bad	refs/heads/local-20261211-d3c-predeclaration-pins
+717f54500c4a30dc8d184e4d3de195fef35406fa	refs/heads/compute-20261211-d3c-c5-c6-c8
+7cfb99b4c87f3ccf76748a16a3595e7870e7c883	refs/heads/local-20261211-d3c-seed-namespaces
+b060b0c0df5d1dbba4c3e9830fc2aeae80cd70fb	refs/heads/writer-20261211-03-d3c-smoke-authorization
+b8081b6a4477dc9cb045430a935b90f085ec245f	refs/heads/local-20261211-d3c-fixed-fixture
+d514a6259e3aadc717361bf84b414b29f32decb2	refs/heads/local-20261211-d3c-sidecar-digests
+== AUTHOR pending (grep) ==
+261:**Proposed reply (NOT yet given by the author):** "签 R1-POSTFREEZE-C1-UNIT5-CONFIRM：按审阅绑定 C1 单元 5 r1/c3/c1_rates.py（sha256 b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3，chain checkout 3c5d3597），链条检查已通过（576/576），正式 C1 在 T0 测试发布行之后用同一代码计算一次；单元 3、4 按放弃处理 + 推 main"
+271:**Proposed reply (NOT yet given by the author):** "HPO-REF 按方案 B：基础设施故障，审过后补完 tabular_mlp 的 36 个审计（保留已完成的 campaign 和 216 个审计并做哈希核对），重发 note 经独立审阅后由协调者发布并推 main"
+283:**Proposed reply (NOT yet given by the author):** "D.3c Q1–Q8 按备忘录建议：Q1(a) Q2(b) Q3=12 Q4(a) Q5(a) Q6(a，不够则 d) Q7(a) Q8=150 GPU 小时（smoke 投影更高则用投影，签字前报告）"
+292:**Proposed reply (NOT yet given by the author):** "HPO-REF 补审计允许第二次尝试：操作失误（稀疏 checkout 缺文件），审过修复后用完整 checkout 补跑 36 个审计，第一次的 STOP 收据保留并绑定；重发 note 经独立审阅后由协调者发布并推 main"
+294:## 11 Dec — Sign the A4 predict-only run authorization (Level 2, author)
+302:**Proposed reply (NOT yet given by the author):** "签 A4 运行授权：按审阅包批准草案 c8e65edcbe8918641c1e8db25d1f72b3486247e96623943748bc405087b20648（执行 code 265d16162c1e1738d5677dcf0b1894fb7d18cb64、审阅 0ea2bc48317156956ac015093f90efaac908065d、输入清单 5977d2cecb81554ec885e08a5d82d7e4f321b105626fcbc8a2152b87e7ed6cf6，准入空闲显存 34816 MiB，max_tokens 256，报告线 8 卡时，最多两次尝试；发布时只改 approved/signed_utc/signed_by）+ 推 main"
+304:## 11 Dec — D.3c: two policy choices for the pre-declaration (Level 2, author; D.3c is optional for submission)
+312:**Proposed reply (NOT yet given by the author):** "D.3c 两项按建议：baseline 计入 W（counted_in_w）；verify 种子按调用取新对（per_call）"

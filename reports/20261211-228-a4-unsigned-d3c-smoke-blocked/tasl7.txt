@@ -1,0 +1,12 @@
+# tasl7 read-only check
+Fri Dec 11 07:27:28 PM UTC 2026
+TASL-7
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--gpu compute apps--
+--locks--
+/home/dowling/r1_locks/cpus-0-3.lock free
+/home/dowling/r1_locks/cpus-12-15.lock free
+/home/dowling/r1_locks/cpus-16-31.lock free
+/home/dowling/r1_locks/cpus-4-7.lock free
+/home/dowling/r1_locks/gpu0.lock free
