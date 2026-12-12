@@ -805,74 +805,19 @@ def test_signed_omission_and_cross_tier_mismatch(paper, tmp_path, monkeypatch):
 
 @pytest.mark.skipif(RP is None, reason="release split branch")
 def test_bound_unit5_requires_a_committed_values_free_chain_check(paper):
-    unit_path = RP.UNIT_PATHS[5]
-    paper.write(unit_path, "# synthetic unit 5\n")
-    unit_commit = paper.commit("synthetic unit 5")
-    unit_sha = sha(paper.root.joinpath(unit_path).read_bytes())
-    review = _accepted_review(paper, {"unit": 5, "code_commit": unit_commit, "code_sha256": unit_sha},
-                              "docs/r1/reviews/C1_UNIT5_SYNTHETIC_REVIEW.md")
-    receipt_path = "docs/r1/reports/c1_synthetic/chain_check.json"
-    binding_path = "docs/r1/reports/c1_synthetic/BINDING.json"
-    binding_sha = write_json(paper.root / binding_path, {"schema": "r1_c3_c1_binding/v1"})
-    code_bindings = {name: sha(paper.root.joinpath(f"r1/c3/{name}.py").read_bytes()) for name in
-                     ("c1_rates", "audit", "dataset", "features", "release", "sweep1_compat", "sweep2_batch",
-                      "gate", "arms", "p3_split")}
-    receipt = {"schema": RP.CHAIN_SCHEMA, "pass": True, "mode": "exact", "label_values_read": False,
-               "evaluation_values_read": False, "code_sha256": unit_sha,
-               "amendment_sha256": RP.POSTFREEZE_SHA256, "code_bindings": code_bindings,
-               "input_bindings": {"binding_sha256": binding_sha,
-                                  "sweep1": {"ledgers": {"sweep1:digits_mlp__s100:none": "b" * 64}},
-                                  "sweep2": {"ledgers": {"sweep2:digits_mlp__s100:none": "c" * 64}}},
-               "campaigns": [{"campaign_id": "sweep2:digits_mlp__s100:append_only_summary",
-                              "proposal_count": 2, "kept_count": 1, "status": "pass", "failures": []}],
-               "counts": {"campaigns": 1, "proposals": 2, "kept_proposals": 1, "kept_duplicates": 0,
-                          "kept_noops": 0, "other_decisions": 0, "campaigns_passed": 1,
-                          "campaigns_failed": 0, "failures": {}}}
-    receipt_sha = write_json(paper.root / receipt_path, receipt)
-    sums_path = "docs/r1/reports/c1_synthetic/SHA256SUMS"
-    paper.write(sums_path, f"{receipt_sha}  {Path(receipt_path).name}\n")
-    sums_sha = sha(paper.root.joinpath(sums_path).read_bytes())
-    report_path = "docs/r1/reports/c1_synthetic/REPORT.md"
-    report_file = paper.root / report_path
-    report_file.parent.mkdir(parents=True, exist_ok=True)
-    report_file.write_bytes(b"\xff\xfe synthetic opaque report; the checker must bind bytes without decoding\n")
-    report_sha = sha(report_file.read_bytes())
-    paper.commit("synthetic chain evidence")
-    unit_row = RP.unit_confirm_row_text(5, path=unit_path, commit=unit_commit, sha256=unit_sha,
-                                        review_path=review[0], review_sha256=review[1])
-    chain_row = RP.chain_check_row_text(path=receipt_path, sha256=receipt_sha, sums_path=sums_path,
-                                        sums_sha256=sums_sha, report_path=report_path,
-                                        report_sha256=report_sha, binding_path=binding_path,
-                                        binding_sha256=binding_sha, unit5_sha256=unit_sha)
-    rows = [(RP.UNIT_ROWS[5], unit_row), (RP.CHAIN_ROW, chain_row),
-            (R.ROWS[("T0", "test")], paper.row("T0", "test"))]
-    paper.plan(rows[:-1])
-    paper.plan(rows)
+    from test_c3_release_prerequisites import _chain_evidence, _install_chain
+    info = _chain_evidence(paper)
+    row, proof, _ = _install_chain(paper, info)
+    assert proof["units"][5]["status"] == "bound"
+    assert proof["unit5_chain_check"]["status"] == "committed"
     row = R.release_row("T0", "test")
-    result = RP.check_prerequisites("T0", row, root=paper.root)
-    assert result["units"][5]["status"] == "bound" and result["unit5_chain_check"]["status"] == "committed"
-    unit3_path = RP.UNIT_PATHS[3]
-    paper.write(unit3_path, "# synthetic unit 3\n")
-    unit3_commit = paper.commit("synthetic unit 3")
-    unit3_sha = sha(paper.root.joinpath(unit3_path).read_bytes())
-    unit3_review = _accepted_review(paper, {"unit": 3, "code_commit": unit3_commit, "code_sha256": unit3_sha},
-                                    "docs/r1/reviews/UNIT3_SYNTHETIC_REVIEW.md")
-    paper.commit("synthetic unit 3 review")
-    paper.publish()
-    unit3_row = RP.unit_confirm_row_text(3, path=unit3_path, commit=unit3_commit, sha256=unit3_sha,
-                                         review_path=unit3_review[0], review_sha256=unit3_review[1])
-    paper.plan(rows + [(RP.UNIT_ROWS[3], unit3_row)])
-    with pytest.raises(RP.PrerequisiteStop, match="test-release row"):
-        RP.check_prerequisites("T0", R.release_row("T0", "test"), root=paper.root)
-    paper.plan([(RP.UNIT_ROWS[5], unit_row), (R.ROWS[("T0", "test")], paper.row("T0", "test"))])
-    with pytest.raises(RP.PrerequisiteStop, match="required once"):
-        RP.check_prerequisites("T0", R.release_row("T0", "test"), root=paper.root)
     plan_path = paper.root / "docs/r1/PLAN.md"
-    paper.write("docs/r1/PLAN.md", plan_path.read_text() + f"| {RP.CHAIN_ROW} | {chain_row} |\n")
-    paper.commit("synthetic late chain authority row")
+    paper.write("docs/r1/PLAN.md", plan_path.read_text() +
+                f"| {RP.CHAIN_ROW} | {info['unit_row']} |\n")
+    paper.commit("synthetic duplicate C1 authority row")
     paper.publish()
-    with pytest.raises(RP.PrerequisiteStop, match=f"{RP.CHAIN_ROW} must predate"):
-        RP.check_prerequisites("T0", R.release_row("T0", "test"), root=paper.root)
+    with pytest.raises(RP.PrerequisiteStop, match="required exactly once|ambiguous|malformed|not unique"):
+        RP.check_prerequisites("T0", row, root=paper.root)
 
 
 def test_strict_json_rejects_duplicate_keys_and_nonfinite_constants():

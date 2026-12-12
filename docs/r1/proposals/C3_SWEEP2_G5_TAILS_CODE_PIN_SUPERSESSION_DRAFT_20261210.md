@@ -1,6 +1,6 @@
 # Draft amendment for the G.5 release-code pins
 
-**Unsigned.** Proposed companion to the [staged A4 amendment](C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md). This draft needs the reviewed implementation commit, the replacement code digest and the author's signature.
+**Unsigned.** `approved: false`. Proposed companion to the [staged A4 amendment](C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md). The replacement code is bound to implementation commit `435a76aadbd0dc5dcffabb37964ed3feb527ff1e`; independent review and the author's signature remain pending.
 
 ## Scope
 
@@ -10,7 +10,7 @@ This amendment supersedes the code-pin binding of [R1-G5-TAILS-PREREG-AMEND](../
 
 ## Effective code pins for the new release path
 
-| Key | Path | Candidate SHA-256 |
+| Key | Path | SHA-256 at implementation commit |
 | --- | --- | --- |
 | `gate_sha256` | `r1/c3/gate.py` | `a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23` |
 | `gate_input_builder_sha256` | `r1/c3/gate_input_builder.py` | `0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e` |
@@ -19,11 +19,12 @@ This amendment supersedes the code-pin binding of [R1-G5-TAILS-PREREG-AMEND](../
 | `arms_constants_sha256` | `r1/c3/arms_constants.py` | `ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef` |
 | `sft_data_sha256` | `r1/c3/train/sft_data.py` | `148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f` |
 | `fold_analysis_sha256` | `r1/c3/fold_analysis.py` | `954799103727bfcf384ac7896f59808dbbf1a80d9a2875a8327c7eb124d0b995` |
-| `release_sha256` | `r1/c3/release.py` | `<reviewed replacement release.py digest>` (supersedes `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`) |
-| `a4_supplementary_sha256` | `<reviewed A4 supplementary checker module path>` | `<reviewed new A4 checker module digest>` |
-| `release_prerequisites_sha256` (if separate) | `<reviewed release prerequisite checker module path>` | `<reviewed release prerequisite checker digest, if a separate module>` |
+| `release_sha256` | `r1/c3/release.py` | `4cb4667081a4968cc063f73652ac109294b83fbe44ef6063cfe9b3a34eb8fbd3` (supersedes `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`) |
+| `a4_contract_sha256` | `r1/c3/a4_contract.py` | `8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287` |
+| `a4_supplementary_sha256` | `r1/c3/a4_freeze.py` | `c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8` |
+| `release_prerequisites_sha256` | `r1/c3/release_prerequisites.py` | `111993f4a9d437c5f12c0c34c306cd4d1b5f5f31059eba2b9de24041b8f2bb06` |
 
-The A4 supplementary checker lives in a new module. The exact published implementation commit binds that module and the release prerequisite checker. Bind the prerequisite checker with its own key when it is implemented in a separate module. Return any additional proposed change to a signed pin for review and signature before release.
+The A4 supplementary checker is `r1/c3/a4_freeze.py`, its shared contract is `r1/c3/a4_contract.py`, and the release prerequisite checker is the separate `r1/c3/release_prerequisites.py` module. The exact published implementation commit binds all three modules and the replacement `release.py`. Return any additional proposed change to a signed pin for review and signature before release.
 
 ## Resolver and publication conditions
 
@@ -41,8 +42,8 @@ This is the block for the future signed publication. Fill the placeholders at si
 frozen: true
 base_preregistration_sha256: aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5
 original_amendment_sha256: edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d
-implementation_commit: <reviewed published implementation commit>
-code_review_commit: <independently accepted review commit>
+implementation_commit: 435a76aadbd0dc5dcffabb37964ed3feb527ff1e
+code_review_commit: 98a9cce3a1ef6590cff2f1ea8937273be564abd3
 gate_sha256: a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23
 gate_input_builder_sha256: 0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e
 labels_sha256: 8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792
@@ -50,13 +51,16 @@ arms_freeze_sha256: 2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c1
 arms_constants_sha256: ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef
 sft_data_sha256: 148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f
 fold_analysis_sha256: 954799103727bfcf384ac7896f59808dbbf1a80d9a2875a8327c7eb124d0b995
-release_sha256: <reviewed replacement release.py digest>
-a4_supplementary_sha256: <reviewed new A4 checker module digest>
-release_prerequisites_sha256: <reviewed release prerequisite checker digest, if a separate module>
+release_sha256: 4cb4667081a4968cc063f73652ac109294b83fbe44ef6063cfe9b3a34eb8fbd3
+a4_contract_sha256: 8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287
+a4_supplementary_sha256: c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8
+release_prerequisites_sha256: 111993f4a9d437c5f12c0c34c306cd4d1b5f5f31059eba2b9de24041b8f2bb06
 signed_by: <author signature>
 frozen_utc: <YYYY-MM-DDTHH:MMZ>
 ```
 
+The signed-copy SHA-256, `signed_by` and `frozen_utc` are necessarily completed only when the author signs; every implementation/code pin above is already filled from commit `435a76aad`.
+
 Proposed PLAN §10 row for the coordinator to publish with the signed bytes.
 
-> `R1-G5-TAILS-CODE-PIN-SUPERSESSION` — Use the reviewed and signed G.5 release-code pin supersession `<published amendment path>` (sha256 `<signed amendment digest>`) with implementation commit `<published implementation commit>` under R1-A4-STAGED-FREEZE. Apply its effective code pins to all prospective partition access and release execution, including both the A4 inclusion and omission routes. Continue to bind the original G.5 tail-law amendment for the scientific specification and historical receipts. Test and evaluation release require their own signed rows.
+> `R1-G5-TAILS-CODE-PIN-SUPERSESSION` — Use the reviewed and signed G.5 release-code pin supersession `docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md` (sha256 computed from the signed copy at publication) with implementation commit `435a76aadbd0dc5dcffabb37964ed3feb527ff1e` under R1-A4-STAGED-FREEZE. Apply its effective code pins to all prospective partition access and release execution, including both the A4 inclusion and omission routes. Continue to bind the original G.5 tail-law amendment for the scientific specification and historical receipts. Test and evaluation release require their own signed rows.
