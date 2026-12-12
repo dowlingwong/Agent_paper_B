@@ -34,10 +34,10 @@ full prerequisite proof from a clean published checkout, then run `test` for `sw
 - **What is needed:** coordinator authorization for a fresh attempt after maintaining the sweep-1
   audit authority. In that checkout `HEAD` is `3522e59b` (23 Nov), `origin/main` is now `70ba7fce`,
   and `docs/r1/PLAN.md` is tracked-modified; its worktree/HEAD/published hashes are all different.
-  The signed path should use the clean published checkout as `--paper-root` (its tracked
-  `results/r1/` files are byte-identical to the legacy root's) and set `AR_HARNESS_ROOT` to the
-  audited harness; the coordinator can authorize the fresh attempt on that basis. The failed
-  attempt stays preserved; no retry was made.
+  The signed path should use the clean published checkout as `--paper-root` (its tracked sweep-1
+  index and classification files are byte-identical to the legacy root's) and set
+  `AR_HARNESS_ROOT` to the audited harness; the coordinator can authorize the fresh attempt on that
+  basis. The failed attempt stays preserved; no retry was made.
 
 ## Preflight (PASS, no partition opened)
 
