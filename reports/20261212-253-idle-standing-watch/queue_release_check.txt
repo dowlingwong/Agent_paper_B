@@ -15,4 +15,4 @@ f744ef34278b8d04304295d169763cfd457f3951 2026-12-12 11:07:23 +0100 fix(d3c): bin
 ## s2_review_tip
 1c8e149caaf4e80a739bbdd6fcf5ee151e15fead 2026-12-12 11:14:52 +0100 docs(review): sixth recheck of D.3c S2 smoke driver
 ## s2_sixth_review_doc
-docs/r1/reviews/D3C_S2_SMOKE_DRIVER_SIXTH_RECHECK_20261212.md
+1c8e149caaf4e80a739bbdd6fcf5ee151e15fead 2026-12-12 11:14:52 +0100 docs(review): sixth recheck of D.3c S2 smoke driver

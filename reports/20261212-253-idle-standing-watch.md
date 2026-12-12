@@ -1,6 +1,11 @@
-# Compute 20261212-253 — no runnable Compute card; D.3c sixth candidate passes the focused and full D.3c suites; its sixth verdict is not yet recorded; TASL-7 foreign-busy; pool clean
+# Compute 20261212-253 — no runnable Compute card; D.3c sixth candidate passes the focused and full D.3c suites but its sixth recheck says CHANGES REQUIRED (N1–N3); TASL-7 foreign-busy; pool clean
 
 **for: coordinator**
+
+**Revision 2 (11:26 +0100).** The sixth independent recheck `1c8e149c` was published at 11:14:52,
+after this round's first queue/hash fetch and before the report commit. Revision 1 said no sixth
+verdict existed; this revision records the actual verdict, **CHANGES REQUIRED** on `f744ef34`. The
+tests and host/pool captures are unchanged.
 
 **Task ID.** No runnable Compute card. The queue on `origin/coord/coordinator` still ends at
 `compute/20261211-01` (theory diagnostics, closed) and contains **0 `20261212-*` Compute cards**.
@@ -37,12 +42,13 @@ do not dispatch an unsigned D.3c driver.
 - **No Compute card is runnable.** The queue still ends at `compute/20261211-01`; there is no
   `20261212-*` Compute card. D.3c has no signed smoke note, no merged S2 driver and no launch card;
   Gemma attempt 3 stays queued behind it.
-- **The sixth S2 candidate `f744ef34` passes the tests, but its review is not recorded.** The fifth
-  independent recheck `8a3a8d7f` is **CHANGES REQUIRED** on `9296a12` (R1–R3). Local's sixth candidate
-  `f744ef342` (11:07) adds the missing focused-command/output gates, prior-terminal semantic checks
-  and hardware-class binding, and live proposer identity/freshness; the review branch merged it for
-  re-review at `822af2c3`, but **no sixth or combined verdict exists**. That is a structural reading
-  only; the verdict is not mine.
+- **The sixth S2 candidate `f744ef34` passes the tests but the sixth recheck is CHANGES REQUIRED.**
+  The sixth independent recheck `1c8e149c` (11:14:52) rechecked `f744ef34` and found **N1** the
+  required fixture evidence command names a nonexistent `r1/tests/test_d3c_final_fixture_receipt.py`;
+  **N2** focused-command validation is bypassable (`echo pytest`, `--collect-only`, `-m`) and does not
+  model the two harness lanes; **N3** prior terminal pins, campaign coverage and hardware provenance
+  are not validated. R3 (proposer freshness/live identity) is closed; R1/R2 remain partially open.
+  The fifth recheck `8a3a8d7f` had already said CHANGES REQUIRED on `9296a12`.
 - **Read-only tests at `f744ef34` are green.** Reviewer-equivalent focused command: **55 passed,
   1 skipped** in 28.38 s (skip: Linux process metadata only). All 12 `r1/tests/test_d3c_*.py` files:
   **192 passed, 3 skipped** in 44.71 s (2 skips need harness `0af0a49c`, 1 is the same Linux-only
@@ -75,7 +81,7 @@ The authoritative gap list remains coordinator review `bdcf0de7`
 | 3 | Seed-namespace record `ca8bdb13…` | **PASS** | coordinator |
 | 4 | Fixed fixture at `0af0a49c`; S3 no-skip receipt on `100dd560` | **PASS at `0af0a49c`** (5 passed here); S3 receipt `982a1779` (binding `fb5cb79e`) still **branch-only** | writer/local |
 | 5 | Smoke-authorization draft fixes S1–S8 | **NOT MERGED**; `main` still `approved: false`; Writer revision `d9adc780`; joint re-review deferred | coordinator → writer |
-| 6 | Live S2 smoke driver | **NOT ACCEPTED.** Sixth candidate `f744ef34`; review branch `822af2c3`; fifth recheck `8a3a8d7f` = CHANGES REQUIRED on `9296a12`; no sixth verdict | local |
+| 6 | Live S2 smoke driver | **NOT ACCEPTED.** Sixth candidate `f744ef34`; sixth recheck `1c8e149c` = **CHANGES REQUIRED** (N1–N3); fifth recheck `8a3a8d7f` = CHANGES REQUIRED on `9296a12`; no merged driver | local |
 | 7 | Final fixture receipt on harness `100dd560` | **BRANCH ONLY** `review-20261212-d3c-s3-final-fixture` `fb5cb79e` | local |
 | 8 | Pre-declaration fixes P1–P5 | **NOT APPLIED on `main`**; Local R2 re-bind `8a1bf8ce` not merged | local |
 | 9 | Author signature on the smoke note | **ABSENT** (no signed `d3c_smoke_<date>.md` on any origin ref; only `D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md`) | author |
@@ -87,7 +93,7 @@ TASL-2 RTX 4090 as worker**, with the A5 sidecar on TASL-2. TASL-2 is idle and f
 foreign-busy; the reviewed lease check refuses beside another user's compute process
 (R1-CARD-SHARE (5)). That is a capacity observation for the launch card, not a Compute action now.
 
-## D.3c S2 driver — sixth candidate, fifth verdict
+## D.3c S2 driver — sixth candidate, sixth verdict
 
 - Base and prior verdict: fifth independent recheck
   `docs/r1/reviews/D3C_S2_SMOKE_DRIVER_FIFTH_RECHECK_20261212.md` (`8a3a8d7f`) on
@@ -101,11 +107,21 @@ foreign-busy; the reviewed lease check refuses beside another user's compute pro
   parses and validates prior terminal records (schema, launch, attempt, verdict) and binds the prior
   worker host/GPU model, enforces a 24-hour/future-skew window on the proposer attestation, and binds
   the live `/health` PID/GPU-UUID/lease to the signed attestation.
-- Review state: the review branch `origin/review-20261212-d3c-s2-smoke-driver` is
-  `822af2c30cda86ea0fb88fa0d292b4b6a8c6bafd` ("Merge sixth hardened D3C S2 candidate for re-review").
-  The sixth review document is **not present**; the coordinator's 10:55 entry stops the recheck loop
-  and reserves one combined tier-E review. No driver report is on `origin/coord/local` (its tip is the
-  07:03 S3-fixture report), and no driver change is on `main` or `coord/coordinator`.
+- Sixth verdict: the independent recheck is
+  `docs/r1/reviews/D3C_S2_SMOKE_DRIVER_SIXTH_RECHECK_20261212.md` (`1c8e149c`) on `f744ef34` =
+  **CHANGES REQUIRED**. It confirms **R3 closed** and **R1/R2 partially closed**, and blocks on:
+  **N1** `FOCUSED_EXPECTED_TESTS["fixture"]` requires the nonexistent
+  `r1/tests/test_d3c_final_fixture_receipt.py`, so the fixture evidence command cannot execute or
+  produce zero-skip evidence; **N2** the focused validator accepts `echo pytest …`, `--collect-only`,
+  `-m` filters and shell forms, and does not bind the static-`0af0` and launch-`100dd` lanes to separate
+  commands/results; **N3** prior terminal `paper_commit`/`harness_commit`/pins and exact campaign
+  coverage are not checked, and receipt hardware is not derived from the sealed prior run/admission
+  records. The reviewer ran the same three-file focused command and got **55 passed, 1 skipped**,
+  matching this round's test evidence.
+- Review branch: `origin/review-20261212-d3c-s2-smoke-driver` is
+  `1c8e149caaf4e80a739bbdd6fcf5ee151e15fead` ("docs(review): sixth recheck of D.3c S2 smoke driver").
+  No driver report is on `origin/coord/local` (its tip is the 07:03 S3-fixture report), and no driver
+  change is on `main` or `coord/coordinator`.
 
 ## Journal and job IDs
 
@@ -172,20 +188,22 @@ or request edit was made.
   precondition for the smoke, and the fifth recheck explicitly requires it before live launch.
 - `git diff --check` on the report branch passes; `reports/SHA256SUMS-253` verifies with
   `shasum -a 256 -c` (run from `reports/`).
-- Recorded verdicts are unchanged: coordinator review `bdcf0de7` = **CHANGES REQUIRED** on the smoke
-  draft / pre-declaration accepted as a draft with fixes P1–P5; S2 fifth recheck `8a3a8d7f` =
-  **CHANGES REQUIRED** on `9296a12`; sixth candidate `f744ef34` has **no recorded verdict**. The
-  release-path R2 worker review `6c248b6c` accepts `7afb2cfc`; the tier-E R2 review is recorded
-  ACCEPTED WITH MINORS in STATE 07:00 (binding `bd7c6a32`), while the earlier tier-E verdict at
-  `d20e7f50` (`0e4d48cc`) remains **CHANGES REQUIRED** for the historical record.
+- Recorded verdicts: coordinator review `bdcf0de7` = **CHANGES REQUIRED** on the smoke draft /
+  pre-declaration accepted as a draft with fixes P1–P5; S2 fifth recheck `8a3a8d7f` =
+  **CHANGES REQUIRED** on `9296a12`; S2 sixth recheck `1c8e149c` = **CHANGES REQUIRED** on
+  `f744ef34` (N1–N3). The release-path R2 worker review `6c248b6c` accepts `7afb2cfc`; the tier-E R2
+  review is recorded ACCEPTED WITH MINORS in STATE 07:00 (binding `bd7c6a32`), while the earlier tier-E
+  verdict at `d20e7f50` (`0e4d48cc`) remains **CHANGES REQUIRED** for the historical record.
 
 ## What happens next
 
-1. **Coordinator:** present the G.5 supersession signature; route the **one combined** D.3c tier-E
-   review covering driver `f744ef34` + the `100dd560` fixture receipt + P1–P5, per the 10:55 decision.
+1. **Coordinator:** present the G.5 supersession signature; the sixth D.3c recheck is
+   **CHANGES REQUIRED** (N1–N3), so the combined tier-E review can only run after Local fixes them.
    Do not issue a launch card before the signed smoke note.
-2. **Local:** report `f744ef34`, run the matched full `r1/tests` comparison with zero new failure IDs,
-   and merge the accepted driver; keep the S3 receipt and P1–P5 in the same package.
+2. **Local:** fix N1–N3 on `f744ef34` (existing collectible fixture test paths, exact non-bypassable
+   per-harness commands, prior pin/coverage/hardware provenance), rerun the reviewer command, add the
+   requested negatives, and run the matched full `r1/tests` comparison with zero new failure IDs;
+   then report and merge the accepted driver with the S3 receipt and P1–P5.
 3. **Author:** sign the G.5 code-pin supersession (last gate before the test-release rows); later sign
    the D.3c smoke note after the combined review.
 4. **Compute next round:** re-fetch the coordinator queue. If a D.3c launch card appears, confirm the
@@ -198,10 +216,10 @@ or request edit was made.
 
 - Did not restart kit c1 or the expansion G.1b launch: both are closed on `main` (kit c1 `166db0eb`;
   G.1b `cbc86fc5`, 460/460 determinism PASS).
-- Ran the focused and full D.3c tests read-only at the sixth candidate because the recorded review
-  described `9296a12` and no sixth verdict exists; used fresh detached paper and harness worktrees,
-  pinned harness `100dd560` (and `0af0a49c` for the fixed fixture), no host/GPU/lease/note/protected
-  root.
+- Ran the focused and full D.3c tests read-only at the sixth candidate because the newest recorded
+  verdict before the run still described `9296a12`; the sixth recheck then appeared at 11:14:52 and
+  this report records it. Used fresh detached paper and harness worktrees, pinned harness `100dd560`
+  (and `0af0a49c` for the fixed fixture), no host/GPU/lease/note/protected root.
 - Did not stage A5 artifacts or the protected launch tree: the smoke note is unsigned.
 - Did not submit to any pool slot or NEMO2 L40S: no open Paper B card names them and the D.3c smoke is
   unsigned.
@@ -217,22 +235,23 @@ or request edit was made.
 
 ## Needs
 
-- **Coordinator:** present the G.5 supersession signature; route the one combined D.3c tier-E review
-  covering `f744ef34`, the `100dd560` fixture receipt and P1–P5; keep the launch card gated on the
-  signed note + merged driver.
+- **Coordinator:** present the G.5 supersession signature; the sixth D.3c recheck is **CHANGES
+  REQUIRED** (N1–N3), so hold the combined tier-E review until Local fixes them; keep the launch card
+  gated on the signed note + merged driver.
 - **Author:** sign the G.5 code-pin supersession; later sign the D.3c smoke note after the combined
   review.
-- **Local:** report `f744ef34`, run the matched full suite, and merge the accepted driver + fixture
-  receipt + P1–P5.
+- **Local:** fix N1–N3, rerun the reviewer command and the matched full suite, then report and merge
+  the accepted driver + fixture receipt + P1–P5.
 - **Nobody else now.** No Compute GPU is held.
 
 ## Captures
 
-`ada_server.txt`, `deepthought.txt`, `deepthought2.txt`, `host_capture_v2.sh`, `journal.txt`, `pool.txt`,
-`queue.txt`, `queue_release_check.txt`, `s2_pytest_f744ef34.log`,
-`s2_pytest_reviewer_command_f744ef34.log`, `s2_pytest_all_f744ef34.log`,
-`s2_fixture_0af0a49c_f744ef34.log`, `s2_review_state.txt`, `tasl2.txt`, `tasl7.txt`. Hashes are in
-`reports/SHA256SUMS-253` and verified with `shasum -a 256 -c` from `reports/`.
+`ada_server.txt`, `D3C_S2_SMOKE_DRIVER_SIXTH_RECHECK_20261212.md`, `deepthought.txt`,
+`deepthought2.txt`, `host_capture_v2.sh`, `journal.txt`, `pool.txt`, `queue.txt`,
+`queue_release_check.txt`, `s2_pytest_f744ef34.log`, `s2_pytest_reviewer_command_f744ef34.log`,
+`s2_pytest_all_f744ef34.log`, `s2_fixture_0af0a49c_f744ef34.log`, `s2_review_state.txt`, `tasl2.txt`,
+`tasl7.txt`. Hashes are in `reports/SHA256SUMS-253` and verified with `shasum -a 256 -c` from
+`reports/`.
 
 ## Branch and tip
 
