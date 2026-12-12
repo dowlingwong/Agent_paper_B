@@ -74,6 +74,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
     files["proposer_attestation_path"].write_text(json.dumps({
         "schema": S.PROPOSER_ATTESTATION_SCHEMA, "host": "TASL-7",
         "gpu_uuid": "GPU-22222222-2222-2222-2222-222222222222",
+        "gpu_model": "NVIDIA GeForce RTX 4090", "base_url": "http://127.0.0.1:18080/v1",
         "lease_path": "/home/dowling/r1_locks/gpu0.lock", "lease_held": True, "pid": 5678,
         "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
         "observed_utc": "2026-12-12T00:00:00Z",
@@ -160,6 +161,8 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "base_failure_error_ids": [f"synthetic/id-{i}" for i in range(132)],
         "tip_failure_error_ids": [f"synthetic/id-{i}" for i in range(132)],
         "new_failure_error_ids": [], "missing_failure_error_ids": [], "zero_new_failures": True,
+        "focused_checks": {key: {"pass": True, "evidence": "synthetic focused receipt"}
+                           for key in S.FOCUSED_CHECK_KEYS},
     }) + "\n")
     prior_attempts = tmp_path / "prior-attempts.json"
     prior_attempts.write_text(json.dumps({"schema": S.PRIOR_ATTEMPTS_SCHEMA,
@@ -518,7 +521,8 @@ def test_shared_card_timeout_is_reclassified_as_infrastructure(tmp_path):
 
 def test_real_sidecar_fixture_contract_and_counter_reset(monkeypatch):
     deployment = SimpleNamespace(digest="a" * 64, version="A5/synthetic")
-    online = SimpleNamespace(cache_key="b" * 64)
+    online = SimpleNamespace(cache_key="b" * 64, features_bytes=b"features", prompt_bytes=b"prompt",
+                             model_input_bytes=b"model-input")
     monkeypatch.setattr(S, "_fixed_online_fixture", lambda *_args: online)
     prior = SimpleNamespace(forecasts=9, fallbacks=2)
     factory = SimpleNamespace(
@@ -614,7 +618,7 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     old_root = tmp_path / "old"
     old_root.mkdir()
     old_seal = old_root / "SHA256SUMS"
-    old_seal.write_text("synthetic preserved seal\n")
+    old_seal.write_text("a" * 64 + "  STOP.json\n")
     receipt["attempts"][0]["seal_sha256"] = _sha(old_seal)
     path.write_text(json.dumps(receipt) + "\n")
     binding["prior_attempts_sha256"] = _sha(path)
@@ -662,7 +666,6 @@ def test_live_proposer_health_and_model_are_checked(monkeypatch):
     assert S._validate_live_proposer(runtime, SimpleNamespace(worker={"host": "TASL-2"}))["model"] == "gemma4_31b"
 
 
-@pytest.mark.skipif(not Path("/proc").is_dir(), reason="Linux process metadata only")
 def test_cgroup_reserve_compares_bytes_to_mib():
     S._require_cgroup_reserve(str(8 * 1024 ** 3), 6000)
     with pytest.raises(S.SmokeStop, match="below the signed worker reserve"):
