@@ -1194,3 +1194,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **03:00:** AUTHOR confirmed the A4 supplementary record → PLAN §10 12 Dec (a) R1-A4-SUPPLEMENTARY-RECORD (cell matches check_publication's pattern; _authority_row parses it) + R1-A4-CALIBRATION-DISCLOSURE on main 33e4625f (D8 OK). A4 FROZEN under R1-A4-STAGED-FREEZE. check_publication now stops only at the absent R1-G5-TAILS-CODE-PIN-SUPERSESSION (expected) → Local P0 card 20261212-01 (release path + supersession draft) is the critical path to the test release. Writer: carry the calibration disclosure into the A4 secondary-read/manuscript cards.
 
 **03:35:** Writer added the A4 calibration disclosure paragraph to the manuscript appendix (paper_B_manuscript writer-20261212-01-a4-calibration-disclosure; builds PASS) → coordinator Claude review routed. Compute idle (239). Local on P0 release path (unpushed). step-5 166 CNY.
+
+**04:00:** A4 disclosure manuscript review ACCEPTED WITH MINORS (b0f039ec; facts verified, builds rc 0; wording m1–m4 with exact text) → Writer applies; coordinator merges to manuscript main after diff check.
