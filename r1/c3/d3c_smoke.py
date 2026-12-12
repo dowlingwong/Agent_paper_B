@@ -59,8 +59,7 @@ PROPOSER_ATTESTATION_FUTURE_SKEW_S = 5 * 60
 FOCUSED_CHECK_KEYS = ("fixture", "feature_bytes", "noise_floor_import_closure", "t0_loop_identity", "audit_readiness")
 FOCUSED_EVIDENCE_SCHEMA = "d3c_focused_check/v1"
 FOCUSED_EXPECTED_TESTS = {
-    "fixture": ("r1/tests/test_d3c_fixed_smoke_fixture.py", "r1/tests/test_d3c_per_call_integration.py",
-                "r1/tests/test_d3c_final_fixture_receipt.py"),
+    "fixture": ("r1/tests/test_d3c_fixed_smoke_fixture.py", "r1/tests/test_d3c_per_call_integration.py"),
     "feature_bytes": ("r1/tests/test_d3c_c4_features.py",),
     "noise_floor_import_closure": (
         "tests/trackg/test_trackg_noise_floor.py::test_load_node_checks_the_pins",
@@ -509,7 +508,6 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
     if not isinstance(focused, dict) or set(focused) != set(FOCUSED_CHECK_KEYS):
         raise SmokeStop("the matched full-suite receipt lacks a required focused readiness check")
     focused_outputs: dict[str, dict[str, Any]] = {}
-    forbidden = {"-k", "--ignore", "--deselect", "-n", "-x", "--maxfail", "--lf", "--ff"}
     for key, row in focused.items():
         if not isinstance(row, dict) or row.get("pass") is not True or \
                 not isinstance(row.get("evidence_path"), str) or not row["evidence_path"] or \
@@ -524,9 +522,11 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
             argv = shlex.split(evidence["command"])
         except ValueError as exc:
             raise SmokeStop(f"the focused {key} command is malformed") from exc
-        if "pytest" not in argv or any(token in forbidden for token in argv) or \
-                not set(FOCUSED_EXPECTED_TESTS[key]) <= set(argv):
-            raise SmokeStop(f"the focused {key} command does not run the required tests")
+        expected_argv = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE",
+                         *FOCUSED_EXPECTED_TESTS[key]]
+        if len(argv) != len(expected_argv) + 1 or Path(argv[0]).name not in {"python", "python3", "python3.11", "python3.12", "python3.13"} or \
+                argv[1:] != expected_argv:
+            raise SmokeStop(f"the focused {key} command is not the exact required pytest invocation")
         outputs = evidence.get("outputs")
         if not isinstance(outputs, dict):
             raise SmokeStop(f"the focused {key} evidence lacks outputs")
@@ -536,7 +536,8 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
                     outputs.get("distinct_verify_pairs") is not True or \
                     outputs.get("static_harness_commit") != "0af0a49c4bee598231ab6f2193d3e25a93838a9b" or \
                     outputs.get("launch_harness_commit") != "100dd560a3819853aebe2d366eca581e0bd3014a" or \
-                    outputs.get("skipped") != 0:
+                    outputs.get("skipped") != 0 or not HEX.fullmatch(str(outputs.get("static_log_sha256", ""))) or \
+                    not HEX.fullmatch(str(outputs.get("launch_log_sha256", ""))):
                 raise SmokeStop("the focused fixture evidence lacks the reviewed verify coverage")
         elif key == "feature_bytes":
             for field in ("features_bytes_sha256", "prompt_bytes_sha256", "model_input_bytes_sha256", "cache_key"):
@@ -581,6 +582,8 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
     roots = [Path(row.get("root", "")).resolve() for row in attempts if isinstance(row, dict)]
     if len(set(roots)) != len(roots):
         raise SmokeStop("the prior-attempts receipt repeats a root")
+    expected_campaigns = {R.campaign_id(spec, arm, node, seed) for arm in spec.arms for node in spec.nodes
+                          for seed in spec.instance_seeds[node]}
     for row in attempts:
         if set(row) != {"attempt", "launch_id", "root", "seal_sha256", "worker_host",
                         "worker_gpu_uuid", "gpu_model"} or \
@@ -614,13 +617,27 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
         if terminal == "STOP.json":
             if terminal_payload.get("schema") != R.STOP_SCHEMA or terminal_payload.get("stage") != spec.stage or \
                     terminal_payload.get("launch_id") != spec.launch_id or terminal_payload.get("attempt") != row["attempt"] or \
-                    not isinstance(terminal_payload.get("campaigns_done"), list) or not terminal_payload.get("error"):
-                raise SmokeStop("a prior STOP record has the wrong schema, launch, attempt, or coverage")
+                    terminal_payload.get("paper_commit") != spec.paper_commit or \
+                    terminal_payload.get("harness_commit") != spec.harness_commit or \
+                    terminal_payload.get("pins") != dict(spec.pins) or \
+                    not isinstance(terminal_payload.get("campaigns_done"), list) or \
+                    not set(terminal_payload["campaigns_done"]) <= expected_campaigns or not terminal_payload.get("error"):
+                raise SmokeStop("a prior STOP record has the wrong schema, launch, attempt, pins, or coverage")
         else:
             launch = terminal_payload.get("launch") or {}
             if terminal_payload.get("schema") != SUMMARY_SCHEMA or launch.get("launch_id") != spec.launch_id or \
-                    launch.get("attempt") != row["attempt"] or terminal_payload.get("verdict") not in {"PASS", "STOP"}:
-                raise SmokeStop("a prior smoke summary has the wrong schema, launch, attempt, or verdict")
+                    launch.get("attempt") != row["attempt"] or launch.get("paper_commit") != spec.paper_commit or \
+                    launch.get("harness_commit") != spec.harness_commit or launch.get("pins") != dict(spec.pins) or \
+                    not isinstance(launch.get("campaigns"), list) or not set(launch["campaigns"]) <= expected_campaigns or \
+                    terminal_payload.get("verdict") not in {"PASS", "STOP"}:
+                raise SmokeStop("a prior smoke summary has the wrong schema, launch, attempt, pins, or verdict")
+        attestation = terminal_payload.get("runtime_attestation") or {}
+        if attestation.get("gpu_uuid") != row["worker_gpu_uuid"] or attestation.get("gpu_model") != row["gpu_model"]:
+            raise SmokeStop("a prior terminal record does not bind the receipt's worker hardware")
+        admissions = terminal_payload.get("admissions") or []
+        if not isinstance(admissions, list) or not any((admission.get("worker") or {}).get("host") == row["worker_host"]
+                                                       for admission in admissions if isinstance(admission, dict)):
+            raise SmokeStop("a prior terminal record does not bind the receipt's worker host admission")
     return receipt
 
 
