@@ -1,0 +1,20 @@
+utc=2026-12-12T12:36:31Z
+host=deepthought
+== release tree ==
+/work/dwong/s2_release_20261123/release_sweep1_traindev
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/label_block.traindev.jsonl
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json
+== test artefacts ==
+ABSENT sweep1/test
+ABSENT sweep1/test.partial
+ABSENT sweep1/RECEIPT.json
+ABSENT sweep2/test
+ABSENT g5/test
+== audit dir files newer than 2026-12-12T12:30Z ==
+== scheduler ==
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== sessions ==
+no server running on /tmp/tmux-12100/default

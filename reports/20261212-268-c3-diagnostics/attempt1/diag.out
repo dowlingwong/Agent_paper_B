@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/work/dwong/test_release_20261212/diag-20261212a/diag_sweep1_fixcheck.py", line 19, in <module>
+    from r1.c3 import release_checks
+ModuleNotFoundError: No module named 'r1'
+python 3.13.15
+cwd /work/dwong/test_release_20261212/paper
+AR_HARNESS_ROOT /ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness
+HEAD 70ba7fcee49eb864c6e2a22463c60bade2f50821
+origin_main 70ba7fcee49eb864c6e2a22463c60bade2f50821
+status_porcelain []
+release_py_sha256 df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc
+harness_head 6adf3859de66c4814fcf376eed59880fbd8eeaf7
+DIAG_FAIL ModuleNotFoundError | No module named 'r1'
+elapsed_s 0.0
+EXIT=0

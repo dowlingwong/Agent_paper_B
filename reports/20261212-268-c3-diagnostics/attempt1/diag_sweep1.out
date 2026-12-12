@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/work/dwong/test_release_20261212/diag_sweep1.py", line 10, in <module>
+    out = release_checks.sweep1_integrity(**args)
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release_checks.py", line 59, in sweep1_integrity
+    completion = audit.verify_evidence_completion(
+        Path(table_dir), Path(audit_dir) / "label_block.jsonl", Path(paper_root), Path(index),
+        Path(classification), replay_builder=sweep1_compat.rebuild_v2_table)
+  File "/work/dwong/test_release_20261212/paper/r1/c3/audit.py", line 1420, in verify_evidence_completion
+    plan, binding = evidence_plan(table, paper_root, index, classification, source,
+                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                  replay_builder=replay_builder)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: published origin/main differs from evidence authority: docs/r1/PLAN.md
+DIAG_FAIL ValueError | published origin/main differs from evidence authority: docs/r1/PLAN.md

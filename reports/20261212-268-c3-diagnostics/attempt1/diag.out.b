@@ -1,0 +1,16 @@
+fatal: not a git repository (or any of the parent directories): .git
+python 3.13.15
+cwd /work/dwong/test_release_20261212/paper
+AR_HARNESS_ROOT /ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness
+HEAD 70ba7fcee49eb864c6e2a22463c60bade2f50821
+origin_main 70ba7fcee49eb864c6e2a22463c60bade2f50821
+status_porcelain []
+release_py_sha256 df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc
+harness_head 6adf3859de66c4814fcf376eed59880fbd8eeaf7
+DIAG_PASS e28bee5e0aaa1a5bd675cc74eb69ffd65559abda0b8019716c6dfca72f8e43b4
+completion_counts {"duplicates": 3274, "eligible": 1725, "noops": 0}
+completion_label_block_sha256 cdae9c3f16d08d7db6309590384db9c390598947a58fea80f5c5c2e250cf9aca
+completion_evaluation_block_sha256 297fed47324839ef6c2a981cd64a38a90df453981231104b7a754dada3347f67
+completion_proposals_sha256 b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4
+elapsed_s 94.9
+EXIT=0

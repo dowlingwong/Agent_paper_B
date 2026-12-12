@@ -167,7 +167,7 @@ receipt/host hash equality and the one-write/absence checks.
 | Published `docs/r1/PLAN.md` | `50c94e4eb32f66fec6197708d5148e82f836474f11f4f639c9d243ff4d3544d9` |
 | Signed G.5 code-pin supersession | `74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655` |
 | A4 supplementary record | `2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63` |
-| Release implementation | `7afb2cfcb23b02f4d3f231df99e2b016446acc03` (`release.py` `df803881…`) |
+| Release implementation | `7afb2cfcb23f02f4d3f231df99e2b016446acc03` (`release.py` `df803881…`) |
 | Release-row draft | `43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721` |
 | Test-release card with attempt-2 authorization (`9a10567ca`) | `66a5466b8df9175f672ae8fce831b401ca1d8ca0af057a47458a7ddbcc022afa` |
 | Test-release card before the authorization (`eff33b757`) | `7f234008ea4a997ddffb99fed80b226cb21fa9544bfb88e645a76bc582bae547` |
