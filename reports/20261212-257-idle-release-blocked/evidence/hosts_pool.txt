@@ -1,0 +1,75 @@
+# host/pool snapshot at 2026-12-12T13:09:33Z (read-only)
+=== deepthought ===
+deepthought
+2026-12-12T13:09:35Z
+tmux:
+  none
+gpu:
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 102 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %
+compute-apps:
+2527536, 99 MiB
+condor_dwong:
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+=== deepthought2 ===
+deepthought2
+2026-12-12T13:09:38Z
+tmux:
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+gpu:
+0, NVIDIA L40S, 46068 MiB, 3 MiB, 0 %
+1, NVIDIA L40S, 46068 MiB, 3 MiB, 0 %
+compute-apps:
+condor_dwong:
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+=== tasl7 ===
+TASL-7
+2026-12-12T13:09:41Z
+tmux:
+  none
+gpu:
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 48 MiB, 0 %
+compute-apps:
+=== tasl2 ===
+TASL-2
+2026-12-12T13:10:29Z
+tmux:
+  none
+gpu:
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 353 MiB, 0 %
+compute-apps:
+=== ada_server ===
+ucrtasl
+2026-12-12T13:10:00Z
+tmux:
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+gpu:
+0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+4, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+6, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+7, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 451 MiB, 4 %
+compute-apps:
+=== pool totals ===
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   645     1     618        23       0          0      3        0      0
+
+         Total   645     1     618        23       0          0      3        0      0
+gpu-models:
+paperb-jobs:
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+running-owners:
+      1 friemer
