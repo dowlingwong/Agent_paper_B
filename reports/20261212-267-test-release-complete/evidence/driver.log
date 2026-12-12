@@ -1,0 +1,55 @@
+START 2026-12-12T18:37:24Z
+HEAD=70ba7fcee49eb864c6e2a22463c60bade2f50821
+MAIN=70ba7fcee49eb864c6e2a22463c60bade2f50821
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+=== preflight: T0 test-release prerequisites ===
+preflight-t0 rc=0
+=== sweep1 test release (attempt 2) ===
+fatal: not a git repository (or any of the parent directories): .git
+{
+ "row_id": "R1-S2-LABELS-TEST-RELEASE",
+ "source": "sweep1",
+ "stage": "test",
+ "outputs": {
+  "label_block.test.jsonl": "6c949dbc95f63c4119c0c0a6e19548d1f4f05aeea5f891707e72a0d1b000cf6b",
+  "evaluation_block.all.jsonl": "297fed47324839ef6c2a981cd64a38a90df453981231104b7a754dada3347f67"
+ },
+ "counts": {
+  "label_rows": {
+   "train": 593,
+   "dev": 276,
+   "test": 856
+  },
+  "label_kinds": {
+   "train": {
+    "audit": 593
+   },
+   "dev": {
+    "audit": 276
+   },
+   "test": {
+    "audit": 856
+   }
+  },
+  "released_label_rows": 856,
+  "evaluation_rows": 1725
+ }
+}
+sweep1 rc=0
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json
+=== sweep2 test release (attempt 2) ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1165, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1158, in main
+    receipt = release(a.stage, source=a.source, table_dir=a.table, audit_dir=a.audit, out_root=a.out,
+                      integrity_args=extra)
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 926, in release
+    raise ReleaseStop(f"STOP: integrity check failed for {source} ({failure})")
+ReleaseStop: STOP: integrity check failed for sweep2 (BatchError)
+TMUX_DONE rc=1

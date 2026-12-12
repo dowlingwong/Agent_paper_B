@@ -1,0 +1,17 @@
+START 2026-12-12T18:44:13Z
+HEAD=70ba7fcee49eb864c6e2a22463c60bade2f50821
+MAIN=70ba7fcee49eb864c6e2a22463c60bade2f50821
+PY=Python 3.12.16
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+feb26ce9d1b014875abb518d11ff1a84ca3cd0df49117902e4791a214326dbc7  sweep2/t1_tasl/g5_tasl.py
+=== preflight: T1 test-release prerequisites ===
+preflight-t1 rc=0
+=== g5 assemble test stage ===
+assemble rc=0
+=== g5 test release ===
+release rc=0
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release/g5/test/RECEIPT.json
+DONE 2026-12-12T18:45:01Z
+TMUX_DONE rc=0

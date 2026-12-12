@@ -1,0 +1,206 @@
+{
+ "schema": "g5_t1_evidence_completion/1",
+ "label": "EVIDENCE",
+ "source": "g5",
+ "tier": "T1",
+ "stage": "test",
+ "proposals_sha256": "e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88",
+ "build_sha256": "9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4",
+ "label_block_sha256": "1e7b7b714e907a97e361b647934ec39b46647afb32c5476eb45d28195c6736b8",
+ "label_seeds": [
+  7001,
+  7002,
+  7003,
+  7004,
+  7005
+ ],
+ "K": 10,
+ "counts": {
+  "mlab_cifar10": {
+   "excluded": {
+    "not_run_refused": 38
+   },
+   "rows": 202,
+   "noop": 0,
+   "duplicate": 8,
+   "audited_members": 194,
+   "divergent_in_campaign": 12,
+   "groups_labelled": 153,
+   "label_kinds": {
+    "rule_noop": 0,
+    "audit": 182,
+    "divergent": 12
+   },
+   "label_partial": 0
+  },
+  "mlab_imdb": {
+   "excluded": {
+    "not_run_refused": 38
+   },
+   "rows": 202,
+   "noop": 0,
+   "duplicate": 88,
+   "audited_members": 114,
+   "divergent_in_campaign": 0,
+   "groups_labelled": 91,
+   "label_kinds": {
+    "rule_noop": 0,
+    "audit": 114,
+    "divergent": 0
+   },
+   "label_partial": 0
+  },
+  "mlab_ogbn_arxiv": {
+   "excluded": {
+    "not_run_refused": 103
+   },
+   "rows": 137,
+   "noop": 0,
+   "duplicate": 0,
+   "audited_members": 137,
+   "divergent_in_campaign": 20,
+   "groups_labelled": 124,
+   "label_kinds": {
+    "rule_noop": 0,
+    "audit": 117,
+    "divergent": 20
+   },
+   "label_partial": 0
+  },
+  "mlgym_breakout_minatar": {
+   "excluded": {
+    "not_run_refused": 3
+   },
+   "rows": 237,
+   "noop": 0,
+   "duplicate": 36,
+   "audited_members": 201,
+   "divergent_in_campaign": 0,
+   "groups_labelled": 173,
+   "label_kinds": {
+    "rule_noop": 0,
+    "audit": 201,
+    "divergent": 0
+   },
+   "label_partial": 0
+  },
+  "mlgym_cifar10": {
+   "excluded": {
+    "not_run_refused": 36
+   },
+   "rows": 204,
+   "noop": 1,
+   "duplicate": 16,
+   "audited_members": 187,
+   "divergent_in_campaign": 13,
+   "groups_labelled": 146,
+   "label_kinds": {
+    "rule_noop": 1,
+    "audit": 174,
+    "divergent": 13
+   },
+   "label_partial": 0
+  },
+  "mlgym_fmnist": {
+   "excluded": {},
+   "rows": 240,
+   "noop": 1,
+   "duplicate": 42,
+   "audited_members": 197,
+   "divergent_in_campaign": 2,
+   "groups_labelled": 166,
+   "label_kinds": {
+    "rule_noop": 1,
+    "audit": 195,
+    "divergent": 2
+   },
+   "label_partial": 0
+  },
+  "mlgym_houseprice": {
+   "excluded": {
+    "not_run_refused": 5
+   },
+   "rows": 235,
+   "noop": 1,
+   "duplicate": 69,
+   "audited_members": 165,
+   "divergent_in_campaign": 14,
+   "groups_labelled": 137,
+   "label_kinds": {
+    "rule_noop": 1,
+    "audit": 151,
+    "divergent": 14
+   },
+   "label_partial": 0
+  },
+  "mlgym_titanic": {
+   "excluded": {
+    "not_run_refused": 51
+   },
+   "rows": 189,
+   "noop": 0,
+   "duplicate": 55,
+   "audited_members": 134,
+   "divergent_in_campaign": 0,
+   "groups_labelled": 132,
+   "label_kinds": {
+    "rule_noop": 0,
+    "audit": 134,
+    "divergent": 0
+   },
+   "label_partial": 0
+  }
+ },
+ "rows": {
+  "traindev": {
+   "row_id": "R1-T1-LABELS-UNSEAL",
+   "decision_sha256": "554cb59a595d0d1d93d6e145ed19d974c683d9d32f9de55007cf5304671b9e18"
+  },
+  "test": {
+   "row_id": "R1-T1-LABELS-TEST-RELEASE",
+   "decision_sha256": "376f2025b2e4aef1262038662fdb323a17396cfacdddff8c10ba7b6dce22f942"
+  }
+ },
+ "evaluation_block_sha256": "ced1c55c73098a2c1a71e0f2350ba5b78eea2534575434cbedae2107c19f7800",
+ "evaluation_seeds": [
+  7006,
+  7007,
+  7008,
+  7009,
+  7010
+ ],
+ "evaluation_counts": {
+  "mlab_cifar10": {
+   "evaluation_divergent": 12,
+   "evaluation_partial": 0
+  },
+  "mlab_imdb": {
+   "evaluation_divergent": 0,
+   "evaluation_partial": 0
+  },
+  "mlab_ogbn_arxiv": {
+   "evaluation_divergent": 20,
+   "evaluation_partial": 0
+  },
+  "mlgym_breakout_minatar": {
+   "evaluation_divergent": 0,
+   "evaluation_partial": 0
+  },
+  "mlgym_cifar10": {
+   "evaluation_divergent": 13,
+   "evaluation_partial": 0
+  },
+  "mlgym_fmnist": {
+   "evaluation_divergent": 2,
+   "evaluation_partial": 0
+  },
+  "mlgym_houseprice": {
+   "evaluation_divergent": 14,
+   "evaluation_partial": 0
+  },
+  "mlgym_titanic": {
+   "evaluation_divergent": 0,
+   "evaluation_partial": 0
+  }
+ }
+}

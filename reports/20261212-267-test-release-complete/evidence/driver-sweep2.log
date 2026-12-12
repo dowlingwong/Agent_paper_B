@@ -1,0 +1,37 @@
+START 2026-12-12T18:41:30Z
+HEAD=70ba7fcee49eb864c6e2a22463c60bade2f50821
+MAIN=70ba7fcee49eb864c6e2a22463c60bade2f50821
+=== sweep2 test release (attempt 2, attempt-1 invocation unchanged) ===
+{
+ "row_id": "R1-S2-LABELS-TEST-RELEASE",
+ "source": "sweep2",
+ "stage": "test",
+ "outputs": {
+  "label_block.test.jsonl": "89a7fe436c55ee92b3afd58ef419a766bad3ef8f3cdfed1fb4c566e11ca969d0",
+  "evaluation_block.all.jsonl": "1e3a0e7ad0cb18e771c6a18dd42b3ad0d066d0bc3dbb693257c2621498ca8eb8"
+ },
+ "counts": {
+  "label_rows": {
+   "train": 850,
+   "dev": 422,
+   "test": 1228
+  },
+  "label_kinds": {
+   "train": {
+    "audit": 850
+   },
+   "dev": {
+    "audit": 422
+   },
+   "test": {
+    "audit": 1228
+   }
+  },
+  "released_label_rows": 1228,
+  "evaluation_rows": 2500
+ }
+}
+sweep2 rc=0
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be  /work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json
+DONE 2026-12-12T18:42:13Z
+TMUX_DONE rc=0

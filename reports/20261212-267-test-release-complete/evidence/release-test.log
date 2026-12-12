@@ -1,0 +1,34 @@
+{
+ "row_id": "R1-T1-LABELS-TEST-RELEASE",
+ "source": "g5",
+ "stage": "test",
+ "outputs": {
+  "label_block.test.jsonl": "8e2374cdf073753ec96a648fe290c6771aa46730e78a37eb69621a5ee4b901a7",
+  "evaluation_block.all.jsonl": "ced1c55c73098a2c1a71e0f2350ba5b78eea2534575434cbedae2107c19f7800"
+ },
+ "counts": {
+  "label_rows": {
+   "train": 487,
+   "dev": 216,
+   "test": 629
+  },
+  "label_kinds": {
+   "train": {
+    "audit": 459,
+    "divergent": 26,
+    "rule_noop": 2
+   },
+   "dev": {
+    "audit": 207,
+    "divergent": 9
+   },
+   "test": {
+    "audit": 602,
+    "divergent": 26,
+    "rule_noop": 1
+   }
+  },
+  "released_label_rows": 629,
+  "evaluation_rows": 1329
+ }
+}
