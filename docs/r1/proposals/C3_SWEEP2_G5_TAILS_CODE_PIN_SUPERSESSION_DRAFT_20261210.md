@@ -59,7 +59,7 @@ signed_by: <author signature>
 frozen_utc: <YYYY-MM-DDTHH:MMZ>
 ```
 
-The signed-copy SHA-256, `signed_by` and `frozen_utc` are necessarily completed only when the author signs; every implementation/code pin above is already filled from commit `6a4c3bf77`.
+The signed-copy SHA-256, `signed_by` and `frozen_utc` are necessarily completed only when the author signs; every implementation/code pin above is already filled from commit `435a76aad`.
 
 Proposed PLAN §10 row for the coordinator to publish with the signed bytes.
 
