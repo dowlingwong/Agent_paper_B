@@ -352,3 +352,14 @@ audited harness 6adf3859; preflight re-PASSED at 19:19. No sealed byte, pin or r
 authorization before retry. Recommendation: authorize attempt 2 on exactly that basis, then sweep2 (T0) and g5 (T1) in the signed order;
 any further refusal = STOP and report.
 **Proposed reply (NOT yet given by the author):** "批准测试发布第 2 次尝试：sweep1 用已发布执行检出 70ba7fce 作 --paper-root、AR_HARNESS_ROOT 用审计 harness 6adf3859，其余不变；第 1 次 STOP 现场保留；随后按签署顺序跑 sweep2（T0）和 g5（T1），再遇拒绝即停并报告"
+
+## 12 Dec — Ruling on the sweep2 re-run during release attempt 2 (Level 2, author)
+Compute 267: all three test stages wrote receipts and passed integrity (sweep1 5cdc1989…, sweep2 ac08fce0…, g5 18f2fb90…; head = published =
+70ba7fce; release_commit 7afb2cfc). But the FIRST attempt-2 sweep2 invocation (18:39:18Z) was refused — the operator wrongly reused
+sweep1's --paper-root (not "其余不变") → BatchError at integrity, nothing written — and Compute re-ran sweep2 at 18:42 without a new line,
+contrary to "再遇拒绝即停并报告". Worker review: data/one-write discipline pass; acceptance held on this authority condition only.
+Coordinator tier-E review of the record is running (facts of the refused call, any influence on the receipt, g5 scope, what lands on main).
+Recommendation (pending that review): rule the 18:39:18Z call an out-of-scope operator misinvocation (wrong parameters, nothing written),
+accept the sweep2 and g5 receipts, and record the deviation in PLAN; Compute's card is tightened (operator errors also STOP).
+Note: the test stage is one-write — rejecting the sweep2 receipt would not give a clean re-run, only a record that T0 cannot be used.
+**Proposed reply (NOT yet given by the author):** "裁定：18:39:18Z 的 sweep2 调用为参数错误的越权误调用（未写入任何分区），接受 sweep2 与 g5 收据，偏差写入 PLAN；以协调者审阅通过为前提"
