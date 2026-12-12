@@ -1,6 +1,6 @@
 # Draft amendment for the G.5 release-code pins
 
-**Unsigned.** Proposed companion to the [staged A4 amendment](C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md). This draft needs the reviewed implementation commit, the replacement code digest and the author's signature.
+**Unsigned.** `approved: false`. Proposed companion to the [staged A4 amendment](C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_DRAFT_20261210.md). This draft needs the reviewed implementation commit, the replacement code digests and the author's signature.
 
 ## Scope
 
@@ -20,10 +20,11 @@ This amendment supersedes the code-pin binding of [R1-G5-TAILS-PREREG-AMEND](../
 | `sft_data_sha256` | `r1/c3/train/sft_data.py` | `148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f` |
 | `fold_analysis_sha256` | `r1/c3/fold_analysis.py` | `954799103727bfcf384ac7896f59808dbbf1a80d9a2875a8327c7eb124d0b995` |
 | `release_sha256` | `r1/c3/release.py` | `<reviewed replacement release.py digest>` (supersedes `5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993`) |
-| `a4_supplementary_sha256` | `<reviewed A4 supplementary checker module path>` | `<reviewed new A4 checker module digest>` |
-| `release_prerequisites_sha256` (if separate) | `<reviewed release prerequisite checker module path>` | `<reviewed release prerequisite checker digest, if a separate module>` |
+| `a4_contract_sha256` | `r1/c3/a4_contract.py` | `<reviewed A4 contract module digest>` |
+| `a4_supplementary_sha256` | `r1/c3/a4_freeze.py` | `<reviewed A4 supplementary checker module digest>` |
+| `release_prerequisites_sha256` | `r1/c3/release_prerequisites.py` | `<reviewed release prerequisite checker digest>` |
 
-The A4 supplementary checker lives in a new module. The exact published implementation commit binds that module and the release prerequisite checker. Bind the prerequisite checker with its own key when it is implemented in a separate module. Return any additional proposed change to a signed pin for review and signature before release.
+The A4 supplementary checker is `r1/c3/a4_freeze.py`, its shared contract is `r1/c3/a4_contract.py`, and the release prerequisite checker is the separate `r1/c3/release_prerequisites.py` module. The exact published implementation commit binds all three modules and the replacement `release.py`. Return any additional proposed change to a signed pin for review and signature before release.
 
 ## Resolver and publication conditions
 
@@ -51,8 +52,9 @@ arms_constants_sha256: ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6
 sft_data_sha256: 148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f
 fold_analysis_sha256: 954799103727bfcf384ac7896f59808dbbf1a80d9a2875a8327c7eb124d0b995
 release_sha256: <reviewed replacement release.py digest>
-a4_supplementary_sha256: <reviewed new A4 checker module digest>
-release_prerequisites_sha256: <reviewed release prerequisite checker digest, if a separate module>
+a4_contract_sha256: <reviewed A4 contract module digest>
+a4_supplementary_sha256: <reviewed A4 supplementary checker module digest>
+release_prerequisites_sha256: <reviewed release prerequisite checker digest>
 signed_by: <author signature>
 frozen_utc: <YYYY-MM-DDTHH:MMZ>
 ```
