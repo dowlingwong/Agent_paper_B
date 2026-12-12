@@ -1,0 +1,36 @@
+## fetched_utc
+2026-12-12T10:15:53Z
+## origin/main
+33e4625f6af8b04a4745f08508b0440cef783d47 2026-12-12 02:51:13 +0100 Merge the author's A4 supplementary record confirmation (R1-A4-SUPPLEMENTARY-RECORD) and calibration disclosure
+## origin/coord/coordinator
+2aa201f1ab93f3773cb21c4483003aae59b8fa84 2026-12-12 10:55:03 +0100 coord: stop D.3c driver recheck loop
+## origin/coord/compute
+1c616ca67448baad2e1da9e0d8a10b04fc8903e3 2026-12-12 10:40:16 +0100 compute 252: no runnable card; D3c fourth driver recheck changes required; TASL-7 busy; pool clean
+## origin/coord/local
+ccf3b57135c47b3e2f542655a4055dd08169d26d 2026-12-12 07:03:53 +0100 report: D.3c S3 final fixture accepted with no-skip receipt
+## origin/coord/writer
+518a6b08f7d42d036ae20b73c3cf785d2adb844f 2026-12-12 10:51:31 +0100 Record Writer round after the fifth D.3c driver recheck
+## tasks_compute_tail
+tasks/compute/20261207-04-p4-grid-relaunch.md
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+## count_20261212_compute_cards
+0
+## state_tail
+
+**07:30:** Suite base vs 7afb2cfc: 85F/27E → 84F/27E, 0 new failure IDs. G.5 supersession is fully ready for the author's signature.
+
+**07:30b:** Writer carded 20261212-02: draft T0/T1 test-release rows + release-order summary (unsigned), derived from 7afb2cfc grammar, synthetic parse check — so review runs while the supersession signature is pending.
+
+**08:00:** Writer T0/T1 test-release rows draft (b98aca9a) → coordinator tier-E review routed (real-shape parse of both rows after simulated supersession). Local pushed the D.3c live smoke driver (local-20261212-d3c-s2-smoke-driver a0d646ec; in progress). Author: supersession signature pending.
+
+**08:40:** Test-release rows review ACCEPTED WITH MINORS (9531e936): both rows byte-identical to release.row_text; dry run PASS T0+T1 after simulated supersession; only placeholder = signed supersession sha. Summary fixes F1–F5 + decisions D1 (one push, rec.) D2 (7afb2cfc mandatory) D3 (row lifts raw-label lock) D4 (run order/STOP rule) → Writer. Author gets the release signature after the supersession is signed and the revised draft is rechecked.
+
+**08:30:** Writer revised the test-release draft (291247f7; sha 43a13fdb…): coordinator check — both row lines byte-identical to the reviewed b98aca9a rows; F1–F5 and D1–D4 text present (one push; gate once after both tiers; A4 descriptive under PRE-SECONDARY A; lock-lift statement; run order sweep1→sweep2 (T0)→g5 (T1)). Ready to present right after the supersession is signed and pushed. Local: D.3c smoke driver a0d646ec pushed without report yet.
+
+**11:00:** D.3c S2 smoke driver: 5 worker rechecks all CHANGES REQUIRED with new items each time (not converging; step-5 593 CNY today). Coordinator stopped the loop: one final Local fix round for R1–R3 (or residual rationale), then ONE combined coordinator tier-E review decides.

@@ -1,0 +1,35 @@
+## hostname
+TASL-7
+## utc
+2026-12-12T10:13:07Z
+## uptime
+ 02:13:07 up 5 days,  1:28,  1 user,  load average: 0.62, 0.77, 0.80
+## nproc
+24
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:              62           5          22           2          34          54
+## gpu
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 12512 MiB, 96 %, 580.196.07
+## gpu_apps
+2923526, /home/tianyu/react-retarget/openpi/.venv/bin/python, 12454 MiB
+## df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.4T  407G  78% /
+## tmux
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+## own_processes
+    PID     ELAPSED %CPU %MEM COMMAND
+2943677       00:00  0.0  0.0 /usr/bin/pulseaudio --daemonize=no --log-target=journal
+2943667       00:00  0.0  0.0 /lib/systemd/systemd --user
+2943723       00:00  0.0  0.0 sshd: dowling@notty
+2943668       00:00  0.0  0.0 (sd-pam)
+2943757       00:00  0.0  0.0 /usr/libexec/xdg-document-portal
+2943676       00:00  0.0  0.0 /usr/bin/pipewire-media-session
+2943675       00:00  0.0  0.0 /usr/bin/pipewire
+2943678       00:00  0.0  0.0 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+2943760       00:00  0.0  0.0 /usr/libexec/xdg-permission-store
+2943733       00:00  0.0  0.0 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+2943841       00:00  0.0  0.0 ps -u dowling -o pid,etime,pcpu,pmem,args --sort=-pmem
+2943842       00:00  0.0  0.0 head -20
+2943824       00:00  0.0  0.0 sh -s

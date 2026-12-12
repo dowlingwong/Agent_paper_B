@@ -1,0 +1,18 @@
+## release_py_main
+5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993  -
+## supersession_signed_present
+docs/r1/proposals/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_DRAFT_20261210.md
+## d3c_signed_smoke_present
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+## a4_record
+2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63  -
+## a4_preselect
+15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2  -
+## a4_host_check
+5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028  -
+## s2_candidate
+f744ef34278b8d04304295d169763cfd457f3951 2026-12-12 11:07:23 +0100 fix(d3c): bind focused outputs and live proposer identity
+## s2_review_tip
+1c8e149caaf4e80a739bbdd6fcf5ee151e15fead 2026-12-12 11:14:52 +0100 docs(review): sixth recheck of D.3c S2 smoke driver
+## s2_sixth_review_doc
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_SIXTH_RECHECK_20261212.md

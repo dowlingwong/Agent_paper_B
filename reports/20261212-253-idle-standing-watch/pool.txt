@@ -1,0 +1,41 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T10:13:15Z
+## condor_q_all
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 11:13:15
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+## condor_q_dwong
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 11:13:15
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+## condor_status_gpu
+Name                                           ST User                   GPUs GPU-Memory GPU-Name                  
+
+slot1@deepthought.etp.kit.edu                  Ui _                         2 11.9 GB    NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu                 Ui _                         1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-0a6af53d4b@g3607.nemo.privat   Ui _                         1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-f58c751ab9@g4402.nemo.privat   Ui _                         0 139.8 GB   NVIDIA H200               
+slot1_1@nemo2_gpu-f58c751ab9@g4402.nemo.privat Cb fherdtweck@etp.kit.edu    4 139.8 GB   NVIDIA H200               
+
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Busy     0     0         0       1          0       0      0        0      0
+          Idle     0     0         4       0          0       0      0        0      0
+
+         Total     0     0         4       1          0       0      0        0      0
+

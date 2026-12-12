@@ -1,0 +1,12 @@
+## sixth_candidate_stat
+f744ef342 fix(d3c): bind focused outputs and live proposer identity
+ r1/c3/d3c_smoke.py                               | 101 +++++-
+ r1/tests/fixtures/d3c_fixed_smoke/SHA256SUMS     |   1 +
+ r1/tests/fixtures/d3c_fixed_smoke/e1_record.json | 378 +++++++++++++++++++++++
+ r1/tests/test_d3c_smoke.py                       |  41 ++-
+ 4 files changed, 507 insertions(+), 14 deletions(-)
+## fifth_recheck_verdict
+
+**Verdict for `9296a121ce77d3e01d2e73297c6eb65e57fe54c0`: changes required.**
+
+FINAL VERDICT: CHANGES REQUIRED — 9296a121ce77d3e01d2e73297c6eb65e57fe54c0
