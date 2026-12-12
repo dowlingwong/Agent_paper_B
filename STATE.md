@@ -1208,3 +1208,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **05:20:** Release-path tip d20e7f50 full suite (informational): base 85F/27E vs tip 84F/27E, 0 new failure IDs. Rerun required at the fixed implementation commit.
 
 **06:30:** Release path R2: Local fix 7afb2cfc (B2–B4 + tests) + draft rebind ad960643; worker R2 review accepted (6c248b6c). Coordinator full suite base vs 7afb2cfc running + tier-E re-review routed (real-shape dry run both tiers, 21 attacks, then review-only binding child of 7afb2cfc + signature materials and one-push recipe).
+
+**07:00:** Release path R2 tier-E ACCEPTED WITH MINORS (binding bd7c6a32, child of 7afb2cfc): B2–B4 fixed live+sealed with regression tests; real-shape dry run T0+T1 PASS; 21 attacks refused as ReleaseStop/PrerequisiteStop; N1/N2 taken. Coordinator applied M1/M2 + filled code_review_commit (coord-20261212-g5-supersession-draft 2ff38b16; sha 6a0a4fb6 = reviewer's). AUTHOR: supersession signature item added; presented once the coordinator suite (b6t1mlbuv) shows 0 new.
