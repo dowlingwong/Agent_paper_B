@@ -2061,6 +2061,14 @@ The author confirms the A4 supplementary record (12 Dec 2026, in the coordinator
 | R1-A4-SUPPLEMENTARY-RECORD | A4 supplementary record `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` sha256 `2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63` is confirmed; host check `docs/r1/reports/a4_record_20261212/HOST_CHECK.json` sha256 `5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028` and independent review `docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md` sha256 `4eb3f2e7fc62a1ad76075c966056d36a903e1b197294c8e3e479717c34effb1c` accepted it; implementation commit `265d16162c1e1738d5677dcf0b1894fb7d18cb64`. |
 | R1-A4-CALIBRATION-DISCLOSURE | **A4 calibration disclosure (author):** report that both A4 isotonic maps fitted to constants (p_no_effect 0; p_positive 0.475) for the reasons in the coordinator review §1, and that A4 is effectively a size-only forecaster; no change to the record or the signed fit. |
 
+### 12 December 2026 (b) — G.5 release-code pin supersession (author)
+
+The author signs the G.5 release-code pin supersession (12 Dec 2026, in the coordinator session, quoted in full: "签 G.5 代码钉替换（R1-G5-TAILS-CODE-PIN-SUPERSESSION）：草案 sha256 6a0a4fb67d6bed5f1828acb19936f9d4bd25a1d00da50d794f273e65cdb02df7，实现提交 7afb2cfcb23f02f4d3f231df99e2b016446acc03，审阅提交 bd7c6a325bb781495da7ed6e92deefaf8f2ccf21；按审阅一次推送合并代码、签署件与 PLAN 行到 main"). The signed copy is the reviewed draft with only the header sentence, `signed_by` and `frozen_utc` completed; implementation commit `7afb2cfcb23f02f4d3f231df99e2b016446acc03` and its review-only binding `bd7c6a325bb781495da7ed6e92deefaf8f2ccf21` are merged in the same push. After this row, any change to the pinned files stops partition access until a new supersession is signed. Test and evaluation release still require their own signed rows.
+
+| ID | Decision |
+|---|---|
+| R1-G5-TAILS-CODE-PIN-SUPERSESSION | Use the reviewed and signed G.5 release-code pin supersession `docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md` (sha256 `74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655`) with implementation commit `7afb2cfcb23f02f4d3f231df99e2b016446acc03` under R1-A4-STAGED-FREEZE. Apply its effective code pins to all prospective partition access and release execution, including both the A4 inclusion and omission routes. Continue to bind the original G.5 tail-law amendment for the scientific specification and historical receipts. Test and evaluation release require their own signed rows. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
