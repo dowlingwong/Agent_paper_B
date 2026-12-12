@@ -2,49 +2,50 @@
 
 ## Scope and identity
 
-- Reviewed candidate: `daf3a993fea5356bb148cf2db0e801c535d4456f` (`docs(d3c): record no-skip final fixture receipt`).
+- Final reviewed candidate: `982a1779bd50599fb3e0120563c7f978daab90a5` (`docs(d3c): retain final fixture pytest log`).
+- Final candidate tree: `bcc80b5360b94bd24d3f5fd54e6057ee92b393a1`.
+- Original review target: `daf3a993fea5356bb148cf2db0e801c535d4456f`, tree `65d37cfd91909de93562c6463149040ebad3a96f`; its completed review verdict was `CHANGES REQUIRED` (review commit `c4c40dfa0bf9c9022189d04ddfac1b573696f78e`).
 - Base: `33e4625f6af8b04a4745f08508b0440cef783d47` (`origin/main`).
-- Candidate tree: `65d37cfd91909de93562c6463149040ebad3a96f`.
 - Launch harness: `100dd560a3819853aebe2d366eca581e0bd3014a`; tree `43d9078b2fa514efc3c1a982073d196cffd855aa`.
 - Scoped implementation: `r1/tests/test_d3c_final_fixture_receipt.py`, `tools/d3c_final_fixture_receipt.py`, and `docs/r1/reports/d3c_final_fixture_20261212/`.
-- Worker receipt: `docs/r1/reports/d3c_final_fixture_20261212/receipt.json`, sha256 `3b0a6262e17b3d028beeeeef4ec9669039b9ee043f69adaf30f29cccd513bd75` (verified).
+- Final worker receipt: `docs/r1/reports/d3c_final_fixture_20261212/receipt.json`, sha256 `99aaa501fc3bc296b1d572a7d2428da5835127e292ffbcb2143d8527a4454688` (verified).
 
-The worker receipt records code commit `ce88ac6bee132eb1bf2f726ca29382be7ffe12b3` / tree `06aed93b1e167bb3ea3e4f3bc6c22a825d4137fa`. The reviewed candidate `daf3a993` is its evidence-only child, so I also regenerated a receipt from the exact candidate rather than treating the worker's code-commit receipt as sufficient.
+The final worker receipt was generated at code commit `181f1a8cc86962fe35a0baec2555f21f0e3c3664` / tree `77c81597483cbc287d1fdd7136a6bfbba87a71f7`; final tip `982a1779b` descends from it through receipt-refresh commit `ee42862ca` and adds `pytest.log`. I independently regenerated a receipt from the exact final tip rather than treating the worker's code-commit receipt as sufficient.
 
-## Findings
+## Findings and disposition
 
-### F1 — Blocking: the static receipt hard-codes only the Python 3.11 AST golden
+### F1 — Closed: static receipt now uses the Python-versioned AST goldens
 
-`test_static_verify_path_matches_the_reviewed_fixture` compares `normalized` to `EXPECTED["states"]["start"]["code_state_sha256"]` at line 155. That value is the Python 3.11 golden. The existing fixture already records interpreter-specific normalized goldens for Python 3.11, 3.12, and 3.13 in `r1/tests/test_d3c_fixed_smoke_fixture.py:24-54`.
+The original target compared the normalized hash only to the Python 3.11 golden at line 155. Independent hashing on Python 3.12.8 and 3.13.1 produced `6dab2c...` and `65a3ac...`, so that assertion was a reproducible supported-interpreter portability regression.
 
-I independently reproduced the harness's editable-code hash (`model/net.py`, `train.py`) under all three installed interpreters:
+The final candidate adds `NORMALIZED_STATES_BY_PYTHON` for 3.11, 3.12, and 3.13 and selects `NORMALIZED_STATES_BY_PYTHON[sys.version_info[:2]]["start"]`. I parsed that map directly from the final test file and independently reproduced the harness editable-code hash (`model/net.py`, `train.py`) under all three installed interpreters:
 
-| Python | Normalized SHA-256 | Matches line 155's 3.11 golden? |
+| Python | Normalized SHA-256 | Selected final golden matches? |
 | --- | --- | --- |
 | 3.11.5 | `0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5` | yes |
-| 3.12.8 | `6dab2c2554b889f08c1398890eb40837fe4b2251091f77587fc4e859cf6ae368` | no |
-| 3.13.1 | `65a3ac43482e74279fb9330126dbc8e5d29c787744ba42dd4075062bb1b53cd1` | no |
+| 3.12.8 | `6dab2c2554b889f08c1398890eb40837fe4b2251091f77587fc4e859cf6ae368` | yes |
+| 3.13.1 | `65a3ac43482e74279fb9330126dbc8e5d29c787744ba42dd4075062bb1b53cd1` | yes |
 
-The raw-byte hash remains `1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296` on all three, matching the existing fixture's explanation that `ast.dump` output is version-dependent. The 3.12 and 3.13 values exactly match the existing alternate goldens. `pytest` itself is not installed for those two interpreters, but the line-155 assertion is necessarily false there; the fresh-clone receipt command therefore fails on supported interpreters other than 3.11. Use the existing version-selected goldens (with a clear refusal for an unrecorded version) instead of duplicating the 3.11 value.
+The raw-byte hash remains `1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296` on all three. This closes the blocking finding.
 
-### F2 — Minor: the per-call provider conflates the synthetic train seed with a smoke instance seed
+### F2 — Closed: per-call fixture now uses declared smoke instance 79001
 
-The campaign runs with `train_seed=BASELINE["train_seed"]` (101), and the provider receives that value as `instance_seed` but ignores it, always returning `smoke_verify_seed(0, call_index, ...)`. The test then asserts that the received value was 101. In the real smoke path, `LaunchSpec.verify_seeds` maps an actual smoke instance seed (`79001` or `79002`) to smoke index 0 or 1; 101 is not a smoke instance seed.
+The original provider received synthetic train seed 101 while always returning smoke index 0, conflating a baseline train seed with a smoke instance seed. The final candidate runs the per-call fixture with `train_seed=namespaces.SMOKE_INSTANCE_SEEDS[0]` (79001) and asserts that the provider receives 79001 at call indices 2 and 3. The refreshed worker and independent receipts both record `instance_seed: 79001`.
 
-The current test still proves the stated S3 runtime property—two complete, funded verifies with distinct per-call pairs—so this is not independently blocking. It is nevertheless a semantic-fidelity defect in a final fixture: use smoke instance seed 79001 for the per-call fixture and derive the smoke index from the received instance seed, as the real adapter does.
+The fixture provider still hard-codes smoke index 0 rather than performing a lookup, but index 0 is correct for the pinned and asserted instance 79001; the real adapter's instance-to-index mapping is separately covered by the per-call integration test. This is nonblocking and closes the reported mismatch.
 
-### Evidence observation — Minor: the worker scene omits its referenced pytest log
+### Evidence observation — Closed: worker pytest log is committed and hash-verified
 
-The worker receipt contains `pytest_log_sha256`, but `docs/r1/reports/d3c_final_fixture_20261212/pytest.log` is not committed. That log hash cannot be recomputed from the candidate. The committed `pytest.exit` is 0, the receipt records 2 passed / 0 skipped, and both committed evidence-file hashes verify. My independent scene includes the log and verifies its hash, so this is an evidence-completeness note rather than a blocker.
+The original worker receipt referenced a `pytest.log` hash without committing the log. The final tip force-tracks `docs/r1/reports/d3c_final_fixture_20261212/pytest.log`; its sha256 is `6e61e7fc6bc685a6a29271cd7c25342a061e5fc88ad286ee67c8640bdd37434a`, exactly matching the final worker receipt. The log contains `2 passed in 2.16s` and no skip text.
 
 ## Correctness and fail-closed behavior
 
-- The new module skips before harness imports when `AR_HARNESS_ROOT` lacks `src`, and skips when the harness HEAD is not exactly `100dd560...`. Thus ordinary runs on another/unavailable harness do not add import or assertion failures from this module.
-- On the exact launch harness, fixture digests are checked before either test runs. The static case checks the reviewed decisions, verify actions/seeds/pairs, worker and LLM counts, termination reason, and start code-state hashes. The per-call case checks provider call indices, exact distinct seed pairs, disjointness, two complete `r=2` verifies with four charged worker runs each, and 11 total worker runs.
+- The new module skips before harness imports when `AR_HARNESS_ROOT` lacks `src`, and skips when the harness HEAD is not exactly `100dd560...`. The delta did not change these gates, so ordinary runs on another/unavailable harness do not add import or assertion failures from this module.
+- On the exact launch harness, fixture digests are checked before either test runs. The static case checks the reviewed decisions, verify actions/seeds/pairs, worker and LLM counts, termination reason, raw hash, and version-selected normalized hash. The per-call case checks provider call indices and instance seed, exact distinct seed pairs, disjointness, two complete `r=2` verifies with four charged worker runs each, and 11 total worker runs.
 - The receipt generator requires the exact harness, a tracked-clean candidate, a new output directory, and a clean detached fresh clone at the candidate commit. It rejects nonzero pytest exit, a missing passed summary, any case-insensitive `skipped` text in the log, or missing static/per-call evidence. A module-level or test-level skip therefore cannot yield a passing receipt.
 - The fixture is synthetic and scripted; no host call or protected label/test/evaluation partition was used.
 
-## Commands and results
+## Original-target commands and results
 
 1. Literal delegated command, including its trailing `.`:
 
@@ -54,7 +55,7 @@ The worker receipt contains `pytest_log_sha256`, but `docs/r1/reports/d3c_final_
 
    Result: exit 2 during broad repository collection, with 30 unrelated errors (missing `causal_branch`, `hypothesis`, `paperc`, `torch`, and an existing duplicate-module mismatch) and 9 skips. The trailing `.` caused repository-wide collection before the focused tests executed. I did not repeat the broad run; no full suite was executed and the worktree remained clean.
 
-2. Focused run, limited to the two named files:
+2. Original-target focused run, limited to the two named files:
 
    ```sh
    AR_HARNESS_ROOT=/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/harness-100dd560 PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_final_fixture_receipt.py r1/tests/test_d3c_per_call_integration.py
@@ -70,22 +71,32 @@ The worker receipt contains `pytest_log_sha256`, but `docs/r1/reports/d3c_final_
 
    Result: **2 skipped in 0.02s**, exit 5 because this isolated selection executed no tests. The modules skipped rather than failing collection/import; in an ordinary full-suite run other tests supply the collected tests.
 
-4. Python portability probes: `python3.12 -m pytest ...::test_static_verify_path_matches_the_reviewed_fixture` and the Python 3.13 equivalent could not start because those interpreters lack `pytest` (exit 1, `No module named pytest`). The dependency-free hash reproduction above used the same editable paths and harness hash construction and produced the existing 3.12/3.13 goldens, proving the line-155 mismatch.
-
-5. Independent fresh-clone receipt:
+4. Original-target independent fresh-clone receipt:
 
    ```sh
    PYTHONDONTWRITEBYTECODE=1 python tools/d3c_final_fixture_receipt.py --harness /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/harness-100dd560 --output /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s3-review-receipt-20261212
    ```
 
-   Result: exit 0; fresh clone HEAD `daf3a993fea5356bb148cf2db0e801c535d4456f`, tracked-clean; pytest log `2 passed in 2.01s`, exit 0, no skips. Static seeds `[201, 202]`, 6 worker runs. Per-call seeds `[[79203, 79204], [79205, 79206]]`, disjoint, 11 worker runs. Independent receipt sha256: `585ca091516460efd48e829226fd09642c85d6590c016f7b2d94469ad9cbe189`.
+   Result: exit 0; fresh clone HEAD `daf3a993fea5356bb148cf2db0e801c535d4456f`, tracked-clean; `2 passed in 2.01s`, no skips. Static seeds `[201, 202]`, 6 worker runs. Per-call seeds `[[79203, 79204], [79205, 79206]]`, disjoint, 11 worker runs. Receipt sha256 `585ca091516460efd48e829226fd09642c85d6590c016f7b2d94469ad9cbe189`.
 
-   Independent evidence hashes: `static.json` = `bef86974cc6e9843fec841a9c5ed5bca36d27084707e68695ad4bdeb5afeb4cc`; `per-call.json` = `c4f34bb96f1466df76079213dc6ce4db0e884c76dbdd41525cee655e781a5e00`; `pytest.log` = `b4de944119e44e0a3ee9b66fe6dce4bf224106b28a2d00a282bccbb24e9fbc51`.
+## Final-tip delta recheck
 
-6. Worker evidence integrity: verified receipt sha256 `3b0a6262...`, `static.json` sha256 `14b254acf15f71369d13b39dde4593683688ad52f6282aaf27ac936915f80711`, and `per-call.json` sha256 `182dc954fb341ccfa0923187db134c50beabd98884412a7caad36ccd5b6c526b`; all match the worker receipt. `git diff --check` on the scoped base-to-candidate diff passed.
+The scoped delta `daf3a993..982a1779b` changes only the final-fixture test, refreshed receipt/artifacts, and added pytest log; `tools/d3c_final_fixture_receipt.py` is unchanged. `git diff --check` passed.
+
+1. Final-tip focused run (same two-file command as above): **3 passed in 4.71s**, exit 0, no skips.
+2. Final-tip worker integrity: receipt sha256 `99aaa501fc3bc296b1d572a7d2428da5835127e292ffbcb2143d8527a4454688`, `static.json` sha256 `f63391c04e046d7b5a3dbdbfae9f0a13462caf66e43adc2dd8a9456cee953766`, `per-call.json` sha256 `1182645f34a4b5c49c5f061d918dc5054cc76c651ce00756d1c6de9da0da7879`, and `pytest.log` sha256 `6e61e7fc6bc685a6a29271cd7c25342a061e5fc88ad286ee67c8640bdd37434a` all verify. The receipt records 2 passed / 0 skipped, static seeds `[201,202]` / 6 runs, per-call seeds `[[79203,79204],[79205,79206]]` / 11 runs, and provider instance seed 79001.
+3. Final-tip independent fresh-clone receipt:
+
+   ```sh
+   PYTHONDONTWRITEBYTECODE=1 python tools/d3c_final_fixture_receipt.py --harness /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/harness-100dd560 --output /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s3-review-receipt-982a1779b-20261212
+   ```
+
+   Result: exit 0; fresh clone HEAD `982a1779bd50599fb3e0120563c7f978daab90a5`, tree `bcc80b5360b94bd24d3f5fd54e6057ee92b393a1`, tracked-clean; pytest log `2 passed in 2.51s`, exit 0, no skips. Static seeds `[201, 202]`, 6 worker runs. Per-call seeds `[[79203, 79204], [79205, 79206]]`, disjoint, 11 worker runs, provider instance seed 79001. Receipt sha256 `33528f028ecc56b9e5d814916a295faed35b41316575d61dc0f826528d9d9df6`.
+
+   Independent evidence hashes: `static.json` = `68ceb2847980ad96d35d66913c78f2324523df5047532457228f7d9cdcac2741`; `per-call.json` = `4db454e98dc9622774625880077ade896388062200af0c7680179dfb32279fae`; `pytest.log` = `6e15604428c2efc9e2f5689f4892acc27be3ff21bf44715637d907fb4e0a9e90`.
 
 ## Conclusion
 
-The exact candidate passes the S3 runtime receipt on Python 3.11 and the fail-closed/no-SKIP logic is sound. F1 is a reproducible supported-interpreter portability regression, so the current target should not be accepted until the versioned AST goldens are used. F2 and the omitted worker log are nonblocking improvements/observations. No candidate code or evidence was edited.
+The final tip closes the blocking Python-portability finding and the smoke-instance mismatch, and its worker receipt/log/evidence hashes verify. The exact final candidate independently reproduces the required no-SKIP fresh-clone receipt with two funded, distinct per-call verify pairs and the unchanged static verify-path fixture. No candidate code or evidence was edited.
 
-FINAL VERDICT: CHANGES REQUIRED @ daf3a993fea5356bb148cf2db0e801c535d4456f
+FINAL VERDICT: ACCEPTED @ 982a1779bd50599fb3e0120563c7f978daab90a5
