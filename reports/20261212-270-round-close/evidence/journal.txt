@@ -1,0 +1,17 @@
+round=706278bfa7a5470a95805eadee3fe560 phase=work time=2026-12-12T20:39:53+00:00 intents=378
+--- last 4 intents ---
+{"task": "compute/20261212-01", "host": "deepthought", "kind": "tmux", "key": "test-release-diag-20261212b", "status": "submitted", "time": "2026-12-12T12:33:44+00:00"}
+  remote_id: tmux:test-release-diag-20261212b pane_pid 2613094; python pid 2613096; cwd /work/dwong/test_release_20261212/paper @ 70ba7fce; AR_HARNESS_ROOT /ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness @ 6adf3859; log /work/dwong/test_release_20261212/diag-2026
+{"task": "compute/20261212-01", "host": "deepthought", "kind": "tmux", "key": "test-release-t0-attempt2-20261212", "status": "submitted", "time": "2026-12-12T18:37:29+00:00"}
+  remote_id: tmux:test-release-t0-attempt2-20261212 pane_pid 2804700; driver /work/dwong/test_release_20261212/attempt2/run_t0_attempt2.sh; log attempt2/driver.log; status attempt2/status.txt; started 2026-12-12T18:37:24Z
+{"task": "compute/20261212-01", "host": "deepthought", "kind": "tmux", "key": "test-release-t0-sweep2-attempt2-20261212", "status": "submitted", "time": "2026-12-12T18:41:34+00:00"}
+  remote_id: tmux:test-release-t0-sweep2-attempt2-20261212 pane_pid 2811435; driver /work/dwong/test_release_20261212/attempt2/run_sweep2_attempt2.sh; log attempt2/driver-sweep2.log; status attempt2/status-sweep2.txt; started 2026-12-12T18:41:30Z
+{"task": "compute/20261212-01", "host": "TASL-2", "kind": "tmux", "key": "test-release-t1-g5-attempt2-20261212", "status": "submitted", "time": "2026-12-12T18:43:31+00:00"}
+  remote_id: tmux:test-release-t1-g5-attempt2-20261212 pane_pid 329370; driver /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/attempt2-test/run_g5_test_attempt2.sh; log attempt2-test/driver-test.log; status attempt2-test/status-test.txt; started 2026-12-12T18:44:13Z
+--- any test-release intent today ---
+{"key": "test-release-t0-20261212a", "status": "submitted", "time": "2026-12-12T11:49:38+00:00"}
+{"key": "test-release-diag-20261212a", "status": "submitted", "time": "2026-12-12T12:33:34+00:00"}
+{"key": "test-release-diag-20261212b", "status": "submitted", "time": "2026-12-12T12:33:44+00:00"}
+{"key": "test-release-t0-attempt2-20261212", "status": "submitted", "time": "2026-12-12T18:37:29+00:00"}
+{"key": "test-release-t0-sweep2-attempt2-20261212", "status": "submitted", "time": "2026-12-12T18:41:34+00:00"}
+{"key": "test-release-t1-g5-attempt2-20261212", "status": "submitted", "time": "2026-12-12T18:43:31+00:00"}

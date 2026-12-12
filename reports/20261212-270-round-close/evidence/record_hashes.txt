@@ -1,0 +1,20 @@
+captured_utc=2026-12-12T20:42:16Z
+--- record branch c8d4a6e8 ---
+c8d4a6e87d78dd336815d55a995bd0314054becf	refs/heads/compute-20261212-268-release-record
+b4ab45f7c3dadca04c495452bee24bee2be19f9a	refs/heads/compute-20261212-269-round-close
+--- five record files at c8d4a6e8 (sha256 of committed bytes) ---
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  docs/r1/reports/release_20261212/RECEIPT_sweep1_test.json
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be  docs/r1/reports/release_20261212/RECEIPT_sweep2_test.json
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  docs/r1/reports/release_20261212/RECEIPT_g5_test.json
+770fb23186870826f9bb294c2e5c9d58d4247231729d22cc2eb369a1f75368ad  docs/r1/reports/release_20261212/RELEASE_20261212.md
+d0e933210a655f3c9e9986ab32d956a94dd695f6513000722f061df0cf53c914  docs/r1/reports/release_20261212/SHA256SUMS
+--- branch diff vs main (names only) ---
+A	docs/r1/reports/release_20261212/RECEIPT_g5_test.json
+A	docs/r1/reports/release_20261212/RECEIPT_sweep1_test.json
+A	docs/r1/reports/release_20261212/RECEIPT_sweep2_test.json
+A	docs/r1/reports/release_20261212/RELEASE_20261212.md
+A	docs/r1/reports/release_20261212/SHA256SUMS
+--- host receipt hashes ---
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be  /work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release/g5/test/RECEIPT.json

@@ -1,0 +1,16 @@
+captured_utc=2026-12-12T20:42:49Z
+--- totals ---
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   315     1     291        20       0          0      3        0      0
+
+         Total   315     1     291        20       0          0      3        0      0
+--- GPU slots (GPUs>0) ---
+deepthought2.etp.kit.edu Unclaimed 1 32 514535
+deepthought.etp.kit.edu Unclaimed 2 10 256652
+g3605.nemo.privat Unclaimed 1 16 129024
+--- g3605 ads ---
+g3605.nemo.privat Unclaimed 1 NVIDIA L40S 16 129024
+--- dwong queue ---
+0
