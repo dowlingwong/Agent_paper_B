@@ -109,6 +109,15 @@ coordinator may refresh it.
 - **No Paper B HTCondor job.** `760359.0` (Paper A route smoke) completed at `03:05:40Z`; `760341.0` is
   another user's job and was not touched. No Paper B submission was made this round.
 
+## Rows (g) acknowledgement (compute/20261126-03)
+
+Read R1-CARD-SHARE, R1-NO-TIMEOUT and R1-STEP-ORDER with the SOUL on `main`. This round took no card and no
+lease, so the reviewed empty-card lease check for G.1b/G.5 was neither used nor bypassed. The host snapshot names
+foreign compute by PID and memory only (TASL-7 `pid 2842491`, 12,454 MiB; Ada seven cards at 20–27 GiB). A live
+label campaign will keep the 60 s `nvidia-smi --query-compute-apps=pid,used_memory` log beside it. No attempt was
+lost; a lost attempt is sealed and repeated, and no latest-start time or cutoff was applied. No GPU-hour figure
+was reached.
+
 ## Tests and review
 
 - **No code or evidence run this round**; the deliverable is a report plus read-only captures. `git diff
