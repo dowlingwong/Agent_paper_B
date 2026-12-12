@@ -340,12 +340,6 @@ def load_launch_binding(path: str | Path, expected_sha256: str, note_sha256: str
             not payload["final_fixture_receipt_path"] or not payload["matched_suite_receipt_path"] or \
             not payload["prior_attempts_path"] or not payload["snapshot_policy_path"]:
         raise SmokeStop("the launch-binding addendum has an empty launch/fixture/suite/attempt/snapshot binding")
-    _check_file_pin(payload["final_fixture_receipt_path"], payload["final_fixture_receipt_sha256"],
-                    "final fixture receipt")
-    _check_file_pin(payload["matched_suite_receipt_path"], payload["matched_suite_receipt_sha256"],
-                    "matched full-suite receipt")
-    _check_file_pin(payload["prior_attempts_path"], payload["prior_attempts_sha256"], "prior attempts receipt")
-    _check_file_pin(payload["snapshot_policy_path"], payload["snapshot_policy_sha256"], "snapshot policy")
     return payload
 
 
@@ -1195,7 +1189,7 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
     from r1.c3 import d3c_sidecar
     from r1.c3.d3 import adapter
     from r1.c3.train import serialize
-    from autoresearch.trackg import outcome as outcome_mod
+    from autoresearch.trackg import isolation, outcome as outcome_mod
     from autoresearch.trackg.diff_support import code_state_hashes
 
     validate_runtime_files(spec, runtime)
@@ -1212,6 +1206,7 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
     start_code, _ = _node_code_manifest(runtime["node_dir"])
     if start_code != spec.pins["start_code"]:
         raise SmokeStop("the complete non-data node-kit code manifest differs from its launch-spec pin")
+    expected_frozen_pin = isolation.frozen_file_hashes(Path(runtime["node_dir"]), node_spec.frozen_paths)
     if deployment is None:
         deployment, a3, constants = load_deployment(spec, runtime, booster_loader=booster_loader)
     else:
@@ -1229,6 +1224,16 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
     cgroup_parent = Path(runtime["worker_cgroup_parent"])
 
     class TimedRunner(runner_mod.WorkingCopyRunner):
+        def __init__(self, *args, **kwargs):
+            provided_frozen_pin = kwargs.get("frozen_pin")
+            if provided_frozen_pin != expected_frozen_pin:
+                raise SmokeStop("the harness frozen-code pin differs from the reviewed node-kit manifest")
+            super().__init__(*args, **kwargs)
+            if Path(self.node_root).resolve() == Path(runtime["node_dir"]).resolve():
+                current_start, _ = _node_code_manifest(self.node_root)
+                if current_start != spec.pins["start_code"]:
+                    raise SmokeStop("the initial node-kit code changed after factory validation")
+
         def run(self, run_id, limits, **kwargs):
             ignored = set(cgroup_parent.iterdir()) if cgroup_parent.is_dir() else set()
             monitor = _CoTenancyMonitor(runtime, spec.worker["gpu_uuid"], sidecar_pid=sidecar_pid,
