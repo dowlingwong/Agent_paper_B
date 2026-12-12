@@ -1,0 +1,7 @@
+captured_at 2026-12-12T06:43:18Z
+=== A4 record hashes on main ===
+A4_SUPPLEMENTARY_20261212.md  2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63  -
+A4_PRESELECT_20261212.json   15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2  -
+HOST_CHECK.json              5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028  -
+=== PLAN 12 Dec (a) row (excerpt) ===
+| R1-A4-SUPPLEMENTARY-RECORD | A4 supplementary record `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` sha256 `2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63` is confirmed; host check `docs/r1/reports/a4_record_20261212/HOST_CHECK.json` sha256 `5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028` and independent review `docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md` sha2

@@ -1,0 +1,11 @@
+captured_at 2026-12-12T06:43:12Z
+=== D3C smoke authorization on main ===
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+=== D3C predeclaration on main ===
+21:approved: false
+22:frozen: false
+51:signed_by: <pending: author>
+=== signed d3c notes ===
+NONE

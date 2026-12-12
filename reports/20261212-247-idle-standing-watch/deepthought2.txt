@@ -1,0 +1,55 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== date/host ===
+2026-12-12T06:42:12Z
+deepthought2
+dwong
+=== uptime/load ===
+ 07:42:12 up 71 days, 14:46, 12 users,  load average: 8.10, 7.54, 7.58
+=== nproc ===
+128
+=== free ===
+               total        used        free      shared  buff/cache   available
+Mem:            1006         119         348           0         547         887
+Swap:              0           0           0
+=== nvidia-smi gpu ===
+0, NVIDIA L40S, 570.211.01, 46068 MiB, 3 MiB, 0 %
+1, NVIDIA L40S, 570.211.01, 46068 MiB, 16395 MiB, 100 %
+=== nvidia-smi apps (pid,mem) with user ===
+3517103 sdaigler 5700 MiB
+3581824 sdaigler 5664 MiB
+1367441 sdaigler 5012 MiB
+=== df ===
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  333T  76% /ceph
+/dev/mapper/almalinux-root                                          949G  355G  595G  38% /
+df: /data1: No such file or directory
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  670G  37% /work
+=== tmux ===
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+=== own procs (dwong/dowling/zli538) ===
+1231536 55-19:11:49  0.0 13312 /usr/lib/systemd/systemd --user
+1231537 55-19:11:49  0.0  8536 (sd-pam)
+2182671 52-13:24:10  0.0  2048 tmux new -d -s jepa_guard cd /ceph/dwong/jepa/code/6468582 && PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /home/dwong/anaconda3/bin/python3 scripts/jepa
+2184965 52-13:18:16  0.0  3072 /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobA /ceph/dwong/jepa/jobs/wp5_grid_G1_jobA_rss.csv
+2203676 52-13:02:22  0.0  3072 /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobB /ceph/dwong/jepa/jobs/wp5_grid_G1_jobB_rss.csv
+3507338       00:03  0.0  7220 sshd-session: dwong@notty
+3507341       00:02  0.0  3072 bash -s
+3507409       00:00  0.0  1024 sleep 2
+3507410       00:00  0.0  1024 sleep 2
+3507460       00:00  0.0  3072 ps -u dwong -o pid,etime,pcpu,rss,args --no-headers
+3507461       00:00  0.0  1024 cut -c1-180
+3507462       00:00  0.0  1024 head -25
+=== any paperb-ish procs, truncated ===
+3868513 bmaier   15-14:02:27  0.0 16508 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3868522 bmaier   15-14:02:27  0.0  1024 bwrap --as-pid-1 --new-session --die-with-parent --ro-bind / / --dev /dev --perms 000 --tmpfs /tmp/codex-daemon-12076 --remount-ro /tmp/code
+3868528 bmaier   15-14:02:27  0.0 15432 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3868645 bmaier   15-14:02:25  0.0  3072 /usr/bin/bash -c set -e test_dir=/tmp/dihiggs-matrix.Xjr6C5 source ~/setup_gpu_el9.sh export PYTHONPATH="$PWD/locallibs${PYTHONPATH:+:$PYTHO
+3869074 bmaier   15-14:02:22  0.0 68840 python /tmp/dihiggs-matrix.Xjr6C5/mg5amcnlo-3.5.1/bin/mg5_aMC /tmp/dihiggs-matrix.Xjr6C5/launch_sm.mg5
+3884697 bmaier   15-13:59:06  0.0 17484 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3884718 bmaier   15-13:59:06  0.0  1024 bwrap --as-pid-1 --new-session --die-with-parent --ro-bind / / --dev /dev --perms 000 --tmpfs /tmp/codex-daemon-12076 --remount-ro /tmp/code
+3884719 bmaier   15-13:59:06  0.0 15484 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3884790 bmaier   15-13:59:04  0.0  3072 /usr/bin/bash -c set -e test_dir=/tmp/dihiggs-matrix.Xjr6C5 source ~/setup_gpu_el9.sh export PYTHONPATH="$PWD/locallibs${PYTHONPATH:+:$PYTHO
+3885047 bmaier   15-13:59:04  0.0 36864 python /tmp/dihiggs-matrix.Xjr6C5/mg5amcnlo-3.5.1/bin/mg5_aMC /tmp/dihiggs-matrix.Xjr6C5/launch_sm_retry.mg5

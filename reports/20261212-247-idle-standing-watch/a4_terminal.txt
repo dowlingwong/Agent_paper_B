@@ -1,0 +1,10 @@
+2026-12-12T06:43:17Z
+--- /data1/zli538/a4-predict-20261211a
+DONE rc=0
+drwx------ 7 zli538 zli538 4096 Dec 11 16:35 /data1/zli538/a4-predict-20261211a
+--- /data1/zli538/a4-predict-20261211b
+MISSING
+--- /data1/zli538/a4_record_20261212a
+DONE rc=0
+drwxrwxr-x 3 zli538 zli538 4096 Dec 11 16:42 /data1/zli538/a4_record_20261212a
+--- a4 procs

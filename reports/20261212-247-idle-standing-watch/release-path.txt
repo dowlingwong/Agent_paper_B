@@ -1,0 +1,10 @@
+captured_at 2026-12-12T06:43:18Z
+=== release.py on main (must stay 5b5f6d4f until signed) ===
+5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993  -
+=== supersession draft on main ===
+30:The revised resolver checks the existing signed amendment, the separate supersession and the exact author decision on published main before protected partition access. It requires exactly the signed key set in the signature block below. Include `release_prerequisites_sha256` if and only if the reviewed implementation puts that checker in a separate module. Each effective code pin must match the file at `implementation_commit` and the corresponding committed file in the execution checkout. The `original_amendment_sha256` must match the digest in the published R1-G5-TAILS-PREREG-AMEND row. An absent, unsigned, ambiguous or mismatched binding is a STOP. Historical receipt verification still checks each receipt against its original author row and code provenance. Preserve the original `g5_tail_amendment_sha256` as the tail-law binding shared by the G.5 train/dev and test partitions. Bind the supersession separately in each new test-release row and its execution receipt, leaving the historical receipt bytes intact.
+44:implementation_commit: <reviewed published implementation commit>
+45:code_review_commit: <independently accepted review commit>
+56:signed_by: <author signature>
+=== signed supersession refs ===
+NONE
