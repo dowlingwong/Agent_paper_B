@@ -1,0 +1,49 @@
+## utc
+2026-12-12T17:09:18Z
+## host
+TASL-2
+dowling
+## checkout
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+## hashes
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3  r1/c3/c1_rates.py
+## release_dirs
+/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261205-ab10e2dc
+/home/dowling/r1_tracks/t1_tasl/release-checkout-3b6abfb0
+/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261205-ab10e2dc-a2
+/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261204-3b6abfb0
+/home/dowling/r1_tracks/t1_tasl/release-checkout-20261206-neg-inf-a1
+/home/dowling/r1_tracks/t1_tasl/release-checkout-ab10e2dc
+/home/dowling/r1_tracks/t1_tasl/release-checkout-20261212-test
+/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1
+/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release
+## preflight
+总计 100
+drwxrwxr-x 15 dowling dowling 4096 12月 12 03:48 .
+drwxr-xr-x 66 dowling dowling 4096 12月 12 03:53 ..
+drwxrwxr-x  3 dowling dowling 4096 12月 12 03:48 .agents
+drwxrwxr-x  3 dowling dowling 4096 12月 12 03:48 archive
+drwxrwxr-x  4 dowling dowling 4096 12月 12 03:48 canon
+drwxrwxr-x  3 dowling dowling 4096 12月 12 03:48 docs
+-rw-rw-r--  1 dowling dowling  123 12月 12 03:48 .git
+## g5_test_absent
+## tmux
+no server running on /tmp/tmux-1008/default
+## gpu
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 354 MiB, 0 %, 535.309.01
+## gpu_apps
+## procs
+    PID     ELAPSED %CPU %MEM COMMAND
+ 278074       00:02  0.5  0.0 /usr/bin/wireplumber
+ 278062       00:02  2.5  0.0 /lib/systemd/systemd --user
+ 278063       00:02  0.0  0.0 (sd-pam)
+ 278120       00:02  0.0  0.0 sshd: dowling@notty
+ 278071       00:02  0.0  0.0 /usr/bin/pipewire
+ 278154       00:02  0.0  0.0 /usr/libexec/xdg-document-portal
+ 278072       00:02  0.0  0.0 /usr/bin/pipewire-pulse
+ 278073       00:02  4.0  0.0 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+ 278157       00:02  0.0  0.0 /usr/libexec/xdg-permission-store

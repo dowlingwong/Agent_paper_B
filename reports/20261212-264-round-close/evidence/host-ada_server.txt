@@ -1,0 +1,46 @@
+## hostname
+ucrtasl
+## utc
+2026-12-12T17:08:54Z
+## uptime
+ 09:08:54 up 71 days, 19:32,  1 user,  load average: 26.44, 26.03, 27.72
+## nproc
+96
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:             503          48         220          11         234         439
+## gpu
+0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 26487 MiB, 100 %, 545.23.08
+1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+4, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+5, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+6, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+7, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+## gpu_apps
+1115716, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6506 MiB
+1115717, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6380 MiB
+1115713, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6506 MiB
+1115714, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6936 MiB
+## df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md0p3      1.8T  1.6T   35G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+## tmux
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+## own_processes
+    PID     ELAPSED %CPU %MEM COMMAND
+ 423961       33:51  4.3  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+1051976       10:28  7.6  0.3 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+1628023    07:27:16  3.6  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u prefetch_hub.py 2
+ 791526       22:29  0.0  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+ 874259       19:08  0.0  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+1168651       03:29  0.0  0.1 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+ 793764    03:32:09  9.4  0.1 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+ 193483  3-21:15:48  1.4  0.0 /home/zli538/.local/bin/claude --agent dev-tasl --resume cf99421d-035a-4aba-ab78-97e43e564ba8 --fork-session -n [ZX] Dataset-PeRM (tmux relay 12-08) 【接力】这条消息是上一个 Claude session 写的，不是用户打的字。用户要合上电脑了，上一个 session 直接挂在 ssh 终端上、连接一断就会死，所以它在 tmux 里起你来接着干。用户原话（逐字）：「然后你让这个 session 和其他的 subagent 进入后台 我马上要合上电脑了 你们在后台继续运行」。  先读 /data3/zhixu/LIBERO-PeRM/.local/criteria_audit/HANDOFF_20261208_1152.md，按第 0 节的无人值守规则和第 3 节的顺序接着做 LIBERO-PeRM 312 任务的修复。还要读 /data3/zhixu/LIBERO-PeRM/.local/s214109_regen/SUBAGENT_HANDBACK_20261208.md（2-14_109 重生成脚本的交接，脚本还没真跑过；那两个等待 shell 已经没了）。要点：用户不在，别调 AskUserQuestion，要拍板的记下来留到最后；上一个 session 名下的东西先查再动，别重复起；R3b chain 是 setsid 起的、还在跑，等它的完成标志；subagent 用 model opus、同时最多 2 个；不 push、不 commit、不传 HF；会改数据的长任务用 setsid nohup 起。
+3638948    12:56:21  1.0  0.0 claude --agent dev-tasl --resume cf99421d-035a-4aba-ab78-97e43e564ba8
+1920149  4-18:25:44  0.1  0.0 /home/zli538/.local/bin/claude --agent dev-tasl --resume cf99421d-035a-4aba-ab78-97e43e564ba8 --fork-session -n [ZX] Dataset-PeRM (tmux relay) 【接力】这条消息是上一个 Claude session 写的，不是用户打的字。用户上飞机断网了，让上一个 session 在 tmux 里起你来接着干。用户原话（逐字）：「你启动一个 tmux clause session 然后继续你目前的工作? 我要上飞机了 没网了」「你可以启动一个新的 然后开在 tmux 里 然后让其继续干 子 agent 是 opus5.5」。  先读 /data3/zhixu/LIBERO-PeRM/.local/criteria_audit/HANDOFF_20261207_1442.md，按里面第 0 节的无人值守规则和第 4 节的顺序接着做 LIBERO-PeRM 312 任务的修复。要点：用户不在，别调 AskUserQuestion，要拍板的记下来留到最后；上一个 session 名下的后台任务可能已经死了，先查再动，别重复起；子 agent 用 model opus；不 push、不传 HF。
+1212216       00:00  0.0  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data3/zhixu/PeRM_data/hf_release/LIBERO-PeRM_lerobot_20261211/_tmp_tail/SinglePref__Mission_2-2_070/videos/chunk-000/observation.images.frontview/episode_000032.mp4

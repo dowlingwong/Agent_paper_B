@@ -1,0 +1,18 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+2026-12-12T17:09:51Z
+--gpu_slots
+slot1_1@nemo2_gpu-56dcf99d9c@g3607.nemo.privat 4 Claimed Busy
+slot1@deepthought2.etp.kit.edu 1 Unclaimed Idle
+slot1@deepthought.etp.kit.edu 2 Unclaimed Idle
+--nemo_nonzero
+slot1_1@nemo2_gpu-56dcf99d9c@g3607.nemo.privat 4 Claimed Busy
+--total
+  X86_64/LINUX   623     1     599        20       0          0      3        0      0
+
+         Total   623     1     599        20       0          0      3        0      0
+--q
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+

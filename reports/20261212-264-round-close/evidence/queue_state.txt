@@ -1,0 +1,39 @@
+## utc
+2026-12-12T17:09:14Z
+## remote_tips
+c6fd9b46e761377ed626b2bfe8feccac23c00764	coord/compute
+eff33b7573d383296ad937019daf5460343d0cdf	coord/coordinator
+70ba7fcee49eb864c6e2a22463c60bade2f50821	main
+## local_tmux
+0: 1 windows (created Thu Nov 26 23:07:38 2026) (attached)
+1: 1 windows (created Thu Nov 26 23:15:44 2026)
+paperb-compute: 1 windows (created Sat Nov 28 23:11:04 2026)
+paperb-local: 1 windows (created Fri Nov 27 02:24:57 2026)
+paperb-writer: 1 windows (created Fri Nov 27 02:24:58 2026)
+## coordinator_holder
+holder: Claude Code session ca57c183-9968-4874-9890-384ae125185a (Claude Opus 5.5), tmux session paperb-coordinator on the author's Mac
+since: 2026-11-26T21:12Z
+previous: claude.ai chat session session_01GRrwsCm2qxekvutQfX6Dr9 (interim, 2026-11-26T13:48Z to 20:30Z; handover in HANDOVER.md at a6b544e8)
+takeover: the session taking over replaces this file in one commit on coord/coordinator and names itself
+## newest_state_labels
+**08:30:** Writer revised the test-release draft (291247f7; sha 43a13fdb…): coordinator check — both row lines byte-identical to the reviewed b98aca9a rows; F1–F5 and D1–D4 text present (one push; gate once after both tiers; A4 descriptive under PRE-SECONDARY A; lock-lift statement; run order sweep1→sweep2 (T0)→g5 (T1)). Ready to present right after the supersession is signed and pushed. Local: D.3c smoke driver a0d646ec pushed without report yet.
+**11:00:** D.3c S2 smoke driver: 5 worker rechecks all CHANGES REQUIRED with new items each time (not converging; step-5 593 CNY today). Coordinator stopped the loop: one final Local fix round for R1–R3 (or residual rationale), then ONE combined coordinator tier-E review decides.
+**11:30:** Local still inside the same long round (step ~490; round started before the stop card) — now on a 7th driver candidate (35d5951a). Not restarting mid-round (rule: restart only at idle); the stop card applies from its next queue read. step-5 620 CNY today.
+**12:45:** AUTHOR signed the G.5 code-pin supersession → ONE push to main 671934ca: merge 7afb2cfc + review-only binding bd7c6a32 + filled draft + signed copy C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md (sha 74a001f2; header/signed_by/frozen_utc only) + PLAN 12 Dec (b) row from supersession_row_text. Pre-push (simulated published) and live-main checks: check_supersession, release_pin_allowed, prereg_frozen PASS; no test rows. Then merged test-release draft (43a13fdb) + review to main; local-only simulation of both rows on live main: release_row/check_prerequisites/sealed proof PASS T0+T1 (sim branch deleted). AUTHOR: test-release signature item added. FROM NOW: edits to the 11 pinned files stop partition access.
+**13:10:** AUTHOR signed the first test release → PLAN §10 12 Dec (c) R1-S2-LABELS-TEST-RELEASE + R1-T1-LABELS-TEST-RELEASE (cells verbatim from draft 43a13fdb with signed supersession sha 74a001f2) in ONE push → main 70ba7fce. Pre-push simulated + live checks: supersession/pin/prereg PASS; release_row(writing), check_prerequisites, sealed proof PASS for T0 and T1 (proof with execution head). Raw-label locks for T0/T1 now lifted (policy limits apply). Compute P0 card 20261212-01: release runs sweep1→sweep2→g5, STOP on refusal, no analysis. Next: gate-read + C1 + A4 secondary cards after both receipts.
+## compute_cards_20261212
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+tasks/compute/20261212-01-test-release-runs.md
+## authorization_search
+87:### Gemma context pilot after the attempt-2 STOP (8 Dec; low priority, not on the D.3b path)
+88:Attempt 2 stopped at `corrected/33210104` after 6/16 cells (3/8 pairs), no paired result. Cause: the coordinator-dispatched D.3b rehearsal
+89:started llama-server without GPU pinning and touched the Gemma worker card. The PROTOCOL's single infrastructure retry is used.
+143:scope, 13 arms, tolerance 0.0001, threshold 12, stop/retry rules unchanged. Published note on signature:
+227:3. Fallback limit / retry: STOP if fallbacks (parse failure, truncation, reasoning content) > 1 % of model calls; attempt 2 only after an
+263:## 10 Dec — HPO-REF attempt-2 STOP remedy (Level 2, author) — CLOSED: remedy B → R1-HPO-REF-STAGE-REMEDY-B
+268:216 audits kept and hash-verified; probe cause preserved; probe-only bounded retry), ≈1.5 CPU-h; audits are deterministic per campaign and
+285:## 10 Dec — HPO-REF completion attempt 2 (Level 2, author) — CLOSED: allowed → R1-HPO-REF-STAGE-COMPLETION-RETRY
+288:only two STOP receipts were added. The signed completion note says no retry without a new author row.
+289:Recommended: allow one completion attempt 2 after a reviewed fix — the read-only pre-check exercises the full pre-audit path (incl. the sigma

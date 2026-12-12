@@ -1,0 +1,104 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T17:08:24Z
+## host
+deepthought
+dwong
+## head
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+## origin_main
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+## status
+## chain
+3c5d359779cd903bf1a280ca828fec8743137e49
+## hashes
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3  r1/c3/c1_rates.py
+## roots_top
+/work/dwong/s2_release_20261122
+/work/dwong/s2_release_20261122
+/work/dwong/s2_release_20261123
+/work/dwong/s2_release_20261123
+/work/dwong/test_release_20261212
+## root_sweep1
+total 2
+drwxr-xr-x 3 dwong cms 3 Nov 23 10:23 .
+drwxr-xr-x 3 dwong cms 3 Nov 23 10:23 ..
+drwxr-xr-x 3 dwong cms 3 Nov 23 10:23 sweep1
+## root_sweep2a
+ls: cannot access '/work/dwong/s2_release_20261123/release_sweep2_traindev': No such file or directory
+## root_sweep2b
+total 15
+drwxr-xr-x 3 dwong cms 3 Nov 22 21:15 .
+drwxr-xr-x 6 dwong cms 6 Nov 22 21:15 ..
+drwxr-xr-x 3 dwong cms 3 Nov 22 21:15 sweep2
+## test_dirs
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json
+/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json
+## attempt
+total 160
+drwxr-xr-x   4 dwong cms   11 Dec 12 13:33 .
+drwxr-x--- 121 dwong cms  154 Dec 12 12:45 ..
+drwxr-xr-x   2 dwong cms    6 Dec 12 13:36 diag-20261212a
+-rw-r--r--   1 dwong cms  663 Dec 12 12:52 diag_sweep1_newroot.py
+-rw-r--r--   1 dwong cms 1072 Dec 12 12:51 diag_sweep1.out
+-rw-r--r--   1 dwong cms  783 Dec 12 12:50 diag_sweep1.py
+-rw-------   1 dwong cms 2199 Dec 12 12:50 driver.log
+drwxr-xr-x  15 dwong cms   23 Dec 12 12:46 paper
+-rw-------   1 dwong cms 3299 Dec 12 12:49 preflight.json
+-rwx------   1 dwong cms 2725 Dec 12 12:49 run_t0.sh
+-rw-------   1 dwong cms   14 Dec 12 12:50 status.txt
+## status_txt
+DRIVER_EXIT=1
+## driver_tail
+START 2026-12-12T11:49:33Z
+HEAD=70ba7fcee49eb864c6e2a22463c60bade2f50821
+MAIN=70ba7fcee49eb864c6e2a22463c60bade2f50821
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+=== preflight: T0 test-release prerequisites ===
+{"builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e", "g5_code_pin_supersession": {"path": "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md", "sha256": "74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655", "status": "bound"}, "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23", "test_row_commit": "70ba7fcee49eb864c6e2a22463c60bade2f50821", "tier": "T0"}
+a4 {"path": "docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md", "preselect": {"path": "docs/r1/arms_frozen/A4_PRESELECT_20261212.json", "sha256": "15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2"}, "publication": {"host_check_path": "docs/r1/reports/a4_record_20261212/HOST_CHECK.json", "implementation_commit": "265d16162c1e1738d5677dcf0b1894fb7d18cb64", "review_path": "docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md", "status": "confirmed"}, "sha256": "2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63", "status": "supplementary"}
+unit5 committed campaigns 576
+=== sweep1 test release ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1165, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1158, in main
+    receipt = release(a.stage, source=a.source, table_dir=a.table, audit_dir=a.audit, out_root=a.out,
+                      integrity_args=extra)
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 926, in release
+    raise ReleaseStop(f"STOP: integrity check failed for {source} ({failure})")
+ReleaseStop: STOP: integrity check failed for sweep1 (ValueError)
+## tmux
+no server running on /tmp/tmux-12100/default
+## procs
+    PID     ELAPSED %CPU %MEM COMMAND
+1100480 46-04:54:20  0.0  0.1 codex -c features.code_mode_host=true app-server --listen unix://
+3559800  3-00:19:50  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node --dns-result-order=ipv4first /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=false
+3559714  3-00:19:52  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/server-main.js --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-1ee3e230-b939-4cbd-9a10-5b0825dfd38a
+1977954    19:04:09  0.0  0.0 codex app-server proxy
+3559933  3-00:19:47  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node_modules/@microsoft/copilot-sdk-linux-x64/prebuilds/linux-x64/copilot-runtime --headless --no-auto-update --log-level info --stdio --no-auto-login
+3559801  3-00:19:50  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=agentHost --logsPath /home/dwong/.vscode-server/data/logs/20261209T174834 --user-data-dir /home/dwong/.vscode-server/data --telemetry-level all
+3568154  3-00:19:35  0.0  0.0 /home/dwong/.vscode-server/extensions/openai.chatgpt-26.1201.41126-linux-x64/bin/linux-x86_64/codex -c features.code_mode_host=true -c features.windows_sandbox_service=true app-server --analytics-default-enabled
+3559840  3-00:19:49  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=ptyHost --logsPath /home/dwong/.vscode-server/data/logs/20261209T174834
+3559768  3-00:19:51  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=fileWatcher
+3951598 19-16:11:09  0.0  0.0 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+1994171    18:47:02  0.0  0.0 /home/dwong/.vscode-server/code-c1c08d4bc39acf595a956a93846b9cd257d466af command-shell --cli-data-dir /home/dwong/.vscode-server/cli --parent-process-id 1994152 --on-host=127.0.0.1 --on-port
+## condor_q
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+## disks
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  676G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
