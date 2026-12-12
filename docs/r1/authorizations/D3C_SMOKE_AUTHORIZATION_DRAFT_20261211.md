@@ -1,8 +1,8 @@
 # D.3c code-diff engineering smoke authorization draft
 
 Task `writer/20261211-03` · Tier E · `ENGINEERING_ONLY`.
-Authority is published [PLAN §10](../PLAN.md#10-open-decisions), especially
-R1-D3C-SCOPE-Q1-Q8, R1-D3-ORDER and R1-STAGE-APPROVAL. Scope follows the
+Authority is published [PLAN §10][plan], especially R1-D3C-SCOPE-Q1-Q8,
+R1-D3C-POLICIES, R1-D3-ORDER and R1-STAGE-APPROVAL. Scope follows the
 [reviewed smoke specification](../proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md).
 Its SHA-256 is `7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9`.
 
@@ -17,8 +17,8 @@ harness_commit: <pin>
 launch_spec_sha256: <pin>
 independent_review_commit: <pin>
 launch_id_and_fresh_attempt_root: <pin>
-baseline_policy: <author decision>  # recommended counted_in_w
-verify_seed_policy: <author decision>  # recommended per_call
+baseline_policy: counted_in_w
+verify_seed_policy: per_call
 ```
 
 Can the four controllers run on the T1 code-diff interface under the same
@@ -38,17 +38,16 @@ sealed labels, test partitions and evaluation values sealed.
 | Proposer and memory | `gemma4_31b` thinking off, `manager_proposal/v2-diff`, `history`, as in the T1 design. Bind the GGUF, server, flags and schema to the reviewed launch manifest. |
 | Arm paths | A0 has no controller and executes applicable duplicates with the strict-improvement keep rule. A2 uses the diff rule layer and table prior. A3 and A5 use their frozen T1 forecasters with the A2 control logic. |
 | Charged caps | W = 20 worker runs and at most 80 charged LLM calls per campaign. Aggregate maxima are 160 worker runs and 640 charged calls across the smoke. A pre-execution skip charges its call and no worker run. A two-pair verification charges up to four worker runs, one candidate and one incumbent per pair. Report A5 inference separately. Record the end reason and preserve attempted-versus-charged accounting, including R1-NO-TIMEOUT treatment of infrastructure reissues. |
-| Baseline | `<author decision>` (recommended `counted_in_w`). Under this recommendation, each campaign charges its baseline inside W and binds the same start identity across the arms on its instance. The specification's alternative shared setup uses one separately receipted and metered start evaluation per seed, outside W. If chosen, bind the reviewed harness/C5 adaptation and reconcile aggregate setup charges separately. |
-| Verify selection | `<author decision>` (recommended `per_call`). With the recommendation, instance index `i = seed − 79001`, call index `j = 1…80`, and pair index `p = 0,1` select `79201 + 160i + 2(j−1) + p`. The two inclusive reservations are 79,201–79,360 and 79,361–79,520. A0 has no verify action. If the author chooses `fixed_pair`, bind the authorized call index and its pair for each instance and document the reuse. |
+| Baseline | `counted_in_w`. Each campaign charges its baseline inside W and binds the same start identity across the arms on its instance. |
+| Verify selection | `per_call`. Instance index `i = seed − 79001`, call index `j = 1…80`, and pair index `p = 0,1` select `79201 + 160i + 2(j−1) + p`. The two inclusive reservations are 79,201–79,360 and 79,361–79,520. A0 has no verify action. |
 | Audit readiness | Exercise start/final snapshot reconstruction, paired-seed mapping, hardware pairing, cache identity, and smoke-seed refusal by the evidence path on fixed fixtures. The live smoke uses validation runner status and accounting. No terminal Y audit or Y(w) collection is in scope. |
 
 Re-run the seed-namespace checker on the published launch tree. The accepted
 candidate receipt covers the two smoke instances and 320 verify reservations.
-The current C5 and harness integration support `counted_in_w` and `fixed_pair`
-and explicitly refuse `per_call`. If the recommendation is approved, bind the
-reviewed per-step harness and C5 wiring and show that two calls use their two
-distinct pairs before live launch. Keep the two author slots open until the
-choices appear in the signed record.
+The [independent engineering review][per-call-review] accepted the per-call
+harness and C5 wiring. Publication and the final pre-declaration bindings are
+pending. Before live launch, bind those published trees and use the fixed
+fixture to show that two funded verify calls use two distinct pairs.
 
 ## 2. Launch bindings
 
@@ -69,7 +68,7 @@ Their corresponding launch pins remain open until publication and verification.
 | C9 seed namespaces | `<pin>` | `7cfb99b4c87f3ccf76748a16a3595e7870e7c883` · review `e0d52f10865fa57c177522dd4d3ba79dd3b30a9b` · candidate PASS receipt SHA-256 `ca8bdb13b8d7d3efb4099bbdf7bfd8a206911f5574e760bebc30291c10e0c4c0` |
 | C7 accounting and analysis | `<pin>` | `21405d93905037a0f9c739d1327efb56b0d3b44d` · review `2caad0326f4e0fdb122932e68fc4368993feb83c` |
 | C5 runner, C6 audit adapter, C8 placement | `<pin>` | `717f54500c4a30dc8d184e4d3de195fef35406fa` · review `a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc`, ACCEPTED WITH MINORS overall |
-| Policy adapters, if required by the signed choices | `<pin>` | Exact code, independent review and fixture receipt `<pin>` |
+| Per-call verify seeds | `<pin>` | Harness candidate `100dd560a3819853aebe2d366eca581e0bd3014a` and research candidate `53f38821fbb979b679e72de750d8e7b655ad605b` · [independent review][per-call-review] `377c27b11b2d41d0ccef4b37d49a06100da79b96`, ACCEPTED · final fixture receipt `<pin>` |
 
 Before launch, bind the following inputs as well.
 
@@ -107,12 +106,13 @@ Before launch, bind the following inputs as well.
 - **Preflight tests.** Verify the noise-floor import closure and T0 loop
   identity on the final harness. Record fixture, focused and matched full
   `r1/tests` comparisons with zero new failures against the base, and use a
-  clean detached checkout of the exact reviewed launch commits. Compute 227
-  reports 51 focused passes and two broader-suite failures reproduced on its
-  base, but has no full-suite comparison for C5/C6/C8. The two fixture/accounting
-  failures share a baseline-tree identity error. Demonstrate a PASS for the
-  required fixture and identity checks on the final launch environment before
-  admission and record the disposition of both failure IDs.
+  clean detached checkout of the exact reviewed launch commits. The
+  [B1/B2 review][b1-b2-report] records that both earlier fixture and accounting
+  failure IDs cleared and that the matched suite had zero new failure or error
+  IDs. The [per-call review][per-call-review] records zero new failure or error
+  IDs in the matched harness and research suites, and a passing C5-to-C7 test
+  against the candidate harness. Verify the fixture and identity checks again
+  on the final launch environment before admission.
 
 ## 3. Placement and resource accounting
 
@@ -132,10 +132,10 @@ The proposed smoke planning bound is **6.2 held GPU-h** for the two-card,
 co-resident path with `counted_in_w`. The scoping memo's Fashion-MNIST timing
 basis gives `2 × 8 × (80 × 10.87 + 20 × 13.03 × 1.25) / 3600 = 5.31 GPU-h`
 for the campaigns. One staging session at the memo's 1,500 s per card adds
-0.83 GPU-h. Record actual staging and failed attempts separately. If the
-signed baseline or placement changes, include the shared setup or distinct
-sidecar card in the projection before signature. GPU-hours are a reporting
-line under R1-NO-TIMEOUT. Count held time once per physical card and record
+0.83 GPU-h. Record actual staging and failed attempts separately. If placement
+moves A5 to a distinct card, include that card in the projection before
+signature. GPU-hours are a reporting line under R1-NO-TIMEOUT. Count held
+time once per physical card and record
 active sidecar time and peak memory separately. Report charged work, tokens,
 proposal overhead, worker seconds, sidecar inference and idle overlap, actual
 lease duration, and call/run ratios by arm. Use the observations and bound
@@ -192,3 +192,7 @@ retry the same authorized affected unit in a fresh attempt directory on the
 same hardware class. An infrastructure loss supplies no outcome. Keep each
 attempt's recorded ID and verify earlier IDs before retry. Wall time decides
 no acceptance or outcome.
+
+[plan]: https://github.com/dowlingwong/Agent_paper_B/blob/c0dc5297b07d5ab4546f1496d677de0a17fd1356/docs/r1/PLAN.md#11-december-2026-d--a4-predict-only-run-authorization-and-d3c-policies-author
+[per-call-review]: https://github.com/dowlingwong/Agent_paper_B/blob/377c27b11b2d41d0ccef4b37d49a06100da79b96/docs/r1/reviews/D3C_PER_CALL_VERIFY_SEED_INDEPENDENT_REVIEW_20261212.md
+[b1-b2-report]: https://github.com/dowlingwong/Agent_paper_B/blob/ed39b49290861d9a04e29e6f17ec989e0b663f8d/reports/20261212-d3c-b1-b2.md
