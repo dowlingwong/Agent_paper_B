@@ -3,16 +3,20 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from r1.c3 import d3c_namespaces as N
 from r1.c3 import d3c_outcome as O
+from r1.c3 import d3c_placement as P
 from r1.c3 import d3c_runner as R
 from r1.c3 import d3c_smoke as S
 from r1.c3 import d3c_tree as T
+from r1.c3.prior_model import Forecast
 
 import test_d3c_runner as C
 
@@ -21,30 +25,33 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _note(*, approved="true", paper_commit, harness_commit, placeholders=True):
+def _note(*, approved="true", paper_commit, harness_commit, launch_spec_sha256,
+          independent_review_commit, launch_id_and_fresh_attempt_root):
     fields = {
         "approved": approved, "stage": "d3c_smoke", "classification": "ENGINEERING_ONLY",
         "signed_by": "synthetic author", "signed_utc": "2026-12-12T00:00:00Z",
         "paper_commit": paper_commit, "harness_commit": harness_commit,
-        "launch_spec_sha256": "<pin>" if placeholders else "a" * 64,
-        "independent_review_commit": "<pin>" if placeholders else "c" * 40,
-        "launch_id_and_fresh_attempt_root": "<pin>" if placeholders else "d3c-smoke-test-a01",
+        "launch_spec_sha256": launch_spec_sha256,
+        "independent_review_commit": independent_review_commit,
+        "launch_id_and_fresh_attempt_root": launch_id_and_fresh_attempt_root,
         "baseline_policy": "counted_in_w", "verify_seed_policy": "per_call",
     }
     return "# Synthetic signed smoke note\n\n```text\n" + \
         "".join(f"{key}: {value}\n" for key, value in fields.items()) + "```\n"
 
 
-def _world(tmp_path: Path):
+def _world(tmp_path: Path, out_root: Path | None = None):
+    out_root = out_root or (tmp_path / "attempt")
     node = C._tree(tmp_path / "node")
     paper = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     harness = subprocess.check_output(["git", "-C", str(Path(__file__).parents[2] / ".scratch" / "harness-100dd560"),
                                        "rev-parse", "HEAD"], text=True).strip() if \
         (Path(__file__).parents[2] / ".scratch" / "harness-100dd560").exists() else "b" * 40
+    attempt_declaration = f"d3c-test-a01:{out_root.resolve()}"
     payload = C._launch_payload(stage=R.SMOKE_STAGE, policy="per_call",
                                 paper_commit=paper, harness_commit=harness)
     payload["notes"] = {"independent_review_commit": "c" * 40,
-                        "launch_id_and_fresh_attempt_root": "d3c-smoke-test-a01"}
+                        "launch_id_and_fresh_attempt_root": attempt_declaration}
     files = {
         "arms_record_path": tmp_path / "arms.md",
         "constants_path": tmp_path / "constants.json",
@@ -57,6 +64,12 @@ def _world(tmp_path: Path):
     }
     for path in files.values():
         path.write_text("{}\n")
+    files["proposer_identity_path"].write_text(json.dumps({
+        "model": "gemma4_31b", "base_url": "http://127.0.0.1:18080/v1",
+        "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
+        "context_tokens": 32768, "thinking": False, "schema": "manager_proposal/v2-diff",
+        "cache_prompt": False,
+    }) + "\n")
     harness_root = tmp_path / "harness"
     harness_pin = harness_root / "src/autoresearch/trackg/campaign_v2_diff.py"
     harness_pin.parent.mkdir(parents=True)
@@ -65,9 +78,14 @@ def _world(tmp_path: Path):
     snapshot_policy.write_text(json.dumps({"schema": "d3c_snapshot_policy/v1", "materialized": True,
                                            "external_symlinks": False,
                                            "dataset_manifest_sha256": _sha(files["dataset_manifest_path"]),
-                                           "approved_review_commit": "c" * 40}) + "\n")
+                                           "approved_review_commit": paper}) + "\n")
     final_fixture = tmp_path / "final-fixture.json"
-    final_fixture.write_text(json.dumps({"schema": "d3c_final_fixture_receipt/v1", "pass": True}) + "\n")
+    final_fixture.write_text(json.dumps({
+        "schema": S.FINAL_FIXTURE_SCHEMA, "pass": True, "harness_commit": harness,
+        "candidate_commit": paper, "candidate_tree": hashlib.sha256(b"candidate-tree").hexdigest(),
+        "protected_partition_reads": 0, "pytest_passed": 2, "pytest_skipped": 0,
+        "distinct_verify_pairs": True,
+    }) + "\n")
     runtime = {
         "schema": S.RUNTIME_SCHEMA, "harness_root": str(harness_root),
         "node_spec_path": str(tmp_path / "node-spec.json"), "node_dir": str(node),
@@ -84,9 +102,12 @@ def _world(tmp_path: Path):
         "timeout_basis_sha256": _sha(files["timeout_basis_path"]),
         "placement": {}, "worker_runtime_path": str(files["worker_runtime_path"]),
         "dataset_manifest_path": str(files["dataset_manifest_path"]),
-        "lease_paths": [str(tmp_path / "gpu0.lock"), str(tmp_path / "cpus-12-15.lock")],
+        "lease_paths": [str(tmp_path / "gpu0.lock"), str(tmp_path / "cpus-0-3.lock")],
         "own_pids": [1234], "worker_pids": [], "unisolated_reason": "synthetic smoke test",
-        "paper_file_pins": {"r1/c3/d3c_smoke.py": _sha(Path(S.__file__))},
+        "worker_cpu_list": [0, 1, 2, 3], "worker_memory_limit": "8G",
+        "worker_cgroup_parent": "/sys/fs/cgroup/synthetic",
+        "paper_file_pins": {relative: _sha(Path(__file__).parents[2] / relative) for relative in (
+            "r1/c3/d3c_smoke.py", "r1/c3/d3c_control.py", "r1/c3/d3c_runner.py")},
         "harness_file_pins": {"src/autoresearch/trackg/campaign_v2_diff.py": _sha(harness_pin)},
         "fixture_e1_record_path": str(files["fixture_e1_record_path"]),
         "fixture_e1_record_sha256": _sha(files["fixture_e1_record_path"]),
@@ -100,22 +121,45 @@ def _world(tmp_path: Path):
         "worker_runtime": _sha(files["worker_runtime_path"]),
         "dataset": _sha(files["dataset_manifest_path"]),
         "analysis": _sha(Path(O.__file__)),
-        "start_code": T.digest(node)[0],
+        "start_code": hashlib.sha256(b"start-code").hexdigest(),
     })
+    worker = payload["worker"]
+    runtime["placement"] = {
+        "schema": P.REQUEST_SCHEMA, "host": worker["host"], "mode": "beside_worker",
+        "worker_gpu_uuid": worker["gpu_uuid"], "sidecar_gpu_uuid": worker["gpu_uuid"],
+        "endpoint_gpu_uuid": worker["gpu_uuid"], "required_worker_mib": worker["required_mib"],
+        "required_sidecar_mib": 4096, "headroom_mib": 2048, "max_foreign_processes": 0,
+        "deployment_digest": payload["pins"]["a5_model"], "lease_path": runtime["lease_paths"][0],
+    }
     runtime_path = tmp_path / "runtime.json"
     runtime_path.write_text(json.dumps(runtime, indent=1, sort_keys=True) + "\n")
     payload["notes"]["smoke_runtime_sha256"] = _sha(runtime_path)
     launch_path = tmp_path / "launch.json"
     launch_path.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")
+    matched_suite = tmp_path / "matched-suite.json"
+    matched_suite.write_text(json.dumps({
+        "schema": S.MATCHED_SUITE_SCHEMA, "base_commit": paper, "tip_commit": paper,
+        "command": "python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/tests",
+        "environment": {"python": "3.11.5", "pytest": "7.4.0", "lightgbm": "absent"},
+        "base": {"failed": 105, "passed": 5558, "skipped": 187, "warnings": 2, "errors": 27},
+        "tip": {"failed": 105, "passed": 5558, "skipped": 187, "warnings": 2, "errors": 27},
+        "base_failure_error_ids": [], "tip_failure_error_ids": [],
+        "new_failure_error_ids": [], "missing_failure_error_ids": [], "zero_new_failures": True,
+    }) + "\n")
     note_path = tmp_path / "note.md"
-    note_path.write_text(_note(paper_commit=paper, harness_commit=harness))
+    note_path.write_text(_note(paper_commit=paper, harness_commit=harness,
+                               launch_spec_sha256=_sha(launch_path),
+                               independent_review_commit="c" * 40,
+                               launch_id_and_fresh_attempt_root=attempt_declaration))
     binding = {
         "schema": S.ADDENDUM_SCHEMA, "note_sha256": _sha(note_path),
         "launch_spec_sha256": _sha(launch_path), "independent_review_commit": "c" * 40,
-        "launch_id_and_fresh_attempt_root": "d3c-smoke-test-a01",
+        "launch_id_and_fresh_attempt_root": attempt_declaration,
         "driver_sha256": _sha(Path(S.__file__)),
         "final_fixture_receipt_path": str(final_fixture),
         "final_fixture_receipt_sha256": _sha(final_fixture),
+        "matched_suite_receipt_path": str(matched_suite),
+        "matched_suite_receipt_sha256": _sha(matched_suite),
         "paper_file_pins_sha256": S._mapping_sha(runtime["paper_file_pins"]),
         "harness_file_pins_sha256": S._mapping_sha(runtime["harness_file_pins"]),
         "snapshot_policy_path": str(snapshot_policy), "snapshot_policy_sha256": _sha(snapshot_policy),
@@ -124,7 +168,8 @@ def _world(tmp_path: Path):
     binding_path.write_text("# Synthetic launch binding\n\n```json\n" + json.dumps(binding, indent=1, sort_keys=True) +
                             "\n```\n")
     return {"node": node, "runtime": runtime, "note": note_path, "launch": launch_path,
-            "runtime_path": runtime_path, "binding": binding_path}
+            "runtime_path": runtime_path, "binding": binding_path, "out": out_root,
+            "matched_suite": matched_suite, "final_fixture": final_fixture}
 
 
 class _Lease:
@@ -155,21 +200,29 @@ class _Sidecar:
 
 def _injected(world, *, fallbacks=0):
     lease, sidecar = _Lease(world["runtime"]["lease_paths"]), _Sidecar()
+    spec = R.load_launch(world["launch"])
+    fallback_marked = False
     def factory(arm, _node, _seed):
         base = C._fake_campaign(world["node"])
         def run(*, runs_root, record_gate):
+            nonlocal fallback_marked
             entries = base(runs_root=runs_root, record_gate=record_gate)
             if arm != "A0":
                 for entry in entries:
                     if entry.get("decision") not in {"baseline", "campaign_summary"}:
+                        fallback = None
+                        if arm == "A5" and fallbacks and not fallback_marked:
+                            fallback = "prior_unavailable: synthetic"
+                            fallback_marked = True
                         entry["control"] = {"e1": {"action": "execute",
-                                                   "forecast": {"fallback": None}},
+                                                   "forecast": {"fallback": fallback,
+                                                                "digest": spec.pins["a5_model"]}},
                                             "keep": {"action": "keep"}}
                 (runs_root / "campaign_ledger.jsonl").write_text(
                     "".join(json.dumps(entry, sort_keys=True) + "\n" for entry in entries))
             return entries
         return run
-    factory.a5_prior = SimpleNamespace(forecasts=10, fallbacks=fallbacks)
+    factory.a5_prior = SimpleNamespace(forecasts=38, fallbacks=fallbacks)
     def admissions(_spec, _runtime, _deployment, _sidecar, _probe, _lease):
         return C._admission(), {"verdict": "PASS"}
     return lease, sidecar, factory, admissions
@@ -183,10 +236,14 @@ def _run(world, out, **kwargs):
 def test_unsigned_or_wrong_hash_note_refuses_before_attempt_root(tmp_path):
     world = _world(tmp_path)
     out = tmp_path / "attempt"
-    world["note"].write_text(_note(approved="false", paper_commit="a" * 40, harness_commit="b" * 40))
+    world["note"].write_text(_note(approved="false", paper_commit="a" * 40, harness_commit="b" * 40,
+                                   launch_spec_sha256="a" * 64, independent_review_commit="c" * 40,
+                                   launch_id_and_fresh_attempt_root="unused"))
     with pytest.raises(S.SmokeStop, match="approved: false"):
         _run(world, out)
-    world["note"].write_text(_note(paper_commit="a" * 40, harness_commit="b" * 40))
+    world["note"].write_text(_note(paper_commit="a" * 40, harness_commit="b" * 40,
+                                   launch_spec_sha256="a" * 64, independent_review_commit="c" * 40,
+                                   launch_id_and_fresh_attempt_root="unused"))
     with pytest.raises(S.SmokeStop, match="SHA-256"):
         S.run_smoke(world["note"], "0" * 64, world["launch"], world["runtime_path"], out,
                     binding_path=world["binding"], binding_sha256=_sha(world["binding"]))
@@ -223,7 +280,7 @@ def test_fallback_above_one_percent_is_a_sealed_stop(tmp_path):
     world = _world(tmp_path)
     lease, sidecar, factory, admissions = _injected(world, fallbacks=1)
     out = tmp_path / "attempt"
-    with pytest.raises(S.SmokeStop, match="fallbacks exceeded"):
+    with pytest.raises(S.SmokeStop, match="smoke acceptance STOP"):
         _run(world, out, campaign_factory=factory, admission_factory=admissions,
              lease_factory=lambda _paths: lease, sidecar_factory=lambda *_args: sidecar,
              fault_exerciser=lambda _deployment: {})
@@ -234,9 +291,15 @@ def test_fallback_above_one_percent_is_a_sealed_stop(tmp_path):
 def test_live_driver_refuses_macos_before_model_or_lease(tmp_path, monkeypatch):
     world = _world(tmp_path)
     monkeypatch.setattr(S.sys, "platform", "darwin")
+    monkeypatch.setattr(S, "_validate_live_checkout", lambda *_args: None)
+    monkeypatch.setattr(S, "_validate_harness_checkout", lambda *_args: None)
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("model deployment must not load on macOS")
+    monkeypatch.setattr(S, "load_deployment", forbidden)
     with pytest.raises(S.SmokeStop, match="refuses macOS"):
         _run(world, tmp_path / "attempt")
-    assert not (tmp_path / "attempt").exists()
+    assert (tmp_path / "attempt" / "STOP.json").is_file()
+    assert (tmp_path / "attempt" / "SHA256SUMS").is_file()
 
 
 def test_sidecar_fault_stub_classifies_all_four_replies():
@@ -245,3 +308,235 @@ def test_sidecar_fault_stub_classifies_all_four_replies():
     assert set(record) == {"normal", "malformed", "digest_mismatch", "disconnect"}
     assert record["digest_mismatch"]["classification"] == "protocol_stop"
     assert record["disconnect"]["classification"] == "infrastructure_loss"
+
+
+def test_signed_note_rejects_unresolved_pin_before_attempt(tmp_path):
+    world = _world(tmp_path)
+    text = world["note"].read_text()
+    text = text.replace(_sha(world["launch"]), "<pin>")
+    world["note"].write_text(text)
+    with pytest.raises(S.SmokeStop, match="unresolved launch_spec_sha256"):
+        _run(world, tmp_path / "attempt")
+    assert not (tmp_path / "attempt").exists()
+
+
+def test_runtime_requires_worker_resources_and_safe_placement(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    runtime = dict(world["runtime"])
+    runtime["worker_cpu_list"] = [0, 1, 2, 3, 8]
+    with pytest.raises(S.SmokeStop, match="exclude 8-11"):
+        S.validate_runtime_files(spec, runtime)
+    runtime["worker_cpu_list"] = [0, 1, 2, 3]
+    runtime["placement"] = dict(runtime["placement"])
+    for key in ("worker_gpu_uuid", "sidecar_gpu_uuid", "endpoint_gpu_uuid"):
+        runtime["placement"][key] = "GPU-22222222-2222-2222-2222-222222222222"
+    with pytest.raises(S.SmokeStop, match="placement request differs"):
+        S.validate_runtime_files(spec, runtime)
+
+
+def test_resource_limits_bind_gpu_cpu_memory_and_cgroup(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    class Limits:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+    limits = S.build_resource_limits(spec, world["runtime"], SimpleNamespace(ResourceLimits=Limits))
+    assert limits.kwargs["gpu_uuids"] == (spec.worker["gpu_uuid"],)
+    assert limits.kwargs["cpu_list"] == (0, 1, 2, 3)
+    assert limits.kwargs["memory_method"] == "external"
+    assert limits.kwargs["external_limit"] == "8G"
+    assert limits.kwargs["cgroup_parent"] == "/sys/fs/cgroup/synthetic"
+
+
+def test_namespace_precondition_failure_refuses_before_attempt(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    def forbidden(_spec):
+        raise R.D3CRunnerError("synthetic namespace collision")
+    monkeypatch.setattr(S.R, "check_preconditions", forbidden)
+    with pytest.raises(R.D3CRunnerError, match="namespace collision"):
+        _run(world, tmp_path / "attempt")
+    assert not (tmp_path / "attempt").exists()
+
+
+def test_operational_failure_seals_stop(tmp_path):
+    world = _world(tmp_path)
+    lease, sidecar, factory, admissions = _injected(world)
+    def busy():
+        raise S.SmokeStop("synthetic busy lease")
+    lease.acquire = busy
+    with pytest.raises(S.SmokeStop, match="busy lease"):
+        _run(world, tmp_path / "attempt", campaign_factory=factory, admission_factory=admissions,
+             lease_factory=lambda _paths: lease, sidecar_factory=lambda *_args: sidecar,
+             fault_exerciser=lambda _deployment: {})
+    assert (tmp_path / "attempt" / "STOP.json").is_file()
+    assert (tmp_path / "attempt" / "SHA256SUMS").is_file()
+    assert not (tmp_path / "attempt" / "smoke-summary.json").exists()
+
+
+def test_cleanup_failure_never_leaves_sealed_pass(tmp_path):
+    world = _world(tmp_path)
+    lease, sidecar, factory, admissions = _injected(world)
+    def bad_stop():
+        raise S.SmokeStop("synthetic nonzero sidecar exit")
+    sidecar.stop = bad_stop
+    with pytest.raises(S.SmokeStop, match="cleanup failed"):
+        _run(world, tmp_path / "attempt", campaign_factory=factory, admission_factory=admissions,
+             lease_factory=lambda _paths: lease, sidecar_factory=lambda *_args: sidecar,
+             fault_exerciser=lambda _deployment: {})
+    assert (tmp_path / "attempt" / "STOP.json").is_file()
+    assert (tmp_path / "attempt" / "SHA256SUMS").is_file()
+    assert not (tmp_path / "attempt" / "smoke-summary.json").exists()
+    assert lease.released
+
+
+def test_zero_a5_forecasts_is_a_sealed_stop(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    lease, sidecar, factory, admissions = _injected(world)
+    factory.a5_prior.forecasts = 0
+    factory.a5_prior.fallbacks = 0
+    monkeypatch.setattr(S, "_ledger_a5_counts", lambda _records: (0, 0))
+    with pytest.raises(S.SmokeStop, match="no_fresh_a5_forecasts"):
+        _run(world, tmp_path / "attempt", campaign_factory=factory, admission_factory=admissions,
+             lease_factory=lambda _paths: lease, sidecar_factory=lambda *_args: sidecar,
+             fault_exerciser=lambda _deployment: {})
+    assert json.loads((tmp_path / "attempt" / "smoke-summary.json").read_text())["verdict"] == "STOP"
+
+
+def test_protected_runtime_path_is_refused_before_read(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    runtime = dict(world["runtime"])
+    runtime["dataset_manifest_path"] = str(tmp_path / "labels" / "dataset.json")
+    with pytest.raises(S.SmokeStop, match="protected test/evaluation/label path"):
+        S.validate_runtime_files(spec, runtime)
+
+
+def test_live_checkout_requires_exact_head_and_detached(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    def wrong_head(cmd, **_kwargs):
+        return "0" * 40 if "rev-parse" in cmd else ""
+    monkeypatch.setattr(S.subprocess, "check_output", wrong_head)
+    monkeypatch.setattr(S.subprocess, "call", lambda *_args, **_kwargs: 1)
+    with pytest.raises(S.SmokeStop, match="HEAD differs"):
+        S._validate_live_checkout(tmp_path, spec)
+    def right_head(cmd, **_kwargs):
+        return spec.paper_commit if "rev-parse" in cmd else ""
+    monkeypatch.setattr(S.subprocess, "check_output", right_head)
+    monkeypatch.setattr(S.subprocess, "call", lambda *_args, **_kwargs: 0)
+    with pytest.raises(S.SmokeStop, match="detached"):
+        S._validate_live_checkout(tmp_path, spec)
+
+
+def test_matched_suite_receipt_must_be_zero_new_failures(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    note, _ = S.load_signed_note(world["note"], _sha(world["note"]))
+    payload = json.loads(world["matched_suite"].read_text())
+    payload["zero_new_failures"] = False
+    payload["new_failure_error_ids"] = ["synthetic/new-failure"]
+    world["matched_suite"].write_text(json.dumps(payload) + "\n")
+    binding = {"matched_suite_receipt_path": str(world["matched_suite"]),
+               "matched_suite_receipt_sha256": _sha(world["matched_suite"])}
+    with pytest.raises(S.SmokeStop, match="zero-new-failure"):
+        S._validate_matched_suite_receipt(binding, note, spec)
+
+
+def test_attempt_root_declaration_must_match_exact_path(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    binding = {"launch_id_and_fresh_attempt_root": "another-attempt"}
+    with pytest.raises(S.SmokeStop, match="exact output root"):
+        S._validate_attempt_root_binding(spec, binding, tmp_path / "different")
+
+
+def test_verify_block_requires_exact_per_call_smoke_pairs(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    seed = N.SMOKE_INSTANCE_SEEDS[0]
+    pair = spec.verify_seeds(seed, 2)
+    entry = {"step": 2, "verify": {
+        "r": 2, "complete": True, "charged_worker_runs": 4,
+        "pairs": [{"seed": pair[0]}, {"seed": pair[1]}],
+        "planned_runs": [
+            {"pair_index": 1, "role": "candidate", "seed": pair[0]},
+            {"pair_index": 1, "role": "incumbent", "seed": pair[0]},
+            {"pair_index": 2, "role": "candidate", "seed": pair[1]},
+            {"pair_index": 2, "role": "incumbent", "seed": pair[1]},
+        ],
+        "runs": [{"executed": True} for _ in range(4)],
+    }}
+    S._validate_verify_block(entry, spec, "A2", N.SMOKE_NODE, seed)
+    entry["verify"]["pairs"][1]["seed"] = pair[1] + 1
+    with pytest.raises(S.SmokeStop, match="per-call smoke seed law"):
+        S._validate_verify_block(entry, spec, "A2", N.SMOKE_NODE, seed)
+
+
+def test_shared_card_timeout_is_reclassified_as_infrastructure(tmp_path):
+    class FakeOutcome:
+        def __init__(self, kind, reason="", **detail):
+            self.kind, self.reason, self.detail = kind, reason, detail
+        def to_dict(self):
+            return {"kind": self.kind, "reason": self.reason, "detail": self.detail}
+        @classmethod
+        def infrastructure_failure(cls, reason, **detail):
+            return cls("infrastructure_failure", reason, **detail)
+    class OutcomeMod:
+        RunOutcome = FakeOutcome
+        INFRASTRUCTURE_FAILURE = "infrastructure_failure"
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    (run_dir / "run.log").write_text("synthetic worker log\n")
+    result = SimpleNamespace(run_dir=run_dir, outcome=FakeOutcome("divergent", "timeout"),
+                             record={"process": {"timed_out": True}, "outcome": {"kind": "divergent"}})
+    replacement = S._apply_shared_resource_reclassification(
+        result, SimpleNamespace(foreign_seen=True), OutcomeMod)
+    assert replacement.kind == OutcomeMod.INFRASTRUCTURE_FAILURE
+    assert replacement.reason == "shared_card_resource_loss"
+    assert result.record["outcome"]["kind"] == OutcomeMod.INFRASTRUCTURE_FAILURE
+
+
+def test_real_sidecar_fixture_contract_and_counter_reset(monkeypatch):
+    deployment = SimpleNamespace(digest="a" * 64, version="A5/synthetic")
+    online = SimpleNamespace(cache_key="b" * 64)
+    monkeypatch.setattr(S, "_fixed_online_fixture", lambda *_args: online)
+    prior = SimpleNamespace(forecasts=9, fallbacks=2)
+    factory = SimpleNamespace(
+        timed_a5_forecast=lambda _online: Forecast(
+            probs=(1.0 / 12,) * 12, version=deployment.version, digest=deployment.digest, latency_s=0.1),
+        a5_prior=prior)
+    record = S._exercise_real_sidecar_fixture(None, {}, deployment, factory)
+    assert record["pass"] is True and record["protected_partition_reads"] == 0
+    assert prior.forecasts == 0 and prior.fallbacks == 0
+
+
+def test_co_tenancy_record_contains_no_foreign_pids(tmp_path, monkeypatch):
+    cgroup = tmp_path / "cgroup"
+    child = cgroup / "ar_run"
+    child.mkdir(parents=True)
+    (child / "cgroup.procs").write_text(str(os.getpid()) + "\n")
+    runtime = {"worker_cgroup_parent": str(cgroup), "own_pids": [1234]}
+    rows = f"GPU-11111111-1111-1111-1111-111111111111,{os.getpid()},N/A\n" \
+           "GPU-11111111-1111-1111-1111-111111111111,1234,N/A\n" \
+           "GPU-11111111-1111-1111-1111-111111111111,999999,200\n"
+    monkeypatch.setattr(S.subprocess, "check_output", lambda *_args, **_kwargs: rows)
+    monitor = S._CoTenancyMonitor(runtime, "GPU-11111111-1111-1111-1111-111111111111",
+                                  sidecar_pid=1234, ignored_cgroups=set())
+    monitor.sample()
+    record = monitor.record("s001", 0.0, 1.0)
+    assert record["foreign_seen"] is True and record["peak_foreign_count"] == 1
+    assert record["peak_foreign_memory_mib"] == 200
+    assert "999999" not in json.dumps(record)
+
+
+def test_final_fixture_receipt_requires_no_skips_and_no_protected_reads(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    payload = json.loads(world["final_fixture"].read_text())
+    payload["pytest_skipped"] = 1
+    world["final_fixture"].write_text(json.dumps(payload) + "\n")
+    binding = {"final_fixture_receipt_path": str(world["final_fixture"]),
+               "final_fixture_receipt_sha256": _sha(world["final_fixture"])}
+    with pytest.raises(S.SmokeStop, match="no-skip, no-protected-read"):
+        S._validate_final_fixture_receipt(binding, spec)

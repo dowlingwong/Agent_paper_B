@@ -94,3 +94,44 @@ def test_fashion_mnist_constants_bind_the_reviewed_vectors():
     assert set(constants.vectors) == {"mlgym_fmnist"}
     assert len(constants.vectors["mlgym_fmnist"]["A2"]) == 12
     assert constants.noise["mlgym_fmnist"]["sigma_node"] == 0.004375999475774913
+
+
+def test_start_code_pin_ignores_materialized_data_bytes(tmp_path):
+    from autoresearch.trackg.diff_support import code_state_hashes
+    document = json.loads((FIXTURE / "node_spec.json").read_text())
+    spec = TrackGNodeSpec.from_mapping(document)
+    node = tmp_path / "node"
+    shutil.copytree(FIXTURE / "node", node)
+    before, _ = code_state_hashes(node, spec.to_base_node_spec())
+    (node / "data").mkdir(exist_ok=True)
+    (node / "data" / "test_y.npy").write_bytes(b"synthetic protected-name sentinel")
+    after, _ = code_state_hashes(node, spec.to_base_node_spec())
+    assert after == before
+
+
+def test_real_resource_limits_bind_the_signed_worker_envelope():
+    from types import SimpleNamespace
+    from r1.c3 import d3c_runner as R
+    payload = {
+        "schema": R.LAUNCH_SCHEMA, "stage": R.SMOKE_STAGE, "launch_id": "d3c-test-a01", "attempt": 1,
+        "paper_commit": "a" * 40, "harness_commit": LAUNCH_HARNESS,
+        "pins": {name: "0" * 64 for name in R.SMOKE_REQUIRED_PINS},
+        "node_spec_sha256": {"mlgym_fmnist": "0" * 64},
+        "gpu_models": {"mlgym_fmnist": "NVIDIA GeForce RTX 4090"},
+        "metric_directions": {"mlgym_fmnist": "maximize"}, "nodes": ["mlgym_fmnist"],
+        "instance_seeds": {"mlgym_fmnist": [79001, 79002]}, "arms": ["A0", "A2", "A3", "A5"],
+        "W": 20, "llm_call_cap": 80, "memory_mode": "history", "audit_k": 10,
+        "baseline_policy": "counted_in_w", "verify_seed_policy": "per_call",
+        "fixed_verify_call_index": None,
+        "worker": {"host": "TASL-2", "gpu_uuid": "GPU-11111111-1111-1111-1111-111111111111",
+                   "required_mib": 16000},
+    }
+    spec = R.LaunchSpec.from_launch(payload)
+    runtime = {"worker_cpu_list": [0, 1, 2, 3], "worker_memory_limit": "8G",
+               "worker_cgroup_parent": "/sys/fs/cgroup/synthetic", "measured_run_seconds": 40.795}
+    limits = S.build_resource_limits(spec, runtime, SimpleNamespace(ResourceLimits=ResourceLimits))
+    assert limits.gpu_uuids == (spec.worker["gpu_uuid"],)
+    assert limits.cpu_list == (0, 1, 2, 3)
+    assert limits.memory_method == "external" and limits.external_limit == "8G"
+    assert limits.cgroup_parent == "/sys/fs/cgroup/synthetic"
+    assert limits.timeout() == (122.385, "3 x measured 40.795 s")
