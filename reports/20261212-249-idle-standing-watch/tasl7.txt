@@ -1,0 +1,41 @@
+=== date/host ===
+2026-12-12T07:53:43Z
+TASL-7
+dowling
+=== uptime/load ===
+ 23:53:43 up 4 days, 23:09,  0 users,  load average: 3.55, 5.79, 8.47
+=== nproc ===
+24
+=== free ===
+               total        used        free      shared  buff/cache   available
+Mem:              62          10          19           1          33          49
+Swap:              1           0           1
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce RTX 4090, 580.196.07, 24564 MiB, 11749 MiB, 13 %
+=== nvidia-smi apps (pid,mem) with user ===
+2912801 jiachenl 5810 MiB
+2913195 jiachenl 5810 MiB
+=== df ===
+/dev/nvme0n1p2  1.9T  1.4T  407G  78% /
+df: /ceph: No such file or directory
+df: /data1: No such file or directory
+df: /work: No such file or directory
+=== tmux ===
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+=== own procs (dwong/dowling/zli538) ===
+2915220       00:01  6.0 10684 /lib/systemd/systemd --user
+2915221       00:01  0.0  7996 (sd-pam)
+2915228       00:01  0.0  6808 /usr/bin/pipewire
+2915229       00:01  0.0  7200 /usr/bin/pipewire-media-session
+2915230       00:01  0.0 15844 /usr/bin/pulseaudio --daemonize=no --log-target=journal
+2915231       00:01  7.0  6148 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+2915307       00:01  0.0  8228 sshd: dowling@notty
+2915308       00:01  0.0  4756 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+2915331       00:01  0.0  7672 /usr/libexec/xdg-document-portal
+2915334       00:01  0.0  6128 /usr/libexec/xdg-permission-store
+2915398       00:00  0.0  3644 bash -s
+2915437       00:00  0.0  3620 ps -u dowling -o pid,etime,pcpu,rss,args --no-headers
+2915438       00:00  0.0  2144 cut -c1-180
+2915439       00:00  0.0  2216 head -25
+=== any paperb-ish procs, truncated ===
+EXIT rc=0

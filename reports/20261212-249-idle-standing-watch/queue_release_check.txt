@@ -1,0 +1,20 @@
+=== D3C smoke authorization
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+=== D3C pre-declaration
+21:approved: false
+22:frozen: false
+51:signed_by: <pending: author>
+=== signed d3c smoke refs
+(none)
+=== release.py sha256 on main
+5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993  -
+=== supersession placeholders
+44:implementation_commit: <reviewed published implementation commit>
+45:code_review_commit: <independently accepted review commit>
+56:signed_by: <author signature>
+=== signed supersession refs
+(none)
+=== local S2 driver
+a0d646ecc7aa6adc5615c2a298c51420fddbf192	refs/heads/local-20261212-d3c-s2-smoke-driver

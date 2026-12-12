@@ -1,0 +1,16 @@
+round: 2132ac927cc24e5ab15730623142411c phase: work time: 2026-12-12T07:52:11+00:00
+records: 372
+status: {'submitted': 356, 'present': 10, 'absent': 6}
+pending intent: 0
+- a4-dryrun-20261211a | submitted | ada_server | 2026-12-11T20:53:02+00:00
+    tmux:a4-dryrun-20261211a pane_pid 391448; script /data1/zli538/run_a4_dryrun_20261211a.sh sha256 664b6b21e58cb4101c15d79ec67e1765c16f68eff302df58ba72e5b24bb5f11
+- a4-dryrun-20261211b | submitted | ada_server | 2026-12-11T20:57:46+00:00
+    tmux:a4-dryrun-20261211b pane_pid 434799; script /data1/zli538/run_a4_dryrun_20261211b.sh sha256 a67153a68c99872acd74f18a9b5a4392bc95903dbf9dc28ed61261e2fa63156
+- a4-dryrun-20261211c | submitted | ada_server | 2026-12-11T20:58:51+00:00
+    tmux:a4-dryrun-20261211c pane_pid 443182; script /data1/zli538/run_a4_dryrun_20261211c.sh sha256 77b03c2ee7864f6db8cb44a88582e1345c7a88c4c466b3400f3cdd3922524f2
+- a4-predict-20261211b | submitted | ada_server | 2026-12-11T21:01:28+00:00
+    tmux:a4-predict-20261211b pane_pid 467366; script /data1/zli538/run_a4_predict_20261211a.sh sha256 da663efbed39950f2b09d774ab1c7d940090c18ffedc743fd26cb4e2cceeb
+- a4-predict-20261211a | present | ada_server | 2026-12-11T21:11:39+00:00
+    tmux:a4-predict-20261211b pane %87 pid 467366; run_id a4-predict-20261211a; root /data1/zli538/a4-predict-20261211a; driver run_a4_predict_20261211a.sh sha256 d
+- a4-record-20261212a | submitted | ada_server | 2026-12-12T00:42:27+00:00
+    tmux:a4-record-20261212a pane_pid 2158327; log /data1/zli538/a4_record_20261212a/render.log; repo /data1/zli538/a4_record_20261212a/repo; root /data1/zli538/a4-
