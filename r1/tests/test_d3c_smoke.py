@@ -151,6 +151,13 @@ def _world(tmp_path: Path, out_root: Path | None = None):
     payload["notes"]["smoke_runtime_sha256"] = _sha(runtime_path)
     launch_path = tmp_path / "launch.json"
     launch_path.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")
+    focused_checks = {}
+    for key in S.FOCUSED_CHECK_KEYS:
+        evidence_path = tmp_path / f"focused-{key}.json"
+        evidence_path.write_text(json.dumps({"schema": S.FOCUSED_EVIDENCE_SCHEMA, "check": key,
+                                             "pass": True, "command": "synthetic focused command"}) + "\n")
+        focused_checks[key] = {"pass": True, "evidence_path": str(evidence_path),
+                               "evidence_sha256": _sha(evidence_path)}
     matched_suite = tmp_path / "matched-suite.json"
     matched_suite.write_text(json.dumps({
         "schema": S.MATCHED_SUITE_SCHEMA, "base_commit": paper, "tip_commit": paper,
@@ -161,8 +168,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "base_failure_error_ids": [f"synthetic/id-{i}" for i in range(132)],
         "tip_failure_error_ids": [f"synthetic/id-{i}" for i in range(132)],
         "new_failure_error_ids": [], "missing_failure_error_ids": [], "zero_new_failures": True,
-        "focused_checks": {key: {"pass": True, "evidence": "synthetic focused receipt"}
-                           for key in S.FOCUSED_CHECK_KEYS},
+        "focused_checks": focused_checks,
     }) + "\n")
     prior_attempts = tmp_path / "prior-attempts.json"
     prior_attempts.write_text(json.dumps({"schema": S.PRIOR_ATTEMPTS_SCHEMA,
@@ -617,8 +623,10 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
                             "root": str(tmp_path / "old"), "seal_sha256": "a" * 64}]
     old_root = tmp_path / "old"
     old_root.mkdir()
+    old_stop = old_root / "STOP.json"
+    old_stop.write_text("{}\n")
     old_seal = old_root / "SHA256SUMS"
-    old_seal.write_text("a" * 64 + "  STOP.json\n")
+    old_seal.write_text(_sha(old_stop) + "  STOP.json\n")
     receipt["attempts"][0]["seal_sha256"] = _sha(old_seal)
     path.write_text(json.dumps(receipt) + "\n")
     binding["prior_attempts_sha256"] = _sha(path)
