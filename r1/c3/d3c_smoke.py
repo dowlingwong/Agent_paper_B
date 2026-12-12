@@ -531,6 +531,8 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
             for lane in lanes:
                 harness_commit, tests, expected_passed = lane_contracts[lane["name"]]
                 expected_argv = ["-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", *tests]
+                if not isinstance(lane.get("command"), str):
+                    raise SmokeStop("a fixture lane command is malformed")
                 try:
                     argv = shlex.split(lane["command"])
                 except (KeyError, ValueError) as exc:
@@ -610,9 +612,12 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
             not isinstance(receipt.get("attempts"), list):
         raise SmokeStop("the prior-attempts receipt has the wrong schema or current attempt")
     attempts = receipt["attempts"]
-    if [row.get("attempt") for row in attempts if isinstance(row, dict)] != list(range(1, spec.attempt)):
+    if any(not isinstance(row, dict) for row in attempts) or \
+            [row.get("attempt") for row in attempts] != list(range(1, spec.attempt)):
         raise SmokeStop("the prior-attempts receipt does not cover every earlier attempt in order")
-    roots = [Path(row.get("root", "")).resolve() for row in attempts if isinstance(row, dict)]
+    if any(not isinstance(row.get("root"), str) or not row["root"] for row in attempts):
+        raise SmokeStop("a prior-attempts receipt row has a malformed root")
+    roots = [Path(row["root"]).resolve() for row in attempts]
     if len(set(roots)) != len(roots):
         raise SmokeStop("the prior-attempts receipt repeats a root")
     expected_units = [(arm, node, seed) for arm in spec.arms for node in spec.nodes

@@ -773,6 +773,11 @@ def test_fixture_evidence_requires_two_verified_harness_lanes(tmp_path):
     binding = _refresh_focused_evidence(world, "fixture", evidence)
     with pytest.raises(S.SmokeStop, match="log hash does not verify"):
         S._validate_matched_suite_receipt(binding, note, spec)
+    evidence = json.loads(json.dumps(original))
+    evidence["lanes"][0]["command"] = None
+    binding = _refresh_focused_evidence(world, "fixture", evidence)
+    with pytest.raises(S.SmokeStop, match="command is malformed"):
+        S._validate_matched_suite_receipt(binding, note, spec)
 
 
 def test_proposer_attestation_binds_host_gpu_lease_and_hashes(tmp_path):
