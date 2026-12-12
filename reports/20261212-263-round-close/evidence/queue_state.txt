@@ -1,0 +1,31 @@
+## utc
+2026-12-12T16:34:54Z
+## remote_tips
+a3d68de6d28bf4c2d5755bec44977b3975098187	refs/heads/coord/compute
+eff33b7573d383296ad937019daf5460343d0cdf	refs/heads/coord/coordinator
+70ba7fcee49eb864c6e2a22463c60bade2f50821	refs/heads/main
+## commits_after
+0
+0
+## coordinator_state_tail
+**12:45:** AUTHOR signed the G.5 code-pin supersession → ONE push to main 671934ca: merge 7afb2cfc + review-only binding bd7c6a32 + filled draft + signed copy C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md (sha 74a001f2; header/signed_by/frozen_utc only) + PLAN 12 Dec (b) row from supersession_row_text. Pre-push (simulated published) and live-main checks: check_supersession, release_pin_allowed, prereg_frozen PASS; no test rows. Then merged test-release draft (43a13fdb) + review to main; local-only simulation of both rows on live main: release_row/check_prerequisites/sealed proof PASS T0+T1 (sim branch deleted). AUTHOR: test-release signature item added. FROM NOW: edits to the 11 pinned files stop partition access.
+
+**13:10:** AUTHOR signed the first test release → PLAN §10 12 Dec (c) R1-S2-LABELS-TEST-RELEASE + R1-T1-LABELS-TEST-RELEASE (cells verbatim from draft 43a13fdb with signed supersession sha 74a001f2) in ONE push → main 70ba7fce. Pre-push simulated + live checks: supersession/pin/prereg PASS; release_row(writing), check_prerequisites, sealed proof PASS for T0 and T1 (proof with execution head). Raw-label locks for T0/T1 now lifted (policy limits apply). Compute P0 card 20261212-01: release runs sweep1→sweep2→g5, STOP on refusal, no analysis. Next: gate-read + C1 + A4 secondary cards after both receipts.
+## author_head
+# Waiting on the author — 28 Nov 2026, 00:10 CET (`main` `e437763f`). Resolved 27–28 Nov: R1-SCREEN-DEEPTHOUGHT2 (`0bb81e26`); R1-P4-E0-SAME-CODE-REFERENCE with the corrected hash and R1-MAC-WORKFLOW-APPROVAL with the four Mac documents (`15fe05b0`). Resolved 28 Nov: HTCondor — 759624/759625 removed after an Idle check with records kept, 760065 treated as withdrawn, P.4 stays on Ada (`compute/20261128-04`). Resolved 28 Nov: E0 repeatability A (R1-P4-E0-REPEATABILITY, `2e8d089a`); any criterion change returns with evidence. Resolved 28 Nov: P10 expansion A (R1-G5-TAILS-EXPANSION, `3013ddf0`). Resolved 28 Nov: E0 criterion A (R1-P4-E0-CRITERION, `f0e4809a`). Resolved 28 Nov: D.3 rev 5 A (R1-D3-REV5, `53f58881`); the rev 5 diff comes back for signature after review. Resolved 28 Nov: D.3 rev 5 signed and frozen (R1-D3-PREDECL-R5, `d25938ed`, sha256 `700d93ca…`). Resolved 28 Nov evening: G.5 launch A (R1-G5-LAUNCH-BASE), P.4 new signing key (R1-P4-SIGNING-KEY), D.3 rev 6 A (R1-D3-REV6, `d2f43bca`; the rev 6 diff comes back for signature). Resolved 28 Nov: D.3 rev 6 signed and frozen (R1-D3-PREDECL-R6, `c0089561`, sha256 `a3026628…`). Resolved 29 Nov: P.4 waits for the guard fix B (R1-P4-GUARD-FIX), D.3a run ID held until P9 (R1-D3A-RUNID-HOLD), `2838a80e`. Resolved 29 Nov: D.3a on Ada through rev 7 (R1-D3A-ADA, `5169a72c`). Resolved 29 Nov: D.3 rev 7 signed (R1-D3-PREDECL-R7) and the second P.4 check fix (R1-P4-GUARD-FIX-2); both published in the next freeze-free window (branch `coord-rev7-publish`). Resolved 29 Nov: D.3a P9 signed (R1-D3A-P9), E-INT design check (R1-PAPERC-EINT-DESIGN-CHECK), E-SYN approved (R1-PAPERC-ESYN-VERIFICATION-DEV), `76f7d605`. Resolved 30 Nov: E-INT cap check A (R1-PAPERC-EINT-CAP-CHECK, `287204154`).
+
+## compute_cards
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+tasks/compute/20261212-01-test-release-runs.md
+## local_tmux
+0: 1 windows (created Thu Nov 26 23:07:38 2026) (attached)
+1: 1 windows (created Thu Nov 26 23:15:44 2026)
+paperb-compute: 1 windows (created Sat Nov 28 23:11:04 2026)
+paperb-local: 1 windows (created Fri Nov 27 02:24:57 2026)
+paperb-writer: 1 windows (created Fri Nov 27 02:24:58 2026)

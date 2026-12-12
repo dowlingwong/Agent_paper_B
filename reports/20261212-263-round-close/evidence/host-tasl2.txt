@@ -1,0 +1,35 @@
+## hostname
+TASL-2
+## utc
+2026-12-12T16:34:59Z
+## uptime
+ 08:34:59 up 26 days, 19:43,  1 user,  load average: 32.21, 18.37, 11.53
+## nproc
+32
+## memory_gib
+               total        used        free      shared  buff/cache   available
+内存：         62           4           0           0          57          57
+## gpu
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 356 MiB, 0 %, 535.309.01
+## gpu_apps
+## df
+文件系统        大小  已用  可用 已用% 挂载点
+/dev/nvme0n1p2  1.9T  1.5T  309G   83% /
+## tmux
+no server running on /tmp/tmux-1008/default
+## own_processes
+    PID     ELAPSED %CPU %MEM COMMAND
+ 242281       00:00  0.0  0.0 /usr/bin/wireplumber
+ 242270       00:01 11.0  0.0 /lib/systemd/systemd --user
+ 242271       00:01  0.0  0.0 (sd-pam)
+ 242369       00:00  0.0  0.0 sshd: dowling
+ 242370       00:00  0.0  0.0 sshd: dowling@notty
+ 242391       00:00  0.0  0.0 /usr/libexec/xdg-document-portal
+ 242278       00:00  0.0  0.0 /usr/bin/pipewire
+ 242279       00:00  0.0  0.0 /usr/bin/pipewire-pulse
+ 242394       00:00  0.0  0.0 /usr/libexec/xdg-permission-store
+ 242280       00:00  0.0  0.0 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+ 242359       00:00  0.0  0.0 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+ 242471       00:00  0.0  0.0 ps -u dowling -o pid,etime,pcpu,pmem,args --sort=-pmem
+ 242472       00:00  0.0  0.0 head -15
+ 242456       00:00  0.0  0.0 sh -s

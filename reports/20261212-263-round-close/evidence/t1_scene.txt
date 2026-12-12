@@ -1,0 +1,17 @@
+## utc
+2026-12-12T16:35:19Z
+## checkout
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+## g5_test
+总计 100
+drwxrwxr-x 15 dowling dowling 4096 12月 12 03:48 .
+drwxr-xr-x 66 dowling dowling 4096 12月 12 03:53 ..
+drwxrwxr-x  3 dowling dowling 4096 12月 12 03:48 .agents
+drwxrwxr-x  3 dowling dowling 4096 12月 12 03:48 archive
+## g5_test_absent
+absent /home/dowling/r1_tracks/t1_tasl/runs/test
+absent /home/dowling/r1_tracks/t1_tasl/test
+absent /home/dowling/r1_tracks/t1_tasl/g5/test
+## recent_receipts
+## tmux
+no server running on /tmp/tmux-1008/default

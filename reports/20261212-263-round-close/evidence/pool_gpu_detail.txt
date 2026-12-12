@@ -1,0 +1,21 @@
+## utc
+2026-12-12T16:35:06Z
+## gpu_slots
+slot1_1@nemo2_gpu-56dcf99d9c@g3607.nemo.privat Claimed Busy 4 NVIDIA L40S
+slot1@deepthought2.etp.kit.edu Unclaimed Idle 1 NVIDIA L40S
+slot1@deepthought.etp.kit.edu Unclaimed Idle 2 NVIDIA GeForce GTX TITAN X
+slot1@nemo2_gpu-0e4bcfa291@g3605.nemo.privat Unclaimed Idle 1 NVIDIA L40S
+slot1@nemo2_gpu-10b9c4ef1a@g3526.nemo.privat Unclaimed Idle 1 NVIDIA L40S
+slot1@nemo2_gpu-4b12574913@g3526.nemo.privat Drained Idle 1 NVIDIA L40S
+slot1@nemo2_gpu-b4e0f1f430@g3605.nemo.privat Drained Idle 1 NVIDIA L40S
+slot1@nemo2_gpu-bef60dada3@g3605.nemo.privat Unclaimed Idle 1 NVIDIA L40S
+## gpu_totals
+slots=8
+gpus=12
+unclaimed_gpus=6
+## job760065
+ ID          OWNER            SUBMITTED   RUN_TIME   ST   COMPLETED CMD
+760065.0     dwong          11/25 12:56   0+00:00:00 X              versions.sh
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
