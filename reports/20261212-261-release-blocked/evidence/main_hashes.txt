@@ -1,0 +1,21 @@
+# main/authority hashes at 2026-12-12T15:26:42Z
+origin/main 70ba7fcee49eb864c6e2a22463c60bade2f50821
+release.py blob sha256
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  -
+release_prerequisites.py sha256
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  -
+release_checks.py sha256
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  -
+signed supersession
+74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655  -
+release rows draft
+43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721  -
+A4 supplementary
+2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63  -
+--- PLAN 12 Dec (c) rows
+2072:### 12 December 2026 (c) — First test release: T0 and T1 (author)
+2073-
+2074-The author signs the first test release for both tiers in one push (12 Dec 2026, in the coordinator session, quoted in full: "签首次测试发布：R1-S2-LABELS-TEST-RELEASE（T0，P3 v1）与 R1-T1-LABELS-TEST-RELEASE（T1，P3 v2），按审阅后的草案 C3_TEST_RELEASE_ROWS_DRAFT_20261212.md（sha256 43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721）原文，G.5 代码钉替换签署件 sha256 74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655，发布步骤 r1/c3/release.py @ 7afb2cfcb23f02f4d3f231df99e2b016446acc03；两行在同一推送中写入 PLAN §10 新的作者日期节并推 main；知悉行发布即解除该层原始标签锁，主门槛读取待两层收据齐备后只读一次"). The two decision cells are taken verbatim from the reviewed draft `docs/r1/proposals/C3_TEST_RELEASE_ROWS_DRAFT_20261212.md` (sha256 `43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721`; review `docs/r1/reviews/TEST_RELEASE_ROWS_CLAUDE_REVIEW_20261212.md`) with only the signed supersession sha filled. Release runs: `sweep1`, then `sweep2` under T0, then `g5` under T1, with `r1/c3/release.py` at `7afb2cfcb23f02f4d3f231df99e2b016446acc03`. The primary gate is read once, after both tiers' receipts; A4 is a descriptive secondary arm under PRE-SECONDARY A.
+2075-
+--- release implementation commit check
+7afb2cfcb23f02f4d3f231df99e2b016446acc03 fix(r1): unblock real-shape test release prerequisites

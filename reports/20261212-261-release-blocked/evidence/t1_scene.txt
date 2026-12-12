@@ -1,0 +1,21 @@
+## utc
+2026-12-12T15:26:43Z
+## checkout
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+## tmux
+no server running on /tmp/tmux-1008/default
+## t1_test_partition
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/test_event_stream.py
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/test_worker_reproducibility.py
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/test_kdd_exports_and_stress.py
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/test_kdd_noop_trial.py
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/test_provider_resolver.py
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/test_noop_guard.py
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/test_pending_recovery.py
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/stage2
+/home/dowling/r1_tracks/t1_tasl/harness_g5/tests/stage2/__init__.py

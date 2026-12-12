@@ -1,0 +1,42 @@
+## hostname
+ucrtasl
+## utc
+2026-12-12T15:26:31Z
+## uptime
+ 07:26:31 up 71 days, 17:50,  1 user,  load average: 36.37, 37.71, 38.29
+## nproc
+96
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:             503          42         231           0         229         458
+## gpu
+0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+4, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+5, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+6, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+7, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+## gpu_apps
+## df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md0p3      1.8T  1.6T   35G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+## tmux
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+## own_processes
+    PID     ELAPSED %CPU %MEM COMMAND
+ 808695       08:18 22.8  0.5 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+ 138509       22:26 25.8  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+  43893       25:04 29.6  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+ 514404       14:22 28.5  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+ 821502       08:03 31.1  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+ 985674       04:44 19.5  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+ 971112       04:55 22.6  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+ 793764    01:49:47  9.8  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+1628023    05:44:54  3.5  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u prefetch_hub.py 2
+ 793099    01:49:52 14.1  0.1 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+ 793095    01:49:52 13.3  0.1 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2

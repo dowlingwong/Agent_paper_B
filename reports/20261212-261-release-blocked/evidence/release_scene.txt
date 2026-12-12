@@ -1,0 +1,34 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T15:25:54Z
+## tmux
+no server running on /tmp/tmux-12100/default
+## condor_q
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+## release_root
+.
+./sweep1
+./sweep1/traindev
+-- test/receipt search
+./sweep1/traindev/RECEIPT.json
+## attempt_status
+DRIVER_EXIT=1
+## checkout
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+3c5d359779cd903bf1a280ca828fec8743137e49
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+## partitions_absent
+absent sweep1/test
+absent sweep2/test
+absent g5/test
+## sealed_mtime
+2026-11-19 01:50:21.870944759 +0100 /ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/output

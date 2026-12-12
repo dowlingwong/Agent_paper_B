@@ -1,0 +1,30 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T15:26:22Z
+## condor_status_total
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   638     1     602        23       0          0     12        0      0
+
+         Total   638     1     602        23       0          0     12        0      0
+## gpu_models
+    638 undefined
+## gpu_slots
+    638 undefined
+## nemo2_gpu
+g3526.nemo.privat undefined
+g3526.nemo.privat undefined
+g3606.nemo.privat undefined
+g3606.nemo.privat undefined
+g3607.nemo.privat undefined
+g3607.nemo.privat undefined
+g3608.nemo.privat undefined
+g3608.nemo.privat undefined
+g4402.nemo.privat undefined
+g4402.nemo.privat undefined
+## dwong_jobs
+## all_jobs
+friemer 760341 0 2
