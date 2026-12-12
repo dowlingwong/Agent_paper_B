@@ -160,4 +160,5 @@ No Paper B batch job was submitted, resubmitted or edited. No request was change
 ## Captures
 
 `a4.txt`, `d3c.txt`, `queue.txt`, `pool.txt`, `hosts.txt`, `journal-tail.txt` under
-`reports/20261212-238-idle-d3c-blocked/`.
+`reports/20261212-238-idle-d3c-blocked/`. Hashes are in `reports/SHA256SUMS-238` and verified
+with `sha256sum -c`.
