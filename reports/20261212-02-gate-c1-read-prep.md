@@ -16,7 +16,7 @@ for: coordinator
 - Full C1 is **BLOCKED** three ways: current main's `c1_rates` dependency map differs from the signed chain receipt (`audit`, `dataset`, `release`); `_assert_sweep2_builder` requires the signed sweep-2 `dataset.py` bytes that current main lacks; and the historical chain checkout's release grammar does not match the current T0/T1 rows.
 - No C1 statistic was run. Only omission/STOP is currently executable; the recommended remedy is a reviewed builder-restoring C1 checkout plus a new label-free chain receipt and author CONFIRM row.
 - Focused synthetic guards: **36 passed, 0 skipped, 0 failed**. Matched full `r1/tests`: base **94 failed / 5,597 passed / 179 skipped / 28 errors** → tip **94 failed / 5,605 passed / 179 skipped / 28 errors**; all **122 FAILED/ERROR IDs identical**, zero new/missing.
-- Independent tier-E review: **FINAL VERDICT: ACCEPTED** at `398e0962bb12dbe13b6b5fe85b5fd121cf2a8791`; later commits add only the accepted review record and invoke the documented builder-byte verification helper.
+- Independent worker-routed review: **FINAL VERDICT: ACCEPTED** at `398e0962bb12dbe13b6b5fe85b5fd121cf2a8791`; coordinator tier-E review is routed and pending. Later commits add only the accepted review record and invoke the documented builder-byte verification helper.
 
 ## Deliverables
 

@@ -19,8 +19,8 @@ for: coordinator
 - Focused synthetic guards: **36 passed, 0 skipped**. Matched full suite: base **94 failed / 5,597
   passed / 179 skipped / 28 errors** → tip **94 failed / 5,605 passed / 179 skipped / 28 errors**;
   all **122 FAILED/ERROR IDs identical**, zero new/missing.
-- Independent tier-E review: **FINAL VERDICT: ACCEPTED**. Full C1 is documented as blocked by three
-  binding mismatches; no real read was performed.
+- Independent worker-routed review: **FINAL VERDICT: ACCEPTED**; coordinator tier-E review is routed
+  and pending. Full C1 is documented as blocked by three binding mismatches; no real read was performed.
 
 ## Queue disposition
 
