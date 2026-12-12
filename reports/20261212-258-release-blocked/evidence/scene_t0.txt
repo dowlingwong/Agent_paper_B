@@ -1,0 +1,10 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+absent /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test
+absent /work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test
+--- partial/receipt anywhere ---
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json
+/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json
+--- status ---
+DRIVER_EXIT=1

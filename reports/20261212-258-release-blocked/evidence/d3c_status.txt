@@ -1,0 +1,10 @@
+d3c authorization files on main:
+d3c launch card on coordinator:
+  none
+s2 driver tips:
+local   9fa56be7d 2026-12-12 12:14:12 +0100 fix(d3c): reject malformed fixture and prior inputs
+review  84b56eccf 2026-12-12 12:09:30 +0100 docs(review): record seventh D.3c S2 recheck
+latest coordinator d3c note:
+**05:00:** Local had closed a round on D.3c pre-declaration fixes (local-20261212-d3c-b3-rebind 8a1bf8ce + worker R2 review) before the release-path fixes were carded → restarted Local so P0 B2–B5 go first. Coordinator release-path suite still running (informational; branch will change). D.3c pre-decl R2 waits for the combined re-review with the smoke driver. (Note: the 05:10 STATE label above was written at ~04:50 local.)
+**07:00b:** Suite base vs 7afb2cfc still running. Local: D.3c pre-decl R2 accepted as draft (e8d88172 report); D3C S3 final-fixture receipt on harness 100dd560 (local-20261212-d3c-s3-final-fixture 982a1779 + worker review fb5cb79e) → waits for the combined D.3c re-review with the smoke driver. Author: G.5 supersession signature pending (presented).
+**08:00:** Writer T0/T1 test-release rows draft (b98aca9a) → coordinator tier-E review routed (real-shape parse of both rows after simulated supersession). Local pushed the D.3c live smoke driver (local-20261212-d3c-s2-smoke-driver a0d646ec; in progress). Author: supersession signature pending.

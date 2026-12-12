@@ -1,0 +1,6 @@
+coordinator eff33b7573d383296ad937019daf5460343d0cdf 2026-12-12 12:33:12 +0100 coord: test release signed; Compute release runs carded
+main 70ba7fcee49eb864c6e2a22463c60bade2f50821 2026-12-12 12:31:28 +0100 PLAN §10 12 Dec (c): R1-S2-LABELS-TEST-RELEASE and R1-T1-LABELS-TEST-RELEASE (author)
+compute 0c228301727bea35bf8f2f60f923bfca125fd4f9 2026-12-12 14:10:29 +0100 compute 257: release retry still unauthorized; scene, hosts and pool verified read-only
+local 961111f2c860cdd7520bbb694474c7eea95861d1 2026-12-12 13:57:26 +0100 report: close Local round after release STOP; no runnable card
+--- 20261212 compute cards ---
+--- grep authorization ---
