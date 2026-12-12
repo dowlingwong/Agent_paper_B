@@ -1,0 +1,90 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+2026-12-12T03:49:39Z
+ 04:49:39 up 114 days, 22:08,  1 user,  load average: 0.95, 0.94, 0.92
+--- mem
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         351           3         128         472
+Swap:             3           3           0
+--- gpu
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 1 %
+--- df
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+--- tmux
+no server running on /tmp/tmux-12100/default
+--- pgrep paperb
+2208553 bash -c hostname; date -u +%Y-%m-%dT%H:%M:%SZ; uptime; echo "--- mem"; free -g; echo "--- gpu"; nvidia-smi --query-gpu=index,name,memory.total,memory.used,utilization.gpu --format=csv,noheader; echo "--- df"; df -h /work /ceph; echo "--- tmux"; tmux ls 2>&1; echo "--- pgrep paperb"; pgrep -af "paperb|d3_|hpo_|g1b_|a4_" | head -30; echo "--- condor_q"; condor_q -submitter dwong 2>&1; echo "--- condor_hist"; condor_history -submitter dwong -limit 5 -af ClusterId ProcId JobStatus ExitCode CompletionDate Cmd 2>&1
+--- condor_q
+
+
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/12/26 04:49:41
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+--- condor_hist
+Error: Unknown argument -submitter
+Usage: condor_history [source] [restriction-list] [options]
+
+   where [source] is one of
+	-file <file>		Read history data from specified file
+	-search <path>		Read history data from all matching HTCondor time rotated files
+	-local			Read history data from the configured files
+	-schedd			Read history data from Schedd (default)	-startd			Read history data for the Startd
+	-epochs			Read epoch (per job run instance) history data
+	-transfer-history	Read historical transfer ClassAds from the epoch history
+	-daemon			Read historical Daemon ClassAds. Note: Only contains Schedd Ads currently
+	-userlog <file>		Read job data specified userlog file
+	-directory		Read history data from per job epoch history directory	-name <schedd-name>	Remote schedd to read from
+	-pool <collector-name>	Pool remote schedd lives in.
+   If neither -file, -local, -userlog, or -name, is specified, then
+   the SCHEDD configured by SCHEDD_HOST is queried.  If there
+   is no configured SCHEDD (the default) the local history file(s) are read.
+
+   and [restriction-list] is one or more of
+	<cluster>		Get information about specific cluster
+	<cluster>.<proc>	Get information about specific job
+	<owner>			Information about jobs owned by <owner>
+	-constraint <expr>	Information about jobs matching <expr>
+	-scanlimit <num>	Stop scanning when <num> jobs have been read
+	-since <jobid>|<expr>	Stop scanning when <expr> is true or <jobid> is read
+	-completedsince <time>	Display jobs completed on/after time
+
+   and [options] are one or more of
+	-help			Display this screen
+	-backwards		List jobs in reverse chronological order
+	-forwards		List jobs in chronological order
+	-limit <number>		Limit the number of jobs displayed
+	-match <number>		Old name for -limit
+	-long			Display entire classads
+	-xml			Display classads in XML format
+	-json			Display classads in JSON format
+	-jsonl			Display classads in JSON-Lines format: one ad per line
+	-attributes <attr-list>	Display only the given attributes
+	-wide[:<width>]		Don't truncate fields to fit into 80 columns
+	-format <fmt> <attr>	Display attr using printf formatting
+	-autoformat[:jlhVr,tng] <attr> [<attr2> [...]]
+	-af[:jlhVr,tng] <attr> [attr2 [...]]
+	    Print attr(s) with automatic formatting
+	    the [jlhVr,tng] options modify the formatting
+	        j   display Job Id
+	        l   attribute labels
+	        h   attribute column headings
+	        V   %V formatting (string values are quoted)
+	        r   %r formatting (raw/unparsed values)
+	        ,   comma after each value
+	        t   tab before each value (default is space)
+	        n   newline after each value
+	        g   newline between ClassAds, no space before values
+	    use -af:h to get tabular values with headings
+	    use -af:lrng to get -long equivalent format
+	-print-format <file>	Use <file> to specify the attributes and formatting
+	-extract <file>		Copy historical ClassAd entries into the specified file

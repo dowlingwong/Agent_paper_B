@@ -1,0 +1,22 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+2026-12-12T03:49:44Z
+ 04:49:44 up 71 days, 11:53, 12 users,  load average: 14.79, 15.16, 11.88
+--- mem
+               total        used        free      shared  buff/cache   available
+Mem:            1006         135         332           0         546         871
+Swap:              0           0           0
+--- gpu
+0, NVIDIA L40S, 46068 MiB, 3 MiB, 0 %
+1, NVIDIA L40S, 46068 MiB, 16395 MiB, 99 %
+--- df
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+--- tmux
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+--- pgrep paperb
+3169026 bash -c hostname; date -u +%Y-%m-%dT%H:%M:%SZ; uptime; echo "--- mem"; free -g; echo "--- gpu"; nvidia-smi --query-gpu=index,name,memory.total,memory.used,utilization.gpu --format=csv,noheader; echo "--- df"; df -h /work /ceph; echo "--- tmux"; tmux ls 2>&1; echo "--- pgrep paperb"; pgrep -af "paperb|d3_|hpo_|g1b_|a4_" | head -30

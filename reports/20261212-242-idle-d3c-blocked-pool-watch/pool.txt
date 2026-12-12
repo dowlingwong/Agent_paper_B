@@ -1,0 +1,29 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== condor_q all ===
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 04:50:00
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+=== gpu ads ===
+deepthought2.etp.kit.edu 1 undefined Unclaimed Idle
+deepthought.etp.kit.edu 2 undefined Unclaimed Idle
+g4401.nemo.privat 1 undefined Claimed Retiring
+g4402.nemo.privat 2 undefined Claimed Retiring
+g4402.nemo.privat 2 undefined Unclaimed Idle
+=== history dwong ===
+760359 0 4 0 1797044740 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r49/run.sh
+760358 0 4 0 1797035661 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r48/run.sh
+760357 0 4 0 1797025939 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r47/run.sh
+760356 0 4 0 1797016977 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r46/run.sh
+760355 0 4 0 1797008629 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r45-retry01/run.sh
+=== collector ===
+Name                            Machine            RunningJobs   IdleJobs HostsTotal
+
+KIT ETP HTC@etprain.etp.kit.edu etprain.etp.kit.edu         171         54        191
