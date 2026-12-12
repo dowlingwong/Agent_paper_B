@@ -36,14 +36,14 @@ Before signature, exercise both release routes on synthetic inputs, including re
 
 ## Draft signature and decision text
 
-This is the block for the future signed publication. The signature block has exactly the eighteen keys below; any other key set is a STOP. `code_review_commit` must be a published review-only descendant of `implementation_commit` that changes only `docs/r1/reviews/*.md`, carries exactly one accepted `r1_c3_independent_review_binding/v1` JSON binding to the implementation commit, and ends with `FINAL VERDICT: ACCEPTED...`. It remains a placeholder until the coordinator's tier-E reviewer writes that commit. The signed copy must not contain the strings `**Unsigned.**` or `approved: false`, and the signature block is its last fenced block.
+This is the block for the future signed publication. The signature block has exactly the eighteen keys below; any other key set is a STOP. `code_review_commit` must be a published review-only descendant of `implementation_commit` that changes only `docs/r1/reviews/*.md`, carries exactly one accepted `r1_c3_independent_review_binding/v1` JSON binding to the implementation commit, and ends with `FINAL VERDICT: ACCEPTED...`. It remains a placeholder until the coordinator's tier-E reviewer writes that commit. The signed copy carries neither the unsigned header marker nor the unapproved flag, and the signature block is its last fenced block.
 
 ```text
 frozen: true
 base_preregistration_sha256: aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5
 original_amendment_sha256: edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d
 implementation_commit: 7afb2cfcb23f02f4d3f231df99e2b016446acc03
-code_review_commit: <pending coordinator tier-E review-only child>
+code_review_commit: bd7c6a325bb781495da7ed6e92deefaf8f2ccf21
 gate_sha256: a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23
 gate_input_builder_sha256: 0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e
 labels_sha256: 8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792
@@ -59,7 +59,7 @@ signed_by: <author signature>
 frozen_utc: <YYYY-MM-DDTHH:MMZ>
 ```
 
-The signed-copy SHA-256, `signed_by` and `frozen_utc` are necessarily completed only when the author signs; every implementation/code pin above is already filled from commit `435a76aad`.
+The signed-copy SHA-256, `signed_by` and `frozen_utc` are necessarily completed only when the author signs; every implementation/code pin above is already filled from commit `7afb2cfcb`.
 
 Proposed PLAN §10 row for the coordinator to publish with the signed bytes.
 
