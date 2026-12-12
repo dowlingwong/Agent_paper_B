@@ -1,0 +1,20 @@
+--- smoke authorization on main ---
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+--- smoke draft fields ---
+10:approved: false
+13:signed_by: <author signature>
+187:attempt. Preserve and report the scene and unresolved coverage. Apply the
+193:attempt's recorded ID and verify earlier IDs before retry. Wall time decides
+--- predeclaration fields ---
+21:approved: false
+22:frozen: false
+40:paper_code_candidate: 53f38821fbb979b679e72de750d8e7b655ad605b
+41:paper_code_tree: 2d79dc06cc6354312f5fa3036046752fcbd774cf
+51:signed_by: <pending: author>
+--- Local release-path review tip ---
+98a9cce3a1ef6590cff2f1ea8937273be564abd3 review: accept P0 exact tip 7d4c33b6 with minor
+--- Local rebind tip ---
+7d4c33b6142c24aaf85506e1b9cca9c22bce7d2b docs(r1): rebind supersession after C1 checkout review fix

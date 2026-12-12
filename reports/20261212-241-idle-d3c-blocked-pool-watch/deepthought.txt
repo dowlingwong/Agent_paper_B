@@ -1,0 +1,99 @@
+=== deepthought 2026-12-12T03:15:33Z ===
+deepthought
+2026-12-12T03:15:36Z
+ 04:15:36 up 114 days, 21:34,  1 user,  load average: 1.12, 1.00, 1.05
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         351           3         128         472
+Swap:             3           3           0
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+--- nvidia-smi ---
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 1 %
+--- tmux ---
+--- condor_q dwong ---
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/12/26 04:15:37
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+--- condor_q all ---
+760341 2 friemer /work/friemer/tth/CMSSW_14_1_0_pre4/src/run3-eid/weaver-core-dev/jobs/lepton_part_run.sh
+--- gpu ads ---
+deepthought.etp.kit.edu Unclaimed Idle 2
+deepthought2.etp.kit.edu Unclaimed Idle 1
+g4401.nemo.privat Drained Retiring 0
+g4401.nemo.privat Claimed Retiring 1
+g4402.nemo.privat Unclaimed Idle 2
+g4402.nemo.privat Claimed Retiring 2
+n3101.nemo.privat Drained Retiring 0
+n3101.nemo.privat Claimed Retiring 0
+n3101.nemo.privat Claimed Retiring 0
+n3101.nemo.privat Claimed Retiring 0
+n3126.nemo.privat Unclaimed Idle 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Claimed Busy 0
+n3203.nemo.privat Unclaimed Idle 0
+n3203.nemo.privat Drained Idle 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Claimed Busy 0
+n3215.nemo.privat Drained Idle 0
+n4202.nemo.privat Unclaimed Idle 0
+n4202.nemo.privat Claimed Busy 0
+n4202.nemo.privat Claimed Busy 0
+n4202.nemo.privat Claimed Busy 0
+n4202.nemo.privat Claimed Busy 0
+n4202.nemo.privat Claimed Busy 0
+n4202.nemo.privat Claimed Busy 0
+n4202.nemo.privat Claimed Busy 0
+n4202.nemo.privat Claimed Busy 0
+n4210.nemo.privat Drained Retiring 0
+n4210.nemo.privat Claimed Retiring 0
+n4210.nemo.privat Claimed Retiring 0
+n4210.nemo.privat Claimed Retiring 0
+n4210.nemo.privat Claimed Retiring 0
+n4512.nemo.privat Drained Idle 0

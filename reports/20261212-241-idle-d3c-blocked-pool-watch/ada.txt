@@ -1,0 +1,25 @@
+=== ada_server 2026-12-12T03:15:51Z ===
+ucrtasl
+zli538
+2026-12-12T03:16:07Z
+ 19:16:07 up 71 days,  5:40,  1 user,  load average: 21.62, 21.35, 21.61
+               total        used        free      shared  buff/cache   available
+Mem:             503         175         126          51         201         270
+Swap:             17          10           7
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md0p3      1.8T  1.6T   36G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+--- nvidia-smi ---
+0, NVIDIA RTX 6000 Ada Generation, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 26298 MiB, 49140 MiB, 83 %
+1, NVIDIA RTX 6000 Ada Generation, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 20324 MiB, 49140 MiB, 78 %
+2, NVIDIA RTX 6000 Ada Generation, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 26412 MiB, 49140 MiB, 86 %
+3, NVIDIA RTX 6000 Ada Generation, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 26298 MiB, 49140 MiB, 77 %
+4, NVIDIA RTX 6000 Ada Generation, GPU-379470db-a02e-893a-57a0-71b119173890, 105 MiB, 49140 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 27038 MiB, 49140 MiB, 91 %
+6, NVIDIA RTX 6000 Ada Generation, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 26946 MiB, 49140 MiB, 81 %
+7, NVIDIA RTX 6000 Ada Generation, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 27058 MiB, 49140 MiB, 83 %
+--- tmux ---
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--- our procs ---
