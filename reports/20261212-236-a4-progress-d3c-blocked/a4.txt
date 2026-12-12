@@ -1,0 +1,74 @@
+Sat Dec 12 12:07:50 AM UTC 2026
+==DONE
+NO_DONE
+==COUNTS
+6162 /data1/zli538/a4-predict-20261211a/attempt-01/calls.jsonl
+rows 6162
+status {'valid': 6162}
+finish {'stop': 6162}
+fallback 0
+unique 6162
+last g5.history:mlgym_fmnist__s5109:t010
+==SHA
+e18e07150919e4d2a633f3dea8186ab702ee99a618ec918526931191babee48e  /data1/zli538/a4-predict-20261211a/attempt-01/calls.jsonl
+c027a076152defa15524761b5434f47be596dad5a4c8400e1d07739515ba9716  /data1/zli538/a4-predict-20261211a/run.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /data1/zli538/a4-predict-20261211a/predict.json
+==LSROOT
+total 6552
+drwx------  7 zli538 zli538    4096 Dec 11 13:08 .
+drwxrwxr-x 50 zli538 zli538    4096 Dec 11 13:01 ..
+-rw-------  1 zli538 zli538       0 Dec 11 13:03 admission-predict.err
+-rw-------  1 zli538 zli538     601 Dec 11 13:03 admission-predict.json
+drwx------  2 zli538 zli538    4096 Dec 11 13:05 attempt-01
+drwx------ 16 zli538 zli538    4096 Dec 11 13:03 authority
+-rw-rw-r--  1 zli538 zli538      61 Dec 11 13:08 calls.count.txt
+-rw-rw-r--  1 zli538 zli538    1160 Dec 11 13:08 calls.head.jsonl
+-rw-rw-r--  1 zli538 zli538      64 Dec 11 13:08 calls.status.json
+-rw-------  1 zli538 zli538     210 Dec 11 13:03 checkout-authority.log
+-rw-------  1 zli538 zli538      76 Dec 11 13:03 checkout-code.log
+-rw-------  1 zli538 zli538    3236 Dec 11 13:03 clone-authority.log
+-rw-------  1 zli538 zli538    3197 Dec 11 13:03 clone-code.log
+drwx------ 16 zli538 zli538    4096 Dec 11 13:03 code
+-rw-------  1 zli538 zli538       0 Dec 11 13:03 fetch-authority.log
+-rw-------  1 zli538 zli538       0 Dec 11 13:03 fetch-code.log
+drwx------  5 zli538 zli538    4096 Dec 11 07:29 inputs
+-rw-------  1 zli538 zli538   53622 Dec 11 07:29 inputs_manifest.json
+-rw-------  1 zli538 zli538     535 Dec 11 13:03 lease.json
+-rw-------  1 zli538 zli538       0 Dec 11 13:03 precheck.err
+-rw-------  1 zli538 zli538     349 Dec 11 13:03 precheck.json
+-rw-------  1 zli538 zli538       0 Dec 11 13:03 predict.err
+-rw-------  1 zli538 zli538       0 Dec 11 13:03 predict.json
+-rw-rw-r--  1 zli538 zli538     813 Dec 11 13:08 raw_replies.head.jsonl
+drwx------  2 zli538 zli538    4096 Dec 11 07:29 receipts
+-rw-------  1 zli538 zli538    1091 Dec 11 13:03 run.log
+-rw-------  1 zli538 zli538    1008 Dec 11 07:29 runtime.json
+-rw-------  1 zli538 zli538 6564502 Dec 11 16:07 server-predict.log
+==TMUX
+a4-predict-20261211b: 1 windows (created Fri Dec 11 13:01:37 2026)
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+==GPU
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 545.23.08, 3242 MiB, 45190 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 545.23.08, 21702 MiB, 26730 MiB, 98 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 545.23.08, 12205 MiB, 36228 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 545.23.08, 6519 MiB, 41914 MiB, 100 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 545.23.08, 6495 MiB, 41938 MiB, 99 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 545.23.08, 12203 MiB, 36230 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 545.23.08, 12203 MiB, 36230 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 545.23.08, 12203 MiB, 36230 MiB, 0 %
+==APPS
+GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 1846722, 3201 MiB
+GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 483496, 21684 MiB
+GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 1842721, 12192 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 842141, 28 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 841918, 3228 MiB
+GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 842097, 3226 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 842143, 28 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 841920, 3227 MiB
+GPU-379470db-a02e-893a-57a0-71b119173890, 892539, 3150 MiB
+GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 1842722, 12190 MiB
+GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 1842723, 12190 MiB
+GPU-3719bd35-06de-4674-7c7a-e56136fed589, 1842724, 12190 MiB
+==DF
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1

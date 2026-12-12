@@ -1,0 +1,16 @@
+== D3C MAIN STATE 2026-12-12T00:07:53Z
+fb663aa94a698e13ecb9b05e4dfa9a2ce55444f5ab74df9ac9128b8d9de31c01  -
+20:approved: false
+21:frozen: false
+32:baseline_policy: <author decision: counted_in_w | separate_shared_setup>
+33:verify_seed_policy: <author decision: per_call | fixed_pair>
+34:fixed_verify_call_index: <author decision if fixed_pair: integer 1..80; null for per_call>
+39:paper_code_candidate: 717f54500c4a30dc8d184e4d3de195fef35406fa
+41:launch_paper_commit: <pending: coordinator-published integration commit with the pinned code bytes>
+-- local branch tip
+53f38821fbb979b679e72de750d8e7b655ad605b 2026-12-12 00:12:26 +0100 test(d3c): cover C5 provider through real harness and C7
+-- auth draft
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+-- run authority rows on main
+4
+2

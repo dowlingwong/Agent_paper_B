@@ -1,0 +1,39 @@
+===== deepthought 2026-12-12T00:07:41Z
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Sat Dec 12 00:07:44 UTC 2026
+--Q
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+--ALL
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+dwong   ID: 760358  12/12 00:53      _      1      _      1 760358.0
+
+Total for query: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+--GPU
+    249 Claimed
+      5 Drained
+      1 Owner
+     31 Unclaimed
+--LOAD
+ 01:07:44 up 114 days, 18:27,  1 user,  load average: 1.10, 1.17, 1.37
+===== tasl2
+2026年 12月 12日 星期六 00:08:31 UTC
+TASL-2
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 353 MiB, 24564 MiB, 0 %
+--apps
+--tmux
+no server running on /tmp/tmux-1008/default
+===== tasl7
+Sat Dec 12 12:07:48 AM UTC 2026
+TASL-7
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 12512 MiB, 24564 MiB, 90 %
+--apps
+2842491, 12454 MiB
+--tmux
+error connecting to /tmp/tmux-1011/default (No such file or directory)

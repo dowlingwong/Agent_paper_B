@@ -1,0 +1,18 @@
+== MAIN
+c0dc5297b07d5ab4546f1496d677de0a17fd1356 2026-12-11 23:21:58 +0100 Merge the D.3c pre-smoke fixes B1 (G.5 refuses diff_application) and B2 (fixture hashes) with their review
+9fb25f4f1dcb6bd1c17d572c143c47f037904e7c 2026-12-11 22:54:53 +0100 Merge review-20261212-d3c-b1-b2
+cfe33731ed76913ca78dc711b992079f99f872e4 2026-12-11 22:54:53 +0100 Merge local-20261212-d3c-bundle-b1-b2
+== COORD/COMPUTE
+3944be70cd54990efea715a0c158fb5c218552b5 2026-12-12 00:34:03 +0100 compute 235: A4 predict at 4,789/6,655; D.3c blocked; pool watch
+ee8588b61a3b04da355cf10c04d45f049e19396e 2026-12-12 00:00:52 +0100 compute 234: A4 live at 3,627/6,655 valid, 0 fallbacks; D.3c blocked; pool watch
+fceaeb01534464ae9048482e222381686bb03c35 2026-12-11 23:26:51 +0100 compute 233: A4 live at 2,478/6,655; D.3c blocked; pool watch
+== COORD/COORDINATOR
+80059ff822d7e9a41436671d91f73c5716fc14ad 2026-12-12 00:31:25 +0100 coord: daily backup; cleanup round; Local storage rule first
+eb5dd196dbefdbac9b8edfecee0eada8a2d8fc65 2026-12-11 23:22:01 +0100 coord: D.3c B1/B2 on main
+== LATEST COMPUTE CARDS
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
