@@ -1,0 +1,17 @@
+ucrtasl
+Sat Dec 12 04:23:25 AM UTC 2026
+0, NVIDIA RTX 6000 Ada Generation, 26300 MiB, 49140 MiB, 95 %
+1, NVIDIA RTX 6000 Ada Generation, 3274 MiB, 49140 MiB, 0 %
+2, NVIDIA RTX 6000 Ada Generation, 26412 MiB, 49140 MiB, 82 %
+3, NVIDIA RTX 6000 Ada Generation, 26300 MiB, 49140 MiB, 94 %
+4, NVIDIA RTX 6000 Ada Generation, 105 MiB, 49140 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, 27038 MiB, 49140 MiB, 86 %
+6, NVIDIA RTX 6000 Ada Generation, 26946 MiB, 49140 MiB, 79 %
+7, NVIDIA RTX 6000 Ada Generation, 27058 MiB, 49140 MiB, 88 %
+               total        used        free      shared  buff/cache   available
+Mem:             503         166         137          46         199         284
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+PROC

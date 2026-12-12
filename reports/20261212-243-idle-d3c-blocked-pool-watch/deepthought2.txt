@@ -1,0 +1,13 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought2
+Sat Dec 12 04:23:16 AM UTC 2026
+0, NVIDIA L40S, 3 MiB, 46068 MiB, 0 %
+1, NVIDIA L40S, 16395 MiB, 46068 MiB, 99 %
+               total        used        free      shared  buff/cache   available
+Mem:            1006         135         332           0         546         871
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+PROC
+3217475 bash -c hostname; date -u; nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader; free -g | head -2; tmux ls 2>&1 | head; echo PROC; pgrep -u dwong -af "d3c|a4_|p4_|paperb" | head

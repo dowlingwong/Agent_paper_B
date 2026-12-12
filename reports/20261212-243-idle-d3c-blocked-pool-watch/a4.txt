@@ -1,0 +1,26 @@
+=== a4 predict root ===
+total 7592
+drwx------  7 zli538 zli538    4096 Dec 11 16:35 .
+drwxrwxr-x 52 zli538 zli538    4096 Dec 11 16:44 ..
+-rw-------  1 zli538 zli538       0 Dec 11 13:03 admission-predict.err
+-rw-------  1 zli538 zli538     601 Dec 11 13:03 admission-predict.json
+-rw-------  1 zli538 zli538       0 Dec 11 16:20 admission-replay.err
+-rw-------  1 zli538 zli538     601 Dec 11 16:20 admission-replay.json
+-rw-------  1 zli538 zli538     933 Dec 11 16:35 apps-after.txt
+drwx------  2 zli538 zli538    4096 Dec 11 16:35 attempt-01
+drwx------ 16 zli538 zli538    4096 Dec 11 13:03 authority
+=== DONE / log ===
+-rw------- 1 zli538 zli538   10 Dec 11 16:35 /data1/zli538/a4-predict-20261211a/DONE
+-rw------- 1 zli538 zli538 5567 Dec 11 16:35 /data1/zli538/a4-predict-20261211a/run.log
+822497f3405a0f696a9601da37dc30636dbc14483c3174588d0f813259ac43be  /data1/zli538/a4-predict-20261211a/attempt-01/completion_receipt.json
+utc_end=2026-12-12T00:35:02Z
+DONE rc=0
+=== record log ===
+-rw------- 1 zli538 zli538 1170 Dec 11 16:42 /data1/zli538/a4_record_20261212a/render.log
+host_check_sha256=5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028
+utc_end=2026-12-12T00:42:43Z
+DONE rc=0
+=== tmux ===
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)

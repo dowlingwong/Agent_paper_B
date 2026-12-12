@@ -1,0 +1,13 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== condor_q all ===
+=== gpu slots ===
+      1 deepthought2.etp.kit.edu undefined 1 32 Unclaimed Idle
+      1 deepthought.etp.kit.edu undefined 2 10 Unclaimed Idle
+      1 g4401.nemo.privat undefined 1 8 Claimed Retiring
+      1 g4402.nemo.privat undefined 2 12 Claimed Retiring
+      1 g4402.nemo.privat undefined 2 52 Unclaimed Idle
+=== dt disk ===
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph

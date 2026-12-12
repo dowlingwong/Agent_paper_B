@@ -1,0 +1,9 @@
+TASL-7
+Sat Dec 12 04:23:08 AM UTC 2026
+NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB, 0 %
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          30           0          30          59
+/dev/nvme0n1p2  1.9T  1.4T  409G  78% /
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+PROC
+2869116 bash -c hostname; date -u; nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu --format=csv,noheader; free -g | head -2; df -h / | tail -1; tmux ls 2>&1 | head; echo PROC; pgrep -u dowling -af "d3c|a4_|p4_|g5_|paperb|probe" | head

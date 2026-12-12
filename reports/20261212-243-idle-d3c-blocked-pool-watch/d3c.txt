@@ -1,0 +1,22 @@
+--- d3c authorizations on main ---
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+--- predeclaration approval flags (main) ---
+11:approved: false
+12:frozen: false
+--- smoke draft flags (main) ---
+file=docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+10:approved: false
+13:signed_by: <author signature>
+--- writer smoke-fix branch ---
+d9adc780192d0b75357ab302331e9f592ec4a2d1 2026-12-12 02:08:24 +0100 Address D.3c smoke authorization review findings S1–S8
+--- coordinator review verdict ---
+# D.3c smoke authorization and pre-declaration drafts: independent tier-E review (2026-12-12)
+
+Code-Commit: 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+Verdict: CHANGES REQUIRED. Smoke authorization draft: no blocker in scope or policy, but text fixes S1–S8 are needed before the author signs it. Pre-declaration draft: ACCEPTED AS A DRAFT WITH FIXES P1–P5; it is signed after the smoke.
+
+--- launch card ---
+NONE

@@ -1,0 +1,9 @@
+TASL-2
+2026年 12月 12日 星期六 04:23:49 UTC
+NVIDIA GeForce RTX 4090, 353 MiB, 24564 MiB, 0 %
+               total        used        free      shared  buff/cache   available
+内存：         62           3           0           0          57          57
+/dev/nvme0n1p2  1.9T  1.5T  320G   83% /
+no server running on /tmp/tmux-1008/default
+PROC
+4064705 bash -c hostname; date -u; nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu --format=csv,noheader; free -g | head -2; df -h / | tail -1; tmux ls 2>&1 | head; echo PROC; pgrep -u dowling -af "d3c|a4_|p4_|g5_|paperb" | head

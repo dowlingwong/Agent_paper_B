@@ -1,0 +1,14 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+Sat Dec 12 04:22:55 UTC 2026
+ 05:22:55 up 114 days, 22:42,  1 user,  load average: 1.02, 0.98, 0.97
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         351           3         128         472
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 1 %
+CONDORQ
+ALLUSERS

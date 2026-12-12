@@ -1,0 +1,24 @@
+fetched_utc=2026-12-12T04:23:46Z
+main=33e4625f6af8b04a4745f08508b0440cef783d47
+coordinator=eaa48ad29e1c496fc5a68fc624fea87d66b922c9
+coord_compute=f5e46dd29ef0797bf9fc1b6649b530b3dcd88a80
+--- newest coordinator commits ---
+eaa48ad29 coord: release-path suite result
+0c74f9845 coord: Local restarted for P0 fixes
+3a9f49cc8 coord: release path changes carded
+ea4248b41 coord: release path suite + review
+470491408 coord: disclosure merged
+--- compute cards 20261212 ---
+NONE
+--- newest compute cards ---
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+--- newest reports on coord/compute ---
+reports/20261212-238-idle-d3c-blocked.md
+reports/20261212-239-idle-d3c-blocked.md
+reports/20261212-240-idle-d3c-blocked.md
+reports/20261212-241-idle-d3c-blocked-pool-watch.md
+reports/20261212-242-idle-d3c-blocked-pool-watch.md
