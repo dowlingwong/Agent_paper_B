@@ -45,12 +45,12 @@ second A4 run; do not run Local's release-path dry run or an unbuilt D.3c live d
   `signed_by: <author signature>`; no signed supersession exists on any origin ref.
 - **Host delta since 246 is small.** TASL-7 is still foreign-busy: four `jiachenl` `train_dexrl.py` processes,
   20,436 MiB aggregate of 24,564 MiB (four × 5,109 MiB), 99 %, now 1 h 18 m old. TASL-2 is idle. Ada was
-  transiently unreachable for one banner-exchange timeout at `06:41Z`, then captured normally at `06:42:48Z`;
+  transiently unreachable for two banner-exchange timeouts at `06:41Z`, then captured normally at `06:42:48Z`;
   GPUs 1 and 5 are empty and GPU 4 is near-empty (105 MiB), the other five carry foreign `vla-reasoning` apps.
   deepthought's four TITAN X are idle; deepthought2 GPU 0 is idle and GPU 1 is foreign-busy. The pool has one
   foreign running job (760341, `friemer`), no Paper B job.
 - **Nothing was submitted, resubmitted or edited; no lease held.** All five hosts were reached this round (Ada
-  after one transient SSH banner timeout). Journal `22b8abf4…`, phase `work`, **372 records**, status counts
+  after two transient SSH banner-exchange timeouts). Journal `22b8abf4…`, phase `work`, **372 records**, status counts
   `submitted` 356 / `present` 10 / `absent` 6, **0 pending intent**; no live Paper B tmux session or process.
   No duplicate A4, kit c1, G.1b or HPO work was started.
 
@@ -109,7 +109,7 @@ Snapshot at `2026-12-12T06:41:22–06:43:17Z`; full captures in `hosts.txt`, `po
 | deepthought2 | Load 8.10 / 7.54 / 7.58; 128 CPUs; 887 GiB RAM available; GPU 0 idle (3 MiB), GPU 1 `16,395 / 46,068 MiB` at 100 % with three foreign `sdaigler` apps (5,700 + 5,664 + 5,012 = 16,376 MiB); only old `mem_sample_G1_jobA/B` tmux sessions; no Paper B process. |
 | TASL-2 | Idle; RTX 4090 `353 / 24,564 MiB`, 3 %; load 0.20; 57 GiB RAM available; 318 G free on `/`; no tmux server, no Paper B process. |
 | TASL-7 | **Foreign-busy**: RTX 4090 `20,654 / 24,564 MiB`, 99 %; four foreign `jiachenl` `train_dexrl.py` processes (5,109 MiB each, 20,436 MiB aggregate; elapsed 1:17:59–1:18:44 at capture); load 6.28; 42 GiB RAM available; 408 G free; no tmux server, no Paper B process. |
-| Ada | Reachable at `06:42:48Z` after one banner-exchange timeout at `06:41Z`. 8 × RTX 6000 Ada: GPU 0 `26,292 MiB / 59 %`, **GPU 1 `5 MiB / 0 %`**, GPU 2 `26,404 / 87 %`, GPU 3 `26,292 / 90 %`, **GPU 4 `105 MiB / 0 %`** (one foreign `jzhan744` app, 28 MiB), **GPU 5 `5 MiB / 0 %`**, GPU 6 `26,938 / 74 %`, GPU 7 `27,050 / 84 %`; five foreign `vla-reasoning` apps on 0/2/3/6/7; load 32.90; 308 GiB RAM available; `/data1` 2.1 T free, `/` 36 G free (98 %); tmux only `hfup`/`perm`/`perm2`; no Paper B process. |
+| Ada | Reachable at `06:42:48Z` after two banner-exchange timeouts at `06:41Z`. 8 × RTX 6000 Ada: GPU 0 `26,292 MiB / 59 %`, **GPU 1 `5 MiB / 0 %`**, GPU 2 `26,404 / 87 %`, GPU 3 `26,292 / 90 %`, **GPU 4 `105 MiB / 0 %`** (one foreign `jzhan744` app, 28 MiB), **GPU 5 `5 MiB / 0 %`**, GPU 6 `26,938 / 74 %`, GPU 7 `27,050 / 84 %`; five foreign `vla-reasoning` apps on 0/2/3/6/7; load 32.90; 308 GiB RAM available; `/data1` 2.1 T free, `/` 36 G free (98 %); tmux only `hfup`/`perm`/`perm2`; no Paper B process. |
 
 **Pool (ETP collector, from deepthought).** `condor_q -allusers` holds **one foreign running job** (760341,
 owner `friemer`, submitted 10 Dec); `condor_q -constraint 'Owner=="dwong"'` is empty. GPU advertisements:
