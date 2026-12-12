@@ -1,0 +1,45 @@
+## utc
+2026-12-12T17:44:50Z
+## g3608_free
+slot1@nemo2_gpu-b8523661fe@g3608.nemo.privat 1 NVIDIA L40S 16 129024 Unclaimed Idle
+slot1@nemo2_gpu-b8523661fe@g3608.nemo.privat 1 NVIDIA L40S 16 129024 Unclaimed Idle
+slot1@nemo2_gpu-b8523661fe@g3608.nemo.privat 1 NVIDIA L40S GPU-d97c9059 16 129024 Unclaimed Idle 1797097235
+slot1@nemo2_gpu-b8523661fe@g3608.nemo.privat 1 NVIDIA L40S 16 129024 Unclaimed Idle
+slot1@nemo2_gpu-b8523661fe@g3608.nemo.privat 1 Unclaimed Idle
+## g3607_busy
+slot1_1@nemo2_gpu-56dcf99d9c@g3607.nemo.privat 4 NVIDIA L40S 24 256000 Claimed Busy
+slot1_1@nemo2_gpu-56dcf99d9c@g3607.nemo.privat 4 NVIDIA L40S 24 256000 Claimed Busy
+## test_absent_deepthought
+absent /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test
+absent /work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test
+absent /work/dwong/test_release_20261212/g5/test
+## test_absent_tasl2
+absent /home/dowling/r1_tracks/t1_tasl/runs/test
+absent /home/dowling/r1_tracks/t1_tasl/test
+absent /home/dowling/r1_tracks/t1_tasl/g5/test
+## release_hashes
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3  r1/c3/c1_rates.py
+## tips
+## remote_tips
+70ba7fcee49eb864c6e2a22463c60bade2f50821	main	2026-12-12 12:31:28 +0100
+eff33b7573d383296ad937019daf5460343d0cdf	coord/coordinator	2026-12-12 12:33:12 +0100
+1ad5eb18d6047600bd25741587e3b2e486c1f644	coord/compute	2026-12-12 18:10:45 +0100
+9a9cfd69204925d3e249282e94141c0b268ebd92	coord/local	2026-12-12 18:20:02 +0100
+c7312a689479350c69461a30067e7b3a85100a5a	coord/writer	2026-12-12 18:35:34 +0100
+## local_tmux
+## journal_after
+## after_2026-12-12T12:33Z
+2026-12-12T12:33:34+00:00 | compute/20261212-01 | deepthought | tmux | submitted
+2026-12-12T12:33:44+00:00 | compute/20261212-01 | deepthought | tmux | submitted
+count=2
+## job760361
+760361 0 2 1797097027 1797097104 slot1_22@c03-001-110 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r51/run.sh 1 0 4100
+## job760361
+760361 2 1797097027 1797097104 slot1_22@c03-001-110 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r51/run.sh undefined dwong@etp.kit.edu
+## job760065
+## job760065_history
+760065 3 undefined undefined
+## g3608_detail

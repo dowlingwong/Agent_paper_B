@@ -1,0 +1,19 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T17:43:44Z
+## host
+deepthought2
+dwong
+## gpu
+0, NVIDIA L40S, 46068 MiB, 12303 MiB, 0 %, 570.211.01
+1, NVIDIA L40S, 46068 MiB, 12303 MiB, 0 %, 570.211.01
+## gpu_apps
+725240, python, 12294 MiB
+726300, python, 12294 MiB
+## tmux
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+## procs_own
+2182671 tmux new -d -s jepa_guard cd /ceph/dwong/jepa/code/6468582 && PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /home/dwong/anaconda3/bin/python3 scripts/jepa_guard.py --host deepthought2 --interval 120 --jobs-dir /ceph/dwong/jepa/jobs >> /ceph/dwong/jepa/jobs/guard_deepthought2_live.log 2>&1

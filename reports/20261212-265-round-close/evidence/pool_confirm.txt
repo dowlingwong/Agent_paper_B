@@ -1,0 +1,13 @@
+## utc
+2026-12-12T17:44:06Z
+## gpu_slots_2
+slot1@deepthought.etp.kit.edu 2 NVIDIA GeForce GTX TITAN X 10 256652 Unclaimed Idle
+slot1@deepthought2.etp.kit.edu 1 NVIDIA L40S 32 514535 Unclaimed Idle
+slot1_1@nemo2_gpu-56dcf99d9c@g3607.nemo.privat 4 NVIDIA L40S 24 256000 Claimed Busy
+slot1@nemo2_gpu-b8523661fe@g3608.nemo.privat 1 NVIDIA L40S 16 129024 Unclaimed Idle
+## nemo2_free
+slot1@nemo2_gpu-b8523661fe@g3608.nemo.privat 1 Unclaimed Idle
+## totals
+
+## dwong
+760361 2

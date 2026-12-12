@@ -1,0 +1,34 @@
+## utc
+2026-12-12T17:44:05Z
+## host
+ucrtasl
+zli538
+## gpu
+0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 26235 MiB, 99 %, 545.23.08
+1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+4, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+5, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+6, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+7, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+## gpu_apps
+1788516, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6504 MiB
+1793534, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6380 MiB
+1794332, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6812 MiB
+1795377, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 6380 MiB
+## tmux
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+## procs_own
+341450 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+407308 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+408905 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+411005 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+414209 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+415235 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+429729 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+440804 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+466880 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+473577 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
