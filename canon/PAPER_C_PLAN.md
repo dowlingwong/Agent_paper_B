@@ -13,6 +13,9 @@ the development case, with tabular and OpenML descriptive. Follow R1-PAPERC-E2-F
 [Q2 design under review](https://github.com/dowlingwong/Agent_paper_B/blob/40eb133df756cc69287c1c3cf7736cbe458bff2e/docs/r1/proposals/PAPERC_Q2_DIGITS_E2_REAL_FORK_DESIGN_20261210.md)
 is the specification for the proposed fork test. New controls below are proposals for that review.
 
+Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
+multi-root work. Preserve complete paired starts, stage limits and independent audits.
+
 ## 1. Research question
 
 Paper B changes information about the present edit. Here the key intervention holds the current

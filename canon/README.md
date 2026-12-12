@@ -56,6 +56,13 @@ what each choice blocks, and the reply that approves it. Keep independent work m
 8. **Other users' processes and files are never touched.** Shared hosts keep their limits (`COMPUTE.md`).
 9. **Files are written in English. The author is addressed in Chinese, briefly.**
 
+## Batch operations
+
+The [batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) is shared by all roles. Use it for
+eligible, authorized multi-root work. Existing notes and one-time operations retain their original
+controls. Check the [recovery sequence](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#recovery-before-dispatch)
+after a checkout or shared Git directory moves.
+
 ## How work moves
 
 The repository carries the messages (R1-AUTONOMY):

@@ -2095,6 +2095,12 @@ start experiments, change a proof status or publish results is implied.
 | R1-ICML-PREDICTION-VALUE | **Paper B.** Ask when a better proposal forecast improves the final result of automated research. Explain each link from predictive skill to action utility to audited campaign gain. Keep the D.3 endpoint in R1-ALIGN-OUTCOME, all declared contrasts, C1, C2 and the registered gate. Give the task prior and fitted LADDER a visible role. Prioritize alignment ablations, independent cap comparisons and empirical checks of the threshold-loss proposition. Promotion requires R1-PROOF-POLICY and evidence under [§4C](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#c-can-the-threshold-proposition-predict-where-a-static-rule-loses-value). Keep the original reading and its qualification under R1-D3A-READING-B. Preserve R1-SUBMISSION-MIN as amended and R1-STEP-ORDER. |
 | R1-PAPERC-LOOKAHEAD-SCOPE | **Paper C.** Predict before acting where continuation effects change the preferred action, test signed terminal benefit with fresh paired forks (Q2), then test complete policies (Q1). Preserve the existing RL go/no-go for Q3 and exclude B test seeds. The present stage remains design only. New comparisons, evidence blocks and study-specific approvals follow the binding Paper C rows. |
 
+### Batch execution policy for Papers B and C
+
+| ID | Decision |
+|---|---|
+| R1-BC-BATCH-POLICY | The author requested adoption of stage-level authorization, automatic collection and batch review. The [operating procedure](runbooks/BATCH_EXECUTION.md) adapts those rules to paired roots. Proposed batch sizes and concurrency are scheduling defaults for new eligible stages, subject to their own approved manifests. Check isolation, reconcile costs, preserve scientific failures and stop on exceptions. Existing signatures, frozen order, caps, reporting thresholds, eligibility and retry limits remain unchanged. No release, unblinding, scoring or new collection is authorized by this entry. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.

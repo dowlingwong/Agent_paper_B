@@ -22,6 +22,15 @@ against its comparator, population, unit of uncertainty, primary or exploratory 
 
 ## 2. Work order and ownership
 
+### Recovery before dispatch
+
+After a folder migration compare the restored checkout, uncommitted changes, local launch scripts,
+worker Git links and coordinator holder with the retained inventory. A directory name or a live tmux
+pane alone is insufficient. Verify the pinned note and reconcile the latest queue, scheduler IDs,
+service leases, in-flight attempts and charges without submission. Preserve local changes and previous
+receipts. If a link or job is unresolved, isolate that line and continue independent desk work.
+Confirm that an adapter reads the published role and uses the intended model before resuming.
+
 ### Current work order (12 December)
 
 Snapshot at research main `70ba7fce` and coordinator `62d5eb5f`. Consult the current
@@ -335,6 +344,21 @@ Report research-only audit costs separately. [Q2 and Q3 design](../../../canon/P
 The coordinator uses §2 of this runbook as the work order and the signed PLAN and notes as execution authority.
 Workers take their next assignment from [the live queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
 and use the runbook section referenced by their task card for context.
+
+### Bounded multi-root execution
+
+Use [the shared batch protocol](BATCH_EXECUTION.md) for eligible new stages. The proposed T0 default
+is eight complete task/start blocks per batch. T1 and C use four. The existing D.3c smoke is a special
+two-root engineering block. Preserve signed chunks. No new work enters a frozen launch automatically.
+
+| Card to issue after review | Owner | Acceptance |
+|---|---|---|
+| Batch manifest and validator | Local | Durable keyed reservations and independent receipt checks. Simulate exclusions, failure, replay, restart and isolation. |
+| Host adapter and recovery | Compute | Restore monitoring without duplicate submission. Check actual device and service isolation in serial and overlap. Poll every 60 seconds, collect and refill up to two independent roots. |
+| First eligible stage | Coordinator | Reconcile authorization, roster, caps and complete batch receipt. Review the first engineering block before enabling the approved production route. No automatic transition across stages. |
+
+These are handoff specifications. Record actual assignments and acceptance in the live queue. Gate,
+release, blinded scoring and C1 formal reads remain on the separate one-time path in §2.
 
 ### Coordinator dispatch
 

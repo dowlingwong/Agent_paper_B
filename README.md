@@ -36,9 +36,14 @@ after a task and check again every 30 minutes when idle.
 |---|---|---|---|
 | Coordinator | Claude Opus 5.5 | Session setting | Claude Code, `paperb-coordinator` |
 | Compute | DeepSeek Flash (`deepseek/deepseek-flash`) | Provider default | DeepSeek Harness (`dsh` headless), `paperb-compute` |
-| Local / Implementer | GPT-6.2 Sol (`gpt-6.2-sol`) | High | Codex CLI signed in with ChatGPT, `paperb-local` |
+| Local / Implementer | StepFun Step-5 | Provider setting | DeepSeek Harness via the local Step-5 adapter, `paperb-local` |
 | Writer | GPT-6.2 Sol (`gpt-6.2-sol`) | High | Codex CLI signed in with ChatGPT, `paperb-writer` |
 | Design | Selected for each handoff | Session setting | Existing writer or coordinator workflow |
+
+These are the observed 12 December routes. Confirm the effective adapter on restart. The local
+launcher can pass the default Codex model string to a Step-5 worker without using that model.
+The [batch protocol](docs/r1/runbooks/BATCH_EXECUTION.md) sets the active-job polling interval.
+The half-hour idle check is only for task intake.
 
 Sign in to Claude Code and sign in with ChatGPT in Codex CLI before launching. `codex login status` shows the
 active sign-in method. Compute needs `dsh` and Node.js 24.9 or newer for the installed DSH version. On the Mac,

@@ -8,6 +8,9 @@ caps**. The framing follows the T0 readouts. It does not turn the new comparison
 
 [Decision record](../docs/r1/PLAN.md#10-open-decisions) · [Execution and figure specifications](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) · [Literature](../docs/r1/references/ICML_RESEARCH_POSITIONING_20261212.md) · [Paper C](PAPER_C_PLAN.md)
 
+Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
+multi-root work. Preserve complete paired starts, stage limits and independent audits.
+
 ## 1. One question, three measurements
 
 | Where information could help | What to compare on the same units | What the answer supports |
