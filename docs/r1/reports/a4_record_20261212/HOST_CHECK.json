@@ -1,0 +1,11 @@
+{
+ "artifacts_verified": true,
+ "checker_code_sha256": "c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8",
+ "code_commit": "265d16162c1e1738d5677dcf0b1894fb7d18cb64",
+ "host_evidence_verified": true,
+ "n_predictions": 6658,
+ "pass": true,
+ "record_sha256": "2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63",
+ "schema": "r1_c3_a4_host_check/v1",
+ "verification_scope": "core source/prediction rederivation, PRE-SELECT schema, signed host admission and measured-peak evidence, host-evidence chronology and pinned transitive file hashes; recursive journal semantics and call/token accounting are not claimed"
+}

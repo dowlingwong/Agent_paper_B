@@ -1,0 +1,26 @@
+{
+ "choice": "A4",
+ "dev_values": {
+  "A4": -13.470803295020957
+ },
+ "left_out": {},
+ "per_node": {
+  "digits_mlp": -0.2073284633910082,
+  "mlab_cifar10": -16.767387198270306,
+  "mlab_imdb": -11.047351587486572,
+  "mlab_ogbn_arxiv": -30.684543024909146,
+  "mlgym_breakout_minatar": -13.933881827498853,
+  "mlgym_cifar10": -10.306161732448407,
+  "mlgym_fmnist": -31.287167778513997,
+  "mlgym_houseprice": -52.57261902334756,
+  "mlgym_titanic": -29.219435514604967,
+  "openml_breast_w": -3.373333176314505,
+  "openml_climate": -0.21913057865555507,
+  "openml_credit_approval": -2.1561925865028786,
+  "openml_ionosphere": -1.4152082888390347,
+  "openml_sonar": -0.5785990717697249,
+  "openml_wdbc": -11.372112121066705,
+  "tabular_mlp": -0.39240074671609926
+ },
+ "schema": "r1_c3_a4_preselect/v1"
+}
