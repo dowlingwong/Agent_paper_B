@@ -1198,3 +1198,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **04:00:** A4 disclosure manuscript review ACCEPTED WITH MINORS (b0f039ec; facts verified, builds rc 0; wording m1–m4 with exact text) → Writer applies; coordinator merges to manuscript main after diff check.
 
 **04:05:** A4 calibration disclosure (reviewed wording, exact match to review text) + review MERGED to paper_B_manuscript main. Writer card 20261212-01 closed. Local still on P0 release path (unpushed, step ~295); Compute idle.
+
+**04:35:** Local P0 release path + supersession draft pushed (local-20261212-01-release-path-supersession d20e7f50; worker review accepted 7d4c33b6 w/ minor): release.py replacement, release_prerequisites.py, tests, filled supersession draft, C1 chain-checkout binding. Coordinator full suite base vs tip running + tier-E Claude review routed (incl. merge order vs signature, since release.py must stay 5b5f6d4f on main until the supersession is signed).
