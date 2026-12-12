@@ -96,17 +96,51 @@ def test_fashion_mnist_constants_bind_the_reviewed_vectors():
     assert constants.noise["mlgym_fmnist"]["sigma_node"] == 0.004375999475774913
 
 
-def test_start_code_pin_ignores_materialized_data_bytes(tmp_path):
-    from autoresearch.trackg.diff_support import code_state_hashes
-    document = json.loads((FIXTURE / "node_spec.json").read_text())
-    spec = TrackGNodeSpec.from_mapping(document)
+def test_node_code_manifest_pins_frozen_code_and_excludes_data_symlink(tmp_path):
     node = tmp_path / "node"
-    shutil.copytree(FIXTURE / "node", node)
-    before, _ = code_state_hashes(node, spec.to_base_node_spec())
-    (node / "data").mkdir(exist_ok=True)
-    (node / "data" / "test_y.npy").write_bytes(b"synthetic protected-name sentinel")
-    after, _ = code_state_hashes(node, spec.to_base_node_spec())
-    assert after == before
+    node.mkdir()
+    (node / "train.py").write_text("print('editable')\n")
+    (node / "ar_parent.py").write_text("print('frozen')\n")
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "test_y.npy").write_bytes(b"synthetic protected-name sentinel")
+    (node / "data").symlink_to(data, target_is_directory=True)
+    before, _ = S._node_code_manifest(node)
+    (data / "test_y.npy").write_bytes(b"changed protected-name sentinel")
+    after_data_change, _ = S._node_code_manifest(node)
+    assert after_data_change == before
+    (node / "ar_parent.py").write_text("print('tampered frozen')\n")
+    after_code_change, _ = S._node_code_manifest(node)
+    assert after_code_change != before
+
+
+def test_smoke_snapshot_copier_omits_external_data(tmp_path):
+    node = tmp_path / "node"
+    node.mkdir()
+    (node / "train.py").write_text("print('editable')\n")
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "test_y.npy").write_bytes(b"synthetic protected-name sentinel")
+    (node / "data").symlink_to(data, target_is_directory=True)
+    target = tmp_path / "snapshot"
+    _digest, manifest = S._copy_smoke_code_tree(node, target)
+    assert not (target / "data").exists()
+    assert "data" not in manifest["files"]
+    assert b"protected-name sentinel" not in b"".join(path.read_bytes() for path in target.rglob("*") if path.is_file())
+
+
+def test_staged_node_tree_requires_external_data_symlink(tmp_path):
+    node = tmp_path / "node"
+    node.mkdir()
+    (node / "train.py").write_text("print('editable')\n")
+    data = tmp_path / "data"
+    data.mkdir()
+    (node / "data").mkdir()
+    with pytest.raises(S.SmokeStop, match="external symlink"):
+        S._validate_staged_node_tree({"node_dir": str(node)})
+    (node / "data").rmdir()
+    (node / "data").symlink_to(data, target_is_directory=True)
+    S._validate_staged_node_tree({"node_dir": str(node)})
 
 
 def test_real_resource_limits_bind_the_signed_worker_envelope():
