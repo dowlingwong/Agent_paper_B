@@ -1,0 +1,31 @@
+{
+ "draft_commit": "ad96064330ee7b101a69a1bff671fe124467cbcf",
+ "implementation_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+ "note": "Simulated local refs only; no push, release, label or evaluation read.",
+ "protected_partition_accesses": [],
+ "review_only_commit": "b563dc72c88ff26f10265ff0efd26a550889dbec",
+ "signed_copy_commit": "c40f5d27687393d58a3ec7062a4cf83734936c04",
+ "signed_copy_sha256": "985f1e4867aa07599d3743cd8c70298975d847bff04dca920344bfedaff4dc62",
+ "supersession_row_commit": "7cf7bbc0de6d4b9e7d3421f5d2e7d22570d1923a",
+ "test_row_commit": "ae6ad3f05dadc46668dafe054e063490b0fbf8e4",
+ "tiers": {
+  "T0": {
+   "a4_status": "supplementary",
+   "decision_sha256": "e28edacb0f8c7e31b85c328a0020849f2a89a04479566034902224ad3ff4f66d",
+   "prerequisites": "PASS",
+   "row_id": "R1-S2-LABELS-TEST-RELEASE",
+   "sealed_proof": "PASS",
+   "test_released": true,
+   "unit5_chain_status": "committed"
+  },
+  "T1": {
+   "a4_status": "supplementary",
+   "decision_sha256": "375062cd1a9a951a34e350be2e10608ac88c97182ae1df864c69d9f8d611cd9a",
+   "prerequisites": "PASS",
+   "row_id": "R1-T1-LABELS-TEST-RELEASE",
+   "sealed_proof": "PASS",
+   "test_released": true,
+   "unit5_chain_status": "committed"
+  }
+ }
+}
