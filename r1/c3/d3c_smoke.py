@@ -18,10 +18,12 @@ import json
 import math
 import os
 import re
+import shutil
 import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from contextlib import contextmanager
@@ -31,6 +33,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable, Mapping
 from urllib.parse import urlparse
+from urllib.request import urlopen
 
 from r1.c3 import d3c_control as CC
 from r1.c3 import d3c_namespaces as N
@@ -48,6 +51,7 @@ SUMMARY_SCHEMA = "r1_d3c_smoke_summary/v1"
 ADDENDUM_SCHEMA = "r1_d3c_launch_binding/v1"
 FINAL_FIXTURE_SCHEMA = "d3c_final_fixture_receipt/v1"
 MATCHED_SUITE_SCHEMA = "d3c_s2_matched_full_suite/v1"
+PRIOR_ATTEMPTS_SCHEMA = "d3c_prior_attempts/v1"
 NOTE_KEYS = {
     "approved", "stage", "classification", "signed_by", "signed_utc", "paper_commit",
     "harness_commit", "launch_spec_sha256", "independent_review_commit",
@@ -95,6 +99,142 @@ def _refuse_protected_runtime_path(path: str | Path, label: str, *, synthetic_fi
         allowed = synthetic_fixture and "d3c_fixed_smoke" in parts and path.resolve().is_relative_to(repo)
         if not allowed:
             raise SmokeStop(f"{label} uses a protected test/evaluation/label path")
+
+
+def _node_code_manifest(root: str | Path) -> tuple[str, dict[str, Any]]:
+    """Hash every non-data node-kit file, including frozen code, without following data."""
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise SmokeStop("the staged node root is absent or a symlink")
+    files: dict[str, dict[str, Any]] = {}
+    dirs: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        current = Path(dirpath)
+        try:
+            refuse_sealed(current)
+        except RuntimeError as exc:
+            raise SmokeStop("the staged node tree enters a sealed path") from exc
+        kept = []
+        for name in sorted(dirnames):
+            if name in T.IGNORED_DIRS or (current == root and name == "data"):
+                continue
+            path = current / name
+            if path.is_symlink():
+                target = os.readlink(path)
+                resolved = (path.parent / target).resolve()
+                if os.path.isabs(target) or not str(resolved).startswith(str(root.resolve()) + os.sep):
+                    raise SmokeStop(f"node-kit symlink escapes the code tree: {path.relative_to(root)}")
+                files[path.relative_to(root).as_posix()] = {"type": "symlink", "target": target}
+            else:
+                kept.append(name)
+        dirnames[:] = kept
+        dirs.append(current.relative_to(root).as_posix())
+        for name in sorted(filenames):
+            if name.endswith(T.IGNORED_SUFFIXES):
+                continue
+            path = current / name
+            rel = path.relative_to(root).as_posix()
+            try:
+                refuse_sealed(path)
+            except RuntimeError as exc:
+                raise SmokeStop("the staged node tree enters a sealed file") from exc
+            if path.is_symlink():
+                target = os.readlink(path)
+                resolved = (path.parent / target).resolve()
+                if os.path.isabs(target) or not str(resolved).startswith(str(root.resolve()) + os.sep):
+                    raise SmokeStop(f"node-kit symlink escapes the code tree: {rel}")
+                files[rel] = {"type": "symlink", "target": target}
+            elif path.is_file():
+                data = path.read_bytes()
+                files[rel] = {"type": "file", "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            else:
+                raise SmokeStop(f"node-kit contains a special file: {rel}")
+    manifest = {"schema": T.SCHEMA, "files": files, "dirs": sorted(set(dirs))}
+    digest = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":"),
+                                       allow_nan=False).encode()).hexdigest()
+    return digest, manifest
+
+
+def _validate_staged_node_tree(runtime: Mapping[str, Any]) -> None:
+    root = Path(runtime["node_dir"])
+    data = root / "data"
+    if not data.is_symlink():
+        raise SmokeStop("the staged FMNIST tree must keep data as an external symlink, not materialized bytes")
+    target = data.resolve()
+    if not target.is_dir() or target.is_relative_to(root.resolve()):
+        raise SmokeStop("the FMNIST data symlink must resolve to an external dataset directory")
+    _node_code_manifest(root)
+
+
+def _copy_smoke_code_tree(src: str | Path, dst: str | Path) -> tuple[str, dict[str, Any]]:
+    """C5 snapshot copier that omits the external data link and never reads its target."""
+    src = Path(src)
+    def ignore(directory, names):
+        ignored = {name for name in names if name in T.IGNORED_DIRS or name.endswith(T.IGNORED_SUFFIXES)}
+        if Path(directory) == src:
+            ignored.add("data")
+        return ignored
+    with tempfile.TemporaryDirectory(prefix="d3c-code-snapshot-") as temporary:
+        filtered = Path(temporary) / "tree"
+        shutil.copytree(src, filtered, symlinks=True, ignore=ignore)
+        return T.copy_tree(filtered, dst)
+
+
+def _relative_pids(root_pid: int) -> set[int]:
+    """Current process plus its ancestors and descendants, from read-only /proc metadata."""
+    ppid: dict[int, int] = {}
+    try:
+        entries = list(Path("/proc").iterdir())
+    except OSError as exc:
+        raise SmokeStop(f"cannot read process metadata: {exc}") from exc
+    for entry in entries:
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+            fields = stat[stat.rfind(")") + 2:].split()
+            ppid[int(entry.name)] = int(fields[1])
+        except (OSError, ValueError, IndexError):
+            continue
+    relatives = {root_pid}
+    for pid in list(ppid):
+        if pid in relatives:
+            continue
+        parent = ppid.get(pid)
+        if parent in relatives:
+            relatives.add(pid)
+    for pid in list(relatives):
+        parent = ppid.get(pid)
+        while parent in ppid and parent not in relatives:
+            relatives.add(parent)
+            parent = ppid.get(parent)
+    changed = True
+    while changed:
+        changed = False
+        for pid, parent in ppid.items():
+            if parent in relatives and pid not in relatives:
+                relatives.add(pid)
+                changed = True
+    return relatives
+
+
+def _validate_live_proposer(runtime: Mapping[str, Any]) -> dict[str, Any]:
+    identity = _json_pin(runtime["proposer_identity_path"], runtime["proposer_identity_sha256"],
+                         "proposer identity")
+    base = runtime["proposer"]["base_url"].rstrip("/")
+    try:
+        with urlopen(base + "/health", timeout=30) as response:
+            health = json.loads(response.read().decode("utf-8"))
+        with urlopen(base + "/models", timeout=30) as response:
+            models = json.loads(response.read().decode("utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise SmokeStop(f"the live proposer health/model preflight failed: {exc}") from exc
+    if not isinstance(health, dict) or health.get("status") != "ok":
+        raise SmokeStop("the live proposer health response is not ready")
+    ids = [row.get("id") for row in models.get("data", []) if isinstance(row, dict)] if isinstance(models, dict) else []
+    if identity["model"] not in ids:
+        raise SmokeStop("the live proposer does not expose the pinned model id")
+    return {"health": "ok", "model": identity["model"], "base_url": base}
 
 
 def sha256_file(path: str | Path) -> str:
@@ -169,18 +309,19 @@ ADDENDUM_KEYS = {
     "schema", "note_sha256", "launch_spec_sha256", "independent_review_commit",
     "launch_id_and_fresh_attempt_root", "driver_sha256", "final_fixture_receipt_path",
     "final_fixture_receipt_sha256", "matched_suite_receipt_path", "matched_suite_receipt_sha256",
-    "paper_file_pins_sha256", "harness_file_pins_sha256", "snapshot_policy_path",
-    "snapshot_policy_sha256",
+    "prior_attempts_path", "prior_attempts_sha256", "paper_file_pins_sha256", "harness_file_pins_sha256",
+    "snapshot_policy_path", "snapshot_policy_sha256",
 }
 
 
 def load_launch_binding(path: str | Path, expected_sha256: str, note_sha256: str) -> dict[str, str]:
     path = Path(path)
-    digest = sha256_file(path)
+    raw = _read_file_bytes(path, "launch-binding addendum")
+    digest = hashlib.sha256(raw).hexdigest()
     if digest != expected_sha256:
         raise SmokeStop("the launch-binding addendum SHA-256 differs from the launch input")
     try:
-        text = _read_file_bytes(path, "launch-binding addendum").decode("utf-8")
+        text = raw.decode("utf-8")
         payload = json.loads("\n".join(_fenced_blocks(text)[-1]))
     except (UnicodeError, json.JSONDecodeError, IndexError) as exc:
         raise SmokeStop(f"the launch-binding addendum is invalid: {exc}") from exc
@@ -189,7 +330,7 @@ def load_launch_binding(path: str | Path, expected_sha256: str, note_sha256: str
     if payload["note_sha256"] != note_sha256:
         raise SmokeStop("the launch-binding addendum binds another signed note")
     for key in ("launch_spec_sha256", "driver_sha256", "final_fixture_receipt_sha256",
-                "matched_suite_receipt_sha256", "paper_file_pins_sha256",
+                "matched_suite_receipt_sha256", "prior_attempts_sha256", "paper_file_pins_sha256",
                 "harness_file_pins_sha256", "snapshot_policy_sha256"):
         if not HEX.fullmatch(str(payload[key])):
             raise SmokeStop(f"the launch-binding addendum has an invalid {key}")
@@ -197,23 +338,25 @@ def load_launch_binding(path: str | Path, expected_sha256: str, note_sha256: str
         raise SmokeStop("the launch-binding addendum has an invalid independent review commit")
     if not payload["launch_id_and_fresh_attempt_root"] or \
             not payload["final_fixture_receipt_path"] or not payload["matched_suite_receipt_path"] or \
-            not payload["snapshot_policy_path"]:
-        raise SmokeStop("the launch-binding addendum has an empty launch/fixture/suite/snapshot binding")
+            not payload["prior_attempts_path"] or not payload["snapshot_policy_path"]:
+        raise SmokeStop("the launch-binding addendum has an empty launch/fixture/suite/attempt/snapshot binding")
     _check_file_pin(payload["final_fixture_receipt_path"], payload["final_fixture_receipt_sha256"],
                     "final fixture receipt")
     _check_file_pin(payload["matched_suite_receipt_path"], payload["matched_suite_receipt_sha256"],
                     "matched full-suite receipt")
+    _check_file_pin(payload["prior_attempts_path"], payload["prior_attempts_sha256"], "prior attempts receipt")
     _check_file_pin(payload["snapshot_policy_path"], payload["snapshot_policy_sha256"], "snapshot policy")
     return payload
 
 
 def load_runtime(path: str | Path, expected_sha256: str) -> tuple[dict[str, Any], str]:
     path = Path(path)
-    digest = sha256_file(path)
+    raw = _read_file_bytes(path, "smoke runtime")
+    digest = hashlib.sha256(raw).hexdigest()
     if digest != expected_sha256:
         raise SmokeStop("the smoke runtime SHA-256 differs from the launch spec")
     try:
-        runtime = json.loads(_read_file_bytes(path, "smoke runtime").decode("utf-8"))
+        runtime = json.loads(raw.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError) as exc:
         raise SmokeStop(f"the smoke runtime is invalid: {exc}") from exc
     if not isinstance(runtime, dict) or runtime.get("schema") != RUNTIME_SCHEMA:
@@ -256,8 +399,18 @@ def _validate_final_fixture_receipt(binding: Mapping[str, str], spec: R.LaunchSp
         raise SmokeStop("the final fixture receipt is incomplete or not PASS")
     if receipt.get("harness_commit") != spec.harness_commit or \
             not COMMIT.fullmatch(str(receipt.get("candidate_commit", ""))) or \
-            not HEX.fullmatch(str(receipt.get("candidate_tree", ""))):
+            not (COMMIT.fullmatch(str(receipt.get("candidate_tree", ""))) or
+                 HEX.fullmatch(str(receipt.get("candidate_tree", "")))):
         raise SmokeStop("the final fixture receipt binds another harness or candidate")
+    repo = Path(__file__).resolve().parents[2]
+    try:
+        candidate_tree = subprocess.check_output(
+            ["git", "-C", str(repo), "rev-parse", f"{receipt['candidate_commit']}^{{tree}}"],
+            text=True).strip()
+    except subprocess.CalledProcessError as exc:
+        raise SmokeStop("the final fixture candidate commit is not available") from exc
+    if candidate_tree != receipt["candidate_tree"]:
+        raise SmokeStop("the final fixture candidate tree does not match its commit")
     if receipt.get("protected_partition_reads") != 0 or receipt.get("pytest_skipped") != 0 or \
             type(receipt.get("pytest_passed")) is not int or receipt["pytest_passed"] < 2 or \
             receipt.get("distinct_verify_pairs") is not True:
@@ -277,6 +430,34 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
     if not isinstance(receipt.get("base"), dict) or not isinstance(receipt.get("tip"), dict) or \
             "r1/tests" not in str(receipt.get("command", "")):
         raise SmokeStop("the matched full-suite receipt lacks the two suite summaries or command")
+    base_ids, tip_ids = receipt.get("base_failure_error_ids"), receipt.get("tip_failure_error_ids")
+    if not isinstance(base_ids, list) or not isinstance(tip_ids, list) or \
+            any(not isinstance(value, str) for value in base_ids + tip_ids):
+        raise SmokeStop("the matched full-suite receipt lacks FAILED/ERROR id lists")
+    if set(tip_ids) - set(base_ids):
+        raise SmokeStop("the matched full-suite receipt has new FAILED/ERROR ids despite its flag")
+    for label, ids in (("base", base_ids), ("tip", tip_ids)):
+        counts = receipt[label]
+        if type(counts.get("failed")) is not int or type(counts.get("errors")) is not int or \
+                counts["failed"] + counts["errors"] != len(set(ids)):
+            raise SmokeStop(f"the matched full-suite {label} counts do not reconcile with its id list")
+
+
+def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out_root: Path) -> dict[str, Any]:
+    receipt = _json_pin(binding["prior_attempts_path"], binding["prior_attempts_sha256"], "prior attempts receipt")
+    if receipt.get("schema") != PRIOR_ATTEMPTS_SCHEMA or receipt.get("current_attempt") != spec.attempt or \
+            not isinstance(receipt.get("attempts"), list):
+        raise SmokeStop("the prior-attempts receipt has the wrong schema or current attempt")
+    attempts = receipt["attempts"]
+    if [row.get("attempt") for row in attempts if isinstance(row, dict)] != list(range(1, spec.attempt)):
+        raise SmokeStop("the prior-attempts receipt does not cover every earlier attempt in order")
+    for row in attempts:
+        if set(row) != {"attempt", "launch_id", "root", "seal_sha256"} or \
+                not isinstance(row["launch_id"], str) or not row["launch_id"] or \
+                not isinstance(row["root"], str) or not row["root"] or \
+                not HEX.fullmatch(str(row["seal_sha256"])) or Path(row["root"]).resolve() == out_root.resolve():
+            raise SmokeStop("a prior-attempts receipt row is incomplete or aliases the current root")
+    return receipt
 
 
 def _validate_live_checkout(repo: Path, spec: R.LaunchSpec) -> None:
@@ -353,6 +534,10 @@ def _validate_live_runtime(runtime: Mapping[str, Any], spec: R.LaunchSpec) -> di
     requested = set(runtime["worker_cpu_list"])
     if not requested <= set(affinity):
         raise SmokeStop(f"worker CPU list {sorted(requested)} is outside the process affinity {affinity}")
+    placement = P.Request.from_mapping(runtime["placement"])
+    required_mib = placement.required_worker_mib + placement.required_sidecar_mib + placement.headroom_mib
+    if int(memory_max) < required_mib:
+        raise SmokeStop(f"cgroup memory.max {memory_max} is below the signed placement reserve {required_mib}")
     matches = []
     for row in gpu_rows:
         values = [value.strip() for value in row.split(",")]
@@ -363,6 +548,7 @@ def _validate_live_runtime(runtime: Mapping[str, Any], spec: R.LaunchSpec) -> di
     gpu_uuid, gpu_model, driver = matches[0]
     if gpu_model != spec.gpu_models[N.SMOKE_NODE]:
         raise SmokeStop(f"worker GPU model {gpu_model!r} differs from {spec.gpu_models[N.SMOKE_NODE]!r}")
+    relatives = _relative_pids(os.getpid())
     for pid in runtime["own_pids"]:
         try:
             owner = Path(f"/proc/{pid}").stat().st_uid
@@ -370,9 +556,14 @@ def _validate_live_runtime(runtime: Mapping[str, Any], spec: R.LaunchSpec) -> di
             raise SmokeStop(f"own PID {pid} is not live") from exc
         if owner != os.geteuid():
             raise SmokeStop(f"own PID {pid} belongs to another user")
+        if pid not in relatives:
+            raise SmokeStop(f"own PID {pid} is not the driver, its ancestor, or its descendant")
+    proposer = _validate_live_proposer(runtime)
     return {"cgroup_parent": str(cgroup), "memory_max": memory_max, "memory_swap_max": swap_max,
             "process_affinity": affinity, "worker_cpu_list": sorted(requested),
-            "gpu_uuid": gpu_uuid, "gpu_model": gpu_model, "gpu_driver": driver}
+            "required_placement_mib": required_mib,
+            "gpu_uuid": gpu_uuid, "gpu_model": gpu_model, "gpu_driver": driver,
+            "proposer": proposer}
 
 
 def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapping[str, Any], *,
@@ -415,11 +606,11 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
             raise SmokeStop("a harness file pin escapes the harness root")
         _check_file_pin(harness_root / path, digest, f"harness pin {relative}")
     policy = _json_pin(binding["snapshot_policy_path"], binding["snapshot_policy_sha256"], "snapshot policy")
-    if policy.get("schema") != "d3c_snapshot_policy/v1" or policy.get("materialized") is not True or \
-            policy.get("external_symlinks") is not False or \
+    if policy.get("schema") != "d3c_snapshot_policy/v1" or policy.get("code_only_snapshot") is not True or \
+            policy.get("data_symlink") is not True or policy.get("external_symlinks") is not True or \
             policy.get("dataset_manifest_sha256") != spec.pins["dataset"] or \
             not COMMIT.fullmatch(str(policy.get("approved_review_commit", ""))):
-        raise SmokeStop("the snapshot policy does not authorize a materialized, self-contained FMNIST tree")
+        raise SmokeStop("the snapshot policy does not authorize code-only snapshots with an external data symlink")
 
 
 def _check_file_pin(path: str | Path, expected: str, label: str) -> None:
@@ -797,6 +988,25 @@ def _run_log_oom(run_dir: str | Path) -> bool:
     return bool(re.search(r"(?i)(out of memory|CUBLAS_STATUS_ALLOC_FAILED|MemoryError)", text))
 
 
+def _sample_sidecar_memory(runtime: Mapping[str, Any], gpu_uuid: str, sidecar_pid: int | None) -> int:
+    if sidecar_pid is None:
+        return 0
+    try:
+        rows = subprocess.check_output([
+            "nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader,nounits",
+        ], text=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SmokeStop(f"cannot sample sidecar memory: {exc}") from exc
+    for line in rows.strip().splitlines():
+        values = [value.strip() for value in line.split(",")]
+        if len(values) == 3 and values[0] == gpu_uuid and values[1] == str(sidecar_pid):
+            try:
+                return int(float(values[2]))
+            except ValueError:
+                return 0
+    raise SmokeStop("the owned sidecar PID is not visible on the signed worker card")
+
+
 def _apply_shared_resource_reclassification(result: Any, monitor: _CoTenancyMonitor, outcome_mod: Any):
     """A shared-card timeout/OOM is infrastructure, never a proposal outcome."""
     if not monitor.foreign_seen or result.outcome is None:
@@ -923,8 +1133,10 @@ def exercise_sidecar_faults(deployment: Any, forecast_callable=None) -> dict[str
 
 def build_constants(path: str | Path, expected_sha256: str):
     from r1.c3.d3 import adapter
-    _check_file_pin(path, expected_sha256, "A2 constants")
-    obj = json.loads(_read_file_bytes(path, "A2 constants"))
+    raw = _read_file_bytes(path, "A2 constants")
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise SmokeStop("A2 constants differ from their launch-spec pin")
+    obj = json.loads(raw)
     entry = obj["nodes"][N.SMOKE_NODE]
     sigma = float(entry["sigma_node"])
     if not math.isfinite(sigma) or sigma <= 0:
@@ -994,9 +1206,12 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
         _read_file_bytes(runtime["node_spec_path"], "Fashion-MNIST node spec").decode("utf-8")))
     if node_spec.raw_sha256 != spec.node_spec_sha256[N.SMOKE_NODE]:
         raise SmokeStop("the Fashion-MNIST node spec differs from its launch pin")
-    start_code, _ = code_state_hashes(Path(runtime["node_dir"]), node_spec.to_base_node_spec())
+    if node_spec.isolation is None:
+        raise SmokeStop("the D.3c FMNIST worker must use the reviewed isolated node spec")
+    _validate_staged_node_tree(runtime)
+    start_code, _ = _node_code_manifest(runtime["node_dir"])
     if start_code != spec.pins["start_code"]:
-        raise SmokeStop("the start editable-code state differs from its launch-spec pin")
+        raise SmokeStop("the complete non-data node-kit code manifest differs from its launch-spec pin")
     if deployment is None:
         deployment, a3, constants = load_deployment(spec, runtime, booster_loader=booster_loader)
     else:
@@ -1008,7 +1223,9 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
     t0 = time.monotonic()
     forecast_intervals: list[dict[str, float]] = []
     worker_intervals: list[dict[str, float]] = []
+    proposer_intervals: list[dict[str, float]] = []
     co_tenancy_records: list[dict[str, Any]] = []
+    state = {"shared_resource_loss": False, "sidecar_peak_memory_mib": 0}
     cgroup_parent = Path(runtime["worker_cgroup_parent"])
 
     class TimedRunner(runner_mod.WorkingCopyRunner):
@@ -1026,6 +1243,8 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
             finally:
                 end = time.monotonic()
                 monitor.stop()
+                state["sidecar_peak_memory_mib"] = max(
+                    state["sidecar_peak_memory_mib"], monitor.sidecar_peak_memory_mib)
                 record = monitor.record(run_id, start - t0, end - t0)
                 co_tenancy_records.append(record)
                 worker_intervals.append({"start_s": start - t0, "end_s": end - t0,
@@ -1034,6 +1253,7 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
                 raise SmokeStop(f"co-tenancy monitoring failed for {run_id}: {monitor.errors[:3]}")
             replacement = _apply_shared_resource_reclassification(result, monitor, outcome_mod)
             if replacement is not None:
+                state["shared_resource_loss"] = True
                 record["shared_resource_reclassification"] = replacement.to_dict()
             if register and evaluated is not None and result.record.get("executed") and \
                     result.outcome is not None and result.outcome.kind != outcome_mod.INFRASTRUCTURE_FAILURE:
@@ -1045,14 +1265,44 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
             return result
 
     def timed_a5_forecast(online, _d=deployment, _p=a5_prior):
-        return _timed_forecast(lambda: d3c_sidecar.forecast_online(_d, _p, online),
-                               forecast_intervals, t0)
+        stop = threading.Event()
+        peak = [0]
+        errors: list[str] = []
+        def sample_memory():
+            while not stop.is_set():
+                try:
+                    peak[0] = max(peak[0], _sample_sidecar_memory(
+                        runtime, spec.worker["gpu_uuid"], sidecar_pid))
+                except BaseException as exc:
+                    errors.append(f"{type(exc).__name__}: {exc}")
+                    return
+                stop.wait(0.05)
+        sampler = threading.Thread(target=sample_memory, daemon=True)
+        sampler.start()
+        try:
+            forecast = _timed_forecast(lambda: d3c_sidecar.forecast_online(_d, _p, online),
+                                       forecast_intervals, t0)
+        finally:
+            stop.set()
+            sampler.join()
+        if errors:
+            raise SmokeStop(f"sidecar memory sampling failed: {errors[:3]}")
+        state["sidecar_peak_memory_mib"] = max(state["sidecar_peak_memory_mib"], peak[0])
+        return forecast
 
     built = {}
     for seed in N.SMOKE_INSTANCE_SEEDS:
-        chat = manager_mod.openai_compatible_chat(runtime["proposer"]["base_url"], timeout=600.0)
+        transport = manager_mod.openai_compatible_chat(runtime["proposer"]["base_url"], timeout=600.0)
+        def timed_chat(payload, _transport=transport):
+            start = time.monotonic()
+            try:
+                return _transport(payload)
+            finally:
+                end = time.monotonic()
+                proposer_intervals.append({"start_s": start - t0, "end_s": end - t0,
+                                           "duration_s": end - start})
         manager = manager_mod.V2DiffManager(
-            chat, runtime["proposer"]["model"], seed=seed,
+            timed_chat, runtime["proposer"]["model"], seed=seed,
             max_tokens=int(runtime["proposer"]["max_tokens"]),
             temperature=float(runtime["proposer"]["temperature"]), include_history=True,
             extra_payload={"cache_prompt": False})
@@ -1076,7 +1326,7 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
             built[(arm, N.SMOKE_NODE, seed)] = R.HarnessCampaign(
                 campaign_mod, spec, node_spec, Path(runtime["node_dir"]), manager, limits,
                 controllers, keep_rules, runtime["unisolated_reason"], interpreter=runtime["interpreter"],
-                runner_factory=TimedRunner)
+                runner_factory=TimedRunner, max_infra_reruns=0)
 
     def factory(arm, node, seed):
         return built[(arm, node, seed)].campaign(arm, node, seed)
@@ -1086,7 +1336,9 @@ def build_campaign_factory(spec: R.LaunchSpec, runtime: Mapping[str, Any], out_r
         Path(tree), node_spec.to_base_node_spec())[0]
     factory.forecast_intervals = forecast_intervals
     factory.worker_intervals = worker_intervals
+    factory.proposer_intervals = proposer_intervals
     factory.co_tenancy_records = co_tenancy_records
+    factory.shared_resource_loss_state = state
     factory.timed_a5_forecast = timed_a5_forecast
     return factory
 
@@ -1137,7 +1389,7 @@ def validate_smoke_campaign(target: Path, spec: R.LaunchSpec, arm: str, node: st
     # identity and every ledger value remain unchanged.
     account_campaign = dict(campaign)
     account_campaign["instance_seed"] = N.INSTANCE_BLOCKS[N.SMOKE_NODE][0]
-    account = O._account_campaign(account_campaign, spec.baseline_policy)
+    account = O._account_campaign(account_campaign, spec.baseline_policy, production=False)
     O._check_ended_on(account)
     executed = sum(1 for entry in campaign["ledger"] for row in entry.get("runs") or []
                    if row.get("executed") is True)
@@ -1177,22 +1429,27 @@ def _run_campaigns(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: A
                    out: Path, factory: Callable[..., Any], admission_factory: Callable[..., Any],
                    probe: Callable[..., Any], lease: FileLease) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     done, records, admissions = [], [], []
+    current = None
     try:
         for arm in spec.arms:
             for node in spec.nodes:
                 for seed in spec.instance_seeds[node]:
+                    current = {"arm": arm, "node": node, "instance_seed": seed}
                     worker, placement = admission_factory(spec, runtime, deployment, sidecar, probe, lease)
                     target = out / arm / node / R.instance_id(spec, node, seed)
                     R.run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
                                    charges=runtime.get("charges", {}).get(arm, {}),
                                    worker_admission=worker, prechecked=True,
-                                   code_state_hasher=getattr(factory, "code_state_hasher", None))
+                                   code_state_hasher=getattr(factory, "code_state_hasher", None),
+                                   tree_copier=_copy_smoke_code_tree)
                     records.append(validate_smoke_campaign(target, spec, arm, node, seed))
+                    done.append(R.campaign_id(spec, arm, node, seed))
+                    if getattr(factory, "shared_resource_loss_state", {}).get("shared_resource_loss"):
+                        raise SmokeStop("shared-card resource loss; the whole smoke needs a fresh attempt root")
                     end_worker, end_placement = admission_factory(spec, runtime, deployment, sidecar, probe, lease)
                     admissions.append({"arm": arm, "node": node, "instance_seed": seed,
                                        "worker": worker, "placement": placement,
                                        "end_worker": end_worker, "end_placement": end_placement})
-                    done.append(R.campaign_id(spec, arm, node, seed))
         starts: dict[tuple[str, int], set[str]] = {}
         for row in records:
             starts.setdefault((row["node"], row["instance_seed"]), set()).add(row["start_config_hash"])
@@ -1212,7 +1469,7 @@ def _run_campaigns(spec: R.LaunchSpec, runtime: Mapping[str, Any], deployment: A
         try:
             T.write_json_once(out / "CAMPAIGN-STOP.json", {"schema": R.STOP_SCHEMA, "stage": spec.stage,
                                                           "launch_id": spec.launch_id, "campaigns_done": done,
-                                                          "admissions": admissions,
+                                                          "failed_unit": current, "admissions": admissions,
                                                           "error": f"{type(exc).__name__}: {exc}"[:2000]})
         except Exception:
             pass
@@ -1271,7 +1528,7 @@ def _ledger_a5_counts(records: list[dict[str, Any]]) -> tuple[int, int]:
             continue
         for entry in campaign["ledger"]:
             forecast = (entry.get("control", {}).get("e1") or {}).get("forecast")
-            if isinstance(forecast, dict):
+            if isinstance(forecast, dict) and forecast.get("digest"):
                 forecasts += 1
                 fallbacks += int(bool(forecast.get("fallback")))
     return forecasts, fallbacks
@@ -1300,19 +1557,26 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
     """Run one fresh, approved eight-campaign smoke attempt, or refuse before creation."""
     note, note_digest = load_signed_note(note_path, note_sha256)
     binding = load_launch_binding(binding_path, binding_sha256, note_digest)
-    launch_digest = sha256_file(launch_path)
-    spec = R.load_launch(launch_path)
+    launch_raw = _read_file_bytes(launch_path, "D.3c launch spec")
+    launch_digest = hashlib.sha256(launch_raw).hexdigest()
+    try:
+        spec = R.LaunchSpec.from_launch(json.loads(launch_raw.decode("utf-8")))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise SmokeStop(f"the D.3c launch spec is invalid: {exc}") from exc
     if spec.stage != R.SMOKE_STAGE:
         raise SmokeStop("the live smoke driver accepts only stage d3c_smoke")
     runtime, runtime_digest = load_runtime(runtime_path, spec.notes.get("smoke_runtime_sha256", ""))
     validate_bindings(note, spec, runtime, launch_spec_sha256=launch_digest,
                       runtime_sha256=runtime_digest, binding=binding)
     validate_runtime_files(spec, runtime)
-    R.check_preconditions(spec)
+    namespace_check = R.check_preconditions(spec)
+    if namespace_check.get("verdict") != "PASS":
+        raise SmokeStop("the D.3c namespace preconditions did not pass")
     repo = Path(__file__).resolve().parents[2]
     if Path(note_path).resolve().is_relative_to(repo) or Path(binding_path).resolve().is_relative_to(repo):
         raise SmokeStop("the signed note and addendum must stay outside the launch checkout")
     out = _validate_attempt_root_binding(spec, binding, out_root)
+    prior_attempts = _validate_prior_attempts(binding, spec, out)
     if out.exists() or out.is_symlink():
         raise SmokeStop("the smoke attempt root exists; attempts never resume")
     try:
@@ -1377,8 +1641,11 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
         overlap = _interval_overlap_count(getattr(campaign_factory, "forecast_intervals", []),
                                           getattr(campaign_factory, "worker_intervals", []))
         co_tenancy = list(getattr(campaign_factory, "co_tenancy_records", []))
-        sidecar_peak = max((row.get("sidecar_peak_memory_mib", 0) for row in co_tenancy), default=0)
+        sidecar_peak = max([getattr(campaign_factory, "shared_resource_loss_state", {}).get(
+            "sidecar_peak_memory_mib", 0)] + [row.get("sidecar_peak_memory_mib", 0) for row in co_tenancy])
         stop_reasons = []
+        if getattr(campaign_factory, "shared_resource_loss_state", {}).get("shared_resource_loss"):
+            stop_reasons.append("shared_card_resource_loss")
         if forecasts == 0:
             stop_reasons.append("no_fresh_a5_forecasts")
         if share > 0.01:
@@ -1392,8 +1659,12 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
                    "launch": launch, "campaigns": records, "admissions": admissions,
                    "lease_held_seconds": time.monotonic() - lease_started if lease_started is not None else 0.0,
                    "fault_injection": fault_record, "real_sidecar_fixture": real_fixture,
+                   "namespace_check": namespace_check, "prior_attempts": prior_attempts,
                    "runtime_attestation": runtime_attestation, "co_tenancy": co_tenancy,
                    "sidecar_peak_memory_mib": sidecar_peak,
+                   "forecast_intervals": list(getattr(campaign_factory, "forecast_intervals", [])),
+                   "worker_intervals": list(getattr(campaign_factory, "worker_intervals", [])),
+                   "proposer_intervals": list(getattr(campaign_factory, "proposer_intervals", [])),
                    "forecast_worker_overlap_count": overlap,
                    "cleanup": {"sidecar_stopped": True, "lease_released": True, "errors": []},
                    "a5": {"forecasts": forecasts, "fallbacks": fallbacks, "share": share,
@@ -1407,19 +1678,31 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
     except BaseException as exc:
         cleanup_errors = [] if cleaned else _cleanup(sidecar, lease, sidecar_started)
         cleaned = True
+        summary_path = out / "smoke-summary.json"
+        if summary_path.is_file():
+            prior_summary = json.loads(_read_file_bytes(summary_path, "smoke summary"))
+            if prior_summary.get("verdict") == "PASS":
+                os.replace(summary_path, out / "smoke-summary.invalid.json")
         campaign_stop = None
         if (out / "CAMPAIGN-STOP.json").is_file():
             campaign_stop = json.loads(_read_file_bytes(out / "CAMPAIGN-STOP.json", "campaign STOP record"))
             done = campaign_stop.get("campaigns_done", done)
             admissions = campaign_stop.get("admissions", admissions)
         payload = {"schema": R.STOP_SCHEMA, "stage": spec.stage, "launch_id": spec.launch_id,
+                   "attempt": spec.attempt, "paper_commit": spec.paper_commit,
+                   "harness_commit": spec.harness_commit, "pins": dict(spec.pins),
                    "note_sha256": note_digest, "launch_binding_sha256": binding_sha256,
                    "launch_spec_sha256": launch_digest, "runtime_sha256": runtime_digest,
-                   "campaigns_done": done, "admissions": admissions,
+                   "campaigns_done": done, "failed_unit": campaign_stop.get("failed_unit") if campaign_stop else None,
+                   "admissions": admissions,
                    "lease_held_seconds": time.monotonic() - lease_started if lease_started is not None else 0.0,
                    "fault_injection": fault_record, "real_sidecar_fixture": real_fixture,
+                   "namespace_check": namespace_check, "prior_attempts": prior_attempts,
                    "runtime_attestation": runtime_attestation,
                    "co_tenancy": list(getattr(campaign_factory, "co_tenancy_records", [])),
+                   "forecast_intervals": list(getattr(campaign_factory, "forecast_intervals", [])),
+                   "worker_intervals": list(getattr(campaign_factory, "worker_intervals", [])),
+                   "proposer_intervals": list(getattr(campaign_factory, "proposer_intervals", [])),
                    "cleanup_errors": cleanup_errors, "campaign_stop": campaign_stop,
                    "error": f"{type(exc).__name__}: {exc}"[:2000]}
         if not (out / "STOP.json").exists():

@@ -74,15 +74,16 @@ def _world(tmp_path: Path, out_root: Path | None = None):
     harness_pin = harness_root / "src/autoresearch/trackg/campaign_v2_diff.py"
     harness_pin.parent.mkdir(parents=True)
     harness_pin.write_text("# synthetic harness pin\n")
+    paper_tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
     snapshot_policy = tmp_path / "snapshot-policy.json"
-    snapshot_policy.write_text(json.dumps({"schema": "d3c_snapshot_policy/v1", "materialized": True,
-                                           "external_symlinks": False,
+    snapshot_policy.write_text(json.dumps({"schema": "d3c_snapshot_policy/v1", "code_only_snapshot": True,
+                                           "data_symlink": True, "external_symlinks": True,
                                            "dataset_manifest_sha256": _sha(files["dataset_manifest_path"]),
                                            "approved_review_commit": paper}) + "\n")
     final_fixture = tmp_path / "final-fixture.json"
     final_fixture.write_text(json.dumps({
         "schema": S.FINAL_FIXTURE_SCHEMA, "pass": True, "harness_commit": harness,
-        "candidate_commit": paper, "candidate_tree": hashlib.sha256(b"candidate-tree").hexdigest(),
+        "candidate_commit": paper, "candidate_tree": paper_tree,
         "protected_partition_reads": 0, "pytest_passed": 2, "pytest_skipped": 0,
         "distinct_verify_pairs": True,
     }) + "\n")
@@ -121,7 +122,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "worker_runtime": _sha(files["worker_runtime_path"]),
         "dataset": _sha(files["dataset_manifest_path"]),
         "analysis": _sha(Path(O.__file__)),
-        "start_code": hashlib.sha256(b"start-code").hexdigest(),
+        "start_code": S._node_code_manifest(node)[0],
     })
     worker = payload["worker"]
     runtime["placement"] = {
@@ -143,9 +144,13 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "environment": {"python": "3.11.5", "pytest": "7.4.0", "lightgbm": "absent"},
         "base": {"failed": 105, "passed": 5558, "skipped": 187, "warnings": 2, "errors": 27},
         "tip": {"failed": 105, "passed": 5558, "skipped": 187, "warnings": 2, "errors": 27},
-        "base_failure_error_ids": [], "tip_failure_error_ids": [],
+        "base_failure_error_ids": [f"synthetic/id-{i}" for i in range(132)],
+        "tip_failure_error_ids": [f"synthetic/id-{i}" for i in range(132)],
         "new_failure_error_ids": [], "missing_failure_error_ids": [], "zero_new_failures": True,
     }) + "\n")
+    prior_attempts = tmp_path / "prior-attempts.json"
+    prior_attempts.write_text(json.dumps({"schema": S.PRIOR_ATTEMPTS_SCHEMA,
+                                          "current_attempt": 1, "attempts": []}) + "\n")
     note_path = tmp_path / "note.md"
     note_path.write_text(_note(paper_commit=paper, harness_commit=harness,
                                launch_spec_sha256=_sha(launch_path),
@@ -160,6 +165,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "final_fixture_receipt_sha256": _sha(final_fixture),
         "matched_suite_receipt_path": str(matched_suite),
         "matched_suite_receipt_sha256": _sha(matched_suite),
+        "prior_attempts_path": str(prior_attempts), "prior_attempts_sha256": _sha(prior_attempts),
         "paper_file_pins_sha256": S._mapping_sha(runtime["paper_file_pins"]),
         "harness_file_pins_sha256": S._mapping_sha(runtime["harness_file_pins"]),
         "snapshot_policy_path": str(snapshot_policy), "snapshot_policy_sha256": _sha(snapshot_policy),
@@ -540,3 +546,88 @@ def test_final_fixture_receipt_requires_no_skips_and_no_protected_reads(tmp_path
                "final_fixture_receipt_sha256": _sha(world["final_fixture"])}
     with pytest.raises(S.SmokeStop, match="no-skip, no-protected-read"):
         S._validate_final_fixture_receipt(binding, spec)
+
+
+def test_final_seal_failure_invalidates_canonical_pass(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    lease, sidecar, factory, admissions = _injected(world)
+    out = tmp_path / "attempt"
+    real_seal = S.T.seal
+    failed = False
+    def flaky_seal(root, **kwargs):
+        nonlocal failed
+        if Path(root) == out and not failed:
+            failed = True
+            raise OSError("synthetic final seal failure")
+        return real_seal(root, **kwargs)
+    monkeypatch.setattr(S.T, "seal", flaky_seal)
+    with pytest.raises(S.SmokeStop, match="final seal failure"):
+        _run(world, out, campaign_factory=factory, admission_factory=admissions,
+             lease_factory=lambda _paths: lease, sidecar_factory=lambda *_args: sidecar,
+             fault_exerciser=lambda _deployment: {})
+    assert not (out / "smoke-summary.json").exists()
+    assert (out / "smoke-summary.invalid.json").is_file()
+    assert (out / "STOP.json").is_file()
+    assert (out / "SHA256SUMS").is_file()
+
+
+def test_matched_suite_reconciles_failure_ids_not_only_flag(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    note, _ = S.load_signed_note(world["note"], _sha(world["note"]))
+    payload = json.loads(world["matched_suite"].read_text())
+    payload["tip_failure_error_ids"].append("synthetic/new-id")
+    payload["tip"]["failed"] += 1
+    world["matched_suite"].write_text(json.dumps(payload) + "\n")
+    binding = {"matched_suite_receipt_path": str(world["matched_suite"]),
+               "matched_suite_receipt_sha256": _sha(world["matched_suite"])}
+    with pytest.raises(S.SmokeStop, match="new FAILED/ERROR ids"):
+        S._validate_matched_suite_receipt(binding, note, spec)
+
+
+def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": []}
+    path = tmp_path / "prior.json"
+    path.write_text(json.dumps(receipt) + "\n")
+    binding = {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}
+    with pytest.raises(S.SmokeStop, match="every earlier attempt"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+    receipt["attempts"] = [{"attempt": 1, "launch_id": "d3c-test-a01",
+                            "root": str(tmp_path / "old"), "seal_sha256": "a" * 64}]
+    path.write_text(json.dumps(receipt) + "\n")
+    binding["prior_attempts_sha256"] = _sha(path)
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+
+
+def test_live_proposer_health_and_model_are_checked(monkeypatch):
+    class Response:
+        def __init__(self, payload):
+            self.payload = payload
+        def __enter__(self):
+            return self
+        def __exit__(self, *_args):
+            return False
+        def read(self):
+            return json.dumps(self.payload).encode()
+    runtime = {"proposer": {"base_url": "http://127.0.0.1:18080/v1"},
+               "proposer_identity_path": "/synthetic/proposer.json",
+               "proposer_identity_sha256": "a" * 64}
+    identity = {"model": "gemma4_31b", "base_url": "http://127.0.0.1:18080/v1",
+                "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
+                "context_tokens": 32768, "thinking": False, "schema": "manager_proposal/v2-diff",
+                "cache_prompt": False}
+    monkeypatch.setattr(S, "_json_pin", lambda *_args: identity)
+    def fake_urlopen(url, **_kwargs):
+        return Response({"status": "ok"} if url.endswith("/health") else {"data": [{"id": "gemma4_31b"}]})
+    monkeypatch.setattr(S, "urlopen", fake_urlopen)
+    assert S._validate_live_proposer(runtime)["model"] == "gemma4_31b"
+
+
+@pytest.mark.skipif(not Path("/proc").is_dir(), reason="Linux process metadata only")
+def test_own_pid_relatives_include_driver_and_parent():
+    relatives = S._relative_pids(os.getpid())
+    assert os.getpid() in relatives and os.getppid() in relatives

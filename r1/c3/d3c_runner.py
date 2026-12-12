@@ -460,7 +460,8 @@ class SnapshotRecorder:
     """
 
     def __init__(self, campaign_dir: Path, runs_root: Path, spec: LaunchSpec, arm: str, node: str,
-                 instance_seed: int, code_state_hasher: Callable[[str, Path], str] | None = None) -> None:
+                 instance_seed: int, code_state_hasher: Callable[[str, Path], str] | None = None,
+                 tree_copier: Callable[[Path, Path], tuple[str, dict[str, Any]]] = T.copy_tree) -> None:
         self.campaign_dir = Path(campaign_dir)
         self.runs_root = Path(runs_root)
         self.spec = spec
@@ -468,6 +469,7 @@ class SnapshotRecorder:
         self.node = node
         self.instance_seed = instance_seed
         self.code_state_hasher = code_state_hasher
+        self.tree_copier = tree_copier
         self.snapshots = self.campaign_dir / "snapshots"
         self.snapshots.mkdir(parents=True, exist_ok=True)
         self.rows: dict[str, dict[str, Any]] = {}
@@ -514,7 +516,7 @@ class SnapshotRecorder:
                 raise RunnerStop(f"D.3c run {run_id} tree code state {got} differs from the "
                                  f"harness record {code_state}")
         target = self.snapshots / "runs" / run_id
-        tree_sha, tree_manifest = T.copy_tree(tree, target)
+        tree_sha, tree_manifest = self.tree_copier(tree, target)
         match = _STEP.match(run_id)
         step = int(match.group(1)) if match else 0
         meta = {
@@ -676,7 +678,8 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
                  campaign: Callable[..., Any], charges: Mapping[str, Any] | None = None,
                  infra_attempts: int = 1, worker_admission: Mapping[str, Any] | None = None,
                  prechecked: bool = False,
-                 code_state_hasher: Callable[[str, Path], str] | None = None) -> dict[str, Any]:
+                 code_state_hasher: Callable[[str, Path], str] | None = None,
+                 tree_copier: Callable[[Path, Path], tuple[str, dict[str, Any]]] = T.copy_tree) -> dict[str, Any]:
     """Run and seal one campaign in an absent directory (no resume).
 
     A production (``STAGE``) campaign needs ``code_state_hasher``; omitting it
@@ -699,7 +702,7 @@ def run_campaign(spec: LaunchSpec, arm: str, node: str, instance_seed: int, out_
     out.mkdir(parents=True, exist_ok=False)
     runs_root = out / "runs"
     recorder = SnapshotRecorder(out, runs_root, spec, arm, node, instance_seed,
-                                code_state_hasher=code_state_hasher)
+                                code_state_hasher=code_state_hasher, tree_copier=tree_copier)
     started = time.monotonic()
     try:
         campaign(runs_root=runs_root, record_gate=recorder.record)
@@ -746,7 +749,8 @@ def run_launch(spec: LaunchSpec, out_root: str | Path, *,
                factory: Callable[[str, str, int], Callable[..., Any]],
                charges: Mapping[str, Any] | None = None, infra_attempts: int = 1,
                worker_admission: Mapping[str, Any] | None = None,
-               code_state_hasher: Callable[[str, Path], str] | None = None) -> dict[str, Any]:
+               code_state_hasher: Callable[[str, Path], str] | None = None,
+               tree_copier: Callable[[Path, Path], tuple[str, dict[str, Any]]] = T.copy_tree) -> dict[str, Any]:
     """Run every declared campaign in roster order under one absent attempt root.
 
     A production (``STAGE``) launch needs ``code_state_hasher``; omitting it
@@ -772,7 +776,7 @@ def run_launch(spec: LaunchSpec, out_root: str | Path, *,
                     run_campaign(spec, arm, node, seed, target, campaign=factory(arm, node, seed),
                                  charges=charges, infra_attempts=infra_attempts,
                                  worker_admission=admission, prechecked=True,
-                                 code_state_hasher=code_state_hasher)
+                                 code_state_hasher=code_state_hasher, tree_copier=tree_copier)
                     done.append(cid)
     except BaseException as exc:
         stop = {"schema": STOP_SCHEMA, "stage": spec.stage, "launch_id": spec.launch_id,
@@ -809,6 +813,7 @@ class HarnessCampaign:
     unisolated_reason: str
     interpreter: str = "python3"
     runner_factory: Any = None
+    max_infra_reruns: int | None = None
 
     def campaign(self, arm: str, node: str, instance_seed: int) -> Callable[..., Any]:
         if arm not in self.launch.arms:
@@ -835,6 +840,8 @@ class HarnessCampaign:
                 kwargs["verify_seed_provider"] = self.launch.verify_seeds
             if self.runner_factory is not None:
                 kwargs["runner_factory"] = self.runner_factory
+            if self.max_infra_reruns is not None:
+                kwargs["max_infra_reruns"] = self.max_infra_reruns
             return self.harness.run_v2_diff_campaign(
                 self.node_spec, self.node_dir, runs_root, self.manager, self.limits,
                 self.launch.llm_call_cap, **kwargs)
