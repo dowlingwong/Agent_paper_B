@@ -310,3 +310,13 @@ From the accepted C7 outcome unit (review 2caad032): the D.3c pre-declaration mu
    (needs a small harness unit for per-step seed selection) — **recommended**; (b) `fixed_pair`: one authorized pair reused for all calls
    (no new code, but a deviation from the draft).
 **Proposed reply (NOT yet given by the author):** "D.3c 两项按建议：baseline 计入 W（counted_in_w）；verify 种子按调用取新对（per_call）"
+
+## 12 Dec — Confirm the A4 supplementary record (Level 2, author) — freezes A4 under R1-A4-STAGED-FREEZE
+Record on main cf4500cd: `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` sha256 2a47a64e…; host check 5f7a6c75…; worker review 4eb3f2e7… ACCEPTED;
+coordinator Claude review (`review-20261212-a4-record-claude` daa2dd90) ACCEPTED WITH MINORS @ 0b950bbe. Run: 1 attempt, 3.53 held device-h,
+6,655/6,655 valid, 0 fallbacks, replay 470 identical; PRE-SELECT sealed before fit; release check at sealing and on live main: no test release.
+**Disclosure (not a defect):** both isotonic maps are constant — p_no_effect = 0 because every executed row's soft label has zero bin-0 mass
+(bin 0 = inert; inert rows are handled by rule); p_positive = 0.475 because raw p_positive (range 0–0.7) shows no monotone relation with the
+conditional target on dev. So A4 is effectively a forecaster driven only by its `size` answer. To be disclosed in the A4 secondary read and the paper.
+Recommendation: confirm. After this, test release still needs the signed G.5 code-pin supersession + the reviewed release branch.
+**Proposed reply (NOT yet given by the author):** "确认 A4 补充冻结记录（A4_SUPPLEMENTARY_20261212.md sha256 2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63；校准退化如审阅所述，写入披露）"
