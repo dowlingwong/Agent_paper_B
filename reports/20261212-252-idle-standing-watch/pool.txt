@@ -1,0 +1,14 @@
+## date
+2026-12-12T09:38:33Z
+## q_all
+760341 friemer 2 8 1 slot1_3@c03-001-179.gridka.de /work/friemer/tth/CMSSW_14_1_0_pre4/src/run3-eid/weaver-core-dev/jobs/lepton_part_run.sh
+## q_dwong
+## gpu_slots_nonzero
+slot1@deepthought2.etp.kit.edu Unclaimed 1
+slot1@deepthought.etp.kit.edu Unclaimed 2
+slot1@nemo2_gpu-c59a47acb1@g3607.nemo.privat Unclaimed 1
+## slot_states
+    365 Claimed
+      2 Drained
+      1 Owner
+     27 Unclaimed

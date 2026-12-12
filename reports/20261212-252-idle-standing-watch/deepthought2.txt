@@ -1,0 +1,36 @@
+## hostname
+deepthought2
+## utc
+2026-12-12T09:38:04Z
+## uptime
+ 10:38:04 up 71 days, 17:42, 12 users,  load average: 28.09, 25.72, 23.45
+## nproc
+128
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:            1006         126         334           0         553         880
+## gpu
+0, NVIDIA L40S, 46068 MiB, 3 MiB, 0 %, 570.211.01
+1, NVIDIA L40S, 46068 MiB, 3 MiB, 0 %, 570.211.01
+## gpu_apps
+## df
+Filesystem                                                          Size  Used Avail Use% Mounted on
+/dev/mapper/almalinux-root                                          949G  355G  595G  38% /
+work:/work_storage/work                                             1.1T  385G  677G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+## tmux
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+## own_processes
+    PID     ELAPSED %CPU %MEM COMMAND
+1231536 55-22:07:42  0.0  0.0 /usr/lib/systemd/systemd --user
+1231537 55-22:07:42  0.0  0.0 (sd-pam)
+ 106806       00:03  0.0  0.0 sshd-session: dwong@notty
+ 106807       00:03  0.0  0.0 sh -s
+ 106895       00:00  0.0  0.0 ps -u dwong -o pid,etime,pcpu,pmem,args --sort=-pmem
+2184965 52-16:14:09  0.0  0.0 /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobA /ceph/dwong/jepa/jobs/wp5_grid_G1_jobA_rss.csv
+2203676 52-15:58:15  0.0  0.0 /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobB /ceph/dwong/jepa/jobs/wp5_grid_G1_jobB_rss.csv
+2182671 52-16:20:03  0.0  0.0 tmux new -d -s jepa_guard cd /ceph/dwong/jepa/code/6468582 && PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /home/dwong/anaconda3/bin/python3 scripts/jepa_guard.py --host deepthought2 --interval 120 --jobs-dir /ceph/dwong/jepa/jobs >> /ceph/dwong/jepa/jobs/guard_deepthought2_live.log 2>&1
+ 106853       00:02  0.0  0.0 sleep 2
+ 106854       00:02  0.0  0.0 sleep 2
+ 106896       00:00  0.0  0.0 head -20

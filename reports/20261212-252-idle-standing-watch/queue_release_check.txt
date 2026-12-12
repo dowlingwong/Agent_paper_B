@@ -1,0 +1,18 @@
+## release_py_main
+5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993  -
+## supersession_signed_present
+NONE
+## d3c_signed_smoke_present
+NONE
+## a4_record
+2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63  -
+## a4_preselect
+15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2  -
+## a4_host_check
+5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028  -
+## s2_candidate
+f8b091ff7fecd4562a6377b1bad2b279969f630f 2026-12-12 10:32:31 +0100 fix(d3c): require exact suite and readiness evidence
+## s2_review_tip
+01c880a0111c72d07ab83ab40fdee1471173ccc1 2026-12-12 10:38:34 +0100 docs(review): fourth recheck of D.3c S2 smoke driver
+## s3_fixture
+982a1779bd50599fb3e0120563c7f978daab90a5 2026-12-12 06:45:13 +0100 docs(d3c): retain final fixture pytest log

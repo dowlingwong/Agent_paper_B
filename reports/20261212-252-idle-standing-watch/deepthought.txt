@@ -1,0 +1,45 @@
+## hostname
+deepthought
+## utc
+2026-12-12T09:37:55Z
+## uptime
+ 10:37:55 up 115 days,  3:57,  1 user,  load average: 1.00, 0.98, 1.00
+## nproc
+40
+## memory_gib
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         348           3         130         472
+## gpu
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %, 525.147.05
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %, 525.147.05
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %, 525.147.05
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 2 %, 525.147.05
+## gpu_apps
+## df
+Filesystem                                                          Size  Used Avail Use% Mounted on
+/dev/mapper/rhel_deepthought-root                                   442G  319G  124G  73% /
+work:/work_storage/work                                             1.1T  385G  677G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+## tmux
+no server running on /tmp/tmux-12100/default
+## own_processes
+    PID     ELAPSED %CPU %MEM COMMAND
+1100480 45-21:23:50  0.0  0.1 codex -c features.code_mode_host=true app-server --listen unix://
+3559800  2-16:49:20  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node --dns-result-order=ipv4first /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=false
+3559714  2-16:49:22  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/server-main.js --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-1ee3e230-b939-4cbd-9a10-5b0825dfd38a
+1977954    11:33:39  0.0  0.0 codex app-server proxy
+3559933  2-16:49:17  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node_modules/@microsoft/copilot-sdk-linux-x64/prebuilds/linux-x64/copilot-runtime --headless --no-auto-update --log-level info --stdio --no-auto-login
+3559801  2-16:49:20  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=agentHost --logsPath /home/dwong/.vscode-server/data/logs/20261209T174834 --user-data-dir /home/dwong/.vscode-server/data --telemetry-level all
+3568154  2-16:49:05  0.0  0.0 /home/dwong/.vscode-server/extensions/openai.chatgpt-26.1201.41126-linux-x64/bin/linux-x86_64/codex -c features.code_mode_host=true -c features.windows_sandbox_service=true app-server --analytics-default-enabled
+3559840  2-16:49:19  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=ptyHost --logsPath /home/dwong/.vscode-server/data/logs/20261209T174834
+3559768  2-16:49:21  0.0  0.0 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=fileWatcher
+3951598 19-08:40:39  0.0  0.0 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+1994171    11:16:32  0.0  0.0 /home/dwong/.vscode-server/code-c1c08d4bc39acf595a956a93846b9cd257d466af command-shell --cli-data-dir /home/dwong/.vscode-server/cli --parent-process-id 1994152 --on-host=127.0.0.1 --on-port
+1099870 45-21:24:05  0.0  0.0 /usr/lib/systemd/systemd --user
+1994105    11:16:34  0.0  0.0 sshd: dwong@notty
+1099871 45-21:24:05  0.0  0.0 (sd-pam)
+1977952    11:33:39  0.0  0.0 sshd: dwong@notty
+2503374       00:03  0.0  0.0 sshd: dwong@notty
+3569312  2-16:47:27  0.0  0.0 /bin/bash --init-file /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh
+1994106    11:16:34  0.0  0.0 -bash
+2503415       00:00  0.0  0.0 ps -u dwong -o pid,etime,pcpu,pmem,args --sort=-pmem

@@ -1,0 +1,4 @@
+..............................s.........................                 [100%]
+=========================== short test summary info ============================
+SKIPPED [1] r1/tests/test_d3c_smoke.py:712: Linux process metadata only
+55 passed, 1 skipped in 22.05s
