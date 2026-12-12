@@ -1,0 +1,24 @@
+captured_utc: 2026-12-12T09:03:43Z
+release.py sha256 on main: 5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993
+supersession files on main:
+docs/r1/proposals/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_DRAFT_20261210.md
+signed (non-DRAFT) supersession files across origin refs:
+  (end)
+
+== D3c smoke authorization fields on main ==
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+== D3c pre-declaration fields on main ==
+21:approved: false
+22:frozen: false
+51:signed_by: <pending: author>
+
+== D3c driver heads ==
+driver tip: ea6332d707a8343665b9a1958836c414a2c74cf3
+merged into main: no
+reviewed tip (recheck): 643283b008c9e4dea9de2d96ed4ee635bc5f8d87 (CHANGES REQUIRED)
+
+== focused tests at driver tip ea6332d70 ==
+command: AR_HARNESS_ROOT=.../harness-100dd560 python -m pytest -q -rs r1/tests/test_d3c_smoke.py r1/tests/test_d3c_smoke_harness.py
+result: 32 passed, 1 skipped in 18.48s (skip: r1/tests/test_d3c_smoke.py:630 Linux process metadata only)

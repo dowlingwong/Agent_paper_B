@@ -1,0 +1,53 @@
+=== date/host ===
+2026-12-12T09:00:54Z
+deepthought
+dwong
+=== uptime/load ===
+ 10:00:54 up 115 days,  3:20,  1 user,  load average: 1.05, 1.04, 1.05
+=== nproc ===
+40
+=== free ===
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         349           3         129         472
+Swap:             3           3           0
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 1 %
+=== nvidia-smi apps (pid,mem) with user ===
+=== df ===
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+/dev/mapper/rhel_deepthought-root                                   442G  319G  124G  73% /
+df: /data1: No such file or directory
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  677G  37% /work
+=== tmux ===
+no server running on /tmp/tmux-12100/default
+=== own procs (dwong/dowling/zli538) ===
+1099870 45-20:47:04  0.0 10848 /usr/lib/systemd/systemd --user
+1099871 45-20:47:04  0.0  6496 (sd-pam)
+1100480 45-20:46:49  0.0 533440 codex -c features.code_mode_host=true app-server --listen unix://
+1977952    10:56:38  0.0  6328 sshd: dwong@notty
+1977954    10:56:38  0.0 254704 codex app-server proxy
+1994105    10:39:33  0.0  6700 sshd: dwong@notty
+1994106    10:39:33  0.0  4320 -bash
+1994152    10:39:31  0.0  3768 sh
+1994171    10:39:31  0.0 15136 /home/dwong/.vscode-server/code-c1c08d4bc39acf595a956a93846b9cd257d466af command-shell --cli-data-dir /home/dwong/.vscode-server/cli --parent-process
+2467907       18:33  0.0 12508 condor_shadow 760360.0 --schedd=<129.13.101.137:9618?addrs=129.13.101.137-9618+[2a00-1398-5-fe01-ec4-7aff-feaa-93b3]-9618&alias=deepthought.etp.kit.e
+2469362       16:32  0.0  6300 sshd: dwong@notty
+2469363       16:32  0.0 16500 condor_ssh_to_job -ssh ssh -q -T -oServerAliveInterval=20 -oServerAliveCountMax=9 760360.0 sh worker-owner.sh
+2469391       16:30  0.0  6860 ssh -q -T -oServerAliveInterval=20 -oServerAliveCountMax=9 -S none -oUser=condor-user -oIdentityFile=/tmp/dwong.condor_ssh_to_job_5f596a2c/ssh_key -o
+2469392       16:30  0.0 10380 condor_ssh_to_job -proxy /tmp/dwong.condor_ssh_to_job_5f596a2c/fdpass
+2478739       02:21  0.0   924 sleep 300
+2479803       00:31  0.0   960 sleep 180
+2480042       00:04  0.0  5588 sshd: dwong@notty
+2480043       00:04  0.0  3200 bash -s
+2480091       00:00  0.0  3992 ps -u dwong -o pid,etime,pcpu,rss,args --no-headers
+2480092       00:00  0.0   984 cut -c1-180
+2480094       00:00  0.0   960 head -25
+2565918 16-02:49:28  0.0  2304 bash feed_loop.sh
+3559708  2-16:12:21  0.0  3220 sh /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/bin/code-server --connection-token=remotessh --accep
+3559714  2-16:12:21  0.0 266868 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c
+3559768  2-16:12:20  0.0 69116 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c0
+=== any paperb-ish procs, truncated ===

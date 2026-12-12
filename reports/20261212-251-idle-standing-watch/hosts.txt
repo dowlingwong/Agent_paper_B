@@ -1,0 +1,61 @@
+captured_utc: 2026-12-12T09:03:38Z
+deepthought: 10:00:54 up 115 days,  3:20,  1 user,  load average: 1.05, 1.04, 1.05
+   0, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+   1, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+   2, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+   3, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 1 %
+  tmux: no server running on /tmp/tmux-12100/default
+deepthought2: 10:00:58 up 71 days, 17:05, 12 users,  load average: 28.72, 23.23, 25.96
+   0, NVIDIA L40S, 570.211.01, 46068 MiB, 3 MiB, 0 %
+   1, NVIDIA L40S, 570.211.01, 46068 MiB, 3 MiB, 0 %
+  tmux: mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+TASL-2: 01:01:49 up 26 days, 12:10,  1 user,  load average: 0.22, 0.26, 0.25
+   0, NVIDIA GeForce RTX 4090, 535.309.01, 24564 MiB, 353 MiB, 0 %
+TASL-7: 01:01:00 up 5 days, 16 min,  1 user,  load average: 1.08, 1.02, 1.08
+   0, NVIDIA GeForce RTX 4090, 580.196.07, 24564 MiB, 12512 MiB, 90 %
+  app: 2923526 tianyu 12454 MiB
+Ada: 01:01:21 up 71 days, 11:25,  1 user,  load average: 29.26, 29.62, 29.91
+   0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 25176 MiB, 83 %
+   1, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 31376 MiB, 51 %
+   2, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 36608 MiB, 88 %
+   3, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 8 MiB, 0 %
+   4, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 3487 MiB, 96 %
+   5, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 26058 MiB, 72 %
+   6, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 0 %
+   7, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 0 %
+  foreign apps: 2927308 vla-reasoning 25124 MiB; 1405868 vla-reasoning 31322 MiB; 1569384 vla-reasoning 36554 MiB; 842143 jzhan744 28 MiB; 2823000 jzhan744 3376 MiB; 2245735 vla-reasoning 26004 MiB
+pool:
+=== condor_q all ===
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 10:01:21
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+dwong   ID: 760360  12/12 09:41      _      1      _      1 760360.0
+
+Total for query: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+=== dwong ===
+
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 10:01:21
+OWNER BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+dwong ID: 760360  12/12 09:41      _      1      _      1 760360.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for dwong: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+=== condor_status -gpu ===
+Name                                         ST User GPUs GPU-Memory GPU-Name                  
+
+slot1@deepthought.etp.kit.edu                Ui _       2 11.9 GB    NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu               Ui _       1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-e811b8b916@g3607.nemo.privat Ui _       1 44.4 GB    NVIDIA L40S               
+
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Idle     0     0         3       0          0       0      0        0      0
+
+         Total     0     0         3       0          0       0      0        0      0
