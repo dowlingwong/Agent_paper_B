@@ -1,9 +1,10 @@
 # Paper B (route R1) — runbook
 
-> **26 Nov 2026 update.** Start with the [next-phase AutoML as DAC runbook](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
-> and [canonical plans](../../canon/README.md). R1-ALIGN-OUTCOME and R1-D3B-UNCONDITIONAL govern D.3b.
-> Frozen A3/A5 run regardless of the offline gate. R1-D3-DECOMP adds A0R and R1-D3-ORDER adopts a descriptive D.3c.
-> The dated decisions in [PLAN §10](PLAN.md#10-open-decisions) take precedence over earlier execution text below.
+> **12 December 2026.** Start with the [ICML work order](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
+> and [canonical plans](../../canon/README.md). D.3a/b and HPO-REF have released results.
+> Check the current release disposition, independent gate and C1 requirements and manuscript priorities
+> there. [PLAN §10](PLAN.md#10-open-decisions) and the signed notes govern execution. Earlier
+> procedures below remain a reference for the stages they describe.
 
 Canonical plan: [PLAN.md](PLAN.md). Progress goes only into [STATUS.md](STATUS.md). C3 detail: [C3_DESIGN.md](C3_DESIGN.md).
 

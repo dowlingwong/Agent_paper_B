@@ -1,4 +1,4 @@
-# Agent Paper B — AutoML as dynamic algorithm configuration
+# Automated research under a fixed budget
 
 An LLM proposes edits to a training setup. A control policy decides which edits to evaluate, keep or verify
 under worker-run and manager-call budgets. Worker evaluations are noisy. Independent fresh-seed audits measure
@@ -6,13 +6,13 @@ the improvement of the final configuration over the start.
 
 | Project | Current question | Start here |
 |---|---|---|
-| Paper B | At a matched budget, what do de-duplication, noise-aware rules and proposal-level learning each buy? | [Paper B plan](canon/PAPER_B_PLAN.md) and [manuscript](https://github.com/dowlingwong/paper_B_manuscript) |
-| Paper C | When is budget-aware one-step control enough, and when do current actions change future search enough to justify a longer horizon? | [Paper C plan](canon/PAPER_C_PLAN.md) and the [development branch](https://github.com/dowlingwong/Agent_paper_B/tree/paperc-esyn-scaling-20261122/paperC) |
+| Paper B | When does a better proposal forecast change decisions and improve the audited final result? | [Paper B plan](canon/PAPER_B_PLAN.md) and [manuscript](https://github.com/dowlingwong/paper_B_manuscript) |
+| Paper C | Can we predict when looking ahead will change the preferred action and verify the benefit at the end of search? | [Paper C plan](canon/PAPER_C_PLAN.md) and the [development branch](https://github.com/dowlingwong/Agent_paper_B/tree/paperc-esyn-scaling-20261122/paperC) |
 
 ## Start here
 
 - [Canonical plans, compute and agent roles](canon/README.md)
-- [Next-phase AutoML as DAC runbook](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
+- [ICML work order and experiment designs](docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
 - [Documentation index](docs/r1/README.md) and the [dated decisions in PLAN §10](docs/r1/PLAN.md#10-open-decisions)
 - [Live task queue and state](https://github.com/dowlingwong/Agent_paper_B/tree/coord/coordinator)
 

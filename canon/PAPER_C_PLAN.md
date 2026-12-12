@@ -1,36 +1,30 @@
-# Paper C (working name) — when does autoresearch reduce to a contextual bandit?
+# Paper C · When Is Looking Ahead Worth It?
 
 > **Binding rows (27 Nov 2026, R1-PAPERC-ROWS-CONFIRMED).** The 18 R1-PAPERC rows of 15/19/22 Nov are in force. G3 of 22 Nov supersedes the older addendum §A.4 wording. The node-value stakes floor is met by either criterion: median retained increment ≥ 0.5 σ_d, or decision regret ≥ 0.1 σ_d. Each experiment's eligibility check follows.
 
-**Scope at 10 December 2026.** Under R1-PAPERC-CORE-OPTION1, digits E2 is the real-task development
-case. Tabular and OpenML are descriptive. Under R1-PAPERC-E2-FORK-NEXT-A the current stage covers
-support and precision design only. Prepare the Q2 real-fork design in parallel with Paper B's
-A4/gate, C1 and manuscript work. New collection follows the scheduling and authorization conditions
-in §5. A future Q1 comparison needs a separately reviewed declaration.
-[Signed decisions](../docs/r1/PLAN.md#10-open-decisions) · [Core decision memo](../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md)
+**ICML research plan · 12 December 2026.** Can we predict, before a search decision, when the
+effect on later search reverses the action preferred by immediate gain? Does following the prediction
+improve the independently audited result at the end of the search?
+
+[Decisions](../docs/r1/PLAN.md#10-open-decisions) · [Runbook](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) · [Related work](../docs/r1/references/ICML_RESEARCH_POSITIONING_20261212.md) · [Paper B](PAPER_B_PLAN.md)
+
+The current scope is **design and precision work only**. R1-PAPERC-CORE-OPTION1 retains digits E2 as
+the development case, with tabular and OpenML descriptive. Follow R1-PAPERC-E2-FORK-NEXT-A. The
+[Q2 design under review](https://github.com/dowlingwong/Agent_paper_B/blob/40eb133df756cc69287c1c3cf7736cbe458bff2e/docs/r1/proposals/PAPERC_Q2_DIGITS_E2_REAL_FORK_DESIGN_20261210.md)
+is the specification for the proposed fork test. New controls below are proposals for that review.
 
 ## 1. Research question
 
-When can a governed AutoML research loop be controlled with contextual one-step decisions under a hard worker-run
-budget and manager-call cap, and when does modeling how actions change future search give a practically meaningful
-gain? The proposer and controller are separate. The controller screens a proposal before spending a run (E1) and,
-after observing its result, chooses whether to keep the candidate (E2). Verification and incumbent re-audits use
-the declared action set and are charged to the same budget.
+Paper B changes information about the present edit. Here the key intervention holds the current
+information, immediate forecast, legal actions, proposer and budget fixed and changes how the controller
+values the remaining search. Start with keep/discard **after observing the candidate but before choosing**
+(E2). Execute/skip before training (E1) has a different information set and opportunity cost.
 
-Paper B provides the exact fixed-price reduction under no feedback and no information, and tests one-step
-controllers in live campaigns. Paper C tests the boundary of that reduction. Supervised fine-tuning or
-distillation from a stronger teacher implements a decision model. The scientific comparison holds the available
-information and immediate-value estimates fixed while changing which consequences the controller models.
-
-**Digits E2 development update, 7 December.** At 24 sampled states, both keep and discard were
-followed to the end of the search under the same default continuation, with two paired repetitions
-per state. The mean immediate keep-minus-discard difference was 0.000168 in validation accuracy.
-The mean terminal difference was 0.001114. Across the 24 selected states the reference chose keep
-once, with no observed keep above half the remaining budget. These data describe the two branches
-under that continuation. Q1 compares whole policies on new paired campaigns. The reviewed
-[support and precision design](../paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md)
-uses 96–192 pairs for costing and a practical margin of 0.002. Full-pipeline power and support
-remain prerequisites for a confirmatory comparison. [Fork measurements](../docs/r1/reports/paperc_digits_e2_fork_20261206/RESULT.md)
+Follow the scientific sequence **Q2 → Q1 → Q3**. First predict a beneficial switch and test it using
+paired continuations. Then deploy frozen policies from the start. Only then ask if learning from
+trajectory returns improves on strong cheaper methods. Preserve the existing question IDs and primary
+whole-policy outcome. A fixed-continuation improvement can disappear when a policy changes the states
+it visits. A gain from planning does not establish a need for trajectory RL.
 
 ## 2. Comparisons and claims proposed for the core
 
@@ -53,32 +47,70 @@ the exact contrast family, power and analysis.
 
 ## 3. Theory and the experimental test
 
-1. **Exact reduction at a fixed price.** Reuse Paper B's one-step keep/execute rule and NF/NI as sufficient
-   conditions. A positive synthetic control should reproduce the reduction.
-2. **Budget pressure with exogenous proposals.** Build a reference controller that values the immediate proposal
-   and prices the next run using remaining worker runs, proposal opportunities and an exogenous reference
-   process. In the specified exogenous model, use finite-budget DP for the price. This isolates gains from
-   budgeting alone. Keep the forecaster, legal actions and available observations matched in the key comparisons.
-3. **Action-dependent continuation.** Derive a condition under which the difference in continuation value can
-   exceed the immediate decision margin after accounting for budget. Seek a measurable bound or a testable
-   prediction expressed through a channel such as edit interaction, policy-induced proposal changes or the
-   informational value of a run. A continuation-value identity and existence examples establish the setup.
-   The theory deliverable is a quantitative prediction that can be checked against controls or data.
+### A prediction that could fail
 
-**Q2 design to prepare now.** On development roots, use the same E2 decision-time
-information and a named continuation (e.g. the default for the existing forks). Define a binary
-recommendation from the conditional immediate keep-minus-discard gain; estimate the terminal
-keep-minus-discard advantage under that continuation separately. Lock a proposed switching rule,
-tie handling, supported population and uncertainty procedure on development data. On fresh paired
-forks, predict positive average terminal benefit from the proposed changes: orient each paired
-terminal difference toward the predicted action versus the immediate action (zero on agreements),
-using the declared selection weights and uncertainty clustered by root. Report both the overall
-estimate and the changed-decision subgroup. An interval wholly below zero contradicts this
-directional prediction; an interval spanning zero is inconclusive. Keep forced forks separate from
-natural action support. Q1 independently tests the frozen complete policies on fresh campaigns.
-Deliver the design with the proposed sampling and audit budgets, a precision calculation, and the
-decision that would follow each outcome. The feasibility sample cannot establish the sign
-of the conditional advantage by counting noisy per-fork sign changes.
+For decision-time information $x$ including remaining budgets, let $m(x)$ be the conditional immediate
+true keep-minus-discard gain. Let $q^\pi(x)$ be the corresponding conditional terminal difference if both
+branches follow the same named continuation $\pi$. Write $q^\pi=m+C^\pi$. With keep coded 1 and
+discard 0, the immediate comparator keeps iff $m>0$. Its conditional loss relative to the better
+single intervention followed by $\pi$ is
+
+$$
+|q^\pi(x)|\,\mathbf{1}\{\mathbf{1}[m(x)>0]\ne\mathbf{1}[q^\pi(x)>0]\}.
+$$
+
+If $|C^\pi|<|m|$ the immediate action is unchanged. Large continuation effects alone need not reverse
+a choice. The identity only defines the target. An empirical contribution requires an out-of-sample
+prediction using available information and a terminal gain measured independently of the prediction.
+A disagreement with a noisy estimated immediate value can also reflect an error in the immediate model.
+
+1. Reproduce the fixed-price NF/NI reduction. In an exogenous hard-cap world use finite-budget dynamic
+   programming to price a run given both remaining budgets. This is the strong horizon-one reference.
+2. Vary information arrival, dependence of proposals on the ledger and edit interactions separately in
+   oracle worlds. Precompute where the continuation can change the sign. Include late or useless signals
+   and exogenous proposals. Show true margins, predicted switches, missed opportunities and realized value.
+3. Test the frozen direction on new real forks. A signed payoff, including losses on bad switches, is
+   informative even when individual sign labels from two repeats are noisy.
+
+### Q2 · One decision under a fixed continuation
+
+The [feasibility sample](../docs/r1/reports/paperc_digits_e2_fork_20261206/RESULT.md) had 24 roots,
+48 replicate pairs and 96 branches. Mean immediate and terminal differences were +0.000168 and
++0.001114 in accuracy. Only one natural keep occurred. The difference of means is neither a count
+of reversals nor the benefit of a deployable rule. Twelve of 48 immediate comparisons tied.
+
+- Freeze the proposed weighted depth-one tree on all 24 development roots. Use standardized immediate
+  forecast, worker and manager fractions, charged trial index and exact measurement tie. Carry selection
+  weights, the eight-root leaf minimum, deterministic tie rules and leave-one-root-out stability. The
+  comparator $a_0$ keeps iff $\hat m>0$. A zero terminal leaf prediction copies $a_0$. Require at least eight changed late-half
+  development roots, independent freeze review and an adequate precision design before a fresh block.
+- **Proposed attribution checks.** Fit a second tree using identical features, capacity, training roots
+  and selection procedure, targeting audited immediate differences. Include a constant-action or
+  development-rate-matched, feature-blind comparison. If a global preference for keep explains the gain,
+  report that. Require added value over the matched immediate model before attributing an improvement
+  to continuation information. Freeze comparison roles and multiplicity before collection.
+- Under the proposed reference policy, uniformly sample one eligible late E2 decision per fresh digits
+  root with at most ten worker credits remaining. Record feature failures and empty roots without
+  replacement. Save actions and input hashes before outcomes. Restore both actions, run two paired
+  repetitions under N0/default, use the same remaining caps and ten independent paired terminal audit
+  seeds. Check A/A fidelity, tie mass, failed branches and forced versus natural coverage.
+- On eligible roots score $Z_i=(a_{1i}-a_{0i})\overline{(Y_{keep}-Y_{discard})}_i$.
+  Average equally by root, agreements contributing zero. Keep the point-selection probability for audit.
+  Do not multiply by visits or treat repeats as independent roots. Show changed fraction and direction,
+  conditional payoff and unconditional mean with root-level uncertainty. A wholly positive interval
+  supports the directional prediction, a wholly negative one contradicts it, overlap with zero leaves
+  it unresolved. If support fails, narrow prospectively or defer. Do not select a favorable subgroup.
+- Simulate the full design with sparse switches, exact ties, intra-root variation, attrition and
+  alternative effect sizes. The 96/192 costing scenarios for Q1 cannot establish power for this score.
+
+### Q1 and Q3 · Whole campaigns
+
+Q1 requires fresh paired starts, a tuned static secondary comparator and a strong budget-aware reference.
+Match immediate estimates to isolate continuation modeling. Lock policies on development and rerun from
+the start. Report the difference from Q2 including policy-induced state shift. Retain the distinct
+superiority and equivalence rules in §2. For Q3 compare trajectory RL with eligible non-RL planning,
+imitation including DAgger, and contextual-bandit training when feasible. Match information, interactions,
+tuning and deployment budgets. Keep Q4 model scale and teacher choices secondary.
 
 **Q3 cost comparison.** Conditional on the existing RL go/no-go, compare the eligible RL and
 non-RL sequential methods at matched information, interaction and tuning budgets. Alongside the
@@ -113,6 +145,18 @@ hard-cap contrast to show its boundary. Paper C owns the full mechanism sweep an
 prospective tests. Paper B may cite the published Sweep 1 recorded-versus-fresh audit as a
 descriptive example of selection; the guarded census, relevance pilot, forks, support design
 and evidence about whole sequential policies stay with Paper C.
+
+### ICML narrative and figures
+
+Open with one E2 state where both options are available and the remaining budget is explicit. Present
+the margin condition and the prediction before any observed forks. Show an oracle map over immediate
+margin and continuation difference, a paired-fork diagram with the information cutoff and the distribution
+of root-level oriented gains including its zero mass. A separate figure should compare full policies
+under matched budgets once Q1 is complete. Use the discussion to distinguish forecasting error,
+near ties, missing support, information timing and state shift. State whether a cheap immediate rule,
+budget-aware control or genuine lookahead is supported within the tested regime. Reserve RL claims for
+Q3. If Q2 fails, report what failed and remove any title suggesting predictable beneficial switches.
+Never present development forks or synthetic controls as a win in real whole-policy search.
 
 ## 4. Data and training
 

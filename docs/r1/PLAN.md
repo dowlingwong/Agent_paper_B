@@ -1,5 +1,10 @@
 # Paper B (route R1) — canonical plan
 
+> **Research direction, 12 December 2026.** Start with [Paper B](../../canon/PAPER_B_PLAN.md),
+> [Paper C](../../canon/PAPER_C_PLAN.md) and the [ICML work order](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md).
+> The [scope update](#icml-research-direction-for-12-december-2026) follows the released T0 results.
+> Dated execution decisions and frozen analyses retain their original scope.
+
 **Status:** canonical from 9 October 2026; revised 12 October 2026 (R1-REFRAME, R1-INDEX and R1-GATE-FIRST in §1). This is the only plan for Paper B. Every plan, runbook, decision sheet, prompt pack and review written for the earlier Paper B route is archived under `archive/old_b_2026-10-09/` and has no authority.
 
 **Owner:** Dowling Wong (author; decides). This plan was drafted by an AI agent (Claude, coordinating session) from the author's decisions of 9 October 2026 and two AI-assisted inputs in `docs/r1/inputs/`. None of this is human or external review.
@@ -2077,6 +2082,18 @@ The author signs the first test release for both tiers in one push (12 Dec 2026,
 |---|---|
 | R1-S2-LABELS-TEST-RELEASE | Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md`, sha256 `aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5`) and the G.5 tail-law amendment (`docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md`, sha256 `edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d`), after the arms-frozen record `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md` (sha256 `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178`) and the signed A4 disposition record `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` (sha256 `2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63`) under the A4 preregistration amendment `docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md` (sha256 `139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9`) and the G.5 code-pin supersession `docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md` (sha256 `74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655`): the test label blocks and every evaluation block of both sources (sweep 1 and sweep 2), partitioned by the P3 split file (sha256 `b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569`) with the release step `r1/c3/release.py` @ `7afb2cfcb23f02f4d3f231df99e2b016446acc03`. |
 | R1-T1-LABELS-TEST-RELEASE | Release under PRE-STAGE A of the frozen sweep-2 analysis preregistration (`docs/r1/authorizations/C3_SWEEP2_ANALYSIS_PREREG_20261121.md`, sha256 `aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5`) and the G.5 tail-law amendment (`docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md`, sha256 `edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d`), after the arms-frozen record `docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md` (sha256 `4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178`) and the signed A4 disposition record `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` (sha256 `2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63`) under the A4 preregistration amendment `docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md` (sha256 `139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9`) and the G.5 code-pin supersession `docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md` (sha256 `74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655`): the test label blocks and every evaluation block of the G.5 T1 tables, partitioned by the P3 split file (sha256 `4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a`) with the release step `r1/c3/release.py` @ `7afb2cfcb23f02f4d3f231df99e2b016446acc03`. |
+
+### ICML research direction for 12 December 2026
+
+The author requested a two-paper research and writing revision after D.3a, D.3b and HPO-REF,
+before the offline gate result. These are planning decisions. The new comparisons are prospective
+proposals motivated by existing observations. No permission to release data, accept a retry,
+start experiments, change a proof status or publish results is implied.
+
+| Scope | Research and writing decision |
+|---|---|
+| R1-ICML-PREDICTION-VALUE | **Paper B.** Ask when a better proposal forecast improves the final result of automated research. Explain each link from predictive skill to action utility to audited campaign gain. Keep the D.3 endpoint in R1-ALIGN-OUTCOME, all declared contrasts, C1, C2 and the registered gate. Give the task prior and fitted LADDER a visible role. Prioritize alignment ablations, independent cap comparisons and empirical checks of the threshold-loss proposition. Promotion requires R1-PROOF-POLICY and evidence under [§4C](runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#c-can-the-threshold-proposition-predict-where-a-static-rule-loses-value). Keep the original reading and its qualification under R1-D3A-READING-B. Preserve R1-SUBMISSION-MIN as amended and R1-STEP-ORDER. |
+| R1-PAPERC-LOOKAHEAD-SCOPE | **Paper C.** Predict before acting where continuation effects change the preferred action, test signed terminal benefit with fresh paired forks (Q2), then test complete policies (Q1). Preserve the existing RL go/no-go for Q3 and exclude B test seeds. The present stage remains design only. New comparisons, evidence blocks and study-specific approvals follow the binding Paper C rows. |
 
 ## 11. Relation to Paper A
 
