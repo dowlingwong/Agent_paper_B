@@ -11,3 +11,13 @@ docs/r1/proposals/C3_TEST_RELEASE_ROWS_DRAFT_20261212.md (43a13fdb…) "Before p
 - Report per run: command, commit, receipt path + sha256, check results, timing. Print NO label/outcome values, no gate/C1 numbers. Do NOT
   run the gate read, C1 rates or any analysis — those are separate cards after both tiers' receipts exist (primary gate read ONCE).
 - Evidence: receipts to git per the release writer's paths (or ~/PaperB_evidence/<date>/test-release/ with SHA256SUMS per the storage protocol).
+
+## AUTHOR AUTHORIZATION — attempt 2 (12 Dec ~19:45, coordinator session, quoted in full)
+"批准测试发布第 2 次尝试：sweep1 用已发布执行检出 70ba7fce 作 --paper-root、AR_HARNESS_ROOT 用审计 harness 6adf3859，其余不变；第 1 次 STOP 现场保留；随后按签署顺序跑 sweep2（T0）和 g5（T1），再遇拒绝即停并报告"
+Execute now: keep the attempt-1 STOP scene untouched; fresh attempt 2 for sweep1/test with --paper-root = the clean published execution
+checkout at 70ba7fce and AR_HARNESS_ROOT = the audited harness 6adf3859; everything else identical to attempt 1. Then sweep2/test (T0),
+then g5/test (T1). Any refusal: STOP and report — no attempt 3 without new authorization.
+**main is deliberately held at 70ba7fce while the releases run** (a new PLAN commit would make 70ba7fce ≠ published main and re-trigger
+the attempt-1 refusal). If origin/main moves anyway before a run starts, STOP and report instead of running.
+The coordinator records this authorization as a PLAN §10 row AFTER the three release runs finish. Report per run as the card says; print no
+label/evaluation values.
