@@ -342,3 +342,13 @@ Knowing: (1) a published row lifts that tier's raw-label lock at once (limits be
 (3) runs: sweep1 → sweep2 (T0) → g5 (T1); (4) the primary gate is read ONCE after both tiers' receipts; A4 is a descriptive secondary arm.
 Recommendation: sign both rows in one push.
 **Proposed reply (NOT yet given by the author):** "签首次测试发布：R1-S2-LABELS-TEST-RELEASE（T0，P3 v1）与 R1-T1-LABELS-TEST-RELEASE（T1，P3 v2），按审阅后的草案 C3_TEST_RELEASE_ROWS_DRAFT_20261212.md（sha256 43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721）原文，G.5 代码钉替换签署件 sha256 74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655，发布步骤 r1/c3/release.py @ 7afb2cfcb23f02f4d3f231df99e2b016446acc03；两行在同一推送中写入 PLAN §10 新的作者日期节并推 main；知悉行发布即解除该层原始标签锁，主门槛读取待两层收据齐备后只读一次"
+
+## 12 Dec — Authorize release attempt 2 for sweep1 (T0) after an operational STOP (Level 2, author)
+Attempt 1 (compute 255, 12:58) STOPPED before any test partition/receipt: `sweep1` integrity check refused because Compute passed the legacy
+23-Nov audit checkout as `--paper-root`, whose PLAN.md ≠ published main (`published origin/main differs from evidence authority`). Release
+row, prerequisites T0/T1 and published-clean checks had already passed. Compute 256 proved read-only (nothing written) that the same
+`release_checks.sweep1_integrity` PASSES with the published execution checkout (main 70ba7fce) as `--paper-root` and `AR_HARNESS_ROOT` = the
+audited harness 6adf3859; preflight re-PASSED at 19:19. No sealed byte, pin or row changes. The signed draft says a refused release needs new
+authorization before retry. Recommendation: authorize attempt 2 on exactly that basis, then sweep2 (T0) and g5 (T1) in the signed order;
+any further refusal = STOP and report.
+**Proposed reply (NOT yet given by the author):** "批准测试发布第 2 次尝试：sweep1 用已发布执行检出 70ba7fce 作 --paper-root、AR_HARNESS_ROOT 用审计 harness 6adf3859，其余不变；第 1 次 STOP 现场保留；随后按签署顺序跑 sweep2（T0）和 g5（T1），再遇拒绝即停并报告"
