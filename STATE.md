@@ -1214,3 +1214,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **07:00b:** Suite base vs 7afb2cfc still running. Local: D.3c pre-decl R2 accepted as draft (e8d88172 report); D3C S3 final-fixture receipt on harness 100dd560 (local-20261212-d3c-s3-final-fixture 982a1779 + worker review fb5cb79e) → waits for the combined D.3c re-review with the smoke driver. Author: G.5 supersession signature pending (presented).
 
 **07:30:** Suite base vs 7afb2cfc: 85F/27E → 84F/27E, 0 new failure IDs. G.5 supersession is fully ready for the author's signature.
+
+**07:30b:** Writer carded 20261212-02: draft T0/T1 test-release rows + release-order summary (unsigned), derived from 7afb2cfc grammar, synthetic parse check — so review runs while the supersession signature is pending.
