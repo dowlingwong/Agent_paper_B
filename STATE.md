@@ -1240,3 +1240,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **20:45:** Test-release record coordinator review ACCEPT WITH CONDITIONS (38cb0232): data PASS, breach procedural, no influence possible; refused sweep2 call changed --paper-root + --index; diagnostics ran release_checks on raw blocks outside release() (times/outputs missing → C3). Compute carded C3–C5 + stricter STOP rule. AUTHOR proposed reply updated to cover C1–C3. Main held at 70ba7fce.
 
 **21:00:** Compute 268 applied C3–C5: record branch c8d4a6e8 (5 files from 70ba7fce); diagnostics table — attempt-2 sweep2 diag scripts mtime 19:40:18/19:40:55 CET (before the 19:41:30 re-run), no captured output. AUTHOR item updated with this fact. Waiting for the author's ruling; main held at 70ba7fce.
+
+**21:20:** Compute 269: receipts + record verified; idle. Carded Local P0 prep 20261212-02: single primary gate read + full C1 execution plan with synthetic guard tests (no read) so the read can start right after the author's ruling and the record push. step-5 750 CNY today.
