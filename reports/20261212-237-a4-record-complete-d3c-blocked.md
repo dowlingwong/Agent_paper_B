@@ -6,7 +6,9 @@
 authorization: **attempt 1 finished rc=0**, and the supplementary record, host check and independent
 review are delivered on their own branch for publication. `compute/20261210-02` — D.3c engineering
 smoke: **still blocked at authorization, no run**. Inherited recurring `cluster/20261126-03` — pool
-watch: reported below. No test or evaluation value was read.
+watch: reported below. No test or evaluation value was read. **Inherited takeover:** kit c1 and
+the expansion G.1b launch are closed on `main` (merged `166db0eb`; G.1b 460/460 determinism
+PASS); neither was restarted, and no duplicate remote work was created.
 
 **Base SHA.** `origin/main`
 `c0dc5297b07d5ab4546f1496d677de0a17fd1356` ("Merge the D.3c pre-smoke fixes B1 (G.5 refuses
