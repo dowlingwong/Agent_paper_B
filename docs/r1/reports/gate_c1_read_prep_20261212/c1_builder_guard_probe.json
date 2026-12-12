@@ -1,0 +1,10 @@
+{
+  "current_dataset_sha256": "60e8ac92ddde960bf4ceaf84fae8eaa664e44873c46a2aa604de6fba138dd3e3",
+  "current_features_sha256": "61309a3b834e8a0902dfcbda904b43cea4ba40790bd0b4dfca69d4e96dc9be33",
+  "evaluation_values_read": false,
+  "label_values_read": false,
+  "signed_chain_dataset_sha256": "30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1",
+  "signed_chain_features_sha256": "61309a3b834e8a0902dfcbda904b43cea4ba40790bd0b4dfca69d4e96dc9be33",
+  "sweep2_traindev_receipt_sha256": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+  "sweep2_traindev_release_commit": "a9d8ff5e6964ae25730b266d854927d85dc99c94"
+}

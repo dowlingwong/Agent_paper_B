@@ -1,13 +1,15 @@
 """Synthetic-only guard checks for the single gate read and full C1 preparation.
 
 These tests open no real table, label, evaluation, receipt or evidence directory. They exercise the
-production refusal boundaries with temporary files and stubs, including the C1 dependency-code drift
-that blocks a full C1 run from current main under the signed historical chain receipt.
+production refusal boundaries with temporary files and stubs, including the C1 dependency-code and
+sweep-2 replay-builder drift that blocks a full C1 run from current main under the signed historical
+chain receipt.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 
 import pytest
 
@@ -112,3 +114,34 @@ def test_c1_chain_receipt_refuses_execution_dependency_code_drift(tmp_path, monk
     monkeypatch.setattr(C, "_code_bindings", lambda: drifted)
     with pytest.raises(C.C1Refusal, match="dependency code bindings differ"):
         C._load_chain_receipt(binding, {})
+
+
+@pytest.mark.parametrize("drift", [False, True])
+def test_c1_sweep2_builder_guard_requires_receipt_code_bytes(tmp_path, monkeypatch, drift):
+    paper = tmp_path / "paper"
+    code = paper / "r1" / "c3"
+    code.mkdir(parents=True)
+    (code / "dataset.py").write_bytes(b"signed synthetic dataset\n")
+    (code / "features.py").write_bytes(b"signed synthetic features\n")
+    subprocess.run(["git", "-C", str(paper), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(paper), "add", "-A"], check=True)
+    subprocess.run(
+        ["git", "-C", str(paper), "-c", "user.name=synthetic", "-c",
+         "user.email=synthetic@example.invalid", "commit", "-q", "-m", "synthetic builder"],
+        check=True,
+    )
+    commit = subprocess.run(
+        ["git", "-C", str(paper), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+    module = tmp_path / "module"
+    module.mkdir()
+    (module / "dataset.py").write_bytes(b"drifted synthetic dataset\n" if drift else b"signed synthetic dataset\n")
+    (module / "features.py").write_bytes(b"signed synthetic features\n")
+    monkeypatch.setattr(C, "__file__", str(module / "c1_rates.py"))
+    receipt = {"release_commit": commit}
+    if drift:
+        with pytest.raises(C.C1Refusal, match="dataset.py differs from the receipt's release-code commit"):
+            C._assert_sweep2_builder(receipt, paper)
+    else:
+        C._assert_sweep2_builder(receipt, paper)
