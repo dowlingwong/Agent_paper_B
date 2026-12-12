@@ -61,6 +61,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "timeout_basis_path": tmp_path / "timeout.json",
         "fixture_e1_record_path": tmp_path / "fixture-e1.json",
         "proposer_identity_path": tmp_path / "proposer.json",
+        "proposer_attestation_path": tmp_path / "proposer-attestation.json",
     }
     for path in files.values():
         path.write_text("{}\n")
@@ -69,6 +70,13 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
         "context_tokens": 32768, "thinking": False, "schema": "manager_proposal/v2-diff",
         "cache_prompt": False,
+    }) + "\n")
+    files["proposer_attestation_path"].write_text(json.dumps({
+        "schema": S.PROPOSER_ATTESTATION_SCHEMA, "host": "TASL-7",
+        "gpu_uuid": "GPU-22222222-2222-2222-2222-222222222222",
+        "lease_path": "/home/dowling/r1_locks/gpu0.lock", "lease_held": True, "pid": 5678,
+        "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
+        "observed_utc": "2026-12-12T00:00:00Z",
     }) + "\n")
     harness_root = tmp_path / "harness"
     harness_pin = harness_root / "src/autoresearch/trackg/campaign_v2_diff.py"
@@ -85,7 +93,10 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "schema": S.FINAL_FIXTURE_SCHEMA, "pass": True, "harness_commit": harness,
         "candidate_commit": paper, "candidate_tree": paper_tree,
         "protected_partition_reads": 0, "pytest_passed": 2, "pytest_skipped": 0,
-        "distinct_verify_pairs": True,
+        "distinct_verify_pairs": True, "static_verify_seeds": [201, 202], "static_worker_runs": 6,
+        "per_call_verify_seeds": [[79203, 79204], [79205, 79206]], "per_call_worker_runs": 11,
+        "per_call_provider_calls": [{"call_index": 2, "instance_seed": 79001},
+                                    {"call_index": 3, "instance_seed": 79001}],
     }) + "\n")
     runtime = {
         "schema": S.RUNTIME_SCHEMA, "harness_root": str(harness_root),
@@ -114,6 +125,8 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "fixture_e1_record_sha256": _sha(files["fixture_e1_record_path"]),
         "proposer_identity_path": str(files["proposer_identity_path"]),
         "proposer_identity_sha256": _sha(files["proposer_identity_path"]),
+        "proposer_attestation_path": str(files["proposer_attestation_path"]),
+        "proposer_attestation_sha256": _sha(files["proposer_attestation_path"]),
     }
     payload["pins"].update({
         "arms_frozen_record": _sha(files["arms_record_path"]),
@@ -596,11 +609,30 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     binding = {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}
     with pytest.raises(S.SmokeStop, match="every earlier attempt"):
         S._validate_prior_attempts(binding, spec, tmp_path / "current")
-    receipt["attempts"] = [{"attempt": 1, "launch_id": "d3c-test-a01",
+    receipt["attempts"] = [{"attempt": 1, "launch_id": spec.launch_id,
                             "root": str(tmp_path / "old"), "seal_sha256": "a" * 64}]
+    old_root = tmp_path / "old"
+    old_root.mkdir()
+    old_seal = old_root / "SHA256SUMS"
+    old_seal.write_text("synthetic preserved seal\n")
+    receipt["attempts"][0]["seal_sha256"] = _sha(old_seal)
     path.write_text(json.dumps(receipt) + "\n")
     binding["prior_attempts_sha256"] = _sha(path)
     assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+
+
+def test_proposer_attestation_binds_host_gpu_lease_and_hashes(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    identity = json.loads(Path(world["runtime"]["proposer_identity_path"]).read_text())
+    attestation = S._validate_proposer_attestation(world["runtime"], spec, identity)
+    assert attestation["host"] == "TASL-7" and attestation["lease_held"] is True
+    payload = json.loads(Path(world["runtime"]["proposer_attestation_path"]).read_text())
+    payload["lease_held"] = False
+    Path(world["runtime"]["proposer_attestation_path"]).write_text(json.dumps(payload) + "\n")
+    world["runtime"]["proposer_attestation_sha256"] = _sha(Path(world["runtime"]["proposer_attestation_path"]))
+    with pytest.raises(S.SmokeStop, match="host/GPU/lease attestation"):
+        S._validate_proposer_attestation(world["runtime"], spec, identity)
 
 
 def test_live_proposer_health_and_model_are_checked(monkeypatch):
@@ -615,16 +647,63 @@ def test_live_proposer_health_and_model_are_checked(monkeypatch):
             return json.dumps(self.payload).encode()
     runtime = {"proposer": {"base_url": "http://127.0.0.1:18080/v1"},
                "proposer_identity_path": "/synthetic/proposer.json",
-               "proposer_identity_sha256": "a" * 64}
+               "proposer_identity_sha256": "a" * 64,
+               "proposer_attestation_path": "/synthetic/attestation.json",
+               "proposer_attestation_sha256": "b" * 64}
     identity = {"model": "gemma4_31b", "base_url": "http://127.0.0.1:18080/v1",
                 "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
                 "context_tokens": 32768, "thinking": False, "schema": "manager_proposal/v2-diff",
                 "cache_prompt": False}
     monkeypatch.setattr(S, "_json_pin", lambda *_args: identity)
+    monkeypatch.setattr(S, "_validate_proposer_attestation", lambda *_args: {"host": "TASL-7"})
     def fake_urlopen(url, **_kwargs):
         return Response({"status": "ok"} if url.endswith("/health") else {"data": [{"id": "gemma4_31b"}]})
     monkeypatch.setattr(S, "urlopen", fake_urlopen)
-    assert S._validate_live_proposer(runtime)["model"] == "gemma4_31b"
+    assert S._validate_live_proposer(runtime, SimpleNamespace(worker={"host": "TASL-2"}))["model"] == "gemma4_31b"
+
+
+@pytest.mark.skipif(not Path("/proc").is_dir(), reason="Linux process metadata only")
+def test_cgroup_reserve_compares_bytes_to_mib():
+    S._require_cgroup_reserve(str(8 * 1024 ** 3), 6000)
+    with pytest.raises(S.SmokeStop, match="below the signed worker reserve"):
+        S._require_cgroup_reserve(str(8 * 1024 ** 3), 9000)
+
+
+def test_infrastructure_failure_cannot_pass_smoke_validation(tmp_path, monkeypatch):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    target = tmp_path / "campaign"
+    target.mkdir()
+    (target / "run.json").write_text(json.dumps({"campaign": R.campaign_id(spec, "A2", N.SMOKE_NODE, 79001)}))
+    (target / "campaign.json").write_text(json.dumps({
+        "summary": {"worker_run_cap": 20, "llm_call_cap": 80, "worker_runs": 1,
+                    "llm_calls": 1, "ended_on": "worker_runs"},
+        "ledger": [], "arm": "A2", "node": N.SMOKE_NODE, "instance_seed": 79001,
+    }))
+    monkeypatch.setattr(S.T, "verify_seal", lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(S.O, "_account_campaign", lambda *_args, **_kwargs: {"failed_proposals": 1})
+    monkeypatch.setattr(S.O, "_check_ended_on", lambda *_args: None)
+    with pytest.raises(S.SmokeStop, match="fresh smoke attempt"):
+        S.validate_smoke_campaign(target, spec, "A2", N.SMOKE_NODE, 79001)
+
+
+def test_stop_on_record_prevents_later_harness_work(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    continued = []
+    class FakeHarness:
+        def run_v2_diff_campaign(self, *_args, **kwargs):
+            kwargs["record_gate"]({"executed": True})
+            continued.append(True)
+            return []
+    node_spec = SimpleNamespace(raw_sha256=spec.node_spec_sha256[N.SMOKE_NODE])
+    campaign = R.HarnessCampaign(
+        FakeHarness(), spec, node_spec, world["node"], SimpleNamespace(), SimpleNamespace(),
+        {}, {}, "synthetic", stop_on_record=lambda _record: True).campaign(
+            "A2", N.SMOKE_NODE, N.SMOKE_INSTANCE_SEEDS[0])
+    with pytest.raises(R.RunnerStop, match="stop condition"):
+        campaign(runs_root=tmp_path / "runs", record_gate=lambda _record: None)
+    assert continued == []
 
 
 @pytest.mark.skipif(not Path("/proc").is_dir(), reason="Linux process metadata only")

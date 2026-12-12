@@ -814,6 +814,7 @@ class HarnessCampaign:
     interpreter: str = "python3"
     runner_factory: Any = None
     max_infra_reruns: int | None = None
+    stop_on_record: Callable[[Mapping[str, Any]], bool] | None = None
 
     def campaign(self, arm: str, node: str, instance_seed: int) -> Callable[..., Any]:
         if arm not in self.launch.arms:
@@ -825,6 +826,13 @@ class HarnessCampaign:
         def run(*, runs_root: Path, record_gate: Callable[[Mapping[str, Any]], None]) -> Any:
             controller = None if arm == "A0" else self.controllers.get(arm)
             keep_rule = None if arm == "A0" else self.keep_rules.get(arm)
+            if self.stop_on_record is not None:
+                original_gate = record_gate
+                def checked_gate(record: Mapping[str, Any]) -> None:
+                    original_gate(record)
+                    if self.stop_on_record(record):
+                        raise RunnerStop("D.3c smoke stop condition observed after the charged run record")
+                record_gate = checked_gate
             verify_seeds = None
             if arm != "A0" and self.launch.verify_seed_policy == "fixed_pair":
                 assert self.launch.fixed_verify_call_index is not None
