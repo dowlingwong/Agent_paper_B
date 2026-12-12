@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from r1.c3 import a4_freeze as AF
+from r1.c3 import p3_split
 from r1.c3 import release as R
 from r1.c3 import release_prerequisites as RP
 
@@ -29,18 +30,27 @@ def _execution_head(p):
     return commit
 
 
-def _code_bindings(p):
-    return {name: F.sha((p.root / f"r1/c3/{name}.py").read_bytes()) for name in RP.CHAIN_CODE_NAMES}
-
-
-def _chain_evidence(p, *, failed=False):
+def _chain_evidence(p, *, failed=False, off_main_chain=False):
     unit_path = RP.UNIT_PATHS[5]
     p.write(unit_path, "# synthetic unit 5\n")
     unit_commit = p.commit("synthetic unit 5 code")
-    tree = T._git(p.root, "rev-parse", f"{unit_commit}^{{tree}}")
-    chain_commit = T._git(p.root, "-c", "user.name=t", "-c", "user.email=t@t",
-                          "commit-tree", tree, "-m", "synthetic side-branch chain checkout")
+    sweep2_commit = unit_commit
+    if off_main_chain:
+        dataset_path, audit_path = p.root / "r1/c3/dataset.py", p.root / "r1/c3/audit.py"
+        dataset_bytes, audit_bytes = dataset_path.read_bytes(), audit_path.read_bytes()
+        p.write("r1/c3/dataset.py", dataset_bytes.decode() + "\n# signed sweep-2 dataset bytes\n")
+        sweep2_commit = p.commit("synthetic sweep-2 dataset release code")
+        p.write("r1/c3/audit.py", audit_bytes.decode() + "\n# signed side-branch audit bytes\n")
+        chain_commit = p.commit("synthetic side-branch chain checkout")
+        p.write("r1/c3/dataset.py", dataset_bytes.decode())
+        p.write("r1/c3/audit.py", audit_bytes.decode())
+        p.commit("synthetic main-line dependencies diverge from the signed chain checkout")
+    else:
+        tree = T._git(p.root, "rev-parse", f"{unit_commit}^{{tree}}")
+        chain_commit = T._git(p.root, "-c", "user.name=t", "-c", "user.email=t@t",
+                              "commit-tree", tree, "-m", "synthetic side-branch chain checkout")
     T._git(p.root, "update-ref", "refs/remotes/origin/c1-chain-checkout-20261210", chain_commit)
+    p.publish()
     unit_sha = F.sha((p.root / unit_path).read_bytes())
     review = F._accepted_review(p, {"unit": 5, "code_commit": unit_commit, "code_sha256": unit_sha},
                                 "docs/r1/reviews/C1_UNIT5_SYNTHETIC_REVIEW.md")
@@ -86,7 +96,7 @@ def _chain_evidence(p, *, failed=False):
     receipt = {"schema": RP.CHAIN_SCHEMA, "pass": not failed, "mode": "exact",
                "label_values_read": False, "evaluation_values_read": False,
                "code_sha256": unit_sha, "amendment_sha256": RP.POSTFREEZE_SHA256,
-               "code_bindings": _code_bindings(p), "input_bindings": inputs,
+               "code_bindings": RP._chain_code_at(chain_commit, p.root), "input_bindings": inputs,
                "campaigns": campaigns, "counts": counts}
     receipt_sha = F.write_json(p.root / receipt_path, receipt)
     p.write(sums_path, f"{receipt_sha}  {Path(receipt_path).name}\n")
@@ -98,13 +108,13 @@ def _chain_evidence(p, *, failed=False):
     unit_row = RP.c1_unit5_row_text(
         sha256=unit_sha, unit_commit=unit_commit, chain_commit=chain_commit,
         review_path=review[0], index_review_path=index_review[0],
-        dataset_sha256=F.sha((p.root / "r1/c3/dataset.py").read_bytes()),
-        sweep2_release_commit=unit_commit,
-        release_sha256=F.sha((p.root / R.RELEASE_PATH).read_bytes()),
+        dataset_sha256=R._sha_at("r1/c3/dataset.py", chain_commit, p.root),
+        sweep2_release_commit=sweep2_commit,
+        release_sha256=R._sha_at(R.RELEASE_PATH, chain_commit, p.root),
         receipt_path=receipt_path, receipt_sha256=receipt_sha, campaigns=len(campaigns))
     return {"unit_row": unit_row, "chain_row": unit_row, "receipt": receipt,
-            "receipt_path": receipt_path, "sums_path": sums_path, "report_path": report_path,
-            "binding_path": binding_path, "binding_sha256": binding_sha}
+            "chain_commit": chain_commit, "receipt_path": receipt_path, "sums_path": sums_path,
+            "report_path": report_path, "binding_path": binding_path, "binding_sha256": binding_sha}
 
 
 def _install_chain(p, info):
@@ -240,8 +250,9 @@ def _supplementary_world(p, tmp_path, monkeypatch):
     p.publish()
 
     preselect_path = "docs/r1/arms_frozen/A4_PRESELECT_SYNTHETIC.json"
+    preselect_nodes = sorted(set(p3_split.T0_NODES) | set(primary["t1"]["suites"]))
     preselect = {"schema": AF.PRESELECT_SCHEMA, "choice": "A4", "dev_values": {"A4": 0.125},
-                 "per_node": {"digits_mlp": 0.125, "mlab_cifar10": 0.125}, "left_out": {}}
+                 "per_node": {node: 0.125 for node in preselect_nodes}, "left_out": {}}
     preselect_sha = F.write_json(p.root / preselect_path, preselect)
     record_path = "docs/r1/arms_frozen/A4_SUPPLEMENTARY_SYNTHETIC.md"
     record = {"schema": AF.SCHEMA,
@@ -357,9 +368,29 @@ def test_actual_signed_c1_row_and_committed_receipt_shape():
     assert receipt["input_bindings"]["binding_sha256"] == binding_sha
     assert RP._validate_chain_receipt(receipt, unit5_sha256=match.group("sha256"),
                                       expected_code=expected_code, binding_sha256=binding_sha) == 0
-    with pytest.raises(RP.PrerequisiteStop, match="stale or different"):
-        RP._chain_code_bindings(receipt, execution_commit=T._git(T.REPO, "rev-parse", "HEAD"),
-                                authority_commit=T._git(T.REPO, "rev-parse", "HEAD"), root=T.REPO)
+    assert RP._chain_code_bindings(receipt, execution_commit=T._git(T.REPO, "rev-parse", "HEAD"),
+                                  authority_commit=T._git(T.REPO, "rev-parse", "HEAD"),
+                                  chain_commit=match.group("chain_commit"),
+                                  unit5_sha256=match.group("sha256"), root=T.REPO) == expected_code
+
+
+def test_chain_receipt_uses_signed_checkout_when_main_dependencies_drift(paper):
+    info = _chain_evidence(paper, off_main_chain=True)
+    row, proof, _ = _install_chain(paper, info)
+    head = T._git(paper.root, "rev-parse", "HEAD")
+    assert info["receipt"]["code_bindings"]["dataset"] != RP._chain_code_at(head, paper.root)["dataset"]
+    assert info["receipt"]["code_bindings"]["audit"] != RP._chain_code_at(head, paper.root)["audit"]
+    assert info["receipt"]["code_bindings"]["c1_rates"] == RP._chain_code_at(head, paper.root)["c1_rates"]
+    assert info["chain_commit"] != head
+    execution = _execution_head(paper)
+    assert RP.check_prerequisite_proof("T0", row, proof, root=paper.root,
+                                       release_commit=execution) == proof
+    paper.write(RP.UNIT_PATHS[5], "# unsigned unit-5 execution change\n")
+    changed = paper.commit("synthetic unsigned unit-5 change after the test row")
+    paper.publish()
+    with pytest.raises(RP.PrerequisiteStop, match="unit 5 execution code|signed C1 code hash"):
+        RP.check_prerequisite_proof("T0", row, proof, root=paper.root, release_commit=changed)
+
 
 
 def test_t0_and_t1_require_the_identical_a4_tuple_and_t1_accepts(paper, tmp_path, monkeypatch):
@@ -685,6 +716,64 @@ def test_supplementary_proof_preselect_pin_rejects_extra_fields(paper, tmp_path,
     forged["a4"]["preselect"]["delta"] = 0.123
     with pytest.raises(RP.PrerequisiteStop, match="PRE-SELECT"):
         RP.check_prerequisite_proof("T0", world["row"], forged, root=paper.root, release_commit=execution)
+
+
+def test_sealed_proof_accepts_the_signed_amendment_annotation(paper, tmp_path, monkeypatch):
+    world = _supplementary_world(paper, tmp_path, monkeypatch)
+    plain = AF.amendment_row_text(world["row_kwargs"]["a4_amendment_path"],
+                                  world["row_kwargs"]["a4_amendment"])
+    annotated = plain.replace(f"(sha256 `{world['row_kwargs']['a4_amendment']}`).",
+                              f"(sha256 `{world['row_kwargs']['a4_amendment']}`; accepted draft "
+                              "`13dce2d28c47ad2e06b95511631dd682a74ae4fba24362dac166dc956a09ff6b` @ "
+                              "`77b028dbe`).", 1)
+    rows = [(key, annotated if key == AF.AMENDMENT_ROW else text) for key, text in world["base_rows"]]
+    paper.plan(rows)
+    authority = paper.plan(rows + [(R.ROWS[("T0", "test")], paper.row("T0", "test", **world["row_kwargs"]))])
+    row = R.release_row("T0", "test", writing=True)
+    proof = RP.check_prerequisites("T0", row, root=paper.root)
+    assert RP.check_prerequisite_proof("T0", row, proof, root=paper.root,
+                                       release_commit=authority) == proof
+
+
+def test_preselect_covers_wdbc_even_when_primary_t0_nodes_omit_it(paper, tmp_path, monkeypatch):
+    world = _supplementary_world(paper, tmp_path, monkeypatch)
+    primary = json.loads((paper.root / AF.PRIMARY_RECORD_PATH).read_text().split("```json\n", 1)[1]
+                         .split("\n```", 1)[0])
+    assert "openml_wdbc" not in primary["t0_nodes"]
+    assert "openml_wdbc" in world["preselect"]["per_node"]
+    execution = _execution_head(paper)
+    assert RP.check_prerequisite_proof("T0", world["row"], world["proof"], root=paper.root,
+                                       release_commit=execution) == world["proof"]
+    preselect = copy.deepcopy(world["preselect"])
+    preselect["per_node"].pop("openml_wdbc")
+    row, proof, execution = _recommit_supplementary(paper, world, preselect=preselect)
+    with pytest.raises(RP.PrerequisiteStop, match="PRE-SELECT"):
+        RP.check_prerequisite_proof("T0", row, proof, root=paper.root, release_commit=execution)
+
+
+def test_live_supersession_row_requires_the_exact_signed_text(paper, tmp_path, monkeypatch):
+    world = _supplementary_world(paper, tmp_path, monkeypatch)
+    rows = [(key, text + " Unsigned editorial suffix." if key == AF.SUPERSESSION_ROW else text)
+            for key, text in world["base_rows"]]
+    paper.plan(rows)
+    paper.plan(rows + [(R.ROWS[("T0", "test")], paper.row("T0", "test", **world["row_kwargs"]))])
+    row = R.release_row("T0", "test", writing=True)
+    with pytest.raises(RP.PrerequisiteStop, match="exact signed text"):
+        RP.check_prerequisites("T0", row, root=paper.root)
+
+
+def test_d8_and_a4_failures_are_release_stops(paper, tmp_path, monkeypatch, data):
+    paper.plan(T.T0_ROWS(paper), v31=False)
+    with pytest.raises(R.ReleaseStop, match="D8 confirmation"):
+        T._release("traindev", data)
+    world = _supplementary_world(paper, tmp_path, monkeypatch)
+    row = R.release_row("T0", "test", writing=True)
+    def fail(_root=None):
+        raise AF.A4FreezeError("synthetic A4 failure")
+    monkeypatch.setattr(AF, "check_supersession", fail)
+    with pytest.raises(RP.PrerequisiteStop, match="A4|supersession"):
+        RP.check_prerequisites("T0", row, root=paper.root)
+
 
 
 def test_chain_receipt_binds_historical_checkout_not_later_release_pin(paper, tmp_path, monkeypatch):

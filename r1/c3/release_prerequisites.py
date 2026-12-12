@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from r1.c3 import a4_contract as C
+from r1.c3 import a4_contract as C, p3_split
 
 UNIT_PATHS = {3: "r1/c3/descriptive_rows.py", 4: "r1/c3/dispersion_estimate.py", 5: "r1/c3/c1_rates.py"}
 UNIT_ROWS = {3: "R1-POSTFREEZE-UNIT3-CONFIRM", 4: "R1-POSTFREEZE-UNIT4-CONFIRM",
@@ -417,31 +417,30 @@ def _chain_code_at(commit: str, root: Path) -> dict:
     return {name: r._sha_at(f"r1/c3/{name}.py", commit, root) for name in CHAIN_CODE_NAMES}
 
 
-def _chain_code_bindings(receipt: dict, *, execution_commit: str, authority_commit: str, root: Path,
-                         supersession: dict | None = None) -> dict:
-    """Expected dependency hashes, with the signed release-pin supersession exception.
+def _chain_code_bindings(receipt: dict, *, execution_commit: str, authority_commit: str,
+                         chain_commit: str, unit5_sha256: str, root: Path) -> dict:
+    """Bind the receipt to its signed side branch and freeze dependencies after the test row.
 
-    Dependency code is immutable between the scientific test-row commit and
-    the actual execution receipt head.  A valid signed supersession permits an
-    older chain receipt to name the original G.5 tail-law release.py pin (or
-    the execution bytes); it does not permit a later execution-head change.
+    The signed C1 row deliberately uses a separate chain checkout.  Its dataset,
+    audit and release bytes may predate unrelated main-line changes, so the
+    receipt is compared with that checkout rather than with execution-head
+    bytes.  The ten dependency files must still be unchanged between the test
+    row and execution, and execution must carry the signed unit-5 bytes.
     """
     expected = _chain_code_at(execution_commit, root)
     historical = _chain_code_at(authority_commit, root)
+    signed_chain = _chain_code_at(chain_commit, root)
     bindings = receipt.get("code_bindings") if isinstance(receipt, dict) else None
     if not isinstance(bindings, dict):
         raise PrerequisiteStop("STOP: the unit-5 chain receipt has malformed dependency bindings")
+    if bindings != signed_chain:
+        raise PrerequisiteStop("STOP: the unit-5 chain receipt does not bind the signed chain checkout code map")
     for name in CHAIN_CODE_NAMES:
         if expected[name] != historical[name]:
             raise PrerequisiteStop(f"STOP: unit-5 chain dependency {name} changed after the test row")
-        if name == "release" and supersession is not None:
-            allowed = {expected[name], supersession["original_release_sha256"]}
-        else:
-            allowed = {expected[name]}
-        if bindings.get(name) not in allowed:
-            raise PrerequisiteStop(f"STOP: the unit-5 chain receipt binds stale or different {name} code")
-        expected[name] = bindings[name]
-    return expected
+    if expected["c1_rates"] != unit5_sha256:
+        raise PrerequisiteStop("STOP: unit-5 execution head differs from the signed C1 code hash")
+    return bindings
 
 
 def _validate_chain_receipt(receipt, *, unit5_sha256: str, expected_code: dict,
@@ -551,14 +550,9 @@ def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
     if receipt.get("code_bindings") != _chain_code_at(match.group("chain_commit"), root):
         raise PrerequisiteStop("STOP: the unit-5 chain receipt does not bind the signed chain checkout code map")
     row_commit = _row_commit(root, r.ROWS[(tier, "test")])
-    supersession = None
-    if a4_freeze.staged_freeze_required(root):
-        try:
-            supersession = a4_freeze.check_supersession(root)
-        except a4_freeze.A4FreezeError as exc:
-            raise PrerequisiteStop(f"STOP: the unit-5 chain release-pin exception is unsigned: {exc}") from exc
     expected_code = _chain_code_bindings(receipt, execution_commit=r._head(root), authority_commit=row_commit,
-                                         root=root, supersession=supersession)
+                                         chain_commit=match.group("chain_commit"),
+                                         unit5_sha256=unit5["sha256"], root=root)
     failed = _validate_chain_receipt(receipt, unit5_sha256=unit5["sha256"], expected_code=expected_code,
                                      binding_sha256=binding_sha256)
     campaigns = receipt["campaigns"]
@@ -975,8 +969,9 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
         if receipt.get("code_bindings") != _chain_code_at(match.group("chain_commit"), root):
             raise PrerequisiteStop("STOP: the sealed unit-5 receipt does not bind the signed chain checkout code map")
         expected_code = _chain_code_bindings(receipt, execution_commit=release_commit,
-                                             authority_commit=authority_commit, root=root,
-                                             supersession=supersession_info)
+                                             authority_commit=authority_commit,
+                                             chain_commit=match.group("chain_commit"),
+                                             unit5_sha256=units[5]["sha256"], root=root)
         _validate_chain_receipt(receipt, unit5_sha256=units[5]["sha256"], expected_code=expected_code,
                                 binding_sha256=chain["binding_sha256"])
         evidence_pins = {
@@ -1025,8 +1020,6 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
         for row_id in sorted(required_rows):
             _proof_row_commit(historical_plan, historical_author_rows, row_id, authority_commit, root)
         amendment_decision = _proof_decision(historical_author_rows, af.AMENDMENT_ROW)
-        if amendment_decision != af.amendment_row_text(amendment_pin["path"], amendment_pin["sha256"]):
-            raise PrerequisiteStop("STOP: the sealed A4 amendment authority row differs from the test row")
         amendment_row = re.fullmatch(af._amendment_pattern(), amendment_decision)
         if amendment_row is None or amendment_row.group("path") != amendment_pin["path"] or \
                 amendment_row.group("sha256") != amendment_pin["sha256"]:
@@ -1089,7 +1082,10 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
                 if not isinstance(t0_nodes, list) or any(not isinstance(node, str) or not node for node in t0_nodes) or \
                         not isinstance(suites, dict) or any(not isinstance(node, str) or not node for node in suites):
                     raise af.A4FreezeError("the historical primary record has a malformed node set")
-                expected_nodes = set(t0_nodes) | set(suites)
+                # Mirror a4_freeze.check_record: PRE-SELECT covers the full
+                # eight-node P3 T0 design, including the WDBC sensitivity row,
+                # not only the primary record's seven measured t0_nodes.
+                expected_nodes = set(p3_split.T0_NODES) | set(suites)
             except (UnicodeError, af.A4FreezeError, KeyError, TypeError, ValueError) as exc:
                 raise PrerequisiteStop(f"STOP: the sealed A4 primary record is invalid: {exc}") from exc
             preselect_data = _proof_file(arm["preselect"], authority_commit, root, "A4 PRE-SELECT")
@@ -1182,7 +1178,10 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
     except a4_freeze.A4FreezeError as exc:
         raise PrerequisiteStop(f"STOP: the current release.py pin is not allowed: {exc}") from exc
     from r1.c3 import analysis_guard
-    analysis_guard.require_d8_confirmation()
+    try:
+        analysis_guard.require_d8_confirmation()
+    except RuntimeError as exc:
+        raise PrerequisiteStop(f"STOP: the D8 confirmation is unavailable: {exc}") from exc
     gate_sha = _sha(r._committed(r.GATE_PATH, root))
     builder_sha = _sha(r._committed(r.BUILDER_PATH, root))
     if row.get("gate_sha256") != gate_sha or row.get("builder_sha256") != builder_sha:
@@ -1192,10 +1191,13 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
     a4_status = {"status": "not_required"}
     if "a4_disposition_path" in row:
         from r1.c3 import a4_freeze
-        checked = a4_freeze.check_disposition(row["a4_disposition_path"], row["a4_disposition_sha256"],
-                                              root=root, verify_artifacts=False, allow_test_release_row=True)
-        publication = a4_freeze.check_publication(row["a4_disposition_path"], row["a4_disposition_sha256"],
-                                                  checked["kind"], root=root)
+        try:
+            checked = a4_freeze.check_disposition(row["a4_disposition_path"], row["a4_disposition_sha256"],
+                                                  root=root, verify_artifacts=False, allow_test_release_row=True)
+            publication = a4_freeze.check_publication(row["a4_disposition_path"], row["a4_disposition_sha256"],
+                                                      checked["kind"], root=root)
+        except a4_freeze.A4FreezeError as exc:
+            raise PrerequisiteStop(f"STOP: the A4 disposition is not accepted: {exc}") from exc
         _require_before_row(a4_freeze.PRIMARY_RECORD_PATH, root, test_row_commit)
         _require_row_before(a4_freeze.STAGED_ROW, root, test_row_commit)
         _require_row_before(a4_freeze.AMENDMENT_ROW, root, test_row_commit)
@@ -1214,9 +1216,18 @@ def check_prerequisites(tier: str, row: dict, *, root=None) -> dict:
     supersession = {"status": "not_required"}
     if a4_freeze_staged(root):
         from r1.c3 import a4_freeze
-        checked_supersession = a4_freeze.check_supersession(root)
+        try:
+            checked_supersession = a4_freeze.check_supersession(root)
+        except a4_freeze.A4FreezeError as exc:
+            raise PrerequisiteStop(f"STOP: the signed supersession is not accepted: {exc}") from exc
         if checked_supersession["implementation_commit"] != row.get("release_commit"):
             raise PrerequisiteStop("STOP: the signed supersession implementation is not the test-row release commit")
+        plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
+        decisions = [decision for key, decision in r.author_rows(plan) if key == a4_freeze.SUPERSESSION_ROW]
+        expected = a4_freeze.supersession_row_text(checked_supersession["path"],
+                                                   checked_supersession["sha256"], row.get("release_commit"))
+        if decisions != [expected]:
+            raise PrerequisiteStop("STOP: the live supersession authority row differs from the exact signed text")
         try:
             supersession_text = r._committed(checked_supersession["path"], root).decode("utf-8")
             fields = a4_freeze._key_value_block(supersession_text, "G.5 code-pin supersession")

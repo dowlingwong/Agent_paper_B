@@ -471,8 +471,11 @@ def prereg_frozen(root=None, *, historical_builder_commit: str | None = None,
     if not check_current_a4:
         return {"sha256": base_sha, "builder_sha256": builder, "gate_sha256": gate}
     from r1.c3 import a4_freeze
-    a4 = a4_freeze.maybe_check_amendment(root)
-    supersession = a4_freeze.maybe_check_supersession(root)
+    try:
+        a4 = a4_freeze.maybe_check_amendment(root)
+        supersession = a4_freeze.maybe_check_supersession(root)
+    except a4_freeze.A4FreezeError as exc:
+        raise ReleaseStop(str(exc)) from exc
     if block["gate_input_builder_sha256"] != builder or g5_tail_amendment_published(root):
         out = _g5_tails_prereg(base_sha, block["gate_input_builder_sha256"], root, a4=a4,
                                supersession=supersession)
@@ -675,8 +678,11 @@ def release_row(tier: str, stage: str, *, writing: bool = False, root=None,
                 if m.group("supersession_path") != pre.get("g5_code_pin_supersession_path") or \
                         m.group("supersession") != pre.get("g5_code_pin_supersession_sha256"):
                     raise ReleaseStop("STOP: the A4 disposition does not cite the effective signed code-pin supersession")
-                checked = a4_freeze.check_disposition(m.group("a4_path"), m.group("a4"), root=root,
-                                                      verify_artifacts=False, allow_test_release_row=True)
+                try:
+                    checked = a4_freeze.check_disposition(m.group("a4_path"), m.group("a4"), root=root,
+                                                          verify_artifacts=False, allow_test_release_row=True)
+                except a4_freeze.A4FreezeError as exc:
+                    raise ReleaseStop(str(exc)) from exc
             out.update(a4_disposition_path=m.group("a4_path"), a4_disposition_sha256=m.group("a4"),
                        a4_disposition=checked["kind"], a4_amendment_path=m.group("a4_amendment_path"),
                        a4_amendment_sha256=m.group("a4_amendment"),
@@ -869,7 +875,10 @@ def release(stage: str, *, source: str, table_dir, audit_dir, out_root, integrit
     if source == "g5":
         refuse_g5_engineering(table_dir, audit_dir, out_root)
     head = _head()
-    require_d8_confirmation()
+    try:
+        require_d8_confirmation()
+    except RuntimeError as exc:
+        raise ReleaseStop(f"STOP: the D8 confirmation is unavailable: {exc}") from exc
     row = release_row(tier, stage, writing=True)
     preconditions = None
     if stage == "test":
