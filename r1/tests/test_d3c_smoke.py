@@ -159,8 +159,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "fixture": {"static_verify_seeds": [201, 202], "per_call_verify_seeds": [[79203, 79204], [79205, 79206]],
                     "distinct_verify_pairs": True,
                     "static_harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
-                    "launch_harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "skipped": 0,
-                    "static_log_sha256": "e" * 64, "launch_log_sha256": "f" * 64},
+                    "launch_harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "skipped": 0},
         "feature_bytes": {"features_bytes_sha256": "a" * 64, "prompt_bytes_sha256": "b" * 64,
                           "model_input_bytes_sha256": "c" * 64, "cache_key": "d" * 64,
                           "call_indices": [20, 21, 79, 80], "tokenizer_scope": "host"},
@@ -172,9 +171,23 @@ def _world(tmp_path: Path, out_root: Path | None = None):
     for key in S.FOCUSED_CHECK_KEYS:
         evidence_path = tmp_path / f"focused-{key}.json"
         command = "python -m pytest -q -p no:cacheprovider -rfE " + " ".join(S.FOCUSED_EXPECTED_TESTS[key])
-        evidence_path.write_text(json.dumps({"schema": S.FOCUSED_EVIDENCE_SCHEMA, "check": key,
-                                             "pass": True, "command": command,
-                                             "outputs": focused_outputs[key]}) + "\n")
+        evidence = {"schema": S.FOCUSED_EVIDENCE_SCHEMA, "check": key,
+                    "pass": True, "command": command, "outputs": focused_outputs[key]}
+        if key == "fixture":
+            static_log = tmp_path / "fixture-static.log"
+            launch_log = tmp_path / "fixture-launch.log"
+            static_log.write_text("5 passed in 0.82s\n")
+            launch_log.write_text("1 passed in 2.38s\n")
+            evidence.pop("command")
+            evidence["lanes"] = [
+                {"name": "static", "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_fixed_smoke_fixture.py",
+                 "harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b", "pass": True,
+                 "passed": 5, "skipped": 0, "log_path": str(static_log), "log_sha256": _sha(static_log)},
+                {"name": "launch", "command": "python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_per_call_integration.py",
+                 "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "pass": True,
+                 "passed": 1, "skipped": 0, "log_path": str(launch_log), "log_sha256": _sha(launch_log)},
+            ]
+        evidence_path.write_text(json.dumps(evidence) + "\n")
         focused_checks[key] = {"pass": True, "evidence_path": str(evidence_path),
                                "evidence_sha256": _sha(evidence_path)}
     matched_suite = tmp_path / "matched-suite.json"
@@ -278,6 +291,50 @@ def _injected(world, *, fallbacks=0):
 def _run(world, out, **kwargs):
     return S.run_smoke(world["note"], _sha(world["note"]), world["launch"], world["runtime_path"], out,
                        binding_path=world["binding"], binding_sha256=_sha(world["binding"]), **kwargs)
+
+
+def _refresh_focused_evidence(world, key, evidence):
+    path = Path(world["matched_suite"]).parent / f"focused-{key}.json"
+    path.write_text(json.dumps(evidence) + "\n")
+    receipt = json.loads(world["matched_suite"].read_text())
+    receipt["focused_checks"][key]["evidence_sha256"] = _sha(path)
+    world["matched_suite"].write_text(json.dumps(receipt) + "\n")
+    return {"matched_suite_receipt_path": str(world["matched_suite"]),
+            "matched_suite_receipt_sha256": _sha(world["matched_suite"])}
+
+
+def _prior_attempt(tmp_path, spec, terminal_payload, *, completed=(), run_worker=None):
+    root = tmp_path / "old"
+    root.mkdir()
+    worker = run_worker or C._admission()
+    for arm, node, seed in completed:
+        cid = R.campaign_id(spec, arm, node, seed)
+        target = root / arm / node / R.instance_id(spec, node, seed)
+        target.mkdir(parents=True)
+        (target / "run.json").write_text(json.dumps({
+            "schema": R.RUN_SCHEMA, "launch_id": spec.launch_id, "attempt": 1,
+            "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+            "pins": dict(spec.pins), "campaign": cid, "worker_admission": worker,
+        }) + "\n")
+        (target / "campaign.json").write_text("{}\n")
+        T.seal(target)
+    (root / "STOP.json").write_text(json.dumps(terminal_payload) + "\n")
+    T.seal(root)
+    receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": [{
+        "attempt": 1, "launch_id": spec.launch_id, "root": str(root),
+        "seal_sha256": _sha(root / "SHA256SUMS"), "worker_host": spec.worker["host"],
+        "worker_gpu_uuid": spec.worker["gpu_uuid"], "gpu_model": spec.gpu_models[N.SMOKE_NODE],
+    }]}
+    path = tmp_path / "prior.json"
+    path.write_text(json.dumps(receipt) + "\n")
+    return {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}, root
+
+
+def _early_stop(spec, *, failed_unit=None):
+    return {"schema": R.STOP_SCHEMA, "stage": spec.stage, "launch_id": spec.launch_id,
+            "attempt": 1, "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+            "pins": dict(spec.pins), "campaigns_done": [], "failed_unit": failed_unit,
+            "runtime_attestation": None, "admissions": [], "error": "synthetic pre-campaign STOP"}
 
 
 def test_unsigned_or_wrong_hash_note_refuses_before_attempt_root(tmp_path):
@@ -638,27 +695,84 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     binding = {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}
     with pytest.raises(S.SmokeStop, match="every earlier attempt"):
         S._validate_prior_attempts(binding, spec, tmp_path / "current")
-    receipt["attempts"] = [{"attempt": 1, "launch_id": spec.launch_id,
-                            "root": str(tmp_path / "old"), "seal_sha256": "a" * 64,
-                            "worker_host": spec.worker["host"],
-                            "worker_gpu_uuid": spec.worker["gpu_uuid"],
-                            "gpu_model": spec.gpu_models[N.SMOKE_NODE]}]
-    old_root = tmp_path / "old"
-    old_root.mkdir()
-    old_stop = old_root / "STOP.json"
-    old_stop.write_text(json.dumps({"schema": R.STOP_SCHEMA, "stage": spec.stage,
-                                    "launch_id": spec.launch_id, "attempt": 1,
-                                    "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
-                                    "pins": dict(spec.pins), "campaigns_done": [], "error": "synthetic prior STOP",
-                                    "runtime_attestation": {"gpu_uuid": spec.worker["gpu_uuid"],
-                                                            "gpu_model": spec.gpu_models[N.SMOKE_NODE]},
-                                    "admissions": [{"worker": {"host": spec.worker["host"]}}]}) + "\n")
-    old_seal = old_root / "SHA256SUMS"
-    old_seal.write_text(_sha(old_stop) + "  STOP.json\n")
-    receipt["attempts"][0]["seal_sha256"] = _sha(old_seal)
-    path.write_text(json.dumps(receipt) + "\n")
-    binding["prior_attempts_sha256"] = _sha(path)
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec))
     assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+
+
+def test_prior_first_campaign_stop_can_retry_without_admission(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    first = {"arm": spec.arms[0], "node": spec.nodes[0],
+             "instance_seed": spec.instance_seeds[spec.nodes[0]][0]}
+    binding, _ = _prior_attempt(tmp_path, spec, _early_stop(spec, failed_unit=first))
+    assert S._validate_prior_attempts(binding, spec, tmp_path / "current")["current_attempt"] == 2
+
+
+def test_prior_pass_requires_exact_ordered_roster_and_no_duplicates(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    ids = spec.campaign_ids()
+    for campaigns in (ids[:1], ids + [ids[0]]):
+        root = tmp_path / ("old-partial" if len(campaigns) == 1 else "old-duplicate")
+        root.mkdir()
+        summary = {"schema": S.SUMMARY_SCHEMA, "verdict": "PASS",
+                   "launch": {"launch_id": spec.launch_id, "attempt": 1,
+                              "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+                              "pins": dict(spec.pins), "campaigns": campaigns},
+                   "runtime_attestation": {"gpu_uuid": spec.worker["gpu_uuid"],
+                                           "gpu_model": spec.gpu_models[N.SMOKE_NODE]},
+                   "admissions": []}
+        (root / "smoke-summary.json").write_text(json.dumps(summary) + "\n")
+        T.seal(root)
+        receipt = {"schema": S.PRIOR_ATTEMPTS_SCHEMA, "current_attempt": 2, "attempts": [{
+            "attempt": 1, "launch_id": spec.launch_id, "root": str(root),
+            "seal_sha256": _sha(root / "SHA256SUMS"), "worker_host": spec.worker["host"],
+            "worker_gpu_uuid": spec.worker["gpu_uuid"], "gpu_model": spec.gpu_models[N.SMOKE_NODE],
+        }]}
+        path = tmp_path / (root.name + ".json")
+        path.write_text(json.dumps(receipt) + "\n")
+        binding = {"prior_attempts_path": str(path), "prior_attempts_sha256": _sha(path)}
+        with pytest.raises(S.SmokeStop, match="ordered coverage"):
+            S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
+def test_prior_completed_campaign_hardware_comes_from_sealed_run_record(tmp_path):
+    world = _world(tmp_path)
+    payload = json.loads(world["launch"].read_text())
+    payload["attempt"] = 2
+    spec = R.LaunchSpec.from_launch(payload)
+    first = {"arm": spec.arms[0], "node": spec.nodes[0],
+             "instance_seed": spec.instance_seeds[spec.nodes[0]][0]}
+    stop = _early_stop(spec, failed_unit=first)
+    stop["campaigns_done"] = [R.campaign_id(spec, first["arm"], first["node"], first["instance_seed"])]
+    stop["runtime_attestation"] = {"gpu_uuid": spec.worker["gpu_uuid"],
+                                   "gpu_model": spec.gpu_models[N.SMOKE_NODE]}
+    binding, _ = _prior_attempt(tmp_path, spec, stop, completed=[(first["arm"], first["node"], first["instance_seed"])],
+                                run_worker=C._admission(host="other-host"))
+    with pytest.raises(S.SmokeStop, match="different worker hardware"):
+        S._validate_prior_attempts(binding, spec, tmp_path / "current")
+
+
+def test_fixture_evidence_requires_two_verified_harness_lanes(tmp_path):
+    world = _world(tmp_path)
+    spec = R.load_launch(world["launch"])
+    note, _ = S.load_signed_note(world["note"], _sha(world["note"]))
+    evidence_path = tmp_path / "focused-fixture.json"
+    evidence = json.loads(evidence_path.read_text())
+    original = json.loads(json.dumps(evidence))
+    evidence["lanes"] = evidence["lanes"][:1]
+    binding = _refresh_focused_evidence(world, "fixture", evidence)
+    with pytest.raises(S.SmokeStop, match="separate static and launch lanes"):
+        S._validate_matched_suite_receipt(binding, note, spec)
+    evidence = original
+    evidence["lanes"][1]["log_sha256"] = "0" * 64
+    binding = _refresh_focused_evidence(world, "fixture", evidence)
+    with pytest.raises(S.SmokeStop, match="log hash does not verify"):
+        S._validate_matched_suite_receipt(binding, note, spec)
 
 
 def test_proposer_attestation_binds_host_gpu_lease_and_hashes(tmp_path):
