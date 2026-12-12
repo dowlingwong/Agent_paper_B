@@ -1,0 +1,8 @@
+captured_utc: 2026-12-12T08:28:05Z
+deepthought: 40 CPU; load 1.03; TITAN X 4x0 MiB; /work 677G free, /ceph 332T free; no tmux
+deepthought2: 128 CPU; load 33.43; both L40S 3 MiB idle; /work 677G, /ceph 332T; only old mem_sample tmux
+TASL-2: 32 CPU; load 0.47; RTX 4090 353 MiB 0%; 318G free; no tmux (via 100.120.160.70; alias portal_zhixu failed DNS)
+TASL-7: 24 CPU; load 0.97; RTX 4090 12,512 MiB 88% held by tianyu pid 2923526; 407G free; no tmux
+Ada: 96 CPU; load 29.56; GPU3/6/7 idle-ish (5/5/451 MiB), others foreign; /data1 2.1T free; tmux hfup/perm/perm2 only
+pool: 1 foreign running job friemer 760341; dwong 0; 4 unclaimed slots holding 5 GPUs (deepthought TITAN X x2, deepthought2 L40S x1, g3607 NEMO2 L40S x1, g3609 NEMO2 L40S x1); 21 Unclaimed/231 Claimed/3 Drained/1 Owner
+paperb jobs: none on any host; no HTCondor dwong job; no pending journal intent

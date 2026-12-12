@@ -1,0 +1,15 @@
+captured_utc: 2026-12-12T08:28:05Z
+release.py sha256 on main: 5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993
+signed supersession files on main:
+docs/r1/proposals/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_DRAFT_20261210.md
+draft supersession files on main:
+docs/r1/proposals/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_DRAFT_20261210.md
+
+== D3c smoke authorization fields on main ==
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+== D3c pre-declaration fields on main ==
+21:approved: false
+22:frozen: false
+51:signed_by: <pending: author>

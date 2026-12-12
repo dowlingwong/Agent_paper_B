@@ -1,0 +1,9 @@
+captured_utc: 2026-12-12T08:28:05Z
+round: 016379e06b1644bd80e2a49962fc23c7 phase: work journal_time: 2026-12-12T08:26:13+00:00
+records: 372 status: {'submitted': 356, 'present': 10, 'absent': 6}
+pending intents: 0
+last 4:
+  2026-12-11T20:58:51+00:00 submitted compute/20261210-01 a4-dryrun-20261211c | tmux:a4-dryrun-20261211c pane_pid 443182; script /data1/zli538/run_a4_dryrun_20261211c.sh sha256 77b03c2ee7864f6db8cb44a
+  2026-12-11T21:01:28+00:00 submitted compute/20261210-01 a4-predict-20261211b | tmux:a4-predict-20261211b pane_pid 467366; script /data1/zli538/run_a4_predict_20261211a.sh sha256 da663efbed39950f2b09d
+  2026-12-11T21:11:39+00:00 present compute/20261210-01 a4-predict-20261211a | tmux:a4-predict-20261211b pane %87 pid 467366; run_id a4-predict-20261211a; root /data1/zli538/a4-predict-20261211a; dri
+  2026-12-12T00:42:27+00:00 submitted compute/20261210-01 a4-record-20261212a | tmux:a4-record-20261212a pane_pid 2158327; log /data1/zli538/a4_record_20261212a/render.log; repo /data1/zli538/a4_recor

@@ -1,0 +1,56 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== date/host ===
+2026-12-12T08:27:27Z
+deepthought
+dwong
+=== uptime/load ===
+ 09:27:27 up 115 days,  2:46,  1 user,  load average: 1.03, 0.98, 0.99
+=== nproc ===
+40
+=== free ===
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         349           3         129         472
+Swap:             3           3           0
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 2 %
+=== nvidia-smi apps (pid,mem) with user ===
+=== df ===
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+/dev/mapper/rhel_deepthought-root                                   442G  319G  124G  73% /
+df: /data1: No such file or directory
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  677G  37% /work
+=== tmux ===
+no server running on /tmp/tmux-12100/default
+=== own procs (dwong/dowling/zli538) ===
+1099870 45-20:13:37  0.0 10848 /usr/lib/systemd/systemd --user
+1099871 45-20:13:37  0.0  6496 (sd-pam)
+1100480 45-20:13:22  0.0 534528 codex -c features.code_mode_host=true app-server --listen unix://
+1977952    10:23:11  0.0  6328 sshd: dwong@notty
+1977954    10:23:11  0.0 254704 codex app-server proxy
+1994105    10:06:06  0.0  6700 sshd: dwong@notty
+1994106    10:06:06  0.0  4320 -bash
+1994152    10:06:04  0.0  3768 sh
+1994171    10:06:04  0.0 15136 /home/dwong/.vscode-server/code-c1c08d4bc39acf595a956a93846b9cd257d466af command-shell --cli-data-dir /home/dwong/.vscode-server/cli --parent-process
+2456150       03:59  0.0   916 sleep 300
+2458436       00:04  0.0  5544 sshd: dwong@notty
+2458437       00:04  0.0  3140 bash -s
+2458441       00:04  0.0   896 sleep 180
+2458485       00:00  0.0  3952 ps -u dwong -o pid,etime,pcpu,rss,args --no-headers
+2458486       00:00  0.0   936 cut -c1-180
+2458487       00:00  0.0   876 head -25
+2565918 16-02:16:01  0.0  2304 bash feed_loop.sh
+3559708  2-15:38:54  0.0  3220 sh /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/bin/code-server --connection-token=remotessh --accep
+3559714  2-15:38:54  0.0 266668 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c
+3559768  2-15:38:53  0.0 69116 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c0
+3559800  2-15:38:52  0.0 427316 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node --dns-result-order=ipv4first /home/dwong/.vscode-
+3559801  2-15:38:52  0.0 174540 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c
+3559840  2-15:38:51  0.0 79824 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c0
+3559933  2-15:38:49  0.0 213092 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node_modules/@microsoft/copilot-sdk-linux-x64/prebuild
+3568154  2-15:38:37  0.0 168404 /home/dwong/.vscode-server/extensions/openai.chatgpt-26.1201.41126-linux-x64/bin/linux-x86_64/codex -c features.code_mode_host=true -c features.wind
+=== any paperb-ish procs, truncated ===

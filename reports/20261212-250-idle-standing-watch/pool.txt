@@ -1,0 +1,39 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== date ===
+2026-12-12T08:27:54Z
+=== condor_q allusers ===
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+=== condor_q dwong ===
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+=== condor_status gpu ===
+Name                                           ST User                GPUs GPU-Memory GPU-Name                  
+
+slot1@deepthought.etp.kit.edu                  Ui _                      2 11.9 GB    NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu                 Ui _                      1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-4aa2ec8ba1@g3607.nemo.privat   Ui _                      1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-9b44d1b9aa@g3609.nemo.privat   Ui _                      1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-a2bb737863@g4401.nemo.privat   Dr _                      0 139.8 GB   NVIDIA H200               
+slot1_1@nemo2_gpu-a2bb737863@g4401.nemo.privat Cr friemer@etp.kit.edu    1 139.8 GB   NVIDIA H200               
+
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Idle     0     0         4       0          0       0      0        0      0
+      Retiring     0     0         0       1          0       0      1        0      0
+
+         Total     0     0         4       1          0       0      1        0      0
+
+=== slot states ===
+    231 Claimed
+      3 Drained
+      1 Owner
+     21 Unclaimed

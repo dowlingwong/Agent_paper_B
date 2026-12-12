@@ -1,0 +1,39 @@
+=== date/host ===
+2026-12-12T08:28:37Z
+TASL-2
+dowling
+=== uptime/load ===
+ 00:28:37 up 26 days, 11:37,  1 user,  load average: 0.47, 0.27, 0.20
+=== nproc ===
+32
+=== free ===
+               total        used        free      shared  buff/cache   available
+内存：         62           3           1           0          57          57
+交换：          1           0           1
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce RTX 4090, 535.309.01, 24564 MiB, 353 MiB, 0 %
+=== nvidia-smi apps (pid,mem) with user ===
+=== df ===
+文件系统        大小  已用  可用 已用% 挂载点
+/dev/nvme0n1p2  1.9T  1.5T  318G   83% /
+df: /ceph: 没有那个文件或目录
+df: /data1: 没有那个文件或目录
+df: /work: 没有那个文件或目录
+=== tmux ===
+no server running on /tmp/tmux-1008/default
+=== own procs (dwong/dowling/zli538) ===
+4187016       00:15  0.3 10668 /lib/systemd/systemd --user
+4187017       00:15  0.0  8056 (sd-pam)
+4187025       00:15  0.0  8144 /usr/bin/pipewire
+4187026       00:15  0.0  7176 /usr/bin/pipewire-pulse
+4187027       00:15  0.5  6472 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+4187028       00:15  0.2 15572 /usr/bin/wireplumber
+4187081       00:15  0.0  4700 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+4187107       00:15  0.0  7812 /usr/libexec/xdg-document-portal
+4187113       00:15  0.0  6260 /usr/libexec/xdg-permission-store
+4187368       00:01  0.0  8076 sshd: dowling@notty
+4187369       00:00  0.0  3532 bash -s
+4187383       00:00  0.0  3496 ps -u dowling -o pid,etime,pcpu,rss,args --no-headers
+4187384       00:00  0.0  2124 cut -c1-180
+4187386       00:00  0.0  2444 head -25
+=== any paperb-ish procs, truncated ===

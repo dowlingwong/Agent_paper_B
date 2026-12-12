@@ -1,0 +1,64 @@
+=== date/host ===
+2026-12-12T08:27:51Z
+ucrtasl
+zli538
+=== uptime/load ===
+ 00:27:51 up 71 days, 10:51,  1 user,  load average: 29.56, 29.60, 30.84
+=== nproc ===
+96
+=== free ===
+               total        used        free      shared  buff/cache   available
+Mem:             503         129         151          30         222         340
+Swap:             17          10           7
+=== nvidia-smi gpu ===
+0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 25176 MiB, 87 %
+1, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 31376 MiB, 86 %
+2, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 32934 MiB, 90 %
+3, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 0 %
+4, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 3375 MiB, 71 %
+5, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 26058 MiB, 72 %
+6, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 0 %
+7, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 451 MiB, 0 %
+=== nvidia-smi apps (pid,mem) with user ===
+2927308 vla-reasoning 25124 MiB
+1405868 vla-reasoning 31322 MiB
+1569384 vla-reasoning 32880 MiB
+842143 jzhan744 28 MiB
+2823000 jzhan744 3264 MiB
+2245735 vla-reasoning 26004 MiB
+=== df ===
+/dev/md0p3      1.8T  1.6T   36G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+df: /ceph: No such file or directory
+df: /work: No such file or directory
+=== tmux ===
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+=== own procs (dwong/dowling/zli538) ===
+   4131 71-10:51:40  0.0  8268 /lib/systemd/systemd --user
+   4183 71-10:51:40  0.0   252 (sd-pam)
+   4390 71-10:51:40  0.0 16048 /usr/share/code/bin/code-tunnel --verbose --cli-data-dir /home/zli538/.vscode/cli tunnel service internal-run
+   4400 71-10:51:40  0.0  3492 /usr/bin/pipewire
+   4405 71-10:51:40  0.0  3432 /usr/bin/pipewire-media-session
+   4595 71-10:51:40  0.0  3848 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+   6212 71-10:51:38  0.0  3156 /usr/libexec/xdg-document-portal
+   6222 71-10:51:38  0.0  1324 /usr/libexec/xdg-permission-store
+ 178481 31-09:45:25  0.0     0 [codex] <defunct>
+ 193472  3-12:34:47  0.0  2328 bash /data3/zhixu/LIBERO-PeRM/.local/criteria_audit/tmux_relay_start_20261208.sh
+ 193483  3-12:34:46  1.4 291264 /home/zli538/.local/bin/claude --agent dev-tasl --resume cf99421d-035a-4aba-ab78-97e43e564ba8 --fork-session -n [ZX] Dataset-PeRM (tmux relay 12-08)
+ 227565    02:44:53  0.0  1356 bash r3x_rerender_20261211.sh
+ 227567    02:44:53  0.0 27684 /home/zli538/miniconda3/envs/libero_DataGen/bin/python LIBERO/scripts/serve_task_review.py --bind 100.79.185.61 --port 8950 --bundle /data3/zhixu/LIB
+ 447478  2-02:03:31  0.0  3500 /bin/bash -c source /home/zli538/.claude-zli-pri/shell-snapshots/snapshot-bash-1796759592334-x9wjhn.sh 2>/dev/null || true && \builtin shopt -u extgl
+ 477653  2-01:59:18  0.0  3528 /bin/bash -c source /home/zli538/.claude-zli-pri/shell-snapshots/snapshot-bash-1796759592334-x9wjhn.sh 2>/dev/null || true && \builtin shopt -u extgl
+ 804466 35-22:40:01  0.0     4 bash -c E=/data3/RFM4Agent-shared/wq_tasl/E109; mkdir -p $E/X/spawn; cd $E/tmp && setsid nohup python3 $E/bin/spawn109.py >> $E/logs/spawn109.log 2>&
+ 804467 35-22:40:01  1.9  5960 python3 /data3/RFM4Agent-shared/wq_tasl/E109/bin/spawn109.py
+ 821440 35-22:37:38  0.0 53076 /usr/bin/gnome-keyring-daemon --start --foreground --components=secrets
+ 942217    02:11:47  0.0  3112 /bin/bash -c source /home/zli538/.claude-calt-200/shell-snapshots/snapshot-bash-1797048786897-368d2z.sh 2>/dev/null || true && \builtin shopt -u extg
+ 942218    02:11:47  1.7 908852 /home/zli538/miniconda3/envs/pi/bin/python convert_held_published.py
+ 942219    02:11:47  0.0  1056 /bin/bash -c source /home/zli538/.claude-calt-200/shell-snapshots/snapshot-bash-1797048786897-368d2z.sh 2>/dev/null || true && \builtin shopt -u extg
+ 942220    02:11:47  0.0   972 tail -20
+ 942221    02:11:47  0.0  2204 ugrep -G --ignore-files --hidden -I --encoding=UTF-8 --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg --exclude-dir=.bzr --exclude-dir=.jj --e
+1129729  2-00:39:03  0.0  3940 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+1298402  3-09:55:13  0.2 18040 /home/zli538/.local/bin/herdr server
+=== any paperb-ish procs, truncated ===
