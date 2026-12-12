@@ -1,0 +1,49 @@
+captured_utc 2026-12-12T14:18:40Z
+main 70ba7fcee49eb864c6e2a22463c60bade2f50821 2026-12-12 12:31:28 +0100 PLAN §10 12 Dec (c): R1-S2-LABELS-TEST-RELEASE and R1-T1-LABELS-TEST-RELEASE (author)
+coord_coordinator eff33b7573d383296ad937019daf5460343d0cdf 2026-12-12 12:33:12 +0100 coord: test release signed; Compute release runs carded
+coord_compute 145984f1e4acdb9f0c25183579b219e06f99843e 2026-12-12 14:44:18 +0100 compute 258: release retry authorization still absent; scene, hosts and pool verified read-only
+coord_local 961111f2c860cdd7520bbb694474c7eea95861d1 2026-12-12 13:57:26 +0100 report: close Local round after release STOP; no runnable card
+coord_writer 435f344fa44693bff0382c6a78371d133cfc048f 2026-12-12 14:12:08 +0100 Record Writer round after Compute release and host recheck
+--- main last 5
+70ba7fcee PLAN §10 12 Dec (c): R1-S2-LABELS-TEST-RELEASE and R1-T1-LABELS-TEST-RELEASE (author)
+18c7d9f61 Merge the test-release rows review record
+d4b3fcf43 Merge the reviewed T0/T1 test-release rows draft (unsigned) and its tier-E review
+671934ca1 PLAN §10 12 Dec (b): R1-G5-TAILS-CODE-PIN-SUPERSESSION (author)
+bc579f016 Add the author-signed G.5 release-code pin supersession (signed copy of draft 6a0a4fb6)
+--- coordinator commits since eff33b757
+--- 20261212 compute cards on coordinator
+tasks/compute/20261211-01-theory-diagnostics-run.md
+tasks/compute/20261212-01-test-release-runs.md
+--- release/retry authorization search (STATE/AUTHOR/tasks)
+origin/coord/coordinator:AUTHOR.md:239:docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md changing only the "Unsigned." header; PLAN row R1-A4-SUPPLEMENTARY-FREEZE.
+origin/coord/coordinator:STATE.md:611:**22:35:** P.4 learning readout 72/72 delivered (`compute-20261207-06-p4-learning-readout` @ c333f233; best 1,000-row sweep2_only/kev-4b +0.159; consolidated P.4 ≤128.02 held / 87.75 step GPU-h) + minors follow-up (9080486a; post-erratum manifest; fresh-clone PASS) → recheck routed to the P.4 reviewer. Gemma pilot STOP at the first baseline (cgroup PermissionError, 0 calls) → PROTOCOL-permitted infra retry after a host-side fix carded on `compute/20261207-03`.
+origin/coord/coordinator:STATE.md:661:**05:10:** Investigation addendum A (fc2b1247): weight-state explanations ruled out (reload replaces all LoRA/heads/pointer_temperature; base frozen; no merge; dtype gap impossible given exact rows); top reading ≈80 %: sealed = frozen tree under a kernel config chosen for the 23 full 16-row batches that neither fresh state picked (last 3-row batch matched B). Admitted Compute L0 (CPU) now; Local adds --batches/--sweep/--pin to the probe for L1/L2. Advance author item for the fallback (regenerate the A5 comparator) added to AUTHOR.md.
+origin/coord/coordinator:STATE.md:689:**07:30:** merged predict-only kernel pins + review → main (bd7c2189 lineage); suite same IDs except 2 unrelated tests passing alone (c3_evidence_authorization, c3_label_sweep). Compute running A5 pinned measurement + captures.
+origin/coord/coordinator:STATE.md:803:**00:05 (9 Dec):** D.3b chunk 01 A3/digits_mlp PASS (18/18; 0.557 h; 372 calls; tokens positive). Chunk 02 A5/digits_mlp STOP before any campaign: inherited HF_HOME (another user's cache path) lacked the tokenizer snapshots. Attempt-03 wrapper (HF_HOME = P.4 assets cache; fresh paths; refuses sealed roots) prepared, not run → Claude classification + wrapper review routed (incl. sweep for other inherited cache env). Held total 0.616 h. R1–R5 delivered (4a7f0ef1). Audit checkout pre-staged on deepthought. Writer recheck of author PRs delivered (8b7d9dd2).
+origin/coord/coordinator:STATE.md:1022:**18:30:** AUTHOR: 'HPO-REF 按方案 A，重发 note 审过后由协调者发布并推 main. 签 A4 修正案'. Prepared on coord-20261210-hpo-b-a4-sign @ d887335c: signed re-issue docs/r1/authorizations/hpo_ref_20261210b.md (d1ca8933; launcher parser: only approved/signed_by differ in the key block, note_approval(require_signed) PASS); signed A4 amendment docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md (139339a6; header line only); PLAN §10 10 Dec (b) R1-HPO-REF-STAGE-B + R1-A4-SUPPLEMENTARY-FREEZE; merges of the HPO stop/remedy branches + reviews and the A4 writer drafts. Full suite base vs merge running before main.
+origin/coord/coordinator:tasks/compute/20261128-18-g5-launch.md:3:`docs/r1/authorizations/c3_t1_labels_20261128.md` is on `main` `d5d83198` with `approved: true`; `g5_tasl.py check-note --note … sweep2/t1_tasl/g5_tasl_spec.json` returns
+origin/coord/coordinator:tasks/compute/20261204-03-t1-traindev-release.md:4:`docs/r1/authorizations/C3_SWEEP2_G5_TAILS_AMENDMENT_20261127.md` (sha256 `edcd696a…fd1d`) and the dated table "4 December 2026 (a)" with
+origin/coord/coordinator:tasks/compute/20261210-01-hpo-ref-prep.md:145:authorization's code_commit rule names; the review-only descendant must exist). Order: (0) values-free counts (Sweep 2 node counts → 8 T0 +
+--- coordinator last STATE entry
+**11:30:** Local still inside the same long round (step ~490; round started before the stop card) — now on a 7th driver candidate (35d5951a). Not restarting mid-round (rule: restart only at idle); the stop card applies from its next queue read. step-5 620 CNY today.
+**12:45:** AUTHOR signed the G.5 code-pin supersession → ONE push to main 671934ca: merge 7afb2cfc + review-only binding bd7c6a32 + filled draft + signed copy C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md (sha 74a001f2; header/signed_by/frozen_utc only) + PLAN 12 Dec (b) row from supersession_row_text. Pre-push (simulated published) and live-main checks: check_supersession, release_pin_allowed, prereg_frozen PASS; no test rows. Then merged test-release draft (43a13fdb) + review to main; local-only simulation of both rows on live main: release_row/check_prerequisites/sealed proof PASS T0+T1 (sim branch deleted). AUTHOR: test-release signature item added. FROM NOW: edits to the 11 pinned files stop partition access.
+**13:10:** AUTHOR signed the first test release → PLAN §10 12 Dec (c) R1-S2-LABELS-TEST-RELEASE + R1-T1-LABELS-TEST-RELEASE (cells verbatim from draft 43a13fdb with signed supersession sha 74a001f2) in ONE push → main 70ba7fce. Pre-push simulated + live checks: supersession/pin/prereg PASS; release_row(writing), check_prerequisites, sealed proof PASS for T0 and T1 (proof with execution head). Raw-label locks for T0/T1 now lifted (policy limits apply). Compute P0 card 20261212-01: release runs sweep1→sweep2→g5, STOP on refusal, no analysis. Next: gate-read + C1 + A4 secondary cards after both receipts.
+--- D3c authorizations on main
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+--- D3c smoke launch card
+tasks/compute/20261210-02-d3c-smoke.md
+--- D3c driver tips
+local 9fa56be7d 2026-12-12 12:14:12 +0100 fix(d3c): reject malformed fixture and prior inputs
+review 84b56eccf 2026-12-12 12:09:30 +0100 docs(review): record seventh D.3c S2 recheck
+captured_utc 2026-12-12T14:19:17Z
+## release retry authorization (tight search)
+NONE
+## commits on coordinator after eff33b757
+0
+## commits on main after 70ba7fce
+0
+## newest coordinator STATE label
+**13:10

@@ -1,0 +1,33 @@
+## utc
+2026-12-12T14:19:08Z
+## tmux_panes
+hfup pane=%72 pid=2035889 cmd=sleep start=1796966192
+perm pane=%0 pid=1920141 cmd=bash start=1796683390
+perm2 pane=%31 pid=193472 cmd=bash start=1796759585
+## ps_zli538
+    PID     ELAPSED %CPU %MEM COMMAND
+1625180       21:36  364  0.4 /home/zli538/miniconda3/envs/libero_DataGen/bin/python main.py --mission_id 2-12_093 --tasksuite SinglePref --naive_llm_plan 0 --run_layout_gen 0 --high_pref_gpt_plan 0 --low_pref_gpt_plan 0 --generate_evaluation_data 0 --verbose --enable_collision_check 1 --manually_set_offset 1 --check_init_layout 0 --gen_in_batch 1 --batch_size 140 --max_attempts 140 --batch_start 0 --overwrite_old 0
+2404029       00:06  165  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data4/zhixu/PeRM_bulk/LIBERO-PeRM_lerobot_20261211/_tmp/SinglePref__Mission_3-7_101_1/videos/chunk-000/observation.images.wrist/episode_000059.mp4
+2405656       00:03  107  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data4/zhixu/PeRM_bulk/LIBERO-PeRM_lerobot_20261211/_tmp/SinglePref__Mission_2-5_116_2_nopref/videos/chunk-000/observation.images.wrist/episode_000014.mp4
+2406003       00:03 83.6  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data4/zhixu/PeRM_bulk/LIBERO-PeRM_lerobot_20261211/_tmp/SinglePref__Mission_2-5_116_4/videos/chunk-000/observation.images.wrist/episode_000015.mp4
+2406631       00:02 83.0  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data3/zhixu/PeRM_data/hf_release/LIBERO-PeRM_lerobot_20261211/_tmp_tail/SinglePref__Mission_3-12_036_2/videos/chunk-000/observation.images.wrist/episode_000052.mp4
+2406776       00:02 81.5  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data3/zhixu/PeRM_data/hf_release/LIBERO-PeRM_lerobot_20261211/_tmp_tail/SinglePref__Mission_2-13_034/videos/chunk-000/observation.images.wrist/episode_000033.mp4
+2406634       00:02 74.0  0.0 [ffmpeg]
+2406777       00:02 67.5  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data3/zhixu/PeRM_data/hf_release/LIBERO-PeRM_lerobot_20261211/_tmp_tail/SinglePref__Mission_2-13_034/videos/chunk-000/observation.images.front/episode_000033.mp4
+2406778       00:02 66.5  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data3/zhixu/PeRM_data/hf_release/LIBERO-PeRM_lerobot_20261211/_tmp_tail/SinglePref__Mission_2-13_034/videos/chunk-000/observation.images.frontview/episode_000033.mp4
+2406630       00:02 64.5  0.0 ffmpeg -y -loglevel error -threads 1 -f rawvideo -pix_fmt rgb24 -s 256x256 -r 20 -i - -c:v libx264rgb -qp 0 -preset veryslow -g 20 -pix_fmt rgb24 -movflags +faststart /data3/zhixu/PeRM_data/hf_release/LIBERO-PeRM_lerobot_20261211/_tmp_tail/SinglePref__Mission_3-12_036_2/videos/chunk-000/observation.images.front/episode_000052.mp4
+1645265       21:08 28.2  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+2405054       00:04 28.2  0.0 ffmpeg -loglevel error -threads 1 -i /data4/zhixu/PeRM_bulk/LIBERO-PeRM_lerobot_20261211/_tmp/SinglePref__Mission_3-1_006_1/videos/chunk-000/observation.images.wrist/episode_000053.mp4 -f rawvideo -pix_fmt rgb24 -
+1439455       25:31 24.6  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+2075021       09:22 22.4  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+1928532       13:33 19.8  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+2123369       07:49 19.1  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+1817803       16:25 19.0  0.4 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_tail_d.py --workers 4 --dl-threads 2
+2150054       06:59 18.6  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+2194996       05:48 18.5  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+ 793074       42:29 17.7  0.1 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+ 793078       42:29 16.9  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+2405988       00:03 16.6  0.0 ffmpeg -loglevel error -threads 1 -i /data3/zhixu/PeRM_data/hf_release/LIBERO-PeRM_lerobot_20261211/_tmp_tail/SinglePref__Mission_3-4_058_1/videos/chunk-000/observation.images.wrist/episode_000078.mp4 -f rawvideo -pix_fmt rgb24 -
+ 793070       42:29 13.6  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+ 793099       42:29 13.5  0.2 /home/zli538/miniconda3/envs/pi/bin/python -u run_convert_all_v5c.py --workers 11 --dl-workers 3 --dl-parallel 3 --copy-parallel 2
+## gpu_apps_full

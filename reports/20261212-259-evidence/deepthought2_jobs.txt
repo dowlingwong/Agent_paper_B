@@ -1,0 +1,13 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T14:18:59Z
+## gpu_apps_users
+725240, python, 12270 MiB
+726300, python, 12266 MiB
+pid 725240: bmaier   python -m study.train --manifest /work/bmaier/cmlfccee/runs/cml_common16_200k_gpu0_seed42/source/experiments/splits.json --objective cml --head common --dimension 16 --epochs 10 --batch-size 5 --accumulate 4 --workers 2 --lr 1e-3 --min-lr 1e-6 --temperature .1 --chunk-size 512 --noise negative --seed 42 --save-every 100 --output /work/bmaier/cmlfccee/runs/cml_common16_200k_gpu0_seed42
+pid 726300: bmaier   python -m study.train --manifest /work/bmaier/cmlfccee/runs/cml_native3_200k_gpu1_seed42/source/experiments/splits.json --objective cml --head native --dimension 3 --epochs 10 --batch-size 5 --accumulate 4 --workers 2 --lr 1e-3 --min-lr 1e-6 --temperature .1 --chunk-size 512 --noise negative --seed 42 --save-every 100 --output /work/bmaier/cmlfccee/runs/cml_native3_200k_gpu1_seed42
+## tmux_attach
+mem_sample_G1_jobA pid=2184965 cmd=bash
+mem_sample_G1_jobB pid=2203676 cmd=bash

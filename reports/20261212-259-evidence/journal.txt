@@ -1,0 +1,27 @@
+journal /Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/round.json
+round 61df1240d47844acb3a5857f22b0fa4c phase work time 2026-12-12T14:14:48+00:00
+--- entries for compute/20261212-01
+time: 2026-12-12T11:49:38+00:00
+task: compute/20261212-01
+host: deepthought
+kind: tmux
+key: test-release-t0-20261212a
+status: submitted
+remote_id: tmux:test-release-t0-20261212a pane_pid 2590378; driver /work/dwong/test_release_20261212/run_t0.sh sha256 034b75f1; checkout /work/dwong/test_release_20261212/paper @ 70ba7fce; out /work/dwong/s2_release_20261123/release_sweep1_traindev + /work/dwong/s2_release_20261122/release_sweep2_traindev_v2; log /work/dwong/test_release_20261212/driver.log
+
+time: 2026-12-12T12:33:34+00:00
+task: compute/20261212-01
+host: deepthought
+kind: tmux
+key: test-release-diag-20261212a
+status: submitted
+remote_id: tmux:test-release-diag-20261212a (session ended); log /work/dwong/test_release_20261212/diag-20261212a/diag.out; failed before any check: ModuleNotFoundError r1 (PYTHONPATH missing)
+
+time: 2026-12-12T12:33:44+00:00
+task: compute/20261212-01
+host: deepthought
+kind: tmux
+key: test-release-diag-20261212b
+status: submitted
+remote_id: tmux:test-release-diag-20261212b pane_pid 2613094; python pid 2613096; cwd /work/dwong/test_release_20261212/paper @ 70ba7fce; AR_HARNESS_ROOT /ceph/dwong/r1_prepare_20261025/r1_c3_sweep_ENGINEERING_ONLY_20261027_2YSBbw/autoresearch_harness @ 6adf3859; log /work/dwong/test_release_20261212/diag-20261212a/diag.out.b; read-only sweep1 integrity with the execution checkout as paper-root
+

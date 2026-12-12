@@ -1,0 +1,34 @@
+## hostname
+TASL-7
+## utc
+2026-12-12T14:18:06Z
+## uptime
+ 06:18:06 up 5 days,  5:33,  0 users,  load average: 0.00, 0.00, 0.00
+## nproc
+24
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          27           0          33          59
+## gpu
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 48 MiB, 0 %, 580.196.07
+## gpu_apps
+## df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.4T  407G  78% /
+## tmux
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+## own_processes
+    PID     ELAPSED %CPU %MEM COMMAND
+2982426       00:01  1.0  0.0 /usr/bin/pulseaudio --daemonize=no --log-target=journal
+2982416       00:01  7.0  0.0 /lib/systemd/systemd --user
+2982472       00:01  0.0  0.0 sshd: dowling@notty
+2982417       00:01  0.0  0.0 (sd-pam)
+2982425       00:01  0.0  0.0 /usr/bin/pipewire-media-session
+2982502       00:01  0.0  0.0 /usr/libexec/xdg-document-portal
+2982424       00:01  0.0  0.0 /usr/bin/pipewire
+2982427       00:01  7.0  0.0 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+2982505       00:01  0.0  0.0 /usr/libexec/xdg-permission-store
+2982482       00:01  0.0  0.0 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+2982585       00:00  0.0  0.0 ps -u dowling -o pid,etime,pcpu,pmem,args --sort=-pmem
+2982586       00:00  0.0  0.0 head -15
+2982568       00:00  0.0  0.0 sh -s

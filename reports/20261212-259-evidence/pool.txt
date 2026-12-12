@@ -1,0 +1,21 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T14:18:33Z
+## condor_status_total
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   645     1     613        25       0          0      6        0      0
+
+         Total   645     1     613        25       0          0      6        0      0
+## condor_status_gpu
+## condor_status_gpu_count
+0
+## condor_q_dwong
+## condor_q_dwong_count
+0
+## condor_q_all_count
+1
+## condor_status_schedd
