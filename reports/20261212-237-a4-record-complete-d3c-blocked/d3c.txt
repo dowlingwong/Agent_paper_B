@@ -1,0 +1,10 @@
+main=c0dc5297b07d5ab4546f1496d677de0a17fd1356
+coordinator=97c28025f9ca0bca761d243a46d1f0fd3939bfa8 2026-12-12T01:25:09+0100
+coord/compute=af58b1fe935f9ad399c261318bcc0eae1d24bb3a
+record_branch=compute-20261212-a4-record d53d2b3d2aeba17fdaf550f6c07dfff70df6f1e2
+review_branch=review-20261212-a4-record d53d2b3d2aeba17fdaf550f6c07dfff70df6f1e2
+latest compute card=compute/20261211-01 (theory diagnostics, closed); no new card after compute 236
+d3c per-call runner=local-20261212-d3c-per-call-runner 53f38821f (not merged, no independent review branch reported)
+d3c smoke draft=origin/writer-20261211-03-d3c-smoke-authorization 5e48facf7 approved=false pins <pin>
+d3c predecl=docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md fb663aa9.. approved=false frozen=false
+d3c launch card=none; no run, no GPU lease

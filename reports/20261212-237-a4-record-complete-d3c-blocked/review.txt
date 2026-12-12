@@ -1,0 +1,7 @@
+review=docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md sha256=4eb3f2e7fc62a1ad76075c966056d36a903e1b197294c8e3e479717c34effb1c
+verdict=ACCEPTED
+binding: record_sha256=2a47a64e.. code_commit=265d1616.. checker_code_sha256=c9bee210.. host_check_sha256=5f7a6c75..
+fresh_check: /data1/zli538/a4_review_20261212a/repo HEAD=0b950bbee origin/main=c0dc5297b checker_rc=0 regenerated_host_check_sha256=5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028
+focused_tests: python -m pytest -q r1/tests/test_c3_a4_freeze.py => 25 passed, 7 skipped in 19.92s
+no actual R1-S2-LABELS-TEST-RELEASE / R1-T1-LABELS-TEST-RELEASE table row; helper {"T0": [], "T1": []}
+non-blocking observation: both isotonic maps fully pooled to constants (p_no_effect 0.0; p_positive 0.4750197725967699); x-knots equal raw-answer ranges over 371 fit IDs; legitimate degenerate fit, not a post-hoc change

@@ -1,0 +1,16 @@
+utc=2026-12-12T00:48:50Z
+run_root=/data1/zli538/a4-predict-20261211a run_id=a4-predict-20261211a attempt=1
+DONE=DONE rc=0
+held_interval=2026-12-11T21:03:29Z..2026-12-12T00:35:02Z held_hours=3.5258333333333334 threshold=8
+record=docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md sha256=2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63
+host_check=docs/r1/reports/a4_record_20261212/HOST_CHECK.json sha256=5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028
+preselect=docs/r1/arms_frozen/A4_PRESELECT_20261212.json sha256=15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2
+checker=r1/c3/a4_freeze.py sha256=c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8
+code_commit=265d16162c1e1738d5677dcf0b1894fb7d18cb64 code_review_commit=0ea2bc48317156956ac015093f90efaac908065d
+predict: pass=true n_calls=6655 n_model_calls=6655 n_fallback=0 n_inert=3 n_predictions=6658 prompt_tokens=3737315 completion_tokens=227807
+call_journal: rows=6655 status_valid=6655 finish_reason_stop=6655 fallback=0
+replay: pass=true n_calls=470 n_mismatches=0 max_abs_bin_probability_difference=0.0 raw_replies_identical=true server_restarted=true fresh_process=true
+score: pass=true traindev_label_values_read=true test_label_values_read=false evaluation_values_read=false test_release_present=false evaluation_release_present=false
+preselect: choice=A4 dev_A4=-13.470803295020957 left_out={} nodes=16
+calibration: target=soft0_weighted_conditional_positive_v1 n_rows=371 positive_n_rows=371 near_zero_skipped=0 fallback_excluded=0
+SHA256SUMS.run: 26/26 OK (sha256sum -c, tail checked)
