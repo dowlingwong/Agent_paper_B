@@ -228,6 +228,17 @@ def _accepted_review_file(path: str, root: Path) -> bytes:
     return data
 
 
+def _published_chain_commit(chain_commit: str, root: Path) -> None:
+    ref = "refs/remotes/origin/c1-chain-checkout-20261210"
+    try:
+        published = _git("rev-parse", ref, root=root).decode().strip()
+        _git("cat-file", "-e", f"{chain_commit}^{{commit}}", root=root)
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as exc:
+        raise PrerequisiteStop("STOP: the signed C1 chain checkout is not published") from exc
+    if published != chain_commit:
+        raise PrerequisiteStop("STOP: the signed C1 chain checkout differs from its published branch")
+
+
 def _c1_unit5_status(root: Path, tier: str) -> dict:
     r = _release()
     plan = r._committed("docs/r1/PLAN.md", root).decode("utf-8")
@@ -250,13 +261,13 @@ def _c1_unit5_status(root: Path, tier: str) -> dict:
     unit_commit = match.group("unit_commit")
     chain_commit = match.group("chain_commit")
     sweep2_commit = match.group("sweep2_release_commit")
-    for commit, label in ((unit_commit, "unit-5 code"), (chain_commit, "chain checkout"),
-                          (sweep2_commit, "sweep-2 release code")):
+    for commit, label in ((unit_commit, "unit-5 code"), (sweep2_commit, "sweep-2 release code")):
         try:
             _git("merge-base", "--is-ancestor", commit, "HEAD", root=root)
             _git("merge-base", "--is-ancestor", commit, "refs/remotes/origin/main", root=root)
         except (OSError, subprocess.CalledProcessError) as exc:
             raise PrerequisiteStop(f"STOP: {label} commit is not published") from exc
+    _published_chain_commit(chain_commit, root)
     path, digest = UNIT_PATHS[5], match.group("sha256")
     try:
         if _sha(r._committed_at(path, unit_commit, root)) != digest or _sha(r._committed(path, root)) != digest:
@@ -537,6 +548,8 @@ def _chain_status(unit5: dict, root: Path, tier: str) -> dict:
     binding_sha256 = _sha(binding_data)
     if not isinstance(receipt, dict) or receipt.get("input_bindings", {}).get("binding_sha256") != binding_sha256:
         raise PrerequisiteStop("STOP: the unit-5 chain-check input binding is missing or differs")
+    if receipt.get("code_bindings") != _chain_code_at(match.group("chain_commit"), root):
+        raise PrerequisiteStop("STOP: the unit-5 chain receipt does not bind the signed chain checkout code map")
     row_commit = _row_commit(root, r.ROWS[(tier, "test")])
     supersession = None
     if a4_freeze.staged_freeze_required(root):
@@ -853,8 +866,7 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
                 _proof_file({"path": status["path"], "sha256": status["sha256"]}, status["code_commit"], root,
                             "unit 5 code")
                 _proof_ancestor(status["code_commit"], authority_commit, root, "unit 5 code/test row", strict=True)
-                _proof_ancestor(match.group("chain_commit"), authority_commit, root, "C1 chain checkout/test row",
-                                strict=True)
+                _published_chain_commit(match.group("chain_commit"), root)
                 _proof_ancestor(match.group("sweep2_release_commit"), authority_commit,
                                 root, "C1 sweep-2 release code/test row", strict=True)
                 for code_path, expected in (("r1/c3/dataset.py", match.group("dataset_sha256")),
@@ -960,6 +972,8 @@ def check_prerequisite_proof(tier: str, row: dict, proof: dict, *, root: Path,
             raise PrerequisiteStop("STOP: the sealed unit-5 chain receipt is invalid") from exc
         if not isinstance(chain.get("pass"), bool) or chain["pass"] is not receipt.get("pass"):
             raise PrerequisiteStop("STOP: the sealed unit-5 proof pass differs from its chain receipt")
+        if receipt.get("code_bindings") != _chain_code_at(match.group("chain_commit"), root):
+            raise PrerequisiteStop("STOP: the sealed unit-5 receipt does not bind the signed chain checkout code map")
         expected_code = _chain_code_bindings(receipt, execution_commit=release_commit,
                                              authority_commit=authority_commit, root=root,
                                              supersession=supersession_info)

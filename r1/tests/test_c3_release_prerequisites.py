@@ -37,7 +37,10 @@ def _chain_evidence(p, *, failed=False):
     unit_path = RP.UNIT_PATHS[5]
     p.write(unit_path, "# synthetic unit 5\n")
     unit_commit = p.commit("synthetic unit 5 code")
-    chain_commit = unit_commit
+    tree = T._git(p.root, "rev-parse", f"{unit_commit}^{{tree}}")
+    chain_commit = T._git(p.root, "-c", "user.name=t", "-c", "user.email=t@t",
+                          "commit-tree", tree, "-m", "synthetic side-branch chain checkout")
+    T._git(p.root, "update-ref", "refs/remotes/origin/c1-chain-checkout-20261210", chain_commit)
     unit_sha = F.sha((p.root / unit_path).read_bytes())
     review = F._accepted_review(p, {"unit": 5, "code_commit": unit_commit, "code_sha256": unit_sha},
                                 "docs/r1/reviews/C1_UNIT5_SYNTHETIC_REVIEW.md")
@@ -96,7 +99,7 @@ def _chain_evidence(p, *, failed=False):
         sha256=unit_sha, unit_commit=unit_commit, chain_commit=chain_commit,
         review_path=review[0], index_review_path=index_review[0],
         dataset_sha256=F.sha((p.root / "r1/c3/dataset.py").read_bytes()),
-        sweep2_release_commit=chain_commit,
+        sweep2_release_commit=unit_commit,
         release_sha256=F.sha((p.root / R.RELEASE_PATH).read_bytes()),
         receipt_path=receipt_path, receipt_sha256=receipt_sha, campaigns=len(campaigns))
     return {"unit_row": unit_row, "chain_row": unit_row, "receipt": receipt,
@@ -328,11 +331,22 @@ def test_row_commit_ignores_fenced_decoy_authority(paper):
     assert RP._row_commit(paper.root, R.ROWS[("T0", "test")]) == canonical
 
 
+def test_row_commit_tracks_the_current_remove_and_readd_run(paper):
+    row_text = paper.row("T0", "test")
+    first = paper.plan([(R.ROWS[("T0", "test")], row_text)])
+    paper.plan([])
+    readded = paper.plan([(R.ROWS[("T0", "test")], row_text)])
+    assert readded != first
+    assert RP._row_commit(paper.root, R.ROWS[("T0", "test")]) == readded
+
+
 def test_actual_signed_c1_row_and_committed_receipt_shape():
     plan = (T.REPO / "docs/r1/PLAN.md").read_text()
     rows = [decision for key, decision in R.author_rows(plan) if key == RP.UNIT_ROWS[5]]
     assert len(rows) == 1
     match = RP._c1_row_match(rows[0])
+    assert T._git(T.REPO, "rev-parse", "refs/remotes/origin/c1-chain-checkout-20261210") == \
+        match.group("chain_commit")
     receipt_path = T.REPO / match.group("receipt_path")
     receipt = json.loads(receipt_path.read_text())
     assert RP._valid_chain_input_bindings(receipt["input_bindings"])
