@@ -1,0 +1,273 @@
+# Host captures 2026-12-12T07:16-07:17Z
+
+########## deepthought ##########
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== date/host ===
+2026-12-12T07:16:24Z
+deepthought
+dwong
+=== uptime/load ===
+ 08:16:24 up 115 days,  1:35,  1 user,  load average: 1.16, 1.03, 1.01
+=== nproc ===
+40
+=== free ===
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         349           3         129         472
+Swap:             3           3           0
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 525.147.05, 12288 MiB, 0 MiB, 2 %
+=== nvidia-smi apps (pid,mem) with user ===
+=== df ===
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+/dev/mapper/rhel_deepthought-root                                   442G  319G  124G  73% /
+df: /data1: No such file or directory
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  670G  37% /work
+=== tmux ===
+no server running on /tmp/tmux-12100/default
+=== own procs (dwong/dowling/zli538) ===
+1099870 45-19:02:34  0.0 10848 /usr/lib/systemd/systemd --user
+1099871 45-19:02:34  0.0  6496 (sd-pam)
+1100480 45-19:02:19  0.0 536992 codex -c features.code_mode_host=true app-server --listen unix://
+1977952    09:12:08  0.0  6328 sshd: dwong@notty
+1977954    09:12:08  0.0 254704 codex app-server proxy
+1994105    08:55:03  0.0  6700 sshd: dwong@notty
+1994106    08:55:03  0.0  4320 -bash
+1994152    08:55:01  0.0  3768 sh
+1994171    08:55:01  0.0 15136 /home/dwong/.vscode-server/code-c1c08d4bc39acf595a956a93846b9cd257d466af command-shell --cli-data-dir /home/dwong/.vscode-server/cli --parent-process
+2414562       03:05  0.0   868 sleep 300
+2415914       01:01  0.0   956 sleep 180
+2416311       00:04  0.0  5704 sshd: dwong@notty
+2416312       00:04  0.0  3204 bash -s
+2416355       00:00  0.0  3852 ps -u dwong -o pid,etime,pcpu,rss,args --no-headers
+2416356       00:00  0.0   992 cut -c1-180
+2416357       00:00  0.0   960 head -25
+2565918 16-01:04:58  0.0  2304 bash feed_loop.sh
+3559708  2-14:27:51  0.0  3220 sh /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/bin/code-server --connection-token=remotessh --accep
+3559714  2-14:27:51  0.0 266536 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c
+3559768  2-14:27:50  0.0 69116 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c0
+3559800  2-14:27:49  0.0 427296 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node --dns-result-order=ipv4first /home/dwong/.vscode-
+3559801  2-14:27:49  0.0 174540 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c
+3559840  2-14:27:48  0.0 79824 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c0
+3559933  2-14:27:46  0.0 213092 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node_modules/@microsoft/copilot-sdk-linux-x64/prebuild
+3568154  2-14:27:34  0.0 168380 /home/dwong/.vscode-server/extensions/openai.chatgpt-26.1201.41126-linux-x64/bin/linux-x86_64/codex -c features.code_mode_host=true -c features.wind
+=== any paperb-ish procs, truncated ===
+
+########## deepthought2 ##########
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== date/host ===
+2026-12-12T07:16:23Z
+deepthought2
+dwong
+=== uptime/load ===
+ 08:16:23 up 71 days, 15:20, 12 users,  load average: 31.89, 32.55, 29.91
+=== nproc ===
+128
+=== free ===
+               total        used        free      shared  buff/cache   available
+Mem:            1006         142         325           0         547         864
+Swap:              0           0           0
+=== nvidia-smi gpu ===
+0, NVIDIA L40S, 570.211.01, 46068 MiB, 3 MiB, 0 %
+1, NVIDIA L40S, 570.211.01, 46068 MiB, 10726 MiB, 99 %
+=== nvidia-smi apps (pid,mem) with user ===
+3517103 sdaigler 5700 MiB
+1367441 sdaigler 5012 MiB
+=== df ===
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+/dev/mapper/almalinux-root                                          949G  355G  595G  38% /
+df: /data1: No such file or directory
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  670G  37% /work
+=== tmux ===
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+=== own procs (dwong/dowling/zli538) ===
+1231536 55-19:46:01  0.0 13312 /usr/lib/systemd/systemd --user
+1231537 55-19:46:01  0.0  8536 (sd-pam)
+2182671 52-13:58:22  0.0  2048 tmux new -d -s jepa_guard cd /ceph/dwong/jepa/code/6468582 && PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /home/dwong/anaconda3/bin/python3 scripts/jepa
+2184965 52-13:52:28  0.0  3072 /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobA /ceph/dwong/jepa/jobs/wp5_grid_G1_jobA_rss.csv
+2203676 52-13:36:34  0.0  3072 /bin/bash /ceph/dwong/jepa/jobs/wp5_rss_sampler.sh wp5_grid_G1_jobB /ceph/dwong/jepa/jobs/wp5_grid_G1_jobB_rss.csv
+3556544       00:03  0.0  7220 sshd-session: dwong@notty
+3556545       00:03  0.0  3072 bash -s
+3556641       00:00  0.0  1024 sleep 2
+3556651       00:00  0.0  1024 sleep 2
+3556657       00:00  0.0  3072 ps -u dwong -o pid,etime,pcpu,rss,args --no-headers
+3556658       00:00  0.0  1024 cut -c1-180
+3556659       00:00  0.0  1024 head -25
+=== any paperb-ish procs, truncated ===
+3868513 bmaier   15-14:36:39  0.0 16508 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3868522 bmaier   15-14:36:39  0.0  1024 bwrap --as-pid-1 --new-session --die-with-parent --ro-bind / / --dev /dev --perms 000 --tmpfs /tmp/codex-daemon-12076 --remount-ro /tmp/code
+3868528 bmaier   15-14:36:39  0.0 15432 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3868645 bmaier   15-14:36:37  0.0  3072 /usr/bin/bash -c set -e test_dir=/tmp/dihiggs-matrix.Xjr6C5 source ~/setup_gpu_el9.sh export PYTHONPATH="$PWD/locallibs${PYTHONPATH:+:$PYTHO
+3869074 bmaier   15-14:36:34  0.0 68840 python /tmp/dihiggs-matrix.Xjr6C5/mg5amcnlo-3.5.1/bin/mg5_aMC /tmp/dihiggs-matrix.Xjr6C5/launch_sm.mg5
+3884697 bmaier   15-14:33:18  0.0 17484 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3884718 bmaier   15-14:33:18  0.0  1024 bwrap --as-pid-1 --new-session --die-with-parent --ro-bind / / --dev /dev --perms 000 --tmpfs /tmp/codex-daemon-12076 --remount-ro /tmp/code
+3884719 bmaier   15-14:33:18  0.0 15484 /home/bmaier/.codex/tmp/arg0-linux/codex-arg0mmVHkZ/codex-linux-sandbox --sandbox-policy-cwd /work/bmaier/nsbi_for_dihiggs --command-cwd /wo
+3884790 bmaier   15-14:33:16  0.0  3072 /usr/bin/bash -c set -e test_dir=/tmp/dihiggs-matrix.Xjr6C5 source ~/setup_gpu_el9.sh export PYTHONPATH="$PWD/locallibs${PYTHONPATH:+:$PYTHO
+3885047 bmaier   15-14:33:16  0.0 36864 python /tmp/dihiggs-matrix.Xjr6C5/mg5amcnlo-3.5.1/bin/mg5_aMC /tmp/dihiggs-matrix.Xjr6C5/launch_sm_retry.mg5
+
+########## tasl2 ##########
+=== date/host ===
+2026-12-12T07:17:09Z
+TASL-2
+dowling
+=== uptime/load ===
+ 23:17:09 up 26 days, 10:25,  1 user,  load average: 0.10, 0.09, 0.09
+=== nproc ===
+32
+=== free ===
+               total        used        free      shared  buff/cache   available
+内存：         62           3           1           0          57          57
+交换：          1           0           1
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce RTX 4090, 535.309.01, 24564 MiB, 353 MiB, 0 %
+=== nvidia-smi apps (pid,mem) with user ===
+=== df ===
+文件系统        大小  已用  可用 已用% 挂载点
+/dev/nvme0n1p2  1.9T  1.5T  318G   83% /
+df: /ceph: 没有那个文件或目录
+df: /data1: 没有那个文件或目录
+df: /work: 没有那个文件或目录
+=== tmux ===
+no server running on /tmp/tmux-1008/default
+=== own procs (dwong/dowling/zli538) ===
+4153377       00:00  0.0 10720 /lib/systemd/systemd --user
+4153378       00:00  0.0  8056 (sd-pam)
+4153386       00:00  0.0  8060 /usr/bin/pipewire
+4153387       00:00  0.0  7124 /usr/bin/pipewire-pulse
+4153388       00:00  0.0  6116 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+4153389       00:00  0.0 15500 /usr/bin/wireplumber
+4153467       00:00  0.0  8136 sshd: dowling@notty
+4153472       00:00  0.0  8328 sshd: dowling
+4153479       00:00  0.0  4696 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+4153506       00:00  0.0  7760 /usr/libexec/xdg-document-portal
+4153512       00:00  0.0  6344 /usr/libexec/xdg-permission-store
+4153575       00:00  0.0  3488 bash -s
+4153589       00:00  0.0  3488 ps -u dowling -o pid,etime,pcpu,rss,args --no-headers
+4153590       00:00  0.0  2120 cut -c1-180
+4153591       00:00  0.0  2448 head -25
+=== any paperb-ish procs, truncated ===
+
+########## tasl7 ##########
+=== date/host ===
+2026-12-12T07:16:25Z
+TASL-7
+dowling
+=== uptime/load ===
+ 23:16:25 up 4 days, 22:32,  0 users,  load average: 5.04, 5.29, 5.31
+=== nproc ===
+24
+=== free ===
+               total        used        free      shared  buff/cache   available
+Mem:              62          14           9           4          38          42
+Swap:              1           0           1
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce RTX 4090, 580.196.07, 24564 MiB, 20654 MiB, 99 %
+=== nvidia-smi apps (pid,mem) with user ===
+2882619 jiachenl 5109 MiB
+2882887 jiachenl 5109 MiB
+2883139 jiachenl 5109 MiB
+2883388 jiachenl 5109 MiB
+=== df ===
+/dev/nvme0n1p2  1.9T  1.4T  408G  78% /
+df: /ceph: No such file or directory
+df: /data1: No such file or directory
+df: /work: No such file or directory
+=== tmux ===
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+=== own procs (dwong/dowling/zli538) ===
+2903807       00:01  7.0 10684 /lib/systemd/systemd --user
+2903808       00:01  0.0  7996 (sd-pam)
+2903815       00:01  0.0  6728 /usr/bin/pipewire
+2903816       00:01  0.0  7096 /usr/bin/pipewire-media-session
+2903817       00:01  2.0 15848 /usr/bin/pulseaudio --daemonize=no --log-target=journal
+2903818       00:01  8.0  6220 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+2903863       00:01  0.0  8240 sshd: dowling@notty
+2903873       00:01  0.0  4792 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+2903897       00:01  0.0  7712 /usr/libexec/xdg-document-portal
+2903900       00:01  0.0  6348 /usr/libexec/xdg-permission-store
+2903969       00:00  0.0  3664 bash -s
+2904021       00:00  0.0  3620 ps -u dowling -o pid,etime,pcpu,rss,args --no-headers
+2904022       00:00  0.0  2208 cut -c1-180
+2904024       00:00  0.0  2292 head -25
+=== any paperb-ish procs, truncated ===
+
+=== foreign compute process detail (read-only) ===
+2882619 jiachenl    01:55:52  126 5353732 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 42 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedA
+2882887 jiachenl    01:55:37  124 5338952 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 43 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedB
+2883139 jiachenl    01:55:22  124 5346124 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 44 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedC
+2883388 jiachenl    01:55:07  124 5354564 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 45 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedD
+
+########## ada_server ##########
+=== date/host ===
+2026-12-12T07:16:39Z
+ucrtasl
+zli538
+=== uptime/load ===
+ 23:16:39 up 71 days,  9:40,  1 user,  load average: 34.68, 34.97, 33.57
+=== nproc ===
+96
+=== free ===
+               total        used        free      shared  buff/cache   available
+Mem:             503         236          73          38         193         223
+Swap:             17          10           7
+=== nvidia-smi gpu ===
+0, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 26292 MiB, 77 %
+1, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 26414 MiB, 86 %
+2, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 25936 MiB, 82 %
+3, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 26292 MiB, 53 %
+4, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 105 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 0 %
+6, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 26938 MiB, 50 %
+7, NVIDIA RTX 6000 Ada Generation, 545.23.08, 49140 MiB, 5 MiB, 0 %
+=== nvidia-smi apps (pid,mem) with user ===
+2795188 vla-reasoning 26238 MiB
+1405868 vla-reasoning 26352 MiB
+1569384 vla-reasoning 25874 MiB
+2795198 vla-reasoning 26238 MiB
+842143 jzhan744 28 MiB
+2760096 vla-reasoning 26884 MiB
+=== df ===
+/dev/md0p3      1.8T  1.6T   36G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+df: /ceph: No such file or directory
+df: /work: No such file or directory
+=== tmux ===
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+=== own procs (dwong/dowling/zli538) ===
+   4131 71-09:40:29  0.0  8268 /lib/systemd/systemd --user
+   4183 71-09:40:29  0.0   252 (sd-pam)
+   4390 71-09:40:29  0.0 11888 /usr/share/code/bin/code-tunnel --verbose --cli-data-dir /home/zli538/.vscode/cli tunnel service internal-run
+   4400 71-09:40:29  0.0  3492 /usr/bin/pipewire
+   4405 71-09:40:29  0.0  3432 /usr/bin/pipewire-media-session
+   4595 71-09:40:29  0.0  3848 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+   6212 71-09:40:27  0.0  3156 /usr/libexec/xdg-document-portal
+   6222 71-09:40:27  0.0  1324 /usr/libexec/xdg-permission-store
+  29501    01:52:57  0.0  3368 bash run_009_all.sh
+  34291    01:52:30  0.0  3804 /bin/bash -c source /home/zli538/.claude-zli-pri/shell-snapshots/snapshot-bash-1796759592334-x9wjhn.sh 2>/dev/null || true && \builtin shopt -u extgl
+ 178481 31-08:34:14  0.0     0 [codex] <defunct>
+ 193472  3-11:23:36  0.0  2328 bash /data3/zhixu/LIBERO-PeRM/.local/criteria_audit/tmux_relay_start_20261208.sh
+ 193483  3-11:23:35  1.4 253936 /home/zli538/.local/bin/claude --agent dev-tasl --resume cf99421d-035a-4aba-ab78-97e43e564ba8 --fork-session -n [ZX] Dataset-PeRM (tmux relay 12-08)
+ 227565    01:33:42  0.0  1356 bash r3x_rerender_20261211.sh
+ 227567    01:33:42  0.0 26460 /home/zli538/miniconda3/envs/libero_DataGen/bin/python LIBERO/scripts/serve_task_review.py --bind 100.79.185.61 --port 8950 --bundle /data3/zhixu/LIB
+ 447478  2-00:52:20  0.0  3512 /bin/bash -c source /home/zli538/.claude-zli-pri/shell-snapshots/snapshot-bash-1796759592334-x9wjhn.sh 2>/dev/null || true && \builtin shopt -u extgl
+ 477653  2-00:48:07  0.0  3540 /bin/bash -c source /home/zli538/.claude-zli-pri/shell-snapshots/snapshot-bash-1796759592334-x9wjhn.sh 2>/dev/null || true && \builtin shopt -u extgl
+ 804466 35-21:28:50  0.0     4 bash -c E=/data3/RFM4Agent-shared/wq_tasl/E109; mkdir -p $E/X/spawn; cd $E/tmp && setsid nohup python3 $E/bin/spawn109.py >> $E/logs/spawn109.log 2>&
+ 804467 35-21:28:50  1.9  5948 python3 /data3/RFM4Agent-shared/wq_tasl/E109/bin/spawn109.py
+ 821440 35-21:26:27  0.0 53272 /usr/bin/gnome-keyring-daemon --start --foreground --components=secrets
+ 942217    01:00:36  0.0  3112 /bin/bash -c source /home/zli538/.claude-calt-200/shell-snapshots/snapshot-bash-1797048786897-368d2z.sh 2>/dev/null || true && \builtin shopt -u extg
+ 942218    01:00:36  3.3 882464 /home/zli538/miniconda3/envs/pi/bin/python convert_held_published.py
+ 942219    01:00:36  0.0  1056 /bin/bash -c source /home/zli538/.claude-calt-200/shell-snapshots/snapshot-bash-1797048786897-368d2z.sh 2>/dev/null || true && \builtin shopt -u extg
+ 942220    01:00:36  0.0   972 tail -20
+ 942221    01:00:36  0.0  2204 ugrep -G --ignore-files --hidden -I --encoding=UTF-8 --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg --exclude-dir=.bzr --exclude-dir=.jj --e
+=== any paperb-ish procs, truncated ===

@@ -1,0 +1,28 @@
+=== release.py hash at origin/main ===
+5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993  -
+
+=== supersession draft ===
+30:The revised resolver checks the existing signed amendment, the separate supersession and the exact author decision on published main before protected partition access. It requires exactly the signed key set in the signature block below. Include `release_prerequisites_sha256` if and only if the reviewed implementation puts that checker in a separate module. Each effective code pin must match the file at `implementation_commit` and the corresponding committed file in the execution checkout. The `original_amendment_sha256` must match the digest in the published R1-G5-TAILS-PREREG-AMEND row. An absent, unsigned, ambiguous or mismatched binding is a STOP. Historical receipt verification still checks each receipt against its original author row and code provenance. Preserve the original `g5_tail_amendment_sha256` as the tail-law binding shared by the G.5 train/dev and test partitions. Bind the supersession separately in each new test-release row and its execution receipt, leaving the historical receipt bytes intact.
+44:implementation_commit: <reviewed published implementation commit>
+45:code_review_commit: <independently accepted review commit>
+56:signed_by: <author signature>
+
+=== S2 driver branch stat ===
+ r1/c3/d3c_control.py               | 189 +++++++++
+ r1/c3/d3c_smoke.py                 | 809 +++++++++++++++++++++++++++++++++++++
+ r1/tests/test_d3c_smoke.py         | 247 +++++++++++
+ r1/tests/test_d3c_smoke_harness.py |  96 +++++
+ 4 files changed, 1341 insertions(+)
+
+=== S2 driver files ===
+r1/c3/d3c_control.py
+r1/c3/d3c_smoke.py
+r1/tests/test_d3c_smoke.py
+r1/tests/test_d3c_smoke_harness.py
+=== A4 frozen hashes at origin/main ===
+2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63  docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md
+15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2  docs/r1/arms_frozen/A4_PRESELECT_20261212.json
+5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028  docs/r1/reports/a4_record_20261212/HOST_CHECK.json
+
+=== signed supersession on any origin ref ===
+none signed

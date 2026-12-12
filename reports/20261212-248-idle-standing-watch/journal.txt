@@ -1,0 +1,10 @@
+round 9a62ddbb33cc4f8e997b3e0d44d50ca5
+phase work
+time 2026-12-12T07:14:56+00:00
+records 372
+status {'submitted': 356, 'present': 10, 'absent': 6}
+pending_intent 0
+{"host": "ada_server", "key": "a4-dryrun-20261211c", "kind": "tmux", "remote_id": "tmux:a4-dryrun-20261211c pane_pid 443182; script /data1/zli538/run_a4_dryrun_20261211c.sh sha256 77b03c2ee7864f6db8cb44a88582e1345c7a88c4c466b3400f3cdd3922524f2a; root /data1/zli538/a4_predict_dryrun_20261211c", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-11T20:58:51+00:00"}
+{"host": "ada_server", "key": "a4-predict-20261211b", "kind": "tmux", "remote_id": "tmux:a4-predict-20261211b pane_pid 467366; script /data1/zli538/run_a4_predict_20261211a.sh sha256 da663efbed39950f2b09d774ab1c7d940090c18ffedc743fd26cb4e2cceeb3d7; root /data1/zli538/a4-predict-20261211a; run_id a4-predict-20261211a", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-11T21:01:28+00:00"}
+{"host": "ada_server", "key": "a4-predict-20261211a", "kind": "tmux", "remote_id": "tmux:a4-predict-20261211b pane %87 pid 467366; run_id a4-predict-20261211a; root /data1/zli538/a4-predict-20261211a; driver run_a4_predict_20261211a.sh sha256 da663efbed39950f2b09d774ab1c7d940090c18ffedc743fd26cb4e2cceeb3d7; predict pid 485017; llama-server pid 483496 on GPU-aa340032-6f94-9783-8f3d-50a15da47a6f; started 2026-12-11T21:01:37Z", "status": "present", "task": "compute/20261210-01", "time": "2026-12-11T21:11:39+00:00"}
+{"host": "ada_server", "key": "a4-record-20261212a", "kind": "tmux", "remote_id": "tmux:a4-record-20261212a pane_pid 2158327; log /data1/zli538/a4_record_20261212a/render.log; repo /data1/zli538/a4_record_20261212a/repo; root /data1/zli538/a4-predict-20261211a; started 2026-12-12T00:42Z", "status": "submitted", "task": "compute/20261210-01", "time": "2026-12-12T00:42:27+00:00"}

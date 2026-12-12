@@ -1,0 +1,48 @@
+=== date/host ===
+2026-12-12T07:16:25Z
+TASL-7
+dowling
+=== uptime/load ===
+ 23:16:25 up 4 days, 22:32,  0 users,  load average: 5.04, 5.29, 5.31
+=== nproc ===
+24
+=== free ===
+               total        used        free      shared  buff/cache   available
+Mem:              62          14           9           4          38          42
+Swap:              1           0           1
+=== nvidia-smi gpu ===
+0, NVIDIA GeForce RTX 4090, 580.196.07, 24564 MiB, 20654 MiB, 99 %
+=== nvidia-smi apps (pid,mem) with user ===
+2882619 jiachenl 5109 MiB
+2882887 jiachenl 5109 MiB
+2883139 jiachenl 5109 MiB
+2883388 jiachenl 5109 MiB
+=== df ===
+/dev/nvme0n1p2  1.9T  1.4T  408G  78% /
+df: /ceph: No such file or directory
+df: /data1: No such file or directory
+df: /work: No such file or directory
+=== tmux ===
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+=== own procs (dwong/dowling/zli538) ===
+2903807       00:01  7.0 10684 /lib/systemd/systemd --user
+2903808       00:01  0.0  7996 (sd-pam)
+2903815       00:01  0.0  6728 /usr/bin/pipewire
+2903816       00:01  0.0  7096 /usr/bin/pipewire-media-session
+2903817       00:01  2.0 15848 /usr/bin/pulseaudio --daemonize=no --log-target=journal
+2903818       00:01  8.0  6220 /snap/snapd-desktop-integration/391/usr/bin/user-session-helper /snap/snapd-desktop-integration/391/usr/bin/snapd-desktop-integration
+2903863       00:01  0.0  8240 sshd: dowling@notty
+2903873       00:01  0.0  4792 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+2903897       00:01  0.0  7712 /usr/libexec/xdg-document-portal
+2903900       00:01  0.0  6348 /usr/libexec/xdg-permission-store
+2903969       00:00  0.0  3664 bash -s
+2904021       00:00  0.0  3620 ps -u dowling -o pid,etime,pcpu,rss,args --no-headers
+2904022       00:00  0.0  2208 cut -c1-180
+2904024       00:00  0.0  2292 head -25
+=== any paperb-ish procs, truncated ===
+
+=== foreign compute process detail (read-only) ===
+2882619 jiachenl    01:55:52  126 5353732 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 42 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedA
+2882887 jiachenl    01:55:37  124 5338952 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 43 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedB
+2883139 jiachenl    01:55:22  124 5346124 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 44 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedC
+2883388 jiachenl    01:55:07  124 5354564 python train_dexrl.py --num_envs 4352 --max_iterations 2900 --save_interval 400 --seed 45 --headless --log_dir /home/jiachenl/litian/dexrl-lab/allegro_run002_seedD

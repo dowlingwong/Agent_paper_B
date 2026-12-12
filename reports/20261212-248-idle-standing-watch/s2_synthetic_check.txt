@@ -1,0 +1,4 @@
+command: AR_HARNESS_ROOT=.../harness-100dd560 python -m pytest -q r1/tests/test_d3c_smoke.py r1/tests/test_d3c_smoke_harness.py
+checkout: origin/local-20261212-d3c-s2-smoke-driver a0d646ecc (detached)
+harness: 100dd560a3819853aebe2d366eca581e0bd3014a
+result: 8 passed in 8.38s (rc=0)
