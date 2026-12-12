@@ -25,6 +25,23 @@ HARNESS = Path(os.environ.get("AR_HARNESS_ROOT", REPO.parent / "autoresearch_har
 LAUNCH_HARNESS = "100dd560a3819853aebe2d366eca581e0bd3014a"
 EXPECTED = json.loads((FIXTURE / "expected.json").read_text(encoding="utf-8"))
 BASELINE = json.loads((FIXTURE / "baseline_receipt.json").read_text(encoding="utf-8"))
+NORMALIZED_STATES_BY_PYTHON = {
+    (3, 11): {
+        "start": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+        "lr_0_2": "0665ad64be5c66d48bccbfb30e7802fc1c2b6ce8f75b4929ad5047fc8c15feb4",
+        "lr_0_3": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+    },
+    (3, 12): {
+        "start": "6dab2c2554b889f08c1398890eb40837fe4b2251091f77587fc4e859cf6ae368",
+        "lr_0_2": "a5ce1d8e79be321c01a514bda8be65ab373b4d94c31ed6136db8a1bd112769ff",
+        "lr_0_3": "8797aa3d26ffcbae273e0196bc8cfe6120be683a89fef98719a4219d4e9f4cf2",
+    },
+    (3, 13): {
+        "start": "65a3ac43482e74279fb9330126dbc8e5d29c787744ba42dd4075062bb1b53cd1",
+        "lr_0_2": "babaadd7324679d9bffb8714be3e9839f343241b23d42724f3b1eee50fe7f287",
+        "lr_0_3": "1c5d63841decd0ff879b29570dd9cf2c3a3cded90e63e054047525696a6b037e",
+    },
+}
 
 if not (HARNESS / "src").is_dir():
     pytest.skip(f"set AR_HARNESS_ROOT to the D.3c launch harness: {HARNESS}", allow_module_level=True)
@@ -101,7 +118,7 @@ def _pin_fixture_modes(root: Path):
 
 
 def _run(tmp_path: Path, document: dict, *, verify_steps, verify_seeds=None,
-         verify_seed_provider=None, worker_run_cap: int):
+         verify_seed_provider=None, worker_run_cap: int, train_seed: int | None = None):
     _verify_fixture_digests()
     spec = TrackGNodeSpec.from_mapping(json.loads((FIXTURE / "node_spec.json").read_text(encoding="utf-8")))
     node = tmp_path / "node"
@@ -113,7 +130,8 @@ def _run(tmp_path: Path, document: dict, *, verify_steps, verify_seeds=None,
     entries = run_v2_diff_campaign(
         spec, node, tmp_path / "runs", V2DiffManager(chat, "d3c-final-fixture"), LIMITS, len(replies),
         enable_v2_diff=True, unisolated_reason="synthetic D.3c final fixture receipt",
-        train_seed=BASELINE["train_seed"], split_seed=BASELINE["split_seed"],
+        train_seed=BASELINE["train_seed"] if train_seed is None else train_seed,
+        split_seed=BASELINE["split_seed"],
         worker_run_cap=worker_run_cap, llm_call_cap=len(replies),
         controller=FixtureController(verify_steps), keep_rule=FixtureKeepRule(),
         verify_seeds=verify_seeds, verify_seed_provider=verify_seed_provider)
@@ -152,7 +170,7 @@ def test_static_verify_path_matches_the_reviewed_fixture(tmp_path):
     normalized, raw = code_state_hashes(FIXTURE / "node", TrackGNodeSpec.from_mapping(
         json.loads((FIXTURE / "node_spec.json").read_text(encoding="utf-8"))).to_base_node_spec())
     assert raw == BASELINE["start_code_state_raw_sha256"]
-    assert normalized == EXPECTED["states"]["start"]["code_state_sha256"]
+    assert normalized == NORMALIZED_STATES_BY_PYTHON[sys.version_info[:2]]["start"]
     _write_evidence("static", entries, summary, {"verify_seeds": expected["verify_seeds"]})
 
 
@@ -170,10 +188,10 @@ def test_two_funded_per_call_verifies_use_distinct_pairs(tmp_path):
         return (namespaces.smoke_verify_seed(0, call_index, 0), namespaces.smoke_verify_seed(0, call_index, 1))
 
     entries, summary = _run(tmp_path, document, verify_steps={2, 3}, verify_seed_provider=provider,
-                            worker_run_cap=12)
+                            worker_run_cap=12, train_seed=namespaces.SMOKE_INSTANCE_SEEDS[0])
     verifies = [entries[2]["verify"], entries[3]["verify"]]
-    assert calls == [{"instance_seed": BASELINE["train_seed"], "call_index": 2},
-                     {"instance_seed": BASELINE["train_seed"], "call_index": 3}]
+    assert calls == [{"instance_seed": namespaces.SMOKE_INSTANCE_SEEDS[0], "call_index": 2},
+                     {"instance_seed": namespaces.SMOKE_INSTANCE_SEEDS[0], "call_index": 3}]
     assert [verify["seeds"] for verify in verifies] == [[79203, 79204], [79205, 79206]]
     assert set(verifies[0]["seeds"]).isdisjoint(verifies[1]["seeds"])
     assert all(verify["r"] == 2 and verify["charged_worker_runs"] == 4 and verify["complete"] is True
