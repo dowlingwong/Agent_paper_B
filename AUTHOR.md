@@ -321,7 +321,7 @@ conditional target on dev. So A4 is effectively a forecaster driven only by its 
 Recommendation: confirm. After this, test release still needs the signed G.5 code-pin supersession + the reviewed release branch.
 **Proposed reply (NOT yet given by the author):** "确认 A4 补充冻结记录（A4_SUPPLEMENTARY_20261212.md sha256 2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63；校准退化如审阅所述，写入披露）"
 
-## 12 Dec — Sign the G.5 release-code pin supersession (Level 2, author) — the last gate before the test-release rows
+## 12 Dec — Sign the G.5 release-code pin supersession — CLOSED: signed → R1-G5-TAILS-CODE-PIN-SUPERSESSION (main 671934ca)
 Implementation 7afb2cfcb23f02f4d3f231df99e2b016446acc03 (release.py + release_prerequisites.py; B2–B4 + N1/N2 fixed). Coordinator tier-E R2
 review ACCEPTED WITH MINORS, review-only binding bd7c6a325bb781495da7ed6e92deefaf8f2ccf21 (parses; check_supersession passes with it).
 Real-shape dry run on a local copy of main: supersession + T0 + T1 release checks and sealed proof all PASS; 21 attack cases all refused;
@@ -333,3 +333,12 @@ Publication is ONE push: merge 7afb2cfc(+ad960643 docs) → merge bd7c6a32 → s
 Effect after the push: any edit to the 11 pinned files stops all partition access until a new supersession is signed.
 Recommendation: sign. Test-release rows (T0, T1) follow in their own signed push.
 **Proposed reply (NOT yet given by the author):** "签 G.5 代码钉替换（R1-G5-TAILS-CODE-PIN-SUPERSESSION）：草案 sha256 6a0a4fb67d6bed5f1828acb19936f9d4bd25a1d00da50d794f273e65cdb02df7，实现提交 7afb2cfcb23f02f4d3f231df99e2b016446acc03，审阅提交 bd7c6a325bb781495da7ed6e92deefaf8f2ccf21；按审阅一次推送合并代码、签署件与 PLAN 行到 main"
+
+## 12 Dec — Sign the first test release: T0 + T1 rows (Level 2, author) — releases test/evaluation labels
+Draft on main: `docs/r1/proposals/C3_TEST_RELEASE_ROWS_DRAFT_20261212.md` sha256 43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721
+(rows byte-identical to release.row_text; review TEST_RELEASE_ROWS_CLAUDE_REVIEW_20261212.md ACCEPTED WITH MINORS; fixes applied).
+Coordinator simulation on live main 671934ca + both rows (local only, not pushed): release_row, check_prerequisites and the sealed proof PASS for T0 and T1.
+Knowing: (1) a published row lifts that tier's raw-label lock at once (limits become policy); (2) release step = r1/c3/release.py @ 7afb2cfc;
+(3) runs: sweep1 → sweep2 (T0) → g5 (T1); (4) the primary gate is read ONCE after both tiers' receipts; A4 is a descriptive secondary arm.
+Recommendation: sign both rows in one push.
+**Proposed reply (NOT yet given by the author):** "签首次测试发布：R1-S2-LABELS-TEST-RELEASE（T0，P3 v1）与 R1-T1-LABELS-TEST-RELEASE（T1，P3 v2），按审阅后的草案 C3_TEST_RELEASE_ROWS_DRAFT_20261212.md（sha256 43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721）原文，G.5 代码钉替换签署件 sha256 74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655，发布步骤 r1/c3/release.py @ 7afb2cfcb23f02f4d3f231df99e2b016446acc03；两行在同一推送中写入 PLAN §10 新的作者日期节并推 main；知悉行发布即解除该层原始标签锁，主门槛读取待两层收据齐备后只读一次"
