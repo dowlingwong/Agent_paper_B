@@ -183,7 +183,11 @@ on the protected host, as the signed note requires.
 ## What happens next
 
 1. **Coordinator:** verify the record branch and publish the A4 supplementary record before any
-   test or evaluation release. The confirm row can be built with
+   test or evaluation release. The exact `R1-A4-SUPPLEMENTARY-RECORD` row text is:
+
+   > A4 supplementary record `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` sha256 `2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63` is confirmed; host check `docs/r1/reports/a4_record_20261212/HOST_CHECK.json` sha256 `5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028` and independent review `docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md` sha256 `4eb3f2e7fc62a1ad76075c966056d36a903e1b197294c8e3e479717c34effb1c` accepted it; implementation commit `265d16162c1e1738d5677dcf0b1894fb7d18cb64`.
+
+   It can be regenerated with
    `a4_freeze.supplementary_confirm_row_text(record_path=…A4_SUPPLEMENTARY_20261212.md,
    record_sha256=2a47…, host_check_path=…/a4_record_20261212/HOST_CHECK.json,
    host_check_sha256=5f7a…, review_path=…/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md,
