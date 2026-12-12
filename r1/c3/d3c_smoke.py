@@ -55,6 +55,7 @@ MATCHED_SUITE_SCHEMA = "d3c_s2_matched_full_suite/v1"
 PRIOR_ATTEMPTS_SCHEMA = "d3c_prior_attempts/v1"
 PROPOSER_ATTESTATION_SCHEMA = "d3c_proposer_attestation/v1"
 FOCUSED_CHECK_KEYS = ("fixture", "feature_bytes", "noise_floor_import_closure", "t0_loop_identity", "audit_readiness")
+FOCUSED_EVIDENCE_SCHEMA = "d3c_focused_check/v1"
 NOTE_KEYS = {
     "approved", "stage", "classification", "signed_by", "signed_utc", "paper_commit",
     "harness_commit", "launch_spec_sha256", "independent_review_commit",
@@ -223,7 +224,7 @@ def _relative_pids(root_pid: int) -> set[int]:
 
 
 def _validate_proposer_attestation(runtime: Mapping[str, Any], spec: R.LaunchSpec,
-                                   identity: Mapping[str, Any]) -> dict[str, Any]:
+                                   identity: Mapping[str, Any], *, not_before: str | None = None) -> dict[str, Any]:
     receipt = _json_pin(runtime["proposer_attestation_path"], runtime["proposer_attestation_sha256"],
                         "proposer host/GPU/lease attestation")
     keys = {"schema", "host", "gpu_uuid", "gpu_model", "base_url", "lease_path", "lease_held", "pid",
@@ -238,8 +239,9 @@ def _validate_proposer_attestation(runtime: Mapping[str, Any], spec: R.LaunchSpe
             receipt.get("lease_held") is not True or type(receipt.get("pid")) is not int or receipt["pid"] <= 0 or \
             receipt.get("model_file_sha256") != identity["model_file_sha256"] or \
             receipt.get("server_build_sha256") != identity["server_build_sha256"] or \
-            not UTC.fullmatch(str(receipt.get("observed_utc", ""))):
-        raise SmokeStop("the proposer host/GPU/lease attestation is incomplete or binds another identity")
+            not UTC.fullmatch(str(receipt.get("observed_utc", ""))) or \
+            (not_before is not None and receipt["observed_utc"] < not_before):
+        raise SmokeStop("the proposer host/GPU/lease attestation is incomplete, stale, or binds another identity")
     return dict(receipt)
 
 
@@ -480,10 +482,18 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
     if command != expected_command:
         raise SmokeStop("the matched full-suite receipt is not the exact required serial r1/tests command")
     focused = receipt.get("focused_checks")
-    if not isinstance(focused, dict) or set(focused) != set(FOCUSED_CHECK_KEYS) or \
-            any(not isinstance(row, dict) or row.get("pass") is not True or not row.get("evidence")
-                for row in focused.values()):
+    if not isinstance(focused, dict) or set(focused) != set(FOCUSED_CHECK_KEYS):
         raise SmokeStop("the matched full-suite receipt lacks a required focused readiness check")
+    for key, row in focused.items():
+        if not isinstance(row, dict) or row.get("pass") is not True or \
+                not isinstance(row.get("evidence_path"), str) or not row["evidence_path"] or \
+                not HEX.fullmatch(str(row.get("evidence_sha256", ""))):
+            raise SmokeStop(f"the focused {key} receipt is incomplete")
+        evidence = _json_pin(row["evidence_path"], row["evidence_sha256"], f"focused {key} evidence")
+        if evidence.get("schema") != FOCUSED_EVIDENCE_SCHEMA or evidence.get("check") != key or \
+                evidence.get("pass") is not True or not isinstance(evidence.get("command"), str) or \
+                not evidence["command"]:
+            raise SmokeStop(f"the focused {key} evidence does not match its receipt")
     base_ids, tip_ids = receipt.get("base_failure_error_ids"), receipt.get("tip_failure_error_ids")
     if not isinstance(base_ids, list) or not isinstance(tip_ids, list) or \
             any(not isinstance(value, str) for value in base_ids + tip_ids):
@@ -516,13 +526,23 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
                 not HEX.fullmatch(str(row["seal_sha256"])) or Path(row["root"]).resolve() == out_root.resolve():
             raise SmokeStop("a prior-attempts receipt row is incomplete or aliases the current root")
         seal = Path(row["root"]) / "SHA256SUMS"
-        if not seal.is_file() or sha256_file(seal) != row["seal_sha256"]:
+        seal_raw = _read_authority_bytes(seal, "prior attempt seal")
+        if hashlib.sha256(seal_raw).hexdigest() != row["seal_sha256"]:
             raise SmokeStop("a prior-attempts receipt seal hash does not match the preserved attempt")
-        seal_text = _read_file_bytes(seal, "prior attempt seal").decode("utf-8", errors="strict")
-        if "data/" in seal_text or "../" in seal_text or \
-                not any(line.rstrip().endswith("  STOP.json") or line.rstrip().endswith("  smoke-summary.json")
-                        for line in seal_text.splitlines()):
+        try:
+            seal_text = seal_raw.decode("utf-8")
+        except UnicodeError as exc:
+            raise SmokeStop("a prior-attempts seal is not UTF-8") from exc
+        if "data/" in seal_text or "../" in seal_text:
+            raise SmokeStop("a prior-attempts seal contains protected or escaping paths")
+        terminal = "STOP.json" if any(line.rstrip().endswith("  STOP.json") for line in seal_text.splitlines()) else \
+            "smoke-summary.json" if any(line.rstrip().endswith("  smoke-summary.json") for line in seal_text.splitlines()) else None
+        if terminal is None:
             raise SmokeStop("a prior-attempts seal does not contain a valid terminal record")
+        try:
+            T.verify_seal(Path(row["root"]), required=(terminal,))
+        except Exception as exc:
+            raise SmokeStop(f"a prior-attempts seal does not verify: {exc}") from exc
     return receipt
 
 
@@ -646,6 +666,9 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
     _git_ancestor(note["paper_commit"], spec.paper_commit)
     _validate_final_fixture_receipt(binding, spec)
     _validate_matched_suite_receipt(binding, note, spec)
+    proposer_identity = _json_pin(runtime["proposer_identity_path"], runtime["proposer_identity_sha256"],
+                                  "proposer identity")
+    _validate_proposer_attestation(runtime, spec, proposer_identity, not_before=note["signed_utc"])
     if spec.harness_commit != note["harness_commit"]:
         raise SmokeStop("the launch spec harness commit differs from the signed note")
     if spec.baseline_policy != note["baseline_policy"] or spec.verify_seed_policy != note["verify_seed_policy"]:
