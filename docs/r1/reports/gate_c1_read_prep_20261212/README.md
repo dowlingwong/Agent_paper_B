@@ -51,19 +51,28 @@ Result: `c1_code_map_probe.json`. Only public code and the committed values-free
 
 ```bash
 <python-with-numpy-2.4.4> - <<'PY'
-import json
+import hashlib, json, subprocess
 from pathlib import Path
 from r1.c3 import c1_rates as C
-receipt = json.loads(Path("docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json").read_text())
+chain = json.loads(Path("docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json").read_text())
+receipt_raw = Path("docs/r1/reports/release_20261122/RECEIPT_sweep2_traindev_v2.json").read_bytes()
+traindev = json.loads(receipt_raw)
+commit = traindev["release_commit"]
+def builder_sha(name):
+    raw = subprocess.run(
+        ["git", "show", f"{commit}:r1/c3/{name}"], check=True, capture_output=True
+    ).stdout
+    return hashlib.sha256(raw).hexdigest()
 current = C._code_bindings()
 print(json.dumps({
     "label_values_read": False,
     "evaluation_values_read": False,
     "current_dataset_sha256": current["dataset"],
     "current_features_sha256": current["features"],
-    "signed_chain_dataset_sha256": receipt["code_bindings"]["dataset"],
-    "signed_chain_features_sha256": receipt["code_bindings"]["features"],
-    "sweep2_traindev_release_commit": "a9d8ff5e6964ae25730b266d854927d85dc99c94",
+    "signed_chain_dataset_sha256": chain["code_bindings"]["dataset"],
+    "signed_chain_features_sha256": chain["code_bindings"]["features"],
+    "sweep2_traindev_receipt_sha256": hashlib.sha256(receipt_raw).hexdigest(),
+    "sweep2_traindev_release_commit": commit,
 }, indent=2, sort_keys=True))
 PY
 ```

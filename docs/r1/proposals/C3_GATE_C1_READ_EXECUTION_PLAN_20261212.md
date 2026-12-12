@@ -22,7 +22,10 @@ Use a clean, detached, **published** `main` checkout descending from `70ba7fce`.
 files. Fetch `origin/c1-chain-checkout-20261210` in every checkout used for release or C1 readers.
 A later main is eligible only when the pinned files and the ten C1 chain dependencies are unchanged
 from the test-row commit and `r1/c3/c1_rates.py` still has signed hash
-`b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3`.
+`b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3`. Remedy A in §4.3 changes
+`dataset.py` to the signed builder bytes; its new author CONFIRM row must therefore explicitly
+supersede or scope this unchanged-dependency condition for that new C1 checkout. Until such a row
+exists, the condition stands and current main remains ineligible for C1.
 
 Use the accepted CPU environment `/work/dwong/arms_t0_20261123/venv/bin/python` (CPython 3.13.15,
 NumPy 2.4.4, SciPy 1.17.1) or an independently recorded equivalent. Gate v3.1 refuses NumPy other
