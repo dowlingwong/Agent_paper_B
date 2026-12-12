@@ -1,0 +1,46 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T20:07:36Z
+## root /work/dwong/s2_release_20261123/release_sweep1_traindev
+2026-12-12 19:38:55.9224150320 7133 /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json
+-- test dirs
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test
+## root /work/dwong/s2_release_20261122/release_sweep2_traindev_v2
+2026-12-12 19:42:13.5320808900 7169 /work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json
+-- test dirs
+/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test
+## t0 driver full tail
+   "train": {
+    "audit": 593
+   },
+   "dev": {
+    "audit": 276
+   },
+   "test": {
+    "audit": 856
+   }
+  },
+  "released_label_rows": 856,
+  "evaluation_rows": 1725
+ }
+}
+sweep1 rc=0
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json
+=== sweep2 test release (attempt 2) ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1165, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1158, in main
+    receipt = release(a.stage, source=a.source, table_dir=a.table, audit_dir=a.audit, out_root=a.out,
+                      integrity_args=extra)
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 926, in release
+    raise ReleaseStop(f"STOP: integrity check failed for {source} ({failure})")
+ReleaseStop: STOP: integrity check failed for sweep2 (BatchError)
+TMUX_DONE rc=1
+## sweep1 receipt sha
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json

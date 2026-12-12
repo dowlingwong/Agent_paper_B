@@ -1,0 +1,26 @@
+## utc
+2026-12-12T20:08:09Z
+## attempt2-test
+总计 36
+drwxrwxr-x 2 dowling dowling 4096 12月 12 10:45 .
+drwx------ 4 dowling dowling 4096 12月 12 10:44 ..
+-rw------- 1 dowling dowling 4144 12月 12 10:44 assemble-test.log
+-rw------- 1 dowling dowling  876 12月 12 10:45 driver-test.log
+-rw------- 1 dowling dowling 3299 12月 12 10:44 preflight-t1.json
+-rw------- 1 dowling dowling  667 12月 12 10:45 release-test.log
+-rwx------ 1 dowling dowling 2056 12月 12 10:44 run_g5_test_attempt2.sh
+-rw------- 1 dowling dowling   14 12月 12 10:45 status-test.txt
+## status
+DRIVER_EXIT=0
+## driver tail
+=== g5 test release ===
+release rc=0
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release/g5/test/RECEIPT.json
+DONE 2026-12-12T18:45:01Z
+TMUX_DONE rc=0
+## tmux
+no server running on /tmp/tmux-1008/default
+## our procs
+## test root
+ls: 无法访问 '/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/attempt2-test/test': 没有那个文件或目录
+ls: 无法访问 '/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/attempt2-test/test/RECEIPT.json': 没有那个文件或目录

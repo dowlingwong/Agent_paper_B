@@ -1,0 +1,44 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T20:07:21Z
+## attempt2 dir
+total 77
+drwxr-xr-x 2 dwong cms   11 Dec 12 19:42 .
+drwxr-xr-x 5 dwong cms   12 Dec 12 19:37 ..
+-rw-r--r-- 1 dwong cms  744 Dec 12 19:40 diag_sweep2_legacy.py
+-rw-r--r-- 1 dwong cms  716 Dec 12 19:40 diag_sweep2.py
+-rw------- 1 dwong cms 2101 Dec 12 19:39 driver.log
+-rw------- 1 dwong cms  966 Dec 12 19:42 driver-sweep2.log
+-rw------- 1 dwong cms 3299 Dec 12 19:37 preflight-t0.json
+-rwx------ 1 dwong cms 1723 Dec 12 19:41 run_sweep2_attempt2.sh
+-rwx------ 1 dwong cms 2555 Dec 12 19:37 run_t0_attempt2.sh
+-rw------- 1 dwong cms   14 Dec 12 19:42 status-sweep2.txt
+-rw------- 1 dwong cms   14 Dec 12 19:39 status.txt
+## status t0
+DRIVER_EXIT=1
+## status sweep2
+DRIVER_EXIT=0
+## driver tail
+                      integrity_args=extra)
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 926, in release
+    raise ReleaseStop(f"STOP: integrity check failed for {source} ({failure})")
+ReleaseStop: STOP: integrity check failed for sweep2 (BatchError)
+TMUX_DONE rc=1
+## sweep2 tail
+}
+sweep2 rc=0
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be  /work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json
+DONE 2026-12-12T18:42:13Z
+TMUX_DONE rc=0
+## tmux
+no server running on /tmp/tmux-12100/default
+## our procs
+## test roots
+-- /work/dwong/s2_release_20261123/release_sweep1_traindev
+ls: cannot access '/work/dwong/s2_release_20261123/release_sweep1_traindev/test': No such file or directory
+ls: cannot access '/work/dwong/s2_release_20261123/release_sweep1_traindev/test/RECEIPT.json': No such file or directory
+-- /work/dwong/s2_release_20261122/release_sweep2_traindev_v2
+ls: cannot access '/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/test': No such file or directory
+ls: cannot access '/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/test/RECEIPT.json': No such file or directory

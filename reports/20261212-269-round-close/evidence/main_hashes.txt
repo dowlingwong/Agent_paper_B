@@ -1,0 +1,15 @@
+# hashes at 2026-12-12T20:08:44Z
+## published PLAN.md
+50c94e4eb32f66fec6197708d5148e82f836474f11f4f639c9d243ff4d3544d9  -
+## release record files at c8d4a6e8
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  RECEIPT_g5_test.json
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  RECEIPT_sweep1_test.json
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be  RECEIPT_sweep2_test.json
+770fb23186870826f9bb294c2e5c9d58d4247231729d22cc2eb369a1f75368ad  RELEASE_20261212.md
+d0e933210a655f3c9e9986ab32d956a94dd695f6513000722f061df0cf53c914  SHA256SUMS
+## record branch
+c8d4a6e87d78dd336815d55a995bd0314054becf
+c8d4a6e87d78dd336815d55a995bd0314054becf 2026-12-12 20:33:24 +0100 compute 268: apply C3-C5 to the attempt-2 test-release record
+## record sanity
+2
+10:**Acceptance:** pending/per the author's ruling (PLAN §10 row R1-TEST-RELEASE-ATTEMPT-2).

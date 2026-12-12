@@ -1,0 +1,42 @@
+# queue state at 2026-12-12T20:08:44Z
+## tips
+main 70ba7fcee49eb864c6e2a22463c60bade2f50821
+coord/coordinator 69282c2a46b1923abc4a7f754480343817978725
+coord/compute 47fd1e129cd0383774cd5935acd3bba8d86a7842
+## main commits after 70ba7fce
+0
+## newest compute cards
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+tasks/compute/20261212-01-test-release-runs.md
+## STATE newest labels
+**13:10:**
+**19:35:**
+**19:45:**
+**20:20:**
+**20:45:**
+**21:00:**
+## STATE tail
+
+**20:45:** Test-release record coordinator review ACCEPT WITH CONDITIONS (38cb0232): data PASS, breach procedural, no influence possible; refused sweep2 call changed --paper-root + --index; diagnostics ran release_checks on raw blocks outside release() (times/outputs missing → C3). Compute carded C3–C5 + stricter STOP rule. AUTHOR proposed reply updated to cover C1–C3. Main held at 70ba7fce.
+
+**21:00:** Compute 268 applied C3–C5: record branch c8d4a6e8 (5 files from 70ba7fce); diagnostics table — attempt-2 sweep2 diag scripts mtime 19:40:18/19:40:55 CET (before the 19:41:30 re-run), no captured output. AUTHOR item updated with this fact. Waiting for the author's ruling; main held at 70ba7fce.
+## AUTHOR items 12 Dec
+314:## 12 Dec — Confirm the A4 supplementary record — CLOSED: confirmed → R1-A4-SUPPLEMENTARY-RECORD + R1-A4-CALIBRATION-DISCLOSURE (main 33e4625f)
+324:## 12 Dec — Sign the G.5 release-code pin supersession — CLOSED: signed → R1-G5-TAILS-CODE-PIN-SUPERSESSION (main 671934ca)
+337:## 12 Dec — Sign the first test release: T0 + T1 rows — CLOSED: signed → R1-S2-LABELS-TEST-RELEASE + R1-T1-LABELS-TEST-RELEASE (main 70ba7fce)
+346:## 12 Dec — Authorize release attempt 2 — CLOSED: authorized (author reply ~19:45; PLAN row after the runs, main held at 70ba7fce)
+356:## 12 Dec — Ruling on the sweep2 re-run during release attempt 2 (Level 2, author)
+## ruling status
+344:**Proposed reply (NOT yet given by the author):** "签首次测试发布：R1-S2-LABELS-TEST-RELEASE（T0，P3 v1）与 R1-T1-LABELS-TEST-RELEASE（T1，P3 v2），按审阅后的草案 C3_TEST_RELEASE_ROWS_DRAFT_20261212.md（sha256 43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721）原文，G.5 代码钉替换签署件 sha256 74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655，发布步骤 r1/c3/release.py @ 7afb2cfcb23f02f4d3f231df99e2b016446acc03；两行在同一推送中写入 PLAN §10 新的作者日期节并推 main；知悉行发布即解除该层原始标签锁，主门槛读取待两层收据齐备后只读一次"
+354:**Proposed reply (NOT yet given by the author):** "批准测试发布第 2 次尝试：sweep1 用已发布执行检出 70ba7fce 作 --paper-root、AR_HARNESS_ROOT 用审计 harness 6adf3859，其余不变；第 1 次 STOP 现场保留；随后按签署顺序跑 sweep2（T0）和 g5（T1），再遇拒绝即停并报告"
+370:**Proposed reply (NOT yet given by the author):** "裁定：attempt 2 中被拒的 sweep2 调用（改了 --paper-root 与 --index，未写入分区、未读批次/运行/评估文件）为越权误调用；attempt 2 的环境（AR_HARNESS_ROOT）用于 sweep2 属于'其余不变'；接受 sweep2（ac08fce0）与 g5（18f2fb90）收据；违反'再遇拒绝即停'和诊断脚本在 release() 外读原始块两项作为偏差写入 PLAN；Compute 补交诊断脚本运行时间与输出后，协调者把五个记录文件与 PLAN 行一次推送"
+## coordinator runtime (local tmux)
+0: 1 windows (created Thu Nov 26 23:07:38 2026) (attached)
+1: 1 windows (created Thu Nov 26 23:15:44 2026)
+paperb-compute: 1 windows (created Sat Nov 28 23:11:04 2026)
+paperb-local: 1 windows (created Fri Nov 27 02:24:57 2026)
+paperb-writer: 1 windows (created Fri Nov 27 02:24:58 2026)

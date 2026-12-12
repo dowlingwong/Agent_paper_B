@@ -1,0 +1,52 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T20:08:22Z
+## gpu inventory by machine/state
+      1 deepthought2.etp.kit.edu 1 Unclaimed
+      1 deepthought.etp.kit.edu 2 Unclaimed
+      1 g3605.nemo.privat 1 Drained
+      2 g3605.nemo.privat 1 Unclaimed
+## nemo2 slots
+g3605.nemo.privat 1 Drained 16 129024
+g3605.nemo.privat 1 Unclaimed 16 129024
+g3605.nemo.privat 1 Unclaimed 16 129024
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Claimed 1 6016
+n3113.nemo.privat 0 Drained 6 3328
+n3113.nemo.privat 0 Drained 6 3328
+n3201.nemo.privat 0 Claimed 1 6016
+n3201.nemo.privat 0 Claimed 1 6016
+n3201.nemo.privat 0 Claimed 1 6016
+n3201.nemo.privat 0 Claimed 1 6016
+n3201.nemo.privat 0 Claimed 1 6016
+## pool totals
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   566     1     539        21       0          1      4        0      0
+
+         Total   566     1     539        21       0          1      4        0      0
+## dwong queue
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+

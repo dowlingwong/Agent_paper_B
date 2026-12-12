@@ -1,0 +1,30 @@
+## hostname
+ucrtasl
+## utc
+2026-12-12T20:07:25Z
+## nproc
+96
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:             503          20         334           0         148         479
+## gpu
+0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+4, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+5, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+6, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+7, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %, 545.23.08
+## gpu_apps
+## tmux
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+## our_procs
+## disk
+df: /work: No such file or directory
+df: /ceph: No such file or directory
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       7.0T  4.6T  2.1T  69% /data1
+/dev/md0p3      1.8T  1.6T   37G  98% /

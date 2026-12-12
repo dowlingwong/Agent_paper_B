@@ -1,0 +1,21 @@
+## hostname
+TASL-7
+## utc
+2026-12-12T20:07:12Z
+## nproc
+24
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          27           0          33          59
+## gpu
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 48 MiB, 0 %, 580.196.07
+## gpu_apps
+## tmux
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+## our_procs
+## disk
+df: /work: No such file or directory
+df: /ceph: No such file or directory
+df: /data1: No such file or directory
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.4T  407G  78% /

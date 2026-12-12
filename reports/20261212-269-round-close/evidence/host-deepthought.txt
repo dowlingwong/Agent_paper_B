@@ -1,0 +1,25 @@
+## hostname
+deepthought
+## utc
+2026-12-12T20:07:11Z
+## nproc
+40
+## memory_gib
+              total        used        free      shared  buff/cache   available
+Mem:            503          71         293           3         137         424
+## gpu
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 102 MiB, 0 %, 525.147.05
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %, 525.147.05
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %, 525.147.05
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %, 525.147.05
+## gpu_apps
+2527536, 99 MiB
+## tmux
+no server running on /tmp/tmux-12100/default
+## our_procs
+## disk
+df: /data1: No such file or directory
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  676G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  999T  333T  76% /ceph
+home:/export/home                                                   100G  202M  100G   1% /home
