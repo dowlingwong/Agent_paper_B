@@ -1,0 +1,26 @@
+{
+  "base": {
+    "failure_error_count": 122,
+    "failure_error_ids_sha256": "3fd561487a3bce9c1ad924afcf05d6eb139629c463bdc3940795363c92b8fe05",
+    "log_sha256": "1c4ec9bd7b4353effc7a13fbdfe315fb4948546bb8196e888d9bd1942884957b",
+    "returncode": 1,
+    "summary": "94 failed, 5597 passed, 179 skipped, 2 warnings, 28 errors in 1543.48s (0:25:43)"
+  },
+  "code_test_tip": "4d5ca7f0283fe262fc0f0f3c0cc8904224d7e9d5",
+  "command": "python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/tests",
+  "comparison": {
+    "identical_failure_error_ids": true,
+    "missing_failure_error_ids": [],
+    "new_failure_error_ids": []
+  },
+  "environment": "Python 3.11.5, NumPy 2.4.4, SciPy 1.17.1, pytest 7.4.0; fresh TMPDIR per lane; one-thread BLAS/OpenMP; LightGBM absent; AR_HARNESS_ROOT=/Users/wongdowling/.paperb-coordinator/harness9b (9bb416805175149eb87b71f28d77530572aa4bce)",
+  "job_id": "bash-0fd60617eded465b",
+  "note": "All commits after 8e918ec1e87bdc59945b9fb56f96f6288c0b138c are documentation-only; r1/c3 and r1/tests are unchanged.",
+  "tip": {
+    "failure_error_count": 122,
+    "failure_error_ids_sha256": "3fd561487a3bce9c1ad924afcf05d6eb139629c463bdc3940795363c92b8fe05",
+    "log_sha256": "124d75a6193be148fa6afc67fb69037c4ec295e2d29e8229b9a19fe0d21ed992",
+    "returncode": 1,
+    "summary": "94 failed, 5605 passed, 179 skipped, 2 warnings, 28 errors in 1575.92s (0:26:15)"
+  }
+}

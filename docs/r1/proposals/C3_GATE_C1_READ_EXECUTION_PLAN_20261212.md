@@ -251,7 +251,14 @@ Coverage:
 All fixtures are synthetic or temporary. No real table, label, evaluation, receipt or evidence
 directory was opened. Required focused tests had no skips.
 
-Matched full `r1/tests` base-versus-tip result: **FULL_SUITE_PENDING**.
+Matched full `r1/tests`, same environment and command with `--continue-on-collection-errors`, serial
+and one run at a time: base `70ba7fce` **94 failed, 5,597 passed, 179 skipped, 2 warnings, 28 errors**;
+tip **94 failed, 5,605 passed, 179 skipped, 2 warnings, 28 errors**. The **122 FAILED/ERROR IDs are
+identical** (SHA-256 `3fd561487a3bce9c1ad924afcf05d6eb139629c463bdc3940795363c92b8fe05`), with
+**zero new and zero missing IDs**; the eight additional passes are the new synthetic guard cases.
+Job `bash-0fd60617eded465b`. Evidence:
+`docs/r1/reports/gate_c1_read_prep_20261212/full_suite_summary.json` and
+`full_suite_failure_ids.txt`.
 
 ## 6. Required handoffs before any read
 
