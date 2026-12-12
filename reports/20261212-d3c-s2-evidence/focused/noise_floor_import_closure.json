@@ -1,0 +1,16 @@
+{
+  "check": "noise_floor_import_closure",
+  "command": "/Users/wongdowling/anaconda3/bin/python -m pytest -q -p no:cacheprovider -rfE tests/trackg/test_trackg_noise_floor.py::test_load_node_checks_the_pins tests/trackg/test_trackg_noise_floor.py::test_data_link_is_left_out_of_the_pin_and_the_data_manifest_is_checked",
+  "log_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/noise_floor_import_closure.log",
+  "log_sha256": "471c77f65875e4c272e08d0f1104f654c2ee63bed8cefdd055594fbb60385d29",
+  "outputs": {
+    "import_closure_files": [
+      "src/autoresearch/trackg/noise_floor.py"
+    ],
+    "noise_floor_bytes_sha256": "982c9fd586e0d6b454727962681f678bf82b67a93b17c448d0b665f451c26130"
+  },
+  "pass": true,
+  "returncode": 0,
+  "schema": "d3c_focused_check/v1",
+  "summary": "2 passed in 0.10s"
+}

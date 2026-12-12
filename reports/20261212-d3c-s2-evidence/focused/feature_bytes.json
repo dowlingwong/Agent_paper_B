@@ -1,0 +1,23 @@
+{
+  "check": "feature_bytes",
+  "command": "/Users/wongdowling/anaconda3/bin/python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_c4_features.py",
+  "log_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/feature_bytes.log",
+  "log_sha256": "387865f562d7f3475f2da8f2681c5075ce5a2238a2afd234b7628c6afdd6da5a",
+  "outputs": {
+    "cache_key": "9dd9eabd926a32043cfac4038110d9dac1b6823c9b1d1fcda298fefee340ae39",
+    "call_indices": [
+      20,
+      21,
+      79,
+      80
+    ],
+    "features_bytes_sha256": "57417df447ee37bee43a0fd7105aad6032e2aad49fc3e432d8ff6e40f3d7d2ac",
+    "model_input_bytes_sha256": "c59ee40a3e16484db3619dc0ad58b2e462abd8762f0c4832f2daba8299ad20bc",
+    "prompt_bytes_sha256": "029f4bac1dda8f2bc5176559be016c4edb4b7568709c9051a3b72270b58e971d",
+    "tokenizer_scope": "synthetic"
+  },
+  "pass": true,
+  "returncode": 0,
+  "schema": "d3c_focused_check/v1",
+  "summary": "18 passed in 0.42s"
+}

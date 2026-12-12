@@ -1,0 +1,27 @@
+{
+  "audit_readiness": {
+    "evidence_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/audit_readiness.json",
+    "evidence_sha256": "5c75a05867aa349e7babae3fbbb9e0de92e4945b91eff38060fc7859c8651dc4",
+    "pass": true
+  },
+  "feature_bytes": {
+    "evidence_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/feature_bytes.json",
+    "evidence_sha256": "c7180dc3116e51c780cb2793aaef19f948b1030e35538f890352acc66dfcd4b5",
+    "pass": true
+  },
+  "fixture": {
+    "evidence_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/fixture.json",
+    "evidence_sha256": "6db89429c864c9131139016dd31ff47ac2bffd61ca9ab7f8b85893167d7b0615",
+    "pass": true
+  },
+  "noise_floor_import_closure": {
+    "evidence_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/noise_floor_import_closure.json",
+    "evidence_sha256": "5f2fa2e8d9d342fc98775aaab9551ecd600aff1e7daceebf950461822c5ada3d",
+    "pass": true
+  },
+  "t0_loop_identity": {
+    "evidence_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/t0_loop_identity.json",
+    "evidence_sha256": "97fe973d268f6a9d622618748c43f1ccf02559269aca3f00b289f71aa294571a",
+    "pass": true
+  }
+}

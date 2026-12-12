@@ -1,0 +1,14 @@
+{
+  "check": "t0_loop_identity",
+  "command": "/Users/wongdowling/anaconda3/bin/python -m pytest -q -p no:cacheprovider -rfE tests/trackg/test_trackg_t0_identity.py::test_no_base_file_differs_and_no_t0_module_imports_trackg tests/trackg/test_trackg_t0_identity.py::test_normalisation_touches_only_the_documented_fields",
+  "log_path": "/Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/d3c-s2-evidence/focused/t0_loop_identity.log",
+  "log_sha256": "ac84d31254b1f0be729bbe2e90dcf691256875726c8d4a6bf0802d69e59cc6ed",
+  "outputs": {
+    "t0_files_checked": 1,
+    "t0_identity_pass": true
+  },
+  "pass": true,
+  "returncode": 0,
+  "schema": "d3c_focused_check/v1",
+  "summary": "2 passed in 0.20s"
+}
