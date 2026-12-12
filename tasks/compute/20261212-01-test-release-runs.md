@@ -21,3 +21,15 @@ then g5/test (T1). Any refusal: STOP and report — no attempt 3 without new aut
 the attempt-1 refusal). If origin/main moves anyway before a run starts, STOP and report instead of running.
 The coordinator records this authorization as a PLAN §10 row AFTER the three release runs finish. Report per run as the card says; print no
 label/evaluation values.
+
+## Coordinator tier-E record review (review-20261212-test-release-record-claude @ 38cb0232): ACCEPT WITH CONDITIONS — do now
+- C3: report the run times (mtimes) and complete outputs of every diagnostic script that touched release_checks outside release()
+  (e.g. diag_sweep2_legacy.py, the sweep1 diagnostic of report 256) — or state they never ran. Values must not be printed; PASS/hash/exception
+  text only.
+- C4: fix the commit typo in RELEASE_20261212.md (and report 267): 7afb2cfcb23b02f4… → 7afb2cfcb23f02f4d3f231df99e2b016446acc03; refresh SHA256SUMS.
+- C5: replace the record's acceptance paragraph with "Acceptance: pending/per the author's ruling (PLAN §10 row R1-TEST-RELEASE-ATTEMPT-2)";
+  cite the evidence by commit ad2c7837.
+- New rule (author's "再遇拒绝即停"): ANY refusal — including your own invocation error — is a STOP and a report. No diagnostic scripts on raw
+  blocks outside release() without a card line.
+Push the corrected five files under docs/r1/reports/release_20261212/ on a branch from main 70ba7fce; the coordinator lands them with the PLAN row
+in one push after the author's ruling. Main stays at 70ba7fce until then.

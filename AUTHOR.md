@@ -362,4 +362,9 @@ Coordinator tier-E review of the record is running (facts of the refused call, a
 Recommendation (pending that review): rule the 18:39:18Z call an out-of-scope operator misinvocation (wrong parameters, nothing written),
 accept the sweep2 and g5 receipts, and record the deviation in PLAN; Compute's card is tightened (operator errors also STOP).
 Note: the test stage is one-write — rejecting the sweep2 receipt would not give a clean re-run, only a record that T0 cannot be used.
-**Proposed reply (NOT yet given by the author):** "裁定：18:39:18Z 的 sweep2 调用为参数错误的越权误调用（未写入任何分区），接受 sweep2 与 g5 收据，偏差写入 PLAN；以协调者审阅通过为前提"
+Coordinator review (38cb0232) ACCEPT WITH CONDITIONS: receipts PASS (all bindings recomputed); refused call changed --paper-root AND --index,
+read raw blocks as bytes only for hashing (as every release() call does), wrote only a driver log/status, stopped before any batch/run/eval file;
+accepted sweep2 argv = attempt-1 argv byte for byte, with attempt-2 env (AR_HARNESS_ROOT); no influence possible; g5 within T1 scope.
+Extra finding: diagnostic scripts called release_checks on raw blocks outside release(); run times/outputs not yet in evidence (Compute asked).
+Rejecting cannot restore blindness (rows already unlocked the labels) and would void T0-sweep2 and T1 → primary gate cannot run as preregistered.
+**Proposed reply (NOT yet given by the author):** "裁定：attempt 2 中被拒的 sweep2 调用（改了 --paper-root 与 --index，未写入分区、未读批次/运行/评估文件）为越权误调用；attempt 2 的环境（AR_HARNESS_ROOT）用于 sweep2 属于'其余不变'；接受 sweep2（ac08fce0）与 g5（18f2fb90）收据；违反'再遇拒绝即停'和诊断脚本在 release() 外读原始块两项作为偏差写入 PLAN；Compute 补交诊断脚本运行时间与输出后，协调者把五个记录文件与 PLAN 行一次推送"
