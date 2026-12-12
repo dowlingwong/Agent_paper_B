@@ -64,6 +64,8 @@ def builder_sha(name):
     ).stdout
     return hashlib.sha256(raw).hexdigest()
 current = C._code_bindings()
+assert builder_sha("dataset.py") == chain["code_bindings"]["dataset"]
+assert builder_sha("features.py") == chain["code_bindings"]["features"]
 print(json.dumps({
     "label_values_read": False,
     "evaluation_values_read": False,
