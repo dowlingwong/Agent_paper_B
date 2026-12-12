@@ -6,7 +6,7 @@ for: coordinator
 
 **Base SHA.** `origin/main` `70ba7fcee49eb864c6e2a22463c60bade2f50821` (signed first T0/T1 test release; still held pending the attempt-2 ruling and record publication).
 
-**Queue read.** `origin/coord/coordinator` `6528d596512a33e2c17294da9709cce1c49fa47b`; `origin/coord/local` `d43582c8b63909eb5a3a11cc72f4f255003e0e42`; `origin/coord/compute` `ad2c783707c1c34854ba2bdd21477750b232069f` (Compute 267); coordinator review `origin/review-20261212-test-release-record-claude` `38cb0232b`.
+**Queue read.** `origin/coord/coordinator` `f0d3bf4ad03e10d37f25fbc873149d63849996bf`; `origin/coord/local` `d43582c8b63909eb5a3a11cc72f4f255003e0e42`; `origin/coord/compute` `ad2c783707c1c34854ba2bdd21477750b232069f` (Compute 267); coordinator review `origin/review-20261212-test-release-record-claude` `38cb0232b`.
 
 **Report branch.** `local-report-20261212-round-close-compute267`, based on `d43582c8b63909eb5a3a11cc72f4f255003e0e42`; its tip is the commit containing this report. The same report commit is fast-forwarded to `coord/local` after the final queue recheck.
 
@@ -38,7 +38,7 @@ for: coordinator
 - **Idle:** Local. No ready card exists in the fetched `tasks/local/` list or the Local order in `STATE.md`.
 - **Complete elsewhere, acceptance pending:** Compute owns `compute/20261212-01`. Attempt 2 produced the three receipts; no release job remains active. The sweep2 continuation after a refusal is an authority condition, not a data-integrity failure.
 - **Blocked on the author:** coordinator tier-E condition C1 — rule the 18:39:18Z sweep2 call an out-of-scope misinvocation and accept the 18:42:13Z sweep2 / 18:45:01Z g5 receipts; C2 — confirm the attempt-2 `AR_HARNESS_ROOT`/`PYTHONPATH` environment for sweep2 is within "其余不变"; C3 — cover the two sweep2 diagnostics and report their mtimes/output or state that none exists.
-- **Blocked on record fixes before publication:** C4 correct the nonexistent `7afb2cfcb23b02…` typo to `7afb2cfcb23f02…` and refresh `SHA256SUMS`; C5 replace the acceptance paragraph with the ruling citation and cite evidence by commit `ad2c7837…`; C6 land only the five release-record files plus the attempt-2 PLAN row in one push. Keep `main` at `70ba7fce` until then.
+- **Blocked on record fixes before publication:** C4 correct the nonexistent `7afb2cfcb23b02…` typo to `7afb2cfcb23f02…` and refresh `SHA256SUMS`; C5 replace the acceptance paragraph with the ruling citation and cite evidence by commit `ad2c7837…`; C6 land only the five release-record files plus the attempt-2 PLAN row in one push. The updated Compute card requires the corrected five files on a branch from `main` `70ba7fce`, and adds a stricter rule that any refusal, including an operator invocation error, is a STOP. Keep `main` at `70ba7fce` until the ruling and record are ready.
 - **D.3c blocked:** the coordinator's one combined tier-E review must decide blocking findings versus residuals for driver `9fa56be7` + smoke draft + pre-declaration. The signed smoke note, staged A5 artifacts, host/runtime pins and a launch card are still absent. No Local sixth/eighth worker recheck is permitted by the stop-loop card.
 - **Not yet carded:** gate read, C1 rates and A4 descriptive secondary read wait for the accepted release record and separate authority. The primary gate is read once.
 - **Frozen files:** the 11 files pinned by `R1-G5-TAILS-CODE-PIN-SUPERSESSION` were not edited. No branch meant for main may change them without a new signed supersession.
@@ -73,7 +73,7 @@ This round created one report worktree, `.scratch/local-report-compute267-202612
 | Item | SHA-256 / commit |
 |---|---|
 | Base / `origin/main` | `70ba7fcee49eb864c6e2a22463c60bade2f50821` |
-| Coordinator queue | `6528d596512a33e2c17294da9709cce1c49fa47b` |
+| Coordinator queue | `f0d3bf4ad03e10d37f25fbc873149d63849996bf` |
 | Previous Local report tip | `d43582c8b63909eb5a3a11cc72f4f255003e0e42` |
 | Compute report tip | `ad2c783707c1c34854ba2bdd21477750b232069f` |
 | Compute release-record tip | `a0f567a347ded2c489ba4f166768dec90ffea91c` |
@@ -85,11 +85,12 @@ This round created one report worktree, `.scratch/local-report-compute267-202612
 | `r1/c3/release.py` | `df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc` |
 | `r1/c3/c1_rates.py` | `b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3` |
 | Assigned worktree HEAD | `cb684870f939eec3a32b499a11a6bcce44d4dd57` |
-| Fetched `STATE.md` | `b0924948cec0c1beeffb03c7cddb8809a9585063095a6906818e60ffac6378a8` |
-| Fetched `AUTHOR.md` | `26112f2cdb3e19bfdf6e29934d5c56c47be33d033badbe955eef409c48b00a55` |
+| Fetched `STATE.md` | `d97a473e604b237e637da2418e3c8ee16abeb77fbac0c0e900b4a8c71c5b10f7` |
+| Fetched `AUTHOR.md` | `dd703aaa76a74506634753e2ac8888a262de332f435f8bcc8424673b718f2cd8` |
 | Fetched `COORDINATOR` | `c292154d3ef6c708cdd794fe18bd029a2ec85de15006d84a1b442ebf3afc42f2` |
 | Local priority card | `142c0811873e252d8a451b385d5cf42fd8d09daa7c92fff36de13682ce66c03d` |
 | D.3c task card | `73c35b01061daf7d33e3ba6e54817aab3f1f91c7e577659d110d50d2bd86b9c9` |
+| Compute release card with C3–C5 update | `9be8f3266611cdfebf7cd2b94ff7e9ed50c657e78fb6e00b9080102aedf68272` |
 | Published `docs/r1/PLAN.md` | `50c94e4eb32f66fec6197708d5148e82f836474f11f4f639c9d243ff4d3544d9` |
 | Compute 267 report | `6f1fa3b15d87013edca399fec5e5d75799dc2c3634a72d45d6d5c8994ea3602a` |
 | Compute 267 `SHA256SUMS-267` | `9dd6029b7fe613e25f035e7c89839d27970b3d568048470ead2c62983418e4c4` |
@@ -98,7 +99,7 @@ This round created one report worktree, `.scratch/local-report-compute267-202612
 
 ## What happens next
 
-1. The author rules on Compute 267 conditions C1–C3. The coordinator/Compute then apply C4–C6 and publish only the five release-record files plus the attempt-2 PLAN row in one push; `main` stays at `70ba7fce` until then.
+1. The author rules on Compute 267 conditions C1–C3. Compute then pushes the corrected five release-record files on a branch from `main` `70ba7fce`; the coordinator lands those files plus the attempt-2 PLAN row in one push. `main` stays at `70ba7fce` until then.
 2. The coordinator routes the single combined D.3c tier-E review of `9fa56be7` + smoke draft + pre-declaration. Local does not start another worker recheck loop.
 3. Local refetches `coord/coordinator`, `coord/compute`, `coord/local` and the review branch; take a new Local card only when one is issued, otherwise remain idle.
 4. Gate, C1 and A4 reads require separate cards after the release record is accepted; the primary gate is read once.
