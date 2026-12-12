@@ -1,0 +1,44 @@
+=== TASL-2 2026-12-12T02:42:14Z ===
+--- tmux ---
+no server running on /tmp/tmux-1008/default
+--- our ps ---
+=== TASL-7 2026-12-12T02:41:31Z ===
+2842491, /home/tianyu/react-retarget/openpi/.venv/bin/python, 12454 MiB
+--- tmux ---
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--- our ps ---
+=== ucrtasl 2026-12-12T02:41:48Z ===
+2795188, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26236 MiB
+3035008, /data1/kegeng/revo3-b0-reproduction/envs/isaaclab/bin/python, 10068 MiB
+2795203, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26350 MiB
+2795198, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 25984 MiB
+842143, nvidia-cuda-mps-server, 28 MiB
+2795196, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26976 MiB
+2760096, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26882 MiB
+2760101, /data1/vla-reasoning/revo3-tactile-demo/revolab/envs/isaaclab/bin/python, 26996 MiB
+--- tmux ---
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--- our ps ---
+7252 /usr/bin/containerd-shim-runc-v2 -namespace moby -id a96071fd3cd2670905c439ed450b9737cd64632b1db453b381ba48258a7ac8be -address /run/containerd/containerd.sock
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== deepthought 2026-12-12T02:41:39Z ===
+--- tmux ---
+no server running on /tmp/tmux-12100/default
+--- our ps ---
+1042883 /home/friemer/.vscode-server/code-dcd3ad6e368fbe19d03f37054a40dbaf40d676f4 --cli-data-dir /home/friemer/.vscode-server/cli agent host
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== deepthought2 2026-12-12T02:41:43Z ===
+3517103, python, 5700 MiB
+3581824, python, 5664 MiB
+361675, python, 9414 MiB
+1367441, python, 5012 MiB
+--- tmux ---
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+--- our ps ---

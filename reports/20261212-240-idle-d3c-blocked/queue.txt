@@ -1,0 +1,39 @@
+fetched_utc 2026-12-12T02:41:04Z
+main 33e4625f6af8b04a4745f08508b0440cef783d47
+coord f6f8424d85a8e2288ff5fa2068b04c63edd09105
+coord_tip 2026-12-12 03:28:29 +0100 coord: disclosure wording fixes carded
+compute_reports e5d1bc555968a4d2f58d48f6a32e81cc7d6d19bb
+compute_tip 2026-12-12 03:08:01 +0100 compute 239: no runnable card; D.3c blocked; NEMO2 H200s advertised; pool watch
+--- newest compute cards ---
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+--- d3c launch/signature files on main ---
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+--- d3c driver on main ---
+r1/c3/d3c_audit.py
+r1/c3/d3c_features.py
+r1/c3/d3c_namespaces.py
+r1/c3/d3c_outcome.py
+r1/c3/d3c_placement.py
+r1/c3/d3c_runner.py
+r1/c3/d3c_sidecar.py
+r1/c3/d3c_tree.py
+--- approve true in d3c smoke draft? ---
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+102:  fixture tree and checkers, C7 analysis bytes, host/card UUIDs, driver, worker
+--- local P0 branch pushed? ---
+dbad0b6c53e65af6117ef05d4be2ca89773c0406	refs/heads/local-20261212-d3c-bundle-b1-b2
+53f38821fbb979b679e72de750d8e7b655ad605b	refs/heads/local-20261212-d3c-per-call-runner
+7187584ad400d691b8b4d2136e04112bcd346d09	refs/heads/local-20261212-d3c-predecl-policies
+--- d3c fixture receipt on main ---
+origin/main:docs/r1/reviews/D3C_DRAFTS_CLAUDE_REVIEW_20261212.md
+origin/main:docs/r1/reviews/D3C_PER_CALL_VERIFY_SEED_INDEPENDENT_REVIEW_20261212.md

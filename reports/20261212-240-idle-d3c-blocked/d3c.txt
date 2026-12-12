@@ -1,0 +1,33 @@
+smoke_draft_sha256 892b0cb6bbb8d1777c050bc21b6f48013ace32f6cd85022d3e7782036c562bab
+smoke_draft_flags
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+writer_revision_branch
+d9adc780192d0b75357ab302331e9f592ec4a2d1 2026-12-12 02:08:24 +0100 Address D.3c smoke authorization review findings S1–S8
+writer_revision_sha
+42927511a001016d4acd7fcebe3aac3fbd6908cb7a6560f856e1d88960255cc5
+predecl_main_sha256 2e2a5471633a03ffcd81feed94213a572c6f89daafef9bfc5b6320e989d25125
+predecl_flags
+21:approved: false
+22:frozen: false
+40:paper_code_candidate: 53f38821fbb979b679e72de750d8e7b655ad605b
+41:paper_code_tree: 2d79dc06cc6354312f5fa3036046752fcbd774cf
+live_driver_grep
+origin/main:r1/c3/d3c_runner.py:798:class HarnessCampaign:
+origin/main:r1/c3/d3c_runner.py:851:    "ARMS", "AUDIT_K", "BASELINE_POLICIES", "D3CRunnerError", "HarnessCampaign", "LAUNCH_SCHEMA",
+origin/main:r1/tests/test_d3c_per_call_integration.py:87:    adapter = R.HarnessCampaign(
+origin/main:r1/tests/test_d3c_runner.py:313:    adapter = R.HarnessCampaign(harness=harness, launch=spec, node_spec=_NodeSpec(), node_dir=node_dir,
+origin/main:r1/tests/test_d3c_runner.py:331:    per_call_adapter = R.HarnessCampaign(
+d3c_runner_head
+"""D.3c C5: the launcher-neutral campaign runner (ENGINEERING code).
+
+The unit is the G1 analogue for the T1 code-diff closed loop.  It validates the
+signed launch roster and its C9 seed namespaces, refuses a resumed directory,
+records exactly one pre-run code-tree snapshot for every executed ledger run,
+fixture_receipt_100dd560
+local_p0_pushed
+launch_card
+none
+pin_rehash_d3c_runner 6cdd7e868c15097f7d6701f5a5f1a4060931cc6297e8918f1299763b4cee8125
+pin_rehash_g5_features b857da4026b7f354b56114f898fd356d4d4cd3960b1f9187e214e4c4f5f8d047

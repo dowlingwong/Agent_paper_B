@@ -1,0 +1,55 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+NOW
+1797043226
+ATTRS
+ConsumptionGPUs = ifthenelse(target.RequestGPUs =?= undefined,0,target.RequestGPUs)
+DetectedGPUs = 0
+GPUs = 0
+MachineResources = "Cpus Memory Disk Swap GPUs"
+Start = ifThenElse(RecentJobStarts > 0,(ifThenElse(isUndefined(64),8,64) * (20 * 60) / RecentJobStarts) > 10,true) && (TARGET.RemoteJob =?= true) && (Node_is_Healthy =?= true) && (1797031203 + ifThenElse(IsUndefined(2880),86400,(2880 * 60)) - time() > TARGET.RequestWalltime) && (ifThenElse(TotalSlotGPUs > 0,TARGET.RequestGPUs =!= undefined && TARGET.RequestGPUs > 0,true))
+TotalGPUs = 0
+TotalSlotGPUs = 0
+WithinResourceLimits = (ifThenElse(TARGET._cp_orig_RequestCpus =!= undefined,TARGET.RequestCpus <= MY.Cpus,MY.ConsumptionCpus <= MY.Cpus) && ifThenElse(TARGET._cp_orig_RequestDisk =!= undefined,TARGET.RequestDisk <= MY.Disk,MY.ConsumptionDisk <= MY.Disk) && ifThenElse(TARGET._cp_orig_RequestGPUs =!= undefined,TARGET.RequestGPUs <= MY.GPUs,MY.ConsumptionGPUs <= MY.GPUs) && ifThenElse(TARGET._cp_orig_RequestMemory =!= undefined,TARGET.RequestMemory <= MY.Memory,MY.ConsumptionMemory <= MY.Memory))
+GPUS
+bms1.etp.kit.edu undefined 0 undefined Idle
+bms2.etp.kit.edu undefined 0 undefined Idle
+bms3.etp.kit.edu undefined 0 undefined Idle
+deepthought.etp.kit.edu undefined 2 undefined Idle
+deepthought2.etp.kit.edu undefined 1 undefined Idle
+g4401.nemo.privat undefined 0 undefined Retiring
+g4401.nemo.privat undefined 1 undefined Retiring
+g4402.nemo.privat undefined 2 undefined Idle
+g4402.nemo.privat undefined 2 undefined Retiring
+lx88.etp.kit.edu undefined 0 undefined Idle
+mdm1.etp.kit.edu undefined 0 undefined Idle
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm1.etp.kit.edu undefined 0 undefined Busy
+mdm2.etp.kit.edu undefined 0 undefined Idle
+mdm2.etp.kit.edu undefined 0 undefined Busy

@@ -1,0 +1,21 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== H200 ads ===
+=== g4402 long ===
+Activity = "Idle"
+DetectedGPUs = "GPU-a853e181, GPU-7aa615c3, GPU-fb004d35, GPU-ae60c045"
+Machine = "g4402.nemo.privat"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+State = "Unclaimed"
+TotalGPUs = 4
+Activity = "Retiring"
+DetectedGPUs = "GPU-a853e181, GPU-7aa615c3, GPU-fb004d35, GPU-ae60c045"
+Machine = "g4402.nemo.privat"
+MachineMaxVacateTime = 10 * 60
+MachineResources = "Cpus Memory Disk Swap GPUs"
+State = "Claimed"
+TotalGPUs = 4
+=== all gpu models counts ===
+    236 undefined

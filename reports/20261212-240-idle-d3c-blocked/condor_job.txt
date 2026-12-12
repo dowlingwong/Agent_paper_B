@@ -1,0 +1,18 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+=== Q ===
+760359 0 2 slot1_8@c03-001-110 1797042333 1797042353 /home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r49/run.sh undefined undefined
+=== LONG ===
+ClusterId = 760359
+Cmd = "/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r49/run.sh"
+EnteredCurrentStatus = 1797042353
+Err = "scheduler.760359.0.err"
+JobStatus = 2
+Out = "scheduler.760359.0.out"
+Owner = "dwong"
+ProcId = 0
+QDate = 1797042333
+RemoteHost = "slot1_8@c03-001-110"
+UserLog = "/home/dwong/paper-a-route-smokes/pa-19-ft-20261207-r49/scheduler.760359.0.log"
+=== HISTORY ===

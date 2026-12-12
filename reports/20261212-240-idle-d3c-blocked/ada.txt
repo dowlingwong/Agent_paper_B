@@ -1,0 +1,25 @@
+Sat Dec 12 02:40:35 AM UTC 2026
+ucrtasl
+ 18:40:35 up 71 days,  5:04,  1 user,  load average: 21.59, 26.06, 27.17
+               total        used        free      shared  buff/cache   available
+Mem:             503         187         119          50         196         259
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, NVIDIA RTX 6000 Ada Generation, 26298 MiB, 49140 MiB, 84 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, NVIDIA RTX 6000 Ada Generation, 10122 MiB, 49140 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, NVIDIA RTX 6000 Ada Generation, 26412 MiB, 49140 MiB, 82 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, NVIDIA RTX 6000 Ada Generation, 26046 MiB, 49140 MiB, 84 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, NVIDIA RTX 6000 Ada Generation, 105 MiB, 49140 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, NVIDIA RTX 6000 Ada Generation, 27038 MiB, 49140 MiB, 84 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, NVIDIA RTX 6000 Ada Generation, 26944 MiB, 49140 MiB, 73 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, NVIDIA RTX 6000 Ada Generation, 27058 MiB, 49140 MiB, 86 %
+DF
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md0p3      1.8T  1.6T   36G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+TMUX
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+PS
+7252 /usr/bin/containerd-shim-runc-v2 -namespace moby -id a96071fd3cd2670905c439ed450b9737cd64632b1db453b381ba48258a7ac8be -address /run/containerd/containerd.sock
+3074635 bash -c date -u; hostname; uptime; free -g | head -2; nvidia-smi --query-gpu=index,uuid,name,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1; echo DF; df -h / /data1 2>/dev/null | tail -3; echo TMUX; tmux ls 2>&1 | head -12; echo PS; pgrep -af "paperb|a4_|d3a|d3b|d3c|r1_tracks|hpo|llama-server|vllm" 2>&1 | head -12; echo LOCKS; ls -l /home/dowling/r1_tracks/work/*.lock /home/dowling/r1_tracks/*.lock /home/dowling/r1_trackp/*.lock 2>/dev/null | head -12
+LOCKS
