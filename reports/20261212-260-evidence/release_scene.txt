@@ -1,0 +1,38 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T14:52:51Z
+## tmux
+no server running on /tmp/tmux-12100/default
+## condor_q_dwong
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+## release_sweep1_root
+total 2
+drwxr-xr-x 3 dwong cms 3 Nov 23 10:23 .
+drwxr-xr-x 3 dwong cms 3 Nov 23 10:23 ..
+drwxr-xr-x 3 dwong cms 3 Nov 23 10:23 sweep1
+## release_sweep2_root
+total 15
+drwxr-xr-x 3 dwong cms 3 Nov 22 21:15 .
+drwxr-xr-x 6 dwong cms 6 Nov 22 21:15 ..
+drwxr-xr-x 3 dwong cms 3 Nov 22 21:15 sweep2
+## test_partitions
+## receipts
+/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json
+/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json
+## attempt_status
+DRIVER_EXIT=1
+## checkout
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+## c1_chain_ref
+3c5d359779cd903bf1a280ca828fec8743137e49
+## module_hashes
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+## g5_test_absent
+ABSENT
