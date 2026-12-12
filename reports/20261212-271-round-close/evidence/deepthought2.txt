@@ -1,0 +1,16 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## hostname
+deepthought2
+## tmux
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+## proc
+1480167 bash -c echo "## hostname"; hostname; echo "## tmux"; tmux ls 2>&1 | head -20; echo "## proc"; pgrep -u dwong -af "r1.c3.release|g5_tasl.py|release_prerequisites|a4_run|python" 2>/dev/null | head -12; echo "## gpu"; nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>&1; echo "## load"; uptime
+2182671 tmux new -d -s jepa_guard cd /ceph/dwong/jepa/code/6468582 && PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /home/dwong/anaconda3/bin/python3 scripts/jepa_guard.py --host deepthought2 --interval 120 --jobs-dir /ceph/dwong/jepa/jobs >> /ceph/dwong/jepa/jobs/guard_deepthought2_live.log 2>&1
+## gpu
+0, NVIDIA L40S, 12303 MiB, 46068 MiB, 0 %
+1, NVIDIA L40S, 12303 MiB, 46068 MiB, 99 %
+## load
+ 22:15:13 up 72 days,  5:19, 12 users,  load average: 9.54, 9.31, 9.37
