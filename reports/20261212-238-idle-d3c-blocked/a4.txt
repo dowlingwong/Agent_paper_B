@@ -1,0 +1,11 @@
+# published A4 objects at 2026-12-12T01:24:59Z
+docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md 2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63
+docs/r1/reports/a4_record_20261212/HOST_CHECK.json 5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028
+docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md 4eb3f2e7fc62a1ad76075c966056d36a903e1b197294c8e3e479717c34effb1c
+docs/r1/arms_frozen/A4_PRESELECT_20261212.json 15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2
+
+## A4 confirm row in AUTHOR.md (tail)
+## 12 Dec — Confirm the A4 supplementary record (Level 2, author) — freezes A4 under R1-A4-STAGED-FREEZE
+Record on main cf4500cd: `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` sha256 2a47a64e…; host check 5f7a6c75…; worker review 4eb3f2e7… ACCEPTED;
+coordinator Claude review (`review-20261212-a4-record-claude` daa2dd90) ACCEPTED WITH MINORS @ 0b950bbe. Run: 1 attempt, 3.53 held device-h,
+6,655/6,655 valid, 0 fallbacks, replay 470 identical; PRE-SELECT sealed before fit; release check at sealing and on live main: no test release.

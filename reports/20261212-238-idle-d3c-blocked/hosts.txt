@@ -1,0 +1,36 @@
+# host readiness detail 2026-12-12T01:25:22Z
+
+== TASL-2 ==
+reachable
+               total        used        free      shared  buff/cache   available
+内存：         62           3           0           0          57          57
+/dev/nvme0n1p2  1.9T  1.5T  320G   83% /
+tmux:
+no server running on /tmp/tmux-1008/default
+locks(24h):
+harness:
+9bb416805175149eb87b71f28d77530572aa4bce
+fatal: git cat-file: could not get object info
+fatal: Not a valid object name 0af0a49c
+
+== TASL-7 ==
+reachable
+gpu procs:
+2842491, 12454 MiB
+tianyu   2842491   14268 /home/tianyu/react-retarget/openpi/.venv/bin/python -m probe_server --port 8010
+/dev/nvme0n1p2  1.9T  1.4T  409G  78% /
+
+== Ada ==
+reachable
+tmux:
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+a4-record log tail:
+record_sha256=2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63
+host_check_sha256=5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028
+utc_end=2026-12-12T00:42:43Z
+DONE rc=0
+a4/a5 source:
+/data1/zli538/paperb_p4_phase2_20261206/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1

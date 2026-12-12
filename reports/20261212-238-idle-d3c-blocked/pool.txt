@@ -1,0 +1,53 @@
+# host/pool snapshot 2026-12-12T01:25:03Z
+
+== deepthought ==
+host=deepthought
+2026-12-12T01:25:06Z
+load:  02:25:06 up 114 days, 19:44,  1 user,  load average: 1.15, 0.97, 0.93
+0, GPU-c89fb4b0-1365-2f30-ba0b-4008046662ca, 0 MiB, 12288 MiB, 0 %
+1, GPU-2516f262-6a75-eee3-26ee-b2e8d908c07d, 0 MiB, 12288 MiB, 0 %
+2, GPU-28a7bb92-7c7f-cad2-9f46-e1fae6bb3cd2, 0 MiB, 12288 MiB, 0 %
+3, GPU-98767fc6-6702-5acc-dcd6-55411f572d80, 0 MiB, 12288 MiB, 1 %
+
+== deepthought2 ==
+host=deepthought2
+2026-12-12T01:25:10Z
+load:  02:25:10 up 71 days,  9:29, 12 users,  load average: 7.52, 7.78, 10.52
+0, GPU-201a1f72-1bae-43dc-5e34-2b35cdc9daaa, 3 MiB, 46068 MiB, 0 %
+1, GPU-6db8ffb7-36c1-59b6-8106-43d8851b2279, 25815 MiB, 46068 MiB, 99 %
+
+== tasl2 ==
+host=TASL-2
+2026-12-12T01:25:58Z
+load:  17:25:58 up 26 days,  4:34,  1 user,  load average: 0.36, 0.28, 0.27
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 353 MiB, 24564 MiB, 0 %
+
+== tasl7 ==
+host=TASL-7
+2026-12-12T01:25:15Z
+load:  17:25:15 up 4 days, 16:40,  1 user,  load average: 0.89, 0.80, 0.64
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 12512 MiB, 24564 MiB, 86 %
+
+== ada_server ==
+host=ucrtasl
+2026-12-12T01:25:32Z
+load:  17:25:32 up 71 days,  3:49,  1 user,  load average: 39.81, 35.15, 33.90
+0, GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 16991 MiB, 49140 MiB, 0 %
+1, GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 3242 MiB, 49140 MiB, 0 %
+2, GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 16991 MiB, 49140 MiB, 0 %
+3, GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 3287 MiB, 49140 MiB, 96 %
+4, GPU-379470db-a02e-893a-57a0-71b119173890, 105 MiB, 49140 MiB, 0 %
+5, GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 16991 MiB, 49140 MiB, 0 %
+6, GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 16991 MiB, 49140 MiB, 0 %
+7, GPU-3719bd35-06de-4674-7c7a-e56136fed589, 5 MiB, 49140 MiB, 0 %
+
+== deepthought scheduler ==
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+

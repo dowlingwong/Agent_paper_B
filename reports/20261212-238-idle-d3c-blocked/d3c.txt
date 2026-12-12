@@ -1,0 +1,49 @@
+# D.3c state at 2026-12-12T01:24:59Z origin/main 8864acebb
+
+## authorization files on main
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+
+## signed smoke note
+ABSENT
+
+## draft approved flag and pins (main)
+approved: false
+stage: d3c_smoke
+classification: ENGINEERING_ONLY
+signed_by: <author signature>
+signed_utc: <author signature>
+paper_commit: <pin>
+harness_commit: <pin>
+launch_spec_sha256: <pin>
+independent_review_commit: <pin>
+launch_id_and_fresh_attempt_root: <pin>
+baseline_policy: counted_in_w
+verify_seed_policy: per_call
+```
+
+Can the four controllers run on the T1 code-diff interface under the same
+
+## smoke draft hashes
+origin/main 892b0cb6bbb8d1777c050bc21b6f48013ace32f6cd85022d3e7782036c562bab
+origin/writer-20261212-03-d3c-smoke-review-fixes 42927511a001016d4acd7fcebe3aac3fbd6908cb7a6560f856e1d88960255cc5
+
+## live driver module on main
+docs/r1/reports/hpo_ref_remedy_20261210/smoke5_driver.py
+docs/r1/reports/tasl_chain_20261122/G5_TASL2_ENGINE_SMOKE_20261123_captures/code/driver.py
+docs/r1/reviews/D3B_OFFICIAL_SMOKE_DRIVER_CLAUDE_REVIEW_20261208.md
+
+## pre-declaration code identity and policy slots (main)
+21:approved: false
+22:frozen: false
+25:base: c0dc5297b07d5ab4546f1496d677de0a17fd1356
+33:baseline_policy: counted_in_w
+34:verify_seed_policy: per_call
+40:paper_code_candidate: 53f38821fbb979b679e72de750d8e7b655ad605b
+41:paper_code_tree: 2d79dc06cc6354312f5fa3036046752fcbd774cf
+
+## code pins vs main bytes
+d3c_runner.py 6cdd7e868c15097f7d6701f5a5f1a4060931cc6297e8918f1299763b4cee8125
+g5_features.py b857da4026b7f354b56114f898fd356d4d4cd3960b1f9187e214e4c4f5f8d047

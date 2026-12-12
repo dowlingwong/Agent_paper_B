@@ -1,0 +1,22 @@
+# queue snapshot 2026-12-12T01:26:11Z
+origin/main 8864acebb96fec8b2b2a3b35ae3cef8b057c6bb9 2026-12-12 02:01:06 +0100 Merge the coordinator review of the D.3c drafts (changes required)
+origin/coord/coordinator 91bf98cc7f2282249c1b996c0f6ce66c17d05fae 2026-12-12 02:24:54 +0100 coord: round 02:30
+origin/coord/compute 9d7c8980429b89bbc77d4e50914c697345b90f71 2026-12-12 01:50:41 +0100 compute 237: include the exact A4 confirm row text
+
+## newest compute task cards
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+
+## newest coordinator commits
+91bf98cc7 coord: round 02:30
+6c1b7a3cc coord: D.3c draft fixes carded
+c1114a551 coord: Local P0 release path + supersession card
+bb7880cab coord: A4 record on main; confirmation to the author
+666bd4e4c coord: A4 complete; record review routed
+
+## coordinator STATE, last entry
+**03:10:** D.3c drafts coordinator review CHANGES REQUIRED (bdcf0de7, merged to main docs-only): seeds/policies/scope/29 pins OK; B2 rerun 6 passed on 0af0a49c; fixes S1–S8 (smoke) → Writer, P1–P5 + live smoke driver (unbuilt) + final-fixture receipt on 100dd560 → Local after P0 release path. S5 (own A5 sidecar ≠ foreign process) will be in the text the author signs. Smoke signature not before re-review.
+
+**02:30:** Writer applied smoke-draft fixes S1–S8 (writer-20261212-03-d3c-smoke-review-fixes d9adc780). Re-review deferred until Local's live smoke driver + final-fixture receipt exist (one re-review covering draft + driver pins). Local working P0 release path (.scratch/p0-release-path-20261212). Author: A4 record confirmation pending.
