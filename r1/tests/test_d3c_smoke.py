@@ -159,7 +159,8 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "fixture": {"static_verify_seeds": [201, 202], "per_call_verify_seeds": [[79203, 79204], [79205, 79206]],
                     "distinct_verify_pairs": True,
                     "static_harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
-                    "launch_harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "skipped": 0},
+                    "launch_harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "skipped": 0,
+                    "static_log_sha256": "e" * 64, "launch_log_sha256": "f" * 64},
         "feature_bytes": {"features_bytes_sha256": "a" * 64, "prompt_bytes_sha256": "b" * 64,
                           "model_input_bytes_sha256": "c" * 64, "cache_key": "d" * 64,
                           "call_indices": [20, 21, 79, 80], "tokenizer_scope": "host"},
@@ -647,7 +648,11 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     old_stop = old_root / "STOP.json"
     old_stop.write_text(json.dumps({"schema": R.STOP_SCHEMA, "stage": spec.stage,
                                     "launch_id": spec.launch_id, "attempt": 1,
-                                    "campaigns_done": [], "error": "synthetic prior STOP"}) + "\n")
+                                    "paper_commit": spec.paper_commit, "harness_commit": spec.harness_commit,
+                                    "pins": dict(spec.pins), "campaigns_done": [], "error": "synthetic prior STOP",
+                                    "runtime_attestation": {"gpu_uuid": spec.worker["gpu_uuid"],
+                                                            "gpu_model": spec.gpu_models[N.SMOKE_NODE]},
+                                    "admissions": [{"worker": {"host": spec.worker["host"]}}]}) + "\n")
     old_seal = old_root / "SHA256SUMS"
     old_seal.write_text(_sha(old_stop) + "  STOP.json\n")
     receipt["attempts"][0]["seal_sha256"] = _sha(old_seal)
