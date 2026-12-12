@@ -181,7 +181,7 @@ or request edit was made.
   → **55 passed, 1 skipped in 28.38 s**, rc 0. The skip is `test_own_pid_relatives_include_driver_and_parent`
   (`Linux process metadata only`).
 - The two smoke files alone: **36 passed, 1 skipped in 21.56 s**, rc 0. All 12 `test_d3c_*.py` files:
-  **192 passed, 3 skipped in 44.71 s**, rc 0. The 3 skips are 2 fixed-fixture tests that require harness
+  **192 passed, 3 skipped in 46.88 s**, rc 0. The 3 skips are 2 fixed-fixture tests that require harness
   `0af0a49c` (we ran at `100dd560`) and the same Linux-only skip.
 - Fixed fixture at harness `0af0a49c`: **5 passed in 0.98 s**, rc 0.
 - No full `r1/tests` suite: Compute changed no code. The matched full-suite comparison remains Local's
