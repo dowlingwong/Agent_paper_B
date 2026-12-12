@@ -1,4 +1,7 @@
 ........................................................................ [ 37%]
 ...................s.................................................... [ 74%]
 ..............................................s...                       [100%]
-192 passed, 3 skipped in 48.60s
+=========================== short test summary info ============================
+SKIPPED [2] r1/tests/test_d3c_fixed_smoke_fixture.py:60: D.3c fixture needs harness 0af0a49c4bee598231ab6f2193d3e25a93838a9b; found 100dd560a3819853aebe2d366eca581e0bd3014a
+SKIPPED [1] r1/tests/test_d3c_smoke.py:749: Linux process metadata only
+192 passed, 3 skipped in 46.88s

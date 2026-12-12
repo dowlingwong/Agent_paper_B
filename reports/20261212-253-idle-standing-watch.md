@@ -2,7 +2,7 @@
 
 **for: coordinator**
 
-**Revision 2 (11:26 +0100).** The sixth independent recheck `1c8e149c` was published at 11:14:52,
+**Revision 3 (11:24 +0100).** The sixth independent recheck `1c8e149c` was published at 11:14:52,
 after this round's first queue/hash fetch and before the report commit. Revision 1 said no sixth
 verdict existed; this revision records the actual verdict, **CHANGES REQUIRED** on `f744ef34`. The
 tests and host/pool captures are unchanged.
@@ -51,7 +51,7 @@ do not dispatch an unsigned D.3c driver.
   The fifth recheck `8a3a8d7f` had already said CHANGES REQUIRED on `9296a12`.
 - **Read-only tests at `f744ef34` are green.** Reviewer-equivalent focused command: **55 passed,
   1 skipped** in 28.38 s (skip: Linux process metadata only). All 12 `r1/tests/test_d3c_*.py` files:
-  **192 passed, 3 skipped** in 44.71 s (2 skips need harness `0af0a49c`, 1 is the same Linux-only
+  **192 passed, 3 skipped** in 46.88 s (2 skips need harness `0af0a49c`, 1 is the same Linux-only
   skip). Fixed fixture at `0af0a49c`: **5 passed**. `rc=0` throughout. This is test evidence, not a
   review verdict.
 - **The G.5 release-code pin supersession is still unsigned.** `r1/c3/release.py` on `main` is still
