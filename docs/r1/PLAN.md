@@ -2052,6 +2052,15 @@ The author signs the A4 predict-only run authorization and decides the two D.3c 
 | R1-A4-PREDICT-ONLY | Use the signed A4 predict-only and dev-calibration authorization `docs/r1/authorizations/c3_a4_predict_only_20261211.md` sha256 `5f2075b7fc25b7cfede8bc4ba32b09df24fa278fbe4634f603118336cd34c0e6`. |
 | R1-D3C-POLICIES | **D.3c pre-declaration policies (author), as recommended:** `baseline_policy = counted_in_w` (the start configuration's baseline run is one of the W = 20 worker runs, as the accepted C2 harness does); verify-seed policy `per_call` (a fresh verify seed pair per call, as D.3's signed verify-seed option and the D.3c draft; the harness per-step seed-selection unit is required before the smoke). D.3c remains descriptive and optional; its pre-declaration, smoke authorization and launch note each need their own review and signature. |
 
+### 12 December 2026 (a) — A4 supplementary record confirmation (author)
+
+The author confirms the A4 supplementary record (12 Dec 2026, in the coordinator session, quoted in full: "确认 A4 补充冻结记录（A4_SUPPLEMENTARY_20261212.md sha256 2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63；校准退化如审阅所述，写入披露"). The record, PRE-SELECT (`docs/r1/arms_frozen/A4_PRESELECT_20261212.json` sha256 `15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2`), host check and both reviews are on main (merge `cf4500cd`; coordinator review `docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_CLAUDE_REVIEW_20261212.md`). Disclosure decided by the author: both isotonic maps are constant — the decided `p_no_effect` target soft[0] is identically 0 on executed rows (bin 0 is the inert bin), and raw `p_positive` shows no monotone relation with the conditional target on dev, so the calibrated A4 is effectively driven by its `size` answer only; this goes into the A4 secondary read and the manuscript. A4 is frozen under R1-A4-STAGED-FREEZE; the release path still needs the signed G.5 code-pin supersession and the reviewed release branch.
+
+| ID | Decision |
+|---|---|
+| R1-A4-SUPPLEMENTARY-RECORD | A4 supplementary record `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` sha256 `2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63` is confirmed; host check `docs/r1/reports/a4_record_20261212/HOST_CHECK.json` sha256 `5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028` and independent review `docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md` sha256 `4eb3f2e7fc62a1ad76075c966056d36a903e1b197294c8e3e479717c34effb1c` accepted it; implementation commit `265d16162c1e1738d5677dcf0b1894fb7d18cb64`. |
+| R1-A4-CALIBRATION-DISCLOSURE | **A4 calibration disclosure (author):** report that both A4 isotonic maps fitted to constants (p_no_effect 0; p_positive 0.475) for the reasons in the coordinator review §1, and that A4 is effectively a size-only forecaster; no change to the record or the signed fit. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
