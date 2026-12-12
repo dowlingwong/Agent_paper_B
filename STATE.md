@@ -1206,3 +1206,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **05:00:** Local had closed a round on D.3c pre-declaration fixes (local-20261212-d3c-b3-rebind 8a1bf8ce + worker R2 review) before the release-path fixes were carded → restarted Local so P0 B2–B5 go first. Coordinator release-path suite still running (informational; branch will change). D.3c pre-decl R2 waits for the combined re-review with the smoke driver. (Note: the 05:10 STATE label above was written at ~04:50 local.)
 
 **05:20:** Release-path tip d20e7f50 full suite (informational): base 85F/27E vs tip 84F/27E, 0 new failure IDs. Rerun required at the fixed implementation commit.
+
+**06:30:** Release path R2: Local fix 7afb2cfc (B2–B4 + tests) + draft rebind ad960643; worker R2 review accepted (6c248b6c). Coordinator full suite base vs 7afb2cfc running + tier-E re-review routed (real-shape dry run both tiers, 21 attacks, then review-only binding child of 7afb2cfc + signature materials and one-push recipe).
