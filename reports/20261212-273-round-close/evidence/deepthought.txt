@@ -1,0 +1,59 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== host ==
+deepthought
+2026-12-12T22:22:25Z
+ 23:22:25 up 115 days, 16:41,  1 user,  load average: 1.29, 1.21, 1.19
+== cpu/mem ==
+40
+              total        used        free      shared  buff/cache   available
+Mem:            503          71         293           3         138         425
+Swap:             3           3           0
+== tmux ==
+no server running on /tmp/tmux-12100/default
+== our procs ==
+1994171 1994152  1-00:01:01  0.0 14220 /home/dwong/.vscode-server/code-c1c08d4bc39acf595a956a93846b9cd257d466af command-shell --cli-data-dir /home/dwong/.vscode-server/cli --parent-process-id 1994152 --on-host=127.0.0.1 --on-port
+2928209 2928190       03:14  0.0 13836 /home/dwong/.vscode-server/code-c1c08d4bc39acf595a956a93846b9cd257d466af command-shell --cli-data-dir /home/dwong/.vscode-server/cli --parent-process-id 2928190 --on-host=127.0.0.1 --on-port
+3559708       1  3-05:33:51  0.0  3220 sh /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/bin/code-server --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-1ee3e230-b939-4cbd-9a10-5b0825dfd38a
+3559714 3559708  3-05:33:51  0.0 267560 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/server-main.js --connection-token=remotessh --accept-server-license-terms --start-server --enable-remote-auto-shutdown --socket-path=/tmp/code-1ee3e230-b939-4cbd-9a10-5b0825dfd38a
+3559768 3559714  3-05:33:50  0.0 69116 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=fileWatcher
+3559800 3559714  3-05:33:49  0.0 427684 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node --dns-result-order=ipv4first /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=false
+3559801 3559714  3-05:33:49  0.0 175044 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=agentHost --logsPath /home/dwong/.vscode-server/data/logs/20261209T174834 --user-data-dir /home/dwong/.vscode-server/data --telemetry-level all
+3559840 3559714  3-05:33:48  0.0 85180 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/bootstrap-fork --type=ptyHost --logsPath /home/dwong/.vscode-server/data/logs/20261209T174834
+3559933 3559801  3-05:33:46  0.0 213108 /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/node_modules/@microsoft/copilot-sdk-linux-x64/prebuilds/linux-x64/copilot-runtime --headless --no-auto-update --log-level info --stdio --no-auto-login
+3569312 3559840  3-05:31:56  0.0  4700 /bin/bash --init-file /home/dwong/.vscode-server/cli/servers/Stable-c1c08d4bc39acf595a956a93846b9cd257d466af/server/out/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh
+3951598       1 19-21:25:08  0.0 15788 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+== gpu ==
+0, NVIDIA GeForce GTX TITAN X, 102 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 3 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 3 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 3 MiB, 12288 MiB, 0 %
+-- gpu compute apps --
+2527536, 99 MiB
+== df ==
+/dev/mapper/rhel_deepthought-root                                   442G  321G  122G  73% /
+Filesystem                                                          Size  Used Avail Use% Mounted on
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  333T  76% /ceph
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  676G  37% /work
+== condor totals ==
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   601     1     580        18       0          0      2        0      0
+
+         Total   601     1     580        18       0          0      2        0      0
+== condor free gpu slots ==
+deepthought.etp.kit.edu Unclaimed 10 4
+deepthought2.etp.kit.edu Unclaimed 32 2
+== our condor queue ==
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/12/26 23:22:25
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== all condor queue ==
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+

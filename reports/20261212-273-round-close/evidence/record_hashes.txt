@@ -1,0 +1,30 @@
+== record branch ==
+c8d4a6e87d78dd336815d55a995bd0314054becf
+== diff vs main 70ba7fce ==
+A	docs/r1/reports/release_20261212/RECEIPT_g5_test.json
+A	docs/r1/reports/release_20261212/RECEIPT_sweep1_test.json
+A	docs/r1/reports/release_20261212/RECEIPT_sweep2_test.json
+A	docs/r1/reports/release_20261212/RELEASE_20261212.md
+A	docs/r1/reports/release_20261212/SHA256SUMS
+== record file hashes ==
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  docs/r1/reports/release_20261212/RECEIPT_g5_test.json
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  docs/r1/reports/release_20261212/RECEIPT_sweep1_test.json
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be  docs/r1/reports/release_20261212/RECEIPT_sweep2_test.json
+770fb23186870826f9bb294c2e5c9d58d4247231729d22cc2eb369a1f75368ad  docs/r1/reports/release_20261212/RELEASE_20261212.md
+d0e933210a655f3c9e9986ab32d956a94dd695f6513000722f061df0cf53c914  docs/r1/reports/release_20261212/SHA256SUMS
+== SHA256SUMS content ==
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465  RECEIPT_g5_test.json
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248  RECEIPT_sweep1_test.json
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be  RECEIPT_sweep2_test.json
+770fb23186870826f9bb294c2e5c9d58d4247231729d22cc2eb369a1f75368ad  RELEASE_20261212.md
+== host receipts (read-only) ==
+sweep1 /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json
+5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248
+sweep2 /work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json
+ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be
+g5 /home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release/g5/test/RECEIPT.json
+18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465
+== second sweep2 test partition ==
+none beyond release_sweep2_traindev_v2/sweep2/test (find -maxdepth 4, deepthought)
+== attempt-1 scene ==
+/work/dwong/test_release_20261212/status.txt = DRIVER_EXIT=1 (preserved)

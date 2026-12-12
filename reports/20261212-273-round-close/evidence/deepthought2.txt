@@ -1,0 +1,49 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== host ==
+deepthought2
+2026-12-12T22:22:25Z
+ 23:22:25 up 72 days,  6:26, 12 users,  load average: 8.39, 8.50, 8.47
+== cpu/mem ==
+128
+               total        used        free      shared  buff/cache   available
+Mem:            1006         108         346           0         560         898
+Swap:              0           0           0
+== tmux ==
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+== our procs ==
+2182671       1 53-05:04:23  0.0  2048 tmux new -d -s jepa_guard cd /ceph/dwong/jepa/code/6468582 && PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 /home/dwong/anaconda3/bin/python3 scripts/jepa_guard.py --host deepthought2 --interval 120 --jobs-dir /ceph/dwong/jepa/jobs >> /ceph/dwong/jepa/jobs/guard_deepthought2_live.log 2>&1
+== gpu ==
+0, NVIDIA L40S, 12303 MiB, 46068 MiB, 0 %
+1, NVIDIA L40S, 12303 MiB, 46068 MiB, 100 %
+-- gpu compute apps --
+725240, 12294 MiB
+726300, 12294 MiB
+== df ==
+/dev/mapper/almalinux-root                                          949G  346G  604G  37% /
+Filesystem                                                          Size  Used Avail Use% Mounted on
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  333T  76% /ceph
+home:/export/home                                                   100G  202M  100G   1% /home
+work:/work_storage/work                                             1.1T  385G  676G  37% /work
+== condor totals ==
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   601     1     580        18       0          0      2        0      0
+
+         Total   601     1     580        18       0          0      2        0      0
+== condor free gpu slots ==
+deepthought.etp.kit.edu Unclaimed 10 4
+deepthought2.etp.kit.edu Unclaimed 32 2
+== our condor queue ==
+-- Submitter: dwong@etp.kit.edu : <129.13.101.137:9618?... : deepthought.etp.kit.edu @ 12/12/26 23:22:25
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== all condor queue ==
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
