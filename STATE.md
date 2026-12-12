@@ -1196,3 +1196,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **03:35:** Writer added the A4 calibration disclosure paragraph to the manuscript appendix (paper_B_manuscript writer-20261212-01-a4-calibration-disclosure; builds PASS) → coordinator Claude review routed. Compute idle (239). Local on P0 release path (unpushed). step-5 166 CNY.
 
 **04:00:** A4 disclosure manuscript review ACCEPTED WITH MINORS (b0f039ec; facts verified, builds rc 0; wording m1–m4 with exact text) → Writer applies; coordinator merges to manuscript main after diff check.
+
+**04:05:** A4 calibration disclosure (reviewed wording, exact match to review text) + review MERGED to paper_B_manuscript main. Writer card 20261212-01 closed. Local still on P0 release path (unpushed, step ~295); Compute idle.
