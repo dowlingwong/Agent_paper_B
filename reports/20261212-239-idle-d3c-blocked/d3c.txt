@@ -1,0 +1,82 @@
+# D.3c state at 2026-12-12T01:59:39Z origin/main 33e4625f6
+
+## authorization files on main
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261130.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261211.md
+docs/r1/authorizations/D3C_PREDECLARATION_DRAFT_20261212.md
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+
+## signed smoke note
+ABSENT
+
+## draft approved flags and pins (main)
+10:approved: false
+11:stage: d3c_smoke
+12:classification: ENGINEERING_ONLY
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+15:paper_commit: <pin>
+16:harness_commit: <pin>
+17:launch_spec_sha256: <pin>
+18:independent_review_commit: <pin>
+19:launch_id_and_fresh_attempt_root: <pin>
+20:baseline_policy: counted_in_w
+21:verify_seed_policy: per_call
+
+## smoke draft hashes
+origin/main 892b0cb6bbb8d1777c050bc21b6f48013ace32f6cd85022d3e7782036c562bab
+origin/writer-20261212-03-d3c-smoke-review-fixes 42927511a001016d4acd7fcebe3aac3fbd6908cb7a6560f856e1d88960255cc5
+
+## live D.3c driver modules on main
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+docs/r1/proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md
+docs/r1/reviews/D3C_FIXED_SMOKE_FIXTURE_INDEPENDENT_REVIEW_20261211.md
+r1/c3/d3c_runner.py
+r1/tests/fixtures/d3c_fixed_smoke/README.md
+r1/tests/fixtures/d3c_fixed_smoke/SHA256SUMS
+r1/tests/fixtures/d3c_fixed_smoke/a0_proposals.json
+r1/tests/fixtures/d3c_fixed_smoke/baseline_receipt.json
+r1/tests/fixtures/d3c_fixed_smoke/controlled_proposals.json
+r1/tests/fixtures/d3c_fixed_smoke/expected.json
+r1/tests/fixtures/d3c_fixed_smoke/node/config.yaml
+r1/tests/fixtures/d3c_fixed_smoke/node/data/train.csv
+r1/tests/fixtures/d3c_fixed_smoke/node/evaluate.py
+r1/tests/fixtures/d3c_fixed_smoke/node/model/metric.py
+r1/tests/fixtures/d3c_fixed_smoke/node/model/net.py
+r1/tests/fixtures/d3c_fixed_smoke/node/train.py
+r1/tests/fixtures/d3c_fixed_smoke/node_spec.json
+r1/tests/test_d3c_fixed_smoke_fixture.py
+r1/tests/test_d3c_runner.py
+
+## fixture receipt candidates on main (100dd560 / final fixture)
+docs/r1/reviews/D3C_FIXED_SMOKE_FIXTURE_INDEPENDENT_REVIEW_20261211.md
+
+## pre-declaration identity and policy slots (main)
+21:approved: false
+22:frozen: false
+25:base: c0dc5297b07d5ab4546f1496d677de0a17fd1356
+33:baseline_policy: counted_in_w
+34:verify_seed_policy: per_call
+40:paper_code_candidate: 53f38821fbb979b679e72de750d8e7b655ad605b
+41:paper_code_tree: 2d79dc06cc6354312f5fa3036046752fcbd774cf
+
+## code pins vs main bytes
+r1/c3/d3c_runner.py 6cdd7e868c15097f7d6701f5a5f1a4060931cc6297e8918f1299763b4cee8125
+sweep2/t1_tasl/g5_features.py b857da4026b7f354b56114f898fd356d4d4cd3960b1f9187e214e4c4f5f8d047
+
+## Local handoff branches for the S2 driver / 100dd560 receipt
+  origin/local-20261204-01-t1-release-node-set-closed
+  origin/local-20261204-01-t1-release-signing
+  origin/local-20261204-38-t1-release-dispatch
+  origin/local-20261204-39-t1-release-stop-review
+  origin/local-20261205-t1-release-stop-recheck
+  origin/local-20261206-10-t1-release-ledger-next
+  origin/local-20261208-05-d3b-official-smoke
+  origin/local-20261208-05-d3b-smoke-nan-fix
+  origin/local-20261208-06-d3b-launch-note-smoke-pass
+  origin/local-20261210-01-a4-gate-release-path-v2
+  origin/local-20261210-01-a4-gate-release-path-v2-r2
+  origin/local-20261210-01-a4-release-on-runner
+  origin/local-20261211-d3c-fixed-fixture
+  origin/local-report-20261204-39-t1-release-stop
+  origin/local-report-20261211-d3c-fixture

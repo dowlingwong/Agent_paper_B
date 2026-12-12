@@ -1,0 +1,34 @@
+# queue snapshot 2026-12-12T02:07:56Z
+origin/main 33e4625f6af8b04a4745f08508b0440cef783d47 2026-12-12 02:51:13 +0100 Merge the author's A4 supplementary record confirmation (R1-A4-SUPPLEMENTARY-RECORD) and calibration disclosure
+origin/coord/coordinator d6ad5b8c5ec56a481d2717b830c58fe4d712e74f 2026-12-12 02:51:36 +0100 coord: fix Writer card name
+origin/coord/compute cd786be8c6862ea5f0590d428d9508436aff86a6 2026-12-12 02:26:31 +0100 compute 238: add the report hash manifest
+origin/coord/local 5136056d9e02b5542b286fe7ee450de24515c351 2026-12-12 00:56:16 +0100 report: D.3c per-call verify-seed unit accepted
+
+## newest compute task cards
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+
+## newest coordinator commits
+d6ad5b8c5 2026-12-12 02:51:36 +0100 coord: fix Writer card name
+f16703c0c 2026-12-12 02:51:25 +0100 coord: A4 frozen
+91bf98cc7 2026-12-12 02:24:54 +0100 coord: round 02:30
+6c1b7a3cc 2026-12-12 02:01:13 +0100 coord: D.3c draft fixes carded
+c1114a551 2026-12-12 01:59:41 +0100 coord: Local P0 release path + supersession card
+bb7880cab 2026-12-12 01:59:22 +0100 coord: A4 record on main; confirmation to the author
+666bd4e4c 2026-12-12 01:55:12 +0100 coord: A4 complete; record review routed
+4ec138bbd 2026-12-12 01:52:03 +0100 coord: D.3c drafts on main; review routed
+
+## coordinator STATE, last 4 entries
+**02:45:** A4 supplementary record + PRE-SELECT + host check + both reviews MERGED to main cf4500cd (docs only; test_release_rows on live main = none; D8 OK). Coordinator review ACCEPTED WITH MINORS (daa2dd90): degenerate calibration explained by label construction (bin 0 = inert ⇒ p_no_effect target ≡ 0) and no monotone dev signal in raw p_positive ⇒ A4 ≈ size-only forecaster; disclosure item. AUTHOR: confirm row R1-A4-SUPPLEMENTARY-RECORD (text in review). Next to test release: signed G.5 code-pin supersession (draft C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_DRAFT_20261210.md) + release branch e2575bb2 lineage full review.
+**03:10:** D.3c drafts coordinator review CHANGES REQUIRED (bdcf0de7, merged to main docs-only): seeds/policies/scope/29 pins OK; B2 rerun 6 passed on 0af0a49c; fixes S1–S8 (smoke) → Writer, P1–P5 + live smoke driver (unbuilt) + final-fixture receipt on 100dd560 → Local after P0 release path. S5 (own A5 sidecar ≠ foreign process) will be in the text the author signs. Smoke signature not before re-review.
+**02:30:** Writer applied smoke-draft fixes S1–S8 (writer-20261212-03-d3c-smoke-review-fixes d9adc780). Re-review deferred until Local's live smoke driver + final-fixture receipt exist (one re-review covering draft + driver pins). Local working P0 release path (.scratch/p0-release-path-20261212). Author: A4 record confirmation pending.
+**03:00:** AUTHOR confirmed the A4 supplementary record → PLAN §10 12 Dec (a) R1-A4-SUPPLEMENTARY-RECORD (cell matches check_publication's pattern; _authority_row parses it) + R1-A4-CALIBRATION-DISCLOSURE on main 33e4625f (D8 OK). A4 FROZEN under R1-A4-STAGED-FREEZE. check_publication now stops only at the absent R1-G5-TAILS-CODE-PIN-SUPERSESSION (expected) → Local P0 card 20261212-01 (release path + supersession draft) is the critical path to the test release. Writer: carry the calibration disclosure into the A4 secondary-read/manuscript cards.
+
+## compute-card ids created on/after 20261210
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
