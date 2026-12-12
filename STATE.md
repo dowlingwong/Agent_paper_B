@@ -1212,3 +1212,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **07:00:** Release path R2 tier-E ACCEPTED WITH MINORS (binding bd7c6a32, child of 7afb2cfc): B2–B4 fixed live+sealed with regression tests; real-shape dry run T0+T1 PASS; 21 attacks refused as ReleaseStop/PrerequisiteStop; N1/N2 taken. Coordinator applied M1/M2 + filled code_review_commit (coord-20261212-g5-supersession-draft 2ff38b16; sha 6a0a4fb6 = reviewer's). AUTHOR: supersession signature item added; presented once the coordinator suite (b6t1mlbuv) shows 0 new.
 
 **07:00b:** Suite base vs 7afb2cfc still running. Local: D.3c pre-decl R2 accepted as draft (e8d88172 report); D3C S3 final-fixture receipt on harness 100dd560 (local-20261212-d3c-s3-final-fixture 982a1779 + worker review fb5cb79e) → waits for the combined D.3c re-review with the smoke driver. Author: G.5 supersession signature pending (presented).
+
+**07:30:** Suite base vs 7afb2cfc: 85F/27E → 84F/27E, 0 new failure IDs. G.5 supersession is fully ready for the author's signature.
