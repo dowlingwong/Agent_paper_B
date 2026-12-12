@@ -1178,3 +1178,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **23:30:** D.3c B1/B2 fixes MERGED to main (suite 0 new failures; D8 OK; worker review a3dd35dc accepted). A4 predict 1,300/6,655 at 0 fallbacks (compute 232; ~28 calls/min).
 
 **12 Dec 00:40 daily:** backup OK (git/20261212 bundles verified; drive 218 MB). step-5 11 Dec total 861.01 CNY. Disk free was 236 GiB and worktrees 264 (local/.scratch 60 worktrees, 60 GiB) → protocol cleanup round: 84 old clean+pushed worktrees removed (38 refused: untracked files; 9 kept: dirty/unpushed; 130 recent untouched); free +22 GiB → 256 GiB; worktrees now 169. Local priority file now leads with the storage rule. A4 predict 3,627/6,655, 0 fallbacks (compute 234).
+
+**01:30:** A4 predict 6,162/6,655, 0 fallbacks (compute 236). D.3c: per-call verify-seed runner unit accepted (worker review 377c27b1), pre-declaration policy slots filled (7187584a), smoke draft updated with signed policies (writer 5e48facf) → integration branch + suite running; then a coordinator Claude review of the D.3c pre-declaration + smoke authorization package before it goes to the author. step-5 84.42 CNY.
