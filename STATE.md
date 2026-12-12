@@ -1224,3 +1224,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **08:30:** Writer revised the test-release draft (291247f7; sha 43a13fdb…): coordinator check — both row lines byte-identical to the reviewed b98aca9a rows; F1–F5 and D1–D4 text present (one push; gate once after both tiers; A4 descriptive under PRE-SECONDARY A; lock-lift statement; run order sweep1→sweep2 (T0)→g5 (T1)). Ready to present right after the supersession is signed and pushed. Local: D.3c smoke driver a0d646ec pushed without report yet.
 
 **11:00:** D.3c S2 smoke driver: 5 worker rechecks all CHANGES REQUIRED with new items each time (not converging; step-5 593 CNY today). Coordinator stopped the loop: one final Local fix round for R1–R3 (or residual rationale), then ONE combined coordinator tier-E review decides.
+
+**11:30:** Local still inside the same long round (step ~490; round started before the stop card) — now on a 7th driver candidate (35d5951a). Not restarting mid-round (rule: restart only at idle); the stop card applies from its next queue read. step-5 620 CNY today.
