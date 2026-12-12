@@ -191,3 +191,50 @@ main integrity table likewise carries receipts, hashes and totals only.
 None of these fixes changes a receipt, a hash-covered record byte other than the record text itself,
 or the acceptance status. The record's acceptance remains pending the author's ruling, as C5
 requires.
+
+---
+
+## Post-fix re-check
+
+Re-checked read-only against final tips: record
+`c8d4a6e87d78dd336815d55a995bd0314054becf` and report
+`2cee79fb670399205d10b4fa5e91997adcc8ba51`.
+
+- **Record branch:** still exactly one commit from `origin/main` `70ba7fce`; only the five
+  `docs/r1/reports/release_20261212/` files changed. `SHA256SUMS` verifies **4/4**;
+  `RELEASE_20261212.md` is `770fb23186870826f9bb294c2e5c9d58d4247231729d22cc2eb369a1f75368ad`
+  and `SHA256SUMS` is `d0e933210a655f3c9e9986ab32d956a94dd695f6513000722f061df0cf53c914`.
+- **Fix 2 (newroot) resolved:** record line 68 now says “stdout not preserved; report 255 records the
+  observed v2-builder replay failure … no rerun”, and the addendum README says the same. It no longer
+  falsely claims the execution was unrecorded.
+- **Fix 3 (review artifact) resolved:** `reports/20261212-268-c3c5/REVIEW.md` exists on the report
+  branch and is byte-identical to the pre-append review (sha256
+  `7eb234081015dde303145df5752d0097ba9a6781b863e35cccd3bd3d67b6b8e6`). Report 268's Independent
+  review section is filled with the verdict and cites that path.
+- **Fix 4 (legacy timing/C4 line) resolved:** the record now states `diag_sweep2_legacy.py` mtime
+  `18:40:55Z`, 35 s before the accepted `18:41:30Z` rerun, and claims no pass; `diag_sweep2.py` is
+  similarly stated. Report 268 now cites “original record line 22; corrected record lines 29 and 83”
+  for the C4 typo. Addendum README is `c7a41205c1fce871bcf2e6f71d374eed3440f4d14534849d19f845bb508e7349`,
+  addendum `SHA256SUMS` is `fa5d3ef8d2330f67ffdb704082fa4a00d07aca4f9d66a6ce70a0e9bd606b9c88`, and
+  the addendum verifies **10/10**.
+- **Residual on fix 1 (addendum location):** the record now names the report branch
+  `compute-20261212-268-report` and adds “(pushed to `coord/compute`)”. The branch name is correct,
+  but the push is not currently true: `origin/coord/compute` is still
+  `ad2c783707c1c34854ba2bdd21477750b232069f`, it does not contain
+  `reports/20261212-268-c3-diagnostics/`, and the local `compute-20261212-268-report` is
+  `2cee79fb6`, ahead **3** of its upstream. `git ls-remote origin refs/heads/coord/compute` also
+  returns `ad2c7837…`. Either push the report branch to `coord/compute` or drop the parenthetical
+  “pushed to `coord/compute`”; the present-tense claim is not yet supported.
+- **Residual on the review artifact:** the committed `REVIEW.md` is the pre-append artifact; this
+  Post-fix re-check exists only in `.aml-round/REVIEW-268.md`. Report 268's sentence that the
+  post-fix re-check “is recorded with the review artifact” is therefore not literally true for the
+  committed file. If the appended review is copied into the branch, its hash changes and the
+  report's cited `7eb234…` must be refreshed; if not, the report's sentence should be softened.
+- No new label/evaluation value, no rerun, and no running release is claimed or evidenced;
+  `origin/main` remains `70ba7fce`.
+
+**Post-fix verdict:** the substantive record corrections are sound and three of the four minors are
+fully resolved; one minor remains only partially resolved because of the unsupported “pushed to
+`coord/compute`” claim (and the committed review artifact does not include this post-fix section).
+Fix the push/claim before landing; no change to receipts, hashes or the pending author ruling is
+needed.
