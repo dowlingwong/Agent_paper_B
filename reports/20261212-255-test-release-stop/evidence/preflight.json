@@ -1,0 +1,73 @@
+{
+ "a4": {
+  "path": "docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md",
+  "preselect": {
+   "path": "docs/r1/arms_frozen/A4_PRESELECT_20261212.json",
+   "sha256": "15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2"
+  },
+  "publication": {
+   "host_check_path": "docs/r1/reports/a4_record_20261212/HOST_CHECK.json",
+   "implementation_commit": "265d16162c1e1738d5677dcf0b1894fb7d18cb64",
+   "review_path": "docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md",
+   "status": "confirmed"
+  },
+  "sha256": "2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63",
+  "status": "supplementary"
+ },
+ "builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e",
+ "g5_code_pin_supersession": {
+  "path": "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md",
+  "sha256": "74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655",
+  "status": "bound"
+ },
+ "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+ "test_row_commit": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+ "tier": "T0",
+ "unit5_chain_check": {
+  "binding_path": "docs/r1/reports/c1_chain_check_20261210/binding-r9.json",
+  "binding_sha256": "d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f",
+  "campaigns": 576,
+  "chain_row_commit": "3839160055bc0591bd46dafc67a5da345439c32e",
+  "evidence_commits": {
+   "docs/r1/reports/c1_chain_check_20261210/RUN_RECORD.md": "371c7af98d1ac10a42054f97eccffcaacdb3d83f",
+   "docs/r1/reports/c1_chain_check_20261210/attempt-06/SHA256SUMS": "371c7af98d1ac10a42054f97eccffcaacdb3d83f",
+   "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json": "371c7af98d1ac10a42054f97eccffcaacdb3d83f",
+   "docs/r1/reports/c1_chain_check_20261210/binding-r9.json": "371c7af98d1ac10a42054f97eccffcaacdb3d83f"
+  },
+  "failed_campaigns": 0,
+  "pass": true,
+  "path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+  "report_path": "docs/r1/reports/c1_chain_check_20261210/RUN_RECORD.md",
+  "report_sha256": "14deb424f809e174c9fd06d3600331678f1472e455238e943c63b2f0187ecad4",
+  "sha256": "c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02",
+  "status": "committed",
+  "sums_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/SHA256SUMS",
+  "sums_sha256": "a674c4b510cf9311ae3f662c00aac1e762b8bd2d041a9e6810974f5f43429d62",
+  "test_row_commit": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+  "unit5_sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3"
+ },
+ "units": {
+  "3": {
+   "path": "r1/c3/descriptive_rows.py",
+   "reason": "A\u00a712 item 22 omission; no CONFIRM row",
+   "status": "omitted",
+   "unit": 3
+  },
+  "4": {
+   "path": "r1/c3/dispersion_estimate.py",
+   "reason": "A\u00a712 item 22 omission; no CONFIRM row",
+   "status": "omitted",
+   "unit": 4
+  },
+  "5": {
+   "binding": "C1_CONFIRM",
+   "code_commit": "459ca166b7f2c9c34de84f35e2ab5521cea08058",
+   "path": "r1/c3/c1_rates.py",
+   "review_path": "docs/r1/reviews/C1_B1_INDEX_BINDING_INDEPENDENT_REVIEW_R9_20261210.md",
+   "review_sha256": "1aeab9235451dde4758baa12e7f499467290b093cc603009dbbecbaf0efb7434",
+   "sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+   "status": "bound",
+   "unit": 5
+  }
+ }
+}

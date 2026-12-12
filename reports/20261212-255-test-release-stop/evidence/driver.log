@@ -1,0 +1,22 @@
+START 2026-12-12T11:49:33Z
+HEAD=70ba7fcee49eb864c6e2a22463c60bade2f50821
+MAIN=70ba7fcee49eb864c6e2a22463c60bade2f50821
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+=== preflight: T0 test-release prerequisites ===
+{"builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e", "g5_code_pin_supersession": {"path": "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md", "sha256": "74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655", "status": "bound"}, "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23", "test_row_commit": "70ba7fcee49eb864c6e2a22463c60bade2f50821", "tier": "T0"}
+a4 {"path": "docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md", "preselect": {"path": "docs/r1/arms_frozen/A4_PRESELECT_20261212.json", "sha256": "15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2"}, "publication": {"host_check_path": "docs/r1/reports/a4_record_20261212/HOST_CHECK.json", "implementation_commit": "265d16162c1e1738d5677dcf0b1894fb7d18cb64", "review_path": "docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md", "status": "confirmed"}, "sha256": "2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63", "status": "supplementary"}
+unit5 committed campaigns 576
+=== sweep1 test release ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1165, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 1158, in main
+    receipt = release(a.stage, source=a.source, table_dir=a.table, audit_dir=a.audit, out_root=a.out,
+                      integrity_args=extra)
+  File "/work/dwong/test_release_20261212/paper/r1/c3/release.py", line 926, in release
+    raise ReleaseStop(f"STOP: integrity check failed for {source} ({failure})")
+ReleaseStop: STOP: integrity check failed for sweep1 (ValueError)
