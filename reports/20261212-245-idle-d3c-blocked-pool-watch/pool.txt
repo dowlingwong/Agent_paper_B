@@ -1,0 +1,31 @@
+=== condor_q allusers ===
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 06:32:43
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+=== condor_history 760065 ===
+ ID          OWNER            SUBMITTED   RUN_TIME   ST   COMPLETED CMD
+760065.0     dwong          11/25 12:56   0+00:00:00 X              versions.sh
+=== GPU ads ===
+deepthought2.etp.kit.edu Unclaimed Idle 1
+deepthought.etp.kit.edu Unclaimed Idle 2
+g4401.nemo.privat Claimed Retiring 1
+g4401.nemo.privat Drained Retiring 0
+g4402.nemo.privat Claimed Retiring 2
+g4402.nemo.privat Unclaimed Idle 2
+n3126.nemo.privat Claimed Busy 0
+n3126.nemo.privat Unclaimed Idle 0
+n3203.nemo.privat Claimed Busy 0
+n3203.nemo.privat Unclaimed Idle 0
+=== GPU models ===
+deepthought2.etp.kit.edu 1 undefined
+deepthought.etp.kit.edu 2 undefined
+g4401.nemo.privat 0 undefined
+g4401.nemo.privat 1 undefined
+g4402.nemo.privat 2 undefined
+n3126.nemo.privat 0 undefined
+n3203.nemo.privat 0 undefined

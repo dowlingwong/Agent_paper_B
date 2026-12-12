@@ -1,0 +1,29 @@
+=== smoke authorization on main ===
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+15:paper_commit: <pin>
+16:harness_commit: <pin>
+17:launch_spec_sha256: <pin>
+18:independent_review_commit: <pin>
+19:launch_id_and_fresh_attempt_root: <pin>
+
+=== pre-declaration on main ===
+21:approved: false
+22:frozen: false
+40:paper_code_candidate: 53f38821fbb979b679e72de750d8e7b655ad605b
+41:paper_code_tree: 2d79dc06cc6354312f5fa3036046752fcbd774cf
+44:harness_tree: 43d9078b2fa514efc3c1a982073d196cffd855aa
+
+=== signed d3c smoke note (any commit on origin refs) ===
+(empty = none)
+
+=== live S2 driver search on main ===
+(empty = none)
+
+=== final fixture receipt referencing 100dd560 ===
+(empty = none)
+
+=== coordinator review verdict bdcf0de7 ===
+4:Verdict: CHANGES REQUIRED. Smoke authorization draft: no blocker in scope or policy, but text fixes S1–S8 are needed before the author signs it. Pre-declaration draft: ACCEPTED AS A DRAFT WITH FIXES P1–P5; it is signed after the smoke.
+190:FINAL VERDICT: CHANGES REQUIRED (smoke authorization: signable after S1–S8; pre-declaration: accepted as draft with P1–P5, signed after the smoke) @ 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4

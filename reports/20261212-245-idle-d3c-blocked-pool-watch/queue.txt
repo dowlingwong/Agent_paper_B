@@ -1,0 +1,40 @@
+fetched_utc=2026-12-12T05:32:37Z
+main=33e4625f6af8b04a4745f08508b0440cef783d47
+coordinator=8934d07ce4f054e791b1522fc768e5944b0ccddc
+coord_compute=baacf25c6a94acd6108af7c5aa03307799b9dc2d
+--- newest coordinator commits ---
+8934d07ce 2026-12-12 06:25:08 +0100 coord: release path R2 verification
+eaa48ad29 2026-12-12 05:07:10 +0100 coord: release-path suite result
+0c74f9845 2026-12-12 04:55:02 +0100 coord: Local restarted for P0 fixes
+3a9f49cc8 2026-12-12 04:50:04 +0100 coord: release path changes carded
+ea4248b41 2026-12-12 04:25:17 +0100 coord: release path suite + review
+470491408 2026-12-12 03:55:07 +0100 coord: disclosure merged
+--- compute cards 20261212 ---
+NONE
+--- newest compute cards ---
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+--- compute priority file ---
+tasks/compute/20261208-01-d3b-priority.md
+--- newest reports on coord/compute ---
+reports/20261212-236-a4-progress-d3c-blocked.md
+reports/20261212-237-a4-record-complete-d3c-blocked.md
+reports/20261212-238-idle-d3c-blocked.md
+reports/20261212-239-idle-d3c-blocked.md
+reports/20261212-240-idle-d3c-blocked.md
+reports/20261212-241-idle-d3c-blocked-pool-watch.md
+reports/20261212-242-idle-d3c-blocked-pool-watch.md
+reports/20261212-243-idle-d3c-blocked-pool-watch.md
+reports/20261212-244-idle-d3c-blocked-pool-watch.md
+--- newest local/coord branches ---
+origin/local-20261212-01-release-path-supersession 8c375cea6 2026-12-12 06:00:43 +0100 Merge independent R2 release-path review
+origin/review-20261212-01-release-path-supersession-r2 6c248b6c6 2026-12-12 05:59:26 +0100 review: accept P0 release path R2 at 7afb2cfcb
+origin/review-20261212-release-path-claude 0e4d48cc4 2026-12-12 04:48:56 +0100 review(r1): independent tier-E review of release path and G.5 code-pin supersession
+origin/local-20261212-d3c-b3-rebind 8a1bf8ced 2026-12-12 04:44:37 +0100 docs(d3c): add independent R2 pre-declaration review
+origin/review-20261212-d3c-predecl-r2 8a1bf8ced 2026-12-12 04:44:37 +0100 docs(d3c): add independent R2 pre-declaration review
+origin/review-20261212-01-release-path-supersession 98a9cce3a 2026-12-12 04:15:17 +0100 review: accept P0 exact tip 7d4c33b6 with minor
+origin/writer-report-20261212-a4-disclosure-review-fixes 8de4c93fe 2026-12-12 03:50:11 +0100 Report the reviewed A4 disclosure fixes and Writer queue status
+origin/coord-20261212-a4-record-confirm 33ffb2873 2026-12-12 02:51:04 +0100 PLAN §10 12 Dec (a): R1-A4-SUPPLEMENTARY-RECORD and R1-A4-CALIBRATION-DISCLOSURE (author)

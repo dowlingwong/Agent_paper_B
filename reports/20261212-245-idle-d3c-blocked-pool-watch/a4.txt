@@ -1,0 +1,18 @@
+=== A4 terminal work dirs (read-only) ===
+--/data1/zli538/a4-predict-20261211a--
+/data1/zli538/a4-predict-20261211a
+DONE rc=0
+--/data1/zli538/a4_record_20261212a--
+/data1/zli538/a4_record_20261212a
+DONE rc=0
+--tmux--
+no a4 session
+
+=== journal ===
+round b617c95363eb4bc880b097241f9d7b98 phase work time 2026-12-12T05:29:39+00:00 records 372
+status_counts {'submitted': 356, 'present': 10, 'absent': 6}
+pending_intent 0
+--- last 3 records ---
+2026-12-11T21:01:28+00:00 | compute/20261210-01 | ada_server | tmux | a4-predict-20261211b | submitted | tmux:a4-predict-20261211b pane_pid 467366; script /data1/zli538/run_a4_predict_20261211a.sh sha256 d
+2026-12-11T21:11:39+00:00 | compute/20261210-01 | ada_server | tmux | a4-predict-20261211a | present | tmux:a4-predict-20261211b pane %87 pid 467366; run_id a4-predict-20261211a; root /data1/zli538/a4-pr
+2026-12-12T00:42:27+00:00 | compute/20261210-01 | ada_server | tmux | a4-record-20261212a | submitted | tmux:a4-record-20261212a pane_pid 2158327; log /data1/zli538/a4_record_20261212a/render.log; repo /d
