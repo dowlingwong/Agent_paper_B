@@ -1,0 +1,11 @@
+captured_utc=2026-12-12T16:01:06Z
+=== local tmux sessions ===
+0: 1 windows (created Thu Nov 26 23:07:38 2026) (attached)
+1: 1 windows (created Thu Nov 26 23:15:44 2026)
+paperb-compute: 1 windows (created Sat Nov 28 23:11:04 2026)
+paperb-local: 1 windows (created Fri Nov 27 02:24:57 2026)
+paperb-writer: 1 windows (created Fri Nov 27 02:24:58 2026)
+=== coordinator branch tip ===
+eff33b7573d383296ad937019daf5460343d0cdf 2026-12-12 12:33:12 +0100 coord: test release signed; Compute release runs carded
+=== last STATE entry label ===
+**13:10:** AUTHOR signed the first test release → PLAN §10 12 Dec (c) R1-S2-LABELS-TEST-RELEASE + R1-T1-LABELS-TEST-RELEASE (cells verbatim from draft 43a13fdb with signed supersession sha 74a001f2) in ONE push → main 70ba7fce. Pre-push simulated + live checks: supersession/pin/prereg PASS; release_row(writing), check_prerequisites, sealed proof PASS for T0 and T1 (proof with execution head). Raw-label locks for T0/T1 now lifted (policy limits apply). Compute P0 card 20261212-01: release runs sweep1→sweep2→g5, STOP on refusal, no analysis. Next: gate-read + C1 + A4 secondary cards after both receipts.

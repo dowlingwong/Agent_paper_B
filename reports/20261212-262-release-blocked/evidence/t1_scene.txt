@@ -1,0 +1,15 @@
+captured_utc=2026-12-12T16:01:50Z host=TASL-2
+t1_exec_head=70ba7fcee49eb864c6e2a22463c60bade2f50821
+t1_origin_main=70ba7fcee49eb864c6e2a22463c60bade2f50821
+t1_status_lines=0
+t1_sha_release=df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc
+t1_preflight_receipt=5893cd222c55e57f1c74768a2b3a5792a2eda742c39e0c2758f40255fd8956cc
+--- g5 test partitions anywhere under t1_tasl ---
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add4-20261201/archive/old_b_2026-10-09/code/third_party/pi/packages/session-backends/sqlite-node/test
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add4-20261201/archive/old_b_2026-10-09/code/third_party/pi/packages/ai/test
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add4-20261201/archive/old_b_2026-10-09/code/third_party/pi/packages/coding-agent/test
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add4-20261201/archive/old_b_2026-10-09/code/third_party/pi/packages/server/test
+/home/dowling/r1_tracks/t1_tasl/paper_g5_add4-20261201/archive/old_b_2026-10-09/code/third_party/pi/packages/telemetry/test
+--- test receipts under t1_tasl ---
+--- g5 roots ---
+/home/dowling/r1_tracks/t1_tasl/release_driver_t1-traindev-release-20261206-neg-inf-a1/work/release/g5

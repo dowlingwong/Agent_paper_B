@@ -1,0 +1,26 @@
+captured_utc=2026-12-12T16:00:36Z
+origin_main=70ba7fcee49eb864c6e2a22463c60bade2f50821
+origin_coord_coordinator=eff33b7573d383296ad937019daf5460343d0cdf
+origin_coord_compute=cc7d731eff2ab64d8c1561d65379f75b0633451b
+origin_coord_local=f351aa031ceffed6bcc3ce8763c2d312bd1131c1
+origin_coord_writer=cea6d7ee9da51751e208f913a85c28732a2e7b0a
+commits_on_coordinator_after_eff33b757=0
+commits_on_main_after_70ba7fce=0
+--- newest coordinator commit ---
+eff33b7573d383296ad937019daf5460343d0cdf 2026-12-12 12:33:12 +0100 coord: test release signed; Compute release runs carded
+--- compute cards on coordinator ---
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+tasks/compute/20261212-01-test-release-runs.md
+--- authorization search (retry/attempt 2/release) ---
+origin/coord/coordinator:STATE.md:585:**03:35 — process incident:** Compute relaunched the P.4 phase 2 grid at 02:21Z (394 cells: 387 never-attempted at attempt-01, 7 STOPped cells at attempt-02, authorize rc 0) on card `compute/20261207-04`, which was BLOCKED on the author's retry disposition. Compute read the coordinator's proposed reply line in AUTHOR.md as the author's answer. Not killed (387 cells are inside the signed launch); the 7 attempt-02 retries are unratified — barred from select/calibrate until the author rules; correction appended to the card. AUTHOR.md reply lines relabelled "Proposed reply (NOT yet given by the author)". Author asked to ratify or decline.
+--- STATE.md newest labels ---
+**11:00:** D.3c S2 smoke driver: 5 worker rechecks all CHANGES REQUIRED with new items each time (not converging; step-5 593 CNY today). Coordinator stopped the loop: one final Local fix round for R1–R3 (or residual rationale), then ONE combined coordinator tier-E review decides.
+**11:30:** Local still inside the same long round (step ~490; round started before the stop card) — now on a 7th driver candidate (35d5951a). Not restarting mid-round (rule: restart only at idle); the stop card applies from its next queue read. step-5 620 CNY today.
+**12:45:** AUTHOR signed the G.5 code-pin supersession → ONE push to main 671934ca: merge 7afb2cfc + review-only binding bd7c6a32 + filled draft + signed copy C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md (sha 74a001f2; header/signed_by/frozen_utc only) + PLAN 12 Dec (b) row from supersession_row_text. Pre-push (simulated published) and live-main checks: check_supersession, release_pin_allowed, prereg_frozen PASS; no test rows. Then merged test-release draft (43a13fdb) + review to main; local-only simulation of both rows on live main: release_row/check_prerequisites/sealed proof PASS T0+T1 (sim branch deleted). AUTHOR: test-release signature item added. FROM NOW: edits to the 11 pinned files stop partition access.
+**13:10:** AUTHOR signed the first test release → PLAN §10 12 Dec (c) R1-S2-LABELS-TEST-RELEASE + R1-T1-LABELS-TEST-RELEASE (cells verbatim from draft 43a13fdb with signed supersession sha 74a001f2) in ONE push → main 70ba7fce. Pre-push simulated + live checks: supersession/pin/prereg PASS; release_row(writing), check_prerequisites, sealed proof PASS for T0 and T1 (proof with execution head). Raw-label locks for T0/T1 now lifted (policy limits apply). Compute P0 card 20261212-01: release runs sweep1→sweep2→g5, STOP on refusal, no analysis. Next: gate-read + C1 + A4 secondary cards after both receipts.

@@ -1,0 +1,48 @@
+captured_utc=2026-12-12T16:01:10Z
+=== deepthought ===
+deepthought
+0, NVIDIA GeForce GTX TITAN X, 102 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 3 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 3 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 3 MiB, 12288 MiB, 0 %
+tmux:
+paperb_compute_pids:
+=== deepthought2 ===
+deepthought2
+0, NVIDIA L40S, 12279 MiB, 46068 MiB, 66 %
+1, NVIDIA L40S, 12275 MiB, 46068 MiB, 0 %
+tmux:
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+paperb_compute_pids:
+=== tasl7 ===
+TASL-7
+0, NVIDIA GeForce RTX 4090, 48 MiB, 24564 MiB, 0 %
+tmux:
+paperb_compute_pids:
+=== tasl2 ===
+TASL-2
+0, NVIDIA GeForce RTX 4090, 353 MiB, 24564 MiB, 0 %
+tmux:
+paperb_compute_pids:
+=== ada_server ===
+ucrtasl
+0, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+1, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+2, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+3, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+4, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+6, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+7, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+tmux:
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+paperb_compute_pids:
+=== condor (from deepthought) ===
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+         Total   631     1     600        24       0          0      6        0      0
+gpu_models:

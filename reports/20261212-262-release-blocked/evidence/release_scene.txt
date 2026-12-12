@@ -1,0 +1,15 @@
+captured_utc=2026-12-12T16:00:44Z host=deepthought
+exec_head=70ba7fcee49eb864c6e2a22463c60bade2f50821
+exec_origin_main=70ba7fcee49eb864c6e2a22463c60bade2f50821
+exec_status_lines=0
+c1_chain_ref=3c5d359779cd903bf1a280ca828fec8743137e49
+sha_release=df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc
+sha_prereq=0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7
+sha_checks=d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b
+preserved_status=DRIVER_EXIT=1
+--- release roots and test/.partial/receipt search ---
+root /work/dwong/s2_release_20261123/release_sweep1_traindev exists=yes
+  /sweep1/traindev/RECEIPT.json
+root /work/dwong/s2_release_20261123/release_sweep2_traindev_v2 exists=no
+--- g5 test root on deepthought (should be absent) ---
+--- sealed audit mtime ---
