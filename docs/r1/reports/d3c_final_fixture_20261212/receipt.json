@@ -1,11 +1,11 @@
 {
- "candidate_commit": "ce88ac6bee132eb1bf2f726ca29382be7ffe12b3",
- "candidate_tree": "06aed93b1e167bb3ea3e4f3bc6c22a825d4137fa",
+ "candidate_commit": "181f1a8cc86962fe35a0baec2555f21f0e3c3664",
+ "candidate_tree": "77c81597483cbc287d1fdd7136a6bfbba87a71f7",
  "command": "/Users/wongdowling/anaconda3/bin/python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_final_fixture_receipt.py",
  "distinct_verify_pairs": true,
  "evidence_files_sha256": {
-  "per-call.json": "182dc954fb341ccfa0923187db134c50beabd98884412a7caad36ccd5b6c526b",
-  "static.json": "14b254acf15f71369d13b39dde4593683688ad52f6282aaf27ac936915f80711"
+  "per-call.json": "1182645f34a4b5c49c5f061d918dc5054cc76c651ce00756d1c6de9da0da7879",
+  "static.json": "f63391c04e046d7b5a3dbdbfae9f0a13462caf66e43adc2dd8a9456cee953766"
  },
  "fresh_clone": true,
  "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a",
@@ -15,11 +15,11 @@
  "per_call_provider_calls": [
   {
    "call_index": 2,
-   "instance_seed": 101
+   "instance_seed": 79001
   },
   {
    "call_index": 3,
-   "instance_seed": 101
+   "instance_seed": 79001
   }
  ],
  "per_call_verify_seeds": [
@@ -35,7 +35,7 @@
  "per_call_worker_runs": 11,
  "protected_partition_reads": 0,
  "pytest_exit": 0,
- "pytest_log_sha256": "8b86212f0cfcf43886fb27b3cacf2084b2e06b1fe67617eb952da3ae2dbd29e9",
+ "pytest_log_sha256": "6e61e7fc6bc685a6a29271cd7c25342a061e5fc88ad286ee67c8640bdd37434a",
  "pytest_passed": 2,
  "pytest_skipped": 0,
  "schema": "d3c_final_fixture_receipt/v1",

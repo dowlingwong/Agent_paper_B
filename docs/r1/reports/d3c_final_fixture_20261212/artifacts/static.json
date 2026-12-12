@@ -10,7 +10,7 @@
     "reason": "",
     "value": 0.6
    },
-   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/code",
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s000_baseline/code",
    "incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
    "runs": [
     {
@@ -59,11 +59,11 @@
       "warn_only": false
      },
      "diff": null,
-     "elapsed_seconds_info_only": 0.09,
+     "elapsed_seconds_info_only": 0.089,
      "environment_applied": {
       "AR_BUDGET_KIND": "steps",
       "AR_BUDGET_VALUE": "5",
-      "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/determinism_shim.json",
+      "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s000_baseline/determinism_shim.json",
       "AR_DETERMINISTIC_WARN_ONLY": "0",
       "AR_NUM_THREADS": "1",
       "AR_NUM_WORKERS": "0",
@@ -77,7 +77,7 @@
       "OMP_NUM_THREADS": "1",
       "OPENBLAS_NUM_THREADS": "1",
       "PYTHONHASHSEED": "0",
-      "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/_ar_shim",
+      "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s000_baseline/_ar_shim",
       "VECLIB_MAXIMUM_THREADS": "1",
       "timeout_seconds": "30 (3 x measured 10 s)"
      },
@@ -151,9 +151,9 @@
       "source": "d3c-final-fixture",
       "tau": 0.05
      },
-     "input_hash": "51141e2f9c724e70d15d29ee6a2d43cf14a991628ec5dd8ccc7d7adab51f0f9b",
+     "input_hash": "90fee4b5d74d2bf3080fffc24d99d0622447d446693368017228e6d57c2af0f3",
      "llm_calls": 0,
-     "payload_hash": "43e63fff8657f719cd7b77c1fbe0901e7afe701aa908bc7a9783f75c3f96bf66",
+     "payload_hash": "9903db723150d1ed8d99195add3529515c45c4d34bc76f23c5d91d1379ecf3fa",
      "worker_runs": 0
     },
     "e2": [],
@@ -210,12 +210,12 @@
     "recounted": [],
     "rule": "trackg_diff_recount/v1"
    },
-   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s001_e1/candidate",
+   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s001_e1/candidate",
    "e1_candidate_tree_sha256": "2a4d32a7defe9d32e3df7d4fe623f876a574013e7876c563a3db93d5f5f47fe9",
-   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s001_e1/incumbent",
+   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s001_e1/incumbent",
    "e1_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
    "expected_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
-   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/code",
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s000_baseline/code",
    "manager_call": {
     "base_seed": 0,
     "prompt_sha256": "0d484e744c046671be0249196ed2d4bd3eeeab6a679f6bf43acbd8e675b70e1c",
@@ -289,9 +289,9 @@
       "source": "d3c-final-fixture",
       "tau": 0.05
      },
-     "input_hash": "c8f6419de35a5a9b1d800500c33b76b37030df1dbaba8fb240ade1d708d5c175",
+     "input_hash": "5ebd917687079b53c12a3a3fc8d6f46c443c4e9814a0c13f30f4ae25def75bdc",
      "llm_calls": 0,
-     "payload_hash": "ab5388a2077c46386597d4b2b7354ec93280ad7cdba1ee642aa32368f6922d16",
+     "payload_hash": "9938298b3e04bb1625f9406b38a8bd944d2abd69a9320b1563806df76d6d2eca",
      "worker_runs": 1
     },
     "e2": [
@@ -300,9 +300,9 @@
       "controller_version": "d3c-final-fixture-controller/v1",
       "detail": {},
       "forecast": {},
-      "input_hash": "3d4a451496f678310476082d726c54185aeda61552b540dd4d61281ca1a5391e",
+      "input_hash": "a5ba4d7317300f898b7581ff07aa43bac51684144c81d45e4abd8147ff46c2a7",
       "llm_calls": 0,
-      "payload_hash": "f3ce3abf0fb725a6b66092af3d5489445c5587f52238a43aa394377a07cdc3c6",
+      "payload_hash": "071424dcdda026b3018f82f54b41a2afde9435f6a9a3c59964b15cbf6ab35093",
       "worker_runs": 4
      },
      {
@@ -310,9 +310,9 @@
       "controller_version": "d3c-final-fixture-controller/v1",
       "detail": {},
       "forecast": {},
-      "input_hash": "5d22672b7a616659d0e925aacf16de61f5bc6d77769a1562365dddf24a6eca98",
+      "input_hash": "29973987fe0d9cab17ed38b13d44a72047b8d5f0a942f7944c434a7737e9ab1e",
       "llm_calls": 0,
-      "payload_hash": "2b1c82ca4360443a43beb11546bcd772111b57d58b5940517cf6c7e592d57095",
+      "payload_hash": "6975cafb25759bd7a0e2a7b370e36379768e8b4083451354274e898e03cebef0",
       "worker_runs": 0
      }
     ],
@@ -321,9 +321,9 @@
      "controller_version": "d3c-final-fixture-keep/v1",
      "detail": {},
      "forecast": {},
-     "input_hash": "5d22672b7a616659d0e925aacf16de61f5bc6d77769a1562365dddf24a6eca98",
+     "input_hash": "29973987fe0d9cab17ed38b13d44a72047b8d5f0a942f7944c434a7737e9ab1e",
      "llm_calls": 0,
-     "payload_hash": "dc4794d2b2aad718b4c21aeade0767b4db9e81c94854f5e09961da0859f9a791",
+     "payload_hash": "72882caea500c737b8002eae896d549ac63dad369c6abaedfdb2c70a42a5268d",
      "worker_runs": 0
     },
     "schema": "trackg_d3c_control/v1"
@@ -379,9 +379,9 @@
     "recounted": [],
     "rule": "trackg_diff_recount/v1"
    },
-   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_e1/candidate",
+   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_e1/candidate",
    "e1_candidate_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
-   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_e1/incumbent",
+   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_e1/incumbent",
    "e1_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
    "expected_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
    "final_outcome": {
@@ -390,7 +390,7 @@
     "reason": "",
     "value": 0.8
    },
-   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002/code",
    "manager_call": {
     "base_seed": 0,
     "prompt_sha256": "521acf814e52379c64b3575240c5bf44bcd778aace020ecfe0c329e0ec3791fb",
@@ -441,7 +441,7 @@
      "prompt_tokens": 1
     }
    },
-   "promoted_tree_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+   "promoted_tree_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002/code",
    "promoted_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
    "proposal": {
     "diff": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
@@ -532,11 +532,11 @@
       "shadow_check": null,
       "status": "applied"
      },
-     "elapsed_seconds_info_only": 0.084,
+     "elapsed_seconds_info_only": 0.051,
      "environment_applied": {
       "AR_BUDGET_KIND": "steps",
       "AR_BUDGET_VALUE": "5",
-      "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/determinism_shim.json",
+      "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002/determinism_shim.json",
       "AR_DETERMINISTIC_WARN_ONLY": "0",
       "AR_NUM_THREADS": "1",
       "AR_NUM_WORKERS": "0",
@@ -550,7 +550,7 @@
       "OMP_NUM_THREADS": "1",
       "OPENBLAS_NUM_THREADS": "1",
       "PYTHONHASHSEED": "0",
-      "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/_ar_shim",
+      "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002/_ar_shim",
       "VECLIB_MAXIMUM_THREADS": "1",
       "timeout_seconds": "30 (3 x measured 10 s)"
      },
@@ -697,11 +697,11 @@
         "shadow_check": null,
         "status": "applied"
        },
-       "elapsed_seconds_info_only": 0.078,
+       "elapsed_seconds_info_only": 0.092,
        "environment_applied": {
         "AR_BUDGET_KIND": "steps",
         "AR_BUDGET_VALUE": "5",
-        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/determinism_shim.json",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c1/determinism_shim.json",
         "AR_DETERMINISTIC_WARN_ONLY": "0",
         "AR_NUM_THREADS": "1",
         "AR_NUM_WORKERS": "0",
@@ -715,7 +715,7 @@
         "OMP_NUM_THREADS": "1",
         "OPENBLAS_NUM_THREADS": "1",
         "PYTHONHASHSEED": "0",
-        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/_ar_shim",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c1/_ar_shim",
         "VECLIB_MAXIMUM_THREADS": "1",
         "timeout_seconds": "30 (3 x measured 10 s)"
        },
@@ -824,11 +824,11 @@
         "warn_only": false
        },
        "diff": null,
-       "elapsed_seconds_info_only": 0.146,
+       "elapsed_seconds_info_only": 0.048,
        "environment_applied": {
         "AR_BUDGET_KIND": "steps",
         "AR_BUDGET_VALUE": "5",
-        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/determinism_shim.json",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i1/determinism_shim.json",
         "AR_DETERMINISTIC_WARN_ONLY": "0",
         "AR_NUM_THREADS": "1",
         "AR_NUM_WORKERS": "0",
@@ -842,7 +842,7 @@
         "OMP_NUM_THREADS": "1",
         "OPENBLAS_NUM_THREADS": "1",
         "PYTHONHASHSEED": "0",
-        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/_ar_shim",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i1/_ar_shim",
         "VECLIB_MAXIMUM_THREADS": "1",
         "timeout_seconds": "30 (3 x measured 10 s)"
        },
@@ -988,11 +988,11 @@
         "shadow_check": null,
         "status": "applied"
        },
-       "elapsed_seconds_info_only": 0.081,
+       "elapsed_seconds_info_only": 0.049,
        "environment_applied": {
         "AR_BUDGET_KIND": "steps",
         "AR_BUDGET_VALUE": "5",
-        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/determinism_shim.json",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c2/determinism_shim.json",
         "AR_DETERMINISTIC_WARN_ONLY": "0",
         "AR_NUM_THREADS": "1",
         "AR_NUM_WORKERS": "0",
@@ -1006,7 +1006,7 @@
         "OMP_NUM_THREADS": "1",
         "OPENBLAS_NUM_THREADS": "1",
         "PYTHONHASHSEED": "0",
-        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/_ar_shim",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c2/_ar_shim",
         "VECLIB_MAXIMUM_THREADS": "1",
         "timeout_seconds": "30 (3 x measured 10 s)"
        },
@@ -1115,11 +1115,11 @@
         "warn_only": false
        },
        "diff": null,
-       "elapsed_seconds_info_only": 0.048,
+       "elapsed_seconds_info_only": 0.05,
        "environment_applied": {
         "AR_BUDGET_KIND": "steps",
         "AR_BUDGET_VALUE": "5",
-        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/determinism_shim.json",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i2/determinism_shim.json",
         "AR_DETERMINISTIC_WARN_ONLY": "0",
         "AR_NUM_THREADS": "1",
         "AR_NUM_WORKERS": "0",
@@ -1133,7 +1133,7 @@
         "OMP_NUM_THREADS": "1",
         "OPENBLAS_NUM_THREADS": "1",
         "PYTHONHASHSEED": "0",
-        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/_ar_shim",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i2/_ar_shim",
         "VECLIB_MAXIMUM_THREADS": "1",
         "timeout_seconds": "30 (3 x measured 10 s)"
        },
@@ -1307,11 +1307,11 @@
        "shadow_check": null,
        "status": "applied"
       },
-      "elapsed_seconds_info_only": 0.078,
+      "elapsed_seconds_info_only": 0.092,
       "environment_applied": {
        "AR_BUDGET_KIND": "steps",
        "AR_BUDGET_VALUE": "5",
-       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/determinism_shim.json",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c1/determinism_shim.json",
        "AR_DETERMINISTIC_WARN_ONLY": "0",
        "AR_NUM_THREADS": "1",
        "AR_NUM_WORKERS": "0",
@@ -1325,7 +1325,7 @@
        "OMP_NUM_THREADS": "1",
        "OPENBLAS_NUM_THREADS": "1",
        "PYTHONHASHSEED": "0",
-       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/_ar_shim",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c1/_ar_shim",
        "VECLIB_MAXIMUM_THREADS": "1",
        "timeout_seconds": "30 (3 x measured 10 s)"
       },
@@ -1432,11 +1432,11 @@
        "warn_only": false
       },
       "diff": null,
-      "elapsed_seconds_info_only": 0.146,
+      "elapsed_seconds_info_only": 0.048,
       "environment_applied": {
        "AR_BUDGET_KIND": "steps",
        "AR_BUDGET_VALUE": "5",
-       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/determinism_shim.json",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i1/determinism_shim.json",
        "AR_DETERMINISTIC_WARN_ONLY": "0",
        "AR_NUM_THREADS": "1",
        "AR_NUM_WORKERS": "0",
@@ -1450,7 +1450,7 @@
        "OMP_NUM_THREADS": "1",
        "OPENBLAS_NUM_THREADS": "1",
        "PYTHONHASHSEED": "0",
-       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/_ar_shim",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i1/_ar_shim",
        "VECLIB_MAXIMUM_THREADS": "1",
        "timeout_seconds": "30 (3 x measured 10 s)"
       },
@@ -1592,11 +1592,11 @@
        "shadow_check": null,
        "status": "applied"
       },
-      "elapsed_seconds_info_only": 0.081,
+      "elapsed_seconds_info_only": 0.049,
       "environment_applied": {
        "AR_BUDGET_KIND": "steps",
        "AR_BUDGET_VALUE": "5",
-       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/determinism_shim.json",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c2/determinism_shim.json",
        "AR_DETERMINISTIC_WARN_ONLY": "0",
        "AR_NUM_THREADS": "1",
        "AR_NUM_WORKERS": "0",
@@ -1610,7 +1610,7 @@
        "OMP_NUM_THREADS": "1",
        "OPENBLAS_NUM_THREADS": "1",
        "PYTHONHASHSEED": "0",
-       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/_ar_shim",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_c2/_ar_shim",
        "VECLIB_MAXIMUM_THREADS": "1",
        "timeout_seconds": "30 (3 x measured 10 s)"
       },
@@ -1717,11 +1717,11 @@
        "warn_only": false
       },
       "diff": null,
-      "elapsed_seconds_info_only": 0.048,
+      "elapsed_seconds_info_only": 0.05,
       "environment_applied": {
        "AR_BUDGET_KIND": "steps",
        "AR_BUDGET_VALUE": "5",
-       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/determinism_shim.json",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i2/determinism_shim.json",
        "AR_DETERMINISTIC_WARN_ONLY": "0",
        "AR_NUM_THREADS": "1",
        "AR_NUM_WORKERS": "0",
@@ -1735,7 +1735,7 @@
        "OMP_NUM_THREADS": "1",
        "OPENBLAS_NUM_THREADS": "1",
        "PYTHONHASHSEED": "0",
-       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/_ar_shim",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002_verify_i2/_ar_shim",
        "VECLIB_MAXIMUM_THREADS": "1",
        "timeout_seconds": "30 (3 x measured 10 s)"
       },
@@ -1816,9 +1816,9 @@
       "source": "d3c-final-fixture",
       "tau": 0.05
      },
-     "input_hash": "4948141fb227a8317b792fddb972faa82cccb648b0bf2fe2699304b3322e2570",
+     "input_hash": "b5885b59ff1b2286e8136157c2bc4a8c854e324581e8dc27f9cd700b0694f06e",
      "llm_calls": 0,
-     "payload_hash": "661f94dfaf3400bb229cafbe8b826a861079e85212c6ce3ebe5c07a1642074b2",
+     "payload_hash": "37957f5ec16b2b185a06058234bd65d3f959a5b14d6b2422bccc96d291af2f3a",
      "worker_runs": 1
     },
     "e2": [],
@@ -1875,12 +1875,12 @@
     "recounted": [],
     "rule": "trackg_diff_recount/v1"
    },
-   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s003_e1/candidate",
+   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s003_e1/candidate",
    "e1_candidate_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
-   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s003_e1/incumbent",
+   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s003_e1/incumbent",
    "e1_incumbent_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
    "expected_incumbent_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
-   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002/code",
    "manager_call": {
     "base_seed": 0,
     "prompt_sha256": "e8ccff25f2f1116d6e0c41a58a5dffe47c61fb67f9e32369f9ad517e352b9b23",
@@ -2033,7 +2033,7 @@
    "summary": {
     "best": 0.8,
     "ended_on": "llm_call_cap",
-    "incumbent": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+    "incumbent": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002/code",
     "llm_call_cap": 3,
     "llm_calls": 3,
     "llm_calls_remaining": 0,
@@ -2050,7 +2050,7 @@
  "summary": {
   "best": 0.8,
   "ended_on": "llm_call_cap",
-  "incumbent": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+  "incumbent": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1173/test_static_verify_path_matche0/runs/s002/code",
   "llm_call_cap": 3,
   "llm_calls": 3,
   "llm_calls_remaining": 0,
