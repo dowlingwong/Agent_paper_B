@@ -334,7 +334,7 @@ Effect after the push: any edit to the 11 pinned files stops all partition acces
 Recommendation: sign. Test-release rows (T0, T1) follow in their own signed push.
 **Proposed reply (NOT yet given by the author):** "签 G.5 代码钉替换（R1-G5-TAILS-CODE-PIN-SUPERSESSION）：草案 sha256 6a0a4fb67d6bed5f1828acb19936f9d4bd25a1d00da50d794f273e65cdb02df7，实现提交 7afb2cfcb23f02f4d3f231df99e2b016446acc03，审阅提交 bd7c6a325bb781495da7ed6e92deefaf8f2ccf21；按审阅一次推送合并代码、签署件与 PLAN 行到 main"
 
-## 12 Dec — Sign the first test release: T0 + T1 rows (Level 2, author) — releases test/evaluation labels
+## 12 Dec — Sign the first test release: T0 + T1 rows — CLOSED: signed → R1-S2-LABELS-TEST-RELEASE + R1-T1-LABELS-TEST-RELEASE (main 70ba7fce)
 Draft on main: `docs/r1/proposals/C3_TEST_RELEASE_ROWS_DRAFT_20261212.md` sha256 43a13fdb562a23f39952f6e562e7b15e05acad66f63c962ef854a24e9bb39721
 (rows byte-identical to release.row_text; review TEST_RELEASE_ROWS_CLAUDE_REVIEW_20261212.md ACCEPTED WITH MINORS; fixes applied).
 Coordinator simulation on live main 671934ca + both rows (local only, not pushed): release_row, check_prerequisites and the sealed proof PASS for T0 and T1.
