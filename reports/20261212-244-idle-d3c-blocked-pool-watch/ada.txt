@@ -1,0 +1,32 @@
+utc=2026-12-12T04:58:25Z host=ucrtasl user=zli538
+--- uptime ---
+ 20:58:25 up 71 days,  7:22,  1 user,  load average: 27.46, 35.53, 40.39
+--- cpus ---
+96
+--- mem GiB ---
+               total        used        free      shared  buff/cache   available
+Mem:             503         174         110          49         218         274
+Swap:             17          10           7
+--- gpus (index,name,used,total,util) ---
+0, NVIDIA RTX 6000 Ada Generation, 26292 MiB, 49140 MiB, 94 %
+1, NVIDIA RTX 6000 Ada Generation, 5629 MiB, 49140 MiB, 7 %
+2, NVIDIA RTX 6000 Ada Generation, 26404 MiB, 49140 MiB, 85 %
+3, NVIDIA RTX 6000 Ada Generation, 26292 MiB, 49140 MiB, 74 %
+4, NVIDIA RTX 6000 Ada Generation, 550 MiB, 49140 MiB, 1 %
+5, NVIDIA RTX 6000 Ada Generation, 27030 MiB, 49140 MiB, 90 %
+6, NVIDIA RTX 6000 Ada Generation, 26938 MiB, 49140 MiB, 70 %
+7, NVIDIA RTX 6000 Ada Generation, 27050 MiB, 49140 MiB, 93 %
+--- gpu compute apps aggregate ---
+count=8 used_mib=165296
+--- disk ---
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md0p3      1.8T  1.6T   37G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+--- tmux ---
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--- our paperb-pattern processes ---
+4039292       00:40 /home/zli538/miniconda3/envs/libero_DataGen/bin/python main.py --mission_id 2-12_009r3w --tasksuite SinglePref --naive_llm_plan 0 --run_layout_gen 0 --high_pref_gpt_plan 0 --low_pref_gpt_plan 0 --generate_evaluation_data 0 --verbose --enable_collision_check 1 --manually_set_offset 1 --check_init_layout 0 --gen_in_batch 1 --batch_start 0 --overwrite_old 0 --batch_size 12 --max_attempts 12
+--- our python process count ---
+11

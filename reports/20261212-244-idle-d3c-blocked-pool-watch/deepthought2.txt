@@ -1,0 +1,25 @@
+utc=2026-12-12T04:58:02Z host=deepthought2 user=dwong
+--- uptime ---
+ 05:58:02 up 71 days, 13:02, 12 users,  load average: 14.66, 17.72, 18.10
+--- cpus ---
+128
+--- mem GiB ---
+               total        used        free      shared  buff/cache   available
+Mem:            1006         124         343           0         546         882
+Swap:              0           0           0
+--- gpus (index,name,used,total,util) ---
+0, NVIDIA L40S, 3 MiB, 46068 MiB, 0 %
+1, NVIDIA L40S, 16395 MiB, 46068 MiB, 99 %
+--- gpu compute apps aggregate ---
+count=3 used_mib=16376
+--- disk ---
+Filesystem                                                          Size  Used Avail Use% Mounted on
+/dev/mapper/almalinux-root                                          949G  355G  595G  38% /
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  999T  333T  76% /ceph
+--- tmux ---
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+--- our paperb-pattern processes ---
+--- our python process count ---
+1

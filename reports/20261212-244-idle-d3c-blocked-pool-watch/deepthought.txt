@@ -1,0 +1,27 @@
+utc=2026-12-12T04:57:58Z host=deepthought user=dwong
+--- uptime ---
+ 05:57:58 up 114 days, 23:17,  1 user,  load average: 0.93, 1.39, 1.23
+--- cpus ---
+40
+--- mem GiB ---
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         349           3         129         472
+Swap:             3           3           0
+--- gpus (index,name,used,total,util) ---
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 2 %
+--- gpu compute apps aggregate ---
+count=0 used_mib=0
+--- disk ---
+Filesystem                                                          Size  Used Avail Use% Mounted on
+/dev/mapper/rhel_deepthought-root                                   442G  319G  124G  73% /
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P  999T  333T  76% /ceph
+--- tmux ---
+no server running on /tmp/tmux-12100/default
+--- our paperb-pattern processes ---
+3951598 19-04:00:42 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+--- our python process count ---
+1

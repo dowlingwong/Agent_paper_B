@@ -1,0 +1,56 @@
+checked_utc=2026-12-12T04:58:20Z main=33e4625f6af8b04a4745f08508b0440cef783d47
+--- smoke note flags on main ---
+10:approved: false
+13:signed_by: <author signature>
+14:signed_utc: <author signature>
+15:paper_commit: <pin>
+16:harness_commit: <pin>
+17:launch_spec_sha256: <pin>
+18:independent_review_commit: <pin>
+19:launch_id_and_fresh_attempt_root: <pin>
+--- pre-declaration flags on main ---
+21:approved: false
+22:frozen: false
+40:paper_code_candidate: 53f38821fbb979b679e72de750d8e7b655ad605b
+41:paper_code_tree: 2d79dc06cc6354312f5fa3036046752fcbd774cf
+43:harness_commit: 100dd560a3819853aebe2d366eca581e0bd3014a
+--- D.3c code on main ---
+r1/c3/d3c_audit.py
+r1/c3/d3c_features.py
+r1/c3/d3c_namespaces.py
+r1/c3/d3c_outcome.py
+r1/c3/d3c_placement.py
+r1/c3/d3c_runner.py
+r1/c3/d3c_sidecar.py
+r1/c3/d3c_tree.py
+--- S2 live smoke driver search ---
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+docs/r1/proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md
+docs/r1/reviews/D3C_FIXED_SMOKE_FIXTURE_INDEPENDENT_REVIEW_20261211.md
+r1/tests/fixtures/d3c_fixed_smoke/README.md
+r1/tests/fixtures/d3c_fixed_smoke/SHA256SUMS
+r1/tests/fixtures/d3c_fixed_smoke/a0_proposals.json
+r1/tests/fixtures/d3c_fixed_smoke/baseline_receipt.json
+r1/tests/fixtures/d3c_fixed_smoke/controlled_proposals.json
+r1/tests/fixtures/d3c_fixed_smoke/expected.json
+r1/tests/fixtures/d3c_fixed_smoke/node/config.yaml
+r1/tests/fixtures/d3c_fixed_smoke/node/data/train.csv
+r1/tests/fixtures/d3c_fixed_smoke/node/evaluate.py
+r1/tests/fixtures/d3c_fixed_smoke/node/model/metric.py
+r1/tests/fixtures/d3c_fixed_smoke/node/model/net.py
+r1/tests/fixtures/d3c_fixed_smoke/node/train.py
+r1/tests/fixtures/d3c_fixed_smoke/node_spec.json
+r1/tests/test_d3c_fixed_smoke_fixture.py
+origin/main:docs/r1/reviews/D3C_DRAFTS_CLAUDE_REVIEW_20261212.md:147:| S2 | major (completeness) | Name the unbuilt live unit. Nothing on main instantiates `HarnessCampaign`. No main code builds the A2 (diff rule plus table prior), A3 (C4 to LightGBM) or A5 (`d3c_sidecar.make_prior` with a fallback prior) controllers. There is also no proposer manager client, sidecar lifecycle, TASL lease/placement driver, stub endpoint for fault injection, or seal of acceptance items 2–6. Add a row "D.3c smoke driver: `<pin>`, not yet built; independent tier-E review required before admission; implements only this note's scope". The driver should also take the signed note's path and SHA-256 as a launch input and refuse unless the note reads `approved: true`. |
+--- final fixture receipt on harness 100dd560 ---
+origin/main:docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md:71:| Per-call verify seeds | `<pin>` | Harness candidate `100dd560a3819853aebe2d366eca581e0bd3014a` and research candidate `53f38821fbb979b679e72de750d8e7b655ad605b` · [independent review][per-call-review] `377c27b11b2d41d0ccef4b37d49a06100da79b96`, ACCEPTED · final fixture receipt `<pin>` |
+git cat-file 100dd560: fatal: Not a valid object name 100dd560
+--- review verdict on main ---
+# D.3c smoke authorization and pre-declaration drafts: independent tier-E review (2026-12-12)
+
+Code-Commit: 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+Verdict: CHANGES REQUIRED. Smoke authorization draft: no blocker in scope or policy, but text fixes S1–S8 are needed before the author signs it. Pre-declaration draft: ACCEPTED AS A DRAFT WITH FIXES P1–P5; it is signed after the smoke.
+
+**Under review** (both files on `main` @ `8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4`):
+
+| File | SHA-256 at `8d7b1a3e` |

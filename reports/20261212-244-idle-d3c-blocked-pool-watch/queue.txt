@@ -1,0 +1,44 @@
+fetched_utc=2026-12-12T04:58:31Z
+main=33e4625f6af8b04a4745f08508b0440cef783d47
+coordinator=eaa48ad29e1c496fc5a68fc624fea87d66b922c9
+coord_compute=817d66fe2b1ea31a3ff954fffb180eae41ed0735
+--- newest coordinator commits ---
+eaa48ad29 2026-12-12 05:07:10 +0100 coord: release-path suite result
+0c74f9845 2026-12-12 04:55:02 +0100 coord: Local restarted for P0 fixes
+3a9f49cc8 2026-12-12 04:50:04 +0100 coord: release path changes carded
+ea4248b41 2026-12-12 04:25:17 +0100 coord: release path suite + review
+470491408 2026-12-12 03:55:07 +0100 coord: disclosure merged
+f6f8424d8 2026-12-12 03:28:29 +0100 coord: disclosure wording fixes carded
+--- compute cards 20261212 ---
+NONE
+--- newest compute cards ---
+tasks/compute/20261207-04-p4-grid-relaunch.md
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+--- compute priority file ---
+tasks/compute/20261208-01-d3b-priority.md
+--- newest reports on coord/compute ---
+reports/20261212-238-idle-d3c-blocked.md
+reports/20261212-239-idle-d3c-blocked.md
+reports/20261212-240-idle-d3c-blocked.md
+reports/20261212-241-idle-d3c-blocked-pool-watch.md
+reports/20261212-242-idle-d3c-blocked-pool-watch.md
+reports/20261212-243-idle-d3c-blocked-pool-watch.md
+--- newest local/coord branches ---
+origin/local-20261212-01-release-path-supersession ad9606433 2026-12-12 05:32:54 +0100 docs(r1): rebind supersession draft to fixed implementation
+origin/review-20261212-release-path-claude 0e4d48cc4 2026-12-12 04:48:56 +0100 review(r1): independent tier-E review of release path and G.5 code-pin supersession
+origin/local-20261212-d3c-b3-rebind 8a1bf8ced 2026-12-12 04:44:37 +0100 docs(d3c): add independent R2 pre-declaration review
+origin/review-20261212-d3c-predecl-r2 8a1bf8ced 2026-12-12 04:44:37 +0100 docs(d3c): add independent R2 pre-declaration review
+origin/review-20261212-01-release-path-supersession 98a9cce3a 2026-12-12 04:15:17 +0100 review: accept P0 exact tip 7d4c33b6 with minor
+origin/coord-20261212-a4-record-confirm 33ffb2873 2026-12-12 02:51:04 +0100 PLAN §10 12 Dec (a): R1-A4-SUPPLEMENTARY-RECORD and R1-A4-CALIBRATION-DISCLOSURE (author)
+origin/review-20261212-d3c-drafts-claude bdcf0de78 2026-12-12 02:00:17 +0100 docs(review): tier-E review of the D.3c smoke authorization and pre-declaration drafts
+origin/coord-20261212-a4-record eee966510 2026-12-12 01:58:54 +0100 Merge the A4 supplementary record with worker and coordinator reviews
+origin/review-20261212-a4-record-claude daa2dd90f 2026-12-12 01:58:09 +0100 Review A4 supplementary record 2a47a64e: ACCEPTED WITH MINORS (calibration degeneracy explained; publication steps)
+origin/review-20261212-a4-record d53d2b3d2 2026-12-12 01:47:54 +0100 review: A4 supplementary record 2a47a64e
+origin/coord-20261212-d3c-percall d886d308f 2026-12-12 01:25:01 +0100 Merge writer-20261211-03-d3c-smoke-authorization
+origin/local-20261212-d3c-predecl-policies 7187584ad 2026-12-12 01:10:18 +0100 docs(d3c): record selected policies and per-call pins
