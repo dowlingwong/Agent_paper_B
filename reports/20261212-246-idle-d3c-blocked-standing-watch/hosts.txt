@@ -1,0 +1,104 @@
+===== deepthought =====
+deepthought
+2026-12-12T06:07:28Z
+ 07:07:28 up 115 days, 26 min,  1 user,  load average: 0.92, 0.83, 1.03
+40
+              total        used        free      shared  buff/cache   available
+Mem:            503          24         349           3         129         472
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  333T  76% /ceph
+/dev/mapper/rhel_deepthought-root                                   442G  319G  124G  73% /
+home:/export/home                                                   100G  202M  100G   1% /home
+0, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 0 MiB, 12288 MiB, 1 %
+--compute-apps--
+--tmux--
+no server running on /tmp/tmux-12100/default
+--own-paperb-processes--
+3951598 19-05:10:12 /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+===== deepthought2 =====
+deepthought2
+2026-12-12T06:07:32Z
+ 07:07:32 up 71 days, 14:11, 12 users,  load average: 7.50, 7.60, 7.77
+128
+               total        used        free      shared  buff/cache   available
+Mem:            1006         119         349           0         546         887
+work:/work_storage/work                                             1.1T  385G  672G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  333T  76% /ceph
+/dev/mapper/almalinux-root                                          949G  355G  595G  38% /
+home:/export/home                                                   100G  202M  100G   1% /home
+0, NVIDIA L40S, 3 MiB, 46068 MiB, 0 %
+1, NVIDIA L40S, 16395 MiB, 46068 MiB, 99 %
+--compute-apps--
+3517103, 5700 MiB
+3581824, 5664 MiB
+1367441, 5012 MiB
+--tmux--
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+--own-paperb-processes--
+===== tasl7 =====
+TASL-7
+2026-12-12T06:07:35Z
+ 22:07:35 up 4 days, 21:23,  0 users,  load average: 5.15, 5.57, 5.34
+24
+               total        used        free      shared  buff/cache   available
+Mem:              62          14           9           4          38          42
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  1.9T  1.4T  408G  78% /
+/dev/nvme0n1p2  1.9T  1.4T  408G  78% /
+0, NVIDIA GeForce RTX 4090, 20654 MiB, 24564 MiB, 99 %
+--compute-apps--
+2882619, 5109 MiB
+2882887, 5109 MiB
+2883139, 5109 MiB
+2883388, 5109 MiB
+--tmux--
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+--own-paperb-processes--
+===== ada_server =====
+ucrtasl
+2026-12-12T06:07:52Z
+ 22:07:52 up 71 days,  8:31,  1 user,  load average: 43.85, 43.25, 44.06
+96
+               total        used        free      shared  buff/cache   available
+Mem:             503         188          64          46         250         263
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md0p3      1.8T  1.6T   36G  98% /
+/dev/md0p3      1.8T  1.6T   36G  98% /
+/dev/sda1       7.0T  4.5T  2.1T  69% /data1
+0, NVIDIA RTX 6000 Ada Generation, 26292 MiB, 49140 MiB, 79 %
+1, NVIDIA RTX 6000 Ada Generation, 5 MiB, 49140 MiB, 0 %
+2, NVIDIA RTX 6000 Ada Generation, 26404 MiB, 49140 MiB, 89 %
+3, NVIDIA RTX 6000 Ada Generation, 26292 MiB, 49140 MiB, 71 %
+4, NVIDIA RTX 6000 Ada Generation, 105 MiB, 49140 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, 27030 MiB, 49140 MiB, 54 %
+6, NVIDIA RTX 6000 Ada Generation, 26938 MiB, 49140 MiB, 80 %
+7, NVIDIA RTX 6000 Ada Generation, 27050 MiB, 49140 MiB, 87 %
+--compute-apps--
+2795188, 26238 MiB
+2795203, 26350 MiB
+2795198, 26238 MiB
+842143, 28 MiB
+2795196, 26976 MiB
+2760096, 26884 MiB
+2760101, 26996 MiB
+--tmux--
+hfup: 1 windows (created Thu Dec 10 21:16:32 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+--own-paperb-processes--
+===== tasl2 =====
+TASL-2
+2026-12-12T06:08:27Z
+ 22:08:27 up 26 days,  9:17,  1 user,  load average: 0.27, 0.15, 0.10
+32
+               total        used        free      shared  buff/cache   available
+内存：         62           3           1           0          57          57
+/dev/nvme0n1p2  1.9T  1.5T  318G   83% /
+0, NVIDIA GeForce RTX 4090, 353 MiB, 24564 MiB, 0 %
+--compute-apps--
+--tmux--
+no server running on /tmp/tmux-1008/default

@@ -1,0 +1,35 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+2026-12-12T06:07:50Z
+== condor_q
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/12/26 07:07:50
+OWNER   BATCH_NAME    SUBMITTED   DONE   RUN    IDLE  TOTAL JOB_IDS
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+
+Total for query: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== condor_status gpus
+slot1@bms1.etp.kit.edu Unclaimed Idle 0
+slot1@bms2.etp.kit.edu Unclaimed Idle 0
+slot1@bms3.etp.kit.edu Unclaimed Idle 0
+slot1@deepthought.etp.kit.edu Unclaimed Idle 2
+slot1@deepthought2.etp.kit.edu Unclaimed Idle 1
+slot1@nemo2_gpu-a2bb737863@g4401.nemo.privat Drained Retiring 0
+slot1_1@nemo2_gpu-a2bb737863@g4401.nemo.privat Claimed Retiring 1
+slot1@nemo2_gpu-592e35035c@g4402.nemo.privat Unclaimed Idle 2
+slot1_1@nemo2_gpu-592e35035c@g4402.nemo.privat Claimed Retiring 2
+slot1@nemo2-fb96625612@n3126.nemo.privat Unclaimed Idle 0
+slot1_1@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_2@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_3@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_4@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_5@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_6@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_7@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_8@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1_9@nemo2-fb96625612@n3126.nemo.privat Claimed Busy 0
+slot1@nemo2-2bc3ee3353@n3203.nemo.privat Unclaimed Idle 0
+== history 760341

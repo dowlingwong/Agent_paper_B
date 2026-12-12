@@ -1,0 +1,54 @@
+== D3c smoke authorization on main
+# D.3c code-diff engineering smoke authorization draft
+
+Task `writer/20261211-03` · Tier E · `ENGINEERING_ONLY`.
+Authority is published [PLAN §10][plan], especially R1-D3C-SCOPE-Q1-Q8,
+R1-D3C-POLICIES, R1-D3-ORDER and R1-STAGE-APPROVAL. Scope follows the
+[reviewed smoke specification](../proposals/D3C_CODE_DIFF_SIDECAR_SMOKE_SPEC_20261130.md).
+Its SHA-256 is `7db7efe3bbdbdd5c3a068d4231d96257e2aa16ee021142df795cacf4c089d4d9`.
+
+```text
+approved: false
+stage: d3c_smoke
+classification: ENGINEERING_ONLY
+signed_by: <author signature>
+signed_utc: <author signature>
+paper_commit: <pin>
+harness_commit: <pin>
+== any signed d3c note
+NONE
+== predeclaration header
+# D.3c pre-declaration draft — policy-selected revision
+
+`local/20261210-05` · policy-fill unit · Tier E · `approved: false` · `frozen: false`.
+
+**Desk base.** Published `origin/main` `c0dc5297b07d5ab4546f1496d677de0a17fd1356`.
+**Status.** This revision records the author's selected baseline and verify-seed
+policies and binds the per-call implementation. It is a review candidate, not a
+signed pre-declaration, engineering authorization, launch note or permission to
+read a label/test/evaluation value.
+
+== D3c runner/driver in tree
+r1/c3/d3c_audit.py
+r1/c3/d3c_features.py
+r1/c3/d3c_namespaces.py
+r1/c3/d3c_outcome.py
+r1/c3/d3c_placement.py
+r1/c3/d3c_runner.py
+r1/c3/d3c_sidecar.py
+r1/c3/d3c_tree.py
+r1/tests/fixtures/d3c_fixed_smoke/README.md
+r1/tests/fixtures/d3c_fixed_smoke/SHA256SUMS
+r1/tests/fixtures/d3c_fixed_smoke/a0_proposals.json
+r1/tests/fixtures/d3c_fixed_smoke/baseline_receipt.json
+r1/tests/fixtures/d3c_fixed_smoke/controlled_proposals.json
+r1/tests/fixtures/d3c_fixed_smoke/expected.json
+r1/tests/fixtures/d3c_fixed_smoke/node/config.yaml
+r1/tests/fixtures/d3c_fixed_smoke/node/data/train.csv
+r1/tests/fixtures/d3c_fixed_smoke/node/evaluate.py
+r1/tests/fixtures/d3c_fixed_smoke/node/model/metric.py
+r1/tests/fixtures/d3c_fixed_smoke/node/model/net.py
+r1/tests/fixtures/d3c_fixed_smoke/node/train.py
+== local rebind/fixture branches
+8a1bf8ced1098e8bcc480a815be67ee62c6c712b 2026-12-12 04:44:37 +0100 docs(d3c): add independent R2 pre-declaration review
+982a1779bd50599fb3e0120563c7f978daab90a5 2026-12-12 06:45:13 +0100 docs(d3c): retain final fixture pytest log

@@ -1,0 +1,20 @@
+== A4 record on main
+# A4 supplementary freeze record (R1-A4-STAGED-FREEZE)
+
+Written by `r1.c3.a4_freeze`. Immutable after publication; the test-release row binds its SHA-256.
+
+```json
+{
+ "amendment": {
+  "path": "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md",
+  "sha256": "139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9"
+ },
+ "arm": {
+  "calibration": {
+== A4 record hashes
+2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63  -
+15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2  -
+== A4 runs terminal (Ada)
+/data1/zli538/a4-predict-20261211a: DONE rc=0
+/data1/zli538/a4_record_20261212a: DONE rc=0
+NO-A4-PROCESS

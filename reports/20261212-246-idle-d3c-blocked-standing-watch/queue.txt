@@ -1,0 +1,22 @@
+== fetched at
+2026-12-12T06:07:47Z
+== refs
+33e4625f6af8b04a4745f08508b0440cef783d47
+f479863139c05a80cf3fcb8bebca9cdb0fd42c99
+036598d571c5cfcd2c311d4b05914c4a82aa6f63
+main 33e4625f6af8b04a4745f08508b0440cef783d47 2026-12-12 02:51:13 +0100 Merge the author's A4 supplementary record confirmation (R1-A4-SUPPLEMENTARY-RECORD) and calibration disclosure
+coordinator f479863139c05a80cf3fcb8bebca9cdb0fd42c99 2026-12-12 06:54:55 +0100 coord: round 07:00
+compute 036598d571c5cfcd2c311d4b05914c4a82aa6f63 2026-12-12 06:34:59 +0100 compute 245: no runnable card; D3c blocked; release path R2; TASL-7 proposer foreign-busy
+== newest compute cards
+tasks/compute/20261207-04-p4-grid-relaunch.md
+tasks/compute/20261207-05-tasl7-available.md
+tasks/compute/20261207-06-p4-grid-exports.md
+tasks/compute/20261208-01-d3b-priority.md
+tasks/compute/20261209-01-step5-dev-blind.md
+tasks/compute/20261210-01-hpo-ref-prep.md
+tasks/compute/20261210-02-d3c-smoke.md
+tasks/compute/20261211-01-theory-diagnostics-run.md
+== any 20261212 compute card
+NONE
+== compute priority file
+tasks/compute/20261208-01-d3b-priority.md

@@ -1,0 +1,12 @@
+== release path branches
+local-20261212-01-release-path-supersession 8c375cea6fdb40e5b61d1fdc02db28761c264cbc 2026-12-12 06:00:43 +0100 Merge independent R2 release-path review
+review-20261212-01-release-path-supersession-r2 6c248b6c6d1b047f2f5596ee68c267529bd6358a 2026-12-12 05:59:26 +0100 review: accept P0 release path R2 at 7afb2cfcb
+review-20261212-release-path-claude 0e4d48cc4e4fd69a3996693556885da05f54e9f3 2026-12-12 04:48:56 +0100 review(r1): independent tier-E review of release path and G.5 code-pin supersession
+coord-20261212-g5-supersession-draft 2ff38b162def65b2a62f4836f034e512e3e3a6db 2026-12-12 06:45:09 +0100 Fill the G.5 supersession draft's review binding (bd7c6a32) and apply review R2 wording fixes M1/M2
+== supersession draft on main
+44:implementation_commit: <reviewed published implementation commit>
+45:code_review_commit: <independently accepted review commit>
+56:signed_by: <author signature>
+57:frozen_utc: <YYYY-MM-DDTHH:MMZ>
+== signed supersession
+NONE
