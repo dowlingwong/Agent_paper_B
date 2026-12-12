@@ -13,3 +13,14 @@ reviewed while the signature is pending:
 3. A synthetic check: on a scratch copy, insert your draft rows after a simulated supersession row and show `release_row` parses both (no
    partition opened, no labels). Report.
 No PLAN edits, no label reads. Push on a writer branch; the coordinator routes tier-E review.
+
+## Coordinator tier-E review (review-20261212-test-release-rows-claude @ 9531e936): ACCEPTED WITH MINORS @ b98aca9a
+Rows are byte-identical to release.row_text and pass the real-shape dry run for both tiers — DO NOT change the rows. Fix the summary:
+F1 primary gate needs BOTH tiers (one primary read; d3_gate_output requires both rows); F2 only no-effect is zero by construction; 0.475 is a
+fitted constant; A4 = size-only forecaster (R1-A4-CALIBRATION-DISCLOSURE); F3 A4 read is descriptive per-node under PRE-SECONDARY A, no
+verdict, not a gate input (no governed "after the gate" order); F4 list all PRE-SECONDARY A reads (g 0.05/0.2, per-mode, leave-one-suite-out,
+leave-one-node-out, secondary-arms per-node table) besides PRE-DUP/PRE-WDBC; F5 fix the D.3b link to the files that carry those figures.
+Write in D1 recommendation: both rows in ONE push; D2 release commit 7afb2cfc is mandatory + the conditions for running at a later main
+commit (descends from the row commit; 11 pinned files, 10 C1 chain dependency files unchanged; c1_rates = signed unit-5 hash; fetched
+origin/c1-chain-checkout-20261210); D3 publishing a row lifts that tier's raw-label lock immediately (access limits become policy); D4 release
+runs: T0 = sweep1 + sweep2, T1 = g5 — name the order and the STOP/retry rule for a refused run. Push; report new draft sha256.

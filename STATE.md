@@ -1218,3 +1218,5 @@ No separate Design worker session exists; Design tasks are on Local (Q2) and Wri
 **07:30b:** Writer carded 20261212-02: draft T0/T1 test-release rows + release-order summary (unsigned), derived from 7afb2cfc grammar, synthetic parse check — so review runs while the supersession signature is pending.
 
 **08:00:** Writer T0/T1 test-release rows draft (b98aca9a) → coordinator tier-E review routed (real-shape parse of both rows after simulated supersession). Local pushed the D.3c live smoke driver (local-20261212-d3c-s2-smoke-driver a0d646ec; in progress). Author: supersession signature pending.
+
+**08:40:** Test-release rows review ACCEPTED WITH MINORS (9531e936): both rows byte-identical to release.row_text; dry run PASS T0+T1 after simulated supersession; only placeholder = signed supersession sha. Summary fixes F1–F5 + decisions D1 (one push, rec.) D2 (7afb2cfc mandatory) D3 (row lifts raw-label lock) D4 (run order/STOP rule) → Writer. Author gets the release signature after the supersession is signed and the revised draft is rechecked.
