@@ -311,7 +311,7 @@ From the accepted C7 outcome unit (review 2caad032): the D.3c pre-declaration mu
    (no new code, but a deviation from the draft).
 **Proposed reply (NOT yet given by the author):** "D.3c 两项按建议：baseline 计入 W（counted_in_w）；verify 种子按调用取新对（per_call）"
 
-## 12 Dec — Confirm the A4 supplementary record (Level 2, author) — freezes A4 under R1-A4-STAGED-FREEZE
+## 12 Dec — Confirm the A4 supplementary record — CLOSED: confirmed → R1-A4-SUPPLEMENTARY-RECORD + R1-A4-CALIBRATION-DISCLOSURE (main 33e4625f)
 Record on main cf4500cd: `docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md` sha256 2a47a64e…; host check 5f7a6c75…; worker review 4eb3f2e7… ACCEPTED;
 coordinator Claude review (`review-20261212-a4-record-claude` daa2dd90) ACCEPTED WITH MINORS @ 0b950bbe. Run: 1 attempt, 3.53 held device-h,
 6,655/6,655 valid, 0 fallbacks, replay 470 identical; PRE-SELECT sealed before fit; release check at sealing and on live main: no test release.
