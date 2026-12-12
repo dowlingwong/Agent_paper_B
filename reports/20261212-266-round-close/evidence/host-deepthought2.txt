@@ -1,0 +1,26 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## hostname
+deepthought2
+## utc
+2026-12-12T18:17:16Z
+## nproc
+128
+## memory_gib
+               total        used        free      shared  buff/cache   available
+Mem:            1006         108         355           0         550         898
+## gpu
+0, NVIDIA L40S, 46068 MiB, 12303 MiB, 47 %, 570.211.01
+1, NVIDIA L40S, 46068 MiB, 12303 MiB, 0 %, 570.211.01
+## gpu_apps
+725240, python, 12294 MiB
+726300, python, 12294 MiB
+## tmux
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+## disk
+Filesystem                                                          Size  Used Avail Use% Mounted on
+work:/work_storage/work                                             1.1T  385G  676G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+home:/export/home                                                   100G  202M  100G   1% /home

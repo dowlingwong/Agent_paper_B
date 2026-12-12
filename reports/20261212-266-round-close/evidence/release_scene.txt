@@ -1,0 +1,46 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## utc
+2026-12-12T18:17:34Z
+## tree
+total 160
+drwxr-xr-x   4 dwong cms   11 Dec 12 13:33 .
+drwxr-x--- 121 dwong cms  154 Dec 12 12:45 ..
+drwxr-xr-x   2 dwong cms    6 Dec 12 13:36 diag-20261212a
+-rw-r--r--   1 dwong cms  663 Dec 12 12:52 diag_sweep1_newroot.py
+-rw-r--r--   1 dwong cms 1072 Dec 12 12:51 diag_sweep1.out
+-rw-r--r--   1 dwong cms  783 Dec 12 12:50 diag_sweep1.py
+-rw-------   1 dwong cms 2199 Dec 12 12:50 driver.log
+drwxr-xr-x  15 dwong cms   23 Dec 12 12:46 paper
+-rw-------   1 dwong cms 3299 Dec 12 12:49 preflight.json
+-rwx------   1 dwong cms 2725 Dec 12 12:49 run_t0.sh
+-rw-------   1 dwong cms   14 Dec 12 12:50 status.txt
+## head
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+STATUS_LINES=0
+## origin_main
+70ba7fcee49eb864c6e2a22463c60bade2f50821
+## c1_fetch
+3c5d359779cd903bf1a280ca828fec8743137e49
+## release_py_sha
+df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc  r1/c3/release.py
+0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7  r1/c3/release_prerequisites.py
+d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b  r1/c3/release_checks.py
+## test_dirs
+absent /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test
+absent /work/dwong/s2_release_20261123/release_sweep2_traindev/sweep1/test
+absent /work/dwong/s2_release_20261123/release_g5_20261212/sweep1/test
+absent /work/dwong/s2_release_20261123/release_sweep1_traindev/sweep2/test
+absent /work/dwong/s2_release_20261123/release_sweep2_traindev/sweep2/test
+absent /work/dwong/s2_release_20261123/release_g5_20261212/sweep2/test
+absent /work/dwong/s2_release_20261123/release_sweep1_traindev/g5/test
+absent /work/dwong/s2_release_20261123/release_sweep2_traindev/g5/test
+absent /work/dwong/s2_release_20261123/release_g5_20261212/g5/test
+## any_receipt
+## attempt_scene
+-rw------- 1 dwong cms 2199 Dec 12 12:50 /work/dwong/test_release_20261212/driver.log
+-rw------- 1 dwong cms   14 Dec 12 12:50 /work/dwong/test_release_20261212/status.txt
+DRIVER_EXIT=1
+## pasted_plan_sha
+50c94e4eb32f66fec6197708d5148e82f836474f11f4f639c9d243ff4d3544d9  docs/r1/PLAN.md
