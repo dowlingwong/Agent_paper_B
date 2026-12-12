@@ -1,0 +1,2068 @@
+{
+ "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a",
+ "ledger": [
+  {
+   "best_after": 0.6,
+   "decision": "baseline",
+   "final_outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.6
+   },
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/code",
+   "incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
+   "runs": [
+    {
+     "code_snapshot": "code",
+     "code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+     "code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+     "command": "python3 train.py",
+     "determinism": {
+      "environment": {
+       "AR_NUM_THREADS": "1",
+       "AR_NUM_WORKERS": "0",
+       "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+       "OMP_NUM_THREADS": "1",
+       "PYTHONHASHSEED": "0"
+      },
+      "not_forced": [
+       "cudnn.benchmark=False",
+       "dataloader_workers",
+       "torch.set_num_threads",
+       "torch.use_deterministic_algorithms(True)"
+      ],
+      "schema": "trackg_determinism/v1",
+      "settings": [
+       {
+        "reason": "torch_absent: ModuleNotFoundError",
+        "setting": "cudnn.benchmark=False",
+        "status": "not_forced"
+       },
+       {
+        "reason": "torch_absent: ModuleNotFoundError",
+        "setting": "torch.use_deterministic_algorithms(True)",
+        "status": "not_forced"
+       },
+       {
+        "reason": "torch_absent: ModuleNotFoundError",
+        "setting": "torch.set_num_threads",
+        "status": "not_forced"
+       },
+       {
+        "reason": "advertised via AR_NUM_WORKERS only",
+        "setting": "dataloader_workers",
+        "status": "not_forced"
+       }
+      ],
+      "shim_loaded": true,
+      "warn_only": false
+     },
+     "diff": null,
+     "elapsed_seconds_info_only": 0.09,
+     "environment_applied": {
+      "AR_BUDGET_KIND": "steps",
+      "AR_BUDGET_VALUE": "5",
+      "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/determinism_shim.json",
+      "AR_DETERMINISTIC_WARN_ONLY": "0",
+      "AR_NUM_THREADS": "1",
+      "AR_NUM_WORKERS": "0",
+      "AR_SPLIT_SEED": "102",
+      "AR_TRAIN_SEED": "101",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+      "CUDA_VISIBLE_DEVICES": "",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/_ar_shim",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "timeout_seconds": "30 (3 x measured 10 s)"
+     },
+     "executed": true,
+     "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+     "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+     "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+     "limits": {
+      "cgroup_parent": null,
+      "cpu_list": null,
+      "external_limit": null,
+      "gpu_uuids": [],
+      "isolation_waivers": {},
+      "kill_grace_seconds": 10.0,
+      "measured_run_seconds": 10,
+      "memory_bytes": null,
+      "memory_method": "rlimit_data",
+      "provisional_timeout_seconds": null,
+      "timeout_factor": 3.0,
+      "uncapped": [
+       "CPU",
+       "memory"
+      ],
+      "uncapped_reason": "synthetic D.3c final fixture receipt"
+     },
+     "log_sha256": "c7111934a10905245818d292f0095c45ca9e29c2e70c3f8442716df5bf206298",
+     "node": "d3c_fixed_smoke",
+     "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+     "outcome": {
+      "detail": {},
+      "kind": "ok",
+      "reason": "",
+      "value": 0.6
+     },
+     "process": {
+      "cgroup": null,
+      "killed_with": null,
+      "launch_error": null,
+      "leftover_processes_killed": false,
+      "returncode": 0,
+      "timed_out": false
+     },
+     "run_budget": {
+      "kind": "steps",
+      "value": 5
+     },
+     "run_id": "s000_baseline",
+     "schema": "trackg_run/v1",
+     "seeds": {
+      "split": 102,
+      "train": 101
+     },
+     "workers": {
+      "dataloader_workers": 0,
+      "threads": 1
+     }
+    }
+   ],
+   "schema": "trackg_v2_diff_campaign_ledger/v1",
+   "step": 0
+  },
+  {
+   "best_after": 0.6,
+   "control": {
+    "e1": {
+     "action": "skip",
+     "controller_version": "d3c-final-fixture-controller/v1",
+     "detail": {},
+     "forecast": {
+      "mu": 0.2,
+      "source": "d3c-final-fixture",
+      "tau": 0.05
+     },
+     "input_hash": "51141e2f9c724e70d15d29ee6a2d43cf14a991628ec5dd8ccc7d7adab51f0f9b",
+     "llm_calls": 0,
+     "payload_hash": "43e63fff8657f719cd7b77c1fbe0901e7afe701aa908bc7a9783f75c3f96bf66",
+     "worker_runs": 0
+    },
+    "e2": [],
+    "schema": "trackg_d3c_control/v1"
+   },
+   "decision": "skipped",
+   "diff_application": {
+    "applied": true,
+    "provenance": {
+     "code_state_raw_sha256": "51e9ba3f702fcf1d4794a2b4f8ed58f89dea6679168f7a3dcb835c8932f2e4e7",
+     "code_state_sha256": "0665ad64be5c66d48bccbfb30e7802fc1c2b6ce8f75b4929ad5047fc8c15feb4",
+     "diff_sha256": "334df5b091cceee821e3920a901d66572d3df6e44de340ee8aa398861338d375",
+     "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.2\n",
+     "duplicate": false,
+     "duplicate_kind": null,
+     "duplicate_of": null,
+     "files_touched": [
+      "train.py"
+     ],
+     "hunks": [
+      {
+       "applied_at": 5,
+       "file": "train.py",
+       "offset": 0,
+       "old_start": 5
+      }
+     ],
+     "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+     "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+     "inert": false,
+     "inert_reason": null,
+     "normalised_diff_sha256": "8c527156dd3d97813750782a679b232a74c0bd1b33c2a52bb693c888ce244c09",
+     "refusal": null,
+     "refusal_detail": null,
+     "same_diff_hash_other_state": null,
+     "schema": "manager_proposal/v2-diff",
+     "scope": {
+      "valid": true,
+      "violations": []
+     },
+     "seen_diff_other_incumbent": null,
+     "shadow_check": null
+    },
+    "status": "applied"
+   },
+   "diff_recount": {
+    "applied_diff_sha256": "334df5b091cceee821e3920a901d66572d3df6e44de340ee8aa398861338d375",
+    "changed": false,
+    "hunks_recounted": 0,
+    "hunks_seen": 1,
+    "left_at_line": null,
+    "left_to_strict_parser": null,
+    "raw_diff_sha256": "334df5b091cceee821e3920a901d66572d3df6e44de340ee8aa398861338d375",
+    "recounted": [],
+    "rule": "trackg_diff_recount/v1"
+   },
+   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s001_e1/candidate",
+   "e1_candidate_tree_sha256": "2a4d32a7defe9d32e3df7d4fe623f876a574013e7876c563a3db93d5f5f47fe9",
+   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s001_e1/incumbent",
+   "e1_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
+   "expected_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s000_baseline/code",
+   "manager_call": {
+    "base_seed": 0,
+    "prompt_sha256": "0d484e744c046671be0249196ed2d4bd3eeeab6a679f6bf43acbd8e675b70e1c",
+    "prompt_version": "trackg_v2_diff_prompt/v1",
+    "raw_reply": "{\"rationale\": \"an applicable candidate that the scripted controller skips\", \"summary\": \"E1 skip\", \"objective\": \"exercise E1 without a worker charge\", \"diff\": \"--- a/train.py\\n+++ b/train.py\\n@@ -5,1 +5,1 @@\\n-LEARNING_RATE = 0.1\\n+LEARNING_RATE = 0.2\\n\"}",
+    "raw_reply_sha256": "17decb322109f6869e7e1eb32634dd9ddeebaac94a17c421aba69d7f28da6975",
+    "request": {
+     "max_tokens": 4096,
+     "model": "d3c-final-fixture",
+     "response_format": {
+      "json_schema": {
+       "name": "manager_proposal_v2_diff",
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "diff": {
+          "type": "string"
+         },
+         "objective": {
+          "type": "string"
+         },
+         "rationale": {
+          "type": "string"
+         },
+         "summary": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "rationale",
+         "summary",
+         "objective",
+         "diff"
+        ],
+        "type": "object"
+       },
+       "strict": true
+      },
+      "type": "json_schema"
+     },
+     "seed": 4011020074,
+     "temperature": 0.0
+    },
+    "schema_version": "manager_proposal/v2-diff",
+    "seed": 4011020074,
+    "usage": {
+     "completion_tokens": 1,
+     "prompt_tokens": 1
+    }
+   },
+   "proposal": {
+    "diff": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.2\n",
+    "objective": "exercise E1 without a worker charge",
+    "rationale": "an applicable candidate that the scripted controller skips",
+    "schema_version": "manager_proposal/v2-diff",
+    "summary": "E1 skip"
+   },
+   "runs": [],
+   "schema": "trackg_v2_diff_campaign_ledger/v1",
+   "step": 1
+  },
+  {
+   "best_after": 0.8,
+   "control": {
+    "e1": {
+     "action": "execute",
+     "controller_version": "d3c-final-fixture-controller/v1",
+     "detail": {},
+     "forecast": {
+      "mu": 0.2,
+      "source": "d3c-final-fixture",
+      "tau": 0.05
+     },
+     "input_hash": "c8f6419de35a5a9b1d800500c33b76b37030df1dbaba8fb240ade1d708d5c175",
+     "llm_calls": 0,
+     "payload_hash": "ab5388a2077c46386597d4b2b7354ec93280ad7cdba1ee642aa32368f6922d16",
+     "worker_runs": 1
+    },
+    "e2": [
+     {
+      "action": "verify",
+      "controller_version": "d3c-final-fixture-controller/v1",
+      "detail": {},
+      "forecast": {},
+      "input_hash": "3d4a451496f678310476082d726c54185aeda61552b540dd4d61281ca1a5391e",
+      "llm_calls": 0,
+      "payload_hash": "f3ce3abf0fb725a6b66092af3d5489445c5587f52238a43aa394377a07cdc3c6",
+      "worker_runs": 4
+     },
+     {
+      "action": "continue",
+      "controller_version": "d3c-final-fixture-controller/v1",
+      "detail": {},
+      "forecast": {},
+      "input_hash": "5d22672b7a616659d0e925aacf16de61f5bc6d77769a1562365dddf24a6eca98",
+      "llm_calls": 0,
+      "payload_hash": "2b1c82ca4360443a43beb11546bcd772111b57d58b5940517cf6c7e592d57095",
+      "worker_runs": 0
+     }
+    ],
+    "keep": {
+     "action": "keep",
+     "controller_version": "d3c-final-fixture-keep/v1",
+     "detail": {},
+     "forecast": {},
+     "input_hash": "5d22672b7a616659d0e925aacf16de61f5bc6d77769a1562365dddf24a6eca98",
+     "llm_calls": 0,
+     "payload_hash": "dc4794d2b2aad718b4c21aeade0767b4db9e81c94854f5e09961da0859f9a791",
+     "worker_runs": 0
+    },
+    "schema": "trackg_d3c_control/v1"
+   },
+   "decision": "kept",
+   "diff_application": {
+    "applied": true,
+    "provenance": {
+     "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+     "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+     "diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+     "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
+     "duplicate": false,
+     "duplicate_kind": null,
+     "duplicate_of": null,
+     "files_touched": [
+      "train.py"
+     ],
+     "hunks": [
+      {
+       "applied_at": 5,
+       "file": "train.py",
+       "offset": 0,
+       "old_start": 5
+      }
+     ],
+     "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+     "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+     "inert": false,
+     "inert_reason": null,
+     "normalised_diff_sha256": "d3e26191439094198c73c8464903a3a8a780b3a45a413a52ec07fc878ce5c0a5",
+     "refusal": null,
+     "refusal_detail": null,
+     "same_diff_hash_other_state": null,
+     "schema": "manager_proposal/v2-diff",
+     "scope": {
+      "valid": true,
+      "violations": []
+     },
+     "seen_diff_other_incumbent": null,
+     "shadow_check": null
+    },
+    "status": "applied"
+   },
+   "diff_recount": {
+    "applied_diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+    "changed": false,
+    "hunks_recounted": 0,
+    "hunks_seen": 1,
+    "left_at_line": null,
+    "left_to_strict_parser": null,
+    "raw_diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+    "recounted": [],
+    "rule": "trackg_diff_recount/v1"
+   },
+   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_e1/candidate",
+   "e1_candidate_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
+   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_e1/incumbent",
+   "e1_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
+   "expected_incumbent_tree_sha256": "7451043f9742d06dea77feb9618829ee717dcbcbb8a817bfb559adbaa6d1f79c",
+   "final_outcome": {
+    "detail": {},
+    "kind": "ok",
+    "reason": "",
+    "value": 0.8
+   },
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+   "manager_call": {
+    "base_seed": 0,
+    "prompt_sha256": "521acf814e52379c64b3575240c5bf44bcd778aace020ecfe0c329e0ec3791fb",
+    "prompt_version": "trackg_v2_diff_prompt/v1",
+    "raw_reply": "{\"rationale\": \"an applicable candidate from the unchanged start\", \"summary\": \"verify and keep\", \"objective\": \"exercise E2 verify and keep\", \"diff\": \"--- a/train.py\\n+++ b/train.py\\n@@ -5,1 +5,1 @@\\n-LEARNING_RATE = 0.1\\n+LEARNING_RATE = 0.3\\n\"}",
+    "raw_reply_sha256": "914bf18b6125296bbc2e691a0ae790a5179159e9beaa8a97fd44e7a77481ec15",
+    "request": {
+     "max_tokens": 4096,
+     "model": "d3c-final-fixture",
+     "response_format": {
+      "json_schema": {
+       "name": "manager_proposal_v2_diff",
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "diff": {
+          "type": "string"
+         },
+         "objective": {
+          "type": "string"
+         },
+         "rationale": {
+          "type": "string"
+         },
+         "summary": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "rationale",
+         "summary",
+         "objective",
+         "diff"
+        ],
+        "type": "object"
+       },
+       "strict": true
+      },
+      "type": "json_schema"
+     },
+     "seed": 2468915676,
+     "temperature": 0.0
+    },
+    "schema_version": "manager_proposal/v2-diff",
+    "seed": 2468915676,
+    "usage": {
+     "completion_tokens": 1,
+     "prompt_tokens": 1
+    }
+   },
+   "promoted_tree_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+   "promoted_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
+   "proposal": {
+    "diff": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
+    "objective": "exercise E2 verify and keep",
+    "rationale": "an applicable candidate from the unchanged start",
+    "schema_version": "manager_proposal/v2-diff",
+    "summary": "verify and keep"
+   },
+   "runs": [
+    {
+     "code_snapshot": "code",
+     "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+     "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+     "command": "python3 train.py",
+     "determinism": {
+      "environment": {
+       "AR_NUM_THREADS": "1",
+       "AR_NUM_WORKERS": "0",
+       "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+       "OMP_NUM_THREADS": "1",
+       "PYTHONHASHSEED": "0"
+      },
+      "not_forced": [
+       "cudnn.benchmark=False",
+       "dataloader_workers",
+       "torch.set_num_threads",
+       "torch.use_deterministic_algorithms(True)"
+      ],
+      "schema": "trackg_determinism/v1",
+      "settings": [
+       {
+        "reason": "torch_absent: ModuleNotFoundError",
+        "setting": "cudnn.benchmark=False",
+        "status": "not_forced"
+       },
+       {
+        "reason": "torch_absent: ModuleNotFoundError",
+        "setting": "torch.use_deterministic_algorithms(True)",
+        "status": "not_forced"
+       },
+       {
+        "reason": "torch_absent: ModuleNotFoundError",
+        "setting": "torch.set_num_threads",
+        "status": "not_forced"
+       },
+       {
+        "reason": "advertised via AR_NUM_WORKERS only",
+        "setting": "dataloader_workers",
+        "status": "not_forced"
+       }
+      ],
+      "shim_loaded": true,
+      "warn_only": false
+     },
+     "diff": {
+      "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+      "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+      "diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+      "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
+      "duplicate": false,
+      "duplicate_kind": null,
+      "duplicate_of": null,
+      "files_touched": [
+       "train.py"
+      ],
+      "hunks": [
+       {
+        "applied_at": 5,
+        "file": "train.py",
+        "offset": 0,
+        "old_start": 5
+       }
+      ],
+      "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "inert": false,
+      "inert_reason": null,
+      "normalised_diff_sha256": "d3e26191439094198c73c8464903a3a8a780b3a45a413a52ec07fc878ce5c0a5",
+      "refusal": null,
+      "refusal_detail": null,
+      "same_diff_hash_other_state": null,
+      "schema": "manager_proposal/v2-diff",
+      "scope": {
+       "valid": true,
+       "violations": []
+      },
+      "seen_diff_other_incumbent": null,
+      "shadow_check": null,
+      "status": "applied"
+     },
+     "elapsed_seconds_info_only": 0.084,
+     "environment_applied": {
+      "AR_BUDGET_KIND": "steps",
+      "AR_BUDGET_VALUE": "5",
+      "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/determinism_shim.json",
+      "AR_DETERMINISTIC_WARN_ONLY": "0",
+      "AR_NUM_THREADS": "1",
+      "AR_NUM_WORKERS": "0",
+      "AR_SPLIT_SEED": "102",
+      "AR_TRAIN_SEED": "101",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+      "CUDA_VISIBLE_DEVICES": "",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "PYTHONHASHSEED": "0",
+      "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/_ar_shim",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "timeout_seconds": "30 (3 x measured 10 s)"
+     },
+     "executed": true,
+     "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+     "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+     "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+     "limits": {
+      "cgroup_parent": null,
+      "cpu_list": null,
+      "external_limit": null,
+      "gpu_uuids": [],
+      "isolation_waivers": {},
+      "kill_grace_seconds": 10.0,
+      "measured_run_seconds": 10,
+      "memory_bytes": null,
+      "memory_method": "rlimit_data",
+      "provisional_timeout_seconds": null,
+      "timeout_factor": 3.0,
+      "uncapped": [
+       "CPU",
+       "memory"
+      ],
+      "uncapped_reason": "synthetic D.3c final fixture receipt"
+     },
+     "log_sha256": "989c613d7efbfc7fc0567e0bb994b5ab2be69388ec0f71264ac575c20275355e",
+     "node": "d3c_fixed_smoke",
+     "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+     "outcome": {
+      "detail": {},
+      "kind": "ok",
+      "reason": "",
+      "value": 0.8
+     },
+     "process": {
+      "cgroup": null,
+      "killed_with": null,
+      "launch_error": null,
+      "leftover_processes_killed": false,
+      "returncode": 0,
+      "timed_out": false
+     },
+     "run_budget": {
+      "kind": "steps",
+      "value": 5
+     },
+     "run_id": "s002",
+     "schema": "trackg_run/v1",
+     "seeds": {
+      "split": 102,
+      "train": 101
+     },
+     "workers": {
+      "dataloader_workers": 0,
+      "threads": 1
+     }
+    }
+   ],
+   "schema": "trackg_v2_diff_campaign_ledger/v1",
+   "step": 2,
+   "verify": {
+    "charged_worker_runs": 4,
+    "complete": true,
+    "pairs": [
+     {
+      "candidate": {
+       "charged_worker_run": true,
+       "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+       "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+       "command": "python3 train.py",
+       "determinism": {
+        "environment": {
+         "AR_NUM_THREADS": "1",
+         "AR_NUM_WORKERS": "0",
+         "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+         "OMP_NUM_THREADS": "1",
+         "PYTHONHASHSEED": "0"
+        },
+        "not_forced": [
+         "cudnn.benchmark=False",
+         "dataloader_workers",
+         "torch.set_num_threads",
+         "torch.use_deterministic_algorithms(True)"
+        ],
+        "schema": "trackg_determinism/v1",
+        "settings": [
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "cudnn.benchmark=False",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.use_deterministic_algorithms(True)",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.set_num_threads",
+          "status": "not_forced"
+         },
+         {
+          "reason": "advertised via AR_NUM_WORKERS only",
+          "setting": "dataloader_workers",
+          "status": "not_forced"
+         }
+        ],
+        "shim_loaded": true,
+        "warn_only": false
+       },
+       "diff": {
+        "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+        "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+        "diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+        "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
+        "duplicate": false,
+        "duplicate_kind": null,
+        "duplicate_of": null,
+        "files_touched": [
+         "train.py"
+        ],
+        "hunks": [
+         {
+          "applied_at": 5,
+          "file": "train.py",
+          "offset": 0,
+          "old_start": 5
+         }
+        ],
+        "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+        "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+        "inert": false,
+        "inert_reason": null,
+        "normalised_diff_sha256": "d3e26191439094198c73c8464903a3a8a780b3a45a413a52ec07fc878ce5c0a5",
+        "refusal": null,
+        "refusal_detail": null,
+        "same_diff_hash_other_state": null,
+        "schema": "manager_proposal/v2-diff",
+        "scope": {
+         "valid": true,
+         "violations": []
+        },
+        "seen_diff_other_incumbent": null,
+        "shadow_check": null,
+        "status": "applied"
+       },
+       "elapsed_seconds_info_only": 0.078,
+       "environment_applied": {
+        "AR_BUDGET_KIND": "steps",
+        "AR_BUDGET_VALUE": "5",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/determinism_shim.json",
+        "AR_DETERMINISTIC_WARN_ONLY": "0",
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "AR_SPLIT_SEED": "201",
+        "AR_TRAIN_SEED": "201",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+        "CUDA_VISIBLE_DEVICES": "",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/_ar_shim",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "timeout_seconds": "30 (3 x measured 10 s)"
+       },
+       "executed": true,
+       "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+       "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "limits": {
+        "cgroup_parent": null,
+        "cpu_list": null,
+        "external_limit": null,
+        "gpu_uuids": [],
+        "isolation_waivers": {},
+        "kill_grace_seconds": 10.0,
+        "measured_run_seconds": 10,
+        "memory_bytes": null,
+        "memory_method": "rlimit_data",
+        "provisional_timeout_seconds": null,
+        "timeout_factor": 3.0,
+        "uncapped": [
+         "CPU",
+         "memory"
+        ],
+        "uncapped_reason": "synthetic D.3c final fixture receipt"
+       },
+       "log_sha256": "989c613d7efbfc7fc0567e0bb994b5ab2be69388ec0f71264ac575c20275355e",
+       "node": "d3c_fixed_smoke",
+       "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+       "outcome": {
+        "detail": {},
+        "kind": "ok",
+        "reason": "",
+        "value": 0.8
+       },
+       "process": {
+        "cgroup": null,
+        "killed_with": null,
+        "launch_error": null,
+        "leftover_processes_killed": false,
+        "returncode": 0,
+        "timed_out": false
+       },
+       "run_budget": {
+        "kind": "steps",
+        "value": 5
+       },
+       "run_id": "s002_verify_c1",
+       "schema": "trackg_run/v1",
+       "seeds": {
+        "split": 201,
+        "train": 201
+       },
+       "verify_pair": 1,
+       "verify_role": "candidate",
+       "verify_seed": 201,
+       "workers": {
+        "dataloader_workers": 0,
+        "threads": 1
+       }
+      },
+      "candidate_value": 0.8,
+      "delta": 0.20000000000000007,
+      "incumbent": {
+       "charged_worker_run": true,
+       "code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "command": "python3 train.py",
+       "determinism": {
+        "environment": {
+         "AR_NUM_THREADS": "1",
+         "AR_NUM_WORKERS": "0",
+         "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+         "OMP_NUM_THREADS": "1",
+         "PYTHONHASHSEED": "0"
+        },
+        "not_forced": [
+         "cudnn.benchmark=False",
+         "dataloader_workers",
+         "torch.set_num_threads",
+         "torch.use_deterministic_algorithms(True)"
+        ],
+        "schema": "trackg_determinism/v1",
+        "settings": [
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "cudnn.benchmark=False",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.use_deterministic_algorithms(True)",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.set_num_threads",
+          "status": "not_forced"
+         },
+         {
+          "reason": "advertised via AR_NUM_WORKERS only",
+          "setting": "dataloader_workers",
+          "status": "not_forced"
+         }
+        ],
+        "shim_loaded": true,
+        "warn_only": false
+       },
+       "diff": null,
+       "elapsed_seconds_info_only": 0.146,
+       "environment_applied": {
+        "AR_BUDGET_KIND": "steps",
+        "AR_BUDGET_VALUE": "5",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/determinism_shim.json",
+        "AR_DETERMINISTIC_WARN_ONLY": "0",
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "AR_SPLIT_SEED": "201",
+        "AR_TRAIN_SEED": "201",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+        "CUDA_VISIBLE_DEVICES": "",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/_ar_shim",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "timeout_seconds": "30 (3 x measured 10 s)"
+       },
+       "executed": true,
+       "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+       "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "limits": {
+        "cgroup_parent": null,
+        "cpu_list": null,
+        "external_limit": null,
+        "gpu_uuids": [],
+        "isolation_waivers": {},
+        "kill_grace_seconds": 10.0,
+        "measured_run_seconds": 10,
+        "memory_bytes": null,
+        "memory_method": "rlimit_data",
+        "provisional_timeout_seconds": null,
+        "timeout_factor": 3.0,
+        "uncapped": [
+         "CPU",
+         "memory"
+        ],
+        "uncapped_reason": "synthetic D.3c final fixture receipt"
+       },
+       "log_sha256": "c7111934a10905245818d292f0095c45ca9e29c2e70c3f8442716df5bf206298",
+       "node": "d3c_fixed_smoke",
+       "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+       "outcome": {
+        "detail": {},
+        "kind": "ok",
+        "reason": "",
+        "value": 0.6
+       },
+       "process": {
+        "cgroup": null,
+        "killed_with": null,
+        "launch_error": null,
+        "leftover_processes_killed": false,
+        "returncode": 0,
+        "timed_out": false
+       },
+       "run_budget": {
+        "kind": "steps",
+        "value": 5
+       },
+       "run_id": "s002_verify_i1",
+       "schema": "trackg_run/v1",
+       "seeds": {
+        "split": 201,
+        "train": 201
+       },
+       "verify_pair": 1,
+       "verify_role": "incumbent",
+       "verify_seed": 201,
+       "workers": {
+        "dataloader_workers": 0,
+        "threads": 1
+       }
+      },
+      "incumbent_value": 0.6,
+      "seed": 201
+     },
+     {
+      "candidate": {
+       "charged_worker_run": true,
+       "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+       "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+       "command": "python3 train.py",
+       "determinism": {
+        "environment": {
+         "AR_NUM_THREADS": "1",
+         "AR_NUM_WORKERS": "0",
+         "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+         "OMP_NUM_THREADS": "1",
+         "PYTHONHASHSEED": "0"
+        },
+        "not_forced": [
+         "cudnn.benchmark=False",
+         "dataloader_workers",
+         "torch.set_num_threads",
+         "torch.use_deterministic_algorithms(True)"
+        ],
+        "schema": "trackg_determinism/v1",
+        "settings": [
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "cudnn.benchmark=False",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.use_deterministic_algorithms(True)",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.set_num_threads",
+          "status": "not_forced"
+         },
+         {
+          "reason": "advertised via AR_NUM_WORKERS only",
+          "setting": "dataloader_workers",
+          "status": "not_forced"
+         }
+        ],
+        "shim_loaded": true,
+        "warn_only": false
+       },
+       "diff": {
+        "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+        "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+        "diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+        "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
+        "duplicate": false,
+        "duplicate_kind": null,
+        "duplicate_of": null,
+        "files_touched": [
+         "train.py"
+        ],
+        "hunks": [
+         {
+          "applied_at": 5,
+          "file": "train.py",
+          "offset": 0,
+          "old_start": 5
+         }
+        ],
+        "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+        "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+        "inert": false,
+        "inert_reason": null,
+        "normalised_diff_sha256": "d3e26191439094198c73c8464903a3a8a780b3a45a413a52ec07fc878ce5c0a5",
+        "refusal": null,
+        "refusal_detail": null,
+        "same_diff_hash_other_state": null,
+        "schema": "manager_proposal/v2-diff",
+        "scope": {
+         "valid": true,
+         "violations": []
+        },
+        "seen_diff_other_incumbent": null,
+        "shadow_check": null,
+        "status": "applied"
+       },
+       "elapsed_seconds_info_only": 0.081,
+       "environment_applied": {
+        "AR_BUDGET_KIND": "steps",
+        "AR_BUDGET_VALUE": "5",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/determinism_shim.json",
+        "AR_DETERMINISTIC_WARN_ONLY": "0",
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "AR_SPLIT_SEED": "202",
+        "AR_TRAIN_SEED": "202",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+        "CUDA_VISIBLE_DEVICES": "",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/_ar_shim",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "timeout_seconds": "30 (3 x measured 10 s)"
+       },
+       "executed": true,
+       "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+       "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "limits": {
+        "cgroup_parent": null,
+        "cpu_list": null,
+        "external_limit": null,
+        "gpu_uuids": [],
+        "isolation_waivers": {},
+        "kill_grace_seconds": 10.0,
+        "measured_run_seconds": 10,
+        "memory_bytes": null,
+        "memory_method": "rlimit_data",
+        "provisional_timeout_seconds": null,
+        "timeout_factor": 3.0,
+        "uncapped": [
+         "CPU",
+         "memory"
+        ],
+        "uncapped_reason": "synthetic D.3c final fixture receipt"
+       },
+       "log_sha256": "989c613d7efbfc7fc0567e0bb994b5ab2be69388ec0f71264ac575c20275355e",
+       "node": "d3c_fixed_smoke",
+       "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+       "outcome": {
+        "detail": {},
+        "kind": "ok",
+        "reason": "",
+        "value": 0.8
+       },
+       "process": {
+        "cgroup": null,
+        "killed_with": null,
+        "launch_error": null,
+        "leftover_processes_killed": false,
+        "returncode": 0,
+        "timed_out": false
+       },
+       "run_budget": {
+        "kind": "steps",
+        "value": 5
+       },
+       "run_id": "s002_verify_c2",
+       "schema": "trackg_run/v1",
+       "seeds": {
+        "split": 202,
+        "train": 202
+       },
+       "verify_pair": 2,
+       "verify_role": "candidate",
+       "verify_seed": 202,
+       "workers": {
+        "dataloader_workers": 0,
+        "threads": 1
+       }
+      },
+      "candidate_value": 0.8,
+      "delta": 0.20000000000000007,
+      "incumbent": {
+       "charged_worker_run": true,
+       "code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "command": "python3 train.py",
+       "determinism": {
+        "environment": {
+         "AR_NUM_THREADS": "1",
+         "AR_NUM_WORKERS": "0",
+         "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+         "OMP_NUM_THREADS": "1",
+         "PYTHONHASHSEED": "0"
+        },
+        "not_forced": [
+         "cudnn.benchmark=False",
+         "dataloader_workers",
+         "torch.set_num_threads",
+         "torch.use_deterministic_algorithms(True)"
+        ],
+        "schema": "trackg_determinism/v1",
+        "settings": [
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "cudnn.benchmark=False",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.use_deterministic_algorithms(True)",
+          "status": "not_forced"
+         },
+         {
+          "reason": "torch_absent: ModuleNotFoundError",
+          "setting": "torch.set_num_threads",
+          "status": "not_forced"
+         },
+         {
+          "reason": "advertised via AR_NUM_WORKERS only",
+          "setting": "dataloader_workers",
+          "status": "not_forced"
+         }
+        ],
+        "shim_loaded": true,
+        "warn_only": false
+       },
+       "diff": null,
+       "elapsed_seconds_info_only": 0.048,
+       "environment_applied": {
+        "AR_BUDGET_KIND": "steps",
+        "AR_BUDGET_VALUE": "5",
+        "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/determinism_shim.json",
+        "AR_DETERMINISTIC_WARN_ONLY": "0",
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "AR_SPLIT_SEED": "202",
+        "AR_TRAIN_SEED": "202",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+        "CUDA_VISIBLE_DEVICES": "",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/_ar_shim",
+        "VECLIB_MAXIMUM_THREADS": "1",
+        "timeout_seconds": "30 (3 x measured 10 s)"
+       },
+       "executed": true,
+       "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+       "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "limits": {
+        "cgroup_parent": null,
+        "cpu_list": null,
+        "external_limit": null,
+        "gpu_uuids": [],
+        "isolation_waivers": {},
+        "kill_grace_seconds": 10.0,
+        "measured_run_seconds": 10,
+        "memory_bytes": null,
+        "memory_method": "rlimit_data",
+        "provisional_timeout_seconds": null,
+        "timeout_factor": 3.0,
+        "uncapped": [
+         "CPU",
+         "memory"
+        ],
+        "uncapped_reason": "synthetic D.3c final fixture receipt"
+       },
+       "log_sha256": "c7111934a10905245818d292f0095c45ca9e29c2e70c3f8442716df5bf206298",
+       "node": "d3c_fixed_smoke",
+       "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+       "outcome": {
+        "detail": {},
+        "kind": "ok",
+        "reason": "",
+        "value": 0.6
+       },
+       "process": {
+        "cgroup": null,
+        "killed_with": null,
+        "launch_error": null,
+        "leftover_processes_killed": false,
+        "returncode": 0,
+        "timed_out": false
+       },
+       "run_budget": {
+        "kind": "steps",
+        "value": 5
+       },
+       "run_id": "s002_verify_i2",
+       "schema": "trackg_run/v1",
+       "seeds": {
+        "split": 202,
+        "train": 202
+       },
+       "verify_pair": 2,
+       "verify_role": "incumbent",
+       "verify_seed": 202,
+       "workers": {
+        "dataloader_workers": 0,
+        "threads": 1
+       }
+      },
+      "incumbent_value": 0.6,
+      "seed": 202
+     }
+    ],
+    "planned_runs": [
+     {
+      "pair_index": 1,
+      "role": "candidate",
+      "run_id": "s002_verify_c1",
+      "seed": 201
+     },
+     {
+      "pair_index": 1,
+      "role": "incumbent",
+      "run_id": "s002_verify_i1",
+      "seed": 201
+     },
+     {
+      "pair_index": 2,
+      "role": "candidate",
+      "run_id": "s002_verify_c2",
+      "seed": 202
+     },
+     {
+      "pair_index": 2,
+      "role": "incumbent",
+      "run_id": "s002_verify_i2",
+      "seed": 202
+     }
+    ],
+    "r": 2,
+    "runs": [
+     {
+      "charged_worker_run": true,
+      "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+      "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+      "command": "python3 train.py",
+      "determinism": {
+       "environment": {
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0"
+       },
+       "not_forced": [
+        "cudnn.benchmark=False",
+        "dataloader_workers",
+        "torch.set_num_threads",
+        "torch.use_deterministic_algorithms(True)"
+       ],
+       "schema": "trackg_determinism/v1",
+       "settings": [
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "cudnn.benchmark=False",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.use_deterministic_algorithms(True)",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.set_num_threads",
+         "status": "not_forced"
+        },
+        {
+         "reason": "advertised via AR_NUM_WORKERS only",
+         "setting": "dataloader_workers",
+         "status": "not_forced"
+        }
+       ],
+       "shim_loaded": true,
+       "warn_only": false
+      },
+      "diff": {
+       "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+       "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+       "diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+       "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
+       "duplicate": false,
+       "duplicate_kind": null,
+       "duplicate_of": null,
+       "files_touched": [
+        "train.py"
+       ],
+       "hunks": [
+        {
+         "applied_at": 5,
+         "file": "train.py",
+         "offset": 0,
+         "old_start": 5
+        }
+       ],
+       "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "inert": false,
+       "inert_reason": null,
+       "normalised_diff_sha256": "d3e26191439094198c73c8464903a3a8a780b3a45a413a52ec07fc878ce5c0a5",
+       "refusal": null,
+       "refusal_detail": null,
+       "same_diff_hash_other_state": null,
+       "schema": "manager_proposal/v2-diff",
+       "scope": {
+        "valid": true,
+        "violations": []
+       },
+       "seen_diff_other_incumbent": null,
+       "shadow_check": null,
+       "status": "applied"
+      },
+      "elapsed_seconds_info_only": 0.078,
+      "environment_applied": {
+       "AR_BUDGET_KIND": "steps",
+       "AR_BUDGET_VALUE": "5",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/determinism_shim.json",
+       "AR_DETERMINISTIC_WARN_ONLY": "0",
+       "AR_NUM_THREADS": "1",
+       "AR_NUM_WORKERS": "0",
+       "AR_SPLIT_SEED": "201",
+       "AR_TRAIN_SEED": "201",
+       "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+       "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+       "CUDA_VISIBLE_DEVICES": "",
+       "MKL_NUM_THREADS": "1",
+       "NUMEXPR_NUM_THREADS": "1",
+       "OMP_NUM_THREADS": "1",
+       "OPENBLAS_NUM_THREADS": "1",
+       "PYTHONHASHSEED": "0",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c1/_ar_shim",
+       "VECLIB_MAXIMUM_THREADS": "1",
+       "timeout_seconds": "30 (3 x measured 10 s)"
+      },
+      "executed": true,
+      "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+      "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "limits": {
+       "cgroup_parent": null,
+       "cpu_list": null,
+       "external_limit": null,
+       "gpu_uuids": [],
+       "isolation_waivers": {},
+       "kill_grace_seconds": 10.0,
+       "measured_run_seconds": 10,
+       "memory_bytes": null,
+       "memory_method": "rlimit_data",
+       "provisional_timeout_seconds": null,
+       "timeout_factor": 3.0,
+       "uncapped": [
+        "CPU",
+        "memory"
+       ],
+       "uncapped_reason": "synthetic D.3c final fixture receipt"
+      },
+      "log_sha256": "989c613d7efbfc7fc0567e0bb994b5ab2be69388ec0f71264ac575c20275355e",
+      "node": "d3c_fixed_smoke",
+      "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+      "outcome": {
+       "detail": {},
+       "kind": "ok",
+       "reason": "",
+       "value": 0.8
+      },
+      "process": {
+       "cgroup": null,
+       "killed_with": null,
+       "launch_error": null,
+       "leftover_processes_killed": false,
+       "returncode": 0,
+       "timed_out": false
+      },
+      "run_budget": {
+       "kind": "steps",
+       "value": 5
+      },
+      "run_id": "s002_verify_c1",
+      "schema": "trackg_run/v1",
+      "seeds": {
+       "split": 201,
+       "train": 201
+      },
+      "verify_pair": 1,
+      "verify_role": "candidate",
+      "verify_seed": 201,
+      "workers": {
+       "dataloader_workers": 0,
+       "threads": 1
+      }
+     },
+     {
+      "charged_worker_run": true,
+      "code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "command": "python3 train.py",
+      "determinism": {
+       "environment": {
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0"
+       },
+       "not_forced": [
+        "cudnn.benchmark=False",
+        "dataloader_workers",
+        "torch.set_num_threads",
+        "torch.use_deterministic_algorithms(True)"
+       ],
+       "schema": "trackg_determinism/v1",
+       "settings": [
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "cudnn.benchmark=False",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.use_deterministic_algorithms(True)",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.set_num_threads",
+         "status": "not_forced"
+        },
+        {
+         "reason": "advertised via AR_NUM_WORKERS only",
+         "setting": "dataloader_workers",
+         "status": "not_forced"
+        }
+       ],
+       "shim_loaded": true,
+       "warn_only": false
+      },
+      "diff": null,
+      "elapsed_seconds_info_only": 0.146,
+      "environment_applied": {
+       "AR_BUDGET_KIND": "steps",
+       "AR_BUDGET_VALUE": "5",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/determinism_shim.json",
+       "AR_DETERMINISTIC_WARN_ONLY": "0",
+       "AR_NUM_THREADS": "1",
+       "AR_NUM_WORKERS": "0",
+       "AR_SPLIT_SEED": "201",
+       "AR_TRAIN_SEED": "201",
+       "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+       "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+       "CUDA_VISIBLE_DEVICES": "",
+       "MKL_NUM_THREADS": "1",
+       "NUMEXPR_NUM_THREADS": "1",
+       "OMP_NUM_THREADS": "1",
+       "OPENBLAS_NUM_THREADS": "1",
+       "PYTHONHASHSEED": "0",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i1/_ar_shim",
+       "VECLIB_MAXIMUM_THREADS": "1",
+       "timeout_seconds": "30 (3 x measured 10 s)"
+      },
+      "executed": true,
+      "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+      "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "limits": {
+       "cgroup_parent": null,
+       "cpu_list": null,
+       "external_limit": null,
+       "gpu_uuids": [],
+       "isolation_waivers": {},
+       "kill_grace_seconds": 10.0,
+       "measured_run_seconds": 10,
+       "memory_bytes": null,
+       "memory_method": "rlimit_data",
+       "provisional_timeout_seconds": null,
+       "timeout_factor": 3.0,
+       "uncapped": [
+        "CPU",
+        "memory"
+       ],
+       "uncapped_reason": "synthetic D.3c final fixture receipt"
+      },
+      "log_sha256": "c7111934a10905245818d292f0095c45ca9e29c2e70c3f8442716df5bf206298",
+      "node": "d3c_fixed_smoke",
+      "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+      "outcome": {
+       "detail": {},
+       "kind": "ok",
+       "reason": "",
+       "value": 0.6
+      },
+      "process": {
+       "cgroup": null,
+       "killed_with": null,
+       "launch_error": null,
+       "leftover_processes_killed": false,
+       "returncode": 0,
+       "timed_out": false
+      },
+      "run_budget": {
+       "kind": "steps",
+       "value": 5
+      },
+      "run_id": "s002_verify_i1",
+      "schema": "trackg_run/v1",
+      "seeds": {
+       "split": 201,
+       "train": 201
+      },
+      "verify_pair": 1,
+      "verify_role": "incumbent",
+      "verify_seed": 201,
+      "workers": {
+       "dataloader_workers": 0,
+       "threads": 1
+      }
+     },
+     {
+      "charged_worker_run": true,
+      "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+      "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+      "command": "python3 train.py",
+      "determinism": {
+       "environment": {
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0"
+       },
+       "not_forced": [
+        "cudnn.benchmark=False",
+        "dataloader_workers",
+        "torch.set_num_threads",
+        "torch.use_deterministic_algorithms(True)"
+       ],
+       "schema": "trackg_determinism/v1",
+       "settings": [
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "cudnn.benchmark=False",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.use_deterministic_algorithms(True)",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.set_num_threads",
+         "status": "not_forced"
+        },
+        {
+         "reason": "advertised via AR_NUM_WORKERS only",
+         "setting": "dataloader_workers",
+         "status": "not_forced"
+        }
+       ],
+       "shim_loaded": true,
+       "warn_only": false
+      },
+      "diff": {
+       "code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+       "code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+       "diff_sha256": "8b358528dcfce3eafee5f519298330434ba6471c26ebcd166e87318bcdb40215",
+       "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.3\n",
+       "duplicate": false,
+       "duplicate_kind": null,
+       "duplicate_of": null,
+       "files_touched": [
+        "train.py"
+       ],
+       "hunks": [
+        {
+         "applied_at": 5,
+         "file": "train.py",
+         "offset": 0,
+         "old_start": 5
+        }
+       ],
+       "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+       "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+       "inert": false,
+       "inert_reason": null,
+       "normalised_diff_sha256": "d3e26191439094198c73c8464903a3a8a780b3a45a413a52ec07fc878ce5c0a5",
+       "refusal": null,
+       "refusal_detail": null,
+       "same_diff_hash_other_state": null,
+       "schema": "manager_proposal/v2-diff",
+       "scope": {
+        "valid": true,
+        "violations": []
+       },
+       "seen_diff_other_incumbent": null,
+       "shadow_check": null,
+       "status": "applied"
+      },
+      "elapsed_seconds_info_only": 0.081,
+      "environment_applied": {
+       "AR_BUDGET_KIND": "steps",
+       "AR_BUDGET_VALUE": "5",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/determinism_shim.json",
+       "AR_DETERMINISTIC_WARN_ONLY": "0",
+       "AR_NUM_THREADS": "1",
+       "AR_NUM_WORKERS": "0",
+       "AR_SPLIT_SEED": "202",
+       "AR_TRAIN_SEED": "202",
+       "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+       "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+       "CUDA_VISIBLE_DEVICES": "",
+       "MKL_NUM_THREADS": "1",
+       "NUMEXPR_NUM_THREADS": "1",
+       "OMP_NUM_THREADS": "1",
+       "OPENBLAS_NUM_THREADS": "1",
+       "PYTHONHASHSEED": "0",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_c2/_ar_shim",
+       "VECLIB_MAXIMUM_THREADS": "1",
+       "timeout_seconds": "30 (3 x measured 10 s)"
+      },
+      "executed": true,
+      "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+      "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "limits": {
+       "cgroup_parent": null,
+       "cpu_list": null,
+       "external_limit": null,
+       "gpu_uuids": [],
+       "isolation_waivers": {},
+       "kill_grace_seconds": 10.0,
+       "measured_run_seconds": 10,
+       "memory_bytes": null,
+       "memory_method": "rlimit_data",
+       "provisional_timeout_seconds": null,
+       "timeout_factor": 3.0,
+       "uncapped": [
+        "CPU",
+        "memory"
+       ],
+       "uncapped_reason": "synthetic D.3c final fixture receipt"
+      },
+      "log_sha256": "989c613d7efbfc7fc0567e0bb994b5ab2be69388ec0f71264ac575c20275355e",
+      "node": "d3c_fixed_smoke",
+      "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+      "outcome": {
+       "detail": {},
+       "kind": "ok",
+       "reason": "",
+       "value": 0.8
+      },
+      "process": {
+       "cgroup": null,
+       "killed_with": null,
+       "launch_error": null,
+       "leftover_processes_killed": false,
+       "returncode": 0,
+       "timed_out": false
+      },
+      "run_budget": {
+       "kind": "steps",
+       "value": 5
+      },
+      "run_id": "s002_verify_c2",
+      "schema": "trackg_run/v1",
+      "seeds": {
+       "split": 202,
+       "train": 202
+      },
+      "verify_pair": 2,
+      "verify_role": "candidate",
+      "verify_seed": 202,
+      "workers": {
+       "dataloader_workers": 0,
+       "threads": 1
+      }
+     },
+     {
+      "charged_worker_run": true,
+      "code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "command": "python3 train.py",
+      "determinism": {
+       "environment": {
+        "AR_NUM_THREADS": "1",
+        "AR_NUM_WORKERS": "0",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "PYTHONHASHSEED": "0"
+       },
+       "not_forced": [
+        "cudnn.benchmark=False",
+        "dataloader_workers",
+        "torch.set_num_threads",
+        "torch.use_deterministic_algorithms(True)"
+       ],
+       "schema": "trackg_determinism/v1",
+       "settings": [
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "cudnn.benchmark=False",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.use_deterministic_algorithms(True)",
+         "status": "not_forced"
+        },
+        {
+         "reason": "torch_absent: ModuleNotFoundError",
+         "setting": "torch.set_num_threads",
+         "status": "not_forced"
+        },
+        {
+         "reason": "advertised via AR_NUM_WORKERS only",
+         "setting": "dataloader_workers",
+         "status": "not_forced"
+        }
+       ],
+       "shim_loaded": true,
+       "warn_only": false
+      },
+      "diff": null,
+      "elapsed_seconds_info_only": 0.048,
+      "environment_applied": {
+       "AR_BUDGET_KIND": "steps",
+       "AR_BUDGET_VALUE": "5",
+       "AR_DETERMINISM_RECORD": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/determinism_shim.json",
+       "AR_DETERMINISTIC_WARN_ONLY": "0",
+       "AR_NUM_THREADS": "1",
+       "AR_NUM_WORKERS": "0",
+       "AR_SPLIT_SEED": "202",
+       "AR_TRAIN_SEED": "202",
+       "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+       "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+       "CUDA_VISIBLE_DEVICES": "",
+       "MKL_NUM_THREADS": "1",
+       "NUMEXPR_NUM_THREADS": "1",
+       "OMP_NUM_THREADS": "1",
+       "OPENBLAS_NUM_THREADS": "1",
+       "PYTHONHASHSEED": "0",
+       "PYTHONPATH(prefix)": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002_verify_i2/_ar_shim",
+       "VECLIB_MAXIMUM_THREADS": "1",
+       "timeout_seconds": "30 (3 x measured 10 s)"
+      },
+      "executed": true,
+      "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+      "incumbent_code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "incumbent_code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "limits": {
+       "cgroup_parent": null,
+       "cpu_list": null,
+       "external_limit": null,
+       "gpu_uuids": [],
+       "isolation_waivers": {},
+       "kill_grace_seconds": 10.0,
+       "measured_run_seconds": 10,
+       "memory_bytes": null,
+       "memory_method": "rlimit_data",
+       "provisional_timeout_seconds": null,
+       "timeout_factor": 3.0,
+       "uncapped": [
+        "CPU",
+        "memory"
+       ],
+       "uncapped_reason": "synthetic D.3c final fixture receipt"
+      },
+      "log_sha256": "c7111934a10905245818d292f0095c45ca9e29c2e70c3f8442716df5bf206298",
+      "node": "d3c_fixed_smoke",
+      "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+      "outcome": {
+       "detail": {},
+       "kind": "ok",
+       "reason": "",
+       "value": 0.6
+      },
+      "process": {
+       "cgroup": null,
+       "killed_with": null,
+       "launch_error": null,
+       "leftover_processes_killed": false,
+       "returncode": 0,
+       "timed_out": false
+      },
+      "run_budget": {
+       "kind": "steps",
+       "value": 5
+      },
+      "run_id": "s002_verify_i2",
+      "schema": "trackg_run/v1",
+      "seeds": {
+       "split": 202,
+       "train": 202
+      },
+      "verify_pair": 2,
+      "verify_role": "incumbent",
+      "verify_seed": 202,
+      "workers": {
+       "dataloader_workers": 0,
+       "threads": 1
+      }
+     }
+    ],
+    "schema": "trackg_d3c_verify/v1",
+    "seeds": [
+     201,
+     202
+    ]
+   }
+  },
+  {
+   "best_after": 0.8,
+   "control": {
+    "e1": {
+     "action": "execute",
+     "controller_version": "d3c-final-fixture-controller/v1",
+     "detail": {},
+     "forecast": {
+      "mu": 0.2,
+      "source": "d3c-final-fixture",
+      "tau": 0.05
+     },
+     "input_hash": "4948141fb227a8317b792fddb972faa82cccb648b0bf2fe2699304b3322e2570",
+     "llm_calls": 0,
+     "payload_hash": "661f94dfaf3400bb229cafbe8b826a861079e85212c6ce3ebe5c07a1642074b2",
+     "worker_runs": 1
+    },
+    "e2": [],
+    "schema": "trackg_d3c_control/v1"
+   },
+   "decision": "not_run_duplicate",
+   "diff_application": {
+    "applied": false,
+    "provenance": {
+     "code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+     "code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+     "diff_sha256": "446ba139ccb4ac2656881e2efcce7f41a6ac4639b5b9bd2cab8cc8fce7834990",
+     "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.3\n+LEARNING_RATE = 0.1\n",
+     "duplicate": true,
+     "duplicate_kind": "code_state",
+     "duplicate_of": "s000_baseline",
+     "files_touched": [
+      "train.py"
+     ],
+     "hunks": [
+      {
+       "applied_at": 5,
+       "file": "train.py",
+       "offset": 0,
+       "old_start": 5
+      }
+     ],
+     "incumbent_code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+     "incumbent_code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+     "inert": false,
+     "inert_reason": null,
+     "normalised_diff_sha256": "25d289ac7bf0215077a44be59088c07896b83f1b60ba77980b1cd5c1c10d74a1",
+     "refusal": null,
+     "refusal_detail": null,
+     "same_diff_hash_other_state": null,
+     "schema": "manager_proposal/v2-diff",
+     "scope": {
+      "valid": true,
+      "violations": []
+     },
+     "seen_diff_other_incumbent": null,
+     "shadow_check": null
+    },
+    "status": "duplicate"
+   },
+   "diff_recount": {
+    "applied_diff_sha256": "446ba139ccb4ac2656881e2efcce7f41a6ac4639b5b9bd2cab8cc8fce7834990",
+    "changed": false,
+    "hunks_recounted": 0,
+    "hunks_seen": 1,
+    "left_at_line": null,
+    "left_to_strict_parser": null,
+    "raw_diff_sha256": "446ba139ccb4ac2656881e2efcce7f41a6ac4639b5b9bd2cab8cc8fce7834990",
+    "recounted": [],
+    "rule": "trackg_diff_recount/v1"
+   },
+   "e1_candidate_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s003_e1/candidate",
+   "e1_candidate_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
+   "e1_incumbent_snapshot_path": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s003_e1/incumbent",
+   "e1_incumbent_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
+   "expected_incumbent_tree_sha256": "2e1fc84dd2df15428ddb4483698b44602e4a78bae6486dda1a166d780d9611b4",
+   "incumbent_after": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+   "manager_call": {
+    "base_seed": 0,
+    "prompt_sha256": "e8ccff25f2f1116d6e0c41a58a5dffe47c61fb67f9e32369f9ad517e352b9b23",
+    "prompt_version": "trackg_v2_diff_prompt/v1",
+    "raw_reply": "{\"rationale\": \"return to the already evaluated start state\", \"summary\": \"controlled duplicate\", \"objective\": \"exercise the controlled-arm duplicate skip\", \"diff\": \"--- a/train.py\\n+++ b/train.py\\n@@ -5,1 +5,1 @@\\n-LEARNING_RATE = 0.3\\n+LEARNING_RATE = 0.1\\n\"}",
+    "raw_reply_sha256": "0c2092cf2728f9af274eb1326e0bab3574277c03b94c361ee73afe6161892927",
+    "request": {
+     "max_tokens": 4096,
+     "model": "d3c-final-fixture",
+     "response_format": {
+      "json_schema": {
+       "name": "manager_proposal_v2_diff",
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "diff": {
+          "type": "string"
+         },
+         "objective": {
+          "type": "string"
+         },
+         "rationale": {
+          "type": "string"
+         },
+         "summary": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "rationale",
+         "summary",
+         "objective",
+         "diff"
+        ],
+        "type": "object"
+       },
+       "strict": true
+      },
+      "type": "json_schema"
+     },
+     "seed": 1993589486,
+     "temperature": 0.0
+    },
+    "schema_version": "manager_proposal/v2-diff",
+    "seed": 1993589486,
+    "usage": {
+     "completion_tokens": 1,
+     "prompt_tokens": 1
+    }
+   },
+   "proposal": {
+    "diff": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.3\n+LEARNING_RATE = 0.1\n",
+    "objective": "exercise the controlled-arm duplicate skip",
+    "rationale": "return to the already evaluated start state",
+    "schema_version": "manager_proposal/v2-diff",
+    "summary": "controlled duplicate"
+   },
+   "rule_layer": {
+    "action": "skip",
+    "duplicate_of": "s000_baseline",
+    "rule": "rule_duplicate",
+    "skip_display": "one_line/v1"
+   },
+   "runs": [
+    {
+     "diff": {
+      "code_state_raw_sha256": "1ccc44b49c4eb5a71a6eddef64581017f71b0c302a5a4db04d998aa019d07296",
+      "code_state_sha256": "0758f713222a99244fe96000d8a2de93fc7c9ce5fb37e1c67828e7ff9da130e5",
+      "diff_sha256": "446ba139ccb4ac2656881e2efcce7f41a6ac4639b5b9bd2cab8cc8fce7834990",
+      "diff_text": "--- a/train.py\n+++ b/train.py\n@@ -5,1 +5,1 @@\n-LEARNING_RATE = 0.3\n+LEARNING_RATE = 0.1\n",
+      "duplicate": true,
+      "duplicate_kind": "code_state",
+      "duplicate_of": "s000_baseline",
+      "files_touched": [
+       "train.py"
+      ],
+      "hunks": [
+       {
+        "applied_at": 5,
+        "file": "train.py",
+        "offset": 0,
+        "old_start": 5
+       }
+      ],
+      "incumbent_code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+      "incumbent_code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+      "inert": false,
+      "inert_reason": null,
+      "normalised_diff_sha256": "25d289ac7bf0215077a44be59088c07896b83f1b60ba77980b1cd5c1c10d74a1",
+      "refusal": null,
+      "refusal_detail": null,
+      "same_diff_hash_other_state": null,
+      "schema": "manager_proposal/v2-diff",
+      "scope": {
+       "valid": true,
+       "violations": []
+      },
+      "seen_diff_other_incumbent": null,
+      "shadow_check": null,
+      "status": "duplicate"
+     },
+     "executed": false,
+     "frozen_pin_sha256": "335acbe42adbe5155e0bd67de1ea6d3aad6d42afa967bcaede2d68c02d8f7246",
+     "incumbent_code_state_raw_sha256": "65edd8bcc807846e1befcce16e8fc9dc25ea84168baca1d9e02bdf033ed85dc1",
+     "incumbent_code_state_sha256": "45fe45fcfbb21150e828e487e983d1171222ed3822cd1e21a455ef203d31f81d",
+     "limits": {
+      "cgroup_parent": null,
+      "cpu_list": null,
+      "external_limit": null,
+      "gpu_uuids": [],
+      "isolation_waivers": {},
+      "kill_grace_seconds": 10.0,
+      "measured_run_seconds": 10,
+      "memory_bytes": null,
+      "memory_method": "rlimit_data",
+      "provisional_timeout_seconds": null,
+      "timeout_factor": 3.0,
+      "uncapped": [
+       "CPU",
+       "memory"
+      ],
+      "uncapped_reason": "synthetic D.3c final fixture receipt"
+     },
+     "node": "d3c_fixed_smoke",
+     "node_spec_sha256": "a420dae7808fbda725adba3cb7954012ef1fad4d5a3c994ada2f7b23405e17f2",
+     "outcome": null,
+     "run_budget": {
+      "kind": "steps",
+      "value": 5
+     },
+     "run_id": "s003",
+     "schema": "trackg_run/v1",
+     "seeds": {
+      "split": 102,
+      "train": 101
+     },
+     "workers": {
+      "dataloader_workers": 0,
+      "threads": 1
+     }
+    }
+   ],
+   "schema": "trackg_v2_diff_campaign_ledger/v1",
+   "step": 3
+  },
+  {
+   "decision": "campaign_summary",
+   "schema": "trackg_v2_diff_campaign_ledger/v1",
+   "step": 3,
+   "summary": {
+    "best": 0.8,
+    "ended_on": "llm_call_cap",
+    "incumbent": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+    "llm_call_cap": 3,
+    "llm_calls": 3,
+    "llm_calls_remaining": 0,
+    "proposal_cap": 3,
+    "proposals": 3,
+    "schema": "trackg_v2_diff_campaign_summary/v1",
+    "worker_run_cap": 7,
+    "worker_runs": 6,
+    "worker_runs_remaining": 1
+   }
+  }
+ ],
+ "schema": "d3c_final_fixture_evidence/v1",
+ "summary": {
+  "best": 0.8,
+  "ended_on": "llm_call_cap",
+  "incumbent": "/private/var/folders/y6/2zvmjscx2s18w96j7qx32nnr0000gn/T/pytest-of-wongdowling/pytest-1168/test_static_verify_path_matche0/runs/s002/code",
+  "llm_call_cap": 3,
+  "llm_calls": 3,
+  "llm_calls_remaining": 0,
+  "proposal_cap": 3,
+  "proposals": 3,
+  "schema": "trackg_v2_diff_campaign_summary/v1",
+  "worker_run_cap": 7,
+  "worker_runs": 6,
+  "worker_runs_remaining": 1
+ },
+ "verify_seeds": [
+  201,
+  202
+ ]
+}
