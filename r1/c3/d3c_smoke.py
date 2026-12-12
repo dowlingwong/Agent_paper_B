@@ -54,8 +54,22 @@ FINAL_FIXTURE_SCHEMA = "d3c_final_fixture_receipt/v1"
 MATCHED_SUITE_SCHEMA = "d3c_s2_matched_full_suite/v1"
 PRIOR_ATTEMPTS_SCHEMA = "d3c_prior_attempts/v1"
 PROPOSER_ATTESTATION_SCHEMA = "d3c_proposer_attestation/v1"
+PROPOSER_ATTESTATION_MAX_AGE_S = 24 * 60 * 60
+PROPOSER_ATTESTATION_FUTURE_SKEW_S = 5 * 60
 FOCUSED_CHECK_KEYS = ("fixture", "feature_bytes", "noise_floor_import_closure", "t0_loop_identity", "audit_readiness")
 FOCUSED_EVIDENCE_SCHEMA = "d3c_focused_check/v1"
+FOCUSED_EXPECTED_TESTS = {
+    "fixture": ("r1/tests/test_d3c_fixed_smoke_fixture.py", "r1/tests/test_d3c_per_call_integration.py",
+                "r1/tests/test_d3c_final_fixture_receipt.py"),
+    "feature_bytes": ("r1/tests/test_d3c_c4_features.py",),
+    "noise_floor_import_closure": (
+        "tests/trackg/test_trackg_noise_floor.py::test_load_node_checks_the_pins",
+        "tests/trackg/test_trackg_noise_floor.py::test_data_link_is_left_out_of_the_pin_and_the_data_manifest_is_checked"),
+    "t0_loop_identity": (
+        "tests/trackg/test_trackg_t0_identity.py::test_no_base_file_differs_and_no_t0_module_imports_trackg",
+        "tests/trackg/test_trackg_t0_identity.py::test_normalisation_touches_only_the_documented_fields"),
+    "audit_readiness": ("r1/tests/test_d3c_audit.py",),
+}
 NOTE_KEYS = {
     "approved", "stage", "classification", "signed_by", "signed_utc", "paper_commit",
     "harness_commit", "launch_spec_sha256", "independent_review_commit",
@@ -242,6 +256,13 @@ def _validate_proposer_attestation(runtime: Mapping[str, Any], spec: R.LaunchSpe
             not UTC.fullmatch(str(receipt.get("observed_utc", ""))) or \
             (not_before is not None and receipt["observed_utc"] < not_before):
         raise SmokeStop("the proposer host/GPU/lease attestation is incomplete, stale, or binds another identity")
+    try:
+        observed = datetime.strptime(receipt["observed_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except ValueError as exc:
+        raise SmokeStop("the proposer attestation timestamp is invalid") from exc
+    age = (datetime.now(timezone.utc) - observed).total_seconds()
+    if age > PROPOSER_ATTESTATION_MAX_AGE_S or age < -PROPOSER_ATTESTATION_FUTURE_SKEW_S:
+        raise SmokeStop("the proposer attestation is older than 24 hours or from the future")
     return dict(receipt)
 
 
@@ -263,6 +284,9 @@ def _validate_live_proposer(runtime: Mapping[str, Any], spec: R.LaunchSpec) -> d
         raise SmokeStop(f"the live proposer health/model preflight failed: {exc}") from exc
     if not isinstance(health, dict) or health.get("status") != "ok":
         raise SmokeStop("the live proposer health response is not ready")
+    if health.get("pid") != attestation["pid"] or health.get("gpu_uuid") != attestation["gpu_uuid"] or \
+            health.get("lease_path") != attestation["lease_path"]:
+        raise SmokeStop("the live proposer health identity differs from the signed host/GPU/lease attestation")
     ids = [row.get("id") for row in models.get("data", []) if isinstance(row, dict)] if isinstance(models, dict) else []
     if identity["model"] not in ids:
         raise SmokeStop("the live proposer does not expose the pinned model id")
@@ -463,7 +487,7 @@ def _validate_final_fixture_receipt(binding: Mapping[str, str], spec: R.LaunchSp
 
 
 def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[str, str],
-                                    spec: R.LaunchSpec) -> None:
+                                    spec: R.LaunchSpec) -> dict[str, dict[str, Any]]:
     receipt = _json_pin(binding["matched_suite_receipt_path"], binding["matched_suite_receipt_sha256"],
                         "matched full-suite receipt")
     if receipt.get("schema") != MATCHED_SUITE_SCHEMA or receipt.get("zero_new_failures") is not True or \
@@ -484,6 +508,8 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
     focused = receipt.get("focused_checks")
     if not isinstance(focused, dict) or set(focused) != set(FOCUSED_CHECK_KEYS):
         raise SmokeStop("the matched full-suite receipt lacks a required focused readiness check")
+    focused_outputs: dict[str, dict[str, Any]] = {}
+    forbidden = {"-k", "--ignore", "--deselect", "-n", "-x", "--maxfail", "--lf", "--ff"}
     for key, row in focused.items():
         if not isinstance(row, dict) or row.get("pass") is not True or \
                 not isinstance(row.get("evidence_path"), str) or not row["evidence_path"] or \
@@ -494,6 +520,42 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
                 evidence.get("pass") is not True or not isinstance(evidence.get("command"), str) or \
                 not evidence["command"]:
             raise SmokeStop(f"the focused {key} evidence does not match its receipt")
+        try:
+            argv = shlex.split(evidence["command"])
+        except ValueError as exc:
+            raise SmokeStop(f"the focused {key} command is malformed") from exc
+        if "pytest" not in argv or any(token in forbidden for token in argv) or \
+                not set(FOCUSED_EXPECTED_TESTS[key]) <= set(argv):
+            raise SmokeStop(f"the focused {key} command does not run the required tests")
+        outputs = evidence.get("outputs")
+        if not isinstance(outputs, dict):
+            raise SmokeStop(f"the focused {key} evidence lacks outputs")
+        if key == "fixture":
+            if outputs.get("static_verify_seeds") != [201, 202] or \
+                    outputs.get("per_call_verify_seeds") != [[79203, 79204], [79205, 79206]] or \
+                    outputs.get("distinct_verify_pairs") is not True or \
+                    outputs.get("static_harness_commit") != "0af0a49c4bee598231ab6f2193d3e25a93838a9b" or \
+                    outputs.get("launch_harness_commit") != "100dd560a3819853aebe2d366eca581e0bd3014a" or \
+                    outputs.get("skipped") != 0:
+                raise SmokeStop("the focused fixture evidence lacks the reviewed verify coverage")
+        elif key == "feature_bytes":
+            for field in ("features_bytes_sha256", "prompt_bytes_sha256", "model_input_bytes_sha256", "cache_key"):
+                if not HEX.fullmatch(str(outputs.get(field, ""))):
+                    raise SmokeStop("the focused feature-byte evidence lacks a digest")
+            if outputs.get("call_indices") != [20, 21, 79, 80] or outputs.get("tokenizer_scope") != "host":
+                raise SmokeStop("the focused feature-byte evidence lacks the 80-call host-tokenizer checks")
+        elif key == "noise_floor_import_closure":
+            if not isinstance(outputs.get("import_closure_files"), list) or not outputs["import_closure_files"] or \
+                    not HEX.fullmatch(str(outputs.get("noise_floor_bytes_sha256", ""))):
+                raise SmokeStop("the focused noise-floor evidence lacks its import-closure digest")
+        elif key == "t0_loop_identity":
+            if outputs.get("t0_identity_pass") is not True or \
+                    type(outputs.get("t0_files_checked")) is not int or outputs["t0_files_checked"] <= 0:
+                raise SmokeStop("the focused T0 identity evidence is incomplete")
+        elif key == "audit_readiness":
+            if outputs.get("audit_readiness_pass") is not True or outputs.get("protected_partition_reads") != 0:
+                raise SmokeStop("the focused audit-readiness evidence is incomplete")
+        focused_outputs[key] = outputs
     base_ids, tip_ids = receipt.get("base_failure_error_ids"), receipt.get("tip_failure_error_ids")
     if not isinstance(base_ids, list) or not isinstance(tip_ids, list) or \
             any(not isinstance(value, str) for value in base_ids + tip_ids):
@@ -505,6 +567,7 @@ def _validate_matched_suite_receipt(binding: Mapping[str, str], note: Mapping[st
         if type(counts.get("failed")) is not int or type(counts.get("errors")) is not int or \
                 counts["failed"] + counts["errors"] != len(set(ids)):
             raise SmokeStop(f"the matched full-suite {label} counts do not reconcile with its id list")
+    return focused_outputs
 
 
 def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out_root: Path) -> dict[str, Any]:
@@ -519,12 +582,15 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
     if len(set(roots)) != len(roots):
         raise SmokeStop("the prior-attempts receipt repeats a root")
     for row in attempts:
-        if set(row) != {"attempt", "launch_id", "root", "seal_sha256"} or \
+        if set(row) != {"attempt", "launch_id", "root", "seal_sha256", "worker_host",
+                        "worker_gpu_uuid", "gpu_model"} or \
                 row["launch_id"] != spec.launch_id or \
                 not isinstance(row["launch_id"], str) or not row["launch_id"] or \
                 not isinstance(row["root"], str) or not row["root"] or \
-                not HEX.fullmatch(str(row["seal_sha256"])) or Path(row["root"]).resolve() == out_root.resolve():
-            raise SmokeStop("a prior-attempts receipt row is incomplete or aliases the current root")
+                not HEX.fullmatch(str(row["seal_sha256"])) or Path(row["root"]).resolve() == out_root.resolve() or \
+                row["worker_host"] != spec.worker["host"] or row["worker_gpu_uuid"] != spec.worker["gpu_uuid"] or \
+                row["gpu_model"] != spec.gpu_models[N.SMOKE_NODE]:
+            raise SmokeStop("a prior-attempts receipt row is incomplete, aliases the current root, or changes hardware class")
         seal = Path(row["root"]) / "SHA256SUMS"
         seal_raw = _read_authority_bytes(seal, "prior attempt seal")
         if hashlib.sha256(seal_raw).hexdigest() != row["seal_sha256"]:
@@ -543,6 +609,18 @@ def _validate_prior_attempts(binding: Mapping[str, str], spec: R.LaunchSpec, out
             T.verify_seal(Path(row["root"]), required=(terminal,))
         except Exception as exc:
             raise SmokeStop(f"a prior-attempts seal does not verify: {exc}") from exc
+        terminal_payload = json.loads(_read_authority_bytes(Path(row["root"]) / terminal,
+                                                             "prior attempt terminal record"))
+        if terminal == "STOP.json":
+            if terminal_payload.get("schema") != R.STOP_SCHEMA or terminal_payload.get("stage") != spec.stage or \
+                    terminal_payload.get("launch_id") != spec.launch_id or terminal_payload.get("attempt") != row["attempt"] or \
+                    not isinstance(terminal_payload.get("campaigns_done"), list) or not terminal_payload.get("error"):
+                raise SmokeStop("a prior STOP record has the wrong schema, launch, attempt, or coverage")
+        else:
+            launch = terminal_payload.get("launch") or {}
+            if terminal_payload.get("schema") != SUMMARY_SCHEMA or launch.get("launch_id") != spec.launch_id or \
+                    launch.get("attempt") != row["attempt"] or terminal_payload.get("verdict") not in {"PASS", "STOP"}:
+                raise SmokeStop("a prior smoke summary has the wrong schema, launch, attempt, or verdict")
     return receipt
 
 
@@ -657,7 +735,7 @@ def _validate_live_runtime(runtime: Mapping[str, Any], spec: R.LaunchSpec) -> di
 
 
 def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapping[str, Any], *,
-                      launch_spec_sha256: str, runtime_sha256: str, binding: Mapping[str, str]) -> None:
+                      launch_spec_sha256: str, runtime_sha256: str, binding: Mapping[str, str]) -> dict[str, dict[str, Any]]:
     if binding["launch_spec_sha256"] != launch_spec_sha256:
         raise SmokeStop("the launch-binding addendum does not bind this launch spec")
     for key in ("launch_spec_sha256", "independent_review_commit", "launch_id_and_fresh_attempt_root"):
@@ -665,7 +743,7 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
             raise SmokeStop(f"the signed note and addendum disagree on {key}")
     _git_ancestor(note["paper_commit"], spec.paper_commit)
     _validate_final_fixture_receipt(binding, spec)
-    _validate_matched_suite_receipt(binding, note, spec)
+    focused_outputs = _validate_matched_suite_receipt(binding, note, spec)
     proposer_identity = _json_pin(runtime["proposer_identity_path"], runtime["proposer_identity_sha256"],
                                   "proposer identity")
     _validate_proposer_attestation(runtime, spec, proposer_identity, not_before=note["signed_utc"])
@@ -704,6 +782,7 @@ def validate_bindings(note: Mapping[str, str], spec: R.LaunchSpec, runtime: Mapp
             policy.get("dataset_manifest_sha256") != spec.pins["dataset"] or \
             not COMMIT.fullmatch(str(policy.get("approved_review_commit", ""))):
         raise SmokeStop("the snapshot policy does not authorize code-only snapshots with an external data symlink")
+    return focused_outputs
 
 
 def _check_file_pin(path: str | Path, expected: str, label: str) -> None:
@@ -1692,8 +1771,8 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
     if spec.stage != R.SMOKE_STAGE:
         raise SmokeStop("the live smoke driver accepts only stage d3c_smoke")
     runtime, runtime_digest = load_runtime(runtime_path, spec.notes.get("smoke_runtime_sha256", ""))
-    validate_bindings(note, spec, runtime, launch_spec_sha256=launch_digest,
-                      runtime_sha256=runtime_digest, binding=binding)
+    focused_outputs = validate_bindings(note, spec, runtime, launch_spec_sha256=launch_digest,
+                                         runtime_sha256=runtime_digest, binding=binding)
     validate_runtime_files(spec, runtime)
     namespace_check = R.check_preconditions(spec)
     if namespace_check.get("verdict") != "PASS":
@@ -1749,6 +1828,10 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
                 spec, runtime, out, sidecar_url=runtime["sidecar_url"], deployment=deployment,
                 sidecar_pid=sidecar.pid)
             real_fixture = _exercise_real_sidecar_fixture(spec, runtime, deployment, campaign_factory)
+            expected_features = focused_outputs["feature_bytes"]
+            for field in ("features_bytes_sha256", "prompt_bytes_sha256", "model_input_bytes_sha256", "cache_key"):
+                if real_fixture[field] != expected_features[field]:
+                    raise SmokeStop(f"the real sidecar fixture {field} differs from the focused readiness evidence")
         launch, records, admissions = _run_campaigns(
             spec, runtime, deployment, sidecar, out, campaign_factory,
             admission_factory or _admissions, probe, lease)
@@ -1791,6 +1874,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
                    "lease_held_seconds": time.monotonic() - lease_started if lease_started is not None else 0.0,
                    "fault_injection": fault_record, "real_sidecar_fixture": real_fixture,
                    "namespace_check": namespace_check, "prior_attempts": prior_attempts,
+                   "focused_checks": focused_outputs,
                    "runtime_attestation": runtime_attestation, "co_tenancy": co_tenancy,
                    "sidecar_peak_memory_mib": sidecar_peak,
                    "forecast_intervals": list(getattr(campaign_factory, "forecast_intervals", [])),
@@ -1832,6 +1916,7 @@ def run_smoke(note_path: str | Path, note_sha256: str, launch_path: str | Path, 
                    "lease_held_seconds": time.monotonic() - lease_started if lease_started is not None else 0.0,
                    "fault_injection": fault_record, "real_sidecar_fixture": real_fixture,
                    "namespace_check": namespace_check, "prior_attempts": prior_attempts,
+                   "focused_checks": focused_outputs,
                    "runtime_attestation": runtime_attestation,
                    "co_tenancy": list(getattr(campaign_factory, "co_tenancy_records", [])),
                    "forecast_intervals": list(getattr(campaign_factory, "forecast_intervals", [])),

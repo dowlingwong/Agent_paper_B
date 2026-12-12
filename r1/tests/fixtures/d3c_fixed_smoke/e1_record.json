@@ -1,0 +1,378 @@
+{
+ "best": 0.6000000000000001,
+ "budget": {
+  "llm_call_cap": 80,
+  "proposal_calls_used": 21,
+  "proposal_cap": 80
+ },
+ "diff_application": {
+  "provenance": {
+   "code_state_raw_sha256": "ONLINE21r",
+   "code_state_sha256": "ONLINE21"
+  },
+  "status": "applied"
+ },
+ "epoch": "E1",
+ "ledger_prefix": [
+  {
+   "best_after": 0.4,
+   "decision": "baseline",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.4
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "Br",
+     "code_state_sha256": "B",
+     "diff": {
+      "code_state_raw_sha256": "Br",
+      "code_state_sha256": "B"
+     },
+     "executed": true
+    }
+   ],
+   "step": 0
+  },
+  {
+   "best_after": 0.45,
+   "decision": "kept",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.45
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "K1r",
+     "code_state_sha256": "K1",
+     "diff": {
+      "code_state_raw_sha256": "K1r",
+      "code_state_sha256": "K1"
+     },
+     "executed": true
+    }
+   ],
+   "step": 1
+  },
+  {
+   "best_after": 0.45,
+   "decision": "discarded",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.4
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "D2r",
+     "code_state_sha256": "D2",
+     "diff": {
+      "code_state_raw_sha256": "D2r",
+      "code_state_sha256": "D2"
+     },
+     "executed": true
+    }
+   ],
+   "step": 2
+  },
+  {
+   "best_after": 0.45,
+   "decision": "not_run_duplicate",
+   "runs": [
+    {
+     "diff": {
+      "code_state_raw_sha256": "D2r",
+      "code_state_sha256": "D2"
+     },
+     "executed": false
+    }
+   ],
+   "step": 3
+  },
+  {
+   "best_after": 0.45,
+   "decision": "not_run_inert",
+   "runs": [
+    {
+     "diff": {
+      "code_state_raw_sha256": "K1r",
+      "code_state_sha256": "K1"
+     },
+     "executed": false
+    }
+   ],
+   "step": 4
+  },
+  {
+   "best_after": 0.45,
+   "decision": "invalid_proposal",
+   "runs": [],
+   "step": 5
+  },
+  {
+   "best_after": 0.5,
+   "decision": "kept",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.5
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "K6r",
+     "code_state_sha256": "K6",
+     "diff": {
+      "code_state_raw_sha256": "K6r",
+      "code_state_sha256": "K6"
+     },
+     "executed": true
+    }
+   ],
+   "step": 6
+  },
+  {
+   "best_after": 0.5,
+   "decision": "discarded",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.45
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "D7r",
+     "code_state_sha256": "D7",
+     "diff": {
+      "code_state_raw_sha256": "D7r",
+      "code_state_sha256": "D7"
+     },
+     "executed": true
+    }
+   ],
+   "step": 7
+  },
+  {
+   "best_after": 0.5,
+   "decision": "discarded_divergent",
+   "final_outcome": {
+    "kind": "divergent"
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "V8r",
+     "code_state_sha256": "V8",
+     "diff": {
+      "code_state_raw_sha256": "V8r",
+      "code_state_sha256": "V8"
+     },
+     "executed": true
+    }
+   ],
+   "step": 8
+  },
+  {
+   "best_after": 0.5,
+   "decision": "discarded",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.47
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "D9r",
+     "code_state_sha256": "D9",
+     "diff": {
+      "code_state_raw_sha256": "D9r",
+      "code_state_sha256": "D9"
+     },
+     "executed": true
+    }
+   ],
+   "step": 9
+  },
+  {
+   "best_after": 0.5,
+   "decision": "skipped",
+   "diff_application": {
+    "provenance": {
+     "code_state_raw_sha256": "S10r",
+     "code_state_sha256": "S10"
+    },
+    "status": "applied"
+   },
+   "runs": [],
+   "step": 10
+  },
+  {
+   "best_after": 0.55,
+   "decision": "kept",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.55
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "K11r",
+     "code_state_sha256": "K11",
+     "diff": {
+      "code_state_raw_sha256": "K11r",
+      "code_state_sha256": "K11"
+     },
+     "executed": true
+    }
+   ],
+   "step": 11
+  },
+  {
+   "best_after": 0.55,
+   "decision": "discarded",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.5
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "D12r",
+     "code_state_sha256": "D12",
+     "diff": {
+      "code_state_raw_sha256": "D12r",
+      "code_state_sha256": "D12"
+     },
+     "executed": true
+    }
+   ],
+   "step": 12
+  },
+  {
+   "best_after": 0.55,
+   "decision": "not_run_duplicate",
+   "runs": [
+    {
+     "diff": {
+      "code_state_raw_sha256": "D12r",
+      "code_state_sha256": "D12"
+     },
+     "executed": false
+    }
+   ],
+   "step": 13
+  },
+  {
+   "best_after": 0.55,
+   "decision": "not_run_inert",
+   "runs": [
+    {
+     "diff": {
+      "code_state_raw_sha256": "K11r",
+      "code_state_sha256": "K11"
+     },
+     "executed": false
+    }
+   ],
+   "step": 14
+  },
+  {
+   "best_after": 0.55,
+   "decision": "invalid_proposal",
+   "runs": [],
+   "step": 15
+  },
+  {
+   "best_after": 0.6000000000000001,
+   "decision": "kept",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.6000000000000001
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "K16r",
+     "code_state_sha256": "K16",
+     "diff": {
+      "code_state_raw_sha256": "K16r",
+      "code_state_sha256": "K16"
+     },
+     "executed": true
+    }
+   ],
+   "step": 16
+  },
+  {
+   "best_after": 0.6000000000000001,
+   "decision": "discarded",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.55
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "D17r",
+     "code_state_sha256": "D17",
+     "diff": {
+      "code_state_raw_sha256": "D17r",
+      "code_state_sha256": "D17"
+     },
+     "executed": true
+    }
+   ],
+   "step": 17
+  },
+  {
+   "best_after": 0.6000000000000001,
+   "decision": "discarded_divergent",
+   "final_outcome": {
+    "kind": "divergent"
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "V18r",
+     "code_state_sha256": "V18",
+     "diff": {
+      "code_state_raw_sha256": "V18r",
+      "code_state_sha256": "V18"
+     },
+     "executed": true
+    }
+   ],
+   "step": 18
+  },
+  {
+   "best_after": 0.6000000000000001,
+   "decision": "discarded",
+   "final_outcome": {
+    "kind": "ok",
+    "value": 0.5700000000000001
+   },
+   "runs": [
+    {
+     "code_state_raw_sha256": "D19r",
+     "code_state_sha256": "D19",
+     "diff": {
+      "code_state_raw_sha256": "D19r",
+      "code_state_sha256": "D19"
+     },
+     "executed": true
+    }
+   ],
+   "step": 19
+  },
+  {
+   "best_after": 0.6000000000000001,
+   "decision": "skipped",
+   "diff_application": {
+    "provenance": {
+     "code_state_raw_sha256": "S20r",
+     "code_state_sha256": "S20"
+    },
+    "status": "applied"
+   },
+   "runs": [],
+   "step": 20
+  }
+ ],
+ "node": {
+  "metric_direction": "maximize",
+  "name": "mlgym_fmnist"
+ },
+ "proposal": {
+  "diff": "--- a/train.py\n+++ b/train.py\n@@ -8,1 +8,1 @@\n-LEARNING_RATE = 0.1\n+LEARNING_RATE = 0.2\n"
+ },
+ "step": 21
+}

@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -65,6 +66,8 @@ def _world(tmp_path: Path, out_root: Path | None = None):
     }
     for path in files.values():
         path.write_text("{}\n")
+    files["fixture_e1_record_path"].write_bytes(
+        (Path(__file__).parents[2] / "r1/tests/fixtures/d3c_fixed_smoke/e1_record.json").read_bytes())
     files["proposer_identity_path"].write_text(json.dumps({
         "model": "gemma4_31b", "base_url": "http://127.0.0.1:18080/v1",
         "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
@@ -77,7 +80,7 @@ def _world(tmp_path: Path, out_root: Path | None = None):
         "gpu_model": "NVIDIA GeForce RTX 4090", "base_url": "http://127.0.0.1:18080/v1",
         "lease_path": "/home/dowling/r1_locks/gpu0.lock", "lease_held": True, "pid": 5678,
         "model_file_sha256": "a" * 64, "server_build_sha256": "b" * 64,
-        "observed_utc": "2026-12-12T00:00:00Z",
+        "observed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }) + "\n")
     harness_root = tmp_path / "harness"
     harness_pin = harness_root / "src/autoresearch/trackg/campaign_v2_diff.py"
@@ -152,10 +155,25 @@ def _world(tmp_path: Path, out_root: Path | None = None):
     launch_path = tmp_path / "launch.json"
     launch_path.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")
     focused_checks = {}
+    focused_outputs = {
+        "fixture": {"static_verify_seeds": [201, 202], "per_call_verify_seeds": [[79203, 79204], [79205, 79206]],
+                    "distinct_verify_pairs": True,
+                    "static_harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
+                    "launch_harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "skipped": 0},
+        "feature_bytes": {"features_bytes_sha256": "a" * 64, "prompt_bytes_sha256": "b" * 64,
+                          "model_input_bytes_sha256": "c" * 64, "cache_key": "d" * 64,
+                          "call_indices": [20, 21, 79, 80], "tokenizer_scope": "host"},
+        "noise_floor_import_closure": {"import_closure_files": ["src/autoresearch/trackg/noise_floor.py"],
+                                        "noise_floor_bytes_sha256": "e" * 64},
+        "t0_loop_identity": {"t0_identity_pass": True, "t0_files_checked": 1},
+        "audit_readiness": {"audit_readiness_pass": True, "protected_partition_reads": 0},
+    }
     for key in S.FOCUSED_CHECK_KEYS:
         evidence_path = tmp_path / f"focused-{key}.json"
+        command = "python -m pytest -q -p no:cacheprovider -rfE " + " ".join(S.FOCUSED_EXPECTED_TESTS[key])
         evidence_path.write_text(json.dumps({"schema": S.FOCUSED_EVIDENCE_SCHEMA, "check": key,
-                                             "pass": True, "command": "synthetic focused command"}) + "\n")
+                                             "pass": True, "command": command,
+                                             "outputs": focused_outputs[key]}) + "\n")
         focused_checks[key] = {"pass": True, "evidence_path": str(evidence_path),
                                "evidence_sha256": _sha(evidence_path)}
     matched_suite = tmp_path / "matched-suite.json"
@@ -620,11 +638,16 @@ def test_prior_attempts_receipt_must_cover_every_earlier_attempt(tmp_path):
     with pytest.raises(S.SmokeStop, match="every earlier attempt"):
         S._validate_prior_attempts(binding, spec, tmp_path / "current")
     receipt["attempts"] = [{"attempt": 1, "launch_id": spec.launch_id,
-                            "root": str(tmp_path / "old"), "seal_sha256": "a" * 64}]
+                            "root": str(tmp_path / "old"), "seal_sha256": "a" * 64,
+                            "worker_host": spec.worker["host"],
+                            "worker_gpu_uuid": spec.worker["gpu_uuid"],
+                            "gpu_model": spec.gpu_models[N.SMOKE_NODE]}]
     old_root = tmp_path / "old"
     old_root.mkdir()
     old_stop = old_root / "STOP.json"
-    old_stop.write_text("{}\n")
+    old_stop.write_text(json.dumps({"schema": R.STOP_SCHEMA, "stage": spec.stage,
+                                    "launch_id": spec.launch_id, "attempt": 1,
+                                    "campaigns_done": [], "error": "synthetic prior STOP"}) + "\n")
     old_seal = old_root / "SHA256SUMS"
     old_seal.write_text(_sha(old_stop) + "  STOP.json\n")
     receipt["attempts"][0]["seal_sha256"] = _sha(old_seal)
@@ -667,9 +690,15 @@ def test_live_proposer_health_and_model_are_checked(monkeypatch):
                 "context_tokens": 32768, "thinking": False, "schema": "manager_proposal/v2-diff",
                 "cache_prompt": False}
     monkeypatch.setattr(S, "_json_pin", lambda *_args: identity)
-    monkeypatch.setattr(S, "_validate_proposer_attestation", lambda *_args: {"host": "TASL-7"})
+    attestation = {"host": "TASL-7", "pid": 5678,
+                   "gpu_uuid": "GPU-22222222-2222-2222-2222-222222222222",
+                   "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
+    monkeypatch.setattr(S, "_validate_proposer_attestation", lambda *_args, **_kwargs: attestation)
     def fake_urlopen(url, **_kwargs):
-        return Response({"status": "ok"} if url.endswith("/health") else {"data": [{"id": "gemma4_31b"}]})
+        if url.endswith("/health"):
+            return Response({"status": "ok", "pid": 5678,
+                             "gpu_uuid": attestation["gpu_uuid"], "lease_path": attestation["lease_path"]})
+        return Response({"data": [{"id": "gemma4_31b"}]})
     monkeypatch.setattr(S, "urlopen", fake_urlopen)
     assert S._validate_live_proposer(runtime, SimpleNamespace(worker={"host": "TASL-2"}))["model"] == "gemma4_31b"
 
