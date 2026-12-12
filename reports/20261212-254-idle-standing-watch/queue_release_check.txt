@@ -1,0 +1,16 @@
+## release_py_main_sha256
+5b5f6d4f397765bfc997c3ef39ef2b56c698f5e5130acf7d413968cc0672b993  -
+## supersession_files_main
+NONE
+## supersession_files_coord
+NONE
+## d3c_smoke_files_main
+docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md
+## d3c_smoke_files_coord
+NONE
+## a4_record_hashes
+docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md 2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63  -
+docs/r1/arms_frozen/A4_PRESELECT_20261212.json 15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2  -
+docs/r1/reports/a4_record_20261212/HOST_CHECK.json 5f7a6c7585e3392da7bbe4d03808e05301768c59e70b59b5fc888649c6996028  -
+## main_tip
+33e4625f6af8b04a4745f08508b0440cef783d47 Merge the author's A4 supplementary record confirmation (R1-A4-SUPPLEMENTARY-RECORD) and calibration disclosure

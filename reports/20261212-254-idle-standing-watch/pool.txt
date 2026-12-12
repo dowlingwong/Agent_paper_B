@@ -1,0 +1,45 @@
+## condor_q_allusers
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+
+-- Schedd: deepthought2.etp.kit.edu : <129.13.101.132:9618?... @ 12/12/26 11:59:32
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+## condor_q_dwong
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+
+
+-- Schedd: deepthought2.etp.kit.edu : <129.13.101.132:9618?... @ 12/12/26 11:59:35
+OWNER BATCH_NAME      SUBMITTED   DONE   RUN    IDLE   HOLD  TOTAL JOB_IDS
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended
+
+## condor_status_gpu
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Name                                           ST User                   GPUs GPU-Memory GPU-Name                  
+
+slot1@deepthought.etp.kit.edu                  Ui _                         2 11.9 GB    NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu                 Ui _                         1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-3b78f7070c@g3526.nemo.privat   Ui _                         1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-a53d37f293@g3608.nemo.privat   Ui _                         1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-f58c751ab9@g4402.nemo.privat   Ui _                         0 139.8 GB   NVIDIA H200               
+slot1_1@nemo2_gpu-f58c751ab9@g4402.nemo.privat Cb fherdtweck@etp.kit.edu    4 139.8 GB   NVIDIA H200               
+
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Busy     0     0         0       1          0       0      0        0      0
+          Idle     0     0         5       0          0       0      0        0      0
+
+         Total     0     0         5       1          0       0      0        0      0
+

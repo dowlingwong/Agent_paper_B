@@ -1,0 +1,17 @@
+## s2_review_branch_log
+0a88db39e Merge seventh hardened D3C S2 candidate for re-review
+35d5951a0 fix(d3c): enforce exact fixture lanes and prior provenance
+1c8e149ca docs(review): sixth recheck of D.3c S2 smoke driver
+822af2c30 Merge sixth hardened D3C S2 candidate for re-review
+f744ef342 fix(d3c): bind focused outputs and live proposer identity
+8a3a8d7f5 docs(review): fifth recheck of D.3c S2 smoke driver
+## s2_local_driver_tip
+35d5951a03797b844dd1824e9d83d03695381ba1 2026-12-12 11:19:21 +0100 fix(d3c): enforce exact fixture lanes and prior provenance
+## s2_recheck_files
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_FIFTH_RECHECK_20261212.md
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_FOURTH_RECHECK_20261212.md
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_INDEPENDENT_RECHECK_20261212.md
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_INDEPENDENT_REVIEW_20261212.md
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_SECOND_RECHECK_20261212.md
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_SIXTH_RECHECK_20261212.md
+docs/r1/reviews/D3C_S2_SMOKE_DRIVER_THIRD_RECHECK_20261212.md
