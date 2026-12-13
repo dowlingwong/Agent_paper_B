@@ -167,13 +167,12 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
         # binary that merely calls itself ``python3``.
         if ".." in Path(command[0]).parts:
             raise ManifestError(f"{where}: command executable path escapes its root: {command[0]!r}")
-        if os.path.isabs(command[0]):
-            ok = bool(allowed_roots) and any(_is_under(command[0], root) for root in allowed_roots)
-        else:
-            ok = bool(allowed_roots) and any(
-                _is_under(os.path.join(root, command[0]), root) for root in allowed_roots
+        if not os.path.isabs(command[0]):
+            raise ManifestError(
+                f"{where}: path-valued command executable {command[0]!r} must be absolute under "
+                "the stage run/code roots; relative executables are refused"
             )
-        if not ok:
+        if not allowed_roots or not any(_is_under(command[0], root) for root in allowed_roots):
             raise ManifestError(
                 f"{where}: command executable {command[0]!r} is outside the stage run/code roots; "
                 "batch execution may only run a stage-local executable"
@@ -196,20 +195,16 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
             if ".." in Path(arg).parts:
                 raise ManifestError(f"{where}: command path escapes its root: {arg!r}")
             if not os.path.isabs(arg):
-                # The wrapper runs with cwd=run_dir, so a relative script is
-                # stage-local; resolve it under the candidate roots so a
-                # symlink cannot escape them.
-                if ".." in Path(arg).parts:
-                    raise ManifestError(f"{where}: command path escapes its root: {arg!r}")
-                if not allowed_roots or not any(
-                    _is_under(os.path.join(root, arg), root) for root in allowed_roots
-                ):
-                    raise ManifestError(
-                        f"{where}: command script {arg!r} resolves outside the stage run/code roots; "
-                        "batch execution may only run stage-local scripts"
-                    )
-                script_args.append(arg)
-                continue
+                # The wrapper runs with cwd=run_dir, which is a per-attempt
+                # subdirectory of run_root; a relative path cannot be
+                # validated once and then trusted in that different base.
+                # Require absolute paths so the validated target is the one
+                # executed, and so a symlink anywhere under run_root is
+                # resolved by _is_under before the unit starts.
+                raise ManifestError(
+                    f"{where}: command script {arg!r} must be an absolute path under the stage "
+                    "run/code roots; relative script paths are refused"
+                )
             if not allowed_roots or not any(_is_under(arg, root) for root in allowed_roots):
                 raise ManifestError(
                     f"{where}: command script {arg!r} is outside the stage run/code roots; "

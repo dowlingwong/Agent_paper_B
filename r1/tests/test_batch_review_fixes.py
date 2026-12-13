@@ -69,6 +69,20 @@ def test_review_d_f1_relative_symlink_script_is_refused(tmp_path: Path):
         validate(doc)
 
 
+def test_review_e_f1_absolute_symlink_in_the_attempt_dir_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    attempt_dir = run_root / "bdeadbeef-0123456789ab-a01"
+    attempt_dir.mkdir()
+    foreign = tmp_path / "foreign.py"
+    foreign.write_text("print('foreign')\n")
+    (attempt_dir / "evil.py").symlink_to(foreign)
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["command"] = ["python3", str(attempt_dir / "evil.py")]
+    with pytest.raises(ManifestError):
+        validate(doc)
+
+
 def test_review_d_f1_foreign_executable_named_python3_is_refused(tmp_path: Path):
     run_root = tmp_path / "run"
     run_root.mkdir()
