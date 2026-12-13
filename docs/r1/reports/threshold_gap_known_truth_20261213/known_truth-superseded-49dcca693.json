@@ -1,0 +1,347 @@
+{
+  "cases": [
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 0.0,
+      "monte_carlo": {
+        "disagreements": 0,
+        "draws": 1000000,
+        "loss": 0.0,
+        "seed": 20261213,
+        "standard_error": 0.0
+      },
+      "monte_carlo_powered": false,
+      "mu": 0.0,
+      "name": "identical",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 0.0,
+      "sigma": 1.0,
+      "tail_looseness": 0.0,
+      "tail_ratio": null,
+      "tau": 1.0,
+      "tstar": -0.0,
+      "upper_bound": 0.0
+    },
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 0.04518168718962165,
+      "monte_carlo": {
+        "disagreements": 160503,
+        "draws": 1000000,
+        "loss": 0.044825539788188845,
+        "seed": 20261213,
+        "standard_error": 0.0003062036680005748
+      },
+      "monte_carlo_powered": true,
+      "mu": -1.0,
+      "name": "miscentering",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 0.04518168718962168,
+      "sigma": 1.0,
+      "tail_looseness": 0.025342010753847843,
+      "tail_ratio": 1.5608912001778665,
+      "tau": 1.0,
+      "tstar": 1.0,
+      "upper_bound": 0.07052369794346952
+    },
+    {
+      "c": 1e-06,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 1.9942403683987178e-25,
+      "monte_carlo": {
+        "disagreements": 0,
+        "draws": 1000000,
+        "loss": 0.0,
+        "seed": 20261213,
+        "standard_error": 0.0
+      },
+      "monte_carlo_powered": false,
+      "mu": 0.0,
+      "name": "tiny-variance",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 1.9947114020036723e-25,
+      "sigma": 1.0,
+      "tail_looseness": 4.988963328782873e-38,
+      "tail_ratio": null,
+      "tau": 1e-06,
+      "tstar": -0.0,
+      "upper_bound": 1.9947114020041712e-25
+    },
+    {
+      "c": -6.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 2.919426824924548,
+      "monte_carlo": {
+        "disagreements": 982991,
+        "draws": 1000000,
+        "loss": 2.9188741873028206,
+        "seed": 20261213,
+        "standard_error": 0.0010416161128933572
+      },
+      "monte_carlo_powered": true,
+      "mu": -3.0,
+      "name": "tail",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 2.9194268249245483,
+      "sigma": 1.0,
+      "tail_looseness": 2.792992708496483,
+      "tail_ratio": 1.956692144037098,
+      "tau": 1.0,
+      "tstar": 3.0,
+      "upper_bound": 5.7124195334210315
+    },
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 0.022590843594810825,
+      "monte_carlo": {
+        "disagreements": 160503,
+        "draws": 1000000,
+        "loss": 0.022507615371763583,
+        "seed": 20261213,
+        "standard_error": 0.00021766534947197672
+      },
+      "monte_carlo_powered": true,
+      "mu": -1.0,
+      "name": "inert",
+      "pass": true,
+      "pi": 0.5,
+      "quadrature_loss": 0.02259084359481084,
+      "sigma": 1.0,
+      "tail_looseness": 0.012671005376923922,
+      "tail_ratio": 1.5608912001778665,
+      "tau": 1.0,
+      "tstar": 1.0,
+      "upper_bound": 0.03526184897173476
+    },
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 1.1938919787235491e-05,
+      "monte_carlo": {
+        "disagreements": 2399,
+        "draws": 1000000,
+        "loss": 1.3700168830865213e-05,
+        "seed": 20261213,
+        "standard_error": 4.824140343632605e-06
+      },
+      "monte_carlo_powered": true,
+      "mu": -1.0,
+      "name": "low-noise",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 1.1938919787224492e-05,
+      "sigma": 0.1,
+      "tail_looseness": 7.712684457657068e-06,
+      "tail_ratio": 1.6460119169164866,
+      "tau": 1.0,
+      "tstar": 0.010000000000000002,
+      "upper_bound": 1.965160424488156e-05
+    },
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 0.2559782577111618,
+      "monte_carlo": {
+        "disagreements": 374990,
+        "draws": 1000000,
+        "loss": 0.2557552981037046,
+        "seed": 20261213,
+        "standard_error": 0.0006764692354717903
+      },
+      "monte_carlo_powered": true,
+      "mu": -1.0,
+      "name": "high-noise",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 0.25597825771116184,
+      "sigma": 3.0,
+      "tail_looseness": 0.2549560779979206,
+      "tail_ratio": 1.9960067713469842,
+      "tau": 1.0,
+      "tstar": 9.0,
+      "upper_bound": 0.5109343357090824
+    },
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 0.15743944085559758,
+      "monte_carlo": {
+        "disagreements": 160075,
+        "draws": 1000000,
+        "loss": 0.15762390781880153,
+        "seed": 20261213,
+        "standard_error": 0.0003632553399645266
+      },
+      "monte_carlo_powered": true,
+      "mu": -1.0,
+      "name": "narrow-signal",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 0.1574394408555976,
+      "sigma": 1.0,
+      "tail_looseness": 19.49416480402595,
+      "tail_ratio": 124.82008407858781,
+      "tau": 0.1,
+      "tstar": 99.99999999999999,
+      "upper_bound": 19.651604244881547
+    },
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 0.0006641578071008292,
+      "monte_carlo": {
+        "disagreements": 13105,
+        "draws": 1000000,
+        "loss": 0.0006847709265918427,
+        "seed": 20261213,
+        "standard_error": 0.00010936227338858608
+      },
+      "monte_carlo_powered": true,
+      "mu": -1.0,
+      "name": "wide-signal",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 0.0006641578071007521,
+      "sigma": 1.0,
+      "tail_looseness": 3.671233790484782e-05,
+      "tail_ratio": 1.0552765284279473,
+      "tau": 3.0,
+      "tstar": 0.1111111111111111,
+      "upper_bound": 0.0007008701450055999
+    },
+    {
+      "c": 0.0,
+      "checks": {
+        "bound": true,
+        "closed_quadrature": true,
+        "monte_carlo": true,
+        "nonnegative": true,
+        "oracle_zero": true
+      },
+      "closed_form_loss": 0.0,
+      "monte_carlo": {
+        "disagreements": 0,
+        "draws": 1000000,
+        "loss": 0.0,
+        "seed": 20261213,
+        "standard_error": 0.0
+      },
+      "monte_carlo_powered": false,
+      "mu": -1.0,
+      "name": "zero-noise",
+      "pass": true,
+      "pi": 0.0,
+      "quadrature_loss": 0.0,
+      "sigma": 0.0,
+      "tail_looseness": 0.0,
+      "tail_ratio": null,
+      "tau": 1.0,
+      "tstar": 0.0,
+      "upper_bound": 0.0
+    }
+  ],
+  "draws": 1000000,
+  "misspecification": {
+    "discrete": {
+      "bound_holds": true,
+      "gaussian_bound": 0.7978845608028654,
+      "gaussian_closed_form": 0.3449513138882446,
+      "simulated_loss": 0.499214
+    },
+    "label": "misspecification stress; outside the Gaussian proposition",
+    "student_t_noise": {
+      "bound_holds": true,
+      "gaussian_bound": 0.7978845608028654,
+      "gaussian_closed_form": 0.3449513138882446,
+      "simulated_loss": 0.006992787720545736
+    }
+  },
+  "pass": true,
+  "population": {
+    "absolute_error": 0.0,
+    "c": 0.25,
+    "lhs": 0.8044157021654916,
+    "pass": true,
+    "relative_error": 0.0,
+    "rhs": 0.8044157021654916,
+    "thresholds": [
+      1.0,
+      -0.0,
+      -16.0,
+      0.2222222222222222,
+      -0.00888888888888889
+    ],
+    "weights": [
+      0.07052369794346952,
+      0.07285286801361429,
+      0.0028458151567818083,
+      0.051093433570908245,
+      0.1295118075641447
+    ],
+    "zero_weight_lhs": 0.0,
+    "zero_weight_pass": true
+  },
+  "schema": "r1_threshold_gap_known_truth/v1",
+  "seed": 20261213
+}

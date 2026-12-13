@@ -27,18 +27,41 @@ def test_closed_form_quadrature_and_bound(params):
     assert T.loss_closed_form(T.oracle_threshold(mu, tau, sigma), mu, tau, sigma, pi) == pytest.approx(0.0, abs=1e-12)
 
 
-def test_monte_carlo_matches_quadrature():
+def test_monte_carlo_matches_quadrature_and_bound():
     result = T.run_case("mc", -1.0, 1.0, 1.0, 0.0, 0.0, draws=200_000, seed=20261213)
     assert result["checks"]["monte_carlo"] is True
+    assert result["checks"]["monte_carlo_bound"] is True
     assert result["monte_carlo"]["disagreements"] >= 100
+
+
+def test_tiny_variance_relative_error_and_tail_ratio():
+    result = T.run_case("tiny", 0.0, 1e-6, 1.0, 0.0, 1e-6, draws=100_000, seed=20261213)
+    assert result["closed_quadrature_relative_error"] <= 1e-10
+    assert result["tail_ratio"] is not None and result["tail_ratio"] >= 1.0
+
+
+def test_inert_disagreements_exclude_inert_draws():
+    result = T.run_case("inert", -1.0, 1.0, 1.0, 0.5, 0.0, draws=1_000_000, seed=20261213)
+    assert result["monte_carlo"]["disagreements"] == 80319
 
 
 def test_population_decomposition_and_zero_weight():
     result = T.population_decomposition()
     assert result["pass"] is True
     assert result["relative_error"] <= 1e-12
-    assert result["zero_weight_lhs"] == 0.0
-    assert result["zero_weight_pass"] is True
+    zero = T.zero_weight_decomposition()
+    assert result["zero_weight"] == zero
+    assert zero["zero_weight"] is True
+    assert zero["lhs"] == 0.0
+    assert zero["rhs"] is None
+    assert zero["pass"] is True
+
+
+def test_degenerate_exact_tie_uses_strict_threshold_convention():
+    result = T.tie_check()
+    assert result["all_tied"] is True
+    assert result["loss"] == 0.0
+    assert result["oracle_keep"] is False and result["static_keep"] is False
 
 
 def test_run_all_small_synthetic_draws():

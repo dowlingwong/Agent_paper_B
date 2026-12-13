@@ -13,10 +13,13 @@ from typing import Any
 
 import numpy as np
 from scipy.integrate import quad
+from scipy.special import log_ndtr, ndtr
 
 SQRT_2PI = math.sqrt(2.0 * math.pi)
 DEFAULT_DRAWS = 1_000_000
 DEFAULT_SEED = 20261213
+POPULATION_ROWS = ((-1.0, 1.0, 1.0, 0.0), (0.0, 2.0, 0.5, 0.2),
+                   (1.0, 0.5, 2.0, 0.5), (-2.0, 3.0, 1.0, 0.1), (0.5, 1.5, 0.2, 0.0))
 
 
 def _phi(z: float) -> float:
@@ -25,6 +28,30 @@ def _phi(z: float) -> float:
 
 def _Phi(z: float) -> float:
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def _cdf_diff(a: float, b: float) -> float:
+    """Stable Phi(b)-Phi(a), including very short intervals."""
+    if a == b:
+        return 0.0
+    if b < a:
+        return -_cdf_diff(b, a)
+    if a >= 0:
+        return _cdf_diff(-b, -a)
+    if b <= 0:
+        lb, la = float(log_ndtr(b)), float(log_ndtr(a))
+        return -math.exp(lb) * math.expm1(-(lb - la))
+    return float(ndtr(b) - ndtr(a))
+
+
+def _pdf_diff(a: float, b: float) -> float:
+    """Stable phi(a)-phi(b), including very short intervals."""
+    if a == b:
+        return 0.0
+    delta = 0.5 * (b * b - a * a)
+    if delta >= 0:
+        return -_phi(a) * math.expm1(-delta)
+    return _phi(b) * math.expm1(delta)
 
 
 def oracle_threshold(mu: float, tau: float, sigma: float) -> float:
@@ -43,7 +70,10 @@ def value(t: float, mu: float, tau: float, sigma: float) -> float:
 
 def loss_closed_form(c: float, mu: float, tau: float, sigma: float, pi: float) -> float:
     tstar = oracle_threshold(mu, tau, sigma)
-    return (1.0 - pi) * (value(tstar, mu, tau, sigma) - value(c, mu, tau, sigma))
+    s = math.hypot(tau, sigma)
+    a, b = (c - mu) / s, (tstar - mu) / s
+    integral = mu * _cdf_diff(a, b) + tau * tau / s * _pdf_diff(a, b)
+    return (1.0 - pi) * abs(integral)
 
 
 def upper_bound(c: float, mu: float, tau: float, sigma: float, pi: float) -> float:
@@ -81,11 +111,14 @@ def monte_carlo(c: float, mu: float, tau: float, sigma: float, pi: float, *, dra
     se = float(paired.std(ddof=1) / math.sqrt(draws))
     return {"draws": draws, "seed": seed, "loss": mean,
             "standard_error": se,
-            "disagreements": int(np.count_nonzero(oracle != static))}
+            "disagreements": int(np.count_nonzero((oracle != static) & ~inert))}
 
 
 def _close(a: float, b: float, *, abs_tol: float = 1e-12, rel_tol: float = 1e-10) -> bool:
-    return abs(a - b) <= abs_tol + rel_tol * max(abs(a), abs(b))
+    error = abs(a - b)
+    scale = max(abs(a), abs(b))
+    relative = 0.0 if error == 0 else math.inf if scale == 0 else error / scale
+    return error <= abs_tol and relative <= rel_tol
 
 
 def run_case(name: str, mu: float, tau: float, sigma: float, pi: float, c: float, *,
@@ -95,23 +128,28 @@ def run_case(name: str, mu: float, tau: float, sigma: float, pi: float, c: float
     bound = upper_bound(c, mu, tau, sigma, pi)
     mc = monte_carlo(c, mu, tau, sigma, pi, draws=draws, seed=seed)
     mc_delta = abs(mc["loss"] - quadrature)
+    mc_bound_ok = mc["loss"] <= bound + 4.0 * mc["standard_error"] + 1e-12
     checks = {
         "closed_quadrature": _close(closed, quadrature),
         "nonnegative": closed >= -1e-12 and quadrature >= -1e-12,
         "bound": closed <= bound + 1e-12 and quadrature <= bound + 1e-12,
         "oracle_zero": _close(closed, 0.0) if c == oracle_threshold(mu, tau, sigma) else True,
         "monte_carlo": mc_delta <= 4.0 * mc["standard_error"] + 1e-12,
+        "monte_carlo_bound": mc_bound_ok,
     }
+    scale = max(abs(closed), abs(quadrature))
+    relative = 0.0 if closed == quadrature else math.inf if scale == 0 else abs(closed - quadrature) / scale
     return {
         "name": name, "mu": mu, "tau": tau, "sigma": sigma, "pi": pi, "c": c,
         "tstar": oracle_threshold(mu, tau, sigma), "closed_form_loss": closed,
-        "quadrature_loss": quadrature, "upper_bound": bound,
-        "tail_looseness": bound - quadrature,
-        "tail_ratio": None if quadrature <= 1e-15 else bound / quadrature,
+        "quadrature_loss": quadrature, "closed_quadrature_relative_error": relative,
+        "upper_bound": bound, "tail_looseness": bound - quadrature,
+        "tail_ratio": None if quadrature <= 0 else bound / quadrature,
         "monte_carlo": mc, "checks": checks,
         "monte_carlo_powered": mc["disagreements"] >= 100,
+        "monte_carlo_bound_ok": mc_bound_ok,
         "pass": all(value for key, value in checks.items()
-                    if key != "monte_carlo" or mc["disagreements"] >= 100),
+                    if key not in {"monte_carlo", "monte_carlo_bound"} or mc["disagreements"] >= 100),
     }
 
 
@@ -132,24 +170,46 @@ def frozen_cases(*, draws: int = DEFAULT_DRAWS, seed: int = DEFAULT_SEED) -> lis
     return [run_case(name, draws=draws, seed=seed, **params) for name, params in cases]
 
 
-def population_decomposition() -> dict[str, Any]:
-    rows = [(-1.0, 1.0, 1.0, 0.0), (0.0, 2.0, 0.5, 0.2),
-            (1.0, 0.5, 2.0, 0.5), (-2.0, 3.0, 1.0, 0.1), (0.5, 1.5, 0.2, 0.0)]
-    c = 0.25
-    weights, thresholds = [], []
-    for mu, tau, sigma, pi in rows:
-        s = math.hypot(tau, sigma)
-        weights.append((1.0 - pi) * tau * tau / (2.0 * SQRT_2PI * s ** 3))
-        thresholds.append(oracle_threshold(mu, tau, sigma))
+def _weighted_decomposition(rows, c: float, weights: list[float]) -> dict[str, Any]:
+    thresholds = [oracle_threshold(mu, tau, sigma) for mu, tau, sigma, _pi in rows]
+    lhs = sum(w * (t - c) ** 2 for w, t in zip(weights, thresholds))
     total = sum(weights)
+    if total == 0:
+        return {"weights": list(weights), "thresholds": thresholds, "c": c,
+                "lhs": lhs, "rhs": None, "absolute_error": None, "relative_error": None,
+                "pass": lhs == 0.0, "zero_weight": True}
     mean = sum(w * t for w, t in zip(weights, thresholds)) / total
     variance = sum(w * (t - mean) ** 2 for w, t in zip(weights, thresholds)) / total
-    lhs = sum(w * (t - c) ** 2 for w, t in zip(weights, thresholds))
     rhs = total * (variance + (mean - c) ** 2)
-    return {"weights": weights, "thresholds": thresholds, "c": c, "lhs": lhs, "rhs": rhs,
-            "absolute_error": abs(lhs - rhs), "relative_error": abs(lhs - rhs) / max(abs(lhs), 1e-300),
-            "pass": _close(lhs, rhs, abs_tol=1e-12, rel_tol=1e-12),
-            "zero_weight_lhs": 0.0, "zero_weight_pass": True}
+    return {"weights": list(weights), "thresholds": thresholds, "c": c,
+            "lhs": lhs, "rhs": rhs, "absolute_error": abs(lhs - rhs),
+            "relative_error": abs(lhs - rhs) / max(abs(lhs), 1e-300),
+            "pass": _close(lhs, rhs, abs_tol=1e-12, rel_tol=1e-12), "zero_weight": False}
+
+
+def population_decomposition() -> dict[str, Any]:
+    weights = []
+    for mu, tau, sigma, pi in POPULATION_ROWS:
+        s = math.hypot(tau, sigma)
+        weights.append((1.0 - pi) * tau * tau / (2.0 * SQRT_2PI * s ** 3))
+    result = _weighted_decomposition(POPULATION_ROWS, 0.25, weights)
+    result["zero_weight"] = zero_weight_decomposition()
+    return result
+
+
+def zero_weight_decomposition() -> dict[str, Any]:
+    return _weighted_decomposition(POPULATION_ROWS, 0.25, [0.0] * len(POPULATION_ROWS))
+
+
+def tie_check() -> dict[str, Any]:
+    """Degenerate exact-tie convention check, outside the tau>0 Gaussian proposition."""
+    delta = h = c = tstar = 0.0
+    oracle, static = h > tstar, h > c
+    payoff = delta * (float(oracle) - float(static))
+    return {"delta": delta, "h": h, "c": c, "tstar": tstar,
+            "oracle_keep": oracle, "static_keep": static, "payoff": payoff,
+            "all_tied": oracle == static, "loss": abs(payoff),
+            "label": "degenerate exact tie; strict > convention; outside tau>0"}
 
 
 def misspecification_stress(*, draws: int = DEFAULT_DRAWS, seed: int = DEFAULT_SEED) -> dict[str, Any]:
@@ -179,10 +239,11 @@ def misspecification_stress(*, draws: int = DEFAULT_DRAWS, seed: int = DEFAULT_S
 def run_all(*, draws: int = DEFAULT_DRAWS, seed: int = DEFAULT_SEED) -> dict[str, Any]:
     cases = frozen_cases(draws=draws, seed=seed)
     population = population_decomposition()
+    tie = tie_check()
     stress = misspecification_stress(draws=draws, seed=seed)
     return {"schema": "r1_threshold_gap_known_truth/v1", "draws": draws, "seed": seed,
-            "cases": cases, "population": population, "misspecification": stress,
-            "pass": all(case["pass"] for case in cases) and population["pass"]}
+            "cases": cases, "population": population, "tie": tie, "misspecification": stress,
+            "pass": all(case["pass"] for case in cases) and population["pass"] and tie["all_tied"]}
 
 
 def main(argv: list[str] | None = None) -> int:
