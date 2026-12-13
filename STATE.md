@@ -326,6 +326,12 @@ main a523a4766 (11 oracle/prediction tests pass; D8 OK). Readout → writer -27.
 to assemble addendum + runtime JSON and dry-validate. Compute -18 batch GPU conditions C1–C4 delivered (worker review ACCEPT WITH MINORS; suite
 running) → tier-E when the suite lands. Writer -27 Paper C oracle readout delivered → diff check. Local writing a dependency report (-18).
 
+**18:38 inspection:** D.3c: focused evidence PASS; matched-suite and final-fixture receipts pass the driver's own validators; addendum BLOCKED on
+ordering (runtime needs a TASL-7 proposer attestation that requires starting the proposer; note says addendum checked before lease/model) →
+asked the D.3c reviewer for the compliant sequence. Remote storage inventory complete (ecebe186: 150 EVIDENCE, 5 ACTIVE, 62 SCRATCH 221.5 GB,
+79 UNKNOWN; Ada / at 98%) → per-item SCRATCH clearance cross-check routed (coord-20261213-scratch-clearance). Compute -18 C1–C4 suite 0 new →
+tier-E re-check. Writer -27 published (main 76e9d684).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
