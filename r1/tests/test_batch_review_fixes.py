@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from r1.batch import gpu as gpu_mod
-from r1.batch.adapter import LostAck, SubprocessAdapter, SyntheticAdapter
+from r1.batch.adapter import AdapterError, LostAck, SubprocessAdapter, SyntheticAdapter
 from r1.batch.ledger import Ledger
 from r1.batch.manifest import ManifestError, validate
 from r1.batch.monitor import Monitor
@@ -345,8 +345,10 @@ def test_review_c_f1_module_and_multiple_scripts_are_refused(tmp_path: Path):
     with pytest.raises(ManifestError):
         validate(doc)
     doc["roots"][0]["command"] = ["python3", str(run_root / "unit.py"), str(run_root / "unit.py")]
-    with pytest.raises(ManifestError):
-        validate(doc)
+    parsed = validate(doc)
+    # The first non-flag argument is the one script; later paths are its data
+    # arguments and are not executed by the interpreter.
+    assert parsed.roots[0].script_index == 1
 
 
 def test_review_c_f2_dead_wrapper_without_child_pid_is_unknown_not_failed(tmp_path: Path):
@@ -585,3 +587,66 @@ def test_review_g_code_root_parent_symlink_after_validation_is_refused(tmp_path:
     assert not sentinel.exists()
     unit = next(iter(ledger.state()["units"].values()), {})
     assert unit.get("state") != "verified"
+
+
+def test_review_h1_executable_hardlink_or_replace_after_validation_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    executable = run_root / "python3"
+    executable.write_text("#!/bin/sh\nexit 0\n")
+    script = run_root / "unit.py"
+    script.write_text("print('unit')\n")
+    sentinel = tmp_path / "sentinel.txt"
+    foreign = tmp_path / "foreign_exec"
+    foreign.write_text("#!/bin/sh\nprintf 'foreign' > " + str(sentinel) + "\n")
+    manifest = validate(_engineering_doc(run_root, [str(executable), str(script)]))
+
+    executable.unlink()
+    os.link(foreign, executable)
+    ledger, _ = _run_real_monitor(tmp_path, manifest)
+    assert not sentinel.exists()
+    assert next(iter(ledger.state()["units"].values()), {}).get("state") != "verified"
+
+    exec_root = tmp_path / "run2"
+    exec_root.mkdir()
+    second = exec_root / "python3"
+    second.write_text("#!/bin/sh\nexit 0\n")
+    script2 = exec_root / "unit.py"
+    script2.write_text("print('unit')\n")
+    manifest2 = validate(_engineering_doc(exec_root, [str(second), str(script2)]))
+    replacement = tmp_path / "foreign_replace"
+    replacement.write_text("#!/bin/sh\nprintf 'foreign' > " + str(sentinel) + "\n")
+    second.unlink()
+    replacement.rename(second)
+    ledger2, _ = _run_real_monitor(tmp_path / "second", manifest2)
+    assert not sentinel.exists()
+    assert next(iter(ledger2.state()["units"].values()), {}).get("state") != "verified"
+
+
+def test_review_h3_options_after_the_script_are_unit_data(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    script = run_root / "unit.py"
+    script.write_text("print('unit')\n")
+    doc = _engineering_doc(run_root, ["python3", str(script), "--config", "cfg.yaml", "-c", "payload"])
+    parsed = validate(doc)
+    assert parsed.roots[0].script_index == 1
+    # A valued flag before the script is still refused.
+    doc["roots"][0]["command"] = ["python3", "-W", "decoy", str(script)]
+    with pytest.raises(ManifestError):
+        validate(doc)
+
+
+def test_review_h2_adapter_refuses_roots_without_validation_digests(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    executable = run_root / "python3"
+    executable.write_text("#!/bin/sh\nexit 0\n")
+    script = run_root / "unit.py"
+    script.write_text("print('unit')\n")
+    adapter = SubprocessAdapter(python=sys.executable)
+    with pytest.raises(AdapterError):
+        adapter.submit(
+            "h2", "h2-key", [str(executable), str(script)], run_root / "h2", "tok",
+            allowed_roots=(str(run_root),),
+        )

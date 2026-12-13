@@ -85,6 +85,7 @@ class Adapter(Protocol):
         allowed_roots: tuple[str, ...] = (),
         script_index: int | None = None,
         script_sha256: str | None = None,
+        executable_sha256: str | None = None,
     ) -> Submission: ...
     def status(self, name: str, run_dir: Path) -> RemoteStatus: ...
     def cancel(self, name: str, run_dir: Path, token: str) -> bool: ...
@@ -145,6 +146,7 @@ class SyntheticAdapter:
         allowed_roots: tuple[str, ...] = (),
         script_index: int | None = None,
         script_sha256: str | None = None,
+        executable_sha256: str | None = None,
     ) -> Submission:
         self.submit_calls += 1
         path = self._path(name)
@@ -242,8 +244,14 @@ class SubprocessAdapter:
         allowed_roots: tuple[str, ...] = (),
         script_index: int | None = None,
         script_sha256: str | None = None,
+        executable_sha256: str | None = None,
     ) -> Submission:
         run_dir = Path(run_dir)
+        if allowed_roots:
+            if script_index is None or not script_sha256:
+                raise AdapterError("approved roots require the validated script index and digest")
+            if "/" in command[0] and not executable_sha256:
+                raise AdapterError("approved roots require the validated executable digest")
         existing = _read_status(run_dir)
         if existing is not None and existing.get("state") in ("pending", "running", "done", "failed"):
             return Submission(name, existing.get("pid"), str(run_dir), existing.get("utc", iso()))
@@ -279,6 +287,7 @@ class SubprocessAdapter:
             *[part for root in allowed_roots for part in ("--allowed-root", root)],
             *(["--script-index", str(script_index)] if script_index is not None else []),
             *(["--script-sha256", script_sha256] if script_sha256 else []),
+            *(["--executable-sha256", executable_sha256] if executable_sha256 else []),
             "--",
             *command,
         ]
@@ -432,8 +441,14 @@ class TmuxAdapter:
         allowed_roots: tuple[str, ...] = (),
         script_index: int | None = None,
         script_sha256: str | None = None,
+        executable_sha256: str | None = None,
     ) -> Submission:
         run_dir = Path(run_dir)
+        if allowed_roots:
+            if script_index is None or not script_sha256:
+                raise AdapterError("approved roots require the validated script index and digest")
+            if "/" in command[0] and not executable_sha256:
+                raise AdapterError("approved roots require the validated executable digest")
         existing = self.status(name, run_dir)
         if existing.state != "absent":
             return Submission(name, existing.job_id, str(run_dir), existing.started_utc or iso())
@@ -460,6 +475,7 @@ class TmuxAdapter:
                 *[part for root in allowed_roots for part in ("--allowed-root", shlex.quote(root))],
                 *(["--script-index", str(script_index)] if script_index is not None else []),
                 *(["--script-sha256", shlex.quote(script_sha256)] if script_sha256 else []),
+                *(["--executable-sha256", shlex.quote(executable_sha256)] if executable_sha256 else []),
                 "--",
                 " ".join(shlex.quote(part) for part in command),
             ]

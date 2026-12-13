@@ -134,7 +134,7 @@ PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
 | Round-2 m1: orphan event and counter | `...::test_review_m1_orphan_is_recorded_and_counted` | PASS |
 | Demo builds a stage-local manifest that validates and runs at the tip | `test_batch_demo.py::test_demo_builds_a_stage_local_manifest_that_runs_two_units` | PASS |
 
-**97 new tests pass** (`97 passed`), and the cancellation and full 97-test file set were repeated
+**100 new tests pass** (`100 passed`), and the cancellation and full 100-test file set were repeated
 without a failure. The development and matched runs use the harness interpreter (Python 3.11.5,
 pytest 7.4.0). The matched base-versus-tip result is in §5.
 
@@ -232,7 +232,7 @@ Failure-ID comparison: base 155 failed + 25 errors = 180 IDs; tip part A has the
 output of `evidence/compare_suite.py`.
 
 The +73 passed at `23075b56f` is the 73 new batch tests (base has none). Later review rounds add 24
-more regression tests, so the six-file batch set is 97 tests (all passing); `r1/batch` is imported
+more regression tests, so the six-file batch set is 100 tests (all passing); `r1/batch` is imported
 only by `r1/tests/test_batch_*`, so no other test's outcome can change with those commits. The
 full-suite failure set is therefore unchanged on the final tip.
 
@@ -304,7 +304,7 @@ REQUIRED** with six blocking, two high and two minor findings. This delivery clo
 | 7 completed orphans invisible | `scan_orphans` flags unaccounted `done`/`failed` directories; next-attempt names are not masked; tests added |
 | 8 freeze stopped read-only reconciliation | reconcile loop continues after a freeze; sibling collected and verified; test added |
 | 9 stale-fence check-then-act | `writer.guard` `flock` around acquire/heartbeat/append/release; acquisition-race test added |
-| 10 test/evidence gaps | 97 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
+| 10 test/evidence gaps | 100 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
 
 ## 7b. Round-2 independent review and closure
 
@@ -385,8 +385,27 @@ This revision closes them by binding validation and execution to the same approv
 | hardlink or rename after validation (F1-d) | the script sha256 recorded at validation is recomputed immediately before `Popen`; changed content is refused even when the path is a regular file. |
 | documentation | §2 and SCHEMA now state the narrower truth: validation requires a regular non-symlink script, and the wrapper re-checks the exact validated index/digest against both approved roots. |
 
-All five new regressions run through `Monitor` + `SubprocessAdapter` and assert no foreign sentinel
-is written. The six-file batch set is **97 passed** (11 + 19 + 6 + 24 + 36 + 1).
+The new regressions cover both validation refusals and end-to-end refusals through
+`Monitor` + `SubprocessAdapter`; the foreign sentinel is absent in every execution-path case.
+At that revision the six-file batch set was **97 passed** (11 + 19 + 6 + 24 + 36 + 1).
+
+## 7f. Round-8 re-review and closure — executable digest and command grammar
+
+The eighth fresh review (`reviewer-batch-h`, `REVIEW-20261213-h-FINAL.md` / `REVIEW-VERDICT-h.json`)
+confirmed the four round-7 probes closed, then returned **CHANGES REQUIRED** for three residuals:
+
+| Finding | Closure |
+|---|---|
+| H1 executable content unbound | validation records the sha256 of a path-valued executable as well as the script; the monitor passes it to the adapter and wrapper, which recompute both immediately before `Popen`. A hardlinked or renamed executable is refused. |
+| H2 digest/index enforcement was opt-in | `SubprocessAdapter` and `TmuxAdapter` refuse to submit when approved roots are supplied without the script index/digest (and, for a path-valued executable, its digest); the wrapper refuses the same incomplete request. |
+| H3 options after the script were refused | the flag allowlist applies only before the script index. Arguments after the script are unit data, so ordinary options (`--config`, `-c`, ...) are accepted; a valued flag before the script is still refused. |
+| H4 documentation | the README/SCHEMA text names the narrower enforcement (executable and script hashes, exact index, both roots) and the example no longer uses `-m`. |
+
+The residual check-then-`Popen` race (H5) remains a documented limit: the wrapper recomputes the
+digests immediately before `Popen`, and a same-user process that can replace a file in that narrow
+window could still race it. A production stage keeps its roots writable only to its own units.
+
+The six-file batch set is **100 passed** (11 + 19 + 6 + 24 + 39 + 1).
 
 ## 8. Card discrepancies and open items
 

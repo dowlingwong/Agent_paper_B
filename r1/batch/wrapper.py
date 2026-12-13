@@ -92,6 +92,7 @@ def _verify_command(
     allowed_roots: list[str],
     script_index: int | None,
     expected_sha256: str | None,
+    expected_executable_sha256: str | None,
 ) -> str | None:
     """Return a refusal reason when the approved command changed since validation."""
     roots = [Path(root).resolve() for root in allowed_roots]
@@ -105,6 +106,10 @@ def _verify_command(
             return f"executable {command[0]} is not a regular file at execution time"
         if not _under(executable, roots):
             return f"executable {command[0]} resolves outside the stage roots"
+        if not expected_executable_sha256:
+            return "the approved executable digest is missing"
+        if sha256_file(executable) != expected_executable_sha256:
+            return f"executable {command[0]} changed since validation"
     if script_index is None or script_index <= 0 or script_index >= len(command):
         return "the validated script index is missing or outside the command"
     script = Path(command[script_index])
@@ -116,10 +121,10 @@ def _verify_command(
         return f"script {command[script_index]} is not a regular file at execution time"
     if not _under(script, roots):
         return f"script {command[script_index]} resolves outside the stage roots"
-    if expected_sha256:
-        actual = sha256_file(script)
-        if actual != expected_sha256:
-            return f"script {command[script_index]} changed since validation"
+    if not expected_sha256:
+        return "the approved script digest is missing"
+    if sha256_file(script) != expected_sha256:
+        return f"script {command[script_index]} changed since validation"
     return None
 
 
@@ -132,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allowed-root", action="append", default=[])
     parser.add_argument("--script-index", type=int)
     parser.add_argument("--script-sha256")
+    parser.add_argument("--executable-sha256")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     command = list(args.command)
@@ -146,7 +152,13 @@ def main(argv: list[str] | None = None) -> int:
     # writable by the units.  Re-check the exact executable and script index the
     # validator approved, against the approved roots, immediately before Popen.
     if args.allowed_root:
-        problem = _verify_command(command, args.allowed_root, args.script_index, args.script_sha256)
+        problem = _verify_command(
+            command,
+            args.allowed_root,
+            args.script_index,
+            args.script_sha256,
+            args.executable_sha256,
+        )
         if problem is not None:
             print(f"REFUSE at execution time: {problem}", file=sys.stderr)
             return 74

@@ -376,6 +376,7 @@ class Monitor:
                     allowed_roots=tuple(allowed_roots),
                     script_index=root.script_index,
                     script_sha256=root.script_sha256,
+                    executable_sha256=root.executable_sha256,
                 )
             except adapters.LostAck:
                 self.ledger.record_unknown(key, f"submit acknowledgement lost for {name}")

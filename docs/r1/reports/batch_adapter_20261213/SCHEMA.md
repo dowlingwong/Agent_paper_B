@@ -22,7 +22,7 @@ no stage. The monitor refuses a manifest without an authorised block.
   "roots": [
     {
       "root_id": "unique-root-id",
-      "command": ["python3", "-m", "..."],
+      "command": ["python3", "/work/.../stage/unit.py"],
       "task": "optional",
       "arm": "default",
       "repeat": 0,

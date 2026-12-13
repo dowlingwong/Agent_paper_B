@@ -68,6 +68,7 @@ class CommandSpec:
     command: tuple[str, ...]
     script_index: int
     script_sha256: str
+    executable_sha256: str = ""
 
 
 @dataclass(frozen=True)
@@ -86,6 +87,7 @@ class Root:
     money_cny: float = 0.0
     script_index: int = 1
     script_sha256: str = ""
+    executable_sha256: str = ""
 
 
 @dataclass(frozen=True)
@@ -176,6 +178,7 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
             f"{where}: executable {exe!r} is not on the stage allowlist; only "
             f"{', '.join(sorted(ALLOWED_EXECUTABLES))} may run a stage-local script"
         )
+    executable_sha256 = ""
     if "/" in command[0]:
         # A bare name resolves on PATH; any path-valued executable must stay
         # under a stage root and be the same regular file the validator saw.
@@ -202,12 +205,20 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
             raise ManifestError(
                 f"{where}: command executable {command[0]!r} resolves outside the stage run/code roots"
             )
+        executable_sha256 = sha256_file(executable)
     shell = exe in SHELL_EXECUTABLES
     interpreter = exe in INLINE_EXECUTABLES or exe.startswith("python")
     safe_flags = SAFE_SHELL_FLAGS if shell else SAFE_INTERPRETER_FLAGS if interpreter else frozenset()
     script_index: int | None = None
     script_sha256 = ""
     for index, arg in enumerate(command[1:], start=1):
+        if script_index is not None:
+            # Arguments after the script are data for the unit.  They may be
+            # option-like; the interpreter will not treat them as its own
+            # flags.  Only the substitution check still applies.
+            if "$(" in arg or "`" in arg or "${" in arg:
+                raise ManifestError(f"{where}: command argument contains shell substitution {arg!r}")
+            continue
         if arg.startswith("-"):
             if arg in INLINE_FLAGS:
                 raise ManifestError(f"{where}: inline-code flag {arg!r} is refused; use a script under the stage root")
@@ -260,7 +271,7 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
             f"{where}: exactly one stage-local script argument is required; the scheduler runs a script, "
             "not an embedded command"
         )
-    return CommandSpec(tuple(command), script_index, script_sha256)
+    return CommandSpec(tuple(command), script_index, script_sha256, executable_sha256)
 
 def _check_int(obj: dict, key: str, where: str, *, minimum: int, maximum: int | None = None) -> int:
     value = _need(obj, key, int, where)
@@ -386,6 +397,7 @@ def validate(obj: dict[str, Any]) -> StageManifest:
                 money_cny=money_cny,
                 script_index=spec.script_index,
                 script_sha256=spec.script_sha256,
+                executable_sha256=spec.executable_sha256,
             )
         )
 
