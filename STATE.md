@@ -112,6 +112,11 @@ Writer waiting for its next queue check (-11 ablation v1.1 carded). Compute work
 delivered (deaca4c9; delta-2 worker review ACCEPTED WITH MINORS; tip suite running) → coordinator review after its suite + Local's half.
 Local: no new report (on -11/-10). Migration phase 1 now in .local-round: 154 items; free 278 GiB.
 
+**09:37 inspection:** holder OK; panes alive. Local -10 gate-wrapper minors delivered (2b85e8d4; focused 50; matched suite 122 IDs identical;
+worker review ACCEPTED; pinned files unchanged) → gate tier-E re-check routed (then the gate execution card). Local -11 C1 handoff revision
+(8ec46e23) → compute/20261213-07 attempt 2 cleared. Compute -12 integration half final (suite 0 new) — tier-E after Local's half. Writer -12
+ablation minors delivered (16a157fb). Migration 156 items; free 278 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -138,7 +143,7 @@ Workers move or delete nothing until "migration closed".
 5. Standing: `cluster/20261126-03` pool watch
 
 ### Local — Step-5 via DSH (`paperb-local`)
-00. `local/20261213-10` P0 gate-wrapper minors M1–M5 in code + plan commands — NEXT (wrapper merged bc28e723)
+00. DONE `local/20261213-10` gate minors (2b85e8d4; worker review ACCEPTED; suite 0 new) → coordinator tier-E re-check running
 0. `local/20261213-90` storage inventory (report only) — FIRST
 1. `local/20261213-01` P0 gate-wrapper recovery + fixes 1–4 + matched suite (supersedes the fix list of 20261212-02)
 1b. DONE: D.3c X3 3388f747 accepted; final draft 62a9431d (coord-20261213-d3c-smoke-draft-final 3d008a85) → author signature
