@@ -95,7 +95,7 @@ Four regressions cover the three paths:
 | Integrated e2e from a second checkout | **`{"ok": true}`**; all four scenarios (`/private/tmp/pb-compute-12-e2e-c`) |
 | `git diff 28fdef104..9e913126c -- r1/c3/batch.py` | empty |
 | Scope | `r1/batch/*`, `r1/tests/test_batch_integration.py`, own report docs, `SCHEMA.md` §6; `git diff --name-only` outside these is empty |
-| Matched full suite | detached tmux `pb-compute-12-suite-20261213`; base `28fdef104` then tip `9e913126c`; captures under `/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/suite-12-20261213/`. **Status at this seal: base still running; the next round must collect `suite-compare` and confirm 0 new / 0 missing failure IDs before merge.** |
+| Matched full suite | detached tmux `pb-compute-12-suite-20261213`; base `28fdef104` finished `2026-12-13T08:03:20Z`: **147 failed, 5862 passed, 183 skipped, 25 errors**; capture `suite-base.txt` sha256 `aa81b10321fe097a510c5b512e42272be863cf1b121cc8d93c1091b396809ff1`.  Tip `9e913126c` started `08:03:20Z` from `/private/tmp/pb-compute-12-code`; capture `suite-tip.txt` pending.  **The next round must collect `suite-compare` and confirm 0 new / 0 missing failure-and-error IDs before merge.** |
 
 ## Independent review
 
@@ -134,7 +134,7 @@ Four regressions cover the three paths:
 
 ## What happens next
 
-1. **This round's next check.** The delta-2 review is ACCEPTED WITH MINORS.  Collect the full-suite `suite-compare` (0 new / 0 missing failure IDs).  If it is clean, the branch is ready for the coordinator's tier-E review and merge as inert code; the coordinator decides whether N14 must be hardened before a live stage.
+1. **This round's next check.** The delta-2 review is ACCEPTED WITH MINORS.  The matched suite's tip phase is running in tmux `pb-compute-12-suite-20261213` (started `2026-12-13T08:03:20Z`); collect `suite-tip.txt` and `suite-compare` and confirm 0 new / 0 missing failure-and-error IDs.  If it is clean, the branch is ready for the coordinator's tier-E review and merge as inert code; the coordinator decides whether N14 must be hardened before a live stage.
 2. **Local `20261213-12` is still pending.** It must accept the schema additions, own the tested generator entry point, wire `validate_receipt` into the joint acceptance path, fix L1–L6 and move the module out of `r1/c3`. Compute's `interop.project_local_manifest` is the reference implementation, not an ownership transfer.
 3. **No production enablement.** The first real use remains the D.3c engineering smoke only after its signature and a separate coordinator enablement line.
 4. **Nothing is running on a remote host.** The only outstanding job is the local full-suite tmux session above; no HTCondor/tmux host job, lease or scheduler intent was created this round.
