@@ -1,0 +1,76 @@
+% Paper C working draft. Requires amsmath and amssymb. No main-text clearance.
+\section{When can the rest of the search change a decision?}
+\label{sec:pc-margin}
+
+\paragraph{One decision.}
+\emph{Definitions and assumptions, proof review pending (R1-PROOF-POLICY).}
+The candidate has already run. At this point (E2) the controller can
+keep it ($a=1$) or discard it ($a=0$). Let $x$ contain the information
+available before that choice, including the measured scores, search
+history and remaining run and proposal budgets. The current run has
+already been charged. Future proposals and independent audits are hidden.
+
+Consider two copies of this search at the same decision. Write $I_a$
+for the quality of the incumbent just after action $a$ and $Y_a^\pi$
+for its terminal counterpart after following a fixed rule $\pi$ from
+then on. Both qualities use the same accuracy scale. The terminal
+incumbent may differ across copies because the rule can respond to
+different histories. Each copy inherits the same remaining caps and
+stops under the same conditions. We assume both interventions are legal,
+their outcomes are well defined and integrable, and neither copy affects
+the other. Expectations condition on the same $x$ and average over
+remaining uncertainty, including any randomness in the rule. No
+independence between the paired outcomes is needed.
+
+\paragraph{Immediate and terminal margins.}
+\emph{Identity, proof review pending (R1-PROOF-POLICY).}
+Suppressing $x$ on the left, define
+\begin{align*}
+ m &= \mathbb{E}[I_1-I_0\mid x],\\
+ q^\pi &= \mathbb{E}[Y_1^\pi-Y_0^\pi\mid x],\\
+ C^\pi &= \mathbb{E}[(Y_1^\pi-I_1)-(Y_0^\pi-I_0)\mid x].
+\end{align*}
+Adding the immediate difference to the difference in subsequent gains
+cancels the two intermediate qualities. Hence
+\[
+ q^\pi(x)=m(x)+C^\pi(x).
+\]
+The continuation term measures how much more progress remains after
+keeping the edit than after discarding it. Both branches can improve
+substantially while this difference is small.
+
+\paragraph{What can a reversal cost?}
+\emph{Loss formula, proof review pending (R1-PROOF-POLICY).}
+For this comparison only, suppose we know the conditional margins.
+The immediate rule chooses $a_m=\mathbf{1}\{m>0\}$. The rule that
+maximizes terminal quality for this single intervention chooses
+$a_q=\mathbf{1}\{q^\pi>0\}$. Both discard on a tie. Given $x$, action
+$a$ has expected terminal quality $\mathbb{E}[Y_0^\pi\mid x]+a q^\pi$.
+Subtracting the value of the immediate choice from the better value gives
+\begin{align*}
+ L^\pi(x)&=(a_q-a_m)q^\pi\\
+ &= |q^\pi|\,\mathbf{1}\!\left\{
+   \mathbf{1}[m>0]\ne\mathbf{1}[q^\pi>0]\right\}.
+\end{align*}
+On a disagreement the sign of the action difference matches the sign of
+the terminal margin whenever that margin is nonzero. A terminal tie
+costs nothing even if the choices differ. An immediate tie can be costly
+when keeping leads to higher terminal quality.
+
+\paragraph{A sufficient condition for agreement.}
+\emph{Sign condition, proof review pending (R1-PROOF-POLICY).}
+If $|C^\pi|<|m|$, then $q^\pi$ has the sign of $m$.
+For $m>0$, $q^\pi\ge m-|C^\pi|>0$. For $m<0$,
+$q^\pi\le m+|C^\pi|<0$. Equality in the magnitude condition can
+produce a terminal tie, so it need not preserve the action. Even a
+larger continuation effect can reinforce the original choice.
+
+\paragraph{What we would test.}
+\emph{Empirical interpretation, proof review pending (R1-PROOF-POLICY).}
+A controller sees an estimate $\widehat m$. Changing its decision may
+correct an error in that estimate. To ask whether later gains help us
+choose, we would lock both recommendations before seeing either
+continuation, compare against a model trained on immediate gains with
+the same inputs and capacity, and audit terminal quality on fresh
+seeds. The signed payoff counts losses on mistaken switches. A test of
+a policy that makes every decision requires new searches from the start.

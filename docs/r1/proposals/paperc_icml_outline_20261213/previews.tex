@@ -1,0 +1,39 @@
+% Unselected Paper C Q2 copy. Input once. Each preview is conditional.
+% Keep the default until a reviewed, authorized fresh result is released.
+\newcommand{\PCQTwoPending}{No fresh paired estimate is available.}
+\newcommand{\PCQTwoCount}{\textnormal{[eligible roots pending]}}
+\newcommand{\PCQTwoSwitch}{\textnormal{[switch fraction pending]}}
+\newcommand{\PCQTwoDelta}{\textnormal{[mean pending]}}
+\newcommand{\PCQTwoInterval}{\textnormal{[interval pending]}}
+\newcommand{\PCQTwoControls}{\textnormal{[ordered control results pending]}}
+\newcommand{\PCQTwoMeasure}{%
+  Across \PCQTwoCount{} late digits decisions, one per root, the terminal
+  rule changed the immediate reference action on \PCQTwoSwitch{} of roots.
+  Its mean gain in audited terminal accuracy under the default continuation
+  was \PCQTwoDelta{} (paired 95\% interval \PCQTwoInterval{}), including
+  agreements at zero.}
+% Primary lower limit > 0. Report each subsequent comparison in order.
+\newcommand{\PCQTwoSupport}{%
+  \textbf{Conditional preview (support).} \PCQTwoMeasure{}
+  The interval lies above zero, supporting the predicted gain over the
+  immediate reference at this decision. \PCQTwoControls{}
+  The stronger claim that the rule identifies useful switches requires
+  gains over the matched immediate model and both constant actions.}
+% Primary upper limit < 0. Later comparisons are descriptive.
+\newcommand{\PCQTwoContradiction}{%
+  \textbf{Conditional preview (contradiction).} \PCQTwoMeasure{}
+  The interval lies below zero. Following the predicted switches hurt
+  terminal accuracy on average, contradicting the predicted benefit.
+  The remaining comparisons are descriptive. \PCQTwoControls{}}
+% Valid interval contains zero, including either endpoint.
+\newcommand{\PCQTwoUnresolved}{%
+  \textbf{Conditional preview (unresolved).} \PCQTwoMeasure{}
+  The interval includes zero. We cannot resolve the direction of the
+  gain or conclude that the rules are equivalent. The remaining
+  comparisons are descriptive. \PCQTwoControls{}}
+% No valid estimate/verdict. Never call the measurement macro here.
+\newcommand{\PCQTwoReason}{\textnormal{[stage and reason pending]}}
+\newcommand{\PCQTwoUnavailable}{%
+  \textbf{Conditional preview (unevaluated).} \PCQTwoReason{}
+  We could not test the predicted benefit. The direction remains open.}
+\newcommand{\PCQTwoReading}{\PCQTwoPending}
