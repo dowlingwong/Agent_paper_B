@@ -95,7 +95,7 @@ Four regressions cover the three paths:
 | Integrated e2e from a second checkout | **`{"ok": true}`**; all four scenarios (`/private/tmp/pb-compute-12-e2e-c`) |
 | `git diff 28fdef104..9e913126c -- r1/c3/batch.py` | empty |
 | Scope | `r1/batch/*`, `r1/tests/test_batch_integration.py`, own report docs, `SCHEMA.md` §6; `git diff --name-only` outside these is empty |
-| Matched full suite | detached tmux `pb-compute-12-suite-20261213`; base `28fdef104` finished `2026-12-13T08:03:20Z`: **147 failed, 5862 passed, 183 skipped, 25 errors**; capture `suite-base.txt` sha256 `aa81b10321fe097a510c5b512e42272be863cf1b121cc8d93c1091b396809ff1`.  Tip `9e913126c` started `08:03:20Z` from `/private/tmp/pb-compute-12-code`; capture `suite-tip.txt` pending.  **The next round must collect `suite-compare` and confirm 0 new / 0 missing failure-and-error IDs before merge.** |
+| Matched full suite | detached tmux `pb-compute-12-suite-20261213` finished `2026-12-13T08:29:15Z`; base `28fdef104`: **147 failed, 5862 passed, 183 skipped, 25 errors**; tip `9e913126c`: **147 failed, 5889 passed, 183 skipped, 25 errors** (+27 integration tests).  Failure-and-error IDs: 172 base / 172 tip, **0 new / 0 missing** (`evidence/suite-compare.txt`).  Captures `suite-base.txt` sha256 `aa81b103…`, `suite-tip.txt` `60ab956b…`. |
 
 ## Independent review
 
@@ -131,10 +131,13 @@ Four regressions cover the three paths:
 | `evidence/e2e-summary-9e913126c.json` | `b0dfea20d95294df94ce8ac49809776b2bab3fc60d43a2d55981d7384cd5c89c` |
 | `evidence/batch-tests-289.txt` | `edd19633fa93a6f98c63e80c7dcecc449e7ecc427f3b6bf3a8717bdd4906cb50` |
 | `evidence/code-sha256-9e913126c.json` | see the file; it hashes the 14 changed files at the tip |
+| `evidence/suite-base.txt` | `aa81b10321fe097a510c5b512e42272be863cf1b121cc8d93c1091b396809ff1` |
+| `evidence/suite-tip.txt` | `60ab956bf879d131907508a39e0a0183803d98e4941fc5b129c7a1254b3e3e6d` |
+| `evidence/suite-compare.txt` | `70e1abf6ee4c842f4b8f541de67ebf2645eb1fbb3e0587a3190f35fc48fded23` |
 
 ## What happens next
 
-1. **This round's next check.** The delta-2 review is ACCEPTED WITH MINORS.  The matched suite's tip phase is running in tmux `pb-compute-12-suite-20261213` (started `2026-12-13T08:03:20Z`); collect `suite-tip.txt` and `suite-compare` and confirm 0 new / 0 missing failure-and-error IDs.  If it is clean, the branch is ready for the coordinator's tier-E review and merge as inert code; the coordinator decides whether N14 must be hardened before a live stage.
+1. **This round's closing check is clean.** The delta-2 review is ACCEPTED WITH MINORS and the matched full suite finished with **0 new / 0 missing** failure-and-error IDs (tip `9e913126c`, `evidence/suite-compare.txt`).  The branch is ready for the coordinator's tier-E review and merge as inert code; the coordinator decides whether N14 must be hardened before a live stage.
 2. **Local `20261213-12` is still pending.** It must accept the schema additions, own the tested generator entry point, wire `validate_receipt` into the joint acceptance path, fix L1–L6 and move the module out of `r1/c3`. Compute's `interop.project_local_manifest` is the reference implementation, not an ownership transfer.
 3. **No production enablement.** The first real use remains the D.3c engineering smoke only after its signature and a separate coordinator enablement line.
-4. **Nothing is running on a remote host.** The only outstanding job is the local full-suite tmux session above; no HTCondor/tmux host job, lease or scheduler intent was created this round.
+4. **Nothing is running on a remote host.** The local matched-suite tmux session `pb-compute-12-suite-20261213` finished at `2026-12-13T08:29:15Z`; no HTCondor/tmux host job, lease or scheduler intent was created this round.

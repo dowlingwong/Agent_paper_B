@@ -1,0 +1,16 @@
+# Matched full-suite comparison (UTC)
+captured: 2026-12-13T08:34:44Z
+base: 28fdef104 /private/tmp/pb-compute-12-base
+tip:  9e913126c /private/tmp/pb-compute-12-code
+
+## pytest tails
+base: 147 failed, 5862 passed, 183 skipped, 2 warnings, 25 errors in 1606.55s (0:26:46)
+tip:  147 failed, 5889 passed, 183 skipped, 2 warnings, 25 errors in 1554.11s (0:25:54)
+
+## failure and error IDs (unique)
+base 172
+tip  172
+## new in tip (must be empty)
+## missing from tip (must be empty)
+
+RESULT: new=0 missing=0
