@@ -20,21 +20,34 @@ from .manifest import validate
 from .monitor import Monitor, _make_adapter
 
 
+def _unit_script(root: Path, index: int, sleep_s: float) -> Path:
+    """Write a stage-local unit script.
+
+    The manifest refuses inline-code flags (``python -c``) and absolute script
+    paths outside the stage's run/code roots, so the demo must use a real
+    script under ``<root>/run/scripts`` rather than an inline payload.
+    """
+    scripts = root / "run" / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    path = scripts / f"unit-{index}.py"
+    path.write_text(
+        "import pathlib\n"
+        "import time\n"
+        "\n"
+        f"pathlib.Path('artifact.txt').write_text('unit-{index}')\n"
+        f"time.sleep({float(sleep_s)!r})\n"
+    )
+    return path
+
+
 def build_manifest(root: Path, units: int, concurrency: int, sleep_s: float) -> dict:
     roots = []
     for i in range(units):
+        script = _unit_script(root, i + 1, sleep_s)
         roots.append(
             {
                 "root_id": f"demo-{i + 1}",
-                "command": [
-                    sys.executable,
-                    "-c",
-                    (
-                        "import time, pathlib; "
-                        f"pathlib.Path('artifact.txt').write_text('unit-{i + 1}'); "
-                        f"time.sleep({sleep_s})"
-                    ),
-                ],
+                "command": [sys.executable, str(script)],
                 "reserved_bytes": 0,
                 "peak_bytes": 0,
                 "cpu_hours": 0.01,
