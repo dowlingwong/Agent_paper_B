@@ -21,6 +21,10 @@ class Verdict:
     # A refusal that may clear on its own (a busy lane, a failed probe) is a
     # bounded block; everything else is a hard refusal that must freeze.
     transient: bool = False
+    # C3: the card is held by this stage's own in-flight sibling unit.  That is
+    # forward progress in the stage, not a stuck lane, so it never feeds the
+    # bounded transient-block counter.
+    sibling: bool = False
 
 
 def verify_unit_terminal(

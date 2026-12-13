@@ -440,8 +440,8 @@ def test_cap_reached_freezes_on_the_first_refill(tmp_path: Path):
     assert not any(e["kind"] == "blocked_cap" for e in _events(ledger))
 
 
-def test_transient_gpu_busy_block_does_not_freeze_but_does_after_the_bound(tmp_path: Path):
-    """I1: a busy lane stays a bounded block, then freezes when it persists."""
+def test_sibling_held_lane_does_not_count_as_a_stuck_block(tmp_path: Path):
+    """C3: a card held by this stage's own in-flight sibling is progress, not a stuck lane."""
     run_root = tmp_path / "run"
     run_root.mkdir()
     (run_root / "unit.py").write_text("print('unit')\n")
@@ -457,21 +457,180 @@ def test_transient_gpu_busy_block_does_not_freeze_but_does_after_the_bound(tmp_p
     assert adapter.starts == 1
     assert result.blocked == 1
     assert result.frozen is None
-    assert ledger.frozen() is None
     blocked = [e for e in _events(ledger) if e["kind"] == "blocked_cap"]
-    assert blocked and blocked[-1]["detail"]["transient"] is True
-    assert blocked[-1]["detail"]["consecutive_ticks"] == 1
+    assert blocked and blocked[-1]["detail"]["sibling"] is True
+    assert blocked[-1]["detail"]["consecutive_ticks"] == 0
 
-    for _ in range(TRANSIENT_BLOCK_TICKS - 2):
+    for _ in range(TRANSIENT_BLOCK_TICKS + 3):
         result = monitor.run_once()
         assert result.frozen is None
         assert ledger.frozen() is None
+    assert ledger.state().get("transient_blocks", {}) == {}
+    assert [e for e in _events(ledger) if e["kind"] == "blocked_cap"][-1]["detail"]["sibling"] is True
 
+
+def test_gpu_stage_freezes_when_batch_gpu_hours_is_set(tmp_path: Path, monkeypatch):
+    """C4: an environment override replaces measurement and must be unset."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1"])
+    doc["roots"][0]["gpu_uuid"] = "GPU-1"
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monkeypatch.setenv("BATCH_GPU_HOURS", "1.25")
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host",
+                      gpu_probe=lambda _uuid: True)
+    result = monitor.run_once()
+    assert result.frozen and "BATCH_GPU_HOURS" in result.frozen
+    frozen = ledger.frozen()
+    assert frozen is not None and "BATCH_GPU_HOURS" in frozen["reason"]
+    assert adapter.starts == 0
+
+
+def test_cpu_stage_ignores_batch_gpu_hours(tmp_path: Path, monkeypatch):
+    """C4: the environment guard is scoped to a stage with a GPU root."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1"])
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monkeypatch.setenv("BATCH_GPU_HOURS", "1.25")
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host")
+    assert monitor.run_once().frozen is None
+    assert adapter.starts == 1
+
+
+def test_foreign_busy_lane_still_freezes_after_the_bound(tmp_path: Path):
+    """C3 keeps the bounded stuck-lane freeze for a card this stage does not own."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1", "r2"], concurrency=2)
+    doc["roots"][0]["gpu_uuid"] = "GPU-1"
+    doc["roots"][1]["gpu_uuid"] = "GPU-2"
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host",
+                      gpu_probe=lambda uuid: uuid == "GPU-1")
+
+    for _ in range(TRANSIENT_BLOCK_TICKS - 1):
+        result = monitor.run_once()
+        assert result.frozen is None
+        assert ledger.frozen() is None
     result = monitor.run_once()
     assert result.frozen and "transient admission refusal" in result.frozen
     frozen = ledger.frozen()
     assert frozen is not None and "transient admission refusal" in frozen["reason"]
-    assert frozen["detail"]["consecutive_ticks"] == TRANSIENT_BLOCK_TICKS
+
+
+def test_gpu_env_override_charge_freezes_at_collect(tmp_path: Path):
+    """C4/D3: a wrapper-local BATCH_GPU_HOURS charge is not a measurement."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1"], root_gpu_hours=0.1)
+    doc["roots"][0]["gpu_uuid"] = "GPU-1"
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=lambda _uuid: True)
+
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    adapter.advance(
+        name,
+        "done",
+        0,
+        charge={
+            "gpu_hours": 1.25,
+            "gpu_hours_source": "env_override",
+            "cpu_hours": 0.0,
+            "money_cny": 0.0,
+            "observed_utc": iso(),
+        },
+    )
+    result = monitor.run_once()
+    assert result.frozen and "BATCH_GPU_HOURS" in result.frozen
+    frozen = ledger.frozen()
+    assert frozen is not None and "environment override" in frozen["reason"]
+
+
+def test_gpu_invalid_env_override_charge_freezes_at_collect(tmp_path: Path):
+    """C4/D3: an unparsable BATCH_GPU_HOURS is still an override, never a measurement."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1"], root_gpu_hours=0.1)
+    doc["roots"][0]["gpu_uuid"] = "GPU-1"
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=lambda _uuid: True)
+
+    monitor.run_once()
+    key, name = unit_for(monitor, "r1")
+    adapter.advance(
+        name,
+        "done",
+        0,
+        charge={
+            "gpu_hours": 0.0,
+            "gpu_hours_source": "env_override_invalid",
+            "cpu_hours": 0.0,
+            "money_cny": 0.0,
+            "observed_utc": iso(),
+        },
+    )
+    result = monitor.run_once()
+    assert result.frozen and "BATCH_GPU_HOURS" in result.frozen
+    frozen = ledger.frozen()
+    assert frozen is not None and "environment override" in frozen["reason"]
+
+
+def test_same_card_foreign_holder_still_freezes_after_the_bound(tmp_path: Path):
+    """C3: once the sibling is gone, a foreign holder on the same card freezes."""
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
+    doc = manifest_doc(run_root, ["r1", "r2"], concurrency=2, root_gpu_hours=0.1)
+    for root in doc["roots"]:
+        root["gpu_uuid"] = "GPU-1"
+    pin_roots(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    card = {"free": True}
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host",
+                      gpu_probe=lambda _uuid: card["free"])
+
+    assert monitor.run_once().frozen is None
+    assert adapter.starts == 1
+    key, name = unit_for(monitor, "r1")
+    adapter.advance(
+        name,
+        "done",
+        0,
+        charge={
+            "gpu_hours": 0.1,
+            "gpu_hours_source": "nvidia_smi_session",
+            "cpu_hours": 0.0,
+            "money_cny": 0.0,
+            "observed_utc": iso(),
+        },
+    )
+    card["free"] = False
+    assert monitor.run_once().frozen is None
+    for _ in range(TRANSIENT_BLOCK_TICKS - 2):
+        result = monitor.run_once()
+        assert result.frozen is None
+        assert ledger.frozen() is None
+    result = monitor.run_once()
+    assert result.frozen and "transient admission refusal" in result.frozen
+    assert ledger.frozen() is not None
 
 
 def test_terminal_gpu_hours_below_the_observed_bound_freezes(tmp_path: Path):
@@ -498,12 +657,13 @@ def test_transient_block_bound_survives_a_monitor_restart(tmp_path: Path):
     run_root.mkdir()
     (run_root / "unit.py").write_text("print('unit')\n")
     doc = manifest_doc(run_root, ["r1", "r2"], concurrency=2)
-    for root in doc["roots"]:
-        root["gpu_uuid"] = "GPU-same"
+    doc["roots"][0]["gpu_uuid"] = "GPU-1"
+    doc["roots"][1]["gpu_uuid"] = "GPU-2"
     pin_roots(doc)
     ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
     adapter = SyntheticAdapter(tmp_path / "sched")
-    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=lambda _uuid: True)
+    probe = lambda uuid: uuid == "GPU-1"
+    monitor = Monitor(validate(doc), adapter, ledger, owner="test", host="host", gpu_probe=probe)
     for _ in range(TRANSIENT_BLOCK_TICKS - 2):
         assert monitor.run_once().frozen is None
     assert ledger.state()["transient_blocks"] == {"r2": TRANSIENT_BLOCK_TICKS - 2}
@@ -511,7 +671,7 @@ def test_transient_block_bound_survives_a_monitor_restart(tmp_path: Path):
 
     fresh_ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
     fresh = Monitor(
-        monitor.manifest, adapter, fresh_ledger, owner="test", host="host", gpu_probe=lambda _uuid: True
+        monitor.manifest, adapter, fresh_ledger, owner="test", host="host", gpu_probe=probe
     )
     assert fresh.run_once().frozen is None
     result = fresh.run_once()

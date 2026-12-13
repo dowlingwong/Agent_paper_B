@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -147,6 +148,18 @@ class Monitor:
         self.ledger.acquire(self.owner, self.host)
         result = TickResult()
         try:
+            override = os.environ.get("BATCH_GPU_HOURS")
+            if override not in (None, "") and any(root.gpu_uuid for root in self.manifest.roots):
+                # C4: BATCH_GPU_HOURS replaces the wrapper's measured device
+                # time.  A GPU stage must run with it unset; refuse before any
+                # submission so a pilot cannot accidentally book env values.
+                reason = (
+                    f"BATCH_GPU_HOURS={override!r} is set for a GPU stage: an environment "
+                    "override replaces measured GPU hours; unset it before the pilot"
+                )
+                self.ledger.freeze(reason, by="monitor")
+                result.frozen = reason
+                return result
             if self.local_validator is None and any(root.local is not None for root in self.manifest.roots):
                 # B1: a Local-carried unit must never be verified by Compute
                 # alone.  Refuse before any submission rather than silently
@@ -449,6 +462,22 @@ class Monitor:
         ):
             self.ledger.freeze(
                 f"GPU-hour measurement for {name} produced no card sample; refusing a measured zero",
+                unit=key,
+                by="monitor",
+            )
+            return
+        if (
+            status.charge is not None
+            and unit.get("gpu_uuid")
+            and status.charge.get("gpu_hours_source") in ("env_override", "env_override_invalid")
+        ):
+            # C4/D3: BATCH_GPU_HOURS may be set in the unit's environment even
+            # when the monitor's own environment is clean (e.g. a tmux-ssh
+            # wrapper).  An override is never a measurement, so a GPU stage
+            # must not verify it.
+            self.ledger.freeze(
+                f"GPU-hour measurement for {name} came from BATCH_GPU_HOURS, not the device; "
+                "refusing an environment override",
                 unit=key,
                 by="monitor",
             )
@@ -889,6 +918,21 @@ class Monitor:
                     self.ledger.freeze(reason, unit=key, by="monitor")
                     result.frozen = reason
                     return
+                if verdict.sibling:
+                    # C3: the card is held by this stage's own in-flight unit.
+                    # Report the wait, but do not feed the bounded stuck-lane
+                    # counter: the sibling is responsible for its own progress.
+                    detail = {
+                        "root_id": root.root_id,
+                        "problems": list(verdict.problems),
+                        "transient": False,
+                        "sibling": True,
+                        "consecutive_ticks": 0,
+                        "reservation": self._reservation_for(root),
+                    }
+                    self.ledger.record_blocked("blocked_cap", key, detail)
+                    result.blocked += 1
+                    continue
                 if verdict.transient:
                     # Only a refusal that can clear on its own stays a block,
                     # and only for a bounded number of consecutive refills.
@@ -1132,6 +1176,7 @@ class Monitor:
                         False,
                         (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
                         transient=True,
+                        sibling=True,
                     )
             probe = self.gpu_probe
             if probe is None:
