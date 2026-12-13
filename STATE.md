@@ -34,6 +34,13 @@ Migration: waiting for the three inventories (cards -90).
 TSV f4eae5ce saved to ~/.paperb-coordinator/migration-20261213/). Local pushed local-20261213-01-gate-wrapper-recovery dc1f709a (no report
 yet) and is on X1 (local/20261213-08, step ~151); card 90 not yet done. Writer active (no new report). Migration waits for Local + Writer inventories.
 
+**03:07 inspection:** holder OK; panes alive. Inventories complete: Local 37de01f0 (ACTIVE gate-wrapper-base/-recovery-20261213 and the
+report worktree; must-stay gate-read-fixes-*, gate-prep-venv; 5 dirty registered worktrees for disposition; rest DONE or historical
+"preserve via copy+hash"), Writer 373b7490 (supersedes 84fb192a; 3 ACTIVE / 842 KEEP / 142 DONE; TSV c50018a7; two linked admin stores stay),
+Compute 6ee93607. **Migration phase 1 (Local .scratch + .local-round) RUNNING** (coordinator, run_local_phase.sh; per-item copy → sha256 verify →
+remove; protected/active/recent/nested-worktree paths skipped). Writer delivered writer/20261213-03 (manuscript ab203ef6; 8 main pages, three
+layouts) → same Tier D reviewer re-checking.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
