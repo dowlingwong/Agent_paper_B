@@ -2212,6 +2212,13 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-PAPERC-Q2-ORACLE-V3 | Approved (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY). One Mac CPU synthetic controls, lock and score sequence for manifest 763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b. No retry, real data or downstream stage. |
 
+### 13 December 2026 (n) — D.3c smoke: launch sequence and M9 exclusion (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+
+| ID | Decision |
+|---|---|
+| R1-D3C-LAUNCH-SEQUENCE | **Reading of the signed D.3c smoke note (coordinator).** The driver at `e277cf48` binds addendum `launch_spec_sha256` → launch spec `notes.smoke_runtime_sha256` → runtime `proposer_attestation_sha256`, and the attestation needs a running proposer (live `/health` echoing the same PID, GPU and lease; `observed_utc` ≥ 2026-12-13T11:06:17Z and ≤ 24 h old at launch). The note's line-77 check therefore precedes the WORKER lease: (1) before any lease Compute checks the signed note `519ff57e`, commits `e277cf48` and `100dd560`, the focused, matched-suite and final-fixture (`372092d7`) receipts, driver `d44cb10f` and a draft manifest; (2) the TASL-7 proposer start for the attestation is the note's §3 staging session, counted against the 6.2 GPU-h reporting threshold — no worker lease, sidecar or campaign; (3) attestation → runtime JSON → launch spec; (4) the coordinator publishes the addendum; (5) Compute rechecks note, addendum and manifest, takes the worker lease and runs the driver within 24 h without restarting the proposer. Review `review-20261213-d3c-combined-claude` (D.3c reviewer). No change to the signed note. |
+| R1-D3C-M9-RACE-EXCLUSION | **M9 matched suite accepted with one documented exclusion (coordinator).** `r1/tests/test_c3_a4_run.py::test_proc_reader_reads_live_linux_process` is a fork/exec race (passes 17/20 at base `8d7b1a3e`, 19/20 at tip `e277cf48`, same environment; neither the test nor `a4_run.py` changed); M9 attempt 2 (NumPy 2.4.4) is the matched-suite receipt with that ID excluded; the receipt passes the driver's `_validate_matched_suite_receipt`. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
