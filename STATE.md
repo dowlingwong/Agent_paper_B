@@ -299,7 +299,13 @@ incl. test rows of search-time fields, A5 predict-only file loaded for key count
 12:18 run; preceded C1 and gate). Coordinator: Compute addendum (-19), Writer STOP lifted for train/dev counts/hashes only, A5 row struck,
 reduced-X fallback 7da6b322 adopted, disclosure text adopted (writer -25). PLAN row with the gate deviations after utility.
 
-## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
+**~16:15 — MIGRATION CLOSED.** 522 items, 155.4 GiB moved to /Volumes/mac_mini_backup/paperb_worktree_archive/20261213/ (local-scratch 149 /
+68.8 GiB; local-round 79 / 59.8; compute 124 / 17.1 (+20 empty or symlink-only); writer 142 / 4.4; main-repo 27 / 5.3); 4 bundles + refs/archive/
+20261213/*; README_RESTORE.md and MIGRATION_LOG_20261213.tsv (21a7fe20) on the drive. Workers may resume their normal storage protocol
+(remove only their own clean+pushed worktrees; protected paths stay). Internal free 248 → 285 GiB net (workers wrote heavily today).
+Writer -24 non-pass manuscript (e334027d) and -25 delivered; Local -19 exact oracle implementation (643616d8; suite 0 new) → reviews after the gate.
+
+## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
 → Compute, Writer → old worktrees of the main repo. Inventory cards `<role>/20261213-90` (report only) come first. Stays in place:

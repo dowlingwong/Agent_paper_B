@@ -8,7 +8,7 @@
 -2. **(done) CRITICAL PATH (13 Dec 08:37): after you finish the card in hand, do local/20261213-10 (gate-wrapper minors in code) BEFORE any
    other card. The one-time gate read waits only for it. Then -12 (batch integration, your half), -04 (threshold).**
 
--1. **13 Dec: storage migration in progress — do card local/20261213-90 (inventory, report only) FIRST. Move/delete/remove nothing
+-1. **(CLOSED 13 Dec ~16:15 — you may again remove your own clean+pushed worktrees per the storage protocol; never touch protected paths: gate-read-fixes-*, gate-prep-venv, harness-100dd560, harness-0af0a49c.) Was: storage migration in progress — do card local/20261213-90 (inventory, report only) FIRST. Move/delete/remove nothing
    (not even your own clean worktrees) until STATE.md says "migration closed"; the coordinator is the only executor.**
 
 0. **FROZEN since 12 Dec (main 671934ca, R1-G5-TAILS-CODE-PIN-SUPERSESSION):** never edit the 11 pinned files (r1/c3/gate.py,
