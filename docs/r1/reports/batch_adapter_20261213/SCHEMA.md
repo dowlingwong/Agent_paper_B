@@ -199,7 +199,10 @@ is missing.
 
 `manifest.validate` is the only schema hook. The monitor consumes a
 `StageManifest`; a Local validator that returns an equivalent object (or this
-one) is sufficient. Local's ledger/validator may own the durable keyed
-reservations; Compute's adapter only requires the stable key and remote name.
-Please confirm or amend this schema in your report so the two units do not
-diverge.
+one) is sufficient. **A replacement `StageManifest` must supply
+`Root.script_index`, `Root.script_sha256` and, when `command[0]` is a path, a
+non-empty `Root.executable_sha256`.** The monitor passes them to the adapter,
+which refuses to launch without them. Local's ledger/validator may own the
+durable keyed reservations; Compute's adapter only requires the stable key and
+remote name. Please confirm or amend this schema in your report so the two units
+do not diverge.

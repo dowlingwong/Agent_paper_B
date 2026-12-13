@@ -162,7 +162,7 @@ def _is_under(path: str, root: str) -> bool:
         return False
 
 
-SAFE_INTERPRETER_FLAGS = frozenset({"-u", "-B", "-O", "-OO", "-S", "-q", "-v"})
+SAFE_INTERPRETER_FLAGS = frozenset({"-u", "-B", "-O", "-OO", "-S", "-q", "-v", "-I"})
 SAFE_SHELL_FLAGS = frozenset({"-u", "-e", "-x", "-v", "-n"})
 
 
@@ -218,6 +218,8 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
             # flags.  Only the substitution check still applies.
             if "$(" in arg or "`" in arg or "${" in arg:
                 raise ManifestError(f"{where}: command argument contains shell substitution {arg!r}")
+            continue
+        if arg == "--":
             continue
         if arg.startswith("-"):
             if arg in INLINE_FLAGS:

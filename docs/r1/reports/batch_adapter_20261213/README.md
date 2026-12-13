@@ -260,9 +260,19 @@ full-suite failure set is therefore unchanged on the final tip.
   foreign-held). It still cannot
   attribute a child allocation to a card, so the post-spawn occupancy check (`assert_visible`)
   remains a service-level smoke and is not claimed here.
-- **The command validator is strict by design.** It accepts one stage-local script and refuses
-  additional path-valued data/output arguments; a stage needing them must extend the reviewed
-  validator. This is a current limit, not a general-purpose job launcher.
+- **The command validator is strict by design.** It identifies exactly one stage-local script;
+  arguments after it are the script's own argv and may be path-valued. It refuses a second
+  executable or a valued flag before the script, and the pre-script flag set is limited to the
+  reviewed no-value forms (`--` and `-I` are accepted; `-c`, `-m`, `-W`, ... are refused). A stage
+  needing a second executable must extend the reviewed validator. This is a current limit, not a
+  general-purpose job launcher.
+- **Direct wrapper calls are not the production path.** The monitor always supplies the approved
+  roots, script index and both digests. A direct `python -m r1.batch.wrapper` call without
+  `--allowed-root` uses a compatibility/test fallback and is not covered by the execution-time
+  check; production code must come through the monitor.
+- **Bare executable names are PATH-trusted.** A path-valued `command[0]` is hashed and re-checked;
+  a bare allowlisted name (`python3`) resolves from the inherited trusted PATH and is not
+  content-bound.
 - **The 4.2 GPU probe is pre-F5 evidence.** Its card showed 394 MiB used and no listed app, which the
   tightened `assert_free` now refuses. The probe is retained as a historical non-evidence receipt; no
   re-run was authorised.

@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from r1.batch import gpu as gpu_mod
-from r1.batch.adapter import AdapterError, LostAck, SubprocessAdapter, SyntheticAdapter
+from r1.batch.adapter import AdapterError, LostAck, SubprocessAdapter, SyntheticAdapter, TmuxAdapter
 from r1.batch.ledger import Ledger
 from r1.batch.manifest import ManifestError, validate
 from r1.batch.monitor import Monitor
@@ -336,7 +336,7 @@ def test_review_c_f1_only_an_allowlisted_interpreter_with_a_stage_script(tmp_pat
         validate(doc)
 
 
-def test_review_c_f1_module_and_multiple_scripts_are_refused(tmp_path: Path):
+def test_review_c_f1_module_is_refused_and_post_script_paths_are_data(tmp_path: Path):
     run_root = tmp_path / "run"
     run_root.mkdir()
     (run_root / "unit.py").write_text("print('ok')\n")
@@ -603,7 +603,8 @@ def test_review_h1_executable_hardlink_or_replace_after_validation_is_refused(tm
 
     executable.unlink()
     os.link(foreign, executable)
-    ledger, _ = _run_real_monitor(tmp_path, manifest)
+    ledger, adapter = _run_real_monitor(tmp_path, manifest)
+    assert adapter.starts == 1
     assert not sentinel.exists()
     assert next(iter(ledger.state()["units"].values()), {}).get("state") != "verified"
 
@@ -618,7 +619,8 @@ def test_review_h1_executable_hardlink_or_replace_after_validation_is_refused(tm
     replacement.write_text("#!/bin/sh\nprintf 'foreign' > " + str(sentinel) + "\n")
     second.unlink()
     replacement.rename(second)
-    ledger2, _ = _run_real_monitor(tmp_path / "second", manifest2)
+    ledger2, adapter2 = _run_real_monitor(tmp_path / "second", manifest2)
+    assert adapter2.starts == 1
     assert not sentinel.exists()
     assert next(iter(ledger2.state()["units"].values()), {}).get("state") != "verified"
 
@@ -631,6 +633,9 @@ def test_review_h3_options_after_the_script_are_unit_data(tmp_path: Path):
     doc = _engineering_doc(run_root, ["python3", str(script), "--config", "cfg.yaml", "-c", "payload"])
     parsed = validate(doc)
     assert parsed.roots[0].script_index == 1
+    for form in (["python3", "-I", str(script)], ["python3", "--", str(script)]):
+        doc["roots"][0]["command"] = form
+        assert validate(doc).roots[0].script_index == 2
     # A valued flag before the script is still refused.
     doc["roots"][0]["command"] = ["python3", "-W", "decoy", str(script)]
     with pytest.raises(ManifestError):
@@ -648,5 +653,15 @@ def test_review_h2_adapter_refuses_roots_without_validation_digests(tmp_path: Pa
     with pytest.raises(AdapterError):
         adapter.submit(
             "h2", "h2-key", [str(executable), str(script)], run_root / "h2", "tok",
+            allowed_roots=(str(run_root),),
+        )
+
+    def _runner(_argv):  # pragma: no cover - must not run
+        raise AssertionError("TmuxAdapter must refuse before starting a session")
+
+    tmux = TmuxAdapter(_runner)
+    with pytest.raises(AdapterError):
+        tmux.submit(
+            "h2-tmux", "h2-tmux-key", [str(executable), str(script)], run_root / "h2-tmux", "tok",
             allowed_roots=(str(run_root),),
         )
