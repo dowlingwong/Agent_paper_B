@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 2e47a4395 · gate read COMPLETE (non-pass); main unfrozen · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 90f25c5c9 · gate read COMPLETE (non-pass); main unfrozen · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -310,6 +310,10 @@ review (957457f1) + PLAN §10 13 Dec (l) R1-GATE-PRIMARY-READ-COMPLETE (non-pass
 main 2e47a4395 (D8 + authority PASS). Next: Writer -24 manuscript non-pass (verify numbers vs record; add dup/wdbc/utility macros), batch joint
 inert merge (local -20), Paper C outline merge, oracle exact implementation review (local -19), C1 manuscript table.
 
+**16:38 inspection:** holder OK; panes alive. Merged the integrated batch tree (local-20261213-20-batch-joint 73c83a54; INERT; 350 batch tests;
+no other importer; D8 OK; pins identical) → main 90f25c5c9. Writer -24 manuscript non-pass + sensitivity/utility tables → gate first reader checks
+numbers. Local -19 oracle launch candidate 671ef24e → launch acceptance by the Q2 reviewer, then coordinator signature. Compute next: D.3c M9 attempt 2.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -322,6 +326,7 @@ Workers move or delete nothing until "migration closed".
 ## Queues (13 Dec)
 
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
+NEXT ORDER (16:45): -10 D.3c M9 attempt 2 (fresh root, NumPy 2.4.4) → addendum → launch; -18 batch GPU conditions on main 90f25c5c; -13 budget pilot readiness; -14 remote storage inventory (finish; 216 UNKNOWN to classify).
 000. DONE `compute/20261213-17` gate read complete: step5 d600fb27, primary 5ecbc539, dup a5833620, wdbc bd077dba, utility e90bcc6a
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
