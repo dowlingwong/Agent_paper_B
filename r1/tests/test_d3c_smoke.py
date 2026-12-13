@@ -463,7 +463,8 @@ def test_signed_note_accepts_addendum_resolved_pins(tmp_path):
 
 def test_real_draft_signature_passes_binding_validation(tmp_path, monkeypatch):
     world = _world(tmp_path)
-    fixture = (Path(__file__).parent / "fixtures/d3c_smoke_note_d9adc780_signed.md")
+    fixture = tmp_path / "signed-draft.md"
+    fixture.write_bytes((Path(__file__).parent / "fixtures/d3c_smoke_note_d9adc780_signed.md").read_bytes())
     note, note_sha = S.load_signed_note(fixture, _sha(fixture))
     runtime = world["runtime"]
     binding = json.loads("\n".join(S._fenced_blocks(world["binding"].read_text())[-1]))
@@ -533,8 +534,10 @@ def test_output_root_inside_checkout_is_refused(tmp_path, root_kind, label):
     assert not out.exists()
 
 
-def test_failed_baseline_seals_engineering_stop(tmp_path):
+def test_failed_baseline_seals_engineering_stop(tmp_path, monkeypatch):
     world = _world(tmp_path)
+    monkeypatch.setattr(S.O, "_account_campaign", lambda *_args, **_kwargs: {"failed_proposals": 0})
+    monkeypatch.setattr(S.O, "_check_ended_on", lambda *_args: None)
     lease, sidecar, factory, admissions = _injected(world)
 
     def failed_baseline_factory(arm, node, seed):
