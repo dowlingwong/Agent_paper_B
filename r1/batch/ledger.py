@@ -253,6 +253,7 @@ class Ledger:
             "unverified_charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
             "infra_roots": [],
             "first_attempt_outcomes": {},
+            "batch_closes": {},
             "last_event": None,
         }
 
@@ -475,6 +476,9 @@ class Ledger:
                 unit.setdefault("duplicates", []).append(event["utc"])
         elif kind == "stage_body_bind":
             state["stage_body_digest"] = event.get("stage_body_digest")
+        elif kind == "batch_close":
+            close = event.get("close") or {}
+            state.setdefault("batch_closes", {})[str(close.get("batch"))] = close
         elif kind in {"blocked_disk", "blocked_cap", "stage_init", "writer_acquired", "writer_takeover"}:
             pass
         else:
@@ -616,6 +620,16 @@ class Ledger:
     def record_blocked(self, kind: str, unit: str, detail: dict | None = None) -> None:
         self.append(kind, unit=unit, detail=detail or {})
 
+    def record_batch_close(self, close: dict) -> None:
+        """Seal one hash-linked batch receipt; a replay changes nothing."""
+        number = int(close.get("batch", 0))
+        existing = (self.state().get("batch_closes") or {}).get(str(number))
+        if existing is not None:
+            if existing.get("close_sha256") != close.get("close_sha256"):
+                raise LedgerError(f"conflicting batch close for batch {number}")
+            return
+        self.append("batch_close", close=close)
+
     # --------------------------------------------------------------- controls
     def freeze(self, reason: str, unit: str | None = None, by: str = "monitor") -> None:
         atom = {
@@ -689,5 +703,6 @@ class Ledger:
             "unverified_charges": dict(state.get("unverified_charges", {})),
             "infra_roots": list(state.get("infra_roots", [])),
             "first_attempt_outcomes": dict(state.get("first_attempt_outcomes", {})),
+            "batch_closes": dict(state.get("batch_closes", {})),
             "seq": state.get("seq"),
         }

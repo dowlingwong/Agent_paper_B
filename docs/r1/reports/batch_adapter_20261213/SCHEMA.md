@@ -228,3 +228,34 @@ which refuses to launch without them. Local's ledger/validator may own the
 durable keyed reservations; Compute's adapter only requires the stable key and
 remote name. Please confirm or amend this schema in your report so the two units
 do not diverge.
+
+## 6. v1.1 integration additions (`compute/20261213-12`)
+
+These are additive; a v1 manifest without them still validates.  The integration
+rule is **one Compute unit = one Local root**, never one unit per child.
+
+| Field | Meaning |
+|---|---|
+| `pins` | The accepted Local `pins` object, carried verbatim into every Local receipt. |
+| `roots[].local` | The accepted Local root verbatim (`root_id`, `task`, `children`, `seeds`, `arms`, `budgets`, `audit_policy`). Its presence makes the root *Local-carried*: the driver must write `local_receipt.json`, and the monitor will not verify the unit without Local's validator. |
+| `roots[].worker` | Optional worker identity for `caps.per_worker`. |
+| `roots[].tokens`, `roots[].device_hours`, `roots[].money_usd` | Optional per-root counters for the remaining hard caps. |
+| `batch.boundaries` | `["task"]`; the mandatory Local task boundary.  Compute's refill never crosses an unclosed batch. |
+| `caps.per_arm`, `caps.per_worker` | Object of non-negative integer unit limits. |
+| `caps.max_tokens`, `caps.max_device_hours`, `caps.max_money_usd` | Aggregate hard caps in their own units. |
+| `stop.liveness_timeout_seconds` | Freeze a running unit whose adapter-reported start age exceeds it.  This is an engineering liveness guard, never a scientific outcome. |
+| `accounting.max_charge_age_seconds` | A charge report older than this freezes the unit; a report without `observed_utc` is stale. |
+| `accounting.charge_tolerance` | Numeric tolerance for the independent-charge comparison (default `1e-6`). |
+
+The one canonical ledger is Compute's `ledger.jsonl`.  Local's `validate_receipt`
+is called with a read-only snapshot projected by `r1.batch.interop.snapshot_for_local`;
+there is no second ledger and no Local ledger write.  `r1.batch.interop.close_batch`
+seals a `r1.batch.batch-receipt/v1` record with `previous_close_sha256` and
+`close_sha256` after a full reconciliation (`jobs`, `leases`, `billing`,
+`artifacts` all empty).
+
+The unit driver writes `local_receipt.json` in its attempt directory with:
+`status` (optional), `start_hash`, `restore_hash`, `run_ids`, `job_ids`,
+`seed_sets`, `checksums`, `resources`, `missingness`, `aa` and
+`failure_cause`.  The wrapper records it in `status.json`; the monitor supplies
+`owner`, `pins`, `children`, `order`, `charges` and the process charge verdict.
