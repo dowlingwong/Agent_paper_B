@@ -263,3 +263,58 @@ python -I docs/r1/reviews/threshold_proposition_review_20261213/rederive.py
 |---|---|
 | threshold_proposition_review_20261213/rederive.py | `fd346c98216d3c51f0f3a52bc33643c774da3f99c62493da6680af646bec3e53` |
 | threshold_proposition_review_20261213/rederive_output.txt | `a9f894b81e5e5b8d650dc9ddd6c2605ca7b60e3494e5d464033e1422636d317f` |
+
+## Re-check 13 Dec
+
+**Scope.** writer/20261213-29 (report `cb092154c` on `origin/coord/writer`). Manuscript branch
+`writer-20261213-29-threshold-fixes` at `cbe40fb2665be3229102756238ab6a4f10ab7001` (two commits on `5349b60e`; only
+`sections/appendix.tex`, `sections/app_results_main.tex` and a comment in `generated/numbers.tex` changed). Research
+branch `writer-20261213-29-threshold-design` at `09a4a9a309c7183584d3e1b125c71f010c238994` (only DESIGN.md changed).
+File hashes match the Writer's report: appendix.tex `0da69c18…`, app_results_main.tex `2bf6530f…`; `theory.tex` is
+unchanged (`17738eb3…`).
+
+**Verdict: ACCEPT.** One optional edit is listed below.
+
+| Item | Where (cbe40fb2) | Against §4 | Result |
+|---|---|---|---|
+| D1 | `app_results_main.tex` 141–143; `tab:app-dispersion` caption; numbers.tex comment | "A2's constant threshold" removed everywhere. The comparator is a fixed task threshold with keep when H_n > c. A2's noise depends on kind (5/7 tasks, verified earlier). Closed-loop A2 can verify. | done |
+| D2 | `app_results_main.tex` 143; caption | "no fixed sign" sentence, matching the recommendation; the erroneous sentence is removed | done |
+| D3 | `appendix.tex` 68–85 | Var_w defined (population, E_w); averaged inequality stated for a constant c; bound-minimiser ≠ loss-minimiser; kind-dependent c(X) handled within kind | done |
+| D4 | proof, `appendix.tex` 239–245 | The proof is now self-contained: V′(u) = f_n(u)(τ²/s²)(t\* − u), plus a σ_n = 0 sentence. It no longer cites the σ_d > 0 proof. Verified against my checks 1a, 1c and 1e. | done |
+| D5 | `appendix.tex` 68 | w = 0 ⇔ π_n = 1 (τ_n > 0), outside the premise, zero by the no-op argument; E[w] = 0 ⇒ both sides 0 | done |
+| D6 | `appendix.tex` 58–65 | σ_n ≥ 0, "keeps when H_n > t̃", "a kept no-op pays zero", s_n² defined | done |
+| Placement and status | `appendix.tex` 8; "(pending review)" heading; `theory.tex` figure caption | The proposition and decomposition stay in the appendix. The main text is unchanged. The status note now says that the current statement, proof and extension await the independent proof check and the coordinator check, and that known-parameter checks do not establish held-out prediction. This is accurate and claims no author check. | done |
+| New mathematics | whole diff | No claim beyond those derived or recommended in §1/§4. Every new sentence is covered: the σ = 0 derivative, the averaged inequality, both-sides-zero, within-kind decomposition, and the empirical 5/7 count. | none found |
+
+**Optional edit (not blocking).** `appendix.tex` line 68: "with $t=0$ by convention" is unnecessary. t\*_n = −μ_nσ_n²/τ_n²
+is defined whenever τ_n > 0, and a zero-weight term contributes nothing whatever t is. It also reads as overriding
+"write t = t\*_n" two sentences earlier. Delete the clause, or say "(t is irrelevant there)".
+
+The dropped (NF)/(NI) sentence in `app_results_main.tex` is acceptable. The new text says the estimate covers neither
+screening nor later reinvestment, and it remains per proposal.
+
+**§4C draft (DESIGN.md revision 2): amendments complete.**
+
+| # | Amendment | Result |
+|---|---|---|
+| 1 | Fitted exact gap L̂ is the sole primary score; P is diagnostic; frozen 0 ≤ L̂ ≤ P check; floor hits by kind | done |
+| 2 | Primary static cutoff is c(X) = −μ₂σ_cmp(X)²/τ₂² with the same σ as the full rule; c₀ with σ_node is secondary | done |
+| 3 | Repeated (task, incumbent, candidate) triples excluded before scoring, with match fractions published; label-seed overlap or unprovable separation is a hard **stop**; fresh audit registry for prospective roots | done |
+| 4 | Development is descriptive only, and no result of either sign supports or refutes the prediction | done |
+| 5 | Planning density stated (about 26/task, 9/third, 1–2 switches/extreme); "contributing start" defined (B(r,k) > 0) with switch and nonzero-payoff counts also reported | done |
+| 6 | Paired calibration intervals for Z/d − L̂ and Z/d − P, plus overall mean Z/d; interpretations ("challenges the model, not the inequality"; "full rule loses on average even if G > 0") | done |
+| 7 | G2 constants and D28 noise summary pinned by SHA-256 with D21 provenance; substitution from development labels rejected | done |
+| 8 | Drift screen [0.20, 0.47] before outcomes, applied to fresh blocks too; no recut | done |
+
+The revision authorizes nothing. The inventory decision is unchanged in scope.
+
+**Build (default layout, non-pass).** `latexmk -pdf -interaction=nonstopmode -halt-on-error` at `cbe40fb2` in a
+separate worktree: exit 0, 47 pages, main text ends on page 8 (Impact Statement on page 9), 0 overfull boxes, 79
+underfull, no undefined references or citations. Proposition C.6 and the decomposition render on page 23 as written.
+The local PDF SHA-256 is `5490b9c3…`; it differs from the Writer's because PDFs embed timestamps.
+
+**Text for the R1-PROOF-POLICY AI check to rate** (paper_B_manuscript `cbe40fb2665be3229102756238ab6a4f10ab7001`):
+`sections/appendix.tex` lines 58–65 (statement of `prop:app-gap`), 67–85 (`app:offset`, "Dispersion and offset") and
+239–245 (proof of `prop:app-gap`), read with their premises in `sections/theory.tex` lines 6–24 (definition of V and the
+closed form of `prop:onestep`). If the optional edit is applied, the check should rate the revised commit instead.
+This re-check is not that check, and it is not the coordinator spot check.
