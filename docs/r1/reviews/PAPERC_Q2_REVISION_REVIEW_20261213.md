@@ -332,3 +332,94 @@ R1-PAPERC-Q2-DEV-FREEZE.
 
 Re-check artifacts: scratch worktree `~/.paperb-coordinator/rev-q2-20261213` (now detached at `21f2f1cb7`),
 `.rev2/sim2.py`, `.rev2/out2.txt`, `.rev2/explicit.py`.
+
+## Freeze review 13 Dec
+
+| Item | Value |
+|---|---|
+| Authority | PLAN §10 13 Dec (e) **R1-PAPERC-Q2-DEV-FREEZE** (author), on `origin/main` |
+| Export | `origin/coord/compute` `91170840f` (`reports/20261213-11-q2-dev-export/`, export branch tip `d103076a5`) |
+| Freeze | `origin/writer-20261213-16-q2-freeze` @ `e52bb5aaff9d954c578d3b107f35a5009fa1cfb5` (parent `e0fce5356`, the export check, came before fitting); reports `9ce9f92ac` and `819dbbd9a` on `origin/coord/writer` |
+| Data boundary | Development only. I used the export and re-ran the exporter against the released record directory on `main` `9ba9d52de`. No test, evaluation, host or credential access. |
+
+**Verdict: the STOP is genuine and robust. Accept the export and the freeze.** On the late development
+states, a1 is identical to always-keep. No legal split, LOO refit or leaf size produces a late discard
+group. Defer Q2 digits E2 collection; no joint sizing is needed.
+
+### 1. Export
+- All seven `SHA256SUMS` entries verify.
+- Re-running the committed `q2_dev_export.py` (Python 3.11.5, `--rev 9ba9d52de`) reproduces `roots`,
+  `actions`, `targets` and `branches` **byte for byte**. `summary.json` differs only in `exported_utc`.
+- The exporter `git archive`s only `docs/r1/reports/paperc_digits_e2_fork_20261206`, which holds the
+  released capture copies already on `main`. It verifies the capture manifest first and reads no test or
+  evaluation path.
+- Counts are 24 roots / 48 repetitions / 96 branches, 15 late, one natural keep (s54090), and ties
+  15/12/10. These match RESULT.md and the fork review. Selection p = 1/20 for all roots.
+- Every field v2 needs is present: H, tie, validity, novelty, effective-change, legal actions, budgets,
+  forecast constants, natural action, five features, per-repetition q and immediate, tie flags, hashes.
+- **Minor:** the capture manifest has **113** entries (113/113 OK; sha `569adf8e…`), not the 110 stated
+  in the Compute report. The Writer flagged this; the report text should be corrected.
+
+### 2. Freeze followed v2
+My recomputation uses exact rationals from the serialized decimals and the v2 rules: five ordered
+features, equal normalized weights, ≥ 8 roots per child, strict-improvement ties by feature order then
+midpoint, positive keep / negative discard / zero copies a0. It reproduces the Writer's freeze exactly:
+- **Eligibility:** all 24 roots pass the fresh filter, so 15 late roots remain. Recomputed a0 matches
+  the recorded action and `m_hat` on 24/24.
+- **a1** splits on exact measurement tie at 1/2. Leaf means are +0.002383 (9 non-tie roots) and
+  +0.000353 (15 tie roots). **Both are positive, so a1 keeps everywhere.**
+- **aI** splits on m/σ at −0.138769, discarding on the left (8 roots) and keeping on the right (16 roots).
+- **Late profile (a1, a0, aI):** 100: 4, 101: 10, 111: 1. Differences between a1 and a0/aI/aK/aD are
+  14/4/**0**/15.
+- **LOO:** a1 keeps its split feature in 22/24 fits and keeps 15/15 held-out late roots. aI keeps its
+  feature in only 14/24 (< 16), so the immediate control also fails the stability rule.
+
+No rule, threshold or population was changed after fitting. The identical recomputation under the
+pre-registered v2 rules confirms there was no tuning.
+
+### 3. Robustness (descriptive, not a rescue)
+- In all 24 LOO refits, a1 never discards a late root.
+- Of all 50 candidate a1 splits at **any** leaf size, exactly one has a negative leaf. That leaf is a
+  single early root (m/σ ≤ −2.199) and the split is illegal under the leaf minimum.
+- Only 1 of 15 late roots has a negative two-repetition mean q (−0.00167). Three are exact zeros and the
+  late mean is +0.000901.
+- No alternative leaf minimum, late-only fit or feature choice could yield a supported discard group.
+  None should be tried post hoc.
+
+### 4. What the STOP means for Paper C
+Honest wording, suggested:
+
+> "On 24 development roots (15 late E2 states), a depth-one tree trained on terminal keep-minus-discard
+> outcomes predicted *keep* at every late state and was identical to always-keep, including under all
+> leave-one-out refits. The development data therefore give no state-dependent switch to test, and a
+> fresh paired experiment of this design could not attribute any gain to continuation predictions.
+> The descriptive pattern is a near-uniform, small terminal advantage of keeping (14 of 15 late roots
+> non-negative) against a reference rule that discards measurement ties. This points to a global
+> preference or threshold calibration, not state-dependent lookahead."
+
+What the STOP does **not** show:
+- It is not evidence that the immediate rule is sufficient. a0 discards where keeping looked weakly
+  better, and the matched immediate tree aI also keeps on 11/15 late roots.
+- It is not evidence that continuation value is absent in general. With 24 roots and root-level
+  SD ≈ 0.0023, heterogeneity of the needed size (≈ 0.001) is not detectable.
+
+The supportable classification is **"no predictable sign change from these features on this decision
+(insufficient support for a state-dependent rule)"**. It should not be reported as "immediate rule
+sufficient" or "continuation irrelevant".
+
+### 5. Next step
+- **Close the digits E2 late Q2 real-fork line as a development STOP.** No collection, joint sizing,
+  loss simulation or redesign on these roots.
+- **Record the always-keep vs a0 contrast as descriptive only.** It is a threshold or global-preference
+  question, closer to Paper B calibration than to looking ahead.
+- **Cheap alternative worth designing:** PAPER_C_PLAN §3 steps 1–2. These are oracle and synthetic
+  worlds with exact finite-budget DP, where switch regions and their predictability are known by
+  construction. It is CPU-only desk work and tests the prediction where it can actually fail.
+- **Not cheap:** any new real-task Q2 (earlier states, E1, or a task with real heterogeneity). It needs
+  its own support study, costing and approval, and should come after the oracle results show a regime
+  where switches are predictable.
+- **Author:** a short PLAN row recording the STOP, the wording above and "Q1/Q3 unchanged" is
+  sufficient. No new approval is needed to stop.
+
+Re-check artifacts: `~/.paperb-coordinator/rev-q2-20261213/.rev3/` (`freeze_check.py`, `rerun/`, verified
+`export/`).
