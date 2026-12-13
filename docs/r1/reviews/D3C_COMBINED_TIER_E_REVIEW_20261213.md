@@ -242,3 +242,116 @@ FINAL VERDICT: CHANGES REQUIRED (X1 Local, X2 Writer; minors M1–M10 non-blocki
 - **Pins.** At `31d57463`, 27 of the 29 pins are unchanged. `d3c_runner.py` `e71b2948…`, `SHA256SUMS` `8b1840a5…`, `e1_record.json` `f9948ba0…` and `d3c_control.py` `9fe873d4…` all match the draft.
 - **Signature procedure.** Draft and driver now agree: the author changes only the three signature fields, and the coordinator supplies the rest in the addendum.
 - **M4–M7** are present.
+
+---
+
+## Launch-commit acceptance (2026-12-13)
+
+**Verdict: ACCEPT `coord-20261213-d3c-launch-r2` @ `e277cf48dbfa0ea811329f457e19ee3ff13c19b7` (tree `6126764e5e650c7cba17ffc1589fc5f2bfd16075`) as the D.3c smoke launch paper commit**, under the launch-commit rule of the signed note.
+
+### Composition
+
+- **Merges.** `e277cf48` is main `80431e48` plus two merges: X3 `3388f7471` and S3 `982a1779b`.
+- **Delta from the previously checked candidate.** I first checked `5060e41b`, built on main `9ba9d52de` with the same two merges. `git diff 5060e41b e277cf48` touches only four documentation files: `docs/r1/PLAN.md`, `coordinator.md`, `canon/README.md` and `canon/agents/coordinator/SOUL.md` (21 insertions, 2 deletions).
+  - None of the four is a Python file, a pinned file or a file in the D.3c import closure.
+  - Every check below therefore carries over from `5060e41b`.
+- **R1-COORDINATOR-EXPERIMENT-AUTHORITY** does not change this smoke, which the author signed directly.
+
+### Checks
+
+**1. Launch-commit rule.**
+- **Pins.**
+  - 27 of the 29 research pins are byte-identical to `8d7b1a3e`.
+  - The five replaced or added pins match the signed draft: `d3c_runner.py` `e71b2948…`, `SHA256SUMS` `8b1840a5…`, `e1_record.json` `f9948ba0…`, `d3c_control.py` `9fe873d4…` and `d3c_smoke.py` `d44cb10f…`.
+  - The 4 harness pins match at `100dd560` (tree `43d9078b…`).
+- **Main changes since `8d7b1a3e`.** I walked the full static import closure of the D.3c modules, function-local imports included (92 files).
+  - The only main-changed files inside it are `r1/c3/release.py` and `release_prerequisites.py`.
+  - These are reachable only through lazy imports inside non-smoke functions, for example `offline_eval.guard_raw_label_path` and `audit`.
+  - The signed note names them as qualifying: "The unrelated G.5 `r1/c3/release*.py` changes qualify".
+  - I checked at runtime that importing `r1.c3.d3c_smoke` and running the full synthetic smoke suite loads no `r1.c3.release*`, `r1.batch*`, `r1.c3.batch` or `r1.c3.d3_gate_output` module.
+  - `r1/batch/*`, `r1/c3/batch.py` and `r1/c3/d3_gate_output.py` are outside the closure.
+  - **This corrects M7.** release*.py is reachable through lazy imports, but it is never loaded on the smoke path.
+
+**2. Signed note.**
+- I copied `docs/r1/authorizations/D3C_SMOKE_AUTHORIZATION_20261213.md` (SHA-256 `519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440`) outside the checkout.
+- It differs from the `62a9431d` draft only in `approved`, `signed_by` and `signed_utc` (`2026-12-13T11:06:17Z`).
+- `load_signed_note` at the launch commit accepts it. The three launch fields read `<pin>`.
+- **Minor.** The note is also committed on main, so a copy sits inside the launch tree. The driver reads only the path it is given and refuses a path inside the checkout. Compute must therefore pass the outside copy. The bytes are identical.
+
+**3. Tests.** All runs used harness `100dd560`, from a fresh GitHub clone at `~/.paperb-coordinator/rev-harness-100dd560`. The earlier Local scratch harness checkouts had been removed by someone else.
+
+| Lane | Result |
+|---|---|
+| Focused: `test_d3c_smoke.py`, `test_d3c_smoke_harness.py`, `test_d3c_runner.py` | **65 passed, 1 skipped** (Linux-only test) |
+| All `r1/tests/test_d3c_*.py` | **204 passed, 3 skipped** (2 expected fixture-lane skips plus the Linux-only test) |
+
+**4. Matched full `r1/tests`.**
+- Setup:
+  - serial runs, a fresh TMPDIR for each lane;
+  - `COPYFILE_DISABLE=1` and one-thread BLAS;
+  - `AR_HARNESS_ROOT` = harness9b `9bb41680`, the same for both lanes;
+  - `--continue-on-collection-errors`.
+- Results:
+
+  | Lane | Failed | Passed | Skipped | Errors |
+  |---|---|---|---|---|
+  | Base main `9ba9d52de` | 80 | 5,934 | 180 | 27 |
+  | Tip `5060e41b` | 80 | 5,974 | 183 | 27 |
+
+- **FAILED/ERROR IDs: 107 = 107, with 0 new and 0 missing.**
+- **Note.** The driver's matched-suite receipt contract requires `base_commit` = the note's `paper_commit` = `8d7b1a3e`, and `tip_commit` = the launch commit. Compute's M9 receipt must therefore be produced with base `8d7b1a3e` and tip `e277cf48`. The comparison above answers the coordinator's question, but it is not that receipt.
+
+### 5. What the launch-binding addendum must contain
+
+The addendum is the last fenced JSON block of a Markdown file kept outside the checkout. It must have **exactly** these keys, with schema `r1_d3c_launch_binding/v1`:
+
+- **`note_sha256`:** `519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440`.
+- **`launch_spec_sha256`:** the SHA-256 of the `r1_d3c_launch/v1` launch spec. The spec has:
+  - stage `d3c_smoke`;
+  - `paper_commit` = `e277cf48dbfa0ea811329f457e19ee3ff13c19b7`;
+  - `harness_commit` = `100dd560…`;
+  - `counted_in_w` / `per_call`;
+  - pins `a2_constants`, `a3_model`, `a5_model`, `analysis`, `arms_frozen_record`, `dataset`, `sidecar`, `start_code` and `worker_runtime`;
+  - in `notes`: `smoke_runtime_sha256`, `independent_review_commit` and `launch_id_and_fresh_attempt_root`.
+- **`independent_review_commit`:** the commit that records this section on `review-20261213-d3c-combined-claude`. It must equal `spec.notes`.
+- **`launch_id_and_fresh_attempt_root`:** `"<launch_id>:<resolved absolute out_root>"`.
+  - The root must not exist yet.
+  - It must lie outside the paper checkout, the harness and the node tree.
+  - It must equal `spec.notes`.
+- **`driver_sha256`:** `d44cb10f11953c87c22d85747f6cb5ab3e1015dac29d8cf059fd46c3d046d0f4`.
+- **`final_fixture_receipt_path` and `final_fixture_receipt_sha256`:**
+  - Compute regenerates the receipt with `tools/d3c_final_fixture_receipt.py` at `e277cf48`, tree `6126764e…`, on harness `100dd560`.
+  - The receipt must be PASS, with 0 skips.
+- **`matched_suite_receipt_path` and `matched_suite_receipt_sha256`:** the M9 receipt.
+  - Schema `d3c_s2_matched_full_suite/v1`.
+  - Base `8d7b1a3e`, tip `e277cf48`.
+  - Exact command: `python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/tests`.
+  - Five `focused_checks` evidence files: `fixture`, `feature_bytes`, `noise_floor_import_closure`, `t0_loop_identity` and `audit_readiness`.
+  - The `fixture` evidence has two lanes:
+
+    | Lane | Harness | Expected | Log |
+    |---|---|---|---|
+    | static | `0af0a49c` | 5 passed | path and SHA-256 recorded |
+    | launch | `100dd560` | 1 passed | path and SHA-256 recorded |
+
+- **`prior_attempts_path` and `prior_attempts_sha256`:** for attempt 1, `{"schema":"d3c_prior_attempts/v1","current_attempt":1,"attempts":[]}`.
+- **`paper_file_pins_sha256`:** the canonical hash of the runtime `paper_file_pins` map. The map must include `d3c_smoke.py`, `d3c_control.py` and `d3c_runner.py`.
+- **`harness_file_pins_sha256`:** the canonical hash of the runtime `harness_file_pins` map. The map must include `campaign_v2_diff.py`.
+- **`snapshot_policy_path` and `snapshot_policy_sha256`:** a `d3c_snapshot_policy/v1` file with:
+  - `code_only_snapshot`, `data_symlink` and `external_symlinks` all `true`;
+  - `dataset_manifest_sha256` = `spec.pins.dataset`;
+  - a 40-hex `approved_review_commit`.
+
+**Host and runtime pins.** These live in the runtime JSON (`d3c_smoke_runtime/v1`), whose hash is `spec.notes.smoke_runtime_sha256`:
+- worker host, GPU UUID and model;
+- CPU list without CPUs 8–11;
+- `worker_memory_limit` equal to cgroup `memory.max`, with swap 0;
+- `lease_paths`, including the placement lease;
+- Q6(a) placement request;
+- sidecar URL, command and runtime;
+- `interpreter`;
+- `own_pids`, with `worker_pids` empty;
+- the A3 and A5 artifact paths;
+- proposer identity, and a TASL-7 attestation that has a different GPU, is dated after `2026-12-13T11:06:17Z` and is no more than 24 h old at launch;
+- the run-budget basis;
+- the fixed E1 fixture path and SHA-256.
