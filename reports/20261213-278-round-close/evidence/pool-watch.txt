@@ -1,0 +1,33 @@
+== pool/hosts read-only 2026-12-13T09:23:39Z ==
+-- condor_q totals:
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+-- dwong:
+-- foreign:
+760341 friemer 2
+-- gpu slots:
+deepthought2.etp.kit.edu 1 Unclaimed Idle false
+deepthought.etp.kit.edu 2 Unclaimed Idle false
+g4401.nemo.privat 1 Unclaimed Idle false
+g4401.nemo.privat 1 Unclaimed Idle false
+-- deepthought:
+ 10:23:42 up 116 days,  3:43,  1 user,  load average: 1.34, 1.52, 1.29
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         339           3         139         472
+-- TASL-2:
+NVIDIA GeForce RTX 4090, 394 MiB, 0 %
+no server running on /tmp/tmux-1008/default
+-- TASL-7:
+NVIDIA GeForce RTX 4090, 9872 MiB, 97 %
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+-- Ada:
+0, 6175 MiB, 100 %
+1, 6240 MiB, 100 %
+2, 12139 MiB, 45 %
+3, 12705 MiB, 44 %
+4, 12409 MiB, 55 %
+5, 3242 MiB, 0 %
+6, 3196 MiB, 95 %
+7, 2959 MiB, 95 %
+paperb procs:
+578495 bash -c nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader; echo "paperb procs:"; pgrep -u zli538 -af "paperb|paper_B" 2>/dev/null | head -3
