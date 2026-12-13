@@ -30,3 +30,28 @@ No host access, evidence job, gate invocation on evidence, partition read or ret
   reserve the exclusive attempt directory and record before creating its checkout.
 
 The local worker owns the matched suite. Tier-E and author confirmation remain necessary for execution.
+
+## Round 2 — ACCEPTED
+
+Rechecked `829a709de32814d38f130f3f9c043ff763509cdc` against the round 1 findings and
+the published ruling at `99abe5f2c`. The diff remains confined to the same three files.
+`git diff --check` passed. With gate-prep Python and harness9b, a fresh TMPDIR and
+`python -m pytest -q -p no:cacheprovider r1/tests/test_d3_gate_output.py --tb=short`,
+54 tests passed in 37.65 seconds.
+
+- **B1 closed.** I repeated my independent proposal-only control and three faults.
+  The control passed. Missing T0 test rows, entirely inert T0 dev proposals and
+  complete test overlap with train were each refused in the table preflight.
+  The new regression also exercises the frozen 16-node mapping with synthetic tables,
+  a late G.5 sigma mismatch, an absent T0 dev split, no G.5 dev candidates and
+  sweep1-to-sweep2 repeats, with source and partition spies. T1 omission remains
+  possible under the pinned builder's declared split rules.
+- **B2 closed.** The wrapper checks the nearest existing output ancestor before
+  staging. Receipt, table, prediction and G.1b metadata paths have redirection
+  checks. The new path and published receipt proof cases passed.
+- **Procedure clarified.** The plan retains the staged G.5 copy and first attempt
+  scene, reserves the fresh record before checkout creation and uses the path-only
+  wrapper. Neither this review nor the synthetic tests authorize a host invocation.
+
+The matched full-suite comparison and coordinator tier-E review remain separate
+conditions. No actual host tables, partitions, predictions or gate values were read.
