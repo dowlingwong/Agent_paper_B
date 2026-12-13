@@ -33,6 +33,13 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    development roots s54072–s54095 (already-collected development forks, no test data) to freeze the rules on development only.
    Recommendation: approve the read-only export + development-only desk freeze; no fresh cohort.
    Proposed reply (NOT yet given by the author): `批准 Paper C Q2 开发期只读导出：s54072–s54095 共 24 个开发根的逐根汇总，经审阅后只在开发数据上桌面冻结 a1/aI/aK/aD；要求后期动作表、后期资格重算与留一稳定性，a1 在后期根上等同 always-keep 即停止；改用 Student-t 或对称 bootstrap-t 并对完整检验序列（含分支丢失）定样本量后再审；不新建 fresh cohort、不启动、不预留资源，不改 Q1/RL`
+7. **Information ablation (§4A) — development inventory and post-hoc records (not urgent).** Design v1.1 750bb50a accepted by fresh review
+   (19ffb744): Full / shuffled / task-mean / history-only / task-collapsed Kev + a frozen CPU context-only control, ≥2-start cells primary;
+   everything frozen before any count. Three small approvals: (1) metadata inventory only — CPU, ≤ 1 CPU-hour, no GPU, no scoring;
+   (2) record the eight A5−LADDER intervals as post hoc, descriptive, unadjusted (pooled −0.006 [−0.187, +0.177]), no new family or
+   equivalence claim; (3) add post-hoc run-matched Y(w), rule-skip, duplicate and calls-per-run counts to the D.3 appendix, pacing attribution
+   left open. Recommendation: approve all three.
+   Proposed reply (NOT yet given by the author): `信息消融三项按建议：只批准 §1 元数据清点（CPU、≤1 CPU 小时、无 GPU、不打分，计数前冻结匹配规则与上下文模型）；八个 A5−LADDER 区间作为事后、描述性、未校正记录（合并 −0.006 [−0.187, +0.177]），不新增检验族、不作等价结论；D.3 附录加入事后的 run 对齐 Y(w)、跳过、重复和每 run 调用数，节奏归因待 live F 对 M 比较`
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 
