@@ -94,6 +94,11 @@ before run (dirty data-root, pin objects absent; nothing touched) → local/2026
 tests) + Local -02 batch validator e927870f (140 tests; suite 0 new; worker review ACCEPTED) → joint tier-E re-check/review routed. Compute -05
 A3/A5 staging in progress (detached session d3c-a3a5-stage-20261213a). Migration 84 items; free 231 GiB.
 
+**08:08 inspection:** holder OK; panes alive. Compute -05 A3/A5 staging on TASL-2 PASS (11 files, manifest 3accc943, six pins; review
+ACCEPTED); D.3c launch now waits only for the author's signature + TASL-7 card (foreign process) + launch-commit checks. Compute -04 matched
+suite 0 new / 0 missing (114 shared). Writer -10 information ablation design → fresh review (review-20261213-ablation-design-claude).
+Local on -10 (gate minors). Joint batch review running. Migration 86 items; free 265 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
