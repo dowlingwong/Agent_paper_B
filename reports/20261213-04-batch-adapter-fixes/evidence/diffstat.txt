@@ -1,0 +1,27 @@
+ docs/r1/reports/batch_adapter_20261213/README.md |   7 +
+ docs/r1/reports/batch_adapter_20261213/SCHEMA.md |  48 ++-
+ r1/batch/adapter.py                              | 224 +++++++++++-
+ r1/batch/demo.py                                 |   3 +
+ r1/batch/ledger.py                               | 103 +++++-
+ r1/batch/manifest.py                             |  94 ++++-
+ r1/batch/monitor.py                              | 254 +++++++++++--
+ r1/batch/util.py                                 |   3 +
+ r1/batch/wrapper.py                              |  37 +-
+ r1/tests/test_batch_admission.py                 |  13 +-
+ r1/tests/test_batch_monitor.py                   |  21 +-
+ r1/tests/test_batch_review_fixes.py              |   7 +-
+ r1/tests/test_batch_tier_e_fixes.py              | 441 +++++++++++++++++++++++
+ 13 files changed, 1194 insertions(+), 61 deletions(-)
+M	docs/r1/reports/batch_adapter_20261213/README.md
+M	docs/r1/reports/batch_adapter_20261213/SCHEMA.md
+M	r1/batch/adapter.py
+M	r1/batch/demo.py
+M	r1/batch/ledger.py
+M	r1/batch/manifest.py
+M	r1/batch/monitor.py
+M	r1/batch/util.py
+M	r1/batch/wrapper.py
+M	r1/tests/test_batch_admission.py
+M	r1/tests/test_batch_monitor.py
+M	r1/tests/test_batch_review_fixes.py
+A	r1/tests/test_batch_tier_e_fixes.py
