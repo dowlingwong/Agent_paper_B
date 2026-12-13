@@ -423,3 +423,108 @@ sufficient" or "continuation irrelevant".
 
 Re-check artifacts: `~/.paperb-coordinator/rev-q2-20261213/.rev3/` (`freeze_check.py`, `rerun/`, verified
 `export/`).
+
+## Oracle worlds review 13 Dec
+
+| Item | Value |
+|---|---|
+| Authority | PLAN §10 13 Dec (h) **R1-PAPERC-Q2-FREEZE-STOP** on `main` (next Q2 work: PAPER_C_PLAN §3 steps 1–2) |
+| Candidate | `writer-20261213-19-paperc-oracle-worlds` @ `5204fe4f93c28e13cb33b852acb08fd714d73504` (parent `309f714d4`; `git diff --check` clean). Files: `docs/r1/proposals/paperc_icml_outline_20261213/ORACLE.md` (`23343103…062a`), `README.md` (`8f668ef2…d4c`), `previews.tex` (`69e5230d…204`) |
+| Writer report | `origin/coord/writer` `bac9d7f42` (`reports/20261213-19-paperc-oracle-worlds.md`) |
+| Check | Independent exact Fraction implementation: `~/.paperb-coordinator/rev-q2-20261213/.rev4/oracle_check.py` |
+
+**Verdict: ACCEPT WITH ONE REQUIRED CHANGE before Local implements it.** The oracle definitions and the
+DP are correct; I derived them independently and they match exactly. Each world isolates one channel.
+The STOP wording matches my reading, and the plan does not overclaim relative to Q1/Q3. However, the
+"scientific criterion" is **fixed analytically before any run** and cannot fail except through an
+implementation bug. It must be framed as an exact verification, or given a genuinely uncertain
+component.
+
+### 1. Hard-cap DP (§1), derived exactly
+Setup: V(0,n) = V(w,0) = 0, v uniform on {−1, 1, 3}/16, r(v) = max(0, v), and
+V(w,n) = E max{V(w,n−1), r(v) + V(w−1,n−1)}.
+
+| w \ n | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 1/12 | 17/144 | 61/432 | 203/1296 |
+| 2 | 0 | 1/12 | 1/6 | 47/216 | 55/216 |
+| 3 | 0 | 1/12 | 1/6 | 1/4 | 101/324 |
+
+The run price λ(w,n) = V(w,n−1) − V(w−1,n−1) gives λ(1,1) = 0, λ(1,2) = 1/12 and λ(2,2) = 0, which
+matches the stated sanity cases. A +1/16 edit is skipped at (1,2). On all 20 states, a brute-force
+decision tree (maximize after each visible proposal) and the priced horizon-one rule (execute iff
+r(v) > λ) both equal V exactly. In this exogenous NF/NI world the priced rule *is* optimal, which is the
+intended reduction. I did not re-derive the fixed-price E-SYN atoms; that part relies on the released
+E-SYN checks.
+
+### 2. E2 worlds (§2): definitions and channel isolation
+I enumerated all 3,808 states × 16 atoms × 2 branches with the stated coupling (u < 8p; the 8p values
+are integers for every strength). Results:
+- **q = m + d·b·g·s/2 holds exactly on every state** (0 mismatches).
+- Every terminal quality lies in [0, 1].
+- All controls (I-late, I-useless, L-common, X-common) and all exhausted budgets give C = 0.
+
+Each world varies one channel:
+- **I** changes only when the signal arrives. The edit and its gain are identical on both models.
+- **L** changes only the proposal law.
+- **X** changes only the edit's effect on the retained model.
+
+The common random atoms make the paired harm distributions well defined.
+
+### 3. Are the pass criteria frozen, and could they fail? (required change)
+The criteria are frozen before running. But the primary criterion is "mean gain versus immediate > 0 in
+each of I, L, X on the 204 locked states", and given the frozen design it is a closed-form quantity.
+
+The coarse rule keeps iff m + d·b·1[active]/16 > 0. The predictor is told the direction d and that a
+channel is active. Its magnitude 1/16 corresponds to s = 1/2, and the scored strengths are 1/4 and 3/4.
+The exact mean gain is **1/136 in each of I, L and X, identically**, because h is matched across
+channels by construction. The pieces are:
+
+| Strength | d = −1 | d = +1 | Sum |
+|---|---:|---:|---:|
+| s = 1/4 (h = 2/64) | −1/32 | +1/32 | **0** |
+| s = 3/4 (h = 6/64) | +7/32 | +9/32 | 1/2 |
+
+The orientation asymmetry comes from the strict-inequality tie convention. So a run can only reproduce
+1/136. The three channels cannot differ, and "a nonpositive channel contradicts the prediction" can
+happen only through a bug.
+
+**Required change.** Choose (a) or (b):
+
+(a) Rename the criterion an **analytic verification**. Freeze the exact expected outputs in the formula
+key (1/136 per channel; 0 at s = 1/4; the per-orientation sums; missed and harmful counts) and require
+exact equality. Drop "primary prediction" and "contradicts" language for these worlds.
+
+(b) Add a component whose outcome is not known in advance, then freeze the criterion on it. Options:
+- a predictor whose magnitude, or direction, must be estimated from training worlds (strengths 1/2 and 1)
+  and is scored on held-out worlds without the d or active flags;
+- worlds where two channels act in opposite directions;
+- noisy observable cues instead of the true direction flag.
+
+(a) is sufficient for PAPER_C_PLAN §3 step 2, which asks to "precompute where the continuation can
+change the sign". The falsifiable test remains step 3.
+
+### 4. Top improvements (non-blocking)
+1. **Make the budget axis non-trivial.** Only (w,n) = (1,1) is active, so "vary the budget" reduces to
+   on/off. Add states with w,n ≥ 2 and use the §1 DP as the common continuation. This connects §1 to
+   §2 and shows how h and the switch region shrink or grow with remaining budget.
+2. **Report the magnitude-misspecification curve.** Show gain, harmful switches and missed opportunities
+   as functions of ĥ/h. The s = 1/4 result already shows that overstating the continuation magnitude by
+   2× erases the gain on this grid. This is the most useful lesson for real tasks.
+3. **Break the matched-effect symmetry descriptively.** Show atom-level harm distributions per channel.
+   I has negative kept gains (gθ with θ = −1); L and X do not. Otherwise the three panels look identical.
+4. **Disclose the strict tie convention** (m = 0 discards, q = 0 discards) as the source of orientation
+   asymmetry.
+
+### 5. STOP wording and claims
+README "Why the digits study stopped" and Page 1 match the reading in R1-PAPERC-Q2-FREEZE-STOP:
+- no predicted sign change from these features;
+- insufficient support for a state-dependent rule;
+- a too-strict tie threshold as an alternative explanation;
+- neither "immediate rule sufficient" nor "later search irrelevant".
+
+The table numbers match the freeze (keeps 15/1/11/15/0; differences 0/14/4/0/15; 11 positive, 3 zero and
+1 negative late roots). Q1 and Q3 stay separate, ORACLE.md states that a pass covers "only the behavior of
+this rule under the supplied cues and finite laws", and no oracle number enters the outline before a
+reviewed release. No overclaim found.
