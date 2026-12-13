@@ -1,0 +1,32 @@
+[2026-12-13T21:28:29Z] remote-name=d3c-smoke-launch-20261213c task=compute/20261213-10 phase=2 host=TASL-2 attempt=launch-01
+[2026-12-13T21:28:29Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-ADDENDUM_D3C_20261213B.md
+5fc72c88a00aec101f70563b40e829846cff597d9199cc0c4d1b73ece40b3dd1  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch.json
+4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 1973, in run_smoke
+    deployment = load_deployment(spec, runtime)[0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 1476, in load_deployment
+    a3 = learned.load_a3(Path(record_path), record_sha, Path(runtime["a3_artifacts"]),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3/learned.py", line 84, in load_a3
+    from lightgbm import Booster
+ModuleNotFoundError: No module named 'lightgbm'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 2116, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 2109, in main
+    summary = run_smoke(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 2101, in run_smoke
+    raise SmokeStop(f"{type(exc).__name__}: {exc}") from exc
+SmokeStop: ModuleNotFoundError: No module named 'lightgbm'
+[2026-12-13T21:28:30Z] driver rc=1

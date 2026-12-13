@@ -1,0 +1,9 @@
+PASS from-main note+addendum+launch+runtime+live_proposer
+{
+ "note": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+ "addendum": "e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66",
+ "launch": "5fc72c88a00aec101f70563b40e829846cff597d9199cc0c4d1b73ece40b3dd1",
+ "runtime": "4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b",
+ "attempt_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01",
+ "attestation": "2a538b5f2b149b48ce5178a160e09c65f7c3466eaf0eb76fc8c3ea66deeb58e2"
+}

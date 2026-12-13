@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/diag-load-deployment.py", line 8, in <module>
+    dep,extra=S.load_deployment(spec,runtime)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 1476, in load_deployment
+    a3 = learned.load_a3(Path(record_path), record_sha, Path(runtime["a3_artifacts"]),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3/learned.py", line 84, in load_a3
+    from lightgbm import Booster
+ModuleNotFoundError: No module named 'lightgbm'

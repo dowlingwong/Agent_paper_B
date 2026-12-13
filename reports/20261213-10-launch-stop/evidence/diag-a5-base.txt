@@ -1,0 +1,7 @@
+p4_arm kev-4b registry_key qwen3.5-4b-base
+expected_count 13 actual_count 14
+extra_actual ['.cache']
+missing_actual []
+base_pins_eq_staged True
+staged_count 13 staged_extra_vs_base []
+hash_or_missing_mismatches []

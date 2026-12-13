@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/diag-load-deployment.py", line 8, in <module>
+    dep,extra=S.load_deployment(spec,runtime)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 1480, in load_deployment
+    deployment = DS.bind_d3c_a5(
+                 ^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_sidecar.py", line 184, in bind_d3c_a5
+    pin = learned.bind_a5(Path(record_path), record_sha256, Path(artifacts),
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3/learned.py", line 155, in bind_a5
+    raise PinError("A5 base files differ from the frozen P.4 staging record")
+r1.c3.serve.PinError: A5 base files differ from the frozen P.4 staging record

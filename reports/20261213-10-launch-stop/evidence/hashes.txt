@@ -1,0 +1,13 @@
+published main vs host copy hashes (sha256)
+note main:
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  evidence/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+addendum main:
+e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66  evidence/from-main-ADDENDUM_D3C_20261213B.md
+STOP.json:
+f65d58a19e031003bcf06c04a87f17e2a92369eee9bb5fa47594509d1145d489  evidence/STOP.json
+attempt SHA256SUMS:
+a1f287e18400cc92e4e462640105341b2d37b987724152e510f156be4e382b49  evidence/attempt-01-SHA256SUMS
+driver log:
+fed5fca453b4a5d6ca754a8f03fb9ce22db7ce210c1962efac36c22f7185a076  evidence/launch-01.driver.log
+wrapper:
+cb7a2854032f6e29bacdbd8262fd21177d186cad55ae5451d7159f9a1c2e2f80  evidence/run-launch-01.sh

@@ -1,0 +1,333 @@
+{
+ "admissions": [],
+ "attempt": 1,
+ "campaign_stop": null,
+ "campaigns_done": [],
+ "classification": "ENGINEERING_ONLY",
+ "cleanup_errors": [],
+ "co_tenancy": [],
+ "error": "ModuleNotFoundError: No module named 'lightgbm'",
+ "evidence_authority": false,
+ "failed_unit": null,
+ "fault_injection": {},
+ "final_fixture_receipt_sha256": "372092d7adcdd173507ad8239b7f5c9fef4387b0ca0866050e495dfbdf210205",
+ "focused_checks": {
+  "audit_readiness": {
+   "audit_readiness_pass": true,
+   "protected_partition_reads": 0
+  },
+  "feature_bytes": {
+   "cache_key": "3c0a15614eb431272a9f6ff063ad1c996900fe008d07f8b9d61a591ec69ed3b5",
+   "call_indices": [
+    20,
+    21,
+    79,
+    80
+   ],
+   "features_bytes_sha256": "c8b894bcc6d1bf7d1a31289e611078a15387db6cee48c3b20bd2bb93a197cafb",
+   "model_input_bytes_sha256": "691b4e200a92938cf77b646cf2f64c8e5537ca570677fb7e066f6cc2787b01f0",
+   "per_step": {
+    "20": {
+     "cache_key": "3c0a15614eb431272a9f6ff063ad1c996900fe008d07f8b9d61a591ec69ed3b5",
+     "features_bytes_sha256": "c8b894bcc6d1bf7d1a31289e611078a15387db6cee48c3b20bd2bb93a197cafb",
+     "model_input_bytes_sha256": "691b4e200a92938cf77b646cf2f64c8e5537ca570677fb7e066f6cc2787b01f0",
+     "prompt_bytes_sha256": "b35a57b946d9447b5c2b47e13e04dd5a2aafe701bdeca183a70588796f53c6fe"
+    },
+    "21": {
+     "cache_key": "677ffd7323d1ca9612be0894ea1e8161212683fff547fd914f38b7df62ae8f45",
+     "features_bytes_sha256": "593443e3d4275805bac56cc3ede4c0bb1253eced3ce27979e68fdef8b4236018",
+     "model_input_bytes_sha256": "55a3abbcc1ca5e1de93236ee0853bb094d475daee19c74cb3d4a86611e20de80",
+     "prompt_bytes_sha256": "6531ea869f46e9ef1cbdaceba02cc27f97bef64acbac48ef4feec4f2afbc376a"
+    },
+    "79": {
+     "cache_key": "7531ed3e31e8fe7471443f027ebca5097e68ca80bc30d6948e5d006f700528c7",
+     "features_bytes_sha256": "7d7f59535f71c26b11792661e2d483d16918847056806feae093a6a3a1752b70",
+     "model_input_bytes_sha256": "26dbed9cca37db08565061466743c87580d846ef39146919bd721388ad55b1cc",
+     "prompt_bytes_sha256": "fc161c68d829edb4f86ae11be49b7963b7117d7a1e38efc4d5559d1b36d021b5"
+    },
+    "80": {
+     "cache_key": "c432dc0ea1cd2653a9c12a2fff2a426fcf9889fd93a17dd5fc323371d9df62f0",
+     "features_bytes_sha256": "204d925496ce8a9277b899b3c93b225995c3f6e203086e6cc07e368ed90f2ecb",
+     "model_input_bytes_sha256": "467c9c26542115e842b9fe1e5a6d4fcd5f55d9c2d98f054590811512bcde12df",
+     "prompt_bytes_sha256": "c9001b88f412ba8a82455bcc6481533b2edd0b53da3bd663d60f4447d444247e"
+    }
+   },
+   "prompt_bytes_sha256": "b35a57b946d9447b5c2b47e13e04dd5a2aafe701bdeca183a70588796f53c6fe",
+   "tokenizer_scope": "host"
+  },
+  "fixture": {
+   "distinct_verify_pairs": true,
+   "launch_harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a",
+   "per_call_verify_seeds": [
+    [
+     79203,
+     79204
+    ],
+    [
+     79205,
+     79206
+    ]
+   ],
+   "skipped": 0,
+   "static_harness_commit": "0af0a49c4bee598231ab6f2193d3e25a93838a9b",
+   "static_verify_seeds": [
+    201,
+    202
+   ]
+  },
+  "noise_floor_import_closure": {
+   "import_closure_files": [
+    "src/autoresearch/trackg/noise_floor.py"
+   ],
+   "noise_floor_bytes_sha256": "982c9fd586e0d6b454727962681f678bf82b67a93b17c448d0b665f451c26130"
+  },
+  "t0_loop_identity": {
+   "t0_files_checked": 106,
+   "t0_identity_pass": true
+  }
+ },
+ "forecast_intervals": [],
+ "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a",
+ "launch_binding_sha256": "e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66",
+ "launch_id": "d3c-smoke-20261213b",
+ "launch_spec_sha256": "5fc72c88a00aec101f70563b40e829846cff597d9199cc0c4d1b73ece40b3dd1",
+ "lease_held_seconds": 0.0,
+ "matched_suite_receipt_sha256": "17a885080f8a1904e6166930cf69af78172ecaf519b9240a58d3a8e386b1374f",
+ "namespace_check": {
+  "campaigns": 8,
+  "launch_id": "d3c-smoke-20261213b",
+  "namespaces": {
+   "blocks": {
+    "audit": [
+     72001,
+     72360,
+     360
+    ],
+    "instance:mlab_cifar10": [
+     71001,
+     71012,
+     12
+    ],
+    "instance:mlgym_breakout_minatar": [
+     71025,
+     71036,
+     12
+    ],
+    "instance:mlgym_fmnist": [
+     71013,
+     71024,
+     12
+    ],
+    "smoke_instance:mlgym_fmnist": [
+     79001,
+     79002,
+     2
+    ],
+    "smoke_verify": [
+     79201,
+     79520,
+     320
+    ],
+    "verify": [
+     73001,
+     78760,
+     5760
+    ]
+   },
+   "code": {
+    "r1/c3/d3_analysis.py": "e10118d32203b77e35399c72ddd63f442dd3fb137b2f6f72830ffd69576c42bb",
+    "r1/c3/d3c_namespaces.py": "72dbf25d3fbcd7e6225c6149a8209dec70b176977dd2b8a141e0fc5dae6dc165",
+    "r1/c3/p3_split.py": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207"
+   },
+   "extension": {
+    "path": "paperC/seeds/registry_e2_extension_v1.json",
+    "sha256": "de958af79eb73647f795305bcfe5a309ef55116fafc1d6f2cb25eeb7a2cdc68f"
+   },
+   "node_mapping": {
+    "mlab_cifar10": "MLAgentBench",
+    "mlgym_breakout_minatar": "MLGym",
+    "mlgym_fmnist": "MLGym"
+   },
+   "registry": {
+    "path": "paperC/seeds/registry_v1.json",
+    "ranges_checked": 81,
+    "sha256": "e1f57ddd7d4c627fcbf9e5548b169efd4f890e8708a56c75b5461b5179fdc733"
+   },
+   "reserved": {
+    "B.2 audit seeds, label 7001-7005 and evaluation 7006-7010 (r1/c3/audit.py DEFAULT_SEEDS)": [
+     7001,
+     7010,
+     10
+    ],
+    "D21 noise floors, joint seeds": [
+     3001,
+     3030,
+     30
+    ],
+    "D21 noise floors, split seeds": [
+     2001,
+     2030,
+     30
+    ],
+    "D21 noise floors, train seeds (r1/noise/e1_noise_floor.py SEED_BASE; g1b note: 30 seeds)": [
+     1001,
+     1030,
+     30
+    ],
+    "E1b audit seeds (r1/headroom/e1b_collect.py AUDIT_SEED_BASE; R1-E1B-RERUN2)": [
+     5001,
+     5006,
+     6
+    ],
+    "G.1b proposed training-seed block (RUNBOOK G.1b; sweep2/s2_c3b_lib.py G1B_SEED_BLOCK)": [
+     8001,
+     8010,
+     10
+    ],
+    "G.4 pilot instance seeds (authorizations/g4_t1_tasl_20261122.md)": [
+     4001,
+     4003,
+     3
+    ],
+    "S2-C3b prompt-measurement seeds (sweep2/s2_c3b_lib.py PROMPT_MEASUREMENT_SEEDS)": [
+     6101,
+     6108,
+     8
+    ],
+    "T1 G.5 instance seeds = P3 T1 split universe (r1/c3/p3_split.py T1_SEEDS)": [
+     5101,
+     5112,
+     12
+    ],
+    "Track S audit blocks (r1/tracks/collect.py AUDIT_SEED_BASES)": [
+     100000,
+     799999,
+     700000
+    ],
+    "Track S instance blocks (r1/tracks/collect.py INSTANCE_SEED_BLOCKS on trackS-ops-20261030)": [
+     30000,
+     39999,
+     10000
+    ],
+    "engineering smoke seeds (r1/e2e.py 999)": [
+     999,
+     999,
+     1
+    ],
+    "exam instance and audit seeds (r1/exam/namespace.py; sweep2/s2_c3b_lib.py EXAM_SEED_BLOCK 9001-9303)": [
+     9001,
+     9303,
+     303
+    ],
+    "supplementary screening measurement (R1-SCREEN-MEASURE; r1/noise/screen_design.py on mac-screen-measure-20261123)": [
+     3301,
+     3420,
+     120
+    ],
+    "sweep 1 and sweep 2 instance seeds = P3 T0 split universe (e1b_collect._instance_seed, k = 0..17)": [
+     100,
+     275,
+     90
+    ]
+   },
+   "verdict": "PASS"
+  },
+  "verdict": "PASS"
+ },
+ "note_sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+ "paper_commit": "e277cf48dbfa0ea811329f457e19ee3ff13c19b7",
+ "pins": {
+  "a2_constants": "6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c",
+  "a3_model": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523",
+  "a5_model": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e",
+  "analysis": "da298be13b8a38a8339dfa1c3de67484da7a4031cd2d58cc36e65faa717466ca",
+  "arms_frozen_record": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+  "dataset": "24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32",
+  "sidecar": "ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857",
+  "start_code": "f2823aafbe3dd5ec35a3da15ac9ffde06977bf4e8f4546a4feb8e26a31a77eef",
+  "worker_runtime": "ede7ef63e8e4887eba14357fa00294671606eaca196fcd893dd8c0943484c338"
+ },
+ "prior_attempts": {
+  "attempts": [],
+  "current_attempt": 1,
+  "schema": "d3c_prior_attempts/v1"
+ },
+ "prior_attempts_sha256": "ca742cae431f8c6ab541e4ea507d6e75fd412c9c0de43e92ccf26023a363d35b",
+ "proposer_intervals": [],
+ "real_sidecar_fixture": null,
+ "runtime_attestation": {
+  "cgroup_parent": "/sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope",
+  "gpu_driver": "580.196.11",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94",
+  "memory_max": "8589934592",
+  "memory_swap_max": "0",
+  "process_affinity": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
+  ],
+  "proposer": {
+   "base_url": "http://100.106.74.50:8096/v1",
+   "health": "ok",
+   "host_attestation": {
+    "base_url": "http://100.106.74.50:8096/v1",
+    "gpu_model": "NVIDIA GeForce RTX 4090",
+    "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1",
+    "host": "TASL-7",
+    "lease_held": true,
+    "lease_path": "/home/dowling/r1_locks/gpu0.lock",
+    "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+    "observed_utc": "2026-12-13T20:49:25Z",
+    "pid": 3323523,
+    "schema": "d3c_proposer_attestation/v1",
+    "server_build_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b"
+   },
+   "model": "gemma4_31b"
+  },
+  "required_placement_mib": 1024,
+  "worker_cpu_list": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ "runtime_sha256": "4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b",
+ "schema": "r1_d3c_stop/v1",
+ "stage": "d3c_smoke",
+ "worker_intervals": []
+}

@@ -1,0 +1,38 @@
+=== capture utc ===
+2026-12-13T21:30:19Z
+=== TASL-2 ===
+TASL-2
+2026-12-13T21:31:02Z
+-- gpu --
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 402 MiB, 24564 MiB
+-- compute apps --
+-- leases --
+/home/dowling/r1_locks/gpu0.lock FREE
+/home/dowling/r1_locks/cpus-0-3.lock FREE
+/home/dowling/r1_locks/cpus-4-7.lock FREE
+-- tmux --
+d3c-smoke-20261213b: 1 windows (created Sun Dec 13 12:45:37 2026)
+d3c-smoke-launch-20261213c: 1 windows (created Sun Dec 13 13:28:29 2026)
+-- driver/sidecar procs --
+1210706 bash -c hostname; date -u +%FT%TZ; echo "-- gpu --"; nvidia-smi --query-gpu=uuid,memory.used,memory.total --format=csv,noheader; echo "-- compute apps --"; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader; echo "-- leases --"; for L in /home/dowling/r1_locks/gpu0.lock /home/dowling/r1_locks/cpus-0-3.lock /home/dowling/r1_locks/cpus-4-7.lock; do echo -n "$L "; flock -n "$L" true && echo FREE || echo BUSY; done; echo "-- tmux --"; tmux ls 2>&1; echo "-- driver/sidecar procs --"; pgrep -a -u dowling -f "d3c_smoke|d3c_sidecar|run-launch-01" || true; echo "-- attempt root --"; find /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b -maxdepth 2 -printf "%p %s\n" | sort; echo "-- exit --"; cat /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01.exit; echo "-- cgroup --"; cat /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope/memory.max; cat /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope/cgroup.procs
+-- attempt root --
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b 4096
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01 4096
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01.driver.log 2505
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01.exit 2
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01/SHA256SUMS 76
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01/STOP.json 9721
+-- exit --
+1
+-- cgroup --
+8589934592
+1184231
+=== TASL-7 proposer ===
+TASL-7
+2026-12-13T21:30:26Z
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 21570 MiB, 24564 MiB
+3323523 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+3323580 python3 /home/dowling/r1_tracks/d3c_proposer_20261213b/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3323523 --lease /home/dowling/r1_locks/gpu0.lock
+3331701 bash -c hostname; date -u +%FT%TZ; nvidia-smi --query-gpu=uuid,memory.used,memory.total --format=csv,noheader; pgrep -a -u dowling -f "llama-server|d3c_health_adapter"; ls -l /proc/3323523/fd/9 2>&1; curl -s --max-time 3 http://100.106.74.51:8096/health
+l-wx------ 1 dowling dowling 64 Dec 13 12:44 /proc/3323523/fd/9 -> /home/dowling/r1_locks/gpu0.lock
+{"status": "ok", "pid": 3323523, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}
