@@ -186,6 +186,13 @@ after the D.3c launch fast-forward (main must not move during the e277cf48 accep
 signed files (superseding versions), post-hoc label for changes after outcomes, daily report. Author keeps claims/scope, evidence-validity
 STOPs, deletion, credentials.
 
+**12:37 inspection:** holder OK; all panes alive. Deliveries: Local -13 gate T1 δ_n fix (829a709d; 16 nodes δ_n>0 from pinned summaries; all
+refusable checks before first builder_source; focused 54; suite 0 new; worker review ACCEPTED) → gate tier-E re-check; Local -12 integration
+half closed (c4bed6b9). Compute: -09 C1 phase A PASS (binding dc8d4bd9; dry run PASS; one operator-script self-check stop before any value,
+preserved = deviation) → **C1 phase B GO** (coordinator, R1-COORDINATOR-PROTECTED-AUTHORITY); -10 D.3c M9 fixture PASS at e277cf48, matched suite
+running; -11 Q2 dev export (24 roots/48 pairs); -12 ablation inventory. Writer: -15 threshold (suite 0 new) → review; -16 items 1–2 + item 3
+Q2 desk freeze = STOP (a1 ≡ always-keep) → Q2 reviewer; -17 budget pilot declaration draft → budget reviewer (coordinator signs after).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
