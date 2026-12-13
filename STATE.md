@@ -65,6 +65,12 @@ Paper C Q2 revision (fdd72df7; recommends deferring collection; its precision ap
 (review-20261213-paperc-q2-claude). Migration: item d3c-c4-evidence-20261211 failed at rm (read-only pytest fixture dir) after verified copy;
 the 2 leftover files hash-match the archive → chmod u+w + rm, logged by hand. 26 items done; free 257 GiB.
 
+**06:07 inspection:** holder OK; panes alive. Deliveries: **Local P0 gate wrapper** local-20261213-01-gate-wrapper-recovery 80a31224 (fixes 1–4;
+focused 44 + parser matrix 29 pass; matched full suite base 94F/28E = tip, 122 IDs identical, 0 new; 27 migration IDs disposed as broken-Git
+artefacts; worker review ACCEPTED; 11 pinned files unchanged) → coordinator tier-E review routed (review-20261213-gate-wrapper-claude).
+Local X3 (report 9c35fbd7) → diff check with the D.3c reviewer, then draft finalized → author signature. Writer budget v1.1 (55522149) →
+same reviewer re-check. Migration phase 1: 29 items done; free 248 GiB (worker test runs use space).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
