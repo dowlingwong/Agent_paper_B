@@ -692,3 +692,75 @@ test cues, and it is gone.
 - The reviewer scripts in `.rev4/` as an independent cross-check of the four group means for one seed.
   These are not production code.
 - Coordinator authorization and a separate execution card.
+
+## Launch acceptance 13 Dec
+
+| Item | Value |
+|---|---|
+| Launch commit | `local-20261213-19-oracle-prediction-v3` @ **`671ef24ee1f169925c27ea5de9afc9e417683716`** (on exact branch `ec4807d2b`, base `db57e6ef3`; 3 commits, 9 files, +1,328, code/tests/manifest only) |
+| Manifest | `paperC/docs/oracle_v3_manifest.json` SHA-256 `763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b` |
+| Local report | `origin/coord/local` `643616d89` (`reports/20261213-19-oracle-worlds-exact.md`) |
+| Scratch | worktrees `~/.paperb-coordinator/rev-q2-20261213-launch` (tip) and `-launchbase` (`db57e6ef3`); checks in `.rev4/` (`xcheck_launch.py`, `suite_*.log`) |
+
+**Verdict: ACCEPT the exact launch commit `671ef24ee`** for the coordinator-signed, CPU-only synthetic
+study. I ran no study phase, drew no production cue, and used no committed seed.
+
+| Requirement | Finding |
+|---|---|
+| Frozen answer table and 48 formula cases as exact-fraction fixtures | `test_oracle_exact.py` covers the frozen useful/neutral/harmful/missed table including 7/32 and 9/32, the 1/68 and 1/136 means, prices 0, 0, 7/144, 11/144, all 48 priced cases against paired tapes, and 20 decision-tree states. All use `Fraction` equality. |
+| Exact-control equality gated before scoring | `controls` must reproduce the 204-state fixture pin `4719a1a3…`, 60,928 pairs, 3,808 states and 48 formula cases. `lock` and `score` refuse unless the controls output is committed exactly once, unaltered and equal to these checks. `score` additionally replays every locked prediction from the committed fits before opening the test key. |
+| 125 cue vectors exact | `CUES = product(range(5), repeat=3)`. Weights are the exact product-binomial law, with `check_weights` requiring 125 positive weights that sum to 1 and equal the law. Uniform weights are rejected. |
+| 32 committed seeds | The seed file is read via `git show 6f5709704:…`. Its SHA-256 (`0f8f25b2…`), format, uniqueness and count are checked. The sign hash string and 128 + 96t threshold match v3. |
+| Interval 2.04 | `classify` compares 32d² with (51/25)²s² exactly. Ties resolve to "no improvement established". Joint pass requires improvement in all, single and opposing. The mixture identity is checked per seed. |
+| Pre-stated predictions | `FORECAST` = +129/10⁶, +457/10⁶, −10/10⁶, −478/10⁶. The manifest carries these and `expect_joint_failure: true`. |
+| Leak isolation | `decide()` sees only β, m, w, n and three cues, all as rationals. `lock` uses training profiles only. The test key is computed only in `score`. |
+| No real data | The new modules perform no file, network or subprocess I/O. The driver reads only the manifest, the design files at the pinned commit and its own committed outputs. |
+| Outputs and SHA256SUMS | Each phase writes to a new directory `paperC/docs/reports/oracle_v3/<phase>` with exclusive create, then a seal. The next phase verifies the committed seal. |
+| Manifest reproducible | `encode(manifest())` equals the committed manifest byte for byte under anaconda Python 3.11.5. The interpreter hash is therefore that binary or an identical copy. Design commit `6f5709704` is present locally. |
+
+**Independent cross-check.** I used a fixture β (the population β from my v2/v3 checks, not a committed
+seed). Local's exact path — `recommendation` → `summarize` over all 37 test profiles × 4 budgets ×
+125 cues × 17 margins — matches my independent `.rev4/v3_check.py` formulas for all four groups to
+≤ 1.1×10⁻¹⁹:
+
+| Group | Mean gain |
+|---|---:|
+| All | +1.29217×10⁻⁴ |
+| Single | +4.57321×10⁻⁴ |
+| Opposing | −9.5469×10⁻⁶ |
+| Null | −4.77697×10⁻⁴ |
+
+This also confirms the pre-stated population predictions.
+
+**Tests.** Ran with `PYTHONPATH=paperC/src:.` and `AR_HARNESS_ROOT=harnessa3`, ignoring the two torch
+modules.
+
+| Run | Result |
+|---|---|
+| Focused (`test_oracle_exact.py`, `test_cue_v3.py`) | 22 passed |
+| Paper C suite, base `db57e6ef3` | 424 passed, 5 failed, 1 skipped |
+| Paper C suite, tip `671ef24ee` | 446 passed, 5 failed, 1 skipped |
+
+The +22 are the new tests. The failure and skip node-ID sets are identical between base and tip:
+- `test_learners_p8` ×2
+- `test_ope_p7[lightgbm]`
+- `test_realloop_skeleton[socket]`
+- `test_statistics_p9`
+- skip: `openai` not installed
+
+There are no new failures. The tip worktree stayed clean.
+
+**PLAN row.** Use it verbatim. `authorization()` requires exactly this single line on `origin/main`, so
+any edit would break the launch check:
+
+```markdown
+| R1-PAPERC-Q2-ORACLE-V3 | Approved (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY). One Mac CPU synthetic controls, lock and score sequence for manifest 763d70fb5e27a0aa8dc4c1b1c191368ed4a1a25f09c0a7824a5cf8be891ab00b. No retry, real data or downstream stage. |
+```
+
+**For the execution card (not in code, non-blocking):**
+- Run each phase from a clean checkout of `671ef24ee` with `origin/main` containing the row.
+- Commit each phase's output and SHA256SUMS before starting the next phase.
+- Headline the opposing group as "no improvement with competing mechanisms". Report a "harm" label for
+  that group but do not headline it, because it is seed-sensitive (about 25% in the reviewer's
+  simulation).
+- Present the result as a computed demonstration that confirms pre-stated values, not as a discovery.
