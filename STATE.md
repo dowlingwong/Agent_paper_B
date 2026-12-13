@@ -252,6 +252,10 @@ go for attempt 2 inside phase A's private namespace, unchanged binding, out-dir 
 frozen at db57e6ef3). Local -16 gate template fix delivered (35f73fec; suite 0 new) → gate tier-E re-check. Compute -16 batch accounting
 I1/I3/N14 delivered (339 batch tests; real TASL run) → tier-E with local -17. Migration phase 2 running (2 items done at 14:08).
 
+**~14:20:** Gate template fix tier-E ACCEPT (ca49e32d; 0b4d75a9 on 829a709d; all tables/roots/receipts match pins; values-free walk PASS on a
+merge onto db57e6ef3; 11 pins untouched). Card compute/20261213-17: Part A host symlink/receipt preflight now; Part B (attempt 2) after C1
+publication → main unfreeze → merge 0b4d75a9 → FINAL_MAIN.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -264,7 +268,7 @@ Workers move or delete nothing until "migration closed".
 ## Queues (13 Dec)
 
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
-000. `compute/20261213-08` gate read — STOP at step 5 (5475a29f); RULED (R1-GATE-STEP5-ATTEMPT-1-RULING + -ATTEMPT-2): rerun card follows the fix's tier-E; do NOT touch the scene
+000. `compute/20261213-17` gate step-5 ATTEMPT 2 — Part A (values-free symlink/receipt preflight) NOW; Part B after C1 publication + merge of 0b4d75a9 (attempt-1 scene of -08 preserved)
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
