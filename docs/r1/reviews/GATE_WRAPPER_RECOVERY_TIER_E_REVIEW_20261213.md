@@ -293,3 +293,115 @@ It is **not yet executable verbatim**. The card must add or replace the followin
 `local-20261213-10-gate-wrapper-minors` to main. Issue the gate execution card once items 1–7 above are in it.
 
 FINAL VERDICT (re-check): ACCEPTED @ 2b85e8d499f77940aeaa30bbe30c1dee1e880758 (code 62c3ef44)
+
+## Re-check 13 Dec (2) — T1 δ_n fix for step-5 attempt 2 (`local-20261213-13-gate-t1-noise-fix`)
+
+**Reviewed.**
+
+- Branch `829a709de32814d38f130f3f9c043ff763509cdc`, base main `99abe5f2`. The wrapper `d3_gate_output.py` is now
+  `f8ce6a4c11523c8cad8bb7143efe454fd3b4f8adf24d1a2580ce327866fe007d` and the tests are `ecdf343b…cb7d`.
+- Worker review `bfe663e4` and report `546fc0423`.
+- Authority: PLAN §10 13 Dec (b) `R1-GATE-STEP5-ATTEMPT-1-RULING` and (d) `R1-GATE-STEP5-ATTEMPT-2`.
+- I built a local, unpushed merge onto `origin/main` `80431e48` (`a52e7764`). `99abe5f2..80431e48` changes only
+  docs, canon and `coordinator.md`.
+
+**Mode.** Same rules as above. I opened no label, evaluation, prediction or partition block. I did read the committed
+G.1b `summary.json`/`ASSEMBLY.json`/`runs.jsonl` copies (noise-floor data, ENGINEERING_ONLY) to check their hashes,
+and I printed booleans and hashes only.
+
+### Verdict: CHANGES REQUIRED — one blocker in the staging template (§3.3)
+
+The code fix is correct. The T1 δ_n derivation is the bound one, and every refusable check runs before the first
+`builder_source`. The plan's command block as written will still refuse, before any partition is opened, at the
+sweep-1 table. Under `R1-GATE-STEP5-ATTEMPT-2` ("any further refusal is a STOP"), that would consume the single
+authorized attempt.
+
+**B1 (blocking) — sweep-1 `table_dirs` is not the table the sweep-1 receipts bind.**
+
+- **The check.** `_preflight_tables` (`d3_gate_output.py`, in the source loop) requires
+  `sha256(<table>/proposals.jsonl) == test-receipt.inputs.proposals_sha256` for **every** source, sweep 1 included.
+  That is new: pinned `builder_source` never hashes the key-only sweep-1 table.
+- **What the template passes.** Plan §3.3 sets `table_dirs["sweep1"]` to the arms v3 feature table
+  `/work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z`. Its
+  `proposals.jsonl` is `d0048567…` (arms-frozen `feature_tables.sweep1.arms_proposals_sha256`;
+  `trackp_p4_20261128.md` `table_pin`).
+- **What the receipts bind.** The committed `RECEIPT_sweep1_test.json` has `inputs.proposals_sha256` = `b713c423…57c4`.
+  I checked this as a hash equality only. This is the sealed table
+  `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table` used by both sweep-1 releases (attempt-2 driver
+  `run_t0_attempt2.sh`; arms-frozen `label_tables.sweep1`; runbook I-P6).
+- **Consequence.** The run raises `ValueError: sweep1: inconsistent table or partition inputs` and stops. My probe 4
+  reproduces this behaviour. The worker's synthetic preflight test stubs `_partition_metadata` with matching hashes,
+  so it cannot catch the mismatch.
+
+**Fix, one of:**
+
+- **(a)** Set `table_dirs["sweep1"]` to the receipt-bound sealed table. First, Compute confirms read-only on
+  deepthought that `sha256sum proposals.jsonl` = `b713c423…57c4` and that `build.json` is present.
+  The FEAT-ONE identity record shows that the arms table carries the same proposals and configs, so the
+  PRE-DUP repeat keys are unchanged.
+- **(b)** Let the wrapper accept the arms-frozen `feature_tables.sweep1` pin for the key-only source.
+
+Either way, add a test that binds the template's `table_dirs` to the receipt or record pins.
+
+### What I verified (PASS)
+
+1. **The T1 δ_n binding** is `R1-T1-FEAT-DECISIONS` D6 A + D6-σ B. In the reading of PRE-DELTA for T1, both σ_node
+   and δ_n come from the `runs.jsonl` copies bound by sha256 to each G.1b summary. D18 is
+   δ_n = max(0.002, 0.25 × median paired sd).
+   - **The code.** `_gate_noise` takes the summary pins from the arms-frozen record's `g1b_summaries` (8 nodes, 2
+     summary files). It hashes each committed summary and calls `g5_noise.node_delta`. That function enforces
+     summary `assembly_sha256` → `ASSEMBLY.json` `runs_sha256` → `runs.jsonl`, and `n_edits`/`paired_joint_n`.
+     It is the same primitive `g5_assemble.noise_by_node` uses, and `g5_noise.derive` calls `noise_by_node`.
+   - **The hash chain, recomputed independently.** For both summaries: pin ✓, summary→assembly ✓, assembly→runs ✓,
+     committed at HEAD ✓. For the seven-node summary, `g5_assemble.noise_by_node` (with the spec's
+     REL-T1-G1B copy checks) gives δ_n and σ_node **exactly equal** to the wrapper's values. For `mlgym_titanic`,
+     the addendum's `g1b_copy` binds the same summary, ASSEMBLY and runs hashes. I could not run `derive` end to end:
+     it needs the signed v2 release-row context.
+   - **The roster.** There are 16 nodes: 8 T0 including WDBC from pinned D28 (`load_noise` sha-checked), plus 8 T1
+     equal to the record's suites. All values are finite and positive. The fingerprint `babce9ce…d9b8` equals the
+     worker's.
+2. **Order.** I ran a spy over real frozen noise and synthetic tables, with `builder_source`/`open_partition`
+   stubbed and `builtins.open` spied for `label_block`/`evaluation_block`. Before the first `builder_source`, all
+   of these had run: 6 `_partition_metadata` calls, receipts, predictions, noise and the complete
+   `_preflight_tables`. No block was opened and no `open_partition` was called.
+3. **Probes (4/4 as expected).**
+   - Dropping the δ_n of `mlab_cifar10` → `mlab_cifar10: missing noise` with no source or partition opened.
+   - A missing A5 prediction for one T1 test row → refused before any source.
+   - A sweep-1 table hash differing from the receipt → refused before any source (B1).
+   - Spy order as above.
+   - My 14 earlier probes (M1–M4, partial write, interruption, fetch failure), adapted to the paths-only API: **14/14**.
+4. **On the merge `a52e7764`:**
+   - `_release_record`, `release_row` T0 (`b5967dd7`) and T1 (`4dd46796`), `check_supersession`,
+     `release_pin_allowed` and `prereg_frozen` all PASS.
+   - The 11 pinned files are identical on `9e44891c`, `829a709d` and the merge. The non-doc diff is the wrapper and
+     its tests only.
+   - Focused tests with the gate-prep venv (NumPy 2.4.4): `test_d3_gate_output` + `test_gate_c1_read_prep`
+     **62 passed, 0 skipped**; parser matrix **29 passed / 31 deselected**; `test_gate_input_builder` +
+     `test_d8_committed_gate_binding` **62 passed**.
+   - I did not rerun the full suite. The worker reports 0 new failures.
+
+**Residual (non-blocking; disclose).** Checks that depend on train/dev **label** content run only after
+`builder_source`. They are label seeds and kinds, "labelled non-inert dev for A2", and no-op label rows. They cannot
+run "before any partition is opened", because pinned `builder_source` opens both stages together and
+`evaluation_block.all` lives in the test partition. `arms_freeze.training_rows` replicated `_prepare` on the same
+train/dev label blocks at freeze time, so these checks have passed before.
+
+### The execution card must add
+
+- **B1 fix**, with the host hash check.
+- **Interpreter.** Use `"$PY"` (`/work/dwong/arms_t0_20261123/venv/bin/python`) in plan §3.1's three `capture` lines
+  and `utility`, which still say bare `python`. Add the §2 exports and the `cd` into the checkout root.
+- **Exact attempt-02 sequence:**
+  1. Create the exclusive `attempt-02/` directory and `ATTEMPT.json`, recording the attempt-1 hash `7e7028f6…`.
+  2. `git clone --no-tags` into `attempt-02/checkout`, then `checkout --detach <FINAL_MAIN>` and fetch
+     `c1-chain-checkout-20261210`.
+  3. Check that `HEAD == origin/main`, the tree is clean, the wrapper is `f8ce6a4c…`, and the 11 pins hold.
+  4. Run the push dry-run.
+  5. Check that no step-5/6 output exists, locally or on main.
+- **G.5 root.** Use `/ceph/dwong/paperb_t1_release_20261206/release` without recopying. Verify it by `sha256sum` of
+  `g5/{traindev,test}/RECEIPT.json` (`aa65bceb…`/`18f2fb90…`) and diff against attempt 1's `G5_DEST.sha256`.
+- **Main freeze** until `utility` is published.
+- **Publication block.** Split it into commit + push, then wait for the coordinator's "main = sha", then fetch + test.
+- **Statistical STOP.** Publish the complete capture, then stop before the secondaries.
+
+FINAL VERDICT (re-check 2): CHANGES REQUIRED @ 829a709de32814d38f130f3f9c043ff763509cdc — one plan-template blocker (B1); wrapper fix otherwise ACCEPTED
