@@ -1,0 +1,26 @@
+=== preserved-before ===
+5fc72c88a00aec101f70563b40e829846cff597d9199cc0c4d1b73ece40b3dd1  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch.json
+4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json
+ca742cae431f8c6ab541e4ea507d6e75fd412c9c0de43e92ccf26023a363d35b  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts.json
+e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213B.md
+=== launch-02 root ===
+ABSENT
+=== prepare ===
+{
+ "attempt": 2,
+ "launch_02": "1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2",
+ "prior_attempts_v2": "d6ed968adebac0fd6172577bc001a9220547cd6297ba811cfddedee6b41aeb67",
+ "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02",
+ "runtime_02": "39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb",
+ "sidecar_launch_arg": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json",
+ "sidecar_record_arg": "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/intents/d3c-smoke-20261213b-launch-02.json"
+}
+=== preserved-after ===
+5fc72c88a00aec101f70563b40e829846cff597d9199cc0c4d1b73ece40b3dd1  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch.json
+4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json
+ca742cae431f8c6ab541e4ea507d6e75fd412c9c0de43e92ccf26023a363d35b  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts.json
+e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213B.md
+=== new files ===
+1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json
+39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-02.json
+d6ed968adebac0fd6172577bc001a9220547cd6297ba811cfddedee6b41aeb67  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts-v2.json

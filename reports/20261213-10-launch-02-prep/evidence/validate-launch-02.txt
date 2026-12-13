@@ -1,0 +1,35 @@
+=== hashes ===
+17430fcd44090c10f7bddc6ce1792d2c27fea3c60892d15f1949e4505a44e749  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213C.md
+1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json
+39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-02.json
+d6ed968adebac0fd6172577bc001a9220547cd6297ba811cfddedee6b41aeb67  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts-v2.json
+=== versions ===
+3.12.16
+lightgbm 4.7.0
+numpy 2.4.4
+torch 2.6.0+cu124
+=== validate ===
+PASS validate_bindings
+PASS validate_runtime_files
+PASS check_preconditions
+PASS note/addendum outside checkout
+PASS attempt-root binding /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02
+PASS prior_attempts {"attempts": [{"attempt": 1, "gpu_model": "NVIDIA GeForce RTX 4090", "launch_id": "d3c-smoke-20261213b", "root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-01", "seal_sha256": "a1f287e18400cc92e4e462640105341b2d37b987724152e510f156be4e382b49", "worker_gpu_uuid": "GPU-4d623e76-7587-ee15-a633-46f60d220d94", "worker_host": "TASL-2"}], "current_attempt": 2, "schema": "d3c_prior_attempts/v1"}
+PASS launch-02 root absent
+PASS output root outside sealed tree
+PASS live paper checkout
+PASS harness checkout
+PASS live_proposer
+PASS load_deployment {"a3": "a5ca8500122144a5ec96534a87f16333caee4f196b52c618854a9dcf7bc0f523", "a5": "a27ed3f1cd136a8aaef6104f84d40c39defa7ecee3138b7b3a75a00c14caea0e"}
+PASS ALL
+{
+ "addendum_sha256": "17430fcd44090c10f7bddc6ce1792d2c27fea3c60892d15f1949e4505a44e749",
+ "attempt": 2,
+ "attestation_sha256": "2a538b5f2b149b48ce5178a160e09c65f7c3466eaf0eb76fc8c3ea66deeb58e2",
+ "driver_interpreter": "/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3",
+ "launch_id": "d3c-smoke-20261213b",
+ "launch_spec_sha256": "1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2",
+ "note_sha256": "519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440",
+ "out_root": "/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02",
+ "runtime_sha256": "39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb"
+}

@@ -1,0 +1,54 @@
+=== before listing ===
+.cache
+config.json
+.gitattributes
+LICENSE
+merges.txt
+model.safetensors-00001-of-00002.safetensors
+model.safetensors-00002-of-00002.safetensors
+model.safetensors.index.json
+preprocessor_config.json
+README.md
+tokenizer_config.json
+tokenizer.json
+video_preprocessor_config.json
+vocab.json
+=== before sizes ===
+config.json 3161
+.gitattributes 1570
+LICENSE 11343
+merges.txt 3353259
+model.safetensors-00001-of-00002.safetensors 5329398712
+model.safetensors-00002-of-00002.safetensors 3990429344
+model.safetensors.index.json 76196
+preprocessor_config.json 390
+README.md 3722
+tokenizer_config.json 16713
+tokenizer.json 12807196
+video_preprocessor_config.json 386
+vocab.json 6722759
+aside target absent: OK
+=== after listing ===
+config.json
+.gitattributes
+LICENSE
+merges.txt
+model.safetensors-00001-of-00002.safetensors
+model.safetensors-00002-of-00002.safetensors
+model.safetensors.index.json
+preprocessor_config.json
+README.md
+tokenizer_config.json
+tokenizer.json
+video_preprocessor_config.json
+vocab.json
+=== entry count ===
+13
+=== moved ===
+80K	/home/dowling/r1_trackp/models/_d3c_cache_aside_20261213/Qwen__Qwen3.5-4B-Base@1001bb4d826a.cache
+d  4096
+d huggingface 4096
+d huggingface/download 4096
+d huggingface/trees 4096
+f huggingface/CACHEDIR.TAG 191
+f huggingface/.gitignore 1

@@ -1,0 +1,48 @@
+=== capture utc ===
+2026-12-13T22:07:38Z
+=== TASL-2 ===
+TASL-2
+2026-12-13T22:07:38Z
+-- gpu --
+GPU-4d623e76-7587-ee15-a633-46f60d220d94, 394 MiB, 24564 MiB
+-- compute apps --
+-- leases --
+/home/dowling/r1_locks/gpu0.lock FREE
+/home/dowling/r1_locks/cpus-0-3.lock FREE
+/home/dowling/r1_locks/cpus-4-7.lock FREE
+-- d3c procs --
+1231931 bash -c exec 2>&1; echo "=== capture utc ==="; date -u +%FT%TZ; echo "=== TASL-2 ==="; hostname; date -u +%FT%TZ echo "-- gpu --"; nvidia-smi --query-gpu=uuid,memory.used,memory.total --format=csv,noheader echo "-- compute apps --"; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader echo "-- leases --"; for L in /home/dowling/r1_locks/gpu0.lock /home/dowling/r1_locks/cpus-0-3.lock /home/dowling/r1_locks/cpus-4-7.lock; do echo -n "$L "; flock -n "$L" true && echo FREE || echo BUSY; done echo "-- d3c procs --"; pgrep -a -u dowling -f "d3c_smoke|d3c_sidecar|run-launch" || true echo "-- attempt roots --"; find /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b -maxdepth 1 -printf "%f\n" | sort echo "-- preserved launch-01 hashes --"; sha256sum /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch.json /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts.json /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213B.md echo "-- new binding hashes --"; sha256sum /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-02.json /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts-v2.json /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213C.md echo "-- cgroup --"; cat /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope/memory.max; cat /sys/fs/cgroup/user.slice/user-1008.slice/user@1008.service/app.slice/d3c-smoke-worker-d3c-smoke-20261213b.scope/cgroup.procs echo "=== TASL-7 proposer ==="; ssh -o BatchMode=yes tasl7 "hostname; date -u +%FT%TZ; ps -o pid,lstart,etimes -p 3323523; ps -o pid,lstart,etimes -p 3323580; ls -l /proc/3323523/fd/9; curl -s --max-time 4 http://100.106.74.50:8096/health"
+-- attempt roots --
+d3c-smoke-20261213b
+launch-01
+launch-01.driver.log
+launch-01.exit
+-- preserved launch-01 hashes --
+5fc72c88a00aec101f70563b40e829846cff597d9199cc0c4d1b73ece40b3dd1  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch.json
+4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json
+ca742cae431f8c6ab541e4ea507d6e75fd412c9c0de43e92ccf26023a363d35b  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts.json
+e0b87f6eb5c64ffc2666eca67011d5da754aeef0c498b4f48b09786932997b66  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213B.md
+-- new binding hashes --
+1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json
+39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-02.json
+d6ed968adebac0fd6172577bc001a9220547cd6297ba811cfddedee6b41aeb67  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/prior-attempts-v2.json
+17430fcd44090c10f7bddc6ce1792d2c27fea3c60892d15f1949e4505a44e749  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/ADDENDUM_D3C_20261213C.md
+-- cgroup --
+8589934592
+1184231
+=== TASL-7 proposer ===
+ssh: Could not resolve hostname tasl7: Temporary failure in name resolution
+TASL-7
+2026-12-13T22:07:13Z
+-- gpu --
+GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 21570 MiB, 24564 MiB
+-- procs --
+3323523 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+3323580 python3 /home/dowling/r1_tracks/d3c_proposer_20261213b/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3323523 --lease /home/dowling/r1_locks/gpu0.lock
+-- lease fd --
+l-wx------ 1 dowling dowling 64 Dec 13 12:44 /proc/3323523/fd/9 -> /home/dowling/r1_locks/gpu0.lock
+-- start --
+    PID                  STARTED ELAPSED
+3323523 Sun Dec 13 12:44:43 2026    4949
+3323580 Sun Dec 13 12:44:47 2026    4945
+-- health --
