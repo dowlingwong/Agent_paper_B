@@ -25,3 +25,12 @@ for: compute
 | budget_pilot_policy.py | 41f8b40e58f5af98582ad720223f95168b407777d1807a10e14ee7f1389cbb18 |
 | docs/r1/reports/budget_pilot_runner_20261213/P1.md | 6aa8e0044df9d6285a4ae468785296ece3193a02b0ce6e6651bc4ac46d37b42c |
 | independent review | faab5e8333473c46e5080caeaa2ac1a04f6f9826687be3fd315ac799b4c5fc53 |
+
+## Matched full suite · 13 Dec
+
+Base 737ca469d and tip 4bc8c502d ran serially on harness 9bb416805175149eb87b71f28d77530572aa4bce, gate-prep-venv Python 3.11, LightGBM absent, fresh TMPDIR, AR_HARNESS_ROOT and its src on PYTHONPATH. Used python -m pytest -q -p no:cacheprovider -rfE r1/tests with PYTEST_ADDOPTS=--continue-on-collection-errors to retain existing collection errors and exercise all collected tests. Both exited 1. Multisets of all 192 FAILED/ERROR IDs identical, zero added or removed. The preliminary missing-harness collection and non-pin 897d83c run are excluded. The production integration STOP remains.
+
+| Revision | Failed | Passed | Skipped | Errors | Log SHA-256 |
+|---|---:|---:|---:|---:|---|
+| 737ca469d | 164 | 5973 | 182 | 28 | 11e64f6ff058226559a7e107e902d5eb125564248afa62bdfe2aad170ad796d9 |
+| 4bc8c502d | 164 | 6025 | 182 | 28 | 2d04ffc2d4bb9ad9b7c6c009922a3955148a1583753dd6aacdf41591c94072bd |
