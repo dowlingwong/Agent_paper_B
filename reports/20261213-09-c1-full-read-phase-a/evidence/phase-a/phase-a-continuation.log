@@ -1,0 +1,15 @@
+[2026-12-13T11:21:36Z] remote-name=c1-full-phase-a-20261213a-cont task=compute/20261213-09 phase=A continuation; first log preserved
+operator error: the first driver hashed the signed row with grep's trailing newline (a338dab7) instead of the row bytes (820cf9fd).
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch                main       -> FETCH_HEAD
+[2026-12-13T11:21:36Z] PASS: signed R1-C1-CHAIN-REBIND row is on published main; line sha256 820cf9fda7b347e88ca3b1f55aa3481ac96bd6001798bc181402fe55cb91e79e
+[2026-12-13T11:21:36Z] PASS: attempt-02 chain receipt verified (commit c980cde0656e9fe099ec0542c5c07ab314167a4a)
+BINDING_WRITTEN /work/dwong/c1_full_20261213/binding.json
+[2026-12-13T11:21:36Z] PASS: binding.json written, sha256 dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd
+[2026-12-13T11:21:36Z] PASS: release-root staging symlinks created
+{"classification": true, "evaluation_values_read": false, "index": true, "label_values_read": false, "ledgers": 576, "sweep2_index": true}
+[2026-12-13T11:21:47Z] PASS: 576 ledgers and named inputs staged; tracked tree unchanged
+[2026-12-13T11:21:58Z] PASS: direct dry run PASS at the checkout
+[2026-12-13T11:22:09Z] PASS: namespace dry run PASS with the clean checkout mounted at the binding paper_root
+RUN_RECORD /work/dwong/c1_full_20261213/phase-a/run_record.json
+PHASE_A_DONE 2026-12-13T11:22:09Z
