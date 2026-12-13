@@ -35,6 +35,14 @@ Worker idle checks also run every 30 minutes. The 60-second checks in the
 [batch protocol](docs/r1/runbooks/BATCH_EXECUTION.md) belong to the job monitor. The Coordinator
 must not wait for the next inspection to address a known incident.
 
+## New experiments (author, 13 December 2026)
+
+Under R1-COORDINATOR-EXPERIMENT-AUTHORITY the coordinator approves and launches new experiments without waiting for the author's
+signature. Do not stop at a "signature needed" step for a new experiment: once its design and launch commit have passed a fresh
+independent review and the strict checks, sign the note as the coordinator, record the PLAN row and dispatch Compute in the same round.
+Keep every other safeguard. Test, evaluation or sealed reads and releases, changes to signed files or frozen analyses, claims and scope,
+evidence-validity STOPs, deletion and credentials still go to the author. Report each approval in the daily Chinese summary.
+
 ## First round after the 13 December migration
 
 ### Take ownership once
