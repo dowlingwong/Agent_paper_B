@@ -72,9 +72,14 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    equivalence claim; (3) add post-hoc run-matched Y(w), rule-skip, duplicate and calls-per-run counts to the D.3 appendix, pacing attribution
    left open. Recommendation: approve all three.
    Proposed reply (NOT yet given by the author): `信息消融三项按建议：只批准 §1 元数据清点（CPU、≤1 CPU 小时、无 GPU、不打分，计数前冻结匹配规则与上下文模型）；八个 A5−LADDER 区间作为事后、描述性、未校正记录（合并 −0.006 [−0.187, +0.177]），不新增检验族、不作等价结论；D.3 附录加入事后的 run 对齐 Y(w)、跳过、重复和每 run 调用数，节奏归因待 live F 对 M 比较`
-8. **Coming: C1 chain rebind (R1-C1-CHAIN-REBIND, option A recommended).** Label-free check PASS on the rebind pin (576/576 campaigns,
-   10,011 proposals, 963 kept; only release.py/audit.py differ, as disclosed). Row text being finalized (local/20261213-14) and reviewed;
-   the signature item comes here next. C1 does not block the gate.
+8. **C1 chain rebind — READY TO SIGN (R1-C1-CHAIN-REBIND, option A).** Label-free check PASS at the rebind pin 63824c96 (576/576
+   campaigns, 10,011 proposals, 963 kept; receipt chain_check.json 0915d386…). Tier-E review 20694d3e: evidence sound; only release.py
+   (identical to the code that wrote the test partitions, checks added only) and audit.py (off the C1 path) differ; dataset.py restored to the
+   signed builder bytes. The final row is review §6 of `review-20261213-c1-rebind-claude` (row text sha256 820cf9fda7b347e88ca3b1f55aa3481ac96bd6001798bc181402fe55cb91e79e,
+   coordinator re-hashed). It scopes the plan's unchanged-dependency rule to the C1 checkout only (main stays ineligible for C1), keeps
+   per-campaign eligibility, requires a values-free release_row/check_prerequisite_proof dry run before dispatch, and computes C1 rates
+   once at the pin with no retry or alternate denominator. Note: the side branch is never merged into main.
+   Proposed reply (NOT yet given by the author): `签 R1-C1-CHAIN-REBIND：按审阅 20694d3e §6 的行文（sha256 820cf9fda7b347e88ca3b1f55aa3481ac96bd6001798bc181402fe55cb91e79e）原文写入 PLAN 并推 main；C1 只在 63824c96 检出、用 attempt-02 收据计算一次，派发前须通过不读值的 dry run，侧分支不并入 main`
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 

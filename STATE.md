@@ -152,6 +152,10 @@ Local restarted; first card local/20261213-13 (gate T1 δ_n fix), then -12 remai
 review accepted) → tier-E review routed (review-20261213-c1-rebind-claude); Local now running tests for its next card (-13/-12). Compute 280
 no runnable card (gate scene intact). Migration verifying a large .local-round item; 185 items; free 288 GiB.
 
+**~11:55:** C1 rebind tier-E (20694d3e): evidence sound, row text changes required → corrected final row in review §6 (sha256 820cf9fd…,
+re-hashed) → AUTHOR item 8 READY TO SIGN. Dispatch-card conditions to remember: check the signed row is on published main; bind attempt-02
+(plan §4.1 still names attempt-06); values-free dry run first; AR_HARNESS_ROOT=harnessa3 for tests; never merge the side branch into main.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
