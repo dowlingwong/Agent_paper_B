@@ -1,6 +1,6 @@
 # Does matching Kev's forecast to the edit improve a decision?
 
-**Paper B · development design v1.0 · 13 December 2026 · writer/20261213-10**
+**Paper B · development design v1.1 · 13 December 2026 · writer/20261213-11**
 
 Hold the search history fixed. Give one controller Kev's forecast for the proposed edit.
 Give the other the same kind of forecast for a different edit from a comparable history.
@@ -13,15 +13,25 @@ task noise units including the run price. Mean utility fell by 0.0336 per edit
 That result motivates a comparison that holds the forecasting model fixed. **The matched
 effect is unknown.** Three development starts per task limit what this replay can resolve.
 
-This proposal freezes the choices below for review. It grants no access, scoring, model run,
-collection, retry or publication. Research base `bc28e7230b702b65a851fe38c546a7e01ad27e2e`
+A forecast also carries the incumbent and history. We will substitute predictions
+in exactly the same way for a second model that never sees the edit. If its loss
+matches Kev's, the replay offers no evidence for a benefit specific to the edit.
+The separate [D.3 comparison](#3-what-did-the-live-policies-achieve) concerns whole policies.
+On 126 paired starts, Kev minus the fitted task threshold averaged −0.006 task noise
+units [−0.187, +0.177] in a post-hoc analysis. That interval permits gains and losses.
+
+This [revision](https://github.com/dowlingwong/Agent_paper_B/blob/82e9005068c98d4963e57e9e8f62d7f061f98be1/tasks/writer/20261213-11-ablation-design-v1-1.md)
+responds to the [independent review](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/INFORMATION_ABLATION_DESIGN_REVIEW_20261213.md)
+of `7a34f8d32cc881333a116ebac13015f6b99ce9da`. It freezes the matching rule and
+context model before any new inventory counts. It grants no access, scoring, model run,
+collection, retry or publication. Research main `28fdef104daaacc4d9dbd919e8ead3bf230672d2`
 includes planning `d24a0159efe51d4ca382e2299a9fb592050d93fa`.
 [§4A](../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) and the
 [card and addendum](https://github.com/dowlingwong/Agent_paper_B/blob/37998202c14e3e7dbd701f58e5f73d307350d41e/tasks/local/20261213-05-information-ablation-design.md)
 set the design question. [PLAN §10](../PLAN.md#10-open-decisions) controls. Keep the registered
 gate, C1, D.3 families and signed readings intact. All proposed comparisons are exploratory.
 
-## 1. Inventory before choosing matches
+## 1. What the existing records can support
 
 Counts come from published summaries. A root is one P3 task and starting seed. Both memory
 modes belong to that root. The same seeds recur across sweeps. Never count them twice.
@@ -35,8 +45,8 @@ six train and three dev starts. The split pin is
 |---|---|---|---|
 | Sweep 1 train, 7B | 593 joined proposals. Raw order and structured edits available for the join. | 593 measured comparisons. Training exposure and repeat exclusion only. | Phase 1 training source. No aligned full A5 vector roster established. |
 | Sweep 1 dev | 276 joined proposals, same chronology checks | 276 measured comparisons. Selection overlap with Sweep 2 starts. | Phase 1 selection exposure. No Sweep 1 replay in this comparison. |
-| Sweep 2 train, Gemma 4 31B-it | 850 joined. Seven-task roster has 757 material edits on 42 starts. | 850 measured comparisons. Use the 757 for fitting the two controls below. | 757 earlier Kev predictions. Full A5 training predictions unverified and unnecessary. |
-| Sweep 2 dev, same proposer | 422 joined. Seven tasks have 371 G2 fit rows. After repeat exclusions the earlier roster has 181 on 21 starts. | 422 measured comparisons. The 181 have five label seeds each and a search observation. Eligible for a single execution versus skipping or discarding. | Earlier Kev covers 181. Full A5 overlap, context completeness and matched count pending. |
+| Sweep 2 train, Gemma 4 31B-it | 850 joined. Seven-task roster has 757 material edits on 42 starts. | 850 measured comparisons. Use the 757 for training the controls below. | 757 earlier Kev predictions. Full A5 training predictions unverified and unnecessary. |
+| Sweep 2 dev, same proposer | 422 joined. Seven tasks have 371 G2 fit rows. After repeat exclusions the earlier roster has 181 on 21 starts. | 422 measured comparisons. The 181 have five label seeds each and a search observation. Eligible for a single execution versus skipping or discarding. | Earlier Kev covers 181. A5 counts agree by task. ID overlap, context completeness and matched count pending. |
 
 The two proposal tables have 2,526 and 2,529 train/dev entries. Respectively 1,657 and
 1,257 lack joined labels. The join checks source, task, mode, start, proposal ID, budget
@@ -72,7 +82,10 @@ path or reinvestment of a saved run. Keep these fields missing.
 - Three counts need different labels. The [G2 file](../reports/d3_g2_20261127/d3_constants.json)
   sums to 371 development A2 rows on seven T0 tasks. The 371 P.4 validation rows span
   suites. In all 72 [learning cells](../reports/p4_phase2_learning_readout_20261207/cells)
-  the pair `aggregate.n_dev, suites.T0.n_dev` is (371, 205). The 181-row roster excludes
+  the pair `aggregate.n_dev, suites.T0.n_dev` is (371, 205). The T0 counts in
+  `suites.json` agree with the earlier roster task by task. Digits has 19, Breast-w 16,
+  Climate 29, Credit approval 29, Ionosphere 23, Sonar 27 and Tabular 38. These sum to
+  181. WDBC adds 24 to reach 205. The 181-row roster excludes
   WDBC and 190 train repeats, ten also seen in Phase 1. Only a verified ID join can tell
   how many have frozen forecasts. The validation data helped select and calibrate A5 and
   fit A2 and LADDER. Report development behavior even after repeat exclusions.
@@ -96,7 +109,13 @@ test, evaluation, C1, gate, predict-only and T1 rows. Do not regenerate missing 
 For each sweep, split, task, mode and model count starts, proposals, prefix-valid records,
 rule skips, executions, audit pairs, five-seed targets, missing fields, vector coverage,
 train repeats, eligible alternatives, distinct donor starts, matched rows and empty roots.
-Return a digest of sorted keys at each step. A conflicting identity, stale hash, leakage,
+For every §2 cell count distinct starts and rows per start before trimming, including
+zeros. Check the stored prompt metadata on each train and dev row. Count history lines
+total, dropped and kept (total minus dropped), missing metadata and invalid counts.
+Keep the per-row counts in the authorized projection. Return only anonymous count
+histograms by split and cell, totals and digests of the ordered counts and sorted keys
+at each step. Include availability of the edit-masked counts defined below. Do not
+tokenize anew, fit models or infer missing counts during inventory. A conflicting identity, stale hash, leakage,
 duplicate ID or refusal stops the affected line. Preserve and report it. No retry.
 
 ## 2. Frozen development comparison
@@ -125,43 +144,61 @@ future ledger entries or audit values cannot change a feature, match or action.
 **Strata and support.** Match exactly on task, proposer revision and decoding, memory
 mode, edit class ([row_of](../../../r1/c3/dataset.py) maps the symbol
 `model_type` to structural and all others to local), and remaining workers (1–10 or 11–20). Preserve exact counts for diagnostics.
-Within a cell order the three distinct P3 starts by ID. Within each start order proposals
-by SHA-256 of UTF-8 `B10-v1|` followed by the proposal ID, breaking ties by ID. Take the
-minimum of the three counts from each, aligning by rank into triples. A missing start
-makes the cell unsupported. Discard excess rows only from the matched estimate. Tabulate
-all losses by reason, including unsupported cells and trimmed rows. No adaptive pooling.
-A task is supported with at least one triple. Report the full seven-task estimate only
-when every task is supported. Otherwise mark it unavailable and show the named supported
-subset descriptively. With fewer than four tasks or under 50% of 181 edits retained,
-flag insufficient coverage and defer general interpretation even for a favorable mean.
 
-For each triple, rotate the **whole calibrated vectors** one or two places. Those are the
-only derangements. Each recipient has two other donor starts. Use their exact equal-weight
-average of *outcomes of the rule* for point estimates. Do not average vectors before
-deciding. For permutation spread, make 1,000 draws with replacement using NumPy PCG64
-seed 2026121311, one independent uniform orientation per triple in lexicographic cell
-then rank order. Pair each draw with its complement for 2,000 permutations. Verify vector
-multisets, no shared root within a donor pair, fixed H and audit hashes, and exact
-agreement of the averaged contrast with enumeration. Report SD and 2.5/97.5 percentiles
-of the draw estimates separately. Show effective donor starts per recipient
-(1 / sum of squared shares = 2), unique vector counts, repeated edit/configuration
-fractions and recipient–donor absolute gaps in credits, calls and prior keeps. Matching
-also disrupts residual history. A difference alone cannot isolate edit semantics.
+**Primary rule.** Keep every eligible row in a cell with at least two distinct starts.
+In each such cell order starts by ID, then proposals within start by SHA-256 of UTF-8
+`B10-v1|` followed by proposal ID, breaking ties by ID. For recipient i exclude its
+entire start. If K other starts remain and donor start j has mⱼ rows, each of its
+rows gets weight 1/(K mⱼ). Enumerate all donors. Apply the rule separately to each
+whole vector and then average the resulting scores, decisions and payoffs with those
+weights. Keep the recipient's state, observation H, comparison noise and audit fixed.
+No forecast averaging before the action in this arm. The effective number of donor
+starts, 1 divided by the sum of squared start weights, is K (one or two).
+
+For substitution variability make 2,000 draws with replacement. Use NumPy 2.4.6
+`Generator(PCG64(2026121315))`, traversing recipients once in lexicographic cell,
+start and proposal order as above. For each, draw `rng.random((2000, 2))`. In each
+row take floor(K times column one), then floor(mⱼ times column two) as zero-based
+indices. Pair each Kev draw with the identical context donor. A donor can recur.
+This sampling changes vector frequencies. Report F and S execution rates by task
+and overall, the shift in vector means, unique vectors, donor reuse and K by
+recipient, repeated edit/configuration fractions, and weighted absolute gaps in
+credits, calls, incumbent metric, prior keeps, retained and dropped history lines.
+Give the SD and linear 2.5/97.5 percentiles over draws separately from uncertainty
+over starts. Use enumeration for all point estimates.
+
+**Sensitivity only.** In each cell with all three starts take the minimum row count
+from each in the fixed order and align equal ranks into triples. Rotate vectors one
+or two places within each triple. Average the two results exactly. For permutation
+spread use PCG64 2026121311 and one `rng.integers(2, size=(1000, n_triples))` call
+in cell then rank order. Add one to each entry for the offset and pair each draw
+with its opposite for 2,000 permutations. Verify exact vector multisets and agreement
+with enumeration. In both analyses verify no same-start matches, the same donor IDs
+for both models and unchanged observation and audit hashes.
+
+For each matching rule count empty starts, unsupported cells and losses by reason, including
+trimming. A task needs at least one supported cell. Report a seven-task estimate
+only with all seven tasks. Otherwise show only the named supported subset. With fewer
+than four tasks or under half the 181 rows retained, flag insufficient coverage and
+defer general interpretation. Never change cells after inventory or switch the primary
+rule because one estimate looks better.
 
 ### What changes in each arm
 
 Every row uses the same legal proposal, recorded history, one observation at most,
 no verification, no update of later states and the same utility charge of 0.1 σ_node
-per execution. There is no model refit or new temperature fit. Use the same matched
+per execution. Keep all existing models and temperatures fixed. Use the same matched
 rows in all columns. Controls fitted on train use the 757-row roster only.
 
 | Arm | Prior and temperature | Execution and retention |
 |---|---|---|
 | F · aligned Kev | Frozen calibrated vector on this proposal | Common index below |
-| S · shuffled Kev | Same calibration, another start in the triple | Common index |
+| S · substituted Kev | Same calibration, donor from another start in the cell | Common index |
 | T · training task mean | Unweighted mean of the task's training soft labels, no scaling | Common index |
-| Hx · history only | Smoothed training distribution below, no scaling | Common index |
-| C · task-collapsed Kev | One arithmetic mean of F vectors over all matched rows for the task, after calibration | Common index |
+| Hx · coarse history | Smoothed training distribution below, no scaling | Common index |
+| X · context only | Training neighbors using pre-action state alone, no scaling | Common index |
+| Xᵈ · substituted context | X vector for exactly the donor used by S | Common index |
+| C · task-collapsed Kev | Arithmetic mean of calibrated F over matched task rows outside the recipient start | Common index |
 | A2 · registered task index | Published G2 A2 vector by task, no scaling | Same filter and index, no live repeats in replay |
 | Greedy | No prior, temperature or score | Run once and keep iff H > 0 |
 | Fitted LADDER | No forecast or temperature. G2 coefficient by task | Run once and keep iff H > c_d σ_node |
@@ -170,9 +207,48 @@ For Hx, group by task, mode, worker half as above, and whether any previous prop
 was kept after initialization. For group size m, use (sum of group targets + 10 T)/(m+10).
 An empty group uses T. Report fallback and incomplete training prefixes. If training
 features cannot be reconstructed, mark the common comparison unavailable. No current
-symbol, candidate hash, prompt, observation or audit enters Hx. C uses the fixed
-development cohort including its own vector. It measures within-task variation and is
-unavailable prospectively. It is separate from the independently matched S control.
+symbol, candidate hash, prompt, observation or audit enters Hx. Three Hx
+features are constant within a cell, so Hx alone can miss history differences.
+C excludes both modes of the recipient start. It uses other development forecasts
+and is unavailable prospectively. Recompute it on each rule's fixed cohort.
+
+**Context model X, frozen before inventory.** The [Kev prompt](../../../r1/c3/train/serialize.py)
+includes the incumbent, its metric and a history truncated from the oldest end.
+Even a dropped-line count can encode edit length because the proposal competes for
+space. For X use the [state before action](../../../r1/c3/features.py) and the
+serializer's history fit with the proposal block replaced by the same literal
+`[MASK]` on every row. Preserve the pinned tokenizers, framing and budget. Compute
+this counterfactual count only in a separately authorized replay. Keep the actual
+prompt counts for diagnostics. Require X to be invariant to changing the current edit
+while holding the prefix, task and budgets fixed.
+
+- Use a CPU nearest-neighbor forecast. Fit only on the 757 Sweep 2 training rows.
+  Within task use remaining worker credits, manager call count, incumbent metric,
+  recorded gain since first valid metric in σ_node units, previous keep count,
+  trials since last keep, the three latest finite observed increments in σ_node
+  units (most recent first, across all keys), history length and masked dropped-line
+  count. For keeps and trials since last keep use the featurizer's
+  `keeps_so_far` and `trials_since_keep` before updating the state. Flag the latter
+  as missing before the first keep. Take the lags from valid non-skipped prefix
+  `delta_vs_best` values. Include the current manager charge. Encode mode by one binary indicator for the second mode in sorted
+  order. For absent lags or no previous keep add a missing indicator per feature
+  and fill with its task training mean, zero if always absent. Treat missing required
+  provenance as a coverage failure. Exclude the current key,
+  key-conditioned history, proposal flags, candidate, class, IDs, actual prompt
+  length, forecast and audit from the features.
+- Standardize each numeric feature within task by its observed training mean and
+  population SD. Set constant or all-missing columns to zero. Leave binary indicators
+  at 0/1. Order by squared Euclidean distance in float64, breaking ties by training
+  proposal ID. With k = min(20, task training count), use (sum of k neighbor soft
+  targets + 10 T)/(k+10). Require training support. No tuning or LLM inference.
+  Seal preprocessing, training IDs, features and predictions before outcome use.
+  If required inputs cannot be reconstructed, leave the comparison unavailable.
+- Use the **identical substitution and triple rotation** for X and F. Report U(X) − U(Xᵈ)
+  and RPS(X) − RPS(Xᵈ) alongside U(F) − U(S) and RPS(F) − RPS(S).
+  Give the paired difference of these contrasts on each row. For utility a positive
+  difference favors Kev alignment. For RPS a negative difference favors it. This
+  diagnostic measures sensitivity to the context X captures. X may miss information
+  in the full incumbent and history, so subtraction cannot identify a causal effect.
 
 A2 and LADDER use [G2](../reports/d3_g2_20261127/D3_G2_CONSTANTS_FIT_20261127.md)
 SHA-256 `4f5f686be8f0210bcb27dfe0968296d68cf54e7266fb72c9038e741163776a93`,
@@ -194,110 +270,139 @@ executes iff (1−π)[μ Φ(−z) + τ² φ(z)/s] ≥ 0.1 σ_node. Keep iff H > 
 Φ and φ are the standard normal CDF and density. Reject malformed inputs. No default
 vector, imputed outcome or tie-breaking coin.
 
-### Paired estimates and pacing control
+### Paired estimates and keep decisions
 
 For execution e and keep-if-run k, define a = e k and G = delta_label / σ_node.
 Utility U = a G − 0.1 e. Skip has a defined zero return at a fixed state. Every scored
 row has an observed comparison and an audit irrespective of which arm skips.
 
 1. Estimate mean U(F) − U(S) including agreements. Separately report RPS(T) − RPS(F),
-   RPS(S) − RPS(F), and F against Hx, C, T, A2, greedy and LADDER for applicable
+   RPS(S) − RPS(F), and F against X, Hx, C, T, A2, greedy and LADDER for applicable
    outcomes. Positive score differences in comparator-minus-F order favor F.
 2. Count F-only and comparator-only executions, saved runs e(other) − e(F), both skip,
    both run, and the two keep-switch directions on **both-run** rows. Cross-tabulate
    each by negative, zero and positive G. Split net utility into retained gain and price.
    Give positive and negative contributions, raw task gains, total and changed-only means
    with denominators. Use changed = different execution or both run with different keep.
-   Compute conditional means as weighted totals divided by eligible weight across both
-   rotations. Zero denominator means unavailable. Show largest absolute start contribution
+   Compute conditional means as weighted totals divided by eligible weight across all
+   donor choices. Zero denominator means unavailable. Show largest absolute start contribution
    and all leave-one-start-out summaries of fixed paired scores without deleting outliers.
-3. **Fixed pacing.** On every matched opportunity force a single execution in both arms
-   at the same observed call and worker position. No repeat or reinvestment. Report
-   (k_F−k_S)G, including agreements, and the same comparison against A2. Both spend
-   exactly one run. This isolates retention on the common observations. Compare with
-   the freely screened utility, reporting run savings separately. A gap confined to
-   screening leaves the retention mechanism unsupported. A surviving keep difference
-   cannot establish a terminal effect. Do not select campaigns that reached run 20.
-4. Average orientations on each row, then rows within start, starts within task, tasks
-   equally. Give per-task, pooled edit-weighted and equal-task results separately. For
-   descriptive uncertainty draw three starts with replacement independently inside
-   each task, carrying both modes and all arms together (PCG64 2026121312, 10,000
-   draws, linear percentiles 2.5 and 97.5). Freeze matches and fitted controls. Report
-   undefined conditional draws and withhold that interval if any are undefined.
-   This range conditions on shared donors. It misses rematching and model-selection
-   variability. Section 4 checks how far its coverage can fall.
+3. **Keep-only attribution (forced single execution).** On every matched row give
+   both rules the same observed H. Report (k_F−k_S)G, including agreements, and the
+   corresponding differences for X versus Xᵈ and F versus A2. The single run price
+   cancels. Compare with freely screened utility and report savings separately.
+   A gap confined to screening leaves the retention mechanism unsupported. This
+   replay consumes no budget, loses no later proposals and cannot measure pacing.
+4. Average over donors within row, rows within start, supported starts within task
+   and tasks equally. Report task means and the pooled edit-weighted sensitivity.
+   Resample the available starts within each task, retaining both modes and all arms
+   together. In task order use PCG64 2026121312 once and draw
+   `rng.integers(n, size=(10000, n))` for each task with n supported starts sorted
+   by ID. Give linear 2.5/97.5 percentiles. Withhold conditional intervals if any
+   draws are undefined and report their count. Freeze matches and fitted controls.
+   Alongside this bootstrap give the equal-task paired t interval for unconditional
+   contrasts. For J tasks with sample variances sⱼ² of nⱼ start means, use SE =
+   √(Σ sⱼ²/nⱼ)/J and df = Σ(nⱼ−1), assuming common variance for the reference df.
+   With all 21 starts df = 14. These ranges condition on shared donors, ignore
+   rematching and selection and can undercover badly (§4). Keep empty starts visible.
 
-## 3. Separate post-hoc D.3 comparison to specify now
+## 3. What did the live policies achieve?
 
-**No estimate or interval computed in this design.** The
-[manuscript review](https://github.com/dowlingwong/Agent_paper_B/blob/055606072d48b83e86488d4f6ad817d297bebddd/docs/r1/reviews/MANUSCRIPT_ICML_REWRITE_TIER_D_REVIEW_20261213.md)
-identified a competing explanation. On tabular, A5 − A2 was +1.163 while A2 − A0 was
-−0.652 and four of A2's five call-cap stops occurred there. Across 126 starts, the
-[declared A5 − A2 comparison](../reports/d3b_final_20261210/AUTHOR_TABLE.md) was
-+0.231 [0.028, 0.433] with Holm p = 0.129. None of five passed correction. The
-[descriptive means](../../../canon/PAPER_B_PLAN.md) for A5 and LADDER were 0.695 and
-0.702. A comparison of means cannot supply the paired uncertainty.
+**Post hoc, descriptive, unadjusted.** The [declared comparison](../reports/d3b_final_20261210/AUTHOR_TABLE.md)
+gave A5 − A2 = +0.231 [+0.028, +0.433], Holm p = 0.129. None of five passed correction.
+Two questions remained. Did Kev outperform the simpler fitted threshold on the
+same starts? Did running out of calls account for the large Tabular gap against A2?
 
-After separate approval, use only the two published campaign tables named
-`r1_d3_outcome_v2.json` in the [D.3a G7 record](../reports/d3a_g7_20261201/RECORD.md)
-and [D.3b final record](../reports/d3b_final_20261210/RECORD.md), respectively
+### Kev versus the fitted threshold
+
+The [D.3a G7 table](../reports/d3a_g7_20261201/r1_d3_outcome_v2.json) supplies LADDER,
+A2 and A0. The [D.3b final table](../reports/d3b_final_20261210/r1_d3_outcome_v2.json)
+supplies A5. The SHA-256 digests in that order are
 `85c282728706fcab9450b517b56dc0faff077001d3a3507080253cef7fe656b0` and
 `81be8b5a03ad9ca7e404531cf24e781e51653c771c34f43d983ca88e09a73ea5`.
-No rerun of the locked analysis or raw audits. Require one complete row per arm and
-(node, instance_seed, repetition), identical instance IDs, starting hashes, mode,
-ten audit seeds and noise scales. Verify stage, rev 7 and noise pins. Expect exactly
-18 pairs on each of seven tasks, repetition zero. Stop for mismatches or missing pairs.
+This cross-stage pairing follows the A5 versus A2 comparison. We checked unique
+complete rows by task, instance seed, arm and repetition zero, identical instance
+IDs, start hashes, mode and ten audit seeds, common σ_node, rev 7 and noise pins.
+All four arms matched on all 126 starts, 18 per task. Stop on any discrepancy.
 
-Take (A5.y_raw − LADDER.y_raw) / σ_node on each start. Report raw and standardized
-means within task and the pooled mean of the 126 standardized differences. Draw 18
-paired starts with replacement inside each task independently, 20,000 times using
-PCG64 2026121313, sorted task then seed. For each draw recompute all seven means and
-their equal mean. Give pointwise linear percentile 95% intervals per task and pooled.
-Cross-check means against released differences to rounding. Retain every task.
-Label the eight intervals **post hoc, descriptive, unadjusted**. No new family,
-equivalence claim or replacement of a registered reading.
+Subtract LADDER's final `y_raw` from A5's within start. Divide by the task's σ_node
+before pooling. Raw differences are in each task's own units. Both intervals are
+pointwise 95% ranges in task noise units.
 
-For A0, A2, A5 and LADDER show by task and overall the number reaching W, calls,
-runs, unused runs, simultaneous caps and each recorded termination reason. Preserve
-[worker-cap precedence](../../../r1/c3/accounting.py) at simultaneous caps. Report
-paired differences in spending and terminal gain together. More available calls may
-change the proposals seen. No conditioning or causal adjustment on realized spending.
+| Task | Raw mean | A5 − LADDER | Paired start bootstrap | Paired t |
+|---|---:|---:|---:|---:|
+| Digits | −0.000898 | −0.136 | [−0.611, +0.304] | [−0.636, +0.365] |
+| Breast-w | −0.000087 | −0.014 | [−0.042, +0.011] | [−0.043, +0.015] |
+| Climate | +0.000354 | +0.065 | [−0.492, +0.627] | [−0.554, +0.684] |
+| Credit approval | −0.000580 | −0.040 | [−0.229, +0.154] | [−0.254, +0.174] |
+| Ionosphere | +0.004266 | +0.101 | [+0.001, +0.277] | [−0.075, +0.276] |
+| Sonar | +0.000222 | +0.005 | [−0.298, +0.315] | [−0.335, +0.344] |
+| Tabular | −0.000093 | −0.026 | [−0.990, +0.970] | [−1.103, +1.051] |
+| Equal-task mean | — | −0.006 | [−0.187, +0.177] | [−0.195, +0.183] |
+
+For the [bootstrap](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/information_ablation_review_20261213/posthoc_a5_ladder.py)
+sort tasks lexicographically by node and pairs by ascending numeric seed within
+task. Initialize NumPy 2.4.6 `Generator(PCG64(2026121313))` once. For each task
+make one `rng.integers(18, size=(20000, 18))` call. Average each row of sampled
+differences, then average the seven task means at the same draw index. Take linear
+0.025 and 0.975 quantiles. Round once from full precision. The Tabular upper endpoint
+is 0.97049155 (0.970 at three decimals, versus 0.971 in the review).
+Use the [rev 7 §7](../authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md)
+paired t formula with 17 df within task and 119 df across tasks as in §2.
+Ignoring task strata gives [−0.191, +0.178] with 125 df as a separate check.
+
+Only Ionosphere's bootstrap interval excludes zero. Six of its 18 differences
+were zero and its t interval spans zero. With eight unadjusted intervals this
+isolated observation is weak evidence. The pooled difference leaves both a gain
+and a loss plausible. No new contrast family, equivalence or superiority claim
+follows. Neither registered family changes.
+
+### Did A2 simply run out of calls on Tabular?
+
+The [spending and checkpoint tables](PAPER_B_INFORMATION_ABLATION_D3_20261213.md) give all four arms
+and paired differences by task, including rule and value skips, logged duplicates,
+calls per charged run, cap counts, unused runs and audited gain Y(w) with missing
+counts at 5, 10, 15 and 20. The [cap split](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/information_ablation_review_20261213/tabular_pacing.out) and
+[run-matched differences](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/information_ablation_review_20261213/run_matched_yw.out) were examined after the results.
+
+| Tabular contrast | Final, all 18 | Four A2 cap stops, sum / 18 | Other 14, mean | Run 10, all 18 |
+|---|---:|---:|---:|---:|
+| A5 − A2 | +1.163 | +0.191 | +1.249 | +0.594 |
+| A2 − A0 | −0.652 | −0.222 | −0.553 | −0.517 |
+| A5 − LADDER | −0.026 | — | — | +0.385 |
+
+A2 hit the call cap on four Tabular starts. Each used 80 calls with 62–68 rule
+skips, the same count of flagged duplicates, and zero value skips. A2 left 16 of
+360 runs unused. A5 hit the cap once and left nine unused. The four A2 stops
+contributed +0.191 to the +1.163 gap. The other 14 contributed about +0.972
+(14/18 times their mean). By run ten, before any cap stopped a campaign, A5
+already led A2 by +0.594 and A2 trailed A0 by 0.517. Early termination alone
+cannot account for the pattern. A stop is a consequence of the trajectory.
+Splitting on it shows where the gap arose without identifying its cause. Different
+duplicate loops, call costs and future proposals remain possible explanations.
+Only a prospective intervention can test the role of forecast alignment.
 
 ## 4. How informative can 21 starts be?
 
 ### Can the starts supply donors?
 
-The [task totals](../reports/kev_decision_value_20261207/REPORT.md) put an absolute ceiling
-of 171 on triple-matched edits, even before missing vectors. In a synthetic occupancy
-check, allocate those 181 opportunities uniformly among three starts and four mode-by-half
-cells, allowing at most ten charged positions per start, mode and half. With only local
-edits the median retained count was 84 (5th–95th percentiles 69–99). All seven tasks
-and at least half the edits survived in 23.175% of 20,000 draws. Splitting the five
-OpenML tasks evenly across two edit classes gave 63 (48–78) and 0.080%. Monte Carlo
-SE for each rate is at most 0.36 percentage points. Neither scenario measures the real
-cell mix or models selection by the controller. Check actual support first. Avoid
-weakening the match if the small cells make a seven-task estimate infeasible.
+The [published task sizes](../reports/kev_decision_value_20261207/REPORT.md) cap
+triple coverage at 171 of 181 even before missing vectors. In the [occupancy simulation](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/information_ablation_review_20261213/support_rules.py)
+allocate each task's edits uniformly over three starts and four mode-by-half cells.
+Allow at most ten charged positions per start, mode and half. The second scenario
+splits each OpenML cell evenly in probability between two edit classes.
+The [20,000 draws per scenario](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/information_ablation_review_20261213/support_rules.out) use PCG64 2026121314.
+Each entry gives median retained rows (5th–95th percentiles) and the frequency
+of retaining all seven tasks and at least half the edits.
 
-~~~python
-import numpy as np
-rng = np.random.Generator(np.random.PCG64(2026121314))
-sizes = [19, 16, 29, 29, 23, 27, 38]
-print("ceiling", sum(n - n % 3 for n in sizes))
-for classes in (1, 2):
-    kept = []
-    for i, n in enumerate(sizes):
-        cells = 4 * (1 if i in (0, 6) else classes)
-        counts = rng.multinomial(n, [1/(3*cells)] * (3*cells), 21000)
-        # Each mode, half and start has at most ten charged positions.
-        ok = counts.reshape(-1, 4, cells//4, 3).sum(axis=2).max(axis=(1, 2)) <= 10
-        counts = counts[ok][:20000]
-        assert len(counts) == 20000
-        kept.append(3 * counts.reshape(-1, cells, 3).min(axis=2).sum(axis=1))
-    rows = np.sum(kept, axis=0)
-    full = np.min(kept, axis=0) > 0
-    print(classes, np.quantile(rows, [.05, .5, .95]), full.mean(),
-          (full & (2*rows >= sum(sizes))).mean())
-~~~
+| Support rule | One class | Two classes on OpenML |
+|---|---:|---:|
+| All rows with another start, primary | 179 (173–181), 100% | 165 (156–172), 99.99% |
+| Trimmed triples, sensitivity | 84 (69–99), 23.175% | 63 (48–78), 0.080% |
+
+Monte Carlo SE is at most 0.36 percentage points. Keeping the pool avoids discarding
+many opportunities, at the cost of possible reuse of a single donor start. These
+are simulations. Actual support and the effect of selection remain unknown.
 
 ### Conditional precision
 
@@ -307,58 +412,32 @@ as 1.96 standard errors of 21 equally weighted starts suggests a rough start SD 
 both intervention and population. Use 0.09 only as a stress-test scale. No variance
 of matched A5 has been observed.
 
-Simulate 10,000 studies of the donor-averaged paired start utility in §2. Use 999
-within-task bootstrap draws per study to approximate the proposed display. The support flag still applies to the sparse scenario. Gaussian
-start SDs are 0.05 and 0.09. Sparse retains only three tasks. Linked adds a shared
-task shock of SD 0.05 to represent dependence from common donors. Tail adds a centered
-loss of 0.60 with probability 1/21 independently per start. This is roughly one
-7.79-unit loss spread over 13 opportunities. These are sensitivity scenarios,
-conditional on support, with no row-independent sample-size credit.
+The [review simulation](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/information_ablation_review_20261213/precision_stress.py) compares nominal 95% ranges
+in 10,000 null studies per scenario (Mac Python 3.14.5, NumPy 2.4.6,
+PCG64 2026121399). Each uses seven tasks and three paired start means per task,
+999 within-task bootstrap draws and the §2 stratified t interval. The
+[outputs](https://github.com/dowlingwong/Agent_paper_B/blob/4d29ebb8282f3ca8dbfcc4bc1f11540dbd57ac6d/docs/r1/reviews/information_ablation_review_20261213/precision_stress.out) also show how often the lower bound is
+positive after adding 0.03 to every start. Monte Carlo SE is at most 0.005.
+The plug-in uses approximate centered start values reconstructed from earlier
+task summaries. The earlier edit weighting prevents exact recovery.
 
-| Scenario | SD of mean | Median half-width | Null coverage | Positive at 0 | At +0.03 | At +0.05 |
-|---|---:|---:|---:|---:|---:|---:|
-| small | 0.0110 | 0.0169 | 0.8591 | 0.0684 | 0.8699 | 0.9977 |
-| anchor | 0.0196 | 0.0305 | 0.8631 | 0.0690 | 0.4894 | 0.8233 |
-| sparse | 0.0300 | 0.0445 | 0.8302 | 0.0866 | 0.3298 | 0.5641 |
-| linked | 0.0273 | 0.0303 | 0.7250 | 0.1352 | 0.4843 | 0.7561 |
-| tail | 0.0338 | 0.0503 | 0.7982 | 0.1716 | 0.3749 | 0.4998 |
+| Scenario | SD of mean | Coverage, bootstrap / t | Positive at zero, bootstrap / t | Positive at +0.03, bootstrap / t |
+|---|---:|---:|---:|---:|
+| Gaussian SD 0.09 | 0.0197 | 0.8624 / 0.9474 | 0.0632 / 0.0266 | 0.4777 / 0.2915 |
+| Gaussian rescaled to four edits per start | 0.0289 | 0.8604 / 0.9486 | 0.0683 / 0.0234 | 0.3027 / 0.1595 |
+| Earlier replay plug-in | 0.0180 | 0.7251 / 0.8642 | 0.1840 / 0.0920 | 0.3050 / 0.2982 |
+| Centered rare loss of 7.79/4 | 0.0938 | 0.6164 / 0.6344 | 0.3671 / 0.3643 | 0.3676 / 0.3676 |
 
-Positive means a lower percentile above zero at the indicated true shift. Monte Carlo
-SE of each fraction is at most 0.005. Sampling uncertainty in the assumed scales is
-additional. Even the anchor misses zero in 13.69% of null studies. The tail produces
-a false positive direction in 17.16%. **Do not use these ranges for a superiority
-decision or quote the last columns as calibrated power.** The 21 starts can describe
-which decisions changed. Require independent roots and a new coverage study before
-any confirmatory use. No extrapolation to a live sample size.
-
-Reproduce on the Mac with Python 3.14.5 and NumPy 2.4.6. Columns follow the table.
-
-~~~python
-import numpy as np
-rng = np.random.Generator(np.random.PCG64(2026121310))
-# Each draw is one study. Each input is a paired start mean after donor averaging.
-for name, tasks, sd, shock, shared in [
-    ("small", 7, .05, 0, 0), ("anchor", 7, .09, 0, 0),
-    ("sparse", 3, .09, 0, 0), ("linked", 7, .09, 0, .05),
-    ("tail", 7, .09, .60, 0)]:
-    rows = []
-    for _ in range(100):
-        x = rng.normal(0, sd, (100, tasks, 3))
-        x += rng.normal(0, shared, (100, tasks, 1))
-        x -= shock * ((rng.random(x.shape) < 1/21) - 1/21)
-        est = x.mean(axis=(1, 2))
-        # Sample three starts per task with replacement, never individual edits.
-        z = np.zeros((100, 999))
-        for t in range(tasks):
-            ix = rng.integers(3, size=(100, 999, 3))
-            z += x[np.arange(100)[:, None, None], t, ix].mean(axis=2) / tasks
-        lo, hi = np.quantile(z, [.025, .975], axis=1, method="linear")
-        rows.extend(zip(est, (hi-lo)/2, (lo <= 0) & (hi >= 0),
-                        lo > 0, lo + .03 > 0, lo + .05 > 0))
-    a = np.array(rows)
-    print(name, *(f"{v:.4f}" for v in
-          [a[:,0].std(ddof=1), np.median(a[:,1]), *a[:,2:].mean(axis=0)]))
-~~~
+At the Gaussian anchor the stratified t procedure covers 94.7% versus 86.2% for
+the three-start bootstrap. The empirical bootstrap variance within a task uses
+a divisor of three instead of two. Both methods can miss rare losses. In the
+last row add −(7.79/4)(I−1/21) to each Gaussian start, with independent I equal
+to one with probability 1/21. Four rows per start stress sparse matches. About
+36% of studies have no large loss at all, (20/21)²¹. Even under the null those
+studies tend to look favorable. Shared donors add uncertainty. In the
+[earlier linked simulation](https://github.com/dowlingwong/Agent_paper_B/blob/7a34f8d32cc881333a116ebac13015f6b99ce9da/docs/r1/proposals/PAPER_B_INFORMATION_ABLATION_20261213.md#conditional-precision)
+a common task shock of SD 0.05 reduced bootstrap coverage to 72.5%. These are
+precision warnings. They cannot establish superiority or size a live trial.
 
 ### Reading the results
 
@@ -368,7 +447,11 @@ If shuffling leaves the score or actions unchanged, show donor diversity and dis
 to the decision cutoffs. With no switches the matched gain is exactly zero on the
 covered rows and changed-only gain is undefined. With switches but no net benefit show
 both directions and losses. If one start reverses the sign, label it sensitive.
-A favorable result supports at most alignment on these logged opportunities. Limited
+A favorable mean without a large F-only loss is expected in many null samples.
+If the context-only utility loss from substitution equals or exceeds F−S, report
+no evidence of edit-specific utility beyond history. Likewise require a larger
+RPS improvement than context alone for the corresponding prediction claim.
+Even an excess supports at most alignment on these logged opportunities. Limited
 coverage, missing vectors, identical donors or weak precision leave the broader question
 open. Report failure and missingness without expanding the population after scoring.
 
@@ -394,16 +477,28 @@ The proposed bank contains only frozen, disjoint W = 20 development histories. N
 future, same-start or concurrent donors. Freeze the bank and model digests, context
 schema, strata from §2 and lookup seed stream before launch. Sample a donor start
 uniformly and then a row uniformly within start, with replacement across requests.
-Require at least two eligible starts per reachable cell and identical feature timing.
-Check support on development with each recipient start held out. Report lookup misses,
-distinct roots, inverse concentration, exact worker and call gaps, prior keeps, mode
-balance and frequency of identical edits. Before interpreting outcomes compare context
-and forecast distributions with the frozen bank, including fraction outside prior
-support and standardized differences. A missing cell stops admission or the affected
-stage. Flag any outside-support context or absolute standardized mean gap above 0.2
-as a shift that precludes attributing the result solely to edit alignment. For a
-constant bank feature any difference flags shift. No adaptive nearest neighbor. If
-support fails, return a separate history-only proposal that changes the estimand.
+Before admission hold each development start out in turn. Require at least two
+remaining donor starts (effective count ≥2 under equal start weights) for every
+held-out lookup. Also enumerate every legally reachable task, mode, edit class
+and worker half for the live policy. If either check fails, drop the worker-half
+split globally and repeat both checks once. Freeze that one lookup map for both
+F and M before launch. Keep task, proposer, mode and class fixed. Report both
+checks and the weaker budget match. If coverage still fails, defer the whole
+comparison and propose a separate history-only intervention. Never skip a hard
+case or replace a root after launch. An unexpected missing cell is a protocol
+failure requiring a stage STOP with every partial root preserved.
+
+On both live histories log a shadow lookup before action. Evaluate X on the
+current state and on the same donor used for Kev. Record paired changes in
+execution and, where H is observed, keep recommendations. X never chooses an
+action. These checks do not supply audits for skipped proposals. Report sidecar
+and CPU cost, bank reuse by start and vector, minimum effective donor count,
+largest realized donor share, fraction outside support, exact worker and call
+gaps, prior keeps, mode and repeated edits. Before outcome interpretation
+compare live versus bank context and forecasts. Flag any outside-support
+context, absolute mean difference above 0.2 bank SDs or change in a constant
+feature. Such a shift or comparable changes under X leave attribution to the
+edit unresolved. The primary terminal estimate remains a policy contrast.
 A W = 20 donor cannot justify absolute budget matching at 40. Keep the
 [separate cap design](https://github.com/dowlingwong/Agent_paper_B/blob/24dea8d209cf81d662d3fdaac9dc77304d8d93f6/docs/r1/proposals/PAPER_B_BUDGET_SCALING_20261213.md)
 independent.
@@ -413,19 +508,19 @@ clock. Consume one call per slot for 20 slots, reserve one worker credit per slo
 execute each legal candidate once, forfeit the slot on invalid or filtered proposals,
 and disable repeats. Count unused slots, actual executions and both cap flags.
 This changes the policy and estimates a retention-focused comparison under synchronized
-opportunities. Actual usable proposals may still differ. The exact matched-spending
-check remains §2. Report both axes of spending and every cap stop by task and policy.
+opportunities. Actual usable proposals may still differ. Section 2 asks only about retention
+on the very same observations. Report both axes of spending and every cap stop by task and policy.
 
 ### Costs and operating limits
 
-- Inventory and offline analysis require zero new training, campaigns, worker runs,
-  verification, audits or GPU inference if existing projections suffice. At most 181
-  dev edits × (seven fixed arms + two donor alternatives) = 1,629 row decisions.
-  Cache both alternatives for the 362,000 permutation lookups at most. A CPU planning
-  allowance of one core-hour per inventory and replay step is illustrative. The
-  [earlier replay](../reports/kev_decision_value_20261207/REPORT.md) took two seconds
-  after input assembly. Check I/O and storage separately. No vector regeneration
-  or model fitting beyond the specified arithmetic summaries.
+- Request at most one CPU-hour for metadata alone. The later replay would need
+  separate pricing and approval. It uses no new campaigns, training runs for Kev,
+  GPU inference, verification or audits. Budget a CPU neighbor fit over 757 rows,
+  masked prompt lengths and at most 181 × 757 neighbor distances. For eight fixed
+  arms and two substituted arms the conservative bound per analysis is
+  181 × (8 + 2 × 180) = 66,608 rule evaluations before caching. Donor draws
+  need at most 362,000 paired lookups per analysis. Meter CPU, I/O and storage.
+  No regeneration of missing forecasts.
 - For N fresh starts the four live policies require 4N campaigns, at most 80N charged
   runs, 320N calls, 160N Kev forecasts including M's shadow forecasts, and 80N audit
   fits without reuse. At 56 roots **for costing only**, that is 224 campaigns, 4,480
@@ -455,26 +550,36 @@ check remains §2. Report both axes of spending and every cap stop by task and p
 
 ## 6. Decision and handoff
 
-Recommend a **metadata check only** after fresh review. The alternative is to defer at
-zero additional cost and retain the whole-policy question. Knowing whether the matched
-cohort exists would prevent paying for an analysis that cannot answer the question.
+Recommend a metadata inventory only after the same reviewer checks B1–B3.
+Deferral costs nothing and leaves matching feasibility unresolved. Local should
+first verify split isolation, chronology, masked-feature invariance, donor weights,
+score parity and failure handling on synthetic fixtures. Compute returns approved
+metadata through the coordinator. A later scoring decision needs separate pins,
+environment, hashes, independent review and authorization. Keep model outputs,
+matched utility, true support and fresh terminal effects pending. Report attrition,
+empty roots, arm counts, scores, switch directions, raw and normalized payoffs,
+costs and both sources of uncertainty if that work is approved.
 
-Proposed Level 2 row for the coordinator to present with the reviewed version and digest:
+The two display choices below reuse released outputs. Omitting them keeps the
+existing tables but hides the paired uncertainty and timing of the gap. These
+choices cost no new experiments. The coordinator records any author decisions.
+Writer changes the manuscript only on a subsequent card.
 
-> **R1-B-ALIGNMENT-INVENTORY** — Approve only the §1 path, count and digest inventory
-> of existing authorized T0 train/dev projections, one CPU-hour reporting threshold, no GPU use.
-> Require reviewed split filtering and provenance checks before access. If safe
-> projections are unavailable, defer. Return the inventory and a separate decision
-> on the development comparison and descriptive D.3 intervals. No scoring, new
-> inference, collection, release, protected read, retry, claim change or publication.
+### Proposed reply (NOT yet given by the author)
 
-Local should first prove split isolation, chronology, donor invariants, score parity,
-permutation averaging and failure handling on synthetic fixtures. Compute should
-return only the approved metadata through the coordinator. Before any later scoring,
-pin the approved roster, prior hashes, environment and checker and obtain the applicable
-independent review and authorization. Keep the post-hoc D.3 computation separately
-reviewed. A later aggregate report should include the evidence label, pins, attrition
-by reason, root and arm counts, scores, switch matrix, normalized and raw payoffs,
-costs, conditional resampling ranges, permutation spread, sensitivity and unresolved
-fields. Writer can then match each claim to its measured population and update the
-manuscript only on a new card.
+1. **R1-B-ALIGNMENT-INVENTORY.** “Approve only the §1 path, count and digest
+   inventory of existing authorized T0 train/dev projections after review of
+   B1–B3 and split safeguards. CPU only, at most one CPU-hour, no GPU.
+   Include per-row prompt history-line counts and per-cell start counts under
+   the §1 output limits. Freeze the donor pool as primary, triples as sensitivity
+   and the context-only model before any count is returned. Defer if a safe
+   projection is unavailable. No scoring, fitting, new inference, collection,
+   protected read, retry, release or publication.”
+2. **D.3 paired intervals.** “Record the eight A5 − LADDER bootstrap intervals
+   in Paper B plan §1 as post hoc, descriptive and unadjusted after verification
+   of the task-major calculation. Pooled −0.006 [−0.187, +0.177]. No new family
+   or equivalence claim.”
+3. **D.3 pacing.** “Add the post-hoc run-matched Y(w), rule and value skips,
+   duplicate counts and calls per run to the D.3 descriptive appendix. Keep A0
+   duplicates unmeasured. Pacing attribution remains open pending the live
+   F-versus-M comparison.”
