@@ -37,3 +37,6 @@ error before any read; the dup_secondary single-read path is unconsumed; recorde
 (quote/define the variable; run `bash -n` and a dry `set -u` check with a stub command first), keep the failed log, then run
 `"$PY" -m r1.c3.d3_gate_output capture dup_secondary` ONCE from the same checkout at origin/main 5ecbc539c; publish to gate-20261213-a2-dup-secondary.
 Any wrapper refusal = STOP. Main stays frozen.
+
+## main = a5833620d7b3a91daa15ae14d578cfae031a8cd3 (dup_secondary published; hash-only check PASS). Proceed: fetch, verify HEAD == origin/main,
+then `capture wdbc_sensitivity` (driver checked with bash -n first).
