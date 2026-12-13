@@ -56,6 +56,7 @@ def _charge(started: float) -> dict:
         "cpu_hours": round(cpu_hours, 6),
         "money_cny": round(money_cny, 6),
         "wall_seconds": round(max(0.0, time.time() - started), 3),
+        "observed_utc": iso(),
     }
 
 
@@ -68,6 +69,22 @@ def _pins() -> dict:
     except json.JSONDecodeError:
         return {"parse_error": True}
     return value if isinstance(value, dict) else {"parse_error": True}
+
+
+def _local_receipt(run_dir: Path) -> dict | None:
+    """The unit driver's scientific receipt sidecar, if it wrote one.
+
+    Compute does not invent these fields.  A root with Local metadata whose
+    driver did not write the sidecar is refused by the monitor.
+    """
+    path = run_dir / "local_receipt.json"
+    if not path.is_file() or path.is_symlink():
+        return None
+    try:
+        value = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"parse_error": f"{type(exc).__name__}: {exc}"}
+    return value if isinstance(value, dict) else {"parse_error": "not a JSON object"}
 
 
 def _read(path: Path) -> dict | None:
@@ -216,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
         "exit": None,
         "charge": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
         "pins": _pins(),
+        "local_receipt": None,
     }
     child: subprocess.Popen | None = None
     terminated = False
@@ -248,6 +266,10 @@ def main(argv: list[str] | None = None) -> int:
         child_env.pop("PYTHONPATH", None)
         if args.gpu_uuid:
             child_env["CUDA_VISIBLE_DEVICES"] = args.gpu_uuid
+        else:
+            # m2: a unit with no admitted card must not inherit a device list
+            # from the monitor's environment and spill onto another experiment.
+            child_env.pop("CUDA_VISIBLE_DEVICES", None)
         # Do not block the cancellation signals around Popen: the child would
         # inherit the blocked mask and ignore the wrapper's terminate().
         child = subprocess.Popen(
@@ -287,6 +309,7 @@ def main(argv: list[str] | None = None) -> int:
         "infrastructure_reason": "infrastructure_node" if terminated else None,
         "charge": _charge(started),
         "artifacts": _artifacts(run_dir),
+        "local_receipt": _local_receipt(run_dir),
     }
     atomic_write_json(status_path, record)
     return 0 if exit_code == 0 else 1

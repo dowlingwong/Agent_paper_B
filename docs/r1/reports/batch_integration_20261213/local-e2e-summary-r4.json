@@ -1,0 +1,77 @@
+{
+  "base": "/tmp/pb-local-batch-e2e-r4-20261213",
+  "empty_q2": {
+    "batch_closes": {
+      "1": "4377b46ffd1d900a02e573ca24ae330fc79cc454bed8c9f03397050ba5b28309"
+    },
+    "checks": {
+      "batch_closed": true,
+      "declared_reason": true,
+      "empty_verified": true,
+      "zero_charge": true,
+      "zero_resources": true
+    },
+    "frozen": null,
+    "ok": true,
+    "units": {
+      "verified": 1
+    }
+  },
+  "lost_ack": {
+    "batch_closes": {
+      "1": "d87318c459bbcc631cb0a487bee307ca9ba3042c81fc259bac6e9274aef1993a"
+    },
+    "checks": {
+      "lost_ack_is_unknown": true,
+      "lost_ack_reconciled": true,
+      "no_duplicate_submit": true
+    },
+    "frozen": null,
+    "ok": true,
+    "units": {
+      "verified": 1
+    }
+  },
+  "ok": true,
+  "python": "3.11.5",
+  "retry_streak": {
+    "batch_closes": {},
+    "checks": {
+      "no_retry_submitted": true,
+      "two_root_streak_freezes": true
+    },
+    "frozen": {
+      "by": "monitor",
+      "reason": "retry refused for 34e126be2f0109c014f24fa7484ba25b: two consecutive distinct roots have an infrastructure first-attempt failure",
+      "schema": "r1.batch.freeze/v1",
+      "unit": "34e126be2f0109c014f24fa7484ba25b",
+      "utc": "2026-12-13T09:28:05.107640+00:00"
+    },
+    "ok": true,
+    "units": {
+      "failed": 1,
+      "retry_pending": 1
+    }
+  },
+  "two_lanes_short_final_batch_interruption": {
+    "batch_closes": {
+      "1": "d75d701b4d6b5dac407ee02dad055b53078ac793b7c7f8ace84719339e4c65b4",
+      "2": "1cd6b6d7a7e23b4022e0e38231e040d41ce71f674379ef67d4f5a3489ff5be89"
+    },
+    "checks": {
+      "batch_1_closed_before_refill": true,
+      "final_short_batch_verified": true,
+      "first_batch_verified": true,
+      "hash_chain": true,
+      "no_freeze": true,
+      "restart_does_not_resubmit": true,
+      "two_batch_closes": true,
+      "two_lanes_submitted": true
+    },
+    "frozen": null,
+    "ok": true,
+    "units": {
+      "verified": 3
+    }
+  }
+}

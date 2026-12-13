@@ -50,6 +50,18 @@ FORBIDDEN_STEMS = (
 # stem.  Matched on the final path component only, so an unrelated temporary
 # directory whose name happens to contain "freeze" is not refused.
 FORBIDDEN_BASENAME_STEMS = ("gate", "freeze", "analysis")
+FORBIDDEN_ARGUMENT_TOKENS = {
+    "release", "gate", "c1", "scoring", "score", "analysis", "publication",
+    "sealed", "unblind", "blind", "freeze", "formalread", "onewrite", "oneread",
+    "d3csmoke", "d3cengineeringsmoke", "armsfreeze", "modelfreeze", "testrelease",
+    "blindedscoring", "c1chainrebind", "gateread", "preregisteredgate",
+}
+FORBIDDEN_COMPACT_ARGUMENT_PREFIXES = (
+    "analysis", "scoring", "release", "publication", "sealed", "unblind", "blind",
+    "freeze", "c1", "formalread", "onewrite", "oneread", "d3csmoke",
+    "d3cengineeringsmoke", "armsfreeze", "modelfreeze", "testrelease",
+    "blindedscoring", "c1chainrebind", "gateread", "preregisteredgate",
+)
 INFRA_REASONS = frozenset(
     {
         "infrastructure_ssh",
@@ -93,6 +105,15 @@ class Root:
     script_index: int = 1
     script_sha256: str = ""
     executable_sha256: str = ""
+    # Integration with Local's manifest: one Compute root is one indivisible
+    # Local root (all of its children run inside this unit).  ``local`` carries
+    # the accepted Local root verbatim so the receipt can be projected back.
+    local: dict | None = None
+    worker: str | None = None
+    arms: tuple[str, ...] = ()
+    tokens: float = 0.0
+    device_hours: float | None = None
+    money_usd: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -109,6 +130,8 @@ class StageManifest:
     accounting: dict
     body_digest: str
     stop: dict = field(default_factory=dict)
+    pins: dict = field(default_factory=dict)
+    batch_boundaries: tuple[str, ...] = ()
 
     def root(self, root_id: str) -> Root:
         for root in self.roots:
@@ -135,6 +158,8 @@ def _forbidden_in(value: str) -> str | None:
 
 
 def _check_text(value: str, where: str, what: str) -> None:
+    if not value.isascii():
+        raise ManifestError(f"{where}: {what} must use ASCII text; Unicode confusables are refused")
     stem = _forbidden_in(value)
     if stem is not None:
         raise ManifestError(
@@ -154,6 +179,24 @@ def _check_basename(value: str, where: str, what: str) -> None:
                 f"{where}: {what} {value!r} names the excluded {forbidden!r} module; batch execution "
                 "may not reach gate, freeze or analysis code"
             )
+
+
+def _check_argument(value: str, where: str) -> None:
+    # Paths are already checked literally, after symlink resolution and by
+    # basename. Scan every non-path argument for operation names.
+    if "/" in value or "\\" in value:
+        return
+    normalised = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", value)
+    tokens = set(re.sub(r"[^a-z0-9]+", "_", normalised.casefold()).strip("_").split("_"))
+    compact = re.sub(r"[^a-z0-9]+", "", value.casefold())
+    forbidden = sorted(token for token in tokens if token in FORBIDDEN_ARGUMENT_TOKENS)
+    forbidden += [token for token in FORBIDDEN_ARGUMENT_TOKENS if token == compact]
+    forbidden += [prefix for prefix in FORBIDDEN_COMPACT_ARGUMENT_PREFIXES if compact.startswith(prefix)]
+    if forbidden:
+        raise ManifestError(
+            f"{where}: command argument names excluded operation {forbidden[0]!r}; batch execution may not reach "
+            "release, gate, C1, scoring, analysis, publication or sealed data"
+        )
 
 
 def _repo_root() -> Path:
@@ -184,6 +227,29 @@ def _check_root(value: str, where: str, what: str) -> Path:
         raise ManifestError(f"{where}: {what} must not be the filesystem root")
     if resolved == Path.home():
         raise ManifestError(f"{where}: {what} must not be the home directory")
+    # m1: a stage root inside any Git work tree can add the checkout to
+    # sys.path and import the excluded modules.  Refuse a root that is itself a
+    # work-tree root, contains ``r1/c3``, or lies anywhere under a work tree.
+    if (resolved / ".git").exists():
+        raise ManifestError(
+            f"{where}: {what} {value!r} is a Git work-tree root; a stage root must be a "
+            "dedicated directory outside every checkout"
+        )
+    if (resolved / "r1" / "c3").exists():
+        raise ManifestError(
+            f"{where}: {what} {value!r} contains r1/c3; a stage root must not expose the "
+            "release/gate package"
+        )
+    cursor = resolved
+    while True:
+        if (cursor / ".git").exists():
+            raise ManifestError(
+                f"{where}: {what} {value!r} lies inside the Git work tree {cursor}; a stage "
+                "root must be a dedicated directory outside every checkout"
+            )
+        if cursor == cursor.parent:
+            break
+        cursor = cursor.parent
     repo = _repo_root()
     if resolved == repo or repo.is_relative_to(resolved):
         raise ManifestError(
@@ -227,6 +293,8 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
     if any("\x00" in p or "\n" in p for p in command):
         raise ManifestError(f"{where}: command contains a control character")
     _check_text(" ".join(command), where, "command")
+    for argument in command:
+        _check_argument(argument, where)
     exe = Path(command[0]).name
     if exe not in ALLOWED_EXECUTABLES:
         raise ManifestError(
@@ -384,6 +452,10 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         raise ManifestError("authorization.scope must be engineering, development or evidence")
     if auth.get("scope") != "engineering" and "note_sha256" not in auth:
         raise ManifestError("non-engineering manifests must bind a signed note hash")
+    pins_raw = obj.get("pins", {})
+    if not isinstance(pins_raw, dict):
+        raise ManifestError("pins must be an object")
+    pins = dict(pins_raw)
 
     host = _need(obj, "host", dict, "manifest")
     if host.get("kind") not in ("local", "tmux-ssh", "synthetic"):
@@ -473,6 +545,34 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         for name, value in (("gpu_hours", gpu_hours), ("cpu_hours", cpu_hours), ("money_cny", money_cny)):
             if value < 0:
                 raise ManifestError(f"{where}: {name} must be non-negative")
+        local = raw.get("local")
+        if local is not None:
+            if not isinstance(local, dict):
+                raise ManifestError(f"{where}: local must be an object")
+            if local.get("root_id") != root_id:
+                raise ManifestError(f"{where}: local.root_id must equal root_id")
+            children = local.get("children")
+            if not isinstance(children, list) or not children:
+                raise ManifestError(f"{where}: local.children must be a non-empty ordered list")
+            if not isinstance(local.get("budgets"), dict) or not isinstance(local.get("audit_policy"), dict):
+                raise ManifestError(f"{where}: local.budgets and local.audit_policy are required")
+        worker = raw.get("worker")
+        if worker is not None and not isinstance(worker, str):
+            raise ManifestError(f"{where}: worker must be a string or null")
+        arms_raw = raw.get("arms", [])
+        if not isinstance(arms_raw, list) or any(not isinstance(arm, str) or not arm for arm in arms_raw):
+            raise ManifestError(f"{where}: arms must be a list of non-empty strings")
+        arms = tuple(dict.fromkeys(arms_raw))
+        tokens = _check_number(raw, "tokens", where)
+        money_usd = _check_number(raw, "money_usd", where)
+        device_raw = raw.get("device_hours")
+        device_hours: float | None
+        if device_raw is None:
+            device_hours = None
+        else:
+            if isinstance(device_raw, bool) or not isinstance(device_raw, (int, float)) or device_raw < 0:
+                raise ManifestError(f"{where}: device_hours must be a non-negative number or null")
+            device_hours = float(device_raw)
         roots.append(
             Root(
                 root_id=root_id,
@@ -490,6 +590,12 @@ def validate(obj: dict[str, Any]) -> StageManifest:
                 script_index=spec.script_index,
                 script_sha256=spec.script_sha256,
                 executable_sha256=spec.executable_sha256,
+                local=local,
+                worker=worker,
+                arms=arms,
+                tokens=tokens,
+                device_hours=device_hours,
+                money_usd=money_usd,
             )
         )
 
@@ -498,6 +604,10 @@ def validate(obj: dict[str, Any]) -> StageManifest:
     concurrency = _check_int(batch, "concurrency", "batch", minimum=1, maximum=2)
     if concurrency > size:
         raise ManifestError("batch.concurrency cannot exceed batch.size")
+    boundaries_raw = batch.get("boundaries", [])
+    if not isinstance(boundaries_raw, list) or any(item != "task" for item in boundaries_raw):
+        raise ManifestError('batch.boundaries must be a list containing only "task"')
+    boundaries = tuple(dict.fromkeys(boundaries_raw))
 
     caps = _need(obj, "caps", dict, "manifest")
     for key in ("max_units", "gpu_hours", "cpu_hours", "money_cny"):
@@ -514,6 +624,23 @@ def validate(obj: dict[str, Any]) -> StageManifest:
             raise ManifestError(f"caps.{key} must be non-negative")
     if len(roots) > int(caps["max_units"]):
         raise ManifestError("caps.max_units is smaller than the roster")
+    for key in ("per_arm", "per_worker"):
+        value = caps.get(key, {})
+        if not isinstance(value, dict):
+            raise ManifestError(f"caps.{key} must be an object")
+        for label, limit in value.items():
+            if not isinstance(label, str) or not label:
+                raise ManifestError(f"caps.{key} keys must be non-empty strings")
+            if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+                raise ManifestError(f"caps.{key}[{label!r}] must be a non-negative integer")
+    for key in ("max_tokens", "max_device_hours", "max_money_usd"):
+        if key in caps:
+            try:
+                value = float(caps[key])
+            except (TypeError, ValueError):
+                raise ManifestError(f"caps.{key} must be numeric") from None
+            if value < 0:
+                raise ManifestError(f"caps.{key} must be non-negative")
 
     retry = _need(obj, "retry", dict, "manifest")
     allow = retry.get("allowlist", [])
@@ -529,13 +656,26 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         raise ManifestError("stop must be an object")
     if int(stop.get("max_consecutive_failures", 2)) > 2:
         raise ManifestError("stop.max_consecutive_failures above 2 is refused")
-
+    if "liveness_timeout_seconds" in stop:
+        value = stop["liveness_timeout_seconds"]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+            raise ManifestError("stop.liveness_timeout_seconds must be a positive number")
     accounting_raw = obj.get("accounting", {})
     if not isinstance(accounting_raw, dict):
         raise ManifestError("accounting must be an object")
     accounting = {
         "require_independent_charge": bool(accounting_raw.get("require_independent_charge", True)),
     }
+    if "max_charge_age_seconds" in accounting_raw:
+        value = accounting_raw["max_charge_age_seconds"]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+            raise ManifestError("accounting.max_charge_age_seconds must be a positive number")
+        accounting["max_charge_age_seconds"] = float(value)
+    if "charge_tolerance" in accounting_raw:
+        value = accounting_raw["charge_tolerance"]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+            raise ManifestError("accounting.charge_tolerance must be a non-negative number")
+        accounting["charge_tolerance"] = float(value)
 
     body = {k: v for k, v in obj.items() if k not in ("stage_digest", "stage_digest_matches_body")}
     body_digest = digest_of(body)
@@ -553,6 +693,8 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         accounting=accounting,
         body_digest=body_digest,
         stop=dict(stop),
+        pins=pins,
+        batch_boundaries=boundaries,
     )
     # Reject a manifest whose digest does not match its own canonical body when
     # the field claims to be a self-digest (optional but caught early).

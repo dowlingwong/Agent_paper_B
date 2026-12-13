@@ -253,6 +253,7 @@ class Ledger:
             "unverified_charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
             "infra_roots": [],
             "first_attempt_outcomes": {},
+            "batch_closes": {},
             "last_event": None,
         }
 
@@ -318,8 +319,12 @@ class Ledger:
             )
             if int(event.get("attempt", 0)) != int(unit.get("attempt", 0)):
                 # A new attempt must prove absence afresh; checks belong to an
-                # attempt, not to the unit's whole life.
+                # attempt, not to the unit's whole life.  The same holds for a
+                # partial host charge sample: it bounds only the attempt that
+                # was alive when it was taken.
                 unit["absence_checks"] = []
+                unit["charge_sample"] = None
+                unit["charge_sample_utc"] = None
             unit["state"] = "reserved"
             unit["attempt"] = int(event.get("attempt", unit["attempt"] + 1))
             unit["intent_utc"] = event["utc"]
@@ -440,6 +445,11 @@ class Ledger:
                 unit["state"] = "failed"
                 unit["scientific"] = True
                 unit["scientific_receipt"] = event.get("receipt")
+        elif kind == "charge_sample":
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit["charge_sample"] = event.get("charge")
+                unit["charge_sample_utc"] = event["utc"]
         elif kind == "charge":
             unit = state["units"][event["unit"]]
             unit["charge"] = event.get("charge")
@@ -475,6 +485,9 @@ class Ledger:
                 unit.setdefault("duplicates", []).append(event["utc"])
         elif kind == "stage_body_bind":
             state["stage_body_digest"] = event.get("stage_body_digest")
+        elif kind == "batch_close":
+            close = event.get("close") or {}
+            state.setdefault("batch_closes", {})[str(close.get("batch"))] = close
         elif kind in {"blocked_disk", "blocked_cap", "stage_init", "writer_acquired", "writer_takeover"}:
             pass
         else:
@@ -598,6 +611,16 @@ class Ledger:
         """M3: retain a scientific failure without retrying or freezing."""
         self.append("scientific", unit=key, receipt=receipt)
 
+    def record_charge_sample(self, key: str, charge: dict) -> None:
+        """One independent sample taken while the child was still alive.
+
+        The attempt is stamped here so a retry can never inherit the previous
+        attempt's partial counter.
+        """
+        unit = self.state()["units"].get(key)
+        attempt = int(unit.get("attempt", 0)) if unit else 0
+        self.append("charge_sample", unit=key, charge={**dict(charge), "attempt": attempt})
+
     def record_charge(self, key: str, charge: dict, ok: bool | None, detail: str | None = None) -> None:
         self.append("charge", unit=key, charge=charge, ok=ok, detail=detail)
 
@@ -615,6 +638,20 @@ class Ledger:
 
     def record_blocked(self, kind: str, unit: str, detail: dict | None = None) -> None:
         self.append(kind, unit=unit, detail=detail or {})
+
+    def record_batch_close(self, close: dict) -> None:
+        """Seal one hash-linked batch receipt; a replay changes nothing."""
+        number = int(close.get("batch", 0))
+        if number < 1:
+            raise LedgerError("batch number must be positive")
+        if number > 1 and str(number - 1) not in (self.state().get("batch_closes") or {}):
+            raise LedgerError(f"batch {number} cannot close before batch {number - 1}")
+        existing = (self.state().get("batch_closes") or {}).get(str(number))
+        if existing is not None:
+            if existing.get("close_sha256") != close.get("close_sha256"):
+                raise LedgerError(f"conflicting batch close for batch {number}")
+            return
+        self.append("batch_close", close=close)
 
     # --------------------------------------------------------------- controls
     def freeze(self, reason: str, unit: str | None = None, by: str = "monitor") -> None:
@@ -689,5 +726,6 @@ class Ledger:
             "unverified_charges": dict(state.get("unverified_charges", {})),
             "infra_roots": list(state.get("infra_roots", [])),
             "first_attempt_outcomes": dict(state.get("first_attempt_outcomes", {})),
+            "batch_closes": dict(state.get("batch_closes", {})),
             "seq": state.get("seq"),
         }

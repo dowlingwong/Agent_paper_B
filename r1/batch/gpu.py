@@ -240,3 +240,66 @@ def default_probe(uuid: str) -> bool:
     except ProbeError:
         return False
     return True
+
+
+def _snapshot_via(runner: Any, utc: str = "") -> GpuSnapshot:
+    """Build a snapshot from an injected command runner (local or ssh)."""
+    gpu_out = runner(
+        [
+            "nvidia-smi",
+            "--query-gpu=index,uuid,name,memory.total,memory.used,utilization.gpu",
+            "--format=csv,noheader,nounits",
+        ]
+    )
+    if getattr(gpu_out, "returncode", 0) != 0:
+        raise ProbeError(f"remote nvidia-smi failed rc={gpu_out.returncode}: {gpu_out.stderr}")
+    app_out = runner(
+        ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader,nounits"]
+    )
+    if getattr(app_out, "returncode", 0) != 0:
+        raise ProbeError(f"remote nvidia-smi apps failed rc={app_out.returncode}: {app_out.stderr}")
+    gpus = []
+    for line in gpu_out.stdout.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) < 6:
+            continue
+        gpus.append(
+            {
+                "index": int(parts[0]),
+                "uuid": parts[1],
+                "name": parts[2],
+                "memory_total_mib": int(parts[3]),
+                "memory_used_mib": int(parts[4]),
+                "utilization_pct": int(parts[5]),
+            }
+        )
+    apps = []
+    for line in app_out.stdout.splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) < 3:
+            continue
+        apps.append({"gpu_uuid": parts[0], "pid": int(parts[1]), "used_memory_mib": int(parts[2])})
+    return GpuSnapshot(utc=utc, gpus=tuple(gpus), apps=tuple(apps))
+
+
+def remote_probe(runner: Any, uuid: str) -> bool:
+    """Pre-spawn admission probe executed on the *target* host.
+
+    The monitor's own ``nvidia-smi`` says nothing about a tmux/ssh target.  This
+    probe asks the host that will run the unit, and applies the same
+    free-or-foreign-held rule as ``default_probe``.
+    """
+    snap = _snapshot_via(runner)
+    assert_free(snap, uuid)
+    return True
+
+
+def remote_occupancy(runner: Any, uuid: str) -> bool:
+    """Post-spawn check on the target host: the admitted UUID is still visible.
+
+    A process may not have allocated GPU memory at the instant the submit
+    returns, so this asserts device identity/visibility, not a memory figure.
+    """
+    snap = _snapshot_via(runner)
+    snap.by_uuid(uuid)
+    return True
