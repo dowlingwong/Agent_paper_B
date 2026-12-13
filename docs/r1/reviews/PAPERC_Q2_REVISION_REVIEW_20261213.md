@@ -528,3 +528,109 @@ The table numbers match the freeze (keeps 15/1/11/15/0; differences 0/14/4/0/15;
 1 negative late roots). Q1 and Q3 stay separate, ORACLE.md states that a pass covers "only the behavior of
 this rule under the supplied cues and finite laws", and no oracle number enters the outline before a
 reviewed release. No overclaim found.
+
+## Oracle worlds re-check 13 Dec (v2)
+
+| Item | Value |
+|---|---|
+| Candidate | `writer-20261213-22-paperc-oracle-worlds-v2` @ `5fc713fa00cf4ee6f7905f8a5279cebd41d0eca4` (parent `5204fe4f9`; `git diff --check` clean). Files: `ORACLE.md` (`75438c8b…d7f6`), new `PREDICTION.md` (`61c4b3d6…9d0`), `README.md` (`8312583c…5605`) |
+| Writer report | `origin/coord/writer` `454e7a4ce` (`reports/20261213-22-*`) |
+| Checks | `~/.paperb-coordinator/rev-q2-20261213/.rev4/` (`table_check.py`, `pred_check.py`, `pred_pop.py`) |
+
+**Verdict:**
+- **Exact verification (ORACLE.md): ACCEPT.**
+- **Prediction protocol (PREDICTION.md): ACCEPT WITH ONE REQUIRED CHANGE before Local implements it.**
+  The genuine test can fail. Under the frozen rule, however, its joint verdict is decided mostly by the
+  cue seed.
+
+### 1. Exact verification (ORACLE.md)
+- **Frozen answer table reproduced exactly.** For strength 1/4: useful/neutral/harmful/missed 1/1/2/0
+  (sum −1/32) and 2/1/1/0 (+1/32). For strength 3/4: 4/0/0/1 (+7/32) and 4/0/0/2 (+9/32). Per channel
+  that gives 16 switches, 52 agreements, 3 harmful and 3 missed, with mean gain 0 (weak), 1/68 (strong)
+  and 1/136 (all).
+- **Framing is now correct.** Equality is required, it is labelled "analytic benchmark", and the text says
+  "reproduction cannot establish predictive skill".
+- **Strict-tie asymmetry is disclosed correctly.**
+- **Ratio sweep** (0, 1/2, 2/3, 1, 3/2, 2, 3) has checks for zero regret at ratio 1 and zero switches at
+  ratio 0. **Per-channel harm histograms** are added. Both are as requested.
+
+### 2. Budget axis with DP continuation, derived exactly
+Prices at (1,1), (2,2), (2,3), (2,4) are 0, 0, 7/144, 11/144. For example,
+λ(2,3) = V(2,2) − V(1,2) = 1/6 − 17/144 = 7/144, and λ(2,4) = 47/216 − 61/432 = 11/144.
+
+I brute-forced the favoured-minus-unfavoured advantage on all 16 atoms × 3^(n−1) ordinary-proposal tapes.
+The special proposal pays one call and executes iff the positive part of its posterior exceeds λ(w,n);
+both branches then follow the §1 DP. The result equals the stated formulas exactly for all
+4 budgets × 4 strengths × 3 channels (48 cases):
+- h_I = [g s − λ]₊ / 2
+- h_L = s [g − λ]₊ / 2
+- h_X = [g s − λ]₊ / 2
+
+The "strength 1/4 clears 7/144 but not 11/144" remark is also correct: g s = 9/144. The cue thresholds
+are integers (256p = 128 + 96t, i.e. 152/176/200/224).
+
+### 3. Can the genuine test fail? Yes, but mostly by chance
+I implemented the protocol in floating point:
+- training magnitudes {1/2, 1} and test magnitudes {1/4, 3/4}, one active channel or two opposing,
+  four budgets, eight cue draws;
+- cues are the mean of four ±1 signs with P(+1) = (1 + 3t/4)/2;
+- per-budget ridge (XᵀX + I)β = Xᵀy on the labels C;
+- the rule a = 1[m + xᵀβ > 0] on m = j/192, scored by (a − 1[m > 0])·q.
+
+Across 400 independent cue seeds:
+
+| Group | Mean | Range over seeds | P(mean > 0) |
+|---|---:|---:|---:|
+| All 1,184 worlds | +0.000126 | −0.000065 … +0.000252 | .985 |
+| Single channel (384) | +0.000442 | +0.000117 … +0.000725 | 1.000 |
+| **Opposing (768)** | **−0.000007** | −0.000180 … +0.000119 | **.468** |
+| Null (32) | −0.000458 | always negative | 0 |
+| **Joint pass** | | | **.468** |
+
+The population version (exact expectation over test cues, β from expected moments) gives:
+
+| Quantity | Value |
+|---|---|
+| All | +0.000129 |
+| Single | +0.000457 |
+| Opposing | **−0.000010** |
+| Null | −0.000478 |
+| β, budgets (1,1) and (2,2) | about 0.0117 per cue |
+| β, budget (2,4) | 0.0077 / 0.0100 / 0.0077 |
+
+So the test can fail, and the single-channel and null results are effectively determined. The opposing
+group has an expected effect of about zero, slightly negative, against a draw-to-draw SD of about
+7 × 10⁻⁵. Its strict-positivity verdict, and with it the joint verdict, is close to a coin flip set by the
+committed seed. A single committed draw would make the headline result mostly seed noise.
+
+**Required change before implementation.**
+1. Replace the eight test-cue draws by **exact enumeration of the test-cue law**: 5³ = 125 cue vectors
+   per profile and budget, with binomial weights. This is cheap, because the continuation gain is reused
+   by key.
+2. Fit β on **K ≥ 32 independently committed training seed sets**.
+3. Freeze the verdict for each group on the mean over the K replicates. A group passes only if the lower
+   limit of a pre-stated interval across replicates (for example a t interval over the K means) is above
+   zero. A group is "no improvement" if the interval covers zero, and "harm" if the upper limit is below
+   zero. Report the per-seed distribution.
+4. Publish the population expectations above (or the Writer's own exact computation) as the **pre-stated
+   prediction**. The run then tests whether a finite-sample learned rule reaches the population answer.
+   It should not be presented as an open question when the design already implies the sign.
+
+Scientifically, the likely finding is informative and should be stated as such: a linear cue rule
+learned from training magnitudes transfers when one mechanism acts, but gives no gain when two mechanisms
+compete. That is consistent with the digits STOP.
+
+### 4. Other items (non-blocking)
+- Null worlds always lose (noisy cues trigger harmful switches). Keeping them inside "all" is fine and
+  honest. Report the null group separately, as v2 already does.
+- The phrase "If the cues cancel in training, the fitted rule can reproduce immediate everywhere" does
+  not describe this roster: the population β is clearly nonzero. Drop it or qualify it.
+- Ridge penalty 1 against XᵀX of about 10² per budget gives negligible shrinkage, which is fine. State
+  that it only guarantees invertibility.
+
+### 5. What Local needs before implementing
+- The revised PREDICTION.md decision rule (§3 above) and its pins.
+- Seed commitments for the K training sets.
+- The frozen exact-answer table and the 48 h-formula cases above as unit fixtures. The reviewer scripts in
+  `.rev4/` can serve as an independent oracle for those fixtures. They are not production code.
+- Design and launch review, coordinator authorization and an execution card, as v2 already states.
