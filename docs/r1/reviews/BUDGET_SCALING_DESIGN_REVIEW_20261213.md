@@ -552,3 +552,52 @@ Scratch for this re-check is in `~/.paperb-coordinator/rev-budget-20261213/`: `p
    - Tier-E delta acceptance.
 5. **Fresh independent Tier E acceptance of the exact launch commit**, with all pins bound.
 6. **Then** the coordinator signature, publication of the signed note with its digest in the PLAN row, and an execution card. Authority, digests and live limits are verified again at dispatch.
+
+## Declaration rev 3 check 13 Dec
+
+**What was checked.**
+
+- Draft revision 3: branch `writer-20261213-21-budget-declaration-r3` @ `a357cdadb960865e754944057cf8cfeaf48b563a`. SHA-256 `faf8c33d…10768a9`, matches the report. I diffed it against revision 2 (`4e43e2241`).
+- Writer report: `origin/coord/writer` `22e5c8841`.
+- Local -15 report: `origin/coord/local` `a4c877932`, covering runner branch `e4b789278`. I inspected `r1/c3/budget_pilot.py`, `r1/c3/budget_pilot_audit.py`, `r1/tests/test_budget_pilot.py` and the README.
+
+**Verdict on revision 3: ACCEPTED.** R1–R3 are resolved, and no other text changed beyond the lines below. The declaration remains unsigned. Twenty-one bindings are open: the 19 earlier ones plus the 2 new scheduler fields.
+
+| Item | Revision 3 | Status |
+|---|---|---|
+| R1 | The author keeps claims and scope, evidence-validity STOPs, deletion and credentials. Protected reads and releases, and changes to signed files, preregistrations or frozen analyses, follow (g) with a fresh review, a separate coordinator row and all (g) safeguards. The text notes the pilot requests none of these. `planning_base` is `e2dc93b45`. | ✓ |
+| R2 | New pinned fields `batch_scheduler_commit` (owner Local) and `scheduler_tier_e_delta_acceptance_sha256` (owner coordinator). The five tier-E §8.5 checks are listed by name and bound to them. | ✓ |
+| R3 | "Lost attempts and re-attempts count against the same 65 GPU-hours and per-arm run and call limits." | ✓ |
+| Scheduler clause | "The pilot runs **only through the batch scheduler**. A dedicated driver is ineligible." The PLAN row adds "through the reviewed batch scheduler with I1–I3 closed". | ✓ |
+
+**Local -15 runner (`e4b789278`, worker review PASS, matched suite 122 = 122 with 0 new) against the declaration's runner requirements.**
+
+The runner provides the following:
+
+| Requirement | What the runner does | Status |
+|---|---|---|
+| W ∈ {5, 40} announced at launch | The prompt carries "W = … worker runs, at most 80 proposer calls" from the first call. | ✓ |
+| 80-call cap | `CALLS = 80` and `max_llm_calls = 80`, with tests. | ✓ |
+| F and S arms | Reuses the frozen A5 and LADDER factories. S never verifies. W = 5 masks verification and records the unfunded request. | ✓ |
+| Charges | Verification is charged both sides, with the pair seeds. | ✓ |
+| Ten-seed audits | Ten fresh audit seeds per cell. Start and terminal are fitted separately with no identical-configuration shortcut. | ✓ |
+| Randomized order and shared streams | Per-root PCG64 permutation of the four cells and assignment of the cap streams. Shared D26 streams within each cap. | ✓ |
+| Seed map | A manifest builder and validator check the built-in rev 7 ranges, with negative tests. | ✓ |
+| Endpoint binding | The terminal configuration is bound to the last keep, or to the restored start if nothing was kept. | ✓ |
+
+The runner does **not** yet cover:
+
+1. **Signature validator.** No code or test checks `signed_by: coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)`. There are also no tests that the draft, a missing UTC, a wrong signer, a stale row or a changed payload are rejected. The README defers this to an "external authorization checker", but the declaration assigns it to Local (`validator_and_tests_sha256`).
+2. **The one allowed infrastructure re-attempt.** The runner is r0-only and says "Freeze the unit. No replacement or automatic retry." The declaration allows one whole-root re-attempt with a fresh attempt ID, identical seeds and order, and a new directory. The attempt key and path scheme, and the check that seeds are unchanged, are missing.
+3. **Interface built against the first draft (`101c6855`).** It has not been reconciled with revision 3: the re-attempt exception and the cost-admission hooks (per-root p99 reservation inputs and metered charges in the unit receipt) are missing. It is also not integrated with the batch scheduler (`batch_scheduler_commit`), which is still waiting on I1–I3.
+4. **Completeness of the seed inventory.** The code checks the supplied pins and the built-in ranges, but it cannot certify that the external registry is complete. That depends on Compute -13's Paper B and Paper C registry snapshots and the collision receipt.
+5. **Real inference and review.** F is wired only through a stub, and there is no inference on Ada; device replay is Compute -13's job. The runner also still needs an independent Tier E review beyond the worker review.
+
+**Before the coordinator signs.**
+
+- Local closes runner items 1–3 in one delta and obtains Tier E acceptance.
+- Compute -13 delivers its receipts, including the registry snapshots for item 4 and the device replay for item 5.
+- I1–I3 are closed and the scheduler receives its delta acceptance.
+- All 21 pins are bound.
+- The launch commit passes a fresh Tier E review.
+- Then sign, publish the PLAN row and create the execution card.
