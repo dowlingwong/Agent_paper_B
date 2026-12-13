@@ -76,7 +76,7 @@ Workers move or delete nothing until "migration closed".
 ### Writer — GPT-6.3 Astra, high, Codex CLI (`paperb-writer`)
 00. `writer/20261213-90` storage inventory (report only) — FIRST
 0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
-1a. `writer/20261213-03` Tier D review fixes B1–B3 + M2–M5 (next)
+1a. `writer/20261213-04` two re-check minors (then coordinator merges to manuscript main) — -03 ab203ef6 ACCEPTED WITH MINORS (4d36ad5d)
 1. `writer/20261213-01` ICML rewrite (delivered 8a8cc77b; review CHANGES REQUIRED → -03): reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
    three outcome previews from released aggregates only
 
