@@ -634,3 +634,61 @@ compete. That is consistent with the digits STOP.
 - The frozen exact-answer table and the 48 h-formula cases above as unit fixtures. The reviewer scripts in
   `.rev4/` can serve as an independent oracle for those fixtures. They are not production code.
 - Design and launch review, coordinator authorization and an execution card, as v2 already states.
+
+## Prediction re-check 13 Dec (v3)
+
+| Item | Value |
+|---|---|
+| Candidate | `writer-20261213-23-oracle-prediction-rule` @ `6f5709704e1e515bb222da9c2df09eeb783cfb31` (parent `5fc713fa0`; `git diff --check` clean). `PREDICTION.md` `9a2441fe…c6a3`; `training-seeds-v3.txt` `0f8f25b2…0e75`; `README.md` `224575dd…cc1b`; `ORACLE.md` unchanged (`75438c8b…d7f6`) |
+| Writer report | `origin/coord/writer` `5c8a3e2aa` (`reports/20261213-23-*`) |
+| Check | `~/.paperb-coordinator/rev-q2-20261213/.rev4/v3_check.py` |
+
+**Verdict: ACCEPT the prediction protocol (v3) for implementation**, subject to the usual design and launch
+pins, coordinator authorization and execution card. Every item required in the v2 re-check is met:
+
+| Requirement | Status |
+|---|---|
+| Exact test-cue law | All 125 triples are used in lexicographic order with product-binomial weights P_t(r), and x = r/2 − 1. Positive weights summing to one are checked; uniform weights are rejected. There is no test seed. |
+| ≥ 32 committed training seed sets | 32 lowercase 64-hex seeds, each LF-terminated, all unique; file SHA-256 matches. Fixed order, no extra replicates. |
+| Interval across replicates | One gain per seed and group. Student interval with multiplier 2.04 (t₀.₉₇₅,₃₁ = 2.0395) and exact comparison 32d² vs (51/25)²s². Three-way verdict (improvement / no improvement established / harm). Joint pass requires improvement in all, single and opposing. |
+| Population predictions stated in advance | +0.000129 / +0.000457 / −0.000010 / −0.000478, with "we predict joint failure". It also notes that the expectation of a fitted decision need not equal the decision at expected moments. |
+| Criteria frozen and able to fail | Yes. No tuning, resampling or second test. An adverse result is retained. |
+
+**Is the verdict still seed luck? No.** I implemented v3 independently: per-seed ridge fits on 8 draws per
+profile and budget, exact enumeration over the 125-cue law on the test side, and the 2.04 interval. Over
+150 simulated 32-seed studies:
+
+| Group | Verdict frequency | Typical per-seed SD | Half-width |
+|---|---|---:|---:|
+| All | improvement 150/150 | 1.8×10⁻⁵ | 6.6×10⁻⁶ |
+| Single | improvement 150/150 | 9.7×10⁻⁶ | 3.5×10⁻⁶ |
+| Opposing | no improvement 113/150, harm 37/150, improvement 0/150 | 2.4×10⁻⁵ | 8.8×10⁻⁶ |
+| Null | harm 150/150 | 5.1×10⁻⁵ | 1.8×10⁻⁵ |
+| **Joint pass** | **0/150** (95% upper bound ≈ 2%) | | |
+
+Per-seed opposing gains average −5.8×10⁻⁶ and are positive for 40% of seeds. The replicate mean is
+therefore close to, but smaller in magnitude than, the population benchmark (−1.0×10⁻⁵), as the document
+anticipates. The joint verdict (fail) is now stable across seed sets. The v2 coin flip came from sampled
+test cues, and it is gone.
+
+**Non-blocking notes for the readout:**
+1. **The opposing sub-label is seed-sensitive.** "No improvement established" occurs about 75% of the time
+   and "harm" about 25%, so only "no improvement with competing mechanisms" is a stable statement.
+   Pre-state that a "harm" label for the opposing group should be reported but not headlined.
+2. **The outcome is computable in advance**, as in any fully specified synthetic world. My simulation
+   already gives the expected result: clear gain with one mechanism, none with two opposing, loss on the
+   null control. The run's value is an independently implemented, committed confirmation plus the
+   diagnostic tables. Present it in the paper as a computed demonstration of when cue-based lookahead
+   helps, not as an empirical discovery.
+3. **Arithmetic checks out:** 272,000 locked recommendations = 32 × 4 × 125 × 17, and
+   10,064,000 = 272,000 × 37. The group identity 37·D_all = 12·D_single + 24·D_opp + D_null holds by
+   equal profile weighting.
+
+**What Local needs:**
+- Pins for `PREDICTION.md` v3, `ORACLE.md` and the seed file, plus code and manifest.
+- The accepted exact-control equality (ORACLE.md) passed first.
+- Fixtures listed in v3 §Local handoff: endpoint ties, zero variance, a missing seed, uniform-weight
+  rejection, and direct sign enumeration.
+- The reviewer scripts in `.rev4/` as an independent cross-check of the four group means for one seed.
+  These are not production code.
+- Coordinator authorization and a separate execution card.
