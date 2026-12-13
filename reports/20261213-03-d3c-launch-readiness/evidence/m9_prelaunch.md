@@ -19,7 +19,7 @@ the staged base.
 ```bash
 ROOT=/home/dowling/r1_tracks/d3c_smoke_20261213a
 L_ROOT=$ROOT/launch
-L=<launch commit sha bound in the addendum>
+L="<L>"                     # launch commit sha bound in the addendum
 mkdir -p "$L_ROOT"
 git clone --no-hardlinks "$ROOT/paper" "$L_ROOT/paper"
 git -C "$L_ROOT/paper" fetch --no-tags origin "<L-ref>"
