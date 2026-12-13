@@ -22,3 +22,7 @@ exclusive ATTEMPT-02 record (attempt-1 ATTEMPT.json 7e7028f6… preserved and ci
 existing outputs, "$PY" everywhere, transfer branches gate-20261213-a2-{step5,primary,dup-secondary,wdbc-sensitivity,utility}. MAIN IS FROZEN
 from your step-5 push until utility is published; each publication wait ends your round. Statistical STOP on primary → publish the capture and
 stop before the secondaries. Any refusal = STOP (no attempt 3). Never open gate_report.json.
+
+## main = d600fb271f7803fe53ffdb135423df961745252a (step 5 published; coordinator hash-only check PASS: primary efbf8e31 / dup_secondary e555b97c /
+wdbc_sensitivity d34e60f2 = build.json inputs; pins arms_frozen 4818c70b, builder 0feed789, gate a3f7d002, prereg aa1a961b, splits b5967dd7/4dd46796,
+predictions ba72b524/662991fa, receipts 5cdc1989/ac08fce0/18f2fb90). Proceed: fetch, verify HEAD == origin/main, then `capture primary`.
