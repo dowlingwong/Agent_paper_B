@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` d6a30f300 = gate FINAL_MAIN · **MAIN FROZEN from the gate attempt-2 step-5 push until utility is published (only gate transfer fast-forwards)** · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 2e47a4395 · gate read COMPLETE (non-pass); main unfrozen · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -305,6 +305,11 @@ reduced-X fallback 7da6b322 adopted, disclosure text adopted (writer -25). PLAN 
 (remove only their own clean+pushed worktrees; protected paths stay). Internal free 248 → 285 GiB net (workers wrote heavily today).
 Writer -24 non-pass manuscript (e334027d) and -25 delivered; Local -19 exact oracle implementation (643616d8; suite 0 new) → reviews after the gate.
 
+**~16:20 — GATE READ COMPLETE; main unfrozen.** utility e90bcc6a hash-checked → main; merged first-reader review (c1e0f461) and the §4A scope
+review (957457f1) + PLAN §10 13 Dec (l) R1-GATE-PRIMARY-READ-COMPLETE (non-pass), R1-GATE-DUP-DRIVER-DEVIATION, R1-ABLATION-INVENTORY-SCOPE →
+main 2e47a4395 (D8 + authority PASS). Next: Writer -24 manuscript non-pass (verify numbers vs record; add dup/wdbc/utility macros), batch joint
+inert merge (local -20), Paper C outline merge, oracle exact implementation review (local -19), C1 manuscript table.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -317,7 +322,7 @@ Workers move or delete nothing until "migration closed".
 ## Queues (13 Dec)
 
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
-000. `compute/20261213-17` gate step-5 ATTEMPT 2 — Part A (values-free symlink/receipt preflight) NOW; Part B after C1 publication + merge of 0b4d75a9 (attempt-1 scene of -08 preserved)
+000. DONE `compute/20261213-17` gate read complete: step5 d600fb27, primary 5ecbc539, dup a5833620, wdbc bd077dba, utility e90bcc6a
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
