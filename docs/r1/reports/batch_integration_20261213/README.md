@@ -12,7 +12,7 @@ integration code; it enables no stage and reads no evidence.
 | 2 one canonical ledger | `r1/batch/interop.py:snapshot_for_local` | Compute's event log is the only durable ledger.  Local's `validate_receipt` reads a projected `{intents, receipts, closes, halts}` snapshot; nothing writes a Local ledger. |
 | 4a Local receipt fields | `r1/batch/interop.py:local_receipt_for_unit`, `r1/batch/wrapper.py` | The unit driver writes `local_receipt.json`; the wrapper hashes and records it; the monitor merges the process fields (`owner`, `job_ids`, `charges`, charge verdict) and calls Local's validator before the unit is verified. |
 | 6 boundaries and batch close | `interop.batches/close_batch`, `ledger.record_batch_close`, `monitor._close_ready_batches` | `batch.boundaries: ["task"]`, refill stops at an unclosed batch, and each batch seals a hash-linked `r1.batch.batch-receipt/v1` after `jobs/leases/billing/artifacts` reconcile empty.  The final short batch closes as-is. |
-| 9 independent charge and minors | `r1/batch/charge.py`, `manifest.py`, `monitor.py`, `wrapper.py`, `gpu.py` | Host-counter charge source with `observed_utc` and a freshness cap; m1 refuses any root inside a Git work tree or containing `r1/c3`; m2 clears an inherited `CUDA_VISIBLE_DEVICES`; m3 runs the GPU probe on the target host and adds a post-spawn occupancy probe; m4 adds per-arm/worker/token/device-hour/USD caps, accounting freshness and a liveness timeout. |
+| 9 independent charge and minors | `r1/batch/charge.py`, `manifest.py`, `monitor.py`, `wrapper.py`, `gpu.py` | Host-counter charge source sampled while the child is alive, with `observed_utc` and a freshness cap; m1 refuses any root inside a Git work tree or containing `r1/c3`; m2 clears an inherited `CUDA_VISIBLE_DEVICES`; m3 runs the GPU probe on the target host and adds a post-spawn occupancy probe; m4 adds per-arm/worker/token/device-hour/USD caps, accounting freshness and a liveness timeout.  A Local-carried manifest is refused without Local's validator, and a batch close refuses unresolved Local missingness. |
 
 The unit driver's sidecar is deliberately not produced by Compute.  Its fields
 are the scientific admission contract: `status`, `start_hash`, `restore_hash`,
@@ -60,6 +60,18 @@ projection, one-unit-per-root counts, Local validation over the Compute ledger,
 the empty Q2 root, lost-ack, restart, retry streak, batch-close refusal, the
 Git-work-tree refusal, the cleared GPU environment, the per-arm cap, the
 liveness timeout, charge freshness and the remote GPU probe parser.
+
+## Known limits
+
+- `gpu.remote_occupancy` asserts the admitted UUID is visible on the target; a
+  unit may not have allocated memory yet at the instant the submit returns, so
+  it does not assert a memory figure.  This is a visibility guard, not a
+  memory-attribution proof.
+- Local's `_retry_allowed`/`_halt_after_receipt` are not yet the decision point;
+  Compute holds its own retry/streak policy and Local owns unit 5 of the joint
+  card.  Until Local -12 lands, the two policy surfaces must be reconciled.
+- The host-counter source is not a scheduler invoice; a backend with a real
+  scheduler report should inject that instead.
 
 ## Not claimed
 

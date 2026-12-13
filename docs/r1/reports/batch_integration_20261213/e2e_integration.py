@@ -30,7 +30,7 @@ from r1.batch import interop, manifest as manifest_mod
 from r1.batch.adapter import SyntheticAdapter
 from r1.batch.ledger import Ledger
 from r1.batch.monitor import Monitor
-from r1.batch.util import sha256_file
+from r1.batch.util import iso, sha256_file
 from r1.c3 import batch as B
 
 
@@ -110,7 +110,7 @@ def build(base: Path, data: dict, *, adapter=None, clock=None):
         host={"kind": "synthetic", "run_root": str(run_root)},
         commands={root["root_id"]: ["python3", str(driver)] for root in local.roots},
         roots_meta={root["root_id"]: {"script_sha256": sha256_file(driver)} for root in local.roots},
-        accounting={"require_independent_charge": False},
+        accounting={"require_independent_charge": True},
     )
     manifest = manifest_mod.validate(doc)
     ledger = Ledger(base / "ledger", stale_after_s=0)
@@ -123,6 +123,7 @@ def build(base: Path, data: dict, *, adapter=None, clock=None):
         host="e2e",
         local_manifest=local,
         local_validator=B.validate_receipt,
+        charge_probe=lambda unit, status: {**dict(status.charge or {}), "observed_utc": iso()},
         clock=clock,
     )
     return monitor, adapter, ledger, local
@@ -164,8 +165,29 @@ def driver_receipt(local_manifest, root_id, *, status="complete"):
             "cpu_seconds": 1.0,
             "tokens": 0,
         },
-        "missingness": [{"code": "unknown_billing", "child": None, "detail": "engineering waiver"}],
+        "missingness": [],
         "failure_cause": None,
+    }
+
+
+def driver_stop(local_manifest, root_id):
+    root = local_manifest.root(root_id)
+    return {
+        "status": "infrastructure_stop",
+        "start_hash": "1" * 64,
+        "restore_hash": "2" * 64,
+        "run_ids": [],
+        "job_ids": [],
+        "seed_sets": [],
+        "order": [],
+        "aa": None,
+        "checksums": {},
+        "resources": {"worker_runs": 0, "manager_calls": 0, "device_seconds": 0.0, "cpu_seconds": 0.0, "tokens": 0},
+        "missingness": [
+            {"code": "resolved", "child": B.child_key(child), "detail": "not started; reconciled"}
+            for child in root["children"]
+        ],
+        "failure_cause": "infrastructure_node",
     }
 
 
@@ -192,6 +214,7 @@ def scenario_two_lanes(base: Path):
         host="e2e",
         local_manifest=local,
         local_validator=B.validate_receipt,
+        charge_probe=lambda unit, status: {**dict(status.charge or {}), "observed_utc": iso()},
     )
     fresh.run_once()
     checks["restart_does_not_resubmit"] = adapter.starts == 2
@@ -228,7 +251,13 @@ def scenario_retry_streak(base: Path):
     monitor, adapter, ledger, local = build(base, local_data(n=2, size=2))
     monitor.run_once()
     for key, unit in ledger.state()["units"].items():
-        adapter.advance(unit["remote_name"], "failed", 1, infrastructure_reason="infrastructure_node")
+        adapter.advance(
+            unit["remote_name"],
+            "failed",
+            1,
+            infrastructure_reason="infrastructure_node",
+            local_receipt=driver_stop(local, unit["root_id"]),
+        )
     monitor.run_once()
     frozen = ledger.frozen() or {}
     checks = {
