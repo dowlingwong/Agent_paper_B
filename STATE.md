@@ -87,6 +87,7 @@ Workers move or delete nothing until "migration closed".
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
 2b. `compute/20261213-03` D.3c launch readiness without launch — NEXT
+2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)
 3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
 4. `compute/20261210-02` D.3c engineering smoke — blocked: combined coordinator tier-E review (smoke draft + driver + pre-decl R2), then the
    author's smoke signature
