@@ -3,6 +3,14 @@
  "attempt_1_sha256": "7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819",
  "authority": "compute/20261213-17 Part B; PLAN R1-GATE-STEP5-ATTEMPT-2; coordinator card 13 Dec ~15:45",
  "captures": {
+  "dup_secondary": {
+   "error": "line 32: RUN_OUTPUT: unbound variable (driver typo before the wrapper call)",
+   "log_path": "/work/dwong/c3_gate_read_20261212/gate-a2-dup.log",
+   "log_sha256": "4c3d0947a836d679a565d53a8d8f1e992c0cfd422b652bbd6e6f379cce47bb8f",
+   "output_dir_present": false,
+   "status": "driver_error_before_invocation",
+   "wrapper_invoked": false
+  },
   "primary": {
    "branch": "gate-20261213-a2-primary",
    "commit": "5ecbc539ce70ccc266087d45416ae5343d909dd8",
@@ -59,6 +67,7 @@
   "status": "published"
  },
  "started_utc": "2026-12-13T14:24:19.306922+00:00",
- "status": "primary_published",
- "step5_published_utc": "2026-12-13T14:26:38.257912+00:00"
+ "status": "dup_secondary_driver_error",
+ "step5_published_utc": "2026-12-13T14:26:38.257912+00:00",
+ "stopped_utc": "2026-12-13T14:32:07.612216+00:00"
 }
