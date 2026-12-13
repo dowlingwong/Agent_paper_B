@@ -2231,6 +2231,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-D3C-LAUNCH-02 | **launch-01 infrastructure STOP and attempt 2 (coordinator, under R1-D3C-SMOKE-SIGNED and R1-COORDINATOR-EXPERIMENT-AUTHORITY).** launch-01 (2026-12-13T21:28:29Z) stopped 1 s after start in `load_deployment` (driver run under the worker venv without lightgbm), before any lease, admission, sidecar or campaign; sealed (`STOP.json` `f65d58a1…`, `SHA256SUMS` `a1f287e1…`) and never resumed. A second blocker found read-only: an extra `.cache/` in the A5 base directory, moved aside (not deleted) to `/home/dowling/r1_trackp/models/_d3c_cache_aside_20261213/`; 13/13 pinned files rehash. Attempt 2 (`launch-02`, all eight campaigns, same hardware class) is bound by `docs/r1/authorizations/D3C_SMOKE_LAUNCH_ADDENDUM_20261213C.md` (sha256 `17430fcd…`): launch spec `1a4cecbe…` (attempt 2, driver interpreter trackp-gpu), runtime `39839dfe…` (only the sidecar argv paths differ from `4f49be58…`), prior attempts `d6ed968a…` binding launch-01; the proposer (pid 3323523, attestation `2a538b5f…`, valid to 2026-12-14T20:49:25Z) was not restarted. Engineering only. |
 
+### 14 December 2026 (a) — D.3c smoke attempt 3 (coordinator)
+
+| ID | Decision |
+|---|---|
+| R1-D3C-LAUNCH-03 | **launch-02 binding-defect STOP and attempt 3 (coordinator, under R1-D3C-SMOKE-SIGNED and R1-COORDINATOR-EXPERIMENT-AUTHORITY).** launch-02 (2026-12-13T22:41:28Z) stopped 12 s after start: `runtime-02`'s sidecar argv still named the launch-01 `runtime.json` (`4f49be58…`) while the launch spec pinned `runtime-02` (`39839dfe…`); the sidecar pin check refused before health, admission, service or model load; 0/8 campaigns; worker lease 0.11 s; sealed (`STOP.json` `5a3cadd6…`, `SHA256SUMS` `9b26a1f3…`), never resumed. Both earlier STOPs were binding/preparation defects, not infrastructure losses. Attempt 3 adds two gates: Gate A (static walk of every bound path incl. every argv path, plus the sidecar launcher's own `verify()`; 45/45 PASS) and Gate B (independent reviewer, `a371691a`, ACCEPT with text fix G-1). Bound by `docs/r1/authorizations/D3C_SMOKE_LAUNCH_ADDENDUM_20261213D.md` (sha256 `7abcfb20d0425470…`): launch spec `815c0734…`, runtime `9b02cf10…`, prior attempts `fa957de4…` (launch-01 and launch-02). Gate A is rerun on the published addendum bytes before launch. Held GPU time so far ≈2.1 GPU-h. Engineering only. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
