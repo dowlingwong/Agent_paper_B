@@ -1,0 +1,228 @@
+# Tier-E review: gate-wrapper recovery (local/20261213-01)
+
+**Reviewer.** Claude, independent coordinator-side tier-E reviewer. I did not write the candidate.
+**Reviewed.** Branch `local-20261213-01-gate-wrapper-recovery` @ `80a31224eac803a97f918b3f929c6e0e6f115d97`
+(base `cc27302671d83bd8e6fde7ea0e3687c641b026cf`, which branches from main `70ba7fce`), and the worker review
+`review-20261213-01-gate-wrapper-recovery` @ `2fe6f034` (ACCEPTED). The fixes reviewed are fixes 1–4 of my
+earlier review `796e62ca`. The execution authority is published main `9e44891c`, PLAN §10 "13 December 2026 (a)".
+**Mode.** I worked in separate worktrees under `~/.paperb-coordinator/rev-gate-20261213/`:
+`branch`, `merge` (a local, unpushed merge of the branch onto `origin/main` `9e44891c`), `mainbase` and `review`.
+I opened no label, evaluation, prediction, gate-input, gate-statistic, C1-rate or A4-score value. I hashed the
+three committed test receipts as blobs and did not parse them. The only production-path call was the
+values-free `_release_record()` probe, together with `release_row` in reading mode and the supersession,
+release-pin and prereg checks. I touched no server and read no credential.
+
+## Verdict
+
+**ACCEPTED WITH MINORS.** The code change is correct and safe to merge. It touches only the unpinned wrapper,
+its tests and docs. Every check it adds is stricter than before. It fixes the blocking split defect on the
+real published rows.
+
+The **plan is not yet a complete one-operator runbook.** The execution card has to close seven items before it
+is issued (§7). None of them needs a code change. I also recommend four small code hardenings (§6). They
+would turn procedural rules into refusals, and the coordinator can schedule them before or after merge.
+
+## 1. Fix 1 — per-tier split (PASS)
+
+`d3_gate_output.py:42,127-139,163-164,201-202,212,237`:
+
+- Cross-tier equality now covers `arms_frozen_path` and the four `BUILD_PINS`, but not the split.
+- The rows must bind T0 = P3 v1 `b5967dd7…` and T1 = P3 v2 `4dd46796…`.
+- The v2 T0 assignment must equal the v1 T0 assignment. Both files are loaded through `p3_split.load_pinned`.
+- The record split must be `SPLIT_FILES[2]`.
+- G.5 must bind v2.
+- `build.json` (schema `/v2`) records both splits.
+
+`test_release_record_accepts_real_t0_v1_t1_v2_rows` calls the real `_release_record()` with no stub.
+
+I ran a values-free probe on the merge. `HEAD` was `4b7d922f`, `origin/main` was `9e44891c`, and the environment
+was the worker venv (Python 3.11.5, NumPy 2.4.4, SciPy 1.17.1):
+
+| Check | Result |
+|---|---|
+| `_release_record()` | PASS (record split = v2, returned T0 row split = v1) |
+| `release.release_row('T0','test')` | PASS, `R1-S2-LABELS-TEST-RELEASE`, split `b5967dd7` |
+| `release.release_row('T1','test')` | PASS, `R1-T1-LABELS-TEST-RELEASE`, split `4dd46796` |
+| `a4_freeze.check_supersession()` | PASS |
+| `a4_freeze.release_pin_allowed()` | PASS (returns the supersession dict) |
+| `release.prereg_frozen()` | PASS |
+
+**Docs-only descendant.** Main moved from `70ba7fce` to `9e44891c`. The diff `70ba7fce..9e44891c` touches only
+`canon/`, `docs/`, `papers/`, `README.md` and `coordinator.md`. It changes no file under `r1/`, `sweep2/` or `tools/`.
+The wrapper never compares `HEAD` or `origin/main` with `70ba7fce`. It reads PLAN from `HEAD` and from
+`refs/remotes/origin/main` and checks the unique author rows. The probe passed with `HEAD` ≠ `origin/main` ≠ `70ba7fce`.
+Plan §2's "descending from `70ba7fce`" condition, which keeps the pinned files and C1 dependencies unchanged, holds for `9e44891c`.
+
+## 2. Fix 2 — single read (PASS, with procedural residue)
+
+**Code.**
+
+- `capture` calls `_fetch_origin()` (`:305`) before the local-directory check (`:308`) and before the
+  published-path `ls-tree` (`:311`).
+- A failed fetch is a `CalledProcessError`. `main` reports it and returns 1 before any write.
+- All capture writes use `mkdir(exist_ok=False)`, `open("x")` or `open("xb")`.
+
+**Plan.** §3.4 now carries the mandatory operator rules from my §1.2: one host and one checkout, no direct
+`r1.c3.gate`/`_point`/`evaluate`/`_point_utilities` call, `primary` first, no move or delete, publication before
+the next capture, no step-5 peek, and an exclusive shared `ATTEMPT.json`.
+
+**Their synthetic tests.** These cover a partial staging write, which is preserved and makes a second
+`stage_inputs` refuse. They cover fetch before the published check, and a second checkout after publication,
+which is refused.
+
+**My adversarial variants.** I ran them on the merge with the repository's own fixtures. They are kept in the
+scratchpad and not committed. **6/6 behaved as stated below.**
+
+| # | Variant | Observed | Assessment |
+|---|---|---|---|
+| A | `capture dup_secondary` before any `primary` | succeeds | Order is procedural only (minor M1) |
+| B | second checkout, primary captured but not yet published | runs the gate again | Procedural only, as already disclosed. The card must enforce one checkout and immediate publication |
+| C | `stage_inputs` with arbitrary prediction contents and the constant pins | accepted; `build.json.predictions` echoes the constants | Wrapper does not hash predictions (M2). The template does |
+| D | `receipt_pins[*].path` = the committed repository copy itself | accepted | The host partition receipt is not bound by the wrapper (M3). The template binds it by literal paths |
+| E | `KeyboardInterrupt` inside `gate.main` mid-write | partial dir kept; retry → `FileExistsError` | Correct |
+| F | `git fetch` fails | exit 1, no capture dir | Correct |
+
+## 3. Fix 3 — receipt and prediction binding (PASS, two minors)
+
+**Receipt checks.** `_verify_receipts` (`:93-113`) checks three things before the builder runs:
+
+- the key set is exactly sweep1/sweep2/g5;
+- the supplied sha equals the plan pin, the file bytes hash to that pin, and `source`/`stage` = `<source>`/`test`;
+- the bytes equal the committed `docs/r1/reports/release_20261212/RECEIPT_*_test.json` at `HEAD`.
+
+`stage_inputs` calls it after `_release_record` and before `gate_input_builder.runs` (`:194-196`). The template
+in plan §3.3 calls it again before `builder_source`.
+
+**Committed receipts.** On `origin/main`, `shasum -a 256` of the three committed files gives `5cdc1989…6248`
+(sweep1), `ac08fce0…56be` (sweep2) and `18f2fb90…2465` (g5). These equal the wrapper `RECEIPT_PINS`, the
+plan §3.2 values and PLAN row `R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH`.
+
+**Prediction pins.** `PREDICTION_PINS` A3 `ba72b524…` and A5 `662991fa…` equal the arms-frozen record's
+`arms.{A3,A5}.predictions.sha256`. I parsed the docs record only.
+
+**`build.json`.** It records the receipts and the predictions, and `_build_receipt` (`:237-241`) refuses any
+other value.
+
+Minors M2 and M3 are in §6.
+
+## 4. Fix 4 minors and pinned files (PASS)
+
+- The plan §7 wrapper hash is now the full 64 characters: `2973deb8…1eb9`, which equals `shasum` of the candidate
+  wrapper. The tests hash `28474605…e5e9` matches.
+- The worker review is current: `2fe6f034` reviews `80a31224`.
+- §2 requires a fetch of `origin/c1-chain-checkout-20261210` on the gate host.
+- §3.1 step 2 spells out the step-5 handoff: move aside, pull, rehash.
+- §4.3 remedy A carries all four of my conditions: restore `dataset.py`/`audit.py`, use a side branch only,
+  require a replacement chain receipt equal to attempt-06 except `code_bindings`, and use the new row
+  `R1-C1-CHAIN-REBIND`.
+- §3.1 adds the step-7 scope line.
+- §3.4 describes the statistical-STOP stderr.
+- **Pinned files.** All 11 supersession-pinned files have identical blob ids on `origin/main`, the branch and the
+  merge: `r1/c3/{gate,gate_input_builder,labels,arms_freeze,arms_constants,fold_analysis,release,release_prerequisites,a4_freeze,a4_contract}.py`
+  and `r1/c3/train/sft_data.py`. Their effective hashes are `gate a3f7d002`, `builder 0feed789` and `release df803881`.
+- **Diff scope.** The diff from `origin/main` to the merge touches exactly three non-doc files:
+  `r1/c3/d3_gate_output.py`, `r1/tests/test_d3_gate_output.py` and `r1/tests/test_gate_c1_read_prep.py`.
+- **Evidence and code tip.** `gate_c1_read_prep_20261212/SHA256SUMS` verifies all 37 entries.
+  `dc1f709a..80a31224` is documentation and evidence only, so the worker's matched-suite tip is the code tip.
+
+## 5. Merge simulation and tests (on the local merge `4b7d922f`)
+
+Settings: worker venv, fresh `TMPDIR`, no `PYTHONPATH`, single-threaded BLAS, and
+`AR_HARNESS_ROOT=~/.paperb-coordinator/harness9b`.
+
+| Lane | Result |
+|---|---|
+| `test_d3_gate_output.py` + `test_gate_c1_read_prep.py` | **44 passed, 0 skipped, 0 failed** |
+| Release-parser refusals (`test_c3_release.py -k 'release_row_and_freeze_refusals or test_row_text_round_trips or test_test_release_row_matches_the_review_clause_literally'`) | **29 passed, 31 deselected, 0 skipped** |
+| Earlier 36-test guard lane (exact command in `synthetic_guard_tests.txt`) | **36 passed, 0 skipped** |
+| `python3.11 -B -m pytest -q -p no:cacheprovider r1/tests/test_d3_gate_output.py` with system Python (NumPy 1.24.3) | 27 passed, 9 failed. All 9 are the gate's own `GateStop: NumPy 1.24.3 is not the pinned NumPy 2.4.4`. This is expected and is not a defect. |
+| Full `r1/tests`, `origin/main` `9e44891c` vs merge | SUITE_RESULT |
+
+## 6. Minors (non-blocking; recommended before the card if cheap, otherwise covered by card rules)
+
+- **M1 — order guard** (`d3_gate_output.py:301-312`). In `capture`, for `run != "primary"`, refuse unless
+  `ls-tree origin/main CAPTURE_ROOT/primary` is non-empty, using the same post-fetch ref. This makes
+  "primary first, published before the next capture" a refusal rather than a rule (variant A).
+- **M2 — hash predictions in the wrapper** (`:116-124`). `_prediction_hashes` compares operator-supplied digests
+  with constants and never sees file bytes, so `build.json.predictions` is a constant echo (variant C).
+  Prefer `stage_inputs(..., prediction_files={arm: path})`: the wrapper reads the bytes, hashes them against
+  `PREDICTION_PINS` and the arms-frozen record, and loads `["predictions"]` itself. Until then, the docstring
+  (`:3-6,187-189`) and plan §3.3/§3.4 overstate this, because the template does the hashing.
+- **M3 — bind the receipt path to the source root** (`:103`). Require
+  `Path(path) == Path(release_root)/source/"test"/"RECEIPT.json"` and refuse any path under `REPO`. Otherwise the
+  committed copy satisfies the check (variant D). `builder_source` is pinned and takes no `receipt_sha256`, so the
+  wrapper should take the release roots and call `builder_source` itself, or at least receive the roots.
+- **M4 — step-5 published-path guard** (`:191-193`). `stage_inputs` neither fetches nor checks
+  `origin/main:STAGING_ROOT`. A checkout behind main could build a second step-5 export, and that build reads
+  the test labels. Mirror `capture`: fetch, then refuse if the path exists on published main.
+- **M5 — stale plan text.**
+  - The header (`:3-5`) still says base `70ba7fce`.
+  - §3.2 (`:96-99`) says the receipts "are to be committed". They are on main `9e44891c`.
+  - §3.2 should cite `R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH` as the binding for "exactly these three receipts".
+  - The step-7 line should name `R1-A4-CALIBRATION-DISCLOSURE` for A4.
+- **M6 — `build.json` does not record the host receipt paths.** It records only the repository copy paths.
+  Put them in `ATTEMPT.json`, which the plan already lists.
+
+## 7. Is the plan executable by one operator? Not yet — the card must close these
+
+The plan already has the following right:
+
+- the entry points and the order primary → dup_secondary → wdbc_sensitivity (§3.1);
+- the capture paths (§3.4 table);
+- what is printed: nothing on success; on a statistical STOP, the STOP reason on stderr, which may name nodes
+  and eligibility labels, as preregistered;
+- the STOP classes.
+
+Gaps:
+
+1. **Conflict with `R1-TEST-RELEASE-ATTEMPT-2-DEVIATIONS`.** Plan §3.4 (`:221-223`) says an input refusal "is
+   fixed and repeated". The 13 Dec (a) author row says: "From this row on, any refusal, including an operator
+   invocation error, is a STOP". The card must state that every refusal, from `stage_inputs`, `capture` or
+   `utility` (including a fetch failure or a template `SystemExit`), is a STOP that is reported. Any repeat needs
+   a new coordinator line, and a new author line if a statistic may have been computed.
+2. **Step-6 publication mechanics.**
+   - The rules say never to move a capture directory, but `utility` → `_committed_capture` → `release._committed`
+     needs every capture in the checkout's `HEAD`. A `git pull` over untracked capture directories fails.
+   - The card must give the exact commands. For example, after each capture: `git add
+     results/r1/evidence/d8_gate_step6/<run>`, `git commit`, then push to a named transfer branch. The coordinator
+     verifies hashes only and fast-forwards main. The operator then runs `git fetch` and checks that `HEAD` equals
+     the published commit before the next capture.
+   - The same route applies to step 5, which avoids the move-aside, and to the utility.
+3. **Hash-only publication checklist (`R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH`).** List exactly what the coordinator
+   checks without opening content:
+   - **Step 5:** the commit touches only `results/r1/evidence/d8_gate_step5/{primary,dup_secondary,wdbc_sensitivity,build.json}`.
+     `sha256(<run>.json)` equals `build.json.inputs[run]`, and `build.json` pins/receipts/predictions equal the plan
+     constants. Compare keys and hashes only, and never open `build.json.reports`.
+   - **Step 6:** `shasum -c SHA256SUMS` passes in each capture dir, `sha256(input.json)` equals `build.json.inputs[run]`,
+     and the file set is exactly the one in §3.4.
+   - **Utility:** `shasum -c SHA256SUMS` passes.
+   - The card must also say who first opens `gate_report.json` after publication, and that Compute does not.
+4. **Host and paths.** Name the single gate host and checkout path. Replace `<staged-g5-release-root>`, and give the
+   copy command and the source/destination hash record for staging G.5 from TASL-2 (§3.2 row). Give the exact
+   `$PY` and the exact `git rev-parse` checks: `HEAD` equals the published main containing this merge, and the
+   wrapper sha is `2973deb819d48171d31d6702e9eb90687c128587ea617b0932410119309c1eb9`.
+5. **`ATTEMPT.json` exclusive creation.** Give a concrete command, for example
+   `python -c 'open(P,"x")'` or `set -C; : > P`, plus its directory. "A second creator is refused" needs a mechanism.
+6. **Values-free preflight of the receipt parse.** Before staging, run `d3_gate_output._verify_receipts` against
+   the host receipt paths and print only PASS/FAIL. The receipts are parsed with the strict `_json` (no NaN,
+   no duplicate keys), and under gap 1 a parse refusal at staging costs a STOP round-trip.
+7. **Proof checks.** Record the proof checks and spot checks under `R1-MINSUB-CHOICES`/`R1-PROOF-POLICY`, which
+   plan §1 lists as remaining.
+
+## 8. Merge and dispatch
+
+**Merge.** It is safe to merge `80a31224` to main now. The merge is clean, adds no new failing test IDs (§5), and
+leaves the pinned files unchanged. Per my earlier §2, disclose in the digest that the read path changed after the
+release. The merge itself needs no author line (`R1-AUTONOMY` (2) level 1, unpinned file).
+
+**Preconditions for issuing the gate execution card.**
+
+1. This branch is merged to main, and the card pins that main commit and wrapper sha `2973deb8…1eb9`.
+2. The card closes §7 items 1–7, in particular "any refusal is a STOP" and the exact commit/push route for steps 5, 6 and utility.
+3. Proof checks are recorded (§7.7).
+4. The G.5 test partition and the frozen A3/A5 artefacts are staged to the named host and rehashed. The receipt
+   preflight (§7.6) gives PASS.
+5. Optionally, M1–M4 are landed with a short re-review and a focused-test rerun. If they are not landed, the card
+   states the corresponding procedural rules verbatim.
+
+FINAL VERDICT: ACCEPTED WITH MINORS @ 80a31224eac803a97f918b3f929c6e0e6f115d97
