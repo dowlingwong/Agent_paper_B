@@ -6,9 +6,9 @@ No real label, evaluation, gate, C1 or sealed material was read.
 ## Frozen spec and implementation
 
 - Spec commit: `6f077f7c301e9aaaf31c5671230765024b9e04c1`, SHA-256 `aa5f1d755a8a9e880ce82402f5e886f4665b3cadd0a1b8307fdf61ff8ee8c3f1`.
-- `r1/c3/threshold_gap_check.py` SHA-256: `b3cf5f0e1c4ca66a640861e043bb33ebe7d09faef8187bf612d1df5526bafa0b`.
-- `r1/tests/test_threshold_gap_check.py` SHA-256: `2c8cee5f58a3193a61ad86295e6eb32c6a649117bddfd6e8c5c3f74ed882365d`.
-- Focused tests: **11 passed**. Log: `tests.log`.
+- `r1/c3/threshold_gap_check.py` SHA-256: `0029c8eb20c508c3978d0ca83f9af15c2ac0b36034abfb9cbd5a79b2a72ef52b`.
+- `r1/tests/test_threshold_gap_check.py` SHA-256: `d1a9cf46e175ff116c3aec7fa295091fa277b14bdbe64d85f19a4a664dce19ec`.
+- Focused tests: **14 passed**. Log: `tests.log`.
 
 ## Million-draw validation
 
@@ -20,13 +20,17 @@ TMPDIR=<fresh> COPYFILE_DISABLE=1 PYTHONDONTWRITEBYTECODE=1 \
   --draws 1000000 --seed 20261213
 ```
 
-Result: **PASS**, 10/10 Gaussian cases and the population decomposition. Output SHA-256:
-`029676765d56a713d25ab62383572476ae9f7770c6dec822ad21c29c595babb0`.
+Result: **PASS**, 10/10 Gaussian cases, the population decomposition, the evaluated all-zero-weight limit and
+the degenerate exact-tie check. Output SHA-256:
+`e68228b322a2eee1e707431482ffd54323c05469106e5f8bfbc4118ee9d1471b`.
 
-Closed form and quadrature agreed within the frozen tolerances; no negativity or bound violation occurred.
-The identical and tiny-variance cases had zero sampled disagreements and were reported MC-underpowered, as
-the spec requires. The tail case had bound/loss ratio 1.96; the narrow-signal case 124.82, showing substantial
-looseness. The zero-noise case is valid with $\tau>0$ and has zero loss at $c=t^*=0$.
+Closed form and quadrature agreed within the frozen absolute and relative tolerances; no negativity or bound
+violation occurred. The tiny-variance relative error is `1.15e-16` and its positive-loss tail ratio is reported
+as `1.00000000000025`. The MC loss and MC-bound criteria are both reported. The identical and tiny-variance
+cases had zero sampled disagreements and were reported MC-underpowered, as the spec requires. The inert case
+reports 80,319 non-inert disagreements. The tail case had bound/loss ratio 1.96; the narrow-signal case 124.82,
+showing substantial looseness. The zero-noise case is valid with $\tau>0$ and has zero loss at $c=t^*=0$.
+The earlier result is preserved as `known_truth-superseded-49dcca693*.json`.
 
 The discrete and Student-t stresses are explicitly labeled outside the Gaussian proposition. The discrete
 stress has simulated loss 0.4992 versus Gaussian closed form 0.3450 while remaining below the Gaussian bound;

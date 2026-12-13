@@ -6,10 +6,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
       "closed_form_loss": 0.0,
+      "closed_quadrature_relative_error": 0.0,
       "monte_carlo": {
         "disagreements": 0,
         "draws": 1000000,
@@ -17,6 +19,7 @@
         "seed": 20261213,
         "standard_error": 0.0
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": false,
       "mu": 0.0,
       "name": "identical",
@@ -36,10 +39,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
-      "closed_form_loss": 0.04518168718962165,
+      "closed_form_loss": 0.045181687189621664,
+      "closed_quadrature_relative_error": 3.0715514782728634e-16,
       "monte_carlo": {
         "disagreements": 160503,
         "draws": 1000000,
@@ -47,6 +52,7 @@
         "seed": 20261213,
         "standard_error": 0.0003062036680005748
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": true,
       "mu": -1.0,
       "name": "miscentering",
@@ -66,10 +72,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
-      "closed_form_loss": 1.9942403683987178e-25,
+      "closed_form_loss": 1.9947114020036725e-25,
+      "closed_quadrature_relative_error": 1.1509872564239512e-16,
       "monte_carlo": {
         "disagreements": 0,
         "draws": 1000000,
@@ -77,6 +85,7 @@
         "seed": 20261213,
         "standard_error": 0.0
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": false,
       "mu": 0.0,
       "name": "tiny-variance",
@@ -85,7 +94,7 @@
       "quadrature_loss": 1.9947114020036723e-25,
       "sigma": 1.0,
       "tail_looseness": 4.988963328782873e-38,
-      "tail_ratio": null,
+      "tail_ratio": 1.00000000000025,
       "tau": 1e-06,
       "tstar": -0.0,
       "upper_bound": 1.9947114020041712e-25
@@ -96,10 +105,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
       "closed_form_loss": 2.919426824924548,
+      "closed_quadrature_relative_error": 1.521152049637483e-16,
       "monte_carlo": {
         "disagreements": 982991,
         "draws": 1000000,
@@ -107,6 +118,7 @@
         "seed": 20261213,
         "standard_error": 0.0010416161128933572
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": true,
       "mu": -3.0,
       "name": "tail",
@@ -126,17 +138,20 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
-      "closed_form_loss": 0.022590843594810825,
+      "closed_form_loss": 0.022590843594810832,
+      "closed_quadrature_relative_error": 3.0715514782728634e-16,
       "monte_carlo": {
-        "disagreements": 160503,
+        "disagreements": 80319,
         "draws": 1000000,
         "loss": 0.022507615371763583,
         "seed": 20261213,
         "standard_error": 0.00021766534947197672
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": true,
       "mu": -1.0,
       "name": "inert",
@@ -156,10 +171,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
-      "closed_form_loss": 1.1938919787235491e-05,
+      "closed_form_loss": 1.1938919787199496e-05,
+      "closed_quadrature_relative_error": 2.0936519148258178e-12,
       "monte_carlo": {
         "disagreements": 2399,
         "draws": 1000000,
@@ -167,6 +184,7 @@
         "seed": 20261213,
         "standard_error": 4.824140343632605e-06
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": true,
       "mu": -1.0,
       "name": "low-noise",
@@ -186,10 +204,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
-      "closed_form_loss": 0.2559782577111618,
+      "closed_form_loss": 0.2559782577111617,
+      "closed_quadrature_relative_error": 4.3371770499270244e-16,
       "monte_carlo": {
         "disagreements": 374990,
         "draws": 1000000,
@@ -197,6 +217,7 @@
         "seed": 20261213,
         "standard_error": 0.0006764692354717903
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": true,
       "mu": -1.0,
       "name": "high-noise",
@@ -216,10 +237,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
-      "closed_form_loss": 0.15743944085559758,
+      "closed_form_loss": 0.1574394408555975,
+      "closed_quadrature_relative_error": 7.051746491169551e-16,
       "monte_carlo": {
         "disagreements": 160075,
         "draws": 1000000,
@@ -227,6 +250,7 @@
         "seed": 20261213,
         "standard_error": 0.0003632553399645266
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": true,
       "mu": -1.0,
       "name": "narrow-signal",
@@ -246,10 +270,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
-      "closed_form_loss": 0.0006641578071008292,
+      "closed_form_loss": 0.0006641578071007476,
+      "closed_quadrature_relative_error": 6.693031173713556e-15,
       "monte_carlo": {
         "disagreements": 13105,
         "draws": 1000000,
@@ -257,6 +283,7 @@
         "seed": 20261213,
         "standard_error": 0.00010936227338858608
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": true,
       "mu": -1.0,
       "name": "wide-signal",
@@ -276,10 +303,12 @@
         "bound": true,
         "closed_quadrature": true,
         "monte_carlo": true,
+        "monte_carlo_bound": true,
         "nonnegative": true,
         "oracle_zero": true
       },
       "closed_form_loss": 0.0,
+      "closed_quadrature_relative_error": 0.0,
       "monte_carlo": {
         "disagreements": 0,
         "draws": 1000000,
@@ -287,6 +316,7 @@
         "seed": 20261213,
         "standard_error": 0.0
       },
+      "monte_carlo_bound_ok": true,
       "monte_carlo_powered": false,
       "mu": -1.0,
       "name": "zero-noise",
@@ -339,9 +369,42 @@
       0.051093433570908245,
       0.1295118075641447
     ],
-    "zero_weight_lhs": 0.0,
-    "zero_weight_pass": true
+    "zero_weight": {
+      "absolute_error": null,
+      "c": 0.25,
+      "lhs": 0.0,
+      "pass": true,
+      "relative_error": null,
+      "rhs": null,
+      "thresholds": [
+        1.0,
+        -0.0,
+        -16.0,
+        0.2222222222222222,
+        -0.00888888888888889
+      ],
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "zero_weight": true
+    }
   },
   "schema": "r1_threshold_gap_known_truth/v1",
-  "seed": 20261213
+  "seed": 20261213,
+  "tie": {
+    "all_tied": true,
+    "c": 0.0,
+    "delta": 0.0,
+    "h": 0.0,
+    "label": "degenerate exact tie; strict > convention; outside tau>0",
+    "loss": 0.0,
+    "oracle_keep": false,
+    "payoff": 0.0,
+    "static_keep": false,
+    "tstar": 0.0
+  }
 }

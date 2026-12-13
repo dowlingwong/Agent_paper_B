@@ -74,10 +74,12 @@ bound the error of a fitted proxy or imply a positive gain from changing the rul
 mean, paired Monte Carlo payoff differences, the upper bound and the weighted decomposition. The frozen
 spec was committed at `6f077f7c301e9aaaf31c5671230765024b9e04c1` before the million-draw run.
 
-The run passed all ten Gaussian cases and the population decomposition. Quadrature and closed form agreed
-within $10^{-12}$ absolute / $10^{-10}$ relative tolerance; no bound violation occurred. The tiny-variance
-and identical cases were MC-underpowered as predeclared and were not used for the MC criterion. The
-misspecification stresses are labeled outside the proposition.
+The corrected run passed all ten Gaussian cases, the population decomposition, the evaluated all-zero-weight
+limit and the degenerate exact-tie check. Quadrature and closed form agreed within $10^{-12}$ absolute /
+$10^{-10}$ relative tolerance; the tiny-variance relative error is $1.15\times10^{-16}$. Both MC criteria are
+reported, inert disagreements exclude inert draws, and the positive tiny-variance tail ratio is retained. The
+tiny-variance and identical cases were MC-underpowered as predeclared and were not used for the MC criteria.
+The misspecification stresses are labeled outside the proposition.
 
 ## 7. Remaining review conditions
 
