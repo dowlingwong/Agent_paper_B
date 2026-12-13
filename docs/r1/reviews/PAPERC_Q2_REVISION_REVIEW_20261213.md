@@ -1,0 +1,262 @@
+# Independent review: Paper C Q2 digits E2 revision (writer/20261213-06)
+
+| Item | Value |
+|---|---|
+| Card | `tasks/local/20261213-07-paperc-q2-revision.md` on `origin/coord/coordinator` (reassigned to Writer, Design role) |
+| Candidate | branch `writer-20261213-06-design-paperc-q2` @ `fdd72df7229d0ca615b1cead344a98327b72dfad` (one commit on `9e44891ca`, two files) |
+| Files | `docs/r1/proposals/PAPERC_Q2_DIGITS_E2_REVISION_20261213.md` (SHA-256 `b64c8cb9…ee74`), `docs/r1/proposals/PAPERC_Q2_DIGITS_E2_PRECISION_20261213.txt` (`4883f47d…7ad`) |
+| Writer report | `origin/coord/writer` `a343c3735` |
+| Prior design | `40eb133df756cc69287c1c3cf7736cbe458bff2e` (10 Dec, accepted R5 `46eb22ec5`) |
+| Governing spec | `origin/main` `9e44891ca`: `canon/PAPER_C_PLAN.md` §3 Q2; runbook `AUTOML_AS_DAC_NEXT_PHASE_20261126.md` §4D, §6; `BATCH_EXECUTION.md` §1; `canon/agents/design/SOUL.md` |
+| Released dev evidence | `docs/r1/reports/paperc_digits_e2_fork_20261206/RESULT.md`; `paperC/docs/proposals/digits_e2_support_precision_20261206/DESIGN.md` (the card's `docs/r1/proposals/...` path does not exist on main) |
+| Reviewer | independent (not the author); scratch worktree `~/.paperb-coordinator/rev-q2-20261213` at the candidate tip |
+
+**Data boundary.** Read only the candidate, published plans/runbooks, released aggregate reports and
+reviews. No sealed captures, per-root development payloads, test data, credentials, hosts or server
+runs. All simulations below are synthetic and use only the published aggregate constants.
+
+## Verdict
+
+**REVISE (design not accepted for a fresh stage); the recommendation to DEFER collection is
+correct and endorsed.** The document is careful and largely spec-compliant, its numbers reproduce
+exactly, and the reported validation failure is real. But three problems decide the next step:
+
+1. **B1 — the ≥ 8-changed-roots gate does not guard against the always-keep confound; it is most
+   easily passed by it.** Because a0 discards 23/24 (14/15 late), any a1 that keeps on late states
+   "changes" ≥ 8 late roots. Under a development-calibrated model with **no** state dependence,
+   the frozen depth-one a1 keeps on all 15 late roots 71% of the time and passes the gate 87% of
+   the time (§2). In those cases a1 ≡ aK on the fresh population and the confirmatory sequence
+   must stop at test 3 by construction, after paying for collection.
+2. **B2 — the validation "failure" is a genuine finding about the planned final interval, not a
+   bug in the approximation.** The equal-tailed bootstrap-t that the design adopts for inference is
+   anti-conservative for this zero-inflated, symmetric, high-kurtosis root score: one-sided size
+   ≈ .031–.034 and coverage ≈ .930–.944 in all four cells I checked, failing the design's own size and
+   coverage criteria. The normal surrogate is closer to nominal; Student-t and the symmetric
+   bootstrap-t are at nominal (§4).
+3. **B3 — precision is sized only for a1 vs a0, which is not the binding comparison.** The
+   attribution claim requires a1 > aK; its power depends on the a1-discard leaf and on true
+   heterogeneity in terminal keep-minus-discard, which the released variance decomposition puts
+   at a point estimate near zero (between-root true variance ≈ 2.6×10⁻⁷, SD ≈ .0005, versus mean
+   .0011). Spec-required attrition is also not simulated (§4, §3).
+
+None of these needs fresh data to resolve. All three are settled by a development-only desk
+freeze plus a corrected precision simulation, which is what the document recommends (option A).
+
+## 1. Frozen depth-one tree (question 1)
+
+Specified well: five ordered features, normalized inverse-probability weights (all equal here,
+p = 1/20), exhaustive weighted SSE reduction, midpoints with left ≤ midpoint, ≥ 8 distinct roots per
+child, ties by feature order then smaller midpoint, constant fallback, exact rational arithmetic,
+zero leaf copies a0, 24 leave-one-root-out refits, all from development roots 54072–54095 only, and
+a stop if only means are available. Fit is on development only; no fresh outcome enters selection.
+
+Findings:
+
+- **M1 (major) — fit population versus scoring population.** The trees are fit on all 24 roots
+  (early and late) but scored only on late states (0–10 credits). A split on remaining credits,
+  manager calls or charged count near the early/late boundary makes a1 constant on the fresh
+  population. Add a pre-collection check that a1 takes **both** actions on late development roots,
+  and report the action-profile table (a1, a0, aI, aK, aD) on the 15 late roots.
+- **M2 (major) — eligibility mismatch.** Fresh eligibility excludes no-op, repeated-incumbent and
+  not-"effectively changed" candidates; the 24 development points were drawn from all 20 points
+  without that filter, and 15/24 had exact campaign measurement ties. The freeze must apply the fresh
+  eligibility rule to each development point, report how many of the 15 late roots survive, and count
+  the ≥ 8 changed roots only among those.
+- **m1 — a0 consistency.** The freeze must show that recomputed a0 = 1[m > 0] reproduces the
+  recorded `bayes_threshold/v1` action at all 24 points (23 discards, one keep at s54090). Pin μ, τ,
+  the moment conversion and the 0.15σ floor as numbers in the freeze, not only by reference.
+- **m2 — redundant features.** Feature 2 (credits remaining / 20) and feature 4 (charged count) are
+  affine in each other when retries are zero; the feature-order tie rule makes feature 4 dead. Harmless
+  but state it, or drop feature 4.
+- **m3 — LOO stability has no consequence.** "Diagnose instability without tuning" is right, but
+  state in advance what instability means and what follows (e.g. the full-fit split feature is
+  selected in fewer than 16/24 LOO fits, or held-out late actions differ from the full fit on more
+  than 3/15 late roots ⇒ defer). Use LOO held-out (not in-sample) leaf means as effect inputs to the
+  precision model to avoid winner's-curse optimism.
+- **m4 — weighting estimand.** Inverse-p weights fit a visit-weighted target while the primary
+  estimand is equal-root. Irrelevant at equal p; say so.
+
+## 2. Attribution controls and the always-keep confound (question 2)
+
+The matched immediate tree aI (same roots, weights, features, capacity, search and ties; target is
+the audited immediate difference) meets the spec. The two constants aK and aD are a valid choice
+under PAPER_C_PLAN ("constant-action **or** rate-matched feature-blind"). Passing both a1 > aK and
+a1 > aD implies E[q · 1(a1 = discard)] < 0 and E[q · 1(a1 = keep)] > 0, which is a stricter and
+cleaner state-dependence claim than a rate-matched random comparator (which tests only
+Cov(a1, q) > 0). The fixed-sequence ordering and intersection-union reading are correct.
+
+The problem is feasibility, not logic. I simulated the frozen fitting rule on 24 roots with the
+released selected trials (15 late), a 15/24 tie indicator, random continuous features, and
+q_i ~ N(.001114, 5.33×10⁻⁶) **independent of features** (20,000 replicates; `.rev/tree_null.py`
+in the scratch worktree):
+
+| Outcome under no true state dependence | Probability |
+|---|---:|
+| a1 keeps on all 15 late roots (a1 ≡ aK on the fresh population) | .713 |
+| a1 discards on ≥ 4 late roots | .262 |
+| a1 discards on ≥ 8 late roots | .129 |
+| a1 passes "≥ 8 late roots with a1 ≠ a0" | .871 |
+
+So the gate in PAPER_C_PLAN and runbook §4D, as operationalized here, is nearly uninformative about
+the claim. **B1 fix:** before any precision or stage work, require on the late development roots
+that a1 (i) takes both actions, (ii) differs from aK, aD and aI each on at least a pre-stated number
+of late roots (I suggest ≥ 4 each, in addition to the ≥ 8 vs a0), and (iii) is LOO-stable under m3.
+If a1 ≡ aK on late roots, report "constant preference explains the development gain" and defer or
+redesign; do not collect. A rate-matched feature-blind comparator may be added descriptively, or
+offered to the author as the alternative to the two constants if the IUT is judged too strict.
+
+## 3. Sampling, receipts, A/A, repetitions, score, uncertainty (question 3)
+
+Compliant with PAPER_C_PLAN §3 Q2, runbook §6 and BATCH §1: one uniformly selected eligible late
+point per root with ≤ 10 credits, locked lists and keyed draws, p_i recorded, coverage-failure and
+empty-root receipts (never counted as agreements), 12-root A/A with two restored replays, forced
+keep/discard × two matched repetitions from one snapshot, ten common fresh audit seeds per
+repetition, Z_i(c) = (a1 − c)·(q̄_i1 + q̄_i2)/2 with agreements zero, equal-root averaging, no
+visit multipliers, repetitions never counted as roots, root = indivisible 4-root batch unit,
+explicit contradiction rule (upper bound < 0) and unresolved cases. Costs reproduce
+(5,772/11,324 calls; 11,508/22,796 CPU; 17.30/34.02 h; 40,320/78,720 conservative calls; 193.2/380.7
+stress hours).
+
+- **M3 (major) — attrition.** The card and PAPER_C_PLAN require attrition in the simulation. The
+  design instead suspends inference on any branch loss and notes retention of all 680 branches is
+  only ≈ 51% at 0.1% per-branch loss. Either (a) permit deterministic re-execution of a failed branch
+  from the same snapshot and keys when the failure is infrastructural and pre-outcome, verified by an
+  A/A-style hash equality (this keeps the estimator unchanged), or (b) prespecify a root-loss
+  threshold with a sensitivity bound and simulate it. Option (a) needs the next point.
+- **m5 — A/A tests the wrong path for the forks.** A/A replays the reference action under reference
+  behavior. The paired estimate depends on forced-action branches under N0/`default/v1` being a
+  deterministic function of (snapshot, action, keys). Add a small forced-branch replay with identical
+  keys on a subset of the 12 A/A roots.
+- **m6 — interval method.** See B2: replace the equal-tailed bootstrap-t.
+- **m7 —** state the per-switch alternative (.001) against `delta_n = max(.002, .25 s̃_n)`; .001 is
+  roughly the development mean of q and half the floor margin. Fine as a planning anchor, but say why.
+
+## 4. Precision simulation (question 4)
+
+**Reproduction.** I extracted the embedded block (SHA-256 `f7c73471…07b8`, matching the writer's
+report) and reran it in a fresh process with Python 3.11.5 / NumPy 1.24.3 (anaconda base):
+output is **byte-identical** to the published file (SHA-256 `4883f47d…37ad`, 459 lines; rc 0, 415.6 s elapsed with other jobs running, peak RSS 213 MiB). Every quoted number checks against the published output: center/all/96 power .837,
+center/E1/96 .790, center/E1/192 .966, k = 1/4/12 at .390/.794/.997, stress (no ties, f = 2, ρ = 0,
+E1) **.444 [.440, .448] at 96 and .724 [.720, .728] at 192**; 29 (96) and 2 (192) cells below .80;
+size point target missed in 51 and 46 cells; 53/324 normal-vs-reduced misses (20 coverage, 33 power);
+cell 52 full-minus-normal power .047 [.0236, .0704]. The calibration algebra
+(b = (B − U/2)/(1 − t₀)², v = U/(1 − t₀) − t₀b) is correct for the stated tie/root/repetition model.
+
+**Is the validation failure a bug, a modelling issue or a genuine finding?** I checked the
+bootstrap-t code (quantile indexing, studentization, pairing, resample reuse); it is correct. The
+misses are **systematic, not noise**: normal coverage exceeds bootstrap-t coverage in 107/108 cells,
+normal power is below it in 102/108, normal size below it in 103/108. I then measured absolute
+operating characteristics against the known truth with an independent implementation and RNG
+(`.rev/abs_oc.py`; 6,000 experiments, B = 1,999; MC SE ≈ .002 for size):
+
+| Cell | Method | One-sided size (nominal .025) | Null coverage | Power at .001/switch |
+|---|---|---:|---:|---:|
+| 52 (96, E1, t = .40, f = 2, ρ = 0) | normal z | .0257 | .946 | .622 |
+| | Student-t | .0240 | .950 | .611 |
+| | **bootstrap-t, equal-tailed (planned)** | **.0342** | **.930** | .669 |
+| | bootstrap-t, symmetric | .0215 | .954 | .594 |
+| | percentile | .0295 | .938 | .648 |
+| 41 (96, E1, center) | normal z | .0257 | .949 | .797 |
+| | Student-t | .0247 | .951 | .789 |
+| | **bootstrap-t, equal-tailed (planned)** | **.0322** | **.937** | .820 |
+| | bootstrap-t, symmetric | .0230 | .954 | .777 |
+| | percentile | .0310 | .941 | .812 |
+| 34 (96, E1, no ties, f = 2, ρ = 0) | normal z | .0275 | .947 | .444 |
+| | Student-t | .0253 | .950 | .430 |
+| | **bootstrap-t, equal-tailed (planned)** | **.0337** | **.937** | .467 |
+| | bootstrap-t, symmetric | .0242 | .953 | .423 |
+| | percentile | .0313 | .940 | .461 |
+| 95 (192, E1, center) | normal z | .0262 | .951 | .971 |
+| | Student-t | .0258 | .952 | .970 |
+| | **bootstrap-t, equal-tailed (planned)** | **.0307** | **.944** | .977 |
+| | bootstrap-t, symmetric | .0252 | .953 | .969 |
+| | percentile | .0280 | .948 | .975 |
+
+The bootstrap-t's extra "power" is bought with inflated size. Mechanism: the root score is a
+zero-inflated scale mixture (agreements and exact ties at zero; one- and two-repetition switch
+roots with different variances), so it is symmetric with large excess kurtosis. Under excess kurtosis
+the sample mean and sample skewness are positively correlated; the equal-tailed bootstrap-t's skewness
+correction then lifts the lower bound exactly when the mean is high, inflating one-sided error. The
+validation could not see this because it compared two approximations with each other rather than
+each with the known null. So: **not a bug; partly a modelling/validation-design issue (no absolute
+reference); substantively a genuine finding that the planned confirmatory interval is invalid for
+this score.**
+
+Two secondary issues in the screen itself:
+
+- The **size point criterion (≤ .025)** is ill-posed. The normal-z test has true one-sided size
+  .0258–.0267 at these n (t-tail at df 84–191), which explains most of the 51/46 misses; and a
+  correctly sized test fails a point-at-nominal criterion about half the time from Monte Carlo
+  error alone. Rerunning the writer's grid with Student-t critical values (`.rev/grid_t.py`, same
+  seed) gives mean size .0244/.0249 and coverage .951/.950; the remaining point misses (8 and 24) are
+  MC noise. Use "Wilson upper ≤ .030" alone, or size ≤ .025 + 2 MC SE.
+- With Student-t and that size rule, **192 roots pass 52/54 cells for a1 vs a0**; only the two
+  "no ties, f = 2, ρ = 0" cells fail (.766 all-eligible, .719 E1). 96 roots still fail 33/54 on
+  power. "Neither scenario clears" is therefore driven at 192 by the size artifact plus one stress
+  corner, not by a broad power deficit. This does not change the recommendation because of B1/B3.
+
+**Correct precision method (recommended).**
+
+1. Use **Student-t** (df = eligible roots − 1) or the **symmetric bootstrap-t** as the confirmatory
+   interval for every comparison; simulate that exact procedure directly, no surrogate.
+2. Validate against the known truth: absolute size at δ = 0, coverage, and power, with ≥ 5,000
+   experiments per decision cell (MC SE ≤ .0023 for size, ≤ .006 for power near .8). Drop the
+   surrogate-vs-surrogate equivalence family.
+3. Simulate the **full sequence jointly** on the same synthetic roots: draw each fresh late state's
+   action profile (a1, a0, aI, aK, aD) from the frozen late-development profile counts with
+   Dirichlet(counts + 1) uncertainty; give q a mean that depends on the a1 leaf (δ_keep, δ_discard)
+   with δ values taken from LOO held-out leaf means and from a no-heterogeneity null; report
+   P(all four lower bounds > 0), per-test power, and the FWER at the global null.
+4. Include attrition (M3) and the two-direction switch case, as the document already promises.
+5. Keep the all-cell grid but make sample-size adoption conditional on the binding test (a1 > aK),
+   not on a1 > a0.
+
+## 5. Recommendation and next step (question 5)
+
+**"Defer collection" is right**, and for a stronger reason than the document gives: under the
+current freeze rule the likeliest development outcome (a1 ≡ aK on late states) makes the confirmatory
+attribution impossible regardless of n. The cheapest decisive step is development-only.
+
+**Minimal next step (no server, no fresh data, no collection):**
+
+1. Author authorizes a reviewed, read-only export of per-root development summaries for the 24
+   development roots s54072–s54095 (five features, recorded natural action, per-repetition immediate
+   and terminal paired means, tie flags, p_i, hashes) from the sealed fork record.
+2. Local performs the desk freeze exactly as specified plus M1/M2/m1/m3: the late action-profile
+   table, the fresh-eligibility recount, a0 reproduction and LOO.
+3. Gate: ≥ 8 late eligible roots with a1 ≠ a0 **and** a1 takes both actions on late roots with ≥ 4
+   late disagreements against each of aK, aD and aI. If not met, report and choose B (defer Q2) or a
+   prospective redesign; no precision rerun is needed.
+4. Only if met: rerun precision per §4 (Student-t or symmetric bootstrap-t; full sequence; attrition)
+   and route a fresh review before any stage request.
+
+**Author decision needed — permitted development freeze (option A, amended).**
+
+Proposed reply (NOT yet given): "Approve Q2 option A, amended: authorize a reviewed read-only export
+of per-root development summaries for the 24 digits E2 development roots (s54072–s54095) and a desk
+freeze of a1, aI, aK, aD on development only. Require the late action-profile table, the fresh-eligibility
+recount and LOO stability, and treat a1 identical to always-keep on late roots as a stop. Replace the
+bootstrap-t with Student-t or symmetric bootstrap-t and size the full attribution sequence before any
+re-review. No fresh cohort, launch, resource reservation or change to Q1 or the RL go/no-go."
+
+## 6. Findings by severity
+
+| ID | Severity | Finding | Fix |
+|---|---|---|---|
+| B1 | Blocking for collection | ≥ 8-changed gate passed by always-keep (P ≈ .87 under no heterogeneity; a1 ≡ aK ≈ .71) | Late action-profile gate vs aK, aD, aI (§2) |
+| B2 | Blocking for collection | Planned equal-tailed bootstrap-t anti-conservative (size .031–.034, coverage .930–.944) | Student-t or symmetric bootstrap-t, validated against truth |
+| B3 | Blocking for collection | Precision sized only for a1 vs a0; binding a1 > aK unsized; attrition omitted | Joint full-sequence simulation (§4) |
+| M1 | Major | Fit on 24 (early+late), scored on late only | Require both actions on late roots |
+| M2 | Major | Fresh eligibility filter not applied to development rows | Recount under fresh rule |
+| M3 | Major | Any branch loss suspends inference (≈ 51% retention at 0.1%/branch) | Deterministic pre-outcome re-execution or prespecified loss rule, simulated |
+| m1–m7 | Minor | a0 reproduction and pinned constants; redundant feature; LOO consequence; weight estimand; forced-branch A/A; interval; effect-size anchor | As above |
+
+None of the findings require the writer's numbers to change: all reported figures reproduce.
+
+## 7. Reproduction of this review
+
+Scratch worktree `~/.paperb-coordinator/rev-q2-20261213` (detached at `fdd72df72`), directory `.rev/`:
+`sim.py` (extracted embedded block), `out.txt` (rerun), `abs_oc.py` / `abs_a.txt` / `abs_b.txt`
+(absolute operating characteristics; seeds 11 and 12), `tree_null.py` (seed 20261213), `grid_t.py` /
+`grid_t.txt` (Student-t grid, writer's seed). All synthetic; anaconda base Python 3.11.5, NumPy 1.24.3,
+SciPy for t quantiles.
