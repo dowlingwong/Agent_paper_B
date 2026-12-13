@@ -1,0 +1,7 @@
+HEAD 5060e41b606d279ebaa7ab847d6eda6ffe81f972
+REF c1-chain-checkout-20261210:
+fatal: 有歧义的参数 'refs/remotes/origin/c1-chain-checkout-20261210'：未知的版本或路径不存在于工作区中。
+使用 '--' 来分隔版本和路径，例如：
+'git <命令> [<版本>...] -- [<文件>...]'
+refs/remotes/origin/c1-chain-checkout-20261210
+gate.py a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23  r1/c3/gate.py

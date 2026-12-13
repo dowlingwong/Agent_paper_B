@@ -1,0 +1,40 @@
+[2026-12-13T11:12:40Z] remote-name=d3c-launch-stage-tasl7-20261213a task=compute/20261213-10 phase=1 host=TASL-7
+[2026-12-13T11:12:40Z] PASS: preconditions: base/harness clean; free 412897372 KiB
+Cloning into '/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/paper'...
+done.
+Note: switching to '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Updating files:  84% (21125/25086)Updating files:  85% (21324/25086)Updating files:  86% (21574/25086)Updating files:  87% (21825/25086)Updating files:  88% (22076/25086)Updating files:  89% (22327/25086)Updating files:  90% (22578/25086)Updating files:  91% (22829/25086)Updating files:  92% (23080/25086)Updating files:  93% (23330/25086)Updating files:  94% (23581/25086)Updating files:  95% (23832/25086)Updating files:  96% (24083/25086)Updating files:  97% (24334/25086)Updating files:  98% (24585/25086)Updating files:  99% (24836/25086)Updating files: 100% (25086/25086)Updating files: 100% (25086/25086), done.
+From https://github.com/dowlingwong/Agent_paper_B
+ * branch              coord-20261213-d3c-launch -> FETCH_HEAD
+Previous HEAD position was 8d7b1a3e Merge the D.3c per-call verify-seed runner unit and the policy-bound pre-declaration and smoke drafts (unsigned)
+HEAD is now at 5060e41b Merge local-20261212-d3c-s3-final-fixture (982a1779b): D.3c smoke launch unit under R1-D3C-SMOKE-SIGNED (engineering only)
+Cloning into '/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/harness'...
+done.
+HEAD is now at 100dd56 test(trackg): cover provider failure and document per-call seeds
+[2026-12-13T11:12:45Z] PASS: launch checkouts staged on TASL-7: paper 5060e41b606d279ebaa7ab847d6eda6ffe81f972 tree 6e0ad23f7ca5ffae4f3af8d4269560b799ece056; harness 100dd560a3819853aebe2d366eca581e0bd3014a
+STAGE_TASL7_DONE 2026-12-13T11:12:45Z
+--- run-record ---
+task compute/20261213-10 phase 1 (TASL-7 staging)
+host TASL-7
+launch_commit 5060e41b606d279ebaa7ab847d6eda6ffe81f972
+launch_tree 6e0ad23f7ca5ffae4f3af8d4269560b799ece056
+harness 100dd560a3819853aebe2d366eca581e0bd3014a
+finished_utc 2026-12-13T11:12:45Z
+--- DONE ---
+STAGE_TASL7_DONE 2026-12-13T11:12:45Z

@@ -1,0 +1,51 @@
+[2026-12-13T11:13:15Z] remote-name=d3c-m9-5060e41b-20261213a task=compute/20261213-10 phase=1 host=TASL-2
+[2026-12-13T11:13:15Z] PASS: preconditions: base/harness/static clean; python present; free 302533944 KiB
+正克隆到 '/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/paper'...
+完成。
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+来自 https://github.com/dowlingwong/Agent_paper_B
+ * branch              coord-20261213-d3c-launch -> FETCH_HEAD
+之前的 HEAD 位置是 8d7b1a3e Merge the D.3c per-call verify-seed runner unit and the policy-bound pre-declaration and smoke drafts (unsigned)
+HEAD 目前位于 5060e41b Merge local-20261212-d3c-s3-final-fixture (982a1779b): D.3c smoke launch unit under R1-D3C-SMOKE-SIGNED (engineering only)
+正克隆到 '/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/harness'...
+完成。
+HEAD 目前位于 100dd56 test(trackg): cover provider failure and document per-call seeds
+正克隆到 '/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/base'...
+完成。
+注意：正在切换到 '8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4'。
+
+您正处于分离头指针状态。您可以查看、做试验性的修改及提交，并且您可以在切换
+回一个分支时，丢弃在此状态下所做的提交而不对分支造成影响。
+
+如果您想要通过创建分支来保留在此状态下所做的提交，您可以通过在 switch 命令
+中添加参数 -c 来实现（现在或稍后）。例如：
+
+  git switch -c <新分支名>
+
+或者撤销此操作：
+
+  git switch -
+
+通过将配置变量 advice.detachedHead 设置为 false 来关闭此建议
+
+HEAD 目前位于 8d7b1a3e Merge the D.3c per-call verify-seed runner unit and the policy-bound pre-declaration and smoke drafts (unsigned)
+[2026-12-13T11:13:19Z] PASS: launch checkouts: paper 5060e41b606d279ebaa7ab847d6eda6ffe81f972 tree 6e0ad23f7ca5ffae4f3af8d4269560b799ece056; harness 100dd560a3819853aebe2d366eca581e0bd3014a; base 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+final_fixture_receipt PASS {"candidate_commit": "5060e41b606d279ebaa7ab847d6eda6ffe81f972", "candidate_tree": "6e0ad23f7ca5ffae4f3af8d4269560b799ece056", "harness_commit": "100dd560a3819853aebe2d366eca581e0bd3014a", "per_call_verify_seeds": [[79203, 79204], [79205, 79206]], "per_call_worker_runs": 11, "protected_partition_reads": 0, "pytest_passed": 2, "pytest_skipped": 0, "sha256": "e9c04cea969c206c582e51e7378f3829616b65f2365b403faaa404b518dbe158", "static_verify_seeds": [201, 202], "static_worker_runs": 6}
+[2026-12-13T11:13:33Z] PASS: final-fixture receipt PASS at /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/m9-5060e41b-20261213a/prelaunch/final-fixture-receipt/receipt.json
+SUITE_COUNTS {"base": {"errors": 6, "failed": 66, "passed": 5950, "skipped": 146, "summary": "66 failed, 5950 passed, 146 skipped, 28 warnings, 6 errors, 71 subtests passed in 366.90s (0:06:06)", "warnings": 28}, "new": ["r1/tests/test_c3_release_prerequisites.py::test_actual_signed_c1_row_and_committed_receipt_shape", "r1/tests/test_d3_gate_output.py::test_release_record_accepts_real_t0_v1_t1_v2_rows"], "tip": {"errors": 6, "failed": 68, "passed": 6348, "skipped": 139, "summary": "68 failed, 6348 passed, 139 skipped, 28 warnings, 6 errors, 71 subtests passed in 484.74s (0:08:04)", "warnings": 28}}
+STOP: new FAILED/ERROR ids
