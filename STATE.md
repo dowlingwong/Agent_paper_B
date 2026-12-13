@@ -22,6 +22,14 @@ No reset, clean, prune or deletion anywhere.
 **Remote jobs at takeover:** none (Compute 273, 23:24 12 Dec: HTCondor queue 0; no release/model job on any host; attempt-2 receipts
 5cdc1989…/ac08fce0…/18f2fb90… sealed). Re-verified by compute/20261213-01.
 
+**02:14 inspection:** holder OK (b0c505ad); all three panes alive. Compute 274 (01:58) post-migration reconciliation PASS read-only: 85
+intents since 9 Dec all terminal; journal ≡ reports 255–273, no lost ack; receipts re-hash 5cdc1989/ac08fce0/18f2fb90 = c8d4a6e8; deepthought
+pytest PID 3951598 (dwong, since 23 Nov, fake-llama fixture, not Paper B) left alone; foreign Paper A HTCondor job 760362 left alone; free:
+deepthought 3/4 TITAN X, TASL-2/-7 4090, Ada 6/8. → compute/20261213-01 DONE. Writer delivered writer/20261213-01 (manuscript
+writer-20261213-01-icml-rewrite 8a8cc77b; 7 main pages; three layouts build) → coordinator Tier D review running (review-20261213-ms-icml-claude);
+writer/20261213-02 (draft ca52f5b1, sha 56ccbbe5; X2 + M4–M7) → diff check waits for Local X1. Local on local/20261213-01 (gate wrapper).
+Migration: waiting for the three inventories (cards -90).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
