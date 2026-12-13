@@ -15,7 +15,7 @@ from r1.c3 import batch as B
 
 
 def _manifest_data(*, n=5, size=2, stage_type="b_t0_live_ablation", paired=False, empty=False, paper="B",
-                   boundaries=None):
+                   boundaries=None, same_task=False):
     roots = []
     for i in range(n):
         seed = 100 + i
@@ -26,7 +26,7 @@ def _manifest_data(*, n=5, size=2, stage_type="b_t0_live_ablation", paired=False
         if empty:
             children.append({"arm": "reference", "cap": 1, "action": "reference", "repeat": 0, "seed": seed})
         roots.append({
-            "root_id": f"root-{i}", "task": f"task-{i // 2}", "seeds": [seed],
+            "root_id": f"root-{i}", "task": "task-0" if same_task else f"task-{i // 2}", "seeds": [seed],
             "arms": ["full", "static", "reference"] if empty else ["full", "static"],
             "budgets": {"worker_runs": 20, "manager_calls": 80,
                         "device_seconds": 10.0, "cpu_seconds": 10.0, "tokens": 0,
@@ -44,9 +44,10 @@ def _manifest_data(*, n=5, size=2, stage_type="b_t0_live_ablation", paired=False
         "pins": {"paper_commit": "b" * 40, "harness_commit": "c" * 40,
                  "environment_sha256": "d" * 64, "launcher_sha256": "e" * 64},
         "roots": roots,
-        "batch": {"size": size, "boundaries": ["task"] if boundaries is None else boundaries, "concurrency": 2},
+        "batch": {"size": size, "boundaries": ["task"] if boundaries is None else boundaries,
+                  "concurrency": min(2, size)},
         "retry": {"permission": "one_infrastructure_retry",
-                  "allowlist": ["host_loss", "lost_ack"], "max_attempts": 2,
+                  "allowlist": ["infrastructure_node", "infrastructure_lost_ack"], "max_attempts": 2,
                   "distinct_root_streak": 2},
         "stop_conditions": ["scope_mismatch", "unknown_billing", "two_root_infra_streak"],
         "terminal_statuses": sorted(B.TERMINAL_STATUSES),
@@ -98,7 +99,7 @@ def _receipt(manifest, root_id, *, attempt=1, status="complete", **overrides):
         [{"code": "resolved", "child": B.child_key(child), "detail": "child not started; reconciled"}
          for child in root["children"]]
         if status in {"infrastructure_stop", "policy_stop"} else [],
-        "failure_cause": "host_loss" if status == "infrastructure_stop" else
+        "failure_cause": "infrastructure_node" if status == "infrastructure_stop" else
         "policy_stop" if status == "policy_stop" else None,
         "charges_reconciled": True,
     }
@@ -159,6 +160,34 @@ def test_one_shot_paths_and_identifiers_are_refused(field):
         B.parse_manifest(data)
 
 
+@pytest.mark.parametrize("stage_type", [
+    "c_q2_digits_e2_gate", "formal_read_extra", "scoring_pipeline", "analysis_helpers",
+    "release_candidate", "c1_formal_read_extra", "C-1 formal read",
+])
+def test_one_shot_stage_type_prefix_suffix_and_punctuation_bypasses_are_refused(stage_type):
+    data = _manifest_data(n=1, size=1)
+    data["scope"]["stage_type"] = stage_type
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="excluded"):
+        B.parse_manifest(data)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("stage_id", "C.1"), ("stage_id", "D.3c-smoke"), ("stage_id", "one_write_export_extra"),
+    ("stage_id", "arms_freeze_v2"), ("stage_id", "model_freeze_v2"), ("stage_id", "one_read_export_extra"),
+    ("root_id", "C.1"), ("root_id", "D.3c-smoke"),
+])
+def test_one_shot_identifier_prefix_suffix_and_punctuation_bypasses_are_refused(field, value):
+    data = _manifest_data(n=1, size=1)
+    if field == "root_id":
+        data["roots"][0][field] = value
+    else:
+        data[field] = value
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="excluded"):
+        B.parse_manifest(data)
+
+
 @pytest.mark.parametrize("mutation", ["digest", "duplicate_root", "concurrency", "child_seed"])
 def test_manifest_refuses_invalid_policy(mutation):
     data = _manifest_data()
@@ -173,6 +202,39 @@ def test_manifest_refuses_invalid_policy(mutation):
     if mutation != "digest":
         data["stage_digest"] = B.manifest_digest(data)
     with pytest.raises(B.BatchStop):
+        B.parse_manifest(data)
+
+
+@pytest.mark.parametrize("reason", ["operator_error", "refused_invocation"])
+def test_operator_and_refusal_errors_cannot_be_retry_allowlisted(reason):
+    data = _manifest_data(n=1, size=1)
+    data["retry"]["allowlist"] = [reason]
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="ineligible"):
+        B.parse_manifest(data)
+
+
+def test_concurrency_cannot_exceed_batch_size():
+    data = _manifest_data(n=1, size=1)
+    data["batch"]["concurrency"] = 2
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="cannot exceed batch.size"):
+        B.parse_manifest(data)
+
+
+def test_mixed_accounting_currencies_are_refused():
+    data = _manifest_data(n=2, size=2)
+    data["roots"][1]["budgets"]["currency"] = "USD"
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="one accounting currency"):
+        B.parse_manifest(data)
+
+
+def test_task_boundary_is_mandatory_even_for_a_single_size_batch():
+    data = _manifest_data(n=2, size=2)
+    data["batch"]["boundaries"] = []
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="must include task"):
         B.parse_manifest(data)
 
 
@@ -194,30 +256,25 @@ def test_reservations_are_shared_across_checkouts_and_receipts_replay(tmp_path):
     assert second.snapshot()["halts"]
 
 
-def test_concurrent_writers_isolate_roots_and_conflict_on_same_key(tmp_path):
-    manifest = _manifest(n=3, size=3, boundaries=[])
+def test_concurrent_writers_conflict_on_the_same_ordered_key(tmp_path):
+    manifest = _manifest(n=3, size=3, same_task=True)
     path = tmp_path / "ledger.jsonl"
+    B.BatchLedger(path).reserve(manifest, "root-0")
 
-    def reserve(root):
-        return B.BatchLedger(path).reserve(manifest, root)["root_id"]
-
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        assert set(pool.map(reserve, ["root-0", "root-1"])) == {"root-0", "root-1"}
-    _record(manifest, B.BatchLedger(path), "root-0")
-    _record(manifest, B.BatchLedger(path), "root-1")
     def try_reserve(index):
         try:
-            return "ok", B.BatchLedger(path).reserve(manifest, "root-2", owner=f"owner-{index}")["root_id"]
+            return "ok", B.BatchLedger(path).reserve(manifest, "root-1", owner=f"owner-{index}")["root_id"]
         except B.BatchConflict:
-            return "conflict", "root-2"
+            return "conflict", "root-1"
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(try_reserve, range(2)))
     assert sorted(status for status, _ in results) == ["conflict", "ok"]
+    assert B.BatchLedger(path).snapshot()["halts"]
 
 
 def test_concurrency_limit_refuses_without_halting_and_refills_after_terminal(tmp_path):
-    manifest = _manifest(n=3, size=3, boundaries=[])
+    manifest = _manifest(n=3, size=3, same_task=True)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
     ledger.reserve(manifest, "root-0")
     ledger.reserve(manifest, "root-1")
@@ -312,8 +369,12 @@ def test_single_infrastructure_retry_and_streak_cross_batch_boundary(tmp_path):
 
 
 def test_initial_reservation_refuses_out_of_order_gap(tmp_path):
-    manifest = _manifest(n=3, size=3, boundaries=[])
+    manifest = _manifest(n=3, size=3, same_task=True)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    with pytest.raises(B.BatchStop, match="out-of-order"):
+        ledger.reserve(manifest, "root-1")
+    assert ledger.snapshot()["halts"]
+    ledger = B.BatchLedger(tmp_path / "ledger2.jsonl")
     with pytest.raises(B.BatchStop, match="out-of-order"):
         ledger.reserve(manifest, "root-2")
     assert ledger.snapshot()["halts"]
@@ -344,6 +405,7 @@ def test_batch_close_refuses_missing_and_halts(tmp_path):
 def test_missing_run_receipt_durably_halts(tmp_path):
     manifest = _manifest(n=2, size=2)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
+    _record(manifest, ledger, "root-0")
     _record(manifest, ledger, "root-1", missingness=[
         {"code": "missing_run", "child": "full:20:keep:0:101", "detail": "synthetic missing run"},
     ])
@@ -374,7 +436,7 @@ def test_retry_maximum_and_second_failure_stop(tmp_path):
 
 
 def test_unknown_billing_blocks_retry(tmp_path):
-    manifest = _manifest(n=2, size=2, boundaries=[])
+    manifest = _manifest(n=2, size=2, same_task=True)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
     resolved = [{"code": "resolved", "child": B.child_key(child), "detail": "child not started; reconciled"}
                 for child in manifest.root("root-0")["children"]]
@@ -397,15 +459,15 @@ def test_policy_stop_durably_halts_new_work(tmp_path):
         ledger.reserve(manifest, "root-1")
 
 
-def test_close_receipt_hashes_follow_roster_order_not_task_lexical_order(tmp_path):
-    data = _manifest_data(n=2, size=2, boundaries=[])
-    data["roots"][0]["task"] = "z-task"
-    data["roots"][1]["task"] = "a-task"
+def test_close_receipt_hashes_follow_roster_order_not_root_id_lexical_order(tmp_path):
+    data = _manifest_data(n=2, size=2, same_task=True)
+    data["roots"][0]["root_id"] = "z-root"
+    data["roots"][1]["root_id"] = "a-root"
     data["stage_digest"] = B.manifest_digest(data)
     manifest = B.parse_manifest(data)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
-    first = _record(manifest, ledger, "root-0")
-    second = _record(manifest, ledger, "root-1")
+    first = _record(manifest, ledger, "z-root")
+    second = _record(manifest, ledger, "a-root")
     close = ledger.close_batch(manifest, 1, reconciliation=_recon())
     assert close["receipt_sha256"] == [B._sha(B._canonical(first)), B._sha(B._canonical(second))]
     assert ledger.snapshot()["closes"]
@@ -429,7 +491,7 @@ def test_close_replay_and_stored_hash_verification(tmp_path):
 
 
 def test_close_hash_chain_requires_order_and_detects_previous_hash_tamper(tmp_path):
-    manifest = _manifest(n=3, size=1, boundaries=[])
+    manifest = _manifest(n=3, size=1, same_task=True)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
     with pytest.raises(B.BatchStop, match="preceding batch close"):
         ledger.reserve(manifest, "root-1")
@@ -606,12 +668,12 @@ def test_close_accounting_includes_retry_attempts(tmp_path):
 def test_lost_ack_is_retryable_only_after_resolution(tmp_path):
     manifest = _manifest(n=1, size=1)
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
-    _record(manifest, ledger, "root-0", status="infrastructure_stop", failure_cause="lost_ack")
+    _record(manifest, ledger, "root-0", status="infrastructure_stop", failure_cause="infrastructure_lost_ack")
     assert B.retry_allowed(manifest, ledger, "root-0") is True
 
 
 def test_stage_cumulative_accounting_includes_outstanding_and_proposed(tmp_path):
-    data = _manifest_data(n=3, size=3, boundaries=[])
+    data = _manifest_data(n=3, size=3, same_task=True)
     for root in data["roots"]:
         root["budgets"]["worker_runs"] = 2
     data["accounting"]["caps"]["worker_runs"] = 5
@@ -626,20 +688,15 @@ def test_stage_cumulative_accounting_includes_outstanding_and_proposed(tmp_path)
     assert ledger.snapshot()["halts"]
 
 
-def test_configurable_distinct_root_streak(tmp_path):
-    data = _manifest_data(n=3, size=3, boundaries=[])
+def test_distinct_root_streak_must_be_two():
+    data = _manifest_data(n=3, size=3, same_task=True)
     data["retry"]["distinct_root_streak"] = 3
     data["stage_digest"] = B.manifest_digest(data)
-    manifest = B.parse_manifest(data)
-    ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
-    _record(manifest, ledger, "root-0", status="infrastructure_stop")
-    _record(manifest, ledger, "root-1", status="infrastructure_stop")
-    assert not ledger.snapshot()["halts"]
-    _record(manifest, ledger, "root-2", status="infrastructure_stop")
-    assert ledger.snapshot()["halts"]
+    with pytest.raises(B.BatchStop, match="must be 2"):
+        B.parse_manifest(data)
 
 
-@pytest.mark.parametrize("permission,allowlist", [("none", ["host_loss"]), ("one_infrastructure_retry", [])])
+@pytest.mark.parametrize("permission,allowlist", [("none", ["infrastructure_node"]), ("one_infrastructure_retry", [])])
 def test_non_retryable_infrastructure_failure_halts(tmp_path, permission, allowlist):
     data = _manifest_data(n=2, size=1)
     data["retry"]["permission"] = permission
@@ -758,7 +815,7 @@ def test_unresolved_lost_ack_halts_instead_of_retrying(tmp_path):
     ledger = B.BatchLedger(tmp_path / "ledger.jsonl")
     resolved = [{"code": "resolved", "child": B.child_key(child), "detail": "child not started; reconciled"}
                 for child in manifest.root("root-0")["children"]]
-    _record(manifest, ledger, "root-0", status="infrastructure_stop", failure_cause="lost_ack",
+    _record(manifest, ledger, "root-0", status="infrastructure_stop", failure_cause="infrastructure_lost_ack",
             missingness=resolved + [{"code": "unresolved_job", "child": None, "detail": "ack unknown"}])
     assert ledger.snapshot()["halts"]
     with pytest.raises(B.BatchStop, match="halted"):

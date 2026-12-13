@@ -36,6 +36,17 @@ PROTECTED_ALIASES = {
     "test_release_export", "gate_read", "preregistered_gate", "formal_read", "model_freeze_export",
 }
 PROTECTED_TOKENS = {"release", "gate", "c1", "scoring", "analysis", "publication", "sealed", "unblind"}
+PROTECTED_COMPACT_STEMS = {
+    "formalread", "onewrite", "oneread", "d3csmoke", "armsfreeze", "modelfreeze",
+    "testrelease", "blindedscoring",
+}
+FORBIDDEN_RETRY_REASONS = {
+    "operatorerror", "operatormistake", "refusedinvocation", "refusedcall", "refusedinvocationerror",
+}
+INFRA_REASONS = {
+    "infrastructure_ssh", "infrastructure_node", "infrastructure_card",
+    "infrastructure_disk", "infrastructure_scheduler", "infrastructure_lost_ack",
+}
 TERMINAL_STATUSES = {"complete", "scientific_failure", "empty", "infrastructure_stop", "policy_stop"}
 CHILD_KEYS = ("arm", "cap", "action", "repeat", "seed")
 RECEIPT_KEYS = {
@@ -105,8 +116,11 @@ def _text(value: Any, label: str) -> str:
 
 def _refuse_protected(value: str, label: str) -> None:
     normalized = re.sub(r"[^a-z0-9]+", "_", value.casefold()).strip("_")
+    compact = re.sub(r"[^a-z0-9]+", "", value.casefold())
     tokens = set(normalized.split("_"))
-    if normalized in PROTECTED_STAGES or normalized in PROTECTED_ALIASES or tokens & PROTECTED_TOKENS:
+    c1_token = re.search(r"(?:^|[^a-z0-9])c[^a-z0-9]*1(?:$|[^a-z0-9])", value.casefold()) is not None
+    if normalized in PROTECTED_STAGES or normalized in PROTECTED_ALIASES or \
+            tokens & PROTECTED_TOKENS or c1_token or any(stem in compact for stem in PROTECTED_COMPACT_STEMS):
         raise BatchStop(f"{label} names excluded one-shot stage {value!r}")
 
 
@@ -229,6 +243,7 @@ def _parse_manifest(value: Any) -> BatchManifest:
     if scope["paper"] not in {"B", "C"}:
         raise BatchStop("scope.paper must be B or C")
     stage_type = _text(scope["stage_type"], "scope.stage_type")
+    _refuse_protected(stage_type, "scope.stage_type")
     normalized_stage = re.sub(r"[^a-z0-9]+", "_", stage_type.casefold().replace(".", "")).strip("_")
     if normalized_stage in PROTECTED_STAGES or normalized_stage in PROTECTED_ALIASES:
         raise BatchStop(f"stage {stage_type!r} is excluded from batch automation")
@@ -257,6 +272,7 @@ def _parse_manifest(value: Any) -> BatchManifest:
     if not isinstance(top["roots"], list) or not top["roots"]:
         raise BatchStop("roots must be a non-empty ordered list")
     root_ids = []
+    currencies = set()
     for index, raw_root in enumerate(top["roots"]):
         root = _exact(raw_root, {
             "root_id", "task", "seeds", "arms", "budgets", "audit_policy", "children",
@@ -281,6 +297,7 @@ def _parse_manifest(value: Any) -> BatchManifest:
             _nonnegative(budgets[key], f"{root_id}.budgets.{key}")
         _nonnegative(budgets["reserved_charge"], f"{root_id}.budgets.reserved_charge")
         _text(budgets["currency"], f"{root_id}.budgets.currency")
+        currencies.add(budgets["currency"])
         audit = _exact(root["audit_policy"], {
             "required", "paired", "fresh_seeds", "empty_allowed",
         }, f"{root_id}.audit_policy")
@@ -311,13 +328,19 @@ def _parse_manifest(value: Any) -> BatchManifest:
             raise BatchStop(f"{root_id} repeats a child key")
     if len(set(root_ids)) != len(root_ids):
         raise BatchStop("roots repeats a root_id")
+    if len(currencies) != 1:
+        raise BatchStop("all roots must use one accounting currency")
 
     batch = _exact(top["batch"], {"size", "boundaries", "concurrency"}, "batch")
     if type(batch["size"]) is not int or batch["size"] <= 0:
         raise BatchStop("batch.size must be a positive integer")
     _string_list(batch["boundaries"], "batch.boundaries", nonempty=False)
+    if not set(batch["boundaries"]) <= {"task", "stage"} or "task" not in batch["boundaries"]:
+        raise BatchStop("batch.boundaries must include task and may only name task or stage")
     if type(batch["concurrency"]) is not int or not 1 <= batch["concurrency"] <= 2:
         raise BatchStop("batch.concurrency must be 1 or 2")
+    if batch["concurrency"] > batch["size"]:
+        raise BatchStop("batch.concurrency cannot exceed batch.size")
 
     retry = _exact(top["retry"], {
         "permission", "allowlist", "max_attempts", "distinct_root_streak",
@@ -325,10 +348,16 @@ def _parse_manifest(value: Any) -> BatchManifest:
     if retry["permission"] not in {"none", "one_infrastructure_retry"}:
         raise BatchStop("retry.permission must be none or one_infrastructure_retry")
     _string_list(retry["allowlist"], "retry.allowlist", nonempty=False)
+    for reason in retry["allowlist"]:
+        compact = re.sub(r"[^a-z0-9]+", "", reason.casefold())
+        if compact in FORBIDDEN_RETRY_REASONS:
+            raise BatchStop(f"retry reason {reason!r} is an ineligible operator/refusal error")
+    if not set(retry["allowlist"]) <= INFRA_REASONS:
+        raise BatchStop("retry.allowlist must use the approved infrastructure reason names")
     if retry["max_attempts"] not in {1, 2}:
         raise BatchStop("retry.max_attempts must be 1 or 2")
-    if type(retry["distinct_root_streak"]) is not int or retry["distinct_root_streak"] < 2:
-        raise BatchStop("retry.distinct_root_streak must be at least 2")
+    if type(retry["distinct_root_streak"]) is not int or retry["distinct_root_streak"] != 2:
+        raise BatchStop("retry.distinct_root_streak must be 2")
 
     _string_list(top["stop_conditions"], "stop_conditions")
     if not isinstance(top["terminal_statuses"], list) or \
@@ -653,8 +682,7 @@ class BatchLedger:
             if attempt == 1:
                 reserved_roots = {key[2] for key in snapshot["intents"] if key[0] == manifest.stage_digest}
                 index = order.index(root_id)
-                required_prior = order[:max(0, index - manifest.data["batch"]["concurrency"] + 1)]
-                missing_prior = [prior for prior in required_prior if prior not in reserved_roots]
+                missing_prior = [prior for prior in order[:index] if prior not in reserved_roots]
                 if missing_prior:
                     self._halt_locked(records, f"out-of-order reservation before {missing_prior}")
                     raise BatchStop(f"out-of-order reservation; reserve {missing_prior[0]} first")

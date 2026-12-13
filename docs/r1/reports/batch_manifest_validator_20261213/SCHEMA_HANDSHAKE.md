@@ -18,7 +18,9 @@ stage-local command per execution unit, script/executable digests, device/disk r
 The coordinator must derive the Compute manifest from the accepted Local manifest without changing root
 order, child assignments, seeds, caps, retry permission or stop conditions. The Compute `Root` fields
 `script_index`, `script_sha256` and, for a path-valued executable, `executable_sha256` are mandatory.
-No scheduler path may be generated for a protected stage.
+No scheduler path may be generated for a protected stage. Local and Compute both cap concurrency at 2;
+Local additionally refuses `concurrency > batch.size`. The ordered Local roster is split at every task
+boundary before projection because Compute's manifest has no `batch.boundaries` field.
 
 | Local field | Compute field / rule |
 |---|---|
@@ -26,10 +28,10 @@ No scheduler path may be generated for a protected stage.
 | `scope.approved_note_path`, `scope.approved_note_sha256`, `scope.authorization_row` | `authorization.note_path`, `authorization.note_sha256`, `authorization.authorized=true`, `authorization.scope` |
 | `pins.paper_commit`, `harness_commit`, `environment_sha256`, `launcher_sha256` | expected pins carried into unit status/receipt; code and environment remain Local-approved |
 | ordered `roots[].children` | ordered Compute roots, one execution command per child; stable key `(stage digest, task, root id, arm, cap, action, repeat, seed)` |
-| `batch.size`, `batch.boundaries`, `batch.concurrency` | `batch.size`, `batch.concurrency`; task/stage boundaries are preserved when the projection is built |
-| `retry.permission`, `max_attempts`, `distinct_root_streak` | `retry.max_per_unit = max_attempts - 1`, `retry.streak_limit = distinct_root_streak` |
-| `retry.allowlist`, `stop_conditions` | Compute `infrastructure_*` reason names and `stop` block; no operator error or refused invocation is allowlisted |
-| `budgets`, `accounting.formulas/caps` | host `caps`, per-root device/disk/money reservations and independent charge reconciliation |
+| `batch.size`, `batch.boundaries`, `batch.concurrency` | `batch.size`, `batch.concurrency`; Local requires `concurrency <= size` and a mandatory `task` boundary. Compute has no boundaries field, so the projection must emit separate ordered task-split batches and must not merge across tasks. |
+| `retry.permission`, `max_attempts`, `distinct_root_streak` | `retry.max_per_unit = max_attempts - 1`, `retry.streak_limit = distinct_root_streak`; Local fixes the streak at exactly 2, matching Compute's maximum. |
+| `retry.allowlist`, `stop_conditions` | the same six Compute `infrastructure_*` reason names and the `stop` block; Local refuses arbitrary causes, operator errors and refused invocations. |
+| `budgets`, `accounting.formulas/caps` | host `caps`, per-root device/disk/money reservations and independent charge reconciliation. Local requires one currency per stage; Compute's current `money_cny` projection supports CNY only, so any other currency needs a separately reviewed conversion/adapter and is not silently projected. |
 | `audit_policy` | unchanged in the unit receipt; Compute must not mark a paired root verified without the required A/A and audit seeds |
 
 ## 2. Ledger and receipt agreement
