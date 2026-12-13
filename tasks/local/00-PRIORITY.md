@@ -1,5 +1,8 @@
 # Local priority (coordinator) — read before choosing a card
 
+-1. **13 Dec: storage migration in progress — do card local/20261213-90 (inventory, report only) FIRST. Move/delete/remove nothing
+   (not even your own clean worktrees) until STATE.md says "migration closed"; the coordinator is the only executor.**
+
 0. **FROZEN since 12 Dec (main 671934ca, R1-G5-TAILS-CODE-PIN-SUPERSESSION):** never edit the 11 pinned files (r1/c3/gate.py,
    gate_input_builder.py, labels.py, arms_freeze.py, arms_constants.py, train/sft_data.py, fold_analysis.py, release.py,
    release_prerequisites.py, a4_freeze.py, a4_contract.py — the 11 file pins in the signed copy) on any branch meant for main — any change stops ALL partition

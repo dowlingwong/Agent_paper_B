@@ -22,9 +22,19 @@ No reset, clean, prune or deletion anywhere.
 **Remote jobs at takeover:** none (Compute 273, 23:24 12 Dec: HTCondor queue 0; no release/model job on any host; attempt-2 receipts
 5cdc1989…/ac08fce0…/18f2fb90… sealed). Re-verified by compute/20261213-01.
 
+## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
+
+Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
+→ Compute, Writer → old worktrees of the main repo. Inventory cards `<role>/20261213-90` (report only) come first. Stays in place:
+Local gate fixes + matched-suite logs; Compute ledger/resume state (`.compute-supervisor`); Writer's manuscript in progress.
+Per item: copy (rsync -a) → verify (file count + per-file sha256 manifest) → for registered worktrees check local-only commits
+(pushed or kept as a bundle) and the Git link → then remove the internal copy (`git worktree remove` for registered worktrees).
+Workers move or delete nothing until "migration closed".
+
 ## Queues (13 Dec)
 
 ### Compute — DeepSeek Flash via DSH (`paperb-compute`)
+0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch host adapter, monitor, isolation + recovery tests on non-evidence fixtures (≤ 2 GPU-h) — ready after -01
 3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
@@ -33,6 +43,7 @@ No reset, clean, prune or deletion anywhere.
 5. Standing: `cluster/20261126-03` pool watch
 
 ### Local — Step-5 via DSH (`paperb-local`)
+0. `local/20261213-90` storage inventory (report only) — FIRST
 1. `local/20261213-01` P0 gate-wrapper recovery + fixes 1–4 + matched suite (supersedes the fix list of 20261212-02)
 1b. `local/20261213-08` D.3c X1 driver fix (small; after P0 or while P0's suite runs)
 2. `local/20261213-02` batch manifest/ledger/validator + synthetic crash tests (pairs with compute/20261213-02)
@@ -44,6 +55,7 @@ No reset, clean, prune or deletion anywhere.
 8. `local/20261210-05` D.3c — S2 driver waits for the combined coordinator review (no more worker re-review loops)
 
 ### Writer — GPT-6.3 Astra, high, Codex CLI (`paperb-writer`)
+00. `writer/20261213-90` storage inventory (report only) — FIRST
 0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
 1. `writer/20261213-01` ICML rewrite: reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
    three outcome previews from released aggregates only
