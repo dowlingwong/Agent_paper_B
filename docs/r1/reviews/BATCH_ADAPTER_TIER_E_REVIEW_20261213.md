@@ -768,3 +768,122 @@ These are in addition to the pilot's own launch-commit tier-E review.
 - Compute's run was still in progress when it reported.
 - I did not run a full suite on the joint tree. The delta touches only `r1/batch/*` and the batch
   tests, and no other module imports `r1.batch`.
+
+## 10. C1–C4 re-check 13 Dec
+
+### What was reviewed
+
+| Item | Value |
+|---|---|
+| Code | `compute-20261213-18-batch-gpu-conditions` @ `b0953f47d`. Its parent is `c30c2e49e`, which descends from `90f25c5c9` and contains both `537f87c6b` and `c1627ddfb`. |
+| Reports | `origin/coord/compute` `ceb89393e` and `91d1f9751` (suite addendum: 0 new and 0 missing failure/error IDs) |
+| C1 evidence | `reports/20261213-18-batch-gpu-conditions/evidence/c1-attempt-b/` |
+
+I ran no remote host.
+
+### 10.1 Verdict
+
+**ACCEPT for pilot use, with one pilot-launch condition (P1) and the declared limits below.
+Merging to main as inert code is safe.**
+
+- All 358 batch tests pass.
+- The branch merges cleanly into `origin/main` `0366b17b9`.
+- The delta touches only `r1/batch/{monitor,receipts,wrapper}.py`, the batch tests and an
+  engineering-only `r1/scripts/batch_gpu_accounting_probe.py`.
+
+### 10.2 Conditions C1–C4
+
+**C1: GPU-hour accounting on Ada through monitor → adapter → ledger. Met, with one deviation.**
+
+Attempt b ran on Ada (`ucrtasl`, `GPU-379470db…`) through the real path:
+`Monitor` → `SubprocessAdapter` → wrapper → `Ledger`, using the production
+`charge.host_charge_probe` at the 60 s cadence. The code hashes match `b0953f47d`.
+
+| Field | Value |
+|---|---|
+| `gpu_hours` | `0.050629` |
+| `gpu_hours_source` | `nvidia_smi_session` |
+| Host lower bound | `0.03355` |
+| `charge_ok` | true |
+| Unit | `verified` |
+| Batch close | sealed; the stage digest re-derives correctly |
+| `frozen` | null |
+| Engineering spend, both attempts | about 0.10 GPU-h, within the 1 GPU-h allowance |
+
+**Deviation:** the probe script replaced GPU admission with a visibility-only lambda
+(`gpu_probe=lambda uuid: uuid in _visible_uuids()`). It then ran on a card that a foreign
+8,230 MiB process already occupied. At the time, all eight Ada cards had foreign apps.
+
+- The production CLI path (`monitor._make_probes` → `gpu.default_probe` / `remote_probe` →
+  `assert_free`) refuses any card with a foreign compute app. My probe
+  `test_FINDING_production_probe_refuses_any_foreign_held_card` passes, confirming that.
+- Each GPU root would therefore be blocked as transient and freeze after five ticks.
+- The accounting itself is sound under co-tenancy, because only PIDs in the unit's own session
+  are counted.
+- C1 did not exercise the Local-manifest generator path. The synthetic §9 run covers that path.
+
+**C2: a GPU-placed root that measures zero freezes. Met.**
+
+- An admitted unit whose measured device seconds are ≤ 0 now becomes `no_sample` (`wrapper.py`
+  `_charge`), and the monitor freezes on it.
+- My §9 probe D1 now fails as intended, and the C2 probe passes.
+- Minor (worker finding 4): a value under 1.8 ms can round to `0.0` and still be labelled
+  `nvidia_smi_session`. That is negligible.
+
+**C3: a card held by a sibling unit is not counted as a stuck lane. Met.**
+
+- A busy card held by the stage's own in-flight unit is marked `sibling` (`monitor.py:1179`) and
+  skips the bounded counter (`monitor.py:921`).
+- My probe ran 12 ticks with no freeze, and the waiting root then started once the card was free.
+- A card held by a foreign process still freezes after five ticks.
+- §9 probe D2 now fails as intended.
+- Minors (worker findings 2 and 3):
+  - a `retry_pending` unit counts as holding the card;
+  - one `blocked_cap` event is logged per tick while waiting.
+- Pilot sizing still says one card per lane.
+
+**C4: `BATCH_GPU_HOURS` is refused on a GPU stage, and limits can be declared. Met.**
+
+- The monitor freezes before any submission if the variable is non-empty on a GPU stage
+  (`monitor.py:151`).
+- It also freezes at collect if a unit's charge has source `env_override` or
+  `env_override_invalid`, which covers a remote wrapper's environment.
+- Probes pass for both paths.
+- Minor (worker finding 1): the early return skips read-only reconciliation of units already in
+  flight, contrary to §4. It is a minor issue if the operator does not restart with the variable set.
+- The launch note must declare the limits, because the code cannot (worker finding 5).
+
+### 10.3 Evidence-stage items: all still open
+
+These are not required for the engineering pilot. Each is required before any evidence stage.
+
+- **No scheduler charge source.** Every adapter's `scheduler_charge` still returns `None`
+  (`adapter.py:315`, `565`, `725`). The host-process counter is the only independent figure.
+- **Driver-declared Local resources are not cross-checked** against process counters
+  (`interop.py:358`).
+- **The charge check is one-sided.** `reconcile_charge_lower_bound` (`receipts.py:84`) accepts any
+  unit report at or above the host sample. In C1 that sample was about 34% below the wrapper's
+  figure, which is consistent with a 60 s both-ends rule.
+
+### 10.4 Pilot launch condition and declarations
+
+- **P1. Card admission on Ada.** The pilot runs through the production CLI. The note must choose
+  one of these:
+  - (a) wait for, or reserve, cards with no foreign compute app, so `assert_free` passes and the
+    probe is not overridden; or
+  - (b) a reviewed, card-sharing admission rule with memory headroom (R1-CARD-SHARE) is
+    implemented and tested before launch.
+
+  Overriding `gpu_probe` as the C1 probe script did is not acceptable for the pilot.
+- **Declare in the launch note:**
+  - `BATCH_GPU_HOURS` unset;
+  - one card per lane, two lanes, two cards;
+  - the 65 GPU-h pilot ceiling and the manifest's own caps and units;
+  - charges reconciled one-sidedly against host counters, with no scheduler source;
+  - Local resources driver-declared and not cross-checked;
+  - worker minors 1–4 accepted;
+  - liveness and transient limits.
+
+**Re-check probes:** `BATCH_ADAPTER_TIER_E_C1C4_PROBES_20261213.py.txt`, 6 passed. The §9 delta
+probes D1 and D2 now fail as intended. The §9 D3 probe still passes, because the wrapper still
+records `env_override`, but the monitor now freezes on that value.

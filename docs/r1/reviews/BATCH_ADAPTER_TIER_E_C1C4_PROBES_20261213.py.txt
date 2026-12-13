@@ -1,0 +1,66 @@
+"""Tier-E C1-C4 re-check probes against b0953f47d (scratch)."""
+import os, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+from test_delta_tierE import build, finish, E  # noqa: E402
+from r1.batch.adapter import SyntheticAdapter
+from r1.batch import monitor as M
+
+
+def _done(ad, led, local, source, gpu=0.01):
+    for key, u in led.state()["units"].items():
+        if u["state"] in ("submitted", "running"):
+            ad.advance(u["remote_name"], "done", 0,
+                       charge={"gpu_hours": gpu, "cpu_hours": 1e-4, "money_cny": 0.0, "gpu_hours_source": source},
+                       local_receipt=E.driver_receipt(local, u["root_id"]))
+            return
+
+
+def test_c2_no_sample_on_gpu_root_freezes(tmp_path):
+    mon, ad, led, local, m = build(tmp_path, 2, meta={"gpu_uuid": "GPU-a"})
+    mon.run_once(); _done(ad, led, local, "no_sample", gpu=0.0); mon.run_once()
+    assert led.frozen() and "no card sample" in led.frozen()["reason"]
+
+
+def test_c4_env_override_on_gpu_root_freezes(tmp_path):
+    mon, ad, led, local, m = build(tmp_path, 2, meta={"gpu_uuid": "GPU-a"})
+    mon.run_once(); _done(ad, led, local, "env_override"); mon.run_once()
+    assert led.frozen() and "BATCH_GPU_HOURS" in led.frozen()["reason"]
+
+
+def test_c4_monitor_env_refuses_gpu_stage(tmp_path, monkeypatch):
+    monkeypatch.setenv("BATCH_GPU_HOURS", "0.5")
+    mon, ad, led, local, m = build(tmp_path, 2, meta={"gpu_uuid": "GPU-a"})
+    r = mon.run_once()
+    assert ad.starts == 0 and led.frozen() and "BATCH_GPU_HOURS" in led.frozen()["reason"]
+
+
+def test_c3_sibling_wait_never_freezes(tmp_path):
+    mon, ad, led, local, m = build(tmp_path, 2, meta={"gpu_uuid": "GPU-same"})
+    for _ in range(12):
+        mon.run_once()
+    assert led.frozen() is None and ad.starts == 1
+    _done(ad, led, local, "nvidia_smi_session", gpu=0.002); mon.run_once(); mon.run_once()
+    assert ad.starts == 2 and led.frozen() is None
+
+
+def test_c3_foreign_busy_still_freezes(tmp_path):
+    mon, ad, led, local, m = build(tmp_path, 1, meta={"gpu_uuid": "GPU-f"})
+    mon.gpu_probe = lambda u: False
+    for _ in range(6):
+        mon.run_once()
+    assert led.frozen() and "persisted" in led.frozen()["reason"]
+
+
+def test_FINDING_production_probe_refuses_any_foreign_held_card():
+    """C1 injected gpu_probe=visible-only; the CLI's default/remote probe uses assert_free,
+    which refuses a card holding any foreign compute app (every Ada card at C1 time)."""
+    from r1.batch import gpu
+    snap = gpu.GpuSnapshot(utc="", gpus=({"index": 0, "uuid": "GPU-x", "name": "A", "memory_total_mib": 49140,
+                                          "memory_used_mib": 8230, "utilization_pct": 30},),
+                           apps=({"gpu_uuid": "GPU-x", "pid": 3156764, "used_memory_mib": 8230},))
+    try:
+        gpu.assert_free(snap, "GPU-x"); refused = False
+    except gpu.ProbeError:
+        refused = True
+    assert refused
