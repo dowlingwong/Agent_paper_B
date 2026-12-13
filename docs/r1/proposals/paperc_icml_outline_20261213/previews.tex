@@ -1,0 +1,59 @@
+% The digits development study stopped. Fresh comparisons remain unmeasured.
+\newcommand{\PCQTwoPending}{No fresh paired estimate is available.}
+\newcommand{\PCQTwoCount}{\textnormal{[eligible roots pending]}}
+\newcommand{\PCQTwoSwitch}{\textnormal{[switch fraction pending]}}
+\newcommand{\PCQTwoDelta}{\textnormal{[mean pending]}}
+\newcommand{\PCQTwoInterval}{\textnormal{[interval pending]}}
+\newcommand{\PCQTwoControls}{\textnormal{[ordered control results pending]}}
+% For an empty direction give count zero and mark its mean unavailable.
+\newcommand{\PCQTwoToKeep}{\textnormal{[discard to keep count pending]}}
+\newcommand{\PCQTwoToDiscard}{\textnormal{[keep to discard count pending]}}
+\newcommand{\PCQTwoKeepGain}{\textnormal{[mean on switches to keep pending]}}
+\newcommand{\PCQTwoDiscardGain}{\textnormal{[mean on switches to discard pending]}}
+\newcommand{\PCQTwoHarm}{\textnormal{[negative switch count pending]}}
+\newcommand{\PCQTwoMeasure}{%
+  Across \PCQTwoCount{} late digits decisions, one per root, the terminal
+  rule changed the immediate reference action on \PCQTwoSwitch{} of roots.
+  Its mean gain in audited terminal accuracy under the default continuation
+  was \PCQTwoDelta{} (paired 95\% interval \PCQTwoInterval{}), including
+  agreements at zero. For \PCQTwoToKeep{} switches to keep, the mean
+  signed gain was \PCQTwoKeepGain{}. For \PCQTwoToDiscard{} switches
+  to discard, it was \PCQTwoDiscardGain{}. We observed lower audited
+  accuracy on \PCQTwoHarm{} switches.}
+% Primary lower limit > 0. Report each subsequent comparison in order.
+\newcommand{\PCQTwoSupport}{%
+  \textbf{Conditional preview (support).} \PCQTwoMeasure{}
+  The interval lies above zero, supporting the predicted gain over the
+  immediate reference at this decision. \PCQTwoControls{}
+  The stronger claim that the rule identifies useful switches requires
+  gains over the matched immediate model and both constant actions.}
+% Primary upper limit < 0. Later comparisons are descriptive.
+\newcommand{\PCQTwoContradiction}{%
+  \textbf{Conditional preview (contradiction).} \PCQTwoMeasure{}
+  The interval lies below zero. Following the predicted switches hurt
+  terminal accuracy on average, contradicting the predicted benefit.
+  The remaining comparisons are descriptive. \PCQTwoControls{}}
+% Valid interval contains zero, including either endpoint.
+\newcommand{\PCQTwoUnresolved}{%
+  \textbf{Conditional preview (unresolved).} \PCQTwoMeasure{}
+  The interval includes zero. We cannot resolve the direction of the
+  gain or conclude that the rules are equivalent. The remaining
+  comparisons are descriptive. \PCQTwoControls{}}
+% No changes or no usable inference. Never call the measurement macro here.
+\newcommand{\PCQTwoReason}{\textnormal{[stage and reason pending]}}
+\newcommand{\PCQTwoUnavailable}{%
+  \textbf{Conditional preview (unresolved).} \PCQTwoReason{}
+  We could not determine the direction of the gain.}
+% Development freeze e52bb5aa, confirmed in review 425854ac.
+\newcommand{\PCQTwoDevCount}{15}
+\newcommand{\PCQTwoAlwaysKeep}{%
+  \textbf{Development study stopped.}
+  A tree fitted on 24 development searches recommended keeping the
+  candidate at all \PCQTwoDevCount{} eligible late decisions, including
+  when we left each search out in turn. Its predictions had the same
+  sign on both sides of the split. Always keeping made identical choices.
+  The reference discarded ten measurement ties and kept only once.
+  Its threshold may reject ties too readily. We lack support for a
+  state-dependent rule here. Whether later search changes the best
+  action remains open. We did not test a gain on fresh searches.}
+\newcommand{\PCQTwoReading}{\PCQTwoAlwaysKeep}
