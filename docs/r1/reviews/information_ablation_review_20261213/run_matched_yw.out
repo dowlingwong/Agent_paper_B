@@ -1,0 +1,27 @@
+('A5', 'A2')
+  digits_mlp               w5: +0.145 (n=18, miss=0) w10: +0.075 (n=18, miss=0) w15: -0.059 (n=18, miss=0) w20: -0.057 (n=17, miss=1) final -0.030
+  openml_breast_w          w5: -0.005 (n=18, miss=0) w10: -0.027 (n=18, miss=0) w15: -0.019 (n=18, miss=0) w20: +0.000 (n=18, miss=0) final +0.000
+  openml_climate           w5: +0.610 (n=18, miss=0) w10: +0.557 (n=18, miss=0) w15: +0.572 (n=18, miss=0) w20: +0.635 (n=16, miss=2) final +0.566
+  openml_credit_approval   w5: +0.000 (n=18, miss=0) w10: +0.005 (n=18, miss=0) w15: -0.083 (n=18, miss=0) w20: -0.075 (n=18, miss=0) final -0.075
+  openml_ionosphere        w5: +0.025 (n=18, miss=0) w10: +0.040 (n=18, miss=0) w15: +0.029 (n=18, miss=0) w20: +0.025 (n=18, miss=0) final +0.025
+  openml_sonar             w5: +0.009 (n=18, miss=0) w10: -0.002 (n=18, miss=0) w15: +0.024 (n=18, miss=0) w20: -0.033 (n=18, miss=0) final -0.033
+  tabular_mlp              w5: +0.026 (n=18, miss=0) w10: +0.594 (n=18, miss=0) w15: +0.841 (n=17, miss=1) w20: +1.249 (n=14, miss=4) final +1.163
+  ALL                      w5: +0.116 (n=126, miss=0) w10: +0.177 (n=126, miss=0) w15: +0.181 (n=125, miss=1) w20: +0.212 (n=119, miss=7) final +0.231
+('A2', 'A0')
+  digits_mlp               w5: +0.000 (n=18, miss=0) w10: +0.000 (n=18, miss=0) w15: +0.007 (n=18, miss=0) w20: +0.007 (n=18, miss=0) final +0.007
+  openml_breast_w          w5: +0.000 (n=18, miss=0) w10: -0.004 (n=18, miss=0) w15: +0.000 (n=18, miss=0) w20: +0.000 (n=18, miss=0) final +0.000
+  openml_climate           w5: +0.000 (n=18, miss=0) w10: +0.120 (n=18, miss=0) w15: +0.117 (n=18, miss=0) w20: +0.253 (n=17, miss=1) final +0.408
+  openml_credit_approval   w5: +0.001 (n=18, miss=0) w10: +0.002 (n=18, miss=0) w15: -0.002 (n=18, miss=0) w20: +0.034 (n=18, miss=0) final +0.034
+  openml_ionosphere        w5: +0.000 (n=18, miss=0) w10: -0.008 (n=18, miss=0) w15: -0.002 (n=18, miss=0) w20: -0.006 (n=18, miss=0) final -0.006
+  openml_sonar             w5: -0.009 (n=18, miss=0) w10: -0.106 (n=18, miss=0) w15: -0.078 (n=18, miss=0) w20: -0.071 (n=18, miss=0) final -0.071
+  tabular_mlp              w5: -0.026 (n=18, miss=0) w10: -0.517 (n=18, miss=0) w15: -0.476 (n=17, miss=1) w20: -0.553 (n=14, miss=4) final -0.652
+  ALL                      w5: -0.005 (n=126, miss=0) w10: -0.073 (n=126, miss=0) w15: -0.059 (n=125, miss=1) w20: -0.034 (n=121, miss=5) final -0.040
+('A5', 'LADDER')
+  digits_mlp               w5: -0.051 (n=18, miss=0) w10: -0.292 (n=18, miss=0) w15: -0.409 (n=18, miss=0) w20: -0.149 (n=17, miss=1) final -0.136
+  openml_breast_w          w5: -0.025 (n=18, miss=0) w10: -0.048 (n=18, miss=0) w15: -0.031 (n=18, miss=0) w20: -0.014 (n=18, miss=0) final -0.014
+  openml_climate           w5: -0.159 (n=18, miss=0) w10: -0.037 (n=18, miss=0) w15: +0.014 (n=18, miss=0) w20: +0.069 (n=17, miss=1) final +0.065
+  openml_credit_approval   w5: +0.029 (n=18, miss=0) w10: -0.101 (n=18, miss=0) w15: -0.121 (n=18, miss=0) w20: -0.040 (n=18, miss=0) final -0.040
+  openml_ionosphere        w5: -0.029 (n=18, miss=0) w10: -0.033 (n=18, miss=0) w15: +0.099 (n=18, miss=0) w20: +0.101 (n=18, miss=0) final +0.101
+  openml_sonar             w5: +0.091 (n=18, miss=0) w10: +0.018 (n=18, miss=0) w15: +0.085 (n=18, miss=0) w20: +0.005 (n=18, miss=0) final +0.005
+  tabular_mlp              w5: +0.611 (n=18, miss=0) w10: +0.385 (n=18, miss=0) w15: +0.019 (n=17, miss=1) w20: +0.179 (n=17, miss=1) final -0.026
+  ALL                      w5: +0.067 (n=126, miss=0) w10: -0.016 (n=126, miss=0) w15: -0.050 (n=125, miss=1) w20: +0.021 (n=123, miss=3) final -0.006

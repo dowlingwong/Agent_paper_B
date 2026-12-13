@@ -1,0 +1,54 @@
+sigma equal True {'digits_mlp': 0.006613322803772441, 'openml_breast_w': 0.006242116126275927, 'openml_climate': 0.005471612522515804, 'openml_credit_approval': 0.014616679475904568, 'openml_ionosphere': 0.042374963971105996, 'openml_sonar': 0.046392368714306215, 'tabular_mlp': 0.0035613789827285583}
+predecl True noise True
+['digits_mlp', 'openml_breast_w', 'openml_climate', 'openml_credit_approval', 'openml_ionosphere', 'openml_sonar', 'tabular_mlp']
+mismatches 0
+{'digits_mlp': 18, 'openml_breast_w': 18, 'openml_climate': 18, 'openml_credit_approval': 18, 'openml_ionosphere': 18, 'openml_sonar': 18, 'tabular_mlp': 18}
+A0 126 0.5046104706865205
+A2 126 0.46443543102890966
+A5 126 0.6953622988573309
+LADDER 126 0.7018404899137924
+A3 126 0.5611582049404283
+task  raw_mean  std_mean  lo  hi  sd  n_pos n_neg n_zero
+digits_mlp               -0.0009 -0.1357 [-0.6107, +0.3042] sd=1.0070 pos=9 neg=8 zero=1
+openml_breast_w          -0.0001 -0.0140 [-0.0419, +0.0107] sd=0.0585 pos=9 neg=9 zero=0
+openml_climate           +0.0004 +0.0647 [-0.4920, +0.6272] sd=1.2448 pos=8 neg=8 zero=2
+openml_credit_approval   -0.0006 -0.0397 [-0.2294, +0.1540] sd=0.4305 pos=7 neg=10 zero=1
+openml_ionosphere        +0.0043 +0.1007 [+0.0012, +0.2770] sd=0.3535 pos=6 neg=6 zero=6
+openml_sonar             +0.0002 +0.0048 [-0.2981, +0.3152] sd=0.6829 pos=6 neg=11 zero=1
+tabular_mlp              -0.0001 -0.0261 [-0.9903, +0.9705] sd=2.1663 pos=8 neg=10 zero=0
+pooled equal-task -0.0065 [-0.1871, +0.1774]  (126 mean -0.0065)
+naive t-ish -0.0064781910564614045 -0.19131175530554104 0.1783553731926182
+
+arm node campaigns ended_on counts | mean calls runs | worker_runs<20
+A0 digits_mlp {'worker_runs': 18} 20.0 20.0 0 unused_runs 0
+A0 openml_breast_w {'worker_runs': 18} 20.9 20.0 0 unused_runs 0
+A0 openml_climate {'worker_runs': 18} 20.1 20.0 0 unused_runs 0
+A0 openml_credit_approval {'worker_runs': 18} 20.2 20.0 0 unused_runs 0
+A0 openml_ionosphere {'worker_runs': 18} 20.3 20.0 0 unused_runs 0
+A0 openml_sonar {'worker_runs': 18} 20.2 20.0 0 unused_runs 0
+A0 tabular_mlp {'worker_runs': 18} 20.2 20.0 0 unused_runs 0
+A0 TOTAL {'worker_runs': 126}
+A2 digits_mlp {'worker_runs': 18} 20.5 20.0 0 unused_runs 0
+A2 openml_breast_w {'worker_runs': 18} 30.4 20.0 0 unused_runs 0
+A2 openml_climate {'worker_runs': 17, 'llm_call_cap': 1} 29.3 19.78 1 unused_runs 4
+A2 openml_credit_approval {'worker_runs': 18} 24.8 20.0 0 unused_runs 0
+A2 openml_ionosphere {'worker_runs': 18} 21.7 20.0 0 unused_runs 0
+A2 openml_sonar {'worker_runs': 18} 23.3 20.0 0 unused_runs 0
+A2 tabular_mlp {'llm_call_cap': 4, 'worker_runs': 14} 36.7 19.11 4 unused_runs 16
+A2 TOTAL {'worker_runs': 121, 'llm_call_cap': 5}
+A5 digits_mlp {'worker_runs': 17, 'llm_call_cap': 1} 27.3 19.94 1 unused_runs 1
+A5 openml_breast_w {'worker_runs': 18} 23.6 20.0 0 unused_runs 0
+A5 openml_climate {'worker_runs': 17, 'llm_call_cap': 1} 31.4 19.89 1 unused_runs 2
+A5 openml_credit_approval {'worker_runs': 18} 26.5 20.0 0 unused_runs 0
+A5 openml_ionosphere {'worker_runs': 18} 21.4 20.0 0 unused_runs 0
+A5 openml_sonar {'worker_runs': 18} 23.2 20.0 0 unused_runs 0
+A5 tabular_mlp {'llm_call_cap': 1, 'worker_runs': 17} 29.7 19.5 1 unused_runs 9
+A5 TOTAL {'worker_runs': 123, 'llm_call_cap': 3}
+LADDER digits_mlp {'worker_runs': 18} 20.0 20.0 0 unused_runs 0
+LADDER openml_breast_w {'worker_runs': 18} 20.5 20.0 0 unused_runs 0
+LADDER openml_climate {'worker_runs': 18} 20.1 20.0 0 unused_runs 0
+LADDER openml_credit_approval {'worker_runs': 18} 20.1 20.0 0 unused_runs 0
+LADDER openml_ionosphere {'worker_runs': 18} 20.2 20.0 0 unused_runs 0
+LADDER openml_sonar {'worker_runs': 18} 20.1 20.0 0 unused_runs 0
+LADDER tabular_mlp {'worker_runs': 18} 20.6 20.0 0 unused_runs 0
+LADDER TOTAL {'worker_runs': 126}

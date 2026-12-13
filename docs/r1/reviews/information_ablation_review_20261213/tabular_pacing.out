@@ -1,0 +1,11 @@
+y_raw_w example {'10': -0.0030975000000000087, '15': None, '20': None, '5': -0.0030975000000000087}
+A2 cap seeds [6201, 6202, 6203, 6206] A5 cap [6201]
+A5-A2 mean 1.163 cap-start sum/18 0.191 noncap mean 1.249 cap mean 0.861
+A2-A0 mean -0.652 cap-start sum/18 -0.222 noncap mean -0.553 cap mean -1.0
+LADDER-A2 mean 1.189 cap-start sum/18 0.522 noncap mean 0.858 cap mean 2.349
+A5-A0 mean 0.511 cap-start sum/18 -0.031 noncap mean 0.696 cap mean -0.139
+6201 A2 runs 12 calls 80 rule_skips 68 value_skips 0 A2-A0 -3.142 A5-A2 0.0 y_w {'10': -0.0030975000000000087, '15': None, '20': None, '5': -0.0030975000000000087}
+6202 A2 runs 18 calls 80 rule_skips 62 value_skips 0 A2-A0 -0.002 A5-A2 -0.658 y_w {'10': 0.0007300000000000306, '15': -0.0020549999999999956, '20': None, '5': 0.0007300000000000306}
+6203 A2 runs 18 calls 80 rule_skips 62 value_skips 0 A2-A0 -0.53 A5-A2 3.728 y_w {'10': -0.002342500000000003, '15': -0.002342500000000003, '20': None, '5': -0.002342500000000003}
+6206 A2 runs 16 calls 80 rule_skips 64 value_skips 0 A2-A0 -0.327 A5-A2 0.374 y_w {'10': 0.000892499999999985, '15': 0.000892499999999985, '20': None, '5': 0.000892499999999985}
+draw-major pooled [-0.18774831  0.17633286] ionosphere [0.00121783 0.27804437]
