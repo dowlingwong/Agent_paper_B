@@ -270,11 +270,13 @@ class Trial:
     kept: bool = False
     requested: bool = False
     verification: tuple[tuple[str, int, bool], ...] = ()
+    kept_sha256: str | None = None
 
 
 def reconcile(cell, trials):
     """Reconstruct counts from ordered traces, independently of campaign counters."""
     calls = runs = failed = unfunded = verified = 0
+    terminal = cell.start.start_sha256
     incumbent = False
     for index, row in enumerate(trials, 1):
         require(runs < cell.W and calls < CALLS, "action after exhaustion")
@@ -303,9 +305,13 @@ def reconcile(cell, trials):
         else:
             require(not row.verification, "unfunded or unrequested verification")
             unfunded += int(row.requested)
-        incumbent |= row.kept
+        require(valid_hash(row.kept_sha256) if row.kept else row.kept_sha256 is None,
+                "keep digest mismatch")
+        if row.kept:
+            terminal = row.kept_sha256
+            incumbent = True
     require(runs == cell.W or calls == CALLS, "incomplete campaign")
-    return dict(cell=cell.key, worker_runs=runs, llm_calls=calls, failed=failed, verified=verified,
+    return dict(cell=cell.key, terminal=terminal, worker_runs=runs, llm_calls=calls, failed=failed, verified=verified,
                 unfunded=unfunded, filled=runs == cell.W, capped=calls == CALLS,
                 ended_on="worker_runs" if runs == cell.W else "llm_call_cap")
 
@@ -317,7 +323,7 @@ def check_root(root, receipts):
     for cell, receipt in zip(search_cells(root), receipts):
         counts = reconcile(cell, receipt["trials"])
         require(digest(counts) == digest(receipt["counts"]), "charge or cell identity mismatch")
-        require(receipt["start"] == cell.start.start_sha256 and valid_hash(receipt["terminal"]),
+        require(receipt["start"] == cell.start.start_sha256 and receipt["terminal"] == counts["terminal"],
                 "endpoint mismatch")
         expected = [(endpoint, s) for endpoint in ("start", "terminal") for s in root["audits"]]
         actual = [(r["endpoint"], seed(r["seed"])) for r in receipt["audit"]]
