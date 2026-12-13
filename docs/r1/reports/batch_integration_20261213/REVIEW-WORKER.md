@@ -156,6 +156,15 @@ without a Local receipt.
   caller-supplied caps object bypasses the derivation. Acceptable if the
   Coordinator's reviewed caps are authoritative, but worth documenting.
 
+## Delta scope
+
+`git diff --stat 7224e1b7c..0666adb` is 9 files, +557/-74, touching only
+`r1/batch/*`, `r1/tests/test_batch_integration.py`, and the integration/adapter
+report docs. `git diff 7224e1b7c..0666adb -- r1/c3/batch.py` is empty. No
+evidence, sealed data, release/gate code, scheduler, remote host or host job was
+touched. The review branch merges the delta tip and adds only this review and
+its two probe scripts.
+
 ## Delta test and probe results
 
 Commands run from the delta checkout `/private/tmp/pb-compute-12-code`:
