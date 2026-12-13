@@ -1,0 +1,17 @@
+# Runtime environments and import closure, 2026-12-13T05:00Z
+
+===== tasl2 =====
+-- /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python
+{"cuda": "12.4", "numpy": "2.5.4", "peft_err": "ModuleNotFoundError", "python": "3.12.16", "safetensors": "0.8.0", "torch": "2.6.0+cu124", "transformers": "4.49.0", "yaml": "6.0.3"}
+-- /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python
+{"cuda": "12.4", "numpy": "2.4.4", "peft": "0.21.2", "python": "3.12.16", "safetensors": "0.8.0", "torch": "2.6.0+cu124", "transformers": "5.19.0", "yaml": "6.0.3"}
+driver=580.196.11
+llama-server=646caa007c99a5c9e644dac1c1a6a75f84ed78c5ca08da39a2fb690073d61e5b
+
+===== tasl7 =====
+-- /home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python
+{"cuda": "12.4", "numpy": "2.5.4", "peft_err": "ModuleNotFoundError", "python": "3.12.16", "safetensors": "0.8.0", "torch": "2.6.0+cu124", "transformers": "4.49.0", "yaml": "6.0.3"}
+-- /home/dowling/r1_trackp/venvs/trackp-gpu/bin/python
+{"cuda": "12.4", "numpy": "2.4.4", "peft": "0.21.2", "python": "3.12.15", "safetensors": "0.8.0", "torch": "2.6.0+cu124", "transformers": "5.19.0", "yaml": "6.0.3"}
+driver=580.196.07
+llama-server=646caa007c99a5c9e644dac1c1a6a75f84ed78c5ca08da39a2fb690073d61e5b

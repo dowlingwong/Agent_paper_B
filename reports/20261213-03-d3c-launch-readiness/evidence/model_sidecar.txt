@@ -1,0 +1,49 @@
+# Model and sidecar pin checks, 2026-12-13T05:01-05:04Z
+
+== proposer GGUF and server (TASL-7) ==
+2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75  /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf
+646caa007c99a5c9e644dac1c1a6a75f84ed78c5ca08da39a2fb690073d61e5b  /home/dowling/r1_tracks/opt/llama.cpp/build/bin/llama-server
+/home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf 19598489952
+
+== A5 base files (TASL-2); expected hashes from DEPLOYMENT_PINS.json ==
+34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930  .gitattributes
+50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32  LICENSE
+76ead24ea3de5a52610c755ffa0b6e7cb51e3c413f124a3776bc6f16b694474e  README.md
+ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670  config.json
+a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d  merges.txt
+df547074dce70532a0493e5433152bd17a65efb89088cfabc2e7e2371a93d712  model.safetensors-00001-of-00002.safetensors
+590fbaac095dd31db886c322d9d2f7df47777966391acf306ddddc3e4e3a15ef  model.safetensors-00002-of-00002.safetensors
+eae340074abb0a5f31a6621f7ae8e8248a7c1790df04a722c4e4b70c2a6d1dbb  model.safetensors.index.json
+27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516  preprocessor_config.json
+fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927  tokenizer.json
+3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c  tokenizer_config.json
+d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085  video_preprocessor_config.json
+ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003  vocab.json
+
+== A5 frozen checkpoint/calibration on TASL-2 (expected under the launch artifacts root) ==
+
+== A3/A5 frozen artifacts on the Ada source root ==
+395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779  /data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json
+df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f  /data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors
+6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8  /data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors
+0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3  /data1/zli538/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3/model.txt
+dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8  /data1/zli538/paperb_arms_frozen_20261208/artefacts/arms_t1_20261206/a3/A3/calibration.json
+51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551  /data1/zli538/paperb_arms_frozen_20261208/artefacts/out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json
+1.4G	/data1/zli538/paperb_arms_frozen_20261208/artefacts
+
+== A5 host config, A2 constants, dataset manifest, node kit (TASL-2 staged paper/harness) ==
+bb0c7251a5d47e04e82e33c738160be317bfbf59984b82a0d611b0798c4fa908  /home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/scripts/configs/trackp_ada_v1.json
+6cb2199b2aee3ce6491cafcd1785269ca1e4e07b797381b00ee8cb2f6536965c  /home/dowling/r1_tracks/d3c_smoke_20261213a/paper/docs/r1/reports/arms_t1_20261206/a1_a2_constants.json
+24cb34483c5a23b4e7a198ac2840044171f2668d4f8cb3fe8b5e53ac69cadc32  /home/dowling/r1_tracks/t1_tasl/data/mlgym_fmnist/data_manifest.json
+node_kit=/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/third_party/mlgym/nodes/mlgym_fmnist
+ar_data.py
+ar_fixed_loop.py
+ar_isolated.py
+ar_parent.py
+ar_worker.py
+LICENCES.md
+prepare_data.py
+representative_edits
+requirements.txt
+run_fixed_budget.py
+train.py

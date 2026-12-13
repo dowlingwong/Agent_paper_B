@@ -1,0 +1,14 @@
+# Clock and worker->proposer network checks, 2026-12-13T04:57-05:02Z
+mac_epoch=1797138025 mac_utc=2026-12-13T05:00:25Z
+tasl2 epoch=1797138068
+ utc=2026-12-13T05:01:08Z
+ ntp=no
+tasl7 epoch=1797138030
+ utc=2026-12-13T05:00:30Z
+ ntp=yes
+
+== TASL-2 -> TASL-7 paths ==
+100.106.74.50 tcp22=ok
+100.106.74.50 tcp8095=closed
+100.106.74.51 tcp22=fail
+100.106.74.51 tcp8095=closed

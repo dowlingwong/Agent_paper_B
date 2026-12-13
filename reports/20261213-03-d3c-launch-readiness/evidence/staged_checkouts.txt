@@ -1,0 +1,50 @@
+# Staged clean checkouts of the D.3c launch bases; capture 2026-12-13T04:50-04:55Z
+
+===== tasl2 =====
+root=/home/dowling/r1_tracks/d3c_smoke_20261213a utc=2026-12-13T04:59:09Z
+--paper--
+head=8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+tree=671e3c268189aa21bb50940ccde5af531eafadc5
+dirty_entries=0
+branch=HEAD
+origin=https://github.com/dowlingwong/Agent_paper_B.git
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/results/r1/pilot/E1b_20261013T090510Z/interrupted_provenance/work/branches/digits_mlp__s124__b004__continue__r2/__pycache__
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/results/r1/pilot/E1b_20261013T090510Z/interrupted_provenance/work/branches/digits_mlp__s124__b004__continue__r2/__pycache__/benchmark.cpython-311.pyc
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/results/r1/pilot/E1b_20261013T090510Z/interrupted_provenance/work/branches/digits_mlp__s124__b008__verify__r1/__pycache__
+--harness--
+head=100dd560a3819853aebe2d366eca581e0bd3014a
+tree=43d9078b2fa514efc3c1a982073d196cffd855aa
+dirty_entries=0
+branch=HEAD
+origin=https://github.com/dowlingwong/autoresearch_harness.git
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/control_plane/__pycache__
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/control_plane/__pycache__/permissions.cpython-312.pyc
+/home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/control_plane/__pycache__/controller.cpython-312.pyc
+size=546M
+
+===== tasl7 =====
+root=/home/dowling/r1_tracks/d3c_smoke_20261213a utc=2026-12-13T04:58:31Z
+--paper--
+head=8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+tree=671e3c268189aa21bb50940ccde5af531eafadc5
+dirty_entries=0
+branch=HEAD
+origin=https://github.com/dowlingwong/Agent_paper_B.git
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/results/r1/pilot/E1b_20261013T090510Z/interrupted_provenance/work/roots/openml_ionosphere__s123/node/__pycache__
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/results/r1/pilot/E1b_20261013T090510Z/interrupted_provenance/work/roots/openml_ionosphere__s123/node/__pycache__/benchmark.cpython-311.pyc
+/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/results/r1/pilot/E1b_20261013T090510Z/interrupted_provenance/work/roots/openml_ionosphere__s143/node/__pycache__
+--harness--
+head=100dd560a3819853aebe2d366eca581e0bd3014a
+tree=43d9078b2fa514efc3c1a982073d196cffd855aa
+dirty_entries=0
+branch=HEAD
+origin=https://github.com/dowlingwong/autoresearch_harness.git
+size=544M
+
+# Cleanup note (2026-12-13T05:02Z): the read-only import smoke created 12
+# __pycache__ directories under TASL-2 paper/r1 and harness/src. They were
+# moved (not deleted) to
+# /home/dowling/r1_tracks/d3c_smoke_20261213a/_to_delete/import-pycache-20261213;
+# zero remain under paper/r1 or harness/src, and git status stays empty.
+# The launch procedure sets PYTHONDONTWRITEBYTECODE=1 and starts from a fresh
+# clean checkout, so this rehearsal residue cannot enter a launch tree.
