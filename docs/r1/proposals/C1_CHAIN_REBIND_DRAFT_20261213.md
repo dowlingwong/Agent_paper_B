@@ -50,7 +50,10 @@ Acceptance for the replacement receipt:
   author decision or C1 statistic.
 
 The exact Compute handoff and command are in
-`docs/r1/reports/c1_chain_rebind_20261213/COMPUTE_HANDOFF.md`.
+`docs/r1/reports/c1_chain_rebind_20261213/COMPUTE_HANDOFF.md`. The `local/20261213-11` revision responds to
+Compute STOP `18a16e60`: it uses a new clean pin checkout, copies only the exact label-free inputs from the
+preserved dirty tree, and runs in a private read-only mount namespace so the byte-identical binding and
+attempt-06 path/content comparison remain like for like.
 
 ## 3. Options
 

@@ -15,4 +15,4 @@ No C1 rate, test label, evaluation value, release or retry was read or run.
 
 ## Pending execution
 
-The 576-campaign replacement chain check requires the authorized Compute host and the existing train/dev data. Local has no SSH and did not attempt it. `COMPUTE_HANDOFF.md` gives the exact command, preconditions and required values-free return. The task remains pending until that receipt is independently reviewed and the unsigned row is filled.
+The 576-campaign replacement chain check requires the authorized Compute host and the existing train/dev data. Local has no SSH and did not attempt it. Compute STOP `18a16e60` found the original data-root dirty and missing the pin object. `local/20261213-11` revises `COMPUTE_HANDOFF.md` to stage only the exact 576 ledgers and required metadata into a new clean pin checkout, then run in a private read-only mount namespace that preserves the byte-identical binding and leaves the dirty tree untouched. The task remains pending until Compute attempt 2 returns a receipt and the unsigned row is filled.

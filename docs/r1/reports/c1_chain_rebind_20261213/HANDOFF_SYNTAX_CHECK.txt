@@ -1,0 +1,4 @@
+Command: Python extraction of all bash fenced blocks from COMPUTE_HANDOFF.md, each checked with bash -n.
+Result: block 1 rc=0; block 2 rc=0; block 3 rc=0.
+Additional assertion: no bash block invokes r1.c3.c1_rates analyze.
+Diff check: clean.
