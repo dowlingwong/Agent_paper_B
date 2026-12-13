@@ -26,6 +26,17 @@ def parse_iso(value: str) -> datetime:
     return datetime.fromisoformat(value)
 
 
+def parse_utc(value: str) -> datetime:
+    """Parse an ISO timestamp, treating a naive value as UTC.
+
+    A naive timestamp must not silently disable a liveness or freshness check.
+    """
+    dt = datetime.fromisoformat(value)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 

@@ -126,6 +126,11 @@ def project_local_manifest(
     stage_digest = local.get("stage_digest")
     if not isinstance(stage_id, str) or not isinstance(stage_digest, str):
         raise InteropError("local manifest has no stage_id/stage_digest")
+    if len(stage_digest) != 64 or any(ch not in "0123456789abcdef" for ch in stage_digest):
+        raise InteropError("local stage_digest must be 64 lowercase hex characters")
+    body = {key: value for key, value in local.items() if key != "stage_digest"}
+    if _sha(body) != stage_digest:
+        raise InteropError("local stage_digest does not match the Local manifest body")
     local_roots = local.get("roots")
     if not isinstance(local_roots, list) or not local_roots:
         raise InteropError("local manifest has no roots")
@@ -151,6 +156,7 @@ def project_local_manifest(
             "task": local_root.get("task"),
             "command": list(command),
             "arm": "default",
+            "arms": list(local_root.get("arms") or []),
             "script_sha256": meta.get("script_sha256"),
             "executable_sha256": meta.get("executable_sha256", ""),
             "repeat": 0,
@@ -185,8 +191,22 @@ def project_local_manifest(
             "max_units": len(roots),
             "gpu_hours": sum(float(root["gpu_hours"]) for root in roots),
             "cpu_hours": sum(float(root["cpu_hours"]) for root in roots),
-            "money_cny": sum(float(root["money_cny"]) for root in roots),
+            "money_cny": sum(
+                float(root["money_cny"]) or float(_local_budgets(root["local"]).get("reserved_charge", 0.0))
+                for root in roots
+            ),
         }
+        tokens = sum(float(root["tokens"]) or float(_local_budgets(root["local"]).get("tokens", 0)) for root in roots)
+        device_hours = sum(
+            float(root["device_hours"])
+            if root["device_hours"] is not None
+            else float(_local_budgets(root["local"]).get("device_seconds", 0.0)) / 3600.0
+            for root in roots
+        )
+        if tokens:
+            caps["max_tokens"] = tokens
+        if device_hours:
+            caps["max_device_hours"] = device_hours
     auth = {
         "authorized": True,
         "scope": scope,
@@ -269,16 +289,33 @@ def local_receipt_for_unit(
     children = local_root.get("children")
     if not isinstance(children, list) or not children:
         raise InteropError("Local root has no children")
-    order = [_child_key(child) for child in children]
+    mapped_status = _mapped_status(status, driver)
+    # A stopped receipt may cover an ordered subset of the root's children;
+    # every unstarted child must still be named in missingness by the driver.
+    if mapped_status in ("infrastructure_stop", "policy_stop"):
+        receipt_children = driver.get("children", [])
+        if not isinstance(receipt_children, list):
+            raise InteropError("driver children must be an ordered list")
+        indices = []
+        for child in receipt_children:
+            matches = [i for i, expected in enumerate(children) if expected == child]
+            if len(matches) != 1:
+                raise InteropError("driver child is not in the Local root roster")
+            indices.append(matches[0])
+        if indices != sorted(indices):
+            raise InteropError("driver children must keep the Local roster order")
+    else:
+        receipt_children = list(children)
+    order = [_child_key(child) for child in receipt_children]
     supplied_order = driver.get("order")
     if supplied_order is not None and list(supplied_order) != order:
         raise InteropError("driver order does not match the Local root's ordered children")
     seed_sets = driver.get("seed_sets")
-    if not isinstance(seed_sets, list) or len(seed_sets) != len(children):
-        raise InteropError("driver must supply one seed set per Local child")
+    if not isinstance(seed_sets, list) or len(seed_sets) != len(receipt_children):
+        raise InteropError("driver must supply one seed set per receipt child")
     checksums = driver.get("checksums")
     if not isinstance(checksums, dict) or set(checksums) != set(order):
-        raise InteropError("driver checksums must name exactly the ordered Local children")
+        raise InteropError("driver checksums must name exactly the ordered receipt children")
     resources = driver.get("resources")
     if not isinstance(resources, dict):
         raise InteropError("driver must supply the Local resource counters")
@@ -291,8 +328,6 @@ def local_receipt_for_unit(
     budget_charge = float(_local_budgets(local_root).get("reserved_charge", 0.0))
     currency = _local_budgets(local_root).get("currency", "CNY")
     actual_charge = float((status.charge or {}).get("money_cny", 0.0))
-    process_job = getattr(status, "job_id", None) or receipt.get("remote_name") or unit.get("remote_name")
-    mapped_status = _mapped_status(status, driver)
     job_ids = driver.get("job_ids")
     if mapped_status == "empty":
         # Local's empty Q2 receipt carries no run or job ids at all.
@@ -301,13 +336,11 @@ def local_receipt_for_unit(
         if run_ids or job_ids:
             raise InteropError("an empty Local receipt must not carry run or job ids")
     else:
-        if not isinstance(job_ids, list) or len(job_ids) != len(children):
-            # One scheduler submission launches the whole root driver.  Preserve
-            # that single process identity without claiming a child-level job id.
-            job_ids = [f"{process_job}#{index + 1}" for index in range(len(children))]
+        if not isinstance(job_ids, list) or len(job_ids) != len(receipt_children):
+            raise InteropError("driver must supply one job id per receipt child")
         run_ids = driver.get("run_ids")
-        if not isinstance(run_ids, list) or len(run_ids) != len(children):
-            raise InteropError("driver must supply one run id per Local child")
+        if not isinstance(run_ids, list) or len(run_ids) != len(receipt_children):
+            raise InteropError("driver must supply one run id per receipt child")
     charges_reconciled = receipt.get("charge_verified") is True
     if not charges_reconciled and mapped_status == "empty" and actual_charge == 0.0:
         # An empty Q2 root spends nothing; its zero charge is reconciled by
@@ -326,7 +359,7 @@ def local_receipt_for_unit(
         "root_id": root.root_id,
         "attempt": int(unit.get("attempt", 1)),
         "status": mapped_status,
-        "children": copy.deepcopy(children),
+        "children": copy.deepcopy(receipt_children),
         "pins": copy.deepcopy(manifest.pins),
         "start_hash": driver.get("start_hash"),
         "restore_hash": driver.get("restore_hash"),
@@ -360,37 +393,52 @@ def snapshot_for_local(manifest: StageManifest, state: Mapping[str, Any]) -> dic
         root = manifest.root(unit["root_id"])
         if not root.local:
             continue
-        attempt = int(unit.get("attempt", 0))
-        if attempt < 1:
-            continue
         budgets = _local_budgets(root.local)
         audit = _local_audit(root.local)
-        intent_key = (manifest.stage_digest, root.task, root.root_id, attempt)
-        intents[intent_key] = {
-            "owner": unit.get("owner") or owner_token(manifest, unit),
-            "children": copy.deepcopy(root.local["children"]),
-            "reservation": {
-                "worker_runs": budgets.get("worker_runs"),
-                "manager_calls": budgets.get("manager_calls"),
-                "device_seconds": budgets.get("device_seconds"),
-                "cpu_seconds": budgets.get("cpu_seconds"),
-                "tokens": budgets.get("tokens"),
-                "reserved_charge": budgets.get("reserved_charge"),
-                "fresh_audit_seeds": audit.get("fresh_seeds"),
-            },
-        }
-        record = unit.get("receipt_record") or {}
-        receipt = record.get("receipt") or {}
-        local_receipt = receipt.get("local_receipt")
-        if isinstance(local_receipt, dict):
-            receipts[intent_key] = {
-                "stage_digest": manifest.stage_digest,
-                "task": root.task,
-                "root_id": root.root_id,
-                "attempt": attempt,
-                "receipt": copy.deepcopy(local_receipt),
-                "receipt_sha256": _sha(local_receipt),
+        # Every attempt has its own reservation key; a retry's prior attempt is
+        # still part of the same root and Local's validator needs it.
+        attempts = {int(item.get("attempt", 0)) for item in unit.get("attempts") or []}
+        attempts.add(int(unit.get("attempt", 0)))
+        attempts.discard(0)
+        for attempt in sorted(attempts):
+            intent_key = (manifest.stage_digest, root.task, root.root_id, attempt)
+            intents[intent_key] = {
+                "owner": owner_token(manifest, {"key": key, "attempt": attempt}),
+                "children": copy.deepcopy(root.local["children"]),
+                "reservation": {
+                    "worker_runs": budgets.get("worker_runs"),
+                    "manager_calls": budgets.get("manager_calls"),
+                    "device_seconds": budgets.get("device_seconds"),
+                    "cpu_seconds": budgets.get("cpu_seconds"),
+                    "tokens": budgets.get("tokens"),
+                    "reserved_charge": budgets.get("reserved_charge"),
+                    "fresh_audit_seeds": audit.get("fresh_seeds"),
+                },
             }
+            attempt_receipt = next(
+                (item for item in unit.get("attempt_receipts") or [] if int(item.get("attempt", 0)) == attempt),
+                None,
+            )
+            local_receipt = (attempt_receipt or {}).get("local_receipt")
+            if not isinstance(local_receipt, dict):
+                record = unit.get("receipt_record") or {}
+                candidate = (record.get("receipt") or {}).get("local_receipt")
+                if isinstance(candidate, dict) and int(unit.get("attempt", 0)) == attempt:
+                    local_receipt = candidate
+            if not isinstance(local_receipt, dict):
+                scientific = unit.get("scientific_receipt") or {}
+                candidate = scientific.get("local_receipt")
+                if isinstance(candidate, dict) and int(unit.get("attempt", 0)) == attempt:
+                    local_receipt = candidate
+            if isinstance(local_receipt, dict):
+                receipts[intent_key] = {
+                    "stage_digest": manifest.stage_digest,
+                    "task": root.task,
+                    "root_id": root.root_id,
+                    "attempt": attempt,
+                    "receipt": copy.deepcopy(local_receipt),
+                    "receipt_sha256": _sha(local_receipt),
+                }
     return {
         "intents": intents,
         "receipts": receipts,
@@ -432,6 +480,8 @@ def close_batch(
     batch = batches(manifest)
     if not 1 <= number <= len(batch):
         raise InteropError(f"batch number must be in 1..{len(batch)}")
+    if local_validator is None and any(root.local is not None for root in manifest.roots):
+        raise InteropError("a Local-carried batch close requires Local's independent validator")
     root_ids = batch[number - 1]
     state = ledger.state()
     units_by_root: dict[str, dict] = {}
@@ -453,23 +503,70 @@ def close_batch(
             raise InteropError(f"batch {number} has an unresolved root {root_id!r}")
         if unit.get("state") == "failed" and not unit.get("scientific"):
             raise InteropError(f"batch {number} has an unresolved infrastructure root {root_id!r}")
+        if unit.get("state") == "stopped":
+            raise InteropError(f"batch {number} has a stopped root {root_id!r}")
         if unit.get("charge_ok") is False or (
             unit.get("charge_ok") is not True
             and (manifest.accounting or {}).get("require_independent_charge", True)
         ):
             billing.append(str(unit.get("remote_name") or root_id))
+        # Collect every attempt's Local receipt: a retry's prior attempt is an
+        # infrastructure_stop whose receipt Local's close policy also checks.
+        attempts: dict[int, dict] = {}
+        for attempt_receipt in unit.get("attempt_receipts") or []:
+            local_receipt = attempt_receipt.get("local_receipt")
+            if isinstance(local_receipt, dict):
+                attempts[int(attempt_receipt.get("attempt", 0))] = local_receipt
         record = unit.get("receipt_record") or {}
-        if not record.get("ok"):
-            raise InteropError(f"batch {number} root {root_id!r} has no verified receipt")
-        local_receipt = (record.get("receipt") or {}).get("local_receipt")
-        if manifest.root(root_id).local and not isinstance(local_receipt, dict):
-            raise InteropError(f"batch {number} root {root_id!r} has no Local receipt")
-        if isinstance(local_receipt, dict):
-            if local_validator is not None:
-                ok, problem = validate_local_receipt(local_manifest, local_receipt, snapshot, local_validator)
-                if not ok:
-                    raise InteropError(f"Local validator refused {root_id!r}: {problem}")
-            receipts.append(local_receipt)
+        if record.get("ok"):
+            local_receipt = (record.get("receipt") or {}).get("local_receipt")
+            if isinstance(local_receipt, dict):
+                attempts[int(unit.get("attempt", 0))] = local_receipt
+        elif unit.get("scientific"):
+            local_receipt = (unit.get("scientific_receipt") or {}).get("local_receipt")
+            if isinstance(local_receipt, dict):
+                attempts[int(unit.get("attempt", 0))] = local_receipt
+        if manifest.root(root_id).local:
+            if not attempts:
+                raise InteropError(f"batch {number} root {root_id!r} has no Local receipt")
+            sequence = sorted(attempts)
+            if sequence != list(range(1, len(sequence) + 1)):
+                raise InteropError(f"batch {number} root {root_id!r} has a missing or duplicate attempt")
+            for attempt in sequence:
+                local_receipt = attempts[attempt]
+                if local_validator is not None:
+                    ok, problem = validate_local_receipt(local_manifest, local_receipt, snapshot, local_validator)
+                    if not ok:
+                        raise InteropError(f"Local validator refused {root_id!r} attempt {attempt}: {problem}")
+                # B3: an unresolved Local missingness line is a reconciliation
+                # failure even when the process-level receipt looks complete.
+                for row in local_receipt.get("missingness") or []:
+                    code = row.get("code")
+                    label = f"{root_id} attempt {attempt}: {code} ({row.get('detail')})"
+                    if code == "unknown_billing":
+                        billing.append(label)
+                    elif code == "unresolved_job":
+                        jobs.append(label)
+                    elif code == "missing_run":
+                        artifacts.append(label)
+                if attempt != sequence[-1]:
+                    if local_receipt.get("status") != "infrastructure_stop":
+                        raise InteropError(
+                            f"batch {number} root {root_id!r} has a non-infrastructure prior attempt {attempt}"
+                        )
+                    if any(row.get("code") != "resolved" for row in local_receipt.get("missingness", [])):
+                        raise InteropError(
+                            f"batch {number} root {root_id!r} has an unreconciled prior attempt {attempt}"
+                        )
+                receipts.append(local_receipt)
+        elif unit.get("state") == "verified":
+            if not record.get("ok"):
+                raise InteropError(f"batch {number} root {root_id!r} has no verified receipt")
+            receipts.append(record.get("receipt") or {})
+        elif unit.get("state") == "failed" and unit.get("scientific"):
+            receipts.append(unit.get("scientific_receipt") or {})
+        else:
+            raise InteropError(f"batch {number} root {root_id!r} has no terminal receipt")
     requested = dict(reconciliation or {})
     for key in ("jobs", "leases", "billing", "artifacts"):
         requested.setdefault(key, [])

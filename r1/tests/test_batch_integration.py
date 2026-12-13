@@ -124,6 +124,13 @@ def build(tmp_path, local, *, caps=None, accounting=None, adapter=None, **monito
     manifest, run_root = project(tmp_path, local, caps=caps, accounting=accounting)
     ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
     adapter = adapter or SyntheticAdapter(tmp_path / "sched")
+    if "charge_probe" not in monitor_kw:
+        def _exact_charge(unit, status):
+            charge = dict(status.charge or {})
+            charge["observed_utc"] = iso()
+            return charge
+
+        monitor_kw["charge_probe"] = _exact_charge
     monitor = Monitor(
         manifest,
         adapter,
@@ -173,8 +180,29 @@ def driver_receipt(local_manifest, root_id, *, status="complete", actual_charge=
             "cpu_seconds": 1.0,
             "tokens": 0,
         },
-        "missingness": [{"code": "unknown_billing", "child": None, "detail": "engineering waiver"}],
+        "missingness": [],
         "failure_cause": None,
+    }
+
+
+def driver_stop(local_manifest, root_id):
+    root = local_manifest.root(root_id)
+    return {
+        "status": "infrastructure_stop",
+        "start_hash": "1" * 64,
+        "restore_hash": "2" * 64,
+        "run_ids": [],
+        "job_ids": [],
+        "seed_sets": [],
+        "order": [],
+        "aa": None,
+        "checksums": {},
+        "resources": {"worker_runs": 0, "manager_calls": 0, "device_seconds": 0.0, "cpu_seconds": 0.0, "tokens": 0},
+        "missingness": [
+            {"code": "resolved", "child": B.child_key(child), "detail": "not started; reconciled"}
+            for child in root["children"]
+        ],
+        "failure_cause": "infrastructure_node",
     }
 
 
@@ -302,6 +330,7 @@ def test_restart_from_a_new_monitor_does_not_resubmit(tmp_path: Path):
         host="host",
         local_manifest=local,
         local_validator=B.validate_receipt,
+        charge_probe=lambda unit, status: {**dict(status.charge or {}), "observed_utc": iso()},
     )
     fresh.run_once()
     assert adapter.starts == 1
@@ -316,7 +345,7 @@ def test_two_distinct_root_infrastructure_streak_freezes_the_line(tmp_path: Path
     monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
     monitor.run_once()
     for key, unit in ledger.state()["units"].items():
-        adapter.advance(unit["remote_name"], "failed", 1, infrastructure_reason="infrastructure_node")
+        adapter.advance(unit["remote_name"], "failed", 1, infrastructure_reason="infrastructure_node", local_receipt=driver_stop(local, unit["root_id"]))
     result = monitor.run_once()
     assert ledger.frozen() is not None
     assert "two consecutive distinct roots" in ledger.frozen()["reason"]
@@ -334,6 +363,70 @@ def test_batch_close_refuses_unresolved_billing(tmp_path: Path):
     ledger.append("charge", unit=unit_key, charge={"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0}, ok=False, detail="conflict")
     with pytest.raises(interop.InteropError, match="billing"):
         interop.close_batch(monitor.manifest, ledger, 1, local_validator=B.validate_receipt, local_manifest=local)
+
+
+def test_scientific_failure_is_retained_with_a_local_receipt(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    receipt = driver_receipt(local, "root-0")
+    receipt["status"] = "scientific_failure"
+    adapter.advance(unit["remote_name"], "failed", 1, local_receipt=receipt)
+    result = monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "failed" and unit["scientific"] is True
+    assert ledger.frozen() is None
+    assert unit["scientific_receipt"]["local_receipt"]["status"] == "scientific_failure"
+    assert result.frozen is None
+    # A retained scientific failure is a terminal result, not a missing receipt.
+    close = interop.close_batch(monitor.manifest, ledger, 1, local_validator=B.validate_receipt, local_manifest=local)
+    assert close["receipt_sha256"]
+
+
+def test_successful_retry_closes_with_its_prior_infrastructure_receipt(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    root = local.root("root-0")
+    children = root["children"]
+
+    def exact_probe(unit, status):
+        charge = dict(status.charge or {})
+        charge["observed_utc"] = iso()
+        return charge
+
+    monitor, adapter, ledger, _ = build(
+        tmp_path, local, accounting={"require_independent_charge": True}, charge_probe=exact_probe
+    )
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    stop = {
+        "status": "infrastructure_stop",
+        "start_hash": "1" * 64,
+        "restore_hash": "2" * 64,
+        "run_ids": [],
+        "job_ids": [],
+        "seed_sets": [],
+        "order": [],
+        "aa": None,
+        "checksums": {},
+        "resources": {"worker_runs": 0, "manager_calls": 0, "device_seconds": 0.0, "cpu_seconds": 0.0, "tokens": 0},
+        "missingness": [
+            {"code": "resolved", "child": B.child_key(child), "detail": "not started; reconciled"}
+            for child in children
+        ],
+        "failure_cause": "infrastructure_node",
+    }
+    adapter.advance(unit["remote_name"], "failed", 1, infrastructure_reason="infrastructure_node", local_receipt=stop)
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "submitted" and unit["attempt"] == 2
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=driver_receipt(local, "root-0"))
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "verified"
+    close = ledger.summary()["batch_closes"]["1"]
+    assert len(close["receipt_sha256"]) == 2
+    assert ledger.frozen() is None
 
 
 # ---------------------------------------------------------------- m1/m2/m4
@@ -411,15 +504,24 @@ def test_per_arm_cap_blocks_before_submission(tmp_path: Path):
         host={"kind": "synthetic", "run_root": str(run_root)},
         commands={root["root_id"]: ["python3", str(driver)] for root in local.roots},
         roots_meta={root["root_id"]: {"script_sha256": sha256_file(driver)} for root in local.roots},
-        caps={"max_units": 3, "gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0, "per_arm": {"default": 2}},
+        caps={"max_units": 3, "gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0, "per_arm": {"full": 1, "static": 1}},
         accounting={"require_independent_charge": False},
     )
     manifest = manifest_mod.validate(doc)
     ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
     adapter = SyntheticAdapter(tmp_path / "sched")
-    monitor = Monitor(manifest, adapter, ledger, owner="test", host="host")
+    monitor = Monitor(
+        manifest,
+        adapter,
+        ledger,
+        owner="test",
+        host="host",
+        local_manifest=local,
+        local_validator=B.validate_receipt,
+        charge_probe=lambda unit, status: {**dict(status.charge or {}), "observed_utc": iso()},
+    )
     monitor.run_once()
-    assert adapter.starts == 2
+    assert adapter.starts == 1
     assert ledger.state()["units"]
 
 
@@ -446,6 +548,8 @@ def test_liveness_timeout_freezes_a_running_unit(tmp_path: Path):
         ledger,
         owner="test",
         host="host",
+        local_manifest=local,
+        local_validator=B.validate_receipt,
         clock=lambda: parse_iso("2099-01-01T00:00:00+00:00"),
     )
     monitor.run_once()
@@ -476,7 +580,16 @@ def test_stale_charge_report_freezes_the_unit(tmp_path: Path):
     def stale_probe(unit, status):
         return {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0, "observed_utc": "2000-01-01T00:00:00+00:00"}
 
-    monitor = Monitor(manifest, adapter, ledger, owner="test", host="host", charge_probe=stale_probe)
+    monitor = Monitor(
+        manifest,
+        adapter,
+        ledger,
+        owner="test",
+        host="host",
+        local_manifest=local,
+        local_validator=B.validate_receipt,
+        charge_probe=stale_probe,
+    )
     monitor.run_once()
     unit = next(iter(ledger.state()["units"].values()))
     adapter.advance(unit["remote_name"], "done", 0)
@@ -501,3 +614,126 @@ def test_remote_gpu_probe_uses_the_target_host_runner(monkeypatch):
     assert gpu.remote_probe(runner, "GPU-x") is True
     assert gpu.remote_occupancy(runner, "GPU-x") is True
     assert any("nvidia-smi" in call[0] for call in calls)
+
+
+# ------------------------------------------------------------- review fixes
+def test_local_carried_manifest_without_validator_freezes_before_submit(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    manifest, _ = project(tmp_path, local, accounting={"require_independent_charge": False})
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(manifest, adapter, ledger, owner="test", host="host")
+    result = monitor.run_once()
+    assert adapter.starts == 0
+    assert result.frozen is not None
+    assert "Local" in result.frozen and "validator" in result.frozen
+    assert not ledger.state()["units"]
+
+
+def test_batch_close_refuses_unknown_billing_missingness(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, _ = build(tmp_path, local, accounting={"require_independent_charge": False})
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    receipt = driver_receipt(local, "root-0")
+    receipt["missingness"] = [{"code": "unknown_billing", "child": None, "detail": "unresolved"}]
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=receipt)
+    monitor.run_once()
+    assert ledger.frozen() is not None
+    assert "billing" in ledger.frozen()["reason"]
+
+
+def test_charge_sample_while_alive_is_used_at_collect(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    seen = []
+
+    def probe(unit, status):
+        seen.append(status.state)
+        if status.state in ("pending", "running"):
+            return {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0, "observed_utc": iso()}
+        return None
+
+    monitor, adapter, ledger, _ = build(
+        tmp_path, local, accounting={"require_independent_charge": True}, charge_probe=probe
+    )
+    monitor.run_once()  # submit
+    monitor.run_once()  # running -> sample
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit.get("charge_sample") is not None
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=driver_receipt(local, "root-0"))
+    monitor.run_once()  # collect: probe returns None, last sample is used
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "verified"
+    assert unit["charge_ok"] is True
+
+
+def test_naive_liveness_timestamp_is_not_bypassed(tmp_path: Path):
+    local = B.parse_manifest(local_data(n=1, size=1))
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    driver = run_root / "driver.py"
+    driver.write_text("print('driver')\n")
+    doc = interop.project_local_manifest(
+        local.data,
+        host={"kind": "synthetic", "run_root": str(run_root)},
+        commands={"root-0": ["python3", str(driver)]},
+        roots_meta={"root-0": {"script_sha256": sha256_file(driver)}},
+        accounting={"require_independent_charge": False},
+        stop={"max_consecutive_failures": 2, "liveness_timeout_seconds": 60},
+    )
+    manifest = manifest_mod.validate(doc)
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SyntheticAdapter(tmp_path / "sched")
+    monitor = Monitor(
+        manifest,
+        adapter,
+        ledger,
+        owner="test",
+        host="host",
+        local_manifest=local,
+        local_validator=B.validate_receipt,
+        charge_probe=lambda unit, status: {**dict(status.charge or {}), "observed_utc": iso()},
+        clock=lambda: parse_iso("2099-01-01T00:00:00+00:00"),
+    )
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    record = json.loads(adapter._path(unit["remote_name"]).read_text())
+    record["state"] = "running"
+    record["started_utc"] = "2000-01-01T00:00:00"  # naive
+    adapter._path(unit["remote_name"]).write_text(json.dumps(record))
+    monitor.run_once()
+    assert ledger.frozen() is not None
+    assert "liveness timeout" in ledger.frozen()["reason"]
+
+
+def test_out_of_order_batch_close_is_refused(tmp_path: Path):
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    ledger.acquire("test", "host")
+    try:
+        with pytest.raises(Exception, match="before batch 1"):
+            ledger.record_batch_close(
+                {
+                    "schema": "r1.batch.batch-receipt/v1",
+                    "stage_digest": "a" * 64,
+                    "batch": 2,
+                    "root_ids": ["r"],
+                    "receipt_sha256": [],
+                    "previous_close_sha256": None,
+                    "reconciliation": {"jobs": [], "leases": [], "billing": [], "artifacts": []},
+                    "close_sha256": "b" * 64,
+                }
+            )
+    finally:
+        ledger.release()
+
+
+def test_projection_refuses_a_tampered_local_digest(tmp_path: Path):
+    data = local_data(n=1, size=1)
+    data["roots"][0]["task"] = "tampered"
+    with pytest.raises(interop.InteropError, match="stage_digest"):
+        interop.project_local_manifest(
+            data,
+            host={"kind": "synthetic", "run_root": str(tmp_path / "run")},
+            commands={"root-0": ["python3", str(tmp_path / "run" / "d.py")]},
+            roots_meta={"root-0": {"script_sha256": "a" * 64}},
+        )

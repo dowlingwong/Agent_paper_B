@@ -26,7 +26,7 @@ from . import interop
 from . import manifest as manifest_mod
 from . import receipts
 from .ledger import Fenced, Ledger, LedgerError, unit_key
-from .util import iso, parse_iso, utcnow
+from .util import iso, parse_utc, utcnow
 
 STATUS_ABSENT_CHECKS = 2
 
@@ -104,6 +104,14 @@ class Monitor:
         self.ledger.acquire(self.owner, self.host)
         result = TickResult()
         try:
+            if self.local_validator is None and any(root.local is not None for root in self.manifest.roots):
+                # B1: a Local-carried unit must never be verified by Compute
+                # alone.  Refuse before any submission rather than silently
+                # accepting the process-level receipt as the whole receipt.
+                reason = "Local-carried stage requires Local's independent validator"
+                self.ledger.freeze(reason, by="monitor")
+                result.frozen = reason
+                return result
             state = self.ledger.state()
             try:
                 self.ledger.init_stage(
@@ -230,11 +238,21 @@ class Monitor:
         run_dir = self.run_dir(name)
         status = self.adapter.status(name, run_dir)
         if status.state in ("pending", "running"):
+            # B4: the host counter must be sampled while the child is alive.
+            # The terminal collect can then use the last live sample even
+            # though the wrapper has already reaped the PID.
+            if self.charge_probe is not None:
+                try:
+                    sample = self.charge_probe(unit, status)
+                except Exception:  # noqa: BLE001 - a failed sample is not absence
+                    sample = None
+                if sample is not None:
+                    self.ledger.record_charge_sample(key, sample)
             liveness = (self.manifest.stop or {}).get("liveness_timeout_seconds")
             started = status.started_utc or unit.get("started_utc")
             if liveness and started:
                 try:
-                    age = (self.clock() - parse_iso(started)).total_seconds()
+                    age = (self.clock() - parse_utc(started)).total_seconds()
                 except (TypeError, ValueError):
                     age = None
                 if age is not None and age > float(liveness):
@@ -325,6 +343,11 @@ class Monitor:
         if self.charge_probe is not None:
             reported = self.charge_probe(unit, status)
             source = "charge probe"
+            if reported is None:
+                # B4: the child is gone by collect time; fall back to the last
+                # independent sample taken while it was alive.
+                reported = unit.get("charge_sample")
+                source = "sampled host charge"
         else:
             probe = getattr(self.adapter, "scheduler_charge", None)
             reported = probe(name, self.run_dir(name)) if probe is not None else None
@@ -335,7 +358,7 @@ class Monitor:
             if max_age:
                 observed = (reported or {}).get("observed_utc")
                 try:
-                    age = (self.clock() - parse_iso(observed)).total_seconds()
+                    age = (self.clock() - parse_utc(observed)).total_seconds()
                 except (TypeError, ValueError):
                     self.ledger.freeze(
                         f"accounting for {name} has no usable observation time; freshness required",
@@ -383,6 +406,38 @@ class Monitor:
                 "adapter_verified": True,
                 "verified_utc": iso(),
             }
+            root = self.manifest.root(unit["root_id"])
+            if root.local is not None:
+                # A failed attempt still carries Local's receipt fields: either
+                # a scientific_failure (retained, not retried) or an
+                # infrastructure_stop (retry-pending).  The driver writes the
+                # sidecar for both; Local's validator checks it here.
+                process_receipt = {
+                    "remote_name": name,
+                    "charge_verified": independent,
+                    "verified_utc": iso(),
+                }
+                try:
+                    local_receipt = interop.local_receipt_for_unit(self.manifest, unit, status, process_receipt)
+                except interop.InteropError as exc:
+                    self.ledger.freeze(
+                        f"Local attempt receipt projection failed for {name}: {exc}", unit=key, by="monitor"
+                    )
+                    return
+                attempt_receipt["local_receipt"] = local_receipt
+                if self.local_validator is not None:
+                    snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
+                    ok, problem = interop.validate_local_receipt(
+                        self.local_manifest, local_receipt, snapshot, self.local_validator
+                    )
+                    attempt_receipt["local_validated"] = ok
+                    if not ok:
+                        self.ledger.freeze(
+                            f"Local validator refused failed attempt {name}: {problem}",
+                            unit=key,
+                            by="monitor",
+                        )
+                        return
             self.ledger.record_attempt_receipt(key, attempt_receipt)
             if reason is None:
                 # M3: a scientific failure is a retained terminal result, not a
@@ -557,7 +612,7 @@ class Monitor:
                     local_validator=self.local_validator,
                     local_manifest=self.local_manifest,
                 )
-            except interop.InteropError as exc:
+            except (interop.InteropError, LedgerError) as exc:
                 self.ledger.freeze(f"batch {number} close refused: {exc}", by="monitor")
                 return
 
@@ -784,14 +839,16 @@ class Monitor:
                 continue
             if unit.get("state") == "pending" and not unit.get("attempt"):
                 continue
-            counts_arm[other.arm] = counts_arm.get(other.arm, 0) + 1
+            for arm in other.arms or (other.arm,):
+                counts_arm[arm] = counts_arm.get(arm, 0) + 1
             if other.worker:
                 counts_worker[other.worker] = counts_worker.get(other.worker, 0) + 1
             tokens += float(other.tokens)
             device_hours += float(other.device_hours if other.device_hours is not None else other.gpu_hours + other.cpu_hours)
             money_usd += float(other.money_usd)
-        if root.arm in per_arm and counts_arm.get(root.arm, 0) + 1 > int(per_arm[root.arm]):
-            problems.append(f"per-arm cap reached for {root.arm!r} ({counts_arm.get(root.arm, 0)}+1 > {per_arm[root.arm]})")
+        for arm in root.arms or (root.arm,):
+            if arm in per_arm and counts_arm.get(arm, 0) + 1 > int(per_arm[arm]):
+                problems.append(f"per-arm cap reached for {arm!r} ({counts_arm.get(arm, 0)}+1 > {per_arm[arm]})")
         if root.worker and root.worker in per_worker and counts_worker.get(root.worker, 0) + 1 > int(per_worker[root.worker]):
             problems.append(
                 f"per-worker cap reached for {root.worker!r} ({counts_worker.get(root.worker, 0)}+1 > {per_worker[root.worker]})"
@@ -892,6 +949,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stale-after", type=float, default=120.0)
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--clear-freeze", default=None)
+    parser.add_argument("--local-manifest", default=None)
     args = parser.parse_args(argv)
     manifest = manifest_mod.load(args.manifest)
     ledger = Ledger(args.ledger, stale_after_s=args.stale_after)
@@ -912,6 +970,15 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("choose --once or --loop")
     adapter = _make_adapter(manifest)
     gpu_probe, occupancy_probe, charge_probe = _make_probes(manifest)
+    local_manifest = None
+    local_validator = None
+    if any(root.local is not None for root in manifest.roots):
+        if not args.local_manifest:
+            parser.error("a Local-carried manifest requires --local-manifest and Local's validator")
+        from r1.c3 import batch as local_policy
+
+        local_manifest = local_policy.parse_manifest(json.loads(Path(args.local_manifest).read_text()))
+        local_validator = local_policy.validate_receipt
     monitor = Monitor(
         manifest,
         adapter,
@@ -921,6 +988,8 @@ def main(argv: list[str] | None = None) -> int:
         gpu_probe=gpu_probe,
         occupancy_probe=occupancy_probe,
         charge_probe=charge_probe,
+        local_manifest=local_manifest,
+        local_validator=local_validator,
     )
     if args.loop or not args.once:
         ticks = monitor.loop(interval=args.interval, max_ticks=args.max_ticks)

@@ -98,6 +98,7 @@ class Root:
     # the accepted Local root verbatim so the receipt can be projected back.
     local: dict | None = None
     worker: str | None = None
+    arms: tuple[str, ...] = ()
     tokens: float = 0.0
     device_hours: float | None = None
     money_usd: float = 0.0
@@ -524,6 +525,10 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         worker = raw.get("worker")
         if worker is not None and not isinstance(worker, str):
             raise ManifestError(f"{where}: worker must be a string or null")
+        arms_raw = raw.get("arms", [])
+        if not isinstance(arms_raw, list) or any(not isinstance(arm, str) or not arm for arm in arms_raw):
+            raise ManifestError(f"{where}: arms must be a list of non-empty strings")
+        arms = tuple(dict.fromkeys(arms_raw))
         tokens = _check_number(raw, "tokens", where)
         money_usd = _check_number(raw, "money_usd", where)
         device_raw = raw.get("device_hours")
@@ -553,6 +558,7 @@ def validate(obj: dict[str, Any]) -> StageManifest:
                 executable_sha256=spec.executable_sha256,
                 local=local,
                 worker=worker,
+                arms=arms,
                 tokens=tokens,
                 device_hours=device_hours,
                 money_usd=money_usd,

@@ -238,6 +238,7 @@ rule is **one Compute unit = one Local root**, never one unit per child.
 |---|---|
 | `pins` | The accepted Local `pins` object, carried verbatim into every Local receipt. |
 | `roots[].local` | The accepted Local root verbatim (`root_id`, `task`, `children`, `seeds`, `arms`, `budgets`, `audit_policy`). Its presence makes the root *Local-carried*: the driver must write `local_receipt.json`, and the monitor will not verify the unit without Local's validator. |
+| `roots[].arms` | The accepted Local root's arm labels.  A multi-arm paired root is counted against every arm for `caps.per_arm`; the unit key still uses the single `arm`. |
 | `roots[].worker` | Optional worker identity for `caps.per_worker`. |
 | `roots[].tokens`, `roots[].device_hours`, `roots[].money_usd` | Optional per-root counters for the remaining hard caps. |
 | `batch.boundaries` | `["task"]`; the mandatory Local task boundary.  Compute's refill never crosses an unclosed batch. |
@@ -249,7 +250,11 @@ rule is **one Compute unit = one Local root**, never one unit per child.
 
 The one canonical ledger is Compute's `ledger.jsonl`.  Local's `validate_receipt`
 is called with a read-only snapshot projected by `r1.batch.interop.snapshot_for_local`;
-there is no second ledger and no Local ledger write.  `r1.batch.interop.close_batch`
+there is no second ledger and no Local ledger write.  A Local-carried manifest
+(`roots[].local` present) is refused before submission unless the caller injects
+Local's validator; the CLI requires `--local-manifest`.  A batch close refuses
+any unresolved Local `missingness` code (`unknown_billing`, `unresolved_job`,
+`missing_run`), and it requires the preceding batch close.  `r1.batch.interop.close_batch`
 seals a `r1.batch.batch-receipt/v1` record with `previous_close_sha256` and
 `close_sha256` after a full reconciliation (`jobs`, `leases`, `billing`,
 `artifacts` all empty).
@@ -257,5 +262,10 @@ seals a `r1.batch.batch-receipt/v1` record with `previous_close_sha256` and
 The unit driver writes `local_receipt.json` in its attempt directory with:
 `status` (optional), `start_hash`, `restore_hash`, `run_ids`, `job_ids`,
 `seed_sets`, `checksums`, `resources`, `missingness`, `aa` and
-`failure_cause`.  The wrapper records it in `status.json`; the monitor supplies
-`owner`, `pins`, `children`, `order`, `charges` and the process charge verdict.
+`failure_cause`.  For a stopped attempt it also supplies the ordered subset
+`children` (empty when nothing started).  `job_ids` and `run_ids` must have one
+entry per receipt child; Compute does not fabricate child identities.  The
+wrapper records the sidecar in `status.json`; the monitor supplies `owner`,
+`pins`, `children`, `order`, `charges` and the process charge verdict.  A
+terminal collect uses the last independent charge sample taken while the child
+was alive, because the wrapper has already reaped the PID.

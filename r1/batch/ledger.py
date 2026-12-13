@@ -441,6 +441,11 @@ class Ledger:
                 unit["state"] = "failed"
                 unit["scientific"] = True
                 unit["scientific_receipt"] = event.get("receipt")
+        elif kind == "charge_sample":
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit["charge_sample"] = event.get("charge")
+                unit["charge_sample_utc"] = event["utc"]
         elif kind == "charge":
             unit = state["units"][event["unit"]]
             unit["charge"] = event.get("charge")
@@ -602,6 +607,10 @@ class Ledger:
         """M3: retain a scientific failure without retrying or freezing."""
         self.append("scientific", unit=key, receipt=receipt)
 
+    def record_charge_sample(self, key: str, charge: dict) -> None:
+        """One independent sample taken while the child was still alive."""
+        self.append("charge_sample", unit=key, charge=charge)
+
     def record_charge(self, key: str, charge: dict, ok: bool | None, detail: str | None = None) -> None:
         self.append("charge", unit=key, charge=charge, ok=ok, detail=detail)
 
@@ -623,6 +632,10 @@ class Ledger:
     def record_batch_close(self, close: dict) -> None:
         """Seal one hash-linked batch receipt; a replay changes nothing."""
         number = int(close.get("batch", 0))
+        if number < 1:
+            raise LedgerError("batch number must be positive")
+        if number > 1 and str(number - 1) not in (self.state().get("batch_closes") or {}):
+            raise LedgerError(f"batch {number} cannot close before batch {number - 1}")
         existing = (self.state().get("batch_closes") or {}).get(str(number))
         if existing is not None:
             if existing.get("close_sha256") != close.get("close_sha256"):
