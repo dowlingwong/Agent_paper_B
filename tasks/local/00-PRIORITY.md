@@ -1,5 +1,8 @@
 # Local priority (coordinator) — read before choosing a card
 
+-2. **CRITICAL PATH (13 Dec 08:37): after you finish the card in hand, do local/20261213-10 (gate-wrapper minors in code) BEFORE any
+   other card. The one-time gate read waits only for it. Then -12 (batch integration, your half), -04 (threshold).**
+
 -1. **13 Dec: storage migration in progress — do card local/20261213-90 (inventory, report only) FIRST. Move/delete/remove nothing
    (not even your own clean worktrees) until STATE.md says "migration closed"; the coordinator is the only executor.**
 

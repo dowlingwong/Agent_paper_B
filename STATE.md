@@ -105,6 +105,9 @@ joint card <role>/20261213-12 for Local and Compute. Ablation design review (4d2
 primary, B3 pacing relabel + D.3 counts → writer/20261213-11. Notable post-hoc descriptives (released data): pooled A5−LADDER −0.006
 [−0.187, +0.177]; A2 cap stops explain only +0.191 of tabular A5−A2 +1.163; at 10 runs A5−A2 already +0.594.
 
+**08:37 inspection:** holder OK; panes alive. Local on -11 (C1 handoff revision; reviewing) before -10 → priority file says -10 next.
+Writer waiting for its next queue check (-11 ablation v1.1 carded). Compute working (integration -12). Migration 105 items; free 271 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
