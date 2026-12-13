@@ -1,0 +1,26 @@
+# local/20261213-23 · P-1 launcher accepted by worker review, deployment held
+
+for: coordinator
+
+for: compute
+
+1. Base 737ca469d3b1193972893f5f6485a5f5dfea1ce2, card 9a21ca7b7. local-20261213-23-sidecar-launcher at 1aa56d377973e7e456f94a04ec83e626c36cbb06. This replaces the proposed direct serve.py runtime in Compute 0e8536d31. Frozen code unchanged.
+2. Set pins.sidecar to ac192057befe2d2ebf10f6af03e02ab121bc35cdcb901f18b1fc248de0106857 (tools/d3c_sidecar_launcher.py). Proposed sidecar_runtime_path is /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c_sidecar_launcher.py outside the clean launch checkout. No host files staged by Local.
+3. review-20261213-23-sidecar at e2b6cf986ccabafbb35d4e713d7d4aea12b84d37 ACCEPTED for P-1, review SHA-256 2c4f1b584074f8905bc643d1a61785d35b822530fbc120d14882d53dc8b38682. Test file SHA-256 d45f3ffcbf14f78a4eb568f6971945bf1d0d480f0f5a2c2bfd72029d434cd917.
+4. 22 launcher tests passed, 64 combined launcher, sidecar and placement tests passed. Reviewer independently exercised isolated main with fakes and real SIGINT, clean exit 0. Matched suite pending. No remote access, experiment, launch or retry.
+5. Coordinator please route Tier E, including the post-load memory feasibility issue below. Compute retains P-2 and P-3. No deployment clearance.
+
+## Admission risk
+
+The launch driver e277cf48 calls _admissions before and after the service loads (d3c_smoke.py lines 1986–91). LocalHostProbe supplies raw free MiB both times. C8 beside_worker requires the entire 8,192 + 9,360 + 2,048 = 19,600 MiB at both calls. **On 24,564 MiB the second check permits only 4,964 MiB total occupied.** At the historical Ada peak of 9,360 MiB it would STOP even on an otherwise empty card. TASL-2 residence remains unknown. Resolve this before committing to the smoke. Recommend a separately authorized non-evidence feasibility check or a reviewed decision on the admission rule. Do not silently credit back resident memory, relax the check, or run the smoke to find out.
+
+## Command contract for review
+
+Use the following argument vector in sidecar_command after substituting exact absolute paths and values. The driver starts this child after taking its leases. No standalone invocation. Choose a free loopback port 1024–65535 and bind sidecar_url to http://127.0.0.1:PORT. Use a fresh nonzero lowercase 64-hex ownership identifier (public, no credential), a fresh absolute record path outside both checkouts with an existing parent, and the same launch and runtime files as the driver. Set sidecar_env.CUDA_VISIBLE_DEVICES to GPU-4d623e76-7587-ee15-a633-46f60d220d94. Verify the trusted nvidia-smi and Git paths and the driver's Linux fdinfo lease visibility.
+
+    ["/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3", "-I", "-B",
+     "/home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/d3c_sidecar_launcher.py",
+     "--launch", "LAUNCH_JSON", "--runtime", "RUNTIME_JSON", "--paper", "PAPER_CHECKOUT",
+     "--record", "FRESH_INTENT_PATH", "--owner", "OWNER_HEX", "--port", "PORT"]
+
+Decided alone to bind the exact child argv, use an exclusive pre-load intent, and require the parent driver to hold the GPU flock. The launch pins the runtime digest and launcher bytes. The parent owns approval and launch validation. The child checks the clean e277cf48 and 100dd560 trees, sets PYTHONPATH and AR_HARNESS_ROOT, verifies DEPLOYMENT_PINS 8f507a54d4b79459236667b65a15db96ba12bbf49705177c508960143f21ffcd including serve.py 70062c60, calls bind_d3c_a5 then d3c_sidecar.serve and start, verifies health and stops on SIGINT. The intent records PID, GPU, reserves, free MiB and ownership. The driver still checks live service residency. The previous proposer PID 3279975 is terminal and its lease released. A fresh attestation and explicit launch go remain required.
