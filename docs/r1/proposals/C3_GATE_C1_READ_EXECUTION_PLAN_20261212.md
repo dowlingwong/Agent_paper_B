@@ -45,7 +45,7 @@ gate or C1 read and stays off the test path.
 ### 3.1 Entry points and order
 
 1. **Build the three declared inputs:**
-   `r1.c3.d3_gate_output.stage_inputs(sources, noise, receipt_pins=..., prediction_files=..., release_roots=...)`.
+   `r1.c3.d3_gate_output.stage_inputs(table_dirs=table_dirs, receipt_pins=..., prediction_files=..., release_roots=...)`.
    The wrapper hashes the prediction-file bytes and validates the host receipts before the builder runs.
 2. **Publish the step-5 export:** commit `results/r1/evidence/d8_gate_step5/` and push the named transfer branch in §3.4. The coordinator performs hash-only checks and fast-forwards main. The operator then fetches and verifies `HEAD == origin/main`; never move the staging directory and never pull over untracked captures.
 3. **Capture once per declared run, in this order:**
@@ -102,7 +102,7 @@ release root and this committed copy; a committed copy cannot be supplied as the
 ```bash
 "$PY" - <<'PY'
 from pathlib import Path
-from r1.c3 import arms_freeze, d3_constants, d3_gate_output, release
+from r1.c3 import arms_freeze, d3_gate_output
 
 repo = Path.cwd()
 artefacts = Path("/ceph/dwong/paperb_arms_frozen_20261208/artefacts")
@@ -113,7 +113,7 @@ prediction_files = {
 release_roots = {
     "sweep1": "/work/dwong/s2_release_20261123/release_sweep1_traindev",
     "sweep2": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2",
-    "g5": "<staged-g5-release-root>",
+    "g5": "/ceph/dwong/paperb_t1_release_20261206/release",
 }
 receipt_pins = {
     "sweep1": {"path": release_roots["sweep1"] + "/sweep1/test/RECEIPT.json",
@@ -124,30 +124,33 @@ receipt_pins = {
            "sha256": "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465"},
 }
 
-# Full receipt and prediction-file verification precedes builder_source/open_partition.
-d3_gate_output._verify_receipts(receipt_pins, release_roots)
-d3_gate_output._prediction_files(prediction_files)
-
-sources = [
-    release.builder_source(
-        release_roots["sweep1"], "sweep1",
-        "/work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z"),
-    release.builder_source(
-        release_roots["sweep2"], "sweep2", "/work/dwong/s2_audit_20261122/table"),
-    release.builder_source(
-        release_roots["g5"], "g5", "/ceph/dwong/paperb_t1_release_20261206/table"),
-]
+table_dirs = {
+    "sweep1": "/work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z",
+    "sweep2": "/work/dwong/s2_audit_20261122/table",
+    "g5": "/ceph/dwong/paperb_t1_release_20261206/table",
+}
 d3_gate_output.stage_inputs(
-    sources, d3_constants.load_noise(repo), receipt_pins=receipt_pins,
+    table_dirs=table_dirs, receipt_pins=receipt_pins,
     prediction_files=prediction_files, release_roots=release_roots)
 PY
 ```
 
-`stage_inputs` fetches origin and refuses an already-published step-5 path, checks both published test
-rows per tier (T0 P3 v1, T1 P3 v2), proves that v2's T0 assignment equals v1's, requires the arms-frozen
-record to cite v2, verifies each absolute host `RECEIPT.json` against its declared release root, §3.2
-and its committed `RECEIPT_*_test.json` copy, and hashes the prediction files themselves before the
-builder runs. It writes `primary.json`, `dup_secondary.json`, `wdbc_sensitivity.json` and `build.json`
+**Step-5 attempt 2 only.** The previous card is spent. Require the author's completed ruling,
+worker acceptance, coordinator tier-E acceptance, publication and a fresh execution card.
+Use the preserved, already staged G.5 release root after metadata verification. Never repeat the copy.
+On the single designated host, use a fresh detached checkout in the new attempt directory. Verify
+clean HEAD equals published main, environment, wrapper and signed pins, push dry run and absence of
+all gate outputs before invocation. No diagnostic may open a block.
+
+The wrapper accepts paths only. In order it checks local and published output absence, T0-v1/T1-v2
+rows and T0 assignment equality, frozen record and D8 pins, three test receipts and both prediction
+files. It loads pinned D28 (including WDBC for sensitivity), checks each frozen G.1b summary SHA,
+and uses g5_noise.node_delta on its hash-bound ASSEMBLY and runs copies (D6 A, D6-σ B, D18).
+Require exact node coverage and finite positive δ_n and σ_node. Before any builder_source call it
+checks train/dev and test receipt metadata, gate-source proofs, block presence, proposal hashes,
+G.5 tail laws, split, modes, table σ_node and test prediction coverage and shape. Only then may
+the pinned sources open and verify block bytes. The builder retains all checks on actual records.
+It writes `primary.json`, `dup_secondary.json`, `wdbc_sensitivity.json` and `build.json`
 under `results/r1/evidence/d8_gate_step5/`. Build schema `r1_d8_step5_gate_inputs/v2` records both split
 hashes, all three committed receipt pins and both prediction-file hashes. It refuses an existing local
 or published directory. The builder report contains counts and coverage only; the gate inputs contain
@@ -196,15 +199,21 @@ not pull or merge over untracked captures. For a capture or utility, `(cd "$REL"
 is the hash-only check. For step 5, compare each named file's SHA-256 with `build.json.inputs` and the
 receipt/prediction pins without parsing any gate input. No capture directory is moved.
 
+**Step-5 attempt 2.** Preserve attempt 1 at `/work/dwong/c3_gate_read_20261212/ATTEMPT.json`
+(SHA-256 `7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819`), its log and checkout.
+Record that hash and the new authority in the second record. Use only the new checkout under
+`attempt-02/` with a fresh relative `results/r1/evidence/d8_gate_step5/` (the publication path is fixed).
+Any existing second attempt or output is a STOP.
+
 **One operator and one shared attempt record.** The Compute operator named in the execution card is
 the only person who invokes the wrapper. Before the first invocation, create one exclusive attempt
 record outside every checkout with this concrete exclusive-create command; a second creator is refused:
 
 ```bash
-python - <<'PY'
+"$PY" - <<'PY'
 from pathlib import Path
-path = Path("/work/dwong/c3_gate_read_20261212/ATTEMPT.json")
-path.parent.mkdir(parents=True, exist_ok=True)
+path = Path("/work/dwong/c3_gate_read_20261212/attempt-02/ATTEMPT.json")
+path.parent.mkdir(exist_ok=False)
 with path.open("x", encoding="utf-8") as handle:
     handle.write("{}\n")
 PY

@@ -1,7 +1,7 @@
 """Capture preregistration §4 step 6 and export the A§4.2 point utilities for D.3 §7.5(e).
 
-After the test release, the step-5 operator passes receipted builder sources, explicit test-receipt
-pins, the hash-checked frozen A3/A5 predictions and their file hashes, and the PRE-DELTA noise pins to
+After the test release, the step-5 operator passes release roots, receipt pins, proposal table directories
+and frozen prediction paths to
 ``stage_inputs``. The v2 build receipt records T0 P3 v1 / T1 P3 v2, all three receipts and both
 prediction hashes. Publish it and the three named inputs. From that published state use
 ``capture RUN`` once for each of
@@ -199,13 +199,133 @@ def _validated_input(data: bytes, run: str, record: dict) -> dict:
     return nodes
 
 
-def stage_inputs(sources, noise: dict, *, receipt_pins: dict, prediction_files: dict,
-                 release_roots: dict) -> None:
-    """Run the pinned step-5 builder on receipted sources and frozen prediction files.
+def _gate_noise(record: dict) -> dict:
+    """PRE-DELTA A, D6 A and D6-σ B. The sensitivity run also needs WDBC."""
+    from sweep2.t1_tasl import g5_noise
 
-    The wrapper hashes the prediction-file bytes, validates each host receipt against its release root and
-    committed copy, fetches origin, and refuses an already-published step-5 path before the builder runs.
-    """
+    t0 = load_noise(REPO)
+    if set(t0) != set(gate.T0_NODES) or tuple(sorted(record["t0_nodes"])) not in {
+            tuple(sorted(choice)) for choice in gate_input_builder.PRIMARY_T0_CHOICES}:
+        raise ValueError("unexpected T0 noise or primary roster")
+    pins = record["g1b_summaries"]
+    if set(pins) != set(record["t1"]["suites"]):
+        raise ValueError("G.1b pins must cover exactly the frozen T1 roster")
+    t1 = {}
+    for node, pin in pins.items():
+        arms_freeze._pin(pin, f"g1b_summaries.{node}")
+        raw = release._committed(pin["path"])
+        if _sha(raw) != pin["sha256"]:
+            raise ValueError(f"{node}: G.1b summary hash mismatch")
+        # node_delta verifies summary -> ASSEMBLY -> runs and paired counts.
+        stats = g5_noise.node_delta(node, raw, _path(Path(pin["path"])).parent)
+        g5_noise.check_usable(node, stats)
+        t1[node] = {"delta_n": stats["delta_n"], "sigma_node": stats["sigma_node_t0_definition"]}
+    noise = g5_noise.merge_noise(t0, t1)
+    for node, values in noise.items():
+        for key in ("delta_n", "sigma_node"):
+            if not math.isfinite(values[key]) or values[key] <= 0:
+                raise ValueError(f"{node}: invalid {key}")
+    return noise
+
+
+TRAINDEV_PINS = {
+    "sweep1": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+    "sweep2": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c",
+    "g5": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+}
+
+
+def _partition_metadata(root, source, stage):
+    """Mirror the metadata checks of pinned open_partition without opening block files."""
+    from r1.c3 import release_prerequisites
+
+    directory = Path(root) / source / stage
+    analysis_guard.refuse_sealed(directory)
+    raw = (directory / "RECEIPT.json").read_bytes()
+    expected = TRAINDEV_PINS[source] if stage == "traindev" else RECEIPT_PINS[source]["sha256"]
+    if _sha(raw) != expected:
+        raise ValueError(f"{source}/{stage}: receipt hash mismatch")
+    receipt = _json(raw)
+    if (receipt["source"] != source or receipt["stage"] != stage or receipt["schema"] != release.RECEIPT_SCHEMA
+            or receipt["tier"] != release.SOURCES[source] or set(receipt["outputs"]) != set(release.PARTITIONS[stage])):
+        raise ValueError(f"{source}/{stage}: unexpected receipt")
+    if source == "sweep1":  # repeat keys only, no partition consumed
+        return receipt
+    row = release.release_row(receipt["tier"], stage, expected=receipt)
+    if (any(receipt.get(k) != v for k, v in row.items())
+            or receipt.get("g5_tail_amendment_sha256") != row.get("g5_tail_amendment_sha256")):
+        raise ValueError(f"{source}/{stage}: release row mismatch")
+    if stage == "test":
+        release_prerequisites.check_prerequisite_proof(
+            receipt["tier"], row, receipt["prerequisites"], root=REPO, release_commit=receipt["head"])
+    release._row_assignment(row)
+    for name in receipt["outputs"]:
+        path = directory / name
+        if not path.is_file() or path.is_symlink() or path.resolve().parent != directory.resolve():
+            raise ValueError(f"{source}/{stage}: missing or redirected block")
+    return receipt
+
+
+def _preflight_tables(table_dirs, release_roots, layout, split, noise, predictions):
+    from r1.c3 import dataset
+
+    if set(table_dirs) != set(TRAINDEV_PINS):
+        raise ValueError("expected sweep1, sweep2 and g5 tables")
+    assign = p3_split.assignment(p3_split.load(split, sha256=SPLIT_PINS["T1"]))
+    seen, modes, nodes = set(), {}, set()
+    t1 = gate_input_builder.Tier1(layout["suites"], tuple(layout["modes"]), layout["d3_k6"])
+    for source in TRAINDEV_PINS:
+        table = Path(table_dirs[source])
+        td, ts = (_partition_metadata(release_roots[source], source, stage) for stage in ("traindev", "test"))
+        proposals = table / "proposals.jsonl"
+        analysis_guard.guard_table(table, proposals)
+        if (any(td["inputs"][key] != ts["inputs"][key] for key in ("proposals_sha256", "label_block_sha256"))
+                or _sha(proposals.read_bytes()) != ts["inputs"]["proposals_sha256"]):
+            raise ValueError(f"{source}: inconsistent table or partition inputs")
+        rows = dataset.load_table(table)
+        if source == "g5":
+            if td["split_sha256"] != SPLIT_PINS["T1"] or ts["split_sha256"] != SPLIT_PINS["T1"]:
+                raise ValueError("G.5 receipts must bind P3 v2")
+            laws = release.g5_tail_laws(table, ts)
+            if (td.get("g5_tail_amendment_sha256") != ts.get("g5_tail_amendment_sha256")
+                    or laws != release.g5_tail_laws(table, td)):
+                raise ValueError("G.5 tail laws differ")
+            rows = release.g5_consumer_rows(ts, rows)
+            if any(row["node"] not in laws for row in rows):
+                raise ValueError("missing G.5 tail law")
+        src = gate_input_builder.Source(source, rows)
+        test_rows = []
+        for row in rows:
+            pid, node = row["proposal_id"], row["node"]
+            if pid in seen:
+                raise ValueError("duplicate proposal id")
+            seen.add(pid)
+            gate_input_builder._source_row_ok(src, row)
+            inst, part = gate_input_builder._instance(row, assign)
+            gate_input_builder.repeat_key(row)
+            if not src.gate:
+                continue
+            if node not in noise or row["sigma_node"] != noise[node]["sigma_node"]:
+                raise ValueError(f"{node}: missing noise or table sigma mismatch")
+            nodes.add(node)
+            modes.setdefault((node, inst), set()).add(row["memory_mode"])
+            if part == "test":
+                test_rows.append(row)
+        if test_rows:
+            for arm, preds in predictions.items():
+                if any(not gate_input_builder.is_noop(r) and r["proposal_id"] not in preds for r in test_rows):
+                    raise ValueError(f"{source}: incomplete {arm} predictions")
+                gate_input_builder._rule_layer(
+                    [preds.get(r["proposal_id"], gate_input_builder._inert()) for r in test_rows], test_rows)
+    if nodes != set(noise):
+        raise ValueError("gate tables do not cover the noise roster")
+    for (node, inst), found in modes.items():
+        if found != set(gate_input_builder._declared_modes(gate_input_builder._tier_of(node), t1)):
+            raise ValueError(f"{node}: unexpected mode coverage")
+
+
+def stage_inputs(*, table_dirs: dict, receipt_pins: dict, prediction_files: dict, release_roots: dict) -> None:
+    """Accept paths only. Finish all metadata and proposal checks before opening either tier."""
     _fetch_origin()
     directory = _path(STAGING_ROOT)
     if directory.exists():
@@ -215,15 +335,18 @@ def stage_inputs(sources, noise: dict, *, receipt_pins: dict, prediction_files: 
     record, row = _release_record()
     receipts = _verify_receipts(receipt_pins, release_roots)
     predictions, prediction_hashes = _prediction_files(prediction_files)
+    noise = _gate_noise(record)
     layout = record["t1"]
-    g5 = next((source for source in sources if source.name == "g5"), None)
+    split = _path(Path(record["split_file"]["path"]))
+    _preflight_tables(table_dirs, release_roots, layout, split, noise, predictions)
+    sources = [release.builder_source(release_roots[name], name, table_dirs[name]) for name in TRAINDEV_PINS]
+    g5 = sources[-1]
     t1 = None
     if layout["suites"]:
-        if g5 is None or g5.split_sha256 != SPLIT_PINS["T1"]:
+        if g5.split_sha256 != SPLIT_PINS["T1"]:
             raise ValueError("G.5 builder source does not bind P3 v2")
         t1 = gate_input_builder.Tier1(layout["suites"], tuple(layout["modes"]), layout["d3_k6"],
                                      tail_laws=g5.tail_laws)
-    split = _path(Path(record["split_file"]["path"]))
     runs = gate_input_builder.runs(sources, predictions, noise, primary_t0=record["t0_nodes"],
                                  t1=t1, split_path=split)
     inputs = {run: _encode(runs[run][0]) for run in RUNS}
