@@ -197,6 +197,10 @@ Q2 desk freeze = STOP (a1 ≡ always-keep) → Q2 reviewer; -17 budget pilot dec
 → PLAN row R1-PAPERC-Q2-FREEZE-STOP (coordinator) committed in pub13b (queued for main with 05649459 after the D.3c fast-forward); digits
 E2 Q2 real-fork line closed; writer/20261213-19 oracle/synthetic worlds design + outline wording.
 
+**~13:00:** Budget declaration review (4aea6e2f): CHANGES REQUIRED (D1 coordinator signature form; D2 cost rule could never pass) → writer -20;
+new compute -13 pilot readiness on Ada. Author asked whether the SSH hosts have a storage-reclamation protocol: none exists (the 10 Dec
+protocol covers the Mac only) → compute -14 read-only remote storage inventory, then a draft protocol for the author (deletion stays Level 2).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
