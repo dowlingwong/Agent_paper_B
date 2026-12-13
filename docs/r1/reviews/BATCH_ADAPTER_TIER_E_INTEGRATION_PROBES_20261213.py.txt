@@ -1,0 +1,62 @@
+"""Tier-E integration probes against c3afae7f4 (scratch).  A passing FINDING test reproduces the finding."""
+import importlib.util, os
+from pathlib import Path
+
+from r1.batch import interop, manifest as manifest_mod, policy as B
+from r1.batch.adapter import SyntheticAdapter
+from r1.batch.ledger import Ledger
+from r1.batch.monitor import Monitor
+from r1.batch.util import iso, sha256_file
+
+REPO = Path(os.environ["REVIEW_REPO"])
+_s = importlib.util.spec_from_file_location("e2e", REPO / "docs/r1/reports/batch_integration_20261213/e2e_integration.py")
+E = importlib.util.module_from_spec(_s); _s.loader.exec_module(E)
+
+
+def build(tmp, n, meta):
+    local = B.parse_manifest(E.local_data(n=n, size=2))
+    run = tmp / "run"; run.mkdir(); drv = run / "driver.py"; drv.write_text("print(1)\n")
+    doc = interop.project_local_manifest(
+        local.data, host={"kind": "synthetic", "run_root": str(run)},
+        commands={r["root_id"]: ["python3", str(drv)] for r in local.roots},
+        roots_meta={r["root_id"]: {"script_sha256": sha256_file(drv), **meta} for r in local.roots},
+        accounting={"require_independent_charge": True})
+    m = manifest_mod.validate(doc)
+    ad = SyntheticAdapter(tmp / "sched"); led = Ledger(tmp / "ledger", stale_after_s=0)
+    mon = Monitor(m, ad, led, owner="p", host="h", local_manifest=local, local_validator=B.validate_receipt,
+                  charge_probe=lambda unit, status: {**dict(status.charge or {}), "observed_utc": iso()})
+    return mon, ad, led, local, m
+
+
+def finish(ad, led, local, cpu):
+    for key, u in led.state()["units"].items():
+        if u["state"] in ("submitted", "running"):
+            ad.advance(u["remote_name"], "done", 0, charge={"gpu_hours": 0.0, "cpu_hours": cpu, "money_cny": 0.0},
+                       local_receipt=E.driver_receipt(local, u["root_id"]))
+
+
+def test_FINDING_generator_cpu_cap_zero_stalls_silently(tmp_path):
+    mon, ad, led, local, m = build(tmp_path, 3, {})
+    assert m.caps["cpu_hours"] == 0.0                      # Local budget cpu_seconds=10 per root is ignored
+    mon.run_once(); finish(ad, led, local, 1e-5); mon.run_once()
+    for _ in range(5):
+        r = mon.run_once()
+    states = {u["root_id"]: u["state"] for u in led.state()["units"].values()}
+    assert "root-2" not in states                         # never admitted
+    assert r.blocked == 1 and led.frozen() is None         # blocked every tick, never frozen / alerted
+
+
+def test_FINDING_generator_device_cap_unit_mismatch_blocks_first_admission(tmp_path):
+    mon, ad, led, local, m = build(tmp_path, 2, {"cpu_hours": 0.01})
+    r = mon.run_once()
+    assert r.submitted == 0 and r.blocked == 2 and led.frozen() is None
+    events = [l for l in (tmp_path / "ledger" / "ledger.jsonl").read_text().splitlines() if "device-hour cap" in l]
+    assert events
+
+
+def test_consistent_meta_runs(tmp_path):
+    mon, ad, led, local, m = build(tmp_path, 3, {"cpu_hours": 0.01, "device_hours": 10.0 / 3600})
+    for _ in range(4):
+        mon.run_once(); finish(ad, led, local, 1e-5)
+    mon.run_once()
+    assert len(led.state().get("batch_closes") or {}) == 2 and led.frozen() is None

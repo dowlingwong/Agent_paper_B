@@ -1,0 +1,129 @@
+"""Tier-E end-to-end: real subprocess units, two checkouts, SIGKILL of the monitor mid-batch.
+
+usage: tier_e_e2e.py setup|phase_a|phase_b <work> <scenario>
+Imports r1.batch from whatever checkout is on PYTHONPATH (that is the 'checkout' under test).
+"""
+import json, os, signal, sys, time, importlib.util
+from pathlib import Path
+
+phase, work, scenario = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
+REPO = Path(os.environ["CHECKOUT"])
+from r1.batch import interop, manifest as manifest_mod, policy as B
+from r1.batch.adapter import SubprocessAdapter, LostAck
+from r1.batch.ledger import Ledger
+from r1.batch.monitor import Monitor
+from r1.batch.util import iso, sha256_file
+
+spec = importlib.util.spec_from_file_location("e2e", REPO / "docs/r1/reports/batch_integration_20261213/e2e_integration.py")
+E = importlib.util.module_from_spec(spec); spec.loader.exec_module(E)
+
+DRIVER = r'''
+import json, os, sys, time, pathlib, signal
+root_id = sys.argv[1]
+here = pathlib.Path(__file__).resolve().parent
+cfg = json.loads((here / "control.json").read_text())
+attempt = int(pathlib.Path.cwd().name.rsplit("-a", 1)[1])
+action = cfg["behaviour"].get(root_id, {}).get(str(attempt), "complete")
+time.sleep(cfg.get("sleep", 2.0))
+if action == "kill_wrapper":
+    os.kill(os.getppid(), signal.SIGKILL)
+    sys.exit(3)
+receipt = cfg["receipts"][root_id][action]
+pathlib.Path("artifact.txt").write_text(root_id)
+pathlib.Path("local_receipt.json").write_text(json.dumps(receipt))
+'''
+
+SCEN = {
+    # n, paper, stage_type, empty, behaviour, lost_ack_root
+    "main": dict(n=5, paper="B", stage_type="b_t0_live_ablation", empty=False,
+                 behaviour={"root-1": {"1": "kill_wrapper", "2": "complete"}}, lost_ack="root-2"),
+    "streak": dict(n=3, paper="B", stage_type="b_t0_live_ablation", empty=False,
+                   behaviour={"root-1": {"1": "kill_wrapper", "2": "complete"}, "root-2": {"1": "kill_wrapper"}}, lost_ack=None),
+    "q2": dict(n=3, paper="C", stage_type="c_q2_digits_e2", empty=True,
+               behaviour={r: {"1": "empty"} for r in ("root-0", "root-1", "root-2")}, lost_ack=None),
+}
+
+
+def build(work, s):
+    local = B.parse_manifest(json.loads((work / "local.json").read_text()))
+    compute = manifest_mod.validate(json.loads((work / "compute.json").read_text()))
+    class LossyAdapter(SubprocessAdapter):
+        def submit(self, name, *a, **kw):
+            sub = super().submit(name, *a, **kw)
+            marker = work / f"lost-{name}"
+            if s["lost_ack"] and name.endswith("-a01") and s["lost_ack"] in json.loads((work / "names.json").read_text()).get(name, "") and not marker.exists():
+                marker.write_text("x")
+                raise LostAck(f"simulated lost ack for {name}")
+            return sub
+    ledger = Ledger(work / "ledger", stale_after_s=1.0)
+    mon = Monitor(compute, LossyAdapter(), ledger, owner=f"tier-e-{phase}", host="mac",
+                  local_manifest=local, local_validator=B.validate_receipt,
+                  charge_probe=lambda unit, status: {**dict(status.charge or {}), "observed_utc": iso()})
+    return mon, ledger
+
+
+s = SCEN[scenario]
+if phase == "setup":
+    work.mkdir(parents=True)
+    data = E.local_data(n=s["n"], size=2, paper=s["paper"], stage_type=s["stage_type"], empty=s["empty"])
+    data["stage_id"] = f"tier-e-{scenario}"
+    data["stage_digest"] = B.manifest_digest(data)
+    local = B.parse_manifest(data)
+    run_root = work / "run"; run_root.mkdir()
+    driver = run_root / "driver.py"; driver.write_text(DRIVER)
+    receipts = {}
+    for r in local.roots:
+        rid = r["root_id"]
+        receipts[rid] = {"complete": E.driver_receipt(local, rid, status="complete") if not s["empty"] else None,
+                         "empty": E.driver_receipt(local, rid, status="empty") if s["empty"] else None}
+        if s["empty"] and rid == "root-0":
+            receipts[rid]["empty"]["reference_run"] = {"run_id": "ref-run-0", "job_id": "ref-job-0",
+                "resources": {"worker_runs": 1, "manager_calls": 0, "device_seconds": 1.0, "cpu_seconds": 0.1, "tokens": 0},
+                "actual_charge": 1.0}
+    (run_root / "control.json").write_text(json.dumps({"behaviour": s["behaviour"], "receipts": receipts, "sleep": 2.0}))
+    doc = interop.project_local_manifest(
+        local.data, host={"kind": "local", "run_root": str(run_root)},
+        commands={r["root_id"]: [os.path.basename(sys.executable), str(driver), r["root_id"]] for r in local.roots},
+        roots_meta={r["root_id"]: {"script_sha256": sha256_file(driver), **({"cpu_hours": 0.01, "device_hours": 10.0/3600} if os.environ.get("CPU_META") else {})} for r in local.roots},
+        accounting={"require_independent_charge": True})
+    (work / "local.json").write_text(json.dumps(local.data))
+    (work / "compute.json").write_text(json.dumps(doc))
+    mon, _ = build(work, s)
+    names = {mon.remote_name(mon.key_for(r), 1): r.root_id for r in mon.manifest.roots}
+    (work / "names.json").write_text(json.dumps(names))
+    print(json.dumps({"setup": True, "batches": interop.batches(mon.manifest), "caps": mon.manifest.caps}))
+elif phase == "phase_a":
+    mon, ledger = build(work, s)
+    t = mon.run_once()
+    print(json.dumps({"phase_a_tick": t.as_dict(), "pid": os.getpid()}), flush=True)
+    os.kill(os.getpid(), signal.SIGKILL)   # monitor dies mid-batch, no release
+elif phase == "phase_b":
+    time.sleep(1.5)
+    mon, ledger = build(work, s)
+    ticks = []
+    for i in range(60):
+        t = mon.run_once()
+        ticks.append(t.as_dict())
+        st = ledger.state()
+        if ledger.frozen():
+            break
+        if len(st.get("batch_closes") or {}) == len(interop.batches(mon.manifest)):
+            break
+        time.sleep(1.0)
+    st = ledger.state()
+    starts = sorted(p.name for p in (work / "run").iterdir() if p.is_dir() and p.name.startswith("b"))
+    from r1.batch.util import read_jsonl
+    events = read_jsonl(ledger.events_path)
+    out = {
+        "frozen": (ledger.frozen() or {}).get("reason"),
+        "units": {u["root_id"]: {"state": u["state"], "attempt": u["attempt"], "scientific": u.get("scientific")} for u in st["units"].values()},
+        "run_dirs": starts,
+        "submitted_events": sum(1 for e in events if e["kind"] == "submitted"),
+        "unknown_events": sum(1 for e in events if e["kind"] == "unknown"),
+        "takeover": any(e["kind"] == "writer_takeover" for e in events),
+        "closes": {k: {"roots": v.get("root_ids"), "prev": (v.get("previous_close_sha256") or "")[:12], "sha": (v.get("close_sha256") or "")[:12]} for k, v in (st.get("batch_closes") or {}).items()},
+        "first_attempt_outcomes": st.get("first_attempt_outcomes"),
+        "ticks": len(ticks),
+        "checkout": str(REPO),
+    }
+    print(json.dumps(out, indent=1, sort_keys=True))

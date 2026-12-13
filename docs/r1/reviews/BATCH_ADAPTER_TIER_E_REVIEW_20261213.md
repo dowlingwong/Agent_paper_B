@@ -526,3 +526,151 @@ pending the integration card (§7.4), in the merge message or README.
   can be done in the integration card.
 
 Neither branch authorizes or enables a stage.
+
+## 8. Integration review 13 Dec
+
+### What was reviewed
+
+| Item | Value |
+|---|---|
+| Integrated tip | `local-20261213-12-batch-integration` @ `c3afae7f45c77f5c5f50a72875a16fc4972c6c83`. It contains Compute `9e913126c`. |
+| Reports | Compute: `origin/coord/compute` `deaca4c9a`, `ed0bea10b`, `2c7d61192`. Local: `origin/coord/local` `c4bed6b92`. |
+| Worktrees | Two detached worktrees of the tip, `…-int` (checkout A) and `…-int2` (checkout B). |
+
+I ran no remote host and read no sealed, test or label data.
+
+### 8.1 Verdict
+
+**CHANGES REQUIRED before the integrated code carries any engineering block.**
+
+All ten integration items are present, and the orchestration behaves correctly end to end across
+two checkouts. However, three accounting and admission defects (I1–I3) stop a real stage from
+running. I1 and I2 stall it silently. I3 leaves GPU hours unaccounted. The authors' synthetic
+end-to-end run cannot reveal them, because every charge in it is zero.
+
+**Merging to main as inert code is safe.** The branch adds or moves only batch files. It merges
+cleanly into `origin/main` `80431e48f` (local merge `e5161f049`). All 316 batch tests pass on the
+merge, and nothing outside the batch code imports `r1.batch`.
+
+### 8.2 The ten integration items
+
+| # | Item | Status at `c3afae7f4` |
+|---|---|---|
+| 1 | One unit = one Local root | **Done.** `interop.project_local_manifest` launches one pinned driver per Local root, and the Local root is carried verbatim. |
+| 2 | Compute's event log is the only ledger; Local's policy runs on it | **Done.** `snapshot_for_local` is read-only. `retry_decision` returns ALLOW, HOLD or DENY. `validate_receipt` runs before a unit counts as `verified`, including for failed attempts. |
+| 3 | Manifest generator | **Present, but see I2.** It re-checks the Local digest and binds stage identity, pins, authorization note, hash and row, roster, arms, batch policy and retry policy (`monitor._local_binding_problem`). It is CNY only. |
+| 4 | Receipt fields, and Local validation before a unit counts | **Done.** The driver writes the `local_receipt.json` sidecar. A driver status that contradicts what the adapter observed freezes the stage. One remaining weakness is N14 (§8.4). |
+| 5 | One retry decision point, L1 hold | **Done.** `policy.retry_decision`. Local now holds instead of halting. |
+| 6 | Batch boundaries and batch receipt | **Done.** Refill never crosses an unclosed batch. Batch receipts are hash-linked, and the short final batch closes as-is. |
+| 7 | Status mapping, including the empty Q2 root | **Done.** The empty receipt carries a `reference_run` with its own resources and charge (L4 closed). |
+| 8 | Stable owner, one ledger per stage, module moved | **Done.** `stage_owner`; halts are now scoped to one stage (L2 closed). `r1/c3/batch.py` became `r1/batch/policy.py`, and nothing in `r1/batch` imports `r1.c3`. |
+| 9 | Independent charge source | **Partial.** Host `ps`/`nvidia-smi` counters are used only as a lower bound on the unit's own report. GPU hours are not functional (I3). |
+| 10 | Compute minors | **Closed.** m1: roots inside any Git work tree, or containing `r1/c3`, are refused; I probed another checkout, `<checkout>/r1`, `<own>/r1/scripts`, and a copy holding `r1/c3`. m2: an inherited `CUDA_VISIBLE_DEVICES` is cleared. m3: the GPU probe runs on the target host. m4: caps, liveness and freshness are present. |
+
+### 8.3 Probes and the end-to-end run
+
+**Earlier probes.**
+
+- The 23 Compute probes give 22 passes. The exception, `p14`, now *retries* a lost
+  acknowledgement under required accounting. That change is deliberate (B8): positive absence
+  records a zero reconciled charge. I accept it, because positive absence is now proven by the
+  adapter and no longer inferred.
+- The 10 Local probes, retargeted to `r1.batch.policy`, give 7 passes. The 3 that fail are my old
+  findings L1 (gap halt), L2 (global halt) and L5 (homoglyph), which are now fixed.
+- The §1 exclusions still hold: lexical refusal, symlinked and over-broad roots, pins, and no
+  checkout on the unit's `sys.path`.
+
+**My own end-to-end run** (`BATCH_ADAPTER_TIER_E_INTEGRATION_E2E_20261213.py.txt`). Unlike the
+authors' run, it uses real subprocess units through `SubprocessAdapter`, real wrapper processes,
+and a pinned driver that writes the Local sidecar. Each scenario has two phases:
+
+1. A monitor started from **checkout A** submits two lanes, then kills itself with `SIGKILL`.
+2. A monitor started from **checkout B** takes over the stale fence and runs the stage to the end.
+
+The charge probe echoes the wrapper's own charge, so this run tests orchestration, not
+independent accounting. The per-root host metadata is set consistently (`cpu_hours`,
+`device_hours`).
+
+| Scenario | Result |
+|---|---|
+| T0-like, 5 roots, size 2, two lanes. root-1 attempt 1 loses its wrapper to `SIGKILL` (infrastructure failure). root-2's first submit loses its acknowledgement. | Takeover worked. Six run directories for six real starts (5 roots + 1 retry), with no duplicates. The lost acknowledgement was reconciled in place. root-1 retry ALLOW, attempt 2 verified. Batches [0,1], [2,3], [4]. Three closes form a hash chain. No freeze. |
+| Streak: root-1 and root-2 both fail on attempt 1, in different batches | root-1 was held until root-0 resolved, then retried and verified. Batch 1 closed. root-2's failure froze the stage with "two consecutive distinct roots". root-2 was not retried. |
+| Empty Q2 (Paper C, 3 roots) | All three verified as `empty` with zero branch resources. root-0 carries `reference_run.actual_charge = 1.0`. Two closes: [0,1], then the short [2]. |
+
+**The same run with the generator's default caps.** I first ran it with no per-root
+`cpu_hours` or `device_hours`, and then with `cpu_hours` alone. **All three scenarios stalled
+silently** (I1, I2).
+
+- With no `cpu_hours`, the CPU-hour cap was 0. After the first verified unit used about 8e-6 CPU-h,
+  the next admission was refused on every one of 60 ticks. The run produced 59 identical
+  `blocked_cap` events, no freeze and no alert. The batch never closed.
+- With `cpu_hours` alone, the very first admission was refused on the device-hour cap.
+
+`BATCH_ADAPTER_TIER_E_INTEGRATION_PROBES_20261213.py.txt` reproduces both stalls with the
+synthetic adapter (3 tests pass).
+
+### 8.4 Blocking before any engineering block
+
+- **I1: a hard-cap or storage refusal stalls silently instead of freezing.**
+  - At `monitor.py:859`, `_refill` records `blocked_cap` or `blocked_disk` and returns. It does
+    this on every tick, indefinitely. The batch can never close and nobody is alerted.
+  - §4 lists "storage shortfall, forecast hard-cap breach" as freeze conditions that must alert the
+    Coordinator.
+  - Fix: freeze, with the IDs, the reason and the reservations, when a cap or disk refusal cannot
+    clear on its own. A cap that is already reached, or an in-flight forecast over a hard cap,
+    can never clear. Keep only transient refusals, such as a busy GPU lane, as blocks, and put a
+    bounded retry count on those.
+- **I2: the generator derives caps inconsistently.**
+  - The `cpu_hours` cap comes only from the optional per-root metadata, defaults to 0, and ignores
+    the Local budget's `cpu_seconds` (`interop.py:199`).
+  - The `max_device_hours` cap comes from Local `device_seconds` (`interop.py:205-210`). But when
+    `device_hours` is not given, a root's device-hour *consumption* defaults to
+    `gpu_hours + cpu_hours` (`monitor.py:1089` and `:1100`).
+  - So a valid Local manifest with plausible metadata projects into a stage that cannot admit its
+    first root, or stops after its first unit.
+  - Fix:
+    - derive every cap *and* every per-root reservation from the same Local budget fields
+      (`cpu_seconds` to `cpu_hours`, `device_seconds` to `device_hours`);
+    - refuse a zero cap wherever the Local budget is positive;
+    - add an end-to-end test with **non-zero** real charges. The current synthetic run uses zero
+      charges, which is why it passed.
+- **I3 (blocks any GPU block): GPU hours are not accounted.**
+  - The wrapper's terminal `gpu_hours` comes from the `BATCH_GPU_HOURS` environment variable,
+    which defaults to 0 (`wrapper.py:47`).
+  - The host probe credits GPU time only when the driver's *direct* child PID appears on the
+    admitted card (`charge.py:64`).
+  - If the driver itself holds the card, the sample is above 0 and the terminal value is 0, so
+    every unit freezes. If a grandchild holds it, which is the usual case for a trainer or a
+    llama server, both values are 0, the GPU-hour cap never binds, and the cumulative charge is
+    understated.
+  - Fix: measure device time per admitted card over the whole process session (PGID or session)
+    in both the wrapper and the probe, reconcile the two, and test it on a real card.
+
+**Required before a live stage, but not before the smoke:**
+
+- **N14** (`monitor.py:573-603`). When an infrastructure-terminal attempt has a sidecar that is
+  present but cannot be projected, the sidecar is replaced by a synthesized stop that says no child
+  started and has zero resources. A partly run attempt then under-counts against the caps. It
+  should freeze instead.
+- **Driver-declared resources are never checked against process counters.** In my empty Q2 run the
+  driver declared `cpu_seconds = 0` while its process used CPU.
+- **Independent charge is only a lower bound.** The unit's self-report is accepted whenever it is
+  at least the host sample. A scheduler or invoice source should replace this before evidence
+  stages.
+
+### 8.5 Can it carry the first engineering block?
+
+**Not yet.**
+
+- **D.3c engineering smoke.** By §1 it runs under its own smoke driver and separate approval, not
+  through this scheduler. It can proceed independently of these findings.
+- **Budget pilot or D.3c production through the batch scheduler.** This needs:
+  1. I1 and I2 closed;
+  2. I3 closed for any GPU use;
+  3. my end-to-end run repeated with generator-default caps and non-zero charges, ending verified
+     and closed with no stall;
+  4. one real-host tmux run showing GPU-hour reconciliation on an admitted card;
+  5. a fresh tier-E delta review.
+
+  None of these changes alters the orchestration, which held under interruption, lost
+  acknowledgement, retry, streak, empty Q2 and short-batch conditions.
