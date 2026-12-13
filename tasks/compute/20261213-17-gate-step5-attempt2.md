@@ -40,3 +40,6 @@ Any wrapper refusal = STOP. Main stays frozen.
 
 ## main = a5833620d7b3a91daa15ae14d578cfae031a8cd3 (dup_secondary published; hash-only check PASS). Proceed: fetch, verify HEAD == origin/main,
 then `capture wdbc_sensitivity` (driver checked with bash -n first).
+
+## main = bd077dba719114170e666fe19bc8405fa4580b07 (wdbc_sensitivity published; hash-only check PASS). Proceed: fetch, verify HEAD == origin/main,
+then `"$PY" -m r1.c3.d3_gate_output utility` → gate-20261213-a2-utility. After utility is published the main freeze ends.
