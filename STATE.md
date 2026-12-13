@@ -294,6 +294,11 @@ informed if validity is affected. Gate: dup_secondary fix + capture pending at C
 paperc-eint migrated; ops-tasl still skipped (recent write from nested-worktree removal) → retry next round. (Time labels "~16:40/16:45" above were
 written ~15:25–15:35.)
 
+**~15:55:** Ablation inventory scope review (957457f1): classification (a) procedural scope deviation, no validity impact (full-table decode
+incl. test rows of search-time fields, A5 predict-only file loaded for key counts; no label/eval/C1/gate output; freeze 750bb50a predates the
+12:18 run; preceded C1 and gate). Coordinator: Compute addendum (-19), Writer STOP lifted for train/dev counts/hashes only, A5 row struck,
+reduced-X fallback 7da6b322 adopted, disclosure text adopted (writer -25). PLAN row with the gate deviations after utility.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
