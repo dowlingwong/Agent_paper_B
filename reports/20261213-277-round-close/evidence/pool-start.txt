@@ -1,0 +1,3 @@
+slot1@deepthought2.etp.kit.edu Unclaimed Idle false
+slot1@deepthought.etp.kit.edu Unclaimed Idle false
+slot1@nemo2_gpu-8971823395@g3609.nemo.privat Unclaimed Idle false

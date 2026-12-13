@@ -1,0 +1,29 @@
+captured_utc 2026-12-13T08:36:06Z
+== condor_q ==
+
+-- Schedd: deepthought.etp.kit.edu : <129.13.101.137:9618?... @ 12/13/26 09:36:06
+ ID      OWNER            SUBMITTED     RUN_TIME ST PRI SIZE CMD
+
+Total for query: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for dwong: 0 jobs; 0 completed, 0 removed, 0 idle, 0 running, 0 held, 0 suspended 
+Total for all users: 1 jobs; 0 completed, 0 removed, 0 idle, 1 running, 0 held, 0 suspended
+
+== condor_status -gpu ==
+Name                                         ST User GPUs GPU-Memory GPU-Name                  
+
+slot1@deepthought.etp.kit.edu                Ui _       2 11.9 GB    NVIDIA GeForce GTX TITAN X
+slot1@deepthought2.etp.kit.edu               Ui _       1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-8971823395@g3609.nemo.privat Ui _       1 44.4 GB    NVIDIA L40S               
+slot1@nemo2_gpu-089f35f6be@g4401.nemo.privat Ui _       1 139.8 GB   NVIDIA H200               
+slot1@nemo2_gpu-5ee9e04620@g4401.nemo.privat Ui _       1 139.8 GB   NVIDIA H200               
+slot1@nemo2_gpu-69c564cc88@g4401.nemo.privat Di _       1 139.8 GB   NVIDIA H200               
+slot1@nemo2_gpu-b3ce148266@g4401.nemo.privat Ui _       1 139.8 GB   NVIDIA H200               
+slot1@nemo2_gpu-d9519c565b@g4401.nemo.privat Di _       1 139.8 GB   NVIDIA H200               
+slot1@nemo2_gpu-e032b37c00@g4401.nemo.privat Ui _       4 139.8 GB   NVIDIA H200               
+
+               Total Owner Unclaimed Claimed Preempting Matched  Drain Backfill BkIdle
+
+          Idle     0     0         7       0          0       0      2        0      0
+
+         Total     0     0         7       0          0       0      2        0      0
+

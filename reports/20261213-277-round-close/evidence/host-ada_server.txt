@@ -1,0 +1,20 @@
+host ucrtasl
+utc 2026-12-13T08:36:31Z
+user zli538
+== tmux ==
+hfheld: 1 windows (created Sat Dec 12 22:45:03 2026)
+hfmig: 1 windows (created Sat Dec 12 22:44:58 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+== own paper-b processes ==
+== gpu ==
+NVIDIA RTX 6000 Ada Generation, 11586 MiB, 49140 MiB, 100 %
+NVIDIA RTX 6000 Ada Generation, 6665 MiB, 49140 MiB, 100 %
+NVIDIA RTX 6000 Ada Generation, 13736 MiB, 49140 MiB, 46 %
+NVIDIA RTX 6000 Ada Generation, 13736 MiB, 49140 MiB, 48 %
+NVIDIA RTX 6000 Ada Generation, 13736 MiB, 49140 MiB, 46 %
+NVIDIA RTX 6000 Ada Generation, 3234 MiB, 49140 MiB, 0 %
+NVIDIA RTX 6000 Ada Generation, 11806 MiB, 49140 MiB, 100 %
+NVIDIA RTX 6000 Ada Generation, 6653 MiB, 49140 MiB, 100 %
+== gpu compute apps (count) ==
+20

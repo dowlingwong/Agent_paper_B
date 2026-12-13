@@ -1,0 +1,12 @@
+host deepthought2
+utc 2026-12-13T08:36:22Z
+user dwong
+== tmux ==
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+== own paper-b processes ==
+== gpu ==
+NVIDIA L40S, 12303 MiB, 46068 MiB, 62 %
+NVIDIA L40S, 12303 MiB, 46068 MiB, 0 %
+== gpu compute apps (count) ==
+2

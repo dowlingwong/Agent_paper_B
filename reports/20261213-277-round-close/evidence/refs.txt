@@ -1,0 +1,5 @@
+captured_utc 2026-12-13T08:36:03Z
+main 28fdef104daaacc4d9dbd919e8ead3bf230672d2
+coordinator 99caf79ceac4f1efdd16e3cd8086291d70f08e53
+compute 2c7d6119242810e0853252fc97f6f1bc22a1533b
+compute_worktree_head b787b04b9bc52df53fcedafec55c928a1e639bcf

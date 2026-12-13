@@ -1,0 +1,29 @@
+captured_utc 2026-12-13T08:36:30Z
+branch compute-20261213-12-batch-integration
+head 9e913126c41dc073187e9c3e3398e4c9583e5b0f
+== scope diff 28fdef104..HEAD ==
+M	docs/r1/reports/batch_adapter_20261213/SCHEMA.md
+A	docs/r1/reports/batch_integration_20261213/README.md
+A	docs/r1/reports/batch_integration_20261213/e2e_integration.py
+M	r1/batch/adapter.py
+A	r1/batch/charge.py
+M	r1/batch/gpu.py
+A	r1/batch/interop.py
+M	r1/batch/ledger.py
+M	r1/batch/manifest.py
+M	r1/batch/monitor.py
+M	r1/batch/receipts.py
+M	r1/batch/util.py
+M	r1/batch/wrapper.py
+A	r1/tests/test_batch_integration.py
+== hashes at tip ==
+86f11f2fdcb3896b0f3cf674c6b6a04514aeb93820f9a6ee810e23771b510ce9  r1/batch/interop.py
+e1260e13a0445e744e1f6aa5df24523f9252dd35b710888cbaa54c54b4415d39  r1/batch/charge.py
+6791c5ff7ceff76dda1a3ac14cd9af8041b7fa6bf66afac7e5935e36987f6592  r1/batch/monitor.py
+5cf278fa7bb12708a65c002cf86992bdf0510a2c8f64a888af9f9f2d43b95e72  r1/batch/ledger.py
+a46f99ee962e6b9b54e47282d1adc94ea580bfdce36634fd95e6f4d617027bae  r1/batch/receipts.py
+37f02fcdbac0bf1d203f04fd214e8bc086a6fce869d6e1a9bc3819938d28c3e6  r1/batch/manifest.py
+a2952d4a4082f56915199bea1e27c34e16b837a6fb0641bae31d21806ee54e6c  r1/batch/adapter.py
+e15165294fdb76d28964e2ab78275481c0647296a4a33658f049f4be2790908a  r1/batch/gpu.py
+1d0f6c8126969008030ed516660ea929fe536c982a0edb7e8949c4885a405b16  r1/batch/wrapper.py
+e1f3c406bdfdc13bf28bb2b5c530f5ca1299877ac16a4c3c6a6ce5865a8763a0  r1/tests/test_batch_integration.py
