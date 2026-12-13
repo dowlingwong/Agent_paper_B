@@ -1,0 +1,35 @@
+# Independent re-verification of the staged A3/A5 subset (read-only)
+
+Collected 2026-12-13T06:55:24Z from the Mac.
+
+## 1. Local evidence
+```
+PASS 2026-12-13T06:28:04Z files=11 manifest_sha256=3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+source.sha256 3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+dest.sha256   3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+manifest.diff line count:        0
+```
+
+## 2. TASL-2 destination (remote, read-only)
+```
+2026-12-13T06:56:06Z
+TASL-2
+files=11
+bytes=138152685
+3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7  -
+```
+
+## 3. Ada source (remote, read-only)
+```
+2026-12-13T06:55:43Z
+ucrtasl
+3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7  -
+```
+
+## 4. TASL-7 occupancy (foreign process untouched)
+```
+2026-12-13T06:55:33Z
+TASL-7
+24564 MiB, 12512 MiB, 11561 MiB
+3123163, 12454 MiB, /home/tianyu/react-retarget/openpi/.venv/bin/python
+```

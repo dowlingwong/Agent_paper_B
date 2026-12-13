@@ -1,0 +1,6 @@
+PIN OK  0f54e1ae3bba649a1bf8beb07a26b5b64fb0a2e87eb1eef3952b4865152a5bf3  arms_t1_20261206/a3/A3/model.txt
+PIN OK  dcc60720dcbdb2371a8a13061357c715d3f2c98ac0f4dcede21aa5a4eedb78d8  arms_t1_20261206/a3/A3/calibration.json
+PIN OK  395c313d0b8198ddd203b93ffb9b20be872b465b13f6de308742ffc98931e779  out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json
+PIN OK  df9271c83c0966e87a28e150c7604a0ab41e7a62e16d12eabdc570661690645f  out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors
+PIN OK  6783cfd2d77b6d54ff75b12878799ae1d9c7afbffd9452306e3fa0304057b8e8  out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors
+PIN OK  51dc1879d0458af75c8c0e8e9aa58d4c1e31a33342fc9e68c2f2b5bbeb57f551  out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json
