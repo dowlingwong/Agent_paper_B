@@ -1,0 +1,11 @@
+3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7  ./a3a5-dest.sha256
+6a2c6f045caeaee991b9aa43c18edaab2284033243ae66073419b2c5c7b9d86e  ./a3a5-staging-reverify.txt
+d6563bff60b405acf88c0131f9c9cf432efbfbec979c3eb013327ec1aadb23a9  ./a3a5-status.txt
+e9c04cea969c206c582e51e7378f3829616b65f2365b403faaa404b518dbe158  ./final-fixture-receipt.json
+70226058b09c5ca6004019c57ec2172dd3a58d274962aaaaed1e9a50aaa1ae74  ./m9-checkout-refs.txt
+04fc4b196abd7e9972c5b6a42b3fc27e2e68b483ababb0ea69301b857bc096ce  ./m9-driver.log
+3edd84f0b76e07828d3cd6de893e7dfa16786e879b0511d34c35e23d80e099e8  ./new-failure-excerpts.txt
+c356881e9bab798d8d306f95fc5503cfcb0ebafb1a008bb6281318222688e33a  ./suite-compare.json
+2b3b3931106b50b5b7b84c0bf07c504620dba443246a4bd90d122259d7ab91fa  ./suite-summary-tails.txt
+86c77cfb3a6148c55d1a80ec581fc33b8abbbc891327e076e469cec540e6a877  ./tasl7-card-state.txt
+f1dfaa3476d52e004d0eaa7122db739e692a2fd82471b355d3facaa83a316dae  ./tasl7-stage.log

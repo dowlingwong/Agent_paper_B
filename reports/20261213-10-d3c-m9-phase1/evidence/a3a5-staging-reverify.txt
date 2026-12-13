@@ -1,0 +1,17 @@
+captured_utc 2026-12-13T11:32:47Z
+saved_status: PASS 2026-12-13T06:28:04Z files=11 manifest_sha256=3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+saved_dest_manifest_sha256: 3accc94397b82e7564cee80ca80c594d36a2e7117a7c24abf92d1f7e1bd03bd7
+remote_file_count: 11
+remote_sha256sum_check:
+arms_t1_20261206/a3/A3/arm_entry.json: 成功
+arms_t1_20261206/a3/A3/calibration.json: 成功
+arms_t1_20261206/a3/A3/model.txt: 成功
+arms_t1_20261206/a3/A3/predictions.json: 成功
+arms_t1_20261206/a3/A3/selection.json: 成功
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/calibrated/temperature.json: 成功
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_config.json: 成功
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/adapter_model.safetensors: 成功
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/adapter/README.md: 成功
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/heads.safetensors: 成功
+out/trackp-p4-p2-a5-20261206-a/full/pooled/kev-4b-lr0.0001-s0/attempt-02/stage_s/best/manifest.json: 成功
+remote_manifest_sha256_of_sorted_listing: 8d46c17f38620e3615b8a90671d3bec57b7f4781eb096fad0e851b2034fff128

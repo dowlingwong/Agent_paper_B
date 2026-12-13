@@ -1,0 +1,50 @@
+____________ test_actual_signed_c1_row_and_committed_receipt_shape _____________
+
+    def test_actual_signed_c1_row_and_committed_receipt_shape():
+        plan = (T.REPO / "docs/r1/PLAN.md").read_text()
+        rows = [decision for key, decision in R.author_rows(plan) if key == RP.UNIT_ROWS[5]]
+        assert len(rows) == 1
+        match = RP._c1_row_match(rows[0])
+>       assert T._git(T.REPO, "rev-parse", "refs/remotes/origin/c1-chain-checkout-20261210") == \
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            match.group("chain_commit")
+
+r1/tests/test_c3_release_prerequisites.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/tests/test_c3_release.py:55: in _git
+    return subprocess.check_output(["git", "-C", str(root), *args], stderr=subprocess.DEVNULL).decode().strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+______________ test_release_record_accepts_real_t0_v1_t1_v2_rows _______________
+
+    def test_release_record_accepts_real_t0_v1_t1_v2_rows():
+>       record, row = output._release_record()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+
+r1/tests/test_d3_gate_output.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+r1/c3/d3_gate_output.py:185: in _release_record
+    gate._require_pins()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _require_pins():
+        """STOP unless this file is the gate the D8 check bound and NumPy is pinned."""
+        bound = Path(analysis_guard.REPO) / 'r1/c3/gate.py'
+        here = Path(__file__)
+        try:
+            same = here.resolve() == bound.resolve() and here.read_bytes() == bound.read_bytes()
+        except OSError:
+            same = False
+        if not same:
+            raise GateStop('STOP: the executing gate file is not r1/c3/gate.py of the checked repository')
+        if np.__version__ != NUMPY_VERSION:
+>           raise GateStop(f'STOP: NumPy {np.__version__} is not the pinned NumPy {NUMPY_VERSION}')
+E           r1.c3.gate.GateStop: STOP: NumPy 2.5.4 is not the pinned NumPy 2.4.4
+
+r1/c3/gate.py:178: GateStop
+________ test_capture_retains_exact_stdout_and_excludes_a_second_launch ________
+
