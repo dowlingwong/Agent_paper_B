@@ -216,6 +216,11 @@ freeze STOP, (i) R1-REMOTE-STORAGE-PROTOCOL (author approved: evidence kept + of
 Migration side effect found: Local's .scratch harness-100dd560 / harness-0af0a49c had been migrated (Local's inventory marked them historical);
 restored from the drive and verified (100dd560: 823 files), now protected.
 
+**13:11 inspection:** holder OK; panes alive. Compute -15: sealed sweep-1 table b713c423 confirmed (arms v3 d0048567 differs) → Local -16 can fix
+the gate template. Local -17 coordinating I2 with Compute. Writer -18/-20 budget declaration revised → re-check; -19 Paper C STOP wording +
+oracle worlds design → review. C1 phase B and D.3c phase 1 still running at Compute. Migration in .local-round (56 entries left; .scratch 20 GiB);
+free 266 GiB. (Note: the "~13:40" labels in the two entries above were written at ~12:55–13:05.)
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
