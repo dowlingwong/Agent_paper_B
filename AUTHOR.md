@@ -15,6 +15,8 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    Outcomes" if the intervention cannot isolate edit information; today it cannot (0/5 Holm; the information ablation is still in design).
    Recommendation: keep "When Does Better Prediction Improve Automated Research?" as the working title and decide when the §4A ablation
    result exists. Proposed reply (NOT yet given by the author): `标题暂用 When Does Better Prediction Improve Automated Research?，信息消融结果出来后再定`
+5. **Coming (not yet ready): budget-scaling stage (W = 5/10/20/40).** v1.0 proposed 6,720 campaigns (≈6× all of D.3); the fresh review
+   recommends a staged design (external pilot 224 campaigns, ≤50 GPU-h, then a pilot-sized stage 1). v1.1 + one decision sheet next.
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 
