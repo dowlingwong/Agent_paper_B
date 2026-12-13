@@ -311,3 +311,26 @@ def test_unit_on_card_is_unknown_when_the_app_probe_fails():
         "GPU-1", 100, 100, child_pid=100,
         app_pids=lambda _uuid: None, member_pids=lambda _sid, _pgid: {100},
     ) is None
+
+
+def test_compute_app_pids_returns_none_when_the_probe_fails(monkeypatch):
+    """A failed nvidia-smi is unknown, not an empty card (delta minor 1)."""
+    def _raise(*_args, **_kwargs):
+        raise OSError("nvidia-smi unavailable")
+
+    monkeypatch.setattr(wrapper.subprocess, "run", _raise)
+    assert wrapper._compute_app_pids("GPU-1") is None
+
+    monkeypatch.setattr(
+        wrapper.subprocess,
+        "run",
+        lambda argv, **_kwargs: subprocess.CompletedProcess(argv, 1, "", "driver error"),
+    )
+    assert wrapper._compute_app_pids("GPU-1") is None
+
+    monkeypatch.setattr(
+        wrapper.subprocess,
+        "run",
+        lambda argv, **_kwargs: subprocess.CompletedProcess(argv, 0, "GPU-1, 4242\n", ""),
+    )
+    assert wrapper._compute_app_pids("GPU-1") == {4242}
