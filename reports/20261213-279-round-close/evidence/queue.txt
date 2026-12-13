@@ -1,0 +1,42 @@
+# Queue read — 2026-12-13T09:57:20Z
+origin/main            40f1ad9fd09cafe1d0770b0b5506615672780b75
+origin/coord/coordinator 8854c5225ab8eb57a0c1c2a834e918aef284a38f
+origin/coord/compute   1f7590d6732b8d46c612d694b1a8e95e9feec10c
+planning revision      codex/paper-bc-restart-dec13 d24a0159efe51d4ca382e2299a9fb592050d93fa (published in main 66cd5088c)
+
+## Latest coordinator commits
+8854c5225 2026-12-13 10:43:27 +0100 coord: Paper C outline review → writer/20261213-14
+991f805e9 2026-12-13 10:38:19 +0100 coord: Local priority — gate T1 delta_n fix next
+839f2dcc5 2026-12-13 10:23:29 +0100 coord: C1 label-free check PASS; local/20261213-14 rebind row finalization
+446327945 2026-12-13 10:17:47 +0100 coord: GATE STOP at step 5 escalated to the author; local/20261213-13 T1 delta_n fix (desk)
+d56f38113 2026-12-13 10:08:16 +0100 coord: 10:08 — writer/20261213-13 Paper C outline
+9d20dfbe6 2026-12-13 09:43:41 +0100 coord: gate minors merged (main 40f1ad9f); gate execution card compute/20261213-08 issued; main freeze rule
+
+## Latest Compute reports
+1f7590d67 2026-12-13 10:24:04 +0100 compute 278: round close — gate STOP reported; C1 attempt-2 PASS; pool watch; no runnable card
+711b070a2 2026-12-13 10:22:38 +0100 compute 20261213-07: C1 label-free chain check attempt-02 PASS (576/10011/963); receipt branch c980cde06
+5475a29f0 2026-12-13 10:16:08 +0100 compute 20261213-08: STOP report — gate step-5 staging refused (no positive delta_n for mlab_cifar10)
+4b31053d1 2026-12-13 09:37:02 +0100 compute 277: round close — -12 finalized (suite 0 new/0 missing); pool watch
+2c7d61192 2026-12-13 09:34:59 +0100 compute 12: report — matched suite 0 new / 0 missing; ready for tier-E
+ed0bea10b 2026-12-13 09:03:43 +0100 compute 12: report — base suite capture; tip suite running in tmux pb-compute-12-suite-20261213
+
+## Compute task cards on coordinator
+tasks/compute/20261211-01-theory-diagnostics-run.md
+tasks/compute/20261212-01-test-release-runs.md
+tasks/compute/20261213-01-post-migration-reconcile.md
+tasks/compute/20261213-02-batch-host-adapter.md
+tasks/compute/20261213-03-d3c-launch-readiness.md
+tasks/compute/20261213-04-batch-adapter-fixes.md
+tasks/compute/20261213-05-d3c-stage-a3a5-tasl2.md
+tasks/compute/20261213-06-gate-host-prep.md
+tasks/compute/20261213-07-c1-label-free-check.md
+tasks/compute/20261213-08-gate-read-execution.md
+tasks/compute/20261213-12-batch-integration.md
+tasks/compute/20261213-90-storage-inventory.md
+
+## Open compute cards not evidenced as delivered
+compute/20261213-08 gate read: STOP at step 5 (report 5475a29f); AUTHOR ruling A/B pending
+compute/20261213-12 batch integration: Compute half final 9e913126c; Local half c3afae7f4 review d482cf69c; coordinator tier-E pending
+compute/20261210-02 D.3c smoke: blocked on combined tier-E review + author signature
+compute/20261212-01 test releases: attempt 2 complete; nothing further authorized
+cluster/20261126-03 pool watch: standing, read-only

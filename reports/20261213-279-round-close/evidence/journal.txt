@@ -1,0 +1,25 @@
+# Compute journal reconciliation
+round: 2f0f82e5f3c240cf8ac97e84e5844ebf phase: work journal_time: 2026-12-13T09:54:22+00:00
+total intents: 390
+statuses: {'submitted': 374, 'present': 10, 'absent': 6}
+pending/non-terminal: 0
+
+## Last 10 intents
+2026-12-13T01:06:54+00:00 | submitted | compute/20261213-02 | batch-gpu-probe-20261213a | tmux:batch-gpu-probe-20261213a pane %0 pid 54998; out /home/dowling/batch_adapter_20261213/gpu-probe
+2026-12-13T01:58:49+00:00 | submitted | compute/20261213-02 | batch-adapter-demo-20261213c | tmux:batch-adapter-demo-20261213c pane_pid 3028414; root /work/dwong/batch_adapter_20261213/demo-b; 
+2026-12-13T01:59:08+00:00 | submitted | compute/20261213-02 | batch-adapter-demo-20261213d | tmux:batch-adapter-demo-20261213d pane_pid 3028801; root /work/dwong/batch_adapter_20261213/demo-b; 
+2026-12-13T02:00:38+00:00 | submitted | compute/20261213-02 | batch-gpu-probe-20261213b | tmux:batch-gpu-probe-20261213b pane_pid 142632; out /home/dowling/batch_adapter_20261213/gpu-probe-b
+2026-12-13T02:57:08+00:00 | submitted | compute/20261213-02 | batch-adapter-demo-20261213e | tmux:batch-adapter-demo-20261213e pane pid 3059033; monitor pid 3059032; root /work/dwong/batch_adap
+2026-12-13T02:57:22+00:00 | submitted | compute/20261213-02 | batch-adapter-demo-20261213f | tmux:batch-adapter-demo-20261213f pane pid 3059466; restart from checkout code-d against root /work/
+2026-12-13T06:20:49+00:00 | submitted | compute/20261213-05 | d3c-a3a5-stage-20261213a | tmux:d3c-a3a5-stage-20261213a pane_pid 3883; source ada:/data1/zli538/paperb_arms_frozen_20261208/ar
+2026-12-13T09:10:53+00:00 | submitted | compute/20261213-08 | gate-20261213-preflight | tmux:gate-20261213-preflight; log /work/dwong/c3_gate_read_20261212/preflight-40f1ad9f.log
+2026-12-13T09:14:06+00:00 | submitted | compute/20261213-08 | gate-20261213-step5 | tmux:gate-20261213-step5; log /work/dwong/c3_gate_read_20261212/step5-40f1ad9f.log
+2026-12-13T09:17:15+00:00 | submitted | compute/20261213-07 | c1-chain-rebind-attempt-02-20261213 | tmux:c1-chain-rebind-attempt-02-20261213; log /work/dwong/c1_chain_rebind_20261213/attempt-02.log
+
+## Absent (reconciled-not-running) intents
+compute/20261130-14 | paperc-measure-a-a02-20261130
+compute/20261202-01 | g5-add1-mlgym-titanic-c2-20261202
+compute/20261202-01 | g5-add1-mlgym-titanic-c2b-20261202
+compute/20261202-01 | g5-add1-mlgym-titanic-server2-20261202
+compute/20261206-05 | qwen4-exp3-build-20261206
+compute/20261208-01 | d3b-c2-install-test-20261209c

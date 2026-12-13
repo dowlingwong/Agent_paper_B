@@ -1,0 +1,38 @@
+# HTCondor pool watch (cluster/20261126-03) — 2026-12-13T09:57:41Z
+submit host: deepthought, user dwong
+
+## dwong queue
+Owner ClusterId JobStatus Cmd
+dwong_jobs_rc=0
+
+## all running jobs
+Owner ClusterId Cmd
+run_jobs_rc=0
+
+## GPU slots (Machine Name State Activity Start Gpus; Gpus>0)
+Machine                  Name                                         State     Activity Start Gpus
+deepthought.etp.kit.edu  slot1@deepthought.etp.kit.edu                Unclaimed Idle     false 2
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu               Unclaimed Idle     false 1
+g3609.nemo.privat        slot1@nemo2_gpu-09b348752d@g3609.nemo.privat Unclaimed Idle     false 1
+g4401.nemo.privat        slot1@nemo2_gpu-908f5a3830@g4401.nemo.privat Unclaimed Idle     false 1
+g4401.nemo.privat        slot1@nemo2_gpu-d70a8997c9@g4401.nemo.privat Unclaimed Idle     false 1
+
+## Model attributes
+Machine                  CUDADeviceName CUDACapability CUDAGlobalMemoryMb Gpus
+deepthought.etp.kit.edu  undefined      undefined      undefined          2
+deepthought2.etp.kit.edu undefined      undefined      undefined          1
+g3609.nemo.privat        undefined      undefined      undefined          1
+g4401.nemo.privat        undefined      undefined      undefined          1
+g4401.nemo.privat        undefined      undefined      undefined          1
+
+## Reading
+- No `Start=true` GPU slot: every advertised GPU slot is `Unclaimed/Idle` with `Start=false`, so no
+  HTCondor job can match at this read. No request was created, edited or submitted.
+- **New NEMO2 advertisement:** `g3609.nemo.privat` now advertises one GPU slot (was absent from the
+  09:23Z/10:24Z reads). It is `Start=false` and `CUDADeviceName` is undefined, so neither the model nor
+  startability is established; it is not usable capacity. `g4401.nemo.privat` advertises two slots, also
+  `Start=false`. A third `g4401` slot in `Drained/Idle` was seen in one intermediate read and had left the
+  listing by the final capture; the pool membership is moving.
+- deepthought 2x GTX TITAN X and deepthought2 1x L40S slot remain `Start=false` (unchanged from Compute 278).
+- No H200/H100/A100 is advertised as startable.
+- dwong queue empty; no running job submitted by dwong; no foreign job was touched.

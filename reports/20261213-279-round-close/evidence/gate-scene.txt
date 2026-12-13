@@ -1,0 +1,42 @@
+# Gate STOP scene preservation check — 2026-12-13T09:58:07Z
+host: deepthought (dwong); read-only listing/hashes; no wrapper invocation, no partition access
+
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+## gate root
+total 181
+drwxr-xr-x   4 dwong cms   13 Dec 13 10:15 .
+drwxr-x--- 126 dwong cms  160 Dec 13 10:17 ..
+-rw-r--r--   1 dwong cms 1582 Dec 13 10:15 ATTEMPT.json
+drwxr-xr-x  16 dwong cms   24 Dec 13 07:12 checkout
+drwxr-xr-x  16 dwong cms   24 Dec 13 10:12 checkout-40f1ad9f
+-rw-r--r--   1 dwong cms  261 Dec 13 10:13 G5_DEST.sha256
+-rw-r--r--   1 dwong cms  261 Dec 13 10:13 G5_SOURCE.sha256
+-rw-r--r--   1 dwong cms 7372 Dec 13 10:12 preflight-40f1ad9f.log
+-rwxr-xr-x   1 dwong cms 6102 Dec 13 10:10 preflight-40f1ad9f.sh
+-rw-------   1 dwong cms 3046 Dec 13 10:13 receipts-attempt-40f1ad9f.sh
+-rw-r--r--   1 dwong cms  991 Dec 13 10:14 step5-40f1ad9f.log
+-rwxr-xr-x   1 dwong cms 4152 Dec 13 10:14 step5-40f1ad9f.sh
+-rw-r--r--   1 dwong cms 1051 Dec 13 10:15 stop-evidence.txt
+
+## checkout HEAD and cleanliness
+40f1ad9fd09cafe1d0770b0b5506615672780b75
+dirty_lines=0
+
+## step-5 / step-6 output directories
+ABSENT results/r1/evidence/d8_gate_step5
+ABSENT results/r1/evidence/d8_gate_step6
+
+## preserved hashes
+7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819  /work/dwong/c3_gate_read_20261212/ATTEMPT.json
+25dc43e25ea4fed30613bd1e0c9c0e68962e26c94834ede46222fd6c4e425f6c  /work/dwong/c3_gate_read_20261212/step5-40f1ad9f.log
+"final_status": "stop"
+"status": "refused"
+
+## G.5 staged manifests
+13ea1ea5ec3424038ba622e2a80a4ef9dc7a7ce8071ac98ecc83dca97bd6c897  /work/dwong/c3_gate_read_20261212/G5_SOURCE.sha256
+13ea1ea5ec3424038ba622e2a80a4ef9dc7a7ce8071ac98ecc83dca97bd6c897  /work/dwong/c3_gate_read_20261212/G5_DEST.sha256
+G5_MANIFESTS_IDENTICAL
+
+## gate transfer branches on origin
+gate_transfer_branch_count=0

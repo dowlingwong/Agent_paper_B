@@ -1,0 +1,8 @@
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+Machine                  Name                                         State     Activity Start Gpus
+deepthought.etp.kit.edu  slot1@deepthought.etp.kit.edu                Unclaimed Idle     false 2   
+deepthought2.etp.kit.edu slot1@deepthought2.etp.kit.edu               Unclaimed Idle     false 1   
+g3609.nemo.privat        slot1@nemo2_gpu-09b348752d@g3609.nemo.privat Unclaimed Idle     false 1   
+g4401.nemo.privat        slot1@nemo2_gpu-908f5a3830@g4401.nemo.privat Unclaimed Idle     false 1   
+g4401.nemo.privat        slot1@nemo2_gpu-d70a8997c9@g4401.nemo.privat Unclaimed Idle     false 1   

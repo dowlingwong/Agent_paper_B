@@ -1,0 +1,47 @@
+# Read-only host state — 2026-12-13T09:57:26Z
+
+## TASL-2 (tasl2)
+TASL-2
+32
+ 01:58:08 up 10:00,  0 users,  load average: 0.31, 0.20, 0.17
+NVIDIA GeForce RTX 4090, 24564 MiB, 394 MiB, 0 %, 580.196.11
+no server running on /tmp/tmux-1008/default
+
+## TASL-7 (tasl7)
+TASL-7
+24
+ 01:57:31 up 6 days,  1:13,  0 users,  load average: 0.00, 0.07, 0.42
+NVIDIA GeForce RTX 4090, 24564 MiB, 48 MiB, 0 %, 580.196.07
+Field "user" is not a valid field to query.
+
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+
+## Ada (ada_server)
+ucrtasl
+96
+ 01:57:47 up 72 days, 12:21,  0 users,  load average: 22.97, 26.28, 34.64
+0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 6175 MiB, 100 %, 545.23.08
+1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 6236 MiB, 99 %, 545.23.08
+2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 12033 MiB, 38 %, 545.23.08
+3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 12017 MiB, 50 %, 545.23.08
+4, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 12033 MiB, 49 %, 545.23.08
+5, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 13736 MiB, 49 %, 545.23.08
+6, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 3198 MiB, 96 %, 545.23.08
+7, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 3177 MiB, 96 %, 545.23.08
+hfheld: 1 windows (created Sat Dec 12 22:45:03 2026)
+hfmig: 1 windows (created Sat Dec 12 22:44:58 2026)
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+
+## deepthought
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+deepthought
+ 10:57:38 up 116 days,  4:16,  1 user,  load average: 1.12, 0.90, 0.92
+              total        used        free      shared  buff/cache   available
+Mem:            503          23         339           3         139         472
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 0 MiB, 2 %
+no server running on /tmp/tmux-12100/default
