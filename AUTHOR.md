@@ -57,6 +57,9 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    equivalence claim; (3) add post-hoc run-matched Y(w), rule-skip, duplicate and calls-per-run counts to the D.3 appendix, pacing attribution
    left open. Recommendation: approve all three.
    Proposed reply (NOT yet given by the author): `信息消融三项按建议：只批准 §1 元数据清点（CPU、≤1 CPU 小时、无 GPU、不打分，计数前冻结匹配规则与上下文模型）；八个 A5−LADDER 区间作为事后、描述性、未校正记录（合并 −0.006 [−0.187, +0.177]），不新增检验族、不作等价结论；D.3 附录加入事后的 run 对齐 Y(w)、跳过、重复和每 run 调用数，节奏归因待 live F 对 M 比较`
+8. **Coming: C1 chain rebind (R1-C1-CHAIN-REBIND, option A recommended).** Label-free check PASS on the rebind pin (576/576 campaigns,
+   10,011 proposals, 963 kept; only release.py/audit.py differ, as disclosed). Row text being finalized (local/20261213-14) and reviewed;
+   the signature item comes here next. C1 does not block the gate.
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 
