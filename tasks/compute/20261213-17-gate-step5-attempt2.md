@@ -29,3 +29,11 @@ predictions ba72b524/662991fa, receipts 5cdc1989/ac08fce0/18f2fb90). Proceed: fe
 
 ## main = 5ecbc539ce70ccc266087d45416ae5343d909dd8 (primary capture published; hash-only check PASS: gate_report.json + input.json match SHA256SUMS;
 no statistical_stop.txt). Proceed: fetch, verify HEAD == origin/main, then `capture dup_secondary`.
+
+## 13 Dec ~16:40 — dup_secondary disposition (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+Report b96beebce: the capture DRIVER exited at line 32 (`RUN_OUTPUT: unbound variable`, set -u) at 14:31:16Z BEFORE invoking the wrapper; no gate
+command ran; dup_secondary/ absent; log 4c3d0947…; ATTEMPT record c4360302… marks driver_error_before_invocation. Ruling: an operator-driver
+error before any read; the dup_secondary single-read path is unconsumed; recorded as a deviation (PLAN row after utility). **Go:** fix the driver
+(quote/define the variable; run `bash -n` and a dry `set -u` check with a stub command first), keep the failed log, then run
+`"$PY" -m r1.c3.d3_gate_output capture dup_secondary` ONCE from the same checkout at origin/main 5ecbc539c; publish to gate-20261213-a2-dup-secondary.
+Any wrapper refusal = STOP. Main stays frozen.
