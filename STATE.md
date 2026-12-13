@@ -256,6 +256,10 @@ I1/I3/N14 delivered (339 batch tests; real TASL run) → tier-E with local -17. 
 merge onto db57e6ef3; 11 pins untouched). Card compute/20261213-17: Part A host symlink/receipt preflight now; Part B (attempt 2) after C1
 publication → main unfreeze → merge 0b4d75a9 → FINAL_MAIN.
 
+**14:38 inspection:** holder OK; panes alive. Local -17 I2 caps delivered (1404cc85; suite 0 new) → batch delta tier-E with Compute -16.
+Writer -23 prediction rule → re-check. Compute -14 interim storage inventory (2da6b543: df/quota + class totals; 216 UNKNOWN). C1 attempt 2 and
+gate Part A wait for Compute's next round. Migration phase 2: 187 items; free 297 GiB. Main frozen at db57e6ef3 (C1).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
