@@ -1,6 +1,6 @@
 # Paper B external budget pilot P · unsigned launch declaration
 
-**Draft for review · revision 3 · writer/20261213-21 · 13 December 2026**
+**Draft for review · revision 3 with P1 · writer/20261213-21 · 13 December 2026**
 
 Does Kev gain more over a fitted task threshold when both searches can spend
 40 training runs instead of five? We have no measurement of that change.
@@ -53,8 +53,8 @@ namespace_and_replay_receipt_sha256: <pin>
 stage_manifest_sha256: <pin>
 validator_and_tests_sha256: <pin>
 ledger_adapter_monitor_checker_sha256: <pin>
-batch_scheduler_commit: <pin>
-scheduler_tier_e_delta_acceptance_sha256: <pin>
+batch_scheduler_commit: f30321feb6ffbac051fcbcdb283ca7e5999dd533
+scheduler_tier_e_delta_acceptance_sha256: f421e9df0d5b58e3f0f9d9566ed8efad987318354ad52f56061a7b545b3d71af
 deployment_and_service_manifest_sha256: <pin>
 isolation_and_charge_receipts_sha256: <pin>
 capacity_limits_and_reservation_model_sha256: <pin>
@@ -81,7 +81,7 @@ signature fields and the review's own reference. Record the signed bytes'
 digest in PLAN. Verify current authority, launch checks, every digest and
 all live limits again at dispatch. Resolve any conflict before signing.
 
-### Who supplies each missing field
+### Who supplies the launch inputs
 
 Local means local/20261213-15 and the accepted batch validator. Compute
 means compute/20261213-13. The coordinator must assign any uncovered
@@ -103,15 +103,15 @@ to avoid hashing a file inside itself.
 | `stage_manifest_sha256` | Coordinator | Ordered roster, permissions, limits and batch boundaries |
 | `validator_and_tests_sha256` | Local | Manifest, seed and signature checks with negative tests |
 | `ledger_adapter_monitor_checker_sha256` | Local | Integrated ledger and checker with Compute's adapter and monitor |
-| `batch_scheduler_commit` | Local | Exact integrated scheduler commit with Compute's adapter and I1–I3 closed |
-| `scheduler_tier_e_delta_acceptance_sha256` | Coordinator | Independent acceptance covering that commit and the checks below, separate from the launch review |
+| `batch_scheduler_commit` | Local | Bound above. Verify the launch tree uses this scheduler unchanged |
+| `scheduler_tier_e_delta_acceptance_sha256` | Coordinator | Bound to Tier E §10. Verify separately from the launch review |
 | `deployment_and_service_manifest_sha256` | Compute | Ada device, model, runtime and service identities |
 | `isolation_and_charge_receipts_sha256` | Compute | A/A, cancellation, overlap, four charges and host reconciliation |
 | `capacity_limits_and_reservation_model_sha256` | Compute | Measured rates, quantiles, idle costs and cutoff tests |
 | `signed_launch_checks_sha256` | Compute | Pinned preflight including Local's signature validator |
 | `tier_e_review_path` | Coordinator | Fresh independent launch review |
 | `tier_e_review_sha256` | Coordinator | Digest of that acceptance |
-| `cleared_lanes` | Compute | Cleared lane count and lease evidence in the deployment manifest |
+| `cleared_lanes` | Compute | Two lanes with distinct card reservations and P1 checks in the deployment manifest |
 
 Local must confirm the literal coordinator string passes on a signed
 fixture. Reject this draft, absent UTC, wrong signer, stale row, changed
@@ -256,7 +256,8 @@ CPU-hours. No pilot cost or feasibility result has been measured here.
    reservation expires only under the same atomic test. Prove with two
    active lanes that the guard can halt owned work within the allocation
    even between polls. If that cannot be enforced, do not launch. Freeze
-   on stale or missing charges, failed admission or a forecast overrun.
+   on stale or missing charges, failed budget admission or a forecast
+   overrun.
    **Immediately STOP at 65 GPU-hours**, preserve the scene and report
    the pilot incomplete and unusable for sizing. Never infer a scientific
    outcome from an interrupted run.
@@ -267,19 +268,53 @@ currency and disk separately. Each volume needs outstanding reserved
 writes plus candidate peak plus 5 GiB free. Report each notification
 crossing once, immediately.
 
-The pilot runs **only through the batch scheduler**. A dedicated driver
-is ineligible. Before signing, bind the five checks from
-[Tier E §8.5](https://github.com/dowlingwong/Agent_paper_B/blob/4650d4dcc77ded3e44b23460f2f6b1e84be0dbf2/docs/r1/reviews/BATCH_ADAPTER_TIER_E_REVIEW_20261213.md)
-to the scheduler commit and review bundle (Compute -16 and Local -17).
+### Scheduler acceptance and Ada admission (P1)
 
-1. Close I1 and I2. Freeze on cap or storage refusal and reconcile generated
-   caps with reservations in the same units.
-2. Close I3. Meter each card across the full session, including descendants
-   such as the model server.
-3. Repeat the end-to-end check with generator-default caps and nonzero
-   charges. Verify closure without a stall.
-4. Reconcile GPU-hours in a real-host tmux run on an admitted Ada card.
-5. Obtain fresh Tier E delta acceptance of these fixes and receipts.
+The pilot runs **only through the batch scheduler** using the production
+CLI. A dedicated driver is ineligible. The scheduler pin is the main merge
+of `b0953f47d`. [Tier E §§8.5–10](https://github.com/dowlingwong/Agent_paper_B/blob/a4eaa543e73eb8e51bf3aae27ce181ed63d95a33/docs/r1/reviews/BATCH_ADAPTER_TIER_E_REVIEW_20261213.md#10-c1c4-re-check-13-dec)
+accepted the scheduler for pilot use subject to P1. The acceptance field
+hashes the original bytes from `## 10. C1–C4 re-check 13 Dec` through EOF,
+including the final newline. The full review SHA-256 is
+`7ee071fbd07be3ef63bc9efb844b749323b406970c70d3ec94e1fca7b7cfad79`.
+Retain the five §8.5 checks in the review bundle. Verify I1–I3 closure
+(cap and storage refusals, matching units and session-wide metering),
+verified closure without a stall at default caps with nonzero charges,
+the live Ada tmux receipt and the independent delta verdict. The launch still needs its own
+review of the integrated runner, limits and receipts.
+
+**P1(a) applies at this pin.** Compute must reserve two empty RTX 6000 Ada
+cards, one per lane. Record UUIDs, leases and occupancy over repeated
+observations. At each admission require the production `assert_free`
+check to pass with no foreign compute app. Never override `gpu_probe`.
+The C1 engineering probe tested accounting on an occupied card using a
+visibility check. It cannot establish eligibility for this pilot. If two
+cards cannot be reserved, defer. P1(b) would require new scheduler and
+review pins. Compute would first have to implement and test R1-CARD-SHARE,
+specify a free-memory floor, record foreign process counts and memory,
+demonstrate isolation and obtain independent Tier E acceptance.
+
+- Leave `BATCH_GPU_HOURS` unset for the monitor and every wrapper, including
+  on restart. Freeze on an override or missing sample. A reported charge
+  below the sampled host lower bound beyond tolerance freezes dispatch.
+  This check is one-sided. There is no independent scheduler charge source.
+  The scheduler takes Local's driver-reported resources without checking
+  them against process counters. Keep the independent 65 GPU-hour fence
+  above. All three accounting gaps must close before an evidence stage.
+- Bind every manifest cap in its own units, including CPU and device hours,
+  GPU-hours, tokens, USD and per-arm and per-worker unit counts. Before
+  signature require explicit positive limits in seconds for
+  `stop.liveness_timeout_seconds` and `accounting.max_charge_age_seconds`
+  in the pinned manifest. Exceeding either freezes dispatch for engineering
+  review. Elapsed time never determines an outcome. At the 60-second poll
+  cadence, freeze on the fifth consecutive transient refusal for a root
+  across restarts. A sibling holding the card does not advance this count.
+  A hard cap or disk shortfall freezes dispatch immediately.
+- Carry worker findings 1–4 as accepted pilot limitations. An environment
+  override can prevent reconciliation on restart, so reconcile outstanding
+  work read-only. A pending retry can appear to hold a card, sibling waits
+  log an event each tick, and a very short positive sample can round to
+  zero. Check ownership and raw charges before clearing discrepancies.
 
 A missing receipt or an unmetered child must freeze dispatch.
 
@@ -306,8 +341,8 @@ first responses, sibling sentinel, cancellation isolation, lost replies,
 orphan detection and cost reconciliation. Test serial and overlapping service
 contexts with independent tokens, request IDs, ports, paths, caches and
 leases. Verify device visibility before service start and occupancy after it.
-No shared mutable state. Use at most two proven lanes, one root per lane.
-Use one lane only with independent serial clearance. Otherwise do not start.
+No shared mutable state. Clear both lanes under P1 before launch. Admit
+at most one root per lane.
 
 ## Collection and stops proposed for signature
 
@@ -419,12 +454,13 @@ requires a new decision, review, resources, manifest and signature.
 
 **R1-B-BUDGET-PILOT-P** (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)
 would authorize only the pinned external development
-pilot P through the reviewed batch scheduler with I1–I3 closed,
+pilot P through the reviewed batch scheduler with I1–I3 closed and P1(a) met,
 including terminal audits and verified collection under this note.
-Limit to 56 roots, 224 campaigns, seven batches, at most two cleared lanes
-and 65 GPU-hours all-in. Permit only the specified refill and same-stage
-handoff and the §4 infrastructure exception above (one whole-root
-re-attempt per root, four total). Require expected cost ≤32 GPU-hours,
+Limit to 56 roots, 224 campaigns, seven batches, two cleared lanes on
+separate reserved empty Ada cards and 65 GPU-hours all-in. Permit only
+the specified refill and same-stage handoff and the §4 infrastructure
+exception above (one whole-root re-attempt per root, four total).
+Require expected cost ≤32 GPU-hours,
 dynamic p99 admission and immediate STOP at 65. No test access,
 analysis, release, stage 1 or D.3 change. Bind the signed note digest,
 review, code, manifest, launch checks and limits before execution.
