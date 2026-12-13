@@ -2,7 +2,21 @@
  "attempt": 2,
  "attempt_1_sha256": "7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819",
  "authority": "compute/20261213-17 Part B; PLAN R1-GATE-STEP5-ATTEMPT-2; coordinator card 13 Dec ~15:45",
- "captures": {},
+ "captures": {
+  "primary": {
+   "branch": "gate-20261213-a2-primary",
+   "commit": "5ecbc539ce70ccc266087d45416ae5343d909dd8",
+   "files": {
+    "SHA256SUMS": "ef738067864f07846e8c05fa1f0a87336484a8eb2c41ff919394147411459760",
+    "gate_report.json": "529fbc67661cdc10af683f2e28be85554838888bd50dd232c32b9fae5a700956",
+    "input.json": "efbf8e31f5e756a188b4ef7b4bdb18ac67e3fa29e9c113ee1207c2d8a16238f5"
+   },
+   "statistical_stop_present": false,
+   "status": "published",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
  "checkout": "/work/dwong/c3_gate_read_20261212/attempt-02/checkout",
  "expected_main": "d6a30f30064c7ac4b35ab676164f95c9fe316410",
  "host": "deepthought",
@@ -17,6 +31,7 @@
   "six_receipts_recorded": true,
   "tip": "61d86dad314e5c32173a54bc672a1ae3285c8426"
  },
+ "primary_published_utc": "2026-12-13T14:29:25.957707+00:00",
  "release_receipts": {
   "g5_test": "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465",
   "g5_traindev": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
@@ -44,6 +59,6 @@
   "status": "published"
  },
  "started_utc": "2026-12-13T14:24:19.306922+00:00",
- "status": "step5_published",
+ "status": "primary_published",
  "step5_published_utc": "2026-12-13T14:26:38.257912+00:00"
 }
