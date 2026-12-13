@@ -355,3 +355,84 @@ The addendum is the last fenced JSON block of a Markdown file kept outside the c
 - proposer identity, and a TASL-7 attestation that has a different GPU, is dated after `2026-12-13T11:06:17Z` and is no more than 24 h old at launch;
 - the run-budget basis;
 - the fixed E1 fixture path and SHA-256.
+
+---
+
+## Health adapter and Compute launch pin map (2026-12-13, evening)
+
+### 1. Local health adapter: **ACCEPT**
+
+**What was reviewed.**
+- Branch `local-20261213-22-d3c-health-adapter` @ `7492984277ddccee75229339d6c8bce87bbf59f1`.
+- `tools/d3c_health_adapter.py`, SHA-256 `02e745223e5cc35eb64a10c9d1e103740ceb32637a55a7d8a6a61be4cce51c8d` (recomputed).
+- Worker review: `1a1232d4c` (ACCEPTED). Local report: `443918402`.
+
+**`/health` behaviour.**
+- It is computed live on every request. Nothing is cached or hard-coded.
+- Each request checks all of the following:
+  - the `/proc/<pid>/exe` basename is `llama-server`;
+  - the PID in `stat` matches;
+  - there is exactly one IPv4 listener on `127.0.0.1` or `0.0.0.0` port 8095, and that socket inode is among the server's file descriptors;
+  - the server holds an exclusive whole-file `FLOCK WRITE` on the lease file, with device and inode matching the lease path;
+  - `nvidia-smi` reports exactly one GPU UUID for the PID;
+  - upstream `/health` returns `200` with `{"status":"ok"}`, framed unambiguously, with no duplicate keys and at most 64 KiB.
+- The identity tuple is captured before and after the upstream call and must be unchanged.
+- Any failure returns `503`.
+
+**`/v1/*` relay.** Requests go only to `127.0.0.1:8095`. Entity bytes are relayed exactly. Chunked and streaming bodies are preserved, and only hop-by-hop headers are reframed. Paths outside `/v1` get `404`.
+
+**Tests.** Harness `100dd560`, fresh clone:
+- `test_d3c_health_adapter.py` together with `test_d3c_smoke.py`: **64 passed, 1 skipped** (Linux-only test).
+- The test exercises the real `d3c_smoke._validate_live_proposer` through the adapter, with no mocking of the driver. A matching attestation is accepted. A changed PID, GPU or lease is rejected with "health identity differs".
+
+**Where the adapter's pin goes.**
+- The driver's `proposer_identity` schema has exactly eight keys, so an adapter key cannot go there. `server_build_sha256` stays the digest of the llama-server binary.
+- `base_url` in the identity, the attestation and `runtime.proposer` must be the adapter's `/v1` URL. That is the network endpoint the note binds.
+- Bind the adapter as an extra runtime-JSON key. `validate_runtime_files` checks required keys only, so extra keys are allowed. Suggested key: `proposer_adapter: {path, sha256 02e74522…, commit 7492984, argv}`. Also bind the full llama-server argv, which covers the note's "flags".
+- The chain runtime hash → `spec.notes.smoke_runtime_sha256` → addendum `launch_spec_sha256` then binds both.
+- **Compute must rehash the adapter file before attestation and again before launch.** This check is procedural; the driver does not verify it.
+- This is consistent with the signed note's "proposer file/server/flags/schema and network endpoint". No change is needed to the note or the driver.
+
+### 2. Compute pin map proposal (`0e8536d31`): **REJECT as proposed — three blockers.** Every proposed value that I could check is correct.
+
+**Values I recomputed or verified:**
+
+| Item | Value | How verified |
+|---|---|---|
+| `a3_model` | `a5ca8500…` | `sha256(ckpt‖calib)` matches the `learned.py:197` construction |
+| `start_code` | `f2823aaf…` | `_node_code_manifest` on the fresh `100dd560` node: 17 files |
+| `timeout_basis` | `7ff3c95b…` | file hash at the launch commit; FMNIST `slowest_census_seconds` 40.795 → 3× = 122.385 s, which matches the G.1b note |
+| `dataset` | `24cb3448…` | the G.1b census-erratum value |
+
+The `analysis`, `a2_constants`, `a5_model` and `arms_frozen_record` pins equal the signed values. The placement terms sum to 19,600 ≤ 24,564 MiB.
+
+**Blockers:**
+
+- **P-1 `sidecar_command` (Local + Compute).** No reviewed D.3c A5 launcher exists.
+  - `serve.py --torch` uses `TorchLoraLoader`.
+  - `learned.serve_a5` accepts only a D.3b stage-b manifest.
+  - **Fix.** Write a small reviewed launcher outside the launch tree that:
+    - runs `bind_d3c_a5(...)` → `d3c_sidecar.serve(...)` → `start` on a loopback port;
+    - exits with rc 0 on SIGINT;
+    - requires `CUDA_VISIBLE_DEVICES` to be the TASL-2 UUID;
+    - sets `PYTHONPATH` to the launch checkout.
+
+    Set `sidecar_runtime_path` to that launcher file and `pins.sidecar` to its SHA-256, so the driver checks the launcher's hash. The note leaves the serving runtime pin to be completed.
+- **P-2 worker interpreter (Compute).**
+  - The run budget of 122.385 s, the node spec and the census all come from the G.1b FMNIST environment `torch312` on TASL-2. `trackp-gpu` is needed only by the driver, for A3/`lightgbm` and A5.
+  - **Fix.** Set `interpreter` and the `worker_runtime` record to the G.1b `torch312` environment. Run the driver itself under `trackp-gpu`, or show that `trackp-gpu` runs the FMNIST worker the same way.
+- **P-3 host name (Compute).**
+  - `LocalHostProbe` records `socket.gethostname()`.
+  - C8 `admit` refuses unless `request.host == host` (`d3c_placement.py:223`).
+  - **Fix.** `worker.host` and `placement.host` must be the literal output of `socket.gethostname()` on TASL-2. Check this before publishing. If it is not `TASL-2`, the name-based guard for CPUs 8–11 will not fire, but the proposed CPU list already excludes them.
+
+**Still to complete before the runtime and the launch spec are hashed:**
+
+- **Launch-spec node fields.** `node_spec_path` and `node_spec_sha256` must name the isolated FMNIST spec: `isolation` not null, `val_accuracy`, a 9,380-step budget. Also `gpu_models` exactly as `nvidia-smi` prints it, and `metric_directions`.
+- **Node directory.** Stage `node_dir` with `data` as an external symlink.
+- **Worker cgroup.** `worker_cgroup_parent` must be a delegated cgroup v2 subtree used only by worker runs: `-p Delegate=yes`, `memory.max` = `8G`, `memory.swap.max` = 0. The driver and the A5 sidecar must not run inside that 8 GiB limit.
+- **Process lists.** `own_pids`; `worker_pids` = `[]`; `unisolated_reason`.
+- **Proposer block.** The adapter `base_url`, `gemma4_31b`, `max_tokens`, temperature 0.2, `cache_prompt` false. The identity has `context_tokens` 32768 and `thinking` false; both match the llama-server argv.
+- **Fixture.** `fixture_e1_record` path and hash (`f9948ba0…`).
+- **File-pin maps.** `paper_file_pins` must include `d3c_smoke`, `d3c_control` and `d3c_runner`. `harness_file_pins` must include `campaign_v2_diff`.
+- **Placement figures.** `required_worker_mib` = 8192 is a conservative bound taken from the cgroup, not a measured GPU peak. `required_sidecar_mib` = 9360 is the measured peak from Ada in D.3b. Both are acceptable for the engineering smoke if disclosed. The TASL-2 peak is recorded at first admission.
