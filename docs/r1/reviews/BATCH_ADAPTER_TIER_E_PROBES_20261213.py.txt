@@ -1,0 +1,409 @@
+"""Tier-E adversarial probes (scratch; not committed to the author's branch).
+
+Each test asserts the CURRENT behaviour; a test named ``test_FINDING_*`` passing
+means the finding reproduces.
+"""
+from __future__ import annotations
+
+import os
+import signal
+import subprocess
+import sys
+import time
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+from r1.batch import manifest as mf
+from r1.batch.adapter import SubprocessAdapter, SyntheticAdapter, TmuxAdapter, LostAck
+from r1.batch.ledger import Ledger, Fenced, WriterBusy
+from r1.batch.monitor import Monitor
+from r1.batch.wrapper import _verify_command
+
+REPO = Path(__file__).resolve()  # placeholder
+REPO_ROOT = Path(os.environ["REVIEW_REPO"]).resolve()
+
+
+def doc(run_root, roots, *, concurrency=1, retry_allow=(), accounting=False, code_root=None, cmd=None, kind="synthetic", gpu=None):
+    host = {"kind": kind, "run_root": str(run_root)}
+    if code_root:
+        host["code_root"] = str(code_root)
+    return {
+        "schema": "r1.batch.stage/v1",
+        "stage_id": "tier-e-probe",
+        "stage_digest": "e" * 64,
+        "authorization": {"authorized": True, "scope": "engineering"},
+        "host": host,
+        "roots": [
+            {"root_id": r, "command": cmd or ["python3", str(Path(run_root) / "unit.py")],
+             "reserved_bytes": 0, "peak_bytes": 0, **({"gpu_uuid": gpu} if gpu else {})}
+            for r in roots
+        ],
+        "batch": {"size": len(roots), "concurrency": concurrency},
+        "caps": {"max_units": len(roots), "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0},
+        "retry": {"allowlist": list(retry_allow), "max_per_unit": 1, "streak_limit": 2},
+        "accounting": {"require_independent_charge": accounting},
+    }
+
+
+def build(tmp_path, roots, **kw):
+    run_root = tmp_path / "run"
+    run_root.mkdir(exist_ok=True)
+    (run_root / "unit.py").write_text("print('unit')\n")
+    adapter = kw.pop("adapter", None) or SyntheticAdapter(tmp_path / "sched")
+    monitor_kw = kw.pop("monitor_kw", {})
+    m = mf.validate(doc(run_root, roots, **kw))
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    return Monitor(m, adapter, ledger, owner="probe", host="h", **monitor_kw), adapter, ledger
+
+
+def name_of(mon, rid, attempt=1):
+    key = mon.key_for(mon.manifest.root(rid))
+    return key, mon.remote_name(key, attempt)
+
+
+# ---------------------------------------------------------------- 1. exclusions
+def test_FINDING_symlinked_code_root_reaches_r1_c3_gate(tmp_path):
+    """Lexical scan runs on the literal path only; a symlinked root resolves into r1/c3."""
+    run_root = tmp_path / "run"; run_root.mkdir()
+    link = tmp_path / "stagecode"
+    link.symlink_to(REPO_ROOT / "r1" / "c3")
+    for target in ("gate.py", "arms_freeze.py", "d3_analysis.py", "gate_input_builder.py"):
+        m = mf.validate(doc(run_root, ["x"], code_root=link, cmd=["python3", str(link / target)]))
+        r = m.roots[0]
+        # the execution-time re-check passes too (no execution performed here)
+        assert _verify_command(list(r.command), [str(run_root), str(link)], r.script_index, r.script_sha256, r.executable_sha256) is None
+        assert Path(r.command[1]).resolve() == (REPO_ROOT / "r1" / "c3" / target).resolve()
+
+
+def test_FINDING_code_root_slash_is_accepted(tmp_path):
+    run_root = tmp_path / "run"; run_root.mkdir()
+    m = mf.validate(doc(run_root, ["x"], code_root="/", cmd=["python3", str(REPO_ROOT / "tools" / "coordinator_status.py")]
+                        if (REPO_ROOT / "tools" / "coordinator_status.py").exists() else ["python3", str(REPO_ROOT / "r1" / "harness.py")]))
+    assert m.host["code_root"] == "/"
+
+
+def test_lexical_probes_refused(tmp_path):
+    run_root = tmp_path / "run"; run_root.mkdir()
+    (run_root / "u.py").write_text("")
+    bad = [
+        ["python3", "-c", "import r1.c3.release"],
+        ["python3", "-m", "r1.c3.gate"],
+        ["python3", "-mr1.c3.gate"],
+        ["python3", "-Wignore", str(run_root / "u.py")],
+        ["python3", "-X", "importtime", str(run_root / "u.py")],
+        ["bash", "-c", "true"],
+        ["bash", "-lc", "true"],
+        ["env", "python3", str(run_root / "u.py")],
+        ["/usr/bin/env", "python3", str(run_root / "u.py")],
+        ["python3", "u.py"],
+        ["python3", str(run_root / ".." / "run" / "u.py")],
+        ["python3", str(REPO_ROOT / "r1" / "c3" / "release.py")],
+        ["python3", str(REPO_ROOT / "R1" / "C3" / "Gate.py")],
+        ["python3", "-I", "-c", "x"],
+        ["python3", str(run_root / "u.py"), "-c"],  # this one is ACCEPTED (data after script)
+    ]
+    accepted = []
+    for cmd in bad:
+        try:
+            mf.validate(doc(run_root, ["x"], cmd=cmd))
+            accepted.append(cmd)
+        except mf.ManifestError:
+            pass
+    assert accepted == [["python3", str(run_root / "u.py"), "-c"]]
+
+
+def test_FINDING_unit_child_inherits_repo_on_pythonpath(tmp_path):
+    """SubprocessAdapter puts the checkout on PYTHONPATH for the wrapper; the unit child inherits it,
+    so any stage-local script can `import r1.c3.<anything>` without naming it in the manifest."""
+    run_root = tmp_path / "run"; run_root.mkdir()
+    script = run_root / "probe.py"
+    script.write_text(
+        "import os, sys, pathlib\n"
+        "hits=[p for p in sys.path if p and (pathlib.Path(p)/'r1'/'c3'/'gate.py').exists()]\n"
+        "pathlib.Path('reach.txt').write_text(repr(hits))\n"
+    )
+    m = mf.validate(doc(run_root, ["x"], kind="local", cmd=[os.path.basename(sys.executable), str(script)]))
+    led = Ledger(tmp_path / "ledger", stale_after_s=0)
+    mon = Monitor(m, SubprocessAdapter(), led, owner="p", host="h")
+    mon.run_once()
+    _, name = name_of(mon, "x")
+    out = run_root / name / "reach.txt"
+    for _ in range(100):
+        if out.exists():
+            break
+        time.sleep(0.05)
+    assert out.exists() and "agent_paper_B" in out.read_text() or str(REPO_ROOT) in out.read_text()
+
+
+# ------------------------------------------------------------ 2. idempotency
+def test_replay_tick_after_verification_changes_nothing(tmp_path):
+    mon, ad, led = build(tmp_path, ["a"])
+    mon.run_once()
+    _, n = name_of(mon, "a")
+    ad.advance(n, "done", 0)
+    mon.run_once()
+    s1 = led.state()["units"]
+    seq1 = led.state()["seq"]
+    mon.run_once(); mon.run_once()
+    kinds = [e for e in led.state()["units"].values()]
+    assert led.state()["units"] == s1
+    assert ad.starts == 1
+
+
+def test_FINDING_conflicting_receipt_is_not_a_stage_halt_at_ledger_level(tmp_path):
+    mon, ad, led = build(tmp_path, ["a"])
+    mon.run_once()
+    k, n = name_of(mon, "a")
+    ad.advance(n, "done", 0)
+    mon.run_once()
+    assert led.state()["units"][k]["state"] == "verified"
+    # A second, conflicting receipt appended by any caller is accepted without a freeze.
+    led.record_receipt(k, False, ["conflict"], {"x": 1})
+    assert led.state()["units"][k]["state"] == "stopped"
+    assert led.frozen() is None
+    assert led.state()["counters"]["verified"] == 1  # counter not reversed
+
+
+def test_FINDING_late_first_attempt_after_retry_is_invisible(tmp_path):
+    """Lost ack -> two absence proofs -> retry attempt 2.  If attempt 1 then materialises
+    (hung submit / ssh delay / stale fenced writer), nothing detects the duplicate run."""
+    mon, ad, led = build(tmp_path, ["a"], retry_allow=("infrastructure_lost_ack",))
+    k, n1 = name_of(mon, "a", 1)
+    # simulate: reserve written, submit "lost" before reaching the adapter
+    real_submit = ad.submit
+    calls = []
+    def hung(*a, **kw):
+        calls.append((a, kw))
+        raise LostAck("hung")
+    ad.submit = hung
+    mon.run_once()
+    ad.submit = real_submit
+    mon.run_once(); mon.run_once()  # two absence checks -> retry -> attempt 2 submitted in the same tick
+    _, n2 = name_of(mon, "a", 2)
+    assert led.state()["units"][k]["remote_name"] == n2
+    # the delayed first submission now lands
+    a, kw = calls[0]
+    real_submit(*a, **kw)
+    (mon.run_root / n1).mkdir(parents=True, exist_ok=True)
+    assert ad.status(n1, mon.run_root / n1).state == "running"
+    assert ad.status(n2, mon.run_root / n2).state == "running"
+    r = mon.run_once()
+    assert mon.scan_orphans() == []      # attempt-1 name is treated as "known"
+    assert led.frozen() is None and r.frozen is None
+
+
+def test_FINDING_fence_not_rechecked_between_reserve_and_submit(tmp_path):
+    """Writer A reserves; A is stale (>stale_after_s) and B takes over; A's submit still reaches the adapter."""
+    run_root = tmp_path / "run"; run_root.mkdir(); (run_root / "unit.py").write_text("")
+    m = mf.validate(doc(run_root, ["a"], retry_allow=("infrastructure_lost_ack",)))
+    ad = SyntheticAdapter(tmp_path / "sched")
+    led_a = Ledger(tmp_path / "ledger", stale_after_s=0)
+    mon_a = Monitor(m, ad, led_a, owner="A", host="hA")
+    led_b = Ledger(tmp_path / "ledger", stale_after_s=0)
+    mon_b = Monitor(m, ad, led_b, owner="B", host="hB")
+    orig = ad.submit
+    def a_submit(*args, **kw):
+        # while A is "inside" submit, B takes over (A looks stale) and runs two ticks
+        mon_b.run_once(); mon_b.run_once(); mon_b.run_once()
+        return orig(*args, **kw)
+    ad.submit = a_submit
+    with pytest.raises(Fenced):
+        mon_a.run_once()
+    ad.submit = orig
+    k, n1 = name_of(mon_a, "a", 1)
+    _, n2 = name_of(mon_a, "a", 2)
+    assert ad.status(n1, run_root / n1).state == "running"   # A's late submit landed
+    assert ad.status(n2, run_root / n2).state == "running"   # B's retry also running
+    assert ad.starts == 2
+
+
+def test_two_writers_contend(tmp_path):
+    l1 = Ledger(tmp_path / "L", stale_after_s=120)
+    l2 = Ledger(tmp_path / "L", stale_after_s=120)
+    l1.acquire("one")
+    with pytest.raises(WriterBusy):
+        l2.acquire("two")
+
+
+def test_concurrent_append_processes_serialised(tmp_path):
+    code = (
+        "import sys; from r1.batch.ledger import Ledger, Fenced, WriterBusy\n"
+        "l=Ledger(sys.argv[1], stale_after_s=0)\n"
+        "ok=0\n"
+        "for i in range(200):\n"
+        "    try:\n"
+        "        l._token=None; l._state=None; l.acquire(sys.argv[2]); l.append('blocked_cap', unit='u'+sys.argv[2]); ok+=1\n"
+        "    except (Fenced, WriterBusy): pass\n"
+        "print(ok)\n"
+    )
+    procs = [subprocess.Popen([sys.executable, "-c", code, str(tmp_path / "L"), str(i)], stdout=subprocess.PIPE, text=True,
+                              env={**os.environ}) for i in range(3)]
+    outs = [int(p.communicate()[0].strip() or 0) for p in procs]
+    led = Ledger(tmp_path / "L")
+    from r1.batch.util import read_jsonl
+    events = read_jsonl(led.events_path)
+    seqs = [e["seq"] for e in events]
+    assert seqs == list(range(1, len(seqs) + 1)), "gap/duplicate seq under contention"
+
+
+# --------------------------------------------------------------- 3. retries
+def test_FINDING_streak_reset_by_late_success_of_earlier_root(tmp_path):
+    """Manifest order A,B,C.  First attempts: A ok (finishes LAST), B infra, C infra.
+    BATCH_EXECUTION §4: B and C are consecutive distinct roots -> stop before C's retry.
+    Implementation tracks completion order: A's late success empties the streak."""
+    mon, ad, led = build(tmp_path, ["A", "B", "C"], concurrency=2, retry_allow=("infrastructure_node",))
+    _, nA = name_of(mon, "A"); _, nB = name_of(mon, "B"); _, nC = name_of(mon, "C")
+    mon.run_once()                       # A, B submitted
+    ad.advance(nB, "failed", None, infrastructure_reason="infrastructure_node")
+    mon.run_once()                       # B failed -> streak [B] -> retry_pending; refill takes B retry
+    _, nB2 = name_of(mon, "B", 2)
+    ad.advance(nB2, "done", 0)
+    mon.run_once()                       # B retry verified; C submitted
+    ad.advance(nA, "done", 0)
+    mon.run_once()                       # A (earlier in manifest) completes late -> streak reset
+    assert led.state()["infra_roots"] == []
+    ad.advance(nC, "failed", None, infrastructure_reason="infrastructure_node")
+    mon.run_once()
+    kC = mon.key_for(mon.manifest.root("C"))
+    assert led.frozen() is None
+    assert led.state()["units"][kC]["state"] in ("retry_pending", "submitted", "reserved")
+
+
+def test_FINDING_failed_unit_retried_without_independent_charge(tmp_path):
+    mon, ad, led = build(tmp_path, ["a"], retry_allow=("infrastructure_node",), accounting=True)
+    k, n = name_of(mon, "a")
+    mon.run_once()
+    ad.advance(n, "failed", None, infrastructure_reason="infrastructure_node")
+    mon.run_once()
+    u = led.state()["units"][k]
+    assert u["charge_ok"] is None                 # charge unverified
+    assert led.frozen() is None                   # yet no freeze
+    assert led.state()["counters"]["retried"] == 1
+
+
+def test_scientific_failure_freezes_stage_not_retained(tmp_path):
+    mon, ad, led = build(tmp_path, ["a", "b"], retry_allow=("infrastructure_node",))
+    k, n = name_of(mon, "a")
+    mon.run_once()
+    ad.advance(n, "failed", 1)
+    mon.run_once()
+    assert led.state()["units"][k]["state"] == "failed"
+    assert "receipt_ok" not in led.state()["units"][k]          # no receipt for a failed attempt
+    assert led.frozen() and "not allowlisted" in led.frozen()["reason"]
+
+
+def test_operator_error_refused_invocation_with_lost_ack_is_retried(tmp_path):
+    """A refused invocation that happens to coincide with a lost ack looks 'absent' and is retried."""
+    mon, ad, led = build(tmp_path, ["a"], retry_allow=("infrastructure_lost_ack",))
+    k, _ = name_of(mon, "a")
+    ad.submit = lambda *a, **kw: (_ for _ in ()).throw(LostAck("refused remotely, rc=74, no status"))
+    mon.run_once(); mon.run_once(); mon.run_once()
+    assert led.state()["units"][k]["attempt"] == 2 and led.state()["counters"]["retried"] == 1
+
+
+def test_FINDING_tmux_ssh_failure_reads_as_absent_and_is_retried(tmp_path):
+    """TmuxAdapter.status maps any non-zero `cat` (ssh rc 255) to 'absent'."""
+    started = []
+    net = {"up": False}
+    def runner(argv):
+        if argv[:2] == ["tmux", "new-session"]:
+            started.append(argv[4])                 # remote side really started it...
+            return subprocess.CompletedProcess(argv, 255, "", "ssh: connection reset")  # ...ack lost
+        if argv[0] == "cat":
+            if not net["up"]:
+                return subprocess.CompletedProcess(argv, 255, "", "ssh: no route")
+            return subprocess.CompletedProcess(argv, 1, "", "No such file")
+        if argv[0] == "df":
+            return subprocess.CompletedProcess(argv, 0, "Avail\n999999999999999\n", "")
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    ad = TmuxAdapter(runner)
+    mon, _, led = build(tmp_path, ["a"], adapter=ad, retry_allow=("infrastructure_lost_ack",))
+    k, _ = name_of(mon, "a")
+    mon.run_once()           # submit -> AdapterError -> unknown
+    assert led.state()["units"][k]["state"] == "unknown"
+    mon.run_once(); mon.run_once()   # two "absence proofs" that are really ssh failures
+    mon.run_once()           # retry submits attempt 2
+    assert len(started) == 2
+
+
+# ------------------------------------------------------------ 4. isolation
+def test_FINDING_cancel_trusts_pid_in_unit_writable_status(tmp_path):
+    foreign = subprocess.Popen(["sleep", "30"], start_new_session=True)
+    try:
+        run_dir = tmp_path / "unit"; run_dir.mkdir()
+        from r1.batch.util import atomic_write_json
+        atomic_write_json(run_dir / "status.json", {"schema": "r1.batch.status/v1", "state": "running",
+                                                    "token": "tok", "pid": foreign.pid})
+        assert SubprocessAdapter().cancel("n", run_dir, "tok") is True
+        foreign.wait(timeout=5)
+        assert foreign.returncode == -signal.SIGTERM
+    finally:
+        if foreign.poll() is None:
+            foreign.kill()
+
+
+def test_FINDING_same_gpu_two_lanes_admitted_in_one_tick(tmp_path):
+    seen = []
+    mon, ad, led = build(tmp_path, ["a", "b"], concurrency=2, gpu="GPU-same",
+                         monitor_kw={"gpu_probe": lambda u: seen.append(u) or True})
+    mon.run_once()
+    assert ad.starts == 2 and seen == ["GPU-same", "GPU-same"]
+
+
+def test_disk_admission_formula(tmp_path):
+    from r1.batch.receipts import disk_admission, GIB
+    assert disk_admission(5 * GIB + 30, 10, 10, pending_bytes=10).ok
+    assert not disk_admission(5 * GIB + 29, 10, 10, pending_bytes=10).ok
+
+
+def test_disk_probe_failure_blocks(tmp_path):
+    mon, ad, led = build(tmp_path, ["a"])
+    ad.disk_free = lambda p: (_ for _ in ()).throw(OSError("stale nfs"))
+    r = mon.run_once()
+    assert r.blocked == 1 and ad.starts == 0
+
+
+def test_FINDING_subprocess_absence_ignores_launch_evidence(tmp_path):
+    """Lost ack after Popen: claim + launched.json (live pid) exist, status.json not yet written.
+    SubprocessAdapter.status() reports 'absent'; the monitor counts it as an absence proof."""
+    sleeper = subprocess.Popen(["sleep", "30"], start_new_session=True)
+    try:
+        ad = SubprocessAdapter()
+        mon, _, led = build(tmp_path, ["a"], adapter=ad, retry_allow=("infrastructure_lost_ack",))
+        k, n = name_of(mon, "a")
+        def lost(name, unit_key, command, run_dir, token, **kw):
+            run_dir.mkdir(parents=True, exist_ok=True)
+            (run_dir / "claim").write_text("x")
+            from r1.batch.util import atomic_write_json
+            atomic_write_json(run_dir / "launched.json", {"pid": sleeper.pid, "token": token})
+            raise LostAck("ack lost after Popen")
+        ad.submit = lost
+        mon.run_once()
+        mon.run_once(); mon.run_once()
+        assert led.state()["units"][k]["attempt"] == 2   # re-dispatched while attempt-1 pid is alive
+        assert sleeper.poll() is None
+    finally:
+        sleeper.kill()
+
+
+def test_print_reach(tmp_path, capsys):
+    run_root = tmp_path / "run"; run_root.mkdir()
+    script = run_root / "probe.py"
+    script.write_text("import sys, pathlib\npathlib.Path('reach.txt').write_text(repr([p for p in sys.path if (pathlib.Path(p)/'r1'/'c3'/'gate.py').exists()]))\n")
+    m = mf.validate(doc(run_root, ["x"], kind="local", cmd=[os.path.basename(sys.executable), str(script)]))
+    mon = Monitor(m, SubprocessAdapter(), Ledger(tmp_path / "ledger", stale_after_s=0), owner="p", host="h")
+    env_pp = os.environ.pop("PYTHONPATH", None)
+    try:
+        mon.run_once()
+    finally:
+        if env_pp is not None:
+            os.environ["PYTHONPATH"] = env_pp
+    _, name = name_of(mon, "x")
+    out = run_root / name / "reach.txt"
+    for _ in range(100):
+        if out.exists(): break
+        time.sleep(0.05)
+    print("REACH", out.read_text())
+    assert str(REPO_ROOT) in out.read_text()
