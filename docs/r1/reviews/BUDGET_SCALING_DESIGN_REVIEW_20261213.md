@@ -483,3 +483,72 @@ Scratch for this re-check is in `~/.paperb-coordinator/rev-budget-20261213/`: `p
    - The signed launch checks.
 5. **A fresh Tier E review of the launch commit** with all pins bound, covering the payload without the signature fields.
 6. **Coordinator signature, the PLAN row and an execution card.** Live limits are re-verified at dispatch.
+
+## Declaration re-check 13 Dec (revision 2)
+
+**What was checked.**
+
+- Draft: `docs/r1/authorizations/paper_b_budget_pilot_20261213.md` on branch `writer-20261213-20-budget-pilot-d1-d2` @ `4e43e2241a4cc79c7bd5ded9539b770ebb66dc11`. SHA-256 `42ff2811…1a1130`, matches the report.
+- Writer reports: `origin/coord/writer` `4d496892f`, reports -18 and -20.
+- Rules checked against: main `e2dc93b45`, including 13 Dec (f) R1-COORDINATOR-EXPERIMENT-AUTHORITY, (g) R1-COORDINATOR-PROTECTED-AUTHORITY and `BATCH_EXECUTION.md` §4.
+- Scheduler status: tier-E review `4650d4dcc` (`BATCH_ADAPTER_TIER_E_REVIEW_20261213.md` §8.4–8.5).
+- I diffed the draft against `101c6855f`.
+
+**Verdict: ACCEPTED WITH MINORS.** D1 and D2 are resolved. Three text minors remain (R1–R3 below). None of them changes the experiment. The 19 bindings remain open, and the declaration still cannot be signed until they exist.
+
+| Item | Revision 2 | Status |
+|---|---|---|
+| D1 signer | `signed_by: coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)`, `signed_utc: null`, `approved: false` | ✓ |
+| D1 PLAN row | "R1-B-BUDGET-PILOT-P (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)" | ✓ |
+| D1 planning base | `80431e48f`, which meets the ≥ (f) requirement | ✓ (see R1) |
+| D1 author-reserved list | Present, but it lists the scope of (f) only | **stale; see R1** |
+| D1 signature-code check | Local must show the literal coordinator string passes on a signed fixture, and that the draft, a missing UTC, a wrong signer, a stale row and a changed payload are all rejected. No signed file is edited. | ✓ |
+| D2 expected cost | Before launch, the expected all-in cost must be ≤ 32 GPU-h, taken from separately authorized non-evidence trials with published rates, overlap, startup, idle and shutdown, and no double counting. | ✓ |
+| D2 admission | Before every admission, including a re-attempt, the check `spent + in_flight + candidate_p99 <= 65` must pass atomically. The p99 distribution and its mapping to roots are bound. Future roots are not booked up front. | ✓ |
+| D2 enforcement | Each lane is fenced to its funded device time, with metering delay and shutdown reserved. The guard must be shown to work with two active lanes, including between polls. The stage STOPs immediately at 65, and the pilot is then incomplete and unusable for sizing. Compute -13's 4 GPU-h engineering limit is separate and does not add to 65. | ✓ |
+| Re-attempt | One whole-root re-attempt per root, 4 per stage. Allowed only for a classified host preemption or device loss before audit, with verified terminal state and reconciled charges. It uses a fresh attempt ID with the same command, seeds and order, charges the lost attempt in full, and stops on two consecutive distinct-root losses. This matches `BATCH_EXECUTION.md` §4 rule for rule. | ✓ |
+| Placement | Proposer and Kev both run on RTX 6000 Ada 48 GB only, together on one card per lane: two cards for two lanes. D26 determinism is verified there. TASL hosts supply CPU workers only, with identical pinned environments, and TASL-2 CPUs 8–11 are excluded. Audits run on deepthought CPU with ≤16 workers and ≥10 cores free. | ✓ |
+| Pin owner table | All 19 fields have an owner: Local (-15 plus the batch validator), Compute (-13) or the coordinator. Uncovered integration work must be assigned before signing. | ✓ |
+
+**Remaining minors.**
+
+- **R1 (authority text).** Since 13 Dec (g) R1-COORDINATOR-PROTECTED-AUTHORITY, protected reads and releases and changes to signed files, preregistrations or frozen analyses are also coordinator decisions, under that row's safeguards. The author now keeps only claims and scope, evidence-validity STOPs, deletion and credentials.
+  - Update the reserved-list sentence to match. This pilot needs no protected read, so the fix is wording only.
+  - Rebase `planning_base` to `e2dc93b45` or later, the main commit that contains (g).
+- **R2 (state the scheduler dependency as a binding).** The prose already requires the batch accounting fixes (Compute -16, Local -17), non-zero end-to-end charges, a real-host GPU-hour reconciliation and fresh Tier E acceptance. Make these bound inputs:
+  - the scheduler commit and the digest of the tier-E *delta* acceptance, either as new fields or folded into `ledger_adapter_monitor_checker_sha256` and `signed_launch_checks_sha256`;
+  - the five conditions of tier-E §8.5 listed by name.
+- **R3 (cosmetic).** The admission table header now says "excluding lost attempts". Add one line stating that re-attempt work is charged against the same 65 GPU-h and the same per-arm run and call limits. The re-attempt paragraph already implies this.
+
+**Scheduler or a dedicated driver?** The pilot **must run through the batch scheduler with I1–I3 closed**, or through a dedicated driver that independently meets the same five tier-E §8.5 conditions. A smoke-style driver alone is not enough.
+
+- `BATCH_EXECUTION.md` §1 lists a "B, T0 live ablation or budget block" as an ordinary scheduled stage. The D.3c smoke is listed separately, as a special engineering block with its own driver and approval.
+- The pilot has 7 batches, 2 lanes, refill and an infrastructure re-attempt rule.
+- D2's dynamic admission and STOP at 65 depend on exactly what I3 is missing: per-card, session-wide GPU-hour metering that covers grandchild processes such as llama-server.
+- They also depend on what I1 is missing: freezing, rather than silently stalling, on a cap or disk refusal.
+- A dedicated driver would have to reimplement that metering, the atomic admission, the freeze and the reconciliation, and then pass its own Tier E. That is no cheaper than fixing the scheduler.
+- The D.3c smoke precedent does not transfer, because the smoke has no dynamic GPU ceiling, no refill and no retry.
+
+**What must exist before the coordinator signs.**
+
+1. Revision 3 of the draft with R1–R3, the 19 `<pin>`s bound, and a review bundle hashing the exact payload without the signature fields.
+2. **Local -15 accepted.** This covers:
+   - the announced-cap runner and audit adapter, with the full synthetic fixture list;
+   - D.3 paths byte-identical;
+   - a matched full suite and worker review;
+   - the signature validator accepting the coordinator string and rejecting the listed negatives;
+   - the roster and seed map plus the validator from the accepted batch-validator work.
+3. **Compute -13 receipts.** These cover:
+   - the Ada deployment manifest, with GGUF, Kev adapter and calibration digests;
+   - the Paper B and Paper C registry snapshots and a zero-collision namespace and replay receipt;
+   - non-evidence trials on Ada: A/A restore, identical first responses and D26 replay, sibling sentinel, cancellation and overlap isolation, and the four-charge fixture on the real harness;
+   - a measured cost model with expected all-in ≤ 32 GPU-h and per-root p99 reservations by task;
+   - a demonstration of the two-lane fence;
+   - leases for two cleared cards, and storage of reserved writes plus peak plus 5 GiB.
+4. **Batch scheduler fixed.**
+   - I1, I2 and I3 closed (Compute -16, Local -17).
+   - The end-to-end run repeated with generator-default caps and non-zero charges, closing with no stall.
+   - One real-host run reconciling GPU-hours on an admitted Ada card.
+   - Tier-E delta acceptance.
+5. **Fresh independent Tier E acceptance of the exact launch commit**, with all pins bound.
+6. **Then** the coordinator signature, publication of the signed note with its digest in the PLAN row, and an execution card. Authority, digests and live limits are verified again at dispatch.
