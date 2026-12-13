@@ -74,7 +74,7 @@ Workers move or delete nothing until "migration closed".
 ### Local — Step-5 via DSH (`paperb-local`)
 0. `local/20261213-90` storage inventory (report only) — FIRST
 1. `local/20261213-01` P0 gate-wrapper recovery + fixes 1–4 + matched suite (supersedes the fix list of 20261212-02)
-1b. `local/20261213-08` D.3c X1 driver fix (small; after P0 or while P0's suite runs)
+1b. `local/20261213-09` D.3c X3 fault-prior fix — NEXT (X1 31d57463 and X2 ca52f5b1 closed by diff check e06a6d6f)
 2. `local/20261213-02` batch manifest/ledger/validator + synthetic crash tests (pairs with compute/20261213-02)
 3. `local/20261213-03` C1 dependency comparison + rebind draft (label-free)
 4. `local/20261213-04` threshold proposition: proof/implementation check + known-truth validation

@@ -8,8 +8,8 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    receipts, record both deviations in PLAN, and pre-authorize hash-only pushes of the gate artifacts. Proposed reply (NOT yet given by the
    author): see that entry.
 2. **D.3c engineering-smoke signature** — not yet ready: combined coordinator tier-E review (review-20261213-d3c-combined-claude 90b3197e)
-   CHANGES REQUIRED on two small blockers (X1 driver refuses a note signed as the draft says → Local; X2 two pins changed → Writer).
-   After a diff check of X1/X2 the signature item comes here with the exact pins.
+   X1 and X2 now closed (diff check e06a6d6f); one new small blocker X3 from the M2 change (driver would STOP at fault injection) → Local
+   local/20261213-09. After its diff check the signature item comes here with the exact pins.
 3. Low priority, unchanged: Gemma context pilot (8 Dec entry) — runbook §8 keeps it behind the D.3c smoke.
 4. **Paper B title (not urgent; decide before submission).** The plan says to switch to "From Proposal Forecasts to Audited Search
    Outcomes" if the intervention cannot isolate edit information; today it cannot (0/5 Holm; the information ablation is still in design).
