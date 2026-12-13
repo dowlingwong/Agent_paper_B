@@ -1,0 +1,37 @@
+UTC 2026-12-13T12:09:44Z
+HOST deepthought
+=== /ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table ===
+total 7562
+drwxr-xr-x 2 dwong cms       3 Nov 19 01:24 .
+drwxr-xr-x 8 dwong cms       9 Nov 19 01:52 ..
+-rw-r--r-- 1 dwong cms   67009 Nov 19 01:24 build.json
+-rw-r--r-- 1 dwong cms  208138 Nov 19 01:24 configs.json
+-rw-r--r-- 1 dwong cms 7467291 Nov 19 01:24 proposals.jsonl
+SHA256 proposals.jsonl b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4 SIZE 7467291
+SHA256 configs.json b585b72758668a17c65b842c204e3c08253ee6c7af92c34c9a8bc8b4a53882df SIZE 208138
+SHA256 build.json c14a68aec5ce8e408923930b63ba057503f14bd82b6e1f077879c3deb03a48ee SIZE 67009
+=== /work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z ===
+total 881
+drwx------ 2 dwong cms       8 Nov 16 00:20 .
+drwx------ 4 dwong cms       4 Nov 16 00:20 ..
+-rw------- 1 dwong cms   67067 Nov 16 00:20 build.json
+-rw------- 1 dwong cms  208138 Nov 16 00:20 configs.json
+-rw------- 1 dwong cms    7389 Nov 16 00:20 manifest.json
+-rw------- 1 dwong cms 7467270 Nov 16 00:20 proposals.jsonl
+-rw------- 1 dwong cms     176 Nov 16 00:20 REBUILD_OK
+-rw------- 1 dwong cms     318 Nov 16 00:20 SHA256SUMS
+SHA256 proposals.jsonl d0048567a4bedb8618bc174b0103ba07e71194de853c883d16699dab9afcd1d5 SIZE 7467270
+SHA256 configs.json b585b72758668a17c65b842c204e3c08253ee6c7af92c34c9a8bc8b4a53882df SIZE 208138
+SHA256 build.json 7f56619c2cc5ef2145ace44350baac3bc7906433e279a284e9627a2452e1b643 SIZE 67067
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+UTC 2026-12-13T12:09:50Z
+=== /work/dwong/s2_audit_20261122/table ===
+SHA256 proposals.jsonl 379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9 SIZE 7525971
+SHA256 configs.json de6d63b5e06e541d97dcb2455f75c27649c6b3698e2a7ab4d7193868f1ab0f4d SIZE 689451
+SHA256 build.json bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92 SIZE 66752
+=== /ceph/dwong/paperb_t1_release_20261206/table ===
+SHA256 proposals.jsonl e00dcaaa8590fad716cee165f1cd579dd9efb7f33219e253e705794f4f334e88 SIZE 3292343
+ABSENT configs.json
+SHA256 build.json 9ca92436aaaebe45ae896bdd0888428c1cd29cd3d3410b775bfae291902d94f4 SIZE 23194
