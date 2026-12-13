@@ -221,6 +221,12 @@ the gate template. Local -17 coordinating I2 with Compute. Writer -18/-20 budget
 oracle worlds design → review. C1 phase B and D.3c phase 1 still running at Compute. Migration in .local-round (56 entries left; .scratch 20 GiB);
 free 266 GiB. (Note: the "~13:40" labels in the two entries above were written at ~12:55–13:05.)
 
+**~13:25:** Budget pilot declaration re-check (ee6d951b): ACCEPTED WITH MINORS → writer -21 (rev 3). The pilot must run through the batch
+scheduler with I1–I3 fixed (a dedicated driver is not cheaper). Signing prerequisites: rev 3 + all 19 pins; Local -15 accepted (validator,
+seed map); Compute -13 receipts (Ada deployment, seed collision, repeatability/isolation, four-charge test, cost model ≤ 32 GPU-h expected
+with p99 per root, two-lane guard demo, two cleared cards); scheduler I1–I3 closed (compute -16 / local -17) + non-zero-charge e2e + real-host
+GPU-h reconciliation + tier-E delta; fresh tier-E of the launch commit; then coordinator signature + PLAN row + execution card.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
