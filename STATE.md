@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 3f3bb7696 · manuscript main d40347a7 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 4742321ca · manuscript main d40347a7 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -374,6 +374,10 @@ over A; appendix.tex:68 "with t=0 by convention".
 
 **21:38 inspection:** D.3c pin map r3 (9bfcaa1f; P-1..P-3 closed; worker reserve 1024 MiB from the measured 990 MiB peak) + Local's sidecar_env
 flag (8e8f4c14) → D.3c reviewer diff-only recheck; then staging/attestation/addendum/launch. Writer idle → -30 minors pending its next round.
+
+**22:38 inspection:** D.3c addendum published (main 4742321c, R1-D3C-LAUNCH-ADDENDUM) → launch-01 STOP after 1 s (driver ran under torch312 without
+lightgbm; A5 base dir has an extra .cache/) — 0 campaigns, no lease → attempt 2 authorized (trackp-gpu driver; .cache moved aside; prior_attempts
+binds launch-01; addendum r2). Proposer pid 3323523 still holding TASL-7 (≈0.8 GPU-h at STOP).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
