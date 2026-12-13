@@ -64,9 +64,11 @@ class SearchCell:
     name: str
     stream: str
     verify_base: int
+    attempt: int = 0
 
     def __post_init__(self):
         require(self.name in CELLS and self.start.node in TASKS, "unexpected pilot assignment")
+        require(type(self.attempt) is int and self.attempt in (0, 1), "invalid attempt")
         seed(self.start.instance)
         seed(self.verify_base)
         seed(self.verify_base + 801)
@@ -82,7 +84,7 @@ class SearchCell:
 
     @property
     def key(self):
-        return f"pilot-P-{self.start.key}-{self.name}-r0"
+        return f"pilot-P-{self.start.key}-{self.name}-r{self.attempt}"
 
     def verify_seeds(self, index):
         require(type(index) is int and 1 <= index <= CALLS, "invalid trial")
@@ -182,12 +184,12 @@ def validate_manifest(manifest, pin, starts, master, registry, registry_sha256):
             "pilot manifest or replay mismatch")
 
 
-def search_cells(root):
+def search_cells(root, *, attempt=0):
     """Call on a validated private root, outside the search process."""
     require(sorted(root["order"]) == sorted(CELLS), "missing or repeated cell")
     start = Start(**root["start"])
     return tuple(SearchCell(start, name, root["caps"][name[1:]]["stream"],
-                            root["caps"][name[1:]]["verify_base"]) for name in root["order"])
+                            root["caps"][name[1:]]["verify_base"], attempt) for name in root["order"])
 
 
 class AnnouncedManager(adapter.LangGraphManager):
@@ -316,11 +318,11 @@ def reconcile(cell, trials):
                 ended_on="worker_runs" if runs == cell.W else "llm_call_cap")
 
 
-def check_root(root, receipts):
+def check_root(root, receipts, *, attempt=0):
     """Verify all four ordered cell traces and both endpoints before accepting one unit."""
     require(len(receipts) == 4, "incomplete root")
     costs = []
-    for cell, receipt in zip(search_cells(root), receipts):
+    for cell, receipt in zip(search_cells(root, attempt=attempt), receipts):
         counts = reconcile(cell, receipt["trials"])
         require(digest(counts) == digest(receipt["counts"]), "charge or cell identity mismatch")
         require(receipt["start"] == cell.start.start_sha256 and receipt["terminal"] == counts["terminal"],
