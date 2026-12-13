@@ -247,6 +247,11 @@ local-round}; harness-100dd560 / harness-0af0a49c restored (in use). Internal fr
 **Phase 2 started:** 271 DONE items from the Compute and Writer inventories (129 compute, 142 writer; ~21.5 GiB), same per-item procedure
 (run_phase2.sh, phase2.log). Then main-repo old worktrees.
 
+**14:08 inspection:** C1 phase B attempt 1 refused pre-output (binding.paper_root = dirty historical checkout; PLAN-sync itself PASS) → coordinator
+go for attempt 2 inside phase A's private namespace, unchanged binding, out-dir attempt-02; PLAN deviation row after publication (main stays
+frozen at db57e6ef3). Local -16 gate template fix delivered (35f73fec; suite 0 new) → gate tier-E re-check. Compute -16 batch accounting
+I1/I3/N14 delivered (339 batch tests; real TASL run) → tier-E with local -17. Migration phase 2 running (2 items done at 14:08).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
