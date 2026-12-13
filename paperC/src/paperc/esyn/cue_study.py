@@ -51,6 +51,8 @@ def seal(path):
 
 
 def verify(path):
+    commits = git("log","--format=%H","--",str(path)).splitlines()
+    check(len(commits)==1,"prior phase must be committed exactly once")
     sums = (path/"SHA256SUMS").read_bytes()
     check(git("show",f"HEAD:{path}/SHA256SUMS")==sums,"uncommitted seal")
     expected = b""
@@ -272,6 +274,61 @@ def score(path, locked):
     put(path/"verdict.json",stats)
 
 
+INVENTORY = {
+    "controls": {"prices.json","predictions.jsonl","lock.json","key.jsonl","pairs.jsonl","states.csv",
+                 "panels.csv","risk.jsonl","checks.json"},
+    "lock": {"pairs.jsonl","train.json","fits.jsonl","predictions.jsonl","lock.json"},
+}
+
+
+def check_previous(path, phase, pin):
+    names = INVENTORY[phase] | {"manifest.json","SHA256SUMS"}
+    check({f.name for f in path.iterdir()} == names and
+          all(f.is_file() and not f.is_symlink() and f.stat().st_size for f in path.iterdir()),"prior inventory")
+    check((path/"manifest.json").read_bytes()==encode(dict(phase=phase,manifest=pin)),"wrong prior manifest")
+    if phase=="controls":
+        check((path/"checks.json").read_bytes()==encode(dict(verified=CONTROL_PIN,pairs=60928,
+              states=3808,formula_cases=48)), "control STOP")
+        check((path/"lock.json").read_bytes()==encode(sha256((path/"predictions.jsonl").read_bytes()).hexdigest()),
+              "controls lock digest")
+
+
+def verify_predictions(path, replicates=32):
+    """Check all forecast bytes from committed fits without drawing or refitting."""
+    raw = (path/"predictions.jsonl").read_bytes()
+    check((path/"lock.json").read_bytes() == encode(dict(count=replicates*4*125*17,
+          sha256=sha256(raw).hexdigest())), "lock digest or count")
+    with (path/"fits.jsonl").open("rb") as fits, (path/"predictions.jsonl").open("rb") as pred:
+        for i in range(replicates):
+            for b in range(4):
+                line = fits.readline()
+                check(line,"missing fitted coefficients")
+                beta = tuple(map(F,json.loads(line)[2]))
+                check(len(beta)==3 and line==encode([i,b,beta,sha256(encode(beta)).hexdigest()]),"fit binding")
+                for r in W.CUES:
+                    for j,(hat,a) in enumerate(recommendation(beta,b,r)):
+                        check(pred.readline()==encode([i,b,r,j-8,hat,a]), "forecast does not match fit")
+        check(not fits.read(1) and not pred.read(1),"unexpected fit or prediction")
+
+
+def verify_train(path,raw):
+    W.seeds(raw)
+    train = W.profiles(False)
+    labels = [((i,b),W.effect(t,budget)) for i,t in enumerate(train) for b,budget in enumerate(P.BUDGETS)]
+    check((path/"train.json").read_bytes()==encode(dict(profiles=train,seed_sha256=sha256(raw).hexdigest(),
+          labels=labels)),"changed train binding")
+    verify_predictions(path)
+
+
+def authorization(plan, pin):
+    prefix = "| R1-PAPERC-Q2-ORACLE-V3 |"
+    rows = [line for line in plan.splitlines() if line.startswith(prefix)]
+    expected = (prefix+" Approved (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY). "
+                "One Mac CPU synthetic controls, lock and score sequence for manifest "+pin+
+                ". No retry, real data or downstream stage. |")
+    check(rows == [expected],"missing published manifest authorization")
+
+
 def main(phase):
     wall, cpu = time.perf_counter(), time.process_time()
     check(phase in ("controls","lock","score"),"bad phase")
@@ -281,18 +338,18 @@ def main(phase):
     # The operator verifies the signature, decision and review before invocation.
     # Require the published authorization to bind this exact manifest as well.
     plan = git("show","origin/main:docs/r1/PLAN.md").decode()
-    rows = [line for line in plan.splitlines() if line.startswith("| R1-") and
-            "(coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)" in line and
-            sha256(raw).hexdigest() in line]
-    check(len(rows)==1,"missing published manifest authorization")
+    pin = sha256(raw).hexdigest()
+    authorization(plan,pin)
     inputs = {name:git("show",f"{DESIGN}:{DOCS}{name}") for name in PINS}
     check(all(sha256(data).hexdigest()==PINS[name] for name,data in inputs.items()),"design drift")
     target = OUT/phase
     if phase!="controls":
+        check_previous(OUT/"controls","controls",pin)
         verify(OUT/"controls")
-        check(json.loads((OUT/"controls/checks.json").read_bytes())["verified"]==CONTROL_PIN,"control STOP")
     if phase=="score":
+        check_previous(OUT/"lock","lock",pin)
         verify(OUT/"lock")
+        verify_train(OUT/"lock",inputs["training-seeds-v3.txt"])
     target.mkdir(parents=True,exist_ok=False)
     put(target/"manifest.json",dict(phase=phase,manifest=sha256(raw).hexdigest()))
     if phase=="controls":

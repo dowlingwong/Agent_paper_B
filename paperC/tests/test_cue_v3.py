@@ -151,3 +151,54 @@ def test_compressed_histogram_matches_direct_tape_payoffs():
         direct = Counter(m+r["keep"]["gain"]-r["discard"]["gain"] for r in trace if r["channel"]==k)
         risk = S.atom_risk(hist[k],{(m,1):dict(mass=F(1),count=1)},True)
         assert risk["histogram"]==[(v,n,F(n,48),F(n,48)) for v,n in sorted(direct.items())]
+
+
+def test_wrong_or_incomplete_approval():
+    from paperc.esyn import cue_study as R
+    pin = "f"*64
+    row = ("| R1-PAPERC-Q2-ORACLE-V3 | Approved (coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY). "
+           "One Mac CPU synthetic controls, lock and score sequence for manifest "+pin+
+           ". No retry, real data or downstream stage. |")
+    R.authorization(row,pin)
+    for bad in (row.replace("Approved","STOP"),row.replace("ORACLE","OTHER"),row+"\n"+row,row[:-15]):
+        with pytest.raises(ValueError):
+            R.authorization(bad,pin)
+
+
+def test_missing_inventory_and_wrong_manifest(tmp_path):
+    from paperc.esyn import cue_study as R
+    for name in R.INVENTORY["controls"]:
+        (tmp_path/name).write_bytes(b"fixture")
+    R.put(tmp_path/"manifest.json",dict(phase="controls",manifest="other"))
+    with pytest.raises(ValueError,match="inventory"):
+        R.check_previous(tmp_path,"controls","fixture")
+    R.seal(tmp_path)
+    with pytest.raises(ValueError,match="manifest"):
+        R.check_previous(tmp_path,"controls","fixture")
+    with pytest.raises(ValueError,match="control STOP"):
+        R.check_previous(tmp_path,"controls","other")
+
+
+def test_forecast_substitution_even_with_renewed_digest(tmp_path):
+    from paperc.esyn import cue_study as R
+    beta = (ZERO,)*3
+    fits = b"".join(R.encode([0,b,beta,sha256(R.encode(beta)).hexdigest()]) for b in range(4))
+    (tmp_path/"fits.jsonl").write_bytes(fits)
+    rows = [R.encode([0,b,r,j-8,hat,a]) for b in range(4) for r in W.CUES
+            for j,(hat,a) in enumerate(R.recommendation(beta,b,r))]
+    raw = b"".join(rows)
+    pred = tmp_path/"predictions.jsonl"
+    pred.write_bytes(raw)
+    (tmp_path/"lock.json").write_bytes(R.encode(dict(count=8500,sha256=sha256(raw).hexdigest())))
+    R.verify_predictions(tmp_path,replicates=1)
+    (tmp_path/"fits.jsonl").write_bytes(fits.splitlines(keepends=True)[0])
+    with pytest.raises(ValueError,match="missing fitted"):
+        R.verify_predictions(tmp_path,replicates=1)
+    (tmp_path/"fits.jsonl").write_bytes(fits)
+    rows[0] = R.encode([0,0,(0,0,0),-8,F(1,8),1])
+    pred.write_bytes(b"".join(rows))
+    with pytest.raises(ValueError,match="lock digest"):
+        R.verify_predictions(tmp_path,replicates=1)
+    (tmp_path/"lock.json").write_bytes(R.encode(dict(count=8500,sha256=sha256(pred.read_bytes()).hexdigest())))
+    with pytest.raises(ValueError,match="forecast"):
+        R.verify_predictions(tmp_path,replicates=1)
