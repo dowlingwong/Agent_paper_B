@@ -1,0 +1,28 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== clean checkout ==
+HEAD 3e150177b71dda084e9ab6b7d1d80fff1bb07a1a
+origin/main db57e6ef38d71f53bdc4d830a48f5b567f057308
+status:
+?? results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/
+worktree PLAN d1642f07b295b6e2b6307748ade9ed85d99a8fe0dec33912c388d6627438b55e
+HEAD PLAN     d1642f07b295b6e2b6307748ade9ed85d99a8fe0dec33912c388d6627438b55e
+main PLAN     d1642f07b295b6e2b6307748ade9ed85d99a8fe0dec33912c388d6627438b55e
+
+== binding.paper_root ==
+HEAD 3522e59bf52e738c92981a1ffde67527059f071b
+status:
+ M docs/r1/PLAN.md
+?? audit_20261122T103401Z.pid
+?? audit_20261122T103708Z.pid
+?? audit_20261122T164726Z.pid
+?? results/r1/evidence/C3_audit_EVIDENCE_20261122T103401Z/
+?? results/r1/evidence/C3_audit_EVIDENCE_20261122T103708Z/
+worktree PLAN 4548bd06fd6a870612695b0f20b71f758f7c7271149e2c0f9aa47816b439f0ca
+HEAD PLAN     2331de67d7894d82e0f3ef3207515760c46b4aaf5f652d5da3885a3ee8a4ddb6
+
+== hashes ==
+binding.json dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd
+driver.sh    7a2796720ea2a3387d0c5c8b47e19b8235ae52d08ae42752a67527ac13dd6d55
+attempt-01: ls: cannot access '/work/dwong/c1_full_20261213/attempt-01': No such file or directory

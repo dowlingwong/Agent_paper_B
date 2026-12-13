@@ -1,0 +1,8 @@
+[2026-12-13T13:06:09Z] START remote-name=c1-full-analyze-20261213b task=compute/20261213-09-phaseB
+[2026-12-13T13:06:10Z] PASS preflight: HEAD=3e150177b71dda084e9ab6b7d1d80fff1bb07a1a code_pin=63824c96380b4771e7bde3bff45a56aa063539bb main=db57e6ef38d71f53bdc4d830a48f5b567f057308 plan=d1642f07b295b6e2b6307748ade9ed85d99a8fe0dec33912c388d6627438b55e
+[2026-12-13T13:06:10Z] RUN analyze mode=full binding=/work/dwong/c1_full_20261213/binding.json out=/work/dwong/c1_full_20261213/attempt-01 tmp=/work/dwong/c1_full_20261213/phase-b/tmp.6Zm55t
+C1 REFUSAL: T0 test-release authority cannot be validated: STOP: docs/r1/PLAN.md differs from committed HEAD
+[2026-12-13T13:06:15Z] analyze rc=1
+[2026-12-13T13:06:15Z] STOP: analyze exited rc=1
+---STATUS---
+STOP 2026-12-13T13:06:15Z analyze exited rc=1
