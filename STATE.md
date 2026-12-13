@@ -51,6 +51,9 @@ Note: internal free space 248 → 240 GiB during the round (worker test runs; mi
 review ACCEPTED; d3c tests 202/3) → final coordinator diff check of X1 + Writer X2 (ca52f5b1) with the combined-review agent; then the D.3c
 smoke signature goes to the author. Migration phase 1: verifying a4-proc-evidence-20261211 (7.9 GiB; perl shasum slow) — working, not stuck.
 
+**04:37 inspection:** holder OK; panes alive. Writer verified the merged manuscript (8a4b4af7) and had no card → design cards local -06/-07
+reassigned to Writer (Design role) as writer/20261213-05/-06. Local on X3 / P0. Compute on compute/20261213-02. Migration phase 1: 9 items done.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -79,13 +82,14 @@ Workers move or delete nothing until "migration closed".
 3. `local/20261213-03` C1 dependency comparison + rebind draft (label-free)
 4. `local/20261213-04` threshold proposition: proof/implementation check + known-truth validation
 5. `local/20261213-05` matched information ablation: inventory + frozen dev spec
-6. `local/20261213-06` budget scaling W=5/10/20/40 design
-7. `local/20261213-07` Paper C Q2 design revision + precision simulation
+6–7. (reassigned to Writer as Design role: writer/20261213-05 budget scaling, writer/20261213-06 Paper C Q2)
 8. `local/20261210-05` D.3c — S2 driver waits for the combined coordinator review (no more worker re-review loops)
 
 ### Writer — GPT-6.3 Astra, high, Codex CLI (`paperb-writer`)
 00. `writer/20261213-90` storage inventory (report only) — FIRST
 0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
+2. `writer/20261213-05` Design: budget scaling W=5/10/20/40
+3. `writer/20261213-06` Design: Paper C Q2 revision + precision simulation
 1a. DONE: ICML rewrite merged → manuscript main 31a0483b (8a8cc77b → ab203ef6 → a60f96ee; review 05560607 + re-check 4d36ad5d); research pin 9e44891c
 1. `writer/20261213-01` ICML rewrite (delivered 8a8cc77b; review CHANGES REQUIRED → -03): reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
    three outcome previews from released aggregates only

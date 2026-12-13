@@ -8,3 +8,5 @@ features/capacity, constant-action or rate-matched feature-blind comparator); sa
 weighted by root. Precision simulation with sparse switches, exact ties, intra-root variation, attrition and alternative effects; costs;
 what contradicts the prediction; require ≥ 8 changed late-half dev roots. Batch unit per BATCH_EXECUTION §1 (4 roots). Design only — no
 collection (needs both B milestones, resource review and its own signed stage). Report with review.
+
+## REASSIGNED 13 Dec 04:37 (coordinator) → Writer in the Design role (`writer/20261213-05` / `-06`). Local: do not start this card.

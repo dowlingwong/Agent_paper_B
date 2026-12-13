@@ -6,3 +6,5 @@ campaigns per fresh task/start block, W announced at launch, randomized order an
 forecaster and the matched control from local/20261213-05; frozen primary interaction (Y_full−Y_static)_40 − (…)_5; feasibility at W=5,
 cap saturation at W=40; resource envelope 4na campaigns / 75na runs / 320na calls with audits, failures, devices, storage priced
 separately; simulated interaction power to choose n. Batch units per BATCH_EXECUTION §1. Design only; collection needs its own authorization.
+
+## REASSIGNED 13 Dec 04:37 (coordinator) → Writer in the Design role (`writer/20261213-05` / `-06`). Local: do not start this card.
