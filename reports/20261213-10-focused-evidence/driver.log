@@ -1,0 +1,11 @@
+[2026-12-13T17:24:25Z] remote-name=d3c-focused-20261213c task=compute/20261213-10 host=TASL-2
+[2026-12-13T17:24:25Z] interpreter=/home/dowling/r1_tracks/d3c_smoke_20261213b/envs/torch312-np244/bin/python (Python 3.12.16, numpy 2.4.4)
+[2026-12-13T17:24:32Z] PASS: fixture static lane 5 passed
+[2026-12-13T17:24:38Z] PASS: fixture launch lane 1 passed
+feature-byte digests OK
+[2026-12-13T17:24:40Z] PASS: feature-byte check PASS
+[2026-12-13T17:24:40Z] PASS: noise-floor import closure PASS
+[2026-12-13T17:24:41Z] PASS: t0 loop identity PASS
+[2026-12-13T17:24:46Z] PASS: audit readiness PASS
+matched-suite.json 1725bc342a352c23a51e99d67e0d712165881037b6527469183b64cd21b7563b
+D3C_FOCUSED_DONE 2026-12-13T17:24:46Z
