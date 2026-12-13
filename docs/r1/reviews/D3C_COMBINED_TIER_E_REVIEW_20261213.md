@@ -208,3 +208,37 @@ The per-unit loop never caught X1 or X2. Both only show when the driver is read 
   - the launch paper commit.
 
 FINAL VERDICT: CHANGES REQUIRED (X1 Local, X2 Writer; minors M1–M10 non-blocking) @ driver `9fa56be7d4b95689790bacf5e1aba9b377b59c2e`, draft `d9adc780192d0b75357ab302331e9f592ec4a2d1`
+
+---
+
+## Diff check of the X1 and X2 deliveries (2026-12-13)
+
+**Result: X2 closed. X1 closed. M1, M3 and M4–M7 closed. The M2 change introduced one new blocking defect, X3 (owner: Local).** I did not create the coordinator branch that fills the driver slot, because the driver hash it would pin is broken.
+
+**X1 delivery: `local-20261213-08-d3c-x1-driver-signature` @ `31d574636d58b815de6787d6174a93a0d761a32e`.**
+
+- **Scope.** The diff from `9fa56be7d` touches only `d3c_smoke.py`, `test_d3c_smoke.py`, one signed-note fixture and evidence/review documents. Every change in it is X1, M1, M2 or M3.
+- **The regression really uses the draft.** The fixture is the real draft at `d9adc780` with only the three signature fields changed.
+- **The current draft also loads.** I applied the same three-field change to the X2 draft (`56ccbbe5…`) and loaded it with `load_signed_note`: it is accepted, and the three launch fields are returned as `<pin>`.
+- **Tests (harness `100dd560`):**
+  - focused lane: 65 passed, 1 skipped;
+  - all `test_d3c_*`: 202 passed, 3 skipped.
+
+**X3, new blocking defect (Local).** The M2 change makes `_fault_forecaster` return `lambda _prior: forecast_online(deployment, A1_prior, online)`.
+
+- `forecast_online` refuses any prior that is not a `D3SidecarPrior` named A5 and bound to the deployment (`d3c_sidecar.py:240`).
+- I ran it: `exercise_sidecar_faults(dep, lambda _p: forecast_online(dep, a1, None))` raises `D3CSidecarError: D.3c A5 prior is not bound to this deployment`.
+- Consequence: on the live path every smoke STOPs at fault injection, before the lease is taken. This fails closed, but nothing can launch.
+- The new test does not catch it, because it monkeypatches `forecast_online`.
+- **Fix:**
+  1. Keep `lambda prior: forecast_online(deployment, prior, online)`.
+  2. Pass the A1 prior into `exercise_sidecar_faults` as the `D3SidecarPrior` fallback, in place of `_FallbackPrior()`.
+  3. Add a test that uses the real `forecast_online` against the stub.
+
+  After the fix, `d3c_smoke.py` gets a new hash, which goes into the draft's driver slot.
+
+**X2 delivery: `writer-20261213-02-d3c-smoke-draft-x2` @ `ca52f5b18f29a42774ddd70339af269a940f9733`, draft SHA-256 `56ccbbe572bf828f2d52e47b543a8bff6c1853768ef89edc4ba186c717c76031`.**
+
+- **Pins.** At `31d57463`, 27 of the 29 pins are unchanged. `d3c_runner.py` `e71b2948…`, `SHA256SUMS` `8b1840a5…`, `e1_record.json` `f9948ba0…` and `d3c_control.py` `9fe873d4…` all match the draft.
+- **Signature procedure.** Draft and driver now agree: the author changes only the three signature fields, and the coordinator supplies the rest in the addendum.
+- **M4–M7** are present.
