@@ -229,3 +229,155 @@ git show 5ecbc539:results/r1/evidence/d8_gate_step5/primary.json | cmp - input.j
 python -I docs/r1/reviews/gate_primary_first_reader_20261213/recompute_gate.py input.json gate_report.json
 # NumPy 2.4.4 -> "verdict": "FAIL", "fields_checked": 279, "mismatches": []
 ```
+
+## Manuscript check 13 Dec
+
+**Scope.** I checked the Writer's delivery (coord/writer `e334027dc`, `dde89b48b`): `paper_B_manuscript` branch
+`writer-20261213-24-secondary` at `b4fd683785e047dd8504b588b5fae02cb51f9839`. That commit descends from
+`writer-20261213-24-gate-nonpass` `940ac97e` and from main `31a0483b`. I checked it against the published
+records on research main `90f25c5c`. The coordinator authorized opening these, and they are now open:
+
+- `dup_secondary` (`a5833620d`)
+- `wdbc_sensitivity` (`bd077dba7`)
+- `d3_offline_online_utility/gate_utility.json` (`e90bcc6a4`)
+
+**Verdict: CHANGES REQUIRED.** There is one required change, C1 below. Every transcribed number is correct.
+
+### M.1 Integrity of the three new captures
+
+| Capture | Manifest | Input = staged step-5 bytes | `build.json.inputs` | Independent recompute |
+|---|---|---|---|---|
+| dup_secondary | OK | identical | `e555b97c…c641` | verdict FAIL, first A5; **279 fields, 0 mismatches** |
+| wdbc_sensitivity | OK | identical | `d34e60f2…e47` | verdict FAIL, first A5; **295 fields, 0 mismatches** |
+| gate_utility.json | OK | binds step-6 primary `529fbc67…`/`efbf8e31…`, step-5 receipt `32ec8eda…`, gate, arms-frozen, noise | n/a | the 21 per-node cells equal `per_node_utility` (A§4.2: test-instance mean of U/σ_node on the primary input) |
+
+The recompute used `recompute_gate.py` under NumPy 2.4.4. Neither secondary run carries a verdict: both are
+descriptive under PRE-SECONDARY. Their `verdict` field is the gate's mechanical output and must not be reported
+as a test.
+
+### M.2 Correction to §§4–5 of this review: upper bounds *are* declared
+
+§4 said that "no upper bound … was declared", and §5 listed upper bounds as "not preregistered". **Both
+statements are wrong.** The Writer correctly flagged the error.
+
+The signed post-freeze amendment
+`docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md` (sha256 `ef35a349…a51`) declares
+**one-sided upper bounds of the primary IQM of gap closed for A3 and A5**:
+
+- A§5.1 defines UB_L = θ̂ − Q_{1−L}(t*⁻)·ŝe, where t*⁻ = −`TSTAR_INF` on screened resamples. The result is
+  reported as "no finite upper bound, with m" once m ≥ 50 (L = 0.975) or m ≥ 100 (L = 0.95).
+- A§5.2 sets the levels: both arms at 97.5 % and at 95 %.
+- A§5.3 makes them descriptive in both outcomes.
+- A§10 says where they go: in the "Effect sizes" text and in `tab:ladder` beside the lower bounds.
+
+The primary report has m = 180 screened resamples for both arms. The amendment's own rule therefore gives
+**no finite upper bound for A3 and A5 at 97.5 % and at 95 %**. The linear-quantile positions 49.975 and 99.95 both
+fall inside the 180 sentinels. These bounds exclude **no** effect size: not 0.1, and not 0.3. This strengthens
+§4's reading (no equivalence and no "small effect" claim). The correct citation for that reading is A§5, not the
+absence of a declaration. If the coordinator wants the A§8 unit-3 record (`descriptive_rows.py`) as the formal
+source, that record must say the same.
+
+### M.3 Numbers verified in the manuscript (all match)
+
+**`generated/numbers.tex` gate macros:**
+
+- Verdict: non-pass.
+- Read date: 13 December 2026.
+- `\GateHolmFirst`: A5.
+- Eligible: 9.
+- T1 node list and excluded-node reasons: correct.
+- `\GateDupLeftOut`: 1,738 test proposals and `mlab_imdb__s5111`.
+- A3: −0.032 (se 0.037); PoI 0.438 [0.385].
+- A5: +0.031 (se 0.032); PoI 0.509 [0.446].
+- IQM lower bounds printed as [−∞], never the sentinel. Neither the source nor the built PDF contains an
+  e+10 value.
+
+**Repeats kept** (descriptive):
+
+- A3: +0.096 [0.031], PoI 0.496 [0.448].
+- A5: +0.113 [0.002], PoI 0.550 [0.485].
+- Starts 111, eligible 9/15.
+
+**WDBC added** (descriptive):
+
+- A3: −0.022 [−∞], PoI 0.442 [0.392].
+- A5: +0.051 [−∞], PoI 0.518 [0.457].
+- Starts 119, eligible 10/16.
+
+**Primary row:** starts 110, eligible 9/15.
+
+**`generated/gate_nodes.tex`:** I checked all 15 task rows field by field against `gate_report.json` and
+`build.json` (0 mismatches). The fields are tier, fit/dev/test counts, z, development advantage, δ_n, IQM
+membership, gap closed and PoI for both arms, and repeats/left-out starts. The tier summary rows match
+`tier_descriptive`.
+
+**Other appendix text:**
+
+- 58 single-mode fallbacks.
+- 0 partial labels and 0 partial evaluations.
+- 61 divergent evaluations, all on T1; divergent executions A2 61, oracle 0, A3 26, A5 26.
+- Ties: A3 47/110, A5 36/110.
+- The access-deviation paragraph agrees with PLAN rows R1-TEST-RELEASE-ATTEMPT-2-DEVIATIONS,
+  R1-GATE-STEP5-ATTEMPT-1-RULING and R1-GATE-DUP-DRIVER-DEVIATION.
+
+**Agreement table (`tab:app-agree`):** the 21 U cells match `gate_utility.json` to 3 decimals, and the 21 Y cells
+are unchanged from main. The Digits and Tabular orderings stated in the text are correct.
+
+### M.4 Wording
+
+These points are correct:
+
+- `main.tex` sets `\GateOutcomeSettrue\GatePassedfalse`. The draft flags can only produce "Hypothetical layout
+  only" previews, and final builds ignore them.
+- Results, abstract and limitations read the result as no demonstrated gain, with equivalence unresolved.
+- A5 failed both bounds. A3 is "not tested", and its 95 % bounds are labelled descriptive.
+- Power is given as 0.36/0.26 with its qualifiers, the realised configuration is stated beside it, and power is
+  not re-estimated.
+- No tier or task claim is made.
+- A4 is descriptive (and the calibration-disclosure paragraph is retained).
+- `tab:sens` and its paragraph present the repeats-kept and WDBC rows as descriptive ("Only the primary row
+  determines the outcome"; "cannot establish a gain on new ones"). The section says that none of them can turn
+  the primary read into a pass.
+- The leave-one-suite-out STOP is stated correctly.
+
+**C1 (required).** In `sections/app_results_main.tex`, paragraph "The gate does not pass", third block, the
+sentence "The one-sided lower bounds cannot rule out gains of that size." is logically wrong: a lower bound
+cannot rule out a large effect. Replace it with the A§5 result, for example: "The declared one-sided upper
+bounds (97.5 % and 95 %) are not finite for either arm (180 of 2,000 resamples screened), so the data exclude no
+gain of that size." Per A§10, also add the upper bound to the A3 and A5 rows of `tab:ladder`, for example
+`[−∞, no finite UB]`, and update the caption.
+
+**m1 (optional).** In `sections/app_results_main.tex`, paragraph "Do the same policies do well in search?", the
+two task examples (Digits, Tabular) are hand-picked. Prefer the declared rank-agreement statistic (Kendall
+τ_b, still a placeholder) or point to all seven rows, so the examples do not read as a selected subgroup.
+
+**m2 (optional).** In `sections/app_design.tex`, paragraph "Pass rule", "The gate passes if either arm passes" is
+ambiguous under the step-down. "The gate passes if the first-ranked arm passes" is exact.
+
+### M.5 Build (default layout)
+
+I built a clean detached worktree at `b4fd6837` with TeX Live `latexmk`, using the README command and
+`TZ=UTC SOURCE_DATE_EPOCH=1796515200 FORCE_SOURCE_DATE=1`.
+
+- Exit code 0.
+- **48 pages. The Impact Statement starts on page 9, so the main text is 8 pages.**
+- 0 overfull boxes, 78 underfull, no undefined references or citations.
+- The PDF contains no "Hypothetical layout" text.
+
+These results match the Writer's report (8 / 48, 78 underfull). The PDF hash is
+`10fadb53…baf3`, which is environment-dependent and differs from the Writer's `c6690168…`.
+
+### M.6 Plain summary of the two descriptive captures (for the author)
+
+Neither run is a test, and neither can change the non-pass.
+
+**Repeats kept.** This run keeps test edits that repeat a training or development edit, which adds back one
+IMDb start (111 starts, same 9 eligible tasks). A5's IQM of gap closed rises to +0.113 (se 0.054), with a 97.5 %
+lower bound of +0.002, and its PoI is 0.550 with a lower bound of 0.485. The PoI bound would still miss 0.5. A3
+is +0.096 [0.031] with PoI 0.496 [0.448]. Only 14 resamples are screened here, against 180 in the primary, so the
+IQM bounds are finite. The higher numbers come from familiar, early edits. That is why the preregistration
+removed them from the primary, so they say nothing about new edits.
+
+**WDBC added.** This run adds the eighth T0 task (16 tasks, 119 starts, 10 eligible). WDBC is eligible: A5
+closes 0.68 of its gap and A3 closes 0. A5's IQM moves to +0.051 and its PoI to 0.518 [0.457]. A3 is −0.022 with
+PoI 0.442 [0.392]. Both IQM lower bounds are again −∞ (180 screened). The reading is unchanged.
