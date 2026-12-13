@@ -1,6 +1,6 @@
 # When Is Looking Ahead Worth It?
 
-**Paper C · ICML argument outline · 13 December 2026 · writer/20261213-13**
+**Paper C · ICML argument outline · 13 December 2026 · writer/20261213-14**
 
 **Draft for review.** Q2, Q1 and Q3 have no confirmatory findings. The figures below
 are plans. [Theory](theory.tex) and [conditional readings](previews.tex) are LaTeX
@@ -10,12 +10,14 @@ asks a question. Remove any suggestion of predictable benefits if the test fails
 ## Page 1 · Would you keep this edit?
 
 A search for a digits classifier has just trained a candidate. Its measured accuracy
-ties the incumbent's. Both choices are legal. Suppose **10 of 20 candidate runs and 10 of 80
-proposal calls remain** after this measurement. Keeping the candidate changes which model the proposer
+ties the incumbent's. Both choices are legal. Suppose **10 of 20 candidate runs and
+70 of 80 proposal calls remain** after this measurement. Keeping the candidate changes which model the proposer
 will edit next. Discarding it leaves the old model in place. Which choice gives the
 better classifier when the search ends?
 
-This is an illustrative decision, with the [digits caps](../../reports/paperc_digits_e2_fork_20261206/RESULT.md).
+This example uses the [digits feasibility budgets](../../reports/paperc_digits_e2_fork_20261206/RESULT.md).
+Each candidate run used one proposal call. All 96 branches exhausted their run
+budget with calls to spare.
 The candidate has already been paid for. The question concerns keeping it (E2).
 Deciding whether to run it (E1) would require a prediction before seeing the score.
 A tie in one measurement can hide a real quality difference.
@@ -30,14 +32,22 @@ trajectory learning helps only after comparing strong cheaper alternatives (Q3).
 
 ## Page 2 · How large a mistake can one choice make?
 
-Use [the theory draft](theory.tex) here **only after proof clearance**. Compare two
-copies of the same pre-action history with the same remaining budgets. In raw accuracy
-units, let $m$ be the expected advantage of keeping now and $C^\pi$ the extra progress
-after keeping under the same continuation rule $\pi$. The terminal margin is
-$q^\pi=m+C^\pi$. If both rules discard on ties, the immediate oracle loses
-$|q^\pi|$ when the two choices differ and zero otherwise. A continuation effect
-smaller in magnitude than the immediate margin preserves the choice. A large effect
-in the same direction also preserves it. See Figure 1.
+Use [the theory draft](theory.tex) here **only after proof clearance**.
+
+**Identity, loss and sign condition · proof review pending (R1-PROOF-POLICY).**
+Compare keeping and discarding at the same history and budgets. Measure accuracy
+in expectation over fresh audit seeds. Let $m$ be the immediate keep advantage and
+$C^\pi$ the difference in subsequent progress under the same continuation $\pi$.
+The terminal margin is $q^\pi=m+C^\pi$. Both rules discard on ties. The immediate
+rule with known $m$ loses $|q^\pi|$ when its choice differs from the best single
+intervention followed by $\pi$, and zero otherwise. If $|C^\pi|<|m|$ the choices
+agree. A large effect in the same direction also preserves the choice.
+
+**Loss on a reversal · proof review pending (R1-PROOF-POLICY).** On a reversal
+the loss is exactly $\lvert C^\pi\rvert-\lvert m\rvert$. Only the part of the opposing effect that
+exceeds the immediate advantage costs accuracy. At a terminal tie a changed
+action costs nothing. At an immediate tie, discarding can lose the entire
+positive terminal margin. Figure 1 shows both boundaries.
 
 That calculation assumes knowledge of the conditional means. The deployable reference
 uses $\widehat m$. A switch away from that reference need not be an oracle reversal.
@@ -54,12 +64,12 @@ each price. Under a hard cap, even a one-step rule prices a run using the remain
 budget. The planner also accounts for how it could use a signal later. Both see the
 same proposals, have three runs and three calls, and can request verification.
 
-| Signal accuracy 3/4 | Budget-aware one-step | Planner | Paired gain |
+| Verification cost and timing (accuracy 3/4) | Budget-aware one-step | Planner | Paired gain |
 |---|---:|---:|---:|
 | One run, before D | 3/8 | 9/16 | +3/16 |
 | One run, before E | 3/8 | 1/2 | +1/8 |
 | One run, after E | 3/8 | 3/8 | 0 |
-| Two runs, before D | 3/8 | 3/8 | 0 |
+| Verification costs two runs, before D | 3/8 | 3/8 | 0 |
 
 An early signal lets the planner choose between D and E. Waiting until D has passed
 removes one option. Delivery after E leaves no decision to change. With early delivery
@@ -67,12 +77,39 @@ at one run, accuracy 1/2 or 9/16 adds nothing, 5/8 adds 1/16 and perfect informa
 adds 7/16. Even in the first row the planner lost on four false positives, tied on
 16 seeds and gained on 12. These are exact means over the finite law, with no sampling
 interval. Both policies always kept the current edit C. **The intervention here is
-verification.** The digits study would have to establish the value of a keep decision
-separately.
+verification.** The +3/16 compares whole policies. Keep this table separate
+from Figure 1, which changes a single keep decision.
+
+**Proposed exact keep/discard world ([plan §3, step 2](../../../../canon/PAPER_C_PLAN.md)).**
+Give the incumbent and candidate known qualities. After E2 allow at most one
+more proposal and run. Draw a follow-up edit from a finite menu using a table
+of probabilities indexed by the ledger. A hidden binary type determines its
+gain on the retained model. The same continuation in both branches runs the
+edit if both credits remain and keeps it only if its conditional mean gain
+is positive. It sees the edit and may observe a signal about the type before
+that final choice. Hold all other observations fixed.
+
+**Exact example · proof review pending (R1-PROOF-POLICY).** Suppose $m>0$.
+One possible follow-up improves either model by $g>0$ and the other adds
+nothing. With credits left for the follow-up, let the chance of the useful
+edit be $p_K$ after keep and $p_D$ after discard. Its identity reveals its
+gain. Then $C^\pi=(p_K-p_D)g$. Discarding wins strictly when
+$(p_D-p_K)g>m$. At equality the choices differ but the loss is zero.
+With a common proposal law the immediate choice wins. This isolates the
+effect of the ledger without giving either branch extra resources.
+
+Freeze rational probabilities and bounded accuracy tables before enumeration.
+Change one channel at a time. Compare early delivery with a late or useless
+signal, common proposal probabilities with ledger-dependent ones, and common
+edit gains with gains that depend on the retained model. Include exhausted
+budgets. Sum over edit, type and signal for each forced action. Record exact
+margins, reversal regions and loss. Compare predictions locked from visible
+history with the exact choices on held-out settings. Show missed and harmful
+switches as well as gains. **Pending** parameter tables, review and enumeration.
 
 ## Page 4 · Can we tell a useful switch from a preference for keeping?
 
-The [development study](../../reports/paperc_digits_e2_fork_20261206/RESULT.md) drew
+The [development feasibility study](../../reports/paperc_digits_e2_fork_20261206/RESULT.md) drew
 one point uniformly from each of 24 reference searches across the full budget.
 Two paired repetitions per point gave 48 pairs and 96 branches. Keep minus discard
 averaged +0.000168 immediately and +0.001114 at termination. These averages describe
@@ -101,6 +138,16 @@ differences for predicted discards and positive ones for predicted keeps on aver
 Report single-direction switches. Defer on insufficient support or instability.
 No development export, fitted rule, precision clearance or cohort exists for this draft.
 
+**Conditional development STOP.** The [review simulation](https://github.com/dowlingwong/Agent_paper_B/blob/b9da45a34ce1112d56ef4ab8127c652c3c7a287b/docs/r1/reviews/PAPERC_Q2_REVISION_REVIEW_20261213.md)
+found that the earlier tree always kept on all 15 late roots in 71.3% of
+20,000 simulated fits with no state dependence. If the revised rule matches
+$a_K$ on every eligible late development root in a nonempty set, stop before
+a fresh test.
+A constant preference explains every recommendation there. The rule found no
+way to distinguish which edits to reject. The value of switching on fresh roots
+remains unresolved. Reframe the paper around the mechanism and this limitation.
+That simulation cannot predict how often the revised fit would stop.
+
 ## Page 5 · Q2 tests one decision
 
 Figure 2 follows a fresh reference search under $a_0$. Keep the proposer (Gemma 4
@@ -126,19 +173,36 @@ sensitivity separately. Figure 3 reports both switch directions, their condition
 payoffs and the overall estimate including agreements. Keep natural, randomized
 (none proposed), forced and replay counts separate.
 
+**Meaning of the score · proof review pending (R1-PROOF-POLICY).** Let
+$\ell^\pi(a)$ be the loss of action $a$ against the best single intervention
+followed by N0. With locked actions and a conditionally unbiased paired difference
+at the sampled decisions, $\mathbb E[Z(c)]=\mathbb E[\ell^\pi(c)-\ell^\pi(a_1)]$.
+This measures how much expected loss the rule avoids, including the damage from
+bad switches. Beating always keep requires useful discards on average. Beating
+always discard requires useful keeps.
+
 Use the proposed paired 95% Student interval across roots. Compare in fixed order
 $a_0\to a_I\to a_K\to a_D$, advancing only on a strictly positive lower endpoint.
 End confirmatory testing at the first unmet or unavailable comparison. Show later rows as
 descriptive. Against $a_0$, an upper endpoint below zero contradicts the prediction.
 Touching or crossing zero leaves it unresolved. If the rule never switches or the
-interval is unavailable, report the reason and withhold a verdict. A gain against
+interval is unavailable, report why the direction remains unresolved. A gain against
 $a_0$ alone leaves immediate forecast error open. Only gains against all four support
 useful state-dependent prediction here. Even then the true reversal rate is unknown.
 Use [the conditional copy](previews.tex) for the primary reading.
 
 ## Page 6 · Q1 tests an entire search
 
-A rule that corrects one mistake may steer the proposer into unfamiliar states.
+**Policy improvement · proof review pending (R1-PROOF-POLICY).** In a finite
+search with unchanged costs, dynamics, information and terminal objective,
+suppose the exact N0 continuation margin is known at every reachable history.
+Use its maximizing action at every free E2 choice and follow N0 elsewhere.
+Backward induction gives expected terminal quality at least as high as N0's
+from the same starts. See [the derivation](theory.tex).
+
+The fitted rule can make mistakes even at familiar decisions. Q2 samples only
+late decisions and leaves newly visited histories untested. Q1 also asks the
+policy to beat a stronger budget-aware reference.
 Start again on fresh paired roots. Choose the strongest eligible sequential policy on
 development searches and freeze it. Compare it with a strong budget-aware one-step
 policy that prices a run by finite-budget dynamic programming under exogenous
@@ -205,6 +269,10 @@ unit. **Pending** screen, methods, tests, costs and all Q3 outcomes.
   states open. Restrict conclusions to supported late digits decisions.
 - **Information timing.** Ask which later choice could still use the signal
   after paying for it. The exact example loses all value after E.
+- **Search progress.** In the digits records each trial spent one run and one
+  call. Remaining fractions and trial index encode the same progress. A split
+  on credits alone cannot distinguish the effect of scarcity from changes in
+  the incumbent as search advances.
 - **State shift.** Compare budgets, reached states and failure counts under each
   deployed policy. A positive Q2 with inconclusive Q1 would leave deployment value
   unresolved. A Q1 gain could also arise outside the late decisions tested in Q2.
@@ -218,15 +286,16 @@ these tests and leaves the practical choice open.
 
 | Figure | What the reader sees | Source and availability |
 |---|---|---|
-| 1 · Where the action changes | Horizontal $m$, vertical $C^\pi$. Draw $m=0$ and $C^\pi=-m$. Shade disagreements by direction, mark discard ties and show zero loss along the terminal tie line. | [Theory](theory.tex) permits a schematic pending proof review. Oracle state points require a separate exact keep/discard enumeration. The [verification table](../../../../paperC/docs/reports/ESYN_VERIFICATION_VALUE_20261129.md) supplies a timing inset only. |
-| 2 · Which information arrives when | Reference ledger → uniform eligible point → locked inputs and actions → vertical information cutoff → two restored branches → common N0 → paired audits. Mark remaining budgets and the costs before each fork. | Design diagram possible now from [Paper C §3](../../../../canon/PAPER_C_PLAN.md) and v2. Label as proposed. Future coverage counts unavailable. |
-| 3 · Who gains and who loses | Signed root scores in raw accuracy units on a common axis for each comparator. Distinguish zeros from agreements and from tied payoffs on switches. Mark harmful switches, mean and paired interval. Give empty roots and failures outside the distribution. | Requires released fresh actions and independent paired audits joined by root. No plot yet. The [feasibility means](../../reports/paperc_digits_e2_fork_20261206/RESULT.md) cannot supply this distribution. |
+| 1 · Where the action changes | Horizontal $m$, vertical $C^\pi$. Draw $m=0$ and $C^\pi=-m$. Shade disagreements by direction. Draw equal-loss contours in each reversal region. Mark discard ties and the zero-loss terminal boundary. | [Theory](theory.tex) schematic only, proof review pending (R1-PROOF-POLICY). State points await the exact E2 enumeration on page 3. |
+| 2 · Which information arrives when | Reference ledger → uniform eligible point → locked inputs and actions → information cutoff → two restored branches → common N0 → paired audits. Mark both budgets and pre-fork costs. Show one call per run in the digits example. | Design diagram possible now from [Paper C §3](../../../../canon/PAPER_C_PLAN.md) and v2. Label as proposed. Future coverage counts unavailable. |
+| 3 · Who gains and who loses | Signed root scores by switch direction on a common accuracy axis for each comparator. Separate agreements from tied switches. Mark harmful switches, overall mean and paired interval. List empty roots and failures separately. | Requires released fresh actions and independent paired audits joined by root. No plot yet. The [feasibility means](../../reports/paperc_digits_e2_fork_20261206/RESULT.md) cannot supply this distribution. |
 | 4 · Does the gain survive deployment? | Paired policy differences and intervals centered on zero with margin lines, separate static reference and aligned cost columns. Give eligible counts, scope and adjusted decisions. | Requires released Q1 campaigns, independent audits and cost records. No plot yet. Keep Q2 and Paper B estimates separate. |
 
 ## Editorial handoff
 
-The [card](https://github.com/dowlingwong/Agent_paper_B/blob/d56f38113c288526d5e0aea9b7ebb95f652c8cb9/tasks/writer/20261213-13-paperc-outline.md)
-covers drafting only. [Runbook §6](../../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
+The [revision card](https://github.com/dowlingwong/Agent_paper_B/blob/8854c5225ab8eb57a0c1c2a834e918aef284a38f/tasks/writer/20261213-14-paperc-outline-fixes.md)
+addresses the [outline review](https://github.com/dowlingwong/Agent_paper_B/blob/33cde22c7f9b7af12c270e5eec3d8755c1e6aa08/docs/r1/reviews/PAPERC_OUTLINE_REVIEW_20261213.md).
+[Runbook §6](../../runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md)
 and [batch rules](../../runbooks/BATCH_EXECUTION.md) keep a paired root intact. Batches
 are scheduling units. The [v2 recheck](https://github.com/dowlingwong/Agent_paper_B/blob/86963992df7a6de8be7ce273a2e5d9ee58268c63/docs/r1/reviews/PAPERC_Q2_REVISION_REVIEW_20261213.md)
 accepted only the proposed development export and desk freeze for an author decision.
@@ -238,7 +307,8 @@ separate signature. No action follows from a preview.
 For a local typesetting check load `amsmath` and `amssymb`, input `previews.tex`
 once, then input `theory.tex` in the document. `\PCQTwoReading` defaults to pending.
 The named alternatives are `\PCQTwoSupport`, `\PCQTwoContradiction`,
-`\PCQTwoUnresolved` and `\PCQTwoUnavailable`. Keep the status on each theory
+`\PCQTwoUnresolved` and `\PCQTwoUnavailable`. Use `\PCQTwoAlwaysKeep` only for
+the development STOP on a nonempty late set. Keep the status on each theory
 statement until an independent proof check rates it ready with any required edits
 applied and the coordinator records a matching derivation and edge case under
 R1-PROOF-POLICY. A manuscript review alone does not clear a proof.

@@ -6,12 +6,21 @@
 \newcommand{\PCQTwoDelta}{\textnormal{[mean pending]}}
 \newcommand{\PCQTwoInterval}{\textnormal{[interval pending]}}
 \newcommand{\PCQTwoControls}{\textnormal{[ordered control results pending]}}
+% For an empty direction give count zero and mark its mean unavailable.
+\newcommand{\PCQTwoToKeep}{\textnormal{[discard to keep count pending]}}
+\newcommand{\PCQTwoToDiscard}{\textnormal{[keep to discard count pending]}}
+\newcommand{\PCQTwoKeepGain}{\textnormal{[mean on switches to keep pending]}}
+\newcommand{\PCQTwoDiscardGain}{\textnormal{[mean on switches to discard pending]}}
+\newcommand{\PCQTwoHarm}{\textnormal{[negative switch count pending]}}
 \newcommand{\PCQTwoMeasure}{%
   Across \PCQTwoCount{} late digits decisions, one per root, the terminal
   rule changed the immediate reference action on \PCQTwoSwitch{} of roots.
   Its mean gain in audited terminal accuracy under the default continuation
   was \PCQTwoDelta{} (paired 95\% interval \PCQTwoInterval{}), including
-  agreements at zero.}
+  agreements at zero. For \PCQTwoToKeep{} switches to keep, the mean
+  signed gain was \PCQTwoKeepGain{}. For \PCQTwoToDiscard{} switches
+  to discard, it was \PCQTwoDiscardGain{}. We observed lower audited
+  accuracy on \PCQTwoHarm{} switches.}
 % Primary lower limit > 0. Report each subsequent comparison in order.
 \newcommand{\PCQTwoSupport}{%
   \textbf{Conditional preview (support).} \PCQTwoMeasure{}
@@ -31,9 +40,18 @@
   The interval includes zero. We cannot resolve the direction of the
   gain or conclude that the rules are equivalent. The remaining
   comparisons are descriptive. \PCQTwoControls{}}
-% No valid estimate/verdict. Never call the measurement macro here.
+% No changes or no usable inference. Never call the measurement macro here.
 \newcommand{\PCQTwoReason}{\textnormal{[stage and reason pending]}}
 \newcommand{\PCQTwoUnavailable}{%
-  \textbf{Conditional preview (unevaluated).} \PCQTwoReason{}
-  We could not test the predicted benefit. The direction remains open.}
+  \textbf{Conditional preview (unresolved).} \PCQTwoReason{}
+  We could not determine the direction of the gain.}
+% Development only. Requires a nonempty eligible late set and a1 = aK throughout.
+\newcommand{\PCQTwoDevCount}{\textnormal{[late development count pending]}}
+\newcommand{\PCQTwoAlwaysKeep}{%
+  \textbf{Conditional preview (development STOP).}
+  The terminal rule kept the candidate at all \PCQTwoDevCount{}
+  eligible late development decisions. A constant keep preference
+  explains every choice there. The rule gave us no way to identify
+  candidates worth discarding. We stopped before testing on fresh
+  searches, so the predicted benefit remains unresolved.}
 \newcommand{\PCQTwoReading}{\PCQTwoPending}
