@@ -341,6 +341,10 @@ P1 added to compute -13 and writer -21.
 reviewer quick check. Remote SCRATCH clearance merged (main 737ca469; 22 CLEARED / 106.69 GB) → compute -20 after D.3c; AUTHOR item 9 (unknown
 offloads / other-paper dirs kept).
 
+**~19:20:** Budget pilot declaration P1 amendment 4a059f57 ACCEPTED (c870b3f1): P1(a) two empty Ada cards reserved, assert_free at every
+admission, defer if not reservable; scheduler pin f30321fe + §10 digest f421e9df verified. 19 of 21 inputs still open (Compute -13 readiness,
+Local -18 integration) — unsignable until then.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
