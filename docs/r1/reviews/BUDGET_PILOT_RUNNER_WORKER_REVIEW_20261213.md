@@ -40,3 +40,24 @@ The matched full suite belongs to the implementer. No campaign, device
 test, scheduler operation, protected read or launch approval was part of
 this review. Replay of a pinned complete manifest and isolation of the
 private auditor remain prerequisites for any future deployment.
+
+## Recheck of B1 at `e4b789278715efac10a96cf66f7ba146ca16820c`
+
+**PASS for engineering readiness.** B1 is closed. This verdict supersedes
+the initial finding above for the revised tip. I reviewed the README,
+the changes to reconciliation and the regression tests. Each keep now
+requires a digest. Reconciliation starts at the pinned start, advances
+only on a keep and checks the resulting endpoint against both the
+submitted counts and the terminal receipt.
+
+The same focused command passed 28 tests in 1.55 seconds. I independently
+replayed two synthetic four-cell roots. Both the unchanged start after
+80 invalid calls and the last of two keeps followed by rejections passed.
+Substituting a changed terminal in the first case or the earlier keep
+in the second failed even with matching altered audit records. Altering
+the submitted counts as well failed for both roots.
+
+The README identifies the external inventory, authorization, isolation,
+hardware and batch controls still required before launch. The scope
+limits above remain in force. Matched full-suite evidence and coordinator
+review remain separate.
