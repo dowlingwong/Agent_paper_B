@@ -2154,6 +2154,14 @@ The author approved five items as the coordinator recommended (13 Dec 2026, in t
 | R1-B-ABLATION-INVENTORY | **Information ablation (§4A), three approvals (author).** (1) The §1 metadata inventory of design v1.1 (`750bb50a`; review `review-20261213-ablation-design-claude` `19ffb744`) only: CPU, at most 1 CPU-hour, no GPU, no scoring; the matching rule and the context model are frozen before any count. (2) The eight A5−LADDER intervals are recorded as post hoc, descriptive and unadjusted (pooled −0.006 [−0.187, +0.177]) once the writer's specification reproduces them; no new contrast family or equivalence claim. (3) Post-hoc run-matched Y(w), rule-skip, duplicate and calls-per-run counts are added to the D.3 appendix; attribution of pacing remains open pending the live F versus M comparison. |
 | R1-B-TITLE-HOLD | **Paper B title (author).** Keep "When Does Better Prediction Improve Automated Research?" as the working title; decide whether to switch to "From Proposal Forecasts to Audited Search Outcomes" when the §4A information-ablation result exists, and no later than the ICML 2027 abstract deadline. |
 
+### 13 December 2026 (f) — The coordinator authorizes new experiments (author)
+
+The author changed the approval rule (13 Dec 2026, in the coordinator session, quoted in full: "你改改coordinator.md 新实验不需要我签字开跑，直接继续向下进行").
+
+| ID | Decision |
+|---|---|
+| R1-COORDINATOR-EXPERIMENT-AUTHORITY | **New experiments no longer wait for the author's signature (author).** The coordinator gives the stage approval and signs the pre-declaration or launch note of a new experiment (development, engineering or evidence collection, including the budget pilot, D.3c production collection and Paper C stages), records it as a PLAN row marked "(coordinator, under R1-COORDINATOR-EXPERIMENT-AUTHORITY)" and proceeds. Unchanged safeguards: a dated, versioned design; a fresh independent review of the design and of the launch commit; the strict checks and launch pins; BATCH_EXECUTION rules; STOP rules; GPU-hour reporting thresholds reported at once; and the author is informed in the daily summary and may stop or reverse any experiment. Still reserved to the author (Level 2): any read or release of a test, evaluation or sealed partition; any change to an already signed file, preregistration or frozen analysis; claims and scope of the papers; a STOP that concerns the validity of evidence; deletion; credentials. Where code requires a literal author signature field, the coordinator records the signature as `signed_by: coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)` only if the code accepts it; otherwise the change goes through a reviewed code path, never by editing a signed file. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
