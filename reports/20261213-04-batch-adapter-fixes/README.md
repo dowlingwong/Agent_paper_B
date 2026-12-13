@@ -9,7 +9,7 @@
 - **B1–B6 are implemented with regression tests derived from the tier-E probes.** 122 batch tests pass at the final tip (`evidence/batch-tests-122.txt`).
 - **The first independent review said CHANGES REQUIRED** on B1's gap semantics, B4's tmux fence and a B5 basename false positive; all three were fixed. The fresh delta reviewer then returned **ACCEPTED WITH CONDITIONS** at `bb4d6e539`; its three test-hardening conditions are closed and the final review is **ACCEPTED** at `95722c4fc` (`evidence/REVIEW-delta-final.md`). The initial findings are preserved in `evidence/REVIEW-initial.md`.
 - **No production stage is enabled and nothing was submitted.** This round wrote no scheduler intent, started no tmux/HTCondor job, took no lease and read no sealed, test, label or score content.
-- **The matched full suite is still running** in detached session `pb-compute-04-suite-20261213` (base `21a47d9e`, then tip `95722c4fc`); the base run was at 75 % at 07:16Z. This report must not be read as a suite PASS. See `evidence/suite-status.md`.
+- **The matched full suite is still running** in detached session `pb-compute-04-suite-20261213` (base `21a47d9e`, then tip `95722c4fc`); the base run was at 75 % at 06:16Z. This report must not be read as a suite PASS. See `evidence/suite-status.md`.
 - **Not claimed:** batch boundaries/receipts, M4 per-arm/worker/token/device/USD caps, accounting freshness, liveness timeout, and a remote GPU probe. These remain open from the prior review and are listed in `## Limits`. Also known and not claimed: a root without a `gpu_uuid` does not clear an inherited `CUDA_VISIBLE_DEVICES` (`wrapper.py:247-250`), and the GPU test does not assert the child environment.
 
 ## Fixes
