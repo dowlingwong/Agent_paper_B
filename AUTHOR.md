@@ -82,6 +82,10 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    per-campaign eligibility, requires a values-free release_row/check_prerequisite_proof dry run before dispatch, and computes C1 rates
    once at the pin with no retry or alternate denominator. Note: the side branch is never merged into main.
    Proposed reply (NOT yet given by the author): `签 R1-C1-CHAIN-REBIND：按审阅 20694d3e §6 的行文（sha256 820cf9fda7b347e88ca3b1f55aa3481ac96bd6001798bc181402fe55cb91e79e）原文写入 PLAN 并推 main；C1 只在 63824c96 检出、用 attempt-02 收据计算一次，派发前须通过不读值的 dry run，侧分支不并入 main`
+9. **Remote storage — items only you can classify (not urgent).** The SCRATCH clearance (main, SCRATCH_CLEARANCE.md) holds: two undocumented
+   4 Dec offloads (42.77 GB + 2.26 GB) and pre-R1 / other-paper directories (`hf_cache`, `/ceph/dwong/work`, `dev_software`). They may belong to
+   Paper A or other work. Recommendation: keep them until you say what they are.
+   Proposed reply (NOT yet given by the author): `远端那几个 4 Dec 转储和 hf_cache、/ceph/dwong/work、dev_software 先保留，等我确认用途`
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 
