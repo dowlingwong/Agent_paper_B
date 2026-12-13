@@ -201,6 +201,10 @@ E2 Q2 real-fork line closed; writer/20261213-19 oracle/synthetic worlds design +
 new compute -13 pilot readiness on Ada. Author asked whether the SSH hosts have a storage-reclamation protocol: none exists (the 10 Dec
 protocol covers the Mac only) → compute -14 read-only remote storage inventory, then a draft protocol for the author (deletion stays Level 2).
 
+**~13:10:** Gate fix tier-E (c0e3440e): REJECT on one blocker — plan §3.3 template's sweep-1 table is the arms v3 table (d0048567) while the
+sweep-1 test receipt binds the sealed table b713c423 (/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table) → attempt 2 would be refused
+pre-partition. T1 δ_n derivation, check order, probes, authority checks PASS. → local -16 (fix + path-to-pin test), compute -15 (hash confirm).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
