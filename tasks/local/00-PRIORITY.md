@@ -1,3 +1,5 @@
+**13 Dec 11:15: you now run on GPT-6.3 Astra (medium) via Codex CLI (R1-LOCAL-RUNTIME-ASTRA). Your previous Step-5 rounds stopped at 10:59 on a budget-pool 402 — inspect local/.scratch/batch-integration-local-20261213 and your branches for unfinished work before resuming. FIRST: local/20261213-13 (author ruled option A; the fix + tier-E review are now authorized).**
+
 # Local priority (coordinator) — read before choosing a card
 
 -3. **CRITICAL PATH (13 Dec 10:40): the gate read STOPPED at step 5. As soon as your current suite run finishes and -12 is reported,

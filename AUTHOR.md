@@ -1,6 +1,6 @@
 # Waiting on the author — 28 Nov 2026, 00:10 CET (`main` `e437763f`). Resolved 27–28 Nov: R1-SCREEN-DEEPTHOUGHT2 (`0bb81e26`); R1-P4-E0-SAME-CODE-REFERENCE with the corrected hash and R1-MAC-WORKFLOW-APPROVAL with the four Mac documents (`15fe05b0`). Resolved 28 Nov: HTCondor — 759624/759625 removed after an Idle check with records kept, 760065 treated as withdrawn, P.4 stays on Ada (`compute/20261128-04`). Resolved 28 Nov: E0 repeatability A (R1-P4-E0-REPEATABILITY, `2e8d089a`); any criterion change returns with evidence. Resolved 28 Nov: P10 expansion A (R1-G5-TAILS-EXPANSION, `3013ddf0`). Resolved 28 Nov: E0 criterion A (R1-P4-E0-CRITERION, `f0e4809a`). Resolved 28 Nov: D.3 rev 5 A (R1-D3-REV5, `53f58881`); the rev 5 diff comes back for signature after review. Resolved 28 Nov: D.3 rev 5 signed and frozen (R1-D3-PREDECL-R5, `d25938ed`, sha256 `700d93ca…`). Resolved 28 Nov evening: G.5 launch A (R1-G5-LAUNCH-BASE), P.4 new signing key (R1-P4-SIGNING-KEY), D.3 rev 6 A (R1-D3-REV6, `d2f43bca`; the rev 6 diff comes back for signature). Resolved 28 Nov: D.3 rev 6 signed and frozen (R1-D3-PREDECL-R6, `c0089561`, sha256 `a3026628…`). Resolved 29 Nov: P.4 waits for the guard fix B (R1-P4-GUARD-FIX), D.3a run ID held until P9 (R1-D3A-RUNID-HOLD), `2838a80e`. Resolved 29 Nov: D.3a on Ada through rev 7 (R1-D3A-ADA, `5169a72c`). Resolved 29 Nov: D.3 rev 7 signed (R1-D3-PREDECL-R7) and the second P.4 check fix (R1-P4-GUARD-FIX-2); both published in the next freeze-free window (branch `coord-rev7-publish`). Resolved 29 Nov: D.3a P9 signed (R1-D3A-P9), E-INT design check (R1-PAPERC-EINT-DESIGN-CHECK), E-SYN approved (R1-PAPERC-ESYN-VERIFICATION-DEV), `76f7d605`. Resolved 30 Nov: E-INT cap check A (R1-PAPERC-EINT-CAP-CHECK, `287204154`).
 
-## 13 Dec 2026, 11:05 — URGENT: Local stopped — Step-5 budget pool exhausted (author; blocks the gate fix and the C1 row)
+## 13 Dec 2026, 11:05 — Local stopped — Step-5 budget pool exhausted — CLOSED 13 Dec: author "local 换成chatGPT 6.3astra medium, 让它接管然后继续后面的运行" → R1-LOCAL-RUNTIME-ASTRA (main 99abe5f2); Local restarted on Codex gpt-6.3-astra medium (ChatGPT sign-in; no key file read)
 
 Local's relay returned `402 Budget pool quota has been exhausted` six times in a row at 10:59 (today's Step-5 spend 589.82 CNY); the launcher
 stopped Local (pane dead, status 1). Not restarted (it would fail again). Blocked: local/20261213-13 (gate T1 δ_n fix, needed for option A of
@@ -10,7 +10,12 @@ empty, run Local temporarily on GPT-6.3 Astra (Codex CLI, high) — same cards, 
 Proposed reply (NOT yet given by the author): `Step-5 预算池我已充值，重启 Local`
 Alternative (NOT yet given): `Step-5 额度未恢复前，Local 临时改用 GPT-6.3 Astra（Codex，high）继续同样的卡片，恢复后切回`
 
-## 13 Dec 2026, 10:20 — URGENT: primary gate read STOPPED at step 5 (Level 2, author; critical path)
+## 13 Dec 2026, 11:20 — confirm the end of the gate ruling (small; needed before the gate execution card)
+Your ruling text ends after "经 tier-E 审阅后，". The fix (local/20261213-13) and its tier-E review proceed now; before the card is issued,
+please confirm the remainder.
+Proposed reply (NOT yet given by the author): `确认：经 tier-E 审阅后，按原单读规则重新执行一次 step 5 及后续捕获；再有任何拒绝即停`
+
+## 13 Dec 2026, 10:20 — primary gate read STOPPED at step 5 — RULED 13 Dec (option A, text ends after "经 tier-E 审阅后，") → R1-GATE-STEP5-ATTEMPT-1-RULING (main 99abe5f2). OPEN: author to confirm the ending before the execution card is issued
 
 Compute 5475a29f (compute-20261213-08): preflight all PASS (checkout 40f1ad9f, pins, NumPy 2.4.4, receipts 5cdc1989/ac08fce0/18f2fb90,
 guarded G.5 copy, exclusive ATTEMPT.json). Step 5 `stage_inputs` refused: `no positive δ_n for mlab_cifar10`. Cause (procedure defect, not a

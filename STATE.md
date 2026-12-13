@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 40f1ad9fd · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 99abe5f2c · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -142,6 +142,12 @@ Author asked (11:00) for all reports in Chinese.
 main after the gate freeze; local -04 threshold proposition reassigned → writer/20261213-15. Migration: empty dir inspect-20261212T200856Z
 finished; 185+ items; free 296 GiB.
 
+**~11:15:** AUTHOR ruled on the gate step-5 refusal (option A; text truncated after "经 tier-E 审阅后，" → confirmation requested) and switched
+Local to GPT-6.3 Astra medium → PLAN §10 13 Dec (b) R1-GATE-STEP5-ATTEMPT-1-RULING + R1-LOCAL-RUNTIME-ASTRA + canon runtime table on main
+99abe5f2c (additions only; D8 + authority PASS). Launcher: STEP5_ROLES=(), Local = codex gpt-6.3-astra medium with --add-dir <git common dir>
+(backup start_workers.py.bak-20261213-local-astra). Codex ChatGPT sign-in used; the API key file named by the author was NOT read (canon rule 3).
+Local restarted; first card local/20261213-13 (gate T1 δ_n fix), then -12 remainder, -14.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -168,7 +174,7 @@ Workers move or delete nothing until "migration closed".
    author's smoke signature
 5. Standing: `cluster/20261126-03` pool watch
 
-### Local — Step-5 via DSH (`paperb-local`)
+### Local — GPT-6.3 Astra medium via Codex CLI (`paperb-local`; R1-LOCAL-RUNTIME-ASTRA, since 13 Dec 11:15)
 000. `local/20261213-13` P0 gate T1 δ_n fix, fail-closed before any partition open (desk only) — FIRST
 00. DONE `local/20261213-10` gate minors (2b85e8d4; worker review ACCEPTED; suite 0 new) → coordinator tier-E re-check running
 0. `local/20261213-90` storage inventory (report only) — FIRST
