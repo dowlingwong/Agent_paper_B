@@ -1,0 +1,30 @@
+# Import smoke rerun, 2026-12-13T05:25:03Z, host TASL-2
+# paper @ 8d7b1a3e; harness @ 100dd560 (src/autoresearch/trackg); python 3.12.16
+ok autoresearch.trackg.campaign_v2_diff /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/campaign_v2_diff.py
+ok autoresearch.trackg.manager_v2_diff /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/manager_v2_diff.py
+ok autoresearch.trackg.node_template /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/node_template.py
+ok autoresearch.trackg.runner /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/runner.py
+ok r1.c3.d3c_runner /home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/d3c_runner.py
+ok r1.c3.d3c_placement /home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/d3c_placement.py
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+  File "/home/dowling/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/d3c_sidecar.py", line 26, in <module>
+    from r1.c3 import d3_sidecar as DS
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/d3_sidecar.py", line 53, in <module>
+    from r1.c3.control import RuleController
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/control.py", line 74, in <module>
+    import_harness()
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/harness.py", line 25, in import_harness
+    raise RuntimeError(f"harness src not found at {src}; set AR_HARNESS_ROOT")
+RuntimeError: harness src not found at /home/dowling/r1_tracks/d3c_smoke_20261213a/autoresearch_harness/src; set AR_HARNESS_ROOT
+EXIT=1
+0

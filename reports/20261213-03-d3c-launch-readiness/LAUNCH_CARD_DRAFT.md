@@ -4,6 +4,10 @@
 signed note, the published launch binding and the author's smoke signature
 exist.**
 
+Readiness evidence is independently reviewed at
+`reports/20261213-03-d3c-launch-readiness/REVIEW.md` (ACCEPTED WITH MINORS;
+delta re-check in `REVIEW_DELTA.md`).
+
 ## Authority and fixed inputs
 
 | Item | Value / rule |
@@ -41,8 +45,8 @@ before starting and re-checks.
   seeds `79201–79360` and `79361–79520`; A0 has no verify action.
 - Proposer `gemma4_31b`, thinking off, `manager_proposal/v2-diff`, `history`,
   temperature 0.2.
-- Fresh attempt root: `<launch_id>/attempt-<n>`; output root outside every
-  paper/harness checkout; never reuse or resume an earlier root.
+- Fresh attempt root: `.../attempts/<launch_id>-attempt-<n>`; output root
+  outside every paper/harness checkout; never reuse or resume an earlier root.
 
 ## Pre-launch gates (all must be green, in this order)
 
@@ -102,7 +106,8 @@ decides no acceptance or outcome.
 1. Is the author's smoke signature in PLAN §10 and is the signed note on
    `main` with `approved: true`?
 2. Has the coordinator published the launch binding and the `L` commit, and is
-   `L` exactly the X3 + S3 + X2 merge with a clean tree?
+   `L` exactly the X3 + S3 + final draft (`62a9431d` on `3d008a85`) merge with
+   a clean tree?
 3. Are the A3/A5 frozen artefacts staged on TASL-2? (Current readiness blocker:
    absent; Ada source `/data1/zli538/paperb_arms_frozen_20261208/artefacts`
    rehashes PASS.)

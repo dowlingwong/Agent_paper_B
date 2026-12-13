@@ -1,0 +1,12 @@
+# Import smoke rerun, 2026-12-13T05:25:10Z, host TASL-2
+# paper @ 8d7b1a3e; harness @ 100dd560 (AR_HARNESS_ROOT=.../harness); python 3.12.16
+ok autoresearch.trackg.campaign_v2_diff /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/campaign_v2_diff.py
+ok autoresearch.trackg.manager_v2_diff /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/manager_v2_diff.py
+ok autoresearch.trackg.node_template /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/node_template.py
+ok autoresearch.trackg.runner /home/dowling/r1_tracks/d3c_smoke_20261213a/harness/src/autoresearch/trackg/runner.py
+ok r1.c3.d3c_runner /home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/d3c_runner.py
+ok r1.c3.d3c_placement /home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/d3c_placement.py
+ok r1.c3.d3c_sidecar /home/dowling/r1_tracks/d3c_smoke_20261213a/paper/r1/c3/d3c_sidecar.py
+PYTHON 3.12.16
+EXIT=0
+0

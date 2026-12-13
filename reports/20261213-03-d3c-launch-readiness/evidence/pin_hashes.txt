@@ -24,3 +24,6 @@ d3c_control.py = 9fe873d44b29f75ee8bd0f5c97d6a002051d6f7c606523d8e72f744d2ee827f
 d3c_runner.py = e71b294856151965b3049bd7af8be1b5be539cf46c141a1f349296d07cdcc375
 fixture SHA256SUMS = 8b1840a50d0dc738083bc0660bf2da7f0b9c70efb9af0fd20d5c0d137329fd2d
 draft X2 ca52f5b18 = 56ccbbe572bf828f2d52e47b543a8bff6c1853768ef89edc4ba186c717c76031
+-- post-capture launch bind, 2026-12-13T05:15Z --
+62a9431d22822b35f8d986d7b608dcc025746f45baa2571851920bbe0ce3c657  D3C_SMOKE_AUTHORIZATION_DRAFT_20261211.md at coord-20261213-d3c-smoke-draft-final 3d008a853 (final draft; driver pin d44cb10f11953c87c22d85747f6cb5ab3e1015dac29d8cf059fd46c3d046d0f4 at X3 3388f7471a6abf3f32cfa514de693ebc8b2f1a4f)
+-- X2 56ccbbe572bf828f2d52e47b543a8bff6c1853768ef89edc4ba186c717c76031 (ca52f5b18) is provenance only and must not be used for launch --

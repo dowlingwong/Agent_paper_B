@@ -1,0 +1,31 @@
+# Read-only snapshot recheck 2026-12-13T05:25:38Z
+== tasl2
+TASL-2
+0, GPU-4d623e76-7587-ee15-a633-46f60d220d94, 394 MiB, 23654 MiB, 0 %, 580.196.11
+APPS
+DU
+516	/home/dowling/r1_tracks/d3c_smoke_20261213a/paper
+29	/home/dowling/r1_tracks/d3c_smoke_20261213a/harness
+13	/home/dowling/r1_tracks/d3c_smoke_20261213a/harness_static
+CLOCK
+2026-12-13T05:26:20Z
+LEASES
+5
+== tasl7
+TASL-7
+0, GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1, 12512 MiB, 11561 MiB, 88 %, 580.196.07
+APPS
+3123163, 12454 MiB
+DU
+516	/home/dowling/r1_tracks/d3c_smoke_20261213a/paper
+29	/home/dowling/r1_tracks/d3c_smoke_20261213a/harness
+CLOCK
+2026-12-13T05:25:43Z
+LEASES
+5
+== ada GPU0
+ucrtasl
+0, 5 MiB, 48427 MiB, 0 %
+2026-12-13T05:25:59Z
+== local
+2026-12-13T05:25:47Z

@@ -1,0 +1,8 @@
+# Static fixture lane rerun, 2026-12-13T05:24:45Z, host TASL-2
+# cwd /home/dowling/r1_tracks/d3c_smoke_20261213a/paper @ 8d7b1a3e; AR_HARNESS_ROOT=harness_static @ 0af0a49c
+host=TASL-2 python=/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin/python tmpdir=/tmp/d3c-static-acak5N
+cmd=python -m pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_fixed_smoke_fixture.py
+.....                                                                    [100%]
+5 passed in 6.83s
+EXIT=0
+0

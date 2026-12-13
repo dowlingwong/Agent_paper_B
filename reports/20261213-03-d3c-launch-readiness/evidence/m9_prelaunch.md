@@ -3,9 +3,40 @@
 **Owner:** Compute. **When:** after the coordinator builds the launch commit
 `L` (X3 tip `3388f747` merged onto the allowed additions of
 `8d7b1a3e`/`100dd560`, including the S3 final-fixture unit `982a1779` and the
-X2 draft `56ccbbe5`), and before any lease or campaign. **Host:** TASL-2.
+final smoke draft `62a9431d` on `3d008a85`, which binds the X3 driver pin
+`d44cb10f`), and before any lease or campaign. **Host:** TASL-2.
 **Scope:** CPU-only synthetic fixtures; no smoke, campaign, lease, server or
 protected partition.
+
+## 0. Create the launch checkouts
+
+The verified readiness root `/home/dowling/r1_tracks/d3c_smoke_20261213a`
+holds the base `paper`/`harness` checkouts; it has no `launch/` tree. Create it
+from those clean checkouts once the coordinator publishes `L` and its branch
+`<L-ref>`; then run §A–§D against it. Never run the launch-lane checks against
+the staged base.
+
+```bash
+ROOT=/home/dowling/r1_tracks/d3c_smoke_20261213a
+L_ROOT=$ROOT/launch
+L=<launch commit sha bound in the addendum>
+mkdir -p "$L_ROOT"
+git clone --no-hardlinks "$ROOT/paper" "$L_ROOT/paper"
+git -C "$L_ROOT/paper" fetch --no-tags origin "<L-ref>"
+git -C "$L_ROOT/paper" checkout --detach "$L"
+git clone --no-hardlinks "$ROOT/harness" "$L_ROOT/harness"
+git -C "$L_ROOT/harness" checkout --detach 100dd560a3819853aebe2d366eca581e0bd3014a
+git clone --no-hardlinks "$ROOT/paper" "$L_ROOT/base"
+git -C "$L_ROOT/base" checkout --detach 8d7b1a3ebfb9b378a9dc4f162754dc1f9419c9e4
+for d in paper harness base; do
+  test -z "$(git -C "$L_ROOT/$d" status --porcelain)" || { echo "dirty $d" >&2; exit 1; }
+done
+PAPER=$L_ROOT/paper; HARNESS=$L_ROOT/harness; BASE=$L_ROOT/base
+```
+
+Record `git -C "$PAPER" rev-parse HEAD HEAD^{tree}`; the tree must equal the
+`candidate_tree` the S3 receipt binds. A missing `<L-ref>`, a dirty clone or a
+tree mismatch is a STOP before §A.
 
 ## Preconditions
 
@@ -28,8 +59,9 @@ candidate and an existing output directory, clones the candidate fresh, runs
 the launch-lane test, and writes the values-free receipt.
 
 ```bash
-PAPER=/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/paper
-HARNESS=/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/harness
+L_ROOT=/home/dowling/r1_tracks/d3c_smoke_20261213a/launch
+PAPER=$L_ROOT/paper          # created in §0
+HARNESS=$L_ROOT/harness
 OUT=/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/<launch_id>-attempt-<n>/prelaunch/final-fixture-receipt
 mkdir -p "$(dirname "$OUT")"
 cd "$PAPER"
@@ -50,7 +82,7 @@ static_verify_seeds: [201, 202]
 per_call_verify_seeds: [[79203, 79204], [79205, 79206]]
 static_worker_runs: 6
 per_call_worker_runs: 11
-per_call_provider_calls: [(2, 79001), (3, 79001)]
+per_call_provider_calls: [{"call_index": 2, "instance_seed": 79001}, {"call_index": 3, "instance_seed": 79001}]
 candidate_commit: L
 candidate_tree: T
 harness_commit: 100dd560a3819853aebe2d366eca581e0bd3014a
@@ -82,7 +114,8 @@ python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/
 ### B1. Base capture (`B = 8d7b1a3e`)
 
 ```bash
-BASE=/home/dowling/r1_tracks/d3c_smoke_20261213a/launch/base
+L_ROOT=/home/dowling/r1_tracks/d3c_smoke_20261213a/launch
+BASE=$L_ROOT/base           # created in §0
 cd "$BASE"
 PATH=/home/dowling/r1_tracks/t1_tasl/envs/torch312/bin:$PATH \
 AR_HARNESS_ROOT="$HARNESS" PYTHONPATH="$BASE" \
@@ -139,10 +172,12 @@ Run each on the launch tree; keep the logs and hashes.
 | `audit_readiness` | `r1/tests/test_d3c_audit.py` | pass; `audit_readiness_pass true`, `protected_partition_reads 0` |
 
 The `fixture` evidence uses `lanes` (static, launch) instead of a top-level
-`command`, with each lane's `command`, `harness_commit`, `passed`, `skipped`,
-`log_path`, `log_sha256`, and a final log line that is exactly
-`<N> passed in <seconds>s`. All `command` fields must use the exact pytest
-argv strings the driver expects.
+`command`. Each lane object carries `name` (`static` or `launch`), `command`,
+`harness_commit`, `pass: true`, `passed`, `skipped`, `log_path`, `log_sha256`,
+and a final log line that is exactly `<N> passed in <seconds>s`. The
+`d3c_final_fixture_receipt/v1` validator reads `name` and `pass` as well as
+`passed`; omit any of them and the receipt is invalid. All `command` fields
+must use the exact pytest argv strings the driver expects.
 
 ## D. Matched-suite receipt
 

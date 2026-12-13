@@ -14,10 +14,10 @@ check or an outcome.
    interval into the sealed terminal record as `lease_held_seconds`
    (`smoke-summary.json` on PASS, `STOP.json` on STOP). This is the held time
    on TASL-2; do not recompute it from process wall time.
-2. **Proposer card.** The driver validates the proposer attestation but does
-   not time the proposer lease. Wrap the `llama-server` lifetime in a small
-   `flock` holder that writes one JSON record when the lease is taken and one
-   when it is released:
+2. **Proposer card.** The driver validates the proposer attestation
+   (`d3c_proposer_attestation/v1`) but does not time the proposer lease. Start
+   `llama-server` through the holder below, which holds the TASL-7 lock for the
+   whole server lifetime and writes one `d3c_gpu_lease/v1` record:
 
    ```text
    /home/dowling/r1_locks/gpu0.lock              (TASL-7)
@@ -25,10 +25,60 @@ check or an outcome.
    ```
 
    Required fields: `schema`, `host`, `gpu_uuid`, `lease_path`, `pid`,
-   `started_utc`, `ended_utc`, `held_seconds`. The holder must be the process
-   that owns the lock for the whole `llama-server` lifetime; the driver's
-   proposer attestation must name the same `pid`, `lease_path`, `gpu_uuid` and
-   `base_url`.
+   `started_utc`, `ended_utc`, `held_seconds`. `pid` is the **holder** process
+   that owns the lock; the server pid is recorded separately as
+   `proposer_pid`. The driver's separate proposer attestation must name the
+   same `host`, `gpu_uuid`, `lease_path` and `base_url`; its own `pid` is the
+   live proposer health-server pid, which may differ from the holder pid, and
+   its field set is fixed by the validator (`schema`, `host`, `gpu_uuid`,
+   `gpu_model`, `base_url`, `lease_path`, `lease_held`, `pid`,
+   `model_file_sha256`, `server_build_sha256`, `observed_utc`). Do not add the
+   holder fields to the attestation.
+
+   ```bash
+   #!/usr/bin/env bash
+   # proposer-holder.sh <attempt-root> <llama-server> [server args...]
+   # TASL-7 only. Exits 75 before starting the server if the lease is held.
+   set -euo pipefail
+   ATTEMPT=$1; shift
+   LEASE=/home/dowling/r1_locks/gpu0.lock
+   OUT="$ATTEMPT/proposer"; mkdir -p "$OUT"
+   test -n "${GPU_UUID:?set GPU_UUID to the TASL-7 GPU UUID}"
+   exec 9>"$LEASE"
+   flock -n 9 || { echo "proposer lease busy: $LEASE" >&2; exit 75; }
+   python3 - "$OUT/gpu-lease.json" "$$" "$LEASE" "$GPU_UUID" <<'PY'
+   import datetime as dt, json, socket, sys
+   path, pid, lease, uuid = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+   json.dump({"schema": "d3c_gpu_lease/v1", "host": "TASL-7", "gpu_uuid": uuid,
+              "lease_path": lease, "pid": pid, "proposer_pid": None,
+              "started_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "ended_utc": None, "held_seconds": None},
+             open(path, "w"), sort_keys=True)
+   PY
+   "$@" & SERVER=$!
+   echo "$SERVER" > "$OUT/server.pid"
+   python3 - "$OUT/gpu-lease.json" "$SERVER" <<'PY'
+   import json, sys
+   path, pid = sys.argv[1], int(sys.argv[2]); r = json.load(open(path))
+   r["proposer_pid"] = pid
+   json.dump(r, open(path, "w"), sort_keys=True)
+   PY
+   wait "$SERVER"; RC=$?
+   python3 - "$OUT/gpu-lease.json" <<'PY'
+   import datetime as dt, json, sys
+   path = sys.argv[1]; r = json.load(open(path))
+   end = dt.datetime.now(dt.timezone.utc)
+   start = dt.datetime.strptime(r["started_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+   r["ended_utc"] = end.strftime("%Y-%m-%dT%H:%M:%SZ")
+   r["held_seconds"] = (end - start).total_seconds()
+   json.dump(r, open(path, "w"), sort_keys=True)
+   PY
+   exit "$RC"
+   ```
+
+   A holder killed without `wait` returning leaves `ended_utc: null`; that is
+   an invalid charge record and a STOP, not a zero-hour attempt. Keep the
+   holder, server pid file and JSON under the attempt root outside every repo.
 3. **Occupancy sampling (descriptive only).** While either card is held, sample
    every 60 s on its host:
 

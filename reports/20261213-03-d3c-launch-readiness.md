@@ -38,22 +38,41 @@ commit that adds this report; `git log -1` on the branch gives the exact tip.
   scheduler job or tmux session was started; the Compute journal gained no
   event.
 - **Tests.** Static fixture lane on TASL-2 against harness `0af0a49c`:
-  **`5 passed in 0.35s`**. Harness/import smoke on the staged tree: PASS.
-  The full `r1/tests` suite was not run (readiness has no code change); M9
-  specifies the exact base/tip run. Independent review verdict is recorded in
+  **`5 passed in 6.83s`** on the rerun at `05:24:45Z` (the first rehearsal
+  took `0.35s`); retained log `evidence/static_fixture.log`. Harness/import
+  smoke on the staged tree: PASS, retained log `evidence/import_smoke.log`
+  (an earlier attempt with only `PYTHONPATH` set failed for the missing
+  `AR_HARNESS_ROOT`; preserved as
+  `evidence/import_smoke_attempt1_env_only.log`). The full `r1/tests` suite
+  was not run (readiness has no code change); M9 specifies the exact base/tip
+  run. Independent review: `ACCEPTED WITH MINORS`, see
+  `reports/20261213-03-d3c-launch-readiness/REVIEW.md` and
   `## Independent review` below.
 
 ## Host and card readiness (inventory vs observed)
 
-Captured `2026-12-13T04:47–05:02Z`; raw output in
-`evidence/host_inventory.txt`.
+Captured `2026-12-13T04:47–05:04Z`; raw output in
+`evidence/host_inventory.txt`. A read-only recheck at `05:25–05:26Z` is in
+`evidence/snapshot_recheck_20261213T0526Z.txt`; see the drift note below the
+table.
 
 | Host / card | Inventory | Observed at readiness | Verdict |
 |---|---|---|---|
 | TASL-2 `GPU-4d623e76-7587-ee15-a633-46f60d220d94` | RTX 4090, 24,564 MiB, driver `580.196.11`, 32 CPUs, 62 GiB, 290 GiB free | 394 MiB used, **0 %**, **no compute app**, `max_foreign_processes=0` satisfiable; all five leases free; no tmux | **Worker + sidecar candidate: READY** |
 | TASL-7 `GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1` | RTX 4090, 24,564 MiB, driver `580.196.07`, 24 CPUs, 62 GiB, 402 GiB free | 12,512 MiB used, **11,561 MiB free**, one foreign app (`tianyu`, 12,454 MiB); leases free | **Proposer candidate: BLOCKED by occupancy** |
-| Ada cards 0–7 | 8 × RTX 6000 Ada 48 GB, driver `545.23.08`, 96 CPUs, 503 GiB | every card has foreign compute: free 34,696–45,716 MiB; cards 0,1,6,7 at 84–100 % | **No Q6(a) candidate (`max_foreign_processes=0` fails)** |
+| Ada cards 0–7 | 8 × RTX 6000 Ada 48 GB, driver `545.23.08`, 96 CPUs, 503 GiB | every card has foreign compute *at the 04:47–05:04Z capture*: free 34,696–45,716 MiB; cards 0,1,6,7 at 84–100 % | **No Q6(a) candidate at capture (`max_foreign_processes=0` fails)** |
 | HTCondor | no GPU device name advertised at capture | `condor_q -submitter dwong` 0; one foreign job `760341.0` running | no Paper B queue entry |
+
+**Snapshot drift (minor).** At `05:18–05:26Z` Ada GPU 0 was empty (5 MiB used,
+0 compute apps) while GPU 0 was 8,754 MiB / 98 % at capture. Placement remains
+TASL-2/TASL-7; the “no Ada Q6(a)” verdict is deliberately dated to the capture,
+not asserted as a standing fact. TASL-2 stayed empty (394 MiB, 0 apps); TASL-7
+stayed at 12,512 MiB used with the same `tianyu` process (PID `3123163`,
+12,454 MiB). The staged root measured `du -sm` = 516 + 29 MB for paper +
+harness; the report's 546 MB counts those base checkouts only, while the
+current 559 MB includes `harness_static` (13 MB) and the 2 MB
+`_to_delete/import-pycache-20261213` residue. TASL-2 clock skew narrowed from
++43 s at capture to +33 s at `05:26Z`; TASL-7 stayed within 4 s.
 
 **Proposer path.** TASL-2 and TASL-7 are in different Tailscale views. From
 TASL-2 the shared-node name is `100.106.74.50` and TCP/22 reaches TASL-7; the
@@ -62,9 +81,9 @@ native address `100.106.74.51` is unreachable from TASL-2. Use
 runtime. Port 8095 is closed now because no proposer is running.
 
 **Clock condition.** TASL-2 is not NTP-synchronised and read about **+43 s**
-against the Mac/TASL-7 at capture; TASL-7 is synchronised. This is inside the
-driver's 5-minute future-skew tolerance but must be re-checked at launch and
-is recorded as a condition, not a PASS.
+against the Mac/TASL-7 at capture (**+33 s** at the `05:26Z` recheck); TASL-7
+is synchronised. This is inside the driver's 5-minute future-skew tolerance but
+must be re-checked at launch and is recorded as a condition, not a PASS.
 
 ## Staging
 
@@ -76,7 +95,7 @@ Raw output in `evidence/staged_checkouts.txt` and `evidence/pin_hashes.txt`.
 | paper `8d7b1a3e` / tree `671e3c26` | present, detached, clean, 0 dirty | present, detached, clean, 0 dirty |
 | harness `100dd560` / tree `43d9078b` | present, detached, clean, 0 dirty | present, detached, clean, 0 dirty |
 | static-lane harness `0af0a49c` | present, clean (`harness_static`) | not needed |
-| size | 546 MB | 544 MB |
+| size | 546 MB base checkouts (559 MB incl. `harness_static` + residue) | 544 MB |
 
 A read-only import smoke created 12 `__pycache__` directories under
 `paper/r1` and `harness/src`; they were moved (not deleted) to
@@ -96,14 +115,16 @@ At the staged paper base, these match the PUBLISHED expected values exactly:
 | 13 module hashes in predeclaration §3.3 | all match (`d3c_features`, `d3c_namespaces`, `d3c_outcome`, `d3c_sidecar`, `d3c_runner` `6cdd7e86…`, `d3c_audit`, `d3c_placement`, `d3c_tree`, `g5_features`, `prior_model`, `d3_sidecar`, `serve`, `d3/learned`) |
 | Fixture manifest at base | `bcc3a240…` |
 
-The launch units are not in the base and must come from the X3/S3 merge; their
-reviewed hashes are `d3c_control.py` `9fe873d4…`, `d3c_runner.py`
-`e71b2948…`, fixture `SHA256SUMS` `8b1840a5…`, `d3c_smoke.py` at X3 tip
-`d44cb10f…`, and the final smoke draft `62a9431d…` on
-`coord-20261213-d3c-smoke-draft-final` `3d008a85` (it supersedes X2
-`56ccbbe5…` by filling the driver pin `d44cb10f…` at X3 tip `3388f747…`).
-The coordinator's launch commit must carry exactly those bytes plus the S3
-tool and the allowed docs additions.
+Relative to the base, the launch commit replaces **two** pinned files and adds
+**three**. It replaces `r1/c3/d3c_runner.py` (`6cdd7e86…` → `e71b2948…`) and
+the fixture `SHA256SUMS` (`bcc3a240…` → `8b1840a5…`, to include
+`e1_record.json`), and adds `r1/c3/d3c_control.py` `9fe873d4…`,
+`r1/c3/d3c_smoke.py` `d44cb10f…` at X3 tip `3388f747…`, and
+`r1/tests/fixtures/d3c_fixed_smoke/e1_record.json`. It must also carry the
+final smoke draft `62a9431d…` on `coord-20261213-d3c-smoke-draft-final`
+`3d008a85` (it supersedes X2 `56ccbbe5…` by filling the driver pin
+`d44cb10f…`), the S3 tool and the allowed docs additions. Keep the other 27
+research files byte-identical to the base.
 
 ## Model / sidecar digests
 
@@ -144,9 +165,9 @@ without a separate decision. Copy source:
 
 | Check | Command / environment | Result |
 |---|---|---|
-| Static fixture lane | `pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_fixed_smoke_fixture.py`, `AR_HARNESS_ROOT=harness_static@0af0a49c`, torch312 | **5 passed in 0.35s** |
-| Harness import smoke | import `campaign_v2_diff`, `manager_v2_diff`, `node_template`, `runner` from `harness@100dd560`; import base `d3c_runner`, `d3c_placement`, `d3c_sidecar` | PASS |
-| Full `r1/tests` base/tip | not run here; exact procedure is M9 §B | deferred to launch |
+| Static fixture lane | `pytest -q -p no:cacheprovider -rfE r1/tests/test_d3c_fixed_smoke_fixture.py`, `AR_HARNESS_ROOT=harness_static@0af0a49c`, torch312 | **5 passed in 6.83s** (rerun `05:24:45Z`, exit 0, repo clean); log `evidence/static_fixture.log` |
+| Harness import smoke | `autoresearch.trackg.{campaign_v2_diff,manager_v2_diff,node_template,runner}` from `harness@100dd560` + base `d3c_runner`, `d3c_placement`, `d3c_sidecar`; `AR_HARNESS_ROOT=harness` | PASS, Python 3.12.16, exit 0; log `evidence/import_smoke.log` |
+| Full `r1/tests` base/tip | not run here; exact procedure is M9 §0/§B | deferred to launch |
 
 No code was changed, so no suite comparison against a base applies to this
 readiness deliverable. The static lane is synthetic and reads no protected
@@ -159,8 +180,8 @@ partition.
 | A3/A5 frozen artefacts absent on TASL-2 | Compute (launch prep) | copy the minimal non-sealed subset from Ada, rehash 6/6, record paths/hashes in the launch binding; a separate decision is needed before copying any `a5-predict-only/` content |
 | TASL-7 proposer card occupied (11,561 MiB free vs 19.6 GB GGUF) | Compute / host availability | wait for the foreign process to end (R1-NO-TIMEOUT); do not edit the request, do not move the signed placement without a re-issued note |
 | Author smoke signature + coordinator launch binding | Author / Coordinator | sign the final draft `62a9431d` (`3d008a85`), build `L` from X3 + S3 + final draft, publish the addendum; then issue the launch card |
-| X3 diff check / Local delivery | Coordinator / Local | confirm `3388f747` is the reviewed X3 fix and rebound into `L` |
-| TASL-2 NTP not synchronised (+43 s) | Compute | re-check at launch; fix only by an operator action outside the signed run if the skew grows |
+| X3 diff check / Local delivery | Coordinator / Local | **DONE**: X3 `3388f747` accepted (`review-20261213-09-d3c-x3-fault-prior` `6b05b3e8`); final draft `62a9431d` binds its driver pin |
+| TASL-2 NTP not synchronised (+43 s at capture, +33 s at `05:26Z`) | Compute | re-check at launch; fix only by an operator action outside the signed run if the skew grows |
 
 ## Decided alone
 
@@ -170,6 +191,43 @@ only the two base commits and the static-lane harness; ran a CPU-only import
 and static-fixture rehearsal; moved generated bytecode to `_to_delete` rather
 than deleting it; did not stage the protected model artefacts or copy any
 sealed table; took no lease, started no server and submitted nothing.
+
+## Independent review
+
+- **Reviewer.** Fresh subagent `review-03`, which did not author this
+  deliverable. Full text:
+  `reports/20261213-03-d3c-launch-readiness/REVIEW.md`
+  (sha256 `9499bb266ce57265cb144487506230d1da3aceb8c64a7655211adafe4421dbb2`),
+  reviewed commit `b308e0dc3` against base `3ffd580ca`.
+- **Verdict: ACCEPTED WITH MINORS; no blocking finding.** It independently
+  confirmed the report-only diff, 9/9 evidence hashes, every sampled pin,
+  both TASL staging trees, the host/card snapshot, the A3/A5 artefact blocker
+  and the absence of any hidden launch, lease, server or job.
+- **Minors and disposition.** M9's superseded X2 row, hard-coded `launch/`
+  paths and two field shapes are fixed and M9 now has a §0 launch-checkout
+  step; the attempt-root scheme is unified; the launch card's stale "X2" label
+  is fixed; the report now says the launch commit replaces two pins and adds
+  three; the review section exists; the static-fixture and import-smoke logs
+  are retained; M8 supplies the exact proposer `flock` holder and separates
+  the holder pid from the proposer-attestation pid; snapshot drift is dated
+  in the report. The delta is re-checked in `REVIEW_DELTA.md`.
+- **Not verified by the reviewer (and not claimed as verified here).** The
+  actual `L` tree, final-fixture/matched-suite receipts and live sidecar
+  binding cannot exist before the coordinator builds `L` and the author signs;
+  M9 is reviewed as a procedure, not executed. Launch-time checks remain M9
+  §0/§A–§E.
+
+## Standing pool watch (`cluster/20261126-03`, same round)
+
+Read-only from `deepthought` at `2026-12-13T05:15Z`: NEMO2
+`g4402.nemo.privat` advertises 1 × **NVIDIA H200** (143,169 MiB), one slot
+`Unclaimed/Idle` and one `Drained/Idle`; NEMO2 `g3608.nemo.privat` advertises
+1 × **NVIDIA L40S** (45,509 MiB), `Unclaimed/Idle`. deepthought has 2 idle GPU
+slots and deepthought2 1 idle L40S. `condor_q -submitter dwong` = 0; the only
+running job is foreign `760341.0`, left alone. No request was edited and
+nothing was submitted. The H200 return is reported as the card requires, but
+the T1 release is closed, so no T1 job is queued or launched. This matches
+the 02:17–02:45Z observation in report 276.
 
 ## What the next round should check
 
