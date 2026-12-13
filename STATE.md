@@ -71,6 +71,11 @@ artefacts; worker review ACCEPTED; 11 pinned files unchanged) → coordinator ti
 Local X3 (report 9c35fbd7) → diff check with the D.3c reviewer, then draft finalized → author signature. Writer budget v1.1 (55522149) →
 same reviewer re-check. Migration phase 1: 29 items done; free 248 GiB (worker test runs use space).
 
+**06:37 inspection:** holder OK; panes alive. Compute -03 readiness delivered (launch card draft, M8/M9 procedures; two blockers) → -05 staging
+carded. Writer -09 budget minors checked OK; -08 Paper C Q2 v2 → same reviewer re-check. Gate-wrapper tier-E review still running (its own
+full suite). Migration phase 1: 70 items; leftovers finished with finish_leftover.sh (d3c-fixture-evidence: 4 read-only files hash-matched;
+two empty d3c-s2-feature_bytes dirs: empty manifest failed shasum -c, archive dirs exist). Free 240 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -86,7 +91,8 @@ Workers move or delete nothing until "migration closed".
 0. `compute/20261213-90` storage inventory (report only) — FIRST
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
-2b. `compute/20261213-03` D.3c launch readiness without launch — NEXT
+2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
+2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
 2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)
 3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
 4. `compute/20261210-02` D.3c engineering smoke — blocked: combined coordinator tier-E review (smoke draft + driver + pre-decl R2), then the
@@ -109,7 +115,7 @@ Workers move or delete nothing until "migration closed".
 0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
 2. `writer/20261213-05` Design: budget scaling W=5/10/20/40
 3. `writer/20261213-06` Design: Paper C Q2 revision + precision simulation
-4. `writer/20261213-09` budget v1.1 minors R1 (65 GPU-h) / R2 — v1.1 8ad82a02 ACCEPTED WITH MINORS (77d052a4)
+4. DONE `writer/20261213-09` (24dea8d2; coordinator check: 65 GPU-h all-in, n>560 → defer) — budget sheet in AUTHOR item 5
 5. `writer/20261213-08` Paper C Q2 v2 (review b9da45a3: REVISE; B1 always-keep gate, B2 interval, B3 sequence sizing)
 1a. DONE: ICML rewrite merged → manuscript main 31a0483b (8a8cc77b → ab203ef6 → a60f96ee; review 05560607 + re-check 4d36ad5d); research pin 9e44891c
 1. `writer/20261213-01` ICML rewrite (delivered 8a8cc77b; review CHANGES REQUIRED → -03): reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
