@@ -1,0 +1,258 @@
+path	KiB	registered_worktree	git_link	branch	HEAD	dirty_entries	staged_entries	unpushed_commits	status	reason
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor	3461360	no							KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/d3c-s2-f744ef34	419912	yes	OK	(detached)	f744ef342	0	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver-p4	4704	yes	OK	coord-compute-report-20261207-73	7f8edc7e6	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver212	7148	yes	OK	(detached)	1aa260bd3	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver213	7156	yes	OK	compute-20261211-round213	f276cdc70	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver214	7180	yes	OK	compute-20261211-round214	6d59d0679	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver215	7312	yes	OK	compute-20261211-round215	12a039470	2	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver216	7332	yes	OK	compute-20261211-round216	6f7d76678	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver217	7360	yes	OK	compute-20261211-round217	48e3130ae	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver218	7484	yes	OK	compute-20261211-round218	7d5f2a21e	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver219	7700	yes	OK	compute-20261211-round219	95c0d2c23	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver220	7756	yes	OK	compute-20261211-round220	56d697260	0	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver221	7804	yes	OK	compute-20261211-round221	59e3c8084	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver223	8044	yes	OK	compute-20261211-round223	d84960d3e	0	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver224	8092	yes	OK	compute-20261211-round224	5208368bb	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver225	8160	yes	OK	compute-20261211-round225	931a6a11f	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver226	8212	yes	OK	compute-20261211-round226	e0595ddda	0	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver228	8348	yes	OK	compute-20261211-round228	13cd74c34	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver229	8412	yes	OK	compute-20261211-round229	ed7df798b	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver230	8476	yes	OK	compute-20261211-round230	1c8bbbdc1	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver231	8636	yes	OK	compute-20261211-round231	98b8ba875	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver233	8736	yes	OK	compute-20261211-round233	fceaeb015	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver234	8788	yes	OK	compute-20261211-round234	ee8588b61	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver235	8844	yes	OK	compute-20261211-round235	3944be70c	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver236	8892	yes	OK	compute-20261211-round236	af58b1fe9	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver237-a4	419852	yes	OK	compute-20261212-a4-record	d53d2b3d2	0	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver237-report	8940	yes	OK	compute-20261212-round237	9d7c89804	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver238-report	8988	yes	OK	compute-20261212-round238	cd786be8c	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver239-report	9044	yes	OK	compute-20261212-round239	e5d1bc555	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver241-report	9180	yes	OK	compute-20261212-round241	1dbe8908e	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver242-report	9232	yes	OK	compute-20261212-round242	f5e46dd29	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver243-report	9292	yes	OK	compute-20261212-round243	817d66fe2	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver245-report	9420	yes	OK	compute-20261212-round245	036598d57	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver249	9780	yes	OK	compute-20261212-round249	577df0d11	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver250	9860	yes	OK	compute-20261212-round250	1cc0b1d58	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver253	10112	yes	OK	compute-20261212-round253	79cdc5a37	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/deliver254	10204	yes	OK	compute-20261212-round254	770463d55	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/review237-a4	419684	yes	OK	review-20261212-a4-record	d53d2b3d2	0	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/.compute-supervisor/verify254	419948	yes	OK	(detached)	35d5951a0	1	0	0	KEEP	compute ledger/resume state and evidence; must stay
+/Users/wongdowling/Documents/agent_paper_B-workers/compute	27884804	yes	OK	compute-20261209-round155	b787b04b9	870	320	0	ACTIVE	current round worktree / being written
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/.DS_Store	20	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/a03-preflight-review	346128	yes	OK	compute-20261202-08-e2-a03-samehost-preflight-review-r3	50fe9fdef	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/a4-host-check-20261210	398192	yes	OK	compute-20261210-a4-host-check	c52e5c609	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/a4-host-check-review-final-20261210	149116	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/a4-preflight-20261211	402152	yes	OK	(detached)	420266e22	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/compute-20261212-01	10244	yes	OK	compute-20261212-01-test-release	770463d55	3	0	0	KEEP	dirty=3 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/compute-e2-route-20261202-02	368692	yes	OK	compute-20261202-02-e2-route-supervisor	4e7b5c310	2	0	0	KEEP	dirty=2 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-attempt03-prep	394704	yes	OK	compute-20261209-d3b-attempt03-conditions	06b350e81	5	0	0	KEEP	dirty=5 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-audit-preflight	394348	yes	OK	compute-20261208-d3b-audit-preflight	e5c5fe08e	2	0	0	KEEP	dirty=2 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b-env-receipt-20261208	392296	yes	OK	compute-20261208-d3b-env-receipt	43b9415d0	3	0	0	KEEP	dirty=3 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/d3b_chunk_check.py	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/e2-fix-20261202-review	346908	yes	OK	compute-20261202-05-e2-recovery-fix-review	4faf8b6a3	4	0	1	KEEP	dirty=4 unpushed=1; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/e2-parent-028819b72	345828	yes	OK	(detached)	028819b72	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/e2-parent-4e7b	345832	yes	OK	(detached)	4e7b5c310	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/e2-parent-check	7672	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/exp1	351068	yes	OK	compute-20261206-03-qwen4-exp1	4e6d64505	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/kev-decision-value-20261207	379392	yes	OK	compute-20261207-02-kev-decision-value	118017c70	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/r246	9480	yes	OK	compute-20261212-round246	3b2fb45cc	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/report-20261201-07	1356	yes	OK	coord-compute-report-20261201-07	06c0e0533	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/report-20261202-03	1792	yes	OK	coord-compute-report-20261202-03	ab3248b0b	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/round240	9116	yes	OK	compute-20261212-round240	d354bdc2d	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/round244	9364	yes	OK	compute-20261212-round244	baacf25c6	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/round248	9688	yes	OK	compute-20261212-round248	7ec431086	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B-workers/compute/.worktrees/s2check	421464	yes	OK	(detached)	a0d646ecc	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/_harness_logs	16	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/_harness_venv	310700	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/_paperb_cleanup_20261213	16240	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/_probe	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/_snapshots	204392	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/_trks_ops_s11	536344	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/agent-checkpoint-intervention	729420	no	OK	expb-q1q3-rerun-20261122	fc39915d	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/b1-diag-20261109	100836	yes	OK	(detached)	7b08c2ad5	0	0	12	KEEP	dirty=0 unpushed=12; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/b2-postrun-review-20261115	101872	yes	OK	(detached)	5c3ff87a5	3	0	0	KEEP	dirty=3 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/c3-pool-28oct	159968	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/c3prep-28oct	160112	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/codex-flatten-r1-20261126	279240	no	OK	codex/flatten-r1-20261126	417a32547	0	0	2	KEEP	dirty=0 unpushed=2; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/e1-amend-run-review-20261117	200496	yes	OK	(detached)	7f1e09aa8	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/exam-runbook-26oct	92260	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/g1b-noise-20261116	174132	yes	OK	g1b-noise-20261116	231b66932	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/harness-cacheprompt	27732	no	OK	cacheprompt-20261031	a3fedbb	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/harness_ar_cond7_20261120	12328	no	OK	mac-trackg-iso-ar-cond7a-20261120	7330338	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/harness_iso_fix_20261119	74800	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/hk2-ops-20261109	165356	yes	OK	hk2-ops-20261109	5021eba70	0	0	6	KEEP	dirty=0 unpushed=6; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/htc-image-v2-20261115	167004	yes	OK	htc-image-v2-20261115	cbd0238e3	21	0	0	KEEP	dirty=21 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/htcondor-chain-20261114	167260	yes	OK	htcondor-chain-20261114	13050d14f	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/htcondor-container-20261115	190784	yes	OK	htcondor-container-20261115	43e53c81c	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/htcondor-prep-20261114	166276	yes	OK	htcondor-prep-20261114	36cc113c8	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/layout-27oct	101520	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/local-20261026	104144	yes	OK	local-20261026	7c8449b0f	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/mac-b1-diag-20261109	11388	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main-merge	93852	yes	OK	(detached)	bc31e15e0	482	482	0	KEEP	dirty=482 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_ar_binding_20261122	245332	yes	OK	main-t1-ar-pin-binding-20261122	ebb862486	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_g4b_pilot_20261125	256224	yes	OK	main-t1-g4b-pilot-20261125	7115e530a	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_g5_smoke_20261124	248740	yes	OK	main-t1-g5-smoke-20261124	d83819244	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_host_reports_20261121	267880	yes	OK	main-t1-host-reports-20261121	f86980eb7	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_node_expansion_20261125	265064	yes	OK	main-t1-node-expansion-20261125	11a8ed473	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_tasl2_cpu_stability_20261126	262072	yes	OK	main-t1-tasl2-cpu-stability-20261126	dcf7e8b99	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_tasl7_cpu_stability_20261126	264588	yes	OK	main-t1-tasl7-cpu-stability-20261126	b84a2c80c	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_tasl_results_20261125	255620	yes	OK	main-t1-tasl-results-20261125	d73505bde	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_xc2_preassembly_20261125	252292	yes	OK	main-t1-xc2-preassembly-20261125	ab4028ca5	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/main_t1_xc2_verdicts_20261122	248616	yes	OK	main-t1-xc2-verdicts-20261122	8c326a063	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ms-28oct	99948	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-b1-20261109	100688	yes	OK	ops-b1-20261109	d1d306873	0	0	4	KEEP	dirty=0 unpushed=4; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-g1b-expansion-hostcheck-20261126	270476	yes	OK	main-t1-expansion-hostcheck-20261126	2cc9b4fcc	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-g5-prep-20261126	268996	yes	OK	main-t1-g5-prep-20261126	17d8ca47f	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-s2-audit-stop-20261122	244416	yes	OK	ops-s2-audit-stop-20261122	282901722	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-sweep2-launch-20261121	235588	yes	OK	ops-sweep2-launch-20261121	c9b5e570c	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-sweep2-rte-diag-20261121	237588	yes	OK	ops-sweep2-rte-diag-20261121	cab74ccd5	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-t1-h200-isolation-20261121	235996	yes	OK	ops-t1-h200-isolation-20261121	9c93d041a	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/ops-tasl-20261116	1762204	yes	OK	ops-tasl-20261116	9253192f2	65	0	0	KEEP	dirty=65 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/paper_B_manuscript	3390608	no	OK	main	5cc66c5	322	0	0	KEEP	dirty=322 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/paper_B_manuscript-editorial	448	no	OK	codex/paper-b-prose-pass-20261127	38c26aa	0	0	3	KEEP	dirty=0 unpushed=3; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/paperc-eint-paired-fork-20261127	89972	no	OK	codex/paperc-eint-paired-fork-20261127	437139fed	0	0	1	KEEP	dirty=0 unpushed=1; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/s2c3-driver-20261116	205524	yes	OK	s2c3-driver-20261116	c545852c7	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/s2c3b-live-20261116	175308	yes	OK	s2c3b-live-20261116	21b9f70d4	1	0	0	KEEP	dirty=1 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/screen-measure-prep-20261126	246844	yes	OK	screen-measure-prep-20261126	01e50defd	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/sweep2-cluster-20261116	119880	yes	OK	sweep2-cluster-20261116	acae9fde0	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/track-h-25oct	94988	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/trackS-ops-20261030	180000	yes	OK	trackS-ops-20261030	fab88fced	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/trackp-h200-20261118	167280	yes	OK	trackp-h200-20261118	c33aa647c	21	0	0	KEEP	dirty=21 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/trackp-p3a-code-20261116	102044	yes	OK	trackp-p3a-code-20261116	8662e3599	4	0	0	KEEP	dirty=4 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/trackp-p4-cluster-20261125	255780	yes	OK	trackp-p4-cluster-20261125	8a9d48a1f	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude-worktrees/w2-3-rebuild-unit-20261115	173204	yes	OK	w2-3-rebuild-unit-20261115	2989f3836	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-a00499b470397a8d0	276524	yes	OK	mac-g5-audit-hosts-20261127	497884d5f	3	0	0	KEEP	dirty=3 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-a5b7dbe7d7174f30e	273840	yes	OK	mac-p4-direct-20261126	00920c682	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-a67dd490fc0f72ac1	275504	yes	OK	mac-g5-student-t-20261127	b9bc00fc7	5	0	0	KEEP	dirty=5 unpushed=0; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-a73feeb84023754a0	277684	yes	OK	mac-p3-split-v2-20261127	18ea64e6b	5	0	1	KEEP	dirty=5 unpushed=1; preserve or push first
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-a7ef8fe12f98580a2	273180	yes	OK	mac-d3c-memo-20261127	aacde3784	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-aa6344c5f691ec798	273552	yes	OK	mac-d3-predecl-r4-20261127	9d5c12721	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-aa8e39e4f0ed7999d	277164	yes	OK	mac-d3-g2-constants-20261127	7d7cf0263	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-abc03167430a8446c	274308	yes	OK	mac-d3-g9-sidecar-20261127	4ecbbb3d4	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/Users/wongdowling/Documents/agent_paper_B/.claude/worktrees/agent-ad157c6ede405367f	276624	yes	OK	mac-d3-hpo-ref-20261127	666320c95	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-focus	47796	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-focus2	47796	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-focus3	51688	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-focus4	51688	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-focus5	55584	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-focus6	55584	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-hpo	424	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-hpo-base	424	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-hpo-tests-base.log	36	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-hpo-tests.log	36	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-suite-base	780660	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-suite-base.log	980	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-suite-tip	30300	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-suite-tip.log	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-suite-tip2	807856	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-a2-suite-tip2.log	980	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-assessment.AzD9Q8Fn	1776	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-batch-sim.L2LQiZ	8	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-base	473588	yes	OK	(detached)	70ba7fcee	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-base-suite.log	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-base-suite2.log	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-base-suite3.log	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-coord	300	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-read	419932	yes	OK	(detached)	d24a0159e	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-reports	11380	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-tip-suite.log	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-tip-suite2.log	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-c274-tip-suite3.log	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-compute-204	418552	yes	OK	(detached)	4d1c36728	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-compute-232	8656	yes	OK	compute-20261211-round232	a68e1e004	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-compute-274	11696	yes	OK	compute-20261213-01-post-migration-reconcile	4ea0b695f	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-compute-274-code	474440	yes	OK	compute-20261213-02-batch-host-adapter	70ba7fcee	6	0	0	ACTIVE	current round worktree / being written
+/private/tmp/pb-compute-90	11704	yes	OK	compute-20261213-90-storage-inventory	4ea0b695f	1	0	0	ACTIVE	current round worktree / being written
+/private/tmp/pb-coord-STATE.md	232	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-e2-tip.wH44JJUq	472	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-g5qa.B5Ctrk	77736	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-g5qa.EL7IJ0	77676	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-g5qa.nlQABL	73156	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-gate-base-full.EwLwVD	343392	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-gate-focused-r2.uXBHB9	2272	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-gate-focused-r3.4yqcCq	2272	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-gate-focused.tDGErz	1636	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-harness-9bb-clean	9936	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-live-1797014586.txt	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-local-automl-final-queue	932	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-local-automl-inspect	6196	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-local-planning.OKSE83	112	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-local-read.207q6V	19116	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-local-read.aSDPL4	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-main	419880	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/private/tmp/pb-main-read-1796861028	397380	yes	OK	(detached)	83696b7f5	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-origin-main-read	632	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-paperc-checks.yYuAoAw9	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-r186	6396	yes	OK	compute-20261210-round186	14ec77929	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-read	872	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-read-62226	968	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-read-94258	872	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-release-parser.bZkrKb	78776	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-report-165	6124	yes	OK	coord-compute-report-20261210-165	ce455e052	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-report-204	6924	yes	OK	(detached)	988e3196e	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-report-272	11504	no	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/private/tmp/pb-round	1824	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-suite-base.log	448	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-suite-branch.log	448	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-tr-err	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-tr-out	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-tr-stdin-err	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-tr-stdin-out	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-verify-247	12300	no	OK	coord/compute	77cd99c	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-verify-247b	12300	no	OK	coord/compute	6e01480	0	0	0	DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-verify-cQIsNN	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-verify2-g7jk5D	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb-watch-chunk14.sh	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb153	792	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb231verify	8624	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb239	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb241	40	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb254.0aNf5F	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb254.mRU3TW	54856	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb254a.rO6ZfZ	76840	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb254f.0ZqWBX	956	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb259-pool.sh	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb259-scene.sh	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb259-t1.sh	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb9t.sMJBfI	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb9x.dnqwGp	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb_plan_main.md	532	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb_read_r	900	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pb_reconciled.json	4	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbc-read	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbc.nCB9av	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbc_RUNBOOK.md	40	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbc_STATE.md	220	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbcanon	848	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbcompute	6368	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbcoord	1860	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbct.1rAi76	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbdt.jdEJ8Gi5	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbe2-focus.exgAlgf9	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbe2-r1-flake.WbZ6okD4	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbe2-r1-flake.uFTEp9sJ	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbe2-r1.rcalF2GL	192	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbhost	36	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbl.XLurrndZ	828	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pblocal	4568	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbm.okLMBU	398080	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbmain	401768	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbp4.cACLBZnt	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbread-b	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbread-coord	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbrec	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbs.r2CpzV	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbsc.l69m0u	0	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbsf.7LkQY0	3788	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-compute	0	yes	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/private/tmp/pbw-d3b-launch	204	yes	BROKEN	(detached)		?	?	?	KEEP	dirty=? unpushed=?; preserve or push first
+/private/tmp/pbw-fail-base.txt	16	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-fail-tip.txt	16	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-harness-pin-9bb41680	27632	no	OK	(detached)	9bb4168	0	0	7	KEEP	dirty=0 unpushed=7; preserve or push first
+/private/tmp/pbw-suite-base-9bb41680	1020868	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-suite-base-9bb41680.log	436	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-suite-review-basetemp	1021012	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-suite-tip-9bb41680	1020980	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-suite-tip-9bb41680.log	436	no							DONE	clean and no local-only commits; safe to copy/verify/remove
+/private/tmp/pbw-suite-tip-review-20261210.log	436	no							DONE	clean and no local-only commits; safe to copy/verify/remove
