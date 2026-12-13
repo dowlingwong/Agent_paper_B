@@ -36,3 +36,24 @@ These checks used only repository metadata, code, documentation and values-free
 receipts. No host access, release, gate, partition read, rate calculation or retry.
 Tier-E review and author signature remain pending. A formal read still requires
 separate dispatch and applicable gate and release authority.
+
+## Recheck following Tier E findings B1 and B2
+
+**FINAL WORKER VERDICT: ACCEPTED** for the superseding unsigned draft at
+`085e1db76a1b5b46b1cb107adebff7236518cfc9`. Its complete SHA-256 is
+`f46b74f12ceac0cd90f57b4e7d83c0e4ffca1091820b55ce189acd7de08dc668`.
+
+I independently extracted the single proposed row from §6 of Tier E review
+`20694d3ebf400391fd8446154c697b97bc684d2d`. Substituting it for the old row in
+`d9a53c8be` reproduced the new draft byte for byte. No other path changed.
+The 4,155 UTF-8 bytes excluding the trailing newline hash to
+`820cf9fda7b347e88ca3b1f55aa3481ac96bd6001798bc181402fe55cb91e79e`.
+The revised text scopes plan §2, preserves per-campaign eligibility, requires
+the pre-read dry run, and binds one computation at the pin using attempt-02
+without retry, alternate checkout or denominator. The receipt and code checks
+above passed again.
+
+The coordinator retains Tier E disposition and the author retains signature.
+For dispatch, verify the signed row on published main, replace the obsolete
+attempt-06 analysis binding with attempt-02, and keep the side branch out of
+main. No evidence operation was performed during this review.
