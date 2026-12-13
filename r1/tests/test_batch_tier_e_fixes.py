@@ -55,6 +55,9 @@ def test_b1_retry_is_held_for_an_earlier_roster_root(tmp_path: Path):
     unit = ledger.state()["units"][key_b]
     assert ledger.frozen() is None
     assert unit["attempt"] == 1 and unit["state"] == "failed"
+    # The same hold keeps a later roster root out of the free slot.
+    _, name_c = unit_for(monitor, "C")
+    assert adapter.status(name_c, monitor.run_root / name_c).state == "absent"
     # A resolves; on the next tick B's retry is admitted and C is not ahead.
     _advance_status(adapter, monitor, "A", "done", 0)
     monitor.run_once()
@@ -118,6 +121,23 @@ def test_b2_explicit_waiver_allows_an_unverified_engineering_retry(tmp_path: Pat
     key, _ = unit_for(monitor, "a")
     assert ledger.frozen() is None
     assert ledger.state()["units"][key]["attempt"] == 2
+
+
+def test_b2_retry_refused_without_adapter_verified_terminal(tmp_path: Path):
+    """A terminal record that the adapter did not verify cannot authorise a retry."""
+    monitor, adapter, ledger, _ = build(
+        tmp_path, ["a"], retry_allow=("infrastructure_node",)
+    )
+    monitor.run_once()
+    key, _ = unit_for(monitor, "a")
+    ledger.acquire("test", "host")
+    ledger.record_terminal(key, None, {"state": "failed"})  # no adapter_verified
+    unit = ledger.state()["units"][key]
+    monitor._maybe_retry(key, unit, "infrastructure_node")
+    ledger.release()
+    frozen = ledger.frozen()
+    assert frozen and "adapter-verified terminal state" in frozen["reason"]
+    assert ledger.state()["units"][key]["attempt"] == 1
 
 
 # --------------------------------------------------------------------- B3
@@ -346,14 +366,15 @@ def test_b5_script_and_executable_pins_are_required_and_compared(tmp_path: Path)
     doc = manifest_doc(run_root, ["x"])
     doc["roots"][0]["command"] = [str(local_python), str(run_root / "unit.py")]
     pin_roots(doc)
+    assert validate(doc).roots[0].executable_sha256  # the correct pins are accepted
     del doc["roots"][0]["executable_sha256"]
-    with pytest.raises(ManifestError):
+    with pytest.raises(ManifestError, match="executable_sha256 must be the 64-character"):
         validate(doc)
     doc = manifest_doc(run_root, ["x"])
     doc["roots"][0]["command"] = [str(local_python), str(run_root / "unit.py")]
     pin_roots(doc)
     doc["roots"][0]["executable_sha256"] = "0" * 64
-    with pytest.raises(ManifestError):
+    with pytest.raises(ManifestError, match="does not match the on-disk executable"):
         validate(doc)
 
 
