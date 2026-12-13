@@ -180,7 +180,7 @@ Workers move or delete nothing until "migration closed".
 3. `writer/20261213-06` Design: Paper C Q2 revision + precision simulation
 3b. DONE ablation design v1.1 750bb50a ACCEPTED (19ffb744) → AUTHOR item 7; `writer/20261213-12` two minors
 4. DONE `writer/20261213-09` (24dea8d2; coordinator check: 65 GPU-h all-in, n>560 → defer) — budget sheet in AUTHOR item 5
-6. `writer/20261213-13` Paper C ICML outline + theory draft (placeholders) — NEXT
+6. `writer/20261213-14` Paper C outline fixes B1/B2 + improvements — NEXT (outline 0bad8300 reviewed 33cde22c: accept with two fixes)
 5. DONE `writer/20261213-08` Paper C Q2 v2 21f2f1cb — re-check 86963992 ACCEPTED for option A (dev export + desk freeze) only; AUTHOR item 6
 1a. DONE: ICML rewrite merged → manuscript main 31a0483b (8a8cc77b → ab203ef6 → a60f96ee; review 05560607 + re-check 4d36ad5d); research pin 9e44891c
 1. `writer/20261213-01` ICML rewrite (delivered 8a8cc77b; review CHANGES REQUIRED → -03): reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
