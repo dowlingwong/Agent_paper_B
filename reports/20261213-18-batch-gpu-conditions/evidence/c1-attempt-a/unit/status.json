@@ -1,0 +1,35 @@
+{
+  "artifacts": {
+    "artifact.txt": "cab9385b68869a4e7afa013a60a0161be2d2de55292cb1f3bcf8bb35b0622c17",
+    "console.log": "627bce078a9e7e2199607afc03a706a2b911cb14a564ed7e26a16a1de4389dbb"
+  },
+  "charge": {
+    "cpu_hours": 0.05303,
+    "gpu_hours": 0.050672,
+    "gpu_hours_source": "nvidia_smi_session",
+    "money_cny": 0.0,
+    "observed_utc": "2026-12-13T16:18:14.681063+00:00",
+    "wall_seconds": 182.425
+  },
+  "child_pgid": 4005443,
+  "child_pid": 4005450,
+  "child_sid": 4005443,
+  "command": [
+    "python",
+    "/data1/zli538/paperb_batch_c1_20261213a/probe/run/scripts/gpu_unit.py"
+  ],
+  "detail": null,
+  "ended_utc": "2026-12-13T16:18:14.680939+00:00",
+  "exit": 0,
+  "infrastructure_reason": null,
+  "local_receipt": null,
+  "pid": 4005443,
+  "pins": {},
+  "remote_name": "ba54e1031-50b38b66b9e5-a01",
+  "schema": "r1.batch.status/v1",
+  "started_utc": "2026-12-13T16:15:12.256492+00:00",
+  "state": "done",
+  "token": "a54e1031:50b38b66b9e5:a1",
+  "unit_key": "50b38b66b9e53f887557502e75000e5c",
+  "utc": "2026-12-13T16:18:14.680939+00:00"
+}

@@ -1,0 +1,5 @@
+2026-12-13T16:47Z
+base: START 16:13:16Z, END 16:38:53Z, rc=1, 163 failed, 5994 passed, 186 skipped, 25 errors
+tip:  START 16:38:53Z at b0953f47d, still running when this report was written (partial log included)
+No comparison or zero-new-failure claim is made yet. The next round collects tip.status/suite-tip.txt
+and publishes the failure-ID comparison as a suite addendum before any acceptance.

@@ -1,0 +1,11 @@
+C1 engineering probe, Ada (ucrtasl), user zli538, 2026-12-13
+attempt a (superseded earlier code): /data1/zli538/paperb_batch_c1_20261213a
+  GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d; RC=0 2026-12-13T16:19:13Z
+attempt b (final code; receipt): /data1/zli538/paperb_batch_c1_20261213b
+  GPU-379470db-a02e-893a-57a0-71b119173890; RC=0 2026-12-13T16:27:33Z
+remote code hashes at b:
+  ae9650e3a90dd768e8d4dc7d5e2e102a754e07c473500e26531c33c18a9ac9d1  r1/batch/monitor.py
+  313cd867e739fd97771ed1b9ccd0005aa4de0bb505bf2a1672fca7814426cbe8  r1/batch/wrapper.py
+  f1d112bf343bc0d05a04f45031be86f9c78ab85d4717f1ce0528120ca0651d2f  r1/batch/receipts.py
+  d0336443e7ba6418da2e73a8de4e9e899c340b0092acbf2e0015663d9a5cc980  r1/scripts/batch_gpu_accounting_probe.py
+tmux sessions: none on TASL-2/TASL-7/deepthought; Ada has only perm/perm2 (long-standing, not Paper B)

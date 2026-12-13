@@ -1,0 +1,19 @@
+commit b0953f47ddc3dc92baf0d21af7fecdbcbf1667a2
+parent c30c2e49ec2bf53dfde9da4a16032d7b4292b022
+--- diff sha256 ---
+a83f5c8ea8ee6d48f0944aecb363c4638e4bb3bd6371751244ce248958d3e7ae  -
+--- changed files ---
+ r1/batch/monitor.py                      |  45 ++++++
+ r1/batch/receipts.py                     |   4 +
+ r1/batch/wrapper.py                      |  11 +-
+ r1/scripts/batch_gpu_accounting_probe.py | 249 +++++++++++++++++++++++++++++++
+ r1/tests/test_batch_gpu_accounting.py    |  40 +++++
+ r1/tests/test_batch_monitor.py           | 182 ++++++++++++++++++++--
+ 6 files changed, 518 insertions(+), 13 deletions(-)
+--- file hashes at tip ---
+ae9650e3a90dd768e8d4dc7d5e2e102a754e07c473500e26531c33c18a9ac9d1  r1/batch/monitor.py
+f1d112bf343bc0d05a04f45031be86f9c78ab85d4717f1ce0528120ca0651d2f  r1/batch/receipts.py
+313cd867e739fd97771ed1b9ccd0005aa4de0bb505bf2a1672fca7814426cbe8  r1/batch/wrapper.py
+75810ecff27d2a966108cef5040f97d1f56e5809a530d7476d5c6a07f48769e4  r1/tests/test_batch_monitor.py
+046edcbea17c98a18c667344336eb7366b02b24759a974a5d9973fc13f7e0d6c  r1/tests/test_batch_gpu_accounting.py
+d0336443e7ba6418da2e73a8de4e9e899c340b0092acbf2e0015663d9a5cc980  r1/scripts/batch_gpu_accounting_probe.py

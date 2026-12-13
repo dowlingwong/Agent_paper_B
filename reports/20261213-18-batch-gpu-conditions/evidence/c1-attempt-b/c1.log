@@ -1,0 +1,116 @@
+{
+  "cadence_seconds": 60.0,
+  "cancelled": false,
+  "charge_detail": "last live host sample 0.050833 cpu-h / 0.03355 gpu-h, 1.1s before exit; terminal charge at or above it (lower-bound reconciliation)",
+  "charge_ok": true,
+  "charge_record": {
+    "cpu_hours": 0.053016,
+    "gpu_hours": 0.050629,
+    "gpu_hours_source": "nvidia_smi_session",
+    "money_cny": 0.0,
+    "observed_utc": "2026-12-13T16:26:33.984079+00:00",
+    "wall_seconds": 182.271
+  },
+  "command": [
+    "python",
+    "/data1/zli538/paperb_batch_c1_20261213b/probe/run/scripts/gpu_unit.py"
+  ],
+  "ended_utc": "2026-12-13T16:27:33Z",
+  "foreign_apps_after": [
+    "GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 2945496, 8230",
+    "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2727231, 8230",
+    "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3170958, 15628",
+    "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2904745, 8230",
+    "GPU-379470db-a02e-893a-57a0-71b119173890, 3156764, 8230",
+    "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 4047302, 15628",
+    "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 3177783, 15628",
+    "GPU-3719bd35-06de-4674-7c7a-e56136fed589, 2962466, 8230"
+  ],
+  "foreign_apps_before": [
+    "GPU-9be33fd1-8eeb-497d-772a-87362d6720be, 2945496, 8230",
+    "GPU-aa340032-6f94-9783-8f3d-50a15da47a6f, 2727231, 8230",
+    "GPU-f439cca8-bd1d-d5c6-d15e-bbfbc02c8154, 3170958, 15628",
+    "GPU-5d61f1bc-1a65-f322-6feb-3aeaf6051f94, 2904745, 8230",
+    "GPU-379470db-a02e-893a-57a0-71b119173890, 3156764, 8230",
+    "GPU-5357dc5f-5d1d-af80-a3f4-3eb5aeb38f0d, 4047302, 15628",
+    "GPU-3b36edea-1a09-a37e-aa42-8277c7319e77, 3177783, 15628",
+    "GPU-3719bd35-06de-4674-7c7a-e56136fed589, 2962466, 8230"
+  ],
+  "frozen": null,
+  "gpu_hours": 0.050629,
+  "gpu_hours_source": "nvidia_smi_session",
+  "gpu_uuid": "GPU-379470db-a02e-893a-57a0-71b119173890",
+  "host": "ucrtasl",
+  "probe_lower_bound_gpu_hours": 0.03355,
+  "probe_sample": {
+    "attempt": 1,
+    "cpu_hours": 0.050833,
+    "gpu_hours": 0.03355,
+    "money_cny": 0.0,
+    "observed_utc": "2026-12-13T16:26:32.889653+00:00",
+    "sample_kind": "host_process_counter"
+  },
+  "probe_sample_kind": "host_process_counter",
+  "python": "python",
+  "python_version": "3.12.10",
+  "resolved_python": "/data1/zli538/paperb_p4_20261127/venv/bin/python",
+  "schema": "r1_c1_gpu_accounting_engineering/v1",
+  "seconds": 241.684,
+  "seconds_requested": 180.0,
+  "stage_id": "c1-gpu-accounting-probe",
+  "started_utc": "2026-12-13T16:23:31Z",
+  "summary": {
+    "batch_closes": {
+      "1": {
+        "batch": 1,
+        "close_sha256": "e3df99d56431e765ca9f6e8c8f66debde5713b18a7759ad78474afc60e0517df",
+        "previous_close_sha256": null,
+        "receipt_sha256": [
+          "339ed28260c6ec6f9b09c2de38ff0fe026981abeac34a0c864f35163719fb66f"
+        ],
+        "reconciliation": {
+          "artifacts": [],
+          "billing": [],
+          "jobs": [],
+          "leases": []
+        },
+        "root_ids": [
+          "c1-gpu-1"
+        ],
+        "schema": "r1.batch.batch-receipt/v1",
+        "stage_digest": "a54e1031bbf537ed46034ab80a0879067aa34db023223c883789ce7307598a1c"
+      }
+    },
+    "charges": {
+      "cpu_hours": 0.053016,
+      "gpu_hours": 0.050629,
+      "money_cny": 0.0
+    },
+    "counters": {
+      "failed": 0,
+      "orphans": 0,
+      "retried": 0,
+      "submitted": 1,
+      "verified": 1
+    },
+    "first_attempt_outcomes": {
+      "c1-gpu-1": "ok"
+    },
+    "frozen": null,
+    "infra_roots": [],
+    "seq": 15,
+    "stage_body_digest": "da85d3083878e000e94b7f4bab08c6a8d6d5ade502e2e4928975b174012db367",
+    "stage_digest": "a54e1031bbf537ed46034ab80a0879067aa34db023223c883789ce7307598a1c",
+    "stage_id": "c1-gpu-accounting-probe",
+    "units": {
+      "verified": 1
+    },
+    "unverified_charges": {
+      "cpu_hours": 0.0,
+      "gpu_hours": 0.0,
+      "money_cny": 0.0
+    }
+  },
+  "unit_state": "verified",
+  "user": "zli538"
+}
