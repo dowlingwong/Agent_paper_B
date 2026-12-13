@@ -1,0 +1,37 @@
+{
+  "base": {
+    "commit": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+    "failure_error_count": 122,
+    "failure_error_ids_sha256": "977cf014e1c7f33bd1e022f704437326c55fb5f222e385aae1c8f99ae742282f",
+    "log_sha256": "e428208a5599133a76b7712dd9a312592f295a5a429534e610c226b70d61b510",
+    "returncode": 1,
+    "summary": "94 failed, 5597 passed, 179 skipped, 2 warnings, 28 errors in 2308.28s (0:38:28)",
+    "tmpdir": "/tmp/pb-batch-base-full.0zo4Qa"
+  },
+  "command": "TMPDIR=<fresh> AR_HARNESS_ROOT=/Users/wongdowling/.paperb-coordinator/harness9b COPYFILE_DISABLE=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 /Users/wongdowling/Documents/agent_paper_B-workers/local/.scratch/gate-prep-venv/bin/python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors r1/tests",
+  "comparison": {
+    "identical_failure_error_ids": true,
+    "missing_failure_error_ids": [],
+    "new_failure_error_ids": []
+  },
+  "environment": {
+    "bytecode": false,
+    "fresh_tmpdir_per_suite": true,
+    "harness_root": "/Users/wongdowling/.paperb-coordinator/harness9b",
+    "lightgbm": "absent",
+    "numpy": "2.4.4",
+    "pytest": "7.4.0",
+    "python": "3.11.5",
+    "scipy": "1.17.1",
+    "serial": true
+  },
+  "tip": {
+    "commit": "e927870f856e3e6cc455b6b511109d3ccc32a671",
+    "failure_error_count": 122,
+    "failure_error_ids_sha256": "977cf014e1c7f33bd1e022f704437326c55fb5f222e385aae1c8f99ae742282f",
+    "log_sha256": "4c04ba55114d85b4d0c6aff36ce1f1c68d24381e060a83fca9e1507dd2648ba5",
+    "returncode": 1,
+    "summary": "94 failed, 5737 passed, 179 skipped, 2 warnings, 28 errors in 2164.28s (0:36:04)",
+    "tmpdir": "/tmp/pb-batch-tip-final2.CNJEGQ"
+  }
+}

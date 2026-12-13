@@ -24,6 +24,8 @@ TMPDIR=<fresh> AR_HARNESS_ROOT=<pinned-harness> COPYFILE_DISABLE=1 \
 
 Result: **140 passed**. Log: `focused.log`.
 
-The matched full-suite command and environment are in `command.txt` and `environment.json`; `summarize.py` compares failing IDs from the valid base and tip checkouts.
+The matched full-suite command and environment are in `command.txt` and `environment.json`; `summarize.py` compares failing IDs from the valid base and tip checkouts. Base `70ba7fce`: **94 failed / 5,597 passed / 179 skipped / 28 errors**. Tip `e927870f8`: **94 failed / 5,737 passed / 179 skipped / 28 errors**. The **122 FAILED/ERROR IDs are identical** (SHA-256 `977cf014e1c7f33bd1e022f704437326c55fb5f222e385aae1c8f99ae742282f`), with zero new and zero missing IDs; the 140 additional passes are the batch tests. See `suite-summary.json`, `base-full.log`, `tip-full.log` and the failure-ID lists.
+
+Fresh independent review: **FINAL VERDICT: ACCEPTED** at candidate `e927870f856e3e6cc455b6b511109d3ccc32a671`, review branch `review-20261213-02-batch-manifest-validator` @ `7395adf84a85b3e4f574f38384a80412058462be`; review record SHA-256 `041cb77c6705ede116a7df2826f1a7206777a41a6b594111681a57fe88725ae2`. The reviewer reproduced 140 focused tests and all bypass/order/retry/currency/boundary probes. Process note: an earlier review update used a lease-checked force-with-lease; this is disclosed as a process incident. The accepted update was a normal fast-forward commit.
 
 `SCHEMA_HANDSHAKE.md` records the Local/Compute manifest, ledger and receipt mapping and the remaining coordinator integration decision. The two current physical ledger schemas are not interchangeable and no production stage is enabled.
