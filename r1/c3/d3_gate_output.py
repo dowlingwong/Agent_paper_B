@@ -90,17 +90,28 @@ def _fetch_origin() -> None:
     release._git("fetch", "origin")
 
 
-def _verify_receipts(receipt_pins: dict) -> dict:
-    """Bind every staged test receipt to the signed plan pin and its committed record copy."""
+def _verify_receipts(receipt_pins: dict, release_roots: dict) -> dict:
+    """Bind each host test receipt to its release root, signed pin and committed copy."""
     if not isinstance(receipt_pins, dict) or set(receipt_pins) != set(RECEIPT_PINS):
         raise ValueError("receipt pins must name exactly sweep1, sweep2 and g5")
+    if not isinstance(release_roots, dict) or set(release_roots) != set(RECEIPT_PINS):
+        raise ValueError("release roots must name exactly sweep1, sweep2 and g5")
     verified = {}
     for source, expected in RECEIPT_PINS.items():
         supplied = receipt_pins[source]
         if (not isinstance(supplied, dict) or set(supplied) != {"path", "sha256"}
                 or supplied["sha256"] != expected["sha256"]):
             raise ValueError(f"{source}: test receipt pin differs from the execution plan")
-        raw = Path(supplied["path"]).read_bytes()
+        host = Path(supplied["path"])
+        root = Path(release_roots[source])
+        if not host.is_absolute() or not root.is_absolute():
+            raise ValueError(f"{source}: host receipt and release root must be absolute paths")
+        if host.resolve().is_relative_to(REPO.resolve()):
+            raise ValueError(f"{source}: committed receipt copy cannot serve as the host receipt")
+        expected_host = root / source / "test" / "RECEIPT.json"
+        if host.resolve() != expected_host.resolve():
+            raise ValueError(f"{source}: host receipt path must be {expected_host}")
+        raw = host.read_bytes()
         if _sha(raw) != expected["sha256"]:
             raise ValueError(f"{source}: test RECEIPT.json differs from the plan pin")
         receipt = _json(raw)
@@ -113,15 +124,22 @@ def _verify_receipts(receipt_pins: dict) -> dict:
     return verified
 
 
-def _prediction_hashes(predictions: dict, prediction_pins: dict) -> dict:
-    if not isinstance(predictions, dict) or set(predictions) != set(PREDICTION_PINS):
-        raise ValueError("predictions must name exactly A3 and A5")
-    if not isinstance(prediction_pins, dict) or set(prediction_pins) != set(PREDICTION_PINS):
-        raise ValueError("prediction pins must name exactly A3 and A5")
+def _prediction_files(prediction_files: dict) -> tuple[dict, dict]:
+    if not isinstance(prediction_files, dict) or set(prediction_files) != set(PREDICTION_PINS):
+        raise ValueError("prediction files must name exactly A3 and A5")
+    predictions, hashes = {}, {}
     for arm, expected in PREDICTION_PINS.items():
-        if prediction_pins[arm] != expected:
+        raw = Path(prediction_files[arm]).read_bytes()
+        if _sha(raw) != expected:
             raise ValueError(f"{arm}: prediction file differs from the frozen pin")
-    return {arm: prediction_pins[arm] for arm in PREDICTION_PINS}
+        obj = _json(raw)
+        if not isinstance(obj, dict) or set(obj) != {"schema", "arm", "predictions"} or \
+                obj["schema"] != "r1_c3_arm_predictions/v1" or obj["arm"] != arm or \
+                not isinstance(obj["predictions"], dict):
+            raise ValueError(f"{arm}: prediction file has the wrong schema or arm")
+        predictions[arm] = obj["predictions"]
+        hashes[arm] = expected
+    return predictions, hashes
 
 
 def _validate_release_rows(t0: dict, t1: dict) -> None:
@@ -180,20 +198,22 @@ def _validated_input(data: bytes, run: str, record: dict) -> dict:
     return nodes
 
 
-def stage_inputs(sources, predictions: dict, noise: dict, *, receipt_pins: dict,
-                 prediction_pins: dict) -> None:
-    """Run the pinned step-5 builder on the operator's receipted and frozen inputs, binding its named exports.
+def stage_inputs(sources, noise: dict, *, receipt_pins: dict, prediction_files: dict,
+                 release_roots: dict) -> None:
+    """Run the pinned step-5 builder on receipted sources and frozen prediction files.
 
-    The caller assembles the sources with release.builder_source and supplies the raw RECEIPT.json paths plus
-    the frozen prediction-file hashes. Every receipt and prediction is checked before the builder runs; the
-    staging directory is then committed before step 6.
+    The wrapper hashes the prediction-file bytes, validates each host receipt against its release root and
+    committed copy, fetches origin, and refuses an already-published step-5 path before the builder runs.
     """
+    _fetch_origin()
     directory = _path(STAGING_ROOT)
     if directory.exists():
         raise FileExistsError(f"{STAGING_ROOT} already exists; retain the existing builder export")
+    if release._git("ls-tree", "--name-only", "refs/remotes/origin/main", "--", STAGING_ROOT.as_posix()):
+        raise FileExistsError(f"{STAGING_ROOT} already exists on published main; retain the existing builder export")
     record, row = _release_record()
-    receipts = _verify_receipts(receipt_pins)
-    prediction_hashes = _prediction_hashes(predictions, prediction_pins)
+    receipts = _verify_receipts(receipt_pins, release_roots)
+    predictions, prediction_hashes = _prediction_files(prediction_files)
     layout = record["t1"]
     g5 = next((source for source in sources if source.name == "g5"), None)
     t1 = None
@@ -310,6 +330,10 @@ def capture(run: str) -> None:
     record, release_row = _release_record()
     if release._git("ls-tree", "--name-only", "refs/remotes/origin/main", "--", relative.as_posix()):
         raise FileExistsError(f"{relative} already exists on published main; retain the existing gate attempt")
+    if run != "primary":
+        primary = CAPTURE_ROOT / "primary"
+        if not release._git("ls-tree", "--name-only", "refs/remotes/origin/main", "--", primary.as_posix()):
+            raise ValueError("primary capture must be published before a secondary or sensitivity capture")
     receipt, _ = _build_receipt(release_row)
     data = _read_published(STAGING_ROOT / f"{run}.json")
     if _sha(data) != receipt["inputs"][run]:
