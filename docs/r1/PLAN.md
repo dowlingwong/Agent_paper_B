@@ -2184,6 +2184,12 @@ The author approved the remote protocol (13 Dec 2026, in the coordinator session
 |---|---|
 | R1-REMOTE-STORAGE-PROTOCOL | Adopt `docs/r1/runbooks/REMOTE_STORAGE_PROTOCOL_20261213.md` for deepthought/deepthought2 (`/work`, `/ceph`), TASL-2, TASL-7 and Ada, for our accounts only: EVIDENCE is kept permanently and pulled to `/Volumes/mac_mini_backup/paperb_evidence/remote/` with verified manifests (sealed partitions only as unextracted archives, never opened on the Mac); SCRATCH is reclaimed by Compute after a read-only inventory and the coordinator's clearance, with logged per-item removal; ACTIVE and UNKNOWN are left in place. This approval covers the deletion of cleared SCRATCH under that procedure. |
 
+### 13 December 2026 (j) — C1 checkout scope: docs-only PLAN sync (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY)
+
+| ID | Decision |
+|---|---|
+| R1-C1-CHECKOUT-PLAN-SYNC | **Scope of "a clean detached checkout at 63824c96" in R1-C1-CHAIN-REBIND (coordinator, under R1-COORDINATOR-PROTECTED-AUTHORITY).** `dataset.evidence_classification` requires the working-tree `docs/r1/PLAN.md` to equal published `origin/main` byte for byte (Compute report `afb9bcd57`; nothing ran). The C1 checkout is therefore the code tree of `63824c96380b4771e7bde3bff45a56aa063539bb` plus one commit that changes only `docs/r1/PLAN.md` to the published main bytes at the time of the run; every other file stays byte-identical to `63824c96` (verified before the run). The single `analyze --mode full` with binding `dc8d4bd9…` into a fresh `attempt-01` follows; no retry; main is frozen from that sync until the C1 output is published. This clarifies the signed row's checkout clause and changes no code, pin, receipt, denominator or analysis. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
