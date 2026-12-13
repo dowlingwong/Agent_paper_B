@@ -19,3 +19,12 @@ Decided alone to require the expected PID and absolute lease path as inputs and 
     python3 tools/d3c_health_adapter.py --bind "$TASL7_IPV4" --port "$ADAPTER_PORT" --pid "$LLAMA_PID" --lease /home/dowling/r1_locks/gpu0.lock
 
 Use the adapter /v1 URL consistently in identity, attestation and runtime. Re-attest within 24 hours per the coordinator sequence. Compute must verify trusted PATH, live Linux IPv4 socket ownership, llama-server executable name, exclusive whole-file FLOCK in the holder's fdinfo, device and inode match, unique GPU UUID and loopback 127.0.0.1:8095 reachability. Missing or changing facts refuse. The relay preserves binary entity bytes and streaming, reframing hop-by-hop HTTP. Tests use synthetic procfs, fake nvidia-smi and two loopback servers. No real device behavior is claimed. Compute's separate sidecar command and launch pin map remain coordinator dependencies.
+
+## Matched full suite complete · 13 Dec
+
+Exact shared base 737ca469d vs 749298427. Gate-prep-venv Python 3.11, LightGBM absent, harness 9bb416805175149eb87b71f28d77530572aa4bce, fresh TMPDIR, serial python -m pytest -q -p no:cacheprovider -rfE r1/tests with PYTEST_ADDOPTS=--continue-on-collection-errors. Both exited 1. All 192 FAILED/ERROR IDs matched with multiplicity, zero added or removed. Sorted list SHA-256 877d93ef44f6dde18d7c2f82dccbb8289466d28c25a9c1877fa96112222638f0. Tier E acceptance recorded at a41e00d73. Coordinator owns publication and launch sequencing.
+
+| Revision | Failed | Passed | Skipped | Errors | Log SHA-256 |
+|---|---:|---:|---:|---:|---|
+| 737ca469d | 164 | 5973 | 182 | 28 | 11e64f6ff058226559a7e107e902d5eb125564248afa62bdfe2aad170ad796d9 |
+| 749298427 | 164 | 5997 | 182 | 28 | 8ef67e26bc3087ceb4c7f66d85a5072115c857f4c7bd197e906fcc6bf6fda840 |
