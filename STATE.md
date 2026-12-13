@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 90f25c5c9 · gate read COMPLETE (non-pass); main unfrozen · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 48ed5ae63 · manuscript main 5349b60e · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -313,6 +313,11 @@ inert merge (local -20), Paper C outline merge, oracle exact implementation revi
 **16:38 inspection:** holder OK; panes alive. Merged the integrated batch tree (local-20261213-20-batch-joint 73c83a54; INERT; 350 batch tests;
 no other importer; D8 OK; pins identical) → main 90f25c5c9. Writer -24 manuscript non-pass + sensitivity/utility tables → gate first reader checks
 numbers. Local -19 oracle launch candidate 671ef24e → launch acceptance by the Q2 reviewer, then coordinator signature. Compute next: D.3c M9 attempt 2.
+
+**17:08 inspection:** holder OK; panes alive. Writer -26 (f0000f7: upper bounds +∞ in tab:ladder, wrong lower-bound sentence replaced, "first-ranked
+arm passes", all seven T0 tasks) diff-checked → manuscript main 5349b60e (merge of writer-20261213-26-gate-bounds; default build rc 0, 0 undefined,
+0 overfull) → research pin papers/manuscript 5349b60e on main 48ed5ae63. Oracle study approved (PLAN 13 Dec (m) R1-PAPERC-Q2-ORACLE-V3 verbatim,
+main c30c2e49) and run by Local (755dc43d) → result review routed. Compute on -10 (D.3c M9 attempt 2).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
