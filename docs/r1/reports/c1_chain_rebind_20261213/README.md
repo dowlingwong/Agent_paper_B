@@ -1,7 +1,7 @@
 # C1 chain rebind preparation — label-free
 
 Task: `local/20261213-03`. Base: current main `9e44891ca0d98675095dc4ad465e47160c8616fe`.
-Proposed side branch: `local-20261213-03-c1-chain-rebind` @ `63824c96380b4771e7bde3bff45a56aa063539bb`.
+Proposed side branch: `local-20261213-03-c1-chain-rebind`. Immutable execution code pin: `63824c96380b4771e7bde3bff45a56aa063539bb`; later documentation-only commits are not execution inputs.
 
 No C1 rate, test label, evaluation value, release or retry was read or run.
 

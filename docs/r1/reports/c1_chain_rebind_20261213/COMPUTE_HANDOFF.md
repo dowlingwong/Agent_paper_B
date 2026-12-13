@@ -3,7 +3,7 @@
 for: compute
 
 **Task.** `local/20261213-03` follow-up.  
-**Proposed code pin.** `local-20261213-03-c1-chain-rebind` @ `63824c96380b4771e7bde3bff45a56aa063539bb`.  
+**Proposed code pin.** Detach `local-20261213-03-c1-chain-rebind` at immutable execution commit `63824c96380b4771e7bde3bff45a56aa063539bb`. Later branch commits are documentation-only and are not execution inputs.  
 **Binding.** byte-identical `docs/r1/reports/c1_chain_check_20261210/binding-r9.json`, sha256
 `d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f`.
 
@@ -20,6 +20,7 @@ No C1 rate, test label, evaluation value, release or retry is authorized. Run on
 ## Exact command
 
 ```bash
+set -euo pipefail
 cd /work/dwong/s2_audit_20261122/paper
 test -z "$(git status --porcelain)"
 test "$(git rev-parse HEAD)" = "63824c96380b4771e7bde3bff45a56aa063539bb"

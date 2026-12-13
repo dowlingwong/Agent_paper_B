@@ -5,7 +5,7 @@ approved: false
 **Task.** `local/20261213-03` (label-free preparation only).  
 **Current main.** `9e44891ca0d98675095dc4ad465e47160c8616fe` (the card's `70ba7fce` plus published planning and manuscript-pin commits).  
 **Signed chain checkout.** `3c5d359779cd903bf1a280ca828fec8743137e49` (`c1-chain-checkout-20261210`).  
-**Proposed side branch.** `local-20261213-03-c1-chain-rebind` @ `63824c96380b4771e7bde3bff45a56aa063539bb`.
+**Proposed side branch.** `local-20261213-03-c1-chain-rebind`. **Immutable execution code pin:** `63824c96380b4771e7bde3bff45a56aa063539bb`. Later commits on the branch are documentation-only and are not execution inputs; Compute detaches at the code pin.
 
 This draft grants no C1 rate computation, test/evaluation read, release or retry. The separate label-free chain check is the only requested execution.
 
