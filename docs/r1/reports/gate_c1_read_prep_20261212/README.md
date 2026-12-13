@@ -19,6 +19,39 @@ TMPDIR=<fresh> AR_HARNESS_ROOT=<pinned-harness> COPYFILE_DISABLE=1 \
 
 Result: **36 passed, 0 skipped, 0 failed**. See `synthetic_guard_tests.txt`.
 
+## Coordinator gate-wrapper fix lane
+
+```bash
+TMPDIR=<fresh> AR_HARNESS_ROOT=<pinned-harness> COPYFILE_DISABLE=1 \
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+  <python-with-numpy-2.4.4> -m pytest -q -p no:cacheprovider -rfE \
+  r1/tests/test_d3_gate_output.py r1/tests/test_gate_c1_read_prep.py
+```
+
+Result: **44 passed, 0 skipped, 0 failed**. See `gate_wrapper_fix_tests.txt`.
+
+The production release-parser refusal matrix is run separately:
+
+```bash
+TMPDIR=<fresh> AR_HARNESS_ROOT=<pinned-harness> COPYFILE_DISABLE=1 \
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+  <python-with-numpy-2.4.4> -m pytest -q -p no:cacheprovider -rfE \
+  r1/tests/test_c3_release.py \
+  -k 'release_row_and_freeze_refusals or test_row_text_round_trips or test_test_release_row_matches_the_review_clause_literally'
+```
+
+Result: **29 passed, 31 deselected**. See `release_parser_refusals.txt`.
+
+`release_record_real_main.json` records a values-free `_release_record()` run of the fixed wrapper
+against published main `9e44891c`; T0 P3 v1 and the arms-frozen P3 v2 binding passed. Reproduce from
+this candidate checkout after `git fetch origin` by calling `d3_gate_output._release_record()` and
+recording only the returned public pins plus `git rev-parse refs/remotes/origin/main`. No partition
+or value is opened.
+
+`migration_failure_id_disposition.md` lists all 27 failure IDs that appeared only in the preserved
+broken-worktree migration log and the Git-error artefact in each detailed failure block. The fresh
+matched base/tip suites under `recovery_full_suite/` are the acceptance evidence.
+
 ## C1 code-map probe
 
 ```bash

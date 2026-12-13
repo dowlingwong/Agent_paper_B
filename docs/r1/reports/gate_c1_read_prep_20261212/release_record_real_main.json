@@ -1,0 +1,12 @@
+{
+  "arms_frozen_split": {
+    "path": "r1/c3/splits/c3_p3_split_v2.json",
+    "sha256": "4dd46796e50ec188b5f89ebc8f4c04e6ab60a5056f124538936dd1bb5d6ae53a"
+  },
+  "evaluation_values_read": false,
+  "label_values_read": false,
+  "pass": true,
+  "published_main": "9e44891ca0d98675095dc4ad465e47160c8616fe",
+  "t0_split_sha256": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569",
+  "wrapper_sha256": "2973deb819d48171d31d6702e9eb90687c128587ea617b0932410119309c1eb9"
+}

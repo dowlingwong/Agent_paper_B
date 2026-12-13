@@ -1,15 +1,19 @@
 # C3 primary gate read and full C1: execution plan and guard evidence
 
-**Task.** `local/20261212-02` (P0 preparation; no real read). **Base.**
-`origin/main` `70ba7fcee49eb864c6e2a22463c60bade2f50821`. **Status.** Preparation only. This
+**Task.** `local/20261212-02` preparation, recovered and completed under `local/20261213-01` (P0; no real read). **Base.**
+`origin/main` `70ba7fcee49eb864c6e2a22463c60bade2f50821`; deliverable base
+`cc27302671d83bd8e6fde7ea0e3687c641b026cf`. **Status.** Preparation only. This
 document grants no run authority and reads no test label, evaluation value, gate statistic or C1 rate.
-The 11 files pinned by `R1-G5-TAILS-CODE-PIN-SUPERSESSION` were not edited.
+This revision answers coordinator tier-E review `796e62ca` (CHANGES REQUIRED @ `cc273026`): the
+unpinned wrapper now handles T0 P3 v1 / T1 P3 v2, binds all three test receipts and both prediction
+files before staging, and fetches origin before each capture's published-path check. The 11 files
+pinned by `R1-G5-TAILS-CODE-PIN-SUPERSESSION` were not edited.
 
 ## 1. Authority and readiness boundary
 
 | Read | Authority already on main | Remaining gate before execution |
 |---|---|---|
-| Primary gate, PRE-DUP secondary and PRE-WDBC sensitivity | `R1-SWEEP2-PREREG`; `R1-BX-D8-CONFIRM-V31`; `R1-ARMS-FROZEN-CONFIRM`; `R1-S2-LABELS-TEST-RELEASE`; `R1-T1-LABELS-TEST-RELEASE`; `R1-G5-TAILS-CODE-PIN-SUPERSESSION`; `R1-STEP-ORDER` | The author's attempt-2 ruling and the coordinator's one-push landing of the release record; a coordinator execution card; verified proof checks/spot checks required by `R1-MINSUB-CHOICES` and `R1-PROOF-POLICY`; all three test receipts and the frozen artifacts visible on the execution host. |
+| Primary gate, PRE-DUP secondary and PRE-WDBC sensitivity | `R1-SWEEP2-PREREG`; `R1-BX-D8-CONFIRM-V31`; `R1-ARMS-FROZEN-CONFIRM`; `R1-S2-LABELS-TEST-RELEASE`; `R1-T1-LABELS-TEST-RELEASE`; `R1-G5-TAILS-CODE-PIN-SUPERSESSION`; `R1-STEP-ORDER`; `R1-TEST-RELEASE-ATTEMPT-2`; `R1-GATE-RECEIPTS-AND-ARTIFACT-PUSH` | The author's attempt-2 ruling and record push are complete on published main `9e44891c`. Remaining: a coordinator execution card; verified proof checks/spot checks required by `R1-MINSUB-CHOICES` and `R1-PROOF-POLICY`; all three test receipts and the frozen artifacts visible on the execution host. |
 | Full C1 | `R1-POSTFREEZE-READS-CHOICES`; `R1-POSTFREEZE-C1-UNIT5-CONFIRM`; `R1-S2-LABELS-TEST-RELEASE`; post-freeze amendment A§7, A§8 unit 5 and A§11 | **BLOCKED:** the signed chain receipt's dependency map and historical release grammar do not match an executable published checkout. A new reviewed binding and author row are required before any C1 statistic. See §4. |
 
 The gate and C1 are independent reads. The C1 blocker does not block the gate. No partial C1 is
@@ -19,7 +23,9 @@ allowed once the T0 test row exists: `c1_rates.run_analysis` refuses `partial` i
 
 Use a clean, detached, **published** `main` checkout descending from `70ba7fce`. Record `HEAD`,
 `git status --porcelain` (empty), `origin/main`, and the effective hashes of all 11 supersession-pinned
-files. Fetch `origin/c1-chain-checkout-20261210` in every checkout used for release or C1 readers.
+files. On the gate host, fetch both `origin/main` and `origin/c1-chain-checkout-20261210` before
+staging; `capture` fetches origin again before every published-path check. Fetch
+`origin/c1-chain-checkout-20261210` in every checkout used for release or C1 readers.
 A later main is eligible only when the pinned files and the ten C1 chain dependencies are unchanged
 from the test-row commit and `r1/c3/c1_rates.py` still has signed hash
 `b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3`. Remedy A in §4.3 changes
@@ -38,10 +44,13 @@ gate or C1 read and stays off the test path.
 
 ### 3.1 Entry points and order
 
-1. **Build the three declared inputs:** `r1.c3.d3_gate_output.stage_inputs(sources, predictions, noise)`.
+1. **Build the three declared inputs:**
+   `r1.c3.d3_gate_output.stage_inputs(sources, predictions, noise, receipt_pins=..., prediction_pins=...)`.
    This module has no CLI subcommand for staging; call the API from the clean published checkout.
 2. **Publish the step-5 export:** commit `results/r1/evidence/d8_gate_step5/` through the coordinator.
-   `capture` refuses unpublished or hash-mismatched staged bytes.
+   Before pulling the published commit, move the untracked staging directory aside (never delete it),
+   pull main, and rehash the pulled files against the pre-push manifest. `capture` refuses unpublished
+   or hash-mismatched staged bytes.
 3. **Capture once per declared run, in this order:**
    - `python -m r1.c3.d3_gate_output capture primary`
    - `python -m r1.c3.d3_gate_output capture dup_secondary`
@@ -54,6 +63,8 @@ gate or C1 read and stays off the test path.
 
 Only `primary` supplies the preregistered verdict. `dup_secondary` and `wdbc_sensitivity` are separate
 descriptive captures required by PRE-SECONDARY/PRE-WDBC; they are not additional primary reads.
+PRE-SECONDARY step-7 reads (A4 and the other secondary tables, fold analyses and recomputes) are
+outside this card and require their own dispatch after the primary captures.
 
 ### 3.2 Inputs and pins
 
@@ -102,9 +113,43 @@ record = arms_freeze.parse_record((repo / "docs/r1/arms_frozen/C3_ARMS_FROZEN_20
 def predictions(name):
     pin = record["arms"][name]["predictions"]
     raw = (artefacts / pin["path"]).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != pin["sha256"]:
         raise SystemExit(f"prediction pin mismatch: {name}")
-    return json.loads(raw)["predictions"]
+    return json.loads(raw)["predictions"], digest
+
+prediction_pins = {name: predictions(name)[1] for name in ("A3", "A5")}
+
+def verify_receipt(path, expected):
+    raw = Path(path).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise SystemExit(f"receipt pin mismatch: {path}")
+    return raw
+
+# Receipt preflight precedes builder_source, which opens the receipted partitions.
+verify_receipt("/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json",
+               "5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248")
+verify_receipt("/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json",
+               "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c")
+verify_receipt("/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json",
+               "ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be")
+verify_receipt("<staged-g5-release-root>/g5/traindev/RECEIPT.json",
+               "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604")
+verify_receipt("<staged-g5-release-root>/g5/test/RECEIPT.json",
+               "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465")
+
+receipt_pins = {
+    "sweep1": {"path": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test/RECEIPT.json",
+               "sha256": "5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248"},
+    "sweep2": {"path": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test/RECEIPT.json",
+               "sha256": "ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be"},
+    "g5": {"path": "<staged-g5-release-root>/g5/test/RECEIPT.json",
+           "sha256": "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465"},
+}
+
+# Full receipt verification, including the committed RECEIPT_*_test.json copies, precedes
+# builder_source/open_partition. stage_inputs repeats it before the builder runs.
+d3_gate_output._verify_receipts(receipt_pins)
 
 sources = [
     release.builder_source(
@@ -118,15 +163,19 @@ sources = [
         "/ceph/dwong/paperb_t1_release_20261206/table"),
 ]
 d3_gate_output.stage_inputs(
-    sources, {"A3": predictions("A3"), "A5": predictions("A5")}, d3_constants.load_noise(repo))
+    sources, {"A3": predictions("A3")[0], "A5": predictions("A5")[0]}, d3_constants.load_noise(repo),
+    receipt_pins=receipt_pins, prediction_pins=prediction_pins)
 PY
 ```
 
-`stage_inputs` checks both published test rows and their common arms-frozen record, validates each
-input with gate v3.1, and writes `primary.json`, `dup_secondary.json`, `wdbc_sensitivity.json` and
-`build.json` under `results/r1/evidence/d8_gate_step5/`. It refuses an existing directory. The builder
-report contains counts and coverage only; the gate inputs contain the utilities that the authorized
-gate will read.
+`stage_inputs` checks both published test rows per tier (T0 P3 v1, T1 P3 v2), proves that v2's T0
+assignment equals v1's, requires the arms-frozen record to cite v2, verifies each host
+`RECEIPT.json` against §3.2 and its committed `RECEIPT_*_test.json` copy, and verifies both frozen
+prediction-file hashes before the builder runs. It writes `primary.json`, `dup_secondary.json`,
+`wdbc_sensitivity.json` and `build.json` under `results/r1/evidence/d8_gate_step5/`. Build schema
+`r1_d8_step5_gate_inputs/v2` records both split hashes, all three receipt pins and both prediction
+hashes. It refuses an existing directory. The builder report contains counts and coverage only; the
+gate inputs contain the utilities that the authorized gate will read.
 
 ### 3.4 Outputs, single-read guard and STOPs
 
@@ -137,11 +186,37 @@ gate will read.
 | wdbc_sensitivity | `results/r1/evidence/d8_gate_step6/wdbc_sensitivity/` | same schema |
 | utility | `results/r1/evidence/d3_offline_online_utility/` | `gate_utility.json`, `SHA256SUMS` |
 
-`capture` enforces one write per fixed run path in three ways: the local directory must not exist,
-the path must be absent from published main, and every file is created exclusively (`mkdir(...,
-exist_ok=False)` / `open("x")` / `open("xb")`). A second primary capture is therefore a refusal, not a
-rerun. The staged input must match the step-5 receipt hash and published bytes; the report is
-schema-checked and its point rows are recomputed from the input before the manifest is written.
+`capture` fetches origin, then enforces one write per fixed run path in three ways: the local
+directory must not exist, the path must be absent from published main, and every file is created
+exclusively (`mkdir(..., exist_ok=False)` / `open("x")` / `open("xb")`). A second primary capture is
+therefore a refusal, not a rerun. The staged input must match the step-5 receipt hash and published
+bytes; the report is schema-checked and its point rows are recomputed from the input before the
+manifest is written.
+
+**Operator single-read rules (mandatory):** use one host and one clean checkout for all three
+captures; never call `python -m r1.c3.gate`, `gate._point`, `gate.evaluate` or
+`d3_gate_output._point_utilities` outside `capture`/`utility`; run `primary` first; never move, rename
+or delete a capture directory; publish each capture to main immediately after it is produced and
+before the next capture; do not open step-5 inputs between publication and the primary capture, and
+review step 5 by hashes and `build.json` pins only. Any direct gate call, second capture, moved or
+incomplete capture directory, or step-5 value peek is a STOP reported to the author. The wrapper's
+fetch and fixed-path checks reinforce these rules, but do not replace them.
+
+**One operator and one shared attempt record.** The Compute operator named in the execution card is
+the only person who invokes the wrapper. Before the first invocation, create one exclusive attempt
+record outside every checkout at `/work/dwong/c3_gate_read_20261212/ATTEMPT.json`; a second creator
+is refused. It covers all checkouts and records the operator, host, checkout path, `HEAD`,
+`origin/main`, stage/build receipt hashes, the three run names, start time, each capture's published
+commit and final status. Record all six host receipt hashes: sweep 1 train/dev
+`f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1`, sweep 2 train/dev
+`de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c`, G.5 train/dev
+`aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604`, and the three test receipts
+in §3.2. Record a before/after inventory of `d8_gate_step5` and every `d8_gate_step6`
+run directory (relative path, size and SHA-256) in that record without opening step-5 values. A
+partial write or interruption leaves the record and directory in place; recovery first reconciles
+the record, published main and inventory, and any second invocation is refused until the coordinator
+routes a decision. The synthetic replay covers a partial staging write, interruption, second
+invocation and a second checkout after publication.
 
 An **input refusal** before any statistic is fixed and repeated with both attempts recorded, as
 preregistration §4 permits. A **statistical STOP** after test values are used is preserved with no
@@ -151,12 +226,13 @@ reports and any unexpected exception are STOPs: preserve the scene and report; d
 file or bypass a guard.
 
 During an authorized capture, `d3_gate_output.capture` redirects `gate.main` stdout into
-`gate_report.json` (verdict or statistical STOP, arm statistics, node coverage, eligibility and
-protocol pins); it does not echo that JSON to the terminal. The CLI prints only a short
-`gate output stopped: ...` summary on stderr for a refusal. The C1 CLI prints a compact JSON summary
-(`schema`, `mode`, output path and SHA-256) on success and `C1 REFUSAL: ...` on stderr for a refusal;
-the rates themselves are written only to `c1_rates.json`. This preparation and its tests print no real
-label, evaluation, gate or C1 value.
+`gate_report.json`. On success this contains the verdict, arm statistics, node coverage, eligibility
+and protocol pins; it is not echoed to the terminal. On a statistical STOP the report file is empty,
+the reason is written to `statistical_stop.txt` (it may name nodes and eligibility labels), and the
+CLI prints `gate output stopped: ...` on stderr. Other refusals also print only that short stderr
+summary. The C1 CLI prints a compact JSON summary (`schema`, `mode`, output path and SHA-256) on
+success and `C1 REFUSAL: ...` on stderr for a refusal; the rates themselves are written only to
+`c1_rates.json`. This preparation and its tests print no real label, evaluation, gate or C1 value.
 
 ## 4. Full C1 read — BLOCKED before execution
 
@@ -213,12 +289,21 @@ review, the coordinator commits those two files plus the binding copy and run re
 
 The coordinator must choose and route one of the following before any C1 statistic:
 
-- **A — reviewed builder-restoring C1 checkout and new binding (recommended):** prepare a committed
-  C1 checkout that restores the signed sweep-2 `dataset.py`/`features.py` bytes while using a release
-  reader that parses the current rows; run a new label-free chain check with the same
-  tables/index/classification paths, commit its receipt, and obtain a new author CONFIRM row binding
-  the new code map and receipt. Disclose that the replacement chain check occurs after the
-  test-release row; no C1 statistic may be computed before the new row.
+- **A — reviewed side-branch rebind and new binding (recommended; separate card after this gate
+  fix):** prepare a committed C1 side branch descending from the test-row commit that restores
+  `dataset.py` (`30a195e2…`) and `audit.py` (`31feb07a…`, if it imports cleanly), keeps
+  `features.py` and `c1_rates.py` at their signed bytes, and uses the current release reader. Never
+  put the restored files on main. Run a new label-free chain check with the same
+  tables/index/classification paths; require the replacement receipt to equal attempt-06 in
+  `campaigns`, `counts`, `pass`, `mode`, both attestations and `input_bindings`, differing only in
+  `code_bindings`. Commit the receipt and obtain a new author amendment-type row
+  `R1-C1-CHAIN-REBIND` (not a duplicate `R1-POSTFREEZE-C1-UNIT5-CONFIRM`) that binds the side-branch
+  commit, new code map and receipt sha256, supersedes the old "same code bytes" clause for
+  `release.py`/`audit.py` as applicable, scopes A§7.4(3)'s timing to the replacement receipt, and
+  scopes plan §2's unchanged-dependency rule to gate/main checkouts. Before the new chain check, run
+  a values-free side-branch dry run of reading-mode `release_row` and
+  `check_prerequisite_proof` up to, but not including, partition rows. No C1 statistic may be
+  computed before the new row.
 - **B — explicit signed amendment plus reviewed adapter:** only if the author explicitly amends the
   A§7.4(4) builder-byte requirement, review a `c1_rates.py` adapter that validates the signed
   historical chain map and the amended builder rule; obtain a new unit hash, independent review and
@@ -230,9 +315,15 @@ The gate read does not wait for this C1 decision.
 
 ## 5. Synthetic guard evidence
 
-Focused production-boundary tests: **36 passed, 0 skipped, 0 failed** with Python 3.11.5, NumPy 2.4.4,
-SciPy 1.17.1 and pytest 7.4.0. Log:
-`docs/r1/reports/gate_c1_read_prep_20261212/synthetic_guard_tests.txt`.
+The prior C1/guard lane remains **36 passed, 0 skipped, 0 failed**. The recovered coordinator-fix lane
+(`test_d3_gate_output.py` + `test_gate_c1_read_prep.py`) is **44 passed, 0 skipped, 0 failed** with
+Python 3.11.5, NumPy 2.4.4, SciPy 1.17.1 and pytest 7.4.0. The real release-parser refusal matrix adds
+**29 passed, 31 deselected**. Logs:
+`docs/r1/reports/gate_c1_read_prep_20261212/synthetic_guard_tests.txt`,
+`gate_wrapper_fix_tests.txt` and `release_parser_refusals.txt`. A separate values-free run of the fixed
+`_release_record()` against the published `70ba7fce` tree passed; see `release_record_real_main.json`.
+The 27 migration-only failures are disposed individually in
+`docs/r1/reports/gate_c1_read_prep_20261212/migration_failure_id_disposition.md`.
 
 Coverage:
 
@@ -246,28 +337,37 @@ Coverage:
 - gate second capture refused after one launch;
 - gate missing release row refused before staged input open;
 - gate substituted input hash refused;
-- committed gate/PLAN pin drift and unpublished execution-head dependency drift refused.
+- committed gate/PLAN pin drift and unpublished execution-head dependency drift refused;
+- real T0-v1/T1-v2 release rows accepted without stubbing `_release_record`;
+- fabricated mixed-schema T0-v1/T1-v2 rows accepted by the production parser and wrapper validator;
+- wrong tier, wrong split hash, missing row, duplicate row and stale published row refused;
+- wrong receipt bytes, missing receipt pin, duplicate receipt key, wrong receipt source/stage,
+  committed receipt-copy mismatch and wrong prediction pins refused before the builder;
+- real builder exercised with synthetic T0 and T1 inputs together;
+- partial staging write preserved, interrupted second invocation refused, and a second checkout
+  refused after the capture is published;
+- origin fetch occurs before the published-capture check.
 
 All fixtures are synthetic or temporary. No real table, label, evaluation, receipt or evidence
 directory was opened. Required focused tests had no skips.
 
-Matched full `r1/tests`, same environment and command with `--continue-on-collection-errors`, serial
-and one run at a time: base `70ba7fce` **94 failed, 5,597 passed, 179 skipped, 2 warnings, 28 errors**;
-tip **94 failed, 5,605 passed, 179 skipped, 2 warnings, 28 errors**. The **122 FAILED/ERROR IDs are
-identical** (SHA-256 `3fd561487a3bce9c1ad924afcf05d6eb139629c463bdc3940795363c92b8fe05`), with
-**zero new and zero missing IDs**; the eight additional passes are the new synthetic guard cases.
-Job `bash-0fd60617eded465b`. Evidence:
-`docs/r1/reports/gate_c1_read_prep_20261212/full_suite_summary.json` and
-`full_suite_failure_ids.txt`.
+The recovered coordinator-fix round ran the full suite serially in valid Git checkouts with the same
+command and environment: base `cc273026` **94 failed / 5,605 passed / 179 skipped / 28 errors** → tip
+`dc1f709a` **94 failed / 5,625 passed / 179 skipped / 28 errors**. The **122 FAILED/ERROR IDs are
+identical** (SHA-256 `977cf014e1c7f33bd1e022f704437326c55fb5f222e385aae1c8f99ae742282f`), with
+**zero new and zero missing IDs**; the 20 additional passes are the new synthetic guard cases.
+Evidence: `docs/r1/reports/gate_c1_read_prep_20261212/recovery_full_suite/suite-summary.json`,
+`base-full.log`, `tip-full.log` and the two failure-ID lists. The earlier valid code-only comparison
+(`70ba7fce` → `4d5ca7f0`, 5,597 → 5,605 passes, the same 122 IDs) remains in `full_suite_summary.json`.
 
 ## 6. Required handoffs before any read
 
-1. **Author:** rule on release attempt 2 as proposed on `AUTHOR.md`; separately choose the C1
-   resolution in §4.3. No new author line is needed for the gate's scientific scope if the existing
-   signed rows and proof-check conditions are satisfied.
-2. **Coordinator:** land the corrected release record and attempt-2 PLAN row in one push; issue the
-   gate execution card; verify proof checks/spot checks; publish step-5 and step-6 artifacts; preserve
-   the single-read paths; route tier-E review of this plan and the eventual read record.
+1. **Author:** the release-attempt-2 ruling is complete on published main `9e44891c`; separately choose
+    the C1 resolution in §4.3. No new author line is needed for the gate's scientific scope if the existing
+    signed rows and proof-check conditions are satisfied.
+2. **Coordinator:** the corrected release record and attempt-2 PLAN rows are published; issue the gate
+   execution card; verify proof checks/spot checks; publish step-5 and step-6 artifacts; preserve the
+   single-read paths; route tier-E review of this plan and the eventual read record.
 3. **Compute:** after dispatch only, stage the G.5 test partition and frozen artifacts to the gate
    host, rehash them, run §3 in order, preserve every refusal/STOP, and report commands, `HEAD`, paths,
    SHA-256s, timings and coverage without printing values in the report. Do not resubmit any of the
@@ -280,13 +380,15 @@ Job `bash-0fd60617eded465b`. Evidence:
 | Item | SHA-256 / commit |
 |---|---|
 | Base main | `70ba7fcee49eb864c6e2a22463c60bade2f50821` |
+| Published main at recovery | `9e44891ca0d98675095dc4ad465e47160c8616fe` |
 | Test-only implementation commit | `179b225e724a78fdd52ce8908dd18680397d25e6` |
 | Gate | `a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23` |
 | Effective builder | `0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e` |
 | Release step | `df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc` |
 | C1 unit 5 | `b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3` |
 | Sweep-2 signed builder dataset | `30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1` |
-| Step-6 wrapper | `59d15d465edca1fb274cfe715653473949f8abeeb9d79ad9d8540ea471a77ab` |
+| Step-6 wrapper | `2973deb819d48171d31d6702e9eb90687c128587ea617b0932410119309c1eb9` |
+| Gate-wrapper tests | `2847460596f2fb4f36f67d6abefc79321ad362fd15d49dc6e2bcf711ff63e5e9` |
 | Signed supersession | `74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655` |
 | Corrected release record tip | `c8d4a6e87d78dd336815d55a995bd0314054becf` |
 
