@@ -1,3 +1,68 @@
+# State — 13 Dec 2026, 02:00 CET · research `main` 70ba7fcee49eb864c6e2a22463c60bade2f50821 (HELD) · manuscript main 5cc66c5
+
+Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
+at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
+(session-only; expires after 30 days or when the session ends). Coordinator worktree: `~/.paperb-coordinator/coord13` (clean, detached,
+pushes HEAD:coord/coordinator). The older `~/.paperb-coordinator/coord` keeps uncommitted pre-migration edits — preserved, not used.
+
+**Planning revision (adopted for design and implementation; not yet on main):** `codex/paper-bc-restart-dec13`
+d24a0159efe51d4ca382e2299a9fb592050d93fa (ICML plans, runbook rewrite, BATCH_EXECUTION.md, coordinator.md). Synthetic batch simulation
+`codex/paper-bc-batch-simulation-dec12` 461c572e (examples only, not production acceptance). Manuscript positioning
+`codex/icml-positioning-dec12` 68858d76 (paper_B_manuscript). Publication of the planning branch to main waits for the hold to lift and a review.
+
+**Main hold:** no push to research main until the author rules on release attempt 2 (AUTHOR.md, 12 Dec). Then: record push
+(c8d4a6e8, 5 files) + PLAN row → gate wrapper merge (after local/20261213-01 review) → single gate read under its own path.
+Excluded from any batch/automation: release, gate, C1 formal read, scoring, analysis (BATCH_EXECUTION §1).
+
+**Migration (13 Dec):** repo restored from NVMe. Primary worktree links (compute, local, writer) intact. Compute index differs from HEAD in
+320 staged entries (tracked files = HEAD) — never commit it. Local gate-fix scratch `local/.scratch/gate-read-fixes-20261212` has a broken
+Git pointer (admin dir missing) — preserved; recovery is local/20261213-01. 35 auxiliary links still unreconciled — isolate, do not mass-repair.
+No reset, clean, prune or deletion anywhere.
+
+**Remote jobs at takeover:** none (Compute 273, 23:24 12 Dec: HTCondor queue 0; no release/model job on any host; attempt-2 receipts
+5cdc1989…/ac08fce0…/18f2fb90… sealed). Re-verified by compute/20261213-01.
+
+## Queues (13 Dec)
+
+### Compute — DeepSeek Flash via DSH (`paperb-compute`)
+1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
+2. `compute/20261213-02` batch host adapter, monitor, isolation + recovery tests on non-evidence fixtures (≤ 2 GPU-h) — ready after -01
+3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
+4. `compute/20261210-02` D.3c engineering smoke — blocked: combined coordinator tier-E review (smoke draft + driver + pre-decl R2), then the
+   author's smoke signature
+5. Standing: `cluster/20261126-03` pool watch
+
+### Local — Step-5 via DSH (`paperb-local`)
+1. `local/20261213-01` P0 gate-wrapper recovery + fixes 1–4 + matched suite (supersedes the fix list of 20261212-02)
+2. `local/20261213-02` batch manifest/ledger/validator + synthetic crash tests (pairs with compute/20261213-02)
+3. `local/20261213-03` C1 dependency comparison + rebind draft (label-free)
+4. `local/20261213-04` threshold proposition: proof/implementation check + known-truth validation
+5. `local/20261213-05` matched information ablation: inventory + frozen dev spec
+6. `local/20261213-06` budget scaling W=5/10/20/40 design
+7. `local/20261213-07` Paper C Q2 design revision + precision simulation
+8. `local/20261210-05` D.3c — S2 driver waits for the combined coordinator review (no more worker re-review loops)
+
+### Writer — GPT-6.3 Astra, high, Codex CLI (`paperb-writer`)
+1. `writer/20261213-01` ICML rewrite: reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
+   three outcome previews from released aggregates only
+
+### Coordinator
+- Author ruling on release attempt 2 (AUTHOR.md) — then record push + PLAN row; lift hold.
+- Review planning branch d24a0159 for publication (PLAN additions-only, canon sync) after the hold lifts.
+- Combined D.3c tier-E review (smoke draft d9adc780 + driver + pre-decl R2) to break the review loop.
+- Review Q2 design 40eb133d together with local/20261213-07.
+
+## Round log (13 Dec)
+
+**01:36–02:00:** Takeover. Previous holder ca57c183 verified stopped (no paperb-coordinator tmux session, no process; transcript last
+written 01:17). All three worker panes dead (pane_dead=1; old Local was `dsh gpt-6.2-sol` label via step5 adapter, Writer `codex gpt-6.2-sol`).
+COORDINATOR handover 455e7b6f pushed and verified. Cron 0ed2432c created. Cards 13 Dec issued (above). Workers being restarted with
+`python3 tools/start_workers.py --role compute --role local --role writer --writer-model gpt-6.3-astra`.
+
+---
+
+# History (before 13 Dec; kept verbatim)
+
 # State — 3 Dec 2026, 05:55 CET, `main` at ``
 
 Coordinator: Claude Code session ca57c183, tmux `paperb-coordinator`, Remote Control "Paper B Coordinator". The recurring

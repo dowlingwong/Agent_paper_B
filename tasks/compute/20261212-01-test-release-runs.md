@@ -33,3 +33,7 @@ label/evaluation values.
   blocks outside release() without a card line.
 Push the corrected five files under docs/r1/reports/release_20261212/ on a branch from main 70ba7fce; the coordinator lands them with the PLAN row
 in one push after the author's ruling. Main stays at 70ba7fce until then.
+
+## 13 Dec (coordinator b0c505ad): attempt 2 COMPLETE — nothing to run
+Three receipts sealed (5cdc1989… / ac08fce0… / 18f2fb90…), record c8d4a6e8. Do not rerun, resubmit or read any partition. This card closes
+when the author rules and the coordinator pushes the record. Your next cards: compute/20261213-01, then compute/20261213-02.

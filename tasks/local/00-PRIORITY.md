@@ -8,5 +8,8 @@
 1. **Storage protocol (docs/r1/runbooks/STORAGE_AND_BACKUP_PROTOCOL_20261210.md) is mandatory.** On 12 Dec your `.scratch/` held 60
    worktrees / 60 GiB and `.local-round/` 36 more. At the START of every round: `git worktree remove` every worktree you created that is
    clean and pushed; at the END: same, and report how many remain and why. Never create worktrees outside `local/.scratch/`.
-2. P0 first: card 20261212-02 (gate-read + C1 execution plan, no read). Card 20261212-01 is done. D.3c after.
-3. Then D.3c units (card 20261210-05): per_call seed selection, policy slots, re-bind to main.
+2. **13 Dec order (coordinator b0c505ad; planning revision d24a0159):** local/20261213-01 (P0 gate-wrapper recovery; supersedes the fix list
+   of 20261212-02) → 20261213-02 batch validator → 20261213-03 C1 rebind → 20261213-04 threshold → 20261213-05 information ablation →
+   20261213-06 budget scaling → 20261213-07 Paper C Q2. D.3c (20261210-05) waits for the combined coordinator review — no more worker
+   re-review loops on the S2 driver.
+3. Never repair, delete or clean the broken `.scratch/gate-read-fixes-20261212` folder; copy from it into a fresh worktree.
