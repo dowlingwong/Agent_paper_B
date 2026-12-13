@@ -90,7 +90,7 @@ two pins and bind the three additions as follows.
 | `r1/tests/fixtures/d3c_fixed_smoke/SHA256SUMS` | `8b1840a50d0dc738083bc0660bf2da7f0b9c70efb9af0fd20d5c0d137329fd2d` | Replace the base manifest to include `e1_record.json`. |
 | `r1/tests/fixtures/d3c_fixed_smoke/e1_record.json` | `f9948ba0979266154cb7ef7121ef2fdf8b07af87c55f2da2c24775549a8b859a` | New E1 fixture record. |
 | `r1/c3/d3c_control.py` | `9fe873d44b29f75ee8bd0f5c97d6a002051d6f7c606523d8e72f744d2ee827f3` | New control module. |
-| `r1/c3/d3c_smoke.py` | **Coordinator to fill in the addendum after X1 acceptance** `<pin>` | New driver. The pre-X1 review hash `3d90057326d30f551b0e84f1981ed83a3c472f58afd0f92ba11cfe595d6afaa0` is for provenance only. |
+| `r1/c3/d3c_smoke.py` | `d44cb10f11953c87c22d85747f6cb5ab3e1015dac29d8cf059fd46c3d046d0f4` | New driver at post-X3 tip `3388f7471a6abf3f32cfa514de693ebc8b2f1a4f`. The pre-X1 review hash `3d90057326d30f551b0e84f1981ed83a3c472f58afd0f92ba11cfe595d6afaa0` is for provenance only. |
 
 The [combined Tier E review][combined] at `90b3197ee5ab9eef916e6974d17680e4edc0c978`
 required changes. The coordinator must check the X1 and X2 corrections
@@ -108,7 +108,7 @@ together before launch. The following rows identify the reviewed candidates.
 | C7 accounting and analysis | On main @ `8d7b1a3e` | `21405d93905037a0f9c739d1327efb56b0d3b44d` · review `2caad0326f4e0fdb122932e68fc4368993feb83c` |
 | C5 runner, C6 audit adapter, C8 placement | On main @ `8d7b1a3e` | `717f54500c4a30dc8d184e4d3de195fef35406fa` · review `a79fabfdd6afd2bfc2dd509fe6b2282bf7d8e4bc`, ACCEPTED WITH MINORS overall |
 | Per-call verify seeds | Harness `100dd560`; C5 on main @ `8d7b1a3e` | Research candidate `53f38821fbb979b679e72de750d8e7b655ad605b` · [independent review][per-call-review] `377c27b11b2d41d0ccef4b37d49a06100da79b96`, ACCEPTED |
-| Live D.3c smoke driver (S2) | Post-X1 driver hash in the addendum above | `9fa56be7d4b95689790bacf5e1aba9b377b59c2e` · [combined review][combined]. Require the signed note path and SHA-256. Refuse a hash mismatch, missing approval or incomplete launch bindings. |
+| Live D.3c smoke driver (S2) | `d3c_smoke.py` `d44cb10f11953c87c22d85747f6cb5ab3e1015dac29d8cf059fd46c3d046d0f4` at `3388f7471a6abf3f32cfa514de693ebc8b2f1a4f` (S2 `9fa56be7d` + X1 `31d57463` + X3) | `9fa56be7d4b95689790bacf5e1aba9b377b59c2e` · [combined review][combined]. Require the signed note path and SHA-256. Refuse a hash mismatch, missing approval or incomplete launch bindings. |
 | Final fixture receipt (S3) | Regenerate at the exact launch commit and tree on harness `100dd560` and bind its SHA-256 in the addendum. | `982a1779bd50599fb3e0120563c7f978daab90a5` · [combined review][combined]. The candidate receipt covers `181f1a8cc` only. Require two funded verify calls with distinct seed pairs and the unchanged static-path fixture. |
 
 Before launch, bind the following inputs as well.
