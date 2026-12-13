@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 9ba9d52de · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 80431e48f · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -172,6 +172,12 @@ writer -16 (post-hoc records, appendix counts, Q2 freeze).
 
 **12:08 inspection:** holder OK; panes alive; no new reports since 11:47 (Writer -15 threshold delivered, its matched suites still running →
 review when final). Compute next round picks up -10/-11/-12/-09. D.3c launch acceptance pending (reviewer). Migration 198 items; free 290 GiB.
+
+**~12:20:** AUTHOR: new experiments no longer need the author's signature → PLAN §10 13 Dec (f) R1-COORDINATOR-EXPERIMENT-AUTHORITY +
+coordinator.md "New experiments" section + canon/README level table + coordinator SOUL on main 80431e48f (D8 + authority PASS). Author still
+holds test/sealed reads and releases, signed-file changes, claims/scope, evidence-validity STOPs, deletion, credentials. D.3c launch candidate
+rebuilt on the new main: coord-20261213-d3c-launch-r2 e277cf48 (delta vs 5060e41b = those 4 docs files) → reviewer verdict pending.
+Writer -18: coordinator signature block in new declarations.
 
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
