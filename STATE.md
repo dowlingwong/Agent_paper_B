@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` db57e6ef3 · **MAIN FROZEN for the C1 read (PLAN sync) until the C1 output is published** · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 4bc6d8b2b · C1 run finished (freeze for C1 lifted); gate attempt-2 freeze starts at its step-5 push · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -270,6 +270,13 @@ phase. Note: the recent-write guard in migrate_one.sh uses /usr/bin/find under /
 **Phase 3 started:** 27 main-repo old worktrees (.claude-worktrees, .claude/worktrees; two nested ops-tasl worktrees first); kept in place:
 paper_B_manuscript (Writer, active), paper_B_manuscript-editorial (3 local commits; Writer asked to keep), main-merge (482 uncommitted changes,
 old coordinator). Dirty/local-only states are preserved by the verified copy; local-only commits are bundled + refs/archive/20261213/*.
+
+**15:08 inspection → ~15:30:** C1 phase B attempt 2 COMPLETE (rc 0; c1_rates.json 736b67fc re-hashed on branch c1-20261213-full 2524a07f; binding
+dc8d4bd9) → independent first reader running (review-20261213-c1-first-reader-claude); publish the attempt-02 files to main by copy (the branch
+descends from the side-branch pin and is never merged). Gate Part A PASS (d5c5637b: 16 paths no symlink; 6 receipt hashes). Main: merged gate
+template fix (review-20261213-16-gate-template 0b4d75a9 + tier-E record ca49e32d; wrapper f8ce6a4c; 64 focused pass; 11 pins identical) +
+PLAN 13 Dec (k) R1-C1-PHASE-B-ATTEMPT-2 → main 4bc6d8b2b. Batch inert merge conflicted (test_batch_integration.py) → local -20 joint branch.
+Compute -16 suite addendum 0 new. Local -18 runner completion (suite 0 new) and -19 oracle launch candidate delivered → review later.
 
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
