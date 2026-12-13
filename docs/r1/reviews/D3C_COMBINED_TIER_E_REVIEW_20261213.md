@@ -506,3 +506,48 @@ The `analysis`, `a2_constants`, `a5_model` and `arms_frozen_record` pins equal t
 4. **Do not shrink the margins to fit.** Do not lower `headroom_mib` or `required_sidecar_mib` to make the numbers work.
 
 Launching only to watch it fail is allowed: the note says to seal a failed co-resident fit. It would, however, spend a staging session for nothing.
+
+---
+
+## Pin map r3: diff-only recheck (Compute `9bfcaa1ff`, worker peak `85ab1b0a3`)
+
+**Verdict: ACCEPT, with one mandatory correction before the runtime is hashed.**
+
+### Mandatory correction (R3-1, Compute)
+
+- The bound host draft `runtime.json` (`4bbdd989…`, evidence copy) has **no `sidecar_env` key**. Report §2 lists it, but the file does not contain it. Local `8e8f4c146` flagged the same thing.
+- Without it, the launcher's `admit` requires `CUDA_VISIBLE_DEVICES == GPU-4d623e76…`, which fails. The sidecar would exit, and the driver would STOP at `wait_healthy`/`stop`.
+- **Fix:** add `"sidecar_env": {"CUDA_VISIBLE_DEVICES": "GPU-4d623e76-7587-ee15-a633-46f60d220d94"}` before the step-3 hash. Verify it in the final diff.
+
+### Minor (Compute)
+
+- The hash-bound extra key `worker_reserve.measured_source` cites the census host RSS (912 MiB, `TRACKG_U4_CENSUS`).
+- Point it instead to the GPU measurement in `reports/20261213-10-workerpeak.md` (`85ab1b0a3`): 990 MiB whole-process `nvidia-smi` peak and 92.4 MiB torch allocated, over 3 full 9,380-step runs on TASL-2 under `torch312`.
+
+### P-1, P-2 and P-3: closed
+
+| Item | What the drafts now bind |
+|---|---|
+| P-1 | `pins.sidecar` = `ac192057…`; `sidecar_runtime_path` = the host launcher copy; `sidecar_command` = the accepted `trackp-gpu -I -B` argv, with `--launch`, `--runtime`, `--paper`, `--record` (fresh path, parent created), `--owner` and `--port 8765`, matching `sidecar_url` |
+| P-2 | `interpreter` = `torch312`; `pins.worker_runtime` = `ede7ef63…`; `driver_interpreter` = `trackp-gpu` |
+| P-3 | `worker.host` = `placement.host` = `TASL-2` = `socket.gethostname()` |
+
+### Is the 1,024 MiB worker reserve legitimate?
+
+**Yes.** It is the signed note's "measured worker reserve":
+
+- **How it was measured.** The real frozen FMNIST worker ran the full 9,380-step budget three times on the target card and environment. The whole-process GPU peak was 990 MiB in every run, CUDA context included, and was rounded up to 1,024.
+- **Nothing else was reduced.** The sidecar reserve (9,360) and headroom (2,048) are unchanged.
+- **The post-load inequality holds:** 24,564 − 394 − 9,360 = 14,810 ≥ 1,024 + 9,360 + 2,048 = 12,432, leaving 2,378 MiB spare.
+
+Disclosures:
+- The reserve is the baseline code's peak. Edited proposals may use more. Headroom covers that, and an OOM on our own card is a proposal failure.
+- The 9,360 MiB resident sidecar figure was measured on Ada. If the sidecar's actual resident size on TASL-2 exceeds about 11.7 GiB, admission seals a STOP under the note's co-resident-fit rule.
+
+### Other changes checked
+
+- `worker_scope` is a delegated (`Delegate=yes`) `MemoryMax=8G`, `MemorySwapMax=0` scope, and creating a child cgroup inside it was verified. The driver and the sidecar stay outside it.
+- The proposer block points at the adapter `http://100.106.74.51:8096/v1`. The adapter (`02e74522…`) and the llama-server binary and model argv are in extra runtime keys.
+- `notes.independent_review_commit` = `fe1af60f`.
+- `paper_file_pins` includes `d3c_smoke`, `d3c_control` and `d3c_runner`. `harness_file_pins` includes `campaign_v2_diff`.
+- The remaining placeholders are the step-2 and step-3 values only.
