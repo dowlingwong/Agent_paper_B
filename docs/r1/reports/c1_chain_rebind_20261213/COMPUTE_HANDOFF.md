@@ -22,8 +22,9 @@ The revision uses a new clean detached checkout and reads the old tree only as a
 | Code pin | new checkout, mounted at `/work/dwong/s2_audit_20261122/paper` | `63824c96380b4771e7bde3bff45a56aa063539bb` | new clean clone |
 | Binding | `/work/dwong/s2_audit_20261122/paper/docs/r1/reports/c1_chain_check_20261210/binding-r9.json` | `d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f` | tracked at pin |
 | Amendment | `docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_POSTFREEZE_20261123.md` | `ef35a3499c18cc9dcac73fc1fe96e068b6c270687ba25b22031f5d45ca958a51` | tracked at pin |
-| Sweep-1 table | `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table` | build `c14a68ae…`, configs `b585b727…`, proposals `b713c423…` | external, read-only |
-| Sweep-2 table | `/work/dwong/s2_audit_20261122/table` | build `bbb2a95c…`, configs `de6d63b5…`, proposals `379b17ca…` | external, read-only |
+| Chain runner | `r1/scripts/c1_chain_check_run.py` | `5351b9413c960baa95a5014c7403912c463ad5c3a3d3bdf49fcdb9bb3e43d33d` | tracked at pin |
+| Sweep-1 table | `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table` | build `c14a68aec5ce8e408923930b63ba057503f14bd82b6e1f077879c3deb03a48ee`; configs `b585b72758668a17c65b842c204e3c08253ee6c7af92c34c9a8bc8b4a53882df`; proposals `b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4` | external, read-only |
+| Sweep-2 table | `/work/dwong/s2_audit_20261122/table` | build `bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92`; configs `de6d63b5e06e541d97dcb2455f75c27649c6b3698e2a7ab4d7193868f1ab0f4d`; proposals `379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9` | external, read-only |
 | Sweep-1 train/dev receipt | `/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev/RECEIPT.json` | `f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1` | external, read-only |
 | Sweep-2 train/dev receipt | `/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev/RECEIPT.json` | `de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c` | external, read-only |
 | Sweep-1 index | `results/r1/pilot/C3_sweep_index_20261028T033315Z.json` | `812468e26c0901a6cb5b3241f44a46fd4d1d2e498d172b76d63b1e91f6d835ab` | tracked data; copy byte-for-byte |
@@ -32,8 +33,37 @@ The revision uses a new clean detached checkout and reads the old tree only as a
 | Sweep-2 batch/index | `results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/` | index `b4697c496ca00659b8768afad238ae1bd20e1335597dd6a69cfdc1a23b7460b4`; `EXTRACT.json` and chunk manifests verified by `sweep2_batch.verify` | **inside dirty tree's untracked evidence dir**; copy read-only |
 | Root ledgers | exact paths named by the two indexes after sweep-1 classification remap | 288 sweep-1 + 288 sweep-2 = **576**; every SHA-256 must equal attempt-06 `input_bindings.<source>.ledgers` | copy only the exact files; any under untracked evidence dirs are read from there without writing |
 | Original receipt | `docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json` | `c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02` | tracked comparison record |
+| Original run record | `docs/r1/reports/c1_chain_check_20261210/attempt-06/run_record.json` | `f0d059917281e364d8e79784e8d6ffa32311a84e3544d04c1b58fb39d76a29cd` | tracked comparison record |
+| Harness | `/work/dwong/paperb/src/autoresearch_harness` | commit `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2`; tracked-clean | external, read-only; must match attempt-06 |
 
-The three `C3_audit_EVIDENCE_*` directories and three `.pid` files are **not** copied wholesale. The modified old `docs/r1/PLAN.md` is not copied; the new checkout supplies the published PLAN bytes. The staging script below copies only the named metadata, sweep-2 batch and exact ledger set.
+Attempt-06 counted 288 campaigns / 4,999 proposals / 407 kept in sweep 1 and 288 campaigns / 5,012
+proposals / 556 kept in sweep 2 (576 / 10,011 / 963 total). The three `C3_audit_EVIDENCE_*` directories and
+three `.pid` files are **not** copied wholesale. The modified old `docs/r1/PLAN.md` is not copied; the new
+checkout supplies the published PLAN bytes. The staging script below copies only the named metadata,
+sweep-2 batch and exact ledger set.
+
+### Authority drift and expected receipt differences
+
+The 10 Dec attempt-06 recorded data-root HEAD `3522e59bf52e738c92981a1ffde67527059f071b`, its
+`origin/main` `136976010589d2005829c740a9dbfc9149bbd21e`, published PLAN SHA-256
+`4548bd06fd6a870612695b0f20b71f758f7c7271149e2c0f9aa47816b439f0ca`, and harness
+`a3fedbbd44309b3fdf99d853ad841b9ec2c299e2`. The replacement pin and current published main
+(`28fdef104daaacc4d9dbd919e8ead3bf230672d2`) have PLAN SHA-256
+`99341e1b7452f4c892d303b18bebb2ed60093c60954206e6b793605c3373e945`. This authority drift is recorded,
+not hidden. The label-free `chain-check` path does not read PLAN; only the separately authorized `analyze`
+path reads the published PLAN. The harness commit must still match attempt-06 exactly.
+
+Two receipt differences are expected and must be checked explicitly rather than described as "only
+`code_bindings` differs":
+
+- `code_bindings.release` is `df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc`
+  and `code_bindings.audit` is `efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286`;
+  every other code binding is identical to attempt-06.
+- `input_bindings.sweep1.ledger_git_bindings.<campaign>.commit` is the new paper-root HEAD
+  `63824c96380b4771e7bde3bff45a56aa063539bb`, because the ledger blobs are bound to the checkout HEAD.
+  The original was `3522e59bf52e738c92981a1ffde67527059f071b`. Every `blob_sha1` and ledger `sha256`
+  must remain identical; the pin is a descendant of the original data-root commit and changes none of
+  the indexed ledger paths.
 
 ## 3. Stage a new clean checkout (host commands)
 
@@ -45,16 +75,25 @@ OLD=/work/dwong/s2_audit_20261122/paper
 NEW=/work/dwong/c1_chain_rebind_20261213/paper-attempt-02
 PIN=63824c96380b4771e7bde3bff45a56aa063539bb
 OUT=/work/dwong/c1_chain_rebind_20261213/attempt-02
+HARNESS=/work/dwong/paperb/src/autoresearch_harness
 test ! -e "$NEW"
 test ! -e "$OUT"
-git -C "$OLD" status --porcelain > /work/dwong/c1_chain_rebind_20261213/dirty-before.txt
+git --no-optional-locks -C "$OLD" status --porcelain > /work/dwong/c1_chain_rebind_20261213/dirty-before.txt
 git clone --no-hardlinks https://github.com/dowlingwong/Agent_paper_B.git "$NEW"
 git -C "$NEW" fetch origin local-20261213-03-c1-chain-rebind
 git -C "$NEW" checkout --detach "$PIN"
 test "$(git -C "$NEW" rev-parse HEAD)" = "$PIN"
 test "$(sha256sum "$NEW/docs/r1/reports/c1_chain_check_20261210/binding-r9.json" | cut -d' ' -f1)" = \
   "d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f"
+test "$(sha256sum "$NEW/docs/r1/PLAN.md" | cut -d' ' -f1)" = \
+  "99341e1b7452f4c892d303b18bebb2ed60093c60954206e6b793605c3373e945"
+git -C "$NEW" rev-parse origin/main > /work/dwong/c1_chain_rebind_20261213/new-origin-main.txt
+test "$(git -C "$HARNESS" rev-parse HEAD)" = "a3fedbbd44309b3fdf99d853ad841b9ec2c299e2"
+test -z "$(git --no-optional-locks -C "$HARNESS" status --porcelain --untracked-files=no)"
 ```
+
+Record the actual `new-origin-main.txt`; it is authority context, not an execution input. A different harness
+commit or tracked-dirty harness is a STOP, not a substitution.
 
 ## 4. Copy and verify only the exact label-free inputs
 
@@ -100,6 +139,23 @@ assert sha(new / "results/r1/noise/D28_REPAIR_20261027/summary.json") == C.NOISE
 assert sha(new / "results/r1/evidence/C3_sweep2_batch_s2ev-20261119-a/C3_sweep2_index_s2ev-20261119-a.json") == \
     receipt["input_bindings"]["sweep2"]["sweep_index_sha256"]
 
+expected_tables = {
+    "sweep1": {
+        "build.json": "c14a68aec5ce8e408923930b63ba057503f14bd82b6e1f077879c3deb03a48ee",
+        "configs.json": "b585b72758668a17c65b842c204e3c08253ee6c7af92c34c9a8bc8b4a53882df",
+        "proposals.jsonl": "b713c42338c42cea6991ee8ac8e598183fc79c22aeef6a2e8539c7f971dd57c4",
+    },
+    "sweep2": {
+        "build.json": "bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92",
+        "configs.json": "de6d63b5e06e541d97dcb2455f75c27649c6b3698e2a7ab4d7193868f1ab0f4d",
+        "proposals.jsonl": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+    },
+}
+for source, files in expected_tables.items():
+    table = Path(binding.sources[source]["table_dir"])
+    for name, expected_hash in files.items():
+        assert sha(table / name) == expected_hash, (source, name)
+
 for source in C.SOURCES:
     spec = binding.sources[source]
     index = json.loads(Path(spec["index"]).read_text())
@@ -126,7 +182,7 @@ print(json.dumps({"ledgers": 576, "label_values_read": False, "evaluation_values
 PY
 test -z "$(git diff --name-only)"
 test -z "$(git diff --cached --name-only)"
-git -C /work/dwong/s2_audit_20261122/paper status --porcelain > /work/dwong/c1_chain_rebind_20261213/dirty-after-staging.txt
+git --no-optional-locks -C /work/dwong/s2_audit_20261122/paper status --porcelain > /work/dwong/c1_chain_rebind_20261213/dirty-after-staging.txt
 cmp /work/dwong/c1_chain_rebind_20261213/dirty-before.txt /work/dwong/c1_chain_rebind_20261213/dirty-after-staging.txt
 ```
 
@@ -141,6 +197,7 @@ set -euo pipefail
 OLD=/work/dwong/s2_audit_20261122/paper
 NEW=/work/dwong/c1_chain_rebind_20261213/paper-attempt-02
 OUT=/work/dwong/c1_chain_rebind_20261213/attempt-02
+export OLD NEW OUT
 unshare --user --map-root-user --mount --propagation private bash -euo pipefail <<'SH'
 mount --bind "$NEW" "$OLD"
 mount -o remount,bind,ro "$OLD"
@@ -156,20 +213,73 @@ TMPDIR="$tmp" PYTHONDONTWRITEBYTECODE=1 \
   --binding /work/dwong/s2_audit_20261122/paper/docs/r1/reports/c1_chain_check_20261210/binding-r9.json \
   --out-dir /work/dwong/c1_chain_rebind_20261213/attempt-02
 SH
-git -C /work/dwong/s2_audit_20261122/paper status --porcelain > /work/dwong/c1_chain_rebind_20261213/dirty-after-run.txt
+git --no-optional-locks -C /work/dwong/s2_audit_20261122/paper status --porcelain > /work/dwong/c1_chain_rebind_20261213/dirty-after-run.txt
 cmp /work/dwong/c1_chain_rebind_20261213/dirty-before.txt /work/dwong/c1_chain_rebind_20261213/dirty-after-run.txt
 ```
+
+`export OLD NEW OUT` is required: the quoted heredoc runs in a child `bash`, which otherwise does not inherit
+the parent shell's non-exported variables. The child fails closed on an unbound variable before any mount.
 
 The namespace is read-only for the code/data checkout; the only write is the new `$OUT` directory. The old tree's status must remain byte-identical after the run.
 
 ## 6. Required return and like-for-like acceptance
 
-Return `chain_check.json`, `SHA256SUMS`, `run_record.json`, the exact commands/environment, namespace result, HEADs and hashes. Verify:
+Return `chain_check.json`, `SHA256SUMS`, `run_record.json`, the exact commands/environment, namespace result,
+HEADs, `new-origin-main.txt`, the pin/current PLAN hashes, harness HEAD/status and hashes. Verify:
 
-- 576/576 campaigns, 10,011 proposals and 963 kept proposals;
-- `campaigns`, `counts`, `pass`, `mode`, both false read attestations and `input_bindings` equal attempt-06;
-- only `code_bindings` differs, with restored `dataset.py` and current `release.py`/`audit.py`;
+- 576/576 campaigns, 10,011 proposals and 963 kept proposals, with the per-source counts in §2;
+- `schema`, `campaigns`, `counts`, `pass`, `mode="exact"` and both false read attestations equal attempt-06;
+- `input_bindings` equal attempt-06 after normalizing **only** each sweep-1
+  `ledger_git_bindings.<campaign>.commit` from the original data-root HEAD to the new pin; every
+  `blob_sha1` and ledger `sha256` remains identical;
+- `code_bindings` differ only in the exact `release.py` and `audit.py` hashes listed in §2;
+- the harness is exactly `a3fedbbd44309b3fdf99d853ad841b9ec2c299e2` and tracked-clean;
+- the PLAN authority drift is recorded, and no `analyze` command was invoked;
 - `label_values_read=false` and `evaluation_values_read=false`;
 - the old dirty tree's before/after status files compare equal.
 
-Commit the values-free receipt under `docs/r1/reports/c1_chain_rebind_20261213/attempt-02/` on a Compute-owned branch and report to `coord/compute` with `for: local`. Local updates the unsigned row and obtains final review; the author still decides before any formal C1 read.
+Run this values-free comparison before returning the receipt:
+
+```bash
+set -euo pipefail
+NEW=/work/dwong/c1_chain_rebind_20261213/paper-attempt-02
+OUT=/work/dwong/c1_chain_rebind_20261213/attempt-02
+/ceph/dwong/r1_prepare_20261025/venv/bin/python3 - \
+  "$NEW/docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json" \
+  "$OUT/chain_check.json" "$OUT/run_record.json" <<'PY'
+import copy, json, sys
+from pathlib import Path
+
+old = json.loads(Path(sys.argv[1]).read_text())
+new = json.loads(Path(sys.argv[2]).read_text())
+run = json.loads(Path(sys.argv[3]).read_text())
+for key in ("schema", "campaigns", "counts", "pass", "mode", "label_values_read", "evaluation_values_read"):
+    assert old[key] == new[key], key
+assert new["counts"]["campaigns"] == 576
+assert new["counts"]["proposals"] == 10011
+assert new["counts"]["kept_proposals"] == 963
+assert new["label_values_read"] is False and new["evaluation_values_read"] is False
+
+old_inputs = copy.deepcopy(old["input_bindings"])
+new_inputs = copy.deepcopy(new["input_bindings"])
+for inputs, head in ((old_inputs, "3522e59bf52e738c92981a1ffde67527059f071b"),
+                     (new_inputs, "63824c96380b4771e7bde3bff45a56aa063539bb")):
+    bindings = inputs["sweep1"]["ledger_git_bindings"]
+    assert len(bindings) == 288
+    for row in bindings.values():
+        assert row["commit"] == head
+        row["commit"] = "paper_head"
+assert old_inputs == new_inputs
+
+expected_code = dict(old["code_bindings"])
+expected_code["release"] = "df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc"
+expected_code["audit"] = "efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286"
+assert new["code_bindings"] == expected_code
+assert run["label_values_read"] is False and run["evaluation_values_read"] is False
+print(json.dumps({"comparison": "PASS", "campaigns": 576, "proposals": 10011, "kept": 963}))
+PY
+```
+
+Commit the values-free receipt under `docs/r1/reports/c1_chain_rebind_20261213/attempt-02/` on a Compute-owned
+branch and report to `coord/compute` with `for: local`. Local updates the unsigned row and obtains final review;
+the author still decides before any formal C1 read.

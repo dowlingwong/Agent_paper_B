@@ -41,10 +41,14 @@ checkout of the proposed side branch on the authorized Compute host. No `analyze
 
 Acceptance for the replacement receipt:
 
-- `schema`, `mode="exact"`, `pass`, both false read attestations, `campaigns`, `counts` and `input_bindings`
-  equal attempt-06;
-- only `code_bindings` differs, reflecting the restored `dataset.py`, current `release.py`/`audit.py` and
-  the unchanged remaining dependencies;
+- `schema`, `mode="exact"`, `pass`, both false read attestations, `campaigns` and `counts` equal attempt-06;
+- `input_bindings` equal attempt-06 after normalizing only the sweep-1 `ledger_git_bindings.<campaign>.commit`
+  from the original data-root HEAD `3522e59bf52e738c92981a1ffde67527059f071b` to the new pin
+  `63824c96380b4771e7bde3bff45a56aa063539bb`; every `blob_sha1` and ledger `sha256` remains identical;
+- `code_bindings` differ only in the exact current `release.py` and `audit.py` hashes; the restored
+  `dataset.py` and every other dependency remain identical to attempt-06;
+- the authority drift from attempt-06's published PLAN `4548bd06…` to the pin/current PLAN `99341e1b…` is
+  recorded; the label-free chain-check path does not read PLAN, and the harness remains `a3fedbbd…`;
 - 576/576 campaigns, 10,011 proposals and 963 kept proposals reproduce;
 - the new `chain_check.json`, `SHA256SUMS`, `run_record.json` and binding hash are committed before any
   author decision or C1 statistic.
@@ -81,7 +85,7 @@ denominator, and makes the dependency difference explicit before any rate is com
 ## 4. Proposed PLAN §10 row text (unsigned)
 
 ```text
-| R1-C1-CHAIN-REBIND | Under R1-POSTFREEZE-C1-UNIT5-CONFIRM and the author's remedy-A decision, bind the reviewed C1 side branch `local-20261213-03-c1-chain-rebind` at `<side-branch-commit>` for the label-free replacement chain receipt `docs/r1/reports/c1_chain_rebind_20261213/attempt-01/chain_check.json` sha256 `<chain-check-sha256>`, with `binding-r9.json` sha256 `d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f` and code bindings: c1_rates `b74551a4…`, dataset `30a195e2…`, features `61309a3b…`, release `df803881…`, audit `efab80b2…`, sweep1_compat `5c122fdf…`, sweep2_batch `8a7e47a8…`, gate `a3f7d002…`, arms `4af42c43…`, p3_split `fd3e436a…`. The replacement receipt must equal attempt-06 in campaigns, counts, pass, exact mode, both label/evaluation-read attestations and input bindings, differing only in code_bindings. This row supersedes the prior same-code-bytes clause only for the disclosed release.py/audit.py changes, scopes A§7.4(3)'s timing to the replacement receipt, and preserves the signed sweep-2 dataset.py/features.py builder identity, both sweep denominators, missing flags and coverage checks. No C1 statistic is authorized before this row; the later formal read remains one-time under the existing release and analysis rules. |
+| R1-C1-CHAIN-REBIND | Under R1-POSTFREEZE-C1-UNIT5-CONFIRM and the author's remedy-A decision, bind the reviewed C1 side branch `local-20261213-03-c1-chain-rebind` at `<side-branch-commit>` for the label-free replacement chain receipt `docs/r1/reports/c1_chain_rebind_20261213/attempt-02/chain_check.json` sha256 `<chain-check-sha256>`, with `binding-r9.json` sha256 `d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f` and code bindings: c1_rates `b74551a4…`, dataset `30a195e2…`, features `61309a3b…`, release `df803881…`, audit `efab80b2…`, sweep1_compat `5c122fdf…`, sweep2_batch `8a7e47a8…`, gate `a3f7d002…`, arms `4af42c43…`, p3_split `fd3e436a…`. The replacement receipt must equal attempt-06 in campaigns, counts, pass, exact mode, both label/evaluation-read attestations and input bindings after normalizing only the sweep-1 ledger Git-binding commit to the new paper-root HEAD; every ledger blob SHA-1 and SHA-256 must remain identical. Code bindings may differ only in the disclosed release.py/audit.py changes. Record the published-PLAN drift from attempt-06 (`4548bd06…`) to the pin/current PLAN (`99341e1b…`); the label-free chain check does not read PLAN and the harness must remain `a3fedbbd…`. This row supersedes the prior same-code-bytes clause only for the disclosed release.py/audit.py changes, scopes A§7.4(3)'s timing to the replacement receipt, and preserves the signed sweep-2 dataset.py/features.py builder identity, both sweep denominators, missing flags and coverage checks. No C1 statistic is authorized before this row; the later formal read remains one-time under the existing release and analysis rules. |
 ```
 
 ## 5. Later authorized rate-analysis plan (no run)
