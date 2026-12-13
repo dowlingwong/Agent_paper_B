@@ -264,6 +264,13 @@ gate Part A wait for Compute's next round. Migration phase 2: 187 items; free 29
 lifts. I1, I2, N14 closed; I3 partly (tree-wide GPU time measured on TASL-7; full monitor path never ran on GPU). Pilot conditions C1–C4 + evidence-
 stage requirements → compute -18. Writer -23 PREDICTION v3 accepted (32c35150) → local -19 extended (exact oracle + prediction; coordinator-authorized).
 
+**~15:15 — Migration phase 2 (Compute + Writer DONE items) DONE:** 251 items migrated (~21.5 GiB) + 20 leftovers finished (5 empty dirs; 15
+symlink-only dirs verified link-by-link against the archive); archive …/20261213/{compute,writer}. Internal free 273 → 313 GiB during the
+phase. Note: the recent-write guard in migrate_one.sh uses /usr/bin/find under /bin/bash and works (the interactive shell's bfs does not).
+**Phase 3 started:** 27 main-repo old worktrees (.claude-worktrees, .claude/worktrees; two nested ops-tasl worktrees first); kept in place:
+paper_B_manuscript (Writer, active), paper_B_manuscript-editorial (3 local commits; Writer asked to keep), main-merge (482 uncommitted changes,
+old coordinator). Dirty/local-only states are preserved by the verified copy; local-only commits are bundled + refs/archive/20261213/*.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
