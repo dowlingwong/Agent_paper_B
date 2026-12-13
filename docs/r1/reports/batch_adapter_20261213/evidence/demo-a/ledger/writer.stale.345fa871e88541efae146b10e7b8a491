@@ -1,0 +1,9 @@
+{
+  "epoch": 1,
+  "heartbeat_utc": "2026-12-13T01:05:42.012553+00:00",
+  "host": "deepthought",
+  "note": "{\"active\": 2, \"blocked\": 0, \"checked\": 0, \"completed\": 0, \"frozen\": null, \"submitted\": 2, \"verified\": 0}",
+  "owner": "batch-demo",
+  "schema": "r1.batch.writer/v1",
+  "token": "345fa871e88541efae146b10e7b8a491"
+}

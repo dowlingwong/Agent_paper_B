@@ -1,0 +1,268 @@
+"""Stage manifest for the batch host adapter.
+
+The manifest is the adapter's contract with the Coordinator-approved stage.
+Local owns the manifest/ledger/validator unit; this module deliberately keeps the
+schema small and exposes ``load``/``validate`` so Local's validator can replace
+or wrap it without changing the monitor.  The interchange schema is documented
+in ``docs/r1/reports/batch_adapter_20261213/SCHEMA.md`` (delivered with the
+card) and in the card report.
+
+Nothing here grants a stage: ``authorization.authorized`` is a claim the
+Coordinator records in the reviewed manifest, and the monitor refuses a manifest
+whose authorization block is absent.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .util import canonical_json, sha256_bytes
+
+SCHEMA = "r1.batch.stage/v1"
+
+# BATCH_EXECUTION §1 exclusions: a scheduler must never be able to reach these
+# paths.  The check is intentionally blunt: a command naming any of them is
+# refused before a ledger event is written.
+FORBIDDEN_TOKENS = (
+    "r1.c3.release",
+    "release.py",
+    "c1_rates",
+    "gate_read",
+    "score_public",
+    "score_private",
+    "a4_preselect",
+    "sealed/",
+    "sealed_test",
+    "unblind",
+)
+INFRA_REASONS = frozenset(
+    {
+        "infrastructure_ssh",
+        "infrastructure_node",
+        "infrastructure_card",
+        "infrastructure_disk",
+        "infrastructure_scheduler",
+        "infrastructure_lost_ack",
+    }
+)
+
+
+class ManifestError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Root:
+    root_id: str
+    command: tuple[str, ...]
+    task: str | None = None
+    arm: str = "default"
+    repeat: int = 0
+    seed: int | None = None
+    reserved_bytes: int = 0
+    peak_bytes: int = 0
+    gpu_uuid: str | None = None
+    gpu_hours: float = 0.0
+    cpu_hours: float = 0.0
+    money_cny: float = 0.0
+
+
+@dataclass(frozen=True)
+class StageManifest:
+    stage_id: str
+    stage_digest: str
+    roots: tuple[Root, ...]
+    host: dict
+    batch_size: int
+    concurrency: int
+    caps: dict
+    retry: dict
+    authorization: dict
+    stop: dict = field(default_factory=dict)
+
+    def root(self, root_id: str) -> Root:
+        for root in self.roots:
+            if root.root_id == root_id:
+                return root
+        raise KeyError(root_id)
+
+
+def _need(obj: dict, key: str, kind: type | tuple[type, ...], where: str) -> Any:
+    if key not in obj:
+        raise ManifestError(f"{where}: missing {key!r}")
+    value = obj[key]
+    if not isinstance(value, kind):
+        raise ManifestError(f"{where}: {key!r} must be {kind}, got {type(value).__name__}")
+    return value
+
+
+def _check_command(command: Any, where: str) -> tuple[str, ...]:
+    if not isinstance(command, (list, tuple)) or not command or not all(isinstance(p, str) and p for p in command):
+        raise ManifestError(f"{where}: command must be a non-empty list of non-empty strings")
+    joined = " ".join(command).lower()
+    for token in FORBIDDEN_TOKENS:
+        if token in joined:
+            raise ManifestError(
+                f"{where}: command names the excluded path {token!r}; batch execution may not reach "
+                "release, gate, C1, scoring, unblinding or sealed data"
+            )
+    if any("\x00" in p or "\n" in p for p in command):
+        raise ManifestError(f"{where}: command contains a control character")
+    return tuple(command)
+
+
+def _check_int(obj: dict, key: str, where: str, *, minimum: int, maximum: int | None = None) -> int:
+    value = _need(obj, key, int, where)
+    if isinstance(value, bool):
+        raise ManifestError(f"{where}: {key!r} must be an integer")
+    if value < minimum or (maximum is not None and value > maximum):
+        raise ManifestError(f"{where}: {key!r}={value} outside [{minimum}, {maximum}]")
+    return value
+
+
+def _check_number(obj: dict, key: str, where: str, *, default: float = 0.0) -> float:
+    value = obj.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ManifestError(f"{where}: {key!r} must be a number")
+    if value < 0:
+        raise ManifestError(f"{where}: {key!r} must not be negative")
+    return float(value)
+
+
+def digest_of(obj: Any) -> str:
+    return sha256_bytes(canonical_json(obj))
+
+
+def normalize_digest(value: str) -> str:
+    value = value.strip()
+    if value.startswith("sha256:"):
+        value = value[len("sha256:") :]
+    if not re.fullmatch(r"[0-9a-f]{64}", value):
+        raise ManifestError("stage_digest must be 64 lowercase hex characters (optionally prefixed sha256:)")
+    return value
+
+
+def validate(obj: dict[str, Any]) -> StageManifest:
+    if not isinstance(obj, dict):
+        raise ManifestError("manifest must be a JSON object")
+    if obj.get("schema") != SCHEMA:
+        raise ManifestError(f"manifest schema must be {SCHEMA!r}")
+    stage_id = _need(obj, "stage_id", str, "manifest")
+    if not stage_id or not re.fullmatch(r"[A-Za-z0-9._:-]{3,120}", stage_id):
+        raise ManifestError("stage_id must be 3-120 characters of [A-Za-z0-9._:-]")
+    stage_digest = normalize_digest(_need(obj, "stage_digest", str, "manifest"))
+    auth = _need(obj, "authorization", dict, "manifest")
+    if auth.get("authorized") is not True:
+        raise ManifestError("authorization.authorized must be true: the manifest must be the reviewed, authorised stage")
+    for key in ("note_path", "note_sha256"):
+        if key in auth and not isinstance(auth[key], str):
+            raise ManifestError(f"authorization.{key} must be a string")
+    if auth.get("scope") not in (None, "engineering", "development", "evidence"):
+        raise ManifestError("authorization.scope must be engineering, development or evidence")
+    if auth.get("scope") != "engineering" and "note_sha256" not in auth:
+        raise ManifestError("non-engineering manifests must bind a signed note hash")
+
+    host = _need(obj, "host", dict, "manifest")
+    if host.get("kind") not in ("local", "tmux-ssh", "synthetic"):
+        raise ManifestError("host.kind must be local, tmux-ssh or synthetic")
+    if host.get("kind") == "tmux-ssh" and not host.get("alias"):
+        raise ManifestError("host.alias is required for tmux-ssh")
+    if not host.get("run_root"):
+        raise ManifestError("host.run_root is required")
+
+    roots_raw = _need(obj, "roots", list, "manifest")
+    if not roots_raw:
+        raise ManifestError("roots must not be empty")
+    roots: list[Root] = []
+    seen: set[str] = set()
+    for i, raw in enumerate(roots_raw):
+        where = f"roots[{i}]"
+        if not isinstance(raw, dict):
+            raise ManifestError(f"{where}: must be an object")
+        root_id = _need(raw, "root_id", str, where)
+        if not re.fullmatch(r"[A-Za-z0-9._:-]{1,80}", root_id):
+            raise ManifestError(f"{where}: invalid root_id")
+        if root_id in seen:
+            raise ManifestError(f"{where}: duplicate root_id {root_id!r}")
+        seen.add(root_id)
+        command = _check_command(_need(raw, "command", (list, tuple), where), where)
+        seed = raw.get("seed")
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
+            raise ManifestError(f"{where}: seed must be an integer or null")
+        gpu_uuid = raw.get("gpu_uuid")
+        if gpu_uuid is not None and not isinstance(gpu_uuid, str):
+            raise ManifestError(f"{where}: gpu_uuid must be a string or null")
+        roots.append(
+            Root(
+                root_id=root_id,
+                command=command,
+                task=raw.get("task"),
+                arm=str(raw.get("arm", "default")),
+                repeat=int(raw.get("repeat", 0)),
+                seed=seed,
+                reserved_bytes=int(raw.get("reserved_bytes", 0)),
+                peak_bytes=int(raw.get("peak_bytes", 0)),
+                gpu_uuid=gpu_uuid,
+                gpu_hours=_check_number(raw, "gpu_hours", where),
+                cpu_hours=_check_number(raw, "cpu_hours", where),
+                money_cny=_check_number(raw, "money_cny", where),
+            )
+        )
+
+    batch = _need(obj, "batch", dict, "manifest")
+    size = _check_int(batch, "size", "batch", minimum=1, maximum=10_000)
+    concurrency = _check_int(batch, "concurrency", "batch", minimum=1, maximum=2)
+    if concurrency > size:
+        raise ManifestError("batch.concurrency cannot exceed batch.size")
+
+    caps = _need(obj, "caps", dict, "manifest")
+    for key in ("max_units", "gpu_hours", "cpu_hours", "money_cny"):
+        if key not in caps:
+            raise ManifestError(f"caps: missing {key!r}")
+    if int(caps["max_units"]) < 1:
+        raise ManifestError("caps.max_units must be positive")
+    if len(roots) > int(caps["max_units"]):
+        raise ManifestError("caps.max_units is smaller than the roster")
+
+    retry = _need(obj, "retry", dict, "manifest")
+    allow = retry.get("allowlist", [])
+    if not isinstance(allow, list) or any(reason not in INFRA_REASONS for reason in allow):
+        raise ManifestError(f"retry.allowlist must be a subset of {sorted(INFRA_REASONS)}")
+    if int(retry.get("max_per_unit", 1)) > 1:
+        raise ManifestError("retry.max_per_unit above 1 is refused (BATCH_EXECUTION §4)")
+    if int(retry.get("streak_limit", 2)) > 2:
+        raise ManifestError("retry.streak_limit above 2 is refused (BATCH_EXECUTION §4)")
+
+    stop = obj.get("stop", {})
+    if not isinstance(stop, dict):
+        raise ManifestError("stop must be an object")
+    if int(stop.get("max_consecutive_failures", 2)) > 2:
+        raise ManifestError("stop.max_consecutive_failures above 2 is refused")
+
+    manifest = StageManifest(
+        stage_id=stage_id,
+        stage_digest=stage_digest,
+        roots=tuple(roots),
+        host=dict(host),
+        batch_size=size,
+        concurrency=concurrency,
+        caps=dict(caps),
+        retry=dict(retry),
+        authorization=dict(auth),
+        stop=dict(stop),
+    )
+    # Reject a manifest whose digest does not match its own canonical body when
+    # the field claims to be a self-digest (optional but caught early).
+    if obj.get("stage_digest_matches_body") is True:
+        body = {k: v for k, v in obj.items() if k not in ("stage_digest", "stage_digest_matches_body")}
+        if digest_of(body) != stage_digest:
+            raise ManifestError("stage_digest does not match the manifest body")
+    return manifest
+
+
+def load(path: str | Path) -> StageManifest:
+    raw = json.loads(Path(path).read_text())
+    return validate(raw)

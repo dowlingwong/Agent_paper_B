@@ -1,0 +1,7 @@
+{
+  "note": "{\"active\": 0, \"blocked\": 0, \"checked\": 2, \"completed\": 0, \"frozen\": null, \"submitted\": 0, \"verified\": 0}",
+  "owner": "batch-demo",
+  "schema": "r1.batch.heartbeat/v1",
+  "token": "cb3cacc9019c4d9cb8d9a100bf098fef",
+  "utc": "2026-12-13T01:06:10.478153+00:00"
+}

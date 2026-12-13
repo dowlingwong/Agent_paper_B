@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "artifact.txt": "d1b608530bb248d3d9bf38b9ce55145e932db6d554e3df9e6bbdf92a40e42bb8",
+    "console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "attempt": 1,
+  "charge": {
+    "cpu_hours": 1.1e-05,
+    "gpu_hours": 0.0,
+    "money_cny": 0.0,
+    "wall_seconds": 25.077
+  },
+  "ended_utc": "2026-12-13T01:06:07.185074+00:00",
+  "exit": 0,
+  "pins": {},
+  "remote_name": "bdddddddd-3d8c1ad1b4e6-a01",
+  "schema": "r1.batch.receipt/v1",
+  "started_utc": "2026-12-13T01:05:42.108644+00:00",
+  "unit": "3d8c1ad1b4e62645f5f8ddb5ec7301ea",
+  "verified_utc": null
+}

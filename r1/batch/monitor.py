@@ -1,0 +1,460 @@
+"""Independent batch monitor.
+
+One tick reconciles every live unit against the adapter, verifies completed
+units, freezes on an exception, and only then refills free lanes from the
+manifest roster in order.  The monitor is a process, not an LLM timer: run it
+with ``--loop`` (60 s default) on the authorised host.
+
+Safety invariant: an intent is durably recorded before ``submit`` is called and
+a submitted remote name is never submitted a second time.  An intent whose
+acknowledgement was lost is *unknown* until the adapter is queried by its stable
+name; it is reconciled in place, never re-dispatched, until two independent
+absence checks pass.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+from . import adapter as adapters
+from . import manifest as manifest_mod
+from . import receipts
+from .ledger import Ledger, unit_key
+
+STATUS_ABSENT_CHECKS = 2
+
+
+@dataclass
+class TickResult:
+    checked: int = 0
+    submitted: int = 0
+    completed: int = 0
+    verified: int = 0
+    blocked: int = 0
+    frozen: str | None = None
+    active: int = 0
+
+    def as_dict(self) -> dict:
+        return {
+            "checked": self.checked,
+            "submitted": self.submitted,
+            "completed": self.completed,
+            "verified": self.verified,
+            "blocked": self.blocked,
+            "frozen": self.frozen,
+            "active": self.active,
+        }
+
+
+class Monitor:
+    def __init__(
+        self,
+        manifest: manifest_mod.StageManifest,
+        adapter: adapters.Adapter,
+        ledger: Ledger,
+        *,
+        owner: str,
+        host: str | None = None,
+        charge_probe: Callable[[dict, adapters.RemoteStatus], dict | None] | None = None,
+        gpu_probe: Callable[[str], bool] | None = None,
+        absence_grace_s: float = 0.0,
+        required_artifacts: tuple[str, ...] = (),
+        expected_pins: dict | None = None,
+    ) -> None:
+        self.manifest = manifest
+        self.adapter = adapter
+        self.ledger = ledger
+        self.owner = owner
+        self.host = host
+        self.charge_probe = charge_probe
+        self.gpu_probe = gpu_probe
+        self.absence_grace_s = absence_grace_s
+        self.required_artifacts = required_artifacts
+        self.expected_pins = expected_pins
+        self.run_root = Path(manifest.host["run_root"])
+        self._last_tick_utc = 0.0
+
+    # ------------------------------------------------------------------ names
+    def key_for(self, root: manifest_mod.Root) -> str:
+        return unit_key(self.manifest.stage_digest, root.root_id, root.arm, root.repeat, root.seed)
+
+    def remote_name(self, key: str, attempt: int) -> str:
+        return f"b{self.manifest.stage_digest[:8]}-{key[:12]}-a{attempt:02d}"
+
+    def run_dir(self, name: str) -> Path:
+        return self.run_root / name
+
+    # ------------------------------------------------------------------- tick
+    def run_once(self, *, release_after: bool = False) -> TickResult:
+        self.ledger.acquire(self.owner, self.host)
+        result = TickResult()
+        try:
+            state = self.ledger.state()
+            if state.get("stage_digest") is None:
+                self.ledger.init_stage(self.manifest.stage_id, self.manifest.stage_digest)
+            orphans = self.scan_orphans()
+            if orphans:
+                self.ledger.freeze(f"orphan remote(s) present: {', '.join(orphans)}", unit=None, by="monitor")
+            result.checked = self._reconcile(result)
+            if self.ledger.frozen():
+                result.frozen = self.ledger.frozen().get("reason")
+            else:
+                self._refill(result)
+            active = sum(1 for unit in self.ledger.state()["units"].values() if unit["state"] in ("reserved", "submitted", "running", "unknown"))
+            result.active = active
+            counts = {}
+            for unit in self.ledger.state()["units"].values():
+                counts[unit["state"]] = counts.get(unit["state"], 0) + 1
+            result.verified = counts.get("verified", 0)
+            result.completed = counts.get("verified", 0) + counts.get("stopped", 0) + counts.get("failed", 0)
+            self.ledger.heartbeat(note=json.dumps(result.as_dict(), sort_keys=True))
+        finally:
+            if release_after:
+                self.ledger.release()
+        return result
+
+    # -------------------------------------------------------------- reconcile
+    def _reconcile(self, result: TickResult) -> int:
+        state = self.ledger.state()
+        checked = 0
+        for key, unit in list(state["units"].items()):
+            if unit["state"] in ("reserved", "submitted", "running", "unknown"):
+                checked += 1
+                self._reconcile_unit(key, unit)
+            elif unit["state"] == "done" and "receipt_ok" not in unit:
+                checked += 1
+                self._collect_terminal(key, unit)
+            elif unit["state"] == "failed" and not self.ledger.frozen():
+                checked += 1
+                self._maybe_retry(key, unit, (unit.get("terminal_evidence") or {}).get("infrastructure_reason"))
+            if self.ledger.frozen():
+                break
+        return checked
+
+    def _collect_terminal(self, key: str, unit: dict) -> None:
+        attempt = int(unit.get("attempt", 1))
+        name = unit.get("remote_name") or self.remote_name(key, attempt)
+        status = self.adapter.status(name, self.run_dir(name))
+        if status.state in ("done", "failed"):
+            self._collect(key, unit, status, name)
+        else:
+            self.ledger.freeze(f"terminal unit {name} has no collectable status ({status.state})", unit=key, by="monitor")
+
+    def _reconcile_unit(self, key: str, unit: dict) -> None:
+        attempt = int(unit.get("attempt", 1))
+        name = unit.get("remote_name") or self.remote_name(key, attempt)
+        run_dir = self.run_dir(name)
+        status = self.adapter.status(name, run_dir)
+        if status.state in ("pending", "running"):
+            self.ledger.record_poll(key, status.state, started_utc=status.started_utc, job_id=status.job_id)
+            return
+        if status.state in ("done", "failed"):
+            self.ledger.record_terminal(
+                key,
+                status.exit,
+                evidence={
+                    "remote_name": name,
+                    "state": status.state,
+                    "exit": status.exit,
+                    "started_utc": status.started_utc,
+                    "ended_utc": status.ended_utc,
+                    "infrastructure_reason": status.infrastructure_reason,
+                },
+            )
+            self._collect(key, unit, status, name)
+            return
+        # absent
+        if unit["state"] in ("submitted", "running"):
+            # It was acknowledged and then vanished: do not guess/resubmit.
+            self.ledger.freeze(f"acknowledged unit {name} vanished from the adapter", unit=key, by="monitor")
+            return
+        checks = len(unit.get("absence_checks", [])) + 1
+        self.ledger.record_proved_absent(key, checks)
+        if checks >= STATUS_ABSENT_CHECKS:
+            self.ledger.record_terminal(
+                key,
+                None,
+                evidence={"remote_name": name, "state": "absent", "absence_checks": checks},
+            )
+            unit = self.ledger.state()["units"][key]
+            self._maybe_retry(key, unit, "infrastructure_lost_ack")
+
+    def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
+        charge = self.charge_probe(unit, status) if self.charge_probe else status.charge
+        if charge is not None:
+            verdict = receipts.reconcile_charge(charge, status.charge)
+            self.ledger.record_charge(key, charge, verdict.ok, "; ".join(verdict.problems) or None)
+            if not verdict.ok:
+                self.ledger.freeze(f"charge mismatch on {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
+                return
+        if status.state != "done":
+            self._maybe_retry(key, unit, status.infrastructure_reason or ("infrastructure_node" if status.exit is None else None))
+            return
+        verdict = receipts.verify_unit_terminal(
+            state=status.state,
+            exit_code=status.exit,
+            token=status.token,
+            expected_token=self._token_for(key, int(unit.get("attempt", 1))),
+            unit_key=status.unit_key,
+            expected_unit_key=key,
+            artifacts=status.artifacts,
+            required_artifacts=self.required_artifacts,
+            pins=status.pins,
+            expected_pins=self.expected_pins,
+        )
+        receipt = {
+            "schema": "r1.batch.receipt/v1",
+            "unit": key,
+            "attempt": unit.get("attempt"),
+            "remote_name": name,
+            "exit": status.exit,
+            "started_utc": status.started_utc,
+            "ended_utc": status.ended_utc,
+            "charge": status.charge,
+            "artifacts": status.artifacts or {},
+            "pins": status.pins or {},
+            "verified_utc": None,
+        }
+        self.ledger.record_receipt(key, verdict.ok, list(verdict.problems), receipt)
+        if not verdict.ok:
+            self.ledger.freeze(f"receipt verification failed for {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
+
+    def _maybe_retry(self, key: str, unit: dict, reason: str | None) -> None:
+        failures = sum(1 for a in unit.get("attempts", []) if a.get("result") == "failed")
+        streak = self._infra_streak()
+        verdict = receipts.assess_retry(
+            reason=reason,
+            allowlist=self.manifest.retry.get("allowlist", []),
+            per_unit_failures=failures,
+            max_per_unit=int(self.manifest.retry.get("max_per_unit", 1)),
+            consecutive_infra_roots=streak,
+            root_id=unit.get("root_id", ""),
+            streak_limit=int(self.manifest.retry.get("streak_limit", 2)),
+        )
+        if verdict.ok:
+            self.ledger.record_retry(key, reason or "unknown", {"streak": streak})
+        else:
+            self.ledger.freeze(f"retry refused for {key}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
+
+    def _infra_streak(self) -> list[str]:
+        state = self.ledger.state()
+        ordered = sorted(state["units"].values(), key=lambda u: u.get("terminal_utc") or "")
+        streak: list[str] = []
+        for unit in ordered:
+            if unit["state"] not in ("failed", "stopped"):
+                continue
+            reason = (unit.get("terminal_evidence") or {}).get("infrastructure_reason")
+            streak = receipts.update_infra_streak(streak, unit.get("root_id", ""), infrastructure=reason is not None)
+        return streak
+
+    # ----------------------------------------------------------------- refill
+    def _refill(self, result: TickResult) -> None:
+        state = self.ledger.state()
+        active = sum(1 for unit in state["units"].values() if unit["state"] in ("reserved", "submitted", "running", "unknown"))
+        free = max(0, self.manifest.concurrency - active)
+        if free == 0:
+            return
+        for root in self.manifest.roots:
+            if free <= 0:
+                break
+            key = self.key_for(root)
+            unit = state["units"].get(key)
+            if unit is not None and unit["state"] in ("verified", "done", "failed", "stopped", "submitted", "running", "unknown", "reserved"):
+                continue
+            if unit is not None and unit["state"] == "retry_pending":
+                if not self._retry_admissible(key, unit):
+                    continue
+            verdict = self._admit(root, state, key)
+            if not verdict.ok:
+                self.ledger.record_blocked("blocked_cap" if "cap" in " ".join(verdict.problems) or "reached" in " ".join(verdict.problems) else "blocked_disk", key, {"problems": list(verdict.problems)})
+                result.blocked += 1
+                continue
+            attempt = int(unit.get("attempt", 0)) + 1 if unit else 1
+            name = self.remote_name(key, attempt)
+            self.ledger.begin_attempt(key, root.root_id, list(root.command), spec={"arm": root.arm, "repeat": root.repeat, "seed": root.seed})
+            token = self._token_for(key, attempt)
+            run_dir = self.run_dir(name)
+            try:
+                submission = self.adapter.submit(name, key, list(root.command), run_dir, token)
+            except adapters.LostAck:
+                self.ledger.record_unknown(key, f"submit acknowledgement lost for {name}")
+                result.submitted += 1
+                free -= 1
+                continue
+            except Exception as exc:  # noqa: BLE001
+                self.ledger.record_terminal(key, None, evidence={"remote_name": name, "state": "submit_error", "error": repr(exc), "infrastructure_reason": "infrastructure_scheduler"})
+                self._maybe_retry(key, self.ledger.state()["units"][key], "infrastructure_scheduler")
+                continue
+            self.ledger.record_submitted(key, submission.remote_name, submission.job_id)
+            result.submitted += 1
+            free -= 1
+
+    def _retry_admissible(self, key: str, unit: dict) -> bool:
+        failures = [a for a in unit.get("attempts", []) if a.get("result") == "failed"]
+        return len(failures) <= int(self.manifest.retry.get("max_per_unit", 1))
+
+    def _token_for(self, key: str, attempt: int) -> str:
+        # Stable across monitor restarts: owner identity must not change it.
+        return f"{self.manifest.stage_digest[:8]}:{key[:12]}:a{attempt}"
+
+    def _admit(self, root: manifest_mod.Root, state: dict, key: str) -> receipts.Verdict:
+        used = state["charges"]
+        cap = self.manifest.caps
+        verdict = receipts.cap_admission(
+            counters_units=sum(
+                1
+                for other_key, unit in state["units"].items()
+                if other_key != key and unit["state"] in ("reserved", "submitted", "running", "unknown", "done", "verified")
+            ),
+            max_units=int(cap["max_units"]),
+            unit_gpu_hours=root.gpu_hours,
+            used_gpu_hours=float(used.get("gpu_hours", 0.0)),
+            cap_gpu_hours=float(cap["gpu_hours"]),
+            unit_cpu_hours=root.cpu_hours,
+            used_cpu_hours=float(used.get("cpu_hours", 0.0)),
+            cap_cpu_hours=float(cap["cpu_hours"]),
+            unit_money=root.money_cny,
+            used_money=float(used.get("money_cny", 0.0)),
+            cap_money=float(cap["money_cny"]),
+        )
+        if not verdict.ok:
+            return verdict
+        try:
+            free = self.adapter.disk_free(self.run_root)
+        except Exception as exc:  # noqa: BLE001
+            return receipts.Verdict(False, (f"disk probe failed: {exc!r}",))
+        verdict = receipts.disk_admission(free, root.reserved_bytes, root.peak_bytes)
+        if not verdict.ok:
+            return verdict
+        if root.gpu_uuid and self.gpu_probe is not None:
+            try:
+                if not self.gpu_probe(root.gpu_uuid):
+                    return receipts.Verdict(False, (f"GPU {root.gpu_uuid} not visible/free",))
+            except Exception as exc:  # noqa: BLE001
+                return receipts.Verdict(False, (f"GPU probe failed: {exc!r}",))
+        return verdict
+
+    def scan_orphans(self) -> list[str]:
+        known = set()
+        for unit in self.ledger.state()["units"].values():
+            if unit.get("remote_name"):
+                known.add(unit["remote_name"])
+            # A lost acknowledgement happens after the adapter created the run
+            # directory but before ``submitted`` was recorded.  The directory
+            # name is still the stable name this unit's next attempt would use,
+            # so it is not an orphan: reconcile it through the unit instead of
+            # freezing the stage.
+            unit_key_value = unit.get("key")
+            if unit_key_value:
+                next_attempt = int(unit.get("attempt", 0)) + 1
+                for attempt in range(1, next_attempt + 2):
+                    known.add(self.remote_name(unit_key_value, attempt))
+        found = []
+        prefix = f"b{self.manifest.stage_digest[:8]}-"
+        if not self.run_root.exists():
+            return found
+        for child in sorted(self.run_root.iterdir()):
+            if not child.is_dir() or not child.name.startswith(prefix):
+                continue
+            status = self.adapter.status(child.name, child)
+            if child.name not in known and status.state in ("pending", "running"):
+                found.append(child.name)
+        return found
+
+    def loop(self, *, interval: float = 60.0, max_ticks: int | None = None, release_after: bool = True) -> list[dict]:
+        ticks: list[dict] = []
+        self.ledger.acquire(self.owner, self.host)
+        try:
+            n = 0
+            while True:
+                result = self.run_once(release_after=False)
+                ticks.append(result.as_dict())
+                n += 1
+                if max_ticks is not None and n >= max_ticks:
+                    break
+                if all(unit["state"] in ("verified", "stopped") for unit in self.ledger.state()["units"].values()) and len(self.ledger.state()["units"]) >= len(self.manifest.roots):
+                    break
+                time.sleep(interval)
+        finally:
+            if release_after:
+                self.ledger.release()
+        return ticks
+
+
+def _status_dump(ledger: Ledger) -> dict:
+    return {"summary": ledger.summary(), "state": ledger.state()}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="r1.batch.monitor")
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--ledger", required=True)
+    parser.add_argument("--owner", default="batch-monitor")
+    parser.add_argument("--host", default=None)
+    parser.add_argument("--once", action="store_true")
+    parser.add_argument("--loop", action="store_true")
+    parser.add_argument("--interval", type=float, default=60.0)
+    parser.add_argument("--max-ticks", type=int, default=None)
+    parser.add_argument("--stale-after", type=float, default=120.0)
+    parser.add_argument("--status", action="store_true")
+    parser.add_argument("--clear-freeze", default=None)
+    args = parser.parse_args(argv)
+    manifest = manifest_mod.load(args.manifest)
+    ledger = Ledger(args.ledger, stale_after_s=args.stale_after)
+    if args.status:
+        print(json.dumps(_status_dump(ledger), indent=2, sort_keys=True))
+        return 0
+    if args.clear_freeze:
+        by, _, reason = args.clear_freeze.partition(":")
+        if not by or not reason:
+            parser.error("--clear-freeze needs BY:REASON")
+        ledger.acquire(args.owner, args.host)
+        try:
+            ledger.clear_freeze(by, reason)
+        finally:
+            ledger.release()
+        return 0
+    if args.once and args.loop:
+        parser.error("choose --once or --loop")
+    adapter = _make_adapter(manifest)
+    monitor = Monitor(manifest, adapter, ledger, owner=args.owner, host=args.host)
+    if args.loop or not args.once:
+        ticks = monitor.loop(interval=args.interval, max_ticks=args.max_ticks)
+        print(json.dumps({"ticks": ticks, "summary": ledger.summary()}, indent=2, sort_keys=True))
+    else:
+        result = monitor.run_once(release_after=True)
+        print(json.dumps({"tick": result.as_dict(), "summary": ledger.summary()}, indent=2, sort_keys=True))
+    return 0 if not ledger.frozen() else 2
+
+
+def _make_adapter(manifest: manifest_mod.StageManifest):
+    kind = manifest.host.get("kind")
+    if kind == "synthetic":
+        return adapters.SyntheticAdapter(manifest.host["run_root"])
+    if kind == "local":
+        return adapters.SubprocessAdapter()
+    if kind == "tmux-ssh":
+        import subprocess
+
+        alias = manifest.host["alias"]
+
+        def runner(argv: list[str]):
+            import subprocess as sp
+
+            if argv and argv[0] == "cat":
+                return sp.run(["ssh", "-o", "BatchMode=yes", alias, "cat", argv[1]], text=True, capture_output=True)
+            if argv and argv[0] == "df":
+                return sp.run(["ssh", "-o", "BatchMode=yes", alias, "df", *argv[1:]], text=True, capture_output=True)
+            return sp.run(["ssh", "-o", "BatchMode=yes", alias, *argv], text=True, capture_output=True)
+
+        return adapters.TmuxAdapter(runner)
+    raise manifest_mod.ManifestError(f"unknown host kind {kind!r}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

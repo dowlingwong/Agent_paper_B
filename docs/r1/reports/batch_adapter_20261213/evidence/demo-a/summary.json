@@ -1,0 +1,44 @@
+{
+  "engineering_only": true,
+  "summary": {
+    "charges": {
+      "cpu_hours": 2.3e-05,
+      "gpu_hours": 0.0,
+      "money_cny": 0.0
+    },
+    "counters": {
+      "failed": 0,
+      "orphans": 0,
+      "retried": 0,
+      "submitted": 2,
+      "verified": 2
+    },
+    "frozen": null,
+    "seq": 15,
+    "stage_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "stage_id": "batch-adapter-demo-1797123941",
+    "units": {
+      "verified": 2
+    }
+  },
+  "ticks": [
+    {
+      "active": 2,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    },
+    {
+      "active": 0,
+      "blocked": 0,
+      "checked": 2,
+      "completed": 0,
+      "frozen": null,
+      "submitted": 0,
+      "verified": 0
+    }
+  ]
+}

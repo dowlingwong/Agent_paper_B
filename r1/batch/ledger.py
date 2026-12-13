@@ -1,0 +1,481 @@
+"""Durable stage ledger with one fenced writer.
+
+The ledger is a directory that may live on a shared filesystem:
+
+    ledger.jsonl          append-only event log (fsync per event)
+    state.json            atomically replaced materialised snapshot
+    writer.lock           fenced writer identity (O_EXCL)
+    heartbeat.json        monitor liveness
+    FREEZE.json           present means: no new submissions
+    units/<key>/          per-unit intent, submission, attempts, receipt
+
+The event log is the source of truth.  ``state.json`` is a cache that is
+rewritten after every event; a reader replays the tail when the cache is
+missing or behind.  A process may only append while it holds ``writer.lock``.
+"""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+from .util import (
+    append_jsonl,
+    atomic_write_json,
+    iso,
+    parse_iso,
+    read_json,
+    read_jsonl,
+    sha256_bytes,
+    utcnow,
+)
+
+SCHEMA = "r1.batch.ledger/v1"
+TERMINAL_STATES = frozenset({"done", "failed", "verified", "stopped"})
+ACTIVE_STATES = frozenset({"reserved", "submitted", "running", "unknown", "retry_pending"})
+
+
+class LedgerError(RuntimeError):
+    pass
+
+
+class WriterBusy(LedgerError):
+    pass
+
+
+class Fenced(LedgerError):
+    pass
+
+
+class LedgerCorrupt(LedgerError):
+    pass
+
+
+@dataclass(frozen=True)
+class WriterToken:
+    owner: str
+    host: str
+    token: str
+    epoch: int
+
+
+def unit_key(stage_digest: str, root_id: str, arm: str = "default", repeat: int = 0, seed: int | None = None) -> str:
+    """Stable key for one scheduling unit (never derived from an attempt)."""
+    payload = {
+        "stage": stage_digest,
+        "root": root_id,
+        "arm": arm,
+        "repeat": int(repeat),
+        "seed": None if seed is None else int(seed),
+    }
+    return sha256_bytes(json.dumps(payload, sort_keys=True).encode())[:32]
+
+
+class Ledger:
+    def __init__(
+        self,
+        root: str | Path,
+        *,
+        clock: Callable[[], Any] = utcnow,
+        stale_after_s: float = 120.0,
+        hostname: str | None = None,
+    ) -> None:
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+        (self.root / "units").mkdir(exist_ok=True)
+        self.clock = clock
+        self.stale_after_s = float(stale_after_s)
+        self.hostname = hostname or socket.gethostname()
+        self._token: WriterToken | None = None
+        self._state: dict | None = None
+
+    # ---------------------------------------------------------------- paths
+    @property
+    def events_path(self) -> Path:
+        return self.root / "ledger.jsonl"
+
+    @property
+    def state_path(self) -> Path:
+        return self.root / "state.json"
+
+    @property
+    def lock_path(self) -> Path:
+        return self.root / "writer.lock"
+
+    @property
+    def freeze_path(self) -> Path:
+        return self.root / "FREEZE.json"
+
+    def unit_dir(self, key: str) -> Path:
+        return self.root / "units" / key
+
+    # --------------------------------------------------------------- writer
+    def _now(self):
+        return self.clock()
+
+    def acquire(self, owner: str, host: str | None = None) -> WriterToken:
+        host = host or self.hostname
+        if self._token is not None:
+            self._assert_writer()
+            self.heartbeat()
+            return self._token
+        cur = read_json(self.lock_path, None)
+        if cur is not None:
+            age = (self._now() - parse_iso(cur["heartbeat_utc"])).total_seconds()
+            if age <= self.stale_after_s:
+                raise WriterBusy(
+                    f"ledger writer held by {cur.get('owner')}@{cur.get('host')} "
+                    f"(epoch {cur.get('epoch')}, heartbeat age {age:.1f}s)"
+                )
+            stale = self.root / f"writer.stale.{cur.get('token', 'unknown')}"
+            os.replace(self.lock_path, stale)
+        epoch = int(cur.get("epoch", 1)) + 1 if cur else 1
+        token = WriterToken(owner=owner, host=host, token=uuid.uuid4().hex, epoch=epoch)
+        payload = {
+            "schema": "r1.batch.writer/v1",
+            "owner": token.owner,
+            "host": token.host,
+            "token": token.token,
+            "epoch": token.epoch,
+            "heartbeat_utc": iso(self._now()),
+        }
+        try:
+            fd = os.open(self.lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        except FileExistsError as exc:
+            raise WriterBusy("writer lock raced; another process acquired it") from exc
+        try:
+            with os.fdopen(fd, "w") as fh:
+                json.dump(payload, fh, sort_keys=True)
+                fh.write("\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+        except BaseException:
+            self.lock_path.unlink(missing_ok=True)
+            raise
+        self._token = token
+        self._state = self._load_state()
+        self.append("writer_acquired", owner=owner, host=host, epoch=token.epoch)
+        return token
+
+    def _assert_writer(self) -> None:
+        if self._token is None:
+            raise Fenced("ledger writer token is not held by this process")
+        cur = read_json(self.lock_path, None)
+        if cur is None or cur.get("token") != self._token.token:
+            raise Fenced("ledger writer fence moved to another process")
+
+    def heartbeat(self, *, note: str | None = None) -> None:
+        self._assert_writer()
+        cur = read_json(self.lock_path, None) or {}
+        cur["heartbeat_utc"] = iso(self._now())
+        if note:
+            cur["note"] = note
+        atomic_write_json(self.lock_path, cur)
+        atomic_write_json(
+            self.root / "heartbeat.json",
+            {
+                "schema": "r1.batch.heartbeat/v1",
+                "owner": self._token.owner if self._token else None,
+                "token": self._token.token if self._token else None,
+                "utc": iso(self._now()),
+                "note": note,
+            },
+        )
+
+    def release(self) -> None:
+        if self._token is None:
+            return
+        cur = read_json(self.lock_path, None)
+        if cur is not None and cur.get("token") == self._token.token:
+            self.lock_path.unlink(missing_ok=True)
+        self._token = None
+
+    # ----------------------------------------------------------------- state
+    def _empty_state(self) -> dict:
+        return {
+            "schema": SCHEMA,
+            "seq": 0,
+            "stage_id": None,
+            "stage_digest": None,
+            "frozen": None,
+            "units": {},
+            "counters": {"submitted": 0, "verified": 0, "failed": 0, "retried": 0, "orphans": 0},
+            "charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
+            "last_event": None,
+        }
+
+    def _load_state(self) -> dict:
+        snap = read_json(self.state_path, None)
+        events = read_jsonl(self.events_path)
+        if snap is None:
+            state = self._empty_state()
+            for event in events:
+                self._apply(state, event)
+            return state
+        if not isinstance(snap, dict) or snap.get("schema") != SCHEMA:
+            raise LedgerCorrupt(f"{self.state_path} is not a {SCHEMA} snapshot")
+        seq = int(snap.get("seq", 0))
+        if seq > len(events):
+            raise LedgerCorrupt(
+                f"snapshot seq {seq} is ahead of the event log ({len(events)} events); refusing to guess"
+            )
+        state = snap
+        for event in events[seq:]:
+            self._apply(state, event)
+        return state
+
+    def state(self) -> dict:
+        if self._state is None:
+            self._state = self._load_state()
+        return self._state
+
+    def append(self, kind: str, **fields: Any) -> dict:
+        self._assert_writer()
+        state = self.state()
+        seq = int(state["seq"]) + 1
+        event = {"seq": seq, "utc": iso(self._now()), "kind": kind, "writer": self._token.token if self._token else None, **fields}
+        append_jsonl(self.events_path, event)
+        self._apply(state, event)
+        atomic_write_json(self.state_path, state)
+        return event
+
+    @staticmethod
+    def _apply(state: dict, event: dict) -> None:
+        kind = event["kind"]
+        state["seq"] = int(event["seq"])
+        state["last_event"] = event
+        if kind == "stage_init":
+            state["stage_id"] = event.get("stage_id")
+            state["stage_digest"] = event.get("stage_digest")
+        elif kind == "reserve":
+            key = event["unit"]
+            unit = state["units"].setdefault(
+                key,
+                {
+                    "key": key,
+                    "root_id": event.get("root_id"),
+                    "attempt": 0,
+                    "attempts": [],
+                    "state": "pending",
+                },
+            )
+            unit["state"] = "reserved"
+            unit["attempt"] = int(event.get("attempt", unit["attempt"] + 1))
+            unit["intent_utc"] = event["utc"]
+            unit["command"] = event.get("command")
+            unit["spec_digest"] = event.get("spec_digest")
+            unit.setdefault("attempts", []).append(
+                {"attempt": unit["attempt"], "utc": event["utc"], "result": "reserved"}
+            )
+        elif kind == "submitted":
+            unit = state["units"][event["unit"]]
+            unit["state"] = "submitted"
+            unit["remote_name"] = event["remote_name"]
+            unit["job_id"] = event.get("job_id")
+            unit["submitted_utc"] = event["utc"]
+            state["counters"]["submitted"] += 1
+        elif kind == "poll":
+            unit = state["units"].get(event["unit"])
+            if unit is not None and unit["state"] not in TERMINAL_STATES:
+                unit["last_poll_utc"] = event["utc"]
+                unit["last_remote_state"] = event.get("state")
+                if event.get("state") == "running":
+                    unit["state"] = "running"
+                    unit["started_utc"] = event.get("started_utc") or unit.get("started_utc")
+        elif kind == "unknown":
+            unit = state["units"][event["unit"]]
+            unit["state"] = "unknown"
+            unit["unknown_utc"] = event["utc"]
+        elif kind == "proved_absent":
+            unit = state["units"][event["unit"]]
+            unit.setdefault("absence_checks", []).append(event["utc"])
+        elif kind == "terminal":
+            unit = state["units"][event["unit"]]
+            unit["state"] = "done" if event.get("exit") == 0 else "failed"
+            unit["exit"] = event.get("exit")
+            unit["ended_utc"] = event["utc"]
+            unit["terminal_utc"] = event["utc"]
+            unit["terminal_evidence"] = event.get("evidence")
+            unit.setdefault("attempts", []).append(
+                {"attempt": unit.get("attempt", 0), "utc": event["utc"], "result": unit["state"], "exit": event.get("exit")}
+            )
+            if unit["state"] == "failed":
+                state["counters"]["failed"] += 1
+        elif kind == "receipt":
+            unit = state["units"][event["unit"]]
+            unit["receipt_ok"] = bool(event.get("ok"))
+            unit["receipt_problems"] = event.get("problems", [])
+            if unit.get("receipt_ok") and unit.get("state") == "done":
+                unit["state"] = "verified"
+                state["counters"]["verified"] += 1
+            elif not unit.get("receipt_ok"):
+                unit["state"] = "stopped"
+        elif kind == "charge":
+            unit = state["units"][event["unit"]]
+            unit["charge"] = event.get("charge")
+            unit["charge_ok"] = bool(event.get("ok"))
+            if event.get("ok"):
+                charge = event.get("charge") or {}
+                state["charges"]["gpu_hours"] += float(charge.get("gpu_hours", 0.0))
+                state["charges"]["cpu_hours"] += float(charge.get("cpu_hours", 0.0))
+                state["charges"]["money_cny"] += float(charge.get("money_cny", 0.0))
+        elif kind == "retry":
+            unit = state["units"][event["unit"]]
+            unit["state"] = "retry_pending"
+            unit["last_retry_utc"] = event["utc"]
+            unit["last_retry_reason"] = event.get("reason")
+            state["counters"]["retried"] += 1
+        elif kind == "orphan":
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit["state"] = "stopped"
+                unit["orphan"] = {"utc": event["utc"], "remote_name": event.get("remote_name"), "detail": event.get("detail")}
+            state["counters"]["orphans"] += 1
+        elif kind == "freeze":
+            state["frozen"] = {"utc": event["utc"], "reason": event.get("reason"), "unit": event.get("unit"), "by": event.get("by")}
+        elif kind == "unfreeze":
+            state["frozen"] = None
+        elif kind == "duplicate_attempt":
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit.setdefault("duplicates", []).append(event["utc"])
+        elif kind in {"blocked_disk", "blocked_cap", "stage_init", "writer_acquired", "writer_takeover"}:
+            pass
+        else:
+            raise LedgerCorrupt(f"unknown ledger event kind {kind!r} at seq {event.get('seq')}")
+
+    # ----------------------------------------------------------- unit writes
+    def begin_attempt(self, key: str, root_id: str, command: list[str], spec: dict | None = None, **fields: Any) -> dict:
+        """Reserve one attempt for a unit. Idempotent only while an attempt is live."""
+        state = self.state()
+        unit = state["units"].get(key)
+        if unit is not None and unit["state"] in {"reserved", "submitted", "running", "unknown"}:
+            return unit
+        command = [str(part) for part in command]
+        digest = sha256_bytes(json.dumps({"command": command, "spec": spec or {}}, sort_keys=True).encode())
+        attempt = int(unit.get("attempt", 0)) + 1 if unit else 1
+        event = self.append(
+            "reserve",
+            unit=key,
+            root_id=root_id,
+            attempt=attempt,
+            command=command,
+            spec_digest=digest,
+            **fields,
+        )
+        atomic_write_json(
+            self.unit_dir(key) / f"intent-{attempt}.json",
+            {
+                "schema": "r1.batch.intent/v1",
+                "unit": key,
+                "root_id": root_id,
+                "attempt": attempt,
+                "command": command,
+                "spec_digest": digest,
+                "utc": event["utc"],
+                "stage_id": state.get("stage_id"),
+                "stage_digest": state.get("stage_digest"),
+            },
+        )
+        return self.state()["units"][key]
+
+    def record_submitted(self, key: str, remote_name: str, job_id: str | None = None, **fields: Any) -> None:
+        self.append("submitted", unit=key, remote_name=remote_name, job_id=job_id, **fields)
+        unit = self.state()["units"][key]
+        atomic_write_json(
+            self.unit_dir(key) / f"submitted-{unit['attempt']}.json",
+            {
+                "schema": "r1.batch.submission/v1",
+                "unit": key,
+                "attempt": unit["attempt"],
+                "remote_name": remote_name,
+                "job_id": job_id,
+                "utc": unit["submitted_utc"],
+            },
+        )
+
+    def record_poll(self, key: str, state_name: str, **fields: Any) -> None:
+        self.append("poll", unit=key, state=state_name, **fields)
+
+    def record_unknown(self, key: str, detail: str | None = None) -> None:
+        self.append("unknown", unit=key, detail=detail)
+
+    def record_proved_absent(self, key: str, checks: int) -> None:
+        self.append("proved_absent", unit=key, checks=checks)
+
+    def record_terminal(self, key: str, exit_code: int | None, evidence: dict | None = None) -> None:
+        self.append("terminal", unit=key, exit=exit_code, evidence=evidence or {})
+
+    def record_receipt(self, key: str, ok: bool, problems: list[str], receipt: dict | None = None) -> None:
+        self.append("receipt", unit=key, ok=ok, problems=problems)
+        if receipt is not None:
+            atomic_write_json(self.unit_dir(key) / "receipt.json", receipt)
+
+    def record_charge(self, key: str, charge: dict, ok: bool, detail: str | None = None) -> None:
+        self.append("charge", unit=key, charge=charge, ok=ok, detail=detail)
+
+    def record_retry(self, key: str, reason: str, detail: dict | None = None) -> None:
+        self.append("retry", unit=key, reason=reason, detail=detail or {})
+
+    def record_duplicate_attempt(self, key: str, remote_name: str) -> None:
+        self.append("duplicate_attempt", unit=key, remote_name=remote_name)
+
+    def record_orphan(self, key: str, remote_name: str, detail: dict | None = None) -> None:
+        self.append("orphan", unit=key, remote_name=remote_name, detail=detail or {})
+
+    def record_blocked(self, kind: str, unit: str, detail: dict | None = None) -> None:
+        self.append(kind, unit=unit, detail=detail or {})
+
+    # --------------------------------------------------------------- controls
+    def freeze(self, reason: str, unit: str | None = None, by: str = "monitor") -> None:
+        atom = {
+            "schema": "r1.batch.freeze/v1",
+            "utc": iso(self._now()),
+            "reason": reason,
+            "unit": unit,
+            "by": by,
+        }
+        atomic_write_json(self.freeze_path, atom)
+        self.append("freeze", reason=reason, unit=unit, by=by)
+
+    def clear_freeze(self, by: str, reason: str) -> None:
+        cur = read_json(self.freeze_path, None)
+        if cur is not None:
+            atomic_write_json(
+                self.root / "FREEZE.cleared.json",
+                {"schema": "r1.batch.freeze-cleared/v1", "utc": iso(self._now()), "by": by, "reason": reason, "was": cur},
+            )
+            self.freeze_path.unlink(missing_ok=True)
+        self.append("unfreeze", by=by, reason=reason)
+
+    def frozen(self) -> dict | None:
+        return read_json(self.freeze_path, None) or self.state().get("frozen")
+
+    def init_stage(self, stage_id: str, stage_digest: str) -> None:
+        state = self.state()
+        if state.get("stage_digest") in (None, stage_digest):
+            if state.get("stage_digest") is None:
+                self.append("stage_init", stage_id=stage_id, stage_digest=stage_digest)
+            return
+        raise LedgerError(
+            f"ledger is bound to stage {state.get('stage_id')} ({state.get('stage_digest')}), not {stage_id} ({stage_digest})"
+        )
+
+    def summary(self) -> dict:
+        state = self.state()
+        counts: dict[str, int] = {}
+        for unit in state["units"].values():
+            counts[unit["state"]] = counts.get(unit["state"], 0) + 1
+        return {
+            "stage_id": state.get("stage_id"),
+            "stage_digest": state.get("stage_digest"),
+            "frozen": self.frozen(),
+            "units": counts,
+            "counters": dict(state["counters"]),
+            "charges": dict(state["charges"]),
+            "seq": state.get("seq"),
+        }

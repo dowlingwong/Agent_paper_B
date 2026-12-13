@@ -1,0 +1,161 @@
+# Batch manifest, ledger and receipt schema (v1)
+
+**Engineering delivery for `compute/20261213-02` · 13 December 2026.** This is
+the interchange schema between the Local-owned manifest/ledger/validator unit
+(`local/20261213-02`) and the Compute-owned host adapter/monitor. It authorizes
+no stage. The monitor refuses a manifest without an authorised block.
+
+## 1. Stage manifest — `r1.batch.stage/v1`
+
+```json
+{
+  "schema": "r1.batch.stage/v1",
+  "stage_id": "short-stable-name",
+  "stage_digest": "<64 hex>",
+  "authorization": {
+    "authorized": true,
+    "scope": "engineering|development|evidence",
+    "note_path": "docs/r1/authorizations/....md",
+    "note_sha256": "<64 hex>"
+  },
+  "host": {"kind": "local|tmux-ssh|synthetic", "alias": "deepthought", "run_root": "/work/.../stage"},
+  "roots": [
+    {
+      "root_id": "unique-root-id",
+      "command": ["python3", "-m", "..."],
+      "task": "optional",
+      "arm": "default",
+      "repeat": 0,
+      "seed": 7,
+      "reserved_bytes": 0,
+      "peak_bytes": 0,
+      "gpu_uuid": "GPU-... or null",
+      "gpu_hours": 0.0,
+      "cpu_hours": 0.0,
+      "money_cny": 0.0
+    }
+  ],
+  "batch": {"size": 2, "concurrency": 2},
+  "caps": {"max_units": 2, "gpu_hours": 2.0, "cpu_hours": 2.0, "money_cny": 0.0},
+  "retry": {
+    "allowlist": ["infrastructure_node"],
+    "max_per_unit": 1,
+    "streak_limit": 2
+  },
+  "stop": {"max_consecutive_failures": 2}
+}
+```
+
+Rules enforced by `r1.batch.manifest.validate` before any ledger event:
+
+- `schema`, `stage_id`, 64-hex `stage_digest`, and `authorization.authorized == true`.
+- `authorization.scope` other than `engineering` requires `note_sha256`.
+- `host.kind` is one of the three values; `host.run_root` is required and
+  `host.alias` is required for `tmux-ssh`.
+- `roots` is a non-empty ordered roster; `root_id` is unique; each `command` is
+  a non-empty string list. **A command naming release (`r1.c3.release`,
+  `release.py`), the gate read, C1 rates, scoring, unblinding or sealed paths is
+  refused** (BATCH_EXECUTION §1 exclusions).
+- `batch.concurrency` is 1 or 2 (BATCH_EXECUTION defaults) and not above
+  `batch.size`.
+- `caps.max_units` covers the roster; every cap is present.
+- `retry.allowlist ⊆ {infrastructure_ssh, infrastructure_node,
+  infrastructure_card, infrastructure_disk, infrastructure_scheduler,
+  infrastructure_lost_ack}`, `max_per_unit ≤ 1`, `streak_limit ≤ 2`.
+- `stop.max_consecutive_failures ≤ 2`.
+
+The digest binds the roster; a resubmitted manifest with the same digest but a
+different roster is refused by the monitor's stage binding.
+
+## 2. Ledger directory
+
+One directory shared across checkouts, one fenced writer:
+
+```
+ledger.jsonl          append-only events, fsync per event (source of truth)
+state.json            atomically replaced snapshot; replayed from the tail if behind
+writer.lock           O_EXCL fenced writer {owner, host, token, epoch, heartbeat_utc}
+writer.stale.<token>  a stale lock renamed aside on takeover (never deleted)
+heartbeat.json        monitor liveness
+FREEZE.json           present => no new submissions; cleared only with an operator record
+FREEZE.cleared.json   audit record of each clear
+units/<key>/intent-<n>.json
+units/<key>/submitted-<n>.json
+units/<key>/receipt.json
+```
+
+`key = sha256(stage_digest, root_id, arm, repeat, seed)[:32]` — stable across
+attempts and processes. The remote name is
+`b<stage_digest[:8]>-<key[:12]>-a<attempt:02d>`, also stable, and is the
+idempotency key the adapter queries first.
+
+Event kinds: `writer_acquired`, `writer_takeover`, `stage_init`, `reserve`,
+`submitted`, `poll`, `unknown`, `proved_absent`, `terminal`, `receipt`,
+`charge`, `retry`, `duplicate_attempt`, `orphan`, `blocked_disk`, `blocked_cap`,
+`freeze`, `unfreeze`. A reader replays the log when the snapshot is missing or
+behind; a snapshot *ahead* of the log is a stop, never a guess.
+
+Unit states: `pending → reserved → submitted → running → done|failed →
+verified|stopped`, plus `unknown` (lost acknowledgement), `retry_pending`, and
+`blocked` (no state; the unit stays pending). A unit is never resubmitted while
+its attempt is live.
+
+Writer fencing: `writer.lock` is created `O_EXCL`; a second process gets
+`WriterBusy`. A lock older than `stale_after_s` (default 120 s) is renamed to
+`writer.stale.<token>` and a new epoch is created; the old process's next append
+raises `Fenced`.
+
+## 3. Unit status and receipt
+
+The wrapper writes `status.json` (`r1.batch.status/v1`) in the unit directory:
+
+```json
+{
+  "schema": "r1.batch.status/v1",
+  "remote_name": "bdeadbeef-abcd1234-a01",
+  "unit_key": "<32 hex>",
+  "token": "<stable ownership token>",
+  "pid": 1234,
+  "state": "pending|running|done|failed",
+  "exit": 0,
+  "started_utc": "...",
+  "ended_utc": "...",
+  "detail": null,
+  "infrastructure_reason": null,
+  "charge": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0, "wall_seconds": 25.0},
+  "pins": {"pin-name": "pin-value"},
+  "artifacts": {"relative/path": "<sha256>"}
+}
+```
+
+The monitor verifies `state == done`, `exit == 0`, the ownership token, the unit
+key, required artefacts and any expected pins, then writes
+`units/<key>/receipt.json` (`r1.batch.receipt/v1`) with the same fields plus
+`unit`, `attempt` and `remote_name`. A failure freezes the stage.
+
+Charge is compared field-by-field (`gpu_hours`, `cpu_hours`, `money_cny`)
+against the adapter/scheduler report; a mismatch freezes the stage and is not
+written off as rounding.
+
+## 4. Admission and retry
+
+- **Disk:** `free >= reserved_bytes + peak_bytes + 5 GiB` at admission; a
+  shortfall records `blocked_disk` and leaves the unit pending (no freeze).
+- **Caps:** unit, GPU-hour, CPU-hour and money caps are checked against the live
+  ledger before every submission.
+- **GPU:** an optional probe runs before spawning a server and after it starts;
+  the expected UUID must be visible, the memory must rise by at least half the
+  requested allocation, and no sibling GPU may rise.
+- **Retry:** one allowlisted infrastructure retry per unit, verified terminal
+  state, same unit/command/pins, **new attempt directory and new remote name**,
+  old attempt preserved. A second failure on the unit stops. Two consecutive
+  distinct roots with an infrastructure failure stop before a second-root retry.
+
+## 5. What Local may replace
+
+`manifest.validate` is the only schema hook. The monitor consumes a
+`StageManifest`; a Local validator that returns an equivalent object (or this
+one) is sufficient. Local's ledger/validator may own the durable keyed
+reservations; Compute's adapter only requires the stable key and remote name.
+Please confirm or amend this schema in your report so the two units do not
+diverge.
