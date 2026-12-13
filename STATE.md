@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 9e44891ca (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` bc28e7230 (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -76,6 +76,12 @@ carded. Writer -09 budget minors checked OK; -08 Paper C Q2 v2 → same reviewer
 full suite). Migration phase 1: 70 items; leftovers finished with finish_leftover.sh (d3c-fixture-evidence: 4 read-only files hash-matched;
 two empty d3c-s2-feature_bytes dirs: empty manifest failed shasum -c, archive dirs exist). Free 240 GiB.
 
+**~07:00:** Gate wrapper tier-E (1d9d2ae2) ACCEPTED WITH MINORS, no blocking code items → merged to main bc28e7230 (deliverable 80a31224 +
+worker review 2fe6f034 + coordinator review 1d9d2ae2; only d3_gate_output.py + 2 tests outside docs; 11 pinned files identical; focused
+44/44 with gate-prep venv NumPy 2.4.4; D8 + supersession/pin/prereg/release_row T0/T1 PASS). Coordinator decision (Level 1): enforce M1–M4 in
+code before the one-time read → local/20261213-10; gate host prep → compute/20261213-06. Precondition 8 met by the 23 Nov AI proof check and
+coordinator spot check (T4 Prop. 7 ready after changes; Prop. 9 ready as written). Paper C Q2 v2 accepted for option A only (86963992).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -92,6 +98,7 @@ Workers move or delete nothing until "migration closed".
 1. `compute/20261213-01` post-migration reconciliation, read-only (P0) — ready
 2. `compute/20261213-02` batch adapter — DELIVERED 21a47d9e (100 tests; 10 worker review rounds) → coordinator tier-E review running
 2b. DONE `compute/20261213-03` D.3c readiness (a0618080): staged on TASL; blockers: A3/A5 root not on TASL-2; TASL-7 card held by a foreign process
+2a. `compute/20261213-06` P0 gate host prep, values-free — FIRST
 2b2. `compute/20261213-05` stage A3/A5 on TASL-2 (hash-verified) + watch TASL-7 — NEXT
 2c. `compute/20261213-04` batch adapter B1–B6 fixes (tier-E 0ca77311: CHANGES REQUIRED; safe only as inert code)
 3. `compute/20261212-01` test releases — attempt 2 COMPLETE; **nothing to run**; waits for the author ruling + coordinator push
@@ -100,6 +107,7 @@ Workers move or delete nothing until "migration closed".
 5. Standing: `cluster/20261126-03` pool watch
 
 ### Local — Step-5 via DSH (`paperb-local`)
+00. `local/20261213-10` P0 gate-wrapper minors M1–M5 in code + plan commands — NEXT (wrapper merged bc28e723)
 0. `local/20261213-90` storage inventory (report only) — FIRST
 1. `local/20261213-01` P0 gate-wrapper recovery + fixes 1–4 + matched suite (supersedes the fix list of 20261212-02)
 1b. DONE: D.3c X3 3388f747 accepted; final draft 62a9431d (coord-20261213-d3c-smoke-draft-final 3d008a85) → author signature
