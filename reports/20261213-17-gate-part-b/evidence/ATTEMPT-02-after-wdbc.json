@@ -1,0 +1,107 @@
+{
+ "attempt": 2,
+ "attempt_1_sha256": "7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819",
+ "authority": "compute/20261213-17 Part B; PLAN R1-GATE-STEP5-ATTEMPT-2; coordinator card 13 Dec ~15:45",
+ "captures": {
+  "dup_secondary": {
+   "branch": "gate-20261213-a2-dup-secondary",
+   "commit": "a5833620d7b3a91daa15ae14d578cfae031a8cd3",
+   "files": {
+    "SHA256SUMS": "a9b4685e7cf53abe02ef4e08100eb1eb294a6b6b75d4ef8ce6db8fe4e886be51",
+    "gate_report.json": "89ac11b8db814de9d6ecbe9362bb58c3026301b5cc802857e226e2402efd2671",
+    "input.json": "e555b97c2b619ead8098522fc24deb1063b84a4461eb3c7c07a6d9e86396c641"
+   },
+   "statistical_stop_present": false,
+   "status": "published",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "primary": {
+   "branch": "gate-20261213-a2-primary",
+   "commit": "5ecbc539ce70ccc266087d45416ae5343d909dd8",
+   "files": {
+    "SHA256SUMS": "ef738067864f07846e8c05fa1f0a87336484a8eb2c41ff919394147411459760",
+    "gate_report.json": "529fbc67661cdc10af683f2e28be85554838888bd50dd232c32b9fae5a700956",
+    "input.json": "efbf8e31f5e756a188b4ef7b4bdb18ac67e3fa29e9c113ee1207c2d8a16238f5"
+   },
+   "statistical_stop_present": false,
+   "status": "published",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "wdbc_sensitivity": {
+   "branch": "gate-20261213-a2-wdbc-sensitivity",
+   "commit": "bd077dba719114170e666fe19bc8405fa4580b07",
+   "files": {
+    "SHA256SUMS": "4de04e23bae626b1b076fa18da44d5c22eca2978b154979d294f2cb37ba7ef95",
+    "gate_report.json": "ed21315af850d611f1134263ce479119a47715bbd8f9416e42abbd7bd156060a",
+    "input.json": "d34e60f2cb733ea552ae75eab4e45a9a06260f994705e83dfd1c0e3a296dee47"
+   },
+   "statistical_stop_present": false,
+   "status": "published",
+   "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ },
+ "checkout": "/work/dwong/c3_gate_read_20261212/attempt-02/checkout",
+ "dup_secondary_driver_fix": {
+  "authority": "coordinator card 13 Dec ~16:40 go under R1-COORDINATOR-PROTECTED-AUTHORITY",
+  "bash_n": "PASS",
+  "change": "line 32 only: echo \"NO_$RUN_OUTPUT\" -> echo \"NO_${RUN}_OUTPUT\"",
+  "coordinator_go_text": "fix the driver (quote/define the variable; run bash -n and a dry set -u check with a stub command first), keep the failed log, then run \"$PY\" -m r1.c3.d3_gate_output capture dup_secondary ONCE from the same checkout at origin/main 5ecbc539c; publish to gate-20261213-a2-dup-secondary. Any wrapper refusal = STOP. Main stays frozen.",
+  "corrected_driver": "/work/dwong/c3_gate_read_20261212/gate-a2-capture2b.sh",
+  "corrected_driver_sha256": "5a4886f9b8df0b2048a5a4be4b85075e1820ab8f9da6ffa98f085e6a644c19f1",
+  "failed_driver": "/work/dwong/c3_gate_read_20261212/gate-a2-capture2.sh",
+  "failed_driver_sha256": "7834f70df1e7079925165547140282c30596a25067d8f82d088e0e8fdb6745a6",
+  "failed_log_sha256": "4c3d0947a836d679a565d53a8d8f1e992c0cfd422b652bbd6e6f379cce47bb8f",
+  "set_u_stub": "PASS: set -euo pipefail; RUN=dup_secondary -> NO_dup_secondary_OUTPUT",
+  "single_read_consumed_by_failed_attempt": false,
+  "wrapper_invoked_by_failed_attempt": false
+ },
+ "dup_secondary_published_utc": "2026-12-13T15:04:55.465125+00:00",
+ "expected_main": "5ecbc539ce70ccc266087d45416ae5343d909dd8",
+ "host": "deepthought",
+ "operator": "dwong (Compute, DSH)",
+ "part_a": {
+  "attempt_02_checkout_absent": true,
+  "attempt_1_record_preserved": true,
+  "branch": "compute-20261213-17-gate-part-a",
+  "paths_realpath_self": 16,
+  "report": "reports/20261213-17-gate-part-a.md",
+  "result": "PASS",
+  "six_receipts_recorded": true,
+  "tip": "61d86dad314e5c32173a54bc672a1ae3285c8426"
+ },
+ "primary_published_utc": "2026-12-13T14:29:25.957707+00:00",
+ "release_receipts": {
+  "g5_test": "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465",
+  "g5_traindev": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+  "sweep1_test": "5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248",
+  "sweep1_traindev": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+  "sweep2_test": "ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be",
+  "sweep2_traindev": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c"
+ },
+ "runs": [
+  "primary",
+  "dup_secondary",
+  "wdbc_sensitivity"
+ ],
+ "schema": "r1.c3.gate_read_attempt/v2",
+ "stage5": {
+  "branch": "gate-20261213-a2-step5",
+  "commit": "d600fb271f7803fe53ffdb135423df961745252a",
+  "files": {
+   "build.json": "32ec8eda8a6f25b7159a71ed5a4046274a9f5497b37b959e53672b2e533ad9ab",
+   "dup_secondary.json": "e555b97c2b619ead8098522fc24deb1063b84a4461eb3c7c07a6d9e86396c641",
+   "primary.json": "efbf8e31f5e756a188b4ef7b4bdb18ac67e3fa29e9c113ee1207c2d8a16238f5",
+   "wdbc_sensitivity.json": "d34e60f2cb733ea552ae75eab4e45a9a06260f994705e83dfd1c0e3a296dee47"
+  },
+  "inventory_sha256": "ce4eb05c964b2e24a042d244f616eae33d63bbe702ada12a3ea76390b59bc84d",
+  "status": "published"
+ },
+ "started_utc": "2026-12-13T14:24:19.306922+00:00",
+ "status": "wdbc_sensitivity_published",
+ "step5_published_utc": "2026-12-13T14:26:38.257912+00:00",
+ "stopped_utc": "2026-12-13T14:32:07.612216+00:00",
+ "wdbc_sensitivity_published_utc": "2026-12-13T15:07:18.611997+00:00"
+}
