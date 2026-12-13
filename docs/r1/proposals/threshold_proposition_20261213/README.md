@@ -185,3 +185,24 @@ Type indices follow the freeze. group links the paired types to groups.csv. The 
 pool sets a fresh common cutoff of 1 analytically. Its direct value uses the individual
 weights and thresholds, independent of the original row cutoffs. The final stress row
 uses nominal t and proxy and the true signed payoff under the shifted law.
+
+## 4. Reconciliation with Local's earlier branch
+
+The [reassigned card](https://github.com/dowlingwong/Agent_paper_B/blob/54d0277261e03af9903a2d8279b580db62a886ba/tasks/local/20261213-04-threshold-proposition.md)
+has an earlier [Local package](https://github.com/dowlingwong/Agent_paper_B/tree/6e82a785c1b4507d6db3c836b0f3eddc8b06b34d/docs/r1/reports/threshold_gap_known_truth_20261213)
+with an [accepted correction](https://github.com/dowlingwong/Agent_paper_B/blob/e6076a8b41ed1bb759899331384f6f849325b703/docs/r1/reviews/THRESHOLD_GAP_INDEPENDENT_REVIEW_20261213.md).
+It used the same manuscript and a separate ten-case freeze. The shared identical case
+gives zero and its miscentering case agrees with type 69 to within 1e−16 (0.04518168719).
+The earlier narrow-signal and discrete stresses complement the fixed-dispersion grid
+and shifted-observation stress here. Keep the two records and tolerances separate.
+Both use 20261213 as a seed input. Do not pool draws or assume independent replications
+across packages. The two checkers count different events. Here switches includes
+zero-payoff no-ops, while nonzero counts only nonzero realized payoffs.
+
+Recommend retaining Local's review with its exact candidate and reviewing this extension
+separately. The [earlier design](https://github.com/dowlingwong/Agent_paper_B/blob/6e82a785c1b4507d6db3c836b0f3eddc8b06b34d/docs/r1/proposals/THRESHOLD_GAP_REAL_DATA_SPEC_DRAFT_20261213.md)
+leaves the forecast, cutpoints and support to be chosen. The proposed design here fixes
+those choices and separates two questions. A negative high-minus-low interval contradicts
+the ordering prediction. Negative absolute payoffs can coexist with a positive ordering.
+A reversal under task omission limits robustness. Neither secondary observation changes
+the primary directional verdict. These proposals need review and a decision before use.
