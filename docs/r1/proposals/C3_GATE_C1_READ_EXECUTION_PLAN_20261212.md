@@ -322,7 +322,7 @@ The gate read does not wait for this C1 decision.
 
 The prior C1/guard lane remains **36 passed, 0 skipped, 0 failed**. The recovered coordinator-fix lane
 was **44 passed**. The `local/20261213-10` minors lane
-(`test_d3_gate_output.py` + `test_gate_c1_read_prep.py`) is **49 passed, 0 skipped, 0 failed** with
+(`test_d3_gate_output.py` + `test_gate_c1_read_prep.py`) is **50 passed, 0 skipped, 0 failed** with
 Python 3.11.5, NumPy 2.4.4, SciPy 1.17.1 and pytest 7.4.0. The real release-parser refusal matrix remains
 **29 passed, 31 deselected**. Minors logs: `docs/r1/reports/gate_wrapper_minors_20261213/focused.log`
 and `release-parser.log`; earlier logs remain under `gate_c1_read_prep_20261212/`. A separate values-free
@@ -398,8 +398,8 @@ Evidence: `docs/r1/reports/gate_c1_read_prep_20261212/recovery_full_suite/suite-
 | C1 unit 5 | `b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3` |
 | Sweep-2 signed builder dataset | `30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1` |
 | Recovered step-6 wrapper | `2973deb819d48171d31d6702e9eb90687c128587ea617b0932410119309c1eb9` |
-| Minors step-6 wrapper | `dcb08b24bfeb84ca451a106a9f7aad3d26db4563a9ccc86dd3b40aeaf25e08b8` |
-| Minors gate-wrapper tests | `2f077dc2c689d9282b6c38d74fde817f74364906f4555b210735550196ffd9eb` |
+| Minors step-6 wrapper | `bb4998f1323ebfc23016875c2cdcd5c85ee8025ebb0f5b484d5a5a834472ecc6` |
+| Minors gate-wrapper tests | `337cb298ca94c9e10c65123c655e8778a7a8df54144f62a5af3692b8b9ae2550` |
 | Signed supersession | `74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655` |
 | Corrected release record tip | `c8d4a6e87d78dd336815d55a995bd0314054becf` |
 

@@ -1,0 +1,11 @@
+{
+  "python": "3.11.5",
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "pytest": "7.4.0",
+  "lightgbm": "absent",
+  "harness_root": "/Users/wongdowling/.paperb-coordinator/harness9b",
+  "serial": true,
+  "fresh_tmpdir_per_suite": true,
+  "bytecode": false
+}
