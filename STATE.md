@@ -372,6 +372,9 @@ writer-20261213-29-threshold-fixes (cbe40fb2) → manuscript main d40347a7 (thre
 for the next Writer card: tab:c1-tasks rounding ties; tab:app-dup needs an authorized per-memory-mode computation or removal; Z definition
 over A; appendix.tex:68 "with t=0 by convention".
 
+**21:38 inspection:** D.3c pin map r3 (9bfcaa1f; P-1..P-3 closed; worker reserve 1024 MiB from the measured 990 MiB peak) + Local's sidecar_env
+flag (8e8f4c14) → D.3c reviewer diff-only recheck; then staging/attestation/addendum/launch. Writer idle → -30 minors pending its next round.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
