@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` f30321feb · manuscript main 5349b60e · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 3f3bb7696 · manuscript main 5349b60e · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -353,6 +353,10 @@ later. A3/A5-on-TASL-2 contradiction and launch-manifest pin map → Compute. Lo
 **20:08 inspection:** Compute stopped the proposer, released the TASL-7 lease, reconciled A3/A5 to /home/dowling/r1_tracks/d3c_smoke_20261213a/artefacts
 and proposed the launch pin map (0e8536d3). Local -22 health adapter delivered (44391840; worker review accepted). Both → D.3c reviewer tier-E.
 Writer flags a missing measured D.3c reserve (71161c36) — covered by the pin-map review (measured_run_seconds / timeout_basis).
+
+**20:38 inspection:** Writer found the C1 record missing analyze.log on main (*.log gitignored) → force-added, SHA256SUMS.report verifies on a
+git archive of main 3f3bb769. Local -23 sidecar launcher → D.3c tier-E. Writer -15 threshold proposition review (overdue) → fresh reviewer.
+Writer idle → writer -28 C1 manuscript section. Local -18 matched suite 0 new (pilot runner; production STOP unchanged).
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
