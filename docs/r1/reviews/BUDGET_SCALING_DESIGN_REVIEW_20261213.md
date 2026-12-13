@@ -601,3 +601,43 @@ The runner does **not** yet cover:
 - All 21 pins are bound.
 - The launch commit passes a fresh Tier E review.
 - Then sign, publish the PLAN row and create the execution card.
+
+## P1 check 13 Dec (revision 3 with P1)
+
+**What was checked.** The draft is on branch `writer-20261213-21-budget-declaration-r3-p1` @ `4a059f57b` (SHA-256 `284eb1fe…0b920ca`). I diffed it against revision 3 (`a357cdadb`). The Writer report is at `origin/coord/writer` `7cd8a62a6`.
+
+**Verdict: ACCEPTED.** The draft states exactly the Tier E §10 launch condition P1 and the declared limits. Nothing in it contradicts revision 3.
+
+**Scheduler pin**
+
+- `batch_scheduler_commit` is `f30321feb`, the main merge of `b0953f47d` (INERT). That commit is on `origin/main`.
+- `scheduler_tier_e_delta_acceptance_sha256` is `f421e9df…`. I recomputed it from `## 10. C1–C4 re-check 13 Dec` through the end of the file at `a4eaa543`, and it matches.
+- The whole-file hash `7ee071fb…` also matches.
+
+**P1(a): reserved empty cards**
+
+- Two empty RTX 6000 Ada cards are reserved, one per lane.
+- The production `assert_free` check must pass at every admission, and `gpu_probe` is never overridden.
+- The text notes that the C1 probe ran on an occupied card and cannot establish eligibility. If two cards cannot be reserved, the pilot defers.
+- P1(b) would need new scheduler and review pins plus an R1-CARD-SHARE implementation with its own Tier E acceptance.
+
+**Declared limits**
+
+These match the §10 list item by item:
+
+- `BATCH_GPU_HOURS` is unset everywhere, including on restart.
+- One card per lane, two lanes.
+- The 65 GPU-h ceiling, with every manifest cap in its own units.
+- The charge check is one-sided, with no scheduler charge source.
+- Driver-reported resources are not checked against process counters.
+- Worker findings 1–4 are carried as accepted limitations.
+- Liveness and charge-age limits must be positive values in seconds, and the stage freezes on the fifth consecutive transient refusal (a sibling holding the card does not count).
+
+**Consistency with revision 3**
+
+- The 65 GPU-h fence, the ≤32 GPU-h expected cost, p99 admission and the STOP at 65 are unchanged.
+- The whole-root re-attempt rule (one per root, four per stage, within the same caps) is unchanged.
+- The placement now reads "two cleared lanes on separate reserved empty Ada cards", which tightens revision 3 without contradicting it.
+- The scheduler-only clause is kept.
+
+**Status.** Two of the 21 bindings are now filled; 19 remain open, including the Local runner gaps from the rev 3 check, the Compute -13 receipts and the independent launch review. The declaration still cannot be signed.
