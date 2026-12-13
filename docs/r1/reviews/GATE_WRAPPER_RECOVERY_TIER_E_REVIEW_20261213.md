@@ -293,3 +293,198 @@ It is **not yet executable verbatim**. The card must add or replace the followin
 `local-20261213-10-gate-wrapper-minors` to main. Issue the gate execution card once items 1–7 above are in it.
 
 FINAL VERDICT (re-check): ACCEPTED @ 2b85e8d499f77940aeaa30bbe30c1dee1e880758 (code 62c3ef44)
+
+## Re-check 13 Dec (2) — T1 δ_n fix for step-5 attempt 2 (`local-20261213-13-gate-t1-noise-fix`)
+
+**Reviewed.**
+
+- Branch `829a709de32814d38f130f3f9c043ff763509cdc`, base main `99abe5f2`. The wrapper `d3_gate_output.py` is now
+  `f8ce6a4c11523c8cad8bb7143efe454fd3b4f8adf24d1a2580ce327866fe007d` and the tests are `ecdf343b…cb7d`.
+- Worker review `bfe663e4` and report `546fc0423`.
+- Authority: PLAN §10 13 Dec (b) `R1-GATE-STEP5-ATTEMPT-1-RULING` and (d) `R1-GATE-STEP5-ATTEMPT-2`.
+- I built a local, unpushed merge onto `origin/main` `80431e48` (`a52e7764`). `99abe5f2..80431e48` changes only
+  docs, canon and `coordinator.md`.
+
+**Mode.** Same rules as above. I opened no label, evaluation, prediction or partition block. I did read the committed
+G.1b `summary.json`/`ASSEMBLY.json`/`runs.jsonl` copies (noise-floor data, ENGINEERING_ONLY) to check their hashes,
+and I printed booleans and hashes only.
+
+### Verdict: CHANGES REQUIRED — one blocker in the staging template (§3.3)
+
+The code fix is correct. The T1 δ_n derivation is the bound one, and every refusable check runs before the first
+`builder_source`. The plan's command block as written will still refuse, before any partition is opened, at the
+sweep-1 table. Under `R1-GATE-STEP5-ATTEMPT-2` ("any further refusal is a STOP"), that would consume the single
+authorized attempt.
+
+**B1 (blocking) — sweep-1 `table_dirs` is not the table the sweep-1 receipts bind.**
+
+- **The check.** `_preflight_tables` (`d3_gate_output.py`, in the source loop) requires
+  `sha256(<table>/proposals.jsonl) == test-receipt.inputs.proposals_sha256` for **every** source, sweep 1 included.
+  That is new: pinned `builder_source` never hashes the key-only sweep-1 table.
+- **What the template passes.** Plan §3.3 sets `table_dirs["sweep1"]` to the arms v3 feature table
+  `/work/dwong/htcondor_prep_20261114/w2_3_rebuild_20261115/tables/c3_features_v3_20261115T232007Z`. Its
+  `proposals.jsonl` is `d0048567…` (arms-frozen `feature_tables.sweep1.arms_proposals_sha256`;
+  `trackp_p4_20261128.md` `table_pin`).
+- **What the receipts bind.** The committed `RECEIPT_sweep1_test.json` has `inputs.proposals_sha256` = `b713c423…57c4`.
+  I checked this as a hash equality only. This is the sealed table
+  `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table` used by both sweep-1 releases (attempt-2 driver
+  `run_t0_attempt2.sh`; arms-frozen `label_tables.sweep1`; runbook I-P6).
+- **Consequence.** The run raises `ValueError: sweep1: inconsistent table or partition inputs` and stops. My probe 4
+  reproduces this behaviour. The worker's synthetic preflight test stubs `_partition_metadata` with matching hashes,
+  so it cannot catch the mismatch.
+
+**Fix, one of:**
+
+- **(a)** Set `table_dirs["sweep1"]` to the receipt-bound sealed table. First, Compute confirms read-only on
+  deepthought that `sha256sum proposals.jsonl` = `b713c423…57c4` and that `build.json` is present.
+  The FEAT-ONE identity record shows that the arms table carries the same proposals and configs, so the
+  PRE-DUP repeat keys are unchanged.
+- **(b)** Let the wrapper accept the arms-frozen `feature_tables.sweep1` pin for the key-only source.
+
+Either way, add a test that binds the template's `table_dirs` to the receipt or record pins.
+
+### What I verified (PASS)
+
+1. **The T1 δ_n binding** is `R1-T1-FEAT-DECISIONS` D6 A + D6-σ B. In the reading of PRE-DELTA for T1, both σ_node
+   and δ_n come from the `runs.jsonl` copies bound by sha256 to each G.1b summary. D18 is
+   δ_n = max(0.002, 0.25 × median paired sd).
+   - **The code.** `_gate_noise` takes the summary pins from the arms-frozen record's `g1b_summaries` (8 nodes, 2
+     summary files). It hashes each committed summary and calls `g5_noise.node_delta`. That function enforces
+     summary `assembly_sha256` → `ASSEMBLY.json` `runs_sha256` → `runs.jsonl`, and `n_edits`/`paired_joint_n`.
+     It is the same primitive `g5_assemble.noise_by_node` uses, and `g5_noise.derive` calls `noise_by_node`.
+   - **The hash chain, recomputed independently.** For both summaries: pin ✓, summary→assembly ✓, assembly→runs ✓,
+     committed at HEAD ✓. For the seven-node summary, `g5_assemble.noise_by_node` (with the spec's
+     REL-T1-G1B copy checks) gives δ_n and σ_node **exactly equal** to the wrapper's values. For `mlgym_titanic`,
+     the addendum's `g1b_copy` binds the same summary, ASSEMBLY and runs hashes. I could not run `derive` end to end:
+     it needs the signed v2 release-row context.
+   - **The roster.** There are 16 nodes: 8 T0 including WDBC from pinned D28 (`load_noise` sha-checked), plus 8 T1
+     equal to the record's suites. All values are finite and positive. The fingerprint `babce9ce…d9b8` equals the
+     worker's.
+2. **Order.** I ran a spy over real frozen noise and synthetic tables, with `builder_source`/`open_partition`
+   stubbed and `builtins.open` spied for `label_block`/`evaluation_block`. Before the first `builder_source`, all
+   of these had run: 6 `_partition_metadata` calls, receipts, predictions, noise and the complete
+   `_preflight_tables`. No block was opened and no `open_partition` was called.
+3. **Probes (4/4 as expected).**
+   - Dropping the δ_n of `mlab_cifar10` → `mlab_cifar10: missing noise` with no source or partition opened.
+   - A missing A5 prediction for one T1 test row → refused before any source.
+   - A sweep-1 table hash differing from the receipt → refused before any source (B1).
+   - Spy order as above.
+   - My 14 earlier probes (M1–M4, partial write, interruption, fetch failure), adapted to the paths-only API: **14/14**.
+4. **On the merge `a52e7764`:**
+   - `_release_record`, `release_row` T0 (`b5967dd7`) and T1 (`4dd46796`), `check_supersession`,
+     `release_pin_allowed` and `prereg_frozen` all PASS.
+   - The 11 pinned files are identical on `9e44891c`, `829a709d` and the merge. The non-doc diff is the wrapper and
+     its tests only.
+   - Focused tests with the gate-prep venv (NumPy 2.4.4): `test_d3_gate_output` + `test_gate_c1_read_prep`
+     **62 passed, 0 skipped**; parser matrix **29 passed / 31 deselected**; `test_gate_input_builder` +
+     `test_d8_committed_gate_binding` **62 passed**.
+   - I did not rerun the full suite. The worker reports 0 new failures.
+
+**Residual (non-blocking; disclose).** Checks that depend on train/dev **label** content run only after
+`builder_source`. They are label seeds and kinds, "labelled non-inert dev for A2", and no-op label rows. They cannot
+run "before any partition is opened", because pinned `builder_source` opens both stages together and
+`evaluation_block.all` lives in the test partition. `arms_freeze.training_rows` replicated `_prepare` on the same
+train/dev label blocks at freeze time, so these checks have passed before.
+
+### The execution card must add
+
+- **B1 fix**, with the host hash check.
+- **Interpreter.** Use `"$PY"` (`/work/dwong/arms_t0_20261123/venv/bin/python`) in plan §3.1's three `capture` lines
+  and `utility`, which still say bare `python`. Add the §2 exports and the `cd` into the checkout root.
+- **Exact attempt-02 sequence:**
+  1. Create the exclusive `attempt-02/` directory and `ATTEMPT.json`, recording the attempt-1 hash `7e7028f6…`.
+  2. `git clone --no-tags` into `attempt-02/checkout`, then `checkout --detach <FINAL_MAIN>` and fetch
+     `c1-chain-checkout-20261210`.
+  3. Check that `HEAD == origin/main`, the tree is clean, the wrapper is `f8ce6a4c…`, and the 11 pins hold.
+  4. Run the push dry-run.
+  5. Check that no step-5/6 output exists, locally or on main.
+- **G.5 root.** Use `/ceph/dwong/paperb_t1_release_20261206/release` without recopying. Verify it by `sha256sum` of
+  `g5/{traindev,test}/RECEIPT.json` (`aa65bceb…`/`18f2fb90…`) and diff against attempt 1's `G5_DEST.sha256`.
+- **Main freeze** until `utility` is published.
+- **Publication block.** Split it into commit + push, then wait for the coordinator's "main = sha", then fetch + test.
+- **Statistical STOP.** Publish the complete capture, then stop before the secondaries.
+
+FINAL VERDICT (re-check 2): CHANGES REQUIRED @ 829a709de32814d38f130f3f9c043ff763509cdc — one plan-template blocker (B1); wrapper fix otherwise ACCEPTED
+
+## Re-check 13 Dec (3) — B1 template fix (`local-20261213-16-gate-template`)
+
+**Reviewed.**
+
+- Branch `0b4d75a91312dbfd87be6fc5d5e74978da2b8a01`, on top of `829a709d`. The wrapper is unchanged at `f8ce6a4c…007d`.
+- Worker review `0983a587` and report `35f73fec6`. Compute's read-only host inventory is `67441f059`, committed as
+  `docs/r1/reports/gate_template_20261213/deepthought-hashes.txt` (`bbb5cfe8…`).
+- I built a local, unpushed merge onto `origin/main` `db57e6ef3` (merge `e9528631`). It contains both -13 and -16.
+- Since `80431e48`, main has changed `r1/c3/d3c_*` and docs only. Nothing on the gate path imports those files.
+
+### Verdict: ACCEPTED — B1 closed
+
+1. **Template paths match their pins.**
+   - §3.3 `table_dirs["sweep1"]` is now the sealed table `/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table`.
+   - The host inventory gives these hashes, and they equal each committed test receipt's
+     `inputs.proposals_sha256` and the arms-frozen `label_tables[*].proposals_sha256`:
+
+     | Source | `proposals.jsonl` |
+     |---|---|
+     | sweep 1 | `b713c423…` |
+     | sweep 2 | `379b17ca…` |
+     | g5 | `e00dcaaa…` |
+
+   - The arms-frozen `feature_tables.sweep1.sealed_proposals_sha256` equals the label-table hash; `arms_proposals`
+     (`d0048567…`) differs, as Compute found.
+   - Release roots, receipt paths and receipt pins equal `RECEIPT_PINS`. `TRAINDEV_PINS` equal `label_tables[*].receipt_sha256`.
+   - `PREDICTION_PINS` equal the record.
+   - `test_gate_attempt2_template.py` parses the **actual** §3.3 call with `ast` and ties every table, root and receipt
+     path to the inventory, the committed receipts and the frozen record. It stubs nothing, but it is a static check:
+     the runtime comparison still happens in `_preflight_tables` on the host.
+2. **`"$PY"`** is used in all three `capture` lines and in `utility`. The plan also now has the statistical-STOP rule
+   ("publish the complete capture and stop") and the publication pause ("wait for the coordinator's main SHA; main
+   frozen from the step-5 push through utility").
+3. **The attempt-02 block** runs these steps in order:
+   1. It refuses unless the attempt-1 `ATTEMPT.json` still hashes to `7e7028f6…`.
+   2. It creates `attempt-02/` with `mkdir(exist_ok=False)` and writes `ATTEMPT.json` with `open("x")` and fsync.
+   3. `clone --no-tags`, `checkout --detach $FINAL_MAIN`, and a fetch of main, `c1-chain-checkout-20261210` and `coord/compute`.
+   4. It requires `HEAD == origin/main == FINAL_MAIN` and a clean tree.
+   5. It checks the wrapper sha `f8ce6a4c…`, and `check_supersession()`, which covers all 11 effective pins.
+      I confirmed `check_supersession` passes without `AR_HARNESS_ROOT`.
+   6. `push --dry-run`.
+   7. It requires all three output paths to be absent locally and on main.
+   8. It checks the G.5 root by hash only: both receipts via `sha256sum -c`, plus the `RECEIPT.json` line of
+      attempt 1's `G5_DEST.sha256`. That file is pinned at `13ea1ea5…`, which I verified on `coord/compute`, and its
+      line for `RECEIPT.json` is `18f2fb90…`.
+
+   `bash -n` passes. `set -euo pipefail` makes any failure end the attempt.
+4. **Values-free walk up to the first `builder_source`.** On the merge, with no `AR_HARNESS_ROOT`:
+   - These all PASS: `_release_record`, `release_row` for T0/T1 × traindev/test (all four rows), `check_supersession`,
+     `release_pin_allowed`, `prereg_frozen` and `_gate_noise` (16 nodes, fingerprint `babce9ce…`).
+   - The prediction and train/dev pins equal the record. The committed test receipts equal their pins.
+   - `_partition_metadata` on the committed sweep2 and g5 test receipts passes every proof check and stops only at
+     block presence, as it should without blocks.
+   - My spy probes (4) and earlier probes (14) pass on the merge: **18/18**.
+   - The content-level checks in `_preflight_tables` (modes, σ_node, PRE-DUP, prediction coverage) need the host
+     tables and prediction files, so I cannot walk them here. If any of them refuses, it refuses before any partition opens.
+5. **Merge `e9528631`.** The authority checks pass as above. The 11 pinned files are byte-identical to `9e44891c`. The
+   non-doc diff from main is `d3_gate_output.py`, `test_d3_gate_output.py` and `test_gate_attempt2_template.py`.
+
+**Tests** (gate-prep venv, NumPy 2.4.4):
+
+| Lane | Result |
+|---|---|
+| `test_gate_attempt2_template` + `test_d3_gate_output` + `test_gate_c1_read_prep` | **64 passed, 0 skipped** |
+| Parser matrix | **29 passed / 31 deselected** |
+| `test_gate_input_builder` + `test_d8_committed_gate_binding` | **62 passed** |
+| Full suite | not rerun; the worker's matched suite has 0 new IDs |
+
+### Still required in the execution card
+
+1. **Symlink-free host paths.** This is a new, required, values-free check. `_metadata_path`, added in -13, refuses
+   any path whose `resolve()` differs from `absolute()`. A symlinked or automounted ancestor such as `/work`, `/ceph`
+   or `/ceph/srv` would raise "redirected metadata path" and STOP attempt 2. I reproduced this on a symlinked root.
+   Before §3.3, add:
+   `for p in <6 RECEIPT.json under the three roots' {traindev,test}> <3 tables' proposals.jsonl and build.json> <2 prediction files> "$ATTEMPT_DIR/checkout"; do test "$(realpath -e "$p")" = "$p" || { echo "STOP: $p"; exit 1; }; done`
+   Report 2a758ef3 shows `/ceph/dwong/...` resolving to itself. `/work/dwong` and `/ceph/srv/dwong` are not shown.
+2. **Values to fill in.** `FINAL_MAIN` is the published main after the C1 freeze lifts and -13 and -16 are both
+   merged. Also fill `BRANCH`, `OPERATOR` and `AUTHORITY`, and keep main frozen from the step-5 push through the
+   `utility` publication.
+3. **Record update before §3.3.** Update `ATTEMPT.json` with the six host receipt hashes and the realpath results.
+
+FINAL VERDICT (re-check 3): ACCEPTED @ 0b4d75a91312dbfd87be6fc5d5e74978da2b8a01 (with -13 829a709d); card must add the realpath check
