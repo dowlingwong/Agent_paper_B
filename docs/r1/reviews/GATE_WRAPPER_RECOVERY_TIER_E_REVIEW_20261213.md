@@ -136,7 +136,7 @@ Settings: worker venv, fresh `TMPDIR`, no `PYTHONPATH`, single-threaded BLAS, an
 | Release-parser refusals (`test_c3_release.py -k 'release_row_and_freeze_refusals or test_row_text_round_trips or test_test_release_row_matches_the_review_clause_literally'`) | **29 passed, 31 deselected, 0 skipped** |
 | Earlier 36-test guard lane (exact command in `synthetic_guard_tests.txt`) | **36 passed, 0 skipped** |
 | `python3.11 -B -m pytest -q -p no:cacheprovider r1/tests/test_d3_gate_output.py` with system Python (NumPy 1.24.3) | 27 passed, 9 failed. All 9 are the gate's own `GateStop: NumPy 1.24.3 is not the pinned NumPy 2.4.4`. This is expected and is not a defect. |
-| Full `r1/tests`, `origin/main` `9e44891c` vs merge | SUITE_RESULT |
+| Full `r1/tests`, `origin/main` `9e44891c` vs merge (worker command; the two trees ran concurrently, each with a fresh `TMPDIR`) | main **87 failed / 5,604 passed / 179 skipped / 28 errors** (115 IDs); merge **86 failed / 5,633 passed / 179 skipped / 28 errors** (114 IDs). The diff is one merge-only ID, `test_t1_tasl_chain.py::test_the_seven_node_row_assembles_across_the_three_notes`, and two main-only IDs, `test_t1_g5_job.py::test_job_stops_and_refusals` and `test_t1_tasl_crosscheck.py::test_short_job_on_tasl7_then_compare_with_the_g1b_tasl2_attempt`. Rerun serially, twice on each tree, **all three pass on both**. They are load-dependent flakes from the concurrent run, not regressions. After that, the merge has **0 new failing IDs**. The +29 passes are the new wrapper tests and the two flakes. |
 
 ## 6. Minors (non-blocking; recommended before the card if cheap, otherwise covered by card rules)
 
