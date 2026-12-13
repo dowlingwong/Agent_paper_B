@@ -1,6 +1,6 @@
 # Can noisy clues predict when to reverse a decision?
 
-**Paper C Q2 · synthetic prediction protocol v2 · writer/20261213-22 · 13 December 2026**
+**Paper C Q2 · synthetic prediction protocol v3 · writer/20261213-23 · 13 December 2026**
 
 A search has already paid to try an edit. Should it keep a slightly worse
 model if doing so might open up better edits later? We will learn the
@@ -9,7 +9,12 @@ Before seeing the outcomes in new worlds, we will choose a branch. Our
 test asks whether those choices improve terminal gain over keeping only
 immediate improvements, including when two mechanisms disagree.
 
-**Design only.** All estimates and verdicts are pending. New derivations
+We predict a gain when one mechanism acts and a small loss when two
+pull in opposite directions. A positive overall mean could hide that loss.
+We will average over every possible test observation and measure how much
+the answer varies when the rule learns from different training samples.
+
+**Design only.** All finite-training results and verdicts are pending. New derivations
 await proof review under R1-PROOF-POLICY. This supplements the
 [exact controls](ORACLE.md) under PLAN §10 13 Dec (h). It grants no
 execution, real forks, sizing or transfer claim. The digits STOP stands.
@@ -76,7 +81,8 @@ different times. Compare expected values with a second backward induction
 over observable histories, integrating hidden signs before maximizing.
 Check the formula above separately.
 The oracle conditions on the full law. Its advantage measures headroom
-with privileged information. The learner can only condition on cues. No maximization over future tapes.
+with privileged information. The learner sees only the margin, budgets and clues.
+Neither rule can choose after seeing future draws.
 
 ## Roster and noisy observations
 
@@ -90,76 +96,135 @@ each split, take all of the following profiles once per budget.
 - Add one all-zero control on test only. Its noisy cues can induce losses.
 
 Sort profiles lexicographically by signed $(t_I,t_L,t_X)$, then budgets
-as listed. Use eight independent cue draws per profile and budget, indexed
-0 through 7. A world consists of one such draw and its law. It contributes
-all 17 margins with the same cues. This yields 1,152 training worlds and
-1,184 test worlds (19,584 and 20,128 decisions). Split by law before
-generating cues. A repeated public feature vector is legal. No signed
-strength profile crosses the split.
+as listed. Split by law before generating cues. A repeated public feature
+vector is legal. No signed strength profile crosses the split.
 
-For each channel generate four independent signs. Each is +1 with
-probability $(1+3t_k/4)/2$, otherwise −1. The public cue $x_k$ is their
-mean. A favorable mechanism can look unfavorable. An absent mechanism
-can look active. Draws are independent of future tapes. These observations
-are artificial clues, with reliability set by design.
+For each channel take the mean $x_k$ of four independent signs. Each sign
+is +1 with probability $p_k=(1+3t_k/4)/2$, otherwise −1. A favorable
+mechanism can look unfavorable. An absent mechanism can look active.
+Channels are independent given the profile and independent of future tapes.
+These are artificial clues with reliability set by design.
 
-**Commit once.** After design and code acceptance the coordinator generates
-one 32-byte random seed per split, independently, and records their SHA-256
-commitments in the launch manifest before any draw. Bind the seeds for
-reviewed replay outside the learner. No selection, replacement or preview.
+### Training samples
+
+Use all 32 independent 32-byte seeds in [training-seeds-v3.txt](training-seeds-v3.txt)
+in file order. Each line is one lowercase hexadecimal seed followed by LF.
+Pin the file in the launch manifest by SHA-256
+`0f8f25b2adcbcec586b8a1c5623ded4b371df594939350e8ad07ad8949cd0e75`.
+The seeds were drawn once from the system random source before fitting.
+Reject a wrong digest, missing, duplicate, malformed or reordered seed.
+No selection, replacement, preview or extra replicates.
+
+Each seed defines one complete training sample. Draw eight cue vectors per
+profile and budget, giving $36\times4\times8=1{,}152$ training rows per
+sample. Use the same cues for every margin. Fit once per budget on its
+288 rows. Across 32 samples this gives 36,864 rows and 128 fits.
+
 For each sign hash the ASCII string
-`q2-v2|seedhex|split|profile|budget|draw|channel|sign` with SHA-256, using
-the lowercase 64-digit seed hex, literal train or test, zero-based unsigned
-decimal indices without padding (I,L,X in order) and no newline. Use +1
-iff the first byte is strictly below 256 times its probability, always an
-integer. Require distinct seeds and a unique key per sign. Fixtures use
-separate seeds and miniature laws. No fixture may score the test roster.
+`q2-v3|seedhex|train|profile|budget|draw|channel|sign` with SHA-256.
+Insert the 64 hex digits and zero-based decimal indices without padding
+or newline. Use sorted training profile (0–35), budget (0–3), draw (0–7),
+channel (I,L,X in order) and sign (0–3). Keep the literal `train`.
+Use +1 iff the first byte is strictly below $256p_k=128+96t_k$.
+Require unique keys. Fixtures use disjoint seeds and miniature laws.
+
+### Test distribution
+
+There is no test seed. For each of the 37 profiles and four budgets use
+all 125 triples $r=(r_I,r_L,r_X)$ in lexicographic order, with each count
+of positive signs running from 0 to 4. Set $x_k=r_k/2-1$. The scorer
+assigns the probability
+
+$$
+P_t(r)=\prod_{k\in\{I,L,X\}} {4\choose r_k}p_k^{r_k}(1-p_k)^{4-r_k}.
+$$
+
+Require 125 distinct triples with positive rational weights summing to
+one per profile and budget. Equal weights on the triples would change
+the test. Use all 17 margins for each triple. Each fitted set of rules
+therefore covers 18,500 weighted cue rows and 314,500 decisions.
 
 ## What the controller can learn
 
-1. For training only, label each world once by the exact paired mean
+1. Label each training row once by the exact paired mean
    terminal difference at $m=0$ from the enumerator. This is $C$ because
    the continuation ignores $m$. Check against the formula. Expose only
    budget, three cues and this label to fitting. No held-out targets.
-2. Fit a separate linear rule at each budget. Let $X$ have the three cue
-   columns in I,L,X order, one row per training world, and $y$ the labels.
-   Solve $(X^T X+I_3)\beta=X^T y$ in rational arithmetic. Give every world equal weight.
+2. Fit separately for each seed and budget. Let $X$ have the three cue
+   columns in I,L,X order, one row per cue draw, and $y$ the labels.
+   Solve $(X^T X+I_3)\beta=X^T y$ in rational arithmetic. Weight the rows equally.
+   The unit penalty guarantees invertibility.
    Symmetry fixes the intercept at zero. No tuning, clipping or refitting.
-   Save coefficients and digest. A budget-only constant fitted to the same
+   Save each coefficient vector and its digest. A budget-only constant fitted to the same
    labels is exactly zero by symmetry. Verify that it recovers immediate.
 3. At test time pass **one record at a time** to a stateless function with
    frozen coefficients. Allow only $m,w,n,x_I,x_L,x_X$. Return
    $\widehat C=x^T\beta$ and $a=1[m+\widehat C>0]$. Keep only on strict
    improvement. Never pass active flags, directions, strengths, profile
-   IDs, seeds, true effects, future draws, order or sibling records.
+   IDs, seeds, weights, true effects, future draws, order or sibling records.
    An external wrapper associates predictions with keys. Commit the
-   complete prediction file and digest before computing the test
-   answer key or evaluating any test branch. Isolate predictor
-   inputs from the generator, manifest secrets and scorer state.
+   predictions for all 32 samples and their digest before computing
+   the test answer key or evaluating any test branch. Isolate the
+   predictor from the generator, seed file and scorer state.
 4. Force both choices and use $Z=(a-1[m>0])(Y_K-Y_D)$ per paired atom.
-   Average atoms exactly, then the 17 margins equally, then worlds
-   equally within each reported group. Agreements contribute zero.
-   Store losses. No filtering by apparent support or realized direction.
+   Average atoms exactly. The resulting payoff is
+   $(a-1[m>0])(m+C)$. Retain losses. Agreements contribute zero.
 
-## Decision fixed before training
+## Prediction and decision fixed before training
 
-Pass only if **all three** mean gains over immediate are strictly positive
-on test. Use all 1,184 worlds including the null control, the 384 single
-channel worlds and the 768 opposing worlds as the three denominators.
-Retain all budgets and zero-effect worlds within their assigned groups.
-A zero in any group fails to show improvement there. A negative mean
-shows harm there. Either fails the joint criterion. Report which condition
-failed. Do not tune, resample or replace a failing group. A missing decision,
-data leak, hash discrepancy or failed exact check is an engineering STOP,
-with no scientific verdict.
+The [independent v2 review](https://github.com/dowlingwong/Agent_paper_B/blob/89124d6aadd8d99b0059eda4856824aca65439dc/docs/r1/reviews/PAPERC_Q2_REVISION_REVIEW_20261213.md)
+found a positive opposing-group mean in 46.8% of its 400 simulations
+with sampled test cues. We use its **population calculation** below as
+our advance prediction. It replaces the training cross-products by their
+expectations at the same sample size, retains the unit penalty and averages
+over the test cue law. These rounded values are benchmarks. The expectation
+of a fitted decision need not equal the decision at expected moments.
 
-The held-out signs and fitted coefficients are unknown. If the cues
-cancel in training, the fitted rule can reproduce immediate everywhere
-and fail on equality. Misleading test cues can trigger harmful switches.
-These are finite benchmark comparisons conditional on the committed
-draws. No population significance, unseen-task, real-world or whole-policy
-claim follows. Even success leaves open whether usable clues exist in
-real search histories.
+| Group | Profiles | Profile and budget pairs | Predicted gain over immediate |
+|---|---:|---:|---:|
+| All, including null | 37 | 148 | +0.000129 |
+| Single channel | 12 | 48 | +0.000457 |
+| Opposing channels | 24 | 96 | −0.000010 |
+| Null control | 1 | 4 | −0.000478 |
+
+When no channel acts, the immediate choice is already optimal. Noise can
+only lose value or leave it unchanged. With opposing channels, the true
+advantages can nearly cancel while noisy cues still provoke switches.
+We predict that the rule will fail the joint improvement criterion.
+The fitted rules can contradict that prediction.
+
+For each training seed $i$ and group $G$, compute one gain $D_{iG}$.
+Within each profile and budget take the exact expectation over cues with
+$P_t(r)$ and the uniform mean over margins. Average the four budgets and
+the profiles in $G$ equally. Keep all ties and cancellations. Verify
+$37D_{i,all}=12D_{i,single}+24D_{i,opposing}+D_{i,null}$ for every seed.
+
+For each group take the arithmetic mean $d$ of its 32 gains and their
+sample variance $s^2$ with divisor 31. Use the two-sided approximate
+95% Student interval $[d-2.04s/\sqrt{32},d+2.04s/\sqrt{32}]$ (31 degrees
+of freedom, multiplier fixed at 2.04). It describes training variation
+under this simulator. Intervals are marginal and share the same training
+samples. They provide no simultaneous coverage or inference across tasks.
+
+- **Improvement** if the lower endpoint exceeds zero.
+- **Harm** if the upper endpoint is below zero.
+- **No improvement established** if the interval contains zero, including
+  either boundary. This leaves the sign unresolved and cannot show equivalence.
+
+For an exact decision compare $32d^2$ with $(51/25)^2s^2$ using fractions.
+Only strict excess resolves the sign, given by $d$. This also handles zero
+variance. Round only for display. **Joint pass requires improvement in
+all three groups** (all, single and opposing). Report the null decision
+separately. A failure in any required group fails the joint test even
+when the overall interval is positive. Report which group and why.
+Compare all four means with the predictions and give signed differences.
+Use only the intervals for the verdict, even if a prediction is wrong.
+
+No tuning, resampling, replacement or second test. Missing data, a leak,
+a pin mismatch or failed integrity check is an engineering STOP with no
+scientific verdict. A valid adverse outcome stays in the record. Even a
+joint pass would concern one decision with artificial clues under this
+continuation. It would leave real histories and whole policies untested.
 
 ### Required readout
 
@@ -176,10 +241,12 @@ real search histories.
   mean contribution and worst loss below zero, overall and conditional
   on switching. Also report total gain by world profile. A channel can
   hurt on its own while another offsets the loss in expectation.
-- Describe variation across the eight cue replicates using the eight
-  means by draw index for each criterion and their range. Keep all draws
-  in the decision. Margins, atoms and shared tails are dependent. Treat
-  none as independent samples for inference.
+- Publish all 32 gains per group in seed order, their mean, standard
+  deviation, range, counts by sign, interval and verdict. For every
+  breakdown show raw counts and probability mass. Use the same weights
+  as for the gain and normalize conditional means by their included mass.
+  Empty cells have no mean. Margins, cues, profiles and paired atoms
+  provide no extra independent replicates.
 
 ## Local handoff
 
@@ -187,26 +254,37 @@ Follow [§4](ORACLE.md) and add a train/test manifest, seed commitments,
 fit table, locked recommendations, oracle key, paired traces, decision
 and world summaries, ratio bins, harm tables and a machine-readable verdict.
 Keep exact controls and predictions in distinct namespaces. For deterministic
-checks use rational strings, sorted keys and SHA-256. Freeze test fixtures
-for field leakage, secret or label substitution, split overlap, repeatability,
+checks use rational strings, sorted keys and SHA-256. Store the exact
+mean and squared half-width so readers can recover each interval.
+Freeze test fixtures for field leakage, seed or label substitution, split overlap, repeatability,
 a zero coefficient vector, exact cancellation, a reversed cue, a bad switch,
-a neutral switch and failure of just one of the three conditions.
+a neutral switch and failure of just one of the three conditions. Reject
+uniform cue weights even if they sum to one. Check against direct sign
+enumeration on fixtures. Test both endpoint ties, zero variance at each
+sign, the group identity and a missing seed. Never use production draws
+or score the full roster in a fixture.
 
-Enumerate future gain once per profile and budget, since neither the noisy
-cues nor the immediate margin enter the continuation. Join the gain to all
-draws and margins by key, adding $m$ only on keep. The two splits together
-require $73\times48\times(1+3+9+27)=140{,}160$ paired traces before reuse.
-Check reuse against direct traversal on fixtures. Recompute summary totals
-independently. Plan one Mac CPU process, no GPU or external inputs beyond
-the approved seed pair and definitions. At 2 KiB per pair allow about
-274 MiB for these traces. Estimate 1 GiB output and three CPU-hours for
-both protocols together, subject to fixture measurement. Record actual
-costs, hashes and all failed checks. No time-based scientific cutoff.
+Lock the 272,000 distinct recommendations keyed by training replicate,
+budget, cue triple and margin before scoring. The scorer joins them to
+all 37 profiles with their own weights, yielding 10,064,000 decisions.
+Enumerate future gain once per profile and budget. Add $m$ only on keep.
+Both splits together need $73\times48\times(1+3+9+27)=140{,}160$
+paired traces. Check reuse against direct traversal on fixtures. Aggregate
+atom histograms from cached differences by switch direction and margin.
+Recompute summary totals independently.
+
+Plan one Mac CPU process, no GPU, network or real data. At 2 KiB per pair
+allow about 274 MiB for traces and at 512 bytes per locked prediction about
+133 MiB for predictions. Stream joins and retain compact summaries. Estimate
+2 GiB and six CPU-hours for prediction alone. Validate these
+estimates on fixtures before authorization. Record actual costs, hashes and
+all failed checks. No time-based scientific cutoff.
 
 **Proposed decision for review.** Under R1-COORDINATOR-EXPERIMENT-AUTHORITY,
-authorize only the reviewed, pinned local synthetic verification and one
-committed training and test draw set. Require equality on controls before
-prediction scoring and stop on any integrity failure. Report all three
-criteria regardless of sign when the checks pass. No retry, real collection or downstream stage.
-The coordinator must supply the actual pins, independent acceptance,
-signature, published decision and execution card before any run.
+authorize only the reviewed, pinned local synthetic prediction study with
+the committed seeds and exact test distribution. Require equality on the
+accepted controls before scoring. Stop on any integrity failure. Report
+every group regardless of sign. No retry, real collection or downstream
+stage. The exact study has its own card. Prediction requires independent
+design and launch acceptance, code and manifest pins, coordinator signature,
+published decision and a separate execution card.

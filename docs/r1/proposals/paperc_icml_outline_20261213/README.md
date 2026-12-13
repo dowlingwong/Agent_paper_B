@@ -112,7 +112,11 @@ before choosing. Two mechanisms can favor opposite choices. Both branches
 use the same rule to price remaining runs and calls. Fit on training worlds,
 lock recommendations, then score both branches in unseen worlds. Compare
 with the immediate rule on all decisions, including losses and agreements.
-Report opposing mechanisms separately. **Pending** review, implementation,
+We expect a gain with one active mechanism and a small loss when two
+compete. Average over all possible clues and report intervals across 32
+training samples. Improvement requires a positive lower bound overall,
+with one mechanism and with two opposing mechanisms. The overall mean
+includes cases where neither acts. **Pending** review, implementation,
 authorization and scoring. No claim about deployment follows from this test.
 
 ## Page 4 · Can we tell a useful switch from a preference for keeping?
