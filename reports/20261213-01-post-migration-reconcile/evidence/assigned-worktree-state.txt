@@ -1,0 +1,15 @@
+branch: compute-20261209-round155
+HEAD: b787b04b9bc52df53fcedafec55c928a1e639bcf
+origin/main: 70ba7fcee49eb864c6e2a22463c60bade2f50821
+origin/coord/compute: 571699bf9d52258e8fa028393226baaf80fc04d7
+origin/coord/coordinator: 10c9834e262b673335b6ee30a1b7406a73516064
+--- porcelain status counts ---
+ 550 ??
+ 318 AD
+   2 MM
+--- staged stat ---
+ 320 files changed, 5526 insertions(+), 39 deletions(-)
+--- tracked worktree stat ---
+ tasks/writer/20261207-01-forecast-table.md         |   8 -
+ tasks/writer/20261208-01-pr-review-author-plans.md |  34 -
+ 320 files changed, 39 insertions(+), 5526 deletions(-)

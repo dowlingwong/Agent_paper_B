@@ -1,0 +1,43 @@
+deepthought
+dwong
+12100
+40
+ 01:54:48 up 115 days, 19:14,  1 user,  load average: 1.64, 1.48, 1.29
+              total        used        free      shared  buff/cache   available
+Mem:            503          70         294           3         138         425
+Swap:             3           3           0
+work:/work_storage/work                                             1.1T  385G  675G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+0, NVIDIA GeForce GTX TITAN X, 12288 MiB, 102 MiB, 0 %
+1, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %
+2, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %
+3, NVIDIA GeForce GTX TITAN X, 12288 MiB, 3 MiB, 0 %
+TMUX
+no server running on /tmp/tmux-12100/default
+PAPERB_PS
+END
+CONDOR_Q
+friemer ID: 760341  12/10 09:47      _      1      _      1 760341.0
+dwong   ID: 760362  12/13 01:52      _      1      _      1 760362.0
+
+Total for query: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended 
+Total for all users: 2 jobs; 0 completed, 0 removed, 0 idle, 2 running, 0 held, 0 suspended
+
+CONDOR_GPU
+Name                                         Gpus GpusFree State     Activity
+slot1@deepthought.etp.kit.edu                2    undefined Unclaimed Idle    
+slot1@deepthought2.etp.kit.edu               1    undefined Unclaimed Idle    
+slot1@nemo2_gpu-0a034a536e@g3606.nemo.privat 1    undefined Unclaimed Idle    
+slot1@nemo2_gpu-91d7fe3039@g3606.nemo.privat 1    undefined Drained   Idle    
+slot1@nemo2_gpu-1d4cc76bc3@g4402.nemo.privat 1    undefined Unclaimed Idle    
+slot1@nemo2_gpu-1ee7111d51@g4402.nemo.privat 1    undefined Drained   Idle    
+slot1@nemo2_gpu-325928b606@g4402.nemo.privat 1    undefined Unclaimed Idle    
+slot1@nemo2_gpu-384060fd37@g4402.nemo.privat 4    undefined Unclaimed Idle    
+slot1@nemo2_gpu-4090995394@g4402.nemo.privat 1    undefined Unclaimed Idle    
+slot1@nemo2_gpu-e029d1ec5e@g4402.nemo.privat 1    undefined Drained   Idle    
+PYTEST_ID
+    PID    PPID                  STARTED     ELAPSED USER     COMMAND
+3951598       1 Mon Nov 23 01:57:16 2026 19-23:57:31 dwong    /ceph/dwong/r1_prepare_20261025/venv/bin/python3 /work/dwong/rel-sweep1-compat-20261122/r1/scripts/c3_fake_llama_server.py -m /tmp/pytest-of-dwong/pytest-146/test_control_dryrun_end_to_end0/work/fixture.gguf --host 127.0.0.1 --port 36985 -ngl 99 -c 4096 --alias dryrun-manager -np 1
+/work/dwong/rel-sweep1-compat-20261122
+STEP5_KEY
+mode=600 size=36 mtime=2026-12-09 17:51:24.446229352 +0100 owner=dwong

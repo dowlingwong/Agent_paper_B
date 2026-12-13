@@ -1,0 +1,20 @@
+2026-12-13T00:56:46Z
+TOTAL
+
+               Total Owner Claimed Unclaimed Matched Preempting  Drain Backfill BkIdle
+
+  X86_64/LINUX   599     1     570        22       0          0      6        0      0
+
+         Total   599     1     570        22       0          0      6        0      0
+GPU_SLOTS
+Name                                         Machine                  Cpus GPUs GPUs_DeviceName            State     Activity
+slot1@deepthought.etp.kit.edu                deepthought.etp.kit.edu  10   2    NVIDIA GeForce GTX TITAN X Unclaimed Idle    
+slot1@deepthought2.etp.kit.edu               deepthought2.etp.kit.edu 32   1    NVIDIA L40S                Unclaimed Idle    
+slot1@nemo2_gpu-0a034a536e@g3606.nemo.privat g3606.nemo.privat        16   1    NVIDIA L40S                Unclaimed Idle    
+slot1@nemo2_gpu-91d7fe3039@g3606.nemo.privat g3606.nemo.privat        16   1    NVIDIA L40S                Drained   Idle    
+slot1@nemo2_gpu-1d4cc76bc3@g4402.nemo.privat g4402.nemo.privat        16   1    NVIDIA H200                Unclaimed Idle    
+slot1@nemo2_gpu-1ee7111d51@g4402.nemo.privat g4402.nemo.privat        16   1    NVIDIA H200                Drained   Idle    
+slot1@nemo2_gpu-325928b606@g4402.nemo.privat g4402.nemo.privat        16   1    NVIDIA H200                Unclaimed Idle    
+slot1@nemo2_gpu-384060fd37@g4402.nemo.privat g4402.nemo.privat        64   4    NVIDIA H200                Drained   Idle    
+slot1@nemo2_gpu-4090995394@g4402.nemo.privat g4402.nemo.privat        16   1    NVIDIA H200                Drained   Idle    
+slot1@nemo2_gpu-e029d1ec5e@g4402.nemo.privat g4402.nemo.privat        16   1    NVIDIA H200                Drained   Idle    

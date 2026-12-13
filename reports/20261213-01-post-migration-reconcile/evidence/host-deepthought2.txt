@@ -1,0 +1,22 @@
+deepthought2
+dwong
+12100
+128
+ 01:54:50 up 72 days,  8:58, 12 users,  load average: 8.38, 8.37, 8.71
+               total        used        free      shared  buff/cache   available
+Mem:            1006         108         337           0         569         898
+Swap:              0           0           0
+work:/work_storage/work                                             1.1T  385G  675G  37% /work
+[2a00:1398:5:fe01:3eec:efff:fe38:7926],[129.13.101.127]:/ceph_data  1.4P 1000T  332T  76% /ceph
+0, NVIDIA L40S, 46068 MiB, 12303 MiB, 92 %
+1, NVIDIA L40S, 46068 MiB, 12303 MiB, 99 %
+TMUX
+mem_sample_G1_jobA: 1 windows (created Tue Oct 20 19:23:56 2026)
+mem_sample_G1_jobB: 1 windows (created Tue Oct 20 19:39:49 2026)
+PAPERB_PS
+END
+GPU_APPS
+725240, 12294 MiB
+726300, 12294 MiB
+ 725240 bmaier   Sat Dec 12 14:57:37 2026 python -m study.train --manifest /work/bmaier/cmlfccee/runs/cml_common16_200k_gpu0_seed42/source/experiments/splits.json --objective cml --head common --dimen
+ 726300 bmaier   Sat Dec 12 14:57:43 2026 python -m study.train --manifest /work/bmaier/cmlfccee/runs/cml_native3_200k_gpu1_seed42/source/experiments/splits.json --objective cml --head native --dimens

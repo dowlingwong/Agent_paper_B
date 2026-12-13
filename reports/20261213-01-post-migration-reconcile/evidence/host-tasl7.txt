@@ -1,0 +1,25 @@
+TASL-7
+dowling
+1011
+24
+ 16:54:56 up 5 days, 16:10,  0 users,  load average: 0.02, 0.03, 0.00
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          27           0          33          59
+Swap:              1           0           1
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 48 MiB, 0 %
+TMUX
+error connecting to /tmp/tmux-1011/default (No such file or directory)
+PAPERB_PS
+END
+LOCKS
+total 20
+drwxrwxr-x  4 dowling dowling 4096 Dec  3 20:12 .
+drwxr-xr-x 21 dowling dowling 4096 Nov 25 22:52 ..
+drwxrwxr-x  2 dowling dowling 4096 Nov  4 08:55 bin
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-0-3.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-12-15.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-16-31.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 20:12 cpus-4-7.lock
+-rw-rw-r--  1 dowling dowling    0 Dec  3 08:29 gpu0.lock
+drwx------  2 dowling dowling 4096 Nov 15 13:24 _to_delete
+-rw-rw-r--  1 dowling dowling   76 Nov 18 17:18 trackp_evidence.log

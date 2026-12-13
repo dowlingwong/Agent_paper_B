@@ -1,0 +1,15 @@
+Step5 key and relay-config state on deepthought, compute/20261213-01, 2026-12-13T00:54Z.
+No credential file was read; only stat metadata and the public config file's hash.
+
+/home/dwong/STEP_API_KEY
+mode=600 size=36 mtime=2026-12-09 17:51:24.446229352 +0100 owner=dwong
+(mode 600, unchanged since 9 Dec; content not read)
+
+/ceph/dwong/qwen4_20261206/step5-config-air-outer-20261209.json
+sha256 c52a8902ed1be2d968b2df4784a7fa9ca9404afa4b42b798845ad9b4ae81ff6d
+mode=644 mtime=2026-12-09 18:51:49 +0100
+Expected config sha256 from report 157: c52a8902...  -> MATCH.
+Endpoint published in report 157: https://co.air-outer.com/v1, requested_model step-5.
+
+Known charges from that line (reports 157/162), no new spend this round:
+smoke CNY 0.003615 + infer+freeze CNY 1.340184 = CNY 1.343799 of the CNY 30 cap.

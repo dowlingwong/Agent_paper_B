@@ -1,0 +1,30 @@
+ucrtasl
+zli538
+1008
+96
+ 16:55:13 up 72 days,  3:19,  2 users,  load average: 13.55, 14.55, 15.21
+               total        used        free      shared  buff/cache   available
+Mem:             503          77         218          10         207         412
+Swap:             17          10           7
+0, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 15436 MiB, 60 %
+1, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 15730 MiB, 71 %
+2, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+3, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+4, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+5, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+6, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+7, NVIDIA RTX 6000 Ada Generation, 49140 MiB, 5 MiB, 0 %
+TMUX
+perm: 1 windows (created Mon Dec  7 14:43:10 2026)
+perm2: 1 windows (created Tue Dec  8 11:53:05 2026)
+PAPERB_PS
+END
+PANES
+perm %0 dead=0 cmd=bash start="bash /data3/zhixu/LIBERO-PeRM/.local/criteria_audit/tmux_relay_start_20261207.sh"
+perm2 %31 dead=0 cmd=bash start="bash /data3/zhixu/LIBERO-PeRM/.local/criteria_audit/tmux_relay_start_20261208.sh"
+GPU_APPS
+651894, 15380 MiB
+652716, 15674 MiB
+WHO
+chuyingli pts/37       2026-12-12 15:12 (100.77.216.14)
+yuanliu  pts/34       2026-12-09 20:51 (100.109.88.1)
