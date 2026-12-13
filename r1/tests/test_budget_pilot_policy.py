@@ -9,7 +9,7 @@ from r1.c3.budget_pilot import PilotStop, digest, search_cells
 from r1.tests.test_budget_pilot import build
 
 
-TEMPLATE = (Path(__file__).parent / "fixtures/budget_pilot/rev3.txt").read_bytes()
+TEMPLATE = (Path(__file__).parent / "fixtures/budget_pilot/p1.txt").read_bytes()
 REVIEW = b"fixture only"
 PLAN = digest("current")
 
@@ -33,7 +33,7 @@ def validate(note, auth):
     return P.validate_signature(note, TEMPLATE, auth, current_plan_sha256=PLAN, acceptance=REVIEW)
 
 
-def test_coordinator_literal_and_21_rev3_bindings():
+def test_coordinator_literal_and_19_p1_bindings():
     note, auth = example()
     assert validate(note, auth)["signed_by"] == "coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)"
     for k in auth.bindings:
@@ -165,7 +165,20 @@ def test_full_retry_receipt_requires_only_new_cell_ids(roots):
         from r1.c3.budget_pilot import reconcile
         records.append(dict(trials=rows, counts=reconcile(c, rows), start=start, terminal=start, audit=audits))
         forecasts[c.key] = 0
-    assert P.verified_usage(root, records, 1, forecasts) == ((P.Usage(0,160,0,40,0),)*2, True)
+    from r1.c3 import budget_pilot_batch as bridge
+    instance = cells[0].start.instance
+    order = [f"{c.name[0]}:{c.W}:search:0:{instance}" for c in cells]
+    receipt = dict(root_id=cells[0].start.key, task=cells[0].start.node, attempt=2,
+                   status="complete", order=order, start_hash=start, restore_hash=start,
+                   seed_sets=[[instance, *root["audits"]]] * 4,
+                   resources=dict(worker_runs=0, manager_calls=320),
+                   checksums=dict(zip(order, map(bridge.trace_digest, records))))
+    for patch in (dict(attempt=1), dict(order=order[::-1]), dict(restore_hash=digest(99)),
+                  dict(seed_sets=[]), dict(resources=dict(worker_runs=1, manager_calls=320)),
+                  dict(checksums={})):
+        with pytest.raises(PilotStop):
+            bridge.check_completed(root, 1, records, forecasts, dict(receipt, **patch))
+    assert bridge.check_completed(root, 1, records, forecasts, receipt) == ((P.Usage(0,160,0,40,0),)*2, True)
     with pytest.raises(PilotStop):
         P.verified_usage(root, records, 0, forecasts)
     with pytest.raises(PilotStop):
@@ -196,3 +209,17 @@ def test_seven_checked_closes_including_last_loss(roots):
     for changes in (dict(stopped=True), dict(unpaid_ms=5), dict(spent_ms=65*P.HOUR)):
         with pytest.raises(PilotStop):
             close(rows, **changes)
+
+
+def test_p1_rejects_stale_template_and_single_lane():
+    note, auth = example()
+    assert len(auth.bindings) == 19
+    old = (Path(__file__).parent / "fixtures/budget_pilot/rev3.txt").read_bytes()
+    with pytest.raises(PilotStop, match="P1 template"):
+        P.validate_signature(note, old, auth, current_plan_sha256=PLAN, acceptance=REVIEW)
+    for key in ("batch_scheduler_commit", "scheduler_tier_e_delta_acceptance_sha256"):
+        with pytest.raises(PilotStop, match="fixed"):
+            validate(*example(**{key: "1" * len(P.fields(TEMPLATE)[key])}))
+    note, auth = example(cleared_lanes="1")
+    with pytest.raises(PilotStop, match="unresolved"):
+        validate(note, replace(auth, bindings=dict(auth.bindings, cleared_lanes="1")))

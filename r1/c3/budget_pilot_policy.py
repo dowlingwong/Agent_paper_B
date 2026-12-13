@@ -16,7 +16,7 @@ from .budget_pilot import TASKS, check_root, digest, require, search_cells, vali
 
 SIGNER = "coordinator (R1-COORDINATOR-EXPERIMENT-AUTHORITY)"
 ROW = "R1-B-BUDGET-PILOT-P"
-REV3_BLOCK = "08dbf1433b0204f177592606129a2deb3862f05f41597962e0cc67355c4ca021"
+P1_BLOCK = "771e3c7df015c2033653d44ad44ce47a7038d0073a91f61d59468fe4e055def7"
 HOUR = 3600000
 LOSSES = {"host_preemption", "device_loss"}
 
@@ -53,7 +53,7 @@ def validate_signature(note, template, authority, *, current_plan_sha256, accept
     Review projection replaces the three signature lines and two review fields
     with their draft values. All other bytes, including surrounding prose, stay.
     """
-    require(sha(template) == REV3_BLOCK, "wrong rev 3 template")
+    require(sha(template) == P1_BLOCK, "wrong P1 template")
     require(authority.row_id == ROW and authority.signer == SIGNER and valid_hash(current_plan_sha256)
             and current_plan_sha256 == authority.plan_sha256, "stale or wrong PLAN authority")
     require(sha(note) == authority.signed_note_sha256, "unpublished note")
@@ -66,7 +66,7 @@ def validate_signature(note, template, authority, *, current_plan_sha256, accept
     expected, actual = fields(template), fields(block)
     require(list(expected) == list(actual), "rev 3 schema mismatch")
     pins = {k for k, v in expected.items() if v == "<pin>"}
-    require(set(authority.bindings) == pins and len(pins) == 21, "incomplete review bindings")
+    require(set(authority.bindings) == pins and len(pins) == 19, "incomplete review bindings")
     require(actual["approved"] == "true" and actual["signed_by"] == SIGNER, "unsigned or wrong signer")
     utc = actual["signed_utc"]
     require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", utc), "missing UTC")
@@ -80,7 +80,7 @@ def validate_signature(note, template, authority, *, current_plan_sha256, accept
             elif k == "run_id":
                 ok = re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", v) and v.lower() not in {"null", "none", "tbd"}
             elif k == "cleared_lanes":
-                ok = v in ("1", "2")
+                ok = v == "2"
             elif k == "tier_e_review_path":
                 path = PurePosixPath(v)
                 ok = (path.is_relative_to("docs/r1/reviews") and ".." not in path.parts
@@ -193,7 +193,7 @@ def check_close(roots, stage_pin, commands, snapshot):
 
 def _replay(roots, stage_pin, commands, s, index, candidate_ms, *, closing):
     require(s.stopped is False and s.fresh is True, "STOP or stale accounting")
-    require(type(s.lanes) is int and s.lanes in (1, 2), "uncleared lanes")
+    require(type(s.lanes) is int and s.lanes == 2, "uncleared lanes")
     require(len(commands) == len(roots) and all(root["start"]["node"] == TASKS[i//8]
             for i, root in enumerate(roots) if i < 56), "wrong roster order")
     require(len({r["start"]["instance"] for r in roots}) == 56, "duplicate start")
