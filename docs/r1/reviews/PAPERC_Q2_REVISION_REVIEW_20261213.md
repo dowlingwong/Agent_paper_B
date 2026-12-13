@@ -260,3 +260,75 @@ Scratch worktree `~/.paperb-coordinator/rev-q2-20261213` (detached at `fdd72df72
 (absolute operating characteristics; seeds 11 and 12), `tree_null.py` (seed 20261213), `grid_t.py` /
 `grid_t.txt` (Student-t grid, writer's seed). All synthetic; anaconda base Python 3.11.5, NumPy 1.24.3,
 SciPy for t quantiles.
+
+## Re-check 13 Dec (v2)
+
+| Item | Value |
+|---|---|
+| Candidate | branch `writer-20261213-08-paperc-q2-v2` @ `21f2f1cb784a596a87741a2741cac9baaca48931` (one commit on `fdd72df72`, adds two files; `git diff --check` clean; all relative links resolve) |
+| Files | `docs/r1/proposals/PAPERC_Q2_DIGITS_E2_V2_20261213.md` (`47aa6481…dab6`), `…_V2_20261213.txt` (`d7eb56aa…e479`) |
+| Writer report | `origin/coord/writer` `200dea886` (`reports/20261213-08-paperc-q2-v2.md`) |
+| Data boundary | unchanged: candidate, published reports and synthetic runs only; no export, sealed capture or host |
+
+**Verdict: ACCEPTED for the development-only step (option A: reviewed read-only export and desk freeze).
+Collection stays deferred and is still not accepted.** v2 does not request a stage. All three blocking
+items and the three majors are resolved for the purpose of the desk freeze. The remaining items below
+must be fixed before the post-freeze precision rerun, not before the export.
+
+**Reproduction.** I extracted the embedded block (SHA-256 `f85b0b9f…2016`, matching the report) and ran it
+with Python 3.11.5, NumPy 1.24.3, SciPy 1.11.1 and one BLAS thread. The output is **byte-identical**
+(`d7eb56aa…e479`, header plus 876 rows; 29.9 s, 135 MiB peak RSS). Every quoted figure checks against
+the output:
+- per-test 192-root no-loss detection .9937/.8653/.8623/.9921; sequence .9937/.8613/.7598/.7560;
+- joint detection .3519/.7560/.9669/.9992 without loss and .2540/.3848/.2425/.0676 with loss; stress
+  .0821/.2928/.6684/.9382;
+- flat dev-like effect: 0/10,000 experiments beat aK at every n; weak and strong effects .1368 and .9976;
+- pass counts 1/12/40/36 of 54 cells.
+
+A separate explicit-root implementation of cell 189 (10,000 experiments, own RNG, per-root Student-t)
+gives sequence power .9931/.8593/.7615/.7574 and marginal null size .022–.025. This agrees with the
+grouped-moment shortcut within Monte Carlo error. The G2 digits A1 moments recompute exactly with
+`r1.c3.labels.moments`: μ = −0.00016994067669144936, τ = 0.008295351405661953, floor 0.000991998420565866.
+
+| Item | Status | Evidence in v2 |
+|---|---|---|
+| B1 late action gate | **Resolved** | STOP if a1 ≡ aK on late roots. Requires both actions, ≥ 8 vs a0 and ≥ 4 each vs aI, aK, aD (`support()`), and ≥ 4 eligible late roots per leaf. A split that only separates early from late fails. |
+| B2 interval and size rule | **Resolved for the interval; criterion residual r1** | Paired Student-t is simulated directly with no surrogate. No-loss mean null size is .024–.025 for all four contrasts. The point cutoff at .025 is dropped in favour of Wilson upper ≤ .030. |
+| B3 joint sizing | **Resolved as a method** | The full a0 → aI → aK → aD sequence is sized jointly on the same roots. Profiles come from Dirichlet(counts + 1); both switch directions are included. `loo_inputs` takes held-out effects and never in-sample leaves. Loss is simulated at .001 per branch. The fixture effects (±.001) are explicitly hypothetical, and real inputs come only after the freeze. |
+| M1 fit vs score population | **Resolved** | Early rows are auxiliary, with late support required per leaf and disclosed. Feasibility uses only late, held-out predictions. |
+| M2 fresh eligibility on dev rows | **Resolved** | The same filter applies to every dev point, with the 24 → 15 → surviving flow and tie counts recounted. |
+| M3 partial branch loss | **Resolved as specified; residual r2** | Loss is simulated. An optional missingness code, with a [−1, 1] completion envelope that is valid without assuming missing at random, needs explicit approval. Without it, any loss stops. |
+| m1 a0 reproduction, pinned constants | Resolved | Numbers pinned. Recompute against `bayes_threshold/v1` at all 24 points; any mismatch stops. |
+| m2, m3, m4, m5, m7 | Resolved | Covered: redundant feature disclosed; LOO rule (≥ 16/24 split stability, ≤ 3 late changes, ≥ 4 held-out per action); weight estimand; forced-path A/A on two roots with identical keys; margin anchor. |
+
+**Remaining items (non-blocking for the export and freeze; fix before the post-freeze rerun):**
+
+- **r1, size screen still dominated by Monte Carlo noise.** Without loss, mean null sizes are nominal
+  (.024–.025), yet most null-cell failures come only from a pointwise Wilson upper > .030 on one of five
+  rates: 14/17 cells at 96, 19/23 at 192, 12/12 at 384 and 18/18 at 768. At R = 10,000 a correctly sized
+  test fails this per cell about a third of the time, so the "all checks pass" counts (12/40/36) understate
+  feasibility. Before the rerun, predefine either R ≥ 50,000 for null rows or a rule that fails a cell
+  only on evidence of excess (for example a Bonferroni-simultaneous Wilson lower limit above .025).
+- **r2, loss makes a cohort fragile, not just less powerful.** With [−1, 1] completions, one lost switch
+  root swamps an effect of about .001. Joint power with loss falls as n grows (.3848 at 192, .0676 at 768),
+  and zero cells pass with loss. In practice a stage needs zero branch loss, which happens with probability
+  about .51 at 192 roots and .001 per branch. At stage time, offer the author a deterministic re-execution
+  of an infrastructure-lost branch from the same snapshot and keys. It is not outcome-dependent, and the
+  new forced-path A/A can verify it bitwise. This is not needed for the freeze.
+- **r3, likely outcome.** The dev-like flat effect never beats always-keep, and the dev between-root
+  heterogeneity is about 2.6 × 10⁻⁷. The freeze will most likely STOP at the action gate or at the
+  held-out discard-mean check. That is the intended cheap early exit and is disclosed.
+
+**Author separation.** Correct. Only the reviewed read-only per-root export for s54072–s54095 and the
+development desk freeze need the author. Freeze, gate, LOO and the resized simulation are Local/desk work.
+Collection, a cohort, resources and a stage remain separate later decisions. Fresh collection is still
+deferred.
+
+**Recorded AUTHOR reply text.** It still fits: read-only dev export plus desk freeze, late action-table
+STOP, Student-t or symmetric bootstrap-t, full-sequence sizing before re-review, and no fresh cohort. v2
+commits to Student-t, which is covered by that wording. Optionally add "late eligibility recount and
+leave-one-out stability" and "including branch loss" to match v2's own proposed reply and draft row
+R1-PAPERC-Q2-DEV-FREEZE.
+
+Re-check artifacts: scratch worktree `~/.paperb-coordinator/rev-q2-20261213` (now detached at `21f2f1cb7`),
+`.rev2/sim2.py`, `.rev2/out2.txt`, `.rev2/explicit.py`.
