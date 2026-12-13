@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 66cd5088c6a48c4cbc97874e597ecd0d9f673671 (hold LIFTED 13 Dec) · manuscript main 5cc66c5
+# State — 13 Dec 2026 · research `main` 9e44891ca (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -41,6 +41,12 @@ Compute 6ee93607. **Migration phase 1 (Local .scratch + .local-round) RUNNING** 
 remove; protected/active/recent/nested-worktree paths skipped). Writer delivered writer/20261213-03 (manuscript ab203ef6; 8 main pages, three
 layouts) → same Tier D reviewer re-checking.
 
+**03:37 inspection:** holder OK. **Compute pane exited** 03:35 (status 124: one DSH invocation exceeded the 20-min limit while waiting on its
+own local suite for compute/20261213-02; no remote job; suite PID 47611 still running) → restarted Compute once (recovery round). Writer
+-04 minors (a60f96ee) diff-checked (exactly the two edits) → merged to manuscript main 31a0483b (three layouts rc 0, 0 undefined, 0 overfull)
+→ research pin papers/manuscript 0e910ea0 → 31a0483b on main 9e44891c (D8 OK). Migration phase 1 running (6 items done at 03:37).
+Note: internal free space 248 → 240 GiB during the round (worker test runs; migration writes only to the drive).
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -76,7 +82,7 @@ Workers move or delete nothing until "migration closed".
 ### Writer — GPT-6.3 Astra, high, Codex CLI (`paperb-writer`)
 00. `writer/20261213-90` storage inventory (report only) — FIRST
 0. `writer/20261213-02` D.3c draft X2 + M4–M7 (small, first)
-1a. `writer/20261213-04` two re-check minors (then coordinator merges to manuscript main) — -03 ab203ef6 ACCEPTED WITH MINORS (4d36ad5d)
+1a. DONE: ICML rewrite merged → manuscript main 31a0483b (8a8cc77b → ab203ef6 → a60f96ee; review 05560607 + re-check 4d36ad5d); research pin 9e44891c
 1. `writer/20261213-01` ICML rewrite (delivered 8a8cc77b; review CHANGES REQUIRED → -03): reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
    three outcome previews from released aggregates only
 
