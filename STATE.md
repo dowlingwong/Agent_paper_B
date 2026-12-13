@@ -381,6 +381,10 @@ binds launch-01; addendum r2). Proposer pid 3323523 still holding TASL-7 (≈0.8
 
 **23:38 heartbeat:** holder OK; all idle between rounds; Compute picks up "D.3c launch-02 go" (addendum C 17430fcd on main b0b5c82f) next round.
 
+**14 Dec 00:08 inspection:** D.3c launch-02 STOP (sidecar argv still named the old runtime.json; 0 campaigns, lease held 0.11 s) → attempt 3 authorized
+with two extra gates (static path/hash walk of every bound path incl. argv; D.3c reviewer check of the -03 bindings before addendum D). Proposer
+≈1.96 GPU-h held. Local -18 and Writer rounds: housekeeping only.
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
