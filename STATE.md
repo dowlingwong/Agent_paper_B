@@ -122,6 +122,9 @@ Gate execution card issued: compute/20261213-08 (deepthought; $PY arms_t0 venv; 
 step-5 push; coordinator fast-forwards after hash-only checks; statistical STOP on primary → publish and stop). Coordinator watches the
 transfer branches each round (and between rounds when a push is reported).
 
+**10:08 inspection:** holder OK; panes alive. No gate transfer branch yet (Compute's next round picks up compute/20261213-08; watcher
+armed). Writer idle → writer/20261213-13 Paper C outline + theory draft. Migration 172 items; free 282 GiB.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
@@ -167,6 +170,7 @@ Workers move or delete nothing until "migration closed".
 3. `writer/20261213-06` Design: Paper C Q2 revision + precision simulation
 3b. DONE ablation design v1.1 750bb50a ACCEPTED (19ffb744) → AUTHOR item 7; `writer/20261213-12` two minors
 4. DONE `writer/20261213-09` (24dea8d2; coordinator check: 65 GPU-h all-in, n>560 → defer) — budget sheet in AUTHOR item 5
+6. `writer/20261213-13` Paper C ICML outline + theory draft (placeholders) — NEXT
 5. DONE `writer/20261213-08` Paper C Q2 v2 21f2f1cb — re-check 86963992 ACCEPTED for option A (dev export + desk freeze) only; AUTHOR item 6
 1a. DONE: ICML rewrite merged → manuscript main 31a0483b (8a8cc77b → ab203ef6 → a60f96ee; review 05560607 + re-check 4d36ad5d); research pin 9e44891c
 1. `writer/20261213-01` ICML rewrite (delivered 8a8cc77b; review CHANGES REQUIRED → -03): reconcile 68858d76 + pending writer branches; eight-page argument; four figures; discussion;
