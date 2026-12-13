@@ -1,0 +1,10 @@
+{
+ "base_url": "http://100.106.74.51:8096/v1",
+ "cache_prompt": false,
+ "context_tokens": 32768,
+ "model": "gemma4_31b",
+ "model_file_sha256": "2959c1b0a4f792493bb0092846ea06aec54547e47be979c282634d938d501b75",
+ "schema": "manager_proposal/v2-diff",
+ "server_build_sha256": "b70f488248ba6c77c1a0750ba666e08d827fc42cfdac918726b6704aaca47d8b",
+ "thinking": false
+}
