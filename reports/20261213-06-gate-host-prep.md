@@ -22,7 +22,7 @@ No earlier report for this task existed on `origin/coord/compute`; this is the f
 ## Result (five lines)
 
 - **Gate host: `deepthought`.** It sees the two T0 release roots under `/work` and the staged G.5 tree
-  and table under `/ceph`; load was 1.20 at 07:10Z, 40 logical CPUs, `/work` 675 G free and `/ceph`
+  and table under `/ceph`; load was 1.20 at 06:10Z, 40 logical CPUs, `/work` 675 G free and `/ceph`
   333 T free. The gate is CPU-only.
 - **Clean checkout ready at `/work/dwong/c3_gate_read_20261212/checkout`**, detached at
   `bc28e7230b702b65a851fe38c546a7e01ad27e2e`, `git status --porcelain` empty, `origin/main` equal,
@@ -47,7 +47,7 @@ in the draft block; the current wrapper `2973deb8…` must not be assumed after 
 
 ## 1. Gate host and checkout (values-free facts)
 
-Observed 2026-12-13 around 07:10Z, read-only:
+Observed 2026-12-13 around 06:10Z, read-only:
 
 | Item | Value |
 |---|---|
