@@ -30,6 +30,10 @@ writer-20261213-01-icml-rewrite 8a8cc77b; 7 main pages; three layouts build) →
 writer/20261213-02 (draft ca52f5b1, sha 56ccbbe5; X2 + M4–M7) → diff check waits for Local X1. Local on local/20261213-01 (gate wrapper).
 Migration: waiting for the three inventories (cards -90).
 
+**02:37 inspection:** holder OK; panes alive. Compute 90 inventory delivered (6ee93607; 257 paths ~54 GiB: 163 DONE / 91 KEEP / 3 ACTIVE;
+TSV f4eae5ce saved to ~/.paperb-coordinator/migration-20261213/). Local pushed local-20261213-01-gate-wrapper-recovery dc1f709a (no report
+yet) and is on X1 (local/20261213-08, step ~151); card 90 not yet done. Writer active (no new report). Migration waits for Local + Writer inventories.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
