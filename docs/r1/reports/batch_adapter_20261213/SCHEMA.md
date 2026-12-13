@@ -60,8 +60,13 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
   `arm`, `gpu_uuid`, `host.run_root` and `host.alias` (BATCH_EXECUTION §1).
   The executable is **allowlisted** to `python*`, `bash`, `sh`, `dash` or `zsh`;
   exactly one non-flag argument must be an absolute stage-local script path
-  that resolves (symlinks included) under `host.run_root` or `host.code_root`;
-  relative paths are refused. The wrapper re-checks the resolved script (and refuses a symlink or a target outside the stage root) immediately before `Popen`. Inline-code
+  that exists as a regular non-symlink file under `host.run_root` or
+  `host.code_root`; relative paths are refused. A path-valued executable must
+  also be an existing regular non-symlink file under a stage root. Flags are
+  restricted to reviewed no-value flags; the validated script index and sha256
+  are recorded and passed to the wrapper, which re-checks the executable, the
+  exact index, both roots and the digest immediately before `Popen` (a symlink,
+  hardlink or rename planted after validation is refused). Inline-code
   flags (`-c`, `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and a
   program that takes an embedded command (`awk`, `ssh`, `env`, `xargs`, ...) is
   refused by the executable allowlist, so an indirect executor cannot be

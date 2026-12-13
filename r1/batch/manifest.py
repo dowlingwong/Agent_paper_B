@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .util import canonical_json, sha256_bytes
+from .util import canonical_json, sha256_bytes, sha256_file
 
 SCHEMA = "r1.batch.stage/v1"
 
@@ -62,6 +62,15 @@ class ManifestError(ValueError):
 
 
 @dataclass(frozen=True)
+class CommandSpec:
+    """The exact command the validator approved and the script it will run."""
+
+    command: tuple[str, ...]
+    script_index: int
+    script_sha256: str
+
+
+@dataclass(frozen=True)
 class Root:
     root_id: str
     command: tuple[str, ...]
@@ -75,6 +84,8 @@ class Root:
     gpu_hours: float = 0.0
     cpu_hours: float = 0.0
     money_cny: float = 0.0
+    script_index: int = 1
+    script_sha256: str = ""
 
 
 @dataclass(frozen=True)
@@ -149,7 +160,11 @@ def _is_under(path: str, root: str) -> bool:
         return False
 
 
-def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()) -> tuple[str, ...]:
+SAFE_INTERPRETER_FLAGS = frozenset({"-u", "-B", "-O", "-OO", "-S", "-q", "-v"})
+SAFE_SHELL_FLAGS = frozenset({"-u", "-e", "-x", "-v", "-n"})
+
+
+def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()) -> CommandSpec:
     if not isinstance(command, (list, tuple)) or not command or not all(isinstance(p, str) and p for p in command):
         raise ManifestError(f"{where}: command must be a non-empty list of non-empty strings")
     if any("\x00" in p or "\n" in p for p in command):
@@ -163,8 +178,7 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
         )
     if "/" in command[0]:
         # A bare name resolves on PATH; any path-valued executable must stay
-        # under a stage root.  Checking only the basename would accept a foreign
-        # binary that merely calls itself ``python3``.
+        # under a stage root and be the same regular file the validator saw.
         if ".." in Path(command[0]).parts:
             raise ManifestError(f"{where}: command executable path escapes its root: {command[0]!r}")
         if not os.path.isabs(command[0]):
@@ -177,10 +191,23 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
                 f"{where}: command executable {command[0]!r} is outside the stage run/code roots; "
                 "batch execution may only run a stage-local executable"
             )
+        executable = Path(command[0])
+        if executable.is_symlink():
+            raise ManifestError(f"{where}: command executable {command[0]!r} must not be a symlink")
+        if not executable.is_file():
+            raise ManifestError(f"{where}: command executable {command[0]!r} must be an existing regular file")
+        if not any(
+            executable.resolve().is_relative_to(Path(root).resolve()) for root in allowed_roots
+        ):
+            raise ManifestError(
+                f"{where}: command executable {command[0]!r} resolves outside the stage run/code roots"
+            )
     shell = exe in SHELL_EXECUTABLES
     interpreter = exe in INLINE_EXECUTABLES or exe.startswith("python")
-    script_args: list[str] = []
-    for arg in command[1:]:
+    safe_flags = SAFE_SHELL_FLAGS if shell else SAFE_INTERPRETER_FLAGS if interpreter else frozenset()
+    script_index: int | None = None
+    script_sha256 = ""
+    for index, arg in enumerate(command[1:], start=1):
         if arg.startswith("-"):
             if arg in INLINE_FLAGS:
                 raise ManifestError(f"{where}: inline-code flag {arg!r} is refused; use a script under the stage root")
@@ -188,19 +215,21 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
                 raise ManifestError(f"{where}: shell flag {arg!r} would evaluate inline code")
             if interpreter and not arg.startswith("--") and any(flag in arg[1:] for flag in "eEp"):
                 raise ManifestError(f"{where}: interpreter flag {arg!r} would evaluate inline code")
+            if arg not in safe_flags:
+                raise ManifestError(
+                    f"{where}: flag {arg!r} is not an allowed boolean flag; valued flags can hide the "
+                    "script argument, so only the reviewed no-value flags are accepted"
+                )
             continue
         if "$(" in arg or "`" in arg or "${" in arg:
             raise ManifestError(f"{where}: command argument contains shell substitution {arg!r}")
-        if "/" in arg or arg.endswith(SCRIPT_SUFFIXES):
+        if script_index is None:
             if ".." in Path(arg).parts:
                 raise ManifestError(f"{where}: command path escapes its root: {arg!r}")
             if not os.path.isabs(arg):
                 # The wrapper runs with cwd=run_dir, which is a per-attempt
                 # subdirectory of run_root; a relative path cannot be
                 # validated once and then trusted in that different base.
-                # Require absolute paths so the validated target is the one
-                # executed, and so a symlink anywhere under run_root is
-                # resolved by _is_under before the unit starts.
                 raise ManifestError(
                     f"{where}: command script {arg!r} must be an absolute path under the stage "
                     "run/code roots; relative script paths are refused"
@@ -210,14 +239,28 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
                     f"{where}: command script {arg!r} is outside the stage run/code roots; "
                     "batch execution may only run stage-local scripts"
                 )
-            script_args.append(arg)
-    if len(script_args) != 1:
+            script = Path(arg)
+            if script.is_symlink():
+                raise ManifestError(f"{where}: command script {arg!r} must not be a symlink")
+            if not script.is_file():
+                raise ManifestError(f"{where}: command script {arg!r} must be an existing regular file")
+            if not any(script.resolve().is_relative_to(Path(root).resolve()) for root in allowed_roots):
+                raise ManifestError(
+                    f"{where}: command script {arg!r} resolves outside the stage run/code roots"
+                )
+            script_index = index
+            script_sha256 = sha256_file(script)
+            continue
+        if "/" in arg or arg.endswith(SCRIPT_SUFFIXES):
+            raise ManifestError(
+                f"{where}: exactly one stage-local script argument is allowed; extra path {arg!r} is refused"
+            )
+    if script_index is None:
         raise ManifestError(
-            f"{where}: exactly one stage-local script argument is required, found {len(script_args)}; "
-            "the scheduler runs a script, not an embedded command"
+            f"{where}: exactly one stage-local script argument is required; the scheduler runs a script, "
+            "not an embedded command"
         )
-    return tuple(command)
-
+    return CommandSpec(tuple(command), script_index, script_sha256)
 
 def _check_int(obj: dict, key: str, where: str, *, minimum: int, maximum: int | None = None) -> int:
     value = _need(obj, key, int, where)
@@ -310,7 +353,7 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         _check_text(arm, where, "arm")
         if raw.get("gpu_uuid"):
             _check_text(str(raw["gpu_uuid"]), where, "gpu_uuid")
-        command = _check_command(_need(raw, "command", (list, tuple), where), where, tuple(allowed_roots))
+        spec = _check_command(_need(raw, "command", (list, tuple), where), where, tuple(allowed_roots))
         seed = raw.get("seed")
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
             raise ManifestError(f"{where}: seed must be an integer or null")
@@ -330,7 +373,7 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         roots.append(
             Root(
                 root_id=root_id,
-                command=command,
+                command=spec.command,
                 task=task,
                 arm=arm,
                 repeat=int(raw.get("repeat", 0)),
@@ -341,6 +384,8 @@ def validate(obj: dict[str, Any]) -> StageManifest:
                 gpu_hours=gpu_hours,
                 cpu_hours=cpu_hours,
                 money_cny=money_cny,
+                script_index=spec.script_index,
+                script_sha256=spec.script_sha256,
             )
         )
 

@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .util import atomic_write_json, iso, utcnow
+from .util import atomic_write_json, iso, sha256_file, utcnow
 
 SCHEMA = "r1.batch.status/v1"
 _KEEP = {"status.json", "launched.json", "launcher.log", "claim"}
@@ -79,12 +79,59 @@ def _read(path: Path) -> dict | None:
         return {"state": "corrupt"}
 
 
+def _under(path: Path, roots: list[Path]) -> bool:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        return False
+    return any(resolved.is_relative_to(root) for root in roots)
+
+
+def _verify_command(
+    command: list[str],
+    allowed_roots: list[str],
+    script_index: int | None,
+    expected_sha256: str | None,
+) -> str | None:
+    """Return a refusal reason when the approved command changed since validation."""
+    roots = [Path(root).resolve() for root in allowed_roots]
+    if not roots:
+        return "no allowed stage roots were supplied"
+    executable = Path(command[0])
+    if "/" in command[0]:
+        if executable.is_symlink():
+            return f"executable {command[0]} is a symlink at execution time"
+        if not executable.is_file():
+            return f"executable {command[0]} is not a regular file at execution time"
+        if not _under(executable, roots):
+            return f"executable {command[0]} resolves outside the stage roots"
+    if script_index is None or script_index <= 0 or script_index >= len(command):
+        return "the validated script index is missing or outside the command"
+    script = Path(command[script_index])
+    if not script.is_absolute():
+        return f"script {command[script_index]} is not absolute"
+    if script.is_symlink():
+        return f"script {command[script_index]} is a symlink at execution time"
+    if not script.is_file():
+        return f"script {command[script_index]} is not a regular file at execution time"
+    if not _under(script, roots):
+        return f"script {command[script_index]} resolves outside the stage roots"
+    if expected_sha256:
+        actual = sha256_file(script)
+        if actual != expected_sha256:
+            return f"script {command[script_index]} changed since validation"
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="r1.batch.wrapper")
     parser.add_argument("--run-dir", required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--unit-key", required=True)
     parser.add_argument("--token", required=True)
+    parser.add_argument("--allowed-root", action="append", default=[])
+    parser.add_argument("--script-index", type=int)
+    parser.add_argument("--script-sha256")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     command = list(args.command)
@@ -95,20 +142,28 @@ def main(argv: list[str] | None = None) -> int:
 
     run_dir = Path(args.run_dir).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
-    # Validation and execution are separated in time, and the stage root is
-    # writable by the units.  Re-check the script target immediately before
-    # the status write/Popen so a file planted after validation cannot turn
-    # into a symlink to a foreign script.
-    script_arg = next((arg for arg in command[1:] if os.path.isabs(arg)), None)
-    if script_arg is not None:
-        script = Path(script_arg)
-        if not script.is_file() or script.is_symlink():
-            print(f"REFUSE script is missing or a symlink at execution time: {script}", file=sys.stderr)
+    # Validation and execution are separated in time, and the stage roots are
+    # writable by the units.  Re-check the exact executable and script index the
+    # validator approved, against the approved roots, immediately before Popen.
+    if args.allowed_root:
+        problem = _verify_command(command, args.allowed_root, args.script_index, args.script_sha256)
+        if problem is not None:
+            print(f"REFUSE at execution time: {problem}", file=sys.stderr)
             return 74
-        stage_root = run_dir.parent.resolve()
-        if script.is_relative_to(stage_root) and not script.resolve().is_relative_to(stage_root):
-            print(f"REFUSE script resolves outside the stage run root: {script}", file=sys.stderr)
-            return 74
+    else:
+        # Direct adapter/wrapper calls that do not come through the production
+        # monitor have no approved roots; keep the previous-best-effort
+        # final-component symlink check for compatibility.
+        script_arg = next((arg for arg in command[1:] if os.path.isabs(arg)), None)
+        if script_arg is not None:
+            script = Path(script_arg)
+            if not script.is_file() or script.is_symlink():
+                print(f"REFUSE script is missing or a symlink at execution time: {script}", file=sys.stderr)
+                return 74
+            stage_root = run_dir.parent.resolve()
+            if script.is_relative_to(stage_root) and not script.resolve().is_relative_to(stage_root):
+                print(f"REFUSE script resolves outside the stage run root: {script}", file=sys.stderr)
+                return 74
     status_path = run_dir / "status.json"
     existing = _read(status_path)
     if existing is not None and existing.get("state") in ("pending", "running", "done", "failed"):

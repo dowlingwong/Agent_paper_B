@@ -23,7 +23,7 @@ card is the C1 rebind — see §8).
 | `r1/tests/test_batch_monitor.py` | serial, two-lane, lost ack, absence, retry streak, orphan (running and completed), charge, disk, interruption in a new process, A/A |
 | `r1/tests/test_batch_isolation.py` | two local lanes, sentinel, token-scoped cancellation, A/A pins, tmux idempotency |
 | `r1/tests/test_batch_admission.py` | manifest/exclusion (including normalised probes), admission, receipt, retry, GPU parse |
-| `r1/tests/test_batch_review_fixes.py` | round-2 through round-6 regression cases for every reviewed finding |
+| `r1/tests/test_batch_review_fixes.py` | round-2 through round-7 regression cases for every reviewed finding |
 | `r1/tests/test_batch_demo.py` | end-to-end demo manifest validates and runs at the tip |
 
 The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`](SCHEMA.md).
@@ -57,12 +57,13 @@ The interchange contract (manifest, events, status, receipt) is in [`SCHEMA.md`]
   command, `root_id`, `task`, `arm`, `gpu_uuid`, `host.run_root` and `host.alias`, so `r1.c3` and
   `r1/c3` are refused before any ledger event is written. The executable is allowlisted to
   `python*`/`bash`/`sh`/`dash`/`zsh`; exactly one stage-local script argument must be an **absolute**
-  path that resolves (symlinks included) under `host.run_root`/`host.code_root`; relative script
-  and executable paths are refused because the wrapper runs in the per-attempt `run_dir`, and the
-  wrapper re-checks the resolved script immediately before `Popen` (so a symlink planted after
-  validation is refused too). A
-  path-valued executable must be stage-local too (a foreign binary that merely calls itself
-  `python3` is refused). Inline-code flags (`-c`,
+  path that exists as a regular non-symlink file under `host.run_root`/`host.code_root`; relative
+  script and executable paths are refused. A path-valued executable must be an existing regular
+  non-symlink file under the stage roots too. Interpreter/shell flags are restricted to reviewed
+  no-value flags, so a valued flag cannot hide the script slot; the validated script index and
+  sha256 are recorded and passed to the wrapper, which re-checks the executable, that exact index,
+  both roots and the digest immediately before `Popen` (a symlink, hardlink or rename planted after
+  validation is refused). Inline-code flags (`-c`,
   `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and indirect executors (`awk`, `ssh`,
   `env`, `xargs`, `perl`, ...) are refused by the allowlist, so `chr()`, base64 and
   `python3 /tmp/x.py` indirection never reaches the scheduler.
@@ -133,7 +134,7 @@ PYTHONPATH=$PWD python3.11 -m pytest -q -p no:cacheprovider \
 | Round-2 m1: orphan event and counter | `...::test_review_m1_orphan_is_recorded_and_counted` | PASS |
 | Demo builds a stage-local manifest that validates and runs at the tip | `test_batch_demo.py::test_demo_builds_a_stage_local_manifest_that_runs_two_units` | PASS |
 
-**92 new tests pass** (`92 passed`), and the cancellation and full 92-test file set were repeated
+**97 new tests pass** (`97 passed`), and the cancellation and full 97-test file set were repeated
 without a failure. The development and matched runs use the harness interpreter (Python 3.11.5,
 pytest 7.4.0). The matched base-versus-tip result is in §5.
 
@@ -230,8 +231,8 @@ Failure-ID comparison: base 155 failed + 25 errors = 180 IDs; tip part A has the
 **0 new and 0 missing**. Part B adds no failure. `evidence/suite-compare.txt` is the side-by-side
 output of `evidence/compare_suite.py`.
 
-The +73 passed at `23075b56f` is the 73 new batch tests (base has none). The final tip adds 19
-more regression tests, so the six-file batch set is 92 tests (all passing); `r1/batch` is imported
+The +73 passed at `23075b56f` is the 73 new batch tests (base has none). Later review rounds add 24
+more regression tests, so the six-file batch set is 97 tests (all passing); `r1/batch` is imported
 only by `r1/tests/test_batch_*`, so no other test's outcome can change with those commits. The
 full-suite failure set is therefore unchanged on the final tip.
 
@@ -303,7 +304,7 @@ REQUIRED** with six blocking, two high and two minor findings. This delivery clo
 | 7 completed orphans invisible | `scan_orphans` flags unaccounted `done`/`failed` directories; next-attempt names are not masked; tests added |
 | 8 freeze stopped read-only reconciliation | reconcile loop continues after a freeze; sibling collected and verified; test added |
 | 9 stale-fence check-then-act | `writer.guard` `flock` around acquire/heartbeat/append/release; acquisition-race test added |
-| 10 test/evidence gaps | 92 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
+| 10 test/evidence gaps | 97 tests (from 37), new-process restart, A/A pins/sentinel, stage/cap/streak/orphan tests, killed-wrapper liveness, complete suite logs |
 
 ## 7b. Round-2 independent review and closure
 
@@ -343,7 +344,7 @@ A third fresh review (`reviewer-batch-c`, preserved as
 | F3 negative reservations defeated the disk margin | `manifest.validate` refuses negative `reserved_bytes`/`peak_bytes` (and negative charge fields/caps); `receipts.disk_admission` refuses a negative reservation itself. Tests. |
 | F4 lost-ack roots never entered the durable streak; absence checks persisted | the absent path writes `infrastructure_lost_ack` into the terminal evidence and an `infra_streak` event; a new attempt clears `absence_checks`. Two distinct lost-ack roots now stop the second retry. Tests. |
 | F5 GPU memory without a listed app was admitted | `gpu.assert_free` refuses a card with more than 64 MiB used and no listed compute app. Test. |
-| F6 false/stale README and evidence claims | `demo-b` provenance corrected (eight `r1/batch` modules changed after `f78af7237`; its `python -c` manifest does not load under the tip validator), its `ledger.jsonl`/`ticks.jsonl` are force-added, the empty driver log is explained, the six-file test command and 92-test count are current, and §5 carries the completed tip captures. |
+| F6 false/stale README and evidence claims | `demo-b` provenance corrected (eight `r1/batch` modules changed after `f78af7237`; its `python -c` manifest does not load under the tip validator), its `ledger.jsonl`/`ticks.jsonl` are force-added, the empty driver log is explained, the six-file test command and then-current test count are current, and §5 carries the completed tip captures. |
 
 ## 7d. Round-4 independent review and closure
 
@@ -356,12 +357,36 @@ A fourth fresh review (`reviewer-batch-d`, preserved as
 |---|---|
 | F1 relative symlink and foreign executable named `python3` | relative script and executable paths are now refused; scripts must be absolute paths under the stage roots; every symlink is resolved by `_is_under`, including one placed in the per-attempt `run_dir`, and the wrapper re-checks the resolved target immediately before `Popen` so a post-validation symlink is refused; a path-valued executable must also be stage-local, so a foreign binary merely named `python3` is refused. Regression tests cover the attempt-dir symlink and the foreign executable. |
 | F5 listed foreign app at low used memory was admitted | `gpu.assert_free` now checks `snap.apps` before the `used <= 64 MiB` early return, so any listed foreign compute app is refused even on a nearly idle card; the README claim and a regression test match the code. |
-| F6/F8 stale evidence and documentation | `suite-env.txt` names the real `23075b56f` part-A capture; the round-3 and round-4 reviews are tracked in the report directory; the split is stated as a capture choice (not a 20-minute limit); the file table names all six test files; the final-tip batch count is 92 (74 + 12 + 6); and the stale count is corrected. |
+| F6/F8 stale evidence and documentation | `suite-env.txt` names the real `23075b56f` part-A capture; the round-3 and round-4 reviews are tracked in the report directory; the split is stated as a capture choice (not a 20-minute limit); the file table names all six test files; the then-current batch count was 92 (74 + 12 + 6); and the stale count is corrected. |
 
 Conditions taken: the adapter `unknown` wording now says the ledger unit stays `running` until the
 freeze; `infra_streak` is in the SCHEMA event list; `cap_admission` refuses negative inputs; the
 4.2 GPU probe is marked pre-F5 evidence (the card it used would now be refused); and the strict
 one-script command rule is documented as a current limit rather than a general-purpose launcher.
+
+## 7e. Round-5 to round-7 reviews and closure — execution-time command check
+
+The fifth and sixth fresh reviews (`reviewer-batch-e`, `reviewer-batch-f`; preserved as
+`REVIEW-20261213-e-FINAL.md` / `REVIEW-VERDICT-e.json` and `REVIEW-20261213-f-FINAL.md` /
+`REVIEW-VERDICT-f.json`) closed the relative-path and `code_root` parts of the earlier F1 finding,
+but the seventh (`reviewer-batch-g`, `REVIEW-20261213-g-FINAL.md` / `REVIEW-VERDICT-g.json`)
+returned **CHANGES REQUIRED**: the exact round-6 TOCTOU was closed, while four validate-then-plant
+variants still executed foreign code through the real monitor — the path-valued executable, a
+valued interpreter flag (`-W`) occupying the script slot, a `code_root` parent-directory symlink,
+and a same-filesystem hardlink.
+
+This revision closes them by binding validation and execution to the same approved command:
+
+| Finding | Closure |
+|---|---|
+| executable TOCTOU (F1-a) | `manifest.validate` requires a path-valued executable to be an existing regular non-symlink file under the stage roots; `Root` records the script index and sha256; the monitor passes both roots, the index and the digest to the wrapper; the wrapper re-checks `command[0]`, the exact script index, both roots and the digest immediately before `Popen`. |
+| `-W` decoy / wrong absolute argument (F1-b) | interpreter and shell flags are restricted to reviewed no-value flags; valued or unknown flags are refused at validation, so a flag value cannot occupy the script slot. The script index is recorded at validation instead of being re-derived from the first absolute argument. |
+| `code_root` parent symlink (F1-c) | both `host.run_root` and `host.code_root` are passed to the wrapper; the resolved executable and script must remain under one of them. |
+| hardlink or rename after validation (F1-d) | the script sha256 recorded at validation is recomputed immediately before `Popen`; changed content is refused even when the path is a regular file. |
+| documentation | §2 and SCHEMA now state the narrower truth: validation requires a regular non-symlink script, and the wrapper re-checks the exact validated index/digest against both approved roots. |
+
+All five new regressions run through `Monitor` + `SubprocessAdapter` and assert no foreign sentinel
+is written. The six-file batch set is **97 passed** (11 + 19 + 6 + 24 + 36 + 1).
 
 ## 8. Card discrepancies and open items
 

@@ -1,9 +1,16 @@
 """Manifest, admission, receipt, retry and GPU-probe rules (no host needed)."""
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
+
 import pytest
 
 from r1.batch import gpu, manifest, receipts
+
+_RUN_ROOT = Path(tempfile.mkdtemp(prefix="batch-admission-"))
+(_RUN_ROOT / "unit.py").write_text("print('unit')\n")
+(_RUN_ROOT / "unit2.py").write_text("print('unit2')\n")
 
 
 def base_manifest(**over):
@@ -12,8 +19,8 @@ def base_manifest(**over):
         "stage_id": "batch-adapter-test",
         "stage_digest": "a" * 64,
         "authorization": {"authorized": True, "scope": "engineering"},
-        "host": {"kind": "synthetic", "run_root": "/tmp/run"},
-        "roots": [{"root_id": "r1", "command": ["python3", "/tmp/run/unit.py"], "peak_bytes": 1, "reserved_bytes": 2}],
+        "host": {"kind": "synthetic", "run_root": str(_RUN_ROOT)},
+        "roots": [{"root_id": "r1", "command": ["python3", str(_RUN_ROOT / "unit.py")], "peak_bytes": 1, "reserved_bytes": 2}],
         "batch": {"size": 1, "concurrency": 1},
         "caps": {"max_units": 1, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0},
         "retry": {"allowlist": [], "max_per_unit": 1, "streak_limit": 2},
@@ -198,7 +205,7 @@ def test_accounting_defaults_to_requiring_an_independent_charge():
 def test_body_digest_binds_the_roster_while_stage_digest_stays_the_same():
     first = manifest.validate(base_manifest())
     doc = base_manifest()
-    doc["roots"].append({"root_id": "r2", "command": ["python3", "/tmp/run/unit2.py"]})
+    doc["roots"].append({"root_id": "r2", "command": ["python3", str(_RUN_ROOT / "unit2.py")]})
     doc["batch"] = {"size": 2, "concurrency": 1}
     doc["caps"] = {"max_units": 2, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0}
     second = manifest.validate(doc)

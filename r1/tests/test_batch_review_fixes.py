@@ -164,8 +164,8 @@ def test_review_b2_disk_admission_counts_in_flight_reservations(tmp_path: Path):
 
 # --------------------------------------------------------------------------- H1
 class _RaiseAfterSubmit(SyntheticAdapter):
-    def submit(self, name, unit_key, command, run_dir, token):
-        super().submit(name, unit_key, command, run_dir, token)
+    def submit(self, name, unit_key, command, run_dir, token, **kwargs):
+        super().submit(name, unit_key, command, run_dir, token, **kwargs)
         raise RuntimeError("post-launch failure after the job record was written")
 
 
@@ -474,3 +474,114 @@ def test_review_d_f5_listed_foreign_app_at_low_memory_is_refused():
     )
     with pytest.raises(gpu_mod.ProbeError):
         gpu_mod.assert_free(snap, "GPU-test")
+
+
+# ------------------------------------------------------------------- round 7 (G)
+def _engineering_doc(run_root: Path, command, *, code_root: Path | None = None):
+    host = {"kind": "local", "run_root": str(run_root)}
+    if code_root is not None:
+        host["code_root"] = str(code_root)
+    return {
+        "schema": "r1.batch.stage/v1",
+        "stage_id": "batch-adapter-review-g",
+        "stage_digest": "d" * 64,
+        "authorization": {"authorized": True, "scope": "engineering"},
+        "host": host,
+        "roots": [{"root_id": "r1", "command": command, "reserved_bytes": 0, "peak_bytes": 0, "gpu_hours": 0.0}],
+        "batch": {"size": 1, "concurrency": 1},
+        "caps": {"max_units": 1, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0},
+        "retry": {"allowlist": [], "max_per_unit": 1, "streak_limit": 2},
+        "stop": {"max_consecutive_failures": 2},
+        "accounting": {"require_independent_charge": False},
+    }
+
+
+def _run_real_monitor(tmp_path: Path, manifest):
+    ledger = Ledger(tmp_path / "ledger", stale_after_s=0)
+    adapter = SubprocessAdapter(python=sys.executable)
+    monitor = Monitor(manifest, adapter, ledger, owner="review-g", host="host")
+    for _ in range(8):
+        monitor.run_once()
+        time.sleep(0.05)
+        if ledger.frozen() is not None:
+            break
+    return ledger, adapter
+
+
+def _foreign_script(path: Path, sentinel: Path) -> None:
+    path.write_text(
+        "from pathlib import Path\n"
+        f"Path({str(sentinel)!r}).write_text('foreign-ran')\n"
+    )
+
+
+def test_review_g_absent_script_is_refused_at_validation(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    with pytest.raises(ManifestError):
+        validate(_engineering_doc(run_root, ["python3", str(run_root / "missing.py")]))
+
+
+def test_review_g_valued_interpreter_flag_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    (run_root / "decoy").write_text("")
+    with pytest.raises(ManifestError):
+        validate(_engineering_doc(run_root, ["python3", "-W", str(run_root / "decoy"), "payload"]))
+
+
+def test_review_g_executable_symlink_planted_after_validation_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    executable = run_root / "python3"
+    executable.write_text("#!/bin/sh\nexit 0\n")
+    script = run_root / "unit.py"
+    script.write_text("print('unit')\n")
+    sentinel = tmp_path / "sentinel.txt"
+    foreign = tmp_path / "foreign.py"
+    _foreign_script(foreign, sentinel)
+    manifest = validate(_engineering_doc(run_root, [str(executable), str(script)]))
+    executable.unlink()
+    executable.symlink_to(foreign)
+    ledger, adapter = _run_real_monitor(tmp_path, manifest)
+    assert not sentinel.exists()
+    unit = next(iter(ledger.state()["units"].values()), {})
+    assert unit.get("state") != "verified"
+    assert adapter.starts == 1
+
+
+def test_review_g_hardlink_planted_after_validation_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    script = run_root / "unit.py"
+    script.write_text("print('unit')\n")
+    sentinel = tmp_path / "sentinel.txt"
+    foreign = tmp_path / "foreign.py"
+    _foreign_script(foreign, sentinel)
+    manifest = validate(_engineering_doc(run_root, ["python3", str(script)]))
+    script.unlink()
+    os.link(foreign, script)
+    ledger, adapter = _run_real_monitor(tmp_path, manifest)
+    assert not sentinel.exists()
+    unit = next(iter(ledger.state()["units"].values()), {})
+    assert unit.get("state") != "verified"
+
+
+def test_review_g_code_root_parent_symlink_after_validation_is_refused(tmp_path: Path):
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+    code_root = tmp_path / "code"
+    (code_root / "sub").mkdir(parents=True)
+    script = code_root / "sub" / "later.py"
+    script.write_text("print('unit')\n")
+    sentinel = tmp_path / "sentinel.txt"
+    foreign_dir = tmp_path / "foreign_dir"
+    foreign_dir.mkdir()
+    _foreign_script(foreign_dir / "later.py", sentinel)
+    manifest = validate(_engineering_doc(run_root, ["python3", str(script)], code_root=code_root))
+    (code_root / "sub").rename(code_root / "sub-real")
+    (code_root / "sub").symlink_to(foreign_dir, target_is_directory=True)
+    ledger, adapter = _run_real_monitor(tmp_path, manifest)
+    assert not sentinel.exists()
+    unit = next(iter(ledger.state()["units"].values()), {})
+    assert unit.get("state") != "verified"

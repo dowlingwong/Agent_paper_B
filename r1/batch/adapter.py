@@ -74,7 +74,18 @@ class RemoteStatus:
 class Adapter(Protocol):
     kind: str
 
-    def submit(self, name: str, unit_key: str, command: list[str], run_dir: Path, token: str) -> Submission: ...
+    def submit(
+        self,
+        name: str,
+        unit_key: str,
+        command: list[str],
+        run_dir: Path,
+        token: str,
+        *,
+        allowed_roots: tuple[str, ...] = (),
+        script_index: int | None = None,
+        script_sha256: str | None = None,
+    ) -> Submission: ...
     def status(self, name: str, run_dir: Path) -> RemoteStatus: ...
     def cancel(self, name: str, run_dir: Path, token: str) -> bool: ...
     def disk_free(self, path: Path) -> int: ...
@@ -123,7 +134,18 @@ class SyntheticAdapter:
         safe = "".join(c for c in name if c.isalnum() or c in "._-")
         return self.root / f"{safe}.json"
 
-    def submit(self, name: str, unit_key: str, command: list[str], run_dir: Path, token: str) -> Submission:
+    def submit(
+        self,
+        name: str,
+        unit_key: str,
+        command: list[str],
+        run_dir: Path,
+        token: str,
+        *,
+        allowed_roots: tuple[str, ...] = (),
+        script_index: int | None = None,
+        script_sha256: str | None = None,
+    ) -> Submission:
         self.submit_calls += 1
         path = self._path(name)
         existing = read_json(path, None)
@@ -209,7 +231,18 @@ class SubprocessAdapter:
         self.lose_ack = lose_ack
         self.starts = 0
 
-    def submit(self, name: str, unit_key: str, command: list[str], run_dir: Path, token: str) -> Submission:
+    def submit(
+        self,
+        name: str,
+        unit_key: str,
+        command: list[str],
+        run_dir: Path,
+        token: str,
+        *,
+        allowed_roots: tuple[str, ...] = (),
+        script_index: int | None = None,
+        script_sha256: str | None = None,
+    ) -> Submission:
         run_dir = Path(run_dir)
         existing = _read_status(run_dir)
         if existing is not None and existing.get("state") in ("pending", "running", "done", "failed"):
@@ -243,6 +276,9 @@ class SubprocessAdapter:
             unit_key,
             "--token",
             token,
+            *[part for root in allowed_roots for part in ("--allowed-root", root)],
+            *(["--script-index", str(script_index)] if script_index is not None else []),
+            *(["--script-sha256", script_sha256] if script_sha256 else []),
             "--",
             *command,
         ]
@@ -385,7 +421,18 @@ class TmuxAdapter:
     def _session(self, name: str) -> str:
         return "".join(c for c in name if c.isalnum() or c in "._-")[:80]
 
-    def submit(self, name: str, unit_key: str, command: list[str], run_dir: Path, token: str) -> Submission:
+    def submit(
+        self,
+        name: str,
+        unit_key: str,
+        command: list[str],
+        run_dir: Path,
+        token: str,
+        *,
+        allowed_roots: tuple[str, ...] = (),
+        script_index: int | None = None,
+        script_sha256: str | None = None,
+    ) -> Submission:
         run_dir = Path(run_dir)
         existing = self.status(name, run_dir)
         if existing.state != "absent":
@@ -410,6 +457,9 @@ class TmuxAdapter:
                 shlex.quote(unit_key),
                 "--token",
                 shlex.quote(token),
+                *[part for root in allowed_roots for part in ("--allowed-root", shlex.quote(root))],
+                *(["--script-index", str(script_index)] if script_index is not None else []),
+                *(["--script-sha256", shlex.quote(script_sha256)] if script_sha256 else []),
                 "--",
                 " ".join(shlex.quote(part) for part in command),
             ]

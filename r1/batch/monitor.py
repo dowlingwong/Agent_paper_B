@@ -363,8 +363,20 @@ class Monitor:
             )
             token = self._token_for(key, attempt)
             run_dir = self.run_dir(name)
+            allowed_roots = [str(self.manifest.host["run_root"])]
+            if self.manifest.host.get("code_root"):
+                allowed_roots.append(str(self.manifest.host["code_root"]))
             try:
-                submission = self.adapter.submit(name, key, list(root.command), run_dir, token)
+                submission = self.adapter.submit(
+                    name,
+                    key,
+                    list(root.command),
+                    run_dir,
+                    token,
+                    allowed_roots=tuple(allowed_roots),
+                    script_index=root.script_index,
+                    script_sha256=root.script_sha256,
+                )
             except adapters.LostAck:
                 self.ledger.record_unknown(key, f"submit acknowledgement lost for {name}")
                 result.submitted += 1

@@ -355,6 +355,7 @@ def test_acknowledged_but_vanished_unit_freezes(tmp_path: Path):
 def test_restart_from_a_new_process_does_not_resubmit(tmp_path: Path):
     run_root = tmp_path / "run"
     run_root.mkdir()
+    (run_root / "unit.py").write_text("print('unit')\n")
     doc = manifest_doc(run_root, ["r1"])
     doc["host"] = {"kind": "synthetic", "run_root": str(run_root)}
     manifest_path = tmp_path / "manifest.json"
