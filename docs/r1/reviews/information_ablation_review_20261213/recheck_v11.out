@@ -1,0 +1,41 @@
+arm node rule value dupP dupE calls runs calls/run unused cap
+digits_mlp A0 0 0 0 0 360 360 1.0 0 0
+digits_mlp A2 9 0 9 0 369 360 1.025 0 0
+digits_mlp A5 76 56 76 0 491 359 1.376 1 1
+digits_mlp LADDER 0 0 23 23 360 360 1.0 0 0
+openml_bre A0 0 0 0 0 377 360 1.047 0 0
+openml_bre A2 64 110 64 0 547 360 1.519 0 0
+openml_bre A5 45 0 45 0 424 360 1.178 0 0
+openml_bre LADDER 0 0 106 106 369 360 1.025 0 0
+openml_cli A0 0 0 0 0 362 360 1.006 0 0
+openml_cli A2 84 86 84 0 527 356 1.519 4 1
+openml_cli A5 47 160 47 0 566 358 1.597 2 1
+openml_cli LADDER 0 0 130 130 362 360 1.006 0 0
+openml_cre A0 0 0 0 0 364 360 1.011 0 0
+openml_cre A2 80 0 80 0 446 360 1.239 0 0
+openml_cre A5 111 0 111 0 477 360 1.325 0 0
+openml_cre LADDER 0 0 55 55 362 360 1.006 0 0
+openml_ion A0 0 0 0 0 366 360 1.017 0 0
+openml_ion A2 20 0 20 0 390 360 1.083 0 0
+openml_ion A5 20 0 20 0 385 360 1.069 0 0
+openml_ion LADDER 0 0 50 50 364 360 1.011 0 0
+openml_son A0 0 0 0 0 363 360 1.008 0 0
+openml_son A2 54 0 54 0 420 360 1.167 0 0
+openml_son A5 44 5 44 0 417 360 1.158 0 0
+openml_son LADDER 0 0 106 106 361 360 1.003 0 0
+tabular_ml A0 0 0 0 0 363 360 1.008 0 0
+tabular_ml A2 317 0 317 0 661 344 2.089 16 4
+tabular_ml A5 92 86 92 0 535 351 1.668 9 1
+tabular_ml LADDER 0 0 17 17 371 360 1.031 0 0
+ALL A0 0 0 0 0 2555 2520 1.014 0 0
+ALL A2 628 196 628 0 3360 2500 1.377 20 5
+ALL A5 435 307 435 0 3295 2508 1.339 12 3
+ALL LADDER 0 0 487 487 2549 2520 1.012 0 0
+digits_mlp -0.136 [-0.636, +0.365]
+openml_breast_w -0.014 [-0.043, +0.015]
+openml_climate +0.065 [-0.554, +0.684]
+openml_credit_approval -0.040 [-0.254, +0.174]
+openml_ionosphere +0.101 [-0.075, +0.276]
+openml_sonar +0.005 [-0.335, +0.344]
+tabular_mlp -0.026 [-1.103, +1.051]
+pooled t119 -0.006 [-0.195, +0.183]

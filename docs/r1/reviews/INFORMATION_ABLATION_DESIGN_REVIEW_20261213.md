@@ -179,7 +179,7 @@ Per the spec (PCG64 2026121313, 20,000 draws, task-major), from
 | Credit approval | −0.040 | [−0.229, +0.154] |
 | Ionosphere | +0.101 | [+0.001, +0.277] |
 | Sonar | +0.005 | [−0.298, +0.315] |
-| Tabular | −0.026 | [−0.990, +0.971] |
+| Tabular | −0.026 | [−0.990, +0.970] (corrected 13 Dec re-check; 0.97049) |
 | **Equal-task pooled** | **−0.006** | **[−0.187, +0.177]** |
 
 One of eight unadjusted intervals excludes zero, which is consistent with chance; ionosphere has 6 of
@@ -225,3 +225,62 @@ metadata inventory, with deferral as the alternative, is appropriate.
    > live F-versus-M comparison."
 
 No live intervention, scoring or collection is authorized by this review.
+
+## Re-check 13 Dec
+
+**Design v1.1:** branch `writer-20261213-11-ablation-design-v1-1`, tip `750bb50aad2ae55dcb3651dd6ef663319fd90bd9`.
+Proposal SHA-256 `f538598b…6e8bd`, D.3 companion `20dcceb1…ae58e`. Report: `coord/writer` `b1495ea72`.
+
+**Verdict: ACCEPT. B1–B3 are resolved and N1–N7 are addressed. Two minor items remain; neither blocks the inventory row.**
+
+- **B1 resolved.** A frozen CPU context model X (k = min(20, n) nearest training neighbors on the 757 train
+  rows, shrunk toward T with 10 pseudo-counts) uses pre-action state only: credits, calls, incumbent metric,
+  gain since first valid, keeps, trials since keep, three latest increments, history length and an
+  edit-masked dropped-line count. The current key, class, flags, candidate, prompt length and audit are
+  excluded, and X must be invariant to the edit. Xᵈ uses **exactly the donor S uses**, under both the
+  primary rule and the triple sensitivity. The reading rule is pre-declared: if the context loss is at
+  least F−S, report no edit-specific evidence. X is honestly labelled a diagnostic that may miss full
+  incumbent and history content, so it is adequate for the check §4A asks for.
+- **B2 resolved.** The primary rule keeps every row in a cell with ≥2 starts, with weights 1/(K mⱼ),
+  enumerated point estimates and seeded draws (PCG64 2026121315) whose call shape is specified. Triples
+  are a sensitivity with their call shape fixed. Coverage of 179/165 versus 84/63 is quoted from this
+  review's output. "Never change cells after inventory or switch the primary rule" is stated.
+- **B3 resolved.** The replay is relabelled keep-only attribution ("cannot measure pacing"). The D.3
+  companion, labelled post hoc and descriptive, gives rule and value skips, duplicates proposed and
+  executed, calls, runs, calls per run, unused runs and caps by arm and task, with paired differences and
+  run-matched Y(w) with missing counts. A0 duplicates are marked unmeasured. I independently recomputed
+  every "All" and per-task spending row and every paired Y(w) row from the two released tables; all match
+  ([`recheck_v11.out`](information_ablation_review_20261213/recheck_v11.out)).
+- **Post-hoc numbers are used correctly** and labelled post hoc, descriptive and unadjusted. The
+  writer's correction of my Tabular upper bound (0.97049 → 0.970, not 0.971) is right and is fixed above.
+  Their paired t intervals reproduce (17 df per task; pooled −0.006 [−0.195, +0.183] at 119 df).
+  The cap split and run-10 values match this review's outputs.
+- **Frozen before counts.** The matching rule, the X features and fit, the donor draws, the seeds and the
+  coverage flags are all fixed in the text. The inventory returns only anonymous count histograms and
+  digests.
+- **Scripts.** v1.1 has no inline Python blocks. It cites this review's scripts, and I reran those:
+  `support_rules.out`, `precision_stress.out` and `posthoc_a5_ladder.out` are byte-identical
+  (`717a7d07…`, `81d97c01…`, `8df90eb3…`).
+- **N1–N7.** P.4 per-node counts are cited (N1). A stratified t interval sits beside the bootstrap (N2).
+  The rescaled tail and its null-favourable mechanism are in "Reading the results" (N3). C leaves out the
+  recipient's start (N4). F and S execution rates are reported (N5). The RNG call shape is fixed (N6).
+  Live mode adds a held-out ≥2-start launch check, one global fallback (drop the worker-half split),
+  reuse and share reporting, and the X shadow check (N7).
+
+**Remaining (non-blocking).** (R1) X depends on an edit-masked dropped-line count that only a separately
+authorized tokenizer replay can produce. If that count is unavailable, v1.1 makes the entire comparison
+unavailable. Pre-declare a reduced X without that one feature, labelled as such, so the B1 check survives.
+(R2) The live fallback (drop the worker-half split) is the writer's own choice and should be reviewed
+with the live design, as v1.1 itself says.
+
+**Author items.** All three §6 replies match this review's drafts in substance and are labelled
+"Proposed reply (NOT yet given)". Item 1 is CPU only, ≤1 CPU-hour, no GPU, no scoring, frozen before
+counts. Item 2 records the intervals after the task-major calculation is verified. Item 3 sends the
+counts to the D.3 appendix and leaves attribution open. Shortest correct forms:
+
+1. "Approve the §1 metadata inventory only: CPU, ≤1 CPU-hour, no GPU, no scoring; matching rule and
+   context model frozen before counts."
+2. "Record the eight A5 − LADDER intervals in PLAN §1 as post hoc, descriptive, unadjusted (pooled
+   −0.006 [−0.187, +0.177]); no new family or equivalence claim."
+3. "Add the post-hoc run-matched Y(w), skip, duplicate and calls-per-run counts to the D.3 appendix;
+   pacing attribution stays open pending live F versus M."
