@@ -1,0 +1,204 @@
+{
+ "attempt_01_absent": true,
+ "base_shas": {
+  "origin_main": "9ba9d52deac8ae33849ecb316875fbcff9be4f1e",
+  "signed_row_line_sha256": "820cf9fda7b347e88ca3b1f55aa3481ac96bd6001798bc181402fe55cb91e79e"
+ },
+ "binding": {
+  "content_summary": {
+   "chain_check": {
+    "path": "/work/dwong/c1_full_20261213/chain-check/attempt-02/chain_check.json",
+    "sha256": "0915d3867a663251e4425a56719f228465707b3ba76f876085a8e8b3bed7aa5e"
+   },
+   "paper_root": "/work/dwong/s2_audit_20261122/paper",
+   "receipts": {
+    "sweep1": {
+     "test": "5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248",
+     "traindev": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1"
+    },
+    "sweep2": {
+     "test": "ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be",
+     "traindev": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c"
+    }
+   },
+   "release_root": "/work/dwong/c1_full_20261213/release-root",
+   "sources": [
+    "sweep1",
+    "sweep2"
+   ]
+  },
+  "path": "/work/dwong/c1_full_20261213/binding.json",
+  "sha256": "dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd"
+ },
+ "checkout": {
+  "head": "63824c96380b4771e7bde3bff45a56aa063539bb",
+  "path": "/work/dwong/c1_full_20261213/paper",
+  "pin": "63824c96380b4771e7bde3bff45a56aa063539bb",
+  "tracked_clean": true
+ },
+ "code_pins": {
+  "code_bindings": {
+   "arms": "4af42c4330e6c9d2ae727c40afa75e13b94786bfa16811b5a8d2344c3b3c8254",
+   "audit": "efab80b206ad34329d6160f07d2a51df7beb880686e2794cbee2a3d53209e286",
+   "c1_rates": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+   "dataset": "30a195e2951ee6b842d54268eec097df625ce00df916e5a3cac162856a0eaff1",
+   "features": "61309a3b834e8a0902dfcbda904b43cea4ba40790bd0b4dfca69d4e96dc9be33",
+   "gate": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+   "p3_split": "fd3e436af4729b3588bb3ae4a9b249f74b7eec734293cf2f7b578241b0be2207",
+   "release": "df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc",
+   "sweep1_compat": "5c122fdf4199d8d34d8bd77b2451ae6565bfc969cd8eecfc43c5cb7752ed1284",
+   "sweep2_batch": "8a7e47a843ff2e55525a21c4aca13c28f726d0cd3f99a33f69ac3056b06a8eca"
+  },
+  "eleven_pins": {
+   "r1/c3/a4_contract.py": "8eebc6e83e28f28b9748796e79ea419fa0e3a183ec67077b5961e5c7a4070287",
+   "r1/c3/a4_freeze.py": "c9bee210fc101a47ab00a8af769a690d7d3a1255599b81271ccb8e7b087cadc8",
+   "r1/c3/arms_constants.py": "ec0c8aa5b180ef6d878361ac1f9caad0560674c67fdf3c7429b048ee6251f7ef",
+   "r1/c3/arms_freeze.py": "2676cff80a52f727d9a30576124956010d22836e08663ef76cadeb1b12c18ecd",
+   "r1/c3/fold_analysis.py": "954799103727bfcf384ac7896f59808dbbf1a80d9a2875a8327c7eb124d0b995",
+   "r1/c3/gate.py": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+   "r1/c3/gate_input_builder.py": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e",
+   "r1/c3/labels.py": "8f2d55696a92e3c0c0df3f192e134530bf48ee07b3f7c23dd8c5fa86d1398792",
+   "r1/c3/release.py": "df803881ab972989aa22b0742e9c9cf8e0464af65fefb4bdc4bb2014ee1235fc",
+   "r1/c3/release_prerequisites.py": "0d80b93237700a993d331f6d52254132abfdcb6e0f603302f19f0541b7a403b7",
+   "r1/c3/train/sft_data.py": "148d4ab37f8d8c6aa688a59a4c02cce6f1ce37c1c7b4767a008f44965ff1816f"
+  },
+  "only_dataset_differs_from_70ba7fce": [
+   "dataset"
+  ]
+ },
+ "dry_run": {
+  "direct": {
+   "binding_sha256": "dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd",
+   "cwd": "/work/dwong/c1_full_20261213/paper",
+   "evaluation_values_read": false,
+   "head": "63824c96380b4771e7bde3bff45a56aa063539bb",
+   "label_values_read": false,
+   "no_partition_opened": true,
+   "partition_dir": {
+    "sweep1/test": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep1/test",
+     "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test"
+    },
+    "sweep1/traindev": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep1/traindev",
+     "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev"
+    },
+    "sweep2/test": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep2/test",
+     "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test"
+    },
+    "sweep2/traindev": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep2/traindev",
+     "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev"
+    }
+   },
+   "rows": {
+    "sweep1": {
+     "chain_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+     "chain_status": "committed",
+     "decision_sha256": "fe032aa1b25202e9e82c8c06bf839efa15ad3f9a3d2ec1dc486609ef3da7c91b",
+     "receipt_head": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+     "release_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+     "row_id": "R1-S2-LABELS-TEST-RELEASE"
+    },
+    "sweep2": {
+     "chain_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+     "chain_status": "committed",
+     "decision_sha256": "fe032aa1b25202e9e82c8c06bf839efa15ad3f9a3d2ec1dc486609ef3da7c91b",
+     "receipt_head": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+     "release_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+     "row_id": "R1-S2-LABELS-TEST-RELEASE"
+    }
+   }
+  },
+  "namespace": {
+   "binding_sha256": "dc8d4bd925dd1975e458d673d180656fb08cf4c46c50079557086d3d45c50efd",
+   "cwd": "/work/dwong/s2_audit_20261122/paper",
+   "evaluation_values_read": false,
+   "head": "63824c96380b4771e7bde3bff45a56aa063539bb",
+   "label_values_read": false,
+   "no_partition_opened": true,
+   "partition_dir": {
+    "sweep1/test": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep1/test",
+     "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test"
+    },
+    "sweep1/traindev": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep1/traindev",
+     "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev"
+    },
+    "sweep2/test": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep2/test",
+     "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test"
+    },
+    "sweep2/traindev": {
+     "path": "/work/dwong/c1_full_20261213/release-root/sweep2/traindev",
+     "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev"
+    }
+   },
+   "rows": {
+    "sweep1": {
+     "chain_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+     "chain_status": "committed",
+     "decision_sha256": "fe032aa1b25202e9e82c8c06bf839efa15ad3f9a3d2ec1dc486609ef3da7c91b",
+     "receipt_head": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+     "release_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+     "row_id": "R1-S2-LABELS-TEST-RELEASE"
+    },
+    "sweep2": {
+     "chain_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+     "chain_status": "committed",
+     "decision_sha256": "fe032aa1b25202e9e82c8c06bf839efa15ad3f9a3d2ec1dc486609ef3da7c91b",
+     "receipt_head": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+     "release_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+     "row_id": "R1-S2-LABELS-TEST-RELEASE"
+    }
+   }
+  }
+ },
+ "evaluation_values_read": false,
+ "finished_utc": "2026-12-13T11:22:09Z",
+ "host": "deepthought.etp.kit.edu",
+ "label_values_read": false,
+ "no_partition_opened": true,
+ "operator_error": {
+  "correction": "the row bytes hash to 820cf9fd... (the signed line); the continuation strips the newline",
+  "first_log": "/work/dwong/c1_full_20261213/phase-a/operator-error-attempt01.log",
+  "first_log_sha256": "dc8d2bc8c0c1465de9ee1d2d7ba6436a9d67781198401e1312c8c6a0cd033d14",
+  "no_binding_or_staging_created": true,
+  "no_partition_opened": true,
+  "what": "first phase-A driver hashed the signed PLAN row through grep, including the trailing newline (a338dab7...), and stopped"
+ },
+ "remote_name": "c1-full-phase-a-20261213a-cont",
+ "staging_root": {
+  "partition_dir": {
+   "sweep1/test": {
+    "path": "/work/dwong/c1_full_20261213/release-root/sweep1/test",
+    "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/test"
+   },
+   "sweep1/traindev": {
+    "path": "/work/dwong/c1_full_20261213/release-root/sweep1/traindev",
+    "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1/traindev"
+   },
+   "sweep2/test": {
+    "path": "/work/dwong/c1_full_20261213/release-root/sweep2/test",
+    "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/test"
+   },
+   "sweep2/traindev": {
+    "path": "/work/dwong/c1_full_20261213/release-root/sweep2/traindev",
+    "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2/traindev"
+   }
+  },
+  "path": "/work/dwong/c1_full_20261213/release-root",
+  "sweep1": {
+   "link": "/work/dwong/c1_full_20261213/release-root/sweep1",
+   "resolved": "/work/dwong/s2_release_20261123/release_sweep1_traindev/sweep1"
+  },
+  "sweep2": {
+   "link": "/work/dwong/c1_full_20261213/release-root/sweep2",
+   "resolved": "/work/dwong/s2_release_20261122/release_sweep2_traindev_v2/sweep2"
+  }
+ },
+ "task": "compute/20261213-09 phase A",
+ "user": "dwong"
+}
