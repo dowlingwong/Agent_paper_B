@@ -205,6 +205,11 @@ protocol covers the Mac only) → compute -14 read-only remote storage inventory
 sweep-1 test receipt binds the sealed table b713c423 (/ceph/srv/dwong/paperb/b2-ab79b4ce-20261119T002306Z/table) → attempt 2 would be refused
 pre-partition. T1 δ_n derivation, check order, probes, authority checks PASS. → local -16 (fix + path-to-pin test), compute -15 (hash confirm).
 
+**~13:20:** Batch integration tier-E (4650d4dc §8): CHANGES REQUIRED — I1 silent stall on cap/disk (no freeze), I2 generator caps vs consumption
+units, I3 GPU hours uncounted (env default 0; grandchildren not credited), N14 unusable receipt → zero resources. Safe to merge as inert code
+(after the D.3c fast-forward). D.3c smoke is unaffected (own driver). → compute -16, local -17. Scheduler-run stages (budget pilot, D.3c
+production) wait for these + e2e with non-zero charges + one real host GPU-h reconciliation + fresh tier-E.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
