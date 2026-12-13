@@ -2176,6 +2176,14 @@ The author extended the delegation of 13 Dec (f) (13 Dec 2026, in the coordinato
 |---|---|
 | R1-PAPERC-Q2-FREEZE-STOP | **The digits E2 Q2 development freeze stopped as pre-declared (coordinator, under R1-PAPERC-Q2-DEV-FREEZE).** Compute's read-only export of the 24 development roots s54072–s54095 (report `91170840f`; 24 roots, 48 repetitions, 96 branches, 15 late, one natural keep) reproduced byte-identically in an independent rerun. The desk freeze under design v2 (`21f2f1cb`) gives a1 identical to always-keep on all 15 late roots (late action table a1,a0,aI = 100:4, 101:10, 111:1; a1 differs from a0, aI, aK, aD on 14, 4, 0, 15 roots; both a1 leaf means positive); leave-one-out refits never discard a late root; aI also fails stability (split feature kept in 14 of 24 refits). Independent review `review-20261213-paperc-q2-claude` `425854ac` confirms the STOP. Reading: with these decision-time features the development data predict no sign change at this decision and give insufficient support for a state-dependent rule; this is not evidence that an immediate rule is sufficient or that continuation is irrelevant. The digits E2 late real-fork line for Q2 is closed: no fresh collection or sizing. Next Q2 work is the CPU oracle and synthetic worlds of PAPER_C_PLAN §3 steps 1–2. Q1 and Q3 are unchanged. |
 
+### 13 December 2026 (i) — Remote storage, backup and reclamation protocol (author)
+
+The author approved the remote protocol (13 Dec 2026, in the coordinator session, quoted in full: "证据目录永久保留，并补一份异地备份，拉回 mac_mini_backup. 远端服务器清理条例我批准").
+
+| ID | Decision |
+|---|---|
+| R1-REMOTE-STORAGE-PROTOCOL | Adopt `docs/r1/runbooks/REMOTE_STORAGE_PROTOCOL_20261213.md` for deepthought/deepthought2 (`/work`, `/ceph`), TASL-2, TASL-7 and Ada, for our accounts only: EVIDENCE is kept permanently and pulled to `/Volumes/mac_mini_backup/paperb_evidence/remote/` with verified manifests (sealed partitions only as unextracted archives, never opened on the Mac); SCRATCH is reclaimed by Compute after a read-only inventory and the coordinator's clearance, with logged per-item removal; ACTIVE and UNKNOWN are left in place. This approval covers the deletion of cleared SCRATCH under that procedure. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
