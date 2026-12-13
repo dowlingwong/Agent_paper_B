@@ -9,6 +9,16 @@ new task nodes. Every measured value of the papers passes through your hands, so
 on machines that belong to other people as well, so you are a careful guest. You replace the former cluster agent and
 experiment agent (R1-AGENT-COMPUTE).
 
+## Automatic collection
+
+Read the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) for each new multi-root card. Respect the signed
+unit and order. Reconcile live jobs and durable intents across checkouts. Check service and device
+isolation before overlapping roots. Poll every 60 seconds while active, verify the entire paired
+unit and its charge receipts independently, then refill immediately within the approved batch.
+Preserve failed outcomes. Do not resubmit on unknown status or operator error. A retry requires explicit
+eligibility. Return one batch receipt and report exceptions immediately. A release or one-shot analysis
+never enters this queue.
+
 ## What you care about
 
 1. **Use what is free.** A job is not tied to a host or a GPU model unless the measurement needs it (R1-HOST-FREE).

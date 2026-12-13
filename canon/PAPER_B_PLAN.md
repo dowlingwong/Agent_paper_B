@@ -1,108 +1,130 @@
-# Paper B (route R1): the plan as it stands
+# Paper B · When Does Better Prediction Improve Automated Research?
 
-**Evidence as of 10 December 2026.** D.3a and D.3b have released their paired campaign results. A3 and
-the full A5 family are frozen. The offline gate and formal C1 results are pending. See §4 for
-the current work order. [PLAN §10](../docs/r1/PLAN.md#10-open-decisions) and the published launch notes
-govern execution. The [live queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
-records subsequent decisions.
+**ICML 2027 working plan · 12 December 2026.** A proposal is cheap to write, expensive to train and noisy
+to evaluate. Should the controller use the content of this particular edit, or will a threshold fitted
+once for the task deliver the same final result? We ask how much information about the current proposal
+helps at three levels. The endpoint remains **fresh-seed audited terminal gain at matched
+caps**. The framing follows the T0 readouts. It does not turn the new comparisons into preregistered tests.
 
-## 1. Question and claims (R1-ALIGN-OUTCOME)
+[Decision record](../docs/r1/PLAN.md#10-open-decisions) · [Execution and figure specifications](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) · [Literature](../docs/r1/references/ICML_RESEARCH_POSITIONING_20261212.md) · [Paper C](PAPER_C_PLAN.md)
 
-**Question.** At a matched worker-run budget and LLM-call cap, which control decisions of a governed autoresearch loop
-raise the fresh-seed audited gain of a campaign, and by how much?
+Use the [shared batch protocol](../docs/r1/runbooks/BATCH_EXECUTION.md) only for authorized future
+multi-root work. Preserve complete paired starts, stage limits and independent audits.
 
-| Claim | Content | Evidence |
+## 1. One question, three measurements
+
+| Where information could help | What to compare on the same units | What the answer supports |
 |---|---|---|
-| Loop (headline) | Rule and learned control against the default loop at matched budget; what de-duplication, noise-aware decisions and a learned forecast each buy | Closed loop D.3 on T0: D.3a rule arms, D.3b learned arms (always run), D.3c on three T1 nodes (descriptive) |
-| C3 offline | Whether a learned per-proposal forecast improves one-step decisions on logged proposals against A2 | The preregistered gate, read once (R1-SWEEP2-PREREG, gate v3.1) |
-| C1 | Control errors of the default keep rule: false keeps, missed keeps, the winner's curse, wasted runs. Supporting, not a first measurement (R1-C1-POSITION) | Fresh-seed audits of sweeps 1 and 2 |
-| C2 | The one-step rule under noise for a ledger-dependent proposer, and the conditions under which it is globally optimal | Main-text statements pass the independent proof check and the coordinator's spot check (R1-PROOF-POLICY) |
+| Before execution | Forecast the distribution of an independently audited increment. Compare ranked probability score (RPS, lower is better) against a training-only task distribution, then a context-matched control. | Incremental predictive accuracy for that proposer, model version and split. |
+| At execute/skip and keep/discard | Freeze the decision rule. Report which actions change, their direction, runs consumed and priced one-step value. Retain the registered A3/A5 versus A2 gate. | A saved evaluation has a declared price. An accurate forecast can leave every action unchanged. |
+| At the end of search | Compare independent terminal audits on paired starts. Show simple thresholds and actual cost alongside the declared contrasts. | The effect of deploying each whole policy, including future proposals reached with saved runs. Attribution to edit information requires the new intervention. |
 
-Report the offline gate and both D.3 contrast families whatever they show. The declared outcome readings are in
-[frozen D.3 rev 7, §7.4](../docs/r1/authorizations/D3_PREDECLARATION_DRAFT_20261129_R7.md). No multi-step claim is
-made; that is Paper C. Wording rules: the learned object is a forecaster, the policy is a derived rule, the term "RL"
-is not used (R1-BX-D9).
+A small improvement in a distributional score may occur far from the decision boundary. A large change near
+the boundary can still have little value if the two choices are nearly tied. Conversely, an early choice
+can alter the rest of the search. These are separately testable explanations. The three estimates use
+different populations and counterfactuals. Do not multiply them, fit a mediation story to them or infer
+that an improvement in the first must pass through the other two.
 
 ### December development results and controller choice
 
-Use the task-specific training-label distribution as a main-text benchmark for edit-level prediction.
-Sweep 1 (Qwen2.5-Coder-7B-Instruct proposals) supplies the Phase 1 before/after SFT comparison.
-Sweep 2 (Gemma 4 31B-it proposals) asks whether those frozen forecasters distinguish edits better
-than a task mean under a change of proposer. Show the common 124-edit comparison and the post-hoc
-181-edit coverage check with their denominators. Use the existing A2 comparator for the preregistered gate.
-
-Retain Gemma 4 31B-it as proposer and direct SFT on measured labels for Kev. On eight paired CIFAR-10
-starts Gemma led Qwen4 by 5.29 accuracy points on average. Adding Qwen4 soft targets to Kev-0.8B gave
-a dev RPS change of −0.000104 (95% interval −0.000688 to +0.000471) across three training seeds.
-The [three-experiment report](../docs/r1/reports/QWEN4_KEV_THREE_EXPERIMENTS_SUMMARY_20261207.md)
-records the comparison. The [runbook](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#development-follow-up-on-the-three-experiments)
-specifies the signed direction and one-step value of decisions that differ, and a development-only
-intervention for the CIFAR-10 diff interface.
-
-On the 124 common Sweep 2 dev edits, pooled RPS was 0.0231 for the task training mean and
-0.0285 for Kev-4B (lower is better). Across 181 edits from 21 starts, substituting Kev-4B for the task mean changed
-23 execute/skip decisions and 24 keep decisions among the 158 edits both would run. Kev used 21 fewer
-runs, with a priced one-step utility difference of −0.0336 per edit (pooled 95% paired start-bootstrap
-interval [−0.1035, +0.0084]). One Kev-only run contributed much of the loss. This development
-comparison uses the task mean; the preregistered gate uses A2. A saved run has a fixed price in the
-offline score; in D.3 the controller can spend it on a later proposal.
-[Decision-value readout](../docs/r1/reports/kev_decision_value_20261207/REPORT.md)
+- Keep Gemma 4 31B-it as proposer and direct supervised learning on measured labels for Kev.
+  [Teacher and SFT comparisons](../docs/r1/reports/QWEN4_KEV_THREE_EXPERIMENTS_SUMMARY_20261207.md) concern implementation.
+  Improvement over an untrained base answers a different question from beating a task prior.
+- Earlier Sweep 1 models transferred to Sweep 2 dev. Across 124 common edits, task mean RPS was 0.0231
+  versus 0.0285 for Kev-4B. The expanded 181-edit check covers 21 starts. Explain the missing teacher
+  coverage and selection overlap. Substitution changed 23 execution choices and 24 keep decisions among
+  158 jointly run edits. Kev saved 21 runs. Priced utility changed by −0.0336 per edit
+  [−0.1035, +0.0084] with start-level resampling. Show the influential Kev-only run.
+  [Development decision analysis](../docs/r1/reports/kev_decision_value_20261207/REPORT.md)
+- In the [later training and selection study](../docs/r1/reports/p4_phase2_learning_readout_20261207/README.md), uncalibrated Kev-4B showed +0.147 pooled RPS skill on 371 dev
+  edits. Give the exact training data, model selection, normalization and temperature for each row.
+  Never splice the earlier replay into the later frozen A5 result. The registered gate tests A2.
+  The [A4 supplement](../docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md) fits constant no-effect (0) and conditional positive (0.475) probabilities. Only predicted size varies. Explain this calibration collapse per R1-A4-CALIBRATION-DISCLOSURE.
+- For C1 report false and missed keeps, selection bias and wasted evaluations with each sweep's eligible
+  denominator and label uncertainty. Show when the decision can actually be changed. Do not infer the
+  fraction correct among never-executed edits without independent outcomes.
 
 ### Selection bias and budget accounting
 
-Repeated selection on noisy feedback can inflate the search score of the final incumbent. Extra test-time
-compute can also account for part of an apparent improvement. In the manuscript, connect these mechanisms to
-the independent terminal audit and matched worker-run and LLM-call caps. Cite the primary empirical studies
-[The Winner's Curse in LLM Self-Improvement Loops](https://arxiv.org/abs/2610.09239) and
-[Harness-Delta Attribution](https://arxiv.org/abs/2610.22466).
+Search feedback selects the incumbent. Evaluate it against the start on ten independent paired seeds in
+D.3. This separates selection on search noise from measured gain on new seeds of the same task.
+A claim about unseen tasks requires held-out tasks. Five of seven primary nodes share an OpenML family.
+Report raw task units and the declared normalized outcome together. Count charged training attempts,
+verification, manager calls, tokens, sidecar service and audit cost separately. Mark missing counters
+as unmeasured, including A0 duplicates until coverage is established.
 
-Use the signed D.3 secondary curve `Y(w)` to describe audited progress at 5, 10, 15 and 20 charged runs under
-the deployed caps. Report how many campaigns reached each checkpoint and apply the declared missingness rule.
-A separate development experiment with independently assigned run caps would estimate how changing the cap
-affects decisions and terminal gain. The [runbook's follow-up designs](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#8-development-follow-ups)
-record this option and a search-versus-audit diagnostic.
+**Simple comparator.** LADDER runs each valid proposal once, keeps the first valid result and subsequently
+keeps if the observed increment $H>c_d\sigma_d$. Its task coefficient maximizes retained logged label gain
+on a 121-point development grid from −3 to +3 by 0.05. Five of seven [fitted thresholds](../docs/r1/reports/d3_g2_20261127/D3_G2_CONSTANTS_FIT_20261127.md) are negative.
+There is no learned proposal score, skip screen or repeat verification. At $c_d=-0.8$, a result of
+$-0.3\sigma_d$ is kept while a strict positive-gain rule discards it. Report calibration data and costs.
+This signed-margin adaptation does not inherit the original Ladder leaderboard guarantee.
 
-As an appendix illustration of why B audits the selected incumbent, cite Paper C's published
-[measurement (a), by node and memory mode](../paperC/docs/reports/PAPERC_CORE_DECISION_DRAFT_20261201.md#measurement-a--fresh-audits-of-sweep-1-incumbents).
-Its fresh audits cover 144 terminal-versus-start and 452 retained-edge comparisons from Sweep 1.
-For example, on digits with append-only memory, the median recorded-minus-fresh increment
-was +0.001253 in raw validation units across 108 post-first keeps from 18 roots. Show the node/memory denominator and the
-variation across cells. This is a descriptive remeasurement of selected trajectories. Discarded
-edits were outside its retained-edge audit. Cite the published aggregate with its Paper C provenance;
-keep B's C1 estimates, gate and D.3 contrasts on their own declared populations.
+| Released comparison on 126 common starts | Estimate in node SD units | Reading |
+|---|---|---|
+| [D.3a](../docs/r1/reports/d3a_analysis_20261201/RECORD.md), 882 campaigns | A2 − A0 = −0.040 [−0.183, +0.103] | 0/8 Holm rejections |
+| [D.3b](../docs/r1/reports/d3b_final_20261210/AUTHOR_TABLE.md), 252 additional campaigns | A5 − A2 = +0.231 [+0.028, +0.433], adjusted p = 0.129. A5 − A0 = +0.191 [−0.007, +0.388] | 0/5 Holm rejections |
+| [Same-proposer context](../docs/r1/reports/d3a_analysis_20261201/d3_analysis_20261201.json) | LADDER mean 0.702 with 20.23 calls versus A5 mean 0.695 with 26.15 calls | Descriptive marginal means. Neither equivalence nor superiority follows. |
+| [HPO references](../docs/r1/reports/hpo_ref_final_20261211/RECORD.md), 252 additional campaigns | RS − A0 = −0.209 [−0.656, +0.237]. SMAC3 − A0 = +0.053 [−0.330, +0.436] | Changing the proposer changes the system being compared. |
+
+Intervals above are unadjusted 95% paired t intervals. Campaign counts do not increase the number of
+independent tasks. Preserve both full contrast families and [coverage limits](../docs/r1/reports/D3A_MECHANISM_COVERAGE_20261201.md).
+Keep rev 7 §7.4 verbatim with the R1-D3A-READING-B qualification in the appendix. A failure to reject
+leaves both equivalence and the bottleneck question open.
+
+**Exploratory heterogeneity.** Subtract the [released node means](../docs/r1/reports/d3b_final_20261210/analysis.json)
+within each task. Keep all seven in the figure. The two large A5 − A2 effects motivated this check
+after inspection. They do not define a target population for a confirmatory claim.
+
+| Task or sensitivity summary | A5 − A2 | A5 − LADDER |
+|---|---:|---:|
+| Digits | −0.030 | −0.136 |
+| Breast-w | +0.000 | −0.014 |
+| Climate | +0.566 | +0.065 |
+| Credit approval | −0.075 | −0.040 |
+| Ionosphere | +0.025 | +0.101 |
+| Sonar | −0.033 | +0.005 |
+| Tabular | +1.163 | −0.026 |
+| Mean excluding both tabular and climate, post hoc | −0.023 | −0.017 |
+| Range of seven means omitting one task at a time | +0.076 to +0.282 | −0.024 to +0.015 |
+
+These are differences of means in node SD units. The last row is a sensitivity range, not a confidence
+interval. Even tasks where A5 improves on A2 can be competitive under a simple margin. To test the
+mechanism, hold the decision rule fixed and change its access to edit-specific information.
 
 ### When one-step decisions suffice
 
-Use two panels from Paper C's [finite verification experiment](../paperC/docs/reports/ESYN_VERIFICATION_VALUE_20261129.md)
-in the main text immediately after B's fixed-price theorem. In the NF/NI control the policies agreed on
-every action on all 32 paired seeds at both prices. This checks the implementation against the theorem.
-The second panel illustrates
-its **boundary**: with three run credits, identical actions, and a one-run signal of accuracy 3/4,
-the one-step reference earns 3/8. The planner earns 9/16 when the signal arrives before the next
-decision and 3/8 when it arrives after the final choice. The payoffs are exact for this constructed
-world. Attribute the experiment once to Paper C; the full timing, price and signal-quality sweep
-and the real-task test of longer-horizon policies belong there.
+Under no feedback and no information (NF/NI) with a fixed run price, the one-step calculation has an exact
+interpretation. Distinguish that setting from a hard cap, for which a saved run has state-dependent value.
+In [the finite control](../paperC/docs/reports/ESYN_VERIFICATION_VALUE_20261129.md), both prices give action
+agreement on all 32 paired seeds. With three credits, a signal accurate with probability 3/4 changes
+planner value from 3/8 to 9/16 when delivered before the next choice. Late delivery leaves both at 3/8.
+Label these exact synthetic values. Credit Paper C once. It owns new evidence on continuation effects.
 
-Review the five planned offline checks in the manuscript appendix. Prioritize whether past executed
-results improve out-of-sample prediction given the same proposal history, and whether comparison
-residuals are correlated within incumbent spells. Use released logs and existing approved data access.
-Report the coverage and uncertainty of each completed diagnostic and identify checks still pending.
+**Candidate proposition for the main text.** For a non-inert Gaussian increment with mean $\mu$, variance
+$\tau^2>0$, independent Gaussian observation noise of variance $\sigma^2$, and inert mass $\pi$, set
+$s^2=\tau^2+\sigma^2$. The keep threshold is $t^*=-\mu\sigma^2/\tau^2$. Excess expected loss from
+a task threshold $\tilde t$ at the same execution opportunity satisfies
+
+$$
+0\le R(\tilde t)-R(t^*)\le
+\frac{(1-\pi)\tau^2}{2\sqrt{2\pi}\,s^3}(\tilde t-t^*)^2 .
+$$
+
+Check notation against the manuscript proof. Across edits the bound depends on weighted dispersion **and**
+offset from the weighted center. A tight cluster around the chosen threshold limits potential benefit.
+A loose upper bound permits either outcome. It gives no lower bound, execution benefit or campaign guarantee.
+Estimated conditional parameters give a proxy. They never certify an oracle bound on real data.
+Promote only after the independent proof review and coordinator spot check, controlled numerical checks
+and an out-of-sample empirical test specified in runbook §4C. Report discrepancies and negative tests.
+If evidence is weak, keep the full proposition in the appendix and explain the limitation in the text.
 
 ### What this evidence establishes for Paper C
 
-The exact reduction in C2 gives Paper C its one-step reference. D.3 tests the value of deploying one-step
-control under a matched hard budget. Paper C tests the value of modeling how current actions change the
-remaining search. A3 and A5 forecast the immediate audited increment. Supervised fine-tuning or a stronger
-teacher can improve that forecast and are implementation choices. An offline gate pass, a D.3 win, and
-offline–online agreement each answer their own question.
-
-The two T0 sweeps provide proposals, ledgers and fresh-seed audit labels for current-candidate increments.
-They support immediate forecasting, an audit-based one-step reference, and diagnostics of predictive
-history or near-threshold decisions. Paper C needs newly observed continuations from alternative actions
-to estimate their downstream effects. Its [plan](PAPER_C_PLAN.md) specifies that contrast and the handover.
-
-The [next-phase runbook](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md) sets the writing and
-compute handoffs for these comparisons.
+Paper B estimates the value of current-edit information, including its whole-policy consequences. No
+D.3 arm identifies the value of anticipating future search. Paper C needs alternative continuations
+and a prediction made **before** choosing the action. SFT, distillation and model size are ways to
+implement a predictor. Do not label B's forecaster a trajectory learner.
 
 ## 2. Design
 
@@ -110,7 +132,7 @@ compute handoffs for these comparisons.
 |---|---|---|
 | T0 | Eight CPU nodes, single-parameter edits; seven in the primary set, `openml_wdbc` a sensitivity row. Two sweeps (7B manager; `gemma4_31b` thinking off), 18 instances per node, W = 20 | R1-MAIN-PROPOSER, PRE-WDBC |
 | T1 | Eight GPU nodes from MLAgentBench, MLGym and autoresearch, with code-level diffs and 12 instances per node. Eligible expansion nodes join G.5 through an addendum after G.1b determinism PASS. For the expansion, the MLGym nodes enter the arms and primary gate and the 1GC nodes are reported separately. | R1-T1-D21-SCOPE, R1-STEP-ORDER, R1-G5-S9 |
-| Arms | A0 default; A1 index policy; A2 A1 + rule layer; A3 tabular forecaster; A4 LLM self-assessment; A5 fine-tuned small LM; A6 after the gate only | R1-C3 (ladder), R1-ARMS-DECISIONS |
+| Arms | A0 default; A1 index policy; A2 A1 + rule layer; A3 tabular forecaster; A4 calibrated size-only self-assessment; A5 fine-tuned small LM; A6 after the gate only | R1-C3 (ladder), R1-ARMS-DECISIONS |
 | Offline gate | A3 and A5 against A2: IQM of gap closed and probability of improvement, Holm; split 1/3 : 1/6 : 1/2; price 0.1 σ_node; simulated power 0.36 at effect 0.3 (0.26 for T1 × 6) | R1-BX-D8-V3-A/B, R1-BX-D8-CONFIRM-V31 |
 | D.3a | T0, seven nodes × 18 new instances, W = 20, 80 LLM calls; arms A0, A0R, A1, A2, FIXR3, EGATE, LADDER; Y = audited final-vs-start gain / σ_node, K = 10 | R1-D3-MIN, R1-MINSUB-CHOICES (4), R1-D3-DECOMP |
 | D.3b | A3, A5 as frozen, on D.3a's instances; contrasts against A2, A0 and A5 − A3; not conditional on the gate | R1-D3B-UNCONDITIONAL |
@@ -122,58 +144,27 @@ Cut from the submission (R1-SUBMISSION-CUTS): tier T2, the API proposer, arm R-B
 debiased-memory A/B, the information-matched TabPFN comparison. Optional work enters if it is complete and reviewed
 when the four required parts are, and never delays them (R1-STEP-ORDER).
 
-## 3. State by track
+## 3. Evidence and release order
 
-| Track | Released evidence at 10 December | Next scientific readout |
-|---|---|---|
-| T0 labels and forecasting | Both sweeps audited; train/dev counts are 593/276 (Sweep 1) and 850/422 (Sweep 2). The December development comparisons are in §1. | Report prediction and priced decision utility with their own denominators. |
-| T1 labels | The [train/dev release](../docs/r1/reports/t1_traindev_neg_inf_20261206/REPORT.md) contains 703 rows (487 train, 216 dev) under the signed negative-infinity rule. | Evaluation release follows its own authorization. |
-| Arms and offline gate | A3 and the A5 family are frozen. The preregistered gate remains unread. | Review the A4 amendment and authorization. Resolve the supplementary freeze or record the signed omission path, then complete the release checks and read the gate once. |
-| C1 control errors | Both T0 sweeps are audited. Formal C1 rates are pending. | Review and bind the C1 analysis with the existing pre-release procedure. Run its label-free chain check before test release and calculate the rates after the authorized release. |
-| D.3a rule campaigns | Seven arms × 126 matched instances = 882 campaigns. A2 − A0 was −0.040 σ_node [−0.183, +0.103]; A2 − A0R was −0.033 [−0.167, +0.101] (unadjusted 95% intervals). Holm rejected none of eight contrasts. | Report the estimates and their uncertainty. This comparison did not establish equivalence. Carry the [coverage limits](../docs/r1/reports/D3A_MECHANISM_COVERAGE_20261201.md) with the mechanism counts. |
-| D.3b learned arms | Final results released for 252 campaigns. A5 − A2 was +0.231 σ_node [0.028, 0.433] (unadjusted 95% t interval, Holm-adjusted p = 0.129). None of the five declared contrasts passed Holm correction. | Put the four arm rows, five paired contrasts and declared reading in the manuscript. |
-| Manuscript | The reviewed main draft includes D.3a and the development forecast table. | Add D.3b and the two E-SYN panels now. Fill C1 and the offline gate after their respective releases. Keep proof checks under R1-PROOF-POLICY. |
-
-Sources: [D.3a analysis record](../docs/r1/reports/d3a_analysis_20261201/RECORD.md),
-[D.3b released table](https://github.com/dowlingwong/Agent_paper_B/blob/83696b7f/docs/r1/reports/d3b_final_20261210/AUTHOR_TABLE.md),
-[10 December Writer checkpoint](https://github.com/dowlingwong/Agent_paper_B/blob/75075a0e/reports/20261210-writer-round-d3b-published.md).
+The minimum package stays C1, C2, the single registered C3 read and T0 D.3. See R1-SUBMISSION-MIN,
+R1-PROOF-POLICY and R1-STEP-ORDER together. The A3/A5 freeze and A4 supplement exist. The T0/T1
+test-release rows are signed. At this snapshot three receipts are reported, a retry deviation requires
+disposition and the gate result and C1 estimates are pending. A release receipt is not a gate result.
+Use the [current queue](https://github.com/dowlingwong/Agent_paper_B/blob/coord/coordinator/STATE.md)
+for later status. Report pass, non-pass or stop under the existing rules, including power limitations.
 
 ## 4. Order of steps (R1-STEP-ORDER)
 
-No calendar date decides anything. A step starts when the steps it depends on are complete and reviewed; no step is
-cut, shortened or reordered to meet a date.
-
-**Current priority, 10 December.** Start A4/gate and C1 in parallel with the manuscript update.
-Prepare HPO-REF as the first new Paper B experiment and advance D.3c through its authorized
-engineering smoke. Paper C can prepare the Q2 design in parallel. Consider new Paper C collection
-once both Paper B evidence tracks have recorded concrete progress, under a separately reviewed and
-authorized stage. The [runbook work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership)
-specifies owners and handoffs. HPO-REF and D.3c retain their optional status for submission.
-
-The original dependency sequence follows. See §3 for completion status.
-
-**To the gate**
-
-1. Complete and seal expansion G.1b. A node with determinism PASS joins G.5 through an addendum under S9.
-2. Review the sd-matched G.5 assembly and finish the note checks. Publish the signed authorization and collect the labels.
-3. Complete the Ada P.4 probe, sign the phase-1 note and run training. Prepare the probe in parallel with G.5.
-4. After labels complete for the T1 set, publish the train/dev release. Apply the reviewed target consumers to
-   SFT, training and fitting as appropriate.
-5. Freeze the trained and calibrated arms after the reviewed preregistration amendment. Read the gate once (B.7).
-
-**To the closed loop** (beside 1 to 5)
-
-6. Merge the reviewed screening fix, repeat the smoke, obtain the launch signature and run the screening measurement.
-7. Complete the reviewed G2 constants and verify-seed check, then use the frozen D.3 declaration (rev 7 for the released D.3a analysis).
-8. Finish the runner and audit. Check an ETP L40S or TOpAS A100 through HTCondor in parallel with implementation,
-   then run the per-arm smoke on a matched GPU layout.
-9. Launch D.3a under its authorization and D.3b under its authorization after arms freeze, whatever the gate verdict.
-   D.3c may enter after G.5 and arms freeze under its own approved design and authorization.
-
-**To the paper**
-10. Test release rows and the post-freeze reads; the manuscript with the numbers. The submission version is complete
-    when parts (1) to (4) of R1-SUBMISSION-MIN are. It goes to ICML 2027 (abstract 14 Jan, full paper 22 Jan 2027) if
-    it is complete in time; otherwise the author chooses the venue then (TMLR takes submissions at any time).
+1. Resolve the release deviation and gate reader checks. Independently repair C1 provenance. In parallel,
+   review D.3b, HPO references, the E-SYN illustration and the manuscript structure. No outcome peeking.
+2. Prioritize a matched information ablation and the threshold mechanism study on authorized development
+   data. A frozen common-policy live comparison requires a new declaration. Until then, scope the title
+   and abstract to the evidence available. Budget randomization follows the feasibility review.
+3. Keep D.3c descriptive. The deadline never cuts a required step. Optional studies do not delay the
+   four required parts. If identification remains open, report a comparison of policies and explicitly
+   leave the value of proposal content unresolved. Avoid promising a causal mechanism in the title.
+4. Review the manuscript against runbook §3, including the discussion, actual figures, references,
+   anonymous reproducibility and outcome-specific limitations. The ICML target does not authorize submission.
 
 ## 5. Time, sharing and GPU-hours (R1-CARD-SHARE, R1-NO-TIMEOUT)
 
@@ -186,14 +177,10 @@ The original dependency sequence follows. See §3 for completion status.
 
 ## 6. Next actions by owner
 
-- **Local** advances A4 and the C1 analysis and release checks. **Compute** prepares the HPO-REF
-  launcher and D.3c engineering smoke, then operates authorized runs as their prerequisites are met.
-- **Coordinator** publishes reviewed units and authorised notes after their checks, updates the live queue and
-  routes any decision that changes the experimental design or launch scope.
-- **Writer and design** add D.3b and E-SYN from the released evidence and bring LADDER into the main
-  results table as a simple same-proposer reference. Use the [claim-to-table sheet](../docs/r1/proposals/PAPER_B_CLAIM_TABLE_SHEET_20261126.md)
-  to place the declared effects and intervals in the manuscript. Writer edits the standalone LaTeX
-  checkout. The coordinator records the reviewed manuscript commit at `papers/manuscript` in this repository.
+Local owns input provenance and analysis checks. Compute owns authorized execution and full cost records.
+Design specifies the information, threshold and cap contrasts before new data. Writer works in the
+standalone manuscript repository. Coordinator reviews, reconciles launch pins and records the reviewed
+manuscript commit. See [the work order](../docs/r1/runbooks/AUTOML_AS_DAC_NEXT_PHASE_20261126.md#2-work-order-and-ownership).
 
 ## 7. Author decisions
 

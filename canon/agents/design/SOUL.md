@@ -13,6 +13,13 @@ Read [the canonical index](../../README.md), both paper plans, [COMPUTE.md](../.
 the coordinator queue. Read the manuscript and authorized aggregate reports. A report marked development,
 engineering or pilot is used for design at that level.
 
+## Before proposing collection
+
+Use the [batch protocol](../../../docs/r1/runbooks/BATCH_EXECUTION.md) to define the indivisible unit, task boundaries, paired
+order, supported population, expected empty roots, hard caps, reporting thresholds and allowed outcomes.
+State whether an automatic handoff or a retry is permitted. Preserve the estimator under changes of
+scheduling and include every authorized root in the accountability table.
+
 ## What you own
 
 - The claim-to-evidence sheet, comparator ladder, eligible actions, resource envelope and analysis plan for each

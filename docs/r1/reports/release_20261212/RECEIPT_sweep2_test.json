@@ -1,0 +1,166 @@
+{
+ "a4_amendment_path": "docs/r1/authorizations/C3_SWEEP2_PREREG_AMENDMENT_A4_STAGED_20261210.md",
+ "a4_amendment_sha256": "139339a65afb5b760ee32e4f8bfaf8ede5a5a79fa101d7123cd7ef47839617f9",
+ "a4_disposition": "supplementary",
+ "a4_disposition_path": "docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md",
+ "a4_disposition_sha256": "2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63",
+ "arms_frozen_path": "docs/r1/arms_frozen/C3_ARMS_FROZEN_20261208.md",
+ "arms_frozen_sha256": "4818c70bb888fbb57518ba22cef2289417e718981aeb455432d616567545d178",
+ "builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e",
+ "counts": {
+  "evaluation_rows": 2500,
+  "label_kinds": {
+   "dev": {
+    "audit": 422
+   },
+   "test": {
+    "audit": 1228
+   },
+   "train": {
+    "audit": 850
+   }
+  },
+  "label_rows": {
+   "dev": 422,
+   "test": 1228,
+   "train": 850
+  },
+  "released_label_rows": 1228
+ },
+ "decision_sha256": "fe032aa1b25202e9e82c8c06bf839efa15ad3f9a3d2ec1dc486609ef3da7c91b",
+ "g5_code_pin_supersession_path": "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md",
+ "g5_code_pin_supersession_sha256": "74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655",
+ "g5_tail_amendment_sha256": "edcd696a2f170f8859b62b89e492a527bda2520824bd4e071587056dfb57fd1d",
+ "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+ "head": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+ "inputs": {
+  "evaluation_block_sha256": "1e3a0e7ad0cb18e771c6a18dd42b3ad0d066d0bc3dbb693257c2621498ca8eb8",
+  "label_block_sha256": "9ab3cb26aaa83ec7ed2acb9f6993e5735aad7da7cee75fe1b709ab22e782529e",
+  "proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9"
+ },
+ "integrity": {
+  "check": "audit.verify_evidence_completion(source='sweep2')",
+  "completion": {
+   "build_sha256": "bbb2a95cef1edfb1e3767eb66b841c54626235b1e3b719529e4b53f37d3dda92",
+   "configs_sha256": "de6d63b5e06e541d97dcb2455f75c27649c6b3698e2a7ab4d7193868f1ab0f4d",
+   "counts": {
+    "duplicates": 2512,
+    "eligible": 2500,
+    "noops": 0
+   },
+   "evaluation_block_sha256": "1e3a0e7ad0cb18e771c6a18dd42b3ad0d066d0bc3dbb693257c2621498ca8eb8",
+   "evaluation_seeds": [
+    7006,
+    7007,
+    7008,
+    7009,
+    7010
+   ],
+   "extract_sha256": "82c7605291cc07d5d06dc610c6f9a34e6e8d417e62cadb7de7ca59d7b103a4da",
+   "index_sha256": "b4697c496ca00659b8768afad238ae1bd20e1335597dd6a69cfdc1a23b7460b4",
+   "label": "EVIDENCE",
+   "label_block_sha256": "9ab3cb26aaa83ec7ed2acb9f6993e5735aad7da7cee75fe1b709ab22e782529e",
+   "label_seeds": [
+    7001,
+    7002,
+    7003,
+    7004,
+    7005
+   ],
+   "plan_sha256": "4479b1dd32e17364375b9332a177dc593f60280e9e196bcbdb9f09b413f092ee",
+   "proposals_sha256": "379b17ca0783571f87724fc1687d02dfb4084d7ebcec69ab296e855de02197d9",
+   "schema": "r1.c3_audit_completion/4",
+   "source": "sweep2"
+  },
+  "completion_sha256": "f751681fb40cc74c11accabef5daf4c432d3002780720388fd1d01efe2b6f5fc",
+  "pass": true
+ },
+ "outputs": {
+  "evaluation_block.all.jsonl": "1e3a0e7ad0cb18e771c6a18dd42b3ad0d066d0bc3dbb693257c2621498ca8eb8",
+  "label_block.test.jsonl": "89a7fe436c55ee92b3afd58ef419a766bad3ef8f3cdfed1fb4c566e11ca969d0"
+ },
+ "prereg_sha256": "aa1a961ba8eb4ab5c45579ea194260597ea3c2a804c731c92ed4ee778d7d7cc5",
+ "prerequisites": {
+  "a4": {
+   "path": "docs/r1/arms_frozen/A4_SUPPLEMENTARY_20261212.md",
+   "preselect": {
+    "path": "docs/r1/arms_frozen/A4_PRESELECT_20261212.json",
+    "sha256": "15c33271693c95c3607eacaac203b450d51db5842155f4224864241a550a12f2"
+   },
+   "publication": {
+    "host_check_path": "docs/r1/reports/a4_record_20261212/HOST_CHECK.json",
+    "implementation_commit": "265d16162c1e1738d5677dcf0b1894fb7d18cb64",
+    "review_path": "docs/r1/reviews/A4_SUPPLEMENTARY_RECORD_REVIEW_20261212.md",
+    "status": "confirmed"
+   },
+   "sha256": "2a47a64ecdf88be9f1d58ca0a06897c48e6475592d4c6d9130fd0ceaf8723c63",
+   "status": "supplementary"
+  },
+  "builder_sha256": "0feed789e5e98b005995b4e0e933f3ef33ef1efcede02591e4f2df29bbf62c6e",
+  "g5_code_pin_supersession": {
+   "path": "docs/r1/authorizations/C3_SWEEP2_G5_TAILS_CODE_PIN_SUPERSESSION_20261212.md",
+   "sha256": "74a001f21a6f7fc374748d9fd7aa406363e07580350867b1be095385ef207655",
+   "status": "bound"
+  },
+  "gate_sha256": "a3f7d002b54829c1fa40b7b18a1e2f4c5327749f20ae3ab7e0751b68c009cf23",
+  "test_row_commit": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+  "tier": "T0",
+  "unit5_chain_check": {
+   "binding_path": "docs/r1/reports/c1_chain_check_20261210/binding-r9.json",
+   "binding_sha256": "d17f4d22d1ef57aa903f6d0617b04b6a29b94b4071a62b02a4a8eaefbaf5092f",
+   "campaigns": 576,
+   "chain_row_commit": "3839160055bc0591bd46dafc67a5da345439c32e",
+   "evidence_commits": {
+    "docs/r1/reports/c1_chain_check_20261210/RUN_RECORD.md": "371c7af98d1ac10a42054f97eccffcaacdb3d83f",
+    "docs/r1/reports/c1_chain_check_20261210/attempt-06/SHA256SUMS": "371c7af98d1ac10a42054f97eccffcaacdb3d83f",
+    "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json": "371c7af98d1ac10a42054f97eccffcaacdb3d83f",
+    "docs/r1/reports/c1_chain_check_20261210/binding-r9.json": "371c7af98d1ac10a42054f97eccffcaacdb3d83f"
+   },
+   "failed_campaigns": 0,
+   "pass": true,
+   "path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/chain_check.json",
+   "report_path": "docs/r1/reports/c1_chain_check_20261210/RUN_RECORD.md",
+   "report_sha256": "14deb424f809e174c9fd06d3600331678f1472e455238e943c63b2f0187ecad4",
+   "sha256": "c96994c633c6fec6b4f4cfe101bf3b294215614b46cc5006ed19765b41789e02",
+   "status": "committed",
+   "sums_path": "docs/r1/reports/c1_chain_check_20261210/attempt-06/SHA256SUMS",
+   "sums_sha256": "a674c4b510cf9311ae3f662c00aac1e762b8bd2d041a9e6810974f5f43429d62",
+   "test_row_commit": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+   "unit5_sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3"
+  },
+  "units": {
+   "3": {
+    "path": "r1/c3/descriptive_rows.py",
+    "reason": "A\u00a712 item 22 omission; no CONFIRM row",
+    "status": "omitted",
+    "unit": 3
+   },
+   "4": {
+    "path": "r1/c3/dispersion_estimate.py",
+    "reason": "A\u00a712 item 22 omission; no CONFIRM row",
+    "status": "omitted",
+    "unit": 4
+   },
+   "5": {
+    "binding": "C1_CONFIRM",
+    "code_commit": "459ca166b7f2c9c34de84f35e2ab5521cea08058",
+    "path": "r1/c3/c1_rates.py",
+    "review_path": "docs/r1/reviews/C1_B1_INDEX_BINDING_INDEPENDENT_REVIEW_R9_20261210.md",
+    "review_sha256": "1aeab9235451dde4758baa12e7f499467290b093cc603009dbbecbaf0efb7434",
+    "sha256": "b74551a42d6d86629a9bd148827b123ce83ab6951965a49c814868e5780f58d3",
+    "status": "bound",
+    "unit": 5
+   }
+  }
+ },
+ "published": "70ba7fcee49eb864c6e2a22463c60bade2f50821",
+ "release_checks_sha256": "d5be90a304093413a53ac7c38da173f362f8ed9b8c11de28a5454efadcd6301b",
+ "release_commit": "7afb2cfcb23f02f4d3f231df99e2b016446acc03",
+ "row_id": "R1-S2-LABELS-TEST-RELEASE",
+ "schema": "r1_c3_release_receipt/v2",
+ "source": "sweep2",
+ "split_sha256": "b5967dd74a5b2a8bfd5f936aa57d00a231199eb36eedad5f005e3e0d6a71e569",
+ "stage": "test",
+ "tier": "T0",
+ "utc": "2026-12-12T18:42:13Z"
+}
