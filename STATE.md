@@ -337,6 +337,10 @@ steps 1–3 (pre-lease checks; TASL-7 proposer §3 staging for the attestation; 
 for pilot use with P1 (no card-admission override — all eight Ada cards had foreign apps) → merged INERT to main f30321feb (358 batch tests);
 P1 added to compute -13 and writer -21.
 
+**19:08 inspection:** holder OK; panes alive; Compute mid-round (step ~95; D.3c launch steps 1–3 expected). Writer -21 P1 amendment → budget
+reviewer quick check. Remote SCRATCH clearance merged (main 737ca469; 22 CLEARED / 106.69 GB) → compute -20 after D.3c; AUTHOR item 9 (unknown
+offloads / other-paper dirs kept).
+
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
