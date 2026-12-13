@@ -27,12 +27,12 @@ Genuinely open, in priority order (older 8–9 Dec entries below are kept for th
    560 roots: 0.65 at effect 0.20, 0.94 at 0.30 (0.30 is not supported by released data). Pilot ceiling must be 65 GPU-h all-in (worst
    case ≈ 60 h; expected 15–20 h); writer/20261213-09 aligns the text. This reserves nothing and authorizes no collection.
    Proposed reply (NOT yet given by the author): `预算扩展设计 v1.1 七项按建议，仅用于试点成本核算，第 7 项试点上限 65 GPU 小时（含全部开销）；不预留资源，不授权采集、受保护读取、重试、发布或改动 D.3`
-6. **Paper C Q2 — development export and desk freeze (not urgent; Level 2 to be safe).** Review b9da45a3: the revised Q2 design is not
+6. **Paper C Q2 — development export and desk freeze (not urgent; Level 2 to be safe).** UPDATE: v2 (writer-20261213-08-paperc-q2-v2 21f2f1cb) re-check 86963992 ACCEPTED for this option only; a STOP is the likely freeze outcome (disclosed); fresh collection stays deferred. Review b9da45a3: the revised Q2 design is not
    ready for any fresh stage (the ≥8-changed gate is passed by a trivial always-keep rule; the planned interval under-covers) — "defer
    collection" stands; desk fixes carded (writer/20261213-08). The next real step needs the per-root summaries of the 24 existing
    development roots s54072–s54095 (already-collected development forks, no test data) to freeze the rules on development only.
    Recommendation: approve the read-only export + development-only desk freeze; no fresh cohort.
-   Proposed reply (NOT yet given by the author): `批准 Paper C Q2 开发期只读导出：s54072–s54095 共 24 个开发根的逐根汇总，经审阅后只在开发数据上桌面冻结 a1/aI/aK/aD；要求后期动作表、fresh 资格重算与留一稳定性，a1 在后期根上等同 always-keep 即停止；改用 Student-t 或对称 bootstrap-t 并对完整检验序列定样本量后再审；不新建 fresh cohort、不启动、不预留资源，不改 Q1/RL`
+   Proposed reply (NOT yet given by the author): `批准 Paper C Q2 开发期只读导出：s54072–s54095 共 24 个开发根的逐根汇总，经审阅后只在开发数据上桌面冻结 a1/aI/aK/aD；要求后期动作表、后期资格重算与留一稳定性，a1 在后期根上等同 always-keep 即停止；改用 Student-t 或对称 bootstrap-t 并对完整检验序列（含分支丢失）定样本量后再审；不新建 fresh cohort、不启动、不预留资源，不改 Q1/RL`
 Information: the Local relay labelled `step-5` returned an upstream name `MaaS_GP_6.2_astra_20261117_OFF` in two errors on 11 Dec
 (STATE 08:45/10:45). Local is configured for `step-5` at the author-selected endpoint; the served model identity is the relay's label.
 
