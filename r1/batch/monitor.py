@@ -30,6 +30,10 @@ from .policy import BatchStop, check_accounting
 from .util import iso, parse_utc, utcnow
 
 STATUS_ABSENT_CHECKS = 2
+# A refusal that can clear on its own (a busy GPU lane, a temporarily failed
+# host probe) may block for at most this many consecutive refills; after that
+# the stage freezes instead of looping silently forever (I1).
+TRANSIENT_BLOCK_TICKS = 5
 
 
 @dataclass
@@ -438,6 +442,17 @@ class Monitor:
 
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
         sample = unit.get("charge_sample")
+        if (
+            status.charge is not None
+            and unit.get("gpu_uuid")
+            and status.charge.get("gpu_hours_source") == "no_sample"
+        ):
+            self.ledger.freeze(
+                f"GPU-hour measurement for {name} produced no card sample; refusing a measured zero",
+                unit=key,
+                by="monitor",
+            )
+            return
         sample_for_attempt = (
             sample
             if isinstance(sample, dict) and int(sample.get("attempt", 0)) == int(unit.get("attempt", 0))
@@ -570,16 +585,17 @@ class Monitor:
                         f"Local driver status contradicts adapter truth for {name}: {exc}", unit=key, by="monitor"
                     )
                     return
-                except interop.InteropError as exc:
+                except interop.InteropReceiptAbsent as exc:
                     if reason is None:
                         self.ledger.freeze(
                             f"Local attempt receipt projection failed for {name}: {exc}", unit=key, by="monitor"
                         )
                         return
                     # B7: a node/card/disk/scheduler/ssh failure normally kills
-                    # the driver before it can write the sidecar.  Synthesize
-                    # the infrastructure_stop receipt from the adapter's
-                    # terminal evidence; no scientific field is invented.
+                    # the driver before it can write the sidecar.  Only a
+                    # genuinely absent sidecar may be synthesized from the
+                    # adapter's terminal infrastructure evidence; no scientific
+                    # field is invented.
                     charge_reconciled = unit.get("charge_ok") is True or (
                         not self.manifest.accounting.get("require_independent_charge", True)
                         and status.charge is not None
@@ -602,6 +618,17 @@ class Monitor:
                             by="monitor",
                         )
                         return
+                except interop.InteropError as exc:
+                    # N14: the driver sidecar is present (a corrupt or
+                    # contradictory JSON document) but cannot be projected.
+                    # Synthesizing "no child started" here would under-count a
+                    # partly run attempt, so preserve the evidence and freeze.
+                    self.ledger.freeze(
+                        f"Local driver sidecar for {name} is present but cannot be projected: {exc}",
+                        unit=key,
+                        by="monitor",
+                    )
+                    return
                 attempt_receipt["local_receipt"] = local_receipt
                 if self.local_validator is not None:
                     snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
@@ -823,7 +850,13 @@ class Monitor:
         active = sum(1 for unit in state["units"].values() if unit["state"] in ("reserved", "submitted", "running", "unknown"))
         free = max(0, self.manifest.concurrency - active)
         if free == 0:
+            # No refusal is observed this tick, so no transient streak is
+            # consecutive with the next one.
+            stale = list((state.get("transient_blocks") or {}).keys())
+            if stale:
+                self.ledger.clear_transient_blocks(stale)
             return
+        blocked_this_tick: set[str] = set()
         open_batch = self._open_batch_number()
         for root in self.manifest.roots:
             if free <= 0:
@@ -856,15 +889,45 @@ class Monitor:
                     self.ledger.freeze(reason, unit=key, by="monitor")
                     result.frozen = reason
                     return
-                self.ledger.record_blocked(
-                    "blocked_cap"
-                    if any(word in " ".join(verdict.problems) for word in ("cap", "reached", "GPU"))
-                    else "blocked_disk",
-                    key,
-                    {"problems": list(verdict.problems)},
-                )
-                result.blocked += 1
-                continue
+                if verdict.transient:
+                    # Only a refusal that can clear on its own stays a block,
+                    # and only for a bounded number of consecutive refills.
+                    streak = int((state.get("transient_blocks") or {}).get(root.root_id, 0)) + 1
+                    blocked_this_tick.add(root.root_id)
+                    kind = "blocked_disk" if any("disk" in problem for problem in verdict.problems) else "blocked_cap"
+                    detail = {
+                        "root_id": root.root_id,
+                        "problems": list(verdict.problems),
+                        "transient": True,
+                        "consecutive_ticks": streak,
+                        "limit": TRANSIENT_BLOCK_TICKS,
+                        "reservation": self._reservation_for(root),
+                    }
+                    if streak >= TRANSIENT_BLOCK_TICKS:
+                        reason = (
+                            f"transient admission refusal for {key} persisted {streak} consecutive ticks: "
+                            f"{'; '.join(verdict.problems)}"
+                        )
+                        self.ledger.freeze(reason, unit=key, by="monitor", detail=detail)
+                        result.frozen = reason
+                        return
+                    self.ledger.record_blocked(kind, key, detail)
+                    result.blocked += 1
+                    continue
+                # A hard-cap breach or a non-transient disk shortfall cannot
+                # clear on its own (BATCH_EXECUTION §4).  Freeze with the unit,
+                # the concrete reason and the reservation instead of appending
+                # blocked_cap/blocked_disk on every tick (I1).
+                reason = f"admission refused for {key}: {'; '.join(verdict.problems)}"
+                detail = {
+                    "root_id": root.root_id,
+                    "problems": list(verdict.problems),
+                    "transient": False,
+                    "reservation": self._reservation_for(root),
+                }
+                self.ledger.freeze(reason, unit=key, by="monitor", detail=detail)
+                result.frozen = reason
+                return
             attempt = int(unit.get("attempt", 0)) + 1 if unit else 1
             name = self.remote_name(key, attempt)
             self.ledger.begin_attempt(
@@ -957,6 +1020,26 @@ class Monitor:
                     )
             result.submitted += 1
             free -= 1
+        # A root that is no longer refused this tick ends its transient streak.
+        stale = [
+            root_id
+            for root_id in (self.ledger.state().get("transient_blocks") or {})
+            if root_id not in blocked_this_tick
+        ]
+        if stale:
+            self.ledger.clear_transient_blocks(stale)
+
+    @staticmethod
+    def _reservation_for(root: manifest_mod.Root) -> dict:
+        return {
+            "root_id": root.root_id,
+            "gpu_hours": root.gpu_hours,
+            "cpu_hours": root.cpu_hours,
+            "money_cny": root.money_cny,
+            "reserved_bytes": root.reserved_bytes,
+            "peak_bytes": root.peak_bytes,
+            "gpu_uuid": root.gpu_uuid,
+        }
 
     def _retry_blocked_by_gap(self, root_id: str) -> bool:
         roster = [root.root_id for root in self.manifest.roots]
@@ -1005,17 +1088,6 @@ class Monitor:
             pending_cpu += float(reserved.get("cpu_hours", 0.0))
             pending_money += float(reserved.get("money_cny", 0.0))
             pending_bytes += int(reserved.get("reserved_bytes", 0)) + int(reserved.get("peak_bytes", 0))
-        if root.gpu_uuid:
-            # One lane per card per tick: two roots on the same UUID must not
-            # be admitted together, even when each probe sees the card free.
-            for other_key, other in state["units"].items():
-                if other_key == key or other["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
-                    continue
-                if other.get("gpu_uuid") == root.gpu_uuid:
-                    return receipts.Verdict(
-                        False,
-                        (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
-                    )
         cap = self.manifest.caps
         verdict = receipts.cap_admission(
             counters_units=sum(
@@ -1044,11 +1116,23 @@ class Monitor:
         try:
             free = self.adapter.disk_free(self.run_root)
         except Exception as exc:  # noqa: BLE001
-            return receipts.Verdict(False, (f"disk probe failed: {exc!r}",))
+            return receipts.Verdict(False, (f"disk probe failed: {exc!r}",), transient=True)
         verdict = receipts.disk_admission(free, root.reserved_bytes, root.peak_bytes, pending_bytes=pending_bytes)
         if not verdict.ok:
             return verdict
         if root.gpu_uuid:
+            # One lane per card per tick.  Evaluate the hard cap and disk
+            # admission first so their exact refusal is the freeze reason,
+            # never a generic busy-lane block that masks a breached cap.
+            for other_key, other in state["units"].items():
+                if other_key == key or other["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
+                    continue
+                if other.get("gpu_uuid") == root.gpu_uuid:
+                    return receipts.Verdict(
+                        False,
+                        (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
+                        transient=True,
+                    )
             probe = self.gpu_probe
             if probe is None:
                 from .gpu import default_probe
@@ -1056,9 +1140,11 @@ class Monitor:
                 probe = default_probe
             try:
                 if not probe(root.gpu_uuid):
-                    return receipts.Verdict(False, (f"GPU {root.gpu_uuid} not visible/free",))
+                    return receipts.Verdict(
+                        False, (f"GPU {root.gpu_uuid} not visible/free",), transient=True
+                    )
             except Exception as exc:  # noqa: BLE001
-                return receipts.Verdict(False, (f"GPU probe failed: {exc!r}",))
+                return receipts.Verdict(False, (f"GPU probe failed: {exc!r}",), transient=True)
         return verdict
 
     def _extra_cap_problems(self, root: manifest_mod.Root, state: dict, key: str) -> list[str]:

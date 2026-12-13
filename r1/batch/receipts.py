@@ -18,6 +18,9 @@ CHARGE_TOLERANCE = 1e-6
 class Verdict:
     ok: bool
     problems: tuple[str, ...]
+    # A refusal that may clear on its own (a busy lane, a failed probe) is a
+    # bounded block; everything else is a hard refusal that must freeze.
+    transient: bool = False
 
 
 def verify_unit_terminal(

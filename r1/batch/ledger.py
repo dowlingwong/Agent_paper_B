@@ -330,6 +330,9 @@ class Ledger:
             unit["intent_utc"] = event["utc"]
             unit["command"] = event.get("command")
             unit["spec_digest"] = event.get("spec_digest")
+            # Admission clears any bounded transient-refusal streak for this
+            # root, including one recorded by an earlier monitor process.
+            state.setdefault("transient_blocks", {}).pop(event.get("root_id"), None)
             unit["reserved_charge"] = {
                 "gpu_hours": float(event.get("gpu_hours", 0.0)),
                 "cpu_hours": float(event.get("cpu_hours", 0.0)),
@@ -476,7 +479,13 @@ class Ledger:
                 unit["orphan"] = {"utc": event["utc"], "remote_name": event.get("remote_name"), "detail": event.get("detail")}
             state["counters"]["orphans"] += 1
         elif kind == "freeze":
-            state["frozen"] = {"utc": event["utc"], "reason": event.get("reason"), "unit": event.get("unit"), "by": event.get("by")}
+            state["frozen"] = {
+                "utc": event["utc"],
+                "reason": event.get("reason"),
+                "unit": event.get("unit"),
+                "by": event.get("by"),
+                "detail": event.get("detail"),
+            }
         elif kind == "unfreeze":
             state["frozen"] = None
         elif kind == "duplicate_attempt":
@@ -488,7 +497,21 @@ class Ledger:
         elif kind == "batch_close":
             close = event.get("close") or {}
             state.setdefault("batch_closes", {})[str(close.get("batch"))] = close
-        elif kind in {"blocked_disk", "blocked_cap", "stage_init", "writer_acquired", "writer_takeover"}:
+        elif kind in {"blocked_disk", "blocked_cap"}:
+            detail = event.get("detail") or {}
+            reservation = detail.get("reservation") or {}
+            root_id = detail.get("root_id") or reservation.get("root_id")
+            if root_id is not None:
+                blocks = state.setdefault("transient_blocks", {})
+                if detail.get("transient"):
+                    blocks[root_id] = int(blocks.get(root_id, 0)) + 1
+                else:
+                    blocks.pop(root_id, None)
+        elif kind == "transient_blocks_cleared":
+            blocks = state.setdefault("transient_blocks", {})
+            for root_id in event.get("root_ids") or []:
+                blocks.pop(root_id, None)
+        elif kind in {"stage_init", "writer_acquired", "writer_takeover"}:
             pass
         else:
             raise LedgerCorrupt(f"unknown ledger event kind {kind!r} at seq {event.get('seq')}")
@@ -639,6 +662,12 @@ class Ledger:
     def record_blocked(self, kind: str, unit: str, detail: dict | None = None) -> None:
         self.append(kind, unit=unit, detail=detail or {})
 
+    def clear_transient_blocks(self, root_ids: list[str]) -> None:
+        """End a bounded transient-refusal streak for roots no longer refused."""
+        roots = sorted({str(root_id) for root_id in root_ids if root_id})
+        if roots:
+            self.append("transient_blocks_cleared", root_ids=roots)
+
     def record_batch_close(self, close: dict) -> None:
         """Seal one hash-linked batch receipt; a replay changes nothing."""
         number = int(close.get("batch", 0))
@@ -654,7 +683,7 @@ class Ledger:
         self.append("batch_close", close=close)
 
     # --------------------------------------------------------------- controls
-    def freeze(self, reason: str, unit: str | None = None, by: str = "monitor") -> None:
+    def freeze(self, reason: str, unit: str | None = None, by: str = "monitor", detail: dict | None = None) -> None:
         atom = {
             "schema": "r1.batch.freeze/v1",
             "utc": iso(self._now()),
@@ -662,8 +691,10 @@ class Ledger:
             "unit": unit,
             "by": by,
         }
+        if detail is not None:
+            atom["detail"] = detail
         atomic_write_json(self.freeze_path, atom)
-        self.append("freeze", reason=reason, unit=unit, by=by)
+        self.append("freeze", reason=reason, unit=unit, by=by, detail=detail)
 
     def clear_freeze(self, by: str, reason: str) -> None:
         cur = read_json(self.freeze_path, None)
