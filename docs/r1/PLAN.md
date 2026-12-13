@@ -2225,6 +2225,12 @@ Launch commit `671ef24ee1f169925c27ea5de9afc9e417683716` accepted by review `rev
 |---|---|
 | R1-D3C-LAUNCH-ADDENDUM | **Launch-binding addendum published (coordinator).** `docs/r1/authorizations/D3C_SMOKE_LAUNCH_ADDENDUM_20261213B.md` (sha256 `e0b87f6eb5c64ffc…`, byte copy of Compute's draft on `compute-20261213-10-stage-r3` @ `877ec50dc`) binds launch commit `e277cf48`, runtime `4f49be58…` (= launch spec `notes.smoke_runtime_sha256`), launch spec `5fc72c88…`, proposer attestation `2a538b5f…` (observed 2026-12-13T20:49:25Z; TASL-7 llama-server pid 3323523 holding gpu0.lock; health adapter `02e74522…`), independent review `fe1af60f…`, final fixture `372092d7…`, matched suite (M9 attempt 2, R1-D3C-M9-RACE-EXCLUSION), sidecar launcher `ac192057…`, measured worker reserve 1024 MiB (990 MiB peak). Coordinator diff check: relative to the reviewed runtime `4bbdd989…`, only placeholders, `sidecar_env`, the reserve source and `proposer.base_url` (`100.106.74.51` → `100.106.74.50`, the address TASL-2 can route to the same TASL-7 peer; live preflight PASS) changed. Launch within 24 h of the attestation without restarting the proposer; engineering only. |
 
+### 13 December 2026 (p) — D.3c smoke attempt 2 (coordinator)
+
+| ID | Decision |
+|---|---|
+| R1-D3C-LAUNCH-02 | **launch-01 infrastructure STOP and attempt 2 (coordinator, under R1-D3C-SMOKE-SIGNED and R1-COORDINATOR-EXPERIMENT-AUTHORITY).** launch-01 (2026-12-13T21:28:29Z) stopped 1 s after start in `load_deployment` (driver run under the worker venv without lightgbm), before any lease, admission, sidecar or campaign; sealed (`STOP.json` `f65d58a1…`, `SHA256SUMS` `a1f287e1…`) and never resumed. A second blocker found read-only: an extra `.cache/` in the A5 base directory, moved aside (not deleted) to `/home/dowling/r1_trackp/models/_d3c_cache_aside_20261213/`; 13/13 pinned files rehash. Attempt 2 (`launch-02`, all eight campaigns, same hardware class) is bound by `docs/r1/authorizations/D3C_SMOKE_LAUNCH_ADDENDUM_20261213C.md` (sha256 `17430fcd…`): launch spec `1a4cecbe…` (attempt 2, driver interpreter trackp-gpu), runtime `39839dfe…` (only the sidecar argv paths differ from `4f49be58…`), prior attempts `d6ed968a…` binding launch-01; the proposer (pid 3323523, attestation `2a538b5f…`, valid to 2026-12-14T20:49:25Z) was not restarted. Engineering only. |
+
 ## 11. Relation to Paper A
 
 - Paper A stays an independent measurement paper.
