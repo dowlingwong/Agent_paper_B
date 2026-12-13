@@ -241,3 +241,70 @@ difference if both appear. This is a presentation check, not an integrity findin
    published main at run time, as R1-C1-CHECKOUT-PLAN-SYNC requires.
 
 No retry, alternate denominator or re-analysis is suggested or needed. The values are as the signed code wrote them.
+
+## Manuscript check 13 Dec
+
+**Object.** `paper_B_manuscript` branch `writer-20261213-28-c1-results` @ `5d28f3d52dbe385ac97c4280d41a03b482d17ea7`
+(base `5349b60e`), from the Writer's report on `coord/writer` @ `545c7161b`. **Reference.** Research main `3f3bb7696`,
+`docs/r1/reports/c1_full_20261213/attempt-02/c1_rates.json`. Its sha256 is `736b67fc…`, the file reviewed above. I
+also checked the notes in `docs/r1/reports/c1_full_20261213/README.md`.
+
+**Verdict: ACCEPT.** Three optional minors follow; none of them blocks publication.
+
+### Numbers
+
+I parsed the generated files and compared them with the JSON. The script is in the reviewer's scratchpad and is not
+committed. Nothing is missing or contradicted.
+
+- **`generated/c1-pooled.tex` (Table `tab:c1`).** I checked all 16 rows × 2 node sets: every count, numerator,
+  denominator, estimate and interval. All match at three decimals. The record-bias count column correctly gives
+  campaigns (252/288) or keeps (389/407, 520/556).
+- **`generated/c1-tasks.tex` (Table `tab:c1-tasks`).** I checked 16 node rows × 8 measures, estimate and both
+  interval bounds. All match the JSON at two decimals.
+  - The † marks sit on exactly the eight degenerate cells and on no other cell: sweep-1 digits FK; breast_w FK_δ,
+    MK_δ and Z; credit MK_δ; wdbc FK_δ; sweep-2 breast_w FK_δ and MK_δ.
+  - The column order is FK, FK_δ, MK, MK_δ, Z, RB, RB_keep, WR.
+- **`figures/c1.tex`.** All 12 plotted triples (sweep × FK, FK_δ, MK, MK_δ, Z, WR, primary seven) match the JSON to
+  six decimals.
+- **Prose.** I checked every number against the JSON and found none that disagrees.
+  - `\COneHeadline` in `numbers.tex`, used in results.tex §"How often did the default rule choose well?": 18.3/36.2,
+    36.5/67.3, 10.6/36.4, 3.6/10.3 and 54.2/65.3 %.
+  - results.tex: wasted runs 65.7/51.1 %.
+  - app_results_main.tex: the coverage paragraph (288 and 252 campaigns, none missing or excluded, 1,725 and 2,500
+    audited, no kept duplicates or other decisions); 617/1,695 → 174 and 116/1,090 → 39; the δ_n values; RB
+    0.425/0.993 → 0.381/0.888; "every task positive, sweep-1 digits and tabular intervals include zero"; duplicate,
+    invalid and uncharged-invalid counts on seven and on eight nodes; 2,512/5,760 = 43.6 %.
+  - app_design.tex: seeds 7001–7010 and the equal half weighting.
+
+### README notes
+
+| Note | Where it is honoured |
+|---|---|
+| Degenerate intervals footnoted | `tab:c1-tasks`: † with its footnote ("convey no uncertainty"). `tab:c1` note: "Eight task intervals collapse to a point … No pooled interval does." |
+| Z and δ_n beside the threshold-0 cells | `tab:c1`: each FK row is followed by FK_δ and each MK row by MK_δ, with Z in every block. `tab:c1-tasks` has the same columns. Fig. `fig:c1` plots them together. The main-text headline gives the δ_n and Z shares beside FK and MK. |
+| Intervals resample instances, not audit seeds | `tab:c1` note: "Resampling starts leaves audit seeds fixed." `tab:c1-tasks` footnote: "The intervals omit uncertainty from the ten audit seeds." |
+| No campaigns missing | app_results_main.tex coverage paragraph. |
+| No between-sweep test or equivalence claim | Same paragraph: "no between-sweep test or claim of equivalence". I found no sentence that contrasts the sweeps. |
+| Sweep-2 duplicates are not the D.3 A0 repeat rate | "What consumed the wasted runs?" says the 43.6 % covers the sweep tasks and both memory modes, and that the default policy's closed-loop repeat rate "remains unmeasured". |
+| Label uncertainty | results.tex: "A finite audit can misclassify these small changes." `tab:c1` note: "Small gains can change sign under a fresh audit." `tab:c1-tasks` footnote on the audit seeds. limitations.tex: "most audited edits lay close to zero". |
+
+### Build
+
+I ran the default layout (gate not passed) with the README `latexmk` command. Main text is **8 pages**; the Impact
+Statement starts on p. 9 and the PDF has 48 pages in total. This matches the Writer's report. rc is 0, with no
+overfull boxes and no undefined references. My local PDF sha256 is `a162b5a2…`, which differs from the Writer's
+`cc0b85a2…`; that is expected, because local builds embed a timestamp.
+
+### Optional minors
+
+1. **Tie rounding.** Three exact ties in `tab:c1-tasks` are rounded half-to-even:
+   - sweep-1 credit FK 0.625 → 0.62, and its upper bound 0.725 → 0.72;
+   - sweep-2 tabular waste upper bound 0.425 → 0.42.
+
+   Conventional half-up rounding would give 0.63, 0.73 and 0.43. Either is defensible. State the convention or
+   regenerate with half-up rounding.
+2. **`tab:app-dup` cannot be filled from `c1_rates.json`.** That table (appendix.tex, per memory mode) is still
+   placeholders. `c1_rates.json` pools both memory modes and has no per-mode breakdown. Filling it needs a separate,
+   authorized ledger-only computation, or the table can be dropped. The Writer's report already lists it as open.
+3. **Definition of Z.** app_design.tex defines Z over K∪L. A§7.4 defines it over all audited edits A. The two are
+   identical here, because there were zero other decisions, but the signed wording would be exact.
