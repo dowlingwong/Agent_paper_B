@@ -1,0 +1,8 @@
+7e7028f6bee2bf9e9ecceac50429a1bda9ae2c14fd26a78c200f1e3f09d42819  reports/20261213-08-gate-read-stop/evidence/ATTEMPT.json
+13ea1ea5ec3424038ba622e2a80a4ef9dc7a7ce8071ac98ecc83dca97bd6c897  reports/20261213-08-gate-read-stop/evidence/G5_DEST.sha256
+13ea1ea5ec3424038ba622e2a80a4ef9dc7a7ce8071ac98ecc83dca97bd6c897  reports/20261213-08-gate-read-stop/evidence/G5_SOURCE.sha256
+6b644f5461e9e9822a186a20e35b752a11ec7bd914f269e93694df411b1a5afd  reports/20261213-08-gate-read-stop/evidence/preflight.log
+0346eed82f83031e42d3bbb25f2c2c7f01325b11e88b9504ec8f851fff256c29  reports/20261213-08-gate-read-stop/evidence/preflight.sh
+25dc43e25ea4fed30613bd1e0c9c0e68962e26c94834ede46222fd6c4e425f6c  reports/20261213-08-gate-read-stop/evidence/step5-refusal.log
+544a2ec7d69a64a2b051b59953ea1b403d939460fd76c7278724389b6ed9430c  reports/20261213-08-gate-read-stop/evidence/step5.sh
+b4497944c6829678146fe2b9680f42f62c45827c88820676531f21a78f65790b  reports/20261213-08-gate-read-stop/evidence/stop-evidence.txt

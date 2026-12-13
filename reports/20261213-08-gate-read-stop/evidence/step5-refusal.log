@@ -1,0 +1,13 @@
+== step5 staging 2026-12-13T09:14:06Z HEAD=40f1ad9fd09cafe1d0770b0b5506615672780b75 ==
+Traceback (most recent call last):
+  File "<stdin>", line 35, in <module>
+  File "/work/dwong/c3_gate_read_20261212/checkout-40f1ad9f/r1/c3/d3_gate_output.py", line 227, in stage_inputs
+    runs = gate_input_builder.runs(sources, predictions, noise, primary_t0=record["t0_nodes"],
+                                 t1=t1, split_path=split)
+  File "/work/dwong/c3_gate_read_20261212/checkout-40f1ad9f/r1/c3/gate_input_builder.py", line 554, in runs
+    out = {"primary": build(sources, predictions, noise, t0_nodes=primary_t0, population="primary", **kw),
+                      ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/dwong/c3_gate_read_20261212/checkout-40f1ad9f/r1/c3/gate_input_builder.py", line 450, in build
+    raise BuilderError(f"no positive δ_n for {node}")
+r1.c3.gate_input_builder.BuilderError: no positive δ_n for mlab_cifar10
+EXIT:1

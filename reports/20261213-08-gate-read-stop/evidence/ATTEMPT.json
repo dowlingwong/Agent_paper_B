@@ -1,0 +1,37 @@
+{
+  "captures": {},
+  "checkout": "/work/dwong/c3_gate_read_20261212/checkout-40f1ad9f",
+  "final_status": "stop",
+  "head": "40f1ad9fd09cafe1d0770b0b5506615672780b75",
+  "host": "deepthought",
+  "operator": "dwong (Compute, DSH)",
+  "origin_main": "40f1ad9fd09cafe1d0770b0b5506615672780b75",
+  "release_receipts": {
+    "g5_test": "18f2fb908b5de321a246ab29dda3b34bd1f78c394b90bb514ba702a6df022465",
+    "g5_traindev": "aa65bceb822a45c077493220223dd352a08828911710d462b1ca85768ff08604",
+    "sweep1_test": "5cdc19898aef648ca741ab8d0490cdeb707b5d40a8f341868481a11705c26248",
+    "sweep1_traindev": "f06e37a95266aa3267f978dd1d471722f418c1b6b34f6212df6dfd2b7eb665c1",
+    "sweep2_test": "ac08fce035839c5d7a42e3798db76e8559f388cd44c119824d9c5adf0ed956be",
+    "sweep2_traindev": "de95b218486e39369f5143637de904d1f73ae18c13d31a9a1aebaa4072ed2d9c"
+  },
+  "runs": [
+    "primary",
+    "dup_secondary",
+    "wdbc_sensitivity"
+  ],
+  "schema": "r1.c3.gate_read_attempt/v1",
+  "stage5": {
+    "error": "no positive delta_n for mlab_cifar10",
+    "error_type": "r1.c3.gate_input_builder.BuilderError",
+    "files_written_by_stage": false,
+    "invocation": "d3_gate_output.stage_inputs per plan section 3.3 template",
+    "log_path": "/work/dwong/c3_gate_read_20261212/step5-40f1ad9f.log",
+    "log_sha256": "25dc43e25ea4fed30613bd1e0c9c0e68962e26c94834ede46222fd6c4e425f6c",
+    "log_size": 991,
+    "stage5_dir_present": false,
+    "status": "refused",
+    "step6_dir_present": false
+  },
+  "start_utc": "2026-12-13T09:13:39.234399+00:00",
+  "stop_utc": "2026-12-13T09:15:21.046561+00:00"
+}
