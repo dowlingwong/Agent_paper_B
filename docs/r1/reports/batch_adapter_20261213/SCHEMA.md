@@ -175,11 +175,17 @@ failure freezes the stage.
 
 Charge is compared field-by-field (`gpu_hours`, `cpu_hours`, `money_cny`)
 against an independent probe or adapter `scheduler_charge` report; a mismatch
-freezes the stage and is not written off as rounding. Without an independent
-report the unit estimate is recorded as `charge_ok: null` and accumulated in
-`unverified_charges`, never labelled reconciled. A manifest with
-`accounting.require_independent_charge: true` (default) freezes when the report
-is missing.
+freezes the stage and is not written off as rounding.  The host-process probe is
+cumulative only to its observation instant, so a sample taken while the child is
+alive is a **lower bound**: the monitor keeps the last sample *for that attempt*,
+and at collect accepts a terminal wrapper charge at or above it (the residual is
+the sampling gap) while a terminal charge below it freezes.  A sample older than
+`accounting.max_charge_age_seconds` at exit also freezes.  A final scheduler or
+accounting report that is queryable after exit remains the preferred source.
+Without an independent report the unit estimate is recorded as `charge_ok: null`
+and accumulated in `unverified_charges`, never labelled reconciled. A manifest
+with `accounting.require_independent_charge: true` (default) freezes when the
+report is missing.
 
 ## 4. Admission and retry
 
@@ -269,3 +275,16 @@ wrapper records the sidecar in `status.json`; the monitor supplies `owner`,
 `pins`, `children`, `order`, `charges` and the process charge verdict.  A
 terminal collect uses the last independent charge sample taken while the child
 was alive, because the wrapper has already reaped the PID.
+
+Two adapter-derived stop receipts close the failure paths where no driver can
+write the sidecar (review B7/B8).  Both cover zero started children, declare
+every unstarted child in `missingness` (code `resolved` when the charge position
+reconciles, `unknown_billing` otherwise), carry a `failure_cause` from the
+manifest allowlist and are validated by Local's validator before use:
+
+- an infrastructure terminal with no `local_receipt.json` gets a synthesized
+  `infrastructure_stop` receipt from the adapter's terminal evidence;
+- a positively absent lost-ack attempt gets the same receipt with
+  `failure_cause: infrastructure_lost_ack`, `positive_absence: true`, zero
+  charge and `charges_reconciled: true`, so a successful retry closes with
+  attempt sequence `[1, 2]`.

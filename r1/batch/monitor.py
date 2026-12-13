@@ -314,6 +314,58 @@ class Monitor:
             )
             unit = self.ledger.state()["units"][key]
             self._update_infra_streak(unit, lost_ack)
+            # B8: positive absence is a reconciled infrastructure stop even
+            # though no driver can write a receipt.  Record the zero charge and
+            # the adapter-verified Local receipt so a successful retry can
+            # close with attempts [1, 2].
+            self.ledger.record_charge(
+                key,
+                {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
+                True,
+                "positive absence: no process and no charge",
+            )
+            unit = self.ledger.state()["units"][key]
+            if self.manifest.root(unit["root_id"]).local is not None:
+                stop_receipt = interop.adapter_stop_receipt(
+                    self.manifest,
+                    unit,
+                    lost_ack,
+                    reason="infrastructure_lost_ack",
+                    attempt=int(unit.get("attempt", 1)),
+                    charges_reconciled=True,
+                    actual_charge=0.0,
+                    positive_absence=True,
+                )
+                attempt_receipt = {
+                    "schema": "r1.batch.attempt-receipt/v1",
+                    "unit": key,
+                    "attempt": int(unit.get("attempt", 1)),
+                    "remote_name": name,
+                    "state": "absent",
+                    "exit": None,
+                    "started_utc": None,
+                    "ended_utc": None,
+                    "infrastructure_reason": "infrastructure_lost_ack",
+                    "adapter_verified": True,
+                    "positive_absence": True,
+                    "verified_utc": iso(),
+                    "local_receipt": stop_receipt,
+                }
+                if self.local_validator is not None:
+                    snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
+                    ok, problem = interop.validate_local_receipt(
+                        self.local_manifest, stop_receipt, snapshot, self.local_validator
+                    )
+                    attempt_receipt["local_validated"] = ok
+                    if not ok:
+                        self.ledger.freeze(
+                            f"Local validator refused absent attempt {name}: {problem}",
+                            unit=key,
+                            by="monitor",
+                        )
+                        return
+                self.ledger.record_attempt_receipt(key, attempt_receipt)
+                unit = self.ledger.state()["units"][key]
             self._maybe_retry(key, unit, "infrastructure_lost_ack")
 
     def _update_infra_streak(self, unit: dict, status: adapters.RemoteStatus) -> None:
@@ -340,21 +392,68 @@ class Monitor:
         self.ledger.record_infra_streak(new, root_id, infrastructure)
 
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
+        sample = unit.get("charge_sample")
+        sample_for_attempt = (
+            sample
+            if isinstance(sample, dict) and int(sample.get("attempt", 0)) == int(unit.get("attempt", 0))
+            else None
+        )
+        reported = None
+        source = "charge probe"
+        lower_bound = None
         if self.charge_probe is not None:
             reported = self.charge_probe(unit, status)
-            source = "charge probe"
-            if reported is None:
-                # B4: the child is gone by collect time; fall back to the last
-                # independent sample taken while it was alive.
-                reported = unit.get("charge_sample")
-                source = "sampled host charge"
+            if reported is None and sample_for_attempt is not None and status.charge is not None:
+                # B6: the child is gone by collect time.  The last live host
+                # sample is a lower bound, not an equality claim: the wrapper's
+                # final charge may include work after the last poll.
+                lower_bound = sample_for_attempt
         else:
             probe = getattr(self.adapter, "scheduler_charge", None)
             reported = probe(name, self.run_dir(name)) if probe is not None else None
             source = "adapter scheduler report"
-        independent = reported is not None
-        if independent:
-            max_age = (self.manifest.accounting or {}).get("max_charge_age_seconds")
+        max_age = (self.manifest.accounting or {}).get("max_charge_age_seconds")
+        tolerance = float((self.manifest.accounting or {}).get("charge_tolerance", 1e-6))
+        independent = False
+        if lower_bound is not None:
+            independent = True
+            observed = lower_bound.get("observed_utc")
+            ended = status.ended_utc
+            try:
+                gap = (parse_utc(ended) - parse_utc(observed)).total_seconds()
+            except (TypeError, ValueError):
+                self.ledger.freeze(
+                    f"host charge sample for {name} has no usable observation time",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+            if gap < -tolerance:
+                self.ledger.freeze(
+                    f"host charge sample for {name} is after the terminal time by {-gap:.0f}s",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+            if max_age and gap > float(max_age):
+                self.ledger.freeze(
+                    f"host charge sample for {name} is stale: last sample {gap:.0f}s before exit > {max_age}s",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+            verdict = receipts.reconcile_charge_lower_bound(status.charge, lower_bound, tolerance=tolerance)
+            detail = (
+                f"last live host sample {lower_bound.get('cpu_hours')} cpu-h / "
+                f"{lower_bound.get('gpu_hours')} gpu-h, {gap:.1f}s before exit; "
+                "terminal charge at or above it (lower-bound reconciliation)"
+            )
+            self.ledger.record_charge(key, status.charge, verdict.ok, detail)
+            if not verdict.ok:
+                self.ledger.freeze(f"charge mismatch on {name}: {'; '.join(verdict.problems)}", unit=key, by="monitor")
+                return
+        elif reported is not None:
+            independent = True
             if max_age:
                 observed = (reported or {}).get("observed_utc")
                 try:
@@ -373,10 +472,11 @@ class Monitor:
                         by="monitor",
                     )
                     return
+            # N11: the signature is reconcile_charge(actual, reported).
             verdict = receipts.reconcile_charge(
-                reported,
                 status.charge,
-                tolerance=float((self.manifest.accounting or {}).get("charge_tolerance", 1e-6)),
+                reported,
+                tolerance=tolerance,
             )
             self.ledger.record_charge(key, reported, verdict.ok, "; ".join(verdict.problems) or None)
             if not verdict.ok:
@@ -392,6 +492,7 @@ class Monitor:
                 f"no independent {source}; unit estimate is unverified",
             )
         if status.state != "done":
+            unit = self.ledger.state()["units"][key]
             reason = status.infrastructure_reason or ("infrastructure_node" if status.exit is None else None)
             attempt_receipt = {
                 "schema": "r1.batch.attempt-receipt/v1",
@@ -420,10 +521,37 @@ class Monitor:
                 try:
                     local_receipt = interop.local_receipt_for_unit(self.manifest, unit, status, process_receipt)
                 except interop.InteropError as exc:
-                    self.ledger.freeze(
-                        f"Local attempt receipt projection failed for {name}: {exc}", unit=key, by="monitor"
+                    if reason is None:
+                        self.ledger.freeze(
+                            f"Local attempt receipt projection failed for {name}: {exc}", unit=key, by="monitor"
+                        )
+                        return
+                    # B7: a node/card/disk/scheduler/ssh failure normally kills
+                    # the driver before it can write the sidecar.  Synthesize
+                    # the infrastructure_stop receipt from the adapter's
+                    # terminal evidence; no scientific field is invented.
+                    charge_reconciled = unit.get("charge_ok") is True or (
+                        not self.manifest.accounting.get("require_independent_charge", True)
+                        and status.charge is not None
                     )
-                    return
+                    local_receipt = interop.adapter_stop_receipt(
+                        self.manifest,
+                        unit,
+                        status,
+                        reason=reason,
+                        attempt=int(unit.get("attempt", 1)),
+                        charges_reconciled=charge_reconciled,
+                        actual_charge=float((status.charge or {}).get("money_cny", 0.0)),
+                    )
+                    if not charge_reconciled:
+                        # An unresolved charge position is a halt, not an
+                        # automatic retry (BATCH_EXECUTION §4).
+                        self.ledger.freeze(
+                            f"infrastructure stop {name} has unresolved charges; retry needs disposition",
+                            unit=key,
+                            by="monitor",
+                        )
+                        return
                 attempt_receipt["local_receipt"] = local_receipt
                 if self.local_validator is not None:
                     snapshot = interop.snapshot_for_local(self.manifest, self.ledger.state())
@@ -717,6 +845,22 @@ class Monitor:
                 free -= 1
                 continue
             self.ledger.record_submitted(key, submission.remote_name, submission.job_id)
+            # B6: take one host sample immediately after submit as well.  A
+            # short unit can finish before the first polling tick and then no
+            # later observation exists; this first sample is still a valid
+            # lower bound.  The ledger stamps it with the attempt.
+            if self.charge_probe is not None:
+                try:
+                    live_status = self.adapter.status(name, run_dir)
+                except Exception:  # noqa: BLE001 - a failed sample is not absence
+                    live_status = None
+                if live_status is not None and live_status.state in ("pending", "running"):
+                    try:
+                        sample = self.charge_probe(self.ledger.state()["units"][key], live_status)
+                    except Exception:  # noqa: BLE001
+                        sample = None
+                    if sample is not None:
+                        self.ledger.record_charge_sample(key, sample)
             if root.gpu_uuid and (self.occupancy_probe is not None or self.gpu_probe is not None):
                 probe = self.occupancy_probe or self.gpu_probe
                 try:

@@ -74,6 +74,33 @@ def reconcile_charge(actual: dict | None, reported: dict | None, *, tolerance: f
     return Verdict(not problems, tuple(problems))
 
 
+def reconcile_charge_lower_bound(actual: dict | None, sample: dict | None, *,
+                                 tolerance: float = CHARGE_TOLERANCE) -> Verdict:
+    """Reconcile a terminal charge against a host sample taken while alive.
+
+    ``host_charge_probe`` reads ``ps``/``nvidia-smi`` for the admitted child, so
+    its last observation is cumulative only up to the last poll.  The final
+    wrapper charge may therefore be larger than the sample; that residual lies
+    inside the unsampled interval and is recorded, not called a mismatch.  A
+    terminal charge *below* the observed sample is a contradiction and freezes.
+    """
+    problems: list[str] = []
+    if actual is None or sample is None:
+        return Verdict(False, ("charge missing on receipt or host sample",))
+    for field in CHARGE_FIELDS:
+        try:
+            a = float(actual.get(field, 0.0))
+            s = float(sample.get(field, 0.0))
+        except (TypeError, ValueError):
+            problems.append(f"charge field {field!r} is not numeric")
+            continue
+        if s - a > tolerance:
+            problems.append(
+                f"terminal charge {field} {a} is below the host-observed lower bound {s}"
+            )
+    return Verdict(not problems, tuple(problems))
+
+
 def disk_admission(free_bytes: int, reserved_bytes: int, peak_bytes: int, *, margin: int = DISK_MARGIN_BYTES,
                    pending_bytes: int = 0) -> Verdict:
     for name, value in (("reserved", reserved_bytes), ("peak", peak_bytes), ("pending", pending_bytes)):

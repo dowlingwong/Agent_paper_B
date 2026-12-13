@@ -737,3 +737,106 @@ def test_projection_refuses_a_tampered_local_digest(tmp_path: Path):
             commands={"root-0": ["python3", str(tmp_path / "run" / "d.py")]},
             roots_meta={"root-0": {"script_sha256": "a" * 64}},
         )
+
+
+# ------------------------------------------------- B6-B8 delta (B6-B8 re-review)
+def test_partial_live_sample_is_a_lower_bound(tmp_path: Path):
+    """B6: the last live sample bounds the terminal charge from below."""
+    local = B.parse_manifest(local_data(n=1, size=1))
+
+    def probe(unit, status):
+        if status.state in ("pending", "running"):
+            return {"gpu_hours": 0.0, "cpu_hours": 0.001, "money_cny": 0.0, "observed_utc": iso()}
+        return None
+
+    monitor, adapter, ledger, _ = build(
+        tmp_path, local, accounting={"require_independent_charge": True}, charge_probe=probe
+    )
+    monitor.run_once()  # submit: the immediate sample exists even for a short unit
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["charge_sample"]["attempt"] == 1
+    adapter.advance(
+        unit["remote_name"], "done", 0,
+        charge={"gpu_hours": 0.0, "cpu_hours": 0.002, "money_cny": 0.0},
+        local_receipt=driver_receipt(local, "root-0"),
+    )
+    monitor.run_once()  # collect: terminal above the sample is not a mismatch
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "verified"
+    assert unit["charge_ok"] is True
+    assert unit["charge"]["cpu_hours"] == 0.002
+    assert ledger.frozen() is None
+
+
+def test_terminal_charge_below_a_live_sample_freezes(tmp_path: Path):
+    """B6: a terminal charge below the observed lower bound is a contradiction."""
+    local = B.parse_manifest(local_data(n=1, size=1))
+
+    def probe(unit, status):
+        if status.state in ("pending", "running"):
+            return {"gpu_hours": 0.0, "cpu_hours": 0.001, "money_cny": 0.0, "observed_utc": iso()}
+        return None
+
+    monitor, adapter, ledger, _ = build(
+        tmp_path, local, accounting={"require_independent_charge": True}, charge_probe=probe
+    )
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=driver_receipt(local, "root-0"))
+    monitor.run_once()
+    assert ledger.frozen() is not None
+    assert "below the host-observed lower bound" in ledger.frozen()["reason"]
+
+
+def test_infrastructure_failure_without_a_driver_sidecar_retries(tmp_path: Path):
+    """B7: adapter terminal evidence synthesizes the Local infrastructure_stop."""
+    local = B.parse_manifest(local_data(n=1, size=1))
+    monitor, adapter, ledger, _ = build(
+        tmp_path, local, accounting={"require_independent_charge": True}
+    )
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    adapter.advance(unit["remote_name"], "failed", 1, infrastructure_reason="infrastructure_node")
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "submitted" and unit["attempt"] == 2
+    assert ledger.frozen() is None
+    receipts = unit.get("attempt_receipts") or []
+    assert [item["attempt"] for item in receipts] == [1]
+    assert receipts[0]["local_receipt"]["status"] == "infrastructure_stop"
+    assert receipts[0]["local_receipt"]["failure_cause"] == "infrastructure_node"
+    assert all(row["code"] == "resolved" for row in receipts[0]["local_receipt"]["missingness"])
+    adapter.advance(unit["remote_name"], "done", 0, local_receipt=driver_receipt(local, "root-0"))
+    monitor.run_once()
+    unit = next(iter(ledger.state()["units"].values()))
+    assert unit["state"] == "verified"
+    assert len(ledger.summary()["batch_closes"]["1"]["receipt_sha256"]) == 2
+    assert ledger.frozen() is None
+
+
+def test_lost_ack_retry_records_absent_attempt_and_closes(tmp_path: Path):
+    """B8: a proven-absent attempt gets the reconciled Local stop it cannot write."""
+    local = B.parse_manifest(local_data(n=1, size=1))
+    adapter = SyntheticAdapter(tmp_path / "sched", lose_ack=True)
+    monitor, adapter, ledger, _ = build(
+        tmp_path, local, accounting={"require_independent_charge": True}, adapter=adapter
+    )
+    monitor.run_once()
+    key = next(iter(ledger.state()["units"]))
+    adapter._path(monitor.remote_name(key, 1)).unlink()
+    adapter.lose_ack = False
+    monitor.run_once()  # absence check 1
+    monitor.run_once()  # absence check 2 -> lost-ack receipt and retry
+    unit = ledger.state()["units"][key]
+    assert unit["state"] in ("submitted", "running") and unit["attempt"] == 2
+    receipts = unit.get("attempt_receipts") or []
+    assert [item["attempt"] for item in receipts] == [1]
+    assert receipts[0]["positive_absence"] is True
+    assert receipts[0]["local_receipt"]["failure_cause"] == "infrastructure_lost_ack"
+    assert receipts[0]["local_receipt"]["charges_reconciled"] is True
+    adapter.advance(monitor.remote_name(key, 2), "done", 0, local_receipt=driver_receipt(local, "root-0"))
+    monitor.run_once()
+    unit = ledger.state()["units"][key]
+    assert unit["state"] == "verified"
+    assert len(ledger.summary()["batch_closes"]["1"]["receipt_sha256"]) == 2
+    assert ledger.frozen() is None

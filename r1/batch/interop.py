@@ -381,6 +381,90 @@ def local_receipt_for_unit(
     return local_receipt
 
 
+def adapter_stop_receipt(
+    manifest: StageManifest,
+    unit: Mapping[str, Any],
+    status: Any,
+    *,
+    reason: str,
+    attempt: int,
+    charges_reconciled: bool,
+    actual_charge: float = 0.0,
+    positive_absence: bool = False,
+) -> dict | None:
+    """Build the Local ``infrastructure_stop`` receipt for an attempt that died
+    before its driver could write one.
+
+    The adapter's terminal evidence is the authority for the stop; no scientific
+    field is invented.  The receipt covers no started child (an empty ordered
+    subset), declares every unstarted child, and carries zero resources.  A
+    retry remains possible only when the charge position reconciles; otherwise
+    the receipt declares ``unknown_billing`` and the ordinary halt rules apply.
+    """
+    root: Root = manifest.root(unit["root_id"])
+    if not root.local:
+        return None
+    local_root = root.local
+    children = local_root.get("children")
+    if not isinstance(children, list) or not children:
+        raise InteropError("Local root has no children")
+    detail = (
+        "positive adapter absence: no child started and nothing was charged"
+        if positive_absence
+        else f"adapter-verified {reason}: the driver wrote no Local receipt"
+    )
+    code = "resolved" if charges_reconciled else "unknown_billing"
+    missingness = [
+        {"code": code, "child": _child_key(child), "detail": detail}
+        for child in children
+    ]
+    evidence = {
+        "remote_name": getattr(status, "remote_name", None),
+        "state": getattr(status, "state", None),
+        "exit": getattr(status, "exit", None),
+        "reason": reason,
+        "positive_absence": bool(positive_absence),
+        "detail": detail,
+    }
+    budgets = _local_budgets(local_root)
+    reserved = float(budgets.get("reserved_charge", 0.0))
+    return {
+        "schema": LOCAL_RECEIPT_SCHEMA,
+        "stage_digest": manifest.stage_digest,
+        "task": root.task,
+        "root_id": root.root_id,
+        "attempt": int(attempt),
+        "status": "infrastructure_stop",
+        "children": [],
+        "pins": copy.deepcopy(manifest.pins),
+        "start_hash": _sha({"start": evidence}),
+        "restore_hash": _sha({"restore": evidence}),
+        "run_ids": [],
+        "job_ids": [],
+        "owner": owner_token(manifest, {"key": unit.get("key"), "attempt": attempt}),
+        "seed_sets": [],
+        "order": [],
+        "aa": None,
+        "terminal_marker": "sealed",
+        "checksums": {},
+        "resources": {
+            "worker_runs": 0,
+            "manager_calls": 0,
+            "device_seconds": 0.0,
+            "cpu_seconds": 0.0,
+            "tokens": 0,
+        },
+        "charges": {
+            "reserved": reserved,
+            "actual": float(actual_charge),
+            "currency": budgets.get("currency", "CNY"),
+        },
+        "missingness": missingness,
+        "failure_cause": reason,
+        "charges_reconciled": bool(charges_reconciled),
+    }
+
+
 def snapshot_for_local(manifest: StageManifest, state: Mapping[str, Any]) -> dict:
     """Project Compute's ledger state into the snapshot Local's policy reads.
 

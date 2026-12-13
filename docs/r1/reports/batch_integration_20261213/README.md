@@ -55,11 +55,41 @@ coordinator tier-E review can accept the whole card.
 PYTHONPATH=. python3.11 -m pytest -q -p no:cacheprovider r1/tests/test_batch_*.py
 ```
 
-The new file is `r1/tests/test_batch_integration.py` (15 tests).  It covers the
+The new file is `r1/tests/test_batch_integration.py` (27 tests).  It covers the
 projection, one-unit-per-root counts, Local validation over the Compute ledger,
 the empty Q2 root, lost-ack, restart, retry streak, batch-close refusal, the
 Git-work-tree refusal, the cleared GPU environment, the per-arm cap, the
 liveness timeout, charge freshness and the remote GPU probe parser.
+
+## Delta after the first re-review (B6–B8)
+
+The first delta review (`review-20261213-12-batch-integration` @ `f51aae9c0`)
+returned CHANGES REQUIRED on three paths.  This delta closes them:
+
+- **B6 — live host sample is a partial counter.**  The monitor now samples the
+  host immediately after submit *and* on every running poll; the ledger stamps
+  each sample with its attempt and clears it on a new attempt.  At collect, the
+  last live sample is reconciled as a **lower bound**: a terminal wrapper charge
+  at or above it is accepted and the sampling gap is recorded; a terminal charge
+  below it freezes.  The `reconcile_charge` argument order is corrected
+  (N11).  A final scheduler report remains the preferred source when available.
+- **B7 — infrastructure failure with no driver sidecar.**  When the adapter
+  reports an infrastructure terminal and the driver wrote no
+  `local_receipt.json`, Compute synthesizes an `infrastructure_stop` receipt
+  from the adapter evidence: zero started children, every unstarted child
+  declared, a manifest-allowlisted `failure_cause`, and `resolved` missingness
+  only when the charge position reconciles (otherwise `unknown_billing` and a
+  freeze).  Local's validator checks it before the retry.
+- **B8 — lost-ack retry cannot close.**  Positive absence now records a zero
+  reconciled charge and the same adapter-verified `infrastructure_stop` receipt
+  for attempt 1.  A successful retry therefore closes with attempt sequence
+  `[1, 2]` and both receipt hashes in the batch receipt.
+
+Four regressions cover the three paths:
+`test_partial_live_sample_is_a_lower_bound`,
+`test_terminal_charge_below_a_live_sample_freezes`,
+`test_infrastructure_failure_without_a_driver_sidecar_retries` and
+`test_lost_ack_retry_records_absent_attempt_and_closes`.
 
 ## Known limits
 
@@ -71,7 +101,12 @@ liveness timeout, charge freshness and the remote GPU probe parser.
   Compute holds its own retry/streak policy and Local owns unit 5 of the joint
   card.  Until Local -12 lands, the two policy surfaces must be reconciled.
 - The host-counter source is not a scheduler invoice; a backend with a real
-  scheduler report should inject that instead.
+  scheduler report should inject that instead.  The live sample is a lower
+  bound, not an equality proof: the monitor records the sampling gap and freezes
+  only when the terminal charge is below the observed bound.  A unit that
+  finishes before any host observation (the immediate post-submit sample is the
+  first opportunity) has no independent figure and the stage freezes rather than
+  inventing one.
 
 ## Not claimed
 

@@ -319,8 +319,12 @@ class Ledger:
             )
             if int(event.get("attempt", 0)) != int(unit.get("attempt", 0)):
                 # A new attempt must prove absence afresh; checks belong to an
-                # attempt, not to the unit's whole life.
+                # attempt, not to the unit's whole life.  The same holds for a
+                # partial host charge sample: it bounds only the attempt that
+                # was alive when it was taken.
                 unit["absence_checks"] = []
+                unit["charge_sample"] = None
+                unit["charge_sample_utc"] = None
             unit["state"] = "reserved"
             unit["attempt"] = int(event.get("attempt", unit["attempt"] + 1))
             unit["intent_utc"] = event["utc"]
@@ -608,8 +612,14 @@ class Ledger:
         self.append("scientific", unit=key, receipt=receipt)
 
     def record_charge_sample(self, key: str, charge: dict) -> None:
-        """One independent sample taken while the child was still alive."""
-        self.append("charge_sample", unit=key, charge=charge)
+        """One independent sample taken while the child was still alive.
+
+        The attempt is stamped here so a retry can never inherit the previous
+        attempt's partial counter.
+        """
+        unit = self.state()["units"].get(key)
+        attempt = int(unit.get("attempt", 0)) if unit else 0
+        self.append("charge_sample", unit=key, charge={**dict(charge), "attempt": attempt})
 
     def record_charge(self, key: str, charge: dict, ok: bool | None, detail: str | None = None) -> None:
         self.append("charge", unit=key, charge=charge, ok=ok, detail=detail)

@@ -6,6 +6,13 @@ for process accounting: ``ps`` elapsed/CPU seconds for the admitted child, and
 ``nvidia-smi`` compute-app membership for the admitted card.  This is a host
 counter, not a scheduler invoice; a backend with a real scheduler report should
 inject that instead.
+
+The counter is cumulative only up to the observation instant.  A sample taken
+while the child is alive is therefore a *lower bound* on the final charge: the
+monitor keeps the last per-attempt sample and, at collect time, accepts a
+terminal wrapper charge at or above it (the residual is the sampling gap) and
+freezes only when the terminal charge is below the observed lower bound.  See
+``receipts.reconcile_charge_lower_bound``.
 """
 from __future__ import annotations
 
@@ -58,6 +65,8 @@ def host_charge_probe(
                         gpu_hours = max(0.0, elapsed_s) / 3600.0
                         break
         return {
+            "sample_kind": "host_process_counter",
+            "attempt": int(unit.get("attempt", 1)),
             "gpu_hours": round(gpu_hours, 6),
             "cpu_hours": round(max(0.0, cpu_s) / 3600.0, 6),
             "money_cny": 0.0,
