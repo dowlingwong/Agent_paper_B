@@ -2,7 +2,9 @@
 
 for: coordinator
 
-- 987 paths including nested stores and builds. **3 ACTIVE, 840 KEEP, 144 DONE**. The clean DONE snapshots total 5,196,728 KiB by individual du counts. Counts overlap across parent and child rows. Copy only whole eligible snapshots.
+**Supersedes 84fb192a4.** Keep both linked admin stores R/.writer-round-20261206-research.mUykv2 and R/.writer-round-20261212-compute234.13Mgu0 in place. The reverse pointer check found these two dependencies after the first snapshot. Use only this revised table and TSV.
+
+- 987 paths including nested stores and builds. **3 ACTIVE, 842 KEEP, 142 DONE**. The clean DONE snapshots total 4,634,796 KiB by individual du counts. Counts overlap across parent and child rows. Copy only whole eligible snapshots.
 - Research branch `writer-20261213-90-storage-inventory` from `coord/writer` at `7fe8d8bf553a08f637e5e52f6ff75da93207b86b`. Its tip is the commit adding this report. Queue `35f07637fb820cca4a207df317047712a09f984a`. No changes to existing files or indices, no transfer or removal. Only coordinator b0c505ad executes migration after verification.
 - Keep both assigned roots, all manuscript work and builds, round logs, scratch records, staged changes and linked or uncertain stores. **44 broken links** are isolated. Preserve their Git pointer files. No mass repair. R has 15 tracked edits and zero staged. Keep the staged draft in `R/.writer-round-20261212-fresh.9TJRGM/research` and every other nonzero index intact.
 - [Manuscript](https://github.com/dowlingwong/paper_B_manuscript) `writer-20261213-01-icml-rewrite` at `8a8cc77b2fae944a3b9bdc700d324f1a2b188414` and research X2 `ca52f5b18f29a42774ddd70339af269a940f9733` are on origin. Previous builds passed with 7 main pages and 48 non-pass, 47 pass, 43 STOP pages total. No rebuild for this inventory. Next is writer/20261213-03 in a fresh directory under M. Keep new children of both active roots out of the migration.
@@ -12,7 +14,7 @@ for: coordinator
 
 R = `~/Documents/agent_paper_B-workers/writer`, M = `~/Documents/agent_paper_B/.claude-worktrees/paper_B_manuscript`, T = `/private/tmp`. Paths cover the assigned roots, Writer scratch and report directories, nested repositories and build roots, and named Paper B Writer temporary items. Build contents and round logs inherit KEEP. Shared launcher logs and the workers' shared archive stay in place outside this inventory. No assumption of ownership of other workers' similarly named temporary paths.
 
-The [TSV](20261213-90-storage-inventory/inventory.tsv) gives full commits. SHA-256 `95e22371001973bd3287254c56eecb9b0260382b4c65dd7d74e660f2d60cf332`. The [preservation manifest](20261213-90-storage-inventory/preserved.sha256) covers the parked tracked edits, local report files, last deliveries, their preview PDFs and logs, staged draft and simulation records. SHA-256 `1df268ae58a1c562e661bca2d412ce6ceb4c00d38bcf141fe76759c2eb33ef8b`. These are custody checks, separate from the coordinator's per-file copy verification.
+The [TSV](20261213-90-storage-inventory/inventory.tsv) gives full commits. SHA-256 `c50018a7a5bacf2778d6d18e1f8a62045fb4ad36018cf5aec5095ca3f538f3d8`. The [preservation manifest](20261213-90-storage-inventory/preserved.sha256) covers the parked tracked edits, local report files, last deliveries, their preview PDFs and logs, staged draft and simulation records. SHA-256 `1df268ae58a1c562e661bca2d412ce6ceb4c00d38bcf141fe76759c2eb33ef8b`. These are custody checks, separate from the coordinator's per-file copy verification.
 
 Registry R is the shared research worktree list. M and B are the standalone manuscript registry and the legacy manuscript registry under R. Other clones are outside those lists. Link uses git rev-parse --git-dir. Counts use git status --porcelain with optional locks off, then first-column index changes. A dash means inapplicable and ? means unknown. Sizes are du -sk before report creation. ACTIVE and KEEP parents must stay. DONE applies only to the exact listed subtree after copy, file count, checksums and Git verification. Decided alone to hold any uncertain directory.
 
@@ -489,9 +491,9 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | M/.writer-verify-20261211.zuy1lu/repository | 176 | no | ok | main | unborn | 0 | 0 | 0 | KEEP | manuscript or build |
 | M/.writer-verify-20261213.x34fJV | 1856 | no | — | — | — | — | — | — | KEEP | scratch or logs |
 | M/.writer-verify-live-20261203.pM3y8GD3 | 2108 | no | ok | detached | edfb9ebb82f8 | 1 | 0 | 0 | KEEP | manuscript or build |
-| R/.claude-worktrees | 116096 | no | — | — | — | — | — | — | KEEP | scratch or logs |
+| R/.claude-worktrees | 116096 | no | — | — | — | — | — | — | KEEP | linked admin store |
 | R/.claude-worktrees/coord-writer-6757ab5.R5pUze | 1312 | no | broken | ? | ? | ? | ? | ? | KEEP | broken link |
-| R/.claude-worktrees/paper_B_manuscript | 1664 | B | ok | writer-20261130-01-manuscript-correction | 73aa88976c2d | 0 | 0 | 0 | KEEP | manuscript or build |
+| R/.claude-worktrees/paper_B_manuscript | 1664 | B | ok | writer-20261130-01-manuscript-correction | 73aa88976c2d | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.claude-worktrees/paperb-writer-round-97c7203e1 | 1260 | no | broken | ? | ? | ? | ? | ? | KEEP | broken link |
 | R/.claude-worktrees/paperb-writer-round-cf4220017 | 1252 | no | broken | ? | ? | ? | ? | ? | KEEP | broken link |
 | R/.claude-worktrees/writer-report-20261130-01 | 12 | no | — | — | — | — | — | — | KEEP | scratch or logs |
@@ -513,20 +515,20 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | R/.claude-worktrees/writer-round-20261130-d1d0cb100.0BKCgEjV | 3404 | no | — | — | — | — | — | — | KEEP | scratch or logs |
 | R/.claude-worktrees/writer-round-20261130-d1d0cb100.0BKCgEjV/research | 1344 | no | ok | writer-round-20261130-d1d0cb100 | de27f17ed978 | 0 | 0 | 0 | KEEP | scratch or logs |
 | R/.claude-worktrees/writer-round-20261130-f5bc6eab | 1048 | no | broken | ? | ? | ? | ? | ? | KEEP | broken link |
-| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ | 4660 | no | — | — | — | — | — | — | KEEP | linked checkout or store |
-| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ/build | 2860 | no | — | — | — | — | — | — | KEEP | linked checkout or store |
-| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ/queue.git | 204 | no | bare | main | ? | — | — | ? | KEEP | linked checkout or store |
-| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ/report | 1140 | no | ok | writer-round-20261130-bdc6cfcc1 | 6e512a3de3d6 | 0 | 0 | 0 | KEEP | linked checkout or store |
+| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ | 4660 | no | — | — | — | — | — | — | KEEP | linked admin store |
+| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ/build | 2860 | no | — | — | — | — | — | — | KEEP | linked admin store |
+| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ/queue.git | 204 | no | bare | main | ? | — | — | ? | KEEP | linked admin store |
+| R/.claude-worktrees/writer-round-20261130-live.7tZOBUrJ/report | 1140 | no | ok | writer-round-20261130-bdc6cfcc1 | 6e512a3de3d6 | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.claude-worktrees/writer-round-20261130.Vhamj1 | 3420 | no | — | — | — | — | — | — | KEEP | local history or harness |
 | R/.claude-worktrees/writer-round-20261130.Vhamj1/report | 1176 | no | ok | writer-round-20261130-e3e1878c | 6e0f6888e442 | 0 | 0 | 0 | KEEP | local history or harness |
 | R/.claude-worktrees/writer-round-20261130.Vhamj1/research.git | 184 | no | bare | main | ? | — | — | ? | KEEP | local history or harness |
 | R/.claude-worktrees/writer-round-20261130.kkoYTD | 1328 | no | ok | writer-round-20261130-e9f624c71 | 9eeb4cde76c4 | 0 | 0 | 0 | DONE | clean snapshot |
 | R/.claude-worktrees/writer-round-20261201-30ed8b16f | 1324 | no | broken | ? | ? | ? | ? | ? | KEEP | broken link |
-| R/.claude-worktrees/writer-round-24c399f7.DEif1T | 7492 | no | — | — | — | — | — | — | KEEP | linked checkout or store |
-| R/.claude-worktrees/writer-round-24c399f7.DEif1T/build | 6192 | no | — | — | — | — | — | — | KEEP | linked checkout or store |
+| R/.claude-worktrees/writer-round-24c399f7.DEif1T | 7492 | no | — | — | — | — | — | — | KEEP | linked admin store |
+| R/.claude-worktrees/writer-round-24c399f7.DEif1T/build | 6192 | no | — | — | — | — | — | — | KEEP | linked admin store |
 | R/.claude-worktrees/writer-round-24c399f7.DEif1T/manuscript | 384 | no | ok | main | c2a7de3456a8 | 26 | 26 | 0 | KEEP | staged |
-| R/.claude-worktrees/writer-round-24c399f7.DEif1T/published | 448 | no | ok | detached | c2a7de3456a8 | 0 | 0 | 0 | KEEP | linked checkout or store |
-| R/.claude-worktrees/writer-round-24c399f7.DEif1T/reviewed | 460 | no | ok | detached | b5f4e1898a84 | 0 | 0 | 0 | KEEP | linked checkout or store |
+| R/.claude-worktrees/writer-round-24c399f7.DEif1T/published | 448 | no | ok | detached | c2a7de3456a8 | 0 | 0 | 0 | KEEP | linked admin store |
+| R/.claude-worktrees/writer-round-24c399f7.DEif1T/reviewed | 460 | no | ok | detached | b5f4e1898a84 | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.claude-worktrees/writer-round-45c1d8c4.0cxjxg | 716 | no | broken | ? | ? | ? | ? | ? | KEEP | broken link |
 | R/.claude-worktrees/writer-round-53a5fc17e | 1288 | no | broken | ? | ? | ? | ? | ? | KEEP | broken link |
 | R/.claude-worktrees/writer-round-56d92498.C3pt4T | 3752 | no | — | — | — | — | — | — | KEEP | scratch or logs |
@@ -711,7 +713,7 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | R/.writer-round-20261206-research.Vcw0Fu | 3312 | no | ok | writer-report-20261206-40-queue-close | 10388275ff21 | 0 | 0 | 0 | DONE | clean snapshot |
 | R/.writer-round-20261206-research.ec43g5 | 69164 | no | ok | writer-report-20261206-25-queue-close | 774c39e9e577 | 3 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261206-research.fBsBkEfM | 144 | no | ok | main | unborn | 0 | 0 | 0 | DONE | clean snapshot |
-| R/.writer-round-20261206-research.mUykv2 | 59856 | no | ok | writer-report-20261206-37-queue-close | b03c93eb7288 | 0 | 0 | 0 | DONE | clean snapshot |
+| R/.writer-round-20261206-research.mUykv2 | 59856 | no | ok | writer-report-20261206-37-queue-close | b03c93eb7288 | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.writer-round-20261206-research.n463JYvA | 58940 | no | ok | writer-report-20261206-31-queue-close | d7d91bea0a59 | 0 | 0 | 0 | DONE | clean snapshot |
 | R/.writer-round-20261206-research.p8GGjc | 58828 | no | ok | writer-report-20261206-39-queue-close | d68a3d7ae5a3 | 0 | 0 | 0 | DONE | clean snapshot |
 | R/.writer-round-20261206-research.rtmS8N | 70100 | no | ok | writer-report-20261206-17-queue-close | 5d75f7b19d90 | 0 | 0 | 0 | DONE | clean snapshot |
@@ -724,9 +726,9 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | R/.writer-round-20261207-282-research.AR5c70 | 60800 | no | ok | writer-report-20261207-queue-d4f60884 | 8fdd85677725 | 0 | 0 | 0 | DONE | clean snapshot |
 | R/.writer-round-20261207-319-research.0mBR81 | 60836 | no | ok | writer-report-20261207-queue-37ff46479 | 01a8cfa35dc7 | 0 | 0 | 0 | DONE | clean snapshot |
 | R/.writer-round-20261207-377-research.iFcxfD | 60888 | no | ok | writer-report-20261207-queue-e48bb63d | 1ecd84f075f2 | 0 | 0 | 0 | DONE | clean snapshot |
-| R/.writer-round-20261207-current.e6X5zG | 72124 | no | — | — | — | — | — | — | KEEP | status entries |
-| R/.writer-round-20261207-current.e6X5zG/git-store | 67936 | no | store | writer-report-20261207-queue-b8b05c00 | 8017c06fd1a9 | — | — | 0 | KEEP | status entries |
-| R/.writer-round-20261207-current.e6X5zG/research | 4188 | no | ok | writer-report-20261207-queue-b8b05c00 | 8017c06fd1a9 | 3 | 0 | 0 | KEEP | status entries |
+| R/.writer-round-20261207-current.e6X5zG | 72124 | no | — | — | — | — | — | — | KEEP | linked admin store |
+| R/.writer-round-20261207-current.e6X5zG/git-store | 67936 | no | store | writer-report-20261207-queue-b8b05c00 | 8017c06fd1a9 | — | — | 0 | KEEP | linked admin store |
+| R/.writer-round-20261207-current.e6X5zG/research | 4188 | no | ok | writer-report-20261207-queue-b8b05c00 | 8017c06fd1a9 | 3 | 0 | 0 | KEEP | linked admin store |
 | R/.writer-round-20261207-fetched.amVm7s | 216 | no | — | — | — | — | — | — | KEEP | linked checkout or store |
 | R/.writer-round-20261207-fetched.amVm7s/metadata | 204 | no | bare | writer-report-20261207-queue-2439a17c | 94966e16e273 | — | — | 0 | KEEP | linked checkout or store |
 | R/.writer-round-20261207-fresh.eQMSVY | 56372 | no | ok | writer-report-20261207-queue-4ece804 | 2cbbf55166fa | 385 | 0 | 0 | KEEP | status entries |
@@ -763,9 +765,9 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | R/.writer-round-20261208-freeze-confirmed.duCxpi | 4168 | no | ok | writer-report-20261208-d3b-smoke-blocked | 31638a9c3d4f | 0 | 0 | 0 | DONE | clean snapshot |
 | R/.writer-round-20261208-fresh.H7NjAq | 65216 | no | ok | writer-report-20261208-queue-4b9decef | b637e6968f4e | 3 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261208-fresh.JXAPoC | 64788 | no | ok | writer-report-20261208-d3b-audit-bound | af76c8d20d86 | 2 | 0 | 0 | KEEP | status entries |
-| R/.writer-round-20261208-live.tLSWQn | 74888 | no | — | — | — | — | — | — | KEEP | linked checkout or store |
-| R/.writer-round-20261208-live.tLSWQn/git | 70692 | no | bare | main | ? | — | — | ? | KEEP | linked checkout or store |
-| R/.writer-round-20261208-live.tLSWQn/report | 3652 | no | ok | writer-report-20261208-queue-3d0ac189 | a1d2295509ba | 0 | 0 | 0 | KEEP | linked checkout or store |
+| R/.writer-round-20261208-live.tLSWQn | 74888 | no | — | — | — | — | — | — | KEEP | linked admin store |
+| R/.writer-round-20261208-live.tLSWQn/git | 70692 | no | bare | main | ? | — | — | ? | KEEP | linked admin store |
+| R/.writer-round-20261208-live.tLSWQn/report | 3652 | no | ok | writer-report-20261208-queue-3d0ac189 | a1d2295509ba | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.writer-round-20261208-origin.kUF084 | 272 | no | — | — | — | — | — | — | KEEP | local history or harness |
 | R/.writer-round-20261208-origin.kUF084/report | 16 | no | ok | writer-report-20261208-queue-7bb651e4 | a99c41e76980 | 403 | 0 | 0 | KEEP | local history or harness |
 | R/.writer-round-20261208-origin.kUF084/research.git | 256 | no | bare | main | ? | — | — | ? | KEEP | local history or harness |
@@ -893,7 +895,7 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | R/.writer-round-20261212-0745-snap.IWkZQi | 64 | no | — | — | — | — | — | — | KEEP | scratch or logs |
 | R/.writer-round-20261212-a4-disclosure-report.LfY6GGIE | 5636 | no | ok | writer-report-20261212-a4-calibration-disclosure | 5c80f1ff84d6 | 1 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261212-active.rkfTnO | 70932 | no | ok | writer-report-20261212-compute256 | c5953f27c96d | 1 | 0 | 0 | KEEP | status entries |
-| R/.writer-round-20261212-compute234.13Mgu0 | 502076 | no | ok | writer-20261212-03-d3c-smoke-review-fixes | d9adc780192d | 0 | 0 | 0 | DONE | clean snapshot |
+| R/.writer-round-20261212-compute234.13Mgu0 | 502076 | no | ok | writer-20261212-03-d3c-smoke-review-fixes | d9adc780192d | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.writer-round-20261212-compute236-report.WRMbbidl | 5364 | no | ok | writer-report-20261212-compute236 | dbdff4b35219 | 1 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261212-compute238.xaSuRz | 5644 | no | ok | writer-round-20261212-compute238 | 2e3305808e91 | 1 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261212-compute250-report.Z1k0ln | 5496 | no | ok | writer-report-20261212-round-compute250 | d53bca92e36b | 1 | 0 | 0 | KEEP | status entries |
@@ -912,19 +914,19 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | R/.writer-round-20261212-compute273.FuW08J/manuscript | 488 | B | ok | detached | 5cc66c5d75a6 | 0 | 0 | 0 | KEEP | manuscript or build |
 | R/.writer-round-20261212-current.SOKW37 | 12028 | no | — | — | — | — | — | — | KEEP | scratch or logs |
 | R/.writer-round-20261212-current.SOKW37/research | 11948 | no | ok | writer-report-20261212-compute259 | 1f2c2747299c | 0 | 0 | 0 | KEEP | scratch or logs |
-| R/.writer-round-20261212-current.rQ2hiD | 693500 | no | — | — | — | — | — | — | KEEP | linked checkout or store |
-| R/.writer-round-20261212-current.rQ2hiD/report | 5456 | no | ok | writer-report-20261212-02-test-release-rows | b4a12e2eed80 | 0 | 0 | 0 | KEEP | linked checkout or store |
-| R/.writer-round-20261212-current.rQ2hiD/research.git | 88640 | no | bare | main | ? | — | — | ? | KEEP | linked checkout or store |
+| R/.writer-round-20261212-current.rQ2hiD | 693500 | no | — | — | — | — | — | — | KEEP | linked admin store |
+| R/.writer-round-20261212-current.rQ2hiD/report | 5456 | no | ok | writer-report-20261212-02-test-release-rows | b4a12e2eed80 | 0 | 0 | 0 | KEEP | linked admin store |
+| R/.writer-round-20261212-current.rQ2hiD/research.git | 88640 | no | bare | main | ? | — | — | ? | KEEP | linked admin store |
 | R/.writer-round-20261212-current.rQ2hiD/simulation | 179644 | no | ok | detached | c19c6c1dd9dc | 0 | 0 | 5 | KEEP | simulation |
-| R/.writer-round-20261212-current.rQ2hiD/task | 419740 | no | ok | writer-20261212-02-test-release-rows-draft | b98aca9ad3e7 | 0 | 0 | 0 | KEEP | linked checkout or store |
+| R/.writer-round-20261212-current.rQ2hiD/task | 419740 | no | ok | writer-20261212-02-test-release-rows-draft | b98aca9ad3e7 | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.writer-round-20261212-d3c-review-report.NG73Hf | 5376 | no | ok | writer-report-20261212-d3c-smoke-review | c486f0bbaa82 | 1 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261212-fetch.hXrnBl | 83492 | no | ok | writer-report-20261212-round-compute245 | 408731ef3365 | 1 | 0 | 0 | KEEP | status entries |
-| R/.writer-round-20261212-fresh.9TJRGM | 8652 | no | — | — | — | — | — | — | KEEP | status entries |
-| R/.writer-round-20261212-fresh.9TJRGM/report | 16 | no | ok | writer-report-20261212-test-release-ready | 622ba08372d9 | 0 | 0 | 0 | KEEP | status entries |
+| R/.writer-round-20261212-fresh.9TJRGM | 8652 | no | — | — | — | — | — | — | KEEP | linked admin store |
+| R/.writer-round-20261212-fresh.9TJRGM/report | 16 | no | ok | writer-report-20261212-test-release-ready | 622ba08372d9 | 0 | 0 | 0 | KEEP | linked admin store |
 | R/.writer-round-20261212-fresh.9TJRGM/research | 8628 | no | ok | writer-20261212-02-signed-supersession-binding | 671934ca1f84 | 2 | 1 | 0 | KEEP | staged |
 | R/.writer-round-20261212-fresh.h1kWH5 | 66740 | no | — | — | — | — | — | — | KEEP | local history or harness |
 | R/.writer-round-20261212-fresh.h1kWH5/research.git | 66064 | no | bare | main | ? | — | — | ? | KEEP | local history or harness |
-| R/.writer-round-20261212-intake.BWOfuLsL | 5920 | no | ok | writer-report-20261212-round-compute249 | 04f0985c4bcf | 1 | 0 | 0 | KEEP | status entries |
+| R/.writer-round-20261212-intake.BWOfuLsL | 5920 | no | ok | writer-report-20261212-round-compute249 | 04f0985c4bcf | 1 | 0 | 0 | KEEP | linked admin store |
 | R/.writer-round-20261212-intake.MJBeePb7 | 12100 | no | ok | writer-report-20261212-compute261 | cea6d7ee9da5 | 4 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261212-intake.W7eHaQ | 5692 | no | ok | writer-report-20261212-queue-after-release-review | 3b263bebfb47 | 1 | 0 | 0 | KEEP | status entries |
 | R/.writer-round-20261212-live.IorjXc | 83824 | no | ok | writer-report-20261212-round-compute253 | 96f36a28f008 | 1 | 0 | 0 | KEEP | status entries |
@@ -997,7 +999,7 @@ HEAD counts compare each unique commit against fetched origin branches in the ow
 | T/paper-b-writer-research.U4HzciOS | 9064 | no | ok | main | c0dc5297b07d | 25082 | 25082 | 0 | KEEP | staged |
 | T/paper-b-writer-round.3U0wd7AM | 0 | no | — | — | — | — | — | — | KEEP | temporary build or reference |
 | T/paperb-a4-build.klWoY9Ca | 7276 | no | — | — | — | — | — | — | KEEP | temporary build or reference |
-| T/paperb-d3c-writer-harness.r6oB3N | 28444 | no | ok | local-20261212-d3c-per-call-verify-seeds | 100dd560a381 | 0 | 0 | 0* | KEEP | temporary build or reference |
+| T/paperb-d3c-writer-harness.r6oB3N | 28444 | no | ok | local-20261212-d3c-per-call-verify-seeds | 100dd560a381 | 0 | 0 | 0* | KEEP | linked admin store |
 | T/paperb-d3c-writer-static.o5AEWL | 12152 | no | ok | detached | 0af0a49c4bee | 0 | 0 | 0* | KEEP | temporary build or reference |
 | T/paperb-writer-20261128.KvqVjD | 0 | no | — | — | — | — | — | — | KEEP | temporary build or reference |
 | T/paperb-writer-20261202-iwYuaw | 0 | no | — | — | — | — | — | — | KEEP | temporary build or reference |
