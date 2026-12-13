@@ -37,8 +37,8 @@ PROTECTED_ALIASES = {
 }
 PROTECTED_TOKENS = {"release", "gate", "c1", "scoring", "analysis", "publication", "sealed", "unblind"}
 PROTECTED_COMPACT_STEMS = {
-    "formalread", "onewrite", "oneread", "d3csmoke", "armsfreeze", "modelfreeze",
-    "testrelease", "blindedscoring",
+    "formalread", "onewrite", "oneread", "d3csmoke", "d3cengineeringsmoke",
+    "armsfreeze", "modelfreeze", "testrelease", "blindedscoring", "c1chainrebind",
 }
 FORBIDDEN_RETRY_REASONS = {
     "operatorerror", "operatormistake", "refusedinvocation", "refusedcall", "refusedinvocationerror",
@@ -115,7 +115,8 @@ def _text(value: Any, label: str) -> str:
 
 
 def _refuse_protected(value: str, label: str) -> None:
-    normalized = re.sub(r"[^a-z0-9]+", "_", value.casefold()).strip("_")
+    separated = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", value)
+    normalized = re.sub(r"[^a-z0-9]+", "_", separated.casefold()).strip("_")
     compact = re.sub(r"[^a-z0-9]+", "", value.casefold())
     tokens = set(normalized.split("_"))
     c1_token = re.search(r"(?:^|[^a-z0-9])c[^a-z0-9]*1(?:$|[^a-z0-9])", value.casefold()) is not None
@@ -354,7 +355,7 @@ def _parse_manifest(value: Any) -> BatchManifest:
             raise BatchStop(f"retry reason {reason!r} is an ineligible operator/refusal error")
     if not set(retry["allowlist"]) <= INFRA_REASONS:
         raise BatchStop("retry.allowlist must use the approved infrastructure reason names")
-    if retry["max_attempts"] not in {1, 2}:
+    if type(retry["max_attempts"]) is not int or retry["max_attempts"] not in {1, 2}:
         raise BatchStop("retry.max_attempts must be 1 or 2")
     if type(retry["distinct_root_streak"]) is not int or retry["distinct_root_streak"] != 2:
         raise BatchStop("retry.distinct_root_streak must be 2")

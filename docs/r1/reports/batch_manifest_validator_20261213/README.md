@@ -22,7 +22,7 @@ TMPDIR=<fresh> AR_HARNESS_ROOT=<pinned-harness> COPYFILE_DISABLE=1 \
   <python> -m pytest -q -p no:cacheprovider -rfE r1/tests/test_batch_execution.py
 ```
 
-Result: **112 passed**. Log: `focused.log`.
+Result: **127 passed**. Log: `focused.log`.
 
 The matched full-suite command and environment are in `command.txt` and `environment.json`; `summarize.py` compares failing IDs from the valid base and tip checkouts.
 

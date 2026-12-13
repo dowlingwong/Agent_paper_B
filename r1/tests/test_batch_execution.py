@@ -6,6 +6,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -163,6 +164,8 @@ def test_one_shot_paths_and_identifiers_are_refused(field):
 @pytest.mark.parametrize("stage_type", [
     "c_q2_digits_e2_gate", "formal_read_extra", "scoring_pipeline", "analysis_helpers",
     "release_candidate", "c1_formal_read_extra", "C-1 formal read",
+    "gateRead", "preregisteredGate", "releaseCandidate", "scoringPipeline", "analysisHelpers",
+    "publicationReady", "sealedInput", "unblindResults", "c1chainrebind", "d3cengineeringsmoke",
 ])
 def test_one_shot_stage_type_prefix_suffix_and_punctuation_bypasses_are_refused(stage_type):
     data = _manifest_data(n=1, size=1)
@@ -175,7 +178,8 @@ def test_one_shot_stage_type_prefix_suffix_and_punctuation_bypasses_are_refused(
 @pytest.mark.parametrize("field,value", [
     ("stage_id", "C.1"), ("stage_id", "D.3c-smoke"), ("stage_id", "one_write_export_extra"),
     ("stage_id", "arms_freeze_v2"), ("stage_id", "model_freeze_v2"), ("stage_id", "one_read_export_extra"),
-    ("root_id", "C.1"), ("root_id", "D.3c-smoke"),
+    ("stage_id", "gateRead"), ("stage_id", "c1chainrebind"), ("stage_id", "d3cengineeringsmoke"),
+    ("root_id", "C.1"), ("root_id", "D.3c-smoke"), ("root_id", "preregisteredGate"),
 ])
 def test_one_shot_identifier_prefix_suffix_and_punctuation_bypasses_are_refused(field, value):
     data = _manifest_data(n=1, size=1)
@@ -211,6 +215,14 @@ def test_operator_and_refusal_errors_cannot_be_retry_allowlisted(reason):
     data["retry"]["allowlist"] = [reason]
     data["stage_digest"] = B.manifest_digest(data)
     with pytest.raises(B.BatchStop, match="ineligible"):
+        B.parse_manifest(data)
+
+
+def test_retry_max_attempts_rejects_boolean():
+    data = _manifest_data(n=1, size=1)
+    data["retry"]["max_attempts"] = True
+    data["stage_digest"] = B.manifest_digest(data)
+    with pytest.raises(B.BatchStop, match="must be 1 or 2"):
         B.parse_manifest(data)
 
 
@@ -846,20 +858,25 @@ def test_reentry_from_a_different_checkout_reuses_the_durable_intent(tmp_path):
     manifest_path.write_text(json.dumps(data))
     ledger_path = tmp_path / "ledger.jsonl"
     checkout_a, checkout_b = tmp_path / "checkout-a", tmp_path / "checkout-b"
-    checkout_a.mkdir()
-    checkout_b.mkdir()
-    env = dict(os.environ, PYTHONPATH=str(Path(__file__).parents[2]))
+    repo = Path(__file__).parents[2]
+    for checkout in (checkout_a, checkout_b):
+        (checkout / "r1" / "c3").mkdir(parents=True)
+        shutil.copy2(repo / "r1" / "__init__.py", checkout / "r1" / "__init__.py")
+        shutil.copy2(repo / "r1" / "c3" / "__init__.py", checkout / "r1" / "c3" / "__init__.py")
+        shutil.copy2(repo / "r1" / "c3" / "batch.py", checkout / "r1" / "c3" / "batch.py")
+    env_a = dict(os.environ, PYTHONPATH=str(checkout_a))
+    env_b = dict(os.environ, PYTHONPATH=str(checkout_b))
     crash = ("import json,os,sys; from pathlib import Path; from r1.c3 import batch as B; "
              "m=B.parse_manifest(json.loads(Path(sys.argv[1]).read_text())); "
              "B.BatchLedger(sys.argv[2]).reserve(m,'root-0'); os._exit(9)")
     result = subprocess.run([sys.executable, "-c", crash, str(manifest_path), str(ledger_path)],
-                            cwd=checkout_a, env=env)
+                            cwd=checkout_a, env=env_a)
     assert result.returncode == 9
     reentry = ("import json,sys; from pathlib import Path; from r1.c3 import batch as B; "
                "m=B.parse_manifest(json.loads(Path(sys.argv[1]).read_text())); "
                "print(B.BatchLedger(sys.argv[2]).reserve(m,'root-0')['attempt'])")
     result = subprocess.run([sys.executable, "-c", reentry, str(manifest_path), str(ledger_path)],
-                            cwd=checkout_b, env=env, check=True, capture_output=True, text=True)
+                            cwd=checkout_b, env=env_b, check=True, capture_output=True, text=True)
     assert result.stdout.strip() == "1"
     assert len(B.BatchLedger(ledger_path).snapshot()["intents"]) == 1
 
