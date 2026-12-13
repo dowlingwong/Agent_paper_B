@@ -1,0 +1,11 @@
+TASL-7
+2026-12-13T22:42:29Z
+--procs--
+    PID                  STARTED ELAPSED COMMAND
+3323523 Sun Dec 13 12:44:43 2026    7065 /home/dowling/exam-x/work/llama.cpp/build-exam/bin/llama-server -m /home/dowling/exam-x/models/gemma4_31b/google_gemma-4-31B-it-Q4_K_M.gguf --alias gemma4_31b -c 32768 -ngl 999 -np 1 --jinja --chat-template-kwargs {"enable_thinking":false} --cache-type-k q8_0 --cache-type-v q8_0 --no-webui --host 0.0.0.0 --port 8095
+    PID                  STARTED ELAPSED COMMAND
+3323580 Sun Dec 13 12:44:47 2026    7061 python3 /home/dowling/r1_tracks/d3c_proposer_20261213b/runtime/d3c_health_adapter.py --bind 100.106.74.51 --port 8096 --pid 3323523 --lease /home/dowling/r1_locks/gpu0.lock
+--lease fd--
+/home/dowling/r1_locks/gpu0.lock
+--health--
+{"status": "ok", "pid": 3323523, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}

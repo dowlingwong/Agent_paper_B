@@ -1,0 +1,25 @@
+--utc--
+2026-12-13T22:42:37Z
+--sha256 check--
+STOP.json: 成功
+sidecar.log: 成功
+--stat--
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02/SHA256SUMS 154 2026-12-13 14:41:39.953996262 -0800
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02/sidecar.log 1043 2026-12-13 14:41:39.919996260 -0800
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02/STOP.json 10521 2026-12-13 14:41:39.953996262 -0800
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02.driver.log 1853 2026-12-13 14:41:40.618996294 -0800
+/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02.exit 2 2026-12-13 14:41:40.617996294 -0800
+--exit--
+1
+--tmux exit--
+1
+--leases--
+/home/dowling/r1_locks/gpu0.lock FREE
+/home/dowling/r1_locks/cpus-0-3.lock FREE
+/home/dowling/r1_locks/cpus-4-7.lock FREE
+--procs--
+1249100 bash -c A=/home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b; echo "--utc--"; date -u +%FT%TZ; echo "--sha256 check--"; cd $A/launch-02 && sha256sum -c SHA256SUMS; echo "--stat--"; stat -c "%n %s %y" $A/launch-02/* $A/launch-02.driver.log $A/launch-02.exit 2>/dev/null; echo "--exit--"; cat $A/launch-02.exit; echo "--tmux exit--"; cat $A/launch-02.tmux-exit 2>/dev/null || echo NO_TMUX_EXIT; echo "--leases--"; for L in /home/dowling/r1_locks/gpu0.lock /home/dowling/r1_locks/cpus-0-3.lock /home/dowling/r1_locks/cpus-4-7.lock; do echo -n "$L "; flock -n "$L" true && echo FREE || echo BUSY; done; echo "--procs--"; pgrep -a -u dowling -f "d3c_smoke|d3c_sidecar|run-launch" || true; echo "--gpu--"; nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader; echo "--proposer health--"; curl -s --max-time 5 http://100.106.74.50:8096/health; echo
+--gpu--
+402 MiB, 24564 MiB
+--proposer health--
+{"status": "ok", "pid": 3323523, "gpu_uuid": "GPU-ab72fb4a-f3de-6e37-f03b-4b92654babb1", "lease_path": "/home/dowling/r1_locks/gpu0.lock"}

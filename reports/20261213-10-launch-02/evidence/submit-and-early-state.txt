@@ -1,0 +1,16 @@
+2026-12-13T22:41:34Z
+--session--
+d3c-smoke-launch-02-20261213a 1797201688 1 1248032
+--pane--
+%2 1248032 0 bash
+--log--
+[2026-12-13T22:41:28Z] remote-name=d3c-smoke-launch-02-20261213a task=compute/20261213-10 phase=2 host=TASL-2 attempt=launch-02
+[2026-12-13T22:41:28Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+17430fcd44090c10f7bddc6ce1792d2c27fea3c60892d15f1949e4505a44e749  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-ADDENDUM_D3C_20261213C.md
+1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json
+39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-02.json
+--root--
+总计 8
+drwxrwxr-x 2 dowling dowling 4096 12月 13 14:41 .
+drwxrwxr-x 4 dowling dowling 4096 12月 13 14:41 ..

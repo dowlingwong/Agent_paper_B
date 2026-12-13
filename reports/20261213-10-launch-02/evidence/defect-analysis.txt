@@ -1,0 +1,42 @@
+D.3c launch-02 STOP - binding defect analysis (read-only, after the sealed STOP)
+================================================================================
+UTC of analysis: 2026-12-13T22:42Z
+Host: TASL-2. Attempt root: /home/dowling/r1_tracks/d3c_smoke_20261213a/attempts/d3c-smoke-20261213b/launch-02
+
+1. The launch spec pins the attempt-2 runtime:
+   launch-02.json  notes.smoke_runtime_sha256 = 39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb
+   sha256(launch-02.json) = 1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2
+
+2. runtime-02.json is that runtime (sha256 = 39839dfe...), but its own sidecar argv
+   still passes the attempt-1 runtime file:
+   --runtime /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json
+   sha256(runtime.json) = 4f49be588806eebb80137463a6cd236356fa075c768aad452aead40d4f74b49b
+   The argv's --launch and --record do point at launch-02 files; only --runtime is stale.
+
+3. The sidecar launcher re-checks the runtime it loads against the launch spec pin
+   (d3c_sidecar_launcher.py:24,29,86):
+   ValueError: pin mismatch: /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime.json
+   It read 4f49be58... and compared it with 39839dfe..., so it exited 1 before serving /health.
+
+4. The driver saw the sidecar exit and raised SmokeStop before any admission
+   (d3c_smoke.py:1118, 1989); rc=1. STOP.json records admissions [], campaigns_done [],
+   lease_held_seconds 0.1147137.
+
+5. Why the prep preflight missed it: validate-launch-02.py loads runtime-02.json explicitly
+   (RUNTIME = RT / "runtime-02.json"; S.load_runtime(RUNTIME, ...)) and therefore validates
+   the driver's runtime hash. It does not inspect the nested runtime["sidecar_command"]
+   arguments. validate_bindings/validate_runtime_files likewise check the runtime file that
+   the caller passes, not the files named inside the sidecar argv. The sidecar's own pin
+   check is the first place the two disagree.
+
+6. Minimal correction for any authorized next attempt (not applied here):
+   - set runtime-02.json sidecar_command "--runtime" to .../runtime-02.json;
+   - rehash runtime-02.json and put the new hash in the next launch spec
+     notes.smoke_runtime_sha256; rehash the launch spec;
+   - bind both in a new addendum (D) with prior_attempts covering launch-01 and launch-02;
+   - add a preflight assertion that every path named by sidecar_command's --launch,
+     --runtime and --record hashes to the launch-spec/runtime pin that names it. That
+     assertion is the check that would have caught this defect without a lease.
+
+No campaign, admission, sidecar service or model load occurred. launch-02 is sealed
+(STOP.json 5a3cadd6..., SHA256SUMS e500146b...). It is not resumed. launch-01 remains sealed.

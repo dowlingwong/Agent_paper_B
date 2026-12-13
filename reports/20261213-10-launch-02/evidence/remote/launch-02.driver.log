@@ -1,0 +1,21 @@
+[2026-12-13T22:41:28Z] remote-name=d3c-smoke-launch-02-20261213a task=compute/20261213-10 phase=2 host=TASL-2 attempt=launch-02
+[2026-12-13T22:41:28Z] interpreter=/home/dowling/r1_trackp/venvs/trackp-gpu/bin/python3
+519ff57ea324680a3dac75a616ebb6a9dddc000df178e8e8347bc03f5ffb0440  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-D3C_SMOKE_AUTHORIZATION_20261213.md
+17430fcd44090c10f7bddc6ce1792d2c27fea3c60892d15f1949e4505a44e749  /home/dowling/r1_tracks/d3c_smoke_20261213a/launch-binding/from-main-ADDENDUM_D3C_20261213C.md
+1a4cecbe333f12397c32b5a8fefd0b264a02e224d7088fc85b7b86cf8d292ff2  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/launch-02.json
+39839dfeb14f392fd789c20c5f4e9b50952949ba1f83b2c3855cafb30dc9e5cb  /home/dowling/r1_tracks/d3c_smoke_20261213a/runtime/runtime-02.json
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 2116, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 2109, in main
+    summary = run_smoke(args.note, args.note_sha256, args.launch, args.runtime, args.out_root,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 1989, in run_smoke
+    sidecar.wait_healthy()
+  File "/home/dowling/r1_tracks/d3c_smoke_20261213a/launch-r2/paper/r1/c3/d3c_smoke.py", line 1118, in wait_healthy
+    raise SmokeStop("the sidecar exited before its pinned health response")
+SmokeStop: the sidecar exited before its pinned health response
+[2026-12-13T22:41:40Z] driver rc=1
