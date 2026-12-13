@@ -674,3 +674,97 @@ synthetic adapter (3 tests pass).
 
   None of these changes alters the orchestration, which held under interruption, lost
   acknowledgement, retry, streak, empty Q2 and short-batch conditions.
+
+## 9. Delta review 13 Dec
+
+### What was reviewed
+
+| Item | Value |
+|---|---|
+| Compute half | `compute-20261213-16-batch-accounting-fixes` @ `537f87c6b` (report `origin/coord/compute` `77595bd12`) |
+| Local half | `local-20261213-17-batch-generator-caps` @ `c1627ddfb` (report `origin/coord/local` `1404cc850`) |
+| Joint tree | I rebuilt it locally: `c1627ddfb` merged with `537f87c6b`, keeping both appended test groups. The merge commit is `4710b125b`. Its tree is `f934da9d5`, identical to the tree Local reported, and `interop.py` and the test file have the reported SHA-256 values. |
+| Worktrees | Two detached worktrees of that merge (`…-d1`, `…-d2`). |
+
+I ran no remote host and read no sealed data.
+
+### 9.1 Verdict
+
+**ACCEPT for merge to main as inert code.** I1, I2 and N14 are closed and the orchestration still
+holds.
+
+**The budget pilot may use the integrated code only if conditions C1–C4 below are met.** Two of
+the requested accounting properties, the resource cross-check and a two-sided charge
+reconciliation, are **not implemented**. Compute's report says so.
+
+### 9.2 Item by item
+
+| Item | Finding |
+|---|---|
+| **I1**: a blocked cap or disk check must freeze and alert | **Closed.** A hard cap or disk refusal now freezes on the first refill with the reason and the reservation. A transient refusal (busy lane, failed probe) freezes after `TRANSIENT_BLOCK_TICKS=5` consecutive refills, and the count is durable across restarts. A probe that overruns the cap freezes instead of stalling. |
+| **I2**: generator caps and consumption in the same units, from Local budgets, with defaults | **Closed.** Every root reserves `cpu_seconds/3600`, `device_seconds/3600`, tokens and `reserved_charge`. GPU hours are reserved only when the root has a GPU placement. Metadata that conflicts with these values is refused, as is a zero cap where the Local budget is positive. My old I2 probes now fail as intended: the CPU cap is no longer 0, and the conflicting `cpu_hours` metadata is refused. |
+| **I3**: GPU hours over the whole process tree | **Wrapper side closed.** It measures device time per card over the child's whole session and process group (`wrapper.py` `_wait_with_gpu_accounting`), and a failed card probe is recorded as `no_sample`, which freezes (`monitor.py:448`). The real TASL-7 run is credible: a 30 s `torch` burn in a **grandchild** gave the wrapper `0.009475` GPU-h against `0.008433` from a probe. **Not an independent source:** that probe (`gpucheck-b03/probe.py`) is an ad hoc script that repeats the wrapper's own `nvidia-smi` + `ps` session method on the same host. The wrapper was also called directly, without the monitor, adapter, ledger or `--allowed-root`, so the production lower-bound path (`charge.py`) never ran on a card. |
+| **N14**: an unusable receipt must freeze | **Closed.** A missing sidecar (`InteropReceiptAbsent`) is distinguished from a present sidecar that cannot be projected, and the second case freezes and keeps the evidence. |
+| **Resource cross-check against process counters** | **Not implemented.** In my empty Q2 run, each driver declared `cpu_seconds = 0` while its process used 6e-6 to 7e-6 CPU-h, and all three were verified (`interop.py:358` takes the driver's resources as given). |
+| **Charge check as a real reconciliation** | **Not implemented.** `receipts.reconcile_charge_lower_bound` (`receipts.py:80`) is still one-sided: the unit's own report is accepted whenever it is at least the host sample. At the production 60 s cadence, with the both-ends rule, a unit shorter than about 60 s gets a lower bound of 0. |
+
+### 9.3 Runs
+
+**Batch tests:** 350 passed on the joint merge. Compute alone has 339; Local reports 327 focused.
+
+**My end-to-end run** (the §8 script, unchanged, with **no per-root metadata**, so every cap is the
+generator default). Monitor phase A runs from `…-d1` and is SIGKILLed after its first tick. Phase B
+runs from `…-d2`. Units are real subprocesses with **non-zero CPU charges** (rusage), echoed by
+the charge probe.
+
+| Scenario | Result |
+|---|---|
+| main | 5/5 verified. Six real starts (5 + 1 retry), one lost acknowledgement reconciled, takeover. Three hash-linked closes. No freeze. `charges.cpu_hours = 4.0e-5`. |
+| streak | root-1 was held, then retried and verified. Batch 1 closed. The stage froze with "two consecutive distinct roots" and root-2 was not retried. |
+| q2 | 3 empty roots verified, two closes. |
+
+This replaces the §8 stall, where the defaults left the stage stuck for 59 ticks.
+
+**Delta probes:** 5 pass (`BATCH_ADAPTER_TIER_E_DELTA_PROBES_20261213.py.txt`). They reproduce:
+
+- the default-caps run with non-zero charges completes;
+- an overrun freezes;
+- the three risks D1–D3 below.
+
+**Older probes:** the 23 Compute probes and 10 Local probes give the same results as in §8.
+
+### 9.4 Conditions before the budget pilot uses this code
+
+These are in addition to the pilot's own launch-commit tier-E review.
+
+- **C1. Prove GPU accounting on the pilot's actual host (Ada) through the production path.** That
+  means monitor + adapter + ledger + `charge.host_charge_probe` at the pilot cadence. TASL-7 does
+  not stand in for Ada, as Local's report also says. The run must show non-zero GPU hours on the
+  admitted UUID with the probe's lower bound above 0.
+- **C2. Freeze, do not verify, a GPU-placed root whose measured device time is 0.**
+  - **D1:** `wrapper.py:232` returns a *measured* 0 whenever the card is sampled but no session PID
+    is listed on it. That happens with a container PID namespace or a restricted `nvidia-smi`.
+  - The monitor freezes only on `no_sample` (`monitor.py:448`).
+  - On a host where PIDs do not match, every GPU unit would report 0 GPU-h, and the GPU cap would
+    never bind.
+- **C3. A lane taken by a sibling unit must not count toward the transient-block limit.**
+  - **D2:** two roots with the same `gpu_uuid` and two lanes give a busy-lane block for the second
+    root (`monitor.py:1133`).
+  - After five ticks it freezes the stage (`monitor.py:906`). At the 60 s cadence that is any
+    sibling running longer than about 5 minutes.
+  - Either fix the count, or the pilot manifest must give each lane its own card or use one lane.
+- **C4. State the remaining limits in the pilot's launch note:**
+  - the charge check is one-sided;
+  - driver-declared Local resources are not cross-checked;
+  - `BATCH_GPU_HOURS` in the monitor's environment replaces measurement (**D3**, `wrapper.py:49-55`),
+    and the monitor does not flag `env_override`. It must be unset in the pilot environment.
+
+  A scheduler or invoice source, and the process-counter cross-check, must exist before any
+  *evidence* stage. That requirement does not apply to the pilot.
+
+**Matched full suite:**
+
+- Local's run on its own branch tip reports 0 new failure IDs.
+- Compute's run was still in progress when it reported.
+- I did not run a full suite on the joint tree. The delta touches only `r1/batch/*` and the batch
+  tests, and no other module imports `r1.batch`.
