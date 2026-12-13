@@ -13,3 +13,12 @@ main freeze for C1 lifts, and -13/-16 are merged): attempt-02 per plan §3.3/§3
 hash 7e7028f6…, the six receipt hashes, Part A results), clone, detach, wrapper hash, push dry-run, no existing outputs; "$PY" everywhere;
 transfer branches gate-20261213-a2-{step5,primary,dup-secondary,wdbc-sensitivity,utility}; MAIN FROZEN from the step-5 push to utility
 publication; each wait ends the round; statistical STOP on primary → publish capture, stop before secondaries; any refusal = STOP.
+
+## 13 Dec ~15:45 — gate attempt 2 go, FINAL_MAIN=d6a30f30064c7ac4b35ab676164f95c9fe316410 (coordinator)
+Part A PASS (d5c5637b). C1 is published (main d6a30f30), the C1 freeze is lifted, and the reviewed fixes are on main (wrapper d3_gate_output.py
+f8ce6a4c…; template fix 0b4d75a9; tier-E ca49e32d). Execute Part B exactly as written above at FINAL_MAIN: fresh detached checkout
+/work/dwong/c3_gate_read_20261212/checkout-40f1ad9f-a2 (or a new name at d6a30f30 — record it), verify wrapper f8ce6a4c… and the 11 pins, new
+exclusive ATTEMPT-02 record (attempt-1 ATTEMPT.json 7e7028f6… preserved and cited, six receipt hashes, Part A results), push dry-run, no
+existing outputs, "$PY" everywhere, transfer branches gate-20261213-a2-{step5,primary,dup-secondary,wdbc-sensitivity,utility}. MAIN IS FROZEN
+from your step-5 push until utility is published; each publication wait ends your round. Statistical STOP on primary → publish the capture and
+stop before the secondaries. Any refusal = STOP (no attempt 3). Never open gate_report.json.

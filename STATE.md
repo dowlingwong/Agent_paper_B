@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` 4bc6d8b2b · C1 run finished (freeze for C1 lifted); gate attempt-2 freeze starts at its step-5 push · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` d6a30f300 = gate FINAL_MAIN · **MAIN FROZEN from the gate attempt-2 step-5 push until utility is published (only gate transfer fast-forwards)** · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -277,6 +277,10 @@ descends from the side-branch pin and is never merged). Gate Part A PASS (d5c563
 template fix (review-20261213-16-gate-template 0b4d75a9 + tier-E record ca49e32d; wrapper f8ce6a4c; 64 focused pass; 11 pins identical) +
 PLAN 13 Dec (k) R1-C1-PHASE-B-ATTEMPT-2 → main 4bc6d8b2b. Batch inert merge conflicted (test_batch_integration.py) → local -20 joint branch.
 Compute -16 suite addendum 0 new. Local -18 runner completion (suite 0 new) and -19 oracle launch candidate delivered → review later.
+
+**~15:45:** C1 first reader (c31d3aa4): integrity VALID → published by copy to main d6a30f300 (attempt-02 files + analyze.log 72b6b824 so
+SHA256SUMS.report verifies + README with table notes + review). Gate attempt 2 GO at FINAL_MAIN d6a30f300 (compute -17 Part B). Queued for after
+the gate: batch joint inert merge (local -20), Paper C outline (309f714d) and other docs.
 
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
