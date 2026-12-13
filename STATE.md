@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` b0b5c82f3 · manuscript main d40347a7 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 14 Dec 2026 · research `main` 87e1037c1 · manuscript main d40347a7 · gate read COMPLETE (non-pass) · **MAIN FREEZE for the gate read from the step-5 push until utility is published (only gate transfer fast-forwards)** (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -387,6 +387,9 @@ with two extra gates (static path/hash walk of every bound path incl. argv; D.3c
 
 **00:37 inspection:** D.3c launch-03 prep (750b49a0): runtime-03 9b02cf10, launch-03 815c0734, prior-attempts-v3 fa957de4, addendum D e3b605cf;
 Gate A 45/45 PASS (incl. sidecar launcher verify()) → Gate B sent to the D.3c reviewer. No lease. Daily summary sent to the author.
+
+**~00:50:** D.3c Gate B ACCEPT (a371691a) + G-1 text fix applied by coordinator → addendum D 7abcfb20 published (main 87e1037c, R1-D3C-LAUNCH-03)
+→ "D.3c launch-03 go" conditional on Gate A re-run on the published bytes.
 
 ## Storage migration (author, 13 Dec) — **MIGRATION CLOSED 13 Dec ~16:15** · executor was the coordinator only
 
