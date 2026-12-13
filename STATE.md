@@ -240,6 +240,13 @@ missing coordinator-signature validator, whole-root infra re-attempt, rev-3 reco
 PREDICTION.md verdict is seed luck → writer -23 decision-rule revision. Coordinator authorized the CPU synthetic exact study (R1-COORDINATOR-
 EXPERIMENT-AUTHORITY) → local -19.
 
+**~14:05 — Migration phase 1 (Local .scratch + .local-round) DONE:** 224 items copied → per-file sha256 verified → removed (2 read-only fixture
+leftovers and 4 empty dirs finished by finish_leftover.sh after hash match); 12 skipped as protected/active (gate fixes + logs, gate-prep venv,
+active worktrees, 5 dirty registered worktrees); 128.6 GiB moved to /Volumes/mac_mini_backup/paperb_worktree_archive/20261213/{local-scratch,
+local-round}; harness-100dd560 / harness-0af0a49c restored (in use). Internal free 248 → 261 GiB net (workers wrote heavily today).
+**Phase 2 started:** 271 DONE items from the Compute and Writer inventories (129 compute, 142 writer; ~21.5 GiB), same per-item procedure
+(run_phase2.sh, phase2.log). Then main-repo old worktrees.
+
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
 Target `/Volumes/mac_mini_backup/paperb_worktree_archive/20261213/` (APFS, 1.8 TiB free). Order: Local `.scratch` and `.local-round`
