@@ -96,6 +96,79 @@ def _read_status(run_dir: Path) -> dict | None:
     return read_json(Path(run_dir) / "status.json", None)
 
 
+def _pid_start(pid: int | None) -> str | None:
+    """A process start marker that a PID reuse cannot forge.
+
+    Linux exposes it in ``/proc/<pid>/stat`` (field 22).  On macOS the local
+    adapter falls back to ``ps -o lstart=``.  ``None`` means the identity could
+    not be proven, so cancellation must refuse to signal.
+    """
+    if not isinstance(pid, int) or pid <= 0:
+        return None
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text()
+        # The comm field may contain spaces and parentheses; split after the
+        # final ')'.  starttime is field 22 overall, field 20 after comm/state.
+        rest = stat.rsplit(")", 1)[1].split()
+        return "proc:" + rest[19]
+    except (OSError, IndexError):
+        pass
+    try:
+        out = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    value = out.stdout.strip()
+    if out.returncode != 0 or not value:
+        return None
+    return "ps:" + value
+
+
+def _process_token_matches(pid: int, token: str) -> bool | None:
+    """Whether the live process carries our ownership token.
+
+    ``None`` means the operating system does not expose the command line to
+    this user/API; the caller then falls back to the launch record and the
+    process-group identity.
+    """
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        raw = b""
+    if raw:
+        return token.encode() in raw
+    try:
+        out = subprocess.run(["ps", "-o", "args=", "-p", str(pid)], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0:
+        return None
+    return token in out.stdout
+
+
+def _launch_record_path(run_dir: Path, name: str) -> Path:
+    # Kept beside the attempt directory, not inside the unit-writable status
+    # file, so a unit cannot rewrite the PID that cancellation trusts (B6).
+    safe = "".join(c for c in name if c.isalnum() or c in "._-")
+    return Path(run_dir).parent / ".adapter" / f"{safe}.json"
+
+
+def _write_launch_record(run_dir: Path, name: str, *, token: str, pid: int, pgid: int | None, writer_epoch: int | None, gpu_uuid: str | None) -> None:
+    atomic_write_json(
+        _launch_record_path(run_dir, name),
+        {
+            "schema": "r1.batch.launch/v1",
+            "remote_name": name,
+            "token": token,
+            "pid": pid,
+            "pgid": pgid,
+            "pid_start": _pid_start(pid),
+            "writer_epoch": writer_epoch,
+            "gpu_uuid": gpu_uuid,
+            "utc": iso(),
+        },
+    )
+
+
 def _pid_alive(pid: int | None) -> bool:
     if not isinstance(pid, int) or pid <= 0:
         return True
@@ -147,7 +220,16 @@ class SyntheticAdapter:
         script_index: int | None = None,
         script_sha256: str | None = None,
         executable_sha256: str | None = None,
+        writer_epoch: int | None = None,
+        ledger_lock: str | None = None,
+        gpu_uuid: str | None = None,
+        fence_check: Callable[[], None] | None = None,
     ) -> Submission:
+        # B4: the fence is checked at the last moment before the submit side
+        # effect.  A writer that lost the ledger while preparing must not start
+        # a second attempt.
+        if fence_check is not None:
+            fence_check()
         self.submit_calls += 1
         path = self._path(name)
         existing = read_json(path, None)
@@ -163,6 +245,8 @@ class SyntheticAdapter:
             "unit_key": unit_key,
             "job_id": job_id,
             "token": token,
+            "writer_epoch": writer_epoch,
+            "gpu_uuid": gpu_uuid,
             "command": list(command),
             "state": "running",
             "exit": None,
@@ -245,8 +329,14 @@ class SubprocessAdapter:
         script_index: int | None = None,
         script_sha256: str | None = None,
         executable_sha256: str | None = None,
+        writer_epoch: int | None = None,
+        ledger_lock: str | None = None,
+        gpu_uuid: str | None = None,
+        fence_check: Callable[[], None] | None = None,
     ) -> Submission:
         run_dir = Path(run_dir)
+        if fence_check is not None:
+            fence_check()
         if allowed_roots:
             if script_index is None or not script_sha256:
                 raise AdapterError("approved roots require the validated script index and digest")
@@ -288,6 +378,9 @@ class SubprocessAdapter:
             *(["--script-index", str(script_index)] if script_index is not None else []),
             *(["--script-sha256", script_sha256] if script_sha256 else []),
             *(["--executable-sha256", executable_sha256] if executable_sha256 else []),
+            *(["--writer-epoch", str(writer_epoch)] if writer_epoch is not None else []),
+            *(["--ledger-lock", ledger_lock] if ledger_lock else []),
+            *(["--gpu-uuid", gpu_uuid] if gpu_uuid else []),
             "--",
             *command,
         ]
@@ -313,6 +406,16 @@ class SubprocessAdapter:
             run_dir / "launched.json",
             {"schema": "r1.batch.launch/v1", "remote_name": name, "unit_key": unit_key, "token": token, "pid": proc.pid, "utc": iso()},
         )
+        # B6: the authoritative launch record lives outside the unit directory.
+        _write_launch_record(
+            run_dir,
+            name,
+            token=token,
+            pid=proc.pid,
+            pgid=proc.pid,
+            writer_epoch=writer_epoch,
+            gpu_uuid=gpu_uuid,
+        )
         if self.lose_ack:
             raise LostAck(f"launched {name} as pid {proc.pid}, acknowledgement lost")
         return Submission(name, str(proc.pid), str(run_dir), iso())
@@ -321,6 +424,29 @@ class SubprocessAdapter:
         run_dir = Path(run_dir)
         record = _read_status(run_dir)
         if record is None:
+            # B3: absence must be positive.  A claim, launched.json or the
+            # adapter's own launch record proves a launcher may have run even
+            # when status.json has not appeared yet.  Only the complete
+            # absence of all launch evidence is ``absent``; anything else is
+            # ``unknown`` and the monitor freezes instead of re-dispatching.
+            evidence = [
+                run_dir / "claim",
+                run_dir / "launched.json",
+                _launch_record_path(run_dir, name),
+            ]
+            if any(path.exists() for path in evidence):
+                launch = read_json(_launch_record_path(run_dir, name), None) or read_json(run_dir / "launched.json", None) or {}
+                pid = launch.get("pid")
+                alive = _pid_alive(pid)
+                return RemoteStatus(
+                    name,
+                    "unknown",
+                    job_id=str(pid) if pid else None,
+                    detail=(
+                        f"launch evidence exists without status.json (pid {pid}, "
+                        f"{'alive' if alive else 'not proven gone'}); absence is not established"
+                    ),
+                )
             return RemoteStatus(name, "absent")
         status = _status_from_record(record, name)
         if status.state in ("pending", "running") and not _pid_alive(record.get("pid")):
@@ -383,11 +509,34 @@ class SubprocessAdapter:
         return status
 
     def cancel(self, name: str, run_dir: Path, token: str) -> bool:
-        record = _read_status(Path(run_dir))
+        # B6: never trust a PID taken from the unit-writable status.json.  Use
+        # the adapter-written launch record and verify the process identity
+        # (start marker) before signalling.
+        record = read_json(_launch_record_path(Path(run_dir), name), None)
         if record is None or record.get("token") != token:
             return False
         pid = record.get("pid")
-        if not isinstance(pid, int):
+        if not isinstance(pid, int) or pid <= 0:
+            return False
+        started = record.get("pid_start")
+        current_start = _pid_start(pid)
+        if started and current_start and started != current_start:
+            return False
+        # Prefer the ownership token from the live command line.  When the OS
+        # does not expose it (macOS without ps, a restricted sandbox), require
+        # the launch record, a live PID and the expected session/process group.
+        token_match = _process_token_matches(pid, token)
+        if token_match is False:
+            return False
+        pgid = record.get("pgid")
+        if not isinstance(pgid, int) or pgid != pid:
+            return False
+        try:
+            if os.getpgid(pid) != pgid:
+                return False
+        except ProcessLookupError:
+            return False
+        except OSError:
             return False
         # The wrapper is a session leader (start_new_session=True), so the unit
         # wrapper and its child share this process group.  Signal the group; the
@@ -397,10 +546,7 @@ class SubprocessAdapter:
         except ProcessLookupError:
             return False
         except PermissionError:
-            try:
-                os.kill(pid, signal.SIGTERM)
-            except ProcessLookupError:
-                return False
+            return False
         return True
 
     def disk_free(self, path: Path) -> int:
@@ -442,14 +588,24 @@ class TmuxAdapter:
         script_index: int | None = None,
         script_sha256: str | None = None,
         executable_sha256: str | None = None,
+        writer_epoch: int | None = None,
+        ledger_lock: str | None = None,
+        gpu_uuid: str | None = None,
+        fence_check: Callable[[], None] | None = None,
     ) -> Submission:
         run_dir = Path(run_dir)
+        if fence_check is not None:
+            fence_check()
         if allowed_roots:
             if script_index is None or not script_sha256:
                 raise AdapterError("approved roots require the validated script index and digest")
             if "/" in command[0] and not executable_sha256:
                 raise AdapterError("approved roots require the validated executable digest")
         existing = self.status(name, run_dir)
+        if existing.state == "unreachable":
+            # B3: never start (or adopt) when the transport failed; a submit
+            # through a broken connection is an unknown, not a duplicate.
+            raise AdapterError(f"cannot reach the host to prove {name} absent: {existing.detail}")
         if existing.state != "absent":
             return Submission(name, existing.job_id, str(run_dir), existing.started_utc or iso())
         script = " ".join(
@@ -476,6 +632,10 @@ class TmuxAdapter:
                 *(["--script-index", str(script_index)] if script_index is not None else []),
                 *(["--script-sha256", shlex.quote(script_sha256)] if script_sha256 else []),
                 *(["--executable-sha256", shlex.quote(executable_sha256)] if executable_sha256 else []),
+                # A tmux target may be another host: the ledger lock path is
+                # local to the monitor and cannot be read there.  The adapter's
+                # local fence_check above is the B4 guard for this backend.
+                *(["--gpu-uuid", shlex.quote(gpu_uuid)] if gpu_uuid else []),
                 "--",
                 " ".join(shlex.quote(part) for part in command),
             ]
@@ -492,13 +652,46 @@ class TmuxAdapter:
     def status(self, name: str, run_dir: Path) -> RemoteStatus:
         run_dir = Path(run_dir)
         raw = self.runner(["cat", str(run_dir / "status.json")])
-        if raw.returncode != 0 or not raw.stdout.strip():
-            return RemoteStatus(name, "absent")
-        try:
-            record = json.loads(raw.stdout)
-        except json.JSONDecodeError:
-            return RemoteStatus(name, "pending", detail="unreadable status.json")
-        return _status_from_record(record, name)
+        if raw.returncode == 0 and raw.stdout.strip():
+            try:
+                record = json.loads(raw.stdout)
+            except json.JSONDecodeError:
+                return RemoteStatus(name, "pending", detail="unreadable status.json")
+            return _status_from_record(record, name)
+        # B3: ssh failure is not absence.  rc 255 is the ssh transport code;
+        # 124 is the monitor runner's timeout code.
+        if raw.returncode in (124, 255):
+            return RemoteStatus(
+                name,
+                "unreachable",
+                detail=f"ssh/transport failure rc={raw.returncode}: {(raw.stderr or '').strip()[:300]}",
+            )
+        session = self._session(name)
+        has = self.runner(["tmux", "has-session", "-t", f"={session}"])
+        if has.returncode in (124, 255):
+            return RemoteStatus(
+                name,
+                "unreachable",
+                detail=f"tmux has-session transport failure rc={has.returncode}",
+            )
+        if has.returncode == 0:
+            # The session exists but has not written status.json yet: a launch
+            # is in flight, which is unknown, never retryable absence.
+            return RemoteStatus(name, "unknown", job_id=session, detail="tmux session exists without a status file")
+        # Positive absence needs both no session and no claim/launch/status
+        # evidence in the run directory.
+        for rel in ("claim", "launched.json", "status.json"):
+            probe = self.runner(["test", "-e", str(run_dir / rel)])
+            if probe.returncode in (124, 255):
+                return RemoteStatus(name, "unreachable", detail=f"evidence probe failed rc={probe.returncode}")
+            if probe.returncode == 0:
+                return RemoteStatus(
+                    name,
+                    "unknown",
+                    job_id=session,
+                    detail=f"run directory has {rel} evidence but no live session or status",
+                )
+        return RemoteStatus(name, "absent")
 
     def cancel(self, name: str, run_dir: Path, token: str) -> bool:
         status = self.status(name, run_dir)

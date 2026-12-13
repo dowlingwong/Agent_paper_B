@@ -24,7 +24,7 @@ from r1.batch.ledger import Ledger
 from r1.batch.manifest import ManifestError, validate
 from r1.batch.monitor import Monitor
 
-from test_batch_monitor import build, manifest_doc, unit_for
+from test_batch_monitor import build, manifest_doc, pin_roots, unit_for
 
 
 # --------------------------------------------------------------------------- B1
@@ -53,6 +53,7 @@ def test_review_b1_stage_local_script_is_accepted(tmp_path: Path):
     (run_root / "unit.py").write_text("print('ok')\n")
     doc = manifest_doc(run_root, ["r1"])
     doc["roots"][0]["command"] = ["python3", str(run_root / "unit.py")]
+    pin_roots(doc)
     assert validate(doc).roots[0].command[0] == "python3"
 
 
@@ -345,6 +346,7 @@ def test_review_c_f1_module_is_refused_and_post_script_paths_are_data(tmp_path: 
     with pytest.raises(ManifestError):
         validate(doc)
     doc["roots"][0]["command"] = ["python3", str(run_root / "unit.py"), str(run_root / "unit.py")]
+    pin_roots(doc)
     parsed = validate(doc)
     # The first non-flag argument is the one script; later paths are its data
     # arguments and are not executed by the interpreter.
@@ -483,7 +485,7 @@ def _engineering_doc(run_root: Path, command, *, code_root: Path | None = None):
     host = {"kind": "local", "run_root": str(run_root)}
     if code_root is not None:
         host["code_root"] = str(code_root)
-    return {
+    doc = {
         "schema": "r1.batch.stage/v1",
         "stage_id": "batch-adapter-review-g",
         "stage_digest": "d" * 64,
@@ -496,6 +498,7 @@ def _engineering_doc(run_root: Path, command, *, code_root: Path | None = None):
         "stop": {"max_consecutive_failures": 2},
         "accounting": {"require_independent_charge": False},
     }
+    return pin_roots(doc)
 
 
 def _run_real_monitor(tmp_path: Path, manifest):

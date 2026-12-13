@@ -17,6 +17,24 @@ from r1.batch.adapter import SubprocessAdapter, SyntheticAdapter
 from r1.batch.ledger import Ledger
 from r1.batch.manifest import validate
 from r1.batch.monitor import Monitor
+from r1.batch.util import sha256_file
+
+
+def pin_roots(doc):
+    """Supply the Coordinator-reviewed script/executable digests (B5)."""
+    for root in doc["roots"]:
+        command = list(root["command"])
+        try:
+            root["script_sha256"] = sha256_file(Path(command[1]))
+        except (OSError, IndexError):
+            # Let validate() report the real reason (missing/invalid script).
+            pass
+        if "/" in command[0]:
+            try:
+                root["executable_sha256"] = sha256_file(Path(command[0]))
+            except OSError:
+                pass
+    return doc
 
 
 def manifest_doc(
@@ -32,7 +50,7 @@ def manifest_doc(
     root_gpu_hours=0.0,
     accounting=False,
 ):
-    return {
+    doc = {
         "schema": "r1.batch.stage/v1",
         "stage_id": stage_id,
         "stage_digest": stage_digest,
@@ -54,6 +72,7 @@ def manifest_doc(
         "stop": {"max_consecutive_failures": 2},
         "accounting": {"require_independent_charge": accounting},
     }
+    return pin_roots(doc)
 
 
 def build(tmp_path: Path, roots, *, adapter=None, concurrency=1, retry_allow=(), manifest_kw=None, **monitor_kw):

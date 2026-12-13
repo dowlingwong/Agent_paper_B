@@ -7,10 +7,19 @@ from pathlib import Path
 import pytest
 
 from r1.batch import gpu, manifest, receipts
+from r1.batch.util import sha256_file
 
 _RUN_ROOT = Path(tempfile.mkdtemp(prefix="batch-admission-"))
 (_RUN_ROOT / "unit.py").write_text("print('unit')\n")
 (_RUN_ROOT / "unit2.py").write_text("print('unit2')\n")
+
+
+def pin(doc):
+    for root in doc["roots"]:
+        root["script_sha256"] = sha256_file(Path(root["command"][1]))
+        if "/" in root["command"][0]:
+            root["executable_sha256"] = sha256_file(Path(root["command"][0]))
+    return doc
 
 
 def base_manifest(**over):
@@ -27,7 +36,7 @@ def base_manifest(**over):
         "stop": {"max_consecutive_failures": 2},
     }
     doc.update(over)
-    return doc
+    return pin(doc)
 
 
 def test_valid_manifest_parses():
@@ -205,7 +214,7 @@ def test_accounting_defaults_to_requiring_an_independent_charge():
 def test_body_digest_binds_the_roster_while_stage_digest_stays_the_same():
     first = manifest.validate(base_manifest())
     doc = base_manifest()
-    doc["roots"].append({"root_id": "r2", "command": ["python3", str(_RUN_ROOT / "unit2.py")]})
+    doc["roots"].append(pin({"roots": [{"root_id": "r2", "command": ["python3", str(_RUN_ROOT / "unit2.py")]}]})["roots"][0])
     doc["batch"] = {"size": 2, "concurrency": 1}
     doc["caps"] = {"max_units": 2, "gpu_hours": 1.0, "cpu_hours": 1.0, "money_cny": 0.0}
     second = manifest.validate(doc)

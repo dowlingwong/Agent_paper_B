@@ -18,6 +18,7 @@ from pathlib import Path
 from .ledger import Ledger
 from .manifest import validate
 from .monitor import Monitor, _make_adapter
+from .util import sha256_file
 
 
 def _unit_script(root: Path, index: int, sleep_s: float) -> Path:
@@ -48,6 +49,8 @@ def build_manifest(root: Path, units: int, concurrency: int, sleep_s: float) -> 
             {
                 "root_id": f"demo-{i + 1}",
                 "command": [os.path.basename(sys.executable), str(script)],
+                # The reviewed manifest binds the script content (B5).
+                "script_sha256": sha256_file(script),
                 "reserved_bytes": 0,
                 "peak_bytes": 0,
                 "cpu_hours": 0.01,

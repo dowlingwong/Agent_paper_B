@@ -138,6 +138,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--script-index", type=int)
     parser.add_argument("--script-sha256")
     parser.add_argument("--executable-sha256")
+    parser.add_argument("--writer-epoch", type=int)
+    parser.add_argument("--ledger-lock")
+    parser.add_argument("--gpu-uuid")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     command = list(args.command)
@@ -176,6 +179,24 @@ def main(argv: list[str] | None = None) -> int:
             if script.is_relative_to(stage_root) and not script.resolve().is_relative_to(stage_root):
                 print(f"REFUSE script resolves outside the stage run root: {script}", file=sys.stderr)
                 return 74
+    # B4: the launcher may have been created by a writer that lost the ledger
+    # while it was preparing.  Re-read the fenced writer epoch immediately
+    # before the side effect and refuse when another writer has taken over.
+    if args.writer_epoch is not None:
+        if not args.ledger_lock:
+            print("REFUSE writer epoch supplied without the ledger lock path", file=sys.stderr)
+            return 75
+        try:
+            lock = json.loads(Path(args.ledger_lock).read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"REFUSE cannot read the ledger writer fence: {exc}", file=sys.stderr)
+            return 75
+        if int(lock.get("epoch", -1)) != int(args.writer_epoch):
+            print(
+                f"REFUSE ledger writer epoch moved: {lock.get('epoch')} != {args.writer_epoch}",
+                file=sys.stderr,
+            )
+            return 75
     status_path = run_dir / "status.json"
     existing = _read(status_path)
     if existing is not None and existing.get("state") in ("pending", "running", "done", "failed"):
@@ -220,9 +241,23 @@ def main(argv: list[str] | None = None) -> int:
     try:
         atomic_write_json(status_path, base)
         console = open(run_dir / "console.log", "ab")
+        # B5: the wrapper needs the checkout to import r1.batch, but the unit
+        # child must not inherit it.  Give the child an explicit environment
+        # with no PYTHONPATH and, when admitted to a card, pin the visible GPU.
+        child_env = dict(os.environ)
+        child_env.pop("PYTHONPATH", None)
+        if args.gpu_uuid:
+            child_env["CUDA_VISIBLE_DEVICES"] = args.gpu_uuid
         # Do not block the cancellation signals around Popen: the child would
         # inherit the blocked mask and ignore the wrapper's terminate().
-        child = subprocess.Popen(command, cwd=str(run_dir), stdin=subprocess.DEVNULL, stdout=console, stderr=subprocess.STDOUT)
+        child = subprocess.Popen(
+            command,
+            cwd=str(run_dir),
+            env=child_env,
+            stdin=subprocess.DEVNULL,
+            stdout=console,
+            stderr=subprocess.STDOUT,
+        )
         base["child_pid"] = child.pid
         atomic_write_json(status_path, {**base, "utc": iso()})
     except OSError as exc:

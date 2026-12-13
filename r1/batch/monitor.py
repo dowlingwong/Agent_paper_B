@@ -24,7 +24,7 @@ from typing import Any, Callable
 from . import adapter as adapters
 from . import manifest as manifest_mod
 from . import receipts
-from .ledger import Ledger, LedgerError, unit_key
+from .ledger import Fenced, Ledger, LedgerError, unit_key
 from .util import iso
 
 STATUS_ABSENT_CHECKS = 2
@@ -118,6 +118,16 @@ class Monitor:
                 self.ledger.record_orphan(orphan_key, orphan_name, {"detected_utc": iso()})
             if orphans:
                 self.ledger.freeze(f"orphan remote(s) present: {', '.join(orphans)}", unit=None, by="monitor")
+            duplicates = self.scan_duplicates()
+            for key, name, state in duplicates:
+                self.ledger.record_duplicate_attempt(key, name)
+                self.ledger.freeze(
+                    f"duplicate attempt {name} is {state} while a later attempt is current",
+                    unit=key,
+                    by="monitor",
+                )
+            if duplicates:
+                result.frozen = self.ledger.frozen().get("reason") if self.ledger.frozen() else "duplicate attempt"
             result.checked = self._reconcile(result)
             frozen = self.ledger.frozen()
             if frozen:
@@ -141,14 +151,21 @@ class Monitor:
     def _reconcile(self, result: TickResult) -> int:
         state = self.ledger.state()
         checked = 0
-        for key, unit in list(state["units"].items()):
+        # Reconcile in manifest order, not state.json key order, so an
+        # out-of-order completion cannot hide an earlier unresolved root (B1).
+        order = {root.root_id: i for i, root in enumerate(self.manifest.roots)}
+        units = sorted(
+            state["units"].items(),
+            key=lambda item: (order.get(item[1].get("root_id"), len(order)), item[1].get("attempt", 0)),
+        )
+        for key, unit in units:
             if unit["state"] in ("reserved", "submitted", "running", "unknown"):
                 checked += 1
                 self._reconcile_unit(key, unit)
             elif unit["state"] == "done" and "receipt_ok" not in unit:
                 checked += 1
                 self._collect_terminal(key, unit)
-            elif unit["state"] == "failed" and not self.ledger.frozen():
+            elif unit["state"] == "failed" and not unit.get("scientific") and not self.ledger.frozen():
                 checked += 1
                 self._maybe_retry(key, unit, (unit.get("terminal_evidence") or {}).get("infrastructure_reason"))
             # A freeze stops new submissions.  It must not stop read-only
@@ -167,16 +184,43 @@ class Monitor:
 
     def _reconcile_unit(self, key: str, unit: dict) -> None:
         attempt = int(unit.get("attempt", 1))
+        # B4: a retried unit's earlier attempts stay visible.  If one
+        # materialises after the retry, both jobs would run; freeze on it.
+        for earlier in range(1, attempt):
+            earlier_name = self.remote_name(key, earlier)
+            earlier_status = self.adapter.status(earlier_name, self.run_dir(earlier_name))
+            prior = (unit.get("attempt_terminal") or {}).get(str(earlier), {})
+            prior_state = prior.get("state")
+            duplicate = earlier_status.state in ("pending", "running", "unknown")
+            if earlier_status.state in ("done", "failed") and prior_state not in ("done", "failed"):
+                # The earlier attempt was recorded as positively absent, then
+                # materialised after the retry: both runs exist.
+                duplicate = True
+            if duplicate:
+                self.ledger.record_duplicate_attempt(key, earlier_name)
+                self.ledger.freeze(
+                    f"duplicate attempt {earlier_name} is {earlier_status.state} while attempt {attempt} is current",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+            if earlier_status.state == "unreachable":
+                self.ledger.freeze(
+                    f"cannot prove earlier attempt {earlier_name} absent: {earlier_status.detail or 'unreachable'}",
+                    unit=key,
+                    by="monitor",
+                )
+                return
         name = unit.get("remote_name") or self.remote_name(key, attempt)
         run_dir = self.run_dir(name)
         status = self.adapter.status(name, run_dir)
         if status.state in ("pending", "running"):
             self.ledger.record_poll(key, status.state, started_utc=status.started_utc, job_id=status.job_id)
             return
-        if status.state == "unknown":
-            self.ledger.record_poll(key, "unknown", started_utc=status.started_utc, job_id=status.job_id)
+        if status.state in ("unknown", "unreachable"):
+            self.ledger.record_poll(key, status.state, started_utc=status.started_utc, job_id=status.job_id)
             self.ledger.freeze(
-                f"ambiguous job state for {name}: {status.detail or 'adapter reports unknown'}",
+                f"adapter reports {status.state} for {name}: {status.detail or 'no detail'}",
                 unit=key,
                 by="monitor",
             )
@@ -192,8 +236,11 @@ class Monitor:
                     "started_utc": status.started_utc,
                     "ended_utc": status.ended_utc,
                     "infrastructure_reason": status.infrastructure_reason,
+                    # Adapter-observed terminal state, not inferred absence.
+                    "adapter_verified": True,
                 },
             )
+            unit = self.ledger.state()["units"][key]
             self._update_infra_streak(unit, status)
             self._collect(key, unit, status, name)
             return
@@ -206,7 +253,6 @@ class Monitor:
         self.ledger.record_proved_absent(key, checks)
         if checks >= STATUS_ABSENT_CHECKS:
             lost_ack = adapters.RemoteStatus(name, "failed", infrastructure_reason="infrastructure_lost_ack")
-            self._update_infra_streak(unit, lost_ack)
             self.ledger.record_terminal(
                 key,
                 None,
@@ -215,28 +261,35 @@ class Monitor:
                     "state": "absent",
                     "absence_checks": checks,
                     "infrastructure_reason": "infrastructure_lost_ack",
+                    "adapter_verified": True,
+                    "positive_absence": True,
                 },
             )
             unit = self.ledger.state()["units"][key]
+            self._update_infra_streak(unit, lost_ack)
             self._maybe_retry(key, unit, "infrastructure_lost_ack")
 
     def _update_infra_streak(self, unit: dict, status: adapters.RemoteStatus) -> None:
-        """Keep a streak of *consecutive* distinct infrastructure-failure roots.
+        """Derive the streak from first-attempt outcomes in manifest order (B1).
 
-        A success by a different root breaks the streak; a successful retry of
-        a root already in the streak does not erase it (BATCH_EXECUTION §4).
+        Completion order is irrelevant: a late success from an earlier roster
+        root must not erase a consecutive pair of infrastructure failures.
         """
         root_id = unit.get("root_id") or ""
-        current = list(self.ledger.state().get("infra_roots", []))
         infrastructure = status.state != "done" and (
             status.infrastructure_reason is not None or status.exit is None
         )
-        if status.state == "done":
-            new = current if root_id in current else []
-        elif infrastructure:
-            new = receipts.update_infra_streak(current, root_id, infrastructure=True)
-        else:
-            new = current if root_id in current else []
+        state = self.ledger.state()
+        first = state.get("first_attempt_outcomes", {})
+        roster = [root.root_id for root in self.manifest.roots]
+        # The longest consecutive infra run ending at this root.
+        new: list[str] = []
+        if root_id in roster and first.get(root_id) == "infra":
+            index = roster.index(root_id)
+            cursor = index
+            while cursor >= 0 and first.get(roster[cursor]) == "infra":
+                new.insert(0, roster[cursor])
+                cursor -= 1
         self.ledger.record_infra_streak(new, root_id, infrastructure)
 
     def _collect(self, key: str, unit: dict, status: adapters.RemoteStatus, name: str) -> None:
@@ -264,7 +317,27 @@ class Monitor:
                 f"no independent {source}; unit estimate is unverified",
             )
         if status.state != "done":
-            self._maybe_retry(key, unit, status.infrastructure_reason or ("infrastructure_node" if status.exit is None else None))
+            reason = status.infrastructure_reason or ("infrastructure_node" if status.exit is None else None)
+            attempt_receipt = {
+                "schema": "r1.batch.attempt-receipt/v1",
+                "unit": key,
+                "attempt": unit.get("attempt"),
+                "remote_name": name,
+                "state": status.state,
+                "exit": status.exit,
+                "started_utc": status.started_utc,
+                "ended_utc": status.ended_utc,
+                "infrastructure_reason": status.infrastructure_reason,
+                "adapter_verified": True,
+                "verified_utc": iso(),
+            }
+            self.ledger.record_attempt_receipt(key, attempt_receipt)
+            if reason is None:
+                # M3: a scientific failure is a retained terminal result, not a
+                # retry and not a whole-stage freeze.
+                self.ledger.record_scientific(key, attempt_receipt)
+                return
+            self._maybe_retry(key, unit, reason)
             return
         verdict = receipts.verify_unit_terminal(
             state=status.state,
@@ -304,8 +377,56 @@ class Monitor:
             )
 
     def _maybe_retry(self, key: str, unit: dict, reason: str | None) -> None:
-        failures = sum(1 for a in unit.get("attempts", []) if a.get("result") == "failed")
+        evidence = unit.get("terminal_evidence") or {}
+        if evidence.get("adapter_verified") is not True:
+            self.ledger.freeze(
+                f"retry refused for {key}: the old attempt has no adapter-verified terminal state",
+                unit=key,
+                by="monitor",
+            )
+            return
+        # B2: an explicit stage waiver is the manifest's
+        # ``require_independent_charge: false``.  Otherwise work and charges
+        # must reconcile before a retry.
+        if self.manifest.accounting.get("require_independent_charge") and unit.get("charge_ok") is not True:
+            self.ledger.freeze(
+                f"retry refused for {key}: charges are not reconciled (charge_ok={unit.get('charge_ok')!r})",
+                unit=key,
+                by="monitor",
+            )
+            return
+        # B1: a retry may not run ahead of an earlier roster root that has no
+        # first-attempt outcome yet (out-of-order gap).
+        roster = [root.root_id for root in self.manifest.roots]
+        root_id = unit.get("root_id") or ""
+        first = self.ledger.state().get("first_attempt_outcomes", {})
+        if root_id in roster:
+            earlier = roster[: roster.index(root_id)]
+            missing = [rid for rid in earlier if rid not in first]
+            if missing:
+                self.ledger.freeze(
+                    f"retry refused for {key}: earlier roster root(s) {missing} have no first-attempt outcome",
+                    unit=key,
+                    by="monitor",
+                )
+                return
+        # B1: two consecutive distinct roots with a first-attempt
+        # infrastructure failure stop the line, independent of completion order.
         streak = self._infra_streak()
+        adjacent_infra = False
+        for left, right in zip(roster, roster[1:]):
+            if first.get(left) == first.get(right) == "infra":
+                adjacent_infra = True
+                break
+        if adjacent_infra:
+            self.ledger.freeze(
+                f"retry refused for {key}: two consecutive distinct roots have an infrastructure "
+                f"first-attempt failure (first-attempt outcomes {first})",
+                unit=key,
+                by="monitor",
+            )
+            return
+        failures = sum(1 for a in unit.get("attempts", []) if a.get("result") == "failed")
         verdict = receipts.assess_retry(
             reason=reason,
             allowlist=self.manifest.retry.get("allowlist", []),
@@ -360,12 +481,18 @@ class Monitor:
                 money_cny=root.money_cny,
                 reserved_bytes=root.reserved_bytes,
                 peak_bytes=root.peak_bytes,
+                gpu_uuid=root.gpu_uuid,
             )
             token = self._token_for(key, attempt)
             run_dir = self.run_dir(name)
             allowed_roots = [str(self.manifest.host["run_root"])]
             if self.manifest.host.get("code_root"):
                 allowed_roots.append(str(self.manifest.host["code_root"]))
+            # B4: refresh the heartbeat and re-assert the fence immediately
+            # before the submit side effect, then pass the epoch so the
+            # adapter/wrapper can refuse a takeover that lands mid-submit.
+            self.ledger.heartbeat(note=f"pre-submit {name}")
+            self.ledger.assert_writer()
             try:
                 submission = self.adapter.submit(
                     name,
@@ -377,7 +504,16 @@ class Monitor:
                     script_index=root.script_index,
                     script_sha256=root.script_sha256,
                     executable_sha256=root.executable_sha256,
+                    writer_epoch=self.ledger.epoch,
+                    ledger_lock=str(self.ledger.lock_path),
+                    gpu_uuid=root.gpu_uuid,
+                    fence_check=self.ledger.assert_writer,
                 )
+            except Fenced:
+                # This writer lost the ledger; the adapter refused the side
+                # effect (or must be reconciled by the new writer).  Do not
+                # record anything through the stale fence.
+                raise
             except adapters.LostAck:
                 self.ledger.record_unknown(key, f"submit acknowledgement lost for {name}")
                 result.submitted += 1
@@ -392,6 +528,20 @@ class Monitor:
                 free -= 1
                 continue
             self.ledger.record_submitted(key, submission.remote_name, submission.job_id)
+            if root.gpu_uuid and self.gpu_probe is not None:
+                try:
+                    if not self.gpu_probe(root.gpu_uuid):
+                        self.ledger.freeze(
+                            f"GPU {root.gpu_uuid} not visible after spawning {name}",
+                            unit=key,
+                            by="monitor",
+                        )
+                except Exception as exc:  # noqa: BLE001
+                    self.ledger.freeze(
+                        f"post-spawn GPU probe failed for {name}: {exc!r}",
+                        unit=key,
+                        by="monitor",
+                    )
             result.submitted += 1
             free -= 1
 
@@ -416,6 +566,17 @@ class Monitor:
             pending_cpu += float(reserved.get("cpu_hours", 0.0))
             pending_money += float(reserved.get("money_cny", 0.0))
             pending_bytes += int(reserved.get("reserved_bytes", 0)) + int(reserved.get("peak_bytes", 0))
+        if root.gpu_uuid:
+            # One lane per card per tick: two roots on the same UUID must not
+            # be admitted together, even when each probe sees the card free.
+            for other_key, other in state["units"].items():
+                if other_key == key or other["state"] not in ("reserved", "submitted", "running", "unknown", "retry_pending"):
+                    continue
+                if other.get("gpu_uuid") == root.gpu_uuid:
+                    return receipts.Verdict(
+                        False,
+                        (f"GPU {root.gpu_uuid} already reserved by in-flight unit {other_key}",),
+                    )
         cap = self.manifest.caps
         verdict = receipts.cap_admission(
             counters_units=sum(
@@ -483,6 +644,27 @@ class Monitor:
             # running one: it may have spent a charge that the ledger never saw.
             if status.state in ("pending", "running", "done", "failed"):
                 found.append(child.name)
+        return found
+
+    def scan_duplicates(self) -> list[tuple[str, str, str]]:
+        """Return earlier attempts that are not positively absent (B4).
+
+        A retry is only safe after the old attempt is verifiably terminal.  An
+        earlier attempt that is still pending/running, ambiguous, or that
+        materialises after it was recorded absent is a duplicate.
+        """
+        found: list[tuple[str, str, str]] = []
+        for key, unit in self.ledger.state()["units"].items():
+            attempt = int(unit.get("attempt", 0))
+            for earlier in range(1, attempt):
+                name = self.remote_name(key, earlier)
+                status = self.adapter.status(name, self.run_dir(name))
+                prior = (unit.get("attempt_terminal") or {}).get(str(earlier), {})
+                prior_state = prior.get("state")
+                if status.state in ("pending", "running", "unknown"):
+                    found.append((key, name, status.state))
+                elif status.state in ("done", "failed") and prior_state not in ("done", "failed"):
+                    found.append((key, name, status.state))
         return found
 
     def loop(self, *, interval: float = 60.0, max_ticks: int | None = None, release_after: bool = True) -> list[dict]:
@@ -561,15 +743,22 @@ def _make_adapter(manifest: manifest_mod.StageManifest):
         import subprocess
 
         alias = manifest.host["alias"]
+        ssh_opts = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=5"]
 
         def runner(argv: list[str]):
             import subprocess as sp
 
-            if argv and argv[0] == "cat":
-                return sp.run(["ssh", "-o", "BatchMode=yes", alias, "cat", argv[1]], text=True, capture_output=True)
-            if argv and argv[0] == "df":
-                return sp.run(["ssh", "-o", "BatchMode=yes", alias, "df", *argv[1:]], text=True, capture_output=True)
-            return sp.run(["ssh", "-o", "BatchMode=yes", alias, *argv], text=True, capture_output=True)
+            base = ["ssh", *ssh_opts, alias]
+            try:
+                if argv and argv[0] == "cat":
+                    return sp.run([*base, "cat", argv[1]], text=True, capture_output=True, timeout=30)
+                if argv and argv[0] == "df":
+                    return sp.run([*base, "df", *argv[1:]], text=True, capture_output=True, timeout=30)
+                return sp.run([*base, *argv], text=True, capture_output=True, timeout=30)
+            except sp.TimeoutExpired as exc:
+                # A hung ssh is not absence; the adapter maps 124 to
+                # ``unreachable`` and the monitor freezes.
+                return sp.CompletedProcess(argv, 124, "", f"ssh timeout: {exc}")
 
         return adapters.TmuxAdapter(runner)
     raise manifest_mod.ManifestError(f"unknown host kind {kind!r}")

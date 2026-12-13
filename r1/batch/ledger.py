@@ -200,6 +200,16 @@ class Ledger:
         if cur is None or cur.get("token") != self._token.token:
             raise Fenced("ledger writer fence moved to another process")
 
+    def assert_writer(self) -> None:
+        """Public fence check for use immediately before a submit side effect."""
+        self._assert_writer()
+
+    @property
+    def epoch(self) -> int:
+        if self._token is None:
+            raise Fenced("ledger writer token is not held by this process")
+        return self._token.epoch
+
     def heartbeat(self, *, note: str | None = None) -> None:
         with self._guard():
             self._assert_writer()
@@ -242,6 +252,7 @@ class Ledger:
             "charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
             "unverified_charges": {"gpu_hours": 0.0, "cpu_hours": 0.0, "money_cny": 0.0},
             "infra_roots": [],
+            "first_attempt_outcomes": {},
             "last_event": None,
         }
 
@@ -321,6 +332,9 @@ class Ledger:
                 "reserved_bytes": int(event.get("reserved_bytes", 0)),
                 "peak_bytes": int(event.get("peak_bytes", 0)),
             }
+            # Keep the card assignment with the attempt so admission can
+            # enforce one lane per GPU (and the launch can pin the device).
+            unit["gpu_uuid"] = event.get("gpu_uuid")
             unit.setdefault("attempts", []).append(
                 {"attempt": unit["attempt"], "utc": event["utc"], "result": "reserved"}
             )
@@ -353,6 +367,10 @@ class Ledger:
             unit["ended_utc"] = event["utc"]
             unit["terminal_utc"] = event["utc"]
             unit["terminal_evidence"] = event.get("evidence")
+            # Keep each attempt's terminal evidence so a later reconciliation
+            # can tell an expected terminal earlier attempt from a duplicate
+            # that materialised after the retry (B4).
+            unit.setdefault("attempt_terminal", {})[str(unit.get("attempt", 0))] = event.get("evidence") or {}
             unit.setdefault("attempts", []).append(
                 {"attempt": unit.get("attempt", 0), "utc": event["utc"], "result": unit["state"], "exit": event.get("exit")}
             )
@@ -364,15 +382,64 @@ class Ledger:
                 root_id = unit.get("root_id")
                 if root_id and root_id not in infra:
                     infra.append(root_id)
+            # B1: the first attempt's outcome is durable and roster-ordered.
+            # Completion order is irrelevant to the retry streak.
+            if int(unit.get("attempt", 0)) == 1 and unit.get("root_id"):
+                outcomes = state.setdefault("first_attempt_outcomes", {})
+                root_id = unit["root_id"]
+                if root_id not in outcomes:
+                    if event.get("exit") == 0:
+                        outcome = "ok"
+                    elif evidence.get("infrastructure_reason") is not None or event.get("exit") is None:
+                        outcome = "infra"
+                    else:
+                        outcome = "scientific"
+                    outcomes[root_id] = outcome
         elif kind == "receipt":
             unit = state["units"][event["unit"]]
             unit["receipt_ok"] = bool(event.get("ok"))
             unit["receipt_problems"] = event.get("problems", [])
+            unit["receipt_record"] = {
+                "ok": bool(event.get("ok")),
+                "problems": list(event.get("problems", [])),
+                "receipt": event.get("receipt"),
+            }
             if unit.get("receipt_ok") and unit.get("state") == "done":
                 unit["state"] = "verified"
                 state["counters"]["verified"] += 1
             elif not unit.get("receipt_ok"):
                 unit["state"] = "stopped"
+        elif kind == "receipt_conflict":
+            # M1: a differing second receipt halts the stage instead of
+            # overwriting the first one or silently stopping the unit.
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit["state"] = "stopped"
+                unit["receipt_conflict"] = {
+                    "utc": event["utc"],
+                    "ok": event.get("ok"),
+                    "problems": event.get("problems", []),
+                }
+            state["frozen"] = {
+                "utc": event["utc"],
+                "reason": "conflicting receipt for " + str(event.get("unit")),
+                "unit": event.get("unit"),
+                "by": "ledger",
+            }
+        elif kind == "attempt_receipt":
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit.setdefault("attempt_receipts", []).append(
+                    {"attempt": unit.get("attempt"), **event.get("receipt", {})}
+                )
+        elif kind == "scientific":
+            # M3: a scientific failure is a retained terminal result, not a
+            # stage freeze and not a retry.
+            unit = state["units"].get(event["unit"])
+            if unit is not None:
+                unit["state"] = "failed"
+                unit["scientific"] = True
+                unit["scientific_receipt"] = event.get("receipt")
         elif kind == "charge":
             unit = state["units"][event["unit"]]
             unit["charge"] = event.get("charge")
@@ -426,6 +493,7 @@ class Ledger:
         money_cny: float = 0.0,
         reserved_bytes: int = 0,
         peak_bytes: int = 0,
+        gpu_uuid: str | None = None,
         **fields: Any,
     ) -> dict:
         """Reserve one attempt for a unit. Idempotent only while an attempt is live."""
@@ -448,6 +516,7 @@ class Ledger:
             money_cny=float(money_cny),
             reserved_bytes=int(reserved_bytes),
             peak_bytes=int(peak_bytes),
+            gpu_uuid=gpu_uuid,
             **fields,
         )
         atomic_write_json(
@@ -466,6 +535,7 @@ class Ledger:
                     "reserved_bytes": int(reserved_bytes),
                     "peak_bytes": int(peak_bytes),
                 },
+                "gpu_uuid": gpu_uuid,
                 "utc": event["utc"],
                 "stage_id": state.get("stage_id"),
                 "stage_digest": state.get("stage_digest"),
@@ -501,9 +571,32 @@ class Ledger:
         self.append("terminal", unit=key, exit=exit_code, evidence=evidence or {})
 
     def record_receipt(self, key: str, ok: bool, problems: list[str], receipt: dict | None = None) -> None:
-        self.append("receipt", unit=key, ok=ok, problems=problems)
+        unit = self.state()["units"].get(key)
+        if unit is not None and "receipt_ok" in unit:
+            previous = unit.get("receipt_record") or {}
+            core_previous = {k: v for k, v in (previous.get("receipt") or {}).items() if k != "verified_utc"}
+            core_new = {k: v for k, v in (receipt or {}).items() if k != "verified_utc"}
+            if previous.get("ok") == ok and previous.get("problems") == problems and core_previous == core_new:
+                return  # an identical replay changes nothing
+            self.append(
+                "receipt_conflict",
+                unit=key,
+                ok=ok,
+                problems=list(problems),
+                previous=previous,
+            )
+            return
+        self.append("receipt", unit=key, ok=ok, problems=problems, receipt=receipt)
         if receipt is not None:
             atomic_write_json(self.unit_dir(key) / "receipt.json", receipt)
+
+    def record_attempt_receipt(self, key: str, receipt: dict) -> None:
+        """M3: one reconciliation receipt per attempt, including failed ones."""
+        self.append("attempt_receipt", unit=key, receipt=receipt)
+
+    def record_scientific(self, key: str, receipt: dict) -> None:
+        """M3: retain a scientific failure without retrying or freezing."""
+        self.append("scientific", unit=key, receipt=receipt)
 
     def record_charge(self, key: str, charge: dict, ok: bool | None, detail: str | None = None) -> None:
         self.append("charge", unit=key, charge=charge, ok=ok, detail=detail)
@@ -542,8 +635,13 @@ class Ledger:
                 self.root / "FREEZE.cleared.json",
                 {"schema": "r1.batch.freeze-cleared/v1", "utc": iso(self._now()), "by": by, "reason": reason, "was": cur},
             )
-            self.freeze_path.unlink(missing_ok=True)
+        # The fenced append comes first: a process that has lost the writer
+        # fence must not be able to unlink another writer's freeze (M2).
         self.append("unfreeze", by=by, reason=reason)
+        if cur is not None:
+            current = read_json(self.freeze_path, None)
+            if current is not None and current.get("utc") == cur.get("utc"):
+                self.freeze_path.unlink(missing_ok=True)
 
     def frozen(self) -> dict | None:
         return read_json(self.freeze_path, None) or self.state().get("frozen")
@@ -590,5 +688,6 @@ class Ledger:
             "charges": dict(state["charges"]),
             "unverified_charges": dict(state.get("unverified_charges", {})),
             "infra_roots": list(state.get("infra_roots", [])),
+            "first_attempt_outcomes": dict(state.get("first_attempt_outcomes", {})),
             "seq": state.get("seq"),
         }

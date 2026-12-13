@@ -45,6 +45,11 @@ FORBIDDEN_STEMS = (
     "r1gate",
     "r1scoring",
 )
+# B5: device/module basenames that reach the real gate, freeze and analysis
+# code even when the literal ``r1/c3`` prefix is hidden by a symlink or a bare
+# stem.  Matched on the final path component only, so an unrelated temporary
+# directory whose name happens to contain "freeze" is not refused.
+FORBIDDEN_BASENAME_STEMS = ("gate", "freeze", "analysis")
 INFRA_REASONS = frozenset(
     {
         "infrastructure_ssh",
@@ -138,6 +143,54 @@ def _check_text(value: str, where: str, what: str) -> None:
         )
 
 
+def _check_basename(value: str, where: str, what: str) -> None:
+    name = Path(value).name
+    stem = re.sub(r"[^a-z0-9]+", "", Path(name).stem.lower())
+    for forbidden in FORBIDDEN_BASENAME_STEMS:
+        if stem == forbidden or stem.endswith(forbidden):
+            raise ManifestError(
+                f"{where}: {what} {value!r} names the excluded {forbidden!r} module; batch execution "
+                "may not reach gate, freeze or analysis code"
+            )
+
+
+def _repo_root() -> Path:
+    # r1/batch/manifest.py -> r1/batch -> r1 -> checkout root.
+    return Path(__file__).resolve().parents[2]
+
+
+def _check_root(value: str, where: str, what: str) -> Path:
+    """Check a stage root literally and after symlink resolution (B5).
+
+    A symlinked or over-broad root turns the per-unit confinement into an
+    arbitrary-path allowlist.  Refuse symlinks, ``/``, the home directory, the
+    research checkout itself and every ancestor of it, then scan the resolved
+    spelling too.
+    """
+    _check_text(value, where, what)
+    _check_basename(value, where, what)
+    path = Path(value)
+    if path.is_symlink():
+        raise ManifestError(f"{where}: {what} {value!r} must not be a symlink")
+    try:
+        resolved = path.resolve()
+    except OSError as exc:
+        raise ManifestError(f"{where}: {what} {value!r} cannot be resolved: {exc}") from exc
+    _check_text(str(resolved), where, what)
+    _check_basename(str(resolved), where, what)
+    if resolved == Path("/"):
+        raise ManifestError(f"{where}: {what} must not be the filesystem root")
+    if resolved == Path.home():
+        raise ManifestError(f"{where}: {what} must not be the home directory")
+    repo = _repo_root()
+    if resolved == repo or repo.is_relative_to(resolved):
+        raise ManifestError(
+            f"{where}: {what} {value!r} resolves to {resolved} and is the research checkout or "
+            "an ancestor of it; a stage root must be a dedicated directory"
+        )
+    return resolved
+
+
 SHELL_EXECUTABLES = frozenset({"sh", "bash", "zsh", "dash", "ksh"})
 INLINE_EXECUTABLES = frozenset({"python", "python3", "python3.11", "perl", "ruby", "node", "nodejs"})
 SCRIPT_SUFFIXES = (".py", ".sh", ".bash", ".zsh", ".pl", ".rb", ".js", ".mjs", ".cjs")
@@ -199,6 +252,8 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
             raise ManifestError(f"{where}: command executable {command[0]!r} must not be a symlink")
         if not executable.is_file():
             raise ManifestError(f"{where}: command executable {command[0]!r} must be an existing regular file")
+        _check_text(str(executable.resolve()), where, "command executable")
+        _check_basename(str(executable.resolve()), where, "command executable")
         if not any(
             executable.resolve().is_relative_to(Path(root).resolve()) for root in allowed_roots
         ):
@@ -257,6 +312,8 @@ def _check_command(command: Any, where: str, allowed_roots: tuple[str, ...] = ()
                 raise ManifestError(f"{where}: command script {arg!r} must not be a symlink")
             if not script.is_file():
                 raise ManifestError(f"{where}: command script {arg!r} must be an existing regular file")
+            _check_text(str(script.resolve()), where, "command script")
+            _check_basename(str(script.resolve()), where, "command script")
             if not any(script.resolve().is_relative_to(Path(root).resolve()) for root in allowed_roots):
                 raise ManifestError(
                     f"{where}: command script {arg!r} resolves outside the stage run/code roots"
@@ -333,12 +390,12 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         raise ManifestError("host.alias is required for tmux-ssh")
     if not host.get("run_root"):
         raise ManifestError("host.run_root is required")
-    _check_text(str(host["run_root"]), "host", "run_root")
+    _check_root(str(host["run_root"]), "host", "run_root")
     if host.get("alias"):
         _check_text(str(host["alias"]), "host", "alias")
     allowed_roots = [str(host["run_root"])]
     if host.get("code_root"):
-        _check_text(str(host["code_root"]), "host", "code_root")
+        _check_root(str(host["code_root"]), "host", "code_root")
         allowed_roots.append(str(host["code_root"]))
 
     roots_raw = _need(obj, "roots", list, "manifest")
@@ -367,6 +424,37 @@ def validate(obj: dict[str, Any]) -> StageManifest:
         if raw.get("gpu_uuid"):
             _check_text(str(raw["gpu_uuid"]), where, "gpu_uuid")
         spec = _check_command(_need(raw, "command", (list, tuple), where), where, tuple(allowed_roots))
+        # B5: the approval binds the reviewed script/executable content.  The
+        # validator computes the digest at validation time and must compare it
+        # with the Coordinator-supplied value, never substitute its own.
+        expected_script = raw.get("script_sha256")
+        if not isinstance(expected_script, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_script):
+            raise ManifestError(
+                f"{where}: script_sha256 must be the 64-character lowercase sha256 supplied by the "
+                "Coordinator for the reviewed script"
+            )
+        if expected_script != spec.script_sha256:
+            raise ManifestError(
+                f"{where}: script_sha256 {expected_script} does not match the on-disk script "
+                f"({spec.script_sha256}); the reviewed content changed"
+            )
+        expected_executable = raw.get("executable_sha256", "")
+        if "/" in spec.command[0]:
+            if not isinstance(expected_executable, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_executable):
+                raise ManifestError(
+                    f"{where}: executable_sha256 must be the 64-character lowercase sha256 supplied by the "
+                    "Coordinator for a path-valued executable"
+                )
+            if expected_executable != spec.executable_sha256:
+                raise ManifestError(
+                    f"{where}: executable_sha256 {expected_executable} does not match the on-disk executable "
+                    f"({spec.executable_sha256}); the reviewed content changed"
+                )
+        elif expected_executable:
+            raise ManifestError(
+                f"{where}: executable_sha256 is only valid for a path-valued executable; "
+                f"{spec.command[0]!r} resolves on PATH"
+            )
         seed = raw.get("seed")
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
             raise ManifestError(f"{where}: seed must be an integer or null")

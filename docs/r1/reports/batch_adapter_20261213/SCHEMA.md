@@ -23,6 +23,8 @@ no stage. The monitor refuses a manifest without an authorised block.
     {
       "root_id": "unique-root-id",
       "command": ["python3", "/work/.../stage/unit.py"],
+      "script_sha256": "<64 hex reviewed script digest>",
+      "executable_sha256": "<64 hex, required only for a path-valued executable>",
       "task": "optional",
       "arm": "default",
       "repeat": 0,
@@ -52,7 +54,9 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
 - `schema`, `stage_id`, 64-hex `stage_digest`, and `authorization.authorized == true`.
 - `authorization.scope` other than `engineering` requires `note_sha256`.
 - `host.kind` is one of the three values; `host.run_root` is required and
-  `host.alias` is required for `tmux-ssh`.
+  `host.alias` is required for `tmux-ssh`. `run_root` and `code_root` are
+  checked literally **and after symlink resolution**; a symlink, `/`, `$HOME`,
+  the research checkout or an ancestor of it is refused.
 - `roots` is a non-empty ordered roster; `root_id` is unique; each `command` is
   a non-empty string list. **An exclusion naming release (`r1.c3`, `release.py`),
   the gate read, C1 rates, scoring, unblinding or sealed paths is refused**
@@ -63,10 +67,14 @@ Rules enforced by `r1.batch.manifest.validate` before any ledger event:
   that exists as a regular non-symlink file under `host.run_root` or
   `host.code_root`; relative paths are refused. A path-valued executable must
   also be an existing regular non-symlink file under a stage root. Flags are
-  restricted to reviewed no-value flags; the validated script index and sha256
-  are recorded and passed to the wrapper, which re-checks the executable, the
-  exact index, both roots and the digest immediately before `Popen` (a symlink,
-  hardlink or rename planted after validation is refused). Inline-code
+  restricted to reviewed no-value flags. Each root **must supply**
+  `script_sha256` (and `executable_sha256` for a path-valued executable); the
+  validator computes the on-disk digest and compares it with the supplied one,
+  then passes the reviewed index and digests to the wrapper, which re-checks
+  the executable, the exact index, both roots and the digests immediately
+  before `Popen` (a symlink, hardlink or rename planted after validation is
+  refused). A script or executable basename ending in `gate`, `freeze` or
+  `analysis` is refused, so a symlinked root cannot hide the real module. Inline-code
   flags (`-c`, `-lc`, `-m`, `-e`, ...) and shell substitution are refused, and a
   program that takes an embedded command (`awk`, `ssh`, `env`, `xargs`, ...) is
   refused by the executable allowlist, so an indirect executor cannot be
@@ -152,6 +160,13 @@ The wrapper writes `status.json` (`r1.batch.status/v1`) in the unit directory:
 }
 ```
 
+The adapter reports one of `absent|pending|running|done|failed|unknown|unreachable`.
+`unknown` and `unreachable` freeze the stage; only positive proof (no session
+and no claim/launch/status evidence, or a fully absent run directory) is
+`absent`. The adapter keeps an authoritative launch record in
+`<run_root>/.adapter/<remote-name>.json` (pid, pgid, process start marker,
+token) and cancellation uses that record, never a unit-writable status PID.
+
 The monitor verifies `state == done`, `exit == 0`, the ownership token, the unit
 key, required artefacts and any expected pins, then writes
 `units/<key>/receipt.json` (`r1.batch.receipt/v1`) with the same fields plus
@@ -180,14 +195,20 @@ is missing.
 - **GPU:** a root that names `gpu_uuid` is admitted only after the expected UUID
   is visible and free; the monitor uses `r1.batch.gpu.default_probe` when no
   probe is injected. A card with more than 64 MiB used and no listed compute
-  app is treated as foreign-held and refused. The allocation/occupancy check (`assert_visible`) remains
-  the unit's own smoke: a generic monitor cannot attribute a child allocation,
-  so post-spawn occupancy is a service-level check, not a monitor claim.
-- **Retry:** one allowlisted infrastructure retry per unit, verified terminal
-  state, same unit/command/pins, **new attempt directory and new remote name**,
-  old attempt preserved. A second failure on the unit stops. Two distinct roots
-  with an infrastructure failure stop before a second-root retry; the streak is
-  durable in the ledger and a successful retry does not erase it.
+  app is treated as foreign-held and refused. At most one in-flight unit may
+  hold a given UUID, the wrapper pins the admitted UUID in the child's
+  `CUDA_VISIBLE_DEVICES`, and the monitor re-probes the card after spawn.
+- **Retry:** one allowlisted infrastructure retry per unit, **adapter-verified**
+  terminal state, reconciled charges unless the manifest explicitly waives
+  `accounting.require_independent_charge`, same unit/command/pins, **new
+  attempt directory and new remote name**, old attempt preserved. A retry may
+  not run ahead of an earlier roster root that has no first-attempt outcome
+  (out-of-order gap). Two roster-adjacent roots with an infrastructure
+  first-attempt failure stop before the second root's retry, independent of
+  completion order; the first-attempt outcomes and the streak are durable in
+  the ledger, and a late success from an earlier root cannot erase the pair.
+  Every earlier attempt is polled on each tick; a materialised duplicate
+  freezes the stage.
 - **Orphans:** an unaccounted run directory whose remote state is pending,
   running, done or failed is recorded as an `orphan` event (counter and unit
   detail) and freezes the stage; only attempt names up to the ledger's current

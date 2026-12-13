@@ -93,6 +93,9 @@ def append_jsonl(path: Path, obj: Any) -> None:
         fh.write(line)
         fh.flush()
         os.fsync(fh.fileno())
+    # The first append creates the log; fsync the directory so a crash cannot
+    # leave an acknowledged event without its directory entry.
+    fsync_dir(path.parent)
 
 
 def read_jsonl(path: Path) -> list[dict]:
