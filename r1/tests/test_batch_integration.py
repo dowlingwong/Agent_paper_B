@@ -1162,3 +1162,31 @@ def test_gpu_uses_local_device_time_and_metadata_cannot_override(tmp_path):
         with pytest.raises(interop.InteropError, match=field):
             generate()
         del meta[field]
+
+
+@pytest.mark.parametrize("field,limit,n,size,verified", [
+    ("device_seconds", 50, 5, 2, 5),  # five rounded hours exceed 50/3600
+    ("device_seconds", 11, 2, 1, 2),  # one spent and ten reserved
+    ("tokens", 10, 2, 1, 2),         # zero spent and ten reserved
+    ("device_seconds", 10, 2, 1, 1),  # one spent would put us over
+])
+def test_local_actual_plus_outstanding_vs_cumulative_reservations(tmp_path, field, limit, n, size, verified):
+    data = local_data(n=n, size=size)
+    for root in data["roots"]:
+        root["budgets"][field] = 10
+    data["accounting"]["caps"][field] = limit
+    data["accounting"]["formulas"][field] = f"sum({field})"
+    data["stage_digest"] = B.manifest_digest(data)
+    local = B.parse_manifest(data)
+    monitor, adapter, ledger, _ = build(tmp_path, local)
+    for _ in range(n + 1):
+        tick = monitor.run_once()
+        if ledger.frozen() or tick.verified == n:
+            break
+        assert tick.submitted > 0
+        complete_all(adapter, ledger, local)
+    assert tick.verified == verified
+    if verified < n:
+        assert "Local accounting admission refused" in ledger.frozen()["reason"]
+    else:
+        assert ledger.frozen() is None
