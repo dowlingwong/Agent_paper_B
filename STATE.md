@@ -1,4 +1,4 @@
-# State — 13 Dec 2026 · research `main` bc28e7230 (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
+# State — 13 Dec 2026 · research `main` 28fdef104 (hold LIFTED 13 Dec) · manuscript main 31a0483b (pinned at papers/manuscript)
 
 Coordinator: Claude Code session **b0c505ad-0094-43fe-9d7e-1e99af367233** (Claude Opus 5.5), tmux session `33`, took over from ca57c183
 at 2026-12-13T00:37Z (COORDINATOR 455e7b6f). Recurring inspection: in-session cron job **0ed2432c**, `7,37 * * * *` Europe/Berlin
@@ -98,6 +98,12 @@ A3/A5 staging in progress (detached session d3c-a3a5-stage-20261213a). Migration
 ACCEPTED); D.3c launch now waits only for the author's signature + TASL-7 card (foreign process) + launch-commit checks. Compute -04 matched
 suite 0 new / 0 missing (114 shared). Writer -10 information ablation design → fresh review (review-20261213-ablation-design-claude).
 Local on -10 (gate minors). Joint batch review running. Migration 86 items; free 265 GiB.
+
+**~08:30:** Joint batch tier-E re-check (aecc8de9): Compute fixes 95722c4f and Local validator 71e72a22 ACCEPTED WITH MINORS, safe as inert
+code → merged to main 28fdef104 (262 batch tests pass; no other module imports them; D8 + authority checks PASS). Integration (10 items) →
+joint card <role>/20261213-12 for Local and Compute. Ablation design review (4d29ebb8): revise B1 context-only model, B2 ≥2-start cells
+primary, B3 pacing relabel + D.3 counts → writer/20261213-11. Notable post-hoc descriptives (released data): pooled A5−LADDER −0.006
+[−0.187, +0.177]; A2 cap stops explain only +0.191 of tabular A5−A2 +1.163; at 10 runs A5−A2 already +0.594.
 
 ## Storage migration (author, 13 Dec) — IN PROGRESS · executor: coordinator b0c505ad only
 
